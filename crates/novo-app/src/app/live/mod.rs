@@ -887,6 +887,8 @@ pub(super) fn break_points(project: &Project, page: PageId, breaks: &[&str]) -> 
         .map(|p| egui::vec2(p.x as f32, p.y as f32))
         .collect()
 }
+/// Extra room between two rows of operating buttons.
+const HOLD_ROW_GAP: f32 = 6.0;
 
 /// One row per device to work by hand: a button to hold, or one to click.
 fn operate_rows(
@@ -896,7 +898,12 @@ fn operate_rows(
     pressed: &mut Option<(SymbolId, usize)>,
     clicked: &mut Option<(SymbolId, usize, bool)>,
 ) {
-    for op in operators {
+    for (row, op) in operators.iter().enumerate() {
+        // Two hold buttons right under each other are easy to mix up: a wrong one pressed
+        // in a fault lesson reads as the fault.
+        if row > 0 {
+            ui.add_space(HOLD_ROW_GAP);
+        }
         let response = ui
             .horizontal(|ui| {
                 // The device name alone (-S1); the full tag is in the hover.
@@ -934,6 +941,8 @@ fn operate_rows(
                     } else {
                         op.state
                     });
+                } else if !op.purpose.is_empty() {
+                    ui.add(egui::Label::new(egui::RichText::new(&op.purpose).weak()).truncate());
                 }
                 button
             })
@@ -1123,6 +1132,9 @@ pub(super) struct Operator {
     pub momentary: bool,
     /// Away from its rest position.
     pub active: bool,
+    /// The device's description ("Start"), shown beside the button so two buttons in a
+    /// narrow card are told apart. Empty when it has none.
+    pub purpose: String,
 }
 
 /// The push buttons, selectors, emergency stops and breakers of the page that
@@ -1221,6 +1233,11 @@ fn operators_against(
             action,
             momentary: kind == HandKind::Pushbutton,
             active,
+            purpose: s
+                .device()
+                .and_then(|d| project.device(d))
+                .map(|d| d.description.trim().to_owned())
+                .unwrap_or_default(),
         });
     }
     out.sort_by(|a, b| a.label.cmp(&b.label));
@@ -2667,7 +2684,7 @@ impl NovoApp {
         .scrolls()
         .show(ctx, |ui| {
             if ui
-                .small_button("✕ Close")
+                .small_button("× Close")
                 .on_hover_text(super::tips::hover(ui.ctx(), "Close", "sim.live"))
                 .clicked()
             {

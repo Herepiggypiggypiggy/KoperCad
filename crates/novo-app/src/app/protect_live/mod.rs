@@ -294,7 +294,7 @@ fn draw_card(
     rects: &mut Vec<(&'static str, egui::Rect, &'static str, bool)>,
 ) {
     ui.horizontal(|ui| {
-        if ui.small_button("✕ Close").clicked() {
+        if ui.small_button("× Close").clicked() {
             actions.push(Action::Close);
         }
     });

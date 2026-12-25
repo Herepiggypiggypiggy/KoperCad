@@ -1027,7 +1027,7 @@ fn draw_card(
     anchors: &mut Anchors,
 ) {
     ui.horizontal(|ui| {
-        if ui.small_button("✕ Close").clicked() {
+        if ui.small_button("× Close").clicked() {
             actions.push(CardAction::Close);
         }
         ui.weak("Rehearsal of wiring and logic");

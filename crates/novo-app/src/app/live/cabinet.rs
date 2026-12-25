@@ -421,7 +421,7 @@ impl NovoApp {
         .show(ctx, |ui| {
             ui.horizontal(|ui| {
                 if ui
-                    .small_button("✕ Close")
+                    .small_button("× Close")
                     .on_hover_text(crate::app::tips::hover(ui.ctx(), "Close", "sim.live"))
                     .clicked()
                 {
