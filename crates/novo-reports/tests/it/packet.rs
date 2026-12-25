@@ -1,6 +1,6 @@
 //! Bench packet: circuit sheets and the cover.
 
-use novo_core::{DeviceTag, Document, MountingPlate, Point, RailKind, Wire};
+use novo_core::{DeviceTag, Document, MountingPlate, Point, RailKind, Value, Wire};
 use novo_reports::packet::{CoverLine, circuit_sheets, cover, cover_notes, signoff_sheet};
 use novo_reports::{TICK_BOX, bench_jobs};
 use novo_tests::motor_starter;
@@ -312,4 +312,53 @@ fn the_signoff_sheet_has_a_tick_row_per_circuit_sheet_and_signature_lines() {
 fn nothing_to_wire_gives_no_signoff_sheet() {
     let doc = Document::default();
     assert!(signoff_sheet(doc.project(), &[]).is_none());
+}
+
+#[test]
+fn a_stated_torque_is_printed_on_the_circuit_sheet_and_only_then() {
+    let mut doc = cabinet();
+    let has_torque = |doc: &Document| {
+        let out = circuit_sheets(doc.project(), &bench_jobs(doc.project()));
+        out.sections
+            .iter()
+            .any(|s| s.columns.iter().any(|c| c.key == "torque"))
+    };
+    assert!(!has_torque(&doc), "no part states a torque");
+    let k1 = doc
+        .project()
+        .devices()
+        .find(|d| d.tag.to_string().ends_with("-K1"))
+        .unwrap()
+        .id;
+    let pins: Vec<String> = doc
+        .project()
+        .symbols_of_device(k1)
+        .iter()
+        .flat_map(|s| s.pins.iter().map(|p| p.name.clone()))
+        .collect();
+    doc.transact("Torque", |tx| {
+        let part = tx.add_part("ACME", "K")?;
+        for pin in &pins {
+            for (end, v) in [("min", 1.0), ("max", 1.2)] {
+                tx.set_property(
+                    part,
+                    format!("pin.{pin}.torque_{end}_nm"),
+                    Some(Value::Float(v)),
+                )?;
+            }
+        }
+        tx.assign_part(k1, part)
+    })
+    .unwrap();
+    assert!(has_torque(&doc));
+    let out = circuit_sheets(doc.project(), &bench_jobs(doc.project()));
+    let mut printed = 0;
+    for s in &out.sections {
+        let at = s.columns.iter().position(|c| c.key == "torque").unwrap();
+        for r in s.rows.iter().filter(|r| r.cells[1].to_string() == "Wire") {
+            let text = r.cells[at].to_string();
+            printed += usize::from(text.contains("1\u{2013}1.2 N\u{b7}m"));
+        }
+    }
+    assert!(printed > 0, "no wire end at -K1 shows its torque");
 }
