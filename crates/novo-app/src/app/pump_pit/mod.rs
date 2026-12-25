@@ -13,6 +13,7 @@ use novo_theme::kit::NumberField;
 use novo_theme::tokens;
 
 use super::live::LiveView;
+use super::process_faults::{Faults, Plant};
 use super::process_sim::{self, Pump, Sensor, TREND_MIN, Trend, short};
 use super::process_window::{Marks, Process, ProcessWindow, Scope, Words};
 use super::state::NovoApp;
@@ -26,12 +27,30 @@ pub(crate) struct Bound {
     pumps: Vec<Pump>,
     floats: Vec<(Float, Sensor)>,
     trend: Trend,
+    faults: Faults,
 }
 
 /// The window and what it runs.
 pub(crate) type PumpPit = ProcessWindow<Bound>;
 
 impl Bound {
+    /// The Faults fold and what it can break here.
+    fn breakable(&mut self) -> (&mut Faults, Plant<'_>) {
+        let plant = Plant {
+            pumps: &self.pumps,
+            runs: &mut self.pit.pumps,
+            switches: self
+                .floats
+                .iter()
+                .map(|(w, s)| (*w as usize, format!("{} {}", short(&s.tag), w.key())))
+                .collect(),
+            stuck: &mut self.pit.stuck,
+            silent: [(Float::Dry as usize, true), (Float::High as usize, false)],
+            hangs: ["Hangs up", "Hangs down"],
+        };
+        (&mut self.faults, plant)
+    }
+
     /// Flow and head of the running pumps together; `None` when none delivers.
     pub(super) fn working_point(&self) -> Option<(f64, f64)> {
         let flow = self.pit.outflow_m3h();
@@ -66,6 +85,7 @@ Process and pumping kit: it brings the pit along.",
             pumps,
             floats: process_sim::sensors(scope, FLOAT_KEY, Float::parse),
             trend: Trend::default(),
+            faults: Faults::default(),
         })
     }
 
@@ -73,13 +93,12 @@ Process and pumping kit: it brings the pit along.",
         if self.pit.spec == old.pit.spec && self.pumps.len() == old.pumps.len() {
             self.pit = old.pit;
             self.trend = old.trend;
+            self.faults = old.faults;
         }
     }
 
     fn restart(&mut self) {
-        let inflow = self.pit.inflow_m3h;
-        self.pit = Pit::new(self.pit.spec.clone(), self.pumps.len());
-        self.pit.inflow_m3h = inflow;
+        self.pit = self.pit.at_rest();
         self.trend.clear();
     }
 
@@ -87,6 +106,7 @@ Process and pumping kit: it brings the pit along.",
         let motors = live.motor_states(project);
         let speeds: Vec<f64> = self.pumps.iter_mut().map(|p| p.speed(&motors)).collect();
         self.pit.step(dt, &speeds);
+        self.faults.load_motors(live, &self.pumps, &self.pit.pumps);
         for (float, sensor) in &self.floats {
             sensor.hold(live, self.pit.is_up(*float));
         }
@@ -113,6 +133,15 @@ Process and pumping kit: it brings the pit along.",
 
     fn results(&self, ui: &mut egui::Ui) {
         results(ui, self);
+    }
+
+    fn faults(&mut self, ui: &mut egui::Ui) {
+        let (faults, mut plant) = self.breakable();
+        faults.show(ui, Self::WORDS.id, &mut plant);
+    }
+
+    fn stopped(&mut self, live: &mut LiveView) {
+        self.faults.unload_motors(live);
     }
 }
 

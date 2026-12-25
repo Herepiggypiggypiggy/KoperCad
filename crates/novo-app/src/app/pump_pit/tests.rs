@@ -2,7 +2,7 @@
 
 use novo_core::{DeviceTag, Value};
 use novo_examples::lineup::PumpStationInput;
-use novo_examples::pumping::pit::PUMP_KEY;
+use novo_examples::pumping::pit::{Float, PUMP_KEY, Trouble};
 
 use super::Bound;
 use crate::app::gate1_tests::Drive;
@@ -243,4 +243,87 @@ fn stations_of_one_site_run_side_by_side() {
     let after = plants(&d);
     assert_eq!(after[0].1, before[0].1);
     assert!(after[1].1 > before[1].1 + 0.01, "{before:?} {after:?}");
+}
+
+/// Draws this many frames: the motor protection only runs with them.
+fn frames(d: &mut Drive, n: usize) {
+    for _ in 0..n {
+        d.frame();
+    }
+}
+
+#[test]
+fn a_jammed_pump_trips_its_breaker_and_the_other_one_takes_over() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled.novo"));
+    station(&mut d, &PumpStationInput::default());
+    automatic(&mut d, 2);
+    d.app.wb.sim_windows.pump_pit.shown_for_test().pit.pumps[0].trouble = Trouble::Jammed;
+    // The pit fills to the start float; then the first motor stands under voltage.
+    minutes(&mut d, 8.0);
+    frames(&mut d, 1500);
+    let live = &d.app.wb.live;
+    let tripped: Vec<&str> = live
+        .protect
+        .bench
+        .guards
+        .iter()
+        .filter(|g| g.tripped.is_some())
+        .map(|g| g.tag.as_str())
+        .collect();
+    assert_eq!(tripped, ["=PS+CAB-Q11"]);
+    minutes(&mut d, 30.0);
+    let pit = &bound(&d).pit;
+    assert_eq!(pit.pumps[0].starts.len(), 0, "it never turned");
+    assert!(pit.pumps[1].starts.len() > 1, "{:?}", pit.pumps[1].starts);
+    // Closing the window takes the starting current off the motor again; the trip stays.
+    assert_eq!(d.app.wb.live.defects.count(), 2);
+    d.app.toggle_pump_pit();
+    d.frame();
+    assert_eq!(d.app.wb.live.defects.count(), 1);
+}
+
+#[test]
+fn a_hanging_stop_float_is_caught_by_the_dry_run_float() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled.novo"));
+    station(&mut d, &PumpStationInput::default());
+    automatic(&mut d, 2);
+    let b = d.app.wb.sim_windows.pump_pit.shown_for_test();
+    b.pit.stuck[Float::Stop as usize] = Some(true);
+    minutes(&mut d, 60.0);
+    let pit = &bound(&d).pit;
+    // The pump goes on below the stop level, and the dry-run relay takes it off above its inlet.
+    assert!(pit.pumps.iter().any(|p| p.starts.len() > 1));
+    assert!(pit.pumps.iter().all(|p| p.dry_s == 0.0), "{:?}", pit.pumps);
+    assert!(pit.level_m < pit.spec.stop_m, "{}", pit.level_m);
+}
+
+#[test]
+fn a_hidden_fault_is_one_thing_that_shows_and_stays_out_of_the_cards() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled.novo"));
+    station(&mut d, &PumpStationInput::default());
+    let b = d.app.wb.sim_windows.pump_pit.shown_for_test();
+    let mut names = std::collections::BTreeSet::new();
+    for pick in 0..40 {
+        let (faults, mut plant) = b.breakable();
+        names.insert(faults.hide_for_test(&mut plant, pick));
+        let broken = b
+            .pit
+            .pumps
+            .iter()
+            .filter(|p| p.trouble != Trouble::None)
+            .count()
+            + b.pit.stuck.iter().flatten().count();
+        assert_eq!(broken, 1);
+    }
+    // Four faults on each of two pumps, and the floats without the two that show nothing.
+    assert_eq!(names.len(), 8 + 6, "{names:?}");
+    // Pick 2 jams the first pump: the Defects card has it without its name.
+    let (faults, mut plant) = b.breakable();
+    assert_eq!(faults.hide_for_test(&mut plant, 2), "-M11: jammed impeller");
+    frames(&mut d, 3);
+    let (count, label) = d.app.wb.live.defects.summary().unwrap();
+    assert_eq!((count, label.as_str()), (1, "hidden fault"));
 }
