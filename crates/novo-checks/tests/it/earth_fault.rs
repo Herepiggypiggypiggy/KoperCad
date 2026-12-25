@@ -357,3 +357,132 @@ fn the_live_view_drives_an_earth_fault_through_the_calculated_loop() {
     let ohm = bench.loops[&socket];
     assert!(close(230.0 / ohm, c.ik_a.unwrap(), 0.01), "{ohm}");
 }
+
+/// A board drawn with potentials: the supply L1, a junction naming it
+/// `L1.1` behind the group RCD (or straight through without one), and on
+/// another sheet B16 `-Q1` drawn from `L1.1`. `-Q3` hangs from the supply
+/// itself, beside the RCD.
+fn potential_board(rcd: bool) -> Document {
+    let mut doc = Document::default();
+    doc.transact("Draw", |tx| {
+        let page = tx.add_page("1")?;
+        let other = tx.add_page("2")?;
+        let (_, pots) = tx.add_potential_system(
+            "230 V",
+            PotentialSet::ThreePhase {
+                voltage: 400.0,
+                neutral: true,
+                pe: true,
+                pen: false,
+            },
+            Some(50.0),
+            "",
+        )?;
+        let after = tx.add_potential("L1.1", PotentialKind::Line)?;
+        tx.set_info(|i| {
+            i.properties.insert("supply.ze_ohm".into(), 0.35.into());
+            i.properties
+                .insert("plant.earthing".into(), Value::Text("TT".into()));
+            i.properties
+                .insert("plant.earth_electrode_ohm".into(), 30.0.into());
+        })?;
+        let feed = |tx: &mut Tx<'_>, page, x: f64, potential| {
+            tx.place_symbol(
+                page,
+                "t/feed",
+                Placement::at(Point::new(x, -20.0)),
+                pins(&["1"]),
+                SymbolRole::PotentialFeed { potential },
+            )
+        };
+        let supply = feed(tx, page, 0.0, pots[0])?;
+        let junction = tx.add_junction(page, Point::new(0.0, 40.0))?;
+        let out = if rcd {
+            let r = tx.add_device(DeviceTag::product("F101"), "")?;
+            tx.set_property(r, "rcd_ma", Some(Value::Float(30.0)))?;
+            let s = put(
+                tx,
+                page,
+                "iec/protection/rcd_2p",
+                20.0,
+                &["1", "2"],
+                &[[0, 1]],
+                r,
+            );
+            tx.connect(Endpoint::pin(supply, 0), Endpoint::pin(s, 0))?;
+            Endpoint::pin(s, 1)
+        } else {
+            Endpoint::pin(supply, 0)
+        };
+        let named = tx.connect(out, Endpoint::junction(junction))?;
+        tx.update::<Wire>(named, |w| w.potential = Some(after))?;
+        for (name, sheet, potential) in [("Q1", other, after), ("Q3", page, pots[0])] {
+            let q = tx.add_device(DeviceTag::product(name), "")?;
+            tx.set_property(q, "rated_current_a", Some(Value::Float(16.0)))?;
+            tx.set_property(q, "trip_curve", Some(Value::Text("B".into())))?;
+            let x = if name == "Q1" { 40.0 } else { 80.0 };
+            let f = feed(tx, sheet, x, potential)?;
+            let q_sym = put(
+                tx,
+                sheet,
+                "iec/protection/mcb_1p",
+                x,
+                &["1", "2"],
+                &[[0, 1]],
+                q,
+            );
+            tx.connect(Endpoint::pin(f, 0), Endpoint::pin(q_sym, 0))?;
+            let d = tx.add_device(DeviceTag::product(format!("X{name}")), "")?;
+            let s = put(
+                tx,
+                sheet,
+                "iec/terminals/socket_outlet",
+                x + 100.0,
+                &["L", "N", "PE"],
+                &[],
+                d,
+            );
+            cable(tx, Endpoint::pin(q_sym, 1), Endpoint::pin(s, 0), 20.0)?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    doc
+}
+
+#[test]
+fn a_group_rcd_is_followed_through_the_potential_it_feeds() {
+    for with_rcd in [true, false] {
+        let doc = potential_board(with_rcd);
+        let project = doc.project();
+        let circuits = study(project, &project.netlist());
+        let circuit = |tag: &str| circuits.iter().find(|c| c.tag == tag).unwrap();
+        let behind = circuit("-Q1");
+        assert_eq!(behind.protected_by_rcd(30.0), with_rcd, "{}", behind.text);
+        assert_eq!(
+            behind.status,
+            if with_rcd { Status::Pass } else { Status::Fail },
+            "{}",
+            behind.text
+        );
+        // The circuit beside the RCD is not behind it.
+        assert!(circuit("-Q3").rcds.is_empty(), "{with_rcd}");
+    }
+}
+
+#[test]
+fn a_breaker_on_an_extra_low_voltage_potential_is_not_judged() {
+    let mut b = board(&[20.0], false);
+    assert_eq!(b.circuit().tag, "-Q1");
+    b.doc
+        .transact("48 V", |tx| {
+            let supply: Vec<_> = tx.project().potentials().map(|p| p.id).collect();
+            for id in supply {
+                tx.update::<Potential>(id, |p| p.voltage = Some(48.0))?;
+            }
+            Ok(())
+        })
+        .unwrap();
+    let project = b.doc.project();
+    assert!(study(project, &project.netlist()).is_empty());
+}
