@@ -126,7 +126,7 @@ pub fn overview(samples: &[Sample], estop: bool) -> Overview {
                 .is_none_or(|d| matches!(d, Status::Running | Status::Starved))
     });
     let count = |st: Status| statuses.iter().filter(|s| **s == st).count();
-    let summary = if statuses.iter().any(|s| *s == Status::EmergencyStop) {
+    let summary = if statuses.contains(&Status::EmergencyStop) {
         "Emergency stop: every belt is stopped".to_owned()
     } else if count(Status::Fault) > 0 {
         let first = statuses.iter().position(|s| *s == Status::Fault).unwrap();
