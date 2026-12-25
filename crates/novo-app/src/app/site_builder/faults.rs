@@ -3,6 +3,7 @@
 use eframe::egui;
 use novo_site::model::LinkKind;
 use novo_site::report::faults::{Fault, effect, ranking};
+use novo_theme::kit;
 
 use super::SiteBuilder;
 
@@ -44,21 +45,13 @@ pub(super) fn show(ui: &mut egui::Ui, win: &mut SiteBuilder) {
         )
         .color(p.text_secondary),
     );
-    let chosen = match win.fault {
-        Some(Fault::Link(l)) => link_name(win, l),
-        _ => None,
-    };
-    egui::ComboBox::from_id_salt("site_fault_link")
-        .width(360.0)
-        .selected_text(chosen.unwrap_or_else(|| "Break a cable or pipe…".into()))
-        .show_ui(ui, |ui| {
-            let ids: Vec<_> = win.site.links.keys().copied().collect();
-            for id in ids {
-                if let Some(name) = link_name(win, id) {
-                    ui.selectable_value(&mut win.fault, Some(Fault::Link(id)), name);
-                }
-            }
-        });
+    let mut choices = vec![(None, "Break a cable or pipe…".to_owned())];
+    for id in win.site.links.keys().copied() {
+        if let Some(name) = link_name(win, id) {
+            choices.push((Some(Fault::Link(id)), name));
+        }
+    }
+    kit::dropdown_of_sized(ui, "site_fault_link", &mut win.fault, &choices, 360.0);
     if let Some(fault) = win.fault {
         let title = match fault {
             Fault::Machine(id) => win
