@@ -572,6 +572,8 @@ impl DriveRun {
             let Some(&(_, speed)) = speeds.iter().find(|(id, _)| *id == tag) else {
                 continue;
             };
+            // The run works this drive, so nothing about its command is assumed.
+            states.assumed.remove(&symbol.id);
             let run = if speed.abs() < 1e-3 {
                 novo_sim::MotorRun::Stopped
             } else {

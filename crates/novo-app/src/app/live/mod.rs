@@ -1844,6 +1844,7 @@ impl NovoApp {
             .drive_run
             .turn_motors(project, &mut states);
         told.waiting.retain(|m| states.waiting.contains(m));
+        told.assumed.retain(|m| states.assumed.contains(m));
         let poles = solved.settled.poles.clone();
         // A lesson that keeps a fault hidden also keeps its cause out of this line (R-04).
         let story = novo_sim::explain::story_hiding(

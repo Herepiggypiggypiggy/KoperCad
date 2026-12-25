@@ -855,5 +855,24 @@ pub fn story_hiding(
                 .map(|&m| format!("{} stands, its brake is shut", name(m))),
         );
     }
+    // Said only for motors that do turn: a lost phase or a fault has its own words above.
+    let assumed: Vec<SymbolId> = states
+        .assumed
+        .iter()
+        .copied()
+        .filter(|m| matches!(states.motors.get(m), Some(MotorRun::Running { .. })))
+        .collect();
+    if assumed.len() > STORY_NAMES {
+        parts.push(format!(
+            "{} drives are taken to have their run command",
+            assumed.len()
+        ));
+    } else {
+        parts.extend(
+            assumed
+                .iter()
+                .map(|&m| format!("{}'s drive is taken to have its run command", name(m))),
+        );
+    }
     (!parts.is_empty()).then(|| parts.join(" · "))
 }

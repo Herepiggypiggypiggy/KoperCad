@@ -287,7 +287,10 @@ pub(crate) fn motors_waiting(
     project: &Project,
     netlist: &Netlist,
     settled: &Settled,
-) -> std::collections::BTreeSet<novo_core::SymbolId> {
+) -> (
+    std::collections::BTreeSet<novo_core::SymbolId>,
+    std::collections::BTreeSet<novo_core::SymbolId>,
+) {
     let mut reached: std::collections::BTreeSet<usize> = converter_gates(project, netlist)
         .into_iter()
         .filter(|g| {
@@ -330,9 +333,9 @@ pub(crate) fn motors_waiting(
         })
         .map(|s| s.page)
         .collect();
-    project
+    let (waiting, assumed): (Vec<_>, Vec<_>) = project
         .symbols()
-        .filter(|s| is_motor(s) && shut.contains(&s.page))
+        .filter(|s| is_motor(s))
         .filter(|s| {
             s.pins.iter().enumerate().any(|(i, p)| {
                 !p.name.to_ascii_uppercase().starts_with("PE")
@@ -342,8 +345,9 @@ pub(crate) fn motors_waiting(
                         .is_some_and(|n| reached.contains(&n))
             })
         })
-        .map(|s| s.id)
-        .collect()
+        .partition(|s| shut.contains(&s.page));
+    let ids = |list: Vec<&novo_core::SymbolInstance>| list.into_iter().map(|s| s.id).collect();
+    (ids(waiting), ids(assumed))
 }
 
 #[allow(clippy::too_many_arguments)]

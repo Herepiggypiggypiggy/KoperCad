@@ -243,6 +243,35 @@ fn behind(key: &str, brake: bool) -> (bool, bool, bool) {
     )
 }
 
+/// Whether the motor behind a brake-less `key` is reported as running on an assumed command.
+fn assumed(key: &str) -> bool {
+    let mut doc = Document::default();
+    let (motor, _) = doc
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let unit = put(tx, page, key, 0.0, &["L1", "L2", "L3", "U", "V", "W"]);
+            let motor = put(tx, page, "iec/motors/motor_3ph", 100.0, U);
+            for (i, name) in ["L1", "L2", "L3"].iter().enumerate() {
+                let p = tx.add_potential(*name, Line)?;
+                let f = feed(tx, page, i as f64 * 8.0, p);
+                tx.connect(Endpoint::pin(f, 1), Endpoint::pin(unit, i as u16))?;
+                tx.connect(
+                    Endpoint::pin(unit, 3 + i as u16),
+                    Endpoint::pin(motor, i as u16),
+                )?;
+            }
+            Ok(motor)
+        })
+        .unwrap();
+    let project = doc.project();
+    let netlist = project.netlist();
+    let none = BTreeSet::new();
+    let settled = settle(project, &netlist, &PoleState::all_open(), &none, &none);
+    device_states(project, &netlist, &settled)
+        .assumed
+        .contains(&motor)
+}
+
 #[test]
 fn a_braked_motor_on_a_drive_stands_while_its_brake_is_shut() {
     let drive = "iec/drives/frequency_converter";
@@ -250,6 +279,7 @@ fn a_braked_motor_on_a_drive_stands_while_its_brake_is_shut() {
     assert!(!runs && waits, "runs {runs}, waits {waits}");
     let (_, waits, _) = behind(drive, false);
     assert!(!waits, "a drive without a brake does not wait");
+    assert!(assumed(drive), "its run command is assumed, and said to be");
 }
 
 #[test]
