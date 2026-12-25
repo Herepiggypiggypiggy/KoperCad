@@ -605,7 +605,8 @@ impl NovoApp {
                 // A docked pane scrolls both ways, which gives the content an
                 // endless width: wrap the button rows at the visible width so
                 // every control stays reachable.
-                ui.set_max_width(ui.clip_rect().width().max(200.0));
+                let visible = ui.clip_rect().right() - ui.cursor().left();
+                ui.set_max_width(visible.max(200.0));
                 if let Some(ready) = meter {
                     super::autopilot::meter(ui, ready);
                     ui.add_space(6.0);
@@ -1222,7 +1223,11 @@ fn ferrule_tab(
                         .decimals(2)
                         .width(64.0),
                 );
-                ui.add(egui::TextEdit::singleline(&mut size.colour).desired_width(90.0));
+                ui.add(
+                    egui::TextEdit::singleline(&mut size.colour)
+                        .desired_width(90.0)
+                        .min_size(egui::vec2(72.0, 0.0)),
+                );
                 ui.add(
                     novo_theme::kit::NumberField::new(&mut size.length_mm)
                         .step(0.5)
