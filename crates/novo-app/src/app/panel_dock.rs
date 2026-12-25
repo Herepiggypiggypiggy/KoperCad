@@ -1443,10 +1443,29 @@ fn resize_handle(
 /// window, resizable by its edge (a double click on the edge resets it).
 /// Call it once per frame, after the other side panels and drawers and
 /// before the canvas, so the canvas is what is left.
+#[cfg(test)]
 pub(super) fn spacers(ui: &mut egui::Ui) {
+    spacers_of(ui, None);
+}
+
+/// The side slots, shown before the bottom drawer so they keep the whole height beside it: a
+/// Learn card docked right is not cut to the strip above an open Terminals or Cables drawer.
+pub(super) fn spacers_sides(ui: &mut egui::Ui) {
+    spacers_of(ui, Some(true));
+}
+
+/// The bottom slot, after the drawer (the side slots came first, see [`spacers_sides`]).
+pub(super) fn spacers_bottom(ui: &mut egui::Ui) {
+    spacers_of(ui, Some(false));
+}
+
+fn spacers_of(ui: &mut egui::Ui, sides_only: Option<bool>) {
     let ctx = ui.ctx().clone();
     let pal = crate::theme::ui_palette();
     for slot in Slot::ALL {
+        if sides_only.is_some_and(|sides| sides != (slot != Slot::Bottom)) {
+            continue;
+        }
         // This pass's registrations are the next pass's "before".
         let now: Vec<String> = ctx.data_mut(|d| {
             d.get_temp_mut_or_default::<Vec<String>>(shown_id(slot, false))
