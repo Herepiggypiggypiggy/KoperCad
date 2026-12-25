@@ -1009,3 +1009,14 @@ fn a_label_that_starts_with_the_typed_word_leads_with_a_selection() {
         }
     }
 }
+
+#[test]
+fn a_two_word_phrase_in_a_label_beats_a_keyword_that_spells_it() {
+    // B7-171: "filter fan" listed the cooling advice, which has it as a
+    // keyword, above Add filter fan.
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let rows = search(&palette, &keymap, "filter fan");
+    let add = position(&rows, "heat.add_filter_fan").expect("Add filter fan is listed");
+    let advice = position(&rows, "heat.cooling_advice").expect("the advice is listed");
+    assert!(add < advice, "{:?}", &rows[..3]);
+}

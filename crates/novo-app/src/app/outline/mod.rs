@@ -1831,7 +1831,9 @@ impl NovoApp {
                 });
                 self.ol.reveal = Some(Reveal::Page { page, rename: true });
                 // The title box lives in the Pages panel: a rename from
-                // Ctrl+K with the panel closed would be invisible.
+                // Ctrl+K with the panel closed would be invisible, and so
+                // would one behind an old search that shows a flat list.
+                self.page_filter.clear();
                 self.outline_open = true;
             }
             Act::RenameGroup(levels) => {
