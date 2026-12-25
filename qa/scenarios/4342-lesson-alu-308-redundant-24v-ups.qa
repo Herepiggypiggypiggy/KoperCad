@@ -28,6 +28,7 @@ wait 8
 wait 12
 shot 02-parallel-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 3 place-psu
@@ -78,6 +79,9 @@ try click_text "Do it for me"
 wait 25
 shot 06-wire-module-after
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 7 sizing
 expect "How many supplies?"
 shot 07-sizing-card

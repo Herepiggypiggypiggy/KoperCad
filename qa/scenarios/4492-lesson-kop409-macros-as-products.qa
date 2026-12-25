@@ -13,6 +13,7 @@ shot 01-intro-card
 wait 12
 shot 01-intro-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 2 select-relay
@@ -82,6 +83,7 @@ shot 07-parameter-card
 wait 12
 shot 07-parameter-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 8 place
@@ -106,6 +108,7 @@ shot 10-done-card
 wait 12
 shot 10-done-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished
