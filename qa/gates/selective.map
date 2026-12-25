@@ -52,6 +52,14 @@ crates/novo-app/src/app/repeat_text.rs                    Schematic
 crates/novo-app/src/app/wire_key.rs                       Schematic
 crates/novo-app/src/app/make_room.rs                      Schematic
 crates/novo-app/src/app/revision_matrix.rs                Revisions Reports
+crates/novo-app/src/app/another_contact.rs                Schematic
+crates/novo-app/src/app/circuit_order.rs                  Schematic
+crates/novo-app/src/app/connect_list.rs                   Schematic
+crates/novo-app/src/app/connect_row.rs                    Schematic
+crates/novo-app/src/app/flip_contact.rs                   Schematic
+crates/novo-app/src/app/parallel_contact.rs               Schematic
+crates/novo-app/src/app/swap_connections.rs               Schematic
+crates/novo-app/src/app/take_out.rs                       Schematic
 # ---- end of the drawing features ----
 
 # ---- files the app embeds (include_str!): they ARE the program, so they select their window's scenarios ----
