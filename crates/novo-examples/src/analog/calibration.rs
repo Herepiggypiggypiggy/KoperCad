@@ -177,14 +177,12 @@ impl Calibration {
                 "only {points_read} of the 5 points were read, so this is not a full calibration"
             ));
         }
-        if failed {
-            if let (Some(z), Some(s)) = (zero_pct, span_pct) {
-                if z.abs() > self.tolerance_pct / 2.0 {
-                    notes.push(format!("adjust the zero: it is off by {z:+.3} % of span"));
-                }
-                if s.abs() > self.tolerance_pct / 2.0 {
-                    notes.push(format!("adjust the span: it is off by {s:+.3} %"));
-                }
+        if failed && let (Some(z), Some(s)) = (zero_pct, span_pct) {
+            if z.abs() > self.tolerance_pct / 2.0 {
+                notes.push(format!("adjust the zero: it is off by {z:+.3} % of span"));
+            }
+            if s.abs() > self.tolerance_pct / 2.0 {
+                notes.push(format!("adjust the span: it is off by {s:+.3} %"));
             }
         }
         if let Some(h) = rows
