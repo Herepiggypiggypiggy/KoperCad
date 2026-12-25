@@ -127,41 +127,6 @@ impl NovoApp {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::super::gate1_tests::Drive;
-    use crate::actions::Action;
-    use novo_core::AnyId;
-
-    #[test]
-    fn a_series_places_copies_at_an_even_step_with_new_tags() {
-        let dir = tempfile::tempdir().unwrap();
-        let mut d = Drive::new(&dir.path().join("untitled"));
-        let ctx = d.ctx.clone();
-        d.app.run(&ctx, Action::NewProject);
-        d.frame();
-        let breaker = d.place("mcb3", 40.0, 48.0);
-        d.frame();
-        d.app
-            .canvas
-            .schematic()
-            .unwrap()
-            .select_ids(&[AnyId::Symbol(breaker)]);
-        d.app.run_command(&ctx, "edit.duplicate_series", None);
-        let state = d.app.wb.series.take().expect("open");
-        d.app.make_series(&state);
-        d.frame();
-        let project = d.doc().project();
-        assert_eq!(project.symbols().count(), 4);
-        let mut xs: Vec<f64> = project.symbols().map(|s| s.placement.origin.x).collect();
-        xs.sort_by(f64::total_cmp);
-        assert_eq!(xs[1] - xs[0], xs[3] - xs[2]);
-        let tags: std::collections::BTreeSet<String> =
-            project.devices().map(|dev| dev.tag.to_string()).collect();
-        assert_eq!(tags.len(), 4, "{tags:?}");
-    }
-}
-
 impl NovoApp {
     /// Selects every symbol on the shown page that is drawn with a symbol of the selection.
     pub(super) fn select_similar(&mut self) {
@@ -198,5 +163,40 @@ impl NovoApp {
             view.canvas
                 .zoom_to(selection.iter().map(|&id| novo_canvas::model::item_id(id)));
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::gate1_tests::Drive;
+    use crate::actions::Action;
+    use novo_core::AnyId;
+
+    #[test]
+    fn a_series_places_copies_at_an_even_step_with_new_tags() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::NewProject);
+        d.frame();
+        let breaker = d.place("mcb3", 40.0, 48.0);
+        d.frame();
+        d.app
+            .canvas
+            .schematic()
+            .unwrap()
+            .select_ids(&[AnyId::Symbol(breaker)]);
+        d.app.run_command(&ctx, "edit.duplicate_series", None);
+        let state = d.app.wb.series.take().expect("open");
+        d.app.make_series(&state);
+        d.frame();
+        let project = d.doc().project();
+        assert_eq!(project.symbols().count(), 4);
+        let mut xs: Vec<f64> = project.symbols().map(|s| s.placement.origin.x).collect();
+        xs.sort_by(f64::total_cmp);
+        assert_eq!(xs[1] - xs[0], xs[3] - xs[2]);
+        let tags: std::collections::BTreeSet<String> =
+            project.devices().map(|dev| dev.tag.to_string()).collect();
+        assert_eq!(tags.len(), 4, "{tags:?}");
     }
 }
