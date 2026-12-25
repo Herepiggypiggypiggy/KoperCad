@@ -56,6 +56,15 @@ pub(super) fn window(ctx: &egui::Context, win: &mut SiteBuilder) -> Option<(Stri
                 for (t, label) in TABS {
                     ui.selectable_value(&mut tab, t, label);
                 }
+                ui.separator();
+                if ui
+                    .button("Save site dossier…")
+                    .on_hover_text("Every report of the site in one printable page")
+                    .clicked()
+                {
+                    let page = super::dossier::build(win, &balance);
+                    save = Some(("site-dossier.html".into(), page));
+                }
             });
             ui.separator();
             match tab {
@@ -335,6 +344,8 @@ impl NovoApp {
             .add_filter(
                 if name.ends_with(".svg") {
                     "SVG drawing"
+                } else if name.ends_with(".html") {
+                    "Web page"
                 } else {
                     "CSV"
                 },

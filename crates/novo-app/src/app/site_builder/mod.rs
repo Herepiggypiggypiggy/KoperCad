@@ -14,6 +14,7 @@
 mod causes;
 mod commissioning;
 mod cost;
+mod dossier;
 mod energy;
 mod example;
 mod faults;
