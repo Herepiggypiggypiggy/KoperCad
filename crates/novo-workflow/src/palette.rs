@@ -937,18 +937,6 @@ fn plain_words(text: &str) -> String {
 }
 
 /// The query is the whole of `label`, punctuation and case aside.
-/// The query is the whole of `label`, punctuation and case aside.
-/// The query is this label, give or take case, spaces and a trailing "...".
-fn spelled(query: &str, label: &str) -> bool {
-    let plain = |s: &str| {
-        s.trim()
-            .trim_end_matches('…')
-            .trim_end_matches("...")
-            .to_lowercase()
-    };
-    plain(query) == plain(label)
-}
-
 fn names(query: &str, label: &str) -> bool {
     let q = plain_words(query);
     !q.is_empty() && q == plain_words(label)

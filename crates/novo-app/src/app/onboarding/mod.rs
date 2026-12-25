@@ -206,8 +206,7 @@ impl NovoApp {
         // The editor and the key commands take Tab and Enter out of the input
         // and may draw the wire before this runs: read the keys as they came
         // in, and count what was offered on the frame before too.
-        let offered =
-            !view.editor.proposals().is_empty() || self.terminal_proposals_have_keys();
+        let offered = !view.editor.proposals().is_empty() || self.terminal_proposals_have_keys();
         let before = ctx.data_mut(|d| {
             let id = egui::Id::new("fast_keys_offered");
             let before = d.get_temp::<bool>(id).unwrap_or(false);
