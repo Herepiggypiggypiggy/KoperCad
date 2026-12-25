@@ -142,7 +142,7 @@ pub use macros::{
 pub use makers::{ALIAS_FILE_NAME, MakerAliases};
 pub use panel::{
     Clearances, ESTIMATED, Mounting, PanelData, TEMPERATURE_RANGE_C, is_panel_number_key,
-    is_temperature_key, migrate_properties,
+    is_temperature_key, loss_unconfirmed, migrate_properties,
 };
 pub use pins::{
     CONNECTION_SOURCE_KEY, CONNECTION_SOURCE_PROPERTY, ConnectionData, POSITIONS_SOURCE_KEY,

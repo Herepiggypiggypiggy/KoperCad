@@ -367,6 +367,7 @@ impl NovoApp {
             self.live_view(&ctx, canvas_rect);
             self.emc_schematic(&ctx, canvas_rect);
             self.plc_window(&ctx);
+            self.plant_window(&ctx);
             self.cogs_window(&ctx);
             self.site_builder_window(&ctx);
             self.tour_watch(&ctx);

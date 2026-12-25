@@ -167,7 +167,9 @@ impl CatalogPart {
         }
         if incoming.dimensions.is_some() {
             out.dimensions = incoming.dimensions;
+            out.dimensions_source = incoming.dimensions_source;
         }
+        out.not_confirmed |= incoming.not_confirmed;
         for (k, v) in &incoming.data {
             out.data.insert(k.clone(), v.clone());
         }
