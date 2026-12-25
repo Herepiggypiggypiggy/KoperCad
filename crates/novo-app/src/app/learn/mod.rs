@@ -424,9 +424,13 @@ pub(crate) const ANCHORS: &[&str] = &[
     "sizing.enclosures",
     "sizing.free_space",
     "sizing.inside_max",
+    "standards.assumptions",
     "standards.calculations",
     "standards.iec60204",
     "standards.inputs",
+    "standards.limit_reason",
+    "standards.limit_value",
+    "standards.limits",
     "standards.nfpa79",
     "standards.save_pdf",
     "standards.ul508a",
@@ -1633,7 +1637,11 @@ impl NovoApp {
             .run
             .as_ref()
             .and_then(|r| r.step())
-            .is_some_and(|s| matches!(s.expect, Some(novo_learn::Check::Selected(_))))
+            .is_some_and(|s| {
+                s.expect
+                    .as_ref()
+                    .is_some_and(novo_learn::Check::asks_to_select)
+            })
     }
 
     /// Puts the `plant` faults of the steps that opened into the live circuit, in order,
@@ -1922,6 +1930,7 @@ impl NovoApp {
         if self.current_page != Some(spot.page) {
             self.show_page(spot.page);
         }
+        let drop = self.learn_drop_area(spot.page);
         let Some(view) = self.canvas.schematic() else {
             return;
         };
@@ -1938,6 +1947,11 @@ impl NovoApp {
         {
             bounds = novo_canvas::Aabb::new(bounds.center(), bounds.center());
         }
+        // Where the step's part is to be dropped stays in view too, ring and all (B7-210):
+        // it can lie well off the thing the step points at.
+        if let Some(drop) = drop {
+            bounds = bounds.union(&drop);
+        }
         self.learn.jump = Some(Jump {
             page: spot.page,
             bounds,
@@ -1945,6 +1959,28 @@ impl NovoApp {
             until: Instant::now() + JUMP_SETTLES,
         });
         show_jump(view, &bounds);
+    }
+
+    /// The places on `page` where the step's demonstration drops a part, with room for the
+    /// ring drawn round each.
+    fn learn_drop_area(&self, page: PageId) -> Option<novo_canvas::Aabb> {
+        let step = self.learn.run.as_ref()?.step()?;
+        let project = self.backend.document()?.project();
+        let page = project.pages().find(|p| p.id == page)?;
+        let demo = novo_learn::demo::Demo::for_step(step);
+        demo.ops()
+            .iter()
+            .filter_map(|op| match op {
+                novo_learn::demo::DemoOp::Ghost(g)
+                    if g.ghost.page == page.name || g.ghost.page == page.title =>
+                {
+                    let at = novo_canvas::vec2(g.ghost.x as f32, g.ghost.y as f32);
+                    let room = novo_canvas::Vec2::splat(RING_ROOM_MM);
+                    Some(novo_canvas::Aabb::new(at - room, at + room))
+                }
+                _ => None,
+            })
+            .reduce(|a, b| a.union(&b))
     }
 
     /// The panes open a frame or more after the step: the jump was measured on a canvas as wide
@@ -2194,6 +2230,12 @@ impl NovoApp {
         }
         self.job_ok("learn.open");
         // An example builds on a worker in the real app: the lesson starts when it lands.
+        // The live view and PLC of the drawing being left stop now, so they do not run beside
+        // the build (walk B7-267: 50 s with them on, under 10 s without).
+        if self.example_job.is_some() {
+            self.wb.live = Default::default();
+            self.wb.plc = Default::default();
+        }
         if let Some(job) = self.example_job.as_mut() {
             job.lesson = Some((id.to_owned(), left));
             return;
@@ -2979,6 +3021,9 @@ pub(crate) enum Move {
     Back,
     Skip,
 }
+
+/// Millimetres kept around a drop point for the ring drawn there.
+const RING_ROOM_MM: f32 = 8.0;
 
 /// How long after a step opens its jump follows the canvas when panes open around it.
 const JUMP_SETTLES: Duration = Duration::from_millis(1500);
