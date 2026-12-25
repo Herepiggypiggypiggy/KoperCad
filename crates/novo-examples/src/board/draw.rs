@@ -621,6 +621,8 @@ fn draw_circuit(
             None,
         );
     }
+    // The room or load the way feeds, so the page can be read without the device list.
+    s.text(page, c.name.clone(), (x, 12.0));
     let ncond = tops.len();
     let pe_x = x + 8.0 * ncond as f64;
     let fpe = s.feed(page, "PE", (pe_x, FEED_Y), true);
