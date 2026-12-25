@@ -101,16 +101,39 @@ pub fn fmt(value: f64) -> String {
 // ---------------------------------------------------------------------------
 // Public entry
 
-/// Builds the single-line diagram of the project.
-///
-/// `proposed` maps wires without a cross-section to the Autopilot's proposal
-/// (empty when there is none); those numbers are used and marked
-/// [`Origin::Proposed`].
+/// The network the wire sizing and protection rules read: the diagram without the generic
+/// consumers (`loads/load_*`), whose loads and currents the rules do not know.
 pub fn single_line(
     project: &Project,
     netlist: &Netlist,
     tables: &TableSet,
     proposed: &BTreeMap<WireId, f64>,
+) -> SingleLine {
+    build(project, netlist, tables, proposed, BTreeSet::new())
+}
+
+/// The diagram as the report shows it: every circuit, generic consumers included (PW-A-065).
+pub fn single_line_diagram(
+    project: &Project,
+    netlist: &Netlist,
+    tables: &TableSet,
+    proposed: &BTreeMap<WireId, f64>,
+) -> SingleLine {
+    let consumers = collect::consumer_reach(project, netlist);
+    build(project, netlist, tables, proposed, consumers)
+}
+
+/// Builds the single-line diagram of the project.
+///
+/// `proposed` maps wires without a cross-section to the Autopilot's proposal
+/// (empty when there is none); those numbers are used and marked
+/// [`Origin::Proposed`].
+fn build(
+    project: &Project,
+    netlist: &Netlist,
+    tables: &TableSet,
+    proposed: &BTreeMap<WireId, f64>,
+    consumers: BTreeSet<NetId>,
 ) -> SingleLine {
     let nets = Nets::new(project, netlist);
     let sheet = calc_view::calc_sheet(project, netlist, StarterChoice::default(), tables);
@@ -132,7 +155,7 @@ pub fn single_line(
         inline,
         unfed,
         signals_left_out,
-    } = collect(project, netlist, &nets);
+    } = collect(project, netlist, &nets, &consumers);
 
     let mut notes = vec![
         "Currents above a distribution device are the arithmetic sum of the loads below it: no diversity or simultaneity factor is applied.".to_owned(),
@@ -144,7 +167,7 @@ pub fn single_line(
                 .to_owned(),
         );
     }
-    let parent = parents(&items, netlist);
+    let parent = parents(&items, netlist, &consumers);
     let tags: Vec<String> = items.iter().map(|i| tag_of(project, i.device)).collect();
     let order = tree_order(&items, &tags, &parent);
 
@@ -203,7 +226,7 @@ pub fn single_line(
 }
 
 /// Which device hangs on which: the neighbour closest to the supply that carries the net.
-fn parents(items: &[Item], netlist: &Netlist) -> Vec<Option<usize>> {
+fn parents(items: &[Item], netlist: &Netlist, consumers: &BTreeSet<NetId>) -> Vec<Option<usize>> {
     let by_load: Vec<(usize, &Item)> = items.iter().enumerate().collect();
     let mut parent: Vec<Option<usize>> = vec![None; items.len()];
     for (i, item) in &by_load {
@@ -222,7 +245,7 @@ fn parents(items: &[Item], netlist: &Netlist) -> Vec<Option<usize>> {
         parent[*i] = best.map(|(_, inv)| usize::MAX - inv);
         // The same potential on two nets is the same conductor, drawn with potential symbols
         // instead of a wire: a board's breakers hang on their RCD this way (PW-A-065).
-        if parent[*i].is_none() {
+        if parent[*i].is_none() && item.line.keys().any(|n| consumers.contains(n)) {
             parent[*i] = by_potential(items, netlist, *i);
         }
     }
@@ -466,8 +489,12 @@ fn find_runs(
                 let parent_item = &items[node_item[&parent_id]];
                 match parent_item.load.get(net) {
                     Some(ends) => ends.clone(),
-                    // Fed through a potential symbol: the run starts at it.
-                    None => source_endpoints(project, netlist, *net),
+                    // Fed through a potential symbol: the run starts at it. A parent joined
+                    // by another net already gives the run.
+                    None if !item.line.keys().any(|n| parent_item.load.contains_key(n)) => {
+                        source_endpoints(project, netlist, *net)
+                    }
+                    None => continue,
                 }
             };
             let r = route(project, netlist, *net, &from, to);

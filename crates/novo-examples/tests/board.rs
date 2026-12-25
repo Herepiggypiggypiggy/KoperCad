@@ -352,13 +352,13 @@ fn the_calculations_pass_on_both_example_boards() {
 /// each load's run is as long as the cable to it (not the 6 m inside the cabinet).
 #[test]
 fn the_single_line_diagram_lists_every_circuit_of_a_board() {
-    use novo_checks::single_line::{Kind, single_line};
+    use novo_checks::single_line::{Kind, single_line_diagram};
     let rows = house();
     let inp = input(Phases::One, RcdPolicy::Group, Earthing::TnS);
     let built = novo_examples::board::build_clean(&rows, &inp).unwrap();
     let mut doc = Document::default();
     novo_examples::build::build_spec(&mut doc, &built.spec).unwrap();
-    let diagram = single_line(
+    let diagram = single_line_diagram(
         doc.project(),
         &doc.project().netlist(),
         &novo_checks::calc::tables::TableSet::builtin(),
