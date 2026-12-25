@@ -53,7 +53,7 @@ pub use coupling::{
 };
 pub use devices::{
     DeviceStates, Direction, MotorRun, TimerKind, TimerProgress, device_states, is_lamp, is_motor,
-    lamp_color, timer_progress,
+    lamp_color, phase_number, timer_progress,
 };
 pub use plc::{inputs_seen, is_plc_input, is_plc_output, output_drives};
 
