@@ -1979,6 +1979,38 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.board_charging_points",
+        makes: "Vehicle charging points added to the open board in place, sharing what the main fuse leaves after the other circuits (static load balancing; the charger limit to set is named; estimate)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "points",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 12.0,
+                    default: 2.0,
+                },
+            },
+            ParamSpec {
+                name: "kw",
+                kind: ParamKind::Number {
+                    min: 1.4,
+                    max: 22.0,
+                    default: 11.0,
+                },
+            },
+            ParamSpec {
+                name: "length_m",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 200.0,
+                    default: 15.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.board_documents",
         makes: "The documents of the open distribution board as one Excel workbook: circuit schedule, schedule per room, group devices and the user card for the board door (no new project)",
         opens_project: false,

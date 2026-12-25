@@ -149,3 +149,25 @@ fn the_phase_of_a_new_circuit_is_the_least_loaded_one() {
     let add = plan_addition(&rows, &input, &added, &[], 0).unwrap();
     assert_eq!(add.plan.circuits[add.first_new].phase, least);
 }
+
+#[test]
+fn charging_points_share_what_the_main_fuse_leaves() {
+    use novo_examples::board::charging::{MIN_CHARGING_A, plan_charging};
+    let (mut input, rows) = presets::house_ev();
+    input.main_a = 80.0;
+    let base = plan(&rows, &input).unwrap();
+    let c = plan_charging(&rows, &input, 2, 11.0, 15.0).unwrap();
+    assert!(c.three_phase);
+    assert!((c.headroom_a - (80.0 - base.demand_a)).abs() < 1e-9);
+    // Two points share the headroom, never more than their rating.
+    assert!(c.limit_a <= c.rated_a + 1e-9);
+    assert!(c.limit_a * 2.0 <= c.headroom_a + 1e-9);
+    assert!(c.limit_a >= MIN_CHARGING_A);
+    // The planned circuits go on the board in place and the main fuse still carries them.
+    let add = plan_addition(&rows, &input, &c.rows, &[], 0).unwrap();
+    assert!(add.main_ok, "{:?}", add.notes);
+    // A board with no headroom refuses with the reason.
+    input.main_a = 35.0;
+    let err = plan_charging(&rows, &input, 2, 11.0, 15.0).unwrap_err();
+    assert!(err.0.contains("leaves") && err.0.contains("below"), "{err}");
+}

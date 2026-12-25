@@ -17,6 +17,7 @@
 use std::fmt;
 
 pub mod addition;
+pub mod charging;
 pub mod check;
 mod draw;
 pub mod kept;
