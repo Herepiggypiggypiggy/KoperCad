@@ -131,6 +131,18 @@ fn row_numbers(row: &Row) -> String {
     }
 }
 
+/// Questions about a circuit that have no answer, in one that fails none.
+fn open_checks(entry: &CircuitEntry) -> usize {
+    match &entry.report {
+        Some(r) if !r.has_failure() => r
+            .rows
+            .iter()
+            .filter(|x| x.status == Status::Unknown)
+            .count(),
+        _ => 0,
+    }
+}
+
 /// `3 circuits, 0 failing, 1 needs inputs`: a circuit that cannot be
 /// calculated yet is not "passing", and Issues may still flag it.
 fn circuits_line(sheet: &CalcSheet) -> String {
@@ -143,6 +155,11 @@ fn circuits_line(sheet: &CalcSheet) -> String {
         0 => {}
         1 => text.push_str(", 1 needs inputs"),
         n => text.push_str(&format!(", {n} need inputs")),
+    }
+    // Nothing failed, but not every question could be answered (B7-31).
+    let unknown = sheet.circuits.iter().filter(|c| open_checks(c) > 0).count();
+    if unknown > 0 {
+        text.push_str(&format!(", {unknown} not fully checked"));
     }
     text
 }
@@ -1018,6 +1035,48 @@ mod tests {
             smallest_section_mm2: None,
             section_mm2: None,
         }
+    }
+
+    #[test]
+    fn the_header_counts_circuits_with_checks_that_have_no_answer() {
+        let mut checked = entry(&[]);
+        let row = Row {
+            rule: Rule::CableRating,
+            title: "Overload",
+            status: Status::Unknown,
+            value: None,
+            limit: None,
+            unit: "A",
+            text: String::new(),
+        };
+        checked.report = Some(novo_checks::calc::circuit::CircuitReport {
+            name: String::new(),
+            rows: vec![row],
+            at_device: None,
+            at_load: None,
+            assumptions: Vec::new(),
+            tables: String::new(),
+            iz_a: None,
+        });
+        let mut sheet = sheet_of(vec![checked, entry(&["length_m"])]);
+        assert_eq!(
+            circuits_line(&sheet),
+            "2 circuits, 0 failing, 1 needs inputs, 1 not fully checked"
+        );
+        sheet.circuits.clear();
+        assert_eq!(circuits_line(&sheet), "0 circuits, 0 failing");
+    }
+
+    fn sheet_of(circuits: Vec<CircuitEntry>) -> CalcSheet {
+        let project = novo_core::Project::default();
+        let mut sheet = calc_view::calc_sheet(
+            &project,
+            &project.netlist(),
+            StarterChoice::default(),
+            &TableSet::builtin(),
+        );
+        sheet.circuits = circuits;
+        sheet
     }
 
     #[test]

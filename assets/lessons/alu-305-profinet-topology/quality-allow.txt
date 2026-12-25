@@ -1,8 +1,0 @@
-# Findings of `kopercad-cli lesson quality` this older lesson may keep. Remove a line when it is fixed; never add one for a new lesson.
-alu-305-profinet-topology/break [answer]
-alu-305-profinet-topology/depth [answer]
-alu-305-profinet-topology/length [answer]
-alu-305-profinet-topology/load [answer]
-alu-305-profinet-topology/names [answer]
-alu-305-profinet-topology/ring [answer]
-alu-305-profinet-topology/shield [answer]

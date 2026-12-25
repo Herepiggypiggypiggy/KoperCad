@@ -33,12 +33,15 @@ text "single-line"
 wait 6
 key Enter
 wait 25
+wait 80
 shot 05-supply
 click_text "Next"
 wait 4
+wait 60
 shot 06-marks
 click_text "Next"
 wait 4
+wait 60
 shot 07-compare
 click_text "Next"
 wait 4

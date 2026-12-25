@@ -19,7 +19,7 @@ order = 400
 level = "advanced"
 minutes = 25
 topics = ["power-quality", "harmonics", "drives"]
-needs = ["placing-parts"]
+needs = ["first-parts"]
 next = ["alu-308-power-factor"]
 project = "@blank"
 page = "1"
@@ -56,8 +56,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Only the motor behind the drive", "The supply side: the transformer, cables and every other load on the same supply", "Nobody, the pulses cancel out inside the drive"]
-options_nl = ["Alleen de motor achter de aandrijving", "De voedingskant: de transformator, kabels en elke andere belasting aan dezelfde voeding", "Niemand, de pulsen heffen elkaar in de aandrijving op"]
+options = ["Only the motor behind the drive, which runs on the pulsed current", "The supply side: transformer, cables and every other load on it", "Nobody, the pulses cancel out inside the drive"]
+options_nl = ["Alleen de motor achter de aandrijving, die op de gepulseerde stroom draait", "De voedingskant: transformator, kabels en elke andere belasting erop", "Niemand, de pulsen heffen elkaar in de aandrijving op"]
 answer = 1
 why = "The pulses flow in the supply cables, and the supply's impedance turns them into voltage distortion that every other load on the same supply sees. The motor side sees the drive's own output, which is a different matter."
 why_nl = "De pulsen lopen in de voedingskabels en de impedantie van de voeding maakt er spanningsvervorming van die elke andere belasting aan dezelfde voeding ziet. De motorzijde ziet de eigen uitgang van de aandrijving, dat is iets anders."
@@ -202,8 +202,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["At the terminals of each drive", "At the point of common coupling, where your installation meets the supply other customers share", "At the motor terminals"]
-options_nl = ["Op de klemmen van elke aandrijving", "Op het gemeenschappelijke aansluitpunt (PCC), waar je installatie de voeding raakt die andere klanten delen", "Op de motorklemmen"]
+options = ["At the terminals of each drive, because that is where the pulses are made", "At the point of common coupling, where you meet the shared supply", "At the motor terminals"]
+options_nl = ["Op de klemmen van elke aandrijving, want daar worden de pulsen gemaakt", "Op het gemeenschappelijke aansluitpunt (PCC), waar je de gedeelde voeding raakt", "Op de motorklemmen"]
 answer = 1
 why = "The limit is for the whole installation at the point of common coupling, not for one drive. Several small drives add up there. A stricter row of the limit table applies when the supply is weak compared with your load."
 why_nl = "De grens geldt voor de hele installatie op het gemeenschappelijke aansluitpunt, niet voor één aandrijving. Meerdere kleine aandrijvingen tellen daar op. Een strengere rij van de grenstabel geldt als de voeding zwak is ten opzichte van je belasting."
@@ -228,8 +228,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Less distortion, because it carries more current", "More distortion, because it bends less under the pulses", "The same, the ratio does not matter"]
-options_nl = ["Minder vervorming, want hij voert meer stroom", "Meer vervorming, want hij buigt minder onder de pulsen", "Evenveel, de verhouding doet er niet toe"]
+options = ["Less distortion, because it carries more current and so reacts to the pulses", "More distortion, because it bends less under the pulses", "The same, the ratio does not matter"]
+options_nl = ["Minder vervorming, want hij voert meer stroom en reageert dus op de pulsen", "Meer vervorming, want hij buigt minder onder de pulsen", "Evenveel, de verhouding doet er niet toe"]
 answer = 1
 why = "10 000 A divided by 250 A is 40. A high ratio means a stiff supply: the same pulses make less voltage distortion, so the limit table lets a larger share of harmonic current through. The table and edition your project follows give the numbers; KoperCAD holds no copy, so none is quoted here."
 why_nl = "10 000 A gedeeld door 250 A is 40. Een hoge verhouding betekent een stijve voeding: dezelfde pulsen geven minder spanningsvervorming, dus de grenstabel laat een groter aandeel harmonische stroom door. De tabel en uitgave die jouw project volgt geven de getallen; KoperCAD heeft geen exemplaar, dus er staan hier geen."
@@ -254,8 +254,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["The lower reading, it is the useful current", "The true-RMS reading, it includes the heating of the harmonics", "Either, they agree on a sine"]
-options_nl = ["De lagere waarde, dat is de nuttige stroom", "De true-RMS-waarde, die bevat de verwarming door de harmonischen", "Beide, ze komen overeen bij een sinus"]
+options = ["The lower reading, because it is the useful current", "The true-RMS reading: it includes harmonic heating", "Either, they agree on a sine"]
+options_nl = ["De lagere waarde, want dat is de nuttige stroom", "De true-RMS-waarde: die bevat de verwarming door harmonischen", "Beide, ze komen overeen bij een sinus"]
 answer = 1
 why = "An average-reading meter is calibrated for a sine and reads low on pulsed current. Breakers, fuses and cables heat with the true RMS value, so derate for harmonic heating and measure with a true-RMS meter at full load."
 why_nl = "Een gemiddeldewaardemeter is voor een sinus geijkt en leest te laag op gepulste stroom. Automaten, smeltveiligheden en kabels verwarmen met de echte RMS-waarde, dus dimensioneer ruimer voor harmonische verwarming en meet met een true-RMS-meter bij volle last."

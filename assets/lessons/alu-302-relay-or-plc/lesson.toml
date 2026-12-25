@@ -47,15 +47,7 @@ how = [
 how_nl = [
   "Kies op de kaart het antwoord dat jij juist denkt.",
 ]
-predict = { options = [
-  "A safety relay: fixed logic, cheap, no accidental changes.",
-  "A safety controller, because it is newer and can do more than a relay can.",
-  "No safety device: a plain control relay is enough for two inputs.",
-], options_nl = [
-  "Een veiligheidsrelais: vaste logica, goedkoop, geen wijziging per ongeluk.",
-  "Een veiligheidsbesturing, want die is nieuwer en kan meer dan een relais.",
-  "Geen veiligheidsapparaat: een gewoon hulprelais is genoeg voor twee ingangen.",
-], answer = 0, why = "With two inputs and one output the relay does everything needed, with no software to validate. A controller is worth its price when there are many inputs, zones, or logic that changes.", why_nl = "Met twee ingangen en een uitgang doet het relais alles wat nodig is, zonder software om te valideren. Een besturing loont als er veel ingangen zijn, zones, of logica die verandert." }
+predict = { options = ["A safety relay: fixed logic, cheap, no accidental changes.", "A safety controller, because it is newer and can do more than a relay can.", "No safety device: a plain control relay is enough."], options_nl = ["Een veiligheidsrelais: vaste logica, goedkoop, geen wijziging per ongeluk.", "Een veiligheidsbesturing, want die is nieuwer en kan meer dan een relais.", "Geen veiligheidsapparaat: een hulprelais is genoeg."], answer = 0, why = "With two inputs and one output the relay does everything needed, with no software to validate. A controller is worth its price when there are many inputs, zones, or logic that changes.", why_nl = "Met twee ingangen en een uitgang doet het relais alles wat nodig is, zonder software om te valideren. Een besturing loont als er veel ingangen zijn, zones, of logica die verandert." }
 expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]
@@ -112,14 +104,20 @@ solve = [ { command = "sim.cogs" } ]
 
 [[step]]
 id = "add-examples"
-title = "Read the relay as a program"
-title_nl = "Lees het relais als programma"
+title = "Load the relay as a program"
+title_nl = "Laad het relais als programma"
 text = """
-The command Cogs: device behaviour opened a window titled Cogs. In it, press Add examples. The list then holds safety-relay-2ch, the two-channel safety relay as a program. A real relay has such a program inside, fixed in the factory. Here it is a model you can read.
+The command Cogs: device behaviour opened a window titled Cogs. In it, press {ui:cogs.add_examples}. The list then holds safety-relay-2ch, the two-channel safety relay as a program. A real relay has such a program inside, fixed in the factory. Here it is a model you can read.
 """
 text_nl = """
-De opdracht Cogs: device behaviour opende een venster met de titel Cogs. Druk daarin op Add examples. De lijst bevat dan safety-relay-2ch, het tweekanaals veiligheidsrelais als programma. Een echt relais heeft zo'n programma in zich, in de fabriek vastgelegd. Hier is het een model dat je kunt lezen.
+De opdracht Cogs: device behaviour opende een venster met de titel Cogs. Druk daarin op {ui:cogs.add_examples}. De lijst bevat dan safety-relay-2ch, het tweekanaals veiligheidsrelais als programma. Een echt relais heeft zo'n programma in zich, in de fabriek vastgelegd. Hier is het een model dat je kunt lezen.
 """
+how = ["Press {ui:cogs.add_examples}."]
+how_nl = ["Druk op {ui:cogs.add_examples}."]
+point = { ui = "cogs.add_examples" }
+expect = { clicked = "cogs.add_examples" }
+pause = true
+solve = [ { ui_click = "cogs.add_examples" } ]
 
 [[step]]
 id = "difference"

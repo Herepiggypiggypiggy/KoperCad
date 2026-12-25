@@ -165,18 +165,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
-options = [
-  "Galvanic isolation in the loop",
-  "A second earth rod",
-  "The screen at both ends",
-  "A thicker signal cable",
-]
-options_nl = [
-  "Galvanische scheiding in de lus",
-  "Een tweede aardstaaf",
-  "Het scherm aan beide uiteinden",
-  "Een dikkere signaalkabel",
-]
+options = ["Galvanic isolation in the loop", "A second earth rod at the field end", "The screen tied at both ends", "A thicker signal cable"]
+options_nl = ["Galvanische scheiding in de lus", "Een tweede aardstaaf aan de veldzijde", "Het scherm aan beide kanten", "Een dikkere signaalkabel"]
 answer = 0
 why = "Isolation breaks the conducting path between the two earths while the signal still passes. A second rod or a thicker cable only lowers the earth voltage somewhat, and a screen at both ends puts an extra conductor in the loop. The isolator takes voltage from the loop, so the budget of the loop lesson must be worked again."
 why_nl = "Scheiding verbreekt het geleidende pad tussen de twee aardingen terwijl het signaal erdoor komt. Een tweede staaf of een dikkere kabel verlaagt de aardspanning maar een beetje, en een scherm aan beide uiteinden zet een extra geleider in de lus. De scheider neemt spanning uit de lus, dus het budget uit de lus-les moet opnieuw worden uitgerekend."

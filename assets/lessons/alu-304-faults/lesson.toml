@@ -107,8 +107,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["It does not count at all: the test stays open", "It counts as explained, not as passed: the title names it separately", "It counts as failed and turns the title red"]
-options_nl = ["Hij telt helemaal niet mee: de test blijft open", "Hij telt als uitgelegd, niet als gehaald: de titel noemt hem apart", "Hij telt als mislukt en maakt de titel rood"]
+options = ["It does not count at all, so the test stays open and the title keeps it as pending", "It counts as explained, not as passed: the title names it separately", "It counts as failed and turns the title red until someone reruns it"]
+options_nl = ["Hij telt helemaal niet mee, dus de test blijft open en de titel houdt hem als openstaand", "Hij telt als uitgelegd, niet als gehaald: de titel noemt hem apart", "Hij telt als mislukt en maakt de titel rood tot iemand hem opnieuw draait"]
 answer = 1
 why = "A test marked Not applicable is not counted as passed: the title names it as not applicable. It still counts as done, because the plan only wants every test to be passed or explained. The reason you typed is printed in the validation record, so a reader can see why."
 why_nl = "Een test die als Not applicable is gemarkeerd telt niet als gehaald: de titel noemt hem not applicable. Hij telt wel als af, omdat het plan alleen wil dat elke test gehaald of uitgelegd is. De reden die je typte staat in het validatierecord, zodat een lezer ziet waarom."

@@ -15,3 +15,6 @@ Not built: RTD and thermocouple loops, more card and transmitter data sheets, PL
 Draft PR 3315. Next: (1) finish `cargo test --workspace` (stopped part way; no failures up to then, app tests
 passed); (2) `scripts/qa-evidence-build.sh 3315`; (3) mark ready and send the head to the reviewer (odd PR
 ending 5: Main B, see coordination/review-routing.md).
+
+## 2026-12-24
+Second slice on branch claude/analog-rtd-tc-qfi850: RTD (Pt100/Pt1000, 2/3/4-wire) and thermocouple (J/K/N/T) loops, Siemens AI 8xU/I/RTD/TC ST card, plc-kit 0.4.0. No sensor standard is cited (none held).

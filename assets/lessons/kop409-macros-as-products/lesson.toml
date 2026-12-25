@@ -124,7 +124,7 @@ hints_nl = [
   "Rechtsklikken op de selectie heeft ook een rij Save as macro.",
 ]
 expect = { command = "macro.save" }
-solve = [ { command = "macro.save", arg = "feeder" } ]
+solve = [ { command = "macro.save", arg = "feeder" }, { ui_click = "macro.save_confirm" } ]
 
 [[step]]
 id = "editor"
@@ -220,11 +220,11 @@ Een pack is één bestand met de macro's die je kiest; een collega importeert he
 """
 how = [
   "Press {key:view.command_palette}, type export macro pack and press Enter.",
-  "Tick feeder, press Export and choose a folder and a file name.",
+  "A file window opens: choose a folder and a file name. The pack takes every macro the Macros window lists, so **feeder** goes with them. To hand on fewer, cancel, type a word in its Search box and run export macro pack again.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ export macro pack en druk op Enter.",
-  "Vink feeder aan, druk op Export en kies een map en een bestandsnaam.",
+  "Er opent een bestandsvenster: kies een map en een bestandsnaam. Het pack neemt elke macro die het venster Macros toont, dus **feeder** gaat mee. Wil je er minder doorgeven, annuleer dan, typ een woord in het zoekvak en voer export macro pack nog eens uit.",
 ]
 hints = [
   "A pack can hold several macros; a single macro is exported the same way.",

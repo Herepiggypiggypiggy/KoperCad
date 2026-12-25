@@ -138,8 +138,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Yes, the ramp says so", "No: it takes longer and the result warns", "It stops faster than the ramp"]
-options_nl = ["Ja, de helling zegt dat", "Nee: het duurt langer en het resultaat waarschuwt", "Hij stopt sneller dan de helling"]
+options = ["Yes: the ramp time you set is what the drive does", "No: it takes longer and the result warns", "No: it stops faster than the ramp, on its own brake"]
+options_nl = ["Ja: de ingestelde hellingtijd is wat de regelaar doet", "Nee: het duurt langer en het resultaat waarschuwt", "Nee: hij stopt sneller dan de helling, op zijn eigen rem"]
 answer = 1
 why = "The drive can brake with 15 Nm at most, too little for a 1 s ramp on this inertia, so the ramp cannot be kept and the result warns."
 why_nl = "De aandrijving kan hooguit met 15 Nm remmen, te weinig voor een helling van 1 s bij deze traagheid, dus de helling wordt niet gehaald en het resultaat waarschuwt."

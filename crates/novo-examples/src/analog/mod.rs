@@ -1,13 +1,16 @@
-//! Analog signal loops (4-20 mA and 0-10 V): the loop resistance, burden and voltage budget, the
+//! Analog signal loops (4-20 mA, 0-10 V, resistance thermometers and thermocouples): the loop resistance, burden and voltage budget, the
 //! cable error, the accuracy budget and, in [`draw`], the drawn cabinet. The PLC kit's analog loop
 //! wizard (T8) runs this; it writes no PLC program.
 //!
 //! Planning calculation, not a proof: every figure that is not read from a maker data sheet is an
-//! estimate the user can change. Copper is IEC 60228 class 5 (flexible), corrected for temperature.
+//! estimate the user can change. Copper is flexible conductor (planning resistances per
+//! km at 20 C), corrected for temperature.
 
 mod draw;
+mod temperature;
 
 pub use draw::AnalogProject;
+pub use temperature::{Rtd, Tc, TcReference};
 
 use crate::lineup::LineupError;
 
@@ -18,6 +21,10 @@ pub enum Signal {
     Current,
     /// 0 to 10 V.
     Voltage,
+    /// A resistance thermometer wired straight to the card.
+    Rtd(Rtd),
+    /// A thermocouple wired straight to the card.
+    Thermocouple(Tc),
 }
 
 /// How many cores the field device uses.
@@ -56,6 +63,8 @@ pub enum AnalogCard {
     Generic,
     /// Siemens S7-1500 AI 8xU/I HF, 6ES7531-7NF00-0AB0 (data sheet values).
     SiemensAi8UiHf,
+    /// Siemens S7-1500 AI 8xU/I/RTD/TC ST, 6ES7531-7KF00-0AB0 (manual values).
+    SiemensAi8RtdTc,
 }
 
 /// Where the Siemens card figures are read.
@@ -64,6 +73,8 @@ pub const SIEMENS_AI_SOURCE: &str =
 /// The Siemens card's manual (A5E36649087-AB): the wire break current limit is set to
 /// 1.185 mA (default) or 3.6 mA.
 pub const SIEMENS_AI_MANUAL: &str = "https://cache.industry.siemens.com/dl/files/587/109483587/att_896036/v1/s71500_ai_8xu_i_hf_manual_en-US_en-US.pdf";
+/// The Siemens U/I/RTD/TC card's manual (A5E03484864-AC).
+pub const SIEMENS_RTD_SOURCE: &str = "https://cache.industry.siemens.com/dl/files/205/59193205/att_112065/v1/s71500_ai_8xu_i_rtd_tc_st_manual_en-US_en-US.pdf";
 /// Where the Phoenix Contact isolator figures are read.
 pub const PHOENIX_RPSS_SOURCE: &str =
     "https://assets.rs-online.com/v1699884506/Datasheets/008cd4e63d392d1b5c8d079a228521b6.pdf";
@@ -103,6 +114,16 @@ impl AnalogCard {
                 accuracy_pct: 0.1,
                 wire_break_ma: 1.185,
                 source: Some(SIEMENS_AI_SOURCE),
+            },
+            AnalogCard::SiemensAi8RtdTc => CardData {
+                name: "Siemens AI 8xU/I/RTD/TC ST",
+                order: "6ES7531-7KF00-0AB0",
+                channels: 8,
+                current_ohm: 67.0,
+                voltage_ohm: 100_000.0,
+                accuracy_pct: 0.3,
+                wire_break_ma: 1.185,
+                source: Some(SIEMENS_RTD_SOURCE),
             },
         }
     }
@@ -186,6 +207,12 @@ pub struct Setup {
     pub card: AnalogCard,
     pub isolator: Isolator,
     pub shield_both_ends: bool,
+    /// Tolerance of a temperature sensor itself, in kelvin (estimate).
+    pub sensor_error_k: f64,
+    /// How much the cores of a 3-wire RTD differ, in percent of one core (estimate).
+    pub rtd_mismatch_pct: f64,
+    /// Where a thermocouple's reference junction is measured.
+    pub tc_reference: TcReference,
 }
 
 impl Default for Setup {
@@ -206,6 +233,9 @@ impl Default for Setup {
             card: AnalogCard::Generic,
             isolator: Isolator::Generic,
             shield_both_ends: false,
+            sensor_error_k: 1.5,
+            rtd_mismatch_pct: 2.0,
+            tc_reference: TcReference::Internal,
         }
     }
 }
@@ -310,6 +340,14 @@ fn ohm_per_m(mm2: f64, ambient_c: f64) -> Result<f64, LineupError> {
 
 fn check_loop(l: &LoopSpec, s: &Setup) -> Result<(), LineupError> {
     let n = &l.name;
+    if matches!(l.signal, Signal::Rtd(_) | Signal::Thermocouple(_)) && l.isolated {
+        return Err(LineupError(format!(
+            "{n}: a temperature sensor goes straight to the card; for an isolated or transmitter loop choose 4-20 mA"
+        )));
+    }
+    if matches!(l.signal, Signal::Thermocouple(_)) && l.wiring != Wiring::Two {
+        return Err(LineupError(format!("{n}: a thermocouple has 2 wires")));
+    }
     if n.trim().is_empty() {
         return Err(LineupError("every loop needs a name".into()));
     }
@@ -333,6 +371,9 @@ fn check_loop(l: &LoopSpec, s: &Setup) -> Result<(), LineupError> {
 /// The budget of one loop.
 pub fn evaluate(l: &LoopSpec, s: &Setup) -> Result<LoopResult, LineupError> {
     check_loop(l, s)?;
+    if matches!(l.signal, Signal::Rtd(_) | Signal::Thermocouple(_)) {
+        return temperature::evaluate(l, s);
+    }
     let core = ohm_per_m(l.mm2, s.ambient_c)? * l.length_m;
     let panel = 2.0 * ohm_per_m(s.panel_mm2, s.ambient_c)? * s.panel_m;
     let card = s.card.data();
@@ -353,7 +394,7 @@ pub fn evaluate(l: &LoopSpec, s: &Setup) -> Result<LoopResult, LineupError> {
     };
     let signal = match l.signal {
         Signal::Current => "4-20 mA",
-        Signal::Voltage => "0-10 V",
+        _ => "0-10 V",
     };
     let via = iso
         .as_ref()
@@ -449,6 +490,7 @@ pub fn evaluate(l: &LoopSpec, s: &Setup) -> Result<LoopResult, LineupError> {
                 format!("the card reports a broken wire below {limit} mA ({from})"),
             ));
         }
+        Signal::Rtd(_) | Signal::Thermocouple(_) => unreachable!("handled above"),
         Signal::Voltage => {
             let input = iso.as_ref().map_or(card.voltage_ohm, |d| d.voltage_in_ohm);
             let i_sig = 10.0 / input;
@@ -524,7 +566,7 @@ pub fn evaluate(l: &LoopSpec, s: &Setup) -> Result<LoopResult, LineupError> {
         let i_q = s.tx_supply_ma / 1000.0;
         let i_sig = match l.signal {
             Signal::Current => s.loop_max_ma / 1000.0,
-            Signal::Voltage => 0.001,
+            _ => 0.001,
         };
         let u = u_min - (2.0 * i_q + i_sig) * core;
         r.device_v = Some(u);
@@ -571,7 +613,7 @@ pub fn evaluate(l: &LoopSpec, s: &Setup) -> Result<LoopResult, LineupError> {
     ));
     let (bottom, top) = match l.signal {
         Signal::Current => ("4 mA", "20 mA"),
-        Signal::Voltage => ("0 V", "10 V"),
+        _ => ("0 V", "10 V"),
     };
     r.lines.push(format!(
         "scaling: {bottom} = 0 counts = {} {u}, {top} = 27648 counts = {} {u}; one count = {:.5} {u}",

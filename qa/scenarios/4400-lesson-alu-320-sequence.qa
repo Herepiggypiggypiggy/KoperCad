@@ -33,6 +33,7 @@ shot 03-phases-card
 wait 12
 shot 03-phases-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 4 wire-order
@@ -84,11 +85,12 @@ check_layout
 note step 9 changed
 expect "A ticked step can come back"
 shot 09-changed-card
-click_text "Changed since it was ticked, and counted as open again" Button
+click_text "Changed since it was ticked, and open again" Button
 wait 8
 wait 12
 shot 09-changed-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 10 done

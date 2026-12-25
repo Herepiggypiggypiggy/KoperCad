@@ -486,6 +486,18 @@ impl Palette {
                 }
             }
         }
+        // A running lesson wins over the workspace: `next step` is the lesson's.
+        if sources.context.lesson_running {
+            for row in &mut rows {
+                let id = match &row.target {
+                    Target::Command(id) | Target::Run { command: id, .. } => *id,
+                    _ => continue,
+                };
+                if row.score >= KEYWORD_BELOW_LABELS && id.starts_with("learn.") {
+                    row.score = (row.score + 2 * WORKSPACE_BONUS).max(WORKSPACE_FLOOR);
+                }
+            }
+        }
         // A command that cannot run now sorts below one that can, unless it
         // is a much better match; Enter acts on the first row. A greyed row
         // never leads a real match that can run: Enter on it does nothing.

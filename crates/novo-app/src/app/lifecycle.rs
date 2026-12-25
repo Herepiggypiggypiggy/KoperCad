@@ -266,6 +266,12 @@ impl NovoApp {
                         ""
                     };
                     self.message(Level::Info, format!("{note}Opened {}{how}", path.display()));
+                    if read_only {
+                        self.learn_file(
+                            crate::app::learn::files::FileWork::Read,
+                            "file.open_read_only",
+                        );
+                    }
                 }
                 if let Some(aside) = report.set_aside {
                     self.message(
@@ -462,6 +468,7 @@ impl NovoApp {
         // for another one.
         self.forget_jobs();
         crate::app::safety::forget_open_rows();
+        self.reset_motor_curves();
         self.raise_keymap_flag();
         self.drop_commissioning_flags();
         // Flags built from the old project's problems and Cabinet rules.
@@ -521,6 +528,8 @@ impl NovoApp {
         self.wb.modes.bench = None;
         self.wb.modes.autopilot = None;
         self.wb.revisions.handover = None;
+        // It compares revisions of the old project (build 8 walk).
+        self.wb.revisions.compare = None;
         self.wb.exports.print_preview = None;
         self.wb.engineering.calculations = None;
         self.wb.engineering.electrical = None;
@@ -692,6 +701,7 @@ impl NovoApp {
                     }
                 }
                 self.message(Level::Info, format!("Saved {}", path.display()));
+                self.learn_file(crate::app::learn::files::FileWork::Saved, "");
                 true
             }
             Err(e) => {

@@ -72,17 +72,90 @@ fn tag(project: &Project, symbol: &SymbolInstance) -> Option<String> {
     Some(project.device(symbol.device()?)?.tag.to_string())
 }
 
-/// The generators whose result draws no mains supply: a starting template leaves the incoming
-/// supply to the project, so nothing in it can run yet. A generator not listed here has to run.
-const NO_SUPPLY: [&str; 4] = [
-    "generate.crane_project",
-    "generate.crane_std",
-    "generate.crane_configured",
-    "generate.plant_project",
-];
-
 /// Generators that draw signal inputs only: there is nothing in them to switch on or run.
 const NOTHING_TO_START: [&str; 1] = ["generate.plc_analog_loops"];
+
+/// The generators whose plant starts in a sequence (a reset, or a controller that goes through its
+/// states), so no single switch starts it: the devices to operate, with the time in seconds. Every
+/// motor of such a plant has to run at some moment, not just one.
+fn start_sequence(id: &str) -> Option<&'static [(f64, &'static str, bool)]> {
+    match id {
+        "generate.ventilation_unit" => Some(&[
+            (0.0, "=AH+CAB-S111", true),
+            (0.0, "=AH+CAB-S121", true),
+            (0.0, "=AH+FLD-B1", true),
+            (0.0, "=AH+FLD-B2", true),
+            (0.0, "=AH+FLD-B3", true),
+            (0.0, "=AH+FLD-B4", true),
+            (0.0, "=AH+CAB-S90", true),
+            (0.5, "=AH+CAB-S91", true),
+            (1.0, "=AH+CAB-S91", false),
+        ]),
+        // Service runs the dosing pumps; a backwash by hand runs the backwash pump.
+        "generate.water_treatment" => Some(&[
+            (0.0, "=WT+CAB-S112", true),
+            (0.0, "=WT+CAB-S122", true),
+            (0.0, "=WT+CAB-S132", true),
+            (0.0, "=WT+FLD-B1", true),
+            (0.0, "=WT+FLD-B3", true),
+            (0.0, "=WT+FLD-B4", true),
+            (0.5, "=WT+CAB-S90", true),
+            (4.0, "=WT+CAB-S92", true),
+            (4.5, "=WT+CAB-S92", false),
+        ]),
+        _ => None,
+    }
+}
+
+/// The motors that never run while `sequence` is worked through.
+fn motors_that_stay_off(project: &Project, sequence: &[(f64, &str, bool)]) -> Vec<String> {
+    let mut steps: Vec<Step> = sequence
+        .iter()
+        .map(|(t, device, operated)| Step {
+            t: *t,
+            action: Action::Operate {
+                device: (*device).to_owned(),
+                pin: None,
+                operated: *operated,
+            },
+            note: String::new(),
+        })
+        .collect();
+    let motors: BTreeSet<String> = project
+        .symbols()
+        .filter(|s| novo_sim::is_motor(s))
+        .filter_map(|s| tag(project, s))
+        .collect();
+    assert!(!motors.is_empty());
+    for t in [3.0, 15.0] {
+        steps.extend(motors.iter().map(|device| Step {
+            t,
+            action: Action::Expect {
+                check: Check::Motor {
+                    device: device.clone(),
+                    is: MotorIs::Running,
+                },
+            },
+            note: device.clone(),
+        }));
+    }
+    steps.sort_by(|a, b| a.t.total_cmp(&b.t));
+    let walk = Walkthrough {
+        format: 1,
+        name: "starts".into(),
+        description: String::new(),
+        tail: 0.5,
+        steps,
+    };
+    let result = run(project, &walk);
+    let ran = |motor: &String| {
+        walk.steps
+            .iter()
+            .zip(&result.steps)
+            .any(|(step, got)| step.note == *motor && got.verdict == Verdict::Pass)
+    };
+    motors.iter().filter(|m| !ran(m)).cloned().collect()
+}
 
 /// Whether the drawing brings a supply in: a line or positive potential that no transformer or
 /// power supply in the drawing makes.
@@ -101,29 +174,17 @@ fn sensors_of(project: &Project) -> BTreeSet<String> {
         .collect()
 }
 
-/// The hand devices of each way to start the plant: each selector switch on its own with the
-/// sensors (so a hand position cannot hide an automatic one that does nothing), or, without
-/// selectors, every button and sensor at once.
+/// The ways to start the plant: each selector switch on its own with the sensors (so a hand
+/// position cannot hide an automatic one that does nothing), or, without selectors, the sensors
+/// alone. The buttons are pressed afterwards in every way.
 fn ways_to_start(project: &Project, sensors: &BTreeSet<String>) -> Vec<(String, BTreeSet<String>)> {
-    let mut selectors = BTreeSet::new();
-    let mut buttons = BTreeSet::new();
-    for s in project.symbols().filter(|s| starts_something(s)) {
-        let Some(device) = tag(project, s) else {
-            continue;
-        };
-        let path = s.symbol.0.as_str();
-        if sensors.contains(&device) {
-            continue;
-        }
-        if path.contains("selector") {
-            selectors.insert(device);
-        } else {
-            buttons.insert(device);
-        }
-    }
+    let selectors: BTreeSet<String> = project
+        .symbols()
+        .filter(|s| starts_something(s) && s.symbol.0.contains("selector"))
+        .filter_map(|s| tag(project, s))
+        .collect();
     if selectors.is_empty() {
-        let all = sensors.iter().cloned().chain(buttons).collect();
-        return vec![("every button and sensor".to_owned(), all)];
+        return vec![("buttons and sensors".to_owned(), sensors.clone())];
     }
     selectors
         .into_iter()
@@ -135,29 +196,30 @@ fn ways_to_start(project: &Project, sensors: &BTreeSet<String>) -> Vec<(String, 
         .collect()
 }
 
-/// Operates `hands`, then asks what runs: the motors, or, in a project without motors, the coils,
-/// lamps, loads and PLC inputs. Returns what runs and how much was asked about.
-fn what_runs(
-    project: &Project,
-    hands: BTreeSet<String>,
-    sensors: &BTreeSet<String>,
-) -> (Vec<String>, usize) {
-    let at = |t: f64, device: &String, operated: bool| Step {
-        t,
-        action: Action::Operate {
-            device: device.clone(),
-            pin: None,
-            operated,
-        },
-        note: String::new(),
-    };
-    // Everything on, then the sensors once more: two pumps that take turns lead on the second
-    // filling, so one of them alone runs only then.
-    let mut steps: Vec<Step> = hands.iter().map(|d| at(0.5, d, true)).collect();
-    steps.extend(sensors.iter().map(|d| at(1.5, d, false)));
-    steps.extend(sensors.iter().map(|d| at(2.0, d, true)));
+/// The push buttons that can start something, in the order they were drawn: a crane's main
+/// contactor button comes before the buttons of its motions.
+fn buttons_of(project: &Project, sensors: &BTreeSet<String>) -> Vec<String> {
+    let mut out = Vec::new();
+    for s in project.symbols() {
+        if !starts_something(s) || s.symbol.0.contains("selector") {
+            continue;
+        }
+        if let Some(device) = tag(project, s)
+            && !sensors.contains(&device)
+            && !out.contains(&device)
+        {
+            out.push(device);
+        }
+    }
+    out
+}
+
+/// What to ask: the motors, or, in a project without motors, the coils, lamps, loads and PLC
+/// inputs.
+fn checks_of(project: &Project) -> Vec<Check> {
     let has_motor = project.symbols().any(novo_sim::is_motor);
     let mut seen = BTreeSet::new();
+    let mut out = Vec::new();
     for s in project.symbols() {
         let Some(device) = tag(project, s) else {
             continue;
@@ -190,17 +252,50 @@ fn what_runs(
         if let Some(check) = check
             && seen.insert(format!("{check:?}"))
         {
-            // Asked after each filling.
-            for t in [1.4, 3.0] {
-                steps.push(Step {
-                    t,
-                    action: Action::Expect {
-                        check: check.clone(),
-                    },
-                    note: String::new(),
-                });
-            }
+            out.push(check);
         }
+    }
+    out
+}
+
+/// Operates `hands` (the sensors twice), presses the buttons one after another and returns what
+/// was seen running.
+fn what_runs(
+    project: &Project,
+    hands: &BTreeSet<String>,
+    sensors: &BTreeSet<String>,
+    checks: &[Check],
+) -> Vec<String> {
+    let at = |t: f64, device: &str, operated: bool| Step {
+        t,
+        action: Action::Operate {
+            device: device.to_owned(),
+            pin: None,
+            operated,
+        },
+        note: String::new(),
+    };
+    let ask = |steps: &mut Vec<Step>, t: f64| {
+        steps.extend(checks.iter().map(|check| Step {
+            t,
+            action: Action::Expect {
+                check: check.clone(),
+            },
+            note: String::new(),
+        }));
+    };
+    // Everything on, then the sensors once more: two pumps that take turns lead on the second
+    // filling, so one of them alone runs only then.
+    let mut steps: Vec<Step> = hands.iter().map(|d| at(0.5, d, true)).collect();
+    ask(&mut steps, 1.4);
+    steps.extend(sensors.iter().map(|d| at(1.5, d, false)));
+    steps.extend(sensors.iter().map(|d| at(2.0, d, true)));
+    ask(&mut steps, 3.0);
+    for (i, button) in buttons_of(project, sensors).iter().enumerate() {
+        let t = 4.0 + 2.0 * i as f64;
+        steps.push(at(t, button, true));
+        ask(&mut steps, t + 1.0);
+        steps.push(at(t + 1.1, button, false));
     }
     steps.sort_by(|a, b| a.t.total_cmp(&b.t));
     let walk = Walkthrough {
@@ -213,10 +308,10 @@ fn what_runs(
     let running: BTreeSet<String> = run(project, &walk)
         .steps
         .iter()
-        .filter(|s| s.verdict == Verdict::Pass)
+        .filter(|s| matches!(s.verdict, Verdict::Pass))
         .map(|s| s.label.clone())
         .collect();
-    (running.into_iter().collect(), seen.len())
+    running.into_iter().collect()
 }
 
 #[test]
@@ -233,39 +328,39 @@ fn every_generators_default_result_starts_something() {
             continue;
         };
         let project = doc.project();
-        if NO_SUPPLY.contains(&spec.id) {
-            // Once one of these draws a supply, it has to run like the others.
-            if has_supply(project) {
+        assert!(has_supply(project), "{}: no supply drawn", spec.id);
+        let checks = checks_of(project);
+        let sensors = sensors_of(project);
+        if NOTHING_TO_START.contains(&spec.id) {
+            // Once it draws something that switches, it has to run like the others.
+            if !checks.is_empty() {
                 said.push(format!(
-                    "{}: has a supply now, take it off NO_SUPPLY",
+                    "{}: has something to start now, take it off NOTHING_TO_START",
                     spec.id
                 ));
             }
             continue;
         }
-        assert!(has_supply(project), "{}: no supply drawn", spec.id);
-        let sensors = sensors_of(project);
-        if NOTHING_TO_START.contains(&spec.id) {
-            // Once it draws something that switches, it has to run like the others.
-            for (_, hands) in ways_to_start(project, &sensors) {
-                if what_runs(project, hands, &sensors).1 > 0 {
-                    said.push(format!(
-                        "{}: has something to start now, take it off NOTHING_TO_START",
-                        spec.id
-                    ));
-                }
+        if let Some(sequence) = start_sequence(spec.id) {
+            for motor in motors_that_stay_off(project, sequence) {
+                said.push(format!("{}: {motor} never runs", spec.id));
             }
             continue;
         }
         for (way, hands) in ways_to_start(project, &sensors) {
-            let (running, total) = what_runs(project, hands, &sensors);
+            let running = what_runs(project, &hands, &sensors, &checks);
             println!(
-                "{} ({way}): {} of {total} {running:?}",
+                "{} ({way}): {} of {} {running:?}",
                 spec.id,
-                running.len()
+                running.len(),
+                checks.len()
             );
             if running.is_empty() {
-                said.push(format!("{} ({way}): nothing of {total} runs", spec.id));
+                said.push(format!(
+                    "{} ({way}): nothing of {} runs",
+                    spec.id,
+                    checks.len()
+                ));
             }
         }
     }

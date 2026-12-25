@@ -443,6 +443,10 @@ fn a_hidden_fault_is_repaired_by_naming_its_device_not_by_a_blanket_repair() {
     assert!(d.hidden_on(&project, "nonsense").is_none());
     let hit = d.hidden_on(&project, "=CNV+CAB-K2").cloned();
     assert!(hit.is_some(), "the faulty device, by its full tag");
+    // A tag typed without its dash is the same device; another device's ending is not.
+    assert!(d.hidden_on(&project, "K2").is_some(), "K2 means -K2");
+    assert!(d.hidden_on(&project, "K1").is_none(), "K1 is healthy");
+    assert!(d.hidden_on(&project, "2").is_none(), "a number is no tag");
     d.repair(&hit.unwrap());
     assert!(d.summary().is_none());
 }
@@ -501,4 +505,49 @@ fn keeping_a_recording_ticks_the_stop_and_keep_step() {
     lv.d.app.keep_walkthrough();
     lv.frames(2);
     assert!(done(&lv), "keeping the recording ticks the step");
+}
+
+/// R2B53-1: crossed cores at a motor turn it the other way and nothing trips; the repair puts it
+/// right.
+#[test]
+fn swapped_phases_reverse_the_motor_until_repaired() {
+    use novo_sim::Direction;
+    let (doc, mut live) = starter();
+    let direction = |run: MotorRun| match run {
+        MotorRun::Running { direction, .. } => direction,
+        other => panic!("not running: {other:?}"),
+    };
+    start(&mut live, &doc);
+    assert_eq!(direction(motor(&mut live, &doc)), Direction::Forward);
+    let kind = DefectKind::PhasesSwapped;
+    let motors = novo_sim::inject::devices_for(doc.project(), kind.target());
+    live.defects.inject(kind.build(&motors[0], ""));
+    assert_eq!(direction(motor(&mut live, &doc)), Direction::Reverse);
+    live.defects.repair_all();
+    assert_eq!(direction(motor(&mut live, &doc)), Direction::Forward);
+}
+
+#[test]
+fn injecting_and_repairing_do_not_move_the_walk_throughs_part() {
+    let mut lv = crate::app::lesson::verify_cables_tests::Lv::start("alu-323-fault-set");
+    for _ in 0..30 {
+        if lv.step() == "inject-weld" {
+            break;
+        }
+        lv.d.app.learn_move(crate::app::learn::Move::Skip);
+        lv.frames(1);
+    }
+    lv.d.app.wb.live.on = true;
+    lv.d.app.wb.live.defects.open = true;
+    lv.frames(4);
+    let healthy = lv.d.app.wb.live.defects.walk_top;
+    let weld = DefectKind::CoilOpen.build("-K1", "");
+    lv.d.app.wb.live.defects.inject(weld.clone());
+    lv.frames(4);
+    let injected = lv.d.app.wb.live.defects.walk_top;
+    assert!(healthy > 0.0, "the card was drawn");
+    assert_eq!(injected, healthy, "the first Inject moves nothing");
+    lv.d.app.wb.live.defects.repair(&weld);
+    lv.frames(4);
+    assert_eq!(lv.d.app.wb.live.defects.walk_top, injected);
 }

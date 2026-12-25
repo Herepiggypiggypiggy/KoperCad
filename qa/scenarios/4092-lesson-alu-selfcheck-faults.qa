@@ -20,6 +20,7 @@ check_layout
 note step 2 report
 expect "The report"
 shot 03-report
+wait 90
 check_layout
 click_text "Next"
 wait 12

@@ -85,18 +85,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = [
-  "The average, it is what the pump really uses",
-  "The worst hour, it is the most the circuit must carry",
-  "Half of the plate, a compromise",
-  "Whichever is cheaper",
-]
-options_nl = [
-  "Het gemiddelde, dat gebruikt de pomp echt",
-  "Het slechtste uur, dat is het meeste wat de groep moet dragen",
-  "De helft van het plaatje, een compromis",
-  "Wat het goedkoopst is",
-]
+options = ["The average, it is what the pump really uses over the year", "The worst hour, it is the most the circuit must carry", "Half of the plate, a compromise", "Whichever is cheaper"]
+options_nl = ["Het gemiddelde, dat gebruikt de pomp echt over het jaar", "Het slechtste uur, dat is het meeste wat de groep moet dragen", "De helft van het plaatje, een compromis", "Wat het goedkoopst is"]
 answer = 1
 why = "A cable heats and a breaker trips by current at the moment it flows. Sizing is about the worst hour, energy is about all hours. They answer different questions and use different numbers from the same motor."
 why_nl = "Een kabel warmt op en een automaat valt uit door de stroom op het moment dat hij loopt. Dimensioneren gaat over het slechtste uur, energie over alle uren. Het zijn andere vragen met andere getallen van dezelfde motor."

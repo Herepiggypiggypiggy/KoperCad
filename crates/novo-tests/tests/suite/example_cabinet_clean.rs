@@ -87,10 +87,14 @@ const OPEN: &[(&str, usize)] = &[
     ("emc", 1),
 ];
 
-#[test]
-fn no_example_gets_more_unconnected_wires() {
+pub(crate) fn no_example_gets_more_unconnected_wires() {
     for (id, allowed) in OPEN {
-        let n = missing(&build(id)).len();
+        let built = crate::shipped_examples::examples();
+        let spec = built
+            .iter()
+            .find(|s| s.id == *id)
+            .expect("a shipped example");
+        let n = missing(spec.project()).len();
         assert!(
             n <= *allowed,
             "{id}: {n} wires not drawn, at most {allowed}"
@@ -98,14 +102,9 @@ fn no_example_gets_more_unconnected_wires() {
     }
 }
 
-#[test]
-fn every_cable_entry_is_on_a_plate_edge_and_no_wire_leaves_the_plate() {
-    for spec in novo_examples::registry::registry() {
-        let mut doc = Document::new(Project::new(""));
-        if (spec.build)(&mut doc).is_err() {
-            continue;
-        }
-        let project = doc.project();
+pub(crate) fn every_cable_entry_is_on_a_plate_edge_and_no_wire_leaves_the_plate() {
+    for spec in crate::shipped_examples::examples() {
+        let project = spec.project();
         let routed = route_project(project);
         for s in project.all::<novo_core::Structure>() {
             let Some(plate) = s.plate else { continue };
@@ -154,15 +153,11 @@ fn every_cable_entry_is_on_a_plate_edge_and_no_wire_leaves_the_plate() {
 /// In the 3D view a wire leaves the plate only as the leg of a cable entry to the wall, from the
 /// entry itself: never from a terminal that happens to lie on the plate's edge (that left stubs
 /// poking out of the top and bottom of the cabinet), and never anywhere else along the wire.
-#[test]
-fn a_wire_leaves_the_plate_in_3d_only_at_its_cable_entry() {
+pub(crate) fn a_wire_leaves_the_plate_in_3d_only_at_its_cable_entry() {
     use novo_scene3d::build::model;
     for with_body in [false, true] {
-        for spec in novo_examples::registry::registry() {
-            let mut doc = Document::new(Project::new(""));
-            if (spec.build)(&mut doc).is_err() {
-                continue;
-            }
+        for spec in crate::shipped_examples::examples() {
+            let mut doc = spec.document();
             let ids: Vec<_> = doc
                 .project()
                 .all::<novo_core::Structure>()

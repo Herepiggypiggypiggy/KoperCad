@@ -1,0 +1,3 @@
+Info check.unplaced_device: =WT+FLD-B20 is not placed on a mounting plate
+Info check.unplaced_device: =WT+FLD-B3 is not placed on a mounting plate
+Info check.unplaced_device: =WT+FLD-E14 is not placed on a mounting plate

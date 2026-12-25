@@ -261,6 +261,18 @@ fn stop_must_stop_does_not_tick_from_the_edit_alone() {
     }
 }
 
+/// B7-22: the Problems button on the bottom bar ticks the step that waits for Problems.
+#[test]
+fn the_problems_button_of_the_bar_ticks_the_problems_step() {
+    let mut lv = Lv::start("alu-selfcheck-faults");
+    skip_to(&mut lv, "run-checks");
+    lv.not_yet("run-checks");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.rail_click(&ctx, "check.problems");
+    lv.frames(3);
+    assert!(lv.d.app.learn.run.as_ref().unwrap().is_done("run-checks"));
+}
+
 /// NEW-IMPORT-TICK: a file the import refuses leaves the import step unticked.
 #[test]
 fn a_failed_macro_import_does_not_tick_the_import_step() {
@@ -281,10 +293,10 @@ fn a_failed_macro_import_does_not_tick_the_import_step() {
 /// The same for any command whose job fails while it runs, such as an export that cannot write.
 #[test]
 fn a_command_whose_job_fails_does_not_tick_its_step() {
-    let mut lv = Lv::start("blocks-and-macros");
-    skip_to(&mut lv, "import");
-    lv.d.app.learn.running = Some("macro.import".to_owned());
-    lv.d.app.learn_command("macro.import");
+    let mut lv = Lv::start("first-bom");
+    skip_to(&mut lv, "open-bom");
+    lv.d.app.learn.running = Some("report.bom".to_owned());
+    lv.d.app.learn_command("report.bom");
     lv.d.app.job_fail(
         "export",
         "Export failed",
@@ -293,7 +305,7 @@ fn a_command_whose_job_fails_does_not_tick_its_step() {
     );
     lv.d.app.learn.running = None;
     lv.frames(3);
-    assert!(!lv.d.app.learn.run.as_ref().unwrap().is_done("import"));
+    assert!(!lv.d.app.learn.run.as_ref().unwrap().is_done("open-bom"));
 }
 
 /// The good case still ticks: the same path with a file that reads.
@@ -311,6 +323,23 @@ fn a_good_macro_import_ticks_the_import_step() {
     lv.d.app.macro_import_file(&good);
     lv.frames(3);
     assert!(lv.d.app.learn.run.as_ref().unwrap().is_done("import"));
+}
+
+/// A save dialog that is cancelled writes nothing, so the step stays open; a written file ticks it.
+#[test]
+fn a_cancelled_save_does_not_tick_and_a_save_does() {
+    let mut lv = Lv::start("your-project-file");
+    skip_to(&mut lv, "save");
+    let ctx = lv.d.ctx.clone();
+    // Unit tests cancel every dialog.
+    lv.d.app.run_command(&ctx, "file.save", None);
+    lv.frames(3);
+    assert!(!lv.d.app.learn.run.as_ref().unwrap().is_done("save"));
+    let dir = tempfile::tempdir().unwrap();
+    lv.d.app.learn_command("file.save");
+    assert!(lv.d.app.save_to(&dir.path().join("pump.kopercad")));
+    lv.frames(3);
+    assert!(lv.d.app.learn.run.as_ref().unwrap().is_done("save"));
 }
 
 /// Laptop walk of 24 December: a cancelled file window ticked "open the file in the import

@@ -78,8 +78,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Always an error, a wire is a wire", "An error when the maker published the range or a person typed it, a warning when it is an estimate", "Never judged, the drawing is only a plan"]
-options_nl = ["Altijd een fout, een draad is een draad", "Een fout als de fabrikant het bereik publiceerde of een persoon het typte, een waarschuwing als het een schatting is", "Nooit beoordeeld, de tekening is slechts een plan"]
+options = ["Always an error, because a wire is a wire and every terminal has a limit", "An error when the range is published or typed, a warning when estimated", "Never judged, the drawing is only a plan"]
+options_nl = ["Altijd een fout, want een draad is een draad en elke klem heeft een grens", "Een fout als het bereik is gepubliceerd of getypt, een waarschuwing als het geschat is", "Nooit beoordeeld, de tekening is slechts een plan"]
 answer = 1
 why = "Only a figure a maker published or a person typed is firm enough for an error. An estimate or data of unknown origin is a warning, and a part that states nothing is not judged at all."
 why_nl = "Alleen een cijfer dat een fabrikant publiceerde of een persoon typte is hard genoeg voor een fout. Een schatting of gegevens van onbekende herkomst is een waarschuwing, en een onderdeel dat niets opgeeft wordt helemaal niet beoordeeld."

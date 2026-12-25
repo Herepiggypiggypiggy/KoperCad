@@ -76,7 +76,7 @@ printed page can be ticked and the CSV opens as a work list.
 
 ## 4. Tests
 
-`crates/novo-reports/tests/assembly.rs` runs against the Gate 1 motor starter:
+`crates/novo-reports/tests/it/assembly.rs` runs against the Gate 1 motor starter:
 step order and titles, cut grouping, the drill tools, holes and cut-outs with
 rail holes and a door cut-out, an empty drill step and unreadable patterns in
 the check, mount order, wire filtering against the wire list, labels, check text

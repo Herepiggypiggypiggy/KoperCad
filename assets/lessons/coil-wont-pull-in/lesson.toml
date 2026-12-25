@@ -70,23 +70,49 @@ solve = [
 ]
 
 [[step]]
-id = "hold"
-title = "Look: it must hold in too"
-title_nl = "Kijk: hij moet ook aanhouden"
+id = "stop-first"
+title = "Stop the motor again"
+title_nl = "Stop de motor weer"
 text = """
-Press start once more, let go, and watch the coil of **-K1**. It must stay on after you let go. If it drops out, there is a second fault.
+The wire is in and the contactor pulled in. Before you trust it, stop the motor, so you can start it from rest.
 """
 text_nl = """
-Druk nog eens op start, laat los en kijk naar de spoel van **-K1**. Hij moet aan blijven nadat je loslaat. Valt hij af, dan zit er een tweede fout in.
+De draad zit erin en de contactor is aangetrokken. Vertrouw het nog niet: stop eerst de motor, zodat je vanuit stilstand kunt starten.
 """
+how = [
+  "Press and hold the stop button **-S1** for a moment, then let go. The coil of **-K1** drops out.",
+]
+how_nl = [
+  "Houd de stopknop **-S1** even ingedrukt en laat dan los. De spoel van **-K1** valt af.",
+]
+expect = { not = { coil_on = "-K1" } }
+solve = [ { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "hold"
+title = "It must hold in too"
+title_nl = "Hij moet ook aanhouden"
+text = """
+Now start it and let go. The coil of **-K1** must stay on after you let go. If it drops out, there is a second fault.
+"""
+text_nl = """
+Start nu en laat los. De spoel van **-K1** moet aan blijven nadat je loslaat. Valt hij af, dan zit er een tweede fout in.
+"""
+how = [
+  "Press and hold the start button **-S2**, then let go and look at the coil.",
+]
+how_nl = [
+  "Houd de startknop **-S2** ingedrukt, laat dan los en kijk naar de spoel.",
+]
 hints = [
   "The coil stays on thanks to the holding contact of -K1 (13-14), which feeds the coil in parallel with start.",
 ]
 hints_nl = [
   "De spoel blijft aan dankzij het houdcontact van -K1 (13-14), dat de spoel parallel aan start voedt.",
 ]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S2" } } ] }
+solve = [ { live_pole = { device = "-S2" } } ]
 pause = true
-manual = "A looking step: the check (coil on, start released) already holds after the repair, so it would tick on entry. The learner presses start again and looks."
 
 [[step]]
 id = "fixed-reading"

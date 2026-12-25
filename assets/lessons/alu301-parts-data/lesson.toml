@@ -77,7 +77,7 @@ Suppose the function operates half as often: one cycle every 1200 s instead of 6
 text_nl = """
 Stel dat de functie half zo vaak bedient: één cyclus per 1200 s in plaats van per 600 s. Wat gebeurt er met de slijtagetijd van de stopknop?
 """
-predict = { options = ["3.6 years", "7.1 years", "14.2 years"], options_nl = ["3,6 jaar", "7,1 jaar", "14,2 jaar"], answer = 2, why = "Half the operations a year: 150 000 / 10 560 = 14.2 years. The time doubles, because it is B10d divided by the operations per year.", why_nl = "Half zoveel bedieningen per jaar: 150 000 / 10 560 = 14,2 jaar. De tijd verdubbelt, want het is B10d gedeeld door de bedieningen per jaar." }
+predict = { options = ["3.6 years, halved", "7.1 years still", "14.2 years"], options_nl = ["3,6 jaar, de helft", "Nog steeds 7,1 jaar", "14,2 jaar"], answer = 2, why = "Half the operations a year: 150 000 / 10 560 = 14.2 years. The time doubles, because it is B10d divided by the operations per year.", why_nl = "Half zoveel bedieningen per jaar: 150 000 / 10 560 = 14,2 jaar. De tijd verdubbelt, want het is B10d gedeeld door de bedieningen per jaar." }
 expect = { predicted = true }
 pause = true
 solve = [ { choose = 2 } ]

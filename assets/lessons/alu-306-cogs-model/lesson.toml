@@ -115,15 +115,7 @@ how = [
 how_nl = [
   "Kies op de kaart het antwoord dat jij juist denkt.",
 ]
-predict = { options = [
-  "Yes, everything is ready and start is pressed.",
-  "No: the model first needs to see the start released while the channels are closed, then pressed. A start held down from before is refused.",
-  "Only after five seconds.",
-], options_nl = [
-  "Ja, alles is klaar en start is ingedrukt.",
-  "Nee: het model moet eerst de start losgelaten zien terwijl de kanalen gesloten zijn en dan ingedrukt. Een start die al vastgehouden werd, wordt geweigerd.",
-  "Pas na vijf seconden.",
-], answer = 1, why = "The program arms only when the channels are closed and start is not pressed. That is the monitored start: a button stuck down or taped can never start the machine.", why_nl = "Het programma wordt pas gewapend als de kanalen gesloten zijn en start niet is ingedrukt. Dat is de bewaakte start: een vastgezette of beplakte knop kan de machine nooit starten." }
+predict = { options = ["Yes, the channels are closed and start is pressed, so the outputs close at once.", "No: start must be seen released while the channels are closed, then pressed.", "Only after a delay of five seconds, once the channels are stable."], options_nl = ["Ja, de kanalen zijn gesloten en start is ingedrukt, dus de uitgangen sluiten direct.", "Nee: start moet losgelaten gezien zijn terwijl de kanalen gesloten zijn, en dan ingedrukt.", "Pas na een vertraging van vijf seconden, als de kanalen stabiel zijn."], answer = 1, why = "The program arms only when the channels are closed and start is not pressed. That is the monitored start: a button stuck down or taped can never start the machine.", why_nl = "Het programma wordt pas gewapend als de kanalen gesloten zijn en start niet is ingedrukt. Dat is de bewaakte start: een vastgezette of beplakte knop kan de machine nooit starten." }
 expect = { predicted = true }
 solve = [ { choose = 1 } ]
 

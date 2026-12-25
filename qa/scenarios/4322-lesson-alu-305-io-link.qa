@@ -48,6 +48,7 @@ wait 8
 wait 12
 shot 04-ports-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 5 length
@@ -83,7 +84,7 @@ wait 12
 note step 8 server
 expect "A sensor is replaced"
 shot 08-server-card
-click_text "The master loads the stored settings into the new sensor" Button
+click_text "The master loads its stored copy into the new sensor" Button
 wait 8
 wait 12
 shot 08-server-after
@@ -93,7 +94,7 @@ wait 12
 note step 9 safety
 expect "Can the emergency stop use IO-Link?"
 shot 09-safety-card
-click_text "No: IO-Link is not a safety bus, keep safety signals on safety channels" Button
+click_text "No: IO-Link is no safety bus, keep safety on safety channels" Button
 wait 8
 wait 12
 shot 09-safety-after

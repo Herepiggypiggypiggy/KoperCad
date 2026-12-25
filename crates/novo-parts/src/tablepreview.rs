@@ -470,7 +470,9 @@ fn fill_gaps(first: &mut CatalogPart, later: &CatalogPart) {
     }
     if first.dimensions.is_none() {
         first.dimensions = later.dimensions;
+        first.dimensions_source = later.dimensions_source;
     }
+    first.not_confirmed |= later.not_confirmed;
     if first.price.is_none() {
         first.price = later.price.clone();
     }

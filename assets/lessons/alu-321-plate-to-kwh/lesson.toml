@@ -14,7 +14,7 @@ order = 3210
 level = "advanced"
 minutes = 8
 topics = ["energy", "motor", "efficiency", "single-line"]
-needs = ["protection-and-single-line"]
+needs = []
 next = ["alu-321-load-profile"]
 project = "@example:pump-station"
 page = "Pump drives"
@@ -39,10 +39,10 @@ title_nl = "Open het enkelpolig schema"
 text = "The program draws every load on the supply with its power and its current."
 text_nl = "Het programma tekent elke belasting aan de voeding met zijn vermogen en zijn stroom."
 how = [
-  "Open {ui:menu.Reports}, open More reports and choose {ui:cmd.report.singleline}.",
+  "Open {ui:menu.Reports} and choose {ui:cmd.report.singleline}.",
 ]
 how_nl = [
-  "Open {ui:menu.Reports}, open More reports en kies {ui:cmd.report.singleline}.",
+  "Open {ui:menu.Reports} en kies {ui:cmd.report.singleline}.",
 ]
 point = { ui = "cmd.report.singleline" }
 expect = { command = "report.singleline" }

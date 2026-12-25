@@ -18,6 +18,7 @@
 
 pub mod actuator;
 pub mod bench;
+pub mod demo;
 pub mod fault;
 pub mod flow;
 pub mod io;

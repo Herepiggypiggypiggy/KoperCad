@@ -64,6 +64,8 @@ pub(crate) struct PlcRun {
     held: BTreeMap<String, bool>,
     /// What the CPU panels (force table, trend, breakpoints, replay) remember.
     cpu: CpuUi,
+    /// The Training plant window (a plant in 3D run by a program).
+    pub(in crate::app) plant: super::plant::PlantRun,
 }
 
 /// The channels of the I/O list by address, and what could not be mapped.
@@ -283,6 +285,13 @@ impl NovoApp {
                     spots.push(("plc.mixing", mixing.rect, "Mixing line", mixing.clicked()));
                     if mixing.clicked() {
                         plc.text = MIXING_LINE.to_owned();
+                    }
+                    if ui
+                        .button("Training plants…")
+                        .on_hover_text("A sorting conveyor, a tank with a pump or a sliding door in 3D, run by a program on the virtual PLC")
+                        .clicked()
+                    {
+                        plc.plant.open = true;
                     }
                     if let Some(p) = &plc.path {
                         ui.weak(

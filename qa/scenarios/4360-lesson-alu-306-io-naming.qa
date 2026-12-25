@@ -42,11 +42,12 @@ check_layout
 note step 4 predict-spares
 expect "Predict: how many spares"
 shot 04-predict-spares-card
-click_text "Plan spare channels on every card from the start, about one in five." Button
+click_text "Plan spares on every card from the start, about one in five." Button
 wait 8
 wait 12
 shot 04-predict-spares-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 5 rules

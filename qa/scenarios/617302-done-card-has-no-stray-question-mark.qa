@@ -1,0 +1,25 @@
+@title Done card: the summary stands alone, with no lone "?" (B7-05)
+@area Learn
+@sizes 1366x768 1920x1080
+fresh
+wait 30
+key ctrl+k
+wait 4
+text "The motor cable"
+wait 6
+key Enter
+wait 60
+click_text "Next"
+wait 20
+click_text "Cables"
+wait 60
+click_text "Next"
+wait 20
+click_text "Next"
+wait 30
+click_text "Next"
+wait 30
+shot done-card
+check_layout
+expect "Done"
+expect_not "That is the whole lesson."

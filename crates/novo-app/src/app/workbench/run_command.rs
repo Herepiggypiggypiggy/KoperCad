@@ -484,6 +484,9 @@ impl NovoApp {
                 self.export_report("bom", crate::app::reports::view::ReportFormat::Excel);
             }
             "sim.factory" => self.toggle_site_builder(),
+            "sim.pit" => self.toggle_pump_pit(),
+            "sim.air_unit" => self.toggle_air_unit(),
+            "sim.filter_plant" => self.toggle_filter_plant(),
             "export.reports" => {
                 self.export_all_reports();
             }
@@ -507,6 +510,10 @@ impl NovoApp {
                     self.toggle_controller_panel();
                 } else if id == "sim.defects" {
                     self.toggle_defects_panel();
+                    // A card left folded from before would make the command seem to do nothing.
+                    if self.wb.live.defects.open {
+                        crate::app::panel_dock::set_folded(ctx, "defects_card", false);
+                    }
                     // The Live card stays open where the stack has room for both; the stack
                     // folds panes itself (Inspector first) when it has not (R2B72-4).
                 } else if id == "sim.protection" {

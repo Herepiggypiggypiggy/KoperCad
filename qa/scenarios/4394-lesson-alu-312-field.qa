@@ -42,11 +42,12 @@ check_layout
 note step 5 what-travels
 expect "What is in the file"
 shot 05-what-travels-card
-click_text "The ticks, punch items, redlines and photos, so both sides must hold the same drawing" Button
+click_text "The ticks, punch items, redlines and photos; both sides need the same drawing" Button
 wait 8
 wait 12
 shot 05-what-travels-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 6 tablet
@@ -73,6 +74,7 @@ wait 8
 wait 12
 shot 08-who-wins-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 9 done

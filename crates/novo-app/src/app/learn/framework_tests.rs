@@ -995,23 +995,25 @@ fn menu_rows_are_anchors_that_fall_back_to_their_menu() {
         .filter(|m| m.id.starts_with("cmd.") && m.parent.is_some())
         .collect();
     assert!(rows.len() > 20, "{} command rows", rows.len());
-    // A row that moved to a rail has no menu to fall back to: the rail draws it.
+    // A row that moved to a rail has no menu to fall back to: the rail draws it, and while that
+    // rail is not showing the search is where the command is.
+    let search = Some("palette.button".to_owned());
     for id in novo_workflow::menus::MOVED {
         assert_eq!(
             crate::app::learn::labels::moved_anchor(id),
             Some(format!("cmd.{id}").as_str())
         );
-        assert!(anchor_fallback(&format!("cmd.{id}")).is_none());
+        assert_eq!(anchor_fallback(&format!("cmd.{id}")), search);
     }
     for row in rows {
         // A row points at its menu; a format of the Export centre points at
         // the row that opens the centre, which points at its menu.
         let mut parent = anchor_fallback(&row.id).expect("a row points at its menu");
-        // A drawer's rail button has no menu to fall back to: the rail draws it.
+        // A drawer's rail button has no menu either.
         let on_drawer =
             novo_workflow::homes::drawer_of(row.id.trim_start_matches("cmd.")).is_some();
         if parent.starts_with("cmd.") && on_drawer {
-            assert!(anchor_fallback(&parent).is_none(), "{} -> {parent}", row.id);
+            assert_eq!(anchor_fallback(&parent), search, "{} -> {parent}", row.id);
             assert_eq!(any_anchor_label(&row.id), Some(row.label.clone()));
             continue;
         }
@@ -1031,7 +1033,7 @@ fn menu_rows_are_anchors_that_fall_back_to_their_menu() {
             parent = anchor_fallback(&parent).expect("the opener points at its menu");
         }
         assert!(parent.starts_with("menu."), "{} -> {parent}", row.id);
-        assert!(anchor_fallback(&parent).is_none());
+        assert_eq!(anchor_fallback(&parent).as_deref(), Some("menu.project"));
         assert_eq!(any_anchor_label(&row.id), Some(row.label.clone()));
     }
     assert_eq!(
@@ -1292,6 +1294,11 @@ fn the_inspector_keeps_above_the_lesson_card_at_1366() {
     }
     let k = d.place("km3", 80.0, 96.0);
     d.editor_leave();
+    // In a lesson the Inspector waits after a placement: selecting it again is what opens it.
+    if let Some(view) = d.app.canvas.schematic() {
+        view.canvas.selection.clear();
+    }
+    d.frame_sized(size, Vec::new());
     d.select(k);
     for _ in 0..6 {
         d.frame_sized(size, Vec::new());
@@ -1417,13 +1424,16 @@ fn a_challenge_gives_its_hints_one_at_a_time_and_is_solved_by_the_fix() {
         .unwrap()
         .solve
         .clone();
-    d.replay_op(&solve[1]).unwrap();
+    // The last op presses start; the ones before it rewire the holding contact.
+    let press = solve.last().unwrap().clone();
+    d.replay_op(&press).unwrap();
     for _ in 0..3 {
         d.frame();
     }
     assert_eq!(step(&d), "hold", "start alone drops out again");
-    d.replay_op(&solve[0]).unwrap();
-    d.replay_op(&solve[1]).unwrap();
+    for op in &solve {
+        d.replay_op(op).unwrap();
+    }
     for _ in 0..3 {
         d.frame();
     }
@@ -1469,7 +1479,33 @@ fn the_broken_contactor_challenge_only_ticks_after_the_wire_is_drawn() {
     for _ in 0..3 {
         d.frame();
     }
-    assert_ne!(step(&d), "pull-in", "with the wire the coil pulls in");
+    assert_eq!(step(&d), "stop-first", "with the wire the coil pulls in");
+    // F17-1: the press that passed the goal must not also pass the hold step.
+    let ops = |d: &Drive| {
+        d.app
+            .learn
+            .run
+            .as_ref()
+            .unwrap()
+            .step()
+            .unwrap()
+            .solve
+            .clone()
+    };
+    let stop = ops(&d);
+    d.replay_op(&stop[0]).unwrap();
+    for _ in 0..3 {
+        d.frame();
+    }
+    assert_eq!(step(&d), "hold");
+    let ticked = |d: &Drive| d.app.learn.run.as_ref().unwrap().phase() == novo_learn::Phase::Ticked;
+    assert!(!ticked(&d), "the hold step waits for a new press of start");
+    let start = ops(&d);
+    d.replay_op(&start[0]).unwrap();
+    for _ in 0..3 {
+        d.frame();
+    }
+    assert!(ticked(&d), "the contactor holds after start is released");
 }
 
 #[test]
@@ -1566,7 +1602,7 @@ fn a_challenge_that_was_shown_or_skipped_never_ends_on_solved() {
 }
 
 #[test]
-fn the_bypassed_stop_button_only_stops_the_motor_once_the_jumper_is_gone() {
+fn the_bypassed_stop_button_only_stops_the_motor_once_the_contact_is_rewired() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     d.app.learn.reload();
@@ -1597,16 +1633,17 @@ fn the_bypassed_stop_button_only_stops_the_motor_once_the_jumper_is_gone() {
     }
     assert_eq!(step(&d), "stop", "start holds the contactor in");
     let ops = solve(&d);
-    // Stop with the jumper still there: the coil stays on, the step stays open.
-    d.replay_op(&ops[2]).unwrap();
+    // Stop with the contact still above it: the coil stays on, the step stays open.
+    let press = ops.last().unwrap();
+    d.replay_op(press).unwrap();
     for _ in 0..3 {
         d.frame();
     }
     assert_eq!(step(&d), "stop", "a bypassed stop button stops nothing");
-    // Remove the jumper (select it, Delete) and press stop again.
-    d.replay_op(&ops[0]).unwrap();
-    d.replay_op(&ops[1]).unwrap();
-    d.replay_op(&ops[2]).unwrap();
+    // Delete the wrong wire, draw the right one and press stop again.
+    for op in &ops {
+        d.replay_op(op).unwrap();
+    }
     for _ in 0..4 {
         d.frame();
     }

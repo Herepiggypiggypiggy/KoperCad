@@ -1,2 +1,0 @@
-# Findings of `kopercad-cli lesson quality` this older lesson may keep. Remove a line when it is fixed; never add one for a new lesson.
-alu-315-script-it/predict-exit [answer]

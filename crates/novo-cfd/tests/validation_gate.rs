@@ -50,7 +50,7 @@ fn the_register_is_well_formed_and_points_at_real_tests() {
     ids.dedup();
     assert_eq!(ids.len(), refs.len(), "duplicate id");
     let here = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
-    let thermal = Path::new(env!("CARGO_MANIFEST_DIR")).join("../novo-thermal/tests");
+    let thermal = Path::new(env!("CARGO_MANIFEST_DIR")).join("../novo-thermal/tests/it");
     for r in &refs {
         assert!(
             KINDS.contains(&r.kind.as_str()),

@@ -14,7 +14,9 @@
 mod example;
 mod logic;
 mod machine;
+mod template;
 mod view;
+mod walkthrough;
 
 use eframe::egui;
 use novo_site::model::{AreaId, Finding, InstanceId, LinkId, PortRef, Severity, Site, store};
@@ -58,6 +60,8 @@ pub(in crate::app) struct SiteBuilder {
     pub findings: Vec<Finding>,
     pub notice: Option<String>,
     pub preview: Option<Preview>,
+    /// The step of the example walkthrough being read.
+    pub tour: Option<usize>,
 }
 
 impl SiteBuilder {
@@ -83,6 +87,7 @@ impl SiteBuilder {
             findings,
             notice: None,
             preview: None,
+            tour: None,
         }
     }
 
@@ -108,6 +113,8 @@ struct Acts {
     add_area: bool,
     load_example: bool,
     load_line: bool,
+    load_water: bool,
+    load_template: Option<usize>,
 }
 
 impl NovoApp {
@@ -146,6 +153,12 @@ impl NovoApp {
         self.edit_project("Factory builder", |tx| store::save_in(tx, site))
     }
 
+    fn store_plan(&mut self, plan: &PlanData) -> bool {
+        self.edit_project("Factory builder", |tx| {
+            novo_site::plan::store::save_in(tx, plan)
+        })
+    }
+
     pub(in crate::app) fn site_builder_window(&mut self, ctx: &egui::Context) {
         let Some(mut win) = self.wb.engineering.site_builder.take() else {
             return;
@@ -162,13 +175,27 @@ impl NovoApp {
                 );
                 view::body(ui, &mut win, &mut acts);
             });
-        if acts.load_example || acts.load_line {
-            let load = if acts.load_line {
+        if acts.load_example || acts.load_line || acts.load_water {
+            let load = if acts.load_water {
+                example::water_bottling
+            } else if acts.load_line {
                 example::pumping_line
             } else {
                 example::warehouse
             };
             match load(&mut win.site, &win.palette) {
+                Ok(()) => {
+                    win.plan = example::routes(&win.site);
+                    self.store_plan(&win.plan);
+                    win.fitted = false;
+                    win.tour = Some(0);
+                    win.changed();
+                }
+                Err(why) => win.notice = Some(why),
+            }
+        }
+        if let Some(t) = acts.load_template.and_then(|i| template::TEMPLATES.get(i)) {
+            match template::apply(&mut win.site, t) {
                 Ok(()) => {
                     win.fitted = false;
                     win.changed();

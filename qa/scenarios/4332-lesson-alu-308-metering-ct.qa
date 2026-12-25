@@ -68,6 +68,7 @@ wait 8
 wait 12
 shot 05-guess-ratio-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 6 guess-burden
@@ -93,7 +94,7 @@ wait 12
 note step 8 guess-open
 expect "Predict: an open secondary"
 shot 08-guess-open-card
-click_text "A dangerously high voltage appears across the open terminals and the transformer overheats" Button
+click_text "A dangerously high voltage appears and the transformer overheats" Button
 wait 8
 wait 12
 shot 08-guess-open-after

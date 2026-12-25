@@ -5,7 +5,7 @@ id = "configure-analog-loops"
 title = "Analog loop wizard"
 generator = "generate.plc_analog_loops"
 submit = "Draw the loops"
-help = "Draws every 4-20 mA and 0-10 V loop (terminals, screened cable, isolator, analog input channel) and reports loop resistance, burden, voltage left at the transmitter, longest cable, accuracy and scaling. Figures without a data sheet are estimates. No PLC program is exported."
+help = "Draws every 4-20 mA, 0-10 V, RTD and thermocouple loop with terminals, screened cable and input channel, and reports burden, voltage left, lead error, cable length, accuracy and scaling. Figures without a maker source are estimates. No PLC program is exported."
 
 [[field]]
 id = "loops"
@@ -15,10 +15,10 @@ param = "loops"
 min_rows = 1
 max_rows = 32
 section = "Loops"
-help = "One row per loop. Paste from a spreadsheet: name, signal (ma or v), wires (2, 3 or 4), isolator (yes or no), length in m, mm2, low, high, unit."
+help = "One row per loop. Paste from a spreadsheet: name, signal (ma, v, pt100, pt1000, tc_j, tc_k, tc_n or tc_t), wires (2, 3 or 4), isolator (yes or no), length in m, mm2, low, high, unit."
 columns = [
   { id = "name", label = "Name", kind = "text" },
-  { id = "signal", label = "Signal", kind = "choice", default = "ma", options = [{ value = "ma", label = "4-20 mA" }, { value = "v", label = "0-10 V" }] },
+  { id = "signal", label = "Signal", kind = "choice", default = "ma", options = [{ value = "ma", label = "4-20 mA" }, { value = "v", label = "0-10 V" }, { value = "pt100", label = "RTD Pt100" }, { value = "pt1000", label = "RTD Pt1000" }, { value = "tc_j", label = "Thermocouple J" }, { value = "tc_k", label = "Thermocouple K" }, { value = "tc_n", label = "Thermocouple N" }, { value = "tc_t", label = "Thermocouple T" }] },
   { id = "wiring", label = "Wires", kind = "choice", default = "2", options = [{ value = "2", label = "2" }, { value = "3", label = "3" }, { value = "4", label = "4" }] },
   { id = "isolated", label = "Isolator", kind = "toggle" },
   { id = "length_m", label = "Length m", kind = "number", min = 0, max = 5000, default = 50 },
@@ -35,10 +35,11 @@ kind = "choice"
 param = "card"
 section = "Equipment"
 default = "generic"
-help = "The Siemens figures are read from its data sheet; the planning card is an estimate."
+help = "The Siemens figures are read from its data sheet or manual; the planning card is an estimate. Temperature sensors need the planning card or the RTD/TC card."
 options = [
   { value = "generic", label = "Planning card, 250 ohm (estimate)" },
   { value = "siemens_ai8_hf", label = "Siemens AI 8xU/I HF 6ES7531-7NF00" },
+  { value = "siemens_ai8_rtd_tc", label = "Siemens AI 8xU/I/RTD/TC ST 6ES7531-7KF00" },
 ]
 
 [[field]]
@@ -156,4 +157,43 @@ help = "Both ends needs equipotential bonding between the two places."
 options = [
   { value = "one_end", label = "Cabinet end only" },
   { value = "both_ends", label = "Both ends" },
+]
+
+[[field]]
+id = "sensor_error_k"
+label = "Temperature sensor tolerance"
+kind = "number"
+param = "sensor_error_k"
+section = "Temperature"
+unit = "K"
+min = 0
+max = 10
+step = 0.1
+default = 1.5
+help = "Estimate: use the tolerance from the sensor data sheet."
+
+[[field]]
+id = "rtd_mismatch_pct"
+label = "Core difference, 3-wire RTD"
+kind = "number"
+param = "rtd_mismatch_pct"
+section = "Temperature"
+unit = "%"
+min = 0
+max = 20
+step = 0.5
+default = 2
+help = "Estimate of how much the cable cores differ."
+
+[[field]]
+id = "tc_reference"
+label = "Thermocouple cold junction"
+kind = "choice"
+param = "tc_reference"
+section = "Temperature"
+default = "internal"
+help = "Where the card measures the cold junction temperature."
+options = [
+  { value = "internal", label = "Sensor inside the card" },
+  { value = "external", label = "Pt100 at the reference channel" },
 ]

@@ -1,0 +1,28 @@
+name: Tests status
+
+# Puts a pending "tests" status on every new pull request head, so a pull request whose tests have not
+# run yet shows yellow instead of the green of the small checks. CI's "tests status" job settles it.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    # Same list as ci.yml: where CI does not run, nothing would ever settle the status.
+    paths-ignore: ["**/*.md", "docs/**", "qa/pr*/**", "handoff/**"]
+
+permissions: {}
+
+jobs:
+  pending:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        # Never overwrite a result: this job can get its runner after CI has finished.
+        run: |
+          have=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/statuses?per_page=100" --jq '[.[] | select(.context == "tests")] | length')
+          if [ "$have" = 0 ]; then
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f context=tests -f state=pending -f description="lint and test shards have not finished"
+          fi

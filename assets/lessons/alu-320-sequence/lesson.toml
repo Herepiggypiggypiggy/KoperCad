@@ -77,8 +77,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
-options = ["Power wires, then control wires, then earth", "Earth first, then control, then power", "Shortest wire first, whatever it carries"]
-options_nl = ["Eerst vermogensdraden, dan stuurdraden, dan aarde", "Eerst aarde, dan stuurdraden, dan vermogen", "De kortste draad eerst, wat hij ook voert"]
+options = ["Power wires, then control wires, then earth", "Earth first, then control wires, then power wires", "Shortest wire first, whatever it carries"]
+options_nl = ["Eerst vermogensdraden, dan stuurdraden, dan aarde", "Eerst aarde, dan stuurdraden, dan vermogensdraden", "De kortste draad eerst, wat hij ook voert"]
 answer = 0
 why = "Power first, then control, then earth. This grouping follows common practice and the size and colour of a wire, it is not a reading of your schematic, and the step says so."
 why_nl = "Eerst vermogen, dan sturing, dan aarde. Deze indeling volgt de gangbare praktijk en de doorsnede en kleur van een draad, het is geen lezing van je schema, en de stap zegt dat."
@@ -156,8 +156,8 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Still ticked, a tick is a tick", "Changed since it was ticked, and counted as open again", "Deleted, so you start the step over"]
-options_nl = ["Nog afgevinkt, een vinkje is een vinkje", "Changed since it was ticked, en weer als open geteld", "Verwijderd, dus je begint de stap opnieuw"]
+options = ["Still ticked, a tick is a tick, whatever changed in the text", "Changed since it was ticked, and open again", "Deleted, so you start the step over"]
+options_nl = ["Nog afgevinkt, een vinkje is een vinkje, wat er in de tekst ook veranderde", "Changed since it was ticked, en weer open", "Verwijderd, dus je begint de stap opnieuw"]
 answer = 1
 why = "Each tick remembers a fingerprint of the step text. A step that reads differently shows as Changed and counts as open until you look and confirm. Ticks are never deleted by redrawing."
 why_nl = "Elk vinkje onthoudt een vingerafdruk van de steptekst. Een stap die anders leest toont Changed en telt als open tot je kijkt en bevestigt. Vinkjes worden nooit door hertekenen gewist."

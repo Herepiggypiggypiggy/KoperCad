@@ -1007,6 +1007,10 @@ impl NovoApp {
         }
         self.unpack_field_photos(&package);
         self.job_ok(job::FIELD_IMPORT);
+        self.learn_file(
+            crate::app::learn::files::FileWork::Read,
+            "commissioning.field_import",
+        );
         let other_project = report.mismatched_targets > 0
             && !package.project.trim().is_empty()
             && self

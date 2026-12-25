@@ -92,6 +92,7 @@ impl NovoApp {
                 Workspace::View3d => "view.3d",
                 _ => "",
             },
+            lesson_running: self.learn.run.is_some(),
         }
     }
 

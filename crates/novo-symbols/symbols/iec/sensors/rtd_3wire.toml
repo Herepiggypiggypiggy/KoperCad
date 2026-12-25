@@ -1,0 +1,31 @@
+format = 1
+id = "iec/sensors/rtd_3wire"
+name = "Resistance thermometer, 3-wire"
+description = "Pt100 or Pt1000 temperature sensor with three leads; leads 2 and 3 join at the element."
+standard = "IEC 60617"
+category = "sensors"
+function = "sensor.temperature.rtd"
+keywords = ["rtd", "pt100", "pt1000", "3-wire", "temperature"]
+
+connections = [
+  { id = "1", at = [0, 0], dir = "up" },
+  { id = "2", at = [8, 0], dir = "up" },
+  { id = "3", at = [16, 0], dir = "up" },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 8], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "line", from = [8, 0], to = [8, 4] },
+  { kind = "line", from = [16, 0], to = [16, 4] },
+  { kind = "rect", at = [-4, 4], size = [24, 8] },
+  { kind = "text", at = [8, 8], text = "RTD θ", size = 2.2 },
+]
+
+[behavior]
+kind = "passive"
+type = "resistor"
+poles = [["1", "3"]]
