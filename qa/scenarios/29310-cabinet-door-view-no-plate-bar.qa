@@ -20,6 +20,6 @@ wait 6
 shot surface-choice
 click_text "292 x 392 mm"
 wait 15
-expect "No devices on this panel"
+expect "2 devices placed"
 shot door-without-the-bar
 check_layout
