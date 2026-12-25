@@ -840,6 +840,30 @@ fn ends(
         .collect()
 }
 
+/// Feeds under neighbouring pins stand a pin pitch apart, too close for their names: each short
+/// name that would sit beside an earlier one is lowered until it has room. Long names (the field
+/// side of a terminal strip) do not fit this way and are left in their row.
+fn stagger_feeds(below: &mut BTreeMap<String, (f64, f64)>) {
+    let mut order: Vec<String> = below.keys().filter(|n| n.len() <= 4).cloned().collect();
+    order.sort_by(|a, b| below[a].0.total_cmp(&below[b].0).then_with(|| a.cmp(b)));
+    let mut placed: Vec<(f64, f64)> = Vec::new();
+    for name in order {
+        let Some(spot) = below.get_mut(&name) else {
+            continue;
+        };
+        // Never down into the title block at the bottom right, nor onto the explanation.
+        let floor = if spot.0 >= 260.0 { 234.0 } else { 250.0 };
+        while spot.1 + 10.0 < floor
+            && placed
+                .iter()
+                .any(|(x, y)| (spot.0 - x).abs() < 12.0 && (spot.1 - y).abs() < 8.0)
+        {
+            spot.1 += 10.0;
+        }
+        placed.push(*spot);
+    }
+}
+
 /// A control sheet reads from the supply down: the conditions of a rung above its coil. Module
 /// templates name the coil row `switching` and the condition row `relay-or-plc-in`, which lies at
 /// the foot of the sheet (under the title block), so on a sheet that holds only loads on the coil
@@ -1443,6 +1467,7 @@ pub fn emit(
         rails.sort_by(|a, b| along(format!("rail:{a}")).total_cmp(&along(format!("rail:{b}"))));
         let mut ips: Vec<&String> = st.ips.iter().collect();
         ips.sort_by(|a, b| along(format!("ip:{a}")).total_cmp(&along(format!("ip:{b}"))));
+        stagger_feeds(&mut below);
         for (i, r) in rails.iter().copied().enumerate() {
             all_rails.insert((*r).clone());
             let pe = r == "PE";
