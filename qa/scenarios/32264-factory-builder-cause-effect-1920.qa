@@ -10,9 +10,11 @@ click_text Site
 wait 5
 click_text "Factory builder"
 wait 30
-click_text "Start from a template"
-wait 5
+scroll 500 500 -4000
+wait 10
 click_text "Recycling plant"
+wait 30
+click_text "Use this"
 wait 30
 click_text "Site report"
 wait 30
