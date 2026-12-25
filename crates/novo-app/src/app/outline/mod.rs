@@ -2065,6 +2065,11 @@ impl NovoApp {
             return;
         };
         if let Some(order) = super::pages::order_after_step(&siblings, page, down) {
+            self.learn_command(if down {
+                "page.move_down"
+            } else {
+                "page.move_up"
+            });
             self.reorder_pages(order);
             self.ol.reveal = Some(Reveal::Page {
                 page,
@@ -2107,6 +2112,11 @@ impl NovoApp {
         };
         if let Some(order) = super::pages::order_after_group_drop(&siblings, pages, neighbour, down)
         {
+            self.learn_command(if down {
+                "page.move_down"
+            } else {
+                "page.move_up"
+            });
             self.reorder_pages(order);
             self.ol.reveal = Some(Reveal::Page {
                 page: first,
@@ -2151,6 +2161,7 @@ impl NovoApp {
             })
             .is_some()
         {
+            self.learn_command("page.delete");
             self.message(Level::Info, format!("Deleted {n} pages (Ctrl+Z undoes)"));
             if self.current_page.is_some_and(|c| pages.contains(&c))
                 && let Some(next) = next
@@ -2188,6 +2199,7 @@ impl NovoApp {
             .edit("Delete page", |tx| tx.delete_page(page))
             .is_some()
         {
+            self.learn_command("page.delete");
             self.message(Level::Info, format!("Deleted page {label} (Ctrl+Z undoes)"));
             if self.current_page == Some(page)
                 && let Some(next) = next
@@ -2279,6 +2291,7 @@ impl NovoApp {
                 tree::delete_level_and_pages(tx, aspect, &levels)
             });
             if let Some(n) = n {
+                self.learn_command("page.delete");
                 self.message(Level::Info, format!("Deleted {n} pages (Ctrl+Z undoes)"));
             }
             self.ol.selected = None;
