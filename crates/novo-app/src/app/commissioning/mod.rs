@@ -765,7 +765,7 @@ impl NovoApp {
             };
             let project: &Project = choice.as_deref().unwrap_or(doc.project());
             mode.generation = generation;
-            mode.large = self.settings.large_buttons || tablet;
+            mode.large = self.settings.touch_layout() || tablet;
             mode.viewer.dir = photos_dir;
             touch_density(ui, mode.large);
             let mut tab = match mode.tab {
@@ -824,7 +824,7 @@ impl NovoApp {
             });
             if large != mode.large {
                 mode.large = large;
-                self.settings.large_buttons = large;
+                self.settings.set_touch_layout(large);
             }
             ui.add_space(space::M);
             // The Test tab counts its own wires in words; the bars count every
@@ -1427,7 +1427,8 @@ fn header_menu(
         }
         ui.add_space(space::S);
         // The tablet layout always has them on.
-        ui.add_enabled(!tablet, egui::Checkbox::new(large, "Large buttons"));
+        ui.add_enabled(!tablet, egui::Checkbox::new(large, "Large buttons"))
+            .on_hover_text("Bigger targets everywhere; the same as View > Touch layout.");
     });
     // The button is the anchor open or shut, so the click that opens the menu is seen (the name box
     // inside has its own anchor). The PDF item stands in until the menu is open.
