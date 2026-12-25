@@ -7,8 +7,8 @@
 //! be supplies; `L1/L2/L3` feeds three poles.
 
 use novo_core::{
-    AnyId, DeviceTag, Document, Endpoint, ModelError, PageId, Placement, Point, PotentialKind,
-    Project, Result, SymbolId, SymbolRole, Tx,
+    AnyId, DeviceTag, Document, Endpoint, ModelError, NetId, PageId, Placement, Point,
+    PotentialKind, Project, Result, SymbolId, SymbolRole, Tx,
 };
 
 use crate::catalog::{Catalog, SymbolClass, classify};
@@ -16,7 +16,7 @@ use crate::edit::{PlaceOptions, place};
 use crate::parallel::{self, Part};
 use crate::potential::PotentialSpec;
 use crate::potential_menu::new_spec;
-use crate::relocate::{Circuit, extent};
+use crate::relocate::{Circuit, extent, gather};
 use crate::supply;
 use crate::tidy_page::harm;
 
@@ -191,6 +191,113 @@ pub fn parse(
         }
     }
     out
+}
+
+/// A symbol in a drawn line: the nets at its top and at its bottom, one per pole.
+struct Stage {
+    symbol: SymbolId,
+    top: Vec<NetId>,
+    bottom: Vec<NetId>,
+}
+
+/// The words that [`parse`] reads as this symbol of this device.
+fn words_for(project: &Project, catalog: &Catalog, id: SymbolId) -> Option<String> {
+    let s = project.symbol(id)?;
+    let device = s.device().and_then(|d| project.device(d));
+    let tag = device.and_then(|d| d.tag.product.last().cloned());
+    let short = s.symbol.0.rsplit('/').next()?.to_owned();
+    let name = catalog.get(&s.symbol.0)?.name.to_lowercase();
+    let same = |words: &String| {
+        let found = catalog.search(words).into_iter().next();
+        found.is_some_and(|m| m.symbol == s.symbol.0)
+    };
+    let with_tag = |words: String| match &tag {
+        Some(tag) => format!("{tag} {words}"),
+        None => words,
+    };
+    [short, name].map(with_tag).into_iter().find(same)
+}
+
+/// The circuit that `symbols` are part of as a line of text that [`parse`] reads, from the top
+/// down. Terminals are left out: they are no switching part of the line. A circuit that branches
+/// further than symbols side by side is refused, since one line can't say it.
+pub fn write(
+    project: &Project,
+    catalog: &Catalog,
+    symbols: &[SymbolId],
+) -> std::result::Result<String, String> {
+    let seeds: Vec<AnyId> = symbols.iter().map(|s| (*s).into()).collect();
+    let nets = project.netlist();
+    let sides = |pins: &[(Endpoint, Point)]| -> Option<Vec<NetId>> {
+        pins.iter().map(|p| nets.net_of(p.0)).collect()
+    };
+    let mut stages: Vec<Stage> = Vec::new();
+    for symbol in gather(project, &seeds, true).symbols() {
+        let device = project.symbol(symbol).and_then(|s| s.device()).is_some();
+        let Some([top, bottom]) = top_and_bottom(project, symbol).filter(|_| device) else {
+            continue;
+        };
+        if let (Some(top), Some(bottom)) = (sides(&top), sides(&bottom)) {
+            stages.push(Stage {
+                symbol,
+                top,
+                bottom,
+            });
+        }
+    }
+    let first = stages
+        .iter()
+        .filter(|s| !stages.iter().any(|o| o.bottom == s.top))
+        .map(|s| s.top.clone())
+        .collect::<Vec<_>>();
+    let start = first.first().ok_or("select a circuit first")?.clone();
+    if first.iter().any(|f| *f != start) {
+        return Err("the selection is more than one circuit".into());
+    }
+    let supply = |at: &[NetId]| -> Option<String> {
+        let name = |n: &NetId| {
+            let id = nets.net(*n).defined.first()?;
+            Some(project.potential(*id)?.name.clone())
+        };
+        let names: Option<Vec<String>> = at.iter().map(name).collect();
+        names.filter(|n| !n.is_empty()).map(|n| n.join("/"))
+    };
+    let mut pieces: Vec<String> = supply(&start).into_iter().collect();
+    let mut at = start;
+    let mut left = stages.len();
+    loop {
+        let mut here: Vec<&Stage> = stages.iter().filter(|s| s.top == at).collect();
+        let Some(next) = here.first().map(|s| s.bottom.clone()) else {
+            break;
+        };
+        if here.iter().any(|s| s.bottom != next) {
+            return Err("the circuit branches; select one that runs in one line".into());
+        }
+        let place = |s: &Stage| project.symbol(s.symbol).map(|s| s.placement.origin.x);
+        here.sort_by(|a, b| {
+            place(a)
+                .partial_cmp(&place(b))
+                .unwrap_or(std::cmp::Ordering::Equal)
+        });
+        let words: Option<Vec<String>> = here
+            .iter()
+            .map(|s| words_for(project, catalog, s.symbol))
+            .collect();
+        let words = words.ok_or("a symbol in it can't be found by its name")?;
+        pieces.push(words.join(" | "));
+        // Every symbol is passed once, also where a line runs round in a ring.
+        left = left.saturating_sub(here.len());
+        let end = left == 0 || next.is_empty();
+        at = next;
+        if end {
+            break;
+        }
+    }
+    if left > 0 {
+        return Err("the circuit branches; select one that runs in one line".into());
+    }
+    pieces.extend(supply(&at));
+    Ok(pieces.join(", "))
 }
 
 /// The pins on the top and on the bottom of a symbol, each from left to right. The protective
@@ -540,6 +647,48 @@ mod tests {
             .unwrap();
         let again = with_free_tags(doc.project(), "L1/L2, K1 no | K2 no, S1 lamp");
         assert_eq!(again, "L1/L2, K2 no | K3 no, S3 lamp");
+    }
+
+    #[test]
+    fn a_drawn_circuit_reads_back_as_the_line_it_was_drawn_from() {
+        let c = Catalog::builtin();
+        for text in [
+            "L, F1 mcb_1p, S1 pushbutton_nc, S2 pushbutton_no | K1 no, K1 contactor, N",
+            "L1/L2/L3, Q1 mcb_3p, K1 main_3p, M1 motor_3ph",
+        ] {
+            let (mut doc, page) = page();
+            let read = pieces(&doc, &c, text);
+            let new = doc
+                .transact("text", |tx| draw(tx, &c, page, &read))
+                .unwrap()
+                .0;
+            let back = write(doc.project(), &c, &new[..1]).unwrap();
+            assert_eq!(back, text);
+        }
+    }
+
+    #[test]
+    fn a_circuit_that_branches_is_refused() {
+        let c = Catalog::builtin();
+        let (mut doc, page) = page();
+        let read = pieces(&doc, &c, STARTER);
+        let new = doc
+            .transact("text", |tx| draw(tx, &c, page, &read))
+            .unwrap()
+            .0;
+        doc.transact("lamp", |tx| {
+            let lamp = c.get("iec/signalling/lamp").unwrap();
+            let at = Placement::at(Point::new(120.0, 180.0));
+            let options = PlaceOptions {
+                auto_connect: false,
+                ..PlaceOptions::new()
+            };
+            let lamp = place(tx, page, lamp, at, &options)?;
+            tx.connect(Endpoint::pin(new[1], 1), Endpoint::pin(lamp, 0))
+        })
+        .unwrap();
+        let e = write(doc.project(), &c, &new[..1]).unwrap_err();
+        assert!(e.contains("branches"), "{e}");
     }
 
     #[test]
