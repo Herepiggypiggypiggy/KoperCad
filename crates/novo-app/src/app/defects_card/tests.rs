@@ -507,6 +507,26 @@ fn keeping_a_recording_ticks_the_stop_and_keep_step() {
     assert!(done(&lv), "keeping the recording ticks the step");
 }
 
+/// R2B53-1: crossed cores at a motor turn it the other way and nothing trips; the repair puts it
+/// right.
+#[test]
+fn swapped_phases_reverse_the_motor_until_repaired() {
+    use novo_sim::Direction;
+    let (doc, mut live) = starter();
+    let direction = |run: MotorRun| match run {
+        MotorRun::Running { direction, .. } => direction,
+        other => panic!("not running: {other:?}"),
+    };
+    start(&mut live, &doc);
+    assert_eq!(direction(motor(&mut live, &doc)), Direction::Forward);
+    let kind = DefectKind::PhasesSwapped;
+    let motors = novo_sim::inject::devices_for(doc.project(), kind.target());
+    live.defects.inject(kind.build(&motors[0], ""));
+    assert_eq!(direction(motor(&mut live, &doc)), Direction::Reverse);
+    live.defects.repair_all();
+    assert_eq!(direction(motor(&mut live, &doc)), Direction::Forward);
+}
+
 #[test]
 fn injecting_and_repairing_do_not_move_the_walk_throughs_part() {
     let mut lv = crate::app::lesson::verify_cables_tests::Lv::start("alu-323-fault-set");
