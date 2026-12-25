@@ -13,6 +13,7 @@ use novo_theme::kit::NumberField;
 use novo_theme::tokens;
 
 use super::live::LiveView;
+use super::process_faults::{Faults, Plant};
 use super::process_sim::{self, Pump, Sensor, TREND_MIN, Trend, short};
 use super::process_window::{Marks, Process, ProcessWindow, Scope, Words};
 use super::state::NovoApp;
@@ -26,12 +27,30 @@ pub(crate) struct Bound {
     pumps: Vec<Pump>,
     switches: Vec<(Watch, Sensor)>,
     trend: Trend,
+    faults: Faults,
 }
 
 /// The window and what it runs.
 pub(crate) type BoosterSet = ProcessWindow<Bound>;
 
 impl Bound {
+    /// The Faults fold and what it can break here.
+    fn breakable(&mut self) -> (&mut Faults, Plant<'_>) {
+        let plant = Plant {
+            pumps: &self.pumps,
+            runs: &mut self.set.pumps,
+            switches: self
+                .switches
+                .iter()
+                .map(|(w, s)| (*w as usize, format!("{} {}", short(&s.tag), watch_word(*w))))
+                .collect(),
+            stuck: &mut self.set.stuck,
+            silent: [(Watch::Inlet as usize, true), (Watch::Lag as usize, true)],
+            hangs: ["Stays at pressure", "Stays without pressure"],
+        };
+        (&mut self.faults, plant)
+    }
+
     /// Flow and head of the running pumps together; `None` when none delivers.
     pub(super) fn working_point(&self) -> Option<(f64, f64)> {
         let flow = self.set.inflow_m3h();
@@ -68,6 +87,7 @@ Process and pumping kit: it brings its vessel and set points along.",
             pumps,
             switches: process_sim::sensors(scope, WATCH_KEY, Watch::parse),
             trend: Trend::default(),
+            faults: Faults::default(),
         })
     }
 
@@ -75,6 +95,7 @@ Process and pumping kit: it brings its vessel and set points along.",
         if self.set.spec == old.set.spec && self.pumps.len() == old.pumps.len() {
             self.set = old.set;
             self.trend = old.trend;
+            self.faults = old.faults;
         }
     }
 
@@ -87,6 +108,7 @@ Process and pumping kit: it brings its vessel and set points along.",
         let motors = live.motor_states(project);
         let speeds: Vec<f64> = self.pumps.iter_mut().map(|p| p.speed(&motors)).collect();
         self.set.step(dt, &speeds);
+        self.faults.load_motors(live, &self.pumps, &self.set.pumps);
         for (watch, sensor) in &self.switches {
             sensor.hold(live, self.set.holds(*watch));
         }
@@ -122,6 +144,15 @@ Process and pumping kit: it brings its vessel and set points along.",
     fn results(&self, ui: &mut egui::Ui) {
         results(ui, self);
     }
+
+    fn faults(&mut self, ui: &mut egui::Ui) {
+        let (faults, mut plant) = self.breakable();
+        faults.show(ui, Self::WORDS.id, &mut plant);
+    }
+
+    fn stopped(&mut self, live: &mut LiveView) {
+        self.faults.unload_motors(live);
+    }
 }
 
 impl NovoApp {
@@ -132,6 +163,16 @@ impl NovoApp {
 
     pub(in crate::app) fn booster_set_window(&mut self, ctx: &egui::Context) {
         self.process_window(ctx, |w| &mut w.booster_set);
+    }
+}
+
+/// What a switch does in the drawing, in a word.
+fn watch_word(watch: Watch) -> &'static str {
+    match watch {
+        Watch::Inlet => "inlet",
+        Watch::CutOut => "stop",
+        Watch::CutIn => "start",
+        Watch::Lag => "second pump",
     }
 }
 
@@ -242,11 +283,7 @@ fn picture(ui: &mut egui::Ui, b: &Bound) {
         } else {
             (egui::Align2::LEFT_BOTTOM, -1.0)
         };
-        let word = match watch {
-            Watch::CutOut => "stop",
-            Watch::CutIn => "start",
-            _ => "second pump",
-        };
+        let word = watch_word(watch);
         p.text(
             egui::pos2(plot.right() + 6.0, y(bar) + gap),
             anchor,

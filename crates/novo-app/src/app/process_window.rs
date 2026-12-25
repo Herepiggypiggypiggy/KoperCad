@@ -53,6 +53,10 @@ pub(super) trait Process: Sized {
     fn picture(&self, ui: &mut egui::Ui);
     fn controls(&mut self, ui: &mut egui::Ui, marks: &mut Marks);
     fn results(&self, ui: &mut egui::Ui);
+    /// A fold with what can break, for a plant that has it.
+    fn faults(&mut self, _ui: &mut egui::Ui) {}
+    /// The process stopped: takes back what it changed in the live view, beside its switches.
+    fn stopped(&mut self, _live: &mut LiveView) {}
 }
 
 /// The part of a project that belongs to one plant.
@@ -300,6 +304,7 @@ impl<P: Process> ProcessWindow<P> {
             sim_section(ui, words.id, SimSection::Result, true, |ui| {
                 process.results(ui);
             });
+            process.faults(ui);
         });
         if toggle {
             if !running && !self.running {
@@ -327,6 +332,9 @@ impl NovoApp {
         state.open ^= true;
         if !state.open {
             state.running = false;
+            for plant in state.plants() {
+                plant.process.stopped(&mut self.wb.live);
+            }
             return;
         }
         if let Some(doc) = self.backend.document() {
@@ -355,6 +363,11 @@ impl NovoApp {
         let mut marks = Marks::new();
         let toggled = state.show(ctx, doc.project(), live_on, &mut clock, &mut marks);
         let running = state.running;
+        if !running {
+            for plant in state.plants() {
+                plant.process.stopped(&mut self.wb.live);
+            }
+        }
         self.wb.sim_windows.process = clock;
         if toggled && running && !live_on {
             self.toggle_live();

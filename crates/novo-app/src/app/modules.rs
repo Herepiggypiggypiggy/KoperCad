@@ -105,6 +105,7 @@ mod preferences;
 mod preferences_3d;
 mod print_preview;
 mod probe;
+mod process_faults;
 mod process_sim;
 mod process_window;
 mod project_rules;

@@ -243,6 +243,14 @@ impl DefectsLive {
         self.bump();
     }
 
+    /// Injects a defect the person has to find: the card and the status strip do not name it.
+    pub(super) fn inject_hidden(&mut self, defect: Defect) {
+        if !self.masked.contains(&defect) {
+            self.masked.push(defect.clone());
+        }
+        self.inject(defect);
+    }
+
     /// Whether this exact defect is in the plant.
     pub(super) fn has(&self, defect: &Defect) -> bool {
         self.set.defects().contains(defect)

@@ -3,7 +3,7 @@
 //!
 //! The air in the vessel follows Boyle's law at constant temperature, so a set volume of water leaves
 //! it between the cut-out and the cut-in pressure. The pumps deliver what their curve gives against
-//! the pressure behind the pipe ([`super::pit::flows`]), and the taps take more at a higher pressure
+//! the pressure behind the pipe ([`share`]), and the taps take more at a higher pressure
 //! (they are openings: flow with the square root of the pressure). Each step is solved for the
 //! pressure at its end, so a vessel that lost its air cannot make the step unstable. Not modelled:
 //! run-up of the motors, water hammer, and the net's own hills and lengths.
@@ -11,7 +11,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::hydraulics::{Fluid, PumpCurve, System, planning_power_share, shaft_power_kw};
-use super::pit::{PumpRun, flows};
+use super::pump_run::{PumpRun, Unit, share};
 use super::{G, pump_set};
 
 /// The project property that holds a [`BoosterSpec`] as TOML.
@@ -198,6 +198,8 @@ pub struct Booster {
     pub inlet_water: bool,
     /// The membrane tore or the air leaked: the vessel holds no air.
     pub air_lost: bool,
+    /// A switch that hangs: it says its pressure is there or not, whatever the water does.
+    pub stuck: [Option<bool>; 4],
     held: [bool; 4],
 }
 
@@ -217,6 +219,7 @@ impl Booster {
             short_s: 0.0,
             inlet_water: true,
             air_lost: false,
+            stuck: [None; 4],
             held: [false; 4],
             spec,
         };
@@ -230,13 +233,15 @@ impl Booster {
         b.demand_m3h = self.demand_m3h;
         b.inlet_water = self.inlet_water;
         b.air_lost = self.air_lost;
+        b.stuck = self.stuck;
+        b.pumps = self.pumps.iter().map(PumpRun::at_rest).collect();
         b.settle_switches();
         b
     }
 
-    /// Whether what a switch watches is the case.
+    /// Whether a switch says that what it watches is the case.
     pub fn holds(&self, watch: Watch) -> bool {
-        self.held[watch as usize]
+        self.stuck[watch as usize].unwrap_or(self.held[watch as usize])
     }
 
     /// Pressure in the net with `stored` m3 of water in it. Below the air pressure of the vessel only
@@ -289,11 +294,7 @@ impl Booster {
             return;
         }
         for (i, pump) in self.pumps.iter_mut().enumerate() {
-            let speed = speeds.get(i).copied().unwrap_or(0.0).clamp(0.0, 1.2);
-            if speed > 0.0 && pump.speed <= 0.0 {
-                pump.starts.push(self.time_s);
-            }
-            pump.speed = speed;
+            pump.drive(speeds.get(i).copied().unwrap_or(0.0), self.time_s);
         }
         let steps = (dt_s / MAX_STEP_S).ceil().max(1.0) as usize;
         for _ in 0..steps {
@@ -307,11 +308,13 @@ impl Booster {
         let PumpCurve::Quadratic { h0, k } = self.spec.curve() else {
             return (vec![0.0; self.pumps.len()], 0.0);
         };
-        if !self.inlet_water {
-            return (vec![0.0; self.pumps.len()], 0.0);
-        }
-        let speeds: Vec<f64> = self.pumps.iter().map(|p| p.speed).collect();
-        flows(h0, k, &speeds, &self.spec.system_at(bar))
+        let units: Vec<Unit> = self
+            .pumps
+            .iter()
+            .map(|p| p.unit(h0, k, self.inlet_water))
+            .collect();
+        // The net stands under pressure, so there is always water to run back.
+        share(&units, &self.spec.system_at(bar), true)
     }
 
     fn draw_m3h(&self, bar: f64) -> f64 {
@@ -350,15 +353,9 @@ impl Booster {
             self.short_s += dt_s;
         }
         for (pump, q) in self.pumps.iter_mut().zip(each) {
-            pump.flow_m3h = q;
-            if pump.speed > 0.0 {
-                pump.hours += hours;
-                if self.inlet_water {
-                    pump.shaft_kwh += self.spec.shaft_kw(q, pump.speed) * hours;
-                } else {
-                    pump.dry_s += dt_s;
-                }
-            }
+            pump.record(q, dt_s, self.inlet_water, |q, speed| {
+                self.spec.shaft_kw(q, speed)
+            });
         }
         self.time_s += dt_s;
     }
@@ -380,7 +377,7 @@ impl Booster {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::pumping::duty::wet_well_volume_m3;
+    use crate::pumping::{duty::wet_well_volume_m3, pump_run::Trouble};
 
     /// Three bar to four and a half, one pump of 12 m3/h, a vessel for ten starts an hour.
     fn spec() -> BoosterSpec {
@@ -504,5 +501,29 @@ mod tests {
         for w in Watch::ALL {
             assert_eq!(Watch::parse(w.key()), Some(w));
         }
+    }
+
+    #[test]
+    fn an_open_check_valve_empties_the_net_through_the_standing_pump() {
+        let mut b = Booster::new(spec(), 2);
+        b.demand_m3h = 0.0;
+        run(&mut b, 1800);
+        let starts = b.pumps[0].starts.len();
+        run(&mut b, 1800);
+        assert_eq!(b.pumps[0].starts.len(), starts, "nobody takes water");
+        b.pumps[1].trouble = Trouble::LeakyValve;
+        run(&mut b, 1800);
+        assert!(b.pumps[0].starts.len() > starts + 3);
+        assert!(b.pumps[1].flow_m3h < 0.0 && b.taken_m3h < 1e-6);
+    }
+
+    #[test]
+    fn a_hanging_cut_out_switch_lets_the_pump_run_on_at_its_shut_off_head() {
+        let mut b = Booster::new(spec(), 1);
+        b.demand_m3h = 0.0;
+        b.stuck[Watch::CutOut as usize] = Some(false);
+        run(&mut b, 3600);
+        assert!(b.pumps[0].speed > 0.0 && b.pumps[0].flow_m3h < 0.5);
+        assert!(b.pressure_bar > 5.0, "{}", b.pressure_bar);
     }
 }

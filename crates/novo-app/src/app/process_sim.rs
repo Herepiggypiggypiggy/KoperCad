@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, VecDeque};
 
 use eframe::egui;
 use novo_core::{Device, Project, SymbolId, Value};
-use novo_examples::pumping::pit::{PUMP_KEY, PumpRun};
+use novo_examples::pumping::pit::{PUMP_KEY, PumpRun, Trouble};
 use novo_sim::{Direction, MotorRun, PoleState};
 
 use super::live::LiveView;
@@ -286,13 +286,19 @@ pub(super) fn pump_table(
             for (pump, run) in pumps.iter().zip(runs) {
                 ui.label(short(&pump.tag)).on_hover_text(&pump.tag);
                 match motor_word(pump.run) {
+                    ("runs", _) if run.trouble == Trouble::Jammed => {
+                        ui.colored_label(pal.error, "does not turn")
+                    }
+                    (_, false) if run.flow_m3h < 0.0 => ui
+                        .colored_label(pal.error, "water runs back")
+                        .on_hover_text("Its check valve does not hold the water"),
                     ("runs", _) if dry => ui.colored_label(pal.error, "runs dry"),
                     ("runs", _) => ui.colored_label(pal.success, "runs"),
                     (word, true) => ui.colored_label(pal.error, word),
                     (word, false) => ui.weak(word),
                 };
                 ui.label(format!("{:.1}", run.flow_m3h));
-                ui.label(if run.flow_m3h > 0.0 {
+                ui.label(if run.flow_m3h != 0.0 {
                     format!("{head_m:.1}")
                 } else {
                     "0.0".into()

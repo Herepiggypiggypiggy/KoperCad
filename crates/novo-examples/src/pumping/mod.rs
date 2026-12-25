@@ -21,6 +21,7 @@ pub mod duty;
 pub mod filter;
 pub mod hydraulics;
 pub mod pit;
+pub mod pump_run;
 pub mod pump_set;
 pub mod sizing;
 pub mod treatment;
