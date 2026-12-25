@@ -309,15 +309,18 @@ fn size(i: &WaterTreatmentInput) -> Result<WaterTreatmentReport, LineupError> {
         i.efficiency,
         water::density(15.0),
     );
-    let motor = pick_motor(shaft)
-        .motor_kw
-        .filter(|kw| *kw <= 37.0)
-        .ok_or_else(|| {
-            LineupError(format!(
-                "the backwash pump needs about {shaft:.1} kW at the shaft; the planning model \
-                 draws motors up to 37 kW. Split the flow over more filters."
-            ))
-        })?;
+    let picked = pick_motor(shaft).motor_kw;
+    let motor = picked.filter(|kw| *kw <= 37.0).ok_or_else(|| {
+        // 33.5 kW at the shaft against a 37 kW limit reads as a contradiction unless the motor
+        // that the margin asks for is named (PW-A-044).
+        let asks = picked.map_or(String::new(), |kw| {
+            format!(", which with its margin takes a {kw} kW motor")
+        });
+        LineupError(format!(
+            "the backwash pump needs about {shaft:.1} kW at the shaft{asks}; the planning model \
+             draws motors up to 37 kW. Split the flow over more filters."
+        ))
+    })?;
     let dosing: Vec<f64> = i
         .dosing
         .iter()
@@ -589,7 +592,8 @@ fn signals_page(s: &mut Draft, side: FieldSide<'_>, uv: bool, dosing: bool, pins
     let pressure = ("iec/sensors/pressure_no", ("13", "14"));
     let dry = ("iec/controllers/output_dry", ("13", "14"));
     let float = ("iec/sensors/float_no", ("13", "14"));
-    let mut x = 48.0;
+    // Where two part names face each other the rungs stand further apart.
+    let mut x = 40.0;
     for (n, relay, (symbol, contact), what, article, relay_text, used) in [
         (
             1,
@@ -654,7 +658,11 @@ fn signals_page(s: &mut Draft, side: FieldSide<'_>, uv: bool, dosing: bool, pins
             )
             .relay(s, relay);
         relay_device(s, relay, relay_text);
-        x += 64.0;
+        x += match n {
+            1 | 3 => 72.0,
+            4 => 60.0,
+            _ => 64.0,
+        };
     }
     let remote = pins.no(REMOTE);
     Rung::start(s, page, 364.0)

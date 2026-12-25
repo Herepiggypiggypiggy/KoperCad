@@ -137,8 +137,13 @@ fn judged(snap: &CfdSnapshot, tag_of: &dyn Fn(u64) -> String) -> Option<Verdict>
                 if under < 0.5 {
                     format!(" {:.0} °C, at its limit.{no_limit_note}", first.surface_c)
                 } else {
+                    let at = if first.air_limit {
+                        " at the surface"
+                    } else {
+                        ""
+                    };
                     format!(
-                        " {:.0} °C, {under:.0} K under {its_limit}.{no_limit_note}",
+                        " {:.0} °C{at}, {under:.0} K under {its_limit}.{no_limit_note}",
                         first.surface_c
                     )
                 }
@@ -165,7 +170,15 @@ fn marginal_tail(r: &Row, no_limit_note: &str) -> String {
     let place = if under < 0.5 {
         format!("is at its limit ({:.0} °C)", r.surface_c)
     } else {
-        format!("is {under:.0} K under {its_limit} at {:.0} °C", r.surface_c)
+        // The air limit is not the surface temperature: say which is which (PW-A-053).
+        if r.air_limit {
+            format!(
+                "is {under:.0} K under {its_limit} (its surface is {:.0} °C)",
+                r.surface_c
+            )
+        } else {
+            format!("is {under:.0} K under {its_limit} at {:.0} °C", r.surface_c)
+        }
     };
     match r.margin_pessimistic_k {
         Some(p) if p < 0.0 => format!(
@@ -274,7 +287,7 @@ mod tests {
         let v = with(vec![air(52.0, Status::Ok, Some(8.0), Some(6.0))]).unwrap();
         assert_eq!(
             v.text(),
-            "Fine. Hottest -F1 52 °C, 8 K under its air limit."
+            "Fine. Hottest -F1 52 °C at the surface, 8 K under its air limit."
         );
         let v = with(vec![air(52.0, Status::Over, Some(-3.0), Some(-5.0))]).unwrap();
         assert_eq!(
@@ -283,7 +296,8 @@ mod tests {
         );
         let v = with(vec![air(52.0, Status::Marginal, Some(2.0), Some(-3.0))]).unwrap();
         assert!(
-            v.text().contains("2 K under its air limit at 52 °C"),
+            v.text()
+                .contains("2 K under its air limit (its surface is 52 °C)"),
             "{}",
             v.text()
         );
