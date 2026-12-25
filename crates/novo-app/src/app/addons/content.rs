@@ -313,6 +313,7 @@ impl NovoApp {
             "generate.crane_cable_run" => self.run_crane_cable_run(&get),
             "generate.crane_brake_cycle" => self.run_crane_brake_cycle(&get),
             "generate.crane_inspection_book" => self.run_crane_inspection_book(&get),
+            "generate.crane_load_spectrum" => self.run_crane_load_spectrum(&get),
             "generate.crane_handover" => self.run_crane_handover(&get),
             "generate.pump_station" => self.run_pump_station(&get),
             "generate.ventilation_unit" => {
@@ -1472,6 +1473,32 @@ Type the answers instead, or create the crane with the Crane kit configurator.",
         let lines = inspection_book(&entries, get("warn_days").as_f64().unwrap_or(30.0));
         self.wb.addons.sizing_title = Some("Inspection book");
         self.wb.addons.sizing_report = Some(report(&lines));
+    }
+
+    /// The crane kit's load spectrum sheet, from the typed lifts. Shows the report; keeps nothing.
+    fn run_crane_load_spectrum(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::load_spectrum::{Lift, load_spectrum};
+        let lifts: Vec<Lift> = get("rows")
+            .as_array()
+            .map(|rows| {
+                rows.iter()
+                    .map(|r| Lift {
+                        load_kg: r.get("load").and_then(Value::as_f64).unwrap_or(0.0),
+                        count: r.get("count").and_then(Value::as_f64).unwrap_or(0.0),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        match load_spectrum(get("rated_kg").as_f64().unwrap_or(0.0), &lifts) {
+            Ok(sheet) => {
+                self.wb.addons.sizing_title = Some("Load spectrum sheet");
+                self.wb.addons.sizing_report = Some(sheet.report());
+            }
+            Err(e) => self.message(
+                Level::Error,
+                format!("The load spectrum sheet could not be made: {e}"),
+            ),
+        }
     }
 
     /// The crane kit's handover documents (data sheet, test and inspection checklist, class

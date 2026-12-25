@@ -1340,6 +1340,29 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.crane_load_spectrum",
+        makes: "A load spectrum sheet of a crane hoist: mean-cube load factor of typed lifts (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "rated_kg",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 500000.0,
+                    default: 5000.0,
+                },
+            },
+            ParamSpec {
+                name: "rows",
+                kind: ParamKind::Rows {
+                    columns: &[("load", ColumnKind::Number), ("count", ColumnKind::Number)],
+                    max_rows: 30,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.crane_duty_check",
         makes: "A duty class and motor check report of a crane hoist, from the open crane project or from typed answers (no new project)",
         opens_project: false,

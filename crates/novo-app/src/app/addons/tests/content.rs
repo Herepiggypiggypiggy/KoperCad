@@ -1144,3 +1144,26 @@ fn the_inspection_book_lists_what_is_overdue_first() {
     assert!(brake < report.find("Rope: ok").expect(&report));
     assert_eq!(d.app.wb.addons.sizing_title, Some("Inspection book"));
 }
+
+#[test]
+fn the_load_spectrum_sheet_gives_the_mean_cube_and_names_no_class() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("rated_kg".to_owned(), json!(1000));
+    params.insert(
+        "rows".to_owned(),
+        json!([{"load": 1000, "count": 10}, {"load": 500, "count": 10}]),
+    );
+    d.app
+        .run_generator("generate.crane_load_spectrum", &params, "Load spectrum");
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the report is up");
+    assert!(report.contains("Mean-cube factor: 0.56"), "{report}");
+    assert!(report.contains("Class: not judged"), "{report}");
+}
