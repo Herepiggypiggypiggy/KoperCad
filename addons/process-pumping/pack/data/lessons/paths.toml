@@ -1,0 +1,7 @@
+[[path]]
+id = "process-pumping"
+title = "Pumps and air"
+title_nl = "Pompen en lucht"
+summary = "From floats in a pump pit to the start order of an air handling unit."
+summary_nl = "Van vlotters in een pompput naar de startvolgorde van een luchtbehandelingskast."
+lessons = ["pumping-float-control", "air-handling-start-order"]

@@ -375,6 +375,7 @@ fn op_lines(
                 "earth_fault" => K::EarthFault,
                 "wire_broken" => K::WireBroken,
                 "phase_lost" => K::PhaseLost,
+                "phases_swapped" => K::PhasesSwapped,
                 "short_to" => K::ShortTo,
                 other => return Err(format!("injecting `{other}` through the Defects card")),
             };
@@ -625,7 +626,9 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
             } else {
                 "Do it for me"
             };
-            let _ = writeln!(text, "try click_text \"{button}\"\nwait 25");
+            // The card ignores this button for 0.8 s after it changes step, so that a click aimed at
+            // Next does not skip the new one.
+            let _ = writeln!(text, "wait_s 1\ntry click_text \"{button}\"\nwait 25");
         } else {
             real += 1;
             text.push_str(&body);

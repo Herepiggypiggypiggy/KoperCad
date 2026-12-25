@@ -271,13 +271,17 @@ fn the_default_crane_is_emitted_as_a_spec_that_parses() {
     let p = doc.project();
     let with = |key: &str| p.texts().filter(|t| t.properties.contains_key(key)).count();
     let pages = spec.example.pages.len();
-    assert_eq!(with("crane.guide"), 7 * pages);
-    assert_eq!(with("crane.column_titles"), pages);
+    // The height index and column titles are kept on each page, not drawn on it.
+    let on_page = |key: &str| p.pages().filter(|g| g.properties.contains_key(key)).count();
+    assert_eq!(on_page("crane.guides"), pages);
+    assert_eq!(on_page("crane.column_titles"), pages);
+    assert_eq!(with("crane.guide"), 0);
     assert!(with("crane.explanation") > 0);
-    assert!(
-        p.pages()
-            .any(|g| g.title.to_lowercase().contains("open point"))
-    );
+    // The open points page is there exactly when the generator has something to say.
+    let has_open_points = p
+        .pages()
+        .any(|g| g.title == "Open points" && g.name == "OP");
+    assert_eq!(has_open_points, !project.problems.is_empty());
     assert!(
         p.pages()
             .any(|g| matches!(g.kind, novo_core::PageKind::Generated { .. }))
