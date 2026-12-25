@@ -3,7 +3,7 @@
 
 use novo_core::{DeviceTag, Document, Pin, Placement, Point, SymbolId, SymbolRole};
 
-use super::{repeats_pin_tag, symbol_text};
+use super::{ModelStyle, PageScene, PlaceholderArt, repeats_pin_tag, symbol_text};
 
 fn pins(
     tx: &mut novo_core::Tx<'_>,
@@ -350,4 +350,41 @@ fn a_description_is_written_once_when_the_device_asks_for_it() {
         ["Circulation pump of the heating circuit"],
         "it can be translated"
     );
+}
+
+#[test]
+fn a_text_for_the_screen_only_is_not_on_paper() {
+    use novo_core::{TextContent, TextPlacement, Value};
+    let mut doc = Document::default();
+    let ((page, note, printed), _) = doc
+        .transact("draw", |tx| {
+            let page = tx.add_page("1")?;
+            let words = |text: &str| TextContent::Literal { text: text.into() };
+            let at = |y| TextPlacement {
+                offset: Point::new(40.0, y),
+                ..TextPlacement::default()
+            };
+            let note = tx.add_text(page, words("Ask the customer"), at(40.0), None)?;
+            tx.update::<novo_core::Text>(note, |t| {
+                let key = novo_symbols::page_shape::SCREEN_ONLY_KEY;
+                t.properties.insert(key.into(), Value::Bool(true));
+            })?;
+            Ok((
+                page,
+                note,
+                tx.add_text(page, words("Main supply"), at(60.0), None)?,
+            ))
+        })
+        .unwrap();
+    let shown = |paper: bool| {
+        let mut scene = PageScene::new(doc.project(), page, &PlaceholderArt);
+        let style = ModelStyle {
+            paper,
+            ..ModelStyle::default()
+        };
+        scene.set_style(style, doc.project(), &PlaceholderArt);
+        [note, printed].map(|id| scene.scene().get(super::item_id(id)).is_some())
+    };
+    assert_eq!(shown(false), [true, true]);
+    assert_eq!(shown(true), [false, true]);
 }
