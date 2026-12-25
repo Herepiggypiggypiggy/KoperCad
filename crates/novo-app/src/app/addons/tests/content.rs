@@ -1093,3 +1093,26 @@ fn the_cable_check_shows_its_report_without_a_project() {
         Some("Cable reel and festoon check")
     );
 }
+
+#[test]
+fn the_brake_check_shows_its_report_without_a_project() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("load_kg".to_owned(), json!(5000));
+    params.insert("speed_m_s".to_owned(), json!(0.13));
+    params.insert("stops_per_hour".to_owned(), json!(60));
+    params.insert("rating_w".to_owned(), json!(500));
+    d.app
+        .run_generator("generate.crane_brake_cycle", &params, "Brake check");
+    d.frame();
+    let report = d
+        .app
+        .wb
+        .addons
+        .sizing_report
+        .clone()
+        .expect("the report is up");
+    assert!(report.contains("Energy per stop"), "{report}");
+    assert!(report.contains("within the rating"), "{report}");
+    assert_eq!(d.app.wb.addons.sizing_title, Some("Brake heat check"));
+}

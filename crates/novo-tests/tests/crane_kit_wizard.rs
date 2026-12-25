@@ -199,3 +199,29 @@ fn the_cable_check_wizard_and_its_template_are_accepted_and_every_parameter_is_a
     let params = w.params(&answers, GENERATORS).unwrap();
     assert_eq!(params["carrier"], json!("festoon"));
 }
+
+#[test]
+fn the_brake_check_wizard_and_its_template_are_accepted_and_every_parameter_is_asked() {
+    let w = Wizard::parse(&kit("wizards/check-crane-brake.wizard.toml"), GENERATORS).unwrap();
+    assert_eq!(w.generator, "generate.crane_brake_cycle");
+    let spec = generator(&w.generator).unwrap();
+    for p in spec.params {
+        assert!(
+            w.fields.iter().any(|f| f.param == p.name),
+            "the wizard never asks {}",
+            p.name
+        );
+    }
+    let t = Template::parse(
+        &kit("templates/crane-brake-check.template.toml"),
+        GENERATORS,
+    )
+    .unwrap();
+    assert_eq!(t.wizard.as_deref(), Some("check-crane-brake"));
+    let answers: Answers = w
+        .fields
+        .iter()
+        .map(|f| (f.id.clone(), f.default.clone().unwrap_or(Value::Null)))
+        .collect();
+    assert!(w.params(&answers, GENERATORS).is_ok());
+}

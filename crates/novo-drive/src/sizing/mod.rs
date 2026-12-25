@@ -13,6 +13,7 @@
 //!   compared with them. They are plain data that a caller can replace. No norm text is copied.
 //! - A calculation aid, not a lifting-equipment design approval and not a certification.
 
+pub mod brake_cycle;
 pub mod brake_stop;
 pub mod cable_run;
 pub mod class_tables;

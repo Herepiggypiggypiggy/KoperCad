@@ -311,6 +311,7 @@ impl NovoApp {
             }
             "generate.crane_duty_check" => self.run_crane_duty_check(&get),
             "generate.crane_cable_run" => self.run_crane_cable_run(&get),
+            "generate.crane_brake_cycle" => self.run_crane_brake_cycle(&get),
             "generate.crane_handover" => self.run_crane_handover(&get),
             "generate.pump_station" => self.run_pump_station(&get),
             "generate.ventilation_unit" => {
@@ -1415,6 +1416,30 @@ Type the answers instead, or create the crane with the Crane kit configurator.",
                 self.wb.addons.sizing_report = Some(check.report(&inputs, &RuleSet::default()));
             }
             Err(e) => self.message(Level::Error, format!("The cable check could not run: {e}")),
+        }
+    }
+
+    /// The crane kit's brake heat check over a working cycle, from the typed answers.
+    fn run_crane_brake_cycle(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::brake_cycle::{BrakeCycleInputs, check_brake_cycle};
+        let num = |key: &str| get(key).as_f64().unwrap_or(0.0);
+        let inputs = BrakeCycleInputs {
+            load_kg: num("load_kg"),
+            speed_m_s: num("speed_m_s"),
+            rotor_inertia_kg_m2: num("rotor_inertia_kg_m2"),
+            shaft_rpm: num("shaft_rpm"),
+            stop_distance_m: num("stop_distance_m"),
+            lowering_share: num("lowering_share"),
+            stops_per_hour: num("stops_per_hour"),
+            brake_mass_kg: num("brake_mass_kg"),
+            rating_w: num("rating_w"),
+        };
+        match check_brake_cycle(&inputs) {
+            Ok(check) => {
+                self.wb.addons.sizing_title = Some("Brake heat check");
+                self.wb.addons.sizing_report = Some(check.report(&inputs));
+            }
+            Err(e) => self.message(Level::Error, format!("The brake check could not run: {e}")),
         }
     }
 

@@ -1232,6 +1232,86 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.crane_brake_cycle",
+        makes: "A brake heat check over a working cycle of a crane hoist, from typed answers (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "load_kg",
+                kind: ParamKind::Number {
+                    min: 1.0,
+                    max: 200000.0,
+                    default: 5000.0,
+                },
+            },
+            ParamSpec {
+                name: "speed_m_s",
+                kind: ParamKind::Number {
+                    min: 0.01,
+                    max: 2.0,
+                    default: 0.13,
+                },
+            },
+            ParamSpec {
+                name: "stop_distance_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 2.0,
+                    default: 0.05,
+                },
+            },
+            ParamSpec {
+                name: "lowering_share",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1.0,
+                    default: 0.5,
+                },
+            },
+            ParamSpec {
+                name: "rotor_inertia_kg_m2",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 50.0,
+                    default: 0.02,
+                },
+            },
+            ParamSpec {
+                name: "shaft_rpm",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 6000.0,
+                    default: 1500.0,
+                },
+            },
+            ParamSpec {
+                name: "stops_per_hour",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 3600.0,
+                    default: 60.0,
+                },
+            },
+            ParamSpec {
+                name: "brake_mass_kg",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 100.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "rating_w",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 50000.0,
+                    default: 0.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.crane_duty_check",
         makes: "A duty class and motor check report of a crane hoist, from the open crane project or from typed answers (no new project)",
         opens_project: false,
