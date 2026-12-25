@@ -1,0 +1,22 @@
+@title Cabinet: compare four plate layouts, use one, undo (starter example)
+@area Cabinet
+@sizes 1366x768 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text Compare layouts
+wait 6
+key Enter
+wait 60
+expect "Room to work"
+expect "Wire (m)"
+shot compare
+check_layout
+click_text "Use #4"
+wait 40
+shot used
+check_layout
+key ctrl+z
+wait 20
+shot undone
