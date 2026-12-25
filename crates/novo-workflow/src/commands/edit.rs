@@ -231,6 +231,34 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "edit.circuit_left",
+            "Circuit to the left",
+            "Edit",
+            &[
+                "swap circuits left",
+                "move circuit left",
+                "order of circuits left",
+            ],
+            Needs::Selection,
+        ),
+        &["circuit left"],
+    ),
+    verb(
+        cmd(
+            "edit.circuit_right",
+            "Circuit to the right",
+            "Edit",
+            &[
+                "swap circuits right",
+                "move circuit right",
+                "order of circuits right",
+            ],
+            Needs::Selection,
+        ),
+        &["circuit right"],
+    ),
+    verb(
+        cmd(
             "edit.contact",
             "Another contact...",
             "Edit",

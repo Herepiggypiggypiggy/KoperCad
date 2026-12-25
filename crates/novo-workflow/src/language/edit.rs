@@ -59,6 +59,16 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["inbouwplaats", "locatie wijzigen", "kader"],
     ),
     nl(
+        "edit.circuit_left",
+        &["stroomkring naar links"],
+        &["stroomkringen wisselen links"],
+    ),
+    nl(
+        "edit.circuit_right",
+        &["stroomkring naar rechts"],
+        &["stroomkringen wisselen rechts"],
+    ),
+    nl(
         "edit.contact",
         &["ander contact"],
         &["vrij contact", "contacten wisselen", "contactnummers"],

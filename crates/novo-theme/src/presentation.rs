@@ -548,6 +548,8 @@ pub const TABLE: &[Presentation] = &[
     row("edit.copy_picture", p(icons::IMAGE), "Copy page as picture"),
     row("edit.duplicate", p(icons::COPY_SIMPLE), "Duplicate"),
     row("draw.picture", p(icons::IMAGE), "Insert picture"),
+    row("edit.circuit_left", p(icons::ARROW_LEFT), "Circuit left"),
+    row("edit.circuit_right", p(icons::ARROW_RIGHT), "Circuit right"),
     row(
         "edit.contact",
         p(icons::ARROWS_LEFT_RIGHT),

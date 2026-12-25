@@ -1,0 +1,26 @@
+@title A circuit changes places with the one beside it (1920x1080)
+@area Schematic
+@sizes 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "Open example: pump station"
+wait 8
+key Enter
+wait 40
+expect "Incoming supply and 24 V"
+key PageDown
+wait 12
+click_sheet 40 37
+wait 6
+shot 01-before
+key ctrl+k
+wait 6
+text "circuit to the right"
+wait 8
+key Enter
+wait 15
+expect "Circuit moved one place to the right"
+shot 02-after
+check_layout
