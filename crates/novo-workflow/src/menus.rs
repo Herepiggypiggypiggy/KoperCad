@@ -184,6 +184,9 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("sim.plc_program", at("Simulate")),
     ("sim.cogs", at("Simulate")),
     ("sim.factory", under("Simulate", "Site")),
+    ("sim.pit", under("Simulate", "Site")),
+    ("sim.air_unit", under("Simulate", "Site")),
+    ("sim.filter_plant", under("Simulate", "Site")),
     ("simulate.motor-start", at("Simulate")),
     ("sim.faults", at("Simulate")),
     ("sim.hoist", at("Simulate")),
@@ -992,7 +995,11 @@ mod tests {
             // 25: "Factory builder" (machine sites: place, link, generate) opens the Site
             // submenu, which the site plan, site run and commissioning plan rows of the same kit
             // join (plan `factory-builder-plan.md` section 12); no rail or panel holds it.
-            ("Simulate", 25),
+            // 26: "Pump pit: water level" (the water that works the floats of a pump station) is
+            // the second row of the Site submenu; no rail or panel holds it.
+            // 27: "Air unit: temperature" is the same for an air handling unit.
+            // 28: "Filter plant: backwash" is the same for a water treatment plant.
+            ("Simulate", 28),
             ("Help", 15),
         ];
         let mut total = 0;
@@ -1010,7 +1017,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 180, "the menus hold {total} rows");
+        assert!(total <= 183, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File

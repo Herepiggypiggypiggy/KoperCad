@@ -14,6 +14,7 @@ use super::{
     Draft, Feeder, FeederRow, Lineup, LineupError, Part, SpecTexts, SupplyInput, lineup_from_rows,
     power_feeder, rows::incomer_for, zone_tag,
 };
+use crate::pumping::filter::{self, Drive, FilterSpec, Watch};
 use crate::pumping::{Basis, hydraulics, sizing::pick_motor, treatment as calc, water};
 
 const MAX_DOSING: usize = 2;
@@ -196,12 +197,77 @@ pub fn water_treatment(input: &WaterTreatmentInput) -> Result<WaterTreatment, Li
             "no UV"
         },
     );
-    let texts = lineup.generate_with(|s| draw(s, &lineup, input, uv.as_ref()))?;
+    let spec = filter_spec(input, &report);
+    let texts = lineup.generate_with(|s| {
+        draw(s, &lineup, input, uv.as_ref())?;
+        s.properties
+            .push((filter::FILTER_KEY.into(), spec.to_toml()));
+        Ok(())
+    })?;
     Ok(WaterTreatment {
         lineup,
         texts,
         report,
     })
+}
+
+/// The sand of the filter, mm, and its depth, m (planning values).
+const GRAIN_MM: f64 = 0.9;
+const BED_M: f64 = 1.0;
+/// Pressure drop the dirty-filter switch is set to, kPa, and the dirt per m2 that gives it, kg
+/// (planning values).
+const DIRTY_KPA: f64 = 50.0;
+const DIRT_KG_M2: f64 = 2.0;
+/// The dosing tank holds the solution for this time, h, and at least this much, l (planning
+/// values).
+const TANK_H: f64 = 24.0;
+const TANK_MIN_L: f64 = 50.0;
+
+/// The filter the live view runs: the sizes from the report, the rest planning values.
+fn filter_spec(i: &WaterTreatmentInput, report: &WaterTreatmentReport) -> FilterSpec {
+    // Four decimals: the property is text a person can read.
+    let round = |v: f64| (v * 1e4).round() / 1e4;
+    let hourly: f64 = report.dosing_lph.iter().sum();
+    let mut spec = FilterSpec {
+        flow_m3h: i.flow_m3h,
+        area_m2: round(report.filter_area_m2),
+        bed_m: BED_M,
+        grain_mm: GRAIN_MM,
+        dirty_kpa: DIRTY_KPA,
+        capacity_kg_m2: DIRT_KG_M2,
+        backwash_m3h: round(report.backwash_m3h),
+        dosing_lph: report.dosing_lph.iter().map(|q| round(*q)).collect(),
+        solution_g_l: i.dosing.iter().map(|d| d.solution_g_l).collect(),
+        tank_l: (hourly * TANK_H).max(TANK_MIN_L).round(),
+        uv: i.uv.is_some(),
+    };
+    // At a very high filtration rate the switch has to stand above the clean bed.
+    spec.dirty_kpa = round(
+        spec.dirty_kpa
+            .max(2.0 * spec.clean_kpa(spec.flow_m3h, 10.0)),
+    );
+    spec
+}
+
+/// What a device of the plant watches or moves, by its number in the drawing: the live view finds
+/// the parts of the plant by these properties.
+fn filter_role(code: &str, uv: Option<usize>) -> Option<(&'static str, &'static str)> {
+    let watch = |w: Watch| Some((filter::WATCH_KEY, w.key()));
+    let drive = |d: Drive| Some((filter::DRIVE_KEY, d.key()));
+    match code {
+        "B1" => watch(Watch::RawPressure),
+        "B2" => watch(Watch::FilterDirty),
+        "B3" => watch(Watch::UvReady),
+        "B4" => watch(Watch::TankLevel),
+        "Y1" => drive(Drive::RawValve),
+        "Y2" => drive(Drive::WashValve),
+        "Y3" => drive(Drive::RinseValve),
+        "M11" => drive(Drive::WashPump),
+        "M12" => drive(Drive::Dosing1),
+        "M13" => drive(Drive::Dosing2),
+        _ if uv.is_some_and(|n| code == format!("E{n}")) => drive(Drive::UvLamp),
+        _ => None,
+    }
 }
 
 fn size(i: &WaterTreatmentInput) -> Result<WaterTreatmentReport, LineupError> {
@@ -277,6 +343,17 @@ fn size(i: &WaterTreatmentInput) -> Result<WaterTreatmentReport, LineupError> {
             Basis::Estimate,
         ),
     ];
+    // Warm water lifts the sand last: it is the thinnest.
+    let lifting = filter::lifting_mh(GRAIN_MM, 20.0);
+    if i.backwash_rate_mh < lifting {
+        notes.push((
+            format!(
+                "A backwash of {:.0} m/h does not lift {GRAIN_MM} mm sand at 20 °C, which takes about {lifting:.0} m/h: the bed stays dirty",
+                i.backwash_rate_mh
+            ),
+            Basis::Estimate,
+        ));
+    }
     if diameter > 3.0 {
         notes.push((
             "A vessel over 3 m wide is hard to transport and to backwash evenly: use more filters"
@@ -494,6 +571,14 @@ fn draw(
         "cog:filter-backwash.cog.toml:st".into(),
         cog_st(input, uv.is_some(), dosing),
     ));
+    for d in &mut s.devices {
+        let code = d.tag.rsplit('-').next().unwrap_or("");
+        if d.tag.contains("+FLD")
+            && let Some(role) = filter_role(code, uv.map(|u| u.n))
+        {
+            d.text_props.push(role);
+        }
+    }
     Ok(())
 }
 
