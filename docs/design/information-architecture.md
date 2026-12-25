@@ -8,7 +8,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | rail | 90 |
 | centre | 119 |
 | drawer toolbar | 19 |
-| panel | 33 |
+| panel | 34 |
 | palette only | 23 |
 
 | Command | Palette name | Home | Shortcut |
@@ -87,6 +87,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `edit.shared_properties` | Properties of the selection | Edit |  |
 | `edit.snap_to_grid` | Snap to grid | Draw |  |
 | `edit.swap_symbol` | Swap symbol... | Draw › Arrange |  |
+| `edit.take_out` | Take out, join wires | Symbol right-click menu |  |
 | `edit.undo` | Undo | Edit | Ctrl+Z |
 | `feeds.number` | Number feeds automatically | File › Numbering | Shift+N |
 | `interruption.renumber` | Number interruption points automatically | File › Numbering |  |

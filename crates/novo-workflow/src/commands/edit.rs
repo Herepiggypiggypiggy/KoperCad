@@ -229,6 +229,16 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         &[],
         Needs::Page,
     ),
+    verb(
+        cmd(
+            "edit.take_out",
+            "Take out, join wires",
+            "Edit",
+            &["remove and join", "bypass", "delete and connect", "bridge"],
+            Needs::Selection,
+        ),
+        &["take out"],
+    ),
     cmd(
         "edit.delete",
         "Delete",

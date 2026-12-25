@@ -424,6 +424,7 @@ impl SchematicView {
                                 ("Line up…", "edit.arrange", 2),
                                 ("Copies in a row…", "edit.copies", 1),
                                 ("Swap symbol…", "edit.swap_symbol", 1),
+                                ("Take out, join wires", "edit.take_out", 1),
                             ] {
                                 if menu.symbols >= least && menu_row(ui, &self.shortcuts, label, id)
                                 {
