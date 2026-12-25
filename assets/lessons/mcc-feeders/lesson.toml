@@ -125,6 +125,7 @@ text_nl = "Nadat de timer -K7 is afgelopen, valt de sterschakelaar -K5 af en tre
 how = ["Wait a few seconds and watch **-K5** and **-K6**."]
 how_nl = ["Wacht een paar tellen en kijk naar **-K5** en **-K6**."]
 expect = { all = [ { coil_on = "-K6" }, { not = { coil_on = "-K5" } } ] }
+pause = true
 hints = ["The timer runs while the live view runs; give it some seconds."]
 hints_nl = ["De timer loopt zolang de live-weergave loopt; geef hem even."]
 
