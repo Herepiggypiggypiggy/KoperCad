@@ -455,6 +455,7 @@ pub const TABLE: &[Presentation] = &[
     row("edit.numbering_centre", p(icons::LIST_NUMBERS), "Numbering"),
     row("edit.parts_centre", p(icons::PACKAGE), "Part tools"),
     row("file.import_crane", p(icons::CRANE), "Import crane project"),
+    row("project.clean_up", p(icons::BROOM), "Clean up project"),
     row("page.table", p(icons::TABLE), "Page table"),
     row("page.templates", p(icons::STACK), "Page templates"),
     row("file.import_pages", p(icons::FILES), "Insert pages"),
