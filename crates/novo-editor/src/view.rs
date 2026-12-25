@@ -194,6 +194,8 @@ pub struct SchematicView {
     restore_view: bool,
     /// Commands the context menu asked the shell to run, by workflow id.
     commands: Vec<&'static str>,
+    /// The shell asked for the drawing to take the keyboard on the next frame.
+    take_keys: bool,
     /// A double click on a cross-reference note the shell should follow.
     note_jump: Option<NoteJump>,
     /// Where on the page the right click that opened the context menu was
@@ -432,6 +434,7 @@ impl SchematicView {
             left_views: Default::default(),
             restore_view: false,
             commands: Vec::new(),
+            take_keys: false,
             note_jump: None,
             menu_world: None,
             shortcuts: HashMap::new(),
@@ -638,6 +641,12 @@ impl SchematicView {
         "terminal.strip_down",
         "terminal.strip_lowest",
     ];
+
+    /// The drawing takes the keyboard on the next frame, as a click on it would: after a button
+    /// outside it (a lesson card's Next) the learner's next key is meant for the drawing.
+    pub fn take_keyboard(&mut self) {
+        self.take_keys = true;
+    }
 
     /// The keys shown beside context-menu rows, by workflow id.
     pub fn set_shortcuts(&mut self, keys: HashMap<&'static str, String>) {
@@ -1045,7 +1054,8 @@ impl SchematicView {
         let response = out.response.clone();
         let rect = response.rect;
         self.rect = rect;
-        if response.clicked() || response.secondary_clicked() {
+        if response.clicked() || response.secondary_clicked() || std::mem::take(&mut self.take_keys)
+        {
             response.request_focus();
         }
         if self.grab_keys && ui.ctx().memory(|m| m.focused()).is_none() {
