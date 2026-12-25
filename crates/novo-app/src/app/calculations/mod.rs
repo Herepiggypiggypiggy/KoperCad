@@ -571,7 +571,12 @@ fn circuit_body(ui: &mut egui::Ui, entry: &CircuitEntry, go: &mut Option<Vec<Any
                 if let Some(model) = row_model(row) {
                     badge(ui, model);
                 }
-                ui.label(row_numbers(row));
+                // An empty label in a wrapped row sends the clause back to
+                // the left edge, on top of the status word.
+                let numbers = row_numbers(row);
+                if !numbers.is_empty() {
+                    ui.label(numbers);
+                }
                 ui.weak(calc_view::clause(row.title));
             });
             ui.indent(("calc_row_text", entry.device, at), |ui| {
