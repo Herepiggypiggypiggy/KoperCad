@@ -393,3 +393,49 @@ fn a_saved_result_of_a_changed_cabinet_stays_while_the_new_run_goes_and_is_out_o
         "nothing is out of date after the rerun"
     );
 }
+
+/// The hottest device of a result: its id and surface temperature.
+fn hottest_device(s: &novo_cfd::CfdSnapshot) -> (u64, f64) {
+    s.devices
+        .iter()
+        .max_by(|a, b| a.surface_c.total_cmp(&b.surface_c))
+        .map(|d| (d.id, d.surface_c))
+        .expect("a device")
+}
+
+#[test]
+fn the_same_cabinet_gives_the_same_hottest_device_on_every_run_and_thread_count() {
+    use novo_cfd::cabinet::Tuning;
+    use novo_cfd::sched::{Threads, install};
+    let (p, cab, _) = fixture();
+    let scenario = scenario(&p, cab);
+    // No wall-clock budget: only the iteration budget ends a level, so a
+    // slower machine cannot stop the same run at another iterate.
+    let mut tuning = Tuning::default().with_cells(3_000);
+    for l in [&mut tuning.coarse, &mut tuning.medium, &mut tuning.fine] {
+        l.max_wall = None;
+    }
+    let solve = |threads: Threads| {
+        let tuning = tuning.clone();
+        let scenario = scenario.clone();
+        install(threads, move || {
+            CabinetSolver::new(tuning)
+                .solve(&scenario, Fidelity::Coarse, &Control::new(), &mut |_| {})
+                .unwrap()
+        })
+    };
+    let one = solve(Threads::Fixed(1));
+    let again = solve(Threads::Fixed(1));
+    let three = solve(Threads::Fixed(3));
+    assert_eq!(
+        hottest_device(&one),
+        hottest_device(&again),
+        "two runs, one thread"
+    );
+    assert_eq!(
+        hottest_device(&one),
+        hottest_device(&three),
+        "one thread and three"
+    );
+    assert_eq!(one.progress.converged, three.progress.converged);
+}
