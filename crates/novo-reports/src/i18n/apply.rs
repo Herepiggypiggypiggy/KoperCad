@@ -59,6 +59,8 @@ pub const FIXED_SECTION_TITLE_PATTERNS: &[&str] = &[
     "Wires to cut · {n} (device pin to device pin, plus supply and PE leads)",
     "Wire labels · {n} (one per wire end: two for each wire to cut; in wire list order, not by number)",
     "Routine verification (clause 11), unit {unit}",
+    "{cabinet} DIN rails",
+    "{cabinet} wiring ducts (fill estimated from the routing)",
 ];
 
 fn matches_pattern(pattern: &str, text: &str) -> bool {
@@ -82,6 +84,7 @@ pub const FIXED_CELL_TEXTS: &[&str] = &[
     "PL below a",
     "below SIL 1",
     "SIL below SIL 1",
+    "unknown",
     "Met",
     "NOT met",
     "Not rated",
