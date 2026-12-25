@@ -14,6 +14,18 @@ pub enum Arrange {
     Column,
     /// Side by side: the same `y`, that of the leftmost.
     Row,
+    /// Everything at the `x` of the leftmost.
+    Left,
+    /// Everything at the `x` halfway between the outer ones.
+    Centre,
+    /// Everything at the `x` of the rightmost.
+    Right,
+    /// Everything at the `y` of the topmost.
+    Top,
+    /// Everything at the `y` halfway between the outer ones.
+    Middle,
+    /// Everything at the `y` of the lowest.
+    Bottom,
     /// The same distance across between neighbours; the outer ones stay.
     SpreadAcross,
     /// The same distance down between neighbours; the outer ones stay.
@@ -24,8 +36,8 @@ impl Arrange {
     /// How many symbols it takes.
     pub fn least(self) -> usize {
         match self {
-            Arrange::Column | Arrange::Row => 2,
             Arrange::SpreadAcross | Arrange::SpreadDown => 3,
+            _ => 2,
         }
     }
 }
@@ -54,7 +66,10 @@ pub fn moves(
     if at.len() < how.least() {
         return Vec::new();
     }
-    let across = matches!(how, Arrange::Row | Arrange::SpreadAcross);
+    let across = matches!(
+        how,
+        Arrange::Row | Arrange::SpreadAcross | Arrange::Left | Arrange::Centre | Arrange::Right
+    );
     let key = |p: &Point| if across { (p.x, p.y) } else { (p.y, p.x) };
     at.sort_by(|a, b| {
         let (a, b) = (key(&a.1), key(&b.1));
@@ -77,6 +92,13 @@ pub fn moves(
             let by = match how {
                 Arrange::Column => Point::new(first.x - p.x, 0.0),
                 Arrange::Row => Point::new(0.0, first.y - p.y),
+                Arrange::Left => Point::new(first.x - p.x, 0.0),
+                Arrange::Right => Point::new(last.x - p.x, 0.0),
+                Arrange::Top => Point::new(0.0, first.y - p.y),
+                Arrange::Bottom => Point::new(0.0, last.y - p.y),
+                // The line in the middle is a grid step from an outer one, and shared by all.
+                Arrange::Centre => Point::new(first.x + round((last.x - first.x) / 2.0) - p.x, 0.0),
+                Arrange::Middle => Point::new(0.0, first.y + round((last.y - first.y) / 2.0) - p.y),
                 // The move is rounded and not the place: a pin off the grid keeps its offset.
                 Arrange::SpreadAcross => {
                     Point::new(round(first.x + (last.x - first.x) * step - p.x), 0.0)
@@ -154,6 +176,25 @@ mod tests {
         doc.transact("a", |tx| arrange(tx, &ids, Arrange::Row, 4.0))
             .unwrap();
         assert_eq!(origins(&doc, &ids), [(100.0, 60.0), (60.0, 60.0)]);
+    }
+
+    #[test]
+    fn an_edge_or_the_middle_is_taken_by_all() {
+        let at = [(100.0, 64.0), (60.0, 120.0), (80.0, 60.0)];
+        for (how, across, to) in [
+            (Arrange::Left, true, 60.0),
+            (Arrange::Centre, true, 80.0),
+            (Arrange::Right, true, 100.0),
+            (Arrange::Top, false, 60.0),
+            // Halfway is 90; the nearest place on the grid of the top one is 92.
+            (Arrange::Middle, false, 92.0),
+            (Arrange::Bottom, false, 120.0),
+        ] {
+            let (mut doc, ids) = drawn(&at);
+            doc.transact("a", |tx| arrange(tx, &ids, how, 4.0)).unwrap();
+            let want = at.map(|(x, y)| if across { (to, y) } else { (x, to) });
+            assert_eq!(origins(&doc, &ids), want, "{how:?}");
+        }
     }
 
     #[test]

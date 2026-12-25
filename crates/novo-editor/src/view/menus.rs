@@ -417,6 +417,21 @@ impl SchematicView {
                     ) {
                         chosen = Some(MenuChoice::Command("edit.select_like"));
                     }
+                    if menu.symbols > 0 {
+                        submenu(ui, &submenus, "Arrange", |ui| {
+                            ui.set_width(220.0);
+                            for (label, id, least) in [
+                                ("Line up…", "edit.arrange", 2),
+                                ("Copies in a row…", "edit.copies", 1),
+                                ("Swap symbol…", "edit.swap_symbol", 1),
+                            ] {
+                                if menu.symbols >= least && menu_row(ui, &self.shortcuts, label, id)
+                                {
+                                    chosen = Some(MenuChoice::Command(id));
+                                }
+                            }
+                        });
+                    }
                     if menu.symbols > 0
                         && kit_row(
                             ui,
