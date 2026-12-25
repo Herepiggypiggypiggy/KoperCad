@@ -288,6 +288,34 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["fabriek", "terrein", "machines plaatsen", "terreinplan"],
     ),
     nl(
+        "sim.pit",
+        &["pompput: waterniveau"],
+        &["pompput", "waterniveau", "vlotter", "gemaal", "toeloop"],
+    ),
+    nl(
+        "sim.filter_plant",
+        &["filterinstallatie: spoelen"],
+        &[
+            "waterbehandeling",
+            "zandfilter",
+            "terugspoelen",
+            "drukverschil",
+            "dosering",
+            "filterbed",
+        ],
+    ),
+    nl(
+        "sim.air_unit",
+        &["luchtbehandeling: lucht en temperatuur"],
+        &[
+            "luchtbehandeling",
+            "ventilatie",
+            "luchtklep",
+            "vorst",
+            "toevoerlucht",
+        ],
+    ),
+    nl(
         "sim.cogs",
         &["cogs: apparaatgedrag"],
         &[
