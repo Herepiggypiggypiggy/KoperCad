@@ -1179,7 +1179,7 @@ fn pin_rule_keep(
             && !card_first
             && keep.is_some_and(|k| k != pin)
             && pin_want.min(total * want_share) > floor + 1.0
-            && open.iter().any(|i| spare(i))
+            && open.iter().any(&spare)
         {
             // The step works in one other pane (Live) and the card is still cut: the panes the
             // step does not work in (Defects, the Inspector) give way to their headers, so the

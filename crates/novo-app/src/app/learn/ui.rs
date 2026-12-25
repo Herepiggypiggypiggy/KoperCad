@@ -751,9 +751,7 @@ impl NovoApp {
                             egui::pos2(ui.max_rect().max.x, ui.cursor().min.y),
                         );
                         let room = ui.clip_rect().height();
-                        if feedback.max.y - nav_rect.min.y <= room {
-                            ui.scroll_to_rect(feedback, Some(egui::Align::BOTTOM));
-                        } else if feedback.height() <= room {
+                        if feedback.max.y - nav_rect.min.y <= room || feedback.height() <= room {
                             ui.scroll_to_rect(feedback, Some(egui::Align::BOTTOM));
                         } else {
                             ui.scroll_to_rect(feedback, Some(egui::Align::TOP));
