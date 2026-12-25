@@ -210,6 +210,26 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "wire.cut",
+            "Cut wire into two links",
+            "Draw",
+            &["long wire", "interruption", "off page", "split wire"],
+            Needs::Selection,
+        ),
+        &["cut wire"],
+    ),
+    verb(
+        cmd(
+            "wire.join",
+            "Join links into one wire",
+            "Draw",
+            &["interruption", "merge", "undo cut"],
+            Needs::Selection,
+        ),
+        &["join links"],
+    ),
+    verb(
+        cmd(
             "draw.table",
             "Table on the page...",
             "Draw",

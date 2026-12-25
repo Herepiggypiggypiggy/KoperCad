@@ -119,6 +119,16 @@ pub(super) const ENTRIES: &[Aliases] = &[
         ],
     ),
     nl(
+        "wire.cut",
+        &["draad knippen", "draad opknippen"],
+        &["lange draad", "verwijzing"],
+    ),
+    nl(
+        "wire.join",
+        &["verwijzingen samenvoegen", "draad samenvoegen"],
+        &["verbinden"],
+    ),
+    nl(
         "draw.table",
         &["tabel", "tabel op de pagina"],
         &["cellen", "uit excel", "motorlijst"],

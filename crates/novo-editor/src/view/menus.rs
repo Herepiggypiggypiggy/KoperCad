@@ -321,6 +321,9 @@ impl SchematicView {
                         if kit_row(ui, "Number automatically", None) {
                             chosen = Some(MenuChoice::Command("interruption.renumber"));
                         }
+                        if kit_row(ui, "Join into one wire", Some("Both points are on this page")) {
+                            chosen = Some(MenuChoice::Command("wire.join"));
+                        }
                         ui.separator();
                     }
                     if menu.terminals > 0 {
@@ -365,6 +368,10 @@ impl SchematicView {
                         if kit_row(ui, "Re-route", Some("A fresh orthogonal route for the selected wires"))
                         {
                             chosen = Some(MenuChoice::Command("draw.tidy"));
+                        }
+                        if kit_row(ui, "Cut into two links", Some("A short piece at each end, with one name"))
+                        {
+                            chosen = Some(MenuChoice::Command("wire.cut"));
                         }
                         submenu(ui, &submenus, "Wire number", |ui| {
                             for (label, id) in [
