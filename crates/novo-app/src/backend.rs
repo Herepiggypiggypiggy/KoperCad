@@ -1180,19 +1180,12 @@ pub fn page_rows_reusing(
         let output = reports.get(project, &sheets[0].report);
         for (i, sheet) in sheets.iter().enumerate() {
             let (title, shows) = output
-                .map(|o| {
-                    let section = o
-                        .sections
-                        .get(sheet.sheet.section)
-                        .map(|s| s.title.as_str())
-                        .unwrap_or_default();
-                    (o.title.as_str(), section)
-                })
+                .map(|o| (o.title.as_str(), sheet.sheet.shows(o)))
                 .unwrap_or_default();
             let mut label = format!("{}  {title}", sheet.name);
             if !shows.is_empty() {
                 label.push_str(" · ");
-                label.push_str(shows);
+                label.push_str(&shows);
             }
             rows.push(PageRow {
                 page: p.id,
