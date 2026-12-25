@@ -17,6 +17,8 @@ pub(crate) struct PdfOptionsState {
     pub(crate) choice: PdfChoice,
     /// The pages changed since the latest revision, for this revision number of the project.
     pub(crate) changed: Option<(u64, BTreeSet<PageId>)>,
+    /// The pattern for the file name while it is typed.
+    pub(crate) file_name: Option<String>,
 }
 
 /// The language a choice stands for ([`PdfChoice::language`]).
@@ -132,6 +134,7 @@ impl NovoApp {
         self.wb.exports.pdf_options = Some(PdfOptionsState {
             choice: self.settings.pdf_choice.clone(),
             changed: None,
+            file_name: None,
         });
     }
 
@@ -267,6 +270,23 @@ impl NovoApp {
         let has_cabinet = self.view3d_has_cabinet();
         let has_door = self.view3d_door_limit().is_some();
         let has_heat = self.cabinet.heat.solution().is_some();
+        let file = self.project_file_stem();
+        let named_as = |pattern: &str| {
+            self.backend.document().map_or(String::new(), |d| {
+                super::file_name::named(
+                    d.project(),
+                    pattern,
+                    &file,
+                    &crate::app::revisions::today(),
+                )
+            })
+        };
+        let mut file_name = state.file_name.take().unwrap_or_else(|| {
+            self.backend
+                .document()
+                .map_or(String::new(), |d| super::file_name::pattern_of(d.project()))
+        });
+        let mut file_named = false;
         let mut open = true;
         let mut export = false;
         let mut defaults = false;
@@ -401,6 +421,31 @@ impl NovoApp {
                             .desired_width(240.0),
                     );
                 });
+                ui.horizontal(|ui| {
+                    ui.label("File name");
+                    file_named = ui
+                        .add(
+                            egui::TextEdit::singleline(&mut file_name)
+                                .hint_text("{file}")
+                                .desired_width(200.0),
+                        )
+                        .lost_focus();
+                    ui.menu_button("Insert", |ui| {
+                        for (name, what) in super::file_name::FIELDS {
+                            if ui.button(format!("{{{name}}}  {what}")).clicked() {
+                                if !file_name.is_empty() && !file_name.ends_with([' ', '-', '_']) {
+                                    file_name.push(' ');
+                                }
+                                file_name.push_str(&format!("{{{name}}}"));
+                                file_named = true;
+                                ui.close();
+                            }
+                        }
+                    });
+                })
+                .response
+                .on_hover_text("Stored in the project, for every PDF of its drawing");
+                ui.weak(format!("{}.pdf", named_as(&file_name)));
                 ui.add_space(6.0);
                 if let Some(p) = &problem {
                     ui.colored_label(ui.visuals().warn_fg_color, p);
@@ -428,6 +473,11 @@ impl NovoApp {
                 });
                 ui.weak("Your choice is remembered for next time.");
             });
+        if file_named {
+            self.set_pdf_file_name(&file_name);
+        } else {
+            state.file_name = Some(file_name);
+        }
         if defaults {
             state.choice = PdfChoice::default();
         }
