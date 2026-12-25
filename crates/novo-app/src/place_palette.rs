@@ -949,14 +949,14 @@ pub(crate) fn card_grid(
                 // Two lines: names that begin alike ("Miniature circuit
                 // breaker 1-pole", "... 2-pole") end differently.
                 let mut job = egui::text::LayoutJob::simple(
-                    row.label.clone(),
+                    // The end that tells a pair apart leads, as in the category view.
+                    tile_label(&row.label),
                     FontId::proportional(11.5),
                     ink,
                     CARD.x - 12.0,
                 );
                 job.wrap.max_rows = 2;
                 job.wrap.overflow_character = Some('\u{2026}');
-                job.wrap.break_anywhere = true;
                 let galley = ui.painter().layout_job(job);
                 ui.painter().galley(
                     Pos2::new(rect.left() + 6.0, rect.top() + 4.0 + CARD_ART.y + 3.0),

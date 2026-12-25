@@ -337,6 +337,45 @@ fn the_first_save_of_a_lesson_copy_takes_the_file_name() {
     assert_eq!(d.app.project_name().as_deref(), Some("My motor"));
 }
 
+fn symbol(d: &Drive, device: &str) -> novo_core::SymbolId {
+    let p = d.app.backend.document().unwrap().project();
+    let (found, _) = p
+        .symbols()
+        .filter_map(|s| {
+            let tag = p.device(s.device()?)?.tag.to_string();
+            tag.ends_with(device)
+                .then_some((s.id, s.pass_through.len()))
+        })
+        .find(|(_, poles)| *poles > 0)
+        .unwrap_or_else(|| panic!("{device} has no contact"));
+    found
+}
+
+/// A break at the coil terminal leaves the contacts before it closed and live (B7-54).
+#[test]
+fn a_break_at_the_coil_leaves_the_contacts_before_it_closed_and_live() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "fault-start-dead", "try");
+    let (s1, f2) = (symbol(&d, "-S1"), symbol(&d, "-F2"));
+    let project = d.app.backend.document().unwrap().project().clone();
+    // Start held down.
+    d.app.wb.live.press(&project, s1, 0);
+    assert!(d.app.wb.live.poles.is_closed(f2, 0));
+    assert!(lit(&mut d, "-F2:95") && lit(&mut d, "-F2:96"));
+    assert!(!lit(&mut d, "-K1:A1"));
+}
+
+/// Clicking a contact to select it, as the step asks, does not also switch it (B7-54).
+#[test]
+fn a_click_in_a_select_step_leaves_the_contact_as_it_is() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "fault-start-dead", "find");
+    let f2 = symbol(&d, "-F2");
+    d.app.live_pole_clicked(f2, 0, false);
+    d.frame();
+    assert!(d.app.wb.live.poles.is_closed(f2, 0));
+}
+
 /// Live view off and on keeps the lesson's hidden faults, and no repair step ticks (R2B72-5).
 #[test]
 fn hidden_faults_survive_the_live_view_being_turned_off_and_on() {
@@ -411,4 +450,74 @@ fn only_your_own_broken_conductor_is_marked_on_the_drawing() {
             at: "-B6:+".to_owned(),
         });
     assert_eq!(d.app.wb.live.defects.visible_breaks(), ["-B6:+"]);
+}
+
+/// No way of putting the live view away repairs a lesson's fault, in any fault lesson
+/// (build 8 walk: Close on the Live card ticked "Repair it").
+#[test]
+fn closing_the_live_view_repairs_no_lesson_fault() {
+    let ids: Vec<String> = {
+        let (_dir, d) = drive();
+        d.app
+            .learn
+            .catalog
+            .entries
+            .iter()
+            .filter(|e| e.lesson.steps.iter().any(|s| !s.plant.is_empty()))
+            .map(|e| e.lesson.id.clone())
+            .collect()
+    };
+    assert!(ids.iter().any(|id| id == "first-fault"), "{ids:?}");
+    for id in ids {
+        let (_dir, mut d) = drive();
+        d.app.start_lesson(&id);
+        d.frame();
+        d.frame();
+        let ctx = d.ctx.clone();
+        for _ in 0..40 {
+            if d.app.wb.live.defects.count() > 0 {
+                break;
+            }
+            d.app.learn_skip(&ctx);
+            d.frame();
+            d.frame();
+        }
+        let faults = d.app.wb.live.defects.count();
+        assert!(faults > 0, "{id} planted nothing");
+        let at = step(&d);
+        let settle = |d: &mut Drive| {
+            for _ in 0..4 {
+                d.frame();
+            }
+        };
+        if !d.app.wb.live.on {
+            d.app.toggle_live();
+            settle(&mut d);
+        }
+        // Shift+L off and on.
+        d.app.toggle_live();
+        settle(&mut d);
+        d.app.toggle_live();
+        settle(&mut d);
+        // The card's Close button and Escape end in these two.
+        d.app.wb.live.leave();
+        settle(&mut d);
+        d.app.toggle_live();
+        d.app.wb.live.escape();
+        settle(&mut d);
+        // Another simulation, and another workspace and back.
+        for command in ["simulate.motor-start", "view.protection", "heat.simulate"] {
+            d.app.toggle_live();
+            d.app.run_command(&ctx, command, None);
+            settle(&mut d);
+        }
+        d.app
+            .switch_workspace(crate::app::workspace::Workspace::Reports);
+        settle(&mut d);
+        d.app
+            .switch_workspace(crate::app::workspace::Workspace::Schematic);
+        settle(&mut d);
+        assert_eq!(d.app.wb.live.defects.count(), faults, "{id}");
+        assert_eq!(step(&d), at, "{id}: a step ticked by itself");
+    }
 }

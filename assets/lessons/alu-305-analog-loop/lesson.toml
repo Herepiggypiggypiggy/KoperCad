@@ -281,15 +281,23 @@ text_nl = """
 KoperCAD kan deze som maken als de zender zijn lus opgeeft. Selecteer **=PLC+FLD-B6** en vul de vier lusrijen onder Calculation inputs in de Inspector: 20 V, 12 V, 20 mA en 550 Ω (kaartingang en display). Open dan de lijst met problemen: "Loop of =PLC+FLD-B6" meldt 550,8 Ω tegen 400 Ω, jouw som plus 0,8 Ω draad die de tekening opgeeft. Draden zonder lengte staan als onbewezen vermeld.
 """
 how = [
-  "Select the transmitter, then fill the four loop rows under Calculation inputs.",
-  "Open {ui:menu.Check}, choose {ui:cmd.check.problems} and read the line about the loop.",
+  "Click the transmitter. In the Inspector open Calculation inputs (scroll down to it).",
+  "Fill Loop supply voltage 20, Minimum terminal voltage 12, Largest loop current 20 and Other loop resistance 550, pressing Enter after each.",
+  "Open {ui:menu.Check}, choose {ui:cmd.check.problems}, read the line about the loop, then press {ui:build_order.next}.",
 ]
 how_nl = [
-  "Selecteer de zender en vul de vier lusrijen onder Calculation inputs.",
-  "Open {ui:menu.Check}, kies {ui:cmd.check.problems} en lees de regel over de lus.",
+  "Klik op de zender. Open in de Inspector Calculation inputs (scrol ernaartoe).",
+  "Vul Loop supply voltage 20, Minimum terminal voltage 12, Largest loop current 20 en Other loop resistance 550 in, met Enter na elk.",
+  "Open {ui:menu.Check}, kies {ui:cmd.check.problems}, lees de regel over de lus en druk dan op {ui:build_order.next}.",
 ]
 point = { at = { device = "=PLC+FLD-B6" } }
-expect = { field = { device = "=PLC+FLD-B6", name = "loop_series_ohm", equals = 550 } }
+expect = { all = [
+  { field = { device = "=PLC+FLD-B6", name = "loop_supply_v", equals = 20 } },
+  { field = { device = "=PLC+FLD-B6", name = "loop_min_v", equals = 12 } },
+  { field = { device = "=PLC+FLD-B6", name = "loop_max_ma", equals = 20 } },
+  { field = { device = "=PLC+FLD-B6", name = "loop_series_ohm", equals = 550 } },
+] }
+pause = true
 solve = [
   { select = "=PLC+FLD-B6" },
   { set_property = { device = "=PLC+FLD-B6", name = "loop_supply_v", value = 20 } },

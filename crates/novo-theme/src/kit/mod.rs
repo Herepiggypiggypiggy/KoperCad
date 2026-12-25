@@ -15,6 +15,7 @@
 //! | Many records | [`table`](crate::table) |
 //! | Right-click actions | [`menu`] / [`context_menu`] |
 //! | A panel's top line | [`panel_header`] |
+//! | A tooltip with a key and a picture | [`Tooltip`] |
 //! | A section of a simulation panel | [`sim_section`] |
 //! | The Run section of a simulation panel | [`sim_run_bar`] |
 //!
@@ -32,6 +33,7 @@ mod sim_run;
 mod sim_section;
 mod switch;
 mod tab_fit;
+mod tooltip;
 
 pub use dropdown::{
     SEARCH_FROM, dropdown, dropdown_entry_rects, dropdown_of, dropdown_of_sized, dropdown_order,
@@ -49,6 +51,7 @@ pub use sim_run::{SimQuality, SimRunOut, SimRunState, sim_run_bar};
 pub use sim_section::{SimSection, sim_section};
 pub use switch::switch;
 pub use tab_fit::{TabFit, tab_fit};
+pub use tooltip::{MAX_WIDTH, PICTURE, Picture, Tooltip, pictures};
 
 /// Runs `add` in a fresh headless frame in the given theme; used by the
 /// component tests.
