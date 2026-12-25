@@ -441,7 +441,8 @@ fn docs(spec: &ExampleSpec, roots: &Roots) -> Cell {
 // Templates. A template is not a finished design: its circuits come from the standard circuit
 // library with their supply and return points left open on purpose (each circuit lists them in its
 // `open` table, and the library tests refuse a circuit with any other open pin) and with no
-// ratings chosen. The cells below keep the template strict about what it must be: valid symbols, an
+// ratings chosen. A template may connect those points (the pump station and control centre do, so
+// that a new project runs); what it leaves open stays allowed. The cells below keep the template strict about what it must be: valid symbols, an
 // open pin only where a library circuit says so, wire numbers, checks that find nothing but those
 // open points, and a circuit that solves. They never mark a cell not applicable.
 
@@ -554,6 +555,6 @@ fn template_sim(p: &Project) -> Cell {
     let _ = solved;
     Cell::new(
         Status::Done,
-        "the circuits solve; nothing is energised until the supply points are connected (walkthroughs belong to the finished project)",
+        "the circuits solve (walkthroughs belong to the finished project)",
     )
 }
