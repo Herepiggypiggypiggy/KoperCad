@@ -1,0 +1,256 @@
+# TIN-211 fault scenario: the coil conductor touches the control supply L (short to another potential). The fault
+# goes into the live circuit when the step opens (`plant`). Base: the Gate 1 motor starter.
+format = 1
+id = "tin-fault-earth-live"
+version = 1
+status = "early"
+kind = "challenge"
+title = "Fault: the pump starts by itself and stop does nothing"
+title_nl = "Fout: de pomp start vanzelf en stop doet niets"
+explain = "The coil conductor touched the control supply L, past the breaker and past the buttons. The contactor was fed all the time, so stop could not drop it. With -F3 off the coil still had voltage, which showed that the supply did not come through the control circuit, and the meter then found a path of about 1 ohm from -K1:A1 to -F3:1."
+explain_nl = "De spoelgeleider raakte de stuurvoeding L, voorbij de automaat en voorbij de knoppen. De contactor kreeg altijd spanning, dus stop kon hem niet laten afvallen. Met -F3 uit had de spoel nog steeds spanning, wat liet zien dat de voeding niet door de stuurstroomkring kwam, en de meter vond daarna een pad van ongeveer 1 ohm van -K1:A1 naar -F3:1."
+summary = "The pump runs without a start command and stop does nothing. Use the breaker and the meter to find where the coil gets its voltage, repair it and prove it."
+summary_nl = "De pomp draait zonder startcommando en stop doet niets. Gebruik de automaat en de meter om te vinden waar de spoel zijn spanning vandaan haalt, herstel het en bewijs het."
+track = "fault-finding"
+paths = [{ id = "tin-earth-faults", order = 20 }]
+order = 131
+level = "intermediate"
+minutes = 15
+topics = ["simulation", "live", "troubleshooting", "fault-finding", "short circuit", "meter"]
+needs = ["live-view"]
+next = ["tin-fault-earth-motor"]
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+You find this fault by trying the circuit and then metering it. The live view lets you press the buttons and take readings without changing the drawing.
+"""
+text_nl = """
+Je vindt deze fout door het schema te proberen en dan te meten. Met de live-weergave druk je op knoppen en lees je de meter zonder de tekening te veranderen.
+"""
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+hints = ["The live view is switched on from the Simulate menu or with its key."]
+hints_nl = ["De live-weergave zet je aan via het menu Simulate of met de sneltoets."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "try"
+title = "The report, and try stop"
+title_nl = "De melding en stop proberen"
+text = """
+The operator says: the pump ran as soon as the power came on, and stop does nothing. Someone has worked in the duct near the contactor **-K1**. Press and hold stop (**-S0**) and watch **-K1**.
+"""
+text_nl = """
+De bediener zegt: de pomp draaide zodra de spanning erop kwam en stop doet niets. Iemand heeft in de goot bij de contactor **-K1** gewerkt. Houd stop (**-S0**) ingedrukt en kijk naar **-K1**.
+"""
+how = ["Hold the round badge of **-S0** in the drawing, or press Hold to press next to -S0 on the Live potentials card."]
+how_nl = ["Houd de ronde badge van **-S0** in de tekening ingedrukt, of druk op Hold to press naast -S0 op de kaart Live potentials."]
+hints = ["Stop only opens while you hold it."]
+hints_nl = ["Stop opent alleen zolang je hem ingedrukt houdt."]
+plant = [ { defect = "short_to", at = "-K1:A1", potential = "L" } ]
+expect = { all = [ { not = { pole_closed = "-S0" } }, { coil_on = "-K1" } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S0" } } ]
+
+[[step]]
+id = "kind"
+title = "What kind of fault is it?"
+title_nl = "Wat voor soort fout is het?"
+text = """
+Stop is open and the coil is still in. Which kind of fault can do that? More than one can, so keep it as a first guess and test it with the meter.
+"""
+text_nl = """
+Stop is open en de spoel trekt nog aan. Welk soort fout kan dat? Er zijn er meer, dus houd het als eerste gok en toets hem met de meter.
+"""
+how = ["Pick the option that fits what you saw."]
+how_nl = ["Kies de optie die past bij wat je zag."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["The holding contact is stuck open now", "The coil is fed past the stop button", "The start contact is stuck open", "The overload relay has tripped"]
+options_nl = ["Het houdcontact zit vast open", "De spoel krijgt spanning voorbij stop", "Het startcontact zit vast open", "Het overstroomrelais is uitgeschakeld"]
+answer = 1
+why = "A contact stuck open or a tripped relay would leave the coil without voltage, not keep it in. A welded contact or a conductor that touches a supply can both hold the coil. The meter will tell them apart."
+why_nl = "Een contact dat open vastzit of een uitgeschakeld relais laat de spoel zonder spanning, niet ingetrokken. Een vastgelast contact of een geleider die een voeding raakt kan de spoel wel vasthouden. De meter onderscheidt ze."
+
+[[step]]
+id = "isolate"
+title = "Take the control supply away"
+title_nl = "Neem de stuurvoeding weg"
+text = """
+Switch the control breaker **-F3** off. A welded contact or a normal path loses its voltage with the breaker off. Note whether **-K1** drops out.
+"""
+text_nl = """
+Schakel de stuurautomaat **-F3** uit. Een vastgelast contact of een gewoon pad verliest zijn spanning met de automaat uit. Let op of **-K1** afvalt.
+"""
+how = ["Click the round badge of **-F3** in the drawing."]
+how_nl = ["Klik op de ronde badge van **-F3** in de tekening."]
+hints = ["The breaker is at the top of the control circuit; a click on its badge switches it."]
+hints_nl = ["De automaat zit boven in de stuurstroomkring; een klik op zijn badge schakelt hem."]
+expect = { not = { pole_closed = "-F3" } }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-F3" } } ]
+
+[[step]]
+id = "meter-v"
+title = "Meter the coil"
+title_nl = "Meet de spoel"
+text = """
+**-F3** is off and the coil is still in. Read the voltage across the coil, from **-K1:A1** to **-K1:A2**.
+"""
+text_nl = """
+**-F3** staat uit en de spoel trekt nog aan. Meet de spanning over de spoel, van **-K1:A1** naar **-K1:A2**.
+"""
+how = [
+  "Press {ui:live.measure} on the Live potentials card, choose {ui:live.measure.voltage}, then click pin **A1** and pin **A2** of **-K1**.",
+]
+how_nl = [
+  "Druk op {ui:live.measure} op de kaart Live potentials, kies {ui:live.measure.voltage} en klik op pen **A1** en pen **A2** van **-K1**.",
+]
+hints = ["A meter reading takes two pin clicks: red lead first, then black."]
+hints_nl = ["Een meting is twee keer op een pen klikken: eerst rood, dan zwart."]
+expect = { measured = { kind = "voltage", between = ["-K1:A1", "-K1:A2"], at_least = 200 } }
+solve = [ { measure = { kind = "voltage", between = ["-K1:A1", "-K1:A2"] } } ]
+
+[[step]]
+id = "meter-r"
+title = "Where does it come from?"
+title_nl = "Waar komt het vandaan?"
+text = """
+The breaker is off, so the voltage comes from a conductor that skips it. With the supply isolated, read the resistance from **-K1:A1** to **-F3:1**, the incoming side of the breaker.
+"""
+text_nl = """
+De automaat staat uit, dus de spanning komt van een geleider die hem overslaat. Meet met de voeding afgeschakeld de weerstand van **-K1:A1** naar **-F3:1**, de ingangskant van de automaat.
+"""
+how = [
+  "Press Clear leads and choose {ui:live.measure.resistance}.",
+  "Click pin **A1** of **-K1** and pin **1** of **-F3**.",
+]
+how_nl = [
+  "Druk op Clear leads en kies {ui:live.measure.resistance}.",
+  "Klik op pen **A1** van **-K1** en pen **1** van **-F3**.",
+]
+hints = ["With the breaker off and stop closed, a healthy circuit reads OL here."]
+hints_nl = ["Met de automaat uit en stop dicht leest een gezond schema hier OL."]
+expect = { measured = { kind = "resistance", between = ["-K1:A1", "-F3:1"], at_most = 5 } }
+solve = [ { measure = { kind = "resistance", between = ["-K1:A1", "-F3:1"] } } ]
+
+[[step]]
+id = "find"
+title = "Name the device"
+title_nl = "Noem het apparaat"
+text = """
+A path of about 1 ohm past the open breaker: a conductor on the coil terminal touches L. Which device was it planted at?
+"""
+text_nl = """
+Een pad van ongeveer 1 ohm voorbij de open automaat: een geleider op de spoelklem raakt L. Bij welk apparaat zit dat?
+"""
+how = ["Pick the device at whose terminal you measured the voltage."]
+how_nl = ["Kies het apparaat aan wiens klem je de spanning mat."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["The breaker -F3", "The start button -S1", "The contactor -K1", "The stop button -S0"]
+options_nl = ["De automaat -F3", "De startknop -S1", "De contactor -K1", "De stopknop -S0"]
+answer = 2
+why = "The coil terminal -K1:A1 shows the voltage, the report puts the work in the duct near the contactor, and the path is there with the buttons and breaker open. On a real job you would follow that conductor to see where its insulation is damaged."
+why_nl = "De spoelklem -K1:A1 heeft de spanning, de melding plaatst het werk in de goot bij de contactor en het pad is er ook met knoppen en automaat open. In het echt volg je die geleider om te zien waar zijn isolatie kapot is."
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the hidden fault on the Defects card by naming the device. With the last fault gone the plant is back at rest, with **-F3** on.
+"""
+text_nl = """
+**Doel:** herstel de verborgen fout op de Defects-kaart door het apparaat te noemen. Zonder de laatste fout staat de installatie weer in rust, met **-F3** aan.
+"""
+how = [
+  "Press {key:view.command_palette}, type **defects** and press Enter.",
+  "Click the field Faulty device, type **-K1** and press Repair this device under it. Float the card first if it is cut off.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **defects** en druk op Enter.",
+  "Klik op het veld Faulty device, typ **-K1** en druk eronder op Repair this device. Laat de kaart eerst zweven als hij afgesneden is.",
+]
+hints = ["The device is the one you chose in the previous step."]
+hints_nl = ["Het apparaat is het apparaat dat je in de vorige stap koos."]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "-K1" } ]
+
+[[step]]
+id = "prove"
+title = "Prove the repair"
+title_nl = "Bewijs het herstel"
+text = """
+Read the same two points again before any power comes back: **-K1:A1** to **-F3:1** must now read OL.
+"""
+text_nl = """
+Meet dezelfde twee punten opnieuw, voor er weer spanning op komt: **-K1:A1** naar **-F3:1** moet nu OL lezen.
+"""
+how = [
+  "If the Measure card is folded, click its title. Press Clear leads, then click **A1** of **-K1** and **1** of **-F3**.",
+]
+how_nl = [
+  "Is de kaart Measure dichtgevouwen, klik dan op de titel. Druk op Clear leads en klik op **A1** van **-K1** en op **1** van **-F3**.",
+]
+hints = ["Use the same two pins as before. The order of the two does not matter."]
+hints_nl = ["Gebruik dezelfde twee pennen als eerder. De volgorde maakt niet uit."]
+expect = { measured = { kind = "resistance", between = ["-K1:A1", "-F3:1"], open = true } }
+solve = [ { measure = { kind = "resistance", between = ["-K1:A1", "-F3:1"] } } ]
+
+[[step]]
+id = "run"
+title = "Start the pump"
+title_nl = "Start de pomp"
+text = """
+**-F3** is on again and the pump stays off by itself. That alone is new. Now press and hold start and let go: **-K1** stays in.
+"""
+text_nl = """
+**-F3** staat weer aan en de pomp blijft vanzelf uit. Dat alleen al is nieuw. Houd nu start even ingedrukt en laat los: **-K1** blijft aangetrokken.
+"""
+how = [
+  "Hold the round badge of **-S1** in the drawing, then let go.",
+]
+how_nl = [
+  "Houd de ronde badge van **-S1** in de tekening ingedrukt en laat los.",
+]
+hints = ["A push button reacts to a held press; a quick click does nothing."]
+hints_nl = ["Een drukknop reageert op ingedrukt houden; een snelle klik doet niets."]
+expect = { all = [ { coil_on = "-K1" }, { pole_closed = "-F3" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "stop"
+title = "Stop it"
+title_nl = "Stop hem"
+text = """
+The last proof: press and hold stop (**-S0**). **-K1** must drop out and stay out when you let go.
+"""
+text_nl = """
+Het laatste bewijs: houd stop (**-S0**) ingedrukt. **-K1** moet afvallen en uit blijven als je loslaat.
+"""
+how = ["Hold the badge of **-S0** and let go."]
+how_nl = ["Houd de badge van **-S0** ingedrukt en laat los."]
+hints = ["Stop only opens while you hold it."]
+hints_nl = ["Stop opent alleen zolang je hem ingedrukt houdt."]
+expect = { not = { coil_on = "-K1" } }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } }, { live_pole = { device = "-S0" } } ]
+
+[[step]]
+id = "report-back"
+title = "Write the report"
+title_nl = "Schrijf het rapport"
+text = """
+Note: the pump ran without start and ignored stop; the coil conductor touched L; -K1; repaired, meter reads OL, start and stop work. You now know how a breaker and a meter separate a welded contact from a stray supply.
+"""
+text_nl = """
+Noteer: de pomp draaide zonder start en negeerde stop; de spoelgeleider raakte L; -K1; hersteld, meter leest OL, start en stop werken. Je weet nu hoe een automaat en een meter een vastgelast contact scheiden van een vreemde voeding.
+"""

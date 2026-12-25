@@ -1,0 +1,176 @@
+@title Lesson walk by real input: Two faults: stop does nothing, then it starts again (tin-fault-two-stop)
+@area Learn
+# Started from `kopercad-cli lesson qa tin-fault-two-stop`, hand-finished (page switches, card unfolding, resets); not regenerated. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Two faults: stop does nothing, then it starts again"
+wait 6
+key Enter
+wait 40
+note step 1 live
+expect "Switch the live view on"
+shot 01-live-card
+key shift+l
+wait 6
+wait 12
+shot 01-live-after
+check_layout
+note step 2 try
+expect "The report, and try stop"
+shot 02-try-card
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 10
+hold_device -S0
+wait 12
+wait 12
+shot 02-try-after
+check_layout
+note step 3 kind
+expect "What kind of fault is it?"
+shot 03-kind-card
+click_text "The coil gets voltage past stop" Button
+wait 8
+wait 12
+shot 03-kind-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+note step 4 supply-path
+expect "Look for a path past stop"
+shot 04-supply-path-card
+click_anchor live.measure
+wait 10
+click_anchor live.measure.resistance
+wait 8
+click_pin -S1:14
+wait 8
+click_pin -F3:1
+wait 8
+wait 12
+shot 04-supply-path-after
+check_layout
+note step 5 repair-first
+expect "Repair the first fault"
+shot 05-repair-first-card
+key ctrl+k
+wait 4
+text "Defects and walk-throughs"
+wait 6
+key Enter
+wait 6
+try scroll_text "Defects and walk-throughs" 800
+wait 4
+try scroll_text "Defects and walk-throughs" -120
+wait 6
+click_anchor defects.guess
+wait 8
+key ctrl+a
+text "-S1"
+wait 8
+click_anchor defects.repair_device
+wait 10
+wait 12
+shot 05-repair-first-after
+check_layout
+note step 6 retest
+expect "Test stop again"
+shot 06-retest-card
+click_text "It drops out while held, then pulls in again" Button
+wait 8
+wait 12
+shot 06-retest-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+note step 7 hold-contact
+expect "Meter the holding contact"
+shot 07-hold-contact-card
+try click_anchor live.measure.card
+wait 8
+try ensure_visible "Voltage" "Measure"
+wait 10
+click_anchor live.measure.resistance
+wait 8
+click_pin -K1:13
+wait 8
+click_pin -K1:14
+wait 8
+wait 12
+shot 07-hold-contact-after
+check_layout
+note step 8 repair-second
+expect "Repair the second fault"
+shot 08-repair-second-card
+key ctrl+k
+wait 4
+text "Defects and walk-throughs"
+wait 6
+key Enter
+wait 6
+key ctrl+k
+wait 4
+text "defects"
+wait 6
+key Enter
+wait 10
+try scroll_text "Defects and walk-throughs" 800
+wait 4
+try scroll_text "Defects and walk-throughs" -120
+wait 6
+click_anchor defects.guess
+wait 8
+key ctrl+a
+text "-K1"
+wait 8
+click_anchor defects.repair_device
+wait 10
+wait 12
+shot 08-repair-second-after
+check_layout
+note step 9 start
+expect "Prove start"
+shot 09-start-card
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 10
+hold_device -S1
+wait 12
+wait 12
+shot 09-start-after
+check_layout
+note step 10 stop
+expect "Prove stop"
+shot 10-stop-card
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 10
+hold_device -S1
+wait 12
+hold_device -S0
+wait 12
+wait 12
+shot 10-stop-after
+check_layout
+note step 11 report-back
+expect "Write the report"
+shot 11-report-back-card
+wait 12
+shot 11-report-back-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

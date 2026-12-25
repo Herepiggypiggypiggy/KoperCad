@@ -1,0 +1,183 @@
+@title Lesson walk by real input: Fault: start trips the overload relay (tin-fault-earth-motor)
+@area Learn
+# Started from `kopercad-cli lesson qa tin-fault-earth-motor`, hand-finished (page switches, card unfolding, resets); not regenerated. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Fault: start trips the overload relay"
+wait 6
+key Enter
+wait 40
+note step 1 live
+expect "Switch the live view on"
+shot 01-live-card
+key shift+l
+wait 6
+wait 12
+shot 01-live-after
+check_layout
+note step 2 try
+expect "The report, and try start"
+shot 02-try-card
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 10
+hold_device -S1
+wait 12
+wait 12
+shot 02-try-after
+check_layout
+note step 3 kind
+expect "What kind of fault is it?"
+shot 03-kind-card
+click_text "A phase touches earth" Button
+wait 8
+wait 12
+shot 03-kind-after
+check_layout
+wait_s 2
+scroll 1200 250 900
+wait 4
+try click_text "Next"
+wait 12
+note step 4 read-u
+expect "Read the first phase"
+shot 04-read-u-card
+key ctrl+k
+wait 4
+text "Main circuit"
+wait 6
+key Enter
+wait 10
+click_anchor live.measure
+wait 10
+click_anchor live.measure.resistance
+wait 8
+click_pin -F2:2
+wait 8
+click_pin -M1:PE
+wait 8
+wait 12
+shot 04-read-u-after
+check_layout
+note step 5 read-v
+expect "Read the second phase"
+shot 05-read-v-card
+click_anchor live.measure.resistance
+wait 8
+click_pin -F2:4
+wait 8
+click_pin -M1:PE
+wait 8
+wait 12
+shot 05-read-v-after
+check_layout
+note step 6 read-w
+expect "Read the third phase"
+shot 06-read-w-card
+click_anchor live.measure.resistance
+wait 8
+click_pin -F2:6
+wait 8
+click_pin -M1:PE
+wait 8
+wait 12
+shot 06-read-w-after
+check_layout
+note step 7 find
+expect "Name the phase and the device"
+shot 07-find-card
+click_text "Phase V, at the motor -M1" Button
+wait 8
+wait 12
+shot 07-find-after
+check_layout
+wait_s 2
+scroll 1200 250 900
+wait 4
+try click_text "Next"
+wait 12
+note step 8 repair
+expect "Repair it"
+shot 08-repair-card
+key ctrl+k
+wait 4
+text "Defects and walk-throughs"
+wait 6
+key Enter
+wait 6
+try scroll_text "Defects and walk-throughs" 800
+wait 4
+try scroll_text "Defects and walk-throughs" -120
+wait 6
+click_anchor defects.guess
+wait 8
+key ctrl+a
+text "-M1"
+wait 8
+click_anchor defects.repair_device
+wait 10
+wait 12
+shot 08-repair-after
+check_layout
+note step 9 prove
+expect "Prove the repair"
+shot 09-prove-card
+try click_anchor live.measure.card
+wait 8
+try ensure_visible "Voltage" "Measure"
+wait 8
+click_anchor live.measure.resistance
+wait 8
+click_pin -F2:4
+wait 8
+click_pin -M1:PE
+wait 8
+wait 12
+shot 09-prove-after
+check_layout
+note step 10 run
+expect "Run the pump again"
+shot 10-run-card
+try click_text "Defects and walk-throughs"
+wait 8
+key ctrl+k
+wait 4
+text "protective devices"
+wait 6
+key Enter
+wait 12
+ensure_visible "x60" "Protective devices"
+wait 8
+click_text "x60" Button
+wait_s 25
+try click_text "Defects and walk-throughs"
+wait 12
+click_text "Repair" Button
+wait 20
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 10
+hold_device -S1
+wait 12
+wait 12
+shot 10-run-after
+check_layout
+note step 11 report-back
+expect "Write the report"
+shot 11-report-back-card
+wait 12
+shot 11-report-back-after
+check_layout
+wait_s 2
+scroll 1200 250 900
+wait 4
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout
