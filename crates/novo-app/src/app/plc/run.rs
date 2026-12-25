@@ -657,7 +657,7 @@ impl NovoApp {
                     jump = Some(s);
                 }
                 if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
-                    monitor(ui, looped, &mut plc.cpu);
+                    monitor(ui, looped, &mut plc.cpu, &plc.text);
                 }
             });
         if !open {
@@ -731,8 +731,38 @@ enum PlcAction {
     Run,
 }
 
+/// The answer of a "Why?" click: the statements that write the variable, with what they read.
+fn why_block(ui: &mut egui::Ui, rt: &novo_sim::program::Runtime, cpu: &mut CpuUi, text: &str) {
+    let Some(name) = cpu.why_name.clone() else {
+        return;
+    };
+    let now = rt.value_of(&name).map_or(String::new(), |v| v.to_string());
+    ui.horizontal(|ui| {
+        ui.strong(format!("Why is {name} {now}?"));
+        if ui.small_button("Close").clicked() {
+            cpu.why_name = None;
+        }
+    });
+    let found = novo_sim::program::why::why(text, rt, &name);
+    if found.is_empty() {
+        ui.weak("No statement of the program writes it: it is an input, a block output or only set from outside.");
+        return;
+    }
+    for w in &found {
+        ui.weak(format!("line {}", w.line));
+        ui.monospace(&w.text);
+        if w.operands.is_empty() {
+            ui.weak("reads nothing");
+        } else {
+            let list: Vec<String> = w.operands.iter().map(|(n, v)| format!("{n} = {v}")).collect();
+            ui.label(format!("reads {}", list.join(", ")));
+        }
+    }
+    ui.weak("A statement inside IF or CASE only runs when its condition holds; the conditions are further up in the text.");
+}
+
 /// The ladder with power flow, and the variables.
-fn monitor(ui: &mut egui::Ui, looped: &mut ClosedLoop, cpu: &mut CpuUi) {
+fn monitor(ui: &mut egui::Ui, looped: &mut ClosedLoop, cpu: &mut CpuUi, text: &str) {
     let runtime = looped.bench.runtime();
     let rungs = runtime.program().rungs.clone();
     if !rungs.is_empty() {
@@ -797,6 +827,7 @@ fn monitor(ui: &mut egui::Ui, looped: &mut ClosedLoop, cpu: &mut CpuUi) {
     } else {
         ui.weak("Write TRUE, 12, 2.5 or T#2s by type. A written value stays until the program writes it again. It is not part of a recording, so a replay of this run can differ.");
     }
+    why_block(ui, looped.bench.runtime(), cpu, text);
     let needle = cpu.watch_filter.trim().to_lowercase();
     egui::Grid::new("plc_watch").striped(true).show(ui, |ui| {
         for w in watch
@@ -815,8 +846,19 @@ fn monitor(ui: &mut egui::Ui, looped: &mut ClosedLoop, cpu: &mut CpuUi) {
             ui.monospace(&w.value);
             ui.weak(w.address.map(|a| a.to_string()).unwrap_or_default());
             // A block shows all its parameters in one cell; only a plain variable has a trace.
-            if !w.value.contains('=') && ui.small_button("Trend").clicked() {
-                trend = Some(w.name.clone());
+            if !w.value.contains('=') {
+                ui.horizontal(|ui| {
+                    if ui.small_button("Trend").clicked() {
+                        trend = Some(w.name.clone());
+                    }
+                    if ui
+                        .small_button("Why?")
+                        .on_hover_text("The statements that write this variable and what they read now")
+                        .clicked()
+                    {
+                        cpu.why_name = Some(w.name.clone());
+                    }
+                });
             }
             ui.end_row();
         }
