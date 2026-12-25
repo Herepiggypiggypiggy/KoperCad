@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, VecDeque};
 
 use eframe::egui;
 use novo_core::{Device, Project, SymbolId, Value};
+use novo_examples::pumping::pit::{PUMP_KEY, PumpRun};
 use novo_sim::{Direction, MotorRun, PoleState};
 
 use super::live::LiveView;
@@ -71,11 +72,15 @@ pub(super) fn advance(
 }
 
 fn any_runs(windows: &SimWindows) -> bool {
-    windows.pump_pit.runs() || windows.air_unit.runs() || windows.filter_plant.runs()
+    windows.pump_pit.runs()
+        || windows.booster_set.runs()
+        || windows.air_unit.runs()
+        || windows.filter_plant.runs()
 }
 
 fn step_all(windows: &mut SimWindows, live: &mut LiveView, project: &Project, dt: f64) {
     windows.pump_pit.advance(live, project, dt);
+    windows.booster_set.advance(live, project, dt);
     windows.air_unit.advance(live, project, dt);
     windows.filter_plant.advance(live, project, dt);
 }
@@ -214,6 +219,95 @@ impl<D> Part<D> {
         self.run = motors.get(&self.symbol).copied();
         speed(self.run)
     }
+}
+
+/// A pump of the drawing: its motor and how that runs.
+pub(super) struct Pump {
+    motor: SymbolId,
+    pub tag: String,
+    /// Rated power of the drawn motor, when the drawing or its part says it.
+    pub rated_kw: Option<f64>,
+    pub run: Option<MotorRun>,
+}
+
+impl Pump {
+    /// Takes over how the motor runs, and gives its share of full speed.
+    pub fn speed(&mut self, motors: &BTreeMap<SymbolId, MotorRun>) -> f64 {
+        self.run = motors.get(&self.motor).copied();
+        speed(self.run)
+    }
+}
+
+/// The pumps of a plant whose motors carry `process.pump` with this place, by tag.
+pub(super) fn pumps(scope: &Scope, place: &str) -> Vec<Pump> {
+    let mut out: Vec<Pump> = scope
+        .devices()
+        .filter(|d| text(&d.properties, PUMP_KEY) == Some(place))
+        .filter_map(|d| {
+            let symbols = scope.project.symbols_of_device(d.id);
+            let motor = symbols.iter().find(|s| novo_sim::is_motor(s))?;
+            Some(Pump {
+                motor: motor.id,
+                tag: d.tag.to_string(),
+                rated_kw: novo_sim::network::motor_power_kw(scope.project, motor),
+                run: None,
+            })
+        })
+        .collect();
+    out.sort_by(|a, b| a.tag.cmp(&b.tag));
+    out
+}
+
+/// Starts of a pump in the hour before `now_s`.
+pub(super) fn starts_within(run: &PumpRun, now_s: f64) -> usize {
+    run.starts.iter().filter(|t| **t > now_s - 3600.0).count()
+}
+
+/// The pumps of a plant with what each one does. `dry`: they have no water.
+pub(super) fn pump_table(
+    ui: &mut egui::Ui,
+    id: &str,
+    pumps: &[Pump],
+    runs: &[PumpRun],
+    head_m: f64,
+    now_s: f64,
+    dry: bool,
+) {
+    let pal = crate::theme::ui_palette();
+    egui::Grid::new(id)
+        .striped(true)
+        .num_columns(6)
+        .spacing([10.0, 4.0])
+        .show(ui, |ui| {
+            for head in ["Pump", "", "m³/h", "Head m", "Starts/h", "kWh"] {
+                ui.weak(head);
+            }
+            ui.end_row();
+            for (pump, run) in pumps.iter().zip(runs) {
+                ui.label(short(&pump.tag)).on_hover_text(&pump.tag);
+                match motor_word(pump.run) {
+                    ("runs", _) if dry => ui.colored_label(pal.error, "runs dry"),
+                    ("runs", _) => ui.colored_label(pal.success, "runs"),
+                    (word, true) => ui.colored_label(pal.error, word),
+                    (word, false) => ui.weak(word),
+                };
+                ui.label(format!("{:.1}", run.flow_m3h));
+                ui.label(if run.flow_m3h > 0.0 {
+                    format!("{head_m:.1}")
+                } else {
+                    "0.0".into()
+                });
+                ui.label(starts_within(run, now_s).to_string())
+                    .on_hover_text(format!(
+                        "{} starts and {:.2} running hours since the water started",
+                        run.starts.len(),
+                        run.hours
+                    ));
+                ui.label(format!("{:.2}", run.shaft_kwh))
+                    .on_hover_text("Energy at the pump shaft, without the losses of the motor");
+                ui.end_row();
+            }
+        });
 }
 
 /// Share of full speed of a motor's machine. A fan or centrifugal pump that turns backwards moves

@@ -169,6 +169,11 @@ pub(crate) fn number(project: &Project, symbol: &SymbolInstance, keys: &[&str]) 
     })
 }
 
+/// Rated power of the motor a symbol stands for, kW: from its device, else from the device's part.
+pub fn motor_power_kw(project: &Project, symbol: &SymbolInstance) -> Option<f64> {
+    number(project, symbol, &["power_kw", "rated_power_kw"]).filter(|kw| *kw > 0.0)
+}
+
 fn text(project: &Project, symbol: &SymbolInstance, key: &str) -> Option<String> {
     let device = project.device(symbol.device()?)?;
     match device.properties.get(key)? {
@@ -1003,7 +1008,7 @@ pub(crate) fn winding_pins(symbol: &SymbolInstance) -> Vec<usize> {
 /// values (listed in a note) for what the drawing does not say.
 fn motor_model(b: &mut Builder<'_>, symbol: &SymbolInstance) -> Option<Motor> {
     let windings = winding_pins(symbol);
-    let Some(kw) = number(b.project, symbol, &["power_kw", "rated_power_kw"]) else {
+    let Some(kw) = motor_power_kw(b.project, symbol) else {
         b.note(
             NoteKind::Missing,
             Some(symbol.id),

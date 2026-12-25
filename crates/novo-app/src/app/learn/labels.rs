@@ -229,6 +229,8 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("protection.tab.map", "Map tab"),
     ("protection.tab.rating", "Panel rating tab"),
     ("protection.tab.selectivity", "Selectivity tab"),
+    ("pump_curves.add", "Add point"),
+    ("pump_curves.use", "Use these points"),
     ("renumber.devices_apply", "Renumber button"),
     ("renumber.devices_window", "Renumber devices window"),
     ("review.add", "Add finding"),

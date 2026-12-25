@@ -9,7 +9,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::{
-    hydraulics::{Fluid, PumpCurve, System, shaft_power_kw},
+    hydraulics::{Fluid, PumpCurve, System, planning_power_share, shaft_power_kw},
     water,
 };
 
@@ -23,7 +23,7 @@ pub const FLOAT_DIFFERENTIAL_M: f64 = 0.04;
 pub const PIT_KEY: &str = "process.pit";
 /// The device property that says which of the pit's levels a float hangs at ([`Float::key`]).
 pub const FLOAT_KEY: &str = "process.float";
-/// The device property of a motor that drives a pump in the pit.
+/// The device property of a motor that drives a pump: `pit` in a pit, `booster` in a booster set.
 pub const PUMP_KEY: &str = "process.pump";
 
 /// The four floats of a pump pit.
@@ -69,7 +69,7 @@ pub struct PitSpec {
     /// Design flow and head of one pump: the planning curve goes through this point.
     pub pump_flow_m3h: f64,
     pub pump_head_m: f64,
-    /// Pump efficiency (0 to 1), taken as constant.
+    /// Pump efficiency (0 to 1) at the design point.
     pub efficiency: f64,
     /// Static head with the water at the stop level, m.
     pub static_head_m: f64,
@@ -81,6 +81,9 @@ pub struct PitSpec {
     /// Seed oil instead of water.
     #[serde(default)]
     pub seed_oil: bool,
+    /// Points of the maker's curve, flow in m3/h and head in m. Empty: the planning curve.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub curve: Vec<(f64, f64)>,
 }
 
 impl PitSpec {
@@ -124,6 +127,9 @@ impl PitSpec {
                     .into(),
             );
         }
+        if !spec.curve.is_empty() {
+            super::pump_set::fit(&spec.curve)?;
+        }
         Ok(spec)
     }
 
@@ -138,6 +144,18 @@ impl PitSpec {
             Float::Start => self.start_m,
             Float::High => self.high_m,
         }
+    }
+
+    /// Power one pump takes at the shaft at flow `q` and this share of full speed (planning).
+    pub fn shaft_kw(&self, q: f64, speed: f64) -> f64 {
+        let design = shaft_power_kw(
+            self.pump_flow_m3h,
+            self.pump_head_m,
+            self.efficiency,
+            self.fluid().density(self.temp_c),
+        );
+        let x = q / (self.pump_flow_m3h * speed.max(1e-6));
+        design * planning_power_share(x) * speed.powi(3)
     }
 
     /// The pipe as the pumps see it with the water at `level_m`.
@@ -162,7 +180,10 @@ impl PitSpec {
     }
 
     pub fn curve(&self) -> PumpCurve {
-        PumpCurve::planning(self.pump_flow_m3h, self.pump_head_m)
+        super::pump_set::fit(&self.curve).map_or_else(
+            |_| PumpCurve::planning(self.pump_flow_m3h, self.pump_head_m),
+            |(curve, _)| curve,
+        )
     }
 }
 
@@ -307,14 +328,12 @@ impl Pit {
             self.overflow_m3 += (self.level_m - self.spec.height_m) * self.spec.area_m2;
             self.level_m = self.spec.height_m;
         }
-        let density = self.spec.fluid().density(self.spec.temp_c);
         for (pump, q) in self.pumps.iter_mut().zip(each) {
             pump.flow_m3h = q;
             if pump.speed > 0.0 {
                 pump.hours += hours;
                 if wet {
-                    pump.shaft_kwh +=
-                        shaft_power_kw(q, head, self.spec.efficiency, density) * hours;
+                    pump.shaft_kwh += self.spec.shaft_kw(q, pump.speed) * hours;
                 } else {
                     pump.dry_s += dt_s;
                 }
@@ -372,6 +391,7 @@ mod tests {
             pipe_minor_k: 8.0,
             temp_c: 15.0,
             seed_oil: false,
+            curve: Vec::new(),
         }
     }
 
@@ -457,17 +477,20 @@ mod tests {
     }
 
     #[test]
-    fn shaft_energy_is_the_lifted_water_over_the_efficiency() {
+    fn shaft_energy_follows_the_power_line_through_the_design_point() {
         let mut pit = Pit::new(spec(), 1);
         // As much runs in as the pump takes, so level, flow and head stand still.
         pit.level_m = 1.0;
         let PumpCurve::Quadratic { h0, k } = pit.spec.curve() else {
             unreachable!()
         };
-        let (q, head) = flows(h0, k, &[1.0], &pit.spec.system_at(1.0));
+        let (q, _) = flows(h0, k, &[1.0], &pit.spec.system_at(1.0));
         pit.inflow_m3h = q[0];
         pit.step(3600.0, &[1.0]);
-        let by_hand = water::density(15.0) * 9.80665 * q[0] * head / 3.6e6 / 0.65;
+        // At the design point the lifted water over the efficiency; half of that without flow.
+        let (q_design, h_design) = (pit.spec.pump_flow_m3h, pit.spec.pump_head_m);
+        let design = water::density(15.0) * 9.80665 * q_design * h_design / 3.6e6 / 0.65;
+        let by_hand = design * (0.5 + 0.5 * q[0] / q_design);
         assert!((pit.pumps[0].shaft_kwh - by_hand).abs() < 1e-3 * by_hand);
     }
 

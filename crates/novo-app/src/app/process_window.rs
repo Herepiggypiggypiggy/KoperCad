@@ -73,6 +73,11 @@ fn depth(place: &DeviceTag) -> usize {
 }
 
 impl<'a> Scope<'a> {
+    /// Where the plant stands (`=C1+A1`); empty for the one of the whole project.
+    pub fn place(&self) -> String {
+        self.place.to_string()
+    }
+
     pub fn devices(&self) -> impl Iterator<Item = &'a Device> + '_ {
         self.project.devices().filter(|d| {
             below(&d.tag, &self.place)
@@ -105,21 +110,40 @@ pub(super) struct Plant<P> {
     pub process: P,
 }
 
+/// The plants of one kind: the property of each, its devices and its sizes.
+pub(super) fn plants_of<'a>(project: &'a Project, kind: &str) -> Vec<(String, Scope<'a>, &'a str)> {
+    let places = places(project, kind);
+    let all: Vec<DeviceTag> = places.iter().map(|p| p.0.clone()).collect();
+    places
+        .into_iter()
+        .map(|(place, spec)| {
+            let scope = Scope {
+                project,
+                place,
+                others: all.clone(),
+            };
+            (property(kind, &scope.place()), scope, spec)
+        })
+        .collect()
+}
+
+fn property(kind: &str, place: &str) -> String {
+    match place {
+        "" => kind.to_owned(),
+        place => format!("{kind}@{place}"),
+    }
+}
+
 fn bind<P: Process>(project: &Project) -> Result<Vec<Plant<P>>, String> {
-    let places = places(project, P::KEY);
-    if places.is_empty() {
+    let found = plants_of(project, P::KEY);
+    if found.is_empty() {
         return Err(P::WORDS.missing.into());
     }
     let (mut out, mut why) = (Vec::new(), None);
-    for (place, spec) in &places {
-        let scope = Scope {
-            project,
-            place: place.clone(),
-            others: places.iter().map(|p| p.0.clone()).collect(),
-        };
+    for (_, scope, spec) in found {
         match P::bind(&scope, spec) {
             Ok(process) => out.push(Plant {
-                place: place.to_string(),
+                place: scope.place(),
                 process,
             }),
             // A machine whose drawings are gone leaves its property behind: the others still run.
@@ -194,6 +218,18 @@ impl<P: Process> ProcessWindow<P> {
             plant.process.advance(live, project, dt);
         }
         matches!(self.bound, Some(Ok(_)))
+    }
+
+    /// The plant a project property describes, while this window runs.
+    pub fn running_plant(&self, property_key: &str) -> Option<&P> {
+        let plants = match &self.bound {
+            Some(Ok(plants)) if self.runs() => plants,
+            _ => return None,
+        };
+        plants
+            .iter()
+            .find(|p| property(P::KEY, &p.place) == property_key)
+            .map(|p| &p.process)
     }
 
     /// The process of the plant in view.

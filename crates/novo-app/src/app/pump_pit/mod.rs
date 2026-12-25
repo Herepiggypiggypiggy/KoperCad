@@ -7,25 +7,18 @@
 //! carries `process.float` and a pump motor `process.pump`. The pump station configurator writes them.
 
 use eframe::egui;
-use novo_core::{Project, SymbolId};
-use novo_examples::pumping::pit::{FLOAT_KEY, Float, PIT_KEY, PUMP_KEY, Pit, PitSpec};
-use novo_sim::MotorRun;
+use novo_core::Project;
+use novo_examples::pumping::pit::{FLOAT_KEY, Float, PIT_KEY, Pit, PitSpec};
 use novo_theme::kit::NumberField;
 use novo_theme::tokens;
 
 use super::live::LiveView;
-use super::process_sim::{self, Sensor, TREND_MIN, Trend, motor_word, short, speed, text};
+use super::process_sim::{self, Pump, Sensor, TREND_MIN, Trend, short};
 use super::process_window::{Marks, Process, ProcessWindow, Scope, Words};
 use super::state::NovoApp;
 
 #[cfg(test)]
 mod tests;
-
-struct Pump {
-    motor: SymbolId,
-    tag: String,
-    run: Option<MotorRun>,
-}
 
 /// The pit of the open project, bound to its devices.
 pub(crate) struct Bound {
@@ -37,6 +30,14 @@ pub(crate) struct Bound {
 
 /// The window and what it runs.
 pub(crate) type PumpPit = ProcessWindow<Bound>;
+
+impl Bound {
+    /// Flow and head of the running pumps together; `None` when none delivers.
+    pub(super) fn working_point(&self) -> Option<(f64, f64)> {
+        let flow = self.pit.outflow_m3h();
+        (flow > 0.0).then_some((flow, self.pit.head_m))
+    }
+}
 
 impl Process for Bound {
     const KEY: &'static str = PIT_KEY;
@@ -56,26 +57,10 @@ Process and pumping kit: it brings the pit along.",
 
     fn bind(scope: &Scope, spec: &str) -> Result<Bound, String> {
         let spec = PitSpec::parse(spec).map_err(|e| format!("The pit cannot be read: {e}"))?;
-        let project = scope.project;
-        let mut pumps = Vec::new();
-        for device in scope.devices() {
-            if text(&device.properties, PUMP_KEY).is_some()
-                && let Some(motor) = project
-                    .symbols_of_device(device.id)
-                    .iter()
-                    .find(|s| novo_sim::is_motor(s))
-            {
-                pumps.push(Pump {
-                    motor: motor.id,
-                    tag: device.tag.to_string(),
-                    run: None,
-                });
-            }
-        }
+        let pumps = process_sim::pumps(scope, "pit");
         if pumps.is_empty() {
             return Err("No motor of this project pumps out of the pit.".into());
         }
-        pumps.sort_by(|a, b| a.tag.cmp(&b.tag));
         Ok(Bound {
             pit: Pit::new(spec, pumps.len()),
             pumps,
@@ -100,11 +85,7 @@ Process and pumping kit: it brings the pit along.",
 
     fn advance(&mut self, live: &mut LiveView, project: &Project, dt: f64) {
         let motors = live.motor_states(project);
-        let mut speeds = Vec::with_capacity(self.pumps.len());
-        for pump in &mut self.pumps {
-            pump.run = motors.get(&pump.motor).copied();
-            speeds.push(speed(pump.run));
-        }
+        let speeds: Vec<f64> = self.pumps.iter_mut().map(|p| p.speed(&motors)).collect();
         self.pit.step(dt, &speeds);
         for (float, sensor) in &self.floats {
             sensor.hold(live, self.pit.is_up(*float));
@@ -237,42 +218,16 @@ fn results(ui: &mut egui::Ui, b: &Bound) {
             format!("The pit ran over: {:.2} m³ lost", pit.overflow_m3),
         );
     }
-    egui::Grid::new("pump_pit_pumps")
-        .striped(true)
-        .num_columns(6)
-        .spacing([10.0, 4.0])
-        .show(ui, |ui| {
-            for head in ["Pump", "", "m³/h", "Head m", "Starts/h", "kWh"] {
-                ui.weak(head);
-            }
-            ui.end_row();
-            for (i, pump) in b.pumps.iter().enumerate() {
-                let run = &pit.pumps[i];
-                let dry = run.speed > 0.0 && pit.level_m <= pit.spec.inlet_m;
-                ui.label(short(&pump.tag)).on_hover_text(&pump.tag);
-                match motor_word(pump.run) {
-                    ("runs", _) if dry => ui.colored_label(pal.error, "runs dry"),
-                    ("runs", _) => ui.colored_label(pal.success, "runs"),
-                    (word, true) => ui.colored_label(pal.error, word),
-                    (word, false) => ui.weak(word),
-                };
-                ui.label(format!("{:.1}", run.flow_m3h));
-                ui.label(if run.flow_m3h > 0.0 {
-                    format!("{:.1}", pit.head_m)
-                } else {
-                    "0.0".into()
-                });
-                ui.label(pit.starts_last_hour(i).to_string())
-                    .on_hover_text(format!(
-                        "{} starts and {:.2} running hours since the water started",
-                        run.starts.len(),
-                        run.hours
-                    ));
-                ui.label(format!("{:.2}", run.shaft_kwh))
-                    .on_hover_text("Energy at the pump shaft, without the losses of the motor");
-                ui.end_row();
-            }
-        });
+    let dry = pit.level_m <= pit.spec.inlet_m;
+    process_sim::pump_table(
+        ui,
+        "pump_pit_pumps",
+        &b.pumps,
+        &pit.pumps,
+        pit.head_m,
+        pit.time_s,
+        dry,
+    );
     if pit.is_up(Float::Start) && pit.pumps.iter().all(|p| p.speed <= 0.0) {
         ui.label(
             "The water is above the start float and no pump runs: switch the pumps to automatic in \
