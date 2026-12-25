@@ -31,6 +31,7 @@ mod loads;
 pub mod machine;
 pub mod measure;
 pub mod network;
+mod outlet;
 pub mod pins;
 mod plc;
 pub mod program;
@@ -179,15 +180,17 @@ pub fn solve_with(
     defects: &Defects,
 ) -> Solution {
     // A converter or transformer whose input is wired gives its output only while the input
-    // carries something: solve, see which of them are fed, solve again until it settles (a
-    // converter can feed the input of the next one). Without any such device this is one pass.
+    // carries something, and a supply named again behind a switch is fed through that switch
+    // (see [`outlet`]): solve, see which of them are fed, solve again until it settles (a
+    // converter can feed the input of the next one). Without either this is one pass.
     let gates = converter_gates(project, netlist);
+    let outlets = outlet::find(project, netlist, &gates);
     let mut active: std::collections::BTreeSet<novo_core::SymbolId> = Default::default();
-    if gates.is_empty() {
-        return solve_pass(project, netlist, state, drives, defects, &gates, &active);
-    }
-    let mut solution = solve_pass(project, netlist, state, drives, defects, &gates, &active);
-    for _ in 0..gates.len() + 1 {
+    let mut fed = outlets.fed(state, None);
+    let mut solution = solve_pass(
+        project, netlist, state, drives, defects, &gates, &active, &outlets, &fed,
+    );
+    for _ in 0..gates.len() + outlets.len() {
         let next: std::collections::BTreeSet<novo_core::SymbolId> = gates
             .iter()
             .filter(|g| {
@@ -197,11 +200,14 @@ pub fn solve_with(
             })
             .map(|g| g.symbol)
             .collect();
-        if next == active {
+        let next_fed = outlets.fed(state, Some(&solution));
+        if next == active && next_fed == fed {
             break;
         }
-        active = next;
-        solution = solve_pass(project, netlist, state, drives, defects, &gates, &active);
+        (active, fed) = (next, next_fed);
+        solution = solve_pass(
+            project, netlist, state, drives, defects, &gates, &active, &outlets, &fed,
+        );
     }
     solution
 }
@@ -211,6 +217,8 @@ pub fn solve_with(
 struct Gate {
     symbol: novo_core::SymbolId,
     inputs: Vec<usize>,
+    /// The nets of its output pins, to which a drawing may give a supply's name.
+    outputs: Vec<usize>,
 }
 
 /// The converters and transformers with a wired input. A device whose input pins are not wired
@@ -219,9 +227,6 @@ fn converter_gates(project: &Project, netlist: &Netlist) -> Vec<Gate> {
     use novo_symbols::{Library, Pack};
     let mut out = Vec::new();
     for symbol in project.symbols() {
-        if symbol.feeds.is_empty() {
-            continue;
-        }
         let Some(pack) = Pack::of(&symbol.symbol.0) else {
             continue;
         };
@@ -235,7 +240,16 @@ fn converter_gates(project: &Project, netlist: &Netlist) -> Vec<Gate> {
             continue;
         }
         let ports = b.ports();
-        let [input, _] = &ports[..] else { continue };
+        let [input, output] = &ports[..] else {
+            continue;
+        };
+        let outputs: Vec<usize> = output
+            .iter()
+            .filter_map(|id| symbol.pins.iter().position(|p| p.name == *id))
+            .filter_map(|i| u16::try_from(i).ok())
+            .filter_map(|i| netlist.net_of(Endpoint::pin(symbol.id, i)))
+            .map(|n| n.0 as usize)
+            .collect();
         let inputs: Vec<usize> = input
             .iter()
             .filter_map(|id| symbol.pins.iter().position(|p| p.name == *id))
@@ -254,12 +268,14 @@ fn converter_gates(project: &Project, netlist: &Netlist) -> Vec<Gate> {
             out.push(Gate {
                 symbol: symbol.id,
                 inputs,
+                outputs,
             });
         }
     }
     out
 }
 
+#[allow(clippy::too_many_arguments)]
 fn solve_pass(
     project: &Project,
     netlist: &Netlist,
@@ -268,6 +284,8 @@ fn solve_pass(
     defects: &Defects,
     gates: &[Gate],
     active: &std::collections::BTreeSet<novo_core::SymbolId>,
+    outlets: &outlet::Outlets,
+    fed: &[bool],
 ) -> Solution {
     let count = netlist.nets().len();
     // net -> (neighbour net) for every closed pole, both directions.
@@ -310,6 +328,7 @@ fn solve_pass(
             net.defined
                 .iter()
                 .copied()
+                .filter(|&p| outlets.defines(net.id.0 as usize, p, fed))
                 .filter(|&p| {
                     net.sources.iter().any(|s| {
                         s.potential == p
@@ -328,7 +347,18 @@ fn solve_pass(
                 .collect()
         })
         .collect();
-    let defines: Vec<bool> = live.iter().map(|d| !d.is_empty()).collect();
+    let defines: Vec<bool> = netlist
+        .nets()
+        .iter()
+        .zip(&live)
+        .map(|(net, d)| {
+            !d.is_empty()
+                || net
+                    .defined
+                    .iter()
+                    .any(|&p| outlets.takes(net.id.0 as usize, p))
+        })
+        .collect();
     let mut found: Vec<Vec<PotentialId>> = vec![Vec::new(); count];
     for (i, defined) in live.iter().enumerate() {
         found[i].extend(
@@ -368,6 +398,13 @@ fn solve_pass(
         seen[start] = true;
         let mut queue = VecDeque::from([start]);
         while let Some(net) = queue.pop_front() {
+            for &next in outlets.joined(net, potential) {
+                if !seen[next] {
+                    seen[next] = true;
+                    found[next].push(potential);
+                    queue.push_back(next);
+                }
+            }
             for &next in &edges[net] {
                 if seen[next] || defines[next] {
                     continue;
