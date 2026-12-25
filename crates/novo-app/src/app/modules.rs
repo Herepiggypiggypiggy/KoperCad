@@ -75,6 +75,7 @@ mod languages;
 mod layout_presets;
 mod learn;
 mod link;
+mod link_wire;
 mod live;
 mod machine;
 mod macros;
