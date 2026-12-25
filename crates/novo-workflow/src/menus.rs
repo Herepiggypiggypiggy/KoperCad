@@ -108,6 +108,7 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("draw.tidy_page", under("Draw", "Arrange")),
     ("edit.arrange", under("Draw", "Arrange")),
     ("edit.copies", under("Draw", "Arrange")),
+    ("edit.make_room", under("Draw", "Arrange")),
     ("draw.shape", under("Draw", "Arrange")),
     ("draw.picture", under("Draw", "Arrange")),
     ("draw.table", under("Draw", "Arrange")),
@@ -1009,7 +1010,8 @@ mod tests {
             // 22: "Insert picture".
             // 23: "Table on the page".
             // 24: "Copies in a row".
-            ("Draw", 24),
+            // 25: "Make room".
+            ("Draw", 25),
             // 54: "Colour wires by" changes what is seen, not the project; it stands with the
             // other layers, and no rail or panel holds it.
             ("View", 54),
@@ -1050,7 +1052,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 193, "the menus hold {total} rows");
+        assert!(total <= 194, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File

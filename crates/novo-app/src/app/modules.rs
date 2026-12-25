@@ -83,6 +83,7 @@ mod live;
 mod location_frame;
 mod machine;
 mod macros;
+mod make_room;
 mod manual;
 mod measure;
 mod menu_bar;

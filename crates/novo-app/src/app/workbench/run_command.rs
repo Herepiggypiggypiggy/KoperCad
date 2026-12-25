@@ -256,6 +256,7 @@ impl NovoApp {
             "wire.cut" => self.cut_wires(),
             "wire.join" => self.join_links(),
             "edit.copies" => self.open_copies(),
+            "edit.make_room" => self.open_make_room(),
             "draw.shape" => self.open_shapes(argument),
             "draw.text_settings" => self.open_text_settings(),
             "edit.swap_symbol" => self.open_swap_symbol(),
