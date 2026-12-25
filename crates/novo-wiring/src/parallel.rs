@@ -21,9 +21,9 @@ const FAR: f64 = 64.0;
 /// How far from the pin the branch leaves the line, when there is that much line, in mm.
 const BRANCH: f64 = 4.0;
 
-fn refused(reason: &str) -> ModelError {
+pub(crate) fn refused(reason: &str) -> ModelError {
     ModelError::Refused {
-        what: "Contact in parallel".into(),
+        what: "In parallel".into(),
         reason: reason.into(),
     }
 }
@@ -107,18 +107,27 @@ fn branch(project: &Project, page: PageId, (end, at): (Endpoint, Point), out: Po
     }
 }
 
-/// Draws the contact `key` of the device `tag` at `beside` mm from the line and wires it.
+/// What is drawn beside the line.
+pub(crate) struct Part<'a> {
+    /// The symbol, such as `iec/contacts/no`.
+    pub key: &'a str,
+    /// The device it belongs to; `None` makes a device of its own.
+    pub parent: Option<&'a DeviceTag>,
+    /// The end of the line that the first pin of the symbol goes to, where that matters.
+    pub first: Option<Endpoint>,
+}
+
+/// Draws the part at `beside` mm from the line and wires it.
 fn draw(
     tx: &mut Tx<'_>,
     catalog: &Catalog,
     at: &Ends,
-    key: &str,
-    tag: &DeviceTag,
+    part: &Part<'_>,
     beside: f64,
 ) -> Result<SymbolId> {
     let symbol = catalog
-        .get(key)
-        .ok_or_else(|| refused("the symbol library has no such contact"))?;
+        .get(part.key)
+        .ok_or_else(|| refused("the symbol library has no such symbol"))?;
     let [first, last] = at.pins;
     let middle = Point::new((first.1.x + last.1.x) / 2.0, (first.1.y + last.1.y) / 2.0);
     let (shift, out) = if at.upright {
@@ -131,13 +140,25 @@ fn draw(
         placement.rotation = Rotation::R90;
     }
     let options = PlaceOptions {
-        parent: Some(tag.clone()),
+        parent: part.parent.cloned(),
         auto_connect: false,
         ..PlaceOptions::new()
     };
     let new = place(tx, at.page, symbol, placement, &options)?;
+    let wrong_way = part.first.is_some_and(|end| {
+        let side = usize::from(end == last.0);
+        ends(tx.project(), &[new]).is_some_and(|own| own.pins[side].0 != Endpoint::pin(new, 0))
+    });
+    if wrong_way {
+        tx.update::<novo_core::SymbolInstance>(new, |s| {
+            s.placement.rotation = match at.upright {
+                true => Rotation::R180,
+                false => Rotation::R270,
+            };
+        })?;
+    }
     // Its middle on the middle of the selection, on the grid the selected pins are on.
-    let own = ends(tx.project(), &[new]).ok_or_else(|| refused("this contact has no two pins"))?;
+    let own = ends(tx.project(), &[new]).ok_or_else(|| refused("this symbol has no two pins"))?;
     let snapped = |want: f64, has: f64| ((want - has) / STEP).round() * STEP;
     let by = if at.upright {
         let shared = (own.pins[0].1.y + own.pins[1].1.y) / 2.0;
@@ -155,7 +176,7 @@ fn draw(
     tx.update::<novo_core::SymbolInstance>(new, |s| {
         s.placement.origin = s.placement.origin + by;
     })?;
-    let own = ends(tx.project(), &[new]).ok_or_else(|| refused("this contact has no two pins"))?;
+    let own = ends(tx.project(), &[new]).ok_or_else(|| refused("this symbol has no two pins"))?;
     for (i, side) in [-1.0, 1.0].into_iter().enumerate() {
         let away = Point::new(out.x * side, out.y * side);
         let to = branch(tx.project(), at.page, at.pins[i], away);
@@ -182,6 +203,21 @@ pub fn add(
     key: &str,
     tag: &DeviceTag,
 ) -> Result<SymbolId> {
+    let part = Part {
+        key,
+        parent: Some(tag),
+        first: None,
+    };
+    add_part(tx, catalog, symbols, &part)
+}
+
+/// Puts a part in parallel with `symbols`, at the nearest free place as for [`add`].
+pub(crate) fn add_part(
+    tx: &mut Tx<'_>,
+    catalog: &Catalog,
+    symbols: &[SymbolId],
+    part: &Part<'_>,
+) -> Result<SymbolId> {
     let at = ends(tx.project(), symbols).ok_or_else(|| {
         refused("select one contact or button, or several that stand on one line")
     })?;
@@ -192,9 +228,9 @@ pub fn add(
     for beside in places.clone().chain(places.map(|p| -p)) {
         // Tried on a copy, so that a place that does not work leaves nothing behind.
         let mut copy = Document::new(tx.project().clone());
-        match copy.transact("try", |tx| draw(tx, catalog, &at, key, tag, beside)) {
+        match copy.transact("try", |tx| draw(tx, catalog, &at, part, beside)) {
             Ok(_) if harm(copy.project(), catalog, at.page).no_worse_than(&before) => {
-                return draw(tx, catalog, &at, key, tag, beside);
+                return draw(tx, catalog, &at, part, beside);
             }
             Ok(_) => {}
             Err(e) => why = e,
