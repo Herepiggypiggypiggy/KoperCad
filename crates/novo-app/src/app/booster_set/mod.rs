@@ -123,6 +123,12 @@ Process and pumping kit: it brings its vessel and set points along.",
         self.trend.push(self.set.time_s, self.set.pressure_bar);
     }
 
+    fn values(&self) -> Vec<(&'static str, &'static str, f64)> {
+        vec![
+            ("pressure", "bar", self.set.pressure_bar),
+        ]
+    }
+
     fn picture(&self, ui: &mut egui::Ui) {
         picture(ui, self);
     }

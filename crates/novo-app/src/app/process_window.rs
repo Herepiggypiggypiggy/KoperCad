@@ -8,6 +8,7 @@
 //! place owns the rest.
 
 use eframe::egui;
+use novo_sim::recorder::Recorder;
 use novo_core::{Device, DeviceTag, Project};
 use novo_theme::kit::{SimRunState, SimSection, sim_run_bar, sim_section};
 
@@ -55,6 +56,10 @@ pub(super) trait Process: Sized {
     fn results(&self, ui: &mut egui::Ui);
     /// A fold with what can break, for a plant that has it.
     fn faults(&mut self, _ui: &mut egui::Ui) {}
+    /// What the signal recorder draws of this plant: name, unit and the value now.
+    fn values(&self) -> Vec<(&'static str, &'static str, f64)> {
+        Vec::new()
+    }
     /// The process stopped: takes back what it changed in the live view, beside its switches.
     fn stopped(&mut self, _live: &mut LiveView) {}
 }
@@ -222,6 +227,25 @@ impl<P: Process> ProcessWindow<P> {
             plant.process.advance(live, project, dt);
         }
         matches!(self.bound, Some(Ok(_)))
+    }
+
+    /// Gives the values of every running plant to the recorder.
+    pub fn record(&self, recorder: &mut Recorder) {
+        let Some(Ok(plants)) = &self.bound else {
+            return;
+        };
+        if !self.runs() {
+            return;
+        }
+        for plant in plants {
+            for (name, unit, v) in plant.process.values() {
+                let name = match plant.place.as_str() {
+                    "" => name.to_owned(),
+                    place => format!("{place} {name}"),
+                };
+                recorder.value(&name, unit, v);
+            }
+        }
     }
 
     /// The plant a project property describes, while this window runs.

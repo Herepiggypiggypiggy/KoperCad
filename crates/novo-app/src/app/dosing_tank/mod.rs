@@ -96,6 +96,13 @@ its tanks along.",
             .push(self.station.time_s, self.station.residual_mg_l());
     }
 
+    fn values(&self) -> Vec<(&'static str, &'static str, f64)> {
+        vec![
+            ("residual at the outlet", "mg/l", self.station.residual_mg_l()),
+            ("chemical in the tank", "l", self.station.tank_l),
+        ]
+    }
+
     fn picture(&self, ui: &mut egui::Ui) {
         picture(ui, self);
     }

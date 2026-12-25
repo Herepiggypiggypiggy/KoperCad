@@ -122,6 +122,12 @@ Process and pumping kit: it brings the pit along.",
         self.trend.push(self.pit.time_s, self.pit.level_m);
     }
 
+    fn values(&self) -> Vec<(&'static str, &'static str, f64)> {
+        vec![
+            ("water level", "m", self.pit.level_m),
+        ]
+    }
+
     fn picture(&self, ui: &mut egui::Ui) {
         picture(ui, self);
     }

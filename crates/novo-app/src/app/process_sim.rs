@@ -6,6 +6,7 @@ use std::collections::{BTreeMap, VecDeque};
 use eframe::egui;
 use novo_core::{Device, Project, SymbolId, Value};
 use novo_examples::pumping::pit::{PUMP_KEY, PumpRun, Trouble};
+use novo_sim::recorder::Recorder;
 use novo_sim::{Direction, MotorRun, PoleState};
 
 use super::live::LiveView;
@@ -82,8 +83,20 @@ pub(super) fn advance(
             live.solved(project, step);
         }
         step_all(windows, live, project, step);
+        if live.recorder.open {
+            record_all(windows, &mut live.recorder.rec);
+        }
     }
     if machine_runs { 0.0 } else { step }
+}
+
+fn record_all(windows: &SimWindows, recorder: &mut Recorder) {
+    windows.pump_pit.record(recorder);
+    windows.booster_set.record(recorder);
+    windows.cooling_loop.record(recorder);
+    windows.dosing_tank.record(recorder);
+    windows.air_unit.record(recorder);
+    windows.filter_plant.record(recorder);
 }
 
 fn any_runs(windows: &SimWindows) -> bool {

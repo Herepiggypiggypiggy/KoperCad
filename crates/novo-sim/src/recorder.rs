@@ -120,6 +120,8 @@ pub struct Recorder {
     signals: Vec<Signal>,
     index: BTreeMap<SignalKey, usize>,
     currents: BTreeMap<SymbolId, Trace>,
+    /// What a process beside the circuit measures (a level, a pressure), by name.
+    values: BTreeMap<String, Trace>,
     /// Times where the recording was paused and taken up again.
     breaks: Vec<f64>,
     trigger: Option<Trigger>,
@@ -316,6 +318,35 @@ impl Recorder {
         }
     }
 
+    /// Records a measured value of a process at the instant of the last sample: a level, a
+    /// pressure, a temperature. A change of unit starts the trace again.
+    pub fn value(&mut self, name: &str, unit: &str, v: f64) {
+        if self.paused || !self.started || !v.is_finite() {
+            return;
+        }
+        let t = self.now;
+        let trace = self
+            .values
+            .entry(name.to_owned())
+            .or_insert_with(|| Trace::new(name, unit));
+        if trace.unit != unit {
+            *trace = Trace::new(name, unit);
+        }
+        let n = trace.v.len();
+        if n >= 2 && trace.v[n - 1] == v && trace.v[n - 2] == v {
+            trace.t[n - 1] = t;
+        } else {
+            trace.push_step(t, v);
+        }
+    }
+
+    /// Adds the process values `keep` accepts below the analog rows of a diagram.
+    pub fn add_values(&self, diagram: &mut TimingDiagram, keep: impl Fn(&Trace) -> bool) {
+        diagram
+            .analog
+            .extend(self.values.values().filter(|t| keep(t)).cloned());
+    }
+
     /// Drops what is older than [`KEEP_SECONDS`], keeping the level that was
     /// in force at the new start.
     fn trim(&mut self) {
@@ -330,7 +361,7 @@ impl Recorder {
                 edges.drain(..older - 1);
             }
         }
-        for trace in self.currents.values_mut() {
+        for trace in self.currents.values_mut().chain(self.values.values_mut()) {
             let older = trace.t.partition_point(|&x| x <= start);
             if older > 1 {
                 trace.t.drain(..older - 1);

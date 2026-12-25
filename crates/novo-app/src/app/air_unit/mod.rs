@@ -127,6 +127,12 @@ pumping kit: it brings its sizes along.",
         self.trend.push(self.unit.time_s, self.unit.supply_c);
     }
 
+    fn values(&self) -> Vec<(&'static str, &'static str, f64)> {
+        vec![
+            ("supply air temperature", "°C", self.unit.supply_c),
+        ]
+    }
+
     fn picture(&self, ui: &mut egui::Ui) {
         section(ui, self);
         trend(ui, self);
