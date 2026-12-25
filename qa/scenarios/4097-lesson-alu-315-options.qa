@@ -31,6 +31,7 @@ note step 3 add-option
 expect "Add the option Screw compressor"
 shot 03-add-option-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 03-add-option-after
