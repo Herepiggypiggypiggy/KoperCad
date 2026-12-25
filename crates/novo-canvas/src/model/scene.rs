@@ -650,12 +650,13 @@ impl PageScene {
                 fade: NoteFade::Clear,
             })
         };
-        // A point on a floor plan names the circuit that feeds it.
+        // A point on a floor plan names the circuit that feeds it, the letter
+        // of its switch group and the height it is mounted at.
         let circuit_note = || {
-            let tag = plan_circuit(sym).and_then(|d| project.device(d))?;
-            Some(SymbolNote {
+            let lines = plan_note(project, sym);
+            (!lines.is_empty()).then(|| SymbolNote {
                 symbol: id,
-                lines: vec![tag.tag.to_string().trim_start_matches('-').to_owned()],
+                lines,
                 warning: false,
                 anchor: NoteAnchor::Part,
                 rows: Vec::new(),
@@ -696,6 +697,28 @@ impl PageScene {
         }
         self.put(id.into(), item);
     }
+}
+
+/// The lines under a floor plan point: `F1 a`, then `300 mm`. The properties
+/// are written by novo-checks `plan`.
+fn plan_note(project: &Project, sym: &SymbolInstance) -> Vec<String> {
+    let mut first: Vec<String> = Vec::new();
+    if let Some(d) = plan_circuit(sym).and_then(|d| project.device(d)) {
+        first.push(d.tag.to_string().trim_start_matches('-').to_owned());
+    }
+    if let Some(novo_core::Value::Text(letter)) = sym.properties.get("plan.group") {
+        first.push(letter.clone());
+    }
+    let mut lines = Vec::new();
+    if !first.is_empty() {
+        lines.push(first.join(" "));
+    }
+    match sym.properties.get("plan.height_mm") {
+        Some(novo_core::Value::Float(mm)) => lines.push(format!("{mm:.0} mm")),
+        Some(novo_core::Value::Int(mm)) => lines.push(format!("{mm} mm")),
+        _ => {}
+    }
+    lines
 }
 
 /// The protective device a floor plan point says feeds it (the symbol
@@ -785,4 +808,49 @@ fn pin_number_labels(
         out.push(label);
     }
     out
+}
+
+#[cfg(test)]
+mod plan_note_tests {
+    use novo_core::{DeviceTag, Document, Placement, Point, Value};
+
+    use super::*;
+
+    #[test]
+    fn a_plan_point_shows_circuit_letter_and_height() {
+        let mut doc = Document::default();
+        let (page, _) = doc.transact("page", |tx| tx.add_page("1")).expect("page");
+        let ((symbol, breaker), _) = doc
+            .transact("place", |tx| {
+                let breaker = tx.add_device(DeviceTag::parse("-F2")?, "")?;
+                let symbol = tx.place_symbol(
+                    page,
+                    "iec/installation/switch_single",
+                    Placement::at(Point::new(40.0, 40.0)),
+                    Vec::new(),
+                    SymbolRole::Unassigned,
+                )?;
+                Ok((symbol, breaker))
+            })
+            .expect("place");
+        let note = |doc: &Document| {
+            let project = doc.project();
+            plan_note(project, project.symbol(symbol).expect("symbol"))
+        };
+        assert!(note(&doc).is_empty());
+        let set = |doc: &mut Document, key: &str, value: Value| {
+            doc.execute(novo_core::Command::SetProperty {
+                target: symbol.into(),
+                key: key.into(),
+                value: Some(value),
+            })
+            .expect("set");
+        };
+        set(&mut doc, "plan.height_mm", Value::Float(1100.0));
+        assert_eq!(note(&doc), ["1100 mm"]);
+        set(&mut doc, "plan.group", Value::Text("a".into()));
+        let id = i64::try_from(breaker.raw()).expect("id");
+        set(&mut doc, "plan.circuit", Value::Int(id));
+        assert_eq!(note(&doc), ["F2 a", "1100 mm"]);
+    }
 }
