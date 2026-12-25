@@ -35,6 +35,19 @@ options = [
 ]
 
 [[field]]
+id = "output_supply"
+label = "24 V supply for the outputs"
+kind = "choice"
+param = "output_supply"
+default = "one"
+section = "Cabinet"
+help = "One protected branch per output card keeps a tripped breaker or a faulty load to that card."
+options = [
+  { value = "one", label = "One branch" },
+  { value = "per_card", label = "One per output card" },
+]
+
+[[field]]
 id = "spare_percent"
 label = "Spare channels"
 kind = "number"
