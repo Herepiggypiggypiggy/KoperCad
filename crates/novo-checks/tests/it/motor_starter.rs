@@ -304,6 +304,8 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::WireThroughDevice,
         // Needs named entries on the enclosure; see tests/cable_entries.
         ProblemKind::CableEntry,
+        // Needs a project made from a sizing; see novo-tests tests/crane_sizing_in_drawing.
+        ProblemKind::SizingMismatch,
     ];
     let kinds: Vec<ProblemKind> = ProblemKind::ALL
         .into_iter()

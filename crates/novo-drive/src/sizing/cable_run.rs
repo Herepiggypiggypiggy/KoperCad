@@ -170,6 +170,8 @@ pub fn check_cable_run(
         .find(|s| *s >= i.section_mm2 && within(*s))
     {
         Some(s) => (s, true),
+        // Nothing fits: keep what the user typed, else show the largest standard section.
+        None if given => (i.section_mm2, false),
         None => (
             rules
                 .section_ladder_mm2
@@ -240,6 +242,16 @@ mod tests {
             check_cable_run_default(&run(Carrier::Reel, 60.0, 8.0, 80.0, 1.5)).unwrap();
         assert!(with_start.section_mm2 >= run_only.section_mm2);
         assert!(with_start.drop_starting_percent.unwrap() <= 10.0);
+    }
+
+    #[test]
+    fn sections_above_70_are_on_the_ladder_and_the_typed_one_is_kept() {
+        let c = check_cable_run_default(&run(Carrier::Reel, 120.0, 400.0, 0.0, 120.0)).unwrap();
+        assert!(c.section_mm2 >= 120.0, "{}", c.section_mm2);
+        let c = check_cable_run_default(&run(Carrier::Reel, 120.0, 20000.0, 0.0, 120.0)).unwrap();
+        assert!(!c.fits);
+        assert_eq!(c.section_mm2, 120.0);
+        assert!(!c.section_changed);
     }
 
     #[test]

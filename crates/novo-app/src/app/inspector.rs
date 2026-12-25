@@ -218,6 +218,9 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
     // A push button or selector (class S) switches a control circuit: it protects nothing
     // and carries no load of its own (finding L8-11).
     let control = letter.starts_with('S') && !protective;
+    // A motor (class M) is protected by others: no trip curve or breaking capacity of its own
+    // (walk batch 33).
+    let motor = letter.starts_with('M') && !protective;
     match key {
         "sccr_ka"
         | "setting_min_a"
@@ -258,7 +261,7 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "setting_max_a"
         | "selectivity_pairs"
         | "backup_pairs"
-        | "trip_unit" => !contactor,
+        | "trip_unit" => !(contactor || motor),
         // The 4-20 mA loop budget is stated on a transmitter or sensor (class B).
         "loop_supply_v" | "loop_min_v" | "loop_max_ma" | "loop_series_ohm" => {
             letter.starts_with('B')
@@ -760,7 +763,7 @@ impl NovoApp {
         if device.is_none() && self.wire_panel(ctx, canvas) {
             return;
         }
-        if device.is_none() && self.feed_panel(ctx, canvas) {
+        if device.is_none() && !quiet && self.feed_panel(ctx, canvas) {
             self.wb.inspector.leaving = None;
             return;
         }
@@ -1571,13 +1574,12 @@ fn part_row(
             (false, false) => "Change...",
         };
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if widgets::ghost_button(ui, label)
-                .on_hover_text(format!(
-                    "Pick this device's part from the catalog (Parts window: {}, Parts)",
-                    super::tips::key_or(ui.ctx(), "view.command_palette", "search")
-                ))
-                .clicked()
-            {
+            let button = widgets::ghost_button(ui, label).on_hover_text(format!(
+                "Pick this device's part from the catalog (Parts window: {}, Parts)",
+                super::tips::key_or(ui.ctx(), "view.command_palette", "search")
+            ));
+            super::field_anchors::note(ui.ctx(), "inspector.part", button.rect);
+            if button.clicked() {
                 state.picker.toggle();
             }
             ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
@@ -2501,10 +2503,15 @@ mod tests {
                 !input_applies(key, "KM", false),
                 "{key} on a motor contactor"
             );
-            for code in ["Q", "QF", "F", "FU", "FR", "M", "X", ""] {
+            for code in ["Q", "QF", "F", "FU", "FR", "X", ""] {
                 assert!(input_applies(key, code, false), "{key} on {code:?}");
             }
         }
+        // A motor is protected by others (walk batch 33), but keeps its power and current.
+        for key in protective {
+            assert!(!input_applies(key, "M", false), "{key} on a motor");
+        }
+        assert!(input_applies("power_w", "M", false) && input_applies("flc_a", "M", false));
         // An overload relay drawn with a K tag is still a protective device.
         for key in protective {
             assert!(input_applies(key, "K", true), "{key} on a K-tagged relay");
