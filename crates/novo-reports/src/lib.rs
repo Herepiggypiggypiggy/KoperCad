@@ -92,6 +92,7 @@ mod front;
 pub mod handover;
 pub mod i18n;
 mod io;
+pub mod io_check;
 pub mod issues;
 pub mod kitting;
 mod label_sheet;

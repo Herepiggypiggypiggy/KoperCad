@@ -336,6 +336,7 @@ impl NovoApp {
             "generate.plc_bus_check" => self.run_plc_bus_check(&get),
             "generate.plc_topology" => self.run_plc_topology(&get),
             "generate.plc_io_import" => self.run_plc_io_import(&get),
+            "generate.plc_io_check_sheet" => self.run_plc_io_check_sheet(),
             "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
             "generate.pump_station_documents" => self.run_pump_station_documents(),
             "generate.plant_project" => {
@@ -759,6 +760,35 @@ Create the board with the board wizard of the Building kit.",
         }
         self.wb.addons.sizing_title = Some("Bus line check");
         self.wb.addons.sizing_report = Some(report);
+    }
+
+    /// The PLC kit's commissioning check sheet of the open project's I/O.
+    fn run_plc_io_check_sheet(&mut self) {
+        let Some(doc) = self.backend.document() else {
+            self.message(Level::Info, "The I/O check sheet needs an open project.");
+            return;
+        };
+        let Some(sheet) = novo_reports::io_check::io_check_sheet(doc.project()) else {
+            self.message(
+                Level::Info,
+                "This project has no PLC card, so there is no I/O to check.",
+            );
+            return;
+        };
+        let used: usize = sheet
+            .sections
+            .iter()
+            .filter(|s| s.key != "spares")
+            .map(|s| s.rows.len())
+            .sum();
+        let spares = sheet.section("spares").map_or(0, |s| s.rows.len());
+        if let Some(path) = self.write_documents(std::slice::from_ref(&sheet), "IO check sheet") {
+            self.wb.addons.sizing_title = Some("I/O check sheet");
+            self.wb.addons.sizing_report = Some(format!(
+                "{used} used channels to test and the spare channels of {spares} cards.\nWritten to {}\nTick each channel on site and keep the sheet with the handover documents.",
+                path.display()
+            ));
+        }
     }
 
     /// The PLC kit's cabinet from a machine's I/O list file, read the way the program's own

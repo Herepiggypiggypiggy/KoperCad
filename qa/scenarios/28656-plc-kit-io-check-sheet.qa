@@ -1,0 +1,25 @@
+@title PLC kit: the commissioning I/O check sheet of a drawn cabinet is written
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Fails on main: the PLC kit writes no check sheet.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-0.4.0.kcaddon
+key ctrl+k
+wait 6
+text Open example: Compact machine
+wait 8
+key Enter
+wait 30
+key ctrl+k
+wait 6
+text I/O check sheet
+wait 8
+key Enter
+wait 10
+click_text "Write the check sheet"
+wait 20
+expect "used channels to test"
+shot written
+check_layout

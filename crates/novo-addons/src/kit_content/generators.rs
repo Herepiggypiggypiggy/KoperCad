@@ -1970,6 +1970,13 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         }],
     },
     GeneratorSpec {
+        id: "generate.plc_io_check_sheet",
+        makes: "The commissioning I/O check sheet of the open project's PLC cards as an Excel workbook: every used channel with its test and result boxes, and the spare channels per card (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[],
+    },
+    GeneratorSpec {
         id: "generate.plc_io_import",
         makes: "A new PLC cabinet drawn from a machine's I/O list in Excel or CSV (the same headings the program's I/O list import reads)",
         opens_project: true,
