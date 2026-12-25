@@ -68,10 +68,10 @@ id = "verdict"
 title = "The verdict"
 title_nl = "Het oordeel"
 text = """
-Under **Quality** one line judges the cabinet. It starts with **Fine**, **Tight** or **Too hot**, names the hottest device and says how many kelvin it is under or over its limit. While the run goes it starts with **Preliminary**. Read what it says for this cabinet.
+Under **Quality** one line judges the cabinet. It starts with **Fine**, **Tight** or **Too hot**, names the hottest device and says how many kelvin it is under or over its limit. While the run goes it says **Preliminary** and gives no verdict yet. Read what it says for this cabinet.
 """
 text_nl = """
-Onder **Quality** staat één regel die de kast beoordeelt. Hij begint met **Fine**, **Tight** of **Too hot**, noemt het heetste component en zegt hoeveel kelvin het onder of boven zijn grens zit. Terwijl de run loopt begint hij met **Preliminary**. Lees wat hij voor deze kast zegt.
+Onder **Quality** staat één regel die de kast beoordeelt. Hij begint met **Fine**, **Tight** of **Too hot**, noemt het heetste component en zegt hoeveel kelvin het onder of boven zijn grens zit. Terwijl de run loopt staat er **Preliminary** en is er nog geen oordeel. Lees wat hij voor deze kast zegt.
 """
 
 [[step]]

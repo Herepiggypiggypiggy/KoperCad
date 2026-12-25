@@ -619,13 +619,13 @@ devices and wires (or the page, when nothing is selected) then appear only with 
         match result {
             Ok(h) => {
                 self.wb.exports.sheets.insert(path.to_owned(), h);
-                self.message(
-                    Level::Info,
+                self.message_file(
                     format!(
                         "Exported the {label} variant ({} pages) to {}",
                         made.pages().count(),
                         path.display()
                     ),
+                    path,
                 );
                 self.wb.exports.last = Some(path.to_owned());
                 Some(path.to_owned())
@@ -682,9 +682,9 @@ devices and wires (or the page, when nothing is selected) then appear only with 
         match write_replacing(path, &bytes) {
             Ok(()) => {
                 self.wb.exports.sheets.insert(path.to_owned(), hash(&bytes));
-                self.message(
-                    Level::Info,
+                self.message_file(
                     format!("Exported {} rows to {}", sheet.rows.len(), path.display()),
+                    path,
                 );
                 self.wb.exports.last = Some(path.to_owned());
                 Some(path.to_owned())

@@ -137,6 +137,8 @@ impl NovoApp {
                 self.reports_heard(&changes);
                 self.message(Level::Info, if redo { "Redone" } else { "Undone" });
                 self.retire_parts_card();
+                // What All panels said no longer holds after a step back or forward.
+                self.cabinet.result = None;
                 // The undo has said what happened: the "No errors or warnings
                 // left" line of the check that follows must not replace it.
                 self.wb.issue_ui.last_total = None;
@@ -257,6 +259,8 @@ impl NovoApp {
                 // the Cabinet tab) goes back to the plate drawing.
                 if self.workspace() == workspace::Workspace::Cabinet {
                     self.cabinet.table = false;
+                } else if self.workspace() == workspace::Workspace::Schematic {
+                    self.cabinet_follow_schematic();
                 }
                 self.switch_workspace(workspace::Workspace::Cabinet);
             }
