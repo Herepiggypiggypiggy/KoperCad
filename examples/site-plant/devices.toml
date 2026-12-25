@@ -62,7 +62,7 @@ reason = "no maker part chosen; planning values only"
 
 [[article]]
 id = "MCB-2P-C10"
-description = "Miniature circuit breaker 2 pole, C 10 A, 6 kA"
+description = "Miniature circuit breaker 2 pole, C 10 A, 50 kA"
 size = [36.0, 90.0, 70.0]
 loss_w = 4.0
 generic = true

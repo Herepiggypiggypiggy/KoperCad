@@ -398,6 +398,8 @@ pub(super) fn set_lesson_focus(
         if let Some((_, p)) = &now {
             set_folded(ctx, p, false);
         }
+        // A new step starts from its own layout.
+        ctx.data_mut(|d| d.remove::<String>(hand_opened_id()));
         ctx.data_mut(|d| match now {
             Some(n) => {
                 d.insert_temp(entered_id(), n);
@@ -431,6 +433,16 @@ pub(super) fn first_pass_of_step_in(ctx: &egui::Context, pane: &str) -> bool {
     let n = if was == step { n } else { 0 };
     ctx.data_mut(|d| d.insert_temp(seen, (step, n + 1)));
     n < 12
+}
+
+fn hand_opened_id() -> egui::Id {
+    egui::Id::new("dock_hand_opened")
+}
+
+/// The folded pane the person last unfolded by its header: a lesson card that wants the whole
+/// slot leaves it the room it needs, or the pane would fold again in the same frame.
+fn hand_opened(ctx: &egui::Context) -> Option<String> {
+    ctx.data(|d| d.get_temp(hand_opened_id()))
 }
 
 /// The lesson's pane, only while the lesson card is docked in the stack.
@@ -623,6 +635,9 @@ const FORM_NEED_CAP_UNDER_LESSON: f32 = 360.0;
 /// the part a step sends the person to. The card keeps [`PINNED_MIN`] and scrolls the rest.
 const OPENED_NEED: f32 = 360.0;
 
+/// The pane name of the add-on kit wizard (`modal:` plus the id it is drawn with).
+const WIZARD_PANE: &str = "modal:addon_wizard";
+
 fn room_id(name: &str) -> egui::Id {
     egui::Id::new(("dock_room", name))
 }
@@ -658,8 +673,13 @@ fn stated_need(ctx: &egui::Context, name: &str) -> f32 {
     let newest_under_lesson = slot_of(ctx, "lesson_card").is_some()
         && (last_opened(ctx).as_deref() == Some(name)
             || lesson_focus(ctx).as_deref() == Some(name));
+    // A kit wizard just opened from Ctrl+K has its pages and Create to reach: it is the thing the
+    // person is doing now, so it is not squeezed to a strip beside Heat or the Inspector.
+    let wizard = name == WIZARD_PANE && last_opened(ctx).as_deref() == Some(name);
     let cap = if newest_under_lesson {
         FORM_NEED_CAP_UNDER_LESSON
+    } else if wizard {
+        OPENED_NEED
     } else {
         FORM_NEED_CAP
     };
@@ -671,7 +691,7 @@ fn stated_need(ctx: &egui::Context, name: &str) -> f32 {
     }
     // The form a step works in keeps a usable height even when its content is short at the
     // moment (a program box with two lines, a library with two rows).
-    let usable = if newest_under_lesson {
+    let usable = if newest_under_lesson || wizard {
         FORM_USABLE
     } else {
         0.0
@@ -1622,7 +1642,10 @@ pub(super) fn show_docked<R>(
                 .iter()
                 .position(|n| *n == f || (f == "heat_panel" && n.ends_with("_heat_panel")))
         });
-        let keep = focus.or_else(|| {
+        let by_hand = hand_opened(ctx)
+            .and_then(|h| order.iter().position(|n| *n == h))
+            .filter(|k| !raw[*k].1);
+        let keep = by_hand.or(focus).or_else(|| {
             last_opened(ctx)
                 .and_then(|l| order.iter().position(|n| *n == l))
                 .filter(|_| !order.is_empty())
@@ -1630,11 +1653,27 @@ pub(super) fn show_docked<R>(
         let (mut raw, mut needs) = (raw, needs);
         if order.iter().any(|n| is_pinned(n)) {
             for (k, n) in order.iter().enumerate() {
-                if (is_form(n) && keep == Some(k)) || asked_room(ctx, n) {
+                if (is_form(n) && keep == Some(k)) || by_hand == Some(k) || asked_room(ctx, n) {
                     raw[k].0 = raw[k].0.max(OPENED_NEED);
                     needs[k] = needs[k].max(OPENED_NEED);
                 }
             }
+        } else if let Some(k) = order.iter().position(|n| n == WIZARD_PANE)
+            && keep == Some(k)
+        {
+            // No lesson card: a kit wizard just opened still gets the room it asks for.
+            raw[k].0 = raw[k].0.max(OPENED_NEED);
+            needs[k] = needs[k].max(OPENED_NEED);
+        }
+        // A Defects card the learner just opened got what the Live card left over, about four
+        // rows (walk rows B5-99, AL-11): Live yields down to the pane minimum. The lesson card
+        // keeps what it had.
+        if lesson_focus(ctx).is_none_or(|f| f == "lesson_card")
+            && last_opened(ctx).as_deref() == Some("defects_card")
+            && order.iter().any(|n| n == "defects_card")
+            && let Some(live) = order.iter().position(|n| n == "live_card")
+        {
+            needs[live] = needs[live].min(PANE_MIN_HEIGHT);
         }
         let (items, auto) = pin_rule_keep(
             slot_area.height(),
@@ -1648,7 +1687,7 @@ pub(super) fn show_docked<R>(
             // The pane the step points at is not open yet (Repair says "open the Defects
             // card"): the card is the pane to read now, so it gets the room too.
             focus.is_none() || lesson_focus(ctx).is_none_or(|f| f == "lesson_card"),
-            keep.filter(|k| order.get(*k).is_some_and(|n| is_form(n))),
+            by_hand.or_else(|| keep.filter(|k| order.get(*k).is_some_and(|n| is_form(n)))),
         );
         if auto.get(at).copied().unwrap_or(false) {
             is_fold = true;
@@ -1871,6 +1910,9 @@ pub(super) fn show_docked<R>(
             .inner
         });
     if fold_clicked {
+        if is_fold {
+            ctx.data_mut(|d| d.insert_temp(hand_opened_id(), name.to_owned()));
+        }
         if auto_folded {
             // Folded by the pinned-pane rule: open this one and fold the other
             // unpinned panes of the stack, so it has the room it asked for.

@@ -66,7 +66,7 @@ use crate::calc::short_circuit::{Impedance, Source, cable_impedance, ik3_max};
 use crate::calc::starter::{typical_cos_phi, typical_efficiency};
 use crate::calc::tables::TableSet;
 use crate::calc_checks::{
-    AMBIENT_C, BREAKING_CAPACITY_KA, GROUPED_CIRCUITS, LOAD_CURRENT_A, TRIP_CURVE, device_number,
+    AMBIENT_C, GROUPED_CIRCUITS, LOAD_CURRENT_A, TRIP_CURVE, breaking_ka, device_number,
     device_text, installation_method_text, number, supply_voltage, wire_insulation, wire_length,
     wire_number, wire_section,
 };
@@ -397,8 +397,7 @@ fn boxes(
             children: Vec::new(),
             rated_a: rated.map_or(Figure::MISSING, Figure::stated),
             characteristic,
-            breaking_ka: device_number(project, item.device, BREAKING_CAPACITY_KA)
-                .map_or(Figure::MISSING, Figure::stated),
+            breaking_ka: breaking_ka(project, item.device).map_or(Figure::MISSING, Figure::stated),
             power_kw: power.map_or(Figure::MISSING, Figure::stated),
             current_a: Figure::MISSING,
             current_basis: String::new(),
