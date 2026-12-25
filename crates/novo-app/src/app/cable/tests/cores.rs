@@ -157,13 +157,11 @@ fn the_cable_commands_rename_retype_delete_and_undo() {
 fn a_proposal_is_accepted_on_a_chosen_type_declined_and_restored() {
     let (mut f, _dir) = fixture();
     let ctx = f.ctx.clone();
-    // Remove the accepted cable so its wires are proposed again. With the
-    // drawer closed the first Delete cable only shows it (PW-C-007).
+    // Remove the accepted cable so its wires are proposed again. It is the
+    // only one, so Delete cable needs no pick even with the drawer closed.
     f.d.app.wb.drawer = None;
     f.d.app.run_command(&ctx, "cable.delete", None);
-    assert_eq!(f.d.app.wb.drawer, Some(Drawer::Cables));
-    assert!(f.d.doc().project().cables().next().is_some());
-    f.d.app.run_command(&ctx, "cable.delete", None);
+    assert!(f.d.doc().project().cables().next().is_none());
     let key = f.wires[0].raw();
     let depth = f.d.doc().undo_depth();
 
@@ -297,4 +295,45 @@ fn a_refused_cable_rename_is_a_chip_not_a_toast() {
         f.d.app.refusal_flag().is_some(),
         "the triangle stays a frame"
     );
+}
+
+/// A selected wire of a cable picks it: Delete cable deletes that one with the
+/// drawer closed (lesson ALU-316 clicks the cable's bar, then deletes).
+#[test]
+fn delete_cable_takes_the_cable_of_the_selected_wire() {
+    let (mut f, _dir) = fixture();
+    let ctx = f.ctx.clone();
+    f.d.app.wb.drawer = None;
+    let wire = f.wires[0];
+    let view = f.d.app.canvas.schematic().expect("editor");
+    view.canvas.selection.apply(
+        [novo_canvas::model::item_id(AnyId::Wire(wire))],
+        novo_canvas::SelectOp::Replace,
+    );
+    f.d.frame();
+    f.d.app.run_command(&ctx, "cable.delete", None);
+    assert!(f.d.doc().project().cable(f.first_cable).is_none());
+}
+
+/// PW-C-007: with several cables and none picked, the first run only shows one.
+#[test]
+fn delete_cable_with_nothing_picked_among_several_only_shows_one() {
+    let (mut f, _dir) = fixture();
+    let ctx = f.ctx.clone();
+    f.d.app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("Second cable", |tx| {
+            tx.add_cable(DeviceTag::parse("=A1-W9").unwrap(), Vec::new())
+                .map(|_| ())
+        })
+        .unwrap();
+    f.d.app.wb.drawer = None;
+    f.d.app.wb.drawer_cable = None;
+    f.d.app.run_command(&ctx, "cable.delete", None);
+    assert_eq!(f.d.app.wb.drawer, Some(Drawer::Cables));
+    assert_eq!(f.d.doc().project().cables().count(), 2);
+    f.d.app.run_command(&ctx, "cable.delete", None);
+    assert_eq!(f.d.doc().project().cables().count(), 1);
 }
