@@ -176,6 +176,8 @@ pub struct SchematicView {
     revision: Option<u64>,
     previews: Vec<ItemId>,
     insert: Option<InsertSearch>,
+    /// Give the drawing the keyboard on the next frame where nothing else has it.
+    grab_keys: bool,
     rename: Option<RenameBox>,
     menu: Option<ContextMenu>,
     status: Option<String>,
@@ -206,6 +208,9 @@ pub struct SchematicView {
     pub yield_escape: bool,
     /// The press that closed a popup, until its release.
     swallow: bool,
+    /// A meter is out: a click on a pin places a lead and must not start a
+    /// wire or move the selection.
+    pub probing: bool,
     /// The last click that landed on a text label: when (egui time) and where.
     /// A card that opens between the two clicks of a double click (the
     /// Inspector docking on the first) can take the second press from the
@@ -406,6 +411,7 @@ impl SchematicView {
             revision: None,
             previews: Vec::new(),
             insert: None,
+            grab_keys: false,
             rename: None,
             menu: None,
             status: None,
@@ -419,6 +425,7 @@ impl SchematicView {
             move_carries: true,
             yield_escape: false,
             swallow: false,
+            probing: false,
             text_click: None,
             picked_part: None,
             guide_pill: None,
@@ -649,6 +656,11 @@ impl SchematicView {
 
     /// Opens the part search at `anchor` (the I key does this at the
     /// pointer).
+    /// Keys such as W and M work without a first click on the drawing.
+    pub fn grab_keys(&mut self) {
+        self.grab_keys = true;
+    }
+
     pub fn open_insert_at(&mut self, anchor: egui::Pos2) {
         self.insert = Some(InsertSearch {
             query: String::new(),
@@ -995,6 +1007,10 @@ impl SchematicView {
         if response.clicked() || response.secondary_clicked() {
             response.request_focus();
         }
+        if self.grab_keys && ui.ctx().memory(|m| m.focused()).is_none() {
+            response.request_focus();
+            self.grab_keys = false;
+        }
         // The arrow keys are the drawing's (terminal strip keys, nudge): egui
         // must not use them to move focus off it, which made Up work once
         // and then go to another widget.
@@ -1250,6 +1266,7 @@ impl SchematicView {
             let selection = self.selection();
             self.editor.key(document, EditorKey::StartFree, &selection);
         } else if !self.swallow
+            && !self.probing
             && !self.popup_open()
             && matches!(self.editor.tool(), crate::tool::Tool::Select)
             && response.double_clicked_by(egui::PointerButton::Primary)
@@ -1279,6 +1296,9 @@ impl SchematicView {
             && !on_flag
             && !on_text
             && !selecting_more
+            && !(self.probing
+                && matches!(self.editor.tool(), crate::tool::Tool::Select)
+                && self.editor.pin_hovered())
             && let Some(w) = out.cursor_raw
         {
             let clicked = self.editor.click(document, page, point(w), tolerance);
