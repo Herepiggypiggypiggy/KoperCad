@@ -56,6 +56,7 @@ pub mod menus;
 pub mod options;
 pub mod orientation;
 pub mod outputs;
+pub mod page_table;
 pub mod palette;
 pub mod parametric;
 pub mod renumber;

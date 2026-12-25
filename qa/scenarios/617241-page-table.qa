@@ -1,0 +1,20 @@
+@title Page table: numbers, titles and paper of all pages (1366x768)
+@area Pages
+@sizes 1366x768
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text "page table"
+wait 8
+key Enter
+wait 15
+expect "Number the ticked"
+click_text "Tick all"
+wait 5
+shot 01-table
+check_layout
+click_text "Number the ticked"
+wait 6
+shot 02-numbered
+check_layout
