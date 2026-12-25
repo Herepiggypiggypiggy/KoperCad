@@ -590,6 +590,7 @@ impl LiveView {
             .symbols()
             .filter(|s| (0..s.pass_through.len()).any(|g| solved.settled.poles.is_closed(s.id, g)))
             .filter_map(|s| tag_of(s.id))
+            .chain(closed_pins(project, &solved.settled.poles))
             .collect();
         let mut pins = BTreeSet::new();
         for symbol in project.symbols() {
@@ -723,6 +724,19 @@ impl LiveView {
             }
         }
     }
+}
+
+/// The pin designations of every closed pole.
+fn closed_pins<'a>(
+    project: &'a Project,
+    poles: &'a PoleState,
+) -> impl Iterator<Item = String> + 'a {
+    project.symbols().flat_map(move |s| {
+        let closed = (0..s.pass_through.len()).filter(move |g| poles.is_closed(s.id, *g));
+        closed
+            .flat_map(|g| &s.pass_through[g])
+            .filter_map(|pin| project.pin_designation(PinRef::new(s.id, *pin)))
+    })
 }
 
 /// One row per device to work by hand: a button to hold, or one to click.

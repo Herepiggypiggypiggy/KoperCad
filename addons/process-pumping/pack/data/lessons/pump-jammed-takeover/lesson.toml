@@ -1,0 +1,196 @@
+format = 1
+id = "pump-jammed-takeover"
+version = 1
+status = "ready"
+title = "One pump jams, the other takes over"
+title_nl = "Eén pomp loopt vast, de andere neemt het over"
+summary = "Block the impeller of a pump, watch its motor protection trip and read in the alarm list what happened."
+summary_nl = "Blokkeer de waaier van een pomp, zie de motorbeveiliging uitschakelen en lees in de alarmlijst wat er gebeurde."
+explain = "A motor that cannot turn takes several times its normal current. The motor protection switches it off, and a second pump keeps the pit dry."
+explain_nl = "Een motor die niet kan draaien neemt een paar keer zijn normale stroom. De motorbeveiliging schakelt hem uit, en een tweede pomp houdt de put droog."
+track = "process-pumping"
+order = 15
+next = ["booster-pressure-control"]
+level = "beginner"
+minutes = 12
+topics = ["simulation", "live", "pumps", "faults"]
+project = "@example:sump-pit-duplex"
+page = "Control: pumps 1 to 2"
+
+[[step]]
+id = "live-on"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+A rag in a pump is the most common fault in a pump pit. In this lesson you put it there yourself and see what the station does. Start with the live view.
+"""
+text_nl = """
+Een doek in een pomp is de meest voorkomende storing in een pompput. In deze les stop je hem er zelf in en zie je wat het station doet. Begin met de live-weergave.
+"""
+how = [
+  "Press {key:sim.live} if the live view is not on yet.",
+]
+how_nl = [
+  "Druk op {key:sim.live} als de live-weergave nog niet aan staat.",
+]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "allow"
+title = "Let the controller run its program"
+title_nl = "Laat de regelaar zijn programma draaien"
+text = """
+The controller **-A1** has a small program that lets the pumps take turns. It came with this project, so KoperCAD asks before it runs. The **Cogs** window shows the question.
+"""
+text_nl = """
+De regelaar **-A1** heeft een klein programma dat de pompen om de beurt laat draaien. Het kwam met dit project mee, dus KoperCAD vraagt het eerst. Het venster **Cogs** toont de vraag.
+"""
+how = [
+  "Press {ui:cogs.allow} in the **Cogs** window. If you allowed it before, this step is done already.",
+]
+how_nl = [
+  "Druk op {ui:cogs.allow} in het venster **Cogs**. Heb je het al eerder toegestaan, dan is deze stap al klaar.",
+]
+point = { ui = "cogs.allow" }
+expect = { cog_runs = "-A1" }
+solve = [ { ui_click = "cogs.allow" } ]
+
+[[step]]
+id = "auto"
+title = "Both pumps on automatic"
+title_nl = "Beide pompen op automatisch"
+text = """
+On automatic the controller decides which pump runs. Two pumps share the work, so one of them may fail.
+"""
+text_nl = """
+Op automatisch bepaalt de regelaar welke pomp draait. Twee pompen delen het werk, dus een van de twee mag uitvallen.
+"""
+how = [
+  "Press {key:view.fit} so the whole page is in view.",
+  "Click the round badge on the switch **-S112**. It stays closed; you do not have to hold it.",
+  "Click the round badge on **-S122** for the other pump.",
+]
+how_nl = [
+  "Druk op {key:view.fit} zodat de hele pagina in beeld is.",
+  "Klik op de ronde knop van de schakelaar **-S112**. Hij blijft gesloten; je hoeft hem niet vast te houden.",
+  "Klik op de ronde knop van **-S122** voor de andere pomp.",
+]
+point = { at = { device = "-S112" } }
+expect = { all = [ { pole_closed = "-S112:14" }, { pole_closed = "-S122:14" } ] }
+solve = [ { live_pole = { device = "-S112" } }, { live_pole = { device = "-S122" } } ]
+
+[[step]]
+id = "water"
+title = "Let the water in"
+title_nl = "Laat het water binnen"
+text = """
+The **Pump pit** window holds the water of this drawing. It rises, works the floats and calls the first pump. The contactor of pump 1 is **-K11**.
+"""
+text_nl = """
+Het venster **Pump pit** bevat het water van deze tekening. Het stijgt, bedient de vlotters en roept de eerste pomp. De contactor van pomp 1 is **-K11**.
+"""
+how = [
+  "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.pit}. The window opens with the water running.",
+  "Press {ui:pump_pit.time} in the window, so time runs ten times faster. Wait until **-K11** pulls in.",
+]
+how_nl = [
+  "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.pit}. Het venster opent en het water loopt.",
+  "Druk op {ui:pump_pit.time} in het venster, dan loopt de tijd tien keer sneller. Wacht tot **-K11** aantrekt.",
+]
+expect = { coil_on = "-K11" }
+solve = [ { command = "sim.pit" }, { live_process = 3600, until = "-K11" } ]
+
+[[step]]
+id = "predict"
+title = "What does the motor protection see?"
+title_nl = "Wat merkt de motorbeveiliging?"
+text = """
+A rag blocks the impeller. The contactor **-K11** is still on, so the motor has voltage but cannot turn. What does its current do?
+"""
+text_nl = """
+Een doek blokkeert de waaier. De contactor **-K11** staat nog aan, dus de motor heeft spanning maar kan niet draaien. Wat doet de stroom?
+"""
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["It falls to nothing", "It rises to about six times", "It stays the same"]
+options_nl = ["Hij zakt naar nul", "Hij stijgt tot ongeveer zes keer", "Hij blijft gelijk"]
+answer = 1
+why = "A motor that stands still takes its starting current all the time. For most motors that is five to eight times the rated current. It heats the winding quickly, so the protection has to act within seconds."
+why_nl = "Een motor die stilstaat neemt steeds zijn aanloopstroom. Bij de meeste motoren is dat vijf tot acht keer de nominale stroom. De wikkeling wordt snel heet, dus de beveiliging moet binnen seconden ingrijpen."
+
+[[step]]
+id = "jam"
+title = "Block pump 1"
+title_nl = "Blokkeer pomp 1"
+text = """
+Now block it. The motor protection **-Q11** counts the time at the high current and trips.
+"""
+text_nl = """
+Blokkeer hem nu. De motorbeveiliging **-Q11** telt de tijd bij de hoge stroom en schakelt uit.
+"""
+how = [
+  "Open the fold **Faults** at the bottom of the **Pump pit** window.",
+  "Open the list beside **-M11** and choose **Jammed impeller**.",
+  "Wait until **-Q11** trips. At ten times the speed that takes a few seconds.",
+]
+how_nl = [
+  "Open het deel **Faults** onderaan het venster **Pump pit**.",
+  "Open de lijst naast **-M11** en kies **Jammed impeller**.",
+  "Wacht tot **-Q11** uitschakelt. Met tien keer de snelheid duurt dat een paar seconden.",
+]
+expect = { tripped = "-Q11" }
+solve = [ { fault = { defect = "overload", device = "-M11", percent = 600 } }, { live_process = 60 } ]
+
+[[step]]
+id = "takeover"
+title = "Pump 2 empties the pit"
+title_nl = "Pomp 2 maakt de put leeg"
+text = """
+The auxiliary contact of **-Q11** tells the controller that pump 1 is out. There is still water, so the controller gave the turn to pump 2 at once: its contactor **-K12** is on.
+"""
+text_nl = """
+Het hulpcontact van **-Q11** vertelt de regelaar dat pomp 1 uit is. Er is nog water, dus de regelaar gaf de beurt meteen aan pomp 2: zijn contactor **-K12** staat aan.
+"""
+how = [
+  "Watch the level fall in the window, until **-K12** lets go at the stop level.",
+]
+how_nl = [
+  "Zie het niveau dalen in het venster, tot **-K12** afvalt bij het stopniveau.",
+]
+expect = { all = [ { tripped = "-Q11" }, { not = { coil_on = "-K12" } } ] }
+solve = [ { live_process = 3600, until = "-K12" } ]
+
+[[step]]
+id = "alarms"
+title = "Read the alarm list"
+title_nl = "Lees de alarmlijst"
+text = """
+The person on duty was not looking. The **Alarms** window keeps what the drawing reported, with the time, so you can see what came first.
+"""
+text_nl = """
+De dienstdoende persoon keek niet. Het venster **Alarms** bewaart wat de tekening meldde, met de tijd, zodat je ziet wat het eerst kwam.
+"""
+how = [
+  "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.alarms}.",
+  "Read the row of the motor protection, then press {ui:alarms.seen}.",
+]
+how_nl = [
+  "Open {ui:menu.Simulate}, **Site**, {ui:cmd.sim.alarms}.",
+  "Lees de regel van de motorbeveiliging en druk dan op {ui:alarms.seen}.",
+]
+point = { ui = "alarms.seen" }
+expect = { clicked = "alarms.seen" }
+solve = [ { command = "sim.alarms" }, { ui_click = "alarms.seen" } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can explain why a station has two pumps and why every pump has its own motor protection. Try the other faults in the **Pump pit** window: **Break something for me** hides one, and you find it from the water and the drawing.
+"""
+text_nl = """
+Je kunt uitleggen waarom een station twee pompen heeft en waarom elke pomp zijn eigen motorbeveiliging heeft. Probeer ook de andere storingen in het venster **Pump pit**: **Break something for me** verstopt er een, en jij vindt hem aan het water en de tekening.
+"""
