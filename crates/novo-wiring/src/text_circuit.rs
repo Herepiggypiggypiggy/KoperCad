@@ -11,7 +11,7 @@ use novo_core::{
     PotentialKind, Project, Result, SymbolId, SymbolRole, Tx,
 };
 
-use crate::catalog::{Catalog, SymbolClass, classify};
+use crate::catalog::{Catalog, Match, SymbolClass, classify};
 use crate::edit::{PlaceOptions, place};
 use crate::parallel::{self, Part};
 use crate::potential::PotentialSpec;
@@ -132,6 +132,21 @@ impl Piece {
     }
 }
 
+/// What the words name: a symbol called exactly that (`pushbutton no`) before a longer one that
+/// also has those words.
+fn best(catalog: &Catalog, words: &str) -> Option<Match> {
+    let typed = words.to_lowercase();
+    let typed: Vec<&str> = typed.split_whitespace().collect();
+    let exact = |m: &Match| {
+        let parts = m.symbol.rsplit('/').next().unwrap_or_default().split('_');
+        parts.clone().count() + usize::from(m.parent.is_some()) == typed.len()
+            && parts.clone().all(|p| typed.contains(&p))
+    };
+    let mut matches = catalog.search(words);
+    let at = matches.iter().position(exact).unwrap_or(0);
+    (at < matches.len()).then(|| matches.swap_remove(at))
+}
+
 fn bare(name: &str) -> String {
     name.replace([' ', '+'], "").to_lowercase()
 }
@@ -159,7 +174,7 @@ pub fn parse(
         known.or_else(|| new.then(|| new_spec(words)).flatten().map(own))
     };
     let symbol = |words: &str| -> std::result::Result<Named, String> {
-        let found = catalog.search(words).into_iter().next();
+        let found = best(catalog, words);
         let found = found.ok_or_else(|| format!("no symbol found for \"{words}\""))?;
         Ok(Named {
             key: found.symbol,
@@ -208,7 +223,7 @@ fn words_for(project: &Project, catalog: &Catalog, id: SymbolId) -> Option<Strin
     let short = s.symbol.0.rsplit('/').next()?.to_owned();
     let name = catalog.get(&s.symbol.0)?.name.to_lowercase();
     let same = |words: &String| {
-        let found = catalog.search(words).into_iter().next();
+        let found = best(catalog, words);
         found.is_some_and(|m| m.symbol == s.symbol.0)
     };
     let with_tag = |words: String| match &tag {
