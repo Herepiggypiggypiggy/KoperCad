@@ -5,7 +5,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 3,1,Generic,ESTOP-22MM-2NC,ESTOP-22MM-2NC,"Emergency stop mushroom 22 mm, twist release, 2 NC",,"=""=VNT+CAB-S01"""
 4,2,Generic,GEN-LAMP-22-G,Pilot lamp 22 green,"Pilot lamp 22 mm, green, LED, 24 V AC/DC (generic)",,"=""=VNT+CAB-H11, =VNT+CAB-H12"""
 5,1,Generic,GEN-VFD-2K2,VFD 2.2 kW,"Frequency converter 2.2 kW, 3 x 400 V AC input, 5.8 A output, IP20 (generic)",,"=""=VNT+CAB-U11"""
-6,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 6 kA",,"=""=VNT+CAB-Q10"""
+6,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 10 kA",,"=""=VNT+CAB-Q10"""
 7,1,Generic,SD-3P-40A,SD-3P-40A,"Switch-disconnector 3 pole, 40 A, lockable handle",,"=""=VNT+CAB-Q0"""
 8,1,Lapp,1119304,"ÖLFLEX CLASSIC 110 4G1,5","Control and power cable 4G1.5 mm², grey PVC jacket",22,"=""=VNT-W12"""
 9,1,Phoenix Contact,2904601,QUINT4-PS/1AC/24DC/5,"Power supply 1 phase, 24 V DC, 5 A",,"=""=VNT+CAB-G1"""

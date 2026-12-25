@@ -65,10 +65,7 @@ text "Defects and walk"
 wait 6
 key Enter
 wait 14
-try scroll_text "Defects and walk-throughs" 800
-wait 4
-try scroll_text "Defects and walk-throughs" -120
-wait 6
+scroll_to_anchor "Defects and walk-throughs" defects.repair_device
 shot defects-list
 click_anchor defects.guess
 wait 6
@@ -107,10 +104,7 @@ note step 9 repair-again
 expect "Repair the second fault"
 shot 09-repair-again-card
 # The step keeps the Defects card open; a click on its header would fold it.
-try scroll_text "Defects and walk-throughs" 800
-wait 4
-try scroll_text "Defects and walk-throughs" -120
-wait 6
+scroll_to_anchor "Defects and walk-throughs" defects.repair_device
 shot defects-list
 click_anchor defects.guess
 wait 6

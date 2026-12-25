@@ -108,8 +108,6 @@ wait 15
 shot 09-prove-card
 ensure_visible "Hold to press" "Live potentials"
 wait 6
-click_text "Defects and walk-throughs"
-wait 10
 hold_text "Hold to press" #2
 wait 30
 shot 09-prove-held

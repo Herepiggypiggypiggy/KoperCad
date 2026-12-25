@@ -855,6 +855,7 @@ fn motor_cable_input(len_m: Option<f64>, maker: Option<f64>) -> Input {
     let mut i = input(runs, vec![]);
     i.cables.push(CableData {
         id: 100,
+        tag: "-W1".into(),
         length_m: len_m,
         core_shield_pf_per_m: maker,
     });
