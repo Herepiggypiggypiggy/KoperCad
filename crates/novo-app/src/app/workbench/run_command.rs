@@ -253,6 +253,7 @@ impl NovoApp {
             "edit.snap_to_grid" => self.snap_to_grid_command(),
             "draw.table" => self.open_table(),
             "draw.repeat" => self.open_repeat(),
+            "draw.insert_object" => self.wb.engineering.insert_object = true,
             "wire.cut" => self.cut_wires(),
             "wire.join" => self.join_links(),
             "edit.copies" => self.open_copies(),

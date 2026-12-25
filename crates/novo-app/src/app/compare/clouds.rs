@@ -193,7 +193,7 @@ mod tests {
     use crate::actions::Action;
     use crate::app::gate1_tests::Drive;
     use novo_canvas::Vec2;
-    use novo_revisions::{Side, compare_states};
+    use novo_revisions::{Comparison, Side, diff, list_of};
 
     #[test]
     fn boxes_that_nearly_touch_become_one() {
@@ -225,7 +225,13 @@ mod tests {
         d.frame();
         let round = |d: &Drive| {
             let new = d.app.backend.document().unwrap().project();
-            let c = compare_states((Side::Now, &old), (Side::Now, new));
+            let c = Comparison {
+                from: Side::Now,
+                to: Side::Now,
+                rows: list_of(&diff(&old, new), &old, new),
+                sheets: Vec::new(),
+                info: Vec::new(),
+            };
             places(&c, &old, new, d.app.library())
         };
         let found = round(&d);
