@@ -320,7 +320,8 @@ fn circuit_entry(
         .flatten()
         .copied()
         .collect();
-    let conductors = crate::circuit_walk::conductors(project, netlist, device, &symbols);
+    let conductors =
+        crate::circuit_walk::conductors(project, netlist, cx.pieces(netlist), device, &symbols);
     let wires: BTreeSet<WireId> = conductors.iter().map(|c| c.wire).collect();
     let any_section = wires
         .iter()

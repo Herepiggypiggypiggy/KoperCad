@@ -681,7 +681,7 @@ fn device_conductors(
         .flatten()
         .copied()
         .collect();
-    crate::circuit_walk::conductors(cx.project, netlist, device, &symbols)
+    crate::circuit_walk::conductors(cx.project, netlist, cx.pieces(netlist), device, &symbols)
 }
 
 /// The installation method a wire states: `install_method`, or the

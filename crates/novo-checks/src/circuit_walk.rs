@@ -10,13 +10,13 @@ use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet, BinaryHeap, HashMap};
 
 use novo_core::{
-    DeviceId, Endpoint, Netlist, PotentialKind, Project, SymbolInstance, SymbolRole, WireId,
+    DeviceId, Endpoint, NetId, Netlist, PotentialKind, Project, SymbolInstance, SymbolRole, WireId,
 };
 
 use crate::calc::starter::{MotorSpec, motor_current};
 use crate::calc_checks::{LOAD_CURRENT_A, device_number, number, supply_voltage};
 use crate::checks::protects_against_overload;
-use crate::protection::earth_fault::{line_pin, load_pins, pieces};
+use crate::protection::earth_fault::{line_pin, load_pins};
 use crate::standards::keys;
 
 /// One conductor of a circuit.
@@ -111,10 +111,14 @@ fn load_current(project: &Project, device: DeviceId, kind: Load) -> Option<f64> 
 pub(crate) fn conductors(
     project: &Project,
     netlist: &Netlist,
+    piece: &HashMap<Endpoint, usize>,
     device: DeviceId,
     symbols: &[&SymbolInstance],
 ) -> Vec<Conductor> {
-    let piece = pieces(project, netlist);
+    // The piece each net was first jumped from: a jump from a second piece
+    // reaches what is left, further ones add nothing (a big net would
+    // otherwise cost the square of its size).
+    let mut jumped: HashMap<NetId, Vec<Option<usize>>> = HashMap::new();
     // How many gaps between drawn pieces of a net a point lies behind: a way
     // along the wires always wins over one that jumps.
     let mut best: HashMap<Endpoint, (usize, usize)> = HashMap::new();
@@ -171,10 +175,14 @@ pub(crate) fn conductors(
             next.push((if w.from == at { w.to } else { w.from }, Some(id), 0));
         }
         if let Some(net) = netlist.net_of(at) {
-            let here = piece.get(&at);
-            for &e in &netlist.net(net).endpoints {
-                if piece.get(&e) != here {
-                    next.push((e, None, 1));
+            let here = piece.get(&at).copied();
+            let from = jumped.entry(net).or_default();
+            if from.len() < 2 && !from.contains(&here) {
+                from.push(here);
+                for &e in &netlist.net(net).endpoints {
+                    if piece.get(&e).copied() != here {
+                        next.push((e, None, 1));
+                    }
                 }
             }
         }
