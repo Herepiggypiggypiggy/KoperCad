@@ -806,7 +806,7 @@ fn judge_tn(c: &mut EarthFault, study: &Study, index: Option<usize>, trip: (Opti
         set(
             c,
             Status::Unknown,
-            "the fault loop is unknown: give the supply (short-circuit current, transformer or supply.ze_ohm) and the length and cross-section of the circuit's wires".to_owned(),
+            "the fault loop is unknown: give the supply (short-circuit current, transformer or loop impedance Ze in Check > Electrical inputs) and the length and cross-section of the circuit's wires".to_owned(),
         );
         return;
     };
@@ -870,7 +870,7 @@ fn judge_tt(
         set(
             c,
             Status::Unknown,
-            "TT system: state the earth electrode resistance (plant.earth_electrode_ohm)"
+            "TT system: state the earth electrode resistance in Check > Electrical inputs"
                 .to_owned(),
         );
         return;
