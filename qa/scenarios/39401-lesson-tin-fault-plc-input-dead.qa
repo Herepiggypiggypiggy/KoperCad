@@ -22,8 +22,6 @@ wait 12
 shot 02-report-after
 check_layout
 wait_s 2
-scroll 1200 250 900
-wait 4
 try click_text "Next"
 wait 12
 note step 3 look
@@ -34,8 +32,6 @@ wait 8
 wait 12
 shot 03-look-after
 check_layout
-scroll 1200 250 900
-wait 4
 try click_text "Next"
 wait 12
 note step 4 try
@@ -69,8 +65,6 @@ wait 12
 shot 06-common-after
 check_layout
 wait_s 2
-scroll 1200 250 900
-wait 4
 try click_text "Next"
 wait 12
 note step 7 find
@@ -81,14 +75,9 @@ wait 8
 wait 12
 shot 07-find-after
 check_layout
-scroll 1200 250 900
-wait 4
 try click_text "Next"
 wait 12
 note step 8 repair
-# Measuring opened the terminal drawer: close it so the Defects card has room.
-click 1330 487
-wait 6
 expect "Repair it"
 shot 08-repair-card
 key ctrl+k
@@ -120,8 +109,6 @@ wait 12
 shot 09-verify-after
 check_layout
 wait_s 2
-scroll 1200 250 900
-wait 4
 try click_text "Next"
 wait 12
 note step 10 again
@@ -139,8 +126,6 @@ wait 12
 shot 11-done-after
 check_layout
 wait_s 2
-scroll 1200 250 900
-wait 4
 try click_text "Next"
 wait 12
 shot 99-finished
