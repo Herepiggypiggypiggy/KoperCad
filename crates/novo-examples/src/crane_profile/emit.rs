@@ -873,6 +873,73 @@ fn ends(
         .collect()
 }
 
+/// The room a long potential name needs under its terminal.
+const FEED_PITCH_MM: f64 = 24.0;
+/// Where a spread row stands: below the boxes of the terminal row, above the explanation.
+const FEED_ROW_MM: f64 = 212.0;
+
+/// Terminals with long potential names under them stand too close at the strip's own pitch: the
+/// names print over each other. Such a row is spread out, in the same order, ending no further
+/// right than the sheet allows, and the names move with their terminals. A row too full to fit
+/// at that pitch is left as it is.
+fn spread_feed_terminals(
+    terms: &mut BTreeMap<String, (String, String, f64, f64)>,
+    feeds: &BTreeMap<String, BTreeSet<String>>,
+    below: &mut BTreeMap<String, (f64, f64)>,
+    left: f64,
+    right: f64,
+) {
+    let row_of = |y: f64| (y * 10.0).round() as i64;
+    let crowded: BTreeSet<i64> = {
+        let mut long: Vec<(i64, f64)> = feeds
+            .iter()
+            .filter(|(name, _)| name.len() > 4)
+            .flat_map(|(_, ids)| ids.iter().filter_map(|id| terms.get(id)))
+            .map(|t| (row_of(t.3), t.2))
+            .collect();
+        long.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.total_cmp(&b.1)));
+        long.windows(2)
+            .filter(|w| w[0].0 == w[1].0 && w[1].1 - w[0].1 < FEED_PITCH_MM)
+            .map(|w| w[0].0)
+            .collect()
+    };
+    for row in crowded {
+        let mut ids: Vec<(f64, String)> = terms
+            .iter()
+            .filter(|(_, t)| row_of(t.3) == row)
+            .map(|(id, t)| (t.2, id.clone()))
+            .collect();
+        ids.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+        let span = FEED_PITCH_MM * (ids.len() as f64 - 1.0);
+        if span > right - left {
+            continue;
+        }
+        let start = ids[0].0.min(right - span).max(left);
+        for (i, (_, id)) in ids.iter().enumerate() {
+            if let Some(t) = terms.get_mut(id) {
+                t.2 = start + FEED_PITCH_MM * i as f64;
+                t.3 = t.3.max(FEED_ROW_MM);
+            }
+        }
+    }
+    for (name, ids) in feeds {
+        let x = ids
+            .iter()
+            .filter_map(|id| terms.get(id))
+            .map(|t| t.2)
+            .min_by(f64::total_cmp);
+        let y = ids
+            .iter()
+            .filter_map(|id| terms.get(id))
+            .map(|t| t.3 + 16.0)
+            .max_by(f64::total_cmp);
+        if let (Some(x), Some(y), Some(spot)) = (x, y, below.get_mut(name)) {
+            spot.0 = x;
+            spot.1 = spot.1.max(y);
+        }
+    }
+}
+
 /// Feeds under neighbouring pins stand a pin pitch apart, too close for their names: each short
 /// name that would sit beside an earlier one is lowered until it has room. Long names (the field
 /// side of a terminal strip) do not fit this way and are left in their row.
@@ -1234,6 +1301,8 @@ pub fn emit(
         }
         let mut below: BTreeMap<String, (f64, f64)> = BTreeMap::new();
         let mut not_below: BTreeSet<String> = BTreeSet::new();
+        // The terminals whose field side each rail stands under.
+        let mut feed_terms: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
         for w in &page.wires {
             // The cable this wire is a core of: the n-th cable of its class on the page.
             let cable_tag = w.cable.as_deref().and_then(|key| {
@@ -1334,6 +1403,15 @@ pub fn emit(
                                 .map(|(x, y)| (*x, *y + 8.0)),
                             _ => None,
                         };
+                        if let End::Pin { id, pin } = other
+                            && pin == "2"
+                            && st.term_elems.contains_key(id)
+                        {
+                            feed_terms
+                                .entry(name.clone())
+                                .or_default()
+                                .insert(id.clone());
+                        }
                         match spot {
                             Some((x, y)) => {
                                 let e = below.entry(name.clone()).or_insert((x, y));
@@ -1500,6 +1578,17 @@ pub fn emit(
         rails.sort_by(|a, b| along(format!("rail:{a}")).total_cmp(&along(format!("rail:{b}"))));
         let mut ips: Vec<&String> = st.ips.iter().collect();
         ips.sort_by(|a, b| along(format!("ip:{a}")).total_cmp(&along(format!("ip:{b}"))));
+        let sheet_right = profile.frame.origin_mm
+            + f64::from(profile.frame.ruler_columns) * profile.frame.column_width_mm
+            - 8.0;
+        spread_feed_terminals(
+            &mut st.term_elems,
+            &feed_terms,
+            &mut below,
+            profile.frame.origin_mm,
+            // The last feed symbol and its name stay inside the frame.
+            sheet_right - 8.0,
+        );
         stagger_feeds(&mut below);
         for (i, r) in rails.iter().copied().enumerate() {
             all_rails.insert((*r).clone());
@@ -1556,9 +1645,6 @@ pub fn emit(
                 top + 16.0 + 10.0 * (i % 3) as f64
             );
         }
-        let sheet_right = profile.frame.origin_mm
-            + f64::from(profile.frame.ruler_columns) * profile.frame.column_width_mm
-            - 8.0;
         line_up_terminals(&mut st, sheet_right);
         for (id, (strip, name, x, y)) in &st.term_elems {
             let tag = format!(
@@ -1858,6 +1944,30 @@ fn protective_cores(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn long_names_under_a_crowded_strip_get_room_and_stay_on_the_sheet() {
+        let mut terms = std::collections::BTreeMap::new();
+        let mut feeds = std::collections::BTreeMap::new();
+        let mut below = std::collections::BTreeMap::new();
+        for (i, name) in ["M_CRB01_U1", "M_CRB01_V1", "M_CRB01_W1"]
+            .iter()
+            .enumerate()
+        {
+            let x = 380.0 + 8.0 * i as f64;
+            let id = format!("t{i}");
+            terms.insert(
+                id.clone(),
+                ("-T3".to_owned(), (i + 1).to_string(), x, 176.0),
+            );
+            feeds.insert((*name).to_owned(), [id].into());
+            below.insert((*name).to_owned(), (x, 192.0));
+        }
+        super::spread_feed_terminals(&mut terms, &feeds, &mut below, 24.0, 400.0);
+        let xs: Vec<f64> = terms.values().map(|t| t.2).collect();
+        assert_eq!(xs, [352.0, 376.0, 400.0]);
+        assert_eq!(below["M_CRB01_V1"], (376.0, 228.0));
+    }
+
     use super::*;
     use crate::crane_profile::assemble::{Answers, CraneAnswers, generate};
     use crate::crane_profile::condition::Context;
