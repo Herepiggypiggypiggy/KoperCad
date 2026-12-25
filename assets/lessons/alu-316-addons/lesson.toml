@@ -55,10 +55,10 @@ id = "read-layout"
 title = "Read what the window offers"
 title_nl = "Lees wat het venster biedt"
 text = """
-With nothing installed the window says **No add-ons installed** and offers **Install from file...**. Under **Available** is the catalogue: nothing is fetched until you press **Refresh**, so opening the window sends nothing. Find the button and the list before you go on.
+With nothing installed the window says **No add-ons installed** and offers **Install from file...**. Under **Available** is the catalogue: nothing is fetched until you press the button on the right of that heading, so opening the window sends nothing. Find the button and the list before you go on.
 """
 text_nl = """
-Zonder add-ons zegt het venster **No add-ons installed** en biedt het **Install from file...**. Onder **Available** staat de catalogus: er wordt niets opgehaald tot je op **Refresh** drukt, dus het venster openen verstuurt niets. Zoek de knop en de lijst voor je verdergaat.
+Zonder add-ons zegt het venster **No add-ons installed** en biedt het **Install from file...**. Onder **Available** staat de catalogus: er wordt niets opgehaald tot je op de knop rechts van die kop drukt, dus het venster openen verstuurt niets. Zoek de knop en de lijst voor je verdergaat.
 """
 
 [[step]]

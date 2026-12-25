@@ -153,11 +153,11 @@ text_nl = """
 Dezelfde fabrikant en hetzelfde bestelnummer vervangen een invoer, dus hetzelfde bestand opnieuw importeren verandert niets. De toewijzing wordt onthouden voor bestanden met dezelfde koppen.
 """
 how = [
-  "Press **Add 2 parts to the catalog** at the bottom of the import window.",
+  "Press the blue button at the bottom left of the import window: it says it adds 2 parts.",
   "The message at the bottom says 2 added, and the window closes.",
 ]
 how_nl = [
-  "Druk onder in het importvenster op **Add 2 parts to the catalog**.",
+  "Druk op de blauwe knop linksonder in het importvenster: daarop staat dat hij 2 onderdelen toevoegt.",
   "De melding onderaan zegt 2 added en het venster sluit.",
 ]
 hints = ["The button is under the table."]
