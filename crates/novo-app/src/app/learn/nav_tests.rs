@@ -463,3 +463,46 @@ fn a_finished_course_gives_a_certificate_pdf() {
     assert_eq!(files.len(), 1, "{files:?}");
     assert!(std::fs::read(&files[0]).unwrap().starts_with(b"%PDF"));
 }
+
+#[test]
+fn a_search_for_a_goal_reaches_into_the_steps() {
+    use crate::app::learn::suite::Section;
+    let lv = Lv::start("placing-parts");
+    let app = &lv.d.app;
+    let find = |query: &str| {
+        let words: Vec<String> = query.split_whitespace().map(str::to_owned).collect();
+        let rows = app.suite_matches(&Section::Home, &words);
+        let in_steps = app.found_in_steps(&rows, &words);
+        (rows, in_steps)
+    };
+    // Filler words do not narrow the search.
+    let (asked, _) = find("how do i wire");
+    let (plain, in_steps) = find("wire");
+    assert_eq!(asked.len(), plain.len());
+    assert!(!plain.is_empty() && !in_steps);
+    // A word no lesson is named by, but one of its steps uses.
+    let lang = app.learn.lang;
+    let catalog = &app.learn.catalog;
+    let headers: String = catalog
+        .visible(false)
+        .map(|e| {
+            let l = &e.lesson;
+            format!(
+                "{} {} {} ",
+                l.title(lang),
+                l.summary(lang),
+                l.topics.join(" ")
+            )
+        })
+        .collect::<String>()
+        .to_lowercase();
+    let word = catalog
+        .visible(false)
+        .flat_map(|e| e.lesson.steps.iter())
+        .flat_map(|s| s.title(lang).split_whitespace())
+        .map(str::to_lowercase)
+        .find(|w| w.len() > 6 && w.chars().all(char::is_alphabetic) && !headers.contains(w))
+        .expect("a word only steps use");
+    let (rows, in_steps) = find(&word);
+    assert!(!rows.is_empty() && in_steps, "{word}");
+}
