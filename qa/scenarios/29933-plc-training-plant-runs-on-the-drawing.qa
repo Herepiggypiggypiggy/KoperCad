@@ -20,7 +20,7 @@ text "PROGRAM Door VAR req AT %IX0.2 : BOOL; open AT %IX0.1 : BOOL; drive AT %QX
 wait 10
 click_text "▶ Run"
 wait 10
-click_text "Training plants…"
+click_text "Plants…"
 wait 20
 click_text "Sliding door"
 wait 10
