@@ -90,6 +90,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["ongebruikt", "lege pagina's", "opschonen"],
     ),
     nl(
+        "page.function_row",
+        &["functieregel"],
+        &["functietekst", "omschrijving onder stroomkring"],
+    ),
+    nl(
         "page.templates",
         &["paginasjablonen"],
         &["standaardpagina", "pagina hergebruiken", "sjabloon"],

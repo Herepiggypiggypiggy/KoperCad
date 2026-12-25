@@ -204,6 +204,7 @@ pub const PANEL_BUTTONS: &[(&str, &[&str])] = &[
             "page.delete",
             "page.move_up",
             "page.move_down",
+            "page.function_row",
         ],
     ),
     (

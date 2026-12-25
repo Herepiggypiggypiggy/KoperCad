@@ -76,6 +76,7 @@ CommandInfo { id: "help.about", label: "About", group: "Project", keywords: ["ve
 CommandInfo { id: "file.import_pages", label: "Insert pages from another project", group: "Project", keywords: ["copy pages", "reuse", "merge projects", "import pages"], verbs: ["insert pages", "import pages"], arguments: [], needs: Project }
 CommandInfo { id: "page.table", label: "Page table", group: "Project", keywords: ["renumber pages", "page titles", "all pages", "paper size", "page numbers"], verbs: ["page table"], arguments: [], needs: Project }
 CommandInfo { id: "project.clean_up", label: "Clean up project", group: "Project", keywords: ["unused", "empty pages", "leftovers", "purge", "remove unused potentials"], verbs: ["clean up"], arguments: [], needs: Project }
+CommandInfo { id: "page.function_row", label: "Function row on the page", group: "Project", keywords: ["function text", "circuit description", "path text", "text under circuits"], verbs: ["function row"], arguments: ["all", "none"], needs: Page }
 CommandInfo { id: "page.templates", label: "Page templates", group: "Project", keywords: ["template page", "reuse page", "standard page", "keep page"], verbs: ["page templates", "page from template"], arguments: [], needs: Project }
 CommandInfo { id: "file.import_dxf_background", label: "Import DXF as background", group: "Project", keywords: ["underlay", "drawing", "dwg", "reference"], verbs: ["import dxf"], arguments: [], needs: Page }
 CommandInfo { id: "file.import_dwg", label: "Import DWG as background", group: "Project", keywords: ["autocad", "converter", "libredwg", "oda"], verbs: ["import dwg"], arguments: [], needs: Page }
@@ -813,6 +814,7 @@ Aliases { command: "check.previous_problem", verbs: [], words: ["vorig probleem"
 Aliases { command: "file.import_pages", verbs: ["pagina's invoegen"], words: ["pagina's uit ander project", "projecten samenvoegen"] }
 Aliases { command: "page.table", verbs: ["paginatabel"], words: ["pagina's nummeren", "paginatitels", "papierformaat"] }
 Aliases { command: "project.clean_up", verbs: ["project opruimen"], words: ["ongebruikt", "lege pagina's", "opschonen"] }
+Aliases { command: "page.function_row", verbs: ["functieregel"], words: ["functietekst", "omschrijving onder stroomkring"] }
 Aliases { command: "page.templates", verbs: ["paginasjablonen"], words: ["standaardpagina", "pagina hergebruiken", "sjabloon"] }
 Aliases { command: "file.import_dxf_background", verbs: ["importeer dxf"], words: ["achtergrond", "onderlegger", "tekening"] }
 Aliases { command: "view.background", verbs: [], words: ["achtergrond tonen", "achtergrond verbergen", "dxf"] }

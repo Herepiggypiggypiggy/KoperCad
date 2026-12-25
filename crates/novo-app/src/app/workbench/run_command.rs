@@ -742,6 +742,7 @@ impl NovoApp {
             }
             "page.table" => self.toggle_page_table(),
             "project.clean_up" => self.toggle_clean_up(),
+            "page.function_row" => self.function_row(argument),
             "page.templates" => self.toggle_page_templates(),
             "file.import_pages" => self.insert_pages(),
             "file.import_dxf_background" => self.import_dxf_background(),

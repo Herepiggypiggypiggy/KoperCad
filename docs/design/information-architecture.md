@@ -8,7 +8,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | rail | 90 |
 | centre | 118 |
 | drawer toolbar | 19 |
-| panel | 29 |
+| panel | 30 |
 | palette only | 23 |
 
 | Command | Palette name | Home | Shortcut |
@@ -247,6 +247,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `macro.import` | Import macros | Macros window |  |
 | `page.delete` | Delete page | Pages list |  |
 | `page.duplicate` | Duplicate page | Pages list |  |
+| `page.function_row` | Function row on the page | Pages list |  |
 | `page.move_down` | Move page down | Pages list |  |
 | `page.move_up` | Move page up | Pages list |  |
 | `page.new` | New page | Pages list |  |

@@ -228,7 +228,7 @@ pub(super) fn description_lines(
 
 /// `text` in lines of at most `width` characters, broken between words. A single word longer than
 /// that keeps its line.
-fn wrapped(text: &str, width: usize) -> Vec<String> {
+pub(super) fn wrapped(text: &str, width: usize) -> Vec<String> {
     let mut lines: Vec<String> = Vec::new();
     for word in text.split_whitespace() {
         match lines.last_mut() {
