@@ -1,0 +1,15 @@
+# A solenoid valve with end-position switches: coil A1-A2, contact 13-14 closes when fully open,
+# contact 21-22 is closed while fully closed. Travel takes `travel` seconds each way.
+[behavior]
+kind = "plc_program"
+program = "plc-valve-feedback.st"
+
+[behavior.inputs]
+"%IX0.0" = { sense = "powered", terminals = ["A1", "A2"] }
+
+[behavior.outputs]
+"%QX0.0" = { action = "switch_contacts", pairs = [["13", "14"]], rest = "open" }
+"%QX0.1" = { action = "switch_contacts", pairs = [["21", "22"]], rest = "closed" }
+
+[behavior.params]
+travel = 3
