@@ -3,7 +3,7 @@
 //! The work is `novo_editor::arrange`.
 //!
 //! Where the user finds it: Draw > Arrange > Line up selection, or Ctrl+K "align" (with `column`, `row`,
-//! `across` or `down` it acts at once).
+//! `across`, `down`, `left`, `right`, `top` or `bottom` it acts at once).
 
 use eframe::egui;
 use novo_core::AnyId;
@@ -43,15 +43,36 @@ const WAYS: [(Arrange, &str, &str, &str); 4] = [
     ),
 ];
 
+/// All on one line, that of an outer symbol or halfway.
+const EDGES: [(Arrange, &str, &str, &str); 6] = [
+    (Arrange::Left, "left", "Left", icons::ALIGN_LEFT),
+    (
+        Arrange::Centre,
+        "centre",
+        "Centre, across",
+        icons::ALIGN_CENTER_HORIZONTAL,
+    ),
+    (Arrange::Right, "right", "Right", icons::ALIGN_RIGHT),
+    (Arrange::Top, "top", "Top", icons::ALIGN_TOP),
+    (
+        Arrange::Middle,
+        "middle",
+        "Middle, up and down",
+        icons::ALIGN_CENTER_VERTICAL,
+    ),
+    (Arrange::Bottom, "bottom", "Bottom", icons::ALIGN_BOTTOM),
+];
+
 impl NovoApp {
     /// Opens the window, or acts at once when `argument` says how.
     pub(super) fn open_arrange(&mut self, argument: Option<&str>) {
         let typed = argument.map(|a| a.trim().to_lowercase());
-        match WAYS
-            .iter()
-            .find(|(_, word, ..)| typed.as_deref() == Some(word))
+        let ways = WAYS.iter().chain(&EDGES);
+        match ways
+            .map(|(how, word, ..)| (how, word))
+            .find(|(_, word)| typed.as_deref() == Some(**word))
         {
-            Some((how, ..)) => self.arrange_selection(*how),
+            Some((how, _)) => self.arrange_selection(*how),
             None => self.wb.engineering.arrange = Some(ArrangeWindow),
         }
     }
@@ -107,6 +128,21 @@ lined up on their connection points, and the wires follow. Each press is one und
                     0 => "Select symbols on the drawing".to_owned(),
                     1 => "1 symbol selected, select more".to_owned(),
                     n => format!("{n} symbols selected"),
+                });
+                ui.add_space(4.0);
+                ui.horizontal(|ui| {
+                    for (how, _, name, glyph) in EDGES {
+                        let button = egui::Button::new(egui::RichText::new(glyph).size(16.0))
+                            .min_size(egui::vec2(36.0, 28.0));
+                        if ui
+                            .add_enabled(symbols >= how.least(), button)
+                            .on_hover_text(format!("{name}: all on one line"))
+                            .on_disabled_hover_text(format!("{name}: select 2 or more symbols"))
+                            .clicked()
+                        {
+                            run = Some(how);
+                        }
+                    }
                 });
                 ui.add_space(4.0);
                 let glyphs = [
@@ -167,6 +203,9 @@ mod tests {
         d.app.run(&ctx, Action::Undo);
         d.frame();
         assert_eq!((y(&d, first), y(&d, second)), was);
+        d.app.run_command(&ctx, "edit.arrange", Some("bottom"));
+        let low = was.0.max(was.1);
+        assert_eq!((y(&d, first), y(&d, second)), (low, low));
         d.app.run_command(&ctx, "edit.arrange", None);
         d.frame();
         assert!(d.app.wb.engineering.arrange.is_some());
