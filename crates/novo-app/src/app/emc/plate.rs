@@ -294,6 +294,15 @@ pub(in crate::app) fn draw(
         }
         bands.add(egui::Shape::mesh(grid.mesh()));
     }
+    // The picked hot spot's wires get a wide accent line under them.
+    if let Some(h) = selected.and_then(|id| pic.hotspot(id)) {
+        for r in pic.runs.iter().filter(|r| h.runs.contains(&r.id)) {
+            painter.add(egui::Shape::line(
+                r.path.iter().map(|p| to_screen(p[0], p[1])).collect(),
+                egui::Stroke::new(8.0, pal.accent),
+            ));
+        }
+    }
     if layers.classes {
         for r in &pic.runs {
             let pts: Vec<egui::Pos2> = r.path.iter().map(|p| to_screen(p[0], p[1])).collect();
@@ -481,6 +490,14 @@ pub(in crate::app) fn draw(
         paint_names(&painter);
         for ((h, fill, galley), chip) in badges.into_iter().zip(chips) {
             let on = selected == Some(h.id);
+            if on {
+                // A ring round the picked spot, to find it on the plate.
+                painter.circle_stroke(
+                    chip.center(),
+                    chip.width().max(chip.height()) * 0.5 + 9.0,
+                    egui::Stroke::new(3.0, pal.accent),
+                );
+            }
             painter.rect(
                 chip,
                 chip.height() * 0.5,
