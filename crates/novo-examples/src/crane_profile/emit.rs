@@ -873,6 +873,8 @@ fn ends(
         .collect()
 }
 
+/// Where a column of interruption points stands, from the sheet's origin: their names end there.
+const IP_COLUMN_MM: f64 = 112.0;
 /// The room a long potential name needs under its terminal.
 const FEED_PITCH_MM: f64 = 24.0;
 /// Where a spread row stands: below the boxes of the terminal row, above the explanation.
@@ -1619,6 +1621,14 @@ pub fn emit(
                 top
             );
         }
+        // Several points with few rails along the top stand in a column of their own at the left:
+        // spread over the top, their long names are crossed by each other's wires.
+        let top_rails = rails
+            .iter()
+            .filter(|r| !(below.contains_key(**r) && !not_below.contains(**r)))
+            .count();
+        let ip_column =
+            ips.len() >= 3 && top_rails <= 2 && ips.iter().all(|n| !st.ip_under.contains_key(*n));
         for (i, n) in ips.iter().copied().enumerate() {
             let _ = writeln!(
                 drawing,
@@ -1629,20 +1639,28 @@ pub fn emit(
                     .get(&(page.number, n.clone()))
                     .cloned()
                     .unwrap_or_else(|| format!("{}{}-{n}", page.function, page.location))),
-                st.ip_under
-                    .get(n)
-                    .and_then(|r| rails.iter().position(|x| *x == r))
-                    .filter(|_| {
-                        st.ip_under
-                            .get(n)
-                            .is_some_and(|r| !(below.contains_key(r) && !not_below.contains(r)))
-                    })
-                    .map_or_else(
-                        || { profile.frame.origin_mm + (i + st.rails.len()) as f64 * pitch + 4.0 },
-                        |at| { profile.frame.origin_mm + at as f64 * pitch + 2.0 },
-                    ),
+                if ip_column {
+                    profile.frame.origin_mm + IP_COLUMN_MM
+                } else {
+                    st.ip_under
+                        .get(n)
+                        .and_then(|r| rails.iter().position(|x| *x == r))
+                        .filter(|_| {
+                            st.ip_under
+                                .get(n)
+                                .is_some_and(|r| !(below.contains_key(r) && !not_below.contains(r)))
+                        })
+                        .map_or_else(
+                            || profile.frame.origin_mm + (i + st.rails.len()) as f64 * pitch + 4.0,
+                            |at| profile.frame.origin_mm + at as f64 * pitch + 2.0,
+                        )
+                },
                 // Neighbouring names are longer than the pitch, so they step down in three rows.
-                top + 16.0 + 10.0 * (i % 3) as f64
+                if ip_column {
+                    top + 16.0 + 10.0 * i as f64
+                } else {
+                    top + 16.0 + 10.0 * (i % 3) as f64
+                }
             );
         }
         line_up_terminals(&mut st, sheet_right);
