@@ -280,9 +280,9 @@ pub fn suggest_terminals_with(project: &Project, grouping: Grouping) -> Vec<Sugg
         )
     };
     let mut groups = Groups::new(project);
-    let pages: Vec<_> = project.pages_in_order().iter().map(|p| p.id).collect();
+    let ranks = page_ranks(project);
     let mut wires: Vec<_> = project.wires().collect();
-    wires.sort_by_key(|w| (pages.iter().position(|&p| p == w.page), w.id));
+    wires.sort_by_key(|w| (ranks.get(&w.page).copied(), w.id));
     // (connection, not at a cabinet pin, dismissed, suggestion)
     let mut found: Vec<(Vec<Endpoint>, bool, bool, Suggestion)> = Vec::new();
     for w in wires {
@@ -413,6 +413,13 @@ fn horizontal_at(project: &Project, wire: WireId, at: Point) -> bool {
         .is_some_and(|s| (s[1].x - s[0].x).abs() > (s[1].y - s[0].y).abs())
 }
 
+/// Each page's place in reading order, so sorting thousands of wires does not
+/// search the page list at every comparison.
+fn page_ranks(project: &Project) -> std::collections::HashMap<novo_core::PageId, usize> {
+    let pages = project.pages_in_order();
+    pages.iter().enumerate().map(|(i, p)| (p.id, i)).collect()
+}
+
 /// Accepts suggestions: puts the terminals on their strips (created when
 /// missing), numbered next free in drawing order on each strip, page by
 /// page: terminals on vertical wires stand in a row and are numbered left
@@ -422,11 +429,11 @@ fn horizontal_at(project: &Project, wire: WireId, at: Point) -> bool {
 /// neither do the wires' lengths.
 pub fn accept_suggestions(tx: &mut Tx<'_>, suggestions: &[Suggestion]) -> Result<Vec<Placed>> {
     let project = tx.project();
-    let pages: Vec<_> = project.pages_in_order().iter().map(|p| p.id).collect();
+    let ranks = page_ranks(project);
     let key = |s: &Suggestion| {
         let page = project
             .wire(s.wire)
-            .and_then(|w| pages.iter().position(|&p| p == w.page));
+            .and_then(|w| ranks.get(&w.page).copied());
         if horizontal_at(project, s.wire, s.at) {
             (page, true, s.at.y, s.at.x)
         } else {

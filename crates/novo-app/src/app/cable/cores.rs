@@ -328,7 +328,12 @@ impl NovoApp {
         self.wb
             .drawer_cable
             .filter(|&c| project.cable(c).is_some())
-            .or_else(|| novo_cables::overview(project).first().map(|r| r.cable))
+            .or_else(|| {
+                crate::app::drawers::cable_list(project)
+                    .0
+                    .first()
+                    .map(|r| r.cable)
+            })
     }
 
     /// Opens the Cables drawer on a cable.

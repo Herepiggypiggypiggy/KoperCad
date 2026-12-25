@@ -2704,7 +2704,9 @@ impl NovoApp {
                         .unwrap_or_else(|| out.response.rect.center());
                     self.cabinet.menu = Some(PlateMenu::new(Face::Plate, target, anchor));
                 }
-                if let Some(command) = self::menu::show(ui.ctx(), &mut self.cabinet.menu) {
+                if let Some(command) =
+                    self::menu::show(ui.ctx(), &mut self.cabinet.menu, &self.wb.keymap)
+                {
                     self.wb.queued.push(command);
                 }
                 // The problem triangles of this plate, over everything else.

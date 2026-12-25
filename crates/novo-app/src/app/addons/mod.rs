@@ -614,10 +614,9 @@ impl NovoApp {
                     if live {
                         self.wb.addons.closed_cards.remove(panel);
                         if !self.wb.live.on {
-                            self.message(
-                                Level::Info,
-                                format!("{} shows in the live view (Shift+L)", cmd.label),
-                            );
+                            let text = format!("{} shows in the live view", cmd.label);
+                            let text = self.with_key(&text, "sim.live");
+                            self.message(Level::Info, text);
                         }
                     } else if !self.wb.addons.open_panels.remove(panel) {
                         self.wb.addons.open_panels.insert(panel.clone());

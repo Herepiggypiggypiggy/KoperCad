@@ -427,13 +427,13 @@ impl NovoApp {
             .wb
             .flags
             .store
-            .list(false)
-            .into_iter()
-            .filter(|f| match &plate_only {
-                Some(ids) => ids.contains(&f.id),
-                None => f.source == novo_flags::Source::Layout,
+            .list_where(false, |f| {
+                (match &plate_only {
+                    Some(ids) => ids.contains(&f.id),
+                    None => f.source == novo_flags::Source::Layout,
+                }) && filter[usize::from(f.severity != novo_flags::Severity::Red)]
             })
-            .filter(|f| filter[usize::from(f.severity != novo_flags::Severity::Red)])
+            .into_iter()
             .cloned()
             .collect();
         layout_rows.sort_by_key(|f| f.severity.rank());
@@ -701,7 +701,9 @@ impl NovoApp {
             self.wb.issue_ui.filter[i] ^= true;
         }
         self.waived_list(ui);
-        ui.weak("F8 next · Shift+F8 previous");
+        if let Some(hint) = problem_keys(&self.wb.keymap) {
+            ui.weak(hint);
+        }
         if let Some(i) = go {
             self.go_problem(i);
         }
@@ -1103,6 +1105,31 @@ fn flash_age(elapsed: f64, chosen_revision: u64, revision: u64) -> Option<f64> {
 }
 
 /// The filter slot and sort order of a severity.
+/// The hint under the Problems list: the keys that step through problems, as
+/// the keymap has them now; `None` when neither has a key.
+fn problem_keys(keymap: &novo_workflow::keymap::Keymap) -> Option<String> {
+    let parts: Vec<String> = [
+        ("check.next_problem", "next"),
+        ("check.previous_problem", "previous"),
+    ]
+    .iter()
+    .filter_map(|(id, what)| Some(format!("{} {what}", keymap.shortcut_text(id)?)))
+    .collect();
+    (!parts.is_empty()).then(|| parts.join(" · "))
+}
+
+#[cfg(test)]
+mod problem_key_tests {
+    #[test]
+    fn the_hint_uses_the_keymap() {
+        let keymap = novo_workflow::keymap::Keymap::workflow();
+        assert_eq!(
+            super::problem_keys(&keymap).as_deref(),
+            Some("F8 next · Shift+F8 previous")
+        );
+    }
+}
+
 fn severity_rank(severity: Severity) -> usize {
     match severity {
         Severity::Error => 0,
