@@ -567,6 +567,44 @@ fn a_feed_dropped_on_a_lower_pin_is_turned_to_hang_below_it() {
     }
 }
 
+/// The picker's one-ended "Terminal" clicked into the middle of a vertical wire is the
+/// feed-through one (PW-A-034); at the end of a wire it stays one-ended.
+#[test]
+fn a_one_ended_terminal_in_a_through_wire_is_feed_through() {
+    let (mut doc, page, mut editor) = setup();
+    doc.transact("wire", |tx| {
+        tx.insert(|id| novo_core::Wire {
+            id,
+            from: Endpoint::free(p(80.0, 40.0)),
+            to: Endpoint::free(p(80.0, 120.0)),
+            route: vec![],
+            hand_drawn: false,
+            number: None,
+            potential: None,
+            cross_section_mm2: None,
+            color: None,
+            page,
+            properties: Default::default(),
+        })
+    })
+    .unwrap();
+    for at in [p(80.0, 72.0), p(80.0, 120.0)] {
+        editor.begin_place("iec/terminals/terminal_end", None);
+        editor.click(&mut doc, page, at, TOL);
+        editor.leave_tool();
+    }
+    let ids = |at| {
+        let s = doc.project().symbol(symbol_at(&doc, page, at)).unwrap();
+        s.symbol.0.clone()
+    };
+    assert_eq!(ids(p(80.0, 72.0)), "iec/terminals/terminal");
+    let through = symbol_at(&doc, page, p(80.0, 72.0));
+    assert_eq!(doc.project().wires_at(Endpoint::pin(through, 0)).count(), 1);
+    assert_eq!(doc.project().wires_at(Endpoint::pin(through, 1)).count(), 1);
+    assert_eq!(doc.project().page_contents(page).wires.len(), 2);
+    assert_eq!(ids(p(80.0, 120.0)), "iec/terminals/terminal_end");
+}
+
 /// The release probe: breaker, motor, then the contactor's power contacts
 /// dropped on the three feed wires. Each wire is split by the contacts, so
 /// L1, L2 and L3 run breaker pin to contact pin to motor pin.
