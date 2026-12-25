@@ -494,6 +494,7 @@ impl NovoApp {
         self.languages_window(&ctx);
         self.title_block_window(&ctx);
         self.wire_texts_window(&ctx);
+        self.drawing_style_window(&ctx);
         self.page_table_window(&ctx);
         self.clean_up_window(&ctx);
         self.numbering_window(&ctx);

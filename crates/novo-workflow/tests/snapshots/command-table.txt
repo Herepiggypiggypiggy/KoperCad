@@ -32,6 +32,7 @@ CommandInfo { id: "file.new_pump", label: "New pump station template", group: "P
 CommandInfo { id: "file.new_mcc", label: "New motor control centre template", group: "Project", keywords: ["mcc", "motor control centre", "motor control center", "template", "new project", "cover", "front matter", "structure", "feeder", "starter"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.practice", label: "Try the fast keys", group: "Project", keywords: ["practice", "tutorial", "learn"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "project.languages", label: "Report languages", group: "Project", keywords: ["language", "translate", "dutch", "nederlands", "pdf language", "translate drawing", "translation"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "project.drawing_style", label: "Drawing style...", group: "Project", keywords: ["text size", "line width", "tag size", "font size", "bigger text", "line weight"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "project.wire_texts", label: "Texts on wires...", group: "Project", keywords: ["wire text", "wire label", "cross-section on wires", "wire colour on drawing", "coloured wires"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "project.title_block", label: "Title block...", group: "Project", keywords: ["title block", "sheet template", "drawing frame", "company name", "customer"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "file.save", label: "Save", group: "Project", keywords: [], verbs: [], arguments: [], needs: Project }
@@ -587,6 +588,7 @@ Aliases { command: "learn.restart", verbs: [], words: ["les opnieuw", "les herst
 Aliases { command: "learn.close", verbs: [], words: ["les sluiten"] }
 Aliases { command: "file.save", verbs: [], words: ["opslaan", "bewaren"] }
 Aliases { command: "project.languages", verbs: [], words: ["rapporttaal", "taal", "vertalingen", "pdf taal", "tekening vertalen"] }
+Aliases { command: "project.drawing_style", verbs: ["tekenstijl"], words: ["tekstgrootte", "lijndikte", "letterhoogte"] }
 Aliases { command: "project.wire_texts", verbs: ["teksten op draden"], words: ["draadkleur", "doorsnede tonen", "gekleurde draden"] }
 Aliases { command: "project.title_block", verbs: [], words: ["titelblok", "stempel", "tekeningkader", "bedrijfsnaam"] }
 Aliases { command: "file.save_as", verbs: [], words: ["opslaan als"] }

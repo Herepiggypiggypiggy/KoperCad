@@ -189,6 +189,7 @@ pub const PROJECT_SECTIONS: &[Section] = &[
             "project.rules",
             "project.title_block",
             "project.wire_texts",
+            "project.drawing_style",
             "page.table",
             "project.languages",
             "project.clean_up",
@@ -523,6 +524,7 @@ pub fn describe(id: &str) -> &'static str {
         "project.clean_up" => "Empty pages, potentials, parts and devices nothing uses.",
         "page.table" => "Number, title and paper of every page, in one list.",
         "project.wire_texts" => "Cross-section and colour beside the wire number.",
+        "project.drawing_style" => "Sizes of tags and numbers, and the weight of lines.",
         "project.languages" => "The languages of the reports, and of the texts in the drawings.",
         "check.assembly" => "Rating plate, design and routine verification (IEC 61439).",
         "project.options" => "Machine options and variants, and what each one draws.",
@@ -631,7 +633,7 @@ mod tests {
             assert_eq!(Centre::of(id), Some(Centre::Project), "{id}");
             assert!(replaces_menu_row(id), "{id}");
         }
-        assert_eq!(seen.len(), 11);
+        assert_eq!(seen.len(), 12);
         for id in ["project.variant", "project.option", "project.tie"] {
             assert!(!seen.contains(id), "{id} takes a name, it is not a tile");
         }
