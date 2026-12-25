@@ -27,12 +27,12 @@ text_nl = "Een macro is een bewaard exemplaar van een schakeling, dus geef eerst
 how = [
   "Click the breaker **-Q1**.",
   "Hold Shift and click the contactor **-K1** and the overload relay **-F1**.",
-  "The three devices turn blue and the status bar says **3 selected**. The wires between them come along when you save, so do not select them.",
+  "The three devices turn blue and the status bar says **3 selected**. The wires between them come along when you save, so do not select them: a box dragged around the circuit picks up the wires too, the count is higher than 3 and the step does not tick.",
 ]
 how_nl = [
   "Klik op de automaat **-Q1**.",
   "Houd Shift ingedrukt en klik op de contactor **-K1** en de motorbeveiliging **-F1**.",
-  "De drie apparaten worden blauw en de statusbalk zegt **3 selected**. De draden ertussen gaan mee bij het bewaren, selecteer ze dus niet.",
+  "De drie apparaten worden blauw en de statusbalk zegt **3 selected**. De draden ertussen gaan mee bij het bewaren, selecteer ze dus niet: een kader om de schakeling slepen pakt de draden mee, dan is de telling hoger dan 3 en vinkt de stap niet af.",
 ]
 point = { at = { device = "-Q1" } }
 expect = { selected_count = 3 }
@@ -46,12 +46,12 @@ title_nl = "Bewaar het als macro"
 text = "When you place a macro again, the devices get tags that are free where you place them, so nothing clashes. The macro keeps the devices, the wires between them and their layout."
 text_nl = "Plaats je een macro opnieuw, dan krijgen de apparaten tags die vrij zijn waar je plaatst, zodat niets botst. De macro bewaart de apparaten, de draden ertussen en hun indeling."
 how = [
-  "Right-click one of the selected devices and choose Save as macro. The command field offers it as Save selection as macro: type macro and pick it.",
+  "Right-click one of the selected devices, open More and choose Save as macro. The command field offers it as Save selection as macro: type macro and pick it.",
   "The name box is already filled in. Clear it ({key:edit.select_all}) and type **dol-starter**. The description may stay empty.",
   "Press **Save** (or Enter). If you saved **dol-starter** before, the window says that a macro called dol-starter already exists: press the Replace button.",
 ]
 how_nl = [
-  "Klik met rechts op een van de geselecteerde apparaten en kies Save as macro. Het opdrachtveld biedt het aan als Save selection as macro: typ macro en kies het.",
+  "Klik met rechts op een van de geselecteerde apparaten, open More en kies Save as macro. Het opdrachtveld biedt het aan als Save selection as macro: typ macro en kies het.",
   "Het naamvak is al ingevuld. Maak het leeg ({key:edit.select_all}) en typ **dol-starter**. De beschrijving mag leeg blijven.",
   "Druk op **Save** (of op Enter). Heb je **dol-starter** al eens bewaard, dan meldt het venster A macro called dol-starter already exists: druk op de knop Replace.",
 ]

@@ -40,6 +40,7 @@ wait 8
 wait 12
 shot 04-predict-zero-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 5 break
@@ -81,6 +82,7 @@ shot 08-ne43-card
 wait 12
 shot 08-ne43-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 9 predict-scale
@@ -117,6 +119,7 @@ shot 12-done-card
 wait 12
 shot 12-done-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished
