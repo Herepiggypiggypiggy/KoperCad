@@ -1,0 +1,35 @@
+@title A PLC card can be marked as a safety card and the I/O list says so
+@area PLC
+@sizes 1366x768 1920x1080
+click_text "New project"
+wait 20
+key ctrl+k
+text "add card DI16 DQ8"
+wait 5
+key Enter
+wait 20
+expect "Added card"
+key ctrl+k
+wait 4
+text plc overview
+wait 6
+key Enter
+wait 20
+click_text "-A1  DI16 DQ8"
+wait 10
+shot card-open
+click_text "Safety card -A1"
+wait 15
+shot marked
+check_layout
+key Escape
+wait 5
+key ctrl+k
+wait 4
+text I/O list
+wait 6
+shot palette
+key Enter
+wait 20
+shot io-list
+check_layout
