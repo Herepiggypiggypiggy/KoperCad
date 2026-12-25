@@ -163,6 +163,7 @@ fn zoom_to_selection_fills_the_view_with_the_selected_part() {
     assert!(zoom(&mut d) > before, "{} -> {}", before, zoom(&mut d));
 }
 
+#[test]
 fn shift_on_the_drop_keeps_the_paste_on_the_pointer() {
     let (_dir, mut d) = drive();
     let a = d.place("mcb3", 80.0, 48.0);
