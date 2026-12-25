@@ -175,6 +175,15 @@ pub fn export(project: &Project, id: &str) -> Exported {
             _ => None,
         };
         card_tags.insert(d.id, d.tag.to_string());
+        // A card of a named station keeps its addresses: they need not start at zero there.
+        let start = |space| match d.properties.get(novo_plc::card::start_key(space)) {
+            Some(Value::Int(i)) if !station.is_empty() => u32::try_from(*i).ok(),
+            _ => None,
+        };
+        let (start_input, start_output) = (
+            start(novo_plc::Space::Input),
+            start(novo_plc::Space::Output),
+        );
         card_specs.push(CardSpec {
             tag: d.tag.to_string(),
             description: d.description.clone(),
@@ -188,6 +197,8 @@ pub fn export(project: &Project, id: &str) -> Exported {
                 .unwrap_or(0.0),
             station,
             slot,
+            start_input,
+            start_output,
         });
     }
 
@@ -286,6 +297,10 @@ pub fn export(project: &Project, id: &str) -> Exported {
                             Rotation::R90 => 90,
                             Rotation::R180 => 180,
                             Rotation::R270 => 270,
+                        },
+                        signal: match s.properties.get(novo_plc::card::SIGNAL) {
+                            Some(Value::Text(t)) => t.clone(),
+                            _ => String::new(),
                         },
                     });
                 }
