@@ -1595,6 +1595,27 @@ fn a_finger_taps_a_symbol_down_and_drags_it() {
 }
 
 #[test]
+fn a_finger_drag_from_pin_to_pin_draws_a_wire() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    finger_drag(&mut h, (60.0, 60.0), (60.0, 60.0));
+    finger_drag(&mut h, (120.0, 60.0), (120.0, 60.0));
+    h.view.editor.leave_tool();
+    let origins: Vec<Point> = h
+        .doc
+        .project()
+        .symbols()
+        .map(|s| s.placement.origin)
+        .collect();
+    assert_eq!(origins.len(), 2);
+    let a = pin_at(&h.doc, origins[0], "A2");
+    let b = pin_at(&h.doc, origins[1], "A2");
+    finger_drag(&mut h, (a.x, a.y), (b.x, b.y));
+    assert_eq!(h.doc.project().wires().count(), 1);
+}
+
+#[test]
 fn a_drawing_given_the_keys_takes_w_without_a_click_or_the_pointer() {
     let mut h = Harness::new();
     h.view.grab_keys();
