@@ -524,6 +524,13 @@ fn header(ui: &mut egui::Ui, sheet: &CalcSheet, to_inputs: &mut bool, copy: &mut
         if ui.button("Copy as text").clicked() {
             *copy = Some(sheet_text(sheet));
         }
+        if ui
+            .button("Copy calculation report")
+            .on_hover_text("Every input, formula and result of every circuit, as Markdown")
+            .clicked()
+        {
+            *copy = Some(novo_checks::calc_report::calculation_report(sheet));
+        }
     });
     if sheet.planning_values {
         ui.colored_label(crate::theme::ui_palette().warning, PLANNING_NOTE);
@@ -1059,6 +1066,7 @@ mod tests {
             report: None,
             smallest_section_mm2: None,
             decided_by: None,
+            design: None,
             section_mm2: None,
         }
     }

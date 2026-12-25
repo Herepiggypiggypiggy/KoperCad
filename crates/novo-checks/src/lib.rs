@@ -128,6 +128,7 @@ pub mod calc;
 pub mod calc_basis;
 mod calc_checks;
 pub mod calc_plan;
+pub mod calc_report;
 pub mod calc_view;
 mod checks;
 mod circuit_walk;
