@@ -422,7 +422,10 @@ impl NovoApp {
             .collect();
         problems.sort_by_key(|(_, p)| severity_rank(p.severity));
         let all = problems.len();
-        if all >= problem_groups::TOOLS_FROM || !self.wb.issue_ui.search.is_empty() {
+        if all >= problem_groups::TOOLS_FROM
+            || !self.wb.issue_ui.search.is_empty()
+            || self.wb.issue_ui.this_page
+        {
             self.problem_tools(ui);
         }
         if all >= problem_groups::TOOLS_FROM {
@@ -430,6 +433,11 @@ impl NovoApp {
         }
         let search = self.wb.issue_ui.search.clone();
         problems.retain(|(_, p)| problem_groups::matches(p, &search));
+        let this_page = self.wb.issue_ui.this_page;
+        if this_page {
+            let page = self.current_page();
+            problems.retain(|(_, p)| problem_groups::on_page(p, page));
+        }
         let grouped = self.group_problems(problems);
         let headings: Vec<String> = grouped.iter().map(|r| r.0.clone()).collect();
         let problems: Vec<(usize, Problem)> = grouped.into_iter().map(|(_, i, p)| (i, p)).collect();
@@ -467,12 +475,20 @@ impl NovoApp {
             .cloned()
             .collect();
         layout_rows.sort_by_key(|f| f.severity.rank());
+        // The plate's flags are on no drawing page.
+        if this_page {
+            layout_rows.clear();
+        }
         let mut locate = None;
         self.waive_form(ui);
         let mut toggle = None;
         if problems.is_empty() && layout_rows.is_empty() {
             ui.weak(if all > 0 {
-                "None match the search."
+                if this_page && search.is_empty() {
+                    "None on this page."
+                } else {
+                    "None match the search."
+                }
             } else if summary.errors + summary.warnings + summary.infos == 0 {
                 "No issues"
             } else {
@@ -844,6 +860,8 @@ impl NovoApp {
                         ui.selectable_value(&mut self.wb.issue_ui.group, by, by.label());
                     }
                 });
+            ui.checkbox(&mut self.wb.issue_ui.this_page, "This page")
+                .on_hover_text("Only the problems of the page on screen");
             let shown_for = std::time::Duration::from_secs(3);
             let just = self
                 .wb

@@ -1032,7 +1032,8 @@ fn table_fields(ui: &mut egui::Ui, spec: &mut TableSpec) {
 }
 
 fn preview(ui: &mut egui::Ui, st: &mut DesignerState, rendered: &Rendered) {
-    ui.horizontal(|ui| {
+    // Wrapped: in a narrow window the tickbox went past the edge (B7-91).
+    ui.horizontal_wrapped(|ui| {
         ui.strong("Preview");
         let pages = rendered.pages.len().max(1);
         if ui

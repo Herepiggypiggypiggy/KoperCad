@@ -33,6 +33,8 @@ pub(crate) struct IssueState {
     pub(in crate::app) plate_only: Option<Vec<novo_flags::FlagId>>,
     /// The search typed above the list, how it is grouped, and the headings folded away.
     pub(in crate::app) search: String,
+    /// Only the problems of the page on screen.
+    pub(in crate::app) this_page: bool,
     pub(in crate::app) group: crate::app::problem_groups::GroupBy,
     pub(in crate::app) folded: std::collections::HashSet<String>,
     /// Heights the Issues rows measured, by message, and the list width they
@@ -70,6 +72,7 @@ impl Default for IssueState {
             filter: [true; 3],
             plate_only: None,
             search: String::new(),
+            this_page: false,
             group: Default::default(),
             folded: Default::default(),
             row_heights: std::collections::HashMap::new(),
