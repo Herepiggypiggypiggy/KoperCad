@@ -1,0 +1,2234 @@
+# ABB AF contactors. Read from the maker's publications.
+format = 1
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL137001R4110"
+type_number = "AF09-30-10-41"
+description = "AF contactor AF09, 3-pole, AC-3 9 A, coil 24-60 V AC, 1 NO"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af09", "4 kw", "24-60v"]
+data = { rated_current_a = 25, ac3_current_a = 9, rated_power_kw = 4, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL137001R4101"
+type_number = "AF09-30-01-41"
+description = "AF contactor AF09, 3-pole, AC-3 9 A, coil 24-60 V AC, 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af09", "4 kw", "24-60v"]
+data = { rated_current_a = 25, ac3_current_a = 9, rated_power_kw = 4, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL137001R1210"
+type_number = "AF09-30-10-12"
+description = "AF contactor AF09, 3-pole, AC-3 9 A, coil 48-130 V AC/DC, 1 NO"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af09", "4 kw", "48-130v"]
+data = { rated_current_a = 25, ac3_current_a = 9, rated_power_kw = 4, poles = 3, coil_voltage_v = 110, power_loss_w = 0.3 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated", power_loss_w = "estimated", connection_data = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). Connection data read from the ABB technical datasheet, page 5: https://library.e.abb.com/public/e9e16115249c6c27c12578610033fd77/1SBC101401D0201.pdf power_loss_w is estimated as three times the stated AC-3 dissipation per pole, coil not included. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "A1"
+wire_mm2 = [0.75, 2.5]
+torque_nm = [1.2, 1.2]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "A2"
+wire_mm2 = [0.75, 2.5]
+torque_nm = [1.2, 1.2]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL137001R1201"
+type_number = "AF09-30-01-12"
+description = "AF contactor AF09, 3-pole, AC-3 9 A, coil 48-130 V AC/DC, 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af09", "4 kw", "48-130v"]
+data = { rated_current_a = 25, ac3_current_a = 9, rated_power_kw = 4, poles = 3, coil_voltage_v = 110, power_loss_w = 0.3 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated", power_loss_w = "estimated", connection_data = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). Connection data read from the ABB technical datasheet, page 5: https://library.e.abb.com/public/084359a07eda807bc12578610035133d/1SBC101402D0201.pdf power_loss_w is estimated as three times the stated AC-3 dissipation per pole, coil not included. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "A1"
+wire_mm2 = [0.75, 2.5]
+torque_nm = [1.2, 1.2]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "A2"
+wire_mm2 = [0.75, 2.5]
+torque_nm = [1.2, 1.2]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL137001R1310"
+type_number = "AF09-30-10-13"
+description = "AF contactor AF09, 3-pole, AC-3 9 A, coil 100-250 V AC/DC, 1 NO"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af09", "4 kw", "100-250v"]
+data = { rated_current_a = 25, ac3_current_a = 9, rated_power_kw = 4, poles = 3, coil_voltage_v = 230, power_loss_w = 0.3 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated", power_loss_w = "estimated", connection_data = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). Connection data read from the ABB technical datasheet, page 5: https://library.e.abb.com/public/e9e16115249c6c27c12578610033fd77/1SBC101401D0201.pdf power_loss_w is estimated as three times the stated AC-3 dissipation per pole, coil not included. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "A1"
+wire_mm2 = [0.75, 2.5]
+torque_nm = [1.2, 1.2]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "A2"
+wire_mm2 = [0.75, 2.5]
+torque_nm = [1.2, 1.2]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL137001R1301"
+type_number = "AF09-30-01-13"
+description = "AF contactor AF09, 3-pole, AC-3 9 A, coil 100-250 V AC/DC, 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af09", "4 kw", "100-250v"]
+data = { rated_current_a = 25, ac3_current_a = 9, rated_power_kw = 4, poles = 3, coil_voltage_v = 230, power_loss_w = 0.3 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated", power_loss_w = "estimated", connection_data = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). Connection data read from the ABB technical datasheet, page 5: https://library.e.abb.com/public/084359a07eda807bc12578610035133d/1SBC101402D0201.pdf power_loss_w is estimated as three times the stated AC-3 dissipation per pole, coil not included. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "A1"
+wire_mm2 = [0.75, 2.5]
+torque_nm = [1.2, 1.2]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "A2"
+wire_mm2 = [0.75, 2.5]
+torque_nm = [1.2, 1.2]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL137001R1410"
+type_number = "AF09-30-10-14"
+description = "AF contactor AF09, 3-pole, AC-3 9 A, coil 250-500 V AC/DC, 1 NO"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af09", "4 kw", "250-500v"]
+data = { rated_current_a = 25, ac3_current_a = 9, rated_power_kw = 4, poles = 3, coil_voltage_v = 400, power_loss_w = 0.3 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated", power_loss_w = "estimated", connection_data = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). Connection data read from the ABB technical datasheet, page 5: https://library.e.abb.com/public/e9e16115249c6c27c12578610033fd77/1SBC101401D0201.pdf power_loss_w is estimated as three times the stated AC-3 dissipation per pole, coil not included. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "A1"
+wire_mm2 = [0.75, 2.5]
+torque_nm = [1.2, 1.2]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "A2"
+wire_mm2 = [0.75, 2.5]
+torque_nm = [1.2, 1.2]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL137001R1401"
+type_number = "AF09-30-01-14"
+description = "AF contactor AF09, 3-pole, AC-3 9 A, coil 250-500 V AC/DC, 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af09", "4 kw", "250-500v"]
+data = { rated_current_a = 25, ac3_current_a = 9, rated_power_kw = 4, poles = 3, coil_voltage_v = 400, power_loss_w = 0.3 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated", power_loss_w = "estimated", connection_data = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). Connection data read from the ABB technical datasheet, page 5: https://library.e.abb.com/public/084359a07eda807bc12578610035133d/1SBC101402D0201.pdf power_loss_w is estimated as three times the stated AC-3 dissipation per pole, coil not included. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "A1"
+wire_mm2 = [0.75, 2.5]
+torque_nm = [1.2, 1.2]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "A2"
+wire_mm2 = [0.75, 2.5]
+torque_nm = [1.2, 1.2]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [0.75, 6.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL157001R4110"
+type_number = "AF12-30-10-41"
+description = "AF contactor AF12, 3-pole, AC-3 12 A, coil 24-60 V AC, 1 NO"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af12", "5.5 kw", "24-60v"]
+data = { rated_current_a = 28, ac3_current_a = 12, rated_power_kw = 5.5, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL157001R4101"
+type_number = "AF12-30-01-41"
+description = "AF contactor AF12, 3-pole, AC-3 12 A, coil 24-60 V AC, 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af12", "5.5 kw", "24-60v"]
+data = { rated_current_a = 28, ac3_current_a = 12, rated_power_kw = 5.5, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL157001R1210"
+type_number = "AF12-30-10-12"
+description = "AF contactor AF12, 3-pole, AC-3 12 A, coil 48-130 V AC/DC, 1 NO"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af12", "5.5 kw", "48-130v"]
+data = { rated_current_a = 28, ac3_current_a = 12, rated_power_kw = 5.5, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL157001R1201"
+type_number = "AF12-30-01-12"
+description = "AF contactor AF12, 3-pole, AC-3 12 A, coil 48-130 V AC/DC, 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af12", "5.5 kw", "48-130v"]
+data = { rated_current_a = 28, ac3_current_a = 12, rated_power_kw = 5.5, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL157001R1310"
+type_number = "AF12-30-10-13"
+description = "AF contactor AF12, 3-pole, AC-3 12 A, coil 100-250 V AC/DC, 1 NO"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af12", "5.5 kw", "100-250v"]
+data = { rated_current_a = 28, ac3_current_a = 12, rated_power_kw = 5.5, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL157001R1301"
+type_number = "AF12-30-01-13"
+description = "AF contactor AF12, 3-pole, AC-3 12 A, coil 100-250 V AC/DC, 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af12", "5.5 kw", "100-250v"]
+data = { rated_current_a = 28, ac3_current_a = 12, rated_power_kw = 5.5, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL157001R1410"
+type_number = "AF12-30-10-14"
+description = "AF contactor AF12, 3-pole, AC-3 12 A, coil 250-500 V AC/DC, 1 NO"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af12", "5.5 kw", "250-500v"]
+data = { rated_current_a = 28, ac3_current_a = 12, rated_power_kw = 5.5, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL157001R1401"
+type_number = "AF12-30-01-14"
+description = "AF contactor AF12, 3-pole, AC-3 12 A, coil 250-500 V AC/DC, 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af12", "5.5 kw", "250-500v"]
+data = { rated_current_a = 28, ac3_current_a = 12, rated_power_kw = 5.5, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL177001R4110"
+type_number = "AF16-30-10-41"
+description = "AF contactor AF16, 3-pole, AC-3 18 A, coil 24-60 V AC, 1 NO"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af16", "7.5 kw", "24-60v"]
+data = { rated_current_a = 30, ac3_current_a = 18, rated_power_kw = 7.5, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL177001R4101"
+type_number = "AF16-30-01-41"
+description = "AF contactor AF16, 3-pole, AC-3 18 A, coil 24-60 V AC, 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af16", "7.5 kw", "24-60v"]
+data = { rated_current_a = 30, ac3_current_a = 18, rated_power_kw = 7.5, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL177001R1210"
+type_number = "AF16-30-10-12"
+description = "AF contactor AF16, 3-pole, AC-3 18 A, coil 48-130 V AC/DC, 1 NO"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af16", "7.5 kw", "48-130v"]
+data = { rated_current_a = 30, ac3_current_a = 18, rated_power_kw = 7.5, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL177001R1201"
+type_number = "AF16-30-01-12"
+description = "AF contactor AF16, 3-pole, AC-3 18 A, coil 48-130 V AC/DC, 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af16", "7.5 kw", "48-130v"]
+data = { rated_current_a = 30, ac3_current_a = 18, rated_power_kw = 7.5, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL177001R1310"
+type_number = "AF16-30-10-13"
+description = "AF contactor AF16, 3-pole, AC-3 18 A, coil 100-250 V AC/DC, 1 NO"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af16", "7.5 kw", "100-250v"]
+data = { rated_current_a = 30, ac3_current_a = 18, rated_power_kw = 7.5, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL177001R1301"
+type_number = "AF16-30-01-13"
+description = "AF contactor AF16, 3-pole, AC-3 18 A, coil 100-250 V AC/DC, 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af16", "7.5 kw", "100-250v"]
+data = { rated_current_a = 30, ac3_current_a = 18, rated_power_kw = 7.5, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL177001R1410"
+type_number = "AF16-30-10-14"
+description = "AF contactor AF16, 3-pole, AC-3 18 A, coil 250-500 V AC/DC, 1 NO"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af16", "7.5 kw", "250-500v"]
+data = { rated_current_a = 30, ac3_current_a = 18, rated_power_kw = 7.5, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL177001R1401"
+type_number = "AF16-30-01-14"
+description = "AF contactor AF16, 3-pole, AC-3 18 A, coil 250-500 V AC/DC, 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af16", "7.5 kw", "250-500v"]
+data = { rated_current_a = 30, ac3_current_a = 18, rated_power_kw = 7.5, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL237001R4100"
+type_number = "AF26-30-00-41"
+description = "AF contactor AF26, 3-pole, AC-3 26 A, coil 24-60 V AC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af26", "11 kw", "24-60v"]
+data = { rated_current_a = 45, ac3_current_a = 26, rated_power_kw = 11, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL237001R1200"
+type_number = "AF26-30-00-12"
+description = "AF contactor AF26, 3-pole, AC-3 26 A, coil 48-130 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af26", "11 kw", "48-130v"]
+data = { rated_current_a = 45, ac3_current_a = 26, rated_power_kw = 11, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL237001R1300"
+type_number = "AF26-30-00-13"
+description = "AF contactor AF26, 3-pole, AC-3 26 A, coil 100-250 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af26", "11 kw", "100-250v"]
+data = { rated_current_a = 45, ac3_current_a = 26, rated_power_kw = 11, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL237001R1400"
+type_number = "AF26-30-00-14"
+description = "AF contactor AF26, 3-pole, AC-3 26 A, coil 250-500 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af26", "11 kw", "250-500v"]
+data = { rated_current_a = 45, ac3_current_a = 26, rated_power_kw = 11, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL277001R4100"
+type_number = "AF30-30-00-41"
+description = "AF contactor AF30, 3-pole, AC-3 32 A, coil 24-60 V AC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af30", "15 kw", "24-60v"]
+data = { rated_current_a = 50, ac3_current_a = 32, rated_power_kw = 15, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL277001R1200"
+type_number = "AF30-30-00-12"
+description = "AF contactor AF30, 3-pole, AC-3 32 A, coil 48-130 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af30", "15 kw", "48-130v"]
+data = { rated_current_a = 50, ac3_current_a = 32, rated_power_kw = 15, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL277001R1300"
+type_number = "AF30-30-00-13"
+description = "AF contactor AF30, 3-pole, AC-3 32 A, coil 100-250 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af30", "15 kw", "100-250v"]
+data = { rated_current_a = 50, ac3_current_a = 32, rated_power_kw = 15, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL277001R1400"
+type_number = "AF30-30-00-14"
+description = "AF contactor AF30, 3-pole, AC-3 32 A, coil 250-500 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af30", "15 kw", "250-500v"]
+data = { rated_current_a = 50, ac3_current_a = 32, rated_power_kw = 15, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL297001R4100"
+type_number = "AF38-30-00-41"
+description = "AF contactor AF38, 3-pole, AC-3 38 A, coil 24-60 V AC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af38", "18.5 kw", "24-60v"]
+data = { rated_current_a = 50, ac3_current_a = 38, rated_power_kw = 18.5, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL297001R1200"
+type_number = "AF38-30-00-12"
+description = "AF contactor AF38, 3-pole, AC-3 38 A, coil 48-130 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af38", "18.5 kw", "48-130v"]
+data = { rated_current_a = 50, ac3_current_a = 38, rated_power_kw = 18.5, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL297001R1300"
+type_number = "AF38-30-00-13"
+description = "AF contactor AF38, 3-pole, AC-3 38 A, coil 100-250 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af38", "18.5 kw", "100-250v"]
+data = { rated_current_a = 50, ac3_current_a = 38, rated_power_kw = 18.5, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL297001R1400"
+type_number = "AF38-30-00-14"
+description = "AF contactor AF38, 3-pole, AC-3 38 A, coil 250-500 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af38", "18.5 kw", "250-500v"]
+data = { rated_current_a = 50, ac3_current_a = 38, rated_power_kw = 18.5, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL136001R2010"
+type_number = "AF09Z-30-10-20"
+description = "AF contactor AF09, 3-pole, AC-3 9 A, coil 12-20 V DC, 1 NO, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af09", "4 kw", "12-20v"]
+data = { rated_current_a = 25, ac3_current_a = 9, rated_power_kw = 4, poles = 3, coil_voltage_v = 12 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL136001R2001"
+type_number = "AF09Z-30-01-20"
+description = "AF contactor AF09, 3-pole, AC-3 9 A, coil 12-20 V DC, 1 NC, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af09", "4 kw", "12-20v"]
+data = { rated_current_a = 25, ac3_current_a = 9, rated_power_kw = 4, poles = 3, coil_voltage_v = 12 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL136001R2110"
+type_number = "AF09Z-30-10-21"
+description = "AF contactor AF09, 3-pole, AC-3 9 A, coil 24-60 V AC/DC, 1 NO, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af09", "4 kw", "24-60v"]
+data = { rated_current_a = 25, ac3_current_a = 9, rated_power_kw = 4, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL136001R2101"
+type_number = "AF09Z-30-01-21"
+description = "AF contactor AF09, 3-pole, AC-3 9 A, coil 24-60 V AC/DC, 1 NC, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af09", "4 kw", "24-60v"]
+data = { rated_current_a = 25, ac3_current_a = 9, rated_power_kw = 4, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL136001R2210"
+type_number = "AF09Z-30-10-22"
+description = "AF contactor AF09, 3-pole, AC-3 9 A, coil 48-130 V AC/DC, 1 NO, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af09", "4 kw", "48-130v"]
+data = { rated_current_a = 25, ac3_current_a = 9, rated_power_kw = 4, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL136001R2201"
+type_number = "AF09Z-30-01-22"
+description = "AF contactor AF09, 3-pole, AC-3 9 A, coil 48-130 V AC/DC, 1 NC, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af09", "4 kw", "48-130v"]
+data = { rated_current_a = 25, ac3_current_a = 9, rated_power_kw = 4, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL136001R2310"
+type_number = "AF09Z-30-10-23"
+description = "AF contactor AF09, 3-pole, AC-3 9 A, coil 100-250 V AC/DC, 1 NO, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af09", "4 kw", "100-250v"]
+data = { rated_current_a = 25, ac3_current_a = 9, rated_power_kw = 4, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL136001R2301"
+type_number = "AF09Z-30-01-23"
+description = "AF contactor AF09, 3-pole, AC-3 9 A, coil 100-250 V AC/DC, 1 NC, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af09", "4 kw", "100-250v"]
+data = { rated_current_a = 25, ac3_current_a = 9, rated_power_kw = 4, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL156001R2010"
+type_number = "AF12Z-30-10-20"
+description = "AF contactor AF12, 3-pole, AC-3 12 A, coil 12-20 V DC, 1 NO, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af12", "5.5 kw", "12-20v"]
+data = { rated_current_a = 28, ac3_current_a = 12, rated_power_kw = 5.5, poles = 3, coil_voltage_v = 12 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL156001R2001"
+type_number = "AF12Z-30-01-20"
+description = "AF contactor AF12, 3-pole, AC-3 12 A, coil 12-20 V DC, 1 NC, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af12", "5.5 kw", "12-20v"]
+data = { rated_current_a = 28, ac3_current_a = 12, rated_power_kw = 5.5, poles = 3, coil_voltage_v = 12 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL156001R2110"
+type_number = "AF12Z-30-10-21"
+description = "AF contactor AF12, 3-pole, AC-3 12 A, coil 24-60 V AC/DC, 1 NO, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af12", "5.5 kw", "24-60v"]
+data = { rated_current_a = 28, ac3_current_a = 12, rated_power_kw = 5.5, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL156001R2101"
+type_number = "AF12Z-30-01-21"
+description = "AF contactor AF12, 3-pole, AC-3 12 A, coil 24-60 V AC/DC, 1 NC, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af12", "5.5 kw", "24-60v"]
+data = { rated_current_a = 28, ac3_current_a = 12, rated_power_kw = 5.5, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL156001R2210"
+type_number = "AF12Z-30-10-22"
+description = "AF contactor AF12, 3-pole, AC-3 12 A, coil 48-130 V AC/DC, 1 NO, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af12", "5.5 kw", "48-130v"]
+data = { rated_current_a = 28, ac3_current_a = 12, rated_power_kw = 5.5, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL156001R2201"
+type_number = "AF12Z-30-01-22"
+description = "AF contactor AF12, 3-pole, AC-3 12 A, coil 48-130 V AC/DC, 1 NC, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af12", "5.5 kw", "48-130v"]
+data = { rated_current_a = 28, ac3_current_a = 12, rated_power_kw = 5.5, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL156001R2310"
+type_number = "AF12Z-30-10-23"
+description = "AF contactor AF12, 3-pole, AC-3 12 A, coil 100-250 V AC/DC, 1 NO, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af12", "5.5 kw", "100-250v"]
+data = { rated_current_a = 28, ac3_current_a = 12, rated_power_kw = 5.5, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL156001R2301"
+type_number = "AF12Z-30-01-23"
+description = "AF contactor AF12, 3-pole, AC-3 12 A, coil 100-250 V AC/DC, 1 NC, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af12", "5.5 kw", "100-250v"]
+data = { rated_current_a = 28, ac3_current_a = 12, rated_power_kw = 5.5, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL176001R2010"
+type_number = "AF16Z-30-10-20"
+description = "AF contactor AF16, 3-pole, AC-3 18 A, coil 12-20 V DC, 1 NO, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af16", "7.5 kw", "12-20v"]
+data = { rated_current_a = 30, ac3_current_a = 18, rated_power_kw = 7.5, poles = 3, coil_voltage_v = 12 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL176001R2001"
+type_number = "AF16Z-30-01-20"
+description = "AF contactor AF16, 3-pole, AC-3 18 A, coil 12-20 V DC, 1 NC, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af16", "7.5 kw", "12-20v"]
+data = { rated_current_a = 30, ac3_current_a = 18, rated_power_kw = 7.5, poles = 3, coil_voltage_v = 12 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL176001R2110"
+type_number = "AF16Z-30-10-21"
+description = "AF contactor AF16, 3-pole, AC-3 18 A, coil 24-60 V AC/DC, 1 NO, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af16", "7.5 kw", "24-60v"]
+data = { rated_current_a = 30, ac3_current_a = 18, rated_power_kw = 7.5, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL176001R2101"
+type_number = "AF16Z-30-01-21"
+description = "AF contactor AF16, 3-pole, AC-3 18 A, coil 24-60 V AC/DC, 1 NC, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af16", "7.5 kw", "24-60v"]
+data = { rated_current_a = 30, ac3_current_a = 18, rated_power_kw = 7.5, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL176001R2210"
+type_number = "AF16Z-30-10-22"
+description = "AF contactor AF16, 3-pole, AC-3 18 A, coil 48-130 V AC/DC, 1 NO, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af16", "7.5 kw", "48-130v"]
+data = { rated_current_a = 30, ac3_current_a = 18, rated_power_kw = 7.5, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL176001R2201"
+type_number = "AF16Z-30-01-22"
+description = "AF contactor AF16, 3-pole, AC-3 18 A, coil 48-130 V AC/DC, 1 NC, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af16", "7.5 kw", "48-130v"]
+data = { rated_current_a = 30, ac3_current_a = 18, rated_power_kw = 7.5, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL176001R2310"
+type_number = "AF16Z-30-10-23"
+description = "AF contactor AF16, 3-pole, AC-3 18 A, coil 100-250 V AC/DC, 1 NO, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af16", "7.5 kw", "100-250v"]
+data = { rated_current_a = 30, ac3_current_a = 18, rated_power_kw = 7.5, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL176001R2301"
+type_number = "AF16Z-30-01-23"
+description = "AF contactor AF16, 3-pole, AC-3 18 A, coil 100-250 V AC/DC, 1 NC, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af16", "7.5 kw", "100-250v"]
+data = { rated_current_a = 30, ac3_current_a = 18, rated_power_kw = 7.5, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL236001R2000"
+type_number = "AF26Z-30-00-20"
+description = "AF contactor AF26, 3-pole, AC-3 26 A, coil 12-20 V DC, no built-in auxiliary, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af26", "11 kw", "12-20v"]
+data = { rated_current_a = 45, ac3_current_a = 26, rated_power_kw = 11, poles = 3, coil_voltage_v = 12 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL236001R2100"
+type_number = "AF26Z-30-00-21"
+description = "AF contactor AF26, 3-pole, AC-3 26 A, coil 24-60 V AC/DC, no built-in auxiliary, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af26", "11 kw", "24-60v"]
+data = { rated_current_a = 45, ac3_current_a = 26, rated_power_kw = 11, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL236001R2200"
+type_number = "AF26Z-30-00-22"
+description = "AF contactor AF26, 3-pole, AC-3 26 A, coil 48-130 V AC/DC, no built-in auxiliary, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af26", "11 kw", "48-130v"]
+data = { rated_current_a = 45, ac3_current_a = 26, rated_power_kw = 11, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL236001R2300"
+type_number = "AF26Z-30-00-23"
+description = "AF contactor AF26, 3-pole, AC-3 26 A, coil 100-250 V AC/DC, no built-in auxiliary, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af26", "11 kw", "100-250v"]
+data = { rated_current_a = 45, ac3_current_a = 26, rated_power_kw = 11, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL276001R2000"
+type_number = "AF30Z-30-00-20"
+description = "AF contactor AF30, 3-pole, AC-3 32 A, coil 12-20 V DC, no built-in auxiliary, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af30", "15 kw", "12-20v"]
+data = { rated_current_a = 50, ac3_current_a = 32, rated_power_kw = 15, poles = 3, coil_voltage_v = 12 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL276001R2100"
+type_number = "AF30Z-30-00-21"
+description = "AF contactor AF30, 3-pole, AC-3 32 A, coil 24-60 V AC/DC, no built-in auxiliary, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af30", "15 kw", "24-60v"]
+data = { rated_current_a = 50, ac3_current_a = 32, rated_power_kw = 15, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL276001R2200"
+type_number = "AF30Z-30-00-22"
+description = "AF contactor AF30, 3-pole, AC-3 32 A, coil 48-130 V AC/DC, no built-in auxiliary, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af30", "15 kw", "48-130v"]
+data = { rated_current_a = 50, ac3_current_a = 32, rated_power_kw = 15, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL276001R2300"
+type_number = "AF30Z-30-00-23"
+description = "AF contactor AF30, 3-pole, AC-3 32 A, coil 100-250 V AC/DC, no built-in auxiliary, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af30", "15 kw", "100-250v"]
+data = { rated_current_a = 50, ac3_current_a = 32, rated_power_kw = 15, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL296001R2000"
+type_number = "AF38Z-30-00-20"
+description = "AF contactor AF38, 3-pole, AC-3 38 A, coil 12-20 V DC, no built-in auxiliary, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af38", "18.5 kw", "12-20v"]
+data = { rated_current_a = 50, ac3_current_a = 38, rated_power_kw = 18.5, poles = 3, coil_voltage_v = 12 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL296001R2100"
+type_number = "AF38Z-30-00-21"
+description = "AF contactor AF38, 3-pole, AC-3 38 A, coil 24-60 V AC/DC, no built-in auxiliary, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af38", "18.5 kw", "24-60v"]
+data = { rated_current_a = 50, ac3_current_a = 38, rated_power_kw = 18.5, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL296001R2200"
+type_number = "AF38Z-30-00-22"
+description = "AF contactor AF38, 3-pole, AC-3 38 A, coil 48-130 V AC/DC, no built-in auxiliary, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af38", "18.5 kw", "48-130v"]
+data = { rated_current_a = 50, ac3_current_a = 38, rated_power_kw = 18.5, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL296001R2300"
+type_number = "AF38Z-30-00-23"
+description = "AF contactor AF38, 3-pole, AC-3 38 A, coil 100-250 V AC/DC, no built-in auxiliary, low consumption coil"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af38", "18.5 kw", "100-250v"]
+data = { rated_current_a = 50, ac3_current_a = 38, rated_power_kw = 18.5, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL347001R4100"
+type_number = "AF40-30-00-41"
+description = "AF contactor AF40, 3-pole, AC-3 40 A, coil 24-60 V AC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af40", "18.5 kw", "24-60v"]
+data = { rated_current_a = 70, ac3_current_a = 40, rated_power_kw = 18.5, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL347001R1100"
+type_number = "AF40-30-00-11"
+description = "AF contactor AF40, 3-pole, AC-3 40 A, coil 24-60 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af40", "18.5 kw", "24-60v"]
+data = { rated_current_a = 70, ac3_current_a = 40, rated_power_kw = 18.5, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL347001R1200"
+type_number = "AF40-30-00-12"
+description = "AF contactor AF40, 3-pole, AC-3 40 A, coil 48-130 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af40", "18.5 kw", "48-130v"]
+data = { rated_current_a = 70, ac3_current_a = 40, rated_power_kw = 18.5, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL347001R1300"
+type_number = "AF40-30-00-13"
+description = "AF contactor AF40, 3-pole, AC-3 40 A, coil 100-250 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af40", "18.5 kw", "100-250v"]
+data = { rated_current_a = 70, ac3_current_a = 40, rated_power_kw = 18.5, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL347001R1400"
+type_number = "AF40-30-00-14"
+description = "AF contactor AF40, 3-pole, AC-3 40 A, coil 250-500 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af40", "18.5 kw", "250-500v"]
+data = { rated_current_a = 70, ac3_current_a = 40, rated_power_kw = 18.5, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL367001R4100"
+type_number = "AF52-30-00-41"
+description = "AF contactor AF52, 3-pole, AC-3 53 A, coil 24-60 V AC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af52", "22 kw", "24-60v"]
+data = { rated_current_a = 100, ac3_current_a = 53, rated_power_kw = 22, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL367001R1100"
+type_number = "AF52-30-00-11"
+description = "AF contactor AF52, 3-pole, AC-3 53 A, coil 24-60 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af52", "22 kw", "24-60v"]
+data = { rated_current_a = 100, ac3_current_a = 53, rated_power_kw = 22, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL367001R1200"
+type_number = "AF52-30-00-12"
+description = "AF contactor AF52, 3-pole, AC-3 53 A, coil 48-130 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af52", "22 kw", "48-130v"]
+data = { rated_current_a = 100, ac3_current_a = 53, rated_power_kw = 22, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL367001R1300"
+type_number = "AF52-30-00-13"
+description = "AF contactor AF52, 3-pole, AC-3 53 A, coil 100-250 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af52", "22 kw", "100-250v"]
+data = { rated_current_a = 100, ac3_current_a = 53, rated_power_kw = 22, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL367001R1400"
+type_number = "AF52-30-00-14"
+description = "AF contactor AF52, 3-pole, AC-3 53 A, coil 250-500 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af52", "22 kw", "250-500v"]
+data = { rated_current_a = 100, ac3_current_a = 53, rated_power_kw = 22, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL387001R4100"
+type_number = "AF65-30-00-41"
+description = "AF contactor AF65, 3-pole, AC-3 65 A, coil 24-60 V AC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af65", "30 kw", "24-60v"]
+data = { rated_current_a = 105, ac3_current_a = 65, rated_power_kw = 30, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL387001R1100"
+type_number = "AF65-30-00-11"
+description = "AF contactor AF65, 3-pole, AC-3 65 A, coil 24-60 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af65", "30 kw", "24-60v"]
+data = { rated_current_a = 105, ac3_current_a = 65, rated_power_kw = 30, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL387001R1200"
+type_number = "AF65-30-00-12"
+description = "AF contactor AF65, 3-pole, AC-3 65 A, coil 48-130 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af65", "30 kw", "48-130v"]
+data = { rated_current_a = 105, ac3_current_a = 65, rated_power_kw = 30, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL387001R1300"
+type_number = "AF65-30-00-13"
+description = "AF contactor AF65, 3-pole, AC-3 65 A, coil 100-250 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af65", "30 kw", "100-250v"]
+data = { rated_current_a = 105, ac3_current_a = 65, rated_power_kw = 30, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL387001R1400"
+type_number = "AF65-30-00-14"
+description = "AF contactor AF65, 3-pole, AC-3 65 A, coil 250-500 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af65", "30 kw", "250-500v"]
+data = { rated_current_a = 105, ac3_current_a = 65, rated_power_kw = 30, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL397001R4100"
+type_number = "AF80-30-00-41"
+description = "AF contactor AF80, 3-pole, AC-3 80 A, coil 24-60 V AC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af80", "37 kw", "24-60v"]
+data = { rated_current_a = 125, ac3_current_a = 80, rated_power_kw = 37, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL397001R1100"
+type_number = "AF80-30-00-11"
+description = "AF contactor AF80, 3-pole, AC-3 80 A, coil 24-60 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af80", "37 kw", "24-60v"]
+data = { rated_current_a = 125, ac3_current_a = 80, rated_power_kw = 37, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL397001R1200"
+type_number = "AF80-30-00-12"
+description = "AF contactor AF80, 3-pole, AC-3 80 A, coil 48-130 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af80", "37 kw", "48-130v"]
+data = { rated_current_a = 125, ac3_current_a = 80, rated_power_kw = 37, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL397001R1300"
+type_number = "AF80-30-00-13"
+description = "AF contactor AF80, 3-pole, AC-3 80 A, coil 100-250 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af80", "37 kw", "100-250v"]
+data = { rated_current_a = 125, ac3_current_a = 80, rated_power_kw = 37, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL397001R1400"
+type_number = "AF80-30-00-14"
+description = "AF contactor AF80, 3-pole, AC-3 80 A, coil 250-500 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af80", "37 kw", "250-500v"]
+data = { rated_current_a = 125, ac3_current_a = 80, rated_power_kw = 37, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL407001R4100"
+type_number = "AF96-30-00-41"
+description = "AF contactor AF96, 3-pole, AC-3 96 A, coil 24-60 V AC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af96", "45 kw", "24-60v"]
+data = { rated_current_a = 130, ac3_current_a = 96, rated_power_kw = 45, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL407001R1100"
+type_number = "AF96-30-00-11"
+description = "AF contactor AF96, 3-pole, AC-3 96 A, coil 24-60 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af96", "45 kw", "24-60v"]
+data = { rated_current_a = 130, ac3_current_a = 96, rated_power_kw = 45, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL407001R1200"
+type_number = "AF96-30-00-12"
+description = "AF contactor AF96, 3-pole, AC-3 96 A, coil 48-130 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af96", "45 kw", "48-130v"]
+data = { rated_current_a = 130, ac3_current_a = 96, rated_power_kw = 45, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL407001R1300"
+type_number = "AF96-30-00-13"
+description = "AF contactor AF96, 3-pole, AC-3 96 A, coil 100-250 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af96", "45 kw", "100-250v"]
+data = { rated_current_a = 130, ac3_current_a = 96, rated_power_kw = 45, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SBL407001R1400"
+type_number = "AF96-30-00-14"
+description = "AF contactor AF96, 3-pole, AC-3 96 A, coil 250-500 V AC/DC, no built-in auxiliary"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af96", "45 kw", "250-500v"]
+data = { rated_current_a = 130, ac3_current_a = 96, rated_power_kw = 45, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL427001R1111"
+type_number = "AF116-30-11-11"
+description = "AF contactor AF116, 3-pole, AC-3 116 A, coil 24-60 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af116", "55 kw", "24-60v"]
+data = { rated_current_a = 160, ac3_current_a = 116, rated_power_kw = 55, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL427001R1211"
+type_number = "AF116-30-11-12"
+description = "AF contactor AF116, 3-pole, AC-3 116 A, coil 48-130 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af116", "55 kw", "48-130v"]
+data = { rated_current_a = 160, ac3_current_a = 116, rated_power_kw = 55, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL427001R1311"
+type_number = "AF116-30-11-13"
+description = "AF contactor AF116, 3-pole, AC-3 116 A, coil 100-250 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af116", "55 kw", "100-250v"]
+data = { rated_current_a = 160, ac3_current_a = 116, rated_power_kw = 55, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL427001R1411"
+type_number = "AF116-30-11-14"
+description = "AF contactor AF116, 3-pole, AC-3 116 A, coil 250-500 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af116", "55 kw", "250-500v"]
+data = { rated_current_a = 160, ac3_current_a = 116, rated_power_kw = 55, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL447001R1111"
+type_number = "AF140-30-11-11"
+description = "AF contactor AF140, 3-pole, AC-3 140 A, coil 24-60 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af140", "75 kw", "24-60v"]
+data = { rated_current_a = 200, ac3_current_a = 140, rated_power_kw = 75, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL447001R1211"
+type_number = "AF140-30-11-12"
+description = "AF contactor AF140, 3-pole, AC-3 140 A, coil 48-130 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af140", "75 kw", "48-130v"]
+data = { rated_current_a = 200, ac3_current_a = 140, rated_power_kw = 75, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL447001R1311"
+type_number = "AF140-30-11-13"
+description = "AF contactor AF140, 3-pole, AC-3 140 A, coil 100-250 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af140", "75 kw", "100-250v"]
+data = { rated_current_a = 200, ac3_current_a = 140, rated_power_kw = 75, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL447001R1411"
+type_number = "AF140-30-11-14"
+description = "AF contactor AF140, 3-pole, AC-3 140 A, coil 250-500 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af140", "75 kw", "250-500v"]
+data = { rated_current_a = 200, ac3_current_a = 140, rated_power_kw = 75, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL467001R1111"
+type_number = "AF146-30-11-11"
+description = "AF contactor AF146, 3-pole, AC-3 146 A, coil 24-60 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af146", "75 kw", "24-60v"]
+data = { rated_current_a = 225, ac3_current_a = 146, rated_power_kw = 75, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL467001R1211"
+type_number = "AF146-30-11-12"
+description = "AF contactor AF146, 3-pole, AC-3 146 A, coil 48-130 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af146", "75 kw", "48-130v"]
+data = { rated_current_a = 225, ac3_current_a = 146, rated_power_kw = 75, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL467001R1311"
+type_number = "AF146-30-11-13"
+description = "AF contactor AF146, 3-pole, AC-3 146 A, coil 100-250 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af146", "75 kw", "100-250v"]
+data = { rated_current_a = 225, ac3_current_a = 146, rated_power_kw = 75, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL467001R1411"
+type_number = "AF146-30-11-14"
+description = "AF contactor AF146, 3-pole, AC-3 146 A, coil 250-500 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af146", "75 kw", "250-500v"]
+data = { rated_current_a = 225, ac3_current_a = 146, rated_power_kw = 75, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL427002R1111"
+type_number = "AF116-30-11B-11"
+description = "AF contactor AF116, 3-pole, AC-3 116 A, coil 24-60 V AC/DC, 1 NO + 1 NC, bar connections"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af116", "55 kw", "24-60v"]
+data = { rated_current_a = 160, ac3_current_a = 116, rated_power_kw = 55, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL427002R1211"
+type_number = "AF116-30-11B-12"
+description = "AF contactor AF116, 3-pole, AC-3 116 A, coil 48-130 V AC/DC, 1 NO + 1 NC, bar connections"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af116", "55 kw", "48-130v"]
+data = { rated_current_a = 160, ac3_current_a = 116, rated_power_kw = 55, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL427002R1311"
+type_number = "AF116-30-11B-13"
+description = "AF contactor AF116, 3-pole, AC-3 116 A, coil 100-250 V AC/DC, 1 NO + 1 NC, bar connections"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af116", "55 kw", "100-250v"]
+data = { rated_current_a = 160, ac3_current_a = 116, rated_power_kw = 55, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL427002R1411"
+type_number = "AF116-30-11B-14"
+description = "AF contactor AF116, 3-pole, AC-3 116 A, coil 250-500 V AC/DC, 1 NO + 1 NC, bar connections"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af116", "55 kw", "250-500v"]
+data = { rated_current_a = 160, ac3_current_a = 116, rated_power_kw = 55, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL447002R1111"
+type_number = "AF140-30-11B-11"
+description = "AF contactor AF140, 3-pole, AC-3 140 A, coil 24-60 V AC/DC, 1 NO + 1 NC, bar connections"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af140", "75 kw", "24-60v"]
+data = { rated_current_a = 200, ac3_current_a = 140, rated_power_kw = 75, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL447002R1211"
+type_number = "AF140-30-11B-12"
+description = "AF contactor AF140, 3-pole, AC-3 140 A, coil 48-130 V AC/DC, 1 NO + 1 NC, bar connections"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af140", "75 kw", "48-130v"]
+data = { rated_current_a = 200, ac3_current_a = 140, rated_power_kw = 75, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL447002R1311"
+type_number = "AF140-30-11B-13"
+description = "AF contactor AF140, 3-pole, AC-3 140 A, coil 100-250 V AC/DC, 1 NO + 1 NC, bar connections"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af140", "75 kw", "100-250v"]
+data = { rated_current_a = 200, ac3_current_a = 140, rated_power_kw = 75, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL447002R1411"
+type_number = "AF140-30-11B-14"
+description = "AF contactor AF140, 3-pole, AC-3 140 A, coil 250-500 V AC/DC, 1 NO + 1 NC, bar connections"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af140", "75 kw", "250-500v"]
+data = { rated_current_a = 200, ac3_current_a = 140, rated_power_kw = 75, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL467002R1111"
+type_number = "AF146-30-11B-11"
+description = "AF contactor AF146, 3-pole, AC-3 146 A, coil 24-60 V AC/DC, 1 NO + 1 NC, bar connections"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af146", "75 kw", "24-60v"]
+data = { rated_current_a = 225, ac3_current_a = 146, rated_power_kw = 75, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL467002R1211"
+type_number = "AF146-30-11B-12"
+description = "AF contactor AF146, 3-pole, AC-3 146 A, coil 48-130 V AC/DC, 1 NO + 1 NC, bar connections"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af146", "75 kw", "48-130v"]
+data = { rated_current_a = 225, ac3_current_a = 146, rated_power_kw = 75, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL467002R1311"
+type_number = "AF146-30-11B-13"
+description = "AF contactor AF146, 3-pole, AC-3 146 A, coil 100-250 V AC/DC, 1 NO + 1 NC, bar connections"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af146", "75 kw", "100-250v"]
+data = { rated_current_a = 225, ac3_current_a = 146, rated_power_kw = 75, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL467002R1411"
+type_number = "AF146-30-11B-14"
+description = "AF contactor AF146, 3-pole, AC-3 146 A, coil 250-500 V AC/DC, 1 NO + 1 NC, bar connections"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af146", "75 kw", "250-500v"]
+data = { rated_current_a = 225, ac3_current_a = 146, rated_power_kw = 75, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL427001R3311"
+type_number = "AF116-30-11-33"
+description = "AF contactor AF116, 3-pole, AC-3 116 A, coil 100-250 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af116", "55 kw", "100-250v"]
+data = { rated_current_a = 160, ac3_current_a = 116, rated_power_kw = 55, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL427001R3411"
+type_number = "AF116-30-11-34"
+description = "AF contactor AF116, 3-pole, AC-3 116 A, coil 250-500 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af116", "55 kw", "250-500v"]
+data = { rated_current_a = 160, ac3_current_a = 116, rated_power_kw = 55, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL447001R3311"
+type_number = "AF140-30-11-33"
+description = "AF contactor AF140, 3-pole, AC-3 140 A, coil 100-250 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af140", "75 kw", "100-250v"]
+data = { rated_current_a = 200, ac3_current_a = 140, rated_power_kw = 75, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL447001R3411"
+type_number = "AF140-30-11-34"
+description = "AF contactor AF140, 3-pole, AC-3 140 A, coil 250-500 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af140", "75 kw", "250-500v"]
+data = { rated_current_a = 200, ac3_current_a = 140, rated_power_kw = 75, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL467001R3311"
+type_number = "AF146-30-11-33"
+description = "AF contactor AF146, 3-pole, AC-3 146 A, coil 100-250 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af146", "75 kw", "100-250v"]
+data = { rated_current_a = 225, ac3_current_a = 146, rated_power_kw = 75, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL467001R3411"
+type_number = "AF146-30-11-34"
+description = "AF contactor AF146, 3-pole, AC-3 146 A, coil 250-500 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af146", "75 kw", "250-500v"]
+data = { rated_current_a = 225, ac3_current_a = 146, rated_power_kw = 75, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL427002R3311"
+type_number = "AF116-30-11B-33"
+description = "AF contactor AF116, 3-pole, AC-3 116 A, coil 100-250 V AC/DC, 1 NO + 1 NC, bar connections"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af116", "55 kw", "100-250v"]
+data = { rated_current_a = 160, ac3_current_a = 116, rated_power_kw = 55, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL427002R3411"
+type_number = "AF116-30-11B-34"
+description = "AF contactor AF116, 3-pole, AC-3 116 A, coil 250-500 V AC/DC, 1 NO + 1 NC, bar connections"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af116", "55 kw", "250-500v"]
+data = { rated_current_a = 160, ac3_current_a = 116, rated_power_kw = 55, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL447002R3311"
+type_number = "AF140-30-11B-33"
+description = "AF contactor AF140, 3-pole, AC-3 140 A, coil 100-250 V AC/DC, 1 NO + 1 NC, bar connections"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af140", "75 kw", "100-250v"]
+data = { rated_current_a = 200, ac3_current_a = 140, rated_power_kw = 75, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL447002R3411"
+type_number = "AF140-30-11B-34"
+description = "AF contactor AF140, 3-pole, AC-3 140 A, coil 250-500 V AC/DC, 1 NO + 1 NC, bar connections"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af140", "75 kw", "250-500v"]
+data = { rated_current_a = 200, ac3_current_a = 140, rated_power_kw = 75, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL467002R3311"
+type_number = "AF146-30-11B-33"
+description = "AF contactor AF146, 3-pole, AC-3 146 A, coil 100-250 V AC/DC, 1 NO + 1 NC, bar connections"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af146", "75 kw", "100-250v"]
+data = { rated_current_a = 225, ac3_current_a = 146, rated_power_kw = 75, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL487002R1111"
+type_number = "AF190-30-11-11"
+description = "AF contactor AF190, 3-pole, AC-3 190 A, coil 24-60 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af190", "90 kw", "24-60v"]
+data = { rated_current_a = 275, ac3_current_a = 190, rated_power_kw = 90, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL487002R1211"
+type_number = "AF190-30-11-12"
+description = "AF contactor AF190, 3-pole, AC-3 190 A, coil 48-130 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af190", "90 kw", "48-130v"]
+data = { rated_current_a = 275, ac3_current_a = 190, rated_power_kw = 90, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL487002R1311"
+type_number = "AF190-30-11-13"
+description = "AF contactor AF190, 3-pole, AC-3 190 A, coil 100-250 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af190", "90 kw", "100-250v"]
+data = { rated_current_a = 275, ac3_current_a = 190, rated_power_kw = 90, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL487002R1411"
+type_number = "AF190-30-11-14"
+description = "AF contactor AF190, 3-pole, AC-3 190 A, coil 250-500 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af190", "90 kw", "250-500v"]
+data = { rated_current_a = 275, ac3_current_a = 190, rated_power_kw = 90, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL527002R1111"
+type_number = "AF205-30-11-11"
+description = "AF contactor AF205, 3-pole, AC-3 205 A, coil 24-60 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af205", "110 kw", "24-60v"]
+data = { rated_current_a = 350, ac3_current_a = 205, rated_power_kw = 110, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL527002R1211"
+type_number = "AF205-30-11-12"
+description = "AF contactor AF205, 3-pole, AC-3 205 A, coil 48-130 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af205", "110 kw", "48-130v"]
+data = { rated_current_a = 350, ac3_current_a = 205, rated_power_kw = 110, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL527002R1311"
+type_number = "AF205-30-11-13"
+description = "AF contactor AF205, 3-pole, AC-3 205 A, coil 100-250 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af205", "110 kw", "100-250v"]
+data = { rated_current_a = 350, ac3_current_a = 205, rated_power_kw = 110, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL527002R1411"
+type_number = "AF205-30-11-14"
+description = "AF contactor AF205, 3-pole, AC-3 205 A, coil 250-500 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af205", "110 kw", "250-500v"]
+data = { rated_current_a = 350, ac3_current_a = 205, rated_power_kw = 110, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL547002R1111"
+type_number = "AF265-30-11-11"
+description = "AF contactor AF265, 3-pole, AC-3 265 A, coil 24-60 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af265", "132 kw", "24-60v"]
+data = { rated_current_a = 400, ac3_current_a = 265, rated_power_kw = 132, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL547002R1211"
+type_number = "AF265-30-11-12"
+description = "AF contactor AF265, 3-pole, AC-3 265 A, coil 48-130 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af265", "132 kw", "48-130v"]
+data = { rated_current_a = 400, ac3_current_a = 265, rated_power_kw = 132, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL547002R1311"
+type_number = "AF265-30-11-13"
+description = "AF contactor AF265, 3-pole, AC-3 265 A, coil 100-250 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af265", "132 kw", "100-250v"]
+data = { rated_current_a = 400, ac3_current_a = 265, rated_power_kw = 132, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL547002R1411"
+type_number = "AF265-30-11-14"
+description = "AF contactor AF265, 3-pole, AC-3 265 A, coil 250-500 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af265", "132 kw", "250-500v"]
+data = { rated_current_a = 400, ac3_current_a = 265, rated_power_kw = 132, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL587002R1111"
+type_number = "AF305-30-11-11"
+description = "AF contactor AF305, 3-pole, AC-3 305 A, coil 24-60 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af305", "160 kw", "24-60v"]
+data = { rated_current_a = 500, ac3_current_a = 305, rated_power_kw = 160, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL587002R1211"
+type_number = "AF305-30-11-12"
+description = "AF contactor AF305, 3-pole, AC-3 305 A, coil 48-130 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af305", "160 kw", "48-130v"]
+data = { rated_current_a = 500, ac3_current_a = 305, rated_power_kw = 160, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL587002R1311"
+type_number = "AF305-30-11-13"
+description = "AF contactor AF305, 3-pole, AC-3 305 A, coil 100-250 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af305", "160 kw", "100-250v"]
+data = { rated_current_a = 500, ac3_current_a = 305, rated_power_kw = 160, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL587002R1411"
+type_number = "AF305-30-11-14"
+description = "AF contactor AF305, 3-pole, AC-3 305 A, coil 250-500 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af305", "160 kw", "250-500v"]
+data = { rated_current_a = 500, ac3_current_a = 305, rated_power_kw = 160, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL607002R1111"
+type_number = "AF370-30-11-11"
+description = "AF contactor AF370, 3-pole, AC-3 370 A, coil 24-60 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af370", "200 kw", "24-60v"]
+data = { rated_current_a = 600, ac3_current_a = 370, rated_power_kw = 200, poles = 3, coil_voltage_v = 24 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL607002R1211"
+type_number = "AF370-30-11-12"
+description = "AF contactor AF370, 3-pole, AC-3 370 A, coil 48-130 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af370", "200 kw", "48-130v"]
+data = { rated_current_a = 600, ac3_current_a = 370, rated_power_kw = 200, poles = 3, coil_voltage_v = 110 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL607002R1311"
+type_number = "AF370-30-11-13"
+description = "AF contactor AF370, 3-pole, AC-3 370 A, coil 100-250 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af370", "200 kw", "100-250v"]
+data = { rated_current_a = 600, ac3_current_a = 370, rated_power_kw = 200, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL607002R1411"
+type_number = "AF370-30-11-14"
+description = "AF contactor AF370, 3-pole, AC-3 370 A, coil 250-500 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af370", "200 kw", "250-500v"]
+data = { rated_current_a = 600, ac3_current_a = 370, rated_power_kw = 200, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL487002R3311"
+type_number = "AF190-30-11-33"
+description = "AF contactor AF190, 3-pole, AC-3 190 A, coil 100-250 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af190", "90 kw", "100-250v"]
+data = { rated_current_a = 275, ac3_current_a = 190, rated_power_kw = 90, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL487002R3411"
+type_number = "AF190-30-11-34"
+description = "AF contactor AF190, 3-pole, AC-3 190 A, coil 250-500 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af190", "90 kw", "250-500v"]
+data = { rated_current_a = 275, ac3_current_a = 190, rated_power_kw = 90, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL527002R3311"
+type_number = "AF205-30-11-33"
+description = "AF contactor AF205, 3-pole, AC-3 205 A, coil 100-250 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af205", "110 kw", "100-250v"]
+data = { rated_current_a = 350, ac3_current_a = 205, rated_power_kw = 110, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL527002R3411"
+type_number = "AF205-30-11-34"
+description = "AF contactor AF205, 3-pole, AC-3 205 A, coil 250-500 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af205", "110 kw", "250-500v"]
+data = { rated_current_a = 350, ac3_current_a = 205, rated_power_kw = 110, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL547002R3311"
+type_number = "AF265-30-11-33"
+description = "AF contactor AF265, 3-pole, AC-3 265 A, coil 100-250 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af265", "132 kw", "100-250v"]
+data = { rated_current_a = 400, ac3_current_a = 265, rated_power_kw = 132, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL547002R3411"
+type_number = "AF265-30-11-34"
+description = "AF contactor AF265, 3-pole, AC-3 265 A, coil 250-500 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af265", "132 kw", "250-500v"]
+data = { rated_current_a = 400, ac3_current_a = 265, rated_power_kw = 132, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL587002R3311"
+type_number = "AF305-30-11-33"
+description = "AF contactor AF305, 3-pole, AC-3 305 A, coil 100-250 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af305", "160 kw", "100-250v"]
+data = { rated_current_a = 500, ac3_current_a = 305, rated_power_kw = 160, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL587002R3411"
+type_number = "AF305-30-11-34"
+description = "AF contactor AF305, 3-pole, AC-3 305 A, coil 250-500 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af305", "160 kw", "250-500v"]
+data = { rated_current_a = 500, ac3_current_a = 305, rated_power_kw = 160, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL607002R3311"
+type_number = "AF370-30-11-33"
+description = "AF contactor AF370, 3-pole, AC-3 370 A, coil 100-250 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af370", "200 kw", "100-250v"]
+data = { rated_current_a = 600, ac3_current_a = 370, rated_power_kw = 200, poles = 3, coil_voltage_v = 230 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SFL607002R3411"
+type_number = "AF370-30-11-34"
+description = "AF contactor AF370, 3-pole, AC-3 370 A, coil 250-500 V AC/DC, 1 NO + 1 NC"
+letter_codes = ["K"]
+keywords = ["contactor", "af", "abb", "af370", "200 kw", "250-500v"]
+data = { rated_current_a = 600, ac3_current_a = 370, rated_power_kw = 200, poles = 3, coil_voltage_v = 400 }
+sources = { rated_current_a = "maker_datasheet", ac3_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", poles = "maker_datasheet", coil_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, type, AC-3 power at 400 V, AC-1 current and coil voltage range read from the ABB short form catalogue Motor protection and control 1SBC100195C0202, chapter 1 technical overview and ordering details tables: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf coil_voltage_v is one nominal value picked inside the stated range (estimated). No second reader has checked these values: not confirmed." }

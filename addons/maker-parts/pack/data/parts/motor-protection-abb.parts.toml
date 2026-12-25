@@ -1,0 +1,722 @@
+# ABB MS132 manual motor starters. Read from the maker's publications.
+format = 1
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SAM350000R1001"
+type_number = "MS132-0.16"
+description = "MS132 manual motor starter, thermal and magnetic, 0.1-0.16 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "manual motor starter", "ms132", "abb"]
+data = { setting_min_a = 0.1, setting_max_a = 0.16, rated_current_a = 0.16, rated_power_kw = 0.03, breaking_capacity_ka = 100, poles = 3, power_loss_w = 5.1 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, setting range, motor power and Ics at 400 V read from the ABB short form catalogue 1SBC100195C0202, manual motor starters ordering details: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf Connection data and power loss per pole read from the ABB data sheet 2CDC131021D0201, pages 3 and 5: https://library.e.abb.com/public/65a7bfff98c1f020c1257b04002a355b/2CDC131021D0201.pdf Terminal wire range is solid conductors. power_loss_w is estimated as three times the stated loss per pole at the upper setting. breaking_capacity_ka is Ics. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SAM350000R1002"
+type_number = "MS132-0.25"
+description = "MS132 manual motor starter, thermal and magnetic, 0.16-0.25 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "manual motor starter", "ms132", "abb"]
+data = { setting_min_a = 0.16, setting_max_a = 0.25, rated_current_a = 0.25, rated_power_kw = 0.06, breaking_capacity_ka = 100, poles = 3, power_loss_w = 5.1 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, setting range, motor power and Ics at 400 V read from the ABB short form catalogue 1SBC100195C0202, manual motor starters ordering details: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf Connection data and power loss per pole read from the ABB data sheet 2CDC131021D0201, pages 3 and 5: https://library.e.abb.com/public/65a7bfff98c1f020c1257b04002a355b/2CDC131021D0201.pdf Terminal wire range is solid conductors. power_loss_w is estimated as three times the stated loss per pole at the upper setting. breaking_capacity_ka is Ics. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SAM350000R1003"
+type_number = "MS132-0.4"
+description = "MS132 manual motor starter, thermal and magnetic, 0.25-0.4 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "manual motor starter", "ms132", "abb"]
+data = { setting_min_a = 0.25, setting_max_a = 0.4, rated_current_a = 0.4, rated_power_kw = 0.09, breaking_capacity_ka = 100, poles = 3, power_loss_w = 5.1 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, setting range, motor power and Ics at 400 V read from the ABB short form catalogue 1SBC100195C0202, manual motor starters ordering details: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf Connection data and power loss per pole read from the ABB data sheet 2CDC131021D0201, pages 3 and 5: https://library.e.abb.com/public/65a7bfff98c1f020c1257b04002a355b/2CDC131021D0201.pdf Terminal wire range is solid conductors. power_loss_w is estimated as three times the stated loss per pole at the upper setting. breaking_capacity_ka is Ics. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SAM350000R1004"
+type_number = "MS132-0.63"
+description = "MS132 manual motor starter, thermal and magnetic, 0.4-0.63 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "manual motor starter", "ms132", "abb"]
+data = { setting_min_a = 0.4, setting_max_a = 0.63, rated_current_a = 0.63, rated_power_kw = 0.18, breaking_capacity_ka = 100, poles = 3, power_loss_w = 5.1 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, setting range, motor power and Ics at 400 V read from the ABB short form catalogue 1SBC100195C0202, manual motor starters ordering details: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf Connection data and power loss per pole read from the ABB data sheet 2CDC131021D0201, pages 3 and 5: https://library.e.abb.com/public/65a7bfff98c1f020c1257b04002a355b/2CDC131021D0201.pdf Terminal wire range is solid conductors. power_loss_w is estimated as three times the stated loss per pole at the upper setting. breaking_capacity_ka is Ics. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SAM350000R1005"
+type_number = "MS132-1.0"
+description = "MS132 manual motor starter, thermal and magnetic, 0.63-1 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "manual motor starter", "ms132", "abb"]
+data = { setting_min_a = 0.63, setting_max_a = 1, rated_current_a = 1, rated_power_kw = 0.25, breaking_capacity_ka = 100, poles = 3, power_loss_w = 5.1 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, setting range, motor power and Ics at 400 V read from the ABB short form catalogue 1SBC100195C0202, manual motor starters ordering details: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf Connection data and power loss per pole read from the ABB data sheet 2CDC131021D0201, pages 3 and 5: https://library.e.abb.com/public/65a7bfff98c1f020c1257b04002a355b/2CDC131021D0201.pdf Terminal wire range is solid conductors. power_loss_w is estimated as three times the stated loss per pole at the upper setting. breaking_capacity_ka is Ics. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SAM350000R1006"
+type_number = "MS132-1.6"
+description = "MS132 manual motor starter, thermal and magnetic, 1-1.6 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "manual motor starter", "ms132", "abb"]
+data = { setting_min_a = 1, setting_max_a = 1.6, rated_current_a = 1.6, rated_power_kw = 0.55, breaking_capacity_ka = 100, poles = 3, power_loss_w = 5.1 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, setting range, motor power and Ics at 400 V read from the ABB short form catalogue 1SBC100195C0202, manual motor starters ordering details: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf Connection data and power loss per pole read from the ABB data sheet 2CDC131021D0201, pages 3 and 5: https://library.e.abb.com/public/65a7bfff98c1f020c1257b04002a355b/2CDC131021D0201.pdf Terminal wire range is solid conductors. power_loss_w is estimated as three times the stated loss per pole at the upper setting. breaking_capacity_ka is Ics. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SAM350000R1007"
+type_number = "MS132-2.5"
+description = "MS132 manual motor starter, thermal and magnetic, 1.6-2.5 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "manual motor starter", "ms132", "abb"]
+data = { setting_min_a = 1.6, setting_max_a = 2.5, rated_current_a = 2.5, rated_power_kw = 0.75, breaking_capacity_ka = 100, poles = 3, power_loss_w = 5.1 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, setting range, motor power and Ics at 400 V read from the ABB short form catalogue 1SBC100195C0202, manual motor starters ordering details: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf Connection data and power loss per pole read from the ABB data sheet 2CDC131021D0201, pages 3 and 5: https://library.e.abb.com/public/65a7bfff98c1f020c1257b04002a355b/2CDC131021D0201.pdf Terminal wire range is solid conductors. power_loss_w is estimated as three times the stated loss per pole at the upper setting. breaking_capacity_ka is Ics. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SAM350000R1008"
+type_number = "MS132-4.0"
+description = "MS132 manual motor starter, thermal and magnetic, 2.5-4 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "manual motor starter", "ms132", "abb"]
+data = { setting_min_a = 2.5, setting_max_a = 4, rated_current_a = 4, rated_power_kw = 1.5, breaking_capacity_ka = 100, poles = 3, power_loss_w = 5.1 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, setting range, motor power and Ics at 400 V read from the ABB short form catalogue 1SBC100195C0202, manual motor starters ordering details: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf Connection data and power loss per pole read from the ABB data sheet 2CDC131021D0201, pages 3 and 5: https://library.e.abb.com/public/65a7bfff98c1f020c1257b04002a355b/2CDC131021D0201.pdf Terminal wire range is solid conductors. power_loss_w is estimated as three times the stated loss per pole at the upper setting. breaking_capacity_ka is Ics. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SAM350000R1009"
+type_number = "MS132-6.3"
+description = "MS132 manual motor starter, thermal and magnetic, 4-6.3 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "manual motor starter", "ms132", "abb"]
+data = { setting_min_a = 4, setting_max_a = 6.3, rated_current_a = 6.3, rated_power_kw = 2.2, breaking_capacity_ka = 100, poles = 3, power_loss_w = 5.1 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, setting range, motor power and Ics at 400 V read from the ABB short form catalogue 1SBC100195C0202, manual motor starters ordering details: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf Connection data and power loss per pole read from the ABB data sheet 2CDC131021D0201, pages 3 and 5: https://library.e.abb.com/public/65a7bfff98c1f020c1257b04002a355b/2CDC131021D0201.pdf Terminal wire range is solid conductors. power_loss_w is estimated as three times the stated loss per pole at the upper setting. breaking_capacity_ka is Ics. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SAM350000R1010"
+type_number = "MS132-10"
+description = "MS132 manual motor starter, thermal and magnetic, 6.3-10 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "manual motor starter", "ms132", "abb"]
+data = { setting_min_a = 6.3, setting_max_a = 10, rated_current_a = 10, rated_power_kw = 4, breaking_capacity_ka = 100, poles = 3, power_loss_w = 6 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, setting range, motor power and Ics at 400 V read from the ABB short form catalogue 1SBC100195C0202, manual motor starters ordering details: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf Connection data and power loss per pole read from the ABB data sheet 2CDC131021D0201, pages 3 and 5: https://library.e.abb.com/public/65a7bfff98c1f020c1257b04002a355b/2CDC131021D0201.pdf Terminal wire range is solid conductors. power_loss_w is estimated as three times the stated loss per pole at the upper setting. breaking_capacity_ka is Ics. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [0.8, 1.2]
+strip_mm = 9.0
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SAM350000R1012"
+type_number = "MS132-12"
+description = "MS132 manual motor starter, thermal and magnetic, 8-12 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "manual motor starter", "ms132", "abb"]
+data = { setting_min_a = 8, setting_max_a = 12, rated_current_a = 12, rated_power_kw = 5.5, breaking_capacity_ka = 100, poles = 3, power_loss_w = 6.9 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, setting range, motor power and Ics at 400 V read from the ABB short form catalogue 1SBC100195C0202, manual motor starters ordering details: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf Connection data and power loss per pole read from the ABB data sheet 2CDC131021D0201, pages 3 and 5: https://library.e.abb.com/public/65a7bfff98c1f020c1257b04002a355b/2CDC131021D0201.pdf Terminal wire range is solid conductors. power_loss_w is estimated as three times the stated loss per pole at the upper setting. breaking_capacity_ka is Ics. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SAM350000R1011"
+type_number = "MS132-16"
+description = "MS132 manual motor starter, thermal and magnetic, 10-16 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "manual motor starter", "ms132", "abb"]
+data = { setting_min_a = 10, setting_max_a = 16, rated_current_a = 16, rated_power_kw = 7.5, breaking_capacity_ka = 100, poles = 3, power_loss_w = 8.4 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, setting range, motor power and Ics at 400 V read from the ABB short form catalogue 1SBC100195C0202, manual motor starters ordering details: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf Connection data and power loss per pole read from the ABB data sheet 2CDC131021D0201, pages 3 and 5: https://library.e.abb.com/public/65a7bfff98c1f020c1257b04002a355b/2CDC131021D0201.pdf Terminal wire range is solid conductors. power_loss_w is estimated as three times the stated loss per pole at the upper setting. breaking_capacity_ka is Ics. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [1.0, 4.0]
+torque_nm = [1.5, 1.5]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SAM350000R1013"
+type_number = "MS132-20"
+description = "MS132 manual motor starter, thermal and magnetic, 16-20 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "manual motor starter", "ms132", "abb"]
+data = { setting_min_a = 16, setting_max_a = 20, rated_current_a = 20, rated_power_kw = 7.5, breaking_capacity_ka = 100, poles = 3, power_loss_w = 6.9 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, setting range, motor power and Ics at 400 V read from the ABB short form catalogue 1SBC100195C0202, manual motor starters ordering details: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf Connection data and power loss per pole read from the ABB data sheet 2CDC131021D0201, pages 3 and 5: https://library.e.abb.com/public/65a7bfff98c1f020c1257b04002a355b/2CDC131021D0201.pdf Terminal wire range is solid conductors. power_loss_w is estimated as three times the stated loss per pole at the upper setting. breaking_capacity_ka is Ics. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [2.5, 6.0]
+torque_nm = [2.0, 2.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [2.5, 6.0]
+torque_nm = [2.0, 2.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [2.5, 6.0]
+torque_nm = [2.0, 2.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [2.5, 6.0]
+torque_nm = [2.0, 2.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [2.5, 6.0]
+torque_nm = [2.0, 2.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [2.5, 6.0]
+torque_nm = [2.0, 2.0]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SAM350000R1014"
+type_number = "MS132-25"
+description = "MS132 manual motor starter, thermal and magnetic, 20-25 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "manual motor starter", "ms132", "abb"]
+data = { setting_min_a = 20, setting_max_a = 25, rated_current_a = 25, rated_power_kw = 11, breaking_capacity_ka = 50, poles = 3, power_loss_w = 8.4 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, setting range, motor power and Ics at 400 V read from the ABB short form catalogue 1SBC100195C0202, manual motor starters ordering details: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf Connection data and power loss per pole read from the ABB data sheet 2CDC131021D0201, pages 3 and 5: https://library.e.abb.com/public/65a7bfff98c1f020c1257b04002a355b/2CDC131021D0201.pdf Terminal wire range is solid conductors. power_loss_w is estimated as three times the stated loss per pole at the upper setting. breaking_capacity_ka is Ics. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [2.5, 6.0]
+torque_nm = [2.0, 2.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [2.5, 6.0]
+torque_nm = [2.0, 2.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [2.5, 6.0]
+torque_nm = [2.0, 2.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [2.5, 6.0]
+torque_nm = [2.0, 2.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [2.5, 6.0]
+torque_nm = [2.0, 2.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [2.5, 6.0]
+torque_nm = [2.0, 2.0]
+strip_mm = 10.0
+
+[[part]]
+manufacturer = "ABB"
+order_number = "1SAM350000R1015"
+type_number = "MS132-32"
+description = "MS132 manual motor starter, thermal and magnetic, 25-32 A"
+letter_codes = ["Q", "F"]
+keywords = ["motor protection", "manual motor starter", "ms132", "abb"]
+data = { setting_min_a = 25, setting_max_a = 32, rated_current_a = 32, rated_power_kw = 15, breaking_capacity_ka = 25, poles = 3, power_loss_w = 9.3 }
+sources = { setting_min_a = "maker_datasheet", setting_max_a = "maker_datasheet", rated_current_a = "maker_datasheet", rated_power_kw = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", poles = "maker_datasheet", power_loss_w = "estimated", connection_data = "maker_datasheet" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Order code, setting range, motor power and Ics at 400 V read from the ABB short form catalogue 1SBC100195C0202, manual motor starters ordering details: https://library.e.abb.com/public/5007be29d3a24cd3958a17169a6b6c9c/1SBC100195C0202%20Global%20Short%20Motor%20protection%20and%20control%20edition%20September%202015.pdf Connection data and power loss per pole read from the ABB data sheet 2CDC131021D0201, pages 3 and 5: https://library.e.abb.com/public/65a7bfff98c1f020c1257b04002a355b/2CDC131021D0201.pdf Terminal wire range is solid conductors. power_loss_w is estimated as three times the stated loss per pole at the upper setting. breaking_capacity_ka is Ics. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [2.5, 6.0]
+torque_nm = [2.0, 2.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [2.5, 6.0]
+torque_nm = [2.0, 2.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "3"
+wire_mm2 = [2.5, 6.0]
+torque_nm = [2.0, 2.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "4"
+wire_mm2 = [2.5, 6.0]
+torque_nm = [2.0, 2.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "5"
+wire_mm2 = [2.5, 6.0]
+torque_nm = [2.0, 2.0]
+strip_mm = 10.0
+
+[[part.terminals]]
+name = "6"
+wire_mm2 = [2.5, 6.0]
+torque_nm = [2.0, 2.0]
+strip_mm = 10.0
