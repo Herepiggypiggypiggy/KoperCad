@@ -425,3 +425,41 @@ fn a_note_typed_on_the_card_is_on_the_progress_page() {
     lv.frames(2);
     assert!(lv.d.app.learn.progress_open);
 }
+
+#[test]
+fn a_finished_course_gives_a_certificate_pdf() {
+    let mut lv = Lv::start("placing-parts");
+    let dir = tempfile::tempdir().unwrap();
+    lv.d.app.learn.certificate_dir = Some(dir.path().to_owned());
+    open_window(&mut lv, None, None);
+    click(&mut lv, "my progress");
+    assert!(
+        !names(&mut lv).iter().any(|l| l == "certificate (pdf)"),
+        "nothing is finished yet"
+    );
+    // Every lesson of the first course that has any.
+    let catalog = &lv.d.app.learn.catalog;
+    let course = catalog
+        .programmes
+        .iter()
+        .flat_map(|p| &p.courses)
+        .find_map(|c| c.path.clone())
+        .expect("a course with a path");
+    let path = catalog.paths.iter().find(|p| p.id == course).expect("path");
+    let ids: Vec<String> = catalog
+        .path_lessons(path, false)
+        .map(|e| e.lesson.id.clone())
+        .collect();
+    for id in &ids {
+        lv.d.app.learn.complete_for_test(id);
+    }
+    lv.d.app.learn.set_certificate_name("Ada");
+    lv.frames(2);
+    click(&mut lv, "certificate (pdf)");
+    let files: Vec<_> = std::fs::read_dir(dir.path())
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .collect();
+    assert_eq!(files.len(), 1, "{files:?}");
+    assert!(std::fs::read(&files[0]).unwrap().starts_with(b"%PDF"));
+}

@@ -9,6 +9,7 @@
 //! `crate::theme::ui_palette()`. The window selects what it shows through
 //! `LearnState::only_path` and `only_track` (neither: Home).
 
+mod certificate;
 mod progress;
 mod review;
 mod space;

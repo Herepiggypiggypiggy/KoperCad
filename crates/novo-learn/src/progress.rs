@@ -73,6 +73,9 @@ pub struct Progress {
     /// The learner's own notes: lesson id to step id to text.
     #[serde(default)]
     pub notes: BTreeMap<String, BTreeMap<String, String>>,
+    /// The name the learner typed for their certificates.
+    #[serde(default)]
+    pub certificate_name: String,
     /// The lesson recorded last, which Continue goes back to.
     #[serde(default)]
     pub last: Option<String>,
@@ -87,6 +90,7 @@ impl Default for Progress {
             programmes: BTreeMap::new(),
             missed: Vec::new(),
             notes: BTreeMap::new(),
+            certificate_name: String::new(),
             last: None,
         }
     }

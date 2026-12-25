@@ -5,6 +5,7 @@ use eframe::egui;
 use novo_theme::metals::Metal;
 
 use super::Section;
+use super::certificate::Certificate;
 use crate::app::NovoApp;
 
 /// The skills shown: the most practised ones.
@@ -16,6 +17,9 @@ impl NovoApp {
         let drafts = self.learn.show_drafts;
         let width = ui.available_width().min(760.0);
         let mut open: Option<String> = None;
+        let mut wanted: Option<Certificate> = None;
+        let mut name = self.learn.progress().certificate_name.clone();
+        let before = name.clone();
         egui::ScrollArea::vertical().show(ui, |ui| {
             ui.vertical_centered(|ui| {
                 ui.set_max_width(width);
@@ -72,6 +76,63 @@ impl NovoApp {
                             );
                         }
                     });
+                }
+
+                heading(ui, "progress_certificates");
+                let titles = |path: &str| -> Vec<String> {
+                    catalog
+                        .paths
+                        .iter()
+                        .find(|p| p.id == path)
+                        .map(|p| {
+                            catalog
+                                .path_lessons(p, drafts)
+                                .map(|e| e.lesson.title(lang).to_owned())
+                                .collect()
+                        })
+                        .unwrap_or_default()
+                };
+                // Courses and levels with every lesson completed.
+                let mut earned: Vec<Certificate> = Vec::new();
+                for programme in &catalog.programmes {
+                    for course in &programme.courses {
+                        let sum = catalog.course_summary(progress, course, drafts);
+                        if sum.total > 0 && sum.done == sum.total {
+                            earned.push(Certificate {
+                                title: format!("{} {}", course.code, course.title(lang)),
+                                lessons: titles(course.path.as_deref().unwrap_or_default()),
+                            });
+                        }
+                    }
+                    if progress.programmes.contains_key(&programme.id) {
+                        earned.push(Certificate {
+                            title: programme.title(lang).to_owned(),
+                            lessons: programme
+                                .courses
+                                .iter()
+                                .flat_map(|c| titles(c.path.as_deref().unwrap_or_default()))
+                                .collect(),
+                        });
+                    }
+                }
+                if earned.is_empty() {
+                    ui.weak(self.learn.say("certificate_none"));
+                } else {
+                    ui.horizontal(|ui| {
+                        ui.label(self.learn.say("certificate_name"));
+                        ui.add(egui::TextEdit::singleline(&mut name).desired_width(width * 0.4));
+                    });
+                    for certificate in earned {
+                        ui.horizontal(|ui| {
+                            ui.label(egui::RichText::new(&certificate.title).color(m.text));
+                            if ui.button(self.learn.say("certificate_button")).clicked() {
+                                wanted = Some(certificate);
+                            }
+                        });
+                    }
+                    if let Some(line) = &self.learn.certificate_line {
+                        ui.weak(line);
+                    }
                 }
 
                 heading(ui, "progress_topics");
@@ -133,6 +194,12 @@ impl NovoApp {
                 }
             });
         });
+        if name != before {
+            self.learn.set_certificate_name(&name);
+        }
+        if let Some(certificate) = wanted {
+            self.write_certificate(&certificate);
+        }
         if let Some(id) = open {
             self.go(Section::Topic(id));
         }

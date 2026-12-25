@@ -481,6 +481,10 @@ pub(crate) struct LearnState {
     pub(in crate::app) lang: Lang,
     progress: Progress,
     progress_path: Option<PathBuf>,
+    /// Where certificates go instead of beside the projects (tests).
+    pub(in crate::app) certificate_dir: Option<PathBuf>,
+    /// What the last certificate press came to, shown on the progress page.
+    pub(in crate::app) certificate_line: Option<String>,
     user_dir: Option<PathBuf>,
     /// The lesson being done, and the id of its entry.
     pub(in crate::app) run: Option<Run>,
@@ -639,6 +643,8 @@ impl LearnState {
             lang: Lang::En,
             progress: Progress::default(),
             progress_path: None,
+            certificate_dir: None,
+            certificate_line: None,
             user_dir: None,
             run: None,
             hidden: false,
@@ -801,9 +807,23 @@ impl LearnState {
         &self.progress
     }
 
+    pub(in crate::app) fn set_certificate_name(&mut self, name: &str) {
+        name.clone_into(&mut self.progress.certificate_name);
+        self.save();
+    }
+
     #[cfg(test)]
     pub(in crate::app) fn miss_for_test(&mut self, lesson: &str, step: &str, due: &str) {
         self.progress.miss(lesson, step, due);
+    }
+
+    /// Marks a lesson completed, as the last step's Next does.
+    #[cfg(test)]
+    pub(in crate::app) fn complete_for_test(&mut self, lesson: &str) {
+        let lesson = self.catalog.get(lesson).expect("lesson").lesson.clone();
+        let mut run = self.progress.run_for(lesson);
+        while run.skip() {}
+        self.progress.record(&run, &today());
     }
 
     /// An answer given on the review page.
