@@ -7,6 +7,7 @@
 //! Loads are recognised by their library key, like contacts and coils in
 //! `coupling`: `iec/signalling/lamp...` and `iec/motors/motor_...`.
 
+use crate::coupling::TimerMode;
 use std::collections::BTreeMap;
 
 use novo_core::{
@@ -217,6 +218,10 @@ pub enum TimerKind {
     OnDelay,
     /// Its contacts release the set time after the coil went off.
     OffDelay,
+    /// An interval relay: its contacts fall back once the set time has passed.
+    Interval,
+    /// A flasher: its contacts change each time the set time has passed.
+    Flasher,
 }
 
 /// A timer that is counting right now.
@@ -254,10 +259,22 @@ pub fn timer_progress(project: &Project, clock: &Clock) -> BTreeMap<SymbolId, Ti
         let (Some(kind), Some((on, age))) = (kind, clock.coil_age(coil.id)) else {
             continue;
         };
-        let wait = delay_seconds(project, device);
+        let mut wait = delay_seconds(project, device);
+        let mut age = age;
+        let kind = match (kind, crate::coupling::timer_mode(project, device)) {
+            (TimerKind::OnDelay, TimerMode::Interval) => TimerKind::Interval,
+            (TimerKind::OnDelay, TimerMode::Flasher) => {
+                // It counts again after every change, for as long as the coil is on.
+                let (_, left) = crate::coupling::flash(wait, age);
+                wait = wait.max(crate::coupling::FLASHER_MIN);
+                age = wait - left;
+                TimerKind::Flasher
+            }
+            _ => kind,
+        };
         let counting = match kind {
-            TimerKind::OnDelay => on,
             TimerKind::OffDelay => !on,
+            _ => on,
         };
         if counting && wait > 0.0 && age < wait {
             out.insert(
