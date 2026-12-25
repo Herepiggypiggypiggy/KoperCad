@@ -198,6 +198,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "view.3d_slotted_ducts",
     "view.3d_shadows",
     "view.3d_assembly",
+    "view.3d_explode",
     "view.3d_assembly_next",
     "view.3d_assembly_previous",
     "view.3d_wire_it",

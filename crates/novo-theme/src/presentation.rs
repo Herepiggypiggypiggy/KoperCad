@@ -735,6 +735,11 @@ pub const TABLE: &[Presentation] = &[
         "Build order in 3D",
     ),
     row(
+        "view.3d_explode",
+        p(icons::STACK_SIMPLE),
+        "Pulled apart in 3D",
+    ),
+    row(
         "view.3d_assembly_next",
         p(icons::SKIP_FORWARD),
         "Build order: next step",

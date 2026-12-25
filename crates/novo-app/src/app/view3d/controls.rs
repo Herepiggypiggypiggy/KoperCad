@@ -14,6 +14,9 @@ const MARGIN: f32 = 12.0;
 /// Width of the door angle slider.
 const SLIDER_WIDTH: f32 = 120.0;
 
+/// How far Pulled apart opens when it is switched on, 0 to 1.
+pub(in crate::app) const EXPLODE_START: f32 = 0.6;
+
 /// What the toolbar sets.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Controls {
@@ -26,6 +29,8 @@ pub(crate) struct Controls {
     pub(in crate::app) shadows: bool,
     /// Build order: how many steps are done, `None` for the whole cabinet.
     pub(in crate::app) assembly: Option<usize>,
+    /// Pulled apart in build order: how far, 0 to 1, `None` for off.
+    pub(in crate::app) explode: Option<f32>,
     /// Wire-it: the wire being run, `None` for off (`crate::app::view3d::wire_it::RESUME`
     /// opens at the first wire not run).
     pub(in crate::app) wire_it: Option<usize>,
@@ -72,6 +77,7 @@ impl Default for Controls {
             move_items: false,
             shadows: true,
             assembly: None,
+            explode: None,
             wire_it: None,
             finish: true,
             hidden: BTreeSet::new(),
@@ -262,6 +268,15 @@ pub(in crate::app) fn toolbar(
         if values.get(ViewOption::Section) {
             ui.separator();
             section_controls(ui, values, section, bounds);
+        }
+        if let Some(spread) = controls.explode.as_mut() {
+            ui.separator();
+            ui.strong("Pulled apart");
+            ui.spacing_mut().slider_width = SLIDER_WIDTH;
+            ui.add(egui::Slider::new(spread, 0.05..=1.0).show_value(false))
+                .on_hover_text(
+                    "How far the layers stand apart: plate, rails, ducts, devices, wires, door. Only the picture moves.",
+                );
         }
         if controls.reduced {
             ui.separator();
