@@ -395,6 +395,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "edit.pick_only",
     "edit.select_like",
     "edit.contact",
+    "edit.contacts_order",
     "wire.list",
     "wire.row",
     "edit.series",

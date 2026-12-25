@@ -270,6 +270,7 @@ impl NovoApp {
             "wire.swap_ends" => self.swap_connections(),
             "edit.flip_contact" => self.flip_contacts(),
             "edit.series" => self.open_series_contact(argument),
+            "edit.contacts_order" => self.contacts_in_order(),
             "edit.contact" => self.open_another_contact(argument),
             "edit.select_like" => self.open_select_like(argument),
             "edit.arrange" => self.open_arrange(argument),
