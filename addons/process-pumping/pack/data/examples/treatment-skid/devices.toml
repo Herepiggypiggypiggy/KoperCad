@@ -429,6 +429,8 @@ article = "CONT-3P-12A-24VDC"
 tag = "=WT+FLD-M11"
 description = "Backwash pump"
 article = "MOTOR-5.5KW-4P-IE3"
+[device.text_props]
+"process.filter_drive" = "wash_pump"
 
 [[device]]
 tag = "=WT+CAB-Q12"
@@ -444,6 +446,8 @@ article = "CONT-3P-9A-24VDC"
 tag = "=WT+FLD-M12"
 description = "Dosing pump 1"
 article = "MOTOR-0.37KW-4P-IE3"
+[device.text_props]
+"process.filter_drive" = "dosing_1"
 
 [[device]]
 tag = "=WT+CAB-Q13"
@@ -459,6 +463,8 @@ article = "CONT-3P-9A-24VDC"
 tag = "=WT+FLD-M13"
 description = "Dosing pump 2"
 article = "MOTOR-0.37KW-4P-IE3"
+[device.text_props]
+"process.filter_drive" = "dosing_2"
 
 [[device]]
 tag = "=WT+CAB-Q14"
@@ -476,11 +482,15 @@ description = "UV reactor"
 article = "LOAD-0.5KW-2P"
 [device.props]
 power_kw = 0.5
+[device.text_props]
+"process.filter_drive" = "uv_lamp"
 
 [[device]]
 tag = "=WT+FLD-B1"
 description = "Raw water pressure"
 article = "PRESSURE-SWITCH-G"
+[device.text_props]
+"process.filter_watch" = "raw_pressure"
 
 [[device]]
 tag = "=WT+CAB-K90"
@@ -491,6 +501,8 @@ article = "RELAY-4CO-24VDC"
 tag = "=WT+FLD-B2"
 description = "Filter pressure drop high"
 article = "FILTER-DP-SWITCH"
+[device.text_props]
+"process.filter_watch" = "filter_dirty"
 
 [[device]]
 tag = "=WT+CAB-K91"
@@ -501,6 +513,8 @@ article = "RELAY-4CO-24VDC"
 tag = "=WT+FLD-B3"
 description = "UV lamp ready"
 article = "UV-READY-CONTACT"
+[device.text_props]
+"process.filter_watch" = "uv_ready"
 
 [[device]]
 tag = "=WT+CAB-K92"
@@ -511,6 +525,8 @@ article = "RELAY-4CO-24VDC"
 tag = "=WT+FLD-B4"
 description = "Dosing tank level"
 article = "FLOAT-DOSING-TANK"
+[device.text_props]
+"process.filter_watch" = "tank_level"
 
 [[device]]
 tag = "=WT+CAB-K95"
@@ -599,16 +615,22 @@ article = "PB-22MM-RESET"
 tag = "=WT+FLD-Y1"
 description = "Raw water to the filter"
 article = "VALVE-24V"
+[device.text_props]
+"process.filter_drive" = "raw_valve"
 
 [[device]]
 tag = "=WT+FLD-Y2"
 description = "Backwash water in and to the drain"
 article = "VALVE-24V"
+[device.text_props]
+"process.filter_drive" = "wash_valve"
 
 [[device]]
 tag = "=WT+FLD-Y3"
 description = "Rinse to the drain"
 article = "VALVE-24V"
+[device.text_props]
+"process.filter_drive" = "rinse_valve"
 
 [[device]]
 tag = "=WT+CAB-S01"
