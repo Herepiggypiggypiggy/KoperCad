@@ -1158,6 +1158,8 @@ pub const TABLE: &[Presentation] = &[
         p(icons::FILE_PNG),
         "Export this page as PNG",
     ),
+    row("export.svg_all", p(icons::FILES), "Export all pages as SVG"),
+    row("export.png_all", p(icons::FILES), "Export all pages as PNG"),
     row("export.dxf_all", p(icons::FILES), "Export all pages as DXF"),
     row("export.step", p(icons::CUBE), "Export cabinet as STEP"),
     row("export.glb", p(icons::CUBE), "Export cabinet as GLB"),

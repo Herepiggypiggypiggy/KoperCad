@@ -31,6 +31,8 @@ const COMMANDS: &[(&str, FileWork)] = &[
     ("export.plate", FileWork::Written),
     ("export.plate_dxf", FileWork::Written),
     ("export.png_page", FileWork::Written),
+    ("export.svg_all", FileWork::Written),
+    ("export.png_all", FileWork::Written),
     ("export.safety_sheets", FileWork::Written),
     ("export.scale_check", FileWork::Written),
     ("export.sheets", FileWork::Written),

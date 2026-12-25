@@ -271,6 +271,8 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "export.dxf_all",
     "export.svg_page",
     "export.png_page",
+    "export.svg_all",
+    "export.png_all",
     "edit.copy_picture",
     "import.spreadsheet",
     "export.step",
