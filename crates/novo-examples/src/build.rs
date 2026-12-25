@@ -174,7 +174,17 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                 c.loss_w,
             )?
         } else {
-            real_cards.catalog_part(tx, &c.maker, &c.order)?
+            let part = real_cards.catalog_part(tx, &c.maker, &c.order)?;
+            // The catalog fills a bare part's data only on load; the address allocation below
+            // needs the channel layout now.
+            if !c.channels.is_empty() {
+                tx.update::<novo_core::Part>(part, |p| {
+                    p.properties
+                        .entry(novo_plc::card::CHANNELS.to_owned())
+                        .or_insert_with(|| c.channels.as_str().into());
+                })?;
+            }
+            part
         };
         let device = novo_plc::commands::add_card(
             tx,
