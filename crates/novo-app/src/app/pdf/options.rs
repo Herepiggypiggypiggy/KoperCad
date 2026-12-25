@@ -42,6 +42,7 @@ pub(crate) fn language_of(choice: &PdfChoice) -> Option<PrintLanguage> {
 pub(crate) fn style_of(choice: &PdfChoice) -> novo_canvas::model::ModelStyle {
     match choice.look.as_str() {
         "colour" => novo_canvas::model::ModelStyle {
+            paper: true,
             corner_half: 0.0,
             junction_min_px: 0.0,
             pin_joint_min_px: 0.0,

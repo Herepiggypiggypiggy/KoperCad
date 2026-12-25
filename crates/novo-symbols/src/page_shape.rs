@@ -12,6 +12,8 @@ pub const SHAPE_KEY: &str = "shape";
 
 /// The property that gives a text on a page a colour of its own, `#rrggbb`.
 pub const TEXT_COLOR_KEY: &str = "text_color";
+/// Text property: `true` keeps the text on the screen; it is not printed or exported.
+pub const SCREEN_ONLY_KEY: &str = "screen_only";
 
 /// `#rrggbb`, as [`TEXT_COLOR_KEY`] stores it.
 pub fn color_text([r, g, b]: [u8; 3]) -> String {
