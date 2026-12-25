@@ -165,6 +165,9 @@ impl NovoApp {
         let origin = Point::new(snap(clip.origin.x), snap(clip.origin.y));
         let (symbols, paths) = clip.outline();
         view.editor.begin_paste(symbols, paths, origin);
+        // The paste takes the pointer from a macro that was on it: its click
+        // must paste, not place that macro.
+        self.wb.macro_windows.place.ghost = None;
         self.wb.clip.pending = Some((clip, mode));
         self.message(Level::Info, "Click to drop the paste · Esc cancels");
     }
