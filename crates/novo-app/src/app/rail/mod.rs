@@ -683,6 +683,10 @@ pub(super) fn picture_of(id: &str) -> Option<Picture> {
         "rail.wire_corners" => pictures::wire_corners,
         "rail.wire_lines" => pictures::wire_lines,
         "rail.auto_draw" => pictures::auto_connect,
+        "cabinet.place-all" => pictures::place_all,
+        "cabinet.rails" => pictures::rails,
+        "view.3d_measure" => pictures::measure,
+        "view.3d_section" => pictures::section,
         _ => return None,
     })
 }

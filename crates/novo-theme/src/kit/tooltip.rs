@@ -290,6 +290,86 @@ pub mod pictures {
         pin(painter, to, p);
     }
 
+    fn rail_line(painter: &Painter, r: Rect, y: f32, color: egui::Color32) {
+        painter.line_segment([at(r, 0.08, y), at(r, 0.92, y)], Stroke::new(2.0, color));
+    }
+
+    /// Devices set side by side on two rails.
+    pub fn place_all(painter: &Painter, r: Rect, p: &Palette) {
+        for (y, count) in [(0.28, 5), (0.76, 3)] {
+            rail_line(painter, r, y, p.text_tertiary);
+            for i in 0..count {
+                let x = 0.18 + 0.15 * i as f32;
+                device(painter, at(r, x, y), vec2(18.0, 20.0), p.accent);
+            }
+        }
+    }
+
+    /// Rails between two wiring ducts.
+    pub fn rails(painter: &Painter, r: Rect, p: &Palette) {
+        for y in [0.08, 0.92] {
+            let duct = Rect::from_center_size(at(r, 0.5, y), vec2(r.width() * 0.84, 8.0));
+            painter.rect_stroke(
+                duct,
+                1,
+                Stroke::new(1.0, p.text_secondary),
+                egui::StrokeKind::Inside,
+            );
+        }
+        rail_line(painter, r, 0.5, p.accent);
+    }
+
+    /// Two faces and the distance between them.
+    pub fn measure(painter: &Painter, r: Rect, p: &Palette) {
+        for x in [0.14, 0.86] {
+            device(painter, at(r, x, 0.45), vec2(22.0, 36.0), p.text_secondary);
+        }
+        let from = at(r, 0.14, 0.45) + vec2(11.0, 0.0);
+        let to = at(r, 0.86, 0.45) - vec2(11.0, 0.0);
+        painter.line_segment([from, to], Stroke::new(1.5, p.accent));
+        for c in [from, to] {
+            painter.line_segment(
+                [c - vec2(0.0, 6.0), c + vec2(0.0, 6.0)],
+                Stroke::new(1.5, p.accent),
+            );
+        }
+        let mid = from + (to - from) / 2.0;
+        painter.text(
+            mid + vec2(0.0, 12.0),
+            egui::Align2::CENTER_CENTER,
+            "mm",
+            egui::FontId::proportional(11.0),
+            p.text_primary,
+        );
+    }
+
+    /// A box cut by a plane, with the cut side open.
+    pub fn section(painter: &Painter, r: Rect, p: &Palette) {
+        let body = Rect::from_center_size(at(r, 0.5, 0.5), vec2(r.width() * 0.5, r.height() * 0.8));
+        let cut = body.left() + body.width() * 0.55;
+        painter.rect_stroke(
+            Rect::from_min_max(body.min, egui::pos2(cut, body.bottom())),
+            2,
+            Stroke::new(1.5, p.text_secondary),
+            egui::StrokeKind::Inside,
+        );
+        painter.extend(egui::Shape::dashed_line(
+            &[
+                egui::pos2(cut, body.top()),
+                body.right_top(),
+                body.right_bottom(),
+                egui::pos2(cut, body.bottom()),
+            ],
+            Stroke::new(1.0, p.text_tertiary),
+            4.0,
+            3.0,
+        ));
+        painter.line_segment(
+            [egui::pos2(cut, r.top()), egui::pos2(cut, r.bottom())],
+            Stroke::new(2.0, p.accent),
+        );
+    }
+
     /// A box dragged over devices; the ones inside are marked.
     pub fn box_select(painter: &Painter, r: Rect, p: &Palette) {
         let size = vec2(20.0, 16.0);
@@ -387,6 +467,10 @@ mod tests {
                 pictures::wire_corners,
                 pictures::wire_lines,
                 pictures::auto_connect,
+                pictures::place_all,
+                pictures::rails,
+                pictures::measure,
+                pictures::section,
             ] {
                 let tip = Tooltip::new("Connect")
                     .key(Some("W"))
