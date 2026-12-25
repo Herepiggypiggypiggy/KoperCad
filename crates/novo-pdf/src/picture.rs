@@ -159,10 +159,13 @@ impl CabinetPicture {
                 anchor: Anchor::TopLeft,
                 rotation: 0.0,
                 keep_color: false,
+                note: false,
                 bold,
                 priority: Default::default(),
                 inside: false,
                 fit_width: None,
+                row_height: None,
+                names_part: false,
                 alt: None,
             })
         };
@@ -175,10 +178,13 @@ impl CabinetPicture {
                 anchor,
                 rotation: 0.0,
                 keep_color: false,
+                note: false,
                 bold: false,
                 priority: Default::default(),
                 inside: false,
                 fit_width: None,
+                row_height: None,
+                names_part: false,
                 alt: None,
             })
         };

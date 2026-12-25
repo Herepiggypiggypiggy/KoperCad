@@ -35,6 +35,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
+/// Zoom to selection shows at least this many millimetres each way.
+const FILL_MIN_EXTENT: f32 = 60.0;
+
 /// Set once [`install_with`] has registered the pipeline.
 static INSTALLED: AtomicBool = AtomicBool::new(false);
 
@@ -254,6 +257,7 @@ pub struct CanvasView {
     /// What the last frame drew for grid dots, in device pixels: minor width,
     /// major width and the display scale (for tests and the scene dump).
     grid_dots_drawn: std::cell::Cell<Option<[f32; 3]>>,
+    labels_drawn: Vec<crate::label_plan::DrawnLabel>,
     pub viewport: Viewport,
     pub grid: Grid,
     pub snap: SnapSettings,
@@ -297,6 +301,9 @@ pub struct CanvasView {
     pub pixel_snap: bool,
     /// Proposals, problems, overrides and changes drawn over the drawing.
     pub marks: Marks,
+    /// Round badges that something else paints over the drawing: the place on the page and the
+    /// radius in screen points. Enlarged text steps aside for them.
+    pub badges: Vec<(Vec2, f32)>,
     tessellator: Tessellator,
     mesh_cache: tessellate::ItemMeshCache,
     scene_mesh: Option<Arc<SceneMesh>>,
@@ -519,6 +526,8 @@ enum Fit {
 struct PendingReveal {
     ids: Vec<ItemId>,
     area: Aabb,
+    /// Fill the view with the target (Zoom to selection), not only bring it into view.
+    fill: bool,
     /// Frames left before it is dropped.
     frames: u8,
 }
@@ -534,6 +543,7 @@ impl CanvasView {
         Self {
             id: NEXT_CANVAS_ID.fetch_add(1, Ordering::Relaxed),
             grid_dots_drawn: std::cell::Cell::new(None),
+            labels_drawn: Vec::new(),
             viewport: Viewport::default(),
             grid: Grid::default(),
             snap: SnapSettings::default(),
@@ -549,6 +559,7 @@ impl CanvasView {
             label_budget: 3000,
             pixel_snap: true,
             marks: Marks::default(),
+            badges: Vec::new(),
             tessellator: Tessellator::default(),
             mesh_cache: tessellate::ItemMeshCache::default(),
             scene_mesh: None,
@@ -657,8 +668,17 @@ impl CanvasView {
         self.reveal_pending = Some(PendingReveal {
             ids: ids.into_iter().collect(),
             area: Aabb::EMPTY,
+            fill: false,
             frames: REVEAL_WAIT_FRAMES,
         });
+    }
+
+    /// Fills the view with `ids`, with room around them.
+    pub fn zoom_to(&mut self, ids: impl IntoIterator<Item = ItemId>) {
+        self.reveal(ids);
+        if let Some(pending) = &mut self.reveal_pending {
+            pending.fill = true;
+        }
     }
 
     /// The part of the drawing the app is pointing at (a lesson's ring), or
@@ -703,6 +723,7 @@ impl CanvasView {
         self.reveal_pending = Some(PendingReveal {
             ids: Vec::new(),
             area,
+            fill: false,
             frames: REVEAL_WAIT_FRAMES,
         });
     }
@@ -1036,8 +1057,17 @@ impl CanvasView {
                 .fold(pending.area, |b, i| b.union(&i));
             if !bounds.is_empty() {
                 let before = (self.viewport.center, self.viewport.zoom);
-                self.viewport
-                    .reveal(&bounds, self.reveal_margin, self.reveal_zoom);
+                if pending.fill {
+                    // One small symbol must not fill the screen: show at least this
+                    // much paper around it.
+                    let size = bounds.size().max(Vec2::splat(FILL_MIN_EXTENT));
+                    let around =
+                        Aabb::new(bounds.center() - size * 0.5, bounds.center() + size * 0.5);
+                    self.viewport.fit(&around, self.reveal_margin * 2.0);
+                } else {
+                    self.viewport
+                        .reveal(&bounds, self.reveal_margin, self.reveal_zoom);
+                }
                 let after = (self.viewport.center, self.viewport.zoom);
                 // A real move glides: back to where it was, then on by time.
                 let far = (after.0 - before.0).length() * after.1 > 2.0
@@ -1178,6 +1208,16 @@ impl CanvasView {
         if self.pixel_snap {
             self.viewport.snap_to_pixels(ui.ctx().pixels_per_point());
         }
+        self.labels_drawn = crate::label_plan::layout(
+            scene,
+            &self.viewport,
+            &self.badges,
+            crate::label_plan::Limits {
+                min_text_px: self.min_text_px,
+                min_label_size: self.min_label_size,
+                budget: self.label_budget,
+            },
+        );
         if is_installed() {
             let frame = self.build_frame(ui.ctx().pixels_per_point(), scene, cursor, cursor_raw);
             ui.painter().add(egui_wgpu::Callback::new_paint_callback(
@@ -1434,8 +1474,18 @@ impl CanvasView {
                 // Hovering text outlines just that text, so a tag reads as
                 // its own object.
                 Some(label) => {
+                    // Round the text as it is drawn: larger than the page asks on a small screen.
+                    let drawn = self
+                        .labels_drawn
+                        .iter()
+                        .find(|d| d.item == hit.id && Some(d.label) == hit.label)
+                        .map(|d| {
+                            let to_world = |p| self.viewport.screen_to_world(p);
+                            Shape::rect(to_world(d.bounds.min), to_world(d.bounds.max))
+                        });
+                    let own = || Shape::polyline(label.corners().to_vec(), true);
                     let outline = Primitive::stroked(
-                        Shape::polyline(label.corners().to_vec(), true),
+                        drawn.unwrap_or_else(own),
                         Stroke::screen(1.5, self.style.hover.color),
                     );
                     self.tessellator.primitive(&mut over, &outline);
@@ -1739,80 +1789,15 @@ impl CanvasView {
     }
 
     fn paint_labels(&self, ui: &egui::Ui, rect: egui::Rect, scene: &Scene) {
-        // Above this size glyphs get expensive to rasterise and the label
-        // fills the screen anyway.
-        const MAX_SIZE: f32 = 512.0;
-        let zoom = self.viewport.zoom;
-        // Zoomed out past reading even the tallest text: nothing to visit.
-        // With the text floor on, small text is lifted instead of dropped, so
-        // the cull is lower than `min_label_size`.
-        let cull = crate::declutter::candidate_size(self.min_text_px, self.min_label_size);
-        if scene.max_label_height() * zoom < cull {
+        if self.labels_drawn.is_empty() {
             return;
         }
         let painter = ui.painter_at(rect);
         let bold_family = painter.fonts(|fonts| self.bold_face(fonts.definitions()));
-        // Collect what is readable first, so a dense page draws its largest
-        // text within the budget instead of whichever labels come first.
-        let mut todo: Vec<(f32, ItemId, usize)> = Vec::new();
-        for id in scene.query(&self.viewport.visible_world()) {
+        for d in &self.labels_drawn {
+            let id = d.item;
             let Some(item) = scene.get(id) else { continue };
-            if item.labels.is_empty() || !scene.layer(item.layer).is_some_and(|l| l.visible) {
-                continue;
-            }
-            for (i, l) in item.labels.iter().enumerate() {
-                let size = l.height * zoom;
-                if size >= cull && size <= MAX_SIZE && !l.text.is_empty() {
-                    todo.push((size, id, i));
-                }
-            }
-        }
-        if todo.len() > self.label_budget {
-            todo.select_nth_unstable_by(self.label_budget, |a, b| b.0.total_cmp(&a.0));
-            todo.truncate(self.label_budget);
-        }
-        // The floor: lift small text to it, hide what cannot fit.
-        let mut boosts = vec![1.0_f32; todo.len()];
-        let mut shown: Vec<bool> = vec![true; todo.len()];
-        if self.min_text_px > 0.0 {
-            let candidates = todo
-                .iter()
-                .enumerate()
-                .filter_map(|(key, &(size, id, i))| {
-                    let l = &scene.get(id)?.labels[i];
-                    let b = l.bounds();
-                    let a = self.viewport.world_to_screen(l.pos);
-                    let (p, q) = (
-                        self.viewport.world_to_screen(b.min),
-                        self.viewport.world_to_screen(b.max),
-                    );
-                    let bounds = Aabb::from_corners(p, q);
-                    let max_boost = l.fit_width.map_or(f32::INFINITY, |w| {
-                        w * self.viewport.zoom / bounds.size().x.max(1e-3)
-                    });
-                    Some(crate::declutter::Candidate {
-                        key,
-                        priority: l.priority,
-                        size,
-                        anchor: a,
-                        bounds,
-                        max_boost,
-                    })
-                })
-                .collect();
-            shown = vec![false; todo.len()];
-            for placed in crate::declutter::plan(candidates, self.min_text_px) {
-                shown[placed.key] = true;
-                boosts[placed.key] = placed.boost;
-            }
-        }
-        for (n, (size, id, i)) in todo.into_iter().enumerate() {
-            if !shown[n] {
-                continue;
-            }
-            let size = size * boosts[n];
-            let Some(item) = scene.get(id) else { continue };
-            let l = &item.labels[i];
+            let l = &item.labels[d.label];
             let highlight = if self.selection.contains(id) {
                 Some(self.style.selection.color)
             } else if self.hovered == Some(id) {
@@ -1822,18 +1807,18 @@ impl CanvasView {
             };
             // Quantise sizes (12 steps per octave) so continuous zooming
             // does not rasterise a new font size every frame.
-            let size = 2f32.powf((size.log2() * 12.0).round() / 12.0);
+            let size = 2f32.powf((d.size.log2() * 12.0).round() / 12.0);
             let [r, g, b, a] = highlight.filter(|_| !l.keep_color).unwrap_or(l.color).0;
             let color = egui::Color32::from_rgba_unmultiplied(r, g, b, a);
             let family = match (&bold_family, l.bold) {
                 (Some(f), true) => f.clone(),
                 _ => egui::FontFamily::Proportional,
             };
-            let galley =
-                painter.layout_no_wrap(l.text.clone(), egui::FontId::new(size, family), color);
+            let text = d.text.clone().unwrap_or_else(|| l.text.clone());
+            let galley = painter.layout_no_wrap(text, egui::FontId::new(size, family), color);
             let f = l.anchor.fractions();
             let offset = egui::vec2(f.x * galley.size().x, f.y * galley.size().y);
-            let s = self.viewport.world_to_screen(l.pos);
+            let s = self.viewport.world_to_screen(l.pos) + d.shift;
             let anchor = rect.min + egui::vec2(s.x, s.y);
             let rot = egui::emath::Rot2::from_angle(l.rotation);
             let at = anchor - rot * offset;
@@ -1856,6 +1841,12 @@ impl CanvasView {
         self.bold_family
             .clone()
             .filter(|f| fonts.families.contains_key(f))
+    }
+
+    /// The texts of the drawing as the last frame drew them, in screen points from the canvas
+    /// corner: what floats over the drawing can keep off them.
+    pub fn labels_drawn(&self) -> &[crate::label_plan::DrawnLabel] {
+        &self.labels_drawn
     }
 
     /// Width in device pixels of the minor and major grid dots the last frame
