@@ -108,6 +108,7 @@ pub static FAMILIES: &[Family] = &[
             ProblemKind::PartRating,
             ProblemKind::TransformerTap,
             ProblemKind::TransformerRegulation,
+            ProblemKind::SizingMismatch,
             ProblemKind::MotorStart,
             ProblemKind::StarterCoordination,
         ],
@@ -467,7 +468,7 @@ fn missing(project: &Project, id: &str, heat: Option<&HeatFact>) -> Vec<String> 
                 out.push("No device states a rated current, so no protective device was examined".to_owned());
             }
             if !has(keys::SUPPLY_SHORT_CIRCUIT_KA) && !has("supply.transformer_kva") {
-                out.push("The supply short-circuit current is not stated (supply.short_circuit_ka, or the feeding transformer), so breaking capacity, let-through and earth-fault times were not checked".to_owned());
+                out.push("The supply short-circuit current is not stated (“Short-circuit current Ik (max)” or the transformer in Check > Electrical inputs), so breaking capacity, let-through and earth-fault times were not checked".to_owned());
             }
         }
         "safety-functions" => {
