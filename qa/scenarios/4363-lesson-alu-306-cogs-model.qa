@@ -59,29 +59,37 @@ shot 05-pins-to-program-after
 check_layout
 try click_text "Next"
 wait 12
-note step 6 predict-start
+note step 6 run-live
+expect "Run it in the live view"
+shot 06-run-live-card
+key shift+l
+wait 6
+wait 12
+shot 06-run-live-after
+check_layout
+note step 7 predict-start
 expect "Predict: closing the start while the channels are open"
-shot 06-predict-start-card
+shot 07-predict-start-card
 click_text "No: start must be seen released while the channels are closed, then pressed." Button
 wait 8
 wait 12
-shot 06-predict-start-after
+shot 07-predict-start-after
 check_layout
 try click_text "Next"
 wait 12
-note step 7 honest
+note step 8 honest
 expect "A model, not a safety function"
-shot 07-honest-card
+shot 08-honest-card
 wait 12
-shot 07-honest-after
+shot 08-honest-after
 check_layout
 try click_text "Next"
 wait 12
-note step 8 done
+note step 9 done
 expect "A device you can model"
-shot 08-done-card
+shot 09-done-card
 wait 12
-shot 08-done-after
+shot 09-done-after
 check_layout
 try click_text "Next"
 wait 12
