@@ -69,6 +69,7 @@ mod inspector;
 mod inspector_taps;
 mod interop;
 mod kitting;
+mod links;
 mod languages;
 mod layout_presets;
 mod learn;
