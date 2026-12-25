@@ -872,11 +872,15 @@ impl CanvasView {
     }
 
     /// Whether a restored view is still where it was put, shortly after: the
-    /// saved centre was measured with the panes already docked.
-    fn holds_restored_view(&mut self) -> bool {
+    /// saved centre was measured with the panes already docked. Once the person
+    /// has `acted` (pressed a key or a button), a pane that opens is theirs.
+    fn holds_restored_view(&mut self, acted: bool) -> bool {
         let Some((center, zoom, frames)) = self.restore_settle.take() else {
             return false;
         };
+        if acted {
+            return false;
+        }
         let nudge = (self.viewport.center - center).abs().max_element() * zoom;
         if nudge > 1.0 || self.viewport.zoom != zoom || frames == 0 {
             return false;
@@ -956,7 +960,13 @@ impl CanvasView {
             || held.command
             || self.last_click.is_some_and(|t| now - t < CLICK_STILL_SECS);
         let shifted = rect.min - std::mem::replace(&mut self.last_min, rect.min);
-        let restored = self.holds_restored_view();
+        let acted = ui.input(|i| {
+            i.pointer.any_pressed()
+                || i.events
+                    .iter()
+                    .any(|e| matches!(e, egui::Event::Key { pressed: true, .. }))
+        });
+        let restored = self.holds_restored_view(acted);
         if let Some(old) = self.last_size
             && !restored
             && old.x > 1.0
@@ -2206,6 +2216,43 @@ mod tests {
         });
         output.textures_delta.clear();
         assert_eq!(view.viewport.center, Vec2::new(40.0, 10.0));
+    }
+
+    /// A pane the person opens right after a reopen keeps the drawing where
+    /// it is, like any other time (it used to slide half the pane's width).
+    #[test]
+    fn a_pane_opened_by_a_key_after_a_restored_view_keeps_the_drawing_still() {
+        let (ctx, mut view, scene) = setup();
+        view.set_view(Vec2::new(40.0, 10.0), 2.0);
+        frame(&ctx, &mut view, &scene, Vec::new());
+        let width = view.viewport.size.x;
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(800.0, 600.0),
+            )),
+            events: vec![egui::Event::Key {
+                key: egui::Key::Enter,
+                physical_key: None,
+                pressed: true,
+                repeat: false,
+                modifiers: egui::Modifiers::NONE,
+            }],
+            ..Default::default()
+        };
+        let mut output = ctx.run_ui(input, |ui| {
+            egui::Panel::right("docked")
+                .exact_size(300.0)
+                .show(ui, |_| {});
+            egui::CentralPanel::default()
+                .frame(egui::Frame::NONE)
+                .show(ui, |ui| {
+                    view.show(ui, &scene);
+                });
+        });
+        output.textures_delta.clear();
+        let left = view.viewport.center.x - view.viewport.size.x * 0.5 / view.viewport.zoom;
+        assert_eq!(left, 40.0 - width * 0.5 / 2.0);
     }
 
     /// However the press and release are spread over frames, with or
