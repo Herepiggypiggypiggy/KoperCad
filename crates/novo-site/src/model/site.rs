@@ -377,6 +377,9 @@ pub struct Instance {
     /// machines with no hazardous energy (a passive tank).
     #[serde(default = "yes")]
     pub needs_estop: bool,
+    /// The one board where the site's own mains comes in: its incoming supply needs no feeder.
+    #[serde(default)]
+    pub fed_by_mains: bool,
 }
 
 fn yes() -> bool {
@@ -612,6 +615,7 @@ impl Site {
                 snapshot: new.snapshot,
                 generated: Vec::new(),
                 needs_estop: true,
+                fed_by_mains: false,
             },
         );
         Ok(id)
