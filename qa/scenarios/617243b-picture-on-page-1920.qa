@@ -1,4 +1,4 @@
-@title Pictures on a page: Draw > Arrange lists what moves and decorates (1920x1080)
+@title Insert on the page: one row under Draw > Arrange offers frames, pictures and tables (1920x1080)
 @area Schematic
 @sizes 1920x1080
 open_starter_example
@@ -9,6 +9,14 @@ click_text "Draw"
 wait 5
 click_text "Arrange"
 wait 6
-expect "Picture"
-shot 01-menu
+click_text "Insert on the page..."
+wait 10
+expect "Picture…"
+expect "Table…"
+shot 01-window
+check_layout
+click_text "Table…"
+wait 12
+expect "Table on the page"
+shot 02-table
 check_layout

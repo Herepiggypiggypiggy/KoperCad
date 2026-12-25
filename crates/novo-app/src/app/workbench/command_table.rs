@@ -61,6 +61,7 @@ pub(in crate::app) const APP_COMMANDS: &[&str] = &[
     "draw.shape",
     "draw.table",
     "draw.repeat",
+    "draw.insert_object",
     "wire.cut",
     "wire.join",
     "draw.text_settings",

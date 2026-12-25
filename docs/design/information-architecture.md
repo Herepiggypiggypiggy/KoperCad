@@ -4,12 +4,12 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 
 | Home | Count |
 | --- | --- |
-| menu | 194 |
+| menu | 190 |
 | rail | 90 |
 | centre | 119 |
 | drawer toolbar | 19 |
-| panel | 33 |
-| palette only | 23 |
+| panel | 31 |
+| palette only | 27 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -33,10 +33,11 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `cable.retype` | Change cable type | Cables drawer |  |
 | `device.create` | Create custom device | Draw |  |
 | `draw.floor_plan` | Floor plan | Draw |  |
-| `draw.picture` | Insert picture... | Draw › Arrange |  |
+| `draw.insert_object` | Insert on the page... | Draw › Arrange |  |
+| `draw.picture` | Insert picture... | Keys |  |
 | `draw.repeat` | Repeat on other pages... | Text right-click menu |  |
-| `draw.shape` | Draw frame or line | Draw › Arrange |  |
-| `draw.table` | Table on the page... | Draw › Arrange |  |
+| `draw.shape` | Draw frame or line | Keys |  |
+| `draw.table` | Table on the page... | Keys |  |
 | `draw.text` | Add text | Draw | Shift+T |
 | `draw.text_settings` | Text settings... | Text right-click menu |  |
 | `draw.tidy` | Tidy routes | Draw |  |
@@ -63,7 +64,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `wire.mode` | Wiring mode | Draw | Shift+W |
 | `wire.next_pin` | Next connection point | Keys |  |
 | `edit.arrange` | Line up selection | Draw › Arrange |  |
-| `edit.copies` | Copies in a row... | Draw › Arrange |  |
+| `edit.copies` | Copies in a row... | Keys |  |
 | `edit.copy` | Copy | Edit | Ctrl+C |
 | `edit.copy_picture` | Copy page as picture | File › Export |  |
 | `edit.cut` | Cut | Edit | Ctrl+X |
@@ -72,13 +73,11 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `edit.escape` | Cancel | Keys | Esc |
 | `edit.find_replace` | Find and replace... | Edit | Ctrl+F |
 | `edit.location_frame` | Location frames... | Symbol right-click menu |  |
-| `edit.make_room` | Make room... | Draw › Arrange |  |
 | `edit.numbering_centre` | Numbering... | Edit |  |
 | `edit.parts_centre` | Part tools... | Edit |  |
 | `edit.paste` | Paste | Edit | Ctrl+V |
 | `edit.paste_in_place` | Paste in place | Edit › Paste special | Ctrl+Shift+I |
 | `edit.paste_keep_tags` | Paste, keep the original tags | Edit › Paste special | Ctrl+Shift+V |
-| `edit.pick_only` | Pick only... | Select the same window |  |
 | `edit.redo` | Redo | Edit | Ctrl+Y |
 | `edit.rename` | Rename | Edit | F2 |
 | `edit.renumber` | Renumber devices | File › Numbering |  |
@@ -283,7 +282,6 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `revision.compare` | Compare revisions | File › Revisions |  |
 | `revision.issue` | Issue revision | File › Revisions |  |
 | `revision.lock_page` | Lock page | File › Revisions |  |
-| `revision.matrix` | Pages by revision... | Compare revisions window |  |
 | `revision.restore_page` | Restore page to revision | File › Revisions |  |
 | `revision.unlock_page` | Unlock page | File › Revisions |  |
 | `ai.assistant` | Ask Claude | Help |  |

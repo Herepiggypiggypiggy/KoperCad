@@ -488,6 +488,7 @@ pub const TABLE: &[Presentation] = &[
     row("wire.cut", p(icons::SCISSORS), "Cut wire"),
     row("wire.join", p(icons::LINK), "Join links"),
     row("draw.table", p(icons::TABLE), "Table"),
+    row("draw.insert_object", p(icons::TABLE), "Insert"),
     row("draw.shape", p(icons::BOUNDING_BOX), "Frame or line"),
     row("draw.text_settings", p(icons::TEXT_AA), "Text settings"),
     row("draw.floor_plan", p(icons::HOUSE), "Floor plan"),

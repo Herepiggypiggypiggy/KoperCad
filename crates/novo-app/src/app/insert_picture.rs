@@ -4,8 +4,8 @@
 //! a camera writes into a file (place, time). It moves, copies and deletes like a text, and comes
 //! out in the PDF, on paper and in page pictures. DXF files leave it out.
 //!
-//! Where the user finds it: Draw > Arrange > Insert picture..., or Ctrl+K "picture". Its size and
-//! words: select it, then Draw > Arrange > Draw frame or line.
+//! Where the user finds it: Draw > Arrange > Insert on the page..., or Ctrl+K "picture". Its size and
+//! words: select it, then Draw > Arrange > Insert on the page.
 
 use std::io::Cursor;
 use std::path::Path;
