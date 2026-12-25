@@ -44,6 +44,9 @@ pub struct Feeder {
     pub plant: String,
     /// The cabinet section, `+CAB`, `+CAB2`.
     pub section: String,
+    /// The title the section was given when the lineup was configured (`mcc.config.sections`),
+    /// empty for a one-enclosure lineup or when the project keeps no answers.
+    pub section_title: String,
     pub number: u32,
     pub name: String,
     pub starter: Starter,
@@ -172,6 +175,7 @@ pub fn feeders(project: &Project) -> Vec<Feeder> {
         out.push(Feeder {
             plant,
             section: location_of(&q.tag),
+            section_title: String::new(),
             number: n,
             name,
             starter,
@@ -196,7 +200,36 @@ pub fn feeders(project: &Project) -> Vec<Feeder> {
             .then_with(|| natural(&a.section).cmp(&natural(&b.section)))
             .then(a.number.cmp(&b.number))
     });
+    assign_titles(project, &mut out);
     out
+}
+
+/// The titles the configurator kept, in section order, matched to the cabinet sections in their
+/// natural order. Only when the numbers agree and the lineup has several sections.
+fn assign_titles(project: &Project, feeders: &mut [Feeder]) {
+    let Some(novo_core::Value::Text(kept)) = project.info().properties.get("mcc.config.sections")
+    else {
+        return;
+    };
+    let titles: Vec<&str> = kept.lines().filter_map(|l| l.split('|').next()).collect();
+    let mut sections: Vec<(String, String)> = Vec::new();
+    for f in feeders.iter() {
+        let key = (f.plant.clone(), f.section.clone());
+        if !sections.contains(&key) {
+            sections.push(key);
+        }
+    }
+    if titles.len() != sections.len() || titles.len() < 2 {
+        return;
+    }
+    for f in feeders.iter_mut() {
+        if let Some(i) = sections
+            .iter()
+            .position(|(p, s)| *p == f.plant && *s == f.section)
+        {
+            f.section_title = titles[i].to_owned();
+        }
+    }
 }
 
 /// `+CAB2` before `+CAB10`.
@@ -218,6 +251,7 @@ pub fn feeder_schedule(feeders: &[Feeder]) -> ReportOutput {
         "Feeder schedule",
         vec![
             Column::new("section", "Section", 10.0),
+            Column::new("title", "Section title", 18.0),
             Column::new("no", "No", 6.0).right(),
             Column::new("feeder", "Feeder", 28.0),
             Column::new("starter", "Starter", 16.0),
@@ -235,6 +269,7 @@ pub fn feeder_schedule(feeders: &[Feeder]) -> ReportOutput {
         s.push(
             vec![
                 Cell::text(f.section.clone()),
+                Cell::text(f.section_title.clone()),
                 Cell::Int(i64::from(f.number)),
                 Cell::text(f.name.clone()),
                 Cell::text(f.starter.text()),
@@ -265,6 +300,7 @@ pub fn section_schedule(feeders: &[Feeder]) -> ReportOutput {
         "Section schedule",
         vec![
             Column::new("section", "Section", 12.0),
+            Column::new("title", "Section title", 18.0),
             Column::new("feeders", "Feeders", 9.0).right(),
             Column::new("dol", "Direct on line", 14.0).right(),
             Column::new("sd", "Star-delta", 12.0).right(),
@@ -297,6 +333,7 @@ pub fn section_schedule(feeders: &[Feeder]) -> ReportOutput {
         s.push(
             vec![
                 Cell::text(section),
+                Cell::text(mine[0].section_title.clone()),
                 Cell::Int(mine.len() as i64),
                 Cell::Int(count(Starter::DirectOnLine)),
                 Cell::Int(count(Starter::StarDelta)),
@@ -312,6 +349,7 @@ pub fn section_schedule(feeders: &[Feeder]) -> ReportOutput {
     s.push(
         vec![
             Cell::text("Total"),
+            Cell::Empty,
             Cell::Int(tn),
             Cell::Empty,
             Cell::Empty,
@@ -365,13 +403,70 @@ pub fn nameplates(feeders: &[Feeder]) -> ReportOutput {
     }
 }
 
+/// The routine test record sheet: every section of the lineup is a unit, and each routine item of
+/// IEC 61439-1 clause 11 is a row with what is checked, and the result, value, tester and date
+/// already recorded in the project's assembly records (`assembly.routine.*`). Items not recorded
+/// yet are blank, to be filled in by hand or in the assembly records window.
+pub fn test_records(project: &Project, feeders: &[Feeder]) -> ReportOutput {
+    use novo_checks::assembly::{routine::ITEMS, store::read_routine};
+    let mut s = Section::new(
+        "records",
+        "Routine test records",
+        vec![
+            Column::new("unit", "Unit", 10.0),
+            Column::new("clause", "Clause", 8.0),
+            Column::new("item", "Item", 40.0),
+            Column::new("checks", "What is checked", 48.0),
+            Column::new("value", "Value", 12.0),
+            Column::new("result", "Result", 10.0),
+            Column::new("by", "By", 14.0),
+            Column::new("date", "Date", 12.0),
+        ],
+    );
+    let mut units: Vec<&str> = Vec::new();
+    for f in feeders {
+        if !units.contains(&f.section.as_str()) {
+            units.push(&f.section);
+        }
+    }
+    for unit in units {
+        for item in ITEMS {
+            let rec = read_routine(project, unit, item.id);
+            s.push(
+                vec![
+                    Cell::text(unit),
+                    Cell::text(item.clause),
+                    Cell::text(item.title),
+                    Cell::text(item.checks),
+                    Cell::text(rec.as_ref().map_or("", |r| r.value.as_str())),
+                    Cell::text(rec.as_ref().map_or("", |r| r.result.label())),
+                    Cell::text(rec.as_ref().map_or("", |r| r.by.as_str())),
+                    Cell::text(rec.as_ref().map_or("", |r| r.date.as_str())),
+                ],
+                vec![],
+            );
+        }
+    }
+    ReportOutput {
+        report: "lineup-records".into(),
+        title: "Routine test records".into(),
+        revision: 0,
+        sections: vec![s],
+    }
+}
+
 /// All lineup documents of the project; empty when it has no feeder.
 pub fn lineup_documents(project: &Project) -> Vec<ReportOutput> {
     let f = feeders(project);
     if f.is_empty() {
         return Vec::new();
     }
-    vec![feeder_schedule(&f), section_schedule(&f), nameplates(&f)]
+    vec![
+        feeder_schedule(&f),
+        section_schedule(&f),
+        nameplates(&f),
+        test_records(project, &f),
+    ]
 }
 
 /// The cells of a feeder schedule file as text, row by row: an `.xlsx` workbook (the sheet

@@ -69,6 +69,7 @@ pub(crate) const SIGNALS: &[&str] = &[
     "cogs_examples_added",
     "commissioning_failed",
     "device_rename_started",
+    "live_button_let_go",
     "live_reset",
     "live_why_asked",
     "macro_parameters_saved",
@@ -96,8 +97,12 @@ pub(crate) const SIGNALS: &[&str] = &[
     "where_shown",
     "wire_cut_exported",
     "wire_number_refused",
+    "wire_numbering_by_page_all",
+    "wire_numbering_by_page_this",
     "wire_numbering_closed",
+    "wire_numbering_scheme_open",
     "wire_numbers_applied",
+    "wire_numbers_preview",
     "wire_numbers_project",
 ];
 
@@ -246,6 +251,9 @@ pub(crate) const ANCHORS: &[&str] = &[
     "emc.whatif.after",
     "emc.whatif.apply",
     "emc.whatif.before",
+    "filter_plant.dirty",
+    "filter_plant.lamp",
+    "filter_plant.time",
     "handover.anyway",
     "handover.fix",
     "heat.advice.add",
@@ -261,6 +269,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "heat.whatif.go",
     "help.button",
     "inspector.description",
+    "inspector.part",
     "inspector.rated_current",
     "issue.pill",
     "issues.list",
@@ -1453,6 +1462,9 @@ impl NovoApp {
         if matches!(self.workspace(), Workspace::Cabinet | Workspace::View3d) {
             facts.selection = plate;
         }
+        if self.workspace() == Workspace::Cabinet && self.cabinet.emc.on {
+            facts.showing.insert("cabinet.emc".into());
+        }
         facts.enclosure_depth = self.learn_enclosure_depth(project);
         facts.faults = self.wb.live.defects.fault_names();
         facts.fault_count = self.wb.live.defects.count();
@@ -1619,7 +1631,11 @@ impl NovoApp {
             .run
             .as_ref()
             .and_then(|r| r.step())
-            .is_some_and(|s| matches!(s.expect, Some(novo_learn::Check::Selected(_))))
+            .is_some_and(|s| {
+                s.expect
+                    .as_ref()
+                    .is_some_and(novo_learn::Check::asks_to_select)
+            })
     }
 
     /// Puts the `plant` faults of the steps that opened into the live circuit, in order,
@@ -1662,15 +1678,20 @@ impl NovoApp {
                 Err(why) => self.message(Level::Warning, format!("Lesson fault: {why}")),
             }
         }
-        // The last defect repaired: the plant is as drawn again and at rest, so a verify step
-        // sees only a new start, and a stop where its text asks for one (B5-38, B5-44, F16-1).
+        // The last defect repaired: the circuit it sat in comes to rest, so a verify step sees
+        // only a new start, and a stop where its text asks for one (B5-38, B5-44, F16-1). What
+        // does not depend on the repaired device keeps running.
         let active = self.wb.live.defects.active();
         if self.learn.faults_were_active
             && !active
             && let Some(doc) = self.backend.document()
         {
-            self.wb.live.reset_poles(doc.project());
-            self.wb.live.invalidate();
+            let repaired = self.wb.live.defects.take_repaired();
+            let project = doc.project();
+            if !self.wb.live.rest_circuit_of(project, &repaired) {
+                self.wb.live.reset_poles(project);
+                self.wb.live.invalidate();
+            }
         }
         self.learn.faults_were_active = active;
     }
@@ -2152,6 +2173,9 @@ impl NovoApp {
         self.dismiss_toasts();
         // An example still building for something else is dropped: this lesson's project replaces it.
         self.example_job = None;
+        // A lesson starts with heat off, so that no panel opens and no run starts by itself
+        // (B7-78). Elsewhere the choice stays with the person.
+        self.cabinet.heat.on = false;
         self.learn.opening = true;
         let saved = self.learn_saved_drawing(&entry.lesson);
         self.learn.resuming = saved.is_some();
@@ -2376,7 +2400,6 @@ impl NovoApp {
         self.project_path = None;
         self.current_page = None;
         self.document_replaced();
-        self.cabinet.heat.on = false;
         self.fix_current_page();
         if let Some(doc) = self.backend.document_mut() {
             doc.mark_saved();
@@ -2476,10 +2499,6 @@ impl NovoApp {
         self.project_path = None;
         self.current_page = None;
         self.document_replaced();
-        // Heat is one switch shared by the Cabinet and the 3D view (it used to be a
-        // separate 3D panel that started off): a lesson that points at the Heat
-        // button starts with it off.
-        self.cabinet.heat.on = false;
         self.fix_current_page();
         if let Some(doc) = self.backend.document_mut() {
             doc.mark_saved();
