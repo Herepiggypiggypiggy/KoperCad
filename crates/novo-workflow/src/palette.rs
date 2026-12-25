@@ -573,7 +573,7 @@ impl Palette {
         // carries the same name.
         // The command's own name, not a row built from typed words.
         let named = |r: &Row| {
-            matches!(&r.target, Target::Run { command, .. }
+            matches!(&r.target, Target::Command(command) | Target::Run { command, .. }
                 if commands::get(command).is_some_and(|c| names(query, c.label)))
         };
         let ready_named = rows.iter().any(|r| r.disabled.is_none() && named(r));
