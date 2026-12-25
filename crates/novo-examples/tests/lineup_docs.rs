@@ -3,6 +3,21 @@
 use novo_core::{Document, Project};
 use novo_reports::lineup_docs::{self, Starter};
 
+/// The answers the app keeps in the project after Create lineup.
+fn keep(doc: &mut Document, config: &novo_examples::lineup::LineupConfig) {
+    doc.transact("keep", |tx| {
+        for (k, v) in config.to_pairs() {
+            novo_checks::standards::set_info_property(
+                tx,
+                &format!("mcc.config.{k}"),
+                Some(v.into()),
+            )?;
+        }
+        Ok(())
+    })
+    .unwrap();
+}
+
 fn built(spec: novo_examples::spec::Spec) -> Document {
     let mut doc = Document::new(Project::default());
     novo_examples::build::build_spec(&mut doc, &spec).expect("builds");
@@ -20,10 +35,10 @@ fn the_hall_documents_list_every_feeder_once() {
     assert_eq!(f[0].setting, "3.5-5 A");
     assert_eq!(f[0].cable_m, Some(30.0));
     let docs = lineup_docs::lineup_documents(doc.project());
-    assert_eq!(docs.len(), 3);
+    assert_eq!(docs.len(), 4);
     assert_eq!(docs[0].sections[0].rows.len(), 21);
     let total = docs[1].sections[0].rows.last().unwrap();
-    assert_eq!(total.cells[1], novo_reports::Cell::Int(21));
+    assert_eq!(total.cells[2], novo_reports::Cell::Int(21));
 }
 
 #[test]
@@ -79,17 +94,15 @@ fn the_exported_schedule_reads_back_as_the_rows_it_came_from() {
         diversity: 0.7,
     };
     let made = novo_examples::lineup::lineup_from_rows(&rows, &supply).unwrap();
-    let doc = built(made.lineup.build_spec().unwrap());
+    let mut doc = built(made.lineup.build_spec().unwrap());
+    keep(&mut doc, &made.config);
     let f = lineup_docs::feeders(doc.project());
     let sheet = lineup_docs::feeder_schedule(&f);
     let bytes = novo_reports::xlsx_bytes(&[&sheet]).unwrap();
     let table = lineup_docs::read_table(&bytes).unwrap();
     let back = novo_examples::lineup::feeder_rows_from_table(&table).unwrap();
-    // The schedule names a section by its cabinet (+CAB2), not by the title it was typed with.
-    let mut expected = rows;
-    expected[0].section = "+CAB2".into();
-    expected[1].section = "+CAB3".into();
-    assert_eq!(back, expected);
+    // Everything the user typed comes back, section titles included.
+    assert_eq!(back, rows);
 }
 
 #[test]
@@ -102,4 +115,87 @@ fn a_csv_table_reads_and_a_bad_one_is_refused_in_words() {
     let bad = lineup_docs::read_table(b"Feeder;Starter;Motor kW\nX;Warp drive;1\n").unwrap();
     let err = novo_examples::lineup::feeder_rows_from_table(&bad).unwrap_err();
     assert!(err.0.contains("unknown starter"), "{}", err.0);
+}
+
+#[test]
+fn a_one_enclosure_lineup_comes_back_as_one_enclosure() {
+    let rows = vec![
+        row("Belt", 2, 4.0, "dol", ""),
+        row("Pump", 2, 2.2, "drive", ""),
+    ];
+    let supply = novo_examples::lineup::SupplyInput {
+        id: "t".into(),
+        name: "T".into(),
+        plant: "=MCC".into(),
+        short_circuit_ka: 25.0,
+        diversity: 0.7,
+    };
+    let made = novo_examples::lineup::lineup_from_rows(&rows, &supply).unwrap();
+    let doc = built(made.lineup.build_spec().unwrap());
+    let sheet = lineup_docs::feeder_schedule(&lineup_docs::feeders(doc.project()));
+    let table = lineup_docs::read_table(&novo_reports::xlsx_bytes(&[&sheet]).unwrap()).unwrap();
+    assert_eq!(
+        novo_examples::lineup::feeder_rows_from_table(&table).unwrap(),
+        rows
+    );
+}
+
+#[test]
+fn the_documents_include_test_records_and_the_busbar_schedule() {
+    let rows = vec![
+        row("Pump", 3, 2.2, "drive", "Pumps"),
+        row("Fan", 2, 4.0, "dol", "Fans"),
+    ];
+    let supply = novo_examples::lineup::SupplyInput {
+        id: "t".into(),
+        name: "T".into(),
+        plant: "=MCC".into(),
+        short_circuit_ka: 25.0,
+        diversity: 0.7,
+    };
+    let made = novo_examples::lineup::lineup_from_rows(&rows, &supply).unwrap();
+    let mut doc = built(made.lineup.build_spec().unwrap());
+    // Without kept answers there is no busbar schedule.
+    assert_eq!(novo_examples::lineup::documents(doc.project()).len(), 4);
+    keep(&mut doc, &made.config);
+    let docs = novo_examples::lineup::documents(doc.project());
+    assert_eq!(docs.len(), 5);
+    let records = &docs[3].sections[0];
+    let items = novo_checks::assembly::routine::ITEMS.len();
+    assert_eq!(records.rows.len(), 2 * items, "every section is a unit");
+    assert!(
+        records.rows.iter().all(|r| r.cells[5].is_empty()),
+        "nothing recorded yet"
+    );
+    let bus = &docs[4].sections[0];
+    assert_eq!(bus.rows.len(), 2);
+    assert_eq!(bus.text_rows()[0][0], "Pumps");
+}
+
+#[test]
+fn rebalancing_evens_out_the_sections_and_never_makes_them_worse() {
+    use novo_examples::lineup::rebalance;
+    // All the big motors in one section.
+    let rows = vec![
+        row("Mill", 4, 7.5, "drive", "A"),
+        row("Pump", 4, 2.2, "drive", "B"),
+    ];
+    let r = rebalance(&rows).unwrap();
+    assert_eq!(r.before[0].kw, 30.0);
+    assert_eq!(r.before[1].kw, 8.8);
+    let spread = |l: &[novo_examples::lineup::SectionLoad]| {
+        l.iter().map(|s| s.kw).fold(0.0, f64::max) - l.iter().map(|s| s.kw).fold(f64::MAX, f64::min)
+    };
+    assert!(spread(&r.after) < spread(&r.before));
+    assert_eq!(r.rows.len(), 8, "every feeder keeps its place in the list");
+    assert!(r.after.iter().all(|s| s.feeders <= 8));
+    // Already balanced: nothing gets worse.
+    let again = rebalance(&r.rows).unwrap();
+    assert!(
+        again.after.iter().map(|s| s.kw).fold(0.0, f64::max)
+            <= r.after.iter().map(|s| s.kw).fold(0.0, f64::max) + 1e-9
+    );
+    // One enclosure: refused in words.
+    let one = vec![row("Fan", 2, 4.0, "dol", "")];
+    assert!(rebalance(&one).unwrap_err().0.contains("one enclosure"));
 }

@@ -225,6 +225,22 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
     ),
     verb(
         cmd(
+            "wire.swap_ends",
+            "Swap connections",
+            "Draw",
+            &[
+                "swap wires",
+                "swap phases",
+                "turn motor direction",
+                "exchange wires",
+                "phase order",
+            ],
+            Needs::Selection,
+        ),
+        &["swap connections"],
+    ),
+    verb(
+        cmd(
             "wire.cut",
             "Cut wire into two links",
             "Draw",
@@ -410,6 +426,37 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         &["accept all"],
     ),
     cmd("proposal.next", "Next proposal", "Draw", &[], Needs::Page),
+    verb(
+        cmd(
+            "wire.row",
+            "Connect in a row...",
+            "Draw",
+            &[
+                "daisy chain",
+                "loop through",
+                "common wire",
+                "connect all",
+                "bridge devices",
+            ],
+            Needs::Selection,
+        ),
+        &["connect in a row"],
+    ),
+    verb(
+        cmd(
+            "wire.list",
+            "Connections from a pasted list...",
+            "Draw",
+            &[
+                "connect from list",
+                "wire list in",
+                "netlist",
+                "wires from excel",
+            ],
+            Needs::Page,
+        ),
+        &["connection list"],
+    ),
     verb(
         cmd(
             "place.list",

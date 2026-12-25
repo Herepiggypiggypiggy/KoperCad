@@ -95,6 +95,13 @@ impl NovoApp {
                 }
                 self.switch_workspace(Workspace::Cabinet);
             }
+            "view.zoom_selection" => {
+                let selection = self.selection();
+                if let Some(view) = self.canvas.schematic() {
+                    view.canvas
+                        .zoom_to(selection.iter().map(|&id| novo_canvas::model::item_id(id)));
+                }
+            }
             "view.fit_sheet" if self.is_open() => {
                 if self.workspace() == Workspace::View3d {
                     self.view3d.pending = Some(crate::app::view3d::Pending::Fit);
@@ -263,7 +270,15 @@ impl NovoApp {
             "edit.swap_symbol" => self.open_swap_symbol(),
             "draw.picture" => self.insert_picture(),
             "edit.location_frame" => self.toggle_location_frame(),
+            "edit.take_out" => self.take_out_selection(),
             "edit.pick_only" => self.set_pick_only(argument),
+            "edit.circuit_left" => self.exchange_circuit(false),
+            "edit.circuit_right" => self.exchange_circuit(true),
+            "edit.parallel" => self.open_parallel_contact(argument),
+            "wire.swap_ends" => self.swap_connections(),
+            "edit.flip_contact" => self.flip_contacts(),
+            "edit.series" => self.open_series_contact(argument),
+            "edit.contact" => self.open_another_contact(argument),
             "edit.select_like" => self.open_select_like(argument),
             "edit.arrange" => self.open_arrange(argument),
             "edit.find_replace" => self.open_find_replace(),
@@ -372,6 +387,10 @@ impl NovoApp {
             "view.devices_drawer" => self.toggle_drawer(Drawer::Devices),
             "view.toggle_marks" => self.wb.marks ^= true,
             "view.grid" => self.grid_command(argument),
+            "view.touch_layout" => {
+                let on = !self.settings.touch_layout();
+                self.settings.set_touch_layout(on);
+            }
             "view.toggle_references" => self.cycle_xref_view(),
             "view.hide_references_page" => self.toggle_page_references(),
             "view.hide_references_device" => self.toggle_device_references(),
@@ -878,6 +897,8 @@ impl NovoApp {
             "project.tie" => self.tie_command(argument),
             "project.untie" => self.untie_command(),
             "project.generate" => self.open_generate(),
+            "wire.row" => self.open_connect_row(argument),
+            "wire.list" => self.open_connect_list(),
             "place.list" => self.open_place_list(),
             "export.variant_pdf" => {
                 self.export_variant_pdf(argument);

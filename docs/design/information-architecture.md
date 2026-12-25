@@ -8,8 +8,8 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | rail | 90 |
 | centre | 119 |
 | drawer toolbar | 19 |
-| panel | 31 |
-| palette only | 27 |
+| panel | 43 |
+| palette only | 30 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -61,9 +61,15 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `wire.cut` | Cut wire into two links | Symbol right-click menu |  |
 | `wire.end_on_part` | End wire on part | Keys |  |
 | `wire.join` | Join links into one wire | Symbol right-click menu |  |
+| `wire.list` | Connections from a pasted list... | Keys |  |
 | `wire.mode` | Wiring mode | Draw | Shift+W |
 | `wire.next_pin` | Next connection point | Keys |  |
+| `wire.row` | Connect in a row... | Symbol right-click menu |  |
+| `wire.swap_ends` | Swap connections | Symbol right-click menu |  |
 | `edit.arrange` | Line up selection | Draw › Arrange |  |
+| `edit.circuit_left` | Circuit to the left | Symbol right-click menu |  |
+| `edit.circuit_right` | Circuit to the right | Symbol right-click menu |  |
+| `edit.contact` | Another contact... | Symbol right-click menu |  |
 | `edit.copies` | Copies in a row... | Keys |  |
 | `edit.copy` | Copy | Edit | Ctrl+C |
 | `edit.copy_picture` | Copy page as picture | File › Export |  |
@@ -72,20 +78,26 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `edit.duplicate` | Duplicate | Edit | Ctrl+D |
 | `edit.escape` | Cancel | Keys | Esc |
 | `edit.find_replace` | Find and replace... | Edit | Ctrl+F |
+| `edit.flip_contact` | Make or break contact | Symbol right-click menu |  |
 | `edit.location_frame` | Location frames... | Symbol right-click menu |  |
+| `edit.make_room` | Make room... | Keys |  |
 | `edit.numbering_centre` | Numbering... | Edit |  |
+| `edit.parallel` | Contact in parallel... | Symbol right-click menu |  |
 | `edit.parts_centre` | Part tools... | Edit |  |
 | `edit.paste` | Paste | Edit | Ctrl+V |
 | `edit.paste_in_place` | Paste in place | Edit › Paste special | Ctrl+Shift+I |
 | `edit.paste_keep_tags` | Paste, keep the original tags | Edit › Paste special | Ctrl+Shift+V |
+| `edit.pick_only` | Pick only... | Select the same window |  |
 | `edit.redo` | Redo | Edit | Ctrl+Y |
 | `edit.rename` | Rename | Edit | F2 |
 | `edit.renumber` | Renumber devices | File › Numbering |  |
 | `edit.select_all` | Select all on page | Edit | Ctrl+A |
 | `edit.select_like` | Select the same... | Symbol right-click menu |  |
+| `edit.series` | Contact in series... | Symbol right-click menu |  |
 | `edit.shared_properties` | Properties of the selection | Edit |  |
 | `edit.snap_to_grid` | Snap to grid | Draw |  |
 | `edit.swap_symbol` | Swap symbol... | Draw › Arrange |  |
+| `edit.take_out` | Take out, join wires | Symbol right-click menu |  |
 | `edit.undo` | Undo | Edit | Ctrl+Z |
 | `feeds.number` | Number feeds automatically | File › Numbering | Shift+N |
 | `interruption.renumber` | Number interruption points automatically | File › Numbering |  |
@@ -282,6 +294,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `revision.compare` | Compare revisions | File › Revisions |  |
 | `revision.issue` | Issue revision | File › Revisions |  |
 | `revision.lock_page` | Lock page | File › Revisions |  |
+| `revision.matrix` | Pages by revision... | Compare revisions window |  |
 | `revision.restore_page` | Restore page to revision | File › Revisions |  |
 | `revision.unlock_page` | Unlock page | File › Revisions |  |
 | `ai.assistant` | Ask Claude | Help |  |
@@ -465,5 +478,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `view.toggle_marks` | Show or hide marks | View › Layers | Shift+P |
 | `view.toggle_references` | Show, fade or hide cross references | View › Cross references | Shift+X |
 | `view.top` | Top view (of the selection, if any) | View › 3D views |  |
+| `view.touch_layout` | Touch layout | View |  |
 | `view.ui_kit_gallery` | UI kit gallery | Keys |  |
-| `view.wire_colours` | Colour wires by... | View › Layers |  |
+| `view.wire_colours` | Colour wires by... | Keys |  |
+| `view.zoom_selection` | Zoom to selection | Symbol right-click menu |  |

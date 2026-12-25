@@ -1,0 +1,20 @@
+@title Take out a contact and join its wires (1920x1080)
+@area Schematic
+@sizes 1920x1080
+open_starter_example
+wait 20
+click_device -K1
+wait 6
+shot 01-before
+click_device -F2 right
+wait 10
+click_text "More"
+wait 10
+click_text "Arrange"
+wait 12
+click_text "Take out, join wires"
+wait 12
+# -F2 stays in the project: its 95-96 contact is on page 2.
+expect "Taken out"
+shot 02-after
+check_layout

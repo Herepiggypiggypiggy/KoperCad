@@ -35,6 +35,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
+/// Zoom to selection shows at least this many millimetres each way.
+const FILL_MIN_EXTENT: f32 = 60.0;
+
 /// Set once [`install_with`] has registered the pipeline.
 static INSTALLED: AtomicBool = AtomicBool::new(false);
 
@@ -265,8 +268,14 @@ pub struct CanvasView {
     pub selection: Selection,
     pub style: CanvasStyle,
     pub interaction: Interaction,
-    /// Pick tolerance in screen points.
+    /// Clicks and boxes add to the selection, as with Shift held: the touch
+    /// bar's "Select more", for a screen with no keys.
+    pub additive: bool,
+    /// Pick tolerance in screen points, before the touch factor
+    /// ([`Self::pick_points`]).
     pub pick_tolerance: f32,
+    /// [`TOUCH_TARGET_SCALE`] while the interface has touch-sized rows.
+    touch_scale: f32,
     /// Zoom factor per wheel notch.
     pub wheel_zoom_step: f32,
     /// Labels smaller than this many screen points are not drawn.
@@ -312,6 +321,9 @@ pub struct CanvasView {
     /// What the box being dragged would select now (see `CanvasOutput`).
     band_ids: Vec<ItemId>,
     right_drag: Option<RightDrag>,
+    /// A second finger joined: nothing is clicked, boxed or dragged until
+    /// every finger has lifted.
+    two_fingers: bool,
     fit_pending: Option<Fit>,
     /// A remembered view to show on the next frame instead of a fit.
     view_pending: Option<(Vec2, f32)>,
@@ -397,6 +409,10 @@ pub struct CanvasOutput {
     /// on this rather than `response.secondary_clicked()`, whose click
     /// distance differs from the pan threshold.
     pub context_click: Option<Snapped>,
+    /// A two-finger gesture is on, or a finger of one is still down. Clicks
+    /// and the box select are already left out; an editor drops the drags it
+    /// has of its own and ignores the response until this clears.
+    pub fingers: bool,
     /// What a built-in Escape press did (see [`Interaction::escape_on_hover`]).
     pub escape: Option<EscapeOutcome>,
     /// Marks (indices into `CanvasView::marks.list`) under the cursor's
@@ -442,6 +458,12 @@ fn dashes(a: Vec2, b: Vec2, dash: f32, gap: f32) -> Vec<[Vec2; 2]> {
     }
     out
 }
+
+/// Rows at least this tall are a touch interface (the theme's Touch density
+/// has 36, the others under 30).
+pub const TOUCH_ROW_HEIGHT: f32 = 32.0;
+/// How much larger hit targets are for a finger than for a mouse.
+pub const TOUCH_TARGET_SCALE: f32 = 2.0;
 
 /// Most items a selection box lights up while it is dragged.
 const BAND_HIGHLIGHT_MAX: usize = 2000;
@@ -508,6 +530,8 @@ enum Fit {
 struct PendingReveal {
     ids: Vec<ItemId>,
     area: Aabb,
+    /// Fill the view with the target (Zoom to selection), not only bring it into view.
+    fill: bool,
     /// Frames left before it is dropped.
     frames: u8,
 }
@@ -532,7 +556,9 @@ impl CanvasView {
             selection: Selection::new(),
             style: CanvasStyle::default(),
             interaction: Interaction::default(),
+            additive: false,
             pick_tolerance: 5.0,
+            touch_scale: 1.0,
             wheel_zoom_step: 1.2,
             min_label_size: 4.0,
             min_text_px: crate::declutter::MIN_TEXT_PX,
@@ -552,6 +578,7 @@ impl CanvasView {
             band: None,
             band_ids: Vec::new(),
             right_drag: None,
+            two_fingers: false,
             fit_pending: Some(Fit::Content),
             view_pending: None,
             fit_reserve_bottom: 0.0,
@@ -570,6 +597,18 @@ impl CanvasView {
             bold_family: None,
             stats: FrameStats::default(),
         }
+    }
+
+    /// How far from a thing, in screen points, a press still picks it: a
+    /// finger gets [`TOUCH_TARGET_SCALE`] times the mouse's tolerance.
+    pub fn pick_points(&self) -> f32 {
+        self.pick_tolerance * self.touch_scale
+    }
+
+    /// The factor for hit targets (pins, grips) as of the last frame: 1 for
+    /// a mouse, [`TOUCH_TARGET_SCALE`] at touch density.
+    pub fn touch_scale(&self) -> f32 {
+        self.touch_scale
     }
 
     /// One Escape press without a tool: cancels a selection band in
@@ -635,8 +674,17 @@ impl CanvasView {
         self.reveal_pending = Some(PendingReveal {
             ids: ids.into_iter().collect(),
             area: Aabb::EMPTY,
+            fill: false,
             frames: REVEAL_WAIT_FRAMES,
         });
+    }
+
+    /// Fills the view with `ids`, with room around them.
+    pub fn zoom_to(&mut self, ids: impl IntoIterator<Item = ItemId>) {
+        self.reveal(ids);
+        if let Some(pending) = &mut self.reveal_pending {
+            pending.fill = true;
+        }
     }
 
     /// The part of the drawing the app is pointing at (a lesson's ring), or
@@ -681,6 +729,7 @@ impl CanvasView {
         self.reveal_pending = Some(PendingReveal {
             ids: Vec::new(),
             area,
+            fill: false,
             frames: REVEAL_WAIT_FRAMES,
         });
     }
@@ -916,7 +965,11 @@ impl CanvasView {
             return;
         };
         let taken = response.dragged()
-            || ui.input(|i| i.smooth_scroll_delta != egui::Vec2::ZERO || i.zoom_delta() != 1.0);
+            || ui.input(|i| {
+                i.smooth_scroll_delta != egui::Vec2::ZERO
+                    || i.zoom_delta() != 1.0
+                    || i.multi_touch().is_some()
+            });
         if taken || self.glide_secs <= 0.0 {
             self.glide = None;
             return;
@@ -992,7 +1045,11 @@ impl CanvasView {
         } else {
             let moved = response.dragged()
                 || response.clicked()
-                || ui.input(|i| i.smooth_scroll_delta != egui::Vec2::ZERO || i.zoom_delta() != 1.0);
+                || ui.input(|i| {
+                    i.smooth_scroll_delta != egui::Vec2::ZERO
+                        || i.zoom_delta() != 1.0
+                        || i.multi_touch().is_some()
+                });
             self.settle_fit(scene, moved);
         }
         self.make_room_for_card(scene);
@@ -1006,8 +1063,17 @@ impl CanvasView {
                 .fold(pending.area, |b, i| b.union(&i));
             if !bounds.is_empty() {
                 let before = (self.viewport.center, self.viewport.zoom);
-                self.viewport
-                    .reveal(&bounds, self.reveal_margin, self.reveal_zoom);
+                if pending.fill {
+                    // One small symbol must not fill the screen: show at least this
+                    // much paper around it.
+                    let size = bounds.size().max(Vec2::splat(FILL_MIN_EXTENT));
+                    let around =
+                        Aabb::new(bounds.center() - size * 0.5, bounds.center() + size * 0.5);
+                    self.viewport.fit(&around, self.reveal_margin * 2.0);
+                } else {
+                    self.viewport
+                        .reveal(&bounds, self.reveal_margin, self.reveal_zoom);
+                }
                 let after = (self.viewport.center, self.viewport.zoom);
                 // A real move glides: back to where it was, then on by time.
                 let far = (after.0 - before.0).length() * after.1 > 2.0
@@ -1027,10 +1093,27 @@ impl CanvasView {
         }
         self.step_glide(ui, &response);
         let to_local = |p: egui::Pos2| Vec2::new(p.x - rect.min.x, p.y - rect.min.y);
-        let hover_local = response.hover_pos().map(to_local);
+        // A lifting finger takes the pointer away in the same frame as its
+        // release, so that frame has no hover position: use where it let go.
+        let released = response.clicked() || response.drag_stopped();
+        let hover_local = response
+            .hover_pos()
+            .or_else(|| released.then(|| response.interact_pointer_pos()).flatten())
+            .map(to_local);
         let context_click = self.handle_navigation(ui, &response, hover_local, scene);
+        let fingers = self.two_finger_latch(ui, &response);
+        if fingers {
+            self.band = None;
+            self.right_drag = None;
+        }
+        let context_click = context_click && !fingers;
 
-        let tol = self.viewport.screen_to_world_len(self.pick_tolerance);
+        self.touch_scale = if ui.spacing().interact_size.y >= TOUCH_ROW_HEIGHT {
+            TOUCH_TARGET_SCALE
+        } else {
+            1.0
+        };
+        let tol = self.viewport.screen_to_world_len(self.pick_points());
         let cursor_raw = hover_local.map(|p| self.viewport.screen_to_world(p));
         let cursor = cursor_raw
             .map(|w| snap::snap(scene, &self.viewport, Some(&self.grid), &self.snap, w, &[]));
@@ -1048,12 +1131,12 @@ impl CanvasView {
         let mut double_clicked = None;
         let held = click_modifiers(ui.ctx());
         let (shift, command) = (held.shift, held.command);
-        let op = SelectOp::from_modifiers(shift, command);
+        let op = SelectOp::from_modifiers(shift || self.additive, command);
 
-        if response.double_clicked_by(egui::PointerButton::Primary) {
+        if response.double_clicked_by(egui::PointerButton::Primary) && !fingers {
             double_clicked = cursor;
         }
-        if response.clicked_by(egui::PointerButton::Primary) {
+        if response.clicked_by(egui::PointerButton::Primary) && !fingers {
             self.last_click = Some(ui.input(|i| i.time));
             clicked = cursor;
             clicked_hit = cursor_raw.and_then(|w| scene.pick(w, tol, self.viewport.zoom));
@@ -1073,7 +1156,7 @@ impl CanvasView {
             }
         }
 
-        if self.interaction.select {
+        if self.interaction.select && !fingers {
             if response.drag_started_by(egui::PointerButton::Primary) {
                 let origin = ui.ctx().input(|i| i.pointer.press_origin()).map(to_local);
                 if let Some(o) = origin {
@@ -1167,11 +1250,27 @@ impl CanvasView {
             clicked,
             clicked_hit,
             double_clicked,
+            fingers,
             context_click: context_click.then_some(cursor).flatten(),
             escape,
             hovered_marks,
             band_count: self.band.map(|_| self.band_ids.len()),
         }
+    }
+
+    /// Whether a two-finger gesture that began on the canvas is under way,
+    /// true up to and including the frame its last finger lifts.
+    fn two_finger_latch(&mut self, ui: &egui::Ui, response: &egui::Response) -> bool {
+        let (fingers, any) = ui.input(|i| (i.multi_touch(), i.any_touches()));
+        if fingers.is_some_and(|t| {
+            response.rect.contains(t.start_pos)
+                && ui.ctx().layer_id_at(t.start_pos) == Some(response.layer_id)
+        }) {
+            self.two_fingers = true;
+        }
+        let gesture = self.two_fingers;
+        self.two_fingers &= any;
+        gesture
     }
 
     fn handle_navigation(
@@ -1188,11 +1287,28 @@ impl CanvasView {
         // A finger held still opens the same menu as a right click (egui
         // reports the long press once, while the finger is still down).
         let context_click = self.right_drag_pan(ui, response) || response.long_touched();
+        // Two fingers pan and pinch about their own centre, wherever the
+        // first finger (egui's pointer) is, also after it has lifted.
+        let fingers = ui.ctx().input(|i| i.multi_touch());
+        if let Some(touch) = fingers
+            && response.rect.contains(touch.start_pos)
+            && ui.ctx().layer_id_at(touch.start_pos) == Some(response.layer_id)
+        {
+            if self.interaction.pan {
+                let d = touch.translation_delta;
+                self.viewport.pan_by_screen(Vec2::new(d.x, d.y));
+            }
+            if self.interaction.zoom && touch.zoom_delta != 1.0 {
+                let c = touch.center_pos - response.rect.min;
+                self.viewport.zoom_at(Vec2::new(c.x, c.y), touch.zoom_delta);
+            }
+        }
         let Some(anchor) = hover else {
             return context_click;
         };
         let (events, zoom_delta) = ui.ctx().input(|i| (i.events.clone(), i.zoom_delta()));
-        if self.interaction.zoom && zoom_delta != 1.0 {
+        // With fingers down `zoom_delta` is the pinch, handled above.
+        if self.interaction.zoom && zoom_delta != 1.0 && fingers.is_none() {
             self.viewport.zoom_at(anchor, zoom_delta);
         }
         for e in events {
@@ -2347,6 +2463,232 @@ mod tests {
             egui::Event::PointerGone,
         ];
         assert_eq!(frame_at(&ctx, &mut view, &scene, 2.2, up), (false, false));
+    }
+
+    fn finger(id: u64, phase: egui::TouchPhase, x: f32, y: f32) -> egui::Event {
+        egui::Event::Touch {
+            device_id: egui::TouchDeviceId(1),
+            id: egui::TouchId(id),
+            phase,
+            pos: egui::pos2(x, y),
+            force: None,
+        }
+    }
+
+    /// Both fingers down, the first one also being the pointer.
+    fn two_down(ctx: &egui::Context, view: &mut CanvasView, scene: &Scene) {
+        use egui::TouchPhase::Start;
+        let first = vec![
+            finger(1, Start, 300.0, 300.0),
+            moved(300.0, 300.0),
+            left(300.0, 300.0, true),
+        ];
+        frame_at(ctx, view, scene, 1.0, first);
+        frame_at(ctx, view, scene, 1.05, vec![finger(2, Start, 500.0, 300.0)]);
+    }
+
+    #[test]
+    fn a_pinch_zooms_about_the_point_between_the_fingers() {
+        use egui::TouchPhase::Move;
+        let (ctx, mut view, scene) = setup();
+        two_down(&ctx, &mut view, &scene);
+        let zoom = view.viewport.zoom;
+        let mid = Vec2::new(400.0, 300.0);
+        let under = view.viewport.screen_to_world(mid);
+        let apart = vec![
+            finger(1, Move, 200.0, 300.0),
+            moved(200.0, 300.0),
+            finger(2, Move, 600.0, 300.0),
+        ];
+        frame_at(&ctx, &mut view, &scene, 1.1, apart);
+        assert!(
+            (view.viewport.zoom / zoom - 2.0).abs() < 0.05,
+            "{}",
+            view.viewport.zoom / zoom
+        );
+        let after = view.viewport.world_to_screen(under);
+        assert!((after - mid).length() < 2.0, "{after}");
+    }
+
+    #[test]
+    fn two_fingers_moving_together_pan() {
+        use egui::TouchPhase::Move;
+        let (ctx, mut view, scene) = setup();
+        two_down(&ctx, &mut view, &scene);
+        let (zoom, center) = (view.viewport.zoom, view.viewport.center);
+        let along = vec![
+            finger(1, Move, 340.0, 320.0),
+            moved(340.0, 320.0),
+            finger(2, Move, 540.0, 320.0),
+        ];
+        frame_at(&ctx, &mut view, &scene, 1.1, along);
+        assert!((view.viewport.zoom - zoom).abs() < 1e-3);
+        let by = (center - view.viewport.center) * zoom;
+        assert!((by - Vec2::new(40.0, 20.0)).length() < 1.0, "{by}");
+    }
+
+    #[test]
+    fn a_second_finger_cancels_the_box_and_the_click_until_all_lift() {
+        use egui::TouchPhase::{End, Move, Start};
+        let (ctx, mut view, scene) = setup();
+        let p = view.viewport.world_to_screen(Vec2::new(50.0, 0.0));
+        let (x, y) = (p.x, p.y);
+        // A press on the item, then a second finger: the release is no click.
+        let first = vec![finger(1, Start, x, y), moved(x, y), left(x, y, true)];
+        frame_at(&ctx, &mut view, &scene, 1.0, first);
+        frame_at(
+            &ctx,
+            &mut view,
+            &scene,
+            1.05,
+            vec![finger(2, Start, x + 100.0, y)],
+        );
+        frame_at(
+            &ctx,
+            &mut view,
+            &scene,
+            1.1,
+            vec![finger(2, End, x + 100.0, y)],
+        );
+        let up = vec![
+            finger(1, End, x, y),
+            left(x, y, false),
+            egui::Event::PointerGone,
+        ];
+        assert_eq!(frame_at(&ctx, &mut view, &scene, 1.15, up), (false, false));
+        assert!(view.selection.is_empty());
+        // A box being dragged goes when the second finger lands.
+        let first = vec![
+            finger(3, Start, 100.0, 100.0),
+            moved(100.0, 100.0),
+            left(100.0, 100.0, true),
+        ];
+        frame_at(&ctx, &mut view, &scene, 2.0, first);
+        frame_at(
+            &ctx,
+            &mut view,
+            &scene,
+            2.05,
+            vec![finger(3, Move, 200.0, 180.0), moved(200.0, 180.0)],
+        );
+        assert!(view.band.is_some());
+        frame_at(
+            &ctx,
+            &mut view,
+            &scene,
+            2.1,
+            vec![finger(4, Start, 500.0, 300.0)],
+        );
+        assert!(view.band.is_none());
+        frame_at(
+            &ctx,
+            &mut view,
+            &scene,
+            2.15,
+            vec![finger(4, End, 500.0, 300.0)],
+        );
+        frame_at(
+            &ctx,
+            &mut view,
+            &scene,
+            2.2,
+            vec![finger(3, Move, 600.0, 500.0), moved(600.0, 500.0)],
+        );
+        assert!(view.band.is_none(), "one finger left does not start again");
+        let up = vec![
+            finger(3, End, 600.0, 500.0),
+            left(600.0, 500.0, false),
+            egui::Event::PointerGone,
+        ];
+        frame_at(&ctx, &mut view, &scene, 2.25, up);
+        // With all fingers gone, a tap selects again.
+        let p = view.viewport.world_to_screen(Vec2::new(50.0, 0.0));
+        let tap = vec![moved(p.x, p.y), left(p.x, p.y, true)];
+        frame_at(&ctx, &mut view, &scene, 3.0, tap);
+        frame_at(&ctx, &mut view, &scene, 3.05, vec![left(p.x, p.y, false)]);
+        assert_eq!(view.selection.ids(), &[ItemId(1)]);
+    }
+
+    #[test]
+    fn a_finger_picks_from_further_away_than_a_mouse() {
+        let (ctx, mut view, scene) = setup();
+        assert_eq!(view.pick_points(), view.pick_tolerance);
+        // 8 points above the line: past the mouse's reach, inside a finger's.
+        let p = view.viewport.world_to_screen(Vec2::new(50.0, 0.0));
+        let tap = |view: &mut CanvasView, t: f64| {
+            let down = vec![moved(p.x, p.y - 8.0), left(p.x, p.y - 8.0, true)];
+            frame_at(&ctx, view, &scene, t, down);
+            frame_at(
+                &ctx,
+                view,
+                &scene,
+                t + 0.05,
+                vec![left(p.x, p.y - 8.0, false)],
+            );
+        };
+        tap(&mut view, 1.0);
+        assert!(view.selection.is_empty());
+        for theme in [egui::Theme::Dark, egui::Theme::Light] {
+            ctx.style_mut_of(theme, |s| s.spacing.interact_size.y = 36.0);
+        }
+        frame_at(&ctx, &mut view, &scene, 2.0, vec![]);
+        tap(&mut view, 3.0);
+        assert_eq!(view.selection.ids(), &[ItemId(1)]);
+    }
+
+    #[test]
+    fn additive_taps_add_and_take_out_without_shift() {
+        let (ctx, mut view, mut scene) = setup();
+        scene.insert(
+            ItemId(2),
+            Item::new(crate::LayerId(0)).with(Primitive::stroked(
+                Shape::line(Vec2::new(0.0, 40.0), Vec2::new(100.0, 40.0)),
+                Stroke::default(),
+            )),
+        );
+        view.additive = true;
+        let mut t = 1.0;
+        let mut tap = |view: &mut CanvasView, world: Vec2| {
+            let p = view.viewport.world_to_screen(world);
+            t += 1.0;
+            frame_at(
+                &ctx,
+                view,
+                &scene,
+                t,
+                vec![moved(p.x, p.y), left(p.x, p.y, true)],
+            );
+            frame_at(&ctx, view, &scene, t + 0.05, vec![left(p.x, p.y, false)]);
+        };
+        frame(&ctx, &mut view, &scene, vec![]);
+        tap(&mut view, Vec2::new(50.0, 0.0));
+        tap(&mut view, Vec2::new(50.0, 40.0));
+        assert_eq!(view.selection.len(), 2);
+        tap(&mut view, Vec2::new(50.0, 0.0));
+        assert_eq!(view.selection.ids(), &[ItemId(2)]);
+        // A tap on bare paper keeps what is picked.
+        tap(&mut view, Vec2::new(50.0, 20.0));
+        assert_eq!(view.selection.ids(), &[ItemId(2)]);
+    }
+
+    #[test]
+    fn a_finger_tap_selects_and_clicks() {
+        use egui::TouchPhase::{End, Start};
+        let (ctx, mut view, scene) = setup();
+        let p = view.viewport.world_to_screen(Vec2::new(50.0, 0.0));
+        let (x, y) = (p.x, p.y);
+        let down = vec![finger(1, Start, x, y), moved(x, y), left(x, y, true)];
+        frame_at(&ctx, &mut view, &scene, 1.0, down);
+        // What winit sends when the finger lifts: the pointer is gone in the
+        // same frame as the release.
+        let up = vec![
+            finger(1, End, x, y),
+            left(x, y, false),
+            egui::Event::PointerGone,
+        ];
+        let (_, clicked) = frame_at(&ctx, &mut view, &scene, 1.05, up);
+        assert!(clicked);
+        assert_eq!(view.selection.ids(), &[ItemId(1)]);
     }
 
     #[test]

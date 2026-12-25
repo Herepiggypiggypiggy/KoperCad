@@ -14,5 +14,6 @@ pub(crate) struct SheetWindows {
     /// The Generate pages from a spec sheet window, while open.
     pub(in crate::app) generate: Option<crate::app::variants::GenerateWindow>,
     /// The novo_xref::Place from a list window, while open.
+    pub(in crate::app) connect_list: Option<crate::app::connect_list::ConnectListWindow>,
     pub(in crate::app) place_list: Option<crate::app::place_list::PlaceListWindow>,
 }

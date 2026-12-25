@@ -9,7 +9,7 @@ use novo_theme::widgets;
 use super::NovoApp;
 
 /// What the window offers: the words on the button, what it says on hover, and the command it runs.
-const CHOICES: [(&str, &str, &str); 3] = [
+const CHOICES: [(&str, &str, &str); 4] = [
     (
         "Frame or line…",
         "A rectangle, line, arrow or ellipse: two clicks on the page",
@@ -24,6 +24,11 @@ const CHOICES: [(&str, &str, &str); 3] = [
         "Table…",
         "Cells typed here or pasted from a spreadsheet",
         "draw.table",
+    ),
+    (
+        "Connections from a list…",
+        "Paste lines that say which point goes to which; the wires are drawn",
+        "wire.list",
     ),
 ];
 

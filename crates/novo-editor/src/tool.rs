@@ -41,6 +41,7 @@ use self::helpers::{
 };
 
 pub use self::helpers::*;
+pub use self::status::PIN_HINT;
 
 /// Placing one symbol, over and over.
 #[derive(Debug, Clone, PartialEq)]

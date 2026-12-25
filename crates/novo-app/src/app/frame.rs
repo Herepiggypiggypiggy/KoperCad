@@ -245,6 +245,10 @@ impl NovoApp {
         }
         self.sync_commissioning_workspace();
         self.open_strip_for_clicked_terminal(ui.ctx());
+        // The side docks come before the drawer, so they run the whole height beside it.
+        #[cfg(not(test))]
+        panel_dock::set_dialogs_dock_by_default(ui.ctx(), true);
+        panel_dock::spacers_sides(ui);
         if !self.learn.window {
             self.drawer(ui);
         }
@@ -254,7 +258,7 @@ impl NovoApp {
         // tests of single windows look at floating ones and leave this off).
         #[cfg(not(test))]
         panel_dock::set_dialogs_dock_by_default(ui.ctx(), true);
-        panel_dock::spacers(ui);
+        panel_dock::spacers_bottom(ui);
         if pages_docked && let Some(slot) = panel_dock::pages_docked(&ctx) {
             let shown = panel_dock::show_docked(
                 &ctx,
@@ -443,6 +447,9 @@ impl NovoApp {
         self.find_replace_window(&ctx);
         self.arrange_window(&ctx);
         self.select_like_window(&ctx);
+        self.another_contact_window(&ctx);
+        self.connect_row_window(&ctx);
+        self.parallel_contact_window(&ctx);
         self.swap_symbol_window(&ctx);
         self.drawing_check_window(&ctx);
         self.insert_pages_window(&ctx);
@@ -469,6 +476,7 @@ impl NovoApp {
         self.options_window(&ctx);
         self.generate_window(&ctx);
         self.place_list_window(&ctx);
+        self.connect_list_window(&ctx);
         self.issue_revision_dialog(&ctx);
         self.restore_ask_dialog(&ctx);
         self.handover_ask_dialog(&ctx);
@@ -568,8 +576,10 @@ impl NovoApp {
     pub(super) fn workspace_view(&mut self, ui: &mut egui::Ui, picked: &mut Vec<Action>) {
         if self.is_open() && self.workspace() == workspace::Workspace::Cabinet {
             self.cabinet_show(ui);
+            self.touch_bar(ui.ctx(), ui.min_rect());
         } else if self.is_open() && self.workspace() == workspace::Workspace::View3d {
             self.view3d_show(ui);
+            self.touch_bar(ui.ctx(), ui.min_rect());
             for a in cabinet::bar::take_noted(ui.ctx()) {
                 self.anchor_clicked(a.id, a.rect, a.label, a.clicked);
             }
@@ -593,6 +603,7 @@ impl NovoApp {
             self.flag_click();
             self.wb.pointer.canvas_area = Some((ui.layer_id(), ui.min_rect()));
             self.flag_corner(ui.ctx());
+            self.touch_bar(ui.ctx(), ui.min_rect());
         } else {
             self.start_screen(ui, picked);
         }

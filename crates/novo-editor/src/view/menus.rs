@@ -369,6 +369,16 @@ impl SchematicView {
                         {
                             chosen = Some(MenuChoice::Command("draw.tidy"));
                         }
+                        if menu.wires.len() == 2
+                            && kit_row(ui, "Swap connections", Some("The two wires change places at the device they both end on"))
+                        {
+                            chosen = Some(MenuChoice::Command("wire.swap_ends"));
+                        }
+                        if menu.wires.len() == 1
+                            && kit_row(ui, "Contact in series…", Some("A contact of a relay in this wire, such as an interlock"))
+                        {
+                            chosen = Some(MenuChoice::Command("edit.series"));
+                        }
                         if kit_row(ui, "Cut into two links", Some("A short piece at each end, with one name"))
                         {
                             chosen = Some(MenuChoice::Command("wire.cut"));
@@ -408,6 +418,45 @@ impl SchematicView {
                     ) {
                         chosen = Some(MenuChoice::Command("edit.select_like"));
                     }
+                    if menu.symbols > 0 {
+                        submenu(ui, &submenus, "Arrange", |ui| {
+                            ui.set_width(220.0);
+                            for (label, id, least) in [
+                                ("Line up…", "edit.arrange", 2),
+                                ("Copies in a row…", "edit.copies", 1),
+                                ("Make room…", "edit.make_room", 1),
+                                ("Swap symbol…", "edit.swap_symbol", 1),
+                                ("Take out, join wires", "edit.take_out", 1),
+                                ("Make or break contact", "edit.flip_contact", 1),
+                                ("Contact in parallel…", "edit.parallel", 1),
+                                ("Circuit to the left", "edit.circuit_left", 1),
+                                ("Circuit to the right", "edit.circuit_right", 1),
+                            ] {
+                                if menu.symbols >= least && menu_row(ui, &self.shortcuts, label, id)
+                                {
+                                    chosen = Some(MenuChoice::Command(id));
+                                }
+                            }
+                        });
+                    }
+                    if menu.contact
+                        && kit_row(
+                            ui,
+                            "Another contact…",
+                            Some("A free contact of the same device, or change places with a drawn one"),
+                        )
+                    {
+                        chosen = Some(MenuChoice::Command("edit.contact"));
+                    }
+                    if menu.symbols > 1
+                        && kit_row(
+                            ui,
+                            "Connect in a row…",
+                            Some("The same point of every selected device, from each one to the next"),
+                        )
+                    {
+                        chosen = Some(MenuChoice::Command("wire.row"));
+                    }
                     if menu.symbols > 0
                         && kit_row(
                             ui,
@@ -416,19 +465,6 @@ impl SchematicView {
                         )
                     {
                         chosen = Some(MenuChoice::Command("edit.location_frame"));
-                    }
-                    if menu.symbols > 0 {
-                        submenu(ui, &submenus, "Arrange", |ui| {
-                            ui.set_width(220.0);
-                            if kit_row(ui, "Copies in a row…", None) {
-                                chosen = Some(MenuChoice::Command("edit.copies"));
-                                ui.close();
-                            }
-                            if kit_row(ui, "Make room…", None) {
-                                chosen = Some(MenuChoice::Command("edit.make_room"));
-                                ui.close();
-                            }
-                        });
                     }
                     ui.separator();
                     for (label, id) in [
@@ -442,6 +478,11 @@ impl SchematicView {
                     }
                                     let fault_row = !menu.wires.is_empty() || menu.symbols > 0;
                     let mut rows = |ui: &mut egui::Ui| {
+                        if menu.symbols > 0
+                            && menu_row(ui, &self.shortcuts, "Zoom to selection", "view.zoom_selection")
+                        {
+                            chosen = Some(MenuChoice::Command("view.zoom_selection"));
+                        }
                         if menu.symbols > 0 && kit_row(ui, "Save as macro", None) {
                             chosen = Some(MenuChoice::Command("macro.save"));
                         }

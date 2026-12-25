@@ -14,6 +14,7 @@ use crate::edit::{off_grid_count, page_items};
 use crate::overlap::page_overlaps;
 use crate::relocate::{Box2, overlap, owner, symbol_box};
 use crate::row::{SheetSize, off_sheet};
+use crate::swap_ends::crosses_over;
 use crate::tidy_page::{out_of_line, segments};
 
 /// Boxes that share less than this are side by side, in mm.
@@ -357,7 +358,10 @@ pub fn check_page(project: &Project, catalog: &Catalog, page: PageId, grid: f64)
                 add(Look::WireThroughPart, vec![wire.into(), (*s).into()], text);
             }
         }
-        if mine().any(|(_, a, b)| (a.x - b.x).abs() > EPS && (a.y - b.y).abs() > EPS) {
+        let slanted = |a: Point, b: Point| {
+            (a.x - b.x).abs() > EPS && (a.y - b.y).abs() > EPS && !crosses_over(a, b, &lines)
+        };
+        if mine().any(|&(_, a, b)| slanted(a, b)) {
             let ends: Vec<String> = own
                 .iter()
                 .filter_map(|id| match id {

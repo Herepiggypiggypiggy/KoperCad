@@ -19,9 +19,13 @@
 
 pub mod arrange;
 pub mod catalog;
+pub mod chain;
+pub mod circuit_order;
 pub mod clash;
+pub mod connect_list;
 pub mod edit;
 pub mod feed_name;
+pub mod flip_contact;
 pub mod geometry;
 pub mod lines;
 pub mod link_wire;
@@ -31,6 +35,7 @@ pub mod make_room;
 pub mod naming;
 pub mod overlap;
 pub mod pages;
+pub mod parallel;
 pub mod pinkind;
 pub mod poles;
 pub mod potential;
@@ -39,7 +44,10 @@ pub mod relocate;
 pub mod repeat;
 pub mod row;
 pub mod select_like;
+pub mod series;
 pub mod sources;
+pub mod swap_ends;
+pub mod take_out;
 pub mod taps;
 pub mod tidy_page;
 

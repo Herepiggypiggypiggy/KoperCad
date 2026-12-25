@@ -115,7 +115,10 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
                 &["align", "arrange", "distribute", "spread", "even spacing"],
                 Needs::Selection,
             ),
-            &["column", "row", "across", "down"],
+            &[
+                "column", "row", "across", "down", "left", "centre", "right", "top", "middle",
+                "bottom",
+            ],
         ),
         &["line up", "align"],
     ),
@@ -225,6 +228,107 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         "Edit",
         &[],
         Needs::Page,
+    ),
+    verb(
+        cmd(
+            "edit.circuit_left",
+            "Circuit to the left",
+            "Edit",
+            &[
+                "swap circuits left",
+                "move circuit left",
+                "order of circuits left",
+            ],
+            Needs::Selection,
+        ),
+        &["circuit left"],
+    ),
+    verb(
+        cmd(
+            "edit.circuit_right",
+            "Circuit to the right",
+            "Edit",
+            &[
+                "swap circuits right",
+                "move circuit right",
+                "order of circuits right",
+            ],
+            Needs::Selection,
+        ),
+        &["circuit right"],
+    ),
+    verb(
+        cmd(
+            "edit.series",
+            "Contact in series...",
+            "Edit",
+            &[
+                "interlock contact",
+                "and contact",
+                "insert contact",
+                "contact in wire",
+            ],
+            Needs::Selection,
+        ),
+        &["contact in series"],
+    ),
+    verb(
+        cmd(
+            "edit.parallel",
+            "Contact in parallel...",
+            "Edit",
+            &[
+                "seal-in contact",
+                "holding contact",
+                "latch contact",
+                "or contact",
+                "branch",
+            ],
+            Needs::Selection,
+        ),
+        &["contact in parallel", "seal in"],
+    ),
+    verb(
+        cmd(
+            "edit.flip_contact",
+            "Make or break contact",
+            "Edit",
+            &[
+                "normally open",
+                "normally closed",
+                "NO NC",
+                "invert contact",
+                "toggle contact",
+            ],
+            Needs::Selection,
+        ),
+        &["make or break contact"],
+    ),
+    verb(
+        cmd(
+            "edit.contact",
+            "Another contact...",
+            "Edit",
+            &[
+                "swap contacts",
+                "free contact",
+                "spare contact",
+                "contact numbers",
+                "other contact",
+            ],
+            Needs::Selection,
+        ),
+        &["another contact", "use contact"],
+    ),
+    verb(
+        cmd(
+            "edit.take_out",
+            "Take out, join wires",
+            "Edit",
+            &["remove and join", "bypass", "delete and connect", "bridge"],
+            Needs::Selection,
+        ),
+        &["take out"],
     ),
     cmd(
         "edit.delete",

@@ -43,6 +43,12 @@ pub(crate) struct EngineeringWindows {
     pub(in crate::app) swap_symbol: Option<crate::app::swap_symbol::SwapSymbol>,
     /// The Select the same window, while it is open.
     pub(in crate::app) select_like: Option<crate::app::select_like::SelectLike>,
+    /// The Contact in parallel window, while it is open.
+    pub(in crate::app) parallel: Option<crate::app::parallel_contact::ParallelContact>,
+    /// The Connect in a row window is open.
+    pub(in crate::app) connect_row: bool,
+    /// The Another contact window is open.
+    pub(in crate::app) another_contact: bool,
     /// What a click or a box on the drawing picks.
     pub(in crate::app) pick_only: novo_editor::view::pick_only::PickOnly,
     /// The Copies in a row window, while it is open.

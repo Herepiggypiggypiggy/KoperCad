@@ -1,0 +1,21 @@
+@title Make or break contact: a contact changes function with its wires and numbers (1920x1080)
+@area Schematic
+@sizes 1920x1080
+open_starter_example
+wait 20
+key PageDown
+wait 10
+shot 01-before
+expect_scene_not "iec/contacts/nc"
+click_device -K1 13 14 right
+wait 10
+click_text "More"
+wait 10
+click_text "Arrange"
+wait 12
+click_text "Make or break contact"
+wait 12
+wait 12
+expect_scene "iec/contacts/nc"
+shot 02-after
+check_layout

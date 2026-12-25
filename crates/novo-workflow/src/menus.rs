@@ -175,7 +175,6 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("view.override_marks", under("View", "Layers")),
     ("view.left_out", under("View", "Layers")),
     ("view.changes", under("View", "Layers")),
-    ("view.wire_colours", under("View", "Layers")),
     ("view.background", under("View", "Layers")),
     ("view.background_place", under("View", "Layers")),
     ("heat.airflow", under("Simulate", "Heat")),
@@ -245,6 +244,10 @@ const PALETTE_ONLY: &[(&str, &str)] = &[
         "the right-click menu of a selection, under Arrange",
     ),
     (
+        "view.wire_colours",
+        "Ctrl+K \"wire colours\"; the menus are at their row ceiling",
+    ),
+    (
         "part.descriptions",
         "the Inspector switch \"Description on the drawing\" and the command field; the menus are at their row ceiling",
     ),
@@ -301,6 +304,7 @@ const PALETTE_ONLY: &[(&str, &str)] = &[
         "the command field and scripts: Heat switched on, never off (the Heat button toggles)",
     ),
     ("tool.repeat", "the key that repeats the last tool"),
+    ("wire.list", "offered by Draw > Arrange > Insert on page"),
     (
         "place.list",
         "typed in the command field (place list), then paste the lines into its window",
@@ -1023,9 +1027,10 @@ mod tests {
             // 19: "Line up selection", and "Autopilot", which came from the Edit menu.
             // 20: "Insert on the page", one row for frames and lines, pictures and tables.
             // 21: "Swap symbol".
-            // 54: "Colour wires by" changes what is seen, not the project; it stands with the
-            // other layers, and no rail or panel holds it.
             ("Draw", 21),
+            // 54: "Touch layout" is the View entry workspaces.md section 5.3b
+            // asks for; no rail holds it and a tablet user cannot type a
+            // palette query before it is on.
             ("View", 54),
             // 12: "Risk assessment" (hazard register) sits beside Safety functions; no rail or
             // panel holds it.
@@ -1064,6 +1069,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
+        // 190: the 189 on main plus "Drawing check".
         assert!(total <= 190, "the menus hold {total} rows");
     }
 

@@ -59,6 +59,41 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["inbouwplaats", "locatie wijzigen", "kader"],
     ),
     nl(
+        "edit.circuit_left",
+        &["stroomkring naar links"],
+        &["stroomkringen wisselen links"],
+    ),
+    nl(
+        "edit.circuit_right",
+        &["stroomkring naar rechts"],
+        &["stroomkringen wisselen rechts"],
+    ),
+    nl(
+        "edit.series",
+        &["contact in serie"],
+        &["vergrendelcontact", "vergrendeling"],
+    ),
+    nl(
+        "edit.parallel",
+        &["contact parallel"],
+        &["overneemcontact", "houdcontact", "zelfhoudcontact"],
+    ),
+    nl(
+        "edit.flip_contact",
+        &["maak of verbreek"],
+        &["maakcontact", "verbreekcontact", "contact omkeren"],
+    ),
+    nl(
+        "edit.contact",
+        &["ander contact"],
+        &["vrij contact", "contacten wisselen", "contactnummers"],
+    ),
+    nl(
+        "edit.take_out",
+        &["haal ertussenuit"],
+        &["verwijderen en draden verbinden"],
+    ),
+    nl(
         "edit.pick_only",
         &["kies alleen"],
         &["selectiefilter", "alleen draden", "alleen teksten"],
@@ -137,6 +172,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
         "draw.repeat",
         &["herhalen op pagina's"],
         &["elke pagina", "alle pagina's", "algemene opmerking"],
+    ),
+    nl(
+        "wire.swap_ends",
+        &["aansluitingen wisselen"],
+        &["draden wisselen", "fasen wisselen", "draairichting"],
     ),
     nl(
         "wire.cut",

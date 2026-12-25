@@ -44,23 +44,70 @@ impl Photo {
     }
 }
 
+/// Standard base64 with padding (RFC 4648), for the text a picture is kept as.
+#[cfg(feature = "model")]
+mod base64 {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+    pub fn encode(bytes: &[u8]) -> String {
+        let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+        for chunk in bytes.chunks(3) {
+            let mut word = [0u8; 3];
+            word[..chunk.len()].copy_from_slice(chunk);
+            let n = u32::from_be_bytes([0, word[0], word[1], word[2]]);
+            for i in 0..4 {
+                if i <= chunk.len() {
+                    out.push(TABLE[(n >> (18 - 6 * i)) as usize & 63] as char);
+                } else {
+                    out.push('=');
+                }
+            }
+        }
+        out
+    }
+
+    /// `None` for anything that is not whole, padded base64.
+    pub fn decode(text: &str) -> Option<Vec<u8>> {
+        let text = text.as_bytes();
+        if !text.len().is_multiple_of(4) {
+            return None;
+        }
+        let pad = text.iter().rev().take_while(|&&c| c == b'=').count();
+        if pad > 2 {
+            return None;
+        }
+        let body = &text[..text.len() - pad];
+        let mut out = Vec::with_capacity(body.len() * 3 / 4);
+        let (mut bits, mut held) = (0u32, 0);
+        for &c in body {
+            let value = TABLE.iter().position(|&t| t == c)?;
+            bits = (bits << 6 | value as u32) & 0xFFF;
+            held += 6;
+            if held >= 8 {
+                held -= 8;
+                out.push((bits >> held) as u8);
+            }
+        }
+        Some(out)
+    }
+}
+
 #[cfg(feature = "model")]
 mod read {
+    use super::base64;
     use super::{MOST_SIDE, Photo, Pixels};
     use crate::Vec2;
     use crate::geom::Aabb;
-    use base64::Engine as _;
-    use base64::engine::general_purpose::STANDARD;
 
     /// A file as the text that is kept in the project.
     pub fn to_base64(file: &[u8]) -> String {
-        STANDARD.encode(file)
+        base64::encode(file)
     }
 
     impl Photo {
         /// The file; `None` when the text is damaged.
         pub fn file(&self) -> Option<Vec<u8>> {
-            STANDARD.decode(self.base64()).ok()
+            base64::decode(self.base64())
         }
 
         /// The picture as large as it can be in `room` in its own shape, in the middle; `None`
@@ -101,7 +148,7 @@ mod read {
         /// Red, green and blue on white paper.
         pub fn on_white(&self) -> Vec<u8> {
             let mut out = Vec::with_capacity(self.rgba.len() / 4 * 3);
-            for px in self.rgba.chunks_exact(4) {
+            for px in self.rgba.as_chunks::<4>().0 {
                 let a = u32::from(px[3]);
                 for c in &px[..3] {
                     out.push(((u32::from(*c) * a + 255 * (255 - a) + 127) / 255) as u8);
@@ -128,6 +175,27 @@ mod tests {
         .write_to(&mut file, image::ImageFormat::Png)
         .unwrap();
         file.into_inner()
+    }
+
+    #[test]
+    fn base64_matches_the_standard_vectors_and_refuses_damaged_text() {
+        for (plain, text) in [
+            ("", ""),
+            ("f", "Zg=="),
+            ("fo", "Zm8="),
+            ("foo", "Zm9v"),
+            ("foob", "Zm9vYg=="),
+            ("fooba", "Zm9vYmE="),
+            ("foobar", "Zm9vYmFy"),
+        ] {
+            assert_eq!(base64::encode(plain.as_bytes()), text);
+            assert_eq!(base64::decode(text).as_deref(), Some(plain.as_bytes()));
+        }
+        let all: Vec<u8> = (0..=255).collect();
+        assert_eq!(base64::decode(&base64::encode(&all)), Some(all));
+        for bad in ["Zg", "Zg=", "Zg==Zg==", "Zm9!", "====", "no base64!"] {
+            assert_eq!(base64::decode(bad), None, "{bad}");
+        }
     }
 
     #[test]
