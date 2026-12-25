@@ -365,7 +365,7 @@ fn verdict_line(
     let dim = stale || running;
     let v = verdict(snap, tag_of)?;
     let pal = crate::theme::ui_palette();
-    let colour = if running {
+    let colour = if running || !v.firm {
         pal.warning
     } else if dim {
         pal.text_secondary
