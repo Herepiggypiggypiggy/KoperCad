@@ -1786,11 +1786,29 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                         ("low", ColumnKind::Number),
                         ("high", ColumnKind::Number),
                         ("unit", ColumnKind::Text),
+                    ],
+                    max_rows: 32,
+                },
+            },
+            ParamSpec {
+                name: "parts",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("tag", ColumnKind::Text),
                         ("maker", ColumnKind::Text),
                         ("model", ColumnKind::Text),
                         ("source", ColumnKind::Text),
                         ("accuracy_pct", ColumnKind::Number),
                         ("tx_min_v", ColumnKind::Number),
+                    ],
+                    max_rows: 32,
+                },
+            },
+            ParamSpec {
+                name: "scaling",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("tag", ColumnKind::Text),
                         ("sensor_low", ColumnKind::Text),
                         ("sensor_high", ColumnKind::Text),
                         ("plc_low", ColumnKind::Text),
