@@ -274,3 +274,19 @@ fn a_load_the_section_cannot_carry_is_a_problem_behind_a_low_setting() {
         "{found:?}"
     );
 }
+
+/// The load of a motor reaches every device in its feeder.
+#[test]
+fn the_motor_current_is_the_load_of_the_devices_that_feed_it() {
+    let mut doc = Document::default();
+    let h = novo_tests::motor_starter(&mut doc).unwrap();
+    doc.transact("Big motor", |tx| {
+        tx.set_property(h.m1, "rated_current_a", Some(66.0.into()))
+    })
+    .unwrap();
+    let loads = novo_checks::motor_loads(doc.project());
+    for device in [h.f1, h.k1, h.f2] {
+        assert_eq!(loads.get(&device), Some(&66.0), "{loads:?}");
+    }
+    assert!(!loads.contains_key(&h.s0), "{loads:?}");
+}

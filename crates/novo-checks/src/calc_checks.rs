@@ -827,12 +827,14 @@ fn is_motor_protection_breaker(symbol: &SymbolInstance) -> bool {
         .is_some_and(|n| n.starts_with("motor_protection_breaker"))
 }
 
-/// Checks each motor with a rated current against the relay, contactor and
-/// short-circuit device found upstream of it. Upstream means: a device
-/// with an even-numbered connection point on the net the motor (or the
-/// next device up) hangs on, followed through its odd-numbered points.
-fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
-    let project = cx.project;
+/// What feeds one motor: the protective and switching devices found upstream
+/// of it, at most four hops (relay, contactor, fuse or breaker).
+struct Upstream<'a> {
+    motor: DeviceId,
+    found: BTreeMap<Role, &'a SymbolInstance>,
+}
+
+fn upstream_of_motors<'a>(project: &'a Project, netlist: &Netlist) -> Vec<Upstream<'a>> {
     // Net -> symbols with an even-numbered point on it.
     let mut feeders: HashMap<NetId, Vec<&SymbolInstance>> = HashMap::new();
     for symbol in project.symbols() {
@@ -870,6 +872,7 @@ fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     };
 
     let mut seen: BTreeSet<DeviceId> = BTreeSet::new();
+    let mut out = Vec::new();
     for motor in project.symbols().filter(|s| is_motor(s)) {
         let SymbolRole::Device { device, .. } = motor.role else {
             continue;
@@ -877,13 +880,6 @@ fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
         if !seen.insert(device) {
             continue;
         }
-        let Some(current) = project
-            .rated_current_a(device)
-            .or_else(|| device_number(project, device, "rated_current_a"))
-            .filter(|a| *a > 0.0)
-        else {
-            continue;
-        };
 
         // Walk upstream, at most four hops: relay, contactor, fuse.
         let mut found: BTreeMap<Role, &SymbolInstance> = BTreeMap::new();
@@ -908,6 +904,61 @@ fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             }
             frontier = next;
         }
+        out.push(Upstream {
+            motor: device,
+            found,
+        });
+    }
+    out
+}
+
+/// The current in amperes each device in a motor's feeder has to carry: the
+/// motor's rated current, else its full-load current from its power. A device
+/// feeding several motors gets the largest of them.
+pub fn motor_loads(project: &Project) -> BTreeMap<DeviceId, f64> {
+    let netlist = project.netlist();
+    let mut loads: BTreeMap<DeviceId, f64> = BTreeMap::new();
+    for feeder in upstream_of_motors(project, &netlist) {
+        let current = stated_current(project, feeder.motor).or_else(|| {
+            let kw = device_number(project, feeder.motor, "power_kw")
+                .or_else(|| device_number(project, feeder.motor, "rated_power_kw"))
+                .filter(|kw| *kw > 0.0)?;
+            Some(novo_parts::rating::motor_current(kw, 400.0))
+        });
+        let Some(current) = current else {
+            continue;
+        };
+        for symbol in feeder.found.values() {
+            if let SymbolRole::Device { device, .. } = symbol.role {
+                let load = loads.entry(device).or_insert(current);
+                *load = load.max(current);
+            }
+        }
+    }
+    loads
+}
+
+fn stated_current(project: &Project, motor: DeviceId) -> Option<f64> {
+    project
+        .rated_current_a(motor)
+        .or_else(|| device_number(project, motor, "rated_current_a"))
+        .filter(|a| *a > 0.0)
+}
+
+/// Checks each motor with a rated current against the relay, contactor and
+/// short-circuit device found upstream of it. Upstream means: a device
+/// with an even-numbered connection point on the net the motor (or the
+/// next device up) hangs on, followed through its odd-numbered points.
+fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
+    let project = cx.project;
+    for Upstream {
+        motor: device,
+        found,
+    } in upstream_of_motors(project, netlist)
+    {
+        let Some(current) = stated_current(project, device) else {
+            continue;
+        };
 
         let device_of = |symbol: &SymbolInstance| match symbol.role {
             SymbolRole::Device { device, .. } => Some(device),

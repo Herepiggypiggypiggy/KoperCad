@@ -127,6 +127,7 @@
 pub mod calc;
 pub mod calc_basis;
 mod calc_checks;
+pub use calc_checks::motor_loads;
 pub mod calc_plan;
 pub mod calc_view;
 mod checks;

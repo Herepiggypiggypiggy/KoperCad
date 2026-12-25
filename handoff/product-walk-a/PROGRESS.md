@@ -4,3 +4,6 @@
 - P2 walked through terminals, cables, live view, documents and revision. Fixed PW-A-035: a motor current above
   what its wire can carry is a warning whatever the device in front is set to, and the Autopilot never proposes
   a section below the wire list's Needs mm² (scenarios 617417, 617418).
+- Fixed PW-A-032 (motor feeder part): "Assign parts to all devices" sizes contactors, overload relays and
+  protective devices for the motor behind them (scenarios 617419, 617420). Still open in that row: the
+  3.15 kVA isolation transformer for a 37 kW autotransformer starter.
