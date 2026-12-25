@@ -21,6 +21,7 @@ mod field;
 mod import;
 pub mod pfc;
 mod plc;
+pub mod profile;
 mod pump_station;
 mod rebalance;
 mod reversing;

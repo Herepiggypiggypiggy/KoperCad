@@ -2098,6 +2098,53 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         ],
     },
     GeneratorSpec {
+        id: "generate.mcc_profile_check",
+        makes: "A daily load profile for the open lineup: demand per hour from the working pattern, peak, energy, load factor and whether the diversity it shows fits the one the lineup was sized with (estimate, no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "shifts",
+                kind: ParamKind::Choice {
+                    values: &["one", "two", "continuous"],
+                    default: "two",
+                },
+            },
+            ParamSpec {
+                name: "connected_kw",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 20000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "running",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1.0,
+                    default: 0.75,
+                },
+            },
+            ParamSpec {
+                name: "loading",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1.0,
+                    default: 0.7,
+                },
+            },
+            ParamSpec {
+                name: "standby",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1.0,
+                    default: 0.1,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
         id: "generate.conveyor_section",
         makes: "One belt conveyor section for a site: a sized motor feeder, line stop and start, an emergency stop, optional end-of-belt sensor, pages and a cabinet, drawn to be added to the open project by the Factory builder",
         opens_project: true,
