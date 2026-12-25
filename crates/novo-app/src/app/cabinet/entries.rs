@@ -73,8 +73,8 @@ impl EntriesView {
             Some(novo_core::Value::Int(v)) if *v > 0 => *v as f64,
             _ => entry_space::BEND_FACTOR,
         };
-        let (plate_lines, room_problems) =
-            novo_layout::model::load(project, structure).map_or_else(Default::default, |l| {
+        let (plate_lines, room_problems) = novo_layout::model::load(project, structure)
+            .map_or_else(Default::default, |l| {
                 entry_space::notes(&l, &needs, &assignment, factor)
             });
         Some(Self {
