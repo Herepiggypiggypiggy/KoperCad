@@ -63,7 +63,7 @@ fn the_new_examples_have_every_device_placed_and_every_wire_routed() {
             !layout.ducts.is_empty() && !layout.rails.is_empty(),
             "{name}"
         );
-        let overlaps = novo_layout::duct_overlaps(&layout.ducts, &layout.rails, &layout.placements);
+        let overlaps = novo_layout::duct_overlaps(&layout.ducts, &layout.rails, &layout.on_plate());
         assert!(overlaps.is_empty(), "{name}: {overlaps:?}");
         let placed: std::collections::BTreeSet<u64> =
             layout.placements.iter().map(|q| q.id).collect();
