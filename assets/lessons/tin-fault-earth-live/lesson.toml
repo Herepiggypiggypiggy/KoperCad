@@ -18,7 +18,7 @@ level = "intermediate"
 minutes = 15
 topics = ["simulation", "live", "troubleshooting", "fault-finding", "short circuit", "meter"]
 needs = ["live-view"]
-next = ["tin-fault-two-stop"]
+next = ["tin-fault-earth-motor"]
 project = "@example"
 page = "Control circuit"
 
