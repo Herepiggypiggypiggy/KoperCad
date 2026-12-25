@@ -199,6 +199,12 @@ struct Drag {
 }
 
 impl CabinetState {
+    /// The next frame fits the plate again.
+    pub(super) fn forget_fit(&mut self) {
+        self.fitted = None;
+        self.fit_state = None;
+    }
+
     /// The theme changed: the plate view and scene take the new colours
     /// (the scene is filled again every frame).
     pub(super) fn restyle(&mut self) {
