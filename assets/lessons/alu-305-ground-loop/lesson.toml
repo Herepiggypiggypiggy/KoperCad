@@ -201,8 +201,8 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can say where a signal path touches earth, tell the paths that can form a ground loop from the ones that cannot, size the error in the worst case and name the repair: isolation, not more earth. The program does not model earth loops yet. Next: how a fieldbus is planned.
+You can say where a signal path touches earth, tell the paths that can form a ground loop from the ones that cannot, size the error in the worst case and name the repair: isolation, not more earth. The program does not model earth loops yet. Next: spare channels in the I/O list.
 """
 text_nl = """
-Je kunt zeggen waar een signaalpad aarde raakt, de paden die een aardlus kunnen vormen onderscheiden van de paden die dat niet kunnen, de fout in het ongunstigste geval inschatten en de reparatie noemen: scheiding, niet meer aarde. Het programma modelleert aardlussen nog niet. Hierna: hoe een veldbus wordt ontworpen.
+Je kunt zeggen waar een signaalpad aarde raakt, de paden die een aardlus kunnen vormen onderscheiden van de paden die dat niet kunnen, de fout in het ongunstigste geval inschatten en de reparatie noemen: scheiding, niet meer aarde. Het programma modelleert aardlussen nog niet. Hierna: reservekanalen in de I/O-lijst.
 """

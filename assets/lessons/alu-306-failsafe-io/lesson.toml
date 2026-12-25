@@ -51,6 +51,29 @@ expect = { predicted = true }
 solve = [ { choose = 1 } ]
 
 [[step]]
+id = "place-nc"
+title = "Change the contact type"
+title_nl = "Verander het contacttype"
+text = """
+A stop button must open when pressed, so it needs a break contact. Place a push button with a break contact on this page of machine inputs: the symbol for it is separate from the make contact.
+"""
+text_nl = """
+Een stopknop moet openen als je drukt, dus hij heeft een verbreekcontact nodig. Zet een drukknop met een verbreekcontact op deze pagina met machine-ingangen: dat is een ander symbool dan het maakcontact.
+"""
+how = [
+  "Tap {key:tool.place}, type **push button break** and press Enter.",
+  "Click an empty spot on the page.",
+  "Press {key:edit.escape} to put the button down.",
+]
+how_nl = [
+  "Tik {key:tool.place}, typ **push button break** en druk op Enter.",
+  "Klik op een lege plek op de pagina.",
+  "Druk op {key:edit.escape} om de knop neer te leggen.",
+]
+expect = { count = { kind = "symbol", page = "Digital inputs: machine", symbol = "iec/operators/pushbutton_nc", at_least = 1 } }
+solve = [ { place = { symbol = "iec/operators/pushbutton_nc", page = "Digital inputs: machine", x = 248, y = 48 } } ]
+
+[[step]]
 id = "predict-float"
 title = "Predict: a low-level float on a normally closed contact"
 title_nl = "Voorspel: een laagniveauvlotter op een normaal gesloten contact"
@@ -86,8 +109,8 @@ id = "done"
 title = "Inputs that fail the right way"
 title_nl = "Ingangen die de goede kant op falen"
 text = """
-You can choose normally closed or open for each input by looking at what a broken wire reads, and say when that is still not enough. Safety functions need more than this: they use two channels and a certified controller, as the next lessons show.
+You can choose normally closed or open for each input by looking at what a broken wire reads, and say when that is still not enough. Safety functions need more than this: they use two channels and a certified controller, which is more than this course teaches.
 """
 text_nl = """
-Je kunt per ingang normaal gesloten of open kiezen door te kijken wat een gebroken draad leest en zeggen wanneer dat nog niet genoeg is. Veiligheidsfuncties vragen meer dan dit: ze gebruiken twee kanalen en een gecertificeerde besturing, zoals de volgende lessen laten zien.
+Je kunt per ingang normaal gesloten of open kiezen door te kijken wat een gebroken draad leest en zeggen wanneer dat nog niet genoeg is. Veiligheidsfuncties vragen meer dan dit: ze gebruiken twee kanalen en een gecertificeerde besturing, en dat is meer dan deze cursus behandelt.
 """

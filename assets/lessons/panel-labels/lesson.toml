@@ -112,8 +112,8 @@ id = "done"
 title = "Labels that match the drawing"
 title_nl = "Labels die bij de tekening passen"
 text = """
-Labels come from the same wire list, terminal list and device list as the drawing, so a sleeve cannot disagree with the schematic. Next: the cabinet in 3D.
+Labels come from the same wire list, terminal list and device list as the drawing, so a sleeve cannot disagree with the schematic. Next: the workshop pack.
 """
 text_nl = """
-Labels komen uit dezelfde draadlijst, klemmenlijst en componentenlijst als de tekening, dus een hulsje kan het schema niet tegenspreken. Straks: de kast in 3D.
+Labels komen uit dezelfde draadlijst, klemmenlijst en componentenlijst als de tekening, dus een hulsje kan het schema niet tegenspreken. Straks: het werkplaatspakket.
 """

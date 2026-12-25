@@ -119,8 +119,8 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can open the EMC check, read a finding by its rule and level, tell a repair the program makes from one that is yours, and keep the findings as a record. The next lesson repairs the motor cable with a preview.
+You can open the EMC check, read a finding by its rule and level, tell a repair the program makes from one that is yours, and keep the findings as a record. The motor cable can be repaired with a preview; the EMC course shows it.
 """
 text_nl = """
-Je kunt de EMC-controle openen, een bevinding lezen aan de hand van regel en niveau, een reparatie van het programma onderscheiden van een die aan jou is, en de bevindingen bewaren als dossier. De volgende les repareert de motorkabel met een voorbeeld.
+Je kunt de EMC-controle openen, een bevinding lezen aan de hand van regel en niveau, een reparatie van het programma onderscheiden van een die aan jou is, en de bevindingen bewaren als dossier. De motorkabel kun je met een voorbeeld repareren; de EMC-cursus laat het zien.
 """

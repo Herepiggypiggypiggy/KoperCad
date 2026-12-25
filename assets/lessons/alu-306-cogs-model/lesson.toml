@@ -100,6 +100,21 @@ Het model leest de paren S11 naar S12 en S21 naar S22 als de twee kanalen, S34 a
 """
 
 [[step]]
+id = "run-live"
+title = "Run it in the live view"
+title_nl = "Draai het in het live-beeld"
+text = """
+Switch the live view on. The relay has no supply wired on this blank page, so its outputs stay open: a cog only acts when A1 and A2 get voltage.
+"""
+text_nl = """
+Zet het live-beeld aan. Het relais heeft op deze lege pagina geen voeding, dus de uitgangen blijven open: een cog doet pas iets als A1 en A2 spanning krijgen.
+"""
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
 id = "predict-start"
 title = "Predict: closing the start while the channels are open"
 title_nl = "Voorspel: de start sluiten terwijl de kanalen open zijn"
@@ -135,8 +150,8 @@ id = "done"
 title = "A device you can model"
 title_nl = "Een apparaat dat je kunt modelleren"
 text = """
-You can give a device a behaviour with a cog, read how its pins become the inputs and outputs of a short program, and say what a model cannot promise. Next: where a safety controller replaces the relay.
+You can give a device a behaviour with a cog, read how its pins become the inputs and outputs of a short program, and say what a model cannot promise. This is the last lesson of the course.
 """
 text_nl = """
-Je kunt een apparaat met een cog een gedrag geven, lezen hoe zijn pennen de ingangen en uitgangen van een kort programma worden en zeggen wat een model niet kan beloven. Hierna: waar een veiligheidsbesturing het relais vervangt.
+Je kunt een apparaat met een cog een gedrag geven, lezen hoe zijn pennen de ingangen en uitgangen van een kort programma worden en zeggen wat een model niet kan beloven. Dit is de laatste les van de cursus.
 """

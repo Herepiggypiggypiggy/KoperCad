@@ -363,7 +363,7 @@ fn honesty(ui: &mut egui::Ui) {
     ui.separator();
     ui.label(egui::RichText::new("Model, not measurement").strong());
     ui.weak(
-        "The hardware is generic (30 kW motor, 31.5:1 gear, 0.2 m drum, 400 N m brake, 1024 \
+        "The hardware is generic (30 kW motor, 31.5:1 gear, 0.2 m drum radius, 400 N m brake, 1024 \
          pulse encoder), not a product. Parameters are meant to be edited, and a drive's real \
          behaviour needs its own parameter data.",
     );

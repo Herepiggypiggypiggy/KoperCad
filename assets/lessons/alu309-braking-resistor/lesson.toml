@@ -58,10 +58,10 @@ id = "cycle"
 title = "Read the cycle with a braking resistor"
 title_nl = "Lees de cyclus met remweerstand"
 text = """
-The scenario One winch: lift and lower cycle is on top. Braking resistor shows fitted. Under the charts the numbers list Highest DC bus voltage: 780 V (model). The resistor holds the bus in check while the 2500 kg load comes down.
+The scenario One winch: lift and lower cycle is on top. Braking resistor shows fitted. Under the charts the numbers list Highest DC bus voltage: 780 V (model). The resistor holds the bus in check while the 2500 kg load comes down. A Scenario warning about encoder resolution also shows: one count per 5 ms window is 2.93 rpm, above the 2 rpm zero-speed level. It belongs to the example drive settings and does not matter here.
 """
 text_nl = """
-Het scenario One winch: lift and lower cycle staat bovenaan. Braking resistor staat op fitted. Onder de grafieken staat Highest DC bus voltage: 780 V (model). De weerstand houdt de spanning in toom terwijl de last van 2500 kg zakt.
+Het scenario One winch: lift and lower cycle staat bovenaan. Braking resistor staat op fitted. Onder de grafieken staat Highest DC bus voltage: 780 V (model). De weerstand houdt de spanning in toom terwijl de last van 2500 kg zakt. Ook staat er een Scenario warning over de encoderresolutie: één puls per venster van 5 ms is 2,93 tpm, boven het stilstandniveau van 2 tpm. Dat hoort bij de voorbeeldinstellingen en doet er hier niet toe.
 """
 how = [
   "Read the chart DC bus (V) under the speed charts.",
