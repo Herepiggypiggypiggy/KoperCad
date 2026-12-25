@@ -409,6 +409,10 @@ impl NovoApp {
         self.renumber_dialog(&ctx);
         self.plc_card_dialog(&ctx);
         self.plc_overview_window(&ctx);
+        // While a meter is out a click on a pin is a lead, not the start of a wire.
+        if let Some(view) = self.canvas.schematic() {
+            view.probing = self.wb.live.on && self.wb.live.measure.on;
+        }
         self.eplan_parts_dialog(&ctx);
         self.parts_table_dialog(&ctx);
         self.eplan_export_dialog(&ctx);

@@ -6,6 +6,7 @@ use std::sync::Arc;
 use super::address::{Address, Size, Space};
 use super::ast::*;
 use super::blocks::{FbState, Field};
+use super::coverage::Coverage;
 use super::model::Program;
 use super::ops;
 use super::value::{DataType, Value};
@@ -68,6 +69,8 @@ pub struct Runtime {
     steps: u64,
     loop_limit: u32,
     scan_budget: u64,
+    /// What the runs executed, when a test bench asked for it.
+    cover: Option<Box<Coverage>>,
 }
 
 fn fresh_cells(program: &Program) -> Vec<Cell> {
@@ -123,7 +126,18 @@ impl Runtime {
             steps: 0,
             loop_limit: LOOP_LIMIT,
             scan_budget: SCAN_BUDGET,
+            cover: None,
         }
+    }
+
+    /// Starts recording [`Coverage`] (from nothing); [`Runtime::coverage`] reads it.
+    pub fn record_coverage(&mut self) {
+        self.cover = Some(Box::default());
+    }
+
+    /// What has run since [`Runtime::record_coverage`].
+    pub fn coverage(&self) -> Option<&Coverage> {
+        self.cover.as_deref()
     }
 
     /// Tightens the watchdog for a program nobody vouches for (a shared device
@@ -179,6 +193,25 @@ impl Runtime {
     /// Statements the last scan executed: the basis of the modelled scan time.
     pub fn steps(&self) -> u64 {
         self.steps
+    }
+
+    /// A variable (`count`) or a block parameter (`t1.Q`) as a value.
+    pub fn value_of(&self, name: &str) -> Option<Value> {
+        if let Some((block, field)) = name.split_once('.') {
+            return self.block_value(block.trim(), field.trim());
+        }
+        match self.cells.get(self.program.slot(name)?)? {
+            Cell::Val(_, v) => Some(*v),
+            Cell::Block(_) => None,
+        }
+    }
+
+    /// What the `%M` memory image holds at `address` (zero when nothing wrote it).
+    pub fn memory_value(&self, address: Address) -> Value {
+        self.memory
+            .get(&address)
+            .copied()
+            .unwrap_or_else(|| zero_of(address))
     }
 
     /// A value of a variable (`count`, or a block parameter `t1.Q`) as a number, for a trend: bool
@@ -394,6 +427,12 @@ impl Runtime {
         }
     }
 
+    fn cover_branch(&mut self, line: u32, arm: usize) {
+        if let Some(c) = &mut self.cover {
+            c.branches.insert((line, arm as u16));
+        }
+    }
+
     fn fault<T>(&self, line: u32, message: impl Into<String>) -> Result<T, RuntimeError> {
         Err(RuntimeError {
             line,
@@ -417,30 +456,37 @@ impl Runtime {
             return self.fault(s.line, "the scan took too long (watchdog)");
         }
         let line = s.line;
+        if let Some(c) = &mut self.cover {
+            c.lines.insert(line);
+        }
         match &s.kind {
             StmtKind::Assign(target, e) => {
                 let v = self.eval(e, line)?;
                 self.store(target, v, line)?;
             }
             StmtKind::If(arms, other) => {
-                for (cond, body) in arms {
+                for (i, (cond, body)) in arms.iter().enumerate() {
                     if self.eval(cond, line)?.as_bool() {
+                        self.cover_branch(line, i);
                         return self.run_block(body);
                     }
                 }
+                self.cover_branch(line, arms.len());
                 return self.run_block(other);
             }
             StmtKind::Case(sel, arms, other) => {
                 let k = self.eval(sel, line)?.as_int();
-                for (labels, body) in arms {
+                for (i, (labels, body)) in arms.iter().enumerate() {
                     let hit = labels.iter().any(|l| match l {
                         CaseLabel::Value(v) => *v == k,
                         CaseLabel::Range(lo, hi) => (*lo..=*hi).contains(&k),
                     });
                     if hit {
+                        self.cover_branch(line, i);
                         return self.run_block(body);
                     }
                 }
+                self.cover_branch(line, arms.len());
                 return self.run_block(other);
             }
             StmtKind::For {
@@ -543,6 +589,13 @@ impl Runtime {
             StmtKind::Probe(id, e) => {
                 let on = self.eval(e, line)?.as_bool();
                 self.probes[*id] = on;
+                if let Some(c) = &mut self.cover {
+                    if on {
+                        c.probes_on.insert(*id)
+                    } else {
+                        c.probes_off.insert(*id)
+                    };
+                }
             }
         }
         Ok(Flow::Next)
