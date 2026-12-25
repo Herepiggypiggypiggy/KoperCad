@@ -67,7 +67,7 @@ key Enter
 wait 14
 try scroll_text "Defects and walk-throughs" 800
 wait 4
-try scroll_text "Defects and walk-throughs" -120
+try scroll_text "Defects and walk-throughs" -220
 wait 6
 shot defects-list
 click_anchor defects.guess
@@ -109,7 +109,7 @@ shot 09-repair-again-card
 # The step keeps the Defects card open; a click on its header would fold it.
 try scroll_text "Defects and walk-throughs" 800
 wait 4
-try scroll_text "Defects and walk-throughs" -120
+try scroll_text "Defects and walk-throughs" -220
 wait 6
 shot defects-list
 click_anchor defects.guess
