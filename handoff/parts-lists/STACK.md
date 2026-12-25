@@ -4,3 +4,12 @@
 3. #3618 every export message names its file
 4. #3650 compare parts side by side
 5. #3660 report follows the project
+6. #3737 a placed device takes its neighbours' location
+7. #3751 alternatives for a part
+8. #3799 purchase lists per supplier
+9. #3855 material cost estimate
+
+Separate, straight on main:
+- #3787 Variants lesson ticks after an export (HIGH, ready; same change as #3618)
+- #3808 Inspector zone row, drive leakage, no breaker rows on sensors
+- #3820 PLC lesson rows B7-250, B7-253, B7-262
