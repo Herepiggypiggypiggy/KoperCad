@@ -86,6 +86,7 @@ const PRESS_RETRACT_S: f64 = 0.5;
 /// A double-acting cylinder that presses a part on a table.
 pub struct Press {
     cylinder: CylinderEl,
+    planted: Vec<&'static str>,
     part: bool,
     pressed: bool,
     cycles: u32,
@@ -103,6 +104,7 @@ impl Press {
                 "%IX0.0",
                 "%IX0.1",
             ),
+            planted: Vec::new(),
             part: false,
             pressed: false,
             cycles: 0,
@@ -184,6 +186,42 @@ impl Demo for Press {
 
     fn operator_defaults(&self) -> IoImage {
         IoImage::new()
+    }
+
+    fn faults(&self) -> Vec<FaultInfo> {
+        vec![
+            FaultInfo::new(
+                "Back switch wire broken",
+                "The back end switch reads FALSE even when the press is up: a program that waits for it never starts a stroke",
+                self.planted.contains(&"Back switch wire broken"),
+            ),
+            FaultInfo::new(
+                "Front switch stuck on",
+                "The front end switch reads TRUE whatever the press does: the stroke ends at once and the part is not pressed",
+                self.planted.contains(&"Front switch stuck on"),
+            ),
+        ]
+    }
+
+    fn set_fault(&mut self, name: &str, on: bool) {
+        use crate::plant::FieldFault;
+        let key = match name {
+            "Back switch wire broken" => "Back switch wire broken",
+            "Front switch stuck on" => "Front switch stuck on",
+            _ => return,
+        };
+        self.planted.retain(|n| *n != key);
+        if on {
+            self.planted.push(key);
+        }
+        self.cylinder.clear_faults();
+        for n in self.planted.clone() {
+            if n == "Back switch wire broken" {
+                self.cylinder.inject("back", FieldFault::WireBreak);
+            } else {
+                self.cylinder.inject("front", FieldFault::Stuck(true));
+            }
+        }
     }
 
     fn operators_changed(&mut self, operator: &IoImage) {

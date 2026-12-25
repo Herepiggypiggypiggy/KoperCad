@@ -9,7 +9,7 @@
 use novo_scene3d::scene::{ItemKind, Scene};
 
 use super::cells::rows;
-use super::demo::{Demo, DemoKind, Operator, SignalRow};
+use super::demo::{Demo, DemoKind, FaultInfo, Operator, SignalRow};
 use super::io::{IoImage, Plant};
 use super::scene::{Builder, colour, lit, on_off, signal_label};
 
@@ -110,6 +110,10 @@ pub struct CarPark {
     struck: u32,
     feed_was_down: bool,
     spawned: u32,
+    /// Fault: the safety loop under the boom never detects a car.
+    pub safety_loop_dead: bool,
+    /// Fault: the arrival loop never detects a car.
+    pub arrival_loop_dead: bool,
 }
 
 impl CarPark {
@@ -121,6 +125,8 @@ impl CarPark {
             struck: 0,
             feed_was_down: false,
             spawned: 0,
+            safety_loop_dead: false,
+            arrival_loop_dead: false,
         }
     }
 
@@ -216,8 +222,11 @@ impl Plant for CarPark {
         self.boom_deg = (self.boom_deg + dir * BOOM_RATE_DEG_S * dt_s).clamp(0.0, 90.0);
         self.drive_cars(dt_s);
         let mut inp = IoImage::new();
-        inp.set_bool("%IX0.0", self.occupied(-3.5, -0.8));
-        inp.set_bool("%IX0.1", self.occupied(-0.6, 0.6));
+        inp.set_bool(
+            "%IX0.0",
+            !self.arrival_loop_dead && self.occupied(-3.5, -0.8),
+        );
+        inp.set_bool("%IX0.1", !self.safety_loop_dead && self.occupied(-0.6, 0.6));
         inp.set_bool("%IX0.2", self.boom_up());
         inp.set_bool("%IX0.3", self.boom_down());
         inp
@@ -256,6 +265,29 @@ impl Demo for CarPark {
 
     fn operator_defaults(&self) -> IoImage {
         IoImage::new()
+    }
+
+    fn faults(&self) -> Vec<FaultInfo> {
+        vec![
+            FaultInfo::new(
+                "Safety loop dead",
+                "The loop under the boom never detects a car: the sample program closes after 1 s and strikes the car",
+                self.safety_loop_dead,
+            ),
+            FaultInfo::new(
+                "Arrival loop dead",
+                "The loop at the stop line never detects a car: the ticket does nothing and the car waits",
+                self.arrival_loop_dead,
+            ),
+        ]
+    }
+
+    fn set_fault(&mut self, name: &str, on: bool) {
+        match name {
+            "Safety loop dead" => self.safety_loop_dead = on,
+            "Arrival loop dead" => self.arrival_loop_dead = on,
+            _ => {}
+        }
     }
 
     fn operators_changed(&mut self, operator: &IoImage) {

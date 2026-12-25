@@ -193,4 +193,44 @@ mod tests {
         tank.set_fault("Low level wire broken", false);
         assert_eq!(tank.faults().iter().filter(|f| f.on).count(), 1);
     }
+
+    #[test]
+    fn every_listed_fault_can_be_planted_and_cleared_by_name() {
+        for kind in DemoKind::ALL {
+            let mut demo = kind.build();
+            for f in demo.faults() {
+                demo.set_fault(f.name, true);
+                let now = demo.faults();
+                assert!(
+                    now.iter().any(|g| g.name == f.name && g.on),
+                    "{}: {} did not switch on",
+                    kind.title(),
+                    f.name
+                );
+                demo.set_fault(f.name, false);
+                assert!(
+                    demo.faults().iter().all(|g| !g.on),
+                    "{}: {} did not clear",
+                    kind.title(),
+                    f.name
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn the_older_plants_list_faults_too() {
+        for kind in [
+            DemoKind::SlidingDoor,
+            DemoKind::PressStation,
+            DemoKind::OvenThermostat,
+            DemoKind::OvenPid,
+            DemoKind::TankAndPump,
+            DemoKind::BottleFiller,
+            DemoKind::CarPark,
+            DemoKind::Lift,
+        ] {
+            assert!(!kind.build().faults().is_empty(), "{}", kind.title());
+        }
+    }
 }

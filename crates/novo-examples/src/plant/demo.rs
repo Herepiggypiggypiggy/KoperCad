@@ -584,6 +584,7 @@ const DOOR_OPS: &[Operator] = &[
 
 pub struct Door {
     leaf: ValveEl,
+    planted: Vec<&'static str>,
 }
 
 const DOOR_TRAVEL_MM: f32 = 1000.0;
@@ -592,6 +593,7 @@ impl Door {
     pub fn new() -> Self {
         Self {
             leaf: ValveEl::new("door", Valve::new(2.0, 2.0), "%QX0.0", "%IX0.0", "%IX0.1"),
+            planted: Vec::new(),
         }
     }
 
@@ -619,6 +621,42 @@ impl Plant for Door {
 }
 
 impl Demo for Door {
+    fn faults(&self) -> Vec<FaultInfo> {
+        vec![
+            FaultInfo::new(
+                "Closed switch wire broken",
+                "The closed end switch reads FALSE even with the door shut: a program that waits for it never sees the door closed",
+                self.planted.contains(&"Closed switch wire broken"),
+            ),
+            FaultInfo::new(
+                "Open switch stuck on",
+                "The open end switch reads TRUE whatever the leaf does: a program stops driving the leaf open too early",
+                self.planted.contains(&"Open switch stuck on"),
+            ),
+        ]
+    }
+
+    fn set_fault(&mut self, name: &str, on: bool) {
+        use crate::plant::FieldFault;
+        let key = match name {
+            "Closed switch wire broken" => "Closed switch wire broken",
+            "Open switch stuck on" => "Open switch stuck on",
+            _ => return,
+        };
+        self.planted.retain(|n| *n != key);
+        if on {
+            self.planted.push(key);
+        }
+        self.leaf.clear_faults();
+        for n in self.planted.clone() {
+            if n == "Closed switch wire broken" {
+                self.leaf.inject("closed", FieldFault::WireBreak);
+            } else {
+                self.leaf.inject("open", FieldFault::Stuck(true));
+            }
+        }
+    }
+
     fn signals(&self, inputs: &IoImage, outputs: &IoImage) -> Vec<SignalRow> {
         rows(
             &[
