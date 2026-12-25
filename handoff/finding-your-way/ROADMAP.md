@@ -9,4 +9,4 @@ Not started (surveyed 2026-12-24):
 4. Start page: templates row, open notes and punch items on recent projects, pin and filter recents.
 5. A bar of actions for the current selection.
 6. Recorded actions (record commands, replay as one undo step). "Macro" already means a saved circuit.
-7. QA evidence and scenarios for stacks A and B.
+7. Merge the five bundles (see HANDOFF.md).
