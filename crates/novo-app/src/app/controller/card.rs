@@ -1195,6 +1195,9 @@ fn signals_block(ui: &mut egui::Ui, ctl: &mut ControllerLive, id: &str, project:
         });
 }
 
+/// A change to one binding: the signal, the target it replaces and what replaces it.
+type Change = (SignalKey, Option<Target>, Option<(Target, bool)>);
+
 fn bindings_block(
     ui: &mut egui::Ui,
     ctl: &mut ControllerLive,
@@ -1247,7 +1250,7 @@ fn bindings_block(
             let pins = receiver_outputs(project);
             let hands = hand_devices(project);
             let modules = ctl.catalog(project).modules.clone();
-            let mut changes: Vec<(SignalKey, Option<Target>, Option<(Target, bool)>)> = Vec::new();
+            let mut changes: Vec<Change> = Vec::new();
             egui::ScrollArea::vertical()
                 .max_height(180.0)
                 .id_salt(("controller_bind_scroll", id))
