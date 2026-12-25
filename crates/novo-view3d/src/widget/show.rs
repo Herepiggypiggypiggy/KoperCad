@@ -75,6 +75,15 @@ impl View3d {
             .interact_pointer_pos()
             .is_some_and(|p| self.cube_at(cube_rect, p).is_some());
 
+        // A lifting finger takes the pointer away in the same frame as its
+        // release: a drop or a box ends where it let go.
+        let hover_pos = hover_pos.or_else(|| {
+            response
+                .drag_stopped()
+                .then(|| response.interact_pointer_pos())
+                .flatten()
+        });
+
         // Two fingers on the view pan and pinch about their centre.
         let fingers = ctx.input(|i| i.multi_touch());
         let pinch = fingers.filter(|t| {

@@ -354,7 +354,13 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
     let at = |r: &PortRef| spots.iter().find(|s| &s.0 == r).map(|s| s.2);
     // Links under the machines.
     let mut link_hit: Option<novo_site::model::LinkId> = None;
-    let pointer = resp.hover_pos();
+    // A lifting finger takes the pointer away in the same frame as its
+    // release: the tap still has to find the port or machine under it.
+    let pointer = resp.hover_pos().or_else(|| {
+        resp.clicked()
+            .then(|| resp.interact_pointer_pos())
+            .flatten()
+    });
     for l in win.site.links.values() {
         let (Some(a), Some(b)) = (at(&l.from), at(&l.to)) else {
             continue;
@@ -1031,5 +1037,45 @@ mod touch_tests {
             vec![finger(2, TouchPhase::Start, 500.0, 300.0)],
         );
         assert_eq!(win.site.instances[&id].placement.x_mm, start);
+    }
+
+    #[test]
+    fn a_finger_tap_picks_a_machine() {
+        let ctx = egui::Context::default();
+        let mut win = SiteBuilder::new(novo_site::model::Site::new("T"), Default::default(), None);
+        let e = win.palette[0].clone();
+        let id = super::super::logic::place(&mut win.site, &e, 4000.0, 4000.0, GRID_MM).unwrap();
+        frame(&ctx, &mut win, Vec::new());
+        frame(&ctx, &mut win, Vec::new());
+        let mid = win.site.instances[&id].footprint();
+        let at = Pos2::new(
+            ((mid.x + mid.w / 2.0 - win.origin.0) as f32) * win.zoom,
+            ((mid.y + mid.h / 2.0 - win.origin.1) as f32) * win.zoom,
+        );
+        let button = |pressed| Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        frame(
+            &ctx,
+            &mut win,
+            vec![
+                finger(1, TouchPhase::Start, at.x, at.y),
+                Event::PointerMoved(at),
+                button(true),
+            ],
+        );
+        frame(
+            &ctx,
+            &mut win,
+            vec![
+                finger(1, TouchPhase::End, at.x, at.y),
+                button(false),
+                Event::PointerGone,
+            ],
+        );
+        assert!(matches!(win.sel, Sel::Instance(picked) if picked == id));
     }
 }

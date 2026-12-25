@@ -125,3 +125,60 @@ fn a_second_finger_stops_the_turn() {
     assert!(out.marquee.is_none() && out.clicked.is_none());
     assert_eq!(h.view.camera, held);
 }
+
+/// winit takes the pointer away in the same frame as the lift.
+#[test]
+fn a_finger_tap_is_a_click_and_a_lift_still_has_a_place() {
+    let mut h = Harness::new();
+    h.frame(vec![
+        finger(1, TouchPhase::Start, A),
+        Event::PointerMoved(A),
+        button(A, true),
+    ]);
+    let out = h.frame(vec![
+        finger(1, TouchPhase::End, A),
+        button(A, false),
+        Event::PointerGone,
+    ]);
+    assert!(out.clicked.is_some());
+}
+
+#[test]
+fn a_part_dragged_by_finger_is_put_down_where_it_lifts() {
+    use crate::scene::{Item, Pose, Shape};
+    let mut h = Harness::new();
+    let mut scene = Scene::new(crate::scene::PlateFrame {
+        width: 1000.0,
+        height: 1000.0,
+    });
+    let id = ItemId::new(ItemKind::Device, 1);
+    let at = Vec3::new(500.0, 500.0, 0.0);
+    scene.push(Item::new(id, Shape::Box, Pose::at(at), Vec3::splat(100.0)));
+    h.scene = Arc::new(scene);
+    h.view.drag_items = true;
+    h.view.request_fit();
+    h.frame(Vec::new());
+    h.frame(Vec::new());
+    let rect = Rect::from_min_size(Pos2::ZERO, SIZE);
+    let from = h
+        .view
+        .project(rect, &h.scene, at + Vec3::new(0.0, 0.0, 50.0))
+        .expect("on screen");
+    let to = from + Vec2::new(80.0, 0.0);
+    h.frame(vec![
+        finger(1, TouchPhase::Start, from),
+        Event::PointerMoved(from),
+        button(from, true),
+    ]);
+    h.frame(vec![
+        finger(1, TouchPhase::Move, to),
+        Event::PointerMoved(to),
+    ]);
+    let out = h.frame(vec![
+        finger(1, TouchPhase::End, to),
+        button(to, false),
+        Event::PointerGone,
+    ]);
+    let drag = out.item_drag.expect("the drop is reported");
+    assert!(drag.done && drag.id == id, "{drag:?}");
+}

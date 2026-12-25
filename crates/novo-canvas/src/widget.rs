@@ -1036,7 +1036,13 @@ impl CanvasView {
         }
         self.step_glide(ui, &response);
         let to_local = |p: egui::Pos2| Vec2::new(p.x - rect.min.x, p.y - rect.min.y);
-        let hover_local = response.hover_pos().map(to_local);
+        // A lifting finger takes the pointer away in the same frame as its
+        // release, so that frame has no hover position: use where it let go.
+        let released = response.clicked() || response.drag_stopped();
+        let hover_local = response
+            .hover_pos()
+            .or_else(|| released.then(|| response.interact_pointer_pos()).flatten())
+            .map(to_local);
         let context_click = self.handle_navigation(ui, &response, hover_local, scene);
         let fingers = self.two_finger_latch(ui, &response);
         if fingers {
@@ -2478,6 +2484,26 @@ mod tests {
         // A tap on bare paper keeps what is picked.
         tap(&mut view, Vec2::new(50.0, 20.0));
         assert_eq!(view.selection.ids(), &[ItemId(2)]);
+    }
+
+    #[test]
+    fn a_finger_tap_selects_and_clicks() {
+        use egui::TouchPhase::{End, Start};
+        let (ctx, mut view, scene) = setup();
+        let p = view.viewport.world_to_screen(Vec2::new(50.0, 0.0));
+        let (x, y) = (p.x, p.y);
+        let down = vec![finger(1, Start, x, y), moved(x, y), left(x, y, true)];
+        frame_at(&ctx, &mut view, &scene, 1.0, down);
+        // What winit sends when the finger lifts: the pointer is gone in the
+        // same frame as the release.
+        let up = vec![
+            finger(1, End, x, y),
+            left(x, y, false),
+            egui::Event::PointerGone,
+        ];
+        let (_, clicked) = frame_at(&ctx, &mut view, &scene, 1.05, up);
+        assert!(clicked);
+        assert_eq!(view.selection.ids(), &[ItemId(1)]);
     }
 
     #[test]
