@@ -696,10 +696,8 @@ fn interact(
 ) {
     let delta = resp.drag_delta();
     // Keys.
-    if resp.hovered() || resp.has_focus() {
-        if ui.input(|i| i.key_pressed(egui::Key::Delete)) {
-            delete_selected(win);
-        }
+    if (resp.hovered() || resp.has_focus()) && ui.input(|i| i.key_pressed(egui::Key::Delete)) {
+        delete_selected(win);
     }
     // Dragging: a machine moves, an area moves, anything else pans.
     if resp.dragged_by(egui::PointerButton::Primary) {
