@@ -521,24 +521,27 @@ pub(in crate::app) fn section(
             changed = true;
         }
     });
+    // The delay has its own row, not the Reset row it is not part of (PC2-129).
+    if f.stop_category == Some(1) {
+        ui.horizontal(|ui| {
+            row_name(ui, "Stop delay s");
+            let mut d = f.stop_delay_s.unwrap_or(0.0);
+            if ui
+                .add(
+                    novo_theme::kit::NumberField::new(&mut d)
+                        .range(0.0..=3600.0)
+                        .decimals(4),
+                )
+                .changed()
+            {
+                f.stop_delay_s = (d > 0.0).then_some(d);
+                changed = true;
+            }
+        });
+    }
     if f.kind != "other" || f.stop_category.is_some() {
         ui.horizontal(|ui| {
             row_name(ui, "Reset");
-            if f.stop_category == Some(1) {
-                ui.label("Stop delay s");
-                let mut d = f.stop_delay_s.unwrap_or(0.0);
-                if ui
-                    .add(
-                        novo_theme::kit::NumberField::new(&mut d)
-                            .range(0.0..=3600.0)
-                            .decimals(4),
-                    )
-                    .changed()
-                {
-                    f.stop_delay_s = (d > 0.0).then_some(d);
-                    changed = true;
-                }
-            }
             changed |= choice_anchored(
                 ui,
                 "",
