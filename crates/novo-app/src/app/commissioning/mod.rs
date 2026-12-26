@@ -156,12 +156,12 @@ pub(crate) struct CommissioningMode {
 }
 
 impl CommissioningMode {
-    fn new(store: CommissioningStore) -> Self {
+    fn new(store: CommissioningStore, who: String) -> Self {
         CommissioningMode {
             store,
             // Empty until the person types it: the login name of the machine is not theirs to
             // put into an exported test sheet.
-            who: String::new(),
+            who,
             tab: Tab::Checks,
             selected: None,
             value: String::new(),
@@ -405,6 +405,20 @@ impl CommissioningMode {
     }
 }
 
+/// A stored time (`2026-10-16T09:00:00Z`) as the panel shows it. Anything
+/// else is shown as it is.
+fn shown_time(at: &str) -> String {
+    match (
+        at.get(..10),
+        at.get(10..11),
+        at.get(11..16),
+        at.ends_with('Z'),
+    ) {
+        (Some(day), Some("T"), Some(clock), true) => format!("{day} {clock} UTC"),
+        _ => at.to_owned(),
+    }
+}
+
 /// Now as ISO 8601 text, UTC.
 pub(super) fn now() -> String {
     let secs = SystemTime::now()
@@ -640,7 +654,8 @@ impl NovoApp {
                 }
             },
         };
-        self.wb.modes.commissioning = Some(CommissioningMode::new(store));
+        let who = self.settings.commissioning_name.clone();
+        self.wb.modes.commissioning = Some(CommissioningMode::new(store, who));
     }
 
     /// The project's progress as the mode counts it now: only what the
@@ -799,6 +814,9 @@ impl NovoApp {
                     field = action;
                 });
             });
+            if mode.who != self.settings.commissioning_name {
+                self.settings.commissioning_name.clone_from(&mode.who);
+            }
             if large != mode.large {
                 mode.large = large;
                 self.settings.set_touch_layout(large);
@@ -1525,6 +1543,8 @@ fn checks_tab(
         // The card keeps to part of the panel and scrolls inside itself, so
         // the list below always has room (on a tablet it filled the column).
         let card_height = (ui.available_height() - 70.0).max(200.0);
+        // The note box and its hint open above the check rows and push them out of the card.
+        let reveal_fail = mode.focus_note;
         egui::ScrollArea::vertical()
             .id_salt("walk_card")
             .max_height(card_height)
@@ -1592,6 +1612,9 @@ fn checks_tab(
                         ui.label(check.label());
                         let pass = ui.button("Pass");
                         let fail = ui.button("Fail");
+                        if reveal_fail && mode.fail_pending.is_some_and(|(_, c)| c == check) {
+                            fail.scroll_to_me(None);
+                        }
                         if first {
                             note_ctx(ui.ctx(), "commissioning.pass", "Pass button", &pass);
                             note_ctx(ui.ctx(), "commissioning.fail", "Fail button", &fail);
@@ -1647,7 +1670,7 @@ fn checks_tab(
                         } else {
                             r.by.as_str()
                         };
-                        ui.weak(format!("{by}, {} {detail}", r.at));
+                        ui.weak(format!("{by}, {} {detail}", shown_time(&r.at)));
                     }
                 }
                 pass_all_open(ui, mode, info.target);
@@ -2320,7 +2343,7 @@ fn punch_tab(
                     signing_area(ui, mode, item.id);
                 }
                 if let Some(sig) = &item.signature {
-                    ui.weak(format!("Signed by {} · {}", sig.name, sig.at));
+                    ui.weak(format!("Signed by {} · {}", sig.name, shown_time(&sig.at)));
                     signature::preview(ui, sig);
                 }
                 if !item.photos.is_empty() {

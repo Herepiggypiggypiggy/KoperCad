@@ -125,7 +125,7 @@ text_nl = """
 how = ["Pick the device you will repair."]
 how_nl = ["Kies het apparaat dat je gaat herstellen."]
 pause = true
-expect = { predicted = true }
+expect = { predicted_right = true }
 solve = [ { choose = 1 } ]
 [step.predict]
 options = ["The proximity sensor -B1", "The digital input card -A2", "The terminal strip -X1 in the cabinet", "The proximity sensor -B2"]

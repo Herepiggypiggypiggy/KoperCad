@@ -89,7 +89,9 @@ impl eframe::App for NovoApp {
             self.leave_then(&ctx, Leaving::Quit);
         }
         motion::publish_reduce(ui.ctx(), self.settings.reduce_motion);
+        let pass = std::time::Instant::now();
         self.show(ui);
+        self.note_frame(pass.elapsed());
         self.open_clicked_links(&ctx);
         if crate::control::scene_wanted() {
             crate::control::publish_scene(self.scene_json(&ctx));

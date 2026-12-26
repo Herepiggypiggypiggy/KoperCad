@@ -249,7 +249,8 @@ pub(in crate::app) fn inline_flag(
     let response = ui
         .horizontal(|ui| {
             let t = triangle_button(ui, red, dashed, &name);
-            ui.label(title);
+            // Wrapped: a long title would widen a narrow pane and cut its other lines off.
+            ui.add(egui::Label::new(title).wrap());
             t
         })
         .inner;

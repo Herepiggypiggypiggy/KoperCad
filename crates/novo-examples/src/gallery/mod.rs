@@ -308,24 +308,24 @@ pub fn plan_cabinet_with(
     cab: StructureId,
     request: &novo_layout::sizing::SizingRequest,
 ) -> ModelResult<()> {
-    plan_cabinet_choice(tx, cab, request, None)
+    plan_cabinet_choice(tx, cab, request, None)?;
+    Ok(())
 }
 
 /// [`plan_cabinet_with`] with an own choice: `only` names the one standard size to use. It is kept
 /// when it is too small too (the parts that do not fit stay unplaced; the caller reports them).
-/// An unknown name is refused.
+/// An unknown name is refused. Returns the name of the size taken.
 pub fn plan_cabinet_choice(
     tx: &mut Tx<'_>,
     cab: StructureId,
     request: &novo_layout::sizing::SizingRequest,
     only: Option<&str>,
-) -> ModelResult<()> {
+) -> ModelResult<Option<String>> {
     let size = match only {
         Some(name) => Some(name.to_string()),
         None => size_with_pilots_on_the_plate(tx.project(), cab, request)?,
     };
-    size_cabinet(tx, cab, request, size.as_deref())?;
-    Ok(())
+    size_cabinet(tx, cab, request, size.as_deref())
 }
 
 /// The box an example keeps when its operator devices go on the door: the size they would take on
@@ -638,7 +638,7 @@ use novo_core::Opening as HeatOpening;
 
 /// The margin to a device limit an example keeps in its box, K: a closed box with less gets a
 /// pair of cooling openings.
-const MIN_MARGIN_K: f64 = 2.0;
+const MIN_MARGIN_K: f64 = 3.0;
 
 /// A margin to the device limits, K, at which a smaller box is not a hotter cabinet in any way
 /// that matters: it stays well inside every limit.
@@ -971,6 +971,27 @@ fn add_safety_function(tx: &mut Tx<'_>) -> ModelResult<()> {
 /// cabinet are planned one after the other.
 pub(crate) fn routes_clean_for(project: &novo_core::Project, cab: StructureId) -> bool {
     routes_clean_where(project, |id| id == cab, true)
+}
+
+/// True when a duct of the plate of `cab` carries more than its fill limit (exact, no slack):
+/// meant for a line-up with every section placed.
+pub(crate) fn ducts_overfull(project: &novo_core::Project, cab: StructureId) -> bool {
+    use novo_routing::Problem as P;
+    let rules = novo_routing::WireRules::of(project).routing;
+    let routed = novo_routing::model::route_connections(
+        project,
+        &novo_routing::model::wire_connections(project),
+        &rules,
+    );
+    routed
+        .plans
+        .iter()
+        .filter(|(id, _)| *id == cab)
+        .any(|(_, plan)| {
+            plan.problems
+                .iter()
+                .any(|p| matches!(p, P::OverfullDuct { ratio, .. } if *ratio > 1.0))
+        })
 }
 
 fn routes_clean_without_way_round(project: &novo_core::Project, cab: StructureId) -> bool {
