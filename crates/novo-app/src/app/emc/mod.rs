@@ -572,6 +572,8 @@ impl NovoApp {
                                     ui.label(format!("{} {n}", class.label()));
                                 }
                             });
+                            // The cabinet Legend counts the wires of one plate (walk PC2-237).
+                            ui.weak("Counted over every wire in the project.");
                             crate::app::dialog_ui::explained(ui, "Wire classes", "Each class is read from the drawing (drive outputs, safety and analog devices, potentials); set `emc.class` on a wire or cable to override it.");
                         }
                         ui.add_space(6.0);
