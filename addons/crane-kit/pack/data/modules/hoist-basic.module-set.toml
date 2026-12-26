@@ -117,6 +117,36 @@ id = "hst-feed-only-no-ptc"
 severity = "info"
 text = "A self-controlled hoist has no temperature relay page."
 
+[[module.test]]
+text = "Direction of hoist and lower matches the controller marking."
+
+[[module.test]]
+text = "Upper and lower limit switches stop the motion; the opposite direction stays available."
+
+[[module.test]]
+text = "The brake holds the load at standstill and closes on emergency stop and supply loss."
+
+[[module.test]]
+text = "Temperature monitoring stops hoisting when its sensor circuit is opened."
+
+[[module.test]]
+text = "Overload cut-out stops lifting above its setting and still allows lowering."
+
+[[module.test]]
+text = "Load test is done at the factors of the rule that applies (typical: 125 % static, 110 % dynamic)."
+
+[[module.test]]
+text = "Drive parameters are entered from the motor nameplate and the brake release is checked at low speed."
+variants = ["drive_open", "drive_closed"]
+
+[[module.test]]
+text = "Encoder direction and pulse count are checked before the load test."
+variants = ["drive_closed"]
+
+[[module.test]]
+text = "Both speeds run in both directions and the fine speed is slower than the main speed."
+variants = ["pole_changing", "main_fine"]
+
 [[module.page]]
 id = "unit_feed"
 title = "Hoist unit arrival: feed and signals"

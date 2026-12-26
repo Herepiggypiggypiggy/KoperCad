@@ -61,8 +61,8 @@ fn the_spares_lesson_quotes_the_cable_and_the_bill_of_materials() {
     );
 }
 
-/// kop408-retrofit: the overload relay's setting range tops out below 6.5 A, and typing 6.5 A as
-/// the motor's full-load current raises no problem about the relay.
+/// kop408-retrofit: the overload relay's setting range tops out below 6.5 A; typing 6.5 A as the
+/// motor's full-load current makes Issues name the relay's rating, never its setting range.
 #[test]
 fn the_retrofit_lesson_quotes_a_relay_range_no_check_compares() {
     let (_dir, mut d) = starter();
@@ -92,8 +92,11 @@ fn the_retrofit_lesson_quotes_a_relay_range_no_check_compares() {
     d.frame();
     let problems = novo_reports::issues::open(d.app.backend.document().unwrap().project());
     assert!(
-        problems.iter().all(|p| !p.message.contains("F2")),
-        "no check names the overload relay: {:?}",
+        problems
+            .iter()
+            .any(|p| p.message.contains("F2") && p.message.contains("6.5 A"))
+            && problems.iter().all(|p| !p.message.contains("range")),
+        "Issues names the overload relay's rating, not its range: {:?}",
         problems
             .iter()
             .map(|p| p.message.clone())

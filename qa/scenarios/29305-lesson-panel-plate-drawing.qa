@@ -15,6 +15,8 @@ wait 6
 wait 12
 shot 01-open-cabinet-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 select-t1
 expect "A device that is screwed on"
 shot 02-select-t1-card
@@ -39,7 +41,6 @@ shot 04-rail-holes-card
 wait 12
 shot 04-rail-holes-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 5 export
@@ -89,13 +90,14 @@ wait 6
 wait 12
 shot 09-turn-back-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 done
 expect "From layout to workshop"
 shot 10-done-card
 wait 12
 shot 10-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

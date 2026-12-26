@@ -34,6 +34,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 tab
 expect "Open the Punch tab"
 shot 03-tab-card
@@ -42,6 +44,8 @@ wait 10
 wait 12
 shot 03-tab-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 add
 expect "Add an item of your own"
 shot 04-add-card
@@ -72,6 +76,8 @@ wait 10
 wait 12
 shot 06-fixed-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 verify
 expect "Start the verification"
 shot 07-verify-card
@@ -80,6 +86,8 @@ wait 10
 wait 12
 shot 07-verify-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 sign
 expect "Sign and close it"
 shot 08-sign-card
