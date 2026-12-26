@@ -300,7 +300,8 @@ fn an_estop_lets_go_of_what_the_other_controllers_of_the_crane_hold() {
         live.ctl.sticky = true;
         let second = live.ctl.duplicate_instance(&id).unwrap();
         live.ctl.set_target_group(&id, "this-crane");
-        live.ctl.set_target_group(&second, other_group.unwrap_or(""));
+        live.ctl
+            .set_target_group(&second, other_group.unwrap_or(""));
         act(&mut live, &second, press("start"));
         live.ctl.hold(&second, "hoist", HoldBy::Mouse, Some("up2"));
         live.ctl.apply_holds();
@@ -315,7 +316,11 @@ fn an_estop_lets_go_of_what_the_other_controllers_of_the_crane_hold() {
         );
         live.ctl.apply_holds();
         let i = live.ctl.set.instance(&second).unwrap();
-        assert_eq!(i.controller.position("hoist"), Some(expected), "{other_group:?}");
+        assert_eq!(
+            i.controller.position("hoist"),
+            Some(expected),
+            "{other_group:?}"
+        );
     }
 }
 
