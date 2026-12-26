@@ -109,6 +109,15 @@ pub(super) fn missing_as_text(rows: &[Row]) -> String {
         .join("\n")
 }
 
+/// A language code: two or three letters, with optional hyphenated parts ("de", "pt-br").
+fn is_language_code(code: &str) -> bool {
+    let mut parts = code.split('-');
+    let first = parts.next().unwrap_or_default();
+    (2..=3).contains(&first.len())
+        && first.chars().all(|c| c.is_ascii_alphabetic())
+        && parts.all(|p| (2..=4).contains(&p.len()) && p.chars().all(|c| c.is_ascii_alphanumeric()))
+}
+
 impl NovoApp {
     pub(super) fn toggle_languages(&mut self) {
         if self.wb.project.languages.take().is_none() && self.is_open() {
@@ -425,15 +434,17 @@ impl NovoApp {
                             .hint_text("name, e.g. Deutsch")
                             .desired_width(140.0),
                     );
-                    let code_ok = !win.new_code.trim().is_empty()
-                        && !list.iter().any(|l| l.code == win.new_code.trim());
+                    let code = win.new_code.trim().to_lowercase();
+                    let code_ok = is_language_code(&code) && !list.iter().any(|l| l.code == code);
                     let add = ui
                         .add_enabled_ui(code_ok, |ui| widgets::primary_button(ui, "Add"))
                         .inner
-                        .on_disabled_hover_text("Type a code that is not in the list yet");
+                        .on_disabled_hover_text("Type a code that is not in the list yet, like de");
                     if !code_ok {
-                        let why = if win.new_code.trim().is_empty() {
+                        let why = if code.is_empty() {
                             "Type a new language code to add it."
+                        } else if !is_language_code(&code) {
+                            "A code is letters and hyphens, like de or pt-br."
                         } else {
                             "That code is already in the list."
                         };
@@ -540,3 +551,18 @@ impl NovoApp {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod code_tests {
+    use super::is_language_code;
+
+    #[test]
+    fn only_codes_are_accepted() {
+        for ok in ["de", "nl", "pt-br", "zh-hans", "fil", "es-419"] {
+            assert!(is_language_code(ok), "{ok}");
+        }
+        for bad in ["", "d", "../??", "de de", "-", "de-", "german", "1a"] {
+            assert!(!is_language_code(bad), "{bad:?}");
+        }
+    }
+}
