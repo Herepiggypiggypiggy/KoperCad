@@ -257,3 +257,31 @@ fn what_the_other_checks_say_about_the_sized_crane() {
         }
     }
 }
+
+/// A two-speed motor's nameplate reads "18.5 / 4.7 kW" (PW-B-130): the slow power is rounded to one
+/// decimal, not printed as a long fraction.
+#[test]
+fn the_two_speed_motor_text_rounds_the_slow_power() {
+    let inputs = CraneInputs {
+        capacity_kg: 20_000.0,
+        ..CraneInputs::default()
+    };
+    let options = CraneOptions {
+        hoist_units: 2,
+        hoist_drive: Drive::TwoSpeed,
+        travel_drive: Drive::TwoSpeed,
+    };
+    let (doc, _) = sized(&inputs, options);
+    for d in doc.project().devices() {
+        if d.description.starts_with("Hoist motor") || d.description.starts_with("Travel motor") {
+            for part in d.description.split(['/', ' ']) {
+                if let Ok(x) = part.parse::<f64>() {
+                    let text = format!("{x}");
+                    let decimals = text.split('.').nth(1).map_or(0, str::len);
+                    assert!(decimals <= 1, "{}", d.description);
+                }
+            }
+            assert!(!d.description.contains("0000"), "{}", d.description);
+        }
+    }
+}

@@ -31,6 +31,8 @@ const WIDE_TABLE_COLUMNS: usize = 8;
 /// Pixels per unit of column weight, and the widest a column's minimum gets.
 const WIDE_PX_PER_WEIGHT: f32 = 5.5;
 const WIDE_MAX_COLUMN: f32 = 230.0;
+/// Room a cell keeps beside its text.
+const CELL_PADDING: f32 = 12.0;
 /// A saved report's column: pixels per character of its longest text, and the widest it gets.
 const SAVED_PX_PER_CHAR: f32 = 7.5;
 const SAVED_MAX_COLUMN: f32 = 340.0;
@@ -46,6 +48,8 @@ pub(crate) struct ReportsView {
     selected: Option<String>,
     /// Text a row must contain to be listed.
     filter: String,
+    /// Ctrl+F was pressed in the Reports workspace: the filter takes the keyboard next frame.
+    pub(in crate::app) focus_filter: bool,
     /// Section key, column and direction (`true` is ascending).
     sort: Option<(String, usize, bool)>,
     /// The shown report's output, kept while the project is unchanged.
@@ -483,6 +487,9 @@ impl NovoApp {
                     .hint_text("Filter rows (Ctrl+F)")
                     .desired_width(200.0),
             );
+            if std::mem::take(&mut this.reports_view.focus_filter) {
+                ui.memory_mut(|m| m.request_focus(filter_id));
+            }
         };
         ui.horizontal(|ui| {
             ui.heading(&output.title);
@@ -789,6 +796,11 @@ impl NovoApp {
         let wide = columns.len() > WIDE_TABLE_COLUMNS || section.fit_content;
         if wide {
             wide_minimums(&mut mins, &weights, section.fit_content);
+        }
+        // The I/O list is read tag by tag (terminal, connected to), so its
+        // columns are never narrower than their longest text (B7-248).
+        if section.columns.iter().any(|c| c.key == "connected") {
+            cell_minimums(ui, section, keep, &mut mins);
         }
         let mut available = ui.available_width() - bar;
         // Many columns squeezed into a narrow centre cut every tag short: keep
@@ -1715,6 +1727,27 @@ fn uses_first(section: &Section, keep: &mut Vec<usize>) {
     }
 }
 
+/// Raises each column's minimum to the width of its longest cell, up to
+/// [`WIDE_MAX_COLUMN`], so no tag is cut short while there is room to scroll.
+fn cell_minimums(ui: &egui::Ui, section: &Section, keep: &[usize], mins: &mut [f32]) {
+    let font = egui::TextStyle::Body.resolve(ui.style());
+    for (min, &i) in mins.iter_mut().zip(keep) {
+        let Some(longest) = section
+            .rows
+            .iter()
+            .filter_map(|r| r.cells.get(i))
+            .map(ToString::to_string)
+            .max_by_key(|s| s.chars().count())
+        else {
+            continue;
+        };
+        let galley = ui
+            .painter()
+            .layout_no_wrap(longest, font.clone(), egui::Color32::PLACEHOLDER);
+        *min = min.max((galley.size().x + CELL_PADDING).min(WIDE_MAX_COLUMN));
+    }
+}
+
 /// What an empty report says, with how to get rows into it.
 /// Gives each column of a wide table a readable minimum width, so the table
 /// scrolls sideways instead of cutting cells. A saved report's weights are
@@ -1776,6 +1809,37 @@ mod saved_empty_tests {
         assert_eq!(saved_empty_state(true).0, "No saved reports");
         assert_eq!(saved_empty_state(false).0, "No rows");
         assert_ne!(saved_empty_state(true).1, saved_empty_state(false).1);
+    }
+}
+
+#[cfg(test)]
+mod cell_minimum_tests {
+    use super::{CELL_PADDING, cell_minimums};
+    use eframe::egui;
+    use novo_reports::{Cell, Column, Row, Section};
+
+    #[test]
+    fn a_tag_column_holds_its_longest_tag() {
+        let mut section = Section::new(
+            "plc",
+            "PLC",
+            vec![Column::new("terminal", "Terminal", 16.0)],
+        );
+        section.rows.push(Row {
+            cells: vec![Cell::text("=PLC+CAB-X1:B3.2")],
+            sources: Vec::new(),
+        });
+        egui::__run_test_ui(|ui| {
+            let font = egui::TextStyle::Body.resolve(ui.style());
+            let need = ui
+                .painter()
+                .layout_no_wrap("=PLC+CAB-X1:B3.2".into(), font, egui::Color32::PLACEHOLDER)
+                .size()
+                .x;
+            let mut mins = vec![40.0];
+            cell_minimums(ui, &section, &[0], &mut mins);
+            assert!(mins[0] >= need + CELL_PADDING, "{} < {need}", mins[0]);
+        });
     }
 }
 
