@@ -164,17 +164,20 @@ impl DesignerState {
         };
         let asked = Some((target, name));
         if !taken || self.replace_asked == asked {
+            self.replace_asked = None;
             return false;
         }
         self.replace_asked = asked;
         true
     }
 
-    fn replace_question(&self) -> String {
-        format!(
-            "A template called {} is already saved there. Save again to replace it.",
-            self.draft.name
-        )
+    /// The place a replace question is about, while the name is still the one
+    /// it was asked for.
+    fn replace_pending(&self) -> Option<Origin> {
+        self.replace_asked
+            .as_ref()
+            .filter(|(_, name)| *name == self.draft.name)
+            .map(|(target, _)| *target)
     }
 }
 
@@ -442,7 +445,10 @@ sample rows or your project's own data.",
                     self.designer_act(st, next);
                 }
             }
-            Act::Keep => st.pending = None,
+            Act::Keep => {
+                st.pending = None;
+                st.replace_asked = None;
+            }
             Act::Pick(i) => {
                 if let Some((origin, t)) = st.library.get(i).cloned() {
                     st.load(origin, t);
@@ -466,8 +472,6 @@ sample rows or your project's own data.",
                 if let Some(doc) = self.backend.document()
                     && st.asks_before_replacing(Origin::User, doc.project())
                 {
-                    let question = st.replace_question();
-                    self.message(Level::Warning, question);
                     return;
                 }
                 match store::save_to_dir(&dir, &st.draft) {
@@ -492,8 +496,6 @@ sample rows or your project's own data.",
                 if let Some(doc) = self.backend.document()
                     && st.asks_before_replacing(Origin::Project, doc.project())
                 {
-                    let question = st.replace_question();
-                    self.message(Level::Warning, question);
                     return;
                 }
                 if self.save_template_in_project(&st.draft) {
@@ -674,6 +676,26 @@ fn editor(ui: &mut egui::Ui, st: &mut DesignerState, rendered: &Rendered, act: &
             );
             if ui.button("Discard").clicked() {
                 *act = Some(Act::Discard);
+            }
+            if ui.button("Keep editing").clicked() {
+                *act = Some(Act::Keep);
+            }
+        });
+    }
+    if let Some(target) = st.replace_pending() {
+        ui.colored_label(
+            crate::theme::ui_palette().warning,
+            format!(
+                "A template called {} is already saved there.",
+                st.draft.name
+            ),
+        );
+        ui.horizontal(|ui| {
+            if ui.button("Replace").clicked() {
+                *act = Some(match target {
+                    Origin::User => Act::SaveUser,
+                    _ => Act::SaveProject,
+                });
             }
             if ui.button("Keep editing").clicked() {
                 *act = Some(Act::Keep);
