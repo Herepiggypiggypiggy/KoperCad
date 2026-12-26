@@ -146,8 +146,12 @@ pub(super) fn power(
     (cable, vec!["BK", "BN", "GY", "GNYE"], vec![])
 }
 
-/// Emergency stop, stop, breaker contact and a start with seal-in per direction, each coil behind
-/// the normally closed contact of the other contactor, and a running lamp per direction.
+/// Emergency stop, stop and breaker contact, the start release relay `K<n>8` and a start with
+/// seal-in per direction, each coil behind the normally closed contact of the other contactor, and
+/// a running lamp per direction. The release relay comes in through the stop chain and the break
+/// halves of both Start buttons (one make and one break contact each) and then holds itself; both
+/// directions start only through its make contacts, so a Start held or stuck while the emergency
+/// stop is reset, the breaker is switched back on or the supply returns starts nothing.
 pub(super) fn control(s: &mut Draft, page: &str, x0: f64, n: usize, zone: &str, pot: &str) {
     // The contacts of a device are numbered in the order they are drawn: the first normally open
     // one is 13-14, the second 23-24, a normally closed one 11-12, 21-22 and so on.
@@ -161,6 +165,8 @@ pub(super) fn control(s: &mut Draft, page: &str, x0: f64, n: usize, zone: &str, 
     let w = |s: &mut Draft, a: String, b: String, via: &[(f64, f64)]| {
         s.wire(page, &a, &b, 0.75, via, None)
     };
+    let rel = format!("K{n}8");
+    s.release_relay(s.tag(&rel), n);
     let f24 = s.supply(page, pot, (x0, 24.0), false);
     let s0 = s.sym(
         page,
@@ -182,59 +188,95 @@ pub(super) fn control(s: &mut Draft, page: &str, x0: f64, n: usize, zone: &str, 
     w(s, format!("{stop}:12"), format!("{qa}:{}", qp.0), &[]);
     w(s, format!("{qa}:{}", qp.1), j1.clone(), &[]);
 
-    // One column per direction: the contactor suffix, the start button number and the suffix of
-    // the other contactor, whose normally closed contact locks this one out.
+    // The release relay: both Start buttons' break halves in series, its own contact across them.
+    let _ = (
+        pins(&format!("S{n}2"), false),
+        pins(&format!("S{n}3"), false),
+    );
+    let n2 = ("11".to_owned(), "12".to_owned());
+    let n3 = n2.clone();
+    let nc2 = s.sym(
+        page,
+        "iec/contacts/nc",
+        (x0, 120.0),
+        s.tag(&format!("S{n}2")),
+    );
+    let nc3 = s.sym(
+        page,
+        "iec/contacts/nc",
+        (x0, 144.0),
+        s.tag(&format!("S{n}3")),
+    );
+    let rh = pins(&rel, false);
+    let rhold = s.sym(page, "iec/contacts/no", (x0 + 16.0, 132.0), s.tag(&rel));
+    let j2 = s.junction(page, (x0, 168.0));
+    let rcoil = s.sym(page, "iec/coils/relay", (x0, 184.0), s.tag(&rel));
+    let rf0 = s.feed_dir(page, "0V", (x0, 204.0), false, true);
+    w(s, j1.clone(), format!("{nc2}:{}", n2.0), &[]);
+    w(s, j1, format!("{rhold}:{}", rh.0), &[(x0 + 16.0, 112.0)]);
+    w(s, format!("{nc2}:{}", n2.1), format!("{nc3}:{}", n3.0), &[]);
+    w(s, format!("{nc3}:{}", n3.1), j2.clone(), &[]);
+    w(
+        s,
+        format!("{rhold}:{}", rh.1),
+        j2.clone(),
+        &[(x0 + 16.0, 168.0)],
+    );
+    w(s, j2, format!("{rcoil}:A1"), &[]);
+    w(s, format!("{rcoil}:A2"), format!("{rf0}:1"), &[]);
+
+    // One run rung per direction: the release relay's make contact, then Start or the contactor's
+    // own contact, then the other direction's break contact, to the coil.
     for (col, (suffix, start, other)) in [("", "2", "1"), ("1", "3", "")].iter().enumerate() {
-        let x = x0 + 72.0 * col as f64;
-        let j = if col == 0 {
-            j1.clone()
-        } else {
-            let jx = s.junction(page, (x, 112.0));
-            w(s, j1.clone(), jx.clone(), &[]);
-            jx
-        };
+        let x = x0 + 44.0 + 72.0 * col as f64;
+        let f24b = s.supply(page, pot, (x, 24.0), false);
+        let rp = pins(&rel, false);
+        let rrun = s.sym(page, "iec/contacts/no", (x, 40.0), s.tag(&rel));
+        let j3 = s.junction(page, (x, 64.0));
         let st = s.sym(
             page,
             "iec/operators/pushbutton_no",
-            (x, 120.0),
+            (x, 72.0),
             s.tag(&format!("S{n}{start}")),
         );
         let hp = pins(&format!("K{n}{suffix}"), false);
         let hold = s.sym(
             page,
             "iec/contacts/no",
-            (x + 16.0, 120.0),
+            (x + 16.0, 72.0),
             s.tag(&format!("K{n}{suffix}")),
         );
-        let j2 = s.junction(page, (x, 144.0));
+        let j4 = s.junction(page, (x, 96.0));
         let lp = pins(&format!("K{n}{other}"), true);
         let lock = s.sym(
             page,
             "iec/contacts/nc",
-            (x, 152.0),
+            (x, 104.0),
             s.tag(&format!("K{n}{other}")),
         );
         let coil = s.sym(
             page,
             "iec/coils/contactor",
-            (x, 176.0),
+            (x, 128.0),
             s.tag(&format!("K{n}{suffix}")),
         );
-        let f0 = s.feed_dir(page, "0V", (x, 196.0), false, true);
-        w(s, j.clone(), format!("{st}:13"), &[]);
-        w(s, j, format!("{hold}:{}", hp.0), &[(x + 16.0, 112.0)]);
-        w(s, format!("{st}:14"), j2.clone(), &[]);
+        let f0 = s.feed_dir(page, "0V", (x, 148.0), false, true);
+        w(s, format!("{f24b}:1"), format!("{rrun}:{}", rp.0), &[]);
+        w(s, format!("{rrun}:{}", rp.1), j3.clone(), &[]);
+        w(s, j3.clone(), format!("{st}:13"), &[]);
+        w(s, j3, format!("{hold}:{}", hp.0), &[(x + 16.0, 64.0)]);
+        w(s, format!("{st}:14"), j4.clone(), &[]);
         w(
             s,
             format!("{hold}:{}", hp.1),
-            j2.clone(),
-            &[(x + 16.0, 144.0)],
+            j4.clone(),
+            &[(x + 16.0, 96.0)],
         );
-        w(s, j2, format!("{lock}:{}", lp.0), &[]);
+        w(s, j4, format!("{lock}:{}", lp.0), &[]);
         w(s, format!("{lock}:{}", lp.1), format!("{coil}:A1"), &[]);
         w(s, format!("{coil}:A2"), format!("{f0}:1"), &[]);
         // The running lamp of this direction.
-        let xl = x0 + 150.0 + 40.0 * col as f64;
+        let xl = x0 + 190.0 + 40.0 * col as f64;
         let l24 = s.feed(page, "+24V", (xl, 24.0), false);
         let kp = pins(&format!("K{n}{suffix}"), false);
         let lk = s.sym(

@@ -323,9 +323,9 @@ pub fn hall() -> Lineup {
     Lineup {
         id: "production-hall-mcc".into(),
         name: "Production hall MCC (example)".into(),
-        description: "Production hall motor control centre in one enclosure: 125 A incoming switch, 24 V DC control, 21 motor \
+        description: "Production hall motor control centre in four enclosures (an incoming section and three feeder sections): 125 A incoming switch, 24 V DC control, 21 motor \
 feeders (11 direct-on-line, 10 on frequency drives with screened motor cables), one emergency stop per bay of three \
-feeders, seven power pages and seven control pages, a laid-out cabinet with heat and parts list. Maker parts are from \
+feeders, power and control pages for every three feeders, laid-out cabinets with heat and parts list. Maker parts are from \
 the starter catalogue; parts marked generic have planning values only. The 400 V / 25 kA supply, ratings and cable \
 lengths are planning values to replace with your own. Illustration only, not a verified design."
             .into(),
@@ -343,13 +343,16 @@ lengths are planning values to replace with your own. Illustration only, not a v
             front_clearance_mm: 1800.0,
             ..CabinetIntent::default()
         },
-        groups: vec![
-            group(7, "Conveyor", dol_22(), 30.0),
-            group(4, "Extraction fan", dol_4(), 40.0),
-            group(6, "Process pump", drive_22(), 35.0),
-            group(4, "Blower", drive_75(), 45.0),
+        groups: Vec::new(),
+        sections: vec![
+            feeders_section("+CAB2", "Conveyors", vec![group(7, "Conveyor", dol_22(), 30.0)]),
+            feeders_section(
+                "+CAB3",
+                "Fans and blowers",
+                vec![group(4, "Blower", drive_75(), 45.0), group(4, "Extraction fan", dol_4(), 40.0)],
+            ),
+            feeders_section("+CAB4", "Process pumps", vec![group(6, "Process pump", drive_22(), 35.0)]),
         ],
-        sections: Vec::new(),
         busbar_a: 250.0,
         power_per_page: 3,
         spares: 0,
@@ -723,6 +726,24 @@ impl Draft {
             via: via.to_vec(),
             cable: cable.map(str::to_owned),
         });
+    }
+
+    /// The start release relay article, registered the first time a feeder uses it.
+    fn release_relay(&mut self, tag: String, n: usize) {
+        if self.articles.iter().all(|a| a.id != "RELAY-4CO-24VDC") {
+            self.article(
+                "RELAY-4CO-24VDC",
+                "Interface relay 4 changeover, 24 V DC coil",
+                (27.0, 78.0, 70.0),
+                1.0,
+                &[("max_ambient_c", 60.0)],
+            );
+        }
+        self.device(
+            tag,
+            format!("Feeder {n} start release relay"),
+            Part::Article("RELAY-4CO-24VDC".into()),
+        );
     }
 
     fn article(
@@ -1153,7 +1174,12 @@ fn power_column(
     }
 }
 
-/// Stop, start with hold contact, breaker auxiliary contact, coil and running lamp of feeder `n`.
+/// Stop chain, start release relay `K<n>8`, start with hold contact, coil and running lamp of
+/// feeder `n`. The relay comes in only through the stop chain (emergency stop, stop, breaker
+/// contact) and the break half of the Start button, then holds itself; the contactor can only be
+/// started through the relay's make contact. A Start that is held or stuck while the emergency
+/// stop is reset, the breaker is switched back on or the supply returns therefore starts nothing:
+/// the button has to be released first.
 #[allow(clippy::too_many_arguments)]
 fn control_column(
     s: &mut Draft,
@@ -1165,6 +1191,8 @@ fn control_column(
     s0_pins: (&str, &str),
     pot: &str,
 ) {
+    let rel = format!("K{n}8");
+    s.release_relay(s.tag(&rel), n);
     let f24 = s.supply(page, pot, (x0, 24.0), false);
     let s0 = if first_on_page {
         s.sym(
@@ -1182,60 +1210,78 @@ fn control_column(
         (x0, 64.0),
         s.tag(&format!("S{n}1")),
     );
+    let qa = s.sym(page, "iec/contacts/nc", (x0, 88.0), s.tag(&format!("Q{n}")));
+    let j1 = s.junction(page, (x0, 112.0));
+    // The break half of the Start button (one make and one break contact), and the relay's own
+    // contact in parallel with it.
+    let start_nc = s.sym(
+        page,
+        "iec/contacts/nc",
+        (x0, 120.0),
+        s.tag(&format!("S{n}2")),
+    );
+    let rhold = s.sym(page, "iec/contacts/no", (x0 + 16.0, 120.0), s.tag(&rel));
+    let j2 = s.junction(page, (x0, 144.0));
+    let rcoil = s.sym(page, "iec/coils/relay", (x0, 160.0), s.tag(&rel));
+    let rf0 = s.feed_dir(page, "0V", (x0, 180.0), false, true);
+
+    // Run rung: the release relay's make contact, then Start or the contactor's own contact.
+    let xr = x0 + 44.0;
+    let f24b = s.supply(page, pot, (xr, 24.0), false);
+    let rrun = s.sym(page, "iec/contacts/no", (xr, 40.0), s.tag(&rel));
+    let j3 = s.junction(page, (xr, 64.0));
     let start = s.sym(
         page,
         "iec/operators/pushbutton_no",
-        (x0, 96.0),
+        (xr, 72.0),
         s.tag(&format!("S{n}2")),
     );
     let hold = s.sym(
         page,
         "iec/contacts/no",
-        (x0 + 16.0, 96.0),
+        (xr + 16.0, 72.0),
         s.tag(&format!("K{n}")),
     );
-    let qa = s.sym(
-        page,
-        "iec/contacts/nc",
-        (x0, 128.0),
-        s.tag(&format!("Q{n}")),
-    );
+    let j4 = s.junction(page, (xr, 96.0));
     let coil = s.sym(
         page,
         "iec/coils/contactor",
-        (x0, 152.0),
+        (xr, 112.0),
         s.tag(&format!("K{n}")),
     );
-    let f0 = s.feed_dir(page, "0V", (x0, 172.0), false, true);
-    let j1 = s.junction(page, (x0, 88.0));
-    let j2 = s.junction(page, (x0, 120.0));
-    let l24 = s.feed(page, "+24V", (x0 + 48.0, 24.0), false);
-    let lk = s.sym(
-        page,
-        "iec/contacts/no",
-        (x0 + 48.0, 40.0),
-        s.tag(&format!("K{n}")),
-    );
+    let f0 = s.feed_dir(page, "0V", (xr, 132.0), false, true);
+
+    let xl = x0 + 84.0;
+    let l24 = s.feed(page, "+24V", (xl, 24.0), false);
+    let lk = s.sym(page, "iec/contacts/no", (xl, 40.0), s.tag(&format!("K{n}")));
     let lamp = s.sym(
         page,
         "iec/signalling/lamp_green",
-        (x0 + 48.0, 64.0),
+        (xl, 64.0),
         s.tag(&format!("H{n}")),
     );
-    let l0 = s.feed_dir(page, "0V", (x0 + 48.0, 84.0), false, true);
+    let l0 = s.feed_dir(page, "0V", (xl, 84.0), false, true);
 
     let w = |s: &mut Draft, a: String, b: String, via: &[(f64, f64)]| {
         s.wire(page, &a, &b, 0.75, via, None)
     };
     w(s, format!("{f24}:1"), format!("{s0}:{}", s0_pins.0), &[]);
     w(s, format!("{s0}:{}", s0_pins.1), format!("{stop}:11"), &[]);
-    w(s, format!("{stop}:12"), j1.clone(), &[]);
-    w(s, j1.clone(), format!("{start}:13"), &[]);
-    w(s, j1, format!("{hold}:13"), &[(x0 + 16.0, 88.0)]);
-    w(s, format!("{start}:14"), j2.clone(), &[]);
-    w(s, format!("{hold}:14"), j2.clone(), &[(x0 + 16.0, 120.0)]);
-    w(s, j2, format!("{qa}:11"), &[]);
-    w(s, format!("{qa}:12"), format!("{coil}:A1"), &[]);
+    w(s, format!("{stop}:12"), format!("{qa}:11"), &[]);
+    w(s, format!("{qa}:12"), j1.clone(), &[]);
+    w(s, j1.clone(), format!("{start_nc}:11"), &[]);
+    w(s, j1, format!("{rhold}:13"), &[(x0 + 16.0, 112.0)]);
+    w(s, format!("{start_nc}:12"), j2.clone(), &[]);
+    w(s, format!("{rhold}:14"), j2.clone(), &[(x0 + 16.0, 144.0)]);
+    w(s, j2, format!("{rcoil}:A1"), &[]);
+    w(s, format!("{rcoil}:A2"), format!("{rf0}:1"), &[]);
+    w(s, format!("{f24b}:1"), format!("{rrun}:23"), &[]);
+    w(s, format!("{rrun}:24"), j3.clone(), &[]);
+    w(s, j3.clone(), format!("{start}:13"), &[]);
+    w(s, j3, format!("{hold}:13"), &[(xr + 16.0, 64.0)]);
+    w(s, format!("{start}:14"), j4.clone(), &[]);
+    w(s, format!("{hold}:14"), j4.clone(), &[(xr + 16.0, 96.0)]);
+    w(s, j4, format!("{coil}:A1"), &[]);
     w(s, format!("{coil}:A2"), format!("{f0}:1"), &[]);
     w(s, format!("{l24}:1"), format!("{lk}:23"), &[]);
     w(s, format!("{lk}:24"), format!("{lamp}:X1"), &[]);
@@ -1363,7 +1409,7 @@ fn control_feeder(s: &mut Draft, page: &str, j: usize, n: usize, zone: &str, pot
     control_column(
         s,
         page,
-        40.0 + 110.0 * j as f64,
+        40.0 + 120.0 * j as f64,
         n,
         j == 0,
         zone,
@@ -1411,6 +1457,7 @@ impl Lineup {
             let known = rows::MAIN_SWITCH_A
                 .iter()
                 .filter_map(|a| rows::main_incomer_for(0.8 * f64::from(*a)))
+                .chain(rows::small_section_incomer())
                 .find(|m| m.rated_a == self.incomer.rated_a);
             let Some(known) = known.filter(|m| m.article == self.incomer.article) else {
                 return Err(LineupError(format!(
@@ -1525,7 +1572,9 @@ impl Lineup {
         let mut s = Draft::new(self.plant.clone(), cab);
         if sectioned {
             let a = f64::from(self.incomer.rated_a);
-            let (size, loss) = if self.incomer.rated_a <= 400 {
+            let (size, loss) = if self.incomer.rated_a <= 125 {
+                ((90.0, 150.0, 100.0), 25.0)
+            } else if self.incomer.rated_a <= 400 {
                 ((180.0, 260.0, 140.0), 60.0)
             } else if self.incomer.rated_a <= 1250 {
                 ((320.0, 420.0, 200.0), 60.0 * (a / 400.0).powi(2))
@@ -1557,7 +1606,9 @@ impl Lineup {
                     ("rated_current_a", 6.0),
                 ],
             );
-            let cable_text = if self.incomer.cable == "CABLE-5G120" {
+            let cable_text = if self.incomer.cable == "CABLE-5G35" {
+                "Power cable 5G35 mm\u{b2}".to_owned()
+            } else if self.incomer.cable == "CABLE-5G120" {
                 "Power cable 5G120 mm\u{b2}".to_owned()
             } else {
                 "Power cable 5G150 mm\u{b2}, run in parallel above 400 A (planning, to be checked)"

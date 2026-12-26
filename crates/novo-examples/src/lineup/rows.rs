@@ -377,6 +377,17 @@ pub(super) fn main_incomer_for(demand_a: f64) -> Option<Incomer> {
     })
 }
 
+/// The 125 A switch and 5G35 cable a lineup of sections may use for its incoming section when the
+/// whole plant is small (the production hall's preset).
+pub(super) fn small_section_incomer() -> Option<Incomer> {
+    Some(Incomer {
+        article: "SD-3P-125A",
+        rated_a: 125,
+        supply_mm2: 35.0,
+        cable: "CABLE-5G35",
+    })
+}
+
 /// The incoming switch and supply cable of one enclosure for an estimated demand in A; `None` above
 /// the largest planning size.
 pub(super) fn incomer_for(demand_a: f64) -> Option<Incomer> {
