@@ -214,3 +214,75 @@ fn a_fan_without_airflow_raises_the_alarm_after_the_delay() {
     ]);
     walk(&doc, steps);
 }
+
+/// PW-B-124 and PW-B-125: with the unit on, neither fan restarts by itself when the emergency stop
+/// is released, its motor breaker is switched on again or a supply returns.
+#[test]
+fn the_fans_wait_for_start_after_every_stop() {
+    let (_, doc) = unit(Heater::WaterCoil, false, true);
+    for (fan, breaker) in [(SUPPLY, "=AH+CAB-Q11"), (EXTRACT, "=AH+CAB-Q12")] {
+        let mut steps = ready();
+        let mut t = 3.0;
+        steps.push(coil(t, fan, true, "running"));
+        for cause in ["=AH+CAB-S01", breaker, "=AH+CAB-Q0", "=AH+CAB-Q10"] {
+            t += 4.0;
+            steps.extend([
+                op(t, cause, true),
+                coil(t + 0.4, fan, false, "stopped"),
+                op(t + 0.6, cause, false),
+                coil(t + 1.0, fan, false, "it does not restart by itself"),
+                op(t + 1.2, "=AH+CAB-S60", true),
+                op(t + 1.3, "=AH+CAB-S60", false),
+                // The fire and frost release has a reset of its own.
+                op(t + 1.4, "=AH+CAB-S91", true),
+                op(t + 1.5, "=AH+CAB-S91", false),
+                coil(t + 1.8, fan, false, "resets alone"),
+                op(t + 2.0, "=AH+CAB-S61", true),
+                op(t + 2.1, "=AH+CAB-S61", false),
+                coil(t + 2.6, fan, true, "reset, then Start"),
+            ]);
+        }
+        walk(&doc, steps);
+    }
+}
+
+/// PW-B-131's case: a Start or reset button held or stuck down through a stop restarts nothing.
+#[test]
+fn a_held_button_restarts_no_fan() {
+    let (_, doc) = unit(Heater::WaterCoil, false, true);
+    for cause in ["=AH+CAB-S01", "=AH+CAB-Q11", "=AH+CAB-Q0", "=AH+CAB-Q10"] {
+        for stuck in ["=AH+CAB-S61", "=AH+CAB-S60"] {
+            let motor = "=AH+CAB-K11";
+            let button = |t: f64, b: &str, down: bool| op(t, &format!("=AH+CAB-{b}"), down);
+            let mut steps = ready();
+            steps.extend([button(3.0, "S61", true), button(3.1, "S61", false)]);
+            steps.push(coil(3.0 + 1.0, motor, true, "running"));
+            let t = 3.0 + 1.0;
+            // The button goes down and stays down through the stop and the reset.
+            steps.extend([
+                op(t + 0.2, stuck, true),
+                op(t + 0.6, cause, true),
+                coil(t + 1.0, motor, false, "stopped"),
+                op(t + 1.2, cause, false),
+                coil(t + 1.6, motor, false, "it does not restart by itself"),
+            ]);
+            if !stuck.ends_with("S60") {
+                steps.extend([button(t + 1.8, "S60", true), button(t + 1.9, "S60", false)]);
+            }
+            // The fire and frost release has a reset of its own.
+            steps.extend([button(t + 2.0, "S91", true), button(t + 2.1, "S91", false)]);
+            steps.push(coil(t + 2.6, motor, false, "a held button starts nothing"));
+            // A Start contact stuck closed stays useless; a held reset leaves Start alone.
+            if stuck.ends_with("S60") && cause != "=AH+CAB-Q11" {
+                steps.extend([button(t + 2.8, "S61", true), button(t + 2.9, "S61", false)]);
+                steps.push(coil(
+                    t + 3.4,
+                    motor,
+                    false,
+                    "no reset while its button is held",
+                ));
+            }
+            walk(&doc, steps);
+        }
+    }
+}

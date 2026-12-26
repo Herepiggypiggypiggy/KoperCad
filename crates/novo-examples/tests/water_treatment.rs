@@ -234,3 +234,80 @@ fn without_uv_and_dosing_the_filter_runs_at_once() {
         ],
     );
 }
+
+/// PW-B-124 and PW-B-125: on Hand, no pump restarts by itself when the emergency stop is released,
+/// a motor breaker is switched on again or a supply returns.
+#[test]
+fn a_pump_on_hand_waits_for_start_after_every_stop() {
+    let (_, doc) = plant(2, false);
+    for n in 11..14 {
+        let motor = format!("=WT+CAB-K{n}");
+        let motor = motor.as_str();
+        let breaker = format!("=WT+CAB-Q{n}");
+        let mut steps = vec![
+            op(0.0, "=WT+FLD-B1", true),
+            op(0.0, &format!("=WT+CAB-S{n}1"), true),
+        ];
+        let mut t = 0.0;
+        let start = |steps: &mut Vec<_>, t: f64| {
+            steps.push(op(t, "=WT+CAB-S61", true));
+            steps.push(op(t + 0.1, "=WT+CAB-S61", false));
+        };
+        start(&mut steps, 0.4);
+        steps.push(coil(0.8, motor, true, "Start runs it"));
+        for cause in ["=WT+CAB-S01", breaker.as_str(), "=WT+CAB-Q0", "=WT+CAB-Q10"] {
+            t += 2.0;
+            steps.extend([
+                op(t, cause, true),
+                coil(t + 0.4, motor, false, "stopped"),
+                op(t + 0.6, cause, false),
+                coil(t + 1.0, motor, false, "it does not restart by itself"),
+                op(t + 1.2, "=WT+CAB-S60", true),
+                op(t + 1.3, "=WT+CAB-S60", false),
+                coil(t + 1.5, motor, false, "reset alone"),
+            ]);
+            start(&mut steps, t + 1.6);
+            steps.push(coil(t + 1.9, motor, true, "Start runs it again"));
+        }
+        walk(&doc, steps);
+    }
+}
+
+/// PW-B-131's case: a Start or reset button held or stuck down through a stop restarts nothing.
+#[test]
+fn a_held_button_restarts_no_pump() {
+    let (_, doc) = plant(2, false);
+    for cause in ["=WT+CAB-S01", "=WT+CAB-Q11", "=WT+CAB-Q0", "=WT+CAB-Q10"] {
+        for stuck in ["=WT+CAB-S61", "=WT+CAB-S60"] {
+            let motor = "=WT+CAB-K11";
+            let button = |t: f64, b: &str, down: bool| op(t, &format!("=WT+CAB-{b}"), down);
+            let mut steps = vec![op(0.0, "=WT+FLD-B1", true), op(0.0, "=WT+CAB-S111", true)];
+            steps.extend([button(3.0, "S61", true), button(3.1, "S61", false)]);
+            steps.push(coil(3.0 + 0.8, motor, true, "running"));
+            let t = 3.0 + 0.8;
+            // The button goes down and stays down through the stop and the reset.
+            steps.extend([
+                op(t + 0.2, stuck, true),
+                op(t + 0.6, cause, true),
+                coil(t + 1.0, motor, false, "stopped"),
+                op(t + 1.2, cause, false),
+                coil(t + 1.6, motor, false, "it does not restart by itself"),
+            ]);
+            if !stuck.ends_with("S60") {
+                steps.extend([button(t + 1.8, "S60", true), button(t + 1.9, "S60", false)]);
+            }
+            steps.push(coil(t + 2.6, motor, false, "a held button starts nothing"));
+            // A Start contact stuck closed stays useless; a held reset leaves Start alone.
+            if stuck.ends_with("S60") && cause != "=WT+CAB-Q11" {
+                steps.extend([button(t + 2.8, "S61", true), button(t + 2.9, "S61", false)]);
+                steps.push(coil(
+                    t + 3.4,
+                    motor,
+                    false,
+                    "no reset while its button is held",
+                ));
+            }
+            walk(&doc, steps);
+        }
+    }
+}

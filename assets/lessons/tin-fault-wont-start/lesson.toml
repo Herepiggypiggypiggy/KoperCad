@@ -135,7 +135,7 @@ hints_nl = [
   "Welk apparaat heeft spanning op de ene pen en geen op de andere?",
   "Het overstroomrelais -F2: in op 95, niets uit op 96. Kies -F2.",
 ]
-expect = { predicted = true }
+expect = { predicted_right = true }
 pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
