@@ -26,6 +26,7 @@ mod import;
 mod io;
 mod logic;
 mod machine;
+mod panels;
 mod plc_pages;
 mod replace;
 mod report;
@@ -65,11 +66,11 @@ pub(in crate::app) struct Preview {
     pub board_safety: bool,
     /// Signals the PLC cabinet drawings will have (0 when none are made).
     pub plc_signals: usize,
+    /// What the open project already holds, when this is the first Generate into it.
+    pub into: Option<String>,
     /// Drawings Generate will draw again because their answers changed.
     pub redrawn: Vec<String>,
     pub notes: Vec<String>,
-    /// What the open project already holds, when this is the first Generate into it.
-    pub into: Option<String>,
 }
 
 pub(in crate::app) struct SiteBuilder {
@@ -367,6 +368,15 @@ impl NovoApp {
                 &plc_pages::hash_text(&signals),
             ));
         }
+        let panels = panels::plan(&win.site, &win.ratings);
+        for (id, p) in &panels {
+            want.push(Desired::new(
+                Owner::Instance(*id),
+                logic::PROJECT_KEY,
+                "machines",
+                &panels::hash_text(p),
+            ));
+        }
         let scope = logic::scope(&win.site);
         let Some(project) = self.backend.document().map(|d| d.project().clone()) else {
             return;
@@ -447,12 +457,12 @@ impl NovoApp {
                 )
             });
             win.preview = Some(Preview {
+                into,
                 board_feeders: if making_board { feeders.rows.len() } else { 0 },
                 board_safety: feeders.safety,
                 plc_signals: if making_plc { signals.groups.len() } else { 0 },
                 notes: [feeders.notes.clone(), signals.notes.clone(), kept].concat(),
                 redrawn: redrawn.into_iter().map(|(what, _)| what).collect(),
-                into,
                 counts: plan
                     .counts()
                     .into_iter()
@@ -466,7 +476,7 @@ impl NovoApp {
             return;
         }
         let accept = Accept::all(&plan);
-        let projects = match logic::build_projects(&win.site, &plan) {
+        let projects = match logic::build_projects(&win.site, &plan, &panels) {
             Ok(p) => p,
             Err(why) => {
                 win.notice = Some(why);

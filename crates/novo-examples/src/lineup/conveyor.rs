@@ -279,18 +279,18 @@ split the line or use the MCC kit for the supply"
 /// Control and 24 V supply current added to the motors, A (planning value).
 const CONTROL_A: f64 = 1.5;
 
-struct Incomer {
-    rated_a: f64,
-    article: &'static str,
-    description: &'static str,
-    size: (f64, f64, f64),
-    loss_w: f64,
-    supply_mm2: f64,
-    cable: &'static str,
-    cable_description: &'static str,
+pub(super) struct Incomer {
+    pub(super) rated_a: f64,
+    pub(super) article: &'static str,
+    pub(super) description: &'static str,
+    pub(super) size: (f64, f64, f64),
+    pub(super) loss_w: f64,
+    pub(super) supply_mm2: f64,
+    pub(super) cable: &'static str,
+    pub(super) cable_description: &'static str,
 }
 
-fn incomer_for(demand_a: f64) -> Option<Incomer> {
+pub(super) fn incomer_for(demand_a: f64) -> Option<Incomer> {
     const SWITCHES: &[Incomer] = &[
         Incomer {
             rated_a: 16.0,

@@ -18,6 +18,7 @@ pub mod conveyor;
 mod docs;
 mod field;
 mod import;
+mod machine_panel;
 mod plc;
 mod pump_station;
 mod rebalance;
@@ -36,6 +37,7 @@ pub use conveyor::{
 };
 pub use docs::{busbar_schedule, documents, kept_config};
 pub use import::feeder_rows_from_table;
+pub use machine_panel::{MachinePanel, MachineSignal, MachineSupply};
 pub use pump_station::{Control, PumpStation, PumpStationInput, PumpStationReport, pump_station};
 pub use rebalance::{Rebalanced, SECTION_FEEDERS, SectionLoad, rebalance};
 pub use rows::{

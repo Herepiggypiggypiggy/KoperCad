@@ -13,11 +13,7 @@ machine -P2 Water PLC core.plc in CR
 machine -P3 Line PLC core.plc in CR
 machine -ES1 E-stop core.e-stop in CR
 finding SAF-08 Info Plant emergency stop: no target PL or SIL recorded (take it from the risk assessment)
-finding SB-01 Warning Case packer: No schematics are drawn for this machine yet: Generate makes only a summary page for it.
-finding SB-01 Warning Filler: No schematics are drawn for this machine yet: Generate makes only a summary page for it.
 finding SB-01 Warning Filling MCC: No schematics are drawn for this machine yet: Generate makes only a summary page for it.
-finding SB-01 Warning Labeller: No schematics are drawn for this machine yet: Generate makes only a summary page for it.
-finding SB-01 Warning Palletiser: No schematics are drawn for this machine yet: Generate makes only a summary page for it.
 finding SB-01 Warning Water MCC: No schematics are drawn for this machine yet: Generate makes only a summary page for it.
 finding SITE-04 Info Case packer is a stand-in until the conveyor-kit add-on is installed
 finding SITE-04 Info Conveyor is a stand-in until the conveyor-kit add-on is installed
@@ -74,9 +70,9 @@ safety Plant emergency stop removes power from Intake pumps
 safety Plant emergency stop removes power from Labeller
 safety Plant emergency stop removes power from Palletiser
 safety Plant emergency stop removes power from Water treatment
-page -L1 Labeller (13 lines)
-page -CP1 Case packer (13 lines)
-page -P1 Palletiser (12 lines)
+page -L1 Labeller (10 lines)
+page -CP1 Case packer (10 lines)
+page -P1 Palletiser (9 lines)
 page -L2 Water MCC (10 lines)
 page -L3 Filling MCC (11 lines)
 page -B3 Main board (13 lines)
@@ -85,6 +81,6 @@ page -P3 Line PLC (15 lines)
 page -ES1 E-stop (6 lines)
 page -B1 Intake pumps (9 lines)
 page -U1 Water treatment (11 lines)
-page -FW1 Filler (13 lines)
+page -FW1 Filler (10 lines)
 page -B2 Conveyor (10 lines)
 page Site Example (51 lines)

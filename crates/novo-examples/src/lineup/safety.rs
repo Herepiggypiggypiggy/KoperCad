@@ -7,8 +7,14 @@
 use super::{Draft, Part, cat};
 
 pub(super) fn safety_area(s: &mut Draft, area: u8, title: &str) {
+    safety_area_keyed(s, area, title, "");
+}
+
+/// [`safety_area`] whose potential names carry `key`, so that the same area number in two
+/// drawing sets of one project stays two circuits.
+pub(super) fn safety_area_keyed(s: &mut Draft, area: u8, title: &str, key: &str) {
     let a = usize::from(area);
-    let pot = format!("AREA{a}.24V");
+    let pot = format!("AREA{a}{key}.24V");
     let page = s.page(&format!("Safety relay: {title}"));
     let page = page.as_str();
     let k = format!("K{a}");
@@ -64,7 +70,7 @@ pub(super) fn safety_area(s: &mut Draft, area: u8, title: &str) {
     // terminals; their field side carries a signal potential of its own, like the PLC bus terminals.
     let strip = s.strip(1);
     for (i, (pin, side)) in [("41", "A"), ("42", "B")].iter().enumerate() {
-        let sp = format!("STOP{a}.{side}");
+        let sp = format!("STOP{a}{key}.{side}");
         s.potential(&sp, "signal");
         let x = 104.0 + 8.0 * i as f64;
         let tt = s.term(page, &strip, &format!("{a}{side}"), (x, 148.0), false);

@@ -9,6 +9,7 @@ use novo_core::{
     AnyId, DeviceTag, Document, Page, PageId, Point, Result as CoreResult, TextContent,
     TextPlacement, Tx, Value,
 };
+use novo_examples::lineup::MachinePanel;
 use novo_site::interface::ModuleDescriptor;
 use novo_site::model::regen::{Action, Desired, Generator, Owner, Plan};
 use novo_site::model::{
@@ -21,6 +22,7 @@ use novo_site::standin::{catalog::core_descriptors, site_model::snapshot_of};
 use novo_workflow::append::append_project;
 
 use super::machine;
+use super::panels;
 use super::replace;
 
 /// One machine type the palette offers.
@@ -274,7 +276,7 @@ pub(in crate::app) fn port_spots(inst: &Instance) -> Vec<(String, PortKind, (f64
 /// descriptor names no generator, or names one the builder runs).
 pub(in crate::app) fn generator_note(inst: &Instance) -> Option<String> {
     let g = inst.wizard.get("generator")?;
-    if machine::draws(inst) {
+    if machine::draws(inst) || panels::draws_panel(g) {
         return None;
     }
     if machine::runnable(g) {
@@ -573,6 +575,7 @@ pub(in crate::app) struct PageGen {
 pub(in crate::app) fn build_projects(
     site: &Site,
     plan: &Plan,
+    panels: &BTreeMap<InstanceId, MachinePanel>,
 ) -> Result<BTreeMap<InstanceId, (Document, DeviceTag)>, String> {
     let mut out = BTreeMap::new();
     for e in &plan.entries {
@@ -587,7 +590,11 @@ pub(in crate::app) fn build_projects(
         let Some(g) = inst.wizard.get("generator") else {
             continue;
         };
-        let doc = machine::build(g, &inst.wizard).map_err(|why| format!("{}: {why}", inst.name))?;
+        let built = match panels.get(&id) {
+            Some(p) => panels::build(p),
+            None => machine::build(g, &inst.wizard),
+        };
+        let doc = built.map_err(|why| format!("{}: {why}", inst.name))?;
         out.insert(id, (doc, machine::structure(site, inst)));
     }
     Ok(out)
