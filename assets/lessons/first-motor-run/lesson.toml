@@ -135,7 +135,7 @@ how_nl = [
   "Toont de kaart **-Q1** niet, scroll dan de kaart, of druk op {key:view.fit} en klik op de ronde stip op **-Q1** in de tekening.",
   "Kijk naar de motor, de spoel **-K1** en de lamp **-H1**.",
 ]
-expect = { all = [ { not = { lit = "-M1:U1" } }, { not = { coil_on = "-K1" } } ] }
+expect = { all = [ { not = { pole_closed = "-Q1" } }, { not = { lit = "-M1:U1" } }, { not = { coil_on = "-K1" } } ] }
 solve = [ { command = "view.fit" }, { live_pole = { device = "-Q1" } } ]
 hints = ["The button beside -Q1 on the card; click it once, do not hold."]
 hints_nl = ["De knop naast -Q1 op de kaart; klik één keer, houd niet vast."]

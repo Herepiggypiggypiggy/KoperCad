@@ -100,10 +100,10 @@ text_nl = """
 De nieuwe tag staat op elke pagina waar de motor getekend is.
 """
 how = [
-  "Press {key:edit.rename}, type **-M10** and press Enter.",
+  "Press {key:edit.rename}. The box already holds the old tag: press {key:edit.select_all}, type **-M10** and press Enter.",
 ]
 how_nl = [
-  "Druk op {key:edit.rename}, typ **-M10** en druk op Enter.",
+  "Druk op {key:edit.rename}. Het vak bevat de oude tag al: druk op {key:edit.select_all}, typ **-M10** en druk op Enter.",
 ]
 point = { at = { device = "-M1" } }
 hints = ["With the motor selected, the rename box opens on the key in the How list."]

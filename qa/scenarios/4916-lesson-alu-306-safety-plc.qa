@@ -18,6 +18,8 @@ wait 12
 note step 2 safe-io
 expect "Safe channels are marked"
 shot 02-safe-io-card
+click_text "It is unsafe: its fault can go unseen" Button
+wait 8
 wait 12
 shot 02-safe-io-after
 check_layout
@@ -63,6 +65,8 @@ wait 12
 note step 6 change
 expect "A change is a validation"
 shot 06-change-card
+click_text "Every function it touches is retested" Button
+wait 8
 wait 12
 shot 06-change-after
 check_layout

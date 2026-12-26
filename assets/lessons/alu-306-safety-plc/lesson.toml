@@ -39,6 +39,19 @@ A safe input reads two channels or one with its own test pulse, and a safe outpu
 text_nl = """
 Een veilige ingang leest twee kanalen of een met een eigen testpuls en een veilige uitgang schakelt zichzelf uit als zijn test faalt. De I/O-lijst moet tonen welke kanalen veilig zijn, zodat niemand een standaardsensor op een veilige ingang zet en denkt dat het veilig is.
 """
+how = ["Pick the answer you think is right. The card says why afterwards."]
+how_nl = ["Kies het antwoord dat volgens jou klopt. Daarna zegt de kaart waarom."]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["It is fine, since a sensor stays a sensor", "It is unsafe: its fault can go unseen", "The standard PLC takes over the safety job"]
+options_nl = ["Het mag: een sensor is een sensor", "Het is niet veilig: een fout erin kan ongezien blijven", "De standaard PLC neemt de veiligheid over"]
+answer = 1
+why = "A safe input only protects what it can test. A single sensor with no test can fail closed and nothing notices."
+why_nl = "Een veilige ingang beschermt alleen wat hij kan testen. Een enkele sensor zonder test kan gesloten blijven hangen en niets merkt het."
+wrong = ["The sensor still switches, but a safe input counts on finding its faults, and nothing tests this one.", "", "The standard PLC has no part in the safety function and does not check the sensor for it."]
+wrong_nl = ["De sensor schakelt nog wel, maar een veilige ingang rekent erop dat fouten gevonden worden, en niets test deze.", "", "De standaard PLC hoort niet bij de veiligheidsfunctie en controleert de sensor daar niet voor."]
 
 [[step]]
 id = "overview"
@@ -101,14 +114,25 @@ Changing the safety program means a new check of the logic, a new test of every 
 text_nl = """
 Het veiligheidsprogramma wijzigen betekent een nieuwe controle van de logica, een nieuwe test van elke functie die het raakt, een nieuwe handtekening van het programma en een bewijs wie het goedkeurde. Houd het veiligheidsprogramma daarom klein.
 """
+how = ["Pick the answer you think is right. The card says why afterwards."]
+how_nl = ["Kies het antwoord dat volgens jou klopt. Daarna zegt de kaart waarom."]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["Only the changed line of logic is tested", "Nothing at all, if the change is very small", "Every function it touches is retested"]
+options_nl = ["Alleen de gewijzigde regel wordt getest", "Niets, als het een kleine wijziging is", "Elke functie die het raakt wordt opnieuw getest"]
+answer = 2
+why = "The check follows the effect of the change, not its size, and ends with a new program signature and an approval."
+why_nl = "De controle volgt het effect van de wijziging, niet de omvang, en eindigt met een nieuwe programmahandtekening en een goedkeuring."
 
 [[step]]
 id = "done"
 title = "A split you can defend"
 title_nl = "Een scheiding die je kunt verdedigen"
 text = """
-You can say what the safety controller does that the standard PLC does not, why safe channels are marked, and why a change costs a validation. The program has no safety program editor or signature yet: those stay in the maker's engineering tool.
+You can say what the safety controller does that the standard PLC does not, why safe channels are marked, and why a change costs a validation. The PLC kit add-on holds fail-safe cards, such as the Siemens F-DI and F-DQ modules. The program has no safety program editor or signature yet: those stay in the maker's engineering tool.
 """
 text_nl = """
-Je kunt zeggen wat de veiligheidsbesturing doet wat de standaard PLC niet doet, waarom veilige kanalen gemarkeerd zijn en waarom een wijziging een validatie kost. Het programma heeft nog geen editor of handtekening voor het veiligheidsprogramma: die blijven in de tool van de fabrikant.
+Je kunt zeggen wat de veiligheidsbesturing doet wat de standaard PLC niet doet, waarom veilige kanalen gemarkeerd zijn en waarom een wijziging een validatie kost. De PLC-kit-uitbreiding bevat veiligheidskaarten, zoals de F-DI- en F-DQ-modules van Siemens. Het programma heeft nog geen editor of handtekening voor het veiligheidsprogramma: die blijven in de tool van de fabrikant.
 """
