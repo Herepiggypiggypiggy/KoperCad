@@ -196,6 +196,18 @@ pub(super) struct OutlineState {
 }
 
 impl OutlineState {
+    /// Another project: its revision and page count can match the old one's,
+    /// so rows kept by them would list pages that are not there and the Pages
+    /// column said "No pages yet" under an open page (PC2-115).
+    pub(super) fn forget_project(&mut self) {
+        self.cache = None;
+        self.rows_cache = None;
+        self.net_wires = None;
+        self.net_cables = None;
+        self.rows.clear();
+        self.picked.clear();
+    }
+
     pub(super) fn new() -> Self {
         Self {
             collapsed: BTreeSet::new(),
@@ -3487,4 +3499,23 @@ fn pick_or_none<T: Clone + PartialEq>(
 #[cfg(test)]
 mod tests {
     mod outline;
+}
+
+#[cfg(test)]
+mod replaced_project_tests {
+    use crate::app::gate1_tests::Drive;
+
+    /// PC2-115: rows kept from the project before must not be read for the next one.
+    #[test]
+    fn another_project_starts_without_the_old_page_rows() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, crate::actions::Action::NewProject);
+        d.frame();
+        d.app.page_rows();
+        assert!(d.app.ol.rows_cache.is_some());
+        d.app.document_replaced();
+        assert!(d.app.ol.rows_cache.is_none() && d.app.ol.rows.is_empty());
+    }
 }

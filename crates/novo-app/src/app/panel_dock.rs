@@ -478,15 +478,16 @@ fn register(ctx: &egui::Context, slot: Slot, name: &str) {
 const LONG_REPORTS: &[&str] = &["window:Standards check", "window:Design review"];
 
 /// Under a docked lesson card there is room for one long report or for the other panes, not
-/// both: a report that docks there folds the panes docked before it (the Live card, the
-/// Inspector, other windows). Their headers stay, so one click opens them again (lesson walk
+/// both: a report that docks there folds the panes docked before it (the Live, Defects and
+/// Measure cards, the Inspector, other windows). Their headers stay, so one click opens them again (lesson walk
 /// RW-24: a standards report a few lines high).
 fn make_room_under_lesson(ctx: &egui::Context, slot: Slot, name: &str) {
     if !LONG_REPORTS.contains(&name) || slot_of(ctx, "lesson_card") != Some(slot) {
         return;
     }
     for older in shown_before(ctx, slot) {
-        if older.starts_with("window:") || older == "inspector" || older == "live_card" {
+        let card = ["inspector", "live_card", "defects_card", "measure_card"];
+        if older.starts_with("window:") || card.contains(&older.as_str()) {
             set_folded(ctx, &older, true);
         }
     }

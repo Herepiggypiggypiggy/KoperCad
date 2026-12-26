@@ -411,6 +411,11 @@ fn body(ui: &mut egui::Ui, win: &mut RiskWindow, funcs: &[SafetyFunction], act: 
         let (before, after) = win.a.worst();
         let n = win.a.hazards.len();
         ui.label(format!("{n} {}", if n == 1 { "hazard" } else { "hazards" }));
+        // With no hazard yet there is no worst one to colour (PC2-160).
+        if n == 0 {
+            ui.label("(estimate)");
+            return;
+        }
         ui.label("worst before");
         ui.colored_label(level_color(before), before.label());
         ui.label("after");

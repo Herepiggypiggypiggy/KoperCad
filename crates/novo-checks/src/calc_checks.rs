@@ -545,7 +545,9 @@ fn breaking_capacity(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>
 
 /// Wires that end on a protective device or lie on its load side (the
 /// even-numbered connection points, IEC 60445), through terminals and cable
-/// cores up to the next device.
+/// cores up to the next device. Used to choose sizes and ratings when
+/// planning; judging walks further, see
+/// [`circuit_walk`](crate::circuit_walk).
 pub(crate) fn protected_wires(
     project: &Project,
     netlist: &Netlist,
@@ -578,12 +580,9 @@ fn protected_wires_checks(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Pro
         if !done.insert(device) {
             continue;
         }
-        let wires: BTreeSet<WireId> = cx
-            .by_device
-            .get(&device)
-            .into_iter()
-            .flatten()
-            .flat_map(|s| protected_wires(project, netlist, s))
+        let wires: BTreeSet<WireId> = device_conductors(cx, netlist, device)
+            .iter()
+            .map(|c| c.wire)
             .collect();
         let tag = project
             .device(device)
@@ -708,30 +707,37 @@ fn cable_rating(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             .device(device)
             .map(|d| d.tag.to_string())
             .unwrap_or_default();
-        let wires: BTreeSet<WireId> = cx
-            .by_device
-            .get(&device)
-            .into_iter()
-            .flatten()
-            .flat_map(|s| protected_wires(project, netlist, s))
-            .collect();
-        for wire in wires.iter().filter_map(|id| project.wire(*id)) {
+        for conductor in device_conductors(cx, netlist, device) {
+            let Some(wire) = project.wire(conductor.wire) else {
+                continue;
+            };
             let Some(section) = wire_section(project, wire) else {
                 continue;
             };
-            let Some(method) = installation_method_text(project, wire)
-                .as_deref()
-                .and_then(Method::parse)
-            else {
+            // Neutral, earth and the like carry no load of their own.
+            let potential = netlist
+                .net_of_wire(wire)
+                .and_then(|n| netlist.net(n).potential())
+                .and_then(|p| project.potential(p));
+            if potential.is_some_and(|p| {
+                p.voltage.is_some_and(|v| v > 0.0)
+                    && !matches!(
+                        p.kind,
+                        PotentialKind::Line | PotentialKind::DcPositive | PotentialKind::Signal
+                    )
+            }) {
                 continue;
-            };
-            let loaded = match wire_loaded(project, netlist, &feeds, wire) {
-                Some(l) => l,
-                None => continue,
-            };
-            let circuit = Circuit {
-                design_current: number(&wire.properties, LOAD_CURRENT_A).unwrap_or(0.0),
-                device_rating: rated,
+            }
+            // A net without a potential is read the kindest way, so that only
+            // a certain failure is reported.
+            let loaded = wire_loaded(project, netlist, &feeds, wire).unwrap_or(Loaded::Two);
+            let stated_method = installation_method_text(project, wire)
+                .as_deref()
+                .and_then(Method::parse);
+            let limit = rated * conductor.share;
+            let circuit = |method| Circuit {
+                design_current: conductor.load_a.unwrap_or(0.0),
+                device_rating: conductor.relay_setting_a.map_or(limit, |r| r.min(limit)),
                 section_mm2: section,
                 insulation: wire_insulation(project, wire),
                 method,
@@ -741,15 +747,77 @@ fn cable_rating(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                     .filter(|n| *n >= 1.0)
                     .map_or(1, |n| n as u32),
             };
-            for finding in check_overload(&circuit) {
+            let smallest = crate::calc::tables::TableSet::builtin().sections()[0];
+            let mut suffix = "";
+            // Below the table: a certain failure is one the smallest listed
+            // section would give too, anything else is not checked.
+            let findings = if section < smallest {
+                let mut bound = circuit(stated_method.unwrap_or(Method::C));
+                bound.section_mm2 = smallest;
+                let certain = !check_overload(&bound).is_empty();
+                let message = format!(
+                    "the {} mm² wire is thinner than the rating table goes ({} mm²): {}",
+                    crate::calc::num(section),
+                    crate::calc::num(smallest),
+                    if certain {
+                        "it is too thin for this device"
+                    } else {
+                        "its rating is not checked"
+                    }
+                );
+                if certain {
+                    vec![Finding::error(Rule::CableRating, message)]
+                } else if conductor.feeds_motor {
+                    vec![Finding::warning(Rule::CableRating, message)]
+                } else {
+                    Vec::new()
+                }
+            } else {
+                if stated_method.is_none() {
+                    suffix = " (even in the best installation method)";
+                }
+                // Without a stated method the best one is taken: what fails there
+                // fails anywhere.
+                let findings = match stated_method {
+                    Some(m) => check_overload(&circuit(m)),
+                    None => Method::ALL
+                        .iter()
+                        .map(|&m| check_overload(&circuit(m)))
+                        .min_by_key(Vec::len)
+                        .unwrap_or_default(),
+                };
+                // Behind a relay with no setting the overload protection is not
+                // known.
+                if conductor.relay_unset {
+                    Vec::new()
+                } else {
+                    findings
+                }
+            };
+            for finding in findings {
                 let mut finding = finding;
-                finding.message = format!("{tag}: {}", finding.message);
+                finding.message = format!("{tag}: {}{suffix}", finding.message);
                 let mut at = marks(cx, device);
                 at.push(AnyId::Wire(wire.id));
                 out.push(problem(ProblemKind::CableRating, finding, at));
             }
         }
     }
+}
+
+fn device_conductors(
+    cx: &Context<'_>,
+    netlist: &Netlist,
+    device: DeviceId,
+) -> Vec<crate::circuit_walk::Conductor> {
+    let symbols: Vec<&SymbolInstance> = cx
+        .by_device
+        .get(&device)
+        .into_iter()
+        .flatten()
+        .copied()
+        .collect();
+    crate::circuit_walk::conductors(cx.project, netlist, cx.pieces(netlist), device, &symbols)
 }
 
 /// The installation method a wire states: `install_method`, or the

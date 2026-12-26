@@ -131,8 +131,12 @@ fn no_shipped_example_restarts_a_motor_by_itself() {
 /// These examples have an emergency stop or a moving part people stand at, so they also ignore a start button that is kept pressed
 /// or has a stuck contact: the motor waits until the button has been let go and pressed again. The
 /// other examples are plain start/stop circuits.
-const KEPT_PRESSED_IS_NO_START: &[&str] =
-    &["pump-station", "estop-machine", "hoist-basic", "roller-door"];
+const KEPT_PRESSED_IS_NO_START: &[&str] = &[
+    "pump-station",
+    "estop-machine",
+    "hoist-basic",
+    "roller-door",
+];
 
 #[test]
 fn a_start_button_kept_pressed_or_stuck_starts_nothing_again() {

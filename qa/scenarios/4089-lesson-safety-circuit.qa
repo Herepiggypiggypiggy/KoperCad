@@ -51,13 +51,14 @@ wait 6
 wait 12
 shot 04-fault-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 outputs
 expect "Outputs in series"
 shot 05-outputs-card
 wait 12
 shot 05-outputs-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 6 level
@@ -72,13 +73,14 @@ wait 6
 wait 12
 shot 06-level-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 done-reading
 expect "Safety functions read"
 shot 07-done-reading-card
 wait 12
 shot 07-done-reading-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

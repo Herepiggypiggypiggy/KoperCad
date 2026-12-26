@@ -159,7 +159,11 @@ fn the_conveyor_and_fan_cabinets_need_more_than_one_plate_together() {
             (rec.required_plate_area / 100.0).round(),
         )
     };
-    for l in ["+CAB1","+CAB2","+CAB3","+CAB4","+CAB5","+CAB6","+CAB7"] { eprintln!("PLATE {l} {:?}", plate_and_need(l)); } //TMP
+    for l in [
+        "+CAB1", "+CAB2", "+CAB3", "+CAB4", "+CAB5", "+CAB6", "+CAB7",
+    ] {
+        eprintln!("PLATE {l} {:?}", plate_and_need(l));
+    } //TMP
     let (plate_five, five) = plate_and_need("+CAB5");
     let (plate_six, six) = plate_and_need("+CAB6");
     assert_eq!(plate_five, (450.0, 550.0));

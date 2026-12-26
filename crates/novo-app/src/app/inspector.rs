@@ -274,6 +274,8 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "selectivity_pairs"
         | "backup_pairs"
         | "trip_unit"
+        | "ac3_current_a"
+        | "flc_a"
             if signal =>
         {
             false
@@ -351,18 +353,10 @@ fn visible_inputs<'a>(
         .collect()
 }
 
-/// The grey text of an empty input row. A typical entry is marked "e.g." so
-/// it is not read as the device's value (audit C-49: "25" beside a 9 A
-/// contactor looked like a stored AC-3 current).
-fn input_hint(key: &str, typical: &str) -> String {
-    if matches!(
-        key,
-        "trip_curve" | "vector_group" | "rcd_type" | "rcd_selective"
-    ) {
-        typical.to_owned()
-    } else {
-        format!("e.g. {typical}")
-    }
+/// The faded text in an empty box. Always "e.g.": a bare `C` or `Dyn11` looked
+/// like a value that was already filled in.
+fn input_hint(typical: &str) -> String {
+    format!("e.g. {typical}")
 }
 
 /// Reads an entry for a calculation input: empty clears it, `trip_curve`
@@ -501,7 +495,7 @@ pub(super) struct Relation {
 /// The inspector's fields while they are edited.
 #[derive(Debug, Default)]
 pub(super) struct InspectorState {
-    device: Option<DeviceId>,
+    pub(super) device: Option<DeviceId>,
     tag: String,
     description: String,
     delay: String,
@@ -514,6 +508,9 @@ pub(super) struct InspectorState {
     pub(super) pinned: bool,
     /// What placing left selected, until it is clicked or the selection moves on.
     just_placed: Vec<AnyId>,
+    /// The device a click in the live view switched: it stays selected without the card
+    /// opening over the Live card and moving the view (PW-B-021).
+    pub(super) live_switched: Option<novo_core::SymbolId>,
     /// The Part row's search list.
     picker: PartPicker,
     /// What was shown last, drawn while the panel slides away.
@@ -771,10 +768,22 @@ impl NovoApp {
             && selection
                 .iter()
                 .any(|id| !matches!(id, AnyId::Wire(_) | AnyId::Junction(_)));
+        // A click on the sheet or another selection shows the card again.
+        if let Some(switched) = self.wb.inspector.live_switched
+            && (!self.wb.live.on
+                || selection != [AnyId::Symbol(switched)]
+                || ctx.input(|i| {
+                    i.pointer.primary_pressed()
+                        && i.pointer.interact_pos().is_some_and(|p| canvas.contains(p))
+                }))
+        {
+            self.wb.inspector.live_switched = None;
+        }
+        let switched = self.wb.inspector.live_switched.is_some() && !self.wb.inspector.pinned;
         let device = self
             .backend
             .document()
-            .filter(|_| !placing && !quiet && !mixed)
+            .filter(|_| !placing && !quiet && !mixed && !switched)
             .and_then(|doc| selected_device(doc.project(), &selection));
         // An edit not yet committed (the field still has the cursor) is kept
         // when the selection moves off the device, or clears.
@@ -797,9 +806,11 @@ impl NovoApp {
             None if self.wb.inspector.pinned => [0.0, card],
             None => [0.0, 0.0],
         };
-        // Split, the card is docked beside the panes or belongs to none of them:
-        // no pane gives up room for it (a narrow one would shrink to a stamp).
-        let room = if self.split.active() {
+        // Docked, the card takes its own column; split, it is beside the panes or
+        // belongs to none of them (a narrow pane would shrink to a stamp). Either
+        // way the drawing gives up no room for it, so a click does not rezoom it
+        // under the pointer (PC2-68).
+        let room = if self.split.active() || super::panel::stands_docked(ctx, "inspector") {
             [0.0, 0.0]
         } else {
             room
@@ -879,6 +890,7 @@ impl NovoApp {
         self.wb.inspector = InspectorState {
             pinned,
             just_placed: std::mem::take(&mut self.wb.inspector.just_placed),
+            live_switched: self.wb.inspector.live_switched,
             ..InspectorState::default()
         };
         if pinned {
@@ -2346,7 +2358,7 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
                     let field = ui.add(
                         egui::TextEdit::singleline(&mut text)
                             .id(id)
-                            .hint_text(input_hint(key, hint))
+                            .hint_text(input_hint(hint))
                             .desired_width(f32::INFINITY),
                     );
                     let anchor = match *key {
@@ -2640,6 +2652,7 @@ mod tests {
         assert!(input_applies("rated_current_a", "S", false));
         assert!(input_applies("rated_current_a", "H", false));
         assert!(input_applies("power_w", "H", false));
+        assert!(!input_applies("ac3_current_a", "H", false) && !input_applies("flc_a", "H", false));
         for code in ["K", "KM", "QF", "M"] {
             assert!(input_applies("rated_current_a", code, false));
             assert!(input_applies("ac3_current_a", code, false));

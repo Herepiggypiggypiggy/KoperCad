@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Margin against availability: the hottest day (kop405-margin-vs-availability)
 @area Learn
+@auto_next
 # Started from the generator (kopercad-cli lesson qa kop405-margin-vs-availability), now hand-edited: step 5 adds the starter sizes and the two typing steps type the hottest day. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
