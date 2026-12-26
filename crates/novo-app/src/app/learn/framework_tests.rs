@@ -93,6 +93,37 @@ fn an_old_refusal_leaves_when_the_next_lesson_starts() {
     assert!(!shown, "the old refusal is still on screen");
 }
 
+/// B7-18: the refusal was about the project it was made in.
+#[test]
+fn an_old_refusal_does_not_follow_into_another_project() {
+    let (dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    let shown = |d: &Drive| {
+        d.app
+            .messages()
+            .iter()
+            .any(|m| !m.dismissed && m.text.contains("Could not rename"))
+    };
+    let other = dir.path().join("other.kopercad");
+    d.app.new_project();
+    assert!(d.app.save_to(&other));
+    d.app.new_project();
+    d.frame();
+    for open_another in [true, false] {
+        d.app
+            .message(crate::app::Level::Error, "Could not rename: already used");
+        assert!(shown(&d));
+        if open_another {
+            d.app.open_path(&other);
+        } else {
+            d.app.new_project();
+        }
+        d.app.answer_save_changes(&ctx, Some(false));
+        d.frame();
+        assert!(!shown(&d), "open_another: {open_another}");
+    }
+}
+
 #[test]
 fn a_lesson_opens_its_own_project_marked_saved() {
     let (_dir, mut d) = drive();
@@ -2114,5 +2145,61 @@ fn anchor_signal_and_label_lists_are_sorted() {
                 pair[0]
             );
         }
+    }
+}
+
+/// "Do it for me" leaves the app as the learner would: the steps that put a
+/// part on the pointer still have it there, and the next click places it.
+#[test]
+fn do_it_for_me_leaves_the_part_on_the_pointer() {
+    for (lesson, step) in [
+        ("first-parts", "name-breaker"),
+        ("first-supply", "feed-by-name"),
+        ("interruption-points", "pick-second"),
+        ("placing-parts", "type-mcb"),
+        ("potentials", "feed-from-wheel"),
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.learn.reload();
+        d.app.learn.use_progress_file(dir.path().join("learn.json"));
+        d.app.start_lesson(lesson);
+        d.frame();
+        d.frame();
+        let ctx = d.ctx.clone();
+        let open = |d: &Drive| {
+            d.app
+                .learn
+                .run
+                .as_ref()
+                .and_then(|r| r.step())
+                .map(|s| s.id.clone())
+                .unwrap_or_default()
+        };
+        for _ in 0..12 {
+            if open(&d) == step {
+                break;
+            }
+            d.app.learn_skip(&ctx);
+            d.frame();
+        }
+        assert_eq!(open(&d), step, "{lesson}");
+        d.app.learn_skip(&ctx);
+        d.frame();
+        d.frame();
+        let armed = d
+            .app
+            .canvas
+            .schematic()
+            .is_some_and(|view| matches!(view.editor.tool(), novo_editor::Tool::Place(_)));
+        assert!(armed, "{lesson}: nothing on the pointer after step {step}");
+        let before = d.doc().project().symbols().count();
+        d.click(novo_core::Point::new(300.0, 200.0));
+        d.frame();
+        assert_eq!(
+            d.doc().project().symbols().count(),
+            before + 1,
+            "{lesson}: the next click places the part"
+        );
     }
 }

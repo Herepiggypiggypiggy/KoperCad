@@ -105,6 +105,13 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("draw.text", at("Draw")),
     ("draw.floor_plan", at("Draw")),
     ("edit.snap_to_grid", at("Draw")),
+    // What moves drawn parts about as a whole: the Draw menu itself is full.
+    ("edit.move_to_page", under("Draw", "Arrange")),
+    ("draw.tidy_page", under("Draw", "Arrange")),
+    ("edit.arrange", under("Draw", "Arrange")),
+    ("draw.shape", under("Draw", "Arrange")),
+    ("wires.autopilot", under("Draw", "Arrange")),
+    ("edit.swap_symbol", under("Draw", "Arrange")),
     ("net.select", under("Edit", "Net")),
     ("net.trace", under("Edit", "Net")),
     ("plc.add_card", at("Draw")),
@@ -542,6 +549,7 @@ const BLOCKS: &[(&str, &[&[&str]])] = &[
             &["edit.cut", "edit.copy", "edit.paste"],
             &["edit.duplicate", "edit.select_all", "edit.delete"],
             &["edit.rename", "edit.rotate", "edit.mirror"],
+            &["edit.find_replace"],
         ],
     ),
     (
@@ -974,6 +982,8 @@ mod tests {
             // no rail or panel holds it.
             // 24: "Backups" sits in File > Open, next to Recover.
             ("File", 24),
+            // 19: "Find and replace" is looked for in the Edit menu of every program; no rail or
+            // panel holds it. "Autopilot", which is on the rail, went to Draw > Arrange for it.
             ("Edit", 19),
             // 14: "Snap to grid" repairs symbols that sit off the grid (#2440); it sits next
             // to Tidy, and no rail or panel holds it.
@@ -982,8 +992,17 @@ mod tests {
             // undiscoverable (PRT-G-02); no rail or panel holds it.
             // 15: "Floor plan" (installation plan pages) needs a menu row; it opens its own
             // panel, and no rail holds it.
-            ("Draw", 15),
-            ("View", 53),
+            // 16: "Move to page" is in the Arrange submenu; it works on what is drawn, and no
+            // rail or panel holds it. The rows below stand beside it for the same reason.
+            // 17: "Tidy page".
+            // 19: "Line up selection", and "Autopilot", which came from the Edit menu.
+            // 20: "Draw frame or line".
+            // 21: "Swap symbol".
+            ("Draw", 21),
+            // 54: "Touch layout" is the View entry workspaces.md section 5.3b
+            // asks for; no rail holds it and a tablet user cannot type a
+            // palette query before it is on.
+            ("View", 54),
             // 12: "Risk assessment" (hazard register) sits beside Safety functions; no rail or
             // panel holds it.
             ("Check", 12),
@@ -1019,7 +1038,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 184, "the menus hold {total} rows");
+        assert!(total <= 191, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File

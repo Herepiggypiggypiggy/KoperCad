@@ -32,7 +32,8 @@ CommandInfo { id: "file.example_hall", label: "Open example: production hall MCC
 CommandInfo { id: "file.new_pump", label: "New pump station template", group: "Project", keywords: ["pump", "pump station", "template", "new project", "water", "cover", "front matter", "structure", "feeder"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.new_mcc", label: "New motor control centre template", group: "Project", keywords: ["mcc", "motor control centre", "motor control center", "template", "new project", "cover", "front matter", "structure", "feeder", "starter"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.practice", label: "Try the fast keys", group: "Project", keywords: ["practice", "tutorial", "learn"], verbs: [], arguments: [], needs: Nothing }
-CommandInfo { id: "project.languages", label: "Report languages", group: "Project", keywords: ["language", "translate", "dutch", "nederlands", "pdf language", "translation"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "project.languages", label: "Report languages", group: "Project", keywords: ["language", "translate", "dutch", "nederlands", "pdf language", "translate drawing", "translation"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "project.title_block", label: "Title block...", group: "Project", keywords: ["title block", "sheet template", "drawing frame", "company name", "customer"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "file.save", label: "Save", group: "Project", keywords: [], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "file.save_as", label: "Save as", group: "Project", keywords: ["copy"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "file.close", label: "Close project", group: "Project", keywords: [], verbs: [], arguments: [], needs: Project }
@@ -71,6 +72,7 @@ CommandInfo { id: "revision.unlock_page", label: "Unlock page", group: "Project"
 CommandInfo { id: "revision.restore_page", label: "Restore page to revision", group: "Project", keywords: ["go back", "undo to revision", "revert page", "old version"], verbs: ["restore"], arguments: [], needs: Project }
 CommandInfo { id: "file.quit", label: "Quit", group: "Project", keywords: ["exit"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "help.about", label: "About", group: "Project", keywords: ["version", "credits", "kopervonk"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "file.import_pages", label: "Insert pages from another project", group: "Project", keywords: ["copy pages", "reuse", "merge projects", "import pages"], verbs: ["insert pages", "import pages"], arguments: [], needs: Project }
 CommandInfo { id: "file.import_dxf_background", label: "Import DXF as background", group: "Project", keywords: ["underlay", "drawing", "dwg", "reference"], verbs: ["import dxf"], arguments: [], needs: Page }
 CommandInfo { id: "file.import_dwg", label: "Import DWG as background", group: "Project", keywords: ["autocad", "converter", "libredwg", "oda"], verbs: ["import dwg"], arguments: [], needs: Page }
 CommandInfo { id: "file.eplan_export_script", label: "Get the EPLAN export script", group: "Project", keywords: ["eplan", "export", "pxf", "epj", "migrate", "bridge", "script"], verbs: ["get eplan script"], arguments: [], needs: Nothing }
@@ -94,6 +96,7 @@ CommandInfo { id: "tool.connect", label: "Connect", group: "Draw", keywords: ["w
 CommandInfo { id: "wire.mode", label: "Wiring mode", group: "Draw", keywords: ["mode", "corners", "lines", "eplan", "autocad", "draw", "wire", "route"], verbs: ["wiring mode"], arguments: ["corners", "lines"], needs: Nothing }
 CommandInfo { id: "tool.cable", label: "Cable", group: "Draw", keywords: ["cable", "cores", "bundle"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "draw.text", label: "Add text", group: "Draw", keywords: ["note", "annotation", "comment"], verbs: [], arguments: [], needs: Page }
+CommandInfo { id: "draw.shape", label: "Draw frame or line", group: "Draw", keywords: ["rectangle", "box", "border", "arrow", "ellipse", "circle", "outline"], verbs: ["shape", "frame"], arguments: ["frame", "line", "arrow", "ellipse"], needs: Page }
 CommandInfo { id: "cable.rename", label: "Rename cable", group: "Draw", keywords: ["cable tag", "-W1"], verbs: ["rename cable"], arguments: [], needs: Project }
 CommandInfo { id: "cable.delete", label: "Delete cable", group: "Draw", keywords: ["remove cable", "cores"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "cable.retype", label: "Change cable type", group: "Draw", keywords: ["cores", "4G1.5", "shielded", "section"], verbs: ["cable type"], arguments: [], needs: Project }
@@ -111,14 +114,20 @@ CommandInfo { id: "proposal.accept_all", label: "Accept all proposals", group: "
 CommandInfo { id: "proposal.next", label: "Next proposal", group: "Draw", keywords: [], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "place.list", label: "Place devices from a pasted list...", group: "Draw", keywords: ["paste list", "parts list", "bill of materials in", "from excel", "place many", "bulk place"], verbs: ["place list", "paste list"], arguments: [], needs: Page }
 CommandInfo { id: "draw.tidy", label: "Tidy routes", group: "Draw", keywords: ["reroute"], verbs: ["tidy"], arguments: [], needs: Selection }
+CommandInfo { id: "draw.tidy_page", label: "Tidy page...", group: "Draw", keywords: ["straighten", "line up", "align", "even spacing", "clean up drawing"], verbs: ["tidy page"], arguments: [], needs: Page }
+CommandInfo { id: "edit.move_to_page", label: "Move to page...", group: "Draw", keywords: ["move circuit", "to another page", "split page", "interruption"], verbs: ["move to page"], arguments: [], needs: Selection }
 CommandInfo { id: "edit.undo", label: "Undo", group: "Edit", keywords: [], verbs: [], arguments: [], needs: Undo }
 CommandInfo { id: "edit.redo", label: "Redo", group: "Edit", keywords: [], verbs: [], arguments: [], needs: Redo }
 CommandInfo { id: "edit.copy", label: "Copy", group: "Edit", keywords: [], verbs: [], arguments: [], needs: Selection }
+CommandInfo { id: "edit.copy_picture", label: "Copy page as picture", group: "Edit", keywords: ["image", "word", "mail", "clipboard", "screenshot"], verbs: [], arguments: [], needs: Page }
 CommandInfo { id: "edit.cut", label: "Cut", group: "Edit", keywords: [], verbs: [], arguments: [], needs: Selection }
 CommandInfo { id: "edit.paste", label: "Paste", group: "Edit", keywords: ["smart", "next free tags"], verbs: [], arguments: [], needs: Clipboard }
 CommandInfo { id: "edit.paste_keep_tags", label: "Paste, keep the original tags", group: "Edit", keywords: [], verbs: [], arguments: [], needs: Clipboard }
 CommandInfo { id: "edit.paste_in_place", label: "Paste in place", group: "Edit", keywords: ["same position"], verbs: [], arguments: [], needs: Clipboard }
 CommandInfo { id: "edit.snap_to_grid", label: "Snap to grid", group: "Edit", keywords: ["align", "off grid", "repair", "straighten", "dog leg", "misaligned"], verbs: [], arguments: [], needs: Page }
+CommandInfo { id: "edit.arrange", label: "Line up selection", group: "Edit", keywords: ["align", "arrange", "distribute", "spread", "even spacing"], verbs: ["line up", "align"], arguments: ["column", "row", "across", "down"], needs: Selection }
+CommandInfo { id: "edit.swap_symbol", label: "Swap symbol...", group: "Edit", keywords: ["replace symbol", "change symbol", "other symbol", "exchange"], verbs: ["swap"], arguments: [], needs: Selection }
+CommandInfo { id: "edit.find_replace", label: "Find and replace...", group: "Edit", keywords: ["search", "change text", "rename all", "find text"], verbs: ["find", "replace"], arguments: [], needs: Project }
 CommandInfo { id: "edit.duplicate", label: "Duplicate", group: "Edit", keywords: ["copy", "clone"], verbs: [], arguments: [], needs: Selection }
 CommandInfo { id: "macro.save", label: "Save selection as macro", group: "Edit", keywords: ["macro", "block", "reuse", "template", "library"], verbs: ["save macro"], arguments: [], needs: Selection }
 CommandInfo { id: "macro.place", label: "Place macro", group: "Edit", keywords: ["macro", "block", "insert", "starter", "library"], verbs: ["place macro", "macro"], arguments: [], needs: Page }
@@ -201,6 +210,7 @@ CommandInfo { id: "view.3d_wire_it_previous", label: "Wire-it in 3D: previous wi
 CommandInfo { id: "view.3d_wire_it_done", label: "Wire-it in 3D: this wire is run, go to the next", group: "View", keywords: ["wire-it done", "wire run", "tick wire"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_finish", label: "Show or hide the metal surface finish in 3D", group: "View", keywords: ["finish", "materials", "brushed", "grain", "metal"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_measure", label: "Measure distances in 3D", group: "View", keywords: ["measure", "distance", "ruler", "gap", "clearance"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "view.zoom_selection", label: "Zoom to selection", group: "View", keywords: ["zoom in on selected", "fit selection"], verbs: [], arguments: [], needs: Selection }
 CommandInfo { id: "view.3d_align_left", label: "Align left in 3D", group: "View", keywords: ["align", "left", "edges"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_align_hcentre", label: "Centre devices across in 3D", group: "View", keywords: ["align", "centre", "center", "vertical line"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_align_right", label: "Align right in 3D", group: "View", keywords: ["align", "right", "edges"], verbs: [], arguments: [], needs: Project }
@@ -249,6 +259,7 @@ CommandInfo { id: "view.devices_drawer", label: "Devices", group: "View", keywor
 CommandInfo { id: "view.focus", label: "Focus mode", group: "View", keywords: ["distraction free"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "view.pin_outline", label: "Pin outline", group: "View", keywords: ["outline", "pages", "sidebar", "unpin"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "view.full_screen", label: "Full screen", group: "View", keywords: [], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "view.touch_layout", label: "Touch layout", group: "View", keywords: ["tablet", "touch screen", "finger", "large buttons", "density"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "cabinet.place-all", label: "Place all devices (Cabinet)", group: "View", keywords: ["place", "fill plate", "auto place", "layout", "din rail"], verbs: ["place all"], arguments: [], needs: Project }
 CommandInfo { id: "cabinet.size-enclosure", label: "Size the enclosure", group: "View", keywords: ["enclosure", "cabinet", "heat", "cooling", "plate"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "cabinet.enclosures", label: "Enclosures", group: "View", keywords: ["enclosure", "list", "sizes", "catalog"], verbs: [], arguments: [], needs: Project }
@@ -376,6 +387,8 @@ CommandInfo { id: "check.next_problem", label: "Next problem", group: "Check", k
 CommandInfo { id: "check.previous_problem", label: "Previous problem", group: "Check", keywords: [], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "export.dxf_page", label: "Export this page as DXF", group: "Export", keywords: ["cad", "autocad"], verbs: ["export dxf"], arguments: [], needs: Page }
 CommandInfo { id: "export.dxf_all", label: "Export all pages as DXF", group: "Export", keywords: ["cad", "autocad"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "export.svg_page", label: "Export this page as SVG", group: "Export", keywords: ["picture", "image", "vector", "drawing"], verbs: ["export svg"], arguments: [], needs: Page }
+CommandInfo { id: "export.png_page", label: "Export this page as PNG", group: "Export", keywords: ["picture", "image", "photo", "bitmap"], verbs: ["export png"], arguments: [], needs: Page }
 CommandInfo { id: "export.step", label: "Export the cabinet as STEP", group: "Export", keywords: ["3d", "mechanical", "solidworks", "inventor", "freecad", "stp", "step"], verbs: ["export step"], arguments: [], needs: Project }
 CommandInfo { id: "export.glb", label: "Export the cabinet as a 3D web model (GLB)", group: "Export", keywords: ["3d", "glb", "gltf", "web", "viewer", "blender"], verbs: ["export glb"], arguments: [], needs: Project }
 CommandInfo { id: "export.aml", label: "Export the plant as AutomationML", group: "Export", keywords: ["aml", "caex", "iec 62714", "exchange", "engineering"], verbs: ["export aml", "export automationml"], arguments: [], needs: Project }
@@ -500,6 +513,7 @@ Binding { chord: Chord { ctrl: true, shift: false, alt: false, key: Letter('H') 
 Binding { chord: Chord { ctrl: true, shift: false, alt: false, key: Letter('I') }, scope: Canvas, command: "view.3d_isolate" }
 Binding { chord: Chord { ctrl: true, shift: true, alt: false, key: Letter('H') }, scope: Canvas, command: "view.3d_show_all" }
 Binding { chord: Chord { ctrl: true, shift: true, alt: false, key: Letter('F') }, scope: Anywhere, command: "view.focus" }
+Binding { chord: Chord { ctrl: true, shift: false, alt: false, key: Letter('F') }, scope: Anywhere, command: "edit.find_replace" }
 Binding { chord: Chord { ctrl: false, shift: false, alt: false, key: F(11) }, scope: Anywhere, command: "view.full_screen" }
 Binding { chord: Chord { ctrl: true, shift: false, alt: false, key: Letter('T') }, scope: Anywhere, command: "view.cabinet_table" }
 Binding { chord: Chord { ctrl: true, shift: true, alt: false, key: Letter('P') }, scope: Anywhere, command: "cabinet.place-all" }
@@ -558,7 +572,8 @@ Aliases { command: "learn.back", verbs: [], words: ["les vorige stap", "les teru
 Aliases { command: "learn.restart", verbs: [], words: ["les opnieuw", "les herstarten"] }
 Aliases { command: "learn.close", verbs: [], words: ["les sluiten"] }
 Aliases { command: "file.save", verbs: [], words: ["opslaan", "bewaren"] }
-Aliases { command: "project.languages", verbs: [], words: ["rapporttaal", "taal", "vertalingen", "pdf taal"] }
+Aliases { command: "project.languages", verbs: [], words: ["rapporttaal", "taal", "vertalingen", "pdf taal", "tekening vertalen"] }
+Aliases { command: "project.title_block", verbs: [], words: ["titelblok", "stempel", "tekeningkader", "bedrijfsnaam"] }
 Aliases { command: "file.save_as", verbs: [], words: ["opslaan als"] }
 Aliases { command: "file.close", verbs: [], words: ["project sluiten", "sluiten"] }
 Aliases { command: "part.numbers_show", verbs: ["typenummers tonen"], words: ["typenummer", "onderdeelnummer", "paneelbouwer"] }
@@ -623,6 +638,8 @@ Aliases { command: "proposal.accept", verbs: ["accepteren", "accepteer"], words:
 Aliases { command: "proposal.accept_all", verbs: ["alles accepteren", "accepteer alles"], words: ["alle voorstellen accepteren"] }
 Aliases { command: "proposal.next", verbs: [], words: ["volgend voorstel"] }
 Aliases { command: "draw.tidy", verbs: ["opruimen", "netjes"], words: ["routes opruimen"] }
+Aliases { command: "draw.tidy_page", verbs: ["pagina opruimen"], words: ["pagina uitlijnen", "netjes maken", "rechtzetten"] }
+Aliases { command: "edit.move_to_page", verbs: ["naar pagina verplaatsen"], words: ["verplaats naar pagina", "schakeling verplaatsen"] }
 Aliases { command: "place.list", verbs: ["plaats lijst"], words: ["onderdelenlijst plakken", "uit excel plaatsen"] }
 Aliases { command: "edit.undo", verbs: [], words: ["ongedaan maken", "terugdraaien"] }
 Aliases { command: "edit.redo", verbs: [], words: ["opnieuw uitvoeren"] }
@@ -639,6 +656,10 @@ Aliases { command: "macro.place", verbs: ["macro plaatsen"], words: ["plaats mac
 Aliases { command: "edit.select_all", verbs: [], words: ["alles selecteren"] }
 Aliases { command: "edit.delete", verbs: [], words: ["verwijderen", "wissen"] }
 Aliases { command: "edit.rename", verbs: [], words: ["hernoemen", "tag wijzigen"] }
+Aliases { command: "edit.copy_picture", verbs: ["kopieer als afbeelding"], words: ["pagina als plaatje", "schermafdruk"] }
+Aliases { command: "edit.swap_symbol", verbs: ["symbool wisselen"], words: ["ander symbool", "symbool vervangen"] }
+Aliases { command: "edit.arrange", verbs: ["uitlijnen"], words: ["verdelen", "op een lijn", "gelijke afstand"] }
+Aliases { command: "edit.find_replace", verbs: ["zoeken en vervangen"], words: ["vervangen", "tekst zoeken"] }
 Aliases { command: "edit.renumber", verbs: ["hernummeren", "hernummer"], words: ["nummering", "apparaten hernummeren"] }
 Aliases { command: "plc.add_card", verbs: ["kaart toevoegen"], words: ["plc kaart", "plc module"] }
 Aliases { command: "plc.overview", verbs: ["plc overzicht"], words: ["plc kaarten", "adressen", "kanalen", "adresoverzicht"] }
@@ -647,6 +668,7 @@ Aliases { command: "plc.renumber_io", verbs: ["hernummer io"], words: ["adressen
 Aliases { command: "xref.link", verbs: ["koppel", "koppelen"], words: ["contact aan spoel koppelen", "kruisverwijzing koppelen"] }
 Aliases { command: "draw.floor_plan", verbs: ["plattegrond", "installatietekening"], words: ["stopcontact", "lichtpunt", "schakelaar", "groep", "woning"] }
 Aliases { command: "draw.text", verbs: ["tekst"], words: ["tekst toevoegen", "notitie", "opmerking"] }
+Aliases { command: "draw.shape", verbs: ["kader", "kader tekenen"], words: ["lijn tekenen", "pijl", "rechthoek", "ellips"] }
 Aliases { command: "net.select", verbs: [], words: ["net selecteren", "heel net selecteren", "verbonden draden"] }
 Aliases { command: "net.trace", verbs: [], words: ["waar gaat dit heen", "apparaten aan dit net", "paginas van dit net"] }
 Aliases { command: "edit.escape", verbs: [], words: ["annuleren"] }
@@ -663,6 +685,7 @@ Aliases { command: "view.command_palette", verbs: [], words: ["opdrachtveld", "z
 Aliases { command: "view.command_field_here", verbs: [], words: ["opdrachtveld bij de muis"] }
 Aliases { command: "view.fit", verbs: [], words: ["passend zoomen", "inhoud tonen"] }
 Aliases { command: "view.fit_sheet", verbs: [], words: ["hele blad tonen", "heel blad"] }
+Aliases { command: "view.zoom_selection", verbs: [], words: ["selectie tonen", "inzoomen op selectie"] }
 Aliases { command: "view.schematic", verbs: [], words: ["schema"] }
 Aliases { command: "view.cabinet", verbs: [], words: ["kast", "kastindeling"] }
 Aliases { command: "interruption.renumber", verbs: [], words: ["onderbrekingspunten nummeren"] }
@@ -700,6 +723,7 @@ Aliases { command: "view.devices_drawer", verbs: [], words: ["apparaten", "onder
 Aliases { command: "view.focus", verbs: [], words: ["focusmodus"] }
 Aliases { command: "view.pin_outline", verbs: [], words: ["overzicht vastzetten", "paginaoverzicht"] }
 Aliases { command: "view.full_screen", verbs: [], words: ["volledig scherm"] }
+Aliases { command: "view.touch_layout", verbs: [], words: ["aanraakscherm", "tablet"] }
 Aliases { command: "view.cabinet_table", verbs: [], words: ["kast als tabel", "tabel"] }
 Aliases { command: "heat.toggle", verbs: [], words: ["warmte tonen", "temperatuur", "warmtebeeld"] }
 Aliases { command: "heat.show", verbs: [], words: ["warmte aanzetten"] }
@@ -762,11 +786,14 @@ Aliases { command: "check.safety", verbs: [], words: ["veiligheidsfuncties", "pe
 Aliases { command: "check.assembly", verbs: [], words: ["kastbouwer", "typeplaatje", "ontwerpverificatie", "stuksverificatie", "schakel- en verdeelinrichting"] }
 Aliases { command: "check.next_problem", verbs: [], words: ["volgend probleem"] }
 Aliases { command: "check.previous_problem", verbs: [], words: ["vorig probleem"] }
+Aliases { command: "file.import_pages", verbs: ["pagina's invoegen"], words: ["pagina's uit ander project", "projecten samenvoegen"] }
 Aliases { command: "file.import_dxf_background", verbs: ["importeer dxf"], words: ["achtergrond", "onderlegger", "tekening"] }
 Aliases { command: "view.background", verbs: [], words: ["achtergrond tonen", "achtergrond verbergen", "dxf"] }
 Aliases { command: "view.background_place", verbs: [], words: ["achtergrond verplaatsen", "achtergrond schalen", "dxf"] }
 Aliases { command: "file.remove_background", verbs: [], words: ["achtergrond verwijderen", "dxf"] }
 Aliases { command: "export.dxf_page", verbs: ["exporteer dxf"], words: ["cad", "autocad", "pagina"] }
+Aliases { command: "export.svg_page", verbs: ["exporteer svg"], words: ["plaatje", "afbeelding", "tekening"] }
+Aliases { command: "export.png_page", verbs: ["exporteer png"], words: ["plaatje", "afbeelding", "foto"] }
 Aliases { command: "export.dxf_all", verbs: [], words: ["alle paginas", "cad", "autocad"] }
 Aliases { command: "export.step", verbs: ["exporteer step"], words: ["kast", "mechanisch", "3d", "stp"] }
 Aliases { command: "export.glb", verbs: ["exporteer glb"], words: ["kast", "3d", "gltf", "web"] }

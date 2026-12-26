@@ -115,6 +115,12 @@ pub trait ProjectBackend {
         Err(BackendError::Unavailable("Opening a sample project"))
     }
 
+    /// Starts a new, unsaved project from a document drawn elsewhere (on a
+    /// worker thread), keeping its saved state, replacing any open one.
+    fn adopt_document(&mut self, document: Document) -> Result<(), BackendError> {
+        self.new_project_from(document.project().clone())
+    }
+
     /// Opens a project file, replacing any open project. A file from
     /// [`Self::unsaved_projects`] opens as an untitled project. Fails,
     /// leaving the open project as it was, if that one cannot be written
@@ -595,6 +601,13 @@ impl ProjectBackend for StorageBackend {
     fn new_project_from(&mut self, project: Project) -> Result<(), BackendError> {
         self.close_session()?;
         self.document = Some(Document::new(healed(project)));
+        self.start_untitled();
+        Ok(())
+    }
+
+    fn adopt_document(&mut self, document: Document) -> Result<(), BackendError> {
+        self.close_session()?;
+        self.document = Some(document);
         self.start_untitled();
         Ok(())
     }

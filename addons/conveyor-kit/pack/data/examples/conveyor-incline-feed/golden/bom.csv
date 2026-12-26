@@ -1,0 +1,30 @@
+Bill of materials
+Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
+1,1,Generic,CABLE-2X0.75,CABLE-2X0.75,Sensor cable 2x0.75 mm²,12,"=""=CNV-W52"""
+2,2,Generic,CABLE-4G1.5,CABLE-4G1.5,Motor cable 4G1.5 mm²,24,"=""=CNV-W11, =CNV-W12"""
+3,1,Generic,CABLE-5G2.5,CABLE-5G2.5,Power cable 5G2.5 mm²,12,"=""=CNV-W0"""
+4,2,Generic,CONT-3P-9A-24VDC,CONT-3P-9A-24VDC,"Contactor 3 pole, AC-3 9 A / 4 kW at 400 V, coil 24 V DC",,"=""=CNV+CAB-K11, =CNV+CAB-K12"""
+5,1,Generic,ESTOP-22MM-2NC,ESTOP-22MM-2NC,"Emergency stop mushroom 22 mm, twist release, 2 NC",,"=""=CNV+CAB-S0"""
+6,1,Generic,GEN-PHOTO-RET-NO,,,,"=""=CNV+FLD-B2"""
+7,1,Generic,LAMP-22MM-GN-24V,LAMP-22MM-GN-24V,"Pilot light 22 mm, green, LED, 24 V",,"=""=CNV+CAB-H1"""
+8,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 10 kA",,"=""=CNV+CAB-Q10"""
+9,2,Generic,MOTOR-0.37KW-4P-IE3,MOTOR-0.37KW-4P-IE3,"Three phase induction motor 0.37 kW, 4 pole, IE3, geared",,"=""=CNV+FLD-M11, =CNV+FLD-M12"""
+10,2,Generic,MPCB-0.63-1A,MPCB-0.63-1A,"Motor protection circuit breaker, 0.63 to 1 A, with trip contact",,"=""=CNV+CAB-Q11, =CNV+CAB-Q12"""
+11,2,Generic,RELAY-1CO-24VDC,RELAY-1CO-24VDC,"Interface relay 1 changeover, 24 V DC coil",,"=""=CNV+CAB-K9, =CNV+CAB-K52"""
+12,2,Generic,RELAY-4CO-24VDC,RELAY-4CO-24VDC,"Interface relay 4 changeover, 24 V DC coil",,"=""=CNV+CAB-K8, =CNV+CAB-K10"""
+13,1,Generic,SD-3P-16A,SD-3P-16A,"Switch-disconnector 3 pole, 16 A, lockable handle",,"=""=CNV+CAB-Q0"""
+14,1,Generic,TIMER-ON-24VDC,TIMER-ON-24VDC,"Time relay, on-delay 0.5 to 30 s, 24 V DC, 1 changeover",,"=""=CNV+CAB-K31"""
+15,1,Phoenix Contact,2904601,QUINT4-PS/1AC/24DC/5,"Power supply 1 phase, 24 V DC, 5 A",,"=""=CNV+CAB-G1"""
+16,12,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"=""=CNV+CAB-X0:L1, =CNV+CAB-X0:L2, =CNV+CAB-X0:L3, =CNV+CAB-X0:N, =CNV+CAB-X1:11U, =CNV+CAB-X1:11V, =CNV+CAB-X1:11W, =CNV+CAB-X1:12U, =CNV+CAB-X1:12V, =CNV+CAB-X1:12W, =CNV+CAB-X2:B2+, =CNV+CAB-X2:B2S"""
+17,3,Phoenix Contact,3044089,"UT 2,5-PE","Protective conductor terminal block 2.5 mm², green-yellow",,"=""=CNV+CAB-X0:PE, =CNV+CAB-X1:11PE, =CNV+CAB-X1:12PE"""
+18,1,Siemens,3SU1100-0AB20-1CA0,3SU1100,"Push button 22 mm, red, momentary, 1 NC",,"=""=CNV+CAB-S1"""
+19,1,Siemens,3SU1100-0AB40-1BA0,3SU1100,"Push button 22 mm, green, momentary, 1 NO",,"=""=CNV+CAB-S2"""
+
+Cable entries
+Cabinet,Qty,Article,Description,Source,Used by
+"=""+CAB""",1,,"Cable gland M25, clamps 9 to 17 mm, pitch 1.5 mm",typical,e1
+"=""+CAB""",1,,"Lock nut M25, 30 mm across flats",typical,e1
+"=""+CAB""",2,,"Cable gland M20, clamps 6 to 12 mm, pitch 1.5 mm",typical,"e2, e3"
+"=""+CAB""",2,,"Lock nut M20, 24 mm across flats",typical,"e2, e3"
+"=""+CAB""",1,,"Cable gland M16, clamps 4 to 8 mm, pitch 1.5 mm",typical,e4
+"=""+CAB""",1,,"Lock nut M16, 20 mm across flats",typical,e4

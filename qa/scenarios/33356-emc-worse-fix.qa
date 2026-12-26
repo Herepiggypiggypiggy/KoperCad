@@ -1,0 +1,25 @@
+@title EMC check: a fix that adds findings says so on its Apply button
+@area Schematic
+@sizes 1366x768 1920x1080
+key ctrl+k
+wait 6
+text open emc example
+wait 8
+key Enter
+wait 30
+key ctrl+k
+wait 6
+text EMC check
+wait 8
+key Enter
+wait 25
+scroll 360 450 -260
+wait 10
+shot 00-findings
+click_text "Preview: Route the wire in another duct if one reaches both ends" #1
+wait 30
+expect "Preview on a copy"
+expect "makes it worse"
+expect "Apply anyway"
+shot 01-preview
+check_layout

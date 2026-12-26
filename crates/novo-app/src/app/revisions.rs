@@ -293,6 +293,9 @@ impl NovoApp {
         match doc.execute(command) {
             Ok(outcome) => {
                 self.changed_outside_canvas(&outcome.changes);
+                if !lock {
+                    self.dismiss_lock_refusals();
+                }
                 let word = if lock { "locked" } else { "unlocked" };
                 let undo = if lock { "" } else { ". Undo locks it again" };
                 let since = project_latest.map_or_else(String::new, |i| format!(" (since {i})"));
@@ -372,7 +375,7 @@ impl NovoApp {
         let modal = super::panel::modal(ctx, "restore_ask", title, [360.0, 0.0], |ui| {
             ui.add_space(6.0);
             ui.label(format!(
-                "Yes, replace {} things: {} brought back, {} reset to how they were, {} removed because they were added since.",
+                "Replace {} things? {} brought back, {} reset to how they were, {} removed because they were added since.",
                 ask.inserted + ask.replaced + ask.removed,
                 ask.inserted,
                 ask.replaced,
@@ -483,6 +486,24 @@ impl NovoApp {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn unlocking_takes_the_lock_refusal_off_the_screen() {
+        use crate::actions::Action;
+        use crate::app::gate1_tests::Drive;
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::OpenStarterExample);
+        d.frame();
+        d.app.message(
+            Level::Error,
+            "Page 1: it is locked with revision A; unlock it to edit",
+        );
+        d.app.dismiss_lock_refusals();
+        let last = d.app.messages().last().expect("a message");
+        assert!(last.dismissed);
+    }
 
     #[test]
     fn unlock_page_on_a_page_that_was_never_locked_says_so() {

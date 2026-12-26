@@ -17,6 +17,7 @@ mod actions;
 mod app;
 mod backend;
 mod canvas;
+mod card_press;
 mod command_field;
 mod control;
 pub mod diag;
@@ -168,20 +169,10 @@ pub fn dump_lesson_registry_if_requested() -> Option<i32> {
 /// Start with the software renderer, for a PC whose graphics driver fails.
 const SAFE_GRAPHICS_FLAG: &str = "--safe-graphics";
 
-/// A file with this name next to `kopercad.exe` makes the folder portable:
-/// settings, logs and recovery files go to a `data` folder beside the program
-/// instead of the user's profile, so a USB stick or a shared folder carries
-/// everything and the PC is left clean. The portable zip ships the file.
-pub const PORTABLE_MARKER: &str = "kopercad.portable";
-
-/// The profile folder a portable install uses: `data` next to the program,
-/// when the marker file is there.
-fn portable_profile(exe: &std::path::Path) -> Option<std::path::PathBuf> {
-    let dir = exe.parent()?;
-    dir.join(PORTABLE_MARKER)
-        .is_file()
-        .then(|| dir.join("data"))
-}
+/// The portable marker (see [`novo_storage::profile::PORTABLE_MARKER`]): the
+/// portable zip ships it, and the PC is left clean.
+pub use novo_storage::profile::PORTABLE_MARKER;
+use novo_storage::profile::portable_beside as portable_profile;
 
 /// Applies the `--profile-dir` flag. `main` calls it before [`diag::init`], so the
 /// log and crash files go to the profile folder too; [`run`] repeats it (the
@@ -190,12 +181,8 @@ pub fn apply_profile_flag() {
     gpu::set_safe_graphics(std::env::args_os().skip(1).any(|a| a == SAFE_GRAPHICS_FLAG));
     if let (Some(dir), _) = command_line(std::env::args_os().skip(1)) {
         novo_storage::profile::set_root(dir);
-    } else if std::env::var_os(novo_storage::profile::ENV).is_none()
-        && let Some(dir) = std::env::current_exe()
-            .ok()
-            .and_then(|exe| portable_profile(&exe))
-    {
-        novo_storage::profile::set_root(dir);
+    } else {
+        novo_storage::profile::use_portable_folder();
     }
 }
 

@@ -28,6 +28,8 @@ wait 6
 wait 12
 shot 02-see-incoming-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 who-protects
 expect "Who clears the first earth fault?"
 shot 03-who-protects-card
@@ -36,7 +38,6 @@ wait 8
 wait 12
 shot 03-who-protects-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 4 open-inputs
@@ -51,6 +52,8 @@ wait 6
 wait 12
 shot 04-open-inputs-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 state-system
 expect "State the earthing system"
 shot 05-state-system-card
@@ -61,13 +64,14 @@ wait 10
 wait 12
 shot 05-state-system-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 control-method
 expect "The control circuit has its own version"
 shot 06-control-method-card
 wait 12
 shot 06-control-method-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 7 tt-puzzle
