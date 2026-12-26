@@ -234,7 +234,7 @@ fn a_device_on_a_missing_hoist_unit_and_a_too_large_current_are_reported_not_dra
         "{problems}"
     );
     assert!(
-        problems.contains("external device 1: socket_limit to check"),
+        problems.contains("external device 1: socket limit to check"),
         "{problems}"
     );
     // The device of the missing unit has no page; the other has both.

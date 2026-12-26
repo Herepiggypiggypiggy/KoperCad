@@ -3,7 +3,7 @@
 # Hand-edited walk of first-standard (real clicks and keys; the first draft came from `kopercad-cli lesson qa`).
 key ctrl+k
 wait 4
-text "Check a drawing against a standard"
+text "Tick a standard and see what changes"
 wait 6
 key Enter
 wait 40

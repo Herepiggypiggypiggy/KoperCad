@@ -307,37 +307,49 @@ mm2 = 0.75
 [[wire]]
 page = "5"
 from = "s47:18"
-to = "s48:A1"
+to = "s48:11"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "s48:A2"
-to = "f49:1"
+from = "s48:12"
+to = "s49:A1"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "f50:1"
-to = "s51:33"
+from = "s49:A2"
+to = "f50:1"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "s51:34"
-to = "s52:11"
+from = "f51:1"
+to = "s52:33"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "s52:12"
-to = "s53:A1"
+from = "s52:34"
+to = "s53:11"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "s53:A2"
-to = "f54:1"
+from = "s53:12"
+to = "s54:11"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s54:12"
+to = "s55:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s55:A2"
+to = "f56:1"
 mm2 = 0.75
 
 [[cable]]

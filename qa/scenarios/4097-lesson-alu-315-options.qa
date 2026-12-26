@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-options-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 add-option
 expect "Add the option Screw compressor"
 shot 03-add-option-card
@@ -44,7 +46,6 @@ wait 8
 wait 12
 shot 04-predict-nothing-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 5 page-3
@@ -59,6 +60,8 @@ wait 10
 wait 12
 shot 05-page-3-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 tie-page-3
 expect "Tie page 3 to the option"
 shot 06-tie-page-3-card
@@ -73,6 +76,8 @@ wait 10
 wait 12
 shot 06-tie-page-3-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 page-5
 expect "Go to page 5, its control circuit"
 shot 07-page-5-card
@@ -85,6 +90,8 @@ wait 10
 wait 12
 shot 07-page-5-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 tie-page-5
 expect "Tie page 5 to the same option"
 shot 08-tie-page-5-card
@@ -99,6 +106,8 @@ wait 10
 wait 12
 shot 08-tie-page-5-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 switch-on
 expect "Switch the option on"
 shot 09-switch-on-card
@@ -111,6 +120,8 @@ wait 6
 wait 12
 shot 09-switch-on-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 switch-off
 expect "Switch it off again"
 shot 10-switch-off-card
@@ -123,6 +134,8 @@ wait 6
 wait 12
 shot 10-switch-off-after
 check_layout
+try click_text "Next"
+wait 12
 note step 11 predict-ghost
 expect "Predict: what shows on pages 3 and 5 now?"
 shot 11-predict-ghost-card
@@ -131,7 +144,6 @@ wait 8
 wait 12
 shot 11-predict-ghost-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 12 done
