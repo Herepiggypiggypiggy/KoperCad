@@ -323,3 +323,38 @@ fn nothing_restarts_by_itself_on_the_filling_line() {
         assert_eq!(contactors(&r, &LINE), LINE, "{trip}: a new Start runs it");
     }
 }
+
+/// Only a new press of Start runs a line: a button held, or stuck, while the fault is reset or the
+/// emergency stop released starts nothing.
+#[test]
+fn a_held_start_does_not_run_either_line() {
+    let mut r = Rig::new("plc-cabinet");
+    r.run(0.5);
+    r.hold("=PLC+FLD-B8", true);
+    r.run(0.5);
+    r.hold("=PLC+FLD-B8", false);
+    r.hold("=PLC+OP-S1", true);
+    r.run(0.5);
+    press(&mut r, "=PLC+OP-S3");
+    r.run(1.0);
+    assert!(contactors(&r, &["=PLC+CAB-K21", "=PLC+CAB-K22"]).is_empty());
+    r.hold("=PLC+OP-S1", false);
+    r.run(0.5);
+    press(&mut r, "=PLC+OP-S1");
+    assert!(!contactors(&r, &["=PLC+CAB-K21"]).is_empty());
+
+    let mut r = Rig::new("bottle-filling-line");
+    r.hold("=FIL+OP-S4", true);
+    r.run(0.5);
+    r.hold("=FIL+OP-S0", true);
+    r.run(0.5);
+    r.hold("=FIL+OP-S1", true);
+    r.run(0.5);
+    r.hold("=FIL+OP-S0", false);
+    r.run(1.0);
+    assert!(contactors(&r, &["=FIL+CAB-K1", "=FIL+CAB-K5"]).is_empty());
+    r.hold("=FIL+OP-S1", false);
+    r.run(0.5);
+    press(&mut r, "=FIL+OP-S1");
+    assert!(!contactors(&r, &["=FIL+CAB-K1"]).is_empty());
+}

@@ -20,6 +20,7 @@ VAR
     fault_lamp AT %QX0.5 : BOOL;  (* H2 *)
     run       : BOOL;
     fault     : BOOL;
+    started   : R_TRIG;
     no_flow   : TON;
 END_VAR
 
@@ -32,7 +33,9 @@ IF reset AND estop_ok AND therm_ok AND air_ok THEN
     fault := FALSE;
 END_IF;
 
-run := (start OR run) AND stop_ok AND NOT fault;
+(* Only a new press of Start runs the line, never a button already held. *)
+started(CLK := start);
+run := (started.Q OR run) AND stop_ok AND NOT fault;
 
 (* The inlet valve fills the tank while the line runs and the level is low; no flow for
    5 s while it is open is a fault. *)

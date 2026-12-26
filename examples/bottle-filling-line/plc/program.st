@@ -24,12 +24,15 @@ VAR
     lamp      AT %QX0.7  : BOOL;   (* H1 line running *)
     run       : BOOL;
     healthy   : BOOL;
+    started   : R_TRIG;
     fill      : TON;
 END_VAR
 
 healthy := stop_ok AND estop_ok AND air_ok AND q1_ok AND q2_ok AND q3_ok AND q4_ok AND q5_ok;
 (* estop_ok is fed after the output breaker, so a tripped output supply drops the run bit too. *)
-run := (start OR run) AND healthy AND auto;
+(* Only a new press of Start runs the line, never a button already held. *)
+started(CLK := start);
+run := (started.Q OR run) AND healthy AND auto;
 
 infeed := run;
 outfeed := run;
