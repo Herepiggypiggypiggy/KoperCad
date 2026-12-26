@@ -677,9 +677,13 @@ fn stated_need(ctx: &egui::Context, name: &str) -> f32 {
     // A kit wizard just opened from Ctrl+K has its pages and Create to reach: it is the thing the
     // person is doing now, so it is not squeezed to a strip beside Heat or the Inspector.
     let wizard = name == WIZARD_PANE && last_opened(ctx).as_deref() == Some(name);
+    // The form the person just opened by a command (Export PDF options, Add PLC card, Place macro) is
+    // what they are doing now: with an item selected it is not left 140 px under the Inspector with
+    // its buttons below the fold.
+    let just_opened = last_opened(ctx).as_deref() == Some(name);
     let cap = if newest_under_lesson {
         FORM_NEED_CAP_UNDER_LESSON
-    } else if wizard {
+    } else if wizard || just_opened {
         OPENED_NEED
     } else {
         FORM_NEED_CAP

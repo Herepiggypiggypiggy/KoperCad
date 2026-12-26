@@ -69,7 +69,8 @@ how_nl = [
   "Het venster opent op zijn instellingen. Lees de tekst over wat wordt verstuurd. Zijn de instellingen verborgen, druk dan op **Settings**. Voeg geen sleutel toe en zet het niet aan tenzij je dat wilt.",
   "Druk op {ui:build_order.next} als je het gelezen hebt.",
 ]
-manual = "A looking step in a window that has no anchors yet (GAP: lesson anchors for the Ask Claude window)."
+point = { ui = "assistant.window" }
+manual = "A looking step in the Ask Claude window: nothing to click, the learner reads and presses Next."
 
 [[step]]
 id = "predict-off"

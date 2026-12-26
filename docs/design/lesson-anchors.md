@@ -207,6 +207,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `macro.save_confirm`: {ui:macro.save_confirm} shows **Save button**
 - `macros.export`: {ui:macros.export} shows **Export...**
 - `macros.place_search`: {ui:macros.place_search} shows **Search macros**
+- `assistant.window`: {ui:assistant.window} shows **Ask Claude**
 - `macros.window`: {ui:macros.window} shows **Macros**
 - `menu.project`: {ui:menu.project} shows **KoperCAD menu**
 - `numbering.apply`: {ui:numbering.apply} shows **Number button**

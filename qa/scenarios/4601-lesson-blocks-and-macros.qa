@@ -76,6 +76,10 @@ click_text "dol-starter"
 wait 8
 try click_text "dol-starter" #2
 wait 8
+# F14-8: the Takes line and the Place button of the docked window stay in reach beside the card.
+shot 05-place-window
+expect "Takes"
+check_layout
 click_text "Place" Button
 wait 8
 click_text "Place" Button
@@ -85,6 +89,9 @@ wait 20
 wait 12
 shot 05-preview-after
 check_layout
+# A done step waits for Next.
+try click_text "Next"
+wait 12
 note step 6 tags
 expect "See the new tags"
 shot 06-tags-card
@@ -93,6 +100,9 @@ wait 6
 wait 12
 shot 06-tags-after
 check_layout
+# A done step waits for Next.
+try click_text "Next"
+wait 12
 note step 7 export
 expect "Share the file"
 shot 07-export-card
@@ -109,6 +119,7 @@ wait 8
 scroll 1180 640 -2000
 scroll 1700 900 -2000
 wait 20
+answer_dialog /tmp/qa-4601-dol-starter.kcmacro
 click_anchor macros.export
 wait 10
 wait 12

@@ -203,6 +203,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("live.protection.test", "Test (hold) button"),
     ("live.reset", "Reset"),
     ("log.pane", "Log pane"),
+    ("assistant.window", "Ask Claude"),
     ("macro.place", "Place macro"),
     ("macro.place_button", "Place button"),
     ("macro.save_confirm", "Save button"),
