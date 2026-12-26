@@ -74,7 +74,7 @@ pub struct OverviewRow {
     pub used: usize,
     /// Conductors in all.
     pub cores: usize,
-    /// Conductors marked spare.
+    /// Conductors with no wire, marked spare or not (PC2-121).
     pub spare: usize,
 }
 
@@ -83,23 +83,27 @@ fn core_end(project: &Project, end: Endpoint) -> Option<CoreEnd> {
         location: ends::location(project, end)
             .map(|l| ends::location_text(&l))
             .unwrap_or_default(),
-        target: ends::designation(project, end)?,
+        target: ends::target(project, end)?,
     })
 }
 
 /// A wire's two ends, cabinet side first.
 fn oriented(project: &Project, wire: WireId) -> Option<[Endpoint; 2]> {
     let w = project.wire(wire)?;
+    let (from, to) = (
+        ends::continued(project, w.from).unwrap_or(w.from),
+        ends::continued(project, w.to).unwrap_or(w.to),
+    );
     let rank = |end: Endpoint| {
         ends::location(project, end).map(|l| (ends::rank(project, &l), ends::location_text(&l)))
     };
-    let (ra, rb) = (rank(w.from), rank(w.to));
+    let (ra, rb) = (rank(from), rank(to));
     let swap = match (&ra, &rb) {
         (Some((a, la)), Some((b, lb))) => b > a || (b == a && natural_cmp(lb, la).is_lt()),
         (None, Some(_)) => true,
         _ => false,
     };
-    Some(if swap { [w.to, w.from] } else { [w.from, w.to] })
+    Some(if swap { [to, from] } else { [from, to] })
 }
 
 fn most_common(values: impl Iterator<Item = String>) -> String {
@@ -235,7 +239,7 @@ impl OverviewRow {
             cable: s.cable,
             used: conductors().filter(|r| r.wire.is_some()).count(),
             cores: conductors().count(),
-            spare: conductors().filter(|r| r.spare).count(),
+            spare: conductors().filter(|r| r.wire.is_none()).count(),
             tag: s.tag.clone(),
             type_name: s.type_name.clone(),
             length_m: s.length_m,

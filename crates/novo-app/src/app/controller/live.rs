@@ -156,6 +156,9 @@ struct Hold {
     mouse: Option<String>,
     key: Option<String>,
     pad: Option<String>,
+    /// Held through an emergency stop: ignored until everything lets go, so that the reset
+    /// does not start the motion again by itself (walk rows PW-B-104 and 132).
+    stale: bool,
 }
 
 /// Who is holding.
@@ -580,12 +583,16 @@ impl ControllerLive {
     /// Moves every held control to the position that holds it and lets the others go.
     pub(in crate::app) fn apply_holds(&mut self) {
         use novo_controller::{Action, Applied};
+        let stopped = self.mark_holds_at_stop();
         let keys: Vec<(String, String)> = self.holds.keys().cloned().collect();
         for key in keys {
             let Some(hold) = self.holds.get(&key).cloned() else {
                 continue;
             };
-            let wanted = hold.pad.clone().or(hold.key.clone()).or(hold.mouse.clone());
+            let held = hold.pad.clone().or(hold.key.clone()).or(hold.mouse.clone());
+            // Once the stop is released, a stale hold leaves the control at rest.
+            let dead = hold.stale && !stopped.contains(&key.0);
+            let wanted = held.clone().filter(|_| !dead);
             let Some((at, rest)) = self.set.instance(&key.0).and_then(|i| {
                 let at = i.controller.position(&key.1)?.to_owned();
                 let rest = i.controller.profile().control(&key.1)?.rest_position();
@@ -611,10 +618,33 @@ impl ControllerLive {
                     Err(e) => self.refused = Some(e.to_string()),
                 }
             }
-            if wanted.is_none() {
+            // A sticky press is forgotten; a finger, key or stick still down is not.
+            if held.is_none() || (dead && self.sticky && hold.key.is_none() && hold.pad.is_none()) {
                 self.holds.remove(&key);
             }
         }
+    }
+
+    /// Marks what holds a control while an emergency stop is pressed: it must be let go
+    /// before it counts again. Returns the instances that are stopped now.
+    fn mark_holds_at_stop(&mut self) -> BTreeSet<String> {
+        use novo_controller::ControlKind;
+        let stopped: BTreeSet<String> = self
+            .set
+            .instances()
+            .iter()
+            .filter(|i| {
+                i.controller.profile().controls.iter().any(|c| {
+                    c.kind == ControlKind::EStop
+                        && i.controller.position(&c.id) != Some(c.rest_position().as_str())
+                })
+            })
+            .map(|i| i.id.clone())
+            .collect();
+        for (key, hold) in &mut self.holds {
+            hold.stale |= stopped.contains(&key.0);
+        }
+        stopped
     }
 
     /// Puts every instance back to its start state (controls at rest, link up, powered).
@@ -973,6 +1003,40 @@ impl ControllerLive {
     pub(in crate::app) fn bind(&mut self, key: SignalKey, target: Target, invert: bool) {
         if self.table.bind_with(key, target, invert) {
             self.changed();
+        }
+    }
+
+    /// Every target of a signal, with whether its level is inverted.
+    pub(in crate::app) fn bound_to(&self, key: &SignalKey) -> Vec<(Target, bool)> {
+        self.table
+            .bindings
+            .iter()
+            .filter(|b| &b.key == key)
+            .map(|b| (b.target.clone(), b.invert))
+            .collect()
+    }
+
+    /// Changes one binding of a signal and keeps its others: `old` is replaced by `new`, removed
+    /// when there is no `new`; with no `old`, `new` is added.
+    pub(in crate::app) fn rebind(
+        &mut self,
+        key: &SignalKey,
+        old: Option<&Target>,
+        new: Option<(Target, bool)>,
+    ) {
+        let mut list = self.bound_to(key);
+        match old.and_then(|o| list.iter().position(|(t, _)| t == o)) {
+            Some(at) => match new {
+                Some(n) => list[at] = n,
+                None => {
+                    list.remove(at);
+                }
+            },
+            None => list.extend(new),
+        }
+        self.unbind(key);
+        for (target, invert) in list {
+            self.bind(key.clone(), target, invert);
         }
     }
 

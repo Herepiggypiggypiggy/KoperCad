@@ -1,6 +1,7 @@
 @title A jumper between neighbouring terminals draws its bridge bar (1920x1080)
 @area Terminals
 @sizes 1920x1080
+@auto_next
 # The Terminal strips lesson bridges the neighbouring terminals 5 and 6 (a bridge over a skipped terminal is refused, see 21221).
 key ctrl+k
 wait 4

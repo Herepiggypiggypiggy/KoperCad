@@ -78,3 +78,17 @@ fn a_lesson_starts_with_heat_and_another_project_with_emc_off() {
     d.frame();
     assert!(!d.app.cabinet.heat.on);
 }
+
+#[test]
+fn another_project_fits_its_plate_afresh() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.open_example();
+    d.app.run(&ctx, Action::ShowCabinet);
+    d.frame();
+    d.frame();
+    assert!(d.app.cabinet.fitted.as_ref().is_some());
+    d.app.open_example();
+    assert!(d.app.cabinet.fitted.as_ref().is_none());
+}
