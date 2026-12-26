@@ -1390,6 +1390,49 @@ fn page_down_changes_the_page_with_the_pointer_on_the_lesson_card() {
     );
 }
 
+/// The Delete key goes straight to the editor, which a lesson did not hear: "select it and press
+/// Delete" never ticked.
+#[test]
+fn the_delete_key_on_the_drawing_ticks_a_delete_step() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let mut lesson = files();
+    lesson.insert(
+        "tiny/lesson.toml".into(),
+        LESSON.replace("command = \"view.fit\"", "command = \"edit.delete\""),
+    );
+    d.app.learn.use_files(lesson);
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    d.app.learn.advance_after = std::time::Duration::ZERO;
+    d.app.start_lesson("tiny");
+    let size = eframe::egui::vec2(1366.0, 768.0);
+    d.frame_sized(size, Vec::new());
+    d.app.learn_move(crate::app::learn::Move::Next);
+    d.frame_sized(size, Vec::new());
+    d.place("mcb3", 60.0, 60.0);
+    for _ in 0..3 {
+        d.frame_sized(size, Vec::new());
+    }
+    assert_eq!(step(&d), "fit");
+    let ctx = d.ctx.clone();
+    d.app.run_command(&ctx, "edit.select_all", None);
+    let over = eframe::egui::Event::PointerMoved(eframe::egui::pos2(500.0, 400.0));
+    d.frame_sized(size, vec![over]);
+    let key = |pressed| eframe::egui::Event::Key {
+        key: eframe::egui::Key::Delete,
+        physical_key: None,
+        pressed,
+        repeat: false,
+        modifiers: eframe::egui::Modifiers::NONE,
+    };
+    d.frame_sized(size, vec![key(true), key(false)]);
+    for _ in 0..2 {
+        d.frame_sized(size, Vec::new());
+    }
+    assert_eq!(d.doc().project().symbols().count(), 0, "deleted");
+    assert_eq!(step(&d), "pause", "the delete ticked the step");
+}
+
 #[test]
 fn skip_does_the_step_so_the_steps_after_it_find_their_parts() {
     let dir = tempfile::tempdir().unwrap();
