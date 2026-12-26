@@ -31,6 +31,7 @@ reason = "no maker part chosen; planning values only (the starter catalogue hold
 max_ambient_c = 60.0
 poles = 2.0
 rated_current_a = 6.0
+breaking_capacity_ka = 10.0
 
 [[article]]
 id = "ESTOP-22MM-2NC"
@@ -105,7 +106,7 @@ reason = "no maker part chosen; planning values only (the starter catalogue hold
 
 [[article]]
 id = "MPCB-0.63-1A"
-description = "Motor protection circuit breaker, 0.63 to 1 A, with trip contact"
+description = "Motor protection circuit breaker, 0.63 to 1 A, with trip contact, 10 kA planning value"
 size = [45.0, 97.0, 97.0]
 loss_w = 3.4
 generic = true
@@ -115,6 +116,7 @@ reason = "no maker part chosen; planning values only (the starter catalogue hold
 max_ambient_c = 60.0
 poles = 3.0
 rated_current_a = 1.0
+breaking_capacity_ka = 10.0
 
 [[article]]
 id = "CONT-3P-9A-24VDC"
