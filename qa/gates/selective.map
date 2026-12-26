@@ -329,4 +329,5 @@ crates/novo-app/src/app/probe.rs          Schematic Simulate
 crates/novo-app/src/app/diagnostics.rs    Start Hostile
 crates/novo-app/src/app/describe_recipes.rs  Assistant
 crates/novo-app/src/app/system_open.rs    Files
+crates/novo-app/src/app/links.rs          Files
 crates/novo-app/src/app/single_line_view/*  Schematic Reports
