@@ -222,7 +222,7 @@ pub fn registry() -> Vec<ExampleSpec> {
         ex(
             "production-hall-mcc",
             example::hall::HALL_EXAMPLE_NAME,
-            Some("+CAB"),
+            Some("+CAB1"),
             Some("file.example_hall"),
             "production hall",
             hall,

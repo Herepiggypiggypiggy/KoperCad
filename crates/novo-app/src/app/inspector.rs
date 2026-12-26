@@ -274,6 +274,8 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "selectivity_pairs"
         | "backup_pairs"
         | "trip_unit"
+        | "ac3_current_a"
+        | "flc_a"
             if signal =>
         {
             false
@@ -493,7 +495,7 @@ pub(super) struct Relation {
 /// The inspector's fields while they are edited.
 #[derive(Debug, Default)]
 pub(super) struct InspectorState {
-    device: Option<DeviceId>,
+    pub(super) device: Option<DeviceId>,
     tag: String,
     description: String,
     delay: String,
@@ -506,6 +508,9 @@ pub(super) struct InspectorState {
     pub(super) pinned: bool,
     /// What placing left selected, until it is clicked or the selection moves on.
     just_placed: Vec<AnyId>,
+    /// The device a click in the live view switched: it stays selected without the card
+    /// opening over the Live card and moving the view (PW-B-021).
+    pub(super) live_switched: Option<novo_core::SymbolId>,
     /// The Part row's search list.
     picker: PartPicker,
     /// What was shown last, drawn while the panel slides away.
@@ -763,10 +768,22 @@ impl NovoApp {
             && selection
                 .iter()
                 .any(|id| !matches!(id, AnyId::Wire(_) | AnyId::Junction(_)));
+        // A click on the sheet or another selection shows the card again.
+        if let Some(switched) = self.wb.inspector.live_switched
+            && (!self.wb.live.on
+                || selection != [AnyId::Symbol(switched)]
+                || ctx.input(|i| {
+                    i.pointer.primary_pressed()
+                        && i.pointer.interact_pos().is_some_and(|p| canvas.contains(p))
+                }))
+        {
+            self.wb.inspector.live_switched = None;
+        }
+        let switched = self.wb.inspector.live_switched.is_some() && !self.wb.inspector.pinned;
         let device = self
             .backend
             .document()
-            .filter(|_| !placing && !quiet && !mixed)
+            .filter(|_| !placing && !quiet && !mixed && !switched)
             .and_then(|doc| selected_device(doc.project(), &selection));
         // An edit not yet committed (the field still has the cursor) is kept
         // when the selection moves off the device, or clears.
@@ -873,6 +890,7 @@ impl NovoApp {
         self.wb.inspector = InspectorState {
             pinned,
             just_placed: std::mem::take(&mut self.wb.inspector.just_placed),
+            live_switched: self.wb.inspector.live_switched,
             ..InspectorState::default()
         };
         if pinned {
@@ -1551,6 +1569,7 @@ fn behaviour_fields(
                     .desired_width(f32::INFINITY),
             )
         });
+        select_whole_value(ui, &delay, &state.delay);
         if committed(ui, &delay)
             && let Ok(seconds) = state.delay.trim().parse::<f64>()
             && seconds >= 0.0
@@ -1917,6 +1936,15 @@ pub(super) fn select_all(ctx: &egui::Context, id: egui::Id, text: &str) {
     }
 }
 
+/// A double or triple click in a number field takes the whole value, so that typing replaces it.
+/// egui takes only the digits up to the decimal point on a double click, and a slow third click
+/// counts as a double one: typing 4 over 2.5 then gave 2.4 (walk build 8).
+pub(super) fn select_whole_value(ui: &egui::Ui, response: &egui::Response, text: &str) {
+    if response.double_clicked() || response.triple_clicked() {
+        select_all(ui.ctx(), response.id, text);
+    }
+}
+
 /// Asks the edit `id` to select all of its text when it next has focus
 /// (focus requested from outside, as F2 does for the inspector's tag).
 pub(super) fn select_all_when_focused(ctx: &egui::Context, id: egui::Id) {
@@ -2176,6 +2204,7 @@ fn spec_section(
                     format!("{aside}\n{}", k.key)
                 })
             });
+            select_whole_value(ui, &r, &text);
             if r.has_focus() {
                 ui.data_mut(|d| d.insert_temp(id, text.clone()));
             }
@@ -2347,6 +2376,7 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
                         "rated_current_a" => Some("inspector.rated_current"),
                         "zone" => Some("inspector.zone"),
                         "ex_marking" => Some("inspector.ex_marking"),
+                        "start_method" => Some("inspector.start_method"),
                         _ => None,
                     };
                     if let Some(anchor) = anchor {
@@ -2355,6 +2385,7 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
                     if reveal.as_deref() == Some(*key) {
                         field.scroll_to_me(Some(egui::Align::Center));
                     }
+                    select_whole_value(ui, &field, &text);
                     field.on_hover_text(if *from_part {
                         format!("{key}: from the part. Type to override on this device.")
                     } else {
@@ -2634,6 +2665,7 @@ mod tests {
         assert!(input_applies("rated_current_a", "S", false));
         assert!(input_applies("rated_current_a", "H", false));
         assert!(input_applies("power_w", "H", false));
+        assert!(!input_applies("ac3_current_a", "H", false) && !input_applies("flc_a", "H", false));
         for code in ["K", "KM", "QF", "M"] {
             assert!(input_applies("rated_current_a", code, false));
             assert!(input_applies("ac3_current_a", code, false));
@@ -2922,6 +2954,49 @@ mod start_input_tests {
             parse_device_input("load_torque_ratio", "0,5"),
             Ok(Some(Value::Float(0.5)))
         );
+    }
+
+    #[test]
+    fn a_double_or_triple_click_in_a_number_field_replaces_the_whole_value() {
+        for clicks in [2, 3] {
+            let ctx = egui::Context::default();
+            let mut text = "2.5".to_owned();
+            let mut rect = egui::Rect::NOTHING;
+            let mut time = 0.0;
+            let mut run = |events: Vec<egui::Event>, text: &mut String, rect: &mut egui::Rect| {
+                time += 0.05;
+                let input = egui::RawInput {
+                    events,
+                    time: Some(time),
+                    ..Default::default()
+                };
+                let mut out = ctx.run_ui(input, |ui| {
+                    let r = ui.add(egui::TextEdit::singleline(text));
+                    super::select_whole_value(ui, &r, text);
+                    *rect = r.rect;
+                });
+                out.textures_delta.clear();
+            };
+            run(Vec::new(), &mut text, &mut rect);
+            let pos = rect.left_center() + egui::vec2(8.0, 0.0);
+            run(vec![egui::Event::PointerMoved(pos)], &mut text, &mut rect);
+            for _ in 0..clicks {
+                for pressed in [true, false] {
+                    run(
+                        vec![egui::Event::PointerButton {
+                            pos,
+                            button: egui::PointerButton::Primary,
+                            pressed,
+                            modifiers: egui::Modifiers::NONE,
+                        }],
+                        &mut text,
+                        &mut rect,
+                    );
+                }
+            }
+            run(vec![egui::Event::Text("4".into())], &mut text, &mut rect);
+            assert_eq!(text, "4", "{clicks} clicks");
+        }
     }
 }
 

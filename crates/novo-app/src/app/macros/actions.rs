@@ -724,6 +724,9 @@ impl NovoApp {
                         }
                     });
                 }
+            } else {
+                // Nothing picked: no preview left over from an earlier pick.
+                win.shown = None;
             }
         }
         let mut open = true;
@@ -806,6 +809,9 @@ impl NovoApp {
                     .auto_shrink([false, true])
                     .max_height((ui.available_height() - 80.0).max(80.0))
                     .show(ui, |ui| match &win.shown {
+                        None if win.selected.is_some() && !can_place => {
+                            ui.weak("Open a drawing page to place this macro");
+                        }
                         None if win.selected.is_some() => {
                             ui.weak("Could not read this macro");
                         }

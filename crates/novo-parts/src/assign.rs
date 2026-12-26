@@ -14,7 +14,7 @@ use novo_core::{
 use crate::catalog::{Catalog, CatalogPart, PartKey};
 use crate::fit::{DeviceNeed, Fit, PartFacts, Role, fit};
 use crate::rating::Sizing;
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 /// How a part is assigned to a device that may already have parts.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -750,6 +750,18 @@ pub fn propose_parts<'c>(
     project: &Project,
     devices: Option<&[DeviceId]>,
 ) -> Vec<PartProposal<'c>> {
+    propose_parts_for(catalog, project, devices, &BTreeMap::new())
+}
+
+/// [`propose_parts`] with the current each device has to carry as the drawing
+/// shows it (`novo_checks::motor_loads`): a contactor or overload relay that
+/// states nothing itself is still sized for the motor behind it.
+pub fn propose_parts_for<'c>(
+    catalog: &'c Catalog,
+    project: &Project,
+    devices: Option<&[DeviceId]>,
+    loads: &BTreeMap<DeviceId, f64>,
+) -> Vec<PartProposal<'c>> {
     let mut list: Vec<&Device> = match devices {
         Some(ids) => ids.iter().filter_map(|&id| project.device(id)).collect(),
         None => project.devices().collect(),
@@ -764,6 +776,17 @@ pub fn propose_parts<'c>(
                 return None;
             }
             let need = DeviceNeed::of(project, device);
+            let loaded = loads.get(&device.id).filter(|_| {
+                crate::rating::is_rated(need.role)
+                    && crate::rating::demand(device, need.role).is_none()
+            });
+            let with_load = loaded.map(|&amps| {
+                let mut copy = device.clone();
+                copy.properties
+                    .insert("current_a".into(), novo_core::Value::Float(amps));
+                copy
+            });
+            let to_size = with_load.as_ref().unwrap_or(device);
             let mut candidates: Vec<PartCandidate> = catalog
                 .suggest(code, "", usize::MAX)
                 .into_iter()
@@ -776,7 +799,7 @@ pub fn propose_parts<'c>(
                         .or_insert_with(|| PartFacts::of(part));
                     let (mut confidence, mut reason) = judge(facts, &need)?;
                     let mut size_unchecked = false;
-                    match crate::rating::sizing(part, device, need.role) {
+                    match crate::rating::sizing(part, to_size, need.role) {
                         // Too small, or a range that misses: not a worse
                         // choice, a wrong one.
                         Sizing::TooSmall(_) => return None,
@@ -790,6 +813,12 @@ pub fn propose_parts<'c>(
                             reason = format!("{reason}; {why}");
                         }
                         Sizing::Unchecked(_) => {}
+                    }
+                    // Behind a motor, a part of a related kind that states no
+                    // rating (an auxiliary relay for a power contactor) is
+                    // not an answer.
+                    if loaded.is_some() && size_unchecked && confidence == Confidence::Unsure {
+                        return None;
                     }
                     Some(PartCandidate {
                         part,

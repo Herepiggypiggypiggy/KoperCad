@@ -1447,15 +1447,18 @@ fn manager_ui(
         match tone {
             Tone::Error => {
                 inline_flag(ui, true, false, "Add-on action failed", &text);
-                if let Some((_, entry)) = m.retry.as_ref().filter(|(said, _)| *said == text) {
-                    ui.label(&text);
-                    if ui.button("Retry").clicked() {
-                        actions.push(Act::Fetch(entry.clone()));
-                    }
+                // What was refused and why is the answer to the button just pressed: it is
+                // read without opening the flag (PW-A-003).
+                ui.label(&text);
+                if let Some((_, entry)) = m.retry.as_ref().filter(|(said, _)| *said == text)
+                    && ui.button("Retry").clicked()
+                {
+                    actions.push(Act::Fetch(entry.clone()));
                 }
             }
             Tone::Warning => {
                 inline_flag(ui, false, false, "Add-on notice", &text);
+                ui.label(&text);
             }
             _ => {
                 widgets::banner(ui, *tone, &text, |_| {});
@@ -1739,10 +1742,16 @@ fn details_ui(
     actions: &mut Vec<Act>,
 ) {
     let p = crate::theme::ui_palette();
+    // The buttons under the details: one row, and a second while removing is being confirmed.
+    let footer = if m.confirm_remove.as_deref() == Some(entry.id.as_str()) {
+        80.0
+    } else {
+        44.0
+    };
     egui::ScrollArea::vertical()
         .id_salt("addon_details")
         .auto_shrink([false, false])
-        .max_height((ui.available_height() - 44.0).max(80.0))
+        .max_height((ui.available_height() - footer).max(80.0))
         .show(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.label(
@@ -1755,7 +1764,7 @@ fn details_ui(
                 let can_toggle = matches!(entry.status, Status::Enabled | Status::Disabled);
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     // Room for the scroll bar, so the label is never clipped at the minimum width.
-                    ui.add_space(space::M);
+                    ui.add_space(space::L);
                     ui.add_enabled_ui(can_toggle, |ui| {
                         let mut value = on;
                         if ui.checkbox(&mut value, "On").changed() {
@@ -1880,6 +1889,8 @@ fn details_ui(
             }
         });
     ui.add_space(space::S);
+    // The confirm takes a row of its own: beside the other buttons it covered "Show folder".
+    let confirming = m.confirm_remove.as_deref() == Some(entry.id.as_str());
     ui.horizontal(|ui| {
         if ui.button("Update from file...").clicked() {
             actions.push(Act::Pick(Some(entry.id.clone())));
@@ -1892,19 +1903,24 @@ fn details_ui(
         if ui.button("Show folder").clicked() {
             actions.push(Act::OpenFolder);
         }
+        if !confirming {
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if widgets::ghost_button(ui, "Remove").clicked() {
+                    m.confirm_remove = Some(entry.id.clone());
+                }
+            });
+        }
+    });
+    if confirming {
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if m.confirm_remove.as_deref() == Some(entry.id.as_str()) {
-                if widgets::danger_button(ui, "Remove for good").clicked() {
-                    actions.push(Act::Remove(entry.id.clone()));
-                }
-                if ui.button("Keep it").clicked() {
-                    m.confirm_remove = None;
-                }
-            } else if widgets::ghost_button(ui, "Remove").clicked() {
-                m.confirm_remove = Some(entry.id.clone());
+            if widgets::danger_button(ui, "Remove for good").clicked() {
+                actions.push(Act::Remove(entry.id.clone()));
+            }
+            if ui.button("Keep it").clicked() {
+                m.confirm_remove = None;
             }
         });
-    });
+    }
 }
 
 /// "Works with": the add-ons this one needs (it stays off without them) and the ones it is better

@@ -35,9 +35,26 @@ impl NovoApp {
             crate::dialogs::set_output_dir(self.chosen_output_folder());
         }
         self.learn.running = Some(id.to_owned());
+        let asked = std::time::Instant::now();
         self.run_command_inner(ctx, id, argument);
+        self.show_command_answer(asked);
         self.learn.running = None;
         crate::dialogs::set_output_dir(None);
+    }
+
+    /// What a command answered stays on the status bar while its device is
+    /// selected: the cross references there would otherwise hide it and the
+    /// command would read as doing nothing.
+    pub(in crate::app) fn show_command_answer(&mut self, asked: std::time::Instant) {
+        let Some(symbol) = self.selected_symbol() else {
+            return;
+        };
+        let answer = self.messages.iter().rev().find(|m| {
+            m.level == Level::Info && !m.dismissed && m.action.is_none() && m.at >= asked
+        });
+        if let Some(answer) = answer {
+            self.wb.issue_ui.jumped = Some((answer.text.clone(), symbol));
+        }
     }
 
     fn run_command_inner(&mut self, ctx: &egui::Context, id: &str, argument: Option<&str>) {
@@ -261,6 +278,12 @@ impl NovoApp {
             "draw.shape" => self.open_shapes(argument),
             "edit.swap_symbol" => self.open_swap_symbol(),
             "edit.arrange" => self.open_arrange(argument),
+            // In Reports the Ctrl+F on the filter box is the find: the drawing is not shown.
+            "edit.find_replace"
+                if self.workspace() == crate::app::workspace::Workspace::Reports =>
+            {
+                self.reports_view.focus_filter = true
+            }
             "edit.find_replace" => self.open_find_replace(),
             "edit.copy" => self.copy_selection(ctx, false),
             "edit.cut" => self.copy_selection(ctx, true),
@@ -498,7 +521,7 @@ impl NovoApp {
             "export.bom" => {
                 self.export_report("bom", crate::app::reports::view::ReportFormat::Excel);
             }
-            "sim.factory" => self.toggle_site_builder(),
+            "sim.factory" => self.show_or_toggle_site_builder(),
             "sim.pit" => self.toggle_pump_pit(),
             "sim.air_unit" => self.toggle_air_unit(),
             "sim.filter_plant" => self.toggle_filter_plant(),
@@ -831,6 +854,14 @@ impl NovoApp {
             "view.shortcuts" => self.toggle_shortcuts(),
             "view.icon_gallery" => self.toggle_icon_gallery(),
             "view.ui_kit_gallery" => self.toggle_ui_kit_gallery(),
+            "view.theme_toggle" => self.toggle_theme(ctx),
+            "view.reduce_motion" => self.toggle_reduce_motion(),
+            "view.density_next" => self.next_density(),
+            "view.frame_time" => self.wb.shell.frame_readout.toggle(),
+            "view.high_contrast" => self.toggle_high_contrast(),
+            "view.interface_larger" => self.step_interface_size(1),
+            "view.interface_smaller" => self.step_interface_size(-1),
+            "view.interface_reset" => self.step_interface_size(0),
             "help.show_hints" => self.show_hints_again(),
             "help.whats_new" => self.show_whats_new = true,
             "help.next_lesson" => self.learn_run_command(id, None),

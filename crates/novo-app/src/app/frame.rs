@@ -99,8 +99,11 @@ impl NovoApp {
                     );
                 }
             }
+            let reports = self.workspace() == workspace::Workspace::Reports;
             commands.retain(|id| {
                 Action::from_id(id).is_some()
+                    // Ctrl+F in Reports goes to the filter box (run_command redirects it).
+                    || (reports && *id == "edit.find_replace")
                     || *id == "view.cabinet_table"
                     // F8 goes on from the plate: the first problem may be there.
                     || matches!(*id, "check.next_problem" | "check.previous_problem")
@@ -396,6 +399,7 @@ impl NovoApp {
         self.learn_overlay(&ctx, canvas_rect);
         self.build_mode(&ctx, canvas_rect);
         self.toasts(&ctx, canvas_rect);
+        self.frame_readout(&ctx, canvas_rect);
 
         self.occurrences_popup(&ctx, canvas_rect);
         self.command_field(&ctx, canvas_rect);
@@ -502,6 +506,9 @@ impl NovoApp {
         self.page_form_dialog(&ctx);
         self.sheet_import_dialog(&ctx);
         self.outline_dialogs(&ctx);
+        for id in std::mem::take(&mut self.cabinet.heat.ran) {
+            self.learn_command(id);
+        }
         let asked = std::mem::take(&mut self.cabinet.heat.app_commands);
         self.wb.queued.extend(asked);
         for id in std::mem::take(&mut self.wb.queued) {
@@ -558,6 +565,7 @@ impl NovoApp {
     pub(super) fn workspace_view(&mut self, ui: &mut egui::Ui, picked: &mut Vec<Action>) {
         if self.is_open() && self.workspace() == workspace::Workspace::Cabinet {
             self.cabinet_show(ui);
+            self.live_plate_apply(ui.ctx());
             self.touch_bar(ui.ctx(), ui.min_rect());
         } else if self.is_open() && self.workspace() == workspace::Workspace::View3d {
             self.view3d_show(ui);
@@ -602,10 +610,12 @@ impl NovoApp {
             // Commissioning mode checks the drawing against the machine; a
             // stray touch must not move a wire. One undo takes it back.
             self.undo_redo(false);
+            let asked = std::time::Instant::now();
             self.message(
                 Level::Info,
                 "Commissioning is read-only. Close it (Ctrl+K, Commissioning) to edit.",
             );
+            self.show_command_answer(asked);
         } else if !changes.is_empty() {
             self.reports_heard(&changes);
             self.mark_earthed_terminals(&changes);

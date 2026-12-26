@@ -1,0 +1,35 @@
+@title Crane template: the main page and a motion page carry the restart protection (armed relay, zero chain, trip chain)
+@area Schematic
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Walk row PW-B-131: a held motion button, a stuck Start button or a trip put back must not start a motion
+# again by itself. The template draws the armed relay on the main page and one chain of button contacts and
+# one chain of trip contacts through the motion pages. Fails on main: no such contacts, no such interruption points.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Overhead crane (configurator)
+wait 8
+key Enter
+wait 10
+click_text "Create and size"
+wait 40
+expect "Crane sizing"
+key ctrl+k
+wait 6
+text go to page 2
+wait 6
+key Return
+wait 12
+shot main-page
+check_layout
+key ctrl+k
+wait 6
+text go to page 5
+wait 6
+key Return
+wait 12
+shot hoist-page
+check_layout

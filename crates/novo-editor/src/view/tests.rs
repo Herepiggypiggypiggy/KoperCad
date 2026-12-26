@@ -866,6 +866,21 @@ fn a_drag_from_a_pin_connects_without_w() {
     assert!(!h.view.editor.tool_active());
 }
 
+/// PC2-117: the pin hint goes when the pointer leaves the drawing.
+#[test]
+fn the_pin_hint_goes_when_the_pointer_leaves() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let a = pin_at(&h.doc, Point::new(60.0, 60.0), "A2");
+    h.hover(a.x, a.y);
+    assert!(h.view.editor.pin_hovered());
+    h.frame(vec![egui::Event::PointerGone]);
+    assert!(!h.view.editor.pin_hovered());
+}
+
 #[test]
 fn a_press_just_off_a_pin_starts_a_wire_and_does_not_box_select() {
     let mut h = Harness::new();
@@ -1188,12 +1203,12 @@ fn dragging_a_contact_onto_a_coil_links_it_in_one_step() {
 fn refusal_mark_fades_only_at_the_end_and_never_with_reduced_motion() {
     let ms = Duration::from_millis;
     assert_eq!(refusal_alpha(ms(0), false), 1.0);
-    assert_eq!(refusal_alpha(ms(2000), false), 1.0);
-    let end = refusal_alpha(ms(2425), false);
+    assert_eq!(refusal_alpha(ms(5500), false), 1.0);
+    let end = refusal_alpha(ms(5925), false);
     assert!(end > 0.3 && end < 0.7, "{end}");
-    assert_eq!(refusal_alpha(ms(2500), false), 0.0);
-    assert_eq!(refusal_alpha(ms(2490), true), 1.0);
-    assert_eq!(refusal_alpha(ms(2500), true), 0.0);
+    assert_eq!(refusal_alpha(ms(6000), false), 0.0);
+    assert_eq!(refusal_alpha(ms(5990), true), 1.0);
+    assert_eq!(refusal_alpha(ms(6000), true), 0.0);
 }
 
 #[test]
@@ -1289,6 +1304,12 @@ fn the_wheel_during_a_row_drag_changes_the_pitch_and_does_not_zoom() {
     assert_ne!(
         wide, narrow,
         "the hint shows another pitch: {wide:?} {narrow:?}"
+    );
+    // The status bar shows only the first clause (R1-3): the pitch has to be in it.
+    let lead = narrow.split(" \u{b7} ").next().unwrap_or_default();
+    assert!(
+        lead.contains("pitch"),
+        "the pitch is hidden behind the ?: {narrow:?}"
     );
 }
 
@@ -1670,4 +1691,29 @@ fn a_drawing_given_the_keys_takes_w_without_a_click_or_the_pointer() {
         modifiers: egui::Modifiers::NONE,
     }]);
     assert!(h.view.editor.tool_active(), "W started the wire tool");
+}
+
+/// B7-226: the middle of a wire so short that both pins reach all of it is the wire's.
+#[test]
+fn a_click_in_the_middle_of_a_short_wire_picks_the_wire_not_a_pin() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.click(60.0, 80.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let a = pin_at(&h.doc, Point::new(60.0, 60.0), "A2");
+    let b = pin_at(&h.doc, Point::new(60.0, 80.0), "A1");
+    h.drag((a.x, a.y), (b.x, b.y));
+    assert_eq!(h.doc.project().wires().count(), 1);
+    h.click(a.x, (a.y + b.y) / 2.0, egui::PointerButton::Primary);
+    assert!(
+        !h.view.editor.tool_active(),
+        "gap {} mm at zoom {}: the click started a wire",
+        b.y - a.y,
+        h.view.canvas.viewport.zoom
+    );
+    let wire = h.doc.project().wires().next().map(|w| w.id);
+    assert_eq!(h.view.wire_part.map(|p| p.wire), wire, "the wire is picked");
+    assert!(h.view.selection().is_empty(), "not the coil beside it");
 }

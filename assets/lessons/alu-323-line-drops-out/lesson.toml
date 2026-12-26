@@ -52,8 +52,8 @@ title = "Try it yourself"
 title_nl = "Probeer het zelf"
 text = "**Goal:** see it with your own eyes. Hold Line start, watch the run relay **-K10**, then let go."
 text_nl = "**Doel:** zie het zelf. Houd Line start ingedrukt, kijk naar het looprelais **-K10** en laat dan los."
-how = ["Open page 4 (PageDown).", "In the drawing press the start button -S2 and keep the mouse button down for a moment, then let go."]
-how_nl = ["Open pagina 4 (PageDown).", "Druk in de tekening op de startknop -S2, houd de muisknop even ingedrukt en laat los."]
+how = ["Open page 4 (PageDown).", "In the drawing press the start button -S2 at its contacts 13-14 (second column), keep the mouse button down for a moment, then let go."]
+how_nl = ["Open pagina 4 (PageDown).", "Druk in de tekening op de startknop -S2 bij de contacten 13-14 (tweede kolom), houd de muisknop even ingedrukt en laat los."]
 expect = { coil_on = "-K10" }
 solve = [ { live_pole = { device = "-S2" } } ]
 
@@ -104,7 +104,7 @@ text = "Press and release Line start once. **-K10** must stay in after you let g
 text_nl = "Druk Line start een keer in en laat los. **-K10** moet aangetrokken blijven."
 how = ["Hold the start button -S2 for a moment, let go, and watch -K10 stay pulled in."]
 how_nl = ["Houd de startknop -S2 even ingedrukt, laat los en zie dat -K10 aangetrokken blijft."]
-expect = { all = [ { coil_on = "-K10" }, { not = { pole_closed = "-S2" } } ] }
+expect = { all = [ { coil_on = "-K10" }, { not = { pole_closed = "-S2:13" } } ] }
 solve = [ { live_pole = { device = "-S2" } } ]
 
 [[step]]

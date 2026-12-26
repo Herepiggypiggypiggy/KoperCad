@@ -223,6 +223,15 @@ impl NovoApp {
         if !view.iter().all(|v| v.is_finite()) {
             return;
         }
+        // A bottom drawer makes the canvas shorter, so its centre is not where
+        // the page should be when it reopens without the drawer (PW-C-013).
+        let same_page = self
+            .settings
+            .saved_view(&path)
+            .is_some_and(|saved| saved.page == index);
+        if self.wb.drawer.is_some() && same_page {
+            return;
+        }
         self.settings.remember_view(crate::settings::SavedView {
             path,
             page: index,
@@ -485,6 +494,7 @@ impl NovoApp {
         // the red dashed "removed" boxes and a Changes pane that counts them (build 8).
         self.wb.changes_ui = Default::default();
         self.wb.revisions.compare = None;
+        self.ol.forget_project();
         // The cross-reference index is keyed by revision, which two projects can share: the
         // Inspector's Relations of a motor starter showed the roller door's.
         self.wb.xref.invalidate();

@@ -268,27 +268,35 @@ pub(super) fn kit_tab(
             });
         }
         if !plan.shopping.is_empty() {
-            egui::CollapsingHeader::new(format!("Shopping list ({})", plan.shopping.len()))
-                .id_salt("kit_shop")
-                .show(ui, |ui| {
-                    egui::Grid::new("kit_shop_grid")
-                        .num_columns(5)
-                        .spacing([10.0, 2.0])
-                        .striped(true)
-                        .show(ui, |ui| {
-                            for h in ["From", "Item", "Need", "Have", "Buy"] {
-                                ui.weak(h);
-                            }
-                            ui.end_row();
-                            for l in &plan.shopping {
-                                shop_row(ui, l);
-                            }
-                        });
-                });
+            let fold =
+                egui::CollapsingHeader::new(format!("Shopping list ({})", plan.shopping.len()))
+                    .id_salt("kit_shop")
+                    .show(ui, |ui| {
+                        egui::Grid::new("kit_shop_grid")
+                            .num_columns(5)
+                            .spacing([10.0, 2.0])
+                            .striped(true)
+                            .show(ui, |ui| {
+                                for h in ["From", "Item", "Need", "Have", "Buy"] {
+                                    ui.weak(h);
+                                }
+                                ui.end_row();
+                                for l in &plan.shopping {
+                                    shop_row(ui, l);
+                                }
+                            });
+                    });
+            crate::app::cabinet::bar::note_rect(
+                ui.ctx(),
+                "bench.kitting_shopping",
+                "Shopping list header",
+                fold.header_response.rect,
+                fold.header_response.clicked(),
+            );
         }
     }
     ui.add_space(6.0);
-    egui::CollapsingHeader::new("Stock the shop buys and holds")
+    let stock = egui::CollapsingHeader::new("Stock the shop buys and holds")
         .id_salt("kit_settings_open")
         .default_open(false)
         .show(ui, |ui| {
@@ -388,6 +396,13 @@ pub(super) fn kit_tab(
         );
     }
         });
+    crate::app::cabinet::bar::note_rect(
+        ui.ctx(),
+        "bench.kitting_stock",
+        "Stock settings header",
+        stock.header_response.rect,
+        stock.header_response.clicked(),
+    );
 }
 
 impl NovoApp {

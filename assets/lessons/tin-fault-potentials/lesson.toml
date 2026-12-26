@@ -70,10 +70,10 @@ text_nl = """
 De live-weergave kan zeggen waarom een draad of een apparaat onder spanning staat of dood is. Zet de vraag aan.
 """
 how = [
-  "Open the Simulate menu and choose the Why is it lit or dead question.",
+  "Open the Simulate menu and choose Why is this lit or dead?",
 ]
 how_nl = [
-  "Open het menu Simulate en kies de vraag Why is it lit or dead.",
+  "Open het menu Simulate en kies Why is this lit or dead?",
 ]
 hints = [
   "You can also search for the question with the command search.",

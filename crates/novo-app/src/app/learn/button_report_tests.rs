@@ -47,6 +47,9 @@ fn sources(dir: &std::path::Path, out: &mut Vec<(String, String)>) {
 const NOT_A_BUTTON: &[(&str, &str)] = &[
     // A waiver opens the list to ask for its reason.
     ("show_issues", "flags/mod.rs"),
+    // Cut and the touch bar's Finish share the key handler with Delete; neither is Delete.
+    ("editor_key", "clipboard/mod.rs"),
+    ("editor_key", "touch_bar.rs"),
     // Project options and Variants typed without an argument, inside their own command.
     ("open_options", "machine/mod.rs"),
     ("open_options", "variants/mod.rs"),
@@ -144,6 +147,49 @@ fn the_cabinet_bar_buttons_tick_the_command_steps() {
         assert!(
             run.has_seen(&novo_learn::Event::Command(command.to_owned())),
             "{anchor} does not report {command}"
+        );
+    }
+}
+
+/// Places that do a command's work without going through its method: the source line that does
+/// it, the command a lesson waits for, and how close above it the report has to be.
+const DIRECT: &[(&str, &str, &str)] = &[
+    // The Table and Plate buttons of the cabinet bar (PC2-51).
+    (
+        "cabinet/mod.rs",
+        "self.cabinet.table = !showing;",
+        "view.cabinet_table",
+    ),
+    ("heat/mod.rs", "if whatif.clicked()", "heat.cooling_whatif"),
+    (
+        "live/mod.rs",
+        "self.wb.live.plc.window = true;",
+        "sim.plc_program",
+    ),
+    (
+        "drawers.rs",
+        "self.restore_declined(&wires);",
+        "terminal.restore_declined",
+    ),
+    ("outline/mod.rs", ".edit(\"Delete page\"", "page.delete"),
+    ("outline/mod.rs", ".edit(\"Delete pages\"", "page.delete"),
+];
+
+#[test]
+fn work_done_without_the_command_is_reported_as_the_command() {
+    let app = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/app");
+    for (file, line, command) in DIRECT {
+        let text = std::fs::read_to_string(app.join(file)).unwrap();
+        let lines: Vec<&str> = text.lines().collect();
+        let at = lines
+            .iter()
+            .position(|l| l.contains(line))
+            .unwrap_or_else(|| panic!("{file} no longer has `{line}`"));
+        let near = lines[at.saturating_sub(8)..(at + 8).min(lines.len())].join("\n");
+        assert!(
+            near.contains(&format!("\"{command}\""))
+                && (near.contains("learn_command(") || near.contains("ran.push(")),
+            "{file}: `{line}` does the work of {command} without reporting it"
         );
     }
 }

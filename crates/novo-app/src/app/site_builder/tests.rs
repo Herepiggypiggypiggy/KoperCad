@@ -244,7 +244,8 @@ fn a_crane_on_the_site_gets_its_schematics_once_under_its_own_tag() {
 fn every_generator_the_builder_may_run_builds() {
     use novo_addons::kit_content::generators::GENERATORS;
     for g in GENERATORS.iter().filter(|g| g.into_site) {
-        let doc = super::machine::build(g.id).unwrap_or_else(|e| panic!("{}: {e}", g.id));
+        let doc = super::machine::build(g.id, &Default::default())
+            .unwrap_or_else(|e| panic!("{}: {e}", g.id));
         assert!(doc.project().devices().count() > 0, "{}", g.id);
     }
 }
@@ -387,8 +388,16 @@ fn generate_draws_the_machines_and_links_on_the_pages() {
             .pages()
             .any(|p| p.title == "Machines and links of the site")
     );
-    assert!(first.iter().any(|t| t.contains("Infeed belt.discharge to")));
-    assert!(first.iter().any(|t| t.starts_with("run_cmd to ")));
+    assert!(
+        first
+            .iter()
+            .any(|t| t.contains("Infeed belt, Discharge to ")),
+        "{first:?}"
+    );
+    assert!(
+        first.iter().any(|t| t.starts_with("Run command to ")),
+        "{first:?}"
+    );
     // A renamed machine is rewritten, not doubled.
     let id = *site.instances.keys().next().unwrap();
     site.instance_mut(id).unwrap().name = "Renamed".into();
@@ -745,7 +754,7 @@ fn a_generator_appended_to_a_project_checks_as_it_does_on_its_own() {
         .filter(|g| g.into_site)
         .map(|g| g.id);
     for id in ids {
-        let source = super::machine::build(id).unwrap();
+        let source = super::machine::build(id, &Default::default()).unwrap();
         let mut doc = Document::new(base.clone());
         doc.transact("append", |tx| {
             novo_workflow::append::append_project(tx, source.project(), &tag)
@@ -755,6 +764,128 @@ fn a_generator_appended_to_a_project_checks_as_it_does_on_its_own() {
         want.sort();
         assert_eq!(findings_of(doc.project()), want, "{id}");
     }
+}
+
+/// Every kit machine Generate draws, with what its drawings hold.
+fn designs() -> Vec<(String, Vec<String>)> {
+    use novo_core::TextContent;
+    use novo_site::interface::ModuleDescriptor;
+    let mut out = Vec::new();
+    let mut texts: Vec<String> = Vec::new();
+    let addons = concat!(env!("CARGO_MANIFEST_DIR"), "/../../addons");
+    for kit in std::fs::read_dir(addons).unwrap() {
+        let modules = kit.unwrap().path().join("pack/data/modules");
+        let Ok(dir) = std::fs::read_dir(modules) else {
+            continue;
+        };
+        for f in dir {
+            let path = f.unwrap().path();
+            if path.to_string_lossy().ends_with(".module.toml") {
+                texts.push(std::fs::read_to_string(path).unwrap());
+            }
+        }
+    }
+    for text in texts {
+        let entry = entry_of(&ModuleDescriptor::from_toml(&text).unwrap());
+        let mut site = Site::new("T");
+        let id = place(&mut site, &entry, 1000.0, 1000.0, 100.0).unwrap();
+        let inst = &site.instances[&id];
+        if !super::machine::draws(inst) {
+            continue;
+        }
+        let generator = &inst.wizard["generator"];
+        let doc = super::machine::build(generator, &inst.wizard)
+            .unwrap_or_else(|e| panic!("{}: {e}", entry.name));
+        let project = doc.project();
+        let mut drawn: Vec<String> = project
+            .texts()
+            .filter_map(|t| match &t.content {
+                TextContent::Literal { text } => Some(text.clone()),
+                _ => None,
+            })
+            .chain(project.pages().map(|p| p.title.clone()))
+            .chain(
+                project
+                    .devices()
+                    .map(|d| format!("{} {} {:?}", d.tag, d.description, d.properties)),
+            )
+            .collect();
+        drawn.sort();
+        out.push((inst.snapshot.module_id.clone(), drawn));
+    }
+    out.sort();
+    out
+}
+
+#[test]
+fn every_machine_type_that_is_drawn_gets_its_own_design() {
+    let drawn = designs();
+    let ids: Vec<&str> = drawn.iter().map(|(id, _)| id.as_str()).collect();
+    assert_eq!(
+        ids,
+        [
+            "conveyor.belt",
+            "conveyor.heavy-roller",
+            "crane.overhead",
+            "pump-station.booster",
+            "pump-station.duplex",
+            "ventilation.unit",
+            "water-treatment.unit",
+        ]
+    );
+    for (n, (a, x)) in drawn.iter().enumerate() {
+        for (b, y) in &drawn[n + 1..] {
+            assert_ne!(x, y, "{a} and {b} are drawn the same");
+        }
+    }
+    let roller = &drawn[1].1.join("\n");
+    assert!(roller.contains("Roller conveyor for drum-200l"), "{roller}");
+    assert!(roller.contains("1.5 kW"), "no 1.5 kW motor: {roller}");
+}
+
+#[test]
+fn a_crane_type_without_a_design_says_so() {
+    for id in ["crane.gantry", "crane.jib", "crane.monorail"] {
+        let mut site = Site::new("T");
+        let mut e = palette(None).0[0].clone();
+        e.generator = Some("generate.crane_configured".into());
+        e.snapshot.module_id = id.into();
+        let i = place(&mut site, &e, 1000.0, 1000.0, 100.0).unwrap();
+        let note = generator_note(&site.instances[&i]).unwrap();
+        assert!(note.starts_with("There is no design"), "{note}");
+        assert!(
+            !desired(&site)
+                .0
+                .iter()
+                .any(|d| d.key == super::logic::PROJECT_KEY)
+        );
+    }
+}
+
+#[test]
+fn a_machine_saved_without_its_answers_gets_them_back() {
+    let entries = example_palette();
+    let roller = entries
+        .iter()
+        .find(|e| e.snapshot.module_id == "conveyor.heavy-roller")
+        .unwrap();
+    let mut site = Site::new("T");
+    let id = place(&mut site, roller, 1000.0, 1000.0, 100.0).unwrap();
+    site.instance_mut(id)
+        .unwrap()
+        .wizard
+        .retain(|k, _| k == "generator");
+    fill_answers(&mut site, &entries);
+    assert_eq!(site.instances[&id].wizard["item"], "drum-200l");
+}
+
+#[test]
+fn only_the_untouched_first_page_of_a_new_project_counts_as_blank() {
+    let mut doc = novo_core::Document::default();
+    let page = doc.transact("page", |tx| tx.add_page("1")).unwrap().0;
+    assert_eq!(super::lone_blank_page(doc.project()), Some(page));
+    doc.transact("page", |tx| tx.add_page("2")).unwrap();
+    assert_eq!(super::lone_blank_page(doc.project()), None);
 }
 
 #[test]
@@ -777,4 +908,96 @@ fn no_shipped_example_asks_a_feeder_for_more_than_it_gives() {
             .collect();
         assert!(over.is_empty(), "{name}: {over:?}");
     }
+}
+
+/// PW-B-154: the board's 24 V control supply into a pump's mains supply was taken without a word.
+#[test]
+fn a_supply_link_that_cannot_work_is_an_error() {
+    let palette = example_palette();
+    let pick = |id: &str| palette.iter().find(|e| e.snapshot.module_id == id).unwrap();
+    let ratings = super::logic::ratings(None);
+    let linked = |from: &str| {
+        let mut site = Site::new("T");
+        let board = place(&mut site, pick("core.board"), 0.0, 0.0, 100.0).unwrap();
+        let pump = place(&mut site, pick("core.pump"), 6000.0, 0.0, 100.0).unwrap();
+        link(
+            &mut site,
+            PortRef::new(board, from),
+            PortRef::new(pump, "supply"),
+        )
+        .unwrap();
+        all_findings(&site, &Default::default(), &ratings)
+            .into_iter()
+            .filter(|f| f.code == "SB-02")
+            .map(|f| (f.severity, f.message))
+            .collect::<Vec<_>>()
+    };
+    let wrong = linked("out24");
+    assert!(
+        wrong
+            .iter()
+            .any(|(s, m)| *s == novo_site::model::Severity::Error && m.contains("DC source")),
+        "{wrong:?}"
+    );
+    assert_eq!(linked("out400"), Vec::new());
+}
+
+#[test]
+fn the_examples_have_no_link_that_cannot_work() {
+    let palette = example_palette();
+    let mut all = novo_site::standin::catalog::core_descriptors();
+    all.extend(kit_descriptors());
+    let ratings = novo_site::report::ratings_of(all);
+    for (name, load) in EXAMPLES {
+        let mut site = Site::new(name);
+        load(&mut site, &palette).unwrap();
+        let bad: Vec<_> = all_findings(&site, &Default::default(), &ratings)
+            .into_iter()
+            .filter(|f| f.code == "SB-02")
+            .map(|f| f.message)
+            .collect();
+        assert_eq!(bad, Vec::<String>::new(), "{name}");
+    }
+}
+
+#[test]
+fn ports_drawn_on_top_of_each_other_are_pushed_apart() {
+    use eframe::egui::Pos2;
+    use novo_site::model::PortKind::*;
+    let r = |n: &str| PortRef::new(novo_site::model::InstanceId(1), n);
+    let mut spots = vec![
+        (r("a"), PowerOut, Pos2::new(50.0, 100.0)),
+        (r("b"), PowerOut, Pos2::new(50.0, 103.0)),
+        (r("c"), PowerOut, Pos2::new(50.0, 106.0)),
+        (r("d"), PowerIn, Pos2::new(10.0, 103.0)),
+    ];
+    super::view::spread_ports(&mut spots);
+    assert_eq!(spots[0].2, Pos2::new(50.0, 92.0));
+    assert_eq!(spots[1].2, Pos2::new(50.0, 103.0));
+    assert_eq!(spots[2].2, Pos2::new(50.0, 114.0));
+    assert_eq!(
+        spots[3].2,
+        Pos2::new(10.0, 103.0),
+        "one port alone stays put"
+    );
+}
+
+#[test]
+fn a_refused_link_names_the_ports_as_the_user_reads_them() {
+    let mut site = Site::new("T");
+    let board = entry("core.board");
+    let pump = entry("core.pump");
+    let b = place(&mut site, &board, 2000.0, 2000.0, 100.0).unwrap();
+    let p = place(&mut site, &pump, 9000.0, 2000.0, 100.0).unwrap();
+    let why = link(
+        &mut site,
+        PortRef::new(b, "out24"),
+        PortRef::new(p, "run_cmd"),
+    )
+    .unwrap_err();
+    assert!(
+        why.contains("Control supply 24 V (power out) cannot be linked to"),
+        "{why}"
+    );
+    assert!(!why.contains("out24") && !why.contains("PowerOut"), "{why}");
 }

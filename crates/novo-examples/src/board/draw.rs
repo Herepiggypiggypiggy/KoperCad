@@ -161,7 +161,7 @@ impl Sheet {
                 props: props.iter().map(|(k, v)| ((*k).to_owned(), *v)).collect(),
                 text_props: BTreeMap::new(),
                 generic: true,
-                reason: "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose".into(),
+                reason: "planning article of the Building kit, no maker part chosen; no let-through energy is stated: take it from the data sheet of the breaker you choose".into(),
             });
     }
     fn device(
@@ -498,7 +498,18 @@ Illustration only, not a verified design.",
             })
             .collect(),
         safety_functions: Vec::new(),
-        properties: BTreeMap::new(),
+        // What the project check compares: the estimated demand of the busiest phase against the
+        // main fuse, both in A.
+        properties: BTreeMap::from([
+            (
+                "board.demand_a".to_owned(),
+                novo_core::Value::Float((plan.demand_a * 10.0).round() / 10.0),
+            ),
+            (
+                "board.main_a".to_owned(),
+                novo_core::Value::Float(inp.main_a),
+            ),
+        ]),
         reports: true,
         split_fanouts: true,
         route_detours: false,
@@ -765,17 +776,11 @@ fn draw_circuit(
             1.0 + 0.6 * poles as f64,
         )
     };
-    let mut article_props = vec![
+    let article_props = vec![
         ("rated_current_a", c.in_a),
         ("poles", poles as f64),
         ("breaking_capacity_ka", super::PLANNING_ICU_KA),
     ];
-    let has_let_through = if let Some(e) = super::rules::let_through_i2t(c.in_a) {
-        article_props.push(("let_through_i2t", e));
-        true
-    } else {
-        false
-    };
     s.article(
         &a,
         &desc,
@@ -783,11 +788,6 @@ fn draw_circuit(
         loss,
         &article_props,
     );
-    if has_let_through && let Some(art) = s.articles.get_mut(&a) {
-        // Not read by us from the original table: an estimate, not a maker value.
-        art.text_props
-            .insert("let_through_i2t_source".into(), "estimated".into());
-    }
     let mut props: Vec<(&str, f64)> = Vec::new();
     let mut text: Vec<(&str, &str)> = vec![("trip_curve", c.curve)];
     if let Some(r) = &c.own_rcd {

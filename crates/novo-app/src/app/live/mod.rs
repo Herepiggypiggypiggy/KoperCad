@@ -32,6 +32,7 @@ pub(in crate::app) mod anim;
 pub(in crate::app) mod cabinet;
 pub(in crate::app) mod flow;
 mod order_card;
+mod plate;
 
 /// Radius of a pole badge, in screen points.
 const BADGE: f32 = 6.0;
@@ -198,6 +199,15 @@ pub(super) struct Solved {
     defects: u64,
     /// The solution already carries the outputs the cogs set.
     cogs: bool,
+    /// Wires an injected defect cut: they are in the drawing and not in `netlist`.
+    broken: BTreeMap<WireId, Option<Endpoint>>,
+}
+
+impl Solved {
+    /// The net whose state a drawn wire shows: `None` is dead.
+    pub(super) fn wire_net(&self, wire: &novo_core::Wire) -> Option<NetId> {
+        novo_sim::inject::wire_net(&self.netlist, &self.settled.solution, &self.broken, wire)
+    }
 }
 
 impl LiveView {
@@ -412,6 +422,10 @@ impl LiveView {
     fn solved_base(&mut self, project: &Project, dt: f64) -> &Solved {
         // Controller signals first: they set poles the solution below is worked out from.
         self.ctl.drive(project, dt, &mut self.poles, &mut self.plc);
+        // Devices with a model (a safety relay, a drive) keep the outputs they have while the
+        // circuit is solved: left out, their contacts would read open for one solve, and every
+        // contactor behind them would drop out and lose its seal-in.
+        let models = self.cogs.sync(project);
         if self.plc.is_running() {
             // A program is scanning: every frame is a scan, and the circuit
             // is solved again with the outputs it just set.
@@ -419,20 +433,29 @@ impl LiveView {
             // Injected defects reach the scan: a dead channel, a welded contact, a cut wire.
             // Nothing is copied but an `Arc`: the faulted drawing is borrowed from the set.
             let dt = dt.min(0.1);
+            let outputs = |mut faults: novo_sim::Faults, cogs: &super::cogs::CogsLive| {
+                if models {
+                    let last = previous.as_ref().map(|s| (&*s.netlist, &s.settled));
+                    cogs.overlay(&mut faults, last);
+                }
+                faults
+            };
             let (netlist, scanned) = match self.defects.prepare(project) {
                 Some(p) => {
                     let netlist = p.netlist().clone();
+                    let faults = outputs(p.faults().clone(), &self.cogs);
                     let scanned = self.plc.step(
                         p.project(project),
                         &netlist,
                         &self.poles,
                         &self.forced,
                         dt,
-                        p.faults(),
+                        &faults,
                     );
                     (netlist, scanned)
                 }
                 None => {
+                    let faults = outputs(novo_sim::Faults::default(), &self.cogs);
                     let netlist = match previous {
                         Some(s)
                             if s.revision == project.revision()
@@ -442,14 +465,9 @@ impl LiveView {
                         }
                         _ => project.netlist(),
                     };
-                    let scanned = self.plc.step(
-                        project,
-                        &netlist,
-                        &self.poles,
-                        &self.forced,
-                        dt,
-                        &novo_sim::Faults::default(),
-                    );
+                    let scanned =
+                        self.plc
+                            .step(project, &netlist, &self.poles, &self.forced, dt, &faults);
                     (netlist, scanned)
                 }
             };
@@ -463,6 +481,7 @@ impl LiveView {
                     plc_on: self.plc.outputs_on(),
                     defects: self.defects.generation(),
                     cogs: false,
+                    broken: self.defects.broken(project),
                 });
                 return self.solved.as_ref().expect("set above");
             }
@@ -553,7 +572,12 @@ impl LiveView {
                 plc_on: BTreeSet::new(),
                 defects: self.defects.generation(),
                 cogs: false,
+                broken: self.defects.broken(project),
             });
+        }
+        if models && (changed || counting) {
+            let held = before.as_ref().map(|(_, c)| c.clone()).unwrap_or_default();
+            self.resolve_with_models(project, &held, clock_before.clone());
         }
         if let Some(s) = self.solved.as_ref() {
             self.defects.follow(&s.settled.energized, &self.clock);
@@ -562,6 +586,37 @@ impl LiveView {
             self.note_order(project, before, clock);
         }
         self.solved.as_ref().expect("solved above")
+    }
+
+    /// Solves the last solution again from the coils that held before it, with the outputs of
+    /// the device models in force, and with the clock as it stood then.
+    fn resolve_with_models(
+        &mut self,
+        project: &Project,
+        held: &BTreeSet<SymbolId>,
+        clock: Option<Clock>,
+    ) {
+        let Some(solved) = self.solved.as_mut() else {
+            return;
+        };
+        if let Some(clock) = clock {
+            self.clock = clock;
+        }
+        let prepared = self.defects.prepared_for(project);
+        let (base_project, faults) = match prepared {
+            Some(p) => (p.project(project), p.faults().clone()),
+            None => (project, novo_sim::Faults::default()),
+        };
+        solved.settled = self.cogs.bench_mut().resolve(
+            base_project,
+            &solved.netlist,
+            &solved.poles,
+            &solved.forced,
+            held,
+            &mut self.clock,
+            &faults,
+        );
+        solved.cogs = true;
     }
 
     /// Adds what just switched to the order list, when something did.
@@ -577,8 +632,11 @@ impl LiveView {
         if solved.settled.poles == poles && solved.settled.energized == coils {
             return;
         }
+        let cogs = &self.cogs;
         let replay =
             |project: &Project, netlist: &Netlist, faults: &novo_sim::Faults, clock: &mut Clock| {
+                let mut faults = faults.clone();
+                cogs.overlay(&mut faults, Some((netlist, &solved.settled)));
                 novo_sim::order::switching_order(
                     project,
                     netlist,
@@ -587,7 +645,7 @@ impl LiveView {
                     &solved.poles,
                     &solved.forced,
                     clock,
-                    faults,
+                    &faults,
                 )
             };
         let steps = match self.defects.prepare(project) {
@@ -632,8 +690,8 @@ impl LiveView {
     }
 
     /// What a lesson step can read off the live view: the devices whose coil
-    /// is energized, the pins that carry a potential and the devices with a
-    /// pole closed, all by tag and designation.
+    /// is energized, the pins that carry a potential, and the devices with a
+    /// pole closed (with the pins of each closed pole), all by tag and designation.
     pub(super) fn learn_facts(
         &mut self,
         project: &Project,
@@ -650,11 +708,21 @@ impl LiveView {
             .iter()
             .filter_map(|s| tag_of(*s))
             .collect();
-        let closed = project
-            .symbols()
-            .filter(|s| (0..s.pass_through.len()).any(|g| solved.settled.poles.is_closed(s.id, g)))
-            .filter_map(|s| tag_of(s.id))
-            .collect();
+        // The device's tag for any closed pole, and each closed pole's pins (`-S2:13`), so a
+        // lesson can name one pole of a button that also has a break contact.
+        let mut closed = BTreeSet::new();
+        for symbol in project.symbols() {
+            for (group, pins) in symbol.pass_through.iter().enumerate() {
+                if !solved.settled.poles.is_closed(symbol.id, group) {
+                    continue;
+                }
+                closed.extend(tag_of(symbol.id));
+                closed.extend(
+                    pins.iter()
+                        .filter_map(|p| project.pin_designation(PinRef::new(symbol.id, *p))),
+                );
+            }
+        }
         let mut pins = BTreeSet::new();
         for symbol in project.symbols() {
             for index in 0..symbol.pins.len() {
@@ -1005,11 +1073,14 @@ pub(super) fn together(project: &Project, symbol: SymbolId) -> Vec<SymbolId> {
     members
 }
 
-/// A pushbutton or foot switch: it springs back when let go.
+/// A pushbutton or foot switch: it springs back when let go. Its second contact block drawn
+/// elsewhere as a plain contact is the same button and springs back too.
 pub(super) fn is_momentary(project: &Project, symbol: SymbolId) -> bool {
-    project
-        .symbol(symbol)
-        .is_some_and(|s| novo_sim::explain::is_pushbutton_key(&s.symbol.0))
+    together(project, symbol).into_iter().any(|member| {
+        project
+            .symbol(member)
+            .is_some_and(|s| novo_sim::explain::is_pushbutton_key(&s.symbol.0))
+    })
 }
 
 /// A fuse is not a switch: a click on its dot only picks it, a double-click pulls it or puts it
@@ -1030,12 +1101,7 @@ pub(super) struct LitWire {
 }
 
 /// The wires of `page` as world polylines (mm) with their live state.
-pub(super) fn lit_wires(
-    project: &Project,
-    page: PageId,
-    netlist: &Netlist,
-    solution: &Solution,
-) -> Vec<LitWire> {
+pub(super) fn lit_wires(project: &Project, page: PageId, solved: &Solved) -> Vec<LitWire> {
     project
         .wires()
         .filter(|w| w.page == page)
@@ -1045,8 +1111,10 @@ pub(super) fn lit_wires(
             let mut points = vec![egui::vec2(a.x as f32, a.y as f32)];
             points.extend(w.route.iter().map(|p| egui::vec2(p.x as f32, p.y as f32)));
             points.push(egui::vec2(b.x as f32, b.y as f32));
-            let net = netlist.net_of_wire(w);
-            let live = net.map_or(Live::Dead, |n| solution.net(n).clone());
+            let net = solved.wire_net(w);
+            let live = net.map_or(Live::Dead, |n| solved.settled.solution.net(n).clone());
+            // No current runs through a broken wire: it takes a colour, not a place on a path.
+            let net = net.filter(|_| !solved.broken.contains_key(&w.id));
             Some(LitWire {
                 id: w.id,
                 net,
@@ -1172,16 +1240,23 @@ pub(super) fn hide_split_poles(
 }
 
 /// `settled` with the contacts of hand buttons and switches put as the person left them, so
-/// that a defect in one of them is not drawn. Breakers keep what they did.
+/// that a defect in one of them is not drawn. Breakers keep what they did, except one of
+/// `burnt` (a hidden contact that does not close): its handle stands as it was left.
 fn handle_poles(
     project: &Project,
     page: PageId,
     hand: &PoleState,
     settled: &PoleState,
+    burnt: &[&str],
 ) -> PoleState {
+    let burnt: BTreeSet<_> = burnt
+        .iter()
+        .filter_map(|tag| novo_sim::inject::device_by_text(project, tag).ok())
+        .collect();
     let mut shown = settled.clone();
     for op in operators(project, page, hand) {
-        if op.kind == "breaker" {
+        let device = project.symbol(op.symbol).and_then(|s| s.device());
+        if op.kind == "breaker" && !device.is_some_and(|d| burnt.contains(&d)) {
             continue;
         }
         for member in together(project, op.symbol) {
@@ -1428,20 +1503,19 @@ pub(super) fn legend(
     wires: &[LitWire],
     project: &Project,
     page: PageId,
-    netlist: &Netlist,
-    solution: &Solution,
+    solved: &Solved,
 ) -> Legend {
     let mut seen: Vec<NetId> = Vec::new();
     let mut legend = Legend::default();
     for wire in project.wires().filter(|w| w.page == page) {
-        let Some(net) = netlist.net_of_wire(wire) else {
+        let Some(net) = solved.wire_net(wire) else {
             continue;
         };
         if seen.contains(&net) {
             continue;
         }
         seen.push(net);
-        match solution.net(net) {
+        match solved.settled.solution.net(net) {
             Live::Dead => {}
             Live::Carries(p) => *legend.carried.entry(*p).or_default() += 1,
             Live::Shorted(_) => legend.shorted += 1,
@@ -1877,18 +1951,18 @@ impl NovoApp {
             .map(|p| p.faults().clone());
         let solved = live.solved.as_ref().expect("solved above");
         let timing = solved.settled.timing.then_some(solved.settled.remaining);
-        let wires = lit_wires(project, page, &solved.netlist, &solved.settled.solution);
-        let legend = legend(
-            &wires,
-            project,
-            page,
-            &solved.netlist,
-            &solved.settled.solution,
-        );
+        let wires = lit_wires(project, page, solved);
+        let legend = legend(&wires, project, page, solved);
         // A hidden fault must not show on the handle: the dot of a burnt button contact is
         // drawn as its button stands (B5-11).
         let mut badges = if live.defects.any_masked() {
-            let shown = handle_poles(project, page, &live.poles, &solved.settled.poles);
+            let shown = handle_poles(
+                project,
+                page,
+                &live.poles,
+                &solved.settled.poles,
+                &live.defects.hidden_open_contacts(),
+            );
             pole_badges(project, page, &shown)
         } else {
             pole_badges(project, page, &solved.settled.poles)
@@ -2254,7 +2328,7 @@ impl NovoApp {
                 }
             }
             if time.is_some() {
-                ctx.request_repaint_after(super::motion::FRAME);
+                ctx.request_repaint_after(super::motion::frame_spacing(ctx));
             }
         }
     }
@@ -2684,11 +2758,17 @@ impl NovoApp {
         let mut clear_why = false;
         let mut follow: Option<SymbolId> = None;
         let why_mode = self.wb.live.why_mode;
-        let operators = self
-            .wb
-            .live
-            .operate
-            .list(project, page, &self.wb.live.poles, poles);
+        // The card must not show a hidden fault either: "off" on a breaker nobody tripped
+        // would name it.
+        let burnt = self.wb.live.defects.hidden_open_contacts();
+        let shown = (!burnt.is_empty())
+            .then(|| handle_poles(project, page, &self.wb.live.poles, poles, &burnt));
+        let operators = self.wb.live.operate.list(
+            project,
+            page,
+            &self.wb.live.poles,
+            shown.as_ref().unwrap_or(poles),
+        );
         let tripped: BTreeSet<SymbolId> = operators
             .iter()
             .filter(|o| self.wb.live.tripped_guard(project, o.symbol).is_some())
@@ -2730,10 +2810,16 @@ impl NovoApp {
         .dockable()
         .scrolls()
         .show(ctx, |ui| {
-            if ui
-                .small_button("✕ Close")
-                .on_hover_text(super::tips::hover(ui.ctx(), "Close", "sim.live"))
-                .clicked()
+            // Docked, the Close button is in the pane's header (a row of its own cost the card
+            // its last rows beside a lesson card or a Controller); floating it stays here.
+            if super::panel_dock::take_live_close(ui.ctx()) {
+                leave = true;
+            }
+            if super::panel_dock::slot_of(ui.ctx(), "live_card").is_none()
+                && ui
+                    .small_button("✕ Close")
+                    .on_hover_text(super::tips::hover(ui.ctx(), "Close", "sim.live"))
+                    .clicked()
             {
                 leave = true;
             }
@@ -2904,6 +2990,14 @@ impl NovoApp {
                     ui.colored_label(crate::theme::ui_palette().success, "running");
                 }
             });
+            if has_plc && !plc_running {
+                // PW-B-166: a drawn PLC (a safety PLC on a crane too) has no model until a program
+                // runs on it, so the relays its outputs drive stay open. Say so instead of leaving
+                // a motion that waits for such a relay looking broken.
+                ui.weak(
+                    "A PLC is drawn but no program runs on it, so the contacts and relays its outputs drive stay open and a motion released by them does not run here. Open PLC program… and press Run.",
+                );
+            }
             if why_mode && answer.is_none() {
                 ui.weak("Click a wire or a device");
                 if !supply {
@@ -3098,6 +3192,7 @@ impl NovoApp {
             self.learn_signal("live_reset");
         }
         if open_plc {
+            self.learn_command("sim.plc_program");
             self.wb.live.plc.window = true;
         }
         if open_controller {
@@ -3378,10 +3473,15 @@ impl NovoApp {
     /// A click on a pole badge: `together` flips every pole of the symbol
     /// (a plain click), else this pole only (Shift+click).
     pub(super) fn live_pole_clicked(&mut self, symbol: SymbolId, group: usize, together: bool) {
-        self.live_select(symbol);
+        // In a lesson a selection opens the Inspector over half of the Learn card, so only a
+        // step that asks for one gets it (PC2-116).
+        if self.learn.run.is_none() || self.learn_asks_to_select() {
+            self.live_select(symbol);
+        }
         // "Click the device" must not work it as well: a learner who did opened the overload
         // contact and then read it as the fault (walk row B7-54).
         if !self.learn_asks_to_select() {
+            self.wb.inspector.live_switched = Some(symbol);
             self.live_pole_flip(symbol, group, together);
         }
     }
@@ -3460,6 +3560,7 @@ fn symbol_name(project: &Project, symbol: SymbolId) -> String {
 
 #[cfg(test)]
 mod tests {
+    mod broken;
     mod changeover;
     mod dock_resize;
     mod hold;
@@ -3467,6 +3568,7 @@ mod tests {
     mod one_tool;
     mod operator_list;
     mod planted;
+    mod safety_seal_in;
     mod select;
     mod stays_on;
     mod tripped;
@@ -3538,15 +3640,10 @@ mod tests {
         let mut live = LiveView::default();
         let carrying = |live: &mut LiveView| {
             let solved = live.solved(doc.project(), 0.0);
-            lit_wires(
-                doc.project(),
-                page,
-                &solved.netlist,
-                &solved.settled.solution,
-            )
-            .iter()
-            .filter(|w| matches!(w.live, Live::Carries(_)))
-            .count()
+            lit_wires(doc.project(), page, solved)
+                .iter()
+                .filter(|w| matches!(w.live, Live::Carries(_)))
+                .count()
         };
         // The wire from the feed to the contact is lit at rest; the one
         // behind the contact is not.
@@ -3836,19 +3933,8 @@ mod tests {
         let mut live = LiveView::default();
         live.flip(contact, 0);
         let solved = live.solved(doc.project(), 0.0);
-        let wires = lit_wires(
-            doc.project(),
-            page,
-            &solved.netlist,
-            &solved.settled.solution,
-        );
-        let l = legend(
-            &wires,
-            doc.project(),
-            page,
-            &solved.netlist,
-            &solved.settled.solution,
-        );
+        let wires = lit_wires(doc.project(), page, solved);
+        let l = legend(&wires, doc.project(), page, solved);
         assert_eq!(l.carried.len(), 1);
         assert_eq!(*l.carried.values().next().unwrap(), 2);
         assert_eq!(l.shorted, 0);
@@ -3968,8 +4054,38 @@ mod tests {
         // B5-11: a contact that differs because of a defect is not a press.
         let ops = operators_against(project, page, &rest, &pressed, &rest);
         assert_eq!((ops[0].state, ops[0].active), ("released", false));
-        let shown = handle_poles(project, page, &rest, &pressed);
+        let shown = handle_poles(project, page, &rest, &pressed, &[]);
         assert_eq!(shown.is_closed(start, 0), rest.is_closed(start, 0));
+    }
+
+    #[test]
+    fn a_hidden_open_contact_leaves_the_breaker_handle_on() {
+        let mut doc = Document::default();
+        let (out, _) = doc
+            .transact("Draw", |tx| {
+                let page = tx.add_page("1")?;
+                let f1 = tx.add_device(novo_core::DeviceTag::product("F1"), "")?;
+                let role = SymbolRole::Device {
+                    device: f1,
+                    main: true,
+                };
+                let breaker = part(tx, page, "iec/protection/breaker_1p", 0.0, role);
+                tx.update::<novo_core::SymbolInstance>(breaker, |s| {
+                    s.pass_through = vec![vec![0, 1]]
+                })?;
+                Ok((page, breaker))
+            })
+            .unwrap();
+        let (page, breaker) = out;
+        let project = doc.project();
+        let rest = novo_sim::rest_state(project);
+        let mut open = rest.clone();
+        open.set_all(project, breaker, false);
+        // Tripped, or a fault the person was told about: the handle shows off.
+        let shown = handle_poles(project, page, &rest, &open, &[]);
+        assert!(!shown.is_closed(breaker, 0));
+        let shown = handle_poles(project, page, &rest, &open, &["-F1"]);
+        assert!(shown.is_closed(breaker, 0));
     }
 }
 
@@ -3984,5 +4100,31 @@ mod hover_tests {
         assert_eq!(distance_to_segment(egui::pos2(5.0, 3.0), a, b), 3.0);
         assert_eq!(distance_to_segment(egui::pos2(-4.0, 3.0), a, b), 5.0);
         assert_eq!(distance_to_segment(egui::pos2(1.0, 1.0), a, a), 2f32.sqrt());
+    }
+}
+
+#[cfg(test)]
+mod lesson_badge_tests {
+    use crate::app::gate1_tests::Drive;
+
+    /// PC2-116: in a lesson a badge click works the device and leaves the Inspector shut.
+    #[test]
+    fn a_pole_badge_in_a_lesson_selects_nothing() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.learn.reload();
+        d.app.learn.use_progress_file(dir.path().join("learn.json"));
+        d.app.learn.advance_after = std::time::Duration::from_secs(3600);
+        d.app.start_lesson_now("live-view");
+        d.frame();
+        let page = d.app.current_page().unwrap();
+        let project = d.app.document().unwrap().project();
+        let badge = super::pole_badges(project, page, &novo_sim::PoleState::all_open())
+            .into_iter()
+            .next()
+            .expect("the first page has a switch");
+        d.app.live_pole_clicked(badge.symbol, badge.group, true);
+        d.frame();
+        assert!(d.app.canvas.schematic().unwrap().selection().is_empty());
     }
 }

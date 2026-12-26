@@ -67,7 +67,7 @@ impl Editor {
             Tool::Place(_) if self.row.is_some() => {
                 match self.row_plan(doc, page) {
                     Some((at, stopped, pitch)) => format!(
-                        "Row ×{} · pitch {pitch} mm{} · +/- or wheel spacing · R/X turn · Esc cancels",
+                        "Row ×{}, pitch {pitch} mm{} · +/- or wheel spacing · R/X turn · Esc cancels",
                         at.len(),
                         if stopped.is_some() {
                             " · stops before another device"
@@ -88,13 +88,25 @@ impl Editor {
                         .parent
                     {
                         Some(t) => naming::complete_tag(doc.project(), page, t).to_string(),
-                        None => naming::new_device_tag(
-                            doc.project(),
-                            page,
-                            crate::catalog::letter_for(s, doc.project(), letter),
-                            self.numbering,
-                        )
-                        .to_string(),
+                        None => {
+                            let letter = crate::catalog::letter_for(s, doc.project(), letter);
+                            match (classify(s), self.cursor) {
+                                (SymbolClass::Main { .. }, Some(at)) => naming::new_device_tag_at(
+                                    doc.project(),
+                                    page,
+                                    letter,
+                                    at,
+                                    self.numbering,
+                                ),
+                                _ => naming::new_device_tag(
+                                    doc.project(),
+                                    page,
+                                    letter,
+                                    self.numbering,
+                                ),
+                            }
+                            .to_string()
+                        }
                     }),
                     _ => None,
                 });
@@ -131,6 +143,9 @@ impl Editor {
             }
             Tool::Cable(c) if c.kind == LineKind::Wall && c.points.is_empty() => {
                 "Wall: click its corners, Enter".into()
+            }
+            Tool::Cable(c) if c.kind == LineKind::Room && c.points.is_empty() => {
+                "Room: click its corners, Enter; the outline closes by itself".into()
             }
             Tool::Cable(c) if c.kind == LineKind::MoveCorner => {
                 if c.points.is_empty() {
@@ -271,7 +286,6 @@ impl Editor {
                 let pole_plan = self.pole_plan();
                 let shown = pole_plan.as_ref().map_or(p.symbol.as_str(), |r| r.symbol);
                 if let Some(symbol) = self.catalog.get(shown) {
-                    let (bridges, pass_through) = model_groups(symbol);
                     preview.names = self.row_feed_names(doc, page);
                     let origins = match pole_plan.as_ref() {
                         Some(r) => vec![r.origin],
@@ -293,16 +307,15 @@ impl Editor {
                         },
                     };
                     for origin in origins {
-                        let placement = edit::feed_onto_pin(
-                            project,
-                            page,
-                            symbol,
-                            Placement {
-                                origin,
-                                rotation: p.rotation,
-                                mirrored: p.mirrored,
-                            },
-                        );
+                        let dropped = Placement {
+                            origin,
+                            rotation: p.rotation,
+                            mirrored: p.mirrored,
+                        };
+                        let symbol =
+                            edit::through_form(project, &self.catalog, page, symbol, dropped);
+                        let (bridges, pass_through) = model_groups(symbol);
+                        let placement = edit::feed_onto_pin(project, page, symbol, dropped);
                         preview.symbols.push(SymbolInstance {
                             id: SymbolId::from(PREVIEW_ID),
                             page,
@@ -310,8 +323,8 @@ impl Editor {
                             placement,
                             role: SymbolRole::Unassigned,
                             pins: model_pins(symbol),
-                            bridges: bridges.clone(),
-                            pass_through: pass_through.clone(),
+                            bridges,
+                            pass_through,
                             feeds: Vec::new(),
                             properties: Default::default(),
                         });

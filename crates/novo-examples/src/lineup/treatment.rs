@@ -7,8 +7,8 @@
 //! covered.
 
 use super::field::{
-    self, FieldContact, FieldSide, LoadFeeder, MotorControl, Pins, Rung, load_feeder, motor_column,
-    relay_device,
+    self, FieldContact, FieldSide, LoadFeeder, MotorControl, Pins, Rung, estop_page, load_feeder,
+    motor_column, relay_device,
 };
 use super::{
     Draft, Feeder, FeederRow, Lineup, LineupError, Part, SpecTexts, SupplyInput, lineup_from_rows,
@@ -523,8 +523,17 @@ fn draw(
             .valve(s, side, n, what);
     }
 
-    let page = s.page("Control: backwash and dosing pumps");
     let zone = zone_tag(1);
+    let motors: Vec<usize> = (0..feeders.len()).map(|j| j + 11).collect();
+    estop_page(
+        s,
+        std::slice::from_ref(&zone),
+        &motors,
+        Some(INLET_OK),
+        "RELAY-4CO-24VDC",
+        &mut pins,
+    );
+    let page = s.page("Control: backwash and dosing pumps");
     s.device(
         s.tag(&zone),
         "Emergency stop of the plant".into(),
@@ -538,8 +547,7 @@ fn draw(
             &MotorControl {
                 n,
                 j,
-                zone: &zone,
-                release: INLET_OK,
+                release: None,
                 call: Some(if j == 0 { "K84" } else { "K85" }),
             },
             &mut pins,
@@ -549,8 +557,7 @@ fn draw(
     if let Some(uv) = uv {
         let page = s.page("Control: UV reactor");
         let k = format!("K{}", uv.n);
-        Rung::start(s, &page, 40.0)
-            .nc(s, &mut pins, &zone)
+        Rung::start_run(s, &page, 40.0)
             .no(s, &mut pins, "K86")
             .load(s, "iec/coils/contactor", &k, ("A1", "A2"));
         field::running_lamp(s, &page, 96.0, uv.n, &mut pins);
@@ -841,6 +848,10 @@ IF reset THEN
     uv_fault := FALSE;
     wash_fault := FALSE;
     pump_fault := FALSE;
+END_IF;
+(* A tripped backwash pump is reported whenever it trips, not only during a wash. *)
+IF pump_trip THEN
+    pump_fault := TRUE;
 END_IF;
 
 t_uv(IN := state = 1 AND NOT {uv_ready}, PT := T#{UV_WARM_UP_S}s);

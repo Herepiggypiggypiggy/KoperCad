@@ -16,6 +16,8 @@ fn example(id: &str) -> Project {
         .unwrap_or_else(|| panic!("no example {id}"));
     let mut doc = Document::new(Project::new(""));
     (spec.build)(&mut doc).unwrap();
+    // As a lesson opens it: without the planning values.
+    novo_examples::calc_inputs::strip(&mut doc).unwrap();
     doc.project().clone()
 }
 
@@ -77,7 +79,7 @@ fn alu_311_class_gaps_quotes_the_planning_gaps_the_shield_factor_and_the_first_f
         75.0
     );
     // "Rule EMC-01 says an analog and sensor wire runs in the same duct as a motor output wire
-    // for 663 mm, and that these classes need 300 mm."
+    // for 662 mm, and that these classes need 300 mm."
     let project = example("emc");
     let report = novo_emc::project::analyse_project(&project);
     let first = &report.findings[0];
@@ -92,7 +94,7 @@ fn alu_311_class_gaps_quotes_the_planning_gaps_the_shield_factor_and_the_first_f
         "{}",
         first.message
     );
-    assert!(first.message.contains("for 663 mm"), "{}", first.message);
+    assert!(first.message.contains("for 662 mm"), "{}", first.message);
     assert!(
         first.message.contains("need 300 mm between them"),
         "{}",

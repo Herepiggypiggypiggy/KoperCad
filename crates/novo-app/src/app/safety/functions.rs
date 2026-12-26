@@ -329,7 +329,7 @@ pub(in crate::app) fn section(
     let rating = rate(project, f);
     let mut changed = false;
     let mut remove = false;
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.label("Name");
         // Wide enough for the whole name of the example's function (walk finding F24-2),
         // leaving room for the button beside it.
@@ -372,7 +372,8 @@ pub(in crate::app) fn section(
         Some(text) => {
             let ok = rating.met() == Some(true);
             crate::app::model_labels::badge(ui, crate::app::model_labels::Model::Pfhd);
-            let line = ui.colored_label(
+            let line = crate::app::dialog_ui::wrapped_line(
+                ui,
                 if ok {
                     crate::theme::ui_palette().success
                 } else {
@@ -388,13 +389,14 @@ pub(in crate::app) fn section(
                 .push(("safety.achieved", line.rect, "Achieved against required"));
         }
         None => {
-            ui.colored_label(
+            crate::app::dialog_ui::wrapped_line(
+                ui,
                 warn,
                 format!("Required {required}. Not rated until every part has a device and data."),
             );
         }
     }
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         row_name(ui, "Severity");
         changed |= choice_anchored(
             ui,
@@ -421,7 +423,7 @@ pub(in crate::app) fn section(
             &mut state.anchors,
         );
     });
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         let mut route = usize::from(f.sil_route());
         row_name(ui, "Route");
         let (route_changed, route_rects) =
@@ -462,7 +464,7 @@ pub(in crate::app) fn section(
             }
         }
     });
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         row_name(ui, "Stop function");
         let mut kind = match f.kind.as_str() {
             "estop" => 0,
@@ -521,24 +523,27 @@ pub(in crate::app) fn section(
             changed = true;
         }
     });
-    if f.kind != "other" || f.stop_category.is_some() {
+    // The delay has its own row, not the Reset row it is not part of (PC2-129).
+    if f.stop_category == Some(1) {
         ui.horizontal(|ui| {
-            row_name(ui, "Reset");
-            if f.stop_category == Some(1) {
-                ui.label("Stop delay s");
-                let mut d = f.stop_delay_s.unwrap_or(0.0);
-                if ui
-                    .add(
-                        novo_theme::kit::NumberField::new(&mut d)
-                            .range(0.0..=3600.0)
-                            .decimals(4),
-                    )
-                    .changed()
-                {
-                    f.stop_delay_s = (d > 0.0).then_some(d);
-                    changed = true;
-                }
+            row_name(ui, "Stop delay s");
+            let mut d = f.stop_delay_s.unwrap_or(0.0);
+            if ui
+                .add(
+                    novo_theme::kit::NumberField::new(&mut d)
+                        .range(0.0..=3600.0)
+                        .decimals(4),
+                )
+                .changed()
+            {
+                f.stop_delay_s = (d > 0.0).then_some(d);
+                changed = true;
             }
+        });
+    }
+    if f.kind != "other" || f.stop_category.is_some() {
+        ui.horizontal_wrapped(|ui| {
+            row_name(ui, "Reset");
             changed |= choice_anchored(
                 ui,
                 "",
@@ -569,7 +574,7 @@ pub(in crate::app) fn section(
         ui.colored_label(warn, why);
     }
     changed |= super::spec_ui::spec_section(ui, f, &rating, project);
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         row_name(ui, "Days per year");
         changed |= ui
             .add(
@@ -597,7 +602,7 @@ pub(in crate::app) fn section(
             .push(("safety.duty.cycle", cycle.rect, "Cycle s"));
         changed |= cycle.changed();
     });
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         row_name(ui, "Devices in series").on_hover_text("Devices in series on one input pair");
         changed |= novo_theme::kit::integer_field(ui, &mut f.series_devices, "", 0..=99).changed();
         let mut fb = usize::from(f.feedback == Some(true)) + 2 * usize::from(f.feedback.is_none());
@@ -620,7 +625,7 @@ pub(in crate::app) fn section(
             changed = true;
         }
     });
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         let sets = ["Not stated", "NC", "NC+NC", "NC+NO"];
         let mut at = sets
             .iter()
@@ -644,7 +649,7 @@ pub(in crate::app) fn section(
     });
     let mut drop_exclusion = None;
     for (i, x) in f.fault_exclusions.iter_mut().enumerate() {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label("Fault exclusion");
             changed |= ui
                 .add(egui::TextEdit::singleline(&mut x.what).desired_width(180.0))
@@ -703,7 +708,7 @@ pub(in crate::app) fn section(
                 }
                 if let Some(b) = shown {
                     for text in &b.binding {
-                        ui.colored_label(crate::theme::ui_palette().warning, text);
+                        crate::app::dialog_ui::wrapped_line(ui, crate::theme::ui_palette().warning, text);
                     }
                     for text in b.wear_out.iter().cloned().chain(test_text(b)) {
                         ui.weak(text);
@@ -723,7 +728,7 @@ pub(in crate::app) fn section(
         f.blocks.remove(i);
         changed = true;
     }
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         for role in [Role::Sensor, Role::Logic, Role::Actuator] {
             if ui
                 .button(format!("Add {}", role.label().to_lowercase()))
@@ -735,10 +740,10 @@ pub(in crate::app) fn section(
         }
     });
     for why in &rating.stop {
-        ui.colored_label(warn, why);
+        crate::app::dialog_ui::wrapped_line(ui, warn, why);
     }
     for (n, why) in rating.limited_by.iter().enumerate() {
-        let line = ui.colored_label(warn, format!("Limited by: {why}"));
+        let line = crate::app::dialog_ui::wrapped_line(ui, warn, format!("Limited by: {why}"));
         if n == 0 {
             state
                 .anchors
@@ -754,7 +759,7 @@ pub(in crate::app) fn section(
     } else {
         crate::app::model_labels::note(ui, crate::app::model_labels::Model::Pfhd);
     }
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         let copy_button = ui.button("Copy function as text");
         state
             .anchors
@@ -912,7 +917,7 @@ fn block_ui(
 ) -> bool {
     let mut changed = false;
     let (category_ids, [dc_id, ccf_id, value_id]) = block_anchor_ids(block.role);
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.label("Name");
         changed |= ui
             .add(egui::TextEdit::singleline(&mut block.name).desired_width(160.0))
@@ -932,7 +937,7 @@ fn block_ui(
             changed = true;
         }
     });
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.label("DCavg %");
         let dc = ui.add(
             novo_theme::kit::NumberField::new(&mut block.dc_percent)
@@ -975,7 +980,7 @@ fn parts_ui(
     let mut remove = None;
     for (i, p) in list.iter_mut().enumerate() {
         stable(ui, (id.0, id.1, i), |ui| {
-            ui.horizontal_wrapped(|ui| {
+            ui.horizontal(|ui| {
                 changed |= ui
                     .add(egui::TextEdit::singleline(&mut p.name).desired_width(110.0))
                     .changed();

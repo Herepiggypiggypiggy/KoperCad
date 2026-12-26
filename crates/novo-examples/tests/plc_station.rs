@@ -209,7 +209,64 @@ fn a_long_run_takes_a_thicker_cable_and_too_long_is_refused() {
 }
 
 #[test]
+fn an_opening_contact_is_a_float_switch_only_when_the_signal_says_so() {
+    let st = PlcStation {
+        groups: vec![
+            group("Guard contact", SignalKind::DiNc, 2),
+            group("High level float", SignalKind::DiNc, 1),
+        ],
+        ..PlcStation::default()
+    };
+    let spec = st.build_spec().unwrap();
+    assert_eq!(validate(&spec), vec![]);
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let orders: Vec<String> = doc
+        .project()
+        .devices()
+        .flat_map(|d| d.parts.iter())
+        .filter_map(|&id| doc.project().part(id))
+        .map(|p| p.order_number.clone())
+        .collect();
+    let count = |o: &str| orders.iter().filter(|n| *n == o).count();
+    assert_eq!((count("SWITCH-NC-1"), count("FLOAT-NC-10M")), (2, 1));
+}
 
+#[test]
+fn every_wired_channel_shows_its_name_and_address_and_analog_outputs_keep_their_name() {
+    let st = PlcStation {
+        groups: vec![
+            group("Start", SignalKind::DiNo, 1),
+            group("Pump", SignalKind::DqValve, 1),
+            group("Speed", SignalKind::AoTerminals, 2),
+        ],
+        ..PlcStation::default()
+    };
+    let spec = st.build_spec().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let project = doc.project();
+    let library = novo_symbols::Library::shared(novo_symbols::Pack::Iec);
+    let rows = novo_plc::PlcIndex::build(project, library).io_rows(project);
+    let names: Vec<&str> = rows
+        .iter()
+        .filter(|r| !r.spare)
+        .map(|r| r.signal.as_str())
+        .collect();
+    assert_eq!(names, ["Start", "Pump", "Speed 1", "Speed 2"]);
+    let shown = project
+        .symbols()
+        .filter(|s| {
+            matches!(
+                s.properties.get(novo_plc::card::ADDRESS_TEXT),
+                Some(novo_core::Value::Text(t)) if t.starts_with('%')
+            )
+        })
+        .count();
+    assert_eq!(shown, 4);
+}
+
+#[test]
 fn the_budget_check_agrees_with_the_supply_the_generator_chose() {
     let mut st = with_nodes();
     st.groups
@@ -278,6 +335,44 @@ fn every_bus_hop_names_both_ends_and_the_signal_lamps_are_on_the_door() {
             ),
             "{}",
             lamp.tag
+        );
+    }
+}
+
+#[test]
+fn sensors_and_valves_are_in_the_field_on_their_own_cables() {
+    let st = PlcStation {
+        groups: vec![
+            group("Gate", SignalKind::DiNo, 2),
+            group("Valve", SignalKind::DqValve, 1),
+            group("Level", SignalKind::AiTransmitter, 1),
+            group("Run lamp", SignalKind::DqLamp, 1),
+        ],
+        ..PlcStation::default()
+    };
+    let spec = st.build_spec().unwrap();
+    assert_eq!(validate(&spec), vec![]);
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let project = doc.project();
+    let field: Vec<String> = project
+        .devices()
+        .map(|d| d.tag.to_string())
+        .filter(|t| t.contains("+FLD"))
+        .collect();
+    assert_eq!(field.len(), 4, "{field:?}");
+    let cables: Vec<_> = novo_cables::screen::overview(project)
+        .into_iter()
+        .filter(|c| c.tag.contains("-W3"))
+        .collect();
+    assert_eq!(cables.len(), 4);
+    for c in &cables {
+        assert_eq!(c.used, 2, "{}", c.tag);
+        assert_eq!(
+            (c.from.as_str(), c.to.as_str()),
+            ("+CAB", "+FLD"),
+            "{}",
+            c.tag
         );
     }
 }

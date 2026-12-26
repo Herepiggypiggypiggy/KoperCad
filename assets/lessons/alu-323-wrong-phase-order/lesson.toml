@@ -167,9 +167,11 @@ text_nl = """
 **Doel:** zie het verschijnsel. Druk op op (**-S1**). De contactor **-K1** trekt aan zoals eerder en niets schakelt af, maar de motor draait de andere kant op. De Live-kaart meldt dat **-M1** achteruit draait. Bij een poort snijdt de bovenste eindschakelaar dan de verkeerde richting af.
 """
 how = [
+  "If you closed KoperCAD after the last step, the injected fault is gone: press Restart lesson.",
   "Hold the up button (**-S1**) down for a moment, then let go.",
 ]
 how_nl = [
+  "Heb je KoperCAD na de vorige stap afgesloten, dan is de ingebrachte fout weg: druk op Restart lesson.",
   "Houd de knop op (**-S1**) even ingedrukt en laat dan los.",
 ]
 hints = ["If nothing happens, press stop first and then up."]
@@ -249,10 +251,10 @@ id = "standards"
 title = "Read the finding"
 title_nl = "Lees de bevinding"
 text = """
-With the box set to yes and no monitor drawn, the standards check lists a finding that no phase sequence monitor is drawn. The window opens with no standard ticked: tick IEC 60204-1, then find the phase sequence rule in the list.
+With the box set to yes and no monitor drawn, the standards check lists a finding that no phase sequence monitor is drawn. The window opens with no standard ticked: tick IEC 60204-1, then find the phase sequence rule. The example is simplified, so other rules fail too; leave those here.
 """
 text_nl = """
-Met het vak op ja en geen bewaking getekend toont de normencontrole een bevinding dat geen fasevolgordebewaking is getekend. Het venster opent zonder aangevinkte norm: vink IEC 60204-1 aan en zoek dan de fasevolgorderegel in de lijst.
+Met het vak op ja en geen bewaking getekend toont de normencontrole een bevinding dat geen fasevolgordebewaking is getekend. Het venster opent zonder aangevinkte norm: vink IEC 60204-1 aan en zoek dan de fasevolgorderegel. Het voorbeeld is vereenvoudigd, dus andere regels falen ook; laat die hier liggen.
 """
 how = ["Open {ui:menu.Check} and choose {ui:cmd.check.standards}.", "Tick IEC 60204-1 in the list of standards, then read the finding about the phase sequence."]
 how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.standards}.", "Vink IEC 60204-1 aan in de lijst met normen en lees dan de bevinding over de fasevolgorde."]
