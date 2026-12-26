@@ -9,7 +9,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-use novo_core::{AnyId, Endpoint, Netlist, PotentialId, Project, SymbolId};
+use novo_core::{AnyId, Endpoint, Net, Netlist, PotentialId, Project, SymbolId};
 
 use crate::{Gate, Live, PoleState, Solution, plc};
 
@@ -85,6 +85,20 @@ impl Outlets {
     pub(crate) fn joined(&self, net: usize, potential: PotentialId) -> &[usize] {
         self.joins.get(&(net, potential)).map_or(&[], Vec::as_slice)
     }
+}
+
+/// The function (`=A1`) of the page a net is drawn on; empty outside any function.
+fn function_of<'a>(project: &'a Project, net: &Net) -> &'a [String] {
+    net.endpoints
+        .iter()
+        .find_map(|end| match end {
+            Endpoint::Pin { symbol, .. } => {
+                let page = project.symbol(*symbol)?.page;
+                Some(project.page(page)?.structure.function.as_slice())
+            }
+            _ => None,
+        })
+        .unwrap_or_default()
 }
 
 /// Terminals and connectors join their pins for good: nothing to switch.
@@ -180,6 +194,14 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
         // The furthest down outlets feed the rest of the drawing.
         let feeders: Vec<usize> = own.iter().copied().filter(|&n| !is_above(n)).collect();
         for (n, net) in nets.iter().enumerate() {
+            // A part of the plant with its own switch for this supply takes the name from that
+            // switch alone: its neighbour's switch does not feed it.
+            let here = function_of(project, net);
+            let mine: Vec<usize> = feeders
+                .iter()
+                .copied()
+                .filter(|&f| !here.is_empty() && function_of(project, &nets[f]) == here)
+                .collect();
             // A PLC output's name exists only while the output is on: it is not fed by name.
             let standing = net.sources.iter().any(|s| {
                 s.potential == potential
@@ -188,7 +210,7 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
             });
             if standing && !own.contains(&n) && !is_above(n) {
                 distributed.insert((n, potential));
-                for &from in &feeders {
+                for &from in if mine.is_empty() { &feeders } else { &mine } {
                     joins.entry((from, potential)).or_default().push(n);
                 }
             }
