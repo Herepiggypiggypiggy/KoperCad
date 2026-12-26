@@ -11,7 +11,7 @@ use novo_addons::kit_content::wizard::{NoPicks, Wizard};
 use novo_core::{Document, Endpoint, Project, SymbolRole};
 use novo_examples::crane_profile::run::run;
 use novo_sim::inject::Defect;
-use novo_sim::walkthrough::{Action, Check, Verdict, Walkthrough, run as walk};
+use novo_sim::walkthrough::{Action, Check, MotorIs, NetIs, Verdict, Walkthrough, run as walk};
 use serde_json::{Value, json};
 
 #[path = "support/crane_kit.rs"]
@@ -614,4 +614,152 @@ fn remote_reset_relay(project: &Project) -> String {
         }
     }
     panic!("no relay on RESET_REQ");
+}
+
+/// The default crane as it ships in the kit.
+fn default_crane() -> (String, Document) {
+    let kit = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../addons/crane-kit/pack/data/examples/default-crane");
+    let read = |_: &str, path: &str| {
+        std::fs::read_to_string(kit.join(path.trim_start_matches("default-crane/")))
+            .map_err(|e| e.to_string())
+    };
+    let example = novo_examples::external::load_one("crane-kit", "default-crane/example.toml", &read)
+        .unwrap_or_else(|e| panic!("default crane: {e:?}"));
+    let mut doc = Document::new(Project::new(""));
+    novo_examples::build::build_spec(&mut doc, &example.spec).expect("builds");
+    ("default crane".into(), doc)
+}
+
+/// The failed expectations of one walk.
+fn failures(project: &Project, steps: &[Action]) -> Vec<String> {
+    let mut w = Walkthrough::new("live");
+    for (i, step) in steps.iter().enumerate() {
+        w = w.at(1.0 + i as f64, step.clone());
+    }
+    walk(project, &w)
+        .steps
+        .iter()
+        .filter(|s| s.verdict == Verdict::Fail)
+        .map(|s| format!("{s:?}"))
+        .collect()
+}
+
+/// One `tag:pin` on every net named `MB..` or `MC..`: the mains behind the main contactor.
+fn mains_points(project: &Project) -> Vec<String> {
+    project
+        .netlist()
+        .nets()
+        .iter()
+        .filter(|net| {
+            net.defined.iter().any(|&p| {
+                project
+                    .potential(p)
+                    .is_some_and(|p| p.name.starts_with("MB") || p.name.starts_with("MC"))
+            })
+        })
+        .filter_map(|net| {
+            net.endpoints.iter().find_map(|end| {
+                let Endpoint::Pin { symbol, pin } = *end else {
+                    return None;
+                };
+                let symbol = project.symbol(symbol)?;
+                let device = project.device(symbol.device()?)?;
+                let pin = &symbol.pins.get(usize::from(pin))?.name;
+                Some(format!("{}:{pin}", device.tag))
+            })
+        })
+        .collect()
+}
+
+/// The live view as a user sees it: motors stand still at rest, a held pendant button runs one,
+/// letting go stops it, and with the main switch off nothing runs and MB and MC are dead.
+#[test]
+fn motors_run_only_on_the_pendant_and_mains_follow_the_main_switch() {
+    let mut cranes = vec![default_crane()];
+    for kind in ["single", "two_cranes", "tandem", "slewing", "safety_plc"] {
+        cranes.extend(crane(kind, 2));
+    }
+    let mut faults = Vec::new();
+    if std::env::var("ONLY_DEFAULT").is_ok() {
+        cranes.truncate(1);
+    }
+    for (name, doc) in &cranes {
+        let project = doc.project();
+        let plant = Plant::of(project);
+        let motors: BTreeSet<String> = project
+            .symbols()
+            .filter(|s| novo_sim::is_motor(s))
+            .filter_map(|s| Some(project.device(s.device()?)?.tag.to_string()))
+            .collect();
+        let switches = devices(project, "main_switch_3p")
+            .into_iter()
+            .chain(devices(project, "main_switch_4p"))
+            .collect::<Vec<_>>();
+        let points = mains_points(project);
+        assert!(
+            !motors.is_empty() && !switches.is_empty() && !plant.buttons.is_empty(),
+            "{name}: motors, main switch and pendant"
+        );
+        assert!(!points.is_empty(), "{name}: the drawing names MB and MC");
+        let stopped = || {
+            motors.iter().map(|m| Action::Expect {
+                check: Check::Motor {
+                    device: m.clone(),
+                    is: MotorIs::Stopped,
+                },
+            })
+        };
+        let mains = |is: NetIs| {
+            points.iter().map(move |at| Action::Expect {
+                check: Check::Net {
+                    at: at.clone(),
+                    is: is.clone(),
+                },
+            })
+        };
+        let mut rest = plant.switch_on();
+        rest.extend(stopped());
+        rest.extend(mains(NetIs::Live));
+        let mut off = plant.switch_on();
+        off.extend(switches.iter().map(|s| hold(s)));
+        off.extend(mains(NetIs::Dead));
+        off.extend(plant.buttons.iter().map(|b| hold(b)));
+        off.extend(stopped());
+        for (what, steps) in [("at rest", rest), ("main switch off", off)] {
+            faults.extend(
+                failures(project, &steps)
+                    .into_iter()
+                    .map(|f| format!("{name}, {what}: {f}")),
+            );
+        }
+        for button in &plant.buttons {
+            // Some motor of this crane turns: the check for "all stopped" must fail.
+            let mine: Vec<&String> = motors
+                .iter()
+                .filter(|m| crane_of(m) == crane_of(button))
+                .collect();
+            let mut steps = plant.switch_on();
+            steps.push(hold(button));
+            steps.extend(mine.iter().map(|m| Action::Expect {
+                check: Check::Motor {
+                    device: (*m).clone(),
+                    is: MotorIs::Stopped,
+                },
+            }));
+            if failures(project, &steps).is_empty() {
+                faults.push(format!("{name}: {button} held, no motor runs"));
+            }
+            steps.truncate(plant.switch_on().len() + 1);
+            steps.push(release(button));
+            steps.extend(stopped());
+            faults.extend(
+                failures(project, &steps)
+                    .into_iter()
+                    .map(|f| format!("{name}, {button} let go: {f}")),
+            );
+        }
+        eprintln!("checked {name}: {} motors, {} buttons", motors.len(), plant.buttons.len());
+    }
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
 }

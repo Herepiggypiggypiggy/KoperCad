@@ -309,3 +309,112 @@ fn a_supply_behind_a_block_nothing_closes_still_goes_with_the_transformer() {
     assert!(!powered(&doc, [wire, wire], &[fuse])[0]);
     assert!(!powered(&doc, [wire, wire], &[breaker])[0]);
 }
+
+#[test]
+fn a_name_past_a_terminal_goes_with_the_contactor_before_it() {
+    let mut doc = Document::default();
+    let ((contact, wire), _) = doc
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let l1 = tx.add_potential("L1", PotentialKind::Line)?;
+            let motor = tx.add_potential("M1_U", PotentialKind::Line)?;
+            let feed = symbol(tx, page, 0.0, SymbolRole::PotentialFeed { potential: l1 });
+            let contact = symbol(tx, page, 20.0, SymbolRole::Unassigned);
+            let terminal = tx.place_symbol(
+                page,
+                "iec/terminals/terminal",
+                Placement::at(Point::new(0.0, 40.0)),
+                vec![Pin::new("1", 0.0, 0.0), Pin::new("2", 0.0, 8.0)],
+                SymbolRole::Unassigned,
+            )?;
+            for s in [contact, terminal] {
+                tx.update::<novo_core::SymbolInstance>(s, |s| s.pass_through = vec![vec![0, 1]])?;
+            }
+            let name = symbol(
+                tx,
+                page,
+                60.0,
+                SymbolRole::PotentialFeed { potential: motor },
+            );
+            tx.connect(Endpoint::pin(feed, 1), Endpoint::pin(contact, 0))?;
+            tx.connect(Endpoint::pin(contact, 1), Endpoint::pin(terminal, 0))?;
+            let wire = tx.connect(Endpoint::pin(terminal, 1), Endpoint::pin(name, 0))?;
+            Ok((contact, wire))
+        })
+        .unwrap();
+    assert!(powered(&doc, [wire, wire], &[contact])[0]);
+    assert!(!powered(&doc, [wire, wire], &[])[0]);
+}
+
+/// A block whose pins are all joined, such as a junction column.
+fn junction(tx: &mut Tx<'_>, page: novo_core::PageId, y: f64) -> SymbolId {
+    let block = tx
+        .place_symbol(
+            page,
+            "test/junction",
+            Placement::at(Point::new(0.0, y)),
+            vec![
+                Pin::new("1", 0.0, 0.0),
+                Pin::new("2", 4.0, 0.0),
+                Pin::new("3", 8.0, 0.0),
+            ],
+            SymbolRole::Unassigned,
+        )
+        .unwrap();
+    tx.update::<novo_core::SymbolInstance>(block, |s| s.pass_through = vec![vec![0, 1, 2]])
+        .unwrap();
+    block
+}
+
+#[test]
+fn a_name_past_a_junction_block_goes_with_either_of_two_contactors_fed_through_one() {
+    let mut doc = Document::default();
+    let ((first, second, wire), _) = doc
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let l1 = tx.add_potential("L1", PotentialKind::Line)?;
+            let motor = tx.add_potential("M1_U", PotentialKind::Line)?;
+            let feed = symbol(tx, page, 0.0, SymbolRole::PotentialFeed { potential: l1 });
+            let before = junction(tx, page, 20.0);
+            let first = symbol(tx, page, 40.0, SymbolRole::Unassigned);
+            let second = symbol(tx, page, 60.0, SymbolRole::Unassigned);
+            for s in [first, second] {
+                tx.update::<novo_core::SymbolInstance>(s, |s| s.pass_through = vec![vec![0, 1]])?;
+            }
+            let after = junction(tx, page, 80.0);
+            let name = symbol(
+                tx,
+                page,
+                100.0,
+                SymbolRole::PotentialFeed { potential: motor },
+            );
+            tx.connect(Endpoint::pin(feed, 1), Endpoint::pin(before, 0))?;
+            tx.connect(Endpoint::pin(before, 1), Endpoint::pin(first, 0))?;
+            tx.connect(Endpoint::pin(before, 2), Endpoint::pin(second, 0))?;
+            tx.connect(Endpoint::pin(first, 1), Endpoint::pin(after, 0))?;
+            tx.connect(Endpoint::pin(second, 1), Endpoint::pin(after, 1))?;
+            let wire = tx.connect(Endpoint::pin(after, 2), Endpoint::pin(name, 0))?;
+            Ok((first, second, wire))
+        })
+        .unwrap();
+    // The junctions are joined for good, as drawn; only the contactors switch.
+    let netlist = doc.project().netlist();
+    let junctions: Vec<SymbolId> = doc
+        .project()
+        .symbols()
+        .filter(|s| s.symbol.0 == "test/junction")
+        .map(|s| s.id)
+        .collect();
+    let live = |closed: &[SymbolId]| {
+        let on: Vec<SymbolId> = junctions.iter().chain(closed).copied().collect();
+        powered(&doc, [wire, wire], &on)[0]
+    };
+    assert!(
+        netlist
+            .net_of_wire(doc.project().wire(wire).unwrap())
+            .is_some()
+    );
+    assert!(live(&[first]));
+    assert!(live(&[second]));
+    assert!(!live(&[]));
+}
