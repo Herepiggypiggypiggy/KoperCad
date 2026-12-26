@@ -8,6 +8,7 @@ pub(super) struct Inputs<'a> {
     pub(super) tables: &'a TableSet,
     pub(super) proposed: &'a BTreeMap<WireId, f64>,
     pub(super) voltage: f64,
+    pub(super) grouping: &'a BTreeMap<WireId, u32>,
 }
 
 pub(super) struct RunFacts {
@@ -157,7 +158,9 @@ pub(super) fn build_link(inputs: &Inputs<'_>, run: RunInput) -> Link {
             let parsed = m_text.as_deref().and_then(Method::parse);
             let m = parsed.unwrap_or(Method::C);
             let ambient = wire_number(project, wire, AMBIENT_C);
-            let grouping = wire_number(project, wire, GROUPED_CIRCUITS).filter(|n| *n >= 1.0);
+            let grouping = wire_number(project, wire, GROUPED_CIRCUITS)
+                .filter(|n| *n >= 1.0)
+                .or_else(|| inputs.grouping.get(id).map(|n| f64::from(*n)));
             let circuit = Circuit {
                 design_current: run.current.value.unwrap_or(0.0),
                 device_rating: run.protector.as_ref().map_or(0.0, |p| p.1),

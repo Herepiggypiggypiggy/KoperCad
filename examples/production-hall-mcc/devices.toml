@@ -97,6 +97,8 @@ reason = "no maker part chosen; planning values only (the starter catalogue hold
 max_ambient_c = 60.0
 poles = 3.0
 rated_current_a = 25.0
+setting_min_a = 20.0
+setting_max_a = 25.0
 
 [[article]]
 id = "CONT-3P-25A-24VDC"
@@ -154,6 +156,30 @@ reason = "no maker part chosen; planning values only (the starter catalogue hold
 [[article]]
 id = "CABLE-4G6-SCREENED"
 description = "Motor cable 4G6 mm² plus screen, for frequency drives"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "CABLE-4G4"
+description = "Motor cable 4G4 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "CABLE-4G2.5"
+description = "Motor cable 4G2.5 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "CABLE-4G10-SCREENED"
+description = "Motor cable 4G10 mm² plus screen, for frequency drives"
 size = [0.0, 0.0, 0.0]
 loss_w = 0.0
 generic = true
@@ -386,8 +412,10 @@ catalog = ["Generic", "GEN-LAMP-22-G"]
 
 [[device]]
 tag = "=PHM+CAB-Q18"
-description = "Extraction fan 1 motor protection"
+description = "Extraction fan 1 motor protection, set to 8.5 A"
 catalog = ["Siemens", "3RV2011-1JA10"]
+[device.props]
+setting_a = 8.5
 
 [[device]]
 tag = "=PHM+CAB-K18"
@@ -416,8 +444,10 @@ catalog = ["Generic", "GEN-LAMP-22-G"]
 
 [[device]]
 tag = "=PHM+CAB-Q19"
-description = "Extraction fan 2 motor protection"
+description = "Extraction fan 2 motor protection, set to 8.5 A"
 catalog = ["Siemens", "3RV2011-1JA10"]
+[device.props]
+setting_a = 8.5
 
 [[device]]
 tag = "=PHM+CAB-K19"
@@ -446,8 +476,10 @@ catalog = ["Generic", "GEN-LAMP-22-G"]
 
 [[device]]
 tag = "=PHM+CAB-Q20"
-description = "Extraction fan 3 motor protection"
+description = "Extraction fan 3 motor protection, set to 8.5 A"
 catalog = ["Siemens", "3RV2011-1JA10"]
+[device.props]
+setting_a = 8.5
 
 [[device]]
 tag = "=PHM+CAB-K20"
@@ -476,8 +508,10 @@ catalog = ["Generic", "GEN-LAMP-22-G"]
 
 [[device]]
 tag = "=PHM+CAB-Q21"
-description = "Extraction fan 4 motor protection"
+description = "Extraction fan 4 motor protection, set to 8.5 A"
 catalog = ["Siemens", "3RV2011-1JA10"]
+[device.props]
+setting_a = 8.5
 
 [[device]]
 tag = "=PHM+CAB-K21"
@@ -716,8 +750,10 @@ catalog = ["Generic", "GEN-LAMP-22-G"]
 
 [[device]]
 tag = "=PHM+CAB-Q28"
-description = "Blower 1 motor protection"
+description = "Blower 1 motor protection, set to 20.0 A"
 article = "MPCB-20-25A"
+[device.props]
+setting_a = 20.0
 
 [[device]]
 tag = "=PHM+CAB-K28"
@@ -751,8 +787,10 @@ catalog = ["Generic", "GEN-LAMP-22-G"]
 
 [[device]]
 tag = "=PHM+CAB-Q29"
-description = "Blower 2 motor protection"
+description = "Blower 2 motor protection, set to 20.0 A"
 article = "MPCB-20-25A"
+[device.props]
+setting_a = 20.0
 
 [[device]]
 tag = "=PHM+CAB-K29"
@@ -786,8 +824,10 @@ catalog = ["Generic", "GEN-LAMP-22-G"]
 
 [[device]]
 tag = "=PHM+CAB-Q30"
-description = "Blower 3 motor protection"
+description = "Blower 3 motor protection, set to 20.0 A"
 article = "MPCB-20-25A"
+[device.props]
+setting_a = 20.0
 
 [[device]]
 tag = "=PHM+CAB-K30"
@@ -821,8 +861,10 @@ catalog = ["Generic", "GEN-LAMP-22-G"]
 
 [[device]]
 tag = "=PHM+CAB-Q31"
-description = "Blower 4 motor protection"
+description = "Blower 4 motor protection, set to 20.0 A"
 article = "MPCB-20-25A"
+[device.props]
+setting_a = 20.0
 
 [[device]]
 tag = "=PHM+CAB-K31"
@@ -895,47 +937,47 @@ article = "CABLE-5G35"
 
 [[cable_part]]
 tag = "=PHM-W11"
-catalog = ["Lapp", "1119304"]
+article = "CABLE-4G4"
 
 [[cable_part]]
 tag = "=PHM-W12"
-catalog = ["Lapp", "1119304"]
+article = "CABLE-4G4"
 
 [[cable_part]]
 tag = "=PHM-W13"
-catalog = ["Lapp", "1119304"]
+article = "CABLE-4G4"
 
 [[cable_part]]
 tag = "=PHM-W14"
-catalog = ["Lapp", "1119304"]
+article = "CABLE-4G4"
 
 [[cable_part]]
 tag = "=PHM-W15"
-catalog = ["Lapp", "1119304"]
+article = "CABLE-4G4"
 
 [[cable_part]]
 tag = "=PHM-W16"
-catalog = ["Lapp", "1119304"]
+article = "CABLE-4G4"
 
 [[cable_part]]
 tag = "=PHM-W17"
-catalog = ["Lapp", "1119304"]
+article = "CABLE-4G4"
 
 [[cable_part]]
 tag = "=PHM-W18"
-catalog = ["Lapp", "1119304"]
+article = "CABLE-4G2.5"
 
 [[cable_part]]
 tag = "=PHM-W19"
-catalog = ["Lapp", "1119304"]
+article = "CABLE-4G2.5"
 
 [[cable_part]]
 tag = "=PHM-W20"
-catalog = ["Lapp", "1119304"]
+article = "CABLE-4G2.5"
 
 [[cable_part]]
 tag = "=PHM-W21"
-catalog = ["Lapp", "1119304"]
+article = "CABLE-4G2.5"
 
 [[cable_part]]
 tag = "=PHM-W22"
@@ -963,16 +1005,16 @@ article = "CABLE-4G1.5-SCREENED"
 
 [[cable_part]]
 tag = "=PHM-W28"
-article = "CABLE-4G6-SCREENED"
+article = "CABLE-4G10-SCREENED"
 
 [[cable_part]]
 tag = "=PHM-W29"
-article = "CABLE-4G6-SCREENED"
+article = "CABLE-4G10-SCREENED"
 
 [[cable_part]]
 tag = "=PHM-W30"
-article = "CABLE-4G6-SCREENED"
+article = "CABLE-4G10-SCREENED"
 
 [[cable_part]]
 tag = "=PHM-W31"
-article = "CABLE-4G6-SCREENED"
+article = "CABLE-4G10-SCREENED"

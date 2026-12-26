@@ -262,6 +262,17 @@ impl NovoApp {
                     set(tx, "crane.config.report", Some(kept.clone().into()))
                 })?;
                 changes.merge(&more);
+                // The breakers, contactors and wires follow the drawn motors, and the list is kept
+                // for the check "Sizing and drawing".
+                let rows = super::template::crane_parts::rate_parts(doc, options, &powers)?;
+                let ((), more) = doc.transact("Crane parts", |tx| {
+                    novo_checks::standards::set_info_property(
+                        tx,
+                        novo_checks::sizing_mismatch::PARTS_KEY,
+                        Some(super::template::crane_parts::rows_text(&rows).into()),
+                    )
+                })?;
+                changes.merge(&more);
                 Ok(changes)
             },
             "New crane project, sized from your answers. The sizing is an estimate: see the window and the property crane.config.report. The mains supply and the circuits are connected, so it runs in the live view.",
@@ -384,6 +395,11 @@ impl NovoApp {
             "New distribution board from your room list. Ratings, cable sizes and voltage drops are planning values, not a verified design.",
             false,
         );
+        // The notes first and the summary last: the status line shows the last message, and the
+        // summary is what the person asked for.
+        for note in &plan.notes {
+            self.message(Level::Info, note.clone());
+        }
         self.message(
             Level::Info,
             format!(
@@ -394,9 +410,6 @@ impl NovoApp {
                 input.main_a
             ),
         );
-        for note in plan.notes {
-            self.message(Level::Info, note);
-        }
     }
 
     /// A project drawn from a belt table by the Conveyor kit's configurator.

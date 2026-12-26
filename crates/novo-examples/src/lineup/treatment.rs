@@ -479,6 +479,7 @@ fn draw(
     for g in &lineup.groups {
         for i in 0..g.count {
             feeders.push(Feeder {
+                plan: None,
                 name: if g.name == "Dosing pump" {
                     format!("{} {}", g.name, i + 1)
                 } else {
@@ -492,7 +493,7 @@ fn draw(
     let x1 = s.strip(1);
     let page = s.page("Power: backwash and dosing pumps");
     for (j, f) in feeders.iter().enumerate() {
-        power_feeder(s, &page, 40.0 + 110.0 * j as f64, j + 11, &x1, f)?;
+        power_feeder(s, &page, 40.0 + 110.0 * j as f64, j + 11, &x1, f, None)?;
     }
     if let Some(uv) = uv {
         let page = s.page("Power: UV reactor");

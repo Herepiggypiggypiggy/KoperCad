@@ -34,6 +34,10 @@ fn the_hall_documents_list_every_feeder_once() {
     assert_eq!(f[0].motor_kw, Some(2.2));
     assert_eq!(f[0].setting, "3.5-5 A");
     assert_eq!(f[0].cable_m, Some(30.0));
+    // The extraction fans and blowers state what their breakers are set to.
+    assert_eq!(f[7].name, "Extraction fan 1");
+    assert_eq!(f[7].setting, "7-10 A, set 8.5 A");
+    assert_eq!(f[17].setting, "20-25 A, set 20 A");
     let docs = lineup_docs::lineup_documents(doc.project());
     assert_eq!(docs.len(), 4);
     assert_eq!(docs[0].sections[0].rows.len(), 21);

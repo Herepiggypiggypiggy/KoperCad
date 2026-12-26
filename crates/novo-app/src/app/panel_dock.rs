@@ -478,15 +478,16 @@ fn register(ctx: &egui::Context, slot: Slot, name: &str) {
 const LONG_REPORTS: &[&str] = &["window:Standards check", "window:Design review"];
 
 /// Under a docked lesson card there is room for one long report or for the other panes, not
-/// both: a report that docks there folds the panes docked before it (the Live card, the
-/// Inspector, other windows). Their headers stay, so one click opens them again (lesson walk
+/// both: a report that docks there folds the panes docked before it (the Live, Defects and
+/// Measure cards, the Inspector, other windows). Their headers stay, so one click opens them again (lesson walk
 /// RW-24: a standards report a few lines high).
 fn make_room_under_lesson(ctx: &egui::Context, slot: Slot, name: &str) {
     if !LONG_REPORTS.contains(&name) || slot_of(ctx, "lesson_card") != Some(slot) {
         return;
     }
     for older in shown_before(ctx, slot) {
-        if older.starts_with("window:") || older == "inspector" || older == "live_card" {
+        let card = ["inspector", "live_card", "defects_card", "measure_card"];
+        if older.starts_with("window:") || card.contains(&older.as_str()) {
             set_folded(ctx, &older, true);
         }
     }
@@ -1649,7 +1650,11 @@ pub(super) fn show_docked<R>(
         } else {
             order.iter().map(|n| stated_need(ctx, n)).collect()
         };
-        let focus = lesson_focus(ctx).and_then(|f| order.iter().position(|n| *n == f));
+        let focus = lesson_focus(ctx).and_then(|f| {
+            order
+                .iter()
+                .position(|n| *n == f || (f == "heat_panel" && n.ends_with("_heat_panel")))
+        });
         let by_hand = hand_opened(ctx)
             .and_then(|h| order.iter().position(|n| *n == h))
             .filter(|k| !raw[*k].1);
@@ -1882,6 +1887,9 @@ pub(super) fn show_docked<R>(
                             // the content gets the pane's width, and only a widget
                             // of a fixed, larger width still scrolls sideways.
                             let wrap_at = (body.width() - 12.0).max(120.0);
+                            // A solid bar (not the floating one that shows on hover) is there only while the content
+                            // overflows, and says so without the pointer over it.
+                            ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
                             let out = egui::ScrollArea::both().auto_shrink([false, false]).show(
                                 ui,
                                 |ui| {

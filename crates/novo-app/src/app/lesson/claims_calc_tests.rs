@@ -89,28 +89,28 @@ fn row(doc: &Document, title: &str) -> (String, String, Option<f64>) {
 
 #[test]
 fn calc_load_from_power_quotes_the_motor_current_and_the_overload_row() {
-    // Step "predict": 2.2 kW on 400 V is about 4.7 A; step "bigger": 5.5 kW is about 11.7 A.
+    // Step "predict": 2.2 kW on 400 V is about 4.7 A; step "bigger": 4 kW is about 8.5 A.
     let amps = |kw| novo_parts::rating::motor_current(kw, 400.0);
     assert_eq!(format!("{:.1}", amps(2.2)), "4.7");
-    assert_eq!(format!("{:.1}", amps(5.5)), "11.7");
+    assert_eq!(format!("{:.1}", amps(4.0)), "8.5");
     let (mut doc, q1, wires) = pump_station();
     // Steps "rated", "wire", "read": 6.3 A breaker, 25 m of 1.5 mm², 4.7 A.
     set(&mut doc, q1, &wires, 6.3, 25.0, 1.5, 4.7);
     let (status, text, _) = row(&doc, "Overload");
     assert_eq!(status, "Pass");
-    assert!(text.contains("Ib 4.7 A ≤ In 6.3 A ≤ Iz 17.5 A"), "{text}");
-    // Step "bigger": the 11.7 A load on the 6.3 A breaker fails.
-    set(&mut doc, q1, &wires, 6.3, 25.0, 1.5, 11.7);
+    assert!(text.contains("Ib 4.7 A ≤ In 6.3 A ≤ Iz 10.5 A"), "{text}");
+    // Step "bigger": the 8.5 A load on the 6.3 A breaker fails.
+    set(&mut doc, q1, &wires, 6.3, 25.0, 1.5, 8.5);
     assert_eq!(row(&doc, "Overload").0, "Fail");
-    // Steps "choose" and "fit": 16 A sits between 11.7 A and the 17.5 A of the cable.
-    set(&mut doc, q1, &wires, 16.0, 25.0, 1.5, 11.7);
+    // Steps "choose" and "fit": 10 A sits between 8.5 A and the 10.5 A of the cable.
+    set(&mut doc, q1, &wires, 10.0, 25.0, 1.5, 8.5);
     let (status, text, _) = row(&doc, "Overload");
     assert_eq!(status, "Pass");
-    assert!(text.contains("Ib 11.7 A ≤ In 16 A ≤ Iz 17.5 A"), "{text}");
-    // The two wrong choices of step "choose": 10 A is under the load, 20 A over the cable.
-    set(&mut doc, q1, &wires, 10.0, 25.0, 1.5, 11.7);
+    assert!(text.contains("Ib 8.5 A ≤ In 10 A ≤ Iz 10.5 A"), "{text}");
+    // The two wrong choices of step "choose": 6.3 A is under the load, 16 A over the cable.
+    set(&mut doc, q1, &wires, 6.3, 25.0, 1.5, 8.5);
     assert_eq!(row(&doc, "Overload").0, "Fail");
-    set(&mut doc, q1, &wires, 20.0, 25.0, 1.5, 11.7);
+    set(&mut doc, q1, &wires, 16.0, 25.0, 1.5, 8.5);
     assert_eq!(row(&doc, "Overload").0, "Fail");
 }
 

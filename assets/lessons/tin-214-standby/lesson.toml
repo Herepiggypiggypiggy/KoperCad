@@ -87,46 +87,14 @@ title_nl = "4000 uur voor -M1"
 text = "With a profile of 4000 hours the machine is stopped for the other 4760 hours of the year. The Energy tab says so in its Hours stopped field."
 text_nl = "Met een profiel van 4000 uur staat de machine de overige 4760 uur van het jaar stil. Het tabblad Energy zegt dat in zijn veld Hours stopped."
 how = [
-  "Type 4000@100 in the Load profile row of the Inspector and press Enter.",
+  "Click the motor -M1 on page 2, type 4000@100 in the Load profile row of the Inspector and press Enter.",
 ]
 how_nl = [
-  "Typ 4000@100 in de rij Load profile van de Inspector en druk op Enter.",
+  "Klik op de motor -M1 op pagina 2, typ 4000@100 in de rij Load profile van de Inspector en druk op Enter.",
 ]
 point = { at = { device = "-M1" } }
 expect = { field = { device = "-M1", name = "load_profile", equals = "4000@100" } }
 solve = [ { select = "-M1" }, { set_property = { device = "-M1", name = "load_profile", value = "4000@100" } } ]
-
-[[step]]
-id = "open-calc"
-title = "Open the Calculations window"
-title_nl = "Open het venster Berekeningen"
-text = "The energy figures sit in the Calculations window, on their own tab."
-text_nl = "De energiecijfers staan in het venster Berekeningen, op een eigen tabblad."
-how = [
-  "Open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
-]
-how_nl = [
-  "Open {ui:menu.Check} en kies {ui:cmd.check.calculations}.",
-]
-point = { ui = "cmd.check.calculations" }
-expect = { command = "check.calculations" }
-solve = [ { command = "check.calculations" } ]
-
-[[step]]
-id = "energy-tab"
-title = "Open the Energy tab"
-title_nl = "Open het tabblad Energy"
-text = "The tab lists every motor with a power, then the standby of the devices that state one, then the totals."
-text_nl = "Het tabblad toont elke motor met een vermogen, dan het stilstandvermogen van de apparaten die er een opgeven, dan de totalen."
-how = [
-  "Click the {ui:calc.tab.energy}.",
-]
-how_nl = [
-  "Klik op {ui:calc.tab.energy}.",
-]
-point = { ui = "calc.tab.energy" }
-expect = { clicked = "calc.tab.energy" }
-solve = [ { ui_click = "calc.tab.energy" } ]
 
 [[step]]
 id = "predict"
@@ -159,6 +127,38 @@ options_nl = [
 answer = 2
 why = "52 W is 0.052 kW. Times 4760 hours is about 248 kWh. A year has 8760 hours, which would give 455 kWh: that is the figure if the machine never ran at all. The program counts only the stopped hours."
 why_nl = "52 W is 0,052 kW. Maal 4760 uur is ongeveer 248 kWh. Een jaar heeft 8760 uur, dat zou 455 kWh geven: dat is het getal als de machine nooit zou draaien. Het programma telt alleen de uren dat hij stilstaat."
+
+[[step]]
+id = "open-calc"
+title = "Open the Calculations window"
+title_nl = "Open het venster Berekeningen"
+text = "The energy figures sit in the Calculations window, on their own tab."
+text_nl = "De energiecijfers staan in het venster Berekeningen, op een eigen tabblad."
+how = [
+  "In the KoperCAD menu, open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
+]
+how_nl = [
+  "Open in het KoperCAD-menu {ui:menu.Check} en kies {ui:cmd.check.calculations}.",
+]
+point = { ui = "cmd.check.calculations" }
+expect = { command = "check.calculations" }
+solve = [ { command = "check.calculations" } ]
+
+[[step]]
+id = "energy-tab"
+title = "Open the Energy tab"
+title_nl = "Open het tabblad Energy"
+text = "The tab lists every motor with a power, then the standby of the devices that state one, then the totals."
+text_nl = "Het tabblad toont elke motor met een vermogen, dan het stilstandvermogen van de apparaten die er een opgeven, dan de totalen."
+how = [
+  "Click the {ui:calc.tab.energy}.",
+]
+how_nl = [
+  "Klik op {ui:calc.tab.energy}.",
+]
+point = { ui = "calc.tab.energy" }
+expect = { clicked = "calc.tab.energy" }
+solve = [ { ui_click = "calc.tab.energy" } ]
 
 [[step]]
 id = "read-standby"

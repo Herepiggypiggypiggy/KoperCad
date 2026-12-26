@@ -155,6 +155,23 @@ pub fn build_spec(doc: &mut Document, spec: &Spec) -> Result<Built, BuildError> 
                         title: "Design report".into(),
                     });
                 }
+                if spec.example.split_fanouts
+                    && spec
+                        .example
+                        .properties
+                        .contains_key(novo_reports::CHECKLIST_PROPERTY)
+                {
+                    let next = specs
+                        .iter()
+                        .filter_map(|g| g.name.parse::<u32>().ok())
+                        .max()
+                        .map_or(10, |n| (n / 10 + 1) * 10);
+                    specs.push(novo_reports::GeneratedPageSpec {
+                        generator: novo_reports::Checklist::ID.into(),
+                        name: next.to_string(),
+                        title: "Commissioning checklist".into(),
+                    });
+                }
                 novo_reports::add_generated_pages(tx, &specs)?;
             }
             if let Some(mm2) = spec.example.default_mm2 {
@@ -797,58 +814,34 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
     Ok(built)
 }
 
-/// Crane designs (the crane kit and its generator) keep their operator devices on the plate for
-/// now: their move to the door is a change of crane content and ships on its own. Told by the
-/// plant tags those designs use.
-fn keeps_pilots_on_the_plate(spec: &Spec) -> bool {
-    ["=CRN", "=GNT", "=MRH"].contains(&spec.example.plant.as_str())
-}
-
-/// States "on the plate" for the buttons, switches and lamps of the cabinet that have no stated site.
-fn pilots_to_the_plate(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
-    let location = tx
-        .project()
-        .structures()
-        .find(|s| s.id == cab)
-        .map(|s| s.tag.location.clone());
-    let Some(location) = location else {
-        return Ok(());
-    };
-    let pilots: Vec<_> = tx
-        .project()
-        .devices()
-        .filter(|d| {
-            d.tag.location == location
-                && matches!(
-                    d.tag.letter_code().to_ascii_uppercase().as_str(),
-                    "S" | "H" | "P"
-                )
-                && novo_layout::site::stated_site(tx.project(), d).is_none()
-        })
-        .map(|d| d.id)
-        .collect();
-    for pilot in pilots {
-        tx.set_property(
-            pilot,
-            novo_layout::site::SITE_KEY,
-            Some(novo_core::Value::Text("plate".into())),
-        )?;
-    }
-    Ok(())
-}
-
 /// The sections are planned one after the other, with a little slack on the duct fill for the
 /// wires still to come. With the whole line-up in place no duct may be over its limit: one that
-/// is gets the next duct depth that holds its wires (depth costs no plate area).
-fn deepen_overfull_ducts(tx: &mut Tx<'_>) -> ModelResult<()> {
+/// is gets the next duct depth that holds its wires (depth costs no plate area). A trunk that is
+/// already at the deepest duct is widened instead, into the free edge of the plate beside it.
+pub(crate) fn deepen_overfull_ducts(tx: &mut Tx<'_>) -> ModelResult<()> {
     const STEP_MM: f64 = 20.0;
     const DEEPEST_MM: f64 = 100.0;
+    const WIDTHS_MM: [f64; 3] = [80.0, 100.0, 120.0];
     let routed = novo_routing::model::route_project(tx.project());
-    for (_, plan) in routed.plans {
+    for (cab, plan) in routed.plans {
+        let margin = load(tx.project(), cab).map_or(0.0, |l| l.plate.margin);
         for fill in plan.fill.into_iter().filter(|f| f.ratio > 1.0) {
             tx.update::<novo_core::Rail>(novo_core::RailId::from(fill.duct), |duct| {
-                duct.height =
+                let height =
                     ((duct.height * fill.ratio / STEP_MM).ceil() * STEP_MM).min(DEEPEST_MM);
+                let short = duct.height * fill.ratio / height;
+                duct.height = height;
+                let wider = WIDTHS_MM
+                    .into_iter()
+                    .find(|w| *w >= duct.width * short && *w > duct.width);
+                if let Some(width) = wider.filter(|w| {
+                    short > 1.0
+                        && duct.vertical
+                        && duct.x - (w - duct.width) / 2.0 - w / 2.0 >= margin
+                }) {
+                    duct.x -= (width - duct.width) / 2.0;
+                    duct.width = width;
+                }
             })?;
         }
     }
@@ -901,9 +894,6 @@ fn finish_section(
     // The busbar goes in first, so the sizing and Place all plan around it and its keep-out.
     if let Some(amps) = sec.busbar_a {
         add_busbar(tx, cab, amps)?;
-    }
-    if keeps_pilots_on_the_plate(spec) {
-        pilots_to_the_plate(tx, cab)?;
     }
     crate::gallery::plan_cabinet_choice(tx, cab, &request, sec.size)?;
     let left_out = unplaced(tx, cab);

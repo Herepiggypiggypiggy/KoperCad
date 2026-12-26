@@ -36,16 +36,19 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use novo_core::{Netlist, PotentialKind, Project, SymbolId, SymbolRole, Wire, WireId};
+use novo_core::{
+    Netlist, PotentialKind, Project, Rail, RailId, SymbolId, SymbolRole, Wire, WireId,
+};
 
 use crate::calc::Insulation;
 use crate::calc::cable::{Circuit, Loaded, Method};
 use crate::calc::drop::{Run, Supply};
 use crate::calc::tables::TableSet;
 use crate::calc_checks::{
-    AMBIENT_C, GROUPED_CIRCUITS, installation_method_text, number, wire_insulation, wire_number,
+    AMBIENT_C, GROUPED_CIRCUITS, installation_method_text, number, stated_setting_a,
+    wire_insulation, wire_number,
 };
-use crate::single_line::{Origin, SingleLine, single_line};
+use crate::single_line::{Origin, SingleLine, single_line_with};
 use crate::standards::keys;
 
 /// What the sizing says about a wire.
@@ -57,6 +60,9 @@ pub enum Verdict {
     Undersized,
     /// The wire has no section: the one it needs is shown.
     NoSection,
+    /// Thinner than the rating table starts, with no protective device to
+    /// show it too small: its rating is not checked.
+    NotRated,
 }
 
 impl Verdict {
@@ -65,6 +71,7 @@ impl Verdict {
             Verdict::Adequate => "ok",
             Verdict::Undersized => "undersized",
             Verdict::NoSection => "no section",
+            Verdict::NotRated => "not rated",
         }
     }
 }
@@ -160,6 +167,7 @@ impl WireSize {
                 self.reasons.first().map_or("see the Check list", |r| r)
             ),
             Verdict::NoSection => "no section".to_owned(),
+            Verdict::NotRated => "below the rating table".to_owned(),
         }
     }
 }
@@ -187,43 +195,147 @@ impl WireSizes {
 /// The sizing for a project: builds the single-line model and the duct
 /// grouping and sizes every wire on a run.
 pub fn size_wires(project: &Project, netlist: &Netlist, tables: &TableSet) -> WireSizes {
-    let diagram = single_line(project, netlist, tables, &BTreeMap::new());
-    let grouping = grouping_from_ducts(&diagram, &novo_routing::model::route_project(project));
+    let diagram = plain(project, netlist, tables);
+    let grouping = grouping_from_ducts(
+        project,
+        &diagram,
+        &novo_routing::model::route_project(project),
+    );
     size_from(project, &diagram, tables, &grouping)
 }
 
-/// Circuits sharing a duct: for every wire of a run, the largest number of
-/// runs (circuits) that have a wire in one of the same ducts. The three
-/// wires of one three-phase run are one circuit. `1` entries are left out.
+/// The circuits counted with each wire that lies in a duct: the one count
+/// every check, table and diagram rates a wire with when the wire states
+/// none.
+pub fn duct_grouping(
+    project: &Project,
+    netlist: &Netlist,
+    tables: &TableSet,
+) -> BTreeMap<WireId, u32> {
+    let diagram = plain(project, netlist, tables);
+    grouping_from_ducts(
+        project,
+        &diagram,
+        &novo_routing::model::route_project(project),
+    )
+}
+
+/// The diagram with no circuits counted: what the counting itself reads.
+fn plain(project: &Project, netlist: &Netlist, tables: &TableSet) -> SingleLine {
+    single_line_with(project, netlist, tables, &BTreeMap::new(), &BTreeMap::new())
+}
+
+/// Circuits lying side by side in a duct: for every wire of a run, the largest
+/// number of runs (circuits) present at one cross-section of a duct the wire
+/// passes through. Runs that use the same duct at different places along it
+/// are not counted together. A wire whose place in a duct is not known counts
+/// over the whole duct. The three wires of one three-phase run are one
+/// circuit. A circuit carrying no more than 30 % of what its thinnest
+/// conductor is rated for in that bunch is not counted against the others
+/// (IEC 60364-5-52 523.5). `1` entries are left out.
 pub fn grouping_from_ducts(
+    project: &Project,
     diagram: &SingleLine,
     routed: &novo_routing::model::Routed,
 ) -> BTreeMap<WireId, u32> {
-    let mut in_duct: BTreeMap<u64, BTreeSet<usize>> = BTreeMap::new();
-    let mut ducts_of: BTreeMap<WireId, BTreeSet<u64>> = BTreeMap::new();
+    // Where each run, and each of its wires, lies along each duct.
+    let mut run_spans: BTreeMap<u64, BTreeMap<usize, Vec<(f64, f64)>>> = BTreeMap::new();
+    let mut wire_spans: BTreeMap<WireId, BTreeMap<u64, Vec<(f64, f64)>>> = BTreeMap::new();
+    let mut runs_of: BTreeMap<WireId, BTreeSet<usize>> = BTreeMap::new();
+    let mut loads: BTreeMap<usize, (Option<f64>, Option<f64>)> = BTreeMap::new();
+    let tables = TableSet::builtin();
     for node in &diagram.nodes {
         let Some(link) = &node.link else { continue };
+        let stated_load = link
+            .current_a
+            .value
+            .filter(|_| !matches!(link.current_a.origin, Origin::Assumed | Origin::Proposed));
+        loads.insert(node.id, (stated_load, link.iz_a.value));
         for seg in &link.segments {
             let Some(route) = routed.routes.get(&seg.wire.raw()) else {
                 continue;
             };
             for d in &route.ducts {
-                in_duct.entry(*d).or_default().insert(node.id);
-                ducts_of.entry(seg.wire).or_default().insert(*d);
+                let spans = spans_in_duct(project, *d, &route.points);
+                run_spans
+                    .entry(*d)
+                    .or_default()
+                    .entry(node.id)
+                    .or_default()
+                    .extend(&spans);
+                wire_spans.entry(seg.wire).or_default().insert(*d, spans);
+                runs_of.entry(seg.wire).or_default().insert(node.id);
             }
         }
     }
-    ducts_of
+    let covers = |spans: &[(f64, f64)], at: f64| spans.iter().any(|(a, b)| *a <= at && at <= *b);
+    wire_spans
         .into_iter()
         .filter_map(|(wire, ducts)| {
-            let n = ducts
-                .iter()
-                .filter_map(|d| in_duct.get(d))
-                .map(BTreeSet::len)
-                .max()?;
-            (n > 1).then_some((wire, n as u32))
+            let mut most = 0;
+            for (d, mine) in &ducts {
+                let Some(all) = run_spans.get(d) else {
+                    continue;
+                };
+                // The count only rises where a run begins, so those places
+                // and the wire's own ends are enough.
+                let starts = all.values().flatten().map(|(a, _)| *a);
+                for at in starts.chain(mine.iter().map(|(a, _)| *a)) {
+                    if !covers(mine, at) {
+                        continue;
+                    }
+                    let here: Vec<usize> = all
+                        .iter()
+                        .filter(|(_, spans)| covers(spans, at))
+                        .map(|(id, _)| *id)
+                        .collect();
+                    // `iz_a` rates the run alone, so scale it to the bunch.
+                    let k = tables.grouping_factor(u32::try_from(here.len()).unwrap_or(u32::MAX));
+                    let light = |id: &usize| {
+                        matches!(loads.get(id), Some((Some(load), Some(iz)))
+                            if *load <= 0.3 * iz * k)
+                    };
+                    let own_light = runs_of
+                        .get(&wire)
+                        .is_some_and(|r| r.iter().any(|id| here.contains(id) && light(id)));
+                    // The wire's own circuit is always one of them.
+                    let n = here.iter().filter(|id| !light(id)).count() + usize::from(own_light);
+                    most = most.max(n);
+                }
+            }
+            (most > 1).then_some((wire, most as u32))
         })
         .collect()
+}
+
+/// The stretches of a duct (distance along it, mm) that a route runs in: its
+/// segments along the duct inside its width, and the places it crosses it.
+/// The whole duct when the route cannot be placed in it.
+fn spans_in_duct(project: &Project, duct: u64, points: &[novo_routing::Point]) -> Vec<(f64, f64)> {
+    let whole = vec![(f64::MIN, f64::MAX)];
+    let Some(rail) = project.get::<Rail>(RailId::from(duct)) else {
+        return whole;
+    };
+    let half = rail.width / 2.0 + 0.5;
+    // (along, across) from the duct's start and centre line.
+    let local = |p: &novo_routing::Point| {
+        if rail.vertical {
+            (p.y - rail.y, p.x - rail.x)
+        } else {
+            (p.x - rail.x, p.y - rail.y)
+        }
+    };
+    let mut spans = Vec::new();
+    for pair in points.windows(2) {
+        let (a, b) = (local(&pair[0]), local(&pair[1]));
+        let (lo, hi) = (a.0.min(b.0), a.0.max(b.0));
+        let (near, far) = (a.1.min(b.1), a.1.max(b.1));
+        if far < -half || near > half || hi < -0.5 || lo > rail.length + 0.5 {
+            continue;
+        }
+        spans.push((lo.max(0.0), hi.min(rail.length)));
+    }
+    if spans.is_empty() { whole } else { spans }
 }
 
 /// What a wire end belongs to: its device (a terminal's strip counts as one
@@ -311,6 +423,11 @@ pub fn size_from(
         }
     }
     let mut out = WireSizes::default();
+    let devices: BTreeMap<&str, novo_core::DeviceId> = diagram
+        .nodes
+        .iter()
+        .filter_map(|n| Some((n.tag.as_str(), n.device?)))
+        .collect();
     for node in &diagram.nodes {
         let Some(link) = &node.link else { continue };
         let Some(load) = link.current_a.value.filter(|a| *a > 0.0) else {
@@ -327,10 +444,17 @@ pub fn size_from(
             Supply::TwoWire
         };
         let voltage = link.voltage_v.value.unwrap_or(diagram.voltage_v);
-        let design = link
+        // An adjustable breaker with a usable setting is rated at that setting.
+        let set = link.protected_by.as_ref().and_then(|(tag, _)| {
+            devices
+                .get(tag.as_str())
+                .and_then(|d| stated_setting_a(project, *d, Some(load)))
+        });
+        let protector = link
             .protected_by
-            .as_ref()
-            .map_or(load, |(_, n)| load.max(*n));
+            .clone()
+            .map(|(tag, n)| (tag, set.map_or(n, |s| s.min(n))));
+        let design = protector.as_ref().map_or(load, |(_, n)| load.max(*n));
         // The diagram follows one conductor of a run; the other phases lie
         // between the same two symbols and carry the same current.
         let mut members: Vec<(WireId, Option<f64>)> = Vec::new();
@@ -462,6 +586,13 @@ pub fn size_from(
             let mut reasons = Vec::new();
             let verdict = match (stated, required) {
                 (None, _) => Verdict::NoSection,
+                (Some(s), Some(r))
+                    if s < tables.sections()[0]
+                        && r <= tables.sections()[0]
+                        && link.protected_by.is_none() =>
+                {
+                    Verdict::NotRated
+                }
                 (Some(s), Some(r)) if s + 1e-9 < r => {
                     match governs {
                         Governs::Current => reasons.push(format!(
@@ -470,10 +601,15 @@ pub fn size_from(
                             iz.map_or("?".to_owned(), crate::single_line::fmt),
                             crate::single_line::fmt(design),
                             crate::single_line::fmt(load),
-                            match &link.protected_by {
+                            match &protector {
                                 Some((tag, n)) if *n > load => format!(
-                                    ", {} A protective device {tag}",
-                                    crate::single_line::fmt(*n)
+                                    ", {} A {} {tag}",
+                                    crate::single_line::fmt(*n),
+                                    if set.is_some() {
+                                        "set on"
+                                    } else {
+                                        "protective device"
+                                    }
                                 ),
                                 _ => String::new(),
                             }
@@ -500,7 +636,7 @@ pub fn size_from(
                 wire: wire_id,
                 load_a: load,
                 load_origin: link.current_a.origin,
-                protector: link.protected_by.clone(),
+                protector: protector.clone(),
                 design_a: design,
                 method,
                 insulation,
@@ -534,23 +670,17 @@ pub fn size_from(
 
 /// Undersized wires as design-check problems (Check list, cable rating).
 ///
-/// Only wires whose installation method is stated (on the wire, its cable
-/// or the project) are judged, as the other cable checks do: the rating
-/// depends on the method and a default would be a guess. Wires that an
-/// earlier cable-rating problem already marks are left to that problem. The
-/// duct grouping is not counted here (it needs routing); the wire list's
-/// "Sizing" column counts it.
+/// The same count, method and verdict as the wire list's "Sizing" column.
+/// A verdict that rests on a guessed method, load or circuit count is a
+/// warning; otherwise it is an error. The line says what was taken. Wires that an earlier
+/// cable-rating problem already marks are left to that problem.
 pub(crate) fn problems(cx: &crate::Context<'_>, tables: &TableSet, out: &mut Vec<crate::Problem>) {
     use crate::{Problem, ProblemKind, Severity};
     use novo_core::AnyId;
     let project = cx.project;
     let netlist = project.netlist();
-    let diagram = single_line(project, &netlist, tables, &BTreeMap::new());
-    let sizes = size_from(project, &diagram, tables, &BTreeMap::new());
-    let project_method = matches!(
-        project.info().properties.get(keys::DEFAULT_INSTALLATION_METHOD),
-        Some(novo_core::Value::Text(t)) if Method::parse(t).is_some()
-    );
+    let diagram = plain(project, &netlist, tables);
+    let sizes = size_from(project, &diagram, tables, &cx.grouping);
     let flagged: BTreeSet<WireId> = out
         .iter()
         .filter(|p| p.kind == ProblemKind::CableRating)
@@ -567,9 +697,6 @@ pub(crate) fn problems(cx: &crate::Context<'_>, tables: &TableSet, out: &mut Vec
         let Some(wire) = project.wire(size.wire) else {
             continue;
         };
-        if !project_method && installation_method_text(project, wire).is_none() {
-            continue;
-        }
         let (Some(stated), Some(need)) = (size.stated_mm2, size.required_mm2) else {
             continue;
         };
@@ -589,14 +716,31 @@ pub(crate) fn problems(cx: &crate::Context<'_>, tables: &TableSet, out: &mut Vec
             size.reasons.first().map_or("", String::as_str)
         );
         if size.is_estimate() {
-            message.push_str(" (estimate)");
+            let mut taken = size.assumed.clone();
+            let bunch = format!("{} circuits counted in the duct", size.grouped_circuits);
+            if size.grouped_circuits > 1 {
+                taken.push(&bunch);
+            }
+            if taken.is_empty() {
+                taken.push("a load that is not stated");
+            }
+            message.push_str(&format!(" (estimate: {})", taken.join(", ")));
         }
         let mut problem = Problem::new(
             ProblemKind::CableRating,
             vec![AnyId::Wire(size.wire)],
             message,
         );
-        problem.severity = Severity::Error;
+        // Failing with one circuit at 30 °C is certain: those are the kindest
+        // conditions. A guessed method, load or count is not.
+        let guessed = size.assumed.contains(&"installation method C")
+            || matches!(size.load_origin, Origin::Assumed | Origin::Proposed)
+            || cx.grouping.contains_key(&size.wire);
+        problem.severity = if guessed {
+            Severity::Warning
+        } else {
+            Severity::Error
+        };
         out.push(problem);
     }
 }

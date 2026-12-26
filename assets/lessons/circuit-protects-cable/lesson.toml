@@ -129,10 +129,10 @@ id = "read"
 title = "Read the verdict"
 title_nl = "Lees het oordeel"
 text = """
-Open Check > Calculations again and look at -Q1 on the Circuits tab: Overload passes. Its line reads Ib 5 A ≤ In 6.3 A ≤ Iz 24 A: the load is at most the device rating, and the device rating is at most what the cable may carry (Iz). That is the rule of NEN 1010 clause 433.1. Iz comes from the program's planning tables, which the window says.
+Open Check > Calculations again and look at -Q1 on the Circuits tab: Overload passes. Its line reads Ib 5 A ≤ In 6.3 A ≤ Iz 14.4 A: the load is at most the device rating, and the device rating is at most what the cable may carry (Iz). That is the rule of NEN 1010 clause 433.1. Iz comes from the program's planning tables, which the window says.
 """
 text_nl = """
-Open Check > Calculations opnieuw en kijk op het tabblad Circuits naar -Q1: Overload slaagt. De regel zegt Ib 5 A ≤ In 6.3 A ≤ Iz 24 A: de belasting is hoogstens de nominale waarde van het apparaat, en die is hoogstens wat de kabel mag voeren (Iz). Dat is de regel van NEN 1010 clausule 433.1. Iz komt uit de planningstabellen van het programma, wat het venster zegt.
+Open Check > Calculations opnieuw en kijk op het tabblad Circuits naar -Q1: Overload slaagt. De regel zegt Ib 5 A ≤ In 6.3 A ≤ Iz 14.4 A: de belasting is hoogstens de nominale waarde van het apparaat, en die is hoogstens wat de kabel mag voeren (Iz). Dat is de regel van NEN 1010 clausule 433.1. Iz komt uit de planningstabellen van het programma, wat het venster zegt.
 """
 manual = "a reading step: the learner reads the Overload row"
 
@@ -140,16 +140,16 @@ manual = "a reading step: the learner reads the Overload row"
 id = "predict"
 title = "A bigger pump"
 title_nl = "Een grotere pomp"
-text = "Suppose the pump is replaced by one that draws 9 A and nothing else changes. The cable can carry 24 A. What will the Overload row say?"
-text_nl = "Stel dat de pomp vervangen wordt door een pomp van 9 A en verder niets verandert. De kabel kan 24 A voeren. Wat zegt de rij Overload?"
+text = "Suppose the pump is replaced by one that draws 9 A and nothing else changes. The cable can carry 14.4 A. What will the Overload row say?"
+text_nl = "Stel dat de pomp vervangen wordt door een pomp van 9 A en verder niets verandert. De kabel kan 14.4 A voeren. Wat zegt de rij Overload?"
 how = ["Pick the answer you expect."]
 how_nl = ["Kies het antwoord dat je verwacht."]
 expect = { predicted = true }
 pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
-options = ["Pass, because the cable can carry 9 A and 24 A is more than enough", "Pass, because the breaker only trips above 9 A", "Fail, because 9 A is more than the 6.3 A breaker is rated for"]
-options_nl = ["Geslaagd, want de kabel kan 9 A voeren en 24 A is ruim voldoende", "Geslaagd, want de automaat schakelt pas boven 9 A uit", "Mislukt, want 9 A is meer dan waarvoor de automaat van 6,3 A is bedoeld"]
+options = ["Pass, because the cable can carry 9 A and 14.4 A is more than enough", "Pass, because the breaker only trips above 9 A", "Fail, because 9 A is more than the 6.3 A breaker is rated for"]
+options_nl = ["Geslaagd, want de kabel kan 9 A voeren en 14.4 A is ruim voldoende", "Geslaagd, want de automaat schakelt pas boven 9 A uit", "Mislukt, want 9 A is meer dan waarvoor de automaat van 6,3 A is bedoeld"]
 answer = 2
 why = "The rule has three parts: the load must not exceed the device rating, and the rating must not exceed the cable. A cable that can carry the load does not help when the breaker would trip on it. The first answer only looks at the cable and forgets the first part of the rule. The second assumes a breaker waits until the load passes its own rating; a 6.3 A breaker is rated for 6.3 A, so 9 A is already an overload."
 why_nl = "De regel heeft drie delen: de belasting mag de nominale stroom van het beveiligingstoestel niet overschrijden, en die nominale stroom mag de kabel niet overschrijden. Een kabel die de belasting aankan helpt niet als de automaat erop zou uitschakelen. Het eerste antwoord kijkt alleen naar de kabel en vergeet het eerste deel van de regel. Het tweede neemt aan dat een automaat wacht tot de belasting boven zijn eigen nominale waarde komt; een automaat van 6,3 A is bedoeld voor 6,3 A, dus 9 A is al een overbelasting."
@@ -175,8 +175,8 @@ solve = [ { key = "Escape" }, { set_wire = { at = "-Q1:2", load = 9 } } ]
 id = "fix"
 title = "Fit a breaker that fits the load"
 title_nl = "Plaats een automaat die bij de belasting past"
-text = "The row says the load draws 9 A but the device is rated 6.3 A. Close Calculations with Esc, select -Q1 and set its Rated current to 10: above the load and well below the 24 A the cable carries."
-text_nl = "De rij zegt dat de belasting 9 A trekt maar het apparaat 6,3 A aankan. Sluit Calculations met Esc, selecteer -Q1 en zet Rated current op 10: boven de belasting en ruim onder de 24 A die de kabel voert."
+text = "The row says the load draws 9 A but the device is rated 6.3 A. Close Calculations with Esc, select -Q1 and set its Rated current to 10: above the load and well below the 14.4 A the cable carries."
+text_nl = "De rij zegt dat de belasting 9 A trekt maar het apparaat 6,3 A aankan. Sluit Calculations met Esc, selecteer -Q1 en zet Rated current op 10: boven de belasting en ruim onder de 14.4 A die de kabel voert."
 how = [
   "Select **-Q1**, type 10 in Rated current and press Enter.",
 ]
