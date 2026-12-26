@@ -15,9 +15,6 @@ wait 6
 wait 12
 shot 01-live-after
 check_layout
-wait_s 2
-try click_text "Next"
-wait 12
 note step 2 try
 expect "The report, and try start"
 shot 02-try-card
