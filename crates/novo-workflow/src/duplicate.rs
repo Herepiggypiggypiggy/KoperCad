@@ -24,8 +24,10 @@
 //! - Texts attached to a copied symbol, junction or wire (a device tag
 //!   label, a wire number label) are copied with it and attached to the
 //!   copy. Selected free texts are copied and moved by the offset.
-//! - Terminals are copied onto the same strip with the next free number;
-//!   non-numeric names (`PE`, `N`) are kept.
+//! - Terminals are copied onto the same strip. Names that start with a
+//!   number move to the next free number together (`11U 11V 11PE` become
+//!   `19U 19V 19PE`), because equal names are one point; names such as `PE`
+//!   or `L1` name a potential and are kept.
 //! - A selected text attached to an object that is not copied is left out.
 //! - Wires are copied when both ends are copied, also when the wire itself
 //!   was not selected. Wire numbers are not copied (they are regenerated);

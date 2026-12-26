@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 plan
 expect "Open the validation plan"
 shot 03-plan-card
@@ -35,6 +37,8 @@ wait 10
 wait 12
 shot 03-plan-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 where
 expect "Where do the tests come from?"
 shot 04-where-card
@@ -53,6 +57,8 @@ wait 10
 wait 12
 shot 05-trigger-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 response
 expect "Open the response time test"
 shot 06-response-card
@@ -61,6 +67,8 @@ wait 10
 wait 12
 shot 06-response-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 fault
 expect "Open a fault test"
 shot 07-fault-card
@@ -69,6 +77,8 @@ wait 10
 wait 12
 shot 07-fault-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 done
 expect "A plan you can carry to the machine"
 shot 08-done-card

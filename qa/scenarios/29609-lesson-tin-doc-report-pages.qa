@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 add
 expect "Add it as a page"
 shot 03-add-card
@@ -39,6 +41,8 @@ wait 6
 wait 12
 shot 03-add-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 follow
 expect "The page follows the drawing"
 shot 04-follow-card
@@ -59,6 +63,8 @@ wait 6
 wait 12
 shot 05-toc-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 done
 expect "What you can do now"
 shot 06-done-card

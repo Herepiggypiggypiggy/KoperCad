@@ -204,6 +204,7 @@ pub fn problem_report() -> String {
     let mut out = String::new();
     write_header(&mut out);
     let _ = writeln!(out, "Last command: {}", last_command());
+    out.push_str(&crate::app::frame_budget::report_lines());
     if let Some(dir) = log_dir() {
         let _ = writeln!(out, "Log folder: {}", dir.display());
         out.push('\n');
@@ -311,7 +312,9 @@ fn install_panic_hook() {
             write_crash_report(&dir, info);
         }
         #[cfg(all(windows, not(test)))]
-        if !STARTED.load(std::sync::atomic::Ordering::SeqCst) {
+        if !STARTED.load(std::sync::atomic::Ordering::SeqCst)
+            && !novo_storage::profile::in_a_test_run()
+        {
             let place = info
                 .location()
                 .map_or_else(String::new, |l| format!("\n\nAt: {l}"));
@@ -489,7 +492,12 @@ impl RollingFile {
             .append(true)
             .open(&self.path)
             .ok()?;
-        let len = file.metadata().map_or(0, |m| m.len());
+        let mut len = file.metadata().map_or(0, |m| m.len());
+        // A new file starts with the UTF-8 mark: Windows tools otherwise read "·" as two
+        // wrong characters.
+        if len == 0 && (&file).write_all("\u{feff}".as_bytes()).is_ok() {
+            len = 3;
+        }
         Some((file, len))
     }
 
@@ -641,6 +649,20 @@ mod tests {
         assert_eq!(utc_stamp(t(0)), "1970-01-01 00:00:00 UTC");
         assert_eq!(utc_stamp(t(1_781_689_455)), "2026-06-17 09:44:15 UTC");
         assert_eq!(file_stamp(t(951_782_400)), "20000229-000000");
+    }
+
+    #[test]
+    fn a_new_log_starts_with_the_utf8_mark_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join(LOG_FILE);
+        for line in ["first · line", "second · line"] {
+            let mut log = RollingFile::open(path.clone(), 10_000, 2);
+            writeln!(log, "{line}").unwrap();
+        }
+        let text = std::fs::read_to_string(&path).unwrap();
+        assert!(text.starts_with('\u{feff}'), "{text:?}");
+        assert_eq!(text.matches('\u{feff}').count(), 1, "{text:?}");
+        assert!(text.contains("second · line"), "{text:?}");
     }
 
     #[test]

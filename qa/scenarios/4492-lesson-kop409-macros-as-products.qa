@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Turn a circuit into a macro others can place (kop409-macros-as-products)
 @area Learn
+@auto_next
 # Started from the output of `kopercad-cli lesson qa kop409-macros-as-products`, then edited by hand: the form, field and Cogs-window steps are typed and clicked for real. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
@@ -13,6 +14,7 @@ shot 01-intro-card
 wait 12
 shot 01-intro-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 2 select-relay
@@ -82,6 +84,7 @@ shot 07-parameter-card
 wait 12
 shot 07-parameter-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 8 place
@@ -106,6 +109,7 @@ shot 10-done-card
 wait 12
 shot 10-done-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

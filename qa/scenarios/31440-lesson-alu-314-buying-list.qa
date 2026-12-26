@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-bom-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 most
 expect "Which article is there most of?"
 shot 03-most-card
@@ -65,6 +67,8 @@ wait 6
 wait 12
 shot 06-open-cutlist-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 no-price
 expect "What is still missing"
 shot 07-no-price-card

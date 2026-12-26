@@ -165,6 +165,9 @@ pub(crate) struct Tweaks {
     /// (an extra pass of the planner when the plain rows leave devices off the plate): 0 never,
     /// 1 when both groups are in one zone, 2 across zones too.
     pub join: u8,
+    /// A head and the devices that name it (`layout.group`) may be split over two rows: only
+    /// when keeping them together would leave a device off the plate.
+    pub split_groups: bool,
 }
 
 /// Whether the device has a known limit close to the ambient.
@@ -615,6 +618,12 @@ fn best_move(
     let mut moves: Vec<(Tweaks, Vec<u64>)> = Vec::new();
     let mut consider = |next: Tweaks, touched: Vec<u64>| moves.push((next, touched));
     for (id, _) in picked {
+        // Modules of a rack (controller, interface and I/O cards) plug into their neighbour:
+        // they stay side by side in the order of their numbers. A lone controller is not a rack.
+        if specs.iter().any(|s| s.id == id && s.rack) && specs.iter().filter(|s| s.rack).count() > 1
+        {
+            continue;
+        }
         // Slides along the rail.
         let pad = tw.pad.get(&id).copied().unwrap_or(0.0);
         for step in SLIDES {
@@ -710,6 +719,7 @@ mod tests {
             loss_w: Some(loss),
             limit_c: limit,
             surface: None,
+            rack: false,
         }
     }
 
@@ -771,6 +781,33 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// The search tries its moves on several threads; the plan it picks must not depend on that.
+    #[test]
+    fn the_chosen_plan_is_pinned() {
+        let specs: Vec<Spec> = (1..=8)
+            .map(|i| {
+                let hot = i <= 3;
+                spec(i, "K", 45.0, 90.0, if hot { 20.0 } else { 0.5 }, Some(60.0))
+            })
+            .collect();
+        let rules = RuleSet::standard();
+        let chosen = || {
+            let (plan, _) = crate::rules::place_all_around(&plate(), &specs, &rules, 1, 0.0, &[]);
+            let mut at: Vec<(u64, i64, i64)> = plan
+                .placements
+                .iter()
+                .map(|p| (p.id, p.x.round() as i64, p.y.round() as i64))
+                .collect();
+            at.sort_unstable();
+            at
+        };
+        let first = chosen();
+        let x = [20, 75, 250, 905, 960, 1015, 1070, 1125];
+        let pinned: Vec<(u64, i64, i64)> = (1..=8).zip(x).map(|(id, x)| (id, x, 10)).collect();
+        assert_eq!(first, pinned);
+        assert_eq!(chosen(), first);
     }
 
     /// The plan's devices as placements, for the rule check.
@@ -872,5 +909,31 @@ mod tests {
                 .heat
                 .is_some()
         );
+    }
+
+    #[test]
+    fn rack_modules_stay_side_by_side_in_their_order() {
+        let mut specs: Vec<Spec> = (1..=6)
+            .map(|n| {
+                let loss = if n % 2 == 0 { 25.0 } else { 0.5 };
+                let limit = (n % 3 == 0).then_some(40.0);
+                let mut s = spec(n, "A", 35.0, 100.0, loss, limit);
+                s.sort_key = format!("A{n:06}");
+                s.rack = true;
+                s
+            })
+            .collect();
+        specs.push(spec(20, "G", 90.0, 120.0, 60.0, None));
+        let rules = RuleSet::default();
+        let plate = Plate {
+            width: 600.0,
+            height: 800.0,
+            margin: 20.0,
+        };
+        let (plan, _) = crate::rules::place_all_explained(&plate, &specs, &rules, 1, 0.0);
+        let mut modules: Vec<_> = plan.placements.iter().filter(|p| p.id <= 6).collect();
+        modules.sort_by(|a, b| a.y.total_cmp(&b.y).then(a.x.total_cmp(&b.x)));
+        let order: Vec<u64> = modules.iter().map(|p| p.id).collect();
+        assert_eq!(order, [1, 2, 3, 4, 5, 6]);
     }
 }

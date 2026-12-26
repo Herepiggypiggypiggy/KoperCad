@@ -15,6 +15,8 @@ wait 6
 wait 12
 shot 01-live-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 report
 expect "The report"
 shot 02-report-card
@@ -34,7 +36,7 @@ key Enter
 wait 6
 try scroll_text "Defects and walk-throughs" 800
 wait 4
-try scroll_text "Defects and walk-throughs" -220
+try scroll_text "Defects and walk-throughs" -120
 wait 6
 click_anchor defects.guess
 wait 8
@@ -46,12 +48,14 @@ wait 10
 wait 12
 shot 03-first-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 second
 expect "Repair the second fault"
 shot 04-second-card
 try scroll_text "Defects and walk-throughs" 800
 wait 4
-try scroll_text "Defects and walk-throughs" -220
+try scroll_text "Defects and walk-throughs" -120
 wait 6
 click_anchor defects.guess
 wait 8
@@ -62,7 +66,7 @@ click_anchor defects.repair_device
 wait 10
 try scroll_text "Defects and walk-throughs" 800
 wait 4
-try scroll_text "Defects and walk-throughs" -220
+try scroll_text "Defects and walk-throughs" -120
 wait 6
 click_anchor defects.guess
 wait 8
@@ -74,10 +78,13 @@ wait 10
 wait 12
 shot 04-second-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 checks
 expect "Design checks clean"
 shot 05-checks-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Skip step"
 wait 25
 shot 05-checks-after

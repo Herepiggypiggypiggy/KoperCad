@@ -28,6 +28,8 @@ wait 6
 wait 12
 shot 02-select-u1-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 type
 expect "Which RCD can see the drive's fault?"
 shot 03-type-card
@@ -56,6 +58,8 @@ wait 6
 wait 12
 shot 05-select-u2-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 two-drives
 expect "Two drives, one RCD"
 shot 06-two-drives-card

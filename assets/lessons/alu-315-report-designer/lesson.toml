@@ -72,6 +72,7 @@ how_nl = [
   "Typ in het querievak: **SELECT tag, description FROM devices WHERE order_number IS NULL ORDER BY tag**",
   "Druk op **Save report**. De tabel van het rapport verschijnt eronder, een rij voor elk apparaat zonder onderdeel.",
 ]
+expect = { signal = "report_saved" }
 manual = "The editor of My reports has no anchors yet (GAP: lesson anchors for the report editor), and a typed query is free text."
 
 [[step]]
@@ -94,6 +95,7 @@ how_nl = [
   "Typ de query: **SELECT location, count(*) AS devices FROM devices GROUP BY location**",
   "Druk op **Save report**. Er verschijnen twee rijen, het veld en de kast.",
 ]
+expect = { signal = "report_saved_grouped" }
 manual = "The editor of My reports has no anchors yet (GAP), and a typed query is free text."
 
 [[step]]
@@ -136,6 +138,7 @@ how_nl = [
   "Kies onder **Template** de **Parts list** en druk op **Duplicate**.",
   "Typ in het vak **Name** onder **Template** de naam **Parts list, short**.",
 ]
+expect = { signal = "template_duplicated" }
 manual = "The designer window has no anchors yet (GAP: lesson anchors for the report designer)."
 
 [[step]]
@@ -151,13 +154,12 @@ Een rapportpagina toont de kolommen die je kiest, in de volgorde die je kiest, m
 how = [
   "Scroll the designer down to the table element **1. Table of bom** and press **Choose columns**.",
   "Keep only the columns you want, for example the order number, the quantity and the description. Press **x** next to a column to leave it out, and the arrows to move one.",
-  "Look at the preview: it shows only those columns.",
 ]
 how_nl = [
   "Scroll de ontwerper omlaag naar het tabelelement **1. Table of bom** en druk op **Choose columns**.",
   "Houd alleen de kolommen die je wilt, bijvoorbeeld het bestelnummer, het aantal en de omschrijving. Druk op **x** naast een kolom om hem weg te laten en gebruik de pijlen om er een te verplaatsen.",
-  "Kijk naar het voorbeeld: het toont alleen die kolommen.",
 ]
+expect = { signal = "template_column_removed" }
 manual = "The designer window has no anchors yet (GAP)."
 
 [[step]]
@@ -178,6 +180,7 @@ how_nl = [
   "Druk op **Save in project**.",
   "De regel onder de sjabloonkeuze zegt **Stored in this project**.",
 ]
+expect = { signal = "template_saved_in_project" }
 manual = "The designer window has no anchors yet (GAP)."
 
 [[step]]
@@ -196,6 +199,7 @@ how = [
 how_nl = [
   "Druk op **Export PDF**. De melding onderaan geeft het pad van het bestand.",
 ]
+expect = { signal = "template_exported" }
 manual = "The designer window has no anchors yet (GAP)."
 
 [[step]]

@@ -299,6 +299,17 @@ pub struct PortSnapshot {
 }
 
 impl PortSnapshot {
+    /// The port's name as a person reads it.
+    pub fn shown(&self) -> &str {
+        if self.label.is_empty() {
+            &self.id
+        } else {
+            &self.label
+        }
+    }
+}
+
+impl PortSnapshot {
     pub fn new(id: &str, kind: PortKind) -> Self {
         Self {
             id: id.into(),
@@ -377,6 +388,9 @@ pub struct Instance {
     /// machines with no hazardous energy (a passive tank).
     #[serde(default = "yes")]
     pub needs_estop: bool,
+    /// The one board where the site's own mains comes in: its incoming supply needs no feeder.
+    #[serde(default)]
+    pub fed_by_mains: bool,
 }
 
 fn yes() -> bool {
@@ -459,6 +473,31 @@ impl PortMigration {
     }
 }
 
+/// The working time and money the site reports count with. Every figure is a planning default
+/// until the engineer types their own.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Economics {
+    pub hours_per_day: f64,
+    pub days_per_year: f64,
+    pub price_per_kwh: f64,
+    pub currency: String,
+    /// Cost rates the engineer changed, by the key in `report::cost`.
+    pub rates: BTreeMap<String, f64>,
+}
+
+impl Default for Economics {
+    fn default() -> Self {
+        Self {
+            hours_per_day: 16.0,
+            days_per_year: 250.0,
+            price_per_kwh: 0.25,
+            currency: "EUR".into(),
+            rates: BTreeMap::new(),
+        }
+    }
+}
+
 /// The whole site. Stored in the project (see [`super::store`]).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Site {
@@ -473,6 +512,8 @@ pub struct Site {
     pub ownership: Ownership,
     #[serde(default)]
     pub safety: SafetyModel,
+    #[serde(default)]
+    pub economics: Economics,
     next_id: u32,
 }
 
@@ -491,6 +532,7 @@ impl Site {
             links: BTreeMap::new(),
             ownership: Ownership::default(),
             safety: SafetyModel::default(),
+            economics: Economics::default(),
             next_id: 1,
         }
     }
@@ -612,6 +654,7 @@ impl Site {
                 snapshot: new.snapshot,
                 generated: Vec::new(),
                 needs_estop: true,
+                fed_by_mains: false,
             },
         );
         Ok(id)

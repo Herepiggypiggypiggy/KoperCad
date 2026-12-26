@@ -593,6 +593,8 @@ pub struct Spec {
     /// The surface the device itself asks for (`mounting_site`: `plate` or
     /// `door`); it wins over the surface rules. `None` leaves it to them.
     pub surface: Option<String>,
+    /// A module of a PLC rack (controller, interface or I/O card): it plugs into its neighbour.
+    pub rack: bool,
 }
 
 impl Spec {
@@ -608,6 +610,7 @@ impl Spec {
             loss_w: None,
             limit_c: None,
             surface: None,
+            rack: false,
         }
     }
 }
@@ -769,7 +772,7 @@ impl Explanation {
             return "Not part of this plan.".into();
         };
         let mut out = match d.rule {
-            Some(i) => format!("Rule `{}`", rules.rule_text(i)),
+            Some(i) => format!("Rule \"{}\"", rules.rule_text(i)),
             None => "No rule matched, so the middle zone".to_owned(),
         };
         out.push_str(&format!(" puts it in the {} zone", d.zone.as_str()));
@@ -1098,6 +1101,25 @@ fn plan_region(
             return (plan, why);
         }
     }
+    // Keeping a group on one rail takes room: it is split before anything else is given up.
+    for join in [0u8, 1, 2]
+        .into_iter()
+        .filter(|j| *j == 0 || rules.share_rows)
+    {
+        let split = Tweaks {
+            split_groups: true,
+            join,
+            ..tw.clone()
+        };
+        let (p, w) = plan_with_trunk(area, outer, specs, rules, first_rail_id, top, &split);
+        if p.unplaced.len() < plan.unplaced.len() {
+            (plan, why) = (p, w);
+            why.shared_rows = join > 0;
+        }
+        if plan.unplaced.is_empty() {
+            return (plan, why);
+        }
+    }
     if rules.separation <= 0.0 {
         return (plan, why);
     }
@@ -1403,7 +1425,7 @@ fn build_rows(
         if !joins {
             x = 0.0;
         }
-        for &i in &group.members {
+        for (n, &i) in group.members.iter().enumerate() {
             let (w, h) = (specs[i].size.width, specs[i].size.height);
             // Beside a duct a device must leave its rail the end allowance too: a narrower
             // region than the plate does not take it (another region or the plate does).
@@ -1418,6 +1440,25 @@ fn build_rows(
             let pad = tw.pad.get(&specs[i].id).copied().unwrap_or(0.0);
             let (left, left_src) = need(i, |g| g.left, rule.gap);
             let mut gap_before = (0.0, GapSource::Start);
+            // A device that heads a group (`layout.group`) goes to the next row when the row
+            // has room for it but not for the devices that follow it, so they stay together.
+            let following = if tw.split_groups {
+                0.0
+            } else {
+                let prefix = format!("{}|", specs[i].sort_key);
+                let mut prev = i;
+                group.members[n + 1..]
+                    .iter()
+                    .take_while(|&&m| specs[m].sort_key.starts_with(&prefix))
+                    .map(|&m| {
+                        let gap = need(prev, |g| g.right, resolved[prev].1.gap)
+                            .0
+                            .max(need(m, |g| g.left, resolved[m].1.gap).0);
+                        prev = m;
+                        gap + tw.pad.get(&specs[m].id).copied().unwrap_or(0.0) + specs[m].size.width
+                    })
+                    .sum::<f64>()
+            };
             if let Some(row) = &current {
                 let (prev, _) = row.items.last().copied().unwrap_or((i, 0.0));
                 let prev_rule = &resolved[prev].1;
@@ -1439,7 +1480,12 @@ fn build_rows(
                 first_in_row = true;
                 // The row's rail reaches RAIL_END_MM past the first and the last device, so the
                 // devices stop that far short of the plate edge.
-                if x + gap_before.0 + pad + w > usable.w + room.1 - crate::stock::RAIL_END_MM {
+                let limit = usable.w + room.1 - crate::stock::RAIL_END_MM;
+                // Only when a new row would hold them all: a longer group is split anyway.
+                let starts_group = following > 0.0
+                    && x + gap_before.0 + pad + w + following > limit
+                    && (crate::stock::RAIL_END_MM - room.0).max(0.0) + w + following <= limit;
+                if starts_group || x + gap_before.0 + pad + w > limit {
                     rows.push((row_zone, current.take().expect("row is open")));
                 }
             }
@@ -1849,7 +1895,7 @@ pub mod model {
     //! enclosure's location with their kind, their parts' clearances and
     //! their power loss.
 
-    use novo_core::{Device, DeviceId, Part, Project, StructureId, Value};
+    use novo_core::{Device, DeviceId, DeviceKind, Part, Project, StructureId, Value};
 
     use super::{Gaps, Spec, kind_of};
     use crate::model::candidates;
@@ -1886,10 +1932,21 @@ pub mod model {
         })
     }
 
+    /// Device property that keeps the PLC modules of its enclosure side by side in their order.
+    pub const KEEP_ORDER: &str = "rail.keep_order";
+
     /// Specs for the devices that belong in an enclosure (the same devices
     /// and order as [`candidates`]). Missing data stays `None`, never 0.
     pub fn specs(project: &Project, id: StructureId) -> Vec<Spec> {
-        candidates(project, id)
+        let found = candidates(project, id);
+        // only where a device asks for it (the PLC station wizard marks its controller and
+        // interface module): other layouts stay free to move a lone PLC device
+        let keep_order = found.iter().any(|c| {
+            project
+                .get::<Device>(DeviceId::from(c.id))
+                .is_some_and(|d| d.properties.contains_key(KEEP_ORDER))
+        });
+        found
             .into_iter()
             .map(|c| {
                 let mut spec = Spec::from_candidate(&c);
@@ -1904,6 +1961,7 @@ pub mod model {
                         left: property(project, device, LEFT),
                         right: property(project, device, RIGHT),
                     };
+                    spec.rack = keep_order && device.kind == DeviceKind::Plc;
                     spec.limit_c = property(project, device, MAX_AMBIENT);
                     spec.surface = match crate::site::stated_site(project, device) {
                         Some(crate::site::Site::Door) => Some("door".to_owned()),

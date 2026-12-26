@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-single-line-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 read-m1
 expect "Find the box of -M1"
 shot 03-read-m1-card

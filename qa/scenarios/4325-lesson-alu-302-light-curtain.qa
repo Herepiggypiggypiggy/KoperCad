@@ -31,6 +31,8 @@ wait 6
 wait 12
 shot 02-place-tx-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 place-rx
 expect "Place the receiver"
 shot 03-place-rx-card
@@ -47,6 +49,8 @@ wait 6
 wait 12
 shot 03-place-rx-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 ossd
 expect "Two outputs, two channels"
 shot 04-ossd-card
@@ -103,6 +107,8 @@ wait 6
 wait 12
 shot 08-try-times-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 honest
 expect "An estimate, not a design"
 shot 09-honest-card

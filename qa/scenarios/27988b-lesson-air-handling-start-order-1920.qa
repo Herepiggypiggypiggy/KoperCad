@@ -1,0 +1,177 @@
+@title Kit lesson walked by hand: Start order of an air handling unit (1920)
+@area Learn
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Every step as its text says, never "Do it for me". From `kopercad-cli lesson qa`, with the page keys and
+# the switch clicks the text names. The kit and its lesson pack come from the fixture package.
+fresh
+wait 10
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+# the step closes the add-on window with a click that now lands on the Commissioning tab at 1366
+click_text "Schematic"
+wait 8
+wait 10
+key ctrl+k
+wait 4
+text "The start order of an air handling unit"
+wait 6
+key Enter
+wait 40
+note step 1 live-on
+expect "Switch the live view on"
+shot 01-live-on-card
+key shift+l
+wait 6
+wait 12
+shot 01-live-on-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 service
+expect "The service switch"
+shot 02-service-card
+click_badge -S111
+wait 12
+wait 12
+shot 02-service-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 estop-page
+expect "Go to the emergency stop"
+shot 03-estop-page-card
+key PageUp
+wait 10
+wait 12
+shot 03-estop-page-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 reset-estop
+expect "Reset the emergency stop"
+shot 04-reset-estop-card
+hold_device -S60
+wait 8
+wait 12
+shot 04-reset-estop-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 start
+expect "Give the start"
+shot 05-start-card
+hold_device -S61
+wait 8
+wait 12
+shot 05-start-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 to-release
+expect "Go to the release page"
+shot 06-to-release-card
+key PageUp
+wait 10
+key PageUp
+wait 10
+key PageUp
+wait 10
+key PageUp
+wait 10
+wait 12
+shot 06-to-release-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 fire
+expect "The fire damper is open"
+shot 07-fire-card
+click_badge -B1
+wait 8
+wait 12
+shot 07-fire-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 frost
+expect "No frost at the water coil"
+shot 08-frost-card
+click_badge -B2
+wait 8
+wait 12
+shot 08-frost-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 on
+expect "Switch the unit on"
+shot 09-on-card
+click_badge -S90
+wait 12
+wait 12
+shot 09-on-after
+check_layout
+try click_text "Next"
+wait 12
+note step 10 reset
+expect "Press the reset"
+shot 10-reset-card
+hold_device -S91
+wait 12
+wait 12
+shot 10-reset-after
+check_layout
+try click_text "Next"
+wait 12
+note step 11 to-dampers
+expect "Go to the dampers"
+shot 11-to-dampers-card
+key PageDown
+wait 10
+wait 12
+shot 11-to-dampers-after
+check_layout
+try click_text "Next"
+wait 12
+note step 12 damper-1
+expect "The first damper is open"
+shot 12-damper-1-card
+click_badge -B3
+wait 8
+wait 12
+shot 12-damper-1-after
+check_layout
+try click_text "Next"
+wait 12
+note step 13 damper-2
+expect "The second damper starts the fan"
+shot 13-damper-2-card
+click_badge -B4
+wait 8
+wait 12
+shot 13-damper-2-after
+check_layout
+try click_text "Next"
+wait 12
+note step 14 predict
+expect "A frosty night"
+shot 14-predict-card
+click_text "It waits for the reset" Button
+wait 8
+wait 12
+shot 14-predict-after
+check_layout
+try click_text "Next"
+wait 12
+note step 15 done
+expect "What you can do now"
+shot 15-done-card
+wait 12
+shot 15-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

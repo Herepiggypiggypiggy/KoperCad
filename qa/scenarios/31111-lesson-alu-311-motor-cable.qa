@@ -15,6 +15,8 @@ wait 6
 wait 12
 shot 01-open-cabinet-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 open-check
 expect "Open the EMC check"
 shot 02-open-check-card
@@ -27,6 +29,8 @@ wait 6
 wait 12
 shot 02-open-check-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 preview
 expect "Preview the shield repair"
 shot 03-preview-card
@@ -35,6 +39,8 @@ wait 10
 wait 12
 shot 03-preview-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 read-card
 expect "Read what it clears and what it brings"
 shot 04-read-card-card
@@ -51,6 +57,8 @@ wait 10
 wait 12
 shot 05-on-the-plate-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 after
 expect "Flip to Before and After"
 shot 06-after-card
@@ -61,6 +69,8 @@ wait 10
 wait 12
 shot 06-after-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 apply
 expect "Apply the repair"
 shot 07-apply-card
@@ -69,6 +79,8 @@ wait 10
 wait 12
 shot 07-apply-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 pigtail
 expect "Why all round and not on a wire"
 shot 08-pigtail-card

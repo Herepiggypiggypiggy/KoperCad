@@ -312,3 +312,20 @@ fn a_wrong_prediction_can_be_chosen_again() {
     let line = predict.first_line.expect("the first answer is shown");
     assert!(line.contains(&predict.options[0]), "{line}");
 }
+
+#[test]
+fn next_on_the_card_does_not_cancel_a_question_the_next_step_answers() {
+    let mut lv = Lv::start("tin-doc-handover-set");
+    lv.frames(3);
+    lv.d.app.ask_handover();
+    lv.frames(3);
+    assert!(lv.d.app.wb.revisions.handover.is_some(), "asked");
+    let card = lv.d.app.learn.card_rect;
+    lv.click_screen(card.center());
+    lv.frames(2);
+    assert!(lv.d.app.wb.revisions.handover.is_some(), "still asked");
+    // Anywhere else outside the question still cancels it.
+    lv.click_screen(eframe::egui::pos2(8.0, card.center().y));
+    lv.frames(2);
+    assert!(lv.d.app.wb.revisions.handover.is_none());
+}

@@ -124,6 +124,7 @@ impl NovoApp {
             }
             return;
         }
+        let pages_before = self.page_ids();
         let Some(doc) = self.backend.document_mut() else {
             return;
         };
@@ -137,6 +138,8 @@ impl NovoApp {
                 self.reports_heard(&changes);
                 self.message(Level::Info, if redo { "Redone" } else { "Undone" });
                 self.retire_parts_card();
+                // What All panels said no longer holds after a step back or forward.
+                self.cabinet.result = None;
                 // The undo has said what happened: the "No errors or warnings
                 // left" line of the check that follows must not replace it.
                 self.wb.issue_ui.last_total = None;
@@ -148,6 +151,22 @@ impl NovoApp {
             }
         }
         self.fix_current_page();
+        // A page that came back (undo of Delete page) or was made again (redo of a new or
+        // duplicated page) is shown, so the step can be seen (PW-C-006, PW-C-033).
+        if self.workspace() == workspace::Workspace::Schematic {
+            let mut back = self.page_ids();
+            back.retain(|id| !pages_before.contains(id));
+            if let [page] = back[..] {
+                self.show_page(page);
+            }
+        }
+    }
+
+    fn page_ids(&self) -> Vec<PageId> {
+        self.backend
+            .document()
+            .map(|d| d.project().pages_in_order().iter().map(|p| p.id).collect())
+            .unwrap_or_default()
     }
 
     pub fn is_enabled(&self, action: Action) -> bool {
@@ -287,7 +306,12 @@ impl NovoApp {
                 let full = ctx.input(|i| i.viewport().fullscreen.unwrap_or(false));
                 ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(!full));
             }
-            Action::CommandPalette => self.wb.field.open_search(ctx),
+            Action::CommandPalette => {
+                // The palette gives way to nothing and the wheel to the palette: Enter belongs to
+                // the one opened last.
+                self.wb.pointer.wheel = None;
+                self.wb.field.open_search(ctx);
+            }
             Action::About => self.show_about = true,
         }
     }

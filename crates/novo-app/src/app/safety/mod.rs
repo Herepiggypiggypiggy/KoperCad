@@ -281,7 +281,7 @@ impl NovoApp {
         let mut tab_clicked: Option<&'static str> = None;
         // Under the top bar: the window opened over the menu and the workspace tabs (R2B43-5).
         super::panel::keep_below_bar(ctx);
-        super::panel::dialog(ctx, "Safety functions", [700.0, 640.0])
+        super::panel::dialog(ctx, "Safety functions", [700.0, 900.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 crate::app::window_help::add(
@@ -474,7 +474,7 @@ fn segment<T: Copy + PartialEq>(ui: &mut egui::Ui, value: &mut T, options: &[(T,
 fn body(ui: &mut egui::Ui, win: &mut SafetyWindow, copy: &mut Option<String>) {
     egui::ScrollArea::vertical().show(ui, |ui| {
         widgets::section_label(ui, "Required performance level (risk graph, annex A)");
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label("Severity");
             segment(
                 ui,
@@ -499,7 +499,7 @@ fn body(ui: &mut egui::Ui, win: &mut SafetyWindow, copy: &mut Option<String>) {
         });
         ui.strong(format!("Required: {}", pl_text(win.required())));
         widgets::section_label(ui, "Duty (for parts given by B10d)");
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label("Days per year");
             ui.add(
                 novo_theme::kit::NumberField::new(&mut win.days)
@@ -512,6 +512,7 @@ fn body(ui: &mut egui::Ui, win: &mut SafetyWindow, copy: &mut Option<String>) {
                     .range(0.1..=24.0)
                     .decimals(4),
             );
+            ui.end_row();
             ui.label("Cycle s");
             ui.add(
                 novo_theme::kit::NumberField::new(&mut win.cycle_s)
@@ -562,7 +563,7 @@ fn body(ui: &mut egui::Ui, win: &mut SafetyWindow, copy: &mut Option<String>) {
 fn parts(ui: &mut egui::Ui, id: (&str, usize), list: &mut Vec<PartInput>, nop: f64) {
     let mut remove = None;
     for (i, p) in list.iter_mut().enumerate() {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.add(egui::TextEdit::singleline(&mut p.name).desired_width(140.0));
             segment(
                 ui,
@@ -614,7 +615,7 @@ fn subsystem(
         .id_salt(("safety_subsystem", index, open_epoch()))
         .default_open(true)
         .show(ui, |ui| {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label("Name");
                 ui.add(egui::TextEdit::singleline(&mut s.name).desired_width(200.0));
                 ui.label("Category");
@@ -633,7 +634,7 @@ fn subsystem(
                     *remove = Some(index);
                 }
             });
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label("DCavg %");
                 ui.add(
                     novo_theme::kit::NumberField::new(&mut s.dc_percent)

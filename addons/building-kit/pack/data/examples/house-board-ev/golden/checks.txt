@@ -1,0 +1,13 @@
+Info check.unplaced_device: =HSE+FLD-E1 is not placed on a mounting plate
+Info check.unplaced_device: =HSE+FLD-E10 is not placed on a mounting plate
+Info check.unplaced_device: =HSE+FLD-E11 is not placed on a mounting plate
+Info check.unplaced_device: =HSE+FLD-E12 is not placed on a mounting plate
+Info check.unplaced_device: =HSE+FLD-E13 is not placed on a mounting plate
+Info check.unplaced_device: =HSE+FLD-E2 is not placed on a mounting plate
+Info check.unplaced_device: =HSE+FLD-E3 is not placed on a mounting plate
+Info check.unplaced_device: =HSE+FLD-E4 is not placed on a mounting plate
+Info check.unplaced_device: =HSE+FLD-E5 is not placed on a mounting plate
+Info check.unplaced_device: =HSE+FLD-E6 is not placed on a mounting plate
+Info check.unplaced_device: =HSE+FLD-E7 is not placed on a mounting plate
+Info check.unplaced_device: =HSE+FLD-E8 is not placed on a mounting plate
+Info check.unplaced_device: =HSE+FLD-E9 is not placed on a mounting plate

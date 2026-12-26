@@ -53,6 +53,8 @@ wait 6
 wait 12
 shot 05-cabinet-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 heat
 expect "Switch the heat view on"
 shot 06-heat-card
@@ -61,6 +63,8 @@ wait 6
 wait 12
 shot 06-heat-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 assumed
 expect "What does assumed mean?"
 shot 07-assumed-card

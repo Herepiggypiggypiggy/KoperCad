@@ -1,0 +1,3 @@
+tests = [
+  "crates/novo-app/src/app/lesson/claims_tin_motor_tests.rs::the_earth_lead_lesson_reads_open_at_the_motor_and_sound_in_the_cabinet",
+]

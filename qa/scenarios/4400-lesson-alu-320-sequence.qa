@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 phases
 expect "The phases in order"
 shot 03-phases-card
@@ -69,6 +71,8 @@ wait 10
 wait 12
 shot 07-done-step-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 problem
 expect "Raise a problem instead of working round it"
 shot 08-problem-card
@@ -81,6 +85,8 @@ wait 10
 wait 12
 shot 08-problem-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 changed
 expect "A ticked step can come back"
 shot 09-changed-card

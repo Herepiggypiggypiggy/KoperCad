@@ -19,6 +19,8 @@ wait 10
 wait 12
 shot 01-why-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 count
 expect "How many cables?"
 shot 02-count-card
@@ -37,6 +39,8 @@ wait 6
 wait 12
 shot 03-drawer-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 accept
 expect "Accept the six"
 shot 04-accept-card
@@ -45,6 +49,8 @@ wait 10
 wait 12
 shot 04-accept-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 schedule
 expect "Open the cable schedule"
 shot 05-schedule-card
@@ -57,6 +63,8 @@ wait 6
 wait 12
 shot 05-schedule-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 done
 expect "The links are cables now"
 shot 06-done-card
