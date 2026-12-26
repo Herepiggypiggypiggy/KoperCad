@@ -139,9 +139,10 @@ Sheets: {}. The articles are those of the project.{duty}",
                 return;
             }
         };
-        self.open_built(
+        let prefix = prefix.to_owned();
+        self.open_built_then(
             name,
-            |doc| {
+            move |doc| {
                 let mut changes = novo_examples::build::build_spec(doc, &spec)
                     .map(|built| built.changes)
                     .map_err(|e| novo_core::ModelError::Refused {
@@ -165,9 +166,11 @@ Sheets: {}. The articles are those of the project.{duty}",
                 "New {what} from your answers. Sizes and ratings are planning values, not a verified design."
             ),
             false,
+            move |app| {
+                for (note, basis) in notes {
+                    app.message(Level::Info, format!("{note} ({})", basis.label()));
+                }
+            },
         );
-        for (note, basis) in notes {
-            self.message(Level::Info, format!("{note} ({})", basis.label()));
-        }
     }
 }

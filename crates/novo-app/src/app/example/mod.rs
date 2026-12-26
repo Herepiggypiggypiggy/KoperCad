@@ -66,6 +66,9 @@ thread_local! {
     pub(in crate::app) static FORCE_BACKGROUND: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
+/// What a caller does once the project it asked for is open.
+type Then = Box<dyn FnOnce(&mut NovoApp)>;
+
 /// An example or a generated project being built on a worker thread.
 pub(in crate::app) struct ExampleJob {
     rx: std::sync::mpsc::Receiver<Result<Document, String>>,
@@ -79,6 +82,10 @@ pub(in crate::app) struct ExampleJob {
     /// The lesson whose project this is, and the notice about the project it replaced: the
     /// lesson starts when the build lands (not before, or the landing would end it).
     pub(in crate::app) lesson: Option<(String, Option<String>)>,
+    /// What the caller still has to do once its project is open (say a note, show a result).
+    then: Option<Then>,
+    /// The project belongs to what a running lesson asked for: landing must not end the lesson.
+    keep_lesson: bool,
 }
 
 impl NovoApp {
@@ -675,16 +682,45 @@ impl NovoApp {
         build: impl FnOnce(&mut Document) -> ModelResult<novo_core::ChangeSet> + Send + 'static,
         welcome: &str,
     ) {
+        self.open_built_then(name, build, welcome, true, |_| {});
+    }
+
+    /// As [`Self::open_built`], on a worker in the real app, with `then` run once the project is
+    /// open. For projects that size and heat-check cabinets as they are drawn (tens of seconds).
+    /// False when nothing will open.
+    pub(in crate::app) fn open_built_then(
+        &mut self,
+        name: &str,
+        build: impl FnOnce(&mut Document) -> ModelResult<novo_core::ChangeSet> + Send + 'static,
+        welcome: &str,
+        saved: bool,
+        then: impl FnOnce(&mut NovoApp) + 'static,
+    ) -> bool {
         if !background_wanted() {
-            self.open_built(name, build, welcome, true);
-            return;
+            let opened = self.open_built(name, build, welcome, saved);
+            if opened {
+                then(self);
+            }
+            return opened;
         }
-        self.start_build_job(name, welcome.to_owned(), Vec::new(), true, move |doc| {
-            build(doc).map_err(|e| e.to_string())?;
-            // As `open_built`: a failure leaves the project as built.
-            let _ = novo_examples::calc_inputs::complete_tracked(doc);
-            Ok(())
-        });
+        let started =
+            self.start_build_job(name, welcome.to_owned(), Vec::new(), saved, move |doc| {
+                build(doc).map_err(|e| e.to_string())?;
+                // As `open_built`: a failure leaves the project as built.
+                let _ = novo_examples::calc_inputs::complete_tracked(doc);
+                Ok(())
+            });
+        if started && let Some(job) = self.example_job.as_mut() {
+            job.then = Some(Box::new(then));
+        }
+        started
+    }
+
+    /// A lesson asked for the project that is now building.
+    pub(in crate::app) fn keep_lesson_through_build(&mut self) {
+        if let Some(job) = self.example_job.as_mut() {
+            job.keep_lesson = true;
+        }
     }
 
     fn start_build_job(
@@ -694,7 +730,7 @@ impl NovoApp {
         notes: Vec<String>,
         saved: bool,
         build: impl FnOnce(&mut Document) -> Result<(), String> + Send + 'static,
-    ) {
+    ) -> bool {
         let (tx, rx) = std::sync::mpsc::channel();
         let title = name.to_owned();
         let spawned = std::thread::Builder::new()
@@ -711,7 +747,7 @@ impl NovoApp {
             });
         if let Err(e) = spawned {
             self.message(Level::Error, format!("Could not build the project: {e}"));
-            return;
+            return false;
         }
         // A newer request replaces an older one still running: its answer is dropped.
         self.example_job = Some(ExampleJob {
@@ -722,7 +758,10 @@ impl NovoApp {
             saved,
             started: std::time::Instant::now(),
             lesson: None,
+            then: None,
+            keep_lesson: false,
         });
+        true
     }
 
     /// Picks up a finished example build, once per frame.
@@ -750,7 +789,7 @@ impl NovoApp {
                 self.project_path = None;
                 self.current_page = None;
                 // A lesson's own example replaces the project without ending the lesson.
-                self.learn_keep_through_open(job.lesson.is_some());
+                self.learn_keep_through_open(job.lesson.is_some() || job.keep_lesson);
                 self.document_replaced();
                 self.learn_keep_through_open(false);
                 self.fix_current_page();
@@ -766,6 +805,9 @@ impl NovoApp {
                 }
                 if let Some((id, left)) = job.lesson {
                     self.finish_lesson_start(&id, left);
+                }
+                if let Some(then) = job.then {
+                    then(self);
                 }
             }
             Err(e) => self.message(Level::Error, format!("Could not draw {}: {e}", job.name)),
@@ -796,10 +838,10 @@ impl NovoApp {
         build: impl FnOnce(&mut Document) -> ModelResult<novo_core::ChangeSet>,
         welcome: &str,
         saved: bool,
-    ) {
+    ) -> bool {
         if let Err(e) = self.backend.new_project(name) {
             self.message(Level::Error, format!("Could not open the project: {e}"));
-            return;
+            return false;
         }
         self.project_path = None;
         self.current_page = None;
@@ -814,6 +856,7 @@ impl NovoApp {
                 changes
             })
         });
+        let opened = matches!(built, Some(Ok(_)));
         match built {
             Some(Ok(changes)) => self.backend.record(&changes),
             Some(Err(e)) => {
@@ -834,6 +877,7 @@ impl NovoApp {
             doc.clear_history();
         }
         self.message(Level::Info, welcome);
+        opened
     }
 }
 
