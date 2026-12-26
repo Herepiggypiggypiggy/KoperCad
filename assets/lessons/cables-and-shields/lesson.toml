@@ -187,7 +187,7 @@ pause = true
 
 [[step]]
 id = "free-core"
-title = "See the free core of the transmitter cable"
+title = "The free core of the transmitter cable"
 title_nl = "Zie de vrije ader van de zenderkabel"
 text = """
 Click -W1 in the cable list on the left. Its Cores column reads 2 of 3: the third core has no wire yet, a free core kept for a later addition.
@@ -197,7 +197,7 @@ Klik links in de kabellijst op -W1. De kolom Cores toont 2 of 3: de derde ader h
 """
 how = [
   "Click **=P1-W1** in the list on the left",
-  "Read **2 of 3** in its Cores column",
+  "Its Cores column says **2 of 3**",
 ]
 how_nl = [
   "Klik links in de lijst op **=P1-W1**",
@@ -207,6 +207,8 @@ how_nl = [
 # Test: read_the_cores clicks the label and checks drawer_cable and the 2 of 3 count.
 # GAP solve: no click operation; a reading step.
 pause = true
+expect = { signal = "cable_picked" }
+solve = [ { list_row = { list = "cable.list", row = "=P1-W1" } } ]
 
 [[step]]
 id = "part-length-shield"

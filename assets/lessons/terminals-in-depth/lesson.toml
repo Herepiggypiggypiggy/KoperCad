@@ -3,7 +3,7 @@ id = "terminals-in-depth"
 version = 1
 status = "early"
 title = "Tidy a terminal strip"
-summary = "Rename and renumber terminals with a preview, join duplicates, add spares, change a terminal's kind and level, and bring back a proposal you declined."
+summary = "Rename and renumber terminals with a preview, join duplicates, add spares, see where a terminal's kind and level are set, and bring back a proposal you declined."
 track = "terminals"
 paths = [{ id = "draftsperson", order = 30 }]
 order = 15
@@ -14,7 +14,7 @@ needs = ["terminal-strips"]
 next = ["connection-screens"]
 project = "../terminal-strips/finished.json"
 title_nl = "Maak een klemmenstrook netjes"
-summary_nl = "Hernoem en hernummer klemmen met een voorbeeld, voeg dubbelen samen, voeg reserveklemmen toe, wijzig soort en niveau van een klem en haal een afgewezen voorstel terug."
+summary_nl = "Hernoem en hernummer klemmen met een voorbeeld, voeg dubbelen samen, voeg reserveklemmen toe, zie waar je soort en niveau van een klem instelt en haal een afgewezen voorstel terug."
 
 [[step]]
 id = "why"
@@ -144,10 +144,10 @@ title_nl = "Bedenk je over een afgewezen voorstel"
 text = "Deleting a terminal proposal declines it for good, so it does not come back every time the drawing changes. **Restore declined terminal proposals** brings them all back. If there is none it says **No declined terminal proposals**."
 text_nl = "Een klemvoorstel verwijderen wijst het voorgoed af, zodat het niet bij elke tekenwijziging terugkomt. **Restore declined terminal proposals** brengt ze allemaal terug. Is er geen, dan zegt het **No declined terminal proposals**."
 how = [
-  "Press {key:view.command_palette}, type **declined** and choose {ui:cmd.terminal.restore_declined}.",
+  "Press {key:view.command_palette}, type **declined terminal** and choose {ui:cmd.terminal.restore_declined}.",
 ]
 how_nl = [
-  "Druk op {key:view.command_palette}, typ **declined** en kies {ui:cmd.terminal.restore_declined}.",
+  "Druk op {key:view.command_palette}, typ **declined terminal** en kies {ui:cmd.terminal.restore_declined}.",
 ]
 point = { ui = "cmd.terminal.restore_declined" }
 expect = { command = "terminal.restore_declined" }
@@ -157,6 +157,6 @@ solve = [ { command = "terminal.restore_declined" } ]
 id = "done"
 title = "You can keep a terminal strip in order"
 title_nl = "Je kunt een klemmenstrook op orde houden"
-text = "You can now rename terminals with a preview, join duplicates, set levels and jumpers, put terminals in the order the wires leave, and bring back a declined proposal. Always read a preview before you apply it."
-text_nl = "Je kunt nu klemmen hernoemen met een voorbeeld, dubbele samenvoegen, niveaus en bruggen instellen, klemmen in de volgorde van de draden zetten en een afgewezen voorstel terugbrengen. Lees altijd een voorbeeld voordat je het toepast."
+text = "You can now rename terminals with a preview, join duplicates, find where levels and jumpers are set, and how terminals are put in the order the wires leave, and bring back a declined proposal. Always read a preview before you apply it."
+text_nl = "Je kunt nu klemmen hernoemen met een voorbeeld, dubbele samenvoegen, vinden waar niveaus en bruggen worden ingesteld en hoe klemmen in de volgorde van de draden komen, en een afgewezen voorstel terugbrengen. Lees altijd een voorbeeld voordat je het toepast."
 pause = true

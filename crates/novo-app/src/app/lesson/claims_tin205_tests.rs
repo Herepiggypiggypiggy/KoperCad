@@ -61,11 +61,23 @@ fn row<'a>(all: &'a [IoRow], card: &str, kind: ChannelType, channel: u16) -> &'a
 /// The program the lesson tells the learner to type: the text between `Type: **` and `**` of the how line that starts with
 /// the given first words.
 fn typed(lesson: &str, starts: &str) -> String {
-    let at = lesson
-        .find(&format!("Type: **{starts}"))
-        .unwrap_or_else(|| panic!("no typed program starting `{starts}`"));
-    let rest = &lesson[at + "Type: **".len()..];
-    rest[..rest.find("**").unwrap()].to_owned()
+    let mut lines = lesson
+        .lines()
+        .skip_while(|l| !l.contains(&format!("Type: **{starts}")));
+    let bold = |l: &str| l.split("**").nth(1).map(str::to_owned);
+    let mut program = vec![
+        lines
+            .next()
+            .and_then(bold)
+            .unwrap_or_else(|| panic!("no typed program starting `{starts}`")),
+    ];
+    // A long program is typed over several lines, each its own instruction.
+    program.extend(
+        lines
+            .take_while(|l| l.contains("Press Enter, then type: **"))
+            .filter_map(bold),
+    );
+    program.join(" ")
 }
 
 #[test]

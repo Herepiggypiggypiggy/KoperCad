@@ -418,11 +418,12 @@ impl NovoApp {
                 None => ("switcher.learn", "Learn chip"),
             };
             self.anchor(anchor, response.rect, name);
+            let command = chip.map_or("help.learn", Workspace::command);
+            let mut tip = crate::app::tips::rich(&self.wb.keymap, label, command);
             if let Some(reason) = reason {
-                response.on_disabled_hover_text(reason);
-            } else if !show_name {
-                response.on_hover_text(label);
+                tip = tip.note(reason);
             }
+            tip.show(response);
         }
         ui.add_space(2.0);
         let outer = egui::Rect::from_min_max(
