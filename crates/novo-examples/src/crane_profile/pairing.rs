@@ -1,5 +1,11 @@
 //! Interruption point pairing by full name in page order.
 
+/// Interruption points with this prefix are a collecting line: any number of points of one crane
+/// share the name and form one net, which no potential feeds.
+pub const BUS_PREFIX: &str = "BUS_";
+/// The `partner` a module set writes on such a point.
+pub const BUS: &str = "bus";
+
 /// One interruption point: full name (function + location + name) and page number.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Point {
