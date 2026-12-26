@@ -635,8 +635,14 @@ fn default_crane() -> (String, Document) {
 /// The failed expectations of one walk.
 fn failures(project: &Project, steps: &[Action]) -> Vec<String> {
     let mut w = Walkthrough::new("live");
-    for (i, step) in steps.iter().enumerate() {
-        w = w.at(1.0 + i as f64, step.clone());
+    // The operator's steps a second apart; what is then expected is read at one moment, so
+    // a long list of expectations does not run the plant on between them.
+    let mut t = 1.0;
+    for step in steps {
+        if !matches!(step, Action::Expect { .. }) {
+            t += 1.0;
+        }
+        w = w.at(t, step.clone());
     }
     walk(project, &w)
         .steps
@@ -674,17 +680,9 @@ fn points_named(project: &Project, prefixes: &[&str]) -> Vec<String> {
 }
 
 /// The live view as a user sees it: motors stand still at rest, a held pendant button runs one,
-/// letting go stops it, and with the main switch off nothing runs and MB and MC are dead.
-#[test]
-fn motors_run_only_on_the_pendant_and_mains_follow_the_main_switch() {
-    let mut cranes = vec![default_crane()];
-    for kind in ["single", "two_cranes", "tandem", "slewing", "safety_plc"] {
-        cranes.extend(
-            crane(kind, 2)
-                .into_iter()
-                .map(|(name, doc)| (format!("{kind} {name}"), doc)),
-        );
-    }
+/// letting go stops it, and with the main switch off nothing runs and MB and MC are dead. One
+/// test per crane, so they run side by side.
+fn motors_follow_the_pendant(cranes: Vec<(String, Document)>) {
     let mut faults = Vec::new();
     for (name, doc) in &cranes {
         let project = doc.project();
@@ -735,60 +733,73 @@ fn motors_run_only_on_the_pendant_and_mains_follow_the_main_switch() {
                     .map(|f| format!("{name}, {what}: {f}")),
             );
         }
-        for button in &plant.buttons {
-            // Some motor of this crane turns: the check for "all stopped" must fail.
-            let mine: Vec<&String> = motors
-                .iter()
-                .filter(|m| crane_of(m) == crane_of(button))
-                .collect();
-            let mut steps = plant.switch_on();
-            steps.push(hold(button));
-            steps.extend(mine.iter().map(|m| Action::Expect {
-                check: Check::Motor {
-                    device: (*m).clone(),
-                    is: MotorIs::Stopped,
-                },
-            }));
-            // Known gap (PW-B-166): on the safety PLC crane the hoist is released by relays the
-            // safety PLC drives, and the simulation has no model of that PLC. The hoist buttons
-            // therefore run nothing; this fails as soon as they do.
-            let no_plc_model = name.starts_with("safety_plc")
-                && (button.ends_with("S10c") || button.ends_with("S10d"));
-            if failures(project, &steps).is_empty() != no_plc_model {
-                faults.push(format!(
-                    "{name}: {button} held, expected a running motor: {}",
-                    !no_plc_model
-                ));
-            }
-            steps.truncate(plant.switch_on().len() + 1);
-            steps.push(release(button));
-            steps.extend(stopped());
-            faults.extend(
-                failures(project, &steps)
-                    .into_iter()
-                    .map(|f| format!("{name}, {button} let go: {f}")),
-            );
-        }
         // The main switch opened under a held button: every motor stops and no motor lead,
         // drive output or mains name stays live.
         let leads = points_named(project, &["M_", "MB", "MC"]);
-        for button in &plant.buttons {
-            let mut steps = plant.switch_on();
-            steps.push(hold(button));
-            steps.extend(switches.iter().map(|s| hold(s)));
-            steps.extend(stopped());
-            steps.extend(leads.iter().map(|at| Action::Expect {
-                check: Check::Net {
-                    at: at.clone(),
-                    is: NetIs::Dead,
-                },
-            }));
-            faults.extend(
-                failures(project, &steps)
-                    .into_iter()
-                    .map(|f| format!("{name}, main switch opened with {button} held: {f}")),
-            );
-        }
+        // One thread per button: each walk solves the whole crane many times over.
+        let found: Vec<Vec<String>> = std::thread::scope(|scope| {
+            let runs: Vec<_> = plant
+                .buttons
+                .iter()
+                .map(|button| {
+                    let (name, plant, motors, switches, leads, stopped) =
+                        (name, &plant, &motors, &switches, &leads, &stopped);
+                    scope.spawn(move || {
+                        let mut faults = Vec::new();
+                        // Some motor of this crane turns: the check for "all stopped" must fail.
+                        let mine: Vec<&String> = motors
+                            .iter()
+                            .filter(|m| crane_of(m) == crane_of(button))
+                            .collect();
+                        let mut steps = plant.switch_on();
+                        steps.push(hold(button));
+                        steps.extend(mine.iter().map(|m| Action::Expect {
+                            check: Check::Motor {
+                                device: (*m).clone(),
+                                is: MotorIs::Stopped,
+                            },
+                        }));
+                        // Known gap (PW-B-166): on the safety PLC crane the hoist is released by relays the
+                        // safety PLC drives, and the simulation has no model of that PLC. The hoist buttons
+                        // therefore run nothing; this fails as soon as they do.
+                        let no_plc_model = name.starts_with("safety_plc")
+                            && (button.ends_with("S10c") || button.ends_with("S10d"));
+                        if failures(project, &steps).is_empty() != no_plc_model {
+                            faults.push(format!(
+                                "{name}: {button} held, expected a running motor: {}",
+                                !no_plc_model
+                            ));
+                        }
+                        steps.truncate(plant.switch_on().len() + 1);
+                        steps.push(release(button));
+                        steps.extend(stopped());
+                        faults.extend(
+                            failures(project, &steps)
+                                .into_iter()
+                                .map(|f| format!("{name}, {button} let go: {f}")),
+                        );
+                        let mut steps = plant.switch_on();
+                        steps.push(hold(button));
+                        steps.extend(switches.iter().map(|s| hold(s)));
+                        steps.extend(stopped());
+                        steps.extend(leads.iter().map(|at| Action::Expect {
+                            check: Check::Net {
+                                at: at.clone(),
+                                is: NetIs::Dead,
+                            },
+                        }));
+                        faults.extend(failures(project, &steps).into_iter().map(|f| {
+                            format!("{name}, main switch opened with {button} held: {f}")
+                        }));
+                        faults
+                    })
+                })
+                .collect();
+            runs.into_iter()
+                .map(|r| r.join().unwrap_or_else(|p| std::panic::resume_unwind(p)))
+                .collect()
+        });
+        faults.extend(found.into_iter().flatten());
         eprintln!(
             "checked {name}: {} motors, {} buttons",
             motors.len(),
@@ -801,4 +812,41 @@ fn motors_run_only_on_the_pendant_and_mains_follow_the_main_switch() {
         faults.len(),
         faults.join("\n")
     );
+}
+
+fn kind_named(kind: &str) -> Vec<(String, Document)> {
+    crane(kind, 2)
+        .into_iter()
+        .map(|(name, doc)| (format!("{kind} {name}"), doc))
+        .collect()
+}
+
+#[test]
+fn the_default_crane_runs_only_on_the_pendant() {
+    motors_follow_the_pendant(vec![default_crane()]);
+}
+
+#[test]
+fn a_single_hoist_crane_runs_only_on_the_pendant() {
+    motors_follow_the_pendant(kind_named("single"));
+}
+
+#[test]
+fn a_double_girder_crane_runs_only_on_the_pendant() {
+    motors_follow_the_pendant(kind_named("two_cranes"));
+}
+
+#[test]
+fn a_tandem_crane_runs_only_on_the_pendant() {
+    motors_follow_the_pendant(kind_named("tandem"));
+}
+
+#[test]
+fn a_slewing_crane_runs_only_on_the_pendant() {
+    motors_follow_the_pendant(kind_named("slewing"));
+}
+
+#[test]
+fn a_safety_plc_crane_runs_only_on_the_pendant() {
+    motors_follow_the_pendant(kind_named("safety_plc"));
 }
