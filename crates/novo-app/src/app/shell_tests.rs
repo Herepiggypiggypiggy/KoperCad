@@ -1022,6 +1022,14 @@ fn escape_closing_the_plc_window_leaves_live_on() {
         frame(&ctx, &mut app, sized(1366.0));
     }
     assert!(app.wb.live.on && app.wb.live.plc.window);
+    // The live view came on with the program, and the message says why (B7-153).
+    assert!(
+        app.messages()
+            .iter()
+            .any(|m| m.text.contains("Live view switched on for the PLC program")),
+        "{:?}",
+        app.messages()
+    );
     frame(
         &ctx,
         &mut app,
