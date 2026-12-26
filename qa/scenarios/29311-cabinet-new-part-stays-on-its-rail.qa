@@ -16,6 +16,7 @@ click_text "Schneider Electric LC1D09BD"
 wait 15
 click_text Cabinet #1
 wait 30
-expect "Every device of this panel is placed"
+# The starter's two buttons sit on the door, so the status line counts them there; the Unplaced pane says the rest.
+expect "Every device is placed"
 shot plate-with-the-new-part
 check_layout
