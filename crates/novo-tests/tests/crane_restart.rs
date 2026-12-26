@@ -163,7 +163,7 @@ struct Plant<'a> {
     project: &'a Project,
     /// Motion buttons of the pendant.
     buttons: Vec<String>,
-    estop: String,
+    estops: Vec<String>,
     reset: Vec<String>,
     breakers: Vec<String>,
     thermal: Vec<String>,
@@ -177,11 +177,8 @@ impl<'a> Plant<'a> {
         Self {
             project,
             buttons: devices(project, "pushbutton_2step"),
-            // A radio crane has its E-stop on the transmitter: no symbol of this kind.
-            estop: devices(project, "emergency_stop_2ch")
-                .into_iter()
-                .next()
-                .unwrap_or_default(),
+            // One per pendant. A radio crane has its E-stop on the transmitter: none here.
+            estops: devices(project, "emergency_stop_2ch"),
             reset,
             breakers: devices(project, "motor_protection_breaker"),
             thermal: devices(project, "ptc_relay"),
@@ -191,40 +188,57 @@ impl<'a> Plant<'a> {
 
     /// Walks the steps and gives the motion contactors that are pulled in at the end.
     fn pulled_in(&self, steps: &[Action]) -> BTreeSet<String> {
+        self.watch(&[steps.to_vec()]).remove(0)
+    }
+
+    /// Walks the parts one after another in one run and gives, after each part, the motion
+    /// contactors that are pulled in. One run costs far less than replaying each part from the
+    /// start: a step of the two-crane drawing takes about 0.2 s to solve.
+    fn watch(&self, parts: &[Vec<Action>]) -> Vec<BTreeSet<String>> {
         let mut w = Walkthrough::new("restart");
         let mut t = 1.0;
-        for step in steps {
-            w = w.at(t, step.clone());
+        let mut asked_at = Vec::new();
+        let mut length = 0;
+        for part in parts {
+            for step in part {
+                w = w.at(t, step.clone());
+                t += 1.0;
+                length += 1;
+            }
+            t += 1.0;
+            asked_at.push(length);
+            for device in &self.contactors {
+                let check = Check::Coil {
+                    device: device.clone(),
+                    on: true,
+                };
+                w = w.at(t, Action::Expect { check });
+                length += 1;
+            }
             t += 1.0;
         }
-        for device in &self.contactors {
-            w = w.at(
-                t + 1.0,
-                Action::Expect {
-                    check: Check::Coil {
-                        device: device.clone(),
-                        on: true,
-                    },
-                },
-            );
-        }
         let report = walk(self.project, &w);
-        let asked = &report.steps[report.steps.len() - self.contactors.len()..];
-        let held: BTreeSet<String> = self
-            .contactors
-            .iter()
-            .zip(asked)
-            .filter(|(_, step)| step.verdict == Verdict::Pass)
-            .map(|(device, _)| device.clone())
-            .collect();
-        // A motor only gets power through its crane's main contactor: a direction contactor
-        // that is in while the main contactor is out moves nothing.
-        held.iter()
-            .filter(|d| {
+        asked_at
+            .into_iter()
+            .map(|first| {
+                let asked = &report.steps[first..first + self.contactors.len()];
+                let held: BTreeSet<&String> = self
+                    .contactors
+                    .iter()
+                    .zip(asked)
+                    .filter(|(_, step)| step.verdict == Verdict::Pass)
+                    .map(|(device, _)| device)
+                    .collect();
+                // A motor only gets power through its crane's main contactor: a direction
+                // contactor that is in while the main contactor is out moves nothing.
                 held.iter()
-                    .any(|m| m.starts_with("=WCTL") && crane_of(m) == crane_of(d))
+                    .filter(|d| {
+                        held.iter()
+                            .any(|m| m.starts_with("=WCTL") && crane_of(m) == crane_of(d))
+                    })
+                    .map(|d| (*d).clone())
+                    .collect()
             })
-            .cloned()
             .collect()
     }
 
@@ -259,16 +273,27 @@ fn release(device: &str) -> Action {
 /// A way the crane is stopped and how it is put back.
 struct Cause {
     name: String,
+    /// The tripping device, for a cause that belongs to one drive.
+    drive: Option<String>,
+    /// The crane an emergency stop belongs to.
+    crane: Option<String>,
     stop: Vec<Action>,
     back: Vec<Action>,
 }
 
 fn causes(plant: &Plant) -> Vec<Cause> {
-    let mut out = vec![Cause {
-        name: "emergency stop".into(),
-        stop: vec![hold(&plant.estop)],
-        back: vec![release(&plant.estop)],
-    }];
+    let mut out: Vec<Cause> = plant
+        .estops
+        .iter()
+        .map(|estop| Cause {
+            name: format!("emergency stop {estop}"),
+            drive: None,
+            crane: Some(crane_of(estop).into()),
+            stop: vec![hold(estop)],
+            back: vec![release(estop)],
+        })
+        .collect();
+    assert!(!out.is_empty(), "an emergency stop button");
     // The simulation feeds named potentials by themselves, so the supply is taken away at the
     // potentials: the incoming phases and the control voltage.
     let lost: Vec<Defect> = ["MA1", "MA2", "MA3", "CC", "CE"]
@@ -279,6 +304,8 @@ fn causes(plant: &Plant) -> Vec<Cause> {
         .collect();
     out.push(Cause {
         name: "loss of the supply".into(),
+        drive: None,
+        crane: None,
         stop: lost
             .iter()
             .map(|d| Action::Inject { with: d.clone() })
@@ -294,6 +321,8 @@ fn causes(plant: &Plant) -> Vec<Cause> {
         };
         out.push(Cause {
             name: format!("breaker trip {device}"),
+            drive: Some(device.clone()),
+            crane: None,
             stop: vec![Action::Inject { with: with.clone() }],
             back: vec![Action::Repair { with }],
         });
@@ -305,6 +334,8 @@ fn causes(plant: &Plant) -> Vec<Cause> {
         };
         out.push(Cause {
             name: format!("motor temperature trip {device}"),
+            drive: Some(device.clone()),
+            crane: None,
             stop: vec![Action::Inject { with: with.clone() }],
             back: vec![Action::Repair { with }],
         });
@@ -313,78 +344,126 @@ fn causes(plant: &Plant) -> Vec<Cause> {
 }
 
 fn check(kind: &str, travel_motors: u64) {
-    let mut faults = Vec::new();
     for (name, doc) in crane(kind, travel_motors) {
         let plant = Plant::of(doc.project());
         assert!(plant.buttons.len() >= 4, "{name}: hoist and travel buttons");
         let at_rest = plant.pulled_in(&plant.switch_on());
-        for button in &plant.buttons {
-            let mut run = plant.switch_on();
-            run.push(hold(button));
-            let moving: BTreeSet<String> = plant
-                .pulled_in(&run)
-                .difference(&at_rest)
-                .cloned()
+        let causes = causes(&plant);
+        // One thread per button; the results are read in the order of the buttons.
+        let found: Vec<(Vec<String>, BTreeSet<String>)> = std::thread::scope(|scope| {
+            let (plant, name, at_rest, causes) = (&plant, &name, &at_rest, &causes);
+            let runs: Vec<_> = plant
+                .buttons
+                .iter()
+                .map(|button| {
+                    scope.spawn(move || check_button(plant, name, button, at_rest, causes))
+                })
                 .collect();
-            assert!(!moving.is_empty(), "{name}: {button} moves nothing");
-            for cause in causes(&plant) {
-                // Held all the way through: stopped, put back, reset pressed.
-                let mut steps = run.clone();
-                steps.extend(cause.stop.clone());
-                let stopped = plant.pulled_in(&steps);
-                let still: Vec<&String> = moving.intersection(&stopped).collect();
-                // A trip only has to stop its own drive.
-                let own_drive_only = cause.name.contains("trip");
-                // A trip that stops none of these contactors belongs to another drive: nothing
-                // can start again that did not stop.
-                if own_drive_only && still.len() == moving.len() {
-                    continue;
-                }
-                if !own_drive_only && !still.is_empty() {
-                    faults.push(format!(
-                        "{name}: {button}: {} does not stop {still:?}",
-                        cause.name
-                    ));
-                }
-                steps.extend(cause.back.clone());
-                let back = plant.pulled_in(&steps);
-                let mut after_reset = steps.clone();
-                after_reset.extend(plant.switch_on());
-                let reset = plant.pulled_in(&after_reset);
-                // Let go, switch on again, press again: it must move.
-                let mut anew = after_reset.clone();
-                anew.push(release(button));
-                anew.extend(plant.switch_on());
-                anew.push(hold(button));
-                if !moving.is_subset(&plant.pulled_in(&anew)) {
-                    faults.push(format!(
-                        "{name}: {button}: {} leaves the crane unable to move",
-                        cause.name
-                    ));
-                }
-                for (when, now) in [("put back", back), ("reset", reset)] {
-                    let again: Vec<&String> = moving
-                        .intersection(&now)
-                        .filter(|d| {
-                            !stopped.contains(*d) && d.starts_with('=') && !d.starts_with("=WCTL")
-                        })
-                        .collect();
-                    if !again.is_empty() {
-                        faults.push(format!(
-                            "{name}: {button} held: {} {when}, {again:?} starts again",
-                            cause.name
-                        ));
-                    }
-                }
+            runs.into_iter()
+                .map(|r| r.join().unwrap_or_else(|p| std::panic::resume_unwind(p)))
+                .collect()
+        });
+        for cause in causes.iter() {
+            assert!(
+                found.iter().any(|f| f.1.contains(&cause.name)),
+                "{name}: {} never tried",
+                cause.name
+            );
+        }
+        let faults: Vec<String> = found.into_iter().flat_map(|f| f.0).collect();
+        assert!(
+            faults.is_empty(),
+            "{} faults:\n{}",
+            faults.len(),
+            faults.join("\n")
+        );
+    }
+}
+
+/// One held motion button against the emergency stop, the loss of the supply and every trip of
+/// its own drive. Gives the faults and the causes that were tried.
+fn check_button(
+    plant: &Plant,
+    name: &str,
+    button: &str,
+    at_rest: &BTreeSet<String>,
+    causes: &[Cause],
+) -> (Vec<String>, BTreeSet<String>) {
+    let mine: Vec<&Cause> = causes
+        .iter()
+        .filter(|cause| cause.crane.as_deref().is_none_or(|c| c == crane_of(button)))
+        .collect();
+    let mut run = plant.switch_on();
+    run.push(hold(button));
+    // Each crane of a tandem has its own pendant. Both drawings name their signal potentials
+    // alike (SIG_HST_UP), and the simulation joins equal names across the project, so a button
+    // also pulls in the other crane here; only its own crane's contactors are judged.
+    let moving: BTreeSet<String> = plant
+        .pulled_in(&run)
+        .difference(at_rest)
+        .filter(|d| crane_of(d) == crane_of(button))
+        .cloned()
+        .collect();
+    assert!(!moving.is_empty(), "{name}: {button} moves nothing");
+    // A trip is only tried on a button of its own drive: the function and location of a device.
+    let mine: Vec<&Cause> = mine
+        .into_iter()
+        .filter(|cause| {
+            cause.drive.as_ref().is_none_or(|device| {
+                let drive = &device[..=device.rfind('-').expect("a device tag")];
+                moving.iter().any(|m| m.starts_with(drive))
+            })
+        })
+        .collect();
+    // One walk per button. Each cause is held all the way through: stopped, put back, reset
+    // pressed. Then the button is let go, the control switched on and the button pressed again,
+    // which must move and is where the next cause starts.
+    let mut parts = vec![run];
+    for cause in &mine {
+        let mut anew = vec![release(button)];
+        anew.extend(plant.switch_on());
+        anew.push(hold(button));
+        parts.extend([
+            cause.stop.clone(),
+            cause.back.clone(),
+            plant.switch_on(),
+            anew,
+        ]);
+    }
+    let seen = plant.watch(&parts);
+    let mut faults = Vec::new();
+    let mut tried = BTreeSet::new();
+    for (cause, after) in mine.iter().zip(seen[1..].as_chunks::<4>().0) {
+        let [stopped, back, reset, by_hand] = after;
+        tried.insert(cause.name.clone());
+        let still: Vec<&String> = moving.intersection(stopped).collect();
+        // A trip only has to stop its own drive.
+        if cause.drive.is_none() && !still.is_empty() {
+            faults.push(format!(
+                "{name}: {button}: {} does not stop {still:?}",
+                cause.name
+            ));
+        }
+        if !moving.is_subset(by_hand) {
+            faults.push(format!(
+                "{name}: {button}: {} leaves the crane unable to move",
+                cause.name
+            ));
+        }
+        for (when, now) in [("put back", back), ("reset", reset)] {
+            let again: Vec<&String> = moving
+                .intersection(now)
+                .filter(|d| !stopped.contains(*d) && !d.starts_with("=WCTL"))
+                .collect();
+            if !again.is_empty() {
+                faults.push(format!(
+                    "{name}: {button} held: {} {when}, {again:?} starts again",
+                    cause.name
+                ));
             }
         }
     }
-    assert!(
-        faults.is_empty(),
-        "{} faults:\n{}",
-        faults.len(),
-        faults.join("\n")
-    );
+    (faults, tried)
 }
 
 #[test]
