@@ -1,0 +1,40 @@
+schema = 1
+
+[module]
+id = "core.remote-io"
+name = "Generic remote I/O"
+kit = "core"
+kit_version = "0.1.0"
+domain = "plc"
+
+[physical]
+footprint_mm = [600, 300]
+height_mm = 1600
+service_clearance_mm = 600.0
+
+[sim]
+stand_in = "core.remote-io"
+startup_order = 25
+
+[[port]]
+id = "supply"
+name = "24 V supply"
+direction = "in"
+kind = "power"
+voltage_v = 24.0
+phases = 1
+current = "dc"
+rated_current_a = 1.0
+basis = "estimate"
+source = "stand-in placeholder"
+
+[[port]]
+id = "net"
+name = "PROFINET"
+direction = "both"
+kind = "bus"
+protocol = "profinet"
+role = "node"
+max_nodes = 8
+basis = "estimate"
+source = "stand-in placeholder"

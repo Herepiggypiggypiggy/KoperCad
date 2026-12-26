@@ -13,7 +13,7 @@ fn entry(id: &str) -> Entry {
 fn palette_offers_the_core_stand_ins() {
     let (p, problems) = palette(None);
     assert!(problems.is_empty());
-    assert_eq!(p.len(), 7);
+    assert_eq!(p.len(), 9);
     assert!(p.iter().all(|e| e.kit == "core" && e.snapshot.stub));
 }
 
@@ -635,7 +635,7 @@ fn every_walkthrough_step_finds_its_machine() {
 fn each_template_makes_rooms_that_do_not_overlap_and_only_on_an_empty_site() {
     for t in super::template::TEMPLATES {
         let mut site = Site::new("T");
-        super::template::apply(&mut site, t).unwrap();
+        super::template::apply(&mut site, t, &example_palette()).unwrap();
         assert_eq!(site.areas.len(), t.rooms.len(), "{}", t.name);
         for (i, (_, _, _, a)) in t.rooms.iter().enumerate() {
             for (_, _, _, b) in &t.rooms[i + 1..] {
@@ -648,7 +648,7 @@ fn each_template_makes_rooms_that_do_not_overlap_and_only_on_an_empty_site() {
             println!("TPL {} {:?} {}", f.code, f.severity, f.message);
             assert!(f.severity != novo_site::model::Severity::Error);
         }
-        assert!(super::template::apply(&mut site, t).is_err());
+        assert!(super::template::apply(&mut site, t, &example_palette()).is_err());
     }
 }
 
@@ -763,6 +763,48 @@ fn a_generator_appended_to_a_project_checks_as_it_does_on_its_own() {
         let mut want = [before.clone(), findings_of(source.project())].concat();
         want.sort();
         assert_eq!(findings_of(doc.project()), want, "{id}");
+    }
+}
+
+#[test]
+fn an_industry_template_is_a_working_site_with_every_motor_fed_controlled_and_stopped() {
+    use novo_site::model::{LinkKind, Severity};
+    let palette = example_palette();
+    let industries: Vec<_> = super::template::TEMPLATES
+        .iter()
+        .filter(|t| !t.machines.is_empty())
+        .collect();
+    assert_eq!(industries.len(), 5);
+    let ratings = super::logic::ratings(None);
+    for t in industries {
+        let mut site = Site::new("T");
+        super::template::apply(&mut site, t, &palette).unwrap();
+        let plan = super::example::routes(&site);
+        for f in findings(&site, &plan) {
+            assert!(f.severity != Severity::Error, "{}: {}", t.name, f.message);
+        }
+        let balance = novo_site::report::load::load_balance(&site, &ratings);
+        assert!(balance.unfed.is_empty(), "{}: {:?}", t.name, balance.unfed);
+        assert!(balance.notes.is_empty(), "{}: {:?}", t.name, balance.notes);
+        assert!(
+            site.links.values().any(|l| l.kind == LinkKind::Process),
+            "{}",
+            t.name
+        );
+        let stopped = site
+            .safety
+            .functions
+            .values()
+            .next()
+            .unwrap()
+            .actuations
+            .len();
+        assert_eq!(
+            stopped,
+            site.instances.values().filter(|i| i.needs_estop).count(),
+            "{}",
+            t.name
+        );
     }
 }
 

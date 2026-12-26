@@ -21,6 +21,7 @@ mod start;
 mod template;
 mod throughput;
 mod view;
+mod walk;
 mod walkthrough;
 
 use eframe::egui;
@@ -76,6 +77,10 @@ pub(in crate::app) struct SiteBuilder {
     /// The step of the example walkthrough being read.
     pub tour: Option<usize>,
     pub ratings: novo_site::report::Ratings,
+    /// The open 3D walk.
+    pub walk: Option<walk::Walk>,
+    /// Link kinds left off the plan.
+    pub hidden: std::collections::BTreeSet<novo_site::model::LinkKind>,
     /// The open tab of the site report window.
     pub report: Option<report::Tab>,
     /// The step of the suite's step bar: Start, Design, Check or Deliver.
@@ -121,6 +126,8 @@ impl SiteBuilder {
             working: 0,
             tour: None,
             ratings: logic::ratings(set),
+            walk: None,
+            hidden: Default::default(),
             report: None,
             shift_h: 8.0,
             throughput: None,
@@ -232,8 +239,12 @@ impl NovoApp {
             }
         }
         if let Some(t) = acts.load_template.and_then(|i| template::TEMPLATES.get(i)) {
-            match template::apply(&mut win.site, t) {
+            match template::apply(&mut win.site, t, &win.palette) {
                 Ok(()) => {
+                    if !win.site.instances.is_empty() {
+                        win.plan = example::routes(&win.site);
+                        self.store_plan(&win.plan);
+                    }
                     win.fitted = false;
                     win.changed();
                 }
@@ -268,6 +279,14 @@ impl NovoApp {
             && let Some((name, text)) = report::window(ctx, &mut win)
         {
             win.notice = Some(self.save_site_file(&name, &text));
+        }
+        if let Some(mut walk) = win.walk.take() {
+            let mut shown = true;
+            super::panel::dialog(ctx, "3D walk", [900.0, 560.0])
+                .id(egui::Id::new("site_walk_window"))
+                .open(super::panel::esc(ctx, &mut shown))
+                .show(ctx, |ui| walk::show(ui, &mut walk, &win.site, &win.plan));
+            win.walk = shown.then_some(walk);
         }
         // Write once nothing is being dragged or typed, and always on close.
         let idle = !ctx.input(|i| i.pointer.any_down()) && ctx.memory(|m| m.focused()).is_none();

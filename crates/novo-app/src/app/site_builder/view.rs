@@ -60,6 +60,27 @@ fn area_label(code: &str, name: &str, kind: AreaKind) -> String {
     }
 }
 
+const ALL_LINKS: [LinkKind; 6] = [
+    LinkKind::Power,
+    LinkKind::Signal,
+    LinkKind::Interlock,
+    LinkKind::Safety,
+    LinkKind::Bus,
+    LinkKind::Process,
+];
+
+/// The named views of the plan.
+const LAYERS: [(&str, &[LinkKind]); 5] = [
+    ("Everything", &ALL_LINKS),
+    ("Power", &[LinkKind::Power]),
+    (
+        "Control",
+        &[LinkKind::Signal, LinkKind::Interlock, LinkKind::Safety],
+    ),
+    ("Network", &[LinkKind::Bus]),
+    ("Process", &[LinkKind::Process]),
+];
+
 const AREA_KINDS: [AreaKind; 7] = [
     AreaKind::ControlRoom,
     AreaKind::MccRoom,
@@ -192,6 +213,9 @@ fn design(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
         ));
         if !win.site.instances.is_empty() && ui.button("Site report").clicked() {
             win.report = Some(super::report::Tab::default());
+        }
+        if !win.site.instances.is_empty() && ui.button("3D walk").clicked() {
+            win.walk = Some(super::walk::Walk::new(&win.site));
         }
         if ui.button("Add area").clicked() {
             acts.add_area = true;
@@ -485,7 +509,17 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
         let (Some(a), Some(b)) = (at(&l.from), at(&l.to)) else {
             continue;
         };
+        if win.hidden.contains(&l.kind) {
+            continue;
+        }
         let (col, dashed, _) = link_style(l.kind);
+        // With a machine selected, what does not touch it steps back.
+        let col = match win.sel {
+            Sel::Instance(id) if l.from.instance != id && l.to.instance != id => {
+                col.gamma_multiply(0.25)
+            }
+            _ => col,
+        };
         let mid = (a.x + b.x) / 2.0;
         let path = [a, Pos2::new(mid, a.y), Pos2::new(mid, b.y), b];
         let on = win.sel == Sel::Link(l.id);
@@ -505,6 +539,7 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
     }
     // Machines.
     let mut body_hit: Option<novo_site::model::InstanceId> = None;
+    let mut labels: Vec<egui::Rect> = Vec::new();
     for i in win.site.instances.values() {
         let r = map.rect_of(&i.footprint());
         let on = win.sel == Sel::Instance(i.id);
@@ -524,15 +559,24 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
             egui::StrokeKind::Inside,
         );
         // The name sits just above the box, left-aligned, so it never runs over the ports on the
-        // edges, whatever the size of the machine.
-        let label = format!("{} {}", i.tag_prefix, i.name);
-        painter.text(
-            r.left_top() - Vec2::new(0.0, 3.0),
-            Align2::LEFT_BOTTOM,
-            label,
-            FontId::proportional(12.0),
-            if on { p.accent } else { p.text_primary },
-        );
+        // edges, whatever the size of the machine. Where names would lie on top of each other
+        // only the tag is written, and nothing where even that has no room.
+        let colour = if on { p.accent } else { p.text_primary };
+        let focus = on || pointer.is_some_and(|m| r.contains(m));
+        let choices = [format!("{} {}", i.tag_prefix, i.name), i.tag_prefix.clone()];
+        for (n, text) in choices.into_iter().enumerate() {
+            let galley = painter.layout_no_wrap(text, FontId::proportional(12.0), colour);
+            let at = r.left_top() - Vec2::new(0.0, 3.0 + galley.size().y);
+            let room = egui::Rect::from_min_size(at, galley.size());
+            let free = !labels
+                .iter()
+                .any(|l: &egui::Rect| l.intersects(room.expand(1.0)));
+            if free || (focus && n == 0) {
+                labels.push(room);
+                painter.galley(at, galley, colour);
+                break;
+            }
+        }
         if pointer.is_some_and(|m| r.contains(m)) {
             body_hit = Some(i.id);
         }
@@ -815,18 +859,36 @@ fn inspector(ui: &mut egui::Ui, win: &mut SiteBuilder) {
             }
             ui.add_space(8.0);
             ui.separator();
-            ui.label(egui::RichText::new("Link types").strong());
+            ui.label(egui::RichText::new("Show on the plan").strong());
             ui.horizontal_wrapped(|ui| {
-                for k in [
-                    LinkKind::Power,
-                    LinkKind::Signal,
-                    LinkKind::Interlock,
-                    LinkKind::Safety,
-                    LinkKind::Bus,
-                    LinkKind::Process,
-                ] {
+                for (name, shown) in LAYERS {
+                    let on = ALL_LINKS
+                        .iter()
+                        .all(|k| shown.contains(k) != win.hidden.contains(k));
+                    if ui.selectable_label(on, name).clicked() {
+                        win.hidden = ALL_LINKS
+                            .into_iter()
+                            .filter(|k| !shown.contains(k))
+                            .collect();
+                    }
+                }
+            });
+            ui.horizontal_wrapped(|ui| {
+                for k in ALL_LINKS {
                     let (c, _, w) = link_style(k);
-                    ui.colored_label(c, w);
+                    let shown = !win.hidden.contains(&k);
+                    let text = egui::RichText::new(w).color(if shown {
+                        c
+                    } else {
+                        c.gamma_multiply(0.35)
+                    });
+                    if ui.selectable_label(false, text).clicked() {
+                        if shown {
+                            win.hidden.insert(k);
+                        } else {
+                            win.hidden.remove(&k);
+                        }
+                    }
                 }
             });
             ui.add_space(8.0);

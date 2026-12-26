@@ -266,3 +266,14 @@ range = "4-20mA"
 basis = "estimate"
 source = "stand-in placeholder"
 
+
+[[port]]
+id = "net"
+name = "PROFINET"
+direction = "both"
+kind = "bus"
+protocol = "profinet"
+role = "master"
+max_nodes = 32
+basis = "estimate"
+source = "stand-in placeholder"
