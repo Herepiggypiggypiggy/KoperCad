@@ -1,0 +1,51 @@
+@title Pins and thin contacts are hit from just beside them at 150% display scale (B5-HIT)
+@area Editor
+@sizes 1366x768 1920x1080
+@env WINIT_X11_SCALE_FACTOR=1.5
+# 1.5 pixels per point, as a 150% Windows display. About 10 screen pixels off the target (B5-20: a pin, B5-16
+# and R2B63-3: a thin contact pole).
+fresh
+wait 30
+key ctrl+n
+wait 20
+key q
+wait 6
+text "relay coil"
+wait 10
+key Enter
+wait 6
+click_sheet 60 60
+wait 6
+key Escape
+wait 6
+key Escape
+wait 6
+key q
+wait 6
+text "make contact"
+wait 10
+key Enter
+wait 6
+click_sheet 100 60
+wait 6
+key Escape
+wait 6
+key Escape
+wait 6
+note B5-16 and R2B63-3: beside the thin pole of the contact, a few pixels off the blade
+click_sheet 150 120
+wait 6
+click_sheet 96 68
+wait 10
+shot contact-picked
+expect "Make contact"
+note B5-20: a wire started a few screen pixels beside pin A1
+click_sheet 150 120
+wait 6
+key w
+wait 6
+click_sheet 63 60
+wait 10
+shot wire-started
+expect_not "Start a wire on a pin"
+expect "Corners"
