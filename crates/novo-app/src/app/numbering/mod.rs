@@ -620,6 +620,9 @@ fn scheme_ui(ui: &mut egui::Ui, scheme: &mut Scheme) {
         ui.add(egui::TextEdit::singleline(&mut scheme.prefix).desired_width(48.0));
         ui.label("Separator");
         ui.add(egui::TextEdit::singleline(&mut scheme.separator).desired_width(32.0));
+    });
+    // Its own row: in a docked column the last box was cut off (PC2-113).
+    ui.horizontal_wrapped(|ui| {
         ui.label("Start");
         novo_theme::kit::integer_field_sized(ui, &mut scheme.start, "", 0..=99_999, Some(48.0));
         ui.label("Step");
