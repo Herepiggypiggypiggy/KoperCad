@@ -1337,6 +1337,36 @@ fn is_transformer(symbol: &SymbolInstance) -> bool {
     symbol.symbol.0.contains("/transformers/transformer_")
 }
 
+/// The coil voltage a part states, and whether it is DC: its `coil_voltage` text ("24 V DC"),
+/// else the "coil 24 V DC" in its description.
+fn rated_coil_volts(project: &Project, symbol: &SymbolInstance) -> Option<(f64, bool)> {
+    let device = project.device(symbol.device()?)?;
+    let parse = |text: &str| {
+        let text = text.trim().to_ascii_uppercase();
+        let digits: String = text
+            .chars()
+            .take_while(|c| c.is_ascii_digit() || *c == '.')
+            .collect();
+        let volts: f64 = digits.parse().ok()?;
+        let rest = text[digits.len()..].trim_start().strip_prefix('V')?;
+        Some((volts, rest.trim_start().starts_with("DC")))
+    };
+    let stated = |p: &novo_core::Properties| match p.get("coil_voltage")? {
+        Value::Text(t) => parse(t),
+        _ => None,
+    };
+    stated(&device.properties).or_else(|| {
+        let mut parts = device.parts.iter().filter_map(|p| project.part(*p));
+        parts.find_map(|p| {
+            stated(&p.properties).or_else(|| {
+                let lower = p.description.to_ascii_lowercase();
+                let at = lower.find("coil ")?;
+                parse(&p.description[at + "coil ".len()..])
+            })
+        })
+    })
+}
+
 /// The winding resistance a meter reads between two terminals of a load, ohms, and whether the
 /// number is an estimate. A motor: twice the star-equivalent stator resistance of its nameplate
 /// model. A coil: its `coil_resistance_ohm`, else a fraction of the hot value `V^2 / P` for an AC
@@ -1376,7 +1406,13 @@ pub(crate) fn winding_ohms(
         netlist.net_of(Endpoint::pin(symbol.id, 0))?,
         netlist.net_of(Endpoint::pin(symbol.id, 1))?,
     );
+    // The coil's own rating comes before the supply drawn to it: a coil behind a dead output
+    // has no voltage there, and 230 V would give a 24 V coil kilo-ohms (PC2-197).
+    let rated = is_coil(symbol)
+        .then(|| rated_coil_volts(project, symbol))
+        .flatten();
     let volts = number(project, symbol, &["voltage_v", "coil_voltage_v"])
+        .or_else(|| rated.map(|(v, _)| v))
         .or_else(|| b.nominal(na, nb))
         // No rating and no supply voltage drawn: the mains of the sample projects, said in the reading's note.
         .unwrap_or(230.0);
@@ -1390,7 +1426,7 @@ pub(crate) fn winding_ohms(
         });
     let hot = volts * volts / watts.max(1e-6);
     Some((
-        if is_coil(symbol) && ac_coil(&b, na, nb) {
+        if is_coil(symbol) && !rated.is_some_and(|(_, dc)| dc) && ac_coil(&b, na, nb) {
             hot * 0.1
         } else {
             hot
