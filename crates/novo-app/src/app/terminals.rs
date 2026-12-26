@@ -683,6 +683,21 @@ impl NovoApp {
         {
             return;
         }
+        // With no bridge on any of them there is nothing to take apart: say so, and
+        // leave the project as it was.
+        if id == "terminal.disconnect"
+            && self.backend.document().is_some_and(|d| {
+                terminals
+                    .iter()
+                    .all(|&t| d.project().terminal(t).is_some_and(|t| t.jumper.is_none()))
+            })
+        {
+            self.message(
+                Level::Info,
+                "Nothing to disconnect: the picked terminals have no bridge",
+            );
+            return;
+        }
         let Some(doc) = self.backend.document_mut() else {
             return;
         };

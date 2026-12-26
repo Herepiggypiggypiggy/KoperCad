@@ -852,7 +852,11 @@ impl NovoApp {
             "help.whats_new" => self.show_whats_new = true,
             "help.next_lesson" => self.learn_run_command(id, None),
             "help.numbers" => self.show_numbers = true,
-            "view.reset_panels" => crate::app::panel::reset_layout(ctx),
+            "view.reset_panels" => {
+                crate::app::panel::reset_layout(ctx);
+                // With nothing moved there is nothing to see, so it says it ran.
+                self.message(Level::Info, "Panels are back in their default places");
+            }
             "layout.draw" | "layout.cabinet" | "layout.3d" | "layout.review" | "layout.reports"
             | "layout.reset" | "layout.reset_all" => {
                 self.run_layout_command(id);
