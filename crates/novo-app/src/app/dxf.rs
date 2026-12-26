@@ -135,7 +135,10 @@ impl NovoApp {
         let verb = if replaced { "Replaced" } else { "Exported" };
         let shown = match (scope, written.as_slice()) {
             (DxfScope::CurrentPage, [one]) => one.display().to_string(),
-            _ => format!("{} pages to {}", written.len(), target.display()),
+            _ => {
+                let into = if replaced { "in" } else { "to" };
+                format!("{} pages {into} {}", written.len(), target.display())
+            }
         };
         match written.last() {
             Some(last) => {
