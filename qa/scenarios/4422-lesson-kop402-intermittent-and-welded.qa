@@ -1,6 +1,7 @@
 @title KOP-402 lesson 3 by real input: press stop on a welded contact, tell the two faults apart and repair on the Defects card (kop402-intermittent-and-welded)
 @area Learn
 @sizes 1920x1080
+@auto_next
 # Hand-written: the generated walk cannot hold a button, switch pages or use the Defects card.
 key ctrl+k
 wait 4

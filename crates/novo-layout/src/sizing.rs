@@ -783,9 +783,24 @@ pub struct Recommendation {
     pub fill: Option<f64>,
     /// Heat balance of the recommended enclosure.
     pub thermal: Option<Thermal>,
-    /// Smallest enclosure that fits and also cools naturally.
+    /// Smallest enclosure that fits and also cools naturally, when that is
+    /// not `enclosure` itself.
     pub natural: Option<EnclosureSize>,
+    /// Heat balance of `natural`.
+    pub natural_thermal: Option<Thermal>,
     pub notes: Vec<Note>,
+}
+
+impl Recommendation {
+    /// The size to recommend, with its heat balance: the smallest that holds
+    /// the devices and stays within the inside limit. `None` when no listed
+    /// size does both; a size over the limit is never recommended.
+    pub fn passing(&self) -> Option<(&EnclosureSize, &Thermal)> {
+        match (&self.enclosure, &self.thermal) {
+            (Some(e), Some(t)) if t.natural_ok => Some((e, t)),
+            _ => self.natural.as_ref().zip(self.natural_thermal.as_ref()),
+        }
+    }
 }
 
 fn gapped(dev: &SizingDevice, req: &SizingRequest) -> f64 {
@@ -884,6 +899,7 @@ pub fn recommend(
         fill: chosen.map(|e| gapped_area / e.plate_area()),
         enclosure: chosen.cloned(),
         thermal: thermal_result,
+        natural_thermal: natural.map(|e| thermal(e, loss, req)),
         natural: natural.cloned(),
         notes,
     }

@@ -24,6 +24,8 @@ wait 6
 wait 12
 shot 01-live-on-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 service
 expect "The service switch"
 shot 02-service-card
@@ -32,6 +34,8 @@ wait 12
 wait 12
 shot 02-service-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 estop-page
 expect "Go to the emergency stop"
 shot 03-estop-page-card
@@ -40,6 +44,8 @@ wait 10
 wait 12
 shot 03-estop-page-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 reset-estop
 expect "Reset the emergency stop"
 shot 04-reset-estop-card
@@ -48,6 +54,8 @@ wait 8
 wait 12
 shot 04-reset-estop-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 start
 expect "Give the start"
 shot 05-start-card
@@ -56,6 +64,8 @@ wait 8
 wait 12
 shot 05-start-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 to-release
 expect "Go to the release page"
 shot 06-to-release-card
@@ -70,6 +80,8 @@ wait 10
 wait 12
 shot 06-to-release-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 fire
 expect "The fire damper is open"
 shot 07-fire-card
@@ -78,6 +90,8 @@ wait 8
 wait 12
 shot 07-fire-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 frost
 expect "No frost at the water coil"
 shot 08-frost-card
@@ -86,6 +100,8 @@ wait 8
 wait 12
 shot 08-frost-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 on
 expect "Switch the unit on"
 shot 09-on-card
@@ -94,6 +110,8 @@ wait 12
 wait 12
 shot 09-on-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 reset
 expect "Press the reset"
 shot 10-reset-card
@@ -102,6 +120,8 @@ wait 12
 wait 12
 shot 10-reset-after
 check_layout
+try click_text "Next"
+wait 12
 note step 11 to-dampers
 expect "Go to the dampers"
 shot 11-to-dampers-card
@@ -110,6 +130,8 @@ wait 10
 wait 12
 shot 11-to-dampers-after
 check_layout
+try click_text "Next"
+wait 12
 note step 12 damper-1
 expect "The first damper is open"
 shot 12-damper-1-card
@@ -118,6 +140,8 @@ wait 8
 wait 12
 shot 12-damper-1-after
 check_layout
+try click_text "Next"
+wait 12
 note step 13 damper-2
 expect "The second damper starts the fan"
 shot 13-damper-2-card
@@ -126,6 +150,8 @@ wait 8
 wait 12
 shot 13-damper-2-after
 check_layout
+try click_text "Next"
+wait 12
 note step 14 predict
 expect "A frosty night"
 shot 14-predict-card

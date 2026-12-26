@@ -1,5 +1,6 @@
 @title Lesson walk: first-supply
 @area Learn
+@auto_next
 fresh
 wait 30
 key ctrl+k

@@ -24,6 +24,8 @@ wait 6
 wait 12
 shot 01-live-on-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 allow
 expect "Let the controller run its program"
 shot 02-allow-card
@@ -32,6 +34,8 @@ wait 10
 wait 12
 shot 02-allow-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 water-1
 expect "Water above the two lowest floats"
 shot 03-water-1-card
@@ -42,6 +46,8 @@ wait 8
 wait 12
 shot 03-water-1-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 estop-page
 expect "Go to the emergency stop"
 shot 04-estop-page-card
@@ -52,6 +58,8 @@ wait 10
 wait 12
 shot 04-estop-page-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 reset-estop
 expect "Reset the emergency stop"
 shot 05-reset-estop-card
@@ -60,6 +68,8 @@ wait 8
 wait 12
 shot 05-reset-estop-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 start
 expect "Give the start"
 shot 06-start-card
@@ -68,6 +78,8 @@ wait 8
 wait 12
 shot 06-start-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 to-control
 expect "Go to the pump switches"
 shot 07-to-control-card
@@ -76,6 +88,8 @@ wait 10
 wait 12
 shot 07-to-control-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 auto
 expect "Both pumps on automatic"
 shot 08-auto-card
@@ -86,6 +100,8 @@ wait 12
 wait 12
 shot 08-auto-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 to-floats
 expect "Go to the floats"
 shot 09-to-floats-card
@@ -98,6 +114,8 @@ wait 10
 wait 12
 shot 09-to-floats-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 water-3
 expect "The start level"
 shot 10-water-3-card
@@ -106,6 +124,8 @@ wait 8
 wait 12
 shot 10-water-3-after
 check_layout
+try click_text "Next"
+wait 12
 note step 11 predict
 expect "What happens when the level drops?"
 shot 11-predict-card
@@ -124,6 +144,8 @@ wait 8
 wait 12
 shot 12-drop-1-after
 check_layout
+try click_text "Next"
+wait 12
 note step 13 drop-2
 expect "The stop level"
 shot 13-drop-2-card
@@ -132,6 +154,8 @@ wait 8
 wait 12
 shot 13-drop-2-after
 check_layout
+try click_text "Next"
+wait 12
 note step 14 again
 expect "It rains again"
 shot 14-again-card
@@ -142,6 +166,8 @@ wait 8
 wait 12
 shot 14-again-after
 check_layout
+try click_text "Next"
+wait 12
 note step 15 done
 expect "What you can do now"
 shot 15-done-card

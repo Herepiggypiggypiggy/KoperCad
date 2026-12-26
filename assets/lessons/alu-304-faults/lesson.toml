@@ -86,8 +86,8 @@ solve = [ { ui_click = "safety.result.na" } ]
 id = "note"
 title = "Write the reason"
 title_nl = "Schrijf de reden op"
-text = "Click the Note box and type the reason, for instance that the contact is checked by inspection instead. Press Enter when you are done; the step moves on when the reason is saved. The date fills in itself; a name in the By box is yours to add."
-text_nl = "Klik in het vak Note en typ de reden, bijvoorbeeld dat het contact in plaats daarvan door inspectie wordt gecontroleerd. Druk op Enter als je klaar bent; de stap gaat verder zodra de reden is bewaard. De datum vult zichzelf in; een naam in het vak By voeg je zelf toe."
+text = "Click the Note box and type the reason, for instance that the contact is checked by inspection instead. Press Enter when you are done; the step ticks when the reason is saved. The date fills in itself; a name in the By box is yours to add."
+text_nl = "Klik in het vak Note en typ de reden, bijvoorbeeld dat het contact in plaats daarvan door inspectie wordt gecontroleerd. Druk op Enter als je klaar bent; de stap krijgt een vinkje zodra de reden is bewaard. De datum vult zichzelf in; een naam in het vak By voeg je zelf toe."
 how = ["Click {ui:safety.record_note}, type the reason and press Enter."]
 how_nl = ["Klik op {ui:safety.record_note}, typ de reden en druk op Enter."]
 point = { ui = "safety.record_note" }

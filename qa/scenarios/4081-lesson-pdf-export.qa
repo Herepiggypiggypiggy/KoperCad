@@ -27,13 +27,14 @@ wait 6
 wait 12
 shot 02-issue-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 issue-submit
 expect "Say what changed and issue"
 shot 03-issue-submit-card
 wait 12
 shot 03-issue-submit-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 4 title-block
@@ -56,13 +57,14 @@ wait 6
 wait 12
 shot 05-export-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 where-is-it
 expect "Where the file went"
 shot 06-where-is-it-card
 wait 12
 shot 06-where-is-it-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 7 check-bookmarks

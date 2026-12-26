@@ -51,6 +51,8 @@ wait 10
 wait 12
 shot 04-estop-page-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 reset-estop
 expect "Reset the emergency stop"
 shot 05-reset-estop-card
@@ -59,6 +61,8 @@ wait 8
 wait 12
 shot 05-reset-estop-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 start
 expect "Give the start"
 shot 06-start-card
@@ -67,6 +71,8 @@ wait 8
 wait 12
 shot 06-start-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 to-signals
 expect "Go to the signals"
 shot 07-to-signals-card

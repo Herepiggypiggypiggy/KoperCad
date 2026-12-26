@@ -245,3 +245,39 @@ fn every_channel_of_a_station_with_remote_nodes_has_its_own_address() {
     }
     assert!(rows.iter().any(|r| !r.station.is_empty()));
 }
+
+#[test]
+fn every_bus_hop_names_both_ends_and_the_signal_lamps_are_on_the_door() {
+    let mut st = with_nodes();
+    st.groups.push(group("Run lamp", SignalKind::DqLamp, 2));
+    let spec = st.build_spec().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let project = doc.project();
+    let hops: Vec<_> = novo_cables::screen::overview(project)
+        .into_iter()
+        .filter(|c| c.tag.contains("-W2"))
+        .map(|c| (c.from, c.to))
+        .collect();
+    assert_eq!(hops.len(), 2);
+    assert!(
+        hops.iter()
+            .all(|(from, to)| !from.is_empty() && !to.is_empty()),
+        "{hops:?}"
+    );
+    let lamps: Vec<_> = project
+        .devices()
+        .filter(|d| d.tag.to_string().contains("-H"))
+        .collect();
+    assert_eq!(lamps.len(), 2);
+    for lamp in lamps {
+        assert!(
+            matches!(
+                lamp.properties.get("mounting_site"),
+                Some(novo_core::Value::Text(t)) if t == "door"
+            ),
+            "{}",
+            lamp.tag
+        );
+    }
+}
