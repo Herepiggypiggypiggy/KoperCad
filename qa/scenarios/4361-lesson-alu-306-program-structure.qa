@@ -34,6 +34,8 @@ text "Simulate PLC program"
 wait 6
 key Enter
 wait 6
+click_anchor plc.mixing
+wait 10
 wait 12
 shot 03-open-program-after
 check_layout

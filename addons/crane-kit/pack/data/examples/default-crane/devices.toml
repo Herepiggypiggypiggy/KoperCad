@@ -292,7 +292,7 @@ description = "Control on button, in the door next to the reset button"
 article = "GEN-pushbutton"
 
 [[device]]
-tag = "=WCTL+A1P1-K05a"
+tag = "=WCTL+A1P1-K05e"
 description = "Control on asked, fed before the safety relay"
 article = "GEN-relay.aux.2co"
 
@@ -302,12 +302,12 @@ description = "armed: Control on was seen released"
 article = "GEN-relay.aux.2co"
 
 [[device]]
-tag = "=WCTL+A1P1-K05e"
+tag = "=WCTL+A1P1-K05f"
 description = "a motion is commanded"
 article = "GEN-relay.aux.2co"
 
 [[device]]
-tag = "=WCTL+A1P1-K05f"
+tag = "=WCTL+A1P1-K05g"
 description = "a motor protection has tripped"
 article = "GEN-relay.aux.2co"
 

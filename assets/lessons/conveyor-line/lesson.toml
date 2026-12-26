@@ -66,18 +66,19 @@ id = "next"
 title = "Walk the problems"
 title_nl = "Loop de problemen langs"
 text = """
-Step through the problems with the key. Each jump takes you to the page and the pin. The three missing wires are behind the open pins. One warning will remain after the repairs: the safety relay's spare contact (41, 42).
+Step through the problems with the key. Each jump takes you to the page and the pin. Parts that are not chosen yet come up too: keep pressing until you land on an open pin. One warning stays after the repairs: the relay's spare contact (41, 42).
 """
 text_nl = """
-Loop de problemen langs met de toets. Elke sprong brengt je naar de pagina en de pen. De open pennen komen van de drie ontbrekende draden. Na de reparaties blijft een waarschuwing staan: het reservecontact van het veiligheidsrelais (41, 42).
+Loop de problemen langs met de toets. Elke sprong brengt je naar de pagina en de pen. Ook nog niet gekozen onderdelen komen langs: druk door tot je op een open pen staat. Na de reparaties blijft één waarschuwing: het reservecontact van het relais (41, 42).
 """
 how = [
-  "Press {key:check.next_problem}.",
+  "Press {key:check.next_problem} until an open pin is shown, then press {ui:build_order.next}.",
 ]
 how_nl = [
-  "Druk op {key:check.next_problem}.",
+  "Druk op {key:check.next_problem} tot er een open pen staat en druk dan op {ui:build_order.next}.",
 ]
 expect = { command = "check.next_problem" }
+pause = true
 solve = [ { command = "check.next_problem" } ]
 
 [[step]]
@@ -206,10 +207,10 @@ id = "standards"
 title = "Run the standards check on the whole project"
 title_nl = "Draai de normencheck voor het hele project"
 text = """
-Run the standards check. It reads the whole machine, not one page. Some findings will remain (the safety relay's spare outputs, parts not chosen yet): the list tells you what to do with each, and it is a check against the rules built into the program, not a certification.
+Run the standards check on the whole machine. With IEC 60204-1 ticked it reports errors this teaching example leaves open: no supply disconnector for the motors and no fuse in the 24 V control circuit, besides spare contacts and parts not chosen. It checks the program's rules only; it is not a certification.
 """
 text_nl = """
-Voer de normencontrole uit. Ze leest de hele machine, niet een pagina. Sommige bevindingen blijven staan (de reserve-uitgangen van het veiligheidsrelais, nog niet gekozen onderdelen): de lijst zegt wat je ermee doet, en het is een controle tegen de regels in het programma, geen certificering.
+Voer de normencontrole uit op de hele machine. Met IEC 60204-1 aangevinkt meldt ze fouten die dit lesvoorbeeld openlaat: geen werkschakelaar voor de motoren en geen zekering in het 24 V-stuurcircuit, naast reservecontacten en niet gekozen onderdelen. Het zijn de regels van het programma, geen certificering.
 """
 how = [
   "Press {key:view.command_palette}, type **standards** and press Enter.",

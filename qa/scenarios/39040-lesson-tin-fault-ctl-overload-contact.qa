@@ -15,13 +15,14 @@ wait 6
 wait 12
 shot 01-live-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 report
 expect "The report"
 shot 02-report-card
 wait 12
 shot 02-report-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 3 coil
@@ -38,6 +39,8 @@ wait 8
 wait 12
 shot 03-coil-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 contact
 expect "Is the relay contact closed?"
 shot 04-contact-card
@@ -50,6 +53,8 @@ wait 8
 wait 12
 shot 04-contact-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 kind
 expect "What kind of fault is it?"
 shot 05-kind-card
@@ -58,7 +63,6 @@ wait 8
 wait 12
 shot 05-kind-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 6 find
@@ -94,6 +98,8 @@ wait 10
 wait 12
 shot 07-repair-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 verify
 expect "Prove the pump starts"
 shot 08-verify-card
@@ -108,13 +114,14 @@ wait 12
 wait 12
 shot 08-verify-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 done
 expect "What you can do now"
 shot 09-done-card
 wait 12
 shot 09-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

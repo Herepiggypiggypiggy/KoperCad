@@ -294,7 +294,7 @@ pub struct SchematicView {
 const CONNECT_FLASH: Duration = Duration::from_millis(350);
 
 /// How long the mark of a refused click stays.
-const REFUSAL_SHOWN: Duration = Duration::from_millis(2500);
+const REFUSAL_SHOWN: Duration = Duration::from_millis(6000);
 /// The last part of that time over which the mark fades out.
 const REFUSAL_FADE: Duration = Duration::from_millis(150);
 
@@ -1030,6 +1030,9 @@ impl SchematicView {
             return ChangeSet::default();
         };
         let out = self.canvas.show(ui, scene.scene());
+        if out.cursor_raw.is_none() {
+            self.editor.pointer_left();
+        }
         self.band_count = out.band_count;
         if out.fingers {
             // Two fingers move the view: what one of them had begun is put
