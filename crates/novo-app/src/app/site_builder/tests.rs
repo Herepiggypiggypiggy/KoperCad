@@ -872,7 +872,6 @@ fn a_machine_saved_without_its_answers_gets_them_back() {
 }
 
 #[test]
-#[test]
 fn no_shipped_example_asks_a_feeder_for_more_than_it_gives() {
     let entries = example_palette();
     let ratings = novo_site::report::ratings_of(
