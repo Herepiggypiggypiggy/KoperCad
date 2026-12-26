@@ -167,6 +167,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `heat.whatif.apply`: {ui:heat.whatif.apply} shows **Add the openings to Vents and fans**
 - `heat.whatif.go`: {ui:heat.whatif.go} shows **Try the fixes button**
 - `help.button`: {ui:help.button} shows **Help button**
+- `inspector.add_property`: {ui:inspector.add_property} shows **Add**
 - `inspector.description`: {ui:inspector.description} shows **Description field**
 - `inspector.ex_marking`: {ui:inspector.ex_marking} shows **Ex marking field**
 - `inspector.part`: {ui:inspector.part} shows **Choose...**
