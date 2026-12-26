@@ -118,11 +118,11 @@ title = "Make a mistake on purpose"
 title_nl = "Maak met opzet een fout"
 text = """
 Drag **-K1** from the list to right beside **-F1**, only a few millimetres apart: closer than their clearance. The step ticks when the warning appears. If the boxes stay plain, click **-K1** and press the **arrow key** toward **-F1** once.
-Both boxes get an orange outline and a warning triangle. (A drop on top of a device is refused.) The top right may count one warning more: no duct serves the wires yet. **Place all** adds the ducts.
+Both boxes get an orange outline and a warning triangle. (A drop on top of a device is refused.) The top right may count one warning more: no duct serves the wires yet. {ui:cabinet.place_all} adds the ducts.
 """
 text_nl = """
 Sleep **-K1** uit de lijst vlak naast **-F1**, met maar enkele millimeters ertussen: minder dan hun vrije ruimte. De stap is klaar bij de waarschuwing. Blijven de kaders gewoon, klik op **-K1** en druk een keer op de **pijltoets** richting **-F1**.
-Beide kaders krijgen een oranje rand en een waarschuwingsdriehoek. (Bovenop een component neerzetten wordt geweigerd.) Rechtsboven kan er een waarschuwing meer staan: nog geen kanaal voor de draden. **Place all** voegt kanalen toe.
+Beide kaders krijgen een oranje rand en een waarschuwingsdriehoek. (Bovenop een component neerzetten wordt geweigerd.) Rechtsboven kan er een waarschuwing meer staan: nog geen kanaal voor de draden. {ui:cabinet.place_all} voegt kanalen toe.
 """
 point = { ui = "cabinet.canvas" }
 expect = { signal = "cabinet_spacing_warned" }
