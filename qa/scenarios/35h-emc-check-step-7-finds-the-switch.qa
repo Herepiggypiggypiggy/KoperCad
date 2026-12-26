@@ -1,6 +1,7 @@
 @title The EMC check's switch step brings the switch into view (PC2-25)
 # Written from the emc-check walk, then edited by hand: it stops at step 7.
 @area Learn
+@auto_next
 key ctrl+k
 wait 4
 text "Read the EMC check"
