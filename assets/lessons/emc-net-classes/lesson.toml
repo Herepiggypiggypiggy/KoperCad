@@ -128,7 +128,8 @@ how_nl = [
   "Klik onder **Set the class** op {ui:emc.nets.set_control}.",
 ]
 point = { at = { device = "-G1", pin = "L+" } }
-expect = { clicked = "emc.nets.set_control" }
+# The wire itself, not the click: control on the L- wire must not tick (PC2-48).
+expect = { wire_field = { at = "-A1:L+", name = "emc_class", equals = "control" } }
 solve = [ { select = "-G1:L+~-A1:L+", pick = true }, { ui_click = "emc.nets.set_control" } ]
 
 [[step]]

@@ -1,5 +1,6 @@
 @title Lesson walk by real input: The trip nobody can explain (alu-323-nuisance-trip)
 @area Learn
+@auto_next
 # Started from `kopercad-cli lesson qa alu-323-nuisance-trip`. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it. Hand-finished (real presses, repairs, waits); not regenerated.
 key ctrl+k
 wait 4
@@ -36,7 +37,7 @@ try click_text "Inspector"
 wait 8
 try scroll_text "Defects and walk-throughs" 800
 wait 4
-try scroll_text "Defects and walk-throughs" -220
+try scroll_text "Defects and walk-throughs" -120
 wait 6
 shot defects-list
 click_anchor defects.guess

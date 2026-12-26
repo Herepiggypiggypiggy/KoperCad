@@ -8,7 +8,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 6,2,Generic,LAMP-22MM-AM-24V,LAMP-22MM-AM-24V,"Pilot light 22 mm, amber, LED, 24 V",,"=""=CNV+CAB-H2, =CNV+CAB-H4"""
 7,1,Generic,LAMP-22MM-GN-24V,LAMP-22MM-GN-24V,"Pilot light 22 mm, green, LED, 24 V",,"=""=CNV+CAB-H1"""
 8,1,Generic,LAMP-22MM-RD-24V,LAMP-22MM-RD-24V,"Pilot light 22 mm, red, LED, 24 V",,"=""=CNV+CAB-H3"""
-9,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 6 kA",,"=""=CNV+CAB-Q10"""
+9,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 10 kA",,"=""=CNV+CAB-Q10"""
 10,2,Generic,MOTOR-1.1KW-4P-IE3,MOTOR-1.1KW-4P-IE3,"Three phase induction motor 1.1 kW, 4 pole, IE3, geared",,"=""=CNV+FLD-M1, =CNV+FLD-M2"""
 11,1,Generic,MOTOR-2.2KW-4P-IE3,MOTOR-2.2KW-4P-IE3,"Three phase induction motor 2.2 kW, 4 pole, IE3",,"=""=CNV+FLD-M3"""
 12,2,Generic,MPCB-2.5-4A,MPCB-2.5-4A,"Motor protection circuit breaker, 2.5 to 4 A, with trip contact",,"=""=CNV+CAB-Q1, =CNV+CAB-Q2"""

@@ -230,6 +230,7 @@ impl NovoApp {
                 });
             });
         if done {
+            self.learn_command("wires.set_number");
             self.set_wire_number(Some(&text));
         } else if open {
             self.wb.engineering.number_prompt = Some(text);
@@ -482,6 +483,11 @@ not touch can show them, and a numbering of one scope does not clear the rest.",
                 }
                 win.shown = Some(shown);
             });
+        if window.is_some() {
+            for name in lesson_signals(&win) {
+                self.learn_signal(name);
+            }
+        }
         if let Some(window) = window {
             super::cabinet::bar::note_rect(
                 ctx,
@@ -564,6 +570,26 @@ not touch can show them, and a numbering of one scope does not clear the rest.",
             Err(e) => self.message(Level::Error, format!("Wire numbering: {e}")),
         }
     }
+}
+
+/// What the open window shows, for the lesson steps that ask the learner to
+/// set it up: a step ticks on the state asked for, not on any click.
+fn lesson_signals(win: &NumberingWindow) -> impl Iterator<Item = &'static str> {
+    let by_page = win.scheme.kind == SchemeKind::ByPage;
+    [
+        (win.settings_open, "wire_numbering_scheme_open"),
+        (
+            by_page && win.mode == Mode::Renumber,
+            "wire_numbering_by_page_all",
+        ),
+        (
+            by_page && win.scope == ScopeChoice::ThisPage,
+            "wire_numbering_by_page_this",
+        ),
+        (win.tab == Tab::Preview, "wire_numbers_preview"),
+    ]
+    .into_iter()
+    .filter_map(|(on, name)| on.then_some(name))
 }
 
 /// The most characters of the sample line shown; the rest is in the tooltip.

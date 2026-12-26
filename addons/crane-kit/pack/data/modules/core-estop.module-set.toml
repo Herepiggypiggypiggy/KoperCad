@@ -81,6 +81,15 @@ id = "estop-stop-cat-open"
 severity = "info"
 text = "Stop category 1 selected: timing and drive reaction are to confirm."
 
+[[module.test]]
+text = "Each emergency stop button opens both channels and drops the main contactor."
+
+[[module.test]]
+text = "After an emergency stop nothing moves until the reset button is pressed and a new command is given."
+
+[[module.test]]
+text = "A welded main contactor feedback contact prevents the reset."
+
 [[module.page]]
 id = "main_contactor"
 title = "Main contactor and feeders"

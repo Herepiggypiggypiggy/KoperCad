@@ -580,7 +580,7 @@ impl NovoApp {
                             if fix.applicable() {
                                 let open = shown.as_ref().is_some_and(|(f, _)| f == fix);
                                 let button = ui
-                                    .selectable_label(open, format!("Preview: {}", fix.hint()))
+                                    .add(egui::Button::new(format!("Preview: {}", fix.hint())).selected(open).wrap())
                                     .on_hover_text("See what it clears before anything changes; Apply is one undo step");
                                 if marks.iter().all(|m| m.0 != "emc.nets.preview") {
                                     marks.push(("emc.nets.preview", button.rect, "Preview", button.clicked()));

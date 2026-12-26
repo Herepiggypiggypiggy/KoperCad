@@ -31,8 +31,10 @@ use serde_json::{Value, json};
 
 use super::{Level, NovoApp};
 
+mod adds;
 mod catalogue_net;
 pub(super) mod content;
+mod crane_configs;
 mod crane_run;
 mod crane_workspace;
 pub(in crate::app) mod look;
@@ -74,6 +76,8 @@ pub(super) struct AddonsState {
     pub(super) pending_example: Option<(String, String)>,
     /// The wizard that is open.
     pub(super) wizard: Option<wizard_window::WizardWindow>,
+    /// The last error said, so that a wizard whose answers were refused can stay open.
+    pub(in crate::app) refusal: Option<String>,
     /// Crane projects a run made beyond the first (one project per crane), waiting to be opened.
     pub(in crate::app) crane_next: std::collections::VecDeque<crane_run::CraneJob>,
     /// The first sizing a configurator made, shown in a window until it is closed.
@@ -1182,12 +1186,29 @@ impl NovoApp {
                     .collect(),
                 panel: panel.id.clone(),
             };
+            // A controller add-on's panel talks to its own engine only, so it says so itself:
+            // installed packs do not, and nothing in the drawing would move (PW-B-102).
+            let standalone = self
+                .wb
+                .addons
+                .set
+                .get(&panel.addon_id)
+                .and_then(|e| e.manifest.as_ref())
+                .is_some_and(|m| {
+                    m.contributions
+                        .iter()
+                        .any(|c| c.kind == "controller-profile")
+                });
             let mut clicked: Vec<String> = Vec::new();
             super::panel::dialog(ctx, title, [320.0, 0.0])
                 .id(super::panel::id(&panel.id))
                 .open(&mut open)
                 .show(ctx, |ui| match &layout {
                     Ok(layout) => {
+                        if standalone {
+                            ui.label(STANDALONE_PANEL_NOTE);
+                            ui.add_space(space::S);
+                        }
                         for w in &layout.widgets {
                             widget_ui(ui, w, &env, &mut clicked);
                         }
@@ -1219,6 +1240,10 @@ impl NovoApp {
         }
     }
 }
+
+const STANDALONE_PANEL_NOTE: &str = "This panel only simulates by itself: it does not drive \
+    your drawing. To drive the drawing, start the live view and press Controller… on the Live \
+    potentials card.";
 
 /// What a panel needs to know about its add-on to draw: whether an engine can answer the
 /// buttons, and the lamp states the engine last set.
@@ -1820,9 +1845,9 @@ fn details_ui(
                     any = true;
                     ui.label(format!("•  Panel: {}", panel.title));
                 }
-                for c in &manifest.contributions {
+                for line in adds::lines(manifest, |file| set.read_file(&entry.id, file).ok()) {
                     any = true;
-                    ui.label(format!("•  Data: {} ({})", c.file, c.kind));
+                    ui.label(format!("•  {line}"));
                 }
                 if !entry.icons.is_empty() {
                     any = true;

@@ -17,7 +17,9 @@ wait 5
 click_text "Factory builder"
 wait 30
 shot empty
-click_text "Load water bottling example"
+click_text "Water treatment and bottling"
+wait 30
+click_text "Use this"
 wait 30
 expect "13 machines"
 shot loaded
@@ -31,7 +33,7 @@ shot walkthrough
 click_text "Generate…"
 wait 10
 shot preview
-click_text "Generate the project"
+click_text "Add to this project"
 wait 60
 expect "Generated:"
 shot generated

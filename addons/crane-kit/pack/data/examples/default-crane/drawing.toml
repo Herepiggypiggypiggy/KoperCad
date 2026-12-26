@@ -10,16 +10,16 @@ kind = "symbol"
 page = "1"
 id = "p1_Qs"
 symbol = "iec/switches/main_switch_3p"
-at = [60.0, 68.0]
-tag = "=WSUP+A1P1-Q01b"
+at = [132.0, 68.0]
+tag = "=WSUP+A1P1-Q01d"
 
 [[element]]
 kind = "symbol"
 page = "1"
 id = "p1_Qm"
 symbol = "iec/protection/mcb_3p"
-at = [60.0, 104.0]
-tag = "=WSUP+A1P1-Q01b2"
+at = [132.0, 104.0]
+tag = "=WSUP+A1P1-Q01d2"
 
 [[element]]
 kind = "symbol"
@@ -33,16 +33,16 @@ tag = "=WSUP+A1P1-X01g"
 kind = "symbol"
 page = "1"
 id = "p1_Ef"
-symbol = "iec/modules/module_box_4"
-at = [24.0, 200.0]
-tag = "=WSUP+A1P1-X01a"
+symbol = "iec/modules/socket_box_4"
+at = [60.0, 218.0]
+tag = "=WSUP+A1P1-X01b2"
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "p1_rail_MA1_dn"
 potential = "MA1"
-at = [62.0, 128.0]
+at = [134.0, 128.0]
 pe = false
 down = true
 
@@ -51,7 +51,7 @@ kind = "feed"
 page = "1"
 id = "p1_rail_MA2_dn"
 potential = "MA2"
-at = [70.0, 128.0]
+at = [142.0, 138.0]
 pe = false
 down = true
 
@@ -60,7 +60,7 @@ kind = "feed"
 page = "1"
 id = "p1_rail_MA3_dn"
 potential = "MA3"
-at = [78.0, 128.0]
+at = [150.0, 128.0]
 pe = false
 down = true
 
@@ -79,7 +79,7 @@ id = "p1_Xin_T1_1"
 strip = "=CRN+A1-T1"
 name = "1"
 symbol = "terminal"
-at = [60.0, 40.0]
+at = [60.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -88,7 +88,7 @@ id = "p1_Xin_T1_2"
 strip = "=CRN+A1-T1"
 name = "2"
 symbol = "terminal"
-at = [68.0, 40.0]
+at = [68.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -97,7 +97,7 @@ id = "p1_Xin_T1_3"
 strip = "=CRN+A1-T1"
 name = "3"
 symbol = "terminal"
-at = [76.0, 40.0]
+at = [76.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -106,7 +106,7 @@ id = "p1_Xin_T1_4"
 strip = "=CRN+A1-T1"
 name = "4"
 symbol = "terminal"
-at = [84.0, 40.0]
+at = [84.0, 176.0]
 
 [[element]]
 kind = "text"
@@ -298,7 +298,7 @@ kind = "feed"
 page = "3"
 id = "p3_rail_MC1_dn"
 potential = "MC1"
-at = [174.0, 208.0]
+at = [174.0, 218.0]
 pe = false
 down = true
 
@@ -307,7 +307,7 @@ kind = "feed"
 page = "3"
 id = "p3_rail_MC2_dn"
 potential = "MC2"
-at = [178.0, 208.0]
+at = [178.0, 228.0]
 pe = false
 down = true
 
@@ -349,7 +349,7 @@ kind = "symbol"
 page = "4"
 id = "p4_Qn"
 symbol = "iec/contacts/nc"
-at = [240.0, 244.0]
+at = [240.0, 212.0]
 tag = "=WCTL+A1P1-Q03c"
 
 [[element]]
@@ -357,7 +357,7 @@ kind = "symbol"
 page = "4"
 id = "p4_Sr"
 symbol = "iec/operators/pushbutton_no"
-at = [96.0, 244.0]
+at = [96.0, 212.0]
 tag = "=WCTL+A1P1-S04c"
 
 [[element]]
@@ -398,21 +398,21 @@ kind = "interruption"
 page = "4"
 id = "p4_ip_ES_A_TO_SAFETY"
 name = "=WCTL+A1P1-ES_A_TO_SAFETY"
-at = [172.0, 50.0]
+at = [136.0, 50.0]
 
 [[element]]
 kind = "interruption"
 page = "4"
 id = "p4_ip_ES_B_FROM_SAFETY"
 name = "=WCTL+A1P1-ES_B_FROM_SAFETY"
-at = [208.0, 60.0]
+at = [136.0, 60.0]
 
 [[element]]
 kind = "interruption"
 page = "4"
 id = "p4_ip_ES_B_TO_SAFETY"
 name = "=WCTL+A1P1-ES_B_TO_SAFETY"
-at = [244.0, 40.0]
+at = [136.0, 70.0]
 
 [[element]]
 kind = "terminal"
@@ -703,7 +703,7 @@ id = "p5_X_T4_21"
 strip = "=CRN+A1-T4"
 name = "21"
 symbol = "terminal"
-at = [296.0, 176.0]
+at = [96.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -712,7 +712,7 @@ id = "p5_X_T4_22"
 strip = "=CRN+A1-T4"
 name = "22"
 symbol = "terminal"
-at = [312.0, 176.0]
+at = [296.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -721,7 +721,7 @@ id = "p5_X_T4_23"
 strip = "=CRN+A1-T4"
 name = "23"
 symbol = "terminal"
-at = [304.0, 176.0]
+at = [104.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -730,7 +730,7 @@ id = "p5_X_T4_24"
 strip = "=CRN+A1-T4"
 name = "24"
 symbol = "terminal"
-at = [320.0, 176.0]
+at = [304.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -864,7 +864,7 @@ id = "p6_T4_1"
 strip = "=CRN+A1-T4"
 name = "1"
 symbol = "terminal"
-at = [24.0, 176.0]
+at = [60.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -873,7 +873,7 @@ id = "p6_T4_12"
 strip = "=CRN+A1-T4"
 name = "12"
 symbol = "terminal"
-at = [88.0, 176.0]
+at = [168.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -882,7 +882,7 @@ id = "p6_T4_13"
 strip = "=CRN+A1-T4"
 name = "13"
 symbol = "terminal"
-at = [104.0, 176.0]
+at = [204.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -891,7 +891,7 @@ id = "p6_T4_14"
 strip = "=CRN+A1-T4"
 name = "14"
 symbol = "terminal"
-at = [96.0, 176.0]
+at = [176.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -900,7 +900,7 @@ id = "p6_T4_15"
 strip = "=CRN+A1-T4"
 name = "15"
 symbol = "terminal"
-at = [64.0, 176.0]
+at = [104.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -909,7 +909,7 @@ id = "p6_T4_16"
 strip = "=CRN+A1-T4"
 name = "16"
 symbol = "terminal"
-at = [80.0, 176.0]
+at = [132.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -918,7 +918,7 @@ id = "p6_T4_17"
 strip = "=CRN+A1-T4"
 name = "17"
 symbol = "terminal"
-at = [72.0, 176.0]
+at = [112.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -927,7 +927,7 @@ id = "p6_T4_18"
 strip = "=CRN+A1-T4"
 name = "18"
 symbol = "terminal"
-at = [112.0, 176.0]
+at = [240.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -936,7 +936,7 @@ id = "p6_T4_19"
 strip = "=CRN+A1-T4"
 name = "19"
 symbol = "terminal"
-at = [128.0, 176.0]
+at = [276.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -945,7 +945,7 @@ id = "p6_T4_2"
 strip = "=CRN+A1-T4"
 name = "2"
 symbol = "terminal"
-at = [32.0, 176.0]
+at = [68.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -954,7 +954,7 @@ id = "p6_T4_20"
 strip = "=CRN+A1-T4"
 name = "20"
 symbol = "terminal"
-at = [120.0, 176.0]
+at = [248.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -963,7 +963,7 @@ id = "p6_T4_22"
 strip = "=CRN+A1-T4"
 name = "22"
 symbol = "terminal"
-at = [136.0, 176.0]
+at = [312.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -972,7 +972,7 @@ id = "p6_T4_3"
 strip = "=CRN+A1-T4"
 name = "3"
 symbol = "terminal"
-at = [40.0, 176.0]
+at = [76.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -981,7 +981,7 @@ id = "p6_T4_4"
 strip = "=CRN+A1-T4"
 name = "4"
 symbol = "terminal"
-at = [48.0, 176.0]
+at = [84.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -990,7 +990,7 @@ id = "p6_T4_5"
 strip = "=CRN+A1-T4"
 name = "5"
 symbol = "terminal"
-at = [144.0, 176.0]
+at = [348.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -999,7 +999,7 @@ id = "p6_T4_6"
 strip = "=CRN+A1-T4"
 name = "6"
 symbol = "terminal"
-at = [56.0, 176.0]
+at = [96.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -1008,7 +1008,7 @@ id = "p6_T4_7"
 strip = "=CRN+A1-T4"
 name = "7"
 symbol = "terminal"
-at = [152.0, 176.0]
+at = [356.0, 176.0]
 
 [[element]]
 kind = "text"
@@ -1104,7 +1104,7 @@ kind = "feed"
 page = "7"
 id = "p7_rail_PE_dn"
 potential = "PE"
-at = [386.0, 192.0]
+at = [238.0, 228.0]
 pe = true
 down = true
 
@@ -1121,7 +1121,7 @@ kind = "feed"
 page = "7"
 id = "p7_rail_M_CRB01_V1_dn"
 potential = "M_CRB01_V1"
-at = [390.0, 192.0]
+at = [262.0, 228.0]
 pe = false
 down = true
 
@@ -1130,7 +1130,7 @@ kind = "feed"
 page = "7"
 id = "p7_rail_BRK_CRB01_1_dn"
 potential = "BRK_CRB01_1"
-at = [394.0, 192.0]
+at = [286.0, 228.0]
 pe = false
 down = true
 
@@ -1139,7 +1139,7 @@ kind = "feed"
 page = "7"
 id = "p7_rail_M_CRB01_W1_dn"
 potential = "M_CRB01_W1"
-at = [398.0, 192.0]
+at = [310.0, 228.0]
 pe = false
 down = true
 
@@ -1148,7 +1148,7 @@ kind = "feed"
 page = "7"
 id = "p7_rail_BRK_CRB01_2_dn"
 potential = "BRK_CRB01_2"
-at = [402.0, 192.0]
+at = [334.0, 228.0]
 pe = false
 down = true
 
@@ -1157,7 +1157,7 @@ kind = "feed"
 page = "7"
 id = "p7_rail_M_CRB01_W2_dn"
 potential = "M_CRB01_W2"
-at = [406.0, 192.0]
+at = [358.0, 228.0]
 pe = false
 down = true
 
@@ -1166,7 +1166,7 @@ kind = "feed"
 page = "7"
 id = "p7_rail_M_CRB01_U1_dn"
 potential = "M_CRB01_U1"
-at = [410.0, 192.0]
+at = [382.0, 228.0]
 pe = false
 down = true
 
@@ -1175,7 +1175,7 @@ kind = "feed"
 page = "7"
 id = "p7_rail_M_CRB01_V2_dn"
 potential = "M_CRB01_V2"
-at = [414.0, 192.0]
+at = [406.0, 228.0]
 pe = false
 down = true
 
@@ -1186,7 +1186,7 @@ id = "p7_Xm_T3_1"
 strip = "=CRN+A1-T3"
 name = "1"
 symbol = "terminal"
-at = [408.0, 176.0]
+at = [380.0, 212.0]
 
 [[element]]
 kind = "terminal"
@@ -1195,7 +1195,7 @@ id = "p7_Xm_T3_2"
 strip = "=CRN+A1-T3"
 name = "2"
 symbol = "terminal"
-at = [388.0, 176.0]
+at = [260.0, 212.0]
 
 [[element]]
 kind = "terminal"
@@ -1204,7 +1204,7 @@ id = "p7_Xm_T3_3"
 strip = "=CRN+A1-T3"
 name = "3"
 symbol = "terminal"
-at = [396.0, 176.0]
+at = [308.0, 212.0]
 
 [[element]]
 kind = "terminal"
@@ -1213,7 +1213,7 @@ id = "p7_Xm_T3_4"
 strip = "=CRN+A1-T3"
 name = "4"
 symbol = "terminal"
-at = [404.0, 176.0]
+at = [356.0, 212.0]
 
 [[element]]
 kind = "terminal"
@@ -1222,7 +1222,7 @@ id = "p7_Xm_T3_5"
 strip = "=CRN+A1-T3"
 name = "5"
 symbol = "terminal"
-at = [412.0, 176.0]
+at = [404.0, 212.0]
 
 [[element]]
 kind = "terminal"
@@ -1240,7 +1240,7 @@ id = "p7_Xm_T3_7"
 strip = "=CRN+A1-T3"
 name = "7"
 symbol = "terminal"
-at = [384.0, 176.0]
+at = [236.0, 212.0]
 
 [[element]]
 kind = "terminal"
@@ -1249,7 +1249,7 @@ id = "p7_Xm_T3_8"
 strip = "=CRN+A1-T3"
 name = "8"
 symbol = "terminal"
-at = [392.0, 176.0]
+at = [284.0, 212.0]
 
 [[element]]
 kind = "terminal"
@@ -1258,7 +1258,7 @@ id = "p7_Xm_T3_9"
 strip = "=CRN+A1-T3"
 name = "9"
 symbol = "terminal"
-at = [400.0, 176.0]
+at = [332.0, 212.0]
 
 [[element]]
 kind = "text"
@@ -1677,14 +1677,14 @@ kind = "interruption"
 page = "10"
 id = "p10_ip_CRB_LFT_CMD"
 name = "=V1CRB+A1P1-CRB_LFT_CMD"
-at = [64.0, 40.0]
+at = [136.0, 40.0]
 
 [[element]]
 kind = "interruption"
 page = "10"
 id = "p10_ip_CRB_RGT_CMD"
 name = "=V1CRB+A1P1-CRB_RGT_CMD"
-at = [100.0, 50.0]
+at = [136.0, 50.0]
 
 [[element]]
 kind = "interruption"
@@ -1698,7 +1698,7 @@ kind = "interruption"
 page = "10"
 id = "p10_ip_CRB_RGT_FST"
 name = "=V1CRB+A1P1-CRB_RGT_FST"
-at = [172.0, 40.0]
+at = [136.0, 70.0]
 
 [[element]]
 kind = "text"
@@ -1828,7 +1828,7 @@ id = "p11_XL_T7_11"
 strip = "=CRN+A1-T7"
 name = "11"
 symbol = "terminal"
-at = [220.0, 176.0]
+at = [240.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -1846,7 +1846,7 @@ id = "p11_XL_T7_2"
 strip = "=CRN+A1-T7"
 name = "2"
 symbol = "terminal"
-at = [156.0, 176.0]
+at = [60.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -1873,7 +1873,7 @@ id = "p11_XL_T7_5"
 strip = "=CRN+A1-T7"
 name = "5"
 symbol = "terminal"
-at = [172.0, 176.0]
+at = [96.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -1996,7 +1996,7 @@ kind = "feed"
 page = "12"
 id = "p12_rail_PE_dn"
 potential = "PE"
-at = [386.0, 192.0]
+at = [262.0, 228.0]
 pe = true
 down = true
 
@@ -2013,7 +2013,7 @@ kind = "feed"
 page = "12"
 id = "p12_rail_M_HST01_W2_dn"
 potential = "M_HST01_W2"
-at = [390.0, 192.0]
+at = [286.0, 228.0]
 pe = false
 down = true
 
@@ -2022,7 +2022,7 @@ kind = "feed"
 page = "12"
 id = "p12_rail_M_HST01_U1_dn"
 potential = "M_HST01_U1"
-at = [394.0, 192.0]
+at = [310.0, 228.0]
 pe = false
 down = true
 
@@ -2031,7 +2031,7 @@ kind = "feed"
 page = "12"
 id = "p12_rail_M_HST01_V2_dn"
 potential = "M_HST01_V2"
-at = [398.0, 192.0]
+at = [334.0, 228.0]
 pe = false
 down = true
 
@@ -2040,7 +2040,7 @@ kind = "feed"
 page = "12"
 id = "p12_rail_M_HST01_V1_dn"
 potential = "M_HST01_V1"
-at = [402.0, 192.0]
+at = [358.0, 228.0]
 pe = false
 down = true
 
@@ -2049,7 +2049,7 @@ kind = "feed"
 page = "12"
 id = "p12_rail_M_HST01_U2_dn"
 potential = "M_HST01_U2"
-at = [406.0, 192.0]
+at = [382.0, 228.0]
 pe = false
 down = true
 
@@ -2058,7 +2058,7 @@ kind = "feed"
 page = "12"
 id = "p12_rail_M_HST01_W1_dn"
 potential = "M_HST01_W1"
-at = [410.0, 192.0]
+at = [406.0, 228.0]
 pe = false
 down = true
 
@@ -2069,7 +2069,7 @@ id = "p12_Xm_T3_10"
 strip = "=CRN+A1-T3"
 name = "10"
 symbol = "terminal"
-at = [392.0, 176.0]
+at = [308.0, 212.0]
 
 [[element]]
 kind = "terminal"
@@ -2078,7 +2078,7 @@ id = "p12_Xm_T3_11"
 strip = "=CRN+A1-T3"
 name = "11"
 symbol = "terminal"
-at = [400.0, 176.0]
+at = [356.0, 212.0]
 
 [[element]]
 kind = "terminal"
@@ -2087,7 +2087,7 @@ id = "p12_Xm_T3_12"
 strip = "=CRN+A1-T3"
 name = "12"
 symbol = "terminal"
-at = [408.0, 176.0]
+at = [404.0, 212.0]
 
 [[element]]
 kind = "terminal"
@@ -2096,7 +2096,7 @@ id = "p12_Xm_T3_13"
 strip = "=CRN+A1-T3"
 name = "13"
 symbol = "terminal"
-at = [388.0, 176.0]
+at = [284.0, 212.0]
 
 [[element]]
 kind = "terminal"
@@ -2105,7 +2105,7 @@ id = "p12_Xm_T3_14"
 strip = "=CRN+A1-T3"
 name = "14"
 symbol = "terminal"
-at = [396.0, 176.0]
+at = [332.0, 212.0]
 
 [[element]]
 kind = "terminal"
@@ -2114,7 +2114,7 @@ id = "p12_Xm_T3_15"
 strip = "=CRN+A1-T3"
 name = "15"
 symbol = "terminal"
-at = [404.0, 176.0]
+at = [380.0, 212.0]
 
 [[element]]
 kind = "terminal"
@@ -2123,7 +2123,7 @@ id = "p12_Xm_T3_16"
 strip = "=CRN+A1-T3"
 name = "16"
 symbol = "terminal"
-at = [384.0, 176.0]
+at = [260.0, 212.0]
 
 [[element]]
 kind = "text"
@@ -2326,7 +2326,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Ku"
 symbol = "iec/coils/contactor"
-at = [60.0, 104.0]
+at = [60.0, 204.0]
 tag = "=V1HST+A1P1-Q12b2"
 
 [[element]]
@@ -2334,7 +2334,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Kd"
 symbol = "iec/coils/contactor"
-at = [132.0, 104.0]
+at = [132.0, 204.0]
 tag = "=V1HST+A1P1-Q12d"
 
 [[element]]
@@ -2342,7 +2342,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Kf"
 symbol = "iec/coils/contactor"
-at = [276.0, 104.0]
+at = [276.0, 204.0]
 tag = "=V1HST+A1P1-Q12f"
 
 [[element]]
@@ -2350,7 +2350,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Ks"
 symbol = "iec/coils/contactor"
-at = [204.0, 104.0]
+at = [204.0, 204.0]
 tag = "=V1HST+A1P1-Q12h"
 
 [[element]]
@@ -2358,7 +2358,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Kr"
 symbol = "iec/coils/relay"
-at = [348.0, 104.0]
+at = [348.0, 204.0]
 tag = "=V1HST+A1P1-K15j"
 
 [[element]]
@@ -2366,7 +2366,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Kpc"
 symbol = "iec/contacts/no"
-at = [60.0, 244.0]
+at = [60.0, 150.0]
 tag = "=V1HST+A1P1-K14e"
 
 [[element]]
@@ -2374,7 +2374,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Qa"
 symbol = "iec/contacts/no"
-at = [96.0, 244.0]
+at = [96.0, 150.0]
 tag = "=V1HST+A1P1-Q12b"
 
 [[element]]
@@ -2382,7 +2382,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Kol"
 symbol = "iec/contacts/no"
-at = [132.0, 244.0]
+at = [132.0, 150.0]
 tag = "=V1HST+A1P1-K16k"
 
 [[element]]
@@ -2390,7 +2390,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Kdn"
 symbol = "iec/contacts/nc"
-at = [168.0, 244.0]
+at = [168.0, 150.0]
 tag = "=V1HST+A1P1-Q12d"
 
 [[element]]
@@ -2398,7 +2398,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Kun"
 symbol = "iec/contacts/nc"
-at = [204.0, 244.0]
+at = [204.0, 150.0]
 tag = "=V1HST+A1P1-Q12b2"
 
 [[element]]
@@ -2406,7 +2406,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Kua"
 symbol = "iec/contacts/no"
-at = [240.0, 244.0]
+at = [240.0, 150.0]
 tag = "=V1HST+A1P1-Q12b2"
 
 [[element]]
@@ -2414,7 +2414,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Kda"
 symbol = "iec/contacts/no"
-at = [276.0, 244.0]
+at = [276.0, 150.0]
 tag = "=V1HST+A1P1-Q12d"
 
 [[element]]
@@ -2422,7 +2422,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Kra"
 symbol = "iec/contacts/no"
-at = [312.0, 244.0]
+at = [312.0, 150.0]
 tag = "=V1HST+A1P1-K15j"
 
 [[element]]
@@ -2430,7 +2430,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Krn"
 symbol = "iec/contacts/nc"
-at = [348.0, 244.0]
+at = [348.0, 150.0]
 tag = "=V1HST+A1P1-K15j"
 
 [[element]]
@@ -2438,7 +2438,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Kfn"
 symbol = "iec/contacts/nc"
-at = [384.0, 244.0]
+at = [384.0, 150.0]
 tag = "=V1HST+A1P1-Q12f"
 
 [[element]]
@@ -2446,7 +2446,7 @@ kind = "symbol"
 page = "15"
 id = "p15_Ksn"
 symbol = "iec/contacts/nc"
-at = [24.0, 244.0]
+at = [24.0, 150.0]
 tag = "=V1HST+A1P1-Q12h"
 
 [[element]]
@@ -2462,14 +2462,14 @@ kind = "interruption"
 page = "15"
 id = "p15_ip_HST_UP_CMD"
 name = "=V1HST+A1P1-HST_UP_CMD"
-at = [64.0, 40.0]
+at = [136.0, 40.0]
 
 [[element]]
 kind = "interruption"
 page = "15"
 id = "p15_ip_HST_DWN_CMD"
 name = "=V1HST+A1P1-HST_DWN_CMD"
-at = [100.0, 50.0]
+at = [136.0, 50.0]
 
 [[element]]
 kind = "interruption"
@@ -2483,7 +2483,7 @@ kind = "interruption"
 page = "15"
 id = "p15_ip_HST_UP_FST"
 name = "=V1HST+A1P1-HST_UP_FST"
-at = [172.0, 40.0]
+at = [136.0, 70.0]
 
 [[element]]
 kind = "text"
@@ -2773,7 +2773,7 @@ kind = "feed"
 page = "17"
 id = "p17_rail_M_TRV02_V1_dn"
 potential = "M_TRV02_V1"
-at = [34.0, 248.0]
+at = [50.0, 248.0]
 pe = false
 down = true
 
@@ -2782,7 +2782,7 @@ kind = "feed"
 page = "17"
 id = "p17_rail_M_TRV01_W1_dn"
 potential = "M_TRV01_W1"
-at = [42.0, 248.0]
+at = [74.0, 248.0]
 pe = false
 down = true
 
@@ -2791,7 +2791,7 @@ kind = "feed"
 page = "17"
 id = "p17_rail_M_TRV02_W1_dn"
 potential = "M_TRV02_W1"
-at = [50.0, 248.0]
+at = [98.0, 248.0]
 pe = false
 down = true
 
@@ -2800,7 +2800,7 @@ kind = "feed"
 page = "17"
 id = "p17_rail_M_TRV01_W2_dn"
 potential = "M_TRV01_W2"
-at = [58.0, 248.0]
+at = [122.0, 248.0]
 pe = false
 down = true
 
@@ -2833,7 +2833,7 @@ kind = "feed"
 page = "17"
 id = "p17_rail_M_TRV02_W2_dn"
 potential = "M_TRV02_W2"
-at = [66.0, 248.0]
+at = [146.0, 248.0]
 pe = false
 down = true
 
@@ -2842,7 +2842,7 @@ kind = "feed"
 page = "17"
 id = "p17_rail_M_TRV01_V2_dn"
 potential = "M_TRV01_V2"
-at = [74.0, 248.0]
+at = [170.0, 248.0]
 pe = false
 down = true
 
@@ -2851,7 +2851,7 @@ kind = "feed"
 page = "17"
 id = "p17_rail_M_TRV02_V2_dn"
 potential = "M_TRV02_V2"
-at = [82.0, 248.0]
+at = [194.0, 248.0]
 pe = false
 down = true
 
@@ -2860,7 +2860,7 @@ kind = "feed"
 page = "17"
 id = "p17_rail_M_TRV01_U2_dn"
 potential = "M_TRV01_U2"
-at = [90.0, 248.0]
+at = [218.0, 248.0]
 pe = false
 down = true
 
@@ -2869,7 +2869,7 @@ kind = "feed"
 page = "17"
 id = "p17_rail_M_TRV02_U2_dn"
 potential = "M_TRV02_U2"
-at = [98.0, 248.0]
+at = [242.0, 248.0]
 pe = false
 down = true
 
@@ -2878,7 +2878,7 @@ kind = "feed"
 page = "17"
 id = "p17_rail_BRK_TRV01_2_dn"
 potential = "BRK_TRV01_2"
-at = [390.0, 192.0]
+at = [262.0, 228.0]
 pe = false
 down = true
 
@@ -2887,7 +2887,7 @@ kind = "feed"
 page = "17"
 id = "p17_rail_PE_dn"
 potential = "PE"
-at = [386.0, 192.0]
+at = [238.0, 228.0]
 pe = true
 down = true
 
@@ -2904,7 +2904,7 @@ kind = "feed"
 page = "17"
 id = "p17_rail_BRK_TRV02_2_dn"
 potential = "BRK_TRV02_2"
-at = [398.0, 192.0]
+at = [310.0, 228.0]
 pe = false
 down = true
 
@@ -2913,7 +2913,7 @@ kind = "feed"
 page = "17"
 id = "p17_rail_BRK_TRV01_1_dn"
 potential = "BRK_TRV01_1"
-at = [402.0, 192.0]
+at = [334.0, 228.0]
 pe = false
 down = true
 
@@ -2922,7 +2922,7 @@ kind = "feed"
 page = "17"
 id = "p17_rail_M_TRV01_U1_dn"
 potential = "M_TRV01_U1"
-at = [406.0, 192.0]
+at = [358.0, 228.0]
 pe = false
 down = true
 
@@ -2931,7 +2931,7 @@ kind = "feed"
 page = "17"
 id = "p17_rail_BRK_TRV02_1_dn"
 potential = "BRK_TRV02_1"
-at = [410.0, 192.0]
+at = [382.0, 228.0]
 pe = false
 down = true
 
@@ -2940,7 +2940,7 @@ kind = "feed"
 page = "17"
 id = "p17_rail_M_TRV02_U1_dn"
 potential = "M_TRV02_U1"
-at = [414.0, 192.0]
+at = [406.0, 228.0]
 pe = false
 down = true
 
@@ -2951,7 +2951,7 @@ id = "p17_Xm_T2_1"
 strip = "=CRN+A1-T2"
 name = "1"
 symbol = "terminal"
-at = [404.0, 176.0]
+at = [356.0, 212.0]
 
 [[element]]
 kind = "terminal"
@@ -2960,7 +2960,7 @@ id = "p17_Xm_T2_10"
 strip = "=CRN+A1-T2"
 name = "10"
 symbol = "terminal"
-at = [80.0, 232.0]
+at = [192.0, 232.0]
 
 [[element]]
 kind = "terminal"
@@ -2969,7 +2969,7 @@ id = "p17_Xm_T2_11"
 strip = "=CRN+A1-T2"
 name = "11"
 symbol = "terminal"
-at = [88.0, 232.0]
+at = [216.0, 232.0]
 
 [[element]]
 kind = "terminal"
@@ -2978,7 +2978,7 @@ id = "p17_Xm_T2_12"
 strip = "=CRN+A1-T2"
 name = "12"
 symbol = "terminal"
-at = [96.0, 232.0]
+at = [240.0, 232.0]
 
 [[element]]
 kind = "terminal"
@@ -2987,7 +2987,7 @@ id = "p17_Xm_T2_13"
 strip = "=CRN+A1-T2"
 name = "13"
 symbol = "terminal"
-at = [384.0, 176.0]
+at = [236.0, 212.0]
 
 [[element]]
 kind = "terminal"
@@ -2996,7 +2996,7 @@ id = "p17_Xm_T2_14"
 strip = "=CRN+A1-T2"
 name = "14"
 symbol = "terminal"
-at = [392.0, 176.0]
+at = [284.0, 212.0]
 
 [[element]]
 kind = "terminal"
@@ -3005,7 +3005,7 @@ id = "p17_Xm_T2_15"
 strip = "=CRN+A1-T2"
 name = "15"
 symbol = "terminal"
-at = [400.0, 176.0]
+at = [332.0, 212.0]
 
 [[element]]
 kind = "terminal"
@@ -3014,7 +3014,7 @@ id = "p17_Xm_T2_16"
 strip = "=CRN+A1-T2"
 name = "16"
 symbol = "terminal"
-at = [408.0, 176.0]
+at = [380.0, 212.0]
 
 [[element]]
 kind = "terminal"
@@ -3023,7 +3023,7 @@ id = "p17_Xm_T2_17"
 strip = "=CRN+A1-T2"
 name = "17"
 symbol = "terminal"
-at = [388.0, 176.0]
+at = [260.0, 212.0]
 
 [[element]]
 kind = "terminal"
@@ -3032,7 +3032,7 @@ id = "p17_Xm_T2_18"
 strip = "=CRN+A1-T2"
 name = "18"
 symbol = "terminal"
-at = [396.0, 176.0]
+at = [308.0, 212.0]
 
 [[element]]
 kind = "terminal"
@@ -3041,7 +3041,7 @@ id = "p17_Xm_T2_2"
 strip = "=CRN+A1-T2"
 name = "2"
 symbol = "terminal"
-at = [412.0, 176.0]
+at = [404.0, 212.0]
 
 [[element]]
 kind = "terminal"
@@ -3059,7 +3059,7 @@ id = "p17_Xm_T2_4"
 strip = "=CRN+A1-T2"
 name = "4"
 symbol = "terminal"
-at = [32.0, 232.0]
+at = [48.0, 232.0]
 
 [[element]]
 kind = "terminal"
@@ -3068,7 +3068,7 @@ id = "p17_Xm_T2_5"
 strip = "=CRN+A1-T2"
 name = "5"
 symbol = "terminal"
-at = [40.0, 232.0]
+at = [72.0, 232.0]
 
 [[element]]
 kind = "terminal"
@@ -3077,7 +3077,7 @@ id = "p17_Xm_T2_6"
 strip = "=CRN+A1-T2"
 name = "6"
 symbol = "terminal"
-at = [48.0, 232.0]
+at = [96.0, 232.0]
 
 [[element]]
 kind = "terminal"
@@ -3086,7 +3086,7 @@ id = "p17_Xm_T2_7"
 strip = "=CRN+A1-T2"
 name = "7"
 symbol = "terminal"
-at = [56.0, 232.0]
+at = [120.0, 232.0]
 
 [[element]]
 kind = "terminal"
@@ -3095,7 +3095,7 @@ id = "p17_Xm_T2_8"
 strip = "=CRN+A1-T2"
 name = "8"
 symbol = "terminal"
-at = [64.0, 232.0]
+at = [144.0, 232.0]
 
 [[element]]
 kind = "terminal"
@@ -3104,7 +3104,7 @@ id = "p17_Xm_T2_9"
 strip = "=CRN+A1-T2"
 name = "9"
 symbol = "terminal"
-at = [72.0, 232.0]
+at = [168.0, 232.0]
 
 [[element]]
 kind = "text"
@@ -3671,14 +3671,14 @@ kind = "interruption"
 page = "21"
 id = "p21_ip_TRV_FWD_CMD"
 name = "=WTRV+A1P1-TRV_FWD_CMD"
-at = [64.0, 40.0]
+at = [136.0, 40.0]
 
 [[element]]
 kind = "interruption"
 page = "21"
 id = "p21_ip_TRV_BWD_CMD"
 name = "=WTRV+A1P1-TRV_BWD_CMD"
-at = [100.0, 50.0]
+at = [136.0, 50.0]
 
 [[element]]
 kind = "interruption"
@@ -3692,7 +3692,7 @@ kind = "interruption"
 page = "21"
 id = "p21_ip_TRV_BWD_FST"
 name = "=WTRV+A1P1-TRV_BWD_FST"
-at = [172.0, 40.0]
+at = [136.0, 70.0]
 
 [[element]]
 kind = "text"
@@ -3827,7 +3827,7 @@ id = "p22_XL_T7_22"
 strip = "=CRN+A1-T7"
 name = "22"
 symbol = "terminal"
-at = [140.0, 176.0]
+at = [60.0, 176.0]
 
 [[element]]
 kind = "terminal"
@@ -3908,7 +3908,7 @@ id = "p22_XL_T7_31"
 strip = "=CRN+A1-T7"
 name = "31"
 symbol = "terminal"
-at = [220.0, 176.0]
+at = [240.0, 176.0]
 
 [[element]]
 kind = "terminal"

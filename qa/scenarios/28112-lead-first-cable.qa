@@ -22,6 +22,8 @@ check_layout
 click_text "=A1-W1"
 wait 15
 shot 03b-w1
+click_text "Green and yellow" Button
+wait 15
 click_text "Next"
 wait 20
 shot 04-done
