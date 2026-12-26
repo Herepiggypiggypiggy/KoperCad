@@ -1,6 +1,7 @@
 @title The Table and Plate buttons tick the lesson step that waits for the table (PC2-51)
 # Written from walk 29300, then edited by hand: step 13 uses the mouse instead of Ctrl+T.
 @area Learn
+@auto_next
 key ctrl+k
 wait 4
 text "Lay out the mounting plate"
