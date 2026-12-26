@@ -458,6 +458,8 @@ fn connect_supply(
             }
         }
     }
+    let pages: Vec<novo_core::PageId> = motions.iter().map(|m| m.0).collect();
+    super::restart::add(&mut kit, main, &pages)?;
     novo_numbering::number_new_wires(tx)?;
     Ok(())
 }

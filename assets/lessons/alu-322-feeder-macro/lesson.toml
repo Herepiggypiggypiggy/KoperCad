@@ -64,12 +64,12 @@ text_nl = """
 Geef het een naam die zegt wat het is. Het bestand komt in je eigen profiel, een bestand per macro. De voedingssymbolen blijven achter: die horen bij het project.
 """
 how = [
-  "Right-click one of the selected devices and choose the row that saves them as a macro (or press {key:view.command_palette}, type **save as macro** and press Enter).",
-  "Replace the suggested name with **feeder-dol** (select it first with Ctrl+A) and press Enter.",
+  "Right-click one of the selected devices open More and choose the row that saves them as a macro (or press {key:view.command_palette}, type **save as macro** and press Enter).",
+  "The box suggests the name of the clicked device. Select it with Ctrl+A, type **feeder-dol** and press Enter.",
 ]
 how_nl = [
-  "Klik met de rechtermuisknop op een van de gekozen apparaten en kies de rij die ze als macro bewaart (of druk op {key:view.command_palette}, typ **save as macro** en druk op Enter).",
-  "Vervang de voorgestelde naam door **feeder-dol** (selecteer hem eerst met Ctrl+A) en druk op Enter.",
+  "Klik met de rechtermuisknop op een van de gekozen apparaten open More en kies de rij die ze als macro bewaart (of druk op {key:view.command_palette}, typ **save as macro** en druk op Enter).",
+  "Het vak stelt de naam van het aangeklikte apparaat voor. Selecteer die met Ctrl+A, typ **feeder-dol** en druk op Enter.",
 ]
 point = { ui = "palette.button" }
 expect = { command = "macro.save" }
@@ -168,8 +168,8 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can save a proven feeder once, place it in any section and see which tags it took. The macro stays in your library for the next project.
+You can save a proven feeder once, place it in any section and see which tags it took. The macro stays in your library for the next project. The placed starter has no supply yet: wiring it up is the next job.
 """
 text_nl = """
-Je kunt een bewezen groep eenmaal bewaren, hem in elke sectie plaatsen en zien welke tags hij nam. De macro blijft in je bibliotheek voor het volgende project.
+Je kunt een bewezen groep eenmaal bewaren, hem in elke sectie plaatsen en zien welke tags hij nam. De macro blijft in je bibliotheek voor het volgende project. De geplaatste starter heeft nog geen voeding: die aansluiten is de volgende klus.
 """
