@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use novo_core::{
     DeviceTag, Document, Endpoint, Pin, Placement, Point, PotentialKind, SymbolId, SymbolRole, Tx,
 };
-use novo_sim::explain::{HandKind, OpenWhy, Verdict, explain_coil, explain_symbol};
+use novo_sim::explain::{HandKind, OpenWhy, Verdict, answer_symbol, explain_coil, explain_symbol};
 use novo_sim::{PoleState, Settled, rest_state, settle};
 
 fn put(tx: &mut Tx<'_>, page: novo_core::PageId, key: &str, y: f64, role: SymbolRole) -> SymbolId {
@@ -194,6 +194,32 @@ fn stop_breaks_the_latch_and_the_break_is_the_stop_button() {
     let b: Vec<_> = route.breaks().collect();
     assert_eq!(b[0].pole.symbol, l.s0);
     assert_eq!(b[0].why, Some(OpenWhy::Hand(HandKind::Pushbutton)));
+    // A stop button is closed unless pressed: holding it can never close it (PC2-224).
+    let lines = |lines: Vec<novo_sim::explain::Line>| {
+        lines
+            .into_iter()
+            .map(|l| l.text)
+            .collect::<Vec<_>>()
+            .join("\n")
+    };
+    let tag = |id: SymbolId| {
+        if id == l.s0 {
+            "-S0".to_owned()
+        } else {
+            "-S1".to_owned()
+        }
+    };
+    let about_path = lines(why.pins[0].explanation.lines(project, &tag));
+    let about_button =
+        lines(answer_symbol(project, &netlist, &off, &BTreeSet::new(), l.s0, &tag).lines);
+    for text in [about_path, about_button] {
+        let stop = text
+            .lines()
+            .find(|l| l.starts_with("-S0 is a"))
+            .expect(&text);
+        assert!(stop.contains("closed unless pressed"), "{text}");
+        assert!(!stop.contains("Hold it"), "{text}");
+    }
 }
 
 /// Reversing starter control: forward K1 and reverse K2 coils, each behind the

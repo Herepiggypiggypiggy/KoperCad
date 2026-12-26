@@ -358,7 +358,7 @@ pub fn build_crane_template_sized(
 }
 
 /// The mains into the crane and the connections between its pages: the transformer on two
-/// phases, the main switch on all three, and behind the main contactor the motion pages. Their
+/// phases behind the main switch, the main switch on all three, and behind the main contactor the motion pages. Their
 /// control is fed through the main contactor's contact, so the emergency stop takes it too.
 fn connect_supply(
     tx: &mut Tx<'_>,
@@ -370,14 +370,16 @@ fn connect_supply(
     const RETURN: &str = "CRANE-0V";
     const RELEASED: &str = "CRANE-48V-MAIN";
     const BEHIND: [&str; 3] = ["CRANE-L1", "CRANE-L2", "CRANE-L3"];
+    const SWITCHED: [&str; 2] = ["CRANE-SW-L1", "CRANE-SW-L3"];
     let mains = Mains::add(tx)?;
     let mut kit = Kit::new(tx, supply);
     let mut sheet = Sheet {
         kit: &mut kit,
         page: supply,
     };
-    sheet.phase(&mains, 0, "", "fuse_2p", "1")?;
-    sheet.phase(&mains, 1, "", "fuse_2p", "3")?;
+    // Behind the main switch: with the switch off the control circuit is dead.
+    sheet.bring_down(SWITCHED[0], "", "fuse_2p", "1")?;
+    sheet.bring_down(SWITCHED[1], "", "fuse_2p", "3")?;
     sheet.take_down(RETURN, "", "transformer_1ph_coil", "L-")?;
     sheet.take_down(CONTROL, "", "mcb_1p", "2")?;
 
@@ -389,6 +391,10 @@ fn connect_supply(
     for (i, (up, down)) in [("1", "2"), ("3", "4"), ("5", "6")].into_iter().enumerate() {
         sheet.phase(&mains, i, "", "main_switch_3p", up)?;
         sheet.take_down(BEHIND[i], "", "main_3p", down)?;
+    }
+    // The transformer's two phases, tapped on the outer poles so the taps clear the other wires.
+    for (name, pin, aside) in [(SWITCHED[0], "2", -8.0), (SWITCHED[1], "6", 8.0)] {
+        sheet.take_aside(name, "", "main_switch_3p", pin, aside)?;
     }
     sheet.bring_down(CONTROL, "", "mcb_1p", "1")?;
     sheet.take_down(RETURN, "", "coils/contactor", "A2")?;

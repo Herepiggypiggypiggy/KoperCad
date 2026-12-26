@@ -39,6 +39,7 @@ pub mod program;
 pub mod protection;
 mod pull_in;
 pub mod recorder;
+pub mod recorder_measure;
 pub mod scenario;
 pub mod study;
 pub mod timing;
@@ -249,12 +250,17 @@ fn converter_gates(project: &Project, netlist: &Netlist) -> Vec<Gate> {
             continue;
         };
         let b = &def.behavior;
-        if !matches!(b.kind.as_str(), "converter" | "transformer")
-            || b.params.get("carries").and_then(|v| v.as_bool()) == Some(true)
+        // A brake rectifier module is a plain box to the drawing, but a converter here: a
+        // drawing names its DC side as a supply, which must die with its AC feed.
+        let ports = if symbol.symbol.0.contains("/modules/brake_rectifier") {
+            vec![vec!["AC1", "AC2"], vec!["DC1", "DC2"]]
+        } else if matches!(b.kind.as_str(), "converter" | "transformer")
+            && b.params.get("carries").and_then(|v| v.as_bool()) != Some(true)
         {
+            b.ports()
+        } else {
             continue;
-        }
-        let ports = b.ports();
+        };
         let [input, output] = &ports[..] else {
             continue;
         };
