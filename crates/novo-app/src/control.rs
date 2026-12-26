@@ -396,6 +396,17 @@ struct Control {
     /// When the egui pass of this frame began, and how long the last one took.
     pass_start: Option<std::time::Instant>,
     last_pass: Option<f64>,
+    /// The display scale the zoom factor was last set for.
+    scaled_for: Option<f32>,
+}
+
+/// The zoom factor that gives one pixel per point on a display of scale `native`.
+fn unit_zoom(native: f32) -> f32 {
+    if native.is_finite() && native > 0.0 {
+        1.0 / native
+    } else {
+        1.0
+    }
 }
 
 impl Control {
@@ -415,6 +426,15 @@ impl egui::Plugin for Control {
     fn input_hook(&mut self, ctx: &Context, input: &mut RawInput) {
         self.frame += 1;
         self.pass_start = Some(std::time::Instant::now());
+        // Test pictures have the size the scenario asks for on any screen: draw at
+        // one pixel per point, whatever scaling the display is set to. Applied once
+        // per display scale, so a scenario can still zoom the interface itself.
+        if let Some(native) = ctx.native_pixels_per_point()
+            && self.scaled_for != Some(native)
+        {
+            self.scaled_for = Some(native);
+            ctx.set_zoom_factor(unit_zoom(native));
+        }
         self.ppp = ctx.pixels_per_point();
         let r = input.screen_rect.unwrap_or(ctx.content_rect());
         self.size = [r.width(), r.height()];
@@ -1152,6 +1172,26 @@ fn tree_json(update: &accesskit::TreeUpdate) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_pictures_are_drawn_at_one_pixel_per_point() {
+        let ctx = Context::default();
+        let mut control = Control::default();
+        let mut input = RawInput::default();
+        input
+            .viewports
+            .entry(input.viewport_id)
+            .or_default()
+            .native_pixels_per_point = Some(1.5);
+        for _ in 0..3 {
+            let mut next = input.clone();
+            ctx.run_ui(next.clone(), |_| {}).textures_delta.clear();
+            egui::Plugin::input_hook(&mut control, &ctx, &mut next);
+        }
+        ctx.run_ui(input, |_| {}).textures_delta.clear();
+        assert!((ctx.pixels_per_point() - 1.0).abs() < 0.001);
+        assert_eq!(unit_zoom(0.0), 1.0);
+    }
 
     #[test]
     fn chords_parse_with_modifiers() {
