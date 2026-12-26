@@ -470,7 +470,7 @@ pub(super) fn estop_page(
         (264.0, 112.0),
         s.tag("S61"),
     );
-    let (e1, e2) = released_latch(s, page, pins, ("K63", "S61"), RESET_24V, (40.0, 184.0));
+    let (e1, e2) = released_latch(s, page, pins, ("K63", "S61"), RESET_24V, (40.0, 176.0));
     let ready = s.junction(page, (264.0, 84.0));
     w(s, &format!("{c2}:24"), &ready, &[]);
     let go = s.supply(page, RESET_24V, (240.0, 76.0), true);
@@ -502,9 +502,9 @@ pub(super) fn estop_page(
     if let Some(release) = release {
         // One contact of the release gives every motor's supply.
         let (r1, r2) = pins.no(release);
-        let fr = s.supply(page, RUN_24V, (312.0, 184.0), false);
-        let rel = s.sym(page, "iec/contacts/no", (312.0, 216.0), s.tag(release));
-        let out = s.supply(page, RELEASED_24V, (312.0, 256.0), true);
+        let fr = s.supply(page, RUN_24V, (312.0, 168.0), false);
+        let rel = s.sym(page, "iec/contacts/no", (312.0, 192.0), s.tag(release));
+        let out = s.supply(page, RELEASED_24V, (312.0, 228.0), true);
         w(s, &format!("{fr}:1"), &format!("{rel}:{r1}"), &[]);
         w(s, &format!("{rel}:{r2}"), &format!("{out}:1"), &[]);
         source = RELEASED_24V;
@@ -520,28 +520,39 @@ pub(super) fn estop_page(
         from = format!("{q}:{q2}");
         y += 20.0;
     }
-    let (e1, e2) = released_latch(s, page, pins, ("K64", "S61"), GUARDS_24V, (120.0, 184.0));
+    let (e1, e2) = released_latch(s, page, pins, ("K64", "S61"), GUARDS_24V, (120.0, 176.0));
     let guards = s.junction(page, (344.0, y));
     w(s, &from, &guards, &[]);
     let go = s.supply(page, GUARDS_24V, (320.0, y), true);
     w(s, &guards, &format!("{go}:1"), &[]);
+    // Four protections reach far down the sheet, so the latch below them is drawn closer.
+    let [d_src, d_armed, d_top, d_start, d_bottom, d_coil, d_zero] = if motors.len() > 3 {
+        [12.0, 24.0, 44.0, 52.0, 76.0, 88.0, 108.0]
+    } else {
+        [20.0, 40.0, 60.0, 68.0, 92.0, 108.0, 132.0]
+    };
     // Fed by the motor protections alone, so it is in before Start brings the supply below.
-    let src = s.supply(page, source, (344.0, y + 20.0), false);
-    let armed = s.sym(page, "iec/contacts/no", (344.0, y + 40.0), s.tag("K64"));
+    let src = s.supply(page, source, (344.0, y + d_src), false);
+    let armed = s.sym(page, "iec/contacts/no", (344.0, y + d_armed), s.tag("K64"));
     w(s, &format!("{src}:1"), &format!("{armed}:{e1}"), &[]);
-    let top = s.junction(page, (344.0, y + 60.0));
+    let top = s.junction(page, (344.0, y + d_top));
     w(s, &format!("{armed}:{e2}"), &top, &[]);
     let (s1, s2) = pins.no("S61");
-    let start = s.sym(page, "iec/contacts/no", (344.0, y + 68.0), s.tag("S61"));
+    let start = s.sym(page, "iec/contacts/no", (344.0, y + d_start), s.tag("S61"));
     let (h1, h2) = pins.no("K66");
-    let hold = s.sym(page, "iec/contacts/no", (368.0, y + 68.0), s.tag("K66"));
-    let bottom = s.junction(page, (344.0, y + 92.0));
-    let coil = s.sym(page, "iec/coils/relay", (344.0, y + 108.0), s.tag("K66"));
-    let z = s.feed_dir(page, "0V", (344.0, y + 132.0), false, true);
+    let hold = s.sym(page, "iec/contacts/no", (368.0, y + d_start), s.tag("K66"));
+    let bottom = s.junction(page, (344.0, y + d_bottom));
+    let coil = s.sym(page, "iec/coils/relay", (344.0, y + d_coil), s.tag("K66"));
+    let z = s.feed_dir(page, "0V", (344.0, y + d_zero), false, true);
     w(s, &top, &format!("{start}:{s1}"), &[]);
-    w(s, &top, &format!("{hold}:{h1}"), &[(368.0, y + 60.0)]);
+    w(s, &top, &format!("{hold}:{h1}"), &[(368.0, y + d_top)]);
     w(s, &format!("{start}:{s2}"), &bottom, &[]);
-    w(s, &format!("{hold}:{h2}"), &bottom, &[(368.0, y + 92.0)]);
+    w(
+        s,
+        &format!("{hold}:{h2}"),
+        &bottom,
+        &[(368.0, y + d_bottom)],
+    );
     w(s, &bottom, &format!("{coil}:A1"), &[]);
     w(s, &format!("{coil}:A2"), &format!("{z}:1"), &[]);
     let (p1, p2) = pins.no("K66");
