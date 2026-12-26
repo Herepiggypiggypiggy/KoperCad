@@ -90,11 +90,35 @@
       }
     },
     {
+      "t": 2.6,
+      "do": "operate",
+      "device": "-S11",
+      "operated": true,
+      "note": "upper end limit reached while hoist up is still commanded"
+    },
+    {
+      "t": 2.8,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "-K11",
+        "on": false
+      },
+      "note": "the upper limit stops hoisting up, also at the slow step"
+    },
+    {
       "t": 3.0,
       "do": "operate",
       "device": "-A1",
       "pin": "1",
       "operated": false
+    },
+    {
+      "t": 3.25,
+      "do": "operate",
+      "device": "-S11",
+      "operated": false,
+      "note": "upper limit free again"
     },
     {
       "t": 3.5,

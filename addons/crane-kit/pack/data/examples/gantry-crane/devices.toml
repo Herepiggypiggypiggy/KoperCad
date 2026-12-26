@@ -486,7 +486,7 @@ mounting_site = "plate"
 
 [[device]]
 tag = "=GNT+CAB-S11"
-description = "Hoist upper limit (drops the fast step)"
+description = "Hoist upper limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 
@@ -495,7 +495,7 @@ mounting_site = "plate"
 
 [[device]]
 tag = "=GNT+CAB-S12"
-description = "Hoist lower limit (drops the fast step)"
+description = "Hoist lower limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 
@@ -528,13 +528,13 @@ article = "RELAY-2CO-48VAC"
 
 [[device]]
 tag = "=GNT+FLD-S21"
-description = "Long travel forward end limit (drops the fast step)"
+description = "Long travel forward end limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 
 [[device]]
 tag = "=GNT+FLD-S22"
-description = "Long travel back end limit (drops the fast step)"
+description = "Long travel back end limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 
@@ -546,13 +546,13 @@ article = "RELAY-2CO-48VAC"
 
 [[device]]
 tag = "=GNT+FLD-S23"
-description = "Trolley forward end limit (drops the fast step)"
+description = "Trolley forward end limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 
 [[device]]
 tag = "=GNT+FLD-S24"
-description = "Trolley back end limit (drops the fast step)"
+description = "Trolley back end limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 
