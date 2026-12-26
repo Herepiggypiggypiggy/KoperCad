@@ -209,6 +209,28 @@ fn a_long_run_takes_a_thicker_cable_and_too_long_is_refused() {
 }
 
 #[test]
+
+fn the_budget_check_agrees_with_the_supply_the_generator_chose() {
+    let mut st = with_nodes();
+    st.groups
+        .push(at("Infeed", group("Gate", SignalKind::DqRelay, 40)));
+    st.groups.push(group("Valve", SignalKind::DqValve, 24));
+    let plan = st.plan().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &st.build_spec().unwrap()).unwrap();
+    let library = novo_symbols::Library::shared(novo_symbols::Pack::Iec);
+    let rows = novo_plc::PlcIndex::build(doc.project(), library).io_rows(doc.project());
+    let budget = novo_plc::budget::budget(&rows, 25.0);
+    assert!(
+        (budget.total_a - plan.load_a).abs() < 0.05,
+        "check {} A, generator {} A",
+        budget.total_a,
+        plan.load_a
+    );
+    assert!(budget.branches.iter().all(|b| b.breaker_a.is_some()));
+}
+
+#[test]
 fn every_channel_of_a_station_with_remote_nodes_has_its_own_address() {
     let spec = with_nodes().build_spec().unwrap();
     let mut doc = Document::default();
@@ -222,4 +244,78 @@ fn every_channel_of_a_station_with_remote_nodes_has_its_own_address() {
         assert!(seen.insert(address.clone()), "{address} twice");
     }
     assert!(rows.iter().any(|r| !r.station.is_empty()));
+}
+
+#[test]
+fn every_bus_hop_names_both_ends_and_the_signal_lamps_are_on_the_door() {
+    let mut st = with_nodes();
+    st.groups.push(group("Run lamp", SignalKind::DqLamp, 2));
+    let spec = st.build_spec().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let project = doc.project();
+    let hops: Vec<_> = novo_cables::screen::overview(project)
+        .into_iter()
+        .filter(|c| c.tag.contains("-W2"))
+        .map(|c| (c.from, c.to))
+        .collect();
+    assert_eq!(hops.len(), 2);
+    assert!(
+        hops.iter()
+            .all(|(from, to)| !from.is_empty() && !to.is_empty()),
+        "{hops:?}"
+    );
+    let lamps: Vec<_> = project
+        .devices()
+        .filter(|d| d.tag.to_string().contains("-H"))
+        .collect();
+    assert_eq!(lamps.len(), 2);
+    for lamp in lamps {
+        assert!(
+            matches!(
+                lamp.properties.get("mounting_site"),
+                Some(novo_core::Value::Text(t)) if t == "door"
+            ),
+            "{}",
+            lamp.tag
+        );
+    }
+}
+
+#[test]
+fn sensors_and_valves_are_in_the_field_on_their_own_cables() {
+    let st = PlcStation {
+        groups: vec![
+            group("Gate", SignalKind::DiNo, 2),
+            group("Valve", SignalKind::DqValve, 1),
+            group("Level", SignalKind::AiTransmitter, 1),
+            group("Run lamp", SignalKind::DqLamp, 1),
+        ],
+        ..PlcStation::default()
+    };
+    let spec = st.build_spec().unwrap();
+    assert_eq!(validate(&spec), vec![]);
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let project = doc.project();
+    let field: Vec<String> = project
+        .devices()
+        .map(|d| d.tag.to_string())
+        .filter(|t| t.contains("+FLD"))
+        .collect();
+    assert_eq!(field.len(), 4, "{field:?}");
+    let cables: Vec<_> = novo_cables::screen::overview(project)
+        .into_iter()
+        .filter(|c| c.tag.contains("-W3"))
+        .collect();
+    assert_eq!(cables.len(), 4);
+    for c in &cables {
+        assert_eq!(c.used, 2, "{}", c.tag);
+        assert_eq!(
+            (c.from.as_str(), c.to.as_str()),
+            ("+CAB", "+FLD"),
+            "{}",
+            c.tag
+        );
+    }
 }

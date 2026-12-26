@@ -54,10 +54,10 @@ id = "open-assign"
 title = "Ask for part proposals"
 title_nl = "Vraag om onderdeelvoorstellen"
 text = """
-Assign parts compares each device's kind and description with the catalog and proposes parts. It ticks only the ones marked Certain.
+Assign parts compares each device's kind and description with the catalog and proposes parts. It ticks the ones it is sure of.
 """
 text_nl = """
-Onderdelen toewijzen vergelijkt soort en omschrijving van elk apparaat met de catalogus en stelt onderdelen voor. Het vinkt alleen aan wat Certain is.
+Onderdelen toewijzen vergelijkt soort en omschrijving van elk apparaat met de catalogus en stelt onderdelen voor. Het vinkt aan waar het zeker van is.
 """
 how = [
   "Press {key:view.command_palette}, type **assign parts** and press Enter.",
@@ -74,7 +74,7 @@ id = "assign"
 title = "Assign the certain parts"
 title_nl = "Wijs de zekere onderdelen toe"
 text = """
-Each row is a device with its proposed part, marked Certain or Likely. Only Certain rows are ticked, here the two motors. One press assigns them, as one step you can undo.
+Each row is a device with its proposed part, marked Certain or Likely. Here only the two motors are ticked; an unticked row is yours to check, even one marked Certain. One press assigns them, as one step you can undo.
 """
 text_nl = """
 Elke rij is een apparaat met zijn voorgestelde onderdeel, gemarkeerd Certain of Likely. Alleen Certain-rijen zijn aangevinkt, hier de twee motoren. Eén druk wijst ze toe, als één stap die je kunt terugdraaien.

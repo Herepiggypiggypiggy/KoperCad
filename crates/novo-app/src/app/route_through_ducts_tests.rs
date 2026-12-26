@@ -57,6 +57,10 @@ fn every_routed_wire_stays_in_the_ducts_between_its_two_terminals() {
         })
         .collect();
     for (id, r) in &routed.routes {
+        // A wire to the door ends at the door's wiring opening, not on a device of the plate.
+        if routed.surface_legs.contains_key(id) {
+            continue;
+        }
         assert_eq!(r.kind, Kind::Ducted, "wire {id} has no duct path");
         let pts = &r.points;
         assert!(pts.len() >= 2, "wire {id}");

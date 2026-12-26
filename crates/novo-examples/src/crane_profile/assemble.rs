@@ -75,6 +75,8 @@ pub struct CraneProject {
     pub cables: Vec<CableEntry>,
     /// Things the engineer must look at (missing motor data, designs flagged to check).
     pub problems: Vec<String>,
+    /// The commissioning checklist as Markdown; empty when the kit's checklist module is off.
+    pub checklist: String,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -236,7 +238,16 @@ fn design(
                     for item in decision.to_check() {
                         problems.push(format!(
                             "crane {n} {motion}: {} to check ({})",
-                            item.key, item.reason
+                            item_label(item.key),
+                            item.reason
+                        ));
+                    }
+                    // Without it the slow winding has no protection figure: never "no problems".
+                    if matches!(kind, DriveKind::TwoSpeed { .. })
+                        && !motor.current_slow_a.is_some_and(|a| a > 0.0)
+                    {
+                        problems.push(format!(
+                            "crane {n} {motion}: slow-speed current to check (not given, the slow winding is not sized)"
                         ));
                     }
                     out.push(MotionDecision {
@@ -315,7 +326,8 @@ fn design_external(
                     for item in decision.to_check() {
                         problems.push(format!(
                             "crane {crane} external device {n}: {} to check ({})",
-                            item.key, item.reason
+                            item_label(item.key),
+                            item.reason
                         ));
                     }
                     if kind == ExternalKind::Socket230
@@ -495,7 +507,8 @@ pub fn generate(
         ));
     }
     let (terminals, cables) = lists(&pages, profile);
-    Ok(CraneProject {
+    let mut project = CraneProject {
+        checklist: String::new(),
         instances,
         pages,
         report,
@@ -503,5 +516,19 @@ pub fn generate(
         terminals,
         cables,
         problems,
-    })
+    };
+    project.checklist = super::report::checklist_markdown(set, &project);
+    Ok(project)
+}
+
+/// A decision's key in words, for a message a person reads.
+fn item_label(key: &str) -> String {
+    match key {
+        "protection_type" => "motor protection".to_owned(),
+        "wire_mm2" => "wire section".to_owned(),
+        _ => key
+            .trim_end_matches("_mm2")
+            .trim_end_matches("_a")
+            .replace('_', " "),
+    }
 }
