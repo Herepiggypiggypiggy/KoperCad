@@ -100,6 +100,17 @@ fn an_appended_machines_main_switch_disconnects_that_machine() {
         },
         note: tag.to_owned(),
     };
+    // The 24 V control supply behind the same switch.
+    let control = |tag: &str, is| Step {
+        t: 2.0,
+        action: Action::Expect {
+            check: Check::Net {
+                at: format!("{}G1:L+", tag.strip_suffix("Q0").unwrap()),
+                is,
+            },
+        },
+        note: tag.to_owned(),
+    };
     let steps = vec![
         Step {
             t: 1.0,
@@ -112,6 +123,8 @@ fn an_appended_machines_main_switch_disconnects_that_machine() {
         },
         expect(&a, NetIs::Dead),
         expect(&b, NetIs::Live),
+        control(&a, NetIs::Dead),
+        control(&b, NetIs::Live),
     ];
     let report = run(
         project,
