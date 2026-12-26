@@ -7,6 +7,7 @@ Where to find it in the app: press Ctrl+K and type "Open example: safety machine
 What it shows:
 
 - Two-channel emergency stop -S0 into safety relay -K1, with reset button -S1 in the start loop.
+- The motor protection breaker's make contact feeds the safety relay, so a trip needs a new reset.
 - Contactors -K2 and -K3 in series in the motor feed, their auxiliary contacts in the relay feedback loop.
 - Relay monitoring contact 41-42 driving the red lamp -H1 ("Stopped").
 - The control circuit comes from the macro `estop-safety-relay`.

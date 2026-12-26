@@ -451,6 +451,7 @@ fn voltage_drop(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                 netlist
                     .devices_on_net(project, net)
                     .into_iter()
+                    .filter(|d| !only_auxiliary_of_protector(project, netlist, net, *d))
                     .filter_map(|d| project.rated_current_a(d))
                     .filter(|a| *a > 0.0)
                     .min_by(f64::total_cmp)
@@ -475,6 +476,30 @@ fn voltage_drop(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             ));
         }
     }
+}
+
+/// Whether a protective device is on the net only through its auxiliary contacts (a breaker's
+/// make contact in a control rung). Its rating is that of the protected circuit, not the current
+/// of the control wire.
+fn only_auxiliary_of_protector(
+    project: &Project,
+    netlist: &Netlist,
+    net: novo_core::NetId,
+    device: DeviceId,
+) -> bool {
+    let is_protector = project
+        .symbols_of_device(device)
+        .iter()
+        .any(|s| s.symbol.0.contains("/protection/"));
+    is_protector
+        && netlist
+            .net(net)
+            .endpoints
+            .iter()
+            .filter_map(|e| e.as_pin())
+            .filter_map(|p| project.symbol(p.symbol))
+            .filter(|s| s.device() == Some(device))
+            .all(|s| s.symbol.0.contains("/contacts/"))
 }
 
 /// A device that cannot break the supply's short-circuit current. The

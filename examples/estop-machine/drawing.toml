@@ -133,6 +133,14 @@ tag = "=ESM+CAB-S0"
 [[element]]
 kind = "symbol"
 page = "1"
+id = "q1a"
+symbol = "iec/contacts/no"
+at = [212.0, 96.0]
+tag = "=ESM+CAB-Q1"
+
+[[element]]
+kind = "symbol"
+page = "1"
 id = "k1r"
 symbol = "iec/safety/relay"
 at = [212.0, 124.0]
@@ -159,7 +167,7 @@ kind = "feed"
 page = "1"
 id = "fb"
 potential = "+24V"
-at = [212.0, 104.0]
+at = [212.0, 84.0]
 
 [[element]]
 kind = "feed"

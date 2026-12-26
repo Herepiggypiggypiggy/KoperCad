@@ -61,6 +61,16 @@ reason = "no maker part chosen; planning values only"
 [article.props]
 
 [[article]]
+id = "PUSHBUTTON-22MM-1NO"
+description = "Push button 22 mm, black, 1 make contact"
+size = [30.0, 30.0, 40.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+
+[[article]]
 id = "MCB-2P-C10"
 description = "Miniature circuit breaker 2 pole, C 10 A, 50 kA"
 size = [36.0, 90.0, 70.0]
@@ -298,6 +308,11 @@ description = "Raw water pump 1 run"
 article = "SELECTOR-22MM-2POS"
 
 [[device]]
+tag = "=SITE+CAB2-S111"
+description = "Raw water pump 1 start"
+article = "PUSHBUTTON-22MM-1NO"
+
+[[device]]
 tag = "=SITE+FLD-M11"
 description = "Raw water pump 1 15 kW"
 article = "MOTOR-15KW-4P-IE3"
@@ -319,6 +334,11 @@ article = "CONT-3P-32A-24VDC"
 tag = "=SITE+CAB2-S12"
 description = "Raw water pump 2 run"
 article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+CAB2-S112"
+description = "Raw water pump 2 start"
+article = "PUSHBUTTON-22MM-1NO"
 
 [[device]]
 tag = "=SITE+FLD-M12"
@@ -344,6 +364,11 @@ description = "Raw water pump 3 run"
 article = "SELECTOR-22MM-2POS"
 
 [[device]]
+tag = "=SITE+CAB2-S113"
+description = "Raw water pump 3 start"
+article = "PUSHBUTTON-22MM-1NO"
+
+[[device]]
 tag = "=SITE+FLD-M13"
 description = "Raw water pump 3 15 kW"
 article = "MOTOR-15KW-4P-IE3"
@@ -365,6 +390,11 @@ article = "CONT-3P-25A-24VDC"
 tag = "=SITE+CAB2-S14"
 description = "Raw water pump 4 run"
 article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+CAB2-S114"
+description = "Raw water pump 4 start"
+article = "PUSHBUTTON-22MM-1NO"
 
 [[device]]
 tag = "=SITE+FLD-M14"
@@ -390,6 +420,11 @@ description = "Raw water pump 5 run"
 article = "SELECTOR-22MM-2POS"
 
 [[device]]
+tag = "=SITE+CAB2-S115"
+description = "Raw water pump 5 start"
+article = "PUSHBUTTON-22MM-1NO"
+
+[[device]]
 tag = "=SITE+FLD-M15"
 description = "Raw water pump 5 11 kW"
 article = "MOTOR-11KW-4P-IE3"
@@ -411,6 +446,11 @@ article = "CONT-3P-25A-24VDC"
 tag = "=SITE+CAB2-S16"
 description = "Raw water pump 6 run"
 article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+CAB2-S116"
+description = "Raw water pump 6 start"
+article = "PUSHBUTTON-22MM-1NO"
 
 [[device]]
 tag = "=SITE+FLD-M16"
@@ -436,6 +476,11 @@ description = "Process pump 7 run"
 article = "SELECTOR-22MM-2POS"
 
 [[device]]
+tag = "=SITE+CAB3-S117"
+description = "Process pump 7 start"
+article = "PUSHBUTTON-22MM-1NO"
+
+[[device]]
 tag = "=SITE+FLD-M17"
 description = "Process pump 7 11 kW"
 article = "MOTOR-11KW-4P-IE3"
@@ -457,6 +502,11 @@ article = "CONT-3P-25A-24VDC"
 tag = "=SITE+CAB3-S18"
 description = "Process pump 8 run"
 article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+CAB3-S118"
+description = "Process pump 8 start"
+article = "PUSHBUTTON-22MM-1NO"
 
 [[device]]
 tag = "=SITE+FLD-M18"
@@ -482,6 +532,11 @@ description = "Process pump 9 run"
 article = "SELECTOR-22MM-2POS"
 
 [[device]]
+tag = "=SITE+CAB3-S119"
+description = "Process pump 9 start"
+article = "PUSHBUTTON-22MM-1NO"
+
+[[device]]
 tag = "=SITE+FLD-M19"
 description = "Process pump 9 7.5 kW"
 article = "MOTOR-7.5KW-4P-IE3"
@@ -503,6 +558,11 @@ article = "CONT-3P-18A-24VDC"
 tag = "=SITE+CAB3-S20"
 description = "Process pump 10 run"
 article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+CAB3-S120"
+description = "Process pump 10 start"
+article = "PUSHBUTTON-22MM-1NO"
 
 [[device]]
 tag = "=SITE+FLD-M20"
@@ -528,6 +588,11 @@ description = "Process pump 11 run"
 article = "SELECTOR-22MM-2POS"
 
 [[device]]
+tag = "=SITE+CAB3-S121"
+description = "Process pump 11 start"
+article = "PUSHBUTTON-22MM-1NO"
+
+[[device]]
 tag = "=SITE+FLD-M21"
 description = "Process pump 11 4 kW"
 article = "MOTOR-4KW-4P-IE3"
@@ -549,6 +614,11 @@ article = "CONT-3P-9A-24VDC"
 tag = "=SITE+CAB3-S22"
 description = "Process pump 12 run"
 article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+CAB3-S122"
+description = "Process pump 12 start"
+article = "PUSHBUTTON-22MM-1NO"
 
 [[device]]
 tag = "=SITE+FLD-M22"
@@ -574,6 +644,11 @@ description = "Mixer 13 run"
 article = "SELECTOR-22MM-2POS"
 
 [[device]]
+tag = "=SITE+CAB4-S123"
+description = "Mixer 13 start"
+article = "PUSHBUTTON-22MM-1NO"
+
+[[device]]
 tag = "=SITE+FLD-M23"
 description = "Mixer 13 7.5 kW"
 article = "MOTOR-7.5KW-4P-IE3"
@@ -595,6 +670,11 @@ article = "CONT-3P-18A-24VDC"
 tag = "=SITE+CAB4-S24"
 description = "Mixer 14 run"
 article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+CAB4-S124"
+description = "Mixer 14 start"
+article = "PUSHBUTTON-22MM-1NO"
 
 [[device]]
 tag = "=SITE+FLD-M24"
@@ -620,6 +700,11 @@ description = "Mixer 15 run"
 article = "SELECTOR-22MM-2POS"
 
 [[device]]
+tag = "=SITE+CAB4-S125"
+description = "Mixer 15 start"
+article = "PUSHBUTTON-22MM-1NO"
+
+[[device]]
 tag = "=SITE+FLD-M25"
 description = "Mixer 15 7.5 kW"
 article = "MOTOR-7.5KW-4P-IE3"
@@ -641,6 +726,11 @@ article = "CONT-3P-9A-24VDC"
 tag = "=SITE+CAB4-S26"
 description = "Mixer 16 run"
 article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+CAB4-S126"
+description = "Mixer 16 start"
+article = "PUSHBUTTON-22MM-1NO"
 
 [[device]]
 tag = "=SITE+FLD-M26"
@@ -666,6 +756,11 @@ description = "Mixer 17 run"
 article = "SELECTOR-22MM-2POS"
 
 [[device]]
+tag = "=SITE+CAB4-S127"
+description = "Mixer 17 start"
+article = "PUSHBUTTON-22MM-1NO"
+
+[[device]]
 tag = "=SITE+FLD-M27"
 description = "Mixer 17 4 kW"
 article = "MOTOR-4KW-4P-IE3"
@@ -687,6 +782,11 @@ article = "CONT-3P-9A-24VDC"
 tag = "=SITE+CAB4-S28"
 description = "Mixer 18 run"
 article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+CAB4-S128"
+description = "Mixer 18 start"
+article = "PUSHBUTTON-22MM-1NO"
 
 [[device]]
 tag = "=SITE+FLD-M28"
@@ -712,6 +812,11 @@ description = "Belt 19 run"
 article = "SELECTOR-22MM-2POS"
 
 [[device]]
+tag = "=SITE+CAB5-S129"
+description = "Belt 19 start"
+article = "PUSHBUTTON-22MM-1NO"
+
+[[device]]
 tag = "=SITE+FLD-M29"
 description = "Belt 19 4 kW"
 article = "MOTOR-4KW-4P-IE3"
@@ -733,6 +838,11 @@ article = "CONT-3P-9A-24VDC"
 tag = "=SITE+CAB5-S30"
 description = "Belt 20 run"
 article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+CAB5-S130"
+description = "Belt 20 start"
+article = "PUSHBUTTON-22MM-1NO"
 
 [[device]]
 tag = "=SITE+FLD-M30"
@@ -758,6 +868,11 @@ description = "Belt 21 run"
 article = "SELECTOR-22MM-2POS"
 
 [[device]]
+tag = "=SITE+CAB5-S131"
+description = "Belt 21 start"
+article = "PUSHBUTTON-22MM-1NO"
+
+[[device]]
 tag = "=SITE+FLD-M31"
 description = "Belt 21 4 kW"
 article = "MOTOR-4KW-4P-IE3"
@@ -779,6 +894,11 @@ article = "CONT-3P-9A-24VDC"
 tag = "=SITE+CAB5-S32"
 description = "Belt 22 run"
 article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+CAB5-S132"
+description = "Belt 22 start"
+article = "PUSHBUTTON-22MM-1NO"
 
 [[device]]
 tag = "=SITE+FLD-M32"
@@ -804,6 +924,11 @@ description = "Belt 23 run"
 article = "SELECTOR-22MM-2POS"
 
 [[device]]
+tag = "=SITE+CAB5-S133"
+description = "Belt 23 start"
+article = "PUSHBUTTON-22MM-1NO"
+
+[[device]]
 tag = "=SITE+FLD-M33"
 description = "Belt 23 2.2 kW"
 article = "MOTOR-2.2KW-4P-IE3"
@@ -825,6 +950,11 @@ article = "CONT-3P-9A-24VDC"
 tag = "=SITE+CAB5-S34"
 description = "Belt 24 run"
 article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+CAB5-S134"
+description = "Belt 24 start"
+article = "PUSHBUTTON-22MM-1NO"
 
 [[device]]
 tag = "=SITE+FLD-M34"
@@ -850,6 +980,11 @@ description = "Fan 25 run"
 article = "SELECTOR-22MM-2POS"
 
 [[device]]
+tag = "=SITE+CAB6-S135"
+description = "Fan 25 start"
+article = "PUSHBUTTON-22MM-1NO"
+
+[[device]]
 tag = "=SITE+FLD-M35"
 description = "Fan 25 11 kW"
 article = "MOTOR-11KW-4P-IE3"
@@ -871,6 +1006,11 @@ article = "CONT-3P-25A-24VDC"
 tag = "=SITE+CAB6-S36"
 description = "Fan 26 run"
 article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+CAB6-S136"
+description = "Fan 26 start"
+article = "PUSHBUTTON-22MM-1NO"
 
 [[device]]
 tag = "=SITE+FLD-M36"
@@ -896,6 +1036,11 @@ description = "Fan 27 run"
 article = "SELECTOR-22MM-2POS"
 
 [[device]]
+tag = "=SITE+CAB6-S137"
+description = "Fan 27 start"
+article = "PUSHBUTTON-22MM-1NO"
+
+[[device]]
 tag = "=SITE+FLD-M37"
 description = "Fan 27 7.5 kW"
 article = "MOTOR-7.5KW-4P-IE3"
@@ -917,6 +1062,11 @@ article = "CONT-3P-18A-24VDC"
 tag = "=SITE+CAB6-S38"
 description = "Fan 28 run"
 article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+CAB6-S138"
+description = "Fan 28 start"
+article = "PUSHBUTTON-22MM-1NO"
 
 [[device]]
 tag = "=SITE+FLD-M38"
@@ -942,6 +1092,11 @@ description = "Fan 29 run"
 article = "SELECTOR-22MM-2POS"
 
 [[device]]
+tag = "=SITE+CAB6-S139"
+description = "Fan 29 start"
+article = "PUSHBUTTON-22MM-1NO"
+
+[[device]]
 tag = "=SITE+FLD-M39"
 description = "Fan 29 7.5 kW"
 article = "MOTOR-7.5KW-4P-IE3"
@@ -963,6 +1118,11 @@ article = "CONT-3P-9A-24VDC"
 tag = "=SITE+CAB6-S40"
 description = "Fan 30 run"
 article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+CAB6-S140"
+description = "Fan 30 start"
+article = "PUSHBUTTON-22MM-1NO"
 
 [[device]]
 tag = "=SITE+FLD-M40"
@@ -988,6 +1148,11 @@ description = "Utility drive 31 run"
 article = "SELECTOR-22MM-2POS"
 
 [[device]]
+tag = "=SITE+CAB7-S141"
+description = "Utility drive 31 start"
+article = "PUSHBUTTON-22MM-1NO"
+
+[[device]]
 tag = "=SITE+FLD-M41"
 description = "Utility drive 31 15 kW"
 article = "MOTOR-15KW-4P-IE3"
@@ -1009,6 +1174,11 @@ article = "CONT-3P-25A-24VDC"
 tag = "=SITE+CAB7-S42"
 description = "Utility drive 32 run"
 article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+CAB7-S142"
+description = "Utility drive 32 start"
+article = "PUSHBUTTON-22MM-1NO"
 
 [[device]]
 tag = "=SITE+FLD-M42"
@@ -1034,6 +1204,11 @@ description = "Utility drive 33 run"
 article = "SELECTOR-22MM-2POS"
 
 [[device]]
+tag = "=SITE+CAB7-S143"
+description = "Utility drive 33 start"
+article = "PUSHBUTTON-22MM-1NO"
+
+[[device]]
 tag = "=SITE+FLD-M43"
 description = "Utility drive 33 11 kW"
 article = "MOTOR-11KW-4P-IE3"
@@ -1055,6 +1230,11 @@ article = "CONT-3P-18A-24VDC"
 tag = "=SITE+CAB7-S44"
 description = "Utility drive 34 run"
 article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+CAB7-S144"
+description = "Utility drive 34 start"
+article = "PUSHBUTTON-22MM-1NO"
 
 [[device]]
 tag = "=SITE+FLD-M44"
@@ -1080,6 +1260,11 @@ description = "Utility drive 35 run"
 article = "SELECTOR-22MM-2POS"
 
 [[device]]
+tag = "=SITE+CAB7-S145"
+description = "Utility drive 35 start"
+article = "PUSHBUTTON-22MM-1NO"
+
+[[device]]
 tag = "=SITE+FLD-M45"
 description = "Utility drive 35 4 kW"
 article = "MOTOR-4KW-4P-IE3"
@@ -1101,6 +1286,11 @@ article = "CONT-3P-9A-24VDC"
 tag = "=SITE+CAB7-S46"
 description = "Utility drive 36 run"
 article = "SELECTOR-22MM-2POS"
+
+[[device]]
+tag = "=SITE+CAB7-S146"
+description = "Utility drive 36 start"
+article = "PUSHBUTTON-22MM-1NO"
 
 [[device]]
 tag = "=SITE+FLD-M46"

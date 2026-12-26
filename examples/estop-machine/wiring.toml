@@ -102,6 +102,11 @@ to = "k1r:S34"
 [[wire]]
 page = "1"
 from = "fb:1"
+to = "q1a:13"
+
+[[wire]]
+page = "1"
+from = "q1a:14"
 to = "k1r:A1"
 
 [[wire]]

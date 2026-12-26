@@ -82,7 +82,7 @@ default_mm2 = 1.5
                 feeders.append((name, loc, n, 40.0 + 80.0 * j, f"{what} {n - FIRST_N + 1}", kw, m))
                 n += 1
             page_no += 1
-    link_page = str(page_no)
+    link_page = "1a"
     ex += f'[[page]]\nname = "{link_page}"\ntitle = "24 V control link to the feeder sections"\nstructure = "{PLANT}+CAB1"\n\n'
     ex += f'[[strip]]\ntag = "{PLANT}+CAB1-X0"\nblocks = 5\n\n'
     ex += f'[[strip]]\ntag = "{PLANT}+CAB1-X2"\nblocks = {2 * len(SECTIONS)}\n\n'
@@ -103,7 +103,7 @@ default_mm2 = 1.5
     wires = ["# The feeders are drawn by blocks; the wires below are the 24 V control link between sections.\n"]
     for i, (loc, _, _) in enumerate(SECTIONS):
         for k, (pot, nm) in enumerate((("+24V", "24V"), ("0V", "0V"))):
-            x = 30.0 + 50.0 * i + 20.0 * k
+            x = 45.0 + 60.0 * i + 20.0 * k
             ids = (f"lf{i}{k}", f"ls{i}{k}", f"lr{i}{k}", f"lg{i}{k}")
             dr += (f'[[element]]\nkind = "feed"\npage = "{link_page}"\nid = "{ids[0]}"\npotential = "{pot}"\nat = [{x:.1f}, 24.0]\n\n')
             dr += (f'[[element]]\nkind = "terminal"\npage = "{link_page}"\nid = "{ids[1]}"\nstrip = "{PLANT}+CAB1-X2"\nname = "{nm}.{loc[-1]}"\nsymbol = "terminal"\nat = [{x:.1f}, 48.0]\n\n')
@@ -121,7 +121,8 @@ default_mm2 = 1.5
         dv += article(f"CABLE-4G{c[10]:g}", f"Motor cable 4G{c[10]:g} mm²", (0, 0, 0), 0, [])
     dv += article("CABLE-5G120", "Power cable 5G120 mm²", (0, 0, 0), 0, [])
     dv += article("SELECTOR-22MM-2POS", "Selector switch 22 mm, 2 position, 1 NO", (40, 60, 60), 0.0, [])
-    dv += article("MCB-2P-C10", "Miniature circuit breaker 2 pole, C 10 A, 6 kA", (36, 90, 70), 4.0,
+    dv += article("PUSHBUTTON-22MM-1NO", "Push button 22 mm, black, 1 make contact", (30, 30, 40), 0.0, [])
+    dv += article("MCB-2P-C10", "Miniature circuit breaker 2 pole, C 10 A, 50 kA", (36, 90, 70), 4.0,
                   [("rated_current_a", 10.0), ("poles", 2.0)])
     for kw in used:
         c = CLASSES[kw]
@@ -145,6 +146,7 @@ default_mm2 = 1.5
         dv += d(f"{PLANT}{loc}-Q{n}", f"{what} motor protection", c[3])
         dv += d(f"{PLANT}{loc}-K{n}", f"{what} contactor", f"CONT-3P-{c[7]}-24VDC")
         dv += d(f"{PLANT}{loc}-S{n}", f"{what} run", "SELECTOR-22MM-2POS")
+        dv += d(f"{PLANT}{loc}-S{100 + n}", f"{what} start", "PUSHBUTTON-22MM-1NO")
         dv += d(f"{PLANT}+FLD-M{n}", f"{what} {kw:g} kW", f"MOTOR-{c[0]}-4P-IE3", f"\n[device.props]\npower_kw = {kw}\n")
     dv += f'[[cable_part]]\ntag = "{PLANT}-W0"\narticle = "CABLE-5G120"\n\n'
     for page, loc, n, x, what, kw, m in feeders:

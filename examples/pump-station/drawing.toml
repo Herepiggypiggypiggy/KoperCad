@@ -498,12 +498,8 @@ x = 30.0
 to = "0V"
 [[rung.item]]
 kind = "series"
-symbol = "iec/operators/emergency_stop"
-tag = "=PMP+CAB-S0"
-[[rung.item]]
-kind = "series"
-symbol = "iec/contacts/nc"
-tag = "=PMP+CAB-Q1"
+symbol = "iec/contacts/no"
+tag = "=PMP+CAB-K13"
 [[rung.item]]
 kind = "series"
 symbol = "iec/coils/contactor"
@@ -559,12 +555,8 @@ x = 220.0
 to = "0V"
 [[rung.item]]
 kind = "series"
-symbol = "iec/contacts/nc"
-tag = "=PMP+CAB-S0"
-[[rung.item]]
-kind = "series"
-symbol = "iec/contacts/nc"
-tag = "=PMP+CAB-Q2"
+symbol = "iec/contacts/no"
+tag = "=PMP+CAB-K23"
 [[rung.item]]
 kind = "series"
 symbol = "iec/coils/contactor"
@@ -660,3 +652,109 @@ tag = "=PMP+CAB-K22"
 kind = "series"
 symbol = "iec/signalling/lamp_red"
 tag = "=PMP+CAB-H21"
+
+# Page 6: a new start is needed after an emergency stop, a tripped breaker or a lost supply.
+# Reset relay K0 first, then a start button for each pump.
+[[rung]]
+page = "6"
+from = "+24V"
+x = 40.0
+to = "0V"
+[[rung.item]]
+kind = "series"
+symbol = "iec/operators/emergency_stop"
+tag = "=PMP+CAB-S0"
+[[rung.item]]
+kind = "hold"
+symbol = "iec/operators/pushbutton_no"
+tag = "=PMP+CAB-S1"
+contactor = "=PMP+CAB-K0"
+[[rung.item]]
+kind = "series"
+symbol = "iec/coils/contactor"
+tag = "=PMP+CAB-K0"
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "fen"
+potential = "+24V"
+at = [120.0, 44.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "s0b"
+symbol = "iec/contacts/nc"
+at = [120.0, 64.0]
+tag = "=PMP+CAB-S0"
+pins = ["21", "22"]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "k0b"
+symbol = "iec/contacts/no"
+at = [120.0, 96.0]
+tag = "=PMP+CAB-K0"
+pins = ["23", "24"]
+
+[[element]]
+kind = "junction"
+page = "6"
+id = "jen"
+at = [120.0, 120.0]
+
+[[element]]
+kind = "interruption"
+page = "6"
+id = "en1"
+name = "EN1"
+at = [120.0, 144.0]
+
+[[element]]
+kind = "interruption"
+page = "6"
+id = "en2"
+name = "EN2"
+at = [152.0, 144.0]
+
+[[rung]]
+page = "6"
+from = "EN1"
+from_interruption = true
+x = 200.0
+to = "0V"
+[[rung.item]]
+kind = "series"
+symbol = "iec/contacts/nc"
+tag = "=PMP+CAB-Q1"
+[[rung.item]]
+kind = "hold"
+symbol = "iec/operators/pushbutton_no"
+tag = "=PMP+CAB-S10"
+contactor = "=PMP+CAB-K13"
+[[rung.item]]
+kind = "series"
+symbol = "iec/coils/contactor"
+tag = "=PMP+CAB-K13"
+
+[[rung]]
+page = "6"
+from = "EN2"
+from_interruption = true
+x = 280.0
+to = "0V"
+[[rung.item]]
+kind = "series"
+symbol = "iec/contacts/nc"
+tag = "=PMP+CAB-Q2"
+[[rung.item]]
+kind = "hold"
+symbol = "iec/operators/pushbutton_no"
+tag = "=PMP+CAB-S20"
+contactor = "=PMP+CAB-K23"
+[[rung.item]]
+kind = "series"
+symbol = "iec/coils/contactor"
+tag = "=PMP+CAB-K23"
