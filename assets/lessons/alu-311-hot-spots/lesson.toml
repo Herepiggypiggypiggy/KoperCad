@@ -99,10 +99,10 @@ id = "levels"
 title = "Four levels, four kinds of trust"
 title_nl = "Vier niveaus, vier soorten vertrouwen"
 text = """
-Rule: something drawn that a rule forbids. Index: a number from the geometry, such as a parallel length. Estimate: a closed-form calculation with stated assumptions. Field model: the low-frequency magnetic field of the stated currents. Each result carries its level, so you can see how much to lean on it.
+Rule: something drawn that a rule forbids. Index: a number from the geometry, such as a parallel length. Estimate: a closed-form calculation with stated assumptions. Field model: a fourth label, for a result from a field calculation. The magnetic field results here are marked Estimate. Each result carries its level, so you can see how much to lean on it.
 """
 text_nl = """
-Regel: iets getekends dat een regel verbiedt. Index: een getal uit de geometrie, zoals een parallelle lengte. Schatting: een formuleberekening met vermelde aannames. Veldmodel: het laagfrequente magnetische veld van de opgegeven stromen. Elk resultaat draagt zijn niveau, zodat je ziet hoeveel je erop kunt steunen.
+Regel: iets getekends dat een regel verbiedt. Index: een getal uit de geometrie, zoals een parallelle lengte. Schatting: een formuleberekening met vermelde aannames. Veldmodel: een vierde label, voor een resultaat uit een veldberekening. De resultaten over het magnetische veld hier staan als Estimate gemarkeerd. Elk resultaat draagt zijn niveau, zodat je ziet hoeveel je erop kunt steunen.
 """
 
 [[step]]
