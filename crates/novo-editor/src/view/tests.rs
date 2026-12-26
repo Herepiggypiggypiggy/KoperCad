@@ -1305,6 +1305,12 @@ fn the_wheel_during_a_row_drag_changes_the_pitch_and_does_not_zoom() {
         wide, narrow,
         "the hint shows another pitch: {wide:?} {narrow:?}"
     );
+    // The status bar shows only the first clause (R1-3): the pitch has to be in it.
+    let lead = narrow.split(" \u{b7} ").next().unwrap_or_default();
+    assert!(
+        lead.contains("pitch"),
+        "the pitch is hidden behind the ?: {narrow:?}"
+    );
 }
 
 #[test]
