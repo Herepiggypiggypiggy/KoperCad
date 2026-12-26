@@ -49,16 +49,48 @@ expect = { selected = "-M1" }
 solve = [ { select = "-M1" } ]
 
 [[step]]
+id = "predict"
+title = "Predict the capacitor bank"
+title_nl = "Voorspel de condensatorbank"
+text = "The Energy tab, which you open next, asks for a target power factor, 0.95 at first. About how much capacitor bank lifts 5.07 kW at a power factor of 0.80 up to 0.95?"
+text_nl = "Het tabblad Energy, dat je hierna opent, vraagt een doel voor de arbeidsfactor, eerst 0,95. Hoeveel condensatorbank tilt 5,07 kW bij een arbeidsfactor van 0,80 naar 0,95?"
+how = [
+  "Pick the option you think is right. The card then says why.",
+]
+how_nl = [
+  "Kies de optie die je goed denkt. De kaart zegt daarna waarom.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "About 2.1 kvar",
+  "About 3.8 kvar",
+  "About 6.3 kvar",
+  "About 0.5 kvar",
+]
+options_nl = [
+  "Ongeveer 2,1 kvar",
+  "Ongeveer 3,8 kvar",
+  "Ongeveer 6,3 kvar",
+  "Ongeveer 0,5 kvar",
+]
+answer = 0
+why = "The bank only has to remove the part of the reactive power above what 0.95 allows. 5.07 kW at 0.80 carries 3.81 kvar, at 0.95 it may carry about 1.67 kvar. The difference is about 2.1 kvar, and the tab shows the same figure. Taking all 3.8 kvar away would be power factor 1."
+why_nl = "De bank hoeft alleen het deel van het blindvermogen weg te nemen dat boven wat 0,95 toelaat zit. 5,07 kW bij 0,80 draagt 3,81 kvar, bij 0,95 mag het ongeveer 1,67 kvar dragen. Het verschil is ongeveer 2,1 kvar en het tabblad toont hetzelfde getal. Alle 3,8 kvar weghalen zou arbeidsfactor 1 geven."
+
+[[step]]
 id = "open-calc"
 title = "Open the Calculations window"
 title_nl = "Open het venster Berekeningen"
 text = "The energy figures sit in the Calculations window, on their own tab."
 text_nl = "De energiecijfers staan in het venster Berekeningen, op een eigen tabblad."
 how = [
-  "Open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
+  "In the KoperCAD menu, open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
 ]
 how_nl = [
-  "Open {ui:menu.Check} en kies {ui:cmd.check.calculations}.",
+  "Open in het KoperCAD-menu {ui:menu.Check} en kies {ui:cmd.check.calculations}.",
 ]
 point = { ui = "cmd.check.calculations" }
 expect = { command = "check.calculations" }
@@ -86,38 +118,6 @@ title = "Find the reactive power"
 title_nl = "Zoek het blindvermogen"
 text = "Scroll to Reactive power at the plate loads. The two pumps together take about 5.07 kW real and 3.81 kvar reactive: 6.34 kVA apparent, a power factor of 0.80. The cos phi in the motor table has a tilde, so 0.80 is a typical value. Press Next when you have found the sentence."
 text_nl = "Scroll naar Reactive power at the plate loads. De twee pompen samen nemen ongeveer 5,07 kW werkzaam en 3,81 kvar blind: 6,34 kVA schijnbaar, een arbeidsfactor van 0,80. De cos phi in de motortabel heeft een tilde, dus 0,80 is een typische waarde. Druk op Volgende als je de zin hebt gevonden."
-
-[[step]]
-id = "predict"
-title = "Predict the capacitor bank"
-title_nl = "Voorspel de condensatorbank"
-text = "The tab asks for a target power factor, 0.95 at first. About how much capacitor bank lifts 5.07 kW at a power factor of 0.80 up to 0.95?"
-text_nl = "Het tabblad vraagt een doel voor de arbeidsfactor, eerst 0,95. Hoeveel condensatorbank tilt 5,07 kW bij een arbeidsfactor van 0,80 naar 0,95?"
-how = [
-  "Pick the option you think is right. The card then says why.",
-]
-how_nl = [
-  "Kies de optie die je goed denkt. De kaart zegt daarna waarom.",
-]
-expect = { predicted = true }
-pause = true
-solve = [ { choose = 0 } ]
-[step.predict]
-options = [
-  "About 2.1 kvar",
-  "About 3.8 kvar",
-  "About 6.3 kvar",
-  "About 0.5 kvar",
-]
-options_nl = [
-  "Ongeveer 2,1 kvar",
-  "Ongeveer 3,8 kvar",
-  "Ongeveer 6,3 kvar",
-  "Ongeveer 0,5 kvar",
-]
-answer = 0
-why = "The bank only has to remove the part of the reactive power above what 0.95 allows. 5.07 kW at 0.80 carries 3.81 kvar, at 0.95 it may carry about 1.67 kvar. The difference is about 2.1 kvar, and the tab shows the same figure. Taking all 3.8 kvar away would be power factor 1."
-why_nl = "De bank hoeft alleen het deel van het blindvermogen weg te nemen dat boven wat 0,95 toelaat zit. 5,07 kW bij 0,80 draagt 3,81 kvar, bij 0,95 mag het ongeveer 1,67 kvar dragen. Het verschil is ongeveer 2,1 kvar en het tabblad toont hetzelfde getal. Alle 3,8 kvar weghalen zou arbeidsfactor 1 geven."
 
 [[step]]
 id = "set-pf"

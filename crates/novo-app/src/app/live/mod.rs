@@ -1149,6 +1149,28 @@ pub(super) fn operators(project: &Project, page: PageId, poles: &PoleState) -> V
     operators_against(project, page, poles, poles, &novo_sim::rest_state(project))
 }
 
+/// Draws the poles of a contactor or relay as its coil works them, so that one pole that
+/// disagrees with the others (welded or stuck) does not stand out.
+pub(super) fn hide_split_poles(
+    project: &Project,
+    badges: &mut [PoleBadge],
+    driven: &BTreeSet<SymbolId>,
+    energized: &BTreeSet<SymbolId>,
+) {
+    let rest = novo_sim::rest_state(project);
+    for badge in badges
+        .iter_mut()
+        .filter(|b| b.mixed && driven.contains(&b.symbol))
+    {
+        let device = project.symbol(badge.symbol).and_then(|s| s.device());
+        let pulled = energized
+            .iter()
+            .any(|&c| project.symbol(c).and_then(|s| s.device()) == device);
+        badge.closed = rest.is_closed(badge.symbol, badge.group) != pulled;
+        badge.mixed = false;
+    }
+}
+
 /// `settled` with the contacts of hand buttons and switches put as the person left them, so
 /// that a defect in one of them is not drawn. Breakers keep what they did.
 fn handle_poles(
@@ -1837,6 +1859,12 @@ impl NovoApp {
             dt,
             running,
         );
+        // A self-check gives no hints: a welded pole must not be marked (walk row PC2-62).
+        let unhinted = self
+            .learn
+            .run
+            .as_ref()
+            .is_some_and(|r| r.lesson().kind == novo_learn::Kind::Selfcheck);
         let live = &mut self.wb.live;
         let why_target = live.why;
         let hide_flow_marks = live.hide_flow;
@@ -1859,7 +1887,7 @@ impl NovoApp {
         );
         // A hidden fault must not show on the handle: the dot of a burnt button contact is
         // drawn as its button stands (B5-11).
-        let badges = if live.defects.any_masked() {
+        let mut badges = if live.defects.any_masked() {
             let shown = handle_poles(project, page, &live.poles, &solved.settled.poles);
             pole_badges(project, page, &shown)
         } else {
@@ -1868,6 +1896,9 @@ impl NovoApp {
         let mut driven = solved.settled.driven.clone();
         driven.extend(controller_driven);
         let energized = solved.settled.energized.clone();
+        if unhinted {
+            hide_split_poles(project, &mut badges, &driven, &energized);
+        }
         let shown: BTreeSet<SymbolId> = solved.forced.union(&solved.plc_on).copied().collect();
         let coils = coil_badges(project, page, &energized, &shown);
         let mut seen = inputs_seen(project, &solved.netlist, &solved.settled.solution);
@@ -3067,6 +3098,7 @@ impl NovoApp {
             self.learn_signal("live_reset");
         }
         if open_plc {
+            self.learn_command("sim.plc_program");
             self.wb.live.plc.window = true;
         }
         if open_controller {
@@ -3347,10 +3379,15 @@ impl NovoApp {
     /// A click on a pole badge: `together` flips every pole of the symbol
     /// (a plain click), else this pole only (Shift+click).
     pub(super) fn live_pole_clicked(&mut self, symbol: SymbolId, group: usize, together: bool) {
-        self.live_select(symbol);
+        // In a lesson a selection opens the Inspector over half of the Learn card, so only a
+        // step that asks for one gets it (PC2-116).
+        if self.learn.run.is_none() || self.learn_asks_to_select() {
+            self.live_select(symbol);
+        }
         // "Click the device" must not work it as well: a learner who did opened the overload
         // contact and then read it as the fault (walk row B7-54).
         if !self.learn_asks_to_select() {
+            self.wb.inspector.live_switched = Some(symbol);
             self.live_pole_flip(symbol, group, together);
         }
     }
@@ -3432,6 +3469,7 @@ mod tests {
     mod changeover;
     mod dock_resize;
     mod hold;
+    mod no_drag;
     mod one_tool;
     mod operator_list;
     mod planted;
@@ -3952,5 +3990,31 @@ mod hover_tests {
         assert_eq!(distance_to_segment(egui::pos2(5.0, 3.0), a, b), 3.0);
         assert_eq!(distance_to_segment(egui::pos2(-4.0, 3.0), a, b), 5.0);
         assert_eq!(distance_to_segment(egui::pos2(1.0, 1.0), a, a), 2f32.sqrt());
+    }
+}
+
+#[cfg(test)]
+mod lesson_badge_tests {
+    use crate::app::gate1_tests::Drive;
+
+    /// PC2-116: in a lesson a badge click works the device and leaves the Inspector shut.
+    #[test]
+    fn a_pole_badge_in_a_lesson_selects_nothing() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.learn.reload();
+        d.app.learn.use_progress_file(dir.path().join("learn.json"));
+        d.app.learn.advance_after = std::time::Duration::from_secs(3600);
+        d.app.start_lesson_now("live-view");
+        d.frame();
+        let page = d.app.current_page().unwrap();
+        let project = d.app.document().unwrap().project();
+        let badge = super::pole_badges(project, page, &novo_sim::PoleState::all_open())
+            .into_iter()
+            .next()
+            .expect("the first page has a switch");
+        d.app.live_pole_clicked(badge.symbol, badge.group, true);
+        d.frame();
+        assert!(d.app.canvas.schematic().unwrap().selection().is_empty());
     }
 }

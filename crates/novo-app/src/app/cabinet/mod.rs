@@ -90,7 +90,7 @@ type FitKey = (
 pub(super) struct CabinetState {
     pub(super) view: CanvasView,
     pub(super) scene: CabinetScene,
-    /// The panel shown, by its location (`+BAY1G1`).
+    /// The panel shown, by its location (`+CAB1`).
     pub(super) location: Option<DeviceTag>,
     /// A `Place all` plan waiting for Enter.
     pub(super) preview: Option<Plan>,
@@ -2110,7 +2110,24 @@ impl NovoApp {
                     v.zoom == zoom && v.center == centre && (v.size - size).length() > 1.0
                 });
                 if self.cabinet.fitted != location || untouched {
-                    self.cabinet.view.viewport.fit(&view_bounds(&view), 24.0);
+                    // With the glands, which stand outside the plate.
+                    let mut bounds = view_bounds(&view);
+                    let rings = structure
+                        .and_then(|s| self::entries::EntriesView::light(project, s))
+                        .and_then(|v| v.ring_bounds());
+                    if let Some(((x0, y0), (x1, y1))) = rings {
+                        bounds = bounds.union(&novo_canvas::Aabb::new(
+                            vec2(x0 as f32, y0 as f32),
+                            vec2(x1 as f32, y1 as f32),
+                        ));
+                    }
+                    self.cabinet.view.viewport.fit(&bounds, 24.0);
+                    if rings.is_some() {
+                        // The canvas's own first fit knows the scene only, not the
+                        // glands: keep this view.
+                        let v = self.cabinet.view.viewport;
+                        self.cabinet.view.set_view(v.center, v.zoom);
+                    }
                     self.cabinet.fitted = location.clone();
                     let v = &self.cabinet.view.viewport;
                     self.cabinet.fit_state = Some((v.size, v.zoom, v.center));
@@ -3841,7 +3858,16 @@ impl NovoApp {
                 // there is nothing to show, and silence reads as a dead button.
                 self.message(Level::Info, TABLE_NEEDS_PLATE);
             }
-            Ask::ToggleTable => self.cabinet.table ^= true,
+            // The Table and Plate buttons are `view.cabinet_table` too: a lesson step that waits
+            // for it, or for the way back, ticks from them (PC2-51).
+            Ask::ToggleTable => {
+                let showing = self.cabinet.table;
+                self.cabinet.table = !showing;
+                self.learn_command("view.cabinet_table");
+                if showing {
+                    self.learn_signal("cabinet_table_closed");
+                }
+            }
             Ask::TogglePlateCard => {
                 // Plate setup opens the card and never closes it (F31-2): a lesson
                 // that says "click Plate setup" while the card is open must not

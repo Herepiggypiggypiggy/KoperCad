@@ -100,8 +100,8 @@ solve = [ { command = "view.cabinet" } ]
 
 [[step]]
 id = "three-d"
-title = "Open the 3D view of the row"
-title_nl = "Zie de hele rij"
+title = "Open the 3D view of a cabinet"
+title_nl = "Open de 3D-weergave van een kast"
 text = """
 The 3D view shows one cabinet as it is built, here the incoming cabinet. A site of seven of them is built, shipped and tested as seven jobs. That is what the split buys, and the links between them (lesson 4) are what it costs.
 """
@@ -110,14 +110,15 @@ De 3D-weergave toont één kast zoals hij gebouwd wordt, hier de voedingskast. E
 """
 how = [
   "Choose the {ui:switcher.view3d}, or press {key:view.3d} to open it.",
-  "Turn the view with the mouse.",
+  "Turn the view with the mouse, then press Next.",
 ]
 how_nl = [
   "Kies de {ui:switcher.view3d}, of druk op {key:view.3d} om hem te openen.",
-  "Draai de weergave met de muis.",
+  "Draai de weergave met de muis en druk dan op Next.",
 ]
 point = { ui = "switcher.view3d" }
 expect = { command = "view.3d" }
+pause = true
 solve = [ { command = "view.3d" } ]
 
 [[step]]

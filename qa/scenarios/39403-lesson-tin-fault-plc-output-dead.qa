@@ -1,0 +1,127 @@
+@title Lesson walk by real input: Fault: the PLC output does not switch (tin-fault-plc-output-dead)
+@area Learn
+# Hand-written from the generated walk: after the repair the first click on the output badge is not taken, so it is clicked twice. Never uses "Do it for me".
+key ctrl+k
+wait 4
+text "Fault: the PLC output does not switch"
+wait 6
+key Enter
+wait 40
+note step 1 live
+expect "Switch the live view on"
+shot 01-live-card
+key shift+l
+wait 6
+wait 12
+shot 01-live-after
+check_layout
+note step 2 report
+expect "The report"
+shot 02-report-card
+wait 12
+shot 02-report-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+note step 3 command
+expect "Switch the output by hand"
+shot 03-command-card
+click_text "The badge fills, but the wire stays grey and -K21 stays out" Button
+wait 8
+click_badge -A3 output
+wait 8
+wait 12
+shot 03-command-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+note step 4 coil
+expect "Test the coil"
+shot 04-coil-card
+click_anchor live.measure
+wait 10
+click_anchor live.measure.resistance
+wait 8
+click_pin -K21:A1
+wait 8
+click_pin -K21:A2
+wait 8
+wait 12
+shot 04-coil-after
+check_layout
+note step 5 kind
+expect "What kind of fault is it?"
+shot 05-kind-card
+click_text "The output card does not drive its pin" Button
+wait 8
+wait 12
+shot 05-kind-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+note step 6 find
+expect "Name the device with the fault"
+shot 06-find-card
+click_text "The digital output card -A3" Button
+wait 8
+wait 12
+shot 06-find-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+note step 7 repair
+expect "Repair it"
+shot 07-repair-card
+key ctrl+k
+wait 4
+text "Defects and walk-throughs"
+wait 6
+key Enter
+wait 6
+try scroll_text "Defects and walk-throughs" 800
+wait 4
+try scroll_text "Defects and walk-throughs" -120
+wait 6
+click_anchor defects.guess
+wait 8
+key ctrl+a
+text "-A3"
+wait 8
+click_anchor defects.repair_device
+wait 10
+wait 12
+shot 07-repair-after
+check_layout
+note step 8 off
+expect "Switch the output off"
+shot 08-off-card
+click_badge -A3 output
+wait 30
+click_badge -A3 output
+wait 8
+wait 12
+shot 08-off-after
+check_layout
+note step 9 verify
+expect "Prove the repair"
+shot 09-verify-card
+click_badge -A3 output
+wait 8
+wait 12
+shot 09-verify-after
+check_layout
+note step 10 done
+expect "Write the fault report"
+shot 10-done-card
+wait 12
+shot 10-done-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

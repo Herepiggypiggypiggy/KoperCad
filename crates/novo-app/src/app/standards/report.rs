@@ -219,7 +219,9 @@ pub(in crate::app) fn report_output(doc: &ComplianceDocument) -> ReportOutput {
             Column::new("fail", "Fail", 6.0).right(),
             Column::new("partly", "Partly", 6.0).right(),
             Column::new("not_checkable", "Not checkable", 9.0).right(),
-            Column::new("waived", "Waived", 6.0).right(),
+            // Counted per rule, like the other columns: a rule with one finding waived and
+            // others open still fails (PC2-158).
+            Column::new("waived", "Rules waived", 9.0).right(),
             Column::new("na", "n/a", 6.0).right(),
         ],
     );

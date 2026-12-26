@@ -252,19 +252,19 @@ point = { ui = "cabinet.canvas" }
 
 [[step]]
 id = "table"
-how = ["Press {key:view.cabinet_table}, or click Table.", "Press it again to return to the plate."]
-how_nl = ["Druk op {key:view.cabinet_table} of klik op Table.", "Druk er nogmaals op om terug te keren naar de plaat."]
+how = ["Press {key:view.cabinet_table}, or click Table.", "Press {key:view.cabinet_table} again to return to the plate."]
+how_nl = ["Druk op {key:view.cabinet_table} of klik op Table.", "Druk nogmaals op {key:view.cabinet_table} om terug te gaan naar de plaat."]
 title = "The same data as a table"
 title_nl = "Dezelfde gegevens als tabel"
 text = """
 Press {key:view.cabinet_table} (or click **Table**). The plate becomes a table with one row per device: its size, where it sits, its rail and its problems.
-Press it again to return to the plate. A table is quicker than the drawing when you look for one device in a large panel.
-The left panel may also show an info line such as "15 wires between placed devices have no cross-section". That only says no wire size is set yet; the layout does not need it, so you can ignore it here.
+Press the key again to return. A table finds one device in a large panel quickly.
+A side line may say wires have no cross-section: no wire size is set yet, ignore it here.
 """
 text_nl = """
 Druk op {key:view.cabinet_table} (of klik op **Table**). De plaat wordt een tabel met één rij per component: afmeting, plek, rail en problemen.
-Druk nogmaals om terug te gaan naar de plaat. In een grote kast zoek je een component sneller in de tabel dan in de tekening.
-Het linkerpaneel kan ook een inforegel tonen zoals "15 wires between placed devices have no cross-section". Dat zegt alleen dat er nog geen draadmaat is ingesteld; de indeling heeft die niet nodig, dus je kunt hem hier negeren.
+Druk nogmaals op de toets om terug te gaan. In een grote kast vind je zo snel een component.
+Een regel over draden zonder cross-section betekent alleen dat er nog geen draadmaat is: negeer die hier.
 """
 point = { ui = "cabinet.table" }
 expect = { all = [ { command = "view.cabinet_table" }, { signal = "cabinet_table_closed" } ] }

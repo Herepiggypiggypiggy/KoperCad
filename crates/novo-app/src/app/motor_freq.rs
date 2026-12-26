@@ -198,9 +198,20 @@ impl super::NovoApp {
         self.wb.sim_windows.motor_freq = MotorFreq::default();
     }
 
-    /// `sim.motor_curves`: opens or closes the window.
+    /// `sim.motor_curves`: opens or closes the window. It opens with the usual settings on
+    /// the motor picked last: a boost or the squared law left from before made the table
+    /// differ from what a lesson says it shows (B7-159).
     pub(super) fn toggle_motor_curves(&mut self) {
-        self.wb.sim_windows.motor_freq.open ^= true;
+        let window = &mut self.wb.sim_windows.motor_freq;
+        if window.open {
+            window.open = false;
+        } else {
+            *window = MotorFreq {
+                open: true,
+                motor: window.motor,
+                ..MotorFreq::default()
+            };
+        }
     }
 
     pub(super) fn motor_freq_window(&mut self, ctx: &egui::Context) {
@@ -859,5 +870,24 @@ mod reset_tests {
             fields(&d.app.wb.sim_windows.motor_freq),
             fields(&MotorFreq::default())
         );
+    }
+
+    #[test]
+    fn opening_the_window_again_starts_from_the_usual_settings() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.wb.sim_windows.motor_freq = MotorFreq {
+            open: false,
+            ..changed()
+        };
+        d.app.toggle_motor_curves();
+        let want = MotorFreq {
+            open: true,
+            motor: changed().motor,
+            ..MotorFreq::default()
+        };
+        assert_eq!(fields(&d.app.wb.sim_windows.motor_freq), fields(&want));
+        d.app.toggle_motor_curves();
+        assert!(!d.app.wb.sim_windows.motor_freq.open);
     }
 }
