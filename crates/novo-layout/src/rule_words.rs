@@ -63,6 +63,12 @@ pub fn rule_sentence(rule: &KindRule) -> String {
     };
     let class = match rule.class {
         Class::Power => " They carry power, so their wiring duct is kept apart from signal ducts.",
+        // A motor contactor has the letter K too: do not tell the reader it carries signals
+        // only (PC2-246).
+        Class::Signal if rule.codes.iter().any(|c| c == "K") => {
+            " Their wiring duct is planned as a signal duct, apart from power ducts. \
+             A motor contactor's main wires carry power: check where they run."
+        }
         Class::Signal => {
             " They carry signals, so their wiring duct is kept apart from power ducts."
         }
