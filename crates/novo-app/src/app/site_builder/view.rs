@@ -312,11 +312,6 @@ fn preview_banner(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
                 }
                 ui.horizontal(|ui| {
                     let blocked = win.errors() > 0;
-                    if win.working > 0 {
-                        ui.spinner();
-                        ui.label("Generating…");
-                        return;
-                    }
                     let go = if pre.into.is_some() {
                         "Add to this project"
                     } else {
