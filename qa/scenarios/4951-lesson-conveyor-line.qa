@@ -35,6 +35,9 @@ wait 6
 wait 12
 shot 03-next-after
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 4 conveyor
 expect "Conveyor: no control supply"
 shot 04-conveyor-card
