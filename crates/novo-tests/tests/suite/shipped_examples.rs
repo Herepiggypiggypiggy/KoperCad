@@ -136,6 +136,8 @@ const KEPT_PRESSED_IS_NO_START: &[&str] = &[
     "estop-machine",
     "hoist-basic",
     "roller-door",
+    "site-plant",
+    "template-motor-control-centre",
 ];
 
 #[test]

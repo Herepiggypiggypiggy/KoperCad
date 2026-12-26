@@ -142,6 +142,9 @@ pub struct Dol<'a> {
     pub cable_m: f64,
     /// Cross-section of the power wires and the motor cable cores, mm2.
     pub mm2: f64,
+    /// The page and left edge of the start release rung; without it the feeder has no start
+    /// button of its own and the selector alone runs it.
+    pub release: Option<(novo_core::PageId, f64)>,
 }
 
 /// A direct-on-line feeder in a column: motor protection breaker `Q{n}`,
@@ -210,26 +213,45 @@ pub fn dol_feeder(
         f.cable_m,
         &format!("{} motor cable 4G{}", f.what, f.mm2),
     )?;
-    // The control rung beside the column: the protection breaker's make contact, the run selector,
-    // the start button (held by the contactor) and the coil. After a trip or a lost supply the
-    // contactor is out and waits for a new start.
-    let mut col = kit.rung(p.p24, x + 40.0);
-    kit.series(&mut col, "iec/contacts/no", &format!("{cab}-Q{n_}"));
-    kit.series(
-        &mut col,
-        "iec/operators/selector_no",
-        &format!("{cab}-S{n_}"),
-    );
-    kit.describe(&format!("{cab}-S{n_}"), &format!("{} run", f.what));
+    let breaker = format!("{cab}-Q{n_}");
+    let selector = format!("{cab}-S{n_}");
+    let contactor = format!("{cab}-K{n_}");
     let start = format!("{cab}-S{}", 100 + n_);
-    kit.hold(
-        &mut col,
-        "iec/operators/pushbutton_no",
-        &start,
-        &format!("{cab}-K{n_}"),
-    );
+    let ready = format!("{cab}-K{n_}8");
+    // The start release relay, on its own page: fed through the protection breaker's make contact,
+    // it comes in only while the start button is up (its break contact) and then holds itself. A
+    // trip or a lost supply drops it, so a button kept pressed or stuck starts nothing.
+    if let Some((page, at)) = f.release {
+        let home = kit.page;
+        kit.on(page);
+        let mut col = kit.rung(p.p24, at);
+        kit.series(&mut col, "iec/contacts/no", &breaker);
+        kit.either(
+            &mut col,
+            "iec/contacts/nc",
+            &start,
+            "iec/contacts/no",
+            &ready,
+        );
+        kit.series(&mut col, "iec/coils/relay", &ready);
+        kit.describe(&ready, &format!("{} start button released", f.what));
+        kit.close(&col, p.p0);
+        kit.on(home);
+    }
+    // The control rung beside the column: the run selector, the start button (held by the
+    // contactor) and the coil. After a trip or a lost supply the contactor is out and waits for a
+    // new start.
+    let mut col = kit.rung(p.p24, x + 40.0);
+    if f.release.is_some() {
+        kit.series(&mut col, "iec/contacts/no", &ready);
+    } else {
+        kit.series(&mut col, "iec/contacts/no", &breaker);
+    }
+    kit.series(&mut col, "iec/operators/selector_no", &selector);
+    kit.describe(&selector, &format!("{} run", f.what));
+    kit.hold(&mut col, "iec/operators/pushbutton_no", &start, &contactor);
     kit.describe(&start, &format!("{} start", f.what));
-    kit.series(&mut col, "iec/coils/contactor", &format!("{cab}-K{n_}"));
+    kit.series(&mut col, "iec/coils/contactor", &contactor);
     kit.close(&col, p.p0);
     Ok(())
 }

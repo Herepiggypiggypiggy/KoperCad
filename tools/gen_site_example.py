@@ -59,7 +59,7 @@ def main():
     ex = f'''schema = 1
 id = "site-plant"
 name = "Site cabinet (example)"
-description = """A whole small site in one cabinet lineup: an incoming and control section with the 250 A main switch and the 24 V supply, and six feeder sections of six direct-on-line motors each (raw water pumps, process pumps, mixers, conveyors, fans, utilities), 36 motors in all. Each motor has a run selector and a start button; after a trip or a lost supply it waits for a new start, but a start button kept pressed starts it again. Each section is its own enclosure (+CAB1 to +CAB7), sized from its parts, heat-checked and given its own cable entries; every feeder section has its busbar, and a 24 V / 0 V control link runs from the incoming section to each feeder section through the side walls of the row. Illustration only: ratings, lengths and the 400 V / 50 kA supply are planning values to replace with your own."""
+description = """A whole small site in one cabinet lineup: an incoming and control section with the 250 A main switch and the 24 V supply, and six feeder sections of six direct-on-line motors each (raw water pumps, process pumps, mixers, conveyors, fans, utilities), 36 motors in all. Each motor has a run selector and a start button; after a trip or a lost supply it waits for a new start, and a start button kept pressed or stuck starts nothing. Each section is its own enclosure (+CAB1 to +CAB7), sized from its parts, heat-checked and given its own cable entries; every feeder section has its busbar, and a 24 V / 0 V control link runs from the incoming section to each feeder section through the side walls of the row. Illustration only: ratings, lengths and the 400 V / 50 kA supply are planning values to replace with your own."""
 plant = "{PLANT}"
 cabinet = "+CAB1"
 supply_v = 400.0
@@ -82,6 +82,11 @@ default_mm2 = 1.5
                 feeders.append((name, loc, n, 40.0 + 80.0 * j, f"{what} {n - FIRST_N + 1}", kw, m))
                 n += 1
             page_no += 1
+    # One page per section for the start release relays.
+    release = {}
+    for i, (loc, title, _) in enumerate(SECTIONS):
+        release[loc] = f"R{i + 2}"
+        ex += f'[[page]]\nname = "{release[loc]}"\ntitle = "{title} start release"\nstructure = "{PLANT}{loc}"\n\n'
     link_page = "1a"
     ex += f'[[page]]\nname = "{link_page}"\ntitle = "24 V control link to the feeder sections"\nstructure = "{PLANT}+CAB1"\n\n'
     ex += f'[[strip]]\ntag = "{PLANT}+CAB1-X0"\nblocks = 5\n\n'
@@ -96,7 +101,8 @@ default_mm2 = 1.5
     dr += f'[[block]]\nkind = "supply"\npage = "1"\nstrip = "{PLANT}+CAB1-X0"\nmm2 = 120.0\n\n'
     for page, loc, n, x, what, kw, m in feeders:
         dr += (f'[[block]]\nkind = "dol"\npage = "{page}"\nstrip = "{PLANT}{loc}-X1"\nlocation = "{loc}"\n'
-               f'field = "+FLD"\nmm2 = {CLASSES[kw][10]}\nn = {n}\nx = {x:.1f}\nwhat = "{what}"\nkw = {kw}\ncable_m = {m:.1f}\n\n')
+               f'field = "+FLD"\nmm2 = {CLASSES[kw][10]}\nn = {n}\nx = {x:.1f}\nwhat = "{what}"\nkw = {kw}\ncable_m = {m:.1f}\n'
+               f'release_page = "{release[loc]}"\nrelease_x = {40.0 + 60.0 * ((n - FIRST_N) % 6):.1f}\n\n')
     # The 24 V control supply of the incoming section runs to every feeder section: one pair of
     # terminals per section on the incoming side, one pair in the section, joined by a wire that
     # crosses the side wall(s) of the row.
@@ -121,7 +127,8 @@ default_mm2 = 1.5
         dv += article(f"CABLE-4G{c[10]:g}", f"Motor cable 4G{c[10]:g} mm²", (0, 0, 0), 0, [])
     dv += article("CABLE-5G120", "Power cable 5G120 mm²", (0, 0, 0), 0, [])
     dv += article("SELECTOR-22MM-2POS", "Selector switch 22 mm, 2 position, 1 NO", (40, 60, 60), 0.0, [])
-    dv += article("PUSHBUTTON-22MM-1NO", "Push button 22 mm, black, 1 make contact", (30, 30, 40), 0.0, []).replace("\n[article.props]", '\ntext_props = { mounting = "door_cutout" }\n[article.props]')
+    dv += article("RELAY-2CO-24VDC", "Interface relay 2 changeover, coil 24 V DC", (16, 80, 75), 0.5, [])
+    dv += article("PB-22-1NO1NC", "Push button 22 mm, black, 1 make and 1 break contact", (30, 30, 40), 0.0, []).replace("\n[article.props]", '\ntext_props = { mounting = "door_cutout" }\n[article.props]')
     dv += article("MCB-2P-C10", "Miniature circuit breaker 2 pole, C 10 A, 50 kA", (36, 90, 70), 4.0,
                   [("rated_current_a", 10.0), ("poles", 2.0)])
     for kw in used:
@@ -146,7 +153,8 @@ default_mm2 = 1.5
         dv += d(f"{PLANT}{loc}-Q{n}", f"{what} motor protection", c[3])
         dv += d(f"{PLANT}{loc}-K{n}", f"{what} contactor", f"CONT-3P-{c[7]}-24VDC")
         dv += d(f"{PLANT}{loc}-S{n}", f"{what} run", "SELECTOR-22MM-2POS")
-        dv += d(f"{PLANT}{loc}-S{100 + n}", f"{what} start", "PUSHBUTTON-22MM-1NO")
+        dv += d(f"{PLANT}{loc}-S{100 + n}", f"{what} start", "PB-22-1NO1NC")
+        dv += d(f"{PLANT}{loc}-K{n}8", f"{what} start button released", "RELAY-2CO-24VDC")
         dv += d(f"{PLANT}+FLD-M{n}", f"{what} {kw:g} kW", f"MOTOR-{c[0]}-4P-IE3", f"\n[device.props]\npower_kw = {kw}\n")
     dv += f'[[cable_part]]\ntag = "{PLANT}-W0"\narticle = "CABLE-5G120"\n\n'
     for page, loc, n, x, what, kw, m in feeders:

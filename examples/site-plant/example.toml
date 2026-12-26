@@ -1,7 +1,7 @@
 schema = 1
 id = "site-plant"
 name = "Site cabinet (example)"
-description = """A whole small site in one cabinet lineup: an incoming and control section with the 250 A main switch and the 24 V supply, and six feeder sections of six direct-on-line motors each (raw water pumps, process pumps, mixers, conveyors, fans, utilities), 36 motors in all. Each motor has a run selector and a start button; after a trip or a lost supply it waits for a new start, but a start button kept pressed starts it again. Each section is its own enclosure (+CAB1 to +CAB7), sized from its parts, heat-checked and given its own cable entries; every feeder section has its busbar, and a 24 V / 0 V control link runs from the incoming section to each feeder section through the side walls of the row. Illustration only: ratings, lengths and the 400 V / 50 kA supply are planning values to replace with your own."""
+description = """A whole small site in one cabinet lineup: an incoming and control section with the 250 A main switch and the 24 V supply, and six feeder sections of six direct-on-line motors each (raw water pumps, process pumps, mixers, conveyors, fans, utilities), 36 motors in all. Each motor has a run selector and a start button; after a trip or a lost supply it waits for a new start, and a start button kept pressed or stuck starts nothing. Each section is its own enclosure (+CAB1 to +CAB7), sized from its parts, heat-checked and given its own cable entries; every feeder section has its busbar, and a 24 V / 0 V control link runs from the incoming section to each feeder section through the side walls of the row. Illustration only: ratings, lengths and the 400 V / 50 kA supply are planning values to replace with your own."""
 plant = "=SITE"
 cabinet = "+CAB1"
 supply_v = 400.0
@@ -99,6 +99,36 @@ structure = "=SITE+CAB7"
 [[page]]
 name = "13"
 title = "Compressors and utilities 2"
+structure = "=SITE+CAB7"
+
+[[page]]
+name = "R2"
+title = "Raw water pumps start release"
+structure = "=SITE+CAB2"
+
+[[page]]
+name = "R3"
+title = "Process pumps and dosing start release"
+structure = "=SITE+CAB3"
+
+[[page]]
+name = "R4"
+title = "Mixers and scrapers start release"
+structure = "=SITE+CAB4"
+
+[[page]]
+name = "R5"
+title = "Conveyors start release"
+structure = "=SITE+CAB5"
+
+[[page]]
+name = "R6"
+title = "Fans and blowers start release"
+structure = "=SITE+CAB6"
+
+[[page]]
+name = "R7"
+title = "Compressors and utilities start release"
 structure = "=SITE+CAB7"
 
 [[page]]

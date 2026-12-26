@@ -18,6 +18,8 @@ x = 40.0
 what = "Raw water pump 1"
 kw = 15
 cable_m = 30.0
+release_page = "R2"
+release_x = 40.0
 
 [[block]]
 kind = "dol"
@@ -31,6 +33,8 @@ x = 120.0
 what = "Raw water pump 2"
 kw = 15
 cable_m = 32.0
+release_page = "R2"
+release_x = 100.0
 
 [[block]]
 kind = "dol"
@@ -44,6 +48,8 @@ x = 200.0
 what = "Raw water pump 3"
 kw = 15
 cable_m = 34.0
+release_page = "R2"
+release_x = 160.0
 
 [[block]]
 kind = "dol"
@@ -57,6 +63,8 @@ x = 40.0
 what = "Raw water pump 4"
 kw = 11
 cable_m = 36.0
+release_page = "R2"
+release_x = 220.0
 
 [[block]]
 kind = "dol"
@@ -70,6 +78,8 @@ x = 120.0
 what = "Raw water pump 5"
 kw = 11
 cable_m = 38.0
+release_page = "R2"
+release_x = 280.0
 
 [[block]]
 kind = "dol"
@@ -83,6 +93,8 @@ x = 200.0
 what = "Raw water pump 6"
 kw = 11
 cable_m = 40.0
+release_page = "R2"
+release_x = 340.0
 
 [[block]]
 kind = "dol"
@@ -96,6 +108,8 @@ x = 40.0
 what = "Process pump 7"
 kw = 11
 cable_m = 24.0
+release_page = "R3"
+release_x = 40.0
 
 [[block]]
 kind = "dol"
@@ -109,6 +123,8 @@ x = 120.0
 what = "Process pump 8"
 kw = 11
 cable_m = 26.0
+release_page = "R3"
+release_x = 100.0
 
 [[block]]
 kind = "dol"
@@ -122,6 +138,8 @@ x = 200.0
 what = "Process pump 9"
 kw = 7.5
 cable_m = 28.0
+release_page = "R3"
+release_x = 160.0
 
 [[block]]
 kind = "dol"
@@ -135,6 +153,8 @@ x = 40.0
 what = "Process pump 10"
 kw = 7.5
 cable_m = 30.0
+release_page = "R3"
+release_x = 220.0
 
 [[block]]
 kind = "dol"
@@ -148,6 +168,8 @@ x = 120.0
 what = "Process pump 11"
 kw = 4
 cable_m = 32.0
+release_page = "R3"
+release_x = 280.0
 
 [[block]]
 kind = "dol"
@@ -161,6 +183,8 @@ x = 200.0
 what = "Process pump 12"
 kw = 4
 cable_m = 34.0
+release_page = "R3"
+release_x = 340.0
 
 [[block]]
 kind = "dol"
@@ -174,6 +198,8 @@ x = 40.0
 what = "Mixer 13"
 kw = 7.5
 cable_m = 40.0
+release_page = "R4"
+release_x = 40.0
 
 [[block]]
 kind = "dol"
@@ -187,6 +213,8 @@ x = 120.0
 what = "Mixer 14"
 kw = 7.5
 cable_m = 42.0
+release_page = "R4"
+release_x = 100.0
 
 [[block]]
 kind = "dol"
@@ -200,6 +228,8 @@ x = 200.0
 what = "Mixer 15"
 kw = 7.5
 cable_m = 44.0
+release_page = "R4"
+release_x = 160.0
 
 [[block]]
 kind = "dol"
@@ -213,6 +243,8 @@ x = 40.0
 what = "Mixer 16"
 kw = 4
 cable_m = 46.0
+release_page = "R4"
+release_x = 220.0
 
 [[block]]
 kind = "dol"
@@ -226,6 +258,8 @@ x = 120.0
 what = "Mixer 17"
 kw = 4
 cable_m = 48.0
+release_page = "R4"
+release_x = 280.0
 
 [[block]]
 kind = "dol"
@@ -239,6 +273,8 @@ x = 200.0
 what = "Mixer 18"
 kw = 2.2
 cable_m = 50.0
+release_page = "R4"
+release_x = 340.0
 
 [[block]]
 kind = "dol"
@@ -252,6 +288,8 @@ x = 40.0
 what = "Belt 19"
 kw = 4
 cable_m = 52.0
+release_page = "R5"
+release_x = 40.0
 
 [[block]]
 kind = "dol"
@@ -265,6 +303,8 @@ x = 120.0
 what = "Belt 20"
 kw = 4
 cable_m = 54.0
+release_page = "R5"
+release_x = 100.0
 
 [[block]]
 kind = "dol"
@@ -278,6 +318,8 @@ x = 200.0
 what = "Belt 21"
 kw = 4
 cable_m = 56.0
+release_page = "R5"
+release_x = 160.0
 
 [[block]]
 kind = "dol"
@@ -291,6 +333,8 @@ x = 40.0
 what = "Belt 22"
 kw = 2.2
 cable_m = 58.0
+release_page = "R5"
+release_x = 220.0
 
 [[block]]
 kind = "dol"
@@ -304,6 +348,8 @@ x = 120.0
 what = "Belt 23"
 kw = 2.2
 cable_m = 60.0
+release_page = "R5"
+release_x = 280.0
 
 [[block]]
 kind = "dol"
@@ -317,6 +363,8 @@ x = 200.0
 what = "Belt 24"
 kw = 2.2
 cable_m = 62.0
+release_page = "R5"
+release_x = 340.0
 
 [[block]]
 kind = "dol"
@@ -330,6 +378,8 @@ x = 40.0
 what = "Fan 25"
 kw = 11
 cable_m = 32.0
+release_page = "R6"
+release_x = 40.0
 
 [[block]]
 kind = "dol"
@@ -343,6 +393,8 @@ x = 120.0
 what = "Fan 26"
 kw = 11
 cable_m = 34.0
+release_page = "R6"
+release_x = 100.0
 
 [[block]]
 kind = "dol"
@@ -356,6 +408,8 @@ x = 200.0
 what = "Fan 27"
 kw = 7.5
 cable_m = 36.0
+release_page = "R6"
+release_x = 160.0
 
 [[block]]
 kind = "dol"
@@ -369,6 +423,8 @@ x = 40.0
 what = "Fan 28"
 kw = 7.5
 cable_m = 38.0
+release_page = "R6"
+release_x = 220.0
 
 [[block]]
 kind = "dol"
@@ -382,6 +438,8 @@ x = 120.0
 what = "Fan 29"
 kw = 7.5
 cable_m = 40.0
+release_page = "R6"
+release_x = 280.0
 
 [[block]]
 kind = "dol"
@@ -395,6 +453,8 @@ x = 200.0
 what = "Fan 30"
 kw = 4
 cable_m = 42.0
+release_page = "R6"
+release_x = 340.0
 
 [[block]]
 kind = "dol"
@@ -408,6 +468,8 @@ x = 40.0
 what = "Utility drive 31"
 kw = 15
 cable_m = 20.0
+release_page = "R7"
+release_x = 40.0
 
 [[block]]
 kind = "dol"
@@ -421,6 +483,8 @@ x = 120.0
 what = "Utility drive 32"
 kw = 11
 cable_m = 22.0
+release_page = "R7"
+release_x = 100.0
 
 [[block]]
 kind = "dol"
@@ -434,6 +498,8 @@ x = 200.0
 what = "Utility drive 33"
 kw = 11
 cable_m = 24.0
+release_page = "R7"
+release_x = 160.0
 
 [[block]]
 kind = "dol"
@@ -447,6 +513,8 @@ x = 40.0
 what = "Utility drive 34"
 kw = 7.5
 cable_m = 26.0
+release_page = "R7"
+release_x = 220.0
 
 [[block]]
 kind = "dol"
@@ -460,6 +528,8 @@ x = 120.0
 what = "Utility drive 35"
 kw = 4
 cable_m = 28.0
+release_page = "R7"
+release_x = 280.0
 
 [[block]]
 kind = "dol"
@@ -473,6 +543,8 @@ x = 200.0
 what = "Utility drive 36"
 kw = 4
 cable_m = 30.0
+release_page = "R7"
+release_x = 340.0
 
 [[element]]
 kind = "feed"
