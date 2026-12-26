@@ -31,17 +31,21 @@ wait 8
 wait 12
 shot 02-open-after
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 3 drop
 expect "Place the drive with bypass"
 shot 03-drop-card
-click 1200 573
+click_anchor macros.place_search
 text bypass
 wait 6
 click_text "Drive with bypass"
 wait 6
-scroll 1200 600 -400
+# As the lesson says: scroll down if Place is out of view.
+try scroll_text "Search" -2000
 wait 6
-click 1077 686
+click_anchor macro.place_button
 wait 6
 click 600 250
 wait 10
