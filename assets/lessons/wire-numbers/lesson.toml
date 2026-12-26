@@ -180,6 +180,7 @@ Click the wire from terminal 4 to the transmitter **-B1** (the device this wire 
 text_nl = """
 Klik op de draad van klem 4 naar de zender **-B1** (het apparaat waar deze draad op eindigt, met de tag -B1) om hem te selecteren en voer dan **number wire 100** uit in het opdrachtveld. Het hele net krijgt 100 en nummerrondes laten het voortaan met rust. Een nummer dat een ander net al gebruikt, zoals 1, wordt geweigerd: de melding zegt "Wire number: 1 is already used on another net" en er verandert niets.
 """
+pause = true
 how = [
   "Click the vertical wire between terminal 4 and the transmitter -B1; it turns selected",
   "Press {key:view.command_palette}, type **number wire 100** and press Enter",
@@ -246,6 +247,7 @@ Open the wire list again. Every row has a number now, 100 on the level loop and 
 text_nl = """
 Open de draadlijst opnieuw. Elke rij heeft nu een nummer, 100 op de niveaulus en geen nummer dubbel op verschillende netten.
 """
+pause = true
 how = [
   "Press {key:view.command_palette}, type **wire list** and press Enter",
 ]

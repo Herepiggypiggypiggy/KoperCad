@@ -1,0 +1,264 @@
+# TIN-211 motor fault: the conductor to motor terminal V1 is open. Base: the Gate 1 motor starter.
+format = 1
+id = "tin-fault-motor-lead"
+version = 1
+status = "ready"
+kind = "challenge"
+title = "Fault: a phase is missing at the motor"
+title_nl = "Fout: een fase ontbreekt bij de motor"
+explain = "The conductor to motor terminal -M1:V1 was open, as after a loose terminal in the motor's terminal box. The contactor and the overload relay were healthy, so all three phases left the cabinet. Between U1 and W1 the motor terminals read 400 V, but every pair with V1 read about 200 V. Measuring at the motor first and then at the relay output shows that the break is on the way between them, not in the cabinet devices."
+explain_nl = "De geleider naar motorklem -M1:V1 was onderbroken, zoals na een losse klem in de klemmenkast van de motor. De contactor en het overstroomrelais waren gezond, dus alle drie de fasen verlieten de kast. Tussen U1 en W1 stond op de motorklemmen 400 V, maar elk paar met V1 gaf ongeveer 200 V. Eerst bij de motor meten en dan aan de uitgang van het relais laat zien dat de onderbreking ertussen zit, niet in de apparaten in de kast."
+summary = "The contactor is in but the motor does not run properly. Measure at the motor and at the relay, find the open conductor, repair it and prove it."
+summary_nl = "De contactor is in maar de motor draait niet goed. Meet bij de motor en bij het relais, zoek de onderbroken geleider, herstel hem en bewijs het."
+track = "fault-finding"
+paths = [{ id = "tin-motor-faults", order = 62 }]
+order = 141
+level = "intermediate"
+minutes = 10
+topics = ["simulation", "live", "troubleshooting", "fault-finding", "motor", "measure"]
+needs = ["live-view"]
+project = "@example"
+page = "Control circuit"
+next = ["tin-fault-motor-upstream"]
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+A motor that hums or struggles is a job for a meter. The live view gives you the circuit and the Measure tool gives you the readings, without changing the drawing.
+"""
+text_nl = """
+Een motor die bromt of zwoegt vraagt om een meter. De live-weergave geeft je het circuit en het gereedschap Measure geeft de meetwaarden, zonder de tekening te veranderen.
+"""
+how = [
+  "Press {key:sim.live}.",
+]
+how_nl = [
+  "Druk op {key:sim.live}.",
+]
+hints = [
+  "The live view is switched on from the Simulate menu or with its key.",
+]
+hints_nl = [
+  "De live-weergave zet je aan via het menu Simulate of met de sneltoets.",
+]
+expect = { live = true }
+solve = [{ command = "sim.live" }]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+The operator says: the pump starts but hums, hardly moves water and gets warm. One thing is wrong, and you will not be told where. Press Next to start looking.
+"""
+text_nl = """
+De bediener zegt: de pomp start maar bromt, verplaatst nauwelijks water en wordt warm. Er is een ding mis en je hoort niet waar. Druk op Volgende om te gaan zoeken.
+"""
+plant = [{ defect = "conductor_open", at = "-M1:V1" }]
+
+[[step]]
+id = "start"
+title = "Start the pump"
+title_nl = "Start de pomp"
+text = """
+Start the pump the way the operator does, so the contactor is in while you measure.
+"""
+text_nl = """
+Start de pomp zoals de bediener dat doet, zodat de contactor in is terwijl je meet.
+"""
+how = [
+  "On the page Control circuit, hold the mouse button on the round badge of the start button **-S1** for a moment and let go.",
+]
+how_nl = [
+  "Houd op de pagina Control circuit de muisknop even ingedrukt op de ronde knop van de startknop **-S1** en laat los.",
+]
+hints = [
+  "A push button reacts to a held press. A quick click only selects it.",
+]
+hints_nl = [
+  "Een drukknop reageert op een ingedrukt gehouden knop. Een snelle klik selecteert hem alleen.",
+]
+expect = { all = [{ coil_on = "-K1" }, { not = { pole_closed = "-S1" } }] }
+solve = [{ live_pole = { device = "-S1" } }]
+
+[[step]]
+id = "main"
+title = "Go to the main circuit"
+title_nl = "Ga naar het hoofdcircuit"
+text = """
+The motor and its cable are on the Main circuit page. The Live potentials card there says that -M1 does not run normally.
+"""
+text_nl = """
+De motor en zijn kabel staan op de pagina Main circuit. De kaart Live potentials meldt daar dat -M1 niet normaal draait.
+"""
+how = [
+  "Press {key:view.command_palette}, type **Main circuit** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **Main circuit** en druk op Enter.",
+]
+hints = [
+  "The pages are listed in the command search by their names.",
+]
+hints_nl = [
+  "De pagina's staan op naam in de opdrachtzoeker.",
+]
+expect = { page = "Main circuit" }
+solve = [{ page = "Main circuit" }]
+
+[[step]]
+id = "motor"
+title = "Measure at the motor"
+title_nl = "Meet bij de motor"
+text = """
+Start at the far end, at the load. Read the voltage between **U1** and **V1**, then between **U1** and **W1** of the motor -M1.
+"""
+text_nl = """
+Begin aan het verste eind, bij de belasting. Meet de spanning tussen **U1** en **V1** en daarna tussen **U1** en **W1** van de motor -M1.
+"""
+how = [
+  "In the Live potentials card press {ui:live.measure}. The Measure card opens on {ui:live.measure.voltage}. If that card folds up, click its header.",
+  "Click pin **U1** of -M1, then pin **V1**. Read the value.",
+  "Click pin **U1** again, then pin **W1**. If a list opens at the bottom of the window, press its Close button.",
+]
+how_nl = [
+  "Druk in de kaart Live potentials op {ui:live.measure}. De kaart Measure opent op {ui:live.measure.voltage}. Klapt die kaart dicht, klik dan op zijn kop.",
+  "Klik op pin **U1** van -M1 en dan op pin **V1**. Lees de waarde.",
+  "Klik weer op pin **U1** en dan op pin **W1**. Opent er onderaan het venster een lijst, druk dan op de knop Close.",
+]
+hints = [
+  "The pins of -M1 are at the bottom of the page, just above the motor circle.",
+]
+hints_nl = [
+  "De pennen van -M1 staan onderaan de pagina, vlak boven de motorcirkel.",
+]
+expect = { all = [{ measured = { kind = "voltage", between = ["-M1:U1", "-M1:V1"], at_least = 150, at_most = 250 } }, { measured = { kind = "voltage", between = ["-M1:U1", "-M1:W1"], at_least = 390 } }] }
+solve = [{ measure = { kind = "voltage", between = ["-M1:U1", "-M1:V1"] } }, { measure = { kind = "voltage", between = ["-M1:U1", "-M1:W1"] } }]
+
+[[step]]
+id = "relay"
+title = "Measure at the relay output"
+title_nl = "Meet aan de uitgang van het relais"
+text = """
+Now go one step back, to where the cable leaves the protection. Read between the outputs **2** and **4** of the overload relay -F2.
+"""
+text_nl = """
+Ga nu een stap terug, naar waar de kabel de beveiliging verlaat. Meet tussen de uitgangen **2** en **4** van het overstroomrelais -F2.
+"""
+how = [
+  "Click pin **2** of -F2, then pin **4**, the pins just below the relay.",
+]
+how_nl = [
+  "Klik op pin **2** van -F2 en dan op pin **4**, de pennen vlak onder het relais.",
+]
+hints = [
+  "The same two phases as U1 and V1, but before the cable.",
+]
+hints_nl = [
+  "Dezelfde twee fasen als U1 en V1, maar voor de kabel.",
+]
+expect = { measured = { kind = "voltage", between = ["-F2:2", "-F2:4"], at_least = 390 } }
+solve = [{ measure = { kind = "voltage", between = ["-F2:2", "-F2:4"] } }]
+
+[[step]]
+id = "where"
+title = "Where is the break?"
+title_nl = "Waar zit de onderbreking?"
+text = """
+The relay output reads 400 V between the same two phases that read about 200 V at the motor. Decide what that tells you.
+"""
+text_nl = """
+Aan de uitgang van het relais staat 400 V tussen dezelfde twee fasen die bij de motor ongeveer 200 V gaven. Bepaal wat dat je vertelt.
+"""
+how = [
+  "Pick the option that fits both readings.",
+]
+how_nl = [
+  "Kies de optie die bij beide metingen past.",
+]
+expect = { predicted = true }
+pause = true
+solve = [{ choose = 1 }]
+[step.predict]
+options = [
+  "A main pole of the contactor -K1 does not close",
+  "A conductor from the relay to V1 is open",
+  "Phase L2 is missing at the incoming supply",
+]
+options_nl = [
+  "Een hoofdpool van de contactor -K1 sluit niet",
+  "Een geleider van het relais naar V1 is onderbroken",
+  "Fase L2 ontbreekt al bij de voeding",
+]
+answer = 1
+why = "Both phases are healthy where the cable starts, so the supply, the fuses, the contactor and the relay all pass them. V1 is lost after the relay output. About 200 V, not zero, is what the meter shows here because the open terminal is still joined to the other two phases through the motor windings."
+why_nl = "Beide fasen zijn goed waar de kabel begint, dus voeding, zekeringen, contactor en relais laten ze door. V1 gaat na de uitgang van het relais verloren. Dat de meter ongeveer 200 V toont en niet nul, komt doordat de open klem via de motorwikkelingen nog aan de andere twee fasen hangt."
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the fault. It is hidden, so the Defects card shows no row for it: you repair it by naming the device it sits on.
+"""
+text_nl = """
+**Doel:** herstel de fout. Hij is verborgen, dus de kaart Defects toont er geen rij voor: je herstelt hem door het apparaat te noemen waarop hij zit.
+"""
+how = [
+  "Press {key:view.command_palette}, type **defects** and press Enter.",
+  "Click the field {ui:defects.guess}, type **-M1** and press {ui:defects.repair_device}. If you cannot see them, first press the card's float button at its top right.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **defects** en druk op Enter.",
+  "Klik op het veld {ui:defects.guess}, typ **-M1** en druk op {ui:defects.repair_device}. Zie je ze niet, druk dan eerst op de zweefknop rechtsboven op de kaart.",
+]
+hints = [
+  "A hidden fault has no row: type the tag of the device in the field Faulty device.",
+  "The conductor is open at the motor terminal. Type -M1.",
+]
+hints_nl = [
+  "Een verborgen fout heeft geen rij: typ de tag van het apparaat in het veld Faulty device.",
+  "De geleider is open op de motorklem. Typ -M1.",
+]
+expect = { not = { fault = "*" } }
+solve = [{ command = "sim.defects" }, { repair = "-M1" }]
+
+[[step]]
+id = "prove"
+title = "Prove the repair"
+title_nl = "Bewijs het herstel"
+text = """
+Repairing stops the pump, so prove it the way the operator would: start it again and read the same two pins as before. All pairs of a healthy motor carry 400 V.
+"""
+text_nl = """
+Het herstel stopt de pomp, dus bewijs het zoals de bediener dat doet: start hem opnieuw en meet dezelfde twee pennen als eerst. Bij een gezonde motor staat op alle paren 400 V.
+"""
+how = [
+  "Open the page Control circuit and hold the mouse button on the round badge of **-S1** for a moment.",
+  "Open the page Main circuit, then in the Measure card click pin **U1** of -M1 and then pin **V1**. If the card folds up, click its header.",
+]
+how_nl = [
+  "Open de pagina Control circuit en houd de muisknop even ingedrukt op de ronde knop van **-S1**.",
+  "Open de pagina Main circuit en klik in de kaart Measure op pin **U1** van -M1 en dan op pin **V1**. Klapt die kaart dicht, klik dan op zijn kop.",
+]
+hints = [
+  "If the reading does not come, click the two pins once more.",
+]
+hints_nl = [
+  "Verschijnt er geen waarde, klik dan de twee pennen nog eens aan.",
+]
+expect = { all = [{ measured = { kind = "voltage", between = ["-M1:U1", "-M1:V1"], at_least = 390 } }, { coil_on = "-K1" }] }
+solve = [{ page = "Control circuit" }, { live_pole = { device = "-S1" } }, { page = "Main circuit" }, { measure = { kind = "voltage", between = ["-M1:U1", "-M1:V1"] } }]
+
+[[step]]
+id = "report-back"
+title = "Write the fault report"
+title_nl = "Schrijf het storingsrapport"
+text = """
+You can now find a missing phase by working from the motor back towards the supply. Write four lines: what the operator saw, the readings, the open conductor at -M1:V1, and what was done. Note that a humming motor must be switched off at once, not left to run while you think.
+"""
+text_nl = """
+Je kunt nu een ontbrekende fase vinden door van de motor terug naar de voeding te werken. Schrijf vier regels: wat de bediener zag, de metingen, de onderbroken geleider bij -M1:V1 en wat er is gedaan. Noteer dat je een brommende motor meteen uitschakelt en niet laat doorlopen terwijl je nadenkt.
+"""

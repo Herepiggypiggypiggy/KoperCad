@@ -42,7 +42,7 @@ const PITCH_MM: f64 = 50.0;
 /// Width of a box, mm.
 const BOX_W: f64 = 44.0;
 /// Height of a box, mm.
-const BOX_H: f64 = 17.0;
+const BOX_H: f64 = 20.5;
 /// Width of the supply box, mm.
 const SUPPLY_W: f64 = 64.0;
 /// Height of the run between two levels, mm.
@@ -51,6 +51,11 @@ const LINK_H: f64 = 21.0;
 const TEXT_MM: f64 = 2.3;
 /// Character height of the legend, mm.
 const SMALL_MM: f64 = 2.6;
+/// A character's advance as a share of its height, regular and bold, as the
+/// sheet is drawn on screen (a little more than Helvetica in print).
+const ADVANCE: (f64, f64) = (0.6, 0.66);
+/// The smallest share of its height a text is set in to fit its box.
+const SHRINK_FLOOR: f64 = 0.75;
 /// Line pitch of the legend, mm.
 const LEGEND_PITCH: f64 = 3.9;
 /// Smallest scale a crowded sheet is shrunk to, and the largest a sparse one
@@ -506,6 +511,13 @@ impl Canvas {
             return;
         }
         let w = w.min(self.right - x).max(0.0);
+        // A text a little too long for its box is set smaller, not cut.
+        let need = text.chars().count() as f64 * mm * if bold { ADVANCE.1 } else { ADVANCE.0 };
+        let mm = if need > w {
+            mm * (w / need).max(SHRINK_FLOOR)
+        } else {
+            mm
+        };
         self.layout.texts.push(TextBox {
             x: self.x(x),
             y: self.y(y),
@@ -731,16 +743,26 @@ fn draw_box(c: &mut Canvas, sl: &SingleLine, node: &Node, cx: f64, y: f64, conti
         Align::Left,
         true,
     );
-    c.text(
-        x + pad,
-        y + 0.6 + line_h,
-        tw,
-        line_h,
-        &second,
-        SMALL_MM,
-        Align::Left,
-        false,
-    );
+    // The description takes two lines when it needs them.
+    let max = (tw / (SMALL_MM * ADVANCE.0)).floor() as usize;
+    let mut described = wrap(&second, max);
+    if described.len() > 2 {
+        let rest = described.split_off(1).join(" ");
+        described.push(rest);
+    }
+    for (i, text) in described.iter().enumerate() {
+        c.text(
+            x + pad,
+            y + 0.6 + (1 + i) as f64 * line_h,
+            tw,
+            line_h,
+            text,
+            SMALL_MM,
+            Align::Left,
+            false,
+        );
+    }
+    let below = 1.0 + described.len().max(1) as f64;
     if node.kind == Kind::Supply {
         let ik = match sl.supply_ik_ka.value {
             Some(k) => format!("Ik max {} kA", fmt(k)),
@@ -773,7 +795,7 @@ fn draw_box(c: &mut Canvas, sl: &SingleLine, node: &Node, cx: f64, y: f64, conti
     }
     c.text(
         x + pad,
-        y + 0.6 + 2.0 * line_h,
+        y + 0.6 + below * line_h,
         tw,
         line_h,
         &load_line(node),
@@ -783,7 +805,7 @@ fn draw_box(c: &mut Canvas, sl: &SingleLine, node: &Node, cx: f64, y: f64, conti
     );
     c.text(
         x + pad,
-        y + 0.6 + 3.0 * line_h,
+        y + 0.6 + (below + 1.0) * line_h,
         tw,
         line_h,
         &current_line(node),

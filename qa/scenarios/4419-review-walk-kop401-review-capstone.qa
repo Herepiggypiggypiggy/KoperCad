@@ -28,6 +28,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 project
 expect "Open the flawed Pump station"
 shot 03-project-card
@@ -40,6 +42,8 @@ wait 10
 wait 12
 shot 03-project-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 review
 expect "Review the project"
 shot 04-review-card
@@ -72,6 +76,8 @@ click_anchor review.grade
 wait 8
 shot 04-review-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 writeup
 expect "Write it up"
 shot 05-writeup-card

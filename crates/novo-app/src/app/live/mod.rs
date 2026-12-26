@@ -520,6 +520,10 @@ impl LiveView {
             let mut netlist = project.netlist();
             // The coils that were on stay on while their own contacts feed
             // them, so a seal-in circuit holds after the button is released.
+            // A plant that starts from rest does so for the comparison too.
+            if self.solved.is_none() {
+                self.defects.forget_healthy();
+            }
             let held = self
                 .solved
                 .as_ref()
@@ -562,6 +566,9 @@ impl LiveView {
         if models && (changed || counting) {
             let held = before.as_ref().map(|(_, c)| c.clone()).unwrap_or_default();
             self.resolve_with_models(project, &held, clock_before.clone());
+        }
+        if let Some(s) = self.solved.as_ref() {
+            self.defects.follow(&s.settled.energized, &self.clock);
         }
         if let (Some(before), Some(clock)) = (before, clock_before) {
             self.note_order(project, before, clock);
@@ -796,8 +803,14 @@ impl LiveView {
 
     /// After a repair: the circuits that depend on the repaired devices come to rest (their
     /// buttons, hand-switched coils and sealed-in contactors), the rest of the plant keeps
-    /// running. False when that cannot be told, and the caller rests the whole plant.
-    pub(super) fn rest_circuit_of(&mut self, project: &Project, repaired: &[Defect]) -> bool {
+    /// running. A sealed-in line that would pull one of the `proof` coils in by itself rests too.
+    /// False when that cannot be told, and the caller rests the whole plant.
+    pub(super) fn rest_circuit_of(
+        &mut self,
+        project: &Project,
+        repaired: &[Defect],
+        proof: &[&str],
+    ) -> bool {
         let devices: Option<Vec<&str>> = repaired.iter().map(Defect::sits_on_device).collect();
         let Some(devices) = devices.filter(|d| !d.is_empty()) else {
             return false;
@@ -809,7 +822,7 @@ impl LiveView {
         let Some(solved) = self.solved.as_mut() else {
             return false;
         };
-        let Some(gone) = novo_sim::inject::resting_after_repair(
+        let Some(mut gone) = novo_sim::inject::resting_after_repair(
             project,
             &self.poles,
             &self.forced,
@@ -831,6 +844,24 @@ impl LiveView {
                 }
             }
         }
+        let left: BTreeSet<SymbolId> = solved
+            .settled
+            .energized
+            .difference(&gone)
+            .copied()
+            .collect();
+        let forced: BTreeSet<SymbolId> = self.forced.difference(&gone).copied().collect();
+        let Some(sealed) = novo_sim::inject::resting_for_proof(
+            project,
+            &self.poles,
+            &forced,
+            &left,
+            &self.clock,
+            proof,
+        ) else {
+            return false;
+        };
+        gone.extend(sealed);
         solved.settled.energized.retain(|coil| !gone.contains(coil));
         self.forced.retain(|coil| !gone.contains(coil));
         self.pushing = None;
@@ -1164,6 +1195,28 @@ pub(super) fn operators(project: &Project, page: PageId, poles: &PoleState) -> V
     operators_against(project, page, poles, poles, &novo_sim::rest_state(project))
 }
 
+/// Draws the poles of a contactor or relay as its coil works them, so that one pole that
+/// disagrees with the others (welded or stuck) does not stand out.
+pub(super) fn hide_split_poles(
+    project: &Project,
+    badges: &mut [PoleBadge],
+    driven: &BTreeSet<SymbolId>,
+    energized: &BTreeSet<SymbolId>,
+) {
+    let rest = novo_sim::rest_state(project);
+    for badge in badges
+        .iter_mut()
+        .filter(|b| b.mixed && driven.contains(&b.symbol))
+    {
+        let device = project.symbol(badge.symbol).and_then(|s| s.device());
+        let pulled = energized
+            .iter()
+            .any(|&c| project.symbol(c).and_then(|s| s.device()) == device);
+        badge.closed = rest.is_closed(badge.symbol, badge.group) != pulled;
+        badge.mixed = false;
+    }
+}
+
 /// `settled` with the contacts of hand buttons and switches put as the person left them, so
 /// that a defect in one of them is not drawn. Breakers keep what they did.
 fn handle_poles(
@@ -1400,16 +1453,10 @@ pub(super) fn potential_color(potential: &Potential) -> egui::Color32 {
         PotentialKind::DcPositive => color(palette.dc_positive),
         PotentialKind::DcNegative => color(palette.dc_negative),
         PotentialKind::Line | PotentialKind::Signal => {
-            let slot = potential
-                .name
-                .chars()
-                .rev()
-                .find_map(|c| c.to_digit(10))
-                .map_or_else(
-                    || potential.name.bytes().map(usize::from).sum::<usize>(),
-                    |d| d.saturating_sub(1) as usize,
-                )
-                % palette.line.len();
+            let slot = novo_sim::phase_number(&potential.name).map_or_else(
+                || potential.name.bytes().map(usize::from).sum::<usize>(),
+                |d| d.saturating_sub(1) as usize,
+            ) % palette.line.len();
             color(palette.line[slot])
         }
     }
@@ -1858,6 +1905,12 @@ impl NovoApp {
             dt,
             running,
         );
+        // A self-check gives no hints: a welded pole must not be marked (walk row PC2-62).
+        let unhinted = self
+            .learn
+            .run
+            .as_ref()
+            .is_some_and(|r| r.lesson().kind == novo_learn::Kind::Selfcheck);
         let live = &mut self.wb.live;
         let why_target = live.why;
         let hide_flow_marks = live.hide_flow;
@@ -1880,7 +1933,7 @@ impl NovoApp {
         );
         // A hidden fault must not show on the handle: the dot of a burnt button contact is
         // drawn as its button stands (B5-11).
-        let badges = if live.defects.any_masked() {
+        let mut badges = if live.defects.any_masked() {
             let shown = handle_poles(project, page, &live.poles, &solved.settled.poles);
             pole_badges(project, page, &shown)
         } else {
@@ -1889,6 +1942,9 @@ impl NovoApp {
         let mut driven = solved.settled.driven.clone();
         driven.extend(controller_driven);
         let energized = solved.settled.energized.clone();
+        if unhinted {
+            hide_split_poles(project, &mut badges, &driven, &energized);
+        }
         let shown: BTreeSet<SymbolId> = solved.forced.union(&solved.plc_on).copied().collect();
         let coils = coil_badges(project, page, &energized, &shown);
         let mut seen = inputs_seen(project, &solved.netlist, &solved.settled.solution);
@@ -1900,13 +1956,22 @@ impl NovoApp {
             .potentials()
             .map(|p| (p.id, (p.name.clone(), potential_color(p))))
             .collect();
-        let states = novo_sim::device_states(project, &solved.netlist, &solved.settled);
+        let mut states = novo_sim::device_states(project, &solved.netlist, &solved.settled);
+        // The story keeps the circuit's own account, so it gains no line while a button is held;
+        // it only drops "brake is shut" for a motor the drive run turns.
+        let mut told = states.clone();
+        self.wb
+            .sim_windows
+            .drive_run
+            .turn_motors(project, &mut states);
+        told.waiting.retain(|m| states.waiting.contains(m));
+        told.assumed.retain(|m| states.assumed.contains(m));
         let poles = solved.settled.poles.clone();
         // A lesson that keeps a fault hidden also keeps its cause out of this line (R-04).
         let story = novo_sim::explain::story_hiding(
             project,
             &solved.settled,
-            &states,
+            &told,
             // Named as the drawing in view prints it (SO-31).
             &|s| name_on_page(project, page, s),
             live.defects.any_masked(),
@@ -3363,6 +3428,7 @@ impl NovoApp {
         // "Click the device" must not work it as well: a learner who did opened the overload
         // contact and then read it as the fault (walk row B7-54).
         if !self.learn_asks_to_select() {
+            self.wb.inspector.live_switched = Some(symbol);
             self.live_pole_flip(symbol, group, together);
         }
     }
@@ -3444,6 +3510,7 @@ mod tests {
     mod changeover;
     mod dock_resize;
     mod hold;
+    mod no_drag;
     mod one_tool;
     mod operator_list;
     mod planted;
