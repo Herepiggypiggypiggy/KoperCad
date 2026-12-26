@@ -556,11 +556,9 @@ impl Palette {
                 }
             }
         }
-        // A lesson typed by its whole title also leads a greyed command that only
-        // echoes the typed words as its argument ("Wire list: and Bill of
-        // Materials"): Enter on that row does nothing.
+        // A lesson typed by its whole title also leads a command that only takes the
+        // typed words as its argument ("Parts: from a price list"), greyed or not.
         if !asks_for_lesson(query)
-            && best_enabled.is_none()
             && let Some(lesson) = rows
                 .iter()
                 .filter(|r| r.kind == Kind::Lesson && names(query, &r.label))
@@ -568,7 +566,7 @@ impl Palette {
                 .max()
         {
             for row in &mut rows {
-                if row.disabled.is_some() && matches!(row.target, Target::Run { .. }) {
+                if matches!(row.target, Target::Run { .. }) {
                     row.score = row.score.min(lesson - 1);
                 }
             }
