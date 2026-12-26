@@ -485,6 +485,7 @@ impl NovoApp {
         // the red dashed "removed" boxes and a Changes pane that counts them (build 8).
         self.wb.changes_ui = Default::default();
         self.wb.revisions.compare = None;
+        self.ol.forget_project();
         // The cross-reference index is keyed by revision, which two projects can share: the
         // Inspector's Relations of a motor starter showed the roller door's.
         self.wb.xref.invalidate();
