@@ -170,6 +170,18 @@ impl NovoApp {
             .map(|row| (step.id.clone(), row))
     }
 
+    /// The row of `list` that the open step's `solve` picks, so that a long list can bring it
+    /// into view.
+    pub(in crate::app) fn learn_wanted_row(&self, list: &str) -> Option<String> {
+        let step = self.learn.run.as_ref().and_then(|run| run.step())?;
+        step.solve.iter().find_map(|op| match op {
+            novo_learn::lesson::SolveOp::ListRow(l) if l.list_row.list == list => {
+                Some(l.list_row.row.clone())
+            }
+            _ => None,
+        })
+    }
+
     /// A lesson card is open and its step is not about the Inspector.
     pub(in crate::app) fn learn_wants_quiet_inspector(&self) -> bool {
         self.learn.card_on() && !self.learn.window && self.learn_inspector_target().is_none()

@@ -139,7 +139,7 @@ how_nl = ["Kies de passende optie."]
 hints = ["Which reading said OL?"]
 hints_nl = ["Welke meting gaf OL?"]
 pause = true
-expect = { predicted = true }
+expect = { predicted_right = true }
 solve = [ { choose = 2 } ]
 [step.predict]
 options = ["The stop button is stuck open", "The up contactor coil is broken", "The -K2 interlock stays open"]

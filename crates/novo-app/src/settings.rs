@@ -110,6 +110,11 @@ pub struct Settings {
     /// The interface size in percent: 100 (empty or 0), 125, 150 or 200,
     /// on top of the system's own scaling.
     pub ui_scale: u32,
+    /// The smallest text on the drawing, in screen points: 11 or 13; empty
+    /// or 0 is the standard 9.
+    pub text_floor: u32,
+    /// Draw moving things (fans, live flow, the 3D spin) half as often.
+    pub light_animation: bool,
     /// The optional Claude assistant (off until the person turns it on).
     pub ai: novo_ai::config::AiSettings,
     /// Whether the status bar is switched off (docs/design/workspaces.md §7).
@@ -499,6 +504,16 @@ impl Settings {
             150 => 1.5,
             200 => 2.0,
             _ => 1.0,
+        }
+    }
+
+    /// The smallest text on the drawing in screen points: smaller labels are
+    /// enlarged to it, or hidden by priority when there is no room.
+    pub fn text_floor_px(&self) -> f32 {
+        match self.text_floor {
+            11 => 11.0,
+            13 => 13.0,
+            _ => novo_canvas::declutter::MIN_TEXT_PX,
         }
     }
 

@@ -1543,6 +1543,8 @@ fn checks_tab(
         // The card keeps to part of the panel and scrolls inside itself, so
         // the list below always has room (on a tablet it filled the column).
         let card_height = (ui.available_height() - 70.0).max(200.0);
+        // The note box and its hint open above the check rows and push them out of the card.
+        let reveal_fail = mode.focus_note;
         egui::ScrollArea::vertical()
             .id_salt("walk_card")
             .max_height(card_height)
@@ -1610,6 +1612,9 @@ fn checks_tab(
                         ui.label(check.label());
                         let pass = ui.button("Pass");
                         let fail = ui.button("Fail");
+                        if reveal_fail && mode.fail_pending.is_some_and(|(_, c)| c == check) {
+                            fail.scroll_to_me(None);
+                        }
                         if first {
                             note_ctx(ui.ctx(), "commissioning.pass", "Pass button", &pass);
                             note_ctx(ui.ctx(), "commissioning.fail", "Fail button", &fail);

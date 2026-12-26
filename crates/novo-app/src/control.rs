@@ -86,7 +86,12 @@ pub fn publish_scene(scene: Value) {
 
 /// Whether `--control` was given, and on which port (0 picks a free one).
 pub fn requested_port() -> Option<u16> {
-    std::env::args().find_map(|a| {
+    port_in(std::env::args())
+}
+
+/// The port `--control` asks for among these arguments.
+pub(crate) fn port_in(mut args: impl Iterator<Item = String>) -> Option<u16> {
+    args.find_map(|a| {
         if a == "--control" {
             Some(0)
         } else {

@@ -7,8 +7,8 @@
 //! drawing, cooling, humidity and a control loop on the supply temperature are not covered.
 
 use super::field::{
-    self, FieldContact, FieldSide, LoadFeeder, MotorControl, Pins, Rung, load_feeder, motor_column,
-    relay_device,
+    self, FieldContact, FieldSide, LoadFeeder, MotorControl, Pins, Rung, estop_page, load_feeder,
+    motor_column, relay_device,
 };
 use super::{
     Draft, Feeder, FeederRow, Lineup, LineupError, Part, SpecTexts, SupplyInput, lineup_from_rows,
@@ -591,12 +591,21 @@ fn draw(
         Heater::Electric { .. } => electric_pages(s, side, stages, &mut pins),
     }
 
+    let zone = zone_tag(1);
+    let motors: Vec<usize> = (0..fans.len()).map(|j| j + 11).collect();
+    estop_page(
+        s,
+        std::slice::from_ref(&zone),
+        &motors,
+        None,
+        "RELAY-4CO-24VDC",
+        &mut pins,
+    );
     let page = s.page(if extract {
         "Control: supply and extract fan"
     } else {
         "Control: supply fan"
     });
-    let zone = zone_tag(1);
     s.device(
         s.tag(&zone),
         "Emergency stop of the unit".into(),
@@ -610,8 +619,7 @@ fn draw(
             &MotorControl {
                 n,
                 j,
-                zone: &zone,
-                release: RELEASE,
+                release: Some(RELEASE),
                 call: None,
             },
             &mut pins,

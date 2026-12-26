@@ -87,6 +87,11 @@ In the Cogs window press Add examples. With the relay selected, scroll the list 
 text_nl = """
 Druk in het Cogs-venster op Add examples. Scrol met het relais geselecteerd de lijst naar safety-relay-2ch, het tweekanaals veiligheidsrelais, en druk op Use ernaast. Een cog is code: de meegeleverde voorbeelden werken meteen, een cog uit andermans project moet je eerst toestaan.
 """
+expect = { signal = "cog_assigned" }
+how = ["In the Cogs window, press {ui:cogs.add_examples}.", "With the relay selected, find **safety-relay-2ch** in the list and press Use beside it."]
+how_nl = ["Druk in het Cogs-venster op {ui:cogs.add_examples}.", "Zoek met het relais geselecteerd **safety-relay-2ch** in de lijst en druk op Use ernaast."]
+point = { ui = "cogs.add_examples" }
+solve = [ { ui_click = "cogs.add_examples" }, { list_row = { list = "cogs.list", row = "safety-relay-2ch" } } ]
 
 [[step]]
 id = "pins-to-program"
