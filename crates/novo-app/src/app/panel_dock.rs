@@ -764,6 +764,12 @@ fn widen_id(slot: Slot) -> egui::Id {
     egui::Id::new(("dock_widen", slot.code()))
 }
 
+/// The pane that widened a strip and the width the strip had before, so the strip narrows again
+/// when that pane is gone (a strip the person sized keeps its size).
+fn widened_by_id(slot: Slot) -> egui::Id {
+    egui::Id::new(("dock_widened_by", slot.code()))
+}
+
 /// Notes what a pane's body used. A side pane whose content is wider than its
 /// strip asks the strip to open wider (once per width; the person can still
 /// drag it back), up to the most a strip may be. A table wider than that
@@ -791,7 +797,12 @@ fn remember_want(ctx: &egui::Context, name: &str, slot: Slot, used: egui::Vec2, 
     {
         let asked = need.min(most);
         if asked > strip_width + 2.0 {
-            ctx.data_mut(|d| d.insert_temp(widen_id(slot), asked));
+            ctx.data_mut(|d| {
+                d.insert_temp(widen_id(slot), asked);
+                if d.get_temp::<(String, f32)>(widened_by_id(slot)).is_none() {
+                    d.insert_temp(widened_by_id(slot), (name.to_owned(), strip_width));
+                }
+            });
             ctx.request_repaint();
         }
     }
@@ -1547,6 +1558,25 @@ fn spacers_of(ui: &mut egui::Ui, sides_only: Option<bool>) {
             .min(screen.width() * 0.5)
             .min(ui.available_width() - min_canvas(screen.width()))
             .max(SIDE_MIN);
+        // The pane that widened the strip is gone: the strip goes back to the width it had.
+        if slot != Slot::Bottom
+            && let Some((by, before)) =
+                ctx.data(|d| d.get_temp::<(String, f32)>(widened_by_id(slot)))
+        {
+            let sized = ctx.data(|d| d.get_temp::<bool>(sized_id(slot)).unwrap_or(false));
+            let drawn = ctx.data(|d| {
+                d.get_temp::<Vec<String>>(shown_id(slot, true))
+                    .unwrap_or_default()
+            });
+            if sized {
+                ctx.data_mut(|d| d.remove_temp::<(String, f32)>(widened_by_id(slot)));
+            } else if !drawn.contains(&by) {
+                ctx.data_mut(|d| {
+                    d.remove_temp::<(String, f32)>(widened_by_id(slot));
+                    d.insert_temp(widen_id(slot), before);
+                });
+            }
+        }
         if let Some(asked) = ctx.data_mut(|d| d.remove_temp::<f32>(widen_id(slot)))
             && slot != Slot::Bottom
         {
