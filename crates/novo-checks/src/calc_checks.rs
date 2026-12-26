@@ -951,6 +951,10 @@ fn is_motor(symbol: &SymbolInstance) -> bool {
     symbol.symbol.0.contains("/motors/")
 }
 
+fn is_frequency_converter(symbol: &SymbolInstance) -> bool {
+    symbol.symbol.0.contains("/drives/frequency_converter")
+}
+
 /// The magnetic (instantaneous) trip of a motor protection breaker (a 3RV-type motor starter
 /// protector), as a multiple of its setting: about 13 in the Siemens 3RV2 documentation. It is
 /// an ESTIMATE here: the value has not been read from a data sheet for this project, so the
@@ -1048,19 +1052,60 @@ fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     };
 
     let mut seen: BTreeSet<DeviceId> = BTreeSet::new();
-    for motor in project.symbols().filter(|s| is_motor(s)) {
+    for motor in project
+        .symbols()
+        .filter(|s| is_motor(s) || is_frequency_converter(s))
+    {
         let SymbolRole::Device { device, .. } = motor.role else {
             continue;
         };
         if !seen.insert(device) {
             continue;
         }
-        let Some(current) = project
+        // A stated current is judged against everything upstream. Without one, the motor's current
+        // is estimated from its power, and a drive stands in with its rated current for the
+        // current it draws; those estimates are only held against the protector's setting range,
+        // as a warning that says so.
+        let stated = project
             .rated_current_a(device)
             .or_else(|| device_number(project, device, "rated_current_a"))
-            .filter(|a| *a > 0.0)
-        else {
-            continue;
+            .filter(|a| *a > 0.0);
+        let drive = is_frequency_converter(motor);
+        let from_power = || {
+            device_number(project, device, "power_kw")
+                .or_else(|| device_number(project, device, "rated_power_kw"))
+                .filter(|p| *p > 0.0)
+                .and_then(|kw| {
+                    crate::calc::motor::full_load_current(kw, supply_voltage(project), 0.8, 0.8)
+                })
+        };
+        let (current, estimate) = match stated {
+            // A drive draws about what a motor of its power draws; its own rated current is the
+            // output side, so the power is the better figure when the part states one.
+            Some(a) if drive => match from_power() {
+                Some(p) => (
+                    p,
+                    Some("the drive is taken to draw what a motor of its power draws"),
+                ),
+                None => (
+                    a,
+                    Some("the drive's rated current stands for the current it draws"),
+                ),
+            },
+            Some(a) => (a, None),
+            None => {
+                let Some(a) = from_power() else {
+                    continue;
+                };
+                (
+                    a,
+                    Some(if drive {
+                        "the drive is taken to draw what a motor of its power draws"
+                    } else {
+                        "the motor's current is estimated from its power"
+                    }),
+                )
+            }
         };
 
         // Walk upstream, at most four hops: relay, contactor, fuse.
@@ -1124,16 +1169,26 @@ fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                     })
                 })
         };
-        let starter = Starter {
-            motor_current: current,
-            overload_range,
-            contactor_ac3_a: contactor_device
-                .and_then(|d| device_number(project, d, AC3_CURRENT_A)),
-            short_circuit,
-            max_short_circuit_a: [contactor_device, relay_device]
-                .into_iter()
-                .flatten()
-                .find_map(|d| device_number(project, d, MAX_SCPD_A)),
+        let starter = if estimate.is_some() {
+            Starter {
+                motor_current: current,
+                overload_range,
+                contactor_ac3_a: None,
+                short_circuit: None,
+                max_short_circuit_a: None,
+            }
+        } else {
+            Starter {
+                motor_current: current,
+                overload_range,
+                contactor_ac3_a: contactor_device
+                    .and_then(|d| device_number(project, d, AC3_CURRENT_A)),
+                short_circuit,
+                max_short_circuit_a: [contactor_device, relay_device]
+                    .into_iter()
+                    .flatten()
+                    .find_map(|d| device_number(project, d, MAX_SCPD_A)),
+            }
         };
         let tag = project
             .device(device)
@@ -1143,6 +1198,13 @@ fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
         chain.extend(found.values().filter_map(|s| device_of(s)));
         chain.dedup();
         let mut findings = check_starter(&starter);
+        if let Some(why) = estimate {
+            // An estimate never raises an error: a warning that says what it rests on.
+            for f in &mut findings {
+                f.severity = Severity::Warning;
+                f.message = format!("{} (estimate: {why})", f.message);
+            }
+        }
         // A protector rated above the top of its own setting range cannot be set to that rating:
         // said even where the rating is only an estimate, and worded as one.
         if let Some(d) = relay_device
