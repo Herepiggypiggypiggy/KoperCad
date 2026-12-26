@@ -5,7 +5,7 @@
 
 use std::collections::BTreeSet;
 
-use novo_checks::protection::model::Study as Protection;
+use novo_checks::protection::model::{DeviceType, Study as Protection};
 use novo_core::{Netlist, Project};
 use novo_sim::protection::Band;
 use novo_sim::study::{CurveSpec, DeviceSpec, NodeSpec, Study};
@@ -127,6 +127,7 @@ fn curve_of(device: &novo_checks::protection::model::ProjectDevice) -> DeviceSpe
         opening_time_s: 0.010,
         cool_tau_s: 600.0,
         initial_heat: 0.0,
+        overload_only: device.kind == DeviceType::OverloadRelay,
     }
 }
 

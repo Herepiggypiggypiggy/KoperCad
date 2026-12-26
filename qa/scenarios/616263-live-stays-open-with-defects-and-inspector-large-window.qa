@@ -1,4 +1,4 @@
-@title Lesson with Learn, Live, Defects and the Inspector in a 1707x918 window: Live stays open (R2B72-4)
+@title Lesson with Learn, Live, Defects and the Inspector in a 1707x918 window: the step works in Defects, folding swaps Live in (R2B72-4)
 @area Learn
 @sizes 1366x768 1920x1080
 # Re-walk finding R2B72-4: in a maximised window of about 1707x918 points, opening Defects folded Live potentials although the strip has room for the card, Live and Defects. Live must stay open where there is room, and at 1366 the Inspector folds before Live.
@@ -32,7 +32,21 @@ wait 6
 key Enter
 wait_s 5
 shot 01-defects-open
+# The step says: fold Live or Defects with its arrow to swap them when the stack is full. The stack is
+# full here (the card, Live, Defects and the Inspector do not fit in 918 points), so the rule folds Live
+# and the step works in the Defects card: its field and Repair button must be readable.
 expect_scene "pinned ok"
 expect_scene_not "pinned SHORT"
-expect_not "Unfold"
+expect "Faulty device"
+expect "Repair this device"
+expect "Back"
+check_layout
+# Swap as the step says: unfold Live. Defects folds in its place, and the card and Live's values stay readable.
+click_text "Unfold"
+wait_s 3
+shot 02-live-swapped-in
+expect_scene "pinned ok"
+expect_scene_not "pinned SHORT"
 expect "Reset"
+expect "Back"
+check_layout

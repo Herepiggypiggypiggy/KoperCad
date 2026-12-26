@@ -666,6 +666,27 @@ impl NovoApp {
         });
     }
 
+    /// An example an add-on carries: as [`Self::open_built`] with `saved` true, but built on a
+    /// worker in the real app. The crane kit's two-crane runway sizes and heat-checks its
+    /// cabinets as it builds, which froze the window for over a minute in a debug build.
+    pub(in crate::app) fn open_addon_built_in_background(
+        &mut self,
+        name: &str,
+        build: impl FnOnce(&mut Document) -> ModelResult<novo_core::ChangeSet> + Send + 'static,
+        welcome: &str,
+    ) {
+        if !background_wanted() {
+            self.open_built(name, build, welcome, true);
+            return;
+        }
+        self.start_build_job(name, welcome.to_owned(), Vec::new(), true, move |doc| {
+            build(doc).map_err(|e| e.to_string())?;
+            // As `open_built`: a failure leaves the project as built.
+            let _ = novo_examples::calc_inputs::complete_tracked(doc);
+            Ok(())
+        });
+    }
+
     fn start_build_job(
         &mut self,
         name: &str,

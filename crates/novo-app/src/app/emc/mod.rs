@@ -173,8 +173,10 @@ fn field_section(
     let Some(field) = &cached.report.field else {
         return;
     };
+    // A header never wraps, so only the section's name goes in it: a long one widened the
+    // docked pane and cut every line below it off at the right edge (walk PC2-21 re-check).
     let summary = if field.currents.is_empty() {
-        "Magnetic field estimate: no wire has a current yet".to_owned()
+        "No wire has a current yet".to_owned()
     } else {
         let worst = field
             .devices
@@ -183,12 +185,13 @@ fn field_section(
             .map(|d| format!(", {} sits in about {:.1} \u{b5}T", d.tag, d.b_ut))
             .unwrap_or_default();
         format!(
-            "Magnetic field estimate: {} wire{} with a current{worst}",
+            "{} wire{} with a current{worst}",
             field.currents.len(),
             if field.currents.len() == 1 { "" } else { "s" }
         )
     };
-    egui::CollapsingHeader::new(egui::RichText::new(summary).strong())
+    ui.label(summary);
+    egui::CollapsingHeader::new(egui::RichText::new("Magnetic field estimate").strong())
         .id_salt("emc_field_section")
         .default_open(false)
         .show(ui, |ui| {
@@ -328,6 +331,7 @@ pub(in crate::app) fn preview_card(
                 // button (walk PC2-21: 63 findings before, 67 after, plain Apply).
                 let worse = v.findings_after > v.findings_before;
                 if worse {
+                    ui.end_row();
                     crate::app::flags::shell::inline_flag(
                         ui,
                         false,
@@ -338,6 +342,9 @@ pub(in crate::app) fn preview_card(
                         ),
                         "The findings it brings are listed below. Apply anyway still takes one undo step.",
                     );
+                }
+                if worse {
+                    ui.end_row();
                 }
                 let button = ui
                     .button(if worse {
@@ -591,7 +598,7 @@ impl NovoApp {
                         if let Some(done) = &self.emc.done {
                             ui.colored_label(p.success, done);
                         }
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             if ui
                                 .button("Save EMC record (PDF)")
                                 .on_hover_text("The findings with what to do at the bench, the rules in the check, the assumptions and what is not checked, next to the project file (Documents\\KoperCAD until the project is saved). The PDF replaces an earlier record of yours; the Excel file never replaces one (a numbered name is used)")
