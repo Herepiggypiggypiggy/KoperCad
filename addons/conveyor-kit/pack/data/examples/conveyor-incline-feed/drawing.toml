@@ -371,29 +371,37 @@ at = [80.0, 40.0]
 kind = "symbol"
 page = "5"
 id = "s48"
-symbol = "iec/coils/contactor"
-tag = "=CNV+CAB-K11"
+symbol = "iec/contacts/nc"
+tag = "=CNV+CAB-Q11"
 at = [80.0, 64.0]
 
 [[element]]
-kind = "feed"
+kind = "symbol"
 page = "5"
-id = "f49"
-potential = "0V"
-at = [80.0, 84.0]
-down = true
+id = "s49"
+symbol = "iec/coils/contactor"
+tag = "=CNV+CAB-K11"
+at = [80.0, 88.0]
 
 [[element]]
 kind = "feed"
 page = "5"
 id = "f50"
+potential = "0V"
+at = [80.0, 108.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "5"
+id = "f51"
 potential = "+24V"
 at = [210.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s51"
+id = "s52"
 symbol = "iec/contacts/no"
 tag = "=CNV+CAB-K10"
 at = [210.0, 40.0]
@@ -401,7 +409,7 @@ at = [210.0, 40.0]
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s52"
+id = "s53"
 symbol = "iec/contacts/nc"
 tag = "=CNV+CAB-K52"
 at = [210.0, 64.0]
@@ -409,15 +417,23 @@ at = [210.0, 64.0]
 [[element]]
 kind = "symbol"
 page = "5"
-id = "s53"
+id = "s54"
+symbol = "iec/contacts/nc"
+tag = "=CNV+CAB-Q12"
+at = [210.0, 88.0]
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "s55"
 symbol = "iec/coils/contactor"
 tag = "=CNV+CAB-K12"
-at = [210.0, 88.0]
+at = [210.0, 112.0]
 
 [[element]]
 kind = "feed"
 page = "5"
-id = "f54"
+id = "f56"
 potential = "0V"
-at = [210.0, 108.0]
+at = [210.0, 132.0]
 down = true

@@ -243,7 +243,8 @@ connector = true
 symbol = "iec/modules/socket_box_8"
 pool = true
 [blackbox_feed]
-symbol = "iec/modules/module_box_8"
+# The cable comes from the terminals above it: a box with its pins on the top only.
+symbol = "iec/modules/socket_box_8"
 pool = true
 [blackbox_far]
 symbol = "iec/modules/module_box_8"

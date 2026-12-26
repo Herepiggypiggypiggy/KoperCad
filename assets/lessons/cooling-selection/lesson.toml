@@ -4,8 +4,8 @@ version = 1
 status = "ready"
 title = "Fix a hot cabinet with a fan and a grille"
 title_nl = "Een hete kast verhelpen met een ventilator en een rooster"
-summary = "Read the cooling selection of the Heat panel, add the proposed filter fan and grille in one click, and see in the verdict that the drives now stay under their limit."
-summary_nl = "Lees de koelingskeuze van het Heat-paneel, voeg de voorgestelde filterventilator en het rooster met één klik toe, en zie in het oordeel dat de aandrijvingen nu onder hun grens blijven."
+summary = "Read the cooling selection of the Heat panel, add the proposed filter fan and grille in one click, and check the new verdict: the proposal is sized on the mean air and may not be enough."
+summary_nl = "Lees de koelingskeuze van het Heat-paneel, voeg de voorgestelde filterventilator en het rooster met één klik toe, en controleer het nieuwe oordeel: het voorstel is op de gemiddelde lucht berekend en kan te weinig zijn."
 track = "cabinet"
 paths = [{ id = "tin-209", order = 21 }]
 order = 96
@@ -79,10 +79,10 @@ id = "after"
 title = "The verdict changes"
 title_nl = "Het oordeel verandert"
 text = """
-Wait for the new run. The verdict line at the top of the panel now says less than before, and **Vents and fans** under Setup lists the two openings instead of "None: the enclosure is sealed".
+Wait for the new run, then read the verdict. It judges each device's own surface, so one may still be over its limit, and a run that did not converge is not final. **Vents and fans** under Setup now lists the two openings.
 """
 text_nl = """
-Wacht op de nieuwe run. De oordeelsregel bovenaan het paneel zegt nu minder dan eerst, en **Vents and fans** onder Setup toont de twee openingen in plaats van "None: the enclosure is sealed".
+Wacht op de nieuwe run en lees het oordeel. Het beoordeelt het oppervlak van elk component, dus er kan er nog een boven zijn grens zijn, en een run die niet convergeert is niet definitief. **Vents and fans** onder Setup toont nu de twee openingen.
 """
 
 [[step]]
@@ -90,8 +90,8 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can read the cooling proposal, add it with one click and see its effect in the verdict. Next, **Cooling advice** tries many places and sizes for the openings instead of the standard proposal. Remember the numbers are estimates until a measurement says otherwise.
+You can read the cooling proposal, add it with one click and see its effect in the verdict, including what it did not fix. Next, **Cooling advice** tries many places and sizes for the openings instead of the standard proposal. Remember the numbers are estimates until a measurement says otherwise.
 """
 text_nl = """
-Je kunt het koelingsvoorstel lezen, met één klik toevoegen en het effect in het oordeel zien. Hierna probeert **Cooling advice** veel plaatsen en maten voor de openingen in plaats van het standaardvoorstel. Onthoud dat de getallen schattingen zijn tot een meting anders zegt.
+Je kunt het koelingsvoorstel lezen, met één klik toevoegen en het effect in het oordeel zien, ook wat het niet oploste. Hierna probeert **Cooling advice** veel plaatsen en maten voor de openingen in plaats van het standaardvoorstel. Onthoud dat de getallen schattingen zijn tot een meting anders zegt.
 """
