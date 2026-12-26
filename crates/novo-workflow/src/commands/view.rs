@@ -115,6 +115,19 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Project,
     ),
     cmd(
+        "view.3d_explode",
+        "Pull the 3D cabinet apart in build order",
+        "View",
+        &[
+            "exploded",
+            "explode",
+            "pull apart",
+            "exploded view",
+            "layers apart",
+        ],
+        Needs::Project,
+    ),
+    cmd(
         "view.3d_assembly_next",
         "Build order in 3D: next step",
         "View",

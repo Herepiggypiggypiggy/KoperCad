@@ -114,6 +114,7 @@ pub const RELOCATED: &[(&str, Home)] = &[
     ("view.3d_section", Home::Rail),
     ("view.3d_save_view", Home::Rail),
     ("view.3d_assembly", Home::Rail),
+    ("view.3d_explode", Home::Rail),
     ("view.3d_shell", Home::Rail),
     ("view.3d_door_layer", Home::Rail),
     ("view.3d_wires", Home::Rail),

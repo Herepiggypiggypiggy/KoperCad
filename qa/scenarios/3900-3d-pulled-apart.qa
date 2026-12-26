@@ -1,0 +1,18 @@
+@title 3D view: Pulled apart lifts rails, ducts, devices, wires and door into layers
+@area 3D
+@sizes 1366x768 1920x1080
+# The command is in the 3D Layers list and in the palette. It spreads the cabinet in build order; the slider sets the spread.
+open qa/fixtures/cabinet-cooler-layout.novo
+wait 30
+click_text 3D #1
+wait 40
+shot before
+key ctrl+k
+wait 10
+text exploded
+wait 10
+shot palette
+expect Pull the 3D cabinet apart in build order
+key Return
+wait 40
+shot after

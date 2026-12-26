@@ -321,6 +321,7 @@ const PALETTE_ONLY: &[(&str, &str)] = &[
 pub const MOVED: &[&str] = &[
     // The 3D rail and its flyouts.
     "view.3d_assembly",
+    "view.3d_explode",
     "view.3d_door_layer",
     "view.3d_device_shapes",
     "view.3d_surfaces",

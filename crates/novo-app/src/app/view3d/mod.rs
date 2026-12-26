@@ -196,6 +196,7 @@ pub(crate) struct View3dMode {
     built_layers: Layers,
     /// The build order position the scene was built with, and its steps.
     built_assembly: Option<usize>,
+    built_explode: Option<f32>,
     /// The Wire-it position the scene was built with.
     built_wire_it: Option<usize>,
     /// Wire-it: the plan, the ticks waiting to be applied and the lit path.
@@ -334,6 +335,7 @@ impl Default for View3dMode {
             heat_scene: None,
             built_layers: Layers::default(),
             built_assembly: None,
+            built_explode: None,
             built_wire_it: None,
             wire_it: Default::default(),
             strip_fitted: false,
@@ -576,6 +578,7 @@ impl NovoApp {
             || !matches!(&mode.built, Some((s, r, _)) if *s == id && *r == revision)
             || mode.built_layers != layers
             || mode.built_assembly != mode.controls.assembly
+            || mode.built_explode != mode.controls.explode
             || mode.built_wire_it != mode.controls.wire_it
             || mode.built_hidden != mode.controls.hidden
             || mode.built_duct_fill != mode.controls.duct_fill
@@ -734,6 +737,10 @@ impl NovoApp {
                     let at = at.min(mode.assembly_steps.len());
                     shown = novo_view3d::assembly::at(&mode.assembly_steps, at, shown);
                 }
+                // Pulled apart: the layers stand out in build order (picture only).
+                if let Some(spread) = mode.controls.explode {
+                    shown = novo_view3d::explode::exploded(&mode.assembly_steps, shown, spread);
+                }
                 if let Some((_, _, old)) = &mode.built {
                     let mut current = Scene::clone(old);
                     novo_view3d::build::refresh(&mut current, shown);
@@ -744,6 +751,7 @@ impl NovoApp {
                 mode.built = Some((id, revision, Arc::new(shown)));
                 mode.built_layers = layers;
                 mode.built_assembly = mode.controls.assembly;
+                mode.built_explode = mode.controls.explode;
                 mode.built_wire_it = mode.controls.wire_it;
                 mode.built_hidden = mode.controls.hidden.clone();
                 mode.built_duct_fill = mode.controls.duct_fill;

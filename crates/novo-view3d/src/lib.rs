@@ -27,6 +27,7 @@ pub mod cull;
 pub mod demo;
 pub mod door;
 pub mod emc;
+pub mod explode;
 pub mod feel;
 pub mod governor;
 pub mod hide;

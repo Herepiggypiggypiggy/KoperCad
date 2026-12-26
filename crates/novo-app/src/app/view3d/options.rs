@@ -60,6 +60,7 @@ pub(crate) enum ViewOption {
     Measure,
     Section,
     BuildOrder,
+    Exploded,
     WireIt,
     TrackpadPans,
 }
@@ -283,6 +284,15 @@ pub(crate) const ALL: &[Spec] = &[
         command: "view.3d_assembly",
     },
     Spec {
+        option: ViewOption::Exploded,
+        label: "Pulled apart",
+        hint: "Pull the cabinet apart in build order: the plate stays, then rails, \
+               ducts, devices and wires stand out one layer after the other, and \
+               the door furthest. Only the picture moves; the project is untouched.",
+        home: Walk,
+        command: "view.3d_explode",
+    },
+    Spec {
         option: ViewOption::WireIt,
         label: "Wire-it",
         hint: "Run the wires one at a time in bench order (earth, power, 24 V, \
@@ -363,6 +373,7 @@ pub(crate) fn read(
         ViewOption::Measure => mode.measure.on,
         ViewOption::Section => mode.view.state.section.is_some(),
         ViewOption::BuildOrder => c.assembly.is_some(),
+        ViewOption::Exploded => c.explode.is_some(),
         ViewOption::WireIt => c.wire_it.is_some(),
     }
 }
@@ -491,6 +502,11 @@ impl Owners<'_> {
                     c.wire_it = None;
                 }
             }
+            ViewOption::Exploded => {
+                if on != c.explode.is_some() {
+                    c.explode = on.then_some(crate::app::view3d::controls::EXPLODE_START);
+                }
+            }
             ViewOption::WireIt => {
                 if on != c.wire_it.is_some() {
                     c.wire_it = on.then_some(crate::app::view3d::wire_it::RESUME);
@@ -576,7 +592,7 @@ mod tests {
             assert_eq!(ViewOption::from_command(s.command), Some(s.option));
         }
         // Every variant is in the table once.
-        assert_eq!(ALL.len(), 25);
+        assert_eq!(ALL.len(), 26);
     }
 
     #[test]

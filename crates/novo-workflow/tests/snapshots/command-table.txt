@@ -200,6 +200,7 @@ CommandInfo { id: "view.3d_wires", label: "Show or hide the wires in 3D", group:
 CommandInfo { id: "view.3d_slotted_ducts", label: "Show or hide slotted (fingered) ducts in 3D", group: "View", keywords: ["slotted ducts", "slotted duct", "fingered ducts", "finger duct", "fingers", "slots", "wiring duct", "trunking", "solid ducts"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_shadows", label: "Show or hide shadows in 3D", group: "View", keywords: ["shadows", "light", "soft shadows"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_assembly", label: "Build order in 3D: step through rails, ducts, devices, wires", group: "View", keywords: ["build order", "assembly", "steps", "mounting order", "sequence"], verbs: [], arguments: [], needs: Project }
+CommandInfo { id: "view.3d_explode", label: "Pull the 3D cabinet apart in build order", group: "View", keywords: ["exploded", "explode", "pull apart", "exploded view", "layers apart"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_assembly_next", label: "Build order in 3D: next step", group: "View", keywords: ["build order next", "assembly next", "next step"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_assembly_previous", label: "Build order in 3D: previous step", group: "View", keywords: ["build order back", "assembly previous", "previous step"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "view.3d_wire_it", label: "Wire-it in 3D: run the wires one at a time, in bench order", group: "View", keywords: ["wire-it", "wire it", "wiring order", "wiring mode", "run wires", "wire sequence", "hand wiring"], verbs: [], arguments: [], needs: Project }
@@ -828,6 +829,7 @@ Aliases { command: "view.3d_wires", verbs: ["draden tonen in 3d"], words: ["drad
 Aliases { command: "view.3d_slotted_ducts", verbs: ["gleufkanalen tonen in 3d"], words: ["gleufkanaal", "gleufkanalen", "kabelgoot", "bedradingskanaal"] }
 Aliases { command: "view.3d_shadows", verbs: ["schaduw tonen in 3d"], words: ["schaduw", "schaduwen"] }
 Aliases { command: "view.3d_assembly", verbs: ["bouwvolgorde in 3d"], words: ["bouwvolgorde", "montagevolgorde", "stappen"] }
+Aliases { command: "view.3d_explode", verbs: ["kast uit elkaar halen in 3d"], words: ["uit elkaar", "explosietekening", "exploded"] }
 Aliases { command: "view.3d_wire_it", verbs: ["bedrading stap voor stap in 3d"], words: ["bedrading", "draden trekken", "draadvolgorde"] }
 Aliases { command: "view.3d_wire_it_next", verbs: ["volgende draad"], words: ["draad verder"] }
 Aliases { command: "view.3d_wire_it_previous", verbs: ["vorige draad"], words: ["draad terug"] }
