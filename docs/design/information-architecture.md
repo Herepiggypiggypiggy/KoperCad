@@ -9,7 +9,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | centre | 112 |
 | drawer toolbar | 19 |
 | panel | 24 |
-| palette only | 24 |
+| palette only | 32 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -421,28 +421,36 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `view.command_field_here` | Command field at the pointer | Keys | Space |
 | `view.command_palette` | Command field | View | Ctrl+K |
 | `view.commissioning` | Commissioning | View › Workspace | Ctrl+7 |
+| `view.density_next` | Compact, standard or touch controls | Keys |  |
 | `view.devices_drawer` | Devices | Tool rail | Ctrl+5 |
 | `view.emc` | EMC view: cable classes, keep-clear zones and hot spots (indicative model) | Tool rail |  |
 | `view.emc_nets` | EMC net classes on the schematic (indicative) | View |  |
 | `view.fit` | Zoom to fit | View | Home |
 | `view.fit_sheet` | Fit whole sheet | View |  |
 | `view.focus` | Focus mode | View | Ctrl+Shift+F |
+| `view.frame_time` | Show frame time | Keys |  |
 | `view.front` | Front view (of the selection, if any) | View › 3D views |  |
 | `view.full_screen` | Full screen | View | F11 |
 | `view.grid` | Grid and snap | View |  |
 | `view.hide_references_device` | Hide or show cross references of the selected device | View › Cross references |  |
 | `view.hide_references_page` | Hide or show cross references on this page | View › Cross references |  |
+| `view.high_contrast` | High contrast on or off | Keys |  |
 | `view.icon_gallery` | Icon gallery | Keys |  |
+| `view.interface_larger` | Larger interface | Keys |  |
+| `view.interface_reset` | Interface size 100 percent | Keys |  |
+| `view.interface_smaller` | Smaller interface | Keys |  |
 | `view.iso` | Isometric view (of the selection, if any) | View › 3D views |  |
 | `view.left_out` | Ghost what the options leave out | View › Layers |  |
 | `view.override_marks` | Show override marks | View › Layers | Shift+O |
 | `view.pin_outline` | Pin outline | View › Panels |  |
 | `view.protection` | Protection: curves, selectivity, rating | Simulate |  |
+| `view.reduce_motion` | Reduce motion on or off | Keys |  |
 | `view.reports` | Reports | View › Workspace |  |
 | `view.reset_panels` | Reset panel layout | View |  |
 | `view.schematic` | Schematic | View › Workspace | Ctrl+1 |
 | `view.shortcuts` | Keyboard shortcuts | Help | ? |
 | `view.terminals_drawer` | Terminals | Tool rail | Ctrl+3 |
+| `view.theme_toggle` | Light or dark theme | Keys |  |
 | `view.toggle_marks` | Show or hide marks | View › Layers | Shift+P |
 | `view.toggle_references` | Show, fade or hide cross references | View › Cross references | Shift+X |
 | `view.top` | Top view (of the selection, if any) | View › 3D views |  |

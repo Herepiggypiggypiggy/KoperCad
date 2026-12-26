@@ -870,13 +870,12 @@ fn articles(s: &mut Draft, signals: &[Signal], plan: &StationPlan) {
             &[],
         );
     }
-    let mut seen: Vec<SignalKind> = Vec::new();
+    let mut seen: Vec<&'static str> = Vec::new();
     for sig in signals {
-        if seen.contains(&sig.kind) {
-            continue;
-        }
-        seen.push(sig.kind);
-        if let Some((id, desc, loss)) = field_article(sig.kind) {
+        if let Some((id, desc, loss)) = field_article(sig.kind, &sig.name)
+            && !seen.contains(&id)
+        {
+            seen.push(id);
             s.article(
                 id,
                 desc,
@@ -888,15 +887,28 @@ fn articles(s: &mut Draft, signals: &[Signal], plan: &StationPlan) {
     }
 }
 
+/// Whether an opening contact is a float switch: only when the signal says so. A guard, a stop
+/// or a door contact is a plain contact.
+fn is_float(name: &str) -> bool {
+    name.to_lowercase().contains("float")
+}
+
 /// The planning article of a field device, `None` when the group has none (analog output).
-fn field_article(kind: SignalKind) -> Option<(&'static str, &'static str, f64)> {
+fn field_article(kind: SignalKind, name: &str) -> Option<(&'static str, &'static str, f64)> {
     Some(match kind {
         SignalKind::DiNo => (
             "SWITCH-NO-1",
             "Switch contact, 1 NO (limit switch, push button or relay contact)",
             0.0,
         ),
-        SignalKind::DiNc => ("FLOAT-NC-10M", "Float switch, 1 NC, 10 m cable", 0.0),
+        SignalKind::DiNc if is_float(name) => {
+            ("FLOAT-NC-10M", "Float switch, 1 NC, 10 m cable", 0.0)
+        }
+        SignalKind::DiNc => (
+            "SWITCH-NC-1",
+            "Switch contact, 1 NC (guard, door, stop or limit contact)",
+            0.0,
+        ),
         SignalKind::DqValve => (
             "VALVE-SOLENOID-24V",
             "Solenoid valve coil 24 V DC, 3 W",
@@ -1357,8 +1369,10 @@ fn draw_signal(
         SignalKind::DiNo | SignalKind::DiNc => {
             let (symbol, p1, p2) = if sig.kind == SignalKind::DiNo {
                 ("iec/sensors/proximity_no", "13", "14")
-            } else {
+            } else if is_float(&sig.name) {
                 ("iec/sensors/float_nc", "21", "22")
+            } else {
+                ("iec/sensors/proximity_nc", "21", "22")
             };
             let x = 40.0 + 36.0 * j as f64;
             let n = counters.next('B');
@@ -1369,6 +1383,7 @@ fn draw_signal(
             let b = s.sym(page, symbol, (x, 72.0), tg.clone());
             let t2 = s.term(page, x1, &format!("B{n}.2"), (x, 108.0), false);
             let ch = s.channel(page, card, &ch_name, "iec/plc/digital_input", (x, 132.0));
+            s.name_channel(&ch, &sig.name);
             s.wire(page, &format!("{f}:1"), &format!("{t1}:1"), 0.75, &[], None);
             s.wire(
                 page,
@@ -1394,7 +1409,7 @@ fn draw_signal(
                 &[],
                 None,
             );
-            let (art, ..) = field_article(sig.kind).expect("an input has an article");
+            let (art, ..) = field_article(sig.kind, &sig.name).expect("an input has an article");
             s.device(tg, sig.name.clone(), Part::Article(art.into()));
         }
         SignalKind::DqValve | SignalKind::DqRelay | SignalKind::DqLamp => {
@@ -1413,6 +1428,7 @@ fn draw_signal(
                 s.tag(&format!("{letter}{n}"))
             };
             let ch = s.channel(page, card, &ch_name, "iec/plc/digital_output", (x, 40.0));
+            s.name_channel(&ch, &sig.name);
             if in_field {
                 let w = field_cable(s, counters, &sig.name);
                 let t1 = s.term(page, x1, &format!("{letter}{n}.1"), (x, 56.0), false);
@@ -1454,7 +1470,7 @@ fn draw_signal(
                     None,
                 );
             }
-            let (art, ..) = field_article(sig.kind).expect("an output has an article");
+            let (art, ..) = field_article(sig.kind, &sig.name).expect("an output has an article");
             s.device(tg, sig.name.clone(), Part::Article(art.into()));
         }
         SignalKind::AiTransmitter => {
@@ -1473,6 +1489,7 @@ fn draw_signal(
                 "iec/plc/analog_input",
                 (x + 24.0, 124.0),
             );
+            s.name_channel(&ch, &sig.name);
             s.wire(page, &format!("{f}:1"), &format!("{tp}:1"), 0.75, &[], None);
             s.wire(
                 page,
@@ -1498,13 +1515,14 @@ fn draw_signal(
                 &[],
                 None,
             );
-            let (art, ..) = field_article(sig.kind).expect("an input has an article");
+            let (art, ..) = field_article(sig.kind, &sig.name).expect("an input has an article");
             s.device(tg, sig.name.clone(), Part::Article(art.into()));
         }
         SignalKind::AoTerminals => {
             let x = 40.0 + 36.0 * j as f64;
             let n = counters.next('B');
             let ch = s.channel(page, card, &ch_name, "iec/plc/analog_output", (x, 40.0));
+            s.name_channel(&ch, &sig.name);
             let t1 = s.term(page, x1, &format!("AO{n}+"), (x, 80.0), false);
             let z = s.feed(page, "0V", (x + 12.0, 52.0), false);
             let t2 = s.term(page, x1, &format!("AO{n}-"), (x + 12.0, 80.0), false);

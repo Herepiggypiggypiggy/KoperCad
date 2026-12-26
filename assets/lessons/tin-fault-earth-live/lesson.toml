@@ -152,7 +152,7 @@ Een pad van ongeveer 1 ohm voorbij de open automaat: een geleider op de spoelkle
 """
 how = ["Pick the device at whose terminal you measured the voltage."]
 how_nl = ["Kies het apparaat aan wiens klem je de spanning mat."]
-expect = { predicted = true }
+expect = { predicted_right = true }
 pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
