@@ -144,10 +144,10 @@ title_nl = "Bedenk je over een afgewezen voorstel"
 text = "Deleting a terminal proposal declines it for good, so it does not come back every time the drawing changes. **Restore declined terminal proposals** brings them all back. If there is none it says **No declined terminal proposals**."
 text_nl = "Een klemvoorstel verwijderen wijst het voorgoed af, zodat het niet bij elke tekenwijziging terugkomt. **Restore declined terminal proposals** brengt ze allemaal terug. Is er geen, dan zegt het **No declined terminal proposals**."
 how = [
-  "Press {key:view.command_palette}, type **declined** and choose {ui:cmd.terminal.restore_declined}.",
+  "Press {key:view.command_palette}, type **declined terminal** and choose {ui:cmd.terminal.restore_declined}.",
 ]
 how_nl = [
-  "Druk op {key:view.command_palette}, typ **declined** en kies {ui:cmd.terminal.restore_declined}.",
+  "Druk op {key:view.command_palette}, typ **declined terminal** en kies {ui:cmd.terminal.restore_declined}.",
 ]
 point = { ui = "cmd.terminal.restore_declined" }
 expect = { command = "terminal.restore_declined" }

@@ -204,6 +204,7 @@ pub fn problem_report() -> String {
     let mut out = String::new();
     write_header(&mut out);
     let _ = writeln!(out, "Last command: {}", last_command());
+    out.push_str(&crate::app::frame_budget::report_lines());
     if let Some(dir) = log_dir() {
         let _ = writeln!(out, "Log folder: {}", dir.display());
         out.push('\n');
