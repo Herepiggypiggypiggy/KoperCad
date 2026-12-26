@@ -202,6 +202,7 @@ crates/novo-app/src/app/lesson/*          Learn Learning
 crates/novo-app/src/app/assistant/*       Assistant
 crates/novo-app/src/app/autopilot/*       Reports Check Journeys
 crates/novo-app/src/command_field.rs      Search Palette Menus
+crates/novo-app/src/card_press.rs         @frame Learn Learning Search Palette Menus
 crates/novo-app/src/dialogs.rs            @chrome Files
 crates/novo-app/src/diag.rs               Start Hostile
 crates/novo-app/src/font_pack.rs          Start
