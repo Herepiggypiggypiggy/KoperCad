@@ -183,12 +183,12 @@ impl NovoApp {
                     if novo_theme::kit::number_committed(ui, &r) && value != scale {
                         ask = Some(Ask::Scale(value));
                     }
-                    let import = ui.button("Import drawing (DXF)");
-                    if import.on_hover_text("The floor plan to draw on").clicked() {
+                    let import = ui.button("Import DXF");
+                    if import.on_hover_text("The floor plan drawing to draw on").clicked() {
                         ask = Some(Ask::Import);
                     }
                     if drawing {
-                        let measure = ui.button("Set drawing scale");
+                        let measure = ui.button("Set scale");
                         if measure
                             .on_hover_text("Click both ends of a length you know, then type it")
                             .clicked()

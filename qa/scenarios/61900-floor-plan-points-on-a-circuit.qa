@@ -27,7 +27,7 @@ click_text "New floor plan page"
 wait 20
 expect "Scale 1:"
 answer_dialog qa/fixtures/dxf/ground-floor.dxf
-click_text "Import drawing (DXF)"
+click_text "Import DXF"
 wait 30
 shot floor-plan-drawing
 click_text "Double socket"
