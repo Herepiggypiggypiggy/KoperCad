@@ -3320,6 +3320,7 @@ impl NovoApp {
         // "Click the device" must not work it as well: a learner who did opened the overload
         // contact and then read it as the fault (walk row B7-54).
         if !self.learn_asks_to_select() {
+            self.wb.inspector.live_switched = Some(symbol);
             self.live_pole_flip(symbol, group, together);
         }
     }
