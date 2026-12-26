@@ -58,8 +58,8 @@ solve = [ { command = "view.3d_assembly" } ]
 id = "next"
 title = "Put on the first part"
 title_nl = "Plaats het eerste onderdeel"
-text = "Each step adds one part. What the step adds is shown in blue and named on that card: **Part step 1 of N** and what to do with it."
-text_nl = "Elke stap voegt één onderdeel toe. Wat de stap toevoegt is blauw en genoemd op die kaart: **Part step 1 of N** en wat je ermee doet."
+text = "Each step adds one part. What the step adds is shown in blue and named on that card as Part step 1 of N, with what to do with it."
+text_nl = "Elke stap voegt één onderdeel toe. Wat de stap toevoegt is blauw en genoemd op die kaart als Part step 1 of N, met wat je ermee doet."
 how = [
   "Click {ui:build_order.next} on the Build order card.",
 ]

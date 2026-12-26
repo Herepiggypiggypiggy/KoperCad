@@ -102,10 +102,10 @@ id = "filter-mat"
 title = "A filter mat costs pressure"
 title_nl = "Een filtermat kost druk"
 text = """
-A filter mat on a grille or a fan adds a pressure drop, and **Dust on it**, lower in the Heat panel, raises that drop as the mat clogs. A clogged mat lets less air through and the cabinet runs hotter. The model uses the mat law at about 4 Pa only, so read it as a ranking of choices.
+A filter mat on a grille or a fan adds a pressure drop. Pick one under Filter mat in that opening of the list; only then does Dust on it appear below it. Dust raises that drop as the mat clogs. A clogged mat lets less air through and the cabinet runs hotter. The model uses the mat law at about 4 Pa only, so read it as a ranking of choices.
 """
 text_nl = """
-Een filtermat op een rooster of ventilator voegt drukverlies toe, en **Dust on it**, lager in het Heat-paneel, verhoogt dat verlies naarmate de mat vervuilt. Een vervuilde mat laat minder lucht door en de kast wordt warmer. Het model gebruikt de matwet alleen bij ongeveer 4 Pa, lees het dus als een rangorde van keuzes.
+Een filtermat op een rooster of ventilator voegt drukverlies toe. Kies er een bij Filter mat in die opening van de lijst; pas dan verschijnt Dust on it eronder. Vuil verhoogt dat verlies naarmate de mat vervuilt. Een vervuilde mat laat minder lucht door en de kast wordt warmer. Het model gebruikt de matwet alleen bij ongeveer 4 Pa, lees het dus als een rangorde van keuzes.
 """
 point = { ui = "view3d.heat" }
 

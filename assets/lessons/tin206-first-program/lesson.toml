@@ -107,10 +107,10 @@ id = "press-start"
 title = "Press and release Start"
 title_nl = "Druk Start in en laat los"
 text = """
-Press and hold the Hold to press button next to **-S1** on this page, then let go. The program switches output 0 and the conveyor contactor **-K21** pulls in: the live card says so on this page, and its coil lights on page 5. This step ticks when the contactor is on and you have let go of the button.
+In the Live potentials card, press and hold the Hold to press button next to **-S1**, then let go. The program switches output 0 and the conveyor contactor **-K21** pulls in: the live card says so on this page, and its coil lights on page 5. This step ticks when the contactor is on and you have let go of the button.
 """
 text_nl = """
-Houd de knop Hold to press naast **-S1** ingedrukt en laat dan los. Het programma schakelt uitgang 0 en de transportbandcontactor **-K21** trekt aan: de live-kaart meldt dat op deze pagina, en zijn spoel licht op pagina 5 op. Deze stap is klaar als de contactor aan is en je de knop hebt losgelaten.
+Houd in de kaart Live potentials de knop Hold to press naast **-S1** ingedrukt en laat dan los. Het programma schakelt uitgang 0 en de transportbandcontactor **-K21** trekt aan: de live-kaart meldt dat op deze pagina, en zijn spoel licht op pagina 5 op. Deze stap is klaar als de contactor aan is en je de knop hebt losgelaten.
 """
 how = [
   "Press and hold the Hold to press button of **-S1**, then let go.",
@@ -157,10 +157,10 @@ id = "press-stop"
 title = "Press and release Stop"
 title_nl = "Druk Stop in en laat los"
 text = """
-Stop is a break contact: the input is on while the button rests and goes off when you press it. Hold **-S2**, then let go. The contactor drops and stays off, because nothing starts it again.
+Stop is a break contact: the input is on while the button rests and goes off when you press it. Hold **-S2**, then let go. The contactor **-K21** drops and stays off, because nothing starts it again.
 """
 text_nl = """
-Stop is een verbreekcontact: de ingang is aan zolang de knop rust en gaat uit als je hem indrukt. Houd **-S2** ingedrukt en laat dan los. De contactor valt af en blijft uit, want niets start hem opnieuw.
+Stop is een verbreekcontact: de ingang is aan zolang de knop rust en gaat uit als je hem indrukt. Houd **-S2** ingedrukt en laat dan los. De contactor **-K21** valt af en blijft uit, want niets start hem opnieuw.
 """
 how = [
   "Press and hold the Hold to press button of **-S2**, then let go.",
