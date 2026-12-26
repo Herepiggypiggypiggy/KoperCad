@@ -43,6 +43,8 @@ wait 6
 wait 12
 shot 04-duplicate-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 copy-tags
 expect "Read the copy's tags"
 shot 05-copy-tags-card
@@ -51,7 +53,6 @@ wait 8
 wait 12
 shot 05-copy-tags-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 6 undo
@@ -62,6 +63,8 @@ wait 6
 wait 12
 shot 06-undo-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 renumber
 expect "Renumber without breaking anything"
 shot 07-renumber-card
@@ -74,13 +77,14 @@ wait 6
 wait 12
 shot 07-renumber-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 done
 expect "Names you can trust"
 shot 08-done-card
 wait 12
 shot 08-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

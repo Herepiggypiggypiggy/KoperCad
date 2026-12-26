@@ -19,6 +19,8 @@ wait 6
 wait 12
 shot 01-see-gap-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 open-parts
 expect "Open the Parts library"
 shot 02-open-parts-card
@@ -31,13 +33,14 @@ wait 6
 wait 12
 shot 02-open-parts-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 search
 expect "Search by order number"
 shot 03-search-card
 wait 12
 shot 03-search-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 4 one-click-import
@@ -71,7 +74,6 @@ shot 07-drop-in-card
 wait 12
 shot 07-drop-in-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 8 done

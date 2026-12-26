@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Cost against heat: box, air or source (kop405-cost-vs-heat)
 @area Learn
+@auto_next
 # Started from the generator (kopercad-cli lesson qa kop405-cost-vs-heat), now hand-edited: step 5 clicks Add starter sizes and closes the window. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
