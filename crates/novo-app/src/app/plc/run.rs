@@ -686,6 +686,9 @@ impl NovoApp {
                     cpu::sections(ui, &mut looped.bench, &mut plc.cpu, &plc.text);
                 }
                 super::bench_ui::test_bench(ui, &plc.text, &mut plc.bench);
+                if plc.bench.take_from_io() {
+                    action = Some(PlcAction::BenchFromIo);
+                }
                 let ctrl = plc
                     .looped
                     .as_ref()
@@ -782,6 +785,21 @@ impl NovoApp {
                     Err(e) => plc.error = Some(e),
                 }
             }
+            Some(PlcAction::BenchFromIo) => {
+                let (Some(doc), Some(view)) =
+                    (self.backend.document(), self.canvas.schematic_ref())
+                else {
+                    return;
+                };
+                let project = doc.project();
+                let index = PlcIndex::build(project, view.editor.catalog.library());
+                let result = super::bench_from_io::script(&index.io_rows(project));
+                let bench = &mut self.wb.live.plc.bench;
+                match result {
+                    Ok(text) => bench.set_script(text),
+                    Err(e) => bench.set_note(e),
+                }
+            }
             Some(PlcAction::Apply) => {
                 let (Some(doc), Some(view)) =
                     (self.backend.document(), self.canvas.schematic_ref())
@@ -802,6 +820,7 @@ impl NovoApp {
 
 enum PlcAction {
     FromDrawing,
+    BenchFromIo,
     Apply,
     Open,
     Save,
