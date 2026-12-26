@@ -639,7 +639,7 @@ impl NovoApp {
             text.push_str(&format!(". Could not remove {}", stuck.join(", ")));
         }
         self.job_ok("export.handover");
-        self.message_file(text, folder);
+        self.message_package(text, folder);
         self.wb.exports.last = Some(folder.to_owned());
         Some(folder.to_owned())
     }

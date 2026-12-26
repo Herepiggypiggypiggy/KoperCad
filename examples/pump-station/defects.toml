@@ -17,6 +17,7 @@ mm2 = 2.5
 id = "D2"
 kind = "safety"
 subject = "=PMP+FLD-M1"
+also = ["=PMP+CAB-U1", "=PMP+CAB-X1"]
 finding = "Pump 1 has no protective earth: the PE wire from drive U1 to the motor terminal is missing"
 [[defect.edit]]
 op = "remove_wire"
