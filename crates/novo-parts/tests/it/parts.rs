@@ -476,6 +476,7 @@ fn catalog_file_round_trips() {
     let mut back = CatalogPart::from_model(&model);
     back.keywords = part.keywords.clone();
     back.sources = part.sources.clone();
+    back.dimensions_source = part.dimensions_source;
     assert_eq!(&back, part);
     // A newer format is refused, not misread.
     std::fs::write(&path, r#"{"format": 99, "parts": []}"#).unwrap();

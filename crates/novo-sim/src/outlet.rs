@@ -9,7 +9,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-use novo_core::{AnyId, Endpoint, Netlist, PotentialId, Project, SymbolId};
+use novo_core::{AnyId, Endpoint, Net, Netlist, PotentialId, Project, SymbolId, SymbolInstance};
 
 use crate::{Gate, Live, PoleState, Solution, plc};
 
@@ -23,6 +23,12 @@ enum Through {
     },
     /// A power supply's output: live while its wired inputs are.
     Source { inputs: Vec<usize> },
+    /// A name with no name in front of it: live while every pole from it back to a main switch
+    /// or a converter is closed and the converter's inputs are live (no inputs: a main switch).
+    Unnamed {
+        poles: Vec<(SymbolId, usize)>,
+        inputs: Vec<usize>,
+    },
 }
 
 struct Outlet {
@@ -57,6 +63,10 @@ impl Outlets {
                     input,
                 } => state.is_closed(*symbol, *group) && live(*input),
                 Through::Source { inputs } => inputs.iter().all(|&n| live(n)),
+                Through::Unnamed { poles, inputs } => {
+                    poles.iter().all(|&(s, g)| state.is_closed(s, g))
+                        && inputs.iter().all(|&n| live(n))
+                }
             })
             .collect()
     }
@@ -102,9 +112,85 @@ impl Outlets {
     }
 }
 
+/// The function (`=A1`) of the page a net is drawn on; empty outside any function.
+fn function_of<'a>(project: &'a Project, net: &Net) -> &'a [String] {
+    net.endpoints
+        .iter()
+        .find_map(|end| match end {
+            Endpoint::Pin { symbol, .. } => {
+                let page = project.symbol(*symbol)?.page;
+                Some(project.page(page)?.structure.function.as_slice())
+            }
+            _ => None,
+        })
+        .unwrap_or_default()
+}
+
 /// Terminals and connectors join their pins for good: nothing to switch.
 fn switches(key: &str) -> bool {
     !key.contains("/terminals/") && !key.contains("/connectors/")
+}
+
+/// A way across a symbol from one net to another, upstream: (symbol, group, from, to).
+type Step<'a> = (&'a SymbolInstance, usize, usize, usize);
+
+/// Every way upstream across a symbol: a pole from its output to its input, a block that joins
+/// more pins than two in every direction.
+fn steps<'a>(project: &'a Project, netlist: &Netlist) -> Vec<Step<'a>> {
+    let mut out = Vec::new();
+    for symbol in project.symbols() {
+        for (g, group) in symbol.pass_through.iter().enumerate() {
+            let nets: Vec<usize> = group
+                .iter()
+                .filter_map(|&pin| netlist.net_of(Endpoint::pin(symbol.id, pin)))
+                .map(|n| n.0 as usize)
+                .collect();
+            if let ([_, _], &[input, output]) = (&group[..], &nets[..]) {
+                out.push((symbol, g, output, input));
+            } else if group.len() > 2 {
+                for &a in &nets {
+                    out.extend(nets.iter().map(|&b| (symbol, g, a, b)));
+                }
+            }
+        }
+    }
+    out
+}
+
+/// The poles to close, and the converter's inputs (empty for a main switch).
+type Behind = (Vec<(SymbolId, usize)>, Vec<usize>);
+
+/// What has to be closed from a pole back to the nearest main switch or converter output;
+/// `None` when neither is behind it.
+fn to_supply(
+    steps: &[Step<'_>],
+    gates: &[Gate],
+    (symbol, group, input, output): (&SymbolInstance, usize, usize, usize),
+) -> Option<Behind> {
+    let main = |s: &SymbolInstance| s.symbol.0.contains("/switches/main_switch");
+    let mut seen = BTreeSet::from([output, input]);
+    let mut queue = VecDeque::from([(input, vec![(symbol.id, group)], main(symbol))]);
+    while let Some((net, path, at_switch)) = queue.pop_front() {
+        if at_switch {
+            return Some((path, Vec::new()));
+        }
+        if let Some(gate) = gates.iter().find(|g| g.outputs.contains(&net)) {
+            return Some((path, gate.inputs.clone()));
+        }
+        for &(s, g, from, to) in steps {
+            if from != net || !seen.insert(to) {
+                continue;
+            }
+            let mut path = path.clone();
+            let switched = switches(&s.symbol.0);
+            // A terminal or connector has nothing to close.
+            if switched {
+                path.push((s.id, g));
+            }
+            queue.push_back((to, path, switched && main(s)));
+        }
+    }
+    None
 }
 
 /// Finds the outlets of a drawing and what each feeds.
@@ -132,6 +218,7 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
         beside[a].push(b);
         beside[b].push(a);
     }
+    let upstream_steps = steps(project, netlist);
     let mut outlets = Vec::new();
     // The nets in front of an outlet, by potential: supplies or outlets further up.
     let mut above: BTreeMap<PotentialId, BTreeSet<usize>> = BTreeMap::new();
@@ -152,7 +239,12 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
             }
             queue.extend(beside[net].iter().copied().filter(|&n| seen.insert(n)));
         }
-        if !supplied {
+        let unnamed = if supplied {
+            None
+        } else {
+            to_supply(&upstream_steps, gates, (symbol, group, input, output))
+        };
+        if !supplied && unnamed.is_none() {
             continue;
         }
         for &potential in &nets[output].defined {
@@ -160,10 +252,16 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
             outlets.push(Outlet {
                 potential,
                 net: output,
-                through: Through::Pole {
-                    symbol: symbol.id,
-                    group,
-                    input,
+                through: match &unnamed {
+                    Some((poles, inputs)) => Through::Unnamed {
+                        poles: poles.clone(),
+                        inputs: inputs.clone(),
+                    },
+                    None => Through::Pole {
+                        symbol: symbol.id,
+                        group,
+                        input,
+                    },
                 },
             });
         }
@@ -195,6 +293,14 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
         // The furthest down outlets feed the rest of the drawing.
         let feeders: Vec<usize> = own.iter().copied().filter(|&n| !is_above(n)).collect();
         for (n, net) in nets.iter().enumerate() {
+            // A part of the plant with its own switch for this supply takes the name from that
+            // switch alone: its neighbour's switch does not feed it.
+            let here = function_of(project, net);
+            let mine: Vec<usize> = feeders
+                .iter()
+                .copied()
+                .filter(|&f| !here.is_empty() && function_of(project, &nets[f]) == here)
+                .collect();
             // A PLC output's name exists only while the output is on: it is not fed by name.
             let standing = net.sources.iter().any(|s| {
                 s.potential == potential
@@ -203,7 +309,7 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
             });
             if standing && !own.contains(&n) && !is_above(n) {
                 distributed.insert((n, potential));
-                for &from in &feeders {
+                for &from in if mine.is_empty() { &feeders } else { &mine } {
                     joins.entry((from, potential)).or_default().push(n);
                 }
             }

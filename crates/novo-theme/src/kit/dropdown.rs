@@ -82,6 +82,30 @@ pub fn dropdown_sized(
     options: &[&str],
     width: f32,
 ) -> (egui::Response, bool) {
+    dropdown_box(ui, id, current, options, width, false)
+}
+
+/// Like [`dropdown_sized`], but the box stays `width` wide and cuts a longer
+/// choice with an ellipsis, so it cannot push the rest of a table row out of
+/// view. The open list still shows every choice in full.
+pub fn dropdown_clipped(
+    ui: &mut Ui,
+    id: impl std::hash::Hash + std::fmt::Debug,
+    current: &mut usize,
+    options: &[&str],
+    width: f32,
+) -> (egui::Response, bool) {
+    dropdown_box(ui, id, current, options, width, true)
+}
+
+fn dropdown_box(
+    ui: &mut Ui,
+    id: impl std::hash::Hash + std::fmt::Debug,
+    current: &mut usize,
+    options: &[&str],
+    width: f32,
+    clip: bool,
+) -> (egui::Response, bool) {
     let id = ui.make_persistent_id(id);
     let filter_id = id.with("filter");
     let recent_id = id.with("recent");
@@ -89,59 +113,62 @@ pub fn dropdown_sized(
     let searchable = options.len() >= SEARCH_FROM;
     let mut changed = false;
     let selected = options.get(*current).copied().unwrap_or("");
-    let outcome = egui::ComboBox::from_id_salt(id)
+    let mut combo = egui::ComboBox::from_id_salt(id)
         .selected_text(selected)
-        .width(width)
-        .show_ui(ui, |ui| {
-            let mut filter: String = ui.data(|d| d.get_temp(filter_id)).unwrap_or_default();
-            let recent: Vec<usize> = ui.data(|d| d.get_temp(recent_id)).unwrap_or_default();
-            let mut first_match_entered = false;
-            if searchable {
-                let edit = ui.add(
-                    egui::TextEdit::singleline(&mut filter)
-                        .hint_text("Search")
-                        .desired_width(f32::INFINITY),
-                );
-                if !edit.has_focus() && filter.is_empty() {
-                    edit.request_focus();
-                }
-                first_match_entered =
-                    edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-                ui.add_space(space::S);
+        .width(width);
+    if clip {
+        combo = combo.truncate();
+    }
+    let outcome = combo.show_ui(ui, |ui| {
+        let mut filter: String = ui.data(|d| d.get_temp(filter_id)).unwrap_or_default();
+        let recent: Vec<usize> = ui.data(|d| d.get_temp(recent_id)).unwrap_or_default();
+        let mut first_match_entered = false;
+        if searchable {
+            let edit = ui.add(
+                egui::TextEdit::singleline(&mut filter)
+                    .hint_text("Search")
+                    .desired_width(f32::INFINITY),
+            );
+            if !edit.has_focus() && filter.is_empty() {
+                edit.request_focus();
             }
-            let order = dropdown_order(options, &filter, &recent);
-            let mut pick = if first_match_entered {
-                order.first().copied()
-            } else {
-                None
-            };
-            let mut entries = Vec::with_capacity(order.len());
-            for &i in &order {
-                let entry = ui.selectable_label(i == *current, options[i]);
-                entries.push((i, entry.rect));
-                if entry.clicked() {
-                    pick = Some(i);
-                }
+            first_match_entered =
+                edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+            ui.add_space(space::S);
+        }
+        let order = dropdown_order(options, &filter, &recent);
+        let mut pick = if first_match_entered {
+            order.first().copied()
+        } else {
+            None
+        };
+        let mut entries = Vec::with_capacity(order.len());
+        for &i in &order {
+            let entry = ui.selectable_label(i == *current, options[i]);
+            entries.push((i, entry.rect));
+            if entry.clicked() {
+                pick = Some(i);
             }
-            ui.data_mut(|d| d.insert_temp(entries_id, entries));
-            if order.is_empty() {
-                ui.weak("No match");
+        }
+        ui.data_mut(|d| d.insert_temp(entries_id, entries));
+        if order.is_empty() {
+            ui.weak("No match");
+        }
+        if let Some(i) = pick {
+            if i != *current {
+                *current = i;
+                changed = true;
             }
-            if let Some(i) = pick {
-                if i != *current {
-                    *current = i;
-                    changed = true;
-                }
-                let mut recent = recent;
-                recent.retain(|&r| r != i);
-                recent.insert(0, i);
-                recent.truncate(RECENT);
-                ui.data_mut(|d| d.insert_temp(recent_id, recent));
-                filter.clear();
-                ui.close();
-            }
-            ui.data_mut(|d| d.insert_temp(filter_id, filter));
-        });
+            let mut recent = recent;
+            recent.retain(|&r| r != i);
+            recent.insert(0, i);
+            recent.truncate(RECENT);
+            ui.data_mut(|d| d.insert_temp(recent_id, recent));
+            filter.clear();
+            ui.close();
+        }
+        ui.data_mut(|d| d.insert_temp(filter_id, filter));
+    });
     if outcome.inner.is_none() {
         // Closed: the next opening starts with an empty search.
         ui.data_mut(|d| d.remove::<String>(filter_id));
