@@ -54,7 +54,7 @@ note step 5 reset
 expect "Reset it, as the colleague did"
 shot 05-reset-card
 wait_s 24
-click 1351 540
+click 1351 557
 wait 10
 click_anchor live.protection.reset
 wait 25
