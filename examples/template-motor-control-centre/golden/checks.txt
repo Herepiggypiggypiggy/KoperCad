@@ -4,26 +4,31 @@ Info check.missing_part: =MCC+CTL-F3 has no part
 Info check.missing_part: =MCC+CTL-G1 has no part
 Info check.missing_part: =MCC+CTL-T1 has no part
 Info check.missing_part: =MCC+F1-K1 has no part
+Info check.missing_part: =MCC+F1-K3 has no part
 Info check.missing_part: =MCC+F1-M1 has no part
 Info check.missing_part: =MCC+F1-Q1 has no part
 Info check.missing_part: =MCC+F1-S1 has no part
 Info check.missing_part: =MCC+F1-S2 has no part
 Info check.missing_part: =MCC+F2-K1 has no part
+Info check.missing_part: =MCC+F2-K3 has no part
 Info check.missing_part: =MCC+F2-M1 has no part
 Info check.missing_part: =MCC+F2-Q1 has no part
 Info check.missing_part: =MCC+F2-S1 has no part
 Info check.missing_part: =MCC+F2-S2 has no part
 Info check.missing_part: =MCC+F3-K1 has no part
+Info check.missing_part: =MCC+F3-K3 has no part
 Info check.missing_part: =MCC+F3-M1 has no part
 Info check.missing_part: =MCC+F3-Q1 has no part
 Info check.missing_part: =MCC+F3-S1 has no part
 Info check.missing_part: =MCC+F3-S2 has no part
 Info check.missing_part: =MCC+F4-K1 has no part
+Info check.missing_part: =MCC+F4-K3 has no part
 Info check.missing_part: =MCC+F4-M1 has no part
 Info check.missing_part: =MCC+F4-Q1 has no part
 Info check.missing_part: =MCC+F4-S1 has no part
 Info check.missing_part: =MCC+F4-S2 has no part
 Info check.same_short_tag: -K1 is used under =MCC+F1, =MCC+F2, =MCC+F3, =MCC+F4: separate devices
+Info check.same_short_tag: -K3 is used under =MCC+F1, =MCC+F2, =MCC+F3, =MCC+F4: separate devices
 Info check.same_short_tag: -M1 is used under =MCC+F1, =MCC+F2, =MCC+F3, =MCC+F4: separate devices
 Info check.same_short_tag: -Q1 is used under =MCC+F1, =MCC+F2, =MCC+F3, =MCC+F4: separate devices
 Info check.same_short_tag: -S1 is used under =MCC+F1, =MCC+F2, =MCC+F3, =MCC+F4: separate devices
