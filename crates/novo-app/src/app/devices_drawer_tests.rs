@@ -4,6 +4,7 @@ use novo_core::{DeviceTag, Project};
 
 use super::gate1_tests::Drive;
 use crate::actions::Action;
+use eframe::egui;
 
 fn project(d: &Drive) -> &Project {
     d.app.backend.document().unwrap().project()
@@ -93,4 +94,45 @@ fn ticks_do_not_follow_into_another_project() {
     d.app.set_selection_location("FIELD");
     d.frame();
     assert_eq!(location_of(&d, "-B1"), "");
+}
+
+#[test]
+fn a_nearly_empty_tab_keeps_the_drawer_tall_and_its_edge_drags_it_taller() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.app.wb.drawer = Some(super::workbench::Drawer::Terminals);
+    for _ in 0..3 {
+        d.frame();
+    }
+    let rect = || {
+        egui::PanelState::load(&ctx, egui::Id::new("drawer"))
+            .expect("the drawer is shown")
+            .outer_rect
+    };
+    let first = rect();
+    // Its share of a 900 point window, not the 120 point minimum.
+    assert!(first.height() > 250.0, "{first:?}");
+    let grab = egui::pos2(first.center().x, first.top() + 2.0);
+    let to = grab - egui::vec2(0.0, 150.0);
+    let button = |pos, pressed| egui::Event::PointerButton {
+        pos,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: egui::Modifiers::NONE,
+    };
+    d.frame_with(vec![egui::Event::PointerMoved(grab)]);
+    d.frame_with(vec![button(grab, true)]);
+    for step in 1..=5 {
+        let at = grab.lerp(to, step as f32 / 5.0);
+        d.frame_with(vec![egui::Event::PointerMoved(at)]);
+    }
+    d.frame_with(vec![button(to, false)]);
+    d.frame();
+    let after = rect();
+    assert!(
+        after.height() > first.height() + 100.0,
+        "{first:?} {after:?}"
+    );
 }
