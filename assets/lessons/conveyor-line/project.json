@@ -14,7 +14,7 @@
     },
     "properties": {}
   },
-  "next_id": 303,
+  "next_id": 305,
   "parts": [],
   "potentials": [
     {
@@ -3585,8 +3585,8 @@
       "symbol": "iec/connectivity/potential_feed",
       "placement": {
         "origin": {
-          "x": 60.0,
-          "y": 70.0
+          "x": 36.0,
+          "y": 38.0
         },
         "rotation": "0",
         "mirrored": false
@@ -3947,6 +3947,14 @@
       "position": {
         "x": 132.0,
         "y": 84.0
+      }
+    },
+    {
+      "id": 303,
+      "page": 265,
+      "position": {
+        "x": 36.0,
+        "y": 56.0
       }
     }
   ],
@@ -6534,20 +6542,12 @@
       },
       "to": {
         "type": "junction",
-        "junction": 282
+        "junction": 303
       },
       "route": [
         {
           "x": 60.0,
           "y": 56.0
-        },
-        {
-          "x": 36.0,
-          "y": 56.0
-        },
-        {
-          "x": 36.0,
-          "y": 84.0
         }
       ],
       "number": "49",
@@ -6565,7 +6565,7 @@
       },
       "to": {
         "type": "junction",
-        "junction": 282
+        "junction": 303
       },
       "route": [],
       "number": null,
@@ -6588,6 +6588,28 @@
       },
       "route": [],
       "number": null,
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 304,
+      "page": 265,
+      "from": {
+        "type": "junction",
+        "junction": 303
+      },
+      "to": {
+        "type": "junction",
+        "junction": 282
+      },
+      "route": [
+        {
+          "x": 36.0,
+          "y": 84.0
+        }
+      ],
+      "number": "49",
       "color": null,
       "cross_section_mm2": null,
       "properties": {}
