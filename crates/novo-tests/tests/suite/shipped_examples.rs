@@ -106,3 +106,149 @@ fn every_shipped_example_passes_its_routing_and_3d_checks() {
         .collect();
     assert!(failed.is_empty(), "failed (messages above): {failed:?}");
 }
+
+/// Examples where a motor is meant to run again by itself, and say so. Keep this short.
+const RESTARTS_ON_PURPOSE: &[(&str, &str)] = &[];
+
+/// After an emergency stop, a breaker or overload trip, or the return of the supply, no motor of a
+/// shipped example runs again until somebody starts it.
+#[test]
+fn no_shipped_example_restarts_a_motor_by_itself() {
+    let mut failures = Vec::new();
+    for example in examples() {
+        if RESTARTS_ON_PURPOSE.iter().any(|(id, _)| *id == example.id) {
+            continue;
+        }
+        failures.extend(
+            restarts(example.project())
+                .into_iter()
+                .map(|f| format!("{}: {f}", example.id)),
+        );
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// The motors of a project that run again after something is switched off and back on.
+fn restarts(project: &Project) -> Vec<String> {
+    use novo_sim::walkthrough::{Action, Check, MotorIs, Step, Verdict, Walkthrough, run};
+    let mut motors = Vec::new();
+    // Push buttons that start or reset, switches left on, and everything that switches off.
+    let (mut pushed, mut held, mut trips) = (Vec::new(), Vec::new(), Vec::new());
+    for d in project.devices() {
+        let tag = d.tag.to_string();
+        let symbols = project.symbols_of_device(d.id);
+        let has = |part: &str| symbols.iter().any(|s| s.symbol.0.contains(part));
+        if has("/motors/") {
+            motors.push(tag);
+        } else if has("operators/pushbutton_no") {
+            pushed.push(tag);
+        } else if has("operators/selector_no") || has("operators/keyswitch_no") {
+            held.push(tag);
+        } else if has("emergency_stop") {
+            trips.push((tag, "emergency stop"));
+        } else if has("switch_disconnector") {
+            trips.push((tag, "main switch"));
+        } else if has("motor_protection") || has("overload") {
+            trips.push((tag, "motor protection"));
+        } else if has("/protection/") {
+            trips.push((tag, "breaker"));
+        }
+    }
+    if motors.is_empty() {
+        return Vec::new();
+    }
+    let operate = |t: f64, device: &str, operated: bool| Step {
+        t,
+        action: Action::Operate {
+            device: device.into(),
+            pin: None,
+            operated,
+        },
+        note: String::new(),
+    };
+    let stopped = |t: f64, device: &str| Step {
+        t,
+        action: Action::Expect {
+            check: Check::Motor {
+                device: device.into(),
+                is: MotorIs::Stopped,
+            },
+        },
+        note: device.into(),
+    };
+    // Switches on, then every button twice: a reset has to come before a start.
+    let mut start: Vec<Step> = held.iter().map(|s| operate(0.5, s, true)).collect();
+    // A reset has to come before a start: every button twice.
+    for at in [0.2, 0.6] {
+        start.extend(pushed.iter().map(|b| operate(at, b, true)));
+        start.extend(pushed.iter().map(|b| operate(at + 0.2, b, false)));
+    }
+    let ran_at = 2.0;
+    let walk = |steps: Vec<Step>| {
+        let walkthrough = Walkthrough {
+            format: 1,
+            name: "restart".into(),
+            description: String::new(),
+            tail: 0.5,
+            steps,
+        };
+        run(project, &walkthrough)
+            .steps
+            .into_iter()
+            .filter(|s| s.verdict == Verdict::Fail)
+            .collect::<Vec<_>>()
+    };
+    let mut steps = start.clone();
+    steps.extend(motors.iter().map(|m| stopped(ran_at, m)));
+    // A motor that the check "stopped" fails for is running.
+    let running: Vec<String> = walk(steps).into_iter().map(|s| s.note).collect();
+    if running.is_empty() {
+        return Vec::new();
+    }
+    // Everything of one kind is switched off and on together: a motor that restarts after its own
+    // breaker, its supply or an emergency stop shows all the same, and a plant of hundreds of
+    // motors takes four simulations instead of hundreds.
+    let kind = |tag: &String| trips.iter().find(|t| &t.0 == tag).map(|t| t.1);
+    let failures: Vec<String> = [
+        "emergency stop",
+        "breaker",
+        "motor protection",
+        "main switch",
+    ]
+    .into_iter()
+    .filter_map(|of| {
+        let group: Vec<&String> = trips
+            .iter()
+            .map(|t| &t.0)
+            .filter(|t| kind(t) == Some(of))
+            .collect();
+        if group.is_empty() {
+            return None;
+        }
+        let mut steps = start.clone();
+        steps.extend(group.iter().map(|t| operate(ran_at + 0.2, t, true)));
+        // Those that never stopped are not restarts: only the ones that had stopped count.
+        steps.extend(running.iter().map(|m| stopped(ran_at + 1.0, m)));
+        steps.extend(group.iter().map(|t| operate(ran_at + 1.2, t, false)));
+        steps.extend(running.iter().map(|m| stopped(ran_at + 3.0, m)));
+        let failed = walk(steps);
+        let never: std::collections::BTreeSet<&String> = failed
+            .iter()
+            .filter(|s| s.t < ran_at + 1.1)
+            .map(|s| &s.note)
+            .collect();
+        let again: Vec<&str> = failed
+            .iter()
+            .filter(|s| s.t > ran_at + 1.1 && !never.contains(&s.note))
+            .map(|s| s.note.as_str())
+            .collect();
+        (!again.is_empty()).then(|| {
+            format!(
+                "{} run again after the {of} is switched back on",
+                again.join(" ")
+            )
+        })
+    })
+    .collect();
+    failures
+}

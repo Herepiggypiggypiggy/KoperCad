@@ -95,6 +95,21 @@ impl Page<'_, '_, '_> {
         self.kit.wire(from, (to.0, &to.1));
     }
 
+    /// The full tag of the page's motor protection breaker.
+    pub(super) fn breaker_tag(&self) -> ModelResult<String> {
+        let found = self.pin("", "motor_protection_breaker", "1")?;
+        let project = self.kit.tx().project();
+        project
+            .symbol(found.0)
+            .and_then(|s| s.device())
+            .and_then(|d| project.device(d))
+            .map(|d| d.tag.to_string())
+            .ok_or_else(|| ModelError::Refused {
+                what: "Template supply".into(),
+                reason: "the motor protection breaker has no device".into(),
+            })
+    }
+
     /// Feeds L1, L2 or L3 (`phase` 0 to 2) into a pin from above.
     pub(super) fn phase(
         &mut self,
