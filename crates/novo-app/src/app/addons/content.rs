@@ -789,7 +789,10 @@ Create the board with the board wizard of the Building kit.",
         let report = match line.plan() {
             Ok(plan) => plan.report(&line),
             Err(e) => {
-                self.message(Level::Error, format!("The bus line does not work: {e}"));
+                // The wizard stays open with the typed rows and says why (PW-B-034).
+                let why = format!("The bus line does not work: {e}");
+                self.wb.addons.refusal = Some(why.clone());
+                self.message(Level::Error, why);
                 return;
             }
         };
@@ -1378,22 +1381,25 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
     });
     // Paste rows: a spreadsheet copy or CSV text, one line per row, checked like typed rows.
     let id = egui::Id::new(("wizard_paste", &f.id));
-    egui::CollapsingHeader::new("Paste rows")
+    egui::CollapsingHeader::new(format!("Paste rows (the table takes at most {max})"))
         .id_salt(id)
         .show(ui, |ui| {
             let mut text: String = ui.data_mut(|d| d.get_temp(id).unwrap_or_default());
             let mut problem: String =
                 ui.data_mut(|d| d.get_temp(id.with("why")).unwrap_or_default());
-            if ui
-                .add(
-                    egui::TextEdit::multiline(&mut text)
+            // A long list scrolls inside its box, so the button and the page stay in reach
+            // (PW-B-012, PW-B-039).
+            egui::ScrollArea::vertical()
+                .id_salt(id.with("box"))
+                .max_height(96.0)
+                .show(ui, |ui| {
+                    let edit = egui::TextEdit::multiline(&mut text)
                         .desired_rows(3)
-                        .desired_width(f32::INFINITY),
-                )
-                .changed()
-            {
-                problem.clear();
-            }
+                        .desired_width(f32::INFINITY);
+                    if ui.add(edit).changed() {
+                        problem.clear();
+                    }
+                });
             let pressed = widgets::ghost_button(ui, "Add pasted rows").clicked();
             if pressed {
                 match novo_addons::kit_content::wizard::parse_rows(&f.columns, &text) {
@@ -1752,17 +1758,27 @@ pub(in crate::app) fn conveyor_section_input(
 ) {
     let num = |key: &str, d: f64| get(key).as_f64().unwrap_or(d);
     let text = |key: &str, d: &str| get(key).as_str().unwrap_or(d).to_owned();
+    let item = text("item", "bottle-1l");
+    // Drums, IBC totes and pallets ride on rollers and weigh far more per metre than bottles.
+    let heavy = ["drum", "ibc", "pallet"]
+        .iter()
+        .any(|h| item.starts_with(h));
     let row = novo_examples::lineup::BeltRow {
-        // The item only names the belt; the sizing follows the load per metre.
-        name: format!("Belt for {}", text("item", "bottle-1l")),
+        // The item names the conveyor and sets the usual load per metre.
+        name: if heavy {
+            format!("Roller conveyor for {item}")
+        } else {
+            format!("Belt for {item}")
+        },
         length_m: num("length_m", 6.0),
         width_mm: num("width_mm", 500.0),
         speed_m_s: num("speed_m_s", 0.5),
-        load_kg_per_m: num("load_kg_m", 15.0),
+        load_kg_per_m: num("load_kg_m", if heavy { 400.0 } else { 15.0 }),
         incline_deg: num("incline_deg", 0.0),
         support: text("support", "rollers"),
         drive: text("drive", "auto"),
-        motor_kw: 0.0,
+        // The heavy roller module is planned with a 1.5 kW gear motor.
+        motor_kw: num("motor_kw", if heavy { 1.5 } else { 0.0 }),
         sensor: get("sensor").as_bool().unwrap_or(false),
         cable_m: 12.0,
     };

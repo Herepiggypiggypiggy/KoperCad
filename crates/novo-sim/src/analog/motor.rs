@@ -73,6 +73,17 @@ pub struct Point {
     pub power_factor: f64,
 }
 
+impl std::fmt::Display for FitError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            FitError::Inconsistent { .. } => {
+                f.write_str("its current, power factor and efficiency do not match")
+            }
+            FitError::Invalid => f.write_str("a value is zero, negative or not a number"),
+        }
+    }
+}
+
 impl Motor {
     /// Synchronous speed in rad/s (mechanical).
     pub fn omega_sync(&self) -> f64 {

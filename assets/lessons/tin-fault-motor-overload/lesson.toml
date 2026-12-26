@@ -1,0 +1,329 @@
+# TIN-211 motor fault: the motor draws 140 percent of its rated current. Base: the Gate 1 motor starter.
+format = 1
+id = "tin-fault-motor-overload"
+version = 1
+status = "ready"
+kind = "challenge"
+title = "Fault: the pump stops after a while"
+title_nl = "Fout: de pomp stopt na een tijdje"
+explain = "The motor drew about 40 % more than usual, for instance because of a blocked impeller or a seizing bearing. The current was about 134 % of the 4.8 A setting of the overload relay -F2, so the relay did what it is for and tripped after some minutes. The repair is on the motor and pump, not on the relay: removing the cause, then resetting, then measuring the current again."
+explain_nl = "De motor trok ongeveer 40 % meer dan normaal, bijvoorbeeld door een geblokkeerde waaier of een vastlopend lager. De stroom was ongeveer 134 % van de instelling van 4,8 A van het overstroomrelais -F2, dus het relais deed waarvoor het er is en viel na een paar minuten af. Het herstel zit in de motor en de pomp, niet in het relais: eerst de oorzaak wegnemen, dan resetten en dan de stroom opnieuw meten."
+summary = "The overload relay trips after some minutes. Measure the current, compare it with the relay setting, watch the trip, repair the cause and prove it."
+summary_nl = "Het overstroomrelais valt na een paar minuten af. Meet de stroom, vergelijk die met de instelling van het relais, zie de afschakeling, herstel de oorzaak en bewijs het."
+track = "fault-finding"
+paths = [{ id = "tin-motor-faults", order = 64 }]
+order = 143
+level = "intermediate"
+minutes = 12
+topics = ["simulation", "live", "troubleshooting", "fault-finding", "motor", "measure", "overload relay", "protection"]
+needs = ["live-view"]
+project = "@example"
+page = "Control circuit"
+next = ["tin-fault-motor-reset"]
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+A motor that stops by itself after some minutes points at a protective device. The live view and the Measure tool show you why.
+"""
+text_nl = """
+Een motor die na een paar minuten vanzelf stopt wijst op een beveiliging. De live-weergave en het gereedschap Measure laten zien waarom.
+"""
+how = [
+  "Press {key:sim.live}.",
+]
+how_nl = [
+  "Druk op {key:sim.live}.",
+]
+hints = [
+  "The live view is switched on from the Simulate menu or with its key.",
+]
+hints_nl = [
+  "De live-weergave zet je aan via het menu Simulate of met de sneltoets.",
+]
+expect = { live = true }
+solve = [{ command = "sim.live" }]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+The operator says: the pump runs, then stops by itself after some minutes. It runs again after a while. Press Next to start looking.
+"""
+text_nl = """
+De bediener zegt: de pomp loopt en stopt dan na een paar minuten vanzelf. Na een tijdje loopt hij weer. Druk op Volgende om te gaan zoeken.
+"""
+plant = [{ defect = "overload", device = "-M1", percent = 140 }]
+
+[[step]]
+id = "start"
+title = "Start the pump"
+title_nl = "Start de pomp"
+text = """
+Start the pump and leave it running while you measure.
+"""
+text_nl = """
+Start de pomp en laat hem draaien terwijl je meet.
+"""
+how = [
+  "On the page Control circuit, hold the mouse button on the round badge of the start button **-S1** for a moment and let go.",
+]
+how_nl = [
+  "Houd op de pagina Control circuit de muisknop even ingedrukt op de ronde knop van de startknop **-S1** en laat los.",
+]
+hints = [
+  "A push button reacts to a held press. A quick click only selects it.",
+]
+hints_nl = [
+  "Een drukknop reageert op een ingedrukt gehouden knop. Een snelle klik selecteert hem alleen.",
+]
+expect = { all = [{ coil_on = "-K1" }, { not = { pole_closed = "-S1" } }] }
+solve = [{ live_pole = { device = "-S1" } }]
+
+[[step]]
+id = "main"
+title = "Go to the main circuit"
+title_nl = "Ga naar het hoofdcircuit"
+text = """
+The power circuit is on the Main circuit page. The relay -F2 sits in the line to the motor.
+"""
+text_nl = """
+Het hoofdcircuit staat op de pagina Main circuit. Het relais -F2 zit in de leiding naar de motor.
+"""
+how = [
+  "Press {key:view.command_palette}, type **Main circuit** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **Main circuit** en druk op Enter.",
+]
+hints = [
+  "The pages are listed in the command search by their names.",
+]
+hints_nl = [
+  "De pagina's staan op naam in de opdrachtzoeker.",
+]
+expect = { page = "Main circuit" }
+solve = [{ page = "Main circuit" }]
+
+[[step]]
+id = "current"
+title = "Clamp the motor current"
+title_nl = "Meet de motorstroom"
+text = """
+Voltage is fine here, so look at current. Clamp the line at the output **2** of the overload relay -F2.
+"""
+text_nl = """
+De spanning is hier in orde, dus kijk naar de stroom. Meet de stroom aan uitgang **2** van het overstroomrelais -F2.
+"""
+how = [
+  "In the Live potentials card press {ui:live.measure} and, in the Measure card, choose {ui:live.measure.current}. If that card folds up, click its header.",
+  "Click pin **2** of -F2, just below the relay.",
+]
+how_nl = [
+  "Druk in de kaart Live potentials op {ui:live.measure} en kies in de kaart Measure {ui:live.measure.current}. Klapt die kaart dicht, klik dan op zijn kop.",
+  "Klik op pin **2** van -F2, vlak onder het relais.",
+]
+hints = [
+  "A clamp needs one pin only.",
+]
+hints_nl = [
+  "Een stroomtang heeft maar een pin nodig.",
+]
+expect = { measured = { kind = "current", at = "-F2:2", at_least = 6, at_most = 7 } }
+solve = [{ measure = { kind = "current", at = "-F2:2" } }]
+
+[[step]]
+id = "percent"
+title = "How far over the setting?"
+title_nl = "Hoeveel boven de instelling?"
+text = """
+The Inspector and the Protective devices card give the relay a setting of **4.8 A**. The clamp reads **6.42 A**. Work out how the two compare.
+"""
+text_nl = """
+De instelling van het relais is **4,8 A**. De stroomtang meet **6,42 A**. Reken uit hoe die twee zich verhouden.
+"""
+how = [
+  "Divide the current by the setting and pick the option.",
+]
+how_nl = [
+  "Deel de stroom door de instelling en kies de optie.",
+]
+expect = { predicted = true }
+pause = true
+solve = [{ choose = 1 }]
+[step.predict]
+options = [
+  "About 75 % of the setting",
+  "About 134 % of the setting",
+  "About 103 % of the setting",
+]
+options_nl = [
+  "Ongeveer 75 % van de instelling",
+  "Ongeveer 134 % van de instelling",
+  "Ongeveer 103 % van de instelling",
+]
+answer = 1
+why = "6.42 divided by 4.8 is 1.34. The motor takes about a third more than the relay is set to, which is far too much to run for long."
+why_nl = "6,42 gedeeld door 4,8 is 1,34. De motor neemt ongeveer een derde meer dan het relais is ingesteld, dat is veel te veel om lang te draaien."
+
+[[step]]
+id = "trip"
+title = "Watch it trip"
+title_nl = "Zie het afschakelen"
+text = """
+An overload relay does not act at once. It warms up with the current and trips when it is hot. The Protective devices card lets you run its clock faster.
+"""
+text_nl = """
+Een overstroomrelais reageert niet meteen. Het wordt warm van de stroom en valt af als het heet is. Met de kaart Protective devices laat je zijn klok sneller lopen.
+"""
+how = [
+  "Press {key:view.command_palette}, type protective devices and press Enter.",
+  "If the card is folded, click its title. If it is cut off, press the float button (the square at the right end of its header) so the whole card comes free.",
+  "Press **x60** and wait until the card says Tripped, with the time it took.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ protective devices en druk op Enter.",
+  "Is de kaart ingeklapt, klik dan op de titel. Is hij afgesneden, druk dan op de zweefknop (het vierkantje rechts in zijn kop) zodat de hele kaart los komt.",
+  "Druk op **x60** en wacht tot de kaart Tripped meldt, met de tijd die het duurde.",
+]
+hints = [
+  "If the pump is not running, the relay does not warm up. Start it again.",
+]
+hints_nl = [
+  "Draait de pomp niet, dan wordt het relais niet warm. Start hem opnieuw.",
+]
+expect = { tripped = "-F2" }
+manual = "The relay trips in protection time, which the replay cannot run through; a walk by real input covers it."
+
+[[step]]
+id = "cause"
+title = "What must be repaired?"
+title_nl = "Wat moet er hersteld worden?"
+text = """
+The relay has tripped after about seven and a half minutes of plant time. Decide what you repair.
+"""
+text_nl = """
+Het relais is na ongeveer zeven en een halve minuut installatietijd afgevallen. Bepaal wat je herstelt.
+"""
+how = [
+  "Pick the option a good technician would pick.",
+]
+how_nl = [
+  "Kies wat een goede monteur zou kiezen.",
+]
+expect = { predicted = true }
+pause = true
+solve = [{ choose = 0 }]
+[step.predict]
+options = [
+  "Why the motor takes too much current",
+  "Raise the relay setting until it stays in",
+  "Fit a new overload relay of the same type",
+]
+options_nl = [
+  "Waarom de motor te veel stroom neemt",
+  "De instelling van het relais verhogen tot het blijft staan",
+  "Een nieuw overstroomrelais van hetzelfde type plaatsen",
+]
+answer = 0
+why = "The clamp proved that the current really is too high, so the relay is right. A higher setting hides the problem until the winding burns, and a new relay would trip the same way."
+why_nl = "De stroomtang bewees dat de stroom echt te hoog is, dus het relais heeft gelijk. Een hogere instelling verbergt het probleem tot de wikkeling verbrandt, en een nieuw relais valt op dezelfde manier af."
+
+[[step]]
+id = "repair"
+title = "Repair the cause"
+title_nl = "Herstel de oorzaak"
+text = """
+**Goal:** remove the cause. The impeller is freed or the bearing replaced; in this view you repair the hidden fault on the motor.
+"""
+text_nl = """
+**Doel:** neem de oorzaak weg. De waaier wordt losgemaakt of het lager vervangen; in deze weergave herstel je de verborgen fout op de motor.
+"""
+how = [
+  "Press {key:view.command_palette}, type **defects** and press Enter.",
+  "Click the field {ui:defects.guess}, type **-M1** and press {ui:defects.repair_device}. If you cannot see them, first press the card's float button at its top right.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **defects** en druk op Enter.",
+  "Klik op het veld {ui:defects.guess}, typ **-M1** en druk op {ui:defects.repair_device}. Zie je ze niet, druk dan eerst op de zweefknop rechtsboven op de kaart.",
+]
+hints = [
+  "A hidden fault has no row: type the tag of the device in the field Faulty device.",
+  "The pump and motor take too much current. Type -M1.",
+]
+hints_nl = [
+  "Een verborgen fout heeft geen rij: typ de tag van het apparaat in het veld Faulty device.",
+  "De pomp en motor nemen te veel stroom. Typ -M1.",
+]
+expect = { not = { fault = "-M1" } }
+solve = [{ command = "sim.defects" }, { repair = "-M1" }]
+
+[[step]]
+id = "reset"
+title = "Reset the relay"
+title_nl = "Reset het relais"
+text = """
+Only now is it time to reset. The relay stays tripped while its element is still hot, so give it a moment to cool.
+"""
+text_nl = """
+Pas nu is het tijd om te resetten. Het relais blijft afgevallen zolang het element heet is, dus geef het even om af te koelen.
+"""
+how = [
+  "In the Protective devices card wait until the heat of -F2 is under 75 %, then press Reset.",
+  "If the card is folded, click its title. If it is cut off, press the float button (the square at the right end of its header) so the whole card comes free.",
+  "If that card is closed, open it again with {key:view.command_palette} and protective devices.",
+]
+how_nl = [
+  "Wacht in de kaart Protective devices tot de warmte van -F2 onder de 75 % is en druk dan op Reset.",
+  "Is de kaart ingeklapt, klik dan op de titel. Is hij afgesneden, druk dan op de zweefknop (het vierkantje rechts in zijn kop) zodat de hele kaart los komt.",
+  "Is die kaart dicht, open hem weer met {key:view.command_palette} en protective devices.",
+]
+hints = [
+  "If Reset does nothing, the relay is still too hot.",
+]
+hints_nl = [
+  "Doet Reset niets, dan is het relais nog te heet.",
+]
+expect = { not = { tripped = "-F2" } }
+manual = "The relay trips in protection time, which the replay cannot run through; a walk by real input covers it."
+
+[[step]]
+id = "prove"
+title = "Prove the repair"
+title_nl = "Bewijs het herstel"
+text = """
+Start the pump again and clamp the same wire. A healthy pump takes less than the 4.8 A setting.
+"""
+text_nl = """
+Start de pomp opnieuw en meet dezelfde draad. Een gezonde pomp neemt minder dan de instelling van 4,8 A.
+"""
+how = [
+  "Open the page Control circuit, hold the mouse button on the round badge of **-S1** for a moment and let go.",
+  "Open the page Main circuit again and, with {ui:live.measure.current} chosen in the Measure card, click pin **2** of -F2.",
+]
+how_nl = [
+  "Open de pagina Control circuit, houd de muisknop even ingedrukt op de ronde knop van **-S1** en laat los.",
+  "Open de pagina Main circuit weer en klik, met {ui:live.measure.current} gekozen in de kaart Measure, op pin **2** van -F2.",
+]
+hints = [
+  "If the reading does not come, click the pin once more.",
+]
+hints_nl = [
+  "Verschijnt er geen waarde, klik dan de pin nog eens aan.",
+]
+expect = { all = [{ coil_on = "-K1" }, { measured = { kind = "current", at = "-F2:2", at_least = 3.5, at_most = 4.8 } }] }
+solve = [{ page = "Control circuit" }, { live_pole = { device = "-S1" } }, { page = "Main circuit" }, { measure = { kind = "current", at = "-F2:2" } }]
+
+[[step]]
+id = "report-back"
+title = "Write the fault report"
+title_nl = "Schrijf het storingsrapport"
+text = """
+You can now tell a real overload from a relay fault: current, setting, trip time, cause, reset, current again. Write those numbers down for this pump, so the next technician can see whether it is getting worse.
+"""
+text_nl = """
+Je kunt nu een echte overbelasting onderscheiden van een fout in het relais: stroom, instelling, afschakeltijd, oorzaak, reset, weer de stroom. Schrijf die getallen voor deze pomp op, zodat de volgende monteur ziet of het erger wordt.
+"""

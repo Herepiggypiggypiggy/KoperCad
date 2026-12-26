@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Timers: belts that start one after another (first-timers)
 @area Learn
+@auto_next
 # Based on `kopercad-cli lesson qa first-timers`. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4

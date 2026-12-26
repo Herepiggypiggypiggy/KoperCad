@@ -86,6 +86,14 @@ impl NovoApp {
         self.open_built_example(EXAMPLE_NAME, build_example);
     }
 
+    /// The starter with less room at its door, which the lessons about warnings start from.
+    pub(super) fn open_tight_door_example(&mut self) {
+        self.open_built_example(
+            EXAMPLE_NAME,
+            novo_examples::gallery::build_tight_door_example,
+        );
+    }
+
     /// The EMC example: the starter plus a drive, a motor cable and signals.
     pub(super) fn open_emc_example(&mut self) {
         self.open_built_example(
@@ -234,11 +242,16 @@ impl NovoApp {
         let (capacity, group) = (inputs.capacity_kg, sizing.crane_group);
         let answers = inputs.to_pairs();
         let motor_kw = sizing.value("hoist.motor_kw").unwrap_or(0.0);
+        let powers = super::template::crane::motor_powers(&sizing, options.hoist_units);
+        let motors_text = novo_checks::sizing_mismatch::motors_text(
+            &super::template::crane::expected_motors(options, &powers),
+        );
         self.open_built(
             super::template::crane::CRANE_TEMPLATE_NAME,
             |doc| {
-                let mut changes =
-                    super::template::crane::build_crane_template_on(doc, &today, options)?;
+                let mut changes = super::template::crane::build_crane_template_sized(
+                    doc, &today, options, &powers,
+                )?;
                 let ((), more) = doc.transact("Crane sizing", |tx| {
                     use novo_checks::standards::set_info_property as set;
                     set(tx, "crane3d.span_m", Some(span.into()))?;
@@ -248,8 +261,24 @@ impl NovoApp {
                         set(tx, &format!("crane.config.{key}"), Some(value.into()))?;
                     }
                     set(tx, "crane.config.hoist_motor_kw", Some(motor_kw.into()))?;
+                    set(
+                        tx,
+                        novo_checks::sizing_mismatch::MOTORS_KEY,
+                        Some(motors_text.clone().into()),
+                    )?;
                     set(tx, "crane.config.group", Some(i64::from(group).into()))?;
                     set(tx, "crane.config.report", Some(kept.clone().into()))
+                })?;
+                changes.merge(&more);
+                // The breakers, contactors and wires follow the drawn motors, and the list is kept
+                // for the check "Sizing and drawing".
+                let rows = super::template::crane_parts::rate_parts(doc, options, &powers)?;
+                let ((), more) = doc.transact("Crane parts", |tx| {
+                    novo_checks::standards::set_info_property(
+                        tx,
+                        novo_checks::sizing_mismatch::PARTS_KEY,
+                        Some(super::template::crane_parts::rows_text(&rows).into()),
+                    )
                 })?;
                 changes.merge(&more);
                 Ok(changes)
@@ -374,6 +403,11 @@ impl NovoApp {
             "New distribution board from your room list. Ratings, cable sizes and voltage drops are planning values, not a verified design.",
             false,
         );
+        // The notes first and the summary last: the status line shows the last message, and the
+        // summary is what the person asked for.
+        for note in &plan.notes {
+            self.message(Level::Info, note.clone());
+        }
         self.message(
             Level::Info,
             format!(
@@ -384,9 +418,6 @@ impl NovoApp {
                 input.main_a
             ),
         );
-        for note in plan.notes {
-            self.message(Level::Info, note);
-        }
     }
 
     /// A project drawn from a belt table by the Conveyor kit's configurator.

@@ -76,8 +76,26 @@ pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             ));
         }
         if let Some(pull) = flow.inrush_pct.filter(|p| *p < COIL_MIN_PCT) {
+            let mut together = String::new();
+            let mut notes = String::new();
+            if let Some(p) = flow.pull_in {
+                together = format!(
+                    " with {} {} pulling in together (the most one command switches) and the others holding",
+                    p.together,
+                    if p.together == 1 { "coil" } else { "coils" }
+                );
+                if p.untraced > 0 {
+                    notes.push_str(&format!(
+                        "; {} of the coils could be traced to no command and are counted one at a time",
+                        p.untraced
+                    ));
+                }
+                if p.coil_estimated {
+                    notes.push_str("; coil power is an estimate");
+                }
+            }
             problem(format!(
-                "Transformer {tag} secondary falls to {pull:.1} % while the contactor coils pull in, below the {COIL_MIN_PCT:.0} % a coil needs to close{basis}"
+                "Transformer {tag} secondary falls to {pull:.1} %{together}, below the {COIL_MIN_PCT:.0} % a coil needs to close{notes}{basis}"
             ));
         }
     }
