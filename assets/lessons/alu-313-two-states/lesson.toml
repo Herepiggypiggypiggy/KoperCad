@@ -72,13 +72,13 @@ solve = [ { options = { define = "Retrofit" } } ]
 
 [[step]]
 id = "select-motor"
-title = "Select the new motor"
-title_nl = "Selecteer de nieuwe motor"
+title = "Select the motor"
+title_nl = "Selecteer de motor"
 text = """
-The window acts on what is selected. The new motor should exist only after the retrofit.
+The window acts on what is selected. For this exercise, pretend the retrofit adds the motor -M1, so it should exist only after it. The As found documents then leave it and its cable out.
 """
 text_nl = """
-Het venster werkt op wat geselecteerd is. De nieuwe motor hoort er pas na de retrofit te zijn.
+Het venster werkt op wat geselecteerd is. Doe voor deze oefening alsof de retrofit de motor -M1 toevoegt: die hoort er pas daarna te zijn. De documenten As found laten hem en zijn kabel dan weg.
 """
 how = [
   "Click the motor **-M1** at the bottom of the page.",

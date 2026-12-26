@@ -36,6 +36,9 @@ click_text "Sequential"
 wait 8
 click_text "By page"
 wait 8
+# The Wires row is below the fold of the docked window.
+try scroll_text "Scheme and mode" -260
+wait 8
 click_text "This page"
 wait 8
 wait 12
