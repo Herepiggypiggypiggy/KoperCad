@@ -62,12 +62,11 @@ fn faults(project: &Project) -> Vec<String> {
         return vec!["no main switch".into()];
     }
     let (netlist, off) = solved(project, false);
-    let mut faults: Vec<String> = project
+    project
         .symbols()
         .filter(|s| s.symbol.0 == "iec/coils/brake" && has_voltage(&netlist, &off, s))
         .map(|s| tag(project, s))
-        .collect();
-    faults
+        .collect()
 }
 
 fn root() -> PathBuf {
