@@ -1,0 +1,24 @@
+@title Spare terminals widen their strip on the mounting plate
+@area Cabinet
+@sizes 1366x768 1920x1080
+# PW-A-084: the strip kept its old width on the plate after spares were added.
+open_starter_example
+wait 30
+click_text "Terminals" Button
+wait 10
+click_text "=A1+CAB-X0"
+wait 5
+click_text "=A1+CAB-X1"
+wait 5
+click_text "Add spare terminals" Button
+wait 5
+click_text "Add spare terminals" Button
+wait 10
+expect "6 terminals"
+click_text "Cabinet" Button
+wait 30
+click_text "Table"
+wait 15
+expect_not "26 x 47.5"
+expect "36.4 x 47.5"
+shot table

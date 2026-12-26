@@ -1,7 +1,7 @@
 //! Device tags and connection numbers given without asking (DESIGN.md §2
 //! and §7: numbering is a rule, applied on placement).
 
-use novo_core::{DeviceId, DeviceTag, PageId, Project};
+use novo_core::{DeviceId, DeviceTag, PageId, Point, Project, SymbolRole};
 
 /// The function and location aspects of new devices on a page: the page's
 /// structure ([`novo_core::Page::structure`], such as `=A1+CAB1`), or none.
@@ -50,6 +50,45 @@ pub fn new_device_tag(
     match scheme {
         Numbering::PerLetter => next_device_tag(project, page, letter),
     }
+}
+
+/// How close (mm) a device of the same letter must be for a new one to join its location.
+const NEIGHBOUR_MM: f64 = 48.0;
+
+/// The tag for a device placed at `at`: the page's structure, except that next to a device of
+/// the same letter in another location (push buttons at an operator station on a cabinet page)
+/// the new one takes that location.
+pub fn new_device_tag_at(
+    project: &Project,
+    page: PageId,
+    letter: &str,
+    at: Point,
+    scheme: Numbering,
+) -> DeviceTag {
+    let nearest = project
+        .symbols()
+        .filter(|s| s.page == page)
+        .filter_map(|s| match s.role {
+            SymbolRole::Device { device, main: true } => Some((s.placement.origin, device)),
+            _ => None,
+        })
+        .filter_map(|(o, device)| {
+            let tag = &project.device(device)?.tag;
+            let distance = (o.x - at.x).hypot(o.y - at.y);
+            (tag.letter_code() == letter && distance <= NEIGHBOUR_MM).then_some((distance, tag))
+        })
+        .min_by(|a, b| a.0.total_cmp(&b.0));
+    let mut tag = new_device_tag(project, page, letter, scheme);
+    if let Some((_, near)) = nearest
+        && near.location != tag.location
+    {
+        let mut structure = page_structure(project, page);
+        structure.location.clone_from(&near.location);
+        let number = project.next_tag_number(&structure, letter);
+        tag = structure;
+        tag.product.push(format!("{letter}{number}"));
+    }
+    tag
 }
 
 /// The next free tag for a letter code on a page: `-K3` when `-K1` and `-K2`
@@ -190,5 +229,42 @@ mod tests {
         assert_eq!(split_contact("13"), Some((1, '3')));
         assert_eq!(split_contact("A1"), None);
         assert_eq!(split_contact("95"), Some((9, '5')));
+    }
+}
+
+#[cfg(test)]
+mod neighbour_tests {
+    use novo_core::{DeviceTag, Document, Page, Placement, Point, Project, SymbolRole};
+
+    use super::{Numbering, new_device_tag_at};
+
+    #[test]
+    fn a_device_next_to_one_of_its_letter_takes_that_location() {
+        let mut doc = Document::new(Project::new("p"));
+        let (page, _) = doc
+            .transact("set up", |tx| {
+                let page = tx.add_page("1")?;
+                tx.update::<Page>(page, |p| p.structure = "+CAB".parse().unwrap())?;
+                let s1 = tx.add_device("+OP-S1".parse::<DeviceTag>().unwrap(), "Start")?;
+                tx.place_symbol(
+                    page,
+                    "x",
+                    Placement::at(Point::new(100.0, 100.0)),
+                    Vec::new(),
+                    SymbolRole::Device {
+                        device: s1,
+                        main: true,
+                    },
+                )?;
+                Ok(page)
+            })
+            .unwrap();
+        let tag = |at: Point, letter: &str| {
+            new_device_tag_at(doc.project(), page, letter, at, Numbering::PerLetter).to_string()
+        };
+        assert_eq!(tag(Point::new(116.0, 100.0), "S"), "+OP-S2");
+        // Far away, or another letter: the page's location.
+        assert_eq!(tag(Point::new(300.0, 100.0), "S"), "+CAB-S1");
+        assert_eq!(tag(Point::new(116.0, 100.0), "K"), "+CAB-K1");
     }
 }

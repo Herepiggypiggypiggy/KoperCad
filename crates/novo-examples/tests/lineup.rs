@@ -219,8 +219,8 @@ fn spares_and_unbuilt_options_are_said_in_plain_words() {
     assert!(err(vec![row("M", 1, 45.0, "dol")]).contains("standard motor size"));
     assert!(err(vec![row("M", 0, 4.0, "dol")]).contains("count"));
     assert!(err(vec![]).contains("at least one feeder"));
-    // Far above even the 400 A incomer of a sectioned lineup.
-    assert!(err(vec![row("M", 60, 11.0, "drive")]).contains("400 A incoming switch"));
+    // More sections than one incoming section feeds (160 feeders of 11 kW are 21 sections).
+    assert!(err(vec![row("M", 160, 11.0, "drive")]).contains("16 at most"));
     let mut bad = supply();
     bad.plant = "PHM".into();
     assert!(lineup::lineup_from_rows(&[row("M", 1, 4.0, "dol")], &bad).is_err());
@@ -241,7 +241,7 @@ fn rows_with_section_names_make_one_enclosure_each() {
     assert!(
         got.notes
             .iter()
-            .any(|n| n.contains("2 sections") && n.contains("design choice"))
+            .any(|n| n.contains("2 sections") && n.contains("main switch 400 A"))
     );
     got.lineup.check().unwrap();
     let spec = got.lineup.build_spec().unwrap();
@@ -390,18 +390,19 @@ fn a_size_outside_the_standard_series_is_refused_with_the_series() {
 
 #[test]
 fn larger_sizes_pick_their_breaker_contactor_and_cable_from_the_current() {
-    // 15 kW: about 28.5 A. Breaker 32 A, contactor 32 A, 6 mm2 (1.25 x 28.5 = 35.6 A needs 36 A).
-    // 37 kW on a drive: about 67 A. Breaker 80 A, contactor 80 A, 25 mm2 screened.
+    // 15 kW: about 28.5 A. Breaker 32 A, contactor 32 A, 10 mm2 (the load rule says 6 mm2, but a
+    // 32 A breaker needs 10 mm2 by the table of the design check, which carries 40 A).
+    // 37 kW on a drive: about 67 A. Breaker 80 A, contactor 80 A, 35 mm2 screened (83 A).
     let rows = vec![row("Mixer", 1, 15.0, "dol"), row("Pump", 1, 37.0, "drive")];
     let got = lineup::lineup_from_rows(&rows, &supply()).unwrap();
     let texts = got.lineup.generate().unwrap();
     for id in [
         "MPCB-32A",
         "CONT-3P-32A-24VDC",
-        "CABLE-4G6",
+        "CABLE-4G10",
         "MPCB-80A",
         "CONT-3P-80A-24VDC",
-        "CABLE-4G25-SCREENED",
+        "CABLE-4G35-SCREENED",
         "VFD-37KW-400V",
         "MOTOR-15KW-4P-IE3",
     ] {
@@ -459,8 +460,8 @@ fn star_delta_feeders_come_in_every_standard_size_not_only_11_kw() {
     for want in [
         "MOTOR-15KW-4P-IE3",
         "MOTOR-5.5KW-4P-IE3",
-        "CABLE-7G6",
-        "CABLE-7G1.5",
+        "CABLE-7G10",
+        "CABLE-7G2.5",
     ] {
         assert!(ids.contains(&want), "{want} missing in {ids:?}");
     }

@@ -1,4 +1,3 @@
-
 [[element]]
 kind = "terminal"
 page = "1"
@@ -601,10 +600,16 @@ at = [30.0, 88.0]
 tag = "=CNV+CAB-K14"
 
 [[element]]
+kind = "junction"
+page = "4"
+id = "j238"
+at = [30.0, 112.0]
+
+[[element]]
 kind = "symbol"
 page = "4"
 id = "s241"
-symbol = "iec/operators/pushbutton_no"
+symbol = "iec/contacts/nc"
 at = [30.0, 120.0]
 tag = "=CNV+CAB-S2"
 
@@ -614,7 +619,13 @@ page = "4"
 id = "s243"
 symbol = "iec/contacts/no"
 at = [46.0, 120.0]
-tag = "=CNV+CAB-K10"
+tag = "=CNV+CAB-K17"
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "j246"
+at = [30.0, 144.0]
 
 [[element]]
 kind = "symbol"
@@ -622,7 +633,7 @@ page = "4"
 id = "s249"
 symbol = "iec/coils/relay"
 at = [30.0, 152.0]
-tag = "=CNV+CAB-K10"
+tag = "=CNV+CAB-K17"
 
 [[element]]
 kind = "feed"
@@ -630,6 +641,65 @@ page = "4"
 id = "s251"
 potential = "0V"
 at = [30.0, 172.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "r1"
+potential = "+24V"
+at = [66.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "r2"
+symbol = "iec/contacts/no"
+at = [66.0, 40.0]
+tag = "=CNV+CAB-K17"
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "rj1"
+at = [66.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "r3"
+symbol = "iec/operators/pushbutton_no"
+at = [66.0, 72.0]
+tag = "=CNV+CAB-S2"
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "r4"
+symbol = "iec/contacts/no"
+at = [82.0, 72.0]
+tag = "=CNV+CAB-K10"
+
+[[element]]
+kind = "junction"
+page = "4"
+id = "rj2"
+at = [66.0, 96.0]
+
+[[element]]
+kind = "symbol"
+page = "4"
+id = "r5"
+symbol = "iec/coils/relay"
+at = [66.0, 104.0]
+tag = "=CNV+CAB-K10"
+
+[[element]]
+kind = "feed"
+page = "4"
+id = "r6"
+potential = "0V"
+at = [66.0, 124.0]
 down = true
 
 [[element]]
@@ -794,18 +864,6 @@ id = "s291"
 potential = "0V"
 at = [300.0, 108.0]
 down = true
-
-[[element]]
-kind = "junction"
-page = "4"
-id = "j238"
-at = [30.0, 112.0]
-
-[[element]]
-kind = "junction"
-page = "4"
-id = "j246"
-at = [30.0, 144.0]
 
 [[element]]
 kind = "feed"
@@ -1081,4 +1139,3 @@ id = "s359"
 potential = "FULL.OUT"
 at = [390.0, 76.0]
 down = true
-
