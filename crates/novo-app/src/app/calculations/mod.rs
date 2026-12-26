@@ -371,7 +371,13 @@ impl NovoApp {
                             energy_edits =
                                 energy::tab(ui, project, &mut win.energy, &mut copy);
                         }
-                        8 => power_quality::tab(ui, &mut win.power_quality, &mut copy),
+                        8 => power_quality::tab(
+                            ui,
+                            project,
+                            sheet.voltage_v,
+                            &mut win.power_quality,
+                            &mut copy,
+                        ),
                         _ => busbar::tab(
                             ui,
                             &mut win.busbar,

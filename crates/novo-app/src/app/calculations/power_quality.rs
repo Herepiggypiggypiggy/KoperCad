@@ -5,8 +5,9 @@
 use eframe::egui;
 use novo_checks::power_quality::{
     FrontEnd, Resonance, ct_burden, detuned, harmonics, neutral, parallel_resonance,
-    transformer_fault_mva,
+    project_drives, transformer_fault_mva,
 };
+use novo_core::Project;
 
 /// What the user types on the tab.
 #[derive(Debug, Clone, PartialEq)]
@@ -192,8 +193,36 @@ fn amps(ui: &mut egui::Ui, label: &str, value: &mut f64) {
     ui.end_row();
 }
 
+/// Fills the drive current from the drives drawn in the project.
+fn from_project(ui: &mut egui::Ui, project: &Project, form: &mut PowerQualityForm, voltage: f64) {
+    let found = project_drives(project, voltage);
+    let button = ui.add_enabled(
+        !found.drives.is_empty(),
+        egui::Button::new(format!("Use the project's drives ({})", found.drives.len())),
+    );
+    if button.clicked() {
+        form.drive_a = found.input_a;
+    }
+    for (tag, a, estimated) in &found.drives {
+        let how = if *estimated {
+            " (estimated from its power)"
+        } else {
+            ""
+        };
+        ui.weak(format!("{tag}: {a:.1} A{how}"));
+    }
+    if !found.unknown.is_empty() {
+        ui.weak(format!(
+            "Not counted, no input current or power: {}",
+            found.unknown.join(", ")
+        ));
+    }
+}
+
 pub(in crate::app) fn tab(
     ui: &mut egui::Ui,
+    project: &Project,
+    voltage: f64,
     form: &mut PowerQualityForm,
     copy: &mut Option<String>,
 ) {
@@ -204,16 +233,12 @@ pub(in crate::app) fn tab(
         .show(ui, |ui| {
             amps(ui, "Drive input current (fundamental)", &mut form.drive_a);
             ui.label("Drive input stage");
-            egui::ComboBox::from_id_salt("pq_front_end")
-                .selected_text(form.front_end.label())
-                .show_ui(ui, |ui| {
-                    for f in FrontEnd::ALL {
-                        ui.selectable_value(&mut form.front_end, f, f.label());
-                    }
-                });
+            let stages = FrontEnd::ALL.map(|f| (f, f.label()));
+            novo_theme::kit::dropdown_of(ui, "pq_front_end", &mut form.front_end, &stages);
             ui.end_row();
             amps(ui, "Other load current (sinusoidal)", &mut form.linear_a);
         });
+    from_project(ui, project, form, voltage);
     let (mid, low, high) = form.front_end.typical_thdi_pct();
     ui.weak(format!(
         "Typical THDi of this input stage: {mid:.0} % (usually {low:.0} to {high:.0} %). The maker's data sheet has the real figure."
