@@ -1,0 +1,102 @@
+@title Pump kit: releasing the emergency stop starts nothing until Reset and Start
+@area Live
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# PW-B-124/125. The sump example with water at the start level. Pressing the emergency stop stops the
+# pump; releasing it, and then the reset alone, start nothing; only the Start button brings it back.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+click_text File #1
+wait 6
+click_text "Templates and examples..."
+wait 12
+click_text "Drainage sump, two pumps (example)"
+wait 30
+key shift+l
+wait 30
+click_text "Allow"
+wait 20
+key PageDown
+wait 10
+key PageDown
+wait 15
+key f
+wait 10
+click_badge -B1
+wait 8
+click_badge -B3
+wait 8
+click_badge -B2
+wait 8
+key PageDown
+wait 10
+key PageDown
+wait 10
+key f
+wait 10
+hold_device -S60
+wait 10
+hold_device -S61
+wait 10
+expect_scene "live coil on =PS+CAB-K65"
+key PageDown
+wait 10
+key f
+wait 10
+click_badge -S112
+wait 12
+click_badge -S122
+wait 12
+expect_scene "live coil on =PS+CAB-K1"
+shot a-pump-runs
+check_layout
+key PageUp
+wait 10
+key f
+wait 10
+click_badge -S01
+wait 20
+expect_scene_not "live coil on =PS+CAB-K65"
+expect_scene_not "live coil on =PS+CAB-K11"
+expect_scene_not "live coil on =PS+CAB-K12"
+shot b-emergency-stop-pressed
+click_badge -S01
+wait 20
+expect_scene_not "live coil on =PS+CAB-K65"
+expect_scene_not "live coil on =PS+CAB-K11"
+expect_scene_not "live coil on =PS+CAB-K12"
+shot c-released-nothing-starts
+hold_device -S60
+wait 20
+expect_scene_not "live coil on =PS+CAB-K65"
+expect_scene_not "live coil on =PS+CAB-K11"
+expect_scene_not "live coil on =PS+CAB-K12"
+shot d-reset-nothing-starts
+hold_device -S61
+wait 20
+expect_scene "live coil on =PS+CAB-K65"
+shot e-started
+check_layout
+key PageDown
+wait 10
+key f
+wait 10
+click_text Simulate #1
+wait 6
+click_text "Site"
+wait 6
+click_text "Pump pit: water level"
+wait 30
+expect "Pump pit"
+expect_not "Control supply off"
+shot f-pit-after-start
+key PageUp
+wait 10
+key f
+wait 10
+click_badge -S01
+wait 20
+expect "Control supply off"
+shot g-pit-says-reset-and-start
+check_layout

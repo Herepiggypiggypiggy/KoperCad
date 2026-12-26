@@ -31,6 +31,14 @@ wait 10
 key PageDown
 wait 10
 key PageDown
+wait 10
+key f
+wait 10
+hold_device -S60
+wait 10
+hold_device -S61
+wait 10
+key PageDown
 wait 15
 key f
 wait 10
@@ -41,6 +49,8 @@ wait 10
 click_badge -S132
 wait 10
 shot a-pumps-on-automatic
+key PageUp
+wait 10
 key PageUp
 wait 10
 key PageUp

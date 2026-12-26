@@ -10,6 +10,29 @@ use novo_sim::{Direction, MotorRun, PoleState};
 use super::live::LiveView;
 use super::workbench::SimWindows;
 
+/// The page a kit plant carries its reset and Start buttons on.
+const START_PAGE: &str = "Emergency stop, reset and start";
+
+/// Whether the plant still waits for its reset and Start: it has the page and the run latch
+/// `-K65` of that page is not in.
+pub(super) fn waits_for_start(live: &LiveView, project: &Project) -> bool {
+    live.on
+        && project.pages().any(|p| p.title == START_PAGE)
+        && !live
+            .energized_tags(project)
+            .iter()
+            .any(|t| t.ends_with("-K65"))
+}
+
+/// The line a process window shows while nothing can run for want of a Start.
+pub(super) fn start_note(ui: &mut egui::Ui) {
+    let warn = ui.visuals().warn_fg_color;
+    ui.colored_label(
+        warn,
+        format!("Control supply off: press Reset (S60), then Start (S61), on the page {START_PAGE}."),
+    );
+}
+
 /// How much faster than the clock a process and the circuit can run.
 const FACTORS: [f64; 3] = [1.0, 10.0, 60.0];
 /// Longest step between two solutions of the circuit, s: a sped up timer is late by no more.

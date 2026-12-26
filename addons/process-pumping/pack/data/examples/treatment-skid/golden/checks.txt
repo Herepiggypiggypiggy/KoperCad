@@ -1,3 +1,6 @@
+Info check.ambiguous_interruption: Interruption point HAND.24V joins 4 points (pages 7, 8) into one net, a branch; tools that pair interruption points two by two need a name per pair
+Info check.ambiguous_interruption: Interruption point REL.24V joins 6 points (pages 7, 8) into one net, a branch; tools that pair interruption points two by two need a name per pair
+Info check.ambiguous_interruption: Interruption point RUN.24V joins 3 points (pages 7, 9) into one net, a branch; tools that pair interruption points two by two need a name per pair
 Info check.unplaced_device: =WT+FLD-B20 is not placed on a mounting plate
 Info check.unplaced_device: =WT+FLD-B3 is not placed on a mounting plate
 Info check.unplaced_device: =WT+FLD-E14 is not placed on a mounting plate

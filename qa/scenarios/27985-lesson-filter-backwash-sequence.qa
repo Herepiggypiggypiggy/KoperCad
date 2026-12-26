@@ -43,74 +43,98 @@ click_badge -S132
 wait 20
 shot 03-auto-after
 check_layout
-note step 4 to-signals
+note step 4 estop-page
+expect "Go to the emergency stop"
+shot 04-estop-page-card
+key PageUp
+wait 10
+wait 12
+shot 04-estop-page-after
+check_layout
+note step 5 reset-estop
+expect "Reset the emergency stop"
+shot 05-reset-estop-card
+hold_device -S60
+wait 8
+wait 12
+shot 05-reset-estop-after
+check_layout
+note step 6 start
+expect "Give the start"
+shot 06-start-card
+hold_device -S61
+wait 8
+wait 12
+shot 06-start-after
+check_layout
+note step 7 to-signals
 expect "Go to the signals"
-shot 04-to-signals-card
+shot 07-to-signals-card
 key PageUp
 wait 10
 key PageUp
 wait 10
 key PageUp
 wait 22
-shot 04-to-signals-after
+shot 07-to-signals-after
 check_layout
-note step 5 on
+note step 8 on
 expect "Switch the plant on"
-shot 05-on-card
+shot 08-on-card
 click_badge -S90
 wait 20
-shot 05-on-after
+shot 08-on-after
 check_layout
-note step 6 water
+note step 9 water
 expect "Let the water in"
-shot 06-water-card
+shot 09-water-card
 click_text "Simulate" Button #1
 wait 6
 click_text "Site" Button
 wait 6
 click_text "Filter plant: backwash" Button
 wait 40
-shot 06-water-after
+shot 09-water-after
 check_layout
-note step 7 service
+note step 10 service
 expect "Wait for the lamp"
-shot 07-service-card
+shot 10-service-card
 click_text "10×" Button
 wait 200
-shot 07-service-after
+shot 10-service-after
 check_layout
-note step 8 wash
+note step 11 wash
 expect "The filter gets dirty"
-shot 08-wash-card
+shot 11-wash-card
 click_text "Nearly dirty filter" Button
 wait_text "Rinse and go on" 120
-shot 08-wash-after
+shot 11-wash-after
 check_layout
-note step 9 back
+note step 12 back
 expect "Rinse and go on"
-shot 09-back-card
+shot 12-back-card
 wait_text "A worn backwash pump" 120
-shot 09-back-after
+shot 12-back-after
 check_layout
-note step 10 predict
+note step 13 predict
 expect "A worn backwash pump"
-shot 10-predict-card
+shot 13-predict-card
 click_text "It stays mostly dirty" Button
 wait 20
-shot 10-predict-after
+shot 13-predict-after
 check_layout
 try click_text "Next"
 wait 12
-note step 11 lamp
+note step 14 lamp
 expect "The lamp breaks"
-shot 11-lamp-card
+shot 14-lamp-card
 click_text "UV lamp works" CheckBox
 wait 40
-shot 11-lamp-after
+shot 14-lamp-after
 check_layout
-note step 12 done
+note step 15 done
 expect "What you can do now"
-shot 12-done-card
+shot 15-done-card
 try click_text "Next"
 wait 12
 shot 99-finished
