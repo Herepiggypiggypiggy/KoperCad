@@ -161,3 +161,26 @@ fn no_example_device_is_rated_outside_its_setting_range() {
         bad.join("\n")
     );
 }
+
+/// No shipped example may drive a motor with a protector that cannot be set to the motor's
+/// current, nor rate a protector above its own setting range: the project check says both in the
+/// motor-starter findings, so a shipped example has none of those findings.
+#[test]
+fn no_example_motor_is_on_a_protector_that_is_too_small_for_it() {
+    let mut bad = Vec::new();
+    for (id, doc) in built() {
+        for problem in novo_checks::check(doc.project()) {
+            if problem.kind == novo_checks::ProblemKind::MotorStarter
+                && (problem.message.contains("cannot be set to the motor")
+                    || problem.message.contains("setting range ends"))
+            {
+                bad.push(format!("{id}: {}", problem.message));
+            }
+        }
+    }
+    assert!(
+        bad.is_empty(),
+        "protector and motor do not fit:\n{}",
+        bad.join("\n")
+    );
+}

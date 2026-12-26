@@ -182,17 +182,20 @@ pub fn plan_inputs(project: &Project, netlist: &Netlist, ratings: bool) -> Vec<P
                 Some(c) if own <= c + 1e-9 => a.min(c),
                 _ => a,
             });
-            // A motor protector's rating is the top of its setting range: the part cannot be set
-            // above it, so a larger estimate is brought down to it and says so.
+            // A motor protector is rated at the top of its setting range, not at the next standard
+            // size above it: it cannot be set higher. The wires behind it are still sized on the
+            // unclamped pick, so a part that is too small never makes a wire thinner; the starter
+            // check says when the motor does not fit the range.
             let range_top = is_motor_protector
                 .then(|| device_number(project, device, SETTING_MAX_A))
                 .flatten()
                 .filter(|m| *m > 0.0);
+            let for_wires = pick;
             let (pick, why) = match (pick, range_top) {
                 (Some(a), Some(top)) if a > top + 1e-9 => (
                     Some(top),
                     format!(
-                        "{why}; the part sets up to {top:.1} A only, so its rating is taken as that top of its range (estimate); a part that covers the load is the real fix"
+                        "{why}; the part sets up to {top:.1} A only, so its rating is taken as that top of its range (estimate)"
                     ),
                 ),
                 (pick, _) => (pick, why),
@@ -204,7 +207,7 @@ pub fn plan_inputs(project: &Project, netlist: &Netlist, ratings: bool) -> Vec<P
                     value: Value::Float(a),
                     why,
                 });
-                rated = Some(a);
+                rated = for_wires.or(Some(a));
             }
         }
         if let Some(a) = rated {
