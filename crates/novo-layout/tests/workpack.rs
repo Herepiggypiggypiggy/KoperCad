@@ -831,6 +831,16 @@ fn duct_fixings_follow_the_planning_rule() {
 }
 
 #[test]
+fn a_length_that_is_not_a_ducts_has_no_fixings() {
+    use novo_layout::workpack::{duct_fixing_note, duct_fixings};
+    // A stored length must never size the list: 1e300 mm overflowed it.
+    for len in [1.0e300, f64::INFINITY, f64::NAN, -5.0, 0.0] {
+        assert!(duct_fixings(len).is_empty(), "{len}");
+        assert!(duct_fixing_note(len).contains("not a duct's"), "{len}");
+    }
+}
+
+#[test]
 fn the_duct_note_says_it_is_a_planning_rule_and_where_the_fixing_goes() {
     use novo_layout::workpack::duct_fixing_note;
     for len in [100.0, 530.0, 2000.0] {
