@@ -66,6 +66,9 @@ thread_local! {
     pub(in crate::app) static FORCE_BACKGROUND: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
+/// What a caller does once the project it asked for is open.
+type Then = Box<dyn FnOnce(&mut NovoApp)>;
+
 /// An example or a generated project being built on a worker thread.
 pub(in crate::app) struct ExampleJob {
     rx: std::sync::mpsc::Receiver<Result<Document, String>>,
@@ -80,7 +83,7 @@ pub(in crate::app) struct ExampleJob {
     /// lesson starts when the build lands (not before, or the landing would end it).
     pub(in crate::app) lesson: Option<(String, Option<String>)>,
     /// What the caller still has to do once its project is open (say a note, show a result).
-    then: Option<Box<dyn FnOnce(&mut NovoApp)>>,
+    then: Option<Then>,
     /// The project belongs to what a running lesson asked for: landing must not end the lesson.
     keep_lesson: bool,
 }

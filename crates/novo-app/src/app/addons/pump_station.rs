@@ -139,6 +139,7 @@ Sheets: {}. The articles are those of the project.{duty}",
                 return;
             }
         };
+        let prefix = prefix.to_owned();
         self.open_built_then(
             name,
             move |doc| {
