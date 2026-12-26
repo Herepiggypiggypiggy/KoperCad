@@ -395,7 +395,9 @@ fn boxes(
                     .flatten()
             })
             .filter(|a| *a > 0.0);
-        let power = device_number(project, item.device, "power_kw").filter(|p| *p > 0.0);
+        let power = device_number(project, item.device, "power_kw")
+            .or_else(|| device_number(project, item.device, "rated_power_kw"))
+            .filter(|p| *p > 0.0);
         let curve = device_text(project, item.device, TRIP_CURVE);
         let characteristic = match (curve, item.kind) {
             (Some(c), _) => Some((c, Origin::Stated)),
@@ -578,6 +580,20 @@ fn branch_currents(
             (
                 Figure::stated(*a),
                 "load_current_a stated on the wire".to_owned(),
+            )
+        } else if item.kind == Kind::Drive
+            && three_phase
+            && let Some(p) = nodes[id].power_kw.value
+            && let Some(a) = full_load_current(p, facts_voltage, 0.8, 0.8)
+        {
+            // The rating of a drive is its output current. The breaker in
+            // front of it carries the input current, which follows the power.
+            (
+                Figure::calculated(a),
+                format!(
+                    "calculated from the drive power {} kW at the input (its rated current is the output)",
+                    fmt(p)
+                ),
             )
         } else if item.kind.is_load()
             && let Some(a) = nodes[id].rated_a.value

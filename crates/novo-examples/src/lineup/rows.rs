@@ -294,6 +294,21 @@ fn tag_ok(plant: &str) -> bool {
             .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit())
 }
 
+/// A note when the incoming switch of the lineup is not covered for the fault current of the
+/// supply by any figure in the planning library, so the default answers never read as sized.
+pub(super) fn incomer_fault_note(rated_a: f64, ik_ka: f64) -> Option<String> {
+    match INCOMER_REFERENCES.iter().find(|r| r.rated_a == rated_a) {
+        Some(r) if ik_ka > r.rating_ka => Some(format!(
+            "the supply fault current of {ik_ka:.0} kA is above the {:.0} kA ({}) planning figure of the {rated_a:.0} A incoming switch, and no incoming switch in the planning library is rated for it: choose a switch with a higher rating from a maker data sheet, or limit the fault current upstream, before you use this lineup",
+            r.rating_ka, r.basis
+        )),
+        Some(_) => None,
+        None => Some(format!(
+            "the planning library has no short-circuit figure for a {rated_a:.0} A incoming switch: compare the {ik_ka:.0} kA of the supply with the data sheet of your switch"
+        )),
+    }
+}
+
 /// The incoming switch and supply cable of one enclosure for an estimated demand in A; `None` above
 /// the largest planning size.
 pub(super) fn incomer_for(demand_a: f64) -> Option<Incomer> {
@@ -512,6 +527,7 @@ give some of its rows another section"
                 "the demand of about {demand:.0} A is above the planning 400 A incoming switch"
             )));
         }
+        notes.extend(incomer_fault_note(400.0, supply.short_circuit_ka));
         notes.push(format!(
             "{} {}: the incoming switch is the 400 A planning size, a design choice and not a sizing result (it is the only incomer the planning model has for a lineup with sections)",
             sections.len(),
@@ -580,6 +596,10 @@ only, not a verified design.",
         return Ok(built);
     };
     let rated_a = incomer.rated_a;
+    notes.extend(incomer_fault_note(
+        f64::from(rated_a),
+        supply.short_circuit_ka,
+    ));
     let base = hall();
     Ok(FromRows {
         lineup: Lineup {
