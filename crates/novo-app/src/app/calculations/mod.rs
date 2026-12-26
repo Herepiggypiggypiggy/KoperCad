@@ -437,6 +437,7 @@ impl NovoApp {
     /// Opens the Electrical inputs window if it is not already open.
     pub(super) fn toggle_electrical_open(&mut self) {
         if self.wb.engineering.electrical.is_none() {
+            self.learn_command("check.electrical_inputs");
             self.toggle_electrical();
         }
     }

@@ -1862,6 +1862,7 @@ impl NovoApp {
                     .collect()
             })
             .unwrap_or_default();
+        let sizing_was_open = self.sizing.panel_open;
         let side = side_tabs::show(
             ui,
             &mut self.cabinet,
@@ -1880,6 +1881,8 @@ impl NovoApp {
             ask = Some(a);
         }
         let sizing_lesson = side.lesson;
+        // The right panel's Size tab opens what the command opens (reported further down).
+        let size_tab_opened = !sizing_was_open && self.sizing.panel_open;
 
         match shown {
             Some(shown) if self.cabinet.table => {
@@ -3481,12 +3484,14 @@ impl NovoApp {
             self.anchor(a.id, a.rect, a.label);
             if a.clicked {
                 self.learn_event(novo_learn::Event::Clicked(a.id.to_owned()));
+                self.learn_bar_button(a.id);
             }
         }
         for text in notices {
             self.message(Level::Warning, text);
         }
         if open_issues {
+            self.learn_command("check.problems");
             self.show_issues(true);
             // The plate's own count lists the flags it counted (F30-4).
             self.wb.issue_ui.plate_only = layout.as_ref().zip(structure).map(|(l, st)| {
@@ -3506,6 +3511,9 @@ impl NovoApp {
         }
         if let Some(id) = sizing_lesson {
             self.learn_run_command_lesson(&id);
+        }
+        if size_tab_opened {
+            self.learn_command("cabinet.size-enclosure");
         }
     }
 
@@ -3851,9 +3859,11 @@ impl NovoApp {
                 self.export_plate_pdf();
             }
             Ask::ExportPlateDxf => {
+                self.learn_command("export.plate_dxf");
                 self.export_plate_dxf();
             }
             Ask::ExportDrillPlan => {
+                self.learn_command("export.drill_plan");
                 self.learn_command("export.drill_plan");
                 self.export_drill_plan_pdf();
             }
@@ -3988,7 +3998,10 @@ impl NovoApp {
             Ask::ExportWireProduction => {
                 self.export_wire_production();
             }
-            Ask::OpenBench => self.open_bench(),
+            Ask::OpenBench => {
+                self.learn_command("view.bench");
+                self.open_bench();
+            }
             Ask::SizeWires => {
                 self.open_bench();
                 self.message(

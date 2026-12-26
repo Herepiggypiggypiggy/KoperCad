@@ -1241,6 +1241,20 @@ impl NovoApp {
         }
     }
 
+    /// A Cabinet bar button that does what a command does reports the command too: a lesson step
+    /// that waits for the command ticks from the button as from the command field.
+    pub(in crate::app) fn learn_bar_button(&mut self, anchor: &str) {
+        let command = match anchor {
+            // The command only opens the panel; the button also closes it.
+            "cabinet.sizing" if self.sizing.panel_open => "cabinet.size-enclosure",
+            "cabinet.heat" => "heat.toggle",
+            "cabinet.emc" => "cabinet.emc",
+            "cabinet.rails" => "cabinet.rails",
+            _ => return,
+        };
+        self.learn_command(command);
+    }
+
     /// A command ran, from a key, the palette, the wheel or a menu.
     pub(in crate::app) fn learn_command(&mut self, id: &str) {
         self.learn_event(Event::Command(id.to_owned()));
@@ -3166,6 +3180,8 @@ mod capstone_tests;
 pub(in crate::app) mod files;
 pub(super) mod focus;
 
+#[cfg(test)]
+mod button_report_tests;
 #[cfg(test)]
 mod clean_start_tests;
 #[cfg(any(debug_assertions, test))]
