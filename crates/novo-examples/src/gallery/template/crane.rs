@@ -175,7 +175,11 @@ impl MotorPowers {
             Drive::Frequency => vec![("power".into(), Value::Float(kw))],
             Drive::TwoSpeed => vec![
                 ("power_fast".into(), Value::Float(kw)),
-                ("power_slow".into(), Value::Float(kw * slow_ratio)),
+                // One decimal: a nameplate reads "18.5 / 4.7 kW", not a long fraction.
+                (
+                    "power_slow".into(),
+                    Value::Float(((kw * slow_ratio * 10.0).round() / 10.0).max(0.1)),
+                ),
             ],
         }
     }
@@ -478,6 +482,8 @@ fn connect_supply(
             }
         }
     }
+    let pages: Vec<novo_core::PageId> = motions.iter().map(|m| m.0).collect();
+    super::restart::add(&mut kit, main, &pages)?;
     novo_numbering::number_new_wires(tx)?;
     Ok(())
 }

@@ -1,3 +1,5 @@
+Info check.ambiguous_interruption: Interruption point =WCTL+A1P1-BUS_MOVING joins 4 points (pages 5, 9, 16, 23) into one net, a branch; tools that pair interruption points two by two need a name per pair
+Info check.ambiguous_interruption: Interruption point =WCTL+A1P1-BUS_TRIPPED joins 7 points (pages 5, 9, 12, 16, 19, 23, 27) into one net, a branch; tools that pair interruption points two by two need a name per pair
 Info check.missing_part: =CRN+A1-WD01 has no part
 Info check.missing_part: =CRN+A1-WF01 has no part
 Info check.missing_part: =CRN+A1-WL01 has no part
@@ -13,7 +15,7 @@ Info check.missing_part: =CRN+A1-WP02 has no part
 Info check.missing_part: =CRN+A1-WP03 has no part
 Info check.missing_part: =CRN+A1-WP04 has no part
 Info check.missing_part: =CRN+A1-WS01 has no part
-Info check.plug_pins: Plug =QPND+A1P1-X05c: 20 pins; wired 1, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 2, 20, 3, 4, 5, 6, 7, 8, 9
+Info check.plug_pins: Plug =QPND+A1P1-X06c: 20 pins; wired 1, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 2, 20, 3, 4, 5, 6, 7, 8, 9
 Info check.power_converter_voltage: Power converter =WCTL+A1P1-T02b has no output voltage assigned
 Info check.unconnected_pin: =CRN+A1P1-T4:12: 1 is the free side of a wired terminal
 Info check.unconnected_pin: =CRN+A1P1-T4:13: 1 is the free side of a wired terminal
