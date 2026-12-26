@@ -97,11 +97,12 @@ id = "run"
 title = "Preview findings and the design checks"
 title_nl = "Bevindingen als voorbeeld en de ontwerpcontroles"
 text = """
-The switch **Run the EMC rules with the design checks** decides whether these findings join the Issues list and the count in the top bar. While it is off, the line below it reads **Off: findings are a preview**, and the findings stay in this window.
+The switch **Run the EMC rules with the design checks** decides whether these findings join the Issues list and the count in the top bar. While it is off, the line below it reads **Off: findings are a preview**. This lesson keeps the design checks quiet (the top bar says **Checks off**), so flipping it changes nothing you can see here.
 """
 text_nl = """
-De schakelaar **Run the EMC rules with the design checks** bepaalt of deze bevindingen in de lijst met meldingen en in de teller bovenaan komen. Zolang hij uit staat, leest de regel eronder **Off: findings are a preview**, en blijven de bevindingen in dit venster.
+De schakelaar **Run the EMC rules with the design checks** bepaalt of deze bevindingen in de lijst met meldingen en in de teller bovenaan komen. Zolang hij uit staat, leest de regel eronder **Off: findings are a preview**. Deze les houdt de ontwerpcontroles stil (de bovenbalk zegt **Checks off**), dus omzetten verandert hier niets zichtbaars.
 """
+point = { ui = "emc.check.switch" }
 
 [[step]]
 id = "record"

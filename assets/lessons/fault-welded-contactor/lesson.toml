@@ -111,28 +111,43 @@ why_nl = "De spoel viel af, dus stuur en stop werken. De motor heeft nog spannin
 
 [[step]]
 id = "find"
-title = "Find the device with the fault"
-title_nl = "Zoek het apparaat met de fout"
+title = "Name the device with the fault"
+title_nl = "Noem het apparaat met de fout"
 text = """
-**Goal:** select the device that should have disconnected the motor.
+**Goal:** decide which device should have disconnected the motor and did not. A name is enough: the drawing is not changed.
 """
 text_nl = """
-**Doel:** selecteer het apparaat dat de motor had moeten loskoppelen.
+**Doel:** bepaal welk apparaat de motor had moeten loskoppelen en dat niet deed. Een naam is genoeg: de tekening verandert niet.
 """
+how = ["Pick the device you think has the fault."]
+how_nl = ["Kies het apparaat waarvan je denkt dat het de fout heeft."]
 hints = [
   "The coil is off, yet the motor is live. What sits between the supply and the motor and is meant to open?",
   "The contactor -K1 has three main contacts in the motor feeder.",
-  "The main contacts of -K1 are welded. Select -K1.",
 ]
 hints_nl = [
-  "De spoel is uit en toch staat de motor onder spanning. Wat staat tussen voeding en motor en hoort te openen?",
-  "De contactor -K1 heeft drie hoofdcontacten in de motorgroep.",
-  "De hoofdcontacten van -K1 zijn vastgelast. Selecteer -K1.",
+  "De spoel is uit, maar de motor staat onder spanning. Wat zit er tussen de voeding en de motor en hoort te openen?",
+  "De contactor -K1 heeft drie hoofdcontacten in de motorvoeding.",
 ]
-how = ["Click the main symbol of the device (for a contactor that is its coil, not a contact). The step ticks when the right device is selected."]
-how_nl = ["Klik op het hoofdsymbool van het apparaat (bij een contactor is dat de spoel, niet een contact). De stap vinkt als het juiste apparaat is geselecteerd."]
-expect = { selected = "-K1" }
-solve = [ { select = "-K1" } ]
+expect = { predicted_right = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = [
+  "The stop button -S0",
+  "The fuses -F1",
+  "The contactor -K1",
+  "The overload relay -F2",
+]
+options_nl = [
+  "De stopknop -S0",
+  "De zekeringen -F1",
+  "De contactor -K1",
+  "Het overstroomrelais -F2",
+]
+answer = 2
+why = "The main contacts of -K1 sit between the supply and the motor, and they are meant to open when the coil lets go. The stop button did its work, because the coil dropped out. Fuses and the overload relay could only take voltage away, not keep it on."
+why_nl = "De hoofdcontacten van -K1 zitten tussen de voeding en de motor en horen te openen als de spoel loslaat. De stopknop deed zijn werk, want de spoel viel af. Zekeringen en het overstroomrelais kunnen spanning alleen wegnemen, niet vasthouden."
 
 [[step]]
 id = "repair"
@@ -146,19 +161,19 @@ text_nl = """
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "The card names no row for a hidden fault. In the Defects card click the field Faulty device, type the tag of the device you found, and press Repair this device under it. Each welded pole is a fault of its own, so do this three times: the field empties after each press, type the tag again.",
+  "The card names no row for a hidden fault. In the Defects card click the field Faulty device, type the tag of the device you found, and press Repair this device under it. One repair replaces the device, with all its welded poles.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "De kaart toont geen rij voor een verborgen fout. Klik in de Defects-kaart in het veld Faulty device, typ de tag van het apparaat dat je vond en druk eronder op Repair this device. Elke vastgelaste pool is een eigen fout, doe dit dus drie keer: het veld is na elke druk leeg, typ de tag opnieuw.",
+  "De kaart toont geen rij voor een verborgen fout. Klik in de Defects-kaart in het veld Faulty device, typ de tag van het apparaat dat je vond en druk eronder op Repair this device. Een herstel vervangt het apparaat, met alle vastgelaste polen.",
 ]
 hints = [
   "The card lists every fault that is in the circuit right now.",
-  "A hidden fault has no row: type the tag of the device in the field Faulty device. Type -K1 in the field, then press Repair this device. Do this three times, once for each pole.",
+  "A hidden fault has no row: type the tag of the device in the field Faulty device. Type -K1 in the field, then press Repair this device.",
 ]
 hints_nl = [
   "De kaart toont elke fout die nu in het schema zit.",
-  "Een verborgen fout heeft geen rij: typ de tag van het apparaat in het veld Faulty device. Typ -K1 in het veld en druk dan op Repair this device. Doe dit drie keer, een keer per pool.",
+  "Een verborgen fout heeft geen rij: typ de tag van het apparaat in het veld Faulty device. Typ -K1 in het veld en druk dan op Repair this device.",
 ]
 expect = { not = { fault = "*" } }
 solve = [ { command = "sim.defects" }, { repair = "-K1" } ]

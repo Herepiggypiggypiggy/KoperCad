@@ -31,8 +31,10 @@ use serde_json::{Value, json};
 
 use super::{Level, NovoApp};
 
+mod adds;
 mod catalogue_net;
 pub(super) mod content;
+mod crane_configs;
 mod crane_run;
 mod crane_workspace;
 pub(in crate::app) mod look;
@@ -74,6 +76,8 @@ pub(super) struct AddonsState {
     pub(super) pending_example: Option<(String, String)>,
     /// The wizard that is open.
     pub(super) wizard: Option<wizard_window::WizardWindow>,
+    /// The last error said, so that a wizard whose answers were refused can stay open.
+    pub(in crate::app) refusal: Option<String>,
     /// Crane projects a run made beyond the first (one project per crane), waiting to be opened.
     pub(in crate::app) crane_next: std::collections::VecDeque<crane_run::CraneJob>,
     /// The first sizing a configurator made, shown in a window until it is closed.
@@ -1182,12 +1186,29 @@ impl NovoApp {
                     .collect(),
                 panel: panel.id.clone(),
             };
+            // A controller add-on's panel talks to its own engine only, so it says so itself:
+            // installed packs do not, and nothing in the drawing would move (PW-B-102).
+            let standalone = self
+                .wb
+                .addons
+                .set
+                .get(&panel.addon_id)
+                .and_then(|e| e.manifest.as_ref())
+                .is_some_and(|m| {
+                    m.contributions
+                        .iter()
+                        .any(|c| c.kind == "controller-profile")
+                });
             let mut clicked: Vec<String> = Vec::new();
             super::panel::dialog(ctx, title, [320.0, 0.0])
                 .id(super::panel::id(&panel.id))
                 .open(&mut open)
                 .show(ctx, |ui| match &layout {
                     Ok(layout) => {
+                        if standalone {
+                            ui.label(STANDALONE_PANEL_NOTE);
+                            ui.add_space(space::S);
+                        }
                         for w in &layout.widgets {
                             widget_ui(ui, w, &env, &mut clicked);
                         }
@@ -1219,6 +1240,10 @@ impl NovoApp {
         }
     }
 }
+
+const STANDALONE_PANEL_NOTE: &str = "This panel only simulates by itself: it does not drive \
+    your drawing. To drive the drawing, start the live view and press Controller… on the Live \
+    potentials card.";
 
 /// What a panel needs to know about its add-on to draw: whether an engine can answer the
 /// buttons, and the lamp states the engine last set.
@@ -1422,15 +1447,18 @@ fn manager_ui(
         match tone {
             Tone::Error => {
                 inline_flag(ui, true, false, "Add-on action failed", &text);
-                if let Some((_, entry)) = m.retry.as_ref().filter(|(said, _)| *said == text) {
-                    ui.label(&text);
-                    if ui.button("Retry").clicked() {
-                        actions.push(Act::Fetch(entry.clone()));
-                    }
+                // What was refused and why is the answer to the button just pressed: it is
+                // read without opening the flag (PW-A-003).
+                ui.label(&text);
+                if let Some((_, entry)) = m.retry.as_ref().filter(|(said, _)| *said == text)
+                    && ui.button("Retry").clicked()
+                {
+                    actions.push(Act::Fetch(entry.clone()));
                 }
             }
             Tone::Warning => {
                 inline_flag(ui, false, false, "Add-on notice", &text);
+                ui.label(&text);
             }
             _ => {
                 widgets::banner(ui, *tone, &text, |_| {});
@@ -1714,10 +1742,16 @@ fn details_ui(
     actions: &mut Vec<Act>,
 ) {
     let p = crate::theme::ui_palette();
+    // The buttons under the details: one row, and a second while removing is being confirmed.
+    let footer = if m.confirm_remove.as_deref() == Some(entry.id.as_str()) {
+        80.0
+    } else {
+        44.0
+    };
     egui::ScrollArea::vertical()
         .id_salt("addon_details")
         .auto_shrink([false, false])
-        .max_height((ui.available_height() - 44.0).max(80.0))
+        .max_height((ui.available_height() - footer).max(80.0))
         .show(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.label(
@@ -1730,7 +1764,7 @@ fn details_ui(
                 let can_toggle = matches!(entry.status, Status::Enabled | Status::Disabled);
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     // Room for the scroll bar, so the label is never clipped at the minimum width.
-                    ui.add_space(space::M);
+                    ui.add_space(space::L);
                     ui.add_enabled_ui(can_toggle, |ui| {
                         let mut value = on;
                         if ui.checkbox(&mut value, "On").changed() {
@@ -1820,9 +1854,9 @@ fn details_ui(
                     any = true;
                     ui.label(format!("•  Panel: {}", panel.title));
                 }
-                for c in &manifest.contributions {
+                for line in adds::lines(manifest, |file| set.read_file(&entry.id, file).ok()) {
                     any = true;
-                    ui.label(format!("•  Data: {} ({})", c.file, c.kind));
+                    ui.label(format!("•  {line}"));
                 }
                 if !entry.icons.is_empty() {
                     any = true;
@@ -1855,6 +1889,8 @@ fn details_ui(
             }
         });
     ui.add_space(space::S);
+    // The confirm takes a row of its own: beside the other buttons it covered "Show folder".
+    let confirming = m.confirm_remove.as_deref() == Some(entry.id.as_str());
     ui.horizontal(|ui| {
         if ui.button("Update from file...").clicked() {
             actions.push(Act::Pick(Some(entry.id.clone())));
@@ -1867,19 +1903,24 @@ fn details_ui(
         if ui.button("Show folder").clicked() {
             actions.push(Act::OpenFolder);
         }
+        if !confirming {
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if widgets::ghost_button(ui, "Remove").clicked() {
+                    m.confirm_remove = Some(entry.id.clone());
+                }
+            });
+        }
+    });
+    if confirming {
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if m.confirm_remove.as_deref() == Some(entry.id.as_str()) {
-                if widgets::danger_button(ui, "Remove for good").clicked() {
-                    actions.push(Act::Remove(entry.id.clone()));
-                }
-                if ui.button("Keep it").clicked() {
-                    m.confirm_remove = None;
-                }
-            } else if widgets::ghost_button(ui, "Remove").clicked() {
-                m.confirm_remove = Some(entry.id.clone());
+            if widgets::danger_button(ui, "Remove for good").clicked() {
+                actions.push(Act::Remove(entry.id.clone()));
+            }
+            if ui.button("Keep it").clicked() {
+                m.confirm_remove = None;
             }
         });
-    });
+    }
 }
 
 /// "Works with": the add-ons this one needs (it stays off without them) and the ones it is better
@@ -2146,6 +2187,7 @@ mod tests {
     mod content;
     mod examples;
     mod generator_starts;
+    mod kit_lessons;
     mod look;
     mod manager;
     mod packs;

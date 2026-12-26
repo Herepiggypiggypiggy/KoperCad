@@ -152,6 +152,18 @@ fn report_columns(id: &str) -> Vec<(String, String, f64)> {
         .unwrap_or_default()
 }
 
+/// The columns named by all the tables of `template`.
+fn column_count(template: &Template) -> usize {
+    template
+        .elements
+        .iter()
+        .map(|e| match e {
+            Element::Table(t) => t.spec.columns.len(),
+            _ => 0,
+        })
+        .sum()
+}
+
 /// Puts the table of a one-table report template back under the frame, over
 /// the title block, after the page size changed.
 fn refit(template: &mut Template) {
@@ -334,6 +346,7 @@ impl NovoApp {
 
         let mut open = true;
         let mut act: Option<Act> = None;
+        let columns = column_count(&state.draft);
         super::panel::dialog(ctx, "Report designer", [1040.0, 640.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
@@ -358,6 +371,10 @@ sample rows or your project's own data.",
                     ui.vertical(|ui| preview(ui, &mut state, &rendered));
                 });
             });
+        // Fewer columns in the same template: one was left out.
+        if act.is_none() && column_count(&state.draft) < columns {
+            self.learn_signal("template_column_removed");
+        }
         let mut state = open.then_some(state);
         if let (Some(st), Some(act)) = (state.as_mut(), act) {
             self.designer_act(st, act);
@@ -380,7 +397,10 @@ sample rows or your project's own data.",
                     st.load(origin, t);
                 }
             }
-            Act::Duplicate => st.duplicate(),
+            Act::Duplicate => {
+                st.duplicate();
+                self.learn_signal("template_duplicated");
+            }
             Act::NewFrom(id, title) => st.new_from_report(&id, &title),
             Act::SaveUser => {
                 let Some(dir) = st.user_dir.clone() else {
@@ -414,13 +434,16 @@ sample rows or your project's own data.",
                 if self.save_template_in_project(&st.draft) {
                     st.base = st.draft.clone();
                     st.origin = Some(Origin::Project);
+                    self.learn_signal("template_saved_in_project");
                     if let Some(doc) = self.backend.document() {
                         st.reload(doc.project());
                     }
                 }
             }
             Act::ExportPdf => {
-                self.export_designer_pdf(&st.draft.clone());
+                if self.export_designer_pdf(&st.draft.clone()).is_some() {
+                    self.learn_signal("template_exported");
+                }
             }
         }
     }
@@ -1032,7 +1055,8 @@ fn table_fields(ui: &mut egui::Ui, spec: &mut TableSpec) {
 }
 
 fn preview(ui: &mut egui::Ui, st: &mut DesignerState, rendered: &Rendered) {
-    ui.horizontal(|ui| {
+    // Wraps: in a narrow window the data tick box was cut off.
+    ui.horizontal_wrapped(|ui| {
         ui.strong("Preview");
         let pages = rendered.pages.len().max(1);
         if ui

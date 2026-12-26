@@ -51,6 +51,13 @@ pub(in crate::app) struct Card {
     /// Steps done of the lesson, 0 to 1, for the bar under the header.
     fraction: f32,
     ticked: bool,
+    /// The step was already done when it opened: the card says the tick is not for something
+    /// the person just did.
+    held_on_open: bool,
+    /// When this step was ticked, while it is still on screen since and is of the kind the
+    /// card once moved on from by itself. The app does nothing with it; QA walk scripts that
+    /// ask for it click Next for it ([`crate::control::CardTick`]).
+    tick_since: Option<std::time::Instant>,
     pub(in crate::app) finished: bool,
     can_next: bool,
     first: bool,
@@ -69,6 +76,8 @@ pub(in crate::app) struct Card {
     /// A challenge: the goal is stated, the way is not.
     #[cfg_attr(not(test), allow(dead_code))]
     pub(in crate::app) challenge: bool,
+    /// "Solved" (or "Shown, not solved") belongs at the end: the lesson set a problem to solve.
+    verdict: bool,
     /// The hints the learner has opened, and how many there are.
     pub(in crate::app) hints_open: Vec<String>,
     pub(in crate::app) hints_total: usize,
@@ -96,6 +105,8 @@ pub(in crate::app) struct PredictView {
     pub(in crate::app) chosen: Option<usize>,
     pub(in crate::app) answer: usize,
     pub(in crate::app) why: String,
+    /// What is wrong with the chosen option.
+    pub(in crate::app) wrong: Option<String>,
     /// The first answer of this run, and the line that shows it after choosing again.
     pub(in crate::app) first: Option<usize>,
     pub(in crate::app) first_line: Option<String>,
@@ -106,6 +117,7 @@ struct Words {
     back: String,
     show_me: String,
     how_title: String,
+    held_on_open: String,
     replay: String,
     stop: String,
     skip: String,
@@ -137,30 +149,62 @@ struct Words {
 
 /// Seconds after a step change in which "Do it for me" / Skip ignore a click (it was aimed at Next).
 const SKIP_GRACE_S: f64 = 0.8;
-/// How long a Next is ignored after the card moved on by itself: a person who watched the tick
-/// and reached for Next needs about this long to see that the step changed (reading steps were
-/// skipped unseen: first-parts 5 to 7, drawing-standard, tin213-wire-number-locks).
+/// How long a Next is ignored after the card moved on by itself from behind a window or menu:
+/// a person who watched the tick and reached for Next needs about this long to see that the step
+/// changed (B5-12).
 const NEXT_GRACE_S: f64 = 1.5;
 
 impl NovoApp {
+    /// The row of the Inspector a ring or note of the open step is on, with the step's id.
+    fn learn_inspector_target(&self) -> Option<(String, String)> {
+        let step = self.learn.run.as_ref().and_then(|run| run.step())?;
+        step.point
+            .iter()
+            .chain(step.note.iter().map(|n| &n.target))
+            .filter_map(|t| t.ui.as_ref())
+            .find_map(|u| {
+                u.ids()
+                    .iter()
+                    .find_map(|id| id.strip_prefix("inspector.").map(str::to_owned))
+            })
+            .map(|row| (step.id.clone(), row))
+    }
+
+    /// The row of `list` that the open step's `solve` picks, so that a long list can bring it
+    /// into view.
+    pub(in crate::app) fn learn_wanted_row(&self, list: &str) -> Option<String> {
+        let step = self.learn.run.as_ref().and_then(|run| run.step())?;
+        step.solve.iter().find_map(|op| match op {
+            novo_learn::lesson::SolveOp::ListRow(l) if l.list_row.list == list => {
+                Some(l.list_row.row.clone())
+            }
+            _ => None,
+        })
+    }
+
+    /// A lesson card is open and its step is not about the Inspector.
+    pub(in crate::app) fn learn_wants_quiet_inspector(&self) -> bool {
+        self.learn.card_on() && !self.learn.window && self.learn_inspector_target().is_none()
+    }
+
     /// The lesson card, the pointer and the notes, late in the frame.
     pub(in crate::app) fn learn_overlay(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
+        if let Some(id) = self.learn.refocus.take() {
+            ctx.memory_mut(|m| m.request_focus(id));
+        } else if !ctx.input(|i| i.pointer.any_down() || i.pointer.any_released()) {
+            self.learn.typing_in = ctx
+                .egui_wants_keyboard_input()
+                .then(|| ctx.memory(|m| m.focused()))
+                .flatten();
+        }
         // While a lesson card is open the Inspector keeps its Calculation inputs folded (RW-57: twenty
         // rows pushed the lower half of the card out of a small window), unless the step points at one.
-        let wants_inputs = self
-            .learn
-            .run
-            .as_ref()
-            .and_then(|run| run.step())
-            .is_some_and(|step| {
-                step.point
-                    .iter()
-                    .chain(step.note.iter().map(|n| &n.target))
-                    .filter_map(|t| t.ui.as_ref())
-                    .any(|u| u.ids().iter().any(|id| id.starts_with("inspector.")))
-            });
-        let fold = self.learn.card_on() && !self.learn.window && !wants_inputs;
-        ctx.data_mut(|d| d.insert_temp(egui::Id::new("learn_folds_calc_inputs"), fold));
+        let wanted = self.learn_inspector_target();
+        let fold = self.learn.card_on() && !self.learn.window && wanted.is_none();
+        ctx.data_mut(|d| {
+            d.insert_temp(egui::Id::new("learn_folds_calc_inputs"), fold);
+            d.insert_temp(egui::Id::new("learn_inputs_target"), wanted);
+        });
         if !self.learn.card_on() || self.learn.window {
             crate::app::panel::reserve_bottom_right(ctx, 0.0);
             crate::app::panel::reserve_bottom_left(ctx, None);
@@ -239,7 +283,7 @@ impl NovoApp {
         if stale_press && matches!(action, Some(CardAction::Move(_) | CardAction::ShowMe)) {
             action = None;
         }
-        // A step that ticks moves on by itself and "Do it for me" lands where Next was a moment ago:
+        // "Do it for me" lands where Next was a moment ago:
         // a click aimed at the old Next must not do the new step for the learner. Skipping waits
         // out a short grace after every step change (a deliberate press comes later than that).
         if matches!(action, Some(CardAction::Move(Move::Skip)))
@@ -259,6 +303,7 @@ impl NovoApp {
         }
         self.learn.card_pos = Some(card_rect.center());
         self.learn.card_rect = card_rect;
+        crate::card_press::note(ctx, card_rect);
         // The inspector and the other right-hand panels keep above the card
         // while it sits in its corner.
         // Docked, the card is a pane of the right strip and reserves nothing.
@@ -286,7 +331,23 @@ impl NovoApp {
         );
         match action {
             Some(CardAction::Move(Move::Skip)) => self.learn_skip(ctx),
-            Some(CardAction::Move(how)) => self.learn_move(how),
+            Some(CardAction::Move(how)) => {
+                // The press on the card took the cursor out of the box it was in
+                // (a form the last step opened): give it back.
+                // Next frame: this one still reads the click as one outside the box.
+                let typing_in = self.learn.typing_in;
+                if let Some(id) = typing_in {
+                    self.learn.refocus = Some(id);
+                    ctx.request_repaint();
+                }
+                self.learn_move(how);
+                // F2, Delete and the other drawing keys work straight after Next or Back.
+                if typing_in.is_none()
+                    && let Some(view) = self.canvas.schematic()
+                {
+                    view.take_keyboard();
+                }
+            }
             Some(CardAction::ShowMe) => self.learn_show_me(),
             Some(CardAction::StopDemo) => self.learn_stop_demo(),
             Some(CardAction::Restart) => self.learn_restart_pressed(),
@@ -339,6 +400,7 @@ impl NovoApp {
             back: say("back"),
             show_me: say("show_me"),
             how_title: say("how_title"),
+            held_on_open: say("held_on_open"),
             replay: say("demo_replay"),
             stop: say("demo_stop"),
             skip: say("skip_step"),
@@ -384,7 +446,13 @@ impl NovoApp {
             lesson
                 .next
                 .iter()
-                .filter_map(|id| self.learn.catalog.get(id))
+                // Only what the picker lists too: a draft stays out unless drafts are shown.
+                .filter_map(|id| {
+                    self.learn
+                        .catalog
+                        .visible(self.learn.show_drafts)
+                        .find(|e| &e.lesson.id == id)
+                })
                 .map(|e| (e.lesson.id.clone(), e.lesson.title(lang).to_owned()))
                 .collect()
         } else {
@@ -428,6 +496,8 @@ impl NovoApp {
                 (behind as f32 / total as f32).clamp(0.0, 1.0)
             },
             ticked: run.phase() == Phase::Ticked,
+            held_on_open: run.held_on_open(),
+            tick_since: self.learn.tick_since(),
             finished,
             can_next: run.can_advance(),
             first: run.index() == 0,
@@ -437,6 +507,7 @@ impl NovoApp {
             how: self.learn_how_lines(),
             demo_on: self.learn.demo.is_some(),
             challenge,
+            verdict: challenge || plants,
             hints_open: step
                 .map(|s| {
                     let shown = if self.learn.hints_for == s.id {
@@ -458,6 +529,10 @@ impl NovoApp {
                     .and_then(|i| p.options(lang).get(i))
                     .map(|o| self.learn.say_with("first_answer", &[("answer", o)])),
                 why: p.why(lang).to_owned(),
+                wrong: self
+                    .learn_predicted()
+                    .and_then(|i| p.wrong_note(i, lang))
+                    .map(str::to_owned),
             }),
             explain: lesson.explain(lang).to_owned(),
             summary: lesson.summary(lang).to_owned(),
@@ -480,6 +555,7 @@ impl NovoApp {
 
     fn draw_card(&self, ui: &mut egui::Ui, card: &Card, confirm: bool) -> Option<CardAction> {
         let mut action = None;
+        let mut stuck = None;
         ui.horizontal(|ui| {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 // The two ways off the card, always in the same place: the
@@ -522,14 +598,16 @@ impl NovoApp {
             if card.explain.is_empty() {
                 ui.add(egui::Label::new(&card.summary).wrap());
             } else {
-                ui.label(
-                    egui::RichText::new(if card.helped {
-                        &card.words.shown
-                    } else {
-                        &card.words.solved
-                    })
-                    .strong(),
-                );
+                if card.verdict {
+                    ui.label(
+                        egui::RichText::new(if card.helped {
+                            &card.words.shown
+                        } else {
+                            &card.words.solved
+                        })
+                        .strong(),
+                    );
+                }
                 self.markup(ui, &card.explain);
             }
             if !card.skipped.is_empty() {
@@ -591,56 +669,21 @@ impl NovoApp {
             // Next sits at the right end of this row on every step, greyed until the step allows
             // it, and "Do it for me" / Skip live on a row of their own below it: a card that moves
             // on by itself must never put a button that does the work where Next was.
+            // Once the card has scrolled past this row (a quiz brings its feedback into view),
+            // the row is drawn again at the top of the card, so Next never leaves the screen.
             let nav_top = ui.cursor().min.y;
-            ui.horizontal(|ui| {
-                if ui
-                    .add_enabled(
-                        !card.first,
-                        egui::Button::new(format!("{} {}", icons::ARROW_LEFT, card.words.back)),
-                    )
-                    .clicked()
-                {
-                    action = Some(CardAction::Move(Move::Back));
+            let height_id = egui::Id::new("learn_nav_height");
+            let height = ui.data(|d| d.get_temp::<f32>(height_id));
+            match height.filter(|_| nav_top < ui.clip_rect().top() - 0.5) {
+                Some(height) => {
+                    ui.add_space(height);
+                    stuck = Some(height);
                 }
-                if card.show_me {
-                    let label = if card.demo_on {
-                        &card.words.replay
-                    } else {
-                        &card.words.show_me
-                    };
-                    if ui.button(format!("{} {label}", icons::EYE)).clicked() {
-                        action = Some(CardAction::ShowMe);
-                    }
+                None => {
+                    nav_row(ui, card, &mut action);
+                    let height = ui.cursor().min.y - nav_top;
+                    ui.data_mut(|d| d.insert_temp(height_id, height));
                 }
-                if card.demo_on
-                    && ui
-                        .button(format!("{} {}", icons::STOP, card.words.stop))
-                        .clicked()
-                {
-                    action = Some(CardAction::StopDemo);
-                }
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    let next = format!("{} {}", card.words.next, icons::ARROW_RIGHT);
-                    ui.add_enabled_ui(card.can_next, |ui| {
-                        if novo_theme::widgets::primary_button(ui, &next).clicked() {
-                            action = Some(CardAction::Move(Move::Next));
-                        }
-                    });
-                });
-            });
-            if !card.can_next {
-                ui.horizontal(|ui| {
-                    if ui
-                        .button(if card.skip_does_it {
-                            format!("{} {}", icons::MAGIC_WAND, card.words.do_it)
-                        } else {
-                            format!("{} {}", icons::SKIP_FORWARD, card.words.skip)
-                        })
-                        .clicked()
-                    {
-                        action = Some(CardAction::Move(Move::Skip));
-                    }
-                });
             }
             let nav_rect = egui::Rect::from_min_max(
                 egui::pos2(ui.max_rect().min.x, nav_top),
@@ -661,6 +704,9 @@ impl NovoApp {
             } else {
                 title
             });
+            if card.held_on_open {
+                ui.label(egui::RichText::new(&card.words.held_on_open).italics());
+            }
             self.markup(ui, &card.text);
             if !card.steps.is_empty() {
                 ui.add_space(4.0);
@@ -719,6 +765,7 @@ impl NovoApp {
                 }
                 if let Some(chosen) = predict.chosen {
                     ui.add_space(2.0);
+                    let feedback_top = ui.cursor().min.y;
                     let right = chosen == predict.answer;
                     let ui_palette = crate::theme::ui_palette();
                     ui.label(
@@ -734,9 +781,34 @@ impl NovoApp {
                             ui_palette.warning
                         }),
                     );
+                    if let Some(note) = &predict.wrong {
+                        self.markup(ui, note);
+                        ui.add_space(3.0);
+                    }
                     self.markup(ui, &predict.why);
                     if !right && ui.small_button(&card.words.predict_again).clicked() {
                         action = Some(CardAction::PredictAgain);
+                    }
+                    // The answer shows its explanation and "Choose again" below the options: a
+                    // squeezed card (Live beside it) cut them mid-sentence. Once per answer the
+                    // card scrolls to the whole feedback, or to its start when all of it and
+                    // the navigation do not fit.
+                    let key = egui::Id::new(("learn_feedback_seen", &card.step_title, chosen));
+                    if ui.data(|d| d.get_temp::<bool>(key)).is_none() {
+                        ui.data_mut(|d| d.insert_temp(key, true));
+                        let feedback = egui::Rect::from_min_max(
+                            egui::pos2(ui.max_rect().min.x, feedback_top),
+                            egui::pos2(ui.max_rect().max.x, ui.cursor().min.y),
+                        );
+                        // Back and Next stay pinned on top, so they take their part of the room.
+                        let room = ui.clip_rect().height() - nav_rect.height();
+                        if feedback.height() <= room {
+                            ui.scroll_to_rect(feedback, Some(egui::Align::BOTTOM));
+                        } else {
+                            let mut from_nav = feedback;
+                            from_nav.min.y -= nav_rect.height();
+                            ui.scroll_to_rect(from_nav, Some(egui::Align::TOP));
+                        }
                     }
                 }
             }
@@ -798,6 +870,19 @@ impl NovoApp {
             if ui.small_button(&card.words.open_finished).clicked() {
                 action = Some(CardAction::OpenFinished);
             }
+        }
+        // Drawn last, so it lies on top of the text scrolled under it and gets the click.
+        if let Some(height) = stuck {
+            let clip = ui.clip_rect();
+            let rect = egui::Rect::from_min_size(
+                egui::pos2(ui.max_rect().left(), clip.top()),
+                egui::vec2(ui.max_rect().width(), height),
+            );
+            ui.painter().rect_filled(rect, 0.0, ui.visuals().panel_fill);
+            let layout = egui::UiBuilder::new()
+                .id_salt("learn_nav_pinned")
+                .max_rect(rect);
+            ui.scope_builder(layout, |ui| nav_row(ui, card, &mut action));
         }
         action
     }
@@ -878,10 +963,16 @@ impl NovoApp {
         });
     }
 
-    /// The ring round a pin is small and leans from the pin's end towards its own symbol, so it
-    /// does not run through the pin's name, which stands past the end (R2B41-4). `None` for
-    /// anything that is not a pin.
-    fn pin_ring(&self, target: &Target, at: egui::Rect, canvas: egui::Rect) -> Option<egui::Rect> {
+    /// The ring round a pin is small and leans from the pin's end towards its own symbol, or the
+    /// other way where the pin's name (one of `texts`) stands on that side: it does not run
+    /// through the name (R2B41-4, R2B71-4). `None` for anything that is not a pin.
+    fn pin_ring(
+        &self,
+        target: &Target,
+        at: egui::Rect,
+        canvas: egui::Rect,
+        texts: &[egui::Rect],
+    ) -> Option<egui::Rect> {
         if target.ui.is_some() {
             return None;
         }
@@ -900,10 +991,7 @@ impl NovoApp {
         } else {
             egui::vec2(d.x.signum(), 0.0)
         };
-        Some(egui::Rect::from_center_size(
-            at.center() + towards * 6.0,
-            egui::vec2(8.0, 8.0),
-        ))
+        Some(ring_at_pin(at.center(), towards, texts))
     }
 
     /// The ring over the step's target and its notes.
@@ -924,7 +1012,17 @@ impl NovoApp {
         {
             targets.push((None, point.clone(), None));
         }
+        // While a demonstration that marks where a wire starts and ends is on, the callouts on the
+        // sheet step back: both drew a 1 and a 2 at the same pins.
+        let marked = self
+            .learn
+            .demo
+            .as_ref()
+            .is_some_and(|run| !run.demo.wire_ends().is_empty());
         for (i, note) in step.note.iter().enumerate() {
+            if marked && note.target.ui.is_none() {
+                continue;
+            }
             targets.push((
                 Some(i + 1),
                 note.target.clone(),
@@ -953,36 +1051,67 @@ impl NovoApp {
             egui::Order::Foreground,
             egui::Id::new("lesson_pointer"),
         ));
+        let ink = self.drawing_ink(canvas);
         // Every ring first, so a note can keep clear of all of them and of the notes before it.
         let mut on_sheet: Vec<egui::Rect> = Vec::new();
-        let menu = sheet_menu(ctx);
+        let covers = sheet_covers(ctx);
         let shown: Vec<_> = targets
             .into_iter()
             .filter_map(|(n, t, text)| {
                 let sheet = t.ui.is_none();
                 let rect = self.target_rect(&t, canvas)?;
-                let rect = self.pin_ring(&t, rect, canvas).unwrap_or(rect);
-                // The right-click menu lies over the sheet: a ring under it would draw across
-                // its rows (B7-30).
-                if sheet && menu.is_some_and(|m| m.intersects(rect.expand(12.0))) {
+                let pin = self.pin_ring(&t, rect, canvas, &ink.texts);
+                // The end of a pin is what the person clicks: nothing may lie on it.
+                let end =
+                    pin.map(|_| egui::Rect::from_center_size(rect.center(), egui::vec2(8.0, 8.0)));
+                let rect = pin.unwrap_or(rect);
+                // A menu or the search field lies over the sheet: a ring under it would draw
+                // across its rows (B7-30, R2B41-1).
+                if sheet && covers.iter().any(|c| c.intersects(rect.expand(12.0))) {
                     return None;
                 }
                 if t.ui.is_none() {
                     on_sheet.push(rect);
                 }
-                Some((n, rect.expand(4.0), text, sheet))
+                Some((n, rect.expand(4.0), text, sheet, end))
             })
             .collect();
         let at = step.id.clone();
         self.close_flyout_over(ctx, &at, &on_sheet);
-        let rings: Vec<egui::Rect> = shown.iter().map(|(_, r, _, _)| *r).collect();
+        let rings: Vec<egui::Rect> = shown.iter().map(|(_, r, ..)| *r).collect();
         let screen = ctx.content_rect();
-        let ink = self.drawing_ink(canvas);
         let drawing = self.symbol_rects(canvas);
+        // Then every number, so no note covers one and no number another.
+        let mut hides: Vec<egui::Rect> = ink.texts.iter().chain(&ink.marks).copied().collect();
+        hides.extend(shown.iter().filter_map(|(.., end)| *end));
+        let mut badges: Vec<egui::Rect> = Vec::new();
+        for (number, ring, _, sheet, _) in &shown {
+            if number.is_none() {
+                continue;
+            }
+            // Off the neighbouring rings: it sat on the button beside (F30-5).
+            let mut keep_off: Vec<egui::Rect> =
+                rings.iter().copied().filter(|r| r != ring).collect();
+            keep_off.extend_from_slice(&badges);
+            let at = if *sheet {
+                keep_off.extend_from_slice(&hides);
+                badge_position(*ring, &keep_off, &ink.lines)
+            } else {
+                badge_position(*ring, &keep_off, &[])
+            };
+            badges.push(egui::Rect::from_center_size(
+                at,
+                egui::Vec2::splat(2.0 * BADGE_RADIUS),
+            ));
+        }
+        let rings: Vec<egui::Rect> = rings.into_iter().chain(badges.iter().copied()).collect();
+        let mut numbers = badges.iter().map(egui::Rect::center);
+        let ink: Vec<egui::Rect> = hides.into_iter().chain(ink.lines).collect();
         let mut taken: Vec<egui::Rect> = Vec::new();
         // What is drawn for a spot on the sheet lies under the floating windows, not over them.
         let windows = floating_windows(ctx);
-        for (number, ring, note, sheet) in shown {
+        for (number, ring, note, sheet, _) in shown {
+            let badge = number.and_then(|n| Some((n, numbers.next()?)));
             let clips = if sheet {
                 uncovered(screen, &windows)
             } else {
@@ -999,15 +1128,7 @@ impl NovoApp {
                     egui::Stroke::new(2.0, color),
                     egui::StrokeKind::Outside,
                 );
-                if let Some(n) = number {
-                    let badge = if sheet {
-                        badge_position(ring, &ink, &drawing)
-                    } else {
-                        // Off the neighbouring rings: it sat on the button beside (F30-5).
-                        let others: Vec<egui::Rect> =
-                            rings.iter().copied().filter(|r| *r != ring).collect();
-                        badge_position(ring, &others, &[])
-                    };
+                if let Some((n, badge)) = badge {
                     piece.circle_filled(badge, BADGE_RADIUS, crate::theme::ui_palette().accent);
                     piece.text(
                         badge,
@@ -1058,14 +1179,20 @@ impl NovoApp {
         }
     }
 
-    /// Where the shown page has symbols, wires and texts, in screen points:
-    /// a note keeps off them when it can, so it does not hide a pin number.
-    fn drawing_ink(&self, canvas: egui::Rect) -> Vec<egui::Rect> {
+    /// The texts and warning signs of the shown page, in screen points.
+    pub(super) fn sheet_texts(&self, canvas: egui::Rect) -> Vec<egui::Rect> {
+        let ink = self.drawing_ink(canvas);
+        ink.texts.into_iter().chain(ink.marks).collect()
+    }
+
+    /// Where the shown page has texts, lines and warning signs, in screen points:
+    /// a callout keeps off them when it can, so it does not hide a pin number.
+    fn drawing_ink(&self, canvas: egui::Rect) -> Ink {
         let Some(view) = self.canvas.schematic_ref() else {
-            return Vec::new();
+            return Ink::default();
         };
         let Some(model) = view.scene() else {
-            return Vec::new();
+            return Ink::default();
         };
         let frame = model.layers().frame;
         let scene = model.scene();
@@ -1073,13 +1200,44 @@ impl NovoApp {
             let s = view.canvas.viewport.world_to_screen(p);
             egui::pos2(canvas.left() + s.x, canvas.top() + s.y)
         };
-        scene
+        let on_screen = |b: novo_canvas::Aabb| {
+            let r = egui::Rect::from_two_pos(to_screen(b.min), to_screen(b.max));
+            r.expand(1.0).intersects(canvas).then_some(r)
+        };
+        let mut ink = Ink::default();
+        for (_, item) in scene.iter().filter(|(_, item)| item.layer != frame) {
+            ink.lines.extend(
+                item.primitives
+                    .iter()
+                    .filter_map(|p| on_screen(p.shape.bounds()))
+                    .map(|r| r.expand(1.0)),
+            );
+        }
+        // Text as the canvas drew it: small text is larger there than the sheet asks.
+        let corner = canvas.min.to_vec2();
+        ink.texts = view
+            .canvas
+            .labels_drawn()
             .iter()
-            .filter(|(_, item)| item.layer != frame)
-            .filter_map(|(id, _)| scene.item_bounds(id))
-            .map(|b| egui::Rect::from_two_pos(to_screen(b.min), to_screen(b.max)))
-            .filter(|r| r.intersects(canvas))
-            .collect()
+            .map(|d| {
+                let b = d.bounds;
+                egui::Rect::from_min_max(egui::pos2(b.min.x, b.min.y), egui::pos2(b.max.x, b.max.y))
+                    .translate(corner)
+            })
+            .collect();
+        ink.marks = novo_canvas::marks::layout(&view.canvas.marks, scene, &view.canvas.viewport)
+            .iter()
+            .filter_map(|placed| match placed {
+                novo_canvas::marks::Placed::Glyph { pos, .. } => {
+                    Some(egui::Rect::from_center_size(
+                        canvas.min + egui::vec2(pos.x, pos.y),
+                        egui::Vec2::splat(novo_canvas::marks::GLYPH_SIZE),
+                    ))
+                }
+                _ => None,
+            })
+            .collect();
+        ink
     }
 
     /// Where the parts of the page shown are on the screen: a note keeps off them.
@@ -1170,6 +1328,71 @@ impl NovoApp {
 
 /// Whether a click the check waits for is on a control that is greyed out now:
 /// it cannot be clicked, so the card says why the step does not move.
+/// Back, Show me how and Next, with Skip below them while the step has not ticked.
+fn nav_row(ui: &mut egui::Ui, card: &Card, action: &mut Option<CardAction>) {
+    ui.horizontal(|ui| {
+        if ui
+            .add_enabled(
+                !card.first,
+                egui::Button::new(format!("{} {}", icons::ARROW_LEFT, card.words.back)),
+            )
+            .clicked()
+        {
+            *action = Some(CardAction::Move(Move::Back));
+        }
+        if card.show_me {
+            let label = if card.demo_on {
+                &card.words.replay
+            } else {
+                &card.words.show_me
+            };
+            if ui.button(format!("{} {label}", icons::EYE)).clicked() {
+                *action = Some(CardAction::ShowMe);
+            }
+        }
+        if card.demo_on
+            && ui
+                .button(format!("{} {}", icons::STOP, card.words.stop))
+                .clicked()
+        {
+            *action = Some(CardAction::StopDemo);
+        }
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            let next = format!("{} {}", card.words.next, icons::ARROW_RIGHT);
+            ui.add_enabled_ui(card.can_next, |ui| {
+                let button = novo_theme::widgets::primary_button(ui, &next);
+                if button.clicked() {
+                    *action = Some(CardAction::Move(Move::Next));
+                }
+                if let Some(since) = card.tick_since
+                    && card.can_next
+                    && ui.memory(|m| m.top_modal_layer()).is_none()
+                    && !egui::Popup::is_any_open(ui.ctx())
+                    && ui.clip_rect().contains_rect(button.rect)
+                {
+                    crate::control::CardTick::report(ui.ctx(), since, button.rect.center());
+                }
+            });
+        });
+    });
+    // No "Skip step" on an unanswered quiz (B7-15): either answer moves the lesson on.
+    let asking = card.predict.as_ref().is_some_and(|p| p.chosen.is_none());
+    if !card.can_next && !asking {
+        ui.horizontal(|ui| {
+            if ui
+                .button(if card.skip_does_it {
+                    format!("{} {}", icons::MAGIC_WAND, card.words.do_it)
+                } else {
+                    format!("{} {}", icons::SKIP_FORWARD, card.words.skip)
+                })
+                .clicked()
+            {
+                *action = Some(CardAction::Move(Move::Skip));
+            }
+        });
+    }
+}
+
 fn click_target_greyed(ctx: &egui::Context, check: &novo_learn::Check) -> bool {
     use novo_learn::Check;
     match check {
@@ -1198,17 +1421,22 @@ pub(in crate::app) fn chip_button(
     ui.small_button(label).clicked().then(|| id.clone())
 }
 
-/// The editor's right-click menu, while it is open.
-fn sheet_menu(ctx: &egui::Context) -> Option<egui::Rect> {
-    let id = egui::Id::new("novo-editor-context");
-    ctx.memory(|m| {
-        m.areas()
-            .visible_layer_ids()
-            .iter()
-            .any(|layer| layer.id == id)
-            .then(|| m.area_rect(id))
-            .flatten()
-    })
+/// The right-click menu or the search field, while one is open over the sheet.
+fn sheet_covers(ctx: &egui::Context) -> Vec<egui::Rect> {
+    ["novo-editor-context", "command_field"]
+        .into_iter()
+        .map(egui::Id::new)
+        .filter_map(|id| {
+            ctx.memory(|m| {
+                m.areas()
+                    .visible_layer_ids()
+                    .iter()
+                    .any(|layer| layer.id == id)
+                    .then(|| m.area_rect(id))
+                    .flatten()
+            })
+        })
+        .collect()
 }
 
 /// Whether a note rectangle lies where the tooltip of a pointer at `pointer` would open (below and
@@ -1274,14 +1502,46 @@ fn note_size(text: &str) -> egui::Vec2 {
 
 const BADGE_RADIUS: f32 = 9.0;
 
+/// What is drawn on the page shown, in screen points.
+#[derive(Default)]
+struct Ink {
+    texts: Vec<egui::Rect>,
+    lines: Vec<egui::Rect>,
+    /// The warning signs.
+    marks: Vec<egui::Rect>,
+}
+
+/// The ring at the end `at` of a pin whose symbol lies `towards`: on that side, else past the
+/// end, whichever hides the least of the texts.
+fn ring_at_pin(at: egui::Pos2, towards: egui::Vec2, texts: &[egui::Rect]) -> egui::Rect {
+    let ring =
+        |lean: f32| egui::Rect::from_center_size(at + towards * lean, egui::Vec2::splat(8.0));
+    // The drawn ring is 4 wider all round, with a line of 2.
+    if hidden_area(ring(6.0).expand(6.0), texts) <= hidden_area(ring(-6.0).expand(6.0), texts) {
+        ring(6.0)
+    } else {
+        ring(-6.0)
+    }
+}
+
+/// How much of `rects` lies under `cover`, in square points.
+pub(super) fn hidden_area(cover: egui::Rect, rects: &[egui::Rect]) -> f32 {
+    rects
+        .iter()
+        .map(|r| r.intersect(cover))
+        .filter(egui::Rect::is_positive)
+        .map(|r| r.area())
+        .sum()
+}
+
 /// Where a callout's number can sit round its ring: the corners, the usual one first, then
-/// further out from the middle of each side.
-fn badge_spots(ring: egui::Rect) -> [egui::Pos2; 8] {
+/// further out from the middle of each side, then two steps away from the ring on every side.
+fn badge_spots(ring: egui::Rect) -> Vec<egui::Pos2> {
     let (l, r) = (ring.left() - 2.0, ring.right() + 2.0);
     let (t, b) = (ring.top() - 2.0, ring.bottom() + 2.0);
     let c = ring.center();
     let out = BADGE_RADIUS - 2.0;
-    [
+    let mut spots = vec![
         egui::pos2(l, t),
         egui::pos2(r, t),
         egui::pos2(l, b),
@@ -1290,28 +1550,47 @@ fn badge_spots(ring: egui::Rect) -> [egui::Pos2; 8] {
         egui::pos2(c.x, b + out),
         egui::pos2(l - out, c.y),
         egui::pos2(r + out, c.y),
-    ]
+    ];
+    for step in [9.0, 18.0] {
+        let (x, y) = (
+            ring.width() / 2.0 + BADGE_RADIUS + step,
+            ring.height() / 2.0 + BADGE_RADIUS + step,
+        );
+        for (dx, dy) in [
+            (-1.0, 0.0),
+            (1.0, 0.0),
+            (0.0, -1.0),
+            (0.0, 1.0),
+            (-1.0, -1.0),
+            (1.0, -1.0),
+            (-1.0, 1.0),
+            (1.0, 1.0),
+        ] {
+            spots.push(c + egui::vec2(dx * x, dy * y));
+        }
+    }
+    spots
 }
 
-/// The spot where the number hides the least of the drawing (R1-4b: it sat on a pin number).
-/// Wires and texts count far more than the box of a part, which a ring on a pin lies inside.
-fn badge_position(ring: egui::Rect, ink: &[egui::Rect], parts: &[egui::Rect]) -> egui::Pos2 {
-    let hidden = |at: egui::Pos2| {
-        let dot = egui::Rect::from_center_size(at, egui::Vec2::splat(2.0 * BADGE_RADIUS));
-        let area = |rects: &[egui::Rect]| {
-            rects
-                .iter()
-                .map(|r| r.intersect(dot))
-                .filter(egui::Rect::is_positive)
-                .map(|r| r.area())
-                .sum::<f32>()
-        };
-        10.0 * area(ink) + area(parts)
-    };
+/// The spot where the number hides the least of the drawing (R1-4b: it sat on a pin number;
+/// R2B71-3: on the end of the pin, where a "1" read as the pin's name). What must stay readable
+/// (`ink`: texts, warning signs, pin ends, other callouts) counts far more than a line, and of
+/// spots as good as each other the one nearest the ring wins.
+pub(super) fn badge_position(
+    ring: egui::Rect,
+    ink: &[egui::Rect],
+    lines: &[egui::Rect],
+) -> egui::Pos2 {
     let spots = badge_spots(ring);
+    let cost = |at: &egui::Pos2| {
+        let dot = egui::Rect::from_center_size(*at, egui::Vec2::splat(2.0 * BADGE_RADIUS));
+        let away = (at.distance(ring.center()) - spots[0].distance(ring.center())).max(0.0);
+        10.0 * hidden_area(dot, ink) + hidden_area(dot, lines) + away
+    };
     spots
-        .into_iter()
-        .min_by(|a, b| hidden(*a).total_cmp(&hidden(*b)))
+        .iter()
+        .copied()
+        .min_by(|a, b| cost(a).total_cmp(&cost(b)))
         .unwrap_or(spots[0])
 }
 
@@ -1430,9 +1709,30 @@ mod note_place_tests {
         assert_eq!(badge_position(ring, &[pin], &[]), badge_spots(ring)[1]);
         // Every spot equally covered: the usual corner.
         assert_eq!(
-            badge_position(ring, &[ring.expand(30.0)], &[]),
+            badge_position(ring, &[ring.expand(80.0)], &[]),
             badge_spots(ring)[0]
         );
+    }
+
+    #[test]
+    fn the_ring_and_number_of_a_pin_leave_its_name_and_its_end_free() {
+        // The lower pin of a breaker: its name right of the lead, above the end, and a warning
+        // sign left of it, as in the design checks lesson (R2B71-3, R2B71-4).
+        let end = egui::pos2(185.0, 307.0);
+        let name = egui::Rect::from_min_size(egui::pos2(189.0, 294.0), egui::vec2(6.0, 11.0));
+        let sign = egui::Rect::from_center_size(egui::pos2(177.0, 307.0), egui::Vec2::splat(14.0));
+        let lead = egui::Rect::from_min_max(egui::pos2(184.0, 290.0), egui::pos2(186.0, 307.0));
+        let ring = ring_at_pin(end, egui::vec2(0.0, -1.0), &[name]).expand(4.0);
+        assert_eq!(hidden_area(ring, &[name]), 0.0, "{ring:?}");
+        assert!(ring.contains(end), "{ring:?}");
+        let spot = egui::Rect::from_center_size(end, egui::Vec2::splat(8.0));
+        let at = badge_position(ring, &[name, sign, spot], &[lead]);
+        let dot = egui::Rect::from_center_size(at, egui::Vec2::splat(2.0 * BADGE_RADIUS));
+        assert_eq!(hidden_area(dot, &[name, sign, spot]), 0.0, "{dot:?}");
+        assert!(at.distance(ring.center()) < 45.0, "{at:?}");
+        // With the name past the end the ring keeps to the symbol's side.
+        let past = name.translate(egui::vec2(0.0, 14.0));
+        assert!(ring_at_pin(end, egui::vec2(0.0, -1.0), &[past]).center().y < end.y);
     }
 
     #[test]

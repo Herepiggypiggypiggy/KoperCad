@@ -127,6 +127,10 @@ pub struct PageSpec {
     pub title: String,
     /// Where the page is filed (`=DOR+CAB`).
     pub structure: String,
+    /// Facts about the page itself, kept as page properties and not drawn (the crane checks read
+    /// `crane.guides` and `crane.column_titles`).
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub properties: std::collections::BTreeMap<String, novo_core::Value>,
 }
 
 /// A terminal strip (`=DOR+CAB-X1`) of `blocks` blocks.
@@ -173,6 +177,12 @@ pub struct CardSpec {
     pub station: String,
     #[serde(default)]
     pub slot: Option<u16>,
+    /// First input and output byte, for a card whose addresses do not follow the other cards of
+    /// its station (a remote node shares the CPU's address space).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start_input: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start_output: Option<u32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -373,6 +383,13 @@ pub enum Element {
         at: [f64; 2],
         #[serde(default)]
         rotation: u16,
+        /// The signal text of the channel (the I/O list's name for it); empty takes the name of
+        /// what is wired to it.
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        signal: String,
+        /// The page shows the signal's name with the channel's address beside the box.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        labelled: bool,
     },
 }
 

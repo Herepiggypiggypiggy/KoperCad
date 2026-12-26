@@ -110,12 +110,15 @@ pub struct Settings {
     /// The interface size in percent: 100 (empty or 0), 125, 150 or 200,
     /// on top of the system's own scaling.
     pub ui_scale: u32,
+    /// The smallest text on the drawing, in screen points: 11 or 13; empty
+    /// or 0 is the standard 9.
+    pub text_floor: u32,
+    /// Draw moving things (fans, live flow, the 3D spin) half as often.
+    pub light_animation: bool,
     /// The optional Claude assistant (off until the person turns it on).
     pub ai: novo_ai::config::AiSettings,
     /// Whether the status bar is switched off (docs/design/workspaces.md §7).
     pub hide_status_bar: bool,
-    /// Commissioning's large touch buttons: a tablet user sets it once.
-    pub large_buttons: bool,
     /// The workspace shown when the app last ran (`Workspace::id`),
     /// reopened with the project when it is available again
     /// (docs/design/workspaces.md §4.1).
@@ -501,9 +504,35 @@ impl Settings {
         }
     }
 
+    /// The smallest text on the drawing in screen points: smaller labels are
+    /// enlarged to it, or hidden by priority when there is no room.
+    pub fn text_floor_px(&self) -> f32 {
+        match self.text_floor {
+            11 => 11.0,
+            13 => 13.0,
+            _ => novo_canvas::declutter::MIN_TEXT_PX,
+        }
+    }
+
     /// Whether the person chose high contrast.
     pub fn high_contrast(&self) -> bool {
         self.appearance_contrast == "high"
+    }
+
+    /// View > Touch layout: the Touch density, one setting that the large
+    /// buttons of Commissioning and Build mode read too.
+    pub fn touch_layout(&self) -> bool {
+        self.density_choice() == novo_theme::Density::Touch
+    }
+
+    /// Switches Touch layout. Off goes back to Standard; a Compact choice
+    /// is left alone when it is already off.
+    pub fn set_touch_layout(&mut self, on: bool) {
+        if on {
+            self.appearance_density = novo_theme::Density::Touch.id().into();
+        } else if self.touch_layout() {
+            self.appearance_density.clear();
+        }
     }
 
     /// The density the person chose; standard by default.

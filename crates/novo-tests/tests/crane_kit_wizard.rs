@@ -172,3 +172,144 @@ fn the_handover_wizard_and_its_template_are_accepted_and_every_parameter_is_aske
     let params = w.params(&answers, GENERATORS).unwrap();
     assert_eq!(params["document"], json!("all"));
 }
+
+#[test]
+fn the_cable_check_wizard_and_its_template_are_accepted_and_every_parameter_is_asked() {
+    let w = Wizard::parse(&kit("wizards/check-crane-cables.wizard.toml"), GENERATORS).unwrap();
+    assert_eq!(w.generator, "generate.crane_cable_run");
+    let spec = generator(&w.generator).unwrap();
+    for p in spec.params {
+        assert!(
+            w.fields.iter().any(|f| f.param == p.name),
+            "the wizard never asks {}",
+            p.name
+        );
+    }
+    let t = Template::parse(
+        &kit("templates/crane-cable-check.template.toml"),
+        GENERATORS,
+    )
+    .unwrap();
+    assert_eq!(t.wizard.as_deref(), Some("check-crane-cables"));
+    let answers: Answers = w
+        .fields
+        .iter()
+        .map(|f| (f.id.clone(), f.default.clone().unwrap_or(Value::Null)))
+        .collect();
+    let params = w.params(&answers, GENERATORS).unwrap();
+    assert_eq!(params["carrier"], json!("festoon"));
+}
+
+#[test]
+fn the_brake_check_wizard_and_its_template_are_accepted_and_every_parameter_is_asked() {
+    let w = Wizard::parse(&kit("wizards/check-crane-brake.wizard.toml"), GENERATORS).unwrap();
+    assert_eq!(w.generator, "generate.crane_brake_cycle");
+    let spec = generator(&w.generator).unwrap();
+    for p in spec.params {
+        assert!(
+            w.fields.iter().any(|f| f.param == p.name),
+            "the wizard never asks {}",
+            p.name
+        );
+    }
+    let t = Template::parse(
+        &kit("templates/crane-brake-check.template.toml"),
+        GENERATORS,
+    )
+    .unwrap();
+    assert_eq!(t.wizard.as_deref(), Some("check-crane-brake"));
+    let answers: Answers = w
+        .fields
+        .iter()
+        .map(|f| (f.id.clone(), f.default.clone().unwrap_or(Value::Null)))
+        .collect();
+    assert!(w.params(&answers, GENERATORS).is_ok());
+}
+
+#[test]
+fn the_inspection_book_wizard_and_its_template_are_accepted_and_every_parameter_is_asked() {
+    let w = Wizard::parse(
+        &kit("wizards/crane-inspection-book.wizard.toml"),
+        GENERATORS,
+    )
+    .unwrap();
+    assert_eq!(w.generator, "generate.crane_inspection_book");
+    let spec = generator(&w.generator).unwrap();
+    for p in spec.params {
+        assert!(
+            w.fields.iter().any(|f| f.param == p.name),
+            "the wizard never asks {}",
+            p.name
+        );
+    }
+    let t = Template::parse(
+        &kit("templates/crane-inspection-book.template.toml"),
+        GENERATORS,
+    )
+    .unwrap();
+    assert_eq!(t.wizard.as_deref(), Some("crane-inspection-book"));
+}
+
+#[test]
+fn the_load_spectrum_wizard_and_its_template_are_accepted_and_every_parameter_is_asked() {
+    let w = Wizard::parse(&kit("wizards/crane-load-spectrum.wizard.toml"), GENERATORS).unwrap();
+    assert_eq!(w.generator, "generate.crane_load_spectrum");
+    let spec = generator(&w.generator).unwrap();
+    for p in spec.params {
+        assert!(
+            w.fields.iter().any(|f| f.param == p.name),
+            "the wizard never asks {}",
+            p.name
+        );
+    }
+    let t = Template::parse(
+        &kit("templates/crane-load-spectrum.template.toml"),
+        GENERATORS,
+    )
+    .unwrap();
+    assert_eq!(t.wizard.as_deref(), Some("crane-load-spectrum"));
+}
+
+#[test]
+fn the_runway_wizard_and_its_template_are_accepted_and_every_parameter_is_asked() {
+    let w = Wizard::parse(&kit("wizards/check-crane-runway.wizard.toml"), GENERATORS).unwrap();
+    assert_eq!(w.generator, "generate.crane_runway_clearance");
+    let spec = generator(&w.generator).unwrap();
+    for p in spec.params {
+        assert!(
+            w.fields.iter().any(|f| f.param == p.name),
+            "the wizard never asks {}",
+            p.name
+        );
+    }
+    let t = Template::parse(
+        &kit("templates/crane-runway-check.template.toml"),
+        GENERATORS,
+    )
+    .unwrap();
+    assert_eq!(t.wizard.as_deref(), Some("check-crane-runway"));
+}
+
+#[test]
+fn the_anti_collision_wizard_and_its_template_are_accepted_and_every_parameter_is_asked() {
+    let w = Wizard::parse(
+        &kit("wizards/check-crane-anticollision.wizard.toml"),
+        GENERATORS,
+    )
+    .unwrap();
+    assert_eq!(w.generator, "generate.crane_anti_collision");
+    let spec = generator(&w.generator).unwrap();
+    for p in spec.params {
+        assert!(
+            w.fields.iter().any(|f| f.param == p.name),
+            "the wizard never asks {}",
+            p.name
+        );
+    }
+    let t = Template::parse(
+        &kit("templates/crane-anticollision-check.template.toml"),
+        GENERATORS,
+    )
+    .unwrap();
+    assert_eq!(t.wizard.as_deref(), Some("check-crane-anticollision"));
+}

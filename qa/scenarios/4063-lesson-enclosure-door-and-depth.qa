@@ -1,0 +1,110 @@
+@title Lesson walk by real input: Will the door close? (enclosure-door-and-depth)
+@area Learn
+@auto_next
+# Started from the output of `kopercad-cli lesson qa enclosure-door-and-depth`, then edited by hand: step 2 clicks Plate setup.
+# "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Will the door close?"
+wait 6
+key Enter
+wait 40
+note step 1 open-cabinet
+expect "Open the cabinet"
+shot 01-open-cabinet-card
+key ctrl+2
+wait 6
+wait 12
+shot 01-open-cabinet-after
+check_layout
+note step 2 open-panel
+expect "Open Inside and door"
+shot 02-open-panel-card
+click_anchor cabinet.plate
+wait 10
+# Plate setup is under More in a narrow window.
+try click_text "More"
+wait 6
+click_text "Plate setup"
+wait 12
+shot 02-open-panel-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+note step 3 read-form
+expect "What the form asks: the box"
+shot 03-read-form-card
+wait 12
+shot 03-read-form-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 read-door
+expect "What the form asks: the door"
+shot 04-read-door-card
+wait 12
+shot 04-read-door-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 apply-defaults
+expect "Apply the starting values"
+shot 05-apply-defaults-card
+click_anchor cabinet.door.apply
+wait 10
+wait 12
+shot 05-apply-defaults-after
+check_layout
+note step 6 shallow
+expect "Try a shallow cabinet"
+shot 06-shallow-card
+click_anchor cabinet.door.depth
+wait 10
+text "100"
+wait 6
+key Enter
+wait 6
+click_anchor cabinet.door.apply
+wait 10
+wait 12
+shot 06-shallow-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+note step 7 read-depth
+expect "Read the sentences"
+shot 07-read-depth-card
+wait 12
+shot 07-read-depth-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 swing
+expect "How much room the open door needs"
+shot 08-swing-card
+wait 12
+shot 08-swing-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 undo
+expect "Back to the earlier values"
+shot 09-undo-card
+key ctrl+z
+wait 6
+wait 12
+shot 09-undo-after
+check_layout
+note step 10 done
+expect "The box is known now"
+shot 10-done-card
+wait 12
+shot 10-done-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout
