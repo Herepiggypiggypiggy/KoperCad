@@ -386,7 +386,7 @@ pub(crate) fn part_rating(cx: &Context<'_>, out: &mut Vec<Problem>) {
             continue;
         }
         let role = novo_parts::device_role(project, device.id);
-        let drawn = novo_parts::DeviceNeed::of(project, device).poles;
+        let drawn = novo_parts::device_poles(project, device.id, role);
         let rated = novo_parts::rating::is_rated(role)
             || novo_parts::rating::is_load(role)
             || novo_parts::rating::takes_input_voltage(role);
