@@ -300,6 +300,50 @@ fn the_generated_crane_sizes_its_power_wires_from_the_protection() {
     );
 }
 
+/// Everything of a kit crane example is drawn inside the page frame (PW-B-081): symbol origins
+/// and wire corners keep the frame margin plus half a symbol from the page edge. The
+/// generated `default-crane` is the crane pages thread's and is not held to this here.
+#[test]
+fn the_kit_examples_draw_inside_the_page_frame() {
+    const MARGIN: f64 = 10.0;
+    const SYMBOL: f64 = 4.0;
+    for id in IDS {
+        let kit = root().join("addons/crane-kit/pack/data/examples").join(id);
+        let read = |_: &str, path: &str| {
+            std::fs::read_to_string(kit.join(path.trim_start_matches(&format!("{id}/"))))
+                .map_err(|e| e.to_string())
+        };
+        let ex = external::load_one("crane-kit", &format!("{id}/example.toml"), &read).unwrap();
+        let mut doc = Document::new(Project::new(""));
+        build_spec(&mut doc, &ex.spec).unwrap();
+        let p = doc.project();
+        let size = |page| p.page(page).unwrap().format.size_mm();
+        for s in p.symbols() {
+            let (w, h) = size(s.page);
+            let o = s.placement.origin;
+            assert!(
+                o.x >= MARGIN && o.x <= w - MARGIN - SYMBOL && o.y >= MARGIN && o.y <= h - MARGIN,
+                "{id}: symbol {:?} at ({}, {}) is outside the page frame",
+                s.id,
+                o.x,
+                o.y
+            );
+        }
+        for wire in p.wires() {
+            let (w, h) = size(wire.page);
+            for c in &wire.route {
+                assert!(
+                    c.x >= MARGIN && c.x <= w - MARGIN && c.y >= MARGIN && c.y <= h - MARGIN,
+                    "{id}: wire {:?} corner ({}, {}) is outside the page frame",
+                    wire.id,
+                    c.x,
+                    c.y
+                );
+            }
+        }
+    }
+}
+
 /// The radio of every crane example that has one ships bound to the receiver pins (PW-B-103):
 /// "Bind by pin names" binds one receiver by the profile's flat pin list, which the three-receiver
 /// cabinet cannot satisfy.
