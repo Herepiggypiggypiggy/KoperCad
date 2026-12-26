@@ -512,6 +512,10 @@ impl LiveView {
             let mut netlist = project.netlist();
             // The coils that were on stay on while their own contacts feed
             // them, so a seal-in circuit holds after the button is released.
+            // A plant that starts from rest does so for the comparison too.
+            if self.solved.is_none() {
+                self.defects.forget_healthy();
+            }
             let held = self
                 .solved
                 .as_ref()
@@ -550,6 +554,9 @@ impl LiveView {
                 defects: self.defects.generation(),
                 cogs: false,
             });
+        }
+        if let Some(s) = self.solved.as_ref() {
+            self.defects.follow(&s.settled.energized, &self.clock);
         }
         if let (Some(before), Some(clock)) = (before, clock_before) {
             self.note_order(project, before, clock);
