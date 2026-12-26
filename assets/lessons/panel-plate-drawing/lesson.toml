@@ -66,10 +66,10 @@ how_nl = ["Klik op -S0 op de plaat."]
 title = "A device that goes through the door"
 title_nl = "Een component dat door de deur gaat"
 text = """
-Click **-S0**, a push button. It needs a round 22 mm {tip:cutout} in the **door**, not holes in the plate, so the plate drawing gets a second sheet for the door.
+Click **-S0**, a push button. It needs a round 22 mm {tip:cutout} in the **door**, not holes in the plate, so the plate drawing gets a sheet of its own for the door.
 """
 text_nl = """
-Klik op **-S0**, een drukknop. Hij heeft een ronde {tip:cutout} van 22 mm in de **deur** nodig, geen gaten in de plaat, dus de plaattekening krijgt een tweede blad voor de deur.
+Klik op **-S0**, een drukknop. Hij heeft een ronde {tip:cutout} van 22 mm in de **deur** nodig, geen gaten in de plaat, dus de plaattekening krijgt een eigen blad voor de deur.
 """
 point = { ui = "cabinet.inspector" }
 expect = { selected = "-S0" }
@@ -81,11 +81,11 @@ title = "Rails get holes too"
 title_nl = "Rails krijgen ook gaten"
 text = """
 Each DIN rail gets 5.5 mm clearance holes, 10 mm in from each end and at most 200 mm apart: four holes on each 535 mm rail here, 20 in all.
-You do not add them; they come from the rails.
+You do not add them; they come from the rails. The wire ducts get 4.5 mm holes in the same way, 25 here.
 """
 text_nl = """
 Elke DIN-rail krijgt gaten van 5,5 mm, 10 mm van elk uiteinde en hoogstens 200 mm uit elkaar: hier vier gaten op elke rail van 535 mm, samen 20.
-Je voegt ze niet toe; ze komen uit de rails.
+Je voegt ze niet toe; ze komen uit de rails. De draadkanalen krijgen op dezelfde manier gaten van 4,5 mm, hier 25.
 """
 
 [[step]]
@@ -112,11 +112,11 @@ title = "Read the plate sheet"
 title_nl = "Lees het plaatblad"
 text = """
 Sheet 1 is the plate: its outline, the rails, each device with its tag, numbered holes, the overall size and the position of every feature along the edges.
-Sheet 2 is the door, with the two 22 mm cut-outs for **-S0** and **-S1**. Both sheets use the same scale.
+Sheet 2 continues the drill table. Sheet 3 is the door, with the two 22 mm cut-outs for **-S0** and **-S1**. The drawings use the same scale.
 """
 text_nl = """
 Blad 1 is de plaat: de omtrek, de rails, elk component met zijn tag, genummerde gaten, de totale maat en de positie van elk onderdeel langs de randen.
-Blad 2 is de deur, met de twee uitsparingen van 22 mm voor **-S0** en **-S1**. Beide bladen hebben dezelfde schaal.
+Blad 2 is het vervolg van de boortabel. Blad 3 is de deur, met de twee uitsparingen van 22 mm voor **-S0** en **-S1**. De tekeningen hebben dezelfde schaal.
 """
 
 [[step]]
@@ -124,12 +124,12 @@ id = "read-table"
 title = "Read the drill table"
 title_nl = "Lees de boortabel"
 text = """
-The plate sheet carries three tables. **Holes by diameter** says 20 holes of 5.5 mm and 4 of 6 mm, so the drill is changed once per size.
+The plate sheet carries three tables. **Holes by diameter** says 25 holes of 4.5 mm (the ducts), 20 of 5.5 mm (the rails) and 4 of 6 mm (**-T1**), so the drill is changed once per size.
 **Drill holes** numbers every hole with diameter, X, Y and where it comes from. Coordinates are in mm from the top left of the plate.
 The door sheet has **Cut-outs** with size, X, Y and the device.
 """
 text_nl = """
-Het plaatblad heeft drie tabellen. **Holes by diameter** zegt 20 gaten van 5,5 mm en 4 van 6 mm, zodat de boor maar één keer per maat wordt gewisseld.
+Het plaatblad heeft drie tabellen. **Holes by diameter** zegt 25 gaten van 4,5 mm (de kanalen), 20 van 5,5 mm (de rails) en 4 van 6 mm (**-T1**), zodat de boor maar één keer per maat wordt gewisseld.
 **Drill holes** nummert elk gat met diameter, X, Y en de herkomst. Coördinaten zijn in mm vanaf de linkerbovenhoek van de plaat.
 Het deurblad heeft **Cut-outs** met maat, X, Y en het component.
 """

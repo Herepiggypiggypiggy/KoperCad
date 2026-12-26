@@ -37,11 +37,11 @@ id = "start"
 title = "Start the build order"
 title_nl = "Start de bouwvolgorde"
 text = """
-The cabinet empties to the shell and the plate. A strip at the bottom shows **Start (0 of N)** and the way forward and back.
+The cabinet empties to the shell and the plate. A Build order card in the pane on the right shows **Start (0 of N)** and the way forward and back.
 The order is the one the printed assembly pack lists, so the screen and the paper agree.
 """
 text_nl = """
-De kast wordt leeg tot de behuizing en de plaat. Een strook onderaan toont **Start (0 of N)** en de weg vooruit en terug.
+De kast wordt leeg tot de behuizing en de plaat. Een kaart Build order in het paneel rechts toont **Start (0 of N)** en de weg vooruit en terug.
 De volgorde is die van het afgedrukte montagepakket, dus scherm en papier komen overeen.
 """
 how = [
@@ -58,13 +58,13 @@ solve = [ { command = "view.3d_assembly" } ]
 id = "next"
 title = "Put on the first part"
 title_nl = "Plaats het eerste onderdeel"
-text = "Each step adds one part. What the step adds is shown in blue and named on the strip: **Part step 1 of N** and what to do with it."
-text_nl = "Elke stap voegt één onderdeel toe. Wat de stap toevoegt is blauw en genoemd op de strook: **Part step 1 of N** en wat je ermee doet."
+text = "Each step adds one part. What the step adds is shown in blue and named on that card: **Part step 1 of N** and what to do with it."
+text_nl = "Elke stap voegt één onderdeel toe. Wat de stap toevoegt is blauw en genoemd op die kaart: **Part step 1 of N** en wat je ermee doet."
 how = [
-  "Click {ui:build_order.next} on the strip.",
+  "Click {ui:build_order.next} on the Build order card.",
 ]
 how_nl = [
-  "Klik op {ui:build_order.next} op de strook.",
+  "Klik op {ui:build_order.next} op de kaart Build order.",
 ]
 point = { ui = "build_order.next" }
 expect = { clicked = "build_order.next" }
@@ -81,10 +81,10 @@ text_nl = """
 De werkplaats monteert eerst rails en kanalen omdat apparaten erop klikken, en draden komen als laatste door de kanalen. Ga verder en let op de volgorde.
 """
 how = [
-  "Click {ui:build_order.next} a few more times, or drag the slider on the strip to any step.",
+  "Click {ui:build_order.next} a few more times, or drag the slider on the card to any step.",
 ]
 how_nl = [
-  "Klik nog een paar keer op {ui:build_order.next}, of sleep de schuif op de strook naar een stap.",
+  "Klik nog een paar keer op {ui:build_order.next}, of sleep de schuif op de kaart naar een stap.",
 ]
 point = { ui = "build_order.next" }
 expect = { clicked = "build_order.next" }
@@ -94,8 +94,8 @@ solve = [ { ui_click = "build_order.next" } ]
 id = "back"
 title = "Go back one step"
 title_nl = "Ga een stap terug"
-text = "Back takes the last part away again. It is a view: nothing in the project changes, so there is nothing to undo."
-text_nl = "Terug haalt het laatste onderdeel weer weg. Het is een weergave: er verandert niets in het project, dus er is niets om ongedaan te maken."
+text = "{ui:build_order.previous} takes the last part away again. It is a view: nothing in the project changes, so there is nothing to undo."
+text_nl = "{ui:build_order.previous} haalt het laatste onderdeel weer weg. Het is een weergave: er verandert niets in het project, dus er is niets om ongedaan te maken."
 how = [
   "Click {ui:build_order.previous}.",
 ]
@@ -124,10 +124,10 @@ title_nl = "Toon de hele kast"
 text = "Leave the build order when you are done. The cabinet is back as it was."
 text_nl = "Verlaat de bouwvolgorde als je klaar bent. De kast is terug zoals hij was."
 how = [
-  "Click {ui:build_order.show_all} on the strip.",
+  "Click {ui:build_order.show_all} on the Build order card.",
 ]
 how_nl = [
-  "Klik op {ui:build_order.show_all} op de strook.",
+  "Klik op {ui:build_order.show_all} op de kaart Build order.",
 ]
 point = { ui = "build_order.show_all" }
 expect = { clicked = "build_order.show_all" }

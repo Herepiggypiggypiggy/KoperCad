@@ -70,11 +70,11 @@ Het tekstvak bevat het programma. De knop {ui:plc.example} vult het met een moto
 """
 how = [
   "Click {ui:plc.example}.",
-  "The text box now holds the program with three variables.",
+  "The text box now holds the program with the variables start, stop_ok and run, and the timer delay.",
 ]
 how_nl = [
   "Klik op {ui:plc.example}.",
-  "Het tekstvak bevat nu het programma met drie variabelen.",
+  "Het tekstvak bevat nu het programma met de variabelen start, stop_ok en run, en de timer delay.",
 ]
 point = { ui = "plc.example" }
 expect = { clicked = "plc.example" }
