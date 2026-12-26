@@ -161,7 +161,7 @@ how_nl = ["Kies het apparaat dat je gaat herstellen."]
 hints = ["Which pin did the OL reading start at?"]
 hints_nl = ["Bij welke pen begon de OL-meting?"]
 pause = true
-expect = { predicted = true }
+expect = { predicted_right = true }
 solve = [ { choose = 1 } ]
 [step.predict]
 options = ["The PLC input card -A2", "The flow switch -B3", "The stop button -S2", "The float switch -B4"]

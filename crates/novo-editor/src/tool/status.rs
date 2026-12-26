@@ -67,7 +67,7 @@ impl Editor {
             Tool::Place(_) if self.row.is_some() => {
                 match self.row_plan(doc, page) {
                     Some((at, stopped, pitch)) => format!(
-                        "Row ×{} · pitch {pitch} mm{} · +/- or wheel spacing · R/X turn · Esc cancels",
+                        "Row ×{}, pitch {pitch} mm{} · +/- or wheel spacing · R/X turn · Esc cancels",
                         at.len(),
                         if stopped.is_some() {
                             " · stops before another device"
@@ -88,13 +88,25 @@ impl Editor {
                         .parent
                     {
                         Some(t) => naming::complete_tag(doc.project(), page, t).to_string(),
-                        None => naming::new_device_tag(
-                            doc.project(),
-                            page,
-                            crate::catalog::letter_for(s, doc.project(), letter),
-                            self.numbering,
-                        )
-                        .to_string(),
+                        None => {
+                            let letter = crate::catalog::letter_for(s, doc.project(), letter);
+                            match (classify(s), self.cursor) {
+                                (SymbolClass::Main { .. }, Some(at)) => naming::new_device_tag_at(
+                                    doc.project(),
+                                    page,
+                                    letter,
+                                    at,
+                                    self.numbering,
+                                ),
+                                _ => naming::new_device_tag(
+                                    doc.project(),
+                                    page,
+                                    letter,
+                                    self.numbering,
+                                ),
+                            }
+                            .to_string()
+                        }
                     }),
                     _ => None,
                 });

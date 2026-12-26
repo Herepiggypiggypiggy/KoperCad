@@ -64,7 +64,9 @@ pub fn take_log() -> (Vec<String>, usize) {
 /// modal dialog blocks the test run for ever, and no timeout can stop an OS
 /// dialog) and when `KOPERCAD_NO_DIALOGS` is set. Such a dialog is cancelled.
 fn no_native_dialogs() -> bool {
-    cfg!(test) || std::env::var_os("KOPERCAD_NO_DIALOGS").is_some()
+    cfg!(test)
+        || novo_storage::profile::in_a_test_run()
+        || std::env::var_os("KOPERCAD_NO_DIALOGS").is_some()
 }
 
 /// `Some(answer)` when the harness handles this dialog.

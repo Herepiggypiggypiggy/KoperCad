@@ -918,9 +918,8 @@ impl Ctx<'_> {
             }
             "install_addon" => {
                 // `install_addon FILE`: Ctrl+K > Add-ons > Install from file..., trusting the file
-                // and installing it, then the manager is closed with Escape. (A click at the close
-                // button's old place landed on a workspace tab.) The setup step of scenarios whose project comes from an
-                // add-on, such as the crane kit's examples.
+                // and installing it, then the manager is closed with Escape. The setup step of
+                // scenarios whose project comes from an add-on, such as the crane kit's examples.
                 let file = self.resolve(need(1, "a .kcaddon file")?)?;
                 let w = |s: &[&str]| s.iter().map(|x| (*x).to_owned()).collect::<Vec<_>>();
                 self.step(&w(&["key", "ctrl+k"]))?;
@@ -936,8 +935,9 @@ impl Ctx<'_> {
                 self.step(&w(&["wait", "4"]))?;
                 self.step(&w(&["click_text", "Install", "Button"]))?;
                 self.step(&w(&["wait", "12"]))?;
+                // Escape closes the manager. No click after it: at the window's old close
+                // button that click landed on the Commissioning tab.
                 self.step(&w(&["key", "Escape"]))?;
-                self.step(&w(&["wait", "4"]))?;
                 self.step(&w(&["wait", "4"]))
             }
             "import_table" => {

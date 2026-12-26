@@ -37,7 +37,7 @@ hold_text "Hold to press"
 wait 40
 release
 wait 40
-scroll 1750 700 -120
+scroll 1750 940 -120
 wait 10
 hold_text "Hoist Up" @0.42
 wait 400
@@ -49,7 +49,7 @@ release
 wait 300
 expect "brake closed"
 shot hoist-stopped
-scroll 1750 900 -300
+scroll 1750 940 -300
 wait 10
 hold_text "Bridge Forward" @0.81
 wait 300
