@@ -646,8 +646,8 @@ fn failures(project: &Project, steps: &[Action]) -> Vec<String> {
         .collect()
 }
 
-/// One `tag:pin` on every net named `MB..` or `MC..`: the mains behind the main contactor.
-fn mains_points(project: &Project) -> Vec<String> {
+/// One `tag:pin` on every net whose name starts with one of these.
+fn points_named(project: &Project, prefixes: &[&str]) -> Vec<String> {
     project
         .netlist()
         .nets()
@@ -656,7 +656,7 @@ fn mains_points(project: &Project) -> Vec<String> {
             net.defined.iter().any(|&p| {
                 project
                     .potential(p)
-                    .is_some_and(|p| p.name.starts_with("MB") || p.name.starts_with("MC"))
+                    .is_some_and(|p| prefixes.iter().any(|x| p.name.starts_with(x)))
             })
         })
         .filter_map(|net| {
@@ -697,7 +697,7 @@ fn motors_run_only_on_the_pendant_and_mains_follow_the_main_switch() {
             .into_iter()
             .chain(devices(project, "main_switch_4p"))
             .collect::<Vec<_>>();
-        let points = mains_points(project);
+        let points = points_named(project, &["MB", "MC"]);
         assert!(
             !motors.is_empty() && !switches.is_empty() && !plant.buttons.is_empty(),
             "{name}: motors, main switch and pendant"
@@ -758,6 +758,26 @@ fn motors_run_only_on_the_pendant_and_mains_follow_the_main_switch() {
                 failures(project, &steps)
                     .into_iter()
                     .map(|f| format!("{name}, {button} let go: {f}")),
+            );
+        }
+        // The main switch opened under a held button: every motor stops and no motor lead,
+        // drive output or mains name stays live.
+        let leads = points_named(project, &["M_", "MB", "MC"]);
+        for button in &plant.buttons {
+            let mut steps = plant.switch_on();
+            steps.push(hold(button));
+            steps.extend(switches.iter().map(|s| hold(s)));
+            steps.extend(stopped());
+            steps.extend(leads.iter().map(|at| Action::Expect {
+                check: Check::Net {
+                    at: at.clone(),
+                    is: NetIs::Dead,
+                },
+            }));
+            faults.extend(
+                failures(project, &steps)
+                    .into_iter()
+                    .map(|f| format!("{name}, main switch opened with {button} held: {f}")),
             );
         }
         eprintln!(
