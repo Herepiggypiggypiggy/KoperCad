@@ -605,10 +605,12 @@ impl NovoApp {
             // Commissioning mode checks the drawing against the machine; a
             // stray touch must not move a wire. One undo takes it back.
             self.undo_redo(false);
+            let asked = std::time::Instant::now();
             self.message(
                 Level::Info,
                 "Commissioning is read-only. Close it (Ctrl+K, Commissioning) to edit.",
             );
+            self.show_command_answer(asked);
         } else if !changes.is_empty() {
             self.reports_heard(&changes);
             self.mark_earthed_terminals(&changes);
