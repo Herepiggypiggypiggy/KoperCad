@@ -1178,7 +1178,7 @@ rotation = 0
 kind = "feed"
 page = "6"
 id = "s413"
-potential = "+24V.IN"
+potential = "+24V.OUT"
 at = [220.0, 24.0]
 
 [[element]]
