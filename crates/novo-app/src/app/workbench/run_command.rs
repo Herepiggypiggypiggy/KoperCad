@@ -278,6 +278,12 @@ impl NovoApp {
             "draw.shape" => self.open_shapes(argument),
             "edit.swap_symbol" => self.open_swap_symbol(),
             "edit.arrange" => self.open_arrange(argument),
+            // In Reports the Ctrl+F on the filter box is the find: the drawing is not shown.
+            "edit.find_replace"
+                if self.workspace() == crate::app::workspace::Workspace::Reports =>
+            {
+                self.reports_view.focus_filter = true
+            }
             "edit.find_replace" => self.open_find_replace(),
             "edit.copy" => self.copy_selection(ctx, false),
             "edit.cut" => self.copy_selection(ctx, true),

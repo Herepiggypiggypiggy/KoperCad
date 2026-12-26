@@ -67,7 +67,7 @@ impl Editor {
             Tool::Place(_) if self.row.is_some() => {
                 match self.row_plan(doc, page) {
                     Some((at, stopped, pitch)) => format!(
-                        "Row ×{} · pitch {pitch} mm{} · +/- or wheel spacing · R/X turn · Esc cancels",
+                        "Row ×{}, pitch {pitch} mm{} · +/- or wheel spacing · R/X turn · Esc cancels",
                         at.len(),
                         if stopped.is_some() {
                             " · stops before another device"
