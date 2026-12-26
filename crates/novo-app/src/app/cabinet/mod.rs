@@ -2618,6 +2618,11 @@ impl NovoApp {
                                 .iter()
                                 .map(|p| p.footprint())
                                 .collect::<Vec<_>>(),
+                            &shown
+                                .ducts
+                                .iter()
+                                .map(|d| d.footprint())
+                                .collect::<Vec<_>>(),
                         ),
                         novo_theme::Palette::of(ui),
                         ui.input(|i| i.pointer.hover_pos())

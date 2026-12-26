@@ -1,0 +1,15 @@
+@title The name of a wiring opening does not print over a duct or a device
+@area Cabinet
+@sizes 1366x768 1920x1080
+# PW-A-085: "door-passage" was printed across the duct above the opening and two device names.
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: conveyor line
+wait 8
+key Enter
+wait 40
+click_text "Cabinet"
+wait 30
+shot cabinet
