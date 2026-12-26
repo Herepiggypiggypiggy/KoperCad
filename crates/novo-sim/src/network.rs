@@ -182,6 +182,31 @@ pub(crate) fn number(project: &Project, symbol: &SymbolInstance, keys: &[&str]) 
     })
 }
 
+/// The voltage a load is rated for: its stated property, or for a coil what its part's
+/// description says (`coil 24 V DC`), as the shipped catalogues write it.
+fn rated_volts(project: &Project, symbol: &SymbolInstance) -> Option<f64> {
+    number(project, symbol, &["voltage_v", "coil_voltage_v"]).or_else(|| {
+        if !is_coil(symbol) {
+            return None;
+        }
+        let device = project.device(symbol.device()?)?;
+        device
+            .parts
+            .iter()
+            .filter_map(|p| project.part(*p))
+            .find_map(|p| described_coil_volts(&p.description))
+    })
+}
+
+fn described_coil_volts(description: &str) -> Option<f64> {
+    let mut words = description.split_once("coil ")?.1.split_whitespace();
+    let volts = words.next()?.parse().ok()?;
+    words
+        .next()
+        .is_some_and(|unit| unit.trim_end_matches([',', ';']) == "V")
+        .then_some(volts)
+}
+
 fn text(project: &Project, symbol: &SymbolInstance, key: &str) -> Option<String> {
     let device = project.device(symbol.device()?)?;
     match device.properties.get(key)? {
@@ -1271,8 +1296,7 @@ fn resistive_load(b: &mut Builder<'_>, symbol: &SymbolInstance) -> Option<Vec<Br
     let (Some(na), Some(nb)) = nets else {
         return None;
     };
-    let volts =
-        number(b.project, symbol, &["voltage_v", "coil_voltage_v"]).or_else(|| b.nominal(na, nb));
+    let volts = rated_volts(b.project, symbol).or_else(|| b.nominal(na, nb));
     let Some(volts) = volts else {
         b.note(
             NoteKind::Missing,
@@ -1376,7 +1400,7 @@ pub(crate) fn winding_ohms(
         netlist.net_of(Endpoint::pin(symbol.id, 0))?,
         netlist.net_of(Endpoint::pin(symbol.id, 1))?,
     );
-    let volts = number(project, symbol, &["voltage_v", "coil_voltage_v"])
+    let volts = rated_volts(project, symbol)
         .or_else(|| b.nominal(na, nb))
         // No rating and no supply voltage drawn: the mains of the sample projects, said in the reading's note.
         .unwrap_or(230.0);
@@ -1397,4 +1421,47 @@ pub(crate) fn winding_ohms(
         },
         true,
     ))
+}
+
+#[cfg(test)]
+mod coil_rating_tests {
+    use super::*;
+    use novo_core::{DeviceTag, Document, Pin, Placement, Point, SymbolRole};
+
+    /// A 24 V coil whose nets carry no potential (a PLC output drives it) reads 24²/3 ohms,
+    /// not the 17.6 kΩ of an assumed 230 V coil (PC2-197).
+    #[test]
+    fn a_coil_takes_its_voltage_from_its_part_when_the_drawing_names_none() {
+        let mut doc = Document::default();
+        let (coil, _) = doc
+            .transact("Draw", |tx| {
+                let page = tx.add_page("1")?;
+                let k = tx.add_device(DeviceTag::product("K21"), "")?;
+                let part = tx.add_part("Demo", "CONT-24")?;
+                tx.update::<novo_core::Part>(part, |p| {
+                    p.description = "Contactor 3 pole, coil 24 V DC, 1 NO".into();
+                })?;
+                tx.assign_part(k, part)?;
+                let coil = tx.place_symbol(
+                    page,
+                    "iec/coils/contactor",
+                    Placement::at(Point::new(0.0, 0.0)),
+                    vec![Pin::new("A1", 0.0, 0.0), Pin::new("A2", 0.0, 8.0)],
+                    SymbolRole::Device {
+                        device: k,
+                        main: true,
+                    },
+                )?;
+                let a = tx.add_junction(page, Point::new(0.0, -8.0))?;
+                let b = tx.add_junction(page, Point::new(0.0, 16.0))?;
+                tx.connect(Endpoint::pin(coil, 0), Endpoint::junction(a))?;
+                tx.connect(Endpoint::pin(coil, 1), Endpoint::junction(b))?;
+                Ok(coil)
+            })
+            .expect("draws");
+        let project = doc.project();
+        let symbol = project.symbol(coil).expect("coil");
+        let (ohms, _) = winding_ohms(project, &project.netlist(), symbol).expect("a winding");
+        assert!((ohms - 192.0).abs() < 1.0, "{ohms}");
+    }
 }
