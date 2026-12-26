@@ -59,7 +59,14 @@ impl XrefUi {
     pub(super) fn rows(&self) -> Vec<(String, Option<String>, String, bool)> {
         self.rows
             .iter()
-            .map(|r| (r.name.clone(), r.address.clone(), r.reads.clone(), r.drawn.is_some()))
+            .map(|r| {
+                (
+                    r.name.clone(),
+                    r.address.clone(),
+                    r.reads.clone(),
+                    r.drawn.is_some(),
+                )
+            })
             .collect()
     }
 
@@ -145,7 +152,11 @@ pub(super) fn section(ui: &mut egui::Ui, st: &XrefUi) -> Option<SymbolId> {
     let summary = if st.error.is_some() {
         String::new()
     } else {
-        format!("{} variable(s), {} unused channel(s)", st.rows.len(), st.free.len())
+        format!(
+            "{} variable(s), {} unused channel(s)",
+            st.rows.len(),
+            st.free.len()
+        )
     };
     widgets::collapsing_section(ui, "plc_xref", "Cross-reference", &summary, false, |ui| {
         ui.weak(

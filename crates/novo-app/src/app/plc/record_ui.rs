@@ -46,41 +46,48 @@ pub(super) fn section(ui: &mut egui::Ui, st: &mut RecordSel, rt: Option<&Runtime
     } else {
         "run the program first".to_owned()
     };
-    widgets::collapsing_section(ui, "plc_record", "Record with the signals", &summary, false, |ui| {
-        ui.weak(
+    widgets::collapsing_section(
+        ui,
+        "plc_record",
+        "Record with the signals",
+        &summary,
+        false,
+        |ui| {
+            ui.weak(
             "Ticked variables are drawn in the signal recorder (Recorder button on the Live potentials card) as rows under \"PLC program\", on the same time axis as the coils, contacts and motors, so a program output and the coil it drives can be read against each other. Switches become digital rows, numbers analog traces. Variables at a direct address are on to begin with.",
         );
-        if readings.is_empty() {
-            ui.label("No variables yet: the program has to be running.");
-            return;
-        }
-        ui.horizontal(|ui| {
-            if ui.small_button("All").clicked() {
-                for r in &readings {
-                    st.chosen.insert(r.name.clone(), true);
+            if readings.is_empty() {
+                ui.label("No variables yet: the program has to be running.");
+                return;
+            }
+            ui.horizontal(|ui| {
+                if ui.small_button("All").clicked() {
+                    for r in &readings {
+                        st.chosen.insert(r.name.clone(), true);
+                    }
+                }
+                if ui.small_button("None").clicked() {
+                    for r in &readings {
+                        st.chosen.insert(r.name.clone(), false);
+                    }
+                }
+                if ui.small_button("Addressed only").clicked() {
+                    st.chosen.clear();
+                }
+            });
+            for r in &readings {
+                let mut is = st.is_on(r);
+                let label = if r.addressed {
+                    format!("{} (I/O)", r.name)
+                } else {
+                    r.name.clone()
+                };
+                if ui.checkbox(&mut is, label).changed() {
+                    st.chosen.insert(r.name.clone(), is);
                 }
             }
-            if ui.small_button("None").clicked() {
-                for r in &readings {
-                    st.chosen.insert(r.name.clone(), false);
-                }
-            }
-            if ui.small_button("Addressed only").clicked() {
-                st.chosen.clear();
-            }
-        });
-        for r in &readings {
-            let mut is = st.is_on(r);
-            let label = if r.addressed {
-                format!("{} (I/O)", r.name)
-            } else {
-                r.name.clone()
-            };
-            if ui.checkbox(&mut is, label).changed() {
-                st.chosen.insert(r.name.clone(), is);
-            }
-        }
-    });
+        },
+    );
 }
 
 #[cfg(test)]
@@ -116,6 +123,9 @@ mod tests {
         let v = st.values(&rt);
         assert_eq!(v.len(), 2);
         assert!(v.contains(&("n".to_owned(), ProgramValue::Number(1.0))));
-        assert!(v.iter().any(|(n, v)| n == "q" && *v == ProgramValue::Bool(false)));
+        assert!(
+            v.iter()
+                .any(|(n, v)| n == "q" && *v == ProgramValue::Bool(false))
+        );
     }
 }

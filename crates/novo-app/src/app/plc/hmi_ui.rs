@@ -401,7 +401,11 @@ mod tests {
             ui.tick(&ctrl);
         }
         assert_eq!(ctrl.read(&Signal::parse("tank.level")), Some(20.0));
-        assert_eq!(ui.engine.as_ref().unwrap().active(), 1, "Tank full is raised");
+        assert_eq!(
+            ui.engine.as_ref().unwrap().active(),
+            1,
+            "Tank full is raised"
+        );
     }
 
     #[test]
