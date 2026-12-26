@@ -1,0 +1,63 @@
+format = 1
+
+[wizard]
+id = "plan-junction-boxes"
+title = "Junction box schedule"
+generator = "generate.plc_junction_boxes"
+submit = "Make the schedule"
+help = "Puts every instrument on pairs of a multipair cable and terminals, keeping spare pairs. Signal kinds get their own cable."
+
+[[field]]
+id = "pairs"
+label = "Pairs per cable"
+kind = "number"
+param = "pairs"
+section = "Cables"
+min = 2
+max = 48
+step = 1
+default = 8
+
+[[field]]
+id = "spare_pct"
+label = "Keep spare"
+kind = "number"
+param = "spare_pct"
+section = "Cables"
+unit = "%"
+min = 0
+max = 75
+step = 5
+default = 25
+
+[[field]]
+id = "boxes"
+label = "Junction boxes"
+kind = "table"
+param = "boxes"
+min_rows = 0
+max_rows = 32
+section = "Boxes"
+help = "One row per box: name, length to the cabinet in m, mm2 per conductor."
+columns = [
+  { id = "name", label = "Box", kind = "text" },
+  { id = "trunk_m", label = "To cabinet m", kind = "number", min = 0, max = 3000, default = 50 },
+  { id = "mm2", label = "mm2", kind = "number", min = 0.14, max = 6, default = 0.75 },
+]
+
+[[field]]
+id = "devices"
+label = "Instruments"
+kind = "table"
+param = "devices"
+min_rows = 0
+max_rows = 256
+section = "Instruments"
+help = "Signal ma, rtd or di. Wires 2, 3 or 4. Drop is the cable from the instrument to its box. Leave empty to take the loops of the project that name a junction box."
+columns = [
+  { id = "tag", label = "Tag", kind = "text" },
+  { id = "box", label = "Box", kind = "text" },
+  { id = "signal", label = "Signal", kind = "text" },
+  { id = "wires", label = "Wires", kind = "number", min = 2, max = 4, default = 2 },
+  { id = "drop_m", label = "Drop m", kind = "number", min = 0, max = 1000, default = 10 },
+]

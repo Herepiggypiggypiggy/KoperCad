@@ -1,0 +1,43 @@
+format = 1
+
+[wizard]
+id = "check-setpoints"
+title = "Alarm and trip list"
+generator = "generate.plc_setpoints"
+submit = "Make the list"
+help = "Works out the raw value and reset point of every setpoint, checks order, range, hysteresis and what a broken wire does, and adds the list as pages to the open project."
+
+[[field]]
+id = "ranges"
+label = "Measuring ranges"
+kind = "table"
+param = "ranges"
+max_rows = 64
+section = "Instruments"
+help = "One row per instrument. Leave empty to use the instrument list of this project. Signal is ma or v."
+columns = [
+  { id = "tag", label = "Tag", kind = "text" },
+  { id = "low", label = "Low", kind = "number", min = -100000, max = 100000, default = 0 },
+  { id = "high", label = "High", kind = "number", min = -100000, max = 100000, default = 100 },
+  { id = "unit", label = "Unit", kind = "text" },
+  { id = "signal", label = "Signal", kind = "text" },
+  { id = "accuracy_pct", label = "Acc %", kind = "number", min = 0, max = 100, default = 0 },
+]
+
+[[field]]
+id = "setpoints"
+label = "Setpoints"
+kind = "table"
+param = "setpoints"
+min_rows = 0
+max_rows = 256
+section = "Setpoints"
+help = "One row per setpoint. Limit is LL, L, H or HH. Trip means it stops equipment. Leave empty to check the limits kept in the project's loop list."
+columns = [
+  { id = "tag", label = "Tag", kind = "text" },
+  { id = "limit", label = "Limit", kind = "text" },
+  { id = "value", label = "Value", kind = "number", min = -100000, max = 100000, default = 0 },
+  { id = "hysteresis", label = "Hyst.", kind = "number", min = 0, max = 100000, default = 1 },
+  { id = "delay_s", label = "Delay s", kind = "number", min = 0, max = 3600, default = 0 },
+  { id = "trip", label = "Trip", kind = "toggle" },
+]

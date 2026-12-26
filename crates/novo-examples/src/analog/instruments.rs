@@ -4,8 +4,10 @@
 //! A figure with no maker data sheet link is an estimate, and the data sheet says so.
 
 use super::draw::channels;
+use super::hart;
 use super::{
-    AnalogProject, Level, LoopResult, LoopSpec, Setup, Signal, TextPage, Wiring, evaluate,
+    AnalogProject, Calibration, Chain, Level, LoopResult, LoopSpec, Scaling, SetpointRange, Setup,
+    Signal, TextPage, Wiring, chain, evaluate,
 };
 use crate::lineup::LineupError;
 
@@ -68,6 +70,10 @@ pub struct Instrument {
     pub accuracy_pct: Option<f64>,
     /// Lowest terminal voltage from the data sheet; `None` takes the planning figure.
     pub tx_min_v: Option<f64>,
+    /// The transmitter also talks HART.
+    pub hart: bool,
+    /// Sensor limits, program scaling and alarms, as far as they are known.
+    pub scaling: Scaling,
 }
 
 impl Instrument {
@@ -83,7 +89,7 @@ impl Instrument {
     }
 
     /// The setup this instrument's loop is worked with.
-    fn setup(&self, shared: &Setup) -> Setup {
+    pub(super) fn setup(&self, shared: &Setup) -> Setup {
         Setup {
             tx_min_v: self.tx_min_v.unwrap_or(shared.tx_min_v),
             tx_accuracy_pct: self.accuracy_pct.unwrap_or(shared.tx_accuracy_pct),
@@ -98,6 +104,29 @@ impl Instrument {
             Signal::Voltage => format!("0-10 V, {}", self.spec.wiring.words()),
             Signal::Rtd(r) => format!("{}, {}", r.name(), self.spec.wiring.words()),
             Signal::Thermocouple(t) => format!("thermocouple {}", t.name()),
+        }
+    }
+
+    /// The signal chain to the program's value; `None` for a temperature sensor.
+    pub fn chain(&self, setup: &Setup) -> Option<Chain> {
+        chain(
+            self.spec.signal,
+            setup.card,
+            (self.spec.low, self.spec.high),
+            &self.spec.unit,
+            &self.scaling,
+        )
+    }
+
+    /// The calibration of this instrument, with its accuracy as tolerance.
+    pub fn calibration(&self, setup: &Setup) -> Calibration {
+        Calibration {
+            tag: self.tag.clone(),
+            signal: self.spec.signal,
+            low: self.spec.low,
+            high: self.spec.high,
+            unit: self.spec.unit.clone(),
+            tolerance_pct: self.accuracy_pct.unwrap_or(setup.tx_accuracy_pct).max(0.01),
         }
     }
 
@@ -129,7 +158,7 @@ impl Default for InstrumentList {
 }
 
 /// Text rows on one page before the next one starts.
-const ROWS: usize = 28;
+pub(super) const ROWS: usize = 28;
 /// Characters a data sheet value line holds.
 const WIDTH: usize = 90;
 
@@ -150,6 +179,10 @@ fn wrap(text: &str) -> Vec<String> {
 }
 
 impl InstrumentList {
+    pub(super) fn setup_for(&self, i: &Instrument) -> Setup {
+        i.setup(&self.setup)
+    }
+
     fn check_list(&self) -> Result<(), LineupError> {
         if self.instruments.is_empty() {
             return Err(LineupError("add at least one instrument".into()));
@@ -169,6 +202,11 @@ impl InstrumentList {
                     "{tag}: the data sheet link starts with https://"
                 )));
             }
+            if i.hart && i.spec.signal != Signal::Current {
+                return Err(LineupError(format!(
+                    "{tag}: HART rides on a 4-20 mA signal"
+                )));
+            }
             if i.accuracy_pct.is_some_and(|a| !(0.0..=20.0).contains(&a)) {
                 return Err(LineupError(format!("{tag}: accuracy is 0 to 20 %")));
             }
@@ -186,7 +224,14 @@ impl InstrumentList {
         self.check_list()?;
         self.instruments
             .iter()
-            .map(|i| evaluate(&i.loop_spec(), &i.setup(&self.setup)))
+            .map(|i| {
+                let (spec, setup) = (i.loop_spec(), i.setup(&self.setup));
+                let mut r = evaluate(&spec, &setup)?;
+                if i.hart {
+                    hart::check(&spec, &setup, &mut r);
+                }
+                Ok(r)
+            })
             .collect()
     }
 
@@ -208,7 +253,67 @@ impl InstrumentList {
     }
 
     fn sheet_count(&self) -> usize {
-        self.instruments.len().div_ceil(ROWS) + self.instruments.len()
+        let chains = self
+            .instruments
+            .iter()
+            .filter(|i| i.chain(&self.setup).is_some())
+            .count();
+        self.instruments.len().div_ceil(ROWS)
+            + 2 * self.instruments.len()
+            + chains
+            + self.supply_page_count()
+    }
+
+    fn scaling_pages(&self) -> Vec<TextPage> {
+        const COLUMNS: [(f64, &str); 5] = [
+            (30.0, "% of range"),
+            (80.0, "Process value"),
+            (140.0, "Signal"),
+            (190.0, "Raw value"),
+            (240.0, "Program reads"),
+        ];
+        self.instruments
+            .iter()
+            .filter_map(|i| Some((i, i.chain(&self.setup)?)))
+            .map(|(i, c)| {
+                let unit = &i.spec.unit;
+                let volts = i.spec.signal == Signal::Voltage;
+                let mut texts: Vec<(f64, f64, String)> = vec![(
+                    30.0,
+                    24.0,
+                    format!("{} {}: range {}", i.tag, i.service, i.range()),
+                )];
+                texts.extend(COLUMNS.iter().map(|(x, h)| (*x, 36.0, (*h).to_owned())));
+                let mut y = 46.0;
+                for p in &c.points {
+                    let cells = [
+                        format!("{:.0}", p.percent),
+                        format!("{:.3} {unit}", p.value),
+                        format!("{:.2} {}", p.signal, if volts { "V" } else { "mA" }),
+                        p.counts.to_string(),
+                        format!("{:.3} {unit}", p.reads),
+                    ];
+                    texts.extend(COLUMNS.iter().zip(cells).map(|((x, _), t)| (*x, y, t)));
+                    y += 7.0;
+                }
+                y += 7.0;
+                let notes = c.lines.iter().cloned().chain(
+                    c.checks
+                        .iter()
+                        .map(|(l, t)| format!("[{}] {t}", verdict(*l))),
+                );
+                for note in notes {
+                    for line in wrap(note.as_str()) {
+                        texts.push((30.0, y, line));
+                        y += 7.0;
+                    }
+                }
+                TextPage {
+                    title: format!("Scaling {}", i.tag),
+                    texts,
+                }
+            })
+            .collect()
     }
 
     fn list_pages(&self) -> Vec<TextPage> {
@@ -283,6 +388,7 @@ impl InstrumentList {
                     ("Measures", i.measured.words().to_owned()),
                     ("Range", i.range()),
                     ("Signal", i.signal_words()),
+                    ("HART", if i.hart { "yes" } else { "no" }.to_owned()),
                     ("Part", part),
                     ("Data sheet", from),
                     (
@@ -335,11 +441,69 @@ impl InstrumentList {
             .collect()
     }
 
+    /// A blank calibration sheet: the five points with their limits and room for the readings.
+    fn calibration_sheet(&self, i: &Instrument) -> Result<TextPage, LineupError> {
+        const COLUMNS: [(f64, &str); 7] = [
+            (20.0, "%"),
+            (34.0, "Apply"),
+            (80.0, "Expect"),
+            (126.0, "Limits"),
+            (196.0, "As found up"),
+            (240.0, "As found down"),
+            (290.0, "As left"),
+        ];
+        let c = i.calibration(&self.setup);
+        let out = c.output_unit().to_owned();
+        let mut texts: Vec<(f64, f64, String)> = vec![(
+            20.0,
+            24.0,
+            format!(
+                "{} {}: range {}, tolerance {} % of span",
+                i.tag,
+                i.service,
+                i.range(),
+                c.tolerance_pct
+            ),
+        )];
+        texts.extend(COLUMNS.iter().map(|(x, h)| (*x, 36.0, (*h).to_owned())));
+        for (row, e) in c.expected()?.iter().enumerate() {
+            let y = 48.0 + 12.0 * row as f64;
+            let cells = [
+                format!("{:.0}", e.percent),
+                format!("{:.3} {}", e.input, i.spec.unit),
+                format!("{:.3} {out}", e.output),
+                format!("{:.3} to {:.3}", e.min, e.max),
+                "________".to_owned(),
+                "________".to_owned(),
+                "________".to_owned(),
+            ];
+            texts.extend(COLUMNS.iter().zip(cells).map(|((x, _), t)| (*x, y, t)));
+        }
+        for (row, line) in [
+            "Reference instrument: ______________________   Certificate: ______________________",
+            "Technician: ______________________   Date: ______________   Result: PASS / FAIL",
+        ]
+        .iter()
+        .enumerate()
+        {
+            texts.push((20.0, 124.0 + 14.0 * row as f64, (*line).to_owned()));
+        }
+        Ok(TextPage {
+            title: format!("Calibration {}", i.tag),
+            texts,
+        })
+    }
+
     /// The cabinet and loop diagrams with the list and data sheets in front.
     pub fn project(&self) -> Result<AnalogProject, LineupError> {
         let results = self.check()?;
         let mut sheets = self.list_pages();
+        sheets.extend(self.supply_pages()?);
         sheets.extend(self.data_sheets(&results));
+        sheets.extend(self.scaling_pages());
+        for i in &self.instruments {
+            sheets.push(self.calibration_sheet(i)?);
+        }
         Ok(AnalogProject {
             id: "instrumentation".into(),
             name: self.name.clone(),
@@ -378,6 +542,22 @@ impl InstrumentList {
             out.push('\n');
             out.push_str(&r.report());
         }
+        out.push_str("\nScaling and range checks:\n");
+        for i in &self.instruments {
+            match i.chain(&self.setup) {
+                Some(c) => {
+                    for (level, text) in &c.checks {
+                        out.push_str(&format!("{} [{}] {text}\n", i.tag, verdict(*level)));
+                    }
+                }
+                None => out.push_str(&format!(
+                    "{}: the card reports the temperature itself, no scaling in the program\n",
+                    i.tag
+                )),
+            }
+        }
+        out.push('\n');
+        out.push_str(&self.supply_report()?);
         out.push_str("Planning calculation, not a proof.\n");
         Ok(out)
     }
@@ -394,7 +574,7 @@ impl InstrumentList {
             novo_util::csv::field(&t, ',')
         };
         let mut out = String::from(
-            "tag,service,measured,low,high,unit,signal,wires,isolator,length_m,mm2,maker,model,datasheet\n",
+            "tag,service,measured,low,high,unit,signal,wires,isolator,hart,length_m,mm2,maker,model,datasheet\n",
         );
         for i in &self.instruments {
             let cells = [
@@ -412,6 +592,7 @@ impl InstrumentList {
                 }
                 .to_owned(),
                 if i.spec.isolated { "yes" } else { "no" }.to_owned(),
+                if i.hart { "yes" } else { "no" }.to_owned(),
                 i.spec.length_m.to_string(),
                 i.spec.mm2.to_string(),
                 i.maker.clone(),
@@ -426,10 +607,80 @@ impl InstrumentList {
     }
 }
 
-fn verdict(level: Level) -> &'static str {
+pub(super) fn verdict(level: Level) -> &'static str {
     match level {
         Level::Ok => "OK",
         Level::Warn => "check",
         Level::Fail => "NOT OK",
     }
+}
+
+/// The cells of one CSV line, with quoted cells unwrapped.
+fn csv_cells(line: &str) -> Vec<String> {
+    let mut cells = vec![String::new()];
+    let mut quoted = false;
+    let mut chars = line.chars().peekable();
+    while let Some(c) = chars.next() {
+        let last = cells.len() - 1;
+        match c {
+            '"' if quoted && chars.peek() == Some(&'"') => {
+                chars.next();
+                cells[last].push('"');
+            }
+            '"' => quoted = !quoted,
+            ',' if !quoted => cells.push(String::new()),
+            _ => cells[last].push(c),
+        }
+    }
+    cells
+}
+
+/// The measuring ranges in the CSV an instrument list keeps in its project, and the tags that were
+/// left out because they are not 4-20 mA or 0-10 V.
+pub fn ranges_from_csv(csv: &str) -> (Vec<SetpointRange>, Vec<String>) {
+    let mut lines = csv.lines();
+    let header = csv_cells(lines.next().unwrap_or(""));
+    let column = |name: &str| header.iter().position(|h| h == name);
+    let (Some(tag), Some(low), Some(high), Some(unit), Some(signal)) = (
+        column("tag"),
+        column("low"),
+        column("high"),
+        column("unit"),
+        column("signal"),
+    ) else {
+        return (Vec::new(), Vec::new());
+    };
+    let mut ranges = Vec::new();
+    let mut left_out = Vec::new();
+    for line in lines {
+        let cells = csv_cells(line);
+        // text that a spreadsheet could run as a formula carries a leading quote mark
+        let text = |i: usize| {
+            cells
+                .get(i)
+                .map(|c| c.strip_prefix('\'').unwrap_or(c).to_owned())
+                .unwrap_or_default()
+        };
+        let words = text(signal);
+        let kind = if words.starts_with("4-20 mA") {
+            Some(Signal::Current)
+        } else if words.starts_with("0-10 V") {
+            Some(Signal::Voltage)
+        } else {
+            None
+        };
+        let number = |i: usize| text(i).parse::<f64>().ok();
+        match (kind, number(low), number(high)) {
+            (Some(kind), Some(lo), Some(hi)) => ranges.push(SetpointRange {
+                tag: text(tag),
+                low: lo,
+                high: hi,
+                unit: text(unit),
+                signal: kind,
+                accuracy_pct: None,
+            }),
+            _ => left_out.push(text(tag)),
+        }
+    }
+    (ranges, left_out)
 }

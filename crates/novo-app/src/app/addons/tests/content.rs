@@ -189,6 +189,9 @@ fn every_generator_the_program_exposes_has_a_builder() {
         if spec.id == "generate.plc_instruments" {
             params.insert("instruments".to_owned(), json!([{"tag": "LT101"}]));
         }
+        if spec.id == "generate.plc_iolink_ports" {
+            params.insert("devices".to_owned(), json!([{"name": "Level"}]));
+        }
         d.app.run_generator(spec.id, &params, "test");
         d.frame();
         let said: Vec<_> = d.app.messages()[before..]
@@ -1330,6 +1333,274 @@ fn the_instrument_list_wizard_draws_data_sheets_and_loops() {
     assert!(report.contains("2 instruments, 0 loops not OK"), "{report}");
     assert!(report.contains("tag,service,measured"), "{report}");
     assert_eq!(d.app.wb.addons.sizing_title, Some("Instrument list"));
+}
+
+#[test]
+fn the_calibration_wizard_judges_readings_without_a_project() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("tag".to_owned(), json!("PT101"));
+    params.insert(
+        "readings".to_owned(),
+        json!([{"percent": "0", "up": "4.3", "down": ""}]),
+    );
+    d.app
+        .run_generator("generate.plc_calibration", &params, "Calibration");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
+    assert!(report.contains("expect 12.000 mA"), "{report}");
+    assert!(report.contains("Result: FAIL"), "{report}");
+}
+
+#[test]
+fn the_iolink_port_check_reports_without_a_project() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "devices".to_owned(),
+        json!([{"name": "Level", "cable_m": 25, "mm2": 0.34, "current_ma": 100}]),
+    );
+    d.app
+        .run_generator("generate.plc_iolink_ports", &params, "IO-Link");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
+    assert!(report.contains("1 devices, 1 not OK"), "{report}");
+}
+
+#[test]
+fn the_barrier_check_reports_and_says_what_is_not_checked() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    d.app.run_generator(
+        "generate.plc_barrier_loop",
+        &std::collections::BTreeMap::new(),
+        "Barrier",
+    );
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
+    assert!(report.contains("Not checked: the zone"), "{report}");
+    assert!(report.contains("was not entered"), "{report}");
+}
+
+#[test]
+fn the_loop_injector_opens_and_reads_the_middle_of_the_range() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("tag".to_owned(), json!("PT101"));
+    params.insert("high".to_owned(), json!(10.0));
+    d.app
+        .run_generator("generate.plc_injector", &params, "Injector");
+    d.frame();
+    let injector = d.app.wb.addons.injector.as_ref().unwrap();
+    assert_eq!(injector.tag, "PT101");
+    assert_eq!(injector.signal, 12.0);
+    assert_eq!(injector.loop_.inject(injector.signal).value, Some(5.0));
+}
+
+#[test]
+fn the_setpoint_list_adds_pages_once_and_reports() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("instruments".to_owned(), json!([{"tag": "PT101"}]));
+    d.app
+        .run_generator("generate.plc_instruments", &params, "Instruments");
+    d.frame();
+    assert!(d.app.backend.document().is_some(), "a project is open");
+    params.clear();
+    params.insert(
+        "ranges".to_owned(),
+        json!([{"tag": "PT101", "low": 0, "high": 10, "unit": "bar"}]),
+    );
+    params.insert(
+        "setpoints".to_owned(),
+        json!([{"tag": "PT101", "limit": "h", "value": 8, "hysteresis": 0.2, "trip": true}]),
+    );
+    let run = |d: &mut Drive| {
+        d.app
+            .run_generator("generate.plc_setpoints", &params, "Setpoints");
+        d.frame();
+    };
+    let count_before = d.app.backend.document().unwrap().project().pages().count();
+    run(&mut d);
+    let pages = d.app.backend.document().unwrap().project().pages().count();
+    assert_eq!(pages, count_before + 1);
+    let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
+    assert!(report.contains("1 setpoints: 0 wrong"), "{report}");
+    let count = |d: &Drive| {
+        d.app
+            .backend
+            .document()
+            .map(|doc| (doc.project().pages().count(), doc.project().texts().count()))
+    };
+    let first = count(&d);
+    run(&mut d);
+    assert_eq!(count(&d), first, "a second run replaces the list");
+    let doc = d.app.backend.document().unwrap();
+    assert!(
+        doc.project()
+            .pages()
+            .any(|p| p.name == "Setpoint list 1" && p.title == "Alarm and trip list")
+    );
+}
+
+#[test]
+fn the_valve_output_check_reports_a_wrong_fail_position() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "valves".to_owned(),
+        json!([{"tag": "FV101", "fail": "open", "wanted": "close"}]),
+    );
+    d.app
+        .run_generator("generate.plc_valve_outputs", &params, "Valves");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
+    assert!(report.contains("1 outputs: 1 wrong"), "{report}");
+    assert!(
+        report.contains("goes open, the process wants it closed"),
+        "{report}"
+    );
+}
+
+#[test]
+fn the_junction_schedule_reports_pairs_and_terminals() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("boxes".to_owned(), json!([{"name": "JB1"}]));
+    params.insert("devices".to_owned(), json!([{"tag": "PT1", "box": "JB1"}]));
+    d.app
+        .run_generator("generate.plc_junction_boxes", &params, "Junction");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
+    assert!(
+        report.contains("1 devices on 1 multipair cables, 7 spare pairs"),
+        "{report}"
+    );
+}
+
+#[test]
+fn the_loop_check_sheets_list_the_setpoint_test() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "ranges".to_owned(),
+        json!([{"tag": "PT1", "low": 0, "high": 10, "unit": "bar"}]),
+    );
+    params.insert(
+        "setpoints".to_owned(),
+        json!([{"tag": "PT1", "limit": "HH", "value": 9, "trip": true}]),
+    );
+    d.app
+        .run_generator("generate.plc_loop_checks", &params, "Checks");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
+    assert!(report.contains("HH trips at 9 bar"), "{report}");
+}
+
+#[test]
+fn an_empty_instrument_table_takes_the_projects_instrument_list() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("instruments".to_owned(), json!([{"tag": "PT101"}]));
+    d.app
+        .run_generator("generate.plc_instruments", &params, "Instruments");
+    d.frame();
+    d.app.run_generator(
+        "generate.plc_loop_checks",
+        &std::collections::BTreeMap::new(),
+        "Checks",
+    );
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.clone().unwrap_or_default();
+    assert!(report.contains("PT101 ("), "{report}");
+}
+
+#[test]
+fn the_instrument_list_fills_the_loops_workspace() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "instruments".to_owned(),
+        json!([{"tag": "PT101", "low": 0, "high": 10, "unit": "bar"}]),
+    );
+    d.app
+        .run_generator("generate.plc_instruments", &params, "Instruments");
+    d.frame();
+    let first = d.app.instrument_index().entries[0].clone();
+    assert_eq!((first.tag.as_str(), first.high), ("PT101", 10.0));
+    d.app
+        .run_generator("generate.plc_loops", &Default::default(), "Loops");
+    let loops = d.app.wb.addons.loops.as_mut().unwrap();
+    loops.selected = Some("PT101".into());
+    let mut draft = first;
+    draft.service = "Changed here".into();
+    loops.draft = Some(draft);
+    d.frame();
+    d.frame();
+    let kept = d.app.instrument_index();
+    assert_eq!(kept.entry("PT101").unwrap().service, "Changed here");
+}
+
+#[test]
+fn empty_setpoint_and_junction_tables_take_the_loop_list() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.frame();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert(
+        "instruments".to_owned(),
+        json!([{"tag": "PT101", "low": 0, "high": 10, "unit": "bar"}]),
+    );
+    d.app
+        .run_generator("generate.plc_instruments", &params, "Instruments");
+    d.frame();
+    params.clear();
+    params.insert(
+        "setpoints".to_owned(),
+        json!([{"tag": "PT101", "limit": "h", "value": 8, "hysteresis": 0.2}]),
+    );
+    d.app
+        .run_generator("generate.plc_setpoints", &params, "Setpoints");
+    d.frame();
+    let mut index = d.app.instrument_index();
+    assert_eq!(index.entry("PT101").unwrap().setpoints.len(), 1);
+    index.entries[0].junction = "JB1".into();
+    d.app.keep_instrument_index("test", &index);
+    let none = std::collections::BTreeMap::new();
+    d.app
+        .run_generator("generate.plc_setpoints", &none, "Setpoints");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.take().unwrap_or_default();
+    assert!(report.contains("1 setpoints"), "{report}");
+    d.app
+        .run_generator("generate.plc_junction_boxes", &none, "Junction");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.take().unwrap_or_default();
+    assert!(report.contains("1 devices"), "{report}");
+    d.app
+        .run_generator("generate.plc_loop_checks", &none, "Checks");
+    d.frame();
+    let report = d.app.wb.addons.sizing_report.take().unwrap_or_default();
+    assert!(report.contains("PT101"), "{report}");
 }
 
 #[test]

@@ -1,0 +1,132 @@
+# Instrumentation, lesson 1: raw value and scaling. Figures from the Siemens S7-1500 AI manual A5E36649087-AB.
+# Claims: crates/novo-app/src/app/lesson/claims_instruments_tests.rs
+format = 1
+id = "instr-scaling"
+version = 1
+status = "ready"
+title = "From milliamps to bar: the raw value"
+title_nl = "Van milliampère naar bar: de ruwe waarde"
+summary = "Work the raw value the analog card gives the program, scale it back to bar, and see what a wrong program range does."
+summary_nl = "Reken de ruwe waarde uit die de analoge kaart aan het programma geeft, schaal die terug naar bar en zie wat een verkeerd programmabereik doet."
+track = "terminals"
+paths = [{ id = "plc-analog-fieldbus", order = 80 }]
+order = 71
+level = "advanced"
+minutes = 12
+topics = ["plc", "analog", "instrumentation", "alu-305"]
+needs = ["alu-305-analog-loop"]
+next = ["instr-calibration"]
+project = "@example:plc-cabinet"
+page = "Analog inputs"
+drawing = false
+
+[[step]]
+id = "intro"
+title = "Three numbers for one pressure"
+title_nl = "Drie getallen voor één druk"
+text = """
+The transmitter **-B6** turns 0 to 10 bar into 4 to 20 mA. The card turns that current into a whole number, the raw value, and the program turns the number back into bar. Siemens analog inputs use 0 to 27648 for the measuring range.
+"""
+text_nl = """
+De zender **-B6** maakt van 0 tot 10 bar 4 tot 20 mA. De kaart maakt van die stroom een geheel getal, de ruwe waarde, en het programma maakt er weer bar van. Siemens analoge ingangen gebruiken 0 tot 27648 voor het meetbereik.
+"""
+point = { at = { device = "-B6" } }
+
+[[step]]
+id = "counts"
+title = "The raw value at 8 mA"
+title_nl = "De ruwe waarde bij 8 mA"
+text = """
+4 mA reads 0 and 20 mA reads 27648, linear in between. The card sees 8 mA.
+"""
+text_nl = """
+4 mA leest 0 en 20 mA leest 27648, lineair daartussen. De kaart ziet 8 mA.
+"""
+how = ["Pick the answer."]
+how_nl = ["Kies het antwoord."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["3456", "6912", "13824", "11059"]
+options_nl = ["3456", "6912", "13824", "11059"]
+answer = 1
+why = "8 mA is 4 of the 16 mA span, a quarter, so a quarter of 27648: 6912."
+why_nl = "8 mA is 4 van de 16 mA, een kwart, dus een kwart van 27648: 6912."
+
+[[step]]
+id = "back"
+title = "Back to bar"
+title_nl = "Terug naar bar"
+text = """
+The program reads the raw value 20736 and scales it over 0 to 10 bar.
+"""
+text_nl = """
+Het programma leest de ruwe waarde 20736 en schaalt over 0 tot 10 bar.
+"""
+how = ["Pick the answer."]
+how_nl = ["Kies het antwoord."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["2.1 bar", "5.0 bar", "7.5 bar", "20.7 bar"]
+options_nl = ["2,1 bar", "5,0 bar", "7,5 bar", "20,7 bar"]
+answer = 2
+why = "20736 of 27648 is three quarters of the range: 7.5 bar."
+why_nl = "20736 van 27648 is driekwart van het bereik: 7,5 bar."
+
+[[step]]
+id = "wrong"
+title = "The wrong range in the program"
+title_nl = "Het verkeerde bereik in het programma"
+text = """
+Someone scales the channel over 0 to 16 bar, but the transmitter still gives 0 to 10 bar. The real pressure is 5 bar. The display shows:
+"""
+text_nl = """
+Iemand schaalt het kanaal over 0 tot 16 bar, maar de zender geeft nog 0 tot 10 bar. De echte druk is 5 bar. Het display toont:
+"""
+how = ["Pick the answer."]
+how_nl = ["Kies het antwoord."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["5 bar", "3.1 bar", "8 bar", "10 bar"]
+options_nl = ["5 bar", "3,1 bar", "8 bar", "10 bar"]
+answer = 2
+why = "5 bar is half of the transmitter's range, so 13824 counts. The program takes that as half of 16 bar: 8 bar. No card or cable fault shows it."
+why_nl = "5 bar is de helft van het zenderbereik, dus 13824. Het programma ziet dat als de helft van 16 bar: 8 bar. Geen kaart- of kabelfout laat het zien."
+
+[[step]]
+id = "broken"
+title = "A broken wire is not zero bar"
+title_nl = "Een draadbreuk is niet nul bar"
+text = """
+A wire breaks: 0 mA. The Siemens card reports underflow below its wire break limit of 1.185 mA. What raw value should the program expect?
+"""
+text_nl = """
+Een draad breekt: 0 mA. De Siemens-kaart meldt onderschrijding onder de draadbreukgrens van 1,185 mA. Welke ruwe waarde kan het programma verwachten?
+"""
+how = ["Pick the answer."]
+how_nl = ["Kies het antwoord."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["0", "-32768", "+32767", "-4864"]
+options_nl = ["0", "-32768", "32767", "-4864"]
+answer = 1
+why = "Underflow is -32768. A program that scales it without checking shows a large negative pressure, or clamps it to 0 bar and hides the fault."
+why_nl = "Onderschrijding is -32768. Een programma dat dit zonder controle schaalt toont een grote negatieve druk, of klemt op 0 bar en verbergt de fout."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can turn a current into a raw value and a raw value into a pressure, and you know that the program's range must be the transmitter's range. The PLC kit's instrument list draws a scaling page for every instrument and flags a mismatch. Next: calibrating the transmitter.
+"""
+text_nl = """
+Je kunt een stroom in een ruwe waarde omzetten en een ruwe waarde in een druk, en je weet dat het programmabereik het bereik van de zender moet zijn. De instrumentenlijst van de PLC-kit tekent een schalingspagina per instrument en meldt een verschil. Hierna: de zender kalibreren.
+"""

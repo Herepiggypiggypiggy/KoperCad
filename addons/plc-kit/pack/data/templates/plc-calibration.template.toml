@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "plc-calibration"
+name = "Calibration check"
+description = "Expected output and limits at five points for one instrument, and pass or fail for the readings, with zero, span and hysteresis."
+verb = "Calibration check"
+wizard = "check-calibration"
+keywords = ["calibration", "instrument", "as found", "as left", "4-20 ma", "transmitter"]

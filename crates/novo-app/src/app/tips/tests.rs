@@ -357,6 +357,37 @@ fn a_bare_sheet_says_what_to_press_in_the_middle_and_stops_at_the_first_symbol()
 }
 
 #[test]
+fn a_page_of_text_asks_for_no_first_symbol() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    assert!(d.app.empty_page_hint().is_some());
+    let page = d.app.current_page().unwrap();
+    d.app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("Text", |tx| {
+            for n in 0..5 {
+                tx.add_text(
+                    page,
+                    novo_core::TextContent::Literal { text: "row".into() },
+                    novo_core::TextPlacement {
+                        offset: novo_core::Point::new(20.0, 20.0 + f64::from(n) * 7.0),
+                        ..Default::default()
+                    },
+                    None,
+                )?;
+            }
+            Ok(())
+        })
+        .unwrap();
+    assert!(d.app.empty_page_hint().is_none());
+}
+
+#[test]
 fn a_rich_tip_says_more_only_when_the_command_name_does() {
     let keymap = Keymap::workflow();
     let undo = crate::app::tips::rich(&keymap, "Undo", "edit.undo");

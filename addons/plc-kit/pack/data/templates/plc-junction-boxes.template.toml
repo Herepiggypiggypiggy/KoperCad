@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "plc-junction-boxes"
+name = "Junction box schedule"
+description = "Which instrument uses which pair of the multipair cable and which terminals in the box and the cabinet, with spare pairs kept."
+verb = "Junction box schedule"
+wizard = "plan-junction-boxes"
+keywords = ["junction box", "multipair", "marshalling", "terminal schedule", "field cable"]

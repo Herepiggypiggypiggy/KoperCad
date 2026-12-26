@@ -2111,6 +2111,7 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                         ("signal", ColumnKind::Text),
                         ("wiring", ColumnKind::Text),
                         ("isolated", ColumnKind::Bool),
+                        ("hart", ColumnKind::Bool),
                         ("length_m", ColumnKind::Number),
                         ("mm2", ColumnKind::Number),
                         ("low", ColumnKind::Number),
@@ -2130,6 +2131,22 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                         ("source", ColumnKind::Text),
                         ("accuracy_pct", ColumnKind::Number),
                         ("tx_min_v", ColumnKind::Number),
+                    ],
+                    max_rows: 32,
+                },
+            },
+            ParamSpec {
+                name: "scaling",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("tag", ColumnKind::Text),
+                        ("sensor_low", ColumnKind::Text),
+                        ("sensor_high", ColumnKind::Text),
+                        ("plc_low", ColumnKind::Text),
+                        ("plc_high", ColumnKind::Text),
+                        ("normal", ColumnKind::Text),
+                        ("alarm_low", ColumnKind::Text),
+                        ("alarm_high", ColumnKind::Text),
                     ],
                     max_rows: 32,
                 },
@@ -2362,6 +2379,499 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                         ("cable_m", ColumnKind::Number),
                     ],
                     max_rows: 12,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.plc_calibration",
+        makes: "A calibration check of one instrument: expected output and limits at five points and the judgement of the readings (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "tag",
+                kind: ParamKind::Text {
+                    max_len: 40,
+                    default: "",
+                },
+            },
+            ParamSpec {
+                name: "signal",
+                kind: ParamKind::Choice {
+                    values: &["ma", "v", "pt100"],
+                    default: "ma",
+                },
+            },
+            ParamSpec {
+                name: "low",
+                kind: ParamKind::Number {
+                    min: -100000.0,
+                    max: 100000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "high",
+                kind: ParamKind::Number {
+                    min: -100000.0,
+                    max: 100000.0,
+                    default: 100.0,
+                },
+            },
+            ParamSpec {
+                name: "unit",
+                kind: ParamKind::Text {
+                    max_len: 12,
+                    default: "%",
+                },
+            },
+            ParamSpec {
+                name: "tolerance_pct",
+                kind: ParamKind::Number {
+                    min: 0.01,
+                    max: 20.0,
+                    default: 0.5,
+                },
+            },
+            ParamSpec {
+                name: "readings",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("percent", ColumnKind::Text),
+                        ("up", ColumnKind::Text),
+                        ("down", ColumnKind::Text),
+                    ],
+                    max_rows: 20,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.plc_iolink_ports",
+        makes: "A check of every IO-Link port: cable length and cross section, supply current and voltage at the device (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "supply_v",
+                kind: ParamKind::Number {
+                    min: 12.0,
+                    max: 30.0,
+                    default: 24.0,
+                },
+            },
+            ParamSpec {
+                name: "tolerance_pct",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 30.0,
+                    default: 10.0,
+                },
+            },
+            ParamSpec {
+                name: "devices",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("name", ColumnKind::Text),
+                        ("cable_m", ColumnKind::Number),
+                        ("mm2", ColumnKind::Number),
+                        ("current_ma", ColumnKind::Number),
+                        ("min_v", ColumnKind::Number),
+                        ("class_b", ColumnKind::Bool),
+                    ],
+                    max_rows: 64,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.plc_setpoints",
+        makes: "An alarm and trip setpoint list with raw values, reset points and checks, added as pages to the open project",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "ranges",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("tag", ColumnKind::Text),
+                        ("low", ColumnKind::Number),
+                        ("high", ColumnKind::Number),
+                        ("unit", ColumnKind::Text),
+                        ("signal", ColumnKind::Text),
+                        ("accuracy_pct", ColumnKind::Number),
+                    ],
+                    max_rows: 64,
+                },
+            },
+            ParamSpec {
+                name: "setpoints",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("tag", ColumnKind::Text),
+                        ("limit", ColumnKind::Text),
+                        ("value", ColumnKind::Number),
+                        ("hysteresis", ColumnKind::Number),
+                        ("delay_s", ColumnKind::Number),
+                        ("trip", ColumnKind::Bool),
+                    ],
+                    max_rows: 256,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.plc_valve_outputs",
+        makes: "A check of analog outputs to valve positioners: load, raw values and what each valve does without a signal, added as pages to the open project",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "max_load_ohm",
+                kind: ParamKind::Number {
+                    min: 50.0,
+                    max: 2000.0,
+                    default: 500.0,
+                },
+            },
+            ParamSpec {
+                name: "min_load_ohm",
+                kind: ParamKind::Number {
+                    min: 100.0,
+                    max: 100000.0,
+                    default: 1000.0,
+                },
+            },
+            ParamSpec {
+                name: "valves",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("tag", ColumnKind::Text),
+                        ("signal", ColumnKind::Text),
+                        ("pos_v", ColumnKind::Number),
+                        ("pos_ohm", ColumnKind::Number),
+                        ("cable_m", ColumnKind::Number),
+                        ("mm2", ColumnKind::Number),
+                        ("fail", ColumnKind::Text),
+                        ("wanted", ColumnKind::Text),
+                        ("stop", ColumnKind::Text),
+                        ("range_low", ColumnKind::Number),
+                        ("range_high", ColumnKind::Number),
+                    ],
+                    max_rows: 64,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.plc_junction_boxes",
+        makes: "A junction box and multipair cable schedule with pairs, terminals and spare pairs, added as pages to the open project",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "pairs",
+                kind: ParamKind::Int {
+                    min: 2,
+                    max: 48,
+                    default: 8,
+                },
+            },
+            ParamSpec {
+                name: "spare_pct",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 75.0,
+                    default: 25.0,
+                },
+            },
+            ParamSpec {
+                name: "boxes",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("name", ColumnKind::Text),
+                        ("trunk_m", ColumnKind::Number),
+                        ("mm2", ColumnKind::Number),
+                    ],
+                    max_rows: 32,
+                },
+            },
+            ParamSpec {
+                name: "devices",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("tag", ColumnKind::Text),
+                        ("box", ColumnKind::Text),
+                        ("signal", ColumnKind::Text),
+                        ("wires", ColumnKind::Number),
+                        ("drop_m", ColumnKind::Number),
+                    ],
+                    max_rows: 256,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.plc_loop_checks",
+        makes: "A loop check sheet per instrument for commissioning: signals to apply, readings to expect, setpoint and wire break tests, added as pages to the open project",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "card",
+                kind: ParamKind::Choice {
+                    values: &["generic", "siemens_ai8_hf", "siemens_ai8_rtd_tc"],
+                    default: "generic",
+                },
+            },
+            ParamSpec {
+                name: "ranges",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("tag", ColumnKind::Text),
+                        ("low", ColumnKind::Number),
+                        ("high", ColumnKind::Number),
+                        ("unit", ColumnKind::Text),
+                        ("signal", ColumnKind::Text),
+                    ],
+                    max_rows: 64,
+                },
+            },
+            ParamSpec {
+                name: "setpoints",
+                kind: ParamKind::Rows {
+                    columns: &[
+                        ("tag", ColumnKind::Text),
+                        ("limit", ColumnKind::Text),
+                        ("value", ColumnKind::Number),
+                        ("delay_s", ColumnKind::Number),
+                        ("trip", ColumnKind::Bool),
+                    ],
+                    max_rows: 256,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.plc_barrier_loop",
+        makes: "A check of a 2-wire transmitter behind a zener barrier: voltage left and the entity figures you enter (a calculation aid, no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "tag",
+                kind: ParamKind::Text {
+                    max_len: 40,
+                    default: "",
+                },
+            },
+            ParamSpec {
+                name: "barrier",
+                kind: ParamKind::Choice {
+                    values: &["z787f", "z787h"],
+                    default: "z787f",
+                },
+            },
+            ParamSpec {
+                name: "supply_v",
+                kind: ParamKind::Number {
+                    min: 12.0,
+                    max: 30.0,
+                    default: 24.0,
+                },
+            },
+            ParamSpec {
+                name: "tolerance_pct",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 30.0,
+                    default: 5.0,
+                },
+            },
+            ParamSpec {
+                name: "loop_max_ma",
+                kind: ParamKind::Number {
+                    min: 3.8,
+                    max: 25.0,
+                    default: 22.0,
+                },
+            },
+            ParamSpec {
+                name: "tx_min_v",
+                kind: ParamKind::Number {
+                    min: 5.0,
+                    max: 30.0,
+                    default: 12.0,
+                },
+            },
+            ParamSpec {
+                name: "length_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 5000.0,
+                    default: 100.0,
+                },
+            },
+            ParamSpec {
+                name: "mm2",
+                kind: ParamKind::Number {
+                    min: 0.5,
+                    max: 2.5,
+                    default: 0.75,
+                },
+            },
+            ParamSpec {
+                name: "card_ohm",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 500.0,
+                    default: 67.0,
+                },
+            },
+            ParamSpec {
+                name: "cable_pf_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 1000.0,
+                    default: 200.0,
+                },
+            },
+            ParamSpec {
+                name: "cable_uh_m",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 10.0,
+                    default: 1.0,
+                },
+            },
+            ParamSpec {
+                name: "co_nf",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 100000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "lo_uh",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 100000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "ui_v",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 100.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "ii_ma",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 2000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "pi_mw",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 10000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "ci_nf",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 10000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "li_uh",
+                kind: ParamKind::Number {
+                    min: 0.0,
+                    max: 10000.0,
+                    default: 0.0,
+                },
+            },
+        ],
+    },
+    GeneratorSpec {
+        id: "generate.plc_loops",
+        makes: "Opens the list of the project's instrument loops, to read and edit them (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[],
+    },
+    GeneratorSpec {
+        id: "generate.plc_injector",
+        makes: "Opens a window that injects a current or voltage into a loop and shows the raw value, the program value and the state (no new project)",
+        opens_project: false,
+        into_site: false,
+        params: &[
+            ParamSpec {
+                name: "tag",
+                kind: ParamKind::Text {
+                    max_len: 40,
+                    default: "",
+                },
+            },
+            ParamSpec {
+                name: "signal",
+                kind: ParamKind::Choice {
+                    values: &["ma", "v"],
+                    default: "ma",
+                },
+            },
+            ParamSpec {
+                name: "card",
+                kind: ParamKind::Choice {
+                    values: &["generic", "siemens_ai8_hf", "siemens_ai8_rtd_tc"],
+                    default: "generic",
+                },
+            },
+            ParamSpec {
+                name: "low",
+                kind: ParamKind::Number {
+                    min: -100000.0,
+                    max: 100000.0,
+                    default: 0.0,
+                },
+            },
+            ParamSpec {
+                name: "high",
+                kind: ParamKind::Number {
+                    min: -100000.0,
+                    max: 100000.0,
+                    default: 100.0,
+                },
+            },
+            ParamSpec {
+                name: "unit",
+                kind: ParamKind::Text {
+                    max_len: 12,
+                    default: "%",
+                },
+            },
+            ParamSpec {
+                name: "alarm_low",
+                kind: ParamKind::Text {
+                    max_len: 16,
+                    default: "",
+                },
+            },
+            ParamSpec {
+                name: "alarm_high",
+                kind: ParamKind::Text {
+                    max_len: 16,
+                    default: "",
                 },
             },
         ],

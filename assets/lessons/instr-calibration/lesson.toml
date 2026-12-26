@@ -1,0 +1,110 @@
+# Instrumentation, lesson 2: five-point calibration.
+# Claims: crates/novo-app/src/app/lesson/claims_instruments_tests.rs
+format = 1
+id = "instr-calibration"
+version = 1
+status = "ready"
+title = "Calibrate a pressure transmitter"
+title_nl = "Een drukzender kalibreren"
+summary = "Work the limits of a five-point check, read a zero shift and hysteresis, and decide what can be adjusted."
+summary_nl = "Reken de grenzen van een vijfpuntscontrole uit, lees een nulpuntverschuiving en hysterese af en bepaal wat je kunt bijstellen."
+track = "terminals"
+paths = [{ id = "plc-analog-fieldbus", order = 90 }]
+order = 72
+level = "advanced"
+minutes = 10
+topics = ["plc", "analog", "instrumentation", "alu-305"]
+needs = ["instr-scaling"]
+next = ["instr-hart-barrier"]
+project = "@example:plc-cabinet"
+page = "Analog inputs"
+drawing = false
+
+[[step]]
+id = "intro"
+title = "Five points, up and down"
+title_nl = "Vijf punten, op en neer"
+text = """
+To check **-B6** you apply a known pressure at 0, 25, 50, 75 and 100 % of 0 to 10 bar, going up and then coming down, and note the current. The tolerance here is 0.5 % of the span: a planning figure, take yours from the plant.
+"""
+text_nl = """
+Om **-B6** te controleren zet je een bekende druk op 0, 25, 50, 75 en 100 % van 0 tot 10 bar, eerst omhoog en dan omlaag, en noteer je de stroom. De tolerantie is hier 0,5 % van het bereik: een planningsgetal, neem dat van je eigen installatie.
+"""
+point = { at = { device = "-B6" } }
+
+[[step]]
+id = "limits"
+title = "The limits at 50 %"
+title_nl = "De grenzen bij 50 %"
+text = """
+0.5 % of the 16 mA span is 0.08 mA. At 5 bar you expect 12 mA. Which limits pass?
+"""
+text_nl = """
+0,5 % van de 16 mA is 0,08 mA. Bij 5 bar verwacht je 12 mA. Welke grenzen zijn goed?
+"""
+how = ["Pick the answer."]
+how_nl = ["Kies het antwoord."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["11.92 to 12.08 mA", "11.50 to 12.50 mA", "11.99 to 12.01 mA", "11.00 to 13.00 mA"]
+options_nl = ["11,92 tot 12,08 mA", "11,50 tot 12,50 mA", "11,99 tot 12,01 mA", "11,00 tot 13,00 mA"]
+answer = 0
+why = "12 mA plus and minus 0.08 mA: 11.92 to 12.08 mA."
+why_nl = "12 mA plus en min 0,08 mA: 11,92 tot 12,08 mA."
+
+[[step]]
+id = "zero"
+title = "Every point reads high"
+title_nl = "Elk punt leest te hoog"
+text = """
+All ten readings are 0.16 mA above the expected current. What is wrong, and what do you adjust?
+"""
+text_nl = """
+Alle tien metingen liggen 0,16 mA boven de verwachte stroom. Wat is er mis en wat stel je bij?
+"""
+how = ["Pick the answer."]
+how_nl = ["Kies het antwoord."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["The span: adjust the span", "The zero: adjust the zero", "The sensor: replace it", "Nothing: it is within limits"]
+options_nl = ["Het bereik: stel het bereik bij", "Het nulpunt: stel het nulpunt bij", "De sensor: vervang hem", "Niets: het is binnen de grens"]
+answer = 1
+why = "0.16 mA is 1 % of span, twice the tolerance, and the same at every point. That is a zero error."
+why_nl = "0,16 mA is 1 % van het bereik, twee keer de tolerantie, en overal gelijk. Dat is een nulpuntfout."
+
+[[step]]
+id = "hysteresis"
+title = "Up and down differ"
+title_nl = "Op en neer verschillen"
+text = """
+At 50 % you read 12.10 mA going up and 11.90 mA coming down. What can zero and span adjustment do?
+"""
+text_nl = """
+Bij 50 % lees je 12,10 mA omhoog en 11,90 mA omlaag. Wat kan bijstellen van nulpunt en bereik?
+"""
+how = ["Pick the answer."]
+how_nl = ["Kies het antwoord."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["Remove it fully", "Halve it with the zero screw", "Nothing: it is hysteresis", "Move it down to 25 %"]
+options_nl = ["Helemaal weghalen", "Halveren met het nulpunt", "Niets: het is hysterese", "Omlaag naar 25 % verplaatsen"]
+answer = 2
+why = "The difference between the directions is 1.25 % of span. Zero and span move both readings together, so the gap stays."
+why_nl = "Het verschil tussen de richtingen is 1,25 % van het bereik. Nulpunt en bereik verschuiven beide metingen samen, dus het verschil blijft."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can write the limits for a five-point check, tell a zero error from hysteresis and know that adjustment does not cure everything. The PLC kit's calibration check works this for you and prints a blank sheet per instrument. It claims no calibration standard. Next: HART and zener barriers.
+"""
+text_nl = """
+Je kunt de grenzen van een vijfpuntscontrole opschrijven, een nulpuntfout van hysterese onderscheiden en weet dat bijstellen niet alles oplost. De kalibratiecontrole van de PLC-kit rekent dit uit en drukt een leeg blad per instrument af. Een kalibratienorm claimt hij niet. Hierna: HART en zenerbarrières.
+"""

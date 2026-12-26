@@ -1,0 +1,132 @@
+# Instrumentation, lesson 3: HART and a zener barrier. HART limits from the SITRANS P320 data sheet, barrier from Pepperl+Fuchs Z787.F.
+# Claims: crates/novo-app/src/app/lesson/claims_instruments_tests.rs
+format = 1
+id = "instr-hart-barrier"
+version = 1
+status = "ready"
+title = "HART and a zener barrier in one loop"
+title_nl = "HART en een zenerbarrière in één lus"
+summary = "See why HART needs resistance in the loop, what a resistor costs the transmitter, and what a barrier takes from the voltage."
+summary_nl = "Zie waarom HART weerstand in de lus nodig heeft, wat een weerstand de zender kost en wat een barrière van de spanning afneemt."
+track = "terminals"
+paths = [{ id = "plc-analog-fieldbus", order = 100 }]
+order = 73
+level = "advanced"
+minutes = 12
+topics = ["plc", "analog", "instrumentation", "alu-305"]
+needs = ["instr-calibration"]
+next = ["instr-setpoints"]
+project = "@example:plc-cabinet"
+page = "Analog inputs"
+drawing = false
+
+[[step]]
+id = "intro"
+title = "One loop, two extra needs"
+title_nl = "Eén lus, twee extra eisen"
+text = """
+A HART transmitter talks over the same 4 to 20 mA loop. The Siemens SITRANS P320 data sheet asks for 230 to 1100 Ω of loop resistance for it. In a hazardous area a zener barrier sits in the loop as well.
+"""
+text_nl = """
+Een HART-zender praat over dezelfde 4-20 mA-lus. Het gegevensblad van de Siemens SITRANS P320 vraagt daarvoor 230 tot 1100 Ω lusweerstand. In een explosiegevaarlijke ruimte zit er ook een zenerbarrière in de lus.
+"""
+point = { at = { device = "-B6" } }
+
+[[step]]
+id = "missing"
+title = "The card input is 67 Ω"
+title_nl = "De kaartingang is 67 Ω"
+text = """
+A Siemens AI 8xU/I HF input is 67 Ω and the cable adds a few ohms. HART does not work. What is the usual fix?
+"""
+text_nl = """
+Een Siemens AI 8xU/I HF-ingang is 67 Ω en de kabel voegt een paar ohm toe. HART werkt niet. Wat is de gebruikelijke oplossing?
+"""
+how = ["Pick the answer."]
+how_nl = ["Kies het antwoord."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["A 250 Ω resistor in the loop", "A thicker cable for the whole loop", "A higher card range", "A 10 µF capacitor"]
+options_nl = ["Een weerstand van 250 Ω in de lus", "Een dikkere kabel voor de hele lus", "Een groter kaartbereik", "Een condensator van 10 µF"]
+answer = 0
+why = "The HART signal needs a resistance to show up across. About 70 Ω plus 250 Ω is above 230 Ω."
+why_nl = "Het HART-signaal heeft een weerstand nodig om over te verschijnen. Ongeveer 70 Ω plus 250 Ω ligt boven 230 Ω."
+
+[[step]]
+id = "cost"
+title = "What the resistor costs"
+title_nl = "Wat de weerstand kost"
+text = """
+At the transmitter's fault-high current of 22 mA, how many volts does the 250 Ω resistor take away from the transmitter?
+"""
+text_nl = """
+Bij de storingsstroom van 22 mA: hoeveel volt neemt de weerstand van 250 Ω van de zender af?
+"""
+how = ["Pick the answer."]
+how_nl = ["Kies het antwoord."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["0.55 V", "2.2 V", "5.5 V", "11 V"]
+options_nl = ["0,55 V", "2,2 V", "5,5 V", "11 V"]
+answer = 2
+why = "0.022 A x 250 Ω = 5.5 V. Check the transmitter's lowest voltage again after adding it."
+why_nl = "0,022 A x 250 Ω = 5,5 V. Controleer daarna de laagste spanning van de zender opnieuw."
+
+[[step]]
+id = "barrier"
+title = "Behind a barrier"
+title_nl = "Achter een barrière"
+text = """
+Now a Pepperl+Fuchs Z787.F barrier (341 Ω at most) with a 67 Ω card and 100 m of 0.75 mm² cable (about 5 Ω). The supply is 22.8 V and the return channel costs about 0.9 V (estimate). At 22 mA, what is left at the transmitter?
+"""
+text_nl = """
+Nu een Pepperl+Fuchs Z787.F-barrière (hoogstens 341 Ω) met een kaart van 67 Ω en 100 m kabel van 0,75 mm² (ongeveer 5 Ω). De voeding is 22,8 V en het retourkanaal kost ongeveer 0,9 V (schatting). Wat blijft bij 22 mA over bij de zender?
+"""
+how = ["Pick the answer."]
+how_nl = ["Kies het antwoord."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["About 20.4 V", "About 16.9 V", "About 12.8 V", "About 7.5 V"]
+options_nl = ["Ongeveer 20,4 V", "Ongeveer 16,9 V", "Ongeveer 12,8 V", "Ongeveer 7,5 V"]
+answer = 2
+why = "0.022 A x 413 Ω = 9.1 V, and 22.8 - 0.9 - 9.1 = 12.8 V. A transmitter that needs 12 V only just works."
+why_nl = "0,022 A x 413 Ω = 9,1 V, en 22,8 - 0,9 - 9,1 = 12,8 V. Een zender die 12 V nodig heeft werkt maar net."
+
+[[step]]
+id = "entity"
+title = "The other half of the check"
+title_nl = "De andere helft van de controle"
+text = """
+The voltage is only half. The certificates give the barrier's output figures and the transmitter's limits. The barrier's Uo is 28 V. The transmitter's certificate says Ui = 30 V. Is that pair all right?
+"""
+text_nl = """
+De spanning is maar de helft. De certificaten geven de uitgangswaarden van de barrière en de grenzen van de zender. De Uo van de barrière is 28 V. Het certificaat van de zender zegt Ui = 30 V. Is dat paar goed?
+"""
+how = ["Pick the answer."]
+how_nl = ["Kies het antwoord."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["Yes: Uo may not exceed Ui", "No: Uo must be above Ui", "It does not matter for this loop", "Only with HART"]
+options_nl = ["Ja: Uo mag Ui niet overschrijden", "Nee: Uo moet boven Ui liggen", "Het maakt voor deze lus helemaal niet uit", "Alleen met HART"]
+answer = 0
+why = "The source may not give more than the device may take: Uo 28 V is below Ui 30 V. Current, power, capacitance and inductance are compared the same way, and much else is not covered by these figures."
+why_nl = "De bron mag niet meer geven dan het apparaat mag krijgen: Uo 28 V ligt onder Ui 30 V. Stroom, vermogen, capaciteit en zelfinductie vergelijk je op dezelfde manier, en veel meer valt niet onder deze getallen."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can see whether a loop has enough resistance for HART, what a resistor or barrier takes from the voltage, and which figures of barrier and transmitter are compared. The PLC kit's loop check for barriers reports what it does not check; a competent person assesses an intrinsically safe circuit.
+"""
+text_nl = """
+Je kunt zien of een lus genoeg weerstand voor HART heeft, wat een weerstand of barrière van de spanning afneemt en welke waarden van barrière en zender je vergelijkt. De barrièrecontrole van de PLC-kit meldt wat hij niet controleert; een deskundige beoordeelt een intrinsiek veilige kring.
+"""

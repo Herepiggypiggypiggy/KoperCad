@@ -6,12 +6,45 @@
 //! estimate the user can change. Copper is flexible conductor (planning resistances per
 //! km at 20 C), corrected for temperature.
 
+mod barrier;
+mod calibration;
 mod draw;
+mod hart;
+mod index;
+mod inject;
 mod instruments;
+mod iolink;
+mod junction;
+mod loopcheck;
+mod output;
+mod scaling;
+mod setpoints;
+mod supply;
 mod temperature;
 
+pub use barrier::{
+    Barrier, BarrierLoop, BarrierResult, CABLE_PF_PER_M, CABLE_UH_PER_M, DIODE_RETURN_V, Entity,
+    Z787F_SOURCE, Z787H_SOURCE,
+};
+pub use calibration::{Assessment, Calibration, Expected, POINTS, Reading, Row};
 pub use draw::{AnalogProject, TextPage};
-pub use instruments::{Instrument, InstrumentList, Measured};
+pub use hart::{HART_MAX_OHM, HART_MIN_OHM, HART_RESISTOR_OHM, HART_SOURCE};
+pub use index::{
+    Finding, INDEX_KEY, IndexBox, IndexEntry, IndexSetpoint, IndexSignal, InstrumentIndex,
+};
+pub use inject::{InjectLoop, Injection};
+pub use instruments::{Instrument, InstrumentList, Measured, ranges_from_csv};
+pub use iolink::{IOLINK_MIN_V, IOLINK_SOURCE, IoLinkPort, PortResult, check_ports, ports_report};
+pub use junction::{
+    Allocation, CableFill, FieldDevice, FieldSignal, JunctionBox, JunctionPlan, JunctionResult,
+};
+pub use loopcheck::{CheckSheet, CheckStep, check_sheets, sheet_pages, sheets_report};
+pub use output::{
+    OnStop, OutputCard, Position, Valve, ValveRow, valve_pages, valve_rows, valves_report,
+};
+pub use scaling::{Chain, Point, Scaling, chain, counts, signal_at};
+pub use setpoints::{Limit, Setpoint, SetpointList, SetpointRange, SetpointRow};
+pub use supply::{BRANCH_A, LoopSupply};
 pub use temperature::{Rtd, Tc, TcReference};
 
 use crate::lineup::LineupError;

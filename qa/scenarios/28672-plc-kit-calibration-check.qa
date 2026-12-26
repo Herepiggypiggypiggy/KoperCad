@@ -1,0 +1,19 @@
+@title PLC kit calibration check: the five expected points and their limits are reported without a project
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-0.4.0.kcaddon
+key ctrl+k
+wait 6
+text Calibration check
+wait 8
+key Enter
+wait 10
+expect "Allowed error"
+shot wizard
+click_text "Judge the readings"
+wait 20
+expect "expect 12.000 mA"
+shot report

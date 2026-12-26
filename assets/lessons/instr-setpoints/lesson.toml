@@ -1,0 +1,110 @@
+# Instrumentation, lesson 4: setpoints.
+# Claims: crates/novo-app/src/app/lesson/claims_instruments_tests.rs
+format = 1
+id = "instr-setpoints"
+version = 1
+status = "ready"
+title = "Alarm setpoints and the broken wire"
+title_nl = "Alarmgrenzen en de draadbreuk"
+summary = "Set a high and a low alarm on a pressure, give them hysteresis and see which one a broken wire cannot raise."
+summary_nl = "Stel een hoog en een laag alarm op een druk in, geef ze hysterese en zie welk alarm een draadbreuk niet kan geven."
+track = "terminals"
+paths = [{ id = "plc-analog-fieldbus", order = 110 }]
+order = 74
+level = "advanced"
+minutes = 10
+topics = ["plc", "analog", "instrumentation", "alu-305"]
+needs = ["instr-scaling"]
+next = ["instr-valve-fail"]
+project = "@example:plc-cabinet"
+page = "Analog inputs"
+drawing = false
+
+[[step]]
+id = "intro"
+title = "A number the program watches"
+title_nl = "Een getal dat het programma bewaakt"
+text = """
+The pressure from **-B6** runs from 0 to 10 bar. An alarm setpoint is a value the program compares the reading with. It needs a value, a hysteresis and often a delay.
+"""
+text_nl = """
+De druk van **-B6** loopt van 0 tot 10 bar. Een alarmgrens is een waarde waarmee het programma de meting vergelijkt. Er hoort een waarde, een hysterese en vaak een vertraging bij.
+"""
+point = { at = { device = "-B6" } }
+
+[[step]]
+id = "raw"
+title = "The setpoint as a raw value"
+title_nl = "De grens als ruwe waarde"
+text = """
+The high alarm is 7.5 bar. A program that compares raw values needs which number?
+"""
+text_nl = """
+Het hoog alarm is 7,5 bar. Welk getal heeft een programma nodig dat ruwe waarden vergelijkt?
+"""
+how = ["Pick the answer."]
+how_nl = ["Kies het antwoord."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["7500", "13824", "20736", "27648"]
+options_nl = ["7500", "13824", "20736", "27648"]
+answer = 2
+why = "7.5 of 10 bar is three quarters of 27648: 20736."
+why_nl = "7,5 van 10 bar is driekwart van 27648: 20736."
+
+[[step]]
+id = "hysteresis"
+title = "Coming back down"
+title_nl = "Weer omlaag"
+text = """
+The high alarm is 7.5 bar with 0.1 bar hysteresis. The pressure rose to 7.6 bar and now reads 7.45 bar. The alarm is:
+"""
+text_nl = """
+Het hoog alarm is 7,5 bar met 0,1 bar hysterese. De druk ging naar 7,6 bar en staat nu op 7,45 bar. Het alarm is:
+"""
+how = ["Pick the answer."]
+how_nl = ["Kies het antwoord."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["Still on", "Off", "Latched until reset by hand", "A wire break"]
+options_nl = ["Nog aan", "Uit", "Vergrendeld tot een reset", "Een draadbreuk"]
+answer = 0
+why = "It clears at 7.4 bar, one hysteresis below the setpoint. At 7.45 bar it stays on and does not chatter."
+why_nl = "Het gaat uit bij 7,4 bar, een hysterese onder de grens. Bij 7,45 bar blijft het aan en klappert het niet."
+
+[[step]]
+id = "broken"
+title = "The wire breaks"
+title_nl = "De draad breekt"
+text = """
+The wire of **-B6** breaks and the card reports underflow. Which of the two alarms, low at 2 bar or high at 7.5 bar, does a program that only compares values raise?
+"""
+text_nl = """
+De draad van **-B6** breekt en de kaart meldt onderschrijding. Welk van de twee alarmen, laag bij 2 bar of hoog bij 7,5 bar, geeft een programma dat alleen waarden vergelijkt?
+"""
+how = ["Pick the answer."]
+how_nl = ["Kies het antwoord."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["The high alarm", "The low alarm", "Both", "Neither, whatever the program does"]
+options_nl = ["Het hoog alarm", "Het laag alarm", "Allebei", "Geen, wat het programma ook doet"]
+answer = 1
+why = "Underflow is far below the range, so the low alarm fires and the high alarm stays silent. A high alarm needs a separate wire break check."
+why_nl = "Onderschrijding ligt ver onder het bereik, dus het laag alarm gaat af en het hoog alarm blijft stil. Een hoog alarm heeft een aparte draadbreukcontrole nodig."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can turn a setpoint into a raw value, choose where it clears and see which alarms a broken wire hides. The PLC kit's alarm and trip list checks this for every setpoint. A trip in a standard PLC program is not a safety function.
+"""
+text_nl = """
+Je kunt een grens in een ruwe waarde omzetten, kiezen waar hij weer uitgaat en zien welke alarmen een draadbreuk verbergt. De alarm- en triplijst van de PLC-kit controleert dit per grens. Een trip in een gewoon PLC-programma is geen veiligheidsfunctie.
+"""
