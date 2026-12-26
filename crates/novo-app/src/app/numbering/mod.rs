@@ -216,19 +216,27 @@ impl NovoApp {
         };
         let mut open = true;
         let mut done = false;
+        let mut cancel = false;
         super::panel::dialog(ctx, "Set wire number", [320.0, 130.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 ui.label("Number for the selected wire's net (empty clears it):");
                 let edit = ui.add(egui::TextEdit::singleline(&mut text).desired_width(200.0));
-                if !edit.has_focus() && !done {
+                // Read the keys before asking for focus again: a request in the same frame hides
+                // that the field was just left, so Enter and Escape would do nothing.
+                let left = edit.lost_focus();
+                let enter = left && ui.input(|i| i.key_pressed(egui::Key::Enter));
+                cancel = left && ui.input(|i| i.key_pressed(egui::Key::Escape));
+                if !edit.has_focus() && !left && ui.memory(|m| m.focused().is_none()) {
                     edit.request_focus();
                 }
-                let enter = edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                 ui.horizontal(|ui| {
                     done = ui.button("Set").clicked() || enter;
                 });
             });
+        if cancel {
+            return;
+        }
         if done {
             self.learn_command("wires.set_number");
             self.set_wire_number(Some(&text));
