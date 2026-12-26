@@ -141,9 +141,12 @@ VAR
     wait    : TON;
     pulse   : TP;
     done    : F_TRIG;
+    started : R_TRIG;
 END_VAR
 
-run := (start OR run) AND stop_ok;
+(* Only a new press of Start runs the belt, never a button already held. *)
+started(CLK := start);
+run := (started.Q OR run) AND stop_ok;
 belt := run;
 long_seen(IN := eye AND run, PT := T#600ms);
 trig(CLK := long_seen.Q);
@@ -737,6 +740,26 @@ mod tests {
     fn every_demo_program_parses() {
         for kind in DemoKind::ALL {
             CoSim::new(kind).unwrap_or_else(|e| panic!("{}: {e}", kind.title()));
+        }
+    }
+
+    #[test]
+    fn a_held_start_does_not_run_a_stopped_belt_again() {
+        for kind in [DemoKind::SortingConveyor, DemoKind::BottleFiller] {
+            let belt = |sim: &CoSim| sim.outputs().bool_at("%QX0.0");
+            let mut sim = CoSim::new(kind).unwrap();
+            sim.set_operator("%IX0.1", true);
+            sim.advance(0.2);
+            assert!(belt(&sim), "{kind:?}: a press of Start runs");
+            sim.set_operator("%IX0.2", false);
+            sim.advance(0.2);
+            sim.set_operator("%IX0.2", true);
+            sim.advance(0.5);
+            assert!(!belt(&sim), "{kind:?}: the held Start ran it again");
+            sim.set_operator("%IX0.1", false);
+            sim.advance(0.1);
+            press(&mut sim, "%IX0.1", 0.2);
+            assert!(belt(&sim), "{kind:?}: a new press runs");
         }
     }
 

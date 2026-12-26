@@ -270,9 +270,6 @@ pub fn place(
 /// be lifted onto it.
 const FEED_REACH_MM: f64 = 6.0;
 
-/// How near (mm) a wire must be to the drop for the feed's pin to be put on it.
-const FEED_ON_WIRE_MM: f64 = 2.0;
-
 /// A potential feed dropped on (or beside) a free pin of a device is moved so its own pin lands
 /// exactly on that pin, and the two connect. Dropped "on" the pin the way a learner reads
 /// "just above the pin", the feed used to sit on the device with its pin inside it: it looked
@@ -319,7 +316,7 @@ pub fn feed_onto_pin(
         }
     }
     let Some((_, q, pin_dir)) = best else {
-        return feed_onto_wire(project, page, c.at, placement);
+        return feed_onto_wire(project, page, c, placement);
     };
     // The feed's wire leaves it the same way as the wire leaves the pin: its arrow would lie on
     // the device (under a coil, L8-08). Unless the user turned it, it goes on the other side.
@@ -348,42 +345,49 @@ pub fn feed_onto_pin(
     }
 }
 
-/// A feed dropped on a wire (PW-A-036): its pin is moved onto the wire where it was dropped, so
-/// the two connect instead of the feed lying over the wire with its pin below.
+/// With no free pin in reach: a feed clicked on (or beside) a wire that runs across its own
+/// connection direction is moved so its pin lies on that wire, and placing it then taps the
+/// wire. Left at the click, the pin hung 8 mm past the wire: the feed looked connected and was
+/// not (PW-A-036). A wire along the connection direction needs no move.
 fn feed_onto_wire(
     project: &Project,
     page: PageId,
-    at: [f64; 2],
+    c: &novo_symbols::Connection,
     placement: Placement,
 ) -> Placement {
-    let drop = placement.origin;
+    let own = placement.apply(Point::new(c.at[0], c.at[1]));
+    let axis = placement.apply_direction(direction(c.dir)).vector();
+    let at = placement.origin;
     let mut best: Option<(f64, Point)> = None;
     for &w in &project.page_contents(page).wires {
-        let Some(wire) = project.wire(w) else {
+        let Some(points) = wire_points(project, w) else {
             continue;
         };
-        for pair in wire.route.windows(2) {
-            let (a, b) = (pair[0], pair[1]);
+        for seg in points.windows(2) {
+            let (a, b) = (seg[0], seg[1]);
             let (dx, dy) = (b.x - a.x, b.y - a.y);
-            let len2 = dx * dx + dy * dy;
-            if len2 <= 0.0 {
+            if (dx * axis.x + dy * axis.y).abs() > EPS || dx.hypot(dy) < EPS {
                 continue;
             }
-            let t = (((drop.x - a.x) * dx + (drop.y - a.y) * dy) / len2).clamp(0.0, 1.0);
-            let q = Point::new(a.x + t * dx, a.y + t * dy);
-            let d = (q.x - drop.x).hypot(q.y - drop.y);
-            // Only where the feed was dropped on the wire itself.
-            if d <= FEED_ON_WIRE_MM && best.is_none_or(|(b, _)| d < b) {
-                best = Some((d, q));
+            // The point of the segment beside the feed's pin, and how far the click is from it.
+            let t =
+                (((own.x - a.x) * dx + (own.y - a.y) * dy) / (dx * dx + dy * dy)).clamp(0.0, 1.0);
+            let foot = Point::new(a.x + t * dx, a.y + t * dy);
+            // Already on a wire: leave the feed where it was put.
+            if foot.approx_eq(own, 1e-3) {
+                return placement;
+            }
+            let d = (foot.x - at.x).hypot(foot.y - at.y);
+            if d <= FEED_REACH_MM && best.is_none_or(|(b, _)| d < b) {
+                best = Some((d, foot));
             }
         }
     }
-    let Some((_, q)) = best else {
+    let Some((_, foot)) = best else {
         return placement;
     };
-    let own = placement.apply(Point::new(at[0], at[1]));
     Placement {
-        origin: Point::new(drop.x + q.x - own.x, drop.y + q.y - own.y),
+        origin: Point::new(at.x + foot.x - own.x, at.y + foot.y - own.y),
         ..placement
     }
 }

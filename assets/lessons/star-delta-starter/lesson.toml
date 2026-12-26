@@ -143,8 +143,8 @@ id = "limits"
 title = "What this drawing leaves out"
 title_nl = "Wat deze tekening weglaat"
 text = """
-The star time (8 s) is a parameter of the macro, not a calculated value. A real design sets it so the motor is near full speed at the changeover, and checks the changeover current peak. The cable and fuse sizes need the calculations window, not this lesson.
+The star time (8 s) is a parameter of the macro, not a calculated value. A real design sets it so the motor is near full speed at the changeover, and checks the changeover current peak. The cable and fuse sizes need the Calculations pane, not this lesson.
 """
 text_nl = """
-De tijd in ster (8 s) is een parameter van de macro, geen berekende waarde. Een echt ontwerp stelt hem zo in dat de motor bij het omschakelen bijna op toeren is en controleert de stroompiek bij het omschakelen. Voor kabel- en zekeringmaten heb je het berekeningsvenster nodig, niet deze les.
+De tijd in ster (8 s) is een parameter van de macro, geen berekende waarde. Een echt ontwerp stelt hem zo in dat de motor bij het omschakelen bijna op toeren is en controleert de stroompiek bij het omschakelen. Voor kabel- en zekeringmaten heb je het berekeningenpaneel nodig, niet deze les.
 """
