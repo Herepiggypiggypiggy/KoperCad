@@ -905,39 +905,46 @@ impl NovoApp {
         ui.scope(|ui| {
             ui.spacing_mut().item_spacing.x = 0.0;
             ui.horizontal_wrapped(|ui| {
-                for span in &spans {
+                for (span, tail) in &glue_punctuation(&spans) {
                     match span {
                         Span::Text(t) => {
                             ui.label(t);
                         }
                         Span::Bold(t) => {
-                            ui.label(egui::RichText::new(t).strong());
+                            ui.label(egui::RichText::new(format!("{t}{tail}")).strong());
                         }
                         Span::Code(t) => {
-                            ui.label(egui::RichText::new(t).monospace());
+                            let code = egui::RichText::new(t).monospace();
+                            piece(ui, code, tail, None);
                         }
                         Span::Key(command) => {
                             let key = self.learn_key_text(command);
                             // One piece: a key never breaks across two lines (walk F9-5), and
                             // the non-breaking spaces keep its box in front of the text.
-                            ui.add(
-                                egui::Label::new(
-                                    egui::RichText::new(format!("\u{a0}{key}\u{a0}"))
-                                        .monospace()
-                                        .color(crate::theme::ui_palette().accent_hover)
-                                        .background_color(crate::theme::ui_palette().accent_wash),
-                                )
-                                .wrap_mode(egui::TextWrapMode::Extend),
-                            );
+                            let key = egui::RichText::new(format!("\u{a0}{key}\u{a0}"))
+                                .monospace()
+                                .color(crate::theme::ui_palette().accent_hover)
+                                .background_color(crate::theme::ui_palette().accent_wash);
+                            piece(ui, key, tail, Some(egui::TextWrapMode::Extend));
                         }
                         Span::Ui(id) => {
                             let name = crate::app::learn::labels::any_anchor_label(id)
                                 .or_else(|| self.learn.labels.get(id).cloned())
                                 .unwrap_or_else(|| id.rsplit('.').next().unwrap_or(id).to_owned());
-                            ui.add(
-                                egui::Label::new(egui::RichText::new(name).strong())
-                                    .wrap_mode(egui::TextWrapMode::Extend),
-                            );
+                            // A name longer than the card's line wraps, or it is
+                            // cut off at the edge (walk FW-4).
+                            let font = egui::TextStyle::Body.resolve(ui.style());
+                            let width = ui
+                                .painter()
+                                .layout_no_wrap(format!("{name}{tail}"), font, egui::Color32::WHITE)
+                                .size()
+                                .x;
+                            let wrap = if width > ui.max_rect().width() {
+                                egui::TextWrapMode::Wrap
+                            } else {
+                                egui::TextWrapMode::Extend
+                            };
+                            piece(ui, egui::RichText::new(name).strong(), tail, Some(wrap));
                         }
                         Span::Tip(term) => {
                             let tip = self
@@ -1329,6 +1336,70 @@ impl NovoApp {
 /// Whether a click the check waits for is on a control that is greyed out now:
 /// it cannot be clicked, so the card says why the step does not move.
 /// Back, Show me how and Next, with Skip below them while the step has not ticked.
+/// Each span with the punctuation that follows it, which is taken off the next text. A full
+/// stop drawn as its own piece could start a line of its own (walk FW-3, FW-9).
+fn glue_punctuation(spans: &[Span]) -> Vec<(Span, String)> {
+    let mut out: Vec<(Span, String)> = Vec::with_capacity(spans.len());
+    for span in spans {
+        if let Span::Text(text) = span
+            && let Some((before, tail)) = out.last_mut()
+            && matches!(
+                before,
+                Span::Bold(_) | Span::Code(_) | Span::Key(_) | Span::Ui(_)
+            )
+        {
+            let cut = text.find(|c| !".,;:!?)".contains(c)).unwrap_or(text.len());
+            if cut > 0 {
+                tail.push_str(&text[..cut]);
+                if cut < text.len() {
+                    out.push((Span::Text(text[cut..].to_owned()), String::new()));
+                }
+                continue;
+            }
+        }
+        out.push((span.clone(), String::new()));
+    }
+    out
+}
+
+/// One styled name with its trailing punctuation in the plain style, as one piece.
+fn piece(ui: &mut egui::Ui, name: egui::RichText, tail: &str, wrap: Option<egui::TextWrapMode>) {
+    let mut job = egui::text::LayoutJob::default();
+    name.append_to(
+        &mut job,
+        ui.style(),
+        egui::FontSelection::Default,
+        egui::Align::Center,
+    );
+    if !tail.is_empty() {
+        egui::RichText::new(tail).append_to(
+            &mut job,
+            ui.style(),
+            egui::FontSelection::Default,
+            egui::Align::Center,
+        );
+    }
+    let mut label = egui::Label::new(job);
+    if let Some(wrap) = wrap {
+        label = label.wrap_mode(wrap);
+    }
+    ui.add(label);
+}
+
+#[cfg(test)]
+mod glue_tests {
+    use super::*;
+
+    #[test]
+    fn a_full_stop_stays_with_the_name_before_it() {
+        let spans = parse_markup("Choose {ui:cmd.view.3d_wire_runs}. Then **go**, now.").unwrap();
+        let glued = glue_punctuation(&spans);
+        assert_eq!(glued[1].1, ".");
+        assert_eq!(glued[2].0, Span::Text(" Then ".into()));
+        assert_eq!(glued[3].1, ",");
+    }
+}
+
 fn nav_row(ui: &mut egui::Ui, card: &Card, action: &mut Option<CardAction>) {
     ui.horizontal(|ui| {
         if ui
