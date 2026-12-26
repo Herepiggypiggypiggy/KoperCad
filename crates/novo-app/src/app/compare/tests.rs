@@ -124,6 +124,66 @@ fn compare_draws_a_side_read_only_with_the_changes_outlined() {
         marks.iter().any(|m| m.text.starts_with("changed")),
         "the moved symbol is outlined on the drawing"
     );
+    // Laid over each other the moved breaker is there twice, once in each colour, and what did
+    // not change (the sheet) once.
+    d.app.wb.revisions.compare.as_mut().unwrap().show_overlay();
+    d.frame();
+    d.frame();
+    let win = d.app.wb.revisions.compare.as_ref().unwrap();
+    let count = win.overlay_count().unwrap();
+    assert!(count.old > 0 && count.new > 0, "{count:?}");
+    assert_eq!(count.old, count.new, "{count:?}");
+    assert!(count.same > 0, "{count:?}");
     // Drawing is read only: the project is untouched by it.
     assert!(d.app.backend.document().unwrap().project().revision() > 0);
+}
+
+/// Build 8 walk: the window of the lesson before stayed up and showed an internal id. It belongs
+/// to the project it compared.
+#[test]
+fn another_project_closes_the_compare_window() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    let a = d
+        .app
+        .backend
+        .issue_revision(None, "2026-10-15", "TV", "First")
+        .unwrap();
+    d.app.changed_outside_canvas(&a.changes);
+    d.app.run_command(&ctx, "revision.compare", None);
+    d.frame();
+    assert!(d.app.wb.revisions.compare.is_some());
+    d.app.backend.new_project("Other").unwrap();
+    d.app.document_replaced();
+    d.frame();
+    assert!(d.app.wb.revisions.compare.is_none());
+}
+
+#[test]
+fn the_filter_shows_only_the_generated_sheets_it_names() {
+    let sheet = |name: &str| novo_revisions::SheetChange {
+        page: novo_core::PageId(1),
+        report: "bom".to_owned(),
+        name: name.to_owned(),
+        kind: novo_revisions::SheetChangeKind::Changed,
+    };
+    let c = novo_revisions::Comparison {
+        from: Side::Now,
+        to: Side::Now,
+        rows: Vec::new(),
+        sheets: vec![sheet("Parts list 1"), sheet("Wire list 1")],
+        info: Vec::new(),
+    };
+    let names = |filter: &str| {
+        super::sheets_matching(&c, filter)
+            .iter()
+            .map(|s| s.name.as_str())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(names(""), ["Parts list 1", "Wire list 1"]);
+    assert_eq!(names(" WIRE "), ["Wire list 1"]);
+    assert!(names("cable").is_empty());
 }

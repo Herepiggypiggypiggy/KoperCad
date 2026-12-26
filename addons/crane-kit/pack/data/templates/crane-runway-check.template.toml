@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "crane-runway-check"
+name = "Runway end clearance"
+description = "Does a crane travel stop in front of its end stop after the limit switch (estimate)."
+verb = "Crane check"
+wizard = "check-crane-runway"
+keywords = ["crane", "runway", "limit", "end stop", "buffer", "clearance", "travel"]

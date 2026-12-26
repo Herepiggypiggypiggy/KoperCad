@@ -1,6 +1,7 @@
 @title alu-320-labels step 5: the card keeps its predict options beside Bench output (1366)
 @sizes 1366x768
 @area Learning
+@auto_next
 # AC-23 guard: the pinned card reserves its content height (`fits`, never `CUT`), so the three options up to "Start at label" are not cut by Bench output. Walk written from `kopercad-cli lesson qa alu-320-labels`. the lesson is a draft, so it is started from the Aluminium list with Show draft lessons ticked.
 open_starter_example
 wait 20

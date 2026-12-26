@@ -1,5 +1,6 @@
 @title Open finished version keeps the lesson: Back to my work returns your own drawing
 @area Learn
+@auto_next
 # Walk First parts to its last card, open the example model (the lesson stays open), then return to your own drawing.
 key ctrl+k
 wait 4

@@ -2,11 +2,10 @@
 
 Stack, in merge order (bottom first):
 
-1. PR 3598, `claude/project-thread-wkaezk-rec-1-measure` (base main): Measure view, delays. Ready for review.
-2. PR 3611, `claude/project-thread-wkaezk-rec-2-triggers` (base 1, draft): pulse, combination, current, Nth occurrence; stop or mark.
+1. PR 3598: Measure view, delays. MERGED.
+2. PR 3611, `claude/project-thread-wkaezk-rec-2-triggers` (base main): pulse, combination, current, Nth occurrence; stop or mark. In review.
 
-After 1 merges: point 2 at main and merge main into it.
-No QA evidence folders yet (scenarios 21139, 21140 and 21138 passed locally at 1366x768).
+Scenarios 21137 to 21141 pass at both sizes.
 
 Remaining, in order (each one PR, stacked on the one before):
 

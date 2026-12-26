@@ -1,0 +1,11 @@
+@title A lesson typed by its whole title starts, although the title begins like a command
+@area Learn
+key ctrl+k
+wait 4
+text "Wire List and Bill of Materials"
+wait 6
+key Enter
+wait 40
+expect "What you will have"
+check_layout
+shot 01-lesson-card

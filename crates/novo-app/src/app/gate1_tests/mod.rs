@@ -21,6 +21,8 @@ const TOL: f64 = 1.0;
 pub(super) struct Drive {
     pub(super) ctx: egui::Context,
     pub(super) app: NovoApp,
+    /// The macro folder of this drive alone; it goes away with it.
+    macros: tempfile::TempDir,
 }
 
 impl Drive {
@@ -37,9 +39,21 @@ impl Drive {
                 ..Settings::default()
             },
         );
-        let mut drive = Drive { ctx, app };
+        let macros = tempfile::tempdir().unwrap();
+        let mut drive = Drive { ctx, app, macros };
+        drive.empty_macro_library();
         drive.frame();
         drive
+    }
+
+    /// Gives the app an empty macro folder of its own: not the person's, and not one that another
+    /// test, or an earlier run with the same process number, saved a macro in.
+    pub(super) fn empty_macro_library(&mut self) {
+        self.macros = tempfile::tempdir().unwrap();
+        let library = novo_parts::MacroLibrary::new(self.macros.path(), "user");
+        self.app.wb.macro_windows.place.library = Some(library.clone());
+        self.app.wb.macro_windows.browser =
+            super::macros::browser::MacroBrowser::with_library(library);
     }
 
     pub(super) fn frame_with(&mut self, events: Vec<egui::Event>) {
@@ -335,3 +349,34 @@ mod selection;
 mod settings_parts;
 mod window_flow;
 mod wiring;
+
+impl Drive {
+    /// A plant with a safety relay starts as a person starts it: the emergency stop's reset,
+    /// then Start, each button pressed and let go.
+    pub(super) fn reset_and_start(&mut self) {
+        for code in ["-S60", "-S61"] {
+            let buttons: Vec<_> = {
+                let project = self.app.backend.document().expect("a project").project();
+                project
+                    .symbols()
+                    .filter(|s| {
+                        s.device()
+                            .and_then(|id| project.device(id))
+                            .is_some_and(|x| x.tag.to_string().ends_with(code))
+                    })
+                    .map(|s| s.id)
+                    .collect()
+            };
+            assert!(!buttons.is_empty(), "no {code}");
+            for _ in 0..2 {
+                for &button in &buttons {
+                    let closed = self.app.wb.live.poles.is_closed(button, 0);
+                    self.app.wb.live.poles.set(button, 0, !closed);
+                }
+                let project = self.app.backend.document().expect("a project").project();
+                self.app.wb.live.solved(project, 0.1);
+                self.app.wb.live.solved(project, 0.1);
+            }
+        }
+    }
+}

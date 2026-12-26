@@ -7,6 +7,7 @@
 //! showing. Help > Show hints again clears the counters.
 
 use eframe::egui;
+use novo_theme::kit::Tooltip;
 use novo_workflow::keymap::Keymap;
 
 use super::NovoApp;
@@ -42,11 +43,24 @@ pub(super) const HINTS: &[Hint] = &[
 ];
 
 /// `Label · Key`, or just the label when the command has no key.
+#[cfg(test)]
 pub(crate) fn tip_text(keymap: &Keymap, label: &str, command: &str) -> String {
     match keymap.shortcut_text(command) {
         Some(key) => format!("{label} · {key}"),
         None => label.to_owned(),
     }
+}
+
+/// The rich tooltip of a control that runs `command`: its name, the live key
+/// and, when the command's own name says more than `label`, that line.
+pub(super) fn rich(keymap: &Keymap, label: &str, command: &str) -> Tooltip {
+    let line = novo_workflow::commands::get(command)
+        .map(|c| c.label)
+        .filter(|l| !l.eq_ignore_ascii_case(label))
+        .unwrap_or_default();
+    Tooltip::new(label)
+        .key(keymap.shortcut_text(command).as_deref())
+        .line(line)
 }
 
 /// Commands whose tooltips are drawn where the keymap is out of reach (a
@@ -195,8 +209,7 @@ impl NovoApp {
         command: &str,
     ) -> egui::Response {
         self.anchor_response(anchor, &response, label);
-        let text = tip_text(&self.wb.keymap, label, command);
-        response.on_hover_text(text)
+        rich(&self.wb.keymap, label, command).show(response)
     }
 
     /// A command ran: counts a use for the hint that teaches it.
@@ -243,6 +256,11 @@ impl NovoApp {
             .schematic_ref()
             .is_some_and(|v| v.editor.tool_active())
         {
+            return;
+        }
+        // The Export or Import centre lies over the sheet: its tiles keep
+        // their room.
+        if self.wb.shell.centre.is_some() {
             return;
         }
         let palette = crate::theme::ui_palette();

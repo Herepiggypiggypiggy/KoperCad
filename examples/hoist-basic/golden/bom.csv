@@ -7,7 +7,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 5,1,Generic,ESTOP-22MM-1NC,ESTOP-22MM-1NC,"Emergency stop mushroom 22 mm, twist release, 1 NC",,"=""=HST+CAB-S0"""
 6,1,Generic,LAMP-22MM-GN-24V,LAMP-22MM-GN-24V,"Pilot light 22 mm, green, LED, 24 V",,"=""=HST+CAB-H1"""
 7,2,Generic,LIMIT-1NC-ROLLER,LIMIT-1NC-ROLLER,"Position switch, roller lever, 1 NC",,"=""=HST+FLD-B1, =HST+FLD-B2"""
-8,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 6 kA",,"=""=HST+CAB-Q10"""
+8,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 10 kA",,"=""=HST+CAB-Q10"""
 9,1,Generic,MOTOR-1.5KW-4P-BRAKE,MOTOR-1.5KW-4P-BRAKE,"Three phase induction motor 1.5 kW, 4 pole, with spring holding brake (hoist duty)",,"=""=HST+FLD-M1"""
 10,1,Generic,MPCB-2.5-4A,MPCB-2.5-4A,"Motor protection circuit breaker, 2.5 to 4 A, with trip contact",,"=""=HST+CAB-Q1"""
 11,1,Generic,PSU-24V-5A,PSU-24V-5A,"Power supply 24 V DC, 5 A, 230 V AC input, DIN rail",,"=""=HST+CAB-G1"""

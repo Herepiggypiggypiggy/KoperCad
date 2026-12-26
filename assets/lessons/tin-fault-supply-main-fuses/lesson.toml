@@ -1,0 +1,200 @@
+# TIN-211 fault scenario: the fault is planted in the live circuit (`plant`) and found with the Measure tool. Base: the motor starter example.
+format = 1
+id = "tin-fault-supply-main-fuses"
+version = 1
+status = "early"
+kind = "challenge"
+title = "Fault: the contactor clicks, the pump stays still"
+title_nl = "Fout: de contactor klikt, de pomp staat stil"
+explain = "The main circuit fuses -F1 had blown. The control circuit has its own supply and breaker, so the contactor still pulled in and the operator heard it, while no phase reached the motor. Measuring between phases on both sides of the fuses shows it: full line voltage on the input pins, nothing on the output pins. Before refitting fuses in a real plant, find out why they blew."
+explain_nl = "De zekeringen -F1 van het hoofdcircuit waren doorgebrand. De stuurkring heeft een eigen voeding en automaat, dus de contactor trok nog aan en de bediener hoorde dat, terwijl er geen fase bij de motor kwam. Meten tussen de fasen aan beide kanten van de zekeringen toont het: volle lijnspanning op de ingangspennen, niets op de uitgangspennen. Zoek in een echte installatie eerst waarom ze doorbrandden voor je nieuwe plaatst."
+summary = "The contactor pulls in but the pump does not turn. Measure the fuses on both sides, find the dead side and prove the repair."
+summary_nl = "De contactor trekt aan maar de pomp draait niet. Meet aan beide kanten van de zekeringen, zoek de dode kant en bewijs het herstel."
+track = "fault-finding"
+paths = [{ id = "tin-supply-faults", order = 81 }]
+order = 114
+level = "intermediate"
+minutes = 12
+topics = ["simulation", "live", "troubleshooting", "fault-finding", "measure"]
+needs = ["live-view"]
+next = ["tin-fault-supply-control-breaker"]
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+You will find this fault like a technician on site: try the circuit, then measure. The live view lets you press the buttons and read voltages without changing the drawing.
+"""
+text_nl = """
+Je vindt deze fout zoals een monteur ter plaatse: eerst proberen, dan meten. In de live-weergave druk je op knoppen en lees je spanningen zonder de tekening te veranderen.
+"""
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+hints = ["The live view is switched on from the Simulate menu or with its key."]
+hints_nl = ["De live-weergave zet je aan via het menu Simulate of met de sneltoets."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+An operator says: "I hear the contactor click, but the pump does not move." The circuit has one fault in it, and you will not be told where.
+"""
+text_nl = """
+Een bediener zegt: "Ik hoor de contactor klikken, maar de pomp beweegt niet." In het schema zit een fout en je hoort niet waar.
+"""
+plant = [ { defect = "tripped", device = "-F1" } ]
+
+[[step]]
+id = "try"
+title = "Try the circuit"
+title_nl = "Probeer het schema"
+text = """
+Hold start (**-S1**) briefly and let go. What does that tell you about the control circuit?
+"""
+text_nl = """
+Houd start (**-S1**) even ingedrukt en laat los. Wat zegt dat over de stuurkring?
+"""
+how = ["Press and hold the round badge of **-S1** in the drawing, then let go."]
+how_nl = ["Houd de ronde knop van **-S1** in de tekening ingedrukt en laat los."]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["It is dead: the coil never gets any voltage", "It is fine: the coil pulls in and stays in", "It drops out again as soon as you let go"]
+options_nl = ["Hij is dood: de spoel krijgt nooit spanning", "Hij is goed: de spoel trekt aan en blijft aan", "Hij valt weer af zodra je loslaat"]
+answer = 1
+why = "The coil pulls in and holds, so the control side does its job. The power side is next."
+why_nl = "De spoel trekt aan en houdt vast, dus de stuurkant doet zijn werk. Nu de vermogenskant."
+
+[[step]]
+id = "before"
+title = "Before the fuses"
+title_nl = "Voor de zekeringen"
+text = """
+The contactor does its job, so measure the power path from the top. Start at the fuses **-F1**, on the Main circuit page. Read between pin **1** and pin **3** of **-F1**, the two input pins for L1 and L2. A healthy supply reads 400 V.
+"""
+text_nl = """
+De contactor doet zijn werk, dus meet het vermogenspad vanaf boven. Begin bij de zekeringen **-F1** op de pagina Main circuit. Meet tussen pen **1** en pen **3** van **-F1**, de twee ingangen voor L1 en L2. Een gezonde voeding geeft 400 V.
+"""
+how = ["On the Live card press {ui:live.measure}: the Measure card opens with {ui:live.measure.voltage} chosen.", "Stop the pump first: press and hold the round badge of **-S0** and let go. Measure with the contactor out.", "Open the Main circuit page from the page list or with the command search.", "Click pin **1** of **-F1** (red lead), then pin **3** (black lead).", "If the reading is cut off, close the Inspector with its cross."]
+how_nl = ["Druk op de Live-kaart op {ui:live.measure}: de kaart Measure opent met {ui:live.measure.voltage} gekozen.", "Stop eerst de pomp: houd de ronde knop van **-S0** ingedrukt en laat los. Meet met de contactor uit.", "Open de pagina Main circuit uit de paginalijst of met de opdrachtzoeker.", "Klik op pen **1** van **-F1** (rode meetpen) en dan op pen **3** (zwarte).", "Is de meting afgesneden, sluit dan de Inspector met zijn kruisje."]
+hints = ["Click the small pin ends of the device, not the middle of its symbol. The reading appears on the Measure card."]
+hints_nl = ["Klik op de kleine peneinden van het apparaat, niet op het midden van het symbool. De meting verschijnt op de kaart Measure."]
+point = { ui = "live.measure" }
+expect = { measured = { kind = "voltage", between = ["-F1:1", "-F1:3"], at_least = 300.0 } }
+solve = [ { page = "Main circuit" }, { measure = { kind = "voltage", between = ["-F1:1", "-F1:3"] } } ]
+
+[[step]]
+id = "after"
+title = "After the fuses"
+title_nl = "Na de zekeringen"
+text = """
+The input is healthy. Now read the output side: pin **2** and pin **4** of **-F1**.
+"""
+text_nl = """
+De ingang is gezond. Meet nu de uitgangskant: pen **2** en pen **4** van **-F1**.
+"""
+how = ["Click pin **2** of **-F1**, then pin **4**. A third click starts a new reading."]
+how_nl = ["Klik op pen **2** van **-F1** en dan op pen **4**. Een derde klik begint een nieuwe meting."]
+hints = ["Click the small pin ends of the device, not the middle of its symbol. The reading appears on the Measure card."]
+hints_nl = ["Klik op de kleine peneinden van het apparaat, niet op het midden van het symbool. De meting verschijnt op de kaart Measure."]
+expect = { measured = { kind = "voltage", between = ["-F1:2", "-F1:4"], at_most = 1.0 } }
+solve = [ { measure = { kind = "voltage", between = ["-F1:2", "-F1:4"] } } ]
+
+[[step]]
+id = "kind"
+title = "What kind of fault is it?"
+title_nl = "Wat voor soort fout is het?"
+text = """
+Voltage goes in and none comes out, on a protective device. What has happened?
+"""
+text_nl = """
+Er gaat spanning in en er komt niets uit, bij een beveiliging. Wat is er gebeurd?
+"""
+how = ["Pick the option that fits both readings."]
+how_nl = ["Kies de optie die bij beide metingen past."]
+hints = ["Look at which side of -F1 still has voltage."]
+hints_nl = ["Kijk welke kant van -F1 nog spanning heeft."]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["A protective device has opened the phases", "The motor cable is broken near the motor", "The mains supply is missing before the cabinet"]
+options_nl = ["Een beveiliging heeft aangesproken en de fasen geopend", "De motorkabel is bij de motor gebroken", "De netspanning ontbreekt voor de kast"]
+answer = 0
+why = "The supply is there on the input, and the path ends inside the fuses. A broken motor cable would leave the fuse output live."
+why_nl = "De voeding staat op de ingang en het pad eindigt in de zekeringen. Een gebroken motorkabel zou de uitgang van de zekering onder spanning laten."
+
+[[step]]
+id = "find"
+title = "Name the device with the fault"
+title_nl = "Noem het apparaat met de fout"
+text = """
+**Goal:** which device did the two readings point at?
+"""
+text_nl = """
+**Doel:** naar welk apparaat wezen de twee metingen?
+"""
+how = ["Pick the device."]
+how_nl = ["Kies het apparaat."]
+pause = true
+expect = { predicted_right = true }
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["The contactor -K1", "The incoming terminals -X0", "The fuses -F1"]
+options_nl = ["De contactor -K1", "De invoerklemmen -X0", "De zekeringen -F1"]
+answer = 2
+why = "Healthy at the input of -F1, dead at its output: the fault is in -F1 itself."
+why_nl = "Goed op de ingang van -F1, dood op de uitgang: de fout zit in -F1 zelf."
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the fault. It is hidden, so the Defects card shows no row for it: you repair it by naming the device it sits on.
+"""
+text_nl = """
+**Doel:** herstel de fout. Hij is verborgen, dus de Defects-kaart toont er geen rij voor: je herstelt hem door het apparaat te noemen waarop hij zit.
+"""
+how = ["Open the Defects card: the Simulate menu, Defects and walk-throughs, or the command search.", "Click the field Faulty device, type the tag of the device and press Repair this device. If the card is cut off at the bottom, drag it free with its float icon first."]
+how_nl = ["Open de Defects-kaart: menu Simulate, Defects and walk-throughs, of de opdrachtzoeker.", "Klik op het veld Faulty device, typ de tag van het apparaat en druk op Repair this device. Is de kaart onderaan afgesneden, sleep hem dan eerst los met zijn zweefpictogram."]
+hints = ["A hidden fault has no row: the field Faulty device is where you name it.", "There is one fault. Type -F1, then press Repair this device."]
+hints_nl = ["Een verborgen fout heeft geen rij: in het veld Faulty device noem je het apparaat.", "Er is een fout. Typ -F1 en druk dan op Repair this device."]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "-F1" } ]
+
+[[step]]
+id = "verify"
+title = "Prove the pump gets all three phases"
+title_nl = "Bewijs dat de pomp alle drie de fasen krijgt"
+text = """
+**Goal:** press start and let go. The coil pulls in, and **U1**, **V1** and **W1** on the Main circuit page all carry voltage.
+"""
+text_nl = """
+**Doel:** druk op start en laat los. De spoel trekt aan en **U1**, **V1** en **W1** op de pagina Main circuit voeren alle spanning.
+"""
+how = ["Open the Control circuit page, then press and hold the round badge of **-S1** and let go."]
+how_nl = ["Open de pagina Control circuit, houd de ronde knop van **-S1** ingedrukt en laat los."]
+hints = ["A push button reacts to a held press. A quick click only selects it."]
+hints_nl = ["Een drukknop reageert op een ingedrukt gehouden knop. Een snelle klik selecteert hem alleen."]
+expect = { all = [ { lit = "-M1:U1" }, { lit = "-M1:V1" }, { lit = "-M1:W1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can follow a power path from the supply and compare the input and output of one device: voltage in and none out puts the fault inside it. On a real plant, find out why a fuse blew before you replace it.
+"""
+text_nl = """
+Je kunt een vermogenspad vanaf de voeding volgen en in en uit van een apparaat vergelijken: wel spanning in en niets uit zet de fout in dat apparaat. Zoek in een echte installatie waarom een zekering doorbrandde voor je hem vervangt.
+"""
+pause = true

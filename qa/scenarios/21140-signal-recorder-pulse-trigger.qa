@@ -1,6 +1,6 @@
 @title Signal recorder: a pulse-length trigger that marks and goes on
 @area Schematic
-@sizes 1366x768
+@sizes 1366x768 1920x1080
 # A short press of the start button is a pulse shorter than 1 s: the trigger
 # marks it on the chart while the recording goes on.
 open qa/fixtures/recorder-star-delta.kopercad

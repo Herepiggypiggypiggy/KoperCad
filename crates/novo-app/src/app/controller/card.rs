@@ -31,6 +31,39 @@ enum CardAction {
     Flags(Vec<novo_flags::FlagDraft>),
     /// A triangle on a signal row was clicked.
     FlagOpen(novo_flags::FlagId, egui::Pos2),
+    /// Start drive run, which works the drives' brake relays.
+    StartDriveRun,
+}
+
+/// The drives whose brake relay only Drive run closes, as short tags ("-U11").
+fn drive_relays(project: &Project) -> Vec<String> {
+    const KEYS: [&str; 3] = ["dh_brake_relay", "trav_brake_relay", "cw_brake_relay"];
+    let mut tags: Vec<String> = project
+        .devices()
+        .flat_map(|d| KEYS.iter().filter_map(|k| d.properties.get(*k)))
+        .map(|v| {
+            let v = v.to_string();
+            format!("-{}", v.rsplit('-').next().unwrap_or(&v))
+        })
+        .collect();
+    tags.sort();
+    tags.dedup();
+    tags
+}
+
+fn relay_note(ui: &mut egui::Ui, relays: &[String], actions: &mut Vec<CardAction>) {
+    if relays.is_empty() {
+        return;
+    }
+    // Guidance about the mode, like the Live card's "The buttons are on page 1", not a fault
+    // of the drawing: plain text, no flag.
+    ui.label(format!(
+        "The brake relay of {} works only in Drive run, so the brake stays shut here.",
+        relays.join(", ")
+    ));
+    if ui.button("Start drive run").clicked() {
+        actions.push(CardAction::StartDriveRun);
+    }
 }
 
 /// The keys of the keyboard map (see [`key_map`]).
@@ -288,6 +321,12 @@ impl NovoApp {
             return;
         };
         let project = doc.project();
+        // Only Drive run works a drive's brake relay; say so while it does not run.
+        let idle_relays = if self.wb.sim_windows.drive_run.is_running() {
+            Vec::new()
+        } else {
+            drive_relays(project)
+        };
         let flags = self.sim_flags_of(crate::app::sim::flags::CONTROLLER);
         // A switched-on control whose coil does not pull in: the reset, an interlock, a breaker.
         let waiting = {
@@ -328,6 +367,7 @@ impl NovoApp {
             .dockable()
             .scrolls()
             .show(ctx, |ui| {
+                relay_note(ui, &idle_relays, &mut actions);
                 draw_card(ui, ctl, project, &flags, &mut actions);
             })
         } else {
@@ -355,6 +395,10 @@ impl NovoApp {
             match action {
                 CardAction::OpenWizard => self.open_controller_import(),
                 CardAction::Close => self.wb.live.ctl.open = false,
+                CardAction::StartDriveRun => {
+                    self.toggle_drive_run();
+                    self.start_drive_run();
+                }
                 CardAction::Pad(crate::app::controller::pad::PadAction::OpenEditor) => {
                     self.wb.live.ctl.pad.editor = true;
                 }
@@ -525,6 +569,7 @@ fn draw_card_body(
         let high = signals.iter().filter(|s| s.is_high()).count();
         ui.weak(format!("Signals ({high} of {} high)", signals.len()));
     }
+    state_notes(ui, ctl, &id);
     // A switched-on control whose coil did not pull in, up where it is seen without scrolling.
     let waiting: Vec<novo_flags::Flag> = flags
         .iter()
@@ -907,6 +952,7 @@ fn popped_panels(
                         ctl.keys = !mine;
                     }
                 });
+                state_notes(ui, ctl, id);
                 instance_controls(ui, ctl, id, &profile);
                 if let Some(why) = ctl.refused.clone() {
                     ui.colored_label(palette.warning, why);
@@ -983,6 +1029,24 @@ pub(in crate::app) fn press_outcome(
         },
     };
     ctl.act(id, action);
+}
+
+/// Why a held control may move nothing: receiver off, radio link lost, battery low.
+fn state_notes(ui: &mut egui::Ui, ctl: &ControllerLive, id: &str) {
+    let Some(inst) = ctl.set.instance(id) else {
+        return;
+    };
+    for note in inst.controller.warnings() {
+        let mut chars = note.chars();
+        let first = chars.next().into_iter().flat_map(char::to_uppercase);
+        crate::app::flags::shell::inline_flag(
+            ui,
+            false,
+            false,
+            &first.chain(chars).collect::<String>(),
+            "A control you hold may move nothing while this lasts.",
+        );
+    }
 }
 
 fn effects_row(ui: &mut egui::Ui, ctl: &mut ControllerLive, id: &str) {
@@ -1136,6 +1200,9 @@ fn signals_block(ui: &mut egui::Ui, ctl: &mut ControllerLive, id: &str, project:
         });
 }
 
+/// A change to one binding: the signal, the target it replaces and what replaces it.
+type Change = (SignalKey, Option<Target>, Option<(Target, bool)>);
+
 fn bindings_block(
     ui: &mut egui::Ui,
     ctl: &mut ControllerLive,
@@ -1188,7 +1255,7 @@ fn bindings_block(
             let pins = receiver_outputs(project);
             let hands = hand_devices(project);
             let modules = ctl.catalog(project).modules.clone();
-            let mut changes: Vec<(SignalKey, Option<(Target, bool)>)> = Vec::new();
+            let mut changes: Vec<Change> = Vec::new();
             egui::ScrollArea::vertical()
                 .max_height(180.0)
                 .id_salt(("controller_bind_scroll", id))
@@ -1196,12 +1263,13 @@ fn bindings_block(
                     for row in &monitor.rows {
                         let key = row.key.clone();
                         let name = &row.key.signal;
-                        let current: Option<(Target, bool)> = ctl
-                            .table
-                            .bindings
-                            .iter()
-                            .find(|b| b.key == key)
-                            .map(|b| (b.target.clone(), b.invert));
+                        // One line per target, so a signal bound twice shows both.
+                        let mut lines: Vec<Option<(Target, bool)>> =
+                            ctl.bound_to(&key).into_iter().map(Some).collect();
+                        if lines.is_empty() {
+                            lines.push(None);
+                        }
+                        for (line, current) in lines.into_iter().enumerate() {
                         ui.horizontal(|ui| {
                             if several {
                                 ui.weak(&row.instance_label);
@@ -1220,7 +1288,7 @@ fn bindings_block(
                                 None => palette.text_tertiary,
                             };
                             // ui-lint: allow raw-combo-box (groups and disabled rows, binds on click)
-                            egui::ComboBox::from_id_salt(("controller_target", &key.controller, name))
+                            egui::ComboBox::from_id_salt(("controller_target", &key.controller, name, line))
                                 .selected_text(egui::RichText::new(text).color(color))
                                 .width(120.0)
                                 .show_ui(ui, |ui| {
@@ -1284,20 +1352,19 @@ fn bindings_block(
                                 }
                                 found.push(draft);
                             }
+                            let old = current.as_ref().map(|(t, _)| t.clone());
                             if unbind {
-                                changes.push((key.clone(), None));
+                                changes.push((key.clone(), old.clone(), None));
                             }
                             if let Some(c) = chosen {
-                                changes.push((key.clone(), Some(c)));
+                                changes.push((key.clone(), old, Some(c)));
                             }
                         });
+                        }
                     }
                 });
-            for (key, change) in changes {
-                ctl.unbind(&key);
-                if let Some((target, invert)) = change {
-                    ctl.bind(key, target, invert);
-                }
+            for (key, old, new) in changes {
+                ctl.rebind(&key, old.as_ref(), new);
             }
             plc_row(ui, ctl, id, project);
         });

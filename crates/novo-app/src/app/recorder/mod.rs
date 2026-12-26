@@ -279,7 +279,7 @@ impl NovoApp {
             _ => to_csv(&diagram),
         };
         match super::pdf::write_replacing(&path, text.as_bytes()) {
-            Ok(()) => self.message(super::Level::Info, format!("Exported {}", path.display())),
+            Ok(()) => self.message_file(format!("Exported {}", path.display()), &path),
             Err(e) => self.refuse(super::Level::Error, format!("Could not export: {e}")),
         }
     }

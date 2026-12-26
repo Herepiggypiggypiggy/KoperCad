@@ -15,10 +15,13 @@ use crate::spec::{Spec, SpecError, SpecSources};
 
 mod bus;
 pub mod conveyor;
+mod docs;
 mod field;
 mod import;
 mod plc;
 mod pump_station;
+mod rebalance;
+mod reversing;
 mod rows;
 mod safety;
 pub mod sizing;
@@ -31,8 +34,10 @@ pub use bus::{BusDevice, BusKind, BusLine, BusPlan, PlacedDevice};
 pub use conveyor::{
     BeltRow, ConveyorLine, FromBelts, LineInput, MAX_BELTS, belt, conveyor_from_rows,
 };
+pub use docs::{busbar_schedule, documents, kept_config};
 pub use import::feeder_rows_from_table;
 pub use pump_station::{Control, PumpStation, PumpStationInput, PumpStationReport, pump_station};
+pub use rebalance::{Rebalanced, SECTION_FEEDERS, SectionLoad, rebalance};
 pub use rows::{
     BUSBAR_REFERENCES, FeederRow, FromRows, INCOMER_REFERENCES, LineupConfig, Reference,
     SupplyInput, lineup_from_rows,
@@ -52,6 +57,13 @@ pub enum Starter {
     Dol,
     /// Frequency drive behind the line contactor, screened motor cable.
     Drive,
+    /// Reversing starter: a forward and a reverse contactor, interlocked. It takes a power page
+    /// and a control page of its own.
+    Reversing,
+    /// Soft starter behind the line contactor: voltage ramp, unscreened motor cable. The unit is
+    /// kept in [`FeederKind::drive`] (the article of the device that sits between the contactor
+    /// and the motor).
+    Soft,
     /// Star-delta starter: mains, star and delta contactors with a changeover timer, six motor
     /// terminals. It takes a power page and a control page of its own.
     StarDelta,
@@ -116,6 +128,15 @@ impl Default for CabinetIntent {
     }
 }
 
+/// The description of the control supply breaker: a breaking capacity the supply does not exceed.
+fn control_breaker(supply_ka: f64) -> String {
+    let ka = [10.0, 15.0, 25.0, 36.0, 50.0]
+        .into_iter()
+        .find(|k| *k >= supply_ka)
+        .unwrap_or(100.0);
+    format!("Miniature circuit breaker 2 pole, C 6 A, {ka} kA")
+}
+
 /// A whole one-enclosure lineup.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Lineup {
@@ -139,6 +160,8 @@ pub struct Lineup {
     pub busbar_a: f64,
     /// Feeders per power page (one-enclosure lineups).
     pub power_per_page: usize,
+    /// Reserved feeder places of a one-enclosure lineup, drawn as blank modules.
+    pub spares: usize,
 }
 
 /// One enclosure of a lineup.
@@ -151,6 +174,8 @@ pub struct SectionDef {
     /// The plant area whose control supply this section draws (`AREA<n>.24V`), switched by the
     /// area's safety relay; `None` takes the plain 24 V of the incoming section.
     pub area: Option<u8>,
+    /// Reserved feeder places drawn as blank modules (they take room in the cabinet, no wires).
+    pub spares: usize,
 }
 
 /// What a section holds.
@@ -298,9 +323,9 @@ pub fn hall() -> Lineup {
     Lineup {
         id: "production-hall-mcc".into(),
         name: "Production hall MCC (example)".into(),
-        description: "Production hall motor control centre in one enclosure: 125 A incoming switch, 24 V DC control, 21 motor \
+        description: "Production hall motor control centre in four enclosures (an incoming section and three feeder sections): 125 A incoming switch, 24 V DC control, 21 motor \
 feeders (11 direct-on-line, 10 on frequency drives with screened motor cables), one emergency stop per bay of three \
-feeders, seven power pages and seven control pages, a laid-out cabinet with heat and parts list. Maker parts are from \
+feeders, power and control pages for every three feeders, laid-out cabinets with heat and parts list. Maker parts are from \
 the starter catalogue; parts marked generic have planning values only. The 400 V / 25 kA supply, ratings and cable \
 lengths are planning values to replace with your own. Illustration only, not a verified design."
             .into(),
@@ -318,15 +343,19 @@ lengths are planning values to replace with your own. Illustration only, not a v
             front_clearance_mm: 1800.0,
             ..CabinetIntent::default()
         },
-        groups: vec![
-            group(7, "Conveyor", dol_22(), 30.0),
-            group(4, "Extraction fan", dol_4(), 40.0),
-            group(6, "Process pump", drive_22(), 35.0),
-            group(4, "Blower", drive_75(), 45.0),
+        groups: Vec::new(),
+        sections: vec![
+            feeders_section("+CAB2", "Conveyors", vec![group(7, "Conveyor", dol_22(), 30.0)]),
+            feeders_section(
+                "+CAB3",
+                "Fans and blowers",
+                vec![group(4, "Blower", drive_75(), 45.0), group(4, "Extraction fan", dol_4(), 40.0)],
+            ),
+            feeders_section("+CAB4", "Process pumps", vec![group(6, "Process pump", drive_22(), 35.0)]),
         ],
-        sections: Vec::new(),
         busbar_a: 250.0,
         power_per_page: 3,
+        spares: 0,
     }
 }
 
@@ -343,6 +372,7 @@ fn feeders_section(location: &str, title: &str, groups: Vec<FeederGroup>) -> Sec
         title: title.to_owned(),
         content: SectionContent::Feeders(groups),
         area: None,
+        spares: 0,
     }
 }
 
@@ -392,6 +422,7 @@ pub fn process_site() -> Lineup {
                 title: "PLC and I/O".into(),
                 content: SectionContent::Plc,
                 area: None,
+                spares: 0,
             },
             SectionDef {
                 location: "+CAB11".into(),
@@ -411,10 +442,12 @@ pub fn process_site() -> Lineup {
                     .collect(),
                 ),
                 area: None,
+                spares: 0,
             },
         ],
         busbar_a: 250.0,
         power_per_page: 3,
+        spares: 0,
     }
 }
 
@@ -443,6 +476,7 @@ struct Elem {
     tag: Option<String>,
     card: Option<String>,
     channel: Option<String>,
+    signal: Option<String>,
     at: (f64, f64),
     down: bool,
     leaves_down: bool,
@@ -499,6 +533,8 @@ struct Card {
     part_description: &'static str,
     loss_w: f64,
     slot: usize,
+    /// First input and output byte where the generator sets them (remote nodes).
+    start: [Option<u32>; 2],
 }
 
 struct Block {
@@ -604,6 +640,7 @@ impl Draft {
             tag: None,
             card: None,
             channel: None,
+            signal: None,
             at,
             down: false,
             leaves_down: false,
@@ -667,6 +704,13 @@ impl Draft {
         id
     }
 
+    /// Gives the channel drawn as `id` its signal name, shown on the page with its address.
+    fn name_channel(&mut self, id: &str, signal: &str) {
+        if let Some(e) = self.elements.iter_mut().find(|e| e.id == id) {
+            e.signal = Some(signal.to_owned());
+        }
+    }
+
     fn junction(&mut self, page: &str, at: (f64, f64)) -> String {
         let e = self.base("junction", 'j', page, at);
         let id = e.id.clone();
@@ -691,6 +735,24 @@ impl Draft {
             via: via.to_vec(),
             cable: cable.map(str::to_owned),
         });
+    }
+
+    /// The start release relay article, registered the first time a feeder uses it.
+    fn release_relay(&mut self, tag: String, n: usize) {
+        if self.articles.iter().all(|a| a.id != "RELAY-4CO-24VDC") {
+            self.article(
+                "RELAY-4CO-24VDC",
+                "Interface relay 4 changeover, 24 V DC coil",
+                (27.0, 78.0, 70.0),
+                1.0,
+                &[("max_ambient_c", 60.0)],
+            );
+        }
+        self.device(
+            tag,
+            format!("Feeder {n} start release relay"),
+            Part::Article("RELAY-4CO-24VDC".into()),
+        );
     }
 
     fn article(
@@ -758,7 +820,7 @@ impl Draft {
     /// interruption point. The safety relay of the area leaves it by name and it is no source, so
     /// the feeders of the area are live only while both safety contactors are closed.
     fn supply(&mut self, page: &str, pot: &str, at: (f64, f64), down: bool) -> String {
-        if !pot.starts_with("AREA") {
+        if !(pot.starts_with("AREA") || pot.ends_with(".24V")) {
             return self.feed_dir(page, pot, at, false, down);
         }
         let mut e = self.base("interruption", 'f', page, at);
@@ -772,6 +834,31 @@ impl Draft {
 
 pub(super) fn cat(key: &str) -> Result<Catalog, LineupError> {
     parts(key).ok_or_else(|| LineupError(format!("unknown catalogue part {key}")))
+}
+
+/// Blank modules for reserved feeder places: a motor protection breaker and a contactor of room,
+/// no wires, so the cabinet is sized and planned with the places the user asked to keep free.
+fn spare_places(s: &mut Draft, count: usize, first_no: usize) {
+    if count == 0 {
+        return;
+    }
+    if s.articles.iter().all(|a| a.id != "SPARE-FEEDER") {
+        s.article(
+            "SPARE-FEEDER",
+            "Reserved feeder place: blank module of the size of a motor starter (planning)",
+            (90.0, 200.0, 120.0),
+            0.0,
+            &[("max_ambient_c", 60.0)],
+        );
+    }
+    for k in 0..count {
+        s.device_with(
+            s.tag(&format!("A{}", first_no + k)),
+            format!("Spare feeder place {}", k + 1),
+            Part::Article("SPARE-FEEDER".into()),
+            &[("reserved", "yes")],
+        );
+    }
 }
 
 fn planning_articles(s: &mut Draft) {
@@ -941,6 +1028,69 @@ fn power_column(
             );
         }
         (cable, vec!["BK", "BN", "GY", "GNYE"], vec![])
+    } else if starter == Starter::Soft {
+        let u = s.sym(
+            page,
+            "iec/drives/soft_starter",
+            (x0, 120.0),
+            s.tag(&format!("U{n}")),
+        );
+        for (i, pin) in ["1L1", "3L2", "5L3"].iter().enumerate() {
+            s.wire(
+                page,
+                &format!("{k}:{}", 2 * i + 2),
+                &format!("{u}:{pin}"),
+                mm2_in,
+                &[],
+                None,
+            );
+        }
+        let fpe = s.feed(page, "PE", (x0 + 24.0, 100.0), true);
+        let ty = 168.0;
+        let mut t: Vec<String> = "UVW"
+            .chars()
+            .enumerate()
+            .map(|(i, c)| {
+                s.term(
+                    page,
+                    strip,
+                    &format!("{n}{c}"),
+                    (x0 + 8.0 * i as f64, ty),
+                    false,
+                )
+            })
+            .collect();
+        t.push(s.term(page, strip, &format!("{n}PE"), (x0 + 24.0, ty), true));
+        let m = s.sym(page, "iec/motors/motor_3ph", (x0, 224.0), motor_tag);
+        for (i, pin) in ["2T1", "4T2", "6T3"].iter().enumerate() {
+            s.wire(
+                page,
+                &format!("{u}:{pin}"),
+                &format!("{}:1", t[i]),
+                mm2_motor,
+                &[],
+                None,
+            );
+        }
+        s.wire(
+            page,
+            &format!("{fpe}:1"),
+            &format!("{}:1", t[3]),
+            mm2_motor,
+            &[(x0 + 24.0, 140.0)],
+            None,
+        );
+        for (i, pin) in ["U1", "V1", "W1", "PE"].iter().enumerate() {
+            s.wire(
+                page,
+                &format!("{}:2", t[i]),
+                &format!("{m}:{pin}"),
+                mm2_motor,
+                &[],
+                Some(&cable),
+            );
+        }
+        (cable, vec!["BK", "BN", "GY", "GNYE"], vec![])
     } else {
         let u = s.sym(
             page,
@@ -1033,7 +1183,12 @@ fn power_column(
     }
 }
 
-/// Stop, start with hold contact, breaker auxiliary contact, coil and running lamp of feeder `n`.
+/// Stop chain, start release relay `K<n>8`, start with hold contact, coil and running lamp of
+/// feeder `n`. The relay comes in only through the stop chain (emergency stop, stop, breaker
+/// contact) and the break half of the Start button, then holds itself; the contactor can only be
+/// started through the relay's make contact. A Start that is held or stuck while the emergency
+/// stop is reset, the breaker is switched back on or the supply returns therefore starts nothing:
+/// the button has to be released first.
 #[allow(clippy::too_many_arguments)]
 fn control_column(
     s: &mut Draft,
@@ -1045,6 +1200,8 @@ fn control_column(
     s0_pins: (&str, &str),
     pot: &str,
 ) {
+    let rel = format!("K{n}8");
+    s.release_relay(s.tag(&rel), n);
     let f24 = s.supply(page, pot, (x0, 24.0), false);
     let s0 = if first_on_page {
         s.sym(
@@ -1062,60 +1219,78 @@ fn control_column(
         (x0, 64.0),
         s.tag(&format!("S{n}1")),
     );
+    let qa = s.sym(page, "iec/contacts/nc", (x0, 88.0), s.tag(&format!("Q{n}")));
+    let j1 = s.junction(page, (x0, 112.0));
+    // The break half of the Start button (one make and one break contact), and the relay's own
+    // contact in parallel with it.
+    let start_nc = s.sym(
+        page,
+        "iec/contacts/nc",
+        (x0, 120.0),
+        s.tag(&format!("S{n}2")),
+    );
+    let rhold = s.sym(page, "iec/contacts/no", (x0 + 16.0, 120.0), s.tag(&rel));
+    let j2 = s.junction(page, (x0, 144.0));
+    let rcoil = s.sym(page, "iec/coils/relay", (x0, 160.0), s.tag(&rel));
+    let rf0 = s.feed_dir(page, "0V", (x0, 180.0), false, true);
+
+    // Run rung: the release relay's make contact, then Start or the contactor's own contact.
+    let xr = x0 + 44.0;
+    let f24b = s.supply(page, pot, (xr, 24.0), false);
+    let rrun = s.sym(page, "iec/contacts/no", (xr, 40.0), s.tag(&rel));
+    let j3 = s.junction(page, (xr, 64.0));
     let start = s.sym(
         page,
         "iec/operators/pushbutton_no",
-        (x0, 96.0),
+        (xr, 72.0),
         s.tag(&format!("S{n}2")),
     );
     let hold = s.sym(
         page,
         "iec/contacts/no",
-        (x0 + 16.0, 96.0),
+        (xr + 16.0, 72.0),
         s.tag(&format!("K{n}")),
     );
-    let qa = s.sym(
-        page,
-        "iec/contacts/nc",
-        (x0, 128.0),
-        s.tag(&format!("Q{n}")),
-    );
+    let j4 = s.junction(page, (xr, 96.0));
     let coil = s.sym(
         page,
         "iec/coils/contactor",
-        (x0, 152.0),
+        (xr, 112.0),
         s.tag(&format!("K{n}")),
     );
-    let f0 = s.feed_dir(page, "0V", (x0, 172.0), false, true);
-    let j1 = s.junction(page, (x0, 88.0));
-    let j2 = s.junction(page, (x0, 120.0));
-    let l24 = s.feed(page, "+24V", (x0 + 48.0, 24.0), false);
-    let lk = s.sym(
-        page,
-        "iec/contacts/no",
-        (x0 + 48.0, 40.0),
-        s.tag(&format!("K{n}")),
-    );
+    let f0 = s.feed_dir(page, "0V", (xr, 132.0), false, true);
+
+    let xl = x0 + 84.0;
+    let l24 = s.feed(page, "+24V", (xl, 24.0), false);
+    let lk = s.sym(page, "iec/contacts/no", (xl, 40.0), s.tag(&format!("K{n}")));
     let lamp = s.sym(
         page,
         "iec/signalling/lamp_green",
-        (x0 + 48.0, 64.0),
+        (xl, 64.0),
         s.tag(&format!("H{n}")),
     );
-    let l0 = s.feed_dir(page, "0V", (x0 + 48.0, 84.0), false, true);
+    let l0 = s.feed_dir(page, "0V", (xl, 84.0), false, true);
 
     let w = |s: &mut Draft, a: String, b: String, via: &[(f64, f64)]| {
         s.wire(page, &a, &b, 0.75, via, None)
     };
     w(s, format!("{f24}:1"), format!("{s0}:{}", s0_pins.0), &[]);
     w(s, format!("{s0}:{}", s0_pins.1), format!("{stop}:11"), &[]);
-    w(s, format!("{stop}:12"), j1.clone(), &[]);
-    w(s, j1.clone(), format!("{start}:13"), &[]);
-    w(s, j1, format!("{hold}:13"), &[(x0 + 16.0, 88.0)]);
-    w(s, format!("{start}:14"), j2.clone(), &[]);
-    w(s, format!("{hold}:14"), j2.clone(), &[(x0 + 16.0, 120.0)]);
-    w(s, j2, format!("{qa}:11"), &[]);
-    w(s, format!("{qa}:12"), format!("{coil}:A1"), &[]);
+    w(s, format!("{stop}:12"), format!("{qa}:11"), &[]);
+    w(s, format!("{qa}:12"), j1.clone(), &[]);
+    w(s, j1.clone(), format!("{start_nc}:11"), &[]);
+    w(s, j1, format!("{rhold}:13"), &[(x0 + 16.0, 112.0)]);
+    w(s, format!("{start_nc}:12"), j2.clone(), &[]);
+    w(s, format!("{rhold}:14"), j2.clone(), &[(x0 + 16.0, 144.0)]);
+    w(s, j2, format!("{rcoil}:A1"), &[]);
+    w(s, format!("{rcoil}:A2"), format!("{rf0}:1"), &[]);
+    w(s, format!("{f24b}:1"), format!("{rrun}:23"), &[]);
+    w(s, format!("{rrun}:24"), j3.clone(), &[]);
+    w(s, j3.clone(), format!("{start}:13"), &[]);
+    w(s, j3, format!("{hold}:13"), &[(xr + 16.0, 64.0)]);
+    w(s, format!("{start}:14"), j4.clone(), &[]);
+    w(s, format!("{hold}:14"), j4.clone(), &[(xr + 16.0, 96.0)]);
+    w(s, j4, format!("{coil}:A1"), &[]);
     w(s, format!("{coil}:A2"), format!("{f0}:1"), &[]);
     w(s, format!("{l24}:1"), format!("{lk}:23"), &[]);
     w(s, format!("{lk}:24"), format!("{lamp}:X1"), &[]);
@@ -1153,7 +1328,14 @@ fn feeder_devices(s: &mut Draft, n: usize, k: &FeederKind, name: &str) -> Result
     if let Some(d) = k.drive {
         s.device(
             s.tag(&format!("U{n}")),
-            format!("{name} frequency drive"),
+            format!(
+                "{name} {}",
+                if k.starter == Starter::Soft {
+                    "soft starter"
+                } else {
+                    "frequency drive"
+                }
+            ),
             part(d)?,
         );
     }
@@ -1236,7 +1418,7 @@ fn control_feeder(s: &mut Draft, page: &str, j: usize, n: usize, zone: &str, pot
     control_column(
         s,
         page,
-        40.0 + 110.0 * j as f64,
+        40.0 + 120.0 * j as f64,
         n,
         j == 0,
         zone,
@@ -1280,25 +1462,41 @@ impl Lineup {
         if self.power_per_page == 0 {
             return Err(LineupError("a power page holds at least one feeder".into()));
         }
-        let (switches, cables): (&[&str], &[&str]) = if self.sectioned() {
-            (&["SD-3P-400A"], &["CABLE-5G120"])
+        if self.sectioned() {
+            let known = rows::MAIN_SWITCH_A
+                .iter()
+                .filter_map(|a| rows::main_incomer_for(0.8 * f64::from(*a)))
+                .chain(rows::small_section_incomer())
+                .find(|m| m.rated_a == self.incomer.rated_a);
+            let Some(known) = known.filter(|m| m.article == self.incomer.article) else {
+                return Err(LineupError(format!(
+                    "no planning article for incomer {}",
+                    self.incomer.article
+                )));
+            };
+            if known.cable != self.incomer.cable {
+                return Err(LineupError(format!(
+                    "no planning article for supply cable {}",
+                    self.incomer.cable
+                )));
+            }
         } else {
-            (
+            let (switches, cables): (&[&str], &[&str]) = (
                 &["SD-3P-40A", "SD-3P-63A", "SD-3P-125A"],
                 &["CABLE-5G35", "CABLE-5G10", "CABLE-5G16"],
-            )
-        };
-        if !switches.contains(&self.incomer.article) {
-            return Err(LineupError(format!(
-                "no planning article for incomer {}",
-                self.incomer.article
-            )));
-        }
-        if !cables.contains(&self.incomer.cable) {
-            return Err(LineupError(format!(
-                "no planning article for supply cable {}",
-                self.incomer.cable
-            )));
+            );
+            if !switches.contains(&self.incomer.article) {
+                return Err(LineupError(format!(
+                    "no planning article for incomer {}",
+                    self.incomer.article
+                )));
+            }
+            if !cables.contains(&self.incomer.cable) {
+                return Err(LineupError(format!(
+                    "no planning article for supply cable {}",
+                    self.incomer.cable
+                )));
+            }
         }
         if self.sectioned() && self.psu.is_none() {
             return Err(LineupError(
@@ -1329,15 +1527,17 @@ impl Lineup {
             {
                 return Err(LineupError(format!("unknown drive {d} in {}", g.name)));
             }
-            if g.kind.starter == Starter::Drive && g.kind.drive.is_none() {
+            if matches!(g.kind.starter, Starter::Drive | Starter::Soft) && g.kind.drive.is_none() {
                 return Err(LineupError(format!(
-                    "{} is on a drive but names none",
+                    "{} is on a drive or soft starter but names none",
                     g.name
                 )));
             }
-            if g.kind.starter == Starter::StarDelta && !self.sectioned() {
+            if matches!(g.kind.starter, Starter::StarDelta | Starter::Reversing)
+                && !self.sectioned()
+            {
                 return Err(LineupError(format!(
-                    "{} is star-delta: star-delta feeders go in a lineup with sections",
+                    "{} is star-delta or reversing: those feeders go in a lineup with sections",
                     g.name
                 )));
             }
@@ -1380,20 +1580,33 @@ impl Lineup {
         let cab = format!("{}{cabinet_loc}", self.plant);
         let mut s = Draft::new(self.plant.clone(), cab);
         if sectioned {
+            let a = f64::from(self.incomer.rated_a);
+            let (size, loss) = if self.incomer.rated_a <= 125 {
+                ((90.0, 150.0, 100.0), 25.0)
+            } else if self.incomer.rated_a <= 400 {
+                ((180.0, 260.0, 140.0), 60.0)
+            } else if self.incomer.rated_a <= 1250 {
+                ((320.0, 420.0, 200.0), 60.0 * (a / 400.0).powi(2))
+            } else {
+                ((420.0, 600.0, 260.0), 60.0 * (a / 400.0).powi(2))
+            };
             s.article(
-                "SD-3P-400A",
-                "Switch-disconnector 3 pole, 400 A, lockable handle",
-                (180.0, 260.0, 140.0),
-                60.0,
+                self.incomer.article,
+                &format!(
+                    "Switch-disconnector 3 pole, {} A, lockable handle",
+                    self.incomer.rated_a
+                ),
+                size,
+                loss,
                 &[
                     ("max_ambient_c", 60.0),
                     ("poles", 3.0),
-                    ("rated_current_a", 400.0),
+                    ("rated_current_a", a),
                 ],
             );
             s.article(
                 "MCB-2P-C6",
-                "Miniature circuit breaker 2 pole, C 6 A, 6 kA",
+                &control_breaker(self.short_circuit_ka),
                 (36.0, 90.0, 70.0),
                 3.0,
                 &[
@@ -1402,13 +1615,15 @@ impl Lineup {
                     ("rated_current_a", 6.0),
                 ],
             );
-            s.article(
-                "CABLE-5G120",
-                "Power cable 5G120 mm\u{b2}",
-                (0.0, 0.0, 0.0),
-                0.0,
-                &[],
-            );
+            let cable_text = if self.incomer.cable == "CABLE-5G35" {
+                "Power cable 5G35 mm\u{b2}".to_owned()
+            } else if self.incomer.cable == "CABLE-5G120" {
+                "Power cable 5G120 mm\u{b2}".to_owned()
+            } else {
+                "Power cable 5G150 mm\u{b2}, run in parallel above 400 A (planning, to be checked)"
+                    .to_owned()
+            };
+            s.article(self.incomer.cable, &cable_text, (0.0, 0.0, 0.0), 0.0, &[]);
         } else {
             for (id, desc, size, loss, amps) in [
                 (
@@ -1440,7 +1655,7 @@ impl Lineup {
             }
             s.article(
                 "MCB-2P-C6",
-                "Miniature circuit breaker 2 pole, C 6 A, 6 kA",
+                &control_breaker(self.short_circuit_ka),
                 (36.0, 90.0, 70.0),
                 3.0,
                 &[
@@ -1563,6 +1778,7 @@ impl Lineup {
                 control_feeder(s, &page, j, first + j + 11, &zone, "+24V");
             }
         }
+        spare_places(s, self.spares, feeders.len() + 11);
         Ok(())
     }
 
@@ -1613,11 +1829,17 @@ impl Lineup {
             }
             // A star-delta starter takes a power page and a control page of its own.
             let mut pages: Vec<Vec<usize>> = Vec::new();
-            for (k, f) in mine.iter().enumerate() {
-                let start_new = f.kind.starter == Starter::StarDelta
-                    || pages.last().is_none_or(|last| {
-                        mine[last[0]].kind.starter == Starter::StarDelta || last.len() == 3
-                    });
+            for k in 0..mine.len() {
+                let own = |k: usize| {
+                    matches!(
+                        mine[k].kind.starter,
+                        Starter::StarDelta | Starter::Reversing
+                    )
+                };
+                let start_new = own(k)
+                    || pages
+                        .last()
+                        .is_none_or(|last| own(last[0]) || last.len() == 3);
                 if start_new {
                     pages.push(Vec::new());
                 }
@@ -1644,9 +1866,37 @@ impl Lineup {
                             description: format!("{} motor cable", f.name),
                             shields,
                         });
-                        s.cable_parts
-                            .push((cable, Part::Article("CABLE-7G6".into())));
-                        star_delta::devices(s, m, &f.name)?;
+                        let cable_article = sizing::article_id(f.kind.cable)
+                            .map_or_else(|| "CABLE-7G6".to_owned(), str::to_owned);
+                        s.cable_parts.push((cable, Part::Article(cable_article)));
+                        star_delta::devices(s, m, &f.name, &f.kind)?;
+                        continue;
+                    }
+                    if f.kind.starter == Starter::Reversing {
+                        let mm2_in = if f.kind.motor_mm2 < 4.0 {
+                            2.5
+                        } else if f.kind.motor_mm2 <= 6.0 {
+                            6.0
+                        } else {
+                            f.kind.motor_mm2
+                        };
+                        let (cable, cores, shields) =
+                            reversing::power(s, &page, 40.0, m, &x1, mm2_in, f.kind.motor_mm2);
+                        s.cables.push(CableRow {
+                            tag: cable.clone(),
+                            cores,
+                            mm2: f.kind.motor_mm2,
+                            length_m: f.length_m,
+                            description: format!("{} motor cable", f.name),
+                            shields,
+                        });
+                        let part = Part::Article(
+                            sizing::article_id(f.kind.cable)
+                                .unwrap_or_default()
+                                .to_owned(),
+                        );
+                        s.cable_parts.push((cable, part));
+                        reversing::devices(s, m, &f.name, &f.kind)?;
                         continue;
                     }
                     power_feeder(s, &page, 40.0 + 110.0 * j as f64, m, &x1, f)?;
@@ -1664,11 +1914,14 @@ impl Lineup {
                 for (j, &k) in group.iter().enumerate() {
                     if mine[k].kind.starter == Starter::StarDelta {
                         star_delta::control(s, &page, 40.0, n + k, &zone, &pot);
+                    } else if mine[k].kind.starter == Starter::Reversing {
+                        reversing::control(s, &page, 40.0, n + k, &zone, &pot);
                     } else {
                         control_feeder(s, &page, j, n + k, &zone, &pot);
                     }
                 }
             }
+            spare_places(s, sec.spares, n);
             n += mine.len();
         }
         Ok(())
@@ -1849,8 +2102,13 @@ fn devices_text(s: &Draft) -> String {
             format!("loss_w = {}", num(c.loss_w)),
             format!("station = {}", q(&c.station)),
             format!("slot = {}", c.slot),
-            String::new(),
         ]);
+        for (key, start) in ["start_input", "start_output"].iter().zip(c.start) {
+            if let Some(start) = start {
+                out.push(format!("{key} = {start}"));
+            }
+        }
+        out.push(String::new());
     }
     for (tag, part) in &s.cable_parts {
         out.extend([
@@ -1885,6 +2143,10 @@ fn drawing_text(s: &Draft) -> String {
         }
         if let Some(v) = &e.channel {
             out.push(format!("channel = {}", q(v)));
+        }
+        if let Some(v) = &e.signal {
+            out.push(format!("signal = {}", q(v)));
+            out.push("labelled = true".into());
         }
         if let Some(v) = &e.symbol {
             out.push(format!("symbol = {}", q(v)));

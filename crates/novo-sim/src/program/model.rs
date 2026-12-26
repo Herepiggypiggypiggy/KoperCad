@@ -30,6 +30,34 @@ pub struct Rung {
     pub elements: Vec<Element>,
 }
 
+/// One step of a sequential function chart, for the chart view.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SfcStep {
+    pub name: String,
+    pub initial: bool,
+    /// The slot of the BOOL `name_X`: true while the step is active.
+    pub flag: usize,
+    /// The slot of the step timer `name_T`.
+    pub timer: usize,
+}
+
+/// A transition: all `from` steps active and the condition true moves the chart to the `to` steps.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SfcTransition {
+    pub from: Vec<usize>,
+    pub to: Vec<usize>,
+    pub condition: String,
+}
+
+/// A chart written as `SFC ... END_SFC`, kept for display next to the statements it compiled to.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SfcChart {
+    pub title: String,
+    pub line: u32,
+    pub steps: Vec<SfcStep>,
+    pub transitions: Vec<SfcTransition>,
+}
+
 /// A parsed program: declarations, statements in source order (ladder rungs
 /// compiled into statements among them), and the rungs for display.
 #[derive(Debug, Clone, PartialEq)]
@@ -41,6 +69,7 @@ pub struct Program {
     /// `UserCall`.
     pub bodies: Vec<Vec<Stmt>>,
     pub rungs: Vec<Rung>,
+    pub charts: Vec<SfcChart>,
     pub probes: usize,
     /// Every direct address the program names, declared or used inline.
     pub addresses: std::collections::BTreeSet<super::address::Address>,

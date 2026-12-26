@@ -55,6 +55,28 @@ pub(in crate::app) const REVEALED: [&str; 17] = [
     "safety.export_validation",
 ];
 
+/// A row just unfolded moves to the top of the view, so what it holds is in sight without
+/// scrolling (R2B43-5). Its body grows over a few frames, so it is asked for that long; a person
+/// who scrolls is left alone.
+fn bring_up(ui: &egui::Ui, header: egui::Rect, id: egui::Id, opened: bool) {
+    let key = id.with("bring_up");
+    let ctx = ui.ctx();
+    let left: u8 = if opened {
+        16
+    } else {
+        ctx.data(|d| d.get_temp(key)).unwrap_or(0)
+    };
+    if left == 0 {
+        return;
+    }
+    let scrolled = ui.input(|i| i.smooth_scroll_delta != egui::Vec2::ZERO);
+    if !scrolled {
+        ui.scroll_to_rect(header, Some(egui::Align::TOP));
+        ctx.request_repaint();
+    }
+    ctx.data_mut(|d| d.insert_temp(key, if scrolled { 0 } else { left - 1 }));
+}
+
 /// Scrolls the window to `rect` when a lesson step points at `id` and the control is clipped.
 /// Gives up after a few hundred frames so it never fights the person's scrolling.
 pub(in crate::app) fn reveal(
@@ -183,15 +205,27 @@ pub(in crate::app) fn section(
     );
     // The last pre-test run, when it still fits the function, in the title too: the lines of
     // the individual tests sit inside rows that are folded.
-    let pre_failing = state
+    let pre_run = state
         .pre
         .as_ref()
         .filter(|(n, b, _)| *n == function.name && *b == basis)
-        .map(|(_, _, r)| r.iter().filter(|r| r.is_problem()).count());
+        .map(|(_, _, r)| r);
+    let pre_failing = pre_run.map(|r| r.iter().filter(|r| r.is_problem()).count());
+    // The orange lines are in the title too, or it says "none would fail" above one.
+    let pre_lost_allowed = pre_run.map_or(0, |r| {
+        r.iter()
+            .filter(|r| matches!(r, PreTest::LostAllowed(_)))
+            .count()
+    });
     let title = match pre_failing {
         Some(0) => format!("{title} · pre-test: none would fail"),
         Some(n) => format!("{title} · pre-test: {n} would fail"),
         None => title,
+    };
+    let title = match pre_lost_allowed {
+        0 => title,
+        1 => format!("{title}, 1 loses the function (the category allows it)"),
+        n => format!("{title}, {n} lose the function (the category allows it)"),
     };
     // A failed test turns the whole title red, so it shows while the rows are folded.
     let title_color = if p.failed > 0 || pre_failing.is_some_and(|n| n > 0) {
@@ -333,6 +367,13 @@ pub(in crate::app) fn section(
             });
             state.dirty |= changed;
         });
+    let opened = header.header_response.clicked() && !was_open;
+    bring_up(
+        ui,
+        header.header_response.rect,
+        header.header_response.id,
+        opened,
+    );
     reveal(
         ui,
         &mut state.reveal,
@@ -376,9 +417,11 @@ fn test_ui(
         .default_open(false)
         .show(ui, |ui| {
             for (n, s) in test.steps.iter().enumerate() {
-                ui.label(format!("{}. {s}", n + 1));
+                let text = ui.visuals().text_color();
+                crate::app::dialog_ui::wrapped_line(ui, text, format!("{}. {s}", n + 1));
             }
-            ui.label(format!("Expected: {}", test.expected));
+            let text = ui.visuals().text_color();
+            crate::app::dialog_ui::wrapped_line(ui, text, format!("Expected: {}", test.expected));
             if let Some(pt) = pre {
                 ui.colored_label(pre_color(pt), format!("Pre-test: {}", pt.text()));
             }
@@ -497,6 +540,13 @@ fn test_ui(
             }
             state.reveal = slot;
         });
+    let opened = shown.header_response.clicked() && !was_open;
+    bring_up(
+        ui,
+        shown.header_response.rect,
+        shown.header_response.id,
+        opened,
+    );
     if shown.header_response.clicked() {
         if shown.body_returned.is_some() {
             state.focus = Some(test.id.clone());

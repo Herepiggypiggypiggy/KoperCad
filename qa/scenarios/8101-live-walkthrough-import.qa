@@ -12,6 +12,9 @@ wait 4
 key Enter
 wait 20
 answer_dialog qa/fixtures/walkthrough-import.json
+# At 1366x768 the card scrolls: the walk-through rows are below the fold.
+scroll 1200 600 -600
+wait 6
 click_text "Import…"
 wait 20
 expect "Imported walk-through"

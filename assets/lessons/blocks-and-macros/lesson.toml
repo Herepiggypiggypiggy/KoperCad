@@ -27,12 +27,12 @@ text_nl = "Een macro is een bewaard exemplaar van een schakeling, dus geef eerst
 how = [
   "Click the breaker **-Q1**.",
   "Hold Shift and click the contactor **-K1** and the overload relay **-F1**.",
-  "The three devices turn blue and the status bar says **3 selected**. The wires between them come along when you save, so do not select them: a box dragged around the circuit picks up the wires too, the count is higher than 3 and the step does not tick.",
+  "The three devices are highlighted and the status bar says **3 selected**. The wires between them come along when you save, so do not select them: a box dragged around the circuit picks up the wires too, the count is higher than 3 and the step does not tick.",
 ]
 how_nl = [
   "Klik op de automaat **-Q1**.",
   "Houd Shift ingedrukt en klik op de contactor **-K1** en de motorbeveiliging **-F1**.",
-  "De drie apparaten worden blauw en de statusbalk zegt **3 selected**. De draden ertussen gaan mee bij het bewaren, selecteer ze dus niet: een kader om de schakeling slepen pakt de draden mee, dan is de telling hoger dan 3 en vinkt de stap niet af.",
+  "De drie apparaten lichten op en de statusbalk zegt **3 selected**. De draden ertussen gaan mee bij het bewaren, selecteer ze dus niet: een kader om de schakeling slepen pakt de draden mee, dan is de telling hoger dan 3 en vinkt de stap niet af.",
 ]
 point = { at = { device = "-Q1" } }
 expect = { selected_count = 3 }
@@ -110,7 +110,8 @@ how_nl = [
   "Klik op **dol-starter** in de lijst. De regel onder de lijst begint met **Takes** gevolgd door de drie nieuwe tags, in de volgorde van het venster.",
   "Druk op **Place**. De drie apparaten volgen nu de aanwijzer. Ga naar een vrije plek op pagina **Motor 2** en klik: ze landen daar en blijven geselecteerd.",
 ]
-expect = { count = { kind = "symbol", page = "Motor 2", at_least = 3 } }
+expect = { all = [ { signal = "dol_starter_placed" }, { count = { kind = "symbol", page = "Motor 2", at_least = 3 } } ] }
+manual = "The replay has no op that places a macro from the window"
 
 [[step]]
 id = "tags"

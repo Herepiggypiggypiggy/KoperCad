@@ -12,6 +12,33 @@ use super::{
 
 /// Most feeders one section's enclosure takes (more overfills its duct, see the site example).
 const SECTION_MAX_FEEDERS: usize = 8;
+
+/// A section holds this many places: eight for an ordinary feeder, so eight ordinary feeders.
+const SECTION_PLACES: usize = 8 * SECTION_MAX_FEEDERS;
+
+/// Most sections one incoming section feeds: with more, the 24 V and earth feeds fill the duct of
+/// the incoming section past its limit (16 sections were clean, 24 drew a duct at 131 %).
+const MAX_SECTIONS: usize = 16;
+
+/// Places a feeder takes of a section's 64. Heavier feeders fill the ducts of the section faster:
+/// motors from 22 kW take 18 (three per section), star-delta takes 24 up to 11 kW, 32 at 15 kW and
+/// the whole section from 22 kW, a spare place 8. Found by building the sections in the product
+/// walk (eight 37 kW feeders drew a duct at 110 % of its fill limit, four 11 kW star-delta
+/// feeders at 102 %, a mix of one 37 kW, one star-delta and two drives at 102 %); planning
+/// values, not a standard.
+fn slots(row: &FeederRow) -> usize {
+    if row.spare {
+        return 8;
+    }
+    match (row.starter.as_str(), row.power_kw) {
+        ("star-delta", kw) if kw >= 22.0 => SECTION_PLACES,
+        ("star-delta", kw) if kw >= 15.0 => 32,
+        ("star-delta", _) => 24,
+        (_, kw) if kw >= 22.0 => 18,
+        _ => 8,
+    }
+}
+
 /// The planning busbar rating of a feeder section in A (the lineup's `busbar_a`).
 const SECTION_BUSBAR_A: f64 = 250.0;
 
@@ -58,34 +85,33 @@ pub struct FromRows {
     pub config: LineupConfig,
 }
 
-/// A reference product whose maker value was read by hand. The planning article of the lineup is
-/// not a product and has no rating; the check uses the reference of the same current size and says so.
+/// A planning figure for a current size. The planning article of the lineup is not a product and has
+/// no rating; the check uses our own figure of the same size and says it is an estimate.
 pub struct Reference {
     /// Rated current of the reference, A (the lineup size it stands for).
     pub rated_a: f64,
-    /// Rated short-time withstand current or short-circuit rating, kA.
+    /// Planning short-time withstand current or short-circuit rating, kA.
     pub rating_ka: f64,
-    /// What the maker states, in the maker's words.
+    /// What kind of rating it is.
     pub basis: &'static str,
-    /// Article and where the value was read.
+    /// Where the figure comes from.
     pub source: &'static str,
 }
 
-/// Incoming switches: Siemens 3KD4232-0PE10-0 (400 A), Icw 13 kA for 1 s, data sheet dated 12.03.2015.
+/// Incoming switches.
 pub const INCOMER_REFERENCES: &[Reference] = &[Reference {
     rated_a: 400.0,
-    rating_ka: 13.0,
+    rating_ka: 12.0,
     basis: "Icw, 1 s",
-    source: "Siemens 3KD4232-0PE10-0 data sheet, https://static.mercateo.com/8a/ad2a47bdb38d422d92162af0181f7569/pdf/sie3kd4232-0pe10-0_en.pdf",
+    source: "our planning figure for a 400 A switch-disconnector, check the data sheet of yours",
 }];
 
-/// Busbar systems: Siemens 8US compact busbar system (up to 360 A, 3 pole), busbar supports
-/// 8US1923-5CA02, short-circuit current rating 54 kA IEC at 690 V (catalogue LV 10, 2025).
+/// Busbar systems.
 pub const BUSBAR_REFERENCES: &[Reference] = &[Reference {
     rated_a: 360.0,
-    rating_ka: 54.0,
-    basis: "short-circuit current rating SCCR, IEC, 3 pole",
-    source: "Siemens LV 10 catalogue 2025, 8US1923-5CA02, https://docs.rs-online.com/2960/A700000014066402.pdf",
+    rating_ka: 35.0,
+    basis: "short-circuit rating",
+    source: "our planning figure for a 360 A compact busbar, check the data sheet of yours",
 }];
 
 /// What the lineup configurator kept about a lineup, enough for the lineup check to run later on
@@ -173,7 +199,7 @@ impl LineupConfig {
                 ));
             }
             None => out.push_str(&format!(
-                "{what}: no maker value read for this size, compare the {ik:.0} kA of the supply with your own device data\n"
+                "{what}: no planning figure for this size, compare the {ik:.0} kA of the supply with your own device data\n"
             )),
         }
         };
@@ -225,11 +251,88 @@ impl LineupConfig {
                 )),
             }
         }
-        out.push_str("\nShort circuit (supply against read maker values)\n");
+        out.push_str("\nShort circuit (supply against planning figures)\n");
         out.push_str(&self.short_circuit_lines());
         out.push_str("Selectivity and heat are checked in their own windows.\n");
         out
     }
+}
+
+/// A sentence for the result when the supply's short-circuit current is above what the maker
+/// value read for the incoming switch allows (empty when it is within, or no value was read).
+fn incomer_rating_note(config: &LineupConfig) -> Option<String> {
+    let r = INCOMER_REFERENCES
+        .iter()
+        .find(|r| r.rated_a == config.incomer_a)?;
+    (config.short_circuit_ka > r.rating_ka).then(|| {
+        format!(
+            "WARNING: the {:.0} A incoming switch is rated {:.0} kA ({}), the supply gives {:.0} kA: it does not withstand the supply. Choose a switch with a higher rating or limit the fault current before it (Lineup check shows the source)",
+            config.incomer_a, r.rating_ka, r.basis, config.short_circuit_ka
+        )
+    })
+}
+
+/// The rows with a section given to each feeder: as few sections as the feeder limit allows, the
+/// largest loads placed first into the section with the least load (so the busbars share the
+/// current). Rows of several feeders may be split over sections. Spare places take a place each.
+fn auto_sections(rows: &[FeederRow], at_least: usize) -> Vec<FeederRow> {
+    let live: Vec<(usize, &FeederRow)> = rows
+        .iter()
+        .enumerate()
+        .filter(|(_, r)| r.count > 0)
+        .collect();
+    let places: usize = live.iter().map(|(_, r)| r.count * slots(r)).sum();
+    let sections = places.div_ceil(SECTION_PLACES).max(at_least);
+    let mut units: Vec<usize> = live
+        .iter()
+        .flat_map(|(i, r)| std::iter::repeat_n(*i, r.count))
+        .collect();
+    units.sort_by(|a, b| {
+        rows[*b]
+            .power_kw
+            .total_cmp(&rows[*a].power_kw)
+            .then(a.cmp(b))
+    });
+    // Fragmentation can leave a heavy feeder without a section that has room: one more section.
+    let mut sections = sections;
+    let (placed, sections) = loop {
+        let mut load = vec![0.0_f64; sections];
+        let mut count = vec![0usize; sections];
+        // (row, section) -> feeders
+        let mut placed: std::collections::BTreeMap<(usize, usize), usize> = Default::default();
+        let mut fits = true;
+        for &u in &units {
+            let Some(k) = (0..sections)
+                .filter(|k| count[*k] + slots(&rows[u]) <= SECTION_PLACES)
+                .min_by(|a, b| load[*a].total_cmp(&load[*b]))
+            else {
+                fits = false;
+                break;
+            };
+            if !rows[u].spare {
+                load[k] += rows[u].power_kw;
+            }
+            count[k] += slots(&rows[u]);
+            *placed.entry((u, k)).or_default() += 1;
+        }
+        if fits {
+            break (placed, sections);
+        }
+        sections += 1;
+    };
+    let mut out = Vec::new();
+    for k in 0..sections {
+        for (i, r) in rows.iter().enumerate() {
+            if let Some(n) = placed.get(&(i, k)) {
+                out.push(FeederRow {
+                    count: *n,
+                    section: format!("Section {}", k + 1),
+                    ..r.clone()
+                });
+            }
+        }
+    }
+    out
 }
 
 fn tag_ok(plant: &str) -> bool {
@@ -238,6 +341,51 @@ fn tag_ok(plant: &str) -> bool {
         && plant[1..]
             .chars()
             .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit())
+}
+
+/// Planning ratings of the main switch of a lineup with sections, A. The first one that carries
+/// the demand at 80 % is taken.
+pub(super) const MAIN_SWITCH_A: [u32; 10] =
+    [400, 630, 800, 1000, 1250, 1600, 2000, 2500, 3200, 4000];
+
+/// Cables 5G150 mm2 in parallel above the 400 A switch (planning values, not read from an
+/// installation standard: about 300 A per cable, to be checked); one is drawn, the note says how
+/// many the switch needs.
+pub(super) fn parallel_cables(rated_a: u32) -> u32 {
+    rated_a.div_ceil(300).max(2)
+}
+
+/// The main switch and supply cable of a lineup with sections for an estimated demand in A;
+/// `None` above the largest planning size.
+pub(super) fn main_incomer_for(demand_a: f64) -> Option<Incomer> {
+    let rated_a = MAIN_SWITCH_A
+        .into_iter()
+        .find(|a| demand_a <= 0.8 * f64::from(*a))?;
+    if rated_a == 400 {
+        return Some(Incomer {
+            article: "SD-3P-400A",
+            rated_a: 400,
+            supply_mm2: 120.0,
+            cable: "CABLE-5G120",
+        });
+    }
+    Some(Incomer {
+        article: Box::leak(format!("SD-3P-{rated_a}A").into_boxed_str()),
+        rated_a,
+        supply_mm2: 150.0,
+        cable: "CABLE-5G150",
+    })
+}
+
+/// The 125 A switch and 5G35 cable a lineup of sections may use for its incoming section when the
+/// whole plant is small (the production hall's preset).
+pub(super) fn small_section_incomer() -> Option<Incomer> {
+    Some(Incomer {
+        article: "SD-3P-125A",
+        rated_a: 125,
+        supply_mm2: 35.0,
+        cable: "CABLE-5G35",
+    })
 }
 
 /// The incoming switch and supply cable of one enclosure for an estimated demand in A; `None` above
@@ -272,11 +420,26 @@ pub fn lineup_from_rows(rows: &[FeederRow], supply: &SupplyInput) -> Result<From
         return Err(LineupError("diversity is a share between 0 and 1".into()));
     }
     let sectioned = rows.iter().any(|r| !r.section.trim().is_empty());
+    // Star-delta and reversing feeders have a page of their own and live in sections: a table
+    // with one and no section is split into sections by itself, as an over-large one is.
+    if !sectioned
+        && rows
+            .iter()
+            .any(|r| !r.spare && matches!(r.starter.as_str(), "star-delta" | "reversing"))
+    {
+        let mut built = lineup_from_rows(&auto_sections(rows, 1), supply)?;
+        built.notes.insert(
+            0,
+            "star-delta and reversing feeders have a page of their own and go in enclosures with sections, so the feeders were split into sections (8 feeders at most each, loads balanced); rename or move the sections in the table if you want them elsewhere".to_owned(),
+        );
+        return Ok(built);
+    }
     let mut notes = Vec::new();
     let mut groups: Vec<(String, FeederGroup)> = Vec::new();
     let mut section_kw: Vec<(String, f64)> = Vec::new();
     let mut kw_total = 0.0;
     let mut spares = 0;
+    let mut spare_in: Vec<(String, usize)> = Vec::new();
     for (i, r) in rows.iter().enumerate() {
         let at = format!("row {} ({})", i + 1, r.name);
         if r.name.trim().is_empty() {
@@ -287,6 +450,12 @@ pub fn lineup_from_rows(rows: &[FeederRow], supply: &SupplyInput) -> Result<From
         }
         if r.spare {
             spares += r.count;
+            let title = if r.section.trim().is_empty() {
+                "Main".to_owned()
+            } else {
+                r.section.trim().to_owned()
+            };
+            spare_in.push((title, r.count));
             continue;
         }
         if r.length_m <= 0.0 || r.length_m.is_nan() {
@@ -316,19 +485,35 @@ pub fn lineup_from_rows(rows: &[FeederRow], supply: &SupplyInput) -> Result<From
                     }
                 }
             }
-            ("reversing" | "soft", _) => {
-                return Err(LineupError(format!(
-                    "{at}: the {} starter is not built yet (direct-on-line and drive are)",
-                    r.starter
-                )));
-            }
+            ("soft", kw) => match sizing::kind(Starter::Soft, kw) {
+                Some(kind) => kind,
+                None => {
+                    return Err(LineupError(format!(
+                        "{at}: {kw} kW is not a standard motor size; the planning model sizes {} kW",
+                        sizing::sizes_text()
+                    )));
+                }
+            },
+            ("reversing", kw) => match sizing::kind(Starter::Reversing, kw) {
+                Some(kind) => kind,
+                None => {
+                    return Err(LineupError(format!(
+                        "{at}: {kw} kW is not a standard motor size; the planning model sizes {} kW",
+                        sizing::sizes_text()
+                    )));
+                }
+            },
             ("star-delta", 11.0) if sectioned => star_delta_11(),
-            ("star-delta", _) if sectioned => {
-                return Err(LineupError(format!(
-                    "{at}: no planning feeder for {} kW star-delta (size: 11 kW)",
-                    r.power_kw
-                )));
-            }
+            ("star-delta", kw) if sectioned => match sizing::kind(Starter::StarDelta, kw) {
+                Some(kind) => kind,
+                None => {
+                    return Err(LineupError(format!(
+                        "{at}: {} kW is not a standard motor size; the planning model sizes {} kW",
+                        r.power_kw,
+                        sizing::sizes_text()
+                    )));
+                }
+            },
             ("star-delta", _) => {
                 return Err(LineupError(format!(
                     "{at}: star-delta feeders go in a lineup with sections: give the rows a section"
@@ -376,7 +561,8 @@ pub fn lineup_from_rows(rows: &[FeederRow], supply: &SupplyInput) -> Result<From
     }
     if spares > 0 {
         notes.push(format!(
-            "{spares} spare feeder place(s) are left out of the drawing; the cabinet is sized without them"
+            "{spares} spare feeder place(s) are drawn as blank modules (no wires) in {}, and the cabinet is sized with them",
+            if sectioned { "the first section" } else { "the enclosure" }
         ));
     }
     let demand = kw_total * 1.8 * supply.diversity;
@@ -388,6 +574,12 @@ pub fn lineup_from_rows(rows: &[FeederRow], supply: &SupplyInput) -> Result<From
                 titles.push(t.clone());
             }
         }
+        if titles.len() > MAX_SECTIONS {
+            return Err(LineupError(format!(
+                "the lineup has {} sections; one incoming section feeds {MAX_SECTIONS} at most (a design limit of these lineups, found by building them): split the feeders into two lineups",
+                titles.len()
+            )));
+        }
         let mut sections = Vec::new();
         let mut cfg_sections: Vec<(String, usize, f64)> = Vec::new();
         for (n, title) in titles.iter().enumerate() {
@@ -397,9 +589,15 @@ pub fn lineup_from_rows(rows: &[FeederRow], supply: &SupplyInput) -> Result<From
                 .map(|(_, g)| g.clone())
                 .collect();
             let feeders: usize = mine.iter().map(|g| g.count).sum();
-            if feeders > SECTION_MAX_FEEDERS {
+            let places: usize = feeders
+                + spare_in
+                    .iter()
+                    .filter(|(t, _)| t == title)
+                    .map(|(_, c)| c)
+                    .sum::<usize>();
+            if places > SECTION_MAX_FEEDERS {
                 return Err(LineupError(format!(
-                    "section {title} has {feeders} feeders; the planning model fits at most {SECTION_MAX_FEEDERS} in one enclosure (a design limit of these lineups, not a standard value): \
+                    "section {title} has {places} feeders and spare places; the planning model fits at most {SECTION_MAX_FEEDERS} in one enclosure (a design limit of these lineups, not a standard value): \
 give some of its rows another section"
                 )));
             }
@@ -421,41 +619,59 @@ give some of its rows another section"
                 title: title.clone(),
                 content: SectionContent::Feeders(mine),
                 area: None,
+                spares: spare_in
+                    .iter()
+                    .filter(|(t, _)| t == title)
+                    .map(|(_, c)| c)
+                    .sum(),
             });
         }
-        if demand > 320.0 {
+        let Some(main) = main_incomer_for(demand) else {
             return Err(LineupError(format!(
-                "the demand of about {demand:.0} A is above the planning 400 A incoming switch"
+                "the demand of about {demand:.0} A is above the largest planning main switch (4000 A, loaded to 80 %)"
             )));
-        }
+        };
         notes.push(format!(
-            "{} sections: the incoming switch is the 400 A planning size, a design choice and not a sizing result (it is the only incomer the planning model has for a lineup with sections)",
-            sections.len()
+            "{} {}: main switch {} A, the first planning size that carries the demand of about {demand:.0} A at 80 % (planning ladder 400 to 4000 A, an estimate and not a sizing result){}",
+            sections.len(),
+            if sections.len() == 1 { "section" } else { "sections" },
+            main.rated_a,
+            if main.rated_a > 400 {
+                format!("; the supply is {} cables 5G150 mm2 in parallel (planning), one is drawn", parallel_cables(main.rated_a))
+            } else {
+                String::new()
+            }
         ));
+        let config = LineupConfig {
+            short_circuit_ka: supply.short_circuit_ka,
+            diversity: supply.diversity,
+            incomer_a: f64::from(main.rated_a),
+            busbar_a: Some(SECTION_BUSBAR_A),
+            sections: cfg_sections,
+        };
+        if let Some(note) = incomer_rating_note(&config) {
+            notes.insert(0, note);
+        }
         return Ok(FromRows {
             lineup: Lineup {
                 id: supply.id.clone(),
                 name: supply.name.clone(),
                 description: format!(
-                    "Motor control centre of {} enclosures: an incoming section with the 400 A main switch and the 24 V \
+                    "Motor control centre of {} enclosures: an incoming section with the {} A main switch and the 24 V \
 supply, and {} feeder section(s) with {} motor feeders in all, each section its own enclosure (+CAB2 on), sized from its \
 parts, heat-checked and given its own cable entries and busbar; one emergency stop per bay of three feeders drops the \
 control circuits of that bay. Maker parts are from the starter catalogue; parts marked generic have planning values \
 only. The 400 V / {} kA supply, ratings and cable lengths are planning values to replace with your own. Illustration \
 only, not a verified design.",
                     sections.len() + 1,
+                    main.rated_a,
                     sections.len(),
                     groups.iter().map(|(_, g)| g.count).sum::<usize>(),
                     supply.short_circuit_ka
                 ),
                 plant: supply.plant.clone(),
                 short_circuit_ka: supply.short_circuit_ka,
-                incomer: Incomer {
-                    article: "SD-3P-400A",
-                    rated_a: 400,
-                    supply_mm2: 120.0,
-                    cable: "CABLE-5G120",
-                },
+                incomer: main.clone(),
                 psu: Some(("Generic", "GEN-PSU-24V20A")),
                 cabinet: CabinetIntent {
                     duct_allowance: 0.3,
@@ -466,28 +682,41 @@ only, not a verified design.",
                 sections,
                 busbar_a: SECTION_BUSBAR_A,
                 power_per_page: 3,
+                spares: 0,
             },
             demand_a_estimate: demand,
             notes,
-            config: LineupConfig {
-                short_circuit_ka: supply.short_circuit_ka,
-                diversity: supply.diversity,
-                incomer_a: 400.0,
-                busbar_a: Some(SECTION_BUSBAR_A),
-                sections: cfg_sections,
-            },
+            config,
         });
     }
     let groups: Vec<FeederGroup> = groups.into_iter().map(|(_, g)| g).collect();
     let feeder_total: usize = groups.iter().map(|g| g.count).sum();
-    let incomer = incomer_for(demand).ok_or_else(|| {
-        LineupError(format!(
-            "the demand of about {demand:.0} A is above the largest planning incoming switch (125 A); \
-split the lineup into sections"
-        ))
-    })?;
+    let Some(incomer) = incomer_for(demand) else {
+        // More than the one-enclosure incomer carries: split the table into sections of its own
+        // accord, and say so, instead of sending the user to add section names by hand.
+        let split = auto_sections(rows, 2);
+        let mut built = lineup_from_rows(&split, supply)?;
+        built.notes.insert(
+            0,
+            format!(
+                "the demand of about {demand:.0} A is above the largest one-enclosure incoming switch, so the feeders were split into sections ({} feeders at most each, loads balanced) and a main switch sized for the demand; rename or move the sections in the table if you want them elsewhere",
+                SECTION_MAX_FEEDERS
+            ),
+        );
+        return Ok(built);
+    };
     let rated_a = incomer.rated_a;
     let base = hall();
+    let config = LineupConfig {
+        short_circuit_ka: supply.short_circuit_ka,
+        diversity: supply.diversity,
+        incomer_a: f64::from(rated_a),
+        busbar_a: None,
+        sections: vec![("Main".to_owned(), feeder_total, kw_total)],
+    };
+    if let Some(note) = incomer_rating_note(&config) {
+        notes.insert(0, note);
+    }
     Ok(FromRows {
         lineup: Lineup {
             id: supply.id.clone(),
@@ -513,15 +742,10 @@ Illustration only, not a verified design.",
             sections: Vec::new(),
             busbar_a: 250.0,
             power_per_page: 3,
+            spares,
         },
         demand_a_estimate: demand,
         notes,
-        config: LineupConfig {
-            short_circuit_ka: supply.short_circuit_ka,
-            diversity: supply.diversity,
-            incomer_a: f64::from(rated_a),
-            busbar_a: None,
-            sections: vec![("Main".to_owned(), feeder_total, kw_total)],
-        },
+        config,
     })
 }

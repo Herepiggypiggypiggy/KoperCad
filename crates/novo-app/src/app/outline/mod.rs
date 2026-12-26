@@ -196,6 +196,18 @@ pub(super) struct OutlineState {
 }
 
 impl OutlineState {
+    /// Another project: its revision and page count can match the old one's,
+    /// so rows kept by them would list pages that are not there and the Pages
+    /// column said "No pages yet" under an open page (PC2-115).
+    pub(super) fn forget_project(&mut self) {
+        self.cache = None;
+        self.rows_cache = None;
+        self.net_wires = None;
+        self.net_cables = None;
+        self.rows.clear();
+        self.picked.clear();
+    }
+
     pub(super) fn new() -> Self {
         Self {
             collapsed: BTreeSet::new(),
@@ -682,7 +694,7 @@ impl NovoApp {
         if workspace != super::workspace::Workspace::Cabinet {
             return false;
         }
-        if self.cabinet.location.as_ref() != Some(&s.tag) {
+        if self.cabinet.location != Some(novo_layout::model::panel_of(&s.tag)) {
             return false;
         }
         let plate = novo_layout::surfaces::MAIN_PLATE;
@@ -707,7 +719,7 @@ impl NovoApp {
             d.project()
                 .structures()
                 .find(|s| s.id == structure)
-                .map(|s| s.tag.clone())
+                .map(|s| novo_layout::model::panel_of(&s.tag))
         }) else {
             return;
         };
@@ -1616,14 +1628,16 @@ impl NovoApp {
                 ..
             } => {
                 let (pages, devices, _) = tree::level_usage(project, Aspect::Location, location);
-                let plate = project
-                    .structure_by_tag(&DeviceTag {
+                let plate = novo_layout::model::panel_structure(
+                    project,
+                    &DeviceTag {
                         location: location.clone(),
                         ..Default::default()
-                    })
-                    .and_then(|s| s.plate)
-                    .map(|p| format!(" · plate {} x {} mm", p.width, p.height))
-                    .unwrap_or_default();
+                    },
+                )
+                .and_then(|s| s.plate)
+                .map(|p| format!(" · plate {} x {} mm", p.width, p.height))
+                .unwrap_or_default();
                 Some(format!(
                     "{} · {pages} pages, {devices} devices{plate}",
                     if *enclosure { "Cabinet" } else { "Location" }
@@ -1831,7 +1845,9 @@ impl NovoApp {
                 });
                 self.ol.reveal = Some(Reveal::Page { page, rename: true });
                 // The title box lives in the Pages panel: a rename from
-                // Ctrl+K with the panel closed would be invisible.
+                // Ctrl+K with the panel closed would be invisible, and so
+                // would one behind an old search that shows a flat list.
+                self.page_filter.clear();
                 self.outline_open = true;
             }
             Act::RenameGroup(levels) => {
@@ -2065,6 +2081,11 @@ impl NovoApp {
             return;
         };
         if let Some(order) = super::pages::order_after_step(&siblings, page, down) {
+            self.learn_command(if down {
+                "page.move_down"
+            } else {
+                "page.move_up"
+            });
             self.reorder_pages(order);
             self.ol.reveal = Some(Reveal::Page {
                 page,
@@ -2107,6 +2128,11 @@ impl NovoApp {
         };
         if let Some(order) = super::pages::order_after_group_drop(&siblings, pages, neighbour, down)
         {
+            self.learn_command(if down {
+                "page.move_down"
+            } else {
+                "page.move_up"
+            });
             self.reorder_pages(order);
             self.ol.reveal = Some(Reveal::Page {
                 page: first,
@@ -2151,6 +2177,7 @@ impl NovoApp {
             })
             .is_some()
         {
+            self.learn_command("page.delete");
             self.message(Level::Info, format!("Deleted {n} pages (Ctrl+Z undoes)"));
             if self.current_page.is_some_and(|c| pages.contains(&c))
                 && let Some(next) = next
@@ -2188,6 +2215,7 @@ impl NovoApp {
             .edit("Delete page", |tx| tx.delete_page(page))
             .is_some()
         {
+            self.learn_command("page.delete");
             self.message(Level::Info, format!("Deleted page {label} (Ctrl+Z undoes)"));
             if self.current_page == Some(page)
                 && let Some(next) = next
@@ -2279,6 +2307,7 @@ impl NovoApp {
                 tree::delete_level_and_pages(tx, aspect, &levels)
             });
             if let Some(n) = n {
+                self.learn_command("page.delete");
                 self.message(Level::Info, format!("Deleted {n} pages (Ctrl+Z undoes)"));
             }
             self.ol.selected = None;
@@ -2793,10 +2822,13 @@ impl NovoApp {
                 has_plate: false,
             }),
             Key::Cabinet(levels) => {
-                let s = project.structure_by_tag(&DeviceTag {
-                    location: levels.clone(),
-                    ..Default::default()
-                });
+                let s = novo_layout::model::panel_structure(
+                    project,
+                    &DeviceTag {
+                        location: levels.clone(),
+                        ..Default::default()
+                    },
+                );
                 Some(PropsForm::Level {
                     aspect: Aspect::Location,
                     name: level_text(&levels),
@@ -3051,13 +3083,14 @@ impl NovoApp {
             let page = self.edit("New cabinet", |tx| {
                 let page = tree::add_cabinet(tx, &spec)?;
                 if let Some(enclosure) = &enclosure_name
-                    && let Some(id) = tx
-                        .project()
-                        .structure_by_tag(&DeviceTag {
+                    && let Some(id) = novo_layout::model::panel_structure(
+                        tx.project(),
+                        &DeviceTag {
                             location: vec![spec.name.clone()],
                             ..Default::default()
-                        })
-                        .map(|s| s.id)
+                        },
+                    )
+                    .map(|s| s.id)
                 {
                     tx.execute(Command::SetProperty {
                         target: AnyId::Structure(id),
@@ -3066,13 +3099,14 @@ impl NovoApp {
                     })?;
                 }
                 if let Some(choice) = &choice
-                    && let Some(id) = tx
-                        .project()
-                        .structure_by_tag(&DeviceTag {
+                    && let Some(id) = novo_layout::model::panel_structure(
+                        tx.project(),
+                        &DeviceTag {
                             location: vec![spec.name.clone()],
                             ..Default::default()
-                        })
-                        .map(|s| s.id)
+                        },
+                    )
+                    .map(|s| s.id)
                 {
                     let mut props = novo_core::Properties::new();
                     choice.spec.write(&mut props);
@@ -3387,7 +3421,9 @@ impl NovoApp {
                             location: location.clone(),
                             ..Default::default()
                         };
-                        let id = match tx.project().structure_by_tag(&tag).map(|s| s.id) {
+                        let id = match novo_layout::model::panel_structure(tx.project(), &tag)
+                            .map(|s| s.id)
+                        {
                             Some(id) => id,
                             None => tx.add_structure(tag, "", true)?,
                         };
@@ -3478,4 +3514,23 @@ fn pick_or_none<T: Clone + PartialEq>(
 #[cfg(test)]
 mod tests {
     mod outline;
+}
+
+#[cfg(test)]
+mod replaced_project_tests {
+    use crate::app::gate1_tests::Drive;
+
+    /// PC2-115: rows kept from the project before must not be read for the next one.
+    #[test]
+    fn another_project_starts_without_the_old_page_rows() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, crate::actions::Action::NewProject);
+        d.frame();
+        d.app.page_rows();
+        assert!(d.app.ol.rows_cache.is_some());
+        d.app.document_replaced();
+        assert!(d.app.ol.rows_cache.is_none() && d.app.ol.rows.is_empty());
+    }
 }

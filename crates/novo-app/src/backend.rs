@@ -115,6 +115,12 @@ pub trait ProjectBackend {
         Err(BackendError::Unavailable("Opening a sample project"))
     }
 
+    /// Starts a new, unsaved project from a document drawn elsewhere (on a
+    /// worker thread), keeping its saved state, replacing any open one.
+    fn adopt_document(&mut self, document: Document) -> Result<(), BackendError> {
+        self.new_project_from(document.project().clone())
+    }
+
     /// Opens a project file, replacing any open project. A file from
     /// [`Self::unsaved_projects`] opens as an untitled project. Fails,
     /// leaving the open project as it was, if that one cannot be written
@@ -560,6 +566,13 @@ impl ProjectBackend for StorageBackend {
     fn new_project_from(&mut self, project: Project) -> Result<(), BackendError> {
         self.close_session()?;
         self.document = Some(Document::new(healed(project)));
+        self.start_untitled();
+        Ok(())
+    }
+
+    fn adopt_document(&mut self, document: Document) -> Result<(), BackendError> {
+        self.close_session()?;
+        self.document = Some(document);
         self.start_untitled();
         Ok(())
     }
@@ -1180,19 +1193,12 @@ pub fn page_rows_reusing(
         let output = reports.get(project, &sheets[0].report);
         for (i, sheet) in sheets.iter().enumerate() {
             let (title, shows) = output
-                .map(|o| {
-                    let section = o
-                        .sections
-                        .get(sheet.sheet.section)
-                        .map(|s| s.title.as_str())
-                        .unwrap_or_default();
-                    (o.title.as_str(), section)
-                })
+                .map(|o| (o.title.as_str(), sheet.sheet.shows(o)))
                 .unwrap_or_default();
             let mut label = format!("{}  {title}", sheet.name);
             if !shows.is_empty() {
                 label.push_str(" · ");
-                label.push_str(shows);
+                label.push_str(&shows);
             }
             rows.push(PageRow {
                 page: p.id,

@@ -24,9 +24,7 @@ impl crate::app::NovoApp {
         let many = self.backend.document().is_some_and(|doc| {
             let project = doc.project();
             let loc = self.cabinet.location.as_ref();
-            project
-                .structures()
-                .find(|s| s.enclosure && loc == Some(&s.tag))
+            loc.and_then(|l| novo_layout::model::panel_enclosure(project, l))
                 .and_then(|s| summarize(project, s.id))
                 .is_some_and(|sum| sum.rows.len() > 1)
         });
