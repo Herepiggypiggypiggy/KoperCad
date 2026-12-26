@@ -127,6 +127,28 @@ pub(crate) fn device_number(project: &Project, device: DeviceId, key: &str) -> O
     }
 }
 
+/// The current an adjustable breaker or relay is set to (`setting_a`), when that
+/// is usable as its rating `In` for a circuit carrying `load_a`: the device
+/// states its range, the setting lies inside it and not above
+/// `rated_current_a`, and it is not below a known load. Anything else leaves
+/// the circuit judged on the device's rating. Only for overload coordination
+/// and cable sizing: fault checks keep their own values.
+pub(crate) fn stated_setting_a(
+    project: &Project,
+    device: DeviceId,
+    load_a: Option<f64>,
+) -> Option<f64> {
+    let get = |key| device_number(project, device, key).filter(|a| a.is_finite() && *a > 0.0);
+    let (setting, low, high) = (get("setting_a")?, get(SETTING_MIN_A)?, get(SETTING_MAX_A)?);
+    // An unknown load says nothing against the setting: the breaker lets no
+    // more than it through, and the wire sizing compares it with the load.
+    let load = load_a.filter(|a| *a > 0.0).unwrap_or(0.0);
+    let slack = 1e-9;
+    let rated = get("rated_current_a").map_or(high, |r| r.min(high));
+    (setting >= low - slack && setting <= rated + slack && setting >= load - slack)
+        .then_some(setting)
+}
+
 /// Whether the value of `key` was written by the planner (`calc_plan`), not read from anything.
 pub(crate) fn is_estimate(properties: &Properties, key: &str) -> bool {
     text(
@@ -698,7 +720,12 @@ fn cable_rating(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             let stated_method = installation_method_text(project, wire)
                 .as_deref()
                 .and_then(Method::parse);
-            let limit = rated * conductor.share;
+            let set = stated_setting_a(
+                project,
+                device,
+                conductor.load_a.map(|a| a / conductor.share),
+            );
+            let limit = set.unwrap_or(rated) * conductor.share;
             let circuit = |method| Circuit {
                 design_current: conductor.load_a.unwrap_or(0.0),
                 device_rating: conductor.relay_setting_a.map_or(limit, |r| r.min(limit)),
@@ -767,6 +794,11 @@ fn cable_rating(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                     .get(&wire.id)
                     .filter(|_| wire_number(project, wire, GROUPED_CIRCUITS).is_none());
                 finding.message = format!("{tag}: {}{suffix}", finding.message);
+                if let Some(a) = set {
+                    finding
+                        .message
+                        .push_str(&format!(" ({tag} set to {} A)", crate::calc::num(a)));
+                }
                 if let Some(n) = counted {
                     finding
                         .message
@@ -816,7 +848,12 @@ pub fn sections_for_rating(project: &Project, netlist: &Netlist) -> Vec<(WireId,
             if !carries_load(project, netlist, wire) {
                 continue;
             }
-            let limit = rated * conductor.share;
+            let set = stated_setting_a(
+                project,
+                device,
+                conductor.load_a.map(|a| a / conductor.share),
+            );
+            let limit = set.unwrap_or(rated) * conductor.share;
             let fits = |s: f64| {
                 check_overload(&Circuit {
                     design_current: conductor.load_a.unwrap_or(0.0),

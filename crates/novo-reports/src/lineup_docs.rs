@@ -121,7 +121,8 @@ pub fn feeders(project: &Project) -> Vec<Feeder> {
     let mut qs: Vec<&novo_core::Device> = project
         .devices()
         .filter(|d| level_number(product_of(&d.tag), 'Q').is_some())
-        .filter(|d| d.description.ends_with("motor protection"))
+        // "<feeder> motor protection", with the setting after it where one is stated.
+        .filter(|d| d.description.contains("motor protection"))
         .collect();
     qs.sort_by(|a, b| tag_cmp(&a.tag, &b.tag));
     for q in qs {
@@ -163,13 +164,19 @@ pub fn feeders(project: &Project) -> Vec<Feeder> {
                 ))
             })
             .unwrap_or_default();
+        // What the breaker is set to, after the range it can be set in.
+        let setting = match q.properties.get("setting_a").and_then(num) {
+            Some(a) if setting.is_empty() => format!("set {} A", number_text(a)),
+            Some(a) => format!("{setting}, set {} A", number_text(a)),
+            None => setting,
+        };
         let kw = part_of(motor)
             .and_then(|p| p.properties.get("rated_power_kw"))
             .and_then(num);
         let name = q
             .description
-            .strip_suffix(" motor protection")
-            .unwrap_or(&q.description)
+            .split_once(" motor protection")
+            .map_or(q.description.as_str(), |(name, _)| name)
             .to_owned();
         let cable = cable_of(&plant, n);
         out.push(Feeder {

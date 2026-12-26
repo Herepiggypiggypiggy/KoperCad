@@ -95,6 +95,23 @@ pub struct FeederGroup {
     pub cable_length_m: f64,
 }
 
+/// Sizes and breaker setting of one feeder group, by the group's name, where
+/// the shipped example states them: what the wire sizing asks for once the
+/// circuits sharing a duct are counted. A group with none is drawn at the
+/// planning sizes of its motor.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FeederPlan {
+    pub group: &'static str,
+    /// Wires up to the contactor or drive (and to the terminals of a direct start), mm2.
+    pub supply_mm2: f64,
+    /// Wires to the motor and the motor cable, mm2.
+    pub motor_mm2: f64,
+    /// The planning cable article and its description, where it is not the kind's own.
+    pub cable: Option<(&'static str, &'static str)>,
+    /// What the motor protection breaker is set to, A.
+    pub setting_a: Option<f64>,
+}
+
 /// Which incoming switch the lineup has.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Incomer {
@@ -160,6 +177,8 @@ pub struct Lineup {
     pub busbar_a: f64,
     /// Feeders per power page (one-enclosure lineups).
     pub power_per_page: usize,
+    /// Stated sizes and breaker settings by feeder group.
+    pub plan: Vec<FeederPlan>,
 }
 
 /// One enclosure of a lineup.
@@ -348,6 +367,39 @@ lengths are planning values to replace with your own. Illustration only, not a v
         sections: Vec::new(),
         busbar_a: 250.0,
         power_per_page: 3,
+        plan: vec![
+            FeederPlan {
+                group: "Conveyor",
+                supply_mm2: 4.0,
+                motor_mm2: 4.0,
+                cable: Some(("CABLE-4G4", "Motor cable 4G4 mm\u{b2}")),
+                setting_a: None,
+            },
+            FeederPlan {
+                group: "Extraction fan",
+                supply_mm2: 2.5,
+                motor_mm2: 2.5,
+                cable: Some(("CABLE-4G2.5", "Motor cable 4G2.5 mm\u{b2}")),
+                setting_a: Some(8.5),
+            },
+            FeederPlan {
+                group: "Process pump",
+                supply_mm2: 4.0,
+                motor_mm2: 1.5,
+                cable: None,
+                setting_a: None,
+            },
+            FeederPlan {
+                group: "Blower",
+                supply_mm2: 10.0,
+                motor_mm2: 10.0,
+                cable: Some((
+                    "CABLE-4G10-SCREENED",
+                    "Motor cable 4G10 mm\u{b2} plus screen, for frequency drives",
+                )),
+                setting_a: Some(20.0),
+            },
+        ],
     }
 }
 
@@ -436,6 +488,7 @@ pub fn process_site() -> Lineup {
         ],
         busbar_a: 250.0,
         power_per_page: 3,
+        plan: Vec::new(),
     }
 }
 
@@ -1208,7 +1261,13 @@ fn control_column(
     w(s, format!("{lamp}:X2"), format!("{l0}:1"), &[]);
 }
 
-fn feeder_devices(s: &mut Draft, n: usize, k: &FeederKind, name: &str) -> Result<(), LineupError> {
+fn feeder_devices(
+    s: &mut Draft,
+    n: usize,
+    k: &FeederKind,
+    name: &str,
+    setting_a: Option<f64>,
+) -> Result<(), LineupError> {
     let part = |key: &str| match sizing::article_id(key) {
         Some(id) => Ok(Part::Article(id.to_owned())),
         None => cat(key).map(Part::Catalog),
@@ -1235,6 +1294,25 @@ fn feeder_devices(s: &mut Draft, n: usize, k: &FeederKind, name: &str) -> Result
             format!("{name} contactor"),
             part(k.contactor)?,
         );
+    }
+    // The breaker that was just added is set where the plan says so.
+    if let Some(a) = setting_a
+        && let Some(q) = s
+            .devices
+            .iter_mut()
+            .rev()
+            .find(|d| d.tag.ends_with(&format!("-Q{n}")))
+    {
+        q.description = format!("{}, set to {} A", q.description, num(a));
+        q.num_props.push(("setting_a", a));
+        // The generic 20 to 25 A breaker states the range it is set in.
+        if let Some(article) = s.articles.iter_mut().find(|a| a.id == "MPCB-20-25A")
+            && k.mpcb == "mpcb25"
+            && !article.props.iter().any(|(key, _)| *key == "setting_min_a")
+        {
+            article.props.push(("setting_min_a", 20.0));
+            article.props.push(("setting_max_a", 25.0));
+        }
     }
     if let Some(d) = k.drive {
         s.device(
@@ -1281,6 +1359,7 @@ fn power_feeder(
     n: usize,
     strip: &str,
     f: &Feeder,
+    plan: Option<&FeederPlan>,
 ) -> Result<(), LineupError> {
     let mm2_in = if f.kind.motor_mm2 < 4.0 {
         2.5
@@ -1289,16 +1368,10 @@ fn power_feeder(
     } else {
         f.kind.motor_mm2
     };
-    let (cable, cores, shields) = power_column(
-        s,
-        page,
-        x0,
-        n,
-        strip,
-        f.kind.starter,
-        mm2_in,
-        f.kind.motor_mm2,
-    );
+    let mm2_in = plan.map_or(mm2_in, |p| p.supply_mm2);
+    let motor_mm2 = plan.map_or(f.kind.motor_mm2, |p| p.motor_mm2);
+    let (cable, cores, shields) =
+        power_column(s, page, x0, n, strip, f.kind.starter, mm2_in, motor_mm2);
     let part = match f.kind.cable {
         key if sizing::article_id(key).is_some() => {
             Part::Article(sizing::article_id(key).unwrap_or_default().to_owned())
@@ -1307,16 +1380,25 @@ fn power_feeder(
         "cable_4g15s" => Part::Article("CABLE-4G1.5-SCREENED".into()),
         _ => Part::Article("CABLE-4G6-SCREENED".into()),
     };
+    let part = match plan.and_then(|p| p.cable) {
+        Some((id, description)) => {
+            if !s.articles.iter().any(|a| a.id == id) {
+                s.article(id, description, (0.0, 0.0, 0.0), 0.0, &[]);
+            }
+            Part::Article(id.into())
+        }
+        None => part,
+    };
     s.cables.push(CableRow {
         tag: cable.clone(),
         cores,
-        mm2: f.kind.motor_mm2,
+        mm2: motor_mm2,
         length_m: f.length_m,
         description: format!("{} motor cable", f.name),
         shields,
     });
     s.cable_parts.push((cable, part));
-    feeder_devices(s, n, &f.kind, &f.name)
+    feeder_devices(s, n, &f.kind, &f.name, plan.and_then(|p| p.setting_a))
 }
 
 /// The control column of feeder `n`, the `j`-th on its control page.
@@ -1342,6 +1424,7 @@ struct Feeder {
     name: String,
     kind: FeederKind,
     length_m: f64,
+    plan: Option<FeederPlan>,
 }
 
 impl Lineup {
@@ -1622,6 +1705,7 @@ impl Lineup {
                         g.name.clone()
                     },
                     kind: g.kind.clone(),
+                    plan: self.plan.iter().find(|p| p.group == g.name).cloned(),
                     length_m: g.cable_length_m,
                 });
             }
@@ -1636,7 +1720,15 @@ impl Lineup {
                 first + chunk.len() + 10
             ));
             for (j, f) in chunk.iter().enumerate() {
-                power_feeder(s, &page, 40.0 + 110.0 * j as f64, first + j + 11, &x1, f)?;
+                power_feeder(
+                    s,
+                    &page,
+                    40.0 + 110.0 * j as f64,
+                    first + j + 11,
+                    &x1,
+                    f,
+                    f.plan.as_ref(),
+                )?;
             }
         }
 
@@ -1703,6 +1795,7 @@ impl Lineup {
                         name: format!("{} {}", g.name, i + 1),
                         kind: g.kind.clone(),
                         length_m: g.cable_length_m,
+                        plan: None,
                     });
                 }
             }
@@ -1778,7 +1871,7 @@ impl Lineup {
                         reversing::devices(s, m, &f.name, &f.kind)?;
                         continue;
                     }
-                    power_feeder(s, &page, 40.0 + 110.0 * j as f64, m, &x1, f)?;
+                    power_feeder(s, &page, 40.0 + 110.0 * j as f64, m, &x1, f, None)?;
                 }
             }
             for (pi, group) in pages.iter().enumerate() {

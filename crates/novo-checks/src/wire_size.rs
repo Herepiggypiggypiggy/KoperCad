@@ -45,7 +45,8 @@ use crate::calc::cable::{Circuit, Loaded, Method};
 use crate::calc::drop::{Run, Supply};
 use crate::calc::tables::TableSet;
 use crate::calc_checks::{
-    AMBIENT_C, GROUPED_CIRCUITS, installation_method_text, number, wire_insulation, wire_number,
+    AMBIENT_C, GROUPED_CIRCUITS, installation_method_text, number, stated_setting_a,
+    wire_insulation, wire_number,
 };
 use crate::single_line::{Origin, SingleLine, single_line_with};
 use crate::standards::keys;
@@ -422,6 +423,11 @@ pub fn size_from(
         }
     }
     let mut out = WireSizes::default();
+    let devices: BTreeMap<&str, novo_core::DeviceId> = diagram
+        .nodes
+        .iter()
+        .filter_map(|n| Some((n.tag.as_str(), n.device?)))
+        .collect();
     for node in &diagram.nodes {
         let Some(link) = &node.link else { continue };
         let Some(load) = link.current_a.value.filter(|a| *a > 0.0) else {
@@ -438,10 +444,17 @@ pub fn size_from(
             Supply::TwoWire
         };
         let voltage = link.voltage_v.value.unwrap_or(diagram.voltage_v);
-        let design = link
+        // An adjustable breaker with a usable setting is rated at that setting.
+        let set = link.protected_by.as_ref().and_then(|(tag, _)| {
+            devices
+                .get(tag.as_str())
+                .and_then(|d| stated_setting_a(project, *d, Some(load)))
+        });
+        let protector = link
             .protected_by
-            .as_ref()
-            .map_or(load, |(_, n)| load.max(*n));
+            .clone()
+            .map(|(tag, n)| (tag, set.map_or(n, |s| s.min(n))));
+        let design = protector.as_ref().map_or(load, |(_, n)| load.max(*n));
         // The diagram follows one conductor of a run; the other phases lie
         // between the same two symbols and carry the same current.
         let mut members: Vec<(WireId, Option<f64>)> = Vec::new();
@@ -588,10 +601,15 @@ pub fn size_from(
                             iz.map_or("?".to_owned(), crate::single_line::fmt),
                             crate::single_line::fmt(design),
                             crate::single_line::fmt(load),
-                            match &link.protected_by {
+                            match &protector {
                                 Some((tag, n)) if *n > load => format!(
-                                    ", {} A protective device {tag}",
-                                    crate::single_line::fmt(*n)
+                                    ", {} A {} {tag}",
+                                    crate::single_line::fmt(*n),
+                                    if set.is_some() {
+                                        "set on"
+                                    } else {
+                                        "protective device"
+                                    }
                                 ),
                                 _ => String::new(),
                             }
@@ -618,7 +636,7 @@ pub fn size_from(
                 wire: wire_id,
                 load_a: load,
                 load_origin: link.current_a.origin,
-                protector: link.protected_by.clone(),
+                protector: protector.clone(),
                 design_a: design,
                 method,
                 insulation,

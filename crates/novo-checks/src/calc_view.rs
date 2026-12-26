@@ -513,14 +513,27 @@ fn circuit_entry(
                 crate::calc::num(crate::calc_checks::MOTOR_PROTECTOR_MAGNETIC_FACTOR)
             ));
         }
+        // The circuit's own breaker, set below its rating.
+        let set = crate::calc_checks::stated_setting_a(
+            project,
+            device,
+            conductor.load_a.map(|a| a / conductor.share),
+        );
         let load_a = conductor.load_a.unwrap_or_else(|| {
             load_missing = true;
+            let most = set.unwrap_or(rated) * conductor.share;
             notes.push(format!(
                 "load_current_a is not stated on the wire: the device rating {} A is used as the load, the most the device allows",
-                crate::calc::num(rated * conductor.share)
+                crate::calc::num(most)
             ));
-            rated * conductor.share
+            most
         });
+        if let Some(a) = set {
+            notes.push(format!(
+                "{tag} set to {} A: taken as its rating for the cable",
+                crate::calc::num(a)
+            ));
+        }
         if let Some(note) = &conductor.note {
             notes.push(note.clone());
         }
@@ -528,9 +541,11 @@ fn circuit_entry(
         // way, and only the phase share of the line current in a star-delta.
         let overload_setting_a = {
             let device_limit = rated * conductor.share;
+            let own = set.map(|s| (s * conductor.share).min(device_limit));
             conductor
                 .relay_setting_a
-                .map(|r| r.min(device_limit))
+                .map(|r| r.min(own.unwrap_or(device_limit)))
+                .or(own)
                 // A relay with no setting is taken to be set to the load.
                 .or(conductor.relay_unset.then_some(load_a.min(device_limit)))
                 .or((conductor.share < 1.0).then_some(device_limit))
