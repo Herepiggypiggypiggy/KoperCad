@@ -15,6 +15,7 @@ wait 6
 wait 12
 shot 01-live-after
 check_layout
+# A done step waits for Next (the lesson start was made clean).
 wait_s 2
 try click_text "Next"
 wait 12
@@ -41,7 +42,6 @@ wait 12
 wait 12
 shot 03-try-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 4 kind
@@ -79,7 +79,6 @@ wait 8
 wait 12
 shot 05-meter-after-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 6 meter-before
@@ -110,7 +109,6 @@ wait 8
 wait 12
 shot 06-meter-before-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 7 find
@@ -147,7 +145,6 @@ wait 10
 wait 12
 shot 08-repair-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 9 prove
@@ -182,7 +179,6 @@ wait 8
 wait 12
 shot 09-prove-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 10 run
@@ -201,7 +197,6 @@ wait 12
 wait 12
 shot 10-run-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 11 report-back

@@ -131,6 +131,9 @@ pub fn lesson_quality(lesson: &Lesson, buttons: &Buttons) -> Vec<Finding> {
         hold(&mut sink, step, buttons);
         names(&mut sink, step);
         ticks(&mut sink, step);
+        switch(&mut sink, step);
+        find(&mut sink, step);
+        unticked(&mut sink, step);
         answer(&mut sink, step);
     }
     answer_order(&mut sink);
@@ -231,6 +234,15 @@ impl Sink<'_> {
             step: step.map(|s| s.id.clone()),
             message: format!("[{rule}] {message}"),
         });
+    }
+
+    /// A finding that is printed but does not fail the check: a pattern older lessons still
+    /// have in many places.
+    fn warn(&mut self, step: Option<&Step>, rule: &str, message: String) {
+        self.add(step, rule, message);
+        if let Some(last) = self.out.last_mut() {
+            last.severity = Severity::Warning;
+        }
     }
 }
 
@@ -631,6 +643,72 @@ fn ticks(sink: &mut Sink<'_>, step: &Step) {
             "ticks",
             "a step that asks the learner to look or find ticks on a bare key or click, before they have looked; \
              tick on what they found, or make it a reading step with Next"
+                .to_owned(),
+        );
+    }
+}
+
+// ---------------------------------------------------------------- switches
+
+/// Chips that switch on and off: a click on one that is already on switches it off.
+const SWITCHES: &[&str] = &[
+    "emc.plate.bonding",
+    "emc.plate.classes",
+    "emc.plate.exposure",
+    "emc.plate.hotspots",
+    "emc.plate.keepclear",
+    "emc.plate.shields",
+];
+
+/// `[switch]`: a step that asks to switch a layer on ticks on the layer being on (`showing`),
+/// not on a click, which also ticks when the click switches it off (B7-172, B7-173).
+fn switch(sink: &mut Sink<'_>, step: &Step) {
+    if let Some(Check::Clicked(id)) = &step.expect
+        && SWITCHES.contains(&id.as_str())
+    {
+        sink.add(
+            Some(step),
+            "switch",
+            format!(
+                "`clicked = \"{id}\"` also ticks on switching it off; use `showing = \"{id}\"`"
+            ),
+        );
+    }
+}
+
+/// `[find]`: the question that names the faulty device ticks on the right answer only (B7-55).
+fn find(sink: &mut Sink<'_>, step: &Step) {
+    if step.id == "find"
+        && step.predict.is_some()
+        && matches!(step.expect, Some(Check::Predicted(true)))
+    {
+        sink.add(
+            Some(step),
+            "find",
+            "a wrong device would tick this step; use `expect = { predicted_right = true }`"
+                .to_owned(),
+        );
+    }
+}
+
+/// `[unticked]`: a step whose first instruction is an action on the program, with nothing to
+/// tick on it, lights Next before the learner has done it (B7-59, B7-88, B7-157, B7-166).
+fn unticked(sink: &mut Sink<'_>, step: &Step) {
+    let Some(first) = step.how.first() else {
+        return;
+    };
+    const ACTIONS: &[&str] = &[
+        "Click", "Press", "Tick", "Delete", "Drag", "Choose", "Pick", "Type", "Export",
+    ];
+    let acts = first
+        .split(". ")
+        .any(|s| ACTIONS.iter().any(|a| s.starts_with(a)));
+    if step.expect.is_none() && acts && !first.contains("build_order.next") {
+        sink.warn(
+            Some(step),
+            "unticked",
+            "Next is lit before this action is done; give the step an `expect` (add a signal if \
+             none fits)"
                 .to_owned(),
         );
     }

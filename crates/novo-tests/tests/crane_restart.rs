@@ -296,12 +296,18 @@ fn causes(plant: &Plant) -> Vec<Cause> {
     assert!(!out.is_empty(), "an emergency stop button");
     // The simulation feeds named potentials by themselves, so the supply is taken away at the
     // potentials: the incoming phases and the control voltage.
-    let lost: Vec<Defect> = ["MA1", "MA2", "MA3", "CC", "CE"]
-        .iter()
-        .map(|p| Defect::PhaseLost {
-            potential: (*p).into(),
+    // A tandem names them per crane (`C2.MA1`).
+    let lost: Vec<Defect> = plant
+        .project
+        .potentials()
+        .map(|p| p.name.to_string())
+        .filter(|name| {
+            let base = name.rsplit('.').next().expect("a name");
+            ["MA1", "MA2", "MA3", "CC", "CE"].contains(&base)
         })
+        .map(|potential| Defect::PhaseLost { potential })
         .collect();
+    assert!(lost.len() >= 5, "the supply's potentials");
     out.push(Cause {
         name: "loss of the supply".into(),
         drive: None,
@@ -395,15 +401,13 @@ fn check_button(
         .collect();
     let mut run = plant.switch_on();
     run.push(hold(button));
-    // Each crane of a tandem has its own pendant. Both drawings name their signal potentials
-    // alike (SIG_HST_UP), and the simulation joins equal names across the project, so a button
-    // also pulls in the other crane here; only its own crane's contactors are judged.
-    let moving: BTreeSet<String> = plant
-        .pulled_in(&run)
-        .difference(at_rest)
-        .filter(|d| crane_of(d) == crane_of(button))
-        .cloned()
+    let moving: BTreeSet<String> = plant.pulled_in(&run).difference(at_rest).cloned().collect();
+    // Each crane of a tandem has its own pendant, which drives that crane only.
+    let other: Vec<&String> = moving
+        .iter()
+        .filter(|d| crane_of(d) != crane_of(button))
         .collect();
+    assert!(other.is_empty(), "{name}: {button} also moves {other:?}");
     assert!(!moving.is_empty(), "{name}: {button} moves nothing");
     // A trip is only tried on a button of its own drive: the function and location of a device.
     let mine: Vec<&Cause> = mine
@@ -660,9 +664,11 @@ fn points_named(project: &Project, prefixes: &[&str]) -> Vec<String> {
         .iter()
         .filter(|net| {
             net.defined.iter().any(|&p| {
-                project
-                    .potential(p)
-                    .is_some_and(|p| prefixes.iter().any(|x| p.name.starts_with(x)))
+                project.potential(p).is_some_and(|p| {
+                    // With several cranes each has its own supply names, `C1.MB1`.
+                    let base = p.name.rsplit('.').next().expect("a name");
+                    prefixes.iter().any(|x| base.starts_with(x))
+                })
             })
         })
         .filter_map(|net| {
