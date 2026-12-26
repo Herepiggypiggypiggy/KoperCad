@@ -679,12 +679,13 @@ fn points_named(project: &Project, prefixes: &[&str]) -> Vec<String> {
 fn motors_run_only_on_the_pendant_and_mains_follow_the_main_switch() {
     let mut cranes = vec![default_crane()];
     for kind in ["single", "two_cranes", "tandem", "slewing", "safety_plc"] {
-        cranes.extend(crane(kind, 2));
+        cranes.extend(
+            crane(kind, 2)
+                .into_iter()
+                .map(|(name, doc)| (format!("{kind} {name}"), doc)),
+        );
     }
     let mut faults = Vec::new();
-    if std::env::var("ONLY_DEFAULT").is_ok() {
-        cranes.truncate(1);
-    }
     for (name, doc) in &cranes {
         let project = doc.project();
         let plant = Plant::of(project);
@@ -748,8 +749,16 @@ fn motors_run_only_on_the_pendant_and_mains_follow_the_main_switch() {
                     is: MotorIs::Stopped,
                 },
             }));
-            if failures(project, &steps).is_empty() {
-                faults.push(format!("{name}: {button} held, no motor runs"));
+            // Known gap (PW-B-166): on the safety PLC crane the hoist is released by relays the
+            // safety PLC drives, and the simulation has no model of that PLC. The hoist buttons
+            // therefore run nothing; this fails as soon as they do.
+            let no_plc_model = name.starts_with("safety_plc")
+                && (button.ends_with("S10c") || button.ends_with("S10d"));
+            if failures(project, &steps).is_empty() != no_plc_model {
+                faults.push(format!(
+                    "{name}: {button} held, expected a running motor: {}",
+                    !no_plc_model
+                ));
             }
             steps.truncate(plant.switch_on().len() + 1);
             steps.push(release(button));
