@@ -93,7 +93,8 @@ how_nl = [
 ]
 point = { at = { page = "1", x = 80, y = 116 } }
 note = [ { at = { page = "1", x = 80, y = 116 }, text = "Motor", text_nl = "Motor" } ]
-expect = { all = [ { device = { symbol = "iec/motors/motor_3ph" } }, { count = { kind = "wire", page = "1", at_least = 6 } } ] }
+# Put down first: still holding the motor would tick "Ask for a feed" on arrival.
+expect = { all = [ { device = { symbol = "iec/motors/motor_3ph" } }, { count = { kind = "wire", page = "1", at_least = 6 } }, { tool = "select" } ] }
 solve = [ { place = { symbol = "iec/motors/motor_3ph", page = "1", x = 80, y = 116 } } ]
 
 [[step]]
