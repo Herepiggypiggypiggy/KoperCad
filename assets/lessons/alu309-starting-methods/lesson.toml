@@ -157,6 +157,7 @@ how_nl = [
   "Klik op de ronde motor links, =PMP+FLD-M1. De Inspector opent.",
   "Scroll de Inspector naar Starting method, klik op het veld, typ star-delta en druk op Enter.",
 ]
+point = { ui = "inspector.start_method" }
 expect = { field = { device = "=PMP+FLD-M1", name = "start_method", equals = "star-delta" } }
 solve = [ { set_property = { device = "=PMP+FLD-M1", name = "start_method", value = "star-delta" } } ]
 hints = [

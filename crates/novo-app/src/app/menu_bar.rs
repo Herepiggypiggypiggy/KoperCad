@@ -180,6 +180,16 @@ impl NovoApp {
         if focus {
             response.response.request_focus();
         }
+        // The menu bar draws its buttons without outlines, so the keyboard
+        // focus needs its own ring: Enter opens what has it (PW-C-002).
+        if response.response.has_focus() {
+            ui.painter().rect_stroke(
+                response.response.rect,
+                egui::CornerRadius::same(6),
+                ui.visuals().selection.stroke,
+                egui::StrokeKind::Inside,
+            );
+        }
         Some(response.response.rect)
     }
 

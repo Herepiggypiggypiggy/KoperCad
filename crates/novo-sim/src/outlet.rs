@@ -301,7 +301,29 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
             .map(|o| o.net)
             .collect();
         // The furthest down outlets feed the rest of the drawing.
-        let feeders: Vec<usize> = own.iter().copied().filter(|&n| !is_above(n)).collect();
+        // A name that only a terminal carries (`N` on the way out to a switched load) labels
+        // that run of wire; it is not where the rest of the drawing gets the supply from.
+        // Unless terminals are all that names it: an incoming strip with no feed symbol.
+        let on_terminals_only = nets
+            .iter()
+            .flat_map(|n| &n.sources)
+            .filter(|s| s.potential == potential)
+            .all(|s| matches!(s.by, AnyId::Terminal(_)));
+        let furthest: Vec<usize> = own.iter().copied().filter(|&n| !is_above(n)).collect();
+        let feeders: Vec<usize> = furthest
+            .iter()
+            .copied()
+            .filter(|&n| {
+                on_terminals_only
+                    || nets[n]
+                        .sources
+                        .iter()
+                        .any(|s| s.potential == potential && !matches!(s.by, AnyId::Terminal(_)))
+            })
+            .collect();
+        if feeders.is_empty() && !furthest.is_empty() {
+            continue;
+        }
         for (n, net) in nets.iter().enumerate() {
             // A part of the plant with its own switch for this supply takes the name from that
             // switch alone: its neighbour's switch does not feed it.
