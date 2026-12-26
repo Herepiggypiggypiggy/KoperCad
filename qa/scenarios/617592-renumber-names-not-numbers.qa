@@ -1,0 +1,14 @@
+@title Renumber on a strip named L1, L2, L3 says the names are not plain numbers
+@area Terminals
+@sizes 1366x768 1920x1080
+# The window said no terminal on the strip had a number.
+open_starter_example
+wait 20
+click_text Terminals
+wait 20
+click_text "Renumber terminals"
+wait 20
+expect "are not plain numbers"
+expect_not "has a number yet"
+shot renumber
+check_layout

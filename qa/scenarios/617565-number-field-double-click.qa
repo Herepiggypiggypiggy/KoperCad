@@ -1,0 +1,23 @@
+@title Inspector: a double click in a number field takes the whole value
+@area Inspector
+@sizes 1366x768
+# B7-279: a double click took only the digits before the point, so typing 4 over 2.5 gave 2.4.
+open_starter_example
+wait 20
+click_device -M1
+wait 10
+click_anchor inspector.rated_current
+wait 6
+key ctrl+a
+text 2.5
+key Enter
+wait 20
+double_click 1232 367
+wait 6
+text 4
+wait 4
+key Enter
+wait 20
+expect_not "2.4"
+shot rated-current
+check_layout

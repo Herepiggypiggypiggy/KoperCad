@@ -239,15 +239,20 @@ pub(in crate::app) fn link(site: &mut Site, a: PortRef, b: PortRef) -> Result<Li
     site.add_link(from, to).map_err(|e| e.to_string())
 }
 
+/// The edge of a machine a port sits on: 0 left (inputs), 1 right (outputs), 2 bottom.
+pub(in crate::app) fn port_side(kind: PortKind) -> usize {
+    match kind {
+        PortKind::PowerIn | PortKind::SignalIn | PortKind::ProcessIn => 0,
+        PortKind::PowerOut | PortKind::SignalOut | PortKind::ProcessOut => 1,
+        _ => 2,
+    }
+}
+
 /// Where the ports of an instance sit on the plan (mm): inputs down the left edge, outputs down
 /// the right edge, interlock, safety and bus along the bottom edge.
 pub(in crate::app) fn port_spots(inst: &Instance) -> Vec<(String, PortKind, (f64, f64))> {
     let r = inst.footprint();
-    let side = |k: PortKind| match k {
-        PortKind::PowerIn | PortKind::SignalIn | PortKind::ProcessIn => 0,
-        PortKind::PowerOut | PortKind::SignalOut | PortKind::ProcessOut => 1,
-        _ => 2,
-    };
+    let side = port_side;
     let mut count = [0usize; 3];
     for p in &inst.snapshot.ports {
         count[side(p.kind)] += 1;
