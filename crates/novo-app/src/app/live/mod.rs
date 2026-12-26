@@ -3401,6 +3401,7 @@ mod tests {
     mod changeover;
     mod dock_resize;
     mod hold;
+    mod no_drag;
     mod one_tool;
     mod operator_list;
     mod planted;

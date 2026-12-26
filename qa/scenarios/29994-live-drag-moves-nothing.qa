@@ -1,0 +1,18 @@
+@title Live view: a press and drag on a push button symbol moves and rewires nothing
+@area Live
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# PC2-142: holding a press on the symbol dragged it and rewired it.
+fresh
+wait 10
+open_starter_example
+wait 20
+key PageDown
+wait 10
+key shift+l
+wait 30
+shot a-before
+drag 169 291 320 291
+wait 20
+shot b-after
+check_layout

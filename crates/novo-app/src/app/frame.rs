@@ -414,6 +414,7 @@ impl NovoApp {
         // While a meter is out a click on a pin is a lead, not the start of a wire.
         if let Some(view) = self.canvas.schematic() {
             view.probing = self.wb.live.on && self.wb.live.measure.on;
+            view.no_drag_edits = self.wb.live.on;
         }
         self.eplan_parts_dialog(&ctx);
         self.parts_table_dialog(&ctx);
