@@ -188,6 +188,8 @@ pub struct SchematicView {
     /// A page the view wants the shell to open (Page Up / Page Down, a new
     /// page).
     goto: Option<PageId>,
+    /// The page command Page Up or Page Down stood for, when the editor read the key itself.
+    page_key: Option<&'static str>,
     /// Where each page left was being looked at (centre and zoom).
     left_views: std::collections::HashMap<PageId, (Vec2, f32)>,
     /// The next page opened shows the view it was left at, not the whole page.
@@ -221,6 +223,9 @@ pub struct SchematicView {
     /// A meter is out: a click on a pin places a lead and must not start a
     /// wire or move the selection.
     pub probing: bool,
+    /// The drawing is being worked, not edited (the live view): a press and drag neither moves
+    /// an object nor draws a wire.
+    pub no_drag_edits: bool,
     /// The last click that landed on a text label: when (egui time) and where.
     /// A card that opens between the two clicks of a double click (the
     /// Inspector docking on the first) can take the second press from the
@@ -431,6 +436,7 @@ impl SchematicView {
             menu: None,
             status: None,
             goto: None,
+            page_key: None,
             left_views: Default::default(),
             restore_view: false,
             commands: Vec::new(),
@@ -444,6 +450,7 @@ impl SchematicView {
             yield_escape: false,
             swallow: false,
             probing: false,
+            no_drag_edits: false,
             text_click: None,
             picked_part: None,
             guide_pill: None,
@@ -607,6 +614,11 @@ impl SchematicView {
     /// Going back or forward: the page opened next shows the view it was left at.
     pub fn restore_view_on_next_page(&mut self) {
         self.restore_view = true;
+    }
+
+    /// The command a page key just ran, so the shell can report it like any other.
+    pub fn take_page_key(&mut self) -> Option<&'static str> {
+        self.page_key.take()
     }
 
     pub fn take_page_request(&mut self) -> Option<PageId> {
@@ -1117,6 +1129,7 @@ impl SchematicView {
         // press, not under the pointer once the drag is recognised.
         if response.drag_started_by(egui::PointerButton::Primary)
             && !self.swallow
+            && !self.no_drag_edits
             && !self.editor.tool_active()
             && let Some(o) = ui.input(|i| i.pointer.press_origin())
         {
@@ -1207,6 +1220,7 @@ impl SchematicView {
             && !self.swallow
             && !self.editor.tool_active()
             && !self.editor.dragging()
+            && !self.no_drag_edits
             && let Some(o) = ui.input(|i| i.pointer.press_origin())
             && let Some(scene) = &self.scene
         {
@@ -1340,7 +1354,11 @@ impl SchematicView {
         // toggle): it never starts a wire on a pin under the pointer, such as
         // the end of a wire running through a symbol.
         let selecting_more = matches!(self.editor.tool(), crate::tool::Tool::Select)
-            && (self.canvas.additive || ui.input(|i| i.modifiers.shift || i.modifiers.command));
+            && (self.canvas.additive
+                || ui.input(|i| {
+                    let held = novo_canvas::selection::click_modifiers(i);
+                    held.shift || held.command
+                }));
         if wiring && !self.swallow && response.double_clicked_by(egui::PointerButton::Primary) {
             let selection = self.selection();
             self.editor.key(document, EditorKey::FinishOpen, &selection);

@@ -58,7 +58,12 @@ pub(crate) fn verdict(snap: &CfdSnapshot, tag_of: &dyn Fn(u64) -> String) -> Opt
     // says so in its first words, wherever it is shown or saved.
     if !snap.progress.converged {
         v.firm = false;
-        v.lead = format!("{NOT_FINAL}{}", v.lead);
+        // "Not final: Fine" says both in one breath (walk PC2-02): a good result that has
+        // not converged only names the hottest device so far.
+        v.lead = match v.tone {
+            Tone::Fine => format!("{NOT_FINAL}hottest so far "),
+            _ => format!("{NOT_FINAL}{}", v.lead),
+        };
     }
     Some(v)
 }
@@ -352,6 +357,17 @@ mod tests {
         let mut d = dev(1, 30.0, Status::Ok, Some(50.0), Some(50.0));
         d.loss_w = 0.0;
         assert_eq!(with(vec![d]).unwrap().tone, Tone::Unknown);
+    }
+
+    #[test]
+    fn a_good_result_that_did_not_converge_is_not_called_fine() {
+        let mut s = snapshot();
+        s.devices = vec![dev(1, 40.0, Status::Ok, Some(20.0), Some(15.0))];
+        s.progress.converged = false;
+        let text = verdict(&s, &tag).unwrap().text();
+        assert!(text.starts_with(NOT_FINAL), "{text}");
+        assert!(!text.contains("Fine"), "{text}");
+        assert!(text.contains("hottest so far -F1"), "{text}");
     }
 
     #[test]

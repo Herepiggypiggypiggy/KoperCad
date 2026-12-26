@@ -672,6 +672,7 @@ impl PlcStation {
 
         let mut counters = Counters::default();
         draw_signals(&mut s, &signals, 0, &plan.cards, &card_tags, &mut counters);
+        lamps_on_the_door(&mut s);
 
         let main_location = s.cur.clone();
         for (i, r) in plan.remotes.iter().enumerate() {
@@ -684,6 +685,7 @@ impl PlcStation {
             let card_tags = add_cards(&mut s, &r.cards, &r.name);
             card_supplies(&mut s, &r.cards, &card_tags, k);
             draw_signals(&mut s, &signals, k, &r.cards, &card_tags, &mut counters);
+            lamps_on_the_door(&mut s);
         }
         s.cur = main_location;
         address_remotes(&mut s.cards);
@@ -890,6 +892,17 @@ fn field_article(kind: SignalKind) -> Option<(&'static str, &'static str, f64)> 
         ),
         SignalKind::AoTerminals => return None,
     })
+}
+
+/// The signal lamps of the current cabinet go on its door; the sensors, valves and relays of the
+/// same letters stay where they are.
+fn lamps_on_the_door(s: &mut Draft) {
+    let lamp = format!("{}-H", s.cur);
+    for d in s.devices.iter_mut().filter(|d| d.tag.starts_with(&lamp)) {
+        if !d.text_props.iter().any(|(k, _)| *k == "mounting_site") {
+            d.text_props.push(("mounting_site", "door"));
+        }
+    }
 }
 
 /// The names of the three 24 V branches of cabinet `node` (0 is the main cabinet).
