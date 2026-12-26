@@ -434,6 +434,12 @@ devices and wires (or the page, when nothing is selected) then appear only with 
                                 if first {
                                     first = false;
                                     tie_first = Some(button.rect);
+                                    if crate::app::panel_dock::first_pass_of_step_in(
+                                        ui.ctx(),
+                                        crate::app::learn::focus::OPTIONS,
+                                    ) {
+                                        ui.scroll_to_rect(button.rect, Some(egui::Align::Center));
+                                    }
                                 }
                                 if button.clicked() {
                                     tie = Some((def.clone(), value));
@@ -545,6 +551,7 @@ devices and wires (or the page, when nothing is selected) then appear only with 
             self.untie_command();
         }
         if export_variant {
+            self.learn_command("export.variant_pdf");
             self.export_variant_pdf(None);
         }
         let _ = touched;

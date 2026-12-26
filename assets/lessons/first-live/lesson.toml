@@ -119,12 +119,12 @@ Het sluiten van de startknop **-S1** voedt de spoel. De spoel trekt de contactor
 how = [
   "Press and hold the mouse button on the round badge of the start button **-S1**; a push button springs back when you let go.",
   "The coil **-K1** turns green. The card says **-K1** pulled in and the motor runs.",
-  "Now let go of the mouse button. The step moves on when you have let go.",
+  "Now let go of the mouse button. The step ticks when you have let go.",
 ]
 how_nl = [
   "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
   "De spoel **-K1** wordt groen. De kaart zegt dat **-K1** is aangetrokken en de motor draait.",
-  "Laat nu de muisknop los. De stap gaat verder als je hebt losgelaten.",
+  "Laat nu de muisknop los. De stap krijgt een vinkje als je hebt losgelaten.",
 ]
 demo = [
   { move = { at = { device = "-S1" } } },

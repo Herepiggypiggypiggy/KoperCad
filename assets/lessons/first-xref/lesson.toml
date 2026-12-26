@@ -4,8 +4,8 @@ version = 1
 status = "ready"
 title = "Read the cross references on a page"
 title_nl = "Lees de kruisverwijzingen op een pagina"
-summary = "Read the contact table under a coil and the number beside a contact, then hide the references of one device and bring them back."
-summary_nl = "Lees de contacttabel onder een spoel en het getal naast een contact, verberg dan de verwijzingen van één apparaat en haal ze terug."
+summary = "Read the contact table beside a coil and the number beside a contact, then hide the references of one device and bring them back."
+summary_nl = "Lees de contacttabel naast een spoel en het getal naast een contact, verberg dan de verwijzingen van één apparaat en haal ze terug."
 track = "start"
 order = 17
 level = "beginner"
@@ -22,10 +22,10 @@ id = "intro"
 title = "Reading without a jump key"
 title_nl = "Lezen zonder springtoets"
 text = """
-On paper nobody can press a jump key. So the drawing itself tells where the other parts of a device are: a small table under a coil and a small number beside a contact.
+On paper nobody can press a jump key. So the drawing itself tells where the other parts of a device are: a small table beside a coil and a small number beside a contact.
 """
 text_nl = """
-Op papier kan niemand een springtoets indrukken. Daarom vertelt de tekening zelf waar de andere delen van een apparaat zijn: een kleine tabel onder een spoel en een klein getal naast een contact.
+Op papier kan niemand een springtoets indrukken. Daarom vertelt de tekening zelf waar de andere delen van een apparaat zijn: een kleine tabel naast een spoel en een klein getal naast een contact.
 """
 point = { at = { device = "-K1" } }
 
@@ -75,10 +75,10 @@ id = "read-table"
 title = "Read the contact table"
 title_nl = "Lees de contacttabel"
 text = """
-Beside the coil is a table of its contacts. Each row is one contact with its pin numbers, and the number after it is the page and the column where that contact sits.
+Beside the coil is a table of its contacts. Each row is one contact with its pin numbers. A row for a contact that is drawn ends in its page and column; a row for an unused contact shows none.
 """
 text_nl = """
-Naast de spoel staat een tabel met zijn contacten. Elke rij is één contact met zijn pinnummers en het getal erachter is de pagina en de kolom waar dat contact zit.
+Naast de spoel staat een tabel met zijn contacten. Elke rij is één contact met zijn pinnummers Een rij van een getekend contact eindigt op pagina en kolom; een rij van een ongebruikt contact niet.
 """
 how = [
   "Look at the table beside the coil. Then press {ui:build_order.next}.",
