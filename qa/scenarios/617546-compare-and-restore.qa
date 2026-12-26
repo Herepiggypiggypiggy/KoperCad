@@ -26,7 +26,7 @@ key Enter
 wait 25
 expect_not "Revision record"
 shot compare
-click_text "Restore this page to A"
+click_text "Restore the project to A"
 wait 15
 expect "Replace"
 expect_not "Yes, replace"
