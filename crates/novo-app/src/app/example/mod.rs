@@ -353,6 +353,13 @@ impl NovoApp {
                             Some(value.into()),
                         )?;
                     }
+                    // The front matter of the reports reads the control voltage from here; the
+                    // lineup's control supply is 24 V DC (PW-A-028).
+                    novo_checks::standards::set_info_property(
+                        tx,
+                        "crane.control",
+                        Some("24 V DC".into()),
+                    )?;
                     Ok(())
                 })?;
                 changes.merge(&more);
