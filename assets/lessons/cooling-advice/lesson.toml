@@ -113,11 +113,11 @@ id = "add"
 title = "Add the one you choose"
 title_nl = "Voeg de gekozen optie toe"
 text = """
-Click {ui:heat.advice.add}. The pair goes into the **Vents and fans** list of the 3D Heat panel as one undo step there; the window closes when you change view. Nothing else in the project changes.
+Click the Add button of the best option. The pair goes into the 3D Heat panel's **Vents and fans** list as one undo step, and a run starts by itself; the window closes when you change view. Nothing else in the project changes.
 Fan sizes come from generic planning sizes, or from your parts and cooling list when you have fan parts, and the window says so then.
 """
 text_nl = """
-Klik op {ui:heat.advice.add}. Het paar komt in de lijst **Vents and fans** van het 3D Heat-paneel als één undo-stap daar; het venster sluit als je van weergave wisselt. Verder verandert er niets in het project.
+Klik op de knop Add van de beste optie. Het paar komt als één undo-stap in **Vents and fans** van het 3D Heat-paneel en een run start vanzelf; het venster sluit als je van weergave wisselt. Verder verandert er niets in het project.
 Ventilatormaten komen uit generieke planningsmaten, of uit je artikelen en koellijst als je ventilatoren hebt, en het venster zegt dat dan.
 """
 point = { ui = "heat.advice.add" }
@@ -129,10 +129,10 @@ id = "check"
 title = "Check it in 3D"
 title_nl = "Controleer het in 3D"
 text = """
-The footer says it: a model estimate, not validated against measurements, and the 2D slice does not see the depth of the cabinet. Open the 3D view, where the openings are drawn on the walls, and press **Simulate** in the Heat panel to check the pair.
+The footer says it: a model estimate, not validated against measurements, and the 2D slice does not see the depth of the cabinet. Open the 3D view, where the openings are drawn on the walls, and let the run finish (press **Simulate** if none runs) to check the pair.
 Take it out again with the Undo of the Vents and fans list.
 """
 text_nl = """
-De voettekst zegt het: een modelschatting, niet gevalideerd met metingen, en de 2D-doorsnede ziet de diepte van de kast niet. Open de 3D-weergave, waar de openingen op de wanden getekend staan, en druk op **Simulate** in het Heat-paneel om het paar te controleren.
+De voettekst zegt het: een modelschatting, niet gevalideerd met metingen, en de 2D-doorsnede ziet de diepte van de kast niet. Open de 3D-weergave, waar de openingen op de wanden getekend staan, en laat de run aflopen (druk op **Simulate** als er geen loopt) om het paar te controleren.
 Haal het weer weg met de Undo van de lijst Vents and fans.
 """

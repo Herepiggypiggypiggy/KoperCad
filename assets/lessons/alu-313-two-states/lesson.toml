@@ -75,10 +75,10 @@ id = "select-motor"
 title = "Select the motor"
 title_nl = "Selecteer de motor"
 text = """
-The window acts on what is selected. In this exercise the motor **-M1** plays the new motor: it should exist only after the retrofit.
+The window acts on what is selected. For this exercise, pretend the retrofit adds the motor -M1, so it should exist only after it. The As found documents then leave it and its cable out.
 """
 text_nl = """
-Het venster werkt op wat geselecteerd is. In deze oefening speelt de motor **-M1** de nieuwe motor: die hoort er pas na de retrofit te zijn.
+Het venster werkt op wat geselecteerd is. Doe voor deze oefening alsof de retrofit de motor -M1 toevoegt: die hoort er pas daarna te zijn. De documenten As found laten hem en zijn kabel dan weg.
 """
 how = [
   "Click the motor **-M1** at the bottom of the page.",
@@ -181,10 +181,10 @@ text_nl = """
 De vergelijking noemt wat de huidige keuze toevoegt aan de andere. Hier is dat de motor **-M1** die je aan Retrofit koppelde, onder Devices added, met de onderdelen die erbij horen.
 """
 how = [
-  "Press Compare next to As found and read what the window says the current choice adds.",
+  "Press Compare next to As found. Then scroll to the bottom of the window and read what the current choice adds.",
 ]
 how_nl = [
-  "Druk op Compare naast As found en lees wat het venster zegt dat de huidige keuze toevoegt.",
+  "Druk op Compare naast As found. Scrol daarna naar onderaan het venster en lees wat de huidige keuze toevoegt.",
 ]
 manual = "Compare only changes what the window shows; nothing in the project records it, so the step is read."
 

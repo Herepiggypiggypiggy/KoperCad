@@ -61,6 +61,16 @@ options_nl = [
 answer = 1
 why = "The first answer is true of the flow core only, and the third is two models agreeing. The honest answer says what the result is, what it was checked against and what it was not."
 why_nl = "Het eerste antwoord geldt alleen voor de stromingskern en het derde is twee modellen die overeenkomen. Het eerlijke antwoord zegt wat het resultaat is, waartegen het getoetst is en waartegen niet."
+wrong = [
+  "Benchmarks cover the flow core only; no cabinet like this one was measured.",
+  "",
+  "Two engines agreeing is two models agreeing, not a measurement.",
+]
+wrong_nl = [
+  "De benchmarks dekken alleen de stromingskern; geen kast als deze is gemeten.",
+  "",
+  "Twee rekenkernen die het eens zijn, zijn twee modellen die het eens zijn, geen meting.",
+]
 
 [[step]]
 id = "safety"
@@ -133,7 +143,7 @@ hints_nl = [
   "Noem elk getal met zijn label, niet alleen het woord grenzen.",
 ]
 point = { ui = "cmd.revision.issue" }
-expect = { command = "revision.issue" }
+expect = { revisions = 1 }
 solve = [ { issue_revision = { description = "Heat: model, not validated against a measurement. PL: calculation aid. EMC: estimate." } } ]
 
 [[step]]

@@ -3,8 +3,8 @@ id = "design-checks"
 version = 1
 status = "early"
 title = "Find and fix problems before anyone else does"
-explain = "The pill counts the problems the checks find as you draw. You walked them with a key, fixed a missing wire, and waived a note with a reason that stays in the project. Next, the parts library shows how to give the button a part so the note goes away for good."
-explain_nl = "De knop telt de problemen die de controles vinden terwijl je tekent. Je liep ze met een toets door, herstelde een ontbrekende draad en negeerde een notitie met een reden die in het project blijft. Hierna laat de onderdelenbibliotheek zien hoe je de knop een onderdeel geeft, zodat de notitie voorgoed verdwijnt."
+explain = "The pill counts the problems the checks find as you draw. You walked them with a key, fixed a missing wire, and waived a note with a reason, then brought it back. Next, the parts library shows how to give the button a part so the note goes away for good."
+explain_nl = "De knop telt de problemen die de controles vinden terwijl je tekent. Je liep ze met een toets door, herstelde een ontbrekende draad en negeerde een notitie met een reden, en haalde hem weer terug. Hierna laat de onderdelenbibliotheek zien hoe je de knop een onderdeel geeft, zodat de notitie voorgoed verdwijnt."
 summary = "Let the design checks walk you through the drawing, fix what is wrong and waive what is meant."
 track = "outputs"
 paths = [{ id = "draftsperson", order = 90 }]
@@ -120,12 +120,12 @@ Soms is een probleem bedoeld. Het **negeren** (waive) zegt: ik weet het, dit is 
 Het negeren blijft met je reden in het project staan, zodat een collega het later kan lezen.
 """
 how = [
-  "Pick out the note about **-S1** (it reads **has no part**) in the {ui:issues.list}.",
+  "In the {ui:issues.list}, the note about **-S1** reads **has no part**. Do not left-click it: that jumps to the symbol.",
   "Right-click that note and choose **Waive with a reason...**.",
   "Type **Quote still open** and press {ui:issues.waive}. The note leaves the list. The form also has By, Date and Compensating measure fields; only the reason is required, so the others may stay as they are.",
 ]
 how_nl = [
-  "Pak de notitie over **-S1** (er staat **has no part**) in de {ui:issues.list}.",
+  "In de {ui:issues.list} staat bij de notitie over **-S1** **has no part**. Klik er niet met links op: dat springt naar het symbool.",
   "Klik met de rechtermuisknop op die notitie en kies **Waive with a reason...**.",
   "Typ **Quote still open** en druk op {ui:issues.waive}. De notitie verdwijnt uit de lijst. Het formulier heeft ook de velden By, Date en Compensating measure; alleen de reden is verplicht, dus de rest mag blijven staan.",
 ]
@@ -145,11 +145,11 @@ title_nl = "Haal er een terug"
 text = "A waiver hides a problem, it never deletes it, so you can always undo your decision."
 text_nl = "Een negeerbesluit verbergt een probleem maar verwijdert het nooit, dus je kunt je besluit altijd terugdraaien."
 how = [
-  "Open **Waived** at the bottom of the list. It shows the note with your reason.",
+  "At the bottom of the list, **Waived** shows the note with your reason. Open it if it is closed.",
   "Press the small {ui:issues.restore} button next to it. The note is back under **infos**.",
 ]
 how_nl = [
-  "Open **Waived** onderaan de lijst. Daar staat de notitie met je reden.",
+  "Onderaan de lijst toont **Waived** de notitie met je reden. Open het als het dicht is.",
   "Druk op de kleine knop {ui:issues.restore} ernaast. De notitie staat weer onder **infos**.",
 ]
 expect = { signal = "waiver_restored" }
@@ -162,8 +162,8 @@ solve = [
 id = "part-note"
 title = "The note goes away when the part is set"
 title_nl = "De notitie verdwijnt zodra het onderdeel is gekozen"
-text = "The real cure for **-S1: No part** is to give the button a part, so it appears in the bill of materials. Select the button and press the Choose button under Part in the Inspector, or right-click the note and choose Assign parts from the context menu. Waiving is for a gap you know about and accept."
-text_nl = "De echte oplossing voor **-S1: No part** is de knop een onderdeel geven, zodat hij in de stuklijst komt. Selecteer de knop en druk onder Part in de Inspector op de knop Choose, of klik met rechts op de notitie en kies Assign parts in het contextmenu. Negeren is voor een lacune die je kent en aanvaardt."
+text = "The real cure for the note about **-S1** is to give the button a part, so it appears in the bill of materials. Select the button and press the Choose button under Part in the Inspector, or right-click the note and choose Assign parts from the context menu. Waiving is for a gap you know about and accept."
+text_nl = "De echte oplossing voor de notitie over **-S1** is de knop een onderdeel geven, zodat hij in de stuklijst komt. Selecteer de knop en druk onder Part in de Inspector op de knop Choose, of klik met rechts op de notitie en kies Assign parts in het contextmenu. Negeren is voor een lacune die je kent en aanvaardt."
 
 [[step]]
 id = "done"

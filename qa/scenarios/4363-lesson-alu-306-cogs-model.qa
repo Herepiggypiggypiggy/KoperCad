@@ -31,6 +31,8 @@ wait 6
 wait 12
 shot 02-place-relay-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 open-cogs
 expect "Open the Cogs window"
 shot 03-open-cogs-card
@@ -43,6 +45,8 @@ wait 6
 wait 12
 shot 03-open-cogs-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 assign
 expect "Give the relay its cog"
 shot 04-assign-card

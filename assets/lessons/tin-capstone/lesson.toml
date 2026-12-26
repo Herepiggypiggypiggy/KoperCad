@@ -41,8 +41,8 @@ Maak er een ontwerp van dat je kunt overdragen. De engine beoordeelt vijf poorte
 id = "open-safety"
 title = "Open the safety functions"
 title_nl = "Open de veiligheidsfuncties"
-text = "Start from New safety function. Bind the door stop button and the two door contactors by tag, and enter their B10d from the data sheet. This circuit has no logic unit and one channel: remove the logic block and set the other two to category 1."
-text_nl = "Begin met New safety function. Koppel de deurstopknop en de twee deurcontactoren op tag en voer hun B10d uit het gegevensblad in. Deze schakeling heeft geen logica-eenheid en een kanaal: verwijder het logicablok en zet de andere twee op categorie 1."
+text = "The Safety functions window is where the stop function is described and graded."
+text_nl = "In het venster Safety functions beschrijf je de stopfunctie en wordt ze beoordeeld."
 how = ["Open {ui:menu.Check} and choose {ui:cmd.check.safety}."]
 how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.safety}."]
 point = { ui = "cmd.check.safety" }
@@ -61,6 +61,18 @@ text_nl = """
 Jij beoordeelt het risico van deze poort en voert de betrouwbaarheidsgegevens van de gekozen onderdelen in. De poort is gehaald als elke functie haar vereiste niveau bereikt.
 Een poort leest alleen de getallen. Antwoorden die je kiest om hem groen te krijgen halen de poort en zakken voor een review, dus bewaar je redenering voor het technisch dossier.
 """
+how = [
+  "Start from New safety function. Bind the door stop button and the two door contactors by tag.",
+  "This circuit has one channel and no logic unit: remove the logic block and set the other two to category 1.",
+  "Choose a stop category; the window asks for one.",
+  "These example parts carry no B10d. On a real job you take it from the maker's data sheet; here, pick a value and note that you assumed it. The function can read a lower level than each block, because the blocks in series add up.",
+]
+how_nl = [
+  "Begin met New safety function. Koppel de stopknop van de deur en de twee deurcontactors op tag.",
+  "Dit circuit heeft één kanaal en geen logica: verwijder het logicablok en zet de andere twee op categorie 1.",
+  "Kies een stopcategorie; het venster vraagt erom.",
+  "Deze voorbeeldonderdelen hebben geen B10d. In een echte opdracht haal je die uit het gegevensblad van de maker; kies hier een waarde en noteer dat je die hebt aangenomen. De functie kan een lager niveau geven dan elk blok, omdat de blokken in serie optellen.",
+]
 expect = { gate = "safety" }
 manual = "graded by the engine on the learner's own project"
 
@@ -88,6 +100,18 @@ text_nl = """
 De poort is gehaald als de voeding en de groepen bestaan, geen groep invoer mist en geen groep faalt. Faalt een groep, pas dan de kabel, het apparaat of de lengte aan tot ze slaagt.
 Typ nooit een waarde die je niet gelooft: het blad is zo goed als wat je erin zet.
 """
+how = [
+  "Read which input each circuit lacks in the Calculations window; you type them on the drawing, not in that window.",
+  "For a length: click the wire, type it in Length m and press Enter.",
+  "For breaking capacity: click the protective device, open Calculation inputs in the Inspector and type it in Breaking capacity.",
+  "Watch the window: the gate wants no circuit left unknown and none failing.",
+]
+how_nl = [
+  "Lees in het venster Calculations welke waarde elke groep mist; je typt ze op de tekening, niet in dat venster.",
+  "Voor een lengte: klik op de draad, typ hem bij Length m en druk op Enter.",
+  "Voor het uitschakelvermogen: klik op het beveiligingstoestel, open Calculation inputs in de Inspector en typ het bij Breaking capacity.",
+  "Let op het venster: de poort wil dat geen groep onbekend blijft en geen enkele faalt.",
+]
 expect = { gate = "calcs" }
 manual = "graded by the engine on the learner's own project"
 
@@ -115,14 +139,14 @@ title = "The heat stays inside its limits"
 title_nl = "De warmte blijft binnen de grenzen"
 text = """
 Every device with a temperature limit has to stay inside it in the steady estimate. More devices mean more losses.
-Heat is an estimate, as everywhere in the program: a small margin is a reason to look closer, not proof.
+Heat is an estimate, as everywhere in the program: a small margin is a reason to look closer, not proof. The gate works this estimate out by itself, so the step can tick before you run the simulation: run it anyway and read the margins.
 """
 text_nl = """
 Elk apparaat met een temperatuurgrens moet er in de stationaire schatting binnen blijven. Meer apparaten betekent meer verlies.
-Warmte is een schatting, zoals overal in het programma: een kleine marge is een reden om beter te kijken, geen bewijs.
+Warmte is een schatting, zoals overal in het programma: een kleine marge is een reden om beter te kijken, geen bewijs. De poort berekent deze schatting zelf, dus de stap kan al afgevinkt zijn voordat je simuleert: simuleer toch en lees de marges.
 """
-how = ["Press {key:view.command_palette}, type heat and choose {ui:cmd.heat.simulate}."]
-how_nl = ["Druk op {key:view.command_palette}, typ heat en kies {ui:cmd.heat.simulate}."]
+how = ["Press {key:view.command_palette}, type simulate heat and choose {ui:cmd.heat.simulate}."]
+how_nl = ["Druk op {key:view.command_palette}, typ simulate heat en kies {ui:cmd.heat.simulate}."]
 expect = { gate = "heat" }
 pause = true
 manual = "graded by the engine on the learner's own project"

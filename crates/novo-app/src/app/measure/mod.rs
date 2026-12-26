@@ -26,6 +26,9 @@ mod log_pane;
 /// How many readings the card remembers.
 const KEEP: usize = 64;
 
+/// The radius of a lead on its pin, in points.
+pub(super) const LEAD: f32 = 7.0;
+
 /// A probe lead on a pin.
 #[derive(Debug, Clone, PartialEq)]
 pub(super) struct Probe {
@@ -55,6 +58,8 @@ pub(crate) struct MeasureLive {
     pub(super) probes: [Option<Probe>; 2],
     /// The reading now, when the probes it needs are placed.
     pub(super) reading: Option<Reading>,
+    /// What a phase rotation meter shows at a turning three-phase motor under a lead.
+    pub(super) rotation: Option<String>,
     /// Readings taken since the lesson step opened, oldest first.
     taken: Vec<(Taken, String)>,
     key: Option<Key>,
@@ -99,6 +104,7 @@ impl MeasureLive {
     /// No reading while the leads are not both on the circuit.
     pub(super) fn idle(&mut self) {
         self.reading = None;
+        self.rotation = None;
     }
 
     pub(super) fn clear_probes(&mut self) {
@@ -120,6 +126,27 @@ impl MeasureLive {
             }
             self.key = None;
         }
+    }
+
+    /// The leads that stand on a pin of `page`: which one (0 is red) and where, in mm.
+    pub(super) fn leads(
+        &self,
+        project: &Project,
+        page: novo_core::PageId,
+    ) -> Vec<(usize, egui::Vec2)> {
+        let place = |probe: &Probe| {
+            let Endpoint::Pin { symbol, pin } = probe.at else {
+                return None;
+            };
+            let symbol = project.symbol(symbol).filter(|s| s.page == page)?;
+            let at = symbol.pin_position(pin)?;
+            Some(egui::vec2(at.x as f32, at.y as f32))
+        };
+        self.probes
+            .iter()
+            .enumerate()
+            .filter_map(|(i, probe)| Some((i, place(probe.as_ref()?)?)))
+            .collect()
     }
 
     /// A click on a pin: the red probe first, then the black; a third click starts again.
@@ -174,6 +201,12 @@ impl MeasureLive {
 
     /// Works out the reading again when something it depends on changed, and records it.
     pub(super) fn refresh(&mut self, bench: &Bench<'_>) {
+        // One lead on a motor is enough for the rotation, whatever the chosen quantity needs.
+        self.rotation = self
+            .probes
+            .iter()
+            .flatten()
+            .find_map(|p| rotation_at(bench, p.at));
         if !self.ready() {
             self.reading = None;
             return;
@@ -238,6 +271,26 @@ impl MeasureLive {
     }
 }
 
+/// The turning direction a phase rotation meter reads at the three-phase motor this pin is on.
+fn rotation_at(bench: &Bench<'_>, at: Endpoint) -> Option<String> {
+    let symbol = bench.project.symbol(at.as_pin()?.symbol)?;
+    let kind = symbol.symbol.0.rsplit('/').next().unwrap_or("");
+    if !kind.starts_with("motor_3ph") {
+        return None;
+    }
+    let states = novo_sim::device_states(bench.project, bench.netlist, bench.settled);
+    let way = match states.motors.get(&symbol.id)? {
+        novo_sim::MotorRun::Running {
+            direction: novo_sim::Direction::Forward,
+            ..
+        } => "clockwise (forward)",
+        novo_sim::MotorRun::Running { .. } => "anticlockwise (reverse)",
+        _ => return None,
+    };
+    let tag = bench.project.device(symbol.device()?)?.tag.to_string();
+    Some(format!("Phase rotation at {tag}: {way}"))
+}
+
 /// `tag:pin` of an endpoint.
 fn endpoint_name(project: &Project, at: Endpoint) -> Option<String> {
     let Endpoint::Pin { symbol, pin } = at else {
@@ -300,20 +353,8 @@ impl NovoApp {
             egui::Order::Foreground,
             egui::Id::new("measure_probes"),
         ));
-        for (i, probe) in self.wb.live.measure.probes.iter().enumerate() {
-            let Some(Probe {
-                at: Endpoint::Pin { symbol, pin },
-                ..
-            }) = probe
-            else {
-                continue;
-            };
-            let Some(s) = project.symbol(*symbol).filter(|s| s.page == page) else {
-                continue;
-            };
-            let Some(at) = pin_at(s, usize::from(*pin)) else {
-                continue;
-            };
+        for (i, at) in self.wb.live.measure.leads(project, page) {
+            let at = to_screen(at);
             let (fill, label) = if i == 0 {
                 (novo_theme::data::PROBE_RED, "A")
             } else {
@@ -321,7 +362,7 @@ impl NovoApp {
             };
             painter.circle(
                 at,
-                7.0,
+                LEAD,
                 fill,
                 egui::Stroke::new(1.5, novo_theme::data::OVERLAY_WHITE),
             );
@@ -335,8 +376,9 @@ impl NovoApp {
         }
         if picked {
             // The same click started a wire in the editor; the meter lead is all it was meant for.
+            // Only cancelling the step left the wire tool in hand after a reading.
             if let Some(view) = self.canvas.schematic() {
-                view.editor.cancel_step();
+                view.editor.leave_tool();
             }
             self.learn_event(novo_learn::Event::Clicked("live.measure.probe".to_owned()));
         }

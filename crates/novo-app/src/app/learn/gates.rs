@@ -36,13 +36,15 @@ fn checks(project: &Project) -> bool {
             .all(|p| p.severity == novo_checks::Severity::Info)
 }
 
-/// At least one safety function, and every one reaches its required level.
+/// At least one safety function, and every one has an input and an output
+/// block and reaches its required level.
 fn safety(project: &Project) -> bool {
     let functions = novo_checks::safety::functions(project);
     !functions.is_empty()
-        && functions
-            .iter()
-            .all(|f| novo_checks::safety::rate(project, f).met() == Some(true))
+        && functions.iter().all(|f| {
+            novo_checks::safety::missing_parts(f).is_empty()
+                && novo_checks::safety::rate(project, f).met() == Some(true)
+        })
 }
 
 /// The first structure with a mounting plate, and whether its cabinet gate
@@ -83,8 +85,8 @@ fn heat(project: &Project) -> bool {
     !margins.is_empty() && margins.iter().all(|m| *m >= 0.0)
 }
 
-/// The calculations sheet has a supply and circuits, none lacks an input and
-/// none fails.
+/// The calculations sheet has a supply and circuits, none lacks an input,
+/// every conductor was judged and none fails.
 fn calcs(project: &Project) -> bool {
     use novo_checks::calc::tables::TableSet;
     use novo_checks::calc_view::{StarterChoice, calc_sheet};
@@ -97,6 +99,7 @@ fn calcs(project: &Project) -> bool {
     sheet.supply.is_some()
         && !sheet.circuits.is_empty()
         && sheet.needing_inputs() == 0
+        && sheet.circuits.iter().all(|c| c.unchecked.is_empty())
         && sheet.failing() == 0
 }
 

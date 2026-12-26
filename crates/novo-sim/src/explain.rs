@@ -355,7 +355,8 @@ pub fn explain_endpoint(
 }
 
 /// Cheapest route from a net defining a wanted potential to `target`: the
-/// fewest open poles, then the fewest poles. With `through_open` false only
+/// fewest open poles, then the fewest of those that follow a coil (a holding
+/// contact is never the cause, a hand-operated one is), then the fewest poles. With `through_open` false only
 /// closed poles may be crossed. Like the solver it never enters a net that
 /// defines a potential of its own on the way.
 fn route_to(
@@ -397,8 +398,8 @@ fn route_to(
     }
     let defines = |n: usize| !netlist.nets()[n].defined.is_empty();
 
-    // (open poles, poles, net); best first.
-    let mut best: HashMap<usize, (usize, usize)> = HashMap::new();
+    // (open poles, of them coil-driven, poles, net); best first.
+    let mut best: HashMap<usize, (usize, usize, usize)> = HashMap::new();
     let mut prev: HashMap<usize, (usize, Step)> = HashMap::new();
     let mut heap = BinaryHeap::new();
     let mut origin: HashMap<usize, PotentialId> = HashMap::new();
@@ -408,13 +409,13 @@ fn route_to(
             continue;
         }
         if let Some(&p) = net.defined.iter().find(|&&p| wanted(p)) {
-            best.insert(i, (0, 0));
+            best.insert(i, (0, 0, 0));
             origin.insert(i, p);
-            heap.push(Reverse((0usize, 0usize, i)));
+            heap.push(Reverse((0usize, 0usize, 0usize, i)));
         }
     }
     let mut done = BTreeSet::new();
-    while let Some(Reverse((open, hops, net))) = heap.pop() {
+    while let Some(Reverse((open, by_coil, hops, net))) = heap.pop() {
         if !done.insert(net) {
             continue;
         }
@@ -426,7 +427,12 @@ fn route_to(
             if defines(edge.to) {
                 continue;
             }
-            let cost = (open + usize::from(!edge.closed), hops + 1);
+            let coil = !edge.closed && settled.driven.contains(&edge.pole.symbol);
+            let cost = (
+                open + usize::from(!edge.closed),
+                by_coil + usize::from(coil),
+                hops + 1,
+            );
             if best.get(&edge.to).is_none_or(|&b| cost < b) {
                 best.insert(edge.to, cost);
                 prev.insert(
@@ -441,7 +447,7 @@ fn route_to(
                         },
                     ),
                 );
-                heap.push(Reverse((cost.0, cost.1, edge.to)));
+                heap.push(Reverse((cost.0, cost.1, cost.2, edge.to)));
             }
         }
     }
@@ -673,6 +679,22 @@ pub fn answer_symbol(
                 ),
                 coil,
             ));
+            // "Its coil is off" alone answers nothing: go on to why the coil is off.
+            if !closed && !on {
+                lines.push(Line::about(
+                    format!("The coil {} is off:", name(coil)),
+                    coil,
+                ));
+                let why = answer_symbol(project, netlist, settled, forced, coil, name);
+                lines.extend(why.lines);
+                return Answer {
+                    title: format!("{n}: open"),
+                    lines,
+                    nets: why.nets,
+                    breaks: why.breaks,
+                    dead: false,
+                };
+            }
         } else if closed {
             lines.push(Line::plain(format!("{n} is closed.")));
         } else {
@@ -819,6 +841,38 @@ pub fn story_hiding(
     let lit = states.lamps.values().filter(|&&on| on).count();
     if lit > 0 {
         parts.push(format!("{lit} lamp{} lit", if lit == 1 { "" } else { "s" }));
+    }
+    if states.waiting.len() > STORY_NAMES {
+        parts.push(format!(
+            "{} motors stand, brakes shut",
+            states.waiting.len()
+        ));
+    } else {
+        parts.extend(
+            states
+                .waiting
+                .iter()
+                .map(|&m| format!("{} stands, its brake is shut", name(m))),
+        );
+    }
+    // Said only for motors that do turn: a lost phase or a fault has its own words above.
+    let assumed: Vec<SymbolId> = states
+        .assumed
+        .iter()
+        .copied()
+        .filter(|m| matches!(states.motors.get(m), Some(MotorRun::Running { .. })))
+        .collect();
+    if assumed.len() > STORY_NAMES {
+        parts.push(format!(
+            "{} drives are taken to have their run command",
+            assumed.len()
+        ));
+    } else {
+        parts.extend(
+            assumed
+                .iter()
+                .map(|&m| format!("{}'s drive is taken to have its run command", name(m))),
+        );
     }
     (!parts.is_empty()).then(|| parts.join(" · "))
 }

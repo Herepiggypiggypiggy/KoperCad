@@ -10,7 +10,7 @@ title_nl = "Storing op de plaat: aarding en schermeinden"
 summary = "You switched on the EMC view of a mounting plate, read its colours, glow and exposure map, and found how each cable screen ends."
 summary_nl = "Je zette de EMC-weergave van een montageplaat aan, las de kleuren, de gloed en de blootstellingskaart, en zag hoe elk kabelscherm eindigt."
 track = "cabinet"
-paths = [{ id = "panel-builder", order = 240 }]
+paths = [{ id = "panel-builder", order = 240 }, { id = "tin-210", order = 40 }]
 order = 95
 level = "intermediate"
 minutes = 8
@@ -50,7 +50,7 @@ how_nl = [
   "Of druk op {key:view.command_palette}, typ **EMC** en kies **EMC view on the plate**.",
 ]
 point = { ui = "cabinet.emc" }
-expect = { any = [ { clicked = "cabinet.emc" }, { command = "cabinet.emc" } ] }
+expect = { showing = "cabinet.emc" }
 solve = [ { command = "cabinet.emc" } ]
 
 [[step]]
@@ -98,10 +98,10 @@ id = "rings"
 title = "Read the rings"
 title_nl = "Lees de ringen"
 text = """
-A plain ring is **connected all round**. A ring with a tail is a **pigtail**: the longer the tail, the worse. A ring with a cross is **not connected**. The legend under **Cable screen ends** says the same, and hovering a ring names the cable end.
+A plain ring is **connected all round**. A ring with a tail is a **pigtail**: the longer the tail, the worse. A ring with a cross is **not connected**. The legend under **Cable screen ends** says the same. In this example every ring has a cross: the motor cables are drawn screened, but no screen end is connected yet.
 """
 text_nl = """
-Een gewone ring is **rondom aangesloten**. Een ring met een staart is een **pigtail**: hoe langer de staart, hoe slechter. Een ring met een kruis is **niet aangesloten**. De legenda onder **Cable screen ends** zegt hetzelfde en een ring aanwijzen noemt het kabeleinde.
+Een gewone ring is **rondom aangesloten**. Een ring met een staart is een **pigtail**: hoe langer de staart, hoe slechter. Een ring met een kruis is **niet aangesloten**. De legenda onder **Cable screen ends** zegt hetzelfde. In dit voorbeeld heeft elke ring een kruis: de motorkabels zijn afgeschermd getekend, maar geen schermeinde is nog aangesloten.
 """
 
 [[step]]
@@ -139,7 +139,7 @@ how_nl = [
   "Klik nogmaals op {ui:cabinet.emc}.",
 ]
 point = { ui = "cabinet.emc" }
-expect = { any = [ { clicked = "cabinet.emc" }, { command = "cabinet.emc" } ] }
+expect = { all = [ { not = { showing = "cabinet.emc" } }, { any = [ { clicked = "cabinet.emc" }, { command = "cabinet.emc" } ] } ] }
 solve = [ { command = "cabinet.emc" } ]
 
 [[step]]

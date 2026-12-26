@@ -23,6 +23,8 @@ wait 6
 wait 12
 shot 02-first-feeder-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 select-contactor
 expect "Select the breaker"
 shot 03-select-contactor-card
@@ -31,6 +33,8 @@ wait 6
 wait 12
 shot 03-select-contactor-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 count
 expect "Open the list and count the feeders"
 shot 04-count-card
@@ -55,6 +59,8 @@ wait 10
 wait 12
 shot 06-open-items-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 where
 expect "Where you start your own"
 shot 07-where-card

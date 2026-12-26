@@ -31,9 +31,35 @@ fn color(c: [u8; 3], a: u8) -> egui::Color32 {
     novo_theme::data::rgba([c[0], c[1], c[2]], a)
 }
 
+/// One tooltip for each place with screen-end rings: rings closer than a few
+/// points are one place, and each different line is said once.
+fn ring_tips(
+    shields: &[emc::Shield],
+    to_screen: impl Fn(f32, f32) -> egui::Pos2,
+) -> Vec<(egui::Pos2, String)> {
+    const SAME_PLACE: f32 = 4.0;
+    let mut tips: Vec<(egui::Pos2, Vec<String>)> = Vec::new();
+    for sh in shields {
+        let at = to_screen(sh.at[0], sh.at[1]);
+        let line = format!("{}: {}", sh.label, shield_word(sh.end));
+        match tips.iter_mut().find(|(p, _)| p.distance(at) < SAME_PLACE) {
+            Some((_, lines)) if !lines.contains(&line) => lines.push(line),
+            Some(_) => {}
+            None => tips.push((at, vec![line])),
+        }
+    }
+    tips.into_iter()
+        .map(|(at, lines)| (at, lines.join("\n")))
+        .collect()
+}
+
 /// A free place for each badge (point, size), in order: on its point, else the
 /// nearest spot around it that covers no other badge and no other point.
-fn place_badges(wanted: &[(egui::Pos2, egui::Vec2)], bounds: egui::Rect) -> Vec<egui::Rect> {
+fn place_badges(
+    wanted: &[(egui::Pos2, egui::Vec2)],
+    bounds: egui::Rect,
+    taken: &[egui::Rect],
+) -> Vec<egui::Rect> {
     /// How many badge widths and heights away a badge may go.
     const RINGS: i32 = 12;
     let mut placed: Vec<egui::Rect> = Vec::with_capacity(wanted.len());
@@ -42,7 +68,7 @@ fn place_badges(wanted: &[(egui::Pos2, egui::Vec2)], bounds: egui::Rect) -> Vec<
         let free = |chip: egui::Rect| {
             let near = chip.expand(2.0);
             bounds.contains_rect(chip)
-                && !placed.iter().any(|o| near.intersects(*o))
+                && !placed.iter().chain(taken).any(|o| near.intersects(*o))
                 && !wanted
                     .iter()
                     .enumerate()
@@ -187,22 +213,50 @@ pub(in crate::app) struct Shown<'a> {
     pub(in crate::app) field: Option<&'a emc::Field>,
     pub(in crate::app) layers: &'a EmcLayers,
     pub(in crate::app) selected: Option<u32>,
+    /// The placed devices, so their outlines and names stay readable under the layers.
+    pub(in crate::app) devices: &'a [Device],
+}
+
+/// One placed device as the overlay keeps it readable: its footprint on screen and its name.
+pub(in crate::app) struct Device {
+    pub(in crate::app) footprint: egui::Rect,
+    /// The name's point, anchor (as fractions), text and size.
+    pub(in crate::app) names: Vec<(egui::Pos2, egui::Vec2, String, f32)>,
+}
+
+/// Screen area, square points, that one hot spot badge needs around it.
+const ROOM_PER_BADGE: f32 = 8000.0;
+
+/// A small plate has room for fewer badges than the cap; zooming in brings the rest. The list is
+/// worst first, and the picked one is kept even when it is not among the worst.
+fn thin_to_plate<T>(spots: &mut Vec<T>, plate_area: f32, picked: impl Fn(&T) -> bool) {
+    let room = ((plate_area / ROOM_PER_BADGE) as usize).max(12);
+    if let Some(on) = spots.iter().position(&picked)
+        && on >= room
+    {
+        spots.swap(room - 1, on);
+    }
+    spots.truncate(room);
 }
 
 /// Paints the picture over the plate. `rect` is the canvas widget's screen
-/// rectangle. Returns the hot spot whose badge was clicked.
+/// rectangle. Returns the hot spot whose badge was clicked; `on_mark` is set
+/// when the pointer is on a ring, badge or bond, so the device under it
+/// keeps its own tooltip to itself.
 pub(in crate::app) fn draw(
     ui: &egui::Ui,
     rect: egui::Rect,
     view: &Viewport,
     shown: &Shown,
     dark: bool,
+    on_mark: &mut bool,
 ) -> Option<u32> {
     let Shown {
         pic,
         field,
         layers,
         selected,
+        devices,
     } = *shown;
     let st = style(dark);
     let pal = crate::theme::ui_palette();
@@ -321,25 +375,30 @@ pub(in crate::app) fn draw(
                 };
                 painter.circle_filled(*mid, 9.0, color(st.risk(risk), 170));
                 let spot = egui::Rect::from_center_size(*mid, egui::vec2(18.0, 18.0));
-                ui.interact(
+                let tip = ui.interact(
                     spot,
                     egui::Id::new(("emc_plate_bond", &b.label)),
                     egui::Sense::hover(),
-                )
-                .on_hover_text(format!("{}: {}", b.label, bond_word(b.quality)));
+                );
+                *on_mark |= tip.hovered();
+                tip.on_hover_text(format!("{}: {}", b.label, bond_word(b.quality)));
             }
         }
     }
     if layers.shields {
+        let r = (12.0 * px_per_mm).clamp(5.0, 14.0);
+        // Rings that lie on one another share one tooltip, with a line each.
+        for (i, (at, text)) in ring_tips(&pic.shields, to_screen).into_iter().enumerate() {
+            let tip = ui.interact(
+                egui::Rect::from_center_size(at, egui::Vec2::splat(2.0 * r)),
+                egui::Id::new(("emc_plate_shield", i)),
+                egui::Sense::hover(),
+            );
+            *on_mark |= tip.hovered();
+            tip.on_hover_text(text);
+        }
         for sh in &pic.shields {
             let at = to_screen(sh.at[0], sh.at[1]);
-            let r = (12.0 * px_per_mm).clamp(5.0, 14.0);
-            ui.interact(
-                egui::Rect::from_center_size(at, egui::Vec2::splat(2.0 * r)),
-                egui::Id::new(("emc_plate_shield", &sh.label)),
-                egui::Sense::hover(),
-            )
-            .on_hover_text(format!("{}: {}", sh.label, shield_word(sh.end)));
             // A dark backing stroke keeps the pale end of the risk ramp readable on both looks.
             let halo = egui::Color32::from_black_alpha(170);
             let ring = |c: [u8; 3]| {
@@ -368,7 +427,28 @@ pub(in crate::app) fn draw(
             }
         }
     }
+    // The names go on again over the bands and rings, so no layer washes one out.
+    let paint_names = |painter: &egui::Painter| -> Vec<egui::Rect> {
+        for d in devices {
+            painter.rect_stroke(
+                d.footprint,
+                2.0,
+                egui::Stroke::new(1.0, pal.text_secondary),
+                egui::StrokeKind::Inside,
+            );
+        }
+        devices
+            .iter()
+            .flat_map(|d| &d.names)
+            .map(|(at, anchor, text, size)| {
+                crate::app::live::cabinet::paint_tag(painter, *at, *anchor, text, *size)
+            })
+            .collect()
+    };
     let mut picked = None;
+    if !layers.spots {
+        paint_names(&painter);
+    }
     if layers.spots {
         let font = egui::FontId::proportional(12.0);
         // Only what is on screen, and only the worst of it (see `MAX_BADGES`).
@@ -382,10 +462,10 @@ pub(in crate::app) fn draw(
             |h| h.risk,
             |h| selected == Some(h.id),
         );
-        crate::app::emc::view::badge_note(ui, rect, spots.len(), total);
         // The worst are placed first, so they stay nearest their points.
         spots.sort_by(|a, b| b.risk.total_cmp(&a.risk).then(a.id.cmp(&b.id)));
-        spots.retain(|h| rect.contains(to_screen(h.at[0], h.at[1])));
+        thin_to_plate(&mut spots, plate_rect.area(), |h| selected == Some(h.id));
+        crate::app::emc::view::badge_note(ui, rect, spots.len(), total);
         let badges: Vec<_> = spots
             .iter()
             .map(|h| {
@@ -407,7 +487,10 @@ pub(in crate::app) fn draw(
                 )
             })
             .collect();
-        let chips = place_badges(&wanted, rect);
+        // Where the names will be, so no badge lands on one (measured on a painter that
+        // draws nothing).
+        let taken = paint_names(&painter.with_clip_rect(egui::Rect::NOTHING));
+        let chips = place_badges(&wanted, rect, &taken);
         // Every stalk and ring first and every badge after them, so no line runs
         // through a number.
         for (((h, fill, _), (p, _)), chip) in badges.iter().zip(&wanted).zip(&chips) {
@@ -425,6 +508,7 @@ pub(in crate::app) fn draw(
                 egui::Stroke::new(1.5, color(*fill, 220)),
             );
         }
+        paint_names(&painter);
         for ((h, fill, galley), chip) in badges.into_iter().zip(chips) {
             let on = selected == Some(h.id);
             painter.rect(
@@ -450,6 +534,7 @@ pub(in crate::app) fn draw(
             if r.clicked() {
                 picked = Some(h.id);
             }
+            *on_mark |= r.hovered();
             r.on_hover_text(format!("{}: {}", emc::label(h), h.title));
         }
     }
@@ -458,10 +543,36 @@ pub(in crate::app) fn draw(
 
 #[cfg(test)]
 mod tests {
-    use super::{BAND_ALPHA, Bands, place_badges};
+    use super::{BAND_ALPHA, Bands, ROOM_PER_BADGE, place_badges, thin_to_plate};
     use crate::actions::Action;
     use crate::app::gate1_tests::Drive;
     use eframe::egui::{Rect, pos2, vec2};
+
+    #[test]
+    fn a_small_plate_keeps_the_worst_badges_and_the_picked_one() {
+        let mut spots: Vec<u32> = (0..60).collect();
+        thin_to_plate(&mut spots, 25.0 * ROOM_PER_BADGE, |_| false);
+        assert_eq!(spots, (0..25).collect::<Vec<_>>());
+        let mut spots: Vec<u32> = (0..60).collect();
+        thin_to_plate(&mut spots, ROOM_PER_BADGE, |&h| h == 40);
+        assert_eq!(spots.len(), 12, "never fewer than twelve");
+        assert_eq!(spots[11], 40);
+        let mut spots: Vec<u32> = (0..5).collect();
+        thin_to_plate(&mut spots, ROOM_PER_BADGE, |&h| h == 4);
+        assert_eq!(spots, (0..5).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn a_badge_never_lands_on_a_device_name() {
+        let bounds = Rect::from_min_size(pos2(0.0, 0.0), vec2(600.0, 600.0));
+        let name = Rect::from_center_size(pos2(300.0, 300.0), vec2(30.0, 14.0));
+        let wanted: Vec<_> = (0..6)
+            .map(|i| (pos2(300.0, 300.0 + 3.0 * i as f32), vec2(34.0, 20.0)))
+            .collect();
+        for (i, chip) in place_badges(&wanted, bounds, &[name]).iter().enumerate() {
+            assert!(!chip.intersects(name), "{i} covers the name");
+        }
+    }
 
     #[test]
     fn badges_on_a_crowded_spot_never_cover_each_other_or_another_point() {
@@ -470,7 +581,7 @@ mod tests {
         let wanted: Vec<_> = (0..40)
             .map(|i| (pos2(300.0, 100.0 + 9.0 * i as f32), vec2(34.0, 20.0)))
             .collect();
-        let chips = place_badges(&wanted, bounds);
+        let chips = place_badges(&wanted, bounds, &[]);
         for (i, a) in chips.iter().enumerate() {
             assert!(bounds.contains_rect(*a), "{i} is off the canvas");
             for (j, b) in chips.iter().enumerate().skip(i + 1) {
@@ -672,6 +783,27 @@ mod tests {
             ends.contains(&novo_view3d::emc::ShieldEnd::Open),
             "{ends:?}"
         );
+        for sh in &pic.shields {
+            assert!(
+                sh.label.starts_with("Cable -W") && !sh.label.contains("start"),
+                "a ring names its cable end: {}",
+                sh.label
+            );
+        }
+        assert!(
+            pic.shields.iter().any(|s| s.label.contains(", end at -")),
+            "{:?}",
+            pic.shields
+        );
+        // Rings on one spot make one tooltip, each line once.
+        let mut twice = pic.shields.clone();
+        twice.extend(pic.shields.iter().cloned());
+        let spot = |x: f32, y: f32| eframe::egui::pos2(x, y);
+        let (once, doubled) = (
+            super::ring_tips(&pic.shields, spot),
+            super::ring_tips(&twice, spot),
+        );
+        assert_eq!(once, doubled);
         d.app.cabinet.emc.layers.bonding = true;
         d.frame();
         let pic = d.app.cabinet.emc.picture().expect("a picture of the plate");

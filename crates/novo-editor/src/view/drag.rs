@@ -3,6 +3,25 @@
 use super::*;
 
 impl SchematicView {
+    /// Drops whatever a press or a drag had begun (a second finger came
+    /// down): the drawing is left as it was. A wire being drawn click by
+    /// click stays.
+    pub(super) fn cancel_drags(&mut self) {
+        if self.editor.row_active() {
+            self.editor.cancel_step();
+        }
+        if self.editor.dragging() {
+            self.editor.leave_tool();
+        }
+        if std::mem::take(&mut self.drag_move) {
+            self.editor.cancel_step();
+        }
+        self.label_drag = None;
+        self.part_drag = None;
+        self.wire_part = None;
+        self.text_click = None;
+    }
+
     /// Press on a wire and drag: a corner moves alone, a run moves its two
     /// corners, snapped to the grid; release drops, Esc puts it back.
     pub(super) fn part_drag_step(
@@ -32,7 +51,7 @@ impl SchematicView {
             let tol = self
                 .canvas
                 .viewport
-                .screen_to_world_len(self.canvas.pick_tolerance);
+                .screen_to_world_len(self.canvas.pick_points());
             if scene
                 .scene()
                 .pick(w, tol, self.canvas.viewport.zoom)
@@ -74,7 +93,7 @@ impl SchematicView {
         let tol = self
             .canvas
             .viewport
-            .screen_to_world_len(self.canvas.pick_tolerance);
+            .screen_to_world_len(self.canvas.pick_points());
         at.zip(self.scene.as_ref())
             .is_some_and(|(w, scene)| scene.wire_part_at(document.project(), w, tol).is_some())
     }
@@ -100,7 +119,7 @@ impl SchematicView {
         let tol = self
             .canvas
             .viewport
-            .screen_to_world_len(self.canvas.pick_tolerance);
+            .screen_to_world_len(self.canvas.pick_points());
         let Some(scene) = &mut self.scene else {
             return;
         };

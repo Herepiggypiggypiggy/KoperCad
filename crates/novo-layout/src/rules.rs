@@ -593,6 +593,8 @@ pub struct Spec {
     /// The surface the device itself asks for (`mounting_site`: `plate` or
     /// `door`); it wins over the surface rules. `None` leaves it to them.
     pub surface: Option<String>,
+    /// A module of a PLC rack (controller, interface or I/O card): it plugs into its neighbour.
+    pub rack: bool,
 }
 
 impl Spec {
@@ -608,6 +610,7 @@ impl Spec {
             loss_w: None,
             limit_c: None,
             surface: None,
+            rack: false,
         }
     }
 }
@@ -769,7 +772,7 @@ impl Explanation {
             return "Not part of this plan.".into();
         };
         let mut out = match d.rule {
-            Some(i) => format!("Rule `{}`", rules.rule_text(i)),
+            Some(i) => format!("Rule \"{}\"", rules.rule_text(i)),
             None => "No rule matched, so the middle zone".to_owned(),
         };
         out.push_str(&format!(" puts it in the {} zone", d.zone.as_str()));
@@ -1849,7 +1852,7 @@ pub mod model {
     //! enclosure's location with their kind, their parts' clearances and
     //! their power loss.
 
-    use novo_core::{Device, DeviceId, Part, Project, StructureId, Value};
+    use novo_core::{Device, DeviceId, DeviceKind, Part, Project, StructureId, Value};
 
     use super::{Gaps, Spec, kind_of};
     use crate::model::candidates;
@@ -1886,10 +1889,21 @@ pub mod model {
         })
     }
 
+    /// Device property that keeps the PLC modules of its enclosure side by side in their order.
+    pub const KEEP_ORDER: &str = "rail.keep_order";
+
     /// Specs for the devices that belong in an enclosure (the same devices
     /// and order as [`candidates`]). Missing data stays `None`, never 0.
     pub fn specs(project: &Project, id: StructureId) -> Vec<Spec> {
-        candidates(project, id)
+        let found = candidates(project, id);
+        // only where a device asks for it (the PLC station wizard marks its controller and
+        // interface module): other layouts stay free to move a lone PLC device
+        let keep_order = found.iter().any(|c| {
+            project
+                .get::<Device>(DeviceId::from(c.id))
+                .is_some_and(|d| d.properties.contains_key(KEEP_ORDER))
+        });
+        found
             .into_iter()
             .map(|c| {
                 let mut spec = Spec::from_candidate(&c);
@@ -1904,6 +1918,7 @@ pub mod model {
                         left: property(project, device, LEFT),
                         right: property(project, device, RIGHT),
                     };
+                    spec.rack = keep_order && device.kind == DeviceKind::Plc;
                     spec.limit_c = property(project, device, MAX_AMBIENT);
                     spec.surface = match crate::site::stated_site(project, device) {
                         Some(crate::site::Site::Door) => Some("door".to_owned()),

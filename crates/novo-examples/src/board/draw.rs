@@ -135,6 +135,7 @@ impl Sheet {
     fn page(&mut self, title: &str) -> String {
         let name = (self.pages.len() + 1).to_string();
         self.pages.push(PageSpec {
+            properties: Default::default(),
             name: name.clone(),
             title: title.into(),
             structure: format!("{}{}", self.plan_plant, self.cab),
@@ -497,7 +498,18 @@ Illustration only, not a verified design.",
             })
             .collect(),
         safety_functions: Vec::new(),
-        properties: BTreeMap::new(),
+        // What the project check compares: the estimated demand of the busiest phase against the
+        // main fuse, both in A.
+        properties: BTreeMap::from([
+            (
+                "board.demand_a".to_owned(),
+                novo_core::Value::Float((plan.demand_a * 10.0).round() / 10.0),
+            ),
+            (
+                "board.main_a".to_owned(),
+                novo_core::Value::Float(inp.main_a),
+            ),
+        ]),
         reports: true,
         split_fanouts: true,
         route_detours: false,
@@ -620,6 +632,11 @@ fn draw_circuit(
             None,
         );
     }
+    // The room or load the way feeds, so the page can be read without the device list.
+    // Two rows, so the names of neighbouring columns (40 mm apart) do not touch, and clear of the
+    // frame line at 10.
+    let row = if c.n % 2 == 1 { 17.0 } else { 23.0 };
+    s.text(page, c.name.clone(), (x, row));
     let ncond = tops.len();
     let pe_x = x + 8.0 * ncond as f64;
     let fpe = s.feed(page, "PE", (pe_x, FEED_Y), true);

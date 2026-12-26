@@ -16,6 +16,7 @@ use novo_site::model::{
     Placement, PortKind, PortRef, Rect, Site,
 };
 use novo_site::plan::PlanData;
+use novo_site::report::{Ratings, ratings_of};
 use novo_site::standin::{catalog::core_descriptors, site_model::snapshot_of};
 use novo_workflow::append::append_project;
 
@@ -31,6 +32,8 @@ pub(in crate::app) struct Entry {
     pub snapshot: DescriptorSnapshot,
     /// The generator the descriptor names for this machine, if any.
     pub generator: Option<String>,
+    /// The module's own answers for its generator.
+    pub answers: Vec<(String, String)>,
 }
 
 /// The core stand-ins and every machine module of the running add-ons. A module that cannot be
@@ -58,6 +61,25 @@ pub(in crate::app) fn palette(set: Option<&AddonSet>) -> (Vec<Entry>, Vec<String
     (out, problems)
 }
 
+/// The descriptors of every machine the palette can offer: what the site reports read their
+/// ratings from. A kit's descriptor wins over a core one with the same id.
+pub(in crate::app) fn ratings(set: Option<&AddonSet>) -> Ratings {
+    let mut all: Vec<ModuleDescriptor> = core_descriptors();
+    if let Some(set) = set {
+        for (addon, path) in set.contributions("machine-module") {
+            if let Some(d) = set
+                .read_file(&addon, &path)
+                .ok()
+                .and_then(|b| String::from_utf8(b).ok())
+                .and_then(|t| ModuleDescriptor::from_toml(&t).ok())
+            {
+                all.push(d);
+            }
+        }
+    }
+    ratings_of(all)
+}
+
 pub(super) fn entry_of(d: &ModuleDescriptor) -> Entry {
     Entry {
         name: d.module.name.clone(),
@@ -65,6 +87,15 @@ pub(super) fn entry_of(d: &ModuleDescriptor) -> Entry {
         domain: format!("{:?}", d.module.domain).to_lowercase(),
         snapshot: snapshot_of(d),
         generator: d.module.generator.clone(),
+        answers: d
+            .module
+            .wizard_defaults
+            .iter()
+            .map(|(k, v)| {
+                let text = v.as_str().map_or_else(|| v.to_string(), str::to_owned);
+                (k.clone(), text)
+            })
+            .collect(),
     }
 }
 
@@ -127,13 +158,40 @@ pub(in crate::app) fn place(
         area,
         placement: Placement::at(px, py),
         wizard: entry
-            .generator
+            .answers
             .iter()
-            .map(|g| ("generator".to_string(), g.clone()))
+            .cloned()
+            .chain(
+                entry
+                    .generator
+                    .iter()
+                    .map(|g| ("generator".to_string(), g.clone())),
+            )
             .collect(),
         snapshot: entry.snapshot.clone(),
     })
     .map_err(|e| e.to_string())
+}
+
+/// Gives machines saved before the module's answers were kept those answers.
+pub(in crate::app) fn fill_answers(site: &mut Site, palette: &[Entry]) {
+    let ids: Vec<InstanceId> = site.instances.keys().copied().collect();
+    for id in ids {
+        let Ok(inst) = site.instance_mut(id) else {
+            continue;
+        };
+        let Some(entry) = palette
+            .iter()
+            .find(|e| e.snapshot.module_id == inst.snapshot.module_id)
+        else {
+            continue;
+        };
+        for (key, value) in &entry.answers {
+            inst.wizard
+                .entry(key.clone())
+                .or_insert_with(|| value.clone());
+        }
+    }
 }
 
 /// Adds a rectangular area of 8 m by 6 m with its top-left corner at `(x, y)` mm.
@@ -211,24 +269,22 @@ pub(in crate::app) fn port_spots(inst: &Instance) -> Vec<(String, PortKind, (f64
         .collect()
 }
 
-/// In words, why a machine gets only its summary page and no schematics (`None` when its
-/// descriptor names no generator, or names one the builder runs). The sentence says whether the
-/// program even has the generator the descriptor names.
+/// In words, that a machine gets only its summary page and no schematics (`None` when its
+/// descriptor names no generator, or names one the builder runs).
 pub(in crate::app) fn generator_note(inst: &Instance) -> Option<String> {
     let g = inst.wizard.get("generator")?;
-    if machine::runnable(g) {
+    if machine::draws(inst) {
         return None;
     }
+    if machine::runnable(g) {
+        return Some(
+            "There is no design for this kind of machine yet: Generate makes only a summary page for it."
+                .into(),
+        );
+    }
     Some(
-        if novo_addons::kit_content::generators::generator(g).is_some() {
-            format!(
-                "Its generator {g} exists, but the Factory builder does not run it yet: Generate makes a placeholder page for this machine."
-            )
-        } else {
-            format!(
-                "Its generator {g} is not in this program version: Generate makes a placeholder page for this machine, with no schematics."
-            )
-        },
+        "No schematics are drawn for this machine yet: Generate makes only a summary page for it."
+            .into(),
     )
 }
 
@@ -293,7 +349,7 @@ pub(in crate::app) fn desired(site: &Site) -> (Vec<Desired>, BTreeMap<String, Pa
             &page.hash_text(),
         ));
         pages.insert(format!("{}:{}", i.id, key), page);
-        if let Some(g) = i.wizard.get("generator").filter(|g| machine::runnable(g)) {
+        if let Some(g) = i.wizard.get("generator").filter(|_| machine::draws(i)) {
             want.push(Desired::new(
                 Owner::Instance(i.id),
                 PROJECT_KEY,
@@ -320,6 +376,26 @@ fn machine_name(site: &Site, id: InstanceId) -> String {
         .map_or("?".into(), |i| format!("{} {}", i.tag_prefix, i.name))
 }
 
+/// The name a person reads for a port of a machine on the site.
+fn port_name<'a>(site: &'a Site, id: InstanceId, port: &'a str) -> &'a str {
+    site.instances
+        .get(&id)
+        .and_then(|i| i.snapshot.port(port))
+        .map_or(port, |p| p.shown())
+}
+
+/// Where a machine comes from, in words.
+pub(in crate::app) fn source_of(inst: &Instance) -> String {
+    if inst.snapshot.stub {
+        "Simple stand-in machine".to_string()
+    } else {
+        format!(
+            "From the {} add-on, version {}",
+            inst.snapshot.kit_id, inst.snapshot.kit_version
+        )
+    }
+}
+
 fn overview_page(site: &Site) -> PageText {
     let mut lines = vec![
         format!(
@@ -333,10 +409,9 @@ fn overview_page(site: &Site) -> PageText {
     ];
     for i in site.instances.values() {
         lines.push(format!(
-            "{} {}: {}, {}",
+            "{} {}: {}",
             i.tag_prefix,
             i.name,
-            i.snapshot.module_id,
             area_name(site, i)
         ));
     }
@@ -345,11 +420,11 @@ fn overview_page(site: &Site) -> PageText {
         .values()
         .map(|l| {
             format!(
-                "{}.{} to {}.{} ({:?})",
+                "{}, {} to {}, {} ({:?})",
                 machine_name(site, l.from.instance),
-                l.from.port,
+                port_name(site, l.from.instance, &l.from.port),
                 machine_name(site, l.to.instance),
-                l.to.port,
+                port_name(site, l.to.instance, &l.to.port),
                 l.kind
             )
         })
@@ -368,14 +443,9 @@ fn overview_page(site: &Site) -> PageText {
 }
 
 fn machine_page(site: &Site, inst: &Instance) -> PageText {
-    let kit = if inst.snapshot.stub {
-        "core stand-in (placeholder)".to_string()
-    } else {
-        format!("{} {}", inst.snapshot.kit_id, inst.snapshot.kit_version)
-    };
     let mut lines = vec![
         format!("{} {}", inst.tag_prefix, inst.name),
-        format!("Module {} from {kit}", inst.snapshot.module_id),
+        source_of(inst),
         format!(
             "Footprint {} x {} mm, {}",
             inst.snapshot.width_mm,
@@ -394,10 +464,10 @@ fn machine_page(site: &Site, inst: &Instance) -> PageText {
                 (&l.to, &l.from)
             };
             format!(
-                "{} to {}.{} ({:?})",
-                own.port,
+                "{} to {}, {} ({:?})",
+                port_name(site, inst.id, &own.port),
                 machine_name(site, other.instance),
-                other.port,
+                port_name(site, other.instance, &other.port),
                 l.kind
             )
         })
@@ -513,7 +583,7 @@ pub(in crate::app) fn build_projects(
         let Some(g) = inst.wizard.get("generator") else {
             continue;
         };
-        let doc = machine::build(g).map_err(|why| format!("{}: {why}", inst.name))?;
+        let doc = machine::build(g, &inst.wizard).map_err(|why| format!("{}: {why}", inst.name))?;
         out.insert(id, (doc, machine::structure(site, inst)));
     }
     Ok(out)

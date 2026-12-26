@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 read-pl-note
 expect "Read the warning at the top"
 shot 03-read-pl-note-card
@@ -43,6 +45,8 @@ wait 10
 wait 12
 shot 04-route-sil-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 read-sil-note
 expect "Read the second warning"
 shot 05-read-sil-note-card
@@ -59,6 +63,8 @@ wait 10
 wait 12
 shot 06-copy-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 done
 expect "An estimate you can defend"
 shot 07-done-card

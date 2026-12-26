@@ -19,6 +19,8 @@ wait 6
 wait 12
 shot 01-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 blank
 expect "Nothing is judged yet"
 shot 02-blank-card
@@ -37,10 +39,13 @@ wait 6
 wait 12
 shot 03-select-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 rated
 expect "Give the breaker its rated current"
 shot 04-rated-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 04-rated-after
@@ -49,6 +54,7 @@ note step 5 length
 expect "Give the cable its length"
 shot 05-length-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 05-length-after
@@ -57,6 +63,7 @@ note step 6 load
 expect "Give the circuit its load"
 shot 06-load-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 06-load-after
@@ -83,6 +90,7 @@ note step 9 bigger
 expect "Change the load to 9 A"
 shot 09-bigger-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 09-bigger-after
@@ -91,6 +99,7 @@ note step 10 fix
 expect "Fit a breaker that fits the load"
 shot 10-fix-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 10-fix-after

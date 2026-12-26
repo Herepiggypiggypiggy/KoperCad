@@ -19,6 +19,8 @@ wait 6
 wait 12
 shot 01-window-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 new
 expect "Add a safety function"
 shot 02-new-card
@@ -27,6 +29,8 @@ wait 10
 wait 12
 shot 02-new-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 auto
 expect "Reset it automatically"
 shot 03-auto-card
@@ -35,6 +39,8 @@ wait 10
 wait 12
 shot 03-auto-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 manual
 expect "Put it back to manual"
 shot 04-manual-card
@@ -43,6 +49,8 @@ wait 10
 wait 12
 shot 04-manual-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 restarts
 expect "Let the reset restart the machine"
 shot 05-restarts-card
@@ -51,6 +59,8 @@ wait 10
 wait 12
 shot 05-restarts-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 restarts-off
 expect "Untick it again"
 shot 06-restarts-off-card
@@ -59,6 +69,8 @@ wait 10
 wait 12
 shot 06-restarts-off-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 latching
 expect "Take the latching away"
 shot 07-latching-card
@@ -67,6 +79,8 @@ wait 10
 wait 12
 shot 07-latching-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 latching-on
 expect "Tick it again"
 shot 08-latching-on-card
@@ -75,6 +89,8 @@ wait 10
 wait 12
 shot 08-latching-on-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 done
 expect "The reset rules are written down"
 shot 09-done-card

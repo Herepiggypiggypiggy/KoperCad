@@ -127,11 +127,11 @@ title = "The heat stays inside its limits"
 title_nl = "De warmte blijft binnen de grenzen"
 text = """
 Every device with a temperature limit has to stay inside it in the steady estimate. More devices mean more losses.
-Heat is an estimate, as everywhere in the program: a small margin is a reason to look closer, not proof.
+Heat is an estimate, as everywhere in the program: a small margin is a reason to look closer, not proof. The gate works this estimate out by itself, so the step can tick before you run the simulation: run it anyway and read the margins.
 """
 text_nl = """
 Elk apparaat met een temperatuurgrens moet er in de stationaire schatting binnen blijven. Meer apparaten betekent meer verlies.
-Warmte is een schatting, zoals overal in het programma: een kleine marge is een reden om beter te kijken, geen bewijs.
+Warmte is een schatting, zoals overal in het programma: een kleine marge is een reden om beter te kijken, geen bewijs. De poort berekent deze schatting zelf, dus de stap kan al afgevinkt zijn voordat je simuleert: simuleer toch en lees de marges.
 """
 how = [
   "Press {key:view.command_palette}, type heat and choose {ui:cmd.heat.simulate}.",

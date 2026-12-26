@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-record-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 pick-item
 expect "Choose the temperature item"
 shot 03-pick-item-card
@@ -35,6 +37,8 @@ wait 10
 wait 12
 shot 03-pick-item-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 keep
 expect "Calculate and keep"
 shot 04-keep-card
@@ -43,6 +47,8 @@ wait 10
 wait 12
 shot 04-keep-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 read-verdict
 expect "Why it fails"
 shot 05-read-verdict-card

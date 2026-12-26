@@ -205,3 +205,85 @@ fn a_lamp_takes_its_colour_from_its_symbol() {
     );
     assert_eq!(colour("iec/signalling/lamp"), None);
 }
+
+/// Three phases into `key`'s pins `L1 L2 L3`, its `U V W` wired to a three-phase motor, with an
+/// unpowered brake coil on the page when `brake` is set: (motor turns, motor waits, `key` is a
+/// coil).
+fn behind(key: &str, brake: bool) -> (bool, bool, bool) {
+    let mut doc = Document::default();
+    let ((unit, motor), _) = doc
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let unit = put(tx, page, key, 0.0, &["L1", "L2", "L3", "U", "V", "W"]);
+            let motor = put(tx, page, "iec/motors/motor_3ph", 100.0, U);
+            if brake {
+                put(tx, page, "iec/coils/brake", 200.0, &["A1", "A2"]);
+            }
+            for (i, name) in ["L1", "L2", "L3"].iter().enumerate() {
+                let p = tx.add_potential(*name, Line)?;
+                let f = feed(tx, page, i as f64 * 8.0, p);
+                tx.connect(Endpoint::pin(f, 1), Endpoint::pin(unit, i as u16))?;
+                tx.connect(
+                    Endpoint::pin(unit, 3 + i as u16),
+                    Endpoint::pin(motor, i as u16),
+                )?;
+            }
+            Ok((unit, motor))
+        })
+        .unwrap();
+    let project = doc.project();
+    let netlist = project.netlist();
+    let none = BTreeSet::new();
+    let settled = settle(project, &netlist, &PoleState::all_open(), &none, &none);
+    let states = device_states(project, &netlist, &settled);
+    (
+        states.motors[&motor] != MotorRun::Stopped,
+        states.waiting.contains(&motor),
+        novo_sim::is_coil(project.symbol(unit).unwrap()),
+    )
+}
+
+/// Whether the motor behind a brake-less `key` is reported as running on an assumed command.
+fn assumed(key: &str) -> bool {
+    let mut doc = Document::default();
+    let (motor, _) = doc
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let unit = put(tx, page, key, 0.0, &["L1", "L2", "L3", "U", "V", "W"]);
+            let motor = put(tx, page, "iec/motors/motor_3ph", 100.0, U);
+            for (i, name) in ["L1", "L2", "L3"].iter().enumerate() {
+                let p = tx.add_potential(*name, Line)?;
+                let f = feed(tx, page, i as f64 * 8.0, p);
+                tx.connect(Endpoint::pin(f, 1), Endpoint::pin(unit, i as u16))?;
+                tx.connect(
+                    Endpoint::pin(unit, 3 + i as u16),
+                    Endpoint::pin(motor, i as u16),
+                )?;
+            }
+            Ok(motor)
+        })
+        .unwrap();
+    let project = doc.project();
+    let netlist = project.netlist();
+    let none = BTreeSet::new();
+    let settled = settle(project, &netlist, &PoleState::all_open(), &none, &none);
+    device_states(project, &netlist, &settled)
+        .assumed
+        .contains(&motor)
+}
+
+#[test]
+fn a_braked_motor_on_a_drive_stands_while_its_brake_is_shut() {
+    let drive = "iec/drives/frequency_converter";
+    let (runs, waits, _) = behind(drive, true);
+    assert!(!runs && waits, "runs {runs}, waits {waits}");
+    let (_, waits, _) = behind(drive, false);
+    assert!(!waits, "a drive without a brake does not wait");
+    assert!(assumed(drive), "its run command is assumed, and said to be");
+}
+
+#[test]
+fn a_transformer_drawn_as_coils_never_pulls_in() {
+    let (_, _, coil) = behind("iec/transformers/transformer_1ph_coil", false);
+    assert!(!coil);
+}

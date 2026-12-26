@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-info-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 fill
 expect "Type the marking fields"
 shot 03-fill-card
@@ -55,6 +57,8 @@ wait 6
 wait 12
 shot 05-open-reports-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 pick-front
 expect "Pick Front matter"
 shot 06-pick-front-card
@@ -75,6 +79,8 @@ wait 6
 wait 12
 shot 07-add-front-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 cover
 expect "What the cover says"
 shot 08-cover-card

@@ -15,6 +15,8 @@ wait 6
 wait 12
 shot 01-open-cabinet-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 emc-on
 expect "Switch the EMC view on"
 shot 02-emc-on-card
@@ -27,6 +29,8 @@ wait 6
 wait 12
 shot 02-emc-on-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 hot-spots-on
 expect "Put the hot spots on the plate"
 shot 03-hot-spots-on-card
@@ -35,6 +39,8 @@ wait 10
 wait 12
 shot 03-hot-spots-on-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 open-worst
 expect "Open the worst one"
 shot 04-open-worst-card
@@ -43,6 +49,8 @@ wait 10
 wait 12
 shot 04-open-worst-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 read-card
 expect "Read the card"
 shot 05-read-card-card

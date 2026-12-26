@@ -84,6 +84,23 @@ pub(crate) struct Ghost {
     pub(in crate::app) moved: bool,
 }
 
+/// The distance between copies placed side by side; on the grid like the first.
+fn copy_step(bounds: macro_place::Bounds, grid: f64) -> f64 {
+    let step = bounds.size.0 + PLACE_GAP;
+    if grid > 0.0 {
+        (step / grid).ceil() * grid
+    } else {
+        step
+    }
+}
+
+/// The box of all the copies, so that the sheet keeps the whole row on the page and not
+/// only the first one (the later copies ran off the right edge).
+fn row_bounds(mut bounds: macro_place::Bounds, copies: usize, grid: f64) -> macro_place::Bounds {
+    bounds.size.0 += copy_step(bounds, grid) * copies.saturating_sub(1) as f64;
+    bounds
+}
+
 /// Where a circuit held at the pointer `at` lands: its origin, with the top-left
 /// of what it draws kept on the sheet, and the origin (not the box corner, whose
 /// offset is rarely a multiple of the step) on the grid. Also whether the sheet
@@ -99,16 +116,20 @@ pub(in crate::app) fn ghost_landing(
     let want = novo_core::Point::new(at.x - reach, at.y - reach);
     let top_left = macro_place::fit_on_sheet(want, bounds.size, size, 0.0);
     let moved = (top_left.x - want.x).abs() > 0.5 || (top_left.y - want.y).abs() > 0.5;
-    let snap = |v: f64| {
-        if grid > 0.0 {
-            (v / grid).round() * grid
-        } else {
+    // Where the far edge of the sheet pushed it back, the grid step goes back
+    // too: rounding to the nearest step would put it over the frame again.
+    let snap = |v: f64, pushed_back: bool| {
+        if grid <= 0.0 {
             v
+        } else if pushed_back {
+            (v / grid + 1e-6).floor() * grid
+        } else {
+            (v / grid).round() * grid
         }
     };
     let origin = novo_core::Point::new(
-        snap(top_left.x - bounds.min.x),
-        snap(top_left.y - bounds.min.y),
+        snap(top_left.x - bounds.min.x, top_left.x < want.x - 0.5),
+        snap(top_left.y - bounds.min.y, top_left.y < want.y - 0.5),
     );
     (origin, moved)
 }
@@ -316,37 +337,61 @@ pub(crate) fn describe(report: &Report) -> String {
     text
 }
 
-/// Why the selection cannot be a macro when it holds terminals, potential
-/// feeds or interruption points: they belong to the whole project, so two
-/// placements would be tied together. `None` when it holds none.
-fn project_wide_in(project: &novo_core::Project, selection: &[AnyId]) -> Option<String> {
+/// Takes the potential feeds and interruption points out of a selection: they are the page's
+/// connections to the rest of the project, not part of the circuit, so a macro leaves them behind.
+/// Says what was left out, `None` when nothing was.
+fn leave_out_connections(
+    project: &novo_core::Project,
+    selection: &mut Vec<AnyId>,
+) -> Option<String> {
     use novo_core::SymbolRole;
-    let (mut terminals, mut feeds, mut jumps) = (0, 0, 0);
-    for id in selection {
-        let AnyId::Symbol(s) = id else { continue };
+    let (mut feeds, mut jumps) = (0, 0);
+    selection.retain(|id| {
+        let AnyId::Symbol(s) = id else { return true };
         match project.symbol(*s).map(|s| &s.role) {
-            Some(SymbolRole::Terminal { .. }) => terminals += 1,
             Some(SymbolRole::PotentialFeed { .. }) => feeds += 1,
             Some(SymbolRole::Interruption { .. }) => jumps += 1,
-            _ => {}
+            _ => return true,
         }
-    }
-    let mut found = Vec::new();
-    for (n, one, many) in [
-        (terminals, "terminal", "terminals"),
+        false
+    });
+    let found = counted(&[
         (feeds, "potential feed", "potential feeds"),
         (jumps, "interruption point", "interruption points"),
-    ] {
-        if n > 0 {
-            found.push(format!("{n} {}", if n == 1 { one } else { many }));
-        }
-    }
-    if found.is_empty() {
+    ]);
+    (!found.is_empty())
+        .then(|| format!("Left out {found}: they connect the page to the rest of the project."))
+}
+
+/// "2 terminals, 1 potential feed", skipping what there is none of.
+fn counted(kinds: &[(usize, &str, &str)]) -> String {
+    let said: Vec<String> = kinds
+        .iter()
+        .filter(|(n, ..)| *n > 0)
+        .map(|&(n, one, many)| format!("{n} {}", if n == 1 { one } else { many }))
+        .collect();
+    said.join(", ")
+}
+
+/// Why the selection cannot be a macro when it holds terminals: they belong
+/// to the whole project's strips, so two placements would be tied together.
+/// `None` when it holds none.
+fn project_wide_in(project: &novo_core::Project, selection: &[AnyId]) -> Option<String> {
+    use novo_core::SymbolRole;
+    let terminals = selection
+        .iter()
+        .filter(|id| {
+            let AnyId::Symbol(s) = id else { return false };
+            let role = project.symbol(*s).map(|s| &s.role);
+            matches!(role, Some(SymbolRole::Terminal { .. }))
+        })
+        .count();
+    if terminals == 0 {
         return None;
     }
+    let found = counted(&[(terminals, "terminal", "terminals")]);
     Some(format!(
-        "The selection holds {}, which belong to the whole project and cannot be in a macro. Deselect them (Ctrl+click) and save again.",
-        found.join(", ")
+        "The selection holds {found}, which belong to the whole project and cannot be in a macro. Deselect them (Ctrl+click) and save again."
     ))
 }
 
@@ -502,8 +547,12 @@ impl NovoApp {
         let name = draft.name.trim().to_owned();
         let result = self.save_selection_as_macro(&name, draft.description.trim(), replace);
         match result {
-            Ok(path) => {
-                self.message(Level::Info, format!("Saved macro {path}"));
+            Ok((path, left_out)) => {
+                let mut said = format!("Saved macro {path}");
+                if let Some(left_out) = left_out {
+                    said = format!("{said}. {left_out}");
+                }
+                self.message(Level::Info, said);
                 self.learn_signal("macro_saved");
                 self.learn_file(crate::app::learn::files::FileWork::Written, "");
             }
@@ -522,14 +571,21 @@ impl NovoApp {
         name: &str,
         description: &str,
         replace: bool,
-    ) -> Result<String, (String, bool)> {
+    ) -> Result<(String, Option<String>), (String, bool)> {
         let plain = |e: String| (e, false);
-        let selection = self.selection();
+        let mut selection = self.selection();
         let project = self
             .backend
             .document()
             .map(|d| d.project())
             .ok_or_else(|| plain("No project is open".into()))?;
+        let left_out = leave_out_connections(project, &mut selection);
+        if selection.is_empty() {
+            return Err(plain(
+                "Select a circuit: feeds and interruption points cannot be a macro on their own."
+                    .into(),
+            ));
+        }
         if let Some(reason) = project_wide_in(project, &selection) {
             return Err(plain(reason));
         }
@@ -570,9 +626,9 @@ impl NovoApp {
             library
                 .replace(&path, &file)
                 .map_err(|e| plain(e.to_string()))?;
-            return Ok(path);
+            return Ok((path, left_out));
         }
-        library.save("", &file).map_err(|e| {
+        let saved = library.save("", &file).map_err(|e| {
             let exists = matches!(e, novo_parts::MacroError::Exists(_));
             let text = if exists {
                 format!("A macro called {name} already exists")
@@ -580,7 +636,8 @@ impl NovoApp {
                 e.to_string()
             };
             (text, exists)
-        })
+        })?;
+        Ok((saved, left_out))
     }
 
     /// `macro.place`: opens the window that picks a macro and previews it.
@@ -1082,6 +1139,10 @@ impl NovoApp {
         }
         let win = &self.wb.macro_windows.place;
         let (Some(path), Some(shown)) = (win.selected.clone(), win.shown.as_ref()) else {
+            self.refuse(
+                Level::Warning,
+                "Nothing was placed: pick a macro in the list first",
+            );
             return;
         };
         let definition = shown.definition.clone();
@@ -1091,7 +1152,11 @@ impl NovoApp {
             self.place_picked_macro();
             return;
         };
-        if self.start_macro_ghost(page, path, name, definition, options, 1) {
+        if self.start_macro_ghost(page, path, name.clone(), definition, options, 1) {
+            self.message(
+                Level::Info,
+                format!("Click on the sheet to place {name} · Esc cancels"),
+            );
             // The window steps aside so the sheet shows; Options on the
             // ghost's strip brings it back.
             self.wb.macro_windows.place.open = false;
@@ -1148,6 +1213,7 @@ impl NovoApp {
             return;
         };
         let bounds = macro_place::definition_bounds(&ghost.definition);
+        let copies = ghost.copies;
         let size = self
             .macro_target_page()
             .and_then(|p| self.backend.document()?.project().page(p))
@@ -1157,7 +1223,7 @@ impl NovoApp {
         };
         let grid = view.editor.grid;
         let landing = view.editor.cursor().map(|at| {
-            let (origin, moved) = ghost_landing(at, bounds, size, grid);
+            let (origin, moved) = ghost_landing(at, row_bounds(bounds, copies, grid), size, grid);
             let reach = macro_place::SYMBOL_REACH;
             let hold = novo_core::Point::new(
                 origin.x + bounds.min.x + reach,
@@ -1188,31 +1254,40 @@ impl NovoApp {
             Some(at) => {
                 if let Some(ghost) = self.wb.macro_windows.place.ghost.take() {
                     // A click outside the sheet drops the ghost and changes
-                    // nothing.
+                    // nothing, and says so.
                     let size = self
                         .macro_target_page()
                         .and_then(|p| self.backend.document()?.project().page(p))
                         .map(|p| p.format.size_mm());
                     if size.is_some_and(|(w, h)| at.x < 0.0 || at.y < 0.0 || at.x > w || at.y > h) {
+                        self.refuse(
+                            Level::Warning,
+                            format!(
+                                "{} was not placed: the click was outside the sheet. Pick it up again and click on the sheet",
+                                ghost.name
+                            ),
+                        );
                         return true;
                     }
                     // The click puts the top-left of what the circuit draws
                     // there, kept on the sheet and clear of the title block,
                     // with the origin on the grid: where the ghost was drawn.
                     let bounds = macro_place::definition_bounds(&ghost.definition);
-                    let (origin, _) = ghost_landing(at, bounds, size, grid);
-                    // Copies side by side keep the grid too.
-                    let mut step = bounds.size.0 + PLACE_GAP;
-                    if grid > 0.0 {
-                        step = (step / grid).ceil() * grid;
-                    }
+                    let row = row_bounds(bounds, ghost.copies, grid);
+                    let (origin, _) = ghost_landing(at, row, size, grid);
+                    let step = copy_step(bounds, grid);
                     let more: Vec<novo_core::Point> = (1..ghost.copies)
                         .map(|n| novo_core::Point::new(origin.x + step * n as f64, origin.y))
                         .collect();
                     self.place_definition(ghost.definition, ghost.options, Some(origin), &more);
                 }
             }
-            None if !pasting => self.wb.macro_windows.place.ghost = None,
+            // Esc, another tool or another page put the circuit down.
+            None if !pasting => {
+                if let Some(ghost) = self.wb.macro_windows.place.ghost.take() {
+                    self.message(Level::Info, format!("{} was not placed", ghost.name));
+                }
+            }
             None => {}
         }
         true
@@ -1262,6 +1337,7 @@ impl NovoApp {
         at: Option<novo_core::Point>,
         more: &[novo_core::Point],
     ) {
+        let dol = definition.name == "dol-starter";
         let Some(page) = self.macro_target_page() else {
             self.refuse_tool(Level::Error,
                 "Could not place: the project has no drawing page, only generated pages. Add a page first.",
@@ -1282,7 +1358,7 @@ impl NovoApp {
         let Some(doc) = self.backend.document_mut() else {
             return;
         };
-        let (origin, outside) = match at {
+        let (origin, _) = match at {
             Some(at) => (at, false),
             None => macro_place::origin_in_view(
                 doc.project(),
@@ -1335,16 +1411,20 @@ impl NovoApp {
                 let off_sheet = off_sheet_count(doc.project(), page, &ids);
                 self.changed_outside_canvas(&changes);
                 self.learn_signal("macro_placed");
+                // The macros lesson asks for this one by name (B7-36).
+                if dol {
+                    self.learn_signal("dol_starter_placed");
+                }
                 if moved {
                     self.show_page(page);
                 }
                 if let Some(view) = self.canvas.schematic() {
                     view.select_ids(&ids);
-                    // No room where the person was looking: the view follows.
-                    if outside {
-                        view.canvas
-                            .reveal(ids.iter().map(|&id| novo_canvas::model::item_id(id)));
-                    }
+                    // No room where the person was looking: the view follows. A view too far
+                    // out to read what was placed comes closer too (walk on build 8: left at
+                    // 25 %). A readable view that already holds it does not move.
+                    view.canvas
+                        .reveal(ids.iter().map(|&id| novo_canvas::model::item_id(id)));
                 }
                 let text = if plc_note {
                     format!(

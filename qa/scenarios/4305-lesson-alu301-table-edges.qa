@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 category-3
 expect "Start with category 3"
 shot 03-category-3-card
@@ -35,6 +37,8 @@ wait 10
 wait 12
 shot 03-category-3-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 dc-60
 expect "Low coverage: 60 percent"
 shot 04-dc-60-card
@@ -49,6 +53,8 @@ wait 6
 wait 12
 shot 04-dc-60-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 ccf
 expect "The common-cause score"
 shot 05-ccf-card
@@ -63,6 +69,8 @@ wait 6
 wait 12
 shot 05-ccf-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 category-2
 expect "Category 2 instead"
 shot 06-category-2-card
@@ -71,6 +79,8 @@ wait 10
 wait 12
 shot 06-category-2-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 category-3-again
 expect "Back to category 3"
 shot 07-category-3-again-card
@@ -79,6 +89,8 @@ wait 10
 wait 12
 shot 07-category-3-again-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 predict-dc-99
 expect "Predict the highest coverage"
 shot 08-predict-dc-99-card
@@ -103,6 +115,8 @@ wait 6
 wait 12
 shot 09-dc-99-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 done
 expect "Read the table, not the box"
 shot 10-done-card

@@ -7,6 +7,7 @@
 //! Loads are recognised by their library key, like contacts and coils in
 //! `coupling`: `iec/signalling/lamp...` and `iec/motors/motor_...`.
 
+use crate::coupling::TimerMode;
 use std::collections::BTreeMap;
 
 use novo_core::{
@@ -40,6 +41,11 @@ pub enum Direction {
 pub struct DeviceStates {
     pub lamps: BTreeMap<SymbolId, bool>,
     pub motors: BTreeMap<SymbolId, MotorRun>,
+    /// Motors on a powered frequency drive that stand because their brake is shut.
+    pub waiting: std::collections::BTreeSet<SymbolId>,
+    /// Motors on a powered frequency drive without a shut brake: they run because the drive is
+    /// taken to have its run command, which the drive symbol cannot show.
+    pub assumed: std::collections::BTreeSet<SymbolId>,
 }
 
 /// Whether a symbol is an indicator lamp.
@@ -79,9 +85,21 @@ pub fn device_states(project: &Project, netlist: &Netlist, settled: &Settled) ->
             let b = settled.solution.of(netlist, Endpoint::pin(symbol.id, 1));
             out.lamps.insert(symbol.id, differ(a, b));
         } else if is_motor(symbol) {
-            out.motors
-                .insert(symbol.id, motor_run(project, netlist, settled, symbol));
+            let mut run = motor_run(project, netlist, settled, symbol);
+            if settled.phases_swapped.contains(&symbol.id)
+                && let MotorRun::Running { direction, .. } = &mut run
+            {
+                *direction = match direction {
+                    Direction::Forward => Direction::Reverse,
+                    Direction::Reverse => Direction::Forward,
+                };
+            }
+            out.motors.insert(symbol.id, run);
         }
+    }
+    (out.waiting, out.assumed) = crate::motors_waiting(project, netlist, settled);
+    for motor in &out.waiting {
+        out.motors.insert(*motor, MotorRun::Stopped);
     }
     out
 }
@@ -91,16 +109,25 @@ fn differ(a: &Live, b: &Live) -> bool {
     matches!((a.potential(), b.potential()), (Some(a), Some(b)) if a != b)
 }
 
-/// Trailing digit of a potential's name (`L2` is 2), for phase order.
+/// The phase a potential's name states: the digit after a line `L` (`L2`, and `L2.3` on the
+/// third stage of a board, are both 2), else the last digit in the name.
+pub fn phase_number(name: &str) -> Option<u32> {
+    let chars: Vec<char> = name.chars().collect();
+    let after_l = chars.windows(2).enumerate().find_map(|(i, w)| {
+        // Not the L of a longer word (`PL1`).
+        let alone = i == 0 || !chars[i - 1].is_alphabetic();
+        (w[0] == 'L' && alone).then(|| w[1].to_digit(10)).flatten()
+    });
+    after_l.or_else(|| chars.iter().rev().find_map(|c| c.to_digit(10)))
+}
+
+/// The phase of a potential, for phase order.
 fn phase_digit(project: &Project, id: PotentialId) -> Option<i64> {
     let name = &project.potential(id)?.name;
     if name.contains(':') {
         return None;
     }
-    name.chars()
-        .rev()
-        .find_map(|c| c.to_digit(10))
-        .map(i64::from)
+    phase_number(name).map(i64::from)
 }
 
 fn motor_run(
@@ -217,6 +244,10 @@ pub enum TimerKind {
     OnDelay,
     /// Its contacts release the set time after the coil went off.
     OffDelay,
+    /// An interval relay: its contacts fall back once the set time has passed.
+    Interval,
+    /// A flasher: its contacts change each time the set time has passed.
+    Flasher,
 }
 
 /// A timer that is counting right now.
@@ -254,10 +285,22 @@ pub fn timer_progress(project: &Project, clock: &Clock) -> BTreeMap<SymbolId, Ti
         let (Some(kind), Some((on, age))) = (kind, clock.coil_age(coil.id)) else {
             continue;
         };
-        let wait = delay_seconds(project, device);
+        let mut wait = delay_seconds(project, device);
+        let mut age = age;
+        let kind = match (kind, crate::coupling::timer_mode(project, device)) {
+            (TimerKind::OnDelay, TimerMode::Interval) => TimerKind::Interval,
+            (TimerKind::OnDelay, TimerMode::Flasher) => {
+                // It counts again after every change, for as long as the coil is on.
+                let (_, left) = crate::coupling::flash(wait, age);
+                wait = wait.max(crate::coupling::FLASHER_MIN);
+                age = wait - left;
+                TimerKind::Flasher
+            }
+            _ => kind,
+        };
         let counting = match kind {
-            TimerKind::OnDelay => on,
             TimerKind::OffDelay => !on,
+            _ => on,
         };
         if counting && wait > 0.0 && age < wait {
             out.insert(
@@ -271,4 +314,24 @@ pub fn timer_progress(project: &Project, clock: &Clock) -> BTreeMap<SymbolId, Ti
         }
     }
     out
+}
+
+#[cfg(test)]
+mod phase_tests {
+    use super::phase_number;
+
+    #[test]
+    fn the_digit_after_the_l_is_the_phase() {
+        for (name, phase) in [
+            ("L2", 2),
+            ("L1.0", 1),
+            ("L3.2", 3),
+            ("Q1.L2", 2),
+            ("PL1.3", 3),
+            ("T12", 2),
+        ] {
+            assert_eq!(phase_number(name), Some(phase), "{name}");
+        }
+        assert_eq!(phase_number("L"), None);
+    }
 }
