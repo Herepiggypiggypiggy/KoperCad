@@ -87,7 +87,6 @@ fn a_drag_in_the_live_view_moves_nothing() {
 
     // The selection box on empty sheet still works.
     let empty = screen(&mut d, Point::new(at.x - 60.0, at.y + 30.0));
-    let empty = screen(&mut d, Point::new(at.x - 60.0, at.y + 30.0));
     assert!(drag(&mut d, empty, empty + egui::vec2(60.0, 40.0)));
     d.app.wb.live.on = false;
     for _ in 0..3 {
