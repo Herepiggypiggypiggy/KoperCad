@@ -21,9 +21,7 @@ impl NovoApp {
         let docs = {
             // The plate of the machine as the current choice is drilled.
             let project = self.machine()?;
-            project
-                .structures()
-                .find(|s| s.enclosure && s.tag == location)
+            novo_layout::model::panel_enclosure(&project, &location)
                 .and_then(|s| plate_documents(&project, s.id))
         };
         let Some((docs, _table)) = docs else {
@@ -52,7 +50,10 @@ impl NovoApp {
                         .structures()
                         .filter(|s| s.enclosure && s.plate.is_some());
                     let first = with_plate.next()?;
-                    with_plate.next().is_none().then(|| first.tag.clone())
+                    with_plate
+                        .next()
+                        .is_none()
+                        .then(|| novo_layout::model::panel_of(&first.tag))
                 });
                 let Some(only) = only else {
                     self.message(
@@ -155,9 +156,7 @@ impl NovoApp {
         let (name, location) = self.plate_enclosure()?;
         let plan = {
             let project = self.machine()?;
-            project
-                .structures()
-                .find(|s| s.enclosure && s.tag == location)
+            novo_layout::model::panel_enclosure(&project, &location)
                 .and_then(|s| drill_plan(&project, s.id, &name))
         };
         let Some(plan) = plan else {
@@ -180,9 +179,7 @@ impl NovoApp {
         // different enclosures never overwrite each other.
         let article = {
             let project = self.machine()?;
-            project
-                .structures()
-                .find(|s| s.enclosure && s.tag == location)
+            novo_layout::model::panel_enclosure(&project, &location)
                 .map(|s| novo_layout::spec::EnclosureSpec::read(&s.properties).article)
                 .unwrap_or_default()
         };

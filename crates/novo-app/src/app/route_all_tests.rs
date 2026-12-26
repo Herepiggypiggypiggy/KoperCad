@@ -141,7 +141,12 @@ fn place_all_then_route_all_routes_every_wire_of_the_motor_starter() {
     // L and N) have an end off this plate; the rest route, the four wires behind the
     // hold-in junctions included.
     assert_eq!(routed.routes.len(), 21, "unrouted: {:?}", routed.unrouted);
+    // A wire to the door leaves the plate by the door's wiring opening and runs
+    // free on the door, so only the wires on the plate are held to the ducts.
     for (id, r) in &routed.routes {
+        if routed.surface_legs.contains_key(id) {
+            continue;
+        }
         assert_eq!(
             r.kind,
             novo_routing::Kind::Ducted,

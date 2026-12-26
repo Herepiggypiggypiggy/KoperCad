@@ -3,6 +3,7 @@
 //! that name them.
 
 use crate::app::lesson::verify_cables_tests::Lv;
+use crate::app::workspace::Workspace;
 
 /// Skips ahead to step `id`.
 fn skip_to(lv: &mut Lv, id: &str) {
@@ -370,6 +371,42 @@ fn a_cancelled_import_does_not_tick_the_import_step() {
     }
 }
 
+/// What typing in the Length m box of the wire at `pin` stores.
+fn set_length(lv: &mut Lv, pin: &str, metres: f64) {
+    let doc = lv.d.app.backend.document_mut().unwrap();
+    let project = doc.project();
+    let wires: Vec<_> = novo_learn::check::pins_named(project, pin)
+        .into_iter()
+        .flat_map(|p| project.wires_at(p))
+        .collect();
+    assert!(!wires.is_empty(), "no wire at {pin}");
+    doc.transact("length", |tx| {
+        for id in &wires {
+            tx.update::<novo_core::Wire>(*id, |w| {
+                w.properties
+                    .insert("length_m".into(), novo_core::Value::Float(metres));
+            })?;
+        }
+        Ok(())
+    })
+    .unwrap();
+}
+
+#[test]
+fn the_cable_length_steps_tick_on_the_length_they_ask_for() {
+    for (id, step, pin, metres) in [
+        ("tin208-short-circuit", "length", "-Q10:2", 40.0),
+        ("tin208-single-line", "length", "-Q1:2", 30.0),
+    ] {
+        let mut lv = Lv::start(id);
+        skip_to(&mut lv, step);
+        lv.not_yet(step);
+        set_length(&mut lv, pin, metres);
+        lv.frames(2);
+        lv.ticked(step);
+    }
+}
+
 #[test]
 fn the_renumber_preview_ticks_the_step_that_asks_to_read_it() {
     let mut lv = Lv::start("tin213-numbering-schemes");
@@ -427,4 +464,45 @@ fn a_real_variant_pdf_export_ticks_the_export_step() {
     lv.not_yet("export-variant");
     lv.palette("export variant with fan");
     lv.ticked("export-variant");
+}
+
+/// B7-262: the live view and the PLC overview of one lesson do not stay on into the next.
+#[test]
+fn a_new_lesson_starts_with_the_live_view_and_plc_overview_closed() {
+    let mut lv = Lv::start("tin206-first-program");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "sim.live", None);
+    lv.d.app.run_command(&ctx, "plc.overview", None);
+    lv.frames(3);
+    assert!(lv.d.app.wb.live.on && lv.d.app.wb.plc.overview);
+    lv.d.app.start_lesson("tags-and-pages");
+    lv.frames(3);
+    assert!(!lv.d.app.wb.live.on, "the live view stayed on");
+    assert!(!lv.d.app.wb.plc.overview, "the PLC overview stayed open");
+}
+
+/// Batch 32: F8 starts at the warning (on the plate) and goes on from the Cabinet to the next
+/// problem on the drawing.
+#[test]
+fn f8_goes_from_the_most_serious_problem_on_to_the_drawing() {
+    let mut lv = Lv::start("first-checks");
+    let key = |pressed| eframe::egui::Event::Key {
+        key: eframe::egui::Key::F8,
+        physical_key: None,
+        pressed,
+        repeat: false,
+        modifiers: eframe::egui::Modifiers::NONE,
+    };
+    lv.frames(5);
+    let press = |lv: &mut Lv| {
+        lv.d.frame_with(vec![key(true)]);
+        lv.d.frame_with(vec![key(false)]);
+        lv.frames(4);
+    };
+    press(&mut lv);
+    assert!(lv.last().starts_with("The door of +CAB"), "{}", lv.last());
+    assert_eq!(lv.d.app.workspace(), Workspace::Cabinet);
+    press(&mut lv);
+    assert_eq!(lv.d.app.workspace(), Workspace::Schematic, "{}", lv.last());
+    assert!(!lv.last().starts_with("The door of +CAB"));
 }
