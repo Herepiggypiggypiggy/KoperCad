@@ -1,5 +1,6 @@
 @title Lesson walk by real input: A PLC panel: many parts, one plate (plc-panel)
 @area Learn
+@auto_next
 # Started from the output of `kopercad-cli lesson qa plc-panel`, then edited by hand (waits, sizes). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4

@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Will the door close? (enclosure-door-and-depth)
 @area Learn
+@auto_next
 # Started from the output of `kopercad-cli lesson qa enclosure-door-and-depth`, then edited by hand: step 2 clicks Plate setup.
 # "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k

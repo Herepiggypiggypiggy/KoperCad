@@ -1,5 +1,6 @@
 @title Lesson walk by real input: PLC Cards and I/O (plc-io)
 @area Learn
+@auto_next
 # Started from the output of `kopercad-cli lesson qa plc-io`, then edited by hand: step 6 types "page 30" as the lesson says.
 # "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k

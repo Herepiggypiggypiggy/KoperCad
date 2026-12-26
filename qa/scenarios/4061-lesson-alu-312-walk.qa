@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Walk a panel with the tick list (alu-312-walk)
 @area Learn
+@auto_next
 # Started from the output of `kopercad-cli lesson qa alu-312-walk`, then edited by hand (waits, sizes). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
@@ -82,7 +83,8 @@ expect "Say why it failed"
 shot 09-reason-card
 text "loose at the strip"
 wait 6
-click_anchor commissioning.fail
+# Enter, as the card offers: at 1366x768 the Fail button moves below the fold once the note box opens.
+key Enter
 wait 10
 wait 12
 shot 09-reason-after

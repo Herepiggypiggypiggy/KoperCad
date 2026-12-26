@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Where cut lengths come from (cut-lengths)
 @area Learn
+@auto_next
 # Started from the output of `kopercad-cli lesson qa cut-lengths`, then edited by hand (waits). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
