@@ -372,7 +372,7 @@ impl NovoApp {
         let timing = solved.settled.timing;
         live.cabinet.parts = parts;
         if timing || running || live.plc.is_running() || live.cogs.running() {
-            ctx.request_repaint_after(crate::app::motion::FRAME);
+            ctx.request_repaint_after(crate::app::motion::frame_spacing(ctx));
         }
     }
 

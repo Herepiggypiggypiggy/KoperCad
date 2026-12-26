@@ -147,7 +147,7 @@ hints_nl = [
   "In de sectie Live potentials verschijnt het woord pressed naast een knop zolang hij geleidt. Kijk naar beide knoppen terwijl niemand ze indrukt.",
   "De startknop -S1 geleidt de hele tijd. Kies -S1.",
 ]
-expect = { predicted = true }
+expect = { predicted_right = true }
 pause = true
 solve = [ { choose = 3 } ]
 [step.predict]

@@ -146,7 +146,7 @@ De aardsluiting zit na het startcontact: **-S1:14**, **-K1:14** en **-K1:A1** zi
 """
 how = ["Pick the device whose terminal was worked on."]
 how_nl = ["Kies het apparaat aan wiens klem gewerkt is."]
-expect = { predicted = true }
+expect = { predicted_right = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]

@@ -105,6 +105,16 @@ impl SplitState {
         })
     }
 
+    pub(super) fn set_text_floor(&mut self, px: f32) {
+        for pane in &mut self.panes {
+            match &mut pane.own {
+                Some(ViewState::Schematic { canvas, .. }) => canvas.set_text_floor(px),
+                Some(ViewState::Cabinet(c)) => c.set_text_floor(px),
+                _ => {}
+            }
+        }
+    }
+
     pub(super) fn restyle(&mut self) {
         for pane in &mut self.panes {
             match &mut pane.own {

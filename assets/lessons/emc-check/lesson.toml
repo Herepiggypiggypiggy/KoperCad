@@ -102,6 +102,7 @@ The switch **Run the EMC rules with the design checks** decides whether these fi
 text_nl = """
 De schakelaar **Run the EMC rules with the design checks** bepaalt of deze bevindingen in de lijst met meldingen en in de teller bovenaan komen. Zolang hij uit staat, leest de regel eronder **Off: findings are a preview**. Deze les houdt de ontwerpcontroles stil (de bovenbalk zegt **Checks off**), dus omzetten verandert hier niets zichtbaars.
 """
+point = { ui = "emc.check.switch" }
 
 [[step]]
 id = "record"
