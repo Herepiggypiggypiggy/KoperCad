@@ -180,7 +180,7 @@ impl NovoApp {
         );
     }
 
-    /// The production hall MCC example (large): 21 motor feeders, 15 pages, one big enclosure.
+    /// The production hall MCC example (large): 21 motor feeders, 17 pages, four enclosures.
     pub(super) fn open_hall_example(&mut self) {
         self.open_built_example(
             self::hall::HALL_EXAMPLE_NAME,
@@ -239,14 +239,21 @@ impl NovoApp {
                 return;
             }
         };
-        let report = sizing.report();
+        let powers = super::template::crane::motor_powers(&sizing, options.hoist_units);
+        let mut report = sizing.report();
+        if let (units, Some(each)) = (options.hoist_units, powers.hoist_kw)
+            && units > 1
+        {
+            report.push_str(&format!(
+                "\nThe hoist motor above is for the whole hoist. It is shared by {units} hoist units: each unit's motor is {each} kW.\n"
+            ));
+        }
         let today = super::revisions::today();
         let (span, runway) = (inputs.span_m, inputs.runway_m);
         let kept = report.clone();
         let (capacity, group) = (inputs.capacity_kg, sizing.crane_group);
         let answers = inputs.to_pairs();
         let motor_kw = sizing.value("hoist.motor_kw").unwrap_or(0.0);
-        let powers = super::template::crane::motor_powers(&sizing, options.hoist_units);
         let motors_text = novo_checks::sizing_mismatch::motors_text(
             &super::template::crane::expected_motors(options, &powers),
         );
