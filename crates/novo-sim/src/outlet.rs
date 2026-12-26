@@ -128,12 +128,10 @@ fn function_of<'a>(project: &'a Project, net: &Net) -> &'a [String] {
 
 /// Terminals and connectors join their pins for good: nothing to switch.
 fn switches(key: &str) -> bool {
-    !key.contains("/terminals/") && !key.contains("/connectors/")
-}
-
-/// A distribution or junction block joins its pins: there is nothing in it to close.
-fn block(symbol: &SymbolInstance) -> bool {
-    symbol.symbol.0.contains("/modules/module_box")
+    // A terminal, connector or distribution block joins its pins: there is nothing in it to close.
+    !key.contains("/terminals/")
+        && !key.contains("/connectors/")
+        && !key.contains("/modules/module_box")
 }
 
 /// A way across a symbol from one net to another, upstream: (symbol, group, from, to).
@@ -174,12 +172,7 @@ fn to_supply(
 ) -> Option<Behind> {
     let main = |s: &SymbolInstance| s.symbol.0.contains("/switches/main_switch");
     let mut seen = BTreeSet::from([output, input]);
-    let own = if block(symbol) {
-        Vec::new()
-    } else {
-        vec![(symbol.id, group)]
-    };
-    let mut queue = VecDeque::from([(input, own, main(symbol))]);
+    let mut queue = VecDeque::from([(input, vec![(symbol.id, group)], main(symbol))]);
     while let Some((net, path, at_switch)) = queue.pop_front() {
         if at_switch {
             return Some((path, Vec::new()));
@@ -194,13 +187,28 @@ fn to_supply(
             let mut path = path.clone();
             let switched = switches(&s.symbol.0);
             // A terminal, connector or block has nothing to close.
-            if switched && !block(s) {
+            if switched {
                 path.push((s.id, g));
             }
             queue.push_back((to, path, switched && main(s)));
         }
     }
     None
+}
+
+/// The named nets at `output` or past the terminals and blocks behind it, away from `input`.
+fn named_after(nets: &[Net], joined: &[Vec<usize>], output: usize, input: usize) -> Vec<usize> {
+    let mut seen = BTreeSet::from([input, output]);
+    let mut queue = VecDeque::from([output]);
+    let mut named = Vec::new();
+    while let Some(net) = queue.pop_front() {
+        if !nets[net].defined.is_empty() {
+            named.push(net);
+            continue;
+        }
+        queue.extend(joined[net].iter().copied().filter(|&n| seen.insert(n)));
+    }
+    named
 }
 
 /// Finds the outlets of a drawing and what each feeds.
@@ -223,17 +231,40 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
             }
         }
     }
+    let upstream_steps = steps(project, netlist);
+    let mut joined: Vec<Vec<usize>> = vec![Vec::new(); nets.len()];
+    for &(symbol, group, a, b) in &upstream_steps {
+        if symbol.pass_through[group].len() > 2 && a != b {
+            joined[a].push(b);
+        }
+    }
+    for &(symbol, _, a, b) in &poles {
+        if !switches(&symbol.symbol.0) {
+            joined[a].push(b);
+            joined[b].push(a);
+        }
+    }
     let mut beside: Vec<Vec<usize>> = vec![Vec::new(); nets.len()];
     for &(_, _, a, b) in &poles {
         beside[a].push(b);
         beside[b].push(a);
     }
-    let upstream_steps = steps(project, netlist);
+    // A block that joins more pins than two is on the way to a supply too.
+    for &(symbol, group, a, b) in &upstream_steps {
+        if symbol.pass_through[group].len() > 2 && a != b {
+            beside[a].push(b);
+        }
+    }
     let mut outlets = Vec::new();
     // The nets in front of an outlet, by potential: supplies or outlets further up.
     let mut above: BTreeMap<PotentialId, BTreeSet<usize>> = BTreeMap::new();
     for &(symbol, group, input, output) in &poles {
-        if !switches(&symbol.symbol.0) || nets[output].defined.is_empty() {
+        if !switches(&symbol.symbol.0) {
+            continue;
+        }
+        // The name may stand on the pole's output or past the terminals and blocks after it.
+        let named = named_after(nets, &joined, output, input);
+        if named.is_empty() {
             continue;
         }
         // Walk back from the pole's input to whatever supplies it, not through the output.
@@ -257,23 +288,25 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
         if !supplied && unnamed.is_none() {
             continue;
         }
-        for &potential in &nets[output].defined {
-            above.entry(potential).or_default().extend(&behind);
-            outlets.push(Outlet {
-                potential,
-                net: output,
-                through: match &unnamed {
-                    Some((poles, inputs)) => Through::Unnamed {
-                        poles: poles.clone(),
-                        inputs: inputs.clone(),
+        for net in named {
+            for &potential in &nets[net].defined {
+                above.entry(potential).or_default().extend(&behind);
+                outlets.push(Outlet {
+                    potential,
+                    net,
+                    through: match &unnamed {
+                        Some((poles, inputs)) => Through::Unnamed {
+                            poles: poles.clone(),
+                            inputs: inputs.clone(),
+                        },
+                        None => Through::Pole {
+                            symbol: symbol.id,
+                            group,
+                            input,
+                        },
                     },
-                    None => Through::Pole {
-                        symbol: symbol.id,
-                        group,
-                        input,
-                    },
-                },
-            });
+                });
+            }
         }
     }
     for gate in gates {
@@ -301,7 +334,29 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
             .map(|o| o.net)
             .collect();
         // The furthest down outlets feed the rest of the drawing.
-        let feeders: Vec<usize> = own.iter().copied().filter(|&n| !is_above(n)).collect();
+        // A name that only a terminal carries (`N` on the way out to a switched load) labels
+        // that run of wire; it is not where the rest of the drawing gets the supply from.
+        // Unless terminals are all that names it: an incoming strip with no feed symbol.
+        let on_terminals_only = nets
+            .iter()
+            .flat_map(|n| &n.sources)
+            .filter(|s| s.potential == potential)
+            .all(|s| matches!(s.by, AnyId::Terminal(_)));
+        let furthest: Vec<usize> = own.iter().copied().filter(|&n| !is_above(n)).collect();
+        let feeders: Vec<usize> = furthest
+            .iter()
+            .copied()
+            .filter(|&n| {
+                on_terminals_only
+                    || nets[n]
+                        .sources
+                        .iter()
+                        .any(|s| s.potential == potential && !matches!(s.by, AnyId::Terminal(_)))
+            })
+            .collect();
+        if feeders.is_empty() && !furthest.is_empty() {
+            continue;
+        }
         for (n, net) in nets.iter().enumerate() {
             // A part of the plant with its own switch for this supply takes the name from that
             // switch alone: its neighbour's switch does not feed it.

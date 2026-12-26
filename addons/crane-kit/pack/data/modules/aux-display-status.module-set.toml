@@ -170,6 +170,28 @@ input = {"aux.crane.kind" = "motor_rev", "aux.motor.ptc" = true}
 expect = {contactors = 2, ptc_relay = 1}
 
 # ---------------------------------------------------------------- module 2: auxiliary motion on the crab frame
+[[module.page]]
+id = "sense_power"
+title = "Second crane motion, power: motion and trip contacts"
+function = "WAUX"
+location = "+A{crane}P1"
+kind = "circuit"
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "KMm", tag = "Q", symbol = "contact_no", col = 2, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "power.KM", when = ["aux.crane.kind in ['motor_1dir','motor_rev']"]},
+ {id = "QMt", tag = "Q", symbol = "breaker_trip_no", col = 3, guide = "relay-or-plc-in", slot = "", note = "closed when this motor protection has tripped", parent = "power.QM", when = ["aux.crane.kind in ['motor_1dir','motor_rev']"]},
+]
+wires = [
+ ["rail:CO", "KMm.13", ""],
+ ["KMm.14", "ip:BUS_MOVING", ""],
+ ["rail:CO", "QMt.97", ""],
+ ["QMt.98", "ip:BUS_TRIPPED", ""],
+]
+ips = [
+ {name = "BUS_MOVING", partner = "bus"},
+ {name = "BUS_TRIPPED", partner = "bus"},
+]
+
 [[module]]
 id = "aux.crab"
 card = "third-motion-crab"
@@ -222,6 +244,28 @@ terminals = [{strip = "-T3", fn = "motor block"}, {strip = "-T8", fn = "PTC a, P
 cables = [{class = "M", cores = "4G by breaker", from = "-T3", to = "motor", note = ""}]
 
 # ---------------------------------------------------------------- module 3: status lamp per drive
+[[module.page]]
+id = "sense_power"
+title = "Third motion, power: motion and trip contacts"
+function = "V{unit}AUX"
+location = "+A{crane}H{unit}P1"
+kind = "circuit"
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "KCm", tag = "Q", symbol = "contact_no", col = 2, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "power.KC"},
+ {id = "QCt", tag = "Q", symbol = "breaker_trip_no", col = 3, guide = "relay-or-plc-in", slot = "", note = "closed when this motor protection has tripped", parent = "power.QC"},
+]
+wires = [
+ ["rail:CO", "KCm.13", ""],
+ ["KCm.14", "ip:BUS_MOVING", ""],
+ ["rail:CO", "QCt.97", ""],
+ ["QCt.98", "ip:BUS_TRIPPED", ""],
+]
+ips = [
+ {name = "BUS_MOVING", partner = "bus"},
+ {name = "BUS_TRIPPED", partner = "bus"},
+]
+
 [[module]]
 id = "status.lamp"
 card = "status-lamp"

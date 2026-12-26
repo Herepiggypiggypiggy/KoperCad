@@ -6,7 +6,8 @@ open qa/fixtures/text-stress-matrix.novo
 wait 30
 click_text Pages
 wait 6
-click_text "Not now" Button
+# The "pages in no group" banner only shows for unfiled pages; this fixture has none.
+try click_text "Not now" Button
 wait 6
 click_text "" TextInput
 key ctrl+a

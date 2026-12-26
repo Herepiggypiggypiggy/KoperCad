@@ -183,7 +183,11 @@ pub fn is_coil(symbol: &SymbolInstance) -> bool {
     symbol.device().is_some()
         && symbol.pass_through.is_empty()
         && symbol.pins.len() >= 2
-        && symbol.symbol.0.contains("coil")
+        && (symbol.symbol.0.contains("coil")
+            // The crane's monitoring relays are drawn as module boxes with their winding
+            // on A1-A2: energised means healthy.
+            || symbol.symbol.0.ends_with("/modules/ptc_relay")
+            || symbol.symbol.0.ends_with("/modules/load_cell_relay"))
         // A transformer drawn as coils is no relay: it never "pulls in".
         && !symbol.symbol.0.contains("/transformers/")
 }
@@ -218,6 +222,8 @@ fn rest_of(symbol: &SymbolInstance) -> Option<(Rest, Delay)> {
         || name.ends_with("_nc")
         || name == "emergency_stop"
         || name.starts_with("emergency_stop_")
+        // The crane's limit switch module: its two drawn break contacts.
+        || name == "limit_switch_2c"
     {
         Rest::Closed
     } else {
@@ -253,6 +259,14 @@ fn designed_off(project: &Project, symbol: &SymbolInstance) -> bool {
     }
 }
 
+/// A group of a distribution block that hands one feed on to several pins. A switch drawn in a
+/// box joins two pins per contact, so a group of three or more has nothing in it that can open.
+fn feed_group(symbol: &SymbolInstance, group: &[u16]) -> bool {
+    let path = &symbol.symbol.0;
+    (path.contains("/modules/module_box") || path.contains("/modules/junction_col"))
+        && group.len() > 2
+}
+
 /// The poles of a plant at rest: normally closed contacts and
 /// pushbuttons closed, a changeover on its first path, fuses, breakers and
 /// disconnectors on unless their device's `state` property says it is off.
@@ -270,6 +284,11 @@ pub fn rest_state(project: &Project) -> PoleState {
             Some((Rest::Closed, _)) => poles.set_all(project, symbol.id, true),
             Some((Rest::Changeover, _)) => poles.set(symbol.id, 0, true),
             _ => {}
+        }
+        for (g, group) in symbol.pass_through.iter().enumerate() {
+            if feed_group(symbol, group) {
+                poles.set(symbol.id, g, true);
+            }
         }
     }
     let followers = handle_followers(project);

@@ -319,6 +319,15 @@ pub(in crate::app) fn draw(
         }
         bands.add(egui::Shape::mesh(grid.mesh()));
     }
+    // The picked hot spot's wires get a wide accent line under them.
+    if let Some(h) = selected.and_then(|id| pic.hotspot(id)) {
+        for r in pic.runs.iter().filter(|r| h.runs.contains(&r.id)) {
+            painter.add(egui::Shape::line(
+                r.path.iter().map(|p| to_screen(p[0], p[1])).collect(),
+                egui::Stroke::new(8.0, pal.accent),
+            ));
+        }
+    }
     if layers.classes {
         for r in &pic.runs {
             let pts: Vec<egui::Pos2> = r.path.iter().map(|p| to_screen(p[0], p[1])).collect();
@@ -446,15 +455,18 @@ pub(in crate::app) fn draw(
             .collect()
     };
     let mut picked = None;
-    if !layers.spots {
+    // With the Hot spots layer off, the one picked from the list is still marked.
+    let show_badges = layers.spots || selected.is_some();
+    if !show_badges {
         paint_names(&painter);
     }
-    if layers.spots {
+    if show_badges {
         let font = egui::FontId::proportional(12.0);
         // Only what is on screen, and only the worst of it (see `MAX_BADGES`).
         let mut spots: Vec<_> = pic
             .hotspots
             .iter()
+            .filter(|h| layers.spots || selected == Some(h.id))
             .filter(|h| rect.contains(to_screen(h.at[0], h.at[1])))
             .collect();
         let total = crate::app::emc::view::worst_in_view(
@@ -465,7 +477,9 @@ pub(in crate::app) fn draw(
         // The worst are placed first, so they stay nearest their points.
         spots.sort_by(|a, b| b.risk.total_cmp(&a.risk).then(a.id.cmp(&b.id)));
         thin_to_plate(&mut spots, plate_rect.area(), |h| selected == Some(h.id));
-        crate::app::emc::view::badge_note(ui, rect, spots.len(), total);
+        if layers.spots {
+            crate::app::emc::view::badge_note(ui, rect, spots.len(), total);
+        }
         let badges: Vec<_> = spots
             .iter()
             .map(|h| {
@@ -511,6 +525,14 @@ pub(in crate::app) fn draw(
         paint_names(&painter);
         for ((h, fill, galley), chip) in badges.into_iter().zip(chips) {
             let on = selected == Some(h.id);
+            if on {
+                // A ring round the picked spot, to find it on the plate.
+                painter.circle_stroke(
+                    chip.center(),
+                    chip.width().max(chip.height()) * 0.5 + 9.0,
+                    egui::Stroke::new(3.0, pal.accent),
+                );
+            }
             painter.rect(
                 chip,
                 chip.height() * 0.5,
