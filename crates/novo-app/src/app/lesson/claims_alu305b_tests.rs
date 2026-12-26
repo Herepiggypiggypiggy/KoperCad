@@ -94,7 +94,10 @@ fn the_spares_lesson_quotes_the_stop_signal_as_a_break_contact() {
 /// input takes the PNP sensor (PC2-235).
 #[test]
 fn the_spares_lesson_names_the_input_polarity_the_right_way_round() {
-    says(SPARES, "pulled to 0 V (sourcing inputs, made for NPN sensors)");
+    says(
+        SPARES,
+        "pulled to 0 V (sourcing inputs, made for NPN sensors)",
+    );
     assert!(!shown(SPARES).contains("sinking, NPN"));
 }
 
