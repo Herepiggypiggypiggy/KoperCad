@@ -189,3 +189,26 @@ fn shift_on_the_drop_keeps_the_paste_on_the_pointer() {
     drop(&mut d, 240.0, false);
     assert_eq!(d.doc().project().symbols().count(), 3, "the paste is over");
 }
+
+#[test]
+fn a_copy_moves_on_past_a_part_that_is_in_its_way() {
+    let (_dir, mut d) = drive();
+    let coil = d.place("coil", 80.0, 136.0);
+    // A second coil of its own just to the right, where the copy would go.
+    d.place("coil", 112.0, 136.0);
+    select(&mut d, &[coil]);
+    d.app.run_command(&d.ctx.clone(), "edit.duplicate", None);
+    d.frame();
+    let at: Vec<Point> = d
+        .doc()
+        .project()
+        .symbols()
+        .map(|s| s.placement.origin)
+        .collect();
+    assert_eq!(at.len(), 3);
+    for (i, a) in at.iter().enumerate() {
+        for b in &at[i + 1..] {
+            assert!(a.distance(*b) >= 11.9, "two coils on one spot: {at:?}");
+        }
+    }
+}

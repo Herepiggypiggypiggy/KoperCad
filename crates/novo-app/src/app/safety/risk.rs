@@ -409,7 +409,8 @@ fn body(ui: &mut egui::Ui, win: &mut RiskWindow, funcs: &[SafetyFunction], act: 
     );
     ui.horizontal(|ui| {
         let (before, after) = win.a.worst();
-        ui.label(format!("{} hazards", win.a.hazards.len()));
+        let n = win.a.hazards.len();
+        ui.label(format!("{n} {}", if n == 1 { "hazard" } else { "hazards" }));
         ui.label("worst before");
         ui.colored_label(level_color(before), before.label());
         ui.label("after");

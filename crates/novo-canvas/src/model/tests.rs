@@ -3265,6 +3265,26 @@ fn an_open_wire_end_that_names_a_potential_shows_the_name() {
     );
 }
 
+#[test]
+fn the_name_at_a_named_wire_end_takes_the_tag_colour_not_black() {
+    let mut doc = Document::default();
+    let ((page, junction), _) = doc
+        .transact("named end", |tx| {
+            let page = tx.add_page("1")?;
+            let a = tx.add_junction(page, Point::new(40.0, 40.0))?;
+            let b = tx.add_junction(page, Point::new(80.0, 40.0))?;
+            let wire = tx.connect(Endpoint::from(a), Endpoint::from(b))?;
+            let pot = tx.add_potential("L1", novo_core::PotentialKind::default())?;
+            tx.update::<novo_core::Wire>(wire, |w| w.potential = Some(pot))?;
+            Ok((page, a))
+        })
+        .unwrap();
+    let ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+    let label = &ps.scene().get(item_id(junction)).unwrap().labels[0];
+    assert_eq!(label.text, "L1");
+    assert_eq!(label.color, ModelStyle::default().tag_color);
+}
+
 /// A part number between two devices is read as the part of the nearer one, so on a page where
 /// the places next to its own tag are taken it still stands nearer to its own device.
 #[test]
@@ -3303,4 +3323,40 @@ fn a_part_number_stands_nearer_to_its_own_device() {
         assert!(parts > 0, "at {spacing} mm the page shows no part numbers");
         assert_eq!(ps.parts_astray(), [], "at {spacing} mm");
     }
+}
+
+/// PW-A-040: on a wire shorter than the tag, the tag ran along it through the terminals.
+#[test]
+fn a_cable_tag_on_a_short_upright_wire_stands_level_beside_it() {
+    let (mut doc, page, _) = bent_wire();
+    let (wire, _) = doc
+        .transact("short", |tx| {
+            let sym = tx.place_symbol(
+                page,
+                "iec/terminal",
+                MPlacement::at(Point::new(200.0, 90.0)),
+                vec![Pin::new("1", 0.0, -2.5), Pin::new("2", 0.0, 2.5)],
+                SymbolRole::Unassigned,
+            )?;
+            let wire = tx.connect(
+                Endpoint::pin(sym, 1),
+                Endpoint::Free {
+                    at: Point::new(200.0, 97.0),
+                },
+            )?;
+            let mut core = novo_core::CableCore::new("1");
+            core.wire = Some(wire);
+            tx.add_cable(DeviceTag::parse("=PRESS-W4").unwrap(), vec![core])?;
+            Ok(wire)
+        })
+        .unwrap();
+    let ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+    let item = ps.scene().get(item_id(wire)).unwrap();
+    let tag = item
+        .labels
+        .iter()
+        .find(|l| l.text == "=PRESS-W4")
+        .expect("cable tag");
+    assert_eq!(tag.rotation, 0.0, "level, not along the wire");
+    assert!(tag.bounds().max.x < 200.0, "left of the wire: {tag:?}");
 }
