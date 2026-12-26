@@ -71,10 +71,26 @@ fn fix_cable(fix: &Fix) -> Option<u64> {
     }
 }
 
+/// Where a wire's class word can go: the middle of each segment long enough to carry it, longest
+/// first, then points either side of those middles.
+fn spots(line: &[egui::Pos2]) -> Vec<egui::Pos2> {
+    let mut parts: Vec<(egui::Pos2, egui::Pos2)> = line
+        .windows(2)
+        .map(|w| (w[0], w[1]))
+        .filter(|(p, q)| p.distance(*q) >= TAG_MIN_LEN)
+        .collect();
+    parts.sort_by(|a, b| b.0.distance(b.1).total_cmp(&a.0.distance(a.1)));
+    [0.5, 0.3, 0.7, 0.15, 0.85]
+        .into_iter()
+        .flat_map(|t| parts.iter().map(move |(p, q)| *p + (*q - *p) * t))
+        .collect()
+}
+
 /// What a finding's level means, in a few words beside it.
 pub(in crate::app) fn level_short(level: novo_emc::Level) -> &'static str {
     match level {
-        novo_emc::Level::Fact => "holds or it does not",
+        // "Holds or it does not" told a learner nothing (walk PC2-40).
+        novo_emc::Level::Fact => "checked on the drawing, yes or no",
         novo_emc::Level::Index => "from geometry, for ordering",
         novo_emc::Level::Estimate => "an estimate, not a measurement",
         novo_emc::Level::Field => "a field model, not a measurement",
@@ -388,13 +404,9 @@ impl NovoApp {
                 pts.extend(w.route.iter().map(|p| egui::vec2(p.x as f32, p.y as f32)));
                 pts.push(egui::vec2(b.x as f32, b.y as f32));
                 let screen: Vec<egui::Pos2> = pts.into_iter().map(to_screen).collect();
-                let Some((p, q, len)) = longest(&screen) else {
-                    continue;
-                };
-                if len < TAG_MIN_LEN {
+                if longest(&screen).is_none_or(|(_, _, len)| len < TAG_MIN_LEN) {
                     continue;
                 }
-                let mid = p + (q - p) * 0.5;
                 let text = format!(
                     "{}{}",
                     info.class.short(),
@@ -406,12 +418,19 @@ impl NovoApp {
                 );
                 let galley =
                     painter.layout_no_wrap(text, font.clone(), novo_theme::data::OVERLAY_WHITE);
-                let pill = egui::Rect::from_center_size(mid, galley.size() + egui::vec2(8.0, 3.0));
-                if !canvas.contains_rect(pill)
-                    || placed.iter().any(|r| r.intersects(pill.expand(2.0)))
-                {
+                // The first free spot along the wire, so a neighbour's word does not leave this
+                // wire with a colour and no word (walk PC2-47).
+                let size = galley.size() + egui::vec2(8.0, 3.0);
+                let Some(pill) = spots(&screen)
+                    .into_iter()
+                    .map(|at| egui::Rect::from_center_size(at, size))
+                    .find(|pill| {
+                        canvas.contains_rect(*pill)
+                            && !placed.iter().any(|r| r.intersects(pill.expand(2.0)))
+                    })
+                else {
                     continue;
-                }
+                };
                 placed.push(pill);
                 let bg = st.colour(info.class);
                 painter.rect_filled(pill, 7.0, color(bg));
@@ -711,6 +730,14 @@ mod tests {
 
     fn data(d: &Drive) -> Data {
         Data::of(d.app.backend.document().unwrap().project())
+    }
+
+    #[test]
+    fn a_taken_middle_leaves_other_spots_on_the_wire() {
+        let line = [egui::pos2(0.0, 0.0), egui::pos2(200.0, 0.0)];
+        let at = super::spots(&line);
+        assert_eq!(at[0], egui::pos2(100.0, 0.0));
+        assert!(at.len() > 1 && at.iter().all(|p| p.y == 0.0 && p.x > 0.0 && p.x < 200.0));
     }
 
     #[test]
