@@ -222,3 +222,39 @@ fn a_name_behind_a_fuse_after_a_transformer_goes_with_the_transformer_supply() {
     assert!(!powered(&doc, [wire, wire], &[fuse])[0]);
     assert!(!powered(&doc, [wire, wire], &[breaker])[0]);
 }
+
+#[test]
+fn a_name_past_a_terminal_goes_with_the_contactor_before_it() {
+    let mut doc = Document::default();
+    let ((contact, wire), _) = doc
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let l1 = tx.add_potential("L1", PotentialKind::Line)?;
+            let motor = tx.add_potential("M1_U", PotentialKind::Line)?;
+            let feed = symbol(tx, page, 0.0, SymbolRole::PotentialFeed { potential: l1 });
+            let contact = symbol(tx, page, 20.0, SymbolRole::Unassigned);
+            let terminal = tx.place_symbol(
+                page,
+                "iec/terminals/terminal",
+                Placement::at(Point::new(0.0, 40.0)),
+                vec![Pin::new("1", 0.0, 0.0), Pin::new("2", 0.0, 8.0)],
+                SymbolRole::Unassigned,
+            )?;
+            for s in [contact, terminal] {
+                tx.update::<novo_core::SymbolInstance>(s, |s| s.pass_through = vec![vec![0, 1]])?;
+            }
+            let name = symbol(
+                tx,
+                page,
+                60.0,
+                SymbolRole::PotentialFeed { potential: motor },
+            );
+            tx.connect(Endpoint::pin(feed, 1), Endpoint::pin(contact, 0))?;
+            tx.connect(Endpoint::pin(contact, 1), Endpoint::pin(terminal, 0))?;
+            let wire = tx.connect(Endpoint::pin(terminal, 1), Endpoint::pin(name, 0))?;
+            Ok((contact, wire))
+        })
+        .unwrap();
+    assert!(powered(&doc, [wire, wire], &[contact])[0]);
+    assert!(!powered(&doc, [wire, wire], &[])[0]);
+}

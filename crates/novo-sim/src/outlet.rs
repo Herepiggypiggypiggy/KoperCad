@@ -180,12 +180,7 @@ fn to_supply(
 }
 
 /// The named nets at `output` or past the terminals and blocks behind it, away from `input`.
-fn named_after(
-    nets: &[Net],
-    joined: &[Vec<usize>],
-    output: usize,
-    input: usize,
-) -> Vec<usize> {
+fn named_after(nets: &[Net], joined: &[Vec<usize>], output: usize, input: usize) -> Vec<usize> {
     let mut seen = BTreeSet::from([input, output]);
     let mut queue = VecDeque::from([output]);
     let mut named = Vec::new();
