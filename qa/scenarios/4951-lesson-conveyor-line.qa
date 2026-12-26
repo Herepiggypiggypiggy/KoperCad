@@ -70,6 +70,8 @@ wait 12
 note step 6 mixer
 expect "Mixer: the star path"
 shot 06-mixer-card
+key shift+l
+wait 6
 key ctrl+k
 wait 4
 text "Mixer"
@@ -86,6 +88,8 @@ wait 12
 note step 7 mixer-start
 expect "Start the mixer in star"
 shot 07-mixer-start-card
+key shift+l
+wait 6
 hold_device -S5
 wait 12
 wait 12
@@ -96,6 +100,8 @@ wait 12
 note step 8 safety
 expect "Safety: the relay cannot reset"
 shot 08-safety-card
+key shift+l
+wait 6
 key ctrl+k
 wait 4
 text "Safety"

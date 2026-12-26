@@ -199,8 +199,8 @@ rated_current_a = 11.4
 rated_power_kw = 5.5
 
 [[article]]
-id = "CABLE-4G1.5"
-description = "Motor cable 4G1.5 mm² (planning value, to be checked)"
+id = "CABLE-4G2.5"
+description = "Motor cable 4G2.5 mm² (planning value, to be checked)"
 size = [0.0, 0.0, 0.0]
 loss_w = 0.0
 generic = true
@@ -244,6 +244,14 @@ reason = "no maker part chosen; planning values only (the starter catalogue hold
 max_ambient_c = 60.0
 rated_current_a = 1.0
 rated_power_kw = 0.37
+
+[[article]]
+id = "CABLE-4G1.5"
+description = "Motor cable 4G1.5 mm² (planning value, to be checked)"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
 
 [[article]]
 id = "RELAY-4CO-24VDC"
@@ -780,7 +788,7 @@ article = "CABLE-5G10"
 
 [[cable_part]]
 tag = "=WT-W11"
-article = "CABLE-4G1.5"
+article = "CABLE-4G2.5"
 
 [[cable_part]]
 tag = "=WT-W12"

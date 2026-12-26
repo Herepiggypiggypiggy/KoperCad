@@ -15,6 +15,9 @@ wait 40
 shot 02-live
 check_layout
 expect_scene_not "pinned SHORT"
+# The done step waits for Next (clean lesson start); the hint belongs to the next step.
+try click_text "Next"
+wait 24
 key ctrl+k
 wait 4
 text Defects and walk

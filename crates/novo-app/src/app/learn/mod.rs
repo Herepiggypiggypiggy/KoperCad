@@ -62,11 +62,15 @@ pub(crate) const SIGNALS: &[&str] = &[
     "cabinet_spacing_warned",
     "cabinet_table_closed",
     "cabinet_unplaced",
+    "cable_picked",
+    "cog_assigned",
     "cog_imported",
     "cogs_examples_added",
     "commissioning_failed",
     "device_rename_started",
     "dol_starter_placed",
+    "finding_opened",
+    "labels_exported_csv",
     "live_button_let_go",
     "live_reset",
     "live_why_asked",
@@ -76,6 +80,8 @@ pub(crate) const SIGNALS: &[&str] = &[
     "option_tied",
     "outline_rename_started",
     "outline_renamed",
+    "parts_duplicate_picked",
+    "parts_price_gap_shown",
     "place_opened",
     "plc_program_run",
     "plc_program_typed",
@@ -121,6 +127,8 @@ pub(crate) const ANCHORS: &[&str] = &[
     "assembly.heat.keep",
     "autopilot.accept_all",
     "autopilot.window",
+    "bench.kitting_shopping",
+    "bench.kitting_stock",
     "bench.tab.cut",
     "bench.tab.ferrules",
     "bench.tab.kitting",
@@ -177,6 +185,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "cogs.add_examples",
     "cogs.allow",
     "cogs.import",
+    "cogs.list",
     "commissioning.fail",
     "commissioning.field_export",
     "commissioning.field_import",
@@ -242,6 +251,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "emc.check.apply",
     "emc.check.preview",
     "emc.check.show_plate",
+    "emc.check.switch",
     "emc.hotspot.worst",
     "emc.nets.apply",
     "emc.nets.close",
@@ -329,7 +339,9 @@ pub(crate) const ANCHORS: &[&str] = &[
     "pages.form",
     "palette.button",
     "palette.field",
+    "parts.duplicate_first",
     "parts.quality_chips",
+    "parts.quality_price",
     "parts.tab_duplicates",
     "parts.tab_parts",
     "parts.tab_quality",
@@ -1018,12 +1030,18 @@ impl LearnState {
     }
 
     /// Whether the offered lesson was begun: on the card, or left part way.
-    fn offer_begun(&self, entry: &Entry) -> bool {
+    pub(in crate::app) fn offer_begun(&self, entry: &Entry) -> bool {
         self.running() == Some(entry.lesson.id.as_str())
             || matches!(
                 self.progress.standing(&entry.lesson),
                 novo_learn::Standing::InProgress { .. }
             )
+    }
+
+    /// The word on a Continue button: it names the lesson it resumes, so that a press next to
+    /// a list of lessons cannot be read as another row's (walk build 8).
+    pub(in crate::app) fn continue_word(&self, lesson: &novo_learn::Lesson) -> String {
+        self.say_with("continue_named", &[("lesson", lesson.title(self.lang))])
     }
 
     /// The word on the Learn button for the offered lesson.
@@ -1456,6 +1474,11 @@ impl NovoApp {
             live: self.wb.live.on,
             zoom: 1.0,
             predicted: self.learn_predicted().is_some(),
+            predicted_right: self.learn_predicted().is_some_and(|choice| {
+                let step = self.learn.run.as_ref().and_then(|r| r.step());
+                step.and_then(|s| s.predict.as_ref())
+                    .is_some_and(|p| p.answer == choice)
+            }),
             ..Facts::default()
         };
         // In the Reports workspace the page on screen is the one written from the shown report,
@@ -1514,6 +1537,16 @@ impl NovoApp {
         }
         if self.workspace() == Workspace::Cabinet && self.cabinet.emc.on {
             facts.showing.insert("cabinet.emc".into());
+            let layers = &self.cabinet.emc.layers;
+            for (on, id) in [
+                (layers.halos, "emc.plate.keepclear"),
+                (layers.spots, "emc.plate.hotspots"),
+                (layers.shields, "emc.plate.shields"),
+            ] {
+                if on {
+                    facts.showing.insert(id.into());
+                }
+            }
         }
         facts.enclosure_depth = self.learn_enclosure_depth(project);
         facts.faults = self.wb.live.defects.fault_names();
@@ -1988,8 +2021,9 @@ impl NovoApp {
         });
         self.emc.reveal = target.ui.as_ref().and_then(|ui| {
             let ids = ui.ids();
-            ids.contains(&"emc.check.preview")
-                .then_some("emc.check.preview")
+            ["emc.check.preview", "emc.check.switch"]
+                .into_iter()
+                .find(|id| ids.contains(id))
         });
         if target.view == novo_learn::lesson::View::Keep {
             return;
@@ -2449,6 +2483,12 @@ impl NovoApp {
         // A search typed in the lesson before would hide what this one asks for (RW-98).
         self.page_filter.clear();
         self.wb.macro_windows.browser.query.clear();
+        // Nor do the macro windows: docked, they squeeze the Learn card (B7-91).
+        self.wb.macro_windows.browser.open = false;
+        self.wb.macro_windows.place.open = false;
+        self.wb.macro_windows.place.ghost = None;
+        self.wb.macro_windows.editor.open = false;
+        self.wb.macro_windows.save = None;
         self.learn.confirm_restart = false;
         self.learn.revealed = None;
         #[cfg(test)]

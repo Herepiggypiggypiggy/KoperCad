@@ -88,13 +88,25 @@ impl Editor {
                         .parent
                     {
                         Some(t) => naming::complete_tag(doc.project(), page, t).to_string(),
-                        None => naming::new_device_tag(
-                            doc.project(),
-                            page,
-                            crate::catalog::letter_for(s, doc.project(), letter),
-                            self.numbering,
-                        )
-                        .to_string(),
+                        None => {
+                            let letter = crate::catalog::letter_for(s, doc.project(), letter);
+                            match (classify(s), self.cursor) {
+                                (SymbolClass::Main { .. }, Some(at)) => naming::new_device_tag_at(
+                                    doc.project(),
+                                    page,
+                                    letter,
+                                    at,
+                                    self.numbering,
+                                ),
+                                _ => naming::new_device_tag(
+                                    doc.project(),
+                                    page,
+                                    letter,
+                                    self.numbering,
+                                ),
+                            }
+                            .to_string()
+                        }
                     }),
                     _ => None,
                 });
@@ -131,6 +143,9 @@ impl Editor {
             }
             Tool::Cable(c) if c.kind == LineKind::Wall && c.points.is_empty() => {
                 "Wall: click its corners, Enter".into()
+            }
+            Tool::Cable(c) if c.kind == LineKind::Room && c.points.is_empty() => {
+                "Room: click its corners, Enter; the outline closes by itself".into()
             }
             Tool::Cable(c) if c.kind == LineKind::MoveCorner => {
                 if c.points.is_empty() {

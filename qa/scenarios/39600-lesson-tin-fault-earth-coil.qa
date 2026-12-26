@@ -15,6 +15,10 @@ wait 6
 wait 12
 shot 01-live-after
 check_layout
+# A done step waits for Next (the lesson start was made clean).
+wait_s 2
+try click_text "Next"
+wait 12
 note step 2 report
 expect "The report"
 shot 02-report-card
@@ -38,6 +42,8 @@ wait 12
 wait 12
 shot 03-try-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 kind
 expect "What kind of fault is it?"
 shot 04-kind-card
@@ -73,6 +79,8 @@ wait 8
 wait 12
 shot 05-meter-after-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 meter-before
 expect "Meter the other side of start"
 shot 06-meter-before-card
@@ -101,6 +109,8 @@ wait 8
 wait 12
 shot 06-meter-before-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 find
 expect "Name the device"
 shot 07-find-card
@@ -135,6 +145,8 @@ wait 10
 wait 12
 shot 08-repair-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 prove
 expect "Prove the repair"
 shot 09-prove-card
@@ -167,6 +179,8 @@ wait 8
 wait 12
 shot 09-prove-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 run
 expect "Run the pump again"
 shot 10-run-card
@@ -183,6 +197,8 @@ wait 12
 wait 12
 shot 10-run-after
 check_layout
+try click_text "Next"
+wait 12
 note step 11 report-back
 expect "Write the report"
 shot 11-report-back-card
