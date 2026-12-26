@@ -1011,7 +1011,10 @@ mod tests {
         assert!(start.3, "start is wired to a channel of -A1");
         assert!(row("run").3);
         assert!(!row("delay").3, "a program-only variable has no channel");
-        assert!(x.free_count() <= 1, "DI 1 is named by stop_ok, nothing else is free");
+        assert!(
+            x.free_count() <= 1,
+            "DI 1 is named by stop_ok, nothing else is free"
+        );
     }
 
     #[test]
