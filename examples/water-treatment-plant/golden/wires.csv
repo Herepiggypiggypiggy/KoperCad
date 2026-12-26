@@ -76,7 +76,7 @@ Wire no.,From,To,Potential,Colour,mm²,Cable,Location,Route length mm,Length bas
 84,"=""=WTP+CAB-K16:6""","=""=WTP+CAB-U16:L3""",L3,,10,,"=""=WTP+CAB/3.7""",640,routed,4 (estimate),ok (estimate),
 85,"=""=WTP+CAB-U16:W""","=""=WTP+CAB-X1:16W""",W,,10,,"=""=WTP+CAB/3.7""",900,"routed, no depth",4 (estimate),ok (estimate),
 85,"=""=WTP+CAB-X1:16W""","=""=WTP+FLD-M16:W1""",W,,6,"=""=WTP-W16 W""","=""=WTP+CAB/3.7""",45000,cable length,4 (estimate),ok (estimate),
-87,"=""=WTP+CAB-U16:PE2""","=""=WTP+CAB-X1:16PE""",PE,,6,,"=""=WTP+CAB/3.7""",816,"routed, no depth",10,undersized PE (needs 10 mm²),
+87,"=""=WTP+CAB-U16:PE2""","=""=WTP+CAB-X1:16PE""",PE,,10,,"=""=WTP+CAB/3.7""",816,"routed, no depth",10,"ok, PE",
 87,"=""=WTP+CAB-X1:16PE""","=""=WTP+FLD-M16:PE""",PE,,6,"=""=WTP-W16 GNYE""","=""=WTP+CAB/3.7""",45000,cable length,6,"ok, PE",
 87,"=""=WTP+CAB-X1:16SH""","=""=WTP+FLD-M16:PE""",PE,,6,"=""=WTP-W16 SH""","=""=WTP+CAB/3.7""",45000,cable length,6,"ok, PE",
 89,"=""=WTP+CAB-S01:12""","=""=WTP+CAB-S111:11""","=""+24V""",,0.75,,"=""=WTP+CAB/4.1""",254,~ free air,,,

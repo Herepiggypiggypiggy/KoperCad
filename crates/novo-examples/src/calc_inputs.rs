@@ -13,9 +13,9 @@ use novo_checks::calc_plan::{BASIS_SUFFIX, Target, plan_inputs};
 use std::collections::BTreeMap;
 
 use novo_checks::sections_for_rating;
-use novo_checks::wire_size::size_wires;
+use novo_checks::wire_size::{Verdict, size_wires};
 use novo_core::WireId;
-use novo_core::{ChangeSet, Document, Value, Wire};
+use novo_core::{Cable, CableCore, CableId, ChangeSet, Document, Value, Wire};
 
 /// The building kit's two boards stay as the board generator writes them. With planning values
 /// their 2.5 mm² protective conductors fail the adiabatic check, which takes 0.1 s for a breaker
@@ -55,11 +55,19 @@ fn size_to_count(doc: &mut Document) -> Result<ChangeSet, String> {
         let raise: Vec<(WireId, f64)> = {
             let project = doc.project();
             let netlist = project.netlist();
-            let mut raise: BTreeMap<WireId, f64> =
-                size_wires(project, &netlist, &TableSet::builtin())
-                    .undersized()
-                    .filter_map(|s| Some((s.wire, s.required_mm2?)))
-                    .collect();
+            let tables = TableSet::builtin();
+            let sizes = size_wires(project, &netlist, &tables);
+            let mut raise: BTreeMap<WireId, f64> = sizes
+                .undersized()
+                .filter_map(|s| Some((s.wire, s.required_mm2?)))
+                .collect();
+            // Protective and neutral conductors follow their raised phases.
+            for c in sizes.conductors.values() {
+                if c.verdict == Verdict::Undersized {
+                    let next = tables.sections().iter().find(|s| **s >= c.required_mm2);
+                    raise.insert(c.wire, next.copied().unwrap_or(c.required_mm2));
+                }
+            }
             for (wire, mm2) in sections_for_rating(project, &netlist) {
                 let have = raise.entry(wire).or_insert(mm2);
                 *have = have.max(mm2);
@@ -79,7 +87,84 @@ fn size_to_count(doc: &mut Document) -> Result<ChangeSet, String> {
             .map_err(|e| e.to_string())?;
         changes.merge(&more);
     }
+    changes.merge(&size_cores(doc)?);
     Ok(changes)
+}
+
+/// Brings the cores of a cable up to the wires that were raised in it, and its
+/// protective core with them (IEC 60364-5-54 Table 54.2).
+fn size_cores(doc: &mut Document) -> Result<ChangeSet, String> {
+    let mut cables: Vec<(CableId, Vec<(usize, f64)>)> = Vec::new();
+    for cable in doc.project().cables() {
+        let carried = cable
+            .cores
+            .iter()
+            .filter_map(|c| c.wire.and_then(|w| doc.project().wire(w)))
+            .filter_map(|w| w.cross_section_mm2)
+            .fold(0.0_f64, f64::max);
+        let thin = |c: &CableCore, need: f64| c.cross_section_mm2.is_some_and(|s| s + 1e-9 < need);
+        let phase = cable
+            .cores
+            .iter()
+            .filter(|c| !c.shield && !is_protective_core(&c.name))
+            .filter_map(|c| c.cross_section_mm2)
+            .fold(carried, f64::max);
+        if !cable
+            .cores
+            .iter()
+            .any(|c| c.wire.is_some() && thin(c, carried))
+        {
+            continue;
+        }
+        let pe = match phase {
+            s if s <= 16.0 => s,
+            s if s <= 35.0 => 16.0,
+            s => s / 2.0,
+        };
+        let raise = cable
+            .cores
+            .iter()
+            .enumerate()
+            .filter(|(_, c)| !c.shield)
+            .map(|(i, c)| {
+                (
+                    i,
+                    c,
+                    if is_protective_core(&c.name) {
+                        pe
+                    } else {
+                        phase
+                    },
+                )
+            })
+            .filter(|(_, c, need)| thin(c, *need))
+            .map(|(i, _, need)| (i, need))
+            .collect();
+        cables.push((cable.id, raise));
+    }
+    if cables.is_empty() {
+        return Ok(ChangeSet::default());
+    }
+    let ((), changes) = doc
+        .transact("Cable cores for the wire sizes", |tx| {
+            for (id, raise) in &cables {
+                tx.update::<Cable>(*id, |c| {
+                    for (i, mm2) in raise {
+                        c.cores[*i].cross_section_mm2 = Some(*mm2);
+                    }
+                })?;
+            }
+            Ok(())
+        })
+        .map_err(|e| e.to_string())?;
+    Ok(changes)
+}
+
+fn is_protective_core(name: &str) -> bool {
+    matches!(
+        name.trim().to_ascii_uppercase().as_str(),
+        "PE" | "GNYE" | "GN/YE" | "GNGE" | "GN-YE" | "GNYL"
+    )
 }
 
 fn complete_with(doc: &mut Document, ratings: bool) -> Result<ChangeSet, String> {

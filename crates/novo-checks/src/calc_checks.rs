@@ -827,7 +827,8 @@ pub fn sections_for_rating(project: &Project, netlist: &Netlist) -> Vec<(WireId,
                         .as_deref()
                         .and_then(Method::parse)
                         .unwrap_or(Method::C),
-                    loaded: wire_loaded(project, netlist, &feeds, wire).unwrap_or(Loaded::Two),
+                    // A net with no voltage is judged as three-phase, as the sheet does.
+                    loaded: wire_loaded(project, netlist, &feeds, wire).unwrap_or(Loaded::Three),
                     ambient_c: wire_number(project, wire, AMBIENT_C).unwrap_or(30.0),
                     grouped_circuits: wire_number(project, wire, GROUPED_CIRCUITS)
                         .or_else(|| grouping.get(&wire.id).map(|n| f64::from(*n)))
