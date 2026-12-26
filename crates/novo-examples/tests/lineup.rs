@@ -199,7 +199,13 @@ fn spares_and_unbuilt_options_are_said_in_plain_words() {
     heated.heater = true;
     heated.control = "remote".into();
     let got = lineup::lineup_from_rows(&[heated, spare], &supply()).unwrap();
-    assert_eq!(got.notes.len(), 3, "{:?}", got.notes);
+    // Three notes about the table, and one saying the small switch has no fault figure.
+    let table: Vec<_> = got
+        .notes
+        .iter()
+        .filter(|n| !n.contains("incoming switch"))
+        .collect();
+    assert_eq!(table.len(), 3, "{:?}", got.notes);
     assert!(got.notes.iter().any(|n| n.contains("2 spare")));
 
     let err =
@@ -519,5 +525,41 @@ fn a_reversing_feeder_has_two_interlocked_contactors_and_a_page_of_its_own() {
     assert!(
         pages.iter().any(|p| p.contains("Lifts: power 1")),
         "{pages:?}"
+    );
+}
+
+#[test]
+fn a_supply_above_the_incomer_rating_says_no_switch_in_the_library_covers_it() {
+    let rows = vec![row("Blower", 24, 7.5, "drive")];
+    let mut at_25 = supply();
+    at_25.short_circuit_ka = 25.0;
+    let got = lineup::lineup_from_rows(&rows, &at_25).unwrap();
+    assert!(got.demand_a_estimate > 100.0, "{}", got.demand_a_estimate);
+    assert!(
+        got.notes.iter().any(
+            |n| n.contains("25 kA") && n.contains("no incoming switch in the planning library")
+        ),
+        "{:?}",
+        got.notes
+    );
+    let mut at_10 = supply();
+    at_10.short_circuit_ka = 10.0;
+    let got = lineup::lineup_from_rows(&rows, &at_10).unwrap();
+    assert!(
+        !got.notes
+            .iter()
+            .any(|n| n.contains("no incoming switch in the planning library")),
+        "{:?}",
+        got.notes
+    );
+    // A small lineup gets a smaller switch the library has no fault figure for: it says so.
+    let small = vec![row("Pump", 2, 2.2, "dol")];
+    let got = lineup::lineup_from_rows(&small, &at_10).unwrap();
+    assert!(
+        got.notes
+            .iter()
+            .any(|n| n.contains("no short-circuit figure")),
+        "{:?}",
+        got.notes
     );
 }

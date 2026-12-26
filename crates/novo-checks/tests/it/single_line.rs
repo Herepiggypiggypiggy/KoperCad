@@ -1056,3 +1056,35 @@ fn a_factor_where_the_current_is_stated_is_reported_as_unused() {
             .any(|n| n.starts_with("A diversity factor is stated but not used at"))
     );
 }
+
+#[test]
+fn a_drive_is_loaded_with_its_input_current_not_its_output_rating() {
+    // The drive part states 5.8 A, which is its output. The breaker in front
+    // carries the input, about 4.96 A for 2.2 kW (efficiency and power factor 0.8).
+    let (mut doc, b) = board();
+    doc.transact("Drive data", |tx| {
+        tx.set_property(b.drive, "rated_power_kw", Some(2.2.into()))?;
+        tx.set_property(b.drive, "rated_current_a", Some(5.8.into()))
+    })
+    .unwrap();
+    let sl = build(&doc);
+    let drive = node(&sl, doc.project(), b.drive);
+    assert_eq!(drive.current_a.origin, Origin::Calculated);
+    let expected = 2200.0 / (3.0_f64.sqrt() * 400.0 * 0.64);
+    assert!((drive.current_a.value.unwrap() - expected).abs() < 0.01);
+    assert!(drive.current_basis.contains("output"));
+}
+
+#[test]
+fn a_motor_that_states_rated_power_gets_a_load() {
+    let (mut doc, b) = board();
+    doc.transact("Motor data", |tx| {
+        tx.set_property(b.m2, "power_kw", None)?;
+        tx.set_property(b.m2, "rated_power_kw", Some(2.2.into()))
+    })
+    .unwrap();
+    let sl = build(&doc);
+    let m2 = node(&sl, doc.project(), b.m2);
+    assert_eq!(m2.current_a.origin, Origin::Calculated);
+    assert!((m2.current_a.value.unwrap() - 4.58).abs() < 0.05);
+}
