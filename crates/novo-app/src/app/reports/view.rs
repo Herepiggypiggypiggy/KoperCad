@@ -752,7 +752,10 @@ impl NovoApp {
         // sideways instead of hiding Colour or Torque.
         let mut keep = all.clone();
         uses_first(section, &mut keep);
-        let layout = self.table_layout(ui, section, &keep);
+        let mut layout = self.table_layout(ui, section, &keep);
+        if layout.total > available && connected_beside_signal(section, &mut keep) {
+            layout = self.table_layout(ui, section, &keep);
+        }
         // Stacked tables leave the sideways scroll to the page's own bar, which
         // stays in view; a lone table scrolls itself.
         if !stacked && layout.total > available {
@@ -1730,6 +1733,22 @@ fn uses_first(section: &Section, keep: &mut Vec<usize>) {
     }
 }
 
+/// Too narrow for the whole I/O list (a lesson card at 1366): "Connected to"
+/// moves next to the signal, so it is read without scrolling sideways
+/// (B7-245). Returns whether the order changed; exports keep the file order.
+fn connected_beside_signal(section: &Section, keep: &mut Vec<usize>) -> bool {
+    let at = |keep: &[usize], key: &str| keep.iter().position(|&i| section.columns[i].key == key);
+    let (Some(signal), Some(connected)) = (at(keep, "signal"), at(keep, "connected")) else {
+        return false;
+    };
+    if connected <= signal + 1 {
+        return false;
+    }
+    let column = keep.remove(connected);
+    keep.insert(signal + 1, column);
+    true
+}
+
 /// Raises each column's minimum to the width of its longest cell, up to
 /// [`WIDE_MAX_COLUMN`], so no tag is cut short while there is room to scroll.
 fn cell_minimums(ui: &egui::Ui, section: &Section, keep: &[usize], mins: &mut [f32]) {
@@ -1812,6 +1831,24 @@ mod saved_empty_tests {
         assert_eq!(saved_empty_state(true).0, "No saved reports");
         assert_eq!(saved_empty_state(false).0, "No rows");
         assert_ne!(saved_empty_state(true).1, saved_empty_state(false).1);
+    }
+}
+
+#[cfg(test)]
+mod connected_order_tests {
+    use super::connected_beside_signal;
+    use novo_reports::{Column, Section};
+
+    #[test]
+    fn connected_to_moves_next_to_the_signal() {
+        let columns = ["address", "signal", "terminal", "connected", "drawn"]
+            .map(|key| Column::new(key, key, 10.0))
+            .to_vec();
+        let section = Section::new("plc", "PLC", columns);
+        let mut keep = vec![0, 1, 2, 3, 4];
+        assert!(connected_beside_signal(&section, &mut keep));
+        assert_eq!(keep, [0, 1, 3, 2, 4]);
+        assert!(!connected_beside_signal(&section, &mut keep));
     }
 }
 
