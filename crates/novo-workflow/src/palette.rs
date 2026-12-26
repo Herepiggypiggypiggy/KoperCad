@@ -529,6 +529,9 @@ impl Palette {
                         best_greyed = Some((raw, raw - DISABLED_PENALTY));
                     }
                 }
+                // Its whole name typed: it stays on top with its reason, so
+                // Enter never runs a different command ("Delete" must not
+                // delete the page because nothing is selected).
                 row.score -= DISABLED_PENALTY;
                 if let Some(best) = best_enabled {
                     row.score = row.score.min(best - 1);
@@ -570,8 +573,18 @@ impl Palette {
                 }
             }
         }
+        // A greyed command typed by its whole name leads even a verb match
+        // ("cut" is also the 3D section plane), unless one that can run
+        // carries the same name.
+        // The command's own name, not a row built from typed words.
+        let named = |r: &Row| {
+            matches!(&r.target, Target::Command(command) | Target::Run { command, .. }
+                if commands::get(command).is_some_and(|c| names(query, c.label)))
+        };
+        let ready_named = rows.iter().any(|r| r.disabled.is_none() && named(r));
+        let leads = |r: &Row| !ready_named && r.disabled.is_some() && named(r);
         // One row per target, keeping the best.
-        rows.sort_by_key(|r| std::cmp::Reverse(r.score));
+        rows.sort_by_key(|r| std::cmp::Reverse((leads(r), r.score)));
         let mut seen = Vec::new();
         rows.retain(|r| {
             if seen.contains(&r.target) {

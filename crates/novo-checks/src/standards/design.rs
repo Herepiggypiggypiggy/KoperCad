@@ -242,6 +242,7 @@ pub static FAMILIES: &[Family] = &[
             ProblemKind::RailOverflow,
             ProblemKind::DeviceOffRail,
             ProblemKind::FieldDeviceInCabinet,
+            ProblemKind::OperatorDeviceInCabinet,
             ProblemKind::DuctOverlap,
             ProblemKind::DeviceTooDeep,
             ProblemKind::DoorGapTight,

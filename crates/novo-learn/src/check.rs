@@ -583,6 +583,15 @@ impl Check {
         }
     }
 
+    /// The coils this check waits to see pulled in (not the ones it wants dropped).
+    pub fn coils_wanted_on<'a>(&'a self, out: &mut Vec<&'a str>) {
+        match self {
+            Check::CoilOn(tag) => out.push(tag),
+            Check::All(v) | Check::Any(v) => v.iter().for_each(|c| c.coils_wanted_on(out)),
+            _ => {}
+        }
+    }
+
     /// Whether the check holds because something is absent (it has a `not`).
     pub fn has_negation(&self) -> bool {
         match self {
@@ -982,6 +991,7 @@ pub fn wire_field_text(wire: &novo_core::Wire, name: &str) -> Option<String> {
         "method" => property("installation_method"),
         "insulation" => property("insulation"),
         "grouped" => property("grouped_circuits"),
+        "emc_class" => property("emc.class"),
         _ => None,
     }
 }
