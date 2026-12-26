@@ -19,7 +19,12 @@ check_layout
 # Starting a lesson: the page must stay in view (round 25 saw a black band at the left).
 click_text "All lessons"
 wait 15
-click_text Start #1
+# Search for one lesson: the second Start is its card, the first is the header button.
+text Signals across pages
+wait 8
+click_text Start #2
 wait 60
 shot lesson-running
+expect "What you will have"
+expect "Signals across pages"
 check_layout

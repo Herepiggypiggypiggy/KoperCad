@@ -176,6 +176,7 @@ crates/novo-app/src/app/error_words/*     @chrome
 crates/novo-app/src/app/languages/*       @chrome
 crates/novo-app/src/app/userkeymap.rs     Shell Search Options
 crates/novo-app/src/app/wheel.rs          @chrome
+crates/novo-app/src/app/touch_bar.rs      @chrome @cabinet 3D
 crates/novo-app/src/app/count_words.rs    @chrome
 crates/novo-app/src/app/icon_gallery/*    @chrome
 crates/novo-app/src/app/ui_kit_gallery/*  @chrome
@@ -201,6 +202,7 @@ crates/novo-app/src/app/lesson/*          Learn Learning
 crates/novo-app/src/app/assistant/*       Assistant
 crates/novo-app/src/app/autopilot/*       Reports Check Journeys
 crates/novo-app/src/command_field.rs      Search Palette Menus
+crates/novo-app/src/card_press.rs         @frame Learn Learning Search Palette Menus
 crates/novo-app/src/dialogs.rs            @chrome Files
 crates/novo-app/src/diag.rs               Start Hostile
 crates/novo-app/src/font_pack.rs          Start
@@ -268,6 +270,7 @@ crates/novo-app/src/app/controller/*      @sim
 crates/novo-app/src/app/protect_live/*    @sim
 crates/novo-app/src/app/cogs/*            @sim Schematic
 crates/novo-app/src/app/site_builder/*        @sim Schematic
+crates/novo-app/src/app/suite/*                @sim Schematic
 crates/novo-app/src/app/custom_device/*   @sim Schematic Parts
 crates/novo-app/src/app/terminal_configurator/*  Terminals Schematic Palette
 crates/novo-app/src/app/input_devices.rs  @sim Options
@@ -328,4 +331,5 @@ crates/novo-app/src/app/diagnostics.rs    Start Hostile
 crates/novo-app/src/app/frame_budget.rs   Start Hostile
 crates/novo-app/src/app/describe_recipes.rs  Assistant
 crates/novo-app/src/app/system_open.rs    Files
+crates/novo-app/src/app/links.rs          Files
 crates/novo-app/src/app/single_line_view/*  Schematic Reports

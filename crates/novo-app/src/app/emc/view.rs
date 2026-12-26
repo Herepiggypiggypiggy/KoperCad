@@ -1022,8 +1022,13 @@ fn card(ui: &mut egui::Ui, h: &Hotspot, pic: &Picture, tag_of: &dyn Fn(u64) -> S
             Level::Estimate => "Estimate",
             Level::Field => "Field model",
         };
-        ui.label(egui::RichText::new(lvl).small().strong().color(pal.accent))
-            .on_hover_text(tip);
+        ui.label(
+            egui::RichText::new(format!("Level: {lvl}"))
+                .small()
+                .strong()
+                .color(pal.accent),
+        )
+        .on_hover_text(tip);
         ui.label(
             egui::RichText::new(if h.rule.is_empty() {
                 h.kind.name().to_string()

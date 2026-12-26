@@ -17,6 +17,7 @@ mod example;
 mod logic;
 mod machine;
 mod report;
+mod start;
 mod template;
 mod throughput;
 mod view;
@@ -44,6 +45,8 @@ pub(in crate::app) enum Sel {
 pub(in crate::app) struct Preview {
     pub counts: Vec<(String, usize)>,
     pub conflicts: Vec<String>,
+    /// What the open project already holds, when this is the first Generate into it.
+    pub into: Option<String>,
 }
 
 pub(in crate::app) struct SiteBuilder {
@@ -68,11 +71,16 @@ pub(in crate::app) struct SiteBuilder {
     pub findings: Vec<Finding>,
     pub notice: Option<String>,
     pub preview: Option<Preview>,
+    /// Frames left before a requested Generate runs.
+    pub working: u8,
     /// The step of the example walkthrough being read.
     pub tour: Option<usize>,
     pub ratings: novo_site::report::Ratings,
     /// The open tab of the site report window.
     pub report: Option<report::Tab>,
+    /// The step of the suite's step bar: Start, Design, Check or Deliver.
+    pub step: usize,
+    pub start: start::StartStep,
     /// Length of the shift the throughput tab runs, hours.
     pub shift_h: f64,
     /// The last throughput run and the site it was run on.
@@ -89,7 +97,11 @@ impl SiteBuilder {
     ) -> Self {
         let (palette, palette_problems) = logic::palette(set);
         let findings = logic::findings(&site, &plan);
+        // An empty site opens on the gallery; anything drawn opens on the plan.
+        let step = usize::from(!(site.instances.is_empty() && site.areas.is_empty()));
         Self {
+            step,
+            start: start::StartStep::default(),
             site,
             plan,
             palette,
@@ -106,6 +118,7 @@ impl SiteBuilder {
             findings,
             notice: None,
             preview: None,
+            working: 0,
             tour: None,
             ratings: logic::ratings(set),
             report: None,
@@ -195,7 +208,7 @@ impl NovoApp {
             .show(ctx, |ui| {
                 super::window_help::add(
                     ui.ctx(),
-                    "Pick a machine on the left and click the plan to place it. Click one port and then another to link them; the link is refused with the reason when they do not fit. Generate writes the site into the project and makes one page per machine.",
+                    "Start with a preset or an empty site, then design, check and deliver; the steps at the top can be opened in any order. In Design, pick a machine on the left and click the plan to place it. Click one port and then another to link them; the link is refused with the reason when they do not fit. Generate writes the site into the project and makes one page per machine.",
                 );
                 view::body(ui, &mut win, &mut acts);
             });
@@ -237,8 +250,19 @@ impl NovoApp {
                 Err(why) => win.notice = Some(why),
             }
         }
-        if acts.generate_preview || acts.generate_apply {
-            self.site_generate(&mut win, acts.generate_apply);
+        // Generating blocks the window, so the word "Generating" is painted first.
+        if win.working > 0 {
+            win.working -= 1;
+            ctx.request_repaint();
+            if win.working == 0 {
+                self.site_generate(&mut win, true);
+            }
+        } else if acts.generate_apply {
+            win.working = 2;
+            ctx.request_repaint();
+        }
+        if acts.generate_preview {
+            self.site_generate(&mut win, false);
         }
         if win.report.is_some()
             && let Some((name, text)) = report::window(ctx, &mut win)
@@ -264,6 +288,7 @@ impl NovoApp {
                 Some("Fix the errors first: the site cannot be generated with them".into());
             return;
         }
+        logic::fill_answers(&mut win.site, &win.palette);
         if !self.store_site(&win.site) {
             return;
         }
@@ -281,7 +306,19 @@ impl NovoApp {
             }
         };
         if !apply {
+            let first = store::load(&project)
+                .ok()
+                .flatten()
+                .is_none_or(|s| s.ownership.is_empty());
+            let into = (first && project.devices().count() > 0).then(|| {
+                format!(
+                    "This adds to the open project, which already has {} devices on {} pages. For a project of its own, use File > New first.",
+                    project.devices().count(),
+                    project.pages().count()
+                )
+            });
             win.preview = Some(Preview {
+                into,
                 counts: plan
                     .counts()
                     .into_iter()
@@ -302,12 +339,20 @@ impl NovoApp {
                 return;
             }
         };
+        // The empty page a new project starts with would print as an empty sheet.
+        let blank = lone_blank_page(&project);
         let mut generator = logic::PageGen { pages, projects };
         let Some(doc) = self.backend.document_mut() else {
             return;
         };
         match store::apply(doc, "Generate site", &plan, &want, &accept, &mut generator) {
             Ok(r) => {
+                if let Some(page) = blank
+                    && let Some(doc) = self.backend.document_mut()
+                    && let Err(why) = doc.transact("Remove the empty page", |tx| tx.remove(page))
+                {
+                    self.message(Level::Warning, why.to_string());
+                }
                 let changes = novo_core::ChangeSet::default();
                 self.changed_outside_canvas(&changes);
                 win.preview = None;
@@ -324,6 +369,15 @@ impl NovoApp {
             Err(e) => win.notice = Some(e.to_string()),
         }
     }
+}
+
+/// The page of a project that holds one page with nothing drawn on it.
+fn lone_blank_page(project: &novo_core::Project) -> Option<novo_core::PageId> {
+    let mut pages = project.pages();
+    let (first, None) = (pages.next()?, pages.next()) else {
+        return None;
+    };
+    (project.page_contents(first.id) == Default::default()).then_some(first.id)
 }
 
 #[cfg(test)]

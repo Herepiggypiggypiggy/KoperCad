@@ -4,7 +4,7 @@ use eframe::egui::{self, Align2, Color32, FontId, Pos2, Rect, Sense, Stroke, Vec
 use novo_site::model::{AreaKind, LinkKind, PortKind, PortRef, Severity};
 use novo_theme::kit;
 
-use super::{Acts, Sel, SiteBuilder, logic, template, walkthrough};
+use super::{Acts, Sel, SiteBuilder, logic, start, walkthrough};
 use crate::theme::ui_palette;
 
 const GRID_MM: f64 = 100.0;
@@ -70,6 +70,25 @@ const AREA_KINDS: [AreaKind; 7] = [
     AreaKind::Other,
 ];
 
+/// The plan of a Generate in words a person uses.
+fn plain_counts(counts: &[(String, usize)]) -> String {
+    let parts: Vec<String> = counts
+        .iter()
+        .map(|(kind, n)| {
+            let word = match kind.as_str() {
+                "create" => "new",
+                "update" => "changed",
+                "keep" => "unchanged",
+                "remove" => "removed",
+                "conflict" => "edited by hand",
+                other => other,
+            };
+            format!("{n} {word}")
+        })
+        .collect();
+    format!("Pages and drawing sets: {}.", parts.join(", "))
+}
+
 fn count(n: usize, word: &str) -> String {
     format!("{n} {word}{}", if n == 1 { "" } else { "s" })
 }
@@ -103,6 +122,65 @@ impl Map {
 }
 
 pub(super) fn body(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
+    let todo = win
+        .findings
+        .iter()
+        .filter(|f| f.severity != Severity::Info)
+        .count();
+    kit::step_bar(
+        ui,
+        &kit::SUITE_STEPS,
+        &mut win.step,
+        &[None, None, Some(todo)],
+    );
+    ui.separator();
+    match win.step {
+        0 => start::show(ui, win, acts),
+        2 => check(ui, win),
+        3 => deliver(ui, win, acts),
+        _ => design(ui, win, acts),
+    }
+}
+
+/// Every finding of the site, with room to read it.
+fn check(ui: &mut egui::Ui, win: &SiteBuilder) {
+    egui::ScrollArea::vertical()
+        .id_salt("site_check")
+        .show(ui, |ui| findings_panel(ui, win));
+}
+
+/// What the site can hand over.
+fn deliver(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
+    let p = ui_palette();
+    let empty = win.site.instances.is_empty();
+    if empty {
+        ui.colored_label(
+            p.text_tertiary,
+            "Place a machine first: there is nothing to deliver.",
+        );
+    }
+    ui.horizontal(|ui| {
+        if ui
+            .add_enabled(!empty, egui::Button::new("Site report"))
+            .clicked()
+        {
+            win.report = Some(super::report::Tab::default());
+        }
+        ui.label("Machine list, loads, cables and findings, with CSV export.");
+    });
+    ui.horizontal(|ui| {
+        if ui
+            .add_enabled(!empty, egui::Button::new("Generate…"))
+            .clicked()
+        {
+            acts.generate_preview = true;
+        }
+        ui.label("Shows what would be written into the project before it is.");
+    });
+    preview_banner(ui, win, acts);
+}
+
+fn design(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
     let p = ui_palette();
     ui.horizontal_wrapped(|ui| {
         ui.label(egui::RichText::new(&win.site.name).strong());
@@ -112,34 +190,6 @@ pub(super) fn body(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
             count(win.site.links.len(), "link"),
             count(win.site.areas.len(), "area")
         ));
-        if win.site.instances.is_empty()
-            && win.site.areas.is_empty()
-            && ui.button("Load warehouse example").clicked()
-        {
-            acts.load_example = true;
-        }
-        if win.site.instances.is_empty()
-            && win.site.areas.is_empty()
-            && ui.button("Load pumping line example").clicked()
-        {
-            acts.load_line = true;
-        }
-        if win.site.instances.is_empty()
-            && win.site.areas.is_empty()
-            && ui.button("Load water bottling example").clicked()
-        {
-            acts.load_water = true;
-        }
-        if win.site.instances.is_empty() && win.site.areas.is_empty() {
-            ui.menu_button("Start from a template", |ui| {
-                for (i, t) in template::TEMPLATES.iter().enumerate() {
-                    if ui.button(t.name).clicked() {
-                        acts.load_template = Some(i);
-                        ui.close();
-                    }
-                }
-            });
-        }
         if !win.site.instances.is_empty() && ui.button("Site report").clicked() {
             win.report = Some(super::report::Tab::default());
         }
@@ -160,32 +210,7 @@ pub(super) fn body(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
             ui.colored_label(p.text_secondary, n);
         }
     });
-    if let Some(pre) = win.preview.clone() {
-        egui::Frame::new()
-            .fill(p.info_wash)
-            .inner_margin(6.0)
-            .show(ui, |ui| {
-                let counts: Vec<String> =
-                    pre.counts.iter().map(|(k, v)| format!("{v} {k}")).collect();
-                ui.label(format!("Generate would make: {}.", counts.join(", ")));
-                for c in &pre.conflicts {
-                    ui.colored_label(p.warning, c);
-                }
-                ui.horizontal(|ui| {
-                    let blocked = win.errors() > 0;
-                    if ui
-                        .add_enabled(!blocked, egui::Button::new("Generate the project"))
-                        .on_disabled_hover_text("The site has errors: see Findings")
-                        .clicked()
-                    {
-                        acts.generate_apply = true;
-                    }
-                    if ui.button("Cancel").clicked() {
-                        win.preview = None;
-                    }
-                });
-            });
-    }
+    preview_banner(ui, win, acts);
     let h = (ui.available_height() - 4.0).max(280.0);
     ui.horizontal_top(|ui| {
         ui.allocate_ui_with_layout(
@@ -211,6 +236,64 @@ pub(super) fn body(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
             },
         );
     });
+}
+
+/// What Generate would do, with the button that does it.
+fn preview_banner(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
+    let p = ui_palette();
+    if let Some(pre) = win.preview.clone() {
+        egui::Frame::new()
+            .fill(p.info_wash)
+            .inner_margin(6.0)
+            .show(ui, |ui| {
+                ui.label(plain_counts(&pre.counts));
+                if let Some(into) = &pre.into {
+                    ui.colored_label(p.warning, into);
+                }
+                for c in &pre.conflicts {
+                    ui.colored_label(p.warning, c);
+                }
+                let undrawn: Vec<&str> = win
+                    .site
+                    .instances
+                    .values()
+                    .filter(|i| logic::generator_note(i).is_some())
+                    .map(|i| i.name.as_str())
+                    .collect();
+                if !undrawn.is_empty() {
+                    ui.colored_label(
+                        p.warning,
+                        format!(
+                            "No schematics yet, only a summary page, for: {}.",
+                            undrawn.join(", ")
+                        ),
+                    );
+                }
+                ui.horizontal(|ui| {
+                    let blocked = win.errors() > 0;
+                    if win.working > 0 {
+                        ui.spinner();
+                        ui.label("Generating…");
+                        return;
+                    }
+                    let go = if pre.into.is_some() {
+                        "Add to this project"
+                    } else {
+                        "Generate the project"
+                    };
+                    if ui
+                        .add_enabled(!blocked, egui::Button::new(go))
+                        .on_disabled_hover_text("The site has errors: see Findings")
+                        .clicked()
+                    {
+                        acts.generate_apply = true;
+                    }
+                    if ui.button("Cancel").clicked() {
+                        win.preview = None;
+                    }
+                });
+            });
+    }
 }
 
 fn palette(ui: &mut egui::Ui, win: &mut SiteBuilder) {
@@ -814,16 +897,11 @@ fn instance_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model
         .collect();
     let mut area = inst.area;
     let info = format!(
-        "{}  {}\n{} x {} mm  {}",
+        "{}  {} x {} mm\n{}",
         inst.tag_prefix,
-        inst.snapshot.module_id,
         inst.snapshot.width_mm,
         inst.snapshot.depth_mm,
-        if inst.snapshot.stub {
-            "core stand-in (placeholder)".to_string()
-        } else {
-            format!("{} {}", inst.snapshot.kit_id, inst.snapshot.kit_version)
-        }
+        logic::source_of(inst)
     );
     ui.colored_label(p.text_secondary, info);
     if let Some(note) = logic::generator_note(inst) {
