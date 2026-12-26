@@ -164,10 +164,10 @@ id = "load"
 title = "How busy is the busiest link?"
 title_nl = "Hoe druk is de drukste verbinding?"
 text = """
-The cyclic traffic on the busiest link is planned at 35 % of the link speed. Is that fine?
+The cyclic traffic on the busiest link is planned at 35 % of the link speed. KoperCAD sets no limit of its own here, and the guideline's figure is not quoted. What is the sensible reaction?
 """
 text_nl = """
-Het cyclische verkeer op de drukste verbinding is gepland op 35 % van de linksnelheid. Is dat prima?
+Het cyclische verkeer op de drukste verbinding is gepland op 35 % van de linksnelheid. KoperCAD stelt hier geen eigen grens en het cijfer uit de richtlijn staat er niet bij. Wat is een verstandige reactie?
 """
 how = [
   "Pick the answer you think is right. The card says why afterwards.",
