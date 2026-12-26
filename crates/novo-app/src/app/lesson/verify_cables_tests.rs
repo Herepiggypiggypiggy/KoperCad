@@ -76,7 +76,9 @@ impl Lv {
             ..Default::default()
         };
         let app = &mut self.d.app;
-        let out = self.d.ctx.run_ui(input, |ui| app.show(ui));
+        let mut out = self.d.ctx.run_ui(input, |ui| app.show(ui));
+        // No painter here: take the font textures, or dropping them panics.
+        out.textures_delta.clear();
         let mut found = Vec::new();
         if let Some(update) = out.platform_output.accesskit_update {
             for (_, node) in update.nodes.iter() {
@@ -116,7 +118,9 @@ impl Lv {
             ..Default::default()
         };
         let app = &mut self.d.app;
-        let out = self.d.ctx.run_ui(input, |ui| app.show(ui));
+        let mut out = self.d.ctx.run_ui(input, |ui| app.show(ui));
+        // No painter here: take the font textures, or dropping them panics.
+        out.textures_delta.clear();
         let update = out.platform_output.accesskit_update.expect("accesskit");
         // Several controls can carry one label ("Number" is the order button
         // and the action under the settings summary): the highest one is the
@@ -991,4 +995,15 @@ fn plc_io_each_instruction_works_in_the_app() {
     lv.ticked("switch-output");
     lv.read("done");
     assert!(lv.finished());
+}
+
+/// Reading the widget tree draws a frame, and a frame with letters not yet
+/// drawn carries new font textures: the helpers have to take them.
+#[test]
+fn reading_the_widgets_takes_the_new_letters_of_that_frame() {
+    let mut lv = Lv::blank();
+    for new in ["\u{3a9}\u{3b4}\u{3bb}", "\u{416}\u{429}\u{42e}"] {
+        lv.d.app.message(crate::app::Level::Info, new.to_owned());
+        lv.widgets();
+    }
 }
