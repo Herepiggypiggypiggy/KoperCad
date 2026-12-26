@@ -167,9 +167,11 @@ text_nl = """
 **Doel:** zie het verschijnsel. Druk op op (**-S1**). De contactor **-K1** trekt aan zoals eerder en niets schakelt af, maar de motor draait de andere kant op. De Live-kaart meldt dat **-M1** achteruit draait. Bij een poort snijdt de bovenste eindschakelaar dan de verkeerde richting af.
 """
 how = [
+  "If you closed KoperCAD after the last step, the injected fault is gone: press Restart lesson.",
   "Hold the up button (**-S1**) down for a moment, then let go.",
 ]
 how_nl = [
+  "Heb je KoperCAD na de vorige stap afgesloten, dan is de ingebrachte fout weg: druk op Restart lesson.",
   "Houd de knop op (**-S1**) even ingedrukt en laat dan los.",
 ]
 hints = ["If nothing happens, press stop first and then up."]

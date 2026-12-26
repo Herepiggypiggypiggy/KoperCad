@@ -425,7 +425,7 @@ pub fn default_samples_folder() -> Option<PathBuf> {
     if let Some(p) = std::env::var_os(SAMPLES_ENV).filter(|p| !p.is_empty()) {
         return Some(PathBuf::from(p));
     }
-    dirs::document_dir().map(|d| d.join("KoperCAD-tests").join("step-samples"))
+    novo_storage::profile::document_dir().map(|d| d.join("KoperCAD-tests").join("step-samples"))
 }
 
 /// Whether a file name is a STEP file.

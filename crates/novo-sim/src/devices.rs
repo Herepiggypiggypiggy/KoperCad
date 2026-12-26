@@ -174,6 +174,11 @@ fn motor_run(
                 result = run;
             }
         }
+        // Two separate windings (the crane's two-speed motor): the second terminal set alone
+        // turns it too.
+        if result == MotorRun::Stopped && name == "motor_3ph_6t_spare" && windings.len() >= 6 {
+            result = three_phase(project, &windings[3..6], &potential, 0);
+        }
         return if fed > 1 { MotorRun::Fault } else { result };
     }
 

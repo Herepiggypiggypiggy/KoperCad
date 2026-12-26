@@ -417,9 +417,11 @@ fn test_ui(
         .default_open(false)
         .show(ui, |ui| {
             for (n, s) in test.steps.iter().enumerate() {
-                ui.label(format!("{}. {s}", n + 1));
+                let text = ui.visuals().text_color();
+                crate::app::dialog_ui::wrapped_line(ui, text, format!("{}. {s}", n + 1));
             }
-            ui.label(format!("Expected: {}", test.expected));
+            let text = ui.visuals().text_color();
+            crate::app::dialog_ui::wrapped_line(ui, text, format!("Expected: {}", test.expected));
             if let Some(pt) = pre {
                 ui.colored_label(pre_color(pt), format!("Pre-test: {}", pt.text()));
             }

@@ -297,7 +297,8 @@ pub(in crate::app) fn result_line(
         Some(text) => {
             let ok = rating.met() == Some(true);
             crate::app::model_labels::badge(ui, crate::app::model_labels::Model::Pfhd);
-            let line = ui.colored_label(
+            let line = crate::app::dialog_ui::wrapped_line(
+                ui,
                 if ok {
                     crate::theme::ui_palette().success
                 } else {
@@ -313,7 +314,8 @@ pub(in crate::app) fn result_line(
                 .push(("safety.achieved", line.rect, "Achieved against required"));
         }
         None => {
-            ui.colored_label(
+            crate::app::dialog_ui::wrapped_line(
+                ui,
                 warn,
                 format!("Required {required}. Not rated until every part has a device and data."),
             );
@@ -728,7 +730,7 @@ pub(in crate::app) fn section(
                 }
                 if let Some(b) = shown {
                     for text in &b.binding {
-                        ui.colored_label(crate::theme::ui_palette().warning, text);
+                        crate::app::dialog_ui::wrapped_line(ui, crate::theme::ui_palette().warning, text);
                     }
                     for text in b.wear_out.iter().cloned().chain(test_text(b)) {
                         ui.weak(text);
@@ -760,10 +762,10 @@ pub(in crate::app) fn section(
         }
     });
     for why in &rating.stop {
-        ui.colored_label(warn, why);
+        crate::app::dialog_ui::wrapped_line(ui, warn, why);
     }
     for (n, why) in rating.limited_by.iter().enumerate() {
-        let line = ui.colored_label(warn, format!("Limited by: {why}"));
+        let line = crate::app::dialog_ui::wrapped_line(ui, warn, format!("Limited by: {why}"));
         if n == 0 {
             state
                 .anchors

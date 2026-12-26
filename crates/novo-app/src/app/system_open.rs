@@ -1,8 +1,9 @@
 //! Handing a folder, a file or a link to the system's own program (file manager, default
 //! browser, editor), per user and without elevation.
 //!
-//! Every program the app starts for the user goes through [`launch`]. In a test run nothing
-//! is started: the request is only recorded, so tests never leave windows behind.
+//! Every program the app starts for the user goes through [`launch`]. In a test run, and when
+//! a test user drives the app (`--control`: scenarios, benchmarks, walk scripts), nothing is
+//! started: the request is only recorded, so tests never leave windows or processes behind.
 //!
 //! Two rules hold for all of them: the helper is waited for on a small thread, so a finished
 //! child is reaped and not left behind as a zombie (Unix), and on Windows the helper is started
@@ -12,7 +13,6 @@
 use std::cell::RefCell;
 use std::path::Path;
 use std::process::Command;
-use std::sync::OnceLock;
 use std::thread::JoinHandle;
 
 /// Starts `command` and waits for it on a thread of its own; the handle ends when the child did.
@@ -23,25 +23,7 @@ pub(crate) fn spawn_reaped(mut command: Command) -> std::io::Result<JoinHandle<(
     }))
 }
 
-/// Whether this process is a `cargo test` binary (unit or integration test): those are built
-/// into a `deps` (newer cargo: `out`) folder with a hash after the name, which the app never is.
-pub(crate) fn in_a_test_run() -> bool {
-    static IN_TEST: OnceLock<bool> = OnceLock::new();
-    *IN_TEST.get_or_init(|| std::env::current_exe().is_ok_and(|exe| is_test_binary(&exe)))
-}
-
-fn is_test_binary(exe: &Path) -> bool {
-    let in_deps = exe
-        .parent()
-        .and_then(Path::file_name)
-        .is_some_and(|d| d == "deps" || d == "out");
-    let hashed = exe
-        .file_stem()
-        .and_then(|s| s.to_str())
-        .and_then(|s| s.rsplit_once('-'))
-        .is_some_and(|(_, h)| h.len() == 16 && h.bytes().all(|b| b.is_ascii_hexdigit()));
-    in_deps && hashed
-}
+pub(crate) use novo_storage::profile::in_a_test_run;
 
 thread_local! {
     static RECORDED: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
@@ -53,14 +35,26 @@ pub(crate) fn take_recorded() -> Vec<String> {
     RECORDED.take()
 }
 
+/// Whether nothing may be started for the user: a `cargo test` binary, or the app running
+/// under a test user (`--control`).
+pub(crate) fn records_only() -> bool {
+    records_only_for(in_a_test_run(), std::env::args())
+}
+
+fn records_only_for(in_test: bool, args: impl Iterator<Item = String>) -> bool {
+    in_test || crate::control::port_in(args).is_some()
+}
+
 /// Starts a program for the user, or only records it in a test run.
 pub(crate) fn launch(command: Command) -> std::io::Result<()> {
-    if in_a_test_run() {
+    if records_only() {
         let mut line = command.get_program().to_string_lossy().into_owned();
         for arg in command.get_args() {
             line.push(' ');
             line.push_str(&arg.to_string_lossy());
         }
+        // In control mode the runner keeps this in `app.log`, beside its screenshots.
+        eprintln!("test run, not started: {line}");
         RECORDED.with_borrow_mut(|r| r.push(line));
         return Ok(());
     }
@@ -147,6 +141,15 @@ mod tests {
     }
 
     #[test]
+    fn a_driven_app_starts_nothing_and_a_users_app_does() {
+        let run = |args: &[&str]| records_only_for(false, args.iter().map(|a| (*a).to_owned()));
+        assert!(run(&["kopercad", "--control"]));
+        assert!(run(&["kopercad", "--control=4000", "plant.kopercad"]));
+        assert!(!run(&["kopercad"]));
+        assert!(!run(&["kopercad", "plant.kopercad", "--safe-graphics"]));
+    }
+
+    #[test]
     fn a_test_run_records_what_it_would_open_and_starts_nothing() {
         assert!(in_a_test_run());
         take_recorded();
@@ -156,14 +159,6 @@ mod tests {
         let recorded = take_recorded();
         assert_eq!(recorded.len(), 3, "{recorded:?}");
         assert!(recorded[0].ends_with("some-folder"), "{recorded:?}");
-        assert!(!is_test_binary(Path::new("/opt/kopercad/kopercad")));
-        assert!(!is_test_binary(Path::new("target/debug/kopercad")));
-        for test in [
-            "target/debug/deps/novo_app-0123456789abcdef",
-            "target/debug/build/novo-app/0123456789abcdef/out/novo_app-0123456789abcdef.exe",
-        ] {
-            assert!(is_test_binary(Path::new(test)), "{test}");
-        }
     }
 
     /// The guard for new code: only this file may name a program that opens things. Anything
