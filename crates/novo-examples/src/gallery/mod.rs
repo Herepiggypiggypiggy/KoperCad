@@ -970,7 +970,14 @@ fn add_safety_function(tx: &mut Tx<'_>) -> ModelResult<()> {
 /// Like [`routes_clean`], for the plate of `cab` only: the other sections of a multi-section
 /// cabinet are planned one after the other.
 pub(crate) fn routes_clean_for(project: &novo_core::Project, cab: StructureId) -> bool {
-    routes_clean_where(project, |id| id == cab, true)
+    routes_clean_where(project, |id| id == cab, true, false)
+}
+
+/// Like `routes_clean_for`, but a duct a few percent over its limit does not count, also when this
+/// is the last section planned: the line-up build puts a section whose duct is still over the exact
+/// limit into the next larger box once every section is placed (68-motor line-up, section +CAB10).
+pub(crate) fn routes_clean_while_planning(project: &novo_core::Project, cab: StructureId) -> bool {
+    routes_clean_where(project, |id| id == cab, true, true)
 }
 
 /// True when a duct of the plate of `cab` carries more than its fill limit (exact, no slack):
@@ -995,7 +1002,7 @@ pub(crate) fn ducts_overfull(project: &novo_core::Project, cab: StructureId) -> 
 }
 
 fn routes_clean_without_way_round(project: &novo_core::Project, cab: StructureId) -> bool {
-    routes_clean_where(project, |id| id == cab, false)
+    routes_clean_where(project, |id| id == cab, false, false)
 }
 
 /// How far past its limit a duct may be while an example is sized. The sections of an example are
@@ -1009,6 +1016,7 @@ fn routes_clean_where(
     project: &novo_core::Project,
     only: impl Fn(StructureId) -> bool,
     way_round: bool,
+    planning: bool,
 ) -> bool {
     use novo_routing::Problem as P;
     let mut rules = novo_routing::WireRules::of(project).routing;
@@ -1033,7 +1041,11 @@ fn routes_clean_where(
                 .any(|d| !off.contains(&d.id.raw()) && !placed.contains(&d.id.raw()))
         }
     });
-    let slack = if unfinished { DUCT_FILL_SLACK } else { 1.0 };
+    let slack = if unfinished || planning {
+        DUCT_FILL_SLACK
+    } else {
+        1.0
+    };
     routed
         .plans
         .iter()
