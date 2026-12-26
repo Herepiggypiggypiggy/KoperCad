@@ -298,6 +298,9 @@ in the documentation.",
                      the table of ISO 13849-1; values can differ from SISTEMA. Check functions that \
                      matter with SISTEMA or the standard.",
                 );
+                if win.view == 0 {
+                    functions::result_line(ui, &project, &mut win.bound);
+                }
                 // The banner follows the route of the selected function.
                 let sil = win
                     .bound
