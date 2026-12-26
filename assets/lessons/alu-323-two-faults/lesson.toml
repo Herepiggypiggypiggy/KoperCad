@@ -173,17 +173,17 @@ id = "release"
 title = "Let go of start"
 title_nl = "Laat start los"
 text = """
-**Goal:** let go of the start button and watch **-K1**. A starter has to keep running after you release it.
+**Goal:** press start once more, let go of it and watch **-K1**. A starter has to keep running after you release it.
 """
 text_nl = """
-**Doel:** laat de startknop los en kijk naar **-K1**. Een starter moet blijven draaien nadat je loslaat.
+**Doel:** druk nog een keer op start, laat los en kijk naar **-K1**. Een starter moet blijven draaien nadat je loslaat.
 """
-how = ["Release the mouse button."]
-how_nl = ["Laat de muisknop los."]
-hints = ["Only let go: the coil shows on its own what the circuit can hold."]
-hints_nl = ["Laat alleen los: de spoel toont zelf wat de schakeling vasthoudt."]
+how = ["In the drawing press the start button symbol -S1 and keep the mouse button down for a moment, then let go."]
+how_nl = ["Houd het symbool van de startknop -S1 even ingedrukt en laat dan los."]
+hints = ["Only press and let go: the coil shows on its own what the circuit can hold."]
+hints_nl = ["Druk en laat los: de spoel toont zelf wat de schakeling vasthoudt."]
 expect = { all = [ { not = { pole_closed = "-S1" } }, { not = { coil_on = "-K1" } } ] }
-manual = "releasing a held button is the end of the press in the step before"
+manual = "the replay cannot press and release: the walk holds -S1 by hand"
 
 [[step]]
 id = "find-again"
