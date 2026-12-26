@@ -611,10 +611,13 @@ fn new_page_then_page_up_and_down() {
     h.hover(100.0, 100.0);
     h.key(Key::PageUp);
     assert_eq!(h.view.take_page_request(), Some(first));
+    // The shell reports the key as its command, so a lesson step hears it.
+    assert_eq!(h.view.take_page_key(), Some("nav.previous_page"));
     h.page = first;
     h.frame(Vec::new());
     h.key(Key::PageUp);
     assert_eq!(h.view.take_page_request(), None);
+    assert_eq!(h.view.take_page_key(), None);
 }
 
 #[test]
@@ -863,6 +866,21 @@ fn a_drag_from_a_pin_connects_without_w() {
     assert!(!h.view.editor.tool_active());
 }
 
+/// PC2-117: the pin hint goes when the pointer leaves the drawing.
+#[test]
+fn the_pin_hint_goes_when_the_pointer_leaves() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let a = pin_at(&h.doc, Point::new(60.0, 60.0), "A2");
+    h.hover(a.x, a.y);
+    assert!(h.view.editor.pin_hovered());
+    h.frame(vec![egui::Event::PointerGone]);
+    assert!(!h.view.editor.pin_hovered());
+}
+
 #[test]
 fn a_press_just_off_a_pin_starts_a_wire_and_does_not_box_select() {
     let mut h = Harness::new();
@@ -876,6 +894,23 @@ fn a_press_just_off_a_pin_starts_a_wire_and_does_not_box_select() {
     // Within the pin target but outside the old, smaller one.
     let off = f64::from(PIN_RADIUS - 1.0) / f64::from(h.view.canvas.viewport.zoom);
     h.drag((a.x - off, a.y), (b.x, b.y));
+    assert_eq!(h.doc.project().wires().count(), 1);
+    assert!(h.view.canvas.selection.is_empty());
+}
+
+/// B7-01, B5-09: a press just off the pin, on no symbol, still starts the wire.
+#[test]
+fn a_press_on_bare_sheet_just_off_a_pin_starts_the_wire() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.click(140.0, 120.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let a = pin_at(&h.doc, Point::new(60.0, 60.0), "A2");
+    let b = pin_at(&h.doc, Point::new(140.0, 120.0), "A1");
+    let off = 13.0 / f64::from(h.view.canvas.viewport.zoom);
+    h.drag((a.x - off, a.y + off / 4.0), (b.x, b.y));
     assert_eq!(h.doc.project().wires().count(), 1);
     assert!(h.view.canvas.selection.is_empty());
 }
@@ -1168,12 +1203,12 @@ fn dragging_a_contact_onto_a_coil_links_it_in_one_step() {
 fn refusal_mark_fades_only_at_the_end_and_never_with_reduced_motion() {
     let ms = Duration::from_millis;
     assert_eq!(refusal_alpha(ms(0), false), 1.0);
-    assert_eq!(refusal_alpha(ms(2000), false), 1.0);
-    let end = refusal_alpha(ms(2425), false);
+    assert_eq!(refusal_alpha(ms(5500), false), 1.0);
+    let end = refusal_alpha(ms(5925), false);
     assert!(end > 0.3 && end < 0.7, "{end}");
-    assert_eq!(refusal_alpha(ms(2500), false), 0.0);
-    assert_eq!(refusal_alpha(ms(2490), true), 1.0);
-    assert_eq!(refusal_alpha(ms(2500), true), 0.0);
+    assert_eq!(refusal_alpha(ms(6000), false), 0.0);
+    assert_eq!(refusal_alpha(ms(5990), true), 1.0);
+    assert_eq!(refusal_alpha(ms(6000), true), 0.0);
 }
 
 #[test]
@@ -1469,6 +1504,25 @@ fn going_back_to_a_page_restores_the_view_it_was_left_at() {
         h.view.canvas.view(),
         (novo_canvas::Vec2::new(50.0, 40.0), 6.0)
     );
+}
+
+#[test]
+fn two_selected_devices_swap_their_tags_in_one_undo_step() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.click(100.0, 60.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let ids: Vec<_> = h.doc.project().symbols().map(|s| s.id).collect();
+    let pair = h.view.editor.swappable_devices(&h.doc, &ids).unwrap();
+    let tag = |h: &Harness, i: usize| h.doc.project().device(pair[i]).unwrap().tag.to_string();
+    let (a, b) = (tag(&h, 0), tag(&h, 1));
+    assert_ne!(a, b);
+    assert!(h.view.editor.swap_tags(&mut h.doc, pair));
+    assert_eq!((tag(&h, 0), tag(&h, 1)), (b.clone(), a.clone()));
+    let _ = h.doc.undo();
+    assert_eq!((tag(&h, 0), tag(&h, 1)), (a, b));
 }
 
 #[test]

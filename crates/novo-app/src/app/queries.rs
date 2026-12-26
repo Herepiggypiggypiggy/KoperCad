@@ -124,6 +124,7 @@ impl NovoApp {
             }
             return;
         }
+        let pages_before = self.page_ids();
         let Some(doc) = self.backend.document_mut() else {
             return;
         };
@@ -150,6 +151,22 @@ impl NovoApp {
             }
         }
         self.fix_current_page();
+        // A page that came back (undo of Delete page) or was made again (redo of a new or
+        // duplicated page) is shown, so the step can be seen (PW-C-006, PW-C-033).
+        if self.workspace() == workspace::Workspace::Schematic {
+            let mut back = self.page_ids();
+            back.retain(|id| !pages_before.contains(id));
+            if let [page] = back[..] {
+                self.show_page(page);
+            }
+        }
+    }
+
+    fn page_ids(&self) -> Vec<PageId> {
+        self.backend
+            .document()
+            .map(|d| d.project().pages_in_order().iter().map(|p| p.id).collect())
+            .unwrap_or_default()
     }
 
     pub fn is_enabled(&self, action: Action) -> bool {

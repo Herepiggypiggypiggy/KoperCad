@@ -43,12 +43,12 @@ pub(in crate::standards) fn phase_sequence(e: &Env<'_>, s: &mut Sink, id: &'stat
         (Some(true), true) => s.fail(
             id,
             e.anchor(),
-            "A wrong phase sequence is stated as a risk but no phase sequence monitor is drawn (`phase_sequence_monitor = true` on the device)".to_owned(),
+            "A wrong phase sequence is stated as a risk but no phase sequence monitor is drawn (add the property “phase sequence monitor” with the value true under Edit > Properties of the selection)".to_owned(),
         ),
         (None, true) => s.unknown(
             id,
             e.anchor(),
-            "State `machine.phase_sequence_risk` (true or false) after the risk assessment, or draw a phase sequence monitor".to_owned(),
+            "After the risk assessment, choose yes or no for “Wrong phase sequence is a risk” in Check > Electrical inputs, or draw a phase sequence monitor".to_owned(),
         ),
     }
 }
@@ -71,7 +71,7 @@ pub(in crate::standards) fn earth_fault(e: &Env<'_>, s: &mut Sink, id: &'static 
         s.fail(
             id,
             e.anchor(),
-            "Earth-fault protection is wanted (`machine.earth_fault_protection`) but no residual-current device is drawn".to_owned(),
+            "Earth-fault protection is wanted (“Earth-fault protection wanted”) but no residual-current device is drawn".to_owned(),
         );
         return;
     }
@@ -95,7 +95,7 @@ pub(in crate::standards) fn earth_fault(e: &Env<'_>, s: &mut Sink, id: &'static 
             None => s.unknown(
                 id,
                 at_symbols(e, d),
-                format!("{tag}: the machine has drives; state `rcd_type` (AC, A, F or B) on the device"),
+                format!("{tag}: the machine has drives; add the property “rcd type” (AC, A, F or B) to the device"),
             ),
         }
     }
@@ -170,7 +170,7 @@ pub(in crate::standards) fn control_insulation(e: &Env<'_>, s: &mut Sink, id: &'
         s.unknown(
             id,
             e.anchor(),
-            "State `machine.control_insulation_method` as a, b, c or d (9.4.3.1): a earthed secondary, b unearthed with insulation monitoring, c earthed centre tap, d no transformer".to_owned(),
+            "Choose “Control circuit insulation fault method” in Check > Electrical inputs: a, b, c or d (9.4.3.1): a earthed secondary, b unearthed with insulation monitoring, c earthed centre tap, d no transformer".to_owned(),
         );
         return;
     };
@@ -211,7 +211,7 @@ pub(in crate::standards) fn control_insulation(e: &Env<'_>, s: &mut Sink, id: &'
                 s.fail(
                     id,
                     e.anchor(),
-                    "Method b) leaves the control circuit unearthed and needs an insulation monitor (`insulation_monitor = true` on the device)".to_owned(),
+                    "Method b) leaves the control circuit unearthed and needs an insulation monitor (add the property “insulation monitor” with the value true under Edit > Properties of the selection)".to_owned(),
                 );
             } else {
                 s.pass_note(id, "Method b): an insulation monitor is drawn".to_owned());
@@ -261,7 +261,7 @@ pub(in crate::standards) fn control_insulation(e: &Env<'_>, s: &mut Sink, id: &'
         other => s.unknown(
             id,
             e.anchor(),
-            format!("`machine.control_insulation_method` is \"{other}\"; use a, b, c or d"),
+            format!("“Control circuit insulation fault method” is \"{other}\"; use a, b, c or d"),
         ),
     }
 }

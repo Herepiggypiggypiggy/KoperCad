@@ -189,3 +189,50 @@ fn shift_on_the_drop_keeps_the_paste_on_the_pointer() {
     drop(&mut d, 240.0, false);
     assert_eq!(d.doc().project().symbols().count(), 3, "the paste is over");
 }
+
+#[test]
+fn a_copy_moves_on_past_a_part_that_is_in_its_way() {
+    let (_dir, mut d) = drive();
+    let coil = d.place("coil", 80.0, 136.0);
+    // A second coil of its own just to the right, where the copy would go.
+    d.place("coil", 112.0, 136.0);
+    select(&mut d, &[coil]);
+    d.app.run_command(&d.ctx.clone(), "edit.duplicate", None);
+    d.frame();
+    let at: Vec<Point> = d
+        .doc()
+        .project()
+        .symbols()
+        .map(|s| s.placement.origin)
+        .collect();
+    assert_eq!(at.len(), 3);
+    for (i, a) in at.iter().enumerate() {
+        for b in &at[i + 1..] {
+            assert!(a.distance(*b) >= 11.9, "two coils on one spot: {at:?}");
+        }
+    }
+}
+
+#[test]
+fn a_command_answers_on_the_bar_while_a_device_is_selected() {
+    for id in [
+        "draw.tidy",
+        "edit.snap_to_grid",
+        "parts.remove_unused",
+        "plc.renumber_io",
+        "proposal.accept",
+        "xref.link",
+        "cable.restore_proposals",
+    ] {
+        let (_dir, mut d) = drive();
+        let a = d.place("mcb3", 80.0, 48.0);
+        select(&mut d, &[a]);
+        let ctx = d.ctx.clone();
+        d.app.run_command(&ctx, id, None);
+        d.frame();
+        let said = d.app.status_message(&ctx).map(|(text, _)| text);
+        let held = d.app.wb.issue_ui.jumped.clone().map(|(text, _)| text);
+        eprintln!("{id}: {said:?}");
+        assert!(said.is_some() && said == held, "{id}: {said:?} {held:?}");
+    }
+}

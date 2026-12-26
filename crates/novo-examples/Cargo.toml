@@ -36,3 +36,6 @@ novo-wiring.workspace = true
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+novo-cables.workspace = true

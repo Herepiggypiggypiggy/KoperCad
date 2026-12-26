@@ -249,6 +249,9 @@ impl Autopilot {
 pub fn plan(project: &Project, tables: &TableSet, jobs: &[WireCutJob]) -> Autopilot {
     let netlist = project.netlist();
     let basis = wire_basis(project, &netlist);
+    // What the wire list says each wire needs: it follows a motor behind a
+    // smaller protective setting, so a proposal never goes below it.
+    let needs = novo_checks::wire_size::size_wires(project, &netlist, tables);
     let unset = unset_wires(project);
     let no_size: BTreeSet<WireId> = unset.no_size.iter().copied().collect();
     let no_colour: BTreeSet<WireId> = unset.no_colour.iter().copied().collect();
@@ -299,7 +302,25 @@ pub fn plan(project: &Project, tables: &TableSet, jobs: &[WireCutJob]) -> Autopi
             continue;
         }
         let length = (job.length_mm > 0.0).then_some(job.length_mm / 1000.0);
-        match size_wire(b, length, is_estimate(&job.basis), tables, supply_v, limit) {
+        let needed = wires
+            .iter()
+            .filter_map(|w| needs.get(*w))
+            .filter_map(|n| n.required_mm2.map(|s| (s, n.design_a)))
+            .max_by(|a, c| a.0.total_cmp(&c.0));
+        let sized = size_wire(b, length, is_estimate(&job.basis), tables, supply_v, limit);
+        let sized = match (sized, needed) {
+            (Ok(mut s), Some((section, amps))) if section > s.section + 1e-9 => {
+                s.section = section;
+                s.reason = format!(
+                    "the run carries or is protected for {} A, which needs {} mm² (the wire list's Needs mm²)",
+                    fmt(amps),
+                    fmt(section)
+                );
+                Ok(s)
+            }
+            (other, _) => other,
+        };
+        match sized {
             Ok(s) => {
                 let (section, reason) = with_minimum(s.section, s.reason, is_control(b), &rules);
                 lines.push(Line::new(project, job, section, is_control(b), true));
@@ -409,10 +430,19 @@ pub fn plan(project: &Project, tables: &TableSet, jobs: &[WireCutJob]) -> Autopi
         });
     }
     let (mut feeds, mut field, mut unplaced, mut surfaced, mut flat) = (0, 0, 0, 0, 0);
+    let mut door = 0;
     let mut need_entry: BTreeSet<novo_core::StructureId> = BTreeSet::new();
     for job in jobs.iter().filter(|j| is_estimate(&j.basis)) {
         let (a, b) = (&job.end_a.designation, &job.end_b.designation);
-        if job.basis == "routed, no depth" {
+        // Through an opening to the door, or with both ends on it: the drawing already has
+        // the way there, only the distance to measure is missing.
+        if job.basis.contains("door")
+            || [job.end_a.pin, job.end_b.pin]
+                .into_iter()
+                .all(|pin| on_other_surface(project, pin))
+        {
+            door += 1;
+        } else if job.basis == "routed, no depth" {
             flat += 1;
         } else if a.ends_with("(feed)") || b.ends_with("(feed)") {
             feeds += 1;
@@ -433,6 +463,11 @@ pub fn plan(project: &Project, tables: &TableSet, jobs: &[WireCutJob]) -> Autopi
         } else {
             unplaced += 1;
         }
+    }
+    if door > 0 {
+        out.left_to_you.push(format!(
+            "{door} wire lengths to the door are estimates. The distance from the plate to the door and the hinge loop are not in them: add them when you cut."
+        ));
     }
     let mut left = |n: usize, what: &str| {
         if n > 0 {
