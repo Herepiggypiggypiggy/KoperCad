@@ -23,6 +23,8 @@ wait 6
 wait 12
 shot 01-place-breaker-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 place-stop
 expect "Place the stop button"
 shot 02-place-stop-card
@@ -39,6 +41,8 @@ wait 6
 wait 12
 shot 02-place-stop-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 place-start
 expect "Place the start button"
 shot 03-place-start-card
@@ -55,6 +59,8 @@ wait 6
 wait 12
 shot 03-place-start-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 place-coil
 expect "Place the coil"
 shot 04-place-coil-card
@@ -71,6 +77,8 @@ wait 6
 wait 12
 shot 04-place-coil-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 supply-n
 expect "Give the coil its return: N"
 shot 05-supply-n-card
@@ -87,6 +95,8 @@ wait 6
 wait 12
 shot 05-supply-n-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 hold-contact
 expect "The contact that holds it"
 shot 06-hold-contact-card
@@ -130,6 +140,8 @@ wait 6
 wait 12
 shot 09-supply-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 live
 expect "Switch it on"
 shot 10-live-card
@@ -138,6 +150,8 @@ wait 6
 wait 12
 shot 10-live-after
 check_layout
+try click_text "Next"
+wait 12
 note step 11 prove
 expect "Press start and let go"
 shot 11-prove-card
@@ -146,13 +160,14 @@ wait 12
 wait 12
 shot 11-prove-after
 check_layout
+try click_text "Next"
+wait 12
 note step 12 done
 expect "The stop and start circuit"
 shot 12-done-card
 wait 12
 shot 12-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

@@ -27,13 +27,14 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 read
 expect "Read the card"
 shot 03-read-card
 wait 12
 shot 03-read-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 4 done
@@ -44,13 +45,14 @@ wait 10
 wait 12
 shot 04-done-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 problem
 expect "Raise a problem instead of working around it"
 shot 05-problem-card
 wait 12
 shot 05-problem-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 6 changed

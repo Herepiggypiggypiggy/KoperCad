@@ -23,13 +23,14 @@ wait 6
 wait 12
 shot 02-open-drawer-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 read-proposals
 expect "Read the proposals"
 shot 03-read-proposals-card
 wait 12
 shot 03-read-proposals-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 4 cable-tool
@@ -40,6 +41,8 @@ wait 6
 wait 12
 shot 04-cable-tool-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 draw-line
 expect "Draw the line across both wires"
 shot 05-draw-line-card
@@ -64,7 +67,6 @@ shot 07-read-cores-card
 wait 12
 shot 07-read-cores-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 8 free-core

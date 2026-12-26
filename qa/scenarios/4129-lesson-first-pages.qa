@@ -27,6 +27,8 @@ wait 10
 wait 12
 shot 02-switch-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 previous
 expect "Go back with a key"
 shot 03-previous-card
@@ -35,13 +37,14 @@ wait 6
 wait 12
 shot 03-previous-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 open-list
 expect "Open the page list"
 shot 04-open-list-card
 wait 12
 shot 04-open-list-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 5 read-tree
@@ -64,6 +67,8 @@ wait 6
 wait 12
 shot 06-new-page-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 rename-page
 expect "Give the page a name"
 shot 07-rename-page-card
@@ -80,6 +85,8 @@ wait 6
 wait 12
 shot 07-rename-page-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 undo
 expect "Take both edits back"
 shot 08-undo-card
@@ -90,13 +97,14 @@ wait 6
 wait 12
 shot 08-undo-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 done
 expect "What you can do now"
 shot 09-done-card
 wait 12
 shot 09-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

@@ -27,13 +27,14 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 required
 expect "Where the required level comes from"
 shot 03-required-card
 wait 12
 shot 03-required-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 4 blocks
@@ -83,7 +84,6 @@ shot 09-done-card
 wait 12
 shot 09-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

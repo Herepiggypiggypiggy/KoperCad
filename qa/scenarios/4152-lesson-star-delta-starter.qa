@@ -51,6 +51,8 @@ wait 8
 wait 12
 shot 05-fault-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 motor-start
 expect "Open the start current simulation"
 shot 06-motor-start-card
@@ -63,13 +65,14 @@ wait 6
 wait 12
 shot 06-motor-start-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 limits
 expect "What this drawing leaves out"
 shot 07-limits-card
 wait 12
 shot 07-limits-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

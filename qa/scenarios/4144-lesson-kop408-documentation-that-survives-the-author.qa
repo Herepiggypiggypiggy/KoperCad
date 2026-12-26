@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-devices-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 note
 expect "Leave a note that says why"
 shot 03-note-card
@@ -39,6 +41,8 @@ wait 6
 wait 12
 shot 03-note-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 issue
 expect "Issue a revision that says what changed"
 shot 04-issue-card
@@ -60,6 +64,8 @@ wait 6
 wait 12
 shot 05-handover-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 honest
 expect "Hand over with the open problems listed"
 shot 06-honest-card
@@ -77,7 +83,6 @@ wait 8
 wait 12
 shot 07-stranger-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 8 done

@@ -51,6 +51,8 @@ wait 6
 wait 12
 shot 04-export-glb-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 open-parts
 expect "Open the Parts window"
 shot 05-open-parts-card
@@ -63,13 +65,14 @@ wait 6
 wait 12
 shot 05-open-parts-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 import-model
 expect "Give a part its 3D model"
 shot 06-import-model-card
 wait 12
 shot 06-import-model-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 7 done

@@ -31,6 +31,8 @@ wait 6
 wait 12
 shot 02-place-breaker-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 place-contactor
 expect "Place the contactor"
 shot 03-place-contactor-card
@@ -47,6 +49,8 @@ wait 6
 wait 12
 shot 03-place-contactor-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 place-motor
 expect "Place the motor"
 shot 04-place-motor-card
@@ -63,6 +67,8 @@ wait 6
 wait 12
 shot 04-place-motor-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 feed-by-name
 expect "Ask for a feed"
 shot 05-feed-by-name-card
@@ -75,6 +81,8 @@ wait 6
 wait 12
 shot 05-feed-by-name-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 row
 expect "Drag a row of three"
 shot 06-row-card
@@ -85,6 +93,8 @@ wait 6
 wait 12
 shot 06-row-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 earth
 expect "Put an earth feed on the motor"
 shot 07-earth-card
@@ -101,6 +111,8 @@ wait 6
 wait 12
 shot 07-earth-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 where-it-goes
 expect "Light up where L1 goes"
 shot 08-where-it-goes-card
@@ -116,7 +128,6 @@ shot 09-done-card
 wait 12
 shot 09-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

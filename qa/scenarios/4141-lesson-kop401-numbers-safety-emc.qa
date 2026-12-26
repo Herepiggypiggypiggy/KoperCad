@@ -19,6 +19,8 @@ wait 6
 wait 12
 shot 01-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 project
 expect "Open the flawed Pump station"
 shot 02-project-card
@@ -27,13 +29,14 @@ wait 10
 wait 12
 shot 02-project-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 numbers
 expect "Work from the load back"
 shot 03-numbers-card
 wait 12
 shot 03-numbers-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 4 calc
@@ -56,13 +59,14 @@ wait 10
 wait 12
 shot 05-f-calc-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 earth
 expect "Protective earth is the finding that matters most"
 shot 06-earth-card
 wait 12
 shot 06-earth-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 7 f-earth
@@ -77,13 +81,14 @@ wait 10
 wait 12
 shot 07-f-earth-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 bond
 expect "A drive must sit on bare metal"
 shot 08-bond-card
 wait 12
 shot 08-bond-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 9 emc
@@ -106,6 +111,8 @@ wait 10
 wait 12
 shot 10-f-emc-after
 check_layout
+try click_text "Next"
+wait 12
 note step 11 grade
 expect "Grade the review"
 shot 11-grade-card
@@ -121,7 +128,6 @@ shot 12-done-card
 wait 12
 shot 12-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

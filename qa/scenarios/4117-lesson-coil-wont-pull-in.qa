@@ -15,6 +15,8 @@ wait 6
 wait 12
 shot 01-live-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 pull-in
 expect "Goal: start pulls the contactor in"
 shot 02-pull-in-card
@@ -25,6 +27,8 @@ wait 12
 wait 12
 shot 02-pull-in-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 stop-first
 expect "Stop the motor again"
 shot 03-stop-first-card
@@ -33,6 +37,8 @@ wait 12
 wait 12
 shot 03-stop-first-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 hold
 expect "It must hold in too"
 shot 04-hold-card
@@ -41,7 +47,6 @@ wait 12
 wait 12
 shot 04-hold-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 5 fixed-reading

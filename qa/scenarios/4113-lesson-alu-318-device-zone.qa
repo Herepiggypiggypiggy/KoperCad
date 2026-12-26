@@ -28,6 +28,8 @@ wait 6
 wait 12
 shot 02-select-motor-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 zone-m1
 expect "Put -M1 in zone 1"
 shot 03-zone-m1-card
@@ -52,7 +54,6 @@ shot 05-marking-warning-card
 wait 12
 shot 05-marking-warning-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 6 marking-text
@@ -70,7 +71,6 @@ shot 07-done-card
 wait 12
 shot 07-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

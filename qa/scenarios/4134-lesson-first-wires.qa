@@ -31,6 +31,8 @@ wait 6
 wait 12
 shot 02-place-breaker-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 place-button
 expect "Place the first push button"
 shot 03-place-button-card
@@ -47,6 +49,8 @@ wait 6
 wait 12
 shot 03-place-button-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 place-second-button
 expect "Place the second push button"
 shot 04-place-second-button-card
@@ -63,6 +67,8 @@ wait 6
 wait 12
 shot 04-place-second-button-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 place-coil
 expect "Place the coil"
 shot 05-place-coil-card
@@ -79,6 +85,8 @@ wait 6
 wait 12
 shot 05-place-coil-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 pin-drag
 expect "Drag from a pin to a pin"
 shot 06-pin-drag-card
@@ -87,6 +95,8 @@ wait 8
 wait 12
 shot 06-pin-drag-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 corners-tool
 expect "Pick the wire tool"
 shot 07-corners-tool-card
@@ -95,6 +105,8 @@ wait 6
 wait 12
 shot 07-corners-tool-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 corners-wire
 expect "Wire the first button to the second in Corners"
 shot 08-corners-wire-card
@@ -107,6 +119,8 @@ wait 8
 wait 12
 shot 08-corners-wire-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 switch-mode
 expect "Switch to Lines"
 shot 09-switch-mode-card
@@ -115,6 +129,8 @@ wait 6
 wait 12
 shot 09-switch-mode-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 lines-wire
 expect "Wire the second button to the coil in Lines"
 shot 10-lines-wire-card
@@ -129,13 +145,14 @@ wait 8
 wait 12
 shot 10-lines-wire-after
 check_layout
+try click_text "Next"
+wait 12
 note step 11 compare
 expect "Which suits your hand?"
 shot 11-compare-card
 wait 12
 shot 11-compare-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

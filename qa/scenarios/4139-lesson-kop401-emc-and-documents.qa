@@ -19,6 +19,8 @@ wait 6
 wait 12
 shot 01-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 project
 expect "Open the flawed Ventilation unit"
 shot 02-project-card
@@ -27,13 +29,14 @@ wait 10
 wait 12
 shot 02-project-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 screen
 expect "A screen works only at both ends"
 shot 03-screen-card
 wait 12
 shot 03-screen-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 4 emc
@@ -56,13 +59,14 @@ wait 10
 wait 12
 shot 05-f-screen-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 docs
 expect "Documents are the part a stranger sees"
 shot 06-docs-card
 wait 12
 shot 06-docs-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 7 bom
@@ -85,6 +89,8 @@ wait 10
 wait 12
 shot 08-f-doc-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 f-rest
 expect "File the thin cable"
 shot 09-f-rest-card
@@ -97,6 +103,8 @@ wait 10
 wait 12
 shot 09-f-rest-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 f-rest2
 expect "File the motor without earth"
 shot 10-f-rest2-card
@@ -109,6 +117,8 @@ wait 10
 wait 12
 shot 10-f-rest2-after
 check_layout
+try click_text "Next"
+wait 12
 note step 11 grade
 expect "Grade the review"
 shot 11-grade-card
@@ -124,7 +134,6 @@ shot 12-done-card
 wait 12
 shot 12-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

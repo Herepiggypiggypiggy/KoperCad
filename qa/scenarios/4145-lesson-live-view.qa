@@ -15,13 +15,14 @@ wait 6
 wait 12
 shot 01-enter-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 card
 expect "Read the card and the badges"
 shot 02-card-card
 wait 12
 shot 02-card-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 3 close-breaker
@@ -32,6 +33,8 @@ wait 8
 wait 12
 shot 03-close-breaker-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 breaker-on
 expect "Switch the motor breaker on again"
 shot 04-breaker-on-card
@@ -40,6 +43,8 @@ wait 8
 wait 12
 shot 04-breaker-on-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 page-down
 expect "Go to the control circuit"
 shot 05-page-down-card
@@ -52,13 +57,14 @@ wait 10
 wait 12
 shot 05-page-down-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 close-control
 expect "Read the control circuit at rest"
 shot 06-close-control-card
 wait 12
 shot 06-close-control-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 7 start
@@ -69,13 +75,14 @@ wait 12
 wait 12
 shot 07-start-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 seal-in
 expect "Let go of start"
 shot 08-seal-in-card
 wait 12
 shot 08-seal-in-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 9 current-paths
@@ -88,6 +95,8 @@ wait 10
 wait 12
 shot 09-current-paths-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 stop
 expect "Press stop"
 shot 10-stop-card
@@ -96,13 +105,14 @@ wait 12
 wait 12
 shot 10-stop-after
 check_layout
+try click_text "Next"
+wait 12
 note step 11 leave
 expect "Leave the live view"
 shot 11-leave-card
 wait 12
 shot 11-leave-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

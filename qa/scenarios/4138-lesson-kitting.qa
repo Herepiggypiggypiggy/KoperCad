@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 tab
 expect "Open the Kitting tab"
 shot 03-tab-card
@@ -35,13 +37,14 @@ wait 10
 wait 12
 shot 03-tab-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 headline
 expect "Read the headline"
 shot 04-headline-card
 wait 12
 shot 04-headline-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 5 pick
@@ -91,7 +94,6 @@ shot 10-done-card
 wait 12
 shot 10-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

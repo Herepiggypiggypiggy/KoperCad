@@ -55,6 +55,8 @@ wait 10
 wait 12
 shot 04-go-page-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 background
 expect "Put a DXF behind the page"
 shot 05-background-card
@@ -70,7 +72,6 @@ shot 06-trace-card
 wait 12
 shot 06-trace-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 7 remove
@@ -88,7 +89,6 @@ shot 08-done-card
 wait 12
 shot 08-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

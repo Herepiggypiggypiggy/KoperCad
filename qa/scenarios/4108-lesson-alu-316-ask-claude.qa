@@ -27,13 +27,14 @@ wait 6
 wait 12
 shot 02-open-window-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 read-state
 expect "Read what the window says before you turn it on"
 shot 03-read-state-card
 wait 12
 shot 03-read-state-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 4 predict-off

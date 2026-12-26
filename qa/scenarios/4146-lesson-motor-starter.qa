@@ -31,6 +31,8 @@ wait 6
 wait 12
 shot 02-breaker-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 contactor
 expect "Place the main contacts"
 shot 03-contactor-card
@@ -47,6 +49,8 @@ wait 6
 wait 12
 shot 03-contactor-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 next-page
 expect "Go to the control circuit"
 shot 04-next-page-card
@@ -55,6 +59,8 @@ wait 6
 wait 12
 shot 04-next-page-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 fuse
 expect "Place the control breaker"
 shot 05-fuse-card
@@ -71,6 +77,8 @@ wait 6
 wait 12
 shot 05-fuse-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 stop
 expect "Place the stop button"
 shot 06-stop-card
@@ -87,6 +95,8 @@ wait 6
 wait 12
 shot 06-stop-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 start
 expect "Place the start button"
 shot 07-start-card
@@ -103,6 +113,8 @@ wait 6
 wait 12
 shot 07-start-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 coil
 expect "Place the coil of the contactor"
 shot 08-coil-card
@@ -147,6 +159,8 @@ wait 6
 wait 12
 shot 12-try-after
 check_layout
+try click_text "Next"
+wait 12
 note step 13 live-off
 expect "Switch it off again"
 shot 13-live-off-card
@@ -155,13 +169,14 @@ wait 6
 wait 12
 shot 13-live-off-after
 check_layout
+try click_text "Next"
+wait 12
 note step 14 done-reading
 expect "The starter works"
 shot 14-done-reading-card
 wait 12
 shot 14-done-reading-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

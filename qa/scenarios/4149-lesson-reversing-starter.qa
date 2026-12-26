@@ -15,6 +15,8 @@ wait 6
 wait 12
 shot 01-live-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 forward
 expect "Forward works"
 shot 02-forward-card
@@ -23,6 +25,8 @@ wait 12
 wait 12
 shot 02-forward-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 stop
 expect "Stop"
 shot 03-stop-card
@@ -31,6 +35,8 @@ wait 12
 wait 12
 shot 03-stop-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 reverse
 expect "Goal: reverse must pull in"
 shot 04-reverse-card
@@ -45,6 +51,8 @@ wait 12
 wait 12
 shot 04-reverse-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 predict
 expect "Predict: forward while reverse runs"
 shot 05-predict-card
@@ -53,7 +61,6 @@ wait 8
 wait 12
 shot 05-predict-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 6 see-interlock
@@ -66,13 +73,14 @@ wait 12
 wait 12
 shot 06-see-interlock-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 power
 expect "Why two phases are swapped"
 shot 07-power-card
 wait 12
 shot 07-power-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 8 own

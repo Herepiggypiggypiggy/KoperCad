@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 project
 expect "Open the flawed Motor starter"
 shot 03-project-card
@@ -35,13 +37,14 @@ wait 10
 wait 12
 shot 03-project-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 problems
 expect "Let the checks go first"
 shot 04-problems-card
 wait 12
 shot 04-problems-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 5 first
@@ -56,6 +59,8 @@ wait 10
 wait 12
 shot 05-first-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 grade1
 expect "Grade your first finding"
 shot 06-grade1-card
@@ -71,7 +76,6 @@ shot 07-order-card
 wait 12
 shot 07-order-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 8 sweep
@@ -86,6 +90,8 @@ wait 10
 wait 12
 shot 08-sweep-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 sweep2
 expect "File one more"
 shot 09-sweep2-card
@@ -98,6 +104,8 @@ wait 10
 wait 12
 shot 09-sweep2-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 grade2
 expect "Grade the sweep"
 shot 10-grade2-card
@@ -113,7 +121,6 @@ shot 11-false-card
 wait 12
 shot 11-false-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 12 done

@@ -19,6 +19,8 @@ wait 6
 wait 12
 shot 01-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 project
 expect "Open the flawed Conveyor line"
 shot 02-project-card
@@ -27,13 +29,14 @@ wait 10
 wait 12
 shot 02-project-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 names
 expect "The letter tells the kind"
 shot 03-names-card
 wait 12
 shot 03-names-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 4 f-name
@@ -48,13 +51,14 @@ wait 10
 wait 12
 shot 04-f-name-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 layout
 expect "A drawn device must have a place"
 shot 05-layout-card
 wait 12
 shot 05-layout-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 6 cabinet
@@ -77,13 +81,14 @@ wait 10
 wait 12
 shot 07-f-layout-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 heat
 expect "Heat is a sum"
 shot 08-heat-card
 wait 12
 shot 08-heat-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 9 heatview
@@ -106,6 +111,8 @@ wait 10
 wait 12
 shot 10-f-heat-after
 check_layout
+try click_text "Next"
+wait 12
 note step 11 grade
 expect "Grade the review"
 shot 11-grade-card
@@ -121,7 +128,6 @@ shot 12-done-card
 wait 12
 shot 12-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

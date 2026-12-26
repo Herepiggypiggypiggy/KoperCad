@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-name-breaker-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 drop-breaker
 expect "Drop it near the top"
 shot 03-drop-breaker-card
@@ -37,6 +39,8 @@ wait 6
 wait 12
 shot 03-drop-breaker-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 name-button
 expect "Place the start button under it"
 shot 04-name-button-card
@@ -53,6 +57,8 @@ wait 6
 wait 12
 shot 04-name-button-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 name-coil
 expect "Place the relay coil under the button"
 shot 05-name-coil-card
@@ -69,13 +75,14 @@ wait 6
 wait 12
 shot 05-name-coil-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 open-panel
 expect "Browse the library when you do not know the name"
 shot 06-open-panel-card
 wait 12
 shot 06-open-panel-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 7 hold-wheel
@@ -102,6 +109,8 @@ wait 6
 wait 12
 shot 08-spare-button-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 undo-spare
 expect "Take it back with undo"
 shot 09-undo-spare-card
@@ -110,13 +119,14 @@ wait 6
 wait 12
 shot 09-undo-spare-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 done
 expect "What you can do now"
 shot 10-done-card
 wait 12
 shot 10-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished
