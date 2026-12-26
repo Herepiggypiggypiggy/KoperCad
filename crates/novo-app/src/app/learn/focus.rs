@@ -7,6 +7,7 @@ use novo_learn::{Check, Step};
 const DEFECTS: &str = "defects_card";
 const LIVE: &str = "live_card";
 const PLC: &str = "window:PLC program";
+pub(in crate::app) const OPTIONS: &str = "window:Project options and variants";
 /// The Heat panel (`cabinet_heat_panel` in the Cabinet, `view3d_heat_panel` in 3D): the stack
 /// matches either.
 pub(in crate::app) const HEAT: &str = "heat_panel";
@@ -18,6 +19,8 @@ fn pane_of_anchor(id: &str) -> Option<&'static str> {
         Some(LIVE)
     } else if id.starts_with("plc.") {
         Some(PLC)
+    } else if id.starts_with("options.") || id.starts_with("variants.") {
+        Some(OPTIONS)
     } else if id.starts_with("heat.") {
         Some(HEAT)
     } else {

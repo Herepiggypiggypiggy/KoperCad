@@ -28,6 +28,8 @@ use novo_sim::timing::format_time;
 
 use super::{Level, NovoApp};
 
+mod from_drawing;
+
 /// Which band of the curves the run uses.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum BandChoice {
@@ -682,11 +684,11 @@ pub(crate) struct AddFault {
     at_s: f64,
 }
 
-/// Adds a fault to the study file at `path` (made if missing). Returns the
-/// new fault's id.
+/// Adds a fault to the study file at `path` (made from `first` if missing).
+/// Returns the new fault's id.
 pub(super) fn store_fault(
     path: &std::path::Path,
-    name: &str,
+    first: impl FnOnce() -> Study,
     target: &str,
     what: FaultWhat,
     fault_ohm: f64,
@@ -696,7 +698,7 @@ pub(super) fn store_fault(
         let text = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
         Study::from_json(&text)?
     } else {
-        Study::empty(name)
+        first()
     };
     let id = study.add_fault(target, what, fault_ohm, at_s)?;
     super::pdf::write_replacing(path, study.to_json().as_bytes()).map_err(|e| e.to_string())?;
@@ -816,13 +818,28 @@ impl NovoApp {
             .and_then(|n| n.strip_suffix(".faults.json"))
             .unwrap_or("Project")
             .to_owned();
-        match store_fault(&path, &name, target, what, fault_ohm, at_s) {
+        let drawn = (!path.exists())
+            .then(|| self.backend.document())
+            .flatten()
+            .and_then(|doc| {
+                let project = doc.project();
+                from_drawing::study_from_project(project, &project.netlist(), &name)
+            });
+        let (drawn, notes) = drawn.map_or((None, Vec::new()), |(s, n)| (Some(s), n));
+        let first = || drawn.unwrap_or_else(|| Study::empty(&name));
+        match store_fault(&path, first, target, what, fault_ohm, at_s) {
             Ok(id) => {
                 self.job_ok("faults.store");
                 self.message(
                     Level::Info,
                     format!("Added fault {id} at {target} (Simulate > Fault scenarios)"),
                 );
+                if !notes.is_empty() {
+                    self.message(
+                        Level::Info,
+                        format!("Study built from the drawing; {}", notes.join("; ")),
+                    );
+                }
                 self.wb.sim_windows.faults = None;
                 self.open_faults(Some(&id));
             }

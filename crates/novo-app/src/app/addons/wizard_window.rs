@@ -27,6 +27,8 @@ pub(in crate::app) struct WizardWindow {
     pub(super) flow: Flow,
     /// Set after a press of Next or Create that found problems: the page names them.
     pub(super) tried: bool,
+    /// Tells this opening of the wizard from the last one, so its page starts at the top.
+    serial: u64,
     /// Why the last Create was refused; cleared by the next edit.
     pub(super) refused: Option<String>,
     /// What the form changed by itself after the last edit (a choice that no longer fits).
@@ -62,6 +64,10 @@ impl WizardWindow {
             wizard,
             flow: Flow::new(),
             tried: false,
+            serial: {
+                static OPENED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+                OPENED.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+            },
             refused: None,
             notes: Vec::new(),
             parts,
@@ -367,6 +373,19 @@ fn draw_body(
             ui.add_space(8.0);
             if let Some(why) = &window.refused {
                 ui.label(egui::RichText::new(why).color(pal.error));
+            } else if window.tried
+                && let Place::Page(i) = place
+                && let Some(page) = pages.get(i)
+                && let problems = window.page_problems(page)
+                && let Some(first) = problems.first()
+            {
+                // Beside the button, so a mark that is scrolled out of sight is not the only
+                // answer to a press (PW-B-012).
+                let more = match problems.len() - 1 {
+                    0 => String::new(),
+                    n => format!(" (and {n} more)"),
+                };
+                ui.label(egui::RichText::new(format!("{}{more}", first.why)).color(pal.error));
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if on_review || !stepped {
@@ -453,6 +472,7 @@ fn field_page(ctx: &egui::Context, ui: &mut egui::Ui, window: &mut WizardWindow,
     };
     let notes = window.notes.clone();
     egui::ScrollArea::vertical()
+        .id_salt(("wizard_page", window.serial, &page.title))
         .auto_shrink([false, false])
         .show(ui, |ui| {
             for note in &notes {
