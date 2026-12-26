@@ -62,11 +62,15 @@ pub(crate) const SIGNALS: &[&str] = &[
     "cabinet_spacing_warned",
     "cabinet_table_closed",
     "cabinet_unplaced",
+    "cable_picked",
+    "cog_assigned",
     "cog_imported",
     "cogs_examples_added",
     "commissioning_failed",
     "device_rename_started",
     "dol_starter_placed",
+    "finding_opened",
+    "labels_exported_csv",
     "live_button_let_go",
     "live_reset",
     "live_why_asked",
@@ -76,6 +80,8 @@ pub(crate) const SIGNALS: &[&str] = &[
     "option_tied",
     "outline_rename_started",
     "outline_renamed",
+    "parts_duplicate_picked",
+    "parts_price_gap_shown",
     "place_opened",
     "plc_program_run",
     "plc_program_typed",
@@ -121,6 +127,8 @@ pub(crate) const ANCHORS: &[&str] = &[
     "assembly.heat.keep",
     "autopilot.accept_all",
     "autopilot.window",
+    "bench.kitting_shopping",
+    "bench.kitting_stock",
     "bench.tab.cut",
     "bench.tab.ferrules",
     "bench.tab.kitting",
@@ -177,6 +185,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "cogs.add_examples",
     "cogs.allow",
     "cogs.import",
+    "cogs.list",
     "commissioning.fail",
     "commissioning.field_export",
     "commissioning.field_import",
@@ -329,7 +338,9 @@ pub(crate) const ANCHORS: &[&str] = &[
     "pages.form",
     "palette.button",
     "palette.field",
+    "parts.duplicate_first",
     "parts.quality_chips",
+    "parts.quality_price",
     "parts.tab_duplicates",
     "parts.tab_parts",
     "parts.tab_quality",
@@ -1456,6 +1467,11 @@ impl NovoApp {
             live: self.wb.live.on,
             zoom: 1.0,
             predicted: self.learn_predicted().is_some(),
+            predicted_right: self.learn_predicted().is_some_and(|choice| {
+                let step = self.learn.run.as_ref().and_then(|r| r.step());
+                step.and_then(|s| s.predict.as_ref())
+                    .is_some_and(|p| p.answer == choice)
+            }),
             ..Facts::default()
         };
         // In the Reports workspace the page on screen is the one written from the shown report,
@@ -1514,6 +1530,16 @@ impl NovoApp {
         }
         if self.workspace() == Workspace::Cabinet && self.cabinet.emc.on {
             facts.showing.insert("cabinet.emc".into());
+            let layers = &self.cabinet.emc.layers;
+            for (on, id) in [
+                (layers.halos, "emc.plate.keepclear"),
+                (layers.spots, "emc.plate.hotspots"),
+                (layers.shields, "emc.plate.shields"),
+            ] {
+                if on {
+                    facts.showing.insert(id.into());
+                }
+            }
         }
         facts.enclosure_depth = self.learn_enclosure_depth(project);
         facts.faults = self.wb.live.defects.fault_names();
