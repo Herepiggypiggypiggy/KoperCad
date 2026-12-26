@@ -116,3 +116,50 @@ fn a_rated_current_outside_the_parts_range_is_flagged() {
     .unwrap();
     assert!(found(&doc).is_empty());
 }
+
+/// Kit walk PW-B-159: a 1-pole breaker put on a 3-pole one went unflagged.
+#[test]
+fn a_breaker_part_with_fewer_poles_than_drawn_is_flagged() {
+    let mut doc = Document::default();
+    let gate = motor_starter(&mut doc).unwrap();
+    let (q9, _) = doc
+        .transact("Add", |tx| {
+            let id = tx.add_device(DeviceTag::parse("-Q9").unwrap(), "")?;
+            tx.place_symbol(
+                gate.main_page,
+                "iec/protection/motor_protection_breaker",
+                Placement::at(Point::new(300.0, 40.0)),
+                vec![Pin::new("1", 0.0, 0.0)],
+                SymbolRole::Device {
+                    device: id,
+                    main: true,
+                },
+            )?;
+            Ok(id)
+        })
+        .unwrap();
+    let found = |doc: &Document| {
+        check(doc.project())
+            .iter()
+            .filter(|p| p.kind == ProblemKind::PartRating)
+            .map(|p| p.message.clone())
+            .collect::<Vec<_>>()
+    };
+    let give = |doc: &mut Document, order: &str, poles: i64| {
+        let mut part = CatalogPart::new("Acme", order);
+        part.letter_codes = vec!["Q".into()];
+        part.data.insert("poles".into(), Value::Int(poles));
+        doc.execute(assign_part(doc.project(), &[q9], &part, AssignMode::Replace).unwrap())
+            .unwrap();
+    };
+    give(&mut doc, "ONE", 1);
+    assert_eq!(
+        found(&doc),
+        ["-Q9 has Acme ONE, does not fit: the part has 1 pole, the breaker is drawn with 3"]
+    );
+    give(&mut doc, "THREE", 3);
+    assert!(found(&doc).is_empty());
+    // A spare pole is no fault.
+    give(&mut doc, "FOUR", 4);
+    assert!(found(&doc).is_empty());
+}

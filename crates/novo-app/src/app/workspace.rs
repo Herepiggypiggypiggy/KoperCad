@@ -529,6 +529,22 @@ mod tests {
         assert!(d.app.wb.modes.commissioning.is_none());
     }
 
+    /// PC2-175: Shift+L did nothing in Commissioning; it opens the schematic with Live on.
+    #[test]
+    fn shift_l_in_commissioning_shows_live_on_the_schematic() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::NewProject);
+        d.frame();
+        d.app.switch_workspace(Workspace::Commissioning);
+        d.frame();
+        d.key(egui::Key::L, egui::Modifiers::SHIFT);
+        d.frame();
+        assert_eq!(d.app.workspace(), Workspace::Schematic);
+        assert!(d.app.wb.live.on);
+    }
+
     #[test]
     fn commissioning_survives_jumps_a_new_project_and_stays_locked() {
         let dir = tempfile::tempdir().unwrap();
