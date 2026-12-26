@@ -624,9 +624,12 @@ fn best_move(
         {
             continue;
         }
-        // Slides along the rail.
+        // Slides along the rail. Breakers and motor protectors (-Q) are read as one run in the
+        // order of their numbers, so none of them is slid away from the others (PW-A-087).
+        let in_run = specs.iter().any(|s| s.id == id && s.kind == "Q")
+            && specs.iter().filter(|s| s.kind == "Q").count() > 1;
         let pad = tw.pad.get(&id).copied().unwrap_or(0.0);
-        for step in SLIDES {
+        for step in SLIDES.into_iter().filter(|_| !in_run) {
             let mut next = tw.clone();
             next.pad.insert(id, pad + step);
             consider(next, vec![id]);
