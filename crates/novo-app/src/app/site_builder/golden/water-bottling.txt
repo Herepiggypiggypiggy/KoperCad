@@ -13,26 +13,26 @@ machine -P2 Water PLC core.plc in CR
 machine -P3 Line PLC core.plc in CR
 machine -ES1 E-stop core.e-stop in CR
 finding SAF-08 Info Plant emergency stop: no target PL or SIL recorded (take it from the risk assessment)
-finding SB-01 Warning Case packer: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
-finding SB-01 Warning Filler: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
-finding SB-01 Warning Filling MCC: Its generator generate.mcc_lineup exists, but the Factory builder does not run it yet: Generate makes a placeholder page for this machine.
-finding SB-01 Warning Labeller: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
-finding SB-01 Warning Palletiser: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
-finding SB-01 Warning Water MCC: Its generator generate.mcc_lineup exists, but the Factory builder does not run it yet: Generate makes a placeholder page for this machine.
-finding SITE-04 Info Case packer is a placeholder for conveyor-kit (not installed)
-finding SITE-04 Info Conveyor is a placeholder for conveyor-kit (not installed)
-finding SITE-04 Info E-stop is a placeholder for core (not installed)
-finding SITE-04 Info Filler is a placeholder for conveyor-kit (not installed)
-finding SITE-04 Info Filling MCC is a placeholder for mcc-kit (not installed)
-finding SITE-04 Info Intake pumps is a placeholder for process-pumping (not installed)
-finding SITE-04 Info Labeller is a placeholder for conveyor-kit (not installed)
-finding SITE-04 Info Line PLC is a placeholder for core (not installed)
-finding SITE-04 Info Main board is a placeholder for core (not installed)
-finding SITE-04 Info Palletiser is a placeholder for conveyor-kit (not installed)
-finding SITE-04 Info Water MCC is a placeholder for mcc-kit (not installed)
-finding SITE-04 Info Water PLC is a placeholder for core (not installed)
-finding SITE-04 Info Water treatment is a placeholder for process-pumping (not installed)
-finding SITE-08 Info Main board.supply takes its supply from the site's mains
+finding SB-01 Warning Case packer: No schematics are drawn for this machine yet: Generate makes only a summary page for it.
+finding SB-01 Warning Filler: No schematics are drawn for this machine yet: Generate makes only a summary page for it.
+finding SB-01 Warning Filling MCC: No schematics are drawn for this machine yet: Generate makes only a summary page for it.
+finding SB-01 Warning Labeller: No schematics are drawn for this machine yet: Generate makes only a summary page for it.
+finding SB-01 Warning Palletiser: No schematics are drawn for this machine yet: Generate makes only a summary page for it.
+finding SB-01 Warning Water MCC: No schematics are drawn for this machine yet: Generate makes only a summary page for it.
+finding SITE-04 Info Case packer is a stand-in until the conveyor-kit add-on is installed
+finding SITE-04 Info Conveyor is a stand-in until the conveyor-kit add-on is installed
+finding SITE-04 Info E-stop is a simple stand-in machine, not a maker's product
+finding SITE-04 Info Filler is a stand-in until the conveyor-kit add-on is installed
+finding SITE-04 Info Filling MCC is a stand-in until the mcc-kit add-on is installed
+finding SITE-04 Info Intake pumps is a stand-in until the process-pumping add-on is installed
+finding SITE-04 Info Labeller is a stand-in until the conveyor-kit add-on is installed
+finding SITE-04 Info Line PLC is a simple stand-in machine, not a maker's product
+finding SITE-04 Info Main board is a simple stand-in machine, not a maker's product
+finding SITE-04 Info Palletiser is a stand-in until the conveyor-kit add-on is installed
+finding SITE-04 Info Water MCC is a stand-in until the mcc-kit add-on is installed
+finding SITE-04 Info Water PLC is a simple stand-in machine, not a maker's product
+finding SITE-04 Info Water treatment is a stand-in until the process-pumping add-on is installed
+finding SITE-08 Info Main board: Incoming supply takes its supply from the site's mains
 finding SPLAN-11 Info The supply voltage, frequency, short-circuit current are typical or estimated values, not entered; results that use them are estimates
 link Power Filling MCC.feeder_dol -> Conveyor.supply
 link Power Filling MCC.feeder_drive -> Filler.supply
