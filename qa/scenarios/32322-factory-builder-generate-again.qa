@@ -34,7 +34,7 @@ wait 10
 expect "4 motor feeders"
 expect "drawn again"
 shot preview-again
-click_text "Generate the project"
+click_text "Add to this project"
 wait 90
 expect "Generated:"
 shot generated-again
