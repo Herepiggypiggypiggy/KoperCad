@@ -4,7 +4,7 @@
 @env KOPERCAD_MENU_NAMES=1
 open_starter_example
 wait 40
-click_text Reports
+click_text Reports #2
 wait 40
 click_text "Weight and lifting"
 wait 40
