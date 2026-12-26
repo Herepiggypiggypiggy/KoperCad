@@ -418,6 +418,7 @@ unknown and is never guessed; results that need it say so.",
             });
         }
         if to_calc {
+            self.learn_command("check.calculations");
             self.toggle_calculations();
         }
         if open {

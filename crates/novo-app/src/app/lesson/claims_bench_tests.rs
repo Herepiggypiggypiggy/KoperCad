@@ -73,7 +73,7 @@ fn the_work_cards_say_what_the_work_cards_lesson_quotes() {
         // Wire cards and cut strips.
         "Wires Control",
         "Per end",
-        "NOT A STEP",
+        "EXTRA CARD",
         "cut strip",
         "Wires outside the plate",
         "Duct fitted",

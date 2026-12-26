@@ -62,6 +62,16 @@ options_nl = [
 answer = 1
 why = "The benchmark checks the flow core on a simple box. A cabinet result adds the heat passing through the walls, the solids, the ducts and the openings, and those are not covered by that case. A benchmark proves a part, not your cabinet. It also says nothing about speed."
 why_nl = "De benchmark toetst de stromingskern op een eenvoudige box. Een kastresultaat voegt de wandfilms, de vaste delen, de kanalen en de openingen toe, en die vallen niet onder dat geval. Een benchmark bewijst een deel, niet jouw kast."
+wrong = [
+  "A benchmark on a box says nothing about films, ducts and vents, so its 1 percent does not carry over to your cabinet.",
+  "",
+  "A benchmark does check whether the answer is right, on its own case. It is not a speed test.",
+]
+wrong_nl = [
+  "Een benchmark op een box zegt niets over wandfilms, kanalen en openingen, dus zijn 1 procent geldt niet voor jouw kast.",
+  "",
+  "Een benchmark toetst juist of het antwoord klopt, op zijn eigen geval. Het is geen snelheidstest.",
+]
 
 [[step]]
 id = "proof"

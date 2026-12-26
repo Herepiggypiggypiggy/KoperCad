@@ -1,5 +1,6 @@
 @title Next lesson after Open finished: no stale Back to my work, no Save question
 @area Learn
+@auto_next
 # L3-09 and L3-10 of the lesson walk: opening the finished version and then starting a lesson again.
 key ctrl+k
 wait 4
