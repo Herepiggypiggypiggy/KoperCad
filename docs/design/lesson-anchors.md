@@ -409,9 +409,15 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `proposal_accept`
 - `proposal_next`
 - `renumber_project_shown`
+- `report_saved`
+- `report_saved_grouped`
 - `safety_wear_50`
 - `standards_chosen`
 - `supply_current_set`
+- `template_column_removed`
+- `template_duplicated`
+- `template_exported`
+- `template_saved_in_project`
 - `terminals_bridged`
 - `waiver_restored`
 - `walkthrough_recording`
