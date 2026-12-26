@@ -73,3 +73,7 @@ Info check.same_short_tag: -X4 is used under =CRN+CAB1, =CRN+CAB2: separate devi
 Info check.same_short_tag: -Y11 is used under =CRN+FLD1, =CRN+FLD2: separate devices
 Info check.unplaced_device: =CRN+FLD1-B2 is not placed on a mounting plate
 Info check.unplaced_device: =CRN+FLD2-B2 is not placed on a mounting plate
+Warning check.motor_starter: =CRN+CAB1-U21: the overload relay sets from 4.5 to 6.3 A, which cannot be set to the motor's 6.77 A (estimate: the drive is taken to draw what a motor of its power draws) (planning value)
+Warning check.motor_starter: =CRN+CAB1-U22: the overload relay sets from 4.5 to 6.3 A, which cannot be set to the motor's 6.77 A (estimate: the drive is taken to draw what a motor of its power draws) (planning value)
+Warning check.motor_starter: =CRN+CAB2-U21: the overload relay sets from 4.5 to 6.3 A, which cannot be set to the motor's 6.77 A (estimate: the drive is taken to draw what a motor of its power draws) (planning value)
+Warning check.motor_starter: =CRN+CAB2-U22: the overload relay sets from 4.5 to 6.3 A, which cannot be set to the motor's 6.77 A (estimate: the drive is taken to draw what a motor of its power draws) (planning value)
