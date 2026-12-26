@@ -331,3 +331,50 @@ fn the_wizard_lists_the_steel_stock_sizes() {
         assert!(stock.contains(&format!("Steel {o}")), "{o}");
     }
 }
+
+/// The control supplies of the default crane sit behind distribution blocks: the live view must
+/// show them with the main switch on and not with it off. Only the main switch is operated.
+#[test]
+fn the_control_supplies_of_the_default_crane_follow_the_main_switch() {
+    let run = generate(answers(Vec::new())).unwrap();
+    let spec = run.texts.parse().unwrap();
+    let mut base = novo_core::Project::new("x");
+    base.transact("n", |tx| tx.add_page("1")).unwrap();
+    let mut doc = novo_core::Document::new(base);
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let p = doc.project().clone();
+    let netlist = p.netlist();
+    let main: Vec<_> = p
+        .symbols()
+        .filter(|s| s.symbol.0.contains("/switches/main_switch"))
+        .map(|s| s.id)
+        .collect();
+    assert!(!main.is_empty());
+    for on in [true, false] {
+        let mut poles = novo_sim::rest_state(&p);
+        for &s in &main {
+            poles.set_all(&p, s, on);
+        }
+        let settled = novo_sim::settle(
+            &p,
+            &netlist,
+            &poles,
+            &Default::default(),
+            &Default::default(),
+        );
+        for name in ["CC", "CE"] {
+            let live = netlist.nets().iter().any(|n| {
+                !matches!(settled.solution.net(n.id), novo_sim::Live::Dead)
+                    && n.defined
+                        .iter()
+                        .any(|&d| p.potential(d).is_some_and(|x| x.name == name))
+            });
+            assert_eq!(
+                live,
+                on,
+                "{name} with the main switch {}",
+                if on { "on" } else { "off" }
+            );
+        }
+    }
+}
