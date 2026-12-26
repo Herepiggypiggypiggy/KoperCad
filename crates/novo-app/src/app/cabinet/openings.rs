@@ -135,7 +135,10 @@ mod tests {
         let size = egui::vec2(60.0, 12.0);
         let duct = egui::Rect::from_min_max(egui::pos2(0.0, 60.0), egui::pos2(400.0, 99.0));
         assert_eq!(label_spot(ring, size, &[]), Some(egui::pos2(95.0, 86.0)));
-        assert_eq!(label_spot(ring, size, &[duct]), Some(egui::pos2(95.0, 152.0)));
+        assert_eq!(
+            label_spot(ring, size, &[duct]),
+            Some(egui::pos2(95.0, 152.0))
+        );
         let all = egui::Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(400.0, 400.0));
         assert_eq!(label_spot(ring, size, &[all]), None);
     }
