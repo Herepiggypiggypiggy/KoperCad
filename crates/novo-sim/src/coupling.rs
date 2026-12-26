@@ -183,7 +183,11 @@ pub fn is_coil(symbol: &SymbolInstance) -> bool {
     symbol.device().is_some()
         && symbol.pass_through.is_empty()
         && symbol.pins.len() >= 2
-        && symbol.symbol.0.contains("coil")
+        && (symbol.symbol.0.contains("coil")
+            // The crane's monitoring relays are drawn as module boxes with their winding
+            // on A1-A2: energised means healthy.
+            || symbol.symbol.0.ends_with("/modules/ptc_relay")
+            || symbol.symbol.0.ends_with("/modules/load_cell_relay"))
         // A transformer drawn as coils is no relay: it never "pulls in".
         && !symbol.symbol.0.contains("/transformers/")
 }
@@ -218,6 +222,8 @@ fn rest_of(symbol: &SymbolInstance) -> Option<(Rest, Delay)> {
         || name.ends_with("_nc")
         || name == "emergency_stop"
         || name.starts_with("emergency_stop_")
+        // The crane's limit switch module: its two drawn break contacts.
+        || name == "limit_switch_2c"
     {
         Rest::Closed
     } else {
