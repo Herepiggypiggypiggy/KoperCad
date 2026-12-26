@@ -332,49 +332,59 @@ fn the_wizard_lists_the_steel_stock_sizes() {
     }
 }
 
-/// The control supplies of the default crane sit behind distribution blocks: the live view must
-/// show them with the main switch on and not with it off. Only the main switch is operated.
+/// The control supplies of a configured crane sit behind distribution blocks: the live view must
+/// show them with the main switch on and not with it off. The safety relay has no behaviour of its
+/// own yet (#4266), so its release contacts are closed by hand before `CO` is read.
 #[test]
-fn the_control_supplies_of_the_default_crane_follow_the_main_switch() {
-    let run = generate(answers(Vec::new())).unwrap();
-    let spec = run.texts.parse().unwrap();
-    let mut base = novo_core::Project::new("x");
-    base.transact("n", |tx| tx.add_page("1")).unwrap();
-    let mut doc = novo_core::Document::new(base);
-    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
-    let p = doc.project().clone();
-    let netlist = p.netlist();
-    let main: Vec<_> = p
-        .symbols()
-        .filter(|s| s.symbol.0.contains("/switches/main_switch"))
-        .map(|s| s.id)
-        .collect();
-    assert!(!main.is_empty());
-    for on in [true, false] {
-        let mut poles = novo_sim::rest_state(&p);
-        for &s in &main {
-            poles.set_all(&p, s, on);
-        }
-        let settled = novo_sim::settle(
-            &p,
-            &netlist,
-            &poles,
-            &Default::default(),
-            &Default::default(),
-        );
-        for name in ["CC", "CE"] {
-            let live = netlist.nets().iter().any(|n| {
-                !matches!(settled.solution.net(n.id), novo_sim::Live::Dead)
-                    && n.defined
-                        .iter()
-                        .any(|&d| p.potential(d).is_some_and(|x| x.name == name))
-            });
-            assert_eq!(
-                live,
-                on,
-                "{name} with the main switch {}",
-                if on { "on" } else { "off" }
+fn the_control_supplies_of_configured_cranes_follow_the_main_switch() {
+    for kind in ["single", "two_cranes", "tandem", "slewing", "safety_plc"] {
+        let run = generate(with(&[("crane.kind", json!(kind))]))
+            .unwrap_or_else(|e| panic!("{kind}: {e}"));
+        let spec = run.texts.parse().unwrap();
+        let mut base = novo_core::Project::new("x");
+        base.transact("n", |tx| tx.add_page("1")).unwrap();
+        let mut doc = novo_core::Document::new(base);
+        novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+        let p = doc.project().clone();
+        let netlist = p.netlist();
+        let of = |key: &'static str| {
+            p.symbols()
+                .filter(move |s| s.symbol.0.contains(key))
+                .map(|s| s.id)
+        };
+        assert!(of("/switches/main_switch").next().is_some(), "{kind}");
+        for on in [true, false] {
+            let mut poles = novo_sim::rest_state(&p);
+            for s in of("/switches/main_switch") {
+                poles.set_all(&p, s, on);
+            }
+            for s in of("/modules/safety_relay") {
+                poles.set_all(&p, s, true);
+            }
+            let settled = novo_sim::settle(
+                &p,
+                &netlist,
+                &poles,
+                &Default::default(),
+                &Default::default(),
             );
+            for name in ["CC", "CE", "CO"] {
+                let nets: Vec<_> = netlist
+                    .nets()
+                    .iter()
+                    .filter(|n| {
+                        n.defined
+                            .iter()
+                            .any(|&d| p.potential(d).is_some_and(|x| x.name == name))
+                    })
+                    .collect();
+                assert!(!nets.is_empty(), "{kind}: the drawing names {name}");
+                let live = nets
+                    .iter()
+                    .filter(|n| !matches!(settled.solution.net(n.id), novo_sim::Live::Dead))
+                    .count();
+                assert_eq!(live > 0, on, "{kind}: {name}, main switch on = {on}");
+            }
         }
     }
 }
