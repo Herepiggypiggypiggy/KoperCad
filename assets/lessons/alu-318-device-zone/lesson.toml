@@ -106,11 +106,11 @@ title_nl = "Typ de markering van -M1"
 text = "The marking is text from the plate or certificate. The program keeps it as written and only checks that it exists. If the part of a device states a marking, the row already shows it."
 text_nl = "De markering is tekst van het plaatje of certificaat. Het programma bewaart hem zoals hij er staat en controleert alleen dat hij er is. Als het onderdeel van een apparaat een markering noemt, staat die al in de rij."
 how = [
-  "Press {key:nav.prev_page} until the page with -M1 shows, and select -M1.",
+  "Press {key:nav.previous_page} until the page with -M1 shows, and select -M1.",
   "In the Inspector, type II 2G Ex eb IIC T3 in the Ex marking row and press Enter. This is a practice text: on a real job, copy the plate.",
 ]
 how_nl = [
-  "Druk op {key:nav.prev_page} tot de pagina met -M1 verschijnt en selecteer -M1.",
+  "Druk op {key:nav.previous_page} tot de pagina met -M1 verschijnt en selecteer -M1.",
   "Typ in de Inspector II 2G Ex eb IIC T3 in de rij Ex marking en druk op Enter. Dit is een oefentekst: neem in een echt project het plaatje over.",
 ]
 point = { ui = "inspector.ex_marking" }

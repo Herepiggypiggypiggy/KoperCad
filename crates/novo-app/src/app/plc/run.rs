@@ -511,9 +511,9 @@ impl NovoApp {
                         );
                     }
                 });
-                ui.horizontal(|ui| {
-                    // "Training plants…" lives on the Run row: the file row is already as wide as the
-                    // docked window at 1366 px, and a wrapped row would push the program box down.
+                ui.horizontal_wrapped(|ui| {
+                    // "Training plants…" lives on the Run row. The row wraps: at 1350 px the scans
+                    // counter and the last button were cut off (walk row B7-255).
                     let plants_label = if plc.running { "Plants…" } else { "Training plants…" };
                     if plc.running {
                         if widgets::primary_button(ui, "■ Stop").clicked() {

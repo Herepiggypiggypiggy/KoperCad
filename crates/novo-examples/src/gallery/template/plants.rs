@@ -8,7 +8,8 @@
 //! feeder reverses. Generic knowledge only; ratings are left for the project.
 
 use novo_core::{
-    ChangeSet, DeviceTag, Document, Page, PageKind, Point, Result as ModelResult, Tx, Value,
+    ChangeSet, DeviceTag, Document, Page, PageKind, Point, Result as ModelResult, Rotation, Tx,
+    Value,
 };
 use novo_reports::{GeneratedPageSpec, add_generated_pages, front_keys};
 
@@ -207,7 +208,11 @@ fn connect_supply(
                 } else {
                     "coils/contactor"
                 };
-                pump_run_contact(&mut sheet, index, coil, CONTROL, RETURN)?;
+                let zero =
+                    pump_run_contact(&mut sheet, index, coil, options.extra, CONTROL, RETURN)?;
+                if options.frequency {
+                    drive_fault_lamp(&mut sheet, index, zero)?;
+                }
                 if options.extra {
                     sheet.bring_down(CONTROL, "", "mcb_1p", "1")?;
                     sheet.take_down(RETURN, "", "coils/relay", "A2")?;
@@ -238,15 +243,18 @@ fn connect_supply(
 }
 
 /// The contact of the level relay that runs pump `index`: the duty relay for the odd pumps, the
-/// high level relay for the even ones.
+/// high level relay for the even ones. With a thermistor relay, its contact stands in the run
+/// command too, so a hot winding stops the pump and lights the trip lamp.
 fn pump_run_contact(
     sheet: &mut Sheet<'_, '_, '_>,
     index: usize,
     symbol: &str,
+    thermistor: bool,
     control: &str,
     ret: &str,
-) -> ModelResult<()> {
+) -> ModelResult<(novo_core::SymbolId, Point)> {
     let coil = sheet.pin("", symbol, "A1")?;
+    let (x, y) = (coil.2.x, coil.2.y);
     let relay = if index.is_multiple_of(2) {
         "-K1"
     } else {
@@ -255,16 +263,127 @@ fn pump_run_contact(
     let first = 2 + index / 2;
     let names = [format!("{first}3"), format!("{first}4")];
     let device = format!("=PMP+CAB{relay}");
-    let contact = sheet.kit.put_child(
-        "iec/contacts/no",
-        (coil.2.x, coil.2.y - 40.0),
-        &device,
-        &names,
-    );
-    let ip = sheet.kit.ip(control, (coil.2.x, coil.2.y - 48.0), true);
+    // With the thermistor contact in the column, the run contact stands higher and to its left.
+    let (cx, cy) = if thermistor {
+        (x - 4.0, y - 68.0)
+    } else {
+        (x, y - 40.0)
+    };
+    let contact = sheet
+        .kit
+        .put_child("iec/contacts/no", (cx, cy), &device, &names);
+    let ip = sheet.kit.ip(control, (cx, cy - 8.0), true);
     sheet.kit.wire((ip, "1"), (contact, &names[0]));
-    sheet.kit.wire((contact, &names[1]), (coil.0, "A1"));
-    sheet.take_down(ret, "", symbol, "A2")
+    // The coil's own 0 V point: the thermistor relay on this page has an A2 too.
+    let a2 = sheet
+        .kit
+        .tx()
+        .project()
+        .symbol(coil.0)
+        .and_then(|s| s.pins.iter().position(|p| p.name == "A2"))
+        .and_then(|i| {
+            let end = novo_core::Endpoint::pin(coil.0, i as u16);
+            sheet.kit.tx().project().endpoint_position(end)
+        })
+        .ok_or_else(|| refused("the pump's coil has no A2"))?;
+    let zero = Point::new(a2.x, a2.y + 12.0);
+    let point = sheet.kit.ip(ret, (zero.x, zero.y), false);
+    sheet.kit.wire((point, "1"), (coil.0, "A2"));
+    if !thermistor {
+        sheet.kit.wire((contact, &names[1]), (coil.0, "A1"));
+        return Ok((point, zero));
+    }
+    // The evaluation relay's change-over moves from beside the relay into the run command.
+    let (placed, relay) = thermistor_contact(sheet)?;
+    sheet.kit.tx.remove(placed)?;
+    let points = ["11", "12", "14"].map(str::to_owned);
+    let trip = sheet.kit.put_child(
+        "iec/contacts/changeover",
+        (x - 4.0, y - 20.0),
+        &relay,
+        &points,
+    );
+    sheet
+        .kit
+        .tx
+        .update::<novo_core::SymbolInstance>(trip, |s| {
+            s.placement.rotation = Rotation::R180;
+        })?;
+    sheet.kit.wire((contact, &names[1]), (trip, "11"));
+    sheet.kit.wire((trip, "14"), (coil.0, "A1"));
+    let lamp = sheet.kit.put(
+        "iec/signalling/lamp_red",
+        (x + 16.0, y - 8.0),
+        &format!("=PMP+CAB-H{}", index * 2 + 1),
+    );
+    sheet.kit.wire_via(
+        (trip, "12"),
+        (lamp, "X1"),
+        &[(x - 8.0, y - 12.0), (x + 16.0, y - 12.0)],
+    );
+    lamp_return(sheet, lamp, x + 16.0, (point, zero));
+    Ok((point, zero))
+}
+
+/// The thermistor relay's change-over contact on the sheet, and the relay's tag.
+fn thermistor_contact(sheet: &Sheet<'_, '_, '_>) -> ModelResult<(novo_core::SymbolId, String)> {
+    let project = sheet.kit.tx().project();
+    project
+        .symbols()
+        .filter(|s| s.page == sheet.page && s.symbol.0.ends_with("contacts/changeover"))
+        .find_map(|s| {
+            let device = project.device(s.device()?)?;
+            Some((s.id, device.tag.to_string()))
+        })
+        .ok_or_else(|| refused("the thermistor relay has no change-over contact on the page"))
+}
+
+fn refused(reason: &str) -> novo_core::ModelError {
+    novo_core::ModelError::Refused {
+        what: "New from template".into(),
+        reason: reason.into(),
+    }
+}
+
+/// The drive's fault relay lights a lamp: fed from the run command's supply point, back to 0 V
+/// at the coil's.
+fn drive_fault_lamp(
+    sheet: &mut Sheet<'_, '_, '_>,
+    index: usize,
+    zero: (novo_core::SymbolId, Point),
+) -> ModelResult<()> {
+    let ra = sheet.pin("", "device_pin", "RA")?;
+    let rc = sheet.pin("", "device_pin", "RC")?;
+    let supply = sheet.pin("", "interruption_point", "1")?;
+    sheet
+        .kit
+        .wire_via((supply.0, "1"), (ra.0, "RA"), &[(ra.2.x, supply.2.y)]);
+    // Beside the fault contact, level with the trip lamp, clear of the 0 V run below.
+    let at = Point::new(rc.2.x + 16.0, zero.1.y - 36.0);
+    let lamp = sheet.kit.put(
+        "iec/signalling/lamp_red",
+        (at.x, at.y),
+        &format!("=PMP+CAB-H{}", index * 2 + 2),
+    );
+    sheet.kit.wire_via(
+        (rc.0, "RC"),
+        (lamp, "X1"),
+        &[(rc.2.x, at.y - 4.0), (at.x, at.y - 4.0)],
+    );
+    lamp_return(sheet, lamp, at.x, zero);
+    Ok(())
+}
+
+/// From a lamp at `x` down to the 0 V point under the pump's coil.
+fn lamp_return(
+    sheet: &mut Sheet<'_, '_, '_>,
+    lamp: novo_core::SymbolId,
+    x: f64,
+    (point, zero): (novo_core::SymbolId, Point),
+) {
+    sheet
+        .kit
+        .wire_via((lamp, "X2"), (point, "1"), &[(x, zero.y)]);
 }
 
 /// A stop button, a start button and the contactor's holding contact, from the control node to the
@@ -373,7 +492,8 @@ pub fn build_plant_template_on(
             Plant::ControlCentre => format!("{root}+CTL"),
         };
         let page = page_of(tx, 1, "Control supply", &control)?;
-        circuits.place(tx, page, CONTROL_SUPPLY)?;
+        // High enough that the rows of 0 V and 24 V points stay above the title block.
+        circuits.place_at(tx, page, CONTROL_SUPPLY, Point::new(20.0, 4.0))?;
         let supply = page;
         let mut levels = None;
         let mut feeders = Vec::new();
@@ -401,10 +521,11 @@ pub fn build_plant_template_on(
                     } else {
                         FEEDER_DOL
                     };
-                    circuits.place(tx, page, feeder)?;
+                    // Low enough for the run command's contacts above the coil.
+                    circuits.place_at(tx, page, feeder, Point::new(20.0, 60.0))?;
                     feeders.push(page);
                     if options.extra {
-                        circuits.place_at(tx, page, THERMISTOR, Point::new(200.0, 20.0))?;
+                        circuits.place_at(tx, page, THERMISTOR, Point::new(260.0, 60.0))?;
                     }
                 }
                 Plant::ControlCentre => {

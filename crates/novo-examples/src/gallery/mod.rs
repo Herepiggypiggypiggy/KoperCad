@@ -86,6 +86,37 @@ fn rate_the_overload_relay(tx: &mut Tx<'_>) -> ModelResult<()> {
     Ok(())
 }
 
+/// The id lessons start from (`@example:motor-starter-tight-door`): the starter with less room
+/// in front than its open door needs, so they have a warning to teach with. Built like the
+/// shipped example, not saved as a file, so it follows the program.
+pub const TIGHT_DOOR_ID: &str = "motor-starter-tight-door";
+
+/// Takes away some of the room in front of the starter's cabinet door.
+pub fn crowd_the_door(doc: &mut Document) -> ModelResult<novo_core::ChangeSet> {
+    let ((), changes) = doc.transact("Less room in front of the door", |tx| {
+        let cabinet = tx
+            .project()
+            .structures()
+            .find(|s| s.enclosure)
+            .map(|s| s.id);
+        if let Some(cabinet) = cabinet {
+            tx.set_property(
+                cabinet,
+                novo_layout::model::keys::FRONT_CLEARANCE,
+                Some(novo_core::Value::Float(250.0)),
+            )?;
+        }
+        Ok(())
+    })?;
+    Ok(changes)
+}
+
+/// [`build_example`] with the door crowded.
+pub fn build_tight_door_example(doc: &mut Document) -> ModelResult<novo_core::ChangeSet> {
+    build_example(doc)?;
+    crowd_the_door(doc)
+}
+
 /// [`build_example`] with `extra` run after the starter is drawn and before
 /// the cabinet is planned, so devices it adds are placed on the plate too
 /// (the QA fixture with machine options).
@@ -183,9 +214,7 @@ pub fn give_parts_their_data(tx: &mut Tx<'_>) -> ModelResult<()> {
 /// rules planner proposes for the devices of the cabinet (what Place all
 /// would do), so Cabinet, 3D and Simulate work on the first click.
 fn add_cabinet(tx: &mut Tx<'_>) -> ModelResult<StructureId> {
-    let (_, mut enclosure) = kit::enclosure((PLATE.width, PLATE.height), (500.0, 600.0, 250.0));
-    // Less room in front than the open door needs: the example shows that problem as a flag.
-    enclosure.front_clearance = Some(250.0);
+    let (_, enclosure) = kit::enclosure((PLATE.width, PLATE.height), (500.0, 600.0, 250.0));
     let cab = prepare_cabinet(tx, "+CAB", PLATE, &enclosure)?;
     // The terminal strip -X1 is four blocks side by side, so it has no
     // single part to read its footprint from: its own size, the 4 blocks of
@@ -279,24 +308,24 @@ pub fn plan_cabinet_with(
     cab: StructureId,
     request: &novo_layout::sizing::SizingRequest,
 ) -> ModelResult<()> {
-    plan_cabinet_choice(tx, cab, request, None)
+    plan_cabinet_choice(tx, cab, request, None)?;
+    Ok(())
 }
 
 /// [`plan_cabinet_with`] with an own choice: `only` names the one standard size to use. It is kept
 /// when it is too small too (the parts that do not fit stay unplaced; the caller reports them).
-/// An unknown name is refused.
+/// An unknown name is refused. Returns the name of the size taken.
 pub fn plan_cabinet_choice(
     tx: &mut Tx<'_>,
     cab: StructureId,
     request: &novo_layout::sizing::SizingRequest,
     only: Option<&str>,
-) -> ModelResult<()> {
+) -> ModelResult<Option<String>> {
     let size = match only {
         Some(name) => Some(name.to_string()),
         None => size_with_pilots_on_the_plate(tx.project(), cab, request)?,
     };
-    size_cabinet(tx, cab, request, size.as_deref())?;
-    Ok(())
+    size_cabinet(tx, cab, request, size.as_deref())
 }
 
 /// The box an example keeps when its operator devices go on the door: the size they would take on
@@ -609,7 +638,7 @@ use novo_core::Opening as HeatOpening;
 
 /// The margin to a device limit an example keeps in its box, K: a closed box with less gets a
 /// pair of cooling openings.
-const MIN_MARGIN_K: f64 = 2.0;
+const MIN_MARGIN_K: f64 = 3.0;
 
 /// A margin to the device limits, K, at which a smaller box is not a hotter cabinet in any way
 /// that matters: it stays well inside every limit.
@@ -942,6 +971,27 @@ fn add_safety_function(tx: &mut Tx<'_>) -> ModelResult<()> {
 /// cabinet are planned one after the other.
 pub(crate) fn routes_clean_for(project: &novo_core::Project, cab: StructureId) -> bool {
     routes_clean_where(project, |id| id == cab, true)
+}
+
+/// True when a duct of the plate of `cab` carries more than its fill limit (exact, no slack):
+/// meant for a line-up with every section placed.
+pub(crate) fn ducts_overfull(project: &novo_core::Project, cab: StructureId) -> bool {
+    use novo_routing::Problem as P;
+    let rules = novo_routing::WireRules::of(project).routing;
+    let routed = novo_routing::model::route_connections(
+        project,
+        &novo_routing::model::wire_connections(project),
+        &rules,
+    );
+    routed
+        .plans
+        .iter()
+        .filter(|(id, _)| *id == cab)
+        .any(|(_, plan)| {
+            plan.problems
+                .iter()
+                .any(|p| matches!(p, P::OverfullDuct { ratio, .. } if *ratio > 1.0))
+        })
 }
 
 fn routes_clean_without_way_round(project: &novo_core::Project, cab: StructureId) -> bool {

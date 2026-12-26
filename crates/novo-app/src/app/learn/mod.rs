@@ -62,11 +62,15 @@ pub(crate) const SIGNALS: &[&str] = &[
     "cabinet_spacing_warned",
     "cabinet_table_closed",
     "cabinet_unplaced",
+    "cable_picked",
+    "cog_assigned",
     "cog_imported",
     "cogs_examples_added",
     "commissioning_failed",
     "device_rename_started",
     "dol_starter_placed",
+    "finding_opened",
+    "labels_exported_csv",
     "live_button_let_go",
     "live_reset",
     "live_why_asked",
@@ -76,6 +80,8 @@ pub(crate) const SIGNALS: &[&str] = &[
     "option_tied",
     "outline_rename_started",
     "outline_renamed",
+    "parts_duplicate_picked",
+    "parts_price_gap_shown",
     "place_opened",
     "plc_program_run",
     "plc_program_typed",
@@ -121,6 +127,8 @@ pub(crate) const ANCHORS: &[&str] = &[
     "assembly.heat.keep",
     "autopilot.accept_all",
     "autopilot.window",
+    "bench.kitting_shopping",
+    "bench.kitting_stock",
     "bench.tab.cut",
     "bench.tab.ferrules",
     "bench.tab.kitting",
@@ -177,6 +185,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "cogs.add_examples",
     "cogs.allow",
     "cogs.import",
+    "cogs.list",
     "commissioning.fail",
     "commissioning.field_export",
     "commissioning.field_import",
@@ -242,6 +251,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "emc.check.apply",
     "emc.check.preview",
     "emc.check.show_plate",
+    "emc.check.switch",
     "emc.hotspot.worst",
     "emc.nets.apply",
     "emc.nets.close",
@@ -278,6 +288,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "inspector.ex_marking",
     "inspector.part",
     "inspector.rated_current",
+    "inspector.start_method",
     "inspector.zone",
     "issue.pill",
     "issues.list",
@@ -328,7 +339,9 @@ pub(crate) const ANCHORS: &[&str] = &[
     "pages.form",
     "palette.button",
     "palette.field",
+    "parts.duplicate_first",
     "parts.quality_chips",
+    "parts.quality_price",
     "parts.tab_duplicates",
     "parts.tab_parts",
     "parts.tab_quality",
@@ -1455,6 +1468,11 @@ impl NovoApp {
             live: self.wb.live.on,
             zoom: 1.0,
             predicted: self.learn_predicted().is_some(),
+            predicted_right: self.learn_predicted().is_some_and(|choice| {
+                let step = self.learn.run.as_ref().and_then(|r| r.step());
+                step.and_then(|s| s.predict.as_ref())
+                    .is_some_and(|p| p.answer == choice)
+            }),
             ..Facts::default()
         };
         // In the Reports workspace the page on screen is the one written from the shown report,
@@ -1513,6 +1531,16 @@ impl NovoApp {
         }
         if self.workspace() == Workspace::Cabinet && self.cabinet.emc.on {
             facts.showing.insert("cabinet.emc".into());
+            let layers = &self.cabinet.emc.layers;
+            for (on, id) in [
+                (layers.halos, "emc.plate.keepclear"),
+                (layers.spots, "emc.plate.hotspots"),
+                (layers.shields, "emc.plate.shields"),
+            ] {
+                if on {
+                    facts.showing.insert(id.into());
+                }
+            }
         }
         facts.enclosure_depth = self.learn_enclosure_depth(project);
         facts.faults = self.wb.live.defects.fault_names();
@@ -1987,8 +2015,9 @@ impl NovoApp {
         });
         self.emc.reveal = target.ui.as_ref().and_then(|ui| {
             let ids = ui.ids();
-            ids.contains(&"emc.check.preview")
-                .then_some("emc.check.preview")
+            ["emc.check.preview", "emc.check.switch"]
+                .into_iter()
+                .find(|id| ids.contains(id))
         });
         if target.view == novo_learn::lesson::View::Keep {
             return;
@@ -2539,6 +2568,25 @@ impl NovoApp {
             Some(ProjectRef::Gallery(id)) => {
                 match id.as_str() {
                     "roller-door" => self.open_door_example(),
+                    "roller-door-terminals" => {
+                        self.open_door_example();
+                        let mut project = self
+                            .backend
+                            .document()
+                            .ok_or("the roller door did not open")?
+                            .project()
+                            .clone();
+                        novo_examples::terminal_sample::add_to(&mut project)
+                            .map_err(|e| e.to_string())?;
+                        self.backend
+                            .new_project_from(project)
+                            .map_err(|e| e.to_string())?;
+                        self.document_replaced();
+                        self.fix_current_page();
+                        if let Some(document) = self.backend.document_mut() {
+                            document.mark_saved();
+                        }
+                    }
                     // The other shipped examples, by their registry ids
                     // (`kopercad-cli example list`): the capstones and the
                     // machine courses start from the larger machines.
@@ -2557,6 +2605,7 @@ impl NovoApp {
                     "site-plant" => self.open_site_example(),
                     "process-site" => self.open_process_site_example(),
                     "motor-starter" => self.open_example(),
+                    novo_examples::gallery::TIGHT_DOOR_ID => self.open_tight_door_example(),
                     "template-pump-station" => {
                         self.new_plant_project(crate::app::template::plants::PlantOptions::new(
                             crate::app::template::plants::Plant::PumpStation,

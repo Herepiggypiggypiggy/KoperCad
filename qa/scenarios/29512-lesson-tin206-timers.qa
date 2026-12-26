@@ -72,6 +72,7 @@ shot 07-wait-conveyor-card
 wait_s 4
 wait 12
 shot 07-wait-conveyor-after
+expect "-K21 pulled in"
 check_layout
 try click_text "Next"
 wait 12

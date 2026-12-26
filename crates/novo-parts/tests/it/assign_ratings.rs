@@ -7,7 +7,8 @@
 
 use novo_core::{DeviceId, DeviceTag, Document, Pin, Placement, Point, SymbolRole, Value};
 use novo_parts::{
-    Catalog, CatalogPart, Confidence, auto_assign_parts, propose_parts, rating::Sizing,
+    Catalog, CatalogPart, Confidence, auto_assign_parts, propose_parts, propose_parts_for,
+    rating::Sizing,
 };
 use novo_tests::{MotorStarter, motor_starter};
 
@@ -485,4 +486,30 @@ fn a_capacitor_gets_capacitors_and_a_diode_gets_diodes_certain() {
         diodes.iter().all(|(o, _)| o.starts_with("GEN-DIODE-")),
         "{diodes:?}"
     );
+}
+
+/// A relay that states no current itself is sized for the motor behind it.
+#[test]
+fn a_feeder_load_from_the_drawing_rules_out_a_relay_that_cannot_be_set_to_it() {
+    let (mut doc, gate) = project();
+    let relay = add(
+        &mut doc,
+        gate.main_page,
+        "-F9",
+        "iec/protection/overload_relay",
+    );
+    let mut catalog = Catalog::new();
+    catalog.upsert(overload("small", 7.0, 10.0));
+    catalog.upsert(overload("big", 55.0, 80.0));
+    let loads = std::collections::BTreeMap::from([(relay, 66.0)]);
+    let offered: Vec<String> = propose_parts_for(&catalog, doc.project(), Some(&[relay]), &loads)
+        .first()
+        .map(|p| {
+            p.candidates
+                .iter()
+                .map(|c| c.part.order_number.clone())
+                .collect()
+        })
+        .unwrap_or_default();
+    assert_eq!(offered, ["big"]);
 }

@@ -170,10 +170,10 @@ text_nl = """
 Run opnieuw. Het oude programma stopt en het venster controleert de nieuwe adressen.
 """
 how = [
-  "Click {ui:plc.run}.",
+  "Click {ui:plc.run}. Once a program has run, that button reads **Reload and restart**.",
 ]
 how_nl = [
-  "Klik op {ui:plc.run}.",
+  "Klik op {ui:plc.run}. Heeft een programma al gedraaid, dan staat er **Reload and restart** op de knop.",
 ]
 point = { ui = "plc.run" }
 expect = { signal = "plc_program_run" }
