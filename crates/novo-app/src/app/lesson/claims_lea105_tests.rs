@@ -143,13 +143,19 @@ fn the_bill_of_materials_has_seven_terminal_blocks_and_the_supply_cable_without_
         .filter(|s| s.title.to_lowercase().contains("without parts"))
         .flat_map(|s| s.rows.iter())
         .collect();
-    assert_eq!(without.len(), 1, "one device without a part");
+    assert_eq!(
+        without.len(),
+        2,
+        "the strip's N terminals and the supply cable"
+    );
     let cell = |c: &Cell| match c {
         Cell::Text(t) => t.clone(),
         _ => String::new(),
     };
-    assert_eq!(cell(&without[0].cells[0]), "=A1-W0");
-    assert_eq!(cell(&without[0].cells[1]), "Supply cable 4G4");
+    assert_eq!(cell(&without[0].cells[0]), "=A1+CAB-X0");
+    assert_eq!(cell(&without[0].cells[1]), "Terminals N have no part");
+    assert_eq!(cell(&without[1].cells[0]), "=A1-W0");
+    assert_eq!(cell(&without[1].cells[1]), "Supply cable 4G4");
 }
 
 #[test]

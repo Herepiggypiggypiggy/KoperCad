@@ -10,6 +10,7 @@
 //! checked by [`ModuleSet::check_against_profile`].
 
 use super::condition::{self, Val};
+use super::pairing::BUS;
 use super::profile::StandardProfile;
 use toml::{Table, Value};
 
@@ -716,6 +717,7 @@ impl ModuleSet {
                 for ip in &p.ips {
                     let known = ip.partner.starts_with("ext:")
                         || ip.partner.starts_with("outside:")
+                        || ip.partner == BUS
                         || self
                             .modules
                             .iter()
