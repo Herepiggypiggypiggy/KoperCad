@@ -119,7 +119,7 @@ kind = "symbol"
 page = "1"
 id = "s1s"
 symbol = "iec/operators/pushbutton_no"
-at = [228.0, 84.0]
+at = [236.0, 84.0]
 tag = "=ESM+CAB-S1"
 
 [[element]]

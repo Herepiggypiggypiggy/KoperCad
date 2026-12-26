@@ -68,6 +68,7 @@ loss_w = 0.0
 generic = true
 reason = "no maker part chosen; planning values only"
 
+text_props = { mounting = "door_cutout" }
 [article.props]
 
 [[article]]

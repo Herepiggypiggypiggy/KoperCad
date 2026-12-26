@@ -121,7 +121,7 @@ default_mm2 = 1.5
         dv += article(f"CABLE-4G{c[10]:g}", f"Motor cable 4G{c[10]:g} mm²", (0, 0, 0), 0, [])
     dv += article("CABLE-5G120", "Power cable 5G120 mm²", (0, 0, 0), 0, [])
     dv += article("SELECTOR-22MM-2POS", "Selector switch 22 mm, 2 position, 1 NO", (40, 60, 60), 0.0, [])
-    dv += article("PUSHBUTTON-22MM-1NO", "Push button 22 mm, black, 1 make contact", (30, 30, 40), 0.0, [])
+    dv += article("PUSHBUTTON-22MM-1NO", "Push button 22 mm, black, 1 make contact", (30, 30, 40), 0.0, []).replace("\n[article.props]", '\ntext_props = { mounting = "door_cutout" }\n[article.props]')
     dv += article("MCB-2P-C10", "Miniature circuit breaker 2 pole, C 10 A, 50 kA", (36, 90, 70), 4.0,
                   [("rated_current_a", 10.0), ("poles", 2.0)])
     for kw in used:

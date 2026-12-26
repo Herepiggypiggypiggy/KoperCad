@@ -1,12 +1,13 @@
 # Generic planning articles: the example has no maker data (illustration only).
 
 [[article]]
-id = "PUSHBUTTON-22MM-1NO-1NC"
+id = "PB-22-1NO1NC"
 description = "Push button 22 mm, black, 1 make and 1 break contact"
 size = [30.0, 30.0, 40.0]
 loss_w = 0.0
 generic = true
 reason = "illustrative planning article, no maker part chosen"
+text_props = { mounting = "door_cutout" }
 
 [[article]]
 id = "SD-3P-32A"
@@ -139,12 +140,12 @@ description = "Down start button released"
 
 [[device]]
 tag = "=DOR+CAB-S1"
-article = "PUSHBUTTON-22MM-1NO-1NC"
+article = "PB-22-1NO1NC"
 description = "Door up"
 
 [[device]]
 tag = "=DOR+CAB-S2"
-article = "PUSHBUTTON-22MM-1NO-1NC"
+article = "PB-22-1NO1NC"
 description = "Door down"
 
 [[device]]

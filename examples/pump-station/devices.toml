@@ -25,14 +25,16 @@ size = [30.0, 30.0, 40.0]
 loss_w = 0.0
 generic = true
 reason = "illustrative planning article, no maker part chosen"
+text_props = { mounting = "door_cutout" }
 
 [[article]]
-id = "PUSHBUTTON-22MM-1NO-1NC"
+id = "PB-22-1NO1NC"
 description = "Push button 22 mm, black, 1 make and 1 break contact"
 size = [30.0, 30.0, 40.0]
 loss_w = 0.0
 generic = true
 reason = "illustrative planning article, no maker part chosen"
+text_props = { mounting = "door_cutout" }
 
 [[article]]
 id = "SELECTOR-22MM-2POS"
@@ -198,7 +200,7 @@ article = "PUSHBUTTON-22MM-1NO"
 [[device]]
 tag = "=PMP+CAB-S10"
 description = "Pump 1 start"
-article = "PUSHBUTTON-22MM-1NO-1NC"
+article = "PB-22-1NO1NC"
 
 [[device]]
 tag = "=PMP+CAB-K13"
@@ -213,7 +215,7 @@ catalog = ["Siemens", "3RH2122-1BB40"]
 [[device]]
 tag = "=PMP+CAB-S20"
 description = "Pump 2 start"
-article = "PUSHBUTTON-22MM-1NO-1NC"
+article = "PB-22-1NO1NC"
 
 [[device]]
 tag = "=PMP+CAB-K23"

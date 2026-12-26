@@ -19,8 +19,8 @@ finished = "finished.json"
 
 [[step]]
 id = "intro"
-title = "Five pages are easy, a plant is not"
-title_nl = "Vijf pagina's zijn makkelijk, een installatie niet"
+title = "Six pages are easy, a plant is not"
+title_nl = "Zes pagina's zijn makkelijk, een installatie niet"
 text = """
 A customer or an inspector asks for the document list of a machine: what exists, of which kind, and which issue. KoperCAD keeps that list for you. It is the Table of contents.
 """

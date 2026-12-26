@@ -314,8 +314,8 @@ fn start_stop(
     let aux_names = [format!("{number}3"), format!("{number}4")];
     let aux = sheet
         .kit
-        .put_child("iec/contacts/no", (x, top - 20.0), &breaker, &aux_names);
-    let ip = sheet.kit.ip(control, (x, top - 28.0), true);
+        .put_child("iec/contacts/no", (x, top - 12.0), &breaker, &aux_names);
+    let ip = sheet.kit.ip(control, (x, top - 16.0), true);
     sheet.kit.wire((ip, "1"), (aux, &aux_names[0]));
     sheet.kit.wire((aux, &aux_names[1]), (stop, "11"));
     // The holding contact stands beside the start button, joined to it above and below.

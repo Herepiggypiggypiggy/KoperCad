@@ -189,7 +189,7 @@ kind = "interruption"
 page = "3"
 id = "fo0r"
 name = "+24V.TOP.R"
-at = [56.0, 166.0]
+at = [72.0, 166.0]
 
 [[element]]
 kind = "feed"
@@ -240,7 +240,7 @@ kind = "interruption"
 page = "3"
 id = "fo1r"
 name = "+24V.BOT.R"
-at = [126.0, 166.0]
+at = [142.0, 166.0]
 
 [[rung]]
 page = "4"
@@ -351,10 +351,10 @@ at = [48.0, 120.0]
 # Release relays: -K4 (up) and -K5 (down) come in only while their button is up, and only then
 # can a press start the motor. A button kept pressed or stuck starts nothing when power returns.
 [[rung]]
-page = "4"
+page = "5"
 from = "+24V.TOP.R"
 from_interruption = true
-x = 260.0
+x = 40.0
 to = "0V"
 [[rung.item]]
 kind = "series"
@@ -376,10 +376,10 @@ symbol = "iec/coils/contactor"
 tag = "=HST+CAB-K4"
 
 [[rung]]
-page = "4"
+page = "5"
 from = "+24V.BOT.R"
 from_interruption = true
-x = 310.0
+x = 140.0
 to = "0V"
 [[rung.item]]
 kind = "series"
