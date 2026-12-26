@@ -9,6 +9,7 @@ use super::assemble::CraneProject;
 use super::condition::Val;
 use super::module_set::PageKind;
 use super::pages::{Device, Page};
+use super::pairing::BUS_PREFIX;
 use super::profile::StandardProfile;
 use crate::lineup::SpecTexts;
 use std::collections::{BTreeMap, BTreeSet};
@@ -1858,7 +1859,22 @@ fn interruption_names(project: &CraneProject) -> BTreeMap<(u32, String), String>
         let page = &project.pages[at[i]];
         format!("{}{}-{}", page.function, page.location, points[i].name)
     };
-    let (pairs, left) = pair_scoped(&points, &scope_of);
+    // Collecting lines are never paired: they are named below.
+    let paired: Vec<usize> = (0..points.len())
+        .filter(|&i| !points[i].name.starts_with(BUS_PREFIX))
+        .collect();
+    let (pairs, left) = pair_scoped(
+        &paired
+            .iter()
+            .map(|&i| points[i].clone())
+            .collect::<Vec<_>>(),
+        &paired.iter().map(|&i| scope_of[i]).collect::<Vec<_>>(),
+    );
+    let pairs: Vec<[usize; 2]> = pairs
+        .iter()
+        .map(|[a, b]| [paired[*a], paired[*b]])
+        .collect();
+    let left: Vec<usize> = left.iter().map(|&i| paired[i]).collect();
     let mut out = BTreeMap::new();
     for [a, b] in pairs {
         let name = full(a);
@@ -1868,6 +1884,14 @@ fn interruption_names(project: &CraneProject) -> BTreeMap<(u32, String), String>
     }
     for i in left {
         out.insert((points[i].page, points[i].name.clone()), full(i));
+    }
+    // All points of one collecting line of one crane carry the name of its first page.
+    for i in (0..points.len()).filter(|&i| points[i].name.starts_with(BUS_PREFIX)) {
+        let crane = scope_of[i].0;
+        let first = (0..points.len())
+            .find(|&j| scope_of[j].0 == crane && points[j].name == points[i].name)
+            .unwrap_or(i);
+        out.insert((points[i].page, points[i].name.clone()), full(first));
     }
     out
 }

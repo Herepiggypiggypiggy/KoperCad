@@ -33,4 +33,6 @@ graphics = [
 ]
 
 [behavior]
-kind = "none"
+kind = "contact"
+normally = "closed"
+poles = [["11", "12"], ["21", "22"]]
