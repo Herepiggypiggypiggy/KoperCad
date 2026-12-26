@@ -226,6 +226,11 @@ impl Study {
             .or_else(|| (norm(&self.source.busbar) == t).then(|| self.source.busbar.clone()))
     }
 
+    /// Whether `target` names one of the study's protective devices.
+    pub fn protects(&self, target: &str) -> bool {
+        self.device_for(target).is_some()
+    }
+
     fn device_for(&self, target: &str) -> Option<String> {
         let t = norm(target);
         self.devices

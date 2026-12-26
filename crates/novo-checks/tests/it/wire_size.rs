@@ -256,3 +256,47 @@ fn without_a_stated_method_only_what_fails_in_the_best_method_is_reported() {
         "{flagged:?}"
     );
 }
+
+/// A protective setting far below the motor current must not hide that the
+/// drawn section cannot carry the motor.
+#[test]
+fn a_load_the_section_cannot_carry_is_a_problem_behind_a_low_setting() {
+    let (mut doc, b) = board();
+    let wires = b.wires["m1"];
+    doc.transact("Big motor behind a low setting", |tx| {
+        for w in wires {
+            tx.update::<Wire>(w, |w| w.cross_section_mm2 = Some(1.5))?;
+        }
+        tx.set_property(b.m1, "rated_current_a", Some(66.0.into()))?;
+        tx.set_property(b.q2, "rated_current_a", Some(10.0.into()))
+    })
+    .unwrap();
+    let found: Vec<_> = novo_checks::check(doc.project())
+        .into_iter()
+        .filter(|p| p.kind == novo_checks::ProblemKind::UndersizedWire)
+        .collect();
+    let covered: Vec<AnyId> = found.iter().flat_map(|p| p.at.clone()).collect();
+    for w in wires {
+        assert!(covered.contains(&AnyId::Wire(w)), "{w:?}: {found:?}");
+    }
+    assert!(
+        found.iter().any(|p| p.message.contains("66 A")),
+        "{found:?}"
+    );
+}
+
+/// The load of a motor reaches every device in its feeder.
+#[test]
+fn the_motor_current_is_the_load_of_the_devices_that_feed_it() {
+    let mut doc = Document::default();
+    let h = novo_tests::motor_starter(&mut doc).unwrap();
+    doc.transact("Big motor", |tx| {
+        tx.set_property(h.m1, "rated_current_a", Some(66.0.into()))
+    })
+    .unwrap();
+    let loads = novo_checks::motor_loads(doc.project());
+    for device in [h.f1, h.k1, h.f2] {
+        assert_eq!(loads.get(&device), Some(&66.0), "{loads:?}");
+    }
+    assert!(!loads.contains_key(&h.s0), "{loads:?}");
+}

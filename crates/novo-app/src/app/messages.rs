@@ -14,6 +14,16 @@ impl NovoApp {
         self.raise(level, text, None);
     }
 
+    /// Takes the "it is locked" refusals off once the page is unlocked, so they do not read as
+    /// if the unlock failed (PC2-149).
+    pub(super) fn dismiss_lock_refusals(&mut self) {
+        for m in &mut self.messages {
+            if m.text.contains("unlock it to edit") {
+                m.dismissed = true;
+            }
+        }
+    }
+
     /// Takes the "Not placed: ..." notices of an earlier Place all off the
     /// screen: a new result says what is placed now, and the old line would
     /// stand next to it saying the opposite. They stay in the log.
@@ -41,6 +51,15 @@ impl NovoApp {
         self.raise(Level::Info, text, Some(file.to_owned()));
     }
 
+    /// Like [`NovoApp::message_file`], for a result the person has to find again: the toast
+    /// stays until it is clicked away (PC2-97).
+    pub(super) fn message_package(&mut self, text: impl Into<String>, folder: &Path) {
+        self.message_file(text, folder);
+        if let Some(m) = self.messages.last_mut() {
+            m.stays = true;
+        }
+    }
+
     /// Puts a message in the log only (no toast): a failed job shows as a flag.
     /// Returns the plain words it logged. Never touches another message.
     pub(super) fn log_only(&mut self, level: Level, text: String) -> String {
@@ -59,6 +78,7 @@ impl NovoApp {
             file: None,
             more_files: 0,
             action: None,
+            stays: false,
         });
         if self.messages.len() > MESSAGE_HISTORY {
             let excess = self.messages.len() - MESSAGE_HISTORY;
@@ -161,6 +181,7 @@ impl NovoApp {
             file,
             more_files,
             action,
+            stays: false,
         });
         if self.messages.len() > MESSAGE_HISTORY {
             let excess = self.messages.len() - MESSAGE_HISTORY;

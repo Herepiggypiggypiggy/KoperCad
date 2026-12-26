@@ -951,10 +951,6 @@ fn is_motor(symbol: &SymbolInstance) -> bool {
     symbol.symbol.0.contains("/motors/")
 }
 
-fn is_frequency_converter(symbol: &SymbolInstance) -> bool {
-    symbol.symbol.0.contains("/drives/frequency_converter")
-}
-
 /// The magnetic (instantaneous) trip of a motor protection breaker (a 3RV-type motor starter
 /// protector), as a multiple of its setting: about 13 in the Siemens 3RV2 documentation. It is
 /// an ESTIMATE here: the value has not been read from a data sheet for this project, so the
@@ -1000,6 +996,10 @@ pub(crate) fn assumed_trip_note(message: String, assumed: bool) -> String {
     }
 }
 
+fn is_frequency_converter(symbol: &SymbolInstance) -> bool {
+    symbol.symbol.0.contains("/drives/frequency_converter")
+}
+
 fn is_motor_protection_breaker(symbol: &SymbolInstance) -> bool {
     symbol
         .symbol
@@ -1009,12 +1009,18 @@ fn is_motor_protection_breaker(symbol: &SymbolInstance) -> bool {
         .is_some_and(|n| n.starts_with("motor_protection_breaker"))
 }
 
-/// Checks each motor with a rated current against the relay, contactor and
-/// short-circuit device found upstream of it. Upstream means: a device
-/// with an even-numbered connection point on the net the motor (or the
-/// next device up) hangs on, followed through its odd-numbered points.
-fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
-    let project = cx.project;
+/// What feeds one motor: the protective and switching devices found upstream
+/// of it, at most four hops (relay, contactor, fuse or breaker).
+struct Upstream<'a> {
+    motor: DeviceId,
+    found: BTreeMap<Role, &'a SymbolInstance>,
+}
+
+fn upstream_of_motors<'a>(
+    project: &'a Project,
+    netlist: &Netlist,
+    with_drives: bool,
+) -> Vec<Upstream<'a>> {
     // Net -> symbols with an even-numbered point on it.
     let mut feeders: HashMap<NetId, Vec<&SymbolInstance>> = HashMap::new();
     for symbol in project.symbols() {
@@ -1052,9 +1058,10 @@ fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     };
 
     let mut seen: BTreeSet<DeviceId> = BTreeSet::new();
+    let mut out = Vec::new();
     for motor in project
         .symbols()
-        .filter(|s| is_motor(s) || is_frequency_converter(s))
+        .filter(|s| is_motor(s) || (with_drives && is_frequency_converter(s)))
     {
         let SymbolRole::Device { device, .. } = motor.role else {
             continue;
@@ -1062,15 +1069,91 @@ fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
         if !seen.insert(device) {
             continue;
         }
+
+        // Walk upstream, at most four hops: relay, contactor, fuse.
+        let mut found: BTreeMap<Role, &SymbolInstance> = BTreeMap::new();
+        let mut frontier = nets_of(motor, None);
+        let mut visited: BTreeSet<SymbolId> = BTreeSet::new();
+        for _ in 0..4 {
+            let mut next = Vec::new();
+            for net in &frontier {
+                for symbol in feeders.get(net).into_iter().flatten() {
+                    if !visited.insert(symbol.id) {
+                        continue;
+                    }
+                    if let Some(role) = role_of(symbol) {
+                        found.entry(role).or_insert(symbol);
+                        // A motor protection breaker is relay and fuse in one.
+                        next.extend(nets_of(symbol, Some(true)));
+                    }
+                }
+            }
+            if next.is_empty() {
+                break;
+            }
+            frontier = next;
+        }
+        out.push(Upstream {
+            motor: device,
+            found,
+        });
+    }
+    out
+}
+
+/// The current in amperes each device in a motor's feeder has to carry: the
+/// motor's rated current, else its full-load current from its power. A device
+/// feeding several motors gets the largest of them.
+pub fn motor_loads(project: &Project) -> BTreeMap<DeviceId, f64> {
+    let netlist = project.netlist();
+    let mut loads: BTreeMap<DeviceId, f64> = BTreeMap::new();
+    for feeder in upstream_of_motors(project, &netlist, false) {
+        let current = stated_current(project, feeder.motor).or_else(|| {
+            let kw = device_number(project, feeder.motor, "power_kw")
+                .or_else(|| device_number(project, feeder.motor, "rated_power_kw"))
+                .filter(|kw| *kw > 0.0)?;
+            Some(novo_parts::rating::motor_current(kw, 400.0))
+        });
+        let Some(current) = current else {
+            continue;
+        };
+        for symbol in feeder.found.values() {
+            if let SymbolRole::Device { device, .. } = symbol.role {
+                let load = loads.entry(device).or_insert(current);
+                *load = load.max(current);
+            }
+        }
+    }
+    loads
+}
+
+fn stated_current(project: &Project, motor: DeviceId) -> Option<f64> {
+    project
+        .rated_current_a(motor)
+        .or_else(|| device_number(project, motor, "rated_current_a"))
+        .filter(|a| *a > 0.0)
+}
+
+/// Checks each motor with a rated current against the relay, contactor and
+/// short-circuit device found upstream of it. Upstream means: a device
+/// with an even-numbered connection point on the net the motor (or the
+/// next device up) hangs on, followed through its odd-numbered points.
+fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
+    let project = cx.project;
+    for Upstream {
+        motor: device,
+        found,
+    } in upstream_of_motors(project, netlist, true)
+    {
+        let drive = project
+            .symbols_of_device(device)
+            .iter()
+            .any(|s| is_frequency_converter(s));
         // A stated current is judged against everything upstream. Without one, the motor's current
         // is estimated from its power, and a drive stands in with its rated current for the
         // current it draws; those estimates are only held against the protector's setting range,
         // as a warning that says so.
-        let stated = project
-            .rated_current_a(device)
-            .or_else(|| device_number(project, device, "rated_current_a"))
-            .filter(|a| *a > 0.0);
-        let drive = is_frequency_converter(motor);
+        let stated = stated_current(project, device);
         let from_power = || {
             device_number(project, device, "power_kw")
                 .or_else(|| device_number(project, device, "rated_power_kw"))
@@ -1107,30 +1190,6 @@ fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                 )
             }
         };
-
-        // Walk upstream, at most four hops: relay, contactor, fuse.
-        let mut found: BTreeMap<Role, &SymbolInstance> = BTreeMap::new();
-        let mut frontier = nets_of(motor, None);
-        let mut visited: BTreeSet<SymbolId> = BTreeSet::new();
-        for _ in 0..4 {
-            let mut next = Vec::new();
-            for net in &frontier {
-                for symbol in feeders.get(net).into_iter().flatten() {
-                    if !visited.insert(symbol.id) {
-                        continue;
-                    }
-                    if let Some(role) = role_of(symbol) {
-                        found.entry(role).or_insert(symbol);
-                        // A motor protection breaker is relay and fuse in one.
-                        next.extend(nets_of(symbol, Some(true)));
-                    }
-                }
-            }
-            if next.is_empty() {
-                break;
-            }
-            frontier = next;
-        }
 
         let device_of = |symbol: &SymbolInstance| match symbol.role {
             SymbolRole::Device { device, .. } => Some(device),

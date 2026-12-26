@@ -172,15 +172,16 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("inspector.ex_marking", "Ex marking field"),
     ("inspector.part", "Choose..."),
     ("inspector.rated_current", "Rated current field"),
+    ("inspector.start_method", "Starting method field"),
     ("inspector.zone", "Hazardous zone field"),
     ("issue.pill", "Issues"),
     ("issues.list", "Issues list"),
     ("issues.restore", "Restore"),
     ("issues.waive", "Waive"),
-    ("issues.waive_author", "Waiver author"),
+    ("issues.waive_author", "By box"),
     ("issues.waive_date", "Waiver date"),
-    ("issues.waive_measure", "Compensating measure"),
-    ("issues.waive_reason", "Reason"),
+    ("issues.waive_measure", "Compensating measure, if any"),
+    ("issues.waive_reason", "Why this is acceptable"),
     ("job.pill", "Failed jobs"),
     ("kitting.export", "Export kitting list (PDF) button"),
     ("live.card", "Live potentials"),
@@ -524,6 +525,9 @@ pub(crate) fn anchor_fallback(id: &str) -> Option<String> {
         "safety.stop.function" | "safety.stop.result" => Some("safety.tab.distance".to_owned()),
         "issues.restore" => Some("issues.list".to_owned()),
         "commissioning.photo" => Some("commissioning.punch".to_owned()),
+        // In the Inspector: not there until the device is picked, which starts with going to its
+        // page from the search.
+        "inspector.start_method" => Some("palette.button".to_owned()),
         // The menu words are hidden unless a person turns them on: the menu behind the mark is
         // then where every menu is.
         _ if id.starts_with("menu.") && id != "menu.project" => Some("menu.project".to_owned()),

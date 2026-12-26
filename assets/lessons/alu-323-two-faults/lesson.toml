@@ -149,13 +149,13 @@ id = "retest"
 title = "Run the whole function again"
 title_nl = "Voer de hele functie opnieuw uit"
 text = """
-**Goal:** run the function the way an operator does: press and hold start and watch the contactor **-K1**. It follows the button. Then let go and see what it does.
+**Goal:** run the function the way an operator does: press start, keep holding it, and watch the contactor **-K1**.
 """
 text_nl = """
-**Doel:** voer de functie uit zoals een bediener: druk op start en kijk naar de contactor **-K1**. Hij volgt de knop. Laat daarna los en kijk wat hij doet.
+**Doel:** voer de functie uit zoals een bediener: druk op start, houd hem ingedrukt en kijk naar de contactor **-K1**.
 """
-how = ["Open the Control circuit page.", "In the drawing click the start button symbol and keep the mouse button down for a moment, then let go."]
-how_nl = ["Open de pagina Control circuit.", "Houd het symbool van de startknop ingedrukt en laat dan los."]
+how = ["Open the Control circuit page.", "In the drawing press the start button symbol and keep the mouse button down."]
+how_nl = ["Open de pagina Control circuit.", "Druk op het symbool van de startknop en houd de muisknop ingedrukt."]
 hints = [
   "The coil does follow the button now. What does it do when you let go?",
   "A contact of the contactor itself sits in parallel with the start button and keeps the coil fed after release.",
@@ -167,6 +167,23 @@ hints_nl = [
 plant = [ { defect = "contact_stuck_open", device = "-K1", pin = "13" } ]
 expect = { coil_on = "-K1" }
 solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "release"
+title = "Let go of start"
+title_nl = "Laat start los"
+text = """
+**Goal:** let go of the start button and watch **-K1**. A starter has to keep running after you release it.
+"""
+text_nl = """
+**Doel:** laat de startknop los en kijk naar **-K1**. Een starter moet blijven draaien nadat je loslaat.
+"""
+how = ["Release the mouse button."]
+how_nl = ["Laat de muisknop los."]
+hints = ["Only let go: the coil shows on its own what the circuit can hold."]
+hints_nl = ["Laat alleen los: de spoel toont zelf wat de schakeling vasthoudt."]
+expect = { all = [ { not = { pole_closed = "-S1" } }, { not = { coil_on = "-K1" } } ] }
+manual = "releasing a held button is the end of the press in the step before"
 
 [[step]]
 id = "find-again"

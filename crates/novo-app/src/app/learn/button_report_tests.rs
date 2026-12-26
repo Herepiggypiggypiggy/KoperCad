@@ -147,3 +147,46 @@ fn the_cabinet_bar_buttons_tick_the_command_steps() {
         );
     }
 }
+
+/// Places that do a command's work without going through its method: the source line that does
+/// it, the command a lesson waits for, and how close above it the report has to be.
+const DIRECT: &[(&str, &str, &str)] = &[
+    // The Table and Plate buttons of the cabinet bar (PC2-51).
+    (
+        "cabinet/mod.rs",
+        "self.cabinet.table = !showing;",
+        "view.cabinet_table",
+    ),
+    ("heat/mod.rs", "if whatif.clicked()", "heat.cooling_whatif"),
+    (
+        "live/mod.rs",
+        "self.wb.live.plc.window = true;",
+        "sim.plc_program",
+    ),
+    (
+        "drawers.rs",
+        "self.restore_declined(&wires);",
+        "terminal.restore_declined",
+    ),
+    ("outline/mod.rs", ".edit(\"Delete page\"", "page.delete"),
+    ("outline/mod.rs", ".edit(\"Delete pages\"", "page.delete"),
+];
+
+#[test]
+fn work_done_without_the_command_is_reported_as_the_command() {
+    let app = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/app");
+    for (file, line, command) in DIRECT {
+        let text = std::fs::read_to_string(app.join(file)).unwrap();
+        let lines: Vec<&str> = text.lines().collect();
+        let at = lines
+            .iter()
+            .position(|l| l.contains(line))
+            .unwrap_or_else(|| panic!("{file} no longer has `{line}`"));
+        let near = lines[at.saturating_sub(8)..(at + 8).min(lines.len())].join("\n");
+        assert!(
+            near.contains(&format!("\"{command}\""))
+                && (near.contains("learn_command(") || near.contains("ran.push(")),
+            "{file}: `{line}` does the work of {command} without reporting it"
+        );
+    }
+}

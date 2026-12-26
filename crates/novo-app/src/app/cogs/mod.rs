@@ -299,6 +299,15 @@ impl CogsLive {
             .collect()
     }
 
+    /// Puts the outputs the device models have now into `faults` (see [`CogBench::overlay`]).
+    pub(crate) fn overlay(
+        &self,
+        faults: &mut novo_sim::Faults,
+        settled: Option<(&novo_core::Netlist, &novo_sim::Settled)>,
+    ) {
+        self.bench.overlay(faults, settled);
+    }
+
     pub(crate) fn bench_mut(&mut self) -> &mut CogBench {
         &mut self.bench
     }

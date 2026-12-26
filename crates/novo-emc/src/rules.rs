@@ -167,9 +167,17 @@ struct Ctx<'a> {
 
 impl<'a> Ctx<'a> {
     fn run(&self, id: u64) -> String {
-        self.names
-            .get(&id)
-            .map_or_else(|| format!("wire {id}"), |n| (*n).to_owned())
+        self.names.get(&id).map_or_else(
+            || format!("wire {id}"),
+            // A bare wire number reads as a count in a sentence (walk PC2-24).
+            |n| {
+                if n.chars().all(|c| c.is_ascii_digit()) {
+                    format!("wire {n}")
+                } else {
+                    (*n).to_owned()
+                }
+            },
+        )
     }
     fn dev(&self, id: u64) -> String {
         self.devices
@@ -495,7 +503,7 @@ fn assumptions(input: &Input) -> Vec<Assumption> {
         a(
             "Current step assumed in an aggressor",
             "emc.didt_a_per_us",
-            format!("{} A/us", p.didt_a_per_us),
+            format!("{} A/µs", p.didt_a_per_us),
         ),
         a(
             "Frequency of the shield pigtail impedance",
@@ -702,7 +710,7 @@ fn segregation(cx: &Ctx<'_>, out: &mut Vec<Finding>) {
                         metrics.push(Metric {
                             label: "Induced voltage",
                             value: format!(
-                                "about {volts:.1} V (wire height and {} A/us assumed; order of magnitude only, not measured)",
+                                "about {volts:.1} V (wire height and {} A/µs assumed; order of magnitude only, not measured)",
                                 p.didt_a_per_us
                             ),
                             level: Level::Estimate,

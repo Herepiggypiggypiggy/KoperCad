@@ -171,15 +171,16 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `inspector.ex_marking`: {ui:inspector.ex_marking} shows **Ex marking field**
 - `inspector.part`: {ui:inspector.part} shows **Choose...**
 - `inspector.rated_current`: {ui:inspector.rated_current} shows **Rated current field**
+- `inspector.start_method`: {ui:inspector.start_method} shows **Starting method field**
 - `inspector.zone`: {ui:inspector.zone} shows **Hazardous zone field**
 - `issue.pill`: {ui:issue.pill} shows **Issues**
 - `issues.list`: {ui:issues.list} shows **Issues list**
 - `issues.restore`: {ui:issues.restore} shows **Restore**
 - `issues.waive`: {ui:issues.waive} shows **Waive**
-- `issues.waive_author`: {ui:issues.waive_author} shows **Waiver author**
+- `issues.waive_author`: {ui:issues.waive_author} shows **By box**
 - `issues.waive_date`: {ui:issues.waive_date} shows **Waiver date**
-- `issues.waive_measure`: {ui:issues.waive_measure} shows **Compensating measure**
-- `issues.waive_reason`: {ui:issues.waive_reason} shows **Reason**
+- `issues.waive_measure`: {ui:issues.waive_measure} shows **Compensating measure, if any**
+- `issues.waive_reason`: {ui:issues.waive_reason} shows **Why this is acceptable**
 - `job.pill`: {ui:job.pill} shows **Failed jobs**
 - `kitting.export`: {ui:kitting.export} shows **Export kitting list (PDF) button**
 - `live.card`: {ui:live.card} shows **Live potentials**
@@ -409,9 +410,15 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `proposal_accept`
 - `proposal_next`
 - `renumber_project_shown`
+- `report_saved`
+- `report_saved_grouped`
 - `safety_wear_50`
 - `standards_chosen`
 - `supply_current_set`
+- `template_column_removed`
+- `template_duplicated`
+- `template_exported`
+- `template_saved_in_project`
 - `terminals_bridged`
 - `waiver_restored`
 - `walkthrough_recording`

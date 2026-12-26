@@ -401,6 +401,51 @@ fn hidden_faults_survive_the_live_view_being_turned_off_and_on() {
     assert_eq!(step(&d), "first");
 }
 
+/// PC2-62: in the self-check a welded contactor pole is drawn like its siblings, not marked.
+#[test]
+fn a_self_check_does_not_mark_the_welded_pole() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "alu-selfcheck-faults", "first");
+    let k3 = d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .symbols()
+        .find(|s| {
+            let project = d.app.backend.document().unwrap().project();
+            s.pass_through.len() == 3
+                && s.device()
+                    .and_then(|id| project.device(id))
+                    .is_some_and(|dev| dev.tag.to_string().ends_with("-K3"))
+        })
+        .expect("the main poles of K3")
+        .clone();
+    let project = d.app.backend.document().unwrap().project().clone();
+    let solved = d.app.wb.live.solved(&project, 0.0);
+    let mut badges = crate::app::live::pole_badges(&project, k3.page, &solved.settled.poles);
+    let of_k3 = |badges: &[crate::app::live::PoleBadge]| -> Vec<(bool, bool)> {
+        badges
+            .iter()
+            .filter(|b| b.symbol == k3.id)
+            .map(|b| (b.closed, b.mixed))
+            .collect()
+    };
+    assert!(
+        of_k3(&badges).iter().any(|b| b.1),
+        "the weld splits the poles"
+    );
+    crate::app::live::hide_split_poles(
+        &project,
+        &mut badges,
+        &solved.settled.driven,
+        &solved.settled.energized,
+    );
+    let badges = of_k3(&badges);
+    assert_eq!(badges, [(false, false); 3]);
+}
+
 /// Another project dropping the faults is not a repair: the step stays open.
 #[test]
 fn faults_dropped_for_another_project_tick_no_repair_step() {

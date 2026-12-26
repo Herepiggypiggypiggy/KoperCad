@@ -1,0 +1,26 @@
+@title The motor window opens with the usual settings again
+@area Learn
+@sizes 1366x768 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text "Motor at variable frequency"
+wait 6
+key Enter
+wait 20
+click_text "V/f squared (fan, pump)"
+wait 8
+shot 01-ticked
+key Escape
+wait 8
+expect_not "V/f squared (fan, pump)"
+key ctrl+k
+wait 4
+text "Motor at variable frequency"
+wait 6
+key Enter
+wait 20
+expect "V/f squared (fan, pump)"
+shot 02-reopened
+check_layout

@@ -125,11 +125,15 @@ De bruine en grijze draden zijn aders van de kabels in dit project, waarvan de k
 """
 how = [
   "Right-click the finding about power net L1 and choose the menu entry that waives it with a reason.",
-  "Type **Core of a cable, colour set by the maker** and press {ui:issues.waive}.",
+  "Type **Core of a cable, colour set by the maker** in {ui:issues.waive_reason}.",
+  "Type your initials in {ui:issues.waive_author}, for example **AB**: someone has to own the decision.",
+  "Press {ui:issues.waive}.",
 ]
 how_nl = [
   "Klik met de rechtermuisknop op de bevinding over vermogensnet L1 en kies de menuoptie die hem met een reden negeert.",
-  "Typ **Core of a cable, colour set by the maker** en druk op {ui:issues.waive}.",
+  "Typ **Core of a cable, colour set by the maker** in {ui:issues.waive_reason}.",
+  "Typ je initialen in {ui:issues.waive_author}, bijvoorbeeld **AB**: iemand moet het besluit dragen.",
+  "Druk op {ui:issues.waive}.",
 ]
 hints = [
   "The finding sits in the {ui:issues.list}. Use the right mouse button on its row, not the left.",
@@ -143,6 +147,8 @@ solve = [
   { list_row = { list = "issues.list", row = "power net L1 is brown", right = true, choose = "Waive with a reason…" } },
   { ui_click = "issues.waive_reason" },
   { type_text = "Core of a cable, colour set by the maker" },
+  { ui_click = "issues.waive_author" },
+  { type_text = "AB" },
   { ui_click = "issues.waive" },
 ]
 

@@ -21,6 +21,7 @@ pub mod registry;
 pub mod spec;
 pub mod spec_export;
 pub mod spec_validate;
+pub mod terminal_sample;
 
 pub use motor_starter::{
     IncomingSupply, MotorStarter, motor_starter, motor_starter_in, motor_starter_with_changes,

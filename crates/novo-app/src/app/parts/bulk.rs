@@ -14,7 +14,8 @@ use eframe::egui;
 use novo_core::DeviceId;
 use novo_parts::{
     Catalog, CatalogPart, Confidence, InboxOptions, InboxReport, assign_choices, clear_parts,
-    default_inbox, import_inbox, prepare_inbox, propose_parts, remove_unused_parts, unused_parts,
+    default_inbox, import_inbox, prepare_inbox, propose_parts_for, remove_unused_parts,
+    unused_parts,
 };
 
 use crate::app::part_picker::selected_devices;
@@ -444,7 +445,8 @@ impl NovoApp {
             self.message(Level::Info, "Open a project to assign parts");
             return;
         };
-        let proposals = propose_parts(catalog, project, None);
+        let loads = novo_checks::motor_loads(project);
+        let proposals = propose_parts_for(catalog, project, None, &loads);
         let mut rows: Vec<AssignRow> = proposals
             .iter()
             .filter_map(|p| {
@@ -571,6 +573,9 @@ impl NovoApp {
                     }
                 });
                 crate::app::panel::fill_above(ui, 96.0, |ui| {
+                    // What the other columns need is left for them; a long part name is
+                    // cut in its box instead of widening the table.
+                    let part_width = (ui.available_width() - 380.0).clamp(230.0, 520.0);
                     egui::Grid::new("auto_assign_rows")
                         .num_columns(5)
                         .spacing([10.0, 6.0])
@@ -607,15 +612,15 @@ impl NovoApp {
                                     .collect();
                                 let names: Vec<&str> = texts.iter().map(String::as_str).collect();
                                 let mut at = shown;
-                                if novo_theme::kit::dropdown_sized(
+                                let (part_box, picked) = novo_theme::kit::dropdown_clipped(
                                     ui,
                                     ("auto_assign_part", row.device),
                                     &mut at,
                                     &names,
-                                    230.0,
-                                )
-                                .1
-                                {
+                                    part_width,
+                                );
+                                part_box.on_hover_text(names[shown]);
+                                if picked {
                                     row.chosen = Some(at);
                                 }
                                 let o = &row.options[shown];
@@ -780,7 +785,7 @@ mod tests {
     use super::*;
     use crate::app::gate1_tests::Drive;
     use novo_core::DeviceTag;
-    use novo_parts::CatalogPart;
+    use novo_parts::{CatalogPart, propose_parts};
 
     fn drive_with_devices() -> (tempfile::TempDir, Drive) {
         let dir = tempfile::tempdir().unwrap();

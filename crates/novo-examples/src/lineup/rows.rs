@@ -58,34 +58,33 @@ pub struct FromRows {
     pub config: LineupConfig,
 }
 
-/// A reference product whose maker value was read by hand. The planning article of the lineup is
-/// not a product and has no rating; the check uses the reference of the same current size and says so.
+/// A planning figure for a current size. The planning article of the lineup is not a product and has
+/// no rating; the check uses our own figure of the same size and says it is an estimate.
 pub struct Reference {
     /// Rated current of the reference, A (the lineup size it stands for).
     pub rated_a: f64,
-    /// Rated short-time withstand current or short-circuit rating, kA.
+    /// Planning short-time withstand current or short-circuit rating, kA.
     pub rating_ka: f64,
-    /// What the maker states, in the maker's words.
+    /// What kind of rating it is.
     pub basis: &'static str,
-    /// Article and where the value was read.
+    /// Where the figure comes from.
     pub source: &'static str,
 }
 
-/// Incoming switches: Siemens 3KD4232-0PE10-0 (400 A), Icw 13 kA for 1 s, data sheet dated 12.03.2015.
+/// Incoming switches.
 pub const INCOMER_REFERENCES: &[Reference] = &[Reference {
     rated_a: 400.0,
-    rating_ka: 13.0,
+    rating_ka: 12.0,
     basis: "Icw, 1 s",
-    source: "Siemens 3KD4232-0PE10-0 data sheet, https://static.mercateo.com/8a/ad2a47bdb38d422d92162af0181f7569/pdf/sie3kd4232-0pe10-0_en.pdf",
+    source: "our planning figure for a 400 A switch-disconnector, check the data sheet of yours",
 }];
 
-/// Busbar systems: Siemens 8US compact busbar system (up to 360 A, 3 pole), busbar supports
-/// 8US1923-5CA02, short-circuit current rating 54 kA IEC at 690 V (catalogue LV 10, 2025).
+/// Busbar systems.
 pub const BUSBAR_REFERENCES: &[Reference] = &[Reference {
     rated_a: 360.0,
-    rating_ka: 54.0,
-    basis: "short-circuit current rating SCCR, IEC, 3 pole",
-    source: "Siemens LV 10 catalogue 2025, 8US1923-5CA02, https://docs.rs-online.com/2960/A700000014066402.pdf",
+    rating_ka: 35.0,
+    basis: "short-circuit rating",
+    source: "our planning figure for a 360 A compact busbar, check the data sheet of yours",
 }];
 
 /// What the lineup configurator kept about a lineup, enough for the lineup check to run later on
@@ -173,7 +172,7 @@ impl LineupConfig {
                 ));
             }
             None => out.push_str(&format!(
-                "{what}: no maker value read for this size, compare the {ik:.0} kA of the supply with your own device data\n"
+                "{what}: no planning figure for this size, compare the {ik:.0} kA of the supply with your own device data\n"
             )),
         }
         };
@@ -225,7 +224,7 @@ impl LineupConfig {
                 )),
             }
         }
-        out.push_str("\nShort circuit (supply against read maker values)\n");
+        out.push_str("\nShort circuit (supply against planning figures)\n");
         out.push_str(&self.short_circuit_lines());
         out.push_str("Selectivity and heat are checked in their own windows.\n");
         out
@@ -510,7 +509,7 @@ give some of its rows another section"
         }
         if demand > 320.0 {
             return Err(LineupError(format!(
-                "the demand of about {demand:.0} A is above the planning 400 A incoming switch"
+                "the demand of about {demand:.0} A is above the 320 A this planning model puts on its 400 A incoming switch (80 %): lower the diversity or the number of feeders, or split the plant over two lineups"
             )));
         }
         notes.push(format!(

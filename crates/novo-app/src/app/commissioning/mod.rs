@@ -1698,7 +1698,8 @@ fn checks_tab(
                             })
                             .color(p.text_tertiary),
                         );
-                        widgets::section_label(ui, &name);
+                        // The count takes its room first; a long page name is
+                        // cut short instead of running under it.
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                             let color = if done.failed > 0 {
                                 p.error
@@ -1709,6 +1710,13 @@ fn checks_tab(
                                 egui::RichText::new(format!("{}/{}", done.done(), done.total))
                                     .monospace()
                                     .color(color),
+                            );
+                            ui.with_layout(
+                                egui::Layout::left_to_right(egui::Align::Center),
+                                |ui| {
+                                    ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Truncate);
+                                    widgets::section_label(ui, &name);
+                                },
                             );
                         });
                     });

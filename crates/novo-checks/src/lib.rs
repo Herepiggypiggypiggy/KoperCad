@@ -22,7 +22,7 @@
 //! | [`ZeroLengthWire`](ProblemKind::ZeroLengthWire) | warning | A wire of zero length that is not two touching pins |
 //! | [`WrongTerminalBlock`](ProblemKind::WrongTerminalBlock) | warning | A PE terminal built with a block the catalog does not mark PE, or another terminal built with a block it does |
 //! | [`SettingOutsideRange`](ProblemKind::SettingOutsideRange) | warning | A rated current stated on an adjustable protective device that is outside the range its part can be set to |
-//! | [`UndersizedWire`](ProblemKind::UndersizedWire) | warning | A wire on an overcurrent protective device that carries less than the device's rated current |
+//! | [`UndersizedWire`](ProblemKind::UndersizedWire) | warning | A wire on an overcurrent protective device that carries less than the device's rated current, or one that cannot carry its motor's current whatever the device is set to |
 //! | [`CableCore`](ProblemKind::CableCore) | warning, error for green-yellow misuse | A cable core used against its marking or the cable's limits (novo-cables' checks) |
 //! | [`TerminalUse`](ProblemKind::TerminalUse) | warning, error for a wrong potential or a one-sided fuse terminal | A terminal used against its kind (novo-terminals' checks) |
 //! | [`Plc`](ProblemKind::Plc) | warning, error where the I/O list would be wrong | A PLC card or channel that cannot be addressed or wired as drawn (novo-plc's checks) |
@@ -83,7 +83,7 @@
 //! | [`TransformerTap`](ProblemKind::TransformerTap) | warning | A single-phase transformer supplied more than 5 % from the rating of its primary tap, or on two taps |
 //! | [`SourceInterlock`](ProblemKind::SourceInterlock) | warning | Two contactors that feed one load from different supplies (a bypass beside a drive output, a reversing pair) where the coil circuit of one does not hold a break contact of the other; a stated `mechanical_interlock` silences it (`source_interlock`) |
 //! | [`StarterCoordination`](ProblemKind::StarterCoordination) | warning | A motor starter whose maker-stated coordination type is below the type the project needs (default 2), or is tested only up to a current below the fault current at the starter; nothing is said when the maker states nothing |
-//! | [`TransformerRegulation`](ProblemKind::TransformerRegulation) | warning | A transformer with a rated power whose secondary sags below 95 % under the load of the drawing (every contact closed), falls below 85 % while contactor coils pull in, or is loaded beyond its rating |
+//! | [`TransformerRegulation`](ProblemKind::TransformerRegulation) | warning | A transformer with a rated power whose secondary sags below 95 % under the load of the drawing (every contact closed), falls below 85 % while the coils one command switches together pull in, or is loaded beyond its rating |
 //! | [`SizingMismatch`](ProblemKind::SizingMismatch) | warning | A motor of a project made from a sizing whose power in the drawing is not the power the sizing gave |
 //! | [`MotorStart`](ProblemKind::MotorStart) | warning | A motor whose starting method (direct, star-delta, autotransformer, soft starter, drive) steps the busbar voltage down more than 10 %, takes it below 85 %, or leaves less torque than its stated load needs; an estimate from the supply impedance, the message names the method that passes |
 //! | [`PlantData`](ProblemKind::PlantData) | per finding | A part not made for the voltage, frequency or phases of its network, an undefined network, a zone device without an Ex marking, a part below the IP class of its place, a load with no current; see [`plant`] |
@@ -94,6 +94,7 @@
 //! | [`RailOverflow`](ProblemKind::RailOverflow) | warning | Devices needing more room than their DIN rail has |
 //! | [`FieldDeviceInCabinet`](ProblemKind::FieldDeviceInCabinet) | warning | A motor, valve or other field device placed on a mounting plate (it is outside the cabinet; its heat and size do not belong in the cabinet figures) |
 //! | [`DeviceOffRail`](ProblemKind::DeviceOffRail) | warning | A device on a DIN rail whose middle is not on the rail's line (plans made before rails ran through the device middles; Place all puts it right) |
+//! | [`OperatorDeviceInCabinet`](ProblemKind::OperatorDeviceInCabinet) | warning | A button, switch or lamp on the mounting plate of an enclosure with a door, with no stated mounting place |
 //! | [`DuctOverlap`](ProblemKind::DuctOverlap) | error | A wiring duct lying over another duct, a DIN rail or a device on the plate |
 //! | [`DeviceTooDeep`](ProblemKind::DeviceTooDeep) | error | A device deeper than the room between plate and door |
 //! | [`DoorGapTight`](ProblemKind::DoorGapTight) | warning | A device that leaves less than the minimum gap to the door |
@@ -129,6 +130,7 @@
 pub mod calc;
 pub mod calc_basis;
 mod calc_checks;
+pub use calc_checks::motor_loads;
 pub mod calc_plan;
 pub mod calc_view;
 mod checks;
@@ -465,6 +467,8 @@ pub enum ProblemKind {
     DeviceOffRail,
     /// A device that is mounted outside the cabinet sits on a plate.
     FieldDeviceInCabinet,
+    /// A button, switch or lamp on the mounting plate, behind the closed door.
+    OperatorDeviceInCabinet,
     /// A wiring duct that lies over a DIN rail or a device on the plate.
     DuctOverlap,
     /// A device deeper than the room between the plate and the door
@@ -498,7 +502,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 94] = [
+    pub const ALL: [ProblemKind; 95] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -540,6 +544,7 @@ impl ProblemKind {
         ProblemKind::RailOverflow,
         ProblemKind::DeviceOffRail,
         ProblemKind::FieldDeviceInCabinet,
+        ProblemKind::OperatorDeviceInCabinet,
         ProblemKind::DuctOverlap,
         ProblemKind::DeviceTooDeep,
         ProblemKind::DoorGapTight,
@@ -637,6 +642,7 @@ impl ProblemKind {
             | ProblemKind::RailOverflow
             | ProblemKind::DeviceOffRail
             | ProblemKind::FieldDeviceInCabinet
+            | ProblemKind::OperatorDeviceInCabinet
             | ProblemKind::DoorGapTight
             | ProblemKind::DoorSwing
             | ProblemKind::EnclosureDataMissing
@@ -746,6 +752,7 @@ impl ProblemKind {
             ProblemKind::RailOverflow => "Rail overfull",
             ProblemKind::DeviceOffRail => "Device off its rail's middle",
             ProblemKind::FieldDeviceInCabinet => "Field device in the cabinet",
+            ProblemKind::OperatorDeviceInCabinet => "Operator device in cabinet",
             ProblemKind::DuctOverlap => "Duct over duct, rail or device",
             ProblemKind::DeviceTooDeep => "Device too deep",
             ProblemKind::DoorGapTight => "Door gap tight",
@@ -846,6 +853,7 @@ impl ProblemKind {
             ProblemKind::RailOverflow => "check.rail_overflow",
             ProblemKind::DeviceOffRail => "check.device_off_rail",
             ProblemKind::FieldDeviceInCabinet => "check.field_device_in_cabinet",
+            ProblemKind::OperatorDeviceInCabinet => "check.operator_device_in_cabinet",
             ProblemKind::DuctOverlap => "check.duct_overlap",
             ProblemKind::DeviceTooDeep => "check.device_too_deep",
             ProblemKind::DoorGapTight => "check.door_gap_tight",

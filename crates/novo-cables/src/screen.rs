@@ -74,7 +74,7 @@ pub struct OverviewRow {
     pub used: usize,
     /// Conductors in all.
     pub cores: usize,
-    /// Conductors marked spare.
+    /// Conductors with no wire, marked spare or not (PC2-121).
     pub spare: usize,
 }
 
@@ -239,7 +239,7 @@ impl OverviewRow {
             cable: s.cable,
             used: conductors().filter(|r| r.wire.is_some()).count(),
             cores: conductors().count(),
-            spare: conductors().filter(|r| r.spare).count(),
+            spare: conductors().filter(|r| r.wire.is_none()).count(),
             tag: s.tag.clone(),
             type_name: s.type_name.clone(),
             length_m: s.length_m,

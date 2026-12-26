@@ -73,6 +73,28 @@ fn duplicate_and_delete_act_on_the_open_page_as_single_undo_steps() {
 }
 
 #[test]
+fn undo_and_redo_show_the_page_that_comes_back() {
+    let (_dir, mut d) = open();
+    let ctx = d.ctx.clone();
+    let first = d.app.current_page();
+    d.app.run_command(&ctx, "page.duplicate", None);
+    d.frame();
+    let copy = d.app.current_page();
+    assert_ne!(first, copy);
+    d.app.run(&ctx, Action::Undo);
+    d.frame();
+    d.app.run(&ctx, Action::Redo);
+    d.frame();
+    assert_eq!(d.app.current_page(), copy, "redo shows the copy again");
+    d.app.run_command(&ctx, "page.delete", None);
+    d.frame();
+    assert_ne!(d.app.current_page(), copy);
+    d.app.run(&ctx, Action::Undo);
+    d.frame();
+    assert_eq!(d.app.current_page(), copy, "undo shows the deleted page");
+}
+
+#[test]
 fn rename_opens_the_title_box_and_move_reorders() {
     let (_dir, mut d) = open();
     let ctx = d.ctx.clone();

@@ -991,6 +991,7 @@ pub fn wire_field_text(wire: &novo_core::Wire, name: &str) -> Option<String> {
         "method" => property("installation_method"),
         "insulation" => property("insulation"),
         "grouped" => property("grouped_circuits"),
+        "emc_class" => property("emc.class"),
         _ => None,
     }
 }

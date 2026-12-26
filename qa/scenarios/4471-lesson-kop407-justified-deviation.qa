@@ -74,6 +74,10 @@ click_anchor issues.waive_reason
 wait 10
 text "Core of a cable, colour set by the maker"
 wait 6
+click_anchor issues.waive_author
+wait 10
+text "AB"
+wait 6
 click_anchor issues.waive
 wait 10
 wait 12

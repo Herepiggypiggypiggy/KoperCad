@@ -1447,15 +1447,18 @@ fn manager_ui(
         match tone {
             Tone::Error => {
                 inline_flag(ui, true, false, "Add-on action failed", &text);
-                if let Some((_, entry)) = m.retry.as_ref().filter(|(said, _)| *said == text) {
-                    ui.label(&text);
-                    if ui.button("Retry").clicked() {
-                        actions.push(Act::Fetch(entry.clone()));
-                    }
+                // What was refused and why is the answer to the button just pressed: it is
+                // read without opening the flag (PW-A-003).
+                ui.label(&text);
+                if let Some((_, entry)) = m.retry.as_ref().filter(|(said, _)| *said == text)
+                    && ui.button("Retry").clicked()
+                {
+                    actions.push(Act::Fetch(entry.clone()));
                 }
             }
             Tone::Warning => {
                 inline_flag(ui, false, false, "Add-on notice", &text);
+                ui.label(&text);
             }
             _ => {
                 widgets::banner(ui, *tone, &text, |_| {});

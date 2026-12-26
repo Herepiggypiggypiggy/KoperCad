@@ -148,18 +148,18 @@ id = "see-section"
 title = "Open the section on its plate"
 title_nl = "Open de sectie op zijn plaat"
 text = """
-The page belongs to a real cabinet. The Cabinet view opens the section of the page you are on.
+The page belongs to a real cabinet. The Cabinet view shows one section at a time, and you choose which one.
 """
 text_nl = """
-De pagina hoort bij een echte kast. De kastweergave opent de sectie van de pagina waar je op staat.
+De pagina hoort bij een echte kast. De kastweergave toont steeds één sectie, en je kiest welke.
 """
 how = [
   "Click {ui:switcher.cabinet} at the top.",
-  "The plate of +CAB2 opens with its devices placed.",
+  "If another plate opens, choose **+CAB2** in the list at the top left. Its devices are placed.",
 ]
 how_nl = [
   "Klik bovenaan op {ui:switcher.cabinet}.",
-  "De plaat van +CAB2 opent met zijn apparaten geplaatst.",
+  "Opent er een andere plaat, kies dan **+CAB2** in de lijst linksboven. De apparaten zijn geplaatst.",
 ]
 point = { ui = "switcher.cabinet" }
 expect = { command = "view.cabinet" }

@@ -92,6 +92,8 @@ pub(crate) struct Workbench {
     pub(super) drawer: Option<Drawer>,
     /// The cable whose cores the Cables tab shows.
     pub(super) drawer_cable: Option<novo_core::CableId>,
+    /// The drawer's height and the window height it was chosen at.
+    pub(super) drawer_sizing: Option<(f32, f32)>,
     /// The strip editor of the Terminals tab.
     pub(super) terminal_edit: super::terminal_edit::TerminalEdit,
     /// The location typed in the Devices drawer's "Set location" field.
@@ -197,6 +199,7 @@ impl Default for Workbench {
             device_table: None,
             drawer: None,
             drawer_cable: None,
+            drawer_sizing: None,
             terminal_edit: Default::default(),
             location_edit: String::new(),
             devices_checked: Default::default(),

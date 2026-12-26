@@ -340,3 +340,40 @@ fn a_thin_wire_in_a_parallel_branch_is_judged() {
         "{thin:?} {c:?}"
     );
 }
+
+/// PC2-66: a short panel wire with a length must not pass the circuit while
+/// the cable out to the motor has none.
+#[test]
+fn a_motor_cable_without_a_length_is_not_passed_on_the_panel_wire() {
+    let (mut doc, ms) = starter();
+    feed(&mut doc, &ms, 2.5, 2.0);
+    doc.transact("No cable length", |tx| {
+        tx.update::<Cable>(ms.w1, |c| c.length_m = None)
+    })
+    .unwrap();
+    let status = |s: &CalcSheet, title: &str| {
+        let c = s.circuits.iter().find(|c| c.device == ms.f1).unwrap();
+        let mut rows = c.report.as_ref().unwrap().rows.iter();
+        let row = rows.find(|r| r.title == title).unwrap();
+        (row.status, row.text.clone())
+    };
+    let before = sheet(&doc);
+    for title in ["Voltage drop", "Short-circuit (minimum)"] {
+        let (got, text) = status(&before, title);
+        assert_eq!(got, Status::Unknown, "{title}: {text}");
+        assert!(text.starts_with("not checked, length missing"), "{text}");
+    }
+    let c = before.circuits.iter().find(|c| c.device == ms.f1).unwrap();
+    assert!(
+        c.missing.iter().any(|m| m.ends_with("to the load")),
+        "{:?}",
+        c.missing
+    );
+
+    doc.transact("Cable length", |tx| {
+        tx.update::<Cable>(ms.w1, |c| c.length_m = Some(25.0))
+    })
+    .unwrap();
+    let (got, text) = status(&sheet(&doc), "Voltage drop");
+    assert_eq!(got, Status::Pass, "{text}");
+}

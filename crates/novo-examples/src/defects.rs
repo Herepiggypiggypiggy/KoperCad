@@ -95,6 +95,9 @@ pub struct Defect {
     pub kind: DefectKind,
     /// The object the learner must name, as it is tagged in the flawed project.
     pub subject: String,
+    /// Other objects that are a right answer too (both ends of a missing wire).
+    #[serde(default)]
+    pub also: Vec<String>,
     /// What is wrong, in a sentence: the finding the learner should report.
     pub finding: String,
     #[serde(default, rename = "edit")]
@@ -457,22 +460,40 @@ fn same_subject(planted: &str, said: &str) -> bool {
     !short.starts_with(['=', '+']) && planted.ends_with(&short)
 }
 
+impl Defect {
+    fn accepts(&self, said: &str) -> bool {
+        same_subject(&self.subject, said) || self.also.iter().any(|s| same_subject(s, said))
+    }
+}
+
 /// Scores findings against the planted defects. A finding counts for the first unfound defect
-/// whose subject it names (and whose kind it gives, if it gives one); anything else is false.
+/// whose subject it names (and whose kind it gives, if it gives one), and failing that for the
+/// first that lists it under `also`; anything else is false.
 pub fn grade(defects: &Defects, findings: &Findings) -> Grade {
     let mut found: Vec<&Defect> = Vec::new();
     let mut false_findings = Vec::new();
     for (i, f) in findings.findings.iter().enumerate() {
         let kind = f.kind.as_deref().map(DefectKind::parse);
-        let hit = defects.defects.iter().find(|d| {
+        let open = |d: &&Defect| {
             !found.iter().any(|x| x.id == d.id)
-                && same_subject(&d.subject, &f.subject)
                 && match kind {
                     None => true,
                     Some(Some(k)) => k == d.kind,
                     Some(None) => false,
                 }
-        });
+        };
+        let hit = defects
+            .defects
+            .iter()
+            .filter(open)
+            .find(|d| same_subject(&d.subject, &f.subject))
+            .or_else(|| {
+                defects
+                    .defects
+                    .iter()
+                    .filter(open)
+                    .find(|d| d.accepts(&f.subject))
+            });
         match hit {
             Some(d) => found.push(d),
             None => false_findings.push(i + 1),

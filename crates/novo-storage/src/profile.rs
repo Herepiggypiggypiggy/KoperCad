@@ -14,6 +14,31 @@ use std::sync::OnceLock;
 /// The environment variable that names the profile folder.
 pub const ENV: &str = "KOPERCAD_PROFILE_DIR";
 
+/// A file with this name next to the programs makes the folder portable:
+/// everything goes to a `data` folder beside them.
+pub const PORTABLE_MARKER: &str = "kopercad.portable";
+
+/// The profile folder a portable install uses: `data` next to the program
+/// `exe`, when the marker file is there.
+pub fn portable_beside(exe: &std::path::Path) -> Option<PathBuf> {
+    let dir = exe.parent()?;
+    dir.join(PORTABLE_MARKER)
+        .is_file()
+        .then(|| dir.join("data"))
+}
+
+/// Uses the portable folder for this run when this program sits in one and no
+/// profile folder was named.
+pub fn use_portable_folder() {
+    if std::env::var_os(ENV).is_none()
+        && let Some(dir) = std::env::current_exe()
+            .ok()
+            .and_then(|exe| portable_beside(&exe))
+    {
+        set_root(dir);
+    }
+}
+
 static ROOT: OnceLock<PathBuf> = OnceLock::new();
 
 /// Sets the profile folder for this run (the `--profile-dir` flag). Only the
@@ -68,6 +93,17 @@ pub fn document_dir() -> Option<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Product walk: the portable command-line tool installed add-ons into the
+    /// user's profile, where the portable program never looks.
+    #[test]
+    fn a_program_beside_the_marker_keeps_its_files_beside_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let exe = dir.path().join("kopercad-cli.exe");
+        assert_eq!(portable_beside(&exe), None);
+        std::fs::write(dir.path().join(PORTABLE_MARKER), "").unwrap();
+        assert_eq!(portable_beside(&exe), Some(dir.path().join("data")));
+    }
 
     #[test]
     fn an_empty_or_missing_variable_means_no_profile() {
