@@ -134,6 +134,7 @@ how_nl = [
   "Typ met -M1 nog geselecteerd 0.88 in de rij Power factor at the plate load van de Inspector en druk op Enter.",
 ]
 point = { at = { device = "-M1" } }
+note = [ { ui = "inspector.power_factor", text = "Type it here", text_nl = "Typ het hier" } ]
 expect = { field = { device = "-M1", name = "power_factor", equals = "0.88" } }
 solve = [ { select = "-M1" }, { set_property = { device = "-M1", name = "power_factor", value = "0.88" } } ]
 

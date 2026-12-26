@@ -23,13 +23,8 @@ shot 02-profile-m1-card
 note typed by real input (hand-patched walk)
 click 217 445
 wait 10
-scroll 1180 600 -200
-wait 10
-click_text "Calculation inputs"
-wait 10
-scroll 1180 600 -250
-wait 8
-click 1180 632
+# The step points at its Inspector row, which the app scrolls into view.
+click_anchor inspector.load_profile
 wait 4
 text 4000@100
 key Enter
@@ -42,9 +37,8 @@ shot 03-profile-m2-card
 note typed by real input (hand-patched walk)
 click 817 445
 wait 10
-scroll 1180 600 0
-wait 8
-click 1180 573
+# The step points at its Inspector row, which the app scrolls into view.
+click_anchor inspector.load_profile
 wait 4
 text 4000@100
 key Enter
@@ -55,9 +49,8 @@ note step 4 efficiency-m2
 expect "Give -M2 its 91 % plate"
 shot 04-efficiency-m2-card
 note typed by real input (hand-patched walk)
-scroll 1180 600 0
-wait 8
-click 1260 551
+# The step points at its Inspector row, which the app scrolls into view.
+click_anchor inspector.efficiency_pct
 wait 4
 text 91
 key Enter
@@ -75,7 +68,7 @@ check_layout
 try click_text "Next"
 wait 12
 note step 6 open-calc
-expect "Open the Calculations window"
+expect "Open the Calculations pane"
 shot 06-open-calc-card
 key ctrl+k
 wait 4
@@ -102,30 +95,32 @@ shot 08-read-gap-after
 check_layout
 try click_text "Next"
 wait 12
-note step 9 profile-light
-expect "Run -M2 half its hours at half load"
-shot 09-profile-light-card
-note typed by real input (hand-patched walk)
-scroll 1180 600 0
+note step 9 predict-light
+expect "Predict the new figure"
+shot 09-predict-light-card
+click_text "About 7 240 kWh"
 wait 8
-click 1180 605
+wait 12
+shot 09-predict-light-after
+check_layout
+try click_text "Next"
+wait 12
+note step 10 profile-light
+expect "Run -M2 half its hours at half load"
+shot 10-profile-light-card
+note typed by real input (hand-patched walk)
+# The step points at its Inspector row, which the app scrolls into view.
+# At 1366x768 the open Calculations pane folds the Inspector: a learner clicks its title first.
+click_text "Inspector"
+wait 10
+click_anchor inspector.load_profile
 wait 4
 key ctrl+a
 text 2000@100, 2000@50
 key Enter
 wait 12
-shot 09-profile-light-after
+shot 10-profile-light-after
 check_layout
-note step 10 predict-light
-expect "Predict the new figure"
-shot 10-predict-light-card
-click_text "About 7 240 kWh"
-wait 8
-wait 12
-shot 10-predict-light-after
-check_layout
-try click_text "Next"
-wait 12
 note step 11 read-light
 expect "Read the new row"
 shot 11-read-light-card
