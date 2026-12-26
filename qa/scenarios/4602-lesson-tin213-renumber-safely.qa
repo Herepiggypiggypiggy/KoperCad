@@ -41,7 +41,7 @@ wait 8
 wait 12
 shot 03-choose-scope-after
 check_layout
-try click_text "Next"
+# The tick is followed by the runner's own Next (@auto_next); a second one would skip step 4.
 wait 12
 note step 4 read-preview
 expect "Only six nets would change"
