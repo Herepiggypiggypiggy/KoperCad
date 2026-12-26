@@ -260,6 +260,78 @@ pub fn plan_route(
     end_wires: &[WireId],
     ignore: &[WireId],
 ) -> Result<Vec<Point>, Refusal> {
+    let routed = plan_any_route(
+        project,
+        page,
+        a,
+        from,
+        corners,
+        b,
+        to,
+        start_wires,
+        end_wires,
+        ignore,
+    );
+    if !corners.is_empty() {
+        return routed;
+    }
+    let foreign = foreign_pins(project, page, a, b);
+    // The route found, or the pins' own route that was turned away for it.
+    let passes = |bends: &[Point]| through_pin(a, bends, b, &foreign);
+    let own = route_through(a, from, &[], b, to);
+    let through = routed
+        .as_ref()
+        .is_ok_and(|bends| !bends.is_empty() && passes(bends))
+        || (!own.is_empty() && passes(&own));
+    if !through {
+        return routed;
+    }
+    // A routed wire that runs through another pin reads as joined to it (PC2-72: two wires from
+    // the outputs of a supply each ran through the other's pin). Where the pins leave no room for
+    // the usual route, turn once at a pin's level or cross over halfway between the two.
+    let index = SegmentIndex::new(project, page);
+    let boxes = device_boxes(project, page, a, b);
+    let clear = |bends: &Vec<Point>| {
+        let mut pts = vec![a];
+        pts.extend_from_slice(bends);
+        pts.push(b);
+        // Pins at both ends: wires of the same pin may run together.
+        blocking(
+            index.overlaps(&pts, ignore),
+            a,
+            start_wires,
+            b,
+            end_wires,
+            (true, true),
+        )
+        .is_empty()
+    };
+    tight_routes(a, b)
+        .into_iter()
+        .filter(|bends| {
+            eases_out(a, from, b, to, bends)
+                && clear(bends)
+                && !through_pin(a, bends, b, &foreign)
+                && !on_body(a, bends, b, &boxes)
+        })
+        .min_by_key(|bends| route_cost(a, bends, b))
+        .map_or(routed, Ok)
+}
+
+/// [`plan_route`] before the look at the pins it passes over.
+#[allow(clippy::too_many_arguments)]
+fn plan_any_route(
+    project: &Project,
+    page: PageId,
+    a: Point,
+    from: Option<Direction>,
+    corners: &[Point],
+    b: Point,
+    to: Option<Direction>,
+    start_wires: &[WireId],
+    end_wires: &[WireId],
+    ignore: &[WireId],
+) -> Result<Vec<Point>, Refusal> {
     let index = SegmentIndex::new(project, page);
     // A copy of a stretch is refused where the wire ends in the open (on
     // another wire); between two pins it is the wire the pins already have.
@@ -487,6 +559,68 @@ fn valid_exits(
     };
     leaves(a, bends.first().copied().unwrap_or(b), from)
         && leaves(b, bends.last().copied().unwrap_or(a), to)
+}
+
+/// The pins of `page` other than the wire's own two ends.
+fn foreign_pins(project: &Project, page: PageId, a: Point, b: Point) -> Vec<Point> {
+    let mut out = Vec::new();
+    for id in project.page_contents(page).symbols {
+        let Some(s) = project.symbol(id) else {
+            continue;
+        };
+        out.extend(
+            (0..s.pins.len())
+                .filter_map(|i| s.pin_position(i as u16))
+                .filter(|p| !p.approx_eq(a, EPS) && !p.approx_eq(b, EPS)),
+        );
+    }
+    out
+}
+
+/// Whether the wire from `a` through `bends` to `b` passes over one of `pins`.
+fn through_pin(a: Point, bends: &[Point], b: Point, pins: &[Point]) -> bool {
+    pins.iter().any(|p| on_body(a, bends, b, &[(*p, *p)]))
+}
+
+/// Whether a wire runs through one of `boxes`.
+fn on_body(a: Point, bends: &[Point], b: Point, boxes: &[(Point, Point)]) -> bool {
+    let mut pts = vec![a];
+    pts.extend_from_slice(bends);
+    pts.push(b);
+    pts.windows(2)
+        .any(|s| boxes.iter().any(|bx| segment_hits_box(s[0], s[1], *bx)))
+}
+
+/// The routes left for two pins with no room for stubs between them: one bend at either pin's
+/// level, or a cross-over halfway, off the grid if need be.
+fn tight_routes(a: Point, b: Point) -> [Vec<Point>; 4] {
+    let (mx, my) = ((a.x + b.x) / 2.0, (a.y + b.y) / 2.0);
+    [
+        vec![Point::new(a.x, b.y)],
+        vec![Point::new(b.x, a.y)],
+        vec![Point::new(a.x, my), Point::new(b.x, my)],
+        vec![Point::new(mx, a.y), Point::new(mx, b.y)],
+    ]
+}
+
+/// Whether neither end of the route runs back into its own symbol: each end leaves its pin along
+/// the pin's direction or across it.
+fn eases_out(
+    a: Point,
+    from: Option<Direction>,
+    b: Point,
+    to: Option<Direction>,
+    bends: &[Point],
+) -> bool {
+    let eases = |pin: Point, next: Point, direction: Option<Direction>| {
+        direction.is_none_or(|d| {
+            let v = d.vector();
+            let delta = next - pin;
+            delta.x * v.x + delta.y * v.y > -EPS
+        })
+    };
+    eases(a, bends.first().copied().unwrap_or(b), from)
+        && eases(b, bends.last().copied().unwrap_or(a), to)
 }
 
 /// How far a device's body is taken to reach beyond its outermost pins
