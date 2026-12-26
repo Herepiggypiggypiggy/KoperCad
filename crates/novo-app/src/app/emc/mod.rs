@@ -296,12 +296,15 @@ pub(in crate::app) fn preview_card(
                 // button (walk PC2-21: 63 findings before, 67 after, plain Apply).
                 let worse = v.findings_after > v.findings_before;
                 if worse {
-                    ui.colored_label(
-                        p.warning,
-                        format!(
+                    crate::app::flags::shell::inline_flag(
+                        ui,
+                        false,
+                        false,
+                        &format!(
                             "This fix makes it worse: {} findings before, {} after.",
                             v.findings_before, v.findings_after
                         ),
+                        "The findings it brings are listed below. Apply anyway still takes one undo step.",
                     );
                 }
                 let button = ui
