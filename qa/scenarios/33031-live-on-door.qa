@@ -1,0 +1,28 @@
+@title Live on the cabinet door: the push buttons can be pressed
+@area Cabinet
+# Live on the cabinet door: the door's push buttons get their state and a cap to press.
+# The plate list has no label of its own, so it and its door row are clicked by place.
+open_starter_example
+wait 20
+click_text Cabinet #1
+wait 20
+key ctrl+k
+wait 4
+text place all
+wait 6
+key Enter
+wait 30
+key Escape
+wait 6
+key shift+l
+wait 30
+shot cabinet-live-rest
+check_layout
+check_blank cabinet-live-rest
+click 225 69
+wait 10
+click 260 125
+wait 30
+shot door-live-rest
+check_layout
+check_blank door-live-rest
