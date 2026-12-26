@@ -466,6 +466,7 @@ in the documentation.",
 fn segment<T: Copy + PartialEq>(ui: &mut egui::Ui, value: &mut T, options: &[(T, &str)]) {
     let mut index = options.iter().position(|(v, _)| v == value).unwrap_or(0);
     let labels: Vec<&str> = options.iter().map(|(_, l)| *l).collect();
+    functions::wrap_before(ui, 190.0);
     if widgets::segmented(ui, &mut index, &labels) {
         *value = options[index].0;
     }
