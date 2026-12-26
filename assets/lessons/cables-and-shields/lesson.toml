@@ -115,10 +115,10 @@ id = "draw-line"
 title = "Draw the line across both wires"
 title_nl = "Trek de lijn over beide draden"
 text = """
-Click on the empty page left of the first transmitter wire, then right of the second wire, and finish the line. Both wires become one 3-core cable, -W1; its third core stays free.
+Click on the empty page left of the first transmitter wire, then right of the second wire, and finish the line. Both wires become one 3-core cable, -W1 (the list shows it as =P1-W1); its third core stays free.
 """
 text_nl = """
-Klik op de lege pagina links van de eerste draad van de niveauzender en dan rechts van de tweede draad, en rond de lijn af. Beide draden worden een kabel met 3 aders, -W1; de derde ader blijft vrij.
+Klik op de lege pagina links van de eerste draad van de niveauzender en dan rechts van de tweede draad, en rond de lijn af. Beide draden worden een kabel met 3 aders, -W1 (de lijst toont hem als =P1-W1); de derde ader blijft vrij.
 """
 how = [
   "Click on empty page at the left of the first transmitter wire, about halfway between terminal 4 and -B1",
