@@ -94,6 +94,7 @@
 //! | [`RailOverflow`](ProblemKind::RailOverflow) | warning | Devices needing more room than their DIN rail has |
 //! | [`FieldDeviceInCabinet`](ProblemKind::FieldDeviceInCabinet) | warning | A motor, valve or other field device placed on a mounting plate (it is outside the cabinet; its heat and size do not belong in the cabinet figures) |
 //! | [`DeviceOffRail`](ProblemKind::DeviceOffRail) | warning | A device on a DIN rail whose middle is not on the rail's line (plans made before rails ran through the device middles; Place all puts it right) |
+//! | [`OperatorDeviceInCabinet`](ProblemKind::OperatorDeviceInCabinet) | warning | A button, switch or lamp on the mounting plate of an enclosure with a door, with no stated mounting place |
 //! | [`DuctOverlap`](ProblemKind::DuctOverlap) | error | A wiring duct lying over another duct, a DIN rail or a device on the plate |
 //! | [`DeviceTooDeep`](ProblemKind::DeviceTooDeep) | error | A device deeper than the room between plate and door |
 //! | [`DoorGapTight`](ProblemKind::DoorGapTight) | warning | A device that leaves less than the minimum gap to the door |
@@ -465,6 +466,8 @@ pub enum ProblemKind {
     DeviceOffRail,
     /// A device that is mounted outside the cabinet sits on a plate.
     FieldDeviceInCabinet,
+    /// A button, switch or lamp on the mounting plate, behind the closed door.
+    OperatorDeviceInCabinet,
     /// A wiring duct that lies over a DIN rail or a device on the plate.
     DuctOverlap,
     /// A device deeper than the room between the plate and the door
@@ -498,7 +501,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 94] = [
+    pub const ALL: [ProblemKind; 95] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -540,6 +543,7 @@ impl ProblemKind {
         ProblemKind::RailOverflow,
         ProblemKind::DeviceOffRail,
         ProblemKind::FieldDeviceInCabinet,
+        ProblemKind::OperatorDeviceInCabinet,
         ProblemKind::DuctOverlap,
         ProblemKind::DeviceTooDeep,
         ProblemKind::DoorGapTight,
@@ -637,6 +641,7 @@ impl ProblemKind {
             | ProblemKind::RailOverflow
             | ProblemKind::DeviceOffRail
             | ProblemKind::FieldDeviceInCabinet
+            | ProblemKind::OperatorDeviceInCabinet
             | ProblemKind::DoorGapTight
             | ProblemKind::DoorSwing
             | ProblemKind::EnclosureDataMissing
@@ -746,6 +751,7 @@ impl ProblemKind {
             ProblemKind::RailOverflow => "Rail overfull",
             ProblemKind::DeviceOffRail => "Device off its rail's middle",
             ProblemKind::FieldDeviceInCabinet => "Field device in the cabinet",
+            ProblemKind::OperatorDeviceInCabinet => "Operator device in cabinet",
             ProblemKind::DuctOverlap => "Duct over duct, rail or device",
             ProblemKind::DeviceTooDeep => "Device too deep",
             ProblemKind::DoorGapTight => "Door gap tight",
@@ -846,6 +852,7 @@ impl ProblemKind {
             ProblemKind::RailOverflow => "check.rail_overflow",
             ProblemKind::DeviceOffRail => "check.device_off_rail",
             ProblemKind::FieldDeviceInCabinet => "check.field_device_in_cabinet",
+            ProblemKind::OperatorDeviceInCabinet => "check.operator_device_in_cabinet",
             ProblemKind::DuctOverlap => "check.duct_overlap",
             ProblemKind::DeviceTooDeep => "check.device_too_deep",
             ProblemKind::DoorGapTight => "check.door_gap_tight",

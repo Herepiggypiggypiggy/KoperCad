@@ -8,6 +8,9 @@
 open_starter_example
 wait 20
 install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+# the step closes the add-on window with a click that now lands on the Commissioning tab at 1366
+click_text "Schematic"
+wait 8
 click_text File #1
 wait 6
 click_text "Templates and examples..."

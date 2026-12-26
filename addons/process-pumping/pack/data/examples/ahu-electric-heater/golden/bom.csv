@@ -32,7 +32,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 30,1,Generic,TIMER-ON-24VDC,TIMER-ON-24VDC,"Time relay, on-delay 0.5 to 30 s, 24 V DC, 1 changeover",,"=""=AH+CAB-K97"""
 31,44,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"'=AH+CAB-X0:L1, =AH+CAB-X0:L2, =AH+CAB-X0:L3, =AH+CAB-X0:N, =AH+CAB-X1:11U, =AH+CAB-X1:11V, =AH+CAB-X1:11W, =AH+CAB-X1:12U, =AH+CAB-X1:12V, =AH+CAB-X1:12W, =AH+CAB-X1:13U, =AH+CAB-X1:13V, =AH+CAB-X1:13W, =AH+CAB-X1:14U, =AH+CAB-X1:14V, =AH+CAB-X1:14W, =AH+CAB-X2:1A, =AH+CAB-X2:1B, =AH+CAB-X2:2A, =AH+CAB-X2:2B, =AH+CAB-X2:3A, =AH+CAB-X2:3B, =AH+CAB-X2:4A, =AH+CAB-X2:4B, =AH+CAB-X2:5A, =AH+CAB-X2:5B, =AH+CAB-X2:6A, =AH+CAB-X2:6B, =AH+CAB-X2:7A, =AH+CAB-X2:7B, =AH+CAB-X2:8A, =AH+CAB-X2:8B, =AH+CAB-X2:9A, =AH+CAB-X2:9B, =AH+CAB-X2:10A, =AH+CAB-X2:10B, =AH+CAB-X2:20A, =AH+CAB-X2:20B, =AH+CAB-X2:Y1P, =AH+CAB-X2:Y1Y, =AH+CAB-X2:Y1Z, =AH+CAB-X2:Y2P, =AH+CAB-X2:Y2Y, =AH+CAB-X2:Y2Z"
 32,5,Phoenix Contact,3044089,"UT 2,5-PE","Protective conductor terminal block 2.5 mm², green-yellow",,"=""=AH+CAB-X0:PE, =AH+CAB-X1:11PE, =AH+CAB-X1:12PE, =AH+CAB-X1:13PE, =AH+CAB-X1:14PE"""
-33,1,Pilz,777313,PNOZ X3P,"Safety relay PNOZ X3P, 3 NO safety contacts + 1 NC auxiliary, supply 24 to 240 V AC/DC",,"=""=AH+CAB-K60"""
+33,1,Pilz,777313,PNOZ X3P,"Safety relay PNOZ X3P, 3 NO safety contacts + 1 NC auxiliary, supply 24 to 230 V AC/DC",,"=""=AH+CAB-K60"""
 34,2,Siemens,3RT2016-1BB41,3RT2016,"Contactor S00, 3 pole, AC-3 9 A / 4 kW at 400 V, coil 24 V DC, 1 NO",,"=""=AH+CAB-K61, =AH+CAB-K62"""
 35,2,Siemens,3SU1100-0AB40-1BA0,3SU1100,"Push button 22 mm, green, momentary, 1 NO",,"=""=AH+CAB-S60, =AH+CAB-S61"""
 

@@ -9,6 +9,9 @@ wait 10
 open_starter_example
 wait 20
 install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+# the step closes the add-on window with a click that now lands on the Commissioning tab at 1366
+click_text "Schematic"
+wait 8
 wait 10
 key ctrl+k
 wait 4
@@ -117,6 +120,9 @@ wait 12
 note step 10 service
 expect "Wait for the lamp"
 shot 10-service-card
+# the plant window is folded by now: open it from its title bar
+click_text "Filter plant"
+wait 8
 click_text "10×" Button
 wait 200
 shot 10-service-after
@@ -126,8 +132,12 @@ wait 12
 note step 11 wash
 expect "The filter gets dirty"
 shot 11-wash-card
+# and it has folded again after the step changed
+click_text "Filter plant"
+wait 8
 click_text "Nearly dirty filter" Button
-wait_text "Rinse and go on" 120
+# the wash takes a while; Next stays grey until the step has ticked
+wait_s 45
 shot 11-wash-after
 check_layout
 try click_text "Next"
@@ -135,7 +145,8 @@ wait 12
 note step 12 back
 expect "Rinse and go on"
 shot 12-back-card
-wait_text "A worn backwash pump" 120
+# the rinse takes longer than the wash
+wait_s 100
 shot 12-back-after
 check_layout
 try click_text "Next"
@@ -152,6 +163,8 @@ wait 12
 note step 14 lamp
 expect "The lamp breaks"
 shot 14-lamp-card
+click_text "Filter plant"
+wait 8
 click_text "UV lamp works" CheckBox
 wait 40
 shot 14-lamp-after

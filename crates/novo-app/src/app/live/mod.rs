@@ -3144,6 +3144,7 @@ impl NovoApp {
             self.learn_signal("live_reset");
         }
         if open_plc {
+            self.learn_command("sim.plc_program");
             self.wb.live.plc.window = true;
         }
         if open_controller {
@@ -3424,7 +3425,11 @@ impl NovoApp {
     /// A click on a pole badge: `together` flips every pole of the symbol
     /// (a plain click), else this pole only (Shift+click).
     pub(super) fn live_pole_clicked(&mut self, symbol: SymbolId, group: usize, together: bool) {
-        self.live_select(symbol);
+        // In a lesson a selection opens the Inspector over half of the Learn card, so only a
+        // step that asks for one gets it (PC2-116).
+        if self.learn.run.is_none() || self.learn_asks_to_select() {
+            self.live_select(symbol);
+        }
         // "Click the device" must not work it as well: a learner who did opened the overload
         // contact and then read it as the fault (walk row B7-54).
         if !self.learn_asks_to_select() {
@@ -4032,5 +4037,31 @@ mod hover_tests {
         assert_eq!(distance_to_segment(egui::pos2(5.0, 3.0), a, b), 3.0);
         assert_eq!(distance_to_segment(egui::pos2(-4.0, 3.0), a, b), 5.0);
         assert_eq!(distance_to_segment(egui::pos2(1.0, 1.0), a, a), 2f32.sqrt());
+    }
+}
+
+#[cfg(test)]
+mod lesson_badge_tests {
+    use crate::app::gate1_tests::Drive;
+
+    /// PC2-116: in a lesson a badge click works the device and leaves the Inspector shut.
+    #[test]
+    fn a_pole_badge_in_a_lesson_selects_nothing() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.learn.reload();
+        d.app.learn.use_progress_file(dir.path().join("learn.json"));
+        d.app.learn.advance_after = std::time::Duration::from_secs(3600);
+        d.app.start_lesson_now("live-view");
+        d.frame();
+        let page = d.app.current_page().unwrap();
+        let project = d.app.document().unwrap().project();
+        let badge = super::pole_badges(project, page, &novo_sim::PoleState::all_open())
+            .into_iter()
+            .next()
+            .expect("the first page has a switch");
+        d.app.live_pole_clicked(badge.symbol, badge.group, true);
+        d.frame();
+        assert!(d.app.canvas.schematic().unwrap().selection().is_empty());
     }
 }

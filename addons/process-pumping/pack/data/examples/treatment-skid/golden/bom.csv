@@ -31,7 +31,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 29,3,Generic,VALVE-24V,VALVE-24V,"Valve 24 V DC, open/close, closed by its spring",,"=""=WT+FLD-Y1, =WT+FLD-Y2, =WT+FLD-Y3"""
 30,31,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"'=WT+CAB-X0:L1, =WT+CAB-X0:L2, =WT+CAB-X0:L3, =WT+CAB-X0:N, =WT+CAB-X1:11U, =WT+CAB-X1:11V, =WT+CAB-X1:11W, =WT+CAB-X1:12U, =WT+CAB-X1:12V, =WT+CAB-X1:12W, =WT+CAB-X1:13U, =WT+CAB-X1:13V, =WT+CAB-X1:13W, =WT+CAB-X1:14L, =WT+CAB-X1:14N, =WT+CAB-X2:1A, =WT+CAB-X2:1B, =WT+CAB-X2:2A, =WT+CAB-X2:2B, =WT+CAB-X2:3A, =WT+CAB-X2:3B, =WT+CAB-X2:4A, =WT+CAB-X2:4B, =WT+CAB-X2:20A, =WT+CAB-X2:20B, =WT+CAB-X2:Y1P, =WT+CAB-X2:Y1Z, =WT+CAB-X2:Y2P, =WT+CAB-X2:Y2Z, =WT+CAB-X2:Y3P, =WT+CAB-X2:Y3Z"
 31,5,Phoenix Contact,3044089,"UT 2,5-PE","Protective conductor terminal block 2.5 mm², green-yellow",,"=""=WT+CAB-X0:PE, =WT+CAB-X1:11PE, =WT+CAB-X1:12PE, =WT+CAB-X1:13PE, =WT+CAB-X1:14PE"""
-32,1,Pilz,777313,PNOZ X3P,"Safety relay PNOZ X3P, 3 NO safety contacts + 1 NC auxiliary, supply 24 to 240 V AC/DC",,"=""=WT+CAB-K60"""
+32,1,Pilz,777313,PNOZ X3P,"Safety relay PNOZ X3P, 3 NO safety contacts + 1 NC auxiliary, supply 24 to 230 V AC/DC",,"=""=WT+CAB-K60"""
 33,2,Siemens,3RT2016-1BB41,3RT2016,"Contactor S00, 3 pole, AC-3 9 A / 4 kW at 400 V, coil 24 V DC, 1 NO",,"=""=WT+CAB-K61, =WT+CAB-K62"""
 34,2,Siemens,3SU1100-0AB40-1BA0,3SU1100,"Push button 22 mm, green, momentary, 1 NO",,"=""=WT+CAB-S60, =WT+CAB-S61"""
 

@@ -211,15 +211,16 @@ text_nl = """
 Dunne streepjes lopen nu langs de draden die op een route liggen naar een apparaat dat stroom trekt: de voeding, de gesloten contacten en de spoel of de motor. Ze tonen **waar**, niet hoeveel en niet in welke richting. Zet ze uit en weer aan om het verschil te zien.
 """
 how = [
-  "Open the folded part at the bottom of the card, then untick {ui:live.current_paths}. The dashes along the wires go.",
-  "Tick it again. They come back on the same wires.",
+  "Untick {ui:live.current_paths} in the Live card. The dashes along the wires go.",
+  "Tick it again. They come back on the same wires. Then press Next.",
 ]
 how_nl = [
-  "Klap het ingeklapte deel onderaan de kaart open en haal dan het vinkje bij {ui:live.current_paths} weg. De streepjes langs de draden verdwijnen.",
-  "Zet het vinkje terug. Ze komen terug op dezelfde draden.",
+  "Haal in de Live-kaart het vinkje bij {ui:live.current_paths} weg. De streepjes langs de draden verdwijnen.",
+  "Zet het vinkje terug. Ze komen terug op dezelfde draden. Druk dan op Next.",
 ]
 point = { ui = "live.current_paths" }
 expect = { clicked = "live.current_paths" }
+pause = true
 solve = [ { ui_click = "live.current_paths" }, { ui_click = "live.current_paths" } ]
 
 [[step]]

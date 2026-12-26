@@ -652,7 +652,7 @@ booster-set	G-build	done
 booster-set	G-checks	done
 booster-set	G-wiring	done
 booster-set	G-parts	done
-booster-set	G-cabinet	done
+booster-set	G-cabinet	partial
 booster-set	G-heat	done
 booster-set	G-sim	done
 booster-set	G-plc	n/a
@@ -667,7 +667,7 @@ booster-set	4 Wiring	done
 booster-set	5 Terminals and cables	done
 booster-set	6 PLC and I/O	n/a
 booster-set	7 Parts	done
-booster-set	8 Cabinet	done
+booster-set	8 Cabinet	partial
 booster-set	9 Heat and airflow	done
 booster-set	10 Simulation	done
 booster-set	11 Norms and checks	done
