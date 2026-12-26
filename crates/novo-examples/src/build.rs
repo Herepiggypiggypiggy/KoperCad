@@ -748,6 +748,8 @@ struct Section<'a> {
     /// An own choice of standard size (by name), and whether a too small one is kept.
     size: Option<&'a str>,
     allow_small: bool,
+    /// Put the section back in the box it was built in once: no refusal for a duct that is over.
+    restore: bool,
     standalone: bool,
 }
 
@@ -762,6 +764,7 @@ fn sections(spec: &Spec) -> Vec<Section<'_>> {
         busbar_a: None,
         size: Some(spec.cabinet.size.as_str()).filter(|n| !n.is_empty()),
         allow_small: spec.cabinet.allow_small,
+        restore: false,
         standalone: false,
     };
     let more = spec.cabinet.sections.iter().map(|s| Section {
@@ -777,6 +780,7 @@ fn sections(spec: &Spec) -> Vec<Section<'_>> {
         busbar_a: s.busbar_a,
         size: None,
         allow_small: false,
+        restore: false,
         standalone: s.standalone,
     });
     std::iter::once(first).chain(more).collect()
@@ -860,9 +864,21 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
             for key in stale {
                 tx.set_property(ids[i], &key, None)?;
             }
+            let previous = built[i].enclosure.clone();
             let mut again = all[i].clone();
             again.size = Some(next.name.as_str());
-            built[i] = finish_section(tx, spec, &again, ids[i])?;
+            match finish_section(tx, spec, &again, ids[i]) {
+                Ok(bigger) => built[i] = bigger,
+                // The next box does not route clean either: the section stays in the box that did
+                // (its duct warning stays), it is not refused after it was built once.
+                Err(_) => {
+                    let mut old = all[i].clone();
+                    old.size = Some(previous.as_str());
+                    old.restore = true;
+                    built[i] = finish_section(tx, spec, &old, ids[i])?;
+                    break;
+                }
+            }
         }
     }
     if !spec.example.safety_functions.is_empty() {
@@ -943,7 +959,10 @@ fn finish_section(
     crate::gallery::plan_cabinet_choice(tx, cab, &request, sec.size)?;
     let left_out = unplaced(tx, cab);
     let kept_small = sec.size.is_some() && sec.allow_small && left_out != 0;
-    if !kept_small && (left_out != 0 || !crate::gallery::routes_clean_for(tx.project(), cab)) {
+    if !kept_small
+        && !sec.restore
+        && (left_out != 0 || !crate::gallery::routes_clean_for(tx.project(), cab))
+    {
         return Err(novo_core::ModelError::Refused {
             what: "Enclosure".into(),
             reason: format!(
