@@ -355,6 +355,9 @@ impl NovoApp {
                     })
                     .unwrap_or(false);
                 if !moved {
+                    if self.page_proposals().is_empty() {
+                        self.message(Level::Info, "No proposals on this page");
+                    }
                     self.next_proposal();
                 }
             }
