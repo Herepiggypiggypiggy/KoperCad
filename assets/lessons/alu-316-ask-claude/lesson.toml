@@ -38,12 +38,12 @@ text_nl = """
 Het venster opent met Claude uit. Openen verstuurt niets.
 """
 how = [
-  "Press {key:view.command_palette} and type **ask claude**.",
-  "Pick {ui:cmd.ai.assistant} and press Enter. The window **Ask Claude** opens.",
+  "Press {key:view.command_palette} and type **claude**.",
+  "Pick {ui:cmd.ai.assistant} and press Enter. The window {ui:assistant.window} opens.",
 ]
 how_nl = [
-  "Druk op {key:view.command_palette} en typ **ask claude**.",
-  "Kies {ui:cmd.ai.assistant} en druk op Enter. Het venster **Ask Claude** opent.",
+  "Druk op {key:view.command_palette} en typ **claude**.",
+  "Kies {ui:cmd.ai.assistant} en druk op Enter. Het venster {ui:assistant.window} opent.",
 ]
 point = { ui = "palette.button" }
 expect = { command = "ai.assistant" }
@@ -69,7 +69,8 @@ how_nl = [
   "Het venster opent op zijn instellingen. Lees de tekst over wat wordt verstuurd. Zijn de instellingen verborgen, druk dan op **Settings**. Voeg geen sleutel toe en zet het niet aan tenzij je dat wilt.",
   "Druk op {ui:build_order.next} als je het gelezen hebt.",
 ]
-manual = "A looking step in a window that has no anchors yet (GAP: lesson anchors for the Ask Claude window)."
+point = { ui = "assistant.window" }
+manual = "A looking step in the Ask Claude window: nothing to click, the learner reads and presses Next."
 
 [[step]]
 id = "predict-off"
