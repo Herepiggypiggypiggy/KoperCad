@@ -110,35 +110,6 @@ pub(in crate::app) fn crane_jobs(
         RunError::Kit(m) => CraneRunError::Failed(format!("the kit files do not read: {m}")),
         other => CraneRunError::Failed(other.to_string()),
     })?;
-    // Drawing a spec stops the program at a tag that is not a tag. Draw each project once on a
-    // scratch document first, so the person gets the message instead.
-    for p in &out.projects {
-        let spec = p
-            .texts
-            .parse()
-            .map_err(|e| CraneRunError::Failed(format!("{}: {e}", p.name)))?;
-        let drawn = std::panic::catch_unwind(|| {
-            let mut doc = crate::backend::new_document(&p.name).map_err(|e| e.to_string())?;
-            novo_examples::build::build_spec(&mut doc, &spec)
-                .map(|_| ())
-                .map_err(|e| e.to_string())
-        });
-        match drawn {
-            Ok(Ok(())) => {}
-            Ok(Err(why)) => return Err(CraneRunError::Failed(format!("{}: {why}", p.name))),
-            Err(panic) => {
-                let why = panic
-                    .downcast_ref::<String>()
-                    .map(String::as_str)
-                    .or_else(|| panic.downcast_ref::<&str>().copied())
-                    .unwrap_or("it could not be drawn");
-                return Err(CraneRunError::Failed(format!(
-                    "{}: the generated pages cannot be drawn: {why}",
-                    p.name
-                )));
-            }
-        }
-    }
     Ok(out
         .projects
         .into_iter()
@@ -435,13 +406,14 @@ impl NovoApp {
         let fit: std::sync::Arc<std::sync::Mutex<Option<(bool, String)>>> = Default::default();
         let fit_out = fit.clone();
         let picks = job.part_picks.clone();
-        self.open_built(
+        let notes = job.notes.clone();
+        self.open_built_then(
             &job.name,
             move |doc| {
-                let built = novo_examples::build::build_spec(doc, &spec).map_err(|e| {
+                let built = draw_spec(doc, &spec).map_err(|reason| {
                     novo_core::ModelError::Refused {
                         what: "Crane project".into(),
-                        reason: e.to_string(),
+                        reason,
                     }
                 })?;
                 let mut changes = built.changes;
@@ -464,30 +436,50 @@ impl NovoApp {
             },
             "New crane project from your answers. Your answers and the design report are kept in the project (properties crane.std.*), so the wizard starts from them when you open it again.",
             false,
+            move |app| {
+                let fit = fit.lock().ok().and_then(|mut f| f.take());
+                if let Some((too_small, line)) = fit {
+                    app.message(
+                        if too_small {
+                            Level::Warning
+                        } else {
+                            Level::Info
+                        },
+                        format!("Control cabinet. {line}"),
+                    );
+                }
+                if let Some(first) = notes.first() {
+                    app.message(
+                        Level::Info,
+                        format!(
+                            "{} wire or pin{} the symbol map could not draw yet; first: {first}",
+                            notes.len(),
+                            if notes.len() == 1 { "" } else { "s" },
+                        ),
+                    );
+                }
+            },
         );
-        let fit = fit.lock().ok().and_then(|mut f| f.take());
-        if let Some((too_small, line)) = fit {
-            self.message(
-                if too_small {
-                    Level::Warning
-                } else {
-                    Level::Info
-                },
-                format!("Control cabinet. {line}"),
-            );
-        }
-        if !job.notes.is_empty() {
-            self.message(
-                Level::Info,
-                format!(
-                    "{} wire or pin{} the symbol map could not draw yet; first: {}",
-                    job.notes.len(),
-                    if job.notes.len() == 1 { "" } else { "s" },
-                    job.notes[0]
-                ),
-            );
-        }
     }
+}
+
+/// Draws a generated spec. The builder stops the program at a tag that is not a tag, so that is
+/// caught here and said instead.
+fn draw_spec(
+    doc: &mut novo_core::Document,
+    spec: &novo_examples::spec::Spec,
+) -> Result<novo_examples::build::Built, String> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        novo_examples::build::build_spec(doc, spec).map_err(|e| e.to_string())
+    }))
+    .unwrap_or_else(|panic| {
+        Err(panic
+            .downcast_ref::<String>()
+            .map(String::as_str)
+            .or_else(|| panic.downcast_ref::<&str>().copied())
+            .unwrap_or("it could not be drawn")
+            .to_owned())
+    })
 }
 
 #[cfg(test)]

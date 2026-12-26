@@ -52,3 +52,33 @@ fn an_add_on_example_builds_on_the_worker_in_the_real_app() {
     assert!(!doc.is_dirty(), "an add-on example starts as saved");
     assert!(!doc.can_undo());
 }
+
+/// Crane projects, pump stations and design review projects go this way: what the caller says
+/// about the new project waits for it, and a build that fails leaves the old project open.
+#[test]
+fn a_generated_project_runs_its_follow_up_once_it_has_landed() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    let landed = std::rc::Rc::new(std::cell::Cell::new(false));
+    let seen = landed.clone();
+    crate::app::example::FORCE_BACKGROUND.with(|f| f.set(true));
+    let started = d.app.open_built_then(
+        "Generated",
+        door::build_door_example,
+        "Welcome",
+        false,
+        move |app| seen.set(app.document().is_some()),
+    );
+    crate::app::example::FORCE_BACKGROUND.with(|f| f.set(false));
+    assert!(started);
+    assert!(!landed.get(), "nothing has landed yet");
+    for _ in 0..600 {
+        d.app.poll_example_job(&ctx);
+        if d.app.example_job.is_none() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+    assert!(landed.get());
+}
