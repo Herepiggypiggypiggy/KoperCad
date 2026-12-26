@@ -1001,3 +1001,50 @@ fn a_refused_link_names_the_ports_as_the_user_reads_them() {
     );
     assert!(!why.contains("out24") && !why.contains("PowerOut"), "{why}");
 }
+
+#[test]
+fn undo_brings_back_a_removed_machine_in_the_open_window() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = crate::app::gate1_tests::Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::app::Action::NewProject);
+    d.frame_with(Vec::new());
+    d.app.toggle_site_builder();
+    let machines = |d: &crate::app::gate1_tests::Drive| {
+        let win = d.app.wb.engineering.site_builder.as_ref().unwrap();
+        win.site.instances.len()
+    };
+    let win = d.app.wb.engineering.site_builder.as_mut().unwrap();
+    let id = place(&mut win.site, &palette(None).0[0], 1000.0, 1000.0, 100.0).unwrap();
+    win.changed();
+    d.frame_with(Vec::new());
+    d.frame_with(Vec::new());
+    let win = d.app.wb.engineering.site_builder.as_mut().unwrap();
+    win.site.remove_instance(id).unwrap();
+    win.changed();
+    d.frame_with(Vec::new());
+    d.frame_with(Vec::new());
+    assert_eq!(machines(&d), 0);
+    d.app.run(&ctx, crate::app::Action::Undo);
+    d.frame_with(Vec::new());
+    d.frame_with(Vec::new());
+    assert_eq!(machines(&d), 1);
+    d.app.run(&ctx, crate::app::Action::Redo);
+    d.frame_with(Vec::new());
+    assert_eq!(machines(&d), 0, "the undo was not written over");
+}
+
+#[test]
+fn a_machine_whose_kit_is_gone_is_a_finding() {
+    let kit = example_palette();
+    let booster = kit
+        .iter()
+        .find(|e| e.snapshot.module_id == "pump-station.booster")
+        .unwrap();
+    let mut site = Site::new("T");
+    place(&mut site, booster, 1000.0, 1000.0, 100.0).unwrap();
+    assert!(missing_kit_findings(&site, &kit).is_empty());
+    let without = missing_kit_findings(&site, &palette(None).0);
+    assert_eq!(without.len(), 1);
+    assert!(without[0].message.contains("not installed"));
+}
