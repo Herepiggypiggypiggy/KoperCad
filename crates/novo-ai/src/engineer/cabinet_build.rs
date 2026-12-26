@@ -699,6 +699,8 @@ mod tests {
     #[test]
     fn one_call_makes_the_enclosure_picks_a_plate_places_everything_and_routes() {
         let (mut p, res) = starter();
+        // A new cabinet has no inside size and so no door: the buttons say "on the plate" here.
+        state_plate_mounting(&mut p);
         let before = p.clone();
         let said = run(&mut p, &res, "build_cabinet", json!({})).unwrap();
         assert!(said.contains("devices placed"), "{said}");
@@ -711,6 +713,40 @@ mod tests {
         eprintln!("{said}\n{:?}", sc.notes);
         assert!(sc.geometry >= 24, "{}", sc.text());
         assert!(sc.connected >= 20, "{}", sc.text());
+    }
+
+    fn state_plate_mounting(p: &mut Project) {
+        let buttons: Vec<novo_core::DeviceId> = p
+            .devices()
+            .filter(|d| d.tag.to_string().contains("-S"))
+            .map(|d| d.id)
+            .collect();
+        p.transact("mount", |tx| {
+            for id in buttons {
+                tx.set_property(
+                    id,
+                    novo_layout::site::SITE_KEY,
+                    Some(novo_core::Value::Text("plate".into())),
+                )?;
+            }
+            Ok(())
+        })
+        .unwrap();
+    }
+
+    #[test]
+    fn without_a_door_the_buttons_wait_and_the_answer_names_the_next_call() {
+        let (mut p, res) = starter();
+        let said = run(&mut p, &res, "build_cabinet", json!({})).unwrap();
+        assert!(said.contains("belong on the door"), "{said}");
+        assert!(said.contains("set_cabinet_interior"), "{said}");
+        let section = crate::engineer::cabinet::section(&p);
+        let left = section[0]["not_placed_yet"].as_array().unwrap();
+        assert!(!left.is_empty());
+        assert!(
+            left.iter().all(|t| t.to_string().contains("-S")),
+            "{left:?}"
+        );
     }
 
     #[test]
