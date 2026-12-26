@@ -12,6 +12,10 @@ use super::workspace::Workspace;
 /// The smallest a button of the bar is, in points: a finger tip.
 const TARGET: f32 = 44.0;
 
+/// What the first touch says.
+const TOUCH_HINT: &str = "Touch screen: View > Touch layout gives larger targets, \
+and buttons for undo, cancel and delete.";
+
 /// One button of the bar.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Button {
@@ -135,6 +139,18 @@ impl NovoApp {
         self.cabinet.view.additive = on && cabinet;
         if let Some(view) = self.canvas.schematic() {
             view.canvas.additive = on && !cabinet;
+        }
+    }
+
+    /// The first time a finger touches the screen while Touch layout is off,
+    /// says where it is. Once per user.
+    pub(super) fn touch_hint(&mut self, ctx: &egui::Context) {
+        if self.settings.touch_hint_seen || !ctx.input(|i| i.any_touches()) {
+            return;
+        }
+        self.settings.touch_hint_seen = true;
+        if !self.settings.touch_layout() {
+            self.message(super::Level::Info, TOUCH_HINT);
         }
     }
 
@@ -323,5 +339,33 @@ mod tests {
         d.frame_sized(size, vec![tap(false)]);
         d.frame_sized(size, Vec::new());
         assert!(d.app.cabinet_selected().is_empty());
+    }
+
+    #[test]
+    fn the_first_touch_points_at_touch_layout_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.frame();
+        let size = egui::vec2(1366.0, 768.0);
+        let hints = |d: &Drive| {
+            d.app
+                .messages
+                .iter()
+                .filter(|m| m.text == TOUCH_HINT)
+                .count()
+        };
+        assert_eq!(hints(&d), 0);
+        let touch = |phase| egui::Event::Touch {
+            device_id: egui::TouchDeviceId(1),
+            id: egui::TouchId(1),
+            phase,
+            pos: egui::pos2(600.0, 400.0),
+            force: None,
+        };
+        d.frame_sized(size, vec![touch(egui::TouchPhase::Start)]);
+        d.frame_sized(size, vec![touch(egui::TouchPhase::End)]);
+        d.frame_sized(size, vec![touch(egui::TouchPhase::Start)]);
+        assert_eq!(hints(&d), 1);
+        assert!(d.app.settings.touch_hint_seen);
     }
 }

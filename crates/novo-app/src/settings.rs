@@ -114,6 +114,8 @@ pub struct Settings {
     pub ai: novo_ai::config::AiSettings,
     /// Whether the status bar is switched off (docs/design/workspaces.md §7).
     pub hide_status_bar: bool,
+    /// The one-time pointer to Touch layout has been shown.
+    pub touch_hint_seen: bool,
     /// The workspace shown when the app last ran (`Workspace::id`),
     /// reopened with the project when it is available again
     /// (docs/design/workspaces.md §4.1).

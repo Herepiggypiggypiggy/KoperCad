@@ -2077,7 +2077,8 @@ pub(super) fn snap_zones(
     if !dragging && !stopped {
         return None;
     }
-    let pointer = ctx.input(|i| i.pointer.latest_pos())?;
+    // A lifting finger takes `latest_pos` away in the release frame.
+    let pointer = ctx.input(|i| i.pointer.latest_pos().or_else(|| i.pointer.interact_pos()))?;
     let zones = [
         (
             Slot::Left,
@@ -3266,5 +3267,39 @@ mod long_report_tests {
                 "card_first {card_first} defects {defects}"
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod touch_dock_tests {
+    use super::*;
+
+    #[test]
+    fn a_window_dragged_by_finger_docks_where_it_lifts() {
+        let ctx = egui::Context::default();
+        let canvas = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
+        let at = egui::pos2(4.0, 300.0);
+        let button = |pressed| egui::Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        let mut slot = None;
+        for (stopped, events) in [
+            (false, vec![egui::Event::PointerMoved(at), button(true)]),
+            (true, vec![button(false), egui::Event::PointerGone]),
+        ] {
+            let input = egui::RawInput {
+                screen_rect: Some(canvas),
+                events,
+                ..Default::default()
+            };
+            let mut out = ctx.run_ui(input, |ui| {
+                slot = snap_zones(ui.ctx(), canvas, false, stopped);
+            });
+            out.textures_delta.clear();
+        }
+        assert_eq!(slot, Some(Slot::Left));
     }
 }
