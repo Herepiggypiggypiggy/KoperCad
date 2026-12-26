@@ -609,7 +609,7 @@ use novo_core::Opening as HeatOpening;
 
 /// The margin to a device limit an example keeps in its box, K: a closed box with less gets a
 /// pair of cooling openings.
-const MIN_MARGIN_K: f64 = 2.0;
+const MIN_MARGIN_K: f64 = 3.0;
 
 /// A margin to the device limits, K, at which a smaller box is not a hotter cabinet in any way
 /// that matters: it stays well inside every limit.
