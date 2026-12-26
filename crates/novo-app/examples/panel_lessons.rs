@@ -243,38 +243,6 @@ fn show_wires(project: &Project, label: &str) {
     }
 }
 
-/// The motor starter with less room in front than its open door needs, for the lessons that
-/// teach how to read and answer a warning. The shipped example has the room.
-fn tight_door(root: &std::path::Path) -> Result<()> {
-    let mut doc = Document::new(Project::new("Motor starter"));
-    novo_examples::gallery::build_example(&mut doc)?;
-    doc.transact("Less room in front of the door", |tx| {
-        let cab = tx
-            .project()
-            .structures()
-            .find(|s| s.enclosure)
-            .expect("the starter has a cabinet")
-            .id;
-        tx.set_property(
-            cab,
-            novo_layout::model::keys::FRONT_CLEARANCE,
-            Some(Value::Float(250.0)),
-        )
-    })?;
-    for lesson in [
-        "first-checks",
-        "first-pdf",
-        "first-handover",
-        "tin201-review-your-own",
-        "alu-313-as-found",
-        "tin-doc-handover-set",
-        "kop408-documentation-that-survives-the-author",
-    ] {
-        write(doc.project(), root, &format!("{lesson}/project.json"));
-    }
-    Ok(())
-}
-
 fn main() -> Result<()> {
     let root = PathBuf::from(std::env::args().nth(1).expect("folder to write into"));
     let mut doc = Document::new(Project::new("Motor starter cabinet (lesson)"));
@@ -287,6 +255,5 @@ fn main() -> Result<()> {
     write(doc.project(), &root, "cabinet-layout/finished.json");
     // Place all now adds the joining duct itself (#612), so no extra step is needed.
     write(doc.project(), &root, "wire-routing/project.json");
-    tight_door(&root)?;
     Ok(())
 }

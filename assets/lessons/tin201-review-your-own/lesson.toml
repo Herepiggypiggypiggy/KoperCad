@@ -14,7 +14,7 @@ minutes = 7
 topics = ["tin", "elegant-design", "checks", "review"]
 needs = ["tin201-reuse-macros"]
 next = ["cabinet-layout"]
-project = "project.json"
+project = "@example:motor-starter-tight-door"
 show_problems = true
 page = "Main circuit"
 

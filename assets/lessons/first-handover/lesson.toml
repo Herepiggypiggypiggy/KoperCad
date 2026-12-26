@@ -1,4 +1,4 @@
-# LEA-105 lesson 5: the handover folder. Base: the motor starter with less room at its door (project.json), which still has 1 warning, so the
+# LEA-105 lesson 5: the handover folder. Base: the motor starter with less room at its door (@example:motor-starter-tight-door), which still has 1 warning, so the
 # program asks before it writes. The files it writes are listed by claims_lea105_tests.rs.
 format = 1
 id = "first-handover"
@@ -16,7 +16,7 @@ minutes = 10
 topics = ["handover", "export", "customer", "lea-105"]
 needs = []
 next = []
-project = "project.json"
+project = "@example:motor-starter-tight-door"
 show_problems = true
 
 [[step]]

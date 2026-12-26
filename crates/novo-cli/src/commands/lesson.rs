@@ -300,12 +300,17 @@ fn base_project(
 ) -> Result<novo_core::Project, String> {
     use novo_core::{Document, Project};
     let from_spec = |id: &str| -> Result<Project, String> {
+        let tight = id == novo_examples::gallery::TIGHT_DOOR_ID;
+        let id = if tight { "motor-starter" } else { id };
         let spec = novo_examples::registry()
             .into_iter()
             .find(|s| s.id == id)
             .ok_or_else(|| format!("no shipped example `{id}`"))?;
         let mut doc = Document::new(Project::new(""));
         (spec.build)(&mut doc)?;
+        if tight {
+            novo_examples::gallery::crowd_the_door(&mut doc).map_err(|e| format!("{e:?}"))?;
+        }
         Ok(doc.project().clone())
     };
     match reference {
