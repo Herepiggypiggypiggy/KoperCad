@@ -1,0 +1,169 @@
+//! The main switch is in every load's path: in the wire list of every shipped example that has
+//! one, nothing but the incoming strip is on its supply side, and every phase connection behind it
+//! is wired to it. A workshop that builds from the list cannot leave the switch out or go round it.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use novo_core::{Endpoint, PotentialKind, Project, SymbolRole};
+use novo_reports::{Report, WireList};
+
+use crate::shipped_examples::examples;
+
+/// Device property of a circuit that is meant to be fed from before the switch.
+const EXCEPTED: &str = "excepted_circuit";
+
+fn find(parent: &mut BTreeMap<String, String>, a: &str) -> String {
+    let next = parent
+        .entry(a.to_owned())
+        .or_insert_with(|| a.to_owned())
+        .clone();
+    if next == a {
+        return next;
+    }
+    let root = find(parent, &next);
+    parent.insert(a.to_owned(), root.clone());
+    root
+}
+
+/// The wire list as joined groups of pin designations.
+fn groups(project: &Project) -> BTreeMap<String, String> {
+    let mut parent = BTreeMap::new();
+    for row in WireList
+        .generate(project)
+        .sections
+        .iter()
+        .flat_map(|s| &s.rows)
+    {
+        let (from, to) = (row.cells[1].to_string(), row.cells[2].to_string());
+        let (a, b) = (find(&mut parent, &from), find(&mut parent, &to));
+        parent.insert(a, b);
+    }
+    let keys: Vec<String> = parent.keys().cloned().collect();
+    keys.into_iter()
+        .map(|k| {
+            let root = find(&mut parent, &k);
+            (k, root)
+        })
+        .collect()
+}
+
+/// What goes round the main switch in one project.
+fn bypasses(project: &Project) -> Vec<String> {
+    let mut failures = Vec::new();
+    let netlist = project.netlist();
+    let groups = groups(project);
+    let switches: BTreeSet<String> = project
+        .devices()
+        .filter(|d| {
+            project
+                .symbols_of_device(d.id)
+                .iter()
+                .any(|s| s.symbol.0.contains("switch_disconnector"))
+        })
+        .flat_map(|d| ["1", "3", "5"].map(|pin| format!("{}:{pin}", d.tag)))
+        .collect();
+    let switch_loads: BTreeSet<String> = switches
+        .iter()
+        .filter_map(|pin| {
+            let (tag, line) = pin.rsplit_once(':')?;
+            let load = line.parse::<u32>().ok()? + 1;
+            Some(format!("{tag}:{load}"))
+        })
+        .collect();
+    for device in project.devices() {
+        let symbols = project.symbols_of_device(device.id);
+        if !symbols
+            .iter()
+            .any(|s| s.symbol.0.contains("switch_disconnector"))
+        {
+            continue;
+        }
+        let tag = device.tag.to_string();
+        for (line, load) in [("1", "2"), ("3", "4"), ("5", "6")] {
+            let (line, load) = (format!("{tag}:{line}"), format!("{tag}:{load}"));
+            if let Some(group) = groups.get(&line) {
+                // Only the incoming strip (and an excepted circuit) may share the supply side.
+                for (pin, _) in groups.iter().filter(|(p, g)| *g == group && **p != line) {
+                    let name = pin.split(':').next().unwrap_or_default();
+                    // Another main switch on the same supply is not a way round this one.
+                    if !name.ends_with("-X0") && !excepted(project, name) && !switches.contains(pin)
+                    {
+                        failures.push(format!("{pin} is wired to the supply side of {line}"));
+                    }
+                }
+            }
+            // Every connection point on a net that is named like the load side is wired to
+            // a main switch's load side, however the name is brought there.
+            let Some(out) = netlist.nets().iter().find(|n| {
+                n.endpoints.iter().any(|e| {
+                    e.as_pin()
+                        .is_some_and(|p| project.pin_designation(p).as_deref() == Some(&load))
+                })
+            }) else {
+                continue;
+            };
+            let Some(&potential) = out.defined.iter().find(|p| {
+                project
+                    .potential(**p)
+                    .is_some_and(|p| p.kind == PotentialKind::Line)
+            }) else {
+                continue;
+            };
+            let behind: BTreeSet<&String> = switch_loads
+                .iter()
+                .filter_map(|pin| groups.get(pin))
+                .collect();
+            let pins: BTreeSet<String> = netlist
+                .nets()
+                .iter()
+                .filter(|n| n.defined.contains(&potential))
+                .flat_map(|n| n.endpoints.iter())
+                .filter_map(|e: &Endpoint| e.as_pin())
+                // A potential definition or interruption point is not a connection point.
+                .filter(|p| {
+                    project.symbol(p.symbol).is_some_and(|s| {
+                        matches!(
+                            s.role,
+                            SymbolRole::Device { .. } | SymbolRole::Terminal { .. }
+                        )
+                    })
+                })
+                .filter_map(|p| project.pin_designation(p))
+                .filter(|pin| {
+                    let name = pin.split(':').next().unwrap_or_default();
+                    !switches.contains(pin) && !name.ends_with("-X0") && !excepted(project, name)
+                })
+                .collect();
+            for pin in &pins {
+                if !groups.get(pin).is_some_and(|g| behind.contains(g)) {
+                    failures.push(format!("no wire path from {load} to {pin}"));
+                }
+            }
+        }
+    }
+    failures
+}
+
+fn excepted(project: &Project, tag: &str) -> bool {
+    project
+        .devices()
+        .any(|d| d.tag.to_string() == tag && d.properties.contains_key(EXCEPTED))
+}
+
+#[test]
+fn every_load_of_a_shipped_example_is_wired_through_its_main_switch() {
+    let mut failures = Vec::new();
+    for example in examples() {
+        failures.extend(
+            bypasses(example.project())
+                .into_iter()
+                .map(|f| format!("{}: {f}", example.id)),
+        );
+    }
+    assert!(
+        failures.is_empty(),
+        "{} fault(s):\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+}

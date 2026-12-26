@@ -531,3 +531,39 @@ fn caches_do_not_go_stale_inside_a_transaction_or_survive_a_rollback() {
     assert!(copy.netlist().connected(probe.from, probe.to));
     assert_eq!(copy.derived(|p| Wires(p.wires().count())).0, 3);
 }
+
+/// The strip ahead of a main switch is labelled L1, but its net is the incoming
+/// side `L1.IN`: the name must not make it `L1` too (the net would then read as
+/// shorted once the switch is open).
+#[test]
+fn a_terminal_ahead_of_the_switch_does_not_define_the_supply_behind_it() {
+    let mut doc = Document::default();
+    let page = doc.transact("Page", |tx| tx.add_page("1")).unwrap().0;
+    let ((l1_in, terminal), _) = doc
+        .transact("Incoming", |tx| {
+            tx.add_potential("L1", PotentialKind::Line)?;
+            let l1_in = tx.add_potential("L1.IN", PotentialKind::Line)?;
+            let x0 = tx.add_terminal_strip(DeviceTag::parse("-X0")?)?;
+            let t = tx.add_terminal(x0, "L1")?;
+            let terminal = tx.place_symbol(
+                page,
+                "iec/terminals/terminal",
+                Placement::at(Point::new(100.0, 0.0)),
+                two_pins(),
+                SymbolRole::Terminal { terminals: vec![t] },
+            )?;
+            let feed = tx.place_symbol(
+                page,
+                "iec/connectivity/potential_feed",
+                Placement::at(Point::new(100.0, -20.0)),
+                vec![Pin::new("1", 0.0, 0.0)],
+                SymbolRole::PotentialFeed { potential: l1_in },
+            )?;
+            tx.connect(Endpoint::pin(feed, 0), Endpoint::pin(terminal, 0))?;
+            Ok((l1_in, terminal))
+        })
+        .unwrap();
+    let net = doc.project().netlist();
+    assert_eq!(net.potential_of(Endpoint::pin(terminal, 1)), Some(l1_in));
+    assert_eq!(net.potential_conflicts().count(), 0);
+}

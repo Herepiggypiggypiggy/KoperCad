@@ -55,7 +55,9 @@ fn give_potentials_their_voltage(tx: &mut Tx<'_>) -> ModelResult<()> {
         .all::<novo_core::Potential>()
         .filter(|p| p.voltage.is_none())
         .filter_map(|p| match (p.kind, p.name.as_str()) {
-            (novo_core::PotentialKind::Line, "L1" | "L2" | "L3") => Some((p.id, 400.0)),
+            (novo_core::PotentialKind::Line, "L1" | "L2" | "L3" | "L1.IN" | "L2.IN" | "L3.IN") => {
+                Some((p.id, 400.0))
+            }
             (novo_core::PotentialKind::Line, "L") => Some((p.id, 230.0)),
             _ => None,
         })

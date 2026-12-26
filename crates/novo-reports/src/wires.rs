@@ -1,6 +1,6 @@
 //! Wire list: every connection from device pin to device pin.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use novo_core::{AnyId, Endpoint, PageId, PinRef, Project, SymbolRole, Wire, natural_cmp};
 
@@ -61,6 +61,8 @@ impl WireList {
 enum Joint<'a> {
     End(Endpoint),
     Interruption(&'a str),
+    /// Every feed or named wire of one switched potential name.
+    Feed(&'a str),
 }
 
 fn find(parent: &mut [usize], mut i: usize) -> usize {
@@ -348,6 +350,42 @@ pub(crate) struct Item<'a> {
     pub wires: Vec<&'a Wire>,
 }
 
+/// The potential names that leave a main switch (or other switch disconnector):
+/// on a net of an even pin, and on no net of an odd one.
+fn switched_names(project: &Project) -> HashSet<&str> {
+    let netlist = project.netlist();
+    let (mut line, mut load) = (HashSet::new(), HashSet::new());
+    for symbol in project
+        .symbols()
+        .filter(|s| s.symbol.0.contains("switch_disconnector"))
+    {
+        for (i, pin) in symbol.pins.iter().enumerate() {
+            let Ok(number) = pin.name.parse::<u32>() else {
+                continue;
+            };
+            let Some(net) = u16::try_from(i)
+                .ok()
+                .and_then(|i| netlist.net_of(Endpoint::pin(symbol.id, i)))
+                .and_then(|id| netlist.nets().get(id.0 as usize))
+            else {
+                continue;
+            };
+            let side = if number % 2 == 0 {
+                &mut load
+            } else {
+                &mut line
+            };
+            side.extend(
+                net.defined
+                    .iter()
+                    .filter_map(|&p| project.potential(p))
+                    .map(|p| p.name.as_str()),
+            );
+        }
+    }
+    load.difference(&line).copied().collect()
+}
+
 /// The connections in reading order: page, left to right, top to bottom.
 ///
 /// With `with_feeds`, a potential feed counts as the far end of a wire: the
@@ -377,15 +415,38 @@ pub(crate) fn items(project: &Project, with_feeds: bool) -> Vec<Item<'_>> {
             },
         }
     };
+    // What a main switch puts out is one conductor wherever its name is drawn:
+    // a load fed from `L1` is wired to the switch behind `L1`. Only for names on
+    // a switch's load side and on no switch's line side, so the list never goes
+    // round a switch. Not PE, which is joined at its own bars and terminals.
+    let switched = switched_names(project);
+    let name_of = |id: novo_core::PotentialId| {
+        project
+            .potential(id)
+            .filter(|p| p.kind != novo_core::PotentialKind::ProtectiveEarth)
+            .map(|p| p.name.as_str())
+            .filter(|n| switched.contains(n))
+    };
+    let feed_name = |pin: PinRef| match &project.symbol(pin.symbol)?.role {
+        SymbolRole::PotentialFeed { potential } => name_of(*potential),
+        _ => None,
+    };
+    let names = |wire: &Wire| -> Vec<&str> {
+        wire.ends()
+            .into_iter()
+            .filter_map(Endpoint::as_pin)
+            .filter_map(feed_name)
+            .chain(wire.potential.and_then(name_of))
+            .collect()
+    };
     let mut parent: Vec<usize> = (0..wires.len()).collect();
     let mut first_at: HashMap<Joint<'_>, usize> = HashMap::new();
     for (i, wire) in wires.iter().enumerate() {
-        for end in wire.ends() {
-            if let Some(j) = joint(end) {
-                let other = *first_at.entry(j).or_insert(i);
-                let (a, b) = (find(&mut parent, i), find(&mut parent, other));
-                parent[a] = b;
-            }
+        let by_name = names(wire).into_iter().map(Joint::Feed);
+        for j in wire.ends().into_iter().filter_map(joint).chain(by_name) {
+            let other = *first_at.entry(j).or_insert(i);
+            let (a, b) = (find(&mut parent, i), find(&mut parent, other));
+            parent[a] = b;
         }
     }
     let mut components: BTreeMap<usize, Vec<usize>> = BTreeMap::new();
@@ -445,7 +506,16 @@ pub(crate) fn items(project: &Project, with_feeds: bool) -> Vec<Item<'_>> {
                 .collect();
             feed_pins.sort();
             feed_pins.dedup();
+            // A name drawn at more than one feed is a reference between those places,
+            // wired above; only a name fed at one place is a lead to the supply.
+            let mut uses: HashMap<&str, usize> = HashMap::new();
+            for name in feed_pins.iter().filter_map(|&p| feed_name(p)) {
+                *uses.entry(name).or_default() += 1;
+            }
             for feed in feed_pins {
+                if feed_name(feed).is_some_and(|n| uses[n] > 1) {
+                    continue;
+                }
                 let start = Joint::End(Endpoint::from(feed));
                 let mut seen = vec![start.clone()];
                 let mut queue = vec![start];

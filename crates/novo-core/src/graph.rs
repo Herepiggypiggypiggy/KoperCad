@@ -393,7 +393,9 @@ impl Netlist {
             }
         }
         // Under the rule, a terminal named like a supply potential
-        // (`-X4:PE`) defines it.
+        // (`-X4:PE`) defines it, unless its net is that supply's incoming
+        // side (`L1.IN`, ahead of the main switch): the strip is labelled L1,
+        // but L1 is what comes out of the switch.
         let from_names = project.info().rules.potentials.from_terminal_names;
         let supply: HashMap<&str, Vec<PotentialId>> = project
             .potentials()
@@ -416,8 +418,15 @@ impl Netlist {
             ) && let Some(&node) = nodes.first()
             {
                 let net = by_endpoint[&endpoints[node]].0 as usize;
-                for &potential in potentials {
-                    nets[net].define(potential, terminal.id);
+                let incoming = format!("{}.IN", terminal.name);
+                let ahead_of_the_switch = nets[net]
+                    .defined
+                    .iter()
+                    .any(|&id| project.potential(id).is_some_and(|p| p.name == incoming));
+                if !ahead_of_the_switch {
+                    for &potential in potentials {
+                        nets[net].define(potential, terminal.id);
+                    }
                 }
             }
         }
