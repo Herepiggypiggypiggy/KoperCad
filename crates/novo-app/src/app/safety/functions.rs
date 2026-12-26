@@ -258,7 +258,11 @@ fn warn_colour() -> egui::Color32 {
 
 /// The result of the selected function, drawn first in the window: beside a lesson card the pane
 /// shows about 300 px, and under the name it was a screen below the fold (walk AC-05).
-pub(in crate::app) fn result_line(ui: &mut egui::Ui, project: &Project, state: &mut BoundFunctions) {
+pub(in crate::app) fn result_line(
+    ui: &mut egui::Ui,
+    project: &Project,
+    state: &mut BoundFunctions,
+) {
     let Some(f) = state.list.get(state.selected) else {
         return;
     };
