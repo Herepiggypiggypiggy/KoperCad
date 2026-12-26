@@ -468,6 +468,8 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
         painter.line_segment([a, Pos2::new(rect.right(), a.y)], grid);
         gy += step;
     }
+    // Room and machine names, painted over the ports so no circle hides a letter.
+    let mut names: Vec<(egui::Shape, Rect)> = Vec::new();
     // Areas.
     for a in win.site.areas.values() {
         let Some(o) = a.outline else { continue };
@@ -490,11 +492,9 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
             p.text_secondary,
             (r.width() - 12.0).max(24.0),
         );
-        painter.with_clip_rect(r.shrink(2.0)).galley(
-            r.left_top() + Vec2::new(6.0, 4.0),
-            galley,
-            p.text_secondary,
-        );
+        let at = r.left_top() + Vec2::new(6.0, 4.0);
+        let inside = Rect::from_min_size(at, galley.size()).intersect(r.shrink(2.0));
+        names.push((egui::Shape::galley(at, galley, p.text_secondary), inside));
     }
     // Cable trays and pipe corridors, under the links.
     for tray in win.plan.trays.values() {
@@ -569,13 +569,10 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
         // The name sits just above the box, left-aligned, so it never runs over the ports on the
         // edges, whatever the size of the machine.
         let label = format!("{} {}", i.tag_prefix, i.name);
-        painter.text(
-            r.left_top() - Vec2::new(0.0, 3.0),
-            Align2::LEFT_BOTTOM,
-            label,
-            FontId::proportional(12.0),
-            if on { p.accent } else { p.text_primary },
-        );
+        let colour = if on { p.accent } else { p.text_primary };
+        let galley = painter.layout_no_wrap(label, FontId::proportional(12.0), colour);
+        let at = Align2::LEFT_BOTTOM.anchor_size(r.left_top() - Vec2::new(0.0, 3.0), galley.size());
+        names.push((egui::Shape::galley(at.min, galley, colour), at));
         if pointer.is_some_and(|m| r.contains(m)) {
             body_hit = Some(i.id);
         }
@@ -599,6 +596,10 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
             nearest = d;
             port_hit = Some((r.clone(), *kind));
         }
+    }
+    for (shape, at) in names {
+        painter.rect_filled(at.expand(1.0), 2.0, p.sunken.gamma_multiply(0.85));
+        painter.with_clip_rect(at.expand(1.0)).add(shape);
     }
     // The link being drawn follows the pointer.
     if let (Some(from), Some(m)) = (&win.pending, pointer)

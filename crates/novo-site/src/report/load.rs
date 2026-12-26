@@ -179,7 +179,8 @@ fn board(
                 loads.push(load_line(site, to, in_spec));
             }
         }
-        let demand: f64 = loads.iter().map(|l| l.demand_a).sum();
+        // Adding 0.0: an empty sum of floats is -0.0, which would print as "-0.0 A".
+        let demand = loads.iter().map(|l| l.demand_a).sum::<f64>() + 0.0;
         let start = demand + loads.iter().map(|l| l.start_extra_a).fold(0.0, f64::max);
         feeders.push(Feeder {
             port: port.id.as_str().to_string(),
@@ -188,14 +189,14 @@ fn board(
             phases: spec.phases,
             current: spec.current,
             capacity_a: spec.rated_current_a,
-            connected_a: loads.iter().map(|l| l.rated_a).sum(),
+            connected_a: loads.iter().map(|l| l.rated_a).sum::<f64>() + 0.0,
             demand_a: demand,
             start_a: start,
             loads,
         });
     }
     path.remove(&id);
-    let demand_kva: f64 = feeders.iter().map(Feeder::demand_kva).sum();
+    let demand_kva = feeders.iter().map(Feeder::demand_kva).sum::<f64>() + 0.0;
     let incomer_a = supply
         .as_ref()
         .map_or(0.0, |s| amps(s.voltage_v, s.phases, s.current, demand_kva));
