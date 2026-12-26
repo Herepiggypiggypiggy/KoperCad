@@ -14,6 +14,7 @@
 mod cost;
 mod energy;
 mod example;
+mod generate_job;
 mod logic;
 mod machine;
 mod report;
@@ -71,8 +72,8 @@ pub(in crate::app) struct SiteBuilder {
     pub findings: Vec<Finding>,
     pub notice: Option<String>,
     pub preview: Option<Preview>,
-    /// Frames left before a requested Generate runs.
-    pub working: u8,
+    /// The machines being drawn for a requested Generate.
+    job: Option<generate_job::GenerateJob>,
     /// The step of the example walkthrough being read.
     pub tour: Option<usize>,
     pub ratings: novo_site::report::Ratings,
@@ -119,7 +120,7 @@ impl SiteBuilder {
             findings,
             notice: None,
             preview: None,
-            working: 0,
+            job: None,
             tour: None,
             ratings,
             report: None,
@@ -216,6 +217,8 @@ impl NovoApp {
         };
         let mut open = true;
         let mut acts = Acts::default();
+        // Before the window, so that Escape cancels the drawing and does not close the builder.
+        self.site_generate_progress(ctx, &mut win);
         super::panel::dialog(ctx, "Factory builder", [1040.0, 660.0])
             .id(super::panel::keep_id(ctx, egui::Id::new("site_builder_window")))
             .open(super::panel::esc(ctx, &mut open))
@@ -264,15 +267,9 @@ impl NovoApp {
                 Err(why) => win.notice = Some(why),
             }
         }
-        // Generating blocks the window, so the word "Generating" is painted first.
-        if win.working > 0 {
-            win.working -= 1;
-            ctx.request_repaint();
-            if win.working == 0 {
-                self.site_generate(&mut win, true);
-            }
-        } else if acts.generate_apply {
-            win.working = 2;
+        if acts.generate_apply {
+            self.site_generate(&mut win, true);
+            // Shows the progress box in the next frame.
             ctx.request_repaint();
         }
         if acts.generate_preview {
@@ -296,7 +293,6 @@ impl NovoApp {
     /// Preview or apply Generate. Applying first writes the site, because the regeneration
     /// engine reads the site from the project.
     fn site_generate(&mut self, win: &mut SiteBuilder, apply: bool) {
-        use novo_site::model::regen::Accept;
         if win.errors() > 0 && apply {
             win.notice =
                 Some("Fix the errors first: the site cannot be generated with them".into());
@@ -307,7 +303,7 @@ impl NovoApp {
             return;
         }
         win.dirty = false;
-        let (want, pages) = logic::desired(&win.site);
+        let (want, _) = logic::desired(&win.site);
         let scope = logic::scope(&win.site);
         let Some(project) = self.backend.document().map(|d| d.project().clone()) else {
             return;
@@ -345,14 +341,85 @@ impl NovoApp {
             });
             return;
         }
-        let accept = Accept::all(&plan);
-        let projects = match logic::build_projects(&win.site, &plan) {
+        let work = logic::machine_work(&win.site, &plan);
+        if !work.is_empty() && super::example::background_wanted() {
+            match generate_job::GenerateJob::start(work) {
+                Ok(job) => {
+                    // The progress box takes the preview's place (one Cancel on screen).
+                    win.preview = None;
+                    win.job = Some(job);
+                }
+                Err(why) => win.notice = Some(why),
+            }
+            return;
+        }
+        match logic::draw(&work, |_, _| true) {
+            Ok(built) => self.site_apply(win, built),
+            Err(why) => win.notice = Some(why),
+        }
+    }
+
+    /// Waits for the drawings: a box with the machine being drawn and Cancel. It is modal, so the
+    /// site and the project stay as they were until the drawings are written.
+    fn site_generate_progress(&mut self, ctx: &egui::Context, win: &mut SiteBuilder) {
+        let Some(job) = &mut win.job else {
+            return;
+        };
+        if let Some(built) = job.poll() {
+            win.job = None;
+            match built {
+                Ok(built) => self.site_apply(win, built),
+                Err(why) => win.notice = Some(format!("Nothing was generated. {why}")),
+            }
+            return;
+        }
+        ctx.request_repaint_after(std::time::Duration::from_millis(100));
+        let (done, total) = (job.done, job.total);
+        let text = format!(
+            "Drawing {} ({} of {total}, {} s)",
+            job.current,
+            (done + 1).min(total),
+            job.started.elapsed().as_secs()
+        );
+        let out = super::panel::modal(ctx, "site_generate_job", "Generating", [380.0, 0.0], |ui| {
+            ui.horizontal(|ui| {
+                ui.spinner();
+                ui.label(text);
+            });
+            ui.add(egui::ProgressBar::new(done as f32 / total.max(1) as f32));
+            ui.button("Cancel").clicked()
+        });
+        let escape = ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
+        if out.inner || escape {
+            win.job = None;
+            win.notice = Some("Cancelled: nothing was added to the project".into());
+        }
+    }
+
+    /// Writes the drawn machines and the summary pages into the project, as one edit. The plan is
+    /// made again here, from the project as it is now.
+    fn site_apply(&mut self, win: &mut SiteBuilder, projects: logic::Built) {
+        use novo_site::model::regen::Accept;
+        let (want, pages) = logic::desired(&win.site);
+        let scope = logic::scope(&win.site);
+        let Some(project) = self.backend.document().map(|d| d.project().clone()) else {
+            return;
+        };
+        // Another project may have been opened while the machines were drawn.
+        if store::load(&project).ok().flatten().as_ref() != Some(&win.site) {
+            win.notice = Some(
+                "The project changed while the machines were drawn: nothing was generated".into(),
+            );
+            return;
+        }
+        let plan = match store::plan(&project, &want, &scope) {
             Ok(p) => p,
             Err(why) => {
                 win.notice = Some(why);
                 return;
             }
         };
+        let accept = Accept::all(&plan);
         // The empty page a new project starts with would print as an empty sheet.
         let blank = lone_blank_page(&project);
         let mut generator = logic::PageGen { pages, projects };

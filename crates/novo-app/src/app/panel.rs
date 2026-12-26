@@ -793,6 +793,7 @@ const MODAL_QUESTIONS: &[&str] = &[
     "addon_install_prompt",
     "about",
     "about_numbers",
+    "site_generate_job",
 ];
 
 #[cfg(test)]
