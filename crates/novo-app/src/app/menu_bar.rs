@@ -661,7 +661,8 @@ mod width_tests {
             ..Default::default()
         };
         let app = &mut d.app;
-        let _ = d.ctx.run_ui(input, |ui| app.show(ui));
+        let mut out = d.ctx.run_ui(input, |ui| app.show(ui));
+        out.textures_delta.clear();
         assert!(d.ctx.memory(|m| m.focused()).is_some(), "a menu has focus");
     }
 }

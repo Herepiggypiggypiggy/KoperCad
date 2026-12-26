@@ -323,8 +323,8 @@ down = true
 [[element]]
 kind = "text"
 page = "4"
-text = "Two channels leave the safety relay, pass the E-stop contacts of the controller and come back. When both are closed and the reset button is pressed\nthe safety relay closes the main contactor and releases the control voltage after the E-stop. Any E-stop contact opening drops both at once."
-at = [24.0, 272.0]
+text = "Two channels leave the safety relay, pass the E-stop contacts of the controller and come back. When both are closed and the reset button is pressed\nthe safety relay releases the control voltage after the E-stop and passes the supply for the main contactor. The main contactor itself needs a\nseparate press of Control on. Any E-stop contact opening drops both at once."
+at = [24.0, 268.0]
 properties = { "crane.explanation" = true }
 
 [[element]]
@@ -389,30 +389,44 @@ down = true
 [[element]]
 kind = "interruption"
 page = "4"
+id = "p4_ip_QC_SAFETY"
+name = "=WCTL+A1P1-QC_SAFETY"
+at = [136.0, 40.0]
+
+[[element]]
+kind = "interruption"
+page = "4"
 id = "p4_ip_ES_A_FROM_SAFETY"
 name = "=WCTL+A1P1-ES_A_FROM_SAFETY"
-at = [136.0, 40.0]
+at = [136.0, 50.0]
 
 [[element]]
 kind = "interruption"
 page = "4"
 id = "p4_ip_ES_A_TO_SAFETY"
 name = "=WCTL+A1P1-ES_A_TO_SAFETY"
-at = [136.0, 50.0]
+at = [136.0, 60.0]
 
 [[element]]
 kind = "interruption"
 page = "4"
 id = "p4_ip_ES_B_FROM_SAFETY"
 name = "=WCTL+A1P1-ES_B_FROM_SAFETY"
-at = [136.0, 60.0]
+at = [136.0, 70.0]
 
 [[element]]
 kind = "interruption"
 page = "4"
 id = "p4_ip_ES_B_TO_SAFETY"
 name = "=WCTL+A1P1-ES_B_TO_SAFETY"
-at = [136.0, 70.0]
+at = [136.0, 80.0]
+
+[[element]]
+kind = "interruption"
+page = "4"
+id = "p4_ip_QC_ON"
+name = "=WCTL+A1P1-QC_ON"
+at = [136.0, 90.0]
 
 [[element]]
 kind = "terminal"
@@ -453,154 +467,301 @@ at = [228.0, 176.0]
 [[element]]
 kind = "text"
 page = "5"
-text = "The operator cable enters the cabinet here. Every signal ends on strip -T4, which the control pages read. The same strip is used for a radio receiver."
-at = [24.0, 276.0]
+text = "After any stop the main contactor stays out until Control on is pressed, and the press is refused while a motion is commanded. Control on counts only\nafter it has been seen released since the control voltage came back, so a stuck button does nothing. With remote reset, the first press resets the\nemergency stop and a second, new press switches the control on. A tripped motor protection drops the main contactor. A functional measure, not part of\nthe rated safety function."
+at = [24.0, 264.0]
 properties = { "crane.explanation" = true }
 
 [[element]]
 kind = "symbol"
 page = "5"
-id = "p5_XP"
-symbol = "iec/modules/socket_box_20"
-at = [96.0, 218.0]
-tag = "=QPND+A1P1-X05c"
+id = "p5_Son"
+symbol = "iec/operators/pushbutton_no"
+at = [24.0, 212.0]
+tag = "=WCTL+A1P1-S05a"
 
 [[element]]
 kind = "symbol"
 page = "5"
-id = "p5_HH"
-symbol = "iec/signalling/horn"
-at = [312.0, 136.0]
-tag = "=QPND+A1P1-H05i"
+id = "p5_Kon"
+symbol = "iec/coils/relay"
+at = [168.0, 104.0]
+tag = "=WCTL+A1P1-K05e"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "p5_Kar"
+symbol = "iec/coils/relay"
+at = [96.0, 104.0]
+tag = "=WCTL+A1P1-K05c"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "p5_Konb"
+symbol = "iec/contacts/nc"
+at = [96.0, 212.0]
+tag = "=WCTL+A1P1-K05e"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "p5_Karh"
+symbol = "iec/contacts/no"
+at = [132.0, 212.0]
+tag = "=WCTL+A1P1-K05c"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "p5_Kmv"
+symbol = "iec/coils/relay"
+at = [204.0, 104.0]
+tag = "=WCTL+A1P1-K05f"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "p5_Ktr"
+symbol = "iec/coils/relay"
+at = [240.0, 104.0]
+tag = "=WCTL+A1P1-K05g"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "p5_Ktrn"
+symbol = "iec/contacts/nc"
+at = [384.0, 68.0]
+tag = "=WCTL+A1P1-K05g"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "p5_Kono"
+symbol = "iec/contacts/no"
+at = [348.0, 68.0]
+tag = "=WCTL+A1P1-K05e"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "p5_Karo"
+symbol = "iec/contacts/no"
+at = [312.0, 68.0]
+tag = "=WCTL+A1P1-K05c"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "p5_Kmvn"
+symbol = "iec/contacts/nc"
+at = [240.0, 68.0]
+tag = "=WCTL+A1P1-K05f"
+
+[[element]]
+kind = "symbol"
+page = "5"
+id = "p5_Qh"
+symbol = "iec/contacts/no"
+at = [276.0, 68.0]
+tag = "=WCTL+A1P1-Q03c"
 
 [[element]]
 kind = "feed"
 page = "5"
-id = "p5_rail_CO"
-potential = "CO"
+id = "p5_rail_CC"
+potential = "CC"
 at = [26.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
 page = "5"
-id = "p5_rail_C0"
+id = "p5_rail_CO"
+potential = "CO"
+at = [62.0, 24.0]
+pe = false
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "p5_ip_BUS_MOVING"
+name = "=WCTL+A1P1-BUS_MOVING"
+at = [136.0, 40.0]
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "p5_ip_BUS_TRIPPED"
+name = "=WCTL+A1P1-BUS_TRIPPED"
+at = [136.0, 50.0]
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "p5_ip_QC_ON"
+name = "=WCTL+A1P1-QC_ON"
+at = [136.0, 60.0]
+
+[[element]]
+kind = "interruption"
+page = "5"
+id = "p5_ip_QC_SAFETY"
+name = "=WCTL+A1P1-QC_SAFETY"
+at = [136.0, 70.0]
+
+[[element]]
+kind = "text"
+page = "6"
+text = "The operator cable enters the cabinet here. Every signal ends on strip -T4, which the control pages read. The same strip is used for a radio receiver."
+at = [24.0, 276.0]
+properties = { "crane.explanation" = true }
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "p6_XP"
+symbol = "iec/modules/socket_box_20"
+at = [96.0, 218.0]
+tag = "=QPND+A1P1-X06c"
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "p6_HH"
+symbol = "iec/signalling/horn"
+at = [312.0, 136.0]
+tag = "=QPND+A1P1-H06i"
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "p6_rail_CO"
+potential = "CO"
+at = [26.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "p6_rail_C0"
 potential = "C0"
 at = [49.5, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "5"
-id = "p5_rail_PE"
+page = "6"
+id = "p6_rail_PE"
 potential = "PE"
 at = [73.0, 24.0]
 pe = true
 
 [[element]]
 kind = "feed"
-page = "5"
-id = "p5_rail_SIG_CRB_LFT"
+page = "6"
+id = "p6_rail_SIG_CRB_LFT"
 potential = "SIG_CRB_LFT"
 at = [96.5, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "5"
-id = "p5_rail_SIG_CRB_RGT"
+page = "6"
+id = "p6_rail_SIG_CRB_RGT"
 potential = "SIG_CRB_RGT"
 at = [120.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "5"
-id = "p5_rail_SIG_CRB_FST"
+page = "6"
+id = "p6_rail_SIG_CRB_FST"
 potential = "SIG_CRB_FST"
 at = [143.5, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "5"
-id = "p5_rail_SIG_HST_UP"
+page = "6"
+id = "p6_rail_SIG_HST_UP"
 potential = "SIG_HST_UP"
 at = [167.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "5"
-id = "p5_rail_SIG_HST_DWN"
+page = "6"
+id = "p6_rail_SIG_HST_DWN"
 potential = "SIG_HST_DWN"
 at = [190.5, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "5"
-id = "p5_rail_SIG_HST_FST"
+page = "6"
+id = "p6_rail_SIG_HST_FST"
 potential = "SIG_HST_FST"
 at = [214.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "5"
-id = "p5_rail_SIG_TRV_FWD"
+page = "6"
+id = "p6_rail_SIG_TRV_FWD"
 potential = "SIG_TRV_FWD"
 at = [237.5, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "5"
-id = "p5_rail_SIG_TRV_BWD"
+page = "6"
+id = "p6_rail_SIG_TRV_BWD"
 potential = "SIG_TRV_BWD"
 at = [261.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "5"
-id = "p5_rail_SIG_TRV_FST"
+page = "6"
+id = "p6_rail_SIG_TRV_FST"
 potential = "SIG_TRV_FST"
 at = [284.5, 24.0]
 pe = false
 
 [[element]]
 kind = "interruption"
-page = "5"
-id = "p5_ip_ES_A_FROM_SAFETY"
+page = "6"
+id = "p6_ip_ES_A_FROM_SAFETY"
 name = "=WCTL+A1P1-ES_A_FROM_SAFETY"
 at = [310.0, 40.0]
 
 [[element]]
 kind = "interruption"
-page = "5"
-id = "p5_ip_ES_A_TO_SAFETY"
+page = "6"
+id = "p6_ip_ES_A_TO_SAFETY"
 name = "=WCTL+A1P1-ES_A_TO_SAFETY"
 at = [333.5, 50.0]
 
 [[element]]
 kind = "interruption"
-page = "5"
-id = "p5_ip_ES_B_FROM_SAFETY"
+page = "6"
+id = "p6_ip_ES_B_FROM_SAFETY"
 name = "=WCTL+A1P1-ES_B_FROM_SAFETY"
 at = [357.0, 60.0]
 
 [[element]]
 kind = "interruption"
-page = "5"
-id = "p5_ip_ES_B_TO_SAFETY"
+page = "6"
+id = "p6_ip_ES_B_TO_SAFETY"
 name = "=WCTL+A1P1-ES_B_TO_SAFETY"
 at = [380.5, 40.0]
 
 [[element]]
 kind = "terminal"
-page = "5"
-id = "p5_X_T4_10"
+page = "6"
+id = "p6_X_T4_10"
 strip = "=CRN+A1-T4"
 name = "10"
 symbol = "terminal"
@@ -608,8 +769,8 @@ at = [208.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "5"
-id = "p5_X_T4_11"
+page = "6"
+id = "p6_X_T4_11"
 strip = "=CRN+A1-T4"
 name = "11"
 symbol = "terminal"
@@ -617,8 +778,8 @@ at = [216.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "5"
-id = "p5_X_T4_12"
+page = "6"
+id = "p6_X_T4_12"
 strip = "=CRN+A1-T4"
 name = "12"
 symbol = "terminal"
@@ -626,8 +787,8 @@ at = [224.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "5"
-id = "p5_X_T4_13"
+page = "6"
+id = "p6_X_T4_13"
 strip = "=CRN+A1-T4"
 name = "13"
 symbol = "terminal"
@@ -635,8 +796,8 @@ at = [232.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "5"
-id = "p5_X_T4_14"
+page = "6"
+id = "p6_X_T4_14"
 strip = "=CRN+A1-T4"
 name = "14"
 symbol = "terminal"
@@ -644,8 +805,8 @@ at = [240.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "5"
-id = "p5_X_T4_15"
+page = "6"
+id = "p6_X_T4_15"
 strip = "=CRN+A1-T4"
 name = "15"
 symbol = "terminal"
@@ -653,8 +814,8 @@ at = [248.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "5"
-id = "p5_X_T4_16"
+page = "6"
+id = "p6_X_T4_16"
 strip = "=CRN+A1-T4"
 name = "16"
 symbol = "terminal"
@@ -662,8 +823,8 @@ at = [256.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "5"
-id = "p5_X_T4_17"
+page = "6"
+id = "p6_X_T4_17"
 strip = "=CRN+A1-T4"
 name = "17"
 symbol = "terminal"
@@ -671,8 +832,8 @@ at = [264.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "5"
-id = "p5_X_T4_18"
+page = "6"
+id = "p6_X_T4_18"
 strip = "=CRN+A1-T4"
 name = "18"
 symbol = "terminal"
@@ -680,8 +841,8 @@ at = [272.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "5"
-id = "p5_X_T4_19"
+page = "6"
+id = "p6_X_T4_19"
 strip = "=CRN+A1-T4"
 name = "19"
 symbol = "terminal"
@@ -689,8 +850,8 @@ at = [280.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "5"
-id = "p5_X_T4_20"
+page = "6"
+id = "p6_X_T4_20"
 strip = "=CRN+A1-T4"
 name = "20"
 symbol = "terminal"
@@ -698,8 +859,8 @@ at = [288.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "5"
-id = "p5_X_T4_21"
+page = "6"
+id = "p6_X_T4_21"
 strip = "=CRN+A1-T4"
 name = "21"
 symbol = "terminal"
@@ -707,8 +868,8 @@ at = [96.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "5"
-id = "p5_X_T4_22"
+page = "6"
+id = "p6_X_T4_22"
 strip = "=CRN+A1-T4"
 name = "22"
 symbol = "terminal"
@@ -716,8 +877,8 @@ at = [296.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "5"
-id = "p5_X_T4_23"
+page = "6"
+id = "p6_X_T4_23"
 strip = "=CRN+A1-T4"
 name = "23"
 symbol = "terminal"
@@ -725,8 +886,8 @@ at = [104.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "5"
-id = "p5_X_T4_24"
+page = "6"
+id = "p6_X_T4_24"
 strip = "=CRN+A1-T4"
 name = "24"
 symbol = "terminal"
@@ -734,8 +895,8 @@ at = [304.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "5"
-id = "p5_X_T4_5"
+page = "6"
+id = "p6_X_T4_5"
 strip = "=CRN+A1-T4"
 name = "5"
 symbol = "terminal"
@@ -743,8 +904,8 @@ at = [184.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "5"
-id = "p5_X_T4_6"
+page = "6"
+id = "p6_X_T4_6"
 strip = "=CRN+A1-T4"
 name = "6"
 symbol = "terminal"
@@ -752,8 +913,8 @@ at = [168.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "5"
-id = "p5_X_T4_7"
+page = "6"
+id = "p6_X_T4_7"
 strip = "=CRN+A1-T4"
 name = "7"
 symbol = "terminal"
@@ -761,8 +922,8 @@ at = [176.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "5"
-id = "p5_X_T4_8"
+page = "6"
+id = "p6_X_T4_8"
 strip = "=CRN+A1-T4"
 name = "8"
 symbol = "terminal"
@@ -770,8 +931,8 @@ at = [192.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "5"
-id = "p5_X_T4_9"
+page = "6"
+id = "p6_X_T4_9"
 strip = "=CRN+A1-T4"
 name = "9"
 symbol = "terminal"
@@ -779,88 +940,88 @@ at = [200.0, 176.0]
 
 [[element]]
 kind = "text"
-page = "6"
+page = "7"
 text = "Each motion has two buttons, the first step gives the direction, the second step the fast signal. Every signal leaves the pendant on its own core to\nstrip -T4. The E-stop button breaks channels A and B."
 at = [24.0, 272.0]
 properties = { "crane.explanation" = true }
 
 [[element]]
 kind = "symbol"
-page = "6"
-id = "p6_PB"
+page = "7"
+id = "p7_PB"
 symbol = "iec/modules/module_box_2"
 at = [348.0, 136.0]
-tag = "=QPND+A1OP1-A06j"
+tag = "=QPND+A1OP1-A07j"
 
 [[element]]
 kind = "symbol"
-page = "6"
-id = "p6_SE"
+page = "7"
+id = "p7_SE"
 symbol = "iec/safety/emergency_stop_2ch"
 at = [60.0, 68.0]
-tag = "=QPND+A1OP1-S06b"
+tag = "=QPND+A1OP1-S07b"
 
 pass = [["11", "12"], ["21", "22"]]
 [[element]]
 kind = "symbol"
-page = "6"
-id = "p6_SU"
+page = "7"
+id = "p7_SU"
 symbol = "iec/operators/pushbutton_2step"
 at = [96.0, 104.0]
-tag = "=QPND+A1OP1-S06c"
+tag = "=QPND+A1OP1-S07c"
 
 [[element]]
 kind = "symbol"
-page = "6"
-id = "p6_SD"
+page = "7"
+id = "p7_SD"
 symbol = "iec/operators/pushbutton_2step"
 at = [132.0, 104.0]
-tag = "=QPND+A1OP1-S06d"
+tag = "=QPND+A1OP1-S07d"
 
 [[element]]
 kind = "symbol"
-page = "6"
-id = "p6_SLE"
+page = "7"
+id = "p7_SLE"
 symbol = "iec/operators/pushbutton_2step"
 at = [168.0, 104.0]
-tag = "=QPND+A1OP1-S06e"
+tag = "=QPND+A1OP1-S07e"
 
 [[element]]
 kind = "symbol"
-page = "6"
-id = "p6_SR"
+page = "7"
+id = "p7_SR"
 symbol = "iec/operators/pushbutton_2step"
 at = [204.0, 104.0]
-tag = "=QPND+A1OP1-S06f"
+tag = "=QPND+A1OP1-S07f"
 
 [[element]]
 kind = "symbol"
-page = "6"
-id = "p6_SF"
+page = "7"
+id = "p7_SF"
 symbol = "iec/operators/pushbutton_2step"
 at = [240.0, 104.0]
-tag = "=QPND+A1OP1-S06g"
+tag = "=QPND+A1OP1-S07g"
 
 [[element]]
 kind = "symbol"
-page = "6"
-id = "p6_SBW"
+page = "7"
+id = "p7_SBW"
 symbol = "iec/operators/pushbutton_2step"
 at = [276.0, 104.0]
-tag = "=QPND+A1OP1-S06h"
+tag = "=QPND+A1OP1-S07h"
 
 [[element]]
 kind = "symbol"
-page = "6"
-id = "p6_SH"
+page = "7"
+id = "p7_SH"
 symbol = "iec/operators/pushbutton_no"
 at = [312.0, 104.0]
-tag = "=QPND+A1OP1-S06i"
+tag = "=QPND+A1OP1-S07i"
 
 [[element]]
 kind = "terminal"
-page = "6"
-id = "p6_T4_1"
+page = "7"
+id = "p7_T4_1"
 strip = "=CRN+A1-T4"
 name = "1"
 symbol = "terminal"
@@ -868,8 +1029,8 @@ at = [60.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "6"
-id = "p6_T4_12"
+page = "7"
+id = "p7_T4_12"
 strip = "=CRN+A1-T4"
 name = "12"
 symbol = "terminal"
@@ -877,8 +1038,8 @@ at = [168.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "6"
-id = "p6_T4_13"
+page = "7"
+id = "p7_T4_13"
 strip = "=CRN+A1-T4"
 name = "13"
 symbol = "terminal"
@@ -886,8 +1047,8 @@ at = [204.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "6"
-id = "p6_T4_14"
+page = "7"
+id = "p7_T4_14"
 strip = "=CRN+A1-T4"
 name = "14"
 symbol = "terminal"
@@ -895,8 +1056,8 @@ at = [176.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "6"
-id = "p6_T4_15"
+page = "7"
+id = "p7_T4_15"
 strip = "=CRN+A1-T4"
 name = "15"
 symbol = "terminal"
@@ -904,8 +1065,8 @@ at = [104.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "6"
-id = "p6_T4_16"
+page = "7"
+id = "p7_T4_16"
 strip = "=CRN+A1-T4"
 name = "16"
 symbol = "terminal"
@@ -913,8 +1074,8 @@ at = [132.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "6"
-id = "p6_T4_17"
+page = "7"
+id = "p7_T4_17"
 strip = "=CRN+A1-T4"
 name = "17"
 symbol = "terminal"
@@ -922,8 +1083,8 @@ at = [112.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "6"
-id = "p6_T4_18"
+page = "7"
+id = "p7_T4_18"
 strip = "=CRN+A1-T4"
 name = "18"
 symbol = "terminal"
@@ -931,8 +1092,8 @@ at = [240.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "6"
-id = "p6_T4_19"
+page = "7"
+id = "p7_T4_19"
 strip = "=CRN+A1-T4"
 name = "19"
 symbol = "terminal"
@@ -940,8 +1101,8 @@ at = [276.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "6"
-id = "p6_T4_2"
+page = "7"
+id = "p7_T4_2"
 strip = "=CRN+A1-T4"
 name = "2"
 symbol = "terminal"
@@ -949,8 +1110,8 @@ at = [68.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "6"
-id = "p6_T4_20"
+page = "7"
+id = "p7_T4_20"
 strip = "=CRN+A1-T4"
 name = "20"
 symbol = "terminal"
@@ -958,8 +1119,8 @@ at = [248.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "6"
-id = "p6_T4_22"
+page = "7"
+id = "p7_T4_22"
 strip = "=CRN+A1-T4"
 name = "22"
 symbol = "terminal"
@@ -967,8 +1128,8 @@ at = [312.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "6"
-id = "p6_T4_3"
+page = "7"
+id = "p7_T4_3"
 strip = "=CRN+A1-T4"
 name = "3"
 symbol = "terminal"
@@ -976,8 +1137,8 @@ at = [76.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "6"
-id = "p6_T4_4"
+page = "7"
+id = "p7_T4_4"
 strip = "=CRN+A1-T4"
 name = "4"
 symbol = "terminal"
@@ -985,8 +1146,8 @@ at = [84.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "6"
-id = "p6_T4_5"
+page = "7"
+id = "p7_T4_5"
 strip = "=CRN+A1-T4"
 name = "5"
 symbol = "terminal"
@@ -994,8 +1155,8 @@ at = [348.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "6"
-id = "p6_T4_6"
+page = "7"
+id = "p7_T4_6"
 strip = "=CRN+A1-T4"
 name = "6"
 symbol = "terminal"
@@ -1003,8 +1164,8 @@ at = [96.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "6"
-id = "p6_T4_7"
+page = "7"
+id = "p7_T4_7"
 strip = "=CRN+A1-T4"
 name = "7"
 symbol = "terminal"
@@ -1012,64 +1173,64 @@ at = [356.0, 176.0]
 
 [[element]]
 kind = "text"
-page = "7"
+page = "8"
 text = "One breaker protects all motors together. The direction contactors reverse. A slow and a fast contactor choose the winding. With one pole-changing\nwinding the line goes to winding end 1 for slow (delta) or to winding end 2 for fast, and a star-point contactor shorts end 1 at fast speed, it never\ncloses together with the slow contactor. The brake feed is taken from the direction contactors so the brake releases at both speeds."
 at = [24.0, 268.0]
 properties = { "crane.explanation" = true }
 
 [[element]]
 kind = "symbol"
-page = "7"
-id = "p7_Q1"
+page = "8"
+id = "p8_Q1"
 symbol = "iec/protection/motor_protection_breaker"
 at = [60.0, 68.0]
-tag = "=V1CRB+A1P1-Q07b"
+tag = "=V1CRB+A1P1-Q08b"
 
 [[element]]
 kind = "symbol"
-page = "7"
-id = "p7_Qf"
+page = "8"
+id = "p8_Qf"
 symbol = "iec/contactors/main_3p"
 at = [60.0, 104.0]
-tag = "=V1CRB+A1P1-Q07b2"
+tag = "=V1CRB+A1P1-Q08b2"
 
 [[element]]
 kind = "symbol"
-page = "7"
-id = "p7_Qb"
+page = "8"
+id = "p8_Qb"
 symbol = "iec/contactors/main_3p"
 at = [132.0, 104.0]
-tag = "=V1CRB+A1P1-Q07d"
+tag = "=V1CRB+A1P1-Q08d"
 
 [[element]]
 kind = "symbol"
-page = "7"
-id = "p7_Xs"
+page = "8"
+id = "p8_Xs"
 symbol = "iec/modules/module_box_9"
 at = [240.0, 176.0]
-tag = "=V1CRB+A1P1-X07g"
+tag = "=V1CRB+A1P1-X08g"
 
 pass = [["1", "7", "4"], ["2", "8", "5"], ["3", "9", "6"]]
 [[element]]
 kind = "symbol"
-page = "7"
-id = "p7_Qs"
+page = "8"
+id = "p8_Qs"
 symbol = "iec/contactors/main_3p"
 at = [204.0, 104.0]
-tag = "=V1CRB+A1P1-Q07f"
+tag = "=V1CRB+A1P1-Q08f"
 
 [[element]]
 kind = "symbol"
-page = "7"
-id = "p7_Qh"
+page = "8"
+id = "p8_Qh"
 symbol = "iec/contactors/main_3p"
 at = [276.0, 104.0]
-tag = "=V1CRB+A1P1-Q07h"
+tag = "=V1CRB+A1P1-Q08h"
 
 [[element]]
 kind = "feed"
-page = "7"
-id = "p7_rail_M_CRB01_U2_dn"
+page = "8"
+id = "p8_rail_M_CRB01_U2_dn"
 potential = "M_CRB01_U2"
 at = [26.0, 248.0]
 pe = false
@@ -1077,277 +1238,35 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "7"
-id = "p7_rail_MC1"
+page = "8"
+id = "p8_rail_MC1"
 potential = "MC1"
 at = [57.33333333333333, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "7"
-id = "p7_rail_MC2"
+page = "8"
+id = "p8_rail_MC2"
 potential = "MC2"
 at = [88.66666666666666, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "7"
-id = "p7_rail_MC3"
+page = "8"
+id = "p8_rail_MC3"
 potential = "MC3"
 at = [120.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "7"
-id = "p7_rail_PE_dn"
+page = "8"
+id = "p8_rail_PE_dn"
 potential = "PE"
 at = [238.0, 228.0]
 pe = true
-down = true
-
-[[element]]
-kind = "feed"
-page = "7"
-id = "p7_rail_PE"
-potential = "PE"
-at = [151.33333333333331, 24.0]
-pe = true
-
-[[element]]
-kind = "feed"
-page = "7"
-id = "p7_rail_M_CRB01_V1_dn"
-potential = "M_CRB01_V1"
-at = [262.0, 228.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "7"
-id = "p7_rail_BRK_CRB01_1_dn"
-potential = "BRK_CRB01_1"
-at = [286.0, 228.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "7"
-id = "p7_rail_M_CRB01_W1_dn"
-potential = "M_CRB01_W1"
-at = [310.0, 228.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "7"
-id = "p7_rail_BRK_CRB01_2_dn"
-potential = "BRK_CRB01_2"
-at = [334.0, 228.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "7"
-id = "p7_rail_M_CRB01_W2_dn"
-potential = "M_CRB01_W2"
-at = [358.0, 228.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "7"
-id = "p7_rail_M_CRB01_U1_dn"
-potential = "M_CRB01_U1"
-at = [382.0, 228.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "7"
-id = "p7_rail_M_CRB01_V2_dn"
-potential = "M_CRB01_V2"
-at = [406.0, 228.0]
-pe = false
-down = true
-
-[[element]]
-kind = "terminal"
-page = "7"
-id = "p7_Xm_T3_1"
-strip = "=CRN+A1-T3"
-name = "1"
-symbol = "terminal"
-at = [380.0, 212.0]
-
-[[element]]
-kind = "terminal"
-page = "7"
-id = "p7_Xm_T3_2"
-strip = "=CRN+A1-T3"
-name = "2"
-symbol = "terminal"
-at = [260.0, 212.0]
-
-[[element]]
-kind = "terminal"
-page = "7"
-id = "p7_Xm_T3_3"
-strip = "=CRN+A1-T3"
-name = "3"
-symbol = "terminal"
-at = [308.0, 212.0]
-
-[[element]]
-kind = "terminal"
-page = "7"
-id = "p7_Xm_T3_4"
-strip = "=CRN+A1-T3"
-name = "4"
-symbol = "terminal"
-at = [356.0, 212.0]
-
-[[element]]
-kind = "terminal"
-page = "7"
-id = "p7_Xm_T3_5"
-strip = "=CRN+A1-T3"
-name = "5"
-symbol = "terminal"
-at = [404.0, 212.0]
-
-[[element]]
-kind = "terminal"
-page = "7"
-id = "p7_Xm_T3_6"
-strip = "=CRN+A1-T3"
-name = "6"
-symbol = "terminal"
-at = [24.0, 232.0]
-
-[[element]]
-kind = "terminal"
-page = "7"
-id = "p7_Xm_T3_7"
-strip = "=CRN+A1-T3"
-name = "7"
-symbol = "terminal"
-at = [236.0, 212.0]
-
-[[element]]
-kind = "terminal"
-page = "7"
-id = "p7_Xm_T3_8"
-strip = "=CRN+A1-T3"
-name = "8"
-symbol = "terminal"
-at = [284.0, 212.0]
-
-[[element]]
-kind = "terminal"
-page = "7"
-id = "p7_Xm_T3_9"
-strip = "=CRN+A1-T3"
-name = "9"
-symbol = "terminal"
-at = [332.0, 212.0]
-
-[[element]]
-kind = "text"
-page = "8"
-text = "The motor with its nameplate data (type, power, current, power factor, speed, duty, starts per hour, per winding). Unknown values stay empty and are\nmarked to confirm. The brake coil and its rectifier and the temperature sensor are drawn under the motor, with their own cores and terminals."
-at = [24.0, 272.0]
-properties = { "crane.explanation" = true }
-
-[[element]]
-kind = "symbol"
-page = "8"
-id = "p8_M"
-symbol = "iec/motors/motor_3ph_6t_spare"
-at = [132.0, 104.0]
-tag = "=V1CRB+A1H1-M08d"
-
-[[element]]
-kind = "symbol"
-page = "8"
-id = "p8_Rc"
-symbol = "iec/modules/brake_rectifier_combined"
-at = [240.0, 104.0]
-tag = "=V1CRB+A1H1-U08g"
-
-[[element]]
-kind = "symbol"
-page = "8"
-id = "p8_Bc"
-symbol = "iec/coils/brake"
-at = [312.0, 104.0]
-tag = "=V1CRB+A1H1-Y08i"
-
-[[element]]
-kind = "symbol"
-page = "8"
-id = "p8_Pt"
-symbol = "iec/passive/thermistor_ptc"
-at = [384.0, 104.0]
-tag = "=V1CRB+A1H1-R08k"
-
-[[element]]
-kind = "feed"
-page = "8"
-id = "p8_rail_M_CRB01_U1"
-potential = "M_CRB01_U1"
-at = [26.0, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "8"
-id = "p8_rail_M_CRB01_U2_dn"
-potential = "M_CRB01_U2"
-at = [134.0, 144.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "8"
-id = "p8_rail_M_CRB01_V1"
-potential = "M_CRB01_V1"
-at = [94.36363636363636, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "8"
-id = "p8_rail_M_CRB01_V2_dn"
-potential = "M_CRB01_V2"
-at = [142.0, 144.0]
-pe = false
-down = true
-
-[[element]]
-kind = "feed"
-page = "8"
-id = "p8_rail_M_CRB01_W1"
-potential = "M_CRB01_W1"
-at = [162.72727272727272, 24.0]
-pe = false
-
-[[element]]
-kind = "feed"
-page = "8"
-id = "p8_rail_M_CRB01_W2_dn"
-potential = "M_CRB01_W2"
-at = [150.0, 144.0]
-pe = false
 down = true
 
 [[element]]
@@ -1355,45 +1274,340 @@ kind = "feed"
 page = "8"
 id = "p8_rail_PE"
 potential = "PE"
-at = [231.09090909090907, 24.0]
+at = [151.33333333333331, 24.0]
 pe = true
 
 [[element]]
 kind = "feed"
 page = "8"
-id = "p8_rail_BRK_CRB01_1"
+id = "p8_rail_M_CRB01_V1_dn"
+potential = "M_CRB01_V1"
+at = [262.0, 228.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "p8_rail_BRK_CRB01_1_dn"
+potential = "BRK_CRB01_1"
+at = [286.0, 228.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "p8_rail_M_CRB01_W1_dn"
+potential = "M_CRB01_W1"
+at = [310.0, 228.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "p8_rail_BRK_CRB01_2_dn"
+potential = "BRK_CRB01_2"
+at = [334.0, 228.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "p8_rail_M_CRB01_W2_dn"
+potential = "M_CRB01_W2"
+at = [358.0, 228.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "p8_rail_M_CRB01_U1_dn"
+potential = "M_CRB01_U1"
+at = [382.0, 228.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "p8_rail_M_CRB01_V2_dn"
+potential = "M_CRB01_V2"
+at = [406.0, 228.0]
+pe = false
+down = true
+
+[[element]]
+kind = "terminal"
+page = "8"
+id = "p8_Xm_T3_1"
+strip = "=CRN+A1-T3"
+name = "1"
+symbol = "terminal"
+at = [380.0, 212.0]
+
+[[element]]
+kind = "terminal"
+page = "8"
+id = "p8_Xm_T3_2"
+strip = "=CRN+A1-T3"
+name = "2"
+symbol = "terminal"
+at = [260.0, 212.0]
+
+[[element]]
+kind = "terminal"
+page = "8"
+id = "p8_Xm_T3_3"
+strip = "=CRN+A1-T3"
+name = "3"
+symbol = "terminal"
+at = [308.0, 212.0]
+
+[[element]]
+kind = "terminal"
+page = "8"
+id = "p8_Xm_T3_4"
+strip = "=CRN+A1-T3"
+name = "4"
+symbol = "terminal"
+at = [356.0, 212.0]
+
+[[element]]
+kind = "terminal"
+page = "8"
+id = "p8_Xm_T3_5"
+strip = "=CRN+A1-T3"
+name = "5"
+symbol = "terminal"
+at = [404.0, 212.0]
+
+[[element]]
+kind = "terminal"
+page = "8"
+id = "p8_Xm_T3_6"
+strip = "=CRN+A1-T3"
+name = "6"
+symbol = "terminal"
+at = [24.0, 232.0]
+
+[[element]]
+kind = "terminal"
+page = "8"
+id = "p8_Xm_T3_7"
+strip = "=CRN+A1-T3"
+name = "7"
+symbol = "terminal"
+at = [236.0, 212.0]
+
+[[element]]
+kind = "terminal"
+page = "8"
+id = "p8_Xm_T3_8"
+strip = "=CRN+A1-T3"
+name = "8"
+symbol = "terminal"
+at = [284.0, 212.0]
+
+[[element]]
+kind = "terminal"
+page = "8"
+id = "p8_Xm_T3_9"
+strip = "=CRN+A1-T3"
+name = "9"
+symbol = "terminal"
+at = [332.0, 212.0]
+
+[[element]]
+kind = "text"
+page = "9"
+text = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has\ntripped. A functional measure, not part of the rated safety function."
+at = [24.0, 272.0]
+properties = { "crane.explanation" = true }
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "p9_Qfm"
+symbol = "iec/contacts/no"
+at = [60.0, 104.0]
+tag = "=V1CRB+A1P1-Q08b2"
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "p9_Qbm"
+symbol = "iec/contacts/no"
+at = [96.0, 104.0]
+tag = "=V1CRB+A1P1-Q08d"
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "p9_Q1t"
+symbol = "iec/contacts/thermal_no"
+at = [132.0, 212.0]
+tag = "=V1CRB+A1P1-Q08b"
+
+[[element]]
+kind = "feed"
+page = "9"
+id = "p9_rail_CO"
+potential = "CO"
+at = [26.0, 24.0]
+pe = false
+
+[[element]]
+kind = "interruption"
+page = "9"
+id = "p9_ip_BUS_MOVING"
+name = "=WCTL+A1P1-BUS_MOVING"
+at = [64.0, 40.0]
+
+[[element]]
+kind = "interruption"
+page = "9"
+id = "p9_ip_BUS_TRIPPED"
+name = "=WCTL+A1P1-BUS_TRIPPED"
+at = [100.0, 50.0]
+
+[[element]]
+kind = "text"
+page = "10"
+text = "The motor with its nameplate data (type, power, current, power factor, speed, duty, starts per hour, per winding). Unknown values stay empty and are\nmarked to confirm. The brake coil and its rectifier and the temperature sensor are drawn under the motor, with their own cores and terminals."
+at = [24.0, 272.0]
+properties = { "crane.explanation" = true }
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "p10_M"
+symbol = "iec/motors/motor_3ph_6t_spare"
+at = [132.0, 104.0]
+tag = "=V1CRB+A1H1-M10d"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "p10_Rc"
+symbol = "iec/modules/brake_rectifier_combined"
+at = [240.0, 104.0]
+tag = "=V1CRB+A1H1-U10g"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "p10_Bc"
+symbol = "iec/coils/brake"
+at = [312.0, 104.0]
+tag = "=V1CRB+A1H1-Y10i"
+
+[[element]]
+kind = "symbol"
+page = "10"
+id = "p10_Pt"
+symbol = "iec/passive/thermistor_ptc"
+at = [384.0, 104.0]
+tag = "=V1CRB+A1H1-R10k"
+
+[[element]]
+kind = "feed"
+page = "10"
+id = "p10_rail_M_CRB01_U1"
+potential = "M_CRB01_U1"
+at = [26.0, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "10"
+id = "p10_rail_M_CRB01_U2_dn"
+potential = "M_CRB01_U2"
+at = [134.0, 144.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "10"
+id = "p10_rail_M_CRB01_V1"
+potential = "M_CRB01_V1"
+at = [94.36363636363636, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "10"
+id = "p10_rail_M_CRB01_V2_dn"
+potential = "M_CRB01_V2"
+at = [142.0, 144.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "10"
+id = "p10_rail_M_CRB01_W1"
+potential = "M_CRB01_W1"
+at = [162.72727272727272, 24.0]
+pe = false
+
+[[element]]
+kind = "feed"
+page = "10"
+id = "p10_rail_M_CRB01_W2_dn"
+potential = "M_CRB01_W2"
+at = [150.0, 144.0]
+pe = false
+down = true
+
+[[element]]
+kind = "feed"
+page = "10"
+id = "p10_rail_PE"
+potential = "PE"
+at = [231.09090909090907, 24.0]
+pe = true
+
+[[element]]
+kind = "feed"
+page = "10"
+id = "p10_rail_BRK_CRB01_1"
 potential = "BRK_CRB01_1"
 at = [265.27272727272725, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "8"
-id = "p8_rail_BRK_CRB01_2"
+page = "10"
+id = "p10_rail_BRK_CRB01_2"
 potential = "BRK_CRB01_2"
 at = [299.45454545454544, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "8"
-id = "p8_rail_PTC_CRB01"
+page = "10"
+id = "p10_rail_PTC_CRB01"
 potential = "PTC_CRB01"
 at = [333.6363636363636, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "8"
-id = "p8_rail_PTC_CRB02"
+page = "10"
+id = "p10_rail_PTC_CRB02"
 potential = "PTC_CRB02"
 at = [367.8181818181818, 24.0]
 pe = false
 
 [[element]]
 kind = "terminal"
-page = "8"
-id = "p8_Xt_T8_1"
+page = "10"
+id = "p10_Xt_T8_1"
 strip = "=CRN+A1-T8"
 name = "1"
 symbol = "terminal"
@@ -1401,8 +1615,8 @@ at = [384.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "8"
-id = "p8_Xt_T8_2"
+page = "10"
+id = "p10_Xt_T8_2"
 strip = "=CRN+A1-T8"
 name = "2"
 symbol = "terminal"
@@ -1410,63 +1624,63 @@ at = [392.0, 176.0]
 
 [[element]]
 kind = "text"
-page = "9"
+page = "11"
 text = "One temperature relay per drive watches the PTC sensors of all motors of the drive, connected in series. The relay is fed from the supply side of the\ndrive contactors so it stays alive while the motor is stopped. Its contact opens the direction lines."
 at = [24.0, 272.0]
 properties = { "crane.explanation" = true }
 
 [[element]]
 kind = "symbol"
-page = "9"
-id = "p9_Kp"
+page = "11"
+id = "p11_Kp"
 symbol = "iec/modules/ptc_relay"
 at = [168.0, 136.0]
-tag = "=V1CRB+A1P1-K09e"
+tag = "=V1CRB+A1P1-K11e"
 
 [[element]]
 kind = "feed"
-page = "9"
-id = "p9_rail_C0"
+page = "11"
+id = "p11_rail_C0"
 potential = "C0"
 at = [26.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "9"
-id = "p9_rail_CC"
+page = "11"
+id = "p11_rail_CC"
 potential = "CC"
 at = [62.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "9"
-id = "p9_rail_MC1"
+page = "11"
+id = "p11_rail_MC1"
 potential = "MC1"
 at = [98.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "9"
-id = "p9_rail_MC2"
+page = "11"
+id = "p11_rail_MC2"
 potential = "MC2"
 at = [134.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "9"
-id = "p9_rail_MC3"
+page = "11"
+id = "p11_rail_MC3"
 potential = "MC3"
 at = [170.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "9"
-id = "p9_rail_PTC_CRB01_dn"
+page = "11"
+id = "p11_rail_PTC_CRB01_dn"
 potential = "PTC_CRB01"
 at = [170.0, 168.0]
 pe = false
@@ -1474,8 +1688,8 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "9"
-id = "p9_rail_PTC_CRB02_dn"
+page = "11"
+id = "p11_rail_PTC_CRB02_dn"
 potential = "PTC_CRB02"
 at = [178.0, 168.0]
 pe = false
@@ -1483,330 +1697,360 @@ down = true
 
 [[element]]
 kind = "text"
-page = "10"
+page = "12"
+text = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has\ntripped. A functional measure, not part of the rated safety function."
+at = [24.0, 272.0]
+properties = { "crane.explanation" = true }
+
+[[element]]
+kind = "symbol"
+page = "12"
+id = "p12_Kpt"
+symbol = "iec/contacts/nc"
+at = [60.0, 212.0]
+tag = "=V1CRB+A1P1-K11e"
+
+[[element]]
+kind = "feed"
+page = "12"
+id = "p12_rail_CO"
+potential = "CO"
+at = [26.0, 24.0]
+pe = false
+
+[[element]]
+kind = "interruption"
+page = "12"
+id = "p12_ip_BUS_TRIPPED"
+name = "=WCTL+A1P1-BUS_TRIPPED"
+at = [64.0, 40.0]
+
+[[element]]
+kind = "text"
+page = "13"
 text = "Direction contactors as in one speed. The fast request relay decides the speed: without it the slow contactor closes, with it the fast contactor\ncloses. The slow and the fast contactor lock each other out."
 at = [24.0, 272.0]
 properties = { "crane.explanation" = true }
 
 [[element]]
 kind = "symbol"
-page = "10"
-id = "p10_Kpcf"
+page = "13"
+id = "p13_Kpcf"
 symbol = "iec/contacts/no"
 at = [60.0, 68.0]
-tag = "=V1CRB+A1P1-K09e"
+tag = "=V1CRB+A1P1-K11e"
 
 [[element]]
 kind = "symbol"
-page = "10"
-id = "p10_Qaf"
+page = "13"
+id = "p13_Qaf"
 symbol = "iec/contacts/no"
 at = [60.0, 104.0]
-tag = "=V1CRB+A1P1-Q07b"
+tag = "=V1CRB+A1P1-Q08b"
 
 [[element]]
 kind = "symbol"
-page = "10"
-id = "p10_Qbn"
+page = "13"
+id = "p13_Qbn"
 symbol = "iec/contacts/nc"
 at = [60.0, 136.0]
-tag = "=V1CRB+A1P1-Q07d"
+tag = "=V1CRB+A1P1-Q08d"
 
 [[element]]
 kind = "symbol"
-page = "10"
-id = "p10_Qf"
+page = "13"
+id = "p13_Qf"
 symbol = "iec/coils/contactor"
 at = [60.0, 176.0]
-tag = "=V1CRB+A1P1-Q07b2"
+tag = "=V1CRB+A1P1-Q08b2"
 
 [[element]]
 kind = "symbol"
-page = "10"
-id = "p10_Kpcb"
+page = "13"
+id = "p13_Kpcb"
 symbol = "iec/contacts/no"
 at = [96.0, 68.0]
-tag = "=V1CRB+A1P1-K09e"
+tag = "=V1CRB+A1P1-K11e"
 
 [[element]]
 kind = "symbol"
-page = "10"
-id = "p10_Qab"
+page = "13"
+id = "p13_Qab"
 symbol = "iec/contacts/no"
 at = [96.0, 104.0]
-tag = "=V1CRB+A1P1-Q07b"
+tag = "=V1CRB+A1P1-Q08b"
 
 [[element]]
 kind = "symbol"
-page = "10"
-id = "p10_Qfn"
+page = "13"
+id = "p13_Qfn"
 symbol = "iec/contacts/nc"
 at = [96.0, 136.0]
-tag = "=V1CRB+A1P1-Q07b2"
+tag = "=V1CRB+A1P1-Q08b2"
 
 [[element]]
 kind = "symbol"
-page = "10"
-id = "p10_Qb"
+page = "13"
+id = "p13_Qb"
 symbol = "iec/coils/contactor"
 at = [96.0, 176.0]
-tag = "=V1CRB+A1P1-Q07d"
+tag = "=V1CRB+A1P1-Q08d"
 
 [[element]]
 kind = "symbol"
-page = "10"
-id = "p10_KfF"
+page = "13"
+id = "p13_KfF"
 symbol = "iec/coils/relay"
 at = [132.0, 68.0]
-tag = "=V1CRB+A1P1-K10d"
+tag = "=V1CRB+A1P1-K13d"
 
 [[element]]
 kind = "symbol"
-page = "10"
-id = "p10_KfB"
+page = "13"
+id = "p13_KfB"
 symbol = "iec/coils/relay"
 at = [168.0, 68.0]
-tag = "=V1CRB+A1P1-K10e"
+tag = "=V1CRB+A1P1-K13e"
 
 [[element]]
 kind = "symbol"
-page = "10"
-id = "p10_Qfa"
+page = "13"
+id = "p13_Qfa"
 symbol = "iec/contacts/no"
 at = [204.0, 68.0]
-tag = "=V1CRB+A1P1-Q07b2"
+tag = "=V1CRB+A1P1-Q08b2"
 
 [[element]]
 kind = "symbol"
-page = "10"
-id = "p10_KfFa"
+page = "13"
+id = "p13_KfFa"
 symbol = "iec/contacts/no"
 at = [204.0, 104.0]
-tag = "=V1CRB+A1P1-K10d"
+tag = "=V1CRB+A1P1-K13d"
 
 [[element]]
 kind = "symbol"
-page = "10"
-id = "p10_Qba"
+page = "13"
+id = "p13_Qba"
 symbol = "iec/contacts/no"
 at = [240.0, 68.0]
-tag = "=V1CRB+A1P1-Q07d"
+tag = "=V1CRB+A1P1-Q08d"
 
 [[element]]
 kind = "symbol"
-page = "10"
-id = "p10_KfBa"
+page = "13"
+id = "p13_KfBa"
 symbol = "iec/contacts/no"
 at = [240.0, 104.0]
-tag = "=V1CRB+A1P1-K10e"
+tag = "=V1CRB+A1P1-K13e"
 
 [[element]]
 kind = "symbol"
-page = "10"
-id = "p10_Qsn"
+page = "13"
+id = "p13_Qsn"
 symbol = "iec/contacts/nc"
 at = [240.0, 136.0]
-tag = "=V1CRB+A1P1-Q07f"
+tag = "=V1CRB+A1P1-Q08f"
 
 [[element]]
 kind = "symbol"
-page = "10"
-id = "p10_Qh"
+page = "13"
+id = "p13_Qh"
 symbol = "iec/coils/contactor"
 at = [240.0, 176.0]
-tag = "=V1CRB+A1P1-Q07h"
+tag = "=V1CRB+A1P1-Q08h"
 
 [[element]]
 kind = "symbol"
-page = "10"
-id = "p10_Qfs"
+page = "13"
+id = "p13_Qfs"
 symbol = "iec/contacts/no"
 at = [276.0, 68.0]
-tag = "=V1CRB+A1P1-Q07b2"
+tag = "=V1CRB+A1P1-Q08b2"
 
 [[element]]
 kind = "symbol"
-page = "10"
-id = "p10_KfFn"
+page = "13"
+id = "p13_KfFn"
 symbol = "iec/contacts/nc"
 at = [276.0, 104.0]
-tag = "=V1CRB+A1P1-K10d"
+tag = "=V1CRB+A1P1-K13d"
 
 [[element]]
 kind = "symbol"
-page = "10"
-id = "p10_Qbs"
+page = "13"
+id = "p13_Qbs"
 symbol = "iec/contacts/no"
 at = [312.0, 68.0]
-tag = "=V1CRB+A1P1-Q07d"
+tag = "=V1CRB+A1P1-Q08d"
 
 [[element]]
 kind = "symbol"
-page = "10"
-id = "p10_KfBn"
+page = "13"
+id = "p13_KfBn"
 symbol = "iec/contacts/nc"
 at = [312.0, 104.0]
-tag = "=V1CRB+A1P1-K10e"
+tag = "=V1CRB+A1P1-K13e"
 
 [[element]]
 kind = "symbol"
-page = "10"
-id = "p10_Qhn"
+page = "13"
+id = "p13_Qhn"
 symbol = "iec/contacts/nc"
 at = [348.0, 136.0]
-tag = "=V1CRB+A1P1-Q07h"
+tag = "=V1CRB+A1P1-Q08h"
 
 [[element]]
 kind = "symbol"
-page = "10"
-id = "p10_Qs"
+page = "13"
+id = "p13_Qs"
 symbol = "iec/coils/contactor"
 at = [348.0, 176.0]
-tag = "=V1CRB+A1P1-Q07f"
+tag = "=V1CRB+A1P1-Q08f"
 
 [[element]]
 kind = "feed"
-page = "10"
-id = "p10_rail_CC"
+page = "13"
+id = "p13_rail_CC"
 potential = "CC"
 at = [26.0, 24.0]
 pe = false
 
 [[element]]
 kind = "interruption"
-page = "10"
-id = "p10_ip_CRB_LFT_CMD"
+page = "13"
+id = "p13_ip_CRB_LFT_CMD"
 name = "=V1CRB+A1P1-CRB_LFT_CMD"
 at = [136.0, 40.0]
 
 [[element]]
 kind = "interruption"
-page = "10"
-id = "p10_ip_CRB_RGT_CMD"
+page = "13"
+id = "p13_ip_CRB_RGT_CMD"
 name = "=V1CRB+A1P1-CRB_RGT_CMD"
 at = [136.0, 50.0]
 
 [[element]]
 kind = "interruption"
-page = "10"
-id = "p10_ip_CRB_LFT_FST"
+page = "13"
+id = "p13_ip_CRB_LFT_FST"
 name = "=V1CRB+A1P1-CRB_LFT_FST"
 at = [136.0, 60.0]
 
 [[element]]
 kind = "interruption"
-page = "10"
-id = "p10_ip_CRB_RGT_FST"
+page = "13"
+id = "p13_ip_CRB_RGT_FST"
 name = "=V1CRB+A1P1-CRB_RGT_FST"
 at = [136.0, 70.0]
 
 [[element]]
 kind = "text"
-page = "11"
+page = "14"
 text = "Each direction has a slow-down limit that cuts only the fast signal, so slow travel stays possible. An end limit can additionally stop fast only or\nthe whole motion. Anti-collision cuts fast only. A direction without a choice passes its command straight through. The text on the page states what\neach limit cuts."
 at = [24.0, 268.0]
 properties = { "crane.explanation" = true }
 
 [[element]]
 kind = "symbol"
-page = "11"
-id = "p11_SLf"
+page = "14"
+id = "p14_SLf"
 symbol = "iec/modules/limit_switch_2c"
 at = [60.0, 218.0]
-tag = "=V1CRB+A1P1-SL11b"
+tag = "=V1CRB+A1P1-SL14b"
 
 optional_pins = ["21", "22", "23", "24"]
 
 pass = [["11", "12"]]
 [[element]]
 kind = "symbol"
-page = "11"
-id = "p11_ELf"
+page = "14"
+id = "p14_ELf"
 symbol = "iec/modules/limit_switch_2c"
 at = [96.0, 218.0]
-tag = "=V1CRB+A1P1-SL11c"
+tag = "=V1CRB+A1P1-SL14c"
 
 optional_pins = ["21", "22", "23", "24"]
 
 pass = [["11", "12"], ["21", "22"]]
 [[element]]
 kind = "symbol"
-page = "11"
-id = "p11_SLb"
+page = "14"
+id = "p14_SLb"
 symbol = "iec/modules/limit_switch_2c"
 at = [204.0, 218.0]
-tag = "=V1CRB+A1P1-SL11f"
+tag = "=V1CRB+A1P1-SL14f"
 
 optional_pins = ["21", "22", "23", "24"]
 
 pass = [["11", "12"]]
 [[element]]
 kind = "symbol"
-page = "11"
-id = "p11_ELb"
+page = "14"
+id = "p14_ELb"
 symbol = "iec/modules/limit_switch_2c"
 at = [240.0, 218.0]
-tag = "=V1CRB+A1P1-SL11g"
+tag = "=V1CRB+A1P1-SL14g"
 
 optional_pins = ["21", "22", "23", "24"]
 
 pass = [["11", "12"], ["21", "22"]]
 [[element]]
 kind = "feed"
-page = "11"
-id = "p11_rail_SIG_CRB_LFT"
+page = "14"
+id = "p14_rail_SIG_CRB_LFT"
 potential = "SIG_CRB_LFT"
 at = [26.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "11"
-id = "p11_rail_SIG_CRB_FST"
+page = "14"
+id = "p14_rail_SIG_CRB_FST"
 potential = "SIG_CRB_FST"
 at = [62.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "11"
-id = "p11_rail_SIG_CRB_RGT"
+page = "14"
+id = "p14_rail_SIG_CRB_RGT"
 potential = "SIG_CRB_RGT"
 at = [98.0, 24.0]
 pe = false
 
 [[element]]
 kind = "interruption"
-page = "11"
-id = "p11_ip_CRB_LFT_CMD"
+page = "14"
+id = "p14_ip_CRB_LFT_CMD"
 name = "=V1CRB+A1P1-CRB_LFT_CMD"
 at = [136.0, 40.0]
 
 [[element]]
 kind = "interruption"
-page = "11"
-id = "p11_ip_CRB_LFT_FST"
+page = "14"
+id = "p14_ip_CRB_LFT_FST"
 name = "=V1CRB+A1P1-CRB_LFT_FST"
 at = [172.0, 50.0]
 
 [[element]]
 kind = "interruption"
-page = "11"
-id = "p11_ip_CRB_RGT_CMD"
+page = "14"
+id = "p14_ip_CRB_RGT_CMD"
 name = "=V1CRB+A1P1-CRB_RGT_CMD"
 at = [208.0, 60.0]
 
 [[element]]
 kind = "interruption"
-page = "11"
-id = "p11_ip_CRB_RGT_FST"
+page = "14"
+id = "p14_ip_CRB_RGT_FST"
 name = "=V1CRB+A1P1-CRB_RGT_FST"
 at = [244.0, 40.0]
 
 [[element]]
 kind = "terminal"
-page = "11"
-id = "p11_XL_T7_1"
+page = "14"
+id = "p14_XL_T7_1"
 strip = "=CRN+A1-T7"
 name = "1"
 symbol = "terminal"
@@ -1814,8 +2058,8 @@ at = [148.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "11"
-id = "p11_XL_T7_10"
+page = "14"
+id = "p14_XL_T7_10"
 strip = "=CRN+A1-T7"
 name = "10"
 symbol = "terminal"
@@ -1823,8 +2067,8 @@ at = [188.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "11"
-id = "p11_XL_T7_11"
+page = "14"
+id = "p14_XL_T7_11"
 strip = "=CRN+A1-T7"
 name = "11"
 symbol = "terminal"
@@ -1832,8 +2076,8 @@ at = [240.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "11"
-id = "p11_XL_T7_12"
+page = "14"
+id = "p14_XL_T7_12"
 strip = "=CRN+A1-T7"
 name = "12"
 symbol = "terminal"
@@ -1841,8 +2085,8 @@ at = [212.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "11"
-id = "p11_XL_T7_2"
+page = "14"
+id = "p14_XL_T7_2"
 strip = "=CRN+A1-T7"
 name = "2"
 symbol = "terminal"
@@ -1850,8 +2094,8 @@ at = [60.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "11"
-id = "p11_XL_T7_3"
+page = "14"
+id = "p14_XL_T7_3"
 strip = "=CRN+A1-T7"
 name = "3"
 symbol = "terminal"
@@ -1859,8 +2103,8 @@ at = [132.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "11"
-id = "p11_XL_T7_4"
+page = "14"
+id = "p14_XL_T7_4"
 strip = "=CRN+A1-T7"
 name = "4"
 symbol = "terminal"
@@ -1868,8 +2112,8 @@ at = [140.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "11"
-id = "p11_XL_T7_5"
+page = "14"
+id = "p14_XL_T7_5"
 strip = "=CRN+A1-T7"
 name = "5"
 symbol = "terminal"
@@ -1877,8 +2121,8 @@ at = [96.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "11"
-id = "p11_XL_T7_6"
+page = "14"
+id = "p14_XL_T7_6"
 strip = "=CRN+A1-T7"
 name = "6"
 symbol = "terminal"
@@ -1886,8 +2130,8 @@ at = [164.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "11"
-id = "p11_XL_T7_7"
+page = "14"
+id = "p14_XL_T7_7"
 strip = "=CRN+A1-T7"
 name = "7"
 symbol = "terminal"
@@ -1895,8 +2139,8 @@ at = [196.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "11"
-id = "p11_XL_T7_8"
+page = "14"
+id = "p14_XL_T7_8"
 strip = "=CRN+A1-T7"
 name = "8"
 symbol = "terminal"
@@ -1904,8 +2148,8 @@ at = [204.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "11"
-id = "p11_XL_T7_9"
+page = "14"
+id = "p14_XL_T7_9"
 strip = "=CRN+A1-T7"
 name = "9"
 symbol = "terminal"
@@ -1913,88 +2157,88 @@ at = [180.0, 176.0]
 
 [[element]]
 kind = "text"
-page = "12"
+page = "15"
 text = "One breaker for the hoist motors. Up and down contactors and a fast contactor are large. The small contactor carries the slow winding. The brake of a\nconical-rotor motor needs no rectifier."
 at = [24.0, 272.0]
 properties = { "crane.explanation" = true }
 
 [[element]]
 kind = "symbol"
-page = "12"
-id = "p12_Q1"
+page = "15"
+id = "p15_Q1"
 symbol = "iec/protection/motor_protection_breaker"
 at = [60.0, 68.0]
-tag = "=V1HST+A1P1-Q12b"
+tag = "=V1HST+A1P1-Q15b"
 
 [[element]]
 kind = "symbol"
-page = "12"
-id = "p12_Ku"
+page = "15"
+id = "p15_Ku"
 symbol = "iec/contactors/main_3p"
 at = [60.0, 104.0]
-tag = "=V1HST+A1P1-Q12b2"
+tag = "=V1HST+A1P1-Q15b2"
 
 [[element]]
 kind = "symbol"
-page = "12"
-id = "p12_Kd"
+page = "15"
+id = "p15_Kd"
 symbol = "iec/contactors/main_3p"
 at = [132.0, 104.0]
-tag = "=V1HST+A1P1-Q12d"
+tag = "=V1HST+A1P1-Q15d"
 
 [[element]]
 kind = "symbol"
-page = "12"
-id = "p12_Kf"
+page = "15"
+id = "p15_Kf"
 symbol = "iec/contactors/main_3p"
 at = [204.0, 104.0]
-tag = "=V1HST+A1P1-Q12f"
+tag = "=V1HST+A1P1-Q15f"
 
 [[element]]
 kind = "symbol"
-page = "12"
-id = "p12_Xs"
+page = "15"
+id = "p15_Xs"
 symbol = "iec/modules/module_box_9"
 at = [240.0, 176.0]
-tag = "=V1HST+A1P1-X12g"
+tag = "=V1HST+A1P1-X15g"
 
 pass = [["1", "7", "4"], ["2", "8", "5"], ["3", "9", "6"]]
 [[element]]
 kind = "symbol"
-page = "12"
-id = "p12_Ks"
+page = "15"
+id = "p15_Ks"
 symbol = "iec/contactors/main_3p"
 at = [276.0, 104.0]
-tag = "=V1HST+A1P1-Q12h"
+tag = "=V1HST+A1P1-Q15h"
 
 [[element]]
 kind = "feed"
-page = "12"
-id = "p12_rail_MC1"
+page = "15"
+id = "p15_rail_MC1"
 potential = "MC1"
 at = [26.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "12"
-id = "p12_rail_MC2"
+page = "15"
+id = "p15_rail_MC2"
 potential = "MC2"
 at = [62.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "12"
-id = "p12_rail_MC3"
+page = "15"
+id = "p15_rail_MC3"
 potential = "MC3"
 at = [98.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "12"
-id = "p12_rail_PE_dn"
+page = "15"
+id = "p15_rail_PE_dn"
 potential = "PE"
 at = [262.0, 228.0]
 pe = true
@@ -2002,16 +2246,16 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "12"
-id = "p12_rail_PE"
+page = "15"
+id = "p15_rail_PE"
 potential = "PE"
 at = [134.0, 24.0]
 pe = true
 
 [[element]]
 kind = "feed"
-page = "12"
-id = "p12_rail_M_HST01_W2_dn"
+page = "15"
+id = "p15_rail_M_HST01_W2_dn"
 potential = "M_HST01_W2"
 at = [286.0, 228.0]
 pe = false
@@ -2019,8 +2263,8 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "12"
-id = "p12_rail_M_HST01_U1_dn"
+page = "15"
+id = "p15_rail_M_HST01_U1_dn"
 potential = "M_HST01_U1"
 at = [310.0, 228.0]
 pe = false
@@ -2028,8 +2272,8 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "12"
-id = "p12_rail_M_HST01_V2_dn"
+page = "15"
+id = "p15_rail_M_HST01_V2_dn"
 potential = "M_HST01_V2"
 at = [334.0, 228.0]
 pe = false
@@ -2037,8 +2281,8 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "12"
-id = "p12_rail_M_HST01_V1_dn"
+page = "15"
+id = "p15_rail_M_HST01_V1_dn"
 potential = "M_HST01_V1"
 at = [358.0, 228.0]
 pe = false
@@ -2046,8 +2290,8 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "12"
-id = "p12_rail_M_HST01_U2_dn"
+page = "15"
+id = "p15_rail_M_HST01_U2_dn"
 potential = "M_HST01_U2"
 at = [382.0, 228.0]
 pe = false
@@ -2055,8 +2299,8 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "12"
-id = "p12_rail_M_HST01_W1_dn"
+page = "15"
+id = "p15_rail_M_HST01_W1_dn"
 potential = "M_HST01_W1"
 at = [406.0, 228.0]
 pe = false
@@ -2064,8 +2308,8 @@ down = true
 
 [[element]]
 kind = "terminal"
-page = "12"
-id = "p12_Xm_T3_10"
+page = "15"
+id = "p15_Xm_T3_10"
 strip = "=CRN+A1-T3"
 name = "10"
 symbol = "terminal"
@@ -2073,8 +2317,8 @@ at = [308.0, 212.0]
 
 [[element]]
 kind = "terminal"
-page = "12"
-id = "p12_Xm_T3_11"
+page = "15"
+id = "p15_Xm_T3_11"
 strip = "=CRN+A1-T3"
 name = "11"
 symbol = "terminal"
@@ -2082,8 +2326,8 @@ at = [356.0, 212.0]
 
 [[element]]
 kind = "terminal"
-page = "12"
-id = "p12_Xm_T3_12"
+page = "15"
+id = "p15_Xm_T3_12"
 strip = "=CRN+A1-T3"
 name = "12"
 symbol = "terminal"
@@ -2091,8 +2335,8 @@ at = [404.0, 212.0]
 
 [[element]]
 kind = "terminal"
-page = "12"
-id = "p12_Xm_T3_13"
+page = "15"
+id = "p15_Xm_T3_13"
 strip = "=CRN+A1-T3"
 name = "13"
 symbol = "terminal"
@@ -2100,8 +2344,8 @@ at = [284.0, 212.0]
 
 [[element]]
 kind = "terminal"
-page = "12"
-id = "p12_Xm_T3_14"
+page = "15"
+id = "p15_Xm_T3_14"
 strip = "=CRN+A1-T3"
 name = "14"
 symbol = "terminal"
@@ -2109,8 +2353,8 @@ at = [332.0, 212.0]
 
 [[element]]
 kind = "terminal"
-page = "12"
-id = "p12_Xm_T3_15"
+page = "15"
+id = "p15_Xm_T3_15"
 strip = "=CRN+A1-T3"
 name = "15"
 symbol = "terminal"
@@ -2118,8 +2362,8 @@ at = [380.0, 212.0]
 
 [[element]]
 kind = "terminal"
-page = "12"
-id = "p12_Xm_T3_16"
+page = "15"
+id = "p15_Xm_T3_16"
 strip = "=CRN+A1-T3"
 name = "16"
 symbol = "terminal"
@@ -2127,39 +2371,92 @@ at = [260.0, 212.0]
 
 [[element]]
 kind = "text"
-page = "13"
+page = "16"
+text = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has\ntripped. A functional measure, not part of the rated safety function."
+at = [24.0, 272.0]
+properties = { "crane.explanation" = true }
+
+[[element]]
+kind = "symbol"
+page = "16"
+id = "p16_Kum"
+symbol = "iec/contacts/no"
+at = [60.0, 104.0]
+tag = "=V1HST+A1P1-Q15b2"
+
+[[element]]
+kind = "symbol"
+page = "16"
+id = "p16_Kdm"
+symbol = "iec/contacts/no"
+at = [96.0, 104.0]
+tag = "=V1HST+A1P1-Q15d"
+
+[[element]]
+kind = "symbol"
+page = "16"
+id = "p16_Q1t"
+symbol = "iec/contacts/thermal_no"
+at = [132.0, 212.0]
+tag = "=V1HST+A1P1-Q15b"
+
+[[element]]
+kind = "feed"
+page = "16"
+id = "p16_rail_CO"
+potential = "CO"
+at = [26.0, 24.0]
+pe = false
+
+[[element]]
+kind = "interruption"
+page = "16"
+id = "p16_ip_BUS_MOVING"
+name = "=WCTL+A1P1-BUS_MOVING"
+at = [64.0, 40.0]
+
+[[element]]
+kind = "interruption"
+page = "16"
+id = "p16_ip_BUS_TRIPPED"
+name = "=WCTL+A1P1-BUS_TRIPPED"
+at = [100.0, 50.0]
+
+[[element]]
+kind = "text"
+page = "17"
 text = "The hoist motor with nameplate data per winding. A conical-rotor motor releases its brake with its own field and has no rectifier. The temperature\nsensor is drawn under the motor."
 at = [24.0, 272.0]
 properties = { "crane.explanation" = true }
 
 [[element]]
 kind = "symbol"
-page = "13"
-id = "p13_M"
+page = "17"
+id = "p17_M"
 symbol = "iec/motors/motor_3ph_6t_spare"
 at = [132.0, 104.0]
-tag = "=V1HST+A1H1-M13d"
+tag = "=V1HST+A1H1-M17d"
 
 [[element]]
 kind = "symbol"
-page = "13"
-id = "p13_Pt"
+page = "17"
+id = "p17_Pt"
 symbol = "iec/passive/thermistor_ptc"
 at = [384.0, 104.0]
-tag = "=V1HST+A1H1-R13k"
+tag = "=V1HST+A1H1-R17k"
 
 [[element]]
 kind = "feed"
-page = "13"
-id = "p13_rail_M_HST01_U1"
+page = "17"
+id = "p17_rail_M_HST01_U1"
 potential = "M_HST01_U1"
 at = [26.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "13"
-id = "p13_rail_M_HST01_U2_dn"
+page = "17"
+id = "p17_rail_M_HST01_U2_dn"
 potential = "M_HST01_U2"
 at = [134.0, 144.0]
 pe = false
@@ -2167,16 +2464,16 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "13"
-id = "p13_rail_M_HST01_V1"
+page = "17"
+id = "p17_rail_M_HST01_V1"
 potential = "M_HST01_V1"
 at = [98.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "13"
-id = "p13_rail_M_HST01_V2_dn"
+page = "17"
+id = "p17_rail_M_HST01_V2_dn"
 potential = "M_HST01_V2"
 at = [142.0, 144.0]
 pe = false
@@ -2184,16 +2481,16 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "13"
-id = "p13_rail_M_HST01_W1"
+page = "17"
+id = "p17_rail_M_HST01_W1"
 potential = "M_HST01_W1"
 at = [170.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "13"
-id = "p13_rail_M_HST01_W2_dn"
+page = "17"
+id = "p17_rail_M_HST01_W2_dn"
 potential = "M_HST01_W2"
 at = [150.0, 144.0]
 pe = false
@@ -2201,32 +2498,32 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "13"
-id = "p13_rail_PE"
+page = "17"
+id = "p17_rail_PE"
 potential = "PE"
 at = [242.0, 24.0]
 pe = true
 
 [[element]]
 kind = "feed"
-page = "13"
-id = "p13_rail_PTC_HST01"
+page = "17"
+id = "p17_rail_PTC_HST01"
 potential = "PTC_HST01"
 at = [278.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "13"
-id = "p13_rail_PTC_HST02"
+page = "17"
+id = "p17_rail_PTC_HST02"
 potential = "PTC_HST02"
 at = [314.0, 24.0]
 pe = false
 
 [[element]]
 kind = "terminal"
-page = "13"
-id = "p13_Xt_T8_3"
+page = "17"
+id = "p17_Xt_T8_3"
 strip = "=CRN+A1-T8"
 name = "3"
 symbol = "terminal"
@@ -2234,8 +2531,8 @@ at = [384.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "13"
-id = "p13_Xt_T8_4"
+page = "17"
+id = "p17_Xt_T8_4"
 strip = "=CRN+A1-T8"
 name = "4"
 symbol = "terminal"
@@ -2243,63 +2540,63 @@ at = [392.0, 176.0]
 
 [[element]]
 kind = "text"
-page = "14"
+page = "18"
 text = "One temperature relay watches the PTC sensors of all hoist motors in series. A hoist with its own controller has this monitoring inside and no relay\nis drawn."
 at = [24.0, 272.0]
 properties = { "crane.explanation" = true }
 
 [[element]]
 kind = "symbol"
-page = "14"
-id = "p14_Kp"
+page = "18"
+id = "p18_Kp"
 symbol = "iec/modules/ptc_relay"
 at = [168.0, 136.0]
-tag = "=V1HST+A1P1-K14e"
+tag = "=V1HST+A1P1-K18e"
 
 [[element]]
 kind = "feed"
-page = "14"
-id = "p14_rail_C0"
+page = "18"
+id = "p18_rail_C0"
 potential = "C0"
 at = [26.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "14"
-id = "p14_rail_CC"
+page = "18"
+id = "p18_rail_CC"
 potential = "CC"
 at = [62.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "14"
-id = "p14_rail_MC1"
+page = "18"
+id = "p18_rail_MC1"
 potential = "MC1"
 at = [98.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "14"
-id = "p14_rail_MC2"
+page = "18"
+id = "p18_rail_MC2"
 potential = "MC2"
 at = [134.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "14"
-id = "p14_rail_MC3"
+page = "18"
+id = "p18_rail_MC3"
 potential = "MC3"
 at = [170.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "14"
-id = "p14_rail_PTC_HST01_dn"
+page = "18"
+id = "p18_rail_PTC_HST01_dn"
 potential = "PTC_HST01"
 at = [170.0, 168.0]
 pe = false
@@ -2307,8 +2604,8 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "14"
-id = "p14_rail_PTC_HST02_dn"
+page = "18"
+id = "p18_rail_PTC_HST02_dn"
 potential = "PTC_HST02"
 at = [178.0, 168.0]
 pe = false
@@ -2316,314 +2613,344 @@ down = true
 
 [[element]]
 kind = "text"
-page = "15"
+page = "19"
+text = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has\ntripped. A functional measure, not part of the rated safety function."
+at = [24.0, 272.0]
+properties = { "crane.explanation" = true }
+
+[[element]]
+kind = "symbol"
+page = "19"
+id = "p19_Kpt"
+symbol = "iec/contacts/nc"
+at = [60.0, 212.0]
+tag = "=V1HST+A1P1-K18e"
+
+[[element]]
+kind = "feed"
+page = "19"
+id = "p19_rail_CO"
+potential = "CO"
+at = [26.0, 24.0]
+pe = false
+
+[[element]]
+kind = "interruption"
+page = "19"
+id = "p19_ip_BUS_TRIPPED"
+name = "=WCTL+A1P1-BUS_TRIPPED"
+at = [64.0, 40.0]
+
+[[element]]
+kind = "text"
+page = "20"
 text = "Up needs the temperature relay, the breaker auxiliary, the overload relay and a free upper limit. Down needs only a free lower limit, so lowering\nstays possible after a fault. The fast request relay picks the fast winding, otherwise the slow winding closes. Slow and fast lock each other out."
 at = [24.0, 272.0]
 properties = { "crane.explanation" = true }
 
 [[element]]
 kind = "symbol"
-page = "15"
-id = "p15_Ku"
+page = "20"
+id = "p20_Ku"
 symbol = "iec/coils/contactor"
 at = [60.0, 204.0]
-tag = "=V1HST+A1P1-Q12b2"
+tag = "=V1HST+A1P1-Q15b2"
 
 [[element]]
 kind = "symbol"
-page = "15"
-id = "p15_Kd"
+page = "20"
+id = "p20_Kd"
 symbol = "iec/coils/contactor"
 at = [132.0, 204.0]
-tag = "=V1HST+A1P1-Q12d"
+tag = "=V1HST+A1P1-Q15d"
 
 [[element]]
 kind = "symbol"
-page = "15"
-id = "p15_Kf"
+page = "20"
+id = "p20_Kf"
 symbol = "iec/coils/contactor"
 at = [276.0, 204.0]
-tag = "=V1HST+A1P1-Q12f"
+tag = "=V1HST+A1P1-Q15f"
 
 [[element]]
 kind = "symbol"
-page = "15"
-id = "p15_Ks"
+page = "20"
+id = "p20_Ks"
 symbol = "iec/coils/contactor"
 at = [204.0, 204.0]
-tag = "=V1HST+A1P1-Q12h"
+tag = "=V1HST+A1P1-Q15h"
 
 [[element]]
 kind = "symbol"
-page = "15"
-id = "p15_Kr"
+page = "20"
+id = "p20_Kr"
 symbol = "iec/coils/relay"
 at = [348.0, 204.0]
-tag = "=V1HST+A1P1-K15j"
+tag = "=V1HST+A1P1-K20j"
 
 [[element]]
 kind = "symbol"
-page = "15"
-id = "p15_Kpc"
+page = "20"
+id = "p20_Kpc"
 symbol = "iec/contacts/no"
 at = [60.0, 150.0]
-tag = "=V1HST+A1P1-K14e"
+tag = "=V1HST+A1P1-K18e"
 
 [[element]]
 kind = "symbol"
-page = "15"
-id = "p15_Qa"
+page = "20"
+id = "p20_Qa"
 symbol = "iec/contacts/no"
 at = [96.0, 150.0]
-tag = "=V1HST+A1P1-Q12b"
+tag = "=V1HST+A1P1-Q15b"
 
 [[element]]
 kind = "symbol"
-page = "15"
-id = "p15_Kol"
+page = "20"
+id = "p20_Kol"
 symbol = "iec/contacts/no"
 at = [132.0, 150.0]
-tag = "=V1HST+A1P1-K16k"
+tag = "=V1HST+A1P1-K21k"
 
 [[element]]
 kind = "symbol"
-page = "15"
-id = "p15_Kdn"
+page = "20"
+id = "p20_Kdn"
 symbol = "iec/contacts/nc"
 at = [168.0, 150.0]
-tag = "=V1HST+A1P1-Q12d"
+tag = "=V1HST+A1P1-Q15d"
 
 [[element]]
 kind = "symbol"
-page = "15"
-id = "p15_Kun"
+page = "20"
+id = "p20_Kun"
 symbol = "iec/contacts/nc"
 at = [204.0, 150.0]
-tag = "=V1HST+A1P1-Q12b2"
+tag = "=V1HST+A1P1-Q15b2"
 
 [[element]]
 kind = "symbol"
-page = "15"
-id = "p15_Kua"
+page = "20"
+id = "p20_Kua"
 symbol = "iec/contacts/no"
 at = [240.0, 150.0]
-tag = "=V1HST+A1P1-Q12b2"
+tag = "=V1HST+A1P1-Q15b2"
 
 [[element]]
 kind = "symbol"
-page = "15"
-id = "p15_Kda"
+page = "20"
+id = "p20_Kda"
 symbol = "iec/contacts/no"
 at = [276.0, 150.0]
-tag = "=V1HST+A1P1-Q12d"
+tag = "=V1HST+A1P1-Q15d"
 
 [[element]]
 kind = "symbol"
-page = "15"
-id = "p15_Kra"
+page = "20"
+id = "p20_Kra"
 symbol = "iec/contacts/no"
 at = [312.0, 150.0]
-tag = "=V1HST+A1P1-K15j"
+tag = "=V1HST+A1P1-K20j"
 
 [[element]]
 kind = "symbol"
-page = "15"
-id = "p15_Krn"
+page = "20"
+id = "p20_Krn"
 symbol = "iec/contacts/nc"
 at = [348.0, 150.0]
-tag = "=V1HST+A1P1-K15j"
+tag = "=V1HST+A1P1-K20j"
 
 [[element]]
 kind = "symbol"
-page = "15"
-id = "p15_Kfn"
+page = "20"
+id = "p20_Kfn"
 symbol = "iec/contacts/nc"
 at = [384.0, 150.0]
-tag = "=V1HST+A1P1-Q12f"
+tag = "=V1HST+A1P1-Q15f"
 
 [[element]]
 kind = "symbol"
-page = "15"
-id = "p15_Ksn"
+page = "20"
+id = "p20_Ksn"
 symbol = "iec/contacts/nc"
 at = [24.0, 150.0]
-tag = "=V1HST+A1P1-Q12h"
+tag = "=V1HST+A1P1-Q15h"
 
 [[element]]
 kind = "feed"
-page = "15"
-id = "p15_rail_CC"
+page = "20"
+id = "p20_rail_CC"
 potential = "CC"
 at = [26.0, 24.0]
 pe = false
 
 [[element]]
 kind = "interruption"
-page = "15"
-id = "p15_ip_HST_UP_CMD"
+page = "20"
+id = "p20_ip_HST_UP_CMD"
 name = "=V1HST+A1P1-HST_UP_CMD"
 at = [136.0, 40.0]
 
 [[element]]
 kind = "interruption"
-page = "15"
-id = "p15_ip_HST_DWN_CMD"
+page = "20"
+id = "p20_ip_HST_DWN_CMD"
 name = "=V1HST+A1P1-HST_DWN_CMD"
 at = [136.0, 50.0]
 
 [[element]]
 kind = "interruption"
-page = "15"
-id = "p15_ip_HST_DWN_FST"
+page = "20"
+id = "p20_ip_HST_DWN_FST"
 name = "=V1HST+A1P1-HST_DWN_FST"
 at = [136.0, 60.0]
 
 [[element]]
 kind = "interruption"
-page = "15"
-id = "p15_ip_HST_UP_FST"
+page = "20"
+id = "p20_ip_HST_UP_FST"
 name = "=V1HST+A1P1-HST_UP_FST"
 at = [136.0, 70.0]
 
 [[element]]
 kind = "text"
-page = "16"
+page = "21"
 text = "The upper end limit stops hoisting. The slow-down limits cut only the fast signal in their direction. An optional ultimate limit is in series with the\nup command. The load cell relay opens its contact on overload, which blocks hoisting only."
 at = [24.0, 272.0]
 properties = { "crane.explanation" = true }
 
 [[element]]
 kind = "symbol"
-page = "16"
-id = "p16_SLu"
+page = "21"
+id = "p21_SLu"
 symbol = "iec/modules/limit_switch_2c"
 at = [60.0, 218.0]
-tag = "=V1HST+A1P1-SL16b"
+tag = "=V1HST+A1P1-SL21b"
 
 optional_pins = ["21", "22", "23", "24"]
 
 pass = [["11", "12"]]
 [[element]]
 kind = "symbol"
-page = "16"
-id = "p16_ELu"
+page = "21"
+id = "p21_ELu"
 symbol = "iec/modules/limit_switch_2c"
 at = [132.0, 218.0]
-tag = "=V1HST+A1P1-SL16d"
+tag = "=V1HST+A1P1-SL21d"
 
 optional_pins = ["21", "22", "23", "24"]
 
 pass = [["11", "12"]]
 [[element]]
 kind = "symbol"
-page = "16"
-id = "p16_SLd"
+page = "21"
+id = "p21_SLd"
 symbol = "iec/modules/limit_switch_2c"
 at = [240.0, 218.0]
-tag = "=V1HST+A1P1-SL16g"
+tag = "=V1HST+A1P1-SL21g"
 
 optional_pins = ["21", "22", "23", "24"]
 
 pass = [["11", "12"]]
 [[element]]
 kind = "symbol"
-page = "16"
-id = "p16_ELd"
+page = "21"
+id = "p21_ELd"
 symbol = "iec/modules/limit_switch_2c"
 at = [312.0, 218.0]
-tag = "=V1HST+A1P1-SL16i"
+tag = "=V1HST+A1P1-SL21i"
 
 optional_pins = ["21", "22", "23", "24"]
 
 pass = [["11", "12"]]
 [[element]]
 kind = "symbol"
-page = "16"
-id = "p16_Lc"
+page = "21"
+id = "p21_Lc"
 symbol = "iec/modules/load_cell"
 at = [348.0, 218.0]
-tag = "=V1HST+A1P1-B16j"
+tag = "=V1HST+A1P1-B21j"
 
 [[element]]
 kind = "symbol"
-page = "16"
-id = "p16_Ko"
+page = "21"
+id = "p21_Ko"
 symbol = "iec/modules/load_cell_relay"
 at = [384.0, 136.0]
-tag = "=V1HST+A1P1-K16k"
+tag = "=V1HST+A1P1-K21k"
 
 [[element]]
 kind = "feed"
-page = "16"
-id = "p16_rail_SIG_HST_UP"
+page = "21"
+id = "p21_rail_SIG_HST_UP"
 potential = "SIG_HST_UP"
 at = [26.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "16"
-id = "p16_rail_SIG_HST_DWN"
+page = "21"
+id = "p21_rail_SIG_HST_DWN"
 potential = "SIG_HST_DWN"
 at = [62.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "16"
-id = "p16_rail_SIG_HST_FST"
+page = "21"
+id = "p21_rail_SIG_HST_FST"
 potential = "SIG_HST_FST"
 at = [98.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "16"
-id = "p16_rail_C0"
+page = "21"
+id = "p21_rail_C0"
 potential = "C0"
 at = [134.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "16"
-id = "p16_rail_CC"
+page = "21"
+id = "p21_rail_CC"
 potential = "CC"
 at = [170.0, 24.0]
 pe = false
 
 [[element]]
 kind = "interruption"
-page = "16"
-id = "p16_ip_HST_UP_CMD"
+page = "21"
+id = "p21_ip_HST_UP_CMD"
 name = "=V1HST+A1P1-HST_UP_CMD"
 at = [208.0, 40.0]
 
 [[element]]
 kind = "interruption"
-page = "16"
-id = "p16_ip_HST_DWN_CMD"
+page = "21"
+id = "p21_ip_HST_DWN_CMD"
 name = "=V1HST+A1P1-HST_DWN_CMD"
 at = [244.0, 50.0]
 
 [[element]]
 kind = "interruption"
-page = "16"
-id = "p16_ip_HST_UP_FST"
+page = "21"
+id = "p21_ip_HST_UP_FST"
 name = "=V1HST+A1P1-HST_UP_FST"
 at = [280.0, 60.0]
 
 [[element]]
 kind = "interruption"
-page = "16"
-id = "p16_ip_HST_DWN_FST"
+page = "21"
+id = "p21_ip_HST_DWN_FST"
 name = "=V1HST+A1P1-HST_DWN_FST"
 at = [316.0, 40.0]
 
 [[element]]
 kind = "terminal"
-page = "16"
-id = "p16_XL_T7_13"
+page = "21"
+id = "p21_XL_T7_13"
 strip = "=CRN+A1-T7"
 name = "13"
 symbol = "terminal"
@@ -2631,8 +2958,8 @@ at = [96.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "16"
-id = "p16_XL_T7_14"
+page = "21"
+id = "p21_XL_T7_14"
 strip = "=CRN+A1-T7"
 name = "14"
 symbol = "terminal"
@@ -2640,8 +2967,8 @@ at = [104.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "16"
-id = "p16_XL_T7_15"
+page = "21"
+id = "p21_XL_T7_15"
 strip = "=CRN+A1-T7"
 name = "15"
 symbol = "terminal"
@@ -2649,8 +2976,8 @@ at = [112.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "16"
-id = "p16_XL_T7_16"
+page = "21"
+id = "p21_XL_T7_16"
 strip = "=CRN+A1-T7"
 name = "16"
 symbol = "terminal"
@@ -2658,8 +2985,8 @@ at = [120.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "16"
-id = "p16_XL_T7_17"
+page = "21"
+id = "p21_XL_T7_17"
 strip = "=CRN+A1-T7"
 name = "17"
 symbol = "terminal"
@@ -2667,8 +2994,8 @@ at = [128.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "16"
-id = "p16_XL_T7_18"
+page = "21"
+id = "p21_XL_T7_18"
 strip = "=CRN+A1-T7"
 name = "18"
 symbol = "terminal"
@@ -2676,8 +3003,8 @@ at = [136.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "16"
-id = "p16_XL_T7_19"
+page = "21"
+id = "p21_XL_T7_19"
 strip = "=CRN+A1-T7"
 name = "19"
 symbol = "terminal"
@@ -2685,8 +3012,8 @@ at = [144.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "16"
-id = "p16_XL_T7_20"
+page = "21"
+id = "p21_XL_T7_20"
 strip = "=CRN+A1-T7"
 name = "20"
 symbol = "terminal"
@@ -2694,75 +3021,75 @@ at = [152.0, 176.0]
 
 [[element]]
 kind = "text"
-page = "17"
+page = "22"
 text = "One breaker protects all motors together. The direction contactors reverse. A slow and a fast contactor choose the winding. With one pole-changing\nwinding the line goes to winding end 1 for slow (delta) or to winding end 2 for fast, and a star-point contactor shorts end 1 at fast speed, it never\ncloses together with the slow contactor. The brake feed is taken from the direction contactors so the brake releases at both speeds."
 at = [24.0, 268.0]
 properties = { "crane.explanation" = true }
 
 [[element]]
 kind = "symbol"
-page = "17"
-id = "p17_Q1"
+page = "22"
+id = "p22_Q1"
 symbol = "iec/protection/motor_protection_breaker"
 at = [60.0, 68.0]
-tag = "=WTRV+A1P1-Q17b"
+tag = "=WTRV+A1P1-Q22b"
 
 [[element]]
 kind = "symbol"
-page = "17"
-id = "p17_Qf"
+page = "22"
+id = "p22_Qf"
 symbol = "iec/contactors/main_3p"
 at = [60.0, 104.0]
-tag = "=WTRV+A1P1-Q17b2"
+tag = "=WTRV+A1P1-Q22b2"
 
 [[element]]
 kind = "symbol"
-page = "17"
-id = "p17_Qb"
+page = "22"
+id = "p22_Qb"
 symbol = "iec/contactors/main_3p"
 at = [132.0, 104.0]
-tag = "=WTRV+A1P1-Q17d"
+tag = "=WTRV+A1P1-Q22d"
 
 [[element]]
 kind = "symbol"
-page = "17"
-id = "p17_Xs"
+page = "22"
+id = "p22_Xs"
 symbol = "iec/modules/module_box_9"
 at = [240.0, 176.0]
-tag = "=WTRV+A1P1-X17g"
+tag = "=WTRV+A1P1-X22g"
 
 pass = [["1", "7", "4"], ["2", "8", "5"], ["3", "9", "6"]]
 [[element]]
 kind = "symbol"
-page = "17"
-id = "p17_Qs"
+page = "22"
+id = "p22_Qs"
 symbol = "iec/contactors/main_3p"
 at = [204.0, 104.0]
-tag = "=WTRV+A1P1-Q17f"
+tag = "=WTRV+A1P1-Q22f"
 
 [[element]]
 kind = "symbol"
-page = "17"
-id = "p17_Qh"
+page = "22"
+id = "p22_Qh"
 symbol = "iec/contactors/main_3p"
 at = [276.0, 104.0]
-tag = "=WTRV+A1P1-Q17h"
+tag = "=WTRV+A1P1-Q22h"
 
 [[element]]
 kind = "symbol"
-page = "17"
-id = "p17_Xj"
+page = "22"
+id = "p22_Xj"
 symbol = "iec/modules/junction_col_16"
 at = [348.0, 108.0]
-tag = "=WTRV+A1P1-X17j"
+tag = "=WTRV+A1P1-X22j"
 
 optional_pins = ["1", "2", "3", "4", "5", "6", "7", "8"]
 
 pass = [["16", "20", "19"], ["15", "18", "17"], ["14", "32", "31"], ["11", "26", "25"], ["13", "30", "29"], ["10", "24", "23"], ["12", "28", "27"], ["9", "22", "21"]]
 [[element]]
 kind = "feed"
-page = "17"
-id = "p17_rail_M_TRV01_V1_dn"
+page = "22"
+id = "p22_rail_M_TRV01_V1_dn"
 potential = "M_TRV01_V1"
 at = [26.0, 248.0]
 pe = false
@@ -2770,8 +3097,8 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "17"
-id = "p17_rail_M_TRV02_V1_dn"
+page = "22"
+id = "p22_rail_M_TRV02_V1_dn"
 potential = "M_TRV02_V1"
 at = [50.0, 248.0]
 pe = false
@@ -2779,8 +3106,8 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "17"
-id = "p17_rail_M_TRV01_W1_dn"
+page = "22"
+id = "p22_rail_M_TRV01_W1_dn"
 potential = "M_TRV01_W1"
 at = [74.0, 248.0]
 pe = false
@@ -2788,8 +3115,8 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "17"
-id = "p17_rail_M_TRV02_W1_dn"
+page = "22"
+id = "p22_rail_M_TRV02_W1_dn"
 potential = "M_TRV02_W1"
 at = [98.0, 248.0]
 pe = false
@@ -2797,8 +3124,8 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "17"
-id = "p17_rail_M_TRV01_W2_dn"
+page = "22"
+id = "p22_rail_M_TRV01_W2_dn"
 potential = "M_TRV01_W2"
 at = [122.0, 248.0]
 pe = false
@@ -2806,32 +3133,32 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "17"
-id = "p17_rail_MB1"
+page = "22"
+id = "p22_rail_MB1"
 potential = "MB1"
 at = [120.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "17"
-id = "p17_rail_MB2"
+page = "22"
+id = "p22_rail_MB2"
 potential = "MB2"
 at = [138.8, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "17"
-id = "p17_rail_MB3"
+page = "22"
+id = "p22_rail_MB3"
 potential = "MB3"
 at = [157.6, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "17"
-id = "p17_rail_M_TRV02_W2_dn"
+page = "22"
+id = "p22_rail_M_TRV02_W2_dn"
 potential = "M_TRV02_W2"
 at = [146.0, 248.0]
 pe = false
@@ -2839,8 +3166,8 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "17"
-id = "p17_rail_M_TRV01_V2_dn"
+page = "22"
+id = "p22_rail_M_TRV01_V2_dn"
 potential = "M_TRV01_V2"
 at = [170.0, 248.0]
 pe = false
@@ -2848,8 +3175,8 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "17"
-id = "p17_rail_M_TRV02_V2_dn"
+page = "22"
+id = "p22_rail_M_TRV02_V2_dn"
 potential = "M_TRV02_V2"
 at = [194.0, 248.0]
 pe = false
@@ -2857,8 +3184,8 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "17"
-id = "p17_rail_M_TRV01_U2_dn"
+page = "22"
+id = "p22_rail_M_TRV01_U2_dn"
 potential = "M_TRV01_U2"
 at = [218.0, 248.0]
 pe = false
@@ -2866,8 +3193,8 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "17"
-id = "p17_rail_M_TRV02_U2_dn"
+page = "22"
+id = "p22_rail_M_TRV02_U2_dn"
 potential = "M_TRV02_U2"
 at = [242.0, 248.0]
 pe = false
@@ -2875,8 +3202,8 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "17"
-id = "p17_rail_BRK_TRV01_2_dn"
+page = "22"
+id = "p22_rail_BRK_TRV01_2_dn"
 potential = "BRK_TRV01_2"
 at = [262.0, 228.0]
 pe = false
@@ -2884,8 +3211,8 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "17"
-id = "p17_rail_PE_dn"
+page = "22"
+id = "p22_rail_PE_dn"
 potential = "PE"
 at = [238.0, 228.0]
 pe = true
@@ -2893,16 +3220,16 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "17"
-id = "p17_rail_PE"
+page = "22"
+id = "p22_rail_PE"
 potential = "PE"
 at = [289.2, 24.0]
 pe = true
 
 [[element]]
 kind = "feed"
-page = "17"
-id = "p17_rail_BRK_TRV02_2_dn"
+page = "22"
+id = "p22_rail_BRK_TRV02_2_dn"
 potential = "BRK_TRV02_2"
 at = [310.0, 228.0]
 pe = false
@@ -2910,8 +3237,8 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "17"
-id = "p17_rail_BRK_TRV01_1_dn"
+page = "22"
+id = "p22_rail_BRK_TRV01_1_dn"
 potential = "BRK_TRV01_1"
 at = [334.0, 228.0]
 pe = false
@@ -2919,8 +3246,8 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "17"
-id = "p17_rail_M_TRV01_U1_dn"
+page = "22"
+id = "p22_rail_M_TRV01_U1_dn"
 potential = "M_TRV01_U1"
 at = [358.0, 228.0]
 pe = false
@@ -2928,8 +3255,8 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "17"
-id = "p17_rail_BRK_TRV02_1_dn"
+page = "22"
+id = "p22_rail_BRK_TRV02_1_dn"
 potential = "BRK_TRV02_1"
 at = [382.0, 228.0]
 pe = false
@@ -2937,8 +3264,8 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "17"
-id = "p17_rail_M_TRV02_U1_dn"
+page = "22"
+id = "p22_rail_M_TRV02_U1_dn"
 potential = "M_TRV02_U1"
 at = [406.0, 228.0]
 pe = false
@@ -2946,8 +3273,8 @@ down = true
 
 [[element]]
 kind = "terminal"
-page = "17"
-id = "p17_Xm_T2_1"
+page = "22"
+id = "p22_Xm_T2_1"
 strip = "=CRN+A1-T2"
 name = "1"
 symbol = "terminal"
@@ -2955,8 +3282,8 @@ at = [356.0, 212.0]
 
 [[element]]
 kind = "terminal"
-page = "17"
-id = "p17_Xm_T2_10"
+page = "22"
+id = "p22_Xm_T2_10"
 strip = "=CRN+A1-T2"
 name = "10"
 symbol = "terminal"
@@ -2964,8 +3291,8 @@ at = [192.0, 232.0]
 
 [[element]]
 kind = "terminal"
-page = "17"
-id = "p17_Xm_T2_11"
+page = "22"
+id = "p22_Xm_T2_11"
 strip = "=CRN+A1-T2"
 name = "11"
 symbol = "terminal"
@@ -2973,8 +3300,8 @@ at = [216.0, 232.0]
 
 [[element]]
 kind = "terminal"
-page = "17"
-id = "p17_Xm_T2_12"
+page = "22"
+id = "p22_Xm_T2_12"
 strip = "=CRN+A1-T2"
 name = "12"
 symbol = "terminal"
@@ -2982,8 +3309,8 @@ at = [240.0, 232.0]
 
 [[element]]
 kind = "terminal"
-page = "17"
-id = "p17_Xm_T2_13"
+page = "22"
+id = "p22_Xm_T2_13"
 strip = "=CRN+A1-T2"
 name = "13"
 symbol = "terminal"
@@ -2991,8 +3318,8 @@ at = [236.0, 212.0]
 
 [[element]]
 kind = "terminal"
-page = "17"
-id = "p17_Xm_T2_14"
+page = "22"
+id = "p22_Xm_T2_14"
 strip = "=CRN+A1-T2"
 name = "14"
 symbol = "terminal"
@@ -3000,8 +3327,8 @@ at = [284.0, 212.0]
 
 [[element]]
 kind = "terminal"
-page = "17"
-id = "p17_Xm_T2_15"
+page = "22"
+id = "p22_Xm_T2_15"
 strip = "=CRN+A1-T2"
 name = "15"
 symbol = "terminal"
@@ -3009,8 +3336,8 @@ at = [332.0, 212.0]
 
 [[element]]
 kind = "terminal"
-page = "17"
-id = "p17_Xm_T2_16"
+page = "22"
+id = "p22_Xm_T2_16"
 strip = "=CRN+A1-T2"
 name = "16"
 symbol = "terminal"
@@ -3018,8 +3345,8 @@ at = [380.0, 212.0]
 
 [[element]]
 kind = "terminal"
-page = "17"
-id = "p17_Xm_T2_17"
+page = "22"
+id = "p22_Xm_T2_17"
 strip = "=CRN+A1-T2"
 name = "17"
 symbol = "terminal"
@@ -3027,8 +3354,8 @@ at = [260.0, 212.0]
 
 [[element]]
 kind = "terminal"
-page = "17"
-id = "p17_Xm_T2_18"
+page = "22"
+id = "p22_Xm_T2_18"
 strip = "=CRN+A1-T2"
 name = "18"
 symbol = "terminal"
@@ -3036,8 +3363,8 @@ at = [308.0, 212.0]
 
 [[element]]
 kind = "terminal"
-page = "17"
-id = "p17_Xm_T2_2"
+page = "22"
+id = "p22_Xm_T2_2"
 strip = "=CRN+A1-T2"
 name = "2"
 symbol = "terminal"
@@ -3045,8 +3372,8 @@ at = [404.0, 212.0]
 
 [[element]]
 kind = "terminal"
-page = "17"
-id = "p17_Xm_T2_3"
+page = "22"
+id = "p22_Xm_T2_3"
 strip = "=CRN+A1-T2"
 name = "3"
 symbol = "terminal"
@@ -3054,8 +3381,8 @@ at = [24.0, 232.0]
 
 [[element]]
 kind = "terminal"
-page = "17"
-id = "p17_Xm_T2_4"
+page = "22"
+id = "p22_Xm_T2_4"
 strip = "=CRN+A1-T2"
 name = "4"
 symbol = "terminal"
@@ -3063,8 +3390,8 @@ at = [48.0, 232.0]
 
 [[element]]
 kind = "terminal"
-page = "17"
-id = "p17_Xm_T2_5"
+page = "22"
+id = "p22_Xm_T2_5"
 strip = "=CRN+A1-T2"
 name = "5"
 symbol = "terminal"
@@ -3072,8 +3399,8 @@ at = [72.0, 232.0]
 
 [[element]]
 kind = "terminal"
-page = "17"
-id = "p17_Xm_T2_6"
+page = "22"
+id = "p22_Xm_T2_6"
 strip = "=CRN+A1-T2"
 name = "6"
 symbol = "terminal"
@@ -3081,8 +3408,8 @@ at = [96.0, 232.0]
 
 [[element]]
 kind = "terminal"
-page = "17"
-id = "p17_Xm_T2_7"
+page = "22"
+id = "p22_Xm_T2_7"
 strip = "=CRN+A1-T2"
 name = "7"
 symbol = "terminal"
@@ -3090,8 +3417,8 @@ at = [120.0, 232.0]
 
 [[element]]
 kind = "terminal"
-page = "17"
-id = "p17_Xm_T2_8"
+page = "22"
+id = "p22_Xm_T2_8"
 strip = "=CRN+A1-T2"
 name = "8"
 symbol = "terminal"
@@ -3099,8 +3426,8 @@ at = [144.0, 232.0]
 
 [[element]]
 kind = "terminal"
-page = "17"
-id = "p17_Xm_T2_9"
+page = "22"
+id = "p22_Xm_T2_9"
 strip = "=CRN+A1-T2"
 name = "9"
 symbol = "terminal"
@@ -3108,55 +3435,108 @@ at = [168.0, 232.0]
 
 [[element]]
 kind = "text"
-page = "18"
+page = "23"
+text = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has\ntripped. A functional measure, not part of the rated safety function."
+at = [24.0, 272.0]
+properties = { "crane.explanation" = true }
+
+[[element]]
+kind = "symbol"
+page = "23"
+id = "p23_Qfm"
+symbol = "iec/contacts/no"
+at = [60.0, 104.0]
+tag = "=WTRV+A1P1-Q22b2"
+
+[[element]]
+kind = "symbol"
+page = "23"
+id = "p23_Qbm"
+symbol = "iec/contacts/no"
+at = [96.0, 104.0]
+tag = "=WTRV+A1P1-Q22d"
+
+[[element]]
+kind = "symbol"
+page = "23"
+id = "p23_Q1t"
+symbol = "iec/contacts/thermal_no"
+at = [132.0, 212.0]
+tag = "=WTRV+A1P1-Q22b"
+
+[[element]]
+kind = "feed"
+page = "23"
+id = "p23_rail_CO"
+potential = "CO"
+at = [26.0, 24.0]
+pe = false
+
+[[element]]
+kind = "interruption"
+page = "23"
+id = "p23_ip_BUS_MOVING"
+name = "=WCTL+A1P1-BUS_MOVING"
+at = [64.0, 40.0]
+
+[[element]]
+kind = "interruption"
+page = "23"
+id = "p23_ip_BUS_TRIPPED"
+name = "=WCTL+A1P1-BUS_TRIPPED"
+at = [100.0, 50.0]
+
+[[element]]
+kind = "text"
+page = "24"
 text = "The motor with its nameplate data (type, power, current, power factor, speed, duty, starts per hour, per winding). Unknown values stay empty and are\nmarked to confirm. The brake coil and its rectifier and the temperature sensor are drawn under the motor, with their own cores and terminals."
 at = [24.0, 272.0]
 properties = { "crane.explanation" = true }
 
 [[element]]
 kind = "symbol"
-page = "18"
-id = "p18_M"
+page = "24"
+id = "p24_M"
 symbol = "iec/motors/motor_3ph_6t_spare"
 at = [132.0, 104.0]
-tag = "=WTRV+A1-M18d"
+tag = "=WTRV+A1-M24d"
 
 [[element]]
 kind = "symbol"
-page = "18"
-id = "p18_Rc"
+page = "24"
+id = "p24_Rc"
 symbol = "iec/modules/brake_rectifier_combined"
 at = [240.0, 104.0]
-tag = "=WTRV+A1-U18g"
+tag = "=WTRV+A1-U24g"
 
 [[element]]
 kind = "symbol"
-page = "18"
-id = "p18_Bc"
+page = "24"
+id = "p24_Bc"
 symbol = "iec/coils/brake"
 at = [312.0, 104.0]
-tag = "=WTRV+A1-Y18i"
+tag = "=WTRV+A1-Y24i"
 
 [[element]]
 kind = "symbol"
-page = "18"
-id = "p18_Pt"
+page = "24"
+id = "p24_Pt"
 symbol = "iec/passive/thermistor_ptc"
 at = [384.0, 104.0]
-tag = "=WTRV+A1-R18k"
+tag = "=WTRV+A1-R24k"
 
 [[element]]
 kind = "feed"
-page = "18"
-id = "p18_rail_M_TRV01_U1"
+page = "24"
+id = "p24_rail_M_TRV01_U1"
 potential = "M_TRV01_U1"
 at = [26.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "18"
-id = "p18_rail_M_TRV01_U2_dn"
+page = "24"
+id = "p24_rail_M_TRV01_U2_dn"
 potential = "M_TRV01_U2"
 at = [134.0, 144.0]
 pe = false
@@ -3164,16 +3544,16 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "18"
-id = "p18_rail_M_TRV01_V1"
+page = "24"
+id = "p24_rail_M_TRV01_V1"
 potential = "M_TRV01_V1"
 at = [94.36363636363636, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "18"
-id = "p18_rail_M_TRV01_V2_dn"
+page = "24"
+id = "p24_rail_M_TRV01_V2_dn"
 potential = "M_TRV01_V2"
 at = [142.0, 144.0]
 pe = false
@@ -3181,16 +3561,16 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "18"
-id = "p18_rail_M_TRV01_W1"
+page = "24"
+id = "p24_rail_M_TRV01_W1"
 potential = "M_TRV01_W1"
 at = [162.72727272727272, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "18"
-id = "p18_rail_M_TRV01_W2_dn"
+page = "24"
+id = "p24_rail_M_TRV01_W2_dn"
 potential = "M_TRV01_W2"
 at = [150.0, 144.0]
 pe = false
@@ -3198,48 +3578,48 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "18"
-id = "p18_rail_PE"
+page = "24"
+id = "p24_rail_PE"
 potential = "PE"
 at = [231.09090909090907, 24.0]
 pe = true
 
 [[element]]
 kind = "feed"
-page = "18"
-id = "p18_rail_BRK_TRV01_1"
+page = "24"
+id = "p24_rail_BRK_TRV01_1"
 potential = "BRK_TRV01_1"
 at = [265.27272727272725, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "18"
-id = "p18_rail_BRK_TRV01_2"
+page = "24"
+id = "p24_rail_BRK_TRV01_2"
 potential = "BRK_TRV01_2"
 at = [299.45454545454544, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "18"
-id = "p18_rail_PTC_TRV01"
+page = "24"
+id = "p24_rail_PTC_TRV01"
 potential = "PTC_TRV01"
 at = [333.6363636363636, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "18"
-id = "p18_rail_PTC_TRV02"
+page = "24"
+id = "p24_rail_PTC_TRV02"
 potential = "PTC_TRV02"
 at = [367.8181818181818, 24.0]
 pe = false
 
 [[element]]
 kind = "terminal"
-page = "18"
-id = "p18_Xt_T8_5"
+page = "24"
+id = "p24_Xt_T8_5"
 strip = "=CRN+A1-T8"
 name = "5"
 symbol = "terminal"
@@ -3247,8 +3627,8 @@ at = [384.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "18"
-id = "p18_Xt_T8_6"
+page = "24"
+id = "p24_Xt_T8_6"
 strip = "=CRN+A1-T8"
 name = "6"
 symbol = "terminal"
@@ -3256,55 +3636,55 @@ at = [392.0, 176.0]
 
 [[element]]
 kind = "text"
-page = "19"
+page = "25"
 text = "The motor with its nameplate data (type, power, current, power factor, speed, duty, starts per hour, per winding). Unknown values stay empty and are\nmarked to confirm. The brake coil and its rectifier and the temperature sensor are drawn under the motor, with their own cores and terminals."
 at = [24.0, 272.0]
 properties = { "crane.explanation" = true }
 
 [[element]]
 kind = "symbol"
-page = "19"
-id = "p19_M"
+page = "25"
+id = "p25_M"
 symbol = "iec/motors/motor_3ph_6t_spare"
 at = [132.0, 104.0]
-tag = "=WTRV+A1-M19d"
+tag = "=WTRV+A1-M25d"
 
 [[element]]
 kind = "symbol"
-page = "19"
-id = "p19_Rc"
+page = "25"
+id = "p25_Rc"
 symbol = "iec/modules/brake_rectifier_combined"
 at = [240.0, 104.0]
-tag = "=WTRV+A1-U19g"
+tag = "=WTRV+A1-U25g"
 
 [[element]]
 kind = "symbol"
-page = "19"
-id = "p19_Bc"
+page = "25"
+id = "p25_Bc"
 symbol = "iec/coils/brake"
 at = [312.0, 104.0]
-tag = "=WTRV+A1-Y19i"
+tag = "=WTRV+A1-Y25i"
 
 [[element]]
 kind = "symbol"
-page = "19"
-id = "p19_Pt"
+page = "25"
+id = "p25_Pt"
 symbol = "iec/passive/thermistor_ptc"
 at = [384.0, 104.0]
-tag = "=WTRV+A1-R19k"
+tag = "=WTRV+A1-R25k"
 
 [[element]]
 kind = "feed"
-page = "19"
-id = "p19_rail_M_TRV02_U1"
+page = "25"
+id = "p25_rail_M_TRV02_U1"
 potential = "M_TRV02_U1"
 at = [26.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "19"
-id = "p19_rail_M_TRV02_U2_dn"
+page = "25"
+id = "p25_rail_M_TRV02_U2_dn"
 potential = "M_TRV02_U2"
 at = [134.0, 144.0]
 pe = false
@@ -3312,16 +3692,16 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "19"
-id = "p19_rail_M_TRV02_V1"
+page = "25"
+id = "p25_rail_M_TRV02_V1"
 potential = "M_TRV02_V1"
 at = [94.36363636363636, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "19"
-id = "p19_rail_M_TRV02_V2_dn"
+page = "25"
+id = "p25_rail_M_TRV02_V2_dn"
 potential = "M_TRV02_V2"
 at = [142.0, 144.0]
 pe = false
@@ -3329,16 +3709,16 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "19"
-id = "p19_rail_M_TRV02_W1"
+page = "25"
+id = "p25_rail_M_TRV02_W1"
 potential = "M_TRV02_W1"
 at = [162.72727272727272, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "19"
-id = "p19_rail_M_TRV02_W2_dn"
+page = "25"
+id = "p25_rail_M_TRV02_W2_dn"
 potential = "M_TRV02_W2"
 at = [150.0, 144.0]
 pe = false
@@ -3346,48 +3726,48 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "19"
-id = "p19_rail_PE"
+page = "25"
+id = "p25_rail_PE"
 potential = "PE"
 at = [231.09090909090907, 24.0]
 pe = true
 
 [[element]]
 kind = "feed"
-page = "19"
-id = "p19_rail_BRK_TRV02_1"
+page = "25"
+id = "p25_rail_BRK_TRV02_1"
 potential = "BRK_TRV02_1"
 at = [265.27272727272725, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "19"
-id = "p19_rail_BRK_TRV02_2"
+page = "25"
+id = "p25_rail_BRK_TRV02_2"
 potential = "BRK_TRV02_2"
 at = [299.45454545454544, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "19"
-id = "p19_rail_PTC_TRV02"
+page = "25"
+id = "p25_rail_PTC_TRV02"
 potential = "PTC_TRV02"
 at = [333.6363636363636, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "19"
-id = "p19_rail_PTC_TRV03"
+page = "25"
+id = "p25_rail_PTC_TRV03"
 potential = "PTC_TRV03"
 at = [367.8181818181818, 24.0]
 pe = false
 
 [[element]]
 kind = "terminal"
-page = "19"
-id = "p19_Xt_T8_7"
+page = "25"
+id = "p25_Xt_T8_7"
 strip = "=CRN+A1-T8"
 name = "7"
 symbol = "terminal"
@@ -3395,8 +3775,8 @@ at = [384.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "19"
-id = "p19_Xt_T8_8"
+page = "25"
+id = "p25_Xt_T8_8"
 strip = "=CRN+A1-T8"
 name = "8"
 symbol = "terminal"
@@ -3404,63 +3784,63 @@ at = [392.0, 176.0]
 
 [[element]]
 kind = "text"
-page = "20"
+page = "26"
 text = "One temperature relay per drive watches the PTC sensors of all motors of the drive, connected in series. The relay is fed from the supply side of the\ndrive contactors so it stays alive while the motor is stopped. Its contact opens the direction lines."
 at = [24.0, 272.0]
 properties = { "crane.explanation" = true }
 
 [[element]]
 kind = "symbol"
-page = "20"
-id = "p20_Kp"
+page = "26"
+id = "p26_Kp"
 symbol = "iec/modules/ptc_relay"
 at = [168.0, 136.0]
-tag = "=WTRV+A1P1-K20e"
+tag = "=WTRV+A1P1-K26e"
 
 [[element]]
 kind = "feed"
-page = "20"
-id = "p20_rail_C0"
+page = "26"
+id = "p26_rail_C0"
 potential = "C0"
 at = [26.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "20"
-id = "p20_rail_CC"
+page = "26"
+id = "p26_rail_CC"
 potential = "CC"
 at = [62.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "20"
-id = "p20_rail_MB1"
+page = "26"
+id = "p26_rail_MB1"
 potential = "MB1"
 at = [98.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "20"
-id = "p20_rail_MB2"
+page = "26"
+id = "p26_rail_MB2"
 potential = "MB2"
 at = [134.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "20"
-id = "p20_rail_MB3"
+page = "26"
+id = "p26_rail_MB3"
 potential = "MB3"
 at = [170.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "20"
-id = "p20_rail_PTC_TRV01_dn"
+page = "26"
+id = "p26_rail_PTC_TRV01_dn"
 potential = "PTC_TRV01"
 at = [170.0, 168.0]
 pe = false
@@ -3468,8 +3848,8 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "20"
-id = "p20_rail_PTC_TRV03_dn"
+page = "26"
+id = "p26_rail_PTC_TRV03_dn"
 potential = "PTC_TRV03"
 at = [178.0, 168.0]
 pe = false
@@ -3477,344 +3857,374 @@ down = true
 
 [[element]]
 kind = "text"
-page = "21"
+page = "27"
+text = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has\ntripped. A functional measure, not part of the rated safety function."
+at = [24.0, 272.0]
+properties = { "crane.explanation" = true }
+
+[[element]]
+kind = "symbol"
+page = "27"
+id = "p27_Kpt"
+symbol = "iec/contacts/nc"
+at = [60.0, 212.0]
+tag = "=WTRV+A1P1-K26e"
+
+[[element]]
+kind = "feed"
+page = "27"
+id = "p27_rail_CO"
+potential = "CO"
+at = [26.0, 24.0]
+pe = false
+
+[[element]]
+kind = "interruption"
+page = "27"
+id = "p27_ip_BUS_TRIPPED"
+name = "=WCTL+A1P1-BUS_TRIPPED"
+at = [64.0, 40.0]
+
+[[element]]
+kind = "text"
+page = "28"
 text = "Direction contactors as in one speed. The fast request relay decides the speed: without it the slow contactor closes, with it the fast contactor\ncloses. The slow and the fast contactor lock each other out."
 at = [24.0, 272.0]
 properties = { "crane.explanation" = true }
 
 [[element]]
 kind = "symbol"
-page = "21"
-id = "p21_Kpcf"
+page = "28"
+id = "p28_Kpcf"
 symbol = "iec/contacts/no"
 at = [60.0, 68.0]
-tag = "=WTRV+A1P1-K20e"
+tag = "=WTRV+A1P1-K26e"
 
 [[element]]
 kind = "symbol"
-page = "21"
-id = "p21_Qaf"
+page = "28"
+id = "p28_Qaf"
 symbol = "iec/contacts/no"
 at = [60.0, 104.0]
-tag = "=WTRV+A1P1-Q17b"
+tag = "=WTRV+A1P1-Q22b"
 
 [[element]]
 kind = "symbol"
-page = "21"
-id = "p21_Qbn"
+page = "28"
+id = "p28_Qbn"
 symbol = "iec/contacts/nc"
 at = [60.0, 136.0]
-tag = "=WTRV+A1P1-Q17d"
+tag = "=WTRV+A1P1-Q22d"
 
 [[element]]
 kind = "symbol"
-page = "21"
-id = "p21_Qf"
+page = "28"
+id = "p28_Qf"
 symbol = "iec/coils/contactor"
 at = [60.0, 176.0]
-tag = "=WTRV+A1P1-Q17b2"
+tag = "=WTRV+A1P1-Q22b2"
 
 [[element]]
 kind = "symbol"
-page = "21"
-id = "p21_Kpcb"
+page = "28"
+id = "p28_Kpcb"
 symbol = "iec/contacts/no"
 at = [96.0, 68.0]
-tag = "=WTRV+A1P1-K20e"
+tag = "=WTRV+A1P1-K26e"
 
 [[element]]
 kind = "symbol"
-page = "21"
-id = "p21_Qab"
+page = "28"
+id = "p28_Qab"
 symbol = "iec/contacts/no"
 at = [96.0, 104.0]
-tag = "=WTRV+A1P1-Q17b"
+tag = "=WTRV+A1P1-Q22b"
 
 [[element]]
 kind = "symbol"
-page = "21"
-id = "p21_Qfn"
+page = "28"
+id = "p28_Qfn"
 symbol = "iec/contacts/nc"
 at = [96.0, 136.0]
-tag = "=WTRV+A1P1-Q17b2"
+tag = "=WTRV+A1P1-Q22b2"
 
 [[element]]
 kind = "symbol"
-page = "21"
-id = "p21_Qb"
+page = "28"
+id = "p28_Qb"
 symbol = "iec/coils/contactor"
 at = [96.0, 176.0]
-tag = "=WTRV+A1P1-Q17d"
+tag = "=WTRV+A1P1-Q22d"
 
 [[element]]
 kind = "symbol"
-page = "21"
-id = "p21_KfF"
+page = "28"
+id = "p28_KfF"
 symbol = "iec/coils/relay"
 at = [132.0, 68.0]
-tag = "=WTRV+A1P1-K21d"
+tag = "=WTRV+A1P1-K28d"
 
 [[element]]
 kind = "symbol"
-page = "21"
-id = "p21_KfB"
+page = "28"
+id = "p28_KfB"
 symbol = "iec/coils/relay"
 at = [168.0, 68.0]
-tag = "=WTRV+A1P1-K21e"
+tag = "=WTRV+A1P1-K28e"
 
 [[element]]
 kind = "symbol"
-page = "21"
-id = "p21_Qfa"
+page = "28"
+id = "p28_Qfa"
 symbol = "iec/contacts/no"
 at = [204.0, 68.0]
-tag = "=WTRV+A1P1-Q17b2"
+tag = "=WTRV+A1P1-Q22b2"
 
 [[element]]
 kind = "symbol"
-page = "21"
-id = "p21_KfFa"
+page = "28"
+id = "p28_KfFa"
 symbol = "iec/contacts/no"
 at = [204.0, 104.0]
-tag = "=WTRV+A1P1-K21d"
+tag = "=WTRV+A1P1-K28d"
 
 [[element]]
 kind = "symbol"
-page = "21"
-id = "p21_Qba"
+page = "28"
+id = "p28_Qba"
 symbol = "iec/contacts/no"
 at = [240.0, 68.0]
-tag = "=WTRV+A1P1-Q17d"
+tag = "=WTRV+A1P1-Q22d"
 
 [[element]]
 kind = "symbol"
-page = "21"
-id = "p21_KfBa"
+page = "28"
+id = "p28_KfBa"
 symbol = "iec/contacts/no"
 at = [240.0, 104.0]
-tag = "=WTRV+A1P1-K21e"
+tag = "=WTRV+A1P1-K28e"
 
 [[element]]
 kind = "symbol"
-page = "21"
-id = "p21_Qsn"
+page = "28"
+id = "p28_Qsn"
 symbol = "iec/contacts/nc"
 at = [240.0, 136.0]
-tag = "=WTRV+A1P1-Q17f"
+tag = "=WTRV+A1P1-Q22f"
 
 [[element]]
 kind = "symbol"
-page = "21"
-id = "p21_Qh"
+page = "28"
+id = "p28_Qh"
 symbol = "iec/coils/contactor"
 at = [240.0, 176.0]
-tag = "=WTRV+A1P1-Q17h"
+tag = "=WTRV+A1P1-Q22h"
 
 [[element]]
 kind = "symbol"
-page = "21"
-id = "p21_Qfs"
+page = "28"
+id = "p28_Qfs"
 symbol = "iec/contacts/no"
 at = [276.0, 68.0]
-tag = "=WTRV+A1P1-Q17b2"
+tag = "=WTRV+A1P1-Q22b2"
 
 [[element]]
 kind = "symbol"
-page = "21"
-id = "p21_KfFn"
+page = "28"
+id = "p28_KfFn"
 symbol = "iec/contacts/nc"
 at = [276.0, 104.0]
-tag = "=WTRV+A1P1-K21d"
+tag = "=WTRV+A1P1-K28d"
 
 [[element]]
 kind = "symbol"
-page = "21"
-id = "p21_Qbs"
+page = "28"
+id = "p28_Qbs"
 symbol = "iec/contacts/no"
 at = [312.0, 68.0]
-tag = "=WTRV+A1P1-Q17d"
+tag = "=WTRV+A1P1-Q22d"
 
 [[element]]
 kind = "symbol"
-page = "21"
-id = "p21_KfBn"
+page = "28"
+id = "p28_KfBn"
 symbol = "iec/contacts/nc"
 at = [312.0, 104.0]
-tag = "=WTRV+A1P1-K21e"
+tag = "=WTRV+A1P1-K28e"
 
 [[element]]
 kind = "symbol"
-page = "21"
-id = "p21_Qhn"
+page = "28"
+id = "p28_Qhn"
 symbol = "iec/contacts/nc"
 at = [348.0, 136.0]
-tag = "=WTRV+A1P1-Q17h"
+tag = "=WTRV+A1P1-Q22h"
 
 [[element]]
 kind = "symbol"
-page = "21"
-id = "p21_Qs"
+page = "28"
+id = "p28_Qs"
 symbol = "iec/coils/contactor"
 at = [348.0, 176.0]
-tag = "=WTRV+A1P1-Q17f"
+tag = "=WTRV+A1P1-Q22f"
 
 [[element]]
 kind = "feed"
-page = "21"
-id = "p21_rail_CC"
+page = "28"
+id = "p28_rail_CC"
 potential = "CC"
 at = [26.0, 24.0]
 pe = false
 
 [[element]]
 kind = "interruption"
-page = "21"
-id = "p21_ip_TRV_FWD_CMD"
+page = "28"
+id = "p28_ip_TRV_FWD_CMD"
 name = "=WTRV+A1P1-TRV_FWD_CMD"
 at = [136.0, 40.0]
 
 [[element]]
 kind = "interruption"
-page = "21"
-id = "p21_ip_TRV_BWD_CMD"
+page = "28"
+id = "p28_ip_TRV_BWD_CMD"
 name = "=WTRV+A1P1-TRV_BWD_CMD"
 at = [136.0, 50.0]
 
 [[element]]
 kind = "interruption"
-page = "21"
-id = "p21_ip_TRV_FWD_FST"
+page = "28"
+id = "p28_ip_TRV_FWD_FST"
 name = "=WTRV+A1P1-TRV_FWD_FST"
 at = [136.0, 60.0]
 
 [[element]]
 kind = "interruption"
-page = "21"
-id = "p21_ip_TRV_BWD_FST"
+page = "28"
+id = "p28_ip_TRV_BWD_FST"
 name = "=WTRV+A1P1-TRV_BWD_FST"
 at = [136.0, 70.0]
 
 [[element]]
 kind = "text"
-page = "22"
+page = "29"
 text = "Each direction has a slow-down limit that cuts only the fast signal, so slow travel stays possible. An end limit can additionally stop fast only or\nthe whole motion. Anti-collision cuts fast only. A direction without a choice passes its command straight through. The text on the page states what\neach limit cuts."
 at = [24.0, 268.0]
 properties = { "crane.explanation" = true }
 
 [[element]]
 kind = "symbol"
-page = "22"
-id = "p22_SLf"
+page = "29"
+id = "p29_SLf"
 symbol = "iec/modules/limit_switch_2c"
 at = [60.0, 218.0]
-tag = "=WTRV+A1P1-SL22b"
+tag = "=WTRV+A1P1-SL29b"
 
 optional_pins = ["21", "22", "23", "24"]
 
 pass = [["11", "12"]]
 [[element]]
 kind = "symbol"
-page = "22"
-id = "p22_ACf"
+page = "29"
+id = "p29_ACf"
 symbol = "iec/modules/sensor_relay_out"
 at = [168.0, 218.0]
-tag = "=WTRV+A1P1-B22e"
+tag = "=WTRV+A1P1-B29e"
 
 pass = [["COM", "NC"]]
 [[element]]
 kind = "symbol"
-page = "22"
-id = "p22_SLb"
+page = "29"
+id = "p29_SLb"
 symbol = "iec/modules/limit_switch_2c"
 at = [204.0, 218.0]
-tag = "=WTRV+A1P1-SL22f"
+tag = "=WTRV+A1P1-SL29f"
 
 optional_pins = ["21", "22", "23", "24"]
 
 pass = [["11", "12"]]
 [[element]]
 kind = "symbol"
-page = "22"
-id = "p22_ELb"
+page = "29"
+id = "p29_ELb"
 symbol = "iec/modules/limit_switch_2c"
 at = [240.0, 218.0]
-tag = "=WTRV+A1P1-SL22g"
+tag = "=WTRV+A1P1-SL29g"
 
 optional_pins = ["21", "22", "23", "24"]
 
 pass = [["11", "12"], ["21", "22"]]
 [[element]]
 kind = "feed"
-page = "22"
-id = "p22_rail_CC"
+page = "29"
+id = "p29_rail_CC"
 potential = "CC"
 at = [26.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "22"
-id = "p22_rail_C0"
+page = "29"
+id = "p29_rail_C0"
 potential = "C0"
 at = [62.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "22"
-id = "p22_rail_SIG_TRV_BWD"
+page = "29"
+id = "p29_rail_SIG_TRV_BWD"
 potential = "SIG_TRV_BWD"
 at = [98.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "22"
-id = "p22_rail_SIG_TRV_FST"
+page = "29"
+id = "p29_rail_SIG_TRV_FST"
 potential = "SIG_TRV_FST"
 at = [134.0, 24.0]
 pe = false
 
 [[element]]
 kind = "feed"
-page = "22"
-id = "p22_rail_SIG_TRV_FWD"
+page = "29"
+id = "p29_rail_SIG_TRV_FWD"
 potential = "SIG_TRV_FWD"
 at = [170.0, 24.0]
 pe = false
 
 [[element]]
 kind = "interruption"
-page = "22"
-id = "p22_ip_TRV_FWD_FST"
+page = "29"
+id = "p29_ip_TRV_FWD_FST"
 name = "=WTRV+A1P1-TRV_FWD_FST"
 at = [208.0, 40.0]
 
 [[element]]
 kind = "interruption"
-page = "22"
-id = "p22_ip_TRV_BWD_CMD"
+page = "29"
+id = "p29_ip_TRV_BWD_CMD"
 name = "=WTRV+A1P1-TRV_BWD_CMD"
 at = [244.0, 50.0]
 
 [[element]]
 kind = "interruption"
-page = "22"
-id = "p22_ip_TRV_BWD_FST"
+page = "29"
+id = "p29_ip_TRV_BWD_FST"
 name = "=WTRV+A1P1-TRV_BWD_FST"
 at = [280.0, 60.0]
 
 [[element]]
 kind = "interruption"
-page = "22"
-id = "p22_ip_TRV_FWD_CMD"
+page = "29"
+id = "p29_ip_TRV_FWD_CMD"
 name = "=WTRV+A1P1-TRV_FWD_CMD"
 at = [170.0, 40.0]
 
 [[element]]
 kind = "terminal"
-page = "22"
-id = "p22_XL_T7_21"
+page = "29"
+id = "p29_XL_T7_21"
 strip = "=CRN+A1-T7"
 name = "21"
 symbol = "terminal"
@@ -3822,8 +4232,8 @@ at = [164.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "22"
-id = "p22_XL_T7_22"
+page = "29"
+id = "p29_XL_T7_22"
 strip = "=CRN+A1-T7"
 name = "22"
 symbol = "terminal"
@@ -3831,8 +4241,8 @@ at = [60.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "22"
-id = "p22_XL_T7_23"
+page = "29"
+id = "p29_XL_T7_23"
 strip = "=CRN+A1-T7"
 name = "23"
 symbol = "terminal"
@@ -3840,8 +4250,8 @@ at = [148.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "22"
-id = "p22_XL_T7_24"
+page = "29"
+id = "p29_XL_T7_24"
 strip = "=CRN+A1-T7"
 name = "24"
 symbol = "terminal"
@@ -3849,8 +4259,8 @@ at = [156.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "22"
-id = "p22_XL_T7_25"
+page = "29"
+id = "p29_XL_T7_25"
 strip = "=CRN+A1-T7"
 name = "25"
 symbol = "terminal"
@@ -3858,8 +4268,8 @@ at = [172.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "22"
-id = "p22_XL_T7_26"
+page = "29"
+id = "p29_XL_T7_26"
 strip = "=CRN+A1-T7"
 name = "26"
 symbol = "terminal"
@@ -3867,8 +4277,8 @@ at = [132.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "22"
-id = "p22_XL_T7_27"
+page = "29"
+id = "p29_XL_T7_27"
 strip = "=CRN+A1-T7"
 name = "27"
 symbol = "terminal"
@@ -3876,8 +4286,8 @@ at = [196.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "22"
-id = "p22_XL_T7_28"
+page = "29"
+id = "p29_XL_T7_28"
 strip = "=CRN+A1-T7"
 name = "28"
 symbol = "terminal"
@@ -3885,8 +4295,8 @@ at = [204.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "22"
-id = "p22_XL_T7_29"
+page = "29"
+id = "p29_XL_T7_29"
 strip = "=CRN+A1-T7"
 name = "29"
 symbol = "terminal"
@@ -3894,8 +4304,8 @@ at = [180.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "22"
-id = "p22_XL_T7_30"
+page = "29"
+id = "p29_XL_T7_30"
 strip = "=CRN+A1-T7"
 name = "30"
 symbol = "terminal"
@@ -3903,8 +4313,8 @@ at = [188.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "22"
-id = "p22_XL_T7_31"
+page = "29"
+id = "p29_XL_T7_31"
 strip = "=CRN+A1-T7"
 name = "31"
 symbol = "terminal"
@@ -3912,8 +4322,8 @@ at = [240.0, 176.0]
 
 [[element]]
 kind = "terminal"
-page = "22"
-id = "p22_XL_T7_32"
+page = "29"
+id = "p29_XL_T7_32"
 strip = "=CRN+A1-T7"
 name = "32"
 symbol = "terminal"
