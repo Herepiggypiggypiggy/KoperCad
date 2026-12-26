@@ -32,7 +32,7 @@ fn the_door_spec_builds_to_a_project_file_that_checks_clean() {
         file.to_str().unwrap(),
     ]);
     assert_eq!(code, 0, "{out}{err}");
-    assert!(out.contains("4 pages"), "{out}");
+    assert!(out.contains("5 pages"), "{out}");
     let (code, out, _) = novo(&["check", file.to_str().unwrap()]);
     assert_eq!(code, 0, "{out}");
 }

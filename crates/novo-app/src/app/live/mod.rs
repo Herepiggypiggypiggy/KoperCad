@@ -650,10 +650,19 @@ impl LiveView {
             .iter()
             .filter_map(|s| tag_of(*s))
             .collect();
+        // A start button's break contact is closed while nobody presses it: it does not make the
+        // button read as closed (`pole_closed`), which means its make contact conducts.
+        let start_buttons: BTreeSet<String> = project
+            .symbols()
+            .filter(|s| s.symbol.0.ends_with("/pushbutton_no"))
+            .filter_map(|s| tag_of(s.id))
+            .collect();
         let closed = project
             .symbols()
             .filter(|s| (0..s.pass_through.len()).any(|g| solved.settled.poles.is_closed(s.id, g)))
-            .filter_map(|s| tag_of(s.id))
+            .filter_map(|s| Some((s, tag_of(s.id)?)))
+            .filter(|(s, tag)| !(s.symbol.0 == "iec/contacts/nc" && start_buttons.contains(tag)))
+            .map(|(_, tag)| tag)
             .collect();
         let mut pins = BTreeSet::new();
         for symbol in project.symbols() {
