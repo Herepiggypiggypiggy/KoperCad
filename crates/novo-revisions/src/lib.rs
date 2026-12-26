@@ -31,7 +31,7 @@ pub use notes::{
     SIDECAR_KEY as NOTES_SIDECAR_KEY, Spot, appendix_lines as notes_appendix_lines,
     locate as locate_note, notes_table, pdf_markers as notes_pdf_markers,
 };
-pub use report::{REPORT_ID, change_report};
+pub use report::{REPORT_ID, change_report, report_title};
 pub use restore::{RestoreError, RestoreScope, Restored, preview, restore};
 pub use sheets::{SheetChange, SheetChangeKind, changed_sheet_fingerprints, changed_sheets};
 
@@ -179,6 +179,10 @@ pub fn diff(old: &Project, new: &Project) -> ChangeSet {
         ..ChangeSet::default()
     };
     for id in ids {
+        // The record of an issue is bookkeeping, not a change to the drawing (PC2-153).
+        if matches!(id, AnyId::Revision(_)) {
+            continue;
+        }
         let kind = match (before.get(&id), after.get(&id)) {
             (None, Some(_)) => ChangeKind::Added,
             (Some(_), None) => ChangeKind::Removed,
@@ -295,5 +299,28 @@ impl PageRevisions {
     /// The revision `page` shows, if any.
     pub fn of<'p>(&self, project: &'p Project, page: PageId) -> Option<&'p Revision> {
         project.issued_revision(*self.pages.get(&page)?)
+    }
+}
+
+#[cfg(test)]
+mod walk_row_tests {
+    use super::*;
+
+    #[test]
+    fn issuing_is_not_a_change_and_sheets_are_named() {
+        let mut doc = novo_core::Document::default();
+        doc.transact("Page", |tx| tx.add_page("1")).unwrap();
+        let before = doc.project().clone();
+        doc.execute(novo_core::Command::IssueRevision {
+            index: "A".into(),
+            description: String::new(),
+            date: "2026-12-26".into(),
+            author: String::new(),
+            note: String::new(),
+        })
+        .unwrap();
+        assert!(diff(&before, doc.project()).is_empty());
+        assert_eq!(report_title("bom"), "Bill of materials");
+        assert_eq!(report_title("unknown"), "unknown");
     }
 }

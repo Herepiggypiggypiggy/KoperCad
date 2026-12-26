@@ -1887,6 +1887,9 @@ pub(super) fn show_docked<R>(
                             // the content gets the pane's width, and only a widget
                             // of a fixed, larger width still scrolls sideways.
                             let wrap_at = (body.width() - 12.0).max(120.0);
+                            // A solid bar (not the floating one that shows on hover) is there only while the content
+                            // overflows, and says so without the pointer over it.
+                            ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
                             let out = egui::ScrollArea::both().auto_shrink([false, false]).show(
                                 ui,
                                 |ui| {
