@@ -130,7 +130,8 @@ pub type Launcher = fn(&Supplier, Option<&str>) -> Launch;
 /// Starts the supplier browser window for `supplier`, at its search for
 /// `order` when it has one.
 pub fn launch(supplier: &Supplier, order: Option<&str>) -> Launch {
-    if !runtime_available() {
+    // A test run starts no window (and its own program is the test binary).
+    if crate::app::in_a_test_run() || !runtime_available() {
         return Launch::NoRuntime;
     }
     let exe = match std::env::current_exe() {

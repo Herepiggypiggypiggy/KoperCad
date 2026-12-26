@@ -55,18 +55,41 @@ The door crew reports: after the stop button the roller door keeps creeping up. 
 text_nl = """
 De poortploeg meldt: na de stopknop kruipt de rolpoort nog omhoog. In het schema zit een fout en je hoort niet waar.
 """
-plant = [ { defect = "contact_welded", device = "-K1", pin = "1" }, { defect = "contact_welded", device = "-K1", pin = "3" }, { defect = "contact_welded", device = "-K1", pin = "5" } ]
+
+[[step]]
+id = "up"
+title = "Run the door up"
+title_nl = "Laat de poort omhoog gaan"
+text = """
+First run the door as the crew does. **Goal:** press up with **-S1** and let go. The coil **-K1** pulls in and stays in. The Hold to press buttons on the Live potentials card work too; if the card is folded, click its title.
+"""
+text_nl = """
+Bedien eerst de poort zoals de ploeg. **Doel:** druk op op met **-S1** en laat los. De spoel **-K1** trekt aan en blijft aan. De knoppen Hold to press op de kaart Live potentials werken ook; is de kaart dichtgevouwen, klik dan op de titel.
+"""
+how = ["In the drawing click the up button symbol -S1 and keep the mouse button down for a moment, then let go."]
+how_nl = ["Houd het symbool van de opknop -S1 even ingedrukt en laat dan los."]
+hints = ["The up button is -S1."]
+hints_nl = ["De opknop is -S1."]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { live_pole = { device = "-S1" } } ]
 
 [[step]]
 id = "try"
-title = "Try the circuit"
-title_nl = "Probeer het schema"
+title = "Now stop it"
+title_nl = "Stop hem nu"
 text = """
-Press up with **-S1**, then stop with **-S3**. Watch the coil **-K1** here. The door motor **-M1** is drawn on page 2, Door motor, reversing starter: look at it there afterwards. The Hold to press buttons on the Live potentials card work too; if the card is folded, click its title.
+**Goal:** press stop with **-S3** and watch the coil **-K1**. Then open page 2, Door motor, reversing starter, and look at the door motor **-M1**.
 """
 text_nl = """
-Druk op op met **-S1** en dan op stop met **-S3**. Kijk hier naar de spoel **-K1**. De poortmotor **-M1** staat op pagina 2, Door motor, reversing starter: kijk daarna daar. De knoppen Hold to press op de kaart Live potentials werken ook; is de kaart dichtgevouwen, klik dan op de titel.
+**Doel:** druk op stop met **-S3** en kijk naar de spoel **-K1**. Open dan pagina 2, Door motor, reversing starter, en kijk naar de poortmotor **-M1**.
 """
+how = ["Hold the stop button symbol -S3 for a moment, then let go.", "Open the page Door motor, reversing starter."]
+how_nl = ["Houd het symbool van de stopknop -S3 even ingedrukt en laat los.", "Open de pagina Door motor, reversing starter."]
+hints = ["Stop is -S3. The motor is on page 2."]
+hints_nl = ["Stop is -S3. De motor staat op pagina 2."]
+plant = [ { defect = "contact_welded", device = "-K1", pin = "1" }, { defect = "contact_welded", device = "-K1", pin = "3" }, { defect = "contact_welded", device = "-K1", pin = "5" } ]
+expect = { all = [ { not = { coil_on = "-K1" } }, { page = "Door motor, reversing starter" } ] }
+solve = [ { live_pole = { device = "-S3" } }, { page = "Door motor, reversing starter" } ]
 
 [[step]]
 id = "kind"
@@ -95,10 +118,10 @@ id = "find"
 title = "Find the device with the fault"
 title_nl = "Zoek het apparaat met de fout"
 text = """
-**Goal:** select the contactor that should have disconnected the motor. Any symbol of it will do; on this page it shows as its break contact 21-22.
+**Goal:** select the contactor that should have disconnected the motor. Any symbol of it will do: on the Control: up, down, stop page its coil or break contact 21-22, on page 2 its power poles.
 """
 text_nl = """
-**Doel:** selecteer de contactor die de motor had moeten loskoppelen. Elk symbool ervan is goed; op deze pagina zie je het als verbreekcontact 21-22.
+**Doel:** selecteer de contactor die de motor had moeten loskoppelen. Elk symbool ervan is goed: op de pagina Control: up, down, stop de spoel of het verbreekcontact 21-22, op pagina 2 de vermogenspolen.
 """
 how = ["Click the tag text beside a symbol of the device to select it. A click on a contact symbol itself may only operate it in the live view."]
 how_nl = ["Klik op de tag naast een symbool van het apparaat om het te selecteren. Een klik op een contactsymbool zelf bedient het in de live weergave soms alleen."]
@@ -129,8 +152,8 @@ how = ["Open the Control: up, down, stop page.", "In the drawing click the down 
 how_nl = ["Open de pagina Control: up, down, stop.", "Houd het symbool van de neerknop ingedrukt en laat dan los."]
 hints = ["Hold the -S2 symbol for a moment, then let go: -K2 holds itself in like -K1 does."]
 hints_nl = ["Houd het symbool van -S2 even ingedrukt en laat dan los: -K2 houdt zichzelf aan zoals -K1."]
-expect = { all = [ { coil_on = "-K2" }, { not = { pole_closed = "-S2" } } ] }
-solve = [ { page = "Control: up, down, stop" }, { live_pole = { device = "-S2" } } ]
+expect = { all = [ { coil_on = "-K2" }, { not = { pole_closed = "-S2" } }, { page = "Door motor, reversing starter" } ] }
+solve = [ { page = "Control: up, down, stop" }, { live_pole = { device = "-S2" } }, { page = "Door motor, reversing starter" } ]
 
 [[step]]
 id = "mirror"
@@ -203,8 +226,8 @@ how = ["Open the Control: up, down, stop page.", "In the drawing click the stop 
 how_nl = ["Open de pagina Control: up, down, stop.", "Houd het symbool van de stopknop ingedrukt."]
 hints = ["Hold the -S3 symbol for a moment: stop breaks the hold circuit of both contactors."]
 hints_nl = ["Houd het symbool van -S3 even ingedrukt: stop verbreekt het houdcircuit van beide contactoren."]
-expect = { all = [ { not = { coil_on = "-K2" } }, { not = { coil_on = "-K1" } } ] }
-solve = [ { page = "Control: up, down, stop" }, { live_pole = { device = "-S3" } } ]
+expect = { all = [ { not = { coil_on = "-K2" } }, { not = { coil_on = "-K1" } }, { page = "Door motor, reversing starter" } ] }
+solve = [ { page = "Control: up, down, stop" }, { live_pole = { device = "-S3" } }, { page = "Door motor, reversing starter" } ]
 
 [[step]]
 id = "report-back"

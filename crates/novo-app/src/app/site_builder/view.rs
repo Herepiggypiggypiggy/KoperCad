@@ -253,6 +253,22 @@ fn preview_banner(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
                 for c in &pre.conflicts {
                     ui.colored_label(p.warning, c);
                 }
+                let undrawn: Vec<&str> = win
+                    .site
+                    .instances
+                    .values()
+                    .filter(|i| logic::generator_note(i).is_some())
+                    .map(|i| i.name.as_str())
+                    .collect();
+                if !undrawn.is_empty() {
+                    ui.colored_label(
+                        p.warning,
+                        format!(
+                            "No schematics yet, only a summary page, for: {}.",
+                            undrawn.join(", ")
+                        ),
+                    );
+                }
                 ui.horizontal(|ui| {
                     let blocked = win.errors() > 0;
                     if win.working > 0 {
