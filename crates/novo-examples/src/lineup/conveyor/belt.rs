@@ -114,8 +114,9 @@ pub struct BeltSizing {
     pub motor_kw: f64,
 }
 
-/// Sizes the belt. Refuses what cannot be a conveyor in plain words.
-pub fn size(load: &BeltLoad) -> Result<BeltSizing, String> {
+/// The forces and powers of a belt without choosing a motor: `motor_kw` stays 0. A typed motor is
+/// checked against `required_kw` of this.
+pub fn demand(load: &BeltLoad) -> Result<BeltSizing, String> {
     for (what, v) in [
         ("length", load.length_m),
         ("width", load.width_mm),
@@ -143,17 +144,6 @@ pub fn size(load: &BeltLoad) -> Result<BeltSizing, String> {
     let motor_peak_kw =
         (running_force_n + accel_force_n) * load.speed_m_s / 1000.0 / TRAIN_EFFICIENCY;
     let required_kw = (RUN_MARGIN * motor_running_kw).max(motor_peak_kw / START_TORQUE_FACTOR);
-    let motor_kw = MOTORS
-        .iter()
-        .map(|(k, _)| *k)
-        .find(|k| *k >= required_kw)
-        .ok_or_else(|| {
-            format!(
-                "this belt needs about {required_kw:.1} kW, above the largest planning motor ({} kW): \
-split it into sections or give the motor size yourself",
-                MOTORS[MOTORS.len() - 1].0
-            )
-        })?;
     Ok(BeltSizing {
         friction,
         belt_kg_per_m,
@@ -163,8 +153,25 @@ split it into sections or give the motor size yourself",
         motor_running_kw,
         motor_peak_kw,
         required_kw,
-        motor_kw,
+        motor_kw: 0.0,
     })
+}
+
+/// Sizes the belt. Refuses what cannot be a conveyor in plain words: the smallest planning motor that covers [`demand`].
+pub fn size(load: &BeltLoad) -> Result<BeltSizing, String> {
+    let mut z = demand(load)?;
+    z.motor_kw = MOTORS
+        .iter()
+        .map(|(k, _)| *k)
+        .find(|k| *k >= z.required_kw)
+        .ok_or_else(|| {
+            format!(
+                "this belt needs about {:.1} kW, above the largest planning motor ({} kW): split it into sections or lighten the belt",
+                z.required_kw,
+                MOTORS[MOTORS.len() - 1].0
+            )
+        })?;
+    Ok(z)
 }
 
 /// Items per minute a belt carries when the items of `item_mm` length stand `gap_mm` apart.

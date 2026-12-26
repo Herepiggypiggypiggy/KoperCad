@@ -134,11 +134,13 @@ fn row_numbers(row: &Row) -> String {
 /// Questions about a circuit that have no answer, in one that fails none.
 fn open_checks(entry: &CircuitEntry) -> usize {
     match &entry.report {
-        Some(r) if !r.has_failure() => r
-            .rows
-            .iter()
-            .filter(|x| x.status == Status::Unknown)
-            .count(),
+        Some(r) if !r.has_failure() => {
+            r.rows
+                .iter()
+                .filter(|x| x.status == Status::Unknown)
+                .count()
+                + entry.unchecked.len()
+        }
         _ => 0,
     }
 }
@@ -186,6 +188,8 @@ fn circuit_summary(entry: &CircuitEntry) -> String {
                 .count();
             let state = if fails > 0 {
                 format!("{fails} failing")
+            } else if !entry.unchecked.is_empty() {
+                format!("{} wires not checked", entry.unchecked.len())
             } else if unknown > 0 {
                 format!("{unknown} unknown")
             } else {
@@ -537,8 +541,9 @@ fn circuits(
         ui.checkbox(only_issues, "Only circuits with a problem or missing input");
     });
     for entry in &sheet.circuits {
-        let issue =
-            entry.report.as_ref().is_none_or(|r| !r.all_pass()) || !entry.missing.is_empty();
+        let issue = entry.report.as_ref().is_none_or(|r| !r.all_pass())
+            || !entry.missing.is_empty()
+            || !entry.unchecked.is_empty();
         if *only_issues && !issue {
             continue;
         }
@@ -561,27 +566,29 @@ fn circuit_body(ui: &mut egui::Ui, entry: &CircuitEntry, go: &mut Option<Vec<Any
         *go = Some(calc_view::marks(entry));
     }
     if let Some(report) = &entry.report {
-        egui::Grid::new(("calc_rows", entry.device))
-            .num_columns(4)
-            .striped(true)
-            .show(ui, |ui| {
-                for row in &report.rows {
-                    let (label, color) = status_label(row.status);
-                    ui.colored_label(color, label);
-                    ui.horizontal(|ui| {
-                        ui.label(row.title);
-                        if let Some(model) = row_model(row) {
-                            badge(ui, model);
-                        }
-                    });
-                    ui.label(row_numbers(row));
-                    ui.weak(calc_view::clause(row.title));
-                    ui.end_row();
-                    ui.label("");
-                    ui.add(egui::Label::new(&row.text).wrap());
-                    ui.end_row();
+        // Not a grid: a grid wraps each explanation at the width of its
+        // column, a narrow strip in a wide window (build 8 walk).
+        for (at, row) in report.rows.iter().enumerate() {
+            ui.add_space(3.0);
+            ui.horizontal_wrapped(|ui| {
+                let (label, color) = status_label(row.status);
+                ui.colored_label(color, label);
+                ui.label(row.title);
+                if let Some(model) = row_model(row) {
+                    badge(ui, model);
                 }
+                // An empty label in a wrapped row sends the clause back to
+                // the left edge, on top of the status word.
+                let numbers = row_numbers(row);
+                if !numbers.is_empty() {
+                    ui.label(numbers);
+                }
+                ui.weak(calc_view::clause(row.title));
             });
+            ui.indent(("calc_row_text", entry.device, at), |ui| {
+                ui.add(egui::Label::new(&row.text).wrap());
+            });
+        }
         if let Some(iz) = report.iz_a {
             ui.horizontal(|ui| {
                 ui.label(format!("Cable rating Iz: {} A", amount(iz)));
@@ -646,6 +653,9 @@ fn circuit_body(ui: &mut egui::Ui, entry: &CircuitEntry, go: &mut Option<Vec<Any
                     }
                 });
         }
+    }
+    for w in &entry.unchecked {
+        ui.label(format!("Not checked: {w}"));
     }
     if entry.report.is_none() {
         ui.weak("Not calculated yet");
@@ -1031,6 +1041,7 @@ mod tests {
             wire: None,
             wire_label: String::new(),
             judged_wires: 0,
+            unchecked: Vec::new(),
             missing: missing.iter().map(|m| (*m).to_owned()).collect(),
             report: None,
             smallest_section_mm2: None,

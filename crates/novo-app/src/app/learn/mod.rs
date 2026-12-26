@@ -45,9 +45,6 @@ pub(crate) const PROGRESS_FILE: &str = "learn.json";
 /// A folder of lessons to load on top of the built-in ones (authoring).
 pub(crate) const LESSONS_ENV: &str = "KOPERCAD_LESSONS";
 
-/// How long a ticked step shows its check mark before the next one opens.
-const TICK_SHOWN: Duration = Duration::from_millis(500);
-
 /// Signals the shell raises for things that do not pass through a command.
 pub(crate) const SIGNALS: &[&str] = &[
     "addon_installed",
@@ -69,6 +66,8 @@ pub(crate) const SIGNALS: &[&str] = &[
     "cogs_examples_added",
     "commissioning_failed",
     "device_rename_started",
+    "dol_starter_placed",
+    "live_button_let_go",
     "live_reset",
     "live_why_asked",
     "macro_parameters_saved",
@@ -79,6 +78,7 @@ pub(crate) const SIGNALS: &[&str] = &[
     "outline_renamed",
     "place_opened",
     "plc_program_run",
+    "plc_program_typed",
     "problem_waived",
     "proposal_accept",
     "proposal_next",
@@ -103,6 +103,7 @@ pub(crate) const SIGNALS: &[&str] = &[
     "wire_numbers_applied",
     "wire_numbers_preview",
     "wire_numbers_project",
+    "wire_rule_restored",
 ];
 
 /// Every control a lesson may point at. A control joins this list when its
@@ -268,7 +269,10 @@ pub(crate) const ANCHORS: &[&str] = &[
     "heat.whatif.go",
     "help.button",
     "inspector.description",
+    "inspector.ex_marking",
+    "inspector.part",
     "inspector.rated_current",
+    "inspector.zone",
     "issue.pill",
     "issues.list",
     "issues.restore",
@@ -420,9 +424,13 @@ pub(crate) const ANCHORS: &[&str] = &[
     "sizing.enclosures",
     "sizing.free_space",
     "sizing.inside_max",
+    "standards.assumptions",
     "standards.calculations",
     "standards.iec60204",
     "standards.inputs",
+    "standards.limit_reason",
+    "standards.limit_value",
+    "standards.limits",
     "standards.nfpa79",
     "standards.save_pdf",
     "standards.ul508a",
@@ -454,6 +462,10 @@ pub(crate) const ANCHORS: &[&str] = &[
 /// A frame the replay gate draws between two editor calls.
 #[cfg(test)]
 pub(in crate::app) type Settle = std::rc::Rc<dyn Fn(&mut NovoApp)>;
+
+/// How long a ticked step stays on a card that a question covers, before the
+/// lesson moves on by itself: long enough to see the tick.
+const COVERED_ADVANCE: Duration = Duration::from_millis(1500);
 
 /// What the shell keeps about learning.
 pub(crate) struct LearnState {
@@ -573,7 +585,7 @@ pub(crate) struct LearnState {
     /// The last jump of the drawing, kept while the panes around it may still be opening.
     jump: Option<Jump>,
     ticked_at: Option<Instant>,
-    /// The step whose tick `ticked_at` times: the pending advance belongs to it and does nothing
+    /// The step whose tick `ticked_at` times: it belongs to that step only and means nothing
     /// once another step is open.
     ticked_index: usize,
     /// The replay harness runs every lesson in one app and keeps the old question.
@@ -587,9 +599,13 @@ pub(crate) struct LearnState {
     pub(in crate::app) card_step_frame: u64,
     /// When the card's step last changed (the grace for Do it for me / Skip).
     pub(in crate::app) card_step_at: std::time::Instant,
-    /// When the card last moved on by itself: a Next pressed just then was aimed at the step
-    /// that went away and is ignored (B5-12).
-    pub(in crate::app) auto_advanced_at: Option<std::time::Instant>,
+    /// The box the cursor was in before the pointer was last pressed.
+    pub(in crate::app) typing_in: Option<egui::Id>,
+    /// When the card last moved on by itself (behind a window or menu): a Next pressed just
+    /// then was aimed at the step that went away and is ignored (B5-12).
+    pub(in crate::app) auto_advanced_at: Option<Instant>,
+    /// A box to give the cursor back to in the next frame.
+    pub(in crate::app) refocus: Option<egui::Id>,
     /// The pointer pulses harder until this moment (Show me how).
     pub(in crate::app) flash_until: Option<Instant>,
     /// The "Show me how" demonstration that is playing, and the how-to line
@@ -608,7 +624,10 @@ pub(crate) struct LearnState {
     resuming: bool,
     /// Lesson and project revision of the drawing last saved for resuming.
     kept: Option<(String, u64)>,
-    /// How long a tick shows before the next step opens.
+    /// Tests only: the test driver presses Next this long after a tick, for a step that
+    /// [`auto_advances`](novo_learn::Step::auto_advances). The product never does: after a tick
+    /// the card waits for Next (B5-68).
+    #[cfg(test)]
     pub(in crate::app) advance_after: Duration,
     /// The gates of the open graded lesson, measured at this project
     /// revision: lesson id, revision, gate to met.
@@ -690,6 +709,8 @@ impl LearnState {
             card_step: None,
             card_step_frame: 0,
             card_step_at: std::time::Instant::now(),
+            typing_in: None,
+            refocus: None,
             auto_advanced_at: None,
             flash_until: None,
             demo: None,
@@ -699,7 +720,8 @@ impl LearnState {
             away: false,
             resuming: false,
             kept: None,
-            advance_after: TICK_SHOWN,
+            #[cfg(test)]
+            advance_after: Duration::MAX,
             gates: None,
             emc: None,
             programme: None,
@@ -755,6 +777,15 @@ impl LearnState {
             self.packs = packs;
             self.reload();
         }
+    }
+
+    /// When the open step was ticked, for a step the card once moved on from by itself
+    /// ([`auto_advances`](novo_learn::Step::auto_advances)); `None` otherwise.
+    pub(crate) fn tick_since(&self) -> Option<Instant> {
+        let run = self.run.as_ref()?;
+        let fresh = run.phase() == Phase::Ticked && self.ticked_index == run.index();
+        let auto = run.step().is_some_and(|s| s.auto_advances());
+        self.ticked_at.filter(|_| fresh && auto)
     }
 
     /// Replaces the lessons with these files, for the tests.
@@ -1569,25 +1600,42 @@ impl NovoApp {
         {
             self.learn.ticked_at = Some(Instant::now());
             self.learn.ticked_index = run.index();
-            changed = true;
+            ctx.request_repaint_after(COVERED_ADVANCE);
+            #[cfg(test)]
             ctx.request_repaint_after(self.learn.advance_after);
+            changed = true;
         }
         match run.phase() {
             Phase::Active => self.learn.ticked_at = None,
             Phase::Ticked => {
+                // The person presses Next, except where they cannot: a question
+                // the program asks covers the card, and a press beside it only
+                // closes the question the next step wants answered.
+                // An open menu counts too: a press on Next would close it, and the next
+                // step may be about an entry in it.
+                let covered =
+                    ctx.memory(|m| m.top_modal_layer().is_some()) || egui::Popup::is_any_open(ctx);
+                #[cfg(test)]
+                let wait = Some(match covered {
+                    true => self.learn.advance_after.min(COVERED_ADVANCE),
+                    false => self.learn.advance_after,
+                });
+                #[cfg(not(test))]
+                let wait = covered.then_some(COVERED_ADVANCE);
                 let auto = run.step().is_some_and(|s| s.auto_advances());
                 let due = self.learn.ticked_index == run.index()
-                    && self
-                        .learn
-                        .ticked_at
-                        .is_some_and(|at| at.elapsed() >= self.learn.advance_after);
+                    && wait.is_some_and(|wait| {
+                        self.learn.ticked_at.is_some_and(|at| at.elapsed() >= wait)
+                    });
                 if auto && due && run.advance() {
                     self.learn.ticked_at = None;
                     self.learn.auto_advanced_at = Some(Instant::now());
                     changed = true;
+                } else if covered && auto {
+                    ctx.request_repaint_after(COVERED_ADVANCE / 4);
                 }
             }
-            Phase::Finished => {}
+            _ => {}
         }
         if !was_finished && run.phase() == Phase::Finished {
             self.learn_leave_tool();
@@ -1643,7 +1691,11 @@ impl NovoApp {
             .run
             .as_ref()
             .and_then(|r| r.step())
-            .is_some_and(|s| matches!(s.expect, Some(novo_learn::Check::Selected(_))))
+            .is_some_and(|s| {
+                s.expect
+                    .as_ref()
+                    .is_some_and(novo_learn::Check::asks_to_select)
+            })
     }
 
     /// Puts the `plant` faults of the steps that opened into the live circuit, in order,
@@ -1932,6 +1984,7 @@ impl NovoApp {
         if self.current_page != Some(spot.page) {
             self.show_page(spot.page);
         }
+        let drop = self.learn_drop_area(spot.page);
         let Some(view) = self.canvas.schematic() else {
             return;
         };
@@ -1948,6 +2001,11 @@ impl NovoApp {
         {
             bounds = novo_canvas::Aabb::new(bounds.center(), bounds.center());
         }
+        // Where the step's part is to be dropped stays in view too, ring and all (B7-210):
+        // it can lie well off the thing the step points at.
+        if let Some(drop) = drop {
+            bounds = bounds.union(&drop);
+        }
         self.learn.jump = Some(Jump {
             page: spot.page,
             bounds,
@@ -1955,6 +2013,28 @@ impl NovoApp {
             until: Instant::now() + JUMP_SETTLES,
         });
         show_jump(view, &bounds);
+    }
+
+    /// The places on `page` where the step's demonstration drops a part, with room for the
+    /// ring drawn round each.
+    fn learn_drop_area(&self, page: PageId) -> Option<novo_canvas::Aabb> {
+        let step = self.learn.run.as_ref()?.step()?;
+        let project = self.backend.document()?.project();
+        let page = project.pages().find(|p| p.id == page)?;
+        let demo = novo_learn::demo::Demo::for_step(step);
+        demo.ops()
+            .iter()
+            .filter_map(|op| match op {
+                novo_learn::demo::DemoOp::Ghost(g)
+                    if g.ghost.page == page.name || g.ghost.page == page.title =>
+                {
+                    let at = novo_canvas::vec2(g.ghost.x as f32, g.ghost.y as f32);
+                    let room = novo_canvas::Vec2::splat(RING_ROOM_MM);
+                    Some(novo_canvas::Aabb::new(at - room, at + room))
+                }
+                _ => None,
+            })
+            .reduce(|a, b| a.union(&b))
     }
 
     /// The panes open a frame or more after the step: the jump was measured on a canvas as wide
@@ -2204,6 +2284,12 @@ impl NovoApp {
         }
         self.job_ok("learn.open");
         // An example builds on a worker in the real app: the lesson starts when it lands.
+        // The live view and PLC of the drawing being left stop now, so they do not run beside
+        // the build (walk B7-267: 50 s with them on, under 10 s without).
+        if self.example_job.is_some() {
+            self.wb.live = Default::default();
+            self.wb.plc = Default::default();
+        }
         if let Some(job) = self.example_job.as_mut() {
             job.lesson = Some((id.to_owned(), left));
             return;
@@ -2302,6 +2388,11 @@ impl NovoApp {
         self.cabinet.rails.open = false;
         self.cabinet.rails.selected = None;
         self.cabinet.routes = false;
+        // Nor do the live view and the PLC overview of the lesson before (B7-262).
+        if self.wb.live.on {
+            self.toggle_live();
+        }
+        self.wb.plc.overview = false;
         let resuming = std::mem::take(&mut self.learn.resuming);
         // Lessons were written against the drawing without the planning values the shipped
         // examples now carry, and a Calculations gate must start open: the learner supplies the
@@ -2344,7 +2435,10 @@ impl NovoApp {
         self.wb.macro_windows.browser.query.clear();
         self.learn.confirm_restart = false;
         self.learn.revealed = None;
-        self.learn.ticked_at = None;
+        #[cfg(test)]
+        {
+            self.learn.ticked_at = None;
+        }
         self.learn.record();
         self.settings.onboarding.dismissed = true;
         if let Some(left) = left {
@@ -2556,7 +2650,10 @@ impl NovoApp {
         self.learn.confirm_restart = false;
         self.learn.my_work = None;
         self.learn.revealed = None;
-        self.learn.ticked_at = None;
+        #[cfg(test)]
+        {
+            self.learn.ticked_at = None;
+        }
         self.learn.hints_for.clear();
         self.learn.hints_shown = 0;
         self.learn.point_asked = None;
@@ -2681,7 +2778,10 @@ impl NovoApp {
             Move::Skip => run.skip(),
         };
         if moved {
-            self.learn.ticked_at = None;
+            #[cfg(test)]
+            {
+                self.learn.ticked_at = None;
+            }
             if self
                 .learn
                 .run
@@ -2990,6 +3090,9 @@ pub(crate) enum Move {
     Skip,
 }
 
+/// Millimetres kept around a drop point for the ring drawn there.
+const RING_ROOM_MM: f32 = 8.0;
+
 /// How long after a step opens its jump follows the canvas when panes open around it.
 const JUMP_SETTLES: Duration = Duration::from_millis(1500);
 
@@ -3075,7 +3178,7 @@ fn pin_spot(project: &Project, pin: PinRef) -> Option<(PageId, (f64, f64))> {
 #[cfg(test)]
 mod capstone_tests;
 pub(in crate::app) mod files;
-mod focus;
+pub(super) mod focus;
 
 #[cfg(test)]
 mod button_report_tests;

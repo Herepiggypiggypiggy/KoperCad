@@ -102,6 +102,8 @@ impl NovoApp {
             commands.retain(|id| {
                 Action::from_id(id).is_some()
                     || *id == "view.cabinet_table"
+                    // F8 goes on from the plate: the first problem may be there.
+                    || matches!(*id, "check.next_problem" | "check.previous_problem")
                     || matches!(
                         *id,
                         "view.terminals_drawer" | "view.cables_drawer" | "view.devices_drawer"
@@ -615,6 +617,11 @@ impl NovoApp {
         }
         if let Some(page) = self.canvas.take_page_request() {
             self.show_page(page);
+        }
+        // Page Up and Page Down with the pointer on the drawing are read by the editor: a lesson
+        // step that waits for the command hears them too.
+        if let Some(command) = self.canvas.schematic().and_then(|v| v.take_page_key()) {
+            self.learn_command(command);
         }
         self.after_paste_click(self.wb.clip.shift_held);
         let asked = self.canvas.take_commands();

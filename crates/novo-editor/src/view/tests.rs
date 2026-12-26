@@ -611,10 +611,13 @@ fn new_page_then_page_up_and_down() {
     h.hover(100.0, 100.0);
     h.key(Key::PageUp);
     assert_eq!(h.view.take_page_request(), Some(first));
+    // The shell reports the key as its command, so a lesson step hears it.
+    assert_eq!(h.view.take_page_key(), Some("nav.previous_page"));
     h.page = first;
     h.frame(Vec::new());
     h.key(Key::PageUp);
     assert_eq!(h.view.take_page_request(), None);
+    assert_eq!(h.view.take_page_key(), None);
 }
 
 #[test]
@@ -876,6 +879,23 @@ fn a_press_just_off_a_pin_starts_a_wire_and_does_not_box_select() {
     // Within the pin target but outside the old, smaller one.
     let off = f64::from(PIN_RADIUS - 1.0) / f64::from(h.view.canvas.viewport.zoom);
     h.drag((a.x - off, a.y), (b.x, b.y));
+    assert_eq!(h.doc.project().wires().count(), 1);
+    assert!(h.view.canvas.selection.is_empty());
+}
+
+/// B7-01, B5-09: a press just off the pin, on no symbol, still starts the wire.
+#[test]
+fn a_press_on_bare_sheet_just_off_a_pin_starts_the_wire() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.click(140.0, 120.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let a = pin_at(&h.doc, Point::new(60.0, 60.0), "A2");
+    let b = pin_at(&h.doc, Point::new(140.0, 120.0), "A1");
+    let off = 13.0 / f64::from(h.view.canvas.viewport.zoom);
+    h.drag((a.x - off, a.y + off / 4.0), (b.x, b.y));
     assert_eq!(h.doc.project().wires().count(), 1);
     assert!(h.view.canvas.selection.is_empty());
 }

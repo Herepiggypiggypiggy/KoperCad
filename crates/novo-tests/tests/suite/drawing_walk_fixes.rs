@@ -425,3 +425,33 @@ fn a_cable_tag_keeps_clear_of_the_wire_numbers_beside_it() {
         }
     }
 }
+
+/// PW-C-003: the cable tag ran into the terminal name at the end of its wire.
+#[test]
+fn a_cable_tag_stops_short_of_the_terminal_name_at_the_wire_end() {
+    let mut doc = Document::new(Project::new("t"));
+    novo_examples::gallery::build_example(&mut doc).unwrap();
+    let project = doc.project();
+    let library = Library::builtin().unwrap();
+    let style = ModelStyle::default();
+    let art = LibraryArt::new(&library, style.symbol);
+    let page = project.pages().next().expect("main page").id;
+    let scene = PageScene::new(project, page, &art);
+    let labels: Vec<_> = scene
+        .scene()
+        .iter()
+        .flat_map(|(_, item)| item.labels.iter().map(|l| (l.text.clone(), l.bounds())))
+        .collect();
+    let (_, tag) = labels
+        .iter()
+        .find(|(t, _)| t == "=A1-W0")
+        .expect("cable tag");
+    for (name, b) in labels.iter().filter(|(t, _)| t == "L1") {
+        let level = tag.min.x < b.max.x && b.min.x < tag.max.x;
+        let gap = (b.min.y - tag.max.y).max(tag.min.y - b.max.y);
+        assert!(
+            !level || gap > 1.5,
+            "{name} {b:?} is {gap} mm from the tag {tag:?}"
+        );
+    }
+}

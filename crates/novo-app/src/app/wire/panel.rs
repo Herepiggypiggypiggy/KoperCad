@@ -342,6 +342,7 @@ fn termination_row(
         }
         fields.mark(ui, id);
     });
+    fields.why(ui, id);
 }
 
 /// Whether leaving a field commits: only when its text really changed, so
@@ -387,6 +388,7 @@ fn text_row(
         }
         fields.mark(ui, id);
     });
+    fields.why(ui, id);
 }
 
 impl NovoApp {

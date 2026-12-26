@@ -682,7 +682,7 @@ impl NovoApp {
         if workspace != super::workspace::Workspace::Cabinet {
             return false;
         }
-        if self.cabinet.location.as_ref() != Some(&s.tag) {
+        if self.cabinet.location != Some(novo_layout::model::panel_of(&s.tag)) {
             return false;
         }
         let plate = novo_layout::surfaces::MAIN_PLATE;
@@ -707,7 +707,7 @@ impl NovoApp {
             d.project()
                 .structures()
                 .find(|s| s.id == structure)
-                .map(|s| s.tag.clone())
+                .map(|s| novo_layout::model::panel_of(&s.tag))
         }) else {
             return;
         };
@@ -1616,14 +1616,16 @@ impl NovoApp {
                 ..
             } => {
                 let (pages, devices, _) = tree::level_usage(project, Aspect::Location, location);
-                let plate = project
-                    .structure_by_tag(&DeviceTag {
+                let plate = novo_layout::model::panel_structure(
+                    project,
+                    &DeviceTag {
                         location: location.clone(),
                         ..Default::default()
-                    })
-                    .and_then(|s| s.plate)
-                    .map(|p| format!(" · plate {} x {} mm", p.width, p.height))
-                    .unwrap_or_default();
+                    },
+                )
+                .and_then(|s| s.plate)
+                .map(|p| format!(" · plate {} x {} mm", p.width, p.height))
+                .unwrap_or_default();
                 Some(format!(
                     "{} · {pages} pages, {devices} devices{plate}",
                     if *enclosure { "Cabinet" } else { "Location" }
@@ -2806,10 +2808,13 @@ impl NovoApp {
                 has_plate: false,
             }),
             Key::Cabinet(levels) => {
-                let s = project.structure_by_tag(&DeviceTag {
-                    location: levels.clone(),
-                    ..Default::default()
-                });
+                let s = novo_layout::model::panel_structure(
+                    project,
+                    &DeviceTag {
+                        location: levels.clone(),
+                        ..Default::default()
+                    },
+                );
                 Some(PropsForm::Level {
                     aspect: Aspect::Location,
                     name: level_text(&levels),
@@ -3064,13 +3069,14 @@ impl NovoApp {
             let page = self.edit("New cabinet", |tx| {
                 let page = tree::add_cabinet(tx, &spec)?;
                 if let Some(enclosure) = &enclosure_name
-                    && let Some(id) = tx
-                        .project()
-                        .structure_by_tag(&DeviceTag {
+                    && let Some(id) = novo_layout::model::panel_structure(
+                        tx.project(),
+                        &DeviceTag {
                             location: vec![spec.name.clone()],
                             ..Default::default()
-                        })
-                        .map(|s| s.id)
+                        },
+                    )
+                    .map(|s| s.id)
                 {
                     tx.execute(Command::SetProperty {
                         target: AnyId::Structure(id),
@@ -3079,13 +3085,14 @@ impl NovoApp {
                     })?;
                 }
                 if let Some(choice) = &choice
-                    && let Some(id) = tx
-                        .project()
-                        .structure_by_tag(&DeviceTag {
+                    && let Some(id) = novo_layout::model::panel_structure(
+                        tx.project(),
+                        &DeviceTag {
                             location: vec![spec.name.clone()],
                             ..Default::default()
-                        })
-                        .map(|s| s.id)
+                        },
+                    )
+                    .map(|s| s.id)
                 {
                     let mut props = novo_core::Properties::new();
                     choice.spec.write(&mut props);
@@ -3400,7 +3407,9 @@ impl NovoApp {
                             location: location.clone(),
                             ..Default::default()
                         };
-                        let id = match tx.project().structure_by_tag(&tag).map(|s| s.id) {
+                        let id = match novo_layout::model::panel_structure(tx.project(), &tag)
+                            .map(|s| s.id)
+                        {
                             Some(id) => id,
                             None => tx.add_structure(tag, "", true)?,
                         };

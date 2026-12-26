@@ -262,6 +262,21 @@ impl DefectsLive {
         !self.set.is_empty()
     }
 
+    /// With nothing injected the live plant is the healthy one: the comparison plant
+    /// takes over which coils are on and since when.
+    pub(super) fn follow(&mut self, energized: &BTreeSet<SymbolId>, clock: &Clock) {
+        if self.set.is_empty() {
+            self.shadow_held = energized.clone();
+            self.shadow_clock = clock.clone();
+        }
+    }
+
+    /// The live plant starts from rest, so the comparison plant does too.
+    pub(super) fn forget_healthy(&mut self) {
+        self.shadow_held.clear();
+        self.shadow_clock = Clock::new();
+    }
+
     /// Time passes for the healthy comparison plant (timer contacts count in both).
     pub(super) fn advance(&mut self, dt: f64) {
         self.shadow_clock.advance(dt);
@@ -270,8 +285,8 @@ impl DefectsLive {
     fn bump(&mut self) {
         self.generation += 1;
         self.prepared = None;
-        self.shadow_clock = Clock::new();
-        self.shadow_held.clear();
+        // The healthy comparison plant keeps what it holds: a start button pressed
+        // before the fault was injected stays sealed in there.
         self.differences.clear();
     }
 
@@ -1248,7 +1263,12 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
             }
         }
         if let Some(m) = &d.missed {
-            ui.add(egui::Label::new(missed_line(m)).wrap());
+            let answer = ui.add(egui::Label::new(missed_line(m)).wrap());
+            // The answer to a press is scrolled into view, or the press seems to do
+            // nothing when the card is short (PC2-49).
+            if repair_device.clicked() {
+                ui.scroll_to_rect(answer.rect, Some(egui::Align::BOTTOM));
+            }
         }
     }
     // One line for the hidden ones, with the count: identical rows said nothing (RW-40).

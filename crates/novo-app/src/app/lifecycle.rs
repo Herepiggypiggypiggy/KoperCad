@@ -467,6 +467,13 @@ impl NovoApp {
         // A failed job belongs to the project it failed in: Retry must not run
         // for another one.
         self.forget_jobs();
+        // So does a warning or an error: it is about the work it was raised on (B7-18). What
+        // opening the new one has to say comes after this.
+        for m in &mut self.messages {
+            if m.level != Level::Info && m.action.is_none() {
+                m.dismissed = true;
+            }
+        }
         crate::app::safety::forget_open_rows();
         self.reset_motor_curves();
         self.raise_keymap_flag();
@@ -552,6 +559,9 @@ impl NovoApp {
         self.standards_open = false;
         self.emc = emc::EmcState::default();
         self.cabinet.result = None;
+        // Another project's plate is fitted afresh, also one of the same panel name: the
+        // view panned on the last one would put it half off the screen.
+        self.cabinet.forget_fit();
         // Ticked devices are ids of the old project: a new one starts with none.
         self.wb.devices_checked.clear();
         // Opening a file shows it as it was saved: pages the file lacks are
