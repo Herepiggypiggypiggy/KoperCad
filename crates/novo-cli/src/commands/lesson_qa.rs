@@ -703,7 +703,7 @@ mod tests {
     }
 
     /// Every checked-in generated walk is what the generator writes today: change a lesson and the
-    /// walk is stale until `kopercad-cli lesson qa <id> --number <n>` is run again.
+    /// walk is stale until `scripts/walks.sh` is run.
     #[test]
     fn the_generated_walks_in_the_repository_are_current() {
         use novo_learn::catalog::{self, Catalog};
@@ -711,6 +711,7 @@ mod tests {
         let (files, _) = catalog::read_dir(&root.join("assets/lessons")).expect("lessons");
         let cat = Catalog::from_files(&files);
         let mut seen = 0;
+        let mut stale = Vec::new();
         for e in std::fs::read_dir(root.join("qa/scenarios"))
             .expect("scenarios")
             .flatten()
@@ -731,12 +732,17 @@ mod tests {
                 .get(&id)
                 .unwrap_or_else(|| panic!("{name}: no lesson {id}"));
             let want = walk(&lesson.lesson, Library::shared(novo_symbols::Pack::Iec)).text;
-            assert_eq!(
-                text, want,
-                "{name} is stale: run `kopercad-cli lesson qa {id} --number <n>`"
-            );
+            if text != want {
+                stale.push(name);
+            }
             seen += 1;
         }
+        stale.sort();
+        assert!(
+            stale.is_empty(),
+            "stale generated walks, run `scripts/walks.sh`:\n{}",
+            stale.join("\n")
+        );
         assert!(
             seen >= 5,
             "expected the five start-track walks, found {seen}"
