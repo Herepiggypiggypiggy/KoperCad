@@ -1,0 +1,86 @@
+@title Lesson walk by real input: Hazardous areas: zone and marking on the devices (alu-318-device-zone)
+@area Learn
+# Started from `kopercad-cli lesson qa alu-318-device-zone`, then hand-finished: the three Inspector entries are typed by hand (AL-22).
+click_text "Learn…"
+wait 15
+click_text "All lessons"
+wait 10
+click_text "Show draft lessons"
+wait 4
+click_text "" TextInput
+text "Hazardous areas: zone and marking on the devices"
+wait 8
+click_text Start #2
+wait 40
+note step 1 where
+expect "Zones belong to places"
+shot 01-where-card
+wait 12
+shot 01-where-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 select-motor
+expect "Select pump motor -M1"
+shot 02-select-motor-card
+click_device -M1
+wait 6
+wait 12
+shot 02-select-motor-after
+check_layout
+note step 3 zone-m1
+expect "Put -M1 in zone 1"
+shot 03-zone-m1-card
+click_anchor inspector.zone
+wait 4
+text 1
+key Enter
+wait 25
+shot 03-zone-m1-after
+check_layout
+note step 4 zone-b2
+expect "Do the same for the float switch -B2"
+shot 04-zone-b2-card
+key PageDown
+wait 8
+click_device -B2
+wait 8
+click_anchor inspector.zone
+wait 4
+text 1
+key Enter
+wait 25
+shot 04-zone-b2-after
+check_layout
+note step 5 marking-warning
+expect "The program asks for the marking"
+shot 05-marking-warning-card
+wait 12
+shot 05-marking-warning-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 marking-text
+expect "Type the marking of -M1"
+shot 06-marking-text-card
+key PageUp
+wait 8
+click_device -M1
+wait 8
+click_anchor inspector.ex_marking
+wait 4
+text II 2G Ex eb IIC T3
+key Enter
+wait 25
+shot 06-marking-text-after
+check_layout
+note step 7 done
+expect "What you can do now"
+shot 07-done-card
+wait 12
+shot 07-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

@@ -83,6 +83,16 @@ options_nl = ["Nog steeds gehaald: de onderdelen en hun gegevens veranderden nie
 answer = 1
 why = "The parts and so the achieved level stay the same, but the required level comes from severity, exposure and avoidance. More exposure asks for one level more."
 why_nl = "De onderdelen en dus het bereikte niveau blijven gelijk, maar het vereiste niveau komt uit ernst, blootstelling en vermijdbaarheid. Meer blootstelling vraagt een niveau meer."
+wrong = [
+  "The achieved level stays, but the required level also depends on how often people are exposed.",
+  "",
+  "A longer stay is more exposure, which raises the demand, never lowers it.",
+]
+wrong_nl = [
+  "Het bereikte niveau blijft, maar het vereiste niveau hangt ook af van hoe vaak mensen blootgesteld zijn.",
+  "",
+  "Langer verblijven is meer blootstelling; dat verhoogt de eis en verlaagt hem nooit.",
+]
 
 [[step]]
 id = "f2"

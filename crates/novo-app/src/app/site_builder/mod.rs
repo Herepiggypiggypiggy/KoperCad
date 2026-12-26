@@ -343,6 +343,7 @@ impl NovoApp {
                 Some("Fix the errors first: the site cannot be generated with them".into());
             return;
         }
+        logic::fill_answers(&mut win.site, &win.palette);
         if !self.store_site(&win.site) {
             return;
         }
@@ -491,6 +492,8 @@ impl NovoApp {
                 }
             };
         }
+        // The empty page a new project starts with would print as an empty sheet.
+        let blank = lone_blank_page(&project);
         let mut generator = logic::PageGen {
             pages,
             projects,
@@ -501,6 +504,12 @@ impl NovoApp {
         };
         match store::apply(doc, "Generate site", &plan, &want, &accept, &mut generator) {
             Ok(r) => {
+                if let Some(page) = blank
+                    && let Some(doc) = self.backend.document_mut()
+                    && let Err(why) = doc.transact("Remove the empty page", |tx| tx.remove(page))
+                {
+                    self.message(Level::Warning, why.to_string());
+                }
                 let changes = novo_core::ChangeSet::default();
                 self.changed_outside_canvas(&changes);
                 win.preview = None;
@@ -517,6 +526,15 @@ impl NovoApp {
             Err(e) => win.notice = Some(e.to_string()),
         }
     }
+}
+
+/// The page of a project that holds one page with nothing drawn on it.
+fn lone_blank_page(project: &novo_core::Project) -> Option<novo_core::PageId> {
+    let mut pages = project.pages();
+    let (first, None) = (pages.next()?, pages.next()) else {
+        return None;
+    };
+    (project.page_contents(first.id) == Default::default()).then_some(first.id)
 }
 
 #[cfg(test)]

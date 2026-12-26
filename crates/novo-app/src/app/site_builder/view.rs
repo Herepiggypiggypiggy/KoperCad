@@ -303,6 +303,22 @@ fn preview_banner(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
                 for c in &pre.conflicts {
                     ui.colored_label(p.warning, c);
                 }
+                let undrawn: Vec<&str> = win
+                    .site
+                    .instances
+                    .values()
+                    .filter(|i| logic::generator_note(i).is_some())
+                    .map(|i| i.name.as_str())
+                    .collect();
+                if !undrawn.is_empty() {
+                    ui.colored_label(
+                        p.warning,
+                        format!(
+                            "No schematics yet, only a summary page, for: {}.",
+                            undrawn.join(", ")
+                        ),
+                    );
+                }
                 ui.horizontal(|ui| {
                     let blocked = win.errors() > 0;
                     if win.working > 0 {
@@ -969,16 +985,11 @@ fn instance_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model
         .collect();
     let mut area = inst.area;
     let info = format!(
-        "{}  {}\n{} x {} mm  {}",
+        "{}  {} x {} mm\n{}",
         inst.tag_prefix,
-        inst.snapshot.module_id,
         inst.snapshot.width_mm,
         inst.snapshot.depth_mm,
-        if inst.snapshot.stub {
-            "core stand-in (placeholder)".to_string()
-        } else {
-            format!("{} {}", inst.snapshot.kit_id, inst.snapshot.kit_version)
-        }
+        logic::source_of(inst)
     );
     ui.colored_label(p.text_secondary, info);
     if let Some(note) = logic::generator_note(inst) {

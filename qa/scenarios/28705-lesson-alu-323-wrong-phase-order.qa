@@ -1,5 +1,6 @@
 @title Lesson walk by real input: The motor that turns the wrong way (alu-323-wrong-phase-order)
 @area Learn
+@auto_next
 # Started from `kopercad-cli lesson qa alu-323-wrong-phase-order`. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it. Hand-finished (real presses, repairs, waits); not regenerated.
 key ctrl+k
 wait 4
@@ -103,6 +104,9 @@ click_text "Defects and walk-throughs"
 wait 30
 click_text "Live potentials"
 wait 30
+# Under the lesson card Measure can be below the fold of the Live card: scroll the card first.
+scroll 1150 600 -400 line
+wait 10
 click_text "Measure" Button
 wait 14
 shot 08-meter-card
@@ -111,7 +115,7 @@ wait 14
 shot 08-meter-after
 check_layout
 expect "anticlockwise (reverse)"
-key Escape
+# No Escape here: it would switch the live view off, and the repair step needs it.
 wait 4
 try click_text "Next"
 wait 24
@@ -126,6 +130,9 @@ hold_device -S3
 wait 10
 scroll_text "Inject a defect" -600
 wait 20
+# At 1366x768 that goes past the Repair button: come back up a little.
+try scroll_text "Different from a healthy plant" 220
+wait 12
 shot 09-repair-scrolled
 wait 10
 click_anchor defects.repair
