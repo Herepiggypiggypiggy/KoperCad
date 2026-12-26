@@ -502,6 +502,9 @@ impl NovoApp {
         self.page_form_dialog(&ctx);
         self.sheet_import_dialog(&ctx);
         self.outline_dialogs(&ctx);
+        for id in std::mem::take(&mut self.cabinet.heat.ran) {
+            self.learn_command(id);
+        }
         let asked = std::mem::take(&mut self.cabinet.heat.app_commands);
         self.wb.queued.extend(asked);
         for id in std::mem::take(&mut self.wb.queued) {

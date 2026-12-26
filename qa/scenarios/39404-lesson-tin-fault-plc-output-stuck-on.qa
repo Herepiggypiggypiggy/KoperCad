@@ -15,13 +15,14 @@ wait 6
 wait 12
 shot 01-live-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 report
 expect "The report"
 shot 02-report-card
 wait 12
 shot 02-report-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 3 look
@@ -77,6 +78,8 @@ wait 10
 wait 12
 shot 06-repair-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 rest
 expect "Check the outputs at rest"
 shot 07-rest-card
@@ -85,7 +88,6 @@ wait 8
 wait 12
 shot 07-rest-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 8 on
@@ -96,6 +98,8 @@ wait 8
 wait 12
 shot 08-on-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 off
 expect "Prove it switches off"
 shot 09-off-card
@@ -104,13 +108,14 @@ wait 8
 wait 12
 shot 09-off-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 done
 expect "Write the fault report"
 shot 10-done-card
 wait 12
 shot 10-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

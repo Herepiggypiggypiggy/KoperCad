@@ -13,7 +13,11 @@ wait 8
 key Enter
 wait 40
 expect "Pump station"
-click_text "Control: reset and start"
+key PageDown
+key PageDown
+key PageDown
+key PageDown
+key PageDown
 wait 20
 shot pump-reset-and-start
 check_blank pump-reset-and-start
@@ -26,7 +30,10 @@ key Enter
 wait 40
 try click_text Discard
 wait 20
-click_text "Control: start button release"
+key PageDown
+key PageDown
+key PageDown
+key PageDown
 wait 20
 shot door-start-release
 check_blank door-start-release
