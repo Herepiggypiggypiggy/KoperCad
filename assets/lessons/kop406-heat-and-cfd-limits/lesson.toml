@@ -61,6 +61,16 @@ options_nl = [
 answer = 1
 why = "The device film reads the air 30 mm from the surface, so the rise of the housing no longer grows with the grid. A result that does not move when you refine the grid is a good sign, but it says the answer is stable, not that it is right: both engines are unchecked against a measurement."
 why_nl = "De film van het apparaat leest de lucht 30 mm van het oppervlak, dus de stijging van de behuizing groeit niet meer met het raster. Een resultaat dat niet beweegt als je het raster verfijnt is een goed teken, maar zegt dat het antwoord stabiel is, niet dat het klopt: beide engines zijn niet aan een meting getoetst."
+wrong = [
+  "The rise stops growing: the film reads the air 30 mm from the surface.",
+  "",
+  "It does not come down to the 2D value, and no grid can show either engine is right.",
+]
+wrong_nl = [
+  "De stijging groeit niet meer: de film leest de lucht op 30 mm van het oppervlak.",
+  "",
+  "Ze zakt niet naar de 2D-waarde, en geen rooster kan tonen dat een van beide gelijk heeft.",
+]
 
 [[step]]
 id = "air"
@@ -91,6 +101,16 @@ options_nl = [
 answer = 0
 why = "In the 3D result warm air collects at the top, so the volume mean is lower than the 2D engine's single air temperature. Neither is the truth. When two honest models differ, report the range, not the number you like."
 why_nl = "In het 3D-resultaat verzamelt warme lucht zich bovenin, dus het volumegemiddelde ligt lager dan de ene luchttemperatuur van de 2D-engine. Geen van beide is de waarheid. Als twee eerlijke modellen verschillen, meld dan het bereik, niet het getal dat je het liefst ziet."
+wrong = [
+  "",
+  "The two engines model the air differently: one temperature against a field with stratification.",
+  "Warm air does not get trapped like that here; it gathers at the top and the mean is lower.",
+]
+wrong_nl = [
+  "",
+  "De twee rekenkernen modelleren de lucht verschillend: één temperatuur tegenover een veld met gelaagdheid.",
+  "Warme lucht blijft hier niet zo gevangen; ze verzamelt zich bovenin en het gemiddelde is lager.",
+]
 
 [[step]]
 id = "inputs"
@@ -121,6 +141,16 @@ options_nl = [
 answer = 2
 why = "The solver turns the losses you give it into temperatures. A wrong loss is a wrong temperature however fine the grid is. Check the loss of the hottest devices against the maker's data before you trust the picture."
 why_nl = "De solver zet de verliezen die je invoert om in temperaturen. Een verkeerd verlies is een verkeerde temperatuur, hoe fijn het raster ook is. Controleer het verlies van de heetste apparaten aan de gegevens van de fabrikant voordat je het beeld vertrouwt."
+wrong = [
+  "A grid that is coarse in one corner blurs a detail; it does not change how much heat there is.",
+  "A colour scale only changes how the picture looks, not the temperatures.",
+  "",
+]
+wrong_nl = [
+  "Een grof rooster in een hoek maakt een detail vaag; het verandert niet hoeveel warmte er is.",
+  "Een kleurschaal verandert alleen hoe het beeld eruitziet, niet de temperaturen.",
+  "",
+]
 
 [[step]]
 id = "cabinet"
@@ -183,6 +213,16 @@ options_nl = [
 answer = 1
 why = "A value with no setting is today's default for the enclosure, marked assumed. Typing it changes the word to typed by you, and you can mark it measured when you measured it on the real enclosure. Each word tells a reader how far to trust the input behind the number."
 why_nl = "Een waarde zonder instelling is de standaardwaarde van nu voor de kast, gemarkeerd als assumed. Typen verandert het woord in typed by you en je kunt het measured noemen als je het aan de echte kast mat. Elk woord vertelt de lezer hoe ver hij de invoer achter het getal kan vertrouwen."
+wrong = [
+  "Nothing was measured: the program marks a value measured only when you say so.",
+  "",
+  "No maker's catalogue is read for this value; it is the default of the enclosure.",
+]
+wrong_nl = [
+  "Er is niets gemeten: het programma noemt een waarde alleen gemeten als jij dat zegt.",
+  "",
+  "Voor deze waarde wordt geen fabrikantcatalogus gelezen; het is de standaardwaarde van de kast.",
+]
 
 [[step]]
 id = "done"
