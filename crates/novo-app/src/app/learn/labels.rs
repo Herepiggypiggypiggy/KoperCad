@@ -45,6 +45,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("cabinet.plate_width", "Plate width"),
     ("cabinet.problems", "Problems"),
     ("cabinet.rails", "Rails"),
+    ("cabinet.rails.row", "Rail or duct row"),
     ("cabinet.routes", "Route all"),
     ("cabinet.routes_panel", "Routes panel"),
     ("cabinet.rules", "Rules"),

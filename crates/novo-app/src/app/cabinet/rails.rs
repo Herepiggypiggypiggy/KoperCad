@@ -771,10 +771,15 @@ pub(in crate::app) fn show_window(
                                     piece_name(project, structure, id),
                                     if r.vertical { " |" } else { "" }
                                 );
-                                if ui
-                                    .selectable_label(state.selected == Some(id), label)
-                                    .clicked()
-                                {
+                                let row = ui.selectable_label(state.selected == Some(id), label);
+                                crate::app::cabinet::bar::note_rect_in(
+                                    ui,
+                                    "cabinet.rails.row",
+                                    "Rail or duct row",
+                                    row.rect,
+                                    row.clicked(),
+                                );
+                                if row.clicked() {
                                     state.selected = (state.selected != Some(id)).then_some(id);
                                 }
                                 let mut edit = RailEdit {

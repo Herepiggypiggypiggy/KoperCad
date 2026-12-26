@@ -163,6 +163,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "cabinet.plate_width",
     "cabinet.problems",
     "cabinet.rails",
+    "cabinet.rails.row",
     "cabinet.routes",
     "cabinet.routes_panel",
     "cabinet.rules",
