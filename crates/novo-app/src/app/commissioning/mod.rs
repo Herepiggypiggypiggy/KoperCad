@@ -156,12 +156,12 @@ pub(crate) struct CommissioningMode {
 }
 
 impl CommissioningMode {
-    fn new(store: CommissioningStore) -> Self {
+    fn new(store: CommissioningStore, who: String) -> Self {
         CommissioningMode {
             store,
             // Empty until the person types it: the login name of the machine is not theirs to
             // put into an exported test sheet.
-            who: String::new(),
+            who,
             tab: Tab::Checks,
             selected: None,
             value: String::new(),
