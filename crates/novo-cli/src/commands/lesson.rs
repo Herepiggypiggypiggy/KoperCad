@@ -488,7 +488,9 @@ fn quality(
     };
     let mut bad = 0;
     for f in &found {
-        let new = !allowed.contains(&novo_learn::quality::key(f));
+        // A warning is printed and never fails the check.
+        let new = f.severity == novo_learn::Severity::Error
+            && !allowed.contains(&novo_learn::quality::key(f));
         bad += usize::from(new);
         writeln!(out, "{}{f}", if new { "" } else { "(allowed) " }).map_err(write_error)?;
     }

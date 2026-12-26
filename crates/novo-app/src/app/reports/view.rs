@@ -1118,6 +1118,9 @@ impl NovoApp {
             Ok(()) => {
                 self.job_ok("export.report");
                 self.message_file(format!("Exported {}", path.display()), path);
+                if format == ReportFormat::Csv && outputs.iter().any(|o| o.report == "labels") {
+                    self.learn_signal("labels_exported_csv");
+                }
                 self.wb.exports.last = Some(path.to_owned());
                 Some(path.to_owned())
             }
