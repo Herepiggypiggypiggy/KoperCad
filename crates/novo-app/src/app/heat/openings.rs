@@ -582,10 +582,14 @@ pub(in crate::app) fn solved_m3h(snap: &CfdSnapshot, f: &Footprint) -> Option<f6
         .map(|o| {
             let a = ov(f.lo[t0] * 1e-3, f.hi[t0] * 1e-3, o.lo[0], o.hi[0]);
             let b = ov(f.lo[t1] * 1e-3, f.hi[t1] * 1e-3, o.lo[1], o.hi[1]);
-            (a * b, o.m3h)
+            // The share of the patch that the opening covers comes first, then the overlap:
+            // a leak patch spans the whole wall, so it overlaps a fan as much as the fan's own
+            // patch does, but it is mostly not under it (PC2-251: the fan read 0 m3/h).
+            let patch = ((o.hi[0] - o.lo[0]) * (o.hi[1] - o.lo[1])).max(1e-12);
+            ((a * b / patch, a * b), o.m3h)
         })
-        .filter(|(area, _)| *area > 0.0)
-        .max_by(|x, y| x.0.total_cmp(&y.0))
+        .filter(|(key, _)| key.1 > 0.0)
+        .max_by(|x, y| x.0.0.total_cmp(&y.0.0).then(x.0.1.total_cmp(&y.0.1)))
         .map(|(_, q)| q)
 }
 
@@ -998,6 +1002,35 @@ mod tests {
         let q = measured_m3h(&snap, &grille()).unwrap();
         assert!((q - 90.0).abs() < 1e-9, "{q}");
         assert!(snap.opening_imbalance_m3h().abs() < 1e-9);
+    }
+
+    /// PC2-251: a door seal's leak patch spans the whole wall and covers the fan as much as the
+    /// fan's own patch does. The fan reads its own flow, not the leak's.
+    #[test]
+    fn a_wall_sized_leak_patch_does_not_take_the_fans_reading() {
+        use novo_cfd::OpeningFlow;
+        let mut snap = crate::app::heat::three_d_tests::snapshot();
+        // The fan patch is the same as the grille footprint; the leak patch spans the wall and
+        // is listed after it (the order that used to win a tie).
+        snap.opening_flows = vec![
+            OpeningFlow {
+                face: 0,
+                lo: [0.02, 0.01],
+                hi: [0.06, 0.05],
+                m3h: 208.0,
+            },
+            OpeningFlow {
+                face: 0,
+                lo: [0.0, 0.0],
+                hi: [0.08, 0.06],
+                m3h: 1.0,
+            },
+        ];
+        let q = measured_m3h(&snap, &grille()).unwrap();
+        assert!(
+            (q - 208.0).abs() < 1e-9,
+            "the fan reads {q} m3/h, not the leak's"
+        );
     }
 
     #[test]
