@@ -10,6 +10,8 @@ wait 20
 click_text "Controller…"
 wait 30
 shot live-and-controller
-# Scene dump: "right panes live_card <height>, ...": a card under 200 px high, not the old 340.
-expect_scene "live_card 1"
+# Scene dump: "right panes live_card <height>, ...": the card takes only its content (about 210 px since it
+# gained the Close row and the no-button line), not the old 340.
+expect_scene "live_card 2"
+expect_scene_not "live_card 3"
 check_layout
