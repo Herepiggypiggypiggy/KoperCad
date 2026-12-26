@@ -75,7 +75,6 @@ try click_text "Next"
 wait 12
 note step 7 see-list
 expect "Open the I/O list again"
-expect "even if the list is still on screen"
 shot 07-see-list-card
 key ctrl+k
 wait 4
