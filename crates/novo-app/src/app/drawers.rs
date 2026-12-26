@@ -322,6 +322,9 @@ impl NovoApp {
                         );
                     }
                 }
+                // The panel keeps the size its content took: fill it, or a short tab
+                // shrinks the drawer to its minimum and a drag of its edge snaps back.
+                ui.set_min_height(ui.available_height());
             });
         let shown = panel.response.rect.height();
         match &mut self.wb.drawer_sizing {

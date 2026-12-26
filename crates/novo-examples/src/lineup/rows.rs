@@ -540,7 +540,7 @@ give some of its rows another section"
         }
         if demand > 320.0 {
             return Err(LineupError(format!(
-                "the demand of about {demand:.0} A is above the planning 400 A incoming switch"
+                "the demand of about {demand:.0} A is above the 320 A this planning model puts on its 400 A incoming switch (80 %): lower the diversity or the number of feeders, or split the plant over two lineups"
             )));
         }
         notes.push(format!(
