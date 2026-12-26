@@ -144,7 +144,7 @@ text_nl = """
 how = ["Pick the device."]
 how_nl = ["Kies het apparaat."]
 pause = true
-expect = { predicted = true }
+expect = { predicted_right = true }
 solve = [ { choose = 1 } ]
 [step.predict]
 options = ["The stop button -S0", "The breaker -F3", "The coil of -K1"]

@@ -259,6 +259,14 @@ fn designed_off(project: &Project, symbol: &SymbolInstance) -> bool {
     }
 }
 
+/// A group of a distribution block that hands one feed on to several pins. A switch drawn in a
+/// box joins two pins per contact, so a group of three or more has nothing in it that can open.
+fn feed_group(symbol: &SymbolInstance, group: &[u16]) -> bool {
+    let path = &symbol.symbol.0;
+    (path.contains("/modules/module_box") || path.contains("/modules/junction_col"))
+        && group.len() > 2
+}
+
 /// The poles of a plant at rest: normally closed contacts and
 /// pushbuttons closed, a changeover on its first path, fuses, breakers and
 /// disconnectors on unless their device's `state` property says it is off.
@@ -276,6 +284,11 @@ pub fn rest_state(project: &Project) -> PoleState {
             Some((Rest::Closed, _)) => poles.set_all(project, symbol.id, true),
             Some((Rest::Changeover, _)) => poles.set(symbol.id, 0, true),
             _ => {}
+        }
+        for (g, group) in symbol.pass_through.iter().enumerate() {
+            if feed_group(symbol, group) {
+                poles.set(symbol.id, g, true);
+            }
         }
     }
     let followers = handle_followers(project);
