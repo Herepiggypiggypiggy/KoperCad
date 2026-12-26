@@ -1,0 +1,40 @@
+@title Controller add-on: the radio panel says it does not drive the drawing
+@area Add-ons
+@sizes 1366x768 1920x1080
+# Lane C3. Needs the built package: run scripts/build-controllers-addon.sh first (it writes
+# target/addons/controllers-0.2.0.kcaddon). The engine is novo-controller built to WebAssembly.
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text add-ons
+wait 8
+key Enter
+wait 10
+answer_dialog target/addons/controllers-0.2.0.kcaddon
+click_text "Install from file..."
+wait 10
+expect "I trust this file"
+expect "runs in a sandbox"
+shot install-prompt
+check_layout
+click_text "I trust this file"
+wait 4
+click_text "Install" Button
+wait 12
+expect "Controllers"
+shot installed
+check_layout
+key Escape
+wait 4
+key ctrl+k
+wait 6
+text radio panel
+wait 8
+key Enter
+wait 10
+expect "Radio, 3 motions, 2-step"
+expect "Generic stand-in"
+expect "does not drive your drawing"
+shot panel-idle
+check_layout

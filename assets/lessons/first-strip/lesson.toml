@@ -49,10 +49,10 @@ text_nl = """
 KoperCAD toont elke klem van de strook in een tabel onder het blad: wat op elke klem aansluit en in welke kabel hij gaat.
 """
 how = [
-  "Press {key:view.terminals_drawer}, or click the Terminals tab at the bottom of the window.",
+  "Click the drawing once, then press {key:view.terminals_drawer}. Or click the Terminals icon in the bar at the bottom; point at an icon to see its name.",
 ]
 how_nl = [
-  "Druk op {key:view.terminals_drawer}, of klik onderin op het tabblad Terminals.",
+  "Klik eerst op de tekening en druk op {key:view.terminals_drawer}. Of klik op het icoon Terminals in de balk onderin; wijs een icoon aan om de naam te zien.",
 ]
 expect = { command = "view.terminals_drawer" }
 solve = [ { command = "view.terminals_drawer" } ]
@@ -62,21 +62,24 @@ id = "read"
 title = "Read the strip"
 title_nl = "Lees de strook"
 text = """
-Each row is a terminal. Find terminal 1: the column Internal says which device in the cabinet it connects to, and External says which one in the field.
+The motor lands on strip -X1; External is the field side.
 """
 text_nl = """
-Elke rij is een klem. Zoek klem 1: de kolom Internal zegt met welk apparaat in de kast hij verbonden is en External met welk apparaat in het veld.
+De motor komt aan op strook -X1; External is de veldzijde.
 """
-how = [
-  "Find the row for terminal 1 in the table.",
-  "Press {ui:build_order.next} when you can say where it goes inside and outside.",
-]
-how_nl = [
-  "Zoek de rij van klem 1 in de tabel.",
-  "Druk op {ui:build_order.next} als je kunt zeggen waar hij binnen en buiten heen gaat.",
-]
+how = ["Choose **=A1+CAB-X1** in the box at the top left of the drawer.", "Read row 1 and pick where it goes in the field."]
+how_nl = ["Kies **=A1+CAB-X1** in het vak linksboven in de lade.", "Lees regel 1 en kies waar hij in het veld heen gaat."]
+expect = { predicted = true }
 pause = true
-manual = "A reading step: the learner reads the terminals table by eye; nothing persists to check."
+solve = [ { choose = 1 } ]
+hints = ["The column External is the one that leaves the cabinet."]
+hints_nl = ["De kolom External is de kant die de kast verlaat."]
+[step.predict]
+options = ["Relay -F2, pin 2", "Motor -M1, pin U1", "Supply terminal L1"]
+options_nl = ["Relais -F2, pen 2", "Motor -M1, pen U1", "Voeding L1"]
+answer = 1
+why = "External says M1:U1, the motor. -F2 pin 2 is the inside."
+why_nl = "External zegt M1:U1, de motor. -F2 pen 2 is de binnenkant."
 
 [[step]]
 id = "done"

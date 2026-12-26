@@ -1,0 +1,8 @@
+# A learning path: a reading order across the tracks. Its lessons name it in their own
+# lesson.toml (`paths = [{ id = "...", order = N }]`); nothing here lists lessons.
+id = "tin-plc-faults"
+order = 903
+title = "Sensor and PLC faults"
+title_nl = "Sensor- en PLC-storingen"
+summary = "Tin: a broken sensor wire, inputs and outputs that are dead or stuck on. Read the command and the result, then find and repair the fault."
+summary_nl = "Tin: een gebroken sensordraad, in- en uitgangen die dood zijn of blijven staan. Lees opdracht en resultaat, zoek de fout en herstel hem."

@@ -1,0 +1,233 @@
+# TIN-211 fault lesson: a PLC or sensor fault is put into the live circuit when the report step opens.
+# Base: the spec-built PLC cabinet (examples/plc-cabinet).
+format = 1
+id = "tin-fault-plc-sensor-wire"
+version = 1
+status = "early"
+kind = "challenge"
+title = "Fault: the flow switch never reaches the PLC"
+title_nl = "Fout: de stromingsschakelaar komt niet bij de PLC"
+explain = "The wire from pin 14 of the flow switch -B3 to terminal -X1:B3.2 was broken. The switch worked and the supply reached it, but nothing left it. Continuity across the switch beeped, continuity along the wire to the terminal read OL."
+explain_nl = "De draad van pen 14 van de stromingsschakelaar -B3 naar klem -X1:B3.2 was gebroken. De schakelaar werkte en de voeding kwam erbij, maar er kwam niets uit. Doormeten over de schakelaar piepte, doormeten langs de draad naar de klem gaf OL."
+summary = "Water flows, the flow switch closes, but the PLC input stays off. Find out with the continuity test where the signal is lost."
+summary_nl = "Er stroomt water, de stromingsschakelaar sluit, maar de PLC-ingang blijft uit. Zoek met de doormeter waar het signaal verdwijnt."
+track = "fault-finding"
+paths = [{ id = "tin-plc-faults", order = 71 }]
+order = 111
+level = "intermediate"
+minutes = 10
+topics = ["simulation", "live", "troubleshooting", "fault-finding", "plc"]
+needs = ["live-view"]
+next = ["tin-fault-plc-input-dead"]
+project = "@example:plc-cabinet"
+page = "Digital inputs: machine"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+You will find this fault the way a technician does on site: by trying the circuit and testing it. The live view lets you operate contacts and see where voltage is, without changing the drawing.
+"""
+text_nl = """
+Je vindt deze fout zoals een monteur ter plaatse: door het schema te proberen en te testen. Met de live-weergave bedien je contacten en zie je waar spanning staat, zonder de tekening te veranderen.
+"""
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+hints = ["The live view is switched on from the Simulate menu or with its key."]
+hints_nl = ["De live-weergave zet je aan via het menu Simulate of met de sneltoets."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+The operator says: water is flowing into the tank, but the PLC acts as if there is no flow. The flow switch is **-B3**. The circuit has one fault in it, and you will not be told where.
+"""
+text_nl = """
+De bediener zegt: er stroomt water de tank in, maar de PLC doet alsof er geen stroming is. De stromingsschakelaar is **-B3**. In het schema zit een fout en je hoort niet waar.
+"""
+plant = [ { defect = "conductor_open", at = "-B3:14" } ]
+
+[[step]]
+id = "try"
+title = "Let the water flow"
+title_nl = "Laat het water stromen"
+text = """
+Operate the flow switch **-B3**, as flowing water would. Its contact closes and stays closed while you test.
+"""
+text_nl = """
+Bedien de stromingsschakelaar **-B3**, zoals stromend water dat doet. Het contact sluit en blijft gesloten terwijl je test.
+"""
+how = ["Click the round badge on the contact of -B3."]
+how_nl = ["Klik op het ronde bolletje op het contact van -B3."]
+hints = ["A sensor badge stays switched after a click. Click it again to let go."]
+hints_nl = ["Een sensorbolletje blijft geschakeld na een klik. Klik nog eens om het los te laten."]
+expect = { pole_closed = "-B3" }
+solve = [ { live_pole = { device = "-B3" } } ]
+
+[[step]]
+id = "look"
+title = "Look at the input"
+title_nl = "Kijk naar de ingang"
+text = """
+Look at the column of **-B3**: the round dot above the **DI** box of the card. A filled dot means the PLC sees a signal.
+"""
+text_nl = """
+Kijk in de kolom van **-B3**: het ronde stipje boven het vak **DI** van de kaart. Een gevuld stipje betekent dat de PLC een signaal ziet.
+"""
+how = ["Pick the option that fits what you saw."]
+how_nl = ["Kies de optie die past bij wat je zag."]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["The dot is filled: the PLC sees the signal, so the fault is in the program", "The dot is empty, although the switch is closed", "The switch did not close, so the fault is in its operating part"]
+options_nl = ["Het stipje is gevuld: de PLC ziet het signaal, dus de fout zit in het programma", "Het stipje is leeg, hoewel de schakelaar gesloten is", "De schakelaar sloot niet, dus de fout zit in zijn bediening"]
+answer = 1
+why = "The switch is closed and the card sees nothing, so the signal is lost somewhere between the switch and the card. Wire 48 may still be drawn red right up to the terminal: the drawing colours a wire when one end is live, so colour alone cannot show a broken wire. Use the meter."
+why_nl = "De schakelaar is gesloten en de kaart ziet niets, dus het signaal gaat verloren tussen de schakelaar en de kaart. Draad 48 kan nog rood getekend zijn tot aan de klem: de tekening kleurt een draad als een eind onder spanning staat, dus aan de kleur zie je geen draadbreuk. Gebruik de meter."
+
+[[step]]
+id = "contact"
+title = "Test the switch itself"
+title_nl = "Test de schakelaar zelf"
+text = """
+Start at the switch. Measure its continuity, pin **13** to pin **14**. A closed, healthy contact beeps and reads almost 0 ohm.
+"""
+text_nl = """
+Begin bij de schakelaar. Meet de doorgang van pen **13** naar pen **14**. Een gesloten, gezond contact piept en geeft bijna 0 ohm.
+"""
+how = ["In the Live potentials section press Measure, then Resistance. Click pin -B3:13 and then pin -B3:14 on the drawing."]
+how_nl = ["Druk in de sectie Live potentials op Measure en dan Resistance. Klik op de tekening op pen -B3:13 en daarna op pen -B3:14."]
+hints = ["The Resistance setting is also the continuity test: it beeps below 30 ohms and shows OL when open."]
+hints_nl = ["De stand Resistance is ook de doormeetfunctie: onder 30 ohm piept hij en bij een onderbreking staat er OL."]
+expect = { measured = { kind = "resistance", between = ["-B3:13", "-B3:14"], at_most = 30 } }
+solve = [ { measure = { kind = "resistance", between = ["-B3:13", "-B3:14"] } } ]
+
+[[step]]
+id = "wire"
+title = "Test the wire to the terminal"
+title_nl = "Test de draad naar de klem"
+text = """
+The switch is good. Now test the next piece of the path: the wire from pin **14** of **-B3** to terminal **-X1:B3.2**.
+"""
+text_nl = """
+De schakelaar is goed. Test nu het volgende stuk van de weg: de draad van pen **14** van **-B3** naar klem **-X1:B3.2**.
+"""
+how = ["In the Live potentials section press Measure, then Resistance. Click pin -B3:14 and then pin -X1:B3.2 on the drawing."]
+how_nl = ["Druk in de sectie Live potentials op Measure en dan Resistance. Klik op de tekening op pen -B3:14 en daarna op pen -X1:B3.2."]
+hints = ["The terminal -X1:B3.2 is the circle below the switch. Click its upper side.", "A healthy wire beeps. What does the meter show?"]
+hints_nl = ["Klem -X1:B3.2 is het rondje onder de schakelaar. Klik op de bovenkant.", "Een gezonde draad piept. Wat toont de meter?"]
+expect = { measured = { kind = "resistance", between = ["-B3:14", "-X1:B3.2"], open = true } }
+solve = [ { measure = { kind = "resistance", between = ["-B3:14", "-X1:B3.2"] } } ]
+
+[[step]]
+id = "kind"
+title = "What kind of fault is it?"
+title_nl = "Wat voor soort fout is het?"
+text = """
+Decide what kind of fault fits the two readings: the switch beeps, the wire to the terminal reads OL.
+"""
+text_nl = """
+Bepaal welk soort fout past bij de twee metingen: de schakelaar piept, de draad naar de klem geeft OL.
+"""
+how = ["Pick the option that fits what you saw."]
+how_nl = ["Kies de optie die past bij wat je zag."]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["The switch is stuck open", "The input channel of the card is dead, so it reads nothing at all", "A wire is broken or loose between switch and terminal", "A short to earth on the supply"]
+options_nl = ["De schakelaar blijft open hangen", "De ingang van de kaart is dood en leest helemaal niets meer in", "Een draad is gebroken of los tussen schakelaar en klem", "Een sluiting naar aarde op de voeding"]
+answer = 2
+why = "A contact that beeps is not stuck open. A dead input would leave the wire to the terminal intact. An earth fault would not open a wire. Only a break between pin 14 and the terminal gives OL there."
+why_nl = "Een contact dat piept blijft niet open hangen. Bij een dode ingang was de draad naar de klem heel gebleven. Een aardsluiting onderbreekt geen draad. Alleen een breuk tussen pen 14 en de klem geeft daar OL."
+
+[[step]]
+id = "find"
+title = "Name the device with the fault"
+title_nl = "Noem het apparaat met de fout"
+text = """
+**Goal:** name the device whose connection is at fault. The break is at the end of the wire on the switch, at pin 14.
+"""
+text_nl = """
+**Doel:** noem het apparaat waarvan de aansluiting stuk is. De breuk zit aan het schakelaareind van de draad, bij pen 14.
+"""
+how = ["Pick the device you will repair."]
+how_nl = ["Kies het apparaat dat je gaat herstellen."]
+hints = ["Which pin did the OL reading start at?"]
+hints_nl = ["Bij welke pen begon de OL-meting?"]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["The PLC input card -A2", "The flow switch -B3", "The stop button -S2", "The float switch -B4"]
+options_nl = ["De PLC-ingangskaart -A2", "De stromingsschakelaar -B3", "De stopknop -S2", "De vlotterschakelaar -B4"]
+answer = 1
+why = "The wire is broken where it leaves pin 14 of -B3, so the repair is made at -B3. The card and the other switches are not in this path."
+why_nl = "De draad is gebroken waar hij pen 14 van -B3 verlaat, dus de reparatie gebeurt bij -B3. De kaart en de andere schakelaars zitten niet in deze weg."
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the fault. It is hidden, so the Defects card shows no row for it: you repair it by naming the device it sits on. On a real machine you would isolate the supply before you touch anything.
+"""
+text_nl = """
+**Doel:** herstel de fout. Hij is verborgen, dus de Defects-kaart toont er geen rij voor: je herstelt hem door het apparaat te noemen. Bij een echte machine schakel je eerst de voeding uit voor je iets aanraakt.
+"""
+how = ["Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.", "In the Defects card click the field Faulty device (if the card is cut off, first drag it free of the stack with its float icon), type the tag of the device, and press Repair this device."]
+how_nl = ["Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.", "Klik in de Defects-kaart in het veld Faulty device (is de kaart afgesneden, maak hem dan eerst los uit de stapel met zijn zweefpictogram), typ de tag van het apparaat en druk op Repair this device."]
+hints = ["A hidden fault has no row: type the tag of the device in the field Faulty device.", "There is one fault. Type -B3 and press Repair this device."]
+hints_nl = ["Een verborgen fout heeft geen rij: typ de tag van het apparaat in het veld Faulty device.", "Er is een fout. Typ -B3 en druk op Repair this device."]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "-B3" } ]
+
+[[step]]
+id = "verify"
+title = "Prove the repair"
+title_nl = "Bewijs het herstel"
+text = """
+Test the same wire again. If the Measure pane is folded, click its header first. A repaired wire beeps.
+"""
+text_nl = """
+Test dezelfde draad opnieuw. Is het paneel Measure ingeklapt, klik dan eerst op de kop. Een herstelde draad piept.
+"""
+how = ["In the Live potentials section press Measure, then Resistance. Click pin -B3:14 and then pin -X1:B3.2 on the drawing."]
+how_nl = ["Druk in de sectie Live potentials op Measure en dan Resistance. Klik op de tekening op pen -B3:14 en daarna op pen -X1:B3.2."]
+hints = ["The same two pins as before."]
+hints_nl = ["Dezelfde twee pennen als eerst."]
+expect = { measured = { kind = "resistance", between = ["-B3:14", "-X1:B3.2"], at_most = 30 } }
+solve = [ { measure = { kind = "resistance", between = ["-B3:14", "-X1:B3.2"] } } ]
+
+[[step]]
+id = "water"
+title = "Let the water flow again"
+title_nl = "Laat het water weer stromen"
+text = """
+The repair let go of the switch. Operate **-B3** again and look at its dot: the card sees the signal now.
+"""
+text_nl = """
+De reparatie heeft de schakelaar losgelaten. Bedien **-B3** opnieuw en kijk naar zijn stipje: de kaart ziet nu het signaal.
+"""
+how = ["Click the round badge on the contact of -B3."]
+how_nl = ["Klik op het ronde bolletje op het contact van -B3."]
+hints = ["A sensor badge stays switched after a click. Click it again to let go."]
+hints_nl = ["Een sensorbolletje blijft geschakeld na een klik. Klik nog eens om het los te laten."]
+expect = { pole_closed = "-B3" }
+solve = [ { live_pole = { device = "-B3" } } ]
+
+[[step]]
+id = "done"
+title = "Write the fault report"
+title_nl = "Schrijf het storingsrapport"
+text = """
+The report has four lines: what the operator saw, the kind of fault, the device, what you did. Here the order mattered: first the sensor, then the wire, then the card. You can now find a broken sensor wire with the continuity test and prove the repair. Next: a fault in the input card.
+"""
+text_nl = """
+Het rapport heeft vier regels: wat de bediener zag, het soort fout, het apparaat, wat je deed. De volgorde telde: eerst de sensor, dan de draad, dan de kaart. Je kunt nu een gebroken sensordraad vinden met de doormeter en de reparatie bewijzen. Volgende: een fout in de ingangskaart.
+"""

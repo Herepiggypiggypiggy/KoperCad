@@ -1,6 +1,6 @@
 # ALU-323 Fault scenarios II, lesson 4. The trip with no fault: the overload relay trips every few days, the current
-# is normal. The app's Calculations > Motor starters > Starting table (estimate) is the evidence: it assumes the
-# motor's own inertia until the learner states the load, then judges start time, rotor heat and starts per hour.
+# is normal. The app's Calculations > Motor starters > Starting table (estimate) is the evidence: it assumes a load
+# with as much inertia as the motor until the learner states the real one, then judges start time, rotor heat and starts per hour.
 # Quoted figures are backed by claims tests (load_inertia_kgm2 = 0.4, starts_per_hour = 60 on the example motor).
 format = 1
 id = "alu-323-nuisance-trip"
@@ -11,8 +11,8 @@ kind = "challenge"
 title = "The trip nobody can explain"
 title_nl = "De uitschakeling die niemand kan verklaren"
 
-explain = "The overload relay was not broken: it did its job. The Starting table assumed the motor's own inertia and no repeated starts, because nothing about the pump load or the starts per hour was stated, so every method passed. With the real load inertia and the real starts per hour the direct start takes about two seconds, heats the rotor and winding past their limit and allows 35 starts an hour against the 60 the process asks for. A trip that comes back after every reset is a measurement, not a nuisance: find out what the relay sees. The numbers are an estimate from a simple torque curve; the maker's data and a measurement of the real start decide."
-explain_nl = "Het overstroomrelais was niet kapot: het deed zijn werk. De Starting-tabel ging uit van de eigen traagheid van de motor en geen herhaalde starts, omdat niets over de pomplast of de starts per uur was opgegeven, dus elke methode slaagde. Met de echte traagheid van de last en de echte starts per uur duurt de directe start ongeveer twee seconden, verwarmt rotor en wikkeling voorbij hun grens en laat 35 starts per uur toe tegen de 60 die het proces vraagt. Een uitschakeling die na elke reset terugkomt is een meting, geen hinder: zoek uit wat het relais ziet. De getallen zijn een schatting uit een eenvoudige koppelkromme; de gegevens van de maker en een meting van de echte start beslissen."
+explain = "The overload relay was not broken: it did its job. The Starting table guessed a pump with as much inertia as the motor and judged no repeated starts, because nothing about the pump load or the starts per hour was stated, so every method passed. With the real load inertia and the real starts per hour the direct start takes about two seconds, heats the rotor and winding past their limit and allows 35 starts an hour against the 60 the process asks for. A trip that comes back after every reset is a measurement, not a nuisance: find out what the relay sees. The numbers are an estimate from a simple torque curve; the maker's data and a measurement of the real start decide."
+explain_nl = "Het overstroomrelais was niet kapot: het deed zijn werk. De Starting-tabel gokte op een pomp met evenveel traagheid als de motor en beoordeelde geen herhaalde starts, omdat niets over de pomplast of de starts per uur was opgegeven, dus elke methode slaagde. Met de echte traagheid van de last en de echte starts per uur duurt de directe start ongeveer twee seconden, verwarmt rotor en wikkeling voorbij hun grens en laat 35 starts per uur toe tegen de 60 die het proces vraagt. Een uitschakeling die na elke reset terugkomt is een meting, geen hinder: zoek uit wat het relais ziet. De getallen zijn een schatting uit een eenvoudige koppelkromme; de gegevens van de maker en een meting van de echte start beslissen."
 
 summary = "The overload relay trips every few days, the motor current is normal and there is nothing to repair. Find out why it trips with the Starting table and the load you state."
 summary_nl = "Het overstroomrelais schakelt om de paar dagen uit, de motorstroom is normaal en er valt niets te repareren. Zoek uit waarom met de Starting-tabel en de last die je opgeeft."
@@ -103,10 +103,10 @@ id = "calc"
 title = "Ask the Calculations about the start"
 title_nl = "Vraag de berekeningen naar de start"
 text = """
-A relay that trips with a normal running current points at the start or at the number of starts. The Calculations window has a table for that.
+A relay that trips with a normal running current points at the start or at the number of starts. The Calculations pane has a table for that.
 """
 text_nl = """
-Een relais dat uitschakelt bij een normale loopstroom wijst naar de start of naar het aantal starts. Het venster Calculations heeft daarvoor een tabel.
+Een relais dat uitschakelt bij een normale loopstroom wijst naar de start of naar het aantal starts. Het paneel Calculations heeft daarvoor een tabel.
 """
 how = ["Open {ui:menu.Check} and choose {ui:cmd.check.calculations}."]
 how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.calculations}."]
@@ -126,8 +126,8 @@ text = """
 text_nl = """
 **Doel:** open het tabblad Motor starters. De Starting-tabel toont vijf manieren om de motor te starten en beoordeelt elke.
 """
-how = ["Click the Motor starters tab at the top of the window."]
-how_nl = ["Klik op het tabblad Motor starters bovenaan het venster."]
+how = ["Click the Motor starters tab near the top of the window. If the row of tabs is below the edge, press the float button in the window header first."]
+how_nl = ["Klik op het tabblad Motor starters boven in het venster. Valt de rij tabbladen onder de rand, druk dan eerst op de knop om het venster los te maken, in de kop."]
 hints = ["The tabs run from Circuits to Assembly heat. The second one is the one."]
 hints_nl = ["De tabbladen lopen van Circuits tot Assembly heat. Het tweede is het goede."]
 point = { ui = "calc.tab.starters" }
@@ -148,13 +148,13 @@ how = ["Scroll to the notes under the Starting table and read them."]
 how_nl = ["Scrol naar de notities onder de Starting-tabel en lees ze."]
 expect = { predicted = true }
 pause = true
-solve = [ { choose = 0 } ]
+solve = [ { choose = 1 } ]
 [step.predict]
-options = ["The load has no inertia of its own beyond the motor", "The pump is empty and starts with no water in it", "The relay is set too low for the motor's rated current", "The supply is stiff, with no voltage drop at all"]
-options_nl = ["De last heeft geen eigen traagheid naast de motor", "De pomp is leeg en start zonder water erin", "Het relais staat te laag voor de nominale stroom van de motor", "De voeding is stijf, zonder enige spanningsval"]
-answer = 0
-why = "The note says the start time is shown for the motor with a load of its own inertia, and that load inertia is not stated. The relay and the supply are not the reason a rated pump start looks so easy here: the table was never told about the load."
-why_nl = "De notitie zegt dat de starttijd is getoond voor de motor met een last van eigen traagheid en dat de traagheid van de last niet is opgegeven. Niet het relais of de voeding maken de start van een pomp hier zo makkelijk: de tabel kreeg nooit iets over de last te horen."
+options = ["The pump adds no inertia, so only the motor turns", "The pump adds as much inertia as the motor's own", "The relay is set too low for the motor's rated current", "The supply is stiff, with no voltage drop at all"]
+options_nl = ["De pomp voegt geen traagheid toe, alleen de motor draait", "De pomp voegt evenveel traagheid toe als de motor zelf", "Het relais staat te laag voor de nominale stroom van de motor", "De voeding is stijf, zonder enige spanningsval"]
+answer = 1
+why = "The note says the start time is shown for the motor with a load of its own inertia. The load inertia is not stated, so the table takes the pump to be as hard to get turning as the motor itself. That is a guess, not data about this pump: a heavier load starts more slowly and heats the motor more."
+why_nl = "De notitie zegt dat de starttijd is getoond voor de motor met een last van eigen traagheid. De traagheid van de last is niet opgegeven, dus de tabel neemt aan dat de pomp even moeilijk op gang komt als de motor zelf. Dat is een gok, geen gegeven over deze pomp: een zwaardere last start trager en verwarmt de motor meer."
 
 [[step]]
 id = "inertia"
@@ -167,12 +167,12 @@ text_nl = """
 **Doel:** vertel het programma wat de pomp laat draaien. Selecteer de motor **-M1** en zet zijn Load inertia op **0.4** kg m2.
 """
 how = [
-  "Close the Calculations window first, so it does not cover the drawing.",
+  "Close the Calculations pane first.",
   "Click the tag text -M1 beside the motor on the Main circuit page (the round badge on a device switches it in the live view instead of selecting it).",
   "In the Inspector scroll down to the Calculation inputs group (the Inspector is long), find the Load inertia box, type **0.4** and press Enter.",
 ]
 how_nl = [
-  "Sluit eerst het venster Calculations, zodat het de tekening niet bedekt.",
+  "Sluit eerst het paneel Calculations.",
   "Klik op de tagtekst -M1 naast de motor op de pagina Main circuit (de ronde badge op een apparaat schakelt het in de live-weergave om in plaats van het te selecteren).",
   "Scrol in de Inspector omlaag naar de groep Calculation inputs (de Inspector is lang), zoek het vak Load inertia, typ **0.4** en druk op Enter.",
 ]
@@ -214,9 +214,9 @@ The direct row now takes about 2 s, the rotor heat is 13 % and the Result says *
 text_nl = """
 De directe rij duurt nu ongeveer 2 s, de rotorwarmte is 13 % en het Result zegt **Too many starts**: 35 starts per uur zijn toegestaan, het proces vraagt er 60. Alleen de driverij slaagt nog.
 """
-how = ["You closed the Calculations window, so open {ui:menu.Check} and choose {ui:cmd.check.calculations} again. If it opens on the Circuits tab, click the Motor starters tab.", "Look at the Direct on line row: Start time, Rotor heat, Starts/h and Result.", "Look at the line under the table: the winding temperature against its limit."]
-how_nl = ["Je hebt het venster Calculations gesloten, dus open {ui:menu.Check} en kies {ui:cmd.check.calculations} opnieuw. Opent het op het tabblad Circuits, klik dan op het tabblad Motor starters.", "Kijk naar de rij Direct on line: Start time, Rotor heat, Starts/h en Result.", "Kijk naar de regel onder de tabel: de wikkeltemperatuur tegen zijn grens."]
-manual = "a reading step: the numbers are on the Calculations window, which has no signal to tick on"
+how = ["You closed the Calculations pane, so open {ui:menu.Check} and choose {ui:cmd.check.calculations} again. If it opens on the Circuits tab, click the Motor starters tab.", "Look at the Direct on line row: Start time, Rotor heat, Starts/h and Result.", "Look at the line under the table: the winding temperature against its limit."]
+how_nl = ["Je hebt het paneel Calculations gesloten, dus open {ui:menu.Check} en kies {ui:cmd.check.calculations} opnieuw. Opent het op het tabblad Circuits, klik dan op het tabblad Motor starters.", "Kijk naar de rij Direct on line: Start time, Rotor heat, Starts/h en Result.", "Kijk naar de regel onder de tabel: de wikkeltemperatuur tegen zijn grens."]
+manual = "a reading step: the numbers are on the Calculations pane, which has no signal to tick on"
 
 [[step]]
 id = "report-back"
@@ -228,6 +228,6 @@ Note four lines for your own fault report (KoperCAD does not store them, so ther
 text_nl = """
 Noteer vier regels voor je eigen storingsrapport (KoperCAD bewaart ze niet, dus er is geen vak om in te typen): wat de bediener zag, waarom het geen kapot onderdeel is, wat de tabel liet zien toen de last en de starts waren opgegeven en wat je zou veranderen: minder starts, een andere startmethode of een motor en relais op maat voor de taak.
 """
-how = ["When you have your four lines, close the Calculations window and click Next."]
-how_nl = ["Heb je je vier regels, sluit dan het venster Calculations en klik op Next."]
+how = ["When you have your four lines, close the Calculations pane and click Next."]
+how_nl = ["Heb je je vier regels, sluit dan het paneel Calculations en klik op Next."]
 manual = "a closing step: the report is written outside the program"

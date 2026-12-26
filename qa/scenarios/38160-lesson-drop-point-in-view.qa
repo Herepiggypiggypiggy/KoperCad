@@ -1,0 +1,36 @@
+@title The place a lesson step says to click stays in view
+@area Learn
+@sizes 1366x768
+fresh
+wait 30
+key ctrl+k
+wait 4
+text Signals across pages
+wait 8
+key Enter
+wait 100
+click_text "Next"
+wait 30
+click_text "Do it for me"
+wait 200
+click_text "Do it for me"
+wait 100
+key q
+wait 8
+text ip
+wait 8
+key Enter
+wait 100
+expect "Turn it and drop it above the coil"
+shot 01-ring-in-view
+key r
+wait 6
+key r
+wait 6
+click 265 316
+wait 20
+key Escape
+wait 100
+shot 02-dropped
+expect "Give both points the same name"
+check_layout
