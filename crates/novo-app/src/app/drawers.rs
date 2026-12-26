@@ -790,6 +790,26 @@ mod height_tests {
     /// PC2-87: a window that was tiny for a while (minimized) left the drawer
     /// at its smallest height once the window was large again.
     #[test]
+    fn an_open_drawer_does_not_move_the_remembered_view() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run_command(&ctx, "file.example_emc", None);
+        let path = dir.path().join("emc.kopercad");
+        d.app.project_path = Some(path.clone());
+        for _ in 0..4 {
+            d.frame();
+        }
+        let before = d.app.settings.saved_view(&path).map(|v| v.view);
+        assert!(before.is_some());
+        d.app.wb.drawer = Some(Drawer::Cables);
+        for _ in 0..4 {
+            d.frame();
+        }
+        assert_eq!(d.app.settings.saved_view(&path).map(|v| v.view), before);
+    }
+
+    #[test]
     fn a_small_window_does_not_leave_the_drawer_short() {
         let dir = tempfile::tempdir().unwrap();
         let mut d = Drive::new(&dir.path().join("untitled"));
