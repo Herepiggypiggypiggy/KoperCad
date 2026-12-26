@@ -278,6 +278,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "inspector.ex_marking",
     "inspector.part",
     "inspector.rated_current",
+    "inspector.start_method",
     "inspector.zone",
     "issue.pill",
     "issues.list",
@@ -2539,6 +2540,25 @@ impl NovoApp {
             Some(ProjectRef::Gallery(id)) => {
                 match id.as_str() {
                     "roller-door" => self.open_door_example(),
+                    "roller-door-terminals" => {
+                        self.open_door_example();
+                        let mut project = self
+                            .backend
+                            .document()
+                            .ok_or("the roller door did not open")?
+                            .project()
+                            .clone();
+                        novo_examples::terminal_sample::add_to(&mut project)
+                            .map_err(|e| e.to_string())?;
+                        self.backend
+                            .new_project_from(project)
+                            .map_err(|e| e.to_string())?;
+                        self.document_replaced();
+                        self.fix_current_page();
+                        if let Some(document) = self.backend.document_mut() {
+                            document.mark_saved();
+                        }
+                    }
                     // The other shipped examples, by their registry ids
                     // (`kopercad-cli example list`): the capstones and the
                     // machine courses start from the larger machines.
@@ -2557,6 +2577,7 @@ impl NovoApp {
                     "site-plant" => self.open_site_example(),
                     "process-site" => self.open_process_site_example(),
                     "motor-starter" => self.open_example(),
+                    novo_examples::gallery::TIGHT_DOOR_ID => self.open_tight_door_example(),
                     "template-pump-station" => {
                         self.new_plant_project(crate::app::template::plants::PlantOptions::new(
                             crate::app::template::plants::Plant::PumpStation,
