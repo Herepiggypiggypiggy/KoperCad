@@ -381,6 +381,26 @@ fn the_kit_examples_are_what_the_generator_writes() {
                 .unwrap_or_else(|e| panic!("{}: {e}", dir.join(f).display()));
             assert_eq!(&on_disk, text, "{id} {f} (run with CONVEYOR_KIT_WRITE=1)");
         }
+        // The goldens (what G-golden compares) are what the generated project builds to. The
+        // scorecard baseline does not list add-on examples, so nothing else noticed when a
+        // generator change left them stale.
+        let spec = got.line.build_spec().unwrap();
+        let mut doc = Document::default();
+        novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+        let golden_dir = dir.join("golden");
+        for (f, text) in novo_examples::gates::golden::files(doc.project()) {
+            // summary.txt holds the byte size and hash of the project JSON, which differs a little
+            // between this build and the registry's; the other files are the content.
+            if f == "summary.txt" {
+                continue;
+            }
+            let on_disk = std::fs::read_to_string(golden_dir.join(&f))
+                .unwrap_or_else(|e| panic!("{}: {e}", golden_dir.join(&f).display()));
+            assert_eq!(
+                on_disk, text,
+                "{id} golden/{f} (rewrite with: kopercad-cli example update-golden)"
+            );
+        }
     }
 }
 

@@ -7,7 +7,7 @@
 pub mod baseline;
 pub mod cabinet;
 pub mod crane;
-mod golden;
+pub mod golden;
 mod inventory;
 mod measure;
 mod render;
