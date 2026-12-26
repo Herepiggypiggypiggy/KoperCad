@@ -260,8 +260,13 @@ catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
 "mounting_site" = "door"
 
 [[device]]
+tag = "=CNV+CAB-K8"
+description = "Start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=CNV+CAB-K9"
-description = "Motor protection tripped relay"
+description = "Motor protection healthy relay"
 article = "RELAY-1CO-24VDC"
 
 [[device]]
