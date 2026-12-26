@@ -33,7 +33,7 @@ expect "Put -M1 in zone 1"
 shot 03-zone-m1-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
-try click_text "Skip step"
+try click_text "Do it for me"
 wait 25
 shot 03-zone-m1-after
 check_layout
@@ -42,7 +42,7 @@ expect "Do the same for the float switch -B2"
 shot 04-zone-b2-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
-try click_text "Skip step"
+try click_text "Do it for me"
 wait 25
 shot 04-zone-b2-after
 check_layout
@@ -56,19 +56,21 @@ wait_s 2
 try click_text "Next"
 wait 12
 note step 6 marking-text
-expect "Store the marking of the part"
+expect "Type the marking of -M1"
 shot 06-marking-text-card
-wait 12
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
+try click_text "Do it for me"
+wait 25
 shot 06-marking-text-after
 check_layout
-try click_text "Next"
-wait 12
 note step 7 done
 expect "What you can do now"
 shot 07-done-card
 wait 12
 shot 07-done-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished
