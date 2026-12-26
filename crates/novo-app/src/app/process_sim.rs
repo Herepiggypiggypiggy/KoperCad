@@ -29,7 +29,9 @@ pub(super) fn start_note(ui: &mut egui::Ui) {
     let warn = ui.visuals().warn_fg_color;
     ui.colored_label(
         warn,
-        format!("Control supply off: press Reset (S60), then Start (S61), on the page {START_PAGE}."),
+        format!(
+            "Control supply off: press Reset (S60), then Start (S61), on the page {START_PAGE}."
+        ),
     );
 }
 
