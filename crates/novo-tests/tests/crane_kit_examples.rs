@@ -108,6 +108,75 @@ fn the_generated_kit_examples_build_and_are_on_the_scorecard() {
     }
 }
 
+#[test]
+fn the_default_crane_has_its_cabinet_on_the_plate_and_stands_still_at_rest() {
+    let kit = root().join("addons/crane-kit/pack/data/examples/default-crane");
+    let read = |_: &str, path: &str| {
+        std::fs::read_to_string(kit.join(path.trim_start_matches("default-crane/")))
+            .map_err(|e| e.to_string())
+    };
+    let ex = external::load_one("crane-kit", "default-crane/example.toml", &read).unwrap();
+    let mut doc = Document::new(Project::new(""));
+    build_spec(&mut doc, &ex.spec).unwrap();
+    let project = doc.project();
+    let unplaced: Vec<_> = novo_checks::check(project)
+        .into_iter()
+        .filter(|p| p.kind == novo_checks::ProblemKind::UnplacedDevice)
+        .map(|p| p.message)
+        .collect();
+    assert!(unplaced.is_empty(), "{unplaced:?}");
+
+    let netlist = project.netlist();
+    let poles = novo_sim::rest_state(project);
+    let none = Default::default();
+    let rest = novo_sim::settle(project, &netlist, &poles, &none, &none);
+    let running = |settled: &novo_sim::Settled| {
+        novo_sim::device_states(project, &netlist, settled)
+            .motors
+            .values()
+            .filter(|r| matches!(r, novo_sim::MotorRun::Running { .. }))
+            .count()
+    };
+    assert_eq!(running(&rest), 0, "a motor runs with nothing pressed");
+    // Monitoring relays (motor thermistors, load cell) are pulled in whenever the control supply
+    // is healthy; no contactor or brake may be.
+    let on: Vec<_> = rest
+        .energized
+        .iter()
+        .filter_map(|s| project.symbol(*s))
+        .filter(|s| {
+            let kind = &s.symbol.0;
+            !kind.ends_with("/ptc_relay") && !kind.ends_with("/load_cell_relay")
+        })
+        .map(|s| s.symbol.0.clone())
+        .collect();
+    assert!(on.is_empty(), "a coil or brake is on at rest: {on:?}");
+
+    // The hoist still turns when the main contactor and two of its own are pulled in by hand.
+    let coils = |prefix: &str| -> Vec<novo_core::SymbolId> {
+        project
+            .symbols()
+            .filter(|s| {
+                novo_sim::is_coil(s)
+                    && s.device()
+                        .and_then(|d| project.get::<novo_core::Device>(d))
+                        .is_some_and(|d| d.tag.to_string().starts_with(prefix))
+            })
+            .map(|s| s.id)
+            .collect()
+    };
+    let main = coils("=WCTL+A1P1-Q");
+    let hoist = coils("=V1HST+A1P1-Q");
+    let turns = hoist.iter().enumerate().any(|(i, a)| {
+        hoist.iter().skip(i + 1).any(|b| {
+            let forced = main.iter().copied().chain([*a, *b]).collect();
+            let settled = novo_sim::settle(project, &netlist, &poles, &forced, &none);
+            running(&settled) == 1
+        })
+    });
+    assert!(turns, "no pair of hoist contactors turns the hoist motor");
+}
+
 /// Two phases that only reach the hoist page through the poles of the main contactor (L1.1 and
 /// L3.1) are refused by the wire tool before the wire is drawn, like two defined feeds.
 #[test]

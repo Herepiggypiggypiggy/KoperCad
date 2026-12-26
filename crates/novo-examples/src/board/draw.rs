@@ -527,6 +527,7 @@ Illustration only, not a verified design.",
         entries: entries(&s.cables),
         size: String::new(),
         allow_small: false,
+        ducted_only: false,
         sections: Vec::new(),
     };
     Ok(Spec {
