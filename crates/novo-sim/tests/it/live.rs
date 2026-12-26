@@ -254,3 +254,58 @@ fn a_distribution_block_behind_a_main_switch_does_not_cut_the_supply() {
     assert_eq!(powered(&doc, [wire, wire], &[switch]), [true, true]);
     assert_eq!(powered(&doc, [wire, wire], &[]), [false, false]);
 }
+
+#[test]
+fn a_supply_behind_a_block_nothing_closes_still_goes_with_the_transformer() {
+    let mut doc = Document::default();
+    let ((breaker, fuse, wire), _) = doc
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let l1 = tx.add_potential("L1", PotentialKind::Line)?;
+            let cc = tx.add_potential("CC", PotentialKind::Line)?;
+            let feed = symbol(tx, page, 0.0, SymbolRole::PotentialFeed { potential: l1 });
+            let breaker = symbol(tx, page, 20.0, SymbolRole::Unassigned);
+            let transformer = tx.place_symbol(
+                page,
+                "iec/transformers/transformer_1ph",
+                Placement::at(Point::new(0.0, 40.0)),
+                vec![
+                    Pin::new("1.1", 0.0, 0.0),
+                    Pin::new("1.2", 4.0, 0.0),
+                    Pin::new("L+", 0.0, 8.0),
+                    Pin::new("L-", 4.0, 8.0),
+                ],
+                SymbolRole::Unassigned,
+            )?;
+            let block = tx.place_symbol(
+                page,
+                "iec/modules/module_box_6",
+                Placement::at(Point::new(0.0, 60.0)),
+                vec![
+                    Pin::new("1", 0.0, 0.0),
+                    Pin::new("2", 4.0, 0.0),
+                    Pin::new("3", 8.0, 0.0),
+                ],
+                SymbolRole::Unassigned,
+            )?;
+            tx.update::<novo_core::SymbolInstance>(block, |s| {
+                s.pass_through = vec![vec![0, 1, 2]];
+            })?;
+            let fuse = symbol(tx, page, 80.0, SymbolRole::Unassigned);
+            for s in [breaker, fuse] {
+                tx.update::<novo_core::SymbolInstance>(s, |s| s.pass_through = vec![vec![0, 1]])?;
+            }
+            let name = symbol(tx, page, 100.0, SymbolRole::PotentialFeed { potential: cc });
+            tx.connect(Endpoint::pin(feed, 1), Endpoint::pin(breaker, 0))?;
+            tx.connect(Endpoint::pin(breaker, 1), Endpoint::pin(transformer, 0))?;
+            tx.connect(Endpoint::pin(transformer, 2), Endpoint::pin(block, 0))?;
+            tx.connect(Endpoint::pin(block, 1), Endpoint::pin(fuse, 0))?;
+            let wire = tx.connect(Endpoint::pin(fuse, 1), Endpoint::pin(name, 0))?;
+            Ok((breaker, fuse, wire))
+        })
+        .unwrap();
+    // The block itself is never closed, as in the live view.
+    assert!(powered(&doc, [wire, wire], &[breaker, fuse])[0]);
+    assert!(!powered(&doc, [wire, wire], &[fuse])[0]);
+    assert!(!powered(&doc, [wire, wire], &[breaker])[0]);
+}
