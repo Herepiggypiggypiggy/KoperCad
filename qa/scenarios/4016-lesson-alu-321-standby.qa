@@ -35,7 +35,7 @@ wait 25
 shot 03-standby-u1-after
 check_layout
 note step 4 open-calc
-expect "Open the Calculations window"
+expect "Open Calculations"
 shot 04-open-calc-card
 key ctrl+k
 wait 4

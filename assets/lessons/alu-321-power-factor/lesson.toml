@@ -153,9 +153,9 @@ why_nl = "De stroom daalde naar 0,85 van zijn waarde en het kwadraat van 0,85 is
 
 [[step]]
 id = "open-calc"
-title = "Open the Calculations window"
+title = "Open Calculations"
 title_nl = "Open het venster Berekeningen"
-text = "The energy figures sit in the Calculations window, on their own tab."
+text = "The energy figures sit in Calculations, on their own tab."
 text_nl = "De energiecijfers staan in het venster Berekeningen, op een eigen tabblad."
 how = [
   "Open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
