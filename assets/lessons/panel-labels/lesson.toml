@@ -83,6 +83,7 @@ Klik in het rapport Labels in de balk boven de tabel op de knop Export en kies C
 
 Deze stap vinkt niet vanzelf af: druk op Next als je de melding hebt gezien.
 """
+expect = { signal = "labels_exported_csv" }
 manual = "writes a file through the Export menu; the report window offers no anchor for it"
 
 [[step]]

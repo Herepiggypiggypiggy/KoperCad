@@ -119,10 +119,10 @@ solve = [ { select = "-M1" }, { set_property = { device = "-M1", name = "load_pr
 
 [[step]]
 id = "open-calc"
-title = "Open the Calculations window"
-title_nl = "Open het venster Berekeningen"
-text = "The energy figures sit in the Calculations window, on their own tab."
-text_nl = "De energiecijfers staan in het venster Berekeningen, op een eigen tabblad."
+title = "Open Calculations"
+title_nl = "Open het paneel Berekeningen"
+text = "The energy figures sit in Calculations, on their own tab."
+text_nl = "De energiecijfers staan in het paneel Berekeningen, op een eigen tabblad."
 how = [
   "Open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
 ]

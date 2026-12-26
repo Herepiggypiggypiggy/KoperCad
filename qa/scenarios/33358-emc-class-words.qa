@@ -1,0 +1,24 @@
+@title EMC net classes: wire words find a free spot, and a rule says what it is
+@area Schematic
+@sizes 1366x768 1920x1080
+key ctrl+k
+wait 6
+text open emc example
+wait 8
+key Enter
+wait 30
+key PageDown
+wait 8
+key PageDown
+wait 12
+key ctrl+k
+wait 6
+text emc net classes
+wait 8
+key Enter
+wait 20
+shot 00-class-words
+click_sheet 40 94
+wait 12
+expect "checked on the drawing"
+shot 01-cable-card

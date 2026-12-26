@@ -458,8 +458,9 @@ impl Palette {
             macro_rows(query, sources.macros, MACRO_BONUS, &mut rows);
         }
 
-        // Recent picks first for a short query.
-        if query.chars().count() <= 3 {
+        // Recent picks first for a short query, but not while a lesson runs: its
+        // "type this and press Enter" must do the same for everyone.
+        if query.chars().count() <= 3 && !sources.context.lesson_running {
             for row in &mut rows {
                 // Only a real match is lifted: `ro` after Mirror must not
                 // bring Mirror up just because it contains an r and an o.
@@ -481,7 +482,11 @@ impl Palette {
                 };
                 // A keyword hit of the workspace's own command counts as a
                 // label hit there: `layout` in the Cabinet is Place all.
-                if row.score >= KEYWORD_BELOW_LABELS && id.starts_with(prefix) {
+                // The plate drawing is the Cabinet's export (R2B33-3: "plate" there listed
+                // it below commands that only have the word as a keyword).
+                let its_own = id.starts_with(prefix)
+                    || (prefix == "cabinet." && id.starts_with("export.plate"));
+                if row.score >= KEYWORD_BELOW_LABELS && its_own {
                     row.score = (row.score + WORKSPACE_BONUS).max(WORKSPACE_FLOOR);
                 }
             }
@@ -524,6 +529,9 @@ impl Palette {
                         best_greyed = Some((raw, raw - DISABLED_PENALTY));
                     }
                 }
+                // Its whole name typed: it stays on top with its reason, so
+                // Enter never runs a different command ("Delete" must not
+                // delete the page because nothing is selected).
                 row.score -= DISABLED_PENALTY;
                 if let Some(best) = best_enabled {
                     row.score = row.score.min(best - 1);
@@ -548,8 +556,35 @@ impl Palette {
                 }
             }
         }
+        // A lesson typed by its whole title also leads a greyed command that only
+        // echoes the typed words as its argument ("Wire list: and Bill of
+        // Materials"): Enter on that row does nothing.
+        if !asks_for_lesson(query)
+            && best_enabled.is_none()
+            && let Some(lesson) = rows
+                .iter()
+                .filter(|r| r.kind == Kind::Lesson && names(query, &r.label))
+                .map(|r| r.score)
+                .max()
+        {
+            for row in &mut rows {
+                if row.disabled.is_some() && matches!(row.target, Target::Run { .. }) {
+                    row.score = row.score.min(lesson - 1);
+                }
+            }
+        }
+        // A greyed command typed by its whole name leads even a verb match
+        // ("cut" is also the 3D section plane), unless one that can run
+        // carries the same name.
+        // The command's own name, not a row built from typed words.
+        let named = |r: &Row| {
+            matches!(&r.target, Target::Command(command) | Target::Run { command, .. }
+                if commands::get(command).is_some_and(|c| names(query, c.label)))
+        };
+        let ready_named = rows.iter().any(|r| r.disabled.is_none() && named(r));
+        let leads = |r: &Row| !ready_named && r.disabled.is_some() && named(r);
         // One row per target, keeping the best.
-        rows.sort_by_key(|r| std::cmp::Reverse(r.score));
+        rows.sort_by_key(|r| std::cmp::Reverse((leads(r), r.score)));
         let mut seen = Vec::new();
         rows.retain(|r| {
             if seen.contains(&r.target) {
@@ -1180,7 +1215,9 @@ fn macro_run_rows(query: &str, macros: &[MacroEntry], bonus: i32, rows: &mut Vec
             shortcut: None,
             disabled: None,
             // Above the plain macro and the command matches of the same words.
-            score: bonus + 400,
+            // On a tie the plain starters go before the circuit library's
+            // chapters, whose motor feeders leave the control to the user.
+            score: bonus + 400 + i32::from(!m.folder.starts_with("Circuits")),
         });
     }
 }
@@ -1493,12 +1530,25 @@ fn command_rows(
     // command that only lists it as a keyword ranks below all of those: the
     // word the user typed names the command that says it on its face
     // (`handover` is the handover package, not the commissioning report).
+    // One word only: a phrase such as `bulk edit` is also what people call
+    // commands that have other labels.
     let label_owns_word = query.chars().count() >= 3
-        && COMMANDS.iter().any(|info| {
-            info.label
-                .split(|c: char| !c.is_alphanumeric())
-                .any(|w| w.eq_ignore_ascii_case(query))
+        && !query.contains(char::is_whitespace)
+        && COMMANDS.iter().any(|info| has_words(info.label, query));
+    let only_label_with_phrase = if query.contains(char::is_whitespace) {
+        // Nearly the whole label: at most one word more, the verb of `Add
+        // filter fan` but not `Protective devices in the live view`.
+        let words = query.split_whitespace().count();
+        let mut named = COMMANDS.iter().filter(|info| {
+            has_words(info.label, query) && info.label.split_whitespace().count() <= words + 1
         });
+        match (named.next(), named.next()) {
+            (Some(info), None) => Some(info.id),
+            _ => None,
+        }
+    } else {
+        None
+    };
     // A query that is the start of a command's whole label names that
     // command: `import parts from a table` is the table importer, not the
     // `import parts` verb run on `from a table`.
@@ -1549,11 +1599,7 @@ fn command_rows(
         // The label itself counts for more than a keyword or a Dutch
         // word: `ro` lists Rotate before the commands with a keyword
         // like `route`.
-        let whole_word = query.len() >= 3
-            && info
-                .label
-                .split(|c: char| !c.is_alphanumeric())
-                .any(|w| w.eq_ignore_ascii_case(query));
+        let whole_word = query.len() >= 3 && has_words(info.label, query);
         // A label that begins with the typed word leads one that has it later
         // (`new` is New project before What's new).
         let starts = query.len() >= 3 && info.label.to_lowercase().starts_with(&lower_query);
@@ -1576,6 +1622,13 @@ fn command_rows(
             .max(fuzzy::best_score(query, direct))
             .max(by_label)
             .max(by_hint);
+        // A phrase that one label alone says leads the commands that only list
+        // it as a keyword (`filter fan` is Add filter fan).
+        let score = if only_label_with_phrase == Some(info.id) && whole_word {
+            score.map(|s| s.max(EXACT + 1))
+        } else {
+            score
+        };
         // A label that only begins with a longer word (`Pages and devices on
         // this net` for `page`) ranks below the commands that have the typed
         // word itself in their label (New page, Rename page).
@@ -1597,14 +1650,38 @@ fn command_rows(
     }
 }
 
+/// Whether `label` contains the words of `query`, whole and in that order
+/// (`filter fan` is in "Add filter fan", not in "Cooling advice").
+fn has_words(label: &str, query: &str) -> bool {
+    let split = |s: &str| {
+        s.split(|c: char| !c.is_alphanumeric())
+            .filter(|w| !w.is_empty())
+            .map(str::to_lowercase)
+            .collect::<Vec<_>>()
+    };
+    let (label, query) = (split(label), split(query));
+    !query.is_empty() && label.windows(query.len()).any(|w| w == query)
+}
+
 fn run_row(info: &'static CommandInfo, sources: &Sources<'_>, argument: &str, score: i32) -> Row {
     Row {
         target: Target::Run {
             command: info.id,
             argument: argument.to_owned(),
         },
-        label: format!("{}: {argument}", info.label),
+        label: run_label(info.label, argument),
         ..command_row(info, sources, "", score)
+    }
+}
+
+/// `Label: argument`, or the label alone when it already ends in the argument's words
+/// ("Import DXF background" is not "Import DXF as background: background").
+fn run_label(label: &str, argument: &str) -> String {
+    let said = argument.trim().to_lowercase();
+    if said.is_empty() || label.to_lowercase().ends_with(&format!(" {said}")) {
+        label.to_owned()
+    } else {
+        format!("{label}: {argument}")
     }
 }
 
@@ -1613,5 +1690,47 @@ fn join_detail(a: &str, b: &str) -> String {
         (true, _) => b.to_owned(),
         (_, true) => a.to_owned(),
         _ => format!("{a}  {b}"),
+    }
+}
+
+#[cfg(test)]
+mod run_label_tests {
+    use super::run_label;
+
+    #[test]
+    fn an_argument_the_label_already_ends_in_is_not_repeated() {
+        assert_eq!(
+            run_label("Import DXF as background", "background"),
+            "Import DXF as background"
+        );
+        assert_eq!(run_label("Grid", "2.5"), "Grid: 2.5");
+        assert_eq!(
+            run_label("Add PLC card", "DI16 DQ8"),
+            "Add PLC card: DI16 DQ8"
+        );
+    }
+}
+
+#[cfg(test)]
+mod macro_run_order_tests {
+    use super::*;
+
+    #[test]
+    fn a_typed_run_offers_the_starter_before_the_circuit_librarys_feeder() {
+        let entry = |name: &str, folder: &str| MacroEntry {
+            name: name.into(),
+            folder: folder.into(),
+            detail: String::new(),
+            words: "motor dol contactor".into(),
+        };
+        let macros = [
+            entry("Motor feeder DOL", "Circuits/2 Protection"),
+            entry("Motor starter DOL", ""),
+        ];
+        let mut rows = Vec::new();
+        macro_run_rows("dol 4kW x3", &macros, 0, &mut rows);
+        rows.sort_by_key(|r| std::cmp::Reverse(r.score));
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[0].label, "Motor starter DOL ×3, 4kw");
     }
 }

@@ -180,6 +180,7 @@ Click the wire from terminal 4 to the transmitter **-B1** (the device this wire 
 text_nl = """
 Klik op de draad van klem 4 naar de zender **-B1** (het apparaat waar deze draad op eindigt, met de tag -B1) om hem te selecteren en voer dan **number wire 100** uit in het opdrachtveld. Het hele net krijgt 100 en nummerrondes laten het voortaan met rust. Een nummer dat een ander net al gebruikt, zoals 1, wordt geweigerd: de melding zegt "Wire number: 1 is already used on another net" en er verandert niets.
 """
+pause = true
 how = [
   "Click the vertical wire between terminal 4 and the transmitter -B1; it turns selected",
   "Press {key:view.command_palette}, type **number wire 100** and press Enter",
@@ -216,12 +217,12 @@ Renumber wires opent het venster in de stand Renumber: het nummert alle draden o
 how = [
   "Press {key:view.command_palette}, type **renumber wires** and press Enter",
   "In the window, check that **Project** is chosen next to Wires",
-  "Click **Renumber**, then close the pane with the **X** in its header or {key:edit.escape}",
+  "Click **Renumber**",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **renumber wires** en druk op Enter",
   "Controleer in het venster dat naast Wires **Project** gekozen is",
-  "Klik op **Renumber** en sluit het paneel met het **X** in de kop of {key:edit.escape}",
+  "Klik op **Renumber**",
 ]
 demo = [
   { press = "view.command_palette" },
@@ -232,7 +233,7 @@ demo = [
 # wire selected it still opens on "Project" in Renumber mode (open_numbering, SC-01).
 # Test: the click on Renumber applies one undo step; 5 renumbered (4 land on their own number), the typed net keeps 100.
 point = { ui = "palette.button" }
-expect = { all = [ { command = "wires.renumber" }, { signal = "wire_numbers_project" }, { signal = "wire_numbers_applied" } ] }
+expect = { all = [{ command = "wires.renumber" }, { signal = "wire_numbers_project" }, { signal = "wire_numbers_applied" }] }
 pause = true
 solve = [ { select = "" }, { command = "wires.renumber" }, { ui_click = "numbering.apply" } ]
 
@@ -246,6 +247,7 @@ Open the wire list again. Every row has a number now, 100 on the level loop and 
 text_nl = """
 Open de draadlijst opnieuw. Elke rij heeft nu een nummer, 100 op de niveaulus en geen nummer dubbel op verschillende netten.
 """
+pause = true
 how = [
   "Press {key:view.command_palette}, type **wire list** and press Enter",
 ]

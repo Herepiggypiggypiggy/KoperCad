@@ -1,9 +1,7 @@
 # PR stack, merge order
 
-1. #3597 `claude/project-thread-vdzvkv`: linked cursor and ring (ready for review)
-2. #3606 `claude/project-thread-vdzvkv-wire`: follow a wire (draft, base: 1)
-
-Neither has a QA evidence folder yet (`scripts/qa-evidence-build.sh <PR>` on each head).
+1. #3597 `claude/project-thread-vdzvkv`: linked cursor and ring (merged)
+2. #3606 `claude/project-thread-vdzvkv-wire`: follow a wire (base: main)
 
 ## Remaining, in order (next branch off 2)
 

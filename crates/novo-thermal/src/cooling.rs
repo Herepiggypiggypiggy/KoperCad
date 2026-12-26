@@ -448,7 +448,7 @@ impl Selection {
                     "planning size, not an article"
                 };
                 format!(
-                    "Needs about {:.0} W of cooling: {what} ({data}) holds about {:.0} °C inside.",
+                    "Needs about {:.0} W of cooling: {what} ({data}) holds the air inside at about {:.0} °C on average. Each device is judged on its own surface, so one with little air around it can still read over its limit.",
                     n.cooling_w, c.inside_c
                 )
             }

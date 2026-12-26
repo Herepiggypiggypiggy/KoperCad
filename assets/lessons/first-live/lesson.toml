@@ -64,20 +64,20 @@ id = "at-rest"
 title = "A plant at rest"
 title_nl = "Een installatie in rust"
 text = """
-The plant is at rest. The breakers are on and the stop button, a break contact, is closed. The start button is open, so the coil gets nothing.
+The plant is at rest. The breakers are on and the stop button, a break contact, is closed. The start button is open, so the coil gets nothing. Both buttons are on the page **Control circuit**, which you open in the next step.
 """
 text_nl = """
-De installatie is in rust. De automaten staan aan en de stopknop is gesloten: hij laat stroom door tot je hem indrukt. De startknop is open, dus de spoel krijgt niets.
+De installatie is in rust. De automaten staan aan en de stopknop is gesloten: hij laat stroom door tot je hem indrukt. De startknop is open, dus de spoel krijgt niets. Beide knoppen staan op de pagina **Control circuit**, die je in de volgende stap opent.
 """
 how = [
   "Read the status line at the bottom of the window.",
   "A round badge sits on every switch: empty is open, green is closed.",
-  "The other buttons on the card, such as Details and Controller, are for later lessons.",
+  "The other buttons on the card, such as Details and Protection, are for later lessons.",
 ]
 how_nl = [
   "Lees de statusregel onderaan het venster.",
   "Op elke schakelaar staat een ronde knop: leeg is open, groen is gesloten.",
-  "De andere knoppen op de kaart, zoals Details en Controller, zijn voor latere lessen.",
+  "De andere knoppen op de kaart, zoals Details en Protection, zijn voor latere lessen.",
 ]
 pause = true
 manual = "A reading step: the learner looks at the rest state; nothing to check."
@@ -119,12 +119,12 @@ Het sluiten van de startknop **-S1** voedt de spoel. De spoel trekt de contactor
 how = [
   "Press and hold the mouse button on the round badge of the start button **-S1**; a push button springs back when you let go.",
   "The coil **-K1** turns green. The card says **-K1** pulled in and the motor runs.",
-  "Now let go of the mouse button. The step moves on when you have let go.",
+  "Now let go of the mouse button. The step ticks when you have let go.",
 ]
 how_nl = [
   "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
   "De spoel **-K1** wordt groen. De kaart zegt dat **-K1** is aangetrokken en de motor draait.",
-  "Laat nu de muisknop los. De stap gaat verder als je hebt losgelaten.",
+  "Laat nu de muisknop los. De stap krijgt een vinkje als je hebt losgelaten.",
 ]
 demo = [
   { move = { at = { device = "-S1" } } },

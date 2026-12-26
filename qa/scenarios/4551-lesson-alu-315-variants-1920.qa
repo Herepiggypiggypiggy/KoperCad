@@ -1,6 +1,7 @@
 @title Lesson walk by real input: Name the choices: variants and the PDF of one machine (alu-315-variants, 1920)
 @area Learn
 @sizes 1920x1080
+@auto_next
 # Started from `kopercad-cli lesson qa alu-315-variants`, then edited by hand: Home before the selections, the motor circle clicked by point, expect "3 selected". "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
@@ -34,7 +35,7 @@ shot 03-add-option-card
 click_text "Add an option" #2
 wait 10
 shot 03-add-option-form
-click 1640 795
+click 1640 774
 wait 4
 text "Cooling fan"
 wait 4
@@ -113,6 +114,11 @@ check_layout
 note step 8 save-without
 expect "Save the choice Without fan"
 shot 08-save-without-card
+# The window is docked under the card: bring the Variants part into view.
+click_text "Add an option"
+wait 6
+scroll 1750 850 -10 line
+wait 8
 click_anchor variants.name
 wait 4
 text "Without fan"
@@ -130,6 +136,10 @@ text "option cooling fan on"
 wait 6
 key Enter
 wait 10
+scroll 1750 650 1000 line
+wait 10
+scroll 1750 650 -10 line
+wait 8
 click_anchor variants.name
 wait 4
 text "With fan"

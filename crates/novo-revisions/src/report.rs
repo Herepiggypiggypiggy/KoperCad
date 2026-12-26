@@ -79,7 +79,7 @@ pub fn change_report(
             vec![
                 Cell::text(page_name(sheet.page)),
                 Cell::text(sheet.name.clone()),
-                Cell::text(sheet.report.clone()),
+                Cell::text(report_title(&sheet.report)),
                 Cell::text(change),
             ],
             Vec::new(),
@@ -132,4 +132,12 @@ fn value(field: &FieldChange) -> String {
     }
     let show = |v: &Option<String>| v.clone().unwrap_or_else(|| "(none)".to_owned());
     format!("{} → {}", show(&field.old), show(&field.new))
+}
+
+/// What a generated sheet's report is called, not its code (PC2-152).
+pub fn report_title(id: &str) -> String {
+    novo_reports::standard_reports()
+        .iter()
+        .find(|r| r.id() == id)
+        .map_or_else(|| id.to_owned(), |r| r.title())
 }

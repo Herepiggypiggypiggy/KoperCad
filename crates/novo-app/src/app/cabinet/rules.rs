@@ -8,6 +8,7 @@
 //! numbers are practice values, not a standard: see
 //! `docs/design/cabinet-layout.md` section 5b.1.
 
+use novo_layout::rule_words::{rule_sentence, zone_words};
 use std::path::{Path, PathBuf};
 
 use eframe::egui;
@@ -214,8 +215,11 @@ pub(in crate::app) fn annotate(facts: &mut Facts, state: &RulesState, judged: &J
         if let Some(spec) = judged.specs.iter().find(|s| s.id == d.id) {
             let (index, rule) = state.rules.rule_for_kind(&spec.kind);
             d.rule = Some(match index {
-                Some(i) => format!("rule {}", state.rules.rule_text(i)),
-                None => format!("no rule for {}, so the middle zone", rule.zone.as_str()),
+                Some(_) => rule_sentence(&rule),
+                None => format!(
+                    "No rule for this kind, so it goes to {}.",
+                    zone_words(rule.zone)
+                ),
             });
         }
         d.why = state
@@ -518,7 +522,7 @@ pub(in crate::app) fn show_cut_tab(ui: &mut egui::Ui, lists: Option<&CutLists>) 
                     .marks
                     .get(&id)
                     .cloned()
-                    .unwrap_or_else(|| format!("Rail {id}"))
+                    .unwrap_or_else(|| "A rail".to_owned())
             };
             for (n, bar) in plan.bars.iter().enumerate() {
                 ui.label(format!("{}. {}", n + 1, bar.line(&plan.stock, &label)));
@@ -563,13 +567,14 @@ pub(in crate::app) fn show_cut_tab(ui: &mut egui::Ui, lists: Option<&CutLists>) 
         for (w, h, plan) in &lists.ducts {
             ui.strong(format!("Duct {w:.0} x {h:.0}"));
             summary(ui, plan);
-            // The mark of the drawing; where the wire production report
-            // calls the same duct something else, that name follows.
-            let label = |id: u64| match (lists.marks.get(&id), lists.duct_names.get(&id)) {
-                (Some(mark), Some(wire)) if mark != wire => format!("{mark} (wires: {wire})"),
-                (Some(mark), _) => mark.clone(),
-                (None, Some(wire)) => wire.clone(),
-                (None, None) => "duct ?".to_owned(),
+            // A factory duct has no place among the plate's marks: it goes by its wire list name.
+            let label = |id: u64| {
+                lists
+                    .marks
+                    .get(&id)
+                    .or_else(|| lists.duct_names.get(&id))
+                    .cloned()
+                    .unwrap_or_else(|| "A duct".to_owned())
             };
             for (n, bar) in plan.bars.iter().enumerate() {
                 ui.label(format!("{}. {}", n + 1, bar.line(&plan.stock, &label)));

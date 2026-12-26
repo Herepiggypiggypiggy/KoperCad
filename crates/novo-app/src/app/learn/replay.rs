@@ -21,6 +21,8 @@ thread_local! {
     static SYNTHETIC_CLICKS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     /// Filled by [`Drive::replay_lesson`]: pointers to controls that were not on screen.
     pub(in crate::app) static POINTER_MISSES: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+    /// Filled by [`Drive::replay_lesson`]: steps that were done before anything was done on them.
+    static HELD_ON_OPEN: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 thread_local! {
@@ -103,6 +105,7 @@ impl Drive {
             | SolveOp::Measure(_)
             | SolveOp::MarkLogRow(_)
             | SolveOp::ShowWhere(_)
+            | SolveOp::LiveProcess(_)
             | SolveOp::SetSafety(_)
             | SolveOp::SetPotential(_) => {
                 // A frame wherever the editor would get one between two of
@@ -372,18 +375,9 @@ impl Drive {
     pub(in crate::app) fn replay_lesson(&mut self, id: &str) -> Vec<(String, Outcome)> {
         self.app.learn.keep_save_prompt = true;
         self.app.learn.gate.dialogs_answered = true;
-        // Macros a lesson saves stay out of the person's library (a second save of one name is
-        // refused there).
-        static RUN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
-        let macros = std::env::temp_dir().join(format!(
-            "kopercad-replay-macros-{}-{}",
-            std::process::id(),
-            RUN.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-        ));
-        let library = novo_parts::MacroLibrary::new(macros, "user");
-        self.app.wb.macro_windows.place.library = Some(library.clone());
-        self.app.wb.macro_windows.browser =
-            crate::app::macros::browser::MacroBrowser::with_library(library);
+        // Macros a lesson saves stay out of the person's library, and each replay starts without
+        // those of the one before (a second save of one name is refused there).
+        self.empty_macro_library();
         // Windows an earlier lesson's solve left open would sit over the
         // controls this lesson clicks.
         self.app.wb.macro_windows.browser.open = false;
@@ -453,6 +447,10 @@ impl Drive {
                 })
                 .unwrap_or_default();
             for skipped in passed {
+                // Ticked and moved on before anything was done on it.
+                if !matches!(skipped.expect, None | Some(Check::Gate(_))) {
+                    HELD_ON_OPEN.with(|h| h.borrow_mut().push(format!("{id}/{}", skipped.id)));
+                }
                 let outcome = if skipped.expect.is_some() {
                     Outcome::Unverified
                 } else {
@@ -481,6 +479,18 @@ impl Drive {
             let lesson_id = id_of_run(&self.app);
             let before = self.pointer_misses(&lesson_id, &step);
             let synthetic = SYNTHETIC_CLICKS.with(std::cell::Cell::get);
+            // A gate step asks whether something still holds, so it may open ticked. Any other
+            // step that does has nothing for the learner to do.
+            if !matches!(step.expect, Some(Check::Gate(_)))
+                && self
+                    .app
+                    .learn
+                    .run
+                    .as_ref()
+                    .is_some_and(|r| r.held_on_open())
+            {
+                HELD_ON_OPEN.with(|h| h.borrow_mut().push(format!("{lesson_id}/{}", step.id)));
+            }
             // The searches the step asks for, with the project as it is now.
             self.check_searches(&lesson_id, &step);
             let outcome = match self.replay_step(&step) {
@@ -948,6 +958,13 @@ fn replay_alone_shard(shard: usize) {
          add a fallback in learn::labels::anchor_fallback, or fix the step):\n{}",
         misses.join("\n")
     );
+    let held = HELD_ON_OPEN.with(|h| h.borrow().clone());
+    assert!(
+        held.is_empty(),
+        "steps already done as they open (make the check ask for the change, or turn the step \
+         into a reading step):\n{}",
+        held.join("\n")
+    );
     let wrong: Vec<String> = SEARCH_MISSES.with(|m| m.borrow().iter().cloned().collect());
     assert!(
         wrong.is_empty(),
@@ -961,6 +978,28 @@ fn replay_alone_shard(shard: usize) {
 /// into exactly one shard. The names share one prefix, so `every_shipped_lesson_replays_alone`
 /// still selects all of them.
 const SHARDS: usize = 8;
+
+/// The macro folders of two drives, and of two replays by one drive, are different folders that
+/// go away afterwards: a macro an earlier run left behind could make a lesson's save fail.
+#[test]
+fn every_replay_has_a_macro_folder_of_its_own() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = |d: &Drive| {
+        let windows = &d.app.wb.macro_windows;
+        windows.place.library.as_ref().unwrap().root().to_owned()
+    };
+    let mut one = Drive::new(&dir.path().join("one"));
+    let two = Drive::new(&dir.path().join("two"));
+    let first = root(&one);
+    assert_ne!(first, root(&two));
+    one.replay_lesson("alu-322-feeder-macro");
+    let second = root(&one);
+    assert_ne!(first, second);
+    assert!(!first.exists(), "{first:?} is still there");
+    assert!(second.exists());
+    drop(one);
+    assert!(!second.exists(), "{second:?} is still there");
+}
 
 macro_rules! replay_alone_shards {
     ($($name:ident = $n:literal),+ $(,)?) => {

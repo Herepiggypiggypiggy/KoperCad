@@ -1,0 +1,13 @@
+@title Reports: the bill of materials names a strip's terminals without a part (PC2-94)
+@area Reports
+@env KOPERCAD_MENU_NAMES=1
+# Motor starter example, Reports, Bill of materials: =A1+CAB-X0 is listed under devices without parts, as the problem list says.
+open_starter_example
+wait 20
+click_text Reports
+wait 10
+click_text "Bill of materials"
+wait 10
+expect "Terminals N have no part"
+shot bom-without-parts
+check_layout
