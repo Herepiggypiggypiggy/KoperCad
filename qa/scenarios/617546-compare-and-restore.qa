@@ -1,0 +1,33 @@
+@title Compare revisions lists no revision record, and restore asks a question
+@area Reports
+open qa/fixtures/door-cutouts.novo
+wait 20
+key ctrl+k
+wait 4
+text Issue revision
+wait 4
+key Enter
+wait 10
+text First issue
+wait 3
+key Enter
+wait 15
+key ctrl+k
+wait 4
+text add card DI16 DQ8
+wait 5
+key Enter
+wait 10
+key ctrl+k
+wait 4
+text Compare revisions
+wait 4
+key Enter
+wait 25
+expect_not "Revision record"
+shot compare
+click_text "Restore this page to A"
+wait 15
+expect "Replace"
+expect_not "Yes, replace"
+shot restore-question
