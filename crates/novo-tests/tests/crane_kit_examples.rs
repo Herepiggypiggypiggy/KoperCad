@@ -140,7 +140,19 @@ fn the_default_crane_has_its_cabinet_on_the_plate_and_stands_still_at_rest() {
             .count()
     };
     assert_eq!(running(&rest), 0, "a motor runs with nothing pressed");
-    assert!(rest.energized.is_empty(), "a coil or brake is on at rest");
+    // Monitoring relays (motor thermistors, load cell) are pulled in whenever the control supply
+    // is healthy; no contactor or brake may be.
+    let on: Vec<_> = rest
+        .energized
+        .iter()
+        .filter_map(|s| project.symbol(*s))
+        .filter(|s| {
+            let kind = &s.symbol.0;
+            !kind.ends_with("/ptc_relay") && !kind.ends_with("/load_cell_relay")
+        })
+        .map(|s| s.symbol.0.clone())
+        .collect();
+    assert!(on.is_empty(), "a coil or brake is on at rest: {on:?}");
 
     // The hoist still turns when the main contactor and two of its own are pulled in by hand.
     let coils = |prefix: &str| -> Vec<novo_core::SymbolId> {
