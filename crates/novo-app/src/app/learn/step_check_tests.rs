@@ -430,6 +430,21 @@ fn a_real_variant_pdf_export_ticks_the_export_step() {
     lv.ticked("export-variant");
 }
 
+/// B7-262: the live view and the PLC overview of one lesson do not stay on into the next.
+#[test]
+fn a_new_lesson_starts_with_the_live_view_and_plc_overview_closed() {
+    let mut lv = Lv::start("tin206-first-program");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "sim.live", None);
+    lv.d.app.run_command(&ctx, "plc.overview", None);
+    lv.frames(3);
+    assert!(lv.d.app.wb.live.on && lv.d.app.wb.plc.overview);
+    lv.d.app.start_lesson("tags-and-pages");
+    lv.frames(3);
+    assert!(!lv.d.app.wb.live.on, "the live view stayed on");
+    assert!(!lv.d.app.wb.plc.overview, "the PLC overview stayed open");
+}
+
 /// Batch 32: F8 starts at the warning (on the plate) and goes on from the Cabinet to the next
 /// problem on the drawing.
 #[test]
