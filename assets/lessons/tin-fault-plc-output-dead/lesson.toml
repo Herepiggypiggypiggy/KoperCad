@@ -161,8 +161,8 @@ Before the proof, switch the same output off again, so that the next step shows 
 text_nl = """
 Zet voor het bewijs dezelfde uitgang weer uit, zodat de volgende stap toont dat jouw commando alleen **-K21** start.
 """
-how = ["Click the badge on the first DO box of -A3 once more."]
-how_nl = ["Klik nog een keer op het bolletje op het eerste vak DO van -A3."]
+how = ["If the badge on the first DO box of -A3 is filled, click it once to switch the output off. If it is already empty, leave it and press {ui:build_order.next}."]
+how_nl = ["Is het bolletje op het eerste vak DO van -A3 gevuld, klik er dan een keer op om de uitgang uit te zetten. Is het al leeg, laat het zo en druk op {ui:build_order.next}."]
 hints = ["The badge is empty when the output is off. If it does not change, click it once more."]
 hints_nl = ["Het bolletje is leeg als de uitgang uit is. Verandert het niet, klik dan nog een keer."]
 expect = { not = { coil_on = "-K21" } }
