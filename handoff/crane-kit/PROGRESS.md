@@ -88,5 +88,5 @@ The two-crane example now has `defects.toml` (9 planted defects: cable sizes, a 
 
 ## PW-B-131 (2026-12-26): restart protection in the crane template
 - `crates/novo-examples/src/gallery/template/restart.rs` (called from `connect_supply`): armed relay K (fed through Start's break contact, held by its own make contact) in the Start branch only; zero chain = break contacts of every motion button in series through the motion pages (`CRANE-ZERO-n`); trip chain = temperature switch (break) and motor protection breaker auxiliary (make 13-14, follows the handle) of every motion in the control feed of the main page (`CRANE-TRIP-n`), so a trip drops the main contactor.
-- Tests: `crates/novo-tests/tests/crane_template_restart.rs` (five template variants: held button, e-stop reset, stuck Start, trips put back). Scenario 28170.
+- Tests: `crates/novo-tests/tests/crane_template_restart.rs` (five template variants: held button, e-stop reset, stuck Start, trips put back). Scenario 29170.
 - Not covered: frequency converter fault (the converter's own start-inhibit is a drive parameter), radio receiver outputs (no maker data sheet for a released-joystick interlock), the seven kit examples (row PW-B-131-kit, PW-B-136, after the stable cut).
