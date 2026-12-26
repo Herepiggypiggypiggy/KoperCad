@@ -13,3 +13,5 @@
 5. Drag a device from the drawing onto the plate.
 6. PLC program as a view.
 7. A view on a second monitor (egui viewport).
+
+2026-12-26 22:40Z: #3606 is synced with main (07188f06, base main; split 16 and view3d 306 tests, clippy clean), still DRAFT: in `qa/pr3606-07188f06` scenario 27385 passes but no wire is visibly lit on the plate. Find out why before marking it ready.
