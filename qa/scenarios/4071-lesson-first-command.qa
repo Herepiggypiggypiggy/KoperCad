@@ -23,6 +23,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 find-device
 expect "Jump to a device by its tag"
 shot 03-find-device-card
@@ -33,6 +35,8 @@ wait 8
 wait 12
 shot 03-find-device-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 run-command
 expect "Run a command by name"
 shot 04-run-command-card
@@ -41,6 +45,8 @@ wait 6
 wait 12
 shot 04-run-command-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 use-key
 expect "Use the key instead"
 shot 05-use-key-card
@@ -49,13 +55,14 @@ wait 6
 wait 12
 shot 05-use-key-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 done
 expect "What you can do now"
 shot 06-done-card
 wait 12
 shot 06-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

@@ -2642,6 +2642,58 @@ fn the_title_block_prints_the_page_and_the_set_revision() {
 }
 
 #[test]
+fn the_revision_table_moves_off_a_part_drawn_where_it_stood() {
+    let (mut doc, page, ..) = doc();
+    let mut ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+    let revisions = TitleRevisions {
+        table: vec![RevisionRow {
+            index: "A".into(),
+            ..RevisionRow::default()
+        }],
+        ..TitleRevisions::default()
+    };
+    ps.set_revisions(doc.project(), Some(revisions));
+    let head = |ps: &PageScene| {
+        ps.scene()
+            .get(item_id(page))
+            .unwrap()
+            .labels
+            .iter()
+            .find(|l| l.text == "Changed")
+            .expect("the table has a head row")
+            .pos
+    };
+    let above = head(&ps);
+    let (motor, changes) = doc
+        .transact("motor", |tx| {
+            let device = tx.add_device(DeviceTag::parse("-M1")?, "Motor")?;
+            tx.place_symbol(
+                page,
+                "iec/coil",
+                MPlacement::at(Point::new(f64::from(above.x), f64::from(above.y))),
+                Vec::new(),
+                SymbolRole::Device { device, main: true },
+            )
+        })
+        .unwrap();
+    ps.apply(doc.project(), &changes, &PlaceholderArt);
+    let moved = head(&ps);
+    let part = ps.scene().item_bounds(item_id(motor)).unwrap();
+    assert!(moved != above, "the table left the part's place");
+    assert!(
+        !part.intersects(&crate::Aabb::from_corners(moved, moved)),
+        "{moved} is on {part:?}"
+    );
+    // Built afresh it stands in the same place.
+    ps.rebuild(doc.project(), &PlaceholderArt);
+    assert_eq!(head(&ps), moved);
+    // With the part gone it goes back above the title block.
+    let (_, changes) = doc.transact("delete", |tx| tx.remove(motor)).unwrap();
+    ps.apply(doc.project(), &changes, &PlaceholderArt);
+    assert_eq!(head(&ps), above);
+}
+
+#[test]
 fn frame_has_columns_and_title_block() {
     let (mut doc, page, ..) = doc();
     doc.transact("info", |tx| {

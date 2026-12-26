@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-problems-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 next
 expect "Walk the problems"
 shot 03-next-card
@@ -35,7 +37,6 @@ wait 6
 wait 12
 shot 03-next-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 4 conveyor
@@ -52,6 +53,8 @@ wait 8
 wait 12
 shot 04-conveyor-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 forward
 expect "Run the conveyor"
 shot 05-forward-card
@@ -62,6 +65,8 @@ wait 12
 wait 12
 shot 05-forward-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 mixer
 expect "Mixer: the star path"
 shot 06-mixer-card
@@ -76,6 +81,8 @@ wait 8
 wait 12
 shot 06-mixer-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 mixer-start
 expect "Start the mixer in star"
 shot 07-mixer-start-card
@@ -84,6 +91,8 @@ wait 12
 wait 12
 shot 07-mixer-start-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 safety
 expect "Safety: the relay cannot reset"
 shot 08-safety-card
@@ -98,6 +107,8 @@ wait 8
 wait 12
 shot 08-safety-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 plc
 expect "The PLC inputs"
 shot 09-plc-card
@@ -110,6 +121,8 @@ wait 10
 wait 12
 shot 09-plc-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 standards
 expect "Run the standards check on the whole project"
 shot 10-standards-card
@@ -124,6 +137,8 @@ wait 10
 wait 12
 shot 10-standards-after
 check_layout
+try click_text "Next"
+wait 12
 note step 11 handover
 expect "Before you hand it over"
 shot 11-handover-card
@@ -132,7 +147,6 @@ wait 8
 wait 12
 shot 11-handover-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 12 done
