@@ -826,60 +826,68 @@ tag = "=CNV+CAB-S1"
 at = [30.0, 64.0]
 
 [[element]]
-kind = "junction"
+kind = "symbol"
 page = "6"
-id = "j106"
+id = "s106"
+symbol = "iec/contacts/no"
+tag = "=CNV+CAB-K9"
 at = [30.0, 88.0]
 
 [[element]]
-kind = "symbol"
+kind = "junction"
 page = "6"
-id = "s107"
-symbol = "iec/operators/pushbutton_no"
-tag = "=CNV+CAB-S2"
-at = [30.0, 96.0]
+id = "j107"
+at = [30.0, 112.0]
 
 [[element]]
 kind = "symbol"
 page = "6"
 id = "s108"
-symbol = "iec/contacts/no"
-tag = "=CNV+CAB-K10"
-at = [46.0, 96.0]
-
-[[element]]
-kind = "junction"
-page = "6"
-id = "j109"
+symbol = "iec/operators/pushbutton_no"
+tag = "=CNV+CAB-S2"
 at = [30.0, 120.0]
 
 [[element]]
 kind = "symbol"
 page = "6"
-id = "s110"
-symbol = "iec/coils/relay"
+id = "s109"
+symbol = "iec/contacts/no"
 tag = "=CNV+CAB-K10"
-at = [30.0, 136.0]
+at = [46.0, 120.0]
 
 [[element]]
-kind = "feed"
+kind = "junction"
 page = "6"
-id = "f111"
-potential = "0V"
-at = [30.0, 156.0]
-down = true
+id = "j110"
+at = [30.0, 144.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "s111"
+symbol = "iec/coils/relay"
+tag = "=CNV+CAB-K10"
+at = [30.0, 160.0]
 
 [[element]]
 kind = "feed"
 page = "6"
 id = "f112"
+potential = "0V"
+at = [30.0, 180.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "f113"
 potential = "+24V"
 at = [80.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "6"
-id = "s113"
+id = "s114"
 symbol = "iec/contacts/no"
 tag = "=CNV+CAB-K10"
 at = [80.0, 40.0]
@@ -887,7 +895,7 @@ at = [80.0, 40.0]
 [[element]]
 kind = "symbol"
 page = "6"
-id = "s114"
+id = "s115"
 symbol = "iec/signalling/lamp_green"
 tag = "=CNV+CAB-H1"
 at = [80.0, 64.0]
@@ -895,7 +903,7 @@ at = [80.0, 64.0]
 [[element]]
 kind = "feed"
 page = "6"
-id = "f115"
+id = "f116"
 potential = "0V"
 at = [80.0, 84.0]
 down = true
@@ -903,240 +911,101 @@ down = true
 [[element]]
 kind = "feed"
 page = "7"
-id = "f116"
+id = "f117"
 potential = "+24V"
 at = [30.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "7"
-id = "s117"
-symbol = "iec/contacts/no"
-tag = "=CNV+CAB-K12"
+id = "s118"
+symbol = "iec/contacts/nc"
+tag = "=CNV+CAB-Q11"
 at = [30.0, 40.0]
 
 [[element]]
 kind = "symbol"
 page = "7"
-id = "s118"
-symbol = "iec/coils/timer_on_delay"
-tag = "=CNV+CAB-K31"
+id = "s119"
+symbol = "iec/contacts/nc"
+tag = "=CNV+CAB-Q12"
 at = [30.0, 64.0]
 
 [[element]]
-kind = "feed"
+kind = "symbol"
 page = "7"
-id = "f119"
-potential = "0V"
-at = [30.0, 84.0]
-down = true
-
-[[element]]
-kind = "feed"
-page = "7"
-id = "f120"
-potential = "+24V"
-at = [80.0, 24.0]
+id = "s120"
+symbol = "iec/contacts/nc"
+tag = "=CNV+CAB-Q13"
+at = [30.0, 88.0]
 
 [[element]]
 kind = "symbol"
 page = "7"
 id = "s121"
-symbol = "iec/contacts/no_delay_on"
-tag = "=CNV+CAB-K31"
-at = [80.0, 40.0]
+symbol = "iec/contacts/nc"
+tag = "=CNV+CAB-Q14"
+at = [30.0, 112.0]
 
 [[element]]
 kind = "symbol"
 page = "7"
 id = "s122"
 symbol = "iec/contacts/nc"
-tag = "=CNV+CAB-K51"
-at = [80.0, 64.0]
+tag = "=CNV+CAB-Q15"
+at = [30.0, 136.0]
 
 [[element]]
 kind = "symbol"
 page = "7"
 id = "s123"
-symbol = "iec/coils/contactor"
-tag = "=CNV+CAB-K11"
-at = [80.0, 88.0]
+symbol = "iec/contacts/nc"
+tag = "=CNV+CAB-Q16"
+at = [30.0, 160.0]
 
 [[element]]
-kind = "feed"
+kind = "symbol"
 page = "7"
-id = "f124"
-potential = "0V"
-at = [80.0, 108.0]
-down = true
+id = "s124"
+symbol = "iec/coils/relay"
+tag = "=CNV+CAB-K9"
+at = [30.0, 184.0]
 
 [[element]]
 kind = "feed"
 page = "7"
 id = "f125"
-potential = "+24V"
-at = [160.0, 24.0]
-
-[[element]]
-kind = "symbol"
-page = "7"
-id = "s126"
-symbol = "iec/contacts/no"
-tag = "=CNV+CAB-K13"
-at = [160.0, 40.0]
-
-[[element]]
-kind = "symbol"
-page = "7"
-id = "s127"
-symbol = "iec/coils/timer_on_delay"
-tag = "=CNV+CAB-K32"
-at = [160.0, 64.0]
-
-[[element]]
-kind = "feed"
-page = "7"
-id = "f128"
 potential = "0V"
-at = [160.0, 84.0]
-down = true
-
-[[element]]
-kind = "feed"
-page = "7"
-id = "f129"
-potential = "+24V"
-at = [210.0, 24.0]
-
-[[element]]
-kind = "symbol"
-page = "7"
-id = "s130"
-symbol = "iec/contacts/no_delay_on"
-tag = "=CNV+CAB-K32"
-at = [210.0, 40.0]
-
-[[element]]
-kind = "symbol"
-page = "7"
-id = "s131"
-symbol = "iec/contacts/nc"
-tag = "=CNV+CAB-K52"
-at = [210.0, 64.0]
-
-[[element]]
-kind = "symbol"
-page = "7"
-id = "s132"
-symbol = "iec/coils/contactor"
-tag = "=CNV+CAB-K12"
-at = [210.0, 88.0]
-
-[[element]]
-kind = "feed"
-page = "7"
-id = "f133"
-potential = "0V"
-at = [210.0, 108.0]
-down = true
-
-[[element]]
-kind = "feed"
-page = "7"
-id = "f134"
-potential = "+24V"
-at = [290.0, 24.0]
-
-[[element]]
-kind = "symbol"
-page = "7"
-id = "s135"
-symbol = "iec/contacts/no"
-tag = "=CNV+CAB-K14"
-at = [290.0, 40.0]
-
-[[element]]
-kind = "symbol"
-page = "7"
-id = "s136"
-symbol = "iec/coils/timer_on_delay"
-tag = "=CNV+CAB-K33"
-at = [290.0, 64.0]
-
-[[element]]
-kind = "feed"
-page = "7"
-id = "f137"
-potential = "0V"
-at = [290.0, 84.0]
-down = true
-
-[[element]]
-kind = "feed"
-page = "7"
-id = "f138"
-potential = "+24V"
-at = [340.0, 24.0]
-
-[[element]]
-kind = "symbol"
-page = "7"
-id = "s139"
-symbol = "iec/contacts/no_delay_on"
-tag = "=CNV+CAB-K33"
-at = [340.0, 40.0]
-
-[[element]]
-kind = "symbol"
-page = "7"
-id = "s140"
-symbol = "iec/contacts/nc"
-tag = "=CNV+CAB-K53"
-at = [340.0, 64.0]
-
-[[element]]
-kind = "symbol"
-page = "7"
-id = "s141"
-symbol = "iec/coils/contactor"
-tag = "=CNV+CAB-K13"
-at = [340.0, 88.0]
-
-[[element]]
-kind = "feed"
-page = "7"
-id = "f142"
-potential = "0V"
-at = [340.0, 108.0]
+at = [30.0, 204.0]
 down = true
 
 [[element]]
 kind = "feed"
 page = "8"
-id = "f143"
+id = "f126"
 potential = "+24V"
 at = [30.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "8"
-id = "s144"
+id = "s127"
 symbol = "iec/contacts/no"
-tag = "=CNV+CAB-K15"
+tag = "=CNV+CAB-K12"
 at = [30.0, 40.0]
 
 [[element]]
 kind = "symbol"
 page = "8"
-id = "s145"
+id = "s128"
 symbol = "iec/coils/timer_on_delay"
-tag = "=CNV+CAB-K34"
+tag = "=CNV+CAB-K31"
 at = [30.0, 64.0]
 
 [[element]]
 kind = "feed"
 page = "8"
-id = "f146"
+id = "f129"
 potential = "0V"
 at = [30.0, 84.0]
 down = true
@@ -1144,69 +1013,77 @@ down = true
 [[element]]
 kind = "feed"
 page = "8"
-id = "f147"
+id = "f130"
 potential = "+24V"
 at = [80.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "8"
-id = "s148"
+id = "s131"
 symbol = "iec/contacts/no_delay_on"
-tag = "=CNV+CAB-K34"
+tag = "=CNV+CAB-K31"
 at = [80.0, 40.0]
 
 [[element]]
 kind = "symbol"
 page = "8"
-id = "s149"
+id = "s132"
 symbol = "iec/contacts/nc"
-tag = "=CNV+CAB-K54"
+tag = "=CNV+CAB-K51"
 at = [80.0, 64.0]
 
 [[element]]
 kind = "symbol"
 page = "8"
-id = "s150"
-symbol = "iec/coils/contactor"
-tag = "=CNV+CAB-K14"
+id = "s133"
+symbol = "iec/contacts/nc"
+tag = "=CNV+CAB-Q11"
 at = [80.0, 88.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s134"
+symbol = "iec/coils/contactor"
+tag = "=CNV+CAB-K11"
+at = [80.0, 112.0]
 
 [[element]]
 kind = "feed"
 page = "8"
-id = "f151"
+id = "f135"
 potential = "0V"
-at = [80.0, 108.0]
+at = [80.0, 132.0]
 down = true
 
 [[element]]
 kind = "feed"
 page = "8"
-id = "f152"
+id = "f136"
 potential = "+24V"
 at = [160.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "8"
-id = "s153"
+id = "s137"
 symbol = "iec/contacts/no"
-tag = "=CNV+CAB-K16"
+tag = "=CNV+CAB-K13"
 at = [160.0, 40.0]
 
 [[element]]
 kind = "symbol"
 page = "8"
-id = "s154"
+id = "s138"
 symbol = "iec/coils/timer_on_delay"
-tag = "=CNV+CAB-K35"
+tag = "=CNV+CAB-K32"
 at = [160.0, 64.0]
 
 [[element]]
 kind = "feed"
 page = "8"
-id = "f155"
+id = "f139"
 potential = "0V"
 at = [160.0, 84.0]
 down = true
@@ -1214,77 +1091,327 @@ down = true
 [[element]]
 kind = "feed"
 page = "8"
-id = "f156"
+id = "f140"
 potential = "+24V"
 at = [210.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "8"
-id = "s157"
+id = "s141"
 symbol = "iec/contacts/no_delay_on"
-tag = "=CNV+CAB-K35"
+tag = "=CNV+CAB-K32"
 at = [210.0, 40.0]
 
 [[element]]
 kind = "symbol"
 page = "8"
-id = "s158"
+id = "s142"
 symbol = "iec/contacts/nc"
-tag = "=CNV+CAB-K55"
+tag = "=CNV+CAB-K52"
 at = [210.0, 64.0]
 
 [[element]]
 kind = "symbol"
 page = "8"
-id = "s159"
-symbol = "iec/coils/contactor"
-tag = "=CNV+CAB-K15"
+id = "s143"
+symbol = "iec/contacts/nc"
+tag = "=CNV+CAB-Q12"
 at = [210.0, 88.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s144"
+symbol = "iec/coils/contactor"
+tag = "=CNV+CAB-K12"
+at = [210.0, 112.0]
 
 [[element]]
 kind = "feed"
 page = "8"
-id = "f160"
+id = "f145"
 potential = "0V"
-at = [210.0, 108.0]
+at = [210.0, 132.0]
 down = true
 
 [[element]]
 kind = "feed"
 page = "8"
-id = "f161"
+id = "f146"
+potential = "+24V"
+at = [290.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s147"
+symbol = "iec/contacts/no"
+tag = "=CNV+CAB-K14"
+at = [290.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s148"
+symbol = "iec/coils/timer_on_delay"
+tag = "=CNV+CAB-K33"
+at = [290.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "f149"
+potential = "0V"
+at = [290.0, 84.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "f150"
 potential = "+24V"
 at = [340.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "8"
+id = "s151"
+symbol = "iec/contacts/no_delay_on"
+tag = "=CNV+CAB-K33"
+at = [340.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s152"
+symbol = "iec/contacts/nc"
+tag = "=CNV+CAB-K53"
+at = [340.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s153"
+symbol = "iec/contacts/nc"
+tag = "=CNV+CAB-Q13"
+at = [340.0, 88.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s154"
+symbol = "iec/coils/contactor"
+tag = "=CNV+CAB-K13"
+at = [340.0, 112.0]
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "f155"
+potential = "0V"
+at = [340.0, 132.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "9"
+id = "f156"
+potential = "+24V"
+at = [30.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "s157"
+symbol = "iec/contacts/no"
+tag = "=CNV+CAB-K15"
+at = [30.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "s158"
+symbol = "iec/coils/timer_on_delay"
+tag = "=CNV+CAB-K34"
+at = [30.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "9"
+id = "f159"
+potential = "0V"
+at = [30.0, 84.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "9"
+id = "f160"
+potential = "+24V"
+at = [80.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "s161"
+symbol = "iec/contacts/no_delay_on"
+tag = "=CNV+CAB-K34"
+at = [80.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
 id = "s162"
+symbol = "iec/contacts/nc"
+tag = "=CNV+CAB-K54"
+at = [80.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "s163"
+symbol = "iec/contacts/nc"
+tag = "=CNV+CAB-Q14"
+at = [80.0, 88.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "s164"
+symbol = "iec/coils/contactor"
+tag = "=CNV+CAB-K14"
+at = [80.0, 112.0]
+
+[[element]]
+kind = "feed"
+page = "9"
+id = "f165"
+potential = "0V"
+at = [80.0, 132.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "9"
+id = "f166"
+potential = "+24V"
+at = [160.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "s167"
+symbol = "iec/contacts/no"
+tag = "=CNV+CAB-K16"
+at = [160.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "s168"
+symbol = "iec/coils/timer_on_delay"
+tag = "=CNV+CAB-K35"
+at = [160.0, 64.0]
+
+[[element]]
+kind = "feed"
+page = "9"
+id = "f169"
+potential = "0V"
+at = [160.0, 84.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "9"
+id = "f170"
+potential = "+24V"
+at = [210.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "s171"
+symbol = "iec/contacts/no_delay_on"
+tag = "=CNV+CAB-K35"
+at = [210.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "s172"
+symbol = "iec/contacts/nc"
+tag = "=CNV+CAB-K55"
+at = [210.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "s173"
+symbol = "iec/contacts/nc"
+tag = "=CNV+CAB-Q15"
+at = [210.0, 88.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "s174"
+symbol = "iec/coils/contactor"
+tag = "=CNV+CAB-K15"
+at = [210.0, 112.0]
+
+[[element]]
+kind = "feed"
+page = "9"
+id = "f175"
+potential = "0V"
+at = [210.0, 132.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "9"
+id = "f176"
+potential = "+24V"
+at = [340.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "s177"
 symbol = "iec/contacts/no"
 tag = "=CNV+CAB-K10"
 at = [340.0, 40.0]
 
 [[element]]
 kind = "symbol"
-page = "8"
-id = "s163"
+page = "9"
+id = "s178"
 symbol = "iec/contacts/nc"
 tag = "=CNV+CAB-K56"
 at = [340.0, 64.0]
 
 [[element]]
 kind = "symbol"
-page = "8"
-id = "s164"
-symbol = "iec/coils/contactor"
-tag = "=CNV+CAB-K16"
+page = "9"
+id = "s179"
+symbol = "iec/contacts/nc"
+tag = "=CNV+CAB-Q16"
 at = [340.0, 88.0]
 
 [[element]]
+kind = "symbol"
+page = "9"
+id = "s180"
+symbol = "iec/coils/contactor"
+tag = "=CNV+CAB-K16"
+at = [340.0, 112.0]
+
+[[element]]
 kind = "feed"
-page = "8"
-id = "f165"
+page = "9"
+id = "f181"
 potential = "0V"
-at = [340.0, 108.0]
+at = [340.0, 132.0]
 down = true

@@ -399,6 +399,9 @@ fn kit_example(dir: &Path, id: &str) -> Result<novo_core::Project, String> {
     Ok(doc.project().clone())
 }
 
+/// Stack of each thread that builds a shipped example: the usual size of a main thread.
+const BUILD_STACK: usize = 8 * 1024 * 1024;
+
 /// The quality checks of every lesson in `dir` against the ratchet file.
 fn quality(
     dir: &Path,
@@ -415,15 +418,41 @@ fn quality(
         )
     })?;
     // The shipped examples lessons start from, built from their specs, so the checks read what is
-    // drawn (a push button holds, an emergency stop is clicked).
-    for entry in &cat.entries {
-        if let Some(ProjectRef::Gallery(id)) = &entry.project
-            && let Ok(project) = base_project(&ProjectRef::Gallery(id.clone()), &files)
-                .or_else(|_| kit_example(dir, id))
-        {
-            files.insert(format!("@example:{id}"), project.to_json());
-        }
-    }
+    // drawn (a push button holds, an emergency stop is clicked). Many lessons share an example,
+    // so each is built once, side by side.
+    let ids: std::collections::BTreeSet<&String> = cat
+        .entries
+        .iter()
+        .filter_map(|e| match &e.project {
+            Some(ProjectRef::Gallery(id)) => Some(id),
+            _ => None,
+        })
+        .collect();
+    let built: Vec<(String, String)> = std::thread::scope(|scope| {
+        let running: Vec<_> = ids
+            .iter()
+            .map(|&id| {
+                let files = &files;
+                // Building a shipped example recurses deeper than the 2 MiB a new thread gets
+                // by default, so give it what the main thread has.
+                let build = move || {
+                    let project = base_project(&ProjectRef::Gallery(id.clone()), files)
+                        .or_else(|_| kit_example(dir, id))
+                        .ok()?;
+                    Some((format!("@example:{id}"), project.to_json()))
+                };
+                std::thread::Builder::new()
+                    .stack_size(BUILD_STACK)
+                    .spawn_scoped(scope, build)
+                    .expect("start a thread to build an example")
+            })
+            .collect();
+        running
+            .into_iter()
+            .filter_map(|t| t.join().unwrap_or_else(|p| std::panic::resume_unwind(p)))
+            .collect()
+    });
+    files.extend(built);
     let example = example_project();
     let mut found = novo_learn::quality::quality(&cat, &files, example.as_ref());
     if let Some(id) = only {

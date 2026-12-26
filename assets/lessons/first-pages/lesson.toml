@@ -83,10 +83,10 @@ text_nl = """
 De paginalijst houdt alle pagina's in een boom, zodat een groot project overzichtelijk blijft. Een breed venster toont hem al.
 """
 how = [
-  "Look for the page list on the left side. If it is not there, open it with {ui:outline.toggle} in the top bar. Then press {ui:build_order.next}.",
+  "Look at the left side. If the Navigator is closed, click {ui:outline.toggle} in the bottom bar. Then press {ui:build_order.next}.",
 ]
 how_nl = [
-  "Zoek links de paginalijst. Staat hij er niet, open hem dan met {ui:outline.toggle} in de bovenbalk. Druk dan op {ui:build_order.next}.",
+  "Kijk naar links. Is de Navigator dicht, klik dan op {ui:outline.toggle} in de onderbalk. Druk dan op {ui:build_order.next}.",
 ]
 manual = "A looking step: the list may already be open on a wide window, so there is no click to check."
 

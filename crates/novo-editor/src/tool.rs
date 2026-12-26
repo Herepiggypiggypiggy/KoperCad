@@ -175,6 +175,15 @@ pub struct PasteTool {
     pub hold: Option<Point>,
 }
 
+/// A frame, line, arrow or ellipse being drawn: how it looks and, after the first click, where it
+/// starts.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ShapeInHand {
+    /// The look of the next shape; `to` is not read.
+    pub look: novo_symbols::page_shape::PageShape,
+    pub from: Option<Point>,
+}
+
 /// Drawing a cable: a line over wires (DESIGN.md, C in the keys table and
 /// the Cables drawer). Every wire the line
 /// touches joins the cable when the line is finished.
@@ -363,6 +372,8 @@ pub struct Editor {
     /// The corners of a finished route, until the app takes them.
     route_request: Option<(LineKind, Vec<Point>)>,
     paste_request: Option<Point>,
+    /// What the text tool draws around or beside its words; see [`Editor::begin_shape`].
+    pub(crate) shape: Option<ShapeInHand>,
     /// Where the click of the text tool was, until the view takes it.
     text_request: Option<Point>,
     notice: Option<String>,

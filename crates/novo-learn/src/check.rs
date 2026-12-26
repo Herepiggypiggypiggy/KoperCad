@@ -46,6 +46,8 @@ pub struct Facts {
     pub wiring_mode: String,
     /// Whether the live view is on.
     pub live: bool,
+    /// Ids of the view layers on screen (see [`Check::Showing`]).
+    pub showing: BTreeSet<String>,
     /// Tags of the devices whose coil is energized in the live view.
     pub live_coils: BTreeSet<String>,
     /// Tags of the devices whose program (cog) runs in the live view.
@@ -131,6 +133,9 @@ pub enum Check {
     ZoomAtLeast(f64),
     WiringMode(String),
     Live(bool),
+    /// This view layer is on screen now (`cabinet.emc`). For a step that asks to switch a layer on:
+    /// unlike `clicked`, a click that switches it off does not tick it.
+    Showing(String),
     CoilOn(String),
     /// The device with this tag runs its program (cog) in the live view. A program that came with
     /// the project runs once the person has allowed it, also when that was in an earlier session.
@@ -471,6 +476,7 @@ impl Check {
             Check::Variant(name) => variant_saved(cx.project, name),
             Check::OptionDefined(name) => option_defined(cx.project, name),
             Check::Live(on) => cx.facts.live == *on,
+            Check::Showing(id) => cx.facts.showing.contains(id),
             Check::Predicted(want) => cx.facts.predicted == *want,
             Check::EnclosureDepth(mm) => cx
                 .facts
@@ -568,6 +574,24 @@ impl Check {
         }
     }
 
+    /// True when selecting a device is part of what ticks the step.
+    pub fn asks_to_select(&self) -> bool {
+        match self {
+            Check::Selected(_) => true,
+            Check::All(v) | Check::Any(v) => v.iter().any(Check::asks_to_select),
+            _ => false,
+        }
+    }
+
+    /// The coils this check waits to see pulled in (not the ones it wants dropped).
+    pub fn coils_wanted_on<'a>(&'a self, out: &mut Vec<&'a str>) {
+        match self {
+            Check::CoilOn(tag) => out.push(tag),
+            Check::All(v) | Check::Any(v) => v.iter().for_each(|c| c.coils_wanted_on(out)),
+            _ => {}
+        }
+    }
+
     /// Whether the check holds because something is absent (it has a `not`).
     pub fn has_negation(&self) -> bool {
         match self {
@@ -588,6 +612,32 @@ impl Check {
             | Check::Predicted(_) => true,
             Check::All(v) | Check::Any(v) => v.iter().any(Check::reads_events),
             Check::Not(c) => c.reads_events(),
+            _ => false,
+        }
+    }
+
+    /// Whether the check reads something that passes by itself (a held button, a lit lamp, the
+    /// selection, the open page). Such a tick stays: the card waits for Next, and the person must
+    /// not find the step open again by the time they press it. Checks on the drawing do reopen
+    /// when the work is undone.
+    pub fn is_momentary(&self) -> bool {
+        match self {
+            Check::Tool(_)
+            | Check::Page(_)
+            | Check::Selected(_)
+            | Check::SelectedCount(_)
+            | Check::ZoomAtLeast(_)
+            | Check::WiringMode(_)
+            | Check::Live(_)
+            | Check::CoilOn(_)
+            | Check::Lit(_)
+            | Check::PoleClosed(_)
+            | Check::Fault(_)
+            | Check::FaultsLeft(_)
+            | Check::Tripped(_)
+            | Check::LogOpen(_) => true,
+            Check::All(v) | Check::Any(v) => v.iter().any(Check::is_momentary),
+            Check::Not(c) => c.is_momentary(),
             _ => false,
         }
     }
@@ -941,6 +991,7 @@ pub fn wire_field_text(wire: &novo_core::Wire, name: &str) -> Option<String> {
         "method" => property("installation_method"),
         "insulation" => property("insulation"),
         "grouped" => property("grouped_circuits"),
+        "emc_class" => property("emc.class"),
         _ => None,
     }
 }
@@ -1580,6 +1631,14 @@ mod tests {
         assert!(yes("{ not = { command = \"x\" } }", &[]));
         assert!(check("{ signal = \"s\" }").reads_events());
         assert!(!check("{ live = true }").reads_events());
+        let shown = Facts {
+            showing: ["cabinet.emc".to_owned()].into(),
+            ..Facts::default()
+        };
+        let layer = check("{ showing = \"cabinet.emc\" }");
+        assert!(holds(&layer, &doc, &shown, &[]));
+        assert!(!yes("{ showing = \"cabinet.emc\" }", &[]));
+        assert!(!layer.reads_events());
     }
 
     #[test]
@@ -1928,5 +1987,14 @@ mod tests {
         assert!(!holds(&marked, &doc, &facts, &[]));
         facts.log_marked.insert("faults/r2".into());
         assert!(holds(&marked, &doc, &facts, &[]));
+    }
+
+    #[test]
+    fn a_step_that_takes_either_of_two_devices_asks_to_select() {
+        let one = |t: &str| Check::Selected(t.to_owned());
+        assert!(one("-S1").asks_to_select());
+        assert!(Check::Any(vec![one("-S1"), one("-S0")]).asks_to_select());
+        assert!(!Check::Not(Box::new(one("-S1"))).asks_to_select());
+        assert!(!Check::SelectedCount(1).asks_to_select());
     }
 }

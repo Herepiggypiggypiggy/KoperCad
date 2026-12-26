@@ -21,7 +21,7 @@ reason = "no maker part chosen; planning values only (the starter catalogue hold
 
 [[article]]
 id = "MCB-2P-C6"
-description = "Miniature circuit breaker 2 pole, C 6 A, 6 kA"
+description = "Miniature circuit breaker 2 pole, C 6 A, 10 kA"
 size = [36.0, 90.0, 70.0]
 loss_w = 3.0
 generic = true
@@ -242,16 +242,27 @@ article = "RELAY-1CO-24VDC"
 tag = "=CNV+CAB-S0"
 description = "Emergency stop"
 article = "ESTOP-22MM-2NC"
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=CNV+CAB-S1"
 description = "Line stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=CNV+CAB-S2"
 description = "Line start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=CNV+CAB-K9"
+description = "Motor protection tripped relay"
+article = "RELAY-1CO-24VDC"
 
 [[device]]
 tag = "=CNV+CAB-K10"
@@ -262,6 +273,8 @@ article = "RELAY-4CO-24VDC"
 tag = "=CNV+CAB-H1"
 description = "Line running"
 article = "LAMP-22MM-GN-24V"
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=CNV+CAB-K31"

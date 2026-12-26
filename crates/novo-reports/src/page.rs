@@ -114,15 +114,40 @@ pub struct ReportPage {
     pub rows: Range<usize>,
     /// Whether the section started on an earlier page.
     pub continued: bool,
+    /// Further whole sections on this page, below the first, by index: short sections that may
+    /// [flow](crate::Section::flow) share a page.
+    pub also: Vec<usize>,
 }
 
-/// Splits a report into pages: every section starts on a new page, the
-/// column header repeats on every page, an empty section still gets one
-/// page. Pure and cheap (no text measuring).
+/// Space between two sections that share a page, mm.
+const SECTION_GAP_MM: f64 = 8.0;
+
+/// Splits a report into pages: every section starts on a new page, except a
+/// [flowing](crate::Section::flow) one that fits whole below the previous
+/// section. The column header repeats on every page. A section without
+/// rows and title (the parts table of a project without parts) gets a page only when no section
+/// has rows, as its header alone says nothing. Pure and cheap (no text measuring).
 pub fn paginate(report: &ReportOutput, setup: &PageSetup) -> Vec<ReportPage> {
     let per_page = setup.rows_per_page();
-    let mut pages = Vec::new();
+    let table_mm = |rows: usize| setup.header_row_mm + rows as f64 * setup.row_mm;
+    let (_, _, _, height) = setup.table_area();
+    let any_rows = report.sections.iter().any(|s| !s.rows.is_empty());
+    let mut pages: Vec<ReportPage> = Vec::new();
+    // What the last page holds so far, mm.
+    let mut used = 0.0;
     for (section, s) in report.sections.iter().enumerate() {
+        if any_rows && s.rows.is_empty() && s.title.is_empty() {
+            continue;
+        }
+        let below = SECTION_GAP_MM + setup.heading_mm + table_mm(s.rows.len());
+        if s.flow
+            && let Some(page) = pages.last_mut()
+            && used + below <= height + 1e-6
+        {
+            page.also.push(section);
+            used += below;
+            continue;
+        }
         let mut start = 0;
         loop {
             let end = (start + per_page).min(s.rows.len());
@@ -132,7 +157,9 @@ pub fn paginate(report: &ReportOutput, setup: &PageSetup) -> Vec<ReportPage> {
                 section,
                 rows: start..end,
                 continued: start > 0,
+                also: Vec::new(),
             });
+            used = table_mm(end - start);
             start = end;
             if start >= s.rows.len() {
                 break;
@@ -146,6 +173,7 @@ pub fn paginate(report: &ReportOutput, setup: &PageSetup) -> Vec<ReportPage> {
             section: 0,
             rows: 0..0,
             continued: false,
+            also: Vec::new(),
         });
     }
     let count = pages.len();
@@ -153,6 +181,41 @@ pub fn paginate(report: &ReportOutput, setup: &PageSetup) -> Vec<ReportPage> {
         page.count = count;
     }
     pages
+}
+
+impl ReportPage {
+    /// What the page shows, for a contents list or a bookmark: the title of its section, or the
+    /// first and last of the sections that share it (`Overview, =A1-W1 to =A1-W9`).
+    pub fn shows(&self, report: &ReportOutput) -> String {
+        let section = |i: usize| report.sections.get(i);
+        let Some(first) = section(self.section) else {
+            return String::new();
+        };
+        let name = |s: &crate::Section| {
+            if s.key.is_empty() {
+                s.title.clone()
+            } else {
+                s.key.clone()
+            }
+        };
+        match self.also.as_slice() {
+            [] => first.title.clone(),
+            also => {
+                let last = also.last().and_then(|&i| section(i)).map(name);
+                let last = last.unwrap_or_default();
+                if self.section == 0 && !first.flow {
+                    let next = section(also[0]).map(name).unwrap_or_default();
+                    if next == last {
+                        format!("{}, {last}", first.title)
+                    } else {
+                        format!("{}, {next} to {last}", first.title)
+                    }
+                } else {
+                    format!("{} to {last}", name(first))
+                }
+            }
+        }
+    }
 }
 
 /// A text box on a laid-out page.
@@ -367,6 +430,39 @@ fn column_widths(
 /// [`TextBox`] inside a ruled grid. Column widths split the table width in
 /// proportion to [`Column::width`](crate::Column::width).
 pub fn layout_page(report: &ReportOutput, page: &ReportPage, setup: &PageSetup) -> PageLayout {
+    let mut layout = layout_section(report, page, setup);
+    let own = PageSetup {
+        page_number: false,
+        ..*setup
+    };
+    for &section in &page.also {
+        let rows = report.sections.get(section).map_or(0, |s| s.rows.len());
+        let part = ReportPage {
+            section,
+            rows: 0..rows,
+            continued: false,
+            also: Vec::new(),
+            ..page.clone()
+        };
+        let dy = layout.bottom() + SECTION_GAP_MM - setup.margins.top;
+        let part = layout_section(report, &part, &own);
+        layout
+            .texts
+            .extend(part.texts.into_iter().map(|t| TextBox { y: t.y + dy, ..t }));
+        layout.lines.extend(part.lines.into_iter().map(|l| Line {
+            from: (l.from.0, l.from.1 + dy),
+            to: (l.to.0, l.to.1 + dy),
+            ..l
+        }));
+        layout
+            .rows
+            .extend(part.rows.into_iter().map(|r| RowBox { y: r.y + dy, ..r }));
+    }
+    layout
+}
+
+/// The first section of a page; see [`layout_page`].
+fn layout_section(report: &ReportOutput, page: &ReportPage, setup: &PageSetup) -> PageLayout {
     let (width, height) = setup.format.size_mm();
     let mut layout = PageLayout {
         width,

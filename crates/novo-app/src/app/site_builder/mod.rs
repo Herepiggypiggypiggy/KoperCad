@@ -11,10 +11,15 @@
 //! changed and never overwrites a hand edit. A machine's own schematics come from its kit's
 //! generator; until then its page is a placeholder that says so.
 
+mod cost;
+mod energy;
 mod example;
 mod logic;
 mod machine;
+mod report;
+mod start;
 mod template;
+mod throughput;
 mod view;
 mod walkthrough;
 
@@ -40,6 +45,8 @@ pub(in crate::app) enum Sel {
 pub(in crate::app) struct Preview {
     pub counts: Vec<(String, usize)>,
     pub conflicts: Vec<String>,
+    /// What the open project already holds, when this is the first Generate into it.
+    pub into: Option<String>,
 }
 
 pub(in crate::app) struct SiteBuilder {
@@ -56,12 +63,30 @@ pub(in crate::app) struct SiteBuilder {
     pub zoom: f32,
     pub origin: (f64, f64),
     pub fitted: bool,
+    /// Two fingers touched the plan and some finger is still down.
+    two_fingers: bool,
+    /// Where the machine being dragged stood when the drag began.
+    drag_from: Option<(novo_site::model::InstanceId, (f64, f64))>,
     pub dirty: bool,
     pub findings: Vec<Finding>,
     pub notice: Option<String>,
     pub preview: Option<Preview>,
+    /// Frames left before a requested Generate runs.
+    pub working: u8,
     /// The step of the example walkthrough being read.
     pub tour: Option<usize>,
+    pub ratings: novo_site::report::Ratings,
+    /// The open tab of the site report window.
+    pub report: Option<report::Tab>,
+    /// The step of the suite's step bar: Start, Design, Check or Deliver.
+    pub step: usize,
+    pub start: start::StartStep,
+    /// Length of the shift the throughput tab runs, hours.
+    pub shift_h: f64,
+    /// The last throughput run and the site it was run on.
+    pub throughput: Option<(Site, f64, novo_site::report::throughput::Throughput)>,
+    /// The run of one working day that the energy tab counts with.
+    pub day_run: Option<(Site, novo_site::report::throughput::Throughput)>,
 }
 
 impl SiteBuilder {
@@ -72,7 +97,11 @@ impl SiteBuilder {
     ) -> Self {
         let (palette, palette_problems) = logic::palette(set);
         let findings = logic::findings(&site, &plan);
+        // An empty site opens on the gallery; anything drawn opens on the plan.
+        let step = usize::from(!(site.instances.is_empty() && site.areas.is_empty()));
         Self {
+            step,
+            start: start::StartStep::default(),
             site,
             plan,
             palette,
@@ -83,11 +112,19 @@ impl SiteBuilder {
             zoom: 0.08,
             origin: (-1000.0, -1000.0),
             fitted: false,
+            two_fingers: false,
+            drag_from: None,
             dirty: false,
             findings,
             notice: None,
             preview: None,
+            working: 0,
             tour: None,
+            ratings: logic::ratings(set),
+            report: None,
+            shift_h: 8.0,
+            throughput: None,
+            day_run: None,
         }
     }
 
@@ -171,7 +208,7 @@ impl NovoApp {
             .show(ctx, |ui| {
                 super::window_help::add(
                     ui.ctx(),
-                    "Pick a machine on the left and click the plan to place it. Click one port and then another to link them; the link is refused with the reason when they do not fit. Generate writes the site into the project and makes one page per machine.",
+                    "Start with a preset or an empty site, then design, check and deliver; the steps at the top can be opened in any order. In Design, pick a machine on the left and click the plan to place it. Click one port and then another to link them; the link is refused with the reason when they do not fit. Generate writes the site into the project and makes one page per machine.",
                 );
                 view::body(ui, &mut win, &mut acts);
             });
@@ -213,8 +250,24 @@ impl NovoApp {
                 Err(why) => win.notice = Some(why),
             }
         }
-        if acts.generate_preview || acts.generate_apply {
-            self.site_generate(&mut win, acts.generate_apply);
+        // Generating blocks the window, so the word "Generating" is painted first.
+        if win.working > 0 {
+            win.working -= 1;
+            ctx.request_repaint();
+            if win.working == 0 {
+                self.site_generate(&mut win, true);
+            }
+        } else if acts.generate_apply {
+            win.working = 2;
+            ctx.request_repaint();
+        }
+        if acts.generate_preview {
+            self.site_generate(&mut win, false);
+        }
+        if win.report.is_some()
+            && let Some((name, text)) = report::window(ctx, &mut win)
+        {
+            win.notice = Some(self.save_site_file(&name, &text));
         }
         // Write once nothing is being dragged or typed, and always on close.
         let idle = !ctx.input(|i| i.pointer.any_down()) && ctx.memory(|m| m.focused()).is_none();
@@ -252,7 +305,19 @@ impl NovoApp {
             }
         };
         if !apply {
+            let first = store::load(&project)
+                .ok()
+                .flatten()
+                .is_none_or(|s| s.ownership.is_empty());
+            let into = (first && project.devices().count() > 0).then(|| {
+                format!(
+                    "This adds to the open project, which already has {} devices on {} pages. For a project of its own, use File > New first.",
+                    project.devices().count(),
+                    project.pages().count()
+                )
+            });
             win.preview = Some(Preview {
+                into,
                 counts: plan
                     .counts()
                     .into_iter()

@@ -375,6 +375,12 @@ pub struct Predict {
     pub why: String,
     #[serde(default)]
     pub why_nl: Option<String>,
+    /// Why each wrong option is wrong, one per option and empty for the right one; shown
+    /// before `why` to the learner who picked it (walk PC2-37).
+    #[serde(default)]
+    pub wrong: Vec<String>,
+    #[serde(default)]
+    pub wrong_nl: Vec<String>,
 }
 
 impl Predict {
@@ -388,6 +394,19 @@ impl Predict {
 
     pub fn why(&self, lang: Lang) -> &str {
         pick(&self.why, self.why_nl.as_deref(), lang)
+    }
+
+    /// What is wrong with this option, when the lesson says it.
+    pub fn wrong_note(&self, option: usize, lang: Lang) -> Option<&str> {
+        let notes = if lang == Lang::Nl && self.wrong_nl.len() == self.options.len() {
+            &self.wrong_nl
+        } else {
+            &self.wrong
+        };
+        notes
+            .get(option)
+            .map(String::as_str)
+            .filter(|n| !n.is_empty() && option != self.answer)
     }
 }
 
@@ -515,6 +534,7 @@ pub enum SolveOp {
     Measure(MeasureOp),
     MarkLogRow(MarkLogRowOp),
     ShowWhere(ShowWhereOp),
+    LiveProcess(LiveProcessOp),
 }
 
 /// A fault put into the live circuit (fault-finding lessons): what is wrong, in
@@ -715,6 +735,14 @@ impl MeasureArgs {
 #[serde(deny_unknown_fields)]
 pub struct ShowWhereOp {
     pub show_where: String,
+}
+
+/// Lets the process of an open window (Pump pit, Air unit, Filter plant) run on for this many
+/// seconds of its own time, as waiting beside it does.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LiveProcessOp {
+    pub live_process: f64,
 }
 
 /// Marks a row of a lesson log, as a click on the row does.
@@ -927,13 +955,15 @@ pub const PROJECT_FIELDS: [&str; 5] = [
 pub const READ_ONLY_PROJECT_FIELDS: [&str; 1] = ["supply.diversity_factor"];
 
 /// The wire panel fields a `set_wire` op and a `wire_field` check may name.
-pub const WIRE_FIELDS: [&str; 6] = [
+pub const WIRE_FIELDS: [&str; 7] = [
     "length",
     "section",
     "load",
     "method",
     "insulation",
     "grouped",
+    // Set in the Show net classes card, not in the wire panel: a check reads it, `set_wire` cannot.
+    "emc_class",
 ];
 
 /// A TOML string or number, read as the text a field shows (`value = 16` is `"16"`).
@@ -1451,7 +1481,8 @@ impl Step {
         }
     }
 
-    /// Whether the card moves on by itself once the check holds. A step the person does by an
+    /// Whether the test driver may press Next on its own once the check holds (the product never
+    /// moves a card by itself). A step the person does by an
     /// event (a command ran, a control was clicked) and that gives three or more instructions
     /// waits for Next: the event usually comes first and the card would move on over the rest
     /// (walk 2: R1-3, R3-3, R6-3). A prediction is a step to read: its explanation shows after
@@ -1932,5 +1963,21 @@ expect = { tool = "wire" }
         for bad in ["", "1a", "A", "a--b", "a-", "a b", "a_b"] {
             assert!(!is_id(bad), "{bad}");
         }
+    }
+}
+
+#[cfg(test)]
+mod wrong_note_tests {
+    use super::{Lang, Predict};
+
+    #[test]
+    fn only_a_wrong_option_with_a_note_says_what_is_wrong() {
+        let p: Predict = toml::from_str(
+            "options = [\"a\", \"b\", \"c\"]\nanswer = 1\nwhy = \"w\"\nwrong = [\"not a\", \"x\", \"\"]\n",
+        )
+        .unwrap();
+        assert_eq!(p.wrong_note(0, Lang::En), Some("not a"));
+        assert_eq!(p.wrong_note(1, Lang::En), None);
+        assert_eq!(p.wrong_note(2, Lang::Nl), None);
     }
 }

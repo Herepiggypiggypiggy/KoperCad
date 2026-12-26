@@ -183,7 +183,13 @@ pub const MOTOR_KW: [f64; 22] = [
     37.0, 45.0, 55.0, 75.0, 90.0,
 ];
 
-/// The smallest standard rating that is at least `kw` (the largest when none is).
+/// Whether the largest standard rating is at least `kw`.
+pub fn standard_motor_covers(kw: f64) -> bool {
+    MOTOR_KW[MOTOR_KW.len() - 1] >= kw
+}
+
+/// The smallest standard rating that is at least `kw` (the largest when none is; ask
+/// `standard_motor_covers` first, a result below `kw` does not carry the load).
 pub fn standard_motor_kw(kw: f64) -> f64 {
     MOTOR_KW
         .iter()
@@ -335,7 +341,11 @@ pub fn size_crane(
     );
     add(
         "hoist.motor_kw",
-        "Hoist motor, next standard size",
+        if standard_motor_covers(hoist_kw) {
+            "Hoist motor, next standard size"
+        } else {
+            "Hoist motor: no standard size covers it, largest listed"
+        },
         hoist_motor,
         "kW",
         Fidelity::Model,
@@ -429,7 +439,11 @@ pub fn size_crane(
     let trolley_kw = trolley.peak_power_w / 1000.0;
     add(
         "trolley.motor_kw",
-        "Trolley motor, next standard size",
+        if standard_motor_covers(trolley_kw) {
+            "Trolley motor, next standard size"
+        } else {
+            "Trolley motor: no standard size covers it, largest listed"
+        },
         standard_motor_kw(trolley_kw),
         "kW",
         Fidelity::Model,
@@ -445,7 +459,11 @@ pub fn size_crane(
     let bridge_kw = bridge.peak_power_w / 1000.0 / motors;
     add(
         "bridge.motor_kw",
-        "Bridge motor (one of two), next standard size",
+        if standard_motor_covers(bridge_kw) {
+            "Bridge motor (one of two), next standard size"
+        } else {
+            "Bridge motor (one of two): no standard size covers it, largest listed"
+        },
         standard_motor_kw(bridge_kw),
         "kW",
         Fidelity::Model,
@@ -614,5 +632,18 @@ mod tests {
             120.0 * 8.0 * 250.0 * 20.0,
             1e-12,
         );
+    }
+}
+
+#[cfg(test)]
+mod standard_motor_tests {
+    use super::*;
+
+    #[test]
+    fn largest_size_covers_only_up_to_itself() {
+        assert!(standard_motor_covers(90.0));
+        assert!(!standard_motor_covers(90.1));
+        assert_eq!(standard_motor_kw(327.0), 90.0);
+        assert_eq!(standard_motor_kw(10.0), 11.0);
     }
 }
