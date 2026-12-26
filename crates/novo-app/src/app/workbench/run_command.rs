@@ -292,8 +292,24 @@ impl NovoApp {
             "edit.copy" => self.copy_selection(ctx, false),
             "edit.cut" => self.copy_selection(ctx, true),
             "edit.paste" | "edit.paste_keep_tags" | "edit.paste_in_place" => self.paste_command(id),
-            "view.override_marks" => self.wb.override_marks ^= true,
-            "view.left_out" => self.wb.ghost_left_out ^= true,
+            "view.override_marks" => {
+                self.wb.override_marks ^= true;
+                let said = if self.wb.override_marks {
+                    "Override marks shown"
+                } else {
+                    "Override marks hidden"
+                };
+                self.message(Level::Info, said.to_owned());
+            }
+            "view.left_out" => {
+                self.wb.ghost_left_out ^= true;
+                let said = if self.wb.ghost_left_out {
+                    "What the options leave out is ghosted"
+                } else {
+                    "Left-out parts are no longer ghosted"
+                };
+                self.message(Level::Info, said.to_owned());
+            }
             "macro.save" => self.open_macro_save(argument),
             "macro.place" => self.macro_place_command(argument),
             "macro.edit" => self.open_macro_editor(argument),
