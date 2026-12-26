@@ -132,11 +132,11 @@ impl NovoApp {
         let Some(&card) = free.iter().find(named) else {
             let text = match target {
                 Some(t) => format!(
-                    "No card or station `{t}` has a free {} channel. Add one with: add card",
+                    "No card or station `{t}` has a free {} channel. Add one: press Ctrl+K and type add card",
                     kind.code()
                 ),
                 None => format!(
-                    "No PLC card has a free {} channel. Add one with: add card",
+                    "No PLC card has a free {} channel. Add one: press Ctrl+K and type add card",
                     kind.code()
                 ),
             };

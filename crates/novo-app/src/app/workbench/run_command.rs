@@ -35,9 +35,26 @@ impl NovoApp {
             crate::dialogs::set_output_dir(self.chosen_output_folder());
         }
         self.learn.running = Some(id.to_owned());
+        let asked = std::time::Instant::now();
         self.run_command_inner(ctx, id, argument);
+        self.show_command_answer(asked);
         self.learn.running = None;
         crate::dialogs::set_output_dir(None);
+    }
+
+    /// What a command answered stays on the status bar while its device is
+    /// selected: the cross references there would otherwise hide it and the
+    /// command would read as doing nothing.
+    pub(in crate::app) fn show_command_answer(&mut self, asked: std::time::Instant) {
+        let Some(symbol) = self.selected_symbol() else {
+            return;
+        };
+        let answer = self.messages.iter().rev().find(|m| {
+            m.level == Level::Info && !m.dismissed && m.action.is_none() && m.at >= asked
+        });
+        if let Some(answer) = answer {
+            self.wb.issue_ui.jumped = Some((answer.text.clone(), symbol));
+        }
     }
 
     fn run_command_inner(&mut self, ctx: &egui::Context, id: &str, argument: Option<&str>) {

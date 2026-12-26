@@ -13,8 +13,8 @@
 //!   its load side the nets farther away. A device whose poles join one net
 //!   (an overload relay drawn with bridges) sits *in line* on a run and is
 //!   listed on the cable it is part of.
-//! - A **load** is a motor, heater, drive, soft starter, transformer or power
-//!   supply. A drive, soft starter, transformer or power supply also feeds
+//! - A **load** is a motor, heater, generic consumer (`loads/load_*`), drive,
+//!   soft starter, transformer or power supply. A drive, soft starter, transformer or power supply also feeds
 //!   whatever is wired to its output (a motor behind a drive).
 //! - A device is the child of the device whose load side shares its line-side
 //!   net. A device with no such parent hangs on the supply.
@@ -53,8 +53,8 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 
 use novo_core::{
-    DeviceId, Endpoint, NetId, Netlist, PotentialKind, Project, SymbolId, SymbolInstance,
-    SymbolRole, TerminalId, WireId, natural_cmp,
+    DeviceId, Endpoint, NetId, Netlist, PotentialId, PotentialKind, Project, SymbolId,
+    SymbolInstance, SymbolRole, TerminalId, WireId, natural_cmp,
 };
 
 use crate::calc::Insulation;
@@ -101,11 +101,8 @@ pub fn fmt(value: f64) -> String {
 // ---------------------------------------------------------------------------
 // Public entry
 
-/// Builds the single-line diagram of the project.
-///
-/// `proposed` maps wires without a cross-section to the Autopilot's proposal
-/// (empty when there is none); those numbers are used and marked
-/// [`Origin::Proposed`].
+/// The network the wire sizing and protection rules read: the diagram without the generic
+/// consumers (`loads/load_*`), whose loads and currents the rules do not know.
 pub fn single_line(
     project: &Project,
     netlist: &Netlist,
@@ -122,6 +119,41 @@ pub(crate) fn single_line_with(
     netlist: &Netlist,
     tables: &TableSet,
     proposed: &BTreeMap<WireId, f64>,
+    grouping: &BTreeMap<WireId, u32>,
+) -> SingleLine {
+    build(
+        project,
+        netlist,
+        tables,
+        proposed,
+        BTreeSet::new(),
+        grouping,
+    )
+}
+
+/// The diagram as the report shows it: every circuit, generic consumers included (PW-A-065).
+pub fn single_line_diagram(
+    project: &Project,
+    netlist: &Netlist,
+    tables: &TableSet,
+    proposed: &BTreeMap<WireId, f64>,
+) -> SingleLine {
+    let grouping = crate::wire_size::duct_grouping(project, netlist, tables);
+    let consumers = collect::consumer_reach(project, netlist);
+    build(project, netlist, tables, proposed, consumers, &grouping)
+}
+
+/// Builds the single-line diagram of the project.
+///
+/// `proposed` maps wires without a cross-section to the Autopilot's proposal
+/// (empty when there is none); those numbers are used and marked
+/// [`Origin::Proposed`].
+fn build(
+    project: &Project,
+    netlist: &Netlist,
+    tables: &TableSet,
+    proposed: &BTreeMap<WireId, f64>,
+    consumers: BTreeSet<NetId>,
     grouping: &BTreeMap<WireId, u32>,
 ) -> SingleLine {
     let nets = Nets::new(project, netlist);
@@ -146,7 +178,7 @@ pub(crate) fn single_line_with(
         inline,
         unfed,
         signals_left_out,
-    } = collect(project, netlist, &nets);
+    } = collect(project, netlist, &nets, &consumers);
 
     let mut notes = vec![
         "Currents above a distribution device are the arithmetic sum of the loads below it: no diversity or simultaneity factor is applied.".to_owned(),
@@ -158,7 +190,7 @@ pub(crate) fn single_line_with(
                 .to_owned(),
         );
     }
-    let parent = parents(&items);
+    let parent = parents(&items, netlist, &consumers);
     let tags: Vec<String> = items.iter().map(|i| tag_of(project, i.device)).collect();
     let order = tree_order(&items, &tags, &parent);
 
@@ -217,7 +249,7 @@ pub(crate) fn single_line_with(
 }
 
 /// Which device hangs on which: the neighbour closest to the supply that carries the net.
-fn parents(items: &[Item]) -> Vec<Option<usize>> {
+fn parents(items: &[Item], netlist: &Netlist, consumers: &BTreeSet<NetId>) -> Vec<Option<usize>> {
     let by_load: Vec<(usize, &Item)> = items.iter().enumerate().collect();
     let mut parent: Vec<Option<usize>> = vec![None; items.len()];
     for (i, item) in &by_load {
@@ -234,6 +266,11 @@ fn parents(items: &[Item]) -> Vec<Option<usize>> {
             }
         }
         parent[*i] = best.map(|(_, inv)| usize::MAX - inv);
+        // The same potential on two nets is the same conductor, drawn with potential symbols
+        // instead of a wire: a board's breakers hang on their RCD this way (PW-A-065).
+        if parent[*i].is_none() && item.line.keys().any(|n| consumers.contains(n)) {
+            parent[*i] = by_potential(items, netlist, *i);
+        }
     }
     // No loops: a device that is its own ancestor hangs on the supply.
     for i in 0..items.len() {
@@ -249,6 +286,23 @@ fn parents(items: &[Item]) -> Vec<Option<usize>> {
         }
     }
     parent
+}
+
+/// The device whose output carries a potential that `items[i]` is fed with, when that device is
+/// not fed with it itself.
+fn by_potential(items: &[Item], netlist: &Netlist, i: usize) -> Option<usize> {
+    let on = |nets: &BTreeMap<NetId, Vec<Endpoint>>| -> BTreeSet<PotentialId> {
+        nets.keys()
+            .flat_map(|n| netlist.net(*n).potentials.iter().copied())
+            .collect()
+    };
+    let wanted = on(&items[i].line);
+    items.iter().enumerate().position(|(j, other)| {
+        j != i
+            && on(&other.load)
+                .intersection(&wanted)
+                .any(|p| !on(&other.line).contains(p))
+    })
 }
 
 /// Depth first from the supply, siblings by tag: (item, parent node) in node order.
@@ -458,6 +512,11 @@ fn find_runs(
                 let parent_item = &items[node_item[&parent_id]];
                 match parent_item.load.get(net) {
                     Some(ends) => ends.clone(),
+                    // Fed through a potential symbol: the run starts at it. A parent joined
+                    // by another net already gives the run.
+                    None if !item.line.keys().any(|n| parent_item.load.contains_key(n)) => {
+                        source_endpoints(project, netlist, *net)
+                    }
                     None => continue,
                 }
             };
