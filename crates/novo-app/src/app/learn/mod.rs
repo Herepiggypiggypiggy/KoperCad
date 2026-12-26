@@ -274,6 +274,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "heat.whatif.apply",
     "heat.whatif.go",
     "help.button",
+    "inspector.add_property",
     "inspector.description",
     "inspector.ex_marking",
     "inspector.part",
