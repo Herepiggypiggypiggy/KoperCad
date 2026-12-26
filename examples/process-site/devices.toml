@@ -71,17 +71,6 @@ poles = 3.0
 rated_power_kw = 11.0
 
 [[article]]
-id = "RELAY-4CO-24VDC"
-description = "Interface relay 4 changeover, 24 V DC coil"
-size = [27.0, 78.0, 70.0]
-loss_w = 1.0
-generic = true
-reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
-
-[article.props]
-max_ambient_c = 60.0
-
-[[article]]
 id = "TIMER-ON-24VDC"
 description = "Time relay, on-delay 0.5 to 30 s, 24 V DC, 1 changeover"
 size = [22.5, 78.0, 100.0]
@@ -127,6 +116,17 @@ size = [0.0, 0.0, 0.0]
 loss_w = 0.0
 generic = true
 reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "RELAY-4CO-24VDC"
+description = "Interface relay 4 changeover, 24 V DC coil"
+size = [27.0, 78.0, 70.0]
+loss_w = 1.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
 
 [[article]]
 id = "PLC-CPU-24VDC"
@@ -254,11 +254,6 @@ description = "Raw water pump 1"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 
 [[device]]
-tag = "=PRS+CAB2-K118"
-description = "Raw water pump 1 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PRS+CAB2-S111"
 description = "Raw water pump 1 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -292,11 +287,6 @@ catalog = ["Generic", "GEN-VFD-2K2"]
 tag = "=PRS+FLD-M12"
 description = "Raw water pump 2"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
-
-[[device]]
-tag = "=PRS+CAB2-K128"
-description = "Raw water pump 2 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB2-S121"
@@ -334,11 +324,6 @@ description = "Raw water pump 3"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 
 [[device]]
-tag = "=PRS+CAB2-K138"
-description = "Raw water pump 3 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PRS+CAB2-S131"
 description = "Raw water pump 3 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -372,11 +357,6 @@ catalog = ["Generic", "GEN-VFD-2K2"]
 tag = "=PRS+FLD-M14"
 description = "Raw water pump 4"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
-
-[[device]]
-tag = "=PRS+CAB2-K148"
-description = "Raw water pump 4 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB2-S141"
@@ -414,11 +394,6 @@ description = "Raw water pump 5"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 
 [[device]]
-tag = "=PRS+CAB2-K158"
-description = "Raw water pump 5 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PRS+CAB2-S151"
 description = "Raw water pump 5 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -452,11 +427,6 @@ catalog = ["Generic", "GEN-VFD-2K2"]
 tag = "=PRS+FLD-M16"
 description = "Raw water pump 6"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
-
-[[device]]
-tag = "=PRS+CAB2-K168"
-description = "Raw water pump 6 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB2-S161"
@@ -494,11 +464,6 @@ description = "Raw water pump 7"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 
 [[device]]
-tag = "=PRS+CAB2-K178"
-description = "Raw water pump 7 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PRS+CAB2-S171"
 description = "Raw water pump 7 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -534,11 +499,6 @@ description = "Raw water pump 8"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 
 [[device]]
-tag = "=PRS+CAB2-K188"
-description = "Raw water pump 8 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PRS+CAB2-S181"
 description = "Raw water pump 8 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -559,14 +519,54 @@ description = "Emergency stop bay 1"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB2-K118"
+description = "Feeder 11 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB2-K128"
+description = "Feeder 12 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB2-K138"
+description = "Feeder 13 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB2-S02"
 description = "Emergency stop bay 2"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB2-K148"
+description = "Feeder 14 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB2-K158"
+description = "Feeder 15 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB2-K168"
+description = "Feeder 16 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB2-S03"
 description = "Emergency stop bay 3"
 article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PRS+CAB2-K178"
+description = "Feeder 17 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB2-K188"
+description = "Feeder 18 start release relay"
+article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB3-Q19"
@@ -587,11 +587,6 @@ catalog = ["Generic", "GEN-VFD-2K2"]
 tag = "=PRS+FLD-M19"
 description = "Process pump 1"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
-
-[[device]]
-tag = "=PRS+CAB3-K198"
-description = "Process pump 1 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB3-S191"
@@ -629,11 +624,6 @@ description = "Process pump 2"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 
 [[device]]
-tag = "=PRS+CAB3-K208"
-description = "Process pump 2 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PRS+CAB3-S201"
 description = "Process pump 2 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -667,11 +657,6 @@ catalog = ["Generic", "GEN-VFD-2K2"]
 tag = "=PRS+FLD-M21"
 description = "Process pump 3"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
-
-[[device]]
-tag = "=PRS+CAB3-K218"
-description = "Process pump 3 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB3-S211"
@@ -709,11 +694,6 @@ description = "Process pump 4"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 
 [[device]]
-tag = "=PRS+CAB3-K228"
-description = "Process pump 4 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PRS+CAB3-S221"
 description = "Process pump 4 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -747,11 +727,6 @@ catalog = ["Generic", "GEN-VFD-2K2"]
 tag = "=PRS+FLD-M23"
 description = "Process pump 5"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
-
-[[device]]
-tag = "=PRS+CAB3-K238"
-description = "Process pump 5 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB3-S231"
@@ -789,11 +764,6 @@ description = "Process pump 6"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 
 [[device]]
-tag = "=PRS+CAB3-K248"
-description = "Process pump 6 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PRS+CAB3-S241"
 description = "Process pump 6 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -827,11 +797,6 @@ catalog = ["Generic", "GEN-VFD-2K2"]
 tag = "=PRS+FLD-M25"
 description = "Process pump 7"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
-
-[[device]]
-tag = "=PRS+CAB3-K258"
-description = "Process pump 7 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB3-S251"
@@ -869,11 +834,6 @@ description = "Process pump 8"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 
 [[device]]
-tag = "=PRS+CAB3-K268"
-description = "Process pump 8 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PRS+CAB3-S261"
 description = "Process pump 8 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -894,14 +854,54 @@ description = "Emergency stop bay 4"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB3-K198"
+description = "Feeder 19 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB3-K208"
+description = "Feeder 20 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB3-K218"
+description = "Feeder 21 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB3-S05"
 description = "Emergency stop bay 5"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB3-K228"
+description = "Feeder 22 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB3-K238"
+description = "Feeder 23 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB3-K248"
+description = "Feeder 24 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB3-S06"
 description = "Emergency stop bay 6"
 article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PRS+CAB3-K258"
+description = "Feeder 25 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB3-K268"
+description = "Feeder 26 start release relay"
+article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB4-Q27"
@@ -922,11 +922,6 @@ catalog = ["Generic", "GEN-VFD-7K5"]
 tag = "=PRS+FLD-M27"
 description = "Blower 1"
 catalog = ["Generic", "GEN-MOT-7K5"]
-
-[[device]]
-tag = "=PRS+CAB4-K278"
-description = "Blower 1 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB4-S271"
@@ -964,11 +959,6 @@ description = "Blower 2"
 catalog = ["Generic", "GEN-MOT-7K5"]
 
 [[device]]
-tag = "=PRS+CAB4-K288"
-description = "Blower 2 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PRS+CAB4-S281"
 description = "Blower 2 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -1002,11 +992,6 @@ catalog = ["Generic", "GEN-VFD-7K5"]
 tag = "=PRS+FLD-M29"
 description = "Blower 3"
 catalog = ["Generic", "GEN-MOT-7K5"]
-
-[[device]]
-tag = "=PRS+CAB4-K298"
-description = "Blower 3 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB4-S291"
@@ -1044,11 +1029,6 @@ description = "Blower 4"
 catalog = ["Generic", "GEN-MOT-7K5"]
 
 [[device]]
-tag = "=PRS+CAB4-K308"
-description = "Blower 4 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PRS+CAB4-S301"
 description = "Blower 4 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -1069,9 +1049,29 @@ description = "Emergency stop bay 7"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB4-K278"
+description = "Feeder 27 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB4-K288"
+description = "Feeder 28 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB4-K298"
+description = "Feeder 29 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB4-S08"
 description = "Emergency stop bay 8"
 article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PRS+CAB4-K308"
+description = "Feeder 30 start release relay"
+article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB5-Q31"
@@ -1092,11 +1092,6 @@ catalog = ["Generic", "GEN-VFD-7K5"]
 tag = "=PRS+FLD-M31"
 description = "Blower 1"
 catalog = ["Generic", "GEN-MOT-7K5"]
-
-[[device]]
-tag = "=PRS+CAB5-K318"
-description = "Blower 1 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB5-S311"
@@ -1134,11 +1129,6 @@ description = "Blower 2"
 catalog = ["Generic", "GEN-MOT-7K5"]
 
 [[device]]
-tag = "=PRS+CAB5-K328"
-description = "Blower 2 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PRS+CAB5-S321"
 description = "Blower 2 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -1172,11 +1162,6 @@ catalog = ["Generic", "GEN-VFD-7K5"]
 tag = "=PRS+FLD-M33"
 description = "Blower 3"
 catalog = ["Generic", "GEN-MOT-7K5"]
-
-[[device]]
-tag = "=PRS+CAB5-K338"
-description = "Blower 3 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB5-S331"
@@ -1214,11 +1199,6 @@ description = "Blower 4"
 catalog = ["Generic", "GEN-MOT-7K5"]
 
 [[device]]
-tag = "=PRS+CAB5-K348"
-description = "Blower 4 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PRS+CAB5-S341"
 description = "Blower 4 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -1239,9 +1219,29 @@ description = "Emergency stop bay 9"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB5-K318"
+description = "Feeder 31 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB5-K328"
+description = "Feeder 32 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB5-K338"
+description = "Feeder 33 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB5-S10"
 description = "Emergency stop bay 10"
 article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PRS+CAB5-K348"
+description = "Feeder 34 start release relay"
+article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB6-Q35"
@@ -1257,11 +1257,6 @@ catalog = ["Siemens", "3RT2016-1BB41"]
 tag = "=PRS+FLD-M35"
 description = "Mixer 1"
 catalog = ["Generic", "GEN-MOT-4K0"]
-
-[[device]]
-tag = "=PRS+CAB6-K358"
-description = "Mixer 1 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB6-S351"
@@ -1294,11 +1289,6 @@ description = "Mixer 2"
 catalog = ["Generic", "GEN-MOT-4K0"]
 
 [[device]]
-tag = "=PRS+CAB6-K368"
-description = "Mixer 2 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PRS+CAB6-S361"
 description = "Mixer 2 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -1327,11 +1317,6 @@ catalog = ["Siemens", "3RT2016-1BB41"]
 tag = "=PRS+FLD-M37"
 description = "Mixer 3"
 catalog = ["Generic", "GEN-MOT-4K0"]
-
-[[device]]
-tag = "=PRS+CAB6-K378"
-description = "Mixer 3 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB6-S371"
@@ -1364,11 +1349,6 @@ description = "Mixer 4"
 catalog = ["Generic", "GEN-MOT-4K0"]
 
 [[device]]
-tag = "=PRS+CAB6-K388"
-description = "Mixer 4 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PRS+CAB6-S381"
 description = "Mixer 4 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -1397,11 +1377,6 @@ catalog = ["Siemens", "3RT2016-1BB41"]
 tag = "=PRS+FLD-M39"
 description = "Mixer 5"
 catalog = ["Generic", "GEN-MOT-4K0"]
-
-[[device]]
-tag = "=PRS+CAB6-K398"
-description = "Mixer 5 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB6-S391"
@@ -1434,11 +1409,6 @@ description = "Mixer 6"
 catalog = ["Generic", "GEN-MOT-4K0"]
 
 [[device]]
-tag = "=PRS+CAB6-K408"
-description = "Mixer 6 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PRS+CAB6-S401"
 description = "Mixer 6 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -1467,11 +1437,6 @@ catalog = ["Siemens", "3RT2016-1BB41"]
 tag = "=PRS+FLD-M41"
 description = "Mixer 7"
 catalog = ["Generic", "GEN-MOT-4K0"]
-
-[[device]]
-tag = "=PRS+CAB6-K418"
-description = "Mixer 7 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB6-S411"
@@ -1504,11 +1469,6 @@ description = "Mixer 8"
 catalog = ["Generic", "GEN-MOT-4K0"]
 
 [[device]]
-tag = "=PRS+CAB6-K428"
-description = "Mixer 8 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PRS+CAB6-S421"
 description = "Mixer 8 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -1529,14 +1489,54 @@ description = "Emergency stop bay 11"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB6-K358"
+description = "Feeder 35 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB6-K368"
+description = "Feeder 36 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB6-K378"
+description = "Feeder 37 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB6-S12"
 description = "Emergency stop bay 12"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB6-K388"
+description = "Feeder 38 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB6-K398"
+description = "Feeder 39 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB6-K408"
+description = "Feeder 40 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB6-S13"
 description = "Emergency stop bay 13"
 article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PRS+CAB6-K418"
+description = "Feeder 41 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB6-K428"
+description = "Feeder 42 start release relay"
+article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB7-Q43"
@@ -1552,11 +1552,6 @@ catalog = ["Siemens", "3RT2016-1BB41"]
 tag = "=PRS+FLD-M43"
 description = "Conveyor 1"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
-
-[[device]]
-tag = "=PRS+CAB7-K438"
-description = "Conveyor 1 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB7-S431"
@@ -1589,11 +1584,6 @@ description = "Conveyor 2"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 
 [[device]]
-tag = "=PRS+CAB7-K448"
-description = "Conveyor 2 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PRS+CAB7-S441"
 description = "Conveyor 2 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -1622,11 +1612,6 @@ catalog = ["Siemens", "3RT2016-1BB41"]
 tag = "=PRS+FLD-M45"
 description = "Conveyor 3"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
-
-[[device]]
-tag = "=PRS+CAB7-K458"
-description = "Conveyor 3 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB7-S451"
@@ -1659,11 +1644,6 @@ description = "Conveyor 4"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 
 [[device]]
-tag = "=PRS+CAB7-K468"
-description = "Conveyor 4 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PRS+CAB7-S461"
 description = "Conveyor 4 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -1692,11 +1672,6 @@ catalog = ["Siemens", "3RT2016-1BB41"]
 tag = "=PRS+FLD-M47"
 description = "Conveyor 5"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
-
-[[device]]
-tag = "=PRS+CAB7-K478"
-description = "Conveyor 5 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB7-S471"
@@ -1729,11 +1704,6 @@ description = "Conveyor 6"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 
 [[device]]
-tag = "=PRS+CAB7-K488"
-description = "Conveyor 6 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PRS+CAB7-S481"
 description = "Conveyor 6 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -1762,11 +1732,6 @@ catalog = ["Siemens", "3RT2016-1BB41"]
 tag = "=PRS+FLD-M49"
 description = "Conveyor 7"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
-
-[[device]]
-tag = "=PRS+CAB7-K498"
-description = "Conveyor 7 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB7-S491"
@@ -1799,11 +1764,6 @@ description = "Conveyor 8"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 
 [[device]]
-tag = "=PRS+CAB7-K508"
-description = "Conveyor 8 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PRS+CAB7-S501"
 description = "Conveyor 8 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -1824,14 +1784,54 @@ description = "Emergency stop bay 14"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB7-K438"
+description = "Feeder 43 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB7-K448"
+description = "Feeder 44 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB7-K458"
+description = "Feeder 45 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB7-S15"
 description = "Emergency stop bay 15"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB7-K468"
+description = "Feeder 46 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB7-K478"
+description = "Feeder 47 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB7-K488"
+description = "Feeder 48 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB7-S16"
 description = "Emergency stop bay 16"
 article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PRS+CAB7-K498"
+description = "Feeder 49 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB7-K508"
+description = "Feeder 50 start release relay"
+article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB8-Q51"
@@ -1847,11 +1847,6 @@ catalog = ["Siemens", "3RT2016-1BB41"]
 tag = "=PRS+FLD-M51"
 description = "Extraction fan 1"
 catalog = ["Generic", "GEN-MOT-4K0"]
-
-[[device]]
-tag = "=PRS+CAB8-K518"
-description = "Extraction fan 1 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB8-S511"
@@ -1884,11 +1879,6 @@ description = "Extraction fan 2"
 catalog = ["Generic", "GEN-MOT-4K0"]
 
 [[device]]
-tag = "=PRS+CAB8-K528"
-description = "Extraction fan 2 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PRS+CAB8-S521"
 description = "Extraction fan 2 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -1917,11 +1907,6 @@ catalog = ["Siemens", "3RT2016-1BB41"]
 tag = "=PRS+FLD-M53"
 description = "Extraction fan 3"
 catalog = ["Generic", "GEN-MOT-4K0"]
-
-[[device]]
-tag = "=PRS+CAB8-K538"
-description = "Extraction fan 3 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB8-S531"
@@ -1954,11 +1939,6 @@ description = "Extraction fan 4"
 catalog = ["Generic", "GEN-MOT-4K0"]
 
 [[device]]
-tag = "=PRS+CAB8-K548"
-description = "Extraction fan 4 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PRS+CAB8-S541"
 description = "Extraction fan 4 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -1987,11 +1967,6 @@ catalog = ["Siemens", "3RT2016-1BB41"]
 tag = "=PRS+FLD-M55"
 description = "Utility drive 1"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
-
-[[device]]
-tag = "=PRS+CAB8-K558"
-description = "Utility drive 1 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB8-S551"
@@ -2024,11 +1999,6 @@ description = "Utility drive 2"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 
 [[device]]
-tag = "=PRS+CAB8-K568"
-description = "Utility drive 2 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PRS+CAB8-S561"
 description = "Utility drive 2 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -2057,11 +2027,6 @@ catalog = ["Siemens", "3RT2016-1BB41"]
 tag = "=PRS+FLD-M57"
 description = "Utility drive 3"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
-
-[[device]]
-tag = "=PRS+CAB8-K578"
-description = "Utility drive 3 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB8-S571"
@@ -2094,11 +2059,6 @@ description = "Utility drive 4"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 
 [[device]]
-tag = "=PRS+CAB8-K588"
-description = "Utility drive 4 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PRS+CAB8-S581"
 description = "Utility drive 4 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -2119,14 +2079,54 @@ description = "Emergency stop bay 17"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB8-K518"
+description = "Feeder 51 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB8-K528"
+description = "Feeder 52 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB8-K538"
+description = "Feeder 53 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB8-S18"
 description = "Emergency stop bay 18"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB8-K548"
+description = "Feeder 54 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB8-K558"
+description = "Feeder 55 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB8-K568"
+description = "Feeder 56 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB8-S19"
 description = "Emergency stop bay 19"
 article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PRS+CAB8-K578"
+description = "Feeder 57 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB8-K588"
+description = "Feeder 58 start release relay"
+article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB9-Q59"
@@ -2157,11 +2157,6 @@ article = "TIMER-ON-24VDC"
 tag = "=PRS+FLD-M59"
 description = "Compressor 1"
 article = "MOTOR-11KW-4P-IE3"
-
-[[device]]
-tag = "=PRS+CAB9-K598"
-description = "Compressor 1 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB9-S591"
@@ -2209,11 +2204,6 @@ description = "Compressor 2"
 article = "MOTOR-11KW-4P-IE3"
 
 [[device]]
-tag = "=PRS+CAB9-K608"
-description = "Compressor 2 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PRS+CAB9-S601"
 description = "Compressor 2 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -2259,11 +2249,6 @@ description = "Compressor 3"
 article = "MOTOR-11KW-4P-IE3"
 
 [[device]]
-tag = "=PRS+CAB9-K618"
-description = "Compressor 3 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PRS+CAB9-S611"
 description = "Compressor 3 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -2284,14 +2269,29 @@ description = "Emergency stop bay 20"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB9-K598"
+description = "Feeder 59 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB9-S21"
 description = "Emergency stop bay 21"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB9-K608"
+description = "Feeder 60 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB9-S22"
 description = "Emergency stop bay 22"
 article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PRS+CAB9-K618"
+description = "Feeder 61 start release relay"
+article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB10-Q101"

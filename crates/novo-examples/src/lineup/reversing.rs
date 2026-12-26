@@ -166,6 +166,7 @@ pub(super) fn control(s: &mut Draft, page: &str, x0: f64, n: usize, zone: &str, 
         s.wire(page, &a, &b, 0.75, via, None)
     };
     let rel = format!("K{n}8");
+    s.release_relay(s.tag(&rel), n);
     let f24 = s.supply(page, pot, (x0, 24.0), false);
     let s0 = s.sym(
         page,
@@ -323,11 +324,6 @@ pub(super) fn devices(
         format!("{}+FLD-M{n}", s.plant),
         name.to_owned(),
         part(kind.motor)?,
-    );
-    s.device(
-        s.tag(&format!("K{n}8")),
-        format!("{name} start release relay"),
-        Part::Article("RELAY-4CO-24VDC".into()),
     );
     for (t, d, key) in [
         (format!("S{n}1"), "stop", "stop"),

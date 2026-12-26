@@ -113,17 +113,6 @@ poles = 3.0
 rated_power_kw = 11.0
 
 [[article]]
-id = "RELAY-4CO-24VDC"
-description = "Interface relay 4 changeover, 24 V DC coil"
-size = [27.0, 78.0, 70.0]
-loss_w = 1.0
-generic = true
-reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
-
-[article.props]
-max_ambient_c = 60.0
-
-[[article]]
 id = "TIMER-ON-24VDC"
 description = "Time relay, on-delay 0.5 to 30 s, 24 V DC, 1 changeover"
 size = [22.5, 78.0, 100.0]
@@ -170,6 +159,17 @@ loss_w = 0.0
 generic = true
 reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
 
+[[article]]
+id = "RELAY-4CO-24VDC"
+description = "Interface relay 4 changeover, 24 V DC coil"
+size = [27.0, 78.0, 70.0]
+loss_w = 1.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
+
 [[device]]
 tag = "=PHM+CAB-Q0"
 description = "Main switch 125 A"
@@ -199,11 +199,6 @@ catalog = ["Siemens", "3RT2016-1BB41"]
 tag = "=PHM+FLD-M11"
 description = "Conveyor 1"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
-
-[[device]]
-tag = "=PHM+CAB-K118"
-description = "Conveyor 1 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PHM+CAB-S111"
@@ -236,11 +231,6 @@ description = "Conveyor 2"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 
 [[device]]
-tag = "=PHM+CAB-K128"
-description = "Conveyor 2 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PHM+CAB-S121"
 description = "Conveyor 2 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -269,11 +259,6 @@ catalog = ["Siemens", "3RT2016-1BB41"]
 tag = "=PHM+FLD-M13"
 description = "Conveyor 3"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
-
-[[device]]
-tag = "=PHM+CAB-K138"
-description = "Conveyor 3 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PHM+CAB-S131"
@@ -306,11 +291,6 @@ description = "Conveyor 4"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 
 [[device]]
-tag = "=PHM+CAB-K148"
-description = "Conveyor 4 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PHM+CAB-S141"
 description = "Conveyor 4 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -339,11 +319,6 @@ catalog = ["Siemens", "3RT2016-1BB41"]
 tag = "=PHM+FLD-M15"
 description = "Conveyor 5"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
-
-[[device]]
-tag = "=PHM+CAB-K158"
-description = "Conveyor 5 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PHM+CAB-S151"
@@ -376,11 +351,6 @@ description = "Conveyor 6"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 
 [[device]]
-tag = "=PHM+CAB-K168"
-description = "Conveyor 6 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PHM+CAB-S161"
 description = "Conveyor 6 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -409,11 +379,6 @@ catalog = ["Siemens", "3RT2016-1BB41"]
 tag = "=PHM+FLD-M17"
 description = "Conveyor 7"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
-
-[[device]]
-tag = "=PHM+CAB-K178"
-description = "Conveyor 7 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PHM+CAB-S171"
@@ -446,11 +411,6 @@ description = "Extraction fan 1"
 catalog = ["Generic", "GEN-MOT-4K0"]
 
 [[device]]
-tag = "=PHM+CAB-K188"
-description = "Extraction fan 1 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PHM+CAB-S181"
 description = "Extraction fan 1 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -479,11 +439,6 @@ catalog = ["Siemens", "3RT2016-1BB41"]
 tag = "=PHM+FLD-M19"
 description = "Extraction fan 2"
 catalog = ["Generic", "GEN-MOT-4K0"]
-
-[[device]]
-tag = "=PHM+CAB-K198"
-description = "Extraction fan 2 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PHM+CAB-S191"
@@ -516,11 +471,6 @@ description = "Extraction fan 3"
 catalog = ["Generic", "GEN-MOT-4K0"]
 
 [[device]]
-tag = "=PHM+CAB-K208"
-description = "Extraction fan 3 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PHM+CAB-S201"
 description = "Extraction fan 3 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -549,11 +499,6 @@ catalog = ["Siemens", "3RT2016-1BB41"]
 tag = "=PHM+FLD-M21"
 description = "Extraction fan 4"
 catalog = ["Generic", "GEN-MOT-4K0"]
-
-[[device]]
-tag = "=PHM+CAB-K218"
-description = "Extraction fan 4 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PHM+CAB-S211"
@@ -591,11 +536,6 @@ description = "Process pump 1"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 
 [[device]]
-tag = "=PHM+CAB-K228"
-description = "Process pump 1 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PHM+CAB-S221"
 description = "Process pump 1 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -629,11 +569,6 @@ catalog = ["Generic", "GEN-VFD-2K2"]
 tag = "=PHM+FLD-M23"
 description = "Process pump 2"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
-
-[[device]]
-tag = "=PHM+CAB-K238"
-description = "Process pump 2 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PHM+CAB-S231"
@@ -671,11 +606,6 @@ description = "Process pump 3"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 
 [[device]]
-tag = "=PHM+CAB-K248"
-description = "Process pump 3 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PHM+CAB-S241"
 description = "Process pump 3 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -709,11 +639,6 @@ catalog = ["Generic", "GEN-VFD-2K2"]
 tag = "=PHM+FLD-M25"
 description = "Process pump 4"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
-
-[[device]]
-tag = "=PHM+CAB-K258"
-description = "Process pump 4 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PHM+CAB-S251"
@@ -751,11 +676,6 @@ description = "Process pump 5"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 
 [[device]]
-tag = "=PHM+CAB-K268"
-description = "Process pump 5 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PHM+CAB-S261"
 description = "Process pump 5 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -789,11 +709,6 @@ catalog = ["Generic", "GEN-VFD-2K2"]
 tag = "=PHM+FLD-M27"
 description = "Process pump 6"
 catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
-
-[[device]]
-tag = "=PHM+CAB-K278"
-description = "Process pump 6 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PHM+CAB-S271"
@@ -831,11 +746,6 @@ description = "Blower 1"
 catalog = ["Generic", "GEN-MOT-7K5"]
 
 [[device]]
-tag = "=PHM+CAB-K288"
-description = "Blower 1 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PHM+CAB-S281"
 description = "Blower 1 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -869,11 +779,6 @@ catalog = ["Generic", "GEN-VFD-7K5"]
 tag = "=PHM+FLD-M29"
 description = "Blower 2"
 catalog = ["Generic", "GEN-MOT-7K5"]
-
-[[device]]
-tag = "=PHM+CAB-K298"
-description = "Blower 2 start release relay"
-article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PHM+CAB-S291"
@@ -911,11 +816,6 @@ description = "Blower 3"
 catalog = ["Generic", "GEN-MOT-7K5"]
 
 [[device]]
-tag = "=PHM+CAB-K308"
-description = "Blower 3 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PHM+CAB-S301"
 description = "Blower 3 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -951,11 +851,6 @@ description = "Blower 4"
 catalog = ["Generic", "GEN-MOT-7K5"]
 
 [[device]]
-tag = "=PHM+CAB-K318"
-description = "Blower 4 start release relay"
-article = "RELAY-4CO-24VDC"
-
-[[device]]
 tag = "=PHM+CAB-S311"
 description = "Blower 4 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
@@ -976,9 +871,39 @@ description = "Emergency stop bay 1"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PHM+CAB-K118"
+description = "Feeder 11 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PHM+CAB-K128"
+description = "Feeder 12 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PHM+CAB-K138"
+description = "Feeder 13 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PHM+CAB-S02"
 description = "Emergency stop bay 2"
 article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PHM+CAB-K148"
+description = "Feeder 14 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PHM+CAB-K158"
+description = "Feeder 15 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PHM+CAB-K168"
+description = "Feeder 16 start release relay"
+article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PHM+CAB-S03"
@@ -986,9 +911,39 @@ description = "Emergency stop bay 3"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PHM+CAB-K178"
+description = "Feeder 17 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PHM+CAB-K188"
+description = "Feeder 18 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PHM+CAB-K198"
+description = "Feeder 19 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PHM+CAB-S04"
 description = "Emergency stop bay 4"
 article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PHM+CAB-K208"
+description = "Feeder 20 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PHM+CAB-K218"
+description = "Feeder 21 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PHM+CAB-K228"
+description = "Feeder 22 start release relay"
+article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PHM+CAB-S05"
@@ -996,14 +951,59 @@ description = "Emergency stop bay 5"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PHM+CAB-K238"
+description = "Feeder 23 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PHM+CAB-K248"
+description = "Feeder 24 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PHM+CAB-K258"
+description = "Feeder 25 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PHM+CAB-S06"
 description = "Emergency stop bay 6"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PHM+CAB-K268"
+description = "Feeder 26 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PHM+CAB-K278"
+description = "Feeder 27 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PHM+CAB-K288"
+description = "Feeder 28 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PHM+CAB-S07"
 description = "Emergency stop bay 7"
 article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PHM+CAB-K298"
+description = "Feeder 29 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PHM+CAB-K308"
+description = "Feeder 30 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PHM+CAB-K318"
+description = "Feeder 31 start release relay"
+article = "RELAY-4CO-24VDC"
 
 [[cable_part]]
 tag = "=PHM-W0"

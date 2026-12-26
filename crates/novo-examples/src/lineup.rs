@@ -716,6 +716,24 @@ impl Draft {
         });
     }
 
+    /// The start release relay article, registered the first time a feeder uses it.
+    fn release_relay(&mut self, tag: String, n: usize) {
+        if self.articles.iter().all(|a| a.id != "RELAY-4CO-24VDC") {
+            self.article(
+                "RELAY-4CO-24VDC",
+                "Interface relay 4 changeover, 24 V DC coil",
+                (27.0, 78.0, 70.0),
+                1.0,
+                &[("max_ambient_c", 60.0)],
+            );
+        }
+        self.device(
+            tag,
+            format!("Feeder {n} start release relay"),
+            Part::Article("RELAY-4CO-24VDC".into()),
+        );
+    }
+
     fn article(
         &mut self,
         id: &str,
@@ -827,13 +845,6 @@ fn planning_articles(s: &mut Draft) {
             ("poles", 3.0),
             ("rated_power_kw", 11.0),
         ],
-    );
-    s.article(
-        "RELAY-4CO-24VDC",
-        "Interface relay 4 changeover, 24 V DC coil",
-        (27.0, 78.0, 70.0),
-        1.0,
-        &[("max_ambient_c", 60.0)],
     );
     s.article(
         "TIMER-ON-24VDC",
@@ -1144,6 +1155,7 @@ fn control_column(
     pot: &str,
 ) {
     let rel = format!("K{n}8");
+    s.release_relay(s.tag(&rel), n);
     let f24 = s.supply(page, pot, (x0, 24.0), false);
     let s0 = if first_on_page {
         s.sym(
@@ -1285,11 +1297,6 @@ fn feeder_devices(s: &mut Draft, n: usize, k: &FeederKind, name: &str) -> Result
         format!("{}+FLD-M{n}", s.plant),
         name.to_owned(),
         part(k.motor)?,
-    );
-    s.device(
-        s.tag(&format!("K{n}8")),
-        format!("{name} start release relay"),
-        Part::Article("RELAY-4CO-24VDC".into()),
     );
     for (t, d, key) in [
         (format!("S{n}1"), "stop", "stop"),

@@ -305,11 +305,6 @@ pub(super) fn devices(
         name.to_owned(),
         Part::Article(article_of(kind.motor, "MOTOR-11KW-4P-IE3")),
     );
-    s.device(
-        s.tag(&format!("K{n}8")),
-        format!("{name} start release relay"),
-        Part::Article("RELAY-4CO-24VDC".into()),
-    );
     for (t, d, key) in [
         (format!("S{n}1"), "stop", "stop"),
         (format!("S{n}2"), "start", "start"),
