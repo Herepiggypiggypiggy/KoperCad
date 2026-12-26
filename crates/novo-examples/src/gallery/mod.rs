@@ -308,24 +308,24 @@ pub fn plan_cabinet_with(
     cab: StructureId,
     request: &novo_layout::sizing::SizingRequest,
 ) -> ModelResult<()> {
-    plan_cabinet_choice(tx, cab, request, None)
+    plan_cabinet_choice(tx, cab, request, None)?;
+    Ok(())
 }
 
 /// [`plan_cabinet_with`] with an own choice: `only` names the one standard size to use. It is kept
 /// when it is too small too (the parts that do not fit stay unplaced; the caller reports them).
-/// An unknown name is refused.
+/// An unknown name is refused. Returns the name of the size taken.
 pub fn plan_cabinet_choice(
     tx: &mut Tx<'_>,
     cab: StructureId,
     request: &novo_layout::sizing::SizingRequest,
     only: Option<&str>,
-) -> ModelResult<()> {
+) -> ModelResult<Option<String>> {
     let size = match only {
         Some(name) => Some(name.to_string()),
         None => size_with_pilots_on_the_plate(tx.project(), cab, request)?,
     };
-    size_cabinet(tx, cab, request, size.as_deref())?;
-    Ok(())
+    size_cabinet(tx, cab, request, size.as_deref())
 }
 
 /// The box an example keeps when its operator devices go on the door: the size they would take on

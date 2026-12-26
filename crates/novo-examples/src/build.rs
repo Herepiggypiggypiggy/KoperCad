@@ -879,7 +879,9 @@ fn finish_section(
     if let Some(amps) = sec.busbar_a {
         add_busbar(tx, cab, amps)?;
     }
-    crate::gallery::plan_cabinet_choice(tx, cab, &request, sec.size)?;
+    // The size the plan took. It is not always the recommendation above: the planner goes up a
+    // size when the smaller box does not wire or cool.
+    let taken = crate::gallery::plan_cabinet_choice(tx, cab, &request, sec.size)?;
     let left_out = unplaced(tx, cab);
     let kept_small = sec.size.is_some() && sec.allow_small && left_out != 0;
     if !kept_small && (left_out != 0 || !crate::gallery::routes_clean_for(tx.project(), cab)) {
@@ -894,16 +896,7 @@ fn finish_section(
     if sec.auto_entries {
         add_entries(tx, cab)?;
     }
-    let used = load(tx.project(), cab)
-        .and_then(|l| l.enclosure)
-        .and_then(|e| {
-            catalog
-                .items
-                .iter()
-                .find(|s| (s.width, s.height, s.depth) == (e.width, e.height, e.depth))
-                .map(|s| s.name.clone())
-        })
-        .unwrap_or_else(|| size.name.clone());
+    let used = taken.unwrap_or_else(|| size.name.clone());
     let sizes: Vec<_> = catalog.items.iter().collect();
     if let Some(c) = sizes.iter().find(|s| s.name == used) {
         // The entries sit on the plate that was planned, not on the catalog's nominal plate of
