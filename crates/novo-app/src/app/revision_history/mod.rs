@@ -196,9 +196,15 @@ impl NovoApp {
                 });
             });
         match ask {
-            Some(Ask::Compare(argument)) => self.open_compare(Some(&argument)),
+            Some(Ask::Compare(argument)) => {
+                self.learn_command("revision.compare");
+                self.open_compare(Some(&argument));
+            }
             Some(Ask::Restore(id)) => self.ask_restore(id, RestoreScope::Project),
-            Some(Ask::Issue) => self.open_issue_revision(None),
+            Some(Ask::Issue) => {
+                self.learn_command("revision.issue");
+                self.open_issue_revision(None);
+            }
             Some(Ask::File) => self.pick_compare_file(),
             None => {}
         }

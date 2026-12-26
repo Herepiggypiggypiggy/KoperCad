@@ -281,13 +281,13 @@ impl NovoApp {
                 .ok_or_else(|| format!("There is no revision {word}"))
         };
         let picked = match words.as_slice() {
-            [] => project
+            // With no revision the window still opens: it is where the backups, the
+            // revision history and another copy are reached from.
+            [] => Ok(project
                 .latest_revision()
-                .map(|r| (Side::Revision(r.id), Side::Now))
-                .ok_or_else(|| {
-                    "No revision yet: Issue revision first, then Compare lists what changed"
-                        .to_owned()
-                }),
+                .map_or((Side::Now, Side::Now), |r| {
+                    (Side::Revision(r.id), Side::Now)
+                })),
             [from] => side(from).map(|f| (f, Side::Now)),
             [from, to, ..] => side(from).and_then(|f| side(to).map(|t| (f, t))),
         };
@@ -427,6 +427,8 @@ impl NovoApp {
         }
         let other_name = win.other.as_ref().map(|(name, _)| name.clone());
         let mut pick_file = false;
+        let mut open_history = false;
+        let mut open_backups = false;
         let mut open = true;
         let mut jump: Option<PageId> = None;
         let mut restore: Option<(RevisionId, RestoreScope)> = None;
@@ -449,15 +451,25 @@ impl NovoApp {
                     ui.label("To");
                     side_picker(ui, "compare_to", project, &options, &other_name, &mut win.to);
                 });
-                if ui
-                    .button("Compare with another copy…")
-                    .on_hover_text(
-                        "Pick a second copy of this project, for example a backup or a \
-                         colleague's file. It is only read",
-                    )
-                    .clicked()
-                {
-                    pick_file = true;
+                ui.horizontal_wrapped(|ui| {
+                    pick_file = ui
+                        .button("Compare with another copy…")
+                        .on_hover_text(
+                            "Pick a second copy of this project, for example a backup or a \
+                             colleague's file. It is only read",
+                        )
+                        .clicked();
+                    open_history = ui
+                        .button("Revision history…")
+                        .on_hover_text("Who changed what, when and why")
+                        .clicked();
+                    open_backups = ui
+                        .button("Backups…")
+                        .on_hover_text("Open a copy of the project as an earlier save left it")
+                        .clicked();
+                });
+                if project.latest_revision().is_none() && win.other.is_none() {
+                    ui.weak("No revision yet: Issue revision first, then this lists what changed");
                 }
                 let mut drawing_on = win.drawing.is_some();
                 if ui
@@ -582,8 +594,14 @@ impl NovoApp {
         if let Some((revision, scope)) = restore {
             self.ask_restore(revision, scope);
         }
-        if open {
+        if open && !open_history && !open_backups {
             self.wb.revisions.compare = Some(win);
+        }
+        if open_history {
+            self.open_revision_history();
+        }
+        if open_backups {
+            self.open_backups();
         }
         if pick_file {
             self.pick_compare_file();

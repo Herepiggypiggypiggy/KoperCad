@@ -56,12 +56,10 @@ const PLACEMENTS: &[(&str, MenuPlace)] = &[
     ("file.open", under("File", "Open")),
     ("file.open_read_only", under("File", "Open")),
     ("file.recover", under("File", "Open")),
-    ("file.backups", under("File", "Open")),
     ("file.example", under("File", "Open")),
     ("macro.browser", at("File")),
     ("revision.issue", under("File", "Revisions")),
     ("revision.compare", under("File", "Revisions")),
-    ("revision.history", under("File", "Revisions")),
     ("revision.lock_page", under("File", "Revisions")),
     ("revision.unlock_page", under("File", "Revisions")),
     ("revision.restore_page", under("File", "Revisions")),
@@ -241,6 +239,14 @@ const REGROUPED: &[(&str, MenuPlace)] = &[
 
 /// Commands that are a key or a pointer gesture and have no menu row.
 const PALETTE_ONLY: &[(&str, &str)] = &[
+    (
+        "file.backups",
+        "the \"Backups…\" button in the Compare revisions window and the command field; the File menu is at its row ceiling",
+    ),
+    (
+        "revision.history",
+        "the \"Revision history…\" button in the Compare revisions window and the command field; the File menu is at its row ceiling",
+    ),
     (
         "part.numbers_show",
         "the Inspector Part row switch, Preferences > Part numbers on the drawing and the command field; the menus are at their row ceiling",
@@ -978,10 +984,7 @@ mod tests {
         let ceilings: &[(&str, usize)] = &[
             // The export formats are in the Export centre, the imports in the Import
             // centre, the templates and examples in the Start centre.
-            // 23: "Revision history" sits in File > Revisions with the other revision rows;
-            // no rail or panel holds it.
-            // 24: "Backups" sits in File > Open, next to Recover.
-            ("File", 24),
+            ("File", 22),
             // 19: "Find and replace" is looked for in the Edit menu of every program; no rail or
             // panel holds it. "Autopilot", which is on the rail, went to Draw > Arrange for it.
             ("Edit", 19),
@@ -1038,7 +1041,7 @@ mod tests {
                 "{menu} has no ceiling"
             );
         }
-        assert!(total <= 191, "the menus hold {total} rows");
+        assert!(total <= 189, "the menus hold {total} rows");
     }
 
     /// The formats are listed in the Export centre, not in the menus: File
@@ -1096,7 +1099,6 @@ mod tests {
                     [
                         "file.open",
                         "file.open_read_only",
-                        "file.backups",
                         "file.recover",
                         "file.example"
                     ]

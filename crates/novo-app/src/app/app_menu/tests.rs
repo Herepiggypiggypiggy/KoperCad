@@ -294,7 +294,7 @@ fn the_file_pane_has_start_tiles_recent_rows_and_data_tiles_and_loses_no_command
         } => Some(*count),
         _ => None,
     });
-    assert_eq!(open, Some(3));
+    assert_eq!(open, Some(2));
 }
 
 #[test]

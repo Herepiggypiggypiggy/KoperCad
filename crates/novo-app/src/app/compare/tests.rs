@@ -16,10 +16,13 @@ fn compare_lists_what_changed_between_two_revisions_and_now() {
     let moved = d.place("mcb3", 80.0, 48.0);
     d.frame();
 
-    // Without a revision there is nothing to compare.
+    // Without a revision the window still opens: the backups, the revision
+    // history and another copy are reached from it.
     assert!(crate::app::workbench::app_runs("revision.compare"));
     d.app.run_command(&ctx, "revision.compare", None);
-    assert!(d.app.wb.revisions.compare.is_none());
+    d.frame();
+    let win = d.app.wb.revisions.compare.take().expect("the window opens");
+    assert_eq!((win.from, win.to), (Side::Now, Side::Now));
 
     let a = d
         .app
