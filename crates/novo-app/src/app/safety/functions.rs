@@ -489,6 +489,7 @@ pub(in crate::app) fn section(
             changed = true;
         }
         let mut at = f.stop_category.map_or(0, |n| usize::from(n) + 1);
+        new_line_unless_room(ui, 180.0);
         let (category_box, category_changed) = novo_theme::kit::dropdown_sized(
             ui,
             ("safety_stop_cat", 0, 0, "cat"),
@@ -604,12 +605,14 @@ pub(in crate::app) fn section(
         row_name(ui, "Devices in series").on_hover_text("Devices in series on one input pair");
         changed |= novo_theme::kit::integer_field(ui, &mut f.series_devices, "", 0..=99).changed();
         let mut fb = usize::from(f.feedback == Some(true)) + 2 * usize::from(f.feedback.is_none());
+        new_line_unless_room(ui, 300.0);
         ui.label("Contactor feedback");
         if widgets::segmented(ui, &mut fb, &["No", "Yes", "Not stated"]) {
             f.feedback = [Some(false), Some(true), None][fb];
             changed = true;
         }
         let mut days = f.test_interval_days.unwrap_or(0.0);
+        new_line_unless_room(ui, 260.0);
         ui.label("Test interval, days");
         if ui
             .add(
@@ -636,11 +639,13 @@ pub(in crate::app) fn section(
         }
         let mut mirror = usize::from(f.mirror_contacts == Some(true))
             + 2 * usize::from(f.mirror_contacts.is_none());
+        new_line_unless_room(ui, 300.0);
         ui.label("Mirror contacts");
         if widgets::segmented(ui, &mut mirror, &["No", "Yes", "Not stated"]) {
             f.mirror_contacts = [Some(false), Some(true), None][mirror];
             changed = true;
         }
+        new_line_unless_room(ui, 200.0);
         changed |= ui
             .checkbox(&mut f.single_locking_unit, "One guard-locking unit")
             .changed();
@@ -858,6 +863,16 @@ fn stable<R>(
 ) -> R {
     let id = egui::Id::new(("safety_stable", key, super::open_epoch()));
     ui.scope_builder(egui::UiBuilder::new().id(id), add).inner
+}
+
+/// In a wrapping row: starts a new line when less than `need` is left on this one. egui wraps only
+/// plain widgets; a segmented control or a drop-down is a group of them and ran past the right edge
+/// of a docked pane instead of moving down (walk batch 41).
+fn new_line_unless_room(ui: &mut egui::Ui, need: f32) {
+    // A wrapping row reports the whole width as available: measure from the cursor.
+    if ui.max_rect().max.x - ui.cursor().min.x < need {
+        ui.end_row();
+    }
 }
 
 type Anchors = Vec<(&'static str, egui::Rect, &'static str)>;
