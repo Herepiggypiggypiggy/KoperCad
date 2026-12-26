@@ -1,0 +1,24 @@
+@title Cabinet: a push button on the plate behind a door is flagged and listed
+@area Cabinet
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# qa/fixtures/operator-inside.novo (written by write_operator_inside_fixture): a cabinet with a door and the push button -S1 on its mounting plate.
+open qa/fixtures/operator-inside.novo
+wait 20
+click_text "Cabinet"
+wait 20
+shot plate
+key ctrl+k
+wait 4
+text issues
+wait 6
+key Enter
+wait 20
+expect "behind the closed door"
+shot issues
+# Going to the problem shows the button with its flag.
+click_text "-S1 is on the mounting plate"
+wait 20
+expect "Operator device in cabinet"
+shot flagged
+check_layout

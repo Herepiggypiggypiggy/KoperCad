@@ -1,0 +1,50 @@
+@title Beside a lesson card the Safety functions rows wrap and the Calculations Energy tab is reachable
+@area Learn
+@sizes 1366x768 1920x1080
+# Release thread: docked beside the card, the Safety functions rows (Severity, Exposure, Avoidance; Days, Hours, Cycle) ran past the right edge (31 controls cut off at 1920) and the Calculations tab row and its Energy tab sat below the pane's fold.
+key ctrl+k
+wait 4
+text "A leak to earth and a trip with no reason"
+wait 6
+key Enter
+wait 40
+key ctrl+k
+wait 4
+text "Safety functions"
+wait 6
+key Enter
+wait 20
+expect "P1 possible"
+shot 1-safety
+check_layout
+key ctrl+k
+wait 4
+text "Calculations"
+wait 6
+key Enter
+wait 20
+shot 2-calculations
+expect "Energy"
+check_layout
+click_text "Motor starters"
+wait 8
+check_layout
+click_text "Panel SCCR"
+wait 8
+check_layout
+click_text "Busbar impedance"
+wait 8
+check_layout
+click_text "Mechanical"
+wait 8
+check_layout
+click_text "Busbar heat"
+wait 8
+check_layout
+click_text "Assembly heat"
+wait 8
+check_layout
+click_text "Energy"
+wait 8
+check_layout
+shot 3-last-tab

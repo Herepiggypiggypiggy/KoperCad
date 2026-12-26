@@ -114,12 +114,12 @@ text_nl = """
 **Doel:** neem doorloop 1 op. Druk op **● Record** en start de motor met de startknop.
 """
 how = [
-  "Press **● Record** (scroll the Defects card down if you do not see it).",
+  "Press **● Record**.",
   "Open the Control circuit page.",
   "In the drawing click the start button symbol and keep the mouse button down for a moment (**-S1**), then let go.",
 ]
 how_nl = [
-  "Druk op **● Record** (scrol de Defects-kaart omlaag als je hem niet ziet).",
+  "Druk op **● Record**.",
   "Open de pagina Control circuit.",
   "Houd het symbool van de startknop (**-S1**) ingedrukt en laat dan los.",
 ]
@@ -129,7 +129,8 @@ hints = [
 hints_nl = [
   "De knop Record staat onder de kop Walk-throughs.",
 ]
-manual = "Record has no anchor and no check reads a running recording, so you press it and continue"
+expect = { all = [ { signal = "walkthrough_recording" }, { coil_on = "-K1" } ] }
+manual = "Only the learner can record, so the replay skips this step"
 
 [[step]]
 id = "inject-weld"
@@ -204,13 +205,13 @@ text_nl = """
 """
 how = [
   "Press stop first, so the motor is at rest when the recording starts.",
-  "Press **● Record** (scroll the Defects card down if you do not see it).",
+  "Press **● Record**.",
   "Open the Control circuit page.",
   "In the drawing click the start button symbol and keep the mouse button down for a moment (**-S1**), then let go.",
 ]
 how_nl = [
   "Druk eerst op stop, zodat de motor stilstaat als de opname begint.",
-  "Druk op **● Record** (scrol de Defects-kaart omlaag als je hem niet ziet).",
+  "Druk op **● Record**.",
   "Open de pagina Control circuit.",
   "Houd het symbool van de startknop (**-S1**) ingedrukt en laat dan los.",
 ]
@@ -220,7 +221,8 @@ hints = [
 hints_nl = [
   "De knop Record staat onder de kop Walk-throughs.",
 ]
-manual = "Record has no anchor and no check reads a running recording, so you press it and continue"
+expect = { all = [ { signal = "walkthrough_recording" }, { coil_on = "-K1" } ] }
+manual = "Only the learner can record, so the replay skips this step"
 
 [[step]]
 id = "inject-phase"
@@ -293,13 +295,13 @@ text_nl = """
 """
 how = [
   "Press stop first, so the motor is at rest when the recording starts.",
-  "Press **● Record** (scroll the Defects card down if you do not see it).",
+  "Press **● Record**.",
   "Open the Control circuit page.",
   "In the drawing click the start button symbol and keep the mouse button down for a moment (**-S1**), then let go.",
 ]
 how_nl = [
   "Druk eerst op stop, zodat de motor stilstaat als de opname begint.",
-  "Druk op **● Record** (scrol de Defects-kaart omlaag als je hem niet ziet).",
+  "Druk op **● Record**.",
   "Open de pagina Control circuit.",
   "Houd het symbool van de startknop (**-S1**) ingedrukt en laat dan los.",
 ]
@@ -309,7 +311,8 @@ hints = [
 hints_nl = [
   "De knop Record staat onder de kop Walk-throughs.",
 ]
-manual = "Record has no anchor and no check reads a running recording, so you press it and continue"
+expect = { all = [ { signal = "walkthrough_recording" }, { coil_on = "-K1" } ] }
+manual = "Only the learner can record, so the replay skips this step"
 
 [[step]]
 id = "inject-earth"

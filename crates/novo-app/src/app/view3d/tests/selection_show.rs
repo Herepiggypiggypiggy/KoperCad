@@ -358,3 +358,21 @@ fn show_in_3d_for_a_placed_device_asks_for_a_fit() {
         "a placed device gets no warning"
     );
 }
+
+/// Product walk: Hide and Isolate with nothing selected did nothing at all.
+#[test]
+fn hide_and_isolate_with_nothing_selected_say_so() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = drive_with_cabinet(dir.path());
+    let ctx = d.ctx.clone();
+    d.app.run_command(&ctx, "view.3d", None);
+    for _ in 0..4 {
+        d.frame();
+    }
+    for id in ["view.3d_hide", "view.3d_isolate"] {
+        d.app.run_command(&ctx, id, None);
+        d.frame();
+        let last = d.app.messages().last().expect("a message").text.clone();
+        assert_eq!(last, "Select something in the 3D view first", "{id}");
+    }
+}

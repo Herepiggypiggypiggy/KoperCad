@@ -115,7 +115,10 @@ impl Editor {
                         .1
                         .is_some()
                 });
-                if blocked {
+                if blocked && w.corners.is_empty() {
+                    // Nothing to take back yet: Backspace would drop the whole wire.
+                    "Overlaps another wire · click empty space to go round · Esc cancels".into()
+                } else if blocked {
                     "Overlaps another wire · Backspace takes back the last line".into()
                 } else {
                     "Lines: click a pin to finish, empty space for a line · Backspace undo · Esc or right-click cancels"
@@ -268,7 +271,6 @@ impl Editor {
                 let pole_plan = self.pole_plan();
                 let shown = pole_plan.as_ref().map_or(p.symbol.as_str(), |r| r.symbol);
                 if let Some(symbol) = self.catalog.get(shown) {
-                    let (bridges, pass_through) = model_groups(symbol);
                     preview.names = self.row_feed_names(doc, page);
                     let origins = match pole_plan.as_ref() {
                         Some(r) => vec![r.origin],
@@ -290,16 +292,15 @@ impl Editor {
                         },
                     };
                     for origin in origins {
-                        let placement = edit::feed_onto_pin(
-                            project,
-                            page,
-                            symbol,
-                            Placement {
-                                origin,
-                                rotation: p.rotation,
-                                mirrored: p.mirrored,
-                            },
-                        );
+                        let dropped = Placement {
+                            origin,
+                            rotation: p.rotation,
+                            mirrored: p.mirrored,
+                        };
+                        let symbol =
+                            edit::through_form(project, &self.catalog, page, symbol, dropped);
+                        let (bridges, pass_through) = model_groups(symbol);
+                        let placement = edit::feed_onto_pin(project, page, symbol, dropped);
                         preview.symbols.push(SymbolInstance {
                             id: SymbolId::from(PREVIEW_ID),
                             page,
@@ -307,8 +308,8 @@ impl Editor {
                             placement,
                             role: SymbolRole::Unassigned,
                             pins: model_pins(symbol),
-                            bridges: bridges.clone(),
-                            pass_through: pass_through.clone(),
+                            bridges,
+                            pass_through,
                             feeds: Vec::new(),
                             properties: Default::default(),
                         });
