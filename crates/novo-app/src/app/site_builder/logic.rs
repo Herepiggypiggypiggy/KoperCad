@@ -309,7 +309,11 @@ pub(in crate::app) fn findings(site: &Site, plan: &PlanData) -> Vec<Finding> {
 }
 
 /// [`findings`] and what the ratings say about each supply and signal link.
-pub(in crate::app) fn all_findings(site: &Site, plan: &PlanData, ratings: &Ratings) -> Vec<Finding> {
+pub(in crate::app) fn all_findings(
+    site: &Site,
+    plan: &PlanData,
+    ratings: &Ratings,
+) -> Vec<Finding> {
     let mut out = findings(site, plan);
     out.extend(link_findings(site, ratings));
     out.sort_by(|a, b| b.severity.cmp(&a.severity).then(a.code.cmp(b.code)));

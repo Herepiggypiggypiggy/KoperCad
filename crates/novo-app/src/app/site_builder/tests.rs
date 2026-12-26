@@ -914,12 +914,7 @@ fn no_shipped_example_asks_a_feeder_for_more_than_it_gives() {
 #[test]
 fn a_supply_link_that_cannot_work_is_an_error() {
     let palette = example_palette();
-    let pick = |id: &str| {
-        palette
-            .iter()
-            .find(|e| e.snapshot.module_id == id)
-            .unwrap()
-    };
+    let pick = |id: &str| palette.iter().find(|e| e.snapshot.module_id == id).unwrap();
     let ratings = super::logic::ratings(None);
     let linked = |from: &str| {
         let mut site = Site::new("T");
