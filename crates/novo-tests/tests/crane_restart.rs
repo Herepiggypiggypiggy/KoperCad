@@ -664,9 +664,11 @@ fn points_named(project: &Project, prefixes: &[&str]) -> Vec<String> {
         .iter()
         .filter(|net| {
             net.defined.iter().any(|&p| {
-                project
-                    .potential(p)
-                    .is_some_and(|p| prefixes.iter().any(|x| p.name.starts_with(x)))
+                project.potential(p).is_some_and(|p| {
+                    // With several cranes each has its own supply names, `C1.MB1`.
+                    let base = p.name.rsplit('.').next().expect("a name");
+                    prefixes.iter().any(|x| base.starts_with(x))
+                })
             })
         })
         .filter_map(|net| {
