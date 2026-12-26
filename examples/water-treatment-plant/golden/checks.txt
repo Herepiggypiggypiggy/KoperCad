@@ -1,1 +1,1 @@
-
+Error check.protective_conductor: protective conductor is 6 mm² but needs 10 mm² next to 10 mm² phase conductors (IEC 60364-5-54 Table 54.2)

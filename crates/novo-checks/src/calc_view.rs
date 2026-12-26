@@ -292,12 +292,25 @@ fn wires_behind(project: &Project, wires: &BTreeSet<WireId>) -> String {
     let more = numbers.len().saturating_sub(6);
     numbers.truncate(6);
     let list = match numbers.split_last() {
-        None => return "a wire behind the device".to_owned(),
+        None => return "a wire of this circuit".to_owned(),
         Some((last, [])) => (*last).to_owned(),
         Some((last, rest)) if more == 0 => format!("{} or {last}", rest.join(", ")),
         Some(_) => format!("{} or {more} more", numbers.join(", ")),
     };
-    format!("wire {list} behind the device")
+    format!("wire {list} of this circuit")
+}
+
+/// `wire 18 or 19`, or `a cable wire` where they carry no number.
+fn wires_named(project: &Project, wires: &BTreeSet<WireId>) -> String {
+    wires_behind(project, wires).replace(" of this circuit", "")
+}
+
+fn lands_on_motor(project: &Project, wire: &novo_core::Wire) -> bool {
+    [wire.from, wire.to].iter().any(|end| {
+        end.as_pin()
+            .and_then(|p| project.symbol(p.symbol))
+            .is_some_and(|s| s.symbol.0.contains("/motors/"))
+    })
 }
 
 fn is_fuse(project: &Project, device: DeviceId, cx: &Context<'_>) -> bool {
@@ -415,6 +428,30 @@ fn circuit_entry(
     let mut load_missing = false;
     let mut method_missing = false;
     let feeds = crate::feeding::Feeds::new(project, netlist);
+    // The cables out to the loads: a cable core, or a wire that lands on a
+    // motor. Without their lengths a drop or a smallest fault current worked
+    // out on the panel wiring says nothing about the circuit.
+    let unmeasured: BTreeSet<WireId> = conductors
+        .iter()
+        .filter_map(|c| project.wire(c.wire))
+        .filter(|w| project.core_of_wire(w.id).is_some() || lands_on_motor(project, w))
+        .filter(|w| wire_length(project, w).is_none())
+        .filter(|w| {
+            !netlist
+                .net_of_wire(w)
+                .and_then(|n| netlist.net(n).potential())
+                .and_then(|p| project.potential(p))
+                .is_some_and(|p| {
+                    matches!(
+                        p.kind,
+                        PotentialKind::Neutral
+                            | PotentialKind::ProtectiveEarth
+                            | PotentialKind::Pen
+                    )
+                })
+        })
+        .map(|w| w.id)
+        .collect();
     for conductor in &conductors {
         let Some(wire) = project.wire(conductor.wire) else {
             continue;
@@ -588,6 +625,28 @@ fn circuit_entry(
             .is_none_or(|(f, s, _)| failures > *f || (failures == *f && section < *s));
         if better {
             best = Some((failures, section, candidate));
+        }
+    }
+    if !unmeasured.is_empty() {
+        let text = format!(
+            "not checked, length missing: {}",
+            wires_named(project, &unmeasured)
+        );
+        missing.push(format!(
+            "length of {} to the load",
+            wires_named(project, &unmeasured)
+        ));
+        if let Some(report) = best.as_mut().and_then(|(_, _, e)| e.report.as_mut()) {
+            for row in &mut report.rows {
+                // A failure on the wires that are measured stays a failure.
+                if matches!(row.title, "Voltage drop" | "Short-circuit (minimum)")
+                    && row.status != Status::Fail
+                {
+                    row.status = Status::Unknown;
+                    row.value = None;
+                    row.text.clone_from(&text);
+                }
+            }
         }
     }
     if load_missing {

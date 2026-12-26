@@ -1,1 +1,69 @@
-
+Error check.protective_conductor: protective conductor is 1.5 mm² but needs 2.5 mm² next to 2.5 mm² phase conductors (IEC 60364-5-54 Table 54.2)
+Error check.protective_conductor: protective conductor is 1.5 mm² but needs 2.5 mm² next to 2.5 mm² phase conductors (IEC 60364-5-54 Table 54.2)
+Error check.protective_conductor: protective conductor is 1.5 mm² but needs 2.5 mm² next to 2.5 mm² phase conductors (IEC 60364-5-54 Table 54.2)
+Error check.protective_conductor: protective conductor is 1.5 mm² but needs 2.5 mm² next to 2.5 mm² phase conductors (IEC 60364-5-54 Table 54.2)
+Error check.protective_conductor: protective conductor is 1.5 mm² but needs 2.5 mm² next to 2.5 mm² phase conductors (IEC 60364-5-54 Table 54.2)
+Error check.protective_conductor: protective conductor is 1.5 mm² but needs 2.5 mm² next to 2.5 mm² phase conductors (IEC 60364-5-54 Table 54.2)
+Error check.protective_conductor: protective conductor is 1.5 mm² but needs 2.5 mm² next to 2.5 mm² phase conductors (IEC 60364-5-54 Table 54.2)
+Error check.protective_conductor: protective conductor is 1.5 mm² but needs 4 mm² next to 4 mm² phase conductors (IEC 60364-5-54 Table 54.2)
+Error check.protective_conductor: protective conductor is 1.5 mm² but needs 4 mm² next to 4 mm² phase conductors (IEC 60364-5-54 Table 54.2)
+Error check.protective_conductor: protective conductor is 1.5 mm² but needs 4 mm² next to 4 mm² phase conductors (IEC 60364-5-54 Table 54.2)
+Error check.protective_conductor: protective conductor is 1.5 mm² but needs 4 mm² next to 4 mm² phase conductors (IEC 60364-5-54 Table 54.2)
+Error check.protective_conductor: protective conductor is 12 mm² but needs 16 mm² next to 16 mm² phase conductors (IEC 60364-5-54 Table 54.2; 2 parallel wires counted together)
+Error check.protective_conductor: protective conductor is 12 mm² but needs 16 mm² next to 16 mm² phase conductors (IEC 60364-5-54 Table 54.2; 2 parallel wires counted together)
+Error check.protective_conductor: protective conductor is 12 mm² but needs 16 mm² next to 16 mm² phase conductors (IEC 60364-5-54 Table 54.2; 2 parallel wires counted together)
+Error check.protective_conductor: protective conductor is 12 mm² but needs 16 mm² next to 16 mm² phase conductors (IEC 60364-5-54 Table 54.2; 2 parallel wires counted together)
+Error check.protective_conductor: protective conductor is 12 mm² but needs 16 mm² next to 16 mm² phase conductors (IEC 60364-5-54 Table 54.2; 2 parallel wires counted together)
+Error check.protective_conductor: protective conductor is 12 mm² but needs 16 mm² next to 16 mm² phase conductors (IEC 60364-5-54 Table 54.2; 2 parallel wires counted together)
+Error check.protective_conductor: protective conductor is 12 mm² but needs 16 mm² next to 16 mm² phase conductors (IEC 60364-5-54 Table 54.2; 2 parallel wires counted together)
+Error check.protective_conductor: protective conductor is 12 mm² but needs 16 mm² next to 16 mm² phase conductors (IEC 60364-5-54 Table 54.2; 2 parallel wires counted together)
+Error check.protective_conductor: protective conductor is 6 mm² but needs 16 mm² next to 16 mm² phase conductors (IEC 60364-5-54 Table 54.2)
+Error check.protective_conductor: protective conductor is 6 mm² but needs 16 mm² next to 16 mm² phase conductors (IEC 60364-5-54 Table 54.2)
+Error check.protective_conductor: protective conductor is 6 mm² but needs 16 mm² next to 16 mm² phase conductors (IEC 60364-5-54 Table 54.2)
+Error check.protective_conductor: protective conductor is 6 mm² but needs 16 mm² next to 16 mm² phase conductors (IEC 60364-5-54 Table 54.2)
+Warning check.cable_core: =PHM-W11: core BK is thinner than its wire
+Warning check.cable_core: =PHM-W11: core BN is thinner than its wire
+Warning check.cable_core: =PHM-W11: core GY is thinner than its wire
+Warning check.cable_core: =PHM-W12: core BK is thinner than its wire
+Warning check.cable_core: =PHM-W12: core BN is thinner than its wire
+Warning check.cable_core: =PHM-W12: core GY is thinner than its wire
+Warning check.cable_core: =PHM-W13: core BK is thinner than its wire
+Warning check.cable_core: =PHM-W13: core BN is thinner than its wire
+Warning check.cable_core: =PHM-W13: core GY is thinner than its wire
+Warning check.cable_core: =PHM-W14: core BK is thinner than its wire
+Warning check.cable_core: =PHM-W14: core BN is thinner than its wire
+Warning check.cable_core: =PHM-W14: core GY is thinner than its wire
+Warning check.cable_core: =PHM-W15: core BK is thinner than its wire
+Warning check.cable_core: =PHM-W15: core BN is thinner than its wire
+Warning check.cable_core: =PHM-W15: core GY is thinner than its wire
+Warning check.cable_core: =PHM-W16: core BK is thinner than its wire
+Warning check.cable_core: =PHM-W16: core BN is thinner than its wire
+Warning check.cable_core: =PHM-W16: core GY is thinner than its wire
+Warning check.cable_core: =PHM-W17: core BK is thinner than its wire
+Warning check.cable_core: =PHM-W17: core BN is thinner than its wire
+Warning check.cable_core: =PHM-W17: core GY is thinner than its wire
+Warning check.cable_core: =PHM-W18: core BK is thinner than its wire
+Warning check.cable_core: =PHM-W18: core BN is thinner than its wire
+Warning check.cable_core: =PHM-W18: core GY is thinner than its wire
+Warning check.cable_core: =PHM-W19: core BK is thinner than its wire
+Warning check.cable_core: =PHM-W19: core BN is thinner than its wire
+Warning check.cable_core: =PHM-W19: core GY is thinner than its wire
+Warning check.cable_core: =PHM-W20: core BK is thinner than its wire
+Warning check.cable_core: =PHM-W20: core BN is thinner than its wire
+Warning check.cable_core: =PHM-W20: core GY is thinner than its wire
+Warning check.cable_core: =PHM-W21: core BK is thinner than its wire
+Warning check.cable_core: =PHM-W21: core BN is thinner than its wire
+Warning check.cable_core: =PHM-W21: core GY is thinner than its wire
+Warning check.cable_core: =PHM-W28: core U is thinner than its wire
+Warning check.cable_core: =PHM-W28: core V is thinner than its wire
+Warning check.cable_core: =PHM-W28: core W is thinner than its wire
+Warning check.cable_core: =PHM-W29: core U is thinner than its wire
+Warning check.cable_core: =PHM-W29: core V is thinner than its wire
+Warning check.cable_core: =PHM-W29: core W is thinner than its wire
+Warning check.cable_core: =PHM-W30: core U is thinner than its wire
+Warning check.cable_core: =PHM-W30: core V is thinner than its wire
+Warning check.cable_core: =PHM-W30: core W is thinner than its wire
+Warning check.cable_core: =PHM-W31: core U is thinner than its wire
+Warning check.cable_core: =PHM-W31: core V is thinner than its wire
+Warning check.cable_core: =PHM-W31: core W is thinner than its wire
+Warning check.overfull_duct: A duct carries 106% of its fill limit
