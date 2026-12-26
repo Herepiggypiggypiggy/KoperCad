@@ -376,3 +376,52 @@ fn a_feed_on_a_pin_that_is_already_wired_joins_it() {
     let _ = &mut editor;
     assert!(joined(&doc, feed, lamp, "X1"));
 }
+
+/// A potential reaches the other side of a contactor pole without being
+/// that conductor's own: a new line feed there must not take its name, or
+/// feeding a reversing starter phase by phase renames one phase to another.
+#[test]
+fn a_new_feed_does_not_take_a_line_name_from_across_a_switched_pole() {
+    let (mut doc, page, mut editor) = setup();
+    let k = place(
+        &mut doc,
+        page,
+        "iec/contactors/main_3p",
+        p(80.0, 80.0),
+        false,
+    );
+    let top = pin_pos(&doc, k, "5");
+    declared_feed(
+        &mut doc,
+        page,
+        p(top.x, top.y - 8.0),
+        "L3",
+        PotentialKind::Line,
+        Some(400.0),
+    );
+    let feed = feed_under(&mut doc, &mut editor, page, k, "6", 16.0);
+    assert!(joined(&doc, feed, k, "6"));
+    let (name, kind) = carried(&doc, feed);
+    assert_eq!(kind, PotentialKind::Line);
+    assert_ne!(name, "L3");
+}
+
+/// A feed renamed to a usual name takes its kind: N is a neutral, so a coil
+/// returned to it can pull in.
+#[test]
+fn a_feed_renamed_n_is_a_neutral() {
+    let (mut doc, page, _) = setup();
+    let feed = place(&mut doc, page, FEED_SYMBOL, p(240.0, 240.0), true);
+    assert_eq!(carried(&doc, feed).1, PotentialKind::Line);
+    doc.transact("rename", |tx| {
+        edit::rename_label(tx, feed, "N").map_err(|reason| novo_core::ModelError::Refused {
+            what: "rename".into(),
+            reason,
+        })
+    })
+    .unwrap();
+    assert_eq!(
+        carried(&doc, feed),
+        ("N".to_owned(), PotentialKind::Neutral)
+    );
+}

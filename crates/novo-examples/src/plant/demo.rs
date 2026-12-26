@@ -26,13 +26,21 @@ pub enum DemoKind {
     SortingConveyor,
     TankAndPump,
     SlidingDoor,
+    PressStation,
+    OvenThermostat,
+    OvenPid,
+    BottleFiller,
 }
 
 impl DemoKind {
-    pub const ALL: [DemoKind; 3] = [
+    pub const ALL: [DemoKind; 7] = [
         DemoKind::SortingConveyor,
         DemoKind::TankAndPump,
         DemoKind::SlidingDoor,
+        DemoKind::PressStation,
+        DemoKind::OvenThermostat,
+        DemoKind::OvenPid,
+        DemoKind::BottleFiller,
     ];
 
     pub fn title(self) -> &'static str {
@@ -40,6 +48,10 @@ impl DemoKind {
             DemoKind::SortingConveyor => "Sorting conveyor",
             DemoKind::TankAndPump => "Tank and pump",
             DemoKind::SlidingDoor => "Sliding door",
+            DemoKind::PressStation => "Press station",
+            DemoKind::OvenThermostat => "Oven",
+            DemoKind::OvenPid => "Oven (PID)",
+            DemoKind::BottleFiller => "Bottle filler",
         }
     }
 
@@ -48,6 +60,10 @@ impl DemoKind {
             DemoKind::SortingConveyor => Box::new(Sorting::new()),
             DemoKind::TankAndPump => Box::new(TankPump::new()),
             DemoKind::SlidingDoor => Box::new(Door::new()),
+            DemoKind::PressStation => Box::new(super::cells::Press::new()),
+            DemoKind::OvenThermostat => Box::new(super::cells::Oven::new()),
+            DemoKind::OvenPid => Box::new(super::cells::Oven::pid()),
+            DemoKind::BottleFiller => Box::new(super::bottling::Filler::new()),
         }
     }
 }
@@ -101,6 +117,9 @@ pub trait Demo: Plant {
     fn signals(&self, inputs: &IoImage, outputs: &IoImage) -> Vec<SignalRow>;
     /// A few live numbers for a status line: name and value text.
     fn status(&self) -> Vec<(String, String)>;
+    /// The operator inputs (buttons, switches a person sets) before each step, for a plant on
+    /// which a person acts physically: a door opened, a part put in.
+    fn operators_changed(&mut self, _operator: &IoImage) {}
 }
 
 // ---------------------------------------------------------------- sorting conveyor
@@ -122,9 +141,12 @@ VAR
     wait    : TON;
     pulse   : TP;
     done    : F_TRIG;
+    started : R_TRIG;
 END_VAR
 
-run := (start OR run) AND stop_ok;
+(* Only a new press of Start runs the belt, never a button already held. *)
+started(CLK := start);
+run := (started.Q OR run) AND stop_ok;
 belt := run;
 long_seen(IN := eye AND run, PT := T#600ms);
 trig(CLK := long_seen.Q);
@@ -606,6 +628,7 @@ impl CoSim {
 
     /// One scan and the plant for as long as the scan's period lasted.
     pub fn step(&mut self) -> ScanReport {
+        self.demo.operators_changed(&self.operator);
         let report = self.controller.scan(&self.inputs().to_sim());
         self.last_outputs = IoImage::from_sim(&report.outputs);
         let dt = report.period_us as f64 / 1e6;
@@ -624,6 +647,7 @@ impl CoSim {
     /// seconds with `outputs` from that controller (in steps of at most 10 ms, as it runs under
     /// [`CoSim::step`]). The program and the controller in this value are not used.
     pub fn step_with(&mut self, dt: f64, outputs: &IoImage) {
+        self.demo.operators_changed(&self.operator);
         const SLICE: f64 = 0.01;
         self.last_outputs = outputs.clone();
         let mut left = dt.max(0.0);
@@ -716,6 +740,26 @@ mod tests {
     fn every_demo_program_parses() {
         for kind in DemoKind::ALL {
             CoSim::new(kind).unwrap_or_else(|e| panic!("{}: {e}", kind.title()));
+        }
+    }
+
+    #[test]
+    fn a_held_start_does_not_run_a_stopped_belt_again() {
+        for kind in [DemoKind::SortingConveyor, DemoKind::BottleFiller] {
+            let belt = |sim: &CoSim| sim.outputs().bool_at("%QX0.0");
+            let mut sim = CoSim::new(kind).unwrap();
+            sim.set_operator("%IX0.1", true);
+            sim.advance(0.2);
+            assert!(belt(&sim), "{kind:?}: a press of Start runs");
+            sim.set_operator("%IX0.2", false);
+            sim.advance(0.2);
+            sim.set_operator("%IX0.2", true);
+            sim.advance(0.5);
+            assert!(!belt(&sim), "{kind:?}: the held Start ran it again");
+            sim.set_operator("%IX0.1", false);
+            sim.advance(0.1);
+            press(&mut sim, "%IX0.1", 0.2);
+            assert!(belt(&sim), "{kind:?}: a new press runs");
         }
     }
 

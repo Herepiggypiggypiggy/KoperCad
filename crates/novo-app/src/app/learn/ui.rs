@@ -51,6 +51,13 @@ pub(in crate::app) struct Card {
     /// Steps done of the lesson, 0 to 1, for the bar under the header.
     fraction: f32,
     ticked: bool,
+    /// The step was already done when it opened: the card says the tick is not for something
+    /// the person just did.
+    held_on_open: bool,
+    /// When this step was ticked, while it is still on screen since and is of the kind the
+    /// card once moved on from by itself. The app does nothing with it; QA walk scripts that
+    /// ask for it click Next for it ([`crate::control::CardTick`]).
+    tick_since: Option<std::time::Instant>,
     pub(in crate::app) finished: bool,
     can_next: bool,
     first: bool,
@@ -69,6 +76,8 @@ pub(in crate::app) struct Card {
     /// A challenge: the goal is stated, the way is not.
     #[cfg_attr(not(test), allow(dead_code))]
     pub(in crate::app) challenge: bool,
+    /// "Solved" (or "Shown, not solved") belongs at the end: the lesson set a problem to solve.
+    verdict: bool,
     /// The hints the learner has opened, and how many there are.
     pub(in crate::app) hints_open: Vec<String>,
     pub(in crate::app) hints_total: usize,
@@ -96,6 +105,8 @@ pub(in crate::app) struct PredictView {
     pub(in crate::app) chosen: Option<usize>,
     pub(in crate::app) answer: usize,
     pub(in crate::app) why: String,
+    /// What is wrong with the chosen option.
+    pub(in crate::app) wrong: Option<String>,
     /// The first answer of this run, and the line that shows it after choosing again.
     pub(in crate::app) first: Option<usize>,
     pub(in crate::app) first_line: Option<String>,
@@ -106,6 +117,7 @@ struct Words {
     back: String,
     show_me: String,
     how_title: String,
+    held_on_open: String,
     replay: String,
     stop: String,
     skip: String,
@@ -137,39 +149,50 @@ struct Words {
 
 /// Seconds after a step change in which "Do it for me" / Skip ignore a click (it was aimed at Next).
 const SKIP_GRACE_S: f64 = 0.8;
-/// How long a Next is ignored after the card moved on by itself: a person who watched the tick
-/// and reached for Next needs about this long to see that the step changed (reading steps were
-/// skipped unseen: first-parts 5 to 7, drawing-standard, tin213-wire-number-locks).
+/// How long a Next is ignored after the card moved on by itself from behind a window or menu:
+/// a person who watched the tick and reached for Next needs about this long to see that the step
+/// changed (B5-12).
 const NEXT_GRACE_S: f64 = 1.5;
 
 impl NovoApp {
-    /// Whether a ring or note of the open step is on a control whose id starts with `prefix`.
-    fn learn_step_points_at(&self, prefix: &str) -> bool {
-        self.learn
-            .run
-            .as_ref()
-            .and_then(|run| run.step())
-            .is_some_and(|step| {
-                step.point
+    /// The row of the Inspector a ring or note of the open step is on, with the step's id.
+    fn learn_inspector_target(&self) -> Option<(String, String)> {
+        let step = self.learn.run.as_ref().and_then(|run| run.step())?;
+        step.point
+            .iter()
+            .chain(step.note.iter().map(|n| &n.target))
+            .filter_map(|t| t.ui.as_ref())
+            .find_map(|u| {
+                u.ids()
                     .iter()
-                    .chain(step.note.iter().map(|n| &n.target))
-                    .filter_map(|t| t.ui.as_ref())
-                    .any(|u| u.ids().iter().any(|id| id.starts_with(prefix)))
+                    .find_map(|id| id.strip_prefix("inspector.").map(str::to_owned))
             })
+            .map(|row| (step.id.clone(), row))
     }
 
     /// A lesson card is open and its step is not about the Inspector.
     pub(in crate::app) fn learn_wants_quiet_inspector(&self) -> bool {
-        self.learn.card_on() && !self.learn.window && !self.learn_step_points_at("inspector.")
+        self.learn.card_on() && !self.learn.window && self.learn_inspector_target().is_none()
     }
 
     /// The lesson card, the pointer and the notes, late in the frame.
     pub(in crate::app) fn learn_overlay(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
+        if let Some(id) = self.learn.refocus.take() {
+            ctx.memory_mut(|m| m.request_focus(id));
+        } else if !ctx.input(|i| i.pointer.any_down() || i.pointer.any_released()) {
+            self.learn.typing_in = ctx
+                .egui_wants_keyboard_input()
+                .then(|| ctx.memory(|m| m.focused()))
+                .flatten();
+        }
         // While a lesson card is open the Inspector keeps its Calculation inputs folded (RW-57: twenty
         // rows pushed the lower half of the card out of a small window), unless the step points at one.
-        let wants_inputs = self.learn_step_points_at("inspector.");
-        let fold = self.learn.card_on() && !self.learn.window && !wants_inputs;
-        ctx.data_mut(|d| d.insert_temp(egui::Id::new("learn_folds_calc_inputs"), fold));
+        let wanted = self.learn_inspector_target();
+        let fold = self.learn.card_on() && !self.learn.window && wanted.is_none();
+        ctx.data_mut(|d| {
+            d.insert_temp(egui::Id::new("learn_folds_calc_inputs"), fold);
+            d.insert_temp(egui::Id::new("learn_inputs_target"), wanted);
+        });
         if !self.learn.card_on() || self.learn.window {
             crate::app::panel::reserve_bottom_right(ctx, 0.0);
             crate::app::panel::reserve_bottom_left(ctx, None);
@@ -248,7 +271,7 @@ impl NovoApp {
         if stale_press && matches!(action, Some(CardAction::Move(_) | CardAction::ShowMe)) {
             action = None;
         }
-        // A step that ticks moves on by itself and "Do it for me" lands where Next was a moment ago:
+        // "Do it for me" lands where Next was a moment ago:
         // a click aimed at the old Next must not do the new step for the learner. Skipping waits
         // out a short grace after every step change (a deliberate press comes later than that).
         if matches!(action, Some(CardAction::Move(Move::Skip)))
@@ -268,6 +291,7 @@ impl NovoApp {
         }
         self.learn.card_pos = Some(card_rect.center());
         self.learn.card_rect = card_rect;
+        crate::card_press::note(ctx, card_rect);
         // The inspector and the other right-hand panels keep above the card
         // while it sits in its corner.
         // Docked, the card is a pane of the right strip and reserves nothing.
@@ -295,7 +319,23 @@ impl NovoApp {
         );
         match action {
             Some(CardAction::Move(Move::Skip)) => self.learn_skip(ctx),
-            Some(CardAction::Move(how)) => self.learn_move(how),
+            Some(CardAction::Move(how)) => {
+                // The press on the card took the cursor out of the box it was in
+                // (a form the last step opened): give it back.
+                // Next frame: this one still reads the click as one outside the box.
+                let typing_in = self.learn.typing_in;
+                if let Some(id) = typing_in {
+                    self.learn.refocus = Some(id);
+                    ctx.request_repaint();
+                }
+                self.learn_move(how);
+                // F2, Delete and the other drawing keys work straight after Next or Back.
+                if typing_in.is_none()
+                    && let Some(view) = self.canvas.schematic()
+                {
+                    view.take_keyboard();
+                }
+            }
             Some(CardAction::ShowMe) => self.learn_show_me(),
             Some(CardAction::StopDemo) => self.learn_stop_demo(),
             Some(CardAction::Restart) => self.learn_restart_pressed(),
@@ -348,6 +388,7 @@ impl NovoApp {
             back: say("back"),
             show_me: say("show_me"),
             how_title: say("how_title"),
+            held_on_open: say("held_on_open"),
             replay: say("demo_replay"),
             stop: say("demo_stop"),
             skip: say("skip_step"),
@@ -437,6 +478,8 @@ impl NovoApp {
                 (behind as f32 / total as f32).clamp(0.0, 1.0)
             },
             ticked: run.phase() == Phase::Ticked,
+            held_on_open: run.held_on_open(),
+            tick_since: self.learn.tick_since(),
             finished,
             can_next: run.can_advance(),
             first: run.index() == 0,
@@ -446,6 +489,7 @@ impl NovoApp {
             how: self.learn_how_lines(),
             demo_on: self.learn.demo.is_some(),
             challenge,
+            verdict: challenge || plants,
             hints_open: step
                 .map(|s| {
                     let shown = if self.learn.hints_for == s.id {
@@ -467,6 +511,10 @@ impl NovoApp {
                     .and_then(|i| p.options(lang).get(i))
                     .map(|o| self.learn.say_with("first_answer", &[("answer", o)])),
                 why: p.why(lang).to_owned(),
+                wrong: self
+                    .learn_predicted()
+                    .and_then(|i| p.wrong_note(i, lang))
+                    .map(str::to_owned),
             }),
             explain: lesson.explain(lang).to_owned(),
             summary: lesson.summary(lang).to_owned(),
@@ -532,14 +580,16 @@ impl NovoApp {
             if card.explain.is_empty() {
                 ui.add(egui::Label::new(&card.summary).wrap());
             } else {
-                ui.label(
-                    egui::RichText::new(if card.helped {
-                        &card.words.shown
-                    } else {
-                        &card.words.solved
-                    })
-                    .strong(),
-                );
+                if card.verdict {
+                    ui.label(
+                        egui::RichText::new(if card.helped {
+                            &card.words.shown
+                        } else {
+                            &card.words.solved
+                        })
+                        .strong(),
+                    );
+                }
                 self.markup(ui, &card.explain);
             }
             if !card.skipped.is_empty() {
@@ -636,6 +686,9 @@ impl NovoApp {
             } else {
                 title
             });
+            if card.held_on_open {
+                ui.label(egui::RichText::new(&card.words.held_on_open).italics());
+            }
             self.markup(ui, &card.text);
             if !card.steps.is_empty() {
                 ui.add_space(4.0);
@@ -710,6 +763,10 @@ impl NovoApp {
                             ui_palette.warning
                         }),
                     );
+                    if let Some(note) = &predict.wrong {
+                        self.markup(ui, note);
+                        ui.add_space(3.0);
+                    }
                     self.markup(ui, &predict.why);
                     if !right && ui.small_button(&card.words.predict_again).clicked() {
                         action = Some(CardAction::PredictAgain);
@@ -1285,13 +1342,24 @@ fn nav_row(ui: &mut egui::Ui, card: &Card, action: &mut Option<CardAction>) {
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let next = format!("{} {}", card.words.next, icons::ARROW_RIGHT);
             ui.add_enabled_ui(card.can_next, |ui| {
-                if novo_theme::widgets::primary_button(ui, &next).clicked() {
+                let button = novo_theme::widgets::primary_button(ui, &next);
+                if button.clicked() {
                     *action = Some(CardAction::Move(Move::Next));
+                }
+                if let Some(since) = card.tick_since
+                    && card.can_next
+                    && ui.memory(|m| m.top_modal_layer()).is_none()
+                    && !egui::Popup::is_any_open(ui.ctx())
+                    && ui.clip_rect().contains_rect(button.rect)
+                {
+                    crate::control::CardTick::report(ui.ctx(), since, button.rect.center());
                 }
             });
         });
     });
-    if !card.can_next {
+    // No "Skip step" on an unanswered quiz (B7-15): either answer moves the lesson on.
+    let asking = card.predict.as_ref().is_some_and(|p| p.chosen.is_none());
+    if !card.can_next && !asking {
         ui.horizontal(|ui| {
             if ui
                 .button(if card.skip_does_it {

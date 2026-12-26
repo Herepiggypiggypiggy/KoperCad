@@ -183,7 +183,13 @@ pub fn is_coil(symbol: &SymbolInstance) -> bool {
     symbol.device().is_some()
         && symbol.pass_through.is_empty()
         && symbol.pins.len() >= 2
-        && symbol.symbol.0.contains("coil")
+        && (symbol.symbol.0.contains("coil")
+            // The crane's monitoring relays are drawn as module boxes with their winding
+            // on A1-A2: energised means healthy.
+            || symbol.symbol.0.ends_with("/modules/ptc_relay")
+            || symbol.symbol.0.ends_with("/modules/load_cell_relay"))
+        // A transformer drawn as coils is no relay: it never "pulls in".
+        && !symbol.symbol.0.contains("/transformers/")
 }
 
 /// The rest state of a contact: normally closed ones are named `nc` or
@@ -216,6 +222,8 @@ fn rest_of(symbol: &SymbolInstance) -> Option<(Rest, Delay)> {
         || name.ends_with("_nc")
         || name == "emergency_stop"
         || name.starts_with("emergency_stop_")
+        // The crane's limit switch module: its two drawn break contacts.
+        || name == "limit_switch_2c"
     {
         Rest::Closed
     } else {
@@ -273,6 +281,22 @@ pub fn rest_state(project: &Project) -> PoleState {
     let followers = handle_followers(project);
     follow_handles(project, &followers, &mut poles);
     poles
+}
+
+/// Whether a person works this symbol's contacts: a button, selector or switch of a control
+/// circuit. Not a contact a coil or a breaker handle moves, and not a protective or isolating
+/// device.
+pub(crate) fn is_hand_operated(project: &Project, symbol: &SymbolInstance) -> bool {
+    if conducts_when_on(symbol) || rest_of(symbol).is_none() {
+        return false;
+    }
+    let Some(device) = symbol.device() else {
+        return true;
+    };
+    !project
+        .symbols_of_device(device)
+        .iter()
+        .any(|m| is_coil(m) || has_handle(m))
 }
 
 /// Whether a symbol is a device with a handle that moves its auxiliary contacts: a breaker,

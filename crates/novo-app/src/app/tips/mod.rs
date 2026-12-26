@@ -252,6 +252,11 @@ impl NovoApp {
         {
             return;
         }
+        // The Export or Import centre lies over the sheet: its tiles keep
+        // their room.
+        if self.wb.shell.centre.is_some() {
+            return;
+        }
         let palette = crate::theme::ui_palette();
         let second = "Or press Ctrl+K and type: motor starter";
         // Behind windows and popups: the Parts window and the like cover it.
