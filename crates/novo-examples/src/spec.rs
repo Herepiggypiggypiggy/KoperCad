@@ -387,6 +387,9 @@ pub enum Element {
         /// what is wired to it.
         #[serde(default, skip_serializing_if = "String::is_empty")]
         signal: String,
+        /// The page shows the signal's name with the channel's address beside the box.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        labelled: bool,
     },
 }
 

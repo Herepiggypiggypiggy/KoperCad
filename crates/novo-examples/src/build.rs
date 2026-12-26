@@ -93,6 +93,9 @@ pub fn build_spec(doc: &mut Document, spec: &Spec) -> Result<Built, BuildError> 
                 tx.delete_page(page)?;
             }
             draw(tx, spec)?;
+            // Channels that show their address get it now that every card has its start.
+            let library = novo_symbols::Library::shared(novo_symbols::Pack::Iec);
+            novo_plc::sync_address_texts(tx, library)?;
             if spec.example.reports {
                 // Feed-through terminals on an earthed net become protective-earth terminals, as the editor does.
                 novo_terminals::mark_earthed(tx)?;
@@ -466,6 +469,7 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                     at,
                     rotation,
                     signal,
+                    labelled,
                     ..
                 } => {
                     let placed = crate::gallery::plc::place_card_channel(
@@ -478,11 +482,15 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                         *rotation,
                     )?;
                     if !signal.is_empty() {
-                        kit.tx.set_property(
-                            placed,
-                            novo_plc::card::SIGNAL,
-                            Some(novo_core::Value::from(signal.as_str())),
-                        )?;
+                        if *labelled {
+                            label_channel(kit.tx, pages[page.name.as_str()], placed, signal)?;
+                        } else {
+                            kit.tx.set_property(
+                                placed,
+                                novo_plc::card::SIGNAL,
+                                Some(novo_core::Value::from(signal.as_str())),
+                            )?;
+                        }
                     }
                     Ref::Symbol(placed)
                 }
@@ -879,7 +887,10 @@ fn finish_section(
     if let Some(amps) = sec.busbar_a {
         add_busbar(tx, cab, amps)?;
     }
-    crate::gallery::plan_cabinet_choice(tx, cab, &request, sec.size, spec.cabinet.ducted_only)?;
+    // The size the plan took. It is not always the recommendation above: the planner goes up a
+    // size when the smaller box does not wire or cool.
+    let taken =
+        crate::gallery::plan_cabinet_choice(tx, cab, &request, sec.size, spec.cabinet.ducted_only)?;
     let left_out = unplaced(tx, cab);
     let kept_small = sec.size.is_some() && sec.allow_small && left_out != 0;
     if !kept_small && (left_out != 0 || !crate::gallery::routes_clean_for(tx.project(), cab)) {
@@ -894,16 +905,7 @@ fn finish_section(
     if sec.auto_entries {
         add_entries(tx, cab)?;
     }
-    let used = load(tx.project(), cab)
-        .and_then(|l| l.enclosure)
-        .and_then(|e| {
-            catalog
-                .items
-                .iter()
-                .find(|s| (s.width, s.height, s.depth) == (e.width, e.height, e.depth))
-                .map(|s| s.name.clone())
-        })
-        .unwrap_or_else(|| size.name.clone());
+    let used = taken.unwrap_or_else(|| size.name.clone());
     let sizes: Vec<_> = catalog.items.iter().collect();
     if let Some(c) = sizes.iter().find(|s| s.name == used) {
         // The entries sit on the plate that was planned, not on the catalog's nominal plate of
@@ -932,6 +934,43 @@ fn finish_section(
         devices: device_count,
         unplaced: if kept_small { left_out } else { 0 },
     })
+}
+
+/// Puts a channel's signal name and address beside its box, on the side that has no wire.
+fn label_channel(
+    tx: &mut Tx<'_>,
+    page: novo_core::PageId,
+    channel: novo_core::SymbolId,
+    signal: &str,
+) -> ModelResult<()> {
+    use novo_core::{Point, Rotation, TextAnchor, TextContent, TextPlacement, Value};
+    use novo_plc::card::{ADDRESS_TEXT, SIGNAL};
+    tx.set_property(channel, SIGNAL, Some(Value::from(signal)))?;
+    tx.set_property(channel, ADDRESS_TEXT, Some(Value::from(String::new())))?;
+    // A box whose terminal points up hangs below it, so the words go under the box.
+    let below = tx
+        .project()
+        .symbol(channel)
+        .and_then(|s| s.pins.first())
+        .is_some_and(|p| p.offset.y <= 0.0);
+    let (first, step, anchor) = if below {
+        (12.5, 3.5, TextAnchor::TopCenter)
+    } else {
+        (-2.5, -3.5, TextAnchor::BottomCenter)
+    };
+    for (n, key) in [ADDRESS_TEXT, SIGNAL].into_iter().enumerate() {
+        tx.add_text(
+            page,
+            TextContent::Property { key: key.into() },
+            TextPlacement {
+                offset: Point::new(0.0, first + step * n as f64),
+                rotation: Rotation::R0,
+                anchor,
+            },
+            Some(channel.into()),
+        )?;
+    }
+    Ok(())
 }
 
 /// The wiring opening between the plate and the door, where devices stand on the door (pilot

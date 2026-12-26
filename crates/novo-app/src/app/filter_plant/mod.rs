@@ -183,6 +183,7 @@ impl NovoApp {
             return;
         };
         let live_on = self.wb.live.on;
+        let waits = process_sim::waits_for_start(&self.wb.live, doc.project());
         let clock = &mut self.wb.sim_windows.process;
         let state = &mut self.wb.sim_windows.filter_plant;
         state.sync(doc.project());
@@ -199,6 +200,9 @@ clean bed follows Kozeny and Carman, the flow that lifts it Wen and Yu. The sand
 how fast a lifted bed gives it off, the running times and the tank are planning values. Water quality \
 and the UV dose are not calculated: an estimate, not a measurement.",
             );
+            if waits {
+                process_sim::start_note(ui);
+            }
             let running = state.running && live_on;
             let bound = match state.bound.as_mut() {
                 Some(Ok(b)) => b,

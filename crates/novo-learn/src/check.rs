@@ -58,6 +58,8 @@ pub struct Facts {
     pub live_closed: BTreeSet<String>,
     /// The learner has answered the open step's prediction question.
     pub predicted: bool,
+    /// That answer is the right one.
+    pub predicted_right: bool,
     /// The names (device tags, pins, wire numbers, supplies) the faults in the live circuit
     /// sit on (`FaultSpec::names`).
     pub faults: BTreeSet<String>,
@@ -149,6 +151,9 @@ pub enum Check {
     Tripped(String),
     /// The open step's prediction question has an answer (`predict`).
     Predicted(bool),
+    /// The open step's prediction question is answered with its right option. For a question
+    /// that finds a fault: a wrong name must not let the learner go on to repair it.
+    PredictedRight(bool),
     /// The cabinet's stored enclosure has this inside depth in mm. For a step
     /// whose button is greyed out once its work is done (Apply): the state
     /// ticks the step when the click can no longer happen.
@@ -478,6 +483,7 @@ impl Check {
             Check::Live(on) => cx.facts.live == *on,
             Check::Showing(id) => cx.facts.showing.contains(id),
             Check::Predicted(want) => cx.facts.predicted == *want,
+            Check::PredictedRight(want) => cx.facts.predicted_right == *want,
             Check::EnclosureDepth(mm) => cx
                 .facts
                 .enclosure_depth
@@ -609,7 +615,8 @@ impl Check {
             | Check::Clicked(_)
             | Check::Opened(_)
             | Check::Signal(_)
-            | Check::Predicted(_) => true,
+            | Check::Predicted(_)
+            | Check::PredictedRight(_) => true,
             Check::All(v) | Check::Any(v) => v.iter().any(Check::reads_events),
             Check::Not(c) => c.reads_events(),
             _ => false,

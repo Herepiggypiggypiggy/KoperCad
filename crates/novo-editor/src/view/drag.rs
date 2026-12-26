@@ -105,6 +105,7 @@ impl SchematicView {
     pub(super) fn wire_parts(
         &mut self,
         document: &Document,
+        page: PageId,
         out: &novo_canvas::widget::CanvasOutput,
         response: &egui::Response,
     ) {
@@ -138,11 +139,23 @@ impl SchematicView {
                 self.wire_part = None;
             }
         } else if idle && response.clicked_by(egui::PointerButton::Primary) {
-            self.wire_part = if out.clicked_hit.is_none() {
-                under
+            // In the middle of a wire too short to show past the symbols' reach, the
+            // wire wins over the symbol that was picked from beside it (B7-226).
+            let short = out
+                .cursor_raw
+                .filter(|_| out.clicked_hit.is_some())
+                .filter(|&w| short_wire_middle(project, page, point(w), f64::from(tol)))
+                .and_then(|w| scene.wire_part_at(project, w, tol));
+            if short.is_some() {
+                self.canvas.selection.clear();
+                self.wire_part = short;
             } else {
-                None
-            };
+                self.wire_part = if out.clicked_hit.is_none() {
+                    under
+                } else {
+                    None
+                };
+            }
         }
         // Anything selected on its own takes over from a wire part.
         if !self.canvas.selection.is_empty() {
