@@ -97,7 +97,7 @@ wait 12
 shot 05-profile-m1-after
 check_layout
 note step 6 open-calc
-expect "Open the Calculations pane"
+expect "Open the Calculations window"
 shot 06-open-calc-card
 key ctrl+k
 wait 4
