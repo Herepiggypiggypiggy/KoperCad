@@ -144,8 +144,8 @@ poles = 3.0
 rated_current_a = 6.3
 
 [[article]]
-id = "PB-22MM-GN-1NO"
-description = "Push button 22 mm, green, 1 NO"
+id = "PB-22MM-GN-1NO1NC"
+description = "Push button 22 mm, green, 1 NO + 1 NC"
 size = [40.0, 60.0, 60.0]
 loss_w = 0.0
 generic = true
@@ -191,6 +191,16 @@ size = [15.0, 78.0, 70.0]
 loss_w = 0.5
 generic = true
 reason = "exported from a built project: replace with a catalogue part"
+
+[article.props]
+
+[[article]]
+id = "RELAY-4CO-24VDC"
+description = "Interface relay 4 changeover, 24 V DC coil"
+size = [27.0, 78.0, 70.0]
+loss_w = 1.0
+generic = true
+reason = "no maker part chosen; planning values only"
 
 [article.props]
 
@@ -335,7 +345,13 @@ article = "RELAY-1CO-24VDC"
 [[device]]
 tag = "=CNV+CAB-S2"
 description = "Line start"
-article = "PB-22MM-GN-1NO"
+article = "PB-22MM-GN-1NO1NC"
+
+
+[[device]]
+tag = "=CNV+CAB-K17"
+description = "Start release relay"
+article = "RELAY-4CO-24VDC"
 
 
 [[device]]
