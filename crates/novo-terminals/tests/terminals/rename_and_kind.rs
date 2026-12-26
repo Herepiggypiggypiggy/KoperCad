@@ -382,3 +382,23 @@ fn a_pen_wire_gets_a_pe_terminal_named_pen() {
         IssueKind::PotentialDiffersFromKind { potential } if potential == "PEN"
     )));
 }
+
+/// PW-A-084: a strip that states its width on the plate grows with its spares.
+#[test]
+fn spares_widen_a_strip_with_a_stated_width() {
+    let mut doc = Document::default();
+    let (strip, _) = doc
+        .transact("Strip", |tx| {
+            let strip = strip_by_tag(tx, "X1")?;
+            add_spares(tx, strip, 1)?;
+            tx.update::<novo_core::Device>(strip, |d| {
+                d.properties
+                    .insert("width_mm".into(), novo_core::Value::Float(25.2));
+            })?;
+            add_spares(tx, strip, 2)?;
+            Ok(strip)
+        })
+        .unwrap();
+    let width = &doc.project().device(strip).unwrap().properties["width_mm"];
+    assert_eq!(*width, novo_core::Value::Float(35.6));
+}

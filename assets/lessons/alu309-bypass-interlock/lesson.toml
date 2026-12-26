@@ -159,6 +159,7 @@ how_nl = [
   "Klik op het verbreekcontact -K3 boven de spoelen -K1 en -K2.",
   "Druk op Delete.",
 ]
+expect = { command = "edit.delete" }
 manual = "Selecting a symbol on the sheet and deleting it is a canvas action the replay cannot make."
 
 [[step]]

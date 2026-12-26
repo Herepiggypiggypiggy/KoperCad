@@ -2301,7 +2301,7 @@ impl NovoApp {
                 }
             }
             if time.is_some() {
-                ctx.request_repaint_after(super::motion::FRAME);
+                ctx.request_repaint_after(super::motion::frame_spacing(ctx));
             }
         }
     }
@@ -2957,6 +2957,14 @@ impl NovoApp {
                     ui.colored_label(crate::theme::ui_palette().success, "running");
                 }
             });
+            if has_plc && !plc_running {
+                // PW-B-166: a drawn PLC (a safety PLC on a crane too) has no model until a program
+                // runs on it, so the relays its outputs drive stay open. Say so instead of leaving
+                // a motion that waits for such a relay looking broken.
+                ui.weak(
+                    "A PLC is drawn but no program runs on it, so the contacts and relays its outputs drive stay open and a motion released by them does not run here. Open PLC program… and press Run.",
+                );
+            }
             if why_mode && answer.is_none() {
                 ui.weak("Click a wire or a device");
                 if !supply {

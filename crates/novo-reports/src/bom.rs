@@ -19,8 +19,9 @@ use crate::table::{Cell, Column, ReportOutput, Section};
 /// Rows sort by manufacturer, then order number, in natural order.
 ///
 /// Section `without_parts` (only when non-empty): devices and cables with
-/// no part, in tag order. A terminal strip counts as covered when the strip
-/// or any of its terminals carries a part.
+/// no part, in tag order. A terminal strip is judged by its terminals
+/// ([`novo_terminals::terminal_part`]): it is listed while any of them has no
+/// article, naming them.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct BillOfMaterials;
 
@@ -163,17 +164,32 @@ impl Report for BillOfMaterials {
             ],
         );
         for device in &devices {
-            let covered = !device.parts.is_empty()
-                || (device.kind == DeviceKind::TerminalStrip
-                    && project
-                        .terminals_of_strip(device.id)
-                        .iter()
-                        .any(|t| novo_terminals::terminal_part(project, t.id).is_some()));
+            // A terminal strip is judged by its terminals, as the checks judge it: each one
+            // without a part is named.
+            let mut description = device.description.clone();
+            let covered = if device.kind == DeviceKind::TerminalStrip {
+                let terminals = project.terminals_of_strip(device.id);
+                let bare: Vec<&str> = terminals
+                    .iter()
+                    .filter(|t| novo_terminals::terminal_part(project, t.id).is_none())
+                    .map(|t| t.name.as_str())
+                    .collect();
+                if terminals.is_empty() {
+                    !device.parts.is_empty()
+                } else {
+                    if !bare.is_empty() {
+                        description = format!("Terminals {} have no part", bare.join(", "));
+                    }
+                    bare.is_empty()
+                }
+            } else {
+                !device.parts.is_empty()
+            };
             if !covered {
                 missing.push(
                     vec![
                         Cell::text(device.tag.to_string()),
-                        Cell::text(device.description.clone()),
+                        Cell::text(description),
                         Cell::text(kind_name(device.kind)),
                     ],
                     vec![device.id.into()],
