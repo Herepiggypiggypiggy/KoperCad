@@ -112,3 +112,70 @@ fn the_roller_door_limit_switch_stops_the_door() {
     let at_limit = settle(p, &net, &flip("-B1"), &none, &up.energized);
     assert_eq!(up.energized.len(), at_limit.energized.len() + 1);
 }
+
+/// The crane cabinets' phase monitors sit behind the main switch, so switching off leaves no
+/// live conductor on them.
+#[test]
+fn opening_q0_leaves_the_crane_phase_monitors_dead() {
+    const CRANES: [&str; 7] = [
+        "crane-cabinet",
+        "crane-cabinet-vfd-hoist",
+        "crane-simulation",
+        "gantry-crane",
+        "jib-crane",
+        "monorail-hoist",
+        "two-crane-runway",
+    ];
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let mut checked = 0;
+    for spec in novo_examples::all_examples(&root)
+        .into_iter()
+        .filter(|s| CRANES.contains(&s.id))
+    {
+        let mut doc = Document::new(Project::new(""));
+        (spec.build)(&mut doc).unwrap();
+        let p = doc.project();
+        let net = p.netlist();
+        let none = BTreeSet::new();
+        let monitors: Vec<_> = p
+            .symbols()
+            .filter(|s| s.symbol.0.ends_with("/phase_monitor_relay"))
+            .collect();
+        assert!(!monitors.is_empty(), "{} has no phase monitor", spec.id);
+        checked += 1;
+        let live_phases = |state: &novo_sim::PoleState| {
+            let solved = settle(p, &net, state, &none, &none).solution;
+            monitors
+                .iter()
+                .flat_map(|m| (0..3u16).map(move |pin| novo_core::Endpoint::pin(m.id, pin)))
+                .filter(|&e| {
+                    net.net_of(e)
+                        .is_some_and(|n| solved.net(n).potential().is_some())
+                })
+                .count()
+        };
+        let mut state = rest_state(p);
+        assert_eq!(
+            live_phases(&state),
+            3 * monitors.len(),
+            "{}: phases dead with the main switch on",
+            spec.id
+        );
+        for s in p.symbols().filter(|s| {
+            s.device()
+                .and_then(|d| p.device(d))
+                .is_some_and(|d| d.tag.to_string().ends_with("-Q0"))
+        }) {
+            for g in 0..s.pass_through.len() {
+                state.set(s.id, g, false);
+            }
+        }
+        assert_eq!(
+            live_phases(&state),
+            0,
+            "{}: phase monitor stays live",
+            spec.id
+        );
+    }
+    assert_eq!(checked, CRANES.len());
+}
