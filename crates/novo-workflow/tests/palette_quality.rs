@@ -1150,3 +1150,27 @@ fn a_page_title_outranks_the_circuits() {
     let rows = Palette::default().search("Motor 1", &sources);
     assert_eq!(rows[0].kind, Kind::Page, "{:?}", &rows[..2.min(rows.len())]);
 }
+
+#[test]
+fn a_two_word_phrase_in_a_label_beats_a_keyword_that_spells_it() {
+    // B7-171: "filter fan" listed the cooling advice, which has it as a
+    // keyword, above Add filter fan.
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let rows = search(&palette, &keymap, "filter fan");
+    let add = position(&rows, "heat.add_filter_fan").expect("Add filter fan is listed");
+    let advice = position(&rows, "heat.cooling_advice").expect("the advice is listed");
+    assert!(add < advice, "{:?}", &rows[..3]);
+}
+
+#[test]
+fn declined_terminal_finds_the_terminal_restore_first() {
+    // B7-204: the lesson says to type this; "declined" alone led with cables.
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let rows = search(&palette, &keymap, "declined terminal");
+    assert_eq!(
+        position(&rows, "terminal.restore_declined"),
+        Some(0),
+        "{:?}",
+        &rows[..rows.len().min(3)]
+    );
+}

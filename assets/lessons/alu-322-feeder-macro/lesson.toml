@@ -42,11 +42,11 @@ Alles op deze pagina is de groep: automaat, contactor, motor, de twee knoppen en
 """
 how = [
   "Click empty canvas, then press {key:edit.select_all}.",
-  "Every device on the page turns blue.",
+  "Every device on the page is highlighted.",
 ]
 how_nl = [
   "Klik op leeg canvas en druk op {key:edit.select_all}.",
-  "Elk apparaat op de pagina wordt blauw.",
+  "Elk apparaat op de pagina licht op.",
 ]
 hints = ["The keys go to the drawing after a click on empty canvas."]
 hints_nl = ["De toetsen gaan naar de tekening na een klik op leeg canvas."]

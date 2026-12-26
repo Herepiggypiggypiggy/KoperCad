@@ -160,6 +160,8 @@ pub struct Lineup {
     pub busbar_a: f64,
     /// Feeders per power page (one-enclosure lineups).
     pub power_per_page: usize,
+    /// Reserved feeder places of a one-enclosure lineup, drawn as blank modules.
+    pub spares: usize,
 }
 
 /// One enclosure of a lineup.
@@ -172,6 +174,8 @@ pub struct SectionDef {
     /// The plant area whose control supply this section draws (`AREA<n>.24V`), switched by the
     /// area's safety relay; `None` takes the plain 24 V of the incoming section.
     pub area: Option<u8>,
+    /// Reserved feeder places drawn as blank modules (they take room in the cabinet, no wires).
+    pub spares: usize,
 }
 
 /// What a section holds.
@@ -351,6 +355,7 @@ lengths are planning values to replace with your own. Illustration only, not a v
         ],
         busbar_a: 250.0,
         power_per_page: 3,
+        spares: 0,
     }
 }
 
@@ -367,6 +372,7 @@ fn feeders_section(location: &str, title: &str, groups: Vec<FeederGroup>) -> Sec
         title: title.to_owned(),
         content: SectionContent::Feeders(groups),
         area: None,
+        spares: 0,
     }
 }
 
@@ -416,6 +422,7 @@ pub fn process_site() -> Lineup {
                 title: "PLC and I/O".into(),
                 content: SectionContent::Plc,
                 area: None,
+                spares: 0,
             },
             SectionDef {
                 location: "+CAB11".into(),
@@ -435,10 +442,12 @@ pub fn process_site() -> Lineup {
                     .collect(),
                 ),
                 area: None,
+                spares: 0,
             },
         ],
         busbar_a: 250.0,
         power_per_page: 3,
+        spares: 0,
     }
 }
 
@@ -467,6 +476,7 @@ struct Elem {
     tag: Option<String>,
     card: Option<String>,
     channel: Option<String>,
+    signal: Option<String>,
     at: (f64, f64),
     down: bool,
     leaves_down: bool,
@@ -630,6 +640,7 @@ impl Draft {
             tag: None,
             card: None,
             channel: None,
+            signal: None,
             at,
             down: false,
             leaves_down: false,
@@ -691,6 +702,13 @@ impl Draft {
         let id = e.id.clone();
         self.elements.push(e);
         id
+    }
+
+    /// Gives the channel drawn as `id` its signal name, shown on the page with its address.
+    fn name_channel(&mut self, id: &str, signal: &str) {
+        if let Some(e) = self.elements.iter_mut().find(|e| e.id == id) {
+            e.signal = Some(signal.to_owned());
+        }
     }
 
     fn junction(&mut self, page: &str, at: (f64, f64)) -> String {
@@ -802,7 +820,7 @@ impl Draft {
     /// interruption point. The safety relay of the area leaves it by name and it is no source, so
     /// the feeders of the area are live only while both safety contactors are closed.
     fn supply(&mut self, page: &str, pot: &str, at: (f64, f64), down: bool) -> String {
-        if !pot.starts_with("AREA") {
+        if !(pot.starts_with("AREA") || pot.ends_with(".24V")) {
             return self.feed_dir(page, pot, at, false, down);
         }
         let mut e = self.base("interruption", 'f', page, at);
@@ -816,6 +834,31 @@ impl Draft {
 
 pub(super) fn cat(key: &str) -> Result<Catalog, LineupError> {
     parts(key).ok_or_else(|| LineupError(format!("unknown catalogue part {key}")))
+}
+
+/// Blank modules for reserved feeder places: a motor protection breaker and a contactor of room,
+/// no wires, so the cabinet is sized and planned with the places the user asked to keep free.
+fn spare_places(s: &mut Draft, count: usize, first_no: usize) {
+    if count == 0 {
+        return;
+    }
+    if s.articles.iter().all(|a| a.id != "SPARE-FEEDER") {
+        s.article(
+            "SPARE-FEEDER",
+            "Reserved feeder place: blank module of the size of a motor starter (planning)",
+            (90.0, 200.0, 120.0),
+            0.0,
+            &[("max_ambient_c", 60.0)],
+        );
+    }
+    for k in 0..count {
+        s.device_with(
+            s.tag(&format!("A{}", first_no + k)),
+            format!("Spare feeder place {}", k + 1),
+            Part::Article("SPARE-FEEDER".into()),
+            &[("reserved", "yes")],
+        );
+    }
 }
 
 fn planning_articles(s: &mut Draft) {
@@ -1419,28 +1462,41 @@ impl Lineup {
         if self.power_per_page == 0 {
             return Err(LineupError("a power page holds at least one feeder".into()));
         }
-        let (switches, cables): (&[&str], &[&str]) = if self.sectioned() {
-            (
-                &["SD-3P-400A", "SD-3P-125A"],
-                &["CABLE-5G120", "CABLE-5G35"],
-            )
+        if self.sectioned() {
+            let known = rows::MAIN_SWITCH_A
+                .iter()
+                .filter_map(|a| rows::main_incomer_for(0.8 * f64::from(*a)))
+                .chain(rows::small_section_incomer())
+                .find(|m| m.rated_a == self.incomer.rated_a);
+            let Some(known) = known.filter(|m| m.article == self.incomer.article) else {
+                return Err(LineupError(format!(
+                    "no planning article for incomer {}",
+                    self.incomer.article
+                )));
+            };
+            if known.cable != self.incomer.cable {
+                return Err(LineupError(format!(
+                    "no planning article for supply cable {}",
+                    self.incomer.cable
+                )));
+            }
         } else {
-            (
+            let (switches, cables): (&[&str], &[&str]) = (
                 &["SD-3P-40A", "SD-3P-63A", "SD-3P-125A"],
                 &["CABLE-5G35", "CABLE-5G10", "CABLE-5G16"],
-            )
-        };
-        if !switches.contains(&self.incomer.article) {
-            return Err(LineupError(format!(
-                "no planning article for incomer {}",
-                self.incomer.article
-            )));
-        }
-        if !cables.contains(&self.incomer.cable) {
-            return Err(LineupError(format!(
-                "no planning article for supply cable {}",
-                self.incomer.cable
-            )));
+            );
+            if !switches.contains(&self.incomer.article) {
+                return Err(LineupError(format!(
+                    "no planning article for incomer {}",
+                    self.incomer.article
+                )));
+            }
+            if !cables.contains(&self.incomer.cable) {
+                return Err(LineupError(format!(
+                    "no planning article for supply cable {}",
+                    self.incomer.cable
+                )));
+            }
         }
         if self.sectioned() && self.psu.is_none() {
             return Err(LineupError(
@@ -1524,31 +1580,30 @@ impl Lineup {
         let cab = format!("{}{cabinet_loc}", self.plant);
         let mut s = Draft::new(self.plant.clone(), cab);
         if sectioned {
-            if self.incomer.article == "SD-3P-125A" {
-                s.article(
-                    "SD-3P-125A",
-                    "Switch-disconnector 3 pole, 125 A, lockable handle",
-                    (90.0, 150.0, 100.0),
-                    25.0,
-                    &[
-                        ("max_ambient_c", 60.0),
-                        ("poles", 3.0),
-                        ("rated_current_a", 125.0),
-                    ],
-                );
+            let a = f64::from(self.incomer.rated_a);
+            let (size, loss) = if self.incomer.rated_a <= 125 {
+                ((90.0, 150.0, 100.0), 25.0)
+            } else if self.incomer.rated_a <= 400 {
+                ((180.0, 260.0, 140.0), 60.0)
+            } else if self.incomer.rated_a <= 1250 {
+                ((320.0, 420.0, 200.0), 60.0 * (a / 400.0).powi(2))
             } else {
-                s.article(
-                    "SD-3P-400A",
-                    "Switch-disconnector 3 pole, 400 A, lockable handle",
-                    (180.0, 260.0, 140.0),
-                    60.0,
-                    &[
-                        ("max_ambient_c", 60.0),
-                        ("poles", 3.0),
-                        ("rated_current_a", 400.0),
-                    ],
-                );
-            }
+                ((420.0, 600.0, 260.0), 60.0 * (a / 400.0).powi(2))
+            };
+            s.article(
+                self.incomer.article,
+                &format!(
+                    "Switch-disconnector 3 pole, {} A, lockable handle",
+                    self.incomer.rated_a
+                ),
+                size,
+                loss,
+                &[
+                    ("max_ambient_c", 60.0),
+                    ("poles", 3.0),
+                    ("rated_current_a", a),
+                ],
+            );
             s.article(
                 "MCB-2P-C6",
                 &control_breaker(self.short_circuit_ka),
@@ -1560,23 +1615,15 @@ impl Lineup {
                     ("rated_current_a", 6.0),
                 ],
             );
-            if self.incomer.cable == "CABLE-5G35" {
-                s.article(
-                    "CABLE-5G35",
-                    "Power cable 5G35 mm\u{b2}",
-                    (0.0, 0.0, 0.0),
-                    0.0,
-                    &[],
-                );
+            let cable_text = if self.incomer.cable == "CABLE-5G35" {
+                "Power cable 5G35 mm\u{b2}".to_owned()
+            } else if self.incomer.cable == "CABLE-5G120" {
+                "Power cable 5G120 mm\u{b2}".to_owned()
             } else {
-                s.article(
-                    "CABLE-5G120",
-                    "Power cable 5G120 mm\u{b2}",
-                    (0.0, 0.0, 0.0),
-                    0.0,
-                    &[],
-                );
-            }
+                "Power cable 5G150 mm\u{b2}, run in parallel above 400 A (planning, to be checked)"
+                    .to_owned()
+            };
+            s.article(self.incomer.cable, &cable_text, (0.0, 0.0, 0.0), 0.0, &[]);
         } else {
             for (id, desc, size, loss, amps) in [
                 (
@@ -1731,6 +1778,7 @@ impl Lineup {
                 control_feeder(s, &page, j, first + j + 11, &zone, "+24V");
             }
         }
+        spare_places(s, self.spares, feeders.len() + 11);
         Ok(())
     }
 
@@ -1873,6 +1921,7 @@ impl Lineup {
                     }
                 }
             }
+            spare_places(s, sec.spares, n);
             n += mine.len();
         }
         Ok(())
@@ -2094,6 +2143,10 @@ fn drawing_text(s: &Draft) -> String {
         }
         if let Some(v) = &e.channel {
             out.push(format!("channel = {}", q(v)));
+        }
+        if let Some(v) = &e.signal {
+            out.push(format!("signal = {}", q(v)));
+            out.push("labelled = true".into());
         }
         if let Some(v) = &e.symbol {
             out.push(format!("symbol = {}", q(v)));

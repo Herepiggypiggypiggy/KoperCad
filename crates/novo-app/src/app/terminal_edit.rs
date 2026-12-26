@@ -717,14 +717,9 @@ one undo step.",
                                 .filter(|(_, old, new)| old != new)
                                 .collect();
                             if rows.is_empty() {
-                                let any_number = project.terminals_of_strip(strip).iter().any(|t| {
-                                    !t.name.is_empty() && t.name.chars().all(|c| c.is_ascii_digit())
-                                });
-                                ui.weak(if any_number {
-                                    "The numbers already run 1, 2, 3 ..."
-                                } else {
-                                    "No terminal on this strip has a number yet. Type a number on a terminal first; Renumber then closes any gaps."
-                                });
+                                let terminals = project.terminals_of_strip(strip);
+                                let names = terminals.iter().map(|t| t.name.as_str());
+                                ui.weak(nothing_to_renumber(names));
                             }
                             for (_, old, new) in &rows {
                                 ui.label(format!("{old}  ->  {new}"));
@@ -1189,6 +1184,22 @@ pub(super) fn row_menu(ui: &mut egui::Ui, out: &mut Vec<ToolbarAction>) {
             out.push(ToolbarAction::Command(id));
             ui.close();
         }
+    }
+}
+
+/// Why the Renumber window has nothing to change. Renumber closes the gaps in
+/// plain numbers only; names such as `1PE` or `11U` stay as they are.
+fn nothing_to_renumber<'a>(names: impl Iterator<Item = &'a str> + Clone) -> &'static str {
+    let plain = |n: &str| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit());
+    if names.clone().any(plain) {
+        "The numbers already run 1, 2, 3 ..."
+    } else if names
+        .into_iter()
+        .any(|n| n.chars().any(|c| c.is_ascii_digit()))
+    {
+        "The terminal names here are not plain numbers (such as 1PE or 11U), so Renumber leaves them as they are."
+    } else {
+        "No terminal on this strip has a number yet. Type a number on a terminal first; Renumber then closes any gaps."
     }
 }
 
@@ -1721,5 +1732,14 @@ mod tests {
             super::jumper_groups(d.app.backend.document().unwrap().project(), x1),
             Vec::<(u32, Vec<String>)>::new()
         );
+    }
+
+    #[test]
+    fn the_renumber_window_says_why_nothing_changes() {
+        let say = |names: &[&str]| super::nothing_to_renumber(names.iter().copied());
+        assert!(say(&["1", "2", "PE"]).starts_with("The numbers already run"));
+        assert!(say(&["1PE", "N"]).contains("not plain numbers"));
+        assert!(say(&["L1x", "PE"]).contains("not plain numbers"));
+        assert!(say(&["N", "PE"]).starts_with("No terminal"));
     }
 }

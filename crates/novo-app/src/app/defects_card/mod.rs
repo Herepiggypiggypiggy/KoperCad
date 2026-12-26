@@ -183,6 +183,16 @@ impl DefectsLive {
         }
     }
 
+    /// The wires the defects cut in this drawing, once they are resolved against it.
+    pub(super) fn broken(
+        &self,
+        project: &Project,
+    ) -> std::collections::BTreeMap<novo_core::WireId, Option<novo_core::Endpoint>> {
+        self.prepared_for(project)
+            .map(|p| p.broken().clone())
+            .unwrap_or_default()
+    }
+
     /// How many defects are in the plant now: what a lesson's `faults_left` check counts.
     pub(super) fn count(&self) -> usize {
         self.set.defects().len()
