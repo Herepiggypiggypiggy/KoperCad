@@ -811,7 +811,7 @@ impl Draft {
     /// interruption point. The safety relay of the area leaves it by name and it is no source, so
     /// the feeders of the area are live only while both safety contactors are closed.
     fn supply(&mut self, page: &str, pot: &str, at: (f64, f64), down: bool) -> String {
-        if !pot.starts_with("AREA") {
+        if !(pot.starts_with("AREA") || pot.ends_with(".24V")) {
             return self.feed_dir(page, pot, at, false, down);
         }
         let mut e = self.base("interruption", 'f', page, at);
