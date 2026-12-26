@@ -86,8 +86,8 @@ solve = [ { ui_click = "safety.result.pass" } ]
 id = "by"
 title = "Put your name on it"
 title_nl = "Zet je naam erbij"
-text = "A result without a name is hard to trust a year later. Click the box beside By and type who ran the test and press Enter; the step moves on once the name is saved."
-text_nl = "Een resultaat zonder naam is een jaar later moeilijk te vertrouwen. Klik in het vak naast By en typ wie de test deed en druk op Enter; de stap gaat verder zodra de naam is bewaard."
+text = "A result without a name is hard to trust a year later. Click the box beside By and type who ran the test and press Enter; the step ticks once the name is saved."
+text_nl = "Een resultaat zonder naam is een jaar later moeilijk te vertrouwen. Klik in het vak naast By en typ wie de test deed en druk op Enter; de stap krijgt een vinkje zodra de naam is bewaard."
 how = ["Click {ui:safety.record_by}, type a name and press Enter."]
 how_nl = ["Klik op {ui:safety.record_by}, typ een naam en druk op Enter."]
 point = { ui = "safety.record_by" }
@@ -122,8 +122,8 @@ solve = [ { ui_click = "safety.result.fail" } ]
 id = "measured"
 title = "Write down what you measured"
 title_nl = "Schrijf op wat je mat"
-text = "The response time test asks for the longest time in the Measured field. Click it and type the value with its unit and press Enter; the step moves on once the value is saved."
-text_nl = "De responstijdtest vraagt de langste tijd in het veld Measured. Klik erin en typ de waarde met eenheid en druk op Enter; de stap gaat verder zodra de waarde is bewaard."
+text = "The response time test asks for the longest time in the Measured field. Click it and type the value with its unit and press Enter; the step ticks once the value is saved."
+text_nl = "De responstijdtest vraagt de langste tijd in het veld Measured. Klik erin en typ de waarde met eenheid en druk op Enter; de stap krijgt een vinkje zodra de waarde is bewaard."
 how = ["Click {ui:safety.record_measured}, type the time and press Enter."]
 how_nl = ["Klik op {ui:safety.record_measured}, typ de tijd en druk op Enter."]
 point = { ui = "safety.record_measured" }

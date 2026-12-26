@@ -19,8 +19,9 @@ impl Editor {
         };
         let last = w.corners.last().copied().unwrap_or(start.position());
         let points = match self.target {
-            Some(_) => {
-                let mut v = exact_bends(last, &[], cursor);
+            Some(end) => {
+                let other = wires::clear_elbow(doc.project(), page, start, &w.corners, end);
+                let mut v = exact_bends(last, other.as_slice(), cursor);
                 v.push(cursor);
                 v
             }
@@ -114,7 +115,10 @@ impl Editor {
                         .1
                         .is_some()
                 });
-                if blocked {
+                if blocked && w.corners.is_empty() {
+                    // Nothing to take back yet: Backspace would drop the whole wire.
+                    "Overlaps another wire · click empty space to go round · Esc cancels".into()
+                } else if blocked {
                     "Overlaps another wire · Backspace takes back the last line".into()
                 } else {
                     "Lines: click a pin to finish, empty space for a line · Backspace undo · Esc or right-click cancels"

@@ -259,6 +259,17 @@ pub fn device_clash(
     page: PageId,
     mine: &[novo_core::SymbolId],
 ) -> Option<(novo_core::SymbolId, novo_core::SymbolId)> {
+    device_within(project, catalog, page, mine, 0.0)
+}
+
+/// [`device_clash`], counting a device closer than `gap` mm on both axes as lying on it.
+pub fn device_within(
+    project: &Project,
+    catalog: &Catalog,
+    page: PageId,
+    mine: &[novo_core::SymbolId],
+    gap: f64,
+) -> Option<(novo_core::SymbolId, novo_core::SymbolId)> {
     let device_box = |id: novo_core::SymbolId| {
         let s = project.symbol(id)?;
         if !matches!(s.role, SymbolRole::Device { .. }) {
@@ -275,7 +286,13 @@ pub fn device_clash(
         .filter_map(|id| device_box(id).map(|b| (id, b)))
         .collect();
     for &m in mine {
-        let Some(here) = device_box(m) else { continue };
+        let Some((lo, hi)) = device_box(m) else {
+            continue;
+        };
+        let here = (
+            Point::new(lo.x - gap, lo.y - gap),
+            Point::new(hi.x + gap, hi.y + gap),
+        );
         if let Some((other, _)) = others.iter().find(|(_, b)| overlaps(here, *b)) {
             return Some((m, *other));
         }
