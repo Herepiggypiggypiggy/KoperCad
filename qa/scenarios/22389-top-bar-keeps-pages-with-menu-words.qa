@@ -1,0 +1,8 @@
+@title With menu words on, Search does not cover the Pages button on a laptop (PW-B-202)
+@area Schematic
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+open_starter_example
+wait 30
+shot 01-top-bar
+check_layout
