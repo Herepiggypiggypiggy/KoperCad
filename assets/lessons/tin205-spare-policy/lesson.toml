@@ -137,10 +137,12 @@ text_nl = """
 De kaart -A2 gebruikt invoerbytes 0 en 1 en de analoge kaart **-A4** gebruikt byte 2 tot en met 9. Welk adres krijgt kanaal 0 van de nieuwe kaart?
 """
 how = [
-  "Pick the answer you think is right. The card says why afterwards.",
+  "The I/O list may still be open and it shows the answer: close it first.",
+  "Work the address out, then pick the answer. The card says why afterwards.",
 ]
 how_nl = [
-  "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
+  "De I/O-lijst staat misschien nog open en toont het antwoord: sluit hem eerst.",
+  "Reken het adres uit en kies dan het antwoord. De kaart zegt daarna waarom.",
 ]
 expect = { predicted = true }
 pause = true
