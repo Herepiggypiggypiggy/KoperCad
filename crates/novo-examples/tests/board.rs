@@ -395,6 +395,30 @@ fn the_single_line_diagram_lists_every_circuit_of_a_board() {
     assert_eq!(lengths, given);
 }
 
+/// A residual current device rated below the main switch is said in a note and in the Board check
+/// (walk finding PW-A-068); the program does not judge it.
+#[test]
+fn a_residual_current_device_below_the_main_switch_is_noted_not_judged() {
+    let (mut inp, rows) = tight_input();
+    inp.main_a = 125.0;
+    let p = plan(&rows, &inp).unwrap();
+    assert!(
+        p.groups.iter().any(|g| g.in_a < p.main_switch_a),
+        "the test needs a group device below the main switch"
+    );
+    assert!(
+        p.notes
+            .iter()
+            .any(|n| n.contains("rated below the main switch")
+                && n.contains("may need")
+                && n.contains("not held")),
+        "{:?}",
+        p.notes
+    );
+    let cfg = novo_examples::board::check::BoardConfig::of(&p);
+    assert!(cfg.report(None).contains("back-up protection"));
+}
+
 /// A board of sixty circuits has no duct over its fill limit (walk finding PW-B-070).
 #[test]
 fn a_sixty_circuit_board_has_no_overfull_duct() {
@@ -423,4 +447,21 @@ fn a_sixty_circuit_board_has_no_overfull_duct() {
         .filter(|p| p.kind == novo_checks::ProblemKind::OverfullDuct)
         .count();
     assert_eq!(over, 0, "{} spare share", built.spare_share);
+}
+
+/// The drawn board keeps its demand and its main fuse for the project check.
+#[test]
+fn the_board_keeps_its_demand_and_main_fuse_as_project_properties() {
+    let (inp, rows) = tight_input();
+    let p = plan(&rows, &inp).unwrap();
+    let spec = novo_examples::board::spec(&p).unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let info = doc.project().info();
+    let num = |k: &str| match info.properties.get(k) {
+        Some(novo_core::Value::Float(v)) => *v,
+        other => panic!("{k}: {other:?}"),
+    };
+    assert_eq!(num("board.main_a"), inp.main_a);
+    assert!((num("board.demand_a") - p.demand_a).abs() < 0.06);
 }

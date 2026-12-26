@@ -218,6 +218,8 @@ pub(super) struct HeatState {
     pub(in crate::app) reveal: Option<&'static str>,
     /// Commands the panel asks the app to run (the panel has no file access).
     pub(super) app_commands: Vec<&'static str>,
+    /// Commands a button of this pane just ran by itself, for the shell to report to a lesson.
+    pub(super) ran: Vec<&'static str>,
 }
 
 /// See [`HeatState::no_data`].
@@ -320,6 +322,7 @@ impl HeatState {
             whatif: Default::default(),
             reveal: None,
             app_commands: Vec::new(),
+            ran: Vec::new(),
         }
     }
 
@@ -1445,6 +1448,7 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
             );
             reveal_when_pointed(state, ui, "heat.cooling_whatif", &whatif);
             if whatif.clicked() {
+                state.ran.push("heat.cooling_whatif");
                 state.advice.close();
                 state.whatif.request();
             }

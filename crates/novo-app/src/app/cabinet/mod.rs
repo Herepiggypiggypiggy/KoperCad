@@ -3858,7 +3858,16 @@ impl NovoApp {
                 // there is nothing to show, and silence reads as a dead button.
                 self.message(Level::Info, TABLE_NEEDS_PLATE);
             }
-            Ask::ToggleTable => self.cabinet.table ^= true,
+            // The Table and Plate buttons are `view.cabinet_table` too: a lesson step that waits
+            // for it, or for the way back, ticks from them (PC2-51).
+            Ask::ToggleTable => {
+                let showing = self.cabinet.table;
+                self.cabinet.table = !showing;
+                self.learn_command("view.cabinet_table");
+                if showing {
+                    self.learn_signal("cabinet_table_closed");
+                }
+            }
             Ask::TogglePlateCard => {
                 // Plate setup opens the card and never closes it (F31-2): a lesson
                 // that says "click Plate setup" while the card is open must not
