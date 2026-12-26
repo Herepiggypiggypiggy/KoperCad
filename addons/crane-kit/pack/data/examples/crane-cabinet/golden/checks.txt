@@ -6,5 +6,3 @@ Info check.ambiguous_interruption: Interruption point L1.1 joins 5 points (pages
 Info check.ambiguous_interruption: Interruption point L2.1 joins 5 points (pages 1, 2, 3) into one net, a branch; tools that pair interruption points two by two need a name per pair
 Info check.ambiguous_interruption: Interruption point L3.1 joins 4 points (pages 1, 2, 3) into one net, a branch; tools that pair interruption points two by two need a name per pair
 Info check.power_converter_voltage: Power converter =CRN+CAB-G2 has no output voltage assigned
-Warning check.motor_starter: =CRN+CAB-U21: the overload relay sets from 4.5 to 6.3 A, which cannot be set to the motor's 6.77 A (estimate: the drive is taken to draw what a motor of its power draws) (planning value)
-Warning check.motor_starter: =CRN+CAB-U22: the overload relay sets from 4.5 to 6.3 A, which cannot be set to the motor's 6.77 A (estimate: the drive is taken to draw what a motor of its power draws) (planning value)
