@@ -1,0 +1,20 @@
+@title Cabinet plate: the picked hot spot is ringed on the plate and its card says its level
+@area Cabinet
+@sizes 1366x768 1920x1080
+# Lesson walk PC2-45 and PC2-46: picking a hot spot marked nothing on the plate, and the card showed "Estimate" with no word for what that was.
+# The Hot spots layer is off here: the picked spot is marked all the same, with its wires accented.
+open qa/fixtures/emc-cabinet-shields.novo
+wait 20
+key ctrl+k
+wait 6
+text emc view on the plate
+wait 8
+key Enter
+wait 30
+expect "Indicative model"
+shot before-picking
+click_text "Classes in one duct" #1
+wait 15
+expect "Level: Rule"
+shot picked-hot-spot-ringed
+check_layout

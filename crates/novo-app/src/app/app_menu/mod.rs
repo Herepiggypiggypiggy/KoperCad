@@ -338,6 +338,16 @@ impl NovoApp {
             .strong()
             .color(pal.text_strong);
         let button = ui.add(egui::Button::new(text).frame(false));
+        // Frameless, so the keyboard focus needs its own ring: Enter opens
+        // the menu from here (PW-C-002).
+        if button.has_focus() {
+            ui.painter().rect_stroke(
+                button.rect.expand(4.0),
+                egui::CornerRadius::same(6),
+                ui.visuals().selection.stroke,
+                egui::StrokeKind::Inside,
+            );
+        }
         self.anchor_response("menu.project", &button, super::APP_NAME);
         let popup_id = egui::Popup::default_response_id(&button);
         if open {
