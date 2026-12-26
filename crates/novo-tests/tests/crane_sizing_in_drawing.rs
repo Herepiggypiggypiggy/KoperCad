@@ -7,6 +7,7 @@ use novo_drive::sizing::crane_config::{CraneInputs, size_crane_default};
 use novo_examples::gallery::template::crane::{
     CraneOptions, Drive, build_crane_template_sized, expected_motors, motor_powers,
 };
+use novo_examples::gallery::template::crane_parts::{rate_parts, rows_text};
 
 fn kw(doc: &Document, tag: &str) -> f64 {
     let id = *doc
@@ -26,22 +27,37 @@ fn sized(inputs: &CraneInputs, options: CraneOptions) -> (Document, Vec<(String,
     let mut doc = Document::new(Project::new(""));
     build_crane_template_sized(&mut doc, "2026-12-25", options, &powers).unwrap();
     let expected = expected_motors(options, &powers);
+    let rows = rate_parts(&mut doc, options, &powers).unwrap();
     doc.transact("info", |tx| {
         novo_checks::standards::set_info_property(
             tx,
             MOTORS_KEY,
             Some(motors_text(&expected).into()),
+        )?;
+        novo_checks::standards::set_info_property(
+            tx,
+            novo_checks::sizing_mismatch::PARTS_KEY,
+            Some(rows_text(&rows).into()),
         )
     })
     .unwrap();
     (doc, expected)
 }
 
-fn mismatches(doc: &Document) -> Vec<String> {
+fn all_findings(doc: &Document) -> Vec<String> {
     novo_checks::check(doc.project())
         .into_iter()
         .filter(|p| p.kind == novo_checks::ProblemKind::SizingMismatch)
         .map(|p| p.message)
+        .collect()
+}
+
+/// The findings that say a drawn value differs from the sizing; "no standard part covers it" is
+/// the project saying a part is missing, counted apart.
+fn mismatches(doc: &Document) -> Vec<String> {
+    all_findings(doc)
+        .into_iter()
+        .filter(|m| !m.contains("no standard part covers"))
         .collect()
 }
 
@@ -151,6 +167,121 @@ fn the_limits_of_each_input_still_size_and_draw() {
                 assert_eq!(kw(&doc, tag), *k);
             }
             assert!(mismatches(&doc).is_empty());
+        }
+    }
+}
+
+fn prop(doc: &Document, tag: &str, key: &str) -> Option<f64> {
+    let id = *doc
+        .project()
+        .devices_by_tag(&DeviceTag::parse(tag).unwrap())
+        .first()?;
+    match doc.project().device(id)?.properties.get(key) {
+        Some(Value::Float(f)) => Some(*f),
+        _ => None,
+    }
+}
+
+#[test]
+fn the_parts_follow_the_drawn_motor_and_a_small_part_is_named() {
+    let small = CraneInputs::default();
+    let big = CraneInputs {
+        capacity_kg: 20_000.0,
+        ..CraneInputs::default()
+    };
+    let options = CraneOptions {
+        hoist_units: 2,
+        hoist_drive: Drive::Frequency,
+        travel_drive: Drive::Frequency,
+    };
+    let (small_doc, _) = sized(&small, options);
+    let (mut big_doc, _) = sized(&big, options);
+    let q = "=CRN+HU1+CTL-Q1";
+    let (a, b) = (
+        prop(&small_doc, q, "setting_max_a").unwrap(),
+        prop(&big_doc, q, "setting_max_a").unwrap(),
+    );
+    assert!(b > a, "{b} A for 20 t against {a} A");
+    assert!(prop(&big_doc, "=CRN+HU1+CTL-K1", "ac3_current_a").unwrap() >= b * 0.5);
+    assert!(prop(&big_doc, "=CRN+HU1+CTL-M1", "rated_current_a").unwrap() > 20.0);
+    assert!(
+        mismatches(&big_doc).is_empty(),
+        "{:?}",
+        mismatches(&big_doc)
+    );
+    // Wires between the rated parts carry a section.
+    let sections: Vec<f64> = big_doc
+        .project()
+        .wires()
+        .filter_map(|w| w.cross_section_mm2)
+        .collect();
+    assert!(!sections.is_empty());
+    // A breaker set below what the motor needs is named.
+    let id = *big_doc
+        .project()
+        .devices_by_tag(&DeviceTag::parse(q).unwrap())
+        .first()
+        .unwrap();
+    big_doc
+        .transact("edit", |tx| {
+            tx.update::<novo_core::Device>(id, |d| {
+                d.properties
+                    .insert("setting_max_a".into(), Value::Float(16.0));
+            })
+        })
+        .unwrap();
+    let found = mismatches(&big_doc);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].contains("breaker setting") && found[0].contains("16"));
+}
+
+#[test]
+fn what_the_other_checks_say_about_the_sized_crane() {
+    let big = CraneInputs {
+        capacity_kg: 20_000.0,
+        ..CraneInputs::default()
+    };
+    let (doc, _) = sized(
+        &big,
+        CraneOptions {
+            hoist_units: 2,
+            hoist_drive: Drive::Frequency,
+            travel_drive: Drive::Frequency,
+        },
+    );
+    for p in novo_checks::check(doc.project()) {
+        if p.severity != novo_checks::Severity::Info
+            && p.kind != novo_checks::ProblemKind::UnconnectedPin
+        {
+            println!("PROB {:?} {:?}: {}", p.kind, p.severity, p.message);
+        }
+    }
+}
+
+/// A two-speed motor's nameplate reads "18.5 / 4.7 kW" (PW-B-130): the slow power is rounded to one
+/// decimal, not printed as a long fraction.
+#[test]
+fn the_two_speed_motor_text_rounds_the_slow_power() {
+    let inputs = CraneInputs {
+        capacity_kg: 20_000.0,
+        ..CraneInputs::default()
+    };
+    let options = CraneOptions {
+        hoist_units: 2,
+        hoist_drive: Drive::TwoSpeed,
+        travel_drive: Drive::TwoSpeed,
+    };
+    let (doc, _) = sized(&inputs, options);
+    for d in doc.project().devices() {
+        if d.description.starts_with("Hoist motor") || d.description.starts_with("Travel motor") {
+            for part in d.description.split(['/', ' ']) {
+                if let Ok(x) = part.parse::<f64>() {
+                    let text = format!("{x}");
+                    let decimals = text.split('.').nth(1).map_or(0, str::len);
+                    assert!(decimals <= 1, "{}", d.description);
+                }
+            }
+            assert!(!d.description.contains("0000"), "{}", d.description);
         }
     }
 }

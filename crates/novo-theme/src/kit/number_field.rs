@@ -109,7 +109,8 @@ impl Widget for NumberField<'_> {
         let inner = frame.show(ui, |ui| {
             ui.set_width(self.width);
             ui.set_min_height(height - 2.0);
-            ui.horizontal_centered(|ui| {
+            // Not `horizontal_centered`: it takes all the height there is (PW-A-025).
+            ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = space::S;
                 let widgets = &mut ui.visuals_mut().widgets;
                 for w in [
@@ -503,5 +504,24 @@ mod tests {
             });
             assert_eq!(v, 12.5);
         }
+    }
+}
+
+#[cfg(test)]
+mod height_tests {
+    use super::NumberField;
+
+    #[test]
+    fn a_number_field_in_a_tall_panel_is_one_row_high() {
+        let ctx = egui::Context::default();
+        crate::style::apply(&ctx);
+        let mut value = 0.0;
+        let mut height = (0.0, 0.0);
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+            let r = ui.add(NumberField::new(&mut value).unit("ohm"));
+            height = (r.rect.height(), ui.spacing().interact_size.y);
+        });
+        out.textures_delta.clear();
+        assert!(height.0 <= height.1 + 4.0, "{height:?}");
     }
 }

@@ -3061,6 +3061,7 @@ dependencies = [
  "sha2",
  "tao",
  "tempfile",
+ "toml",
  "ureq",
  "webpki-root-certs",
  "winresource",
@@ -3239,6 +3240,7 @@ name = "novo-examples"
 version = "0.1.0"
 dependencies = [
  "glam",
+ "novo-cables",
  "novo-checks",
  "novo-controller",
  "novo-core",

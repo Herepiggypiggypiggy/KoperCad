@@ -1,0 +1,63 @@
+@title Lesson walk by real input: A PLC panel: many parts, one plate (plc-panel)
+@area Learn
+@auto_next
+# Started from the output of `kopercad-cli lesson qa plc-panel`, then edited by hand (waits, sizes). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "A PLC panel: many parts, one plate"
+wait 6
+key Enter
+wait 40
+note step 1 open-cabinet
+expect "A bigger plate"
+shot 01-open-cabinet-card
+key ctrl+2
+wait 6
+wait 12
+shot 01-open-cabinet-after
+check_layout
+note step 2 place-all
+expect "Place all fifteen"
+shot 02-place-all-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
+try click_text "Do it for me"
+wait 25
+shot 02-place-all-after
+check_layout
+note step 3 accept
+expect "Keep it"
+shot 03-accept-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
+try click_text "Do it for me"
+wait 25
+shot 03-accept-after
+check_layout
+note step 4 heat-on
+expect "Turn on the heat map"
+shot 04-heat-on-card
+key shift+h
+wait 6
+wait 12
+shot 04-heat-on-after
+check_layout
+note step 5 open-3d
+expect "Open it in 3D"
+shot 05-open-3d-card
+key ctrl+6
+wait 6
+wait 12
+shot 05-open-3d-after
+check_layout
+note step 6 done
+expect "That is a real panel"
+shot 06-done-card
+wait 12
+shot 06-done-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

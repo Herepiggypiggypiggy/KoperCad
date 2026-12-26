@@ -85,6 +85,12 @@ id = "ctl-main-contactor-only-safety"
 severity = "error"
 text = "The main contactor coil is reachable only through the safety relay outputs."
 
+[[module.test]]
+text = "Control voltage is measured at the transformer output and matches the coil voltage of the contactors."
+
+[[module.test]]
+text = "Each control breaker trips only its own circuits."
+
 [[module.page]]
 id = "transformer"
 title = "Control transformer and control distribution"
@@ -139,8 +145,8 @@ when = ["panel.crab_cabinet"]
 repeat = "per_unit"
 explain = "The motion signals and the control voltage leave for the hoist unit here. Crab and hoist signals of the controller go to every unit. Hoist selection with two units is an option page and sits in front of these terminals."
 devices = [
- {id = "Xu", tag = "X", symbol = "terminal_strip", col = 5, guide = "terminals", slot = "terminal.std", note = "strip -T6 block per hoist unit: PE, 0V, E-stop, Vcc, left, right, crab fast, up, down, hoist fast", repeat = "per_unit"},
- {id = "Exu", tag = "X", symbol = "blackbox_far", col = 8, guide = "cable-external", slot = "", note = "far end of the control cable, arrival terminals in the unit cabinet", repeat = "per_unit"},
+ {id = "Xu", tag = "X", symbol = "terminal_strip", col = 5, guide = "terminals", slot = "terminal.std", note = "strip -T6 block per hoist unit: PE, 0V, E-stop, Vcc, left, right, crab fast, up, down, hoist fast, moving, tripped"},
+ {id = "Exu", tag = "X", symbol = "blackbox_far", col = 8, guide = "cable-external", slot = "", note = "far end of the control cable, arrival terminals in the unit cabinet"},
 ]
 wires = [
  ["PE", "Xu.PE", ""],
@@ -155,6 +161,10 @@ wires = [
  ["rail:SIG_HST_UP", "Xu.up", ""],
  ["rail:SIG_HST_DWN", "Xu.down", ""],
  ["rail:SIG_HST_FST", "Xu.hoist fast", ""],
+ ["Xu.moving", "ip:BUS_MOVING", "a motion is commanded in the unit cabinet"],
+ ["Xu.tripped", "ip:BUS_TRIPPED", "a motor protection in the unit cabinet has tripped"],
+ {from = "Xu.moving:f", to = "Exu.moving", note = "", cable = "X:Xu"},
+ {from = "Xu.tripped:f", to = "Exu.tripped", note = "", cable = "X:Xu"},
  {from = "Xu.PE:f", to = "Exu.PE", note = "cable core", cable = "X:Xu"},
  {from = "Xu.0V:f", to = "Exu.0V", note = "", cable = "X:Xu"},
  {from = "Xu.E-stop:f", to = "Exu.E-stop", note = "", cable = "X:Xu"},
@@ -166,7 +176,10 @@ wires = [
  {from = "Xu.down:f", to = "Exu.down", note = "", cable = "X:Xu"},
  {from = "Xu.hoist fast:f", to = "Exu.hoist fast", note = "", cable = "X:Xu"},
 ]
-ips = []
+ips = [
+ {name = "BUS_MOVING", partner = "bus"},
+ {name = "BUS_TRIPPED", partner = "bus"},
+]
 terminals = [
  {strip = "-T6", fn = "PE"},
  {strip = "-T6", fn = "0V"},
@@ -178,16 +191,18 @@ terminals = [
  {strip = "-T6", fn = "up"},
  {strip = "-T6", fn = "down"},
  {strip = "-T6", fn = "hoist fast"},
+ {strip = "-T6", fn = "moving"},
+ {strip = "-T6", fn = "tripped"},
 ]
 cables = [
- {class = "X", cores = "12G", from = "Xu", to = "unit cabinet arrival", note = "control cable, index = unit, core count rounded up from the used terminals plus PE"},
+ {class = "X", cores = "14G", from = "Xu", to = "unit cabinet arrival", note = "control cable, index = unit, core count rounded up from the used terminals plus PE"},
 ]
 
 [[module.case]]
 id = "ctl-single-unit"
 input = {hoist_units = 1, dc24.present = false, panel.crab_cabinet = true}
-expect = {pages = 2, rails_out = ["CE", "CC", "CR", "C0", "MB1", "MC1"], terminals_T6 = 10}
+expect = {pages = 2, rails_out = ["CE", "CC", "CR", "C0", "MB1", "MC1"], terminals_T6 = 12}
 [[module.case]]
 id = "ctl-two-units"
 input = {hoist_units = 2, dc24.present = true, panel.crab_cabinet = true}
-expect = {pages = 3, rails_out = ["CE", "CC", "CR", "C0", "DC+", "DC0", "MB1", "MC1", "MD1"], terminals_T6 = 20}
+expect = {pages = 3, rails_out = ["CE", "CC", "CR", "C0", "DC+", "DC0", "MB1", "MC1", "MD1"], terminals_T6 = 24}

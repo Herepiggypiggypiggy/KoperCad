@@ -1,0 +1,32 @@
+@title Live view badges stay under a window opened over them
+@area Schematic
+@sizes 1920x1080
+fresh
+wait 30
+key ctrl+k
+wait 4
+text The trip nobody can explain
+wait 8
+key Enter
+wait 100
+key shift+l
+wait 60
+key ctrl+k
+wait 4
+text Calculations
+wait 8
+key Enter
+wait 100
+shot 01-window-over-badges
+click 401 301
+wait 40
+click 1118 50
+wait 60
+shot 02-closed
+expect "Switch off"
+expect_not "Switch on"
+click 401 301
+wait 60
+shot 03-badge-clicked
+expect "Switch on"
+check_layout
