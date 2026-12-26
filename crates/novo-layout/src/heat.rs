@@ -165,6 +165,9 @@ pub(crate) struct Tweaks {
     /// (an extra pass of the planner when the plain rows leave devices off the plate): 0 never,
     /// 1 when both groups are in one zone, 2 across zones too.
     pub join: u8,
+    /// A head and the devices that name it (`layout.group`) may be split over two rows: only
+    /// when keeping them together would leave a device off the plate.
+    pub split_groups: bool,
 }
 
 /// Whether the device has a known limit close to the ambient.

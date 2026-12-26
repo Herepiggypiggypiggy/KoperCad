@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "name": "A start button kept pressed restarts nothing",
+  "description": "LINE START is pressed and kept pressed (a stuck button). The emergency stop and, after it, a tripped motor breaker stop the line, and the line stays off when each is reset, until LINE START is let go and pressed again.",
+  "tail": 0.5,
+  "steps": [
+    {"t": 1.0, "do": "operate", "device": "-S2", "operated": true, "note": "LINE START pressed and kept pressed"},
+    {"t": 2.0, "do": "expect", "check": {"what": "coil", "device": "-K10", "on": true}, "note": "the line runs"},
+    {"t": 2.0, "do": "expect", "check": {"what": "coil", "device": "-K3", "on": true}},
+    {"t": 3.0, "do": "operate", "device": "-S0", "operated": true, "note": "emergency stop"},
+    {"t": 3.5, "do": "expect", "check": {"what": "coil", "device": "-K10", "on": false}},
+    {"t": 4.0, "do": "operate", "device": "-S0", "operated": false, "note": "emergency stop reset, start still held"},
+    {"t": 20.0, "do": "expect", "check": {"what": "coil", "device": "-K10", "on": false}, "note": "the held start does not restart the line"},
+    {"t": 20.0, "do": "expect", "check": {"what": "coil", "device": "-K3", "on": false}},
+    {"t": 20.0, "do": "expect", "check": {"what": "coil", "device": "-K1", "on": false}},
+    {"t": 21.0, "do": "operate", "device": "-S2", "operated": false, "note": "start let go"},
+    {"t": 22.0, "do": "operate", "device": "-S2", "operated": true, "note": "pressed again"},
+    {"t": 23.0, "do": "expect", "check": {"what": "coil", "device": "-K10", "on": true}, "note": "the line starts"},
+    {"t": 24.0, "do": "operate", "device": "-Q3", "operated": true, "note": "belt 3 motor breaker trips, start still held"},
+    {"t": 24.5, "do": "expect", "check": {"what": "coil", "device": "-K10", "on": false}},
+    {"t": 25.0, "do": "operate", "device": "-Q3", "operated": false, "note": "breaker switched on again"},
+    {"t": 40.0, "do": "expect", "check": {"what": "coil", "device": "-K10", "on": false}, "note": "a held start does not restart the line after a trip"},
+    {"t": 40.0, "do": "expect", "check": {"what": "coil", "device": "-K3", "on": false}},
+    {"t": 41.0, "do": "operate", "device": "-S1", "operated": true, "note": "line stop pressed and let go while start is still held"},
+    {"t": 41.5, "do": "operate", "device": "-S1", "operated": false},
+    {"t": 50.0, "do": "expect", "check": {"what": "coil", "device": "-K10", "on": false}, "note": "still off"}
+  ]
+}

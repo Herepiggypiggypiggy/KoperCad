@@ -1615,6 +1615,39 @@ fn doing_a_challenge_for_the_learner_ends_with_shown_not_solved() {
 }
 
 #[test]
+fn the_done_card_offers_no_draft_lesson() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.learn.reload();
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    d.app.learn.advance_after = std::time::Duration::ZERO;
+    d.app.start_lesson("alu-305-io-list-spares");
+    d.frame();
+    let ctx = d.ctx.clone();
+    for _ in 0..40 {
+        if d.app.card().is_some_and(|c| c.finished) {
+            break;
+        }
+        d.app.learn_skip(&ctx);
+        for _ in 0..3 {
+            d.frame();
+        }
+    }
+    let card = d.app.card().unwrap();
+    assert!(card.finished, "the lesson ran to its end");
+    for (id, _) in &card.next_lessons {
+        assert!(
+            d.app
+                .learn
+                .catalog
+                .visible(false)
+                .any(|e| &e.lesson.id == id),
+            "{id} is a draft, the picker does not list it"
+        );
+    }
+}
+
+#[test]
 fn a_challenge_that_was_shown_or_skipped_never_ends_on_solved() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
@@ -2202,4 +2235,27 @@ fn do_it_for_me_leaves_the_part_on_the_pointer() {
             "{lesson}: the next click places the part"
         );
     }
+}
+
+#[test]
+fn every_key_in_a_lesson_names_a_command() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/lessons");
+    let keymap = novo_workflow::keymap::Keymap::workflow();
+    let mut unknown = Vec::new();
+    for entry in std::fs::read_dir(dir).unwrap().flatten() {
+        let Ok(text) = std::fs::read_to_string(entry.path().join("lesson.toml")) else {
+            continue;
+        };
+        // Comment lines may write the markup without an id.
+        let lines: Vec<&str> = text.lines().filter(|l| !l.starts_with('#')).collect();
+        for part in lines.join("\n").split("{key:").skip(1) {
+            let id = part.split('}').next().unwrap_or_default();
+            if keymap.shortcut_text(id).is_none()
+                && !novo_workflow::commands::COMMANDS.iter().any(|c| c.id == id)
+            {
+                unknown.push(format!("{}: {id}", entry.file_name().to_string_lossy()));
+            }
+        }
+    }
+    assert!(unknown.is_empty(), "unknown {{key:}} ids: {unknown:#?}");
 }

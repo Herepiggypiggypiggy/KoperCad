@@ -21,7 +21,7 @@ wait 5
 click_text "Inject defect"
 wait 20
 shot injected
-click_text Close
+click_text Close #2
 wait 20
 # AC-26: closing the Defects card unfolds the Live card it had folded.
 expect "Reset"

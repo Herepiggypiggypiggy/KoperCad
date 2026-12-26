@@ -11,6 +11,9 @@ text Open example: default crane
 wait 6
 key Enter
 wait 60
+# The crane example opens in the Commissioning workspace; the Pages rail belongs to the Schematic.
+click_text Schematic
+wait 10
 click_text Pages
 wait 6
 click_text "" TextInput
