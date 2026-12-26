@@ -531,7 +531,11 @@ pub(crate) fn anchor_fallback(id: &str) -> Option<String> {
         "commissioning.photo" => Some("commissioning.punch".to_owned()),
         // In the Inspector: not there until the device is picked, which starts with going to its
         // page from the search.
-        "inspector.start_method" => Some("palette.button".to_owned()),
+        "inspector.start_method"
+        | "inspector.efficiency_pct"
+        | "inspector.load_profile"
+        | "inspector.power_factor"
+        | "inspector.standby_w" => Some("palette.button".to_owned()),
         // The menu words are hidden unless a person turns them on: the menu behind the mark is
         // then where every menu is.
         _ if id.starts_with("menu.") && id != "menu.project" => Some("menu.project".to_owned()),
