@@ -1,6 +1,6 @@
 @title Signal recorder: automatic measurements and the delay between two signals
 @area Schematic
-@sizes 1366x768
+@sizes 1366x768 1920x1080
 # After a star-delta start the Measure view lists what every row did, and the
 # delay from the line contactor to the delta contactor is the 8 s star time.
 open qa/fixtures/recorder-star-delta.kopercad
