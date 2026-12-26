@@ -26,7 +26,7 @@ wait 12
 shot 02-select-m1-after
 check_layout
 note step 3 open-calc
-expect "Open the Calculations window"
+expect "Open the Calculations pane"
 shot 03-open-calc-card
 key ctrl+k
 wait 4

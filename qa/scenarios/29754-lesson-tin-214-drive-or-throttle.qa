@@ -38,7 +38,7 @@ check_layout
 try click_text "Next"
 wait 12
 note step 3 open-calc
-expect "Open the Calculations window"
+expect "Open the Calculations pane"
 shot 03-open-calc-card
 key ctrl+k
 wait 4
