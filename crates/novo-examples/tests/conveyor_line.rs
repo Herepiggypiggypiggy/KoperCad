@@ -122,8 +122,8 @@ fn the_example_line_is_reproduced_with_its_motor_sizes() {
     );
     let spec = got.line.build_spec().unwrap();
     assert_eq!(validate(&spec), vec![]);
-    // Supply, feeders, sensors, control and the belt sequence: five pages like the example.
-    assert_eq!(spec.example.pages.len(), 5);
+    // Supply, feeders, sensors, control, motor protection trips and the belt sequence.
+    assert_eq!(spec.example.pages.len(), 6);
     // Three motor cables, three sensor cables.
     assert_eq!(spec.wiring.cables.len(), 6);
     let mut doc = Document::default();
@@ -476,4 +476,86 @@ fn a_typed_motor_is_used_when_it_can_carry_the_belt_and_refused_when_it_cannot()
     r.motor_kw = 7.5;
     let got = conveyor_from_rows(&[r], &input()).unwrap();
     assert!(got.notes.iter().any(|n| n.contains("as typed")));
+}
+
+/// A protection trip drops the line run relay and the line stays stopped when the breaker is
+/// switched on again: nobody pressed Start, so nothing may run (PW-B-123).
+#[test]
+fn a_tripped_line_stays_stopped_when_the_breaker_is_switched_on_again() {
+    use novo_sim::walkthrough::{Action, Check, Step, Verdict, Walkthrough, run};
+    let mut rows = vec![row("Infeed"), row("Transfer"), row("Discharge")];
+    for r in &mut rows {
+        r.sensor = false;
+    }
+    let got = conveyor_from_rows(&rows, &input()).unwrap();
+    let spec = got.line.build_spec().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let step = |t: f64, action: Action, note: &str| Step {
+        t,
+        action,
+        note: note.into(),
+    };
+    let op = |t: f64, device: &str, operated: bool| {
+        step(
+            t,
+            Action::Operate {
+                device: device.into(),
+                pin: None,
+                operated,
+            },
+            "",
+        )
+    };
+    let coil = |t: f64, device: &str, on: bool, note: &str| {
+        step(
+            t,
+            Action::Expect {
+                check: Check::Coil {
+                    device: device.into(),
+                    on,
+                },
+            },
+            note,
+        )
+    };
+    for q in ["=CNV+CAB-Q11", "=CNV+CAB-Q12", "=CNV+CAB-Q13"] {
+        let mut steps = vec![
+            op(0.5, "=CNV+CAB-S2", true),
+            op(0.8, "=CNV+CAB-S2", false),
+            coil(8.0, "=CNV+CAB-K10", true, "the line runs"),
+            coil(8.0, "=CNV+CAB-K11", true, "belt 1 runs"),
+            op(8.5, q, true),
+            coil(
+                9.5,
+                "=CNV+CAB-K10",
+                false,
+                "the trip drops the line run relay",
+            ),
+            op(10.0, q, false),
+        ];
+        for k in ["K10", "K11", "K12", "K13"] {
+            steps.push(coil(
+                20.0,
+                &format!("=CNV+CAB-{k}"),
+                false,
+                "after the breaker is back on, nothing restarts by itself",
+            ));
+        }
+        let w = Walkthrough {
+            format: 1,
+            name: format!("trip {q}"),
+            description: String::new(),
+            tail: 0.5,
+            steps,
+        };
+        let report = run(doc.project(), &w);
+        let failed: Vec<String> = report
+            .steps
+            .iter()
+            .filter(|s| s.verdict == Verdict::Fail)
+            .map(|s| format!("{q} t={} {}: {}", s.t, s.note, s.detail))
+            .collect();
+        assert!(failed.is_empty(), "{}", failed.join("\n"));
+    }
 }
