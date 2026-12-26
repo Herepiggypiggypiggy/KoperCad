@@ -23,6 +23,7 @@ wait 6
 key Enter
 wait 15
 try click_text Cancel
+try wait_text Stopped 60
 wait 10
 click_text Simulate #2
 wait_s 120

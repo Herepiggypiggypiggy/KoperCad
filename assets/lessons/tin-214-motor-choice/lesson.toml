@@ -33,12 +33,12 @@ title_nl = "4000 uur voor -M1"
 text = "Type the profile as before."
 text_nl = "Typ het profiel zoals eerder."
 how = [
-  "In the Inspector, click Calculation inputs to unfold it, if it is folded.",
-  "Click the motor -M1 on page 2, then type 4000@100 in the Load profile row of the Inspector and press Enter.",
+  "Click the motor -M1 on page 2.",
+  "In the Inspector, unfold Calculation inputs if it is folded, then type 4000@100 in the Load profile row of the Inspector and press Enter.",
 ]
 how_nl = [
-  "Klik in de Inspector op Calculation inputs om het uit te klappen, als het ingeklapt is.",
-  "Klik op de motor -M1 op pagina 2 en typ dan 4000@100 in de rij Load profile van de Inspector en druk op Enter.",
+  "Klik op de motor -M1 op pagina 2.",
+  "Klap in de Inspector Calculation inputs uit als het ingeklapt is en typ dan 4000@100 in de rij Load profile van de Inspector en druk op Enter.",
 ]
 point = { at = { device = "-M1" } }
 expect = { field = { device = "-M1", name = "load_profile", equals = "4000@100" } }
@@ -110,15 +110,15 @@ why_nl = "2,2 kW gedeeld door 0,91 is 2,42 kW, maal 4000 uur is ongeveer 9 670 k
 
 [[step]]
 id = "open-calc"
-title = "Open the Calculations window"
-title_nl = "Open het venster Berekeningen"
-text = "The energy figures sit in the Calculations window, on their own tab."
-text_nl = "De energiecijfers staan in het venster Berekeningen, op een eigen tabblad."
+title = "Open the Calculations pane"
+title_nl = "Open het paneel Berekeningen"
+text = "The energy figures sit in the Calculations pane, on their own tab."
+text_nl = "De energiecijfers staan in het paneel Berekeningen, op een eigen tabblad."
 how = [
-  "Open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
+  "In the KoperCAD menu, open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
 ]
 how_nl = [
-  "Open {ui:menu.Check} en kies {ui:cmd.check.calculations}.",
+  "Open in het KoperCAD-menu {ui:menu.Check} en kies {ui:cmd.check.calculations}.",
 ]
 point = { ui = "cmd.check.calculations" }
 expect = { command = "check.calculations" }
@@ -148,27 +148,11 @@ text = "Compare the rows in the Energy tab: -M1 about 10 150 kWh with the tilde 
 text_nl = "Vergelijk de rijen in het tabblad Energy: -M1 ongeveer 10 150 kWh met de tilde voor zijn rendement, -M2 ongeveer 9 670 kWh met 91,0 % en zonder tilde. De betere motor is ongeveer 480 kWh per jaar waard. Vermenigvuldig met je prijs per kWh en met de jaren dat hij draait om te zien wat hij extra mag kosten. Druk op Volgende."
 
 [[step]]
-id = "profile-light"
-title = "Run -M2 half its hours at half load"
-title_nl = "Laat -M2 de helft van zijn uren op halve belasting draaien"
-text = "Pumps rarely run flat out all year. Change the profile of -M2 to 2000 hours at full load and 2000 hours at 50 %. Separate the two lines with a comma."
-text_nl = "Pompen draaien zelden het hele jaar op volle kracht. Verander het profiel van -M2 in 2000 uur op vollast en 2000 uur op 50 %. Scheid de twee regels met een komma."
-how = [
-  "With -M2 selected, type 2000@100, 2000@50 in the Load profile row and press Enter.",
-]
-how_nl = [
-  "Typ met -M2 geselecteerd 2000@100, 2000@50 in de rij Load profile en druk op Enter.",
-]
-point = { at = { device = "-M2" } }
-expect = { field = { device = "-M2", name = "load_profile", equals = "2000@100, 2000@50" } }
-solve = [ { select = "-M2" }, { set_property = { device = "-M2", name = "load_profile", value = "2000@100, 2000@50" } } ]
-
-[[step]]
 id = "predict-light"
 title = "Predict the new figure"
 title_nl = "Voorspel het nieuwe getal"
-text = "The pump now runs the same 4000 hours, but half of them at half load. -M2 showed about 9 670 kWh. What does the row show now?"
-text_nl = "De pomp draait nu dezelfde 4000 uur, maar de helft ervan op halve belasting. -M2 toonde ongeveer 9 670 kWh. Wat toont de rij nu?"
+text = "Next, -M2 runs the same 4000 hours, but half of them at full load and half at 50 %. It shows about 9 670 kWh now. What will its row show then?"
+text_nl = "Hierna draait -M2 dezelfde 4000 uur, maar de helft op vollast en de helft op 50 %. Nu staat er ongeveer 9 670 kWh. Wat staat er dan in de rij?"
 how = [
   "Pick the option you think is right. The card then says why.",
 ]
@@ -194,6 +178,22 @@ options_nl = [
 answer = 1
 why = "The first 2000 hours at full load take 2000 times 2.42 kW, about 4 840 kWh. The other 2000 hours at half load take about 1.20 kW each hour, about 2 410 kWh. Together about 7 240 kWh: a quarter less than before, not half, because half of the hours still run flat out."
 why_nl = "De eerste 2000 uur op vollast nemen 2000 maal 2,42 kW, ongeveer 4 840 kWh. De andere 2000 uur op halve belasting nemen ongeveer 1,20 kW per uur, ongeveer 2 410 kWh. Samen ongeveer 7 240 kWh: een kwart minder dan eerst, niet de helft, omdat de helft van de uren nog op volle kracht draait."
+
+[[step]]
+id = "profile-light"
+title = "Run -M2 half its hours at half load"
+title_nl = "Laat -M2 de helft van zijn uren op halve belasting draaien"
+text = "Pumps rarely run flat out all year. Change the profile of -M2 to 2000 hours at full load and 2000 hours at 50 %. Separate the two lines with a comma."
+text_nl = "Pompen draaien zelden het hele jaar op volle kracht. Verander het profiel van -M2 in 2000 uur op vollast en 2000 uur op 50 %. Scheid de twee regels met een komma."
+how = [
+  "With -M2 selected, type 2000@100, 2000@50 in the Load profile row and press Enter.",
+]
+how_nl = [
+  "Typ met -M2 geselecteerd 2000@100, 2000@50 in de rij Load profile en druk op Enter.",
+]
+point = { at = { device = "-M2" } }
+expect = { field = { device = "-M2", name = "load_profile", equals = "2000@100, 2000@50" } }
+solve = [ { select = "-M2" }, { set_property = { device = "-M2", name = "load_profile", value = "2000@100, 2000@50" } } ]
 
 [[step]]
 id = "read-light"

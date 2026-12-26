@@ -208,6 +208,9 @@ impl NovoApp {
                     self.reports_view.queries.selected = Some(name.clone());
                     self.message(Level::Info, format!("Saved report {name}"));
                     self.learn_signal("report_saved");
+                    if sql.to_lowercase().contains("group by") {
+                        self.learn_signal("report_saved_grouped");
+                    }
                 }
                 Act::Delete(n) => {
                     let q = &mut self.reports_view.queries;

@@ -1,0 +1,39 @@
+@title PLC program window: an operator panel with a Start button, lamps and an alarm list that waits for an acknowledge
+@area Simulation
+# The Example panel runs next to the Example program: Start seals the motor in, the lamp and the alarm list follow.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: PLC cabinet
+wait 8
+key Enter
+wait 40
+key shift+l
+wait 40
+click_text "PLC program…"
+wait 30
+click_anchor plc.example
+wait 10
+click_anchor plc.run
+wait 40
+click_text "Live potentials"
+wait 10
+click_text "Operator panel and alarms"
+wait 10
+click_text "Example panel"
+wait 20
+scroll 1100 500 -700
+wait 10
+click_text "Start"
+wait 40
+expect "Motor is running"
+expect "unacknowledged"
+expect "Acknowledge all"
+shot 01-panel
+click_text "Acknowledge all"
+wait 10
+expect "acknowledged"
+check_layout

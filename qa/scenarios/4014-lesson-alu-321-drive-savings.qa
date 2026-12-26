@@ -49,12 +49,13 @@ note step 5 type-flow
 expect "Type the profile into -M1"
 shot 05-type-flow-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 05-type-flow-after
 check_layout
 note step 6 open-calc
-expect "Open the Calculations window"
+expect "Open Calculations"
 shot 06-open-calc-card
 key ctrl+k
 wait 4

@@ -147,7 +147,7 @@ hints_nl = [
   "In de sectie Live potentials verschijnt het woord pressed naast een knop zolang hij geleidt. Kijk naar beide knoppen terwijl niemand ze indrukt.",
   "De startknop -S1 geleidt de hele tijd. Kies -S1.",
 ]
-expect = { predicted = true }
+expect = { predicted_right = true }
 pause = true
 solve = [ { choose = 3 } ]
 [step.predict]
@@ -208,10 +208,12 @@ text_nl = """
 """
 how = [
   "Open the Control circuit page: from the page list in the project tree, or with the command search.",
+  "If -K1 is still pulled in, stop it first: press and hold Hold to press next to -S0, then let go.",
   "In the Live potentials section press and hold Hold to press next to -S1, then let go.",
 ]
 how_nl = [
   "Open de pagina Control circuit.",
+  "Is -K1 nog aangetrokken, stop het dan eerst: houd de knop Hold to press naast -S0 ingedrukt en laat los.",
   "Houd in de sectie Live potentials de knop Hold to press naast -S1 ingedrukt en laat dan los.",
 ]
 hints = [
@@ -220,8 +222,9 @@ hints = [
 hints_nl = [
   "Een drukknop reageert op een ingedrukt gehouden knop. Een snelle klik selecteert hem alleen.",
 ]
-expect = { all = [ { coil_on = "-K1" } ] }
-solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+# Holding in from before is no proof: the negation makes the step wait until -K1 has been seen off.
+expect = { all = [ { coil_on = "-K1" }, { not = { fault = "*" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S0" } }, { live_pole = { device = "-S1" } } ]
 
 [[step]]
 id = "verify-stop"

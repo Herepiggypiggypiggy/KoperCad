@@ -68,7 +68,7 @@ key Enter
 wait 14
 try scroll_text "Defects and walk-throughs" 800
 wait 4
-try scroll_text "Defects and walk-throughs" -220
+try scroll_text "Defects and walk-throughs" -120
 wait 6
 shot defects-list
 click_anchor defects.guess
@@ -95,7 +95,14 @@ wait 10
 shot 07-retest-after
 check_layout
 wait 90
-note step 8 find-again
+note step 8 release
+expect "Let go of start"
+shot 08-release-card
+hold_device -S1
+wait 12
+shot 08-release-after
+check_layout
+note step 9 find-again
 expect "Find the second fault"
 shot 08-find-again-card
 click_tag -K1 8
@@ -104,13 +111,13 @@ wait 12
 shot 08-find-again-after
 check_layout
 wait 90
-note step 9 repair-again
+note step 10 repair-again
 expect "Repair the second fault"
 shot 09-repair-again-card
 # The step keeps the Defects card open; a click on its header would fold it.
 try scroll_text "Defects and walk-throughs" 800
 wait 4
-try scroll_text "Defects and walk-throughs" -220
+try scroll_text "Defects and walk-throughs" -120
 wait 6
 shot defects-list
 click_anchor defects.guess
@@ -123,7 +130,7 @@ wait 14
 shot 09-repair-again-after
 check_layout
 wait 90
-note step 10 prove
+note step 11 prove
 expect "Prove the whole function"
 shot 10-prove-card
 try click_text "Defects and walk-throughs"
@@ -137,7 +144,7 @@ wait 10
 shot 10-prove-after
 check_layout
 wait 90
-note step 11 report-back
+note step 12 report-back
 expect "Write the fault report"
 shot 11-report-back-card
 wait 12

@@ -66,11 +66,15 @@ thread_local! {
     pub(in crate::app) static FORCE_BACKGROUND: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
-/// An example being built on a worker thread.
+/// An example or a generated project being built on a worker thread.
 pub(in crate::app) struct ExampleJob {
-    rx: std::sync::mpsc::Receiver<Result<novo_core::Project, String>>,
+    rx: std::sync::mpsc::Receiver<Result<Document, String>>,
     name: String,
-    welcome: &'static str,
+    welcome: String,
+    /// Said after the welcome, once the project is open.
+    notes: Vec<String>,
+    /// An example opens as saved; a generated project is the person's own, unsaved.
+    saved: bool,
     started: std::time::Instant,
     /// The lesson whose project this is, and the notice about the project it replaced: the
     /// lesson starts when the build lands (not before, or the landing would end it).
@@ -84,6 +88,14 @@ impl NovoApp {
     /// dirty and the usual autosave and Unsaved flow take over.
     pub(super) fn open_example(&mut self) {
         self.open_built_example(EXAMPLE_NAME, build_example);
+    }
+
+    /// The starter with less room at its door, which the lessons about warnings start from.
+    pub(super) fn open_tight_door_example(&mut self) {
+        self.open_built_example(
+            EXAMPLE_NAME,
+            novo_examples::gallery::build_tight_door_example,
+        );
     }
 
     /// The EMC example: the starter plus a drive, a motor cable and signals.
@@ -168,7 +180,7 @@ impl NovoApp {
         );
     }
 
-    /// The production hall MCC example (large): 21 motor feeders, 15 pages, one big enclosure.
+    /// The production hall MCC example (large): 21 motor feeders, 17 pages, four enclosures.
     pub(super) fn open_hall_example(&mut self) {
         self.open_built_example(
             self::hall::HALL_EXAMPLE_NAME,
@@ -207,7 +219,7 @@ impl NovoApp {
         self.open_built(
             super::template::crane::CRANE_TEMPLATE_NAME,
             |doc| super::template::crane::build_crane_template_on(doc, &today, options),
-            "New crane project. Each page carries a circuit; the open points in Issues are where you connect the supply. Cover pages: Project settings > Project information.",
+            "New crane project. The mains supply and the circuits are connected, so it runs in the live view; set the ratings in Issues. Cover pages: Project settings > Project information.",
             false,
         );
     }
@@ -227,18 +239,30 @@ impl NovoApp {
                 return;
             }
         };
-        let report = sizing.report();
+        let powers = super::template::crane::motor_powers(&sizing, options.hoist_units);
+        let mut report = sizing.report();
+        if let (units, Some(each)) = (options.hoist_units, powers.hoist_kw)
+            && units > 1
+        {
+            report.push_str(&format!(
+                "\nThe hoist motor above is for the whole hoist. It is shared by {units} hoist units: each unit's motor is {each} kW.\n"
+            ));
+        }
         let today = super::revisions::today();
         let (span, runway) = (inputs.span_m, inputs.runway_m);
         let kept = report.clone();
         let (capacity, group) = (inputs.capacity_kg, sizing.crane_group);
         let answers = inputs.to_pairs();
         let motor_kw = sizing.value("hoist.motor_kw").unwrap_or(0.0);
+        let motors_text = novo_checks::sizing_mismatch::motors_text(
+            &super::template::crane::expected_motors(options, &powers),
+        );
         self.open_built(
             super::template::crane::CRANE_TEMPLATE_NAME,
             |doc| {
-                let mut changes =
-                    super::template::crane::build_crane_template_on(doc, &today, options)?;
+                let mut changes = super::template::crane::build_crane_template_sized(
+                    doc, &today, options, &powers,
+                )?;
                 let ((), more) = doc.transact("Crane sizing", |tx| {
                     use novo_checks::standards::set_info_property as set;
                     set(tx, "crane3d.span_m", Some(span.into()))?;
@@ -248,13 +272,29 @@ impl NovoApp {
                         set(tx, &format!("crane.config.{key}"), Some(value.into()))?;
                     }
                     set(tx, "crane.config.hoist_motor_kw", Some(motor_kw.into()))?;
+                    set(
+                        tx,
+                        novo_checks::sizing_mismatch::MOTORS_KEY,
+                        Some(motors_text.clone().into()),
+                    )?;
                     set(tx, "crane.config.group", Some(i64::from(group).into()))?;
                     set(tx, "crane.config.report", Some(kept.clone().into()))
                 })?;
                 changes.merge(&more);
+                // The breakers, contactors and wires follow the drawn motors, and the list is kept
+                // for the check "Sizing and drawing".
+                let rows = super::template::crane_parts::rate_parts(doc, options, &powers)?;
+                let ((), more) = doc.transact("Crane parts", |tx| {
+                    novo_checks::standards::set_info_property(
+                        tx,
+                        novo_checks::sizing_mismatch::PARTS_KEY,
+                        Some(super::template::crane_parts::rows_text(&rows).into()),
+                    )
+                })?;
+                changes.merge(&more);
                 Ok(changes)
             },
-            "New crane project, sized from your answers. The sizing is an estimate: see the window and the property crane.config.report. Each page carries a circuit; the open points in Issues are where you connect the supply.",
+            "New crane project, sized from your answers. The sizing is an estimate: see the window and the property crane.config.report. The mains supply and the circuits are connected, so it runs in the live view.",
             false,
         );
         self.wb.addons.sizing_title = None;
@@ -283,9 +323,14 @@ impl NovoApp {
         };
         let name = supply.name.clone();
         let kept = got.config.to_pairs();
-        self.open_built(
+        let mut notes = vec![format!(
+            "Incoming switch sized for about {:.0} A (estimate from the feeder list and the diversity).",
+            got.demand_a_estimate
+        )];
+        notes.extend(got.notes);
+        self.open_built_in_background(
             &name,
-            |doc| {
+            move |doc| {
                 let mut changes = novo_examples::build::build_spec(doc, &spec)
                     .map(|built| built.changes)
                     .map_err(|e| novo_core::ModelError::Refused {
@@ -301,24 +346,21 @@ impl NovoApp {
                             Some(value.into()),
                         )?;
                     }
+                    // The front matter of the reports reads the control voltage from here; the
+                    // lineup's control supply is 24 V DC (PW-A-028).
+                    novo_checks::standards::set_info_property(
+                        tx,
+                        "crane.control",
+                        Some("24 V DC".into()),
+                    )?;
                     Ok(())
                 })?;
                 changes.merge(&more);
                 Ok(changes)
             },
             "New motor control centre from your feeder list. Sizes and ratings are planning values, not a verified design.",
-            false,
+            notes,
         );
-        self.message(
-            Level::Info,
-            format!(
-                "Incoming switch sized for about {:.0} A (estimate from the feeder list and the diversity).",
-                got.demand_a_estimate
-            ),
-        );
-        for note in got.notes {
-            self.message(Level::Info, note);
-        }
     }
 
     /// A project drawn from a room list by the Building kit's board wizard.
@@ -374,6 +416,11 @@ impl NovoApp {
             "New distribution board from your room list. Ratings, cable sizes and voltage drops are planning values, not a verified design.",
             false,
         );
+        // The notes first and the summary last: the status line shows the last message, and the
+        // summary is what the person asked for.
+        for note in &plan.notes {
+            self.message(Level::Info, note.clone());
+        }
         self.message(
             Level::Info,
             format!(
@@ -384,9 +431,6 @@ impl NovoApp {
                 input.main_a
             ),
         );
-        for note in plan.notes {
-            self.message(Level::Info, note);
-        }
     }
 
     /// A project drawn from a belt table by the Conveyor kit's configurator.
@@ -495,15 +539,61 @@ impl NovoApp {
         self.wb.addons.sizing_report = Some(report);
     }
 
+    /// A project drawn from the PLC kit's instrument list, with its report and CSV shown and kept.
+    pub(in crate::app) fn new_plc_instruments(
+        &mut self,
+        list: &novo_examples::analog::InstrumentList,
+    ) {
+        let built = list
+            .project()
+            .and_then(|p| Ok((list.report()?, list.csv()?, p.build_spec()?)));
+        let (report, csv, spec) = match built {
+            Ok(got) => got,
+            Err(e) => {
+                self.message(
+                    Level::Error,
+                    format!("The instruments could not be drawn: {e}"),
+                );
+                return;
+            }
+        };
+        self.open_built(
+            &list.name,
+            |doc| {
+                novo_examples::build::build_spec(doc, &spec)
+                    .map(|built| built.changes)
+                    .map_err(|e| novo_core::ModelError::Refused {
+                        what: "Instrument list".into(),
+                        reason: e.to_string(),
+                    })
+            },
+            "New project with your instrument list, data sheets and loop diagrams. Figures without a data sheet are estimates.",
+            false,
+        );
+        let (kept_report, kept_csv) = (report.clone(), csv.clone());
+        self.edit_project("Instrument list", |tx| {
+            novo_checks::standards::set_info_property(
+                tx,
+                "plc.instruments.report",
+                Some(kept_report.into()),
+            )?;
+            novo_checks::standards::set_info_property(
+                tx,
+                "plc.instruments.csv",
+                Some(kept_csv.into()),
+            )
+        });
+        self.wb.addons.sizing_title = Some("Instrument list");
+        self.wb.addons.sizing_report = Some(format!("{report}\nCSV for a spreadsheet:\n{csv}"));
+    }
+
     /// File > Templates and examples > Pump station / Motor control centre.
     pub(super) fn new_plant_project(&mut self, options: super::template::plants::PlantOptions) {
         let today = super::revisions::today();
         self.open_built(
             options.plant.project_name(),
-            |doc| {
-                super::template::plants::build_plant_template_on(doc, &today, options)
-            },
-            "New project. Each page carries a circuit; the open points in Issues are where you connect the supply and the control. Cover pages: Project settings > Project information.",
+            |doc| super::template::plants::build_plant_template_on(doc, &today, options),
+            "New project. The mains supply and the control are connected, so it runs in the live view. Cover pages: Project settings > Project information.",
             false,
         );
     }
@@ -543,6 +633,47 @@ impl NovoApp {
         build: fn(&mut Document) -> ModelResult<novo_core::ChangeSet>,
         welcome: &'static str,
     ) {
+        self.start_build_job(name, welcome.to_owned(), Vec::new(), true, move |doc| {
+            build(doc).map_err(|e| e.to_string())?;
+            complete_calc_inputs(doc);
+            Ok(())
+        });
+    }
+
+    /// A generated project too big to draw between two frames (a long feeder list takes tens of
+    /// seconds): as [`Self::open_built`] with `saved` false, but drawn on a worker, so the window
+    /// stays alive and shows how long it has been. `notes` are said once it is open. Tests and
+    /// the headless harness draw on the calling thread.
+    pub(super) fn open_built_in_background(
+        &mut self,
+        name: &str,
+        build: impl FnOnce(&mut Document) -> ModelResult<novo_core::ChangeSet> + Send + 'static,
+        welcome: &str,
+        notes: Vec<String>,
+    ) {
+        if !background_wanted() {
+            self.open_built(name, build, welcome, false);
+            for note in notes {
+                self.message(Level::Info, note);
+            }
+            return;
+        }
+        self.start_build_job(name, welcome.to_owned(), notes, false, move |doc| {
+            build(doc).map_err(|e| e.to_string())?;
+            // As `open_built`: a failure leaves the project as built.
+            let _ = novo_examples::calc_inputs::complete_tracked(doc);
+            Ok(())
+        });
+    }
+
+    fn start_build_job(
+        &mut self,
+        name: &str,
+        welcome: String,
+        notes: Vec<String>,
+        saved: bool,
+        build: impl FnOnce(&mut Document) -> Result<(), String> + Send + 'static,
+    ) {
         let (tx, rx) = std::sync::mpsc::channel();
         let title = name.to_owned();
         let spawned = std::thread::Builder::new()
@@ -552,14 +683,13 @@ impl NovoApp {
                 let built = crate::backend::new_document(&title)
                     .map_err(|e| e.to_string())
                     .and_then(|mut doc| {
-                        build(&mut doc).map_err(|e| e.to_string())?;
-                        complete_calc_inputs(&mut doc);
-                        Ok(doc.project().clone())
+                        build(&mut doc)?;
+                        Ok(doc)
                     });
                 let _ = tx.send(built);
             });
         if let Err(e) = spawned {
-            self.message(Level::Error, format!("Could not open the example: {e}"));
+            self.message(Level::Error, format!("Could not build the project: {e}"));
             return;
         }
         // A newer request replaces an older one still running: its answer is dropped.
@@ -567,6 +697,8 @@ impl NovoApp {
             rx,
             name: name.to_owned(),
             welcome,
+            notes,
+            saved,
             started: std::time::Instant::now(),
             lesson: None,
         });
@@ -589,8 +721,8 @@ impl NovoApp {
         };
         let job = self.example_job.take().expect("checked above");
         match built {
-            Ok(project) => {
-                if let Err(e) = self.backend.new_project_from(project) {
+            Ok(document) => {
+                if let Err(e) = self.backend.adopt_document(document) {
                     self.message(Level::Error, format!("Could not open the project: {e}"));
                     return;
                 }
@@ -602,39 +734,37 @@ impl NovoApp {
                 self.learn_keep_through_open(false);
                 self.fix_current_page();
                 if let Some(doc) = self.backend.document_mut() {
-                    doc.mark_saved();
+                    if job.saved {
+                        doc.mark_saved();
+                    }
                     doc.clear_history();
                 }
                 self.message(Level::Info, job.welcome);
+                for note in job.notes {
+                    self.message(Level::Info, note);
+                }
                 if let Some((id, left)) = job.lesson {
                     self.finish_lesson_start(&id, left);
                 }
             }
-            Err(e) => self.message(Level::Error, format!("Could not draw the example: {e}")),
+            Err(e) => self.message(Level::Error, format!("Could not draw {}: {e}", job.name)),
         }
     }
 
-    /// A small box while an example builds: the window stays alive and says what it waits for.
+    /// A small box while a project builds: the window stays alive and says what it waits for.
+    /// Clicks do not reach the project underneath, which the new one is about to replace.
     pub(super) fn example_job_overlay(&mut self, ctx: &egui::Context) {
         let Some(job) = &self.example_job else {
             return;
         };
-        let text = format!(
-            "Building {} ({} s)",
-            job.name,
-            job.started.elapsed().as_secs()
-        );
-        egui::Area::new(egui::Id::new("example_job_overlay"))
-            .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
-            .order(egui::Order::Foreground)
-            .show(ctx, |ui| {
-                egui::Frame::popup(ui.style()).show(ui, |ui| {
-                    ui.horizontal(|ui| {
-                        ui.spinner();
-                        ui.label(text);
-                    });
-                });
+        let seconds = job.started.elapsed().as_secs();
+        let text = format!("Building {} ({seconds} s)", job.name);
+        super::panel::modal(ctx, "example_job_overlay", "Building", [360.0, 0.0], |ui| {
+            ui.horizontal(|ui| {
+                ui.spinner();
+                ui.label(text);
             });
+        });
     }
 
     /// Opens a project drawn by `build`. An example starts as saved (nothing

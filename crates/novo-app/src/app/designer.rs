@@ -152,6 +152,18 @@ fn report_columns(id: &str) -> Vec<(String, String, f64)> {
         .unwrap_or_default()
 }
 
+/// The columns named by all the tables of `template`.
+fn column_count(template: &Template) -> usize {
+    template
+        .elements
+        .iter()
+        .map(|e| match e {
+            Element::Table(t) => t.spec.columns.len(),
+            _ => 0,
+        })
+        .sum()
+}
+
 /// Puts the table of a one-table report template back under the frame, over
 /// the title block, after the page size changed.
 fn refit(template: &mut Template) {
@@ -334,7 +346,7 @@ impl NovoApp {
 
         let mut open = true;
         let mut act: Option<Act> = None;
-        let mut left_out = false;
+        let columns = column_count(&state.draft);
         super::panel::dialog(ctx, "Report designer", [1040.0, 640.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
@@ -353,17 +365,14 @@ sample rows or your project's own data.",
                         egui::ScrollArea::vertical()
                             .id_salt("designer_editor")
                             .auto_shrink([false, false])
-                            .show(ui, |ui| {
-                                let before = columns_shown(&state.draft);
-                                editor(ui, &mut state, &rendered, &mut act);
-                                left_out |= columns_shown(&state.draft) < before;
-                            });
+                            .show(ui, |ui| editor(ui, &mut state, &rendered, &mut act));
                     });
                     ui.separator();
                     ui.vertical(|ui| preview(ui, &mut state, &rendered));
                 });
             });
-        if left_out {
+        // Fewer columns in the same template: one was left out.
+        if act.is_none() && column_count(&state.draft) < columns {
             self.learn_signal("template_column_removed");
         }
         let mut state = open.then_some(state);
@@ -425,13 +434,16 @@ sample rows or your project's own data.",
                 if self.save_template_in_project(&st.draft) {
                     st.base = st.draft.clone();
                     st.origin = Some(Origin::Project);
+                    self.learn_signal("template_saved_in_project");
                     if let Some(doc) = self.backend.document() {
                         st.reload(doc.project());
                     }
                 }
             }
             Act::ExportPdf => {
-                self.export_designer_pdf(&st.draft.clone());
+                if self.export_designer_pdf(&st.draft.clone()).is_some() {
+                    self.learn_signal("template_exported");
+                }
             }
         }
     }
@@ -473,7 +485,6 @@ sample rows or your project's own data.",
         if ok {
             self.job_ok("designer.save");
             self.message(Level::Info, format!("Saved template {name} in the project"));
-            self.learn_signal("template_saved_in_project");
         }
         ok
     }
@@ -508,7 +519,6 @@ sample rows or your project's own data.",
         match write_replacing(path, &bytes) {
             Ok(()) => {
                 self.wb.exports.sheets.insert(path.to_owned(), hash(&bytes));
-                self.learn_signal("template_pdf_exported");
                 let verb = if replaced { "Replaced" } else { "Exported" };
                 let n = rendered.problems.len();
                 let tail = if n == 0 {
@@ -533,18 +543,6 @@ sample rows or your project's own data.",
             }
         }
     }
-}
-
-/// How many columns the template's tables list, so leaving one out can be told.
-fn columns_shown(template: &Template) -> usize {
-    template
-        .elements
-        .iter()
-        .filter_map(|e| match e {
-            Element::Table(t) => Some(t.spec.columns.len()),
-            _ => None,
-        })
-        .sum()
 }
 
 fn origin_tag(o: Origin) -> &'static str {
@@ -1057,7 +1055,8 @@ fn table_fields(ui: &mut egui::Ui, spec: &mut TableSpec) {
 }
 
 fn preview(ui: &mut egui::Ui, st: &mut DesignerState, rendered: &Rendered) {
-    ui.horizontal(|ui| {
+    // Wraps: in a narrow window the data tick box was cut off.
+    ui.horizontal_wrapped(|ui| {
         ui.strong("Preview");
         let pages = rendered.pages.len().max(1);
         if ui

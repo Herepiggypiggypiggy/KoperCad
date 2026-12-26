@@ -29,12 +29,13 @@ note step 3 standby-u1
 expect "Give -U1 its idle power"
 shot 03-standby-u1-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 03-standby-u1-after
 check_layout
 note step 4 open-calc
-expect "Open the Calculations window"
+expect "Open Calculations"
 shot 04-open-calc-card
 key ctrl+k
 wait 4

@@ -20,6 +20,7 @@ level = "beginner"
 minutes = 30
 page = "1"
 project = "@blank"
+show_problems = true
 
 [[step]]
 id = "brief"
@@ -46,11 +47,11 @@ text_nl = """
 Teken schakelaar, contactor en motor links in één kolom en verbind ze pool voor pool: schakelaar naar contactor, contactor naar motor. Houd rechts ruimte vrij voor de stuurstroom en boven de schakelaar ruimte voor de voeding.
 """
 how = [
-  "Press {key:tool.place} and type **motor protection** for the breaker, **contactor** for the contactor and **motor** for the motor. Parts placed directly below each other are wired for you.",
+  "Press {key:tool.place} and type **motor protection** for the breaker, **contactor** for the contactor (take the second tile, Contactor main contacts, 3-pole; the coil comes first) and **motor** for the motor. Parts placed directly below each other are wired for you.",
   "Check the tags on the drawing: **-Q1**, **-K1** and **-M1**.",
 ]
 how_nl = [
-  "Druk op {key:tool.place} en typ **motor protection** voor de schakelaar, **contactor** voor de contactor en **motor** voor de motor. Onderdelen die recht onder elkaar staan, worden voor je verbonden.",
+  "Druk op {key:tool.place} en typ **motor protection** voor de schakelaar, **contactor** voor de contactor (neem de tweede tegel, Contactor main contacts, 3-pole; de spoel staat eerst) en **motor** voor de motor. Onderdelen die recht onder elkaar staan, worden voor je verbonden.",
   "Controleer de tags op de tekening: **-Q1**, **-K1** en **-M1**.",
 ]
 point = { at = { page = "1", x = 80, y = 52 } }
@@ -122,10 +123,12 @@ Onder de startknop: de spoel van **-K1**. Die hoort bij de contactor, niet bij e
 """
 how = [
   "Type **coil K1** in the {key:tool.place} list: the contactor's tag after the part joins it to **-K1**.",
+  "If no wire runs from **-S2** pin 14 to the coil, draw it: press {key:tool.connect}, click pin 14, then pin A1.",
   "A feed you add above **-F1** takes the next free phase name, **L4**. Click it, type **L1** in the Potential field of the Inspector and press Enter.",
 ]
 how_nl = [
   "Typ **coil K1** in de lijst van {key:tool.place}: de tag van de contactor erachter koppelt de spoel aan **-K1**.",
+  "Loopt er geen draad van **-S2** pen 14 naar de spoel, trek hem dan: druk op {key:tool.connect}, klik op pen 14 en dan op pen A1.",
   "Een feed die je boven **-F1** toevoegt, krijgt de volgende vrije fasenaam, **L4**. Klik erop, typ **L1** in het veld Potential van de Inspector en druk op Enter.",
 ]
 point = { at = { page = "1", x = 168, y = 28 } }

@@ -1177,6 +1177,25 @@ impl NovoApp {
                         }
                         return;
                     }
+                    // Drafts are hidden, so their words found nothing (walk B7-69).
+                    let drafts = if words.is_empty() || self.learn.show_drafts {
+                        0
+                    } else {
+                        self.learn.show_drafts = true;
+                        let n = self.suite_matches(&Section::Home, &words).len();
+                        self.learn.show_drafts = false;
+                        n
+                    };
+                    if drafts > 0 {
+                        let line = self
+                            .learn
+                            .say_with("no_match_drafts", &[("n", &drafts.to_string())]);
+                        ui.weak(line);
+                        if ui.button(self.learn.say("show_drafts")).clicked() {
+                            self.learn.show_drafts = true;
+                        }
+                        return;
+                    }
                     ui.weak(self.learn.say(if words.is_empty() {
                         "no_level"
                     } else {
@@ -1226,7 +1245,7 @@ impl NovoApp {
         let coming = self.learn.is_coming_soon(&lesson.id) || entry.project.is_none();
         let standing = self.learn.progress().standing(&lesson);
         let running = self.learn.running() == Some(lesson.id.as_str());
-        egui::Frame::new()
+        let row = egui::Frame::new()
             .fill(m.panel)
             .stroke(egui::Stroke::new(
                 1.0,
@@ -1289,7 +1308,7 @@ impl NovoApp {
                         let resume = !finished
                             && (running || matches!(standing, Standing::InProgress { .. }));
                         let label = if resume {
-                            format!("{} {}", icons::PLAY, self.learn.say("continue"))
+                            format!("{} {}", icons::PLAY, self.learn.continue_word(&lesson))
                         } else if standing == Standing::Completed {
                             format!(
                                 "{} {}",
@@ -1312,6 +1331,14 @@ impl NovoApp {
                     });
                 });
             });
+        if ui.rect_contains_pointer(row.response.rect) {
+            ui.painter().rect_stroke(
+                row.response.rect,
+                egui::CornerRadius::same(6),
+                egui::Stroke::new(1.5, m.accent_light),
+                egui::StrokeKind::Inside,
+            );
+        }
     }
 }
 

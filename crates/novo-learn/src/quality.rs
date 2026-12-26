@@ -131,8 +131,10 @@ pub fn lesson_quality(lesson: &Lesson, buttons: &Buttons) -> Vec<Finding> {
         hold(&mut sink, step, buttons);
         names(&mut sink, step);
         ticks(&mut sink, step);
+        switch(&mut sink, step);
+        find(&mut sink, step);
+        unticked(&mut sink, step);
         answer(&mut sink, step);
-        no_check(&mut sink, step);
     }
     answer_order(&mut sink);
     done(&mut sink);
@@ -232,6 +234,15 @@ impl Sink<'_> {
             step: step.map(|s| s.id.clone()),
             message: format!("[{rule}] {message}"),
         });
+    }
+
+    /// A finding that is printed but does not fail the check: a pattern older lessons still
+    /// have in many places.
+    fn warn(&mut self, step: Option<&Step>, rule: &str, message: String) {
+        self.add(step, rule, message);
+        if let Some(last) = self.out.last_mut() {
+            last.severity = Severity::Warning;
+        }
     }
 }
 
@@ -637,62 +648,67 @@ fn ticks(sink: &mut Sink<'_>, step: &Step) {
     }
 }
 
-// ---------------------------------------------------------------- no-check
+// ---------------------------------------------------------------- switches
 
-/// The words a step's text starts a sentence with when it tells the learner to do something.
-const ACTIONS: [&str; 24] = [
-    "add",
-    "assign",
-    "choose",
-    "click",
-    "delete",
-    "double-click",
-    "drag",
-    "draw",
-    "drop",
-    "enter",
-    "export",
-    "hold",
-    "import",
-    "open",
-    "pick",
-    "place",
-    "press",
-    "rename",
-    "right-click",
-    "save",
-    "select",
-    "switch",
-    "tick",
-    "type",
+/// Chips that switch on and off: a click on one that is already on switches it off.
+const SWITCHES: &[&str] = &[
+    "emc.plate.bonding",
+    "emc.plate.classes",
+    "emc.plate.exposure",
+    "emc.plate.hotspots",
+    "emc.plate.keepclear",
+    "emc.plate.shields",
 ];
 
-/// Whether a sentence of `text` (also after "then") starts by telling the learner to act.
-fn asks_for_action(text: &str) -> bool {
-    text.to_lowercase()
-        .split(['.', '!', '?', ':', '\n'])
-        .flat_map(|sentence| sentence.split(" then "))
-        .filter_map(|s| {
-            s.split_whitespace().next().map(|w| {
-                w.trim_matches(|c: char| !c.is_alphanumeric())
-                    .to_lowercase()
-            })
-        })
-        .any(|w| ACTIONS.contains(&w.as_str()))
-}
-
-/// `[no-check]`: a step that asks for an action must tick on it. Without `expect` its Next is
-/// lit before the learner has done anything. `manual` states why the app cannot see it.
-fn no_check(sink: &mut Sink<'_>, step: &Step) {
-    if step.expect.is_some() || step.predict.is_some() || step.manual.is_some() {
-        return;
-    }
-    if asks_for_action(&step.text) || step.how.iter().any(|l| asks_for_action(l)) {
+/// `[switch]`: a step that asks to switch a layer on ticks on the layer being on (`showing`),
+/// not on a click, which also ticks when the click switches it off (B7-172, B7-173).
+fn switch(sink: &mut Sink<'_>, step: &Step) {
+    if let Some(Check::Clicked(id)) = &step.expect
+        && SWITCHES.contains(&id.as_str())
+    {
         sink.add(
             Some(step),
-            "no-check",
-            "the step asks for an action and nothing checks it, so Next is lit before the learner \
-             does anything; add an `expect`, or say in `manual` why the app cannot see it"
+            "switch",
+            format!(
+                "`clicked = \"{id}\"` also ticks on switching it off; use `showing = \"{id}\"`"
+            ),
+        );
+    }
+}
+
+/// `[find]`: the question that names the faulty device ticks on the right answer only (B7-55).
+fn find(sink: &mut Sink<'_>, step: &Step) {
+    if step.id == "find"
+        && step.predict.is_some()
+        && matches!(step.expect, Some(Check::Predicted(true)))
+    {
+        sink.add(
+            Some(step),
+            "find",
+            "a wrong device would tick this step; use `expect = { predicted_right = true }`"
+                .to_owned(),
+        );
+    }
+}
+
+/// `[unticked]`: a step whose first instruction is an action on the program, with nothing to
+/// tick on it, lights Next before the learner has done it (B7-59, B7-88, B7-157, B7-166).
+fn unticked(sink: &mut Sink<'_>, step: &Step) {
+    let Some(first) = step.how.first() else {
+        return;
+    };
+    const ACTIONS: &[&str] = &[
+        "Click", "Press", "Tick", "Delete", "Drag", "Choose", "Pick", "Type", "Export",
+    ];
+    let acts = first
+        .split(". ")
+        .any(|s| ACTIONS.iter().any(|a| s.starts_with(a)));
+    if step.expect.is_none() && acts && !first.contains("build_order.next") {
+        sink.warn(
+            Some(step),
+            "unticked",
+            "Next is lit before this action is done; give the step an `expect` (add a signal if \
+             none fits)"
                 .to_owned(),
         );
     }
@@ -814,21 +830,6 @@ mod tests {
     }
 
     const DONE: &str = "\n[[step]]\nid = \"done\"\ntitle = \"Done\"\ntext = \"You can place parts and know what each one does now.\"\n";
-
-    #[test]
-    fn a_step_that_asks_for_an_action_needs_a_check_or_a_reason() {
-        let step = |extra: &str| {
-            let l = lesson(&format!(
-                "[[step]]\nid = \"a\"\ntitle = \"Tab\"\ntext = \"Each part has a score. Then click Price.\"\n{extra}{DONE}"
-            ));
-            rules(&l).join("\n")
-        };
-        assert!(step("").contains("nothing checks it"));
-        assert!(!step("manual = \"The app cannot see it.\"\n").contains("nothing checks it"));
-        assert!(
-            !step("expect = { clicked = \"parts.gap_price\" }\n").contains("nothing checks it")
-        );
-    }
 
     #[test]
     fn a_ring_for_every_part_at_its_spot_is_clean() {

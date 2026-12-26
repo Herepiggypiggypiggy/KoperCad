@@ -1,6 +1,7 @@
 use novo_core::{DeviceTag, MountingPlate, Project, StructureId, Value};
 use novo_layout::drill::{
-    CutoutShape, Surface, drill_table, features_from_text, parse_cutout, parse_holes, rail_holes,
+    CutoutShape, Surface, drill_table, features_from_text, mm, parse_cutout, parse_holes,
+    rail_holes,
 };
 use novo_layout::model::{
     apply_plan, candidates, drill_plan, load, plate_documents, set_plate, set_plate_part,
@@ -468,11 +469,11 @@ fn every_rail_carries_its_mark_clear_of_the_devices_and_other_text() {
             .find(|x| x.text == name)
             .unwrap_or_else(|| panic!("no mark {name}"))
     };
-    // Counted from the top: the rail at y 100 is R1, the one at 300 is R2.
-    assert!(at("R1").pos.1 < at("R2").pos.1);
+    // Counted from the top: the rail at y 100 is Rail 1, the one at 300 is Rail 2.
+    assert!(at("Rail 1").pos.1 < at("Rail 2").pos.1);
     // It sits at the start of its rail (x 10..), well away from the device
     // outline at x 100..140, y 120..200, and on the sheet.
-    let m = at("R1").pos;
+    let m = at("Rail 1").pos;
     assert!(m.0 >= 0.0 && m.0 < 60.0 && m.1 > 0.0, "{m:?}");
 }
 
@@ -545,7 +546,12 @@ fn every_duct_carries_its_mark_counted_like_the_drill_plan_and_the_cut_list() {
             .pos
     };
     // The duct at y 400 (id 20) is above the one at y 500 (id 30).
-    assert!(at("D1").1 < at("D2").1, "{:?} {:?}", at("D1"), at("D2"));
+    assert!(
+        at("Duct 1").1 < at("Duct 2").1,
+        "{:?} {:?}",
+        at("Duct 1"),
+        at("Duct 2")
+    );
 }
 
 #[test]
@@ -587,4 +593,66 @@ fn a_drop_well_inside_the_clearance_stays_there_and_never_on_the_neighbour() {
     // Dragged one full grid step closer than clear (150 to 145): it goes there.
     let (x, _) = l.snapped_clear(9, size, 145.0, 120.0);
     assert_eq!(x, 145.0);
+}
+
+#[test]
+fn a_door_device_is_not_drawn_on_the_plate_sheet() {
+    let f = [features_from_text(7, "-S1", None, None, None)];
+    let tags = |l: &CabinetLayout| {
+        let t = drill_table(l, &f);
+        let d = plate_drawing(l, &f, &t, &Surface::Plate, 1.0);
+        d.marks.texts.iter().any(|x| x.text == "-S1")
+    };
+    let mut l = layout();
+    assert!(tags(&l));
+    l.off_plate.insert(7, "door".to_owned());
+    assert!(!tags(&l));
+}
+
+#[test]
+fn the_plate_drawing_the_template_and_the_drill_plan_drill_the_same_holes() {
+    let mut l = layout();
+    l.ducts.push(novo_layout::Duct {
+        id: 9,
+        x: 10.0,
+        y: 300.0,
+        width: 40.0,
+        length: 580.0,
+        vertical: false,
+    });
+    let table = drill_table(&l, &[]);
+    let count = table.holes.len() + table.duct_holes.len();
+    assert!(!table.duct_holes.is_empty());
+
+    // The hole table of the plate drawing: number, dia, x, y, source.
+    let drawing = tables(&table, &Surface::Plate);
+    let rows = &drawing
+        .iter()
+        .find(|b| b.title == "Drill holes")
+        .unwrap()
+        .rows;
+    let listed: Vec<(String, String, String)> = rows
+        .iter()
+        .map(|r| (r[0].clone(), r[2].clone(), r[3].clone()))
+        .collect();
+    assert_eq!(listed.len(), count);
+
+    let plan = novo_layout::drill_plan::plan("P", "T", &l, &table, &Default::default(), true);
+    let steps: Vec<(String, String, String)> = plan.sheets[0]
+        .groups
+        .iter()
+        .flat_map(|g| &g.steps)
+        .filter(|s| !s.label.starts_with('C'))
+        .map(|s| (s.label.clone(), mm(s.x), mm(s.y)))
+        .collect();
+    assert_eq!(steps.len(), count);
+    for step in &steps {
+        assert!(
+            listed.contains(step),
+            "{step:?} is not on the plate drawing"
+        );
+    }
+
+    let (sheets, _) = novo_layout::template::template_sheets("T", &l, &[]);
+    assert_eq!(sheets[0].holes.len(), count);
 }

@@ -30,6 +30,8 @@ click_text "It drops out and stays out until -S1 is pressed again"
 wait 8
 shot 03-predict-after
 check_layout
+# Next is ignored for a moment after the card changes.
+wait_s 2
 click_text "Next"
 wait 8
 note step 4 standard (tick, then close the window)
@@ -64,12 +66,15 @@ expect "State where -S0 sits"
 shot 06-station-s0-card
 click_device -S0
 wait 6
+# The Standards check card keeps the Inspector folded: open it.
+click_text "Inspector"
+wait 10
 scroll 1130 500 -300 line
 wait 3
 scroll 1130 500 5 line
 wait 3
 shot 06-station-s0-inspector
-click 1190 569
+click 1188 539
 wait 2
 text "operator panel"
 key Enter
@@ -89,7 +94,7 @@ wait 5
 scroll 1130 560 5 line
 wait 5
 shot 07-s1-inspector
-click 1190 596
+click 1190 566
 wait 2
 text "operator panel"
 key Enter
@@ -102,7 +107,7 @@ wait 5
 scroll 1130 560 5 line
 wait 5
 shot 07-s2-inspector
-click 1190 596
+click 1190 566
 wait 2
 text "operator panel"
 key Enter
@@ -119,7 +124,7 @@ wait 5
 scroll 1130 560 5 line
 wait 5
 shot 08-s0-inspector
-click 1190 569
+click 1188 539
 wait 2
 text "IEC 60417-5638"
 key Enter

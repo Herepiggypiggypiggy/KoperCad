@@ -199,7 +199,7 @@ pub(super) fn control(s: &mut Draft, page: &str, x0: f64, n: usize, zone: &str, 
     };
     let w = |s: &mut Draft, a: String, b: String| s.wire(page, &a, &b, 0.75, &[], None);
 
-    let xt = x0 + 96.0; // timer
+    let xt = x0 + 156.0; // timer
     let f = s.supply(page, pot, (xt, 24.0), false);
     let kc = s.sym(page, "iec/contacts/no", (xt, 40.0), s.tag(&format!("K{n}")));
     let tm = s.sym(
@@ -212,7 +212,7 @@ pub(super) fn control(s: &mut Draft, page: &str, x0: f64, n: usize, zone: &str, 
     w(s, format!("{kc}:34"), format!("{tm}:A1"));
     coil_return(s, xt, 64.0, &tm);
 
-    let xs = x0 + 144.0; // star contactor, drops after the delay, locked against delta
+    let xs = x0 + 204.0; // star contactor, drops after the delay, locked against delta
     let f = s.supply(page, pot, (xs, 24.0), false);
     let kc = s.sym(page, "iec/contacts/no", (xs, 40.0), s.tag(&format!("K{n}")));
     let td = s.sym(
@@ -239,7 +239,7 @@ pub(super) fn control(s: &mut Draft, page: &str, x0: f64, n: usize, zone: &str, 
     w(s, format!("{lk}:12"), format!("{cs}:A1"));
     coil_return(s, xs, 112.0, &cs);
 
-    let xd = x0 + 192.0; // delta contactor, pulls in after the delay, locked against star
+    let xd = x0 + 252.0; // delta contactor, pulls in after the delay, locked against star
     let f = s.supply(page, pot, (xd, 24.0), false);
     let kc = s.sym(page, "iec/contacts/no", (xd, 40.0), s.tag(&format!("K{n}")));
     let td = s.sym(
@@ -267,11 +267,22 @@ pub(super) fn control(s: &mut Draft, page: &str, x0: f64, n: usize, zone: &str, 
     coil_return(s, xd, 112.0, &cd);
 }
 
-pub(super) fn devices(s: &mut Draft, n: usize, name: &str) -> Result<(), LineupError> {
+/// The article behind a kind's key: the sized planning article when the key names one, else the
+/// fixed 11 kW planning article.
+fn article_of(key: &str, fixed: &str) -> String {
+    super::sizing::article_id(key).map_or_else(|| fixed.to_owned(), str::to_owned)
+}
+
+pub(super) fn devices(
+    s: &mut Draft,
+    n: usize,
+    name: &str,
+    kind: &super::FeederKind,
+) -> Result<(), LineupError> {
     s.device(
         s.tag(&format!("Q{n}")),
         format!("{name} motor protection"),
-        Part::Article("MPCB-20-25A".into()),
+        Part::Article(article_of(kind.mpcb, "MPCB-20-25A")),
     );
     for (suffix, what) in [
         ("", "mains contactor"),
@@ -281,7 +292,7 @@ pub(super) fn devices(s: &mut Draft, n: usize, name: &str) -> Result<(), LineupE
         s.device(
             s.tag(&format!("K{n}{suffix}")),
             format!("{name} {what}"),
-            Part::Article("CONT-3P-25A-24VDC".into()),
+            Part::Article(article_of(kind.contactor, "CONT-3P-25A-24VDC")),
         );
     }
     s.device(
@@ -292,7 +303,7 @@ pub(super) fn devices(s: &mut Draft, n: usize, name: &str) -> Result<(), LineupE
     s.device(
         format!("{}+FLD-M{n}", s.plant),
         name.to_owned(),
-        Part::Article("MOTOR-11KW-4P-IE3".into()),
+        Part::Article(article_of(kind.motor, "MOTOR-11KW-4P-IE3")),
     );
     for (t, d, key) in [
         (format!("S{n}1"), "stop", "stop"),

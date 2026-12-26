@@ -93,6 +93,9 @@ pub fn build_spec(doc: &mut Document, spec: &Spec) -> Result<Built, BuildError> 
                 tx.delete_page(page)?;
             }
             draw(tx, spec)?;
+            // Channels that show their address get it now that every card has its start.
+            let library = novo_symbols::Library::shared(novo_symbols::Pack::Iec);
+            novo_plc::sync_address_texts(tx, library)?;
             if spec.example.reports {
                 // Feed-through terminals on an earthed net become protective-earth terminals, as the editor does.
                 novo_terminals::mark_earthed(tx)?;
@@ -106,8 +109,14 @@ pub fn build_spec(doc: &mut Document, spec: &Spec) -> Result<Built, BuildError> 
                         _ => {}
                     }
                 }
-                // A crane without plugs still shows the plug overview (it lists none).
-                if !specs.iter().any(|g| g.generator == "plugs") {
+                // A documentation set in a page group of its own (a crane's) shows the plug overview
+                // even without plugs, listing none; a distribution board has no such page to show.
+                let documentation = spec
+                    .example
+                    .pages
+                    .iter()
+                    .any(|p| !p.structure.starts_with(&spec.example.plant));
+                if documentation && !specs.iter().any(|g| g.generator == "plugs") {
                     let next = specs
                         .iter()
                         .filter_map(|g| g.name.parse::<u32>().ok())
@@ -117,6 +126,53 @@ pub fn build_spec(doc: &mut Document, spec: &Spec) -> Result<Built, BuildError> 
                         generator: "plugs".into(),
                         name: next.to_string(),
                         title: "Plug overview".into(),
+                    });
+                }
+                // A generated crane opens with its cover sheets: title, revisions, structure and
+                // project data.
+                if spec.example.split_fanouts {
+                    specs.insert(
+                        0,
+                        novo_reports::GeneratedPageSpec {
+                            generator: novo_core::FRONT_GENERATOR.into(),
+                            name: "00".into(),
+                            title: "Front matter".into(),
+                        },
+                    );
+                }
+                // The spec's own properties are written later, so it is the spec that is asked.
+                if spec.example.split_fanouts
+                    && spec
+                        .example
+                        .properties
+                        .contains_key(novo_reports::DESIGN_REPORT_PROPERTY)
+                {
+                    let next = specs
+                        .iter()
+                        .filter_map(|g| g.name.parse::<u32>().ok())
+                        .max()
+                        .map_or(10, |n| (n / 10 + 1) * 10);
+                    specs.push(novo_reports::GeneratedPageSpec {
+                        generator: novo_reports::DesignReport::ID.into(),
+                        name: next.to_string(),
+                        title: "Design report".into(),
+                    });
+                }
+                if spec.example.split_fanouts
+                    && spec
+                        .example
+                        .properties
+                        .contains_key(novo_reports::CHECKLIST_PROPERTY)
+                {
+                    let next = specs
+                        .iter()
+                        .filter_map(|g| g.name.parse::<u32>().ok())
+                        .max()
+                        .map_or(10, |n| (n / 10 + 1) * 10);
+                    specs.push(novo_reports::GeneratedPageSpec {
+                        generator: novo_reports::Checklist::ID.into(),
+                        name: next.to_string(),
+                        title: "Commissioning checklist".into(),
                     });
                 }
                 novo_reports::add_generated_pages(tx, &specs)?;
@@ -148,10 +204,14 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
     }
     let mut pages = BTreeMap::new();
     for p in &ex.pages {
-        pages.insert(
-            p.name.as_str(),
-            add_page(tx, &p.name, &p.title, &p.structure)?,
-        );
+        let id = add_page(tx, &p.name, &p.title, &p.structure)?;
+        if !p.properties.is_empty() {
+            tx.update::<novo_core::Page>(id, |x| {
+                x.properties
+                    .extend(p.properties.iter().map(|(k, v)| (k.clone(), v.clone())));
+            })?;
+        }
+        pages.insert(p.name.as_str(), id);
     }
     let mut strips = BTreeMap::new();
     for s in &ex.strips {
@@ -179,6 +239,15 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
             &c.station,
             c.slot,
         )?;
+        for (space, start) in [
+            (novo_plc::Space::Input, c.start_input),
+            (novo_plc::Space::Output, c.start_output),
+        ] {
+            if let Some(start) = start {
+                let key = novo_plc::card::start_key(space);
+                tx.set_property(device, key, Some(novo_core::Value::Int(i64::from(start))))?;
+            }
+        }
         cards.insert(&c.tag, device);
     }
     let first = ex
@@ -399,16 +468,32 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                     symbol,
                     at,
                     rotation,
+                    signal,
+                    labelled,
                     ..
-                } => Ref::Symbol(crate::gallery::plc::place_card_channel(
-                    kit.tx,
-                    pages[page.name.as_str()],
-                    cards[card.as_str()],
-                    channel,
-                    symbol,
-                    (at[0], at[1]),
-                    *rotation,
-                )?),
+                } => {
+                    let placed = crate::gallery::plc::place_card_channel(
+                        kit.tx,
+                        pages[page.name.as_str()],
+                        cards[card.as_str()],
+                        channel,
+                        symbol,
+                        (at[0], at[1]),
+                        *rotation,
+                    )?;
+                    if !signal.is_empty() {
+                        if *labelled {
+                            label_channel(kit.tx, pages[page.name.as_str()], placed, signal)?;
+                        } else {
+                            kit.tx.set_property(
+                                placed,
+                                novo_plc::card::SIGNAL,
+                                Some(novo_core::Value::from(signal.as_str())),
+                            )?;
+                        }
+                    }
+                    Ref::Symbol(placed)
+                }
             };
             if !e.id().is_empty() {
                 refs.insert(e.id(), r);
@@ -507,6 +592,18 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
             Ok(part)
         };
     for d in &spec.devices.devices {
+        // A reserved place has no symbol to create it: the device is added here, so it takes room
+        // in the cabinet and shows in the lists.
+        if d.text_props.get("reserved").is_some_and(|v| v == "yes")
+            && kit
+                .tx
+                .project()
+                .devices_by_tag(&crate::gallery::kit::tag(&d.tag))
+                .is_empty()
+        {
+            kit.tx
+                .add_device(crate::gallery::kit::tag(&d.tag), d.description.clone())?;
+        }
         let id = kit.device(&d.tag);
         if !d.description.is_empty() {
             kit.describe(&d.tag, &d.description);
@@ -648,6 +745,7 @@ impl SectionBuilt {
 }
 
 /// The settings one section is derived with.
+#[derive(Clone)]
 struct Section<'a> {
     location: &'a str,
     description: &'a str,
@@ -658,6 +756,8 @@ struct Section<'a> {
     /// An own choice of standard size (by name), and whether a too small one is kept.
     size: Option<&'a str>,
     allow_small: bool,
+    /// Put the section back in the box it was built in once: no refusal for a duct that is over.
+    restore: bool,
     standalone: bool,
 }
 
@@ -672,6 +772,7 @@ fn sections(spec: &Spec) -> Vec<Section<'_>> {
         busbar_a: None,
         size: Some(spec.cabinet.size.as_str()).filter(|n| !n.is_empty()),
         allow_small: spec.cabinet.allow_small,
+        restore: false,
         standalone: false,
     };
     let more = spec.cabinet.sections.iter().map(|s| Section {
@@ -687,6 +788,7 @@ fn sections(spec: &Spec) -> Vec<Section<'_>> {
         busbar_a: s.busbar_a,
         size: None,
         allow_small: false,
+        restore: false,
         standalone: s.standalone,
     });
     std::iter::once(first).chain(more).collect()
@@ -724,8 +826,69 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
             novo_routing::lineup::set_place(tx, *cab, Some(("Cabinet", i as i64)), None)?;
         }
     }
+    deepen_overfull_ducts(tx)?;
     state_supply(tx, spec)?;
     state_extras(tx, spec)?;
+    // While a section was planned the sections after it were not placed yet, and a duct could be
+    // let through up to a small slack over its limit. With every section placed and bolted in their row the limit is exact:
+    // a section whose duct is over it goes into the next larger standard box (wider ducts), as many
+    // steps as it takes. Only sections whose size was not chosen by hand.
+    let mut catalog = EnclosureCatalog::new();
+    catalog.add_starter();
+    let mut by_plate: Vec<_> = catalog.items.iter().collect();
+    by_plate.sort_by(|a, b| {
+        (a.plate_width * a.plate_height).total_cmp(&(b.plate_width * b.plate_height))
+    });
+    for i in 0..all.len() {
+        if all[i].size.is_some() {
+            continue;
+        }
+        for _ in 0..4 {
+            let over = crate::gallery::ducts_overfull(tx.project(), ids[i]);
+            if !over {
+                break;
+            }
+            let Some(now) = by_plate.iter().position(|s| s.name == built[i].enclosure) else {
+                break;
+            };
+            let Some(next) = by_plate[now + 1..].iter().find(|s| {
+                s.plate_width * s.plate_height
+                    > by_plate[now].plate_width * by_plate[now].plate_height
+            }) else {
+                break;
+            };
+            // The entries were placed on the old plate: they are proposed again on the new one.
+            let stale: Vec<String> = tx
+                .project()
+                .get::<novo_core::Structure>(ids[i])
+                .map(|st| {
+                    st.properties
+                        .keys()
+                        .filter(|k| k.starts_with(novo_layout::entries::ENTRY_PREFIX))
+                        .cloned()
+                        .collect()
+                })
+                .unwrap_or_default();
+            for key in stale {
+                tx.set_property(ids[i], &key, None)?;
+            }
+            let previous = built[i].enclosure.clone();
+            let mut again = all[i].clone();
+            again.size = Some(next.name.as_str());
+            match finish_section(tx, spec, &again, ids[i]) {
+                Ok(bigger) => built[i] = bigger,
+                // The next box does not route clean either: the section stays in the box that did
+                // (its duct warning stays), it is not refused after it was built once.
+                Err(_) => {
+                    let mut old = all[i].clone();
+                    old.size = Some(previous.as_str());
+                    old.restore = true;
+                    built[i] = finish_section(tx, spec, &old, ids[i])?;
+                    break;
+                }
+            }
+        }
+    }
     if !spec.example.safety_functions.is_empty() {
         novo_checks::standards::set_info_property(
             tx,
@@ -734,6 +897,24 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
         )?;
     }
     Ok(built)
+}
+
+/// The sections are planned one after the other, with a little slack on the duct fill for the
+/// wires still to come. With the whole line-up in place no duct may be over its limit: one that
+/// is gets the next duct depth that holds its wires (depth costs no plate area).
+fn deepen_overfull_ducts(tx: &mut Tx<'_>) -> ModelResult<()> {
+    const STEP_MM: f64 = 20.0;
+    const DEEPEST_MM: f64 = 100.0;
+    let routed = novo_routing::model::route_project(tx.project());
+    for (_, plan) in routed.plans {
+        for fill in plan.fill.into_iter().filter(|f| f.ratio > 1.0) {
+            tx.update::<novo_core::Rail>(novo_core::RailId::from(fill.duct), |duct| {
+                duct.height =
+                    ((duct.height * fill.ratio / STEP_MM).ceil() * STEP_MM).min(DEEPEST_MM);
+            })?;
+        }
+    }
+    Ok(())
 }
 
 fn finish_section(
@@ -783,10 +964,15 @@ fn finish_section(
     if let Some(amps) = sec.busbar_a {
         add_busbar(tx, cab, amps)?;
     }
-    crate::gallery::plan_cabinet_choice(tx, cab, &request, sec.size)?;
+    // The size the plan took. It is not always the recommendation above: the planner goes up a
+    // size when the smaller box does not wire or cool.
+    let taken = crate::gallery::plan_cabinet_choice(tx, cab, &request, sec.size)?;
     let left_out = unplaced(tx, cab);
     let kept_small = sec.size.is_some() && sec.allow_small && left_out != 0;
-    if !kept_small && (left_out != 0 || !crate::gallery::routes_clean_for(tx.project(), cab)) {
+    if !kept_small
+        && !sec.restore
+        && (left_out != 0 || !crate::gallery::routes_clean_for(tx.project(), cab))
+    {
         return Err(novo_core::ModelError::Refused {
             what: "Enclosure".into(),
             reason: format!(
@@ -795,20 +981,20 @@ fn finish_section(
             ),
         });
     }
-    add_door_passage(tx, cab)?;
     if sec.auto_entries {
         add_entries(tx, cab)?;
+        // A generated section's door is as wide as the box the planner chose, and the door needs
+        // that much room in front to open: the front room follows the box (rounded up to 50 mm)
+        // instead of leaving a door swing warning on a freshly generated section.
+        if let Some(mut e) = load(tx.project(), cab).and_then(|l| l.enclosure)
+            && let Some(swing) = e.swing()
+            && e.front_clearance.is_none_or(|c| c < swing.front)
+        {
+            e.front_clearance = Some((swing.front / 50.0).ceil() * 50.0);
+            novo_layout::model::set_enclosure(tx, cab, &e)?;
+        }
     }
-    let used = load(tx.project(), cab)
-        .and_then(|l| l.enclosure)
-        .and_then(|e| {
-            catalog
-                .items
-                .iter()
-                .find(|s| (s.width, s.height, s.depth) == (e.width, e.height, e.depth))
-                .map(|s| s.name.clone())
-        })
-        .unwrap_or_else(|| size.name.clone());
+    let used = taken.unwrap_or_else(|| size.name.clone());
     let sizes: Vec<_> = catalog.items.iter().collect();
     if let Some(c) = sizes.iter().find(|s| s.name == used) {
         // The entries sit on the plate that was planned, not on the catalog's nominal plate of
@@ -839,11 +1025,56 @@ fn finish_section(
     })
 }
 
+/// Puts a channel's signal name and address beside its box, on the side that has no wire.
+fn label_channel(
+    tx: &mut Tx<'_>,
+    page: novo_core::PageId,
+    channel: novo_core::SymbolId,
+    signal: &str,
+) -> ModelResult<()> {
+    use novo_core::{Point, Rotation, TextAnchor, TextContent, TextPlacement, Value};
+    use novo_plc::card::{ADDRESS_TEXT, SIGNAL};
+    tx.set_property(channel, SIGNAL, Some(Value::from(signal)))?;
+    tx.set_property(channel, ADDRESS_TEXT, Some(Value::from(String::new())))?;
+    // A box whose terminal points up hangs below it, so the words go under the box.
+    let below = tx
+        .project()
+        .symbol(channel)
+        .and_then(|s| s.pins.first())
+        .is_some_and(|p| p.offset.y <= 0.0);
+    let (first, step, anchor) = if below {
+        (12.5, 3.5, TextAnchor::TopCenter)
+    } else {
+        (-2.5, -3.5, TextAnchor::BottomCenter)
+    };
+    for (n, key) in [ADDRESS_TEXT, SIGNAL].into_iter().enumerate() {
+        tx.add_text(
+            page,
+            TextContent::Property { key: key.into() },
+            TextPlacement {
+                offset: Point::new(0.0, first + step * n as f64),
+                rotation: Rotation::R0,
+                anchor,
+            },
+            Some(channel.into()),
+        )?;
+    }
+    Ok(())
+}
+
 /// The wiring opening between the plate and the door, where devices stand on the door (pilot
 /// lamps, buttons): the wires of the door devices run through it, which is the hinge cable
 /// passage of a real cabinet. Round, 40 mm, on the first free place of the plate; its far end is
-/// at the middle of the door devices. Without one the wires to door devices have no way across.
-fn add_door_passage(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
+/// below the middle of the door devices, clear of them. Without one the wires to door devices have no way across.
+///
+/// The opening goes on the free place nearest a duct. With `weigh`, a few places about as near a
+/// duct are tried too and the one with the lowest wiring separation score is taken: the door loom
+/// runs from the opening, so its place decides which wires it lies beside.
+pub(crate) fn add_door_passage(
+    tx: &mut Tx<'_>,
+    cab: novo_core::StructureId,
+    weigh: bool,
+) -> ModelResult<()> {
     const DIA: f64 = 40.0;
     let Some(layout) = load(tx.project(), cab) else {
         return Ok(());
@@ -890,12 +1121,40 @@ fn add_door_passage(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult
             continue;
         }
         let k = at.len() as f64;
-        let (ex, ey) = (
+        let (ex, mut ey) = (
             at.iter().map(|a| a.0).sum::<f64>() / k,
             at.iter().map(|a| a.1).sum::<f64>() / k,
         );
+        // Not over a device on that surface: straight down until the opening is clear of all.
+        while layout.placements.iter().any(|p| {
+            layout.off_plate.get(&p.id) == Some(&surface)
+                && p.footprint().overlaps(&novo_layout::Rect {
+                    x: ex - DIA / 2.0 - 5.0,
+                    y: ey - DIA / 2.0 - 5.0,
+                    w: DIA + 10.0,
+                    h: DIA + 10.0,
+                })
+        }) {
+            ey += 5.0;
+        }
+        // The free place nearest a duct: the wires leave the ducts for the passage, and a
+        // passage in open plate leaves them in free air.
+        let to_duct = |x: f64, y: f64| {
+            layout
+                .ducts
+                .iter()
+                .map(|d| {
+                    let f = d.footprint();
+                    let dx = (f.x - x).max(x - f.right()).max(0.0);
+                    let dy = (f.y - y).max(y - (f.y + f.h)).max(0.0);
+                    dx.hypot(dy)
+                })
+                .fold(f64::INFINITY, f64::min)
+        };
+        let mut best: Option<(f64, f64, f64)> = None;
+        let mut places: Vec<(f64, f64, f64)> = Vec::new();
         let mut y = usable.y + reach;
-        'scan: while y <= usable.y + usable.h - reach {
+        while y <= usable.y + usable.h - reach {
             let mut x = usable.x + reach;
             while x <= usable.right() - reach {
                 let r = novo_layout::Rect {
@@ -904,26 +1163,82 @@ fn add_door_passage(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult
                     w: 2.0 * reach,
                     h: 2.0 * reach,
                 };
-                if free(r) {
-                    tx.set_property(
-                        cab,
-                        novo_layout::openings::key(&format!(
-                            "{surface}-passage{}",
-                            if n == 0 { String::new() } else { n.to_string() }
-                        )),
-                        Some(novo_core::Value::Text(format!(
-                            "plate round {DIA} {x:.0} {y:.0} to {surface} {ex:.0} {ey:.0}"
-                        ))),
-                    )?;
-                    break 'scan;
+                let d = to_duct(x, y);
+                if weigh && free(r) {
+                    places.push((d, x, y));
                 }
-                x += 10.0;
+                if free(r) && best.is_none_or(|(b, ..)| d < b) {
+                    best = Some((d, x, y));
+                }
+                x += 5.0;
             }
-            y += 10.0;
+            y += 5.0;
+        }
+        let Some((nearest, x, y)) = best else {
+            continue;
+        };
+        let key = novo_layout::openings::key(&format!(
+            "{surface}-passage{}",
+            if n == 0 { String::new() } else { n.to_string() }
+        ));
+        let opening = |x: f64, y: f64| {
+            Some(novo_core::Value::Text(format!(
+                "plate round {DIA} {x:.0} {y:.0} to {surface} {ex:.0} {ey:.0}"
+            )))
+        };
+        let mut chosen = (x, y);
+        places.retain(|p| p.0 <= nearest + PASSAGE_SLACK_MM);
+        if places.len() > 1 {
+            let score = |tx: &mut Tx<'_>, at: (f64, f64)| -> ModelResult<(u32, u32)> {
+                tx.set_property(cab, key.clone(), opening(at.0, at.1))?;
+                let report = novo_emc::project::analyse_project(tx.project());
+                Ok((
+                    report.runs.iter().map(|r| r.points).sum(),
+                    report.runs.iter().map(|r| r.points).max().unwrap_or(0),
+                ))
+            };
+            let mut low = score(tx, chosen)?;
+            for i in 0..PASSAGE_TRIES {
+                let p = places[i * (places.len() - 1) / (PASSAGE_TRIES - 1)];
+                let s = score(tx, (p.1, p.2))?;
+                if s < low {
+                    (low, chosen) = (s, (p.1, p.2));
+                }
+            }
+        }
+        tx.set_property(cab, key, opening(chosen.0, chosen.1))?;
+    }
+    if weigh {
+        split_hinge_loops(tx, cab)?;
+    }
+    Ok(())
+}
+
+/// Takes the EMC check's offer of a second hinge loop until it has none left: a shipped example
+/// does not cross classes that need separation in one loom. A door with no room for another loop
+/// keeps the warning.
+fn split_hinge_loops(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
+    for _ in 0..HINGE_LOOPS_MAX {
+        let offer = novo_emc::project::analyse_project(tx.project())
+            .findings
+            .iter()
+            .flat_map(|f| f.fixes.iter())
+            .find(|f| matches!(f, novo_emc::Fix::AddHingeLoop { plate, .. } if *plate == cab.raw()))
+            .cloned();
+        let Some(fix) = offer else { break };
+        if novo_emc::project::apply(tx, &fix).is_err() {
+            break;
         }
     }
     Ok(())
 }
+
+/// How much farther from a duct than the nearest free place a weighed door opening may sit, mm.
+const PASSAGE_SLACK_MM: f64 = 30.0;
+/// How many places spread over the plate are weighed for a door opening.
+const PASSAGE_TRIES: usize = 8;
+/// More hinge loops than this on one door are not tried.
+const HINGE_LOOPS_MAX: usize = 4;
 
 /// The section's main busbar: copper, three bars of 30 x 10 mm, rated `amps`, on the first free
 /// place of the plate (the place the Cabinet workspace's Add busbar picks). Sections that all carry

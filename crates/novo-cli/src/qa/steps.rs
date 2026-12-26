@@ -338,13 +338,18 @@ impl Ctx<'_> {
         let tick = self.srv.send(json!({"cmd": "card_tick"}))?;
         if let Some((x, y)) = card_next_to_press(&tick, presses_next(before)) {
             self.srv.tool("click", &json!({"x": x, "y": y}))?;
-            self.srv.tool("wait", &json!({"frames": 4}))?;
-            // Back to where it was, as a hand does: keys such as Escape go to whatever the
-            // pointer is over.
-            if let (Some(x), Some(y)) = (tick["from_x"].as_f64(), tick["from_y"].as_f64()) {
-                self.srv.tool("move", &json!({"x": x, "y": y}))?;
-                self.srv.tool("wait", &json!({"frames": 2}))?;
-            }
+            self.pointer_back(&tick)?;
+        }
+        Ok(())
+    }
+
+    /// Puts the pointer back where `tick` saw it, as a hand does after a click on the card:
+    /// keys such as Escape go to whatever the pointer is over.
+    fn pointer_back(&mut self, tick: &Value) -> Result<(), String> {
+        self.srv.tool("wait", &json!({"frames": 4}))?;
+        if let (Some(x), Some(y)) = (tick["from_x"].as_f64(), tick["from_y"].as_f64()) {
+            self.srv.tool("move", &json!({"x": x, "y": y}))?;
+            self.srv.tool("wait", &json!({"frames": 2}))?;
         }
         Ok(())
     }
@@ -913,9 +918,8 @@ impl Ctx<'_> {
             }
             "install_addon" => {
                 // `install_addon FILE`: Ctrl+K > Add-ons > Install from file..., trusting the file
-                // and installing it, then the manager is closed (its close button sits at a fixed
-                // place per window size). The setup step of scenarios whose project comes from an
-                // add-on, such as the crane kit's examples.
+                // and installing it, then the manager is closed with Escape. The setup step of
+                // scenarios whose project comes from an add-on, such as the crane kit's examples.
                 let file = self.resolve(need(1, "a .kcaddon file")?)?;
                 let w = |s: &[&str]| s.iter().map(|x| (*x).to_owned()).collect::<Vec<_>>();
                 self.step(&w(&["key", "ctrl+k"]))?;
@@ -931,14 +935,9 @@ impl Ctx<'_> {
                 self.step(&w(&["wait", "4"]))?;
                 self.step(&w(&["click_text", "Install", "Button"]))?;
                 self.step(&w(&["wait", "12"]))?;
+                // Escape closes the manager. No click after it: at the window's old close
+                // button that click landed on the Commissioning tab.
                 self.step(&w(&["key", "Escape"]))?;
-                self.step(&w(&["wait", "4"]))?;
-                let x = if self.size.starts_with("1920") {
-                    "1338"
-                } else {
-                    "966"
-                };
-                self.step(&w(&["click", x, "50"]))?;
                 self.step(&w(&["wait", "4"]))
             }
             "import_table" => {
@@ -1229,7 +1228,19 @@ impl Ctx<'_> {
                 if right {
                     args["button"] = json!("right");
                 }
-                self.srv.tool("click", &args).map(|_| ())
+                // The lesson card's Next is pressed in passing: the next step's keys go to
+                // whatever the pointer is over, so it goes back where it was, as for
+                // `@auto_next`.
+                let from = if words.get(1).is_some_and(|w| w == "Next") {
+                    Some(self.srv.send(json!({"cmd": "card_tick"}))?)
+                } else {
+                    None
+                };
+                self.srv.tool("click", &args)?;
+                match from {
+                    Some(at) => self.pointer_back(&at),
+                    None => Ok(()),
+                }
             }
             // `move_text "Label" [Role] [#n]` puts the pointer on the widget with that label and
             // leaves it there (a hover, for a tag or tooltip that a shot should catch).
@@ -1881,10 +1892,21 @@ pub(crate) fn app_home_path(rest: &str) -> Result<PathBuf, String> {
     if !plain {
         return Err(format!("`~/{rest}` leaves the app's home folder"));
     }
-    Ok(std::env::temp_dir()
+    let home = std::env::temp_dir()
         .join(format!("kopercad-test-user-{}", std::process::id()))
-        .join("home")
-        .join(rest))
+        .join("home");
+    Ok(in_home(&home, rest, cfg!(windows)))
+}
+
+/// Where the app under test keeps `rest` of the home folder. On Windows the
+/// app's Documents is the test profile's (`profile/documents`): Windows does
+/// not take Documents from the variables that move the home folder elsewhere.
+fn in_home(home: &Path, rest: &str, windows: bool) -> PathBuf {
+    let rest = Path::new(rest);
+    match rest.strip_prefix("Documents") {
+        Ok(below) if windows => home.join("profile").join("documents").join(below),
+        _ => home.join(rest),
+    }
 }
 
 /// The files a path names: the file itself, or every file matching it when a
@@ -1967,5 +1989,24 @@ mod card_next_tests {
         assert_eq!(card_next_to_press(&tick(600), true), None);
         assert_eq!(card_next_to_press(&tick(2100), true), Some((10.0, 20.0)));
         assert_eq!(card_next_to_press(&Value::Null, false), None);
+    }
+}
+
+#[cfg(test)]
+mod home_tests {
+    use super::*;
+
+    /// Scenarios 10, 11, 56, 26271 and 26272 looked for exports in a folder the
+    /// app on Windows does not write to.
+    #[test]
+    fn documents_is_the_profiles_on_windows() {
+        let home = Path::new("home");
+        let pdf = "Documents/KoperCAD/a.pdf";
+        assert_eq!(
+            in_home(home, pdf, true),
+            home.join("profile/documents/KoperCAD/a.pdf")
+        );
+        assert_eq!(in_home(home, pdf, false), home.join(pdf));
+        assert_eq!(in_home(home, "AppData/x", true), home.join("AppData/x"));
     }
 }

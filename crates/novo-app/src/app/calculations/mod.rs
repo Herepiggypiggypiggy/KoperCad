@@ -131,6 +131,20 @@ fn row_numbers(row: &Row) -> String {
     }
 }
 
+/// Questions about a circuit that have no answer, in one that fails none.
+fn open_checks(entry: &CircuitEntry) -> usize {
+    match &entry.report {
+        Some(r) if !r.has_failure() => {
+            r.rows
+                .iter()
+                .filter(|x| x.status == Status::Unknown)
+                .count()
+                + entry.unchecked.len()
+        }
+        _ => 0,
+    }
+}
+
 /// `3 circuits, 0 failing, 1 needs inputs`: a circuit that cannot be
 /// calculated yet is not "passing", and Issues may still flag it.
 fn circuits_line(sheet: &CalcSheet) -> String {
@@ -143,6 +157,11 @@ fn circuits_line(sheet: &CalcSheet) -> String {
         0 => {}
         1 => text.push_str(", 1 needs inputs"),
         n => text.push_str(&format!(", {n} need inputs")),
+    }
+    // Nothing failed, but not every question could be answered (B7-31).
+    let unknown = sheet.circuits.iter().filter(|c| open_checks(c) > 0).count();
+    if unknown > 0 {
+        text.push_str(&format!(", {unknown} not fully checked"));
     }
     text
 }
@@ -169,6 +188,8 @@ fn circuit_summary(entry: &CircuitEntry) -> String {
                 .count();
             let state = if fails > 0 {
                 format!("{fails} failing")
+            } else if !entry.unchecked.is_empty() {
+                format!("{} wires not checked", entry.unchecked.len())
             } else if unknown > 0 {
                 format!("{unknown} unknown")
             } else {
@@ -416,6 +437,7 @@ impl NovoApp {
     /// Opens the Electrical inputs window if it is not already open.
     pub(super) fn toggle_electrical_open(&mut self) {
         if self.wb.engineering.electrical.is_none() {
+            self.learn_command("check.electrical_inputs");
             self.toggle_electrical();
         }
     }
@@ -519,8 +541,9 @@ fn circuits(
         ui.checkbox(only_issues, "Only circuits with a problem or missing input");
     });
     for entry in &sheet.circuits {
-        let issue =
-            entry.report.as_ref().is_none_or(|r| !r.all_pass()) || !entry.missing.is_empty();
+        let issue = entry.report.as_ref().is_none_or(|r| !r.all_pass())
+            || !entry.missing.is_empty()
+            || !entry.unchecked.is_empty();
         if *only_issues && !issue {
             continue;
         }
@@ -543,27 +566,29 @@ fn circuit_body(ui: &mut egui::Ui, entry: &CircuitEntry, go: &mut Option<Vec<Any
         *go = Some(calc_view::marks(entry));
     }
     if let Some(report) = &entry.report {
-        egui::Grid::new(("calc_rows", entry.device))
-            .num_columns(4)
-            .striped(true)
-            .show(ui, |ui| {
-                for row in &report.rows {
-                    let (label, color) = status_label(row.status);
-                    ui.colored_label(color, label);
-                    ui.horizontal(|ui| {
-                        ui.label(row.title);
-                        if let Some(model) = row_model(row) {
-                            badge(ui, model);
-                        }
-                    });
-                    ui.label(row_numbers(row));
-                    ui.weak(calc_view::clause(row.title));
-                    ui.end_row();
-                    ui.label("");
-                    ui.add(egui::Label::new(&row.text).wrap());
-                    ui.end_row();
+        // Not a grid: a grid wraps each explanation at the width of its
+        // column, a narrow strip in a wide window (build 8 walk).
+        for (at, row) in report.rows.iter().enumerate() {
+            ui.add_space(3.0);
+            ui.horizontal_wrapped(|ui| {
+                let (label, color) = status_label(row.status);
+                ui.colored_label(color, label);
+                ui.label(row.title);
+                if let Some(model) = row_model(row) {
+                    badge(ui, model);
                 }
+                // An empty label in a wrapped row sends the clause back to
+                // the left edge, on top of the status word.
+                let numbers = row_numbers(row);
+                if !numbers.is_empty() {
+                    ui.label(numbers);
+                }
+                ui.weak(calc_view::clause(row.title));
             });
+            ui.indent(("calc_row_text", entry.device, at), |ui| {
+                ui.add(egui::Label::new(&row.text).wrap());
+            });
+        }
         if let Some(iz) = report.iz_a {
             ui.horizontal(|ui| {
                 ui.label(format!("Cable rating Iz: {} A", amount(iz)));
@@ -593,7 +618,7 @@ fn circuit_body(ui: &mut egui::Ui, entry: &CircuitEntry, go: &mut Option<Vec<Any
         }
         match (entry.smallest_section_mm2, entry.section_mm2) {
             (Some(Some(s)), Some(now)) => {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.colored_label(
                         crate::theme::ui_palette().warning,
                         format!(
@@ -606,7 +631,8 @@ fn circuit_body(ui: &mut egui::Ui, entry: &CircuitEntry, go: &mut Option<Vec<Any
                 });
             }
             (Some(None), _) => {
-                ui.colored_label(
+                crate::app::dialog_ui::wrapped_line(
+                    ui,
                     crate::theme::ui_palette().error,
                     "No listed section passes: change the device, the length or the installation.",
                 );
@@ -628,6 +654,9 @@ fn circuit_body(ui: &mut egui::Ui, entry: &CircuitEntry, go: &mut Option<Vec<Any
                     }
                 });
         }
+    }
+    for w in &entry.unchecked {
+        ui.label(format!("Not checked: {w}"));
     }
     if entry.report.is_none() {
         ui.weak("Not calculated yet");
@@ -1013,11 +1042,54 @@ mod tests {
             wire: None,
             wire_label: String::new(),
             judged_wires: 0,
+            unchecked: Vec::new(),
             missing: missing.iter().map(|m| (*m).to_owned()).collect(),
             report: None,
             smallest_section_mm2: None,
             section_mm2: None,
         }
+    }
+
+    #[test]
+    fn the_header_counts_circuits_with_checks_that_have_no_answer() {
+        let mut checked = entry(&[]);
+        let row = Row {
+            rule: Rule::CableRating,
+            title: "Overload",
+            status: Status::Unknown,
+            value: None,
+            limit: None,
+            unit: "A",
+            text: String::new(),
+        };
+        checked.report = Some(novo_checks::calc::circuit::CircuitReport {
+            name: String::new(),
+            rows: vec![row],
+            at_device: None,
+            at_load: None,
+            assumptions: Vec::new(),
+            tables: String::new(),
+            iz_a: None,
+        });
+        let mut sheet = sheet_of(vec![checked, entry(&["length_m"])]);
+        assert_eq!(
+            circuits_line(&sheet),
+            "2 circuits, 0 failing, 1 needs inputs, 1 not fully checked"
+        );
+        sheet.circuits.clear();
+        assert_eq!(circuits_line(&sheet), "0 circuits, 0 failing");
+    }
+
+    fn sheet_of(circuits: Vec<CircuitEntry>) -> CalcSheet {
+        let project = novo_core::Project::default();
+        let mut sheet = calc_view::calc_sheet(
+            &project,
+            &project.netlist(),
+            StarterChoice::default(),
+            &TableSet::builtin(),
+        );
+        sheet.circuits = circuits;
+        sheet
     }
 
     #[test]

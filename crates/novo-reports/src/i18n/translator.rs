@@ -163,14 +163,18 @@ impl Translator {
 const MEASURES: &[&str] = &["d", "h", "length", "m", "offset", "w", "delay", "limit"];
 
 /// Whether `value` can fill the placeholder `name`: never empty, a `mark`
-/// is one word, a measure is a number. A text that only looks like the
-/// pattern (a part description ending in ` DIN rail`) does not match.
+/// is one word or a rail, duct or busbar name ("Rail 2"), a measure is a
+/// number. A text that only looks like the pattern (a part description
+/// ending in ` DIN rail`) does not match.
 fn capture_ok(name: &str, value: &str) -> bool {
     if value.is_empty() {
         return false;
     }
     if name == "mark" {
-        return !value.contains(char::is_whitespace);
+        let piece = value.split_once(' ').is_some_and(|(kind, n)| {
+            matches!(kind, "Rail" | "Duct" | "Busbar") && n.parse::<u32>().is_ok()
+        });
+        return piece || !value.contains(char::is_whitespace);
     }
     if MEASURES.contains(&name) {
         let digits = value.strip_prefix('-').unwrap_or(value);

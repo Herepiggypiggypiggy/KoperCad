@@ -46,14 +46,20 @@ pub struct Facts {
     pub wiring_mode: String,
     /// Whether the live view is on.
     pub live: bool,
+    /// Ids of the view layers on screen (see [`Check::Showing`]).
+    pub showing: BTreeSet<String>,
     /// Tags of the devices whose coil is energized in the live view.
     pub live_coils: BTreeSet<String>,
+    /// Tags of the devices whose program (cog) runs in the live view.
+    pub live_cogs: BTreeSet<String>,
     /// Pin designations (`-K1:A1`) that carry voltage in the live view.
     pub live_pins: BTreeSet<String>,
     /// Tags of the devices with a pole closed in the live view.
     pub live_closed: BTreeSet<String>,
     /// The learner has answered the open step's prediction question.
     pub predicted: bool,
+    /// That answer is the right one.
+    pub predicted_right: bool,
     /// The names (device tags, pins, wire numbers, supplies) the faults in the live circuit
     /// sit on (`FaultSpec::names`).
     pub faults: BTreeSet<String>,
@@ -129,7 +135,13 @@ pub enum Check {
     ZoomAtLeast(f64),
     WiringMode(String),
     Live(bool),
+    /// This view layer is on screen now (`cabinet.emc`). For a step that asks to switch a layer on:
+    /// unlike `clicked`, a click that switches it off does not tick it.
+    Showing(String),
     CoilOn(String),
+    /// The device with this tag runs its program (cog) in the live view. A program that came with
+    /// the project runs once the person has allowed it, also when that was in an earlier session.
+    CogRuns(String),
     /// A fault sits on this device, pin, wire number or supply; `"*"` is any fault.
     Fault(String),
     /// Exactly this many faults still sit in the live circuit (`0`: all repaired).
@@ -139,6 +151,9 @@ pub enum Check {
     Tripped(String),
     /// The open step's prediction question has an answer (`predict`).
     Predicted(bool),
+    /// The open step's prediction question is answered with its right option. For a question
+    /// that finds a fault: a wrong name must not let the learner go on to repair it.
+    PredictedRight(bool),
     /// The cabinet's stored enclosure has this inside depth in mm. For a step
     /// whose button is greyed out once its work is done (Apply): the state
     /// ticks the step when the click can no longer happen.
@@ -466,7 +481,9 @@ impl Check {
             Check::Variant(name) => variant_saved(cx.project, name),
             Check::OptionDefined(name) => option_defined(cx.project, name),
             Check::Live(on) => cx.facts.live == *on,
+            Check::Showing(id) => cx.facts.showing.contains(id),
             Check::Predicted(want) => cx.facts.predicted == *want,
+            Check::PredictedRight(want) => cx.facts.predicted_right == *want,
             Check::EnclosureDepth(mm) => cx
                 .facts
                 .enclosure_depth
@@ -474,6 +491,11 @@ impl Check {
             Check::CoilOn(tag) => cx
                 .facts
                 .live_coils
+                .iter()
+                .any(|have| tag_matches_text(have, tag)),
+            Check::CogRuns(tag) => cx
+                .facts
+                .live_cogs
                 .iter()
                 .any(|have| tag_matches_text(have, tag)),
             Check::Fault(name) => {
@@ -497,11 +519,13 @@ impl Check {
                         .any(|have| have == tag || tag_matches_text(have, tag))
                 }
             }
-            Check::PoleClosed(tag) => cx
-                .facts
-                .live_closed
-                .iter()
-                .any(|have| tag_matches_text(have, tag)),
+            Check::PoleClosed(tag) => cx.facts.live_closed.iter().any(|have| {
+                if tag.contains(':') {
+                    same_pin(have, tag)
+                } else {
+                    tag_matches_text(have, tag)
+                }
+            }),
             Check::PotentialKind(p) => potential_kind_holds(cx, p),
             Check::Lit(pin) => cx.facts.live_pins.iter().any(|have| same_pin(have, pin)),
             Check::Potential(p) => potential_holds(cx, p),
@@ -558,6 +582,24 @@ impl Check {
         }
     }
 
+    /// True when selecting a device is part of what ticks the step.
+    pub fn asks_to_select(&self) -> bool {
+        match self {
+            Check::Selected(_) => true,
+            Check::All(v) | Check::Any(v) => v.iter().any(Check::asks_to_select),
+            _ => false,
+        }
+    }
+
+    /// The coils this check waits to see pulled in (not the ones it wants dropped).
+    pub fn coils_wanted_on<'a>(&'a self, out: &mut Vec<&'a str>) {
+        match self {
+            Check::CoilOn(tag) => out.push(tag),
+            Check::All(v) | Check::Any(v) => v.iter().for_each(|c| c.coils_wanted_on(out)),
+            _ => {}
+        }
+    }
+
     /// Whether the check holds because something is absent (it has a `not`).
     pub fn has_negation(&self) -> bool {
         match self {
@@ -575,7 +617,8 @@ impl Check {
             | Check::Clicked(_)
             | Check::Opened(_)
             | Check::Signal(_)
-            | Check::Predicted(_) => true,
+            | Check::Predicted(_)
+            | Check::PredictedRight(_) => true,
             Check::All(v) | Check::Any(v) => v.iter().any(Check::reads_events),
             Check::Not(c) => c.reads_events(),
             _ => false,
@@ -957,6 +1000,7 @@ pub fn wire_field_text(wire: &novo_core::Wire, name: &str) -> Option<String> {
         "method" => property("installation_method"),
         "insulation" => property("insulation"),
         "grouped" => property("grouped_circuits"),
+        "emc_class" => property("emc.class"),
         _ => None,
     }
 }
@@ -1547,6 +1591,7 @@ mod tests {
             wiring_mode: "lines".into(),
             live: true,
             live_coils: ["=A1+CAB-K1".to_owned()].into(),
+            live_cogs: ["=A1+CAB-A1".to_owned()].into(),
             live_pins: ["=A1+CAB-K1:A1".to_owned()].into(),
             ..Facts::default()
         };
@@ -1577,6 +1622,8 @@ mod tests {
         assert!(yes("{ live = true }", &[]));
         assert!(yes("{ coil_on = \"-K1\" }", &[]));
         assert!(!yes("{ coil_on = \"-K2\" }", &[]));
+        assert!(yes("{ cog_runs = \"-A1\" }", &[]));
+        assert!(!yes("{ cog_runs = \"-A2\" }", &[]));
         assert!(yes("{ lit = \"-K1:A1\" }", &[]));
         assert!(!yes("{ lit = \"-K1:A2\" }", &[]));
         assert!(yes("{ lit = \"-K1\" }", &[]), "a bare tag means any pin");
@@ -1593,6 +1640,14 @@ mod tests {
         assert!(yes("{ not = { command = \"x\" } }", &[]));
         assert!(check("{ signal = \"s\" }").reads_events());
         assert!(!check("{ live = true }").reads_events());
+        let shown = Facts {
+            showing: ["cabinet.emc".to_owned()].into(),
+            ..Facts::default()
+        };
+        let layer = check("{ showing = \"cabinet.emc\" }");
+        assert!(holds(&layer, &doc, &shown, &[]));
+        assert!(!yes("{ showing = \"cabinet.emc\" }", &[]));
+        assert!(!layer.reads_events());
     }
 
     #[test]
@@ -1728,6 +1783,11 @@ mod tests {
         let yes = |text: &str, facts: &Facts| holds(&check(text), &doc, facts, &[]);
         assert!(yes("{ pole_closed = \"-K1\" }", &facts));
         assert!(!yes("{ pole_closed = \"-F1\" }", &facts));
+        // One pole of a button by its pin: the other pole being closed does not count.
+        facts.live_closed.insert("=A1+CAB-S2".into());
+        facts.live_closed.insert("=A1+CAB-S2:11".into());
+        assert!(yes("{ pole_closed = \"-S2:11\" }", &facts));
+        assert!(!yes("{ pole_closed = \"-S2:13\" }", &facts));
         // Feed symbols plus pins that define a potential.
         let feeds: usize = doc
             .project()
@@ -1941,5 +2001,14 @@ mod tests {
         assert!(!holds(&marked, &doc, &facts, &[]));
         facts.log_marked.insert("faults/r2".into());
         assert!(holds(&marked, &doc, &facts, &[]));
+    }
+
+    #[test]
+    fn a_step_that_takes_either_of_two_devices_asks_to_select() {
+        let one = |t: &str| Check::Selected(t.to_owned());
+        assert!(one("-S1").asks_to_select());
+        assert!(Check::Any(vec![one("-S1"), one("-S0")]).asks_to_select());
+        assert!(!Check::Not(Box::new(one("-S1"))).asks_to_select());
+        assert!(!Check::SelectedCount(1).asks_to_select());
     }
 }

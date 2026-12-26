@@ -137,10 +137,10 @@ id = "inject-weld"
 title = "Put the welded power contact in"
 title_nl = "Zet de vastgelaste vermogenspool erin"
 text = """
-**Goal:** weld the power contact of the contactor while the motor runs. In the injector choose Contact welded closed, pick the device **-K1** and press Inject defect. Then press and hold stop (**-S0**) for a moment: the coil falls out but the motor does not stop.
+**Goal:** weld the power contact of the contactor while the motor runs. In the injector choose Contact welded closed, pick the device **-K1** and press Inject defect. Then press and hold stop (**-S0**) for a moment: the coil falls out but the motor does not stop. Let go and the coil pulls in again, because the defect welds the seal-in contact 13-14 too.
 """
 text_nl = """
-**Doel:** last het vermogenscontact van de contactor vast terwijl de motor draait. Kies in de injector Contact welded closed, kies het apparaat **-K1** en druk op Inject defect. Houd dan stop (**-S0**) even ingedrukt: de spoel valt af maar de motor stopt niet.
+**Doel:** last het vermogenscontact van de contactor vast terwijl de motor draait. Kies in de injector Contact welded closed, kies het apparaat **-K1** en druk op Inject defect. Houd dan stop (**-S0**) even ingedrukt: de spoel valt af maar de motor stopt niet. Laat los en de spoel trekt weer aan, omdat het defect ook het overnamecontact 13-14 vastlast.
 """
 how = [
   "Choose the kind Contact welded closed and the device **-K1**, then press Inject defect.",
@@ -378,18 +378,18 @@ id = "run"
 title = "Run the whole set"
 title_nl = "Speel de hele set af"
 text = """
-**Goal:** run all three walk-throughs one after the other with **▶ Run** and read each report: the moment the plant starts to differ from a healthy one, and the defect that started it. This step does not tick by itself: press Next when you have read the reports.
+**Goal:** run all three walk-throughs one after the other with **▶ Run** and read each report: the moment the plant starts to differ from a healthy one, and the defect that started it. The step ticks when all of them have been run.
 """
 text_nl = """
-**Doel:** speel alle drie de doorlopen na elkaar af met **▶ Run** en lees elk rapport: het moment waarop de installatie gaat verschillen van een gezonde en het defect dat dat begon. Deze stap vinkt niet vanzelf af: druk op Volgende als je de rapporten gelezen hebt.
+**Doel:** speel alle drie de doorlopen na elkaar af met **▶ Run** en lees elk rapport: het moment waarop de installatie gaat verschillen van een gezonde en het defect dat dat begon. De stap vinkt af als ze allemaal afgespeeld zijn.
 """
 how = [
   "Press **▶ Run** next to Recording 1, read the report, then do the same for 2 and 3.",
-  "The report appears below the row of buttons: scroll the Defects card down to read it. 'no checks yet' only means the recording holds no pass or fail checks; the steps below it are still the replay.",
+  "The report appears below the row of buttons: the card scrolls to it. 'replayed, nothing to pass or fail' only means the recording holds no pass or fail checks; the steps below it are still the replay.",
 ]
 how_nl = [
   "Druk op **▶ Run** naast Recording 1, lees het rapport en doe hetzelfde voor 2 en 3.",
-  "Het rapport verschijnt onder de rij knoppen: scrol de Defects-kaart omlaag om het te lezen. 'no checks yet' betekent alleen dat de opname geen controles heeft die slagen of falen; de stappen eronder zijn gewoon de herhaling.",
+  "Het rapport verschijnt onder de rij knoppen: de kaart scrolt ernaartoe. 'replayed, nothing to pass or fail' betekent alleen dat de opname geen controles heeft die slagen of falen; de stappen eronder zijn gewoon de herhaling.",
 ]
 hints = [
   "Each Run button sits at the start of the row of its walk-through.",
@@ -397,7 +397,8 @@ hints = [
 hints_nl = [
   "Elke knop Run staat vooraan in de rij van zijn doorloop.",
 ]
-manual = "Run has no anchor and no check reads the report, so you press it and read the report on the card"
+expect = { signal = "walkthroughs_all_run" }
+manual = "Only recordings the learner made can be run, so the replay skips this step; it ticks when each has been run."
 
 [[step]]
 id = "rule"

@@ -19,8 +19,6 @@ click_text "Next"
 wait 25
 click_text "Next"
 wait 25
-click_text "Next"
-wait 25
 expect "Repair the first fault"
 key Escape
 wait 6

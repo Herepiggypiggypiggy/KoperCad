@@ -14,6 +14,7 @@ shot 01-intro-card
 wait 12
 shot 01-intro-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 2 open
@@ -62,6 +63,7 @@ shot 04-read-card
 wait 12
 shot 04-read-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 5 empty
@@ -72,6 +74,7 @@ wait 8
 wait 12
 shot 05-empty-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 6 where
@@ -82,6 +85,7 @@ wait 8
 wait 12
 shot 06-where-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 7 done
@@ -90,6 +94,7 @@ shot 07-done-card
 wait 12
 shot 07-done-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished
