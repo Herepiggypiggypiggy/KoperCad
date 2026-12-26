@@ -679,8 +679,8 @@ impl LiveView {
     }
 
     /// What a lesson step can read off the live view: the devices whose coil
-    /// is energized, the pins that carry a potential and the devices with a
-    /// pole closed, all by tag and designation.
+    /// is energized, the pins that carry a potential, and the devices with a
+    /// pole closed (with the pins of each closed pole), all by tag and designation.
     pub(super) fn learn_facts(
         &mut self,
         project: &Project,
@@ -697,11 +697,21 @@ impl LiveView {
             .iter()
             .filter_map(|s| tag_of(*s))
             .collect();
-        let closed = project
-            .symbols()
-            .filter(|s| (0..s.pass_through.len()).any(|g| solved.settled.poles.is_closed(s.id, g)))
-            .filter_map(|s| tag_of(s.id))
-            .collect();
+        // The device's tag for any closed pole, and each closed pole's pins (`-S2:13`), so a
+        // lesson can name one pole of a button that also has a break contact.
+        let mut closed = BTreeSet::new();
+        for symbol in project.symbols() {
+            for (group, pins) in symbol.pass_through.iter().enumerate() {
+                if !solved.settled.poles.is_closed(symbol.id, group) {
+                    continue;
+                }
+                closed.extend(tag_of(symbol.id));
+                closed.extend(
+                    pins.iter()
+                        .filter_map(|p| project.pin_designation(PinRef::new(symbol.id, *p))),
+                );
+            }
+        }
         let mut pins = BTreeSet::new();
         for symbol in project.symbols() {
             for index in 0..symbol.pins.len() {
@@ -1052,11 +1062,14 @@ pub(super) fn together(project: &Project, symbol: SymbolId) -> Vec<SymbolId> {
     members
 }
 
-/// A pushbutton or foot switch: it springs back when let go.
+/// A pushbutton or foot switch: it springs back when let go. Its second contact block drawn
+/// elsewhere as a plain contact is the same button and springs back too.
 pub(super) fn is_momentary(project: &Project, symbol: SymbolId) -> bool {
-    project
-        .symbol(symbol)
-        .is_some_and(|s| novo_sim::explain::is_pushbutton_key(&s.symbol.0))
+    together(project, symbol).into_iter().any(|member| {
+        project
+            .symbol(member)
+            .is_some_and(|s| novo_sim::explain::is_pushbutton_key(&s.symbol.0))
+    })
 }
 
 /// A fuse is not a switch: a click on its dot only picks it, a double-click pulls it or puts it
