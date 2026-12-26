@@ -119,3 +119,45 @@ fn no_two_wires_overlap_in_the_examples() {
     }
     assert!(bad.is_empty(), "wires overlap:\n{}", bad.join("\n"));
 }
+
+/// A motor protector or overload relay cannot be set above the top of its own setting range, so
+/// no shipped example may carry a rating (stated or estimated) above `setting_max_a`. An estimate
+/// that lands outside the range of the part is the quiet kind of error: the checks skip it.
+#[test]
+fn no_example_device_is_rated_outside_its_setting_range() {
+    let number = |props: &std::collections::BTreeMap<String, novo_core::Value>, key: &str| {
+        props.get(key).and_then(|v| match v {
+            novo_core::Value::Float(f) => Some(*f),
+            novo_core::Value::Int(i) => Some(*i as f64),
+            _ => None,
+        })
+    };
+    let mut bad = Vec::new();
+    for (id, doc) in built() {
+        let p = doc.project();
+        for d in p.devices() {
+            let from = |key: &str| {
+                number(&d.properties, key).or_else(|| {
+                    d.parts
+                        .iter()
+                        .filter_map(|x| p.part(*x))
+                        .find_map(|x| number(&x.properties, key))
+                })
+            };
+            let (Some(rated), Some(top)) = (from("rated_current_a"), from("setting_max_a")) else {
+                continue;
+            };
+            if rated > top + 1e-9 {
+                bad.push(format!(
+                    "{id}: {} is rated {rated} A but its part sets up to {top} A only",
+                    d.tag
+                ));
+            }
+        }
+    }
+    assert!(
+        bad.is_empty(),
+        "rated outside the range:\n{}",
+        bad.join("\n")
+    );
+}
