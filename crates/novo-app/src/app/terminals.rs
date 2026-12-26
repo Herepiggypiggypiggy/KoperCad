@@ -288,7 +288,8 @@ pub(super) fn strip_table(
     let mut go = None;
     ui.horizontal(|ui| {
         ui.strong(&view.tag);
-        ui.weak(format!("{} terminals", view.rows.len()));
+        let n = view.rows.len();
+        ui.weak(format!("{n} terminal{}", if n == 1 { "" } else { "s" }));
     });
     egui::ScrollArea::both().auto_shrink(false).show(ui, |ui| {
         egui::Grid::new("strip")
