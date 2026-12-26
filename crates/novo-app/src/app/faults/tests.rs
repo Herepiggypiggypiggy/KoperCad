@@ -233,3 +233,119 @@ fn a_table_that_cannot_be_read_flags_controller_table_read_and_a_read_one_clears
         "an unreadable xml may still fail"
     );
 }
+
+/// The symbol of the device whose tag ends in `-name` and whose library key contains `key`.
+fn part(d: &Drive, name: &str, key: &str) -> (SymbolId, String) {
+    let project = d.app.backend.document().unwrap().project();
+    let end = format!("-{name}");
+    project
+        .symbols()
+        .find_map(|s| {
+            let tag = s
+                .device()
+                .and_then(|id| project.device(id))?
+                .tag
+                .to_string();
+            (s.symbol.0.contains(key) && tag.ends_with(&end)).then_some((s.id, tag))
+        })
+        .unwrap_or_else(|| panic!("no {key} of {name}"))
+}
+
+/// Walk rows PW-B-030: a stuck contact of a sensor or a contactor was left out of the fault
+/// study ("not a protective device") and nothing was simulated.
+#[test]
+fn a_stuck_contact_of_a_sensor_or_contactor_acts_in_the_live_view() {
+    let (_dir, mut d) = drive();
+    d.app
+        .new_pump_station(&novo_examples::lineup::PumpStationInput::default());
+    d.frame();
+    let ctx = d.ctx.clone();
+    for (name, key, what, welded) in [
+        ("B1", "float_no", FaultWhat::DeviceOpens, false),
+        ("K11", "/coils/", FaultWhat::DeviceCloses, true),
+    ] {
+        let (symbol, tag) = part(&d, name, key);
+        let page = d
+            .app
+            .backend
+            .document()
+            .unwrap()
+            .project()
+            .symbol(symbol)
+            .unwrap()
+            .page;
+        d.app.current_page = Some(page);
+        d.frame();
+        d.frame();
+        select(&mut d, &[AnyId::Symbol(symbol)]);
+        d.app.run_command(&ctx, "sim.add_fault", None);
+        d.frame();
+        let window = d.app.wb.sim_windows.add_fault.take().expect("the form");
+        assert_eq!(window.choice, super::FaultChoice::DeviceOpens, "{name}");
+        d.app.add_fault_stored(&tag, what, 0.0, 0.1);
+        assert!(d.app.wb.live.on);
+        assert!(d.app.wb.live.defects.count() > 0);
+        let project = d.app.backend.document().unwrap().project();
+        let solved = d.app.wb.live.solved(project, 0.0);
+        let main = project
+            .symbols()
+            .find(|s| {
+                s.device() == project.symbol(symbol).unwrap().device() && !s.pass_through.is_empty()
+            })
+            .unwrap();
+        assert_eq!(solved.settled.poles.is_closed(main.id, 0), welded, "{name}");
+    }
+}
+
+/// A breaker goes into the study whether or not one is saved yet: a project without a
+/// `.faults.json` must not send it to the live view.
+#[test]
+fn a_breaker_without_a_saved_study_is_stored_with_a_short_circuit_and_not_put_live() {
+    let (dir, mut d) = drive();
+    d.app
+        .new_pump_station(&novo_examples::lineup::PumpStationInput::default());
+    d.frame();
+    let file = dir.path().join("plant.novo");
+    d.app.backend.save(&file).unwrap();
+    d.frame();
+    let sidecar = file.with_extension("faults.json");
+    assert!(!sidecar.exists());
+    let (symbol, tag) = {
+        let project = d.app.backend.document().unwrap().project();
+        project
+            .symbols()
+            .find_map(|s| {
+                let device = s.device().and_then(|id| project.device(id))?;
+                super::is_switchgear(&s.symbol.0).then(|| (s.id, device.tag.to_string()))
+            })
+            .expect("the pump station has a breaker or a fuse")
+    };
+    let page = d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .symbol(symbol)
+        .unwrap()
+        .page;
+    d.app.current_page = Some(page);
+    d.frame();
+    d.frame();
+    select(&mut d, &[AnyId::Symbol(symbol)]);
+    let ctx = d.ctx.clone();
+    d.app.run_command(&ctx, "sim.add_fault", None);
+    d.frame();
+    let window = d.app.wb.sim_windows.add_fault.take().expect("the form");
+    assert_eq!(
+        window.choice,
+        super::FaultChoice::Short(FaultKind::ThreePhase)
+    );
+    d.app
+        .add_fault_stored(&tag, FaultWhat::DeviceOpens, 0.0, 0.1);
+    d.frame();
+    assert!(!d.app.wb.live.on);
+    assert_eq!(d.app.wb.live.defects.count(), 0);
+    let study = Study::from_json(&std::fs::read_to_string(&sidecar).unwrap()).unwrap();
+    assert!(study.protects(&tag), "{tag}");
+}

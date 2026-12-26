@@ -414,6 +414,7 @@ impl NovoApp {
         // While a meter is out a click on a pin is a lead, not the start of a wire.
         if let Some(view) = self.canvas.schematic() {
             view.probing = self.wb.live.on && self.wb.live.measure.on;
+            view.no_drag_edits = self.wb.live.on;
         }
         self.eplan_parts_dialog(&ctx);
         self.parts_table_dialog(&ctx);
@@ -501,6 +502,9 @@ impl NovoApp {
         self.page_form_dialog(&ctx);
         self.sheet_import_dialog(&ctx);
         self.outline_dialogs(&ctx);
+        for id in std::mem::take(&mut self.cabinet.heat.ran) {
+            self.learn_command(id);
+        }
         let asked = std::mem::take(&mut self.cabinet.heat.app_commands);
         self.wb.queued.extend(asked);
         for id in std::mem::take(&mut self.wb.queued) {
