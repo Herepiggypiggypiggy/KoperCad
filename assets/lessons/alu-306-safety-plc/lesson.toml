@@ -44,7 +44,7 @@ expect = { predicted = true }
 solve = [ { choose = 1 } ]
 [step.predict]
 options = ["It is fine, since a sensor stays a sensor", "It is unsafe: its fault can go unseen", "The standard PLC takes over the safety job"]
-options_nl = ["Het mag: een sensor is een sensor", "Onveilig: de fout blijft ongezien", "De standaard PLC neemt de veiligheid over"]
+options_nl = ["Het mag: een sensor is een sensor", "Het is niet veilig: een fout erin kan ongezien blijven", "De standaard PLC neemt de veiligheid over"]
 answer = 1
 why = "A safe input only protects what it can test. A single sensor with no test can fail closed and nothing notices."
 why_nl = "Een veilige ingang beschermt alleen wat hij kan testen. Een enkele sensor zonder test kan gesloten blijven hangen en niets merkt het."
@@ -64,7 +64,7 @@ expect = { predicted = true }
 solve = [ { choose = 2 } ]
 [step.predict]
 options = ["Only the changed line of logic is tested", "Nothing at all, if the change is very small", "Every function it touches is retested"]
-options_nl = ["Alleen de gewijzigde regel wordt getest", "Niets, als het een kleine wijziging is", "Elke geraakte functie wordt hertest"]
+options_nl = ["Alleen de gewijzigde regel wordt getest", "Niets, als het een kleine wijziging is", "Elke functie die het raakt wordt opnieuw getest"]
 answer = 2
 why = "The check follows the effect of the change, not its size, and ends with a new program signature and an approval."
 why_nl = "De controle volgt het effect van de wijziging, niet de omvang, en eindigt met een nieuwe programmahandtekening en een goedkeuring."

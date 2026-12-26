@@ -2576,6 +2576,7 @@ impl NovoApp {
                     "site-plant" => self.open_site_example(),
                     "process-site" => self.open_process_site_example(),
                     "motor-starter" => self.open_example(),
+                    novo_examples::gallery::TIGHT_DOOR_ID => self.open_tight_door_example(),
                     "template-pump-station" => {
                         self.new_plant_project(crate::app::template::plants::PlantOptions::new(
                             crate::app::template::plants::Plant::PumpStation,
