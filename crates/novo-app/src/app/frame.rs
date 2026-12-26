@@ -139,6 +139,8 @@ impl NovoApp {
                     || *id == "view.3d_hints"
                     || matches!(*id, "view.3d_hide" | "view.3d_isolate" | "view.3d_show_all")
                     || id.starts_with("heat.")
+                    // Live goes to the schematic by itself (PC2-175).
+                    || *id == "sim.live"
             });
         }
 

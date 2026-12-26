@@ -609,6 +609,24 @@ impl Check {
         }
     }
 
+    /// Whether the check reads the live view or a fault put into it. None of that is kept
+    /// with the drawing, so a lesson resumed later has lost it.
+    pub fn reads_live_state(&self) -> bool {
+        match self {
+            Check::Live(on) => *on,
+            Check::CogRuns(_)
+            | Check::CoilOn(_)
+            | Check::Lit(_)
+            | Check::PoleClosed(_)
+            | Check::Fault(_)
+            | Check::FaultsLeft(_)
+            | Check::Tripped(_) => true,
+            Check::All(v) | Check::Any(v) => v.iter().any(Check::reads_live_state),
+            Check::Not(c) => c.reads_live_state(),
+            _ => false,
+        }
+    }
+
     /// Whether the check can only become true through something the person
     /// does (it reads latched events), so it is false when a step opens.
     pub fn reads_events(&self) -> bool {
