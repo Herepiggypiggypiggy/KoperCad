@@ -484,8 +484,8 @@ kind = "symbol"
 page = "5"
 id = "p5_Kon"
 symbol = "iec/coils/relay"
-at = [24.0, 104.0]
-tag = "=WCTL+A1P1-K05a"
+at = [168.0, 104.0]
+tag = "=WCTL+A1P1-K05e"
 
 [[element]]
 kind = "symbol"
@@ -501,7 +501,7 @@ page = "5"
 id = "p5_Konb"
 symbol = "iec/contacts/nc"
 at = [96.0, 212.0]
-tag = "=WCTL+A1P1-K05a"
+tag = "=WCTL+A1P1-K05e"
 
 [[element]]
 kind = "symbol"
@@ -516,16 +516,16 @@ kind = "symbol"
 page = "5"
 id = "p5_Kmv"
 symbol = "iec/coils/relay"
-at = [168.0, 104.0]
-tag = "=WCTL+A1P1-K05e"
+at = [204.0, 104.0]
+tag = "=WCTL+A1P1-K05f"
 
 [[element]]
 kind = "symbol"
 page = "5"
 id = "p5_Ktr"
 symbol = "iec/coils/relay"
-at = [204.0, 104.0]
-tag = "=WCTL+A1P1-K05f"
+at = [240.0, 104.0]
+tag = "=WCTL+A1P1-K05g"
 
 [[element]]
 kind = "symbol"
@@ -533,7 +533,7 @@ page = "5"
 id = "p5_Ktrn"
 symbol = "iec/contacts/nc"
 at = [384.0, 68.0]
-tag = "=WCTL+A1P1-K05f"
+tag = "=WCTL+A1P1-K05g"
 
 [[element]]
 kind = "symbol"
@@ -541,7 +541,7 @@ page = "5"
 id = "p5_Kono"
 symbol = "iec/contacts/no"
 at = [348.0, 68.0]
-tag = "=WCTL+A1P1-K05a"
+tag = "=WCTL+A1P1-K05e"
 
 [[element]]
 kind = "symbol"
@@ -557,7 +557,7 @@ page = "5"
 id = "p5_Kmvn"
 symbol = "iec/contacts/nc"
 at = [240.0, 68.0]
-tag = "=WCTL+A1P1-K05e"
+tag = "=WCTL+A1P1-K05f"
 
 [[element]]
 kind = "symbol"

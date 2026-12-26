@@ -40,7 +40,7 @@ Deze les prijst één graad marge in de eigen getallen van het programma.
 id = "open-cabinet"
 title = "Open the cabinet"
 title_nl = "Open de kast"
-text = "It is the same sealed cabinet as in the last lesson, 180 W in all. Open its Cabinet view."
+text = "The cabinet is sealed and its devices give off 180 W in all. Open its Cabinet view."
 text_nl = "Het is dezelfde dichte kast als in de vorige les, 180 W in totaal. Open de Cabinet-weergave."
 how = ["Press {key:view.cabinet}."]
 how_nl = ["Druk op {key:view.cabinet}."]
@@ -64,7 +64,7 @@ solve = [ { command = "cabinet.size-enclosure" } ]
 id = "list"
 title = "Open your enclosure list"
 title_nl = "Open je kastenlijst"
-text = "Click {ui:sizing.enclosures}. The starter sizes from the last lesson should be there."
+text = "Click the {ui:sizing.enclosures}. If you did the last lesson, the starter sizes are already there; if not, the next step adds them."
 text_nl = "Klik op {ui:sizing.enclosures}. De startmaten uit de vorige les horen er te staan."
 how = ["Click Enclosures... under the inputs of the panel."]
 how_nl = ["Klik op Enclosures... onder de invoeren van het paneel."]
@@ -108,18 +108,18 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["The same steel box, since one degree is within its tolerance", "The next size up, a 1600 mm wide line-up", "None: not one box on the list copes without a fan or a cooler"]
+options = ["The same steel box, since one degree is within its tolerance", "The next size up, a 1600 mm (2 x 800) line-up", "None: not one box on the list copes without a fan or a cooler"]
 options_nl = ["Dezelfde stalen kast, want één graad valt binnen de tolerantie", "De volgende maat, een rij van 1600 mm breed", "Geen: geen enkele kast op de lijst redt het zonder ventilator of koeler"]
 answer = 1
-why = "The 1200 mm box was 0.3 K from its limit, so a degree breaks it, and the list has a wider steel line-up (1600 x 2000 x 500) that just passes. One degree of margin cost a 33 percent wider box."
-why_nl = "De kast van 1200 mm zat 0,3 K onder zijn grens, dus een graad breekt hem, en de lijst heeft een bredere stalen rij (1600 x 2000 x 500) die er net doorheen komt. Eén graad marge kostte een 33 procent bredere kast."
+why = "The 1200 mm box was 0.3 K from its limit, so a degree breaks it, and the list has a wider steel line-up (2 x 800 x 2000 x 500) that just passes. One degree of margin cost a 33 percent wider box."
+why_nl = "De kast van 1200 mm zat 0,3 K onder zijn grens, dus een graad breekt hem, en de lijst heeft een bredere stalen rij (2 x 800 x 2000 x 500) die er net doorheen komt. Eén graad marge kostte een 33 procent bredere kast."
 
 [[step]]
 id = "type36"
 title = "Try 36 C"
 title_nl = "Probeer 36 C"
 text = """
-Click {ui:sizing.ambient_max}, type 36 and press Enter. The panel now recommends Steel line-up 2 x 800 x 2000 x 500, and the fan line for the small box has grown from about 101 to about 129 m3/h. Press Next.
+Click the {ui:sizing.ambient_max}, type 36 and press Enter. The panel now recommends Steel line-up 2 x 800 x 2000 x 500, and the fan line for the small box has grown from about 101 to about 129 m3/h. Press Next.
 """
 text_nl = """
 Klik op {ui:sizing.ambient_max}, typ 36 en druk op Enter. Het paneel raadt nu Steel line-up 2 x 800 x 2000 x 500 aan en de ventilatorregel voor de kleine kast is gegroeid van ongeveer 101 naar ongeveer 129 m3/h. Druk op Next.
@@ -143,10 +143,10 @@ id = "price"
 title = "What each degree costs"
 title_nl = "Wat elke graad kost"
 text = """
-Each degree of margin costs more than the one before: the box widens by 33, then 50, then 100 percent, and the fan grows by 28, 36, 53 and then 104 percent. A cabinet designed for 35 C is over its limit on a 36 C day, at about 40.7 C inside.
+Each degree costs more than the one before: the box widens by 33, 50, then 100 percent. The fan, about 101 m3/h at 35 C already, grows by 28, 36, 53, then 104 percent. Designed for 35 C, the cabinet is about 40.7 C inside on a 36 C day (from the heat balance, not shown in the panel). Press Next.
 """
 text_nl = """
-Elke graad marge kost meer dan de vorige: de kast wordt 33, dan 50, dan 100 procent breder, en de ventilator groeit met 28, 36, 53 en daarna 104 procent. Een kast ontworpen voor 35 C zit op een dag van 36 C boven zijn grens, op ongeveer 40,7 C binnen.
+Elke graad kost meer dan de vorige: de kast wordt 33, 50 en dan 100 procent breder. De ventilator, al ongeveer 101 m3/h bij 35 C, groeit met 28, 36, 53 en 104 procent. Ontworpen voor 35 C is het binnen ongeveer 40,7 C op een dag van 36 C (uit de warmtebalans, niet in het paneel). Druk op Next.
 """
 
 [[step]]
@@ -154,8 +154,8 @@ id = "done"
 title = "Choose the day by what a stop costs"
 title_nl = "Kies de dag naar wat een stilstand kost"
 text = """
-Set Ambient max back to 35 and write down the day you design for and the limit it meets. A line that stops production costs more than the extra box; a cabinet that can wait a day does not need the margin. Next: weighing options against each other.
+Set Ambient max back to 35 and press Enter. The program has no field for your design day, so note it yourself with the limit it meets. A line that stops production costs more than the extra box; a cabinet that can wait a day does not need the margin. Next: weighing options against each other.
 """
 text_nl = """
-Zet Ambient max terug op 35 en schrijf de dag op waarvoor je ontwerpt en de grens die hij haalt. Een lijn die de productie stopt kost meer dan de extra kast; een kast die een dag kan wachten heeft de marge niet nodig. Hierna: opties tegen elkaar wegen.
+Zet Ambient max terug op 35 en druk op Enter. Het programma heeft geen veld voor je ontwerpdag, dus noteer die zelf met de grens die hij haalt. Een lijn die de productie stopt kost meer dan de extra kast; een kast die een dag kan wachten heeft de marge niet nodig. Hierna: opties tegen elkaar wegen.
 """

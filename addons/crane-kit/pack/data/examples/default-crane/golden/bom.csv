@@ -21,7 +21,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 19,1,Generic,GEN-plug.16p,GEN-plug.16p,Planning article for slot plug.16p,,"=""=QPND+A1P1-X06c"""
 20,4,Generic,GEN-ptc_chain,GEN-ptc_chain,Planning article for slot ptc_chain,,"=""=V1CRB+A1H1-R10k, =V1HST+A1H1-R17k, =WTRV+A1-R24k, =WTRV+A1-R25k"""
 21,10,Generic,GEN-pushbutton,GEN-pushbutton,Planning article for slot pushbutton,,"=""=QPND+A1OP1-S07b, =QPND+A1OP1-S07c, =QPND+A1OP1-S07d, =QPND+A1OP1-S07e, =QPND+A1OP1-S07f, =QPND+A1OP1-S07g, =QPND+A1OP1-S07h, =QPND+A1OP1-S07i, =WCTL+A1P1-S04c, =WCTL+A1P1-S05a"""
-22,9,Generic,GEN-relay.aux.2co,GEN-relay.aux.2co,Planning article for slot relay.aux.2co,,"=""=V1CRB+A1P1-K13d, =V1CRB+A1P1-K13e, =V1HST+A1P1-K20j, =WCTL+A1P1-K05a, =WCTL+A1P1-K05c, =WCTL+A1P1-K05e, =WCTL+A1P1-K05f, =WTRV+A1P1-K28d, =WTRV+A1P1-K28e"""
+22,9,Generic,GEN-relay.aux.2co,GEN-relay.aux.2co,Planning article for slot relay.aux.2co,,"=""=V1CRB+A1P1-K13d, =V1CRB+A1P1-K13e, =V1HST+A1P1-K20j, =WCTL+A1P1-K05c, =WCTL+A1P1-K05e, =WCTL+A1P1-K05f, =WCTL+A1P1-K05g, =WTRV+A1P1-K28d, =WTRV+A1P1-K28e"""
 23,2,Generic,GEN-relay.loadcell,GEN-relay.loadcell,Planning article for slot relay.loadcell,,"=""=V1HST+A1P1-B21j, =V1HST+A1P1-K21k"""
 24,3,Generic,GEN-relay.ptc.2co,GEN-relay.ptc.2co,Planning article for slot relay.ptc.2co,,"=""=V1CRB+A1P1-K11e, =V1HST+A1P1-K18e, =WTRV+A1P1-K26e"""
 25,1,Generic,GEN-relay.safety.2ch,GEN-relay.safety.2ch,Planning article for slot relay.safety.2ch,,"=""=WCTL+A1P1-K04e"""
