@@ -233,13 +233,8 @@ pub(in crate::app) fn tab(
         .show(ui, |ui| {
             amps(ui, "Drive input current (fundamental)", &mut form.drive_a);
             ui.label("Drive input stage");
-            egui::ComboBox::from_id_salt("pq_front_end")
-                .selected_text(form.front_end.label())
-                .show_ui(ui, |ui| {
-                    for f in FrontEnd::ALL {
-                        ui.selectable_value(&mut form.front_end, f, f.label());
-                    }
-                });
+            let stages = FrontEnd::ALL.map(|f| (f, f.label()));
+            novo_theme::kit::dropdown_of(ui, "pq_front_end", &mut form.front_end, &stages);
             ui.end_row();
             amps(ui, "Other load current (sinusoidal)", &mut form.linear_a);
         });
