@@ -159,6 +159,10 @@ pub(crate) struct PlcRun {
     hmi: super::hmi_ui::HmiUi,
     /// The bus timing script.
     bus: super::bus_ui::BusUi,
+    /// The program check of the text in the editor.
+    check: super::check_ui::CheckUi,
+    /// The cross-reference of program and drawing.
+    xref: super::xref_ui::XrefUi,
     /// The Training plant window (a plant in 3D run by a program).
     pub(in crate::app) plant: super::plant::PlantRun,
 }
@@ -441,7 +445,16 @@ impl NovoApp {
         if !self.wb.live.plc.window {
             return;
         }
+        if let (Some(doc), Some(view)) = (self.backend.document(), self.canvas.schematic_ref()) {
+            let text = self.wb.live.plc.text.clone();
+            self.wb
+                .live
+                .plc
+                .xref
+                .refresh(doc.project(), view.editor.catalog.library(), &text);
+        }
         let mut open = true;
+        let mut jump = None::<novo_core::SymbolId>;
         let mut action = None::<PlcAction>;
         // Where the controls a lesson points at were drawn this frame.
         let mut typed = false;
@@ -496,6 +509,13 @@ impl NovoApp {
                     {
                         plc.text = EXAMPLE_LANGUAGE.to_owned();
                     }
+                    if ui
+                        .button("From drawing")
+                        .on_hover_text("Writes a program for the open cabinet: every drawn PLC channel as a variable at its address, named after its signal")
+                        .clicked()
+                    {
+                        action = Some(PlcAction::FromDrawing);
+                    }
                     let mixing = ui
                         .button("Mixing line")
                         .on_hover_text("The program of the PLC cabinet example: conveyor, mixer, valves and faults");
@@ -546,6 +566,9 @@ impl NovoApp {
                         ));
                     }
                 });
+                ui.weak(
+                    "Opening this window turns the live view on, so the drawing shows what the program drives. A contactor such as -K1 can show as pulled in before you press anything when the program or the drawing holds it in; the Live potentials list names the reason.",
+                );
                 if let Some(e) = &plc.error {
                     note_row(
                         ui,
@@ -571,7 +594,8 @@ impl NovoApp {
                 }
                 egui::ScrollArea::vertical()
                     .id_salt("plc_text")
-                    .max_height(if plc.running { 120.0 } else { 260.0 })
+                    .min_scrolled_height(180.0)
+                    .max_height(if plc.running { 200.0 } else { 260.0 })
                     .show(ui, |ui| {
                         let editor = ui.add(
                             egui::TextEdit::multiline(&mut plc.text)
@@ -597,6 +621,14 @@ impl NovoApp {
                     .map(|l| l.bench.controller());
                 super::hmi_ui::section(ui, &mut plc.hmi, ctrl);
                 super::bus_ui::section(ui, &mut plc.bus, ctrl);
+                super::check_ui::section(ui, &plc.text, &mut plc.check);
+                if let Some(t) = super::blocklib_ui::section(ui, &plc.text) {
+                    plc.text = t;
+                    plc.error = None;
+                }
+                if let Some(s) = super::xref_ui::section(ui, &plc.xref) {
+                    jump = Some(s);
+                }
                 if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
                     monitor(ui, looped);
                 }
@@ -609,6 +641,21 @@ impl NovoApp {
         }
         for (id, rect, label, clicked) in spots {
             self.anchor_clicked(id, rect, label, clicked);
+        }
+        if let Some(symbol) = jump
+            && let Some(page) = self
+                .backend
+                .document()
+                .and_then(|d| d.project().symbol(symbol))
+                .map(|s| s.page)
+        {
+            self.jump(
+                novo_xref::Place {
+                    page,
+                    symbol: Some(symbol),
+                },
+                true,
+            );
         }
         match action {
             Some(PlcAction::Open) => self.plc_open_file(),
@@ -632,12 +679,32 @@ impl NovoApp {
                     self.learn_signal("plc_program_run");
                 }
             }
+            Some(PlcAction::FromDrawing) => {
+                let (Some(doc), Some(view)) =
+                    (self.backend.document(), self.canvas.schematic_ref())
+                else {
+                    return;
+                };
+                let project = doc.project();
+                let index = PlcIndex::build(project, view.editor.catalog.library());
+                let result = super::skeleton::skeleton(&index.io_rows(project));
+                let plc = &mut self.wb.live.plc;
+                match result {
+                    Ok(text) => {
+                        plc.text = text;
+                        plc.path = None;
+                        plc.error = None;
+                    }
+                    Err(e) => plc.error = Some(e),
+                }
+            }
             None => {}
         }
     }
 }
 
 enum PlcAction {
+    FromDrawing,
     Open,
     Save,
     ImportXml,
@@ -931,6 +998,23 @@ mod tests {
         assert_eq!(plc.plant.sim_for_test().demo.status()[0].1, "100 % open");
         scans(&mut plc, &p, &hand, 6.0);
         assert_eq!(plc.plant.sim_for_test().demo.status()[0].1, "0 % open");
+    }
+
+    #[test]
+    fn the_cross_reference_joins_program_lines_to_the_drawn_channels() {
+        let p = plant();
+        let mut x = super::super::xref_ui::XrefUi::default();
+        x.refresh(p.doc.project(), &FromKey, EXAMPLE);
+        let row = |n: &str| x.rows().iter().find(|r| r.0 == n).cloned().unwrap();
+        let start = row("start");
+        assert_eq!(start.1.as_deref(), Some("%IX0.0"));
+        assert!(start.3, "start is wired to a channel of -A1");
+        assert!(row("run").3);
+        assert!(!row("delay").3, "a program-only variable has no channel");
+        assert!(
+            x.free_count() <= 1,
+            "DI 1 is named by stop_ok, nothing else is free"
+        );
     }
 
     #[test]

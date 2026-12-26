@@ -12,15 +12,19 @@ use novo_plc::{CardLayout, ChannelType, PlcIndex, Space, cards};
 use super::{Level, NovoApp};
 
 mod bench_ui;
+mod blocklib_ui;
 mod bus_ui;
 pub(in crate::app) mod card;
+mod check_ui;
 mod cpu;
 mod hmi_ui;
 mod link;
 pub(in crate::app) mod list;
 pub(in crate::app) mod plant;
 pub(in crate::app) mod run;
+mod skeleton;
 pub(in crate::app) mod style;
+mod xref_ui;
 
 /// How far right of its signal a channel is drawn, in millimetres.
 const CHANNEL_OFFSET: f64 = 50.0;
