@@ -345,6 +345,44 @@ pub fn feed_onto_pin(
     }
 }
 
+/// The symbol to place for `symbol` dropped at `placement`: a one-ended terminal dropped in
+/// the middle of a wire that runs along it is its feed-through form. One-ended, both halves of
+/// the wire ended on the same side of the terminal: it looked in series, the strip read "end
+/// (internal side)" and the field cable had nowhere to land (PW-A-034). Anything else, and a
+/// one-ended terminal at the end of a wire or across it, stays as picked.
+pub fn through_form<'a>(
+    project: &Project,
+    catalog: &'a crate::catalog::Catalog,
+    page: PageId,
+    symbol: &'a Symbol,
+    placement: Placement,
+) -> &'a Symbol {
+    if symbol.connections.len() != 1 || !symbol.id.contains("/terminals/terminal") {
+        return symbol;
+    }
+    let Some(through) = catalog.get(&symbol.id.replacen("_end", "", 1)) else {
+        return symbol;
+    };
+    let c = &symbol.connections[0];
+    let at = placement.apply(Point::new(c.at[0], c.at[1]));
+    let axis = placement.apply_direction(direction(c.dir)).vector();
+    let inside = wires_through(project, page, at)
+        .into_iter()
+        .any(|(w, seg)| {
+            let Some(points) = wire_points(project, w) else {
+                return false;
+            };
+            let (a, b) = (points[seg], points[seg + 1]);
+            let along = ((b.x - a.x) * axis.y - (b.y - a.y) * axis.x).abs() < EPS;
+            along && !at.approx_eq(points[0], EPS) && !at.approx_eq(points[points.len() - 1], EPS)
+        });
+    if inside && through.connections.len() == 2 {
+        through
+    } else {
+        symbol
+    }
+}
+
 /// With no free pin in reach: a feed clicked on (or beside) a wire that runs across its own
 /// connection direction is moved so its pin lies on that wire, and placing it then taps the
 /// wire. Left at the click, the pin hung 8 mm past the wire: the feed looked connected and was

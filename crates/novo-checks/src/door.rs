@@ -56,6 +56,7 @@ pub(crate) fn door(cx: &Context<'_>, out: &mut Vec<Problem>) {
                 )),
             }
         }
+        operator_devices_inside(cx, &layout, name, out);
         let Some(report) = layout.door_report() else {
             continue;
         };
@@ -135,5 +136,45 @@ pub(crate) fn door(cx: &Context<'_>, out: &mut Vec<Problem>) {
                 ),
             ));
         }
+    }
+}
+
+/// Letter codes of the devices a person operates or reads with the door closed (IEC 81346): buttons
+/// and switches (S) and lamps (H).
+const OPERATOR_CODES: [&str; 2] = ["S", "H"];
+
+/// Buttons, emergency stops and lamps on the mounting plate of an enclosure with a door. A device
+/// whose mounting place is stated (plate, door, field) is the designer's choice and stays quiet.
+fn operator_devices_inside(
+    cx: &Context<'_>,
+    layout: &novo_layout::state::CabinetLayout,
+    name: &impl std::fmt::Display,
+    out: &mut Vec<Problem>,
+) {
+    if layout.enclosure.as_ref().is_none_or(|e| e.door.is_none()) {
+        return;
+    }
+    for placement in &layout.placements {
+        if layout.off_plate.contains_key(&placement.id) {
+            continue;
+        }
+        let id = DeviceId::from(placement.id);
+        let Some(device) = cx.project.device(id) else {
+            continue;
+        };
+        let code = device.tag.letter_code().to_ascii_uppercase();
+        if !OPERATOR_CODES.contains(&code.as_str())
+            || novo_layout::site::stated_site(cx.project, device).is_some()
+        {
+            continue;
+        }
+        out.push(Problem::new(
+            ProblemKind::OperatorDeviceInCabinet,
+            vec![AnyId::Device(id)],
+            format!(
+                "{} is on the mounting plate of {name}, behind the closed door. Put it on the door, or say in its properties where it is mounted",
+                device.tag
+            ),
+        ));
     }
 }

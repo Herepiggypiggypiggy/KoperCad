@@ -15,13 +15,14 @@ wait 6
 wait 12
 shot 01-live-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 report
 expect "The report"
 shot 02-report-card
 wait 12
 shot 02-report-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 3 look
@@ -42,6 +43,8 @@ wait 8
 wait 12
 shot 04-try-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 wire
 expect "Rule out the wiring"
 shot 05-wire-card
@@ -56,6 +59,8 @@ wait 8
 wait 12
 shot 05-wire-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 common
 expect "What do they share?"
 shot 06-common-card
@@ -64,7 +69,6 @@ wait 8
 wait 12
 shot 06-common-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 7 find
@@ -100,6 +104,8 @@ wait 10
 wait 12
 shot 08-repair-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 verify
 expect "Prove the repair"
 shot 09-verify-card
@@ -108,7 +114,6 @@ wait 8
 wait 12
 shot 09-verify-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 10 again
@@ -119,13 +124,14 @@ wait 8
 wait 12
 shot 10-again-after
 check_layout
+try click_text "Next"
+wait 12
 note step 11 done
 expect "Write the fault report"
 shot 11-done-card
 wait 12
 shot 11-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

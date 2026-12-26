@@ -137,10 +137,10 @@ id = "open-editor"
 title = "Open the macro editor"
 title_nl = "Open de macro-editor"
 text = """
-The macro editor lists the parameters of a macro in your library: name, type, default and a description. Texts in the macro name them inside curly brackets, like power and voltage.
+The macro editor lists the parameters of a macro in your library: name, type, default and a description. Texts in the macro name them inside curly brackets, like power. This shipped starter stores only power in its file: the app adds the voltage list and the calculated current when it places it.
 """
 text_nl = """
-De macro-editor toont de parameters van een macro in je bibliotheek: naam, type, standaardwaarde en een omschrijving. Teksten in de macro noemen ze tussen accolades, zoals power en voltage.
+De macro-editor toont de parameters van een macro in je bibliotheek: naam, type, standaardwaarde en een omschrijving. Teksten in de macro noemen ze tussen accolades, zoals power. Deze meegeleverde starter bewaart alleen power in zijn bestand: de app voegt bij het plaatsen de spanningslijst en de berekende stroom toe.
 """
 how = [
   "Press {key:view.command_palette} and type **edit macro**.",
