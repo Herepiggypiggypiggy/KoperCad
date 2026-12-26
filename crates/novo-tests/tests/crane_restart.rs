@@ -624,8 +624,9 @@ fn default_crane() -> (String, Document) {
         std::fs::read_to_string(kit.join(path.trim_start_matches("default-crane/")))
             .map_err(|e| e.to_string())
     };
-    let example = novo_examples::external::load_one("crane-kit", "default-crane/example.toml", &read)
-        .unwrap_or_else(|e| panic!("default crane: {e:?}"));
+    let example =
+        novo_examples::external::load_one("crane-kit", "default-crane/example.toml", &read)
+            .unwrap_or_else(|e| panic!("default crane: {e:?}"));
     let mut doc = Document::new(Project::new(""));
     novo_examples::build::build_spec(&mut doc, &example.spec).expect("builds");
     ("default crane".into(), doc)
@@ -759,7 +760,16 @@ fn motors_run_only_on_the_pendant_and_mains_follow_the_main_switch() {
                     .map(|f| format!("{name}, {button} let go: {f}")),
             );
         }
-        eprintln!("checked {name}: {} motors, {} buttons", motors.len(), plant.buttons.len());
+        eprintln!(
+            "checked {name}: {} motors, {} buttons",
+            motors.len(),
+            plant.buttons.len()
+        );
     }
-    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+    assert!(
+        faults.is_empty(),
+        "{} faults:\n{}",
+        faults.len(),
+        faults.join("\n")
+    );
 }
