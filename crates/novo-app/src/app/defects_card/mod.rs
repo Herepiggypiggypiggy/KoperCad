@@ -824,9 +824,12 @@ impl NovoApp {
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(1, |t| t.as_nanos() as u64);
         let Some(exercise) = practice::pick(&project, level, seed) else {
-            self.message(
-                Level::Warning,
-                "No fault of this level shows on this drawing".to_owned(),
+            self.job_flag(
+                "walkthrough.practice",
+                false,
+                "Could not start practice",
+                "No fault of this level shows on this drawing",
+                None,
             );
             return;
         };
@@ -837,8 +840,15 @@ impl NovoApp {
                     x.practice = Some(faults);
                 }
                 self.wb.live.measure.clear_taken();
+                self.job_ok("walkthrough.practice");
             }
-            Err(why) => self.message(Level::Warning, why),
+            Err(why) => self.job_flag(
+                "walkthrough.practice",
+                false,
+                "Could not start practice",
+                why,
+                None,
+            ),
         }
     }
 
