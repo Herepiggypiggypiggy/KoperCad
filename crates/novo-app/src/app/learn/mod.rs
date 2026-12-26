@@ -1748,7 +1748,16 @@ impl NovoApp {
         {
             let repaired = self.wb.live.defects.take_repaired();
             let project = doc.project();
-            if !self.wb.live.rest_circuit_of(project, &repaired) {
+            // What the steps from here on wait to see pull in: the learner has to start that.
+            let mut proof = Vec::new();
+            if let Some(r) = &self.learn.run {
+                for step in r.lesson().steps.iter().skip(r.index()) {
+                    if let Some(check) = &step.expect {
+                        check.coils_wanted_on(&mut proof);
+                    }
+                }
+            }
+            if !self.wb.live.rest_circuit_of(project, &repaired, &proof) {
                 self.wb.live.reset_poles(project);
                 self.wb.live.invalidate();
             }
