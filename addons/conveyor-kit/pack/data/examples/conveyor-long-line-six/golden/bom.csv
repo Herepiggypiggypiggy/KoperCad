@@ -9,7 +9,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 7,1,Generic,LAMP-22MM-GN-24V,LAMP-22MM-GN-24V,"Pilot light 22 mm, green, LED, 24 V",,"=""=CNV+CAB-H1"""
 8,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 10 kA",,"=""=CNV+CAB-Q10"""
 9,6,Generic,MOTOR-0.37KW-4P-IE3,MOTOR-0.37KW-4P-IE3,"Three phase induction motor 0.37 kW, 4 pole, IE3, geared",,"=""=CNV+FLD-M11, =CNV+FLD-M12, =CNV+FLD-M13, =CNV+FLD-M14, =CNV+FLD-M15, =CNV+FLD-M16"""
-10,6,Generic,MPCB-0.63-1A,MPCB-0.63-1A,"Motor protection circuit breaker, 0.63 to 1 A, with trip contact",,"=""=CNV+CAB-Q11, =CNV+CAB-Q12, =CNV+CAB-Q13, =CNV+CAB-Q14, =CNV+CAB-Q15, =CNV+CAB-Q16"""
+10,6,Generic,MPCB-0.63-1A,MPCB-0.63-1A,"Motor protection circuit breaker, 0.63 to 1 A, with trip contact, 10 kA planning value",,"=""=CNV+CAB-Q11, =CNV+CAB-Q12, =CNV+CAB-Q13, =CNV+CAB-Q14, =CNV+CAB-Q15, =CNV+CAB-Q16"""
 11,7,Generic,RELAY-1CO-24VDC,RELAY-1CO-24VDC,"Interface relay 1 changeover, 24 V DC coil",,"=""=CNV+CAB-K9, =CNV+CAB-K51, =CNV+CAB-K52, =CNV+CAB-K53, =CNV+CAB-K54, =CNV+CAB-K55, =CNV+CAB-K56"""
 12,2,Generic,RELAY-4CO-24VDC,RELAY-4CO-24VDC,"Interface relay 4 changeover, 24 V DC coil",,"=""=CNV+CAB-K8, =CNV+CAB-K10"""
 13,1,Generic,SD-3P-16A,SD-3P-16A,"Switch-disconnector 3 pole, 16 A, lockable handle",,"=""=CNV+CAB-Q0"""
