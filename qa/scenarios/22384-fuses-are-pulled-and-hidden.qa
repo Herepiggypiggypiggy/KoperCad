@@ -1,0 +1,21 @@
+@title Live card: a fuse is pulled, not switched, and a planted blown fuse does not show (PC2-200)
+@area Simulate
+@sizes 1366x768 1920x1080
+key ctrl+k
+wait 4
+text "Fault: the contactor clicks, the pump stays still"
+wait 6
+key Enter
+wait 60
+key shift+l
+wait 30
+key ctrl+k
+wait 4
+text "Main circuit"
+wait 6
+key Enter
+wait 40
+shot 01-main-circuit-live
+expect "Pull"
+expect_not "Switch on"
+check_layout

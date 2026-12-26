@@ -44,6 +44,8 @@ thread_local! {
     static THREAD_COMMAND: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
 }
 static STARTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// Set once the window has drawn its first frames.
+static DRAWN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 static GPU: OnceLock<String> = OnceLock::new();
 static OS: OnceLock<String> = OnceLock::new();
 static DISPLAY: Mutex<String> = Mutex::new(String::new());
@@ -150,6 +152,37 @@ pub fn note_command(id: &str) {
 /// build on Windows has no console, so the window would just never appear).
 pub fn startup_done() {
     STARTED.store(true, std::sync::atomic::Ordering::SeqCst);
+}
+
+/// Called once the window has drawn its first frames.
+pub(crate) fn frames_drawn() {
+    DRAWN.store(true, std::sync::atomic::Ordering::SeqCst);
+}
+
+/// What a start failure means in plain words, where the error text alone does not say.
+pub fn plain_start_reason(error: &str) -> Option<&'static str> {
+    let e = error.to_lowercase();
+    [
+        "e_outofmemory",
+        "0x8007000e",
+        "out of memory",
+        "outofmemory",
+        "not enough memory",
+        "insufficient system resources",
+    ]
+    .iter()
+    .any(|m| e.contains(m))
+    .then_some(
+        "The computer is out of memory. Close other programs (or restart the computer) and \
+         start KoperCAD again.",
+    )
+}
+
+/// A panic on the main thread before the first frames is a start that failed. The window
+/// library can hold such a panic back inside a Windows callback, which left a program running
+/// with no window and no taskbar entry (walk PC2-207), so the hook ends the program itself.
+fn ends_the_program(started: bool, drawn: bool, thread: Option<&str>) -> bool {
+    !(started && drawn) && thread == Some("main")
 }
 
 /// Remembers the graphics adapter, for the reports.
@@ -310,8 +343,13 @@ fn install_panic_hook() {
         if let Some(dir) = dir {
             write_crash_report(&dir, info);
         }
+        let fatal = ends_the_program(
+            STARTED.load(std::sync::atomic::Ordering::SeqCst),
+            DRAWN.load(std::sync::atomic::Ordering::SeqCst),
+            std::thread::current().name(),
+        );
         #[cfg(all(windows, not(test)))]
-        if !STARTED.load(std::sync::atomic::Ordering::SeqCst) {
+        if fatal {
             let place = info
                 .location()
                 .map_or_else(String::new, |l| format!("\n\nAt: {l}"));
@@ -321,6 +359,10 @@ fn install_panic_hook() {
                 s.clone()
             } else {
                 "(no message)".to_owned()
+            };
+            let message = match plain_start_reason(&message) {
+                Some(plain) => format!("{plain}\n\nDetails: {message}"),
+                None => message,
             };
             rfd::MessageDialog::new()
                 .set_level(rfd::MessageLevel::Error)
@@ -335,6 +377,9 @@ fn install_panic_hook() {
                 .show();
         }
         previous(info);
+        if fatal && !cfg!(test) {
+            std::process::exit(101);
+        }
     }));
 }
 
@@ -793,5 +838,29 @@ mod tests {
             assert!(text.contains(needle), "{needle} missing in:\n{text}");
         }
         *lock(&LOG_DIR) = None;
+    }
+
+    #[test]
+    fn a_start_that_runs_out_of_memory_says_so_and_ends_the_program() {
+        for raw in [
+            "Error { code: HRESULT(0x8007000E), message: \"E_OUTOFMEMORY\" }",
+            "os error: Insufficient system resources exist to complete the service",
+        ] {
+            assert!(
+                plain_start_reason(raw).unwrap().contains("out of memory"),
+                "{raw}"
+            );
+        }
+        assert_eq!(plain_start_reason("no suitable adapter"), None);
+        assert!(ends_the_program(false, false, Some("main")));
+        assert!(
+            ends_the_program(true, false, Some("main")),
+            "before the first frames"
+        );
+        assert!(!ends_the_program(true, true, Some("main")));
+        assert!(
+            !ends_the_program(false, false, Some("worker")),
+            "a worker's panic is its caller's"
+        );
     }
 }

@@ -230,6 +230,12 @@ pub fn run() -> eframe::Result {
         options,
         Box::new(move |cc| {
             startup::stage("setting up the first screen");
+            // For testing what a failed graphics start looks like: `error` or `panic`.
+            match std::env::var("KOPERCAD_FAIL_GRAPHICS").as_deref() {
+                Ok("error") => return Err("forced graphics failure: E_OUTOFMEMORY".into()),
+                Ok("panic") => panic!("forced graphics failure: E_OUTOFMEMORY"),
+                _ => {}
+            }
             // The start counts as done once a few frames have been drawn; the
             // marker that tracks it is described in `startup`.
             let frames = std::sync::atomic::AtomicU32::new(0);
