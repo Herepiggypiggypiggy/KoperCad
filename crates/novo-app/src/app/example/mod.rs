@@ -86,6 +86,14 @@ impl NovoApp {
         self.open_built_example(EXAMPLE_NAME, build_example);
     }
 
+    /// The starter with less room at its door, which the lessons about warnings start from.
+    pub(super) fn open_tight_door_example(&mut self) {
+        self.open_built_example(
+            EXAMPLE_NAME,
+            novo_examples::gallery::build_tight_door_example,
+        );
+    }
+
     /// The EMC example: the starter plus a drive, a motor cable and signals.
     pub(super) fn open_emc_example(&mut self) {
         self.open_built_example(

@@ -95,16 +95,23 @@ why_nl = "De plaat die je nodig hebt is de oppervlakte van de componenten met hu
 
 [[step]]
 id = "try"
-title = "Try it and read the result"
-title_nl = "Probeer het en lees het resultaat"
+title = "Predict: wider ducts"
+title_nl = "Voorspel: bredere kanalen"
 text = """
-Type **10** in **Free space** and read **Plate needed** again; then type 20 to go back. The result is a number of cm2 with the words "with gaps, ducts and free space".
-This is the one place where a habit, not a part, changes what you buy.
+Check your last answer first: type **10** in **Free space**, read **Plate needed**, and type 20 again. Then think about the other share: what does **Plate needed** do when you give the **Ducts** more of the plate?
 """
 text_nl = """
-Typ **10** bij **Free space** en lees **Plate needed** opnieuw; typ daarna 20 om terug te gaan. Het resultaat is een getal in cm2 met de woorden "with gaps, ducts and free space".
-Dit is de plek waar een gewoonte, geen onderdeel, bepaalt wat je koopt.
+Controleer eerst je vorige antwoord: typ **10** bij **Free space**, lees **Plate needed** en typ weer 20. Denk dan aan het andere aandeel: wat doet **Plate needed** als je de **Ducts** meer van de plaat geeft?
 """
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["It grows", "It shrinks", "It stays the same"]
+options_nl = ["Het wordt groter", "Het wordt kleiner", "Het blijft gelijk"]
+answer = 0
+why = "The ducts take their share first, so less of the plate is left for devices and the same devices need a larger plate. Raise Ducts to see it, then put your old value back. This is where a habit, not a part, changes what you buy."
+why_nl = "De kanalen nemen eerst hun deel, dus er blijft minder plaat over voor de componenten en dezelfde componenten hebben een grotere plaat nodig. Verhoog Ducts om het te zien en zet dan je oude waarde terug. Hier bepaalt een gewoonte, geen onderdeel, wat je koopt."
 
 [[step]]
 id = "enclosures"

@@ -131,6 +131,11 @@ fn switches(key: &str) -> bool {
     !key.contains("/terminals/") && !key.contains("/connectors/")
 }
 
+/// A distribution or junction block joins its pins: there is nothing in it to close.
+fn block(symbol: &SymbolInstance) -> bool {
+    symbol.symbol.0.contains("/modules/module_box")
+}
+
 /// A way across a symbol from one net to another, upstream: (symbol, group, from, to).
 type Step<'a> = (&'a SymbolInstance, usize, usize, usize);
 
@@ -169,7 +174,12 @@ fn to_supply(
 ) -> Option<Behind> {
     let main = |s: &SymbolInstance| s.symbol.0.contains("/switches/main_switch");
     let mut seen = BTreeSet::from([output, input]);
-    let mut queue = VecDeque::from([(input, vec![(symbol.id, group)], main(symbol))]);
+    let own = if block(symbol) {
+        Vec::new()
+    } else {
+        vec![(symbol.id, group)]
+    };
+    let mut queue = VecDeque::from([(input, own, main(symbol))]);
     while let Some((net, path, at_switch)) = queue.pop_front() {
         if at_switch {
             return Some((path, Vec::new()));
@@ -183,8 +193,8 @@ fn to_supply(
             }
             let mut path = path.clone();
             let switched = switches(&s.symbol.0);
-            // A terminal or connector has nothing to close.
-            if switched {
+            // A terminal, connector or block has nothing to close.
+            if switched && !block(s) {
                 path.push((s.id, g));
             }
             queue.push_back((to, path, switched && main(s)));

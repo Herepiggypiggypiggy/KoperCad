@@ -117,6 +117,16 @@ options_nl = ["Ongeveer evenveel", "Ongeveer negen keer zoveel", "Ongeveer derti
 answer = 1
 why = "1150 x 1900 mm is 21 850 cm2 of plate and 450 x 550 mm is 2 475 cm2: about 8.8 times. To lose the same heat by the walls alone the box must be that much larger, and a box that size also needs the floor and the room."
 why_nl = "1150 x 1900 mm is 21 850 cm2 plaat en 450 x 550 mm is 2 475 cm2: ongeveer 8,8 keer. Om dezelfde warmte alleen via de wanden kwijt te raken moet de kast zoveel groter zijn, en zo'n kast vraagt ook vloer en ruimte."
+wrong = [
+  "A box of the same plate loses the same heat through its walls, and the small box is far too hot.",
+  "",
+  "Thirty times would be far more than the program recommends: divide the two plate areas.",
+]
+wrong_nl = [
+  "Een kast met dezelfde plaat verliest via de wanden evenveel warmte, en de kleine kast is veel te warm.",
+  "",
+  "Dertig keer is veel meer dan het programma aanraadt: deel de twee plaatoppervlakken.",
+]
 
 [[step]]
 id = "metal"

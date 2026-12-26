@@ -207,10 +207,10 @@ id = "list-again"
 title = "Count the spares again"
 title_nl = "Tel de reserves opnieuw"
 text = """
-The new signal took one spare row of **-A2**. How many spare rows does that card have now? Three of sixteen is under the rule of thumb: time to plan the next card before the next signal arrives.
+The new signal took one spare row of **-A2**. How many spare rows does that card have now, and is that still about a fifth of the card?
 """
 text_nl = """
-Het nieuwe signaal nam een reserverij van **-A2** in. Hoeveel reserverijen heeft die kaart nu? Drie van zestien is onder de vuistregel: tijd om de volgende kaart te plannen voordat het volgende signaal komt.
+Het nieuwe signaal nam een reserverij van **-A2** in. Hoeveel reserverijen heeft die kaart nu, en is dat nog ongeveer een vijfde van de kaart?
 """
 how = [
   "Pick the answer you think is right.",
@@ -225,8 +225,8 @@ solve = [ { choose = 1 } ]
 options = ["4 spare rows: nothing changed", "3 spare rows: 18.75 % of 16", "0 spare rows: the card is full"]
 options_nl = ["4 reserverijen: er is niets veranderd", "3 reserverijen: 18,75 % van 16", "0 reserverijen: de kaart is vol"]
 answer = 1
-why = "The new button took the next free input channel, one of the four spares of the card. Three of sixteen is 18.75 %, just under the one fifth that many engineers keep free."
-why_nl = "De nieuwe knop nam het volgende vrije ingangskanaal, een van de vier reserves van de kaart. Drie van zestien is 18,75 %, net onder het vijfde dat veel ontwerpers vrij houden."
+why = "The new button took the next free input channel, one of the four spares of the card. Three of sixteen is 18.75 %, just under the one fifth that many engineers keep free: time to plan the next card before the next signal arrives."
+why_nl = "De nieuwe knop nam het volgende vrije ingangskanaal, een van de vier reserves van de kaart. Drie van zestien is 18,75 %, net onder het vijfde dat veel ontwerpers vrij houden: tijd om de volgende kaart te plannen voordat het volgende signaal komt."
 
 [[step]]
 id = "polarity"
