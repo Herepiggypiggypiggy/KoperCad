@@ -551,6 +551,7 @@ devices and wires (or the page, when nothing is selected) then appear only with 
             self.untie_command();
         }
         if export_variant {
+            self.learn_command("export.variant_pdf");
             self.export_variant_pdf(None);
         }
         let _ = touched;

@@ -264,11 +264,13 @@ impl NovoApp {
         if let Some(place) = go {
             // Leave the question so the page can be worked on; the Issues
             // list stays open for the rest.
+            self.learn_command("check.problems");
             self.show_issues(false);
             if let Some(place) = place {
                 self.jump(place, true);
             }
         } else if fix {
+            self.learn_command("check.problems");
             self.show_issues(false);
         } else if anyway {
             self.learn_event(novo_learn::Event::Clicked("handover.anyway".to_owned()));

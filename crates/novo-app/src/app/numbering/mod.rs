@@ -230,6 +230,7 @@ impl NovoApp {
                 });
             });
         if done {
+            self.learn_command("wires.set_number");
             self.set_wire_number(Some(&text));
         } else if open {
             self.wb.engineering.number_prompt = Some(text);

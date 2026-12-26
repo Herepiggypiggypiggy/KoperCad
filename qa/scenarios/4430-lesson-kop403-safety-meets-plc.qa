@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Safety meets the PLC (kop403-safety-meets-plc)
 @area Learn
+@auto_next
 # Written by `kopercad-cli lesson qa kop403-safety-meets-plc` and edited by hand (W38: the walk ends on an expect of the Done card, which the generator does not write yet). Every step is done by real input.
 key ctrl+k
 wait 4

@@ -689,13 +689,16 @@ impl NovoApp {
         match action {
             Some(Act::Run(command)) => self.run_command(ctx, command, None),
             Some(Act::ExportWorkshop) => {
+                self.learn_command("export.workshop");
                 self.export_workshop();
             }
             Some(Act::PreviewWorkshop) => self.open_print_preview_workshop(),
             Some(Act::ExportScaleCheck) => {
+                self.learn_command("export.scale_check");
                 self.export_scale_check();
             }
             Some(Act::ExportPacket) => {
+                self.learn_command("export.bench_packet");
                 self.export_bench_packet();
             }
             Some(Act::ExportCut) => {
