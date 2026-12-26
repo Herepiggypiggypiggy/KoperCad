@@ -273,7 +273,7 @@ pub(in crate::app) fn pumping_line(site: &mut Site, palette: &[Entry]) -> Result
     Ok(())
 }
 
-/// Water treatment and packaging: an intake booster set feeds a treatment skid, which fills one litre
+/// Water treatment and packaging: an intake booster set feeds a treatment skid, a second set lifts the water to the filler, which fills one litre
 /// water bottles; two motor control centres feed the drives. Needs the process pumping, conveyor and
 /// MCC kits.
 pub(in crate::app) fn water_bottling(site: &mut Site, palette: &[Entry]) -> Result<(), String> {
@@ -341,6 +341,8 @@ pub(in crate::app) fn water_bottling(site: &mut Site, palette: &[Entry]) -> Resu
     };
     let booster = put("pump-station.booster", "Intake pumps", 6000.0, 5500.0)?;
     let treatment = put("water-treatment.unit", "Water treatment", 21500.0, 5500.0)?;
+    // The skid delivers 1.5 bar and the filler needs 2 bar, so a second booster set lifts it.
+    let lift = put("pump-station.booster", "Filling pumps", 26500.0, 5500.0)?;
     let filler = put("packaging.filler-water", "Filler", 18000.0, 15000.0)?;
     let belt = put("conveyor.belt", "Conveyor", 25000.0, 17500.0)?;
     let labeller = put("packaging.labeller", "Labeller", 18000.0, 21000.0)?;
@@ -369,7 +371,7 @@ pub(in crate::app) fn water_bottling(site: &mut Site, palette: &[Entry]) -> Resu
     wire((line_mcc, "feeder_drive"), (filler, "supply"))?;
     wire((line_mcc, "feeder_dol"), (belt, "supply"))?;
     // The pumps and the machines with a cabinet of their own are larger than an MCC feeder.
-    for machine in [booster, labeller, packer, palletiser] {
+    for machine in [booster, lift, labeller, packer, palletiser] {
         wire((control, "out400"), (machine, "supply"))?;
     }
     wire((control, "out400"), (water_mcc, "supply"))?;
@@ -377,7 +379,8 @@ pub(in crate::app) fn water_bottling(site: &mut Site, palette: &[Entry]) -> Resu
     wire((control, "out24"), (water_plc, "supply"))?;
     wire((control, "out24"), (line_plc, "supply"))?;
     wire((booster, "outlet"), (treatment, "raw_in"))?;
-    wire((treatment, "treated_out"), (filler, "inlet"))?;
+    wire((treatment, "treated_out"), (lift, "inlet"))?;
+    wire((lift, "outlet"), (filler, "inlet"))?;
     wire((filler, "discharge"), (belt, "infeed"))?;
     wire((belt, "discharge"), (labeller, "bottles_in"))?;
     wire((labeller, "bottles_out"), (packer, "bottles_in"))?;
@@ -389,7 +392,9 @@ pub(in crate::app) fn water_bottling(site: &mut Site, palette: &[Entry]) -> Resu
     wire((line_plc, "do2"), (labeller, "run_cmd"))?;
     wire((line_plc, "do3"), (packer, "run_cmd"))?;
     wire((water_plc, "do2"), (palletiser, "run_cmd"))?;
+    wire((water_plc, "do3"), (lift, "run_cmd"))?;
     wire((booster, "fault"), (water_plc, "di0"))?;
+    wire((lift, "fault"), (water_plc, "di3"))?;
     wire((treatment, "fault"), (water_plc, "di1"))?;
     wire((treatment, "flow_pv"), (water_plc, "ai0"))?;
     wire((palletiser, "fault"), (water_plc, "di2"))?;
@@ -409,7 +414,7 @@ pub(in crate::app) fn water_bottling(site: &mut Site, palette: &[Entry]) -> Resu
         f.reset_point = Some(PortRef::new(estop, "reset"));
         f.safe_state = "Motors de-energised, valves closed".into();
         f.actuations = [
-            booster, treatment, filler, belt, labeller, packer, palletiser,
+            booster, treatment, lift, filler, belt, labeller, packer, palletiser,
         ]
         .into_iter()
         .map(|m| Actuation::new(m, SafeAction::PowerOff, StopCategory::Cat0))

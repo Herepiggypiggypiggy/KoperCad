@@ -1,14 +1,15 @@
-machines 13, links 33, areas 5
+machines 14, links 37, areas 5
 machine -B1 Intake pumps pump-station.booster in IN
 machine -U1 Water treatment water-treatment.unit in WT
+machine -B2 Filling pumps pump-station.booster in WT
 machine -FW1 Filler packaging.filler-water in FH
-machine -B2 Conveyor conveyor.belt in FH
+machine -B3 Conveyor conveyor.belt in FH
 machine -L1 Labeller packaging.labeller in FH
 machine -CP1 Case packer packaging.case-packer in FH
 machine -P1 Palletiser packaging.palletiser in FH
 machine -L2 Water MCC mcc.lineup in MR
 machine -L3 Filling MCC mcc.lineup in MR
-machine -B3 Main board core.board in CR
+machine -B4 Main board core.board in CR
 machine -P2 Water PLC core.plc in CR
 machine -P3 Line PLC core.plc in CR
 machine -ES1 E-stop core.e-stop in CR
@@ -24,6 +25,7 @@ finding SITE-04 Info Conveyor is a stand-in until the conveyor-kit add-on is ins
 finding SITE-04 Info E-stop is a simple stand-in machine, not a maker's product
 finding SITE-04 Info Filler is a stand-in until the conveyor-kit add-on is installed
 finding SITE-04 Info Filling MCC is a stand-in until the mcc-kit add-on is installed
+finding SITE-04 Info Filling pumps is a stand-in until the process-pumping add-on is installed
 finding SITE-04 Info Intake pumps is a stand-in until the process-pumping add-on is installed
 finding SITE-04 Info Labeller is a stand-in until the conveyor-kit add-on is installed
 finding SITE-04 Info Line PLC is a simple stand-in machine, not a maker's product
@@ -40,6 +42,7 @@ link Power Main board.out24 -> Line PLC.supply
 link Power Main board.out24 -> Water PLC.supply
 link Power Main board.out400 -> Case packer.supply
 link Power Main board.out400 -> Filling MCC.supply
+link Power Main board.out400 -> Filling pumps.supply
 link Power Main board.out400 -> Intake pumps.supply
 link Power Main board.out400 -> Labeller.supply
 link Power Main board.out400 -> Palletiser.supply
@@ -48,13 +51,15 @@ link Power Water MCC.feeder_star_delta -> Water treatment.supply
 link Process Case packer.cases_out -> Palletiser.cases_in
 link Process Conveyor.discharge -> Labeller.bottles_in
 link Process Filler.discharge -> Conveyor.infeed
+link Process Filling pumps.outlet -> Filler.inlet
 link Process Intake pumps.outlet -> Water treatment.raw_in
 link Process Labeller.bottles_out -> Case packer.bottles_in
-link Process Water treatment.treated_out -> Filler.inlet
+link Process Water treatment.treated_out -> Filling pumps.inlet
 link Signal Case packer.fault -> Line PLC.di3
 link Signal Conveyor.run_fb -> Line PLC.di1
 link Signal E-stop.status -> Line PLC.di4
 link Signal Filler.fault -> Line PLC.di0
+link Signal Filling pumps.fault -> Water PLC.di3
 link Signal Intake pumps.fault -> Water PLC.di0
 link Signal Labeller.fault -> Line PLC.di2
 link Signal Line PLC.do0 -> Filler.run_cmd
@@ -65,26 +70,29 @@ link Signal Palletiser.fault -> Water PLC.di2
 link Signal Water PLC.do0 -> Intake pumps.run_cmd
 link Signal Water PLC.do1 -> Water treatment.run_cmd
 link Signal Water PLC.do2 -> Palletiser.run_cmd
+link Signal Water PLC.do3 -> Filling pumps.run_cmd
 link Signal Water treatment.fault -> Water PLC.di1
 link Signal Water treatment.flow_pv -> Water PLC.ai0
 safety Plant emergency stop removes power from Case packer
 safety Plant emergency stop removes power from Conveyor
 safety Plant emergency stop removes power from Filler
+safety Plant emergency stop removes power from Filling pumps
 safety Plant emergency stop removes power from Intake pumps
 safety Plant emergency stop removes power from Labeller
 safety Plant emergency stop removes power from Palletiser
 safety Plant emergency stop removes power from Water treatment
+page -B3 Conveyor (10 lines)
 page -L1 Labeller (13 lines)
 page -CP1 Case packer (13 lines)
 page -P1 Palletiser (12 lines)
 page -L2 Water MCC (10 lines)
 page -L3 Filling MCC (11 lines)
-page -B3 Main board (13 lines)
-page -P2 Water PLC (13 lines)
+page -B4 Main board (14 lines)
+page -P2 Water PLC (15 lines)
 page -P3 Line PLC (15 lines)
 page -ES1 E-stop (6 lines)
 page -B1 Intake pumps (9 lines)
 page -U1 Water treatment (11 lines)
+page -B2 Filling pumps (10 lines)
 page -FW1 Filler (13 lines)
-page -B2 Conveyor (10 lines)
-page Site Example (51 lines)
+page Site Example (56 lines)

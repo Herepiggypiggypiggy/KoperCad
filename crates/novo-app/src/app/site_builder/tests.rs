@@ -928,7 +928,7 @@ fn a_supply_link_that_cannot_work_is_an_error() {
         .unwrap();
         all_findings(&site, &Default::default(), &ratings)
             .into_iter()
-            .filter(|f| f.code == "SB-02")
+            .filter(|f| f.code == "SB-02" || f.code == "SB-04")
             .map(|f| (f.severity, f.message))
             .collect::<Vec<_>>()
     };
@@ -953,7 +953,7 @@ fn the_examples_have_no_link_that_cannot_work() {
         load(&mut site, &palette).unwrap();
         let bad: Vec<_> = all_findings(&site, &Default::default(), &ratings)
             .into_iter()
-            .filter(|f| f.code == "SB-02")
+            .filter(|f| f.code == "SB-02" || f.code == "SB-04")
             .map(|f| f.message)
             .collect();
         assert_eq!(bad, Vec::<String>::new(), "{name}");
