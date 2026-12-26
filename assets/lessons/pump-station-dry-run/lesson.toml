@@ -10,6 +10,7 @@ explain = "A pump that runs without water damages itself. In this station the fl
 explain_nl = "Een pomp die zonder water draait, beschadigt zichzelf. In dit station is de vlotterschakelaar een verbreekcontact dat de loopaanrelais voedt, zodat zowel laag water als een gebroken draad de pompen stopt."
 track = "start"
 paths = [{ id = "plants", order = 10 }]
+next = ["mcc-feeders"]
 order = 96
 level = "beginner"
 minutes = 9

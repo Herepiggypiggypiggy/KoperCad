@@ -10,6 +10,7 @@ explain = "A plant can be split into bays, each with its own emergency stop. Pre
 explain_nl = "Een installatie kan in vakken zijn verdeeld, elk met een eigen noodstop. Indrukken stopt de eigen velden en laat het andere vak draaien, en loslaten start niets vanzelf opnieuw."
 track = "start"
 paths = [{ id = "plants", order = 30 }]
+next = ["hoist-interlock"]
 order = 98
 level = "beginner"
 minutes = 9
@@ -97,8 +98,8 @@ how_nl = ["Kies het antwoord dat je verwacht."]
 expect = { predicted = true }
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Yes, it takes up where it was", "No, someone has to press start", "Yes, after a few seconds"]
-options_nl = ["Ja, hij gaat verder waar hij was", "Nee, iemand moet op start drukken", "Ja, na een paar tellen"]
+options = ["Yes, it takes up where it left off", "No, someone has to press start", "Yes, after a few seconds"]
+options_nl = ["Ja, hij gaat verder waar hij gebleven was", "Nee, iemand moet op start drukken", "Ja, na een paar tellen"]
 answer = 1
 why = "The stop broke the seal-in circuit, so the contactor has nothing to hold it until start is pressed again."
 why_nl = "De stop verbrak de houdkring, dus niets houdt de magneetschakelaar vast tot er weer op start wordt gedrukt."

@@ -106,7 +106,7 @@ pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
 options = [ "It drops out and stays out after you let go of it", "It never drops out, even while stop is held", "It drops out while held, then pulls in again" ]
-options_nl = [ "Hij valt af en blijft uit als je stop loslaat", "Hij valt nooit af, ook niet met stop ingedrukt", "Hij valt af zolang ingedrukt en trekt dan weer aan" ]
+options_nl = [ "Hij valt af en blijft uit als je stop loslaat", "Hij valt nooit af, ook niet met de stop ingedrukt", "Hij valt af bij indrukken en trekt daarna weer aan" ]
 answer = 2
 why = "Stop now breaks the feed, so the coil drops. When you let go the feed returns and something keeps the coil fed without start."
 why_nl = "Stop onderbreekt nu de voeding, dus de spoel valt af. Als je loslaat keert de voeding terug en iets houdt de spoel gevoed zonder start."

@@ -10,6 +10,7 @@ explain = "In a motor control centre every motor has its own feeder with its own
 explain_nl = "In een motorbesturingskast heeft elke motor een eigen afgaand veld met beveiliging, magneetschakelaar en knoppen, zodat er een kan stoppen terwijl de andere doordraaien. De noodstop is gedeeld en schakelt alles af."
 track = "start"
 paths = [{ id = "plants", order = 20 }]
+next = ["mcc-one-trips"]
 order = 97
 level = "beginner"
 minutes = 10
@@ -79,8 +80,8 @@ title = "Stop one, keep the other"
 title_nl = "Stop er een, houd de ander"
 text = "Stop only the feed pump with -S11. The fan keeps running."
 text_nl = "Stop alleen de voedingspomp met -S11. De ventilator blijft draaien."
-how = ["Press the round badge of the stop button **-S11** and let go."]
-how_nl = ["Druk op de ronde knop van de stopknop **-S11** en laat los."]
+how = ["Press and hold the round badge of the stop button **-S11** for a moment, then let go."]
+how_nl = ["Houd de ronde knop van de stopknop **-S11** even ingedrukt en laat dan los."]
 expect = { all = [ { not = { coil_on = "-K1" } }, { coil_on = "-K2" }, { not = { pole_closed = "-S11" } } ] }
 solve = [ { live_pole = { device = "-S11" } } ]
 hints = ["The stop button is a break contact above the start button."]
@@ -97,8 +98,8 @@ how_nl = ["Kies het antwoord dat je verwacht."]
 expect = { predicted = true }
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["Mains and delta, at once", "Mains and star, delta later", "Star only, mains later"]
-options_nl = ["Net en driehoek, direct", "Net en ster, driehoek later", "Alleen ster, net later"]
+options = ["Mains and delta, at once", "Mains and star, delta later", "Star only, the mains contactor later"]
+options_nl = ["Net en driehoek, direct", "Net en ster, driehoek later", "Alleen ster, het netrelais later"]
 answer = 1
 why = "Star first keeps the starting current low; a timer changes over to delta once the motor is up to speed."
 why_nl = "Eerst ster houdt de aanloopstroom laag; een timer schakelt over naar driehoek als de motor op toeren is."

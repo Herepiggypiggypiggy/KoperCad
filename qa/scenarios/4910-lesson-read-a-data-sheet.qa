@@ -23,6 +23,8 @@ wait 6
 wait 12
 shot 02-drawer-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 ferrule
 expect "Predict: a ferrule changes the range"
 shot 03-ferrule-card
@@ -65,10 +67,13 @@ wait 6
 wait 12
 shot 06-check-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 fix
 expect "Fix the wire"
 shot 07-fix-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 07-fix-after

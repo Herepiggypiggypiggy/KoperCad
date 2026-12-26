@@ -126,7 +126,7 @@ expect = { predicted = true }
 solve = [ { choose = 2 } ]
 [step.predict]
 options = ["The start button -S1", "The contactor -K1", "The relay -F2"]
-options_nl = ["De startknop -S1", "De contactor -K1", "Het overstroomrelais -F2"]
+options_nl = ["De startknop -S1", "De contactor -K1", "Het relais -F2"]
 answer = 2
 why = "The open reading was on the contact of -F2."
 why_nl = "De open meting zat op het contact van -F2."

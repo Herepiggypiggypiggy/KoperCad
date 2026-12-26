@@ -54,8 +54,8 @@ how_nl = ["Kies het antwoord dat je verwacht."]
 expect = { predicted = true }
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["It reverses at once", "Nothing: the down coil stays out", "Both contactors pull in"]
-options_nl = ["Hij keert meteen om", "Niets: de spoel voor omlaag blijft uit", "Beide magneetschakelaars trekken aan"]
+options = ["It reverses at once", "Nothing: the down coil stays out", "Both contactors pull in together"]
+options_nl = ["Hij keert meteen om", "Niets: de spoel voor omlaag blijft uit", "Beide magneetschakelaars trekken samen aan"]
 answer = 1
 why = "A break contact of -K1 sits in the down circuit, so -K2 cannot pull in while -K1 is in."
 why_nl = "Een verbreekcontact van -K1 zit in de omlaag-kring, dus -K2 kan niet aantrekken zolang -K1 aan is."

@@ -189,7 +189,7 @@ options = [
 ]
 options_nl = [
   "Een hoofdpool van de contactor -K1 sluit niet",
-  "Een geleider van het relais naar V1 is onderbroken",
+  "Een draad van het relais naar V1 is onderbroken",
   "Fase L2 ontbreekt al bij de voeding",
 ]
 answer = 1

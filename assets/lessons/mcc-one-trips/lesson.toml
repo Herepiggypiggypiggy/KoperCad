@@ -10,6 +10,7 @@ explain = "Each feeder has its own motor protection breaker, and its contact sit
 explain_nl = "Elk veld heeft een eigen motorbeveiligingsschakelaar, en het contact zit in de stuurstroomkring van dat veld. Een uitval stopt alleen die motor, en hij blijft na het resetten stil tot iemand op start drukt."
 track = "start"
 paths = [{ id = "plants", order = 25 }]
+next = ["water-bays"]
 order = 98
 level = "beginner"
 minutes = 8
@@ -80,8 +81,8 @@ how_nl = ["Kies het antwoord dat je verwacht."]
 expect = { predicted = true }
 solve = [ { choose = 1 } ]
 [step.predict]
-options = ["The pump starts for a moment", "Nothing: the trip contact is open", "The fan stops as well"]
-options_nl = ["De pomp start even", "Niets: het uitvalcontact is open", "De ventilator stopt ook"]
+options = ["The pump starts for a moment", "Nothing: the trip contact is open", "The fan stops along with the pump"]
+options_nl = ["De pomp start even", "Niets: het uitvalcontact is open", "De ventilator stopt samen met de pomp"]
 answer = 1
 why = "The auxiliary contact of -Q1 in the control circuit is open while it is tripped, so the coil has no path."
 why_nl = "Het hulpcontact van -Q1 in de stuurstroomkring is open zolang hij uitgevallen is, dus de spoel heeft geen weg."
