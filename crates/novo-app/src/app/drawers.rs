@@ -362,6 +362,7 @@ impl NovoApp {
                     self.wb.terminal_edit.rows.clear();
                 }
                 DrawerAction::Terminal(ToolbarAction::Restore(wires)) => {
+                    self.learn_command("terminal.restore_declined");
                     self.restore_declined(&wires);
                 }
                 DrawerAction::AcceptOne(key, cable_type) => self.accept_one_cable(key, cable_type),
