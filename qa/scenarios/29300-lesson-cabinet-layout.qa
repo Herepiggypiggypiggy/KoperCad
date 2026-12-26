@@ -54,6 +54,8 @@ shot 05-overlap-after
 check_layout
 note step 6 read-problem
 expect "Read what is wrong"
+# The strip says its count is this plate's; the top bar counts the whole project (B7-104).
+expect "On this plate:"
 shot 06-read-problem-card
 wait 12
 shot 06-read-problem-after
