@@ -212,7 +212,9 @@ fn io_map(project: &Project, index: &PlcIndex) -> (IoMap, Vec<String>) {
 impl PlcRun {
     /// The program variables the signal recorder draws with the circuit this frame: none unless the
     /// CPU is running.
-    pub(in crate::app) fn recorded_values(&self) -> Vec<(String, novo_sim::recorder::ProgramValue)> {
+    pub(in crate::app) fn recorded_values(
+        &self,
+    ) -> Vec<(String, novo_sim::recorder::ProgramValue)> {
         match self.looped.as_ref().filter(|_| self.running) {
             Some(l) => self.record.values(l.bench.runtime()),
             None => Vec::new(),
@@ -872,7 +874,11 @@ fn why_block(
         if w.operands.is_empty() {
             ui.weak("reads nothing");
         } else {
-            let list: Vec<String> = w.operands.iter().map(|(n, v)| format!("{n} = {v}")).collect();
+            let list: Vec<String> = w
+                .operands
+                .iter()
+                .map(|(n, v)| format!("{n} = {v}"))
+                .collect();
             ui.label(format!("reads {}", list.join(", ")));
         }
     }
@@ -881,12 +887,7 @@ fn why_block(
 }
 
 /// The ladder with power flow, and the variables.
-fn monitor(
-    ui: &mut egui::Ui,
-    looped: &mut ClosedLoop,
-    cpu: &mut CpuUi,
-    text: &str,
-) -> Option<u32> {
+fn monitor(ui: &mut egui::Ui, looped: &mut ClosedLoop, cpu: &mut CpuUi, text: &str) -> Option<u32> {
     let runtime = looped.bench.runtime();
     let rungs = runtime.program().rungs.clone();
     if !rungs.is_empty() {
@@ -977,7 +978,9 @@ fn monitor(
                     }
                     if ui
                         .small_button("Why?")
-                        .on_hover_text("The statements that write this variable and what they read now")
+                        .on_hover_text(
+                            "The statements that write this variable and what they read now",
+                        )
                         .clicked()
                     {
                         cpu.why_name = Some(w.name.clone());
@@ -1247,7 +1250,10 @@ mod tests {
         assert!(start.3, "start is wired to a channel of -A1");
         assert!(row("run").3);
         assert!(!row("delay").3, "a program-only variable has no channel");
-        assert!(x.free_count() <= 1, "DI 1 is named by stop_ok, nothing else is free");
+        assert!(
+            x.free_count() <= 1,
+            "DI 1 is named by stop_ok, nothing else is free"
+        );
     }
 
     #[test]
