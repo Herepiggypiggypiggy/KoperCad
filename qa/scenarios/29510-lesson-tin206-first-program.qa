@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Run a first PLC program against the drawing (tin206-first-program)
 @area Learn
+@auto_next
 # Walk written from `kopercad-cli lesson qa tin206-first-program`. Hand-edited so that every step is real input (typing, held presses, page jumps): "Do it for me" is never used.
 key ctrl+k
 wait 4

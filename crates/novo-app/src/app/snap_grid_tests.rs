@@ -146,6 +146,24 @@ fn the_snap_command_is_in_the_draw_menu_and_the_command_field() {
 }
 
 #[test]
+fn zoom_to_selection_fills_the_view_with_the_selected_part() {
+    let (_dir, mut d) = drive();
+    let a = d.place("mcb3", 80.0, 48.0);
+    d.place("coil", 200.0, 144.0);
+    d.frame();
+    select(&mut d, &[a]);
+    let zoom = |d: &mut Drive| d.app.canvas.schematic().expect("editor").canvas.view().1;
+    let before = zoom(&mut d);
+    d.app
+        .run_command(&d.ctx.clone(), "view.zoom_selection", None);
+    for _ in 0..40 {
+        d.frame();
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    assert!(zoom(&mut d) > before, "{} -> {}", before, zoom(&mut d));
+}
+
+#[test]
 fn shift_on_the_drop_keeps_the_paste_on_the_pointer() {
     let (_dir, mut d) = drive();
     let a = d.place("mcb3", 80.0, 48.0);
@@ -170,4 +188,27 @@ fn shift_on_the_drop_keeps_the_paste_on_the_pointer() {
     assert_eq!(d.doc().project().symbols().count(), 3);
     drop(&mut d, 240.0, false);
     assert_eq!(d.doc().project().symbols().count(), 3, "the paste is over");
+}
+
+#[test]
+fn a_copy_moves_on_past_a_part_that_is_in_its_way() {
+    let (_dir, mut d) = drive();
+    let coil = d.place("coil", 80.0, 136.0);
+    // A second coil of its own just to the right, where the copy would go.
+    d.place("coil", 112.0, 136.0);
+    select(&mut d, &[coil]);
+    d.app.run_command(&d.ctx.clone(), "edit.duplicate", None);
+    d.frame();
+    let at: Vec<Point> = d
+        .doc()
+        .project()
+        .symbols()
+        .map(|s| s.placement.origin)
+        .collect();
+    assert_eq!(at.len(), 3);
+    for (i, a) in at.iter().enumerate() {
+        for b in &at[i + 1..] {
+            assert!(a.distance(*b) >= 11.9, "two coils on one spot: {at:?}");
+        }
+    }
 }

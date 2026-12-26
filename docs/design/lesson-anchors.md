@@ -150,6 +150,9 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `emc.whatif.after`: {ui:emc.whatif.after} shows **After**
 - `emc.whatif.apply`: {ui:emc.whatif.apply} shows **Apply**
 - `emc.whatif.before`: {ui:emc.whatif.before} shows **Before**
+- `filter_plant.dirty`: {ui:filter_plant.dirty} shows **Nearly dirty filter**
+- `filter_plant.lamp`: {ui:filter_plant.lamp} shows **UV lamp works**
+- `filter_plant.time`: {ui:filter_plant.time} shows **10×**
 - `handover.anyway`: {ui:handover.anyway} shows **Hand over anyway**
 - `handover.fix`: {ui:handover.fix} shows **Fix these first**
 - `heat.advice.add`: {ui:heat.advice.add} shows **Add button of the best option**
@@ -165,7 +168,10 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `heat.whatif.go`: {ui:heat.whatif.go} shows **Try the fixes button**
 - `help.button`: {ui:help.button} shows **Help button**
 - `inspector.description`: {ui:inspector.description} shows **Description field**
+- `inspector.ex_marking`: {ui:inspector.ex_marking} shows **Ex marking field**
+- `inspector.part`: {ui:inspector.part} shows **Choose...**
 - `inspector.rated_current`: {ui:inspector.rated_current} shows **Rated current field**
+- `inspector.zone`: {ui:inspector.zone} shows **Hazardous zone field**
 - `issue.pill`: {ui:issue.pill} shows **Issues**
 - `issues.list`: {ui:issues.list} shows **Issues list**
 - `issues.restore`: {ui:issues.restore} shows **Restore**
@@ -317,12 +323,16 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `sizing.enclosures`: {ui:sizing.enclosures} shows **Enclosures button**
 - `sizing.free_space`: {ui:sizing.free_space} shows **Free space input**
 - `sizing.inside_max`: {ui:sizing.inside_max} shows **Inside max input**
+- `standards.assumptions`: {ui:standards.assumptions} shows **Assumptions block**
 - `standards.calculations`: {ui:standards.calculations} shows **Calculations button**
-- `standards.iec60204`: {ui:standards.iec60204} shows **IEC 60204-1 tick**
+- `standards.iec60204`: {ui:standards.iec60204} shows **IEC 60204-1**
 - `standards.inputs`: {ui:standards.inputs} shows **Electrical inputs button**
-- `standards.nfpa79`: {ui:standards.nfpa79} shows **NFPA 79 tick**
+- `standards.limit_reason`: {ui:standards.limit_reason} shows **Reason for the limit box**
+- `standards.limit_value`: {ui:standards.limit_value} shows **New limit value box**
+- `standards.limits`: {ui:standards.limits} shows **Limits of the standard**
+- `standards.nfpa79`: {ui:standards.nfpa79} shows **NFPA 79**
 - `standards.save_pdf`: {ui:standards.save_pdf} shows **Save report as PDF**
-- `standards.ul508a`: {ui:standards.ul508a} shows **UL 508A tick**
+- `standards.ul508a`: {ui:standards.ul508a} shows **UL 508A**
 - `start.learn`: {ui:start.learn} shows **Learn**
 - `switcher.cabinet`: {ui:switcher.cabinet} shows **Cabinet chip**
 - `switcher.commissioning`: {ui:switcher.commissioning} shows **Commissioning chip**
@@ -382,6 +392,8 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `cogs_examples_added`
 - `commissioning_failed`
 - `device_rename_started`
+- `dol_starter_placed`
+- `live_button_let_go`
 - `live_reset`
 - `live_why_asked`
 - `macro_parameters_saved`
@@ -392,6 +404,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `outline_renamed`
 - `place_opened`
 - `plc_program_run`
+- `plc_program_typed`
 - `problem_waived`
 - `proposal_accept`
 - `proposal_next`
@@ -409,6 +422,11 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `where_shown`
 - `wire_cut_exported`
 - `wire_number_refused`
+- `wire_numbering_by_page_all`
+- `wire_numbering_by_page_this`
 - `wire_numbering_closed`
+- `wire_numbering_scheme_open`
 - `wire_numbers_applied`
+- `wire_numbers_preview`
 - `wire_numbers_project`
+- `wire_rule_restored`

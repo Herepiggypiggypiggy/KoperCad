@@ -180,17 +180,17 @@ fn a_missing_generator_is_said_in_words_and_listed_as_a_finding() {
     let a = place(&mut site, &e, 1000.0, 1000.0, 100.0).unwrap();
     e.generator = Some("generate.crane_project".into());
     let b = place(&mut site, &e, 6000.0, 1000.0, 100.0).unwrap();
-    let missing = generator_note(&site.instances[&a]).unwrap();
-    assert!(missing.contains("not in this program version"), "{missing}");
-    let known = generator_note(&site.instances[&b]).unwrap();
-    assert!(known.contains("does not run it yet"), "{known}");
+    for id in [a, b] {
+        let note = generator_note(&site.instances[&id]).unwrap();
+        assert!(note.starts_with("No schematics are drawn"), "{note}");
+    }
     let f = findings(&site, &Default::default());
     assert_eq!(f.iter().filter(|f| f.code == "SB-01").count(), 2);
     let (_, pages) = desired(&site);
     assert!(
         pages
             .values()
-            .any(|p| p.lines.join(" ").contains("placeholder page"))
+            .any(|p| p.lines.join(" ").contains("only a summary page"))
     );
 }
 
@@ -467,6 +467,13 @@ fn the_water_bottling_example_loads_without_errors_and_generates() {
 
 /// The core stand-ins and every kit module the examples use, read from the repository.
 fn example_palette() -> Vec<Entry> {
+    let mut entries = palette(None).0;
+    entries.extend(kit_descriptors().iter().map(entry_of));
+    entries
+}
+
+/// The modules of the kits the examples use, read from the add-on sources.
+fn kit_descriptors() -> Vec<novo_site::interface::ModuleDescriptor> {
     use novo_site::interface::ModuleDescriptor;
     macro_rules! kit {
         ($kit:literal, $id:literal) => {
@@ -479,8 +486,7 @@ fn example_palette() -> Vec<Entry> {
             ))
         };
     }
-    let mut entries = palette(None).0;
-    for text in [
+    [
         kit!("process-pumping", "tank.process"),
         kit!("process-pumping", "pump-station.duplex"),
         kit!("process-pumping", "pump-station.booster"),
@@ -495,10 +501,10 @@ fn example_palette() -> Vec<Entry> {
         kit!("conveyor-kit", "packaging.case-packer"),
         kit!("conveyor-kit", "packaging.palletiser"),
         kit!("mcc-kit", "mcc-lineup"),
-    ] {
-        entries.push(entry_of(&ModuleDescriptor::from_toml(text).unwrap()));
-    }
-    entries
+    ]
+    .into_iter()
+    .map(|text| ModuleDescriptor::from_toml(text).unwrap())
+    .collect()
 }
 
 type Load = fn(&mut Site, &[Entry]) -> Result<(), String>;
@@ -748,5 +754,27 @@ fn a_generator_appended_to_a_project_checks_as_it_does_on_its_own() {
         let mut want = [before.clone(), findings_of(source.project())].concat();
         want.sort();
         assert_eq!(findings_of(doc.project()), want, "{id}");
+    }
+}
+
+#[test]
+fn no_shipped_example_asks_a_feeder_for_more_than_it_gives() {
+    let entries = example_palette();
+    let ratings = novo_site::report::ratings_of(
+        novo_site::standin::catalog::core_descriptors()
+            .into_iter()
+            .chain(kit_descriptors()),
+    );
+    for (name, load) in EXAMPLES {
+        let mut site = Site::new("t");
+        load(&mut site, &entries).unwrap();
+        let balance = novo_site::report::load::load_balance(&site, &ratings);
+        let over: Vec<&str> = balance
+            .notes
+            .iter()
+            .filter(|n| n.message.contains("asked for") || n.message.contains("supply rated"))
+            .map(|n| n.message.as_str())
+            .collect();
+        assert!(over.is_empty(), "{name}: {over:?}");
     }
 }

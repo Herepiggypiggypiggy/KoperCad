@@ -1,0 +1,29 @@
+@title Add-on wizard: the paste box names its limit, and a refused check keeps the typed rows
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Product walk PW-B-034 and PW-B-039: a 250 m segment is refused with the wizard left open and the rows kept.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-0.4.0.kcaddon
+key ctrl+k
+wait 6
+text Bus line check
+wait 8
+key Enter
+wait 10
+expect "Devices"
+click_text "Paste rows (the table takes at most"
+wait 4
+shot paste-open
+click 1100 268
+text Infeed;250
+wait 2
+click_text "Add pasted rows"
+wait 4
+click_text "Check the line"
+wait 10
+expect "The bus line does not work"
+expect "Devices"
+shot refused
+check_layout

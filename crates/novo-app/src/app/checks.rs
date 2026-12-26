@@ -265,6 +265,7 @@ impl NovoApp {
         self.wb.issue_ui.pill_rect = response.rect;
         self.anchor_response("issue.pill", &response, "Issues");
         if response.clicked() {
+            self.learn_command("check.problems");
             self.show_issues(true);
         }
         self.punch_pill(ui);
@@ -672,7 +673,9 @@ impl NovoApp {
                 }
                 // The empty space under the list has its own menu: the
                 // filters and all messages at once.
-                let rest = ui.available_height().max(32.0);
+                // A fixed strip: filling the whole height left a list of one or none as tall as the
+                // panel and put "Waived (n)" far below it (walk RW-122).
+                let rest = 32.0;
                 let (_, space) = ui.allocate_exact_size(
                     egui::vec2(ui.available_width(), rest),
                     egui::Sense::click(),
@@ -784,7 +787,23 @@ impl NovoApp {
                             .hint_text("Name or initials")
                             .desired_width(box_width),
                     );
-                    self.anchor("issues.waive_author", by.rect, "Waiver author");
+                    let by_rect = by.rect;
+                    // The last name is still there: a new one typed over it
+                    // replaces it instead of running on after it.
+                    if by.gained_focus()
+                        && let Some(mut state) = egui::TextEdit::load_state(ui.ctx(), by.id)
+                    {
+                        let end = self.wb.issue_ui.waiver_author.chars().count();
+                        state
+                            .cursor
+                            .set_char_range(Some(egui::text::CCursorRange::two(
+                                egui::text::CCursor::new(0),
+                                egui::text::CCursor::new(end),
+                            )));
+                        state.store(ui.ctx(), by.id);
+                    }
+                    by.on_hover_text("Saved in the project file and printed in the report");
+                    self.anchor("issues.waive_author", by_rect, "Waiver author");
                     ui.end_row();
                     ui.label("Date");
                     let date = ui.add(
@@ -794,6 +813,7 @@ impl NovoApp {
                     self.anchor("issues.waive_date", date.rect, "Waiver date");
                     ui.end_row();
                 });
+            ui.weak("The name is saved in the project file.");
             let measure = ui.add(
                 egui::TextEdit::singleline(&mut self.wb.issue_ui.waiver_measure)
                     .hint_text("Compensating measure, if any")
@@ -853,23 +873,21 @@ impl NovoApp {
         let shown = header.show(ui, |ui| {
             for w in waived.iter() {
                 ui.label(&w.problem.message);
-                // One line: the record is cut to the width and in full on hover, so
-                // the row keeps its height and Restore stays in reach.
-                ui.horizontal(|ui| {
-                    let button = ui.small_button("Restore");
-                    self.anchor("issues.restore", button.rect, "Restore");
-                    if button.clicked() {
-                        restore = Some(w.waiver);
-                    }
-                    let detail = w.record.detail();
-                    let text = if detail.is_empty() {
-                        format!("Reason: {}", w.reason)
-                    } else {
-                        format!("Reason: {} ({detail})", w.reason)
-                    };
-                    ui.add(egui::Label::new(egui::RichText::new(&text).weak()).truncate())
-                        .on_hover_text(text);
-                });
+                let button = ui.small_button("Restore");
+                self.anchor("issues.restore", button.rect, "Restore");
+                if button.clicked() {
+                    restore = Some(w.waiver);
+                }
+                // The reason wraps under the button: cut to one line it read "Quote still o..."
+                // (walk RW-122); the whole record is also on hover.
+                let detail = w.record.detail();
+                let text = if detail.is_empty() {
+                    format!("Reason: {}", w.reason)
+                } else {
+                    format!("Reason: {} ({detail})", w.reason)
+                };
+                ui.add(egui::Label::new(egui::RichText::new(&text).weak()).wrap())
+                    .on_hover_text(text);
             }
         });
         self.learn_row(
@@ -984,11 +1002,7 @@ impl NovoApp {
 
     pub(super) fn step_problem(&mut self, forward: bool) {
         self.reveal_problems();
-        let n = self
-            .shown_problems()
-            .iter()
-            .filter(|p| p.page.is_some())
-            .count();
+        let n = self.shown_problems().iter().filter(|p| jumpable(p)).count();
         if n == 0 {
             self.message(Level::Info, "No problems on the drawing");
             // Nothing to jump to: a lesson step that waits for the jump must not tick (F23-2).
@@ -1006,13 +1020,16 @@ impl NovoApp {
             (Some(i), false) => (i + n - 1) % n,
         };
         self.wb.issue_ui.at = Some(at);
-        let index = self
+        // Most serious first, as the list shows them.
+        let mut order: Vec<(usize, usize)> = self
             .shown_problems()
             .iter()
             .enumerate()
-            .filter(|(_, p)| p.page.is_some())
-            .nth(at)
-            .map(|(i, _)| i);
+            .filter(|(_, p)| jumpable(p))
+            .map(|(i, p)| (severity_rank(p.severity), i))
+            .collect();
+        order.sort_unstable();
+        let index = order.get(at).map(|&(_, i)| i);
         if let Some(i) = index {
             self.go_problem(i);
         }
@@ -1022,6 +1039,7 @@ impl NovoApp {
     /// without moving the drawing (a marker's "Show in list").
     pub(super) fn show_in_problem_list(&mut self, index: usize) {
         self.reveal_problems();
+        self.learn_command("check.problems");
         self.show_issues(false);
         let revision = self
             .backend
@@ -1055,6 +1073,7 @@ impl NovoApp {
             _ => None,
         });
         self.jump(Place { page, symbol }, true);
+        self.wb.issue_ui.jumped = symbol.map(|s| (problem.message.clone(), s));
         // A problem that names several symbols (a tag used twice) selects
         // every one of them on the page it opened.
         let here: Vec<AnyId> = self
@@ -1078,6 +1097,14 @@ impl NovoApp {
             self.wb.jump.items = Some((page, here));
         }
     }
+}
+
+/// F8 can go there: a page of the drawing, or a spot on a mounting plate.
+fn jumpable(p: &Problem) -> bool {
+    p.page.is_some()
+        || super::flags::draft(p).is_some_and(|draft| {
+            super::cabinet::flags::is_plate_flag(&novo_flags::Flag::from_draft(draft))
+        })
 }
 
 /// The standard a design-check finding comes from (`IEC 60204-1`, `NFPA 79`,

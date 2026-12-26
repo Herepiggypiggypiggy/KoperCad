@@ -171,3 +171,11 @@ opt-level = 2
 
 [profile.dev.package.novo-examples]
 opt-level = 2
+
+# Every example test also walks the machine through its states (novo-sim) and looks every symbol
+# up (novo-symbols): unoptimised, the walk was a third of the scorecard test.
+[profile.dev.package.novo-sim]
+opt-level = 2
+
+[profile.dev.package.novo-symbols]
+opt-level = 2
