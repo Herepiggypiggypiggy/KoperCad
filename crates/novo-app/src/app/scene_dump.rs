@@ -607,6 +607,7 @@ impl NovoApp {
             dump["recorder"] = json!({
                 "seconds": recorder.rec.now(),
                 "paused": recorder.rec.paused(),
+                "view": format!("recorder view {:?}", recorder.view),
                 "rows": recorder
                     .shown
                     .iter()
