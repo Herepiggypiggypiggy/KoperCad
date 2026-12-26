@@ -252,6 +252,71 @@ fn set_coverage(ui: &mut egui::Ui, project: &Project, state: &BoundFunctions) {
 }
 
 /// Draws the section. `copy` receives the text for the clipboard.
+fn warn_colour() -> egui::Color32 {
+    crate::theme::ui_palette().warning
+}
+
+/// The result of the selected function, drawn first in the window: beside a lesson card the pane
+/// shows about 300 px, and under the name it was a screen below the fold (walk AC-05).
+pub(in crate::app) fn result_line(ui: &mut egui::Ui, project: &Project, state: &mut BoundFunctions) {
+    let Some(f) = state.list.get(state.selected) else {
+        return;
+    };
+    let rating = rate(project, f);
+    let warn = warn_colour();
+    let (required, rated) = if rating.sil_route {
+        (
+            if rating.required_sil == novo_safety::Sil::None {
+                "none".to_owned()
+            } else {
+                rating.required_sil.to_string()
+            },
+            rating.sil_total.as_ref().map(|t| {
+                let level = if t.sil == novo_safety::Sil::None {
+                    "no SIL claimed".to_owned()
+                } else {
+                    t.sil.to_string()
+                };
+                format!("{level} (PFH {:.2e} /h)", t.pfh)
+            }),
+        )
+    } else {
+        (
+            rating.required.to_string(),
+            rating
+                .total
+                .as_ref()
+                .map(|t| format!("{} (PFHd {:.2e} /h)", t.pl, t.pfhd)),
+        )
+    };
+    match rated {
+        Some(text) => {
+            let ok = rating.met() == Some(true);
+            crate::app::model_labels::badge(ui, crate::app::model_labels::Model::Pfhd);
+            let line = ui.colored_label(
+                if ok {
+                    crate::theme::ui_palette().success
+                } else {
+                    crate::theme::ui_palette().error
+                },
+                format!(
+                    "Achieved {text} against required {required}: {}",
+                    if ok { "met" } else { "NOT met" }
+                ),
+            );
+            state
+                .anchors
+                .push(("safety.achieved", line.rect, "Achieved against required"));
+        }
+        None => {
+            ui.colored_label(
+                warn,
+                format!("Required {required}. Not rated until every part has a device and data."),
+            );
+        }
+    }
+}
+
 pub(in crate::app) fn section(
     ui: &mut egui::Ui,
     project: &Project,
@@ -341,59 +406,7 @@ pub(in crate::app) fn section(
             remove = true;
         }
     });
-    // The result sits under the name: at 1366 it was below the fold of the window.
-    let warn = crate::theme::ui_palette().warning;
-    let (required, rated) = if rating.sil_route {
-        (
-            if rating.required_sil == novo_safety::Sil::None {
-                "none".to_owned()
-            } else {
-                rating.required_sil.to_string()
-            },
-            rating.sil_total.as_ref().map(|t| {
-                let level = if t.sil == novo_safety::Sil::None {
-                    "no SIL claimed".to_owned()
-                } else {
-                    t.sil.to_string()
-                };
-                format!("{level} (PFH {:.2e} /h)", t.pfh)
-            }),
-        )
-    } else {
-        (
-            rating.required.to_string(),
-            rating
-                .total
-                .as_ref()
-                .map(|t| format!("{} (PFHd {:.2e} /h)", t.pl, t.pfhd)),
-        )
-    };
-    match rated {
-        Some(text) => {
-            let ok = rating.met() == Some(true);
-            crate::app::model_labels::badge(ui, crate::app::model_labels::Model::Pfhd);
-            let line = ui.colored_label(
-                if ok {
-                    crate::theme::ui_palette().success
-                } else {
-                    crate::theme::ui_palette().error
-                },
-                format!(
-                    "Achieved {text} against required {required}: {}",
-                    if ok { "met" } else { "NOT met" }
-                ),
-            );
-            state
-                .anchors
-                .push(("safety.achieved", line.rect, "Achieved against required"));
-        }
-        None => {
-            ui.colored_label(
-                warn,
-                format!("Required {required}. Not rated until every part has a device and data."),
-            );
-        }
-    }
+    let warn = warn_colour();
     ui.horizontal_wrapped(|ui| {
         row_name(ui, "Severity");
         changed |= choice_anchored(

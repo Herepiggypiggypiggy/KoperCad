@@ -1,0 +1,20 @@
+@title Beside a lesson card the Safety functions result line is the first thing in the window, visible without scrolling
+@area Learn
+@sizes 1366x768 1920x1080
+# Walk AC-05: the "Achieved PL ... against required ..." line sat a screen below the disclaimer, export buttons and tabs,
+# so a learner docked beside the card had to scroll to find it. It is drawn first now.
+key ctrl+k
+wait 4
+text "When a margin is the product"
+wait 6
+key Enter
+wait 40
+key ctrl+k
+wait 4
+text "Safety functions"
+wait 6
+key Enter
+wait 20
+shot result-first
+expect "Achieved PL"
+expect "met"
