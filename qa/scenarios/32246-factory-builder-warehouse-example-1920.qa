@@ -22,6 +22,9 @@ expect "7 machines, 12 links, 3 areas"
 shot loaded
 click_text "Generate…"
 wait 10
+expect "Including a switchboard"
+expect "Including a PLC cabinet"
+expect "safety relay section"
 shot preview
 click_text "Add to this project"
 wait 60

@@ -7,8 +7,6 @@
 
 use std::collections::BTreeMap;
 
-use serde_json::{Value, json};
-
 use novo_addons::kit_content::generators;
 use novo_core::{DeviceTag, Document};
 use novo_examples::gallery::template::crane::build_crane_template_on;
@@ -37,24 +35,44 @@ pub(in crate::app) fn draws(inst: &Instance) -> bool {
         && inst.wizard.get("generator").is_some_and(|g| runnable(g))
 }
 
-/// A module's answer, as typed in its descriptor, as the generator reads it.
-fn answer(text: &str) -> Value {
-    serde_json::from_str::<Value>(text)
-        .ok()
-        .filter(|v| v.is_boolean() || v.is_number())
-        .unwrap_or_else(|| json!(text))
+/// The machine's answers to the generator's questions, typed as the questions are; a question
+/// it does not answer takes the generator's default.
+fn values(
+    spec: &generators::GeneratorSpec,
+    wizard: &BTreeMap<String, String>,
+) -> BTreeMap<String, serde_json::Value> {
+    wizard
+        .iter()
+        .filter(|(k, _)| spec.param(k).is_some())
+        .map(|(k, v)| {
+            let value = match serde_json::from_str::<serde_json::Value>(v) {
+                Ok(n) if n.is_number() || n.is_boolean() || n.is_array() => n,
+                _ => serde_json::Value::String(v.clone()),
+            };
+            (k.clone(), value)
+        })
+        .collect()
 }
 
-/// The project generator `id` makes for a machine with these answers; the generator's
-/// defaults fill in the rest.
+/// What tells one set of drawings from another: the generator and the answers it gets.
+pub(in crate::app) fn answers(id: &str, wizard: &BTreeMap<String, String>) -> String {
+    let mut text = id.to_owned();
+    if let Some(spec) = generators::generator(id) {
+        for (k, v) in values(spec, wizard) {
+            text.push_str(&format!("\n{k}={v}"));
+        }
+    }
+    text
+}
+
+/// The project generator `id` makes with the machine's answers.
 pub(in crate::app) fn build(
     id: &str,
     wizard: &BTreeMap<String, String>,
 ) -> Result<Document, String> {
     let spec = generators::generator(id).ok_or_else(|| format!("no generator {id}"))?;
-    let answers: BTreeMap<String, Value> =
-        wizard.iter().map(|(k, v)| (k.clone(), answer(v))).collect();
-    let get = |key: &str| param_value(spec, &answers, key);
+    let given = values(spec, wizard);
+    let get = |key: &str| param_value(spec, &given, key);
     let mut doc = Document::default();
     let spec = match id {
         "generate.pump_station" => {

@@ -1,0 +1,41 @@
+@title Factory builder: a second Generate draws the switchboard again with the new motor
+@area Schematic
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+open crates/novo-tests/tests/golden/v0.1-motor-starter.novo
+wait 30
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+wait 10
+click_text Simulate
+wait 5
+click_text Site
+wait 5
+click_text "Factory builder"
+wait 30
+click_text "Warehouse and crane"
+wait 30
+click_text "Use this"
+wait 30
+click_text "Generate…"
+wait 10
+click_text "Add to this project"
+wait 90
+expect "Generated:"
+wait 60
+click_text "Generic motor load"
+wait 5
+click 700 420
+wait 10
+click_text "Emergency stop must reach this machine"
+wait 10
+expect "8 machines"
+click_text "Generate…"
+wait 10
+expect "4 motor feeders"
+expect "drawn again"
+shot preview-again
+click_text "Generate the project"
+wait 90
+expect "Generated:"
+shot generated-again
+check_layout

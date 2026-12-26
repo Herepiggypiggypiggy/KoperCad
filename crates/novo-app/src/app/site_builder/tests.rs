@@ -130,6 +130,7 @@ fn generate_makes_pages_once_and_keeps_hand_edits() {
             &mut PageGen {
                 pages,
                 projects: build_projects(&site, &plan).unwrap(),
+                cabinets: Default::default(),
             },
         )
         .unwrap();
@@ -214,7 +215,11 @@ fn a_crane_on_the_site_gets_its_schematics_once_under_its_own_tag() {
         let plan = store::plan(doc.project(), &want, &scope(&site)).unwrap();
         let projects = build_projects(&site, &plan).unwrap();
         let accept = Accept::all(&plan);
-        let mut generator = PageGen { pages, projects };
+        let mut generator = PageGen {
+            pages,
+            projects,
+            cabinets: Default::default(),
+        };
         store::apply(doc, "Generate", &plan, &want, &accept, &mut generator).unwrap()
     };
     run(&mut doc);
@@ -284,7 +289,11 @@ fn the_warehouse_example_loads_without_errors_and_generates() {
         let (want, pages) = desired(&site);
         let plan = store::plan(doc.project(), &want, &scope(&site)).unwrap();
         let projects = build_projects(&site, &plan).unwrap();
-        let mut generator = PageGen { pages, projects };
+        let mut generator = PageGen {
+            pages,
+            projects,
+            cabinets: Default::default(),
+        };
         let accept = Accept::all(&plan);
         store::apply(&mut doc, "Generate", &plan, &want, &accept, &mut generator).unwrap();
         assert!(doc.project().pages().count() > site.instances.len());
@@ -345,7 +354,11 @@ fn the_pumping_line_example_loads_without_errors_and_generates() {
     let (want, pages) = desired(&site);
     let plan = store::plan(doc.project(), &want, &scope(&site)).unwrap();
     let projects = build_projects(&site, &plan).unwrap();
-    let mut generator = PageGen { pages, projects };
+    let mut generator = PageGen {
+        pages,
+        projects,
+        cabinets: Default::default(),
+    };
     let accept = Accept::all(&plan);
     store::apply(&mut doc, "Generate", &plan, &want, &accept, &mut generator).unwrap();
     assert!(doc.project().pages().count() > site.instances.len());
@@ -366,7 +379,11 @@ fn generate_draws_the_machines_and_links_on_the_pages() {
         let (want, pages) = desired(site);
         let plan = store::plan(doc.project(), &want, &scope(site)).unwrap();
         let projects = build_projects(site, &plan).unwrap();
-        let mut generator = PageGen { pages, projects };
+        let mut generator = PageGen {
+            pages,
+            projects,
+            cabinets: Default::default(),
+        };
         let accept = Accept::all(&plan);
         store::apply(doc, "Generate", &plan, &want, &accept, &mut generator).unwrap();
         *site = store::load(doc.project()).unwrap().unwrap();
@@ -468,7 +485,11 @@ fn the_water_bottling_example_loads_without_errors_and_generates() {
     let (want, pages) = desired(&site);
     let plan = store::plan(doc.project(), &want, &scope(&site)).unwrap();
     let projects = build_projects(&site, &plan).unwrap();
-    let mut generator = PageGen { pages, projects };
+    let mut generator = PageGen {
+        pages,
+        projects,
+        cabinets: Default::default(),
+    };
     let accept = Accept::all(&plan);
     store::apply(&mut doc, "Generate", &plan, &want, &accept, &mut generator).unwrap();
     assert!(doc.project().pages().count() > site.instances.len());
@@ -806,6 +827,148 @@ fn an_industry_template_is_a_working_site_with_every_motor_fed_controlled_and_st
             t.name
         );
     }
+}
+
+#[test]
+fn the_switchboard_is_drawn_with_a_feeder_for_every_motor() {
+    let mut site = Site::new("Test");
+    let (palette, _) = palette(None);
+    let pick = |id: &str| palette.iter().find(|e| e.snapshot.module_id == id).unwrap();
+    place(&mut site, pick("core.board"), 0.0, 0.0, 100.0).unwrap();
+    place(&mut site, pick("core.pump"), 5000.0, 0.0, 100.0).unwrap();
+    place(&mut site, pick("core.belt"), 9000.0, 3000.0, 100.0).unwrap();
+    let ratings = ratings(None);
+    let feeders = super::feeders::plan(&site, &ratings);
+    assert_eq!(feeders.rows.len(), 2, "{:?}", feeders.notes);
+    assert!(
+        feeders
+            .rows
+            .iter()
+            .all(|r| r.length_m > 5.0 && r.power_kw > 0.0)
+    );
+    let doc = super::feeders::build(&site, &feeders).unwrap();
+    let pages = doc.project().pages().count();
+    let devices = doc.project().devices().count();
+    assert!(
+        pages >= 3 && devices >= 8,
+        "{pages} pages, {devices} devices"
+    );
+
+    // Generate puts those drawings into the project, once.
+    use novo_site::model::regen::{Accept, Desired, Owner};
+    use novo_site::model::store;
+    let mut project = novo_core::Document::default();
+    let (mut want, page_texts) = desired(&site);
+    want.push(Desired::new(
+        Owner::Site,
+        super::feeders::KEY,
+        "machines",
+        &super::feeders::hash_text(&feeders),
+    ));
+    project
+        .transact("Store", |tx| store::save_in(tx, &site))
+        .unwrap();
+    let plan = store::plan(project.project(), &want, &scope(&site)).unwrap();
+    let mut generator = PageGen {
+        pages: page_texts,
+        projects: build_projects(&site, &plan).unwrap(),
+        cabinets: [(super::feeders::KEY, (doc, "SB"))].into(),
+    };
+    store::apply(
+        &mut project,
+        "Generate",
+        &plan,
+        &want,
+        &Accept::all(&plan),
+        &mut generator,
+    )
+    .unwrap();
+    assert!(project.project().devices().count() >= devices);
+    let again = store::plan(project.project(), &want, &scope(&site)).unwrap();
+    assert_eq!(again.counts().get("create"), None);
+}
+
+#[test]
+fn the_plc_cabinet_is_drawn_from_the_sites_io_list() {
+    let mut site = Site::new("Test");
+    let entries = example_palette();
+    super::example::warehouse(&mut site, &entries).unwrap();
+    let plan = super::example::routes(&site);
+    let ratings = ratings(None);
+    let signals = super::plc_pages::plan(&site, &plan, &ratings);
+    assert!(!signals.groups.is_empty(), "{:?}", signals.notes);
+    let doc = super::plc_pages::build(&site, &signals).unwrap();
+    let (pages, devices) = (
+        doc.project().pages().count(),
+        doc.project().devices().count(),
+    );
+    assert!(
+        pages >= 2 && devices >= signals.groups.len(),
+        "{pages} pages, {devices} devices"
+    );
+}
+
+#[test]
+fn untouched_drawings_are_replaced_and_worked_on_ones_are_kept() {
+    use novo_site::model::regen::Owner;
+    let mut small = novo_core::Document::default();
+    small
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            write_lines(tx, page, &["first".to_owned()])
+        })
+        .unwrap();
+    let mut doc = novo_core::Document::default();
+    let ids = doc
+        .transact("Append", |tx| {
+            let structure = novo_core::DeviceTag::default();
+            let done = novo_workflow::append::append_project(tx, small.project(), &structure)?;
+            super::replace::stamp(tx, Owner::Site, "k", &done.ids)?;
+            Ok(done.ids)
+        })
+        .unwrap()
+        .0;
+    let found = super::replace::untouched(doc.project(), Owner::Site, "k").expect("untouched");
+    assert_eq!(found.len(), ids.len());
+
+    // A text the user adds on a generated page keeps the whole drawing.
+    let page = doc.project().pages().next().unwrap().id;
+    doc.transact("Mine", |tx| write_lines(tx, page, &["my note".to_owned()]))
+        .unwrap();
+    assert!(super::replace::untouched(doc.project(), Owner::Site, "k").is_none());
+    assert!(super::replace::untouched(doc.project(), Owner::Site, "other").is_none());
+}
+
+#[test]
+fn an_emergency_stop_on_the_site_gives_the_switchboard_a_safety_section() {
+    let mut site = Site::new("Test");
+    let (palette, _) = palette(None);
+    let pick = |id: &str| palette.iter().find(|e| e.snapshot.module_id == id).unwrap();
+    place(&mut site, pick("core.board"), 0.0, 0.0, 100.0).unwrap();
+    for i in 0..3 {
+        place(
+            &mut site,
+            pick("core.pump"),
+            5000.0,
+            f64::from(i) * 3000.0,
+            100.0,
+        )
+        .unwrap();
+    }
+    let ratings = ratings(None);
+    let plain = super::feeders::plan(&site, &ratings);
+    place(&mut site, pick("core.e-stop"), 0.0, 6000.0, 100.0).unwrap();
+    let safe = super::feeders::plan(&site, &ratings);
+    assert!(!plain.safety && safe.safety);
+    assert_ne!(
+        super::feeders::hash_text(&plain),
+        super::feeders::hash_text(&safe)
+    );
+    let count = |f: &super::feeders::Feeders| {
+        let doc = super::feeders::build(&site, f).unwrap();
+        doc.project().devices().count()
+    };
+    assert!(count(&safe) > count(&plain));
 }
 
 /// Every kit machine Generate draws, with what its drawings hold.
