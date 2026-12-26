@@ -254,6 +254,21 @@ pub enum LinkKind {
 }
 
 impl PortKind {
+    /// The kind as a person reads it.
+    pub fn word(self) -> &'static str {
+        match self {
+            PortKind::PowerIn => "power in",
+            PortKind::PowerOut => "power out",
+            PortKind::SignalIn => "signal in",
+            PortKind::SignalOut => "signal out",
+            PortKind::Interlock => "interlock",
+            PortKind::Safety => "safety",
+            PortKind::Bus => "bus",
+            PortKind::ProcessIn => "process in",
+            PortKind::ProcessOut => "process out",
+        }
+    }
+
     /// The link kind this port takes part in.
     pub fn link_kind(self) -> LinkKind {
         match self {
@@ -724,8 +739,8 @@ impl Site {
         let (ti, tp) = self.port(&to)?;
         let (fk, tk) = (fp.kind, tp.kind);
         let (fname, tname) = (
-            format!("{}.{}", fi.name, fp.id),
-            format!("{}.{}", ti.name, tp.id),
+            format!("{} {}", fi.name, fp.shown()),
+            format!("{} {}", ti.name, tp.shown()),
         );
         if from.instance == to.instance {
             return Err(SiteError::Invalid(format!(
@@ -741,7 +756,9 @@ impl Site {
         };
         if !pairs {
             return Err(SiteError::Invalid(format!(
-                "{fname} ({fk:?}) cannot be linked to {tname} ({tk:?})"
+                "{fname} ({}) cannot be linked to {tname} ({})",
+                fk.word(),
+                tk.word()
             )));
         }
         if self.links.values().any(|l| {
@@ -757,7 +774,7 @@ impl Site {
         {
             let src = self
                 .port(&l.from)
-                .map(|(i, p)| format!("{}.{}", i.name, p.id))
+                .map(|(i, p)| format!("{} {}", i.name, p.shown()))
                 .unwrap_or_default();
             return Err(SiteError::InUse(format!(
                 "{tname} already has a source ({src})"
