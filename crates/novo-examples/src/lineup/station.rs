@@ -671,10 +671,11 @@ impl PlcStation {
         let card_tags = add_cards(&mut s, &plan.cards, "");
         cpu_page(&mut s, &plan);
         card_supplies(&mut s, &plan.cards, &card_tags, 0);
-        s.device(
+        s.device_with(
             s.tag("A1"),
             "PLC CPU".into(),
             Part::Article("PLC-CPU-24VDC".into()),
+            &[("rail.keep_order", "yes")],
         );
 
         let mut counters = Counters::default();
@@ -1245,10 +1246,11 @@ fn node_interface(s: &mut Draft, plan: &StationPlan, k: usize) {
             );
         }
     }
-    s.device(
+    s.device_with(
         s.tag("A1"),
         format!("PROFINET interface module, {}", r.name),
         Part::Article("PLC-IM-PN".into()),
+        &[("rail.keep_order", "yes")],
     );
 }
 

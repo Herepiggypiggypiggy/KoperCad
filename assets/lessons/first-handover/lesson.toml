@@ -15,7 +15,7 @@ level = "beginner"
 minutes = 10
 topics = ["handover", "export", "customer", "lea-105"]
 needs = []
-next = ["first-reading"]
+next = []
 project = "@example"
 show_problems = true
 

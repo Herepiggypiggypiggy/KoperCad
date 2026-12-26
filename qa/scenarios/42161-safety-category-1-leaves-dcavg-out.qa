@@ -1,0 +1,21 @@
+@title Safety functions: a category 1 block says DCavg is not used there
+@area Safety
+@sizes 1366x768 1920x1080
+# Guard for walk PC2-64: category 1 with the default DCavg 90 percent showed "PL below a" with no reason.
+# ISO 13849-1 Table 6 has only the DCavg "none" row for categories B and 1, so the value is left out.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text Safety functions
+wait 6
+key Enter
+wait 8
+click_text "New safety function"
+wait 10
+scroll 400 400 -400 line
+wait 6
+click_anchor safety.sensor.category.1
+wait 8
+shot category-1-note
+expect "not used in category B and 1"
