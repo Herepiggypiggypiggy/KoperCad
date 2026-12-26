@@ -108,6 +108,8 @@ pub(super) struct CabinetState {
     /// frame of the panel runs Place all as if its button was clicked.
     pub(super) place_all_next: bool,
     /// The panel the drawing was last fitted to.
+    /// The surface the view was last fitted to.
+    fitted_surface: (Option<String>, u8),
     fitted: Option<DeviceTag>,
     /// The canvas size, zoom and centre right after the last fit: while the view is still exactly
     /// that and the canvas changes size (the Learn card or a panel opens), the plate is fitted again,
@@ -226,6 +228,7 @@ impl CabinetState {
             fit: None,
             result: None,
             place_all_next: false,
+            fitted_surface: (None, 0),
             fitted: None,
             fit_state: None,
             drag: None,
@@ -2110,16 +2113,34 @@ impl NovoApp {
                     _ => None,
                 };
 
+                // The rails, ducts and entries of the plate are not there to
+                // pick on a door or a wall view.
+                let plate_structure = structure.filter(|_| !on_surface);
                 let mut view = cabinet_view(&shown, &tag_of);
                 if let (Some(doc), Some(structure)) = (self.backend.document(), structure) {
-                    view.busbars = busbar_views(doc.project(), structure);
-                    mark_devices_on_busbars(&mut view);
+                    // Bars, rails, ducts and entries are the plate's: a door or
+                    // a wall view draws none of them.
+                    if !on_surface {
+                        view.busbars = busbar_views(doc.project(), structure);
+                        mark_devices_on_busbars(&mut view);
+                    }
                 }
                 self.cabinet.scene.set(&view);
                 let untouched = self.cabinet.fit_state.is_some_and(|(size, zoom, centre)| {
                     let v = &self.cabinet.view.viewport;
                     v.zoom == zoom && v.center == centre && (v.size - size).length() > 1.0
                 });
+                // Another surface has another size and place: fit it afresh,
+                // and once more when its card has taken its share of the
+                // window.
+                if self.cabinet.fitted_surface.0 != self.cabinet.surface {
+                    self.cabinet.fitted_surface = (self.cabinet.surface.clone(), 4);
+                }
+                if self.cabinet.fitted_surface.1 > 0 {
+                    self.cabinet.fitted_surface.1 -= 1;
+                    self.cabinet.fitted = None;
+                    ui.ctx().request_repaint();
+                }
                 if self.cabinet.fitted != location || untouched {
                     // With the glands, which stand outside the plate.
                     let mut bounds = view_bounds(&view);
@@ -2559,22 +2580,31 @@ impl NovoApp {
                 if let Some(s) = structure {
                     let rect = out.response.rect;
                     let zoom = f64::from(self.cabinet.view.viewport.zoom.max(0.01));
-                    self::rails::draw_grips(
-                        &ui.painter_at(rect),
-                        rect,
-                        &self.cabinet.view.viewport,
-                        project,
-                        s,
-                        (self.cabinet.rails.hover, self.cabinet.rails.selected),
-                        ((14.0 / zoom).max(8.0), novo_theme::Palette::of(ui)),
-                    );
+                    if !on_surface {
+                        self::rails::draw_grips(
+                            &ui.painter_at(rect),
+                            rect,
+                            &self.cabinet.view.viewport,
+                            project,
+                            s,
+                            (self.cabinet.rails.hover, self.cabinet.rails.selected),
+                            ((14.0 / zoom).max(8.0), novo_theme::Palette::of(ui)),
+                        );
+                    }
                     let (openings, _) = novo_layout::model::openings_of(project, s);
                     let opening_tip = self::openings::draw(
                         &ui.painter_at(rect),
                         rect,
                         &self.cabinet.view.viewport,
                         &openings,
-                        self.cabinet.surface.as_deref().unwrap_or(MAIN_PLATE),
+                        (
+                            self.cabinet.surface.as_deref().unwrap_or(MAIN_PLATE),
+                            &shown
+                                .placements
+                                .iter()
+                                .map(|p| p.footprint())
+                                .collect::<Vec<_>>(),
+                        ),
                         novo_theme::Palette::of(ui),
                         ui.input(|i| i.pointer.hover_pos())
                             .filter(|_| out.response.hovered()),
@@ -2582,7 +2612,8 @@ impl NovoApp {
                     if let Some(tip) = opening_tip {
                         out.response.clone().on_hover_text(tip);
                     }
-                    if !out.fingers
+                    if !on_surface
+                        && !out.fingers
                         && let Some(a) =
                             self::entries::plate(&mut self.cabinet, ui, &out.response, project, s)
                     {
@@ -2594,7 +2625,7 @@ impl NovoApp {
                             .on_hover_text("Drag to move. Click to select, Delete removes.");
                     }
                 }
-                if let Some(rail) = self.cabinet.rails.selected {
+                if let Some(rail) = self.cabinet.rails.selected.filter(|_| !on_surface) {
                     let rect = out.response.rect;
                     let moved = self
                         .cabinet
@@ -2732,7 +2763,7 @@ impl NovoApp {
                         }
                         self.cabinet.rails.selected = None;
                         Target::Device(p.id)
-                    } else if let Some(rail) = structure.and_then(|s| {
+                    } else if let Some(rail) = plate_structure.and_then(|s| {
                         let slack = 3.0 * f64::from(self.cabinet.view.touch_scale()) / zoom;
                         self::rails::pick(project, s, wx, wy, slack)
                     }) {
@@ -2911,7 +2942,7 @@ impl NovoApp {
                         // Grips are wider for a finger.
                         let finger = f64::from(self.cabinet.view.touch_scale());
                         let on_entry = self.cabinet.entries_open
-                            && structure.is_some_and(|s| {
+                            && plate_structure.is_some_and(|s| {
                                 self::entries::EntriesView::light(project, s)
                                     .and_then(|v| {
                                         self::entries::pick(&v, wx, wy, 6.0 * finger / zoom)
@@ -2919,7 +2950,7 @@ impl NovoApp {
                                     .is_some()
                             });
                         let on_grip = on_entry
-                            || structure.is_some_and(|s| {
+                            || plate_structure.is_some_and(|s| {
                                 self::rails::pick_grip(
                                     project,
                                     s,
@@ -2976,7 +3007,7 @@ impl NovoApp {
                     }
                     // A rail or duct is picked by a click on it, away from the
                     // devices, and dragged to move it.
-                    if let Some(s) = structure {
+                    if let Some(s) = plate_structure {
                         let rect = out.response.rect;
                         let to_world = |p: egui::Pos2| {
                             let w = self
