@@ -1,0 +1,22 @@
+@title Cabinet: a contactor given a larger part stays centred on its rail
+@area Cabinet
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Walk of a 68-motor project, PW-A-019: changing K12 to another size of contactor left it off its rail.
+# The part is changed on the drawing, as in the walk; the plate then shows the new size on the rail's line.
+open_starter_example
+wait 20
+click_device -K1
+wait 15
+shot k1-selected
+click_text "Change" Button
+wait 15
+shot part-list
+click_text "Schneider Electric LC1D09BD"
+wait 15
+click_text Cabinet #1
+wait 30
+# The starter's two buttons sit on the door, so the status line counts them there; the Unplaced pane says the rest.
+expect "Every device is placed"
+shot plate-with-the-new-part
+check_layout

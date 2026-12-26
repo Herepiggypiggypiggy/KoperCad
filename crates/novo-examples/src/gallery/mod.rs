@@ -68,7 +68,7 @@ fn give_potentials_their_voltage(tx: &mut Tx<'_>) -> ModelResult<()> {
 
 /// The overload relay `-F2` set to the motor's full-load current (2.2 kW at 400 V is about 4.8 A,
 /// class 10), so the Live protection card can model it: a relay without a rating is listed there as
-/// not modelled. Only when the example's own starter is there and the relay states nothing yet.
+/// not modelled. The rated current is the top of the 3.5 to 5 A range of its part. Only when the example's own starter is there and the relay states nothing yet.
 fn rate_the_overload_relay(tx: &mut Tx<'_>) -> ModelResult<()> {
     let found: Vec<_> = tx
         .project()
@@ -78,12 +78,43 @@ fn rate_the_overload_relay(tx: &mut Tx<'_>) -> ModelResult<()> {
         .collect();
     for id in found {
         tx.update::<novo_core::Device>(id, |d| {
-            d.properties.insert("rated_current_a".into(), 6.0.into());
+            d.properties.insert("rated_current_a".into(), 5.0.into());
             d.properties.insert("setting_a".into(), 4.8.into());
             d.properties.insert("trip_class".into(), "10".into());
         })?;
     }
     Ok(())
+}
+
+/// The id lessons start from (`@example:motor-starter-tight-door`): the starter with less room
+/// in front than its open door needs, so they have a warning to teach with. Built like the
+/// shipped example, not saved as a file, so it follows the program.
+pub const TIGHT_DOOR_ID: &str = "motor-starter-tight-door";
+
+/// Takes away some of the room in front of the starter's cabinet door.
+pub fn crowd_the_door(doc: &mut Document) -> ModelResult<novo_core::ChangeSet> {
+    let ((), changes) = doc.transact("Less room in front of the door", |tx| {
+        let cabinet = tx
+            .project()
+            .structures()
+            .find(|s| s.enclosure)
+            .map(|s| s.id);
+        if let Some(cabinet) = cabinet {
+            tx.set_property(
+                cabinet,
+                novo_layout::model::keys::FRONT_CLEARANCE,
+                Some(novo_core::Value::Float(250.0)),
+            )?;
+        }
+        Ok(())
+    })?;
+    Ok(changes)
+}
+
+/// [`build_example`] with the door crowded.
+pub fn build_tight_door_example(doc: &mut Document) -> ModelResult<novo_core::ChangeSet> {
+    build_example(doc)?;
+    crowd_the_door(doc)
 }
 
 /// [`build_example`] with `extra` run after the starter is drawn and before
@@ -183,9 +214,7 @@ pub fn give_parts_their_data(tx: &mut Tx<'_>) -> ModelResult<()> {
 /// rules planner proposes for the devices of the cabinet (what Place all
 /// would do), so Cabinet, 3D and Simulate work on the first click.
 fn add_cabinet(tx: &mut Tx<'_>) -> ModelResult<StructureId> {
-    let (_, mut enclosure) = kit::enclosure((PLATE.width, PLATE.height), (500.0, 600.0, 250.0));
-    // Less room in front than the open door needs: the example shows that problem as a flag.
-    enclosure.front_clearance = Some(250.0);
+    let (_, enclosure) = kit::enclosure((PLATE.width, PLATE.height), (500.0, 600.0, 250.0));
     let cab = prepare_cabinet(tx, "+CAB", PLATE, &enclosure)?;
     // The terminal strip -X1 is four blocks side by side, so it has no
     // single part to read its footprint from: its own size, the 4 blocks of

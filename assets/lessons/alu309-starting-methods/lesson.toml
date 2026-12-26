@@ -142,18 +142,18 @@ id = "set"
 title = "Give the motor star-delta"
 title_nl = "Geef de motor ster-driehoek"
 text = """
-The table compares; the motor itself carries the method it is built with. The Calculations window covers the drawing, so close it, go to the motor and set the method there.
+The table compares; the motor itself carries the method it is built with. Close the Calculations pane, go to the motor and set the method there.
 """
 text_nl = """
-De tabel vergelijkt; de motor zelf draagt de methode waarmee hij is gebouwd. Het venster Calculations ligt over de tekening, dus sluit het, ga naar de motor en stel de methode daar in.
+De tabel vergelijkt; de motor zelf draagt de methode waarmee hij is gebouwd. Sluit het paneel Calculations, ga naar de motor en stel de methode daar in.
 """
 how = [
-  "Press {key:edit.escape} to close the Calculations window, then press {key:view.command_palette}, type Pump drives and press Enter.",
+  "Press {key:edit.escape} to close the Calculations pane, then press {key:view.command_palette}, type Pump drives and press Enter.",
   "Click the round motor on the left, =PMP+FLD-M1. The Inspector opens.",
   "Scroll the Inspector to Starting method, click its field, type star-delta and press Enter.",
 ]
 how_nl = [
-  "Druk op {key:edit.escape} om het venster Calculations te sluiten, druk dan op {key:view.command_palette}, typ Pump drives en druk op Enter.",
+  "Druk op {key:edit.escape} om het paneel Calculations te sluiten, druk dan op {key:view.command_palette}, typ Pump drives en druk op Enter.",
   "Klik op de ronde motor links, =PMP+FLD-M1. De Inspector opent.",
   "Scroll de Inspector naar Starting method, klik op het veld, typ star-delta en druk op Enter.",
 ]
