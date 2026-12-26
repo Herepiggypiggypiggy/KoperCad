@@ -210,17 +210,17 @@ fn alu_310_openings_the_ventilation_unit_ships_with_a_grille_and_a_fan_out() {
 
 #[test]
 fn alu_310_assembly_heat_pump_station_fails_the_61439_calculation() {
-    // "With the defaults the pump station's cabinet loses about 222 W and the calculation says Fails."
+    // "With the defaults the pump station's cabinet loses about 232 W and the calculation says Fails."
     use crate::app::calculations::assembly_heat::{self as heat, AssemblyForm};
     let project = example("pump-station");
     let input = heat::build_input(&project, &AssemblyForm::default()).expect("an input");
     let r = novo_thermal::assembly::verify(&input);
     use novo_thermal::assembly::{Status, Verdict};
     assert_eq!(r.verdict, Verdict::Fails);
-    assert!((r.total_w - 222.3).abs() < 0.5, "total {}", r.total_w);
-    // "The air at the top is estimated at 66.6 C, 31.6 K above the 35 C ambient, against 55 C."
-    assert!((r.rise_top_k - 31.6).abs() < 0.1, "rise {}", r.rise_top_k);
-    assert!((r.air_top_c - 66.6).abs() < 0.1, "air {}", r.air_top_c);
+    assert!((r.total_w - 231.8).abs() < 0.5, "total {}", r.total_w);
+    // "The air at the top is estimated at 68.0 C, 33.0 K above the 35 C ambient, against 55 C."
+    assert!((r.rise_top_k - 33.0).abs() < 0.1, "rise {}", r.rise_top_k);
+    assert!((r.air_top_c - 68.0).abs() < 0.1, "air {}", r.air_top_c);
     let air = r
         .checks
         .iter()
@@ -228,7 +228,7 @@ fn alu_310_assembly_heat_pump_station_fails_the_61439_calculation() {
         .expect("air-top check");
     assert_eq!(air.status, Status::Fail);
     assert!(air.detail.contains("against 55"), "{}", air.detail);
-    // "The enclosure surface passes: 11.7 K against a limit of 40 K."
+    // "The enclosure surface passes: 12.2 K against a limit of 40 K."
     let surface = r
         .checks
         .iter()
@@ -236,7 +236,7 @@ fn alu_310_assembly_heat_pump_station_fails_the_61439_calculation() {
         .expect("surface check");
     assert_eq!(surface.status, Status::Pass);
     assert!(
-        surface.detail.contains("11.7 K") && surface.detail.contains("40 K"),
+        surface.detail.contains("12.2 K") && surface.detail.contains("40 K"),
         "{}",
         surface.detail
     );

@@ -64,6 +64,11 @@ name = "4"
 title = "Control: up, down, emergency stop"
 structure = "=HST+CAB"
 
+[[page]]
+name = "5"
+title = "Control: start button release"
+structure = "=HST+CAB"
+
 [[strip]]
 tag = "=HST+CAB-X0"
 blocks = 5

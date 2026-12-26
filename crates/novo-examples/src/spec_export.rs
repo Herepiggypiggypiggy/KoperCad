@@ -327,13 +327,16 @@ pub fn export(project: &Project, id: &str) -> Exported {
                                 novo_wiring::catalog::SymbolClass::Main { .. }
                             )
                         });
+                    // Contacts keep their numbers: auto numbering (13-14, then 23-24) goes by
+                    // drawing order, which the files do not keep.
+                    let contact = key(s).starts_with("iec/contacts/");
                     elements.push(Element::Symbol {
                         page: page.clone(),
                         id: el_id,
                         symbol: key(s),
                         at: [o.x, o.y],
                         tag,
-                        pins: if further {
+                        pins: if further || contact {
                             s.pins.iter().map(|p| p.name.clone()).collect()
                         } else {
                             Vec::new()

@@ -19,6 +19,24 @@ generic = true
 reason = "no maker part chosen; planning values only"
 
 [[article]]
+id = "PUSHBUTTON-22MM-1NO"
+description = "Push button 22 mm, black, 1 make contact"
+size = [30.0, 30.0, 40.0]
+loss_w = 0.0
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+text_props = { mounting = "door_cutout" }
+
+[[article]]
+id = "PB-22-1NO1NC"
+description = "Push button 22 mm, black, 1 make and 1 break contact"
+size = [30.0, 30.0, 40.0]
+loss_w = 0.0
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+text_props = { mounting = "door_cutout" }
+
+[[article]]
 id = "SELECTOR-22MM-2POS"
 description = "Selector switch 22 mm, 2 position, 1 NO"
 size = [40.0, 60.0, 60.0]
@@ -168,6 +186,46 @@ catalog = ["Generic", "GEN-LAMP-22-G"]
 tag = "=PMP+CAB-S0"
 description = "Emergency stop"
 article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PMP+CAB-K0"
+description = "Control reset relay"
+catalog = ["Siemens", "3RH2122-1BB40"]
+
+[[device]]
+tag = "=PMP+CAB-S1"
+description = "Reset emergency stop"
+article = "PUSHBUTTON-22MM-1NO"
+
+[[device]]
+tag = "=PMP+CAB-S10"
+description = "Pump 1 start"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=PMP+CAB-K13"
+description = "Pump 1 start relay"
+catalog = ["Siemens", "3RH2122-1BB40"]
+
+[[device]]
+tag = "=PMP+CAB-K14"
+description = "Pump 1 start button released"
+catalog = ["Siemens", "3RH2122-1BB40"]
+
+[[device]]
+tag = "=PMP+CAB-S20"
+description = "Pump 2 start"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=PMP+CAB-K23"
+description = "Pump 2 start relay"
+catalog = ["Siemens", "3RH2122-1BB40"]
+
+[[device]]
+tag = "=PMP+CAB-K24"
+description = "Pump 2 start button released"
+catalog = ["Siemens", "3RH2122-1BB40"]
 
 [[device]]
 tag = "=PMP+CAB-K12"

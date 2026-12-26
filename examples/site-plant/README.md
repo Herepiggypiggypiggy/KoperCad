@@ -4,7 +4,11 @@ The large example: a whole small site in one cabinet lineup. Seven sections, eac
 `+CAB1` takes the incoming supply (250 A main switch, control breaker, 24 V supply) and `+CAB2` to
 `+CAB7` are feeder sections with six direct-on-line motors each (raw water pumps, process pumps and
 dosing, mixers and scrapers, conveyors, fans, utilities), 36 motors from 1.1 to 15 kW. Every motor has its
-protection breaker, contactor and run selector, and its own motor cable to the field.
+protection breaker, contactor, run selector and start button, and its own motor cable to the field.
+The contactor holds itself in after the start button: after a breaker trip or a lost supply the motor
+waits for a new start, even with its selector still on.
+This is a plain start/stop circuit: a start button that is kept pressed (or has a stuck contact) starts
+its motor again once the breaker or the supply is back.
 
 Each section is sized from its own parts by `novo_layout::fit`, placed by Place all, heat-checked on its
 own and given its own named cable entries; every feeder section also has a 250 A busbar. The Cabinet

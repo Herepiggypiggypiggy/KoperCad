@@ -119,7 +119,7 @@ kind = "symbol"
 page = "1"
 id = "s1s"
 symbol = "iec/operators/pushbutton_no"
-at = [228.0, 84.0]
+at = [236.0, 84.0]
 tag = "=ESM+CAB-S1"
 
 [[element]]
@@ -129,6 +129,14 @@ id = "s0s"
 symbol = "iec/safety/emergency_stop_2ch"
 at = [252.0, 84.0]
 tag = "=ESM+CAB-S0"
+
+[[element]]
+kind = "symbol"
+page = "1"
+id = "q1a"
+symbol = "iec/contacts/no"
+at = [212.0, 96.0]
+tag = "=ESM+CAB-Q1"
 
 [[element]]
 kind = "symbol"
@@ -159,7 +167,7 @@ kind = "feed"
 page = "1"
 id = "fb"
 potential = "+24V"
-at = [212.0, 104.0]
+at = [212.0, 84.0]
 
 [[element]]
 kind = "feed"

@@ -70,16 +70,16 @@ fn the_document_register_lesson_quotes_the_contents_columns_and_kinds() {
     ] {
         assert!(headers.contains(&want), "no column {want}: {headers:?}");
     }
-    // Five schematic pages, all circuit diagrams, nothing issued or locked yet.
+    // Six schematic pages, all circuit diagrams, nothing issued or locked yet.
     let rows = register(&doc);
-    assert_eq!(rows.len(), 5, "the pump station has five pages");
+    assert_eq!(rows.len(), 6, "the pump station has six pages");
     assert!(
         rows.iter()
             .all(|r| r.1 == "Circuit diagram" && r.2.is_empty() && r.3.is_empty())
     );
     // The terminal distribution as a page is a terminal list and gets a row of its own.
     add_page(&mut doc, "distribution");
-    assert!(doc.project().pages().count() >= 6);
+    assert!(doc.project().pages().count() >= 7);
     assert!(register(&doc).iter().any(|r| r.1 == "Terminal list"));
     // A wire list page keeps a blank kind: the program does not invent one.
     add_page(&mut doc, "wires");
@@ -90,7 +90,7 @@ fn the_document_register_lesson_quotes_the_contents_columns_and_kinds() {
         .find(|p| matches!(&p.kind, PageKind::Generated { generator } if generator == "wires"))
         .expect("the wire list page");
     assert_eq!(novo_reports::document_kind(wires), "");
-    assert!(rows.len() >= 7, "{} rows", rows.len());
+    assert!(rows.len() >= 8, "{} rows", rows.len());
 }
 
 #[test]
@@ -132,7 +132,7 @@ fn the_cover_pages_lesson_quotes_the_five_sheets_and_the_marking_fields() {
     // Added as a drawing page it is five pages in the contents, listed first.
     add_page(&mut doc, "front");
     let rows = register(&doc);
-    assert_eq!(rows.len(), 10, "five schematic and five cover pages");
+    assert_eq!(rows.len(), 11, "six schematic and five cover pages");
     assert!(
         rows[0].0.starts_with("10"),
         "the cover pages come first: {rows:?}"
@@ -168,7 +168,7 @@ fn the_revision_lesson_issues_a_locked_revision_the_contents_show_and_unlock_rel
     )
     .unwrap();
     let rows = register(&doc);
-    assert_eq!(rows.len(), 5);
+    assert_eq!(rows.len(), 6);
     assert!(
         rows.iter().all(|r| r.2 == "A" && r.3 == "A"),
         "Issued and Locked both say A: {rows:?}"

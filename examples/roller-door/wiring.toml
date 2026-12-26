@@ -188,7 +188,17 @@ cable = "=DOR-W2"
 [[wire]]
 page = "3"
 from = "tb0:2"
+to = "fo0j"
+
+[[wire]]
+page = "3"
+from = "fo0j"
 to = "fo0:1"
+
+[[wire]]
+page = "3"
+from = "fo0j"
+to = "fo0r:1"
 mm2 = 0.75
 
 [[wire]]
@@ -214,7 +224,17 @@ cable = "=DOR-W3"
 [[wire]]
 page = "3"
 from = "tb1:2"
+to = "fo1j"
+
+[[wire]]
+page = "3"
+from = "fo1j"
 to = "fo1:1"
+
+[[wire]]
+page = "3"
+from = "fo1j"
+to = "fo1r:1"
 mm2 = 0.75
 
 [[wire]]
