@@ -1,6 +1,7 @@
 @title [narrow window] KOP-402 lesson 4 by real input: read a leak to earth with the contactor open, repair it, then reset a tripped relay (kop402-earth-fault-and-nuisance-trip) (kop402-earth-fault-and-nuisance-trip)
 @area Learn
 @sizes 1366x768
+@auto_next
 # Hand-written: the generated walk cannot hold a button, switch pages or use the Defects card.
 key ctrl+k
 wait 4

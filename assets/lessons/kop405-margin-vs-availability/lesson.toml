@@ -2,8 +2,8 @@
 # the Size enclosure panel and reads, for each day, which box on the starter list is the smallest that still cools without
 # help and how large a fan the small box would need: a day hotter costs a wider box and a much bigger fan, and the box that
 # was just enough on the first day is over its limit on the next. That is margin against availability, in the engine's own
-# numbers. The panel prints an inside temperature only for the smallest box; the 39.7 C of the steel box is read from the
-# model by the claims test and said to be so. GAP: no side-by-side compare of variants in the program (the learner types each
+# numbers. The panel prints the steel box's temperature in whole degrees (40 C); the
+# 39.7 C is read from the model by the claims test and said to be so. GAP: no side-by-side compare of variants in the program (the learner types each
 # day in turn). No statement here comes from a standard text (rule W37). Claims: crates/novo-app/src/app/lesson/claims_kop405_tests.rs.
 format = 1
 id = "kop405-margin-vs-availability"
@@ -88,10 +88,10 @@ id = "day35"
 title = "The design day: 35 C"
 title_nl = "De ontwerpdag: 35 C"
 text = """
-At 35 C the note names Steel 1200 x 2000 x 500 as the smallest box that cools without help. The panel prints no temperature for it; the model puts it at about 39.7 C inside, 0.3 K under the 40 C limit. It passes, barely.
+At 35 C the panel recommends Steel 1200 x 2000 x 500, the smallest box that cools without help. It prints 40 C inside; the model puts it at about 39.7 C, 0.3 K under the 40 C limit. It passes, barely.
 """
 text_nl = """
-Bij 35 C noemt de opmerking Steel 1200 x 2000 x 500 als kleinste kast die zonder hulp koelt. Het paneel toont er geen temperatuur voor; het model zet hem op ongeveer 39,7 C binnen, 0,3 K onder de grens van 40 C. Hij haalt het, maar nauwelijks.
+Bij 35 C raadt het paneel Steel 1200 x 2000 x 500 aan, de kleinste kast die zonder hulp koelt. Het toont 40 C binnen; het model zet hem op ongeveer 39,7 C, 0,3 K onder de grens van 40 C. Hij haalt het, maar nauwelijks.
 """
 
 [[step]]
@@ -119,10 +119,10 @@ id = "type36"
 title = "Try 36 C"
 title_nl = "Probeer 36 C"
 text = """
-Click {ui:sizing.ambient_max}, type 36 and press Enter. The note now names Steel line-up 2 x 800 x 2000 x 500, and the fan line for the small box has grown from about 101 to about 129 m3/h. Press Next.
+Click {ui:sizing.ambient_max}, type 36 and press Enter. The panel now recommends Steel line-up 2 x 800 x 2000 x 500, and the fan line for the small box has grown from about 101 to about 129 m3/h. Press Next.
 """
 text_nl = """
-Klik op {ui:sizing.ambient_max}, typ 36 en druk op Enter. De opmerking noemt nu Steel line-up 2 x 800 x 2000 x 500 en de ventilatorregel voor de kleine kast is gegroeid van ongeveer 101 naar ongeveer 129 m3/h. Druk op Next.
+Klik op {ui:sizing.ambient_max}, typ 36 en druk op Enter. Het paneel raadt nu Steel line-up 2 x 800 x 2000 x 500 aan en de ventilatorregel voor de kleine kast is gegroeid van ongeveer 101 naar ongeveer 129 m3/h. Druk op Next.
 """
 point = { ui = "sizing.ambient_max" }
 

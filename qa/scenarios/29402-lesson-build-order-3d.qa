@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Build order: watch the cabinet go together (build-order-3d)
 @area Learn
+@auto_next
 # Hand-patched from `kopercad-cli lesson qa build-order-3d`: steps real input cannot do are marked and skipped. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4

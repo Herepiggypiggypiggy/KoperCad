@@ -126,11 +126,11 @@ Tijdrelais **-K11** telt 3 seconden en dan start band 2. Dat start tijdrelais **
 """
 how = [
   "Watch the ring on the coil of **-K11**, then the one on **-K12**. The card shows the seconds counted.",
-  "The step moves on by itself when the coil **-K1** of belt 1 pulls in, about 7 seconds after the start.",
+  "The step gets its tick when the coil **-K1** of belt 1 pulls in, about 7 seconds after the start.",
 ]
 how_nl = [
   "Kijk naar de ring om de spoel van **-K11** en daarna naar die van **-K12**. De kaart toont de getelde seconden.",
-  "De stap gaat vanzelf verder als de spoel **-K1** van band 1 aantrekt, ongeveer 7 seconden na de start.",
+  "De stap krijgt zijn vinkje als de spoel **-K1** van band 1 aantrekt, ongeveer 7 seconden na de start.",
 ]
 point = { at = { device = "-K11" } }
 expect = { coil_on = "-K1" }

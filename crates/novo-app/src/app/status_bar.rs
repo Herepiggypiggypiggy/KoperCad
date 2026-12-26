@@ -285,7 +285,12 @@ impl NovoApp {
             self.anchor(id, rect, label);
         }
         if let Some(ask) = sim_ask {
+            let was_on = self.cabinet.heat.on;
             super::sim::chip::apply(&mut self.cabinet.heat, ask);
+            // "Run heat" and "Show heat" turn Heat on as the command does.
+            if self.cabinet.heat.on && !was_on {
+                self.learn_command("heat.toggle");
+            }
         }
         // A refusal is a triangle at the top left of the canvas, not a card.
         self.sync_tool_refusal(tool.refused, &tool.text);

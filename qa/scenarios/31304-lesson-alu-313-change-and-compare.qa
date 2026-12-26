@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Retrofit: remove a device, compare and restore (alu-313-change-and-compare)
 @area Learn
+@auto_next
 # Hand-finished from `kopercad-cli lesson qa alu-313-change-and-compare` (the pane button restores; the palette entry ignores the revision). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4

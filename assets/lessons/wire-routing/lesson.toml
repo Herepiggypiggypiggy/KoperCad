@@ -140,6 +140,8 @@ Elke lengte in de tabel wordt 100 mm langer (966 wordt 1066), want elke draad he
 De regels worden in het project bewaard, dus de draadlijst en de zaagbestanden gebruiken dezelfde getallen. Druk nu op de reset-pijl om hem terug op 50 mm te zetten, zodat latere lessen met de standaardwaarde beginnen.
 """
 point = { ui = "cabinet.wire_rules" }
+expect = { signal = "wire_rule_restored" }
+manual = "No replay op sets a wire rule, so you change it and press the reset arrow yourself"
 
 [[step]]
 id = "free-air"

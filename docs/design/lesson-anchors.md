@@ -392,6 +392,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `cogs_examples_added`
 - `commissioning_failed`
 - `device_rename_started`
+- `dol_starter_placed`
 - `live_button_let_go`
 - `live_reset`
 - `live_why_asked`
@@ -403,6 +404,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `outline_renamed`
 - `place_opened`
 - `plc_program_run`
+- `plc_program_typed`
 - `problem_waived`
 - `proposal_accept`
 - `proposal_next`
@@ -427,3 +429,4 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `wire_numbers_applied`
 - `wire_numbers_preview`
 - `wire_numbers_project`
+- `wire_rule_restored`

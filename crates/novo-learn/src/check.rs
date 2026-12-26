@@ -583,6 +583,15 @@ impl Check {
         }
     }
 
+    /// The coils this check waits to see pulled in (not the ones it wants dropped).
+    pub fn coils_wanted_on<'a>(&'a self, out: &mut Vec<&'a str>) {
+        match self {
+            Check::CoilOn(tag) => out.push(tag),
+            Check::All(v) | Check::Any(v) => v.iter().for_each(|c| c.coils_wanted_on(out)),
+            _ => {}
+        }
+    }
+
     /// Whether the check holds because something is absent (it has a `not`).
     pub fn has_negation(&self) -> bool {
         match self {
@@ -603,6 +612,32 @@ impl Check {
             | Check::Predicted(_) => true,
             Check::All(v) | Check::Any(v) => v.iter().any(Check::reads_events),
             Check::Not(c) => c.reads_events(),
+            _ => false,
+        }
+    }
+
+    /// Whether the check reads something that passes by itself (a held button, a lit lamp, the
+    /// selection, the open page). Such a tick stays: the card waits for Next, and the person must
+    /// not find the step open again by the time they press it. Checks on the drawing do reopen
+    /// when the work is undone.
+    pub fn is_momentary(&self) -> bool {
+        match self {
+            Check::Tool(_)
+            | Check::Page(_)
+            | Check::Selected(_)
+            | Check::SelectedCount(_)
+            | Check::ZoomAtLeast(_)
+            | Check::WiringMode(_)
+            | Check::Live(_)
+            | Check::CoilOn(_)
+            | Check::Lit(_)
+            | Check::PoleClosed(_)
+            | Check::Fault(_)
+            | Check::FaultsLeft(_)
+            | Check::Tripped(_)
+            | Check::LogOpen(_) => true,
+            Check::All(v) | Check::Any(v) => v.iter().any(Check::is_momentary),
+            Check::Not(c) => c.is_momentary(),
             _ => false,
         }
     }

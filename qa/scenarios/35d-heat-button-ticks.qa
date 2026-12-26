@@ -1,0 +1,26 @@
+@title The Cabinet bar's Heat button ticks the lesson step that asks for it (PC2-36)
+@area Learn
+key ctrl+k
+wait 4
+text "Where it gets hot"
+wait 6
+key Enter
+wait 40
+click_text "Next"
+wait 20
+expect "Open the cabinet"
+key ctrl+2
+wait 40
+try click_text "Next"
+wait 20
+expect "Turn on Heat"
+# Folded under More at both sizes: the first click opens More, the second is the button.
+click_anchor cabinet.heat
+wait 10
+click_anchor cabinet.heat
+wait 60
+try click_text "Next"
+wait 20
+expect_not "Turn on Heat"
+shot heat-ticked
+check_layout

@@ -13,6 +13,8 @@ pub(crate) struct Scenario {
     pub(crate) slow: bool,
     /// Environment the app starts with (`@env NAME=VALUE`).
     pub(crate) env: Vec<(String, String)>,
+    /// `@auto_next`: the runner clicks the lesson card's Next after a tick.
+    pub(crate) auto_next: bool,
     pub(crate) steps: Vec<StepLine>,
 }
 
@@ -107,7 +109,7 @@ pub(crate) fn valid_size(s: &str) -> bool {
     })
 }
 
-/// Header lines `@title`, `@area`, `@sizes`, `@slow`, `@env`; every other non-blank, non-`#`
+/// Header lines `@title`, `@area`, `@sizes`, `@slow`, `@env`, `@auto_next`; every other non-blank, non-`#`
 /// line is one step: a verb followed by words (quotes group words).
 pub(crate) fn parse_scenario(file: &str, text: &str) -> Result<Scenario, String> {
     let mut s = Scenario {
@@ -117,6 +119,7 @@ pub(crate) fn parse_scenario(file: &str, text: &str) -> Result<Scenario, String>
         sizes: Vec::new(),
         slow: false,
         env: Vec::new(),
+        auto_next: false,
         steps: Vec::new(),
     };
     for (i, raw) in text.lines().enumerate() {
@@ -140,6 +143,7 @@ pub(crate) fn parse_scenario(file: &str, text: &str) -> Result<Scenario, String>
                     s.sizes = words[1..].to_vec();
                 }
                 "slow" => s.slow = true,
+                "auto_next" => s.auto_next = true,
                 "env" => {
                     let (name, value) = rest
                         .split_once('=')
@@ -271,4 +275,19 @@ pub(crate) fn split_words(line: &str) -> Result<Vec<String>, String> {
         out.push(cur);
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod auto_next_tests {
+    use super::parse_scenario;
+
+    #[test]
+    fn only_a_walk_that_asks_presses_next_itself() {
+        assert!(!parse_scenario("a.qa", "wait 4").unwrap().auto_next);
+        assert!(
+            parse_scenario("a.qa", "@auto_next\nwait 4")
+                .unwrap()
+                .auto_next
+        );
+    }
 }

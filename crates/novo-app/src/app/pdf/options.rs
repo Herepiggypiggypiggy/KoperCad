@@ -316,6 +316,7 @@ impl NovoApp {
         }
         if preview {
             self.settings.pdf_choice = state.choice.clone();
+            self.learn_command("export.print_preview");
             self.open_print_preview();
         }
         if export {

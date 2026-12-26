@@ -23,13 +23,14 @@ wait 6
 wait 12
 shot 02-drawer-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 accepts
 expect "Read the Accepts column"
 shot 03-accepts-card
 wait 12
 shot 03-accepts-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 4 source
@@ -54,13 +55,14 @@ wait 6
 wait 12
 shot 05-check-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 torque
 expect "Torque is a check at the cabinet"
 shot 06-torque-card
 wait 12
 shot 06-torque-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 7 done

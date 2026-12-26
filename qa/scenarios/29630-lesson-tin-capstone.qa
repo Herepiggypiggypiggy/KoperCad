@@ -1,6 +1,7 @@
 @title Lesson walk by real input: Tin capstone (tin-capstone), every graded step by clicks and typing, 1366x768
 @area Learn
 @sizes 1366x768
+@auto_next
 # Hand-written (Walk written from the alu-capstone walk): the five gates are measured by the engine on the learner's own project and
 # Skip never completes them, so this walk does the work: the stop function (stop button S3, contactors K1 and K2),
 # then the circuit inputs, and lets the cabinet, heat and checks gates confirm. B10d values are walk values, not data sheet figures.

@@ -26,12 +26,12 @@ title_nl = "Wat je over zes minuten hebt"
 text = """
 An empty page, then a column of three parts: a breaker **-F1**, a push button **-S1** and a relay coil **-K1**. This is the control circuit of almost every motor starter.
 You will not hunt through menus. You ask for each part by name, and the program numbers it for you.
-A step moves on by itself when you have done it. A step that only asks you to look has a Next button.
+A step gets a tick when you have done it. Press Next when you are ready to go on.
 """
 text_nl = """
 Een lege pagina, daarna drie onderdelen onder elkaar: een automaat **-F1**, een drukknop **-S1** en een relaisspoel **-K1**. Dit is het stuurcircuit van bijna elke motorstarter.
 Je zoekt niet door menu's. Je vraagt elk onderdeel bij naam en het programma nummert het voor je.
-Een stap gaat vanzelf verder als je hem gedaan hebt. Een stap waarin je alleen kijkt heeft een knop Next.
+Een stap krijgt een vinkje als je hem gedaan hebt. Druk op Next als je verder wilt.
 """
 point = { area = { page = "1", x = 80, y = 44, w = 40, h = 100 } }
 pause = true

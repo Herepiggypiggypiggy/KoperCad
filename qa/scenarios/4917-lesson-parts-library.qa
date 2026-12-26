@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Find a part and import it in one click (parts-library)
 @area Learn
+@auto_next
 # Hand-finished from `kopercad-cli lesson qa parts-library`: -K1 is selected and given its part with the Inspector's Choose button.
 key ctrl+k
 wait 4

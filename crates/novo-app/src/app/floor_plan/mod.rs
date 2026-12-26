@@ -430,7 +430,10 @@ impl NovoApp {
             None | Some(Ask::Choose(_)) => {}
             Some(Ask::NewPage) => self.new_floor_plan_page(),
             Some(Ask::Scale(scale)) => self.set_floor_plan_scale(scale),
-            Some(Ask::Import) => self.import_dxf_background(),
+            Some(Ask::Import) => {
+                self.learn_command("file.import_dxf_background");
+                self.import_dxf_background();
+            }
             Some(Ask::Place(symbol)) => self.begin_place(symbol, None),
             Some(Ask::Assign(points, circuit)) => self.assign_points(&points, circuit),
             Some(Ask::Select(points)) => self.select_points(&points),

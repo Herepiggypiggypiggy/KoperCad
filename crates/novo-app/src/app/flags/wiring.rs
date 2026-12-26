@@ -178,6 +178,7 @@ impl NovoApp {
             }
             JobRetry::ProductionPage => self.add_wire_production_page(),
             JobRetry::Workshop => {
+                self.learn_command("export.workshop");
                 self.export_workshop();
             }
         }

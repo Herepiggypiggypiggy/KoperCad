@@ -32,13 +32,14 @@ wait 10
 wait 12
 shot 02-to-page-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 floating
 expect "The 0 V of this supply floats"
 shot 03-floating-card
 wait 12
 shot 03-floating-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 4 predict-which

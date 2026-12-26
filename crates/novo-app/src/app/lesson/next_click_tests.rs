@@ -105,45 +105,6 @@ fn a_click_right_after_a_step_change_does_not_press_do_it_for_me() {
     assert_ne!(lv.step(), "breaker");
 }
 
-/// The same press, but the step moves on by itself while the button is held: the step ticks
-/// (its work is done) and, once the tick has shown, the card advances on its own, so the spot
-/// the pointer is on changes under it (lesson walk F28-3).
-#[test]
-fn a_press_on_next_while_the_card_advances_by_itself_stays_on_the_step_it_advanced_to() {
-    let mut lv = Lv::start("motor-starter");
-    lv.d.app.learn.advance_after = std::time::Duration::from_secs(3600);
-    lv.d.app.learn_move(crate::app::learn::Move::Next); // to the breaker step
-    lv.frames(2);
-    assert_eq!(lv.step(), "breaker");
-    let ops =
-        lv.d.app
-            .learn
-            .run
-            .as_ref()
-            .and_then(|r| r.step())
-            .map(|s| s.solve.clone())
-            .expect("a step");
-    lv.solve(&ops);
-    lv.frames(3);
-    assert_eq!(lv.step(), "breaker", "the tick waits to be shown");
-    assert!(lv.d.app.learn.run.as_ref().unwrap().is_done("breaker"));
-    let pos = spot(&mut lv);
-    lv.d.frame_with(vec![Event::PointerMoved(pos)]);
-    lv.d.frame_with(vec![button(pos, true)]);
-    // The tick has shown long enough: the card moves on by itself under the held button.
-    lv.d.app.learn.advance_after = std::time::Duration::ZERO;
-    lv.frames(3);
-    let landed = lv.step();
-    assert_ne!(landed, "breaker", "the card should have advanced by itself");
-    lv.d.frame_with(vec![button(pos, false)]);
-    lv.frames(3);
-    assert_eq!(
-        lv.step(),
-        landed,
-        "the release pressed the button of the step it advanced to"
-    );
-}
-
 /// RW-15 root: Next stays at the right end of the Back row on every step (the card itself may sit
 /// higher or lower as the other panes change, so the row is compared, not the screen), and "Do it for me" / Skip never sit on it,
 /// so a click aimed at Next after the card moved on by itself cannot do the step for the learner.
@@ -187,44 +148,6 @@ fn next_keeps_one_place_and_nothing_else_sits_on_it() {
     }
 }
 
-/// B5-12: the card moves on by itself and a Next aimed at the step that went away must not skip
-/// the new one unseen; a deliberate press a moment later works.
-#[test]
-fn a_next_right_after_an_automatic_advance_is_ignored_until_the_grace_is_over() {
-    let mut lv = Lv::start("fault-half-split");
-    assert_eq!(lv.step(), "live");
-    lv.d.app.learn.advance_after = std::time::Duration::ZERO;
-    let ops =
-        lv.d.app
-            .learn
-            .run
-            .as_ref()
-            .and_then(|r| r.step())
-            .map(|s| s.solve.clone())
-            .expect("a step");
-    lv.solve(&ops);
-    lv.frames(4);
-    assert_eq!(
-        lv.step(),
-        "report",
-        "the card should have advanced by itself"
-    );
-    assert!(lv.d.app.learn.auto_advanced_at.is_some());
-    lv.d.app.learn.advance_after = std::time::Duration::from_secs(3600);
-    let next = spot(&mut lv);
-    lv.click_screen(next);
-    assert_eq!(
-        lv.step(),
-        "report",
-        "a Next just after the advance skipped a step"
-    );
-    lv.d.app.learn.auto_advanced_at =
-        std::time::Instant::now().checked_sub(std::time::Duration::from_secs(2));
-    lv.past_grace();
-    lv.click_screen(next);
-    assert_eq!(lv.step(), "list", "a deliberate Next must work");
-}
-
 /// A prediction is a step to read: the card waits for Next there (B5-12, RW-91).
 #[test]
 fn a_prediction_step_never_moves_on_by_itself() {
@@ -244,31 +167,52 @@ fn a_prediction_step_never_moves_on_by_itself() {
     assert!(!step.auto_advances());
 }
 
-/// Tick, then Next on the very frame the pending automatic advance is due: exactly one step, and
-/// the reading step stays on screen afterwards (no second move from the same tick).
+/// B5-68: a tick never moves the card. However long the person looks at it, the card stays, and
+/// one click on Next moves exactly one step.
 #[test]
-fn a_next_on_the_frame_the_advance_is_due_moves_exactly_one_step() {
-    let mut lv = Lv::start("fault-half-split");
-    assert_eq!(lv.step(), "live");
-    lv.d.app.learn.advance_after = std::time::Duration::from_secs(3600);
-    let ops =
-        lv.d.app
-            .learn
-            .run
-            .as_ref()
-            .and_then(|r| r.step())
-            .map(|s| s.solve.clone())
-            .expect("a step");
-    lv.solve(&ops);
-    lv.frames(4);
-    assert_eq!(lv.step(), "live", "the tick waits to be shown");
-    let next = spot(&mut lv);
-    // The tick has been shown long enough: the advance is due now, with the click in the same frame.
-    lv.d.app.learn.advance_after = std::time::Duration::ZERO;
-    lv.click_screen(next);
-    let after_click = lv.step();
-    lv.past_grace();
-    lv.frames(30);
-    assert_eq!(after_click, "report", "one click, one step");
-    assert_eq!(lv.step(), "report", "and the reading step stays");
+fn after_a_tick_the_card_waits_and_one_next_moves_one_step() {
+    for seconds in [0.5, 2.0, 5.0, 10.0] {
+        let mut lv = Lv::start("fault-half-split");
+        // As the product runs: no test driver pressing Next.
+        lv.d.app.learn.advance_after = std::time::Duration::MAX;
+        assert_eq!(lv.step(), "live");
+        let ops =
+            lv.d.app
+                .learn
+                .run
+                .as_ref()
+                .and_then(|r| r.step())
+                .map(|s| s.solve.clone())
+                .expect("a step");
+        lv.solve(&ops);
+        let until = std::time::Instant::now() + std::time::Duration::from_secs_f64(seconds);
+        while std::time::Instant::now() < until {
+            lv.frames(1);
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        assert_eq!(lv.step(), "live", "the card moved by itself at {seconds} s");
+        let next = spot(&mut lv);
+        // A QA walk that asks for it (`@auto_next`) is told where this same button is.
+        let told = crate::control::CardTick::read(&lv.d.ctx).map(|t| t.next);
+        assert!(told.is_some_and(|at| at.distance(next) < 2.0), "{told:?}");
+        lv.click_screen(next);
+        assert_eq!(lv.step(), "report", "Next at {seconds} s");
+    }
+}
+
+/// B7-15: an unanswered quiz offers its answers and no "Skip step".
+#[test]
+fn a_quiz_step_has_no_skip_button() {
+    let mut lv = Lv::start("tin213-wire-number-locks");
+    for _ in 0..20 {
+        if lv.step() == "predict-renumber" {
+            break;
+        }
+        lv.d.app.learn_move(crate::app::learn::Move::Skip);
+        lv.frames(2);
+    }
+    assert_eq!(lv.step(), "predict-renumber");
+    let widgets = lv.widgets();
+    assert!(widgets.iter().any(|w| w.0.starts_with("Next")));
+    assert!(!widgets.iter().any(|w| w.0.contains("Skip step")));
 }

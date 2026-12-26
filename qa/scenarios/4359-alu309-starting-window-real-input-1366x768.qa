@@ -1,6 +1,7 @@
 @title ALU-309 starting methods: read the table, then give the motor star-delta in the Inspector (1366x768, real input)
 @area Learn
 @sizes 1366x768
+@auto_next
 # The generated walk of the lesson closes the window after the open step and does fields by Do it for me; this walk keeps the window open and types and scrolls like a learner.
 key ctrl+k
 wait 4
