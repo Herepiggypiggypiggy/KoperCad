@@ -26,6 +26,8 @@ check_layout
 note step 3 read
 expect "Read the strip"
 shot 03-read-card
+click_text "Motor -M1, pin U1" Button
+wait 8
 wait 12
 shot 03-read-after
 check_layout
