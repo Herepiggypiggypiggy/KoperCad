@@ -46,6 +46,8 @@ pub(crate) struct ReportsView {
     selected: Option<String>,
     /// Text a row must contain to be listed.
     filter: String,
+    /// Ctrl+F was pressed in the Reports workspace: the filter takes the keyboard next frame.
+    pub(in crate::app) focus_filter: bool,
     /// Section key, column and direction (`true` is ascending).
     sort: Option<(String, usize, bool)>,
     /// The shown report's output, kept while the project is unchanged.
@@ -483,6 +485,9 @@ impl NovoApp {
                     .hint_text("Filter rows (Ctrl+F)")
                     .desired_width(200.0),
             );
+            if std::mem::take(&mut this.reports_view.focus_filter) {
+                ui.memory_mut(|m| m.request_focus(filter_id));
+            }
         };
         ui.horizontal(|ui| {
             ui.heading(&output.title);

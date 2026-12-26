@@ -128,12 +128,10 @@ fn function_of<'a>(project: &'a Project, net: &Net) -> &'a [String] {
 
 /// Terminals and connectors join their pins for good: nothing to switch.
 fn switches(key: &str) -> bool {
-    !key.contains("/terminals/") && !key.contains("/connectors/")
-}
-
-/// A distribution or junction block joins its pins: there is nothing in it to close.
-fn block(symbol: &SymbolInstance) -> bool {
-    symbol.symbol.0.contains("/modules/module_box")
+    // A terminal, connector or distribution block joins its pins: there is nothing in it to close.
+    !key.contains("/terminals/")
+        && !key.contains("/connectors/")
+        && !key.contains("/modules/module_box")
 }
 
 /// A way across a symbol from one net to another, upstream: (symbol, group, from, to).
@@ -174,12 +172,7 @@ fn to_supply(
 ) -> Option<Behind> {
     let main = |s: &SymbolInstance| s.symbol.0.contains("/switches/main_switch");
     let mut seen = BTreeSet::from([output, input]);
-    let own = if block(symbol) {
-        Vec::new()
-    } else {
-        vec![(symbol.id, group)]
-    };
-    let mut queue = VecDeque::from([(input, own, main(symbol))]);
+    let mut queue = VecDeque::from([(input, vec![(symbol.id, group)], main(symbol))]);
     while let Some((net, path, at_switch)) = queue.pop_front() {
         if at_switch {
             return Some((path, Vec::new()));
@@ -194,13 +187,28 @@ fn to_supply(
             let mut path = path.clone();
             let switched = switches(&s.symbol.0);
             // A terminal, connector or block has nothing to close.
-            if switched && !block(s) {
+            if switched {
                 path.push((s.id, g));
             }
             queue.push_back((to, path, switched && main(s)));
         }
     }
     None
+}
+
+/// The named nets at `output` or past the terminals and blocks behind it, away from `input`.
+fn named_after(nets: &[Net], joined: &[Vec<usize>], output: usize, input: usize) -> Vec<usize> {
+    let mut seen = BTreeSet::from([input, output]);
+    let mut queue = VecDeque::from([output]);
+    let mut named = Vec::new();
+    while let Some(net) = queue.pop_front() {
+        if !nets[net].defined.is_empty() {
+            named.push(net);
+            continue;
+        }
+        queue.extend(joined[net].iter().copied().filter(|&n| seen.insert(n)));
+    }
+    named
 }
 
 /// Finds the outlets of a drawing and what each feeds.
@@ -223,32 +231,30 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
             }
         }
     }
+    let upstream_steps = steps(project, netlist);
+    let mut joined: Vec<Vec<usize>> = vec![Vec::new(); nets.len()];
+    for &(symbol, group, a, b) in &upstream_steps {
+        if symbol.pass_through[group].len() > 2 && a != b {
+            joined[a].push(b);
+        }
+    }
+    for &(symbol, _, a, b) in &poles {
+        if !switches(&symbol.symbol.0) {
+            joined[a].push(b);
+            joined[b].push(a);
+        }
+    }
     let mut beside: Vec<Vec<usize>> = vec![Vec::new(); nets.len()];
     for &(_, _, a, b) in &poles {
         beside[a].push(b);
         beside[b].push(a);
     }
-    // What joins nets for good: terminals, connectors and blocks of three or more pins (a
-    // distribution block). The walk back to a supply goes through them, and a name given past
-    // them is still the name given behind the pole in front.
-    let mut joined: Vec<Vec<usize>> = vec![Vec::new(); nets.len()];
-    for symbol in project.symbols() {
-        let fixed = !switches(&symbol.symbol.0);
-        for group in &symbol.pass_through {
-            if !fixed && group.len() < 3 {
-                continue;
-            }
-            let members: Vec<usize> = group
-                .iter()
-                .filter_map(|&pin| net_of(symbol.id, pin))
-                .collect();
-            for &a in &members {
-                joined[a].extend(members.iter().copied().filter(|&b| b != a));
-                beside[a].extend(members.iter().copied().filter(|&b| b != a));
-            }
+    // A block that joins more pins than two is on the way to a supply too.
+    for &(symbol, group, a, b) in &upstream_steps {
+        if symbol.pass_through[group].len() > 2 && a != b {
+            beside[a].push(b);
         }
     }
-    let upstream_steps = steps(project, netlist);
     let mut outlets = Vec::new();
     // The nets in front of an outlet, by potential: supplies or outlets further up.
     let mut above: BTreeMap<PotentialId, BTreeSet<usize>> = BTreeMap::new();
@@ -256,23 +262,13 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
         if !switches(&symbol.symbol.0) {
             continue;
         }
-        // The pole's output and what is joined to it for good.
-        let mut out = BTreeSet::from([output]);
-        let mut queue = VecDeque::from([output]);
-        while let Some(net) = queue.pop_front() {
-            queue.extend(
-                joined[net]
-                    .iter()
-                    .copied()
-                    .filter(|&n| n != input && out.insert(n)),
-            );
-        }
-        if out.iter().all(|&n| nets[n].defined.is_empty()) {
+        // The name may stand on the pole's output or past the terminals and blocks after it.
+        let named = named_after(nets, &joined, output, input);
+        if named.is_empty() {
             continue;
         }
         // Walk back from the pole's input to whatever supplies it, not through the output.
-        let mut seen = out.clone();
-        seen.insert(input);
+        let mut seen = BTreeSet::from([output, input]);
         let mut queue = VecDeque::from([input]);
         let mut behind = Vec::new();
         let mut supplied = false;
@@ -292,12 +288,12 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
         if !supplied && unnamed.is_none() {
             continue;
         }
-        for &n in &out {
-            for &potential in &nets[n].defined {
+        for net in named {
+            for &potential in &nets[net].defined {
                 above.entry(potential).or_default().extend(&behind);
                 outlets.push(Outlet {
                     potential,
-                    net: n,
+                    net,
                     through: match &unnamed {
                         Some((poles, inputs)) => Through::Unnamed {
                             poles: poles.clone(),
