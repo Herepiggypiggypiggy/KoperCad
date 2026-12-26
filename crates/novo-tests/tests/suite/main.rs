@@ -20,6 +20,7 @@ mod e2e_motor_starter;
 mod emc_field_fixture;
 mod emc_fixture;
 mod eplan_verify;
+mod example_breaker_curves;
 mod example_cabinet_clean;
 mod example_drawings_clean;
 mod fixture_matches_library;
