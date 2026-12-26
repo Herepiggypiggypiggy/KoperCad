@@ -1149,6 +1149,28 @@ pub(super) fn operators(project: &Project, page: PageId, poles: &PoleState) -> V
     operators_against(project, page, poles, poles, &novo_sim::rest_state(project))
 }
 
+/// Draws the poles of a contactor or relay as its coil works them, so that one pole that
+/// disagrees with the others (welded or stuck) does not stand out.
+pub(super) fn hide_split_poles(
+    project: &Project,
+    badges: &mut [PoleBadge],
+    driven: &BTreeSet<SymbolId>,
+    energized: &BTreeSet<SymbolId>,
+) {
+    let rest = novo_sim::rest_state(project);
+    for badge in badges
+        .iter_mut()
+        .filter(|b| b.mixed && driven.contains(&b.symbol))
+    {
+        let device = project.symbol(badge.symbol).and_then(|s| s.device());
+        let pulled = energized
+            .iter()
+            .any(|&c| project.symbol(c).and_then(|s| s.device()) == device);
+        badge.closed = rest.is_closed(badge.symbol, badge.group) != pulled;
+        badge.mixed = false;
+    }
+}
+
 /// `settled` with the contacts of hand buttons and switches put as the person left them, so
 /// that a defect in one of them is not drawn. Breakers keep what they did.
 fn handle_poles(
@@ -1837,6 +1859,12 @@ impl NovoApp {
             dt,
             running,
         );
+        // A self-check gives no hints: a welded pole must not be marked (walk row PC2-62).
+        let unhinted = self
+            .learn
+            .run
+            .as_ref()
+            .is_some_and(|r| r.lesson().kind == novo_learn::Kind::Selfcheck);
         let live = &mut self.wb.live;
         let why_target = live.why;
         let hide_flow_marks = live.hide_flow;
@@ -1859,7 +1887,7 @@ impl NovoApp {
         );
         // A hidden fault must not show on the handle: the dot of a burnt button contact is
         // drawn as its button stands (B5-11).
-        let badges = if live.defects.any_masked() {
+        let mut badges = if live.defects.any_masked() {
             let shown = handle_poles(project, page, &live.poles, &solved.settled.poles);
             pole_badges(project, page, &shown)
         } else {
@@ -1868,6 +1896,9 @@ impl NovoApp {
         let mut driven = solved.settled.driven.clone();
         driven.extend(controller_driven);
         let energized = solved.settled.energized.clone();
+        if unhinted {
+            hide_split_poles(project, &mut badges, &driven, &energized);
+        }
         let shown: BTreeSet<SymbolId> = solved.forced.union(&solved.plc_on).copied().collect();
         let coils = coil_badges(project, page, &energized, &shown);
         let mut seen = inputs_seen(project, &solved.netlist, &solved.settled.solution);
@@ -3351,6 +3382,7 @@ impl NovoApp {
         // "Click the device" must not work it as well: a learner who did opened the overload
         // contact and then read it as the fault (walk row B7-54).
         if !self.learn_asks_to_select() {
+            self.wb.inspector.live_switched = Some(symbol);
             self.live_pole_flip(symbol, group, together);
         }
     }
@@ -3432,6 +3464,7 @@ mod tests {
     mod changeover;
     mod dock_resize;
     mod hold;
+    mod no_drag;
     mod one_tool;
     mod operator_list;
     mod planted;
