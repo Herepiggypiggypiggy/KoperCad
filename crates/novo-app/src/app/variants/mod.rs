@@ -368,7 +368,10 @@ always show everything.",
                         );
                         let save = ui.add_enabled(
                             !win.variant_name.trim().is_empty() && !defs.is_empty(),
-                            egui::Button::new("Save current choice as a variant"),
+                            egui::Button::new(save_variant_label(
+                                options::variants(&project).iter().map(|v| v.name.as_str()),
+                                &win.variant_name,
+                            )),
                         );
                         variant_rects = Some((name_box.rect, save.rect));
                         if save.clicked() {
@@ -1040,6 +1043,14 @@ fn choice_position(choices: &[String], stored: &str) -> usize {
     choices.iter().position(|c| c == stored).unwrap_or(0)
 }
 
+/// Saving under a name that is there already replaces it, so the button says so.
+fn save_variant_label<'a>(mut names: impl Iterator<Item = &'a str>, typed: &str) -> String {
+    match names.find(|n| n.eq_ignore_ascii_case(typed.trim())) {
+        Some(name) => format!("Replace variant {name}"),
+        None => "Save current choice as a variant".to_owned(),
+    }
+}
+
 fn taken_message(taken: &OptionDef) -> String {
     format!(
         "'{}' is already used in conditions by {}. Type another id, or remove that option first.",
@@ -1525,6 +1536,14 @@ mod tests {
         assert_eq!(draft.feed(30.0, false, true), None);
         // A typed entry changes and ends in the same frame.
         assert_eq!(draft.feed(5.0, true, true), Some(5.0));
+    }
+
+    #[test]
+    fn an_existing_variant_name_says_replace() {
+        let names = ["Export 480 V"];
+        let label = |typed| save_variant_label(names.iter().copied(), typed);
+        assert_eq!(label("export 480 v "), "Replace variant Export 480 V");
+        assert_eq!(label("Other"), "Save current choice as a variant");
     }
 
     #[test]
