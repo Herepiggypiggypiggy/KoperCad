@@ -348,6 +348,12 @@ fn switches_and_lights_share_a_letter_and_the_plan_checks_it() {
     let (_dir, mut d) = drive();
     d.app.add_example_floor_plan();
     d.frame();
+    // Start from a plan without letters; the example has its own.
+    let lettered = plan::circuits(d.doc().project())[1].points.clone();
+    for command in switching::unlink(d.doc().project(), &lettered) {
+        assert!(matches!(d.app.execute(command), Some(Ok(_))));
+    }
+    d.frame();
     let project = d.doc().project();
     let points = plan::circuits(project)[1].points.clone();
     let of = |kind: switching::Kind| -> Vec<_> {
@@ -411,4 +417,103 @@ fn a_drawn_room_has_a_name_an_area_and_its_points() {
     let all = rooms::summaries(d.doc().project());
     assert_eq!(all[0].name, "Kitchen");
     assert!(all[0].area_m2 > 12.0, "the moved corner counts");
+}
+
+#[test]
+fn the_example_has_its_rooms_and_switching() {
+    use novo_checks::plan::{review, rooms};
+    let (_dir, mut d) = drive();
+    d.app.add_example_floor_plan();
+    d.frame();
+    let project = d.doc().project();
+    let all = rooms::summaries(project);
+    let found: Vec<(&str, f64, usize, usize, usize)> = all
+        .iter()
+        .map(|r| (r.name.as_str(), r.area_m2, r.sockets, r.lights, r.switches))
+        .collect();
+    assert_eq!(found.len(), 3, "{found:?}");
+    assert!((found[0].1 - 42.0).abs() < 1e-9, "{found:?}");
+    assert_eq!((found[0].2, found[0].3, found[0].4), (3, 3, 2), "{found:?}");
+    assert_eq!((found[1].2, found[2].2), (2, 0), "{found:?}");
+    assert_eq!(review::notes(project), []);
+    let csv = super::list::room_list(project);
+    assert!(csv.lines().any(|l| l.contains("Kitchen,12.0,")), "{csv}");
+}
+
+#[test]
+fn a_bath_marks_what_may_not_stand_around_it() {
+    use novo_checks::plan::{review, switching};
+    let (_dir, mut d) = drive();
+    d.app.add_example_floor_plan();
+    d.frame();
+    let at = Point::new;
+    // Around the double socket at (24, 96) in the living room.
+    d.app.add_tray(&[at(16.0, 100.0), at(50.0, 120.0)]);
+    d.frame();
+    let texts = |d: &Drive| -> Vec<String> {
+        review::notes(d.doc().project())
+            .into_iter()
+            .map(|n| n.text)
+            .collect()
+    };
+    let notes = texts(&d);
+    assert!(
+        notes
+            .iter()
+            .any(|t| t.starts_with("XS1: zone 2, no socket outlet")),
+        "{notes:?}"
+    );
+    assert!(
+        notes
+            .iter()
+            .any(|t| t.starts_with("F1: feeds a bathroom without an RCD")),
+        "{notes:?}"
+    );
+    // Mounted above the zones it is no longer marked.
+    let first = plan::circuits(d.doc().project())[0].points.clone();
+    for command in switching::set_height(&first, Some(2300.0)) {
+        assert!(matches!(d.app.execute(command), Some(Ok(_))));
+    }
+    d.frame();
+    let notes = texts(&d);
+    assert!(
+        !notes.iter().any(|t| t.contains("zone 2, no socket")),
+        "{notes:?}"
+    );
+}
+
+#[test]
+fn the_materials_list_counts_per_room_and_orders_cable() {
+    let (_dir, mut d) = drive();
+    d.app.add_example_floor_plan();
+    d.frame();
+    let csv = super::list::materials_list(d.doc().project());
+    let has = |start: &str| csv.lines().any(|l| l.starts_with(start));
+    assert!(has("Living room,Flush box (estimate),5,pieces"), "{csv}");
+    assert!(has("Kitchen,Flush box (estimate),2,pieces"), "{csv}");
+    assert!(csv.contains("All rooms,Cable 2.5 mm² (estimate),"), "{csv}");
+    assert!(!csv.contains("Not in a room"), "{csv}");
+}
+
+#[test]
+fn a_measured_length_sets_the_drawing_scale() {
+    let (_dir, mut d) = drive();
+    d.app.add_example_floor_plan();
+    d.frame();
+    let page = d.app.current_page.unwrap();
+    let placement = |d: &Drive| {
+        let props = &d.doc().project().page(page).unwrap().properties;
+        crate::app::background_panel::Placement::of(props)
+    };
+    let before = placement(&d);
+    // The living room is 120 mm of paper, 6 m at 1:50; say it is 3 m.
+    let clicks = [Point::new(14.0, 14.0), Point::new(134.0, 14.0)];
+    d.app.wb.floor_plan_measure = Some((page, clicks));
+    d.app.set_drawing_distance(3.0);
+    d.frame();
+    let after = placement(&d);
+    assert!((after.percent - before.percent / 2.0).abs() < 1e-9);
+    // The first click has not moved.
+    assert!((after.dx - (14.0 - 0.5 * (14.0 - before.dx))).abs() < 1e-9);
+    assert!(d.app.wb.floor_plan_measure.is_none());
 }
