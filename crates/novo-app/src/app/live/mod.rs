@@ -412,6 +412,10 @@ impl LiveView {
     fn solved_base(&mut self, project: &Project, dt: f64) -> &Solved {
         // Controller signals first: they set poles the solution below is worked out from.
         self.ctl.drive(project, dt, &mut self.poles, &mut self.plc);
+        // Devices with a model (a safety relay, a drive) keep the outputs they have while the
+        // circuit is solved: left out, their contacts would read open for one solve, and every
+        // contactor behind them would drop out and lose its seal-in.
+        let models = self.cogs.sync(project);
         if self.plc.is_running() {
             // A program is scanning: every frame is a scan, and the circuit
             // is solved again with the outputs it just set.
@@ -419,20 +423,29 @@ impl LiveView {
             // Injected defects reach the scan: a dead channel, a welded contact, a cut wire.
             // Nothing is copied but an `Arc`: the faulted drawing is borrowed from the set.
             let dt = dt.min(0.1);
+            let outputs = |mut faults: novo_sim::Faults, cogs: &super::cogs::CogsLive| {
+                if models {
+                    let last = previous.as_ref().map(|s| (&*s.netlist, &s.settled));
+                    cogs.overlay(&mut faults, last);
+                }
+                faults
+            };
             let (netlist, scanned) = match self.defects.prepare(project) {
                 Some(p) => {
                     let netlist = p.netlist().clone();
+                    let faults = outputs(p.faults().clone(), &self.cogs);
                     let scanned = self.plc.step(
                         p.project(project),
                         &netlist,
                         &self.poles,
                         &self.forced,
                         dt,
-                        p.faults(),
+                        &faults,
                     );
                     (netlist, scanned)
                 }
                 None => {
+                    let faults = outputs(novo_sim::Faults::default(), &self.cogs);
                     let netlist = match previous {
                         Some(s)
                             if s.revision == project.revision()
@@ -442,14 +455,9 @@ impl LiveView {
                         }
                         _ => project.netlist(),
                     };
-                    let scanned = self.plc.step(
-                        project,
-                        &netlist,
-                        &self.poles,
-                        &self.forced,
-                        dt,
-                        &novo_sim::Faults::default(),
-                    );
+                    let scanned =
+                        self.plc
+                            .step(project, &netlist, &self.poles, &self.forced, dt, &faults);
                     (netlist, scanned)
                 }
             };
@@ -551,10 +559,45 @@ impl LiveView {
                 cogs: false,
             });
         }
+        if models && (changed || counting) {
+            let held = before.as_ref().map(|(_, c)| c.clone()).unwrap_or_default();
+            self.resolve_with_models(project, &held, clock_before.clone());
+        }
         if let (Some(before), Some(clock)) = (before, clock_before) {
             self.note_order(project, before, clock);
         }
         self.solved.as_ref().expect("solved above")
+    }
+
+    /// Solves the last solution again from the coils that held before it, with the outputs of
+    /// the device models in force, and with the clock as it stood then.
+    fn resolve_with_models(
+        &mut self,
+        project: &Project,
+        held: &BTreeSet<SymbolId>,
+        clock: Option<Clock>,
+    ) {
+        let Some(solved) = self.solved.as_mut() else {
+            return;
+        };
+        if let Some(clock) = clock {
+            self.clock = clock;
+        }
+        let prepared = self.defects.prepared_for(project);
+        let (base_project, faults) = match prepared {
+            Some(p) => (p.project(project), p.faults().clone()),
+            None => (project, novo_sim::Faults::default()),
+        };
+        solved.settled = self.cogs.bench_mut().resolve(
+            base_project,
+            &solved.netlist,
+            &solved.poles,
+            &solved.forced,
+            held,
+            &mut self.clock,
+            &faults,
+        );
+        solved.cogs = true;
     }
 
     /// Adds what just switched to the order list, when something did.
@@ -570,8 +613,11 @@ impl LiveView {
         if solved.settled.poles == poles && solved.settled.energized == coils {
             return;
         }
+        let cogs = &self.cogs;
         let replay =
             |project: &Project, netlist: &Netlist, faults: &novo_sim::Faults, clock: &mut Clock| {
+                let mut faults = faults.clone();
+                cogs.overlay(&mut faults, Some((netlist, &solved.settled)));
                 novo_sim::order::switching_order(
                     project,
                     netlist,
@@ -580,7 +626,7 @@ impl LiveView {
                     &solved.poles,
                     &solved.forced,
                     clock,
-                    faults,
+                    &faults,
                 )
             };
         let steps = match self.defects.prepare(project) {
@@ -3404,6 +3450,7 @@ mod tests {
     mod one_tool;
     mod operator_list;
     mod planted;
+    mod safety_seal_in;
     mod select;
     mod stays_on;
     mod tripped;
