@@ -4132,6 +4132,20 @@ mod tests {
 }
 
 #[cfg(test)]
+mod hover_tests {
+    use super::*;
+
+    #[test]
+    fn distance_to_a_segment_clamps_at_its_ends() {
+        let a = egui::pos2(0.0, 0.0);
+        let b = egui::pos2(10.0, 0.0);
+        assert_eq!(distance_to_segment(egui::pos2(5.0, 3.0), a, b), 3.0);
+        assert_eq!(distance_to_segment(egui::pos2(-4.0, 3.0), a, b), 5.0);
+        assert_eq!(distance_to_segment(egui::pos2(1.0, 1.0), a, a), 2f32.sqrt());
+    }
+}
+
+#[cfg(test)]
 mod lesson_badge_tests {
     use crate::app::gate1_tests::Drive;
 
