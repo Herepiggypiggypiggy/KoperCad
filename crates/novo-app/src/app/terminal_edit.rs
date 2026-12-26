@@ -1193,7 +1193,10 @@ fn nothing_to_renumber<'a>(names: impl Iterator<Item = &'a str> + Clone) -> &'st
     let plain = |n: &str| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit());
     if names.clone().any(plain) {
         "The numbers already run 1, 2, 3 ..."
-    } else if names.into_iter().any(|n| n.chars().any(|c| c.is_ascii_digit())) {
+    } else if names
+        .into_iter()
+        .any(|n| n.chars().any(|c| c.is_ascii_digit()))
+    {
         "The terminal names here are not plain numbers (such as 1PE or 11U), so Renumber leaves them as they are."
     } else {
         "No terminal on this strip has a number yet. Type a number on a terminal first; Renumber then closes any gaps."
