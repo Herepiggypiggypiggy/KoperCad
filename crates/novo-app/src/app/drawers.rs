@@ -348,7 +348,10 @@ impl NovoApp {
         for action in actions {
             match action {
                 DrawerAction::Go(place) => self.jump(place, true),
-                DrawerAction::ShowCable(cable) => self.wb.drawer_cable = Some(cable),
+                DrawerAction::ShowCable(cable) => {
+                    self.wb.drawer_cable = Some(cable);
+                    self.learn_signal("cable_picked");
+                }
                 DrawerAction::NoteRow(list, text, rect) => self.learn_row(list, &text, rect),
                 DrawerAction::NoteList(id, rect, label) => self.anchor(id, rect, label),
                 DrawerAction::Cable(cable, action) => self.cable_action(cable, action),

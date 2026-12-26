@@ -14,6 +14,8 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `assembly.heat.keep`: {ui:assembly.heat.keep} shows **Calculate heat rise and keep**
 - `autopilot.accept_all`: {ui:autopilot.accept_all} shows **Accept all button**
 - `autopilot.window`: {ui:autopilot.window} shows **Autopilot**
+- `bench.kitting_shopping`: {ui:bench.kitting_shopping} shows **Shopping list header**
+- `bench.kitting_stock`: {ui:bench.kitting_stock} shows **Stock settings header**
 - `bench.tab.cut`: {ui:bench.tab.cut} shows **Cut list tab**
 - `bench.tab.ferrules`: {ui:bench.tab.ferrules} shows **Ferrules tab**
 - `bench.tab.kitting`: {ui:bench.tab.kitting} shows **Kitting tab**
@@ -70,6 +72,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `cogs.add_examples`: {ui:cogs.add_examples} shows **Add examples**
 - `cogs.allow`: {ui:cogs.allow} shows **Allow**
 - `cogs.import`: {ui:cogs.import} shows **Import…**
+- `cogs.list`: {ui:cogs.list} shows **Cog list**
 - `commissioning.fail`: {ui:commissioning.fail} shows **Fail button**
 - `commissioning.field_export`: {ui:commissioning.field_export} shows **Export field results item**
 - `commissioning.field_import`: {ui:commissioning.field_import} shows **Import field results item**
@@ -221,7 +224,9 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `pages.form`: {ui:pages.form} shows **New pages window**
 - `palette.button`: {ui:palette.button} shows **Search or run**
 - `palette.field`: {ui:palette.field} shows **Command field**
+- `parts.duplicate_first`: {ui:parts.duplicate_first} shows **First duplicate group**
 - `parts.quality_chips`: {ui:parts.quality_chips} shows **Gaps chips**
+- `parts.quality_price`: {ui:parts.quality_price} shows **Price chip**
 - `parts.tab_duplicates`: {ui:parts.tab_duplicates} shows **Duplicates tab**
 - `parts.tab_parts`: {ui:parts.tab_parts} shows **Parts tab**
 - `parts.tab_quality`: {ui:parts.tab_quality} shows **Quality tab**
@@ -388,11 +393,15 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `cabinet_spacing_warned`
 - `cabinet_table_closed`
 - `cabinet_unplaced`
+- `cable_picked`
+- `cog_assigned`
 - `cog_imported`
 - `cogs_examples_added`
 - `commissioning_failed`
 - `device_rename_started`
 - `dol_starter_placed`
+- `finding_opened`
+- `labels_exported_csv`
 - `live_button_let_go`
 - `live_reset`
 - `live_why_asked`
@@ -402,6 +411,8 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `option_tied`
 - `outline_rename_started`
 - `outline_renamed`
+- `parts_duplicate_picked`
+- `parts_price_gap_shown`
 - `place_opened`
 - `plc_program_run`
 - `plc_program_typed`
