@@ -319,9 +319,9 @@ pub fn hall() -> Lineup {
     Lineup {
         id: "production-hall-mcc".into(),
         name: "Production hall MCC (example)".into(),
-        description: "Production hall motor control centre in one enclosure: 125 A incoming switch, 24 V DC control, 21 motor \
+        description: "Production hall motor control centre in four enclosures (an incoming section and three feeder sections): 125 A incoming switch, 24 V DC control, 21 motor \
 feeders (11 direct-on-line, 10 on frequency drives with screened motor cables), one emergency stop per bay of three \
-feeders, seven power pages and seven control pages, a laid-out cabinet with heat and parts list. Maker parts are from \
+feeders, power and control pages for every three feeders, laid-out cabinets with heat and parts list. Maker parts are from \
 the starter catalogue; parts marked generic have planning values only. The 400 V / 25 kA supply, ratings and cable \
 lengths are planning values to replace with your own. Illustration only, not a verified design."
             .into(),
@@ -339,13 +339,16 @@ lengths are planning values to replace with your own. Illustration only, not a v
             front_clearance_mm: 1800.0,
             ..CabinetIntent::default()
         },
-        groups: vec![
-            group(7, "Conveyor", dol_22(), 30.0),
-            group(4, "Extraction fan", dol_4(), 40.0),
-            group(6, "Process pump", drive_22(), 35.0),
-            group(4, "Blower", drive_75(), 45.0),
+        groups: Vec::new(),
+        sections: vec![
+            feeders_section("+CAB2", "Conveyors", vec![group(7, "Conveyor", dol_22(), 30.0)]),
+            feeders_section(
+                "+CAB3",
+                "Fans and blowers",
+                vec![group(4, "Extraction fan", dol_4(), 40.0), group(4, "Blower", drive_75(), 45.0)],
+            ),
+            feeders_section("+CAB4", "Process pumps", vec![group(6, "Process pump", drive_22(), 35.0)]),
         ],
-        sections: Vec::new(),
         busbar_a: 250.0,
         power_per_page: 3,
     }
@@ -1417,7 +1420,10 @@ impl Lineup {
             return Err(LineupError("a power page holds at least one feeder".into()));
         }
         let (switches, cables): (&[&str], &[&str]) = if self.sectioned() {
-            (&["SD-3P-400A"], &["CABLE-5G120"])
+            (
+                &["SD-3P-400A", "SD-3P-125A"],
+                &["CABLE-5G120", "CABLE-5G35"],
+            )
         } else {
             (
                 &["SD-3P-40A", "SD-3P-63A", "SD-3P-125A"],
@@ -1518,17 +1524,31 @@ impl Lineup {
         let cab = format!("{}{cabinet_loc}", self.plant);
         let mut s = Draft::new(self.plant.clone(), cab);
         if sectioned {
-            s.article(
-                "SD-3P-400A",
-                "Switch-disconnector 3 pole, 400 A, lockable handle",
-                (180.0, 260.0, 140.0),
-                60.0,
-                &[
-                    ("max_ambient_c", 60.0),
-                    ("poles", 3.0),
-                    ("rated_current_a", 400.0),
-                ],
-            );
+            if self.incomer.article == "SD-3P-125A" {
+                s.article(
+                    "SD-3P-125A",
+                    "Switch-disconnector 3 pole, 125 A, lockable handle",
+                    (90.0, 150.0, 100.0),
+                    25.0,
+                    &[
+                        ("max_ambient_c", 60.0),
+                        ("poles", 3.0),
+                        ("rated_current_a", 125.0),
+                    ],
+                );
+            } else {
+                s.article(
+                    "SD-3P-400A",
+                    "Switch-disconnector 3 pole, 400 A, lockable handle",
+                    (180.0, 260.0, 140.0),
+                    60.0,
+                    &[
+                        ("max_ambient_c", 60.0),
+                        ("poles", 3.0),
+                        ("rated_current_a", 400.0),
+                    ],
+                );
+            }
             s.article(
                 "MCB-2P-C6",
                 &control_breaker(self.short_circuit_ka),
@@ -1540,13 +1560,23 @@ impl Lineup {
                     ("rated_current_a", 6.0),
                 ],
             );
-            s.article(
-                "CABLE-5G120",
-                "Power cable 5G120 mm\u{b2}",
-                (0.0, 0.0, 0.0),
-                0.0,
-                &[],
-            );
+            if self.incomer.cable == "CABLE-5G35" {
+                s.article(
+                    "CABLE-5G35",
+                    "Power cable 5G35 mm\u{b2}",
+                    (0.0, 0.0, 0.0),
+                    0.0,
+                    &[],
+                );
+            } else {
+                s.article(
+                    "CABLE-5G120",
+                    "Power cable 5G120 mm\u{b2}",
+                    (0.0, 0.0, 0.0),
+                    0.0,
+                    &[],
+                );
+            }
         } else {
             for (id, desc, size, loss, amps) in [
                 (

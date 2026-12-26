@@ -1,1 +1,1 @@
-Warning check.overfull_duct: A duct carries 100% of its fill limit
+Info check.same_short_tag: -X1 is used under =PHM+CAB2, =PHM+CAB3, =PHM+CAB4: separate devices

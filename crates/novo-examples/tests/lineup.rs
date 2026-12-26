@@ -28,8 +28,19 @@ fn the_generated_hall_equals_the_embedded_spec() {
     assert_eq!(validate(&spec), vec![]);
 }
 
-fn small(groups: Vec<FeederGroup>) -> Lineup {
+/// The hall's feeders in one enclosure, the shape the generator's single-enclosure rules apply to.
+fn flat_hall() -> Lineup {
     let mut l = lineup::hall();
+    for s in std::mem::take(&mut l.sections) {
+        if let lineup::SectionContent::Feeders(g) = s.content {
+            l.groups.extend(g);
+        }
+    }
+    l
+}
+
+fn small(groups: Vec<FeederGroup>) -> Lineup {
+    let mut l = flat_hall();
     l.id = "test-lineup".into();
     l.name = "Test lineup".into();
     l.plant = "=TST".into();
@@ -72,16 +83,16 @@ fn other_lineups_validate_and_build_with_the_counts_they_asked_for() {
 
 #[test]
 fn bad_input_is_refused_in_plain_words() {
-    let mut l = lineup::hall();
+    let mut l = flat_hall();
     l.groups.clear();
     assert!(l.generate().unwrap_err().0.contains("at least one feeder"));
-    let mut l = lineup::hall();
+    let mut l = flat_hall();
     l.power_per_page = 0;
     assert!(l.generate().unwrap_err().0.contains("power page"));
-    let mut l = lineup::hall();
+    let mut l = flat_hall();
     l.groups[0].kind.motor = "nope";
     assert!(l.generate().unwrap_err().0.contains("nope"));
-    let mut l = lineup::hall();
+    let mut l = flat_hall();
     l.groups[0].kind.drive = None;
     l.groups[0].kind.starter = lineup::Starter::Drive;
     assert!(l.generate().unwrap_err().0.contains("names none"));
@@ -112,7 +123,7 @@ fn the_generated_process_site_equals_the_embedded_spec() {
 
 #[test]
 fn star_delta_feeders_need_a_lineup_with_sections() {
-    let mut l = lineup::hall();
+    let mut l = flat_hall();
     l.groups[0].kind = lineup::star_delta_11();
     assert!(l.generate().unwrap_err().0.contains("star-delta"));
 }
