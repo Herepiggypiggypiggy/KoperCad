@@ -434,7 +434,13 @@ impl NovoApp {
             lesson
                 .next
                 .iter()
-                .filter_map(|id| self.learn.catalog.get(id))
+                // Only what the picker lists too: a draft stays out unless drafts are shown.
+                .filter_map(|id| {
+                    self.learn
+                        .catalog
+                        .visible(self.learn.show_drafts)
+                        .find(|e| &e.lesson.id == id)
+                })
                 .map(|e| (e.lesson.id.clone(), e.lesson.title(lang).to_owned()))
                 .collect()
         } else {

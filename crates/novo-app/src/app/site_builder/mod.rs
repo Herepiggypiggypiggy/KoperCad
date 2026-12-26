@@ -155,7 +155,20 @@ struct Acts {
 }
 
 impl NovoApp {
-    /// `sim.factory`: opens the window, or closes it and keeps what was drawn.
+    /// `sim.factory`. The window stands on the schematic page only, so from another view it
+    /// goes there first and opens (or keeps) the window; on the schematic page it toggles.
+    pub(in crate::app) fn show_or_toggle_site_builder(&mut self) {
+        use crate::app::workspace::Workspace;
+        if self.is_open() && self.workspace() != Workspace::Schematic {
+            self.switch_workspace(Workspace::Schematic);
+            if self.wb.engineering.site_builder.is_some() {
+                return;
+            }
+        }
+        self.toggle_site_builder();
+    }
+
+    /// Opens the window, or closes it and keeps what was drawn.
     pub(in crate::app) fn toggle_site_builder(&mut self) {
         match self.wb.engineering.site_builder.take() {
             Some(win) => {
