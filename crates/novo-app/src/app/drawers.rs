@@ -484,20 +484,18 @@ fn cables_tab(
         .filter(|c| overview.iter().any(|r| r.cable == *c))
         .unwrap_or(overview[0].cable);
     egui::ScrollArea::both().auto_shrink(false).show(ui, |ui| {
-        ui.columns(2, |cols| {
-            proposals_section(
-                &mut cols[0],
-                project,
-                proposals,
-                declined,
-                &mut edit.ui,
-                actions,
-            );
+        // Side by side at their real widths: two equal columns let a long type
+        // name draw the list over the picked cable (PW-C-037).
+        let half = ui.available_width() / 2.0;
+        ui.horizontal_top(|ui| {
+            let list_side = ui.vertical(|ui| {
+                ui.set_max_width(half);
+                proposals_section(ui, project, proposals, declined, &mut edit.ui, actions);
             let list = egui::Grid::new("cables")
                 .striped(true)
                 .num_columns(5)
                 .spacing([20.0, 4.0])
-                .show(&mut cols[0], |ui| {
+                .show(ui, |ui| {
                     for head in ["Cable", "Type", "From", "To", "Cores"] {
                         ui.small(head);
                     }
@@ -519,13 +517,16 @@ fn cables_tab(
                         ui.end_row();
                     }
                 });
-            actions.push(DrawerAction::NoteList(
-                "cable.list",
-                list.response.rect,
-                "Cable list",
-            ));
+                actions.push(DrawerAction::NoteList(
+                    "cable.list",
+                    list.response.rect,
+                    "Cable list",
+                ));
+            });
+            let used = list_side.response.rect.width();
+            ui.add_space((half - used).max(24.0));
             if let Some(screen) = novo_cables::cable_screen(project, shown) {
-                let ui = &mut cols[1];
+                ui.vertical(|ui| {
                 ui.horizontal(|ui| {
                     ui.strong(&screen.tag);
                     ui.weak(&screen.type_name);
@@ -574,6 +575,7 @@ fn cables_tab(
                         }
                     });
                 actions.extend(changes.into_iter().map(|a| DrawerAction::Cable(shown, a)));
+                });
             }
         });
     });
