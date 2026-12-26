@@ -8,8 +8,8 @@ show_problems = true
 status = "early"
 title = "Defend the split"
 title_nl = "Verdedig de verdeling"
-summary = "Check the split is clean, answer a reviewer who wants two cabinets merged and write the four-line defence of the site."
-summary_nl = "Controleer of de verdeling schoon is, beantwoord een beoordelaar die twee kasten wil samenvoegen en schrijf de verdediging van vier regels."
+summary = "Check the split is clean, answer a reviewer who wants three cabinets merged and write the four-line defence of the site."
+summary_nl = "Controleer of de verdeling schoon is, beantwoord een beoordelaar die drie kasten wil samenvoegen en schrijf de verdediging van vier regels."
 track = "koper"
 paths = [{ id = "kop-404", order = 50 }]
 order = 50
@@ -42,33 +42,33 @@ solve = [ { command = "check.problems" } ]
 
 [[step]]
 id = "challenge"
-title = "A reviewer wants two cabinets merged"
-title_nl = "Een beoordelaar wil twee kasten samenvoegen"
+title = "A reviewer wants three cabinets merged"
+title_nl = "Een beoordelaar wil drie kasten samenvoegen"
 text = """
-A reviewer says: put the conveyors in +CAB5 and the fans in +CAB6 into one cabinet and save an enclosure. Size enclosure gives Plate needed 1189 cm2 for +CAB5 and 1339 cm2 for +CAB6, gaps, ducts and free space included. Each has a plate of 450 x 550 mm, which is 2475 cm2. What do you answer?
+A reviewer says: put +CAB5 (conveyors), +CAB6 (fans) and +CAB7 (utilities) into one cabinet and save two enclosures. Size enclosure gives Plate needed 1408, 1559 and 1529 cm2, gaps, ducts and free space included. Each has a plate of 550 x 700 mm, which is 3850 cm2. What do you answer?
 """
 text_nl = """
-Een beoordelaar zegt: zet de transporteurs in +CAB5 en de ventilatoren in +CAB6 in één kast en bespaar een kast. Size enclosure geeft Plate needed 1189 cm2 voor +CAB5 en 1339 cm2 voor +CAB6, met ruimte, kanalen en vrije ruimte. Beide hebben een plaat van 450 x 550 mm, dat is 2475 cm2. Wat antwoord je?
+Een beoordelaar zegt: zet +CAB5 (transporteurs), +CAB6 (ventilatoren) en +CAB7 (hulpsystemen) in één kast en bespaar twee kasten. Size enclosure geeft Plate needed 1408, 1559 en 1529 cm2, met ruimte, kanalen en vrije ruimte. Elk heeft een plaat van 550 x 700 mm, dat is 3850 cm2. Wat antwoord je?
 """
 expect = { predicted = true }
 pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
-options = ["Agree: neither plate is full on its own, so one of the two enclosures can easily hold what is in both", "Refuse: a feeder cabinet is never merged with another one after the split, whatever the numbers say", "Add the two fills first: they do not fit one plate, and a bigger enclosure costs what you save"]
-options_nl = ["Akkoord: geen van beide platen is op zichzelf vol, dus een van de twee kasten kan makkelijk alles houden", "Weigeren: een groepenkast wordt na de splitsing nooit met een andere samengevoegd, wat de getallen ook zeggen", "Tel eerst de twee vullingen op: ze passen niet op één plaat en een grotere kast kost wat je bespaart"]
+options = ["Agree: each plate is less than half full, so there is room to spare and the two extra enclosures can go", "Refuse: a feeder cabinet is never merged with another one after the split, whatever the numbers say", "Add the three areas first: together they need more plate than one of these cabinets has"]
+options_nl = ["Akkoord: elke plaat is minder dan half vol, dus er is ruimte over en de twee extra kasten kunnen weg", "Weigeren: een groepenkast wordt na de splitsing nooit met een andere samengevoegd, wat de getallen ook zeggen", "Tel eerst de drie oppervlakken op: samen vragen ze meer plaat dan een van deze kasten heeft"]
 answer = 2
-why = "1189 plus 1339 is 2528 cm2, more than the 2475 cm2 of one plate, before any thought of heat. Merging would need a bigger enclosure, so the reviewer's saving is not free. A good defence answers with the number, not with a rule."
-why_nl = "1189 plus 1339 is 2528 cm2, meer dan de 2475 cm2 van één plaat, nog zonder aan warmte te denken. Samenvoegen vraagt een grotere kast, dus de besparing van de beoordelaar is niet gratis. Een goede verdediging antwoordt met het getal, niet met een regel."
+why = "1408 plus 1559 plus 1529 is 4496 cm2, more than the 3850 cm2 of one plate, before any thought of heat. Two of them would fit (2967 cm2), so say that too: keeping those two apart rests on one cabinet per process area, not on space."
+why_nl = "1408 plus 1559 plus 1529 is 4496 cm2, meer dan de 3850 cm2 van één plaat, nog zonder aan warmte te denken. Twee ervan zouden wel passen (2967 cm2), zeg dat ook: die twee gescheiden houden berust op één kast per procesdeel, niet op ruimte."
 
 [[step]]
 id = "plate"
 title = "Open the cabinet plate yourself"
 title_nl = "Controleer de plaat zelf"
 text = """
-Do not take a number on trust. Open the Cabinet workspace, choose +CAB5 in the cabinet list at the top left (it opens on +CAB1), then press Size enclosure: it gives Plate needed for the cabinet that is open, with gaps, ducts and free space. It should read 1189 cm2.
+Do not take a number on trust. Open the Cabinet workspace, choose +CAB5 in the cabinet list at the top left (it opens on +CAB1), then press Size enclosure: it gives Plate needed for the cabinet that is open, with gaps, ducts and free space. It should read 1408 cm2.
 """
 text_nl = """
-Neem een getal niet op gezag aan. Open de Cabinet-werkruimte, kies +CAB5 in de kastlijst linksboven (hij opent op +CAB1) en druk op Size enclosure: dat geeft Plate needed voor de geopende kast, met ruimte, kanalen en vrije ruimte. Er hoort 1189 cm2 te staan.
+Neem een getal niet op gezag aan. Open de Cabinet-werkruimte, kies +CAB5 in de kastlijst linksboven (hij opent op +CAB1) en druk op Size enclosure: dat geeft Plate needed voor de geopende kast, met ruimte, kanalen en vrije ruimte. Er hoort 1408 cm2 te staan.
 """
 how = [
   "Choose the {ui:switcher.cabinet}, or press {key:view.cabinet} to open it.",
@@ -89,10 +89,10 @@ id = "write"
 title = "Write the defence"
 title_nl = "Schrijf de verdediging"
 text = """
-Write four lines on paper or in your own notes (KoperCAD has no place for them and does not check this step): the limits (250 A, seven same-size plates, a cost, your standards set), the rule (one cabinet per process area), the cost of the split (the link cables) and what you would change.
+Write four lines on paper or in your own notes (KoperCAD has no place for them and does not check this step): the limits (250 A, six same-size feeder plates, a cost, your standards set), the rule (one cabinet per process area), the cost of the split (the link cables) and what you would change.
 """
 text_nl = """
-Schrijf vier regels op papier of in je eigen notities (KoperCAD heeft er geen plek voor en controleert deze stap niet): de grenzen (250 A, zeven platen van dezelfde maat, een kostenpost, je normenset), de regel (één kast per procesdeel), de kosten van de verdeling (de koppelingskabels) en wat je zou veranderen.
+Schrijf vier regels op papier of in je eigen notities (KoperCAD heeft er geen plek voor en controleert deze stap niet): de grenzen (250 A, zes voedingsplaten van dezelfde maat, een kostenpost, je normenset), de regel (één kast per procesdeel), de kosten van de verdeling (de koppelingskabels) en wat je zou veranderen.
 """
 
 [[step]]
