@@ -766,3 +766,46 @@ mod held_start {
         assert_eq!(run_all(&doc, None), 4);
     }
 }
+
+/// Walk B PW-B-170: the configurator's soft starter feeder must not be reported as tripping too
+/// late. The loop study once followed the breaker's auxiliary contact into the control circuit.
+#[test]
+fn a_configured_soft_starter_feeder_disconnects_in_time() {
+    let row = |name: &str, kw: f64, starter: &str, m: f64| novo_examples::lineup::FeederRow {
+        name: name.into(),
+        count: 1,
+        power_kw: kw,
+        starter: starter.into(),
+        control: "local".into(),
+        length_m: m,
+        heater: false,
+        spare: false,
+        section: String::new(),
+    };
+    let rows = [
+        row("Pump", 5.5, "reversing", 20.0),
+        row("Fan", 15.0, "soft", 25.0),
+        row("Mixer", 7.5, "drive", 15.0),
+    ];
+    let supply = novo_examples::lineup::SupplyInput {
+        id: "mcc-lineup".into(),
+        name: "MCC".into(),
+        plant: "=MCC".into(),
+        short_circuit_ka: 25.0,
+        diversity: 0.7,
+    };
+    let spec = lineup::lineup_from_rows(&rows, &supply)
+        .unwrap()
+        .lineup
+        .build_spec()
+        .unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    novo_examples::calc_inputs::complete(&mut doc).unwrap();
+    let late: Vec<String> = novo_checks::check(doc.project())
+        .into_iter()
+        .filter(|p| p.kind == novo_checks::ProblemKind::DisconnectionTime)
+        .map(|p| p.message)
+        .collect();
+    assert!(late.is_empty(), "{late:?}");
+}
