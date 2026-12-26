@@ -1,1 +1,1 @@
-Info check.guessed_wire: 13 wires between placed devices have no cross-section: routed with a default size, so duct fill is approximate
+
