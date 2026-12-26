@@ -45,6 +45,8 @@ pub(in crate::app) struct EmcState {
     /// The control a lesson step points at in this window: scrolled into view
     /// once when the step opens.
     pub(in crate::app) reveal: Option<&'static str>,
+    /// The one rule the findings list is narrowed to, when the list is long (PC2-104).
+    only_rule: Option<&'static str>,
 }
 
 impl EmcState {
@@ -131,6 +133,36 @@ fn number(
 
 /// The magnetic field estimate: what it assumes, the currents it uses (each
 /// can be stated here), and what it finds at sensitive devices and wires.
+/// A findings list longer than this gets the rule filter.
+const LONG_LIST: usize = 10;
+
+/// How many findings each rule has, in rule order.
+fn count_by_rule(rules: impl Iterator<Item = &'static str>) -> Vec<(&'static str, usize)> {
+    let mut counts = std::collections::BTreeMap::new();
+    for rule in rules {
+        *counts.entry(rule).or_insert(0) += 1;
+    }
+    counts.into_iter().collect()
+}
+
+/// "All 83", then one choice per rule with its title, so the one finding of a rare rule
+/// is not lost among dozens of a common one.
+fn rule_filter(
+    ui: &mut egui::Ui,
+    per_rule: &[(&'static str, usize)],
+    all: usize,
+    only: &mut Option<&'static str>,
+) {
+    ui.horizontal_wrapped(|ui| {
+        ui.selectable_value(only, None, format!("All {all}"));
+        for (rule, n) in per_rule {
+            ui.selectable_value(only, Some(*rule), format!("{rule} ({n})"))
+                .on_hover_text(novo_emc::rules::rule(rule).title);
+        }
+    });
+    ui.add_space(4.0);
+}
+
 fn field_section(
     ui: &mut egui::Ui,
     cached: &Cached,
@@ -291,9 +323,28 @@ pub(in crate::app) fn preview_card(
     let card = egui::Frame::group(ui.style()).show(ui, |ui| {
         ui.horizontal_wrapped(|ui| {
             ui.label(egui::RichText::new("Preview on a copy of the project").strong());
-            if preview.is_ok() {
+            if let Ok(v) = preview {
+                // A fix that adds findings is still the person's call, but it says so on the
+                // button (walk PC2-21: 63 findings before, 67 after, plain Apply).
+                let worse = v.findings_after > v.findings_before;
+                if worse {
+                    crate::app::flags::shell::inline_flag(
+                        ui,
+                        false,
+                        false,
+                        &format!(
+                            "This fix makes it worse: {} findings before, {} after.",
+                            v.findings_before, v.findings_after
+                        ),
+                        "The findings it brings are listed below. Apply anyway still takes one undo step.",
+                    );
+                }
                 let button = ui
-                    .button("Apply (one undo step)")
+                    .button(if worse {
+                        "Apply anyway (one undo step)"
+                    } else {
+                        "Apply (one undo step)"
+                    })
                     .on_hover_text("Do this on the project; Edit > Undo takes it back");
                 *apply_at = Some(button.rect);
                 if button.clicked() {
@@ -345,7 +396,14 @@ pub(in crate::app) fn preview_card(
                     ui.weak("No finding is cleared or added by this fix.");
                 }
                 for (_, name, before, after) in &v.scores {
-                    ui.weak(format!("Risk of {name}: {before} of 100 to {after} of 100"));
+                    let what = if name.chars().all(|c| c.is_ascii_digit()) {
+                        format!("wire {name}")
+                    } else {
+                        name.clone()
+                    };
+                    ui.weak(format!(
+                        "Risk score of {what}: {before} to {after} out of 100 (higher is worse)"
+                    ));
                 }
                 // What this fix did and did not check is part of its result,
                 // not background: it stays on the screen. The general
@@ -482,6 +540,11 @@ impl NovoApp {
             && ctx.data(|d| d.get_temp::<Option<&'static str>>(revealed)) != Some(reveal);
         let mut set_current: Option<(u64, Option<f64>)> = None;
         let mut set_setting: Option<(&'static str, Option<novo_core::Value>)> = None;
+        let per_rule = count_by_rule(report.findings.iter().map(|f| f.rule));
+        let mut only_rule = self
+            .emc
+            .only_rule
+            .filter(|r| per_rule.iter().any(|(rule, _)| rule == r));
         let mut open = true;
         crate::app::panel::dialog(ctx, "EMC check", [680.0, 540.0])
             .open(crate::app::panel::esc(ctx, &mut open))
@@ -549,7 +612,14 @@ impl NovoApp {
                         if report.findings.is_empty() {
                             crate::app::dialog_ui::explained(ui, "No finding: not a statement the design is fine", "No finding. That is not a statement that the design is fine: see Not checked below.");
                         }
-                        for f in &report.findings {
+                        if report.findings.len() > LONG_LIST && per_rule.len() > 1 {
+                            rule_filter(ui, &per_rule, report.findings.len(), &mut only_rule);
+                        }
+                        for f in report
+                            .findings
+                            .iter()
+                            .filter(|f| only_rule.is_none_or(|r| r == f.rule))
+                        {
                             let colour = match f.severity {
                                 Severity::Error => p.error,
                                 Severity::Warning => p.warning,
@@ -567,8 +637,10 @@ impl NovoApp {
                                 for fix in &f.fixes {
                                     if fix.applicable() {
                                         let open = shown.as_ref().is_some_and(|(_, f, _)| f == fix);
+                                        // A framed button: as plain text it did not look
+                                        // clickable (walk PC2-22).
                                         let row = ui
-                                            .selectable_label(open, format!("Preview: {}", fix.hint()))
+                                            .add(egui::Button::new(format!("Preview: {}", fix.hint())).selected(open).wrap())
                                             .on_hover_text("See what it clears before anything changes");
                                         // The lesson points at a repair the plate can show.
                                         if first_preview.is_none() && drawn_on_plate(fix) {
@@ -658,6 +730,7 @@ impl NovoApp {
                 });
             });
         self.emc.open = open;
+        self.emc.only_rule = only_rule;
         if first_preview.is_some() || (scroll_switch && switch_rect.is_some()) {
             ctx.data_mut(|d| d.insert_temp(revealed, reveal));
         }
@@ -953,6 +1026,12 @@ mod findings_line_tests {
                 .collect(),
             scores: Vec::new(),
         }
+    }
+
+    #[test]
+    fn the_rule_filter_counts_each_rule_once() {
+        let rules = ["EMC-04", "EMC-01", "EMC-04"].into_iter();
+        assert_eq!(count_by_rule(rules), [("EMC-01", 1), ("EMC-04", 2)]);
     }
 
     #[test]
