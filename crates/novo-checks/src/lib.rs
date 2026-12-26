@@ -83,7 +83,7 @@
 //! | [`TransformerTap`](ProblemKind::TransformerTap) | warning | A single-phase transformer supplied more than 5 % from the rating of its primary tap, or on two taps |
 //! | [`SourceInterlock`](ProblemKind::SourceInterlock) | warning | Two contactors that feed one load from different supplies (a bypass beside a drive output, a reversing pair) where the coil circuit of one does not hold a break contact of the other; a stated `mechanical_interlock` silences it (`source_interlock`) |
 //! | [`StarterCoordination`](ProblemKind::StarterCoordination) | warning | A motor starter whose maker-stated coordination type is below the type the project needs (default 2), or is tested only up to a current below the fault current at the starter; nothing is said when the maker states nothing |
-//! | [`TransformerRegulation`](ProblemKind::TransformerRegulation) | warning | A transformer with a rated power whose secondary sags below 95 % under the load of the drawing (every contact closed), falls below 85 % while contactor coils pull in, or is loaded beyond its rating |
+//! | [`TransformerRegulation`](ProblemKind::TransformerRegulation) | warning | A transformer with a rated power whose secondary sags below 95 % under the load of the drawing (every contact closed), falls below 85 % while the coils one command switches together pull in, or is loaded beyond its rating |
 //! | [`SizingMismatch`](ProblemKind::SizingMismatch) | warning | A motor of a project made from a sizing whose power in the drawing is not the power the sizing gave |
 //! | [`MotorStart`](ProblemKind::MotorStart) | warning | A motor whose starting method (direct, star-delta, autotransformer, soft starter, drive) steps the busbar voltage down more than 10 %, takes it below 85 %, or leaves less torque than its stated load needs; an estimate from the supply impedance, the message names the method that passes |
 //! | [`PlantData`](ProblemKind::PlantData) | per finding | A part not made for the voltage, frequency or phases of its network, an undefined network, a zone device without an Ex marking, a part below the IP class of its place, a load with no current; see [`plant`] |
@@ -132,6 +132,7 @@ mod calc_checks;
 pub mod calc_plan;
 pub mod calc_view;
 mod checks;
+mod circuit_walk;
 mod conn_points;
 mod connection_rules;
 mod contacts;
@@ -1157,9 +1158,16 @@ pub(crate) struct Context<'a> {
     pub(crate) by_device: HashMap<DeviceId, Vec<&'a SymbolInstance>>,
     /// The symbols drawing each terminal, in reading order.
     pub(crate) by_terminal: HashMap<TerminalId, Vec<&'a SymbolInstance>>,
+    /// The drawn pieces of the nets, built on first use.
+    pieces: std::cell::OnceCell<HashMap<Endpoint, usize>>,
 }
 
 impl<'a> Context<'a> {
+    pub(crate) fn pieces(&self, netlist: &Netlist) -> &HashMap<Endpoint, usize> {
+        self.pieces
+            .get_or_init(|| protection::earth_fault::pieces(self.project, netlist))
+    }
+
     fn new(project: &'a Project) -> Context<'a> {
         let page_rank: HashMap<PageId, usize> = project
             .pages_in_order()
@@ -1199,6 +1207,7 @@ impl<'a> Context<'a> {
             page_rank,
             by_device,
             by_terminal,
+            pieces: std::cell::OnceCell::new(),
         }
     }
 
