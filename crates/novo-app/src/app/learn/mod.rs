@@ -269,8 +269,10 @@ pub(crate) const ANCHORS: &[&str] = &[
     "heat.whatif.go",
     "help.button",
     "inspector.description",
+    "inspector.ex_marking",
     "inspector.part",
     "inspector.rated_current",
+    "inspector.zone",
     "issue.pill",
     "issues.list",
     "issues.restore",
@@ -2372,6 +2374,11 @@ impl NovoApp {
         self.cabinet.rails.open = false;
         self.cabinet.rails.selected = None;
         self.cabinet.routes = false;
+        // Nor do the live view and the PLC overview of the lesson before (B7-262).
+        if self.wb.live.on {
+            self.toggle_live();
+        }
+        self.wb.plc.overview = false;
         let resuming = std::mem::take(&mut self.learn.resuming);
         // Lessons were written against the drawing without the planning values the shipped
         // examples now carry, and a Calculations gate must start open: the learner supplies the
@@ -3157,7 +3164,7 @@ fn pin_spot(project: &Project, pin: PinRef) -> Option<(PageId, (f64, f64))> {
 #[cfg(test)]
 mod capstone_tests;
 pub(in crate::app) mod files;
-mod focus;
+pub(super) mod focus;
 
 #[cfg(test)]
 mod clean_start_tests;

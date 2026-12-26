@@ -42,6 +42,8 @@ panel `button` op. The engine starts with the bundled generic radio and one inst
 
 - It simulates wiring and logic of a generic radio, not a radio protocol, receiver firmware or any
   vendor product.
+- The panel does not drive the drawing; KoperCAD says so at the top of it and points to the live
+  view's Controller card, which does.
 - The panel acts on one instance (`radio`). Several panels, the signal-to-drawing binding and the
   live-view card are the C2 and C3 UI work that follows. The live-view controllers (instances and
   bindings) are stored in the project's add-on data block `controllers`/`project` and stay there

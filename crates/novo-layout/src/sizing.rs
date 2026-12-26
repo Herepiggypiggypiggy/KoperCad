@@ -251,6 +251,24 @@ impl EnclosureKind {
     }
 }
 
+/// The stock box a mounting plate of this size and an enclosure of this inside belong to.
+pub fn stock_box_for(
+    plate_width: f64,
+    plate_height: f64,
+    inside_width: f64,
+    inside_height: f64,
+) -> Option<EnclosureSize> {
+    // The inside is the box less its two walls (thicker for polyester); a few millimetres cover
+    // an edited wall thickness.
+    let near = |a: f64, b: f64| (a - b).abs() <= 6.0;
+    starter_sizes().into_iter().find(|s| {
+        near(s.plate_width, plate_width)
+            && near(s.plate_height, plate_height)
+            && near(s.width - 2.0 * s.wall_or_default().0, inside_width)
+            && near(s.height - 2.0 * s.wall_or_default().0, inside_height)
+    })
+}
+
 /// The starter sizes a fresh profile can add with one click: common
 /// steel wall and floor boxes plus a few polyester and stainless ones.
 /// Generic planning sizes with no maker names or article numbers; the plate
