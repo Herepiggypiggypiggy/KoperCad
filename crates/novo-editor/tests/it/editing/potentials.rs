@@ -567,6 +567,45 @@ fn a_feed_dropped_on_a_lower_pin_is_turned_to_hang_below_it() {
     }
 }
 
+/// PW-A-036: a feed clicked on a wire ends with its pin on that wire and joins it.
+#[test]
+fn a_feed_dropped_on_a_wire_is_connected_to_it() {
+    let (mut doc, page, mut editor) = setup();
+    let lib = novo_symbols::Library::builtin().unwrap();
+    let coil_sym = lib.get("iec/coils/relay").unwrap().clone();
+    for at in [p(40.0, 100.0), p(120.0, 100.0)] {
+        doc.transact("coil", |tx| {
+            let at = novo_core::Placement::at(at);
+            edit::place(tx, page, &coil_sym, at, &PlaceOptions::new())
+        })
+        .unwrap();
+    }
+    let a = symbol_at(&doc, page, p(40.0, 100.0));
+    let b = symbol_at(&doc, page, p(120.0, 100.0));
+    editor.begin_wire();
+    click_pin(&mut editor, &mut doc, page, a, "A2");
+    click_pin(&mut editor, &mut doc, page, b, "A2");
+    editor.leave_tool();
+    let wire = doc.project().wires().next().unwrap().clone();
+    let pin = wire.route[0];
+    let drop = p(80.0, wire.route.iter().map(|q| q.y).fold(pin.y, f64::max));
+    editor.begin_place(potential::FEED_SYMBOL, None);
+    editor.click(&mut doc, page, drop, TOL);
+    editor.leave_tool();
+    let feed = doc
+        .project()
+        .symbols()
+        .find(|s| matches!(s.role, SymbolRole::PotentialFeed { .. }))
+        .unwrap();
+    let own = feed.pin_position(0).unwrap();
+    assert!(own.approx_eq(drop, 1e-3), "{own:?} is not on {drop:?}");
+    let netlist = doc.project().netlist();
+    assert_eq!(
+        netlist.net_of(Endpoint::pin(feed.id, 0)),
+        netlist.net_of(Endpoint::pin(a, 1)),
+    );
+}
+
 /// The release probe: breaker, motor, then the contactor's power contacts
 /// dropped on the three feed wires. Each wire is split by the contacts, so
 /// L1, L2 and L3 run breaker pin to contact pin to motor pin.

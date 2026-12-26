@@ -90,16 +90,20 @@ fn core_end(project: &Project, end: Endpoint) -> Option<CoreEnd> {
 /// A wire's two ends, cabinet side first.
 fn oriented(project: &Project, wire: WireId) -> Option<[Endpoint; 2]> {
     let w = project.wire(wire)?;
+    let (from, to) = (
+        ends::continued(project, w.from).unwrap_or(w.from),
+        ends::continued(project, w.to).unwrap_or(w.to),
+    );
     let rank = |end: Endpoint| {
         ends::location(project, end).map(|l| (ends::rank(project, &l), ends::location_text(&l)))
     };
-    let (ra, rb) = (rank(w.from), rank(w.to));
+    let (ra, rb) = (rank(from), rank(to));
     let swap = match (&ra, &rb) {
         (Some((a, la)), Some((b, lb))) => b > a || (b == a && natural_cmp(lb, la).is_lt()),
         (None, Some(_)) => true,
         _ => false,
     };
-    Some(if swap { [w.to, w.from] } else { [w.from, w.to] })
+    Some(if swap { [to, from] } else { [from, to] })
 }
 
 fn most_common(values: impl Iterator<Item = String>) -> String {

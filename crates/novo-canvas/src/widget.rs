@@ -23,6 +23,7 @@ use crate::grid::{Grid, GridStyle};
 use crate::marks::{self, MarkKind, Marks, Placed};
 use crate::render::{self, CanvasRenderer, FrameData, GpuCanvas, KeyedMesh, TargetConfig};
 use crate::scene::{BoxMode, Hit, ItemId, Scene};
+use crate::selection::click_modifiers;
 use crate::selection::{SelectOp, Selection};
 use crate::shape::{Primitive, Shape};
 use crate::snap::{self, SnapKind, SnapSettings, Snapped};
@@ -992,7 +993,7 @@ impl CanvasView {
         // drawing stays where it is on the screen: a panel the click opened must
         // not put something else under the pointer.
         let now = ui.input(|i| i.time);
-        let held = click_modifiers(ui.ctx());
+        let held = ui.ctx().input(click_modifiers);
         let picking = held.shift
             || held.command
             || self.last_click.is_some_and(|t| now - t < CLICK_STILL_SECS);
@@ -1123,7 +1124,7 @@ impl CanvasView {
         let mut clicked = None;
         let mut clicked_hit = None;
         let mut double_clicked = None;
-        let held = click_modifiers(ui.ctx());
+        let held = ui.ctx().input(click_modifiers);
         let (shift, command) = (held.shift, held.command);
         let op = SelectOp::from_modifiers(shift || self.additive, command);
 
@@ -2052,28 +2053,6 @@ impl CanvasView {
 
 /// How long after a click a resize still keeps the drawing still on screen.
 const CLICK_STILL_SECS: f64 = 1.0;
-
-/// The modifiers held when the primary button was last released in this frame,
-/// else the ones held now. A Shift+click sent by an input tool can press and
-/// let go of Shift within one frame, so the state at the end of the frame says
-/// nothing about the click.
-pub fn click_modifiers(ctx: &egui::Context) -> egui::Modifiers {
-    ctx.input(|i| {
-        i.events
-            .iter()
-            .rev()
-            .find_map(|e| match e {
-                egui::Event::PointerButton {
-                    button: egui::PointerButton::Primary,
-                    pressed: false,
-                    modifiers,
-                    ..
-                } => Some(*modifiers),
-                _ => None,
-            })
-            .unwrap_or(i.modifiers)
-    })
-}
 
 #[cfg(test)]
 mod tests {
@@ -3312,5 +3291,44 @@ mod tests {
                 .visible_world()
                 .contains_point(Vec2::new(410.0, 290.0))
         );
+    }
+
+    /// A quick Shift+click can arrive in one frame together with the key
+    /// going up again (a slow frame, a tool that clicks for a person): the
+    /// click itself still says Shift was down, so it adds to the selection.
+    #[test]
+    fn a_shift_click_that_lands_with_the_key_release_still_adds() {
+        let (ctx, mut view, mut scene) = setup();
+        scene.insert(
+            ItemId(2),
+            Item::new(crate::LayerId(0)).with(Primitive::stroked(
+                Shape::line(Vec2::new(0.0, 20.0), Vec2::new(100.0, 20.0)),
+                Stroke::default(),
+            )),
+        );
+        frame(&ctx, &mut view, &scene, vec![]);
+        let at = |v: &CanvasView, x: f32, y: f32| {
+            let p = v.viewport.world_to_screen(Vec2::new(x, y));
+            (p.x, p.y)
+        };
+        let (ax, ay) = at(&view, 50.0, 0.0);
+        let (bx, by) = at(&view, 50.0, 20.0);
+        frame(&ctx, &mut view, &scene, vec![moved(ax, ay)]);
+        frame(
+            &ctx,
+            &mut view,
+            &scene,
+            vec![left(ax, ay, true), left(ax, ay, false)],
+        );
+        assert_eq!(view.selection.len(), 1);
+        let shifted = |pressed| egui::Event::PointerButton {
+            pos: egui::pos2(bx, by),
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::SHIFT,
+        };
+        frame(&ctx, &mut view, &scene, vec![moved(bx, by)]);
+        frame(&ctx, &mut view, &scene, vec![shifted(true), shifted(false)]);
+        assert_eq!(view.selection.len(), 2);
     }
 }
