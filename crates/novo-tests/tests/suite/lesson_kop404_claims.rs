@@ -136,10 +136,10 @@ fn the_control_link_proposes_six_cables_of_two_wires_and_the_site_has_37_cables(
     assert_eq!(37 + proposals.len(), 43);
 }
 
-/// kop404-defend-the-split: what the learner reads in the app for +CAB5 and +CAB6. The plate
+/// kop404-defend-the-split: what the learner reads in the app for +CAB5 to +CAB7. The plate
 /// is the one placed in the project (Inspector), "Plate needed" is what Size enclosure shows.
 #[test]
-fn the_conveyor_and_fan_cabinets_need_more_than_one_plate_together() {
+fn three_feeder_cabinets_need_more_than_one_plate_together() {
     let (project, _) = site();
     let request = SizingRequest {
         free_space: 0.2,
@@ -159,19 +159,19 @@ fn the_conveyor_and_fan_cabinets_need_more_than_one_plate_together() {
             (rec.required_plate_area / 100.0).round(),
         )
     };
-    for l in [
-        "+CAB1", "+CAB2", "+CAB3", "+CAB4", "+CAB5", "+CAB6", "+CAB7",
-    ] {
-        eprintln!("PLATE {l} {:?}", plate_and_need(l));
-    } //TMP
     let (plate_five, five) = plate_and_need("+CAB5");
     let (plate_six, six) = plate_and_need("+CAB6");
-    assert_eq!(plate_five, (450.0, 550.0));
+    let (plate_seven, seven) = plate_and_need("+CAB7");
+    assert_eq!(plate_five, (550.0, 700.0));
     assert_eq!(plate_six, plate_five, "one plate size");
-    assert_eq!((five, six), (1189.0, 1339.0), "Plate needed, cm2");
-    assert_eq!(five + six, 2528.0);
-    assert!(
-        five + six > 450.0 * 550.0 / 100.0,
-        "they do not fit one plate"
+    assert_eq!(plate_seven, plate_five, "one plate size");
+    assert_eq!(
+        (five, six, seven),
+        (1408.0, 1559.0, 1529.0),
+        "Plate needed, cm2"
     );
+    let one_plate = 550.0 * 700.0 / 100.0;
+    assert!(five + six < one_plate, "two of them fit one plate");
+    assert_eq!(five + six + seven, 4496.0);
+    assert!(five + six + seven > one_plate, "three do not");
 }
