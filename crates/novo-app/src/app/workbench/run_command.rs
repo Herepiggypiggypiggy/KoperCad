@@ -261,7 +261,17 @@ impl NovoApp {
             "help.context" => self.open_manual(Some(self.help_topic())),
             "help.open_log_folder" => self.open_log_folder(),
             "help.copy_problem_report" => self.copy_problem_report(ctx),
-            "wire.end_on_part" => self.editor_key(EditorKey::EndOnPart),
+            "wire.end_on_part" => {
+                let wiring = self
+                    .canvas
+                    .schematic_ref()
+                    .is_some_and(|v| v.editor.is_wiring());
+                if wiring {
+                    self.editor_key(EditorKey::EndOnPart);
+                } else {
+                    self.message(Level::Info, "Start a wire first, then point at a part");
+                }
+            }
             "wire.next_pin" => {
                 // Tab must not leave the drawing: egui's own focus move to
                 // the next widget is undone, as for the next proposal.

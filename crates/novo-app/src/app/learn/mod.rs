@@ -2994,6 +2994,14 @@ impl NovoApp {
     /// `help.learn`, with or without a word to look for, and the
     /// `learn.*` commands.
     pub(in crate::app) fn learn_run_command(&mut self, id: &str, argument: Option<&str>) {
+        let needs_lesson = matches!(
+            id,
+            "learn.next" | "learn.back" | "learn.restart" | "learn.close"
+        );
+        if needs_lesson && self.learn.run.is_none() {
+            self.message(Level::Info, "No lesson is open. Start one from Learn.");
+            return;
+        }
         match id {
             "help.learn" => match argument.map(str::trim).filter(|a| !a.is_empty()) {
                 Some(words) => match self.learn_best_match(words) {
