@@ -98,10 +98,10 @@ id = "rings"
 title = "Read the rings"
 title_nl = "Lees de ringen"
 text = """
-A plain ring is **connected all round**. A ring with a tail is a **pigtail**: the longer the tail, the worse. A ring with a cross is **not connected**. The legend under **Cable screen ends** says the same, and hovering a ring names the cable end.
+A plain ring is **connected all round**. A ring with a tail is a **pigtail**: the longer the tail, the worse. A ring with a cross is **not connected**. The legend under **Cable screen ends** says the same. In this example every ring has a cross: the motor cables are drawn screened, but no screen end is connected yet.
 """
 text_nl = """
-Een gewone ring is **rondom aangesloten**. Een ring met een staart is een **pigtail**: hoe langer de staart, hoe slechter. Een ring met een kruis is **niet aangesloten**. De legenda onder **Cable screen ends** zegt hetzelfde en een ring aanwijzen noemt het kabeleinde.
+Een gewone ring is **rondom aangesloten**. Een ring met een staart is een **pigtail**: hoe langer de staart, hoe slechter. Een ring met een kruis is **niet aangesloten**. De legenda onder **Cable screen ends** zegt hetzelfde. In dit voorbeeld heeft elke ring een kruis: de motorkabels zijn afgeschermd getekend, maar geen schermeinde is nog aangesloten.
 """
 
 [[step]]
