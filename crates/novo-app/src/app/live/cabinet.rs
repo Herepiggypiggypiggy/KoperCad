@@ -539,7 +539,7 @@ fn read_parts(
         ..LiveParts::default()
     };
     for wire in project.wires() {
-        let state = match netlist.net_of_wire(wire).map(|n| solution.net(n)) {
+        let state = match solved.wire_net(wire).map(|n| solution.net(n)) {
             None | Some(Live::Dead) => WireState::Dead,
             Some(Live::Carries(p)) => WireState::Carries(*p),
             Some(Live::Shorted(_)) => WireState::Shorted,

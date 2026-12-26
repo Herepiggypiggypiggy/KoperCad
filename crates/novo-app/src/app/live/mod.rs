@@ -199,6 +199,15 @@ pub(super) struct Solved {
     defects: u64,
     /// The solution already carries the outputs the cogs set.
     cogs: bool,
+    /// Wires an injected defect cut: they are in the drawing and not in `netlist`.
+    broken: BTreeMap<WireId, Option<Endpoint>>,
+}
+
+impl Solved {
+    /// The net whose state a drawn wire shows: `None` is dead.
+    pub(super) fn wire_net(&self, wire: &novo_core::Wire) -> Option<NetId> {
+        novo_sim::inject::wire_net(&self.netlist, &self.settled.solution, &self.broken, wire)
+    }
 }
 
 impl LiveView {
@@ -472,6 +481,7 @@ impl LiveView {
                     plc_on: self.plc.outputs_on(),
                     defects: self.defects.generation(),
                     cogs: false,
+                    broken: self.defects.broken(project),
                 });
                 return self.solved.as_ref().expect("set above");
             }
@@ -562,6 +572,7 @@ impl LiveView {
                 plc_on: BTreeSet::new(),
                 defects: self.defects.generation(),
                 cogs: false,
+                broken: self.defects.broken(project),
             });
         }
         if models && (changed || counting) {
@@ -1090,12 +1101,7 @@ pub(super) struct LitWire {
 }
 
 /// The wires of `page` as world polylines (mm) with their live state.
-pub(super) fn lit_wires(
-    project: &Project,
-    page: PageId,
-    netlist: &Netlist,
-    solution: &Solution,
-) -> Vec<LitWire> {
+pub(super) fn lit_wires(project: &Project, page: PageId, solved: &Solved) -> Vec<LitWire> {
     project
         .wires()
         .filter(|w| w.page == page)
@@ -1105,8 +1111,10 @@ pub(super) fn lit_wires(
             let mut points = vec![egui::vec2(a.x as f32, a.y as f32)];
             points.extend(w.route.iter().map(|p| egui::vec2(p.x as f32, p.y as f32)));
             points.push(egui::vec2(b.x as f32, b.y as f32));
-            let net = netlist.net_of_wire(w);
-            let live = net.map_or(Live::Dead, |n| solution.net(n).clone());
+            let net = solved.wire_net(w);
+            let live = net.map_or(Live::Dead, |n| solved.settled.solution.net(n).clone());
+            // No current runs through a broken wire: it takes a colour, not a place on a path.
+            let net = net.filter(|_| !solved.broken.contains_key(&w.id));
             Some(LitWire {
                 id: w.id,
                 net,
@@ -1488,20 +1496,19 @@ pub(super) fn legend(
     wires: &[LitWire],
     project: &Project,
     page: PageId,
-    netlist: &Netlist,
-    solution: &Solution,
+    solved: &Solved,
 ) -> Legend {
     let mut seen: Vec<NetId> = Vec::new();
     let mut legend = Legend::default();
     for wire in project.wires().filter(|w| w.page == page) {
-        let Some(net) = netlist.net_of_wire(wire) else {
+        let Some(net) = solved.wire_net(wire) else {
             continue;
         };
         if seen.contains(&net) {
             continue;
         }
         seen.push(net);
-        match solution.net(net) {
+        match solved.settled.solution.net(net) {
             Live::Dead => {}
             Live::Carries(p) => *legend.carried.entry(*p).or_default() += 1,
             Live::Shorted(_) => legend.shorted += 1,
@@ -1937,14 +1944,8 @@ impl NovoApp {
             .map(|p| p.faults().clone());
         let solved = live.solved.as_ref().expect("solved above");
         let timing = solved.settled.timing.then_some(solved.settled.remaining);
-        let wires = lit_wires(project, page, &solved.netlist, &solved.settled.solution);
-        let legend = legend(
-            &wires,
-            project,
-            page,
-            &solved.netlist,
-            &solved.settled.solution,
-        );
+        let wires = lit_wires(project, page, solved);
+        let legend = legend(&wires, project, page, solved);
         // A hidden fault must not show on the handle: the dot of a burnt button contact is
         // drawn as its button stands (B5-11).
         let mut badges = if live.defects.any_masked() {
@@ -3534,6 +3535,7 @@ fn symbol_name(project: &Project, symbol: SymbolId) -> String {
 
 #[cfg(test)]
 mod tests {
+    mod broken;
     mod changeover;
     mod dock_resize;
     mod hold;
@@ -3613,15 +3615,10 @@ mod tests {
         let mut live = LiveView::default();
         let carrying = |live: &mut LiveView| {
             let solved = live.solved(doc.project(), 0.0);
-            lit_wires(
-                doc.project(),
-                page,
-                &solved.netlist,
-                &solved.settled.solution,
-            )
-            .iter()
-            .filter(|w| matches!(w.live, Live::Carries(_)))
-            .count()
+            lit_wires(doc.project(), page, solved)
+                .iter()
+                .filter(|w| matches!(w.live, Live::Carries(_)))
+                .count()
         };
         // The wire from the feed to the contact is lit at rest; the one
         // behind the contact is not.
@@ -3911,19 +3908,8 @@ mod tests {
         let mut live = LiveView::default();
         live.flip(contact, 0);
         let solved = live.solved(doc.project(), 0.0);
-        let wires = lit_wires(
-            doc.project(),
-            page,
-            &solved.netlist,
-            &solved.settled.solution,
-        );
-        let l = legend(
-            &wires,
-            doc.project(),
-            page,
-            &solved.netlist,
-            &solved.settled.solution,
-        );
+        let wires = lit_wires(doc.project(), page, solved);
+        let l = legend(&wires, doc.project(), page, solved);
         assert_eq!(l.carried.len(), 1);
         assert_eq!(*l.carried.values().next().unwrap(), 2);
         assert_eq!(l.shorted, 0);
