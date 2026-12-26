@@ -12,7 +12,6 @@
 use std::cell::RefCell;
 use std::path::Path;
 use std::process::Command;
-use std::sync::OnceLock;
 use std::thread::JoinHandle;
 
 /// Starts `command` and waits for it on a thread of its own; the handle ends when the child did.
@@ -23,25 +22,7 @@ pub(crate) fn spawn_reaped(mut command: Command) -> std::io::Result<JoinHandle<(
     }))
 }
 
-/// Whether this process is a `cargo test` binary (unit or integration test): those are built
-/// into a `deps` (newer cargo: `out`) folder with a hash after the name, which the app never is.
-pub(crate) fn in_a_test_run() -> bool {
-    static IN_TEST: OnceLock<bool> = OnceLock::new();
-    *IN_TEST.get_or_init(|| std::env::current_exe().is_ok_and(|exe| is_test_binary(&exe)))
-}
-
-fn is_test_binary(exe: &Path) -> bool {
-    let in_deps = exe
-        .parent()
-        .and_then(Path::file_name)
-        .is_some_and(|d| d == "deps" || d == "out");
-    let hashed = exe
-        .file_stem()
-        .and_then(|s| s.to_str())
-        .and_then(|s| s.rsplit_once('-'))
-        .is_some_and(|(_, h)| h.len() == 16 && h.bytes().all(|b| b.is_ascii_hexdigit()));
-    in_deps && hashed
-}
+pub(crate) use novo_storage::profile::in_a_test_run;
 
 thread_local! {
     static RECORDED: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
@@ -156,14 +137,6 @@ mod tests {
         let recorded = take_recorded();
         assert_eq!(recorded.len(), 3, "{recorded:?}");
         assert!(recorded[0].ends_with("some-folder"), "{recorded:?}");
-        assert!(!is_test_binary(Path::new("/opt/kopercad/kopercad")));
-        assert!(!is_test_binary(Path::new("target/debug/kopercad")));
-        for test in [
-            "target/debug/deps/novo_app-0123456789abcdef",
-            "target/debug/build/novo-app/0123456789abcdef/out/novo_app-0123456789abcdef.exe",
-        ] {
-            assert!(is_test_binary(Path::new(test)), "{test}");
-        }
     }
 
     /// The guard for new code: only this file may name a program that opens things. Anything

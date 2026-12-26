@@ -311,7 +311,9 @@ fn install_panic_hook() {
             write_crash_report(&dir, info);
         }
         #[cfg(all(windows, not(test)))]
-        if !STARTED.load(std::sync::atomic::Ordering::SeqCst) {
+        if !STARTED.load(std::sync::atomic::Ordering::SeqCst)
+            && !novo_storage::profile::in_a_test_run()
+        {
             let place = info
                 .location()
                 .map_or_else(String::new, |l| format!("\n\nAt: {l}"));

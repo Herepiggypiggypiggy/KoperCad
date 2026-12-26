@@ -180,7 +180,7 @@ impl NovoApp {
         );
     }
 
-    /// The production hall MCC example (large): 21 motor feeders, 15 pages, one big enclosure.
+    /// The production hall MCC example (large): 21 motor feeders, 17 pages, four enclosures.
     pub(super) fn open_hall_example(&mut self) {
         self.open_built_example(
             self::hall::HALL_EXAMPLE_NAME,

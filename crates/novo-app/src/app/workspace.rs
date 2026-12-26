@@ -566,6 +566,29 @@ mod tests {
     }
 
     #[test]
+    fn the_factory_builder_opens_from_the_commissioning_view() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::NewProject);
+        d.frame();
+        d.app.switch_workspace(Workspace::Commissioning);
+        d.frame();
+        d.app.show_or_toggle_site_builder();
+        d.frame();
+        assert_eq!(d.app.workspace(), Workspace::Schematic);
+        assert!(d.app.wb.engineering.site_builder.is_some());
+        // Left open and hidden behind another view, asking again shows it instead of closing it.
+        d.app.switch_workspace(Workspace::Commissioning);
+        d.frame();
+        d.app.show_or_toggle_site_builder();
+        d.frame();
+        assert!(d.app.wb.engineering.site_builder.is_some());
+        d.app.show_or_toggle_site_builder();
+        assert!(d.app.wb.engineering.site_builder.is_none());
+    }
+
+    #[test]
     fn an_error_toast_does_not_follow_the_person_to_another_workspace() {
         let dir = tempfile::tempdir().unwrap();
         let mut d = Drive::new(&dir.path().join("untitled"));
