@@ -14,8 +14,6 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `assembly.heat.keep`: {ui:assembly.heat.keep} shows **Calculate heat rise and keep**
 - `autopilot.accept_all`: {ui:autopilot.accept_all} shows **Accept all button**
 - `autopilot.window`: {ui:autopilot.window} shows **Autopilot**
-- `bench.kitting_shopping`: {ui:bench.kitting_shopping} shows **Shopping list header**
-- `bench.kitting_stock`: {ui:bench.kitting_stock} shows **Stock settings header**
 - `bench.tab.cut`: {ui:bench.tab.cut} shows **Cut list tab**
 - `bench.tab.ferrules`: {ui:bench.tab.ferrules} shows **Ferrules tab**
 - `bench.tab.kitting`: {ui:bench.tab.kitting} shows **Kitting tab**
@@ -187,6 +185,8 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `issues.waive_reason`: {ui:issues.waive_reason} shows **Why this is acceptable**
 - `job.pill`: {ui:job.pill} shows **Failed jobs**
 - `kitting.export`: {ui:kitting.export} shows **Export kitting list (PDF) button**
+- `kitting.shopping`: {ui:kitting.shopping} shows **Shopping list**
+- `kitting.stock`: {ui:kitting.stock} shows **Stock the shop buys and holds**
 - `live.card`: {ui:live.card} shows **Live potentials**
 - `live.coil`: {ui:live.coil} shows **Coil badge**
 - `live.controller`: {ui:live.controller} shows **Controller card**
@@ -389,6 +389,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `build_step_done`
 - `cabinet_device_picked`
 - `cabinet_dropped`
+- `cabinet_moved_far`
 - `cabinet_plan_accepted`
 - `cabinet_removed`
 - `cabinet_rotated`

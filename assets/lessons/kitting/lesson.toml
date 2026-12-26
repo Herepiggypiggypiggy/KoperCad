@@ -107,28 +107,30 @@ id = "shopping"
 title = "The shopping list"
 title_nl = "De boodschappenlijst"
 text = """
-**Shopping list** merges the stock lines with the parts list: From, Item, Need, Have, Buy. What you already hold is taken off before anything is bought. Give a stock item an order number and it merges into the parts-list line with that number.
+Click {ui:kitting.shopping} to open it. It merges the stock lines with the parts list: From, Item, Need, Have, Buy. What you already hold is taken off before anything is bought. Give a stock item an order number and it merges into the parts-list line with that number.
 """
 text_nl = """
-**Shopping list** voegt de voorraadregels samen met de onderdelenlijst: From, Item, Need, Have, Buy. Wat je al hebt wordt eraf gehaald voordat iets gekocht wordt. Geef een voorraaditem een bestelnummer en het voegt samen met de regel van de onderdelenlijst met dat nummer.
+Klik op {ui:kitting.shopping} om hem te openen. Hij voegt de voorraadregels samen met de onderdelenlijst: From, Item, Need, Have, Buy. Wat je al hebt wordt eraf gehaald voordat iets gekocht wordt. Geef een voorraaditem een bestelnummer en het voegt samen met de regel van de onderdelenlijst met dat nummer.
 """
-point = { ui = "bench.kitting_shopping" }
-manual = "reading step: QA 211 opens the shopping list fold"
+point = { ui = "kitting.shopping" }
+expect = { clicked = "kitting.shopping" }
+manual = "No script opens a fold of the Kitting tab yet."
 
 [[step]]
 id = "stock"
 title = "Tell it what you hold"
 title_nl = "Zeg wat je hebt"
 text = """
-Open **Stock the shop buys and holds**: the bar lengths you buy, the saw cut, the offcut length you keep, the reel length, the share held back per reel, and the packs. Scroll down to **On hand**: it takes one item per line, such as "rail 1200 x2" or "wire 1.5 BK 37.5 m".
+Open {ui:kitting.stock}: the bar lengths you buy, the saw cut, the offcut length you keep, the reel length, the share held back per reel, and the packs. Scroll down to **On hand**: it takes one item per line, such as "rail 1200 x2" or "wire 1.5 BK 37.5 m".
 **Save to project** keeps the settings in the project as one undo step.
 """
 text_nl = """
-Open **Stock the shop buys and holds**: de staaflengtes die je koopt, de zaagsnede, de restlengte die je bewaart, de rollengte, het deel dat per rol achterblijft en de verpakkingen. Scroll naar **On hand** onderaan: het neemt één item per regel, zoals "rail 1200 x2" of "wire 1.5 BK 37.5 m".
+Open {ui:kitting.stock}: de staaflengtes die je koopt, de zaagsnede, de restlengte die je bewaart, de rollengte, het deel dat per rol achterblijft en de verpakkingen. Scroll naar **On hand** onderaan: het neemt één item per regel, zoals "rail 1200 x2" of "wire 1.5 BK 37.5 m".
 **Save to project** bewaart de instellingen in het project als één undo-stap.
 """
-point = { ui = "bench.kitting_stock" }
-manual = "reading step: QA 211 opens the settings fold"
+point = { ui = "kitting.stock" }
+expect = { clicked = "kitting.stock" }
+manual = "No script opens a fold of the Kitting tab yet."
 
 [[step]]
 id = "export"
