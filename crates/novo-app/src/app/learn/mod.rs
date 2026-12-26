@@ -251,6 +251,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "emc.check.apply",
     "emc.check.preview",
     "emc.check.show_plate",
+    "emc.check.switch",
     "emc.hotspot.worst",
     "emc.nets.apply",
     "emc.nets.close",
@@ -2014,8 +2015,9 @@ impl NovoApp {
         });
         self.emc.reveal = target.ui.as_ref().and_then(|ui| {
             let ids = ui.ids();
-            ids.contains(&"emc.check.preview")
-                .then_some("emc.check.preview")
+            ["emc.check.preview", "emc.check.switch"]
+                .into_iter()
+                .find(|id| ids.contains(id))
         });
         if target.view == novo_learn::lesson::View::Keep {
             return;
