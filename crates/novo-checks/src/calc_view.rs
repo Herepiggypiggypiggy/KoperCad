@@ -436,7 +436,7 @@ fn circuit_entry(
         };
         if trip_assumed {
             notes.push(format!(
-                "motor protection breaker: it trips magnetically at {} x its setting (an estimate, see MOTOR_PROTECTOR_MAGNETIC_FACTOR); state `trip_factor` from the data sheet to replace it",
+                "motor protection breaker: it trips magnetically at {} x its setting (an estimate, a planning factor); add the property “trip factor” from the data sheet to replace it",
                 crate::calc::num(crate::calc_checks::MOTOR_PROTECTOR_MAGNETIC_FACTOR)
             ));
         }

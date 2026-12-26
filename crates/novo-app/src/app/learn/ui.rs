@@ -69,6 +69,8 @@ pub(in crate::app) struct Card {
     /// A challenge: the goal is stated, the way is not.
     #[cfg_attr(not(test), allow(dead_code))]
     pub(in crate::app) challenge: bool,
+    /// "Solved" (or "Shown, not solved") belongs at the end: the lesson set a problem to solve.
+    verdict: bool,
     /// The hints the learner has opened, and how many there are.
     pub(in crate::app) hints_open: Vec<String>,
     pub(in crate::app) hints_total: usize,
@@ -143,33 +145,36 @@ const SKIP_GRACE_S: f64 = 0.8;
 const NEXT_GRACE_S: f64 = 1.5;
 
 impl NovoApp {
-    /// Whether a ring or note of the open step is on a control whose id starts with `prefix`.
-    fn learn_step_points_at(&self, prefix: &str) -> bool {
-        self.learn
-            .run
-            .as_ref()
-            .and_then(|run| run.step())
-            .is_some_and(|step| {
-                step.point
+    /// The row of the Inspector a ring or note of the open step is on, with the step's id.
+    fn learn_inspector_target(&self) -> Option<(String, String)> {
+        let step = self.learn.run.as_ref().and_then(|run| run.step())?;
+        step.point
+            .iter()
+            .chain(step.note.iter().map(|n| &n.target))
+            .filter_map(|t| t.ui.as_ref())
+            .find_map(|u| {
+                u.ids()
                     .iter()
-                    .chain(step.note.iter().map(|n| &n.target))
-                    .filter_map(|t| t.ui.as_ref())
-                    .any(|u| u.ids().iter().any(|id| id.starts_with(prefix)))
+                    .find_map(|id| id.strip_prefix("inspector.").map(str::to_owned))
             })
+            .map(|row| (step.id.clone(), row))
     }
 
     /// A lesson card is open and its step is not about the Inspector.
     pub(in crate::app) fn learn_wants_quiet_inspector(&self) -> bool {
-        self.learn.card_on() && !self.learn.window && !self.learn_step_points_at("inspector.")
+        self.learn.card_on() && !self.learn.window && self.learn_inspector_target().is_none()
     }
 
     /// The lesson card, the pointer and the notes, late in the frame.
     pub(in crate::app) fn learn_overlay(&mut self, ctx: &egui::Context, canvas: egui::Rect) {
         // While a lesson card is open the Inspector keeps its Calculation inputs folded (RW-57: twenty
         // rows pushed the lower half of the card out of a small window), unless the step points at one.
-        let wants_inputs = self.learn_step_points_at("inspector.");
-        let fold = self.learn.card_on() && !self.learn.window && !wants_inputs;
-        ctx.data_mut(|d| d.insert_temp(egui::Id::new("learn_folds_calc_inputs"), fold));
+        let wanted = self.learn_inspector_target();
+        let fold = self.learn.card_on() && !self.learn.window && wanted.is_none();
+        ctx.data_mut(|d| {
+            d.insert_temp(egui::Id::new("learn_folds_calc_inputs"), fold);
+            d.insert_temp(egui::Id::new("learn_inputs_target"), wanted);
+        });
         if !self.learn.card_on() || self.learn.window {
             crate::app::panel::reserve_bottom_right(ctx, 0.0);
             crate::app::panel::reserve_bottom_left(ctx, None);
@@ -295,7 +300,13 @@ impl NovoApp {
         );
         match action {
             Some(CardAction::Move(Move::Skip)) => self.learn_skip(ctx),
-            Some(CardAction::Move(how)) => self.learn_move(how),
+            Some(CardAction::Move(how)) => {
+                self.learn_move(how);
+                // F2, Delete and the other drawing keys work straight after Next or Back.
+                if let Some(view) = self.canvas.schematic() {
+                    view.take_keyboard();
+                }
+            }
             Some(CardAction::ShowMe) => self.learn_show_me(),
             Some(CardAction::StopDemo) => self.learn_stop_demo(),
             Some(CardAction::Restart) => self.learn_restart_pressed(),
@@ -446,6 +457,7 @@ impl NovoApp {
             how: self.learn_how_lines(),
             demo_on: self.learn.demo.is_some(),
             challenge,
+            verdict: challenge || plants,
             hints_open: step
                 .map(|s| {
                     let shown = if self.learn.hints_for == s.id {
@@ -532,14 +544,16 @@ impl NovoApp {
             if card.explain.is_empty() {
                 ui.add(egui::Label::new(&card.summary).wrap());
             } else {
-                ui.label(
-                    egui::RichText::new(if card.helped {
-                        &card.words.shown
-                    } else {
-                        &card.words.solved
-                    })
-                    .strong(),
-                );
+                if card.verdict {
+                    ui.label(
+                        egui::RichText::new(if card.helped {
+                            &card.words.shown
+                        } else {
+                            &card.words.solved
+                        })
+                        .strong(),
+                    );
+                }
                 self.markup(ui, &card.explain);
             }
             if !card.skipped.is_empty() {

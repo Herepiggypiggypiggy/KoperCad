@@ -1198,7 +1198,9 @@ fn macro_run_rows(query: &str, macros: &[MacroEntry], bonus: i32, rows: &mut Vec
             shortcut: None,
             disabled: None,
             // Above the plain macro and the command matches of the same words.
-            score: bonus + 400,
+            // On a tie the plain starters go before the circuit library's
+            // chapters, whose motor feeders leave the control to the user.
+            score: bonus + 400 + i32::from(!m.folder.starts_with("Circuits")),
         });
     }
 }
@@ -1631,5 +1633,29 @@ fn join_detail(a: &str, b: &str) -> String {
         (true, _) => b.to_owned(),
         (_, true) => a.to_owned(),
         _ => format!("{a}  {b}"),
+    }
+}
+
+#[cfg(test)]
+mod macro_run_order_tests {
+    use super::*;
+
+    #[test]
+    fn a_typed_run_offers_the_starter_before_the_circuit_librarys_feeder() {
+        let entry = |name: &str, folder: &str| MacroEntry {
+            name: name.into(),
+            folder: folder.into(),
+            detail: String::new(),
+            words: "motor dol contactor".into(),
+        };
+        let macros = [
+            entry("Motor feeder DOL", "Circuits/2 Protection"),
+            entry("Motor starter DOL", ""),
+        ];
+        let mut rows = Vec::new();
+        macro_run_rows("dol 4kW x3", &macros, 0, &mut rows);
+        rows.sort_by_key(|r| std::cmp::Reverse(r.score));
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[0].label, "Motor starter DOL ×3, 4kw");
     }
 }
