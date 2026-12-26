@@ -602,15 +602,15 @@ pub(super) fn cabinet_table(
                     if label.clicked() {
                         clicked = Some(c.id);
                     }
-                    let size = format!("{} x {}", c.size.width, c.size.height);
+                    let size = mm_pair(c.size.width, c.size.height);
                     match layout.placements.iter().find(|p| p.id == c.id) {
                         Some(p) => {
                             // As it stands on the plate: a turned device is
                             // shown with its sides swapped.
                             let f = p.footprint();
-                            num(ui, format!("{} x {}", f.w, f.h));
-                            num(ui, format!("{}", p.x));
-                            num(ui, format!("{}", p.y));
+                            num(ui, mm_pair(f.w, f.h));
+                            num(ui, mm(p.x));
+                            num(ui, mm(p.y));
                             ui.label(if p.rotated { "yes" } else { "" });
                             ui.label(rail_cell(&rail_marks, p.rail));
                             // A triangle in the row; the numbers are in its popover.
@@ -666,6 +666,17 @@ pub(super) fn cabinet_table(
             });
     });
     (clicked, flag_clicked)
+}
+
+/// A length in millimetres to 0.1 mm: a sum of 5.2 mm terminals is 66.8, not
+/// 66.80000000000001.
+pub(crate) fn mm(v: f64) -> String {
+    novo_util::fmt::trim_decimals(v, 1)
+}
+
+/// `W x H` in millimetres, each to 0.1 mm.
+pub(crate) fn mm_pair(w: f64, h: f64) -> String {
+    format!("{} x {}", mm(w), mm(h))
 }
 
 impl NovoApp {
@@ -1935,7 +1946,7 @@ impl NovoApp {
                         l.unplaced(&cands)
                             .into_iter()
                             .map(|c| {
-                                let size = format!("{} x {} mm", c.size.width, c.size.height);
+                                let size = format!("{} mm", mm_pair(c.size.width, c.size.height));
                                 // One banner says what "~" means, not a word on every row.
                                 let size = if c.size.guessed {
                                     format!("~{size}")
