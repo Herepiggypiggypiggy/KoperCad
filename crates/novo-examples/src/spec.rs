@@ -493,6 +493,14 @@ pub enum Block {
         /// The field location of the motor (`+FLD`); defaults to `+FLD`.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         field: Option<String>,
+        /// Page for the feeder's start release relay `K{n}8`: with it the feeder has a start button
+        /// `S{100+n}` and takes it only after the button has been up, so a button kept pressed or
+        /// stuck starts nothing after a trip or a lost supply.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        release_page: Option<String>,
+        /// Left edge of the release relay's column on that page, mm.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        release_x: Option<f64>,
     },
 }
 

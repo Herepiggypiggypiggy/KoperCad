@@ -61,8 +61,18 @@ reason = "no maker part chosen; planning values only"
 [article.props]
 
 [[article]]
-id = "PUSHBUTTON-22MM-1NO"
-description = "Push button 22 mm, black, 1 make contact"
+id = "RELAY-2CO-24VDC"
+description = "Interface relay 2 changeover, coil 24 V DC"
+size = [16.0, 80.0, 75.0]
+loss_w = 0.5
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+
+[[article]]
+id = "PB-22-1NO1NC"
+description = "Push button 22 mm, black, 1 make and 1 break contact"
 size = [30.0, 30.0, 40.0]
 loss_w = 0.0
 generic = true
@@ -311,7 +321,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB2-S111"
 description = "Raw water pump 1 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB2-K118"
+description = "Raw water pump 1 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M11"
@@ -339,7 +354,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB2-S112"
 description = "Raw water pump 2 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB2-K128"
+description = "Raw water pump 2 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M12"
@@ -367,7 +387,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB2-S113"
 description = "Raw water pump 3 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB2-K138"
+description = "Raw water pump 3 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M13"
@@ -395,7 +420,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB2-S114"
 description = "Raw water pump 4 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB2-K148"
+description = "Raw water pump 4 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M14"
@@ -423,7 +453,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB2-S115"
 description = "Raw water pump 5 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB2-K158"
+description = "Raw water pump 5 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M15"
@@ -451,7 +486,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB2-S116"
 description = "Raw water pump 6 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB2-K168"
+description = "Raw water pump 6 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M16"
@@ -479,7 +519,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB3-S117"
 description = "Process pump 7 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB3-K178"
+description = "Process pump 7 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M17"
@@ -507,7 +552,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB3-S118"
 description = "Process pump 8 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB3-K188"
+description = "Process pump 8 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M18"
@@ -535,7 +585,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB3-S119"
 description = "Process pump 9 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB3-K198"
+description = "Process pump 9 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M19"
@@ -563,7 +618,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB3-S120"
 description = "Process pump 10 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB3-K208"
+description = "Process pump 10 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M20"
@@ -591,7 +651,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB3-S121"
 description = "Process pump 11 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB3-K218"
+description = "Process pump 11 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M21"
@@ -619,7 +684,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB3-S122"
 description = "Process pump 12 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB3-K228"
+description = "Process pump 12 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M22"
@@ -647,7 +717,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB4-S123"
 description = "Mixer 13 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB4-K238"
+description = "Mixer 13 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M23"
@@ -675,7 +750,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB4-S124"
 description = "Mixer 14 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB4-K248"
+description = "Mixer 14 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M24"
@@ -703,7 +783,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB4-S125"
 description = "Mixer 15 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB4-K258"
+description = "Mixer 15 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M25"
@@ -731,7 +816,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB4-S126"
 description = "Mixer 16 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB4-K268"
+description = "Mixer 16 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M26"
@@ -759,7 +849,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB4-S127"
 description = "Mixer 17 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB4-K278"
+description = "Mixer 17 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M27"
@@ -787,7 +882,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB4-S128"
 description = "Mixer 18 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB4-K288"
+description = "Mixer 18 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M28"
@@ -815,7 +915,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB5-S129"
 description = "Belt 19 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB5-K298"
+description = "Belt 19 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M29"
@@ -843,7 +948,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB5-S130"
 description = "Belt 20 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB5-K308"
+description = "Belt 20 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M30"
@@ -871,7 +981,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB5-S131"
 description = "Belt 21 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB5-K318"
+description = "Belt 21 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M31"
@@ -899,7 +1014,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB5-S132"
 description = "Belt 22 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB5-K328"
+description = "Belt 22 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M32"
@@ -927,7 +1047,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB5-S133"
 description = "Belt 23 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB5-K338"
+description = "Belt 23 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M33"
@@ -955,7 +1080,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB5-S134"
 description = "Belt 24 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB5-K348"
+description = "Belt 24 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M34"
@@ -983,7 +1113,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB6-S135"
 description = "Fan 25 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB6-K358"
+description = "Fan 25 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M35"
@@ -1011,7 +1146,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB6-S136"
 description = "Fan 26 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB6-K368"
+description = "Fan 26 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M36"
@@ -1039,7 +1179,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB6-S137"
 description = "Fan 27 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB6-K378"
+description = "Fan 27 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M37"
@@ -1067,7 +1212,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB6-S138"
 description = "Fan 28 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB6-K388"
+description = "Fan 28 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M38"
@@ -1095,7 +1245,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB6-S139"
 description = "Fan 29 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB6-K398"
+description = "Fan 29 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M39"
@@ -1123,7 +1278,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB6-S140"
 description = "Fan 30 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB6-K408"
+description = "Fan 30 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M40"
@@ -1151,7 +1311,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB7-S141"
 description = "Utility drive 31 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB7-K418"
+description = "Utility drive 31 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M41"
@@ -1179,7 +1344,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB7-S142"
 description = "Utility drive 32 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB7-K428"
+description = "Utility drive 32 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M42"
@@ -1207,7 +1377,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB7-S143"
 description = "Utility drive 33 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB7-K438"
+description = "Utility drive 33 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M43"
@@ -1235,7 +1410,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB7-S144"
 description = "Utility drive 34 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB7-K448"
+description = "Utility drive 34 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M44"
@@ -1263,7 +1443,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB7-S145"
 description = "Utility drive 35 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB7-K458"
+description = "Utility drive 35 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M45"
@@ -1291,7 +1476,12 @@ article = "SELECTOR-22MM-2POS"
 [[device]]
 tag = "=SITE+CAB7-S146"
 description = "Utility drive 36 start"
-article = "PUSHBUTTON-22MM-1NO"
+article = "PB-22-1NO1NC"
+
+[[device]]
+tag = "=SITE+CAB7-K468"
+description = "Utility drive 36 start button released"
+article = "RELAY-2CO-24VDC"
 
 [[device]]
 tag = "=SITE+FLD-M46"
