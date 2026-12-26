@@ -337,3 +337,33 @@ fn a_neutral_wire_that_is_not_blue_is_listed_under_iec_too() {
     colour(&mut d, "BU");
     assert!(rule_breaks(d.project()).is_empty());
 }
+
+/// A motor far above the setting in front of it: the proposed section follows
+/// what the wire list says the run needs, not the small protective setting.
+#[test]
+fn a_proposed_section_is_never_below_what_the_motor_needs() {
+    let mut doc = Document::default();
+    let h = motor_starter(&mut doc).expect("fixture builds");
+    doc.transact("Big motor", |tx| {
+        tx.set_property(h.f1, "rated_current_a", Some(16.0.into()))?;
+        tx.set_property(h.m1, "rated_current_a", Some(66.0.into()))
+    })
+    .expect("ratings");
+    let p = doc.project();
+    let tables = TableSet::builtin();
+    let needs = novo_checks::wire_size::size_wires(p, &p.netlist(), &tables);
+    let mut checked = 0;
+    for row in plan_for(p, &tables).proposals {
+        let Change::Size(section) = row.change else {
+            continue;
+        };
+        for wire in row.wires {
+            let Some(need) = needs.get(wire).and_then(|n| n.required_mm2) else {
+                continue;
+            };
+            assert!(section >= need, "{section} < {need}: {}", row.reason);
+            checked += usize::from(need >= 10.0);
+        }
+    }
+    assert!(checked > 0, "no motor wire was sized");
+}
