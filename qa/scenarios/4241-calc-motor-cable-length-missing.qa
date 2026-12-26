@@ -3,7 +3,7 @@
 @sizes 1366x768 1920x1080
 key ctrl+k
 wait 3
-text open example live demo
+text open example safety machine
 wait 3
 key Enter
 wait 60
@@ -14,7 +14,7 @@ wait 3
 key Enter
 wait 20
 shot circuits
-click_text "=MSL+CAB-Q1"
+click_text "=ESM+CAB-Q1"
 wait 8
 shot row
 expect "not checked, length missing"
