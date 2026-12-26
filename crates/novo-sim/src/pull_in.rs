@@ -4,7 +4,8 @@
 //! Starting from the plant at rest, each command is operated in turn; the coils that come on
 //! with it (directly or through each other's contacts) form one group. What stays on after the
 //! command is let go (a main contactor that sealed itself in) is kept, so that the commands
-//! behind it can be tried too. A coil no command reaches (switched by a program, a device model
+//! behind it can be tried too. Coils held by selectors and key switches left on
+//! also form a group, the one that pulls in when power comes back. A coil no command reaches (switched by a program, a device model
 //! or a sensor) is in no group, and the caller says so.
 
 use std::collections::BTreeSet;
@@ -93,6 +94,32 @@ pub(crate) fn pull_in_groups(project: &Project, netlist: &Netlist) -> Groups {
         }
         if !changed {
             break;
+        }
+    }
+    // A selector or key switch left on holds its coils closed through a power cut: when power
+    // comes back, all of them pull in in the same instant.
+    let mut left_on = rest.clone();
+    let mut any = false;
+    for contacts in &kept {
+        for &id in contacts {
+            let Some(symbol) = project.symbol(id) else {
+                continue;
+            };
+            let path = &symbol.symbol.0;
+            if !(path.contains("selector") || path.contains("keyswitch")) {
+                continue;
+            }
+            any = true;
+            for group in 0..symbol.pass_through.len() {
+                left_on.set(id, group, !rest.is_closed(id, group));
+            }
+        }
+    }
+    if any {
+        let restored: BTreeSet<SymbolId> =
+            run(&left_on, &forced).into_iter().filter(coil).collect();
+        if !restored.is_empty() {
+            groups.together.insert(restored);
         }
     }
     groups

@@ -474,6 +474,11 @@ fn contactors_on_their_own_wires_pull_in_one_at_a_time() {
 
 /// Buttons on their own rows, each switching `per_button` 6 VA coils.
 fn buttons(va: f64, buttons: usize, per_button: usize) -> (Bench, SymbolId) {
+    commanded(va, buttons, per_button, "iec/operators/pushbutton_no")
+}
+
+/// The same with any hand-operated contact as the command.
+fn commanded(va: f64, buttons: usize, per_button: usize, command: &str) -> (Bench, SymbolId) {
     let mut b = Bench::new();
     let t = transformer(&mut b, va, 24.0, Some((12.0, 9.0)));
     let mut rail: Option<(SymbolId, SymbolId)> = None;
@@ -497,7 +502,7 @@ fn buttons(va: f64, buttons: usize, per_button: usize) -> (Bench, SymbolId) {
                 // The first coil of a button hangs behind it, the next ones behind an
                 // auxiliary contact of the one before.
                 None => {
-                    let k = b.put("iec/operators/pushbutton_no");
+                    let k = b.put(command);
                     match rail {
                         None => b.wire((t, "L+"), (k, "13")),
                         Some((k0, _)) => b.wire((k0, "13"), (k, "13")),
@@ -557,4 +562,12 @@ fn a_transformer_too_small_for_one_command_still_warns() {
             .any(|m| m.contains("3 coils pulling in together")),
         "{small:?}"
     );
+}
+
+/// Selectors left on all close their coils in the same instant when power comes back.
+#[test]
+fn selectors_left_on_pull_in_together_at_power_up() {
+    let (b, _) = commanded(100.0, 2, 2, "iec/operators/selector_no");
+    let pull_in = closed_analysis(&b).transformers[0].pull_in.unwrap();
+    assert_eq!(pull_in.together, 4);
 }
