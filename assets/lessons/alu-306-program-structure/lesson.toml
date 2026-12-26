@@ -62,15 +62,15 @@ De kast heeft een programma geschreven voor zijn I/O-lijst. Open het PLC-program
 """
 how = [
   "Press {key:view.command_palette}, type plc program and choose {ui:cmd.sim.plc_program}.",
-  "Press the button Example in the window to load the cabinet's program.",
+  "Press {ui:plc.mixing} in the window to load the cabinet's program.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ plc program en kies {ui:cmd.sim.plc_program}.",
-  "Druk op de knop Example in het venster om het programma van de kast te laden.",
+  "Druk in het venster op {ui:plc.mixing} om het programma van de kast te laden.",
 ]
 point = { ui = "cmd.sim.plc_program" }
-expect = { command = "sim.plc_program" }
-solve = [ { command = "sim.plc_program" } ]
+expect = { clicked = "plc.mixing" }
+solve = [ { command = "sim.plc_program" }, { ui_click = "plc.mixing" } ]
 
 [[step]]
 id = "read-names"
