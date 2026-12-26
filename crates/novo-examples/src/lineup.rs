@@ -829,6 +829,13 @@ fn planning_articles(s: &mut Draft) {
         ],
     );
     s.article(
+        "RELAY-4CO-24VDC",
+        "Interface relay 4 changeover, 24 V DC coil",
+        (27.0, 78.0, 70.0),
+        1.0,
+        &[("max_ambient_c", 60.0)],
+    );
+    s.article(
         "TIMER-ON-24VDC",
         "Time relay, on-delay 0.5 to 30 s, 24 V DC, 1 changeover",
         (22.5, 78.0, 100.0),
@@ -1119,7 +1126,12 @@ fn power_column(
     }
 }
 
-/// Stop, start with hold contact, breaker auxiliary contact, coil and running lamp of feeder `n`.
+/// Stop chain, start release relay `K<n>8`, start with hold contact, coil and running lamp of
+/// feeder `n`. The relay comes in only through the stop chain (emergency stop, stop, breaker
+/// contact) and the break half of the Start button, then holds itself; the contactor can only be
+/// started through the relay's make contact. A Start that is held or stuck while the emergency
+/// stop is reset, the breaker is switched back on or the supply returns therefore starts nothing:
+/// the button has to be released first.
 #[allow(clippy::too_many_arguments)]
 fn control_column(
     s: &mut Draft,
@@ -1131,6 +1143,7 @@ fn control_column(
     s0_pins: (&str, &str),
     pot: &str,
 ) {
+    let rel = format!("K{n}8");
     let f24 = s.supply(page, pot, (x0, 24.0), false);
     let s0 = if first_on_page {
         s.sym(
@@ -1148,60 +1161,78 @@ fn control_column(
         (x0, 64.0),
         s.tag(&format!("S{n}1")),
     );
+    let qa = s.sym(page, "iec/contacts/nc", (x0, 88.0), s.tag(&format!("Q{n}")));
+    let j1 = s.junction(page, (x0, 112.0));
+    // The break half of the Start button (one make and one break contact), and the relay's own
+    // contact in parallel with it.
+    let start_nc = s.sym(
+        page,
+        "iec/contacts/nc",
+        (x0, 120.0),
+        s.tag(&format!("S{n}2")),
+    );
+    let rhold = s.sym(page, "iec/contacts/no", (x0 + 16.0, 120.0), s.tag(&rel));
+    let j2 = s.junction(page, (x0, 144.0));
+    let rcoil = s.sym(page, "iec/coils/relay", (x0, 160.0), s.tag(&rel));
+    let rf0 = s.feed_dir(page, "0V", (x0, 180.0), false, true);
+
+    // Run rung: the release relay's make contact, then Start or the contactor's own contact.
+    let xr = x0 + 44.0;
+    let f24b = s.supply(page, pot, (xr, 24.0), false);
+    let rrun = s.sym(page, "iec/contacts/no", (xr, 40.0), s.tag(&rel));
+    let j3 = s.junction(page, (xr, 64.0));
     let start = s.sym(
         page,
         "iec/operators/pushbutton_no",
-        (x0, 96.0),
+        (xr, 72.0),
         s.tag(&format!("S{n}2")),
     );
     let hold = s.sym(
         page,
         "iec/contacts/no",
-        (x0 + 16.0, 96.0),
+        (xr + 16.0, 72.0),
         s.tag(&format!("K{n}")),
     );
-    let qa = s.sym(
-        page,
-        "iec/contacts/nc",
-        (x0, 128.0),
-        s.tag(&format!("Q{n}")),
-    );
+    let j4 = s.junction(page, (xr, 96.0));
     let coil = s.sym(
         page,
         "iec/coils/contactor",
-        (x0, 152.0),
+        (xr, 112.0),
         s.tag(&format!("K{n}")),
     );
-    let f0 = s.feed_dir(page, "0V", (x0, 172.0), false, true);
-    let j1 = s.junction(page, (x0, 88.0));
-    let j2 = s.junction(page, (x0, 120.0));
-    let l24 = s.feed(page, "+24V", (x0 + 48.0, 24.0), false);
-    let lk = s.sym(
-        page,
-        "iec/contacts/no",
-        (x0 + 48.0, 40.0),
-        s.tag(&format!("K{n}")),
-    );
+    let f0 = s.feed_dir(page, "0V", (xr, 132.0), false, true);
+
+    let xl = x0 + 84.0;
+    let l24 = s.feed(page, "+24V", (xl, 24.0), false);
+    let lk = s.sym(page, "iec/contacts/no", (xl, 40.0), s.tag(&format!("K{n}")));
     let lamp = s.sym(
         page,
         "iec/signalling/lamp_green",
-        (x0 + 48.0, 64.0),
+        (xl, 64.0),
         s.tag(&format!("H{n}")),
     );
-    let l0 = s.feed_dir(page, "0V", (x0 + 48.0, 84.0), false, true);
+    let l0 = s.feed_dir(page, "0V", (xl, 84.0), false, true);
 
     let w = |s: &mut Draft, a: String, b: String, via: &[(f64, f64)]| {
         s.wire(page, &a, &b, 0.75, via, None)
     };
     w(s, format!("{f24}:1"), format!("{s0}:{}", s0_pins.0), &[]);
     w(s, format!("{s0}:{}", s0_pins.1), format!("{stop}:11"), &[]);
-    w(s, format!("{stop}:12"), j1.clone(), &[]);
-    w(s, j1.clone(), format!("{start}:13"), &[]);
-    w(s, j1, format!("{hold}:13"), &[(x0 + 16.0, 88.0)]);
-    w(s, format!("{start}:14"), j2.clone(), &[]);
-    w(s, format!("{hold}:14"), j2.clone(), &[(x0 + 16.0, 120.0)]);
-    w(s, j2, format!("{qa}:11"), &[]);
-    w(s, format!("{qa}:12"), format!("{coil}:A1"), &[]);
+    w(s, format!("{stop}:12"), format!("{qa}:11"), &[]);
+    w(s, format!("{qa}:12"), j1.clone(), &[]);
+    w(s, j1.clone(), format!("{start_nc}:11"), &[]);
+    w(s, j1, format!("{rhold}:13"), &[(x0 + 16.0, 112.0)]);
+    w(s, format!("{start_nc}:12"), j2.clone(), &[]);
+    w(s, format!("{rhold}:14"), j2.clone(), &[(x0 + 16.0, 144.0)]);
+    w(s, j2, format!("{rcoil}:A1"), &[]);
+    w(s, format!("{rcoil}:A2"), format!("{rf0}:1"), &[]);
+    w(s, format!("{f24b}:1"), format!("{rrun}:23"), &[]);
+    w(s, format!("{rrun}:24"), j3.clone(), &[]);
+    w(s, j3.clone(), format!("{start}:13"), &[]);
+    w(s, j3, format!("{hold}:13"), &[(xr + 16.0, 64.0)]);
+    w(s, format!("{start}:14"), j4.clone(), &[]);
+    w(s, format!("{hold}:14"), j4.clone(), &[(xr + 16.0, 96.0)]);
+    w(s, j4, format!("{coil}:A1"), &[]);
     w(s, format!("{coil}:A2"), format!("{f0}:1"), &[]);
     w(s, format!("{l24}:1"), format!("{lk}:23"), &[]);
     w(s, format!("{lk}:24"), format!("{lamp}:X1"), &[]);
@@ -1254,6 +1285,11 @@ fn feeder_devices(s: &mut Draft, n: usize, k: &FeederKind, name: &str) -> Result
         format!("{}+FLD-M{n}", s.plant),
         name.to_owned(),
         part(k.motor)?,
+    );
+    s.device(
+        s.tag(&format!("K{n}8")),
+        format!("{name} start release relay"),
+        Part::Article("RELAY-4CO-24VDC".into()),
     );
     for (t, d, key) in [
         (format!("S{n}1"), "stop", "stop"),
@@ -1329,7 +1365,7 @@ fn control_feeder(s: &mut Draft, page: &str, j: usize, n: usize, zone: &str, pot
     control_column(
         s,
         page,
-        40.0 + 110.0 * j as f64,
+        40.0 + 120.0 * j as f64,
         n,
         j == 0,
         zone,

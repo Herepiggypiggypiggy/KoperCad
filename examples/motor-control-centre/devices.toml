@@ -105,6 +105,17 @@ poles = 3.0
 rated_current_a = 25.0
 
 [[article]]
+id = "RELAY-4CO-24VDC"
+description = "Interface relay 4 changeover, 24 V DC coil"
+size = [27.0, 78.0, 70.0]
+loss_w = 1.0
+generic = true
+reason = "no maker part chosen; planning values only"
+
+[article.props]
+max_ambient_c = 60.0
+
+[[article]]
 id = "SD-3P-63A"
 description = "Switch-disconnector 3 pole, 63 A, lockable handle"
 size = [54.0, 90.0, 70.0]
@@ -343,3 +354,26 @@ catalog = ["Lapp", "1119304"]
 [[cable_part]]
 tag = "=MCC-W4"
 article = "CABLE-7G6"
+
+[[device]]
+tag = "=MCC+CAB-K18"
+description = "Feed pump start release relay"
+article = "RELAY-4CO-24VDC"
+
+
+[[device]]
+tag = "=MCC+CAB-K28"
+description = "Cooling fan start release relay"
+article = "RELAY-4CO-24VDC"
+
+
+[[device]]
+tag = "=MCC+CAB-K38"
+description = "Compressor start release relay"
+article = "RELAY-4CO-24VDC"
+
+
+[[device]]
+tag = "=MCC+CAB-K48"
+description = "Compressor 2 start release relay"
+article = "RELAY-4CO-24VDC"
