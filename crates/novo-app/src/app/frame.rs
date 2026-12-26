@@ -120,7 +120,9 @@ impl NovoApp {
                     || matches!(*id, "help.manual" | "help.context")
                     || *id == "view.3d"
                     // Live shows on the plate and the 3D view too.
-                    || (cabinet && *id == "sim.live")
+                    // Live goes to the schematic from anywhere: a lesson step says
+                    // "press Shift+L" whatever workspace the last lesson left (PC2-175).
+                    || *id == "sim.live"
                     || *id == "view.commissioning"
                     || id.starts_with("layout.")
                     || *id == "view.3d_door"
