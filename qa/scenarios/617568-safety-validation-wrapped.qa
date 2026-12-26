@@ -1,6 +1,6 @@
 @title Safety functions: test steps and the Expected sentence wrap inside the window
 @area Check
-# B7-135: the sentence was cut at the right edge. The title also sums up the pre-test (B7-87).
+# B7-135: the sentence was cut at the right edge.
 open_starter_example
 wait 20
 key ctrl+k

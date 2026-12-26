@@ -149,20 +149,6 @@ fn status_color(status: Status) -> egui::Color32 {
     }
 }
 
-/// The pre-test in the function's title. The orange lines inside are a loss
-/// the category allows: named, so "none would fail" is not read as "all hold".
-fn pre_summary(failing: usize, allowed: usize) -> String {
-    let fails = match failing {
-        0 => "none".to_owned(),
-        n => n.to_string(),
-    };
-    let allowed = match allowed {
-        0 => String::new(),
-        n => format!(", {n} with an allowed loss"),
-    };
-    format!("pre-test: {fails} would fail{allowed}")
-}
-
 fn pre_color(pre: &PreTest) -> egui::Color32 {
     let p = crate::theme::ui_palette();
     match pre {
@@ -232,7 +218,8 @@ pub(in crate::app) fn section(
             .count()
     });
     let title = match pre_failing {
-        Some((failing, allowed)) => format!("{title} · {}", pre_summary(failing, allowed)),
+        Some(0) => format!("{title} · pre-test: none would fail"),
+        Some(n) => format!("{title} · pre-test: {n} would fail"),
         None => title,
     };
     let title = match pre_lost_allowed {
@@ -720,18 +707,5 @@ impl NovoApp {
             format!("{name}, safety validation record"),
             "the validation record",
         )
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn an_allowed_loss_is_named_beside_none_would_fail() {
-        assert_eq!(super::pre_summary(0, 0), "pre-test: none would fail");
-        assert_eq!(
-            super::pre_summary(0, 1),
-            "pre-test: none would fail, 1 with an allowed loss"
-        );
-        assert_eq!(super::pre_summary(2, 0), "pre-test: 2 would fail");
     }
 }
