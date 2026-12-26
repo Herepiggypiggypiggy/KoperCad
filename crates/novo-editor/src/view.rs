@@ -223,8 +223,8 @@ pub struct SchematicView {
     /// A meter is out: a click on a pin places a lead and must not start a
     /// wire or move the selection.
     pub probing: bool,
-    /// The drawing is being worked, not edited (the live view): a press and drag neither moves
-    /// an object nor draws a wire.
+    /// The drawing is being worked, not edited (the live view): a press and drag moves no
+    /// object. A drag from a pin still draws a wire, to repair one.
     pub no_drag_edits: bool,
     /// The last click that landed on a text label: when (egui time) and where.
     /// A card that opens between the two clicks of a double click (the
@@ -294,7 +294,7 @@ pub struct SchematicView {
 const CONNECT_FLASH: Duration = Duration::from_millis(350);
 
 /// How long the mark of a refused click stays.
-const REFUSAL_SHOWN: Duration = Duration::from_millis(2500);
+const REFUSAL_SHOWN: Duration = Duration::from_millis(6000);
 /// The last part of that time over which the mark fades out.
 const REFUSAL_FADE: Duration = Duration::from_millis(150);
 
@@ -1030,6 +1030,9 @@ impl SchematicView {
             return ChangeSet::default();
         };
         let out = self.canvas.show(ui, scene.scene());
+        if out.cursor_raw.is_none() {
+            self.editor.pointer_left();
+        }
         self.band_count = out.band_count;
         if out.fingers {
             // Two fingers move the view: what one of them had begun is put
@@ -1129,7 +1132,6 @@ impl SchematicView {
         // press, not under the pointer once the drag is recognised.
         if response.drag_started_by(egui::PointerButton::Primary)
             && !self.swallow
-            && !self.no_drag_edits
             && !self.editor.tool_active()
             && let Some(o) = ui.input(|i| i.pointer.press_origin())
         {
@@ -1147,11 +1149,14 @@ impl SchematicView {
                     .press_start_time()
                     .is_some_and(|t| i.time - t >= NODE_HOLD_SECS)
             });
-            let node_ok = self.editor.node_hovered().is_some_and(|j| {
-                !held
-                    && !ui.input(|i| i.modifiers.alt)
-                    && !self.selection().contains(&AnyId::Junction(j))
-            });
+            // Working the drawing, a drag still draws a wire from a pin (a repair), but it
+            // does not take hold of a node.
+            let node_ok = !self.no_drag_edits
+                && self.editor.node_hovered().is_some_and(|j| {
+                    !held
+                        && !ui.input(|i| i.modifiers.alt)
+                        && !self.selection().contains(&AnyId::Junction(j))
+                });
             if self.editor.begin_drag_from(node_ok)
                 || self
                     .editor

@@ -32,6 +32,7 @@ pub(in crate::app) mod anim;
 pub(in crate::app) mod cabinet;
 pub(in crate::app) mod flow;
 mod order_card;
+mod plate;
 
 /// Radius of a pole badge, in screen points.
 const BADGE: f32 = 6.0;
@@ -412,6 +413,10 @@ impl LiveView {
     fn solved_base(&mut self, project: &Project, dt: f64) -> &Solved {
         // Controller signals first: they set poles the solution below is worked out from.
         self.ctl.drive(project, dt, &mut self.poles, &mut self.plc);
+        // Devices with a model (a safety relay, a drive) keep the outputs they have while the
+        // circuit is solved: left out, their contacts would read open for one solve, and every
+        // contactor behind them would drop out and lose its seal-in.
+        let models = self.cogs.sync(project);
         if self.plc.is_running() {
             // A program is scanning: every frame is a scan, and the circuit
             // is solved again with the outputs it just set.
@@ -419,20 +424,29 @@ impl LiveView {
             // Injected defects reach the scan: a dead channel, a welded contact, a cut wire.
             // Nothing is copied but an `Arc`: the faulted drawing is borrowed from the set.
             let dt = dt.min(0.1);
+            let outputs = |mut faults: novo_sim::Faults, cogs: &super::cogs::CogsLive| {
+                if models {
+                    let last = previous.as_ref().map(|s| (&*s.netlist, &s.settled));
+                    cogs.overlay(&mut faults, last);
+                }
+                faults
+            };
             let (netlist, scanned) = match self.defects.prepare(project) {
                 Some(p) => {
                     let netlist = p.netlist().clone();
+                    let faults = outputs(p.faults().clone(), &self.cogs);
                     let scanned = self.plc.step(
                         p.project(project),
                         &netlist,
                         &self.poles,
                         &self.forced,
                         dt,
-                        p.faults(),
+                        &faults,
                     );
                     (netlist, scanned)
                 }
                 None => {
+                    let faults = outputs(novo_sim::Faults::default(), &self.cogs);
                     let netlist = match previous {
                         Some(s)
                             if s.revision == project.revision()
@@ -442,14 +456,9 @@ impl LiveView {
                         }
                         _ => project.netlist(),
                     };
-                    let scanned = self.plc.step(
-                        project,
-                        &netlist,
-                        &self.poles,
-                        &self.forced,
-                        dt,
-                        &novo_sim::Faults::default(),
-                    );
+                    let scanned =
+                        self.plc
+                            .step(project, &netlist, &self.poles, &self.forced, dt, &faults);
                     (netlist, scanned)
                 }
             };
@@ -555,6 +564,10 @@ impl LiveView {
                 cogs: false,
             });
         }
+        if models && (changed || counting) {
+            let held = before.as_ref().map(|(_, c)| c.clone()).unwrap_or_default();
+            self.resolve_with_models(project, &held, clock_before.clone());
+        }
         if let Some(s) = self.solved.as_ref() {
             self.defects.follow(&s.settled.energized, &self.clock);
         }
@@ -562,6 +575,37 @@ impl LiveView {
             self.note_order(project, before, clock);
         }
         self.solved.as_ref().expect("solved above")
+    }
+
+    /// Solves the last solution again from the coils that held before it, with the outputs of
+    /// the device models in force, and with the clock as it stood then.
+    fn resolve_with_models(
+        &mut self,
+        project: &Project,
+        held: &BTreeSet<SymbolId>,
+        clock: Option<Clock>,
+    ) {
+        let Some(solved) = self.solved.as_mut() else {
+            return;
+        };
+        if let Some(clock) = clock {
+            self.clock = clock;
+        }
+        let prepared = self.defects.prepared_for(project);
+        let (base_project, faults) = match prepared {
+            Some(p) => (p.project(project), p.faults().clone()),
+            None => (project, novo_sim::Faults::default()),
+        };
+        solved.settled = self.cogs.bench_mut().resolve(
+            base_project,
+            &solved.netlist,
+            &solved.poles,
+            &solved.forced,
+            held,
+            &mut self.clock,
+            &faults,
+        );
+        solved.cogs = true;
     }
 
     /// Adds what just switched to the order list, when something did.
@@ -577,8 +621,11 @@ impl LiveView {
         if solved.settled.poles == poles && solved.settled.energized == coils {
             return;
         }
+        let cogs = &self.cogs;
         let replay =
             |project: &Project, netlist: &Netlist, faults: &novo_sim::Faults, clock: &mut Clock| {
+                let mut faults = faults.clone();
+                cogs.overlay(&mut faults, Some((netlist, &solved.settled)));
                 novo_sim::order::switching_order(
                     project,
                     netlist,
@@ -587,7 +634,7 @@ impl LiveView {
                     &solved.poles,
                     &solved.forced,
                     clock,
-                    faults,
+                    &faults,
                 )
             };
         let steps = match self.defects.prepare(project) {
@@ -3098,6 +3145,7 @@ impl NovoApp {
             self.learn_signal("live_reset");
         }
         if open_plc {
+            self.learn_command("sim.plc_program");
             self.wb.live.plc.window = true;
         }
         if open_controller {
@@ -3378,7 +3426,11 @@ impl NovoApp {
     /// A click on a pole badge: `together` flips every pole of the symbol
     /// (a plain click), else this pole only (Shift+click).
     pub(super) fn live_pole_clicked(&mut self, symbol: SymbolId, group: usize, together: bool) {
-        self.live_select(symbol);
+        // In a lesson a selection opens the Inspector over half of the Learn card, so only a
+        // step that asks for one gets it (PC2-116).
+        if self.learn.run.is_none() || self.learn_asks_to_select() {
+            self.live_select(symbol);
+        }
         // "Click the device" must not work it as well: a learner who did opened the overload
         // contact and then read it as the fault (walk row B7-54).
         if !self.learn_asks_to_select() {
@@ -3468,6 +3520,7 @@ mod tests {
     mod one_tool;
     mod operator_list;
     mod planted;
+    mod safety_seal_in;
     mod select;
     mod stays_on;
     mod tripped;
@@ -3985,5 +4038,31 @@ mod hover_tests {
         assert_eq!(distance_to_segment(egui::pos2(5.0, 3.0), a, b), 3.0);
         assert_eq!(distance_to_segment(egui::pos2(-4.0, 3.0), a, b), 5.0);
         assert_eq!(distance_to_segment(egui::pos2(1.0, 1.0), a, a), 2f32.sqrt());
+    }
+}
+
+#[cfg(test)]
+mod lesson_badge_tests {
+    use crate::app::gate1_tests::Drive;
+
+    /// PC2-116: in a lesson a badge click works the device and leaves the Inspector shut.
+    #[test]
+    fn a_pole_badge_in_a_lesson_selects_nothing() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.learn.reload();
+        d.app.learn.use_progress_file(dir.path().join("learn.json"));
+        d.app.learn.advance_after = std::time::Duration::from_secs(3600);
+        d.app.start_lesson_now("live-view");
+        d.frame();
+        let page = d.app.current_page().unwrap();
+        let project = d.app.document().unwrap().project();
+        let badge = super::pole_badges(project, page, &novo_sim::PoleState::all_open())
+            .into_iter()
+            .next()
+            .expect("the first page has a switch");
+        d.app.live_pole_clicked(badge.symbol, badge.group, true);
+        d.frame();
+        assert!(d.app.canvas.schematic().unwrap().selection().is_empty());
     }
 }

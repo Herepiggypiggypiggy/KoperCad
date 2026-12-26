@@ -9,73 +9,87 @@
 - 3 Control transformer and control distribution
 - 4 Main contactor and feeders
 - 5 E-stop chain, safety relay and main contactor
-- 6 Tandem feedback: crane OK and in tandem
-- 7 Tandem relays: sockets and suppressors
-- 8 Control transformer and control distribution
-- 9 Main contactor and feeders
-- 10 E-stop chain, safety relay and main contactor
-- 11 Tandem feedback: crane OK and in tandem
-- 12 Tandem relays: sockets and suppressors
-- 14 Tandem interface, crab cabinet
-- 13 Tandem interface, crane cabinet
-- 15 Tandem link between the two cranes
-- 18 Tandem link between the two cranes
-- 17 Tandem interface, crab cabinet
-- 16 Tandem interface, crane cabinet
-- 20 Pendant, two-step
-- 19 Operator interface, crane side
+- 6 Control on: nothing moves until commanded again
+- 7 Tandem feedback: crane OK and in tandem
+- 8 Tandem relays: sockets and suppressors
+- 9 Control transformer and control distribution
+- 10 Main contactor and feeders
+- 11 E-stop chain, safety relay and main contactor
+- 12 Control on: nothing moves until commanded again
+- 13 Tandem feedback: crane OK and in tandem
+- 14 Tandem relays: sockets and suppressors
+- 16 Tandem interface, crab cabinet
+- 15 Tandem interface, crane cabinet
+- 17 Tandem link between the two cranes
+- 20 Tandem link between the two cranes
+- 19 Tandem interface, crab cabinet
+- 18 Tandem interface, crane cabinet
 - 22 Pendant, two-step
 - 21 Operator interface, crane side
-- 25 Crab travel, motor 1, brake and temperature
-- 23 Signals from the tandem interface, crab travel and hoist
-- 24 Crab travel, power, two speeds
-- 26 Crab travel, temperature monitoring
-- 27 Crab travel, control, two speeds
-- 28 Crab travel, limits per direction
-- 31 Crab travel, motor 1, brake and temperature
-- 29 Signals from the tandem interface, crab travel and hoist
-- 30 Crab travel, power, two speeds
-- 32 Crab travel, temperature monitoring
-- 33 Crab travel, control, two speeds
-- 34 Crab travel, limits per direction
-- 36 Hoist, motor 1, brake and temperature
-- 35 Hoist, power, two speeds
-- 37 Hoist, temperature monitoring
-- 38 Hoist, control, two speeds
-- 39 Hoist, limits and overload
-- 41 Hoist, motor 1, brake and temperature
-- 40 Hoist, power, two speeds
-- 42 Hoist, temperature monitoring
-- 43 Hoist, control, two speeds
-- 44 Hoist, limits and overload
-- 47 Bridge travel, motor 1, brake and temperature
-- 48 Bridge travel, motor 2, brake and temperature
-- 45 Signals from the tandem interface, bridge travel
-- 46 Bridge travel, power, two speeds
-- 49 Bridge travel, temperature monitoring
-- 50 Bridge travel, control, two speeds
-- 51 Bridge travel, limits per direction
-- 54 Bridge travel, motor 1, brake and temperature
-- 55 Bridge travel, motor 2, brake and temperature
-- 52 Signals from the tandem interface, bridge travel
-- 53 Bridge travel, power, two speeds
-- 56 Bridge travel, temperature monitoring
-- 57 Bridge travel, control, two speeds
-- 58 Bridge travel, limits per direction
-- 60 Parts list
-- 70 Device list
-- 80 Wire list
-- 90 Terminal diagram
-- 100 Cable overview
-- 110 Plug overview
-- 120 Design report
-- 130 Commissioning checklist
+- 24 Pendant, two-step
+- 23 Operator interface, crane side
+- 28 Crab travel, motor 1, brake and temperature
+- 25 Signals from the tandem interface, crab travel and hoist
+- 26 Crab travel, power, two speeds
+- 27 Crab travel, power, two speeds: motion and trip contacts
+- 29 Crab travel, temperature monitoring
+- 30 Crab travel, temperature monitoring: motion and trip contacts
+- 31 Crab travel, control, two speeds
+- 32 Crab travel, limits per direction
+- 36 Crab travel, motor 1, brake and temperature
+- 33 Signals from the tandem interface, crab travel and hoist
+- 34 Crab travel, power, two speeds
+- 35 Crab travel, power, two speeds: motion and trip contacts
+- 37 Crab travel, temperature monitoring
+- 38 Crab travel, temperature monitoring: motion and trip contacts
+- 39 Crab travel, control, two speeds
+- 40 Crab travel, limits per direction
+- 43 Hoist, motor 1, brake and temperature
+- 41 Hoist, power, two speeds
+- 42 Hoist, power, two speeds: motion and trip contacts
+- 44 Hoist, temperature monitoring
+- 45 Hoist, temperature monitoring: motion and trip contacts
+- 46 Hoist, control, two speeds
+- 47 Hoist, limits and overload
+- 50 Hoist, motor 1, brake and temperature
+- 48 Hoist, power, two speeds
+- 49 Hoist, power, two speeds: motion and trip contacts
+- 51 Hoist, temperature monitoring
+- 52 Hoist, temperature monitoring: motion and trip contacts
+- 53 Hoist, control, two speeds
+- 54 Hoist, limits and overload
+- 58 Bridge travel, motor 1, brake and temperature
+- 59 Bridge travel, motor 2, brake and temperature
+- 55 Signals from the tandem interface, bridge travel
+- 56 Bridge travel, power, two speeds
+- 57 Bridge travel, power, two speeds: motion and trip contacts
+- 60 Bridge travel, temperature monitoring
+- 61 Bridge travel, temperature monitoring: motion and trip contacts
+- 62 Bridge travel, control, two speeds
+- 63 Bridge travel, limits per direction
+- 67 Bridge travel, motor 1, brake and temperature
+- 68 Bridge travel, motor 2, brake and temperature
+- 64 Signals from the tandem interface, bridge travel
+- 65 Bridge travel, power, two speeds
+- 66 Bridge travel, power, two speeds: motion and trip contacts
+- 69 Bridge travel, temperature monitoring
+- 70 Bridge travel, temperature monitoring: motion and trip contacts
+- 71 Bridge travel, control, two speeds
+- 72 Bridge travel, limits per direction
+- 80 Parts list
+- 90 Device list
+- 100 Wire list
+- 110 Terminal diagram
+- 120 Cable overview
+- 130 Plug overview
+- 140 Design report
+- 150 Commissioning checklist
 
 ## Design report
 
 # Crane
 
-98 pages, 238 terminals, 38 cables, 2 cranes.
+112 pages, 238 terminals, 38 cables, 2 cranes.
 
 ## Design values
 
