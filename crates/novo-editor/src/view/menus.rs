@@ -80,7 +80,7 @@ impl SchematicView {
                             chosen = Some(MenuChoice::Repeat);
                         }
                         for (label, id) in [
-                            ("Place symbol  ▸", "tool.place_wheel"),
+                            ("Place symbol  ›", "tool.place_wheel"),
                             ("Connect", "tool.connect"),
                             ("Cable", "tool.cable"),
                         ] {
@@ -202,7 +202,7 @@ impl SchematicView {
                             }
                         });
                         if !feed.others.is_empty() {
-                            submenu(ui, &submenus, "Other…  ▸", |ui| {
+                            submenu(ui, &submenus, "Other…  ›", |ui| {
                                 for (i, spec) in feed.others.iter().enumerate() {
                                     if kit_row(ui, &spec.name, None) {
                                         chosen = Some(MenuChoice::Other(i));
