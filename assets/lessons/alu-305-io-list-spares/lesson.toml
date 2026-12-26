@@ -233,10 +233,10 @@ id = "polarity"
 title = "Polarity: the sensor that lights but never switches"
 title_nl = "Polariteit: de sensor die oplicht maar nooit schakelt"
 text = """
-A new three-wire sensor is bought with an output that switches the supply to the signal wire (PNP). The input card was ordered with inputs that expect the signal wire to be pulled to 0 V (sinking, NPN). What happens?
+A new three-wire sensor is bought with an output that switches the supply to the signal wire (PNP). The input card was ordered with inputs that expect the signal wire to be pulled to 0 V (sourcing inputs, made for NPN sensors). What happens?
 """
 text_nl = """
-Er wordt een nieuwe driedraadssensor gekocht met een uitgang die de voeding naar de signaaldraad schakelt (PNP). De ingangskaart is besteld met ingangen die verwachten dat de signaaldraad naar 0 V wordt getrokken (NPN). Wat gebeurt er?
+Er wordt een nieuwe driedraadssensor gekocht met een uitgang die de voeding naar de signaaldraad schakelt (PNP). De ingangskaart is besteld met ingangen die verwachten dat de signaaldraad naar 0 V wordt getrokken (sourcing-ingangen, voor NPN-sensoren). Wat gebeurt er?
 """
 how = [
   "Pick the answer you think is right. The card says why afterwards.",
