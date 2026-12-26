@@ -257,3 +257,38 @@ fn a_terminal_name_behind_a_contact_does_not_take_over_the_supply() {
     assert_eq!(powered(&doc, wires, &[]), [true, false]);
     assert_eq!(powered(&doc, wires, &[contact]), [true, true]);
 }
+
+/// An incoming strip can be the only thing that says where `N` comes from (no feed symbol).
+/// Its names must still feed the drawing, and a switch behind it must still cut them.
+#[test]
+fn terminals_feed_a_name_that_has_no_other_source() {
+    let mut doc = Document::default();
+    let ((contact, elsewhere, behind), _) = doc
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            tx.add_potential("N", PotentialKind::Neutral)?;
+            // A strip each: same-named terminals of one strip are one point.
+            let terminal = |tx: &mut Tx<'_>, y, tag| {
+                let strip = tx.add_terminal_strip(novo_core::DeviceTag::parse(tag)?)?;
+                let terminal = tx.add_terminal(strip, "N")?;
+                let role = SymbolRole::Terminal {
+                    terminals: vec![terminal],
+                };
+                Ok::<_, novo_core::ModelError>(symbol(tx, page, y, role))
+            };
+            let incoming = terminal(tx, 0.0, "-X1")?;
+            let outgoing = terminal(tx, 40.0, "-X2")?;
+            let far = terminal(tx, 100.0, "-X3")?;
+            let contact = symbol(tx, page, 20.0, SymbolRole::Unassigned);
+            tx.update::<novo_core::SymbolInstance>(contact, |s| s.pass_through = vec![vec![0, 1]])?;
+            let load = symbol(tx, page, 120.0, SymbolRole::Unassigned);
+            tx.connect(Endpoint::pin(incoming, 1), Endpoint::pin(contact, 0))?;
+            let behind = tx.connect(Endpoint::pin(contact, 1), Endpoint::pin(outgoing, 0))?;
+            let elsewhere = tx.connect(Endpoint::pin(far, 1), Endpoint::pin(load, 0))?;
+            Ok((contact, elsewhere, behind))
+        })
+        .unwrap();
+    let wires = [elsewhere, behind];
+    assert_eq!(powered(&doc, wires, &[]), [false, false]);
+    assert_eq!(powered(&doc, wires, &[contact]), [true, true]);
+}
