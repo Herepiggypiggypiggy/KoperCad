@@ -265,6 +265,7 @@ impl NovoApp {
         self.wb.issue_ui.pill_rect = response.rect;
         self.anchor_response("issue.pill", &response, "Issues");
         if response.clicked() {
+            self.learn_command("check.problems");
             self.show_issues(true);
         }
         self.punch_pill(ui);
@@ -790,7 +791,23 @@ impl NovoApp {
                             .hint_text("Name or initials")
                             .desired_width(box_width),
                     );
-                    self.anchor("issues.waive_author", by.rect, "Waiver author");
+                    let by_rect = by.rect;
+                    // The last name is still there: a new one typed over it
+                    // replaces it instead of running on after it.
+                    if by.gained_focus()
+                        && let Some(mut state) = egui::TextEdit::load_state(ui.ctx(), by.id)
+                    {
+                        let end = self.wb.issue_ui.waiver_author.chars().count();
+                        state
+                            .cursor
+                            .set_char_range(Some(egui::text::CCursorRange::two(
+                                egui::text::CCursor::new(0),
+                                egui::text::CCursor::new(end),
+                            )));
+                        state.store(ui.ctx(), by.id);
+                    }
+                    by.on_hover_text("Saved in the project file and printed in the report");
+                    self.anchor("issues.waive_author", by_rect, "Waiver author");
                     ui.end_row();
                     ui.label("Date");
                     let date = ui.add(
@@ -800,6 +817,7 @@ impl NovoApp {
                     self.anchor("issues.waive_date", date.rect, "Waiver date");
                     ui.end_row();
                 });
+            ui.weak("The name is saved in the project file.");
             let measure = ui.add(
                 egui::TextEdit::singleline(&mut self.wb.issue_ui.waiver_measure)
                     .hint_text("Compensating measure, if any")
@@ -1016,6 +1034,7 @@ impl NovoApp {
     /// without moving the drawing (a marker's "Show in list").
     pub(super) fn show_in_problem_list(&mut self, index: usize) {
         self.reveal_problems();
+        self.learn_command("check.problems");
         self.show_issues(false);
         let revision = self
             .backend
@@ -1049,6 +1068,7 @@ impl NovoApp {
             _ => None,
         });
         self.jump(Place { page, symbol }, true);
+        self.wb.issue_ui.jumped = symbol.map(|s| (problem.message.clone(), s));
         // A problem that names several symbols (a tag used twice) selects
         // every one of them on the page it opened.
         let here: Vec<AnyId> = self
@@ -1074,6 +1094,14 @@ impl NovoApp {
     }
 }
 
+/// F8 can go there: a page of the drawing, or a spot on a mounting plate.
+fn jumpable(p: &Problem) -> bool {
+    p.page.is_some()
+        || super::flags::draft(p).is_some_and(|draft| {
+            super::cabinet::flags::is_plate_flag(&novo_flags::Flag::from_draft(draft))
+        })
+}
+
 /// The standard a design-check finding comes from (`IEC 60204-1`, `NFPA 79`,
 /// `UL 508A`), for the Issues row; none for any other kind of problem.
 pub(super) fn standard_label(p: &Problem) -> Option<&'static str> {
@@ -1095,13 +1123,12 @@ fn flash_age(elapsed: f64, chosen_revision: u64, revision: u64) -> Option<f64> {
     (chosen_revision == revision && elapsed < super::motion::FLASH_SECS).then_some(elapsed)
 }
 
-/// The filter slot and sort order of a severity.
 /// The problems F8 steps through, as indexes: errors first, then warnings, then infos, as the
 /// list shows them. In check order F8 after adding a breaker stopped on an info about a cable
 /// instead of the breaker's warning.
 fn jump_order(problems: &[Problem]) -> Vec<usize> {
     let mut order: Vec<usize> = (0..problems.len())
-        .filter(|&i| problems[i].page.is_some())
+        .filter(|&i| jumpable(&problems[i]))
         .collect();
     order.sort_by_key(|&i| severity_rank(problems[i].severity));
     order
@@ -1115,6 +1142,7 @@ fn severity_word(severity: Severity) -> &'static str {
     }
 }
 
+/// The filter slot and sort order of a severity.
 fn severity_rank(severity: Severity) -> usize {
     match severity {
         Severity::Error => 0,

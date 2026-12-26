@@ -104,6 +104,12 @@ fn the_package_fills_one_folder_and_says_what_it_left_out() {
     std::fs::create_dir_all(folder.join("Workshop")).unwrap();
     // A second run replaces its own files.
     assert!(d.app.export_handover_to(&folder).is_some());
+    let said = d
+        .app
+        .messages
+        .last()
+        .expect("the handover says where it went");
+    assert!(said.stays, "PC2-97: the toast waits for a click");
     assert_eq!(d.app.messages().last().unwrap().level, Level::Info);
     assert!(
         !folder.join("8 Safety functions.pdf").exists(),

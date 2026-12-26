@@ -184,6 +184,8 @@ pub fn is_coil(symbol: &SymbolInstance) -> bool {
         && symbol.pass_through.is_empty()
         && symbol.pins.len() >= 2
         && symbol.symbol.0.contains("coil")
+        // A transformer drawn as coils is no relay: it never "pulls in".
+        && !symbol.symbol.0.contains("/transformers/")
 }
 
 /// The rest state of a contact: normally closed ones are named `nc` or

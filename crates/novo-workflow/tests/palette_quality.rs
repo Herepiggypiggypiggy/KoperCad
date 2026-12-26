@@ -1039,3 +1039,54 @@ fn a_label_that_starts_with_the_typed_word_leads_with_a_selection() {
         }
     }
 }
+
+/// Ledger row R2B33-3.
+#[test]
+fn plate_in_the_cabinet_finds_the_plate_drawing_near_the_top() {
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let library = Library::builtin().unwrap();
+    let mut context = context();
+    context.workspace_prefix = "cabinet.";
+    let sources = Sources {
+        project: None,
+        library: Some(&library),
+        keymap: &keymap,
+        context,
+        lessons: &[],
+        macros: &[],
+        addons: &[],
+    };
+    let rows = palette.search("plate", &sources);
+    let at = position(&rows, "export.plate").expect("listed");
+    assert!(at <= 2, "Export plate drawing is number {}", at + 1);
+}
+
+/// Build 8 walk: after "add card" the word `plc` ran Add PLC card instead of what it runs on a
+/// fresh install. While a lesson runs, what was picked before never decides what a word does.
+#[test]
+fn recency_does_not_change_what_a_word_runs_in_a_lesson() {
+    let keymap = Keymap::workflow();
+    let in_lesson = |palette: &Palette, query: &str| {
+        let library = Library::builtin().unwrap();
+        let sources = Sources {
+            project: None,
+            library: Some(&library),
+            keymap: &keymap,
+            context: Context {
+                lesson_running: true,
+                ..context()
+            },
+            lessons: &[],
+            macros: &[],
+            addons: &[],
+        };
+        palette.search(query, &sources)[0].target.clone()
+    };
+    let fresh = Palette::default();
+    let mut used = Palette::default();
+    used.picked(Target::Command("plc.add_card"));
+    used.picked(Target::Command("edit.mirror"));
+    for query in ["plc", "m", "to plc", "add"] {
+        assert_eq!(in_lesson(&used, query), in_lesson(&fresh, query), "{query}");
+    }
+}

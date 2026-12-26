@@ -14,6 +14,7 @@ use novo_layout::model::{
     apply_plan, candidates, load, place_device, rotate_device, set_enclosure, set_plate,
     unplace_device,
 };
+use novo_layout::model::{panel_enclosure, panel_structure};
 use novo_layout::plan::Plan;
 use novo_layout::state::CabinetLayout;
 use novo_layout::surfaces::MAIN_PLATE;
@@ -89,7 +90,7 @@ type FitKey = (
 pub(super) struct CabinetState {
     pub(super) view: CanvasView,
     pub(super) scene: CabinetScene,
-    /// The panel shown, by its location (`+BAY1G1`).
+    /// The panel shown, by its location (`+CAB1`).
     pub(super) location: Option<DeviceTag>,
     /// A `Place all` plan waiting for Enter.
     pub(super) preview: Option<Plan>,
@@ -198,6 +199,12 @@ struct Drag {
 }
 
 impl CabinetState {
+    /// The next frame fits the plate again.
+    pub(super) fn forget_fit(&mut self) {
+        self.fitted = None;
+        self.fit_state = None;
+    }
+
     /// The theme changed: the plate view and scene take the new colours
     /// (the scene is filled again every frame).
     pub(super) fn restyle(&mut self) {
@@ -739,9 +746,7 @@ impl NovoApp {
         let panel_notes: Vec<String> = locations
             .iter()
             .map(|l| {
-                project
-                    .structures()
-                    .find(|s| s.enclosure && &s.tag == l)
+                panel_enclosure(project, l)
                     .map(|s| s.description.trim())
                     .filter(|d| !d.is_empty() && *d != "Control cabinet")
                     .map(|d| format!("  {d}"))
@@ -749,12 +754,10 @@ impl NovoApp {
             })
             .collect();
         let location = self.cabinet.location.clone();
-        let structure: Option<StructureId> = location.as_ref().and_then(|l| {
-            project
-                .structures()
-                .find(|s| s.enclosure && &s.tag == l)
-                .map(|s| s.id)
-        });
+        let structure: Option<StructureId> = location
+            .as_ref()
+            .and_then(|l| panel_enclosure(project, l))
+            .map(|s| s.id);
         let layout = structure.and_then(|s| load(project, s));
         // The same flags the top bar counts, the ones that lie on this plate.
         let plate_roll = match (&layout, structure) {
@@ -1859,6 +1862,7 @@ impl NovoApp {
                     .collect()
             })
             .unwrap_or_default();
+        let sizing_was_open = self.sizing.panel_open;
         let side = side_tabs::show(
             ui,
             &mut self.cabinet,
@@ -1877,6 +1881,8 @@ impl NovoApp {
             ask = Some(a);
         }
         let sizing_lesson = side.lesson;
+        // The right panel's Size tab opens what the command opens (reported further down).
+        let size_tab_opened = !sizing_was_open && self.sizing.panel_open;
 
         match shown {
             Some(shown) if self.cabinet.table => {
@@ -2104,7 +2110,24 @@ impl NovoApp {
                     v.zoom == zoom && v.center == centre && (v.size - size).length() > 1.0
                 });
                 if self.cabinet.fitted != location || untouched {
-                    self.cabinet.view.viewport.fit(&view_bounds(&view), 24.0);
+                    // With the glands, which stand outside the plate.
+                    let mut bounds = view_bounds(&view);
+                    let rings = structure
+                        .and_then(|s| self::entries::EntriesView::light(project, s))
+                        .and_then(|v| v.ring_bounds());
+                    if let Some(((x0, y0), (x1, y1))) = rings {
+                        bounds = bounds.union(&novo_canvas::Aabb::new(
+                            vec2(x0 as f32, y0 as f32),
+                            vec2(x1 as f32, y1 as f32),
+                        ));
+                    }
+                    self.cabinet.view.viewport.fit(&bounds, 24.0);
+                    if rings.is_some() {
+                        // The canvas's own first fit knows the scene only, not the
+                        // glands: keep this view.
+                        let v = self.cabinet.view.viewport;
+                        self.cabinet.view.set_view(v.center, v.zoom);
+                    }
                     self.cabinet.fitted = location.clone();
                     let v = &self.cabinet.view.viewport;
                     self.cabinet.fit_state = Some((v.size, v.zoom, v.center));
@@ -2404,6 +2427,8 @@ impl NovoApp {
                             under.filter(|w| Some(*w) != self.cabinet.picked_wire);
                     }
                 }
+                // The pointer is on a mark of the EMC view (ring, badge, bond).
+                let mut on_emc_mark = false;
                 if self.cabinet.emc.on
                     && let Some(s) = structure
                 {
@@ -2429,6 +2454,7 @@ impl NovoApp {
                             &self.cabinet.view.viewport,
                             &shown,
                             dark,
+                            &mut on_emc_mark,
                         );
                         if let Some(h) = picked {
                             self.cabinet.emc.selected =
@@ -2738,6 +2764,7 @@ impl NovoApp {
                 }
                 if let Some(id) = out.hovered.and_then(novo_canvas::cabinet::box_of)
                     && !drawn.hovered
+                    && !on_emc_mark
                 {
                     let flags = match structure {
                         Some(st) if !on_surface => {
@@ -3474,12 +3501,14 @@ impl NovoApp {
             self.anchor(a.id, a.rect, a.label);
             if a.clicked {
                 self.learn_event(novo_learn::Event::Clicked(a.id.to_owned()));
+                self.learn_bar_button(a.id);
             }
         }
         for text in notices {
             self.message(Level::Warning, text);
         }
         if open_issues {
+            self.learn_command("check.problems");
             self.show_issues(true);
             // The plate's own count lists the flags it counted (F30-4).
             self.wb.issue_ui.plate_only = layout.as_ref().zip(structure).map(|(l, st)| {
@@ -3499,6 +3528,9 @@ impl NovoApp {
         }
         if let Some(id) = sizing_lesson {
             self.learn_run_command_lesson(&id);
+        }
+        if size_tab_opened {
+            self.learn_command("cabinet.size-enclosure");
         }
     }
 
@@ -3650,10 +3682,7 @@ impl NovoApp {
     )> {
         let project = self.backend.document()?.project();
         let location = self.cabinet.location.as_ref()?;
-        let structure = project
-            .structures()
-            .find(|s| s.enclosure && &s.tag == location)?
-            .id;
+        let structure = panel_enclosure(project, location)?.id;
         Some((
             structure,
             load(project, structure),
@@ -3847,15 +3876,24 @@ impl NovoApp {
                 self.export_plate_pdf();
             }
             Ask::ExportPlateDxf => {
+                self.learn_command("export.plate_dxf");
                 self.export_plate_dxf();
             }
             Ask::ExportDrillPlan => {
+                self.learn_command("export.drill_plan");
                 self.learn_command("export.drill_plan");
                 self.export_drill_plan_pdf();
             }
             Ask::ToggleRoutes => self.cabinet.routes ^= true,
             Ask::ToggleEmc => self.cabinet.emc.on ^= true,
             Ask::SetWireRule(key, value) => {
+                if value.is_none_or(|v| {
+                    novo_routing::project_rules::RULES
+                        .iter()
+                        .any(|r| r.key == key && r.default == v)
+                }) {
+                    self.learn_signal("wire_rule_restored");
+                }
                 self.cabinet_edit("Wire rule", move |tx| {
                     novo_routing::project_rules::set_rule(tx, key, value)
                 });
@@ -3977,7 +4015,10 @@ impl NovoApp {
             Ask::ExportWireProduction => {
                 self.export_wire_production();
             }
-            Ask::OpenBench => self.open_bench(),
+            Ask::OpenBench => {
+                self.learn_command("view.bench");
+                self.open_bench();
+            }
             Ask::SizeWires => {
                 self.open_bench();
                 self.message(
@@ -4417,7 +4458,7 @@ impl NovoApp {
                 let existing = self
                     .backend
                     .document()
-                    .and_then(|d| d.project().structure_by_tag(&tag).map(|s| s.id));
+                    .and_then(|d| panel_structure(d.project(), &tag).map(|s| s.id));
                 self.cabinet_edit("Create cabinet", move |tx| match existing {
                     Some(id) => tx.set_enclosure(id, true),
                     None => tx
@@ -4728,6 +4769,7 @@ pub(in crate::app) mod tests {
     mod group;
     mod overflow;
     mod place_fix;
+    mod plant;
     mod rails;
     mod routes;
     mod rules;

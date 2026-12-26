@@ -23,6 +23,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 report
 expect "Write the commissioning report"
 shot 03-report-card
@@ -38,7 +40,6 @@ shot 04-cli-card
 wait 12
 shot 04-cli-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 5 assembly
@@ -53,13 +54,14 @@ wait 6
 wait 12
 shot 05-assembly-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 routine
 expect "The routine tab, per unit"
 shot 06-routine-card
 wait 12
 shot 06-routine-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 7 honest
