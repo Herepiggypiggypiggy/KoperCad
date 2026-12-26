@@ -117,10 +117,10 @@ id = "read"
 title = "Read the verdict"
 title_nl = "Lees het oordeel"
 text = """
-On the Circuits tab open -Q1. Overload passes: the load (Ib 4.7 A) is at most the breaker (In 6.3 A), which is at most what the cable may carry (Iz 17.5 A). Your hand calculation and the program agree.
+On the Circuits tab open -Q1. Overload passes: the load (Ib 4.7 A) is at most the breaker (In 6.3 A), which is at most what the cable may carry (Iz 10.5 A). Your hand calculation and the program agree.
 """
 text_nl = """
-Open op het tabblad Circuits -Q1. Overload slaagt: de belasting (Ib 4,7 A) is hoogstens de automaat (In 6,3 A), en die is hoogstens wat de kabel mag voeren (Iz 17,5 A). Je handberekening en het programma komen overeen.
+Open op het tabblad Circuits -Q1. Overload slaagt: de belasting (Ib 4,7 A) is hoogstens de automaat (In 6,3 A), en die is hoogstens wat de kabel mag voeren (Iz 10,5 A). Je handberekening en het programma komen overeen.
 """
 manual = "a reading step: the learner reads the Overload row"
 
@@ -128,25 +128,25 @@ manual = "a reading step: the learner reads the Overload row"
 id = "bigger"
 title = "A bigger motor"
 title_nl = "Een grotere motor"
-text = "Now the pump is replaced by a 5.5 kW motor: the same formula gives about 11.7 A. Close Calculations with Esc, select the same wire, type 11.7 in Load current A and press Enter. Then read Overload again."
-text_nl = "Nu wordt de pomp vervangen door een motor van 5,5 kW: dezelfde formule geeft ongeveer 11,7 A. Sluit Calculations met Esc, selecteer dezelfde draad, typ 11.7 bij Load current A en druk op Enter. Lees dan Overload opnieuw."
+text = "Now the pump is replaced by a 4 kW motor: the same formula gives about 8.5 A. Close Calculations with Esc, select the same wire, type 8.5 in Load current A and press Enter. Then read Overload again."
+text_nl = "Nu wordt de pomp vervangen door een motor van 4 kW: dezelfde formule geeft ongeveer 8,5 A. Sluit Calculations met Esc, selecteer dezelfde draad, typ 8.5 bij Load current A en druk op Enter. Lees dan Overload opnieuw."
 how = [
-  "Press Esc, click the wire, type 11.7 in Load current A and press Enter.",
+  "Press Esc, click the wire, type 8.5 in Load current A and press Enter.",
 ]
 how_nl = [
-  "Druk op Esc, klik op de draad, typ 11.7 bij Load current A en druk op Enter.",
+  "Druk op Esc, klik op de draad, typ 8.5 bij Load current A en druk op Enter.",
 ]
-hints = ["The Circuits tab updates by itself; the Overload verdict turns to Fail, because 11.7 A is more than the 6.3 A breaker."]
-hints_nl = ["Het tabblad Circuits werkt zichzelf bij; het oordeel Overload wordt Fail, want 11,7 A is meer dan de automaat van 6,3 A."]
-expect = { wire_field = { at = "-Q1:2", name = "load", equals = 11.7 } }
-solve = [ { key = "Escape" }, { set_wire = { at = "-Q1:2", load = 11.7 } } ]
+hints = ["The Circuits tab updates by itself; the Overload verdict turns to Fail, because 8.5 A is more than the 6.3 A breaker."]
+hints_nl = ["Het tabblad Circuits werkt zichzelf bij; het oordeel Overload wordt Fail, want 8,5 A is meer dan de automaat van 6,3 A."]
+expect = { wire_field = { at = "-Q1:2", name = "load", equals = 8.5 } }
+solve = [ { key = "Escape" }, { set_wire = { at = "-Q1:2", load = 8.5 } } ]
 
 [[step]]
 id = "choose"
 title = "Choose the breaker"
 title_nl = "Kies de automaat"
-text = "Which rated current fits a load of 11.7 A on this 1.5 mm² cable? It must be at least the load, and at most the 17.5 A the cable carries."
-text_nl = "Welke nominale stroom past bij een belasting van 11,7 A op deze kabel van 1,5 mm²? Hij moet minstens de belasting zijn en hoogstens de 17,5 A die de kabel voert."
+text = "Which rated current fits a load of 8.5 A on this 1.5 mm² cable? It must be at least the load, and at most the 10.5 A the cable carries."
+text_nl = "Welke nominale stroom past bij een belasting van 8,5 A op deze kabel van 1,5 mm²? Hij moet minstens de belasting zijn en hoogstens de 10,5 A die de kabel voert."
 how = ["Pick the answer you would defend."]
 how_nl = ["Kies het antwoord dat je kunt verdedigen."]
 expect = { predicted = true }
@@ -154,35 +154,35 @@ pause = true
 solve = [ { choose = 1 } ]
 [step.predict]
 options = [
-  "10 A: close to the load and under the cable",
-  "16 A: above the load and under the cable",
-  "20 A: plenty of room above the load",
+  "6.3 A: the breaker that is there now",
+  "10 A: between the load and the cable",
+  "16 A: plenty of room above the load",
 ]
 options_nl = [
-  "10 A: dicht bij de belasting en onder de kabel",
-  "16 A: boven de belasting en onder de kabel",
-  "20 A: ruim boven de belasting",
+  "6,3 A: de automaat die er nu zit",
+  "10 A: tussen de belasting en de kabel",
+  "16 A: ruim boven de belasting",
 ]
 answer = 1
-why = "Ib ≤ In ≤ Iz. 10 A is below the 11.7 A load, so the breaker would trip on normal running. 20 A is above what the cable carries (17.5 A), so the cable could overheat before the breaker acts. 16 A is the only one between the two."
-why_nl = "Ib ≤ In ≤ Iz. 10 A is lager dan de belasting van 11,7 A, dus de automaat schakelt uit bij normaal bedrijf. 20 A is hoger dan wat de kabel voert (17,5 A), dus de kabel kan oververhitten voordat de automaat ingrijpt. 16 A ligt als enige ertussen."
+why = "Ib ≤ In ≤ Iz. 6.3 A is below the 8.5 A load, so the breaker would trip on normal running. 16 A is above what the cable carries (10.5 A), so the cable could overheat before the breaker acts. 10 A is the only one between the two."
+why_nl = "Ib ≤ In ≤ Iz. 6,3 A is lager dan de belasting van 8,5 A, dus de automaat schakelt uit bij normaal bedrijf. 16 A is hoger dan wat de kabel voert (10,5 A), dus de kabel kan oververhitten voordat de automaat ingrijpt. Alleen 10 A ligt ertussen."
 
 [[step]]
 id = "fit"
 title = "Fit it and prove it"
 title_nl = "Plaats hem en bewijs het"
-text = "Select **-Q1**, set its Rated current to 16 and press Enter. Open Check > Calculations: Overload passes again, with Ib 11.7 A ≤ In 16 A ≤ Iz 17.5 A."
-text_nl = "Selecteer **-Q1**, zet Rated current op 16 en druk op Enter. Open Check > Calculations: Overload slaagt weer, met Ib 11,7 A ≤ In 16 A ≤ Iz 17,5 A."
+text = "Select **-Q1**, set its Rated current to 10 and press Enter. Open Check > Calculations: Overload passes again, with Ib 8.5 A ≤ In 10 A ≤ Iz 10.5 A."
+text_nl = "Selecteer **-Q1**, zet Rated current op 10 en druk op Enter. Open Check > Calculations: Overload slaagt weer, met Ib 8,5 A ≤ In 10 A ≤ Iz 10,5 A."
 how = [
-  "Press Esc, select **-Q1**, type 16 in Rated current and press Enter.",
+  "Press Esc, select **-Q1**, type 10 in Rated current and press Enter.",
 ]
 how_nl = [
-  "Druk op Esc, selecteer **-Q1**, typ 16 bij Rated current en druk op Enter.",
+  "Druk op Esc, selecteer **-Q1**, typ 10 bij Rated current en druk op Enter.",
 ]
 hints = ["Same field as before, in the section Calculation inputs of the Inspector."]
 hints_nl = ["Hetzelfde veld als eerder, in het onderdeel Calculation inputs van de Inspector."]
-expect = { field = { device = "-Q1", name = "rated_current_a", equals = 16 } }
-solve = [ { key = "Escape" }, { select = "-Q1" }, { set_property = { device = "-Q1", name = "rated_current_a", value = 16 } } ]
+expect = { field = { device = "-Q1", name = "rated_current_a", equals = 10 } }
+solve = [ { key = "Escape" }, { select = "-Q1" }, { set_property = { device = "-Q1", name = "rated_current_a", value = 10 } } ]
 
 [[step]]
 id = "done"
