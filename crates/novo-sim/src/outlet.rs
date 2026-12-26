@@ -81,6 +81,21 @@ impl Outlets {
         self.distributed.contains(&(net, potential))
     }
 
+    /// The fed outlet nets that give `net` its `potential`.
+    pub(crate) fn feeders<'a>(
+        &'a self,
+        net: usize,
+        potential: PotentialId,
+        fed: &'a [bool],
+    ) -> impl Iterator<Item = usize> + 'a {
+        self.joins
+            .iter()
+            .filter(move |((from, p), to)| {
+                *p == potential && to.contains(&net) && self.defines(*from, potential, fed)
+            })
+            .map(|((from, _), _)| *from)
+    }
+
     /// The nets an outlet net feeds by name.
     pub(crate) fn joined(&self, net: usize, potential: PotentialId) -> &[usize] {
         self.joins.get(&(net, potential)).map_or(&[], Vec::as_slice)

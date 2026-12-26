@@ -976,6 +976,40 @@ impl ControllerLive {
         }
     }
 
+    /// Every target of a signal, with whether its level is inverted.
+    pub(in crate::app) fn bound_to(&self, key: &SignalKey) -> Vec<(Target, bool)> {
+        self.table
+            .bindings
+            .iter()
+            .filter(|b| &b.key == key)
+            .map(|b| (b.target.clone(), b.invert))
+            .collect()
+    }
+
+    /// Changes one binding of a signal and keeps its others: `old` is replaced by `new`, removed
+    /// when there is no `new`; with no `old`, `new` is added.
+    pub(in crate::app) fn rebind(
+        &mut self,
+        key: &SignalKey,
+        old: Option<&Target>,
+        new: Option<(Target, bool)>,
+    ) {
+        let mut list = self.bound_to(key);
+        match old.and_then(|o| list.iter().position(|(t, _)| t == o)) {
+            Some(at) => match new {
+                Some(n) => list[at] = n,
+                None => {
+                    list.remove(at);
+                }
+            },
+            None => list.extend(new),
+        }
+        self.unbind(key);
+        for (target, invert) in list {
+            self.bind(key.clone(), target, invert);
+        }
+    }
+
     pub(in crate::app) fn unbind(&mut self, key: &SignalKey) {
         if self.table.targets_of(key).next().is_some() {
             self.table.unbind(key);

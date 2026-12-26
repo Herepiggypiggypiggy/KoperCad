@@ -15,7 +15,9 @@
 
 use std::collections::BTreeSet;
 
-use novo_core::{AnyId, DeviceId, Endpoint, Netlist, PotentialKind, Project, SymbolRole, WireId};
+use novo_core::{
+    AnyId, DeviceId, Endpoint, Netlist, PotentialKind, Project, SymbolInstance, SymbolRole, WireId,
+};
 
 use crate::Context;
 use crate::calc::Insulation;
@@ -34,9 +36,9 @@ use crate::calc::starter::{
 };
 use crate::calc::tables::TableSet;
 use crate::calc_checks::{
-    AMBIENT_C, GROUPED_CIRCUITS, LOAD_CURRENT_A, VOLTAGE_DROP_PCT, breaking_ka, device_number,
-    installation_method_text, number, protected_wires, protective_section, supply_max_ka,
-    supply_source, supply_voltage, wire_insulation, wire_length, wire_number, wire_section,
+    AMBIENT_C, GROUPED_CIRCUITS, VOLTAGE_DROP_PCT, breaking_ka, device_number,
+    installation_method_text, number, protective_section, supply_max_ka, supply_source,
+    supply_voltage, wire_insulation, wire_length, wire_number, wire_section,
 };
 use crate::checks::protects_against_overload;
 use crate::standards::keys;
@@ -77,6 +79,9 @@ pub struct CircuitEntry {
     pub wire_label: String,
     /// How many wires behind the device had the data to be judged.
     pub judged_wires: usize,
+    /// Conductors of the circuit that could not be judged, each with why. A
+    /// circuit with any of these is not passing.
+    pub unchecked: Vec<String>,
     /// Inputs that are missing or assumed, named by property key.
     pub missing: Vec<String>,
     /// `None` while an essential input is missing.
@@ -275,12 +280,25 @@ fn wires_behind(project: &Project, wires: &BTreeSet<WireId>) -> String {
     let more = numbers.len().saturating_sub(6);
     numbers.truncate(6);
     let list = match numbers.split_last() {
-        None => return "a wire behind the device".to_owned(),
+        None => return "a wire of this circuit".to_owned(),
         Some((last, [])) => (*last).to_owned(),
         Some((last, rest)) if more == 0 => format!("{} or {last}", rest.join(", ")),
         Some(_) => format!("{} or {more} more", numbers.join(", ")),
     };
-    format!("wire {list} behind the device")
+    format!("wire {list} of this circuit")
+}
+
+/// `wire 18 or 19`, or `a cable wire` where they carry no number.
+fn wires_named(project: &Project, wires: &BTreeSet<WireId>) -> String {
+    wires_behind(project, wires).replace(" of this circuit", "")
+}
+
+fn lands_on_motor(project: &Project, wire: &novo_core::Wire) -> bool {
+    [wire.from, wire.to].iter().any(|end| {
+        end.as_pin()
+            .and_then(|p| project.symbol(p.symbol))
+            .is_some_and(|s| s.symbol.0.contains("/motors/"))
+    })
 }
 
 fn is_fuse(project: &Project, device: DeviceId, cx: &Context<'_>) -> bool {
@@ -324,18 +342,22 @@ fn circuit_entry(
         wire: None,
         wire_label: String::new(),
         judged_wires: 0,
+        unchecked: Vec::new(),
         missing: Vec::new(),
         report: None,
         smallest_section_mm2: None,
         section_mm2: None,
     };
-    let wires: BTreeSet<WireId> = cx
+    let symbols: Vec<&SymbolInstance> = cx
         .by_device
         .get(&device)
         .into_iter()
         .flatten()
-        .flat_map(|s| protected_wires(project, netlist, s))
+        .copied()
         .collect();
+    let conductors =
+        crate::circuit_walk::conductors(project, netlist, cx.pieces(netlist), device, &symbols);
+    let wires: BTreeSet<WireId> = conductors.iter().map(|c| c.wire).collect();
     let any_section = wires
         .iter()
         .filter_map(|w| project.wire(*w))
@@ -394,10 +416,32 @@ fn circuit_entry(
     let mut load_missing = false;
     let mut method_missing = false;
     let feeds = crate::feeding::Feeds::new(project, netlist);
-    for wire in wires.iter().filter_map(|w| project.wire(*w)) {
-        let (Some(length), Some(section)) =
-            (wire_length(project, wire), wire_section(project, wire))
-        else {
+    // The cables out to the loads: a cable core, or a wire that lands on a
+    // motor. Without their lengths a drop or a smallest fault current worked
+    // out on the panel wiring says nothing about the circuit.
+    let unmeasured: BTreeSet<WireId> = conductors
+        .iter()
+        .filter_map(|c| project.wire(c.wire))
+        .filter(|w| project.core_of_wire(w.id).is_some() || lands_on_motor(project, w))
+        .filter(|w| wire_length(project, w).is_none())
+        .filter(|w| {
+            !netlist
+                .net_of_wire(w)
+                .and_then(|n| netlist.net(n).potential())
+                .and_then(|p| project.potential(p))
+                .is_some_and(|p| {
+                    matches!(
+                        p.kind,
+                        PotentialKind::Neutral
+                            | PotentialKind::ProtectiveEarth
+                            | PotentialKind::Pen
+                    )
+                })
+        })
+        .map(|w| w.id)
+        .collect();
+    for conductor in &conductors {
+        let Some(wire) = project.wire(conductor.wire) else {
             continue;
         };
         let potential = netlist
@@ -415,7 +459,24 @@ fn circuit_entry(
         }) {
             continue;
         }
+        let (Some(length), Some(section)) =
+            (wire_length(project, wire), wire_section(project, wire))
+        else {
+            let what = match (wire_section(project, wire), wire_length(project, wire)) {
+                (None, None) => "no cross-section and no length_m",
+                (None, _) => "no cross-section",
+                _ => "no length_m",
+            };
+            entry.unchecked.push(format!("{}: {what}", wire_name(wire)));
+            continue;
+        };
         judged += 1;
+        if conductor.relay_unset {
+            entry.unchecked.push(format!(
+                "{}: the overload relay on the way has no setting (rated_current_a)",
+                wire_name(wire)
+            ));
+        }
         let mut notes = Vec::new();
         let (supply_kind, line_voltage) = match potential {
             Some(p) if p.voltage.is_some_and(|v| v > 0.0) => {
@@ -440,15 +501,28 @@ fn circuit_entry(
                 crate::calc::num(crate::calc_checks::MOTOR_PROTECTOR_MAGNETIC_FACTOR)
             ));
         }
-        let load = number(&wire.properties, LOAD_CURRENT_A).filter(|a| *a > 0.0);
-        let load_a = load.unwrap_or_else(|| {
+        let load_a = conductor.load_a.unwrap_or_else(|| {
             load_missing = true;
             notes.push(format!(
                 "load_current_a is not stated on the wire: the device rating {} A is used as the load, the most the device allows",
-                crate::calc::num(rated)
+                crate::calc::num(rated * conductor.share)
             ));
-            rated
+            rated * conductor.share
         });
+        if let Some(note) = &conductor.note {
+            notes.push(note.clone());
+        }
+        // What the device lets this conductor carry: an overload relay on the
+        // way, and only the phase share of the line current in a star-delta.
+        let overload_setting_a = {
+            let device_limit = rated * conductor.share;
+            conductor
+                .relay_setting_a
+                .map(|r| r.min(device_limit))
+                // A relay with no setting is taken to be set to the load.
+                .or(conductor.relay_unset.then_some(load_a.min(device_limit)))
+                .or((conductor.share < 1.0).then_some(device_limit))
+        };
         let method = installation_method_text(project, wire)
             .or_else(|| {
                 match project
@@ -492,7 +566,7 @@ fn circuit_entry(
             supply: supply_kind,
             voltage: line_voltage,
             device: device_data.clone(),
-            overload_setting_a: None,
+            overload_setting_a,
             cable: CableData {
                 section_mm2: section,
                 insulation: wire_insulation(project, wire),
@@ -510,17 +584,24 @@ fn circuit_entry(
         };
         let report = evaluate(network, network.root(), &design, tables);
         let failures = report.failures().count();
+        if report
+            .rows
+            .iter()
+            .any(|r| r.title == "Overload" && r.status == crate::calc::circuit::Status::Unknown)
+        {
+            entry.unchecked.push(format!(
+                "{}: no rating for {} mm²",
+                wire_name(wire),
+                crate::calc::num(section)
+            ));
+        }
         let smallest = report
             .has_failure()
             .then(|| smallest_passing_section(network, network.root(), &design, tables))
             .map(|r| r.map(|(s, _)| s));
         let candidate = CircuitEntry {
             wire: Some(wire.id),
-            wire_label: wire
-                .number
-                .as_deref()
-                .filter(|n| !n.is_empty())
-                .map_or_else(|| "unnumbered wire".to_owned(), |n| format!("wire {n}")),
+            wire_label: wire_name(wire),
             report: Some(report),
             smallest_section_mm2: smallest,
             section_mm2: Some(section),
@@ -533,16 +614,47 @@ fn circuit_entry(
             best = Some((failures, section, candidate));
         }
     }
+    if !unmeasured.is_empty() {
+        let text = format!(
+            "not checked, length missing: {}",
+            wires_named(project, &unmeasured)
+        );
+        missing.push(format!(
+            "length of {} to the load",
+            wires_named(project, &unmeasured)
+        ));
+        if let Some(report) = best.as_mut().and_then(|(_, _, e)| e.report.as_mut()) {
+            for row in &mut report.rows {
+                // A failure on the wires that are measured stays a failure.
+                if matches!(row.title, "Voltage drop" | "Short-circuit (minimum)")
+                    && row.status != Status::Fail
+                {
+                    row.status = Status::Unknown;
+                    row.value = None;
+                    row.text.clone_from(&text);
+                }
+            }
+        }
+    }
     if load_missing {
         missing.push("load current on the wire (the device rating is used instead)".to_owned());
     }
     if method_missing {
         missing.push("installation method on the wire (method C is assumed)".to_owned());
     }
+    let unchecked = std::mem::take(&mut entry.unchecked);
     let mut out = best.map_or(entry, |(_, _, e)| e);
     out.judged_wires = judged;
+    out.unchecked = unchecked;
     out.missing = missing;
     out
+}
+
+fn wire_name(wire: &novo_core::Wire) -> String {
+    wire.number
+        .as_deref()
+        .filter(|n| !n.is_empty())
+        .map_or_else(|| "unnumbered wire".to_owned(), |n| format!("wire {n}"))
 }
 
 fn motor_starters(
