@@ -151,7 +151,7 @@ mod swap_symbol;
 mod symbol_folder;
 mod symbol_preview;
 mod system_open;
-pub(crate) use system_open::in_a_test_run;
+pub(crate) use system_open::records_only;
 mod template;
 mod terminal_configurator;
 mod terminal_edit;
