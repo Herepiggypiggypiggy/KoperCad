@@ -211,10 +211,6 @@ mod tests {
             }
         }
         assert!(read > 500, "the workspace sources were not found ({read})");
-        assert!(
-            found.is_empty(),
-            "open through system_open:\n{}",
-            found.join("\n")
-        );
+        assert!(found.is_empty(), "open through system_open:\n{}", found.join("\n"));
     }
 }
