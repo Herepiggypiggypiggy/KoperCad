@@ -283,6 +283,22 @@ pub fn rest_state(project: &Project) -> PoleState {
     poles
 }
 
+/// Whether a person works this symbol's contacts: a button, selector or switch of a control
+/// circuit. Not a contact a coil or a breaker handle moves, and not a protective or isolating
+/// device.
+pub(crate) fn is_hand_operated(project: &Project, symbol: &SymbolInstance) -> bool {
+    if conducts_when_on(symbol) || rest_of(symbol).is_none() {
+        return false;
+    }
+    let Some(device) = symbol.device() else {
+        return true;
+    };
+    !project
+        .symbols_of_device(device)
+        .iter()
+        .any(|m| is_coil(m) || has_handle(m))
+}
+
 /// Whether a symbol is a device with a handle that moves its auxiliary contacts: a breaker,
 /// RCD, RCBO, motor protection breaker or a switch. Overload relays, monitoring relays and fuses
 /// are not: their auxiliary contacts are signalling contacts of their own.
