@@ -1036,11 +1036,16 @@ fn state_notes(ui: &mut egui::Ui, ctl: &ControllerLive, id: &str) {
     let Some(inst) = ctl.set.instance(id) else {
         return;
     };
-    let color = crate::theme::ui_palette().warning;
     for note in inst.controller.warnings() {
         let mut chars = note.chars();
         let first = chars.next().into_iter().flat_map(char::to_uppercase);
-        ui.colored_label(color, first.chain(chars).collect::<String>());
+        crate::app::flags::shell::inline_flag(
+            ui,
+            false,
+            false,
+            &first.chain(chars).collect::<String>(),
+            "A control you hold may move nothing while this lasts.",
+        );
     }
 }
 
