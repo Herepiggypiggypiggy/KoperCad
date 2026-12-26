@@ -377,3 +377,20 @@ fn a_sixty_circuit_board_has_no_overfull_duct() {
         .count();
     assert_eq!(over, 0, "{} spare share", built.spare_share);
 }
+
+/// The drawn board keeps its demand and its main fuse for the project check.
+#[test]
+fn the_board_keeps_its_demand_and_main_fuse_as_project_properties() {
+    let (inp, rows) = tight_input();
+    let p = plan(&rows, &inp).unwrap();
+    let spec = novo_examples::board::spec(&p).unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let info = doc.project().info();
+    let num = |k: &str| match info.properties.get(k) {
+        Some(novo_core::Value::Float(v)) => *v,
+        other => panic!("{k}: {other:?}"),
+    };
+    assert_eq!(num("board.main_a"), inp.main_a);
+    assert!((num("board.demand_a") - p.demand_a).abs() < 0.06);
+}
