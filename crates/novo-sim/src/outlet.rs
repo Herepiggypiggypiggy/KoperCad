@@ -277,7 +277,22 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
             .map(|o| o.net)
             .collect();
         // The furthest down outlets feed the rest of the drawing.
-        let feeders: Vec<usize> = own.iter().copied().filter(|&n| !is_above(n)).collect();
+        // A name that only a terminal carries (`N` on the way out to a switched load) labels
+        // that run of wire; it is not where the rest of the drawing gets the supply from.
+        let furthest: Vec<usize> = own.iter().copied().filter(|&n| !is_above(n)).collect();
+        let feeders: Vec<usize> = furthest
+            .iter()
+            .copied()
+            .filter(|&n| {
+                nets[n]
+                    .sources
+                    .iter()
+                    .any(|s| s.potential == potential && !matches!(s.by, AnyId::Terminal(_)))
+            })
+            .collect();
+        if feeders.is_empty() && !furthest.is_empty() {
+            continue;
+        }
         for (n, net) in nets.iter().enumerate() {
             // A PLC output's name exists only while the output is on: it is not fed by name.
             let standing = net.sources.iter().any(|s| {

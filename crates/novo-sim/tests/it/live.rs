@@ -222,3 +222,38 @@ fn a_name_behind_a_fuse_after_a_transformer_goes_with_the_transformer_supply() {
     assert!(!powered(&doc, [wire, wire], &[fuse])[0]);
     assert!(!powered(&doc, [wire, wire], &[breaker])[0]);
 }
+
+/// `N` through a contactor pole out to a terminal named `N` (a switched heater): that terminal
+/// labels its own run of wire. It must not become where the rest of the drawing gets `N` from.
+#[test]
+fn a_terminal_name_behind_a_contact_does_not_take_over_the_supply() {
+    let mut doc = Document::default();
+    let ((contact, elsewhere, heater), _) = doc
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let n = tx.add_potential("N", PotentialKind::Neutral)?;
+            let feed = symbol(tx, page, 0.0, SymbolRole::PotentialFeed { potential: n });
+            let contact = symbol(tx, page, 20.0, SymbolRole::Unassigned);
+            tx.update::<novo_core::SymbolInstance>(contact, |s| s.pass_through = vec![vec![0, 1]])?;
+            let strip = tx.add_terminal_strip(novo_core::DeviceTag::parse("-X1")?)?;
+            let terminal = tx.add_terminal(strip, "N")?;
+            let block = symbol(
+                tx,
+                page,
+                40.0,
+                SymbolRole::Terminal {
+                    terminals: vec![terminal],
+                },
+            );
+            tx.connect(Endpoint::pin(feed, 1), Endpoint::pin(contact, 0))?;
+            let heater = tx.connect(Endpoint::pin(contact, 1), Endpoint::pin(block, 0))?;
+            let again = symbol(tx, page, 100.0, SymbolRole::PotentialFeed { potential: n });
+            let load = symbol(tx, page, 120.0, SymbolRole::Unassigned);
+            let elsewhere = tx.connect(Endpoint::pin(again, 1), Endpoint::pin(load, 0))?;
+            Ok((contact, elsewhere, heater))
+        })
+        .unwrap();
+    let wires = [elsewhere, heater];
+    assert_eq!(powered(&doc, wires, &[]), [true, false]);
+    assert_eq!(powered(&doc, wires, &[contact]), [true, true]);
+}
