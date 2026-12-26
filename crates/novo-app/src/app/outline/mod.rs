@@ -2080,18 +2080,32 @@ impl NovoApp {
         else {
             return;
         };
-        if let Some(order) = super::pages::order_after_step(&siblings, page, down) {
-            self.learn_command(if down {
-                "page.move_down"
-            } else {
-                "page.move_up"
-            });
-            self.reorder_pages(order);
-            self.ol.reveal = Some(Reveal::Page {
-                page,
-                rename: false,
-            });
-        }
+        let Some(order) = super::pages::order_after_step(&siblings, page, down) else {
+            self.say_page_at_end(down);
+            return;
+        };
+        self.learn_command(if down {
+            "page.move_down"
+        } else {
+            "page.move_up"
+        });
+        self.reorder_pages(order);
+        self.ol.reveal = Some(Reveal::Page {
+            page,
+            rename: false,
+        });
+        self.say_page_moved(down);
+    }
+
+    // The page list may be closed, so a move answers on the status bar.
+    fn say_page_moved(&mut self, down: bool) {
+        let way = if down { "down" } else { "up" };
+        self.message(Level::Info, format!("Moved {way} in the page list"));
+    }
+
+    fn say_page_at_end(&mut self, down: bool) {
+        let end = if down { "last" } else { "first" };
+        self.message(Level::Info, format!("Already the {end} page in its group"));
     }
 
     /// Moves a block of pages one place among their siblings, as one step.
@@ -2124,6 +2138,7 @@ impl NovoApp {
         // over to the nearest page outside it.
         let neighbour = neighbour.copied().filter(|n| !pages.contains(n));
         let Some(neighbour) = neighbour else {
+            self.say_page_at_end(down);
             return;
         };
         if let Some(order) = super::pages::order_after_group_drop(&siblings, pages, neighbour, down)
@@ -2138,6 +2153,7 @@ impl NovoApp {
                 page: first,
                 rename: false,
             });
+            self.say_page_moved(down);
         }
     }
 

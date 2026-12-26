@@ -487,96 +487,105 @@ fn cables_tab(
         .filter(|c| overview.iter().any(|r| r.cable == *c))
         .unwrap_or(overview[0].cable);
     egui::ScrollArea::both().auto_shrink(false).show(ui, |ui| {
-        ui.columns(2, |cols| {
-            proposals_section(
-                &mut cols[0],
-                project,
-                proposals,
-                declined,
-                &mut edit.ui,
-                actions,
-            );
-            let list = egui::Grid::new("cables")
-                .striped(true)
-                .num_columns(5)
-                .spacing([20.0, 4.0])
-                .show(&mut cols[0], |ui| {
-                    for head in ["Cable", "Type", "From", "To", "Cores"] {
-                        ui.small(head);
-                    }
-                    ui.end_row();
-                    for row in &overview {
-                        let label = ui.selectable_label(row.cable == shown, &row.tag);
-                        actions.push(DrawerAction::NoteRow(
-                            "cable.list",
-                            row.tag.clone(),
-                            label.rect,
-                        ));
-                        if label.clicked() {
-                            actions.push(DrawerAction::ShowCable(row.cable));
-                        }
-                        ui.label(&row.type_name);
-                        ui.label(or_unnamed(&row.from));
-                        ui.label(or_unnamed(&row.to));
-                        ui.label(format!("{} of {}", row.used, row.cores));
-                        ui.end_row();
-                    }
-                });
-            actions.push(DrawerAction::NoteList(
-                "cable.list",
-                list.response.rect,
-                "Cable list",
-            ));
-            if let Some(screen) = novo_cables::cable_screen(project, shown) {
-                let ui = &mut cols[1];
-                ui.horizontal(|ui| {
-                    ui.strong(&screen.tag);
-                    ui.weak(&screen.type_name);
-                });
-                let mut changes = Vec::new();
-                header_controls(ui, project, shown, edit, &mut changes);
-                cable_controls(ui, project, shown, edit, candidates, flags, &mut changes);
-                let wires = candidate_wires(project, shown);
-                let record = project.cable(shown);
-                egui::Grid::new("cable_cores")
+        // Side by side at their real widths: two equal columns let a long type
+        // name draw the list over the picked cable (PW-C-037).
+        let half = ui.available_width() / 2.0;
+        ui.horizontal_top(|ui| {
+            let list_side = ui.vertical(|ui| {
+                ui.set_max_width(half);
+                proposals_section(ui, project, proposals, declined, &mut edit.ui, actions);
+                let list = egui::Grid::new("cables")
                     .striped(true)
-                    .num_columns(7)
-                    .spacing([14.0, 4.0])
+                    .num_columns(5)
+                    .spacing([20.0, 4.0])
                     .show(ui, |ui| {
-                        let from = side_head(&screen.from, "From");
-                        let to = side_head(&screen.to, "To");
-                        for head in ["Core", from, to, "Potential", "Wire", "Swap", "Spare"] {
+                        for head in ["Cable", "Type", "From", "To", "Cores"] {
                             ui.small(head);
                         }
                         ui.end_row();
-                        for core in &screen.rows {
-                            let end = |i: usize| {
-                                core.ends[i]
-                                    .as_ref()
-                                    .map(|e| e.target.clone())
-                                    .unwrap_or_default()
-                            };
-                            ui.label(&core.core);
-                            if core.spare {
-                                ui.weak("spare");
-                                ui.weak("");
-                            } else {
-                                ui.label(end(0));
-                                ui.label(end(1));
+                        for row in &overview {
+                            let label = ui.selectable_label(row.cable == shown, &row.tag);
+                            actions.push(DrawerAction::NoteRow(
+                                "cable.list",
+                                row.tag.clone(),
+                                label.rect,
+                            ));
+                            if label.clicked() {
+                                actions.push(DrawerAction::ShowCable(row.cable));
                             }
-                            ui.weak(core.potential.clone().unwrap_or_default());
-                            if let Some(record) = record {
-                                let current = core.wire_number.clone().unwrap_or_else(|| {
-                                    core.wire
-                                        .map(|w| format!("#{}", w.raw()))
-                                        .unwrap_or_default()
-                                });
-                                core_cells(ui, record, core.index, &wires, &current, &mut changes);
-                            }
+                            ui.label(&row.type_name);
+                            ui.label(or_unnamed(&row.from));
+                            ui.label(or_unnamed(&row.to));
+                            ui.label(format!("{} of {}", row.used, row.cores));
                             ui.end_row();
                         }
                     });
-                actions.extend(changes.into_iter().map(|a| DrawerAction::Cable(shown, a)));
+                actions.push(DrawerAction::NoteList(
+                    "cable.list",
+                    list.response.rect,
+                    "Cable list",
+                ));
+            });
+            let used = list_side.response.rect.width();
+            ui.add_space((half - used).max(24.0));
+            if let Some(screen) = novo_cables::cable_screen(project, shown) {
+                ui.vertical(|ui| {
+                    ui.horizontal(|ui| {
+                        ui.strong(&screen.tag);
+                        ui.weak(&screen.type_name);
+                    });
+                    let mut changes = Vec::new();
+                    header_controls(ui, project, shown, edit, &mut changes);
+                    cable_controls(ui, project, shown, edit, candidates, flags, &mut changes);
+                    let wires = candidate_wires(project, shown);
+                    let record = project.cable(shown);
+                    egui::Grid::new("cable_cores")
+                        .striped(true)
+                        .num_columns(7)
+                        .spacing([14.0, 4.0])
+                        .show(ui, |ui| {
+                            let from = side_head(&screen.from, "From");
+                            let to = side_head(&screen.to, "To");
+                            for head in ["Core", from, to, "Potential", "Wire", "Swap", "Spare"] {
+                                ui.small(head);
+                            }
+                            ui.end_row();
+                            for core in &screen.rows {
+                                let end = |i: usize| {
+                                    core.ends[i]
+                                        .as_ref()
+                                        .map(|e| e.target.clone())
+                                        .unwrap_or_default()
+                                };
+                                ui.label(&core.core);
+                                if core.spare {
+                                    ui.weak("spare");
+                                    ui.weak("");
+                                } else {
+                                    ui.label(end(0));
+                                    ui.label(end(1));
+                                }
+                                ui.weak(core.potential.clone().unwrap_or_default());
+                                if let Some(record) = record {
+                                    let current = core.wire_number.clone().unwrap_or_else(|| {
+                                        core.wire
+                                            .map(|w| format!("#{}", w.raw()))
+                                            .unwrap_or_default()
+                                    });
+                                    core_cells(
+                                        ui,
+                                        record,
+                                        core.index,
+                                        &wires,
+                                        &current,
+                                        &mut changes,
+                                    );
+                                }
+                                ui.end_row();
+                            }
+                        });
+                    actions.extend(changes.into_iter().map(|a| DrawerAction::Cable(shown, a)));
+                });
             }
         });
     });

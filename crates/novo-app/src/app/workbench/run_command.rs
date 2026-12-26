@@ -232,7 +232,17 @@ impl NovoApp {
                     view.editor.begin_wire();
                 }
             }
-            "tool.repeat" => self.editor_key(EditorKey::Repeat),
+            "tool.repeat" => {
+                let selection = self.selection();
+                let done =
+                    self.with_editor(|editor, doc| editor.key(doc, EditorKey::Repeat, &selection));
+                if done == Some(false) {
+                    self.message(
+                        Level::Info,
+                        "No tool to repeat yet: use a tool once, then repeat it".to_owned(),
+                    );
+                }
+            }
             "tool.cable" => {
                 if let Some(view) = self.canvas.schematic() {
                     view.editor.begin_cable();
@@ -288,8 +298,24 @@ impl NovoApp {
             "edit.copy" => self.copy_selection(ctx, false),
             "edit.cut" => self.copy_selection(ctx, true),
             "edit.paste" | "edit.paste_keep_tags" | "edit.paste_in_place" => self.paste_command(id),
-            "view.override_marks" => self.wb.override_marks ^= true,
-            "view.left_out" => self.wb.ghost_left_out ^= true,
+            "view.override_marks" => {
+                self.wb.override_marks ^= true;
+                let said = if self.wb.override_marks {
+                    "Override marks shown"
+                } else {
+                    "Override marks hidden"
+                };
+                self.message(Level::Info, said.to_owned());
+            }
+            "view.left_out" => {
+                self.wb.ghost_left_out ^= true;
+                let said = if self.wb.ghost_left_out {
+                    "What the options leave out is ghosted"
+                } else {
+                    "Left-out parts are no longer ghosted"
+                };
+                self.message(Level::Info, said.to_owned());
+            }
             "macro.save" => self.open_macro_save(argument),
             "macro.place" => self.macro_place_command(argument),
             "macro.edit" => self.open_macro_editor(argument),
@@ -866,7 +892,11 @@ impl NovoApp {
             "help.whats_new" => self.show_whats_new = true,
             "help.next_lesson" => self.learn_run_command(id, None),
             "help.numbers" => self.show_numbers = true,
-            "view.reset_panels" => crate::app::panel::reset_layout(ctx),
+            "view.reset_panels" => {
+                crate::app::panel::reset_layout(ctx);
+                // With nothing moved there is nothing to see, so it says it ran.
+                self.message(Level::Info, "Panels are back in their default places");
+            }
             "layout.draw" | "layout.cabinet" | "layout.3d" | "layout.review" | "layout.reports"
             | "layout.reset" | "layout.reset_all" => {
                 self.run_layout_command(id);

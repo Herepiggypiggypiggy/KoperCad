@@ -2817,7 +2817,7 @@ impl NovoApp {
             }
             if super::panel_dock::slot_of(ui.ctx(), "live_card").is_none()
                 && ui
-                    .small_button("✕ Close")
+                    .small_button("× Close")
                     .on_hover_text(super::tips::hover(ui.ctx(), "Close", "sim.live"))
                     .clicked()
             {

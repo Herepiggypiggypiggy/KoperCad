@@ -1904,7 +1904,7 @@ pub(super) fn show_docked<R>(
                         // row cost a short stack the room for the card's last rows.
                         if name == LIVE_CLOSE_PANE
                             && ui
-                                .add(egui::Button::new("✕ Close").frame(false))
+                                .add(egui::Button::new("× Close").frame(false))
                                 .on_hover_text("Close the live view")
                                 .clicked()
                         {
