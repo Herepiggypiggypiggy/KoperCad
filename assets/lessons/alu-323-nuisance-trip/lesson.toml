@@ -103,10 +103,10 @@ id = "calc"
 title = "Ask the Calculations about the start"
 title_nl = "Vraag de berekeningen naar de start"
 text = """
-A relay that trips with a normal running current points at the start or at the number of starts. The Calculations window has a table for that.
+A relay that trips with a normal running current points at the start or at the number of starts. The Calculations pane has a table for that.
 """
 text_nl = """
-Een relais dat uitschakelt bij een normale loopstroom wijst naar de start of naar het aantal starts. Het venster Calculations heeft daarvoor een tabel.
+Een relais dat uitschakelt bij een normale loopstroom wijst naar de start of naar het aantal starts. Het paneel Calculations heeft daarvoor een tabel.
 """
 how = ["Open {ui:menu.Check} and choose {ui:cmd.check.calculations}."]
 how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.calculations}."]
@@ -167,12 +167,12 @@ text_nl = """
 **Doel:** vertel het programma wat de pomp laat draaien. Selecteer de motor **-M1** en zet zijn Load inertia op **0.4** kg m2.
 """
 how = [
-  "Close the Calculations window first, so it does not cover the drawing.",
+  "Close the Calculations pane first.",
   "Click the tag text -M1 beside the motor on the Main circuit page (the round badge on a device switches it in the live view instead of selecting it).",
   "In the Inspector scroll down to the Calculation inputs group (the Inspector is long), find the Load inertia box, type **0.4** and press Enter.",
 ]
 how_nl = [
-  "Sluit eerst het venster Calculations, zodat het de tekening niet bedekt.",
+  "Sluit eerst het paneel Calculations.",
   "Klik op de tagtekst -M1 naast de motor op de pagina Main circuit (de ronde badge op een apparaat schakelt het in de live-weergave om in plaats van het te selecteren).",
   "Scrol in de Inspector omlaag naar de groep Calculation inputs (de Inspector is lang), zoek het vak Load inertia, typ **0.4** en druk op Enter.",
 ]
@@ -214,9 +214,9 @@ The direct row now takes about 2 s, the rotor heat is 13 % and the Result says *
 text_nl = """
 De directe rij duurt nu ongeveer 2 s, de rotorwarmte is 13 % en het Result zegt **Too many starts**: 35 starts per uur zijn toegestaan, het proces vraagt er 60. Alleen de driverij slaagt nog.
 """
-how = ["You closed the Calculations window, so open {ui:menu.Check} and choose {ui:cmd.check.calculations} again. If it opens on the Circuits tab, click the Motor starters tab.", "Look at the Direct on line row: Start time, Rotor heat, Starts/h and Result.", "Look at the line under the table: the winding temperature against its limit."]
-how_nl = ["Je hebt het venster Calculations gesloten, dus open {ui:menu.Check} en kies {ui:cmd.check.calculations} opnieuw. Opent het op het tabblad Circuits, klik dan op het tabblad Motor starters.", "Kijk naar de rij Direct on line: Start time, Rotor heat, Starts/h en Result.", "Kijk naar de regel onder de tabel: de wikkeltemperatuur tegen zijn grens."]
-manual = "a reading step: the numbers are on the Calculations window, which has no signal to tick on"
+how = ["You closed the Calculations pane, so open {ui:menu.Check} and choose {ui:cmd.check.calculations} again. If it opens on the Circuits tab, click the Motor starters tab.", "Look at the Direct on line row: Start time, Rotor heat, Starts/h and Result.", "Look at the line under the table: the winding temperature against its limit."]
+how_nl = ["Je hebt het paneel Calculations gesloten, dus open {ui:menu.Check} en kies {ui:cmd.check.calculations} opnieuw. Opent het op het tabblad Circuits, klik dan op het tabblad Motor starters.", "Kijk naar de rij Direct on line: Start time, Rotor heat, Starts/h en Result.", "Kijk naar de regel onder de tabel: de wikkeltemperatuur tegen zijn grens."]
+manual = "a reading step: the numbers are on the Calculations pane, which has no signal to tick on"
 
 [[step]]
 id = "report-back"
@@ -228,6 +228,6 @@ Note four lines for your own fault report (KoperCAD does not store them, so ther
 text_nl = """
 Noteer vier regels voor je eigen storingsrapport (KoperCAD bewaart ze niet, dus er is geen vak om in te typen): wat de bediener zag, waarom het geen kapot onderdeel is, wat de tabel liet zien toen de last en de starts waren opgegeven en wat je zou veranderen: minder starts, een andere startmethode of een motor en relais op maat voor de taak.
 """
-how = ["When you have your four lines, close the Calculations window and click Next."]
-how_nl = ["Heb je je vier regels, sluit dan het venster Calculations en klik op Next."]
+how = ["When you have your four lines, close the Calculations pane and click Next."]
+how_nl = ["Heb je je vier regels, sluit dan het paneel Calculations en klik op Next."]
 manual = "a closing step: the report is written outside the program"

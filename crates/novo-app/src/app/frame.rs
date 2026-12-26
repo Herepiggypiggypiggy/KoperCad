@@ -561,6 +561,7 @@ impl NovoApp {
     pub(super) fn workspace_view(&mut self, ui: &mut egui::Ui, picked: &mut Vec<Action>) {
         if self.is_open() && self.workspace() == workspace::Workspace::Cabinet {
             self.cabinet_show(ui);
+            self.live_plate_apply(ui.ctx());
             self.touch_bar(ui.ctx(), ui.min_rect());
         } else if self.is_open() && self.workspace() == workspace::Workspace::View3d {
             self.view3d_show(ui);
@@ -605,10 +606,12 @@ impl NovoApp {
             // Commissioning mode checks the drawing against the machine; a
             // stray touch must not move a wire. One undo takes it back.
             self.undo_redo(false);
+            let asked = std::time::Instant::now();
             self.message(
                 Level::Info,
                 "Commissioning is read-only. Close it (Ctrl+K, Commissioning) to edit.",
             );
+            self.show_command_answer(asked);
         } else if !changes.is_empty() {
             self.reports_heard(&changes);
             self.mark_earthed_terminals(&changes);

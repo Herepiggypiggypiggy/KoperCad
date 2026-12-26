@@ -1640,8 +1640,19 @@ fn run_row(info: &'static CommandInfo, sources: &Sources<'_>, argument: &str, sc
             command: info.id,
             argument: argument.to_owned(),
         },
-        label: format!("{}: {argument}", info.label),
+        label: run_label(info.label, argument),
         ..command_row(info, sources, "", score)
+    }
+}
+
+/// `Label: argument`, or the label alone when it already ends in the argument's words
+/// ("Import DXF background" is not "Import DXF as background: background").
+fn run_label(label: &str, argument: &str) -> String {
+    let said = argument.trim().to_lowercase();
+    if said.is_empty() || label.to_lowercase().ends_with(&format!(" {said}")) {
+        label.to_owned()
+    } else {
+        format!("{label}: {argument}")
     }
 }
 
@@ -1650,6 +1661,24 @@ fn join_detail(a: &str, b: &str) -> String {
         (true, _) => b.to_owned(),
         (_, true) => a.to_owned(),
         _ => format!("{a}  {b}"),
+    }
+}
+
+#[cfg(test)]
+mod run_label_tests {
+    use super::run_label;
+
+    #[test]
+    fn an_argument_the_label_already_ends_in_is_not_repeated() {
+        assert_eq!(
+            run_label("Import DXF as background", "background"),
+            "Import DXF as background"
+        );
+        assert_eq!(run_label("Grid", "2.5"), "Grid: 2.5");
+        assert_eq!(
+            run_label("Add PLC card", "DI16 DQ8"),
+            "Add PLC card: DI16 DQ8"
+        );
     }
 }
 
