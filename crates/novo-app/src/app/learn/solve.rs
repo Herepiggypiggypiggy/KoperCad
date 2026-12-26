@@ -30,6 +30,17 @@ impl NovoApp {
                 self.run_command(ctx, &c.command, c.arg.as_deref());
                 Ok(())
             }
+            // Enter in an open command field picks its top row, so "Do it for me" leaves the
+            // part on the pointer as the learner's own Enter would. Other keys need the screen.
+            SolveOp::Key(k) if k.key == "Enter" && k.hold.is_none() && self.wb.field.is_open() => {
+                match self.with_field(|field, sources| field.enter(sources)) {
+                    Some(target) => {
+                        self.run_target(ctx, target);
+                        Ok(())
+                    }
+                    None => Err("nothing to pick".to_string()),
+                }
+            }
             SolveOp::Page(p) => {
                 // A jump to a page puts where we were in the back history.
                 let from = self.here();

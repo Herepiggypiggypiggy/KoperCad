@@ -5,6 +5,7 @@
 # K15 (docs/design/crane-kit.md): a lesson pack of the kit, whose lesson starts from an add-on example
 # (project = "@example:crane-cabinet-vfd-hoist"). Fails on main: no such track, and a lesson cannot start
 # from an add-on example there.
+# The list is filtered to the lesson by its name, so a lesson added to the Machines track does not move the Start button.
 open_starter_example
 wait 20
 install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
@@ -16,7 +17,7 @@ key Enter
 wait 15
 click_text "All lessons"
 wait 15
-text crane
+text Read a crane with a drive hoist
 wait 8
 expect "Read a crane with a drive hoist"
 shot track

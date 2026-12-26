@@ -4,7 +4,11 @@
 //! company; the words come from the engine's items and the profile's names.
 
 use super::assemble::CraneProject;
+use super::module_set::ModuleSet;
 use novo_drive::sizing::drive_design::Basis;
+
+/// The kit module that asks for the commissioning checklist.
+const CHECKLIST_MODULE: &str = "doc.commissioning";
 
 /// How a basis is written in the report.
 pub fn basis_label(b: Basis) -> &'static str {
@@ -177,6 +181,57 @@ pub fn design_markdown(p: &CraneProject, title: &str) -> String {
     out
 }
 
+/// The commissioning checklist of a generated project: the desk checks of the whole project,
+/// then one `###` section per crane and module with the tests on the machine. Empty when the
+/// kit's checklist module is not active.
+pub fn checklist_markdown(set: &ModuleSet, p: &CraneProject) -> String {
+    if !p.instances.iter().any(|i| i.module == CHECKLIST_MODULE) {
+        return String::new();
+    }
+    let mut out = String::new();
+    if !set.checklist.is_empty() {
+        out += "### Drawings and design, before power is applied\n\n";
+        for text in &set.checklist {
+            out += &format!("- {text}\n");
+        }
+        out.push('\n');
+    }
+    let mut done: Vec<(u32, &str)> = Vec::new();
+    let mut instances: Vec<_> = p.instances.iter().collect();
+    instances.sort_by_key(|i| i.crane);
+    for instance in instances {
+        let key = (instance.crane, instance.module.as_str());
+        let Some(module) = set.modules.iter().find(|m| m.id == instance.module) else {
+            continue;
+        };
+        if done.contains(&key) {
+            continue;
+        }
+        done.push(key);
+        let checks: Vec<&str> = module
+            .tests
+            .iter()
+            .filter(|c| {
+                c.variants.is_empty()
+                    || instance
+                        .variant
+                        .as_ref()
+                        .is_some_and(|v| c.variants.contains(v))
+            })
+            .map(|c| c.text.as_str())
+            .collect();
+        if checks.is_empty() {
+            continue;
+        }
+        out += &format!("### Crane {}, {}\n\n", instance.crane, module.title);
+        for text in checks {
+            out += &format!("- {text}\n");
+        }
+        out.push('\n');
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -203,6 +258,7 @@ mod tests {
         };
         let decision = drive_design(&input, &rules, &Catalogue::from_ladders(&rules)).unwrap();
         CraneProject {
+            checklist: String::new(),
             decisions: vec![MotionDecision {
                 crane: 1,
                 motion: "hoist".into(),

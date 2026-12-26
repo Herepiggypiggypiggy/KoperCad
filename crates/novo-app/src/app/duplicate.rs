@@ -7,6 +7,8 @@ use super::{Level, NovoApp};
 
 /// Gap between the selection and its copy, in grid steps.
 const GAP_STEPS: f64 = 2.0;
+/// How many grid steps further right a copy looks for a place clear of other devices.
+const CLEAR_TRIES: u32 = 40;
 
 impl NovoApp {
     /// Copies the selection to the right of itself with the next free tags,
@@ -29,7 +31,7 @@ impl NovoApp {
         let Some(doc) = self.backend.document_mut() else {
             return;
         };
-        match doc.transact("Duplicate", |tx| {
+        let place = |tx: &mut novo_core::Tx<'_>, dx: f64, avoid: bool| {
             let copy = duplicate(tx, &selection, page, Point::new(dx, 0.0), TagMode::NextFree)?;
             // The copy is on the grid even when its original was not.
             novo_editor::edit::snap_to_grid(tx, &copy.new_ids(), grid)?;
@@ -47,8 +49,24 @@ impl NovoApp {
             {
                 return Err(novo_core::ModelError::Format(why));
             }
+            if avoid
+                && novo_editor::row::device_within(tx.project(), catalog, page, &symbols, step)
+                    .is_some()
+            {
+                return Err(novo_core::ModelError::Format("on another device".into()));
+            }
             Ok(copy)
-        }) {
+        };
+        // A copy does not land on another device: it moves on to the right until it is
+        // clear. With no clear place on the sheet it goes where it always did.
+        let free = (0..CLEAR_TRIES)
+            .map(|k| dx + f64::from(k) * step)
+            .find_map(|dx| doc.transact("Duplicate", |tx| place(tx, dx, true)).ok());
+        let done = match free {
+            Some(done) => Ok(done),
+            None => doc.transact("Duplicate", |tx| place(tx, dx, false)),
+        };
+        match done {
             Ok((copy, changes)) => {
                 self.changed_outside_canvas(&changes);
                 if let Some(view) = self.canvas.schematic() {

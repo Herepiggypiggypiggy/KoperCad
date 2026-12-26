@@ -49,6 +49,7 @@ impl NovoApp {
         let proposals = self.page_proposals();
         let index = self.wb.jump.proposal.min(proposals.len().saturating_sub(1));
         let Some(s) = proposals.get(index) else {
+            self.message(Level::Info, "No proposal on this page to accept");
             return;
         };
         // Off screen: the first press shows it, the second takes it (the

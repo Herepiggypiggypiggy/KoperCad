@@ -627,24 +627,26 @@ impl Store {
                 }
             }
             if staging.exists() {
-                std::fs::remove_dir_all(&staging)?;
+                std::fs::remove_dir_all(&staging).map_err(at("clearing", &staging))?;
             }
-            std::fs::create_dir_all(&staging)?;
-            std::fs::write(staging.join("manifest.toml"), &package.manifest_bytes)?;
+            std::fs::create_dir_all(&staging).map_err(at("making", &staging))?;
+            let manifest = staging.join("manifest.toml");
+            std::fs::write(&manifest, &package.manifest_bytes).map_err(at("writing", &manifest))?;
             if let Some(sig) = &package.signature {
-                std::fs::write(staging.join("signature"), sig)?;
+                let file = staging.join("signature");
+                std::fs::write(&file, sig).map_err(at("writing", &file))?;
             }
             for (path, data) in &package.files {
                 let dest = staging.join(path);
                 if let Some(parent) = dest.parent() {
-                    std::fs::create_dir_all(parent)?;
+                    std::fs::create_dir_all(parent).map_err(at("making", parent))?;
                 }
-                std::fs::write(&dest, data)?;
+                std::fs::write(&dest, data).map_err(at("writing", &dest))?;
             }
             if target.exists() {
-                std::fs::remove_dir_all(&target)?;
+                std::fs::remove_dir_all(&target).map_err(at("replacing", &target))?;
             }
-            std::fs::rename(&staging, &target)?;
+            std::fs::rename(&staging, &target).map_err(at("moving into place", &target))?;
             Ok(())
         })();
         if let Err(e) = result {
@@ -918,4 +920,10 @@ fn read_package_file(path: &Path) -> Result<Vec<u8>> {
         )));
     }
     Ok(std::fs::read(path)?)
+}
+
+/// An I/O error that says which step and which file it was (PW-B-026: "No such file or
+/// directory" alone could not be traced).
+fn at<'a>(step: &'a str, path: &'a std::path::Path) -> impl Fn(std::io::Error) -> AddonError + 'a {
+    move |e| AddonError::Io(format!("{step} {}: {e}", path.display()))
 }
