@@ -673,7 +673,9 @@ impl NovoApp {
                 }
                 // The empty space under the list has its own menu: the
                 // filters and all messages at once.
-                let rest = ui.available_height().max(32.0);
+                // A fixed strip: filling the whole height left a list of one or none as tall as the
+                // panel and put "Waived (n)" far below it (walk RW-122).
+                let rest = 32.0;
                 let (_, space) = ui.allocate_exact_size(
                     egui::vec2(ui.available_width(), rest),
                     egui::Sense::click(),
@@ -871,23 +873,21 @@ impl NovoApp {
         let shown = header.show(ui, |ui| {
             for w in waived.iter() {
                 ui.label(&w.problem.message);
-                // One line: the record is cut to the width and in full on hover, so
-                // the row keeps its height and Restore stays in reach.
-                ui.horizontal(|ui| {
-                    let button = ui.small_button("Restore");
-                    self.anchor("issues.restore", button.rect, "Restore");
-                    if button.clicked() {
-                        restore = Some(w.waiver);
-                    }
-                    let detail = w.record.detail();
-                    let text = if detail.is_empty() {
-                        format!("Reason: {}", w.reason)
-                    } else {
-                        format!("Reason: {} ({detail})", w.reason)
-                    };
-                    ui.add(egui::Label::new(egui::RichText::new(&text).weak()).truncate())
-                        .on_hover_text(text);
-                });
+                let button = ui.small_button("Restore");
+                self.anchor("issues.restore", button.rect, "Restore");
+                if button.clicked() {
+                    restore = Some(w.waiver);
+                }
+                // The reason wraps under the button: cut to one line it read "Quote still o..."
+                // (walk RW-122); the whole record is also on hover.
+                let detail = w.record.detail();
+                let text = if detail.is_empty() {
+                    format!("Reason: {}", w.reason)
+                } else {
+                    format!("Reason: {} ({detail})", w.reason)
+                };
+                ui.add(egui::Label::new(egui::RichText::new(&text).weak()).wrap())
+                    .on_hover_text(text);
             }
         });
         self.learn_row(

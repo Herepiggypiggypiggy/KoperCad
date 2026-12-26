@@ -10,7 +10,7 @@ title_nl = "Storing: geef elke draad zijn klasse"
 summary = "You coloured the wires of a drive page by class, asked why a wire has its class, set a class by hand and undid it."
 summary_nl = "Je kleurde de draden van een aandrijfpagina naar klasse, vroeg waarom een draad zijn klasse heeft, zette een klasse met de hand en maakte dat ongedaan."
 track = "outputs"
-paths = [{ id = "draftsperson", order = 100 }, { id = "panel-builder", order = 230 }]
+paths = [{ id = "draftsperson", order = 100 }, { id = "panel-builder", order = 230 }, { id = "tin-210", order = 10 }]
 order = 15
 level = "intermediate"
 minutes = 8
@@ -117,14 +117,14 @@ point = { ui = "emc.nets.preview" }
 id = "set-class"
 title = "Set a class by hand"
 title_nl = "Zet een klasse met de hand"
-text = "The program reads classes from symbols, pin names and wire colours. When it guesses, or you know better, you decide. Click the wire that feeds the PLC **A1** from the supply **G1**, pin **L+**, and say it is control."
-text_nl = "Het programma leest klassen uit symbolen, pinnamen en draadkleuren. Als het raadt, of jij het beter weet, beslis jij. Klik op de draad die PLC **A1** voedt vanuit voeding **G1**, pen **L+**, en zeg dat het sturing is."
+text = "The program reads classes from symbols, pin names and wire colours. When it guesses, or you know better, you decide. Click the wire that feeds the PLC **A1** from the supply **G1**, pin **L+**, and say it is control. It may already read as control from the drawing; after your click the card says **set by you**."
+text_nl = "Het programma leest klassen uit symbolen, pinnamen en draadkleuren. Als het raadt, of jij het beter weet, beslis jij. Klik op de draad die PLC **A1** voedt vanuit voeding **G1**, pen **L+**, en zeg dat het sturing is. Misschien leest hij al als sturing uit de tekening; na je klik zegt de kaart **set by you**."
 how = [
-  "Click the short wire between the supply **G1** pin **L+** and the PLC **A1** pin **L+**.",
+  "Click wire **33**, the long one from the supply **G1** pin **L+** to the PLC **A1** pin **L+**, not the L- wire beside it.",
   "Under **Set the class** click {ui:emc.nets.set_control}.",
 ]
 how_nl = [
-  "Klik op de korte draad tussen voeding **G1** pen **L+** en PLC **A1** pen **L+**.",
+  "Klik op draad **33**, de lange van voeding **G1** pen **L+** naar PLC **A1** pen **L+**, niet de L--draad ernaast.",
   "Klik onder **Set the class** op {ui:emc.nets.set_control}.",
 ]
 point = { at = { device = "-G1", pin = "L+" } }

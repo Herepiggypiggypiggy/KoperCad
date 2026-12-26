@@ -897,16 +897,11 @@ fn instance_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model
         .collect();
     let mut area = inst.area;
     let info = format!(
-        "{}  {}\n{} x {} mm  {}",
+        "{}  {} x {} mm\n{}",
         inst.tag_prefix,
-        inst.snapshot.module_id,
         inst.snapshot.width_mm,
         inst.snapshot.depth_mm,
-        if inst.snapshot.stub {
-            "core stand-in (placeholder)".to_string()
-        } else {
-            format!("{} {}", inst.snapshot.kit_id, inst.snapshot.kit_version)
-        }
+        logic::source_of(inst)
     );
     ui.colored_label(p.text_secondary, info);
     if let Some(note) = logic::generator_note(inst) {

@@ -64,7 +64,7 @@ solve = [ { command = "cabinet.size-enclosure" } ]
 id = "list"
 title = "Open your enclosure list"
 title_nl = "Open je kastenlijst"
-text = "Click {ui:sizing.enclosures}. The list holds the boxes the program may choose from. It is yours, kept on your computer for every project."
+text = "Click the {ui:sizing.enclosures}. The list holds the boxes the program may choose from. It is yours, kept on your computer for every project."
 text_nl = "Klik op {ui:sizing.enclosures}. De lijst bevat de kasten waaruit het programma mag kiezen. Hij is van jou en blijft op je computer bewaard voor elk project."
 how = ["Click Enclosures... under the inputs of the panel."]
 how_nl = ["Klik op Enclosures... onder de invoeren van het paneel."]

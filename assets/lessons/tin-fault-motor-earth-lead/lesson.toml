@@ -1,0 +1,259 @@
+# TIN-211 motor fault: the protective conductor to the motor is open while the pump runs. Base: the Gate 1 motor starter.
+format = 1
+id = "tin-fault-motor-earth-lead"
+version = 1
+status = "ready"
+kind = "challenge"
+title = "Fault: the pump runs, but its earth is gone"
+title_nl = "Fout: de pomp loopt, maar zijn aarde is weg"
+explain = "The protective conductor to -M1:PE was open. The pump ran exactly as before, so nothing in the running plant gave it away: only a continuity measurement from the motor's PE to the PE terminal showed it. The lesson is that some faults have no symptom until the day they matter, so they are found by testing, not by waiting."
+explain_nl = "De beschermingsleiding naar -M1:PE was onderbroken. De pomp liep precies als daarvoor, dus niets aan de werkende installatie verraadde het: alleen een doorgangsmeting van de PE van de motor naar de PE-klem liet het zien. De les is dat sommige fouten geen symptoom geven tot de dag dat het ertoe doet, dus je vindt ze door te testen en niet door te wachten."
+summary = "The pump works and nobody complained. Test the protective conductor to the motor, find the break, repair it and prove it."
+summary_nl = "De pomp werkt en niemand klaagt. Test de beschermingsleiding naar de motor, zoek de onderbreking, herstel hem en bewijs het."
+track = "fault-finding"
+paths = [{ id = "tin-motor-faults", order = 66 }]
+order = 145
+level = "intermediate"
+minutes = 9
+topics = ["simulation", "live", "troubleshooting", "fault-finding", "motor", "measure", "earthing"]
+needs = ["live-view"]
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+This check needs no complaint: you test the protective conductor of the pump during a maintenance round.
+"""
+text_nl = """
+Voor deze controle is geen klacht nodig: je test de beschermingsleiding van de pomp tijdens een onderhoudsronde.
+"""
+how = [
+  "Press {key:sim.live}.",
+]
+how_nl = [
+  "Druk op {key:sim.live}.",
+]
+hints = [
+  "The live view is switched on from the Simulate menu or with its key.",
+]
+hints_nl = [
+  "De live-weergave zet je aan via het menu Simulate of met de sneltoets.",
+]
+expect = { live = true }
+solve = [{ command = "sim.live" }]
+
+[[step]]
+id = "report"
+title = "The maintenance round"
+title_nl = "De onderhoudsronde"
+text = """
+Your task: check that the metal housing of the pump motor is still connected to protective earth. Nobody has reported anything. Press Next to start.
+"""
+text_nl = """
+Je taak: controleer of het metalen huis van de pompmotor nog met de beschermingsaarde is verbonden. Niemand heeft iets gemeld. Druk op Volgende om te beginnen.
+"""
+plant = [{ defect = "conductor_open", at = "-M1:PE" }]
+
+[[step]]
+id = "start"
+title = "Start the pump"
+title_nl = "Start de pomp"
+text = """
+First look at what the pump does. Start it.
+"""
+text_nl = """
+Kijk eerst wat de pomp doet. Start hem.
+"""
+how = [
+  "On the page Control circuit, hold the mouse button on the round badge of the start button **-S1** for a moment and let go.",
+]
+how_nl = [
+  "Houd op de pagina Control circuit de muisknop even ingedrukt op de ronde knop van de startknop **-S1** en laat los.",
+]
+hints = [
+  "A push button reacts to a held press. A quick click only selects it.",
+]
+hints_nl = [
+  "Een drukknop reageert op een ingedrukt gehouden knop. Een snelle klik selecteert hem alleen.",
+]
+expect = { all = [{ coil_on = "-K1" }, { not = { pole_closed = "-S1" } }] }
+solve = [{ live_pole = { device = "-S1" } }]
+
+[[step]]
+id = "main"
+title = "Go to the main circuit"
+title_nl = "Ga naar het hoofdcircuit"
+text = """
+The motor and its earth conductor are on the Main circuit page. The Live potentials card says the pump runs.
+"""
+text_nl = """
+De motor en zijn aardleiding staan op de pagina Main circuit. De kaart Live potentials meldt dat de pomp loopt.
+"""
+how = [
+  "Press {key:view.command_palette}, type **Main circuit** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **Main circuit** en druk op Enter.",
+]
+hints = [
+  "The pages are listed in the command search by their names.",
+]
+hints_nl = [
+  "De pagina's staan op naam in de opdrachtzoeker.",
+]
+expect = { page = "Main circuit" }
+solve = [{ page = "Main circuit" }]
+
+[[step]]
+id = "why-runs"
+title = "Does running prove anything?"
+title_nl = "Bewijst lopen iets?"
+text = """
+The pump runs. Decide what that tells you about the protective conductor.
+"""
+text_nl = """
+De pomp loopt. Bepaal wat dat je vertelt over de beschermingsleiding.
+"""
+how = [
+  "Pick the option that is true.",
+]
+how_nl = [
+  "Kies de optie die klopt.",
+]
+expect = { predicted = true }
+pause = true
+solve = [{ choose = 2 }]
+[step.predict]
+options = [
+  "It is sound, because the motor could not run without it",
+  "It is sound, or else the fuses would have blown by now",
+  "Nothing: the motor runs on its phases without it",
+]
+options_nl = [
+  "Hij is goed, want zonder hem zou de motor niet kunnen lopen",
+  "Hij is goed, anders waren de zekeringen nu al doorgebrand",
+  "Niets: de motor loopt op zijn fasen ook zonder",
+]
+answer = 2
+why = "The protective conductor carries no current in normal running. It only matters when a live part touches the housing, so a break in it changes nothing you can see until then."
+why_nl = "Door de beschermingsleiding loopt bij normaal bedrijf geen stroom. Hij doet er pas toe als een spanningvoerend deel het huis raakt, dus een onderbreking verandert tot dan niets dat je kunt zien."
+
+[[step]]
+id = "continuity"
+title = "Measure continuity"
+title_nl = "Meet de doorgang"
+text = """
+Measure the resistance from the motor's **PE** to the PE terminal of the strip -X1. On a real installation you switch off and secure the supply first; the meter card says it reads with the supply isolated.
+"""
+text_nl = """
+Meet de weerstand van de **PE** van de motor naar de PE-klem van strook -X1. In een echte installatie schakel je eerst de voeding uit en borg je die; de meterkaart meldt dat hij meet met de voeding geïsoleerd.
+"""
+how = [
+  "In the Live potentials card press {ui:live.measure} and, in the Measure card, choose {ui:live.measure.resistance}.",
+  "Click pin **PE** of -M1, then pin **PE** of -X1. If a list opens at the bottom of the window, press its Close button.",
+]
+how_nl = [
+  "Druk in de kaart Live potentials op {ui:live.measure} en kies in de kaart Measure {ui:live.measure.resistance}.",
+  "Klik op pin **PE** van -M1 en dan op pin **PE** van -X1. Opent er onderaan het venster een lijst, druk dan op de knop Close.",
+]
+hints = [
+  "The motor's PE pin is to the right of U1, V1 and W1.",
+]
+hints_nl = [
+  "De PE-pen van de motor zit rechts van U1, V1 en W1.",
+]
+expect = { measured = { kind = "resistance", between = ["-M1:PE", "-X1:PE"], open = true } }
+solve = [{ measure = { kind = "resistance", between = ["-M1:PE", "-X1:PE"] } }]
+
+[[step]]
+id = "compare"
+title = "Is the cabinet side sound?"
+title_nl = "Is de kastkant goed?"
+text = """
+The meter shows **OL**: no connection. To bound the break, read the strip side too: from **PE** of -X1 to **PE** of -X0.
+"""
+text_nl = """
+De meter toont **OL**: geen verbinding. Om de onderbreking in te sluiten meet je ook de kant van de strook: van **PE** van -X1 naar **PE** van -X0.
+"""
+how = [
+  "Click pin **PE** of -X1, then pin **PE** of -X0. If a list opens at the bottom of the window, press its Close button.",
+]
+how_nl = [
+  "Klik op pin **PE** van -X1 en dan op pin **PE** van -X0. Opent er onderaan het venster een lijst, druk dan op de knop Close.",
+]
+hints = [
+  "-X0 is the strip at the top, -X1 the one above the motor cable.",
+]
+hints_nl = [
+  "-X0 is de strook bovenaan, -X1 die boven de motorkabel.",
+]
+expect = { measured = { kind = "resistance", between = ["-X1:PE", "-X0:PE"], open = false } }
+solve = [{ measure = { kind = "resistance", between = ["-X1:PE", "-X0:PE"] } }]
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the fault. It is hidden, so the Defects card shows no row for it: you repair it by naming the device it sits on.
+"""
+text_nl = """
+**Doel:** herstel de fout. Hij is verborgen, dus de kaart Defects toont er geen rij voor: je herstelt hem door het apparaat te noemen waarop hij zit.
+"""
+how = [
+  "Press {key:view.command_palette}, type **defects** and press Enter.",
+  "Click the field {ui:defects.guess}, type **-M1** and press {ui:defects.repair_device}. If you cannot see them, first press the card's float button at its top right.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **defects** en druk op Enter.",
+  "Klik op het veld {ui:defects.guess}, typ **-M1** en druk op {ui:defects.repair_device}. Zie je ze niet, druk dan eerst op de zweefknop rechtsboven op de kaart.",
+]
+hints = [
+  "A hidden fault has no row: type the tag of the device in the field Faulty device.",
+  "The break is at the motor end. Type -M1.",
+]
+hints_nl = [
+  "Een verborgen fout heeft geen rij: typ de tag van het apparaat in het veld Faulty device.",
+  "De onderbreking zit aan de motorkant. Typ -M1.",
+]
+expect = { not = { fault = "*" } }
+solve = [{ command = "sim.defects" }, { repair = "-M1" }]
+
+[[step]]
+id = "prove"
+title = "Prove the repair"
+title_nl = "Bewijs het herstel"
+text = """
+Measure the same two points again. A sound protective conductor reads almost no resistance.
+"""
+text_nl = """
+Meet dezelfde twee punten opnieuw. Een goede beschermingsleiding geeft bijna geen weerstand.
+"""
+how = [
+  "In the Live potentials card press {ui:live.measure} if the card is closed and choose {ui:live.measure.resistance}. Click pin **PE** of -M1, then pin **PE** of -X1. If a list opens at the bottom of the window, press its Close button.",
+]
+how_nl = [
+  "Druk in de kaart Live potentials op {ui:live.measure} als de kaart dicht is en kies {ui:live.measure.resistance}. Klik op pin **PE** van -M1 en dan op pin **PE** van -X1. Opent er onderaan het venster een lijst, druk dan op de knop Close.",
+]
+hints = [
+  "If the reading does not come, click the two pins once more.",
+]
+hints_nl = [
+  "Verschijnt er geen waarde, klik dan de twee pennen nog eens aan.",
+]
+expect = { measured = { kind = "resistance", between = ["-M1:PE", "-X1:PE"], open = false } }
+solve = [{ measure = { kind = "resistance", between = ["-M1:PE", "-X1:PE"] } }]
+
+[[step]]
+id = "report-back"
+title = "Write the test record"
+title_nl = "Schrijf het testrapport"
+text = """
+You can now find a broken protective conductor that gives no symptom. Record the reading before and after, the point of the break, the repair and the date of the next test.
+"""
+text_nl = """
+Je kunt nu een onderbroken beschermingsleiding vinden die geen symptoom geeft. Leg de meting voor en na vast, de plaats van de onderbreking, het herstel en de datum van de volgende test.
+"""
