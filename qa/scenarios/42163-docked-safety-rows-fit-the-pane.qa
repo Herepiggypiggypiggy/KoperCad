@@ -17,6 +17,12 @@ wait 20
 scroll 1100 560 -400 line
 wait 6
 shot rows-a
+expect "Stop function"
+expect "Contactor feedback"
+check_layout
 scroll 1100 560 -150 line
 wait 6
 shot rows-b
+expect "Test interval"
+expect "Mirror contacts"
+check_layout
