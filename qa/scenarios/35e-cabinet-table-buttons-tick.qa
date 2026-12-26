@@ -1,7 +1,6 @@
 @title The Table and Plate buttons tick the lesson step that waits for the table (PC2-51)
-# Written from walk 29300, then edited by hand: step 13 uses the mouse instead of Ctrl+T.
 @area Learn
-@auto_next
+# Written from walk 29300, then edited by hand: step 13 uses the mouse instead of Ctrl+T.
 key ctrl+k
 wait 4
 text "Lay out the mounting plate"
@@ -16,13 +15,14 @@ wait 6
 wait 12
 shot 01-open-cabinet-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 read-the-screen
 expect "What is where"
 shot 02-read-the-screen-card
 wait 12
 shot 02-read-the-screen-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 3 drag-first
@@ -58,7 +58,6 @@ shot 06-read-problem-card
 wait 12
 shot 06-read-problem-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 7 undo
@@ -69,6 +68,8 @@ wait 6
 wait 12
 shot 07-undo-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 take-off
 expect "Take -F1 off the plate"
 shot 08-take-off-card
@@ -93,7 +94,6 @@ shot 10-read-preview-card
 wait 12
 shot 10-read-preview-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 11 accept
@@ -111,7 +111,6 @@ shot 12-read-rule-card
 wait 12
 shot 12-read-rule-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 13 table
@@ -122,9 +121,18 @@ wait 12
 shot 13-table-open
 click_text "Plate" row=Table
 wait 24
+wait 12
 shot 13-table-after
 check_layout
 try click_text "Next"
 wait 12
+note step 14 done
 expect "That is the layout"
 shot 14-done-card
+wait 12
+shot 14-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout
