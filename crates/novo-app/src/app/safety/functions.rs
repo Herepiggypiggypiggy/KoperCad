@@ -694,7 +694,9 @@ pub(in crate::app) fn section(
             .id_salt(("safety_block", i, super::open_epoch()))
             .default_open(true)
             .show(ui, |ui| {
-                changed |= block_ui(ui, i, block, &devices, &mut state.anchors);
+                changed |= stable(ui, ("block", i), |ui| {
+                    block_ui(ui, i, block, &devices, &mut state.anchors)
+                });
                 // A circuit without a logic unit (a stop that breaks the contactors directly)
                 // has no logic block to rate, so a block can be taken away again.
                 if ui.button("Remove block").clicked() {
@@ -844,6 +846,18 @@ pub(super) fn choice(ui: &mut egui::Ui, label: &str, value: &mut String, options
     false
 }
 
+/// Runs `add` in a `Ui` whose ids depend only on `key`. An egui widget id counts the widgets
+/// added before it, so a line that appears above a field (the rating once a value completes it)
+/// moved the field's id, and the edit under way ended after the first digit (walk PC2-63).
+fn stable<R>(
+    ui: &mut egui::Ui,
+    key: impl std::hash::Hash + std::fmt::Debug,
+    add: impl FnOnce(&mut egui::Ui) -> R,
+) -> R {
+    let id = egui::Id::new(("safety_stable", key, super::open_epoch()));
+    ui.scope_builder(egui::UiBuilder::new().id(id), add).inner
+}
+
 type Anchors = Vec<(&'static str, egui::Rect, &'static str)>;
 
 /// The lesson anchors of a block's category segments (`B`, `1` to `4`), DCavg and CCF fields.
@@ -928,6 +942,11 @@ fn block_ui(
         );
         anchors.push((dc_id, dc.rect, "DCavg %"));
         changed |= dc.changed();
+        if matches!(block.category.as_str(), "B" | "1") {
+            // ISO 13849-1: categories B and 1 take no credit for diagnostics, so the number
+            // above is left out of the rating (it used to turn the PL into "below a").
+            crate::app::dialog_ui::hint(ui, "not used in category B and 1");
+        }
         ui.label("CCF score");
         let ccf = novo_theme::kit::integer_field(ui, &mut block.ccf, "", 0..=100);
         anchors.push((ccf_id, ccf.rect, "CCF score"));
@@ -956,91 +975,93 @@ fn parts_ui(
     let mut changed = false;
     let mut remove = None;
     for (i, p) in list.iter_mut().enumerate() {
-        ui.horizontal_wrapped(|ui| {
-            changed |= ui
-                .add(egui::TextEdit::singleline(&mut p.name).desired_width(110.0))
-                .changed();
-            let bound = p.device.clone().unwrap_or_default();
-            let mut names: Vec<&str> = vec!["no device"];
-            names.extend(devices.iter().map(String::as_str));
-            let mut at = devices
-                .iter()
-                .position(|d| *d == bound)
-                .map_or(0, |n| n + 1);
-            if !bound.is_empty() && at == 0 {
-                names.push(bound.as_str());
-                at = names.len() - 1;
-            }
-            if novo_theme::kit::dropdown_sized(
-                ui,
-                (id.0, id.1, i, "device"),
-                &mut at,
-                &names,
-                110.0,
-            )
-            .1
-            {
-                p.device = at.checked_sub(1).and_then(|n| devices.get(n)).cloned();
-                changed = true;
-            }
-            let mut basis = usize::from(p.basis == Basis::Mttfd);
-            if widgets::segmented(ui, &mut basis, &["B10d", "MTTFd"]) {
-                p.basis = if basis == 0 {
-                    Basis::B10d
-                } else {
-                    Basis::Mttfd
-                };
-                changed = true;
-            }
-            let mut own = p.value.is_some();
-            if ui.checkbox(&mut own, "own value").changed() {
-                p.value = own.then_some(0.0);
-                changed = true;
-            }
-            if let Some(v) = p.value.as_mut() {
-                let drag = ui.add_drag(
-                    egui::DragValue::new(v)
-                        .range(0.0..=1.0e9)
-                        .speed(1.0)
-                        .custom_formatter(|n, _| {
-                            if n > 0.0 {
-                                format!("{n}")
-                            } else {
-                                "enter a value".to_owned()
-                            }
-                        })
-                        .custom_parser(|t| t.trim().replace(',', ".").parse().ok()),
-                );
-                if i == 0
-                    && let Some((id, anchors)) = value_anchor.as_mut()
-                {
-                    anchors.push((*id, drag.rect, "Reliability value"));
+        stable(ui, (id.0, id.1, i), |ui| {
+            ui.horizontal_wrapped(|ui| {
+                changed |= ui
+                    .add(egui::TextEdit::singleline(&mut p.name).desired_width(110.0))
+                    .changed();
+                let bound = p.device.clone().unwrap_or_default();
+                let mut names: Vec<&str> = vec!["no device"];
+                names.extend(devices.iter().map(String::as_str));
+                let mut at = devices
+                    .iter()
+                    .position(|d| *d == bound)
+                    .map_or(0, |n| n + 1);
+                if !bound.is_empty() && at == 0 {
+                    names.push(bound.as_str());
+                    at = names.len() - 1;
                 }
-                changed |= drag.changed();
-            } else {
-                crate::app::dialog_ui::hint(ui, "from device");
-            }
-            let mut ms = p.response_ms.unwrap_or(0.0);
-            if ui
-                .add(
-                    novo_theme::kit::NumberField::new(&mut ms)
-                        .unit("ms")
-                        .range(0.0..=1.0e6)
-                        .decimals(4)
-                        .width(70.0),
+                if novo_theme::kit::dropdown_sized(
+                    ui,
+                    (id.0, id.1, i, "device"),
+                    &mut at,
+                    &names,
+                    110.0,
                 )
-                .on_hover_text("Response time in ms; 0 takes response_ms from the device")
-                .changed()
-            {
-                p.response_ms = (ms > 0.0).then_some(ms);
-                changed = true;
-            }
-            if p.response_ms.is_none() {
-                crate::app::dialog_ui::hint(ui, "response from device");
-            }
-            if ui.button("Remove").clicked() {
-                remove = Some(i);
-            }
+                .1
+                {
+                    p.device = at.checked_sub(1).and_then(|n| devices.get(n)).cloned();
+                    changed = true;
+                }
+                let mut basis = usize::from(p.basis == Basis::Mttfd);
+                if widgets::segmented(ui, &mut basis, &["B10d", "MTTFd"]) {
+                    p.basis = if basis == 0 {
+                        Basis::B10d
+                    } else {
+                        Basis::Mttfd
+                    };
+                    changed = true;
+                }
+                let mut own = p.value.is_some();
+                if ui.checkbox(&mut own, "own value").changed() {
+                    p.value = own.then_some(0.0);
+                    changed = true;
+                }
+                if let Some(v) = p.value.as_mut() {
+                    let drag = ui.add_drag(
+                        egui::DragValue::new(v)
+                            .range(0.0..=1.0e9)
+                            .speed(1.0)
+                            .custom_formatter(|n, _| {
+                                if n > 0.0 {
+                                    format!("{n}")
+                                } else {
+                                    "enter a value".to_owned()
+                                }
+                            })
+                            .custom_parser(|t| t.trim().replace(',', ".").parse().ok()),
+                    );
+                    if i == 0
+                        && let Some((id, anchors)) = value_anchor.as_mut()
+                    {
+                        anchors.push((*id, drag.rect, "Reliability value"));
+                    }
+                    changed |= drag.changed();
+                } else {
+                    crate::app::dialog_ui::hint(ui, "from device");
+                }
+                let mut ms = p.response_ms.unwrap_or(0.0);
+                if ui
+                    .add(
+                        novo_theme::kit::NumberField::new(&mut ms)
+                            .unit("ms")
+                            .range(0.0..=1.0e6)
+                            .decimals(4)
+                            .width(70.0),
+                    )
+                    .on_hover_text("Response time in ms; 0 takes response_ms from the device")
+                    .changed()
+                {
+                    p.response_ms = (ms > 0.0).then_some(ms);
+                    changed = true;
+                }
+                if p.response_ms.is_none() {
+                    crate::app::dialog_ui::hint(ui, "response from device");
+                }
+                if ui.button("Remove").clicked() {
+                    remove = Some(i);
+                }
+            })
         });
     }
     if let Some(i) = remove {
