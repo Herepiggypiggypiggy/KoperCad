@@ -364,7 +364,7 @@ emc	G-build	done
 emc	G-checks	done
 emc	G-wiring	done
 emc	G-parts	done
-emc	G-cabinet	partial
+emc	G-cabinet	done
 emc	G-heat	done
 emc	G-sim	done
 emc	G-plc	done
@@ -379,7 +379,7 @@ emc	4 Wiring	partial
 emc	5 Terminals and cables	done
 emc	6 PLC and I/O	done
 emc	7 Parts	done
-emc	8 Cabinet	partial
+emc	8 Cabinet	done
 emc	9 Heat and airflow	done
 emc	10 Simulation	done
 emc	11 Norms and checks	done

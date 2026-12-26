@@ -386,3 +386,17 @@ fn a_page_of_text_asks_for_no_first_symbol() {
         .unwrap();
     assert!(d.app.empty_page_hint().is_none());
 }
+
+#[test]
+fn a_rich_tip_says_more_only_when_the_command_name_does() {
+    let keymap = Keymap::workflow();
+    let undo = crate::app::tips::rich(&keymap, "Undo", "edit.undo");
+    let search = crate::app::tips::rich(&keymap, "Search or run", "view.command_palette");
+    let ctx = egui::Context::default();
+    novo_theme::apply(&ctx);
+    for tip in [undo, search] {
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| tip.contents(ui));
+        out.textures_delta.clear();
+        assert!(!out.shapes.is_empty());
+    }
+}

@@ -135,7 +135,7 @@ hints_nl = [
   "Volg de dode fase omhoog vanaf de motorklem tot de spanning terug is.",
   "De spanning staat op de ingangspen van de contactorpool en is weg op zijn uitgangspen: de contactor -K1.",
 ]
-expect = { predicted = true }
+expect = { predicted_right = true }
 pause = true
 solve = [ { choose = 2 } ]
 [step.predict]

@@ -131,7 +131,7 @@ hints_nl = [
 ]
 how = ["Pick the device from the list."]
 how_nl = ["Kies het apparaat uit de lijst."]
-expect = { predicted = true }
+expect = { predicted_right = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]

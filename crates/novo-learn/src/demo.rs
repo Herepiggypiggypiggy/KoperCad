@@ -612,7 +612,9 @@ fn derive(step: &Step) -> Vec<DemoOp> {
         && let Some(point) = &step.point
     {
         out.push(DemoOp::Move(MoveOp { to: point.clone() }));
-        if point.ui.is_some() {
+        // A step that asks for nothing is shown, not clicked: "Click where the pointer is"
+        // on a reading step sent people to open a menu for no reason (PC2-07).
+        if point.ui.is_some() && step.expect.is_some() {
             out.push(DemoOp::Click(ClickOp { click: true }));
         }
     }
@@ -736,11 +738,28 @@ id = "a"
 title = "A"
 text = "A"
 point = { ui = "dock.place" }
+expect = { clicked = "dock.place" }
 "#,
         );
         let demo = Demo::for_step(&l.steps[0]);
         assert!(matches!(demo.ops()[0], DemoOp::Move(_)));
         assert!(matches!(demo.ops()[1], DemoOp::Click(_)));
+    }
+
+    #[test]
+    fn a_reading_step_is_pointed_at_and_not_clicked() {
+        let l = lesson(
+            r#"
+[[step]]
+id = "a"
+title = "A"
+text = "A"
+point = { ui = "cmd.view.bench" }
+"#,
+        );
+        let demo = Demo::for_step(&l.steps[0]);
+        assert_eq!(demo.ops().len(), 1);
+        assert!(demo.captions().is_empty());
     }
 
     #[test]

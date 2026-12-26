@@ -384,7 +384,7 @@ fn the_duty_check_reads_the_answers_of_the_open_crane_project_and_keeps_its_repo
 }
 
 #[test]
-fn the_duty_check_asks_for_a_configured_crane_when_the_open_project_is_none() {
+fn the_duty_check_uses_the_typed_answers_when_the_open_project_keeps_none() {
     let (mut d, _dir) = drive_with_crane_kit();
     // A crane project made by the plain generator keeps no answers.
     d.app.run_generator(
@@ -398,11 +398,12 @@ fn the_duty_check_asks_for_a_configured_crane_when_the_open_project_is_none() {
     d.app
         .run_generator("generate.crane_duty_check", &none, "Duty check");
     d.frame();
-    assert!(d.app.wb.addons.sizing_report.is_none());
+    // The report is made from the typed answers (PW-B-090), says so, and is not kept in the project.
+    assert!(d.app.wb.addons.sizing_report.is_some());
     assert!(
         d.app.messages()[before..]
             .iter()
-            .any(|m| m.text.contains("not a configured crane"))
+            .any(|m| m.text.contains("answers typed in this window were used"))
     );
     assert!(info_text(&d, "crane.duty.report").is_none());
 }
@@ -698,6 +699,15 @@ fn the_lineup_check_reads_what_the_configurator_kept() {
             .properties
             .contains_key("mcc.check.report"),
         "the report is kept in the project"
+    );
+    // The front matter of the reports shows the lineup's 24 V control supply, not a dash.
+    assert_eq!(
+        doc.project()
+            .info()
+            .properties
+            .get("crane.control")
+            .map(|v| v.to_string()),
+        Some("24 V DC".to_owned())
     );
 }
 
@@ -1229,6 +1239,28 @@ fn the_load_spectrum_sheet_gives_the_mean_cube_and_names_no_class() {
         .expect("the report is up");
     assert!(report.contains("Mean-cube factor: 0.56"), "{report}");
     assert!(report.contains("Class: not judged"), "{report}");
+}
+
+#[test]
+fn a_load_spectrum_without_lifts_says_to_add_one() {
+    let (mut d, _dir) = drive_with_crane_kit();
+    let mut params = std::collections::BTreeMap::new();
+    params.insert("rated_kg".to_owned(), json!(1000));
+    params.insert("rows".to_owned(), json!([]));
+    let before = d.app.messages().len();
+    d.app
+        .run_generator("generate.crane_load_spectrum", &params, "Load spectrum");
+    d.frame();
+    assert!(
+        d.app.messages()[before..]
+            .iter()
+            .any(|m| m.text.contains("Add at least one lift"))
+    );
+    assert!(
+        !d.app.messages()[before..]
+            .iter()
+            .any(|m| m.text.contains("nameplate is not consistent"))
+    );
 }
 
 #[test]
