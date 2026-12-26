@@ -148,7 +148,7 @@ fn estimate_editor(ui: &mut egui::Ui, tag: &'static str, r: &mut Rating4) -> boo
 
 fn result_line(ui: &mut egui::Ui, r: &Rating4) {
     let e = r.estimate();
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.colored_label(
             level_color(e.level()),
             egui::RichText::new(e.level().label()).strong(),
@@ -265,7 +265,7 @@ fn editor(ui: &mut egui::Ui, win: &mut RiskWindow, funcs: &[SafetyFunction], act
     };
     let mut changed = false;
     let mut remove = false;
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.label(&h.id);
         changed |= ui
             .add(
@@ -297,7 +297,7 @@ fn editor(ui: &mut egui::Ui, win: &mut RiskWindow, funcs: &[SafetyFunction], act
         ("Source", &mut h.source, "what makes the hazard"),
         ("Harm", &mut h.harm, "what can happen to a person"),
     ] {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label(label);
             changed |= ui
                 .add(
@@ -316,7 +316,7 @@ fn editor(ui: &mut egui::Ui, win: &mut RiskWindow, funcs: &[SafetyFunction], act
     widgets::section_label(ui, "Measures");
     let mut drop = None;
     for (i, m) in h.measures.iter_mut().enumerate() {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             let mut at = MeasureKind::ALL
                 .iter()
                 .position(|k| *k == m.kind)
@@ -407,10 +407,15 @@ fn body(ui: &mut egui::Ui, win: &mut RiskWindow, funcs: &[SafetyFunction], act: 
          The estimate follows the common method of IEC 62061 Annex A in own words; confirm \
          it in a licensed edition.",
     );
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         let (before, after) = win.a.worst();
         let n = win.a.hazards.len();
         ui.label(format!("{n} {}", if n == 1 { "hazard" } else { "hazards" }));
+        // With no hazard yet there is no worst one to colour (PC2-160).
+        if n == 0 {
+            ui.label("(estimate)");
+            return;
+        }
         ui.label("worst before");
         ui.colored_label(level_color(before), before.label());
         ui.label("after");
@@ -426,7 +431,7 @@ fn body(ui: &mut egui::Ui, win: &mut RiskWindow, funcs: &[SafetyFunction], act: 
         );
         ui.label("(estimate)");
     });
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         if ui.button("Copy as text").clicked() {
             act.copy = true;
         }
@@ -455,7 +460,7 @@ fn body(ui: &mut egui::Ui, win: &mut RiskWindow, funcs: &[SafetyFunction], act: 
                     "service life, maintenance intervals",
                 ),
             ] {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label(label);
                     changed |= ui
                         .add(

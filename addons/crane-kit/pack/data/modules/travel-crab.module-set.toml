@@ -120,6 +120,23 @@ id = "trv-motor-nameplate"
 severity = "warning"
 text = "Motor symbol type equals the nameplate type, unknown nameplate values are empty and marked."
 
+[[module.test]]
+text = "Direction of travel matches the controller marking."
+
+[[module.test]]
+text = "End limit switches stop the motion before the buffers; travel back stays available."
+
+[[module.test]]
+text = "Brake stops the motion without a hard knock and holds against wind or slope."
+
+[[module.test]]
+text = "Both speeds run in both directions."
+variants = ["two_speed_separate", "two_speed_single"]
+
+[[module.test]]
+text = "Drive ramps and speeds are entered and the crane does not swing the load hard."
+variants = ["frequency_drive"]
+
 [[module.page]]
 id = "pwr_1speed"
 title = "Crab travel, power, one speed"

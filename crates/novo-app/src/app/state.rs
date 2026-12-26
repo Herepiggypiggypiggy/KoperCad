@@ -58,6 +58,8 @@ pub struct Message {
     pub more_files: u32,
     /// A button the toast offers, if any.
     pub action: Option<MessageAction>,
+    /// The toast stays until it is clicked away: it says where a package went.
+    pub stays: bool,
 }
 
 /// What a toast's button does.
@@ -70,8 +72,11 @@ pub enum MessageAction {
 impl Message {
     /// How long its toast stays up.
     pub(super) fn expiry(&self) -> Option<Duration> {
+        if self.stays {
+            return Some(TOAST_STAYS);
+        }
         Some(match (self.level, &self.file) {
-            (Level::Info, None) if self.action.is_none() => TOAST_INFO,
+            (Level::Info, None) if self.action.is_none() => reading_time(&self.text),
             (Level::Info, None) => TOAST_FILE,
             (Level::Info, Some(_)) => TOAST_FILE,
             (Level::Warning, _) => TOAST_WARNING,
@@ -80,13 +85,22 @@ impl Message {
     }
 }
 
-/// How long an info toast stays up.
+/// Long enough to read the text: [`TOAST_INFO`] for a short line, then about 70 ms a letter, up
+/// to [`TOAST_FILE`] (RW-104, RW-109).
+fn reading_time(text: &str) -> Duration {
+    let letters = u64::try_from(text.chars().count()).unwrap_or(u64::MAX);
+    Duration::from_millis(letters.saturating_mul(70)).clamp(TOAST_INFO, TOAST_FILE)
+}
+
+/// How long an info toast stays up at least.
 pub(super) const TOAST_INFO: Duration = Duration::from_secs(5);
 /// How long a result stays on the status bar while a lesson runs: the learner reads the card
 /// first, and a step may ask what the message said.
 pub(super) const LESSON_INFO: Duration = Duration::from_secs(30);
 /// How long the toast for a written file stays up.
 pub(super) const TOAST_FILE: Duration = Duration::from_secs(12);
+/// A toast that waits for a click (longer than any session).
+pub(super) const TOAST_STAYS: Duration = Duration::from_secs(60 * 60 * 24 * 365);
 /// How long a warning stays up; it is still in the log afterwards.
 pub(super) const TOAST_WARNING: Duration = Duration::from_secs(15);
 /// How long an error stays up unless clicked away.
@@ -269,4 +283,16 @@ pub(super) enum UpdateCheck {
     Idle,
     Checking(std::sync::mpsc::Receiver<crate::update_check::Outcome>),
     Done(crate::update_check::Outcome),
+}
+
+#[cfg(test)]
+mod reading_time_tests {
+    use super::*;
+
+    #[test]
+    fn a_longer_toast_stays_longer_and_both_ends_are_bounded() {
+        assert_eq!(reading_time("Saved"), TOAST_INFO);
+        assert_eq!(reading_time(&"a".repeat(120)), Duration::from_millis(8400));
+        assert_eq!(reading_time(&"a".repeat(900)), TOAST_FILE);
+    }
 }

@@ -482,7 +482,11 @@ impl Palette {
                 };
                 // A keyword hit of the workspace's own command counts as a
                 // label hit there: `layout` in the Cabinet is Place all.
-                if row.score >= KEYWORD_BELOW_LABELS && id.starts_with(prefix) {
+                // The plate drawing is the Cabinet's export (R2B33-3: "plate" there listed
+                // it below commands that only have the word as a keyword).
+                let its_own = id.starts_with(prefix)
+                    || (prefix == "cabinet." && id.starts_with("export.plate"));
+                if row.score >= KEYWORD_BELOW_LABELS && its_own {
                     row.score = (row.score + WORKSPACE_BONUS).max(WORKSPACE_FLOOR);
                 }
             }
@@ -525,6 +529,9 @@ impl Palette {
                         best_greyed = Some((raw, raw - DISABLED_PENALTY));
                     }
                 }
+                // Its whole name typed: it stays on top with its reason, so
+                // Enter never runs a different command ("Delete" must not
+                // delete the page because nothing is selected).
                 row.score -= DISABLED_PENALTY;
                 if let Some(best) = best_enabled {
                     row.score = row.score.min(best - 1);
@@ -566,8 +573,18 @@ impl Palette {
                 }
             }
         }
+        // A greyed command typed by its whole name leads even a verb match
+        // ("cut" is also the 3D section plane), unless one that can run
+        // carries the same name.
+        // The command's own name, not a row built from typed words.
+        let named = |r: &Row| {
+            matches!(&r.target, Target::Command(command) | Target::Run { command, .. }
+                if commands::get(command).is_some_and(|c| names(query, c.label)))
+        };
+        let ready_named = rows.iter().any(|r| r.disabled.is_none() && named(r));
+        let leads = |r: &Row| !ready_named && r.disabled.is_some() && named(r);
         // One row per target, keeping the best.
-        rows.sort_by_key(|r| std::cmp::Reverse(r.score));
+        rows.sort_by_key(|r| std::cmp::Reverse((leads(r), r.score)));
         let mut seen = Vec::new();
         rows.retain(|r| {
             if seen.contains(&r.target) {
@@ -1198,7 +1215,9 @@ fn macro_run_rows(query: &str, macros: &[MacroEntry], bonus: i32, rows: &mut Vec
             shortcut: None,
             disabled: None,
             // Above the plain macro and the command matches of the same words.
-            score: bonus + 400,
+            // On a tie the plain starters go before the circuit library's
+            // chapters, whose motor feeders leave the control to the user.
+            score: bonus + 400 + i32::from(!m.folder.starts_with("Circuits")),
         });
     }
 }
@@ -1631,5 +1650,29 @@ fn join_detail(a: &str, b: &str) -> String {
         (true, _) => b.to_owned(),
         (_, true) => a.to_owned(),
         _ => format!("{a}  {b}"),
+    }
+}
+
+#[cfg(test)]
+mod macro_run_order_tests {
+    use super::*;
+
+    #[test]
+    fn a_typed_run_offers_the_starter_before_the_circuit_librarys_feeder() {
+        let entry = |name: &str, folder: &str| MacroEntry {
+            name: name.into(),
+            folder: folder.into(),
+            detail: String::new(),
+            words: "motor dol contactor".into(),
+        };
+        let macros = [
+            entry("Motor feeder DOL", "Circuits/2 Protection"),
+            entry("Motor starter DOL", ""),
+        ];
+        let mut rows = Vec::new();
+        macro_run_rows("dol 4kW x3", &macros, 0, &mut rows);
+        rows.sort_by_key(|r| std::cmp::Reverse(r.score));
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[0].label, "Motor starter DOL ×3, 4kw");
     }
 }

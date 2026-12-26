@@ -37,13 +37,14 @@ wait 6
 wait 12
 shot 03-safety-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 safety-read
 expect "Find the safety limit"
 shot 04-safety-read-card
 wait 12
 shot 04-safety-read-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 5 emc
@@ -58,13 +59,14 @@ wait 6
 wait 12
 shot 05-emc-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 emc-read
 expect "Find what the EMC check does not check"
 shot 06-emc-read-card
 wait 12
 shot 06-emc-read-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 7 issue
@@ -82,7 +84,6 @@ shot 08-done-card
 wait 12
 shot 08-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

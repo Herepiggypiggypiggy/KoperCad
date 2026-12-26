@@ -356,6 +356,7 @@ impl NovoApp {
             self.export_every_plot_set(state);
         }
         if wants.workshop {
+            self.learn_command("export.workshop");
             self.export_workshop();
         }
     }
