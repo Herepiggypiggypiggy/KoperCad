@@ -9,7 +9,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-use novo_core::{AnyId, Endpoint, Netlist, PotentialId, Project, SymbolId, SymbolInstance};
+use novo_core::{AnyId, Endpoint, Net, Netlist, PotentialId, Project, SymbolId, SymbolInstance};
 
 use crate::{Gate, Live, PoleState, Solution, plc};
 
@@ -179,6 +179,26 @@ fn to_supply(
     None
 }
 
+/// The named nets at `output` or past the terminals and blocks behind it, away from `input`.
+fn named_after(
+    nets: &[Net],
+    joined: &[Vec<usize>],
+    output: usize,
+    input: usize,
+) -> Vec<usize> {
+    let mut seen = BTreeSet::from([input, output]);
+    let mut queue = VecDeque::from([output]);
+    let mut named = Vec::new();
+    while let Some(net) = queue.pop_front() {
+        if !nets[net].defined.is_empty() {
+            named.push(net);
+            continue;
+        }
+        queue.extend(joined[net].iter().copied().filter(|&n| seen.insert(n)));
+    }
+    named
+}
+
 /// Finds the outlets of a drawing and what each feeds.
 pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outlets {
     let nets = netlist.nets();
@@ -199,17 +219,40 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
             }
         }
     }
+    let upstream_steps = steps(project, netlist);
+    let mut joined: Vec<Vec<usize>> = vec![Vec::new(); nets.len()];
+    for &(symbol, group, a, b) in &upstream_steps {
+        if symbol.pass_through[group].len() > 2 && a != b {
+            joined[a].push(b);
+        }
+    }
+    for &(symbol, _, a, b) in &poles {
+        if !switches(&symbol.symbol.0) {
+            joined[a].push(b);
+            joined[b].push(a);
+        }
+    }
     let mut beside: Vec<Vec<usize>> = vec![Vec::new(); nets.len()];
     for &(_, _, a, b) in &poles {
         beside[a].push(b);
         beside[b].push(a);
     }
-    let upstream_steps = steps(project, netlist);
+    // A block that joins more pins than two is on the way to a supply too.
+    for &(symbol, group, a, b) in &upstream_steps {
+        if symbol.pass_through[group].len() > 2 && a != b {
+            beside[a].push(b);
+        }
+    }
     let mut outlets = Vec::new();
     // The nets in front of an outlet, by potential: supplies or outlets further up.
     let mut above: BTreeMap<PotentialId, BTreeSet<usize>> = BTreeMap::new();
     for &(symbol, group, input, output) in &poles {
-        if !switches(&symbol.symbol.0) || nets[output].defined.is_empty() {
+        if !switches(&symbol.symbol.0) {
+            continue;
+        }
+        // The name may stand on the pole's output or past the terminals and blocks after it.
+        let named = named_after(nets, &joined, output, input);
+        if named.is_empty() {
             continue;
         }
         // Walk back from the pole's input to whatever supplies it, not through the output.
@@ -233,23 +276,25 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
         if !supplied && unnamed.is_none() {
             continue;
         }
-        for &potential in &nets[output].defined {
-            above.entry(potential).or_default().extend(&behind);
-            outlets.push(Outlet {
-                potential,
-                net: output,
-                through: match &unnamed {
-                    Some((poles, inputs)) => Through::Unnamed {
-                        poles: poles.clone(),
-                        inputs: inputs.clone(),
+        for net in named {
+            for &potential in &nets[net].defined {
+                above.entry(potential).or_default().extend(&behind);
+                outlets.push(Outlet {
+                    potential,
+                    net,
+                    through: match &unnamed {
+                        Some((poles, inputs)) => Through::Unnamed {
+                            poles: poles.clone(),
+                            inputs: inputs.clone(),
+                        },
+                        None => Through::Pole {
+                            symbol: symbol.id,
+                            group,
+                            input,
+                        },
                     },
-                    None => Through::Pole {
-                        symbol: symbol.id,
-                        group,
-                        input,
-                    },
-                },
-            });
+                });
+            }
         }
     }
     for gate in gates {
