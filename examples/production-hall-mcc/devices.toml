@@ -405,262 +405,262 @@ article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PHM+CAB3-Q18"
-description = "Extraction fan 1 motor protection"
-catalog = ["Siemens", "3RV2011-1JA10"]
-
-[[device]]
-tag = "=PHM+CAB3-K18"
-description = "Extraction fan 1 contactor"
-catalog = ["Siemens", "3RT2016-1BB41"]
-
-[[device]]
-tag = "=PHM+FLD-M18"
-description = "Extraction fan 1"
-catalog = ["Generic", "GEN-MOT-4K0"]
-
-[[device]]
-tag = "=PHM+CAB3-S181"
-description = "Extraction fan 1 stop"
-catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
-
-[[device]]
-tag = "=PHM+CAB3-S182"
-description = "Extraction fan 1 start"
-catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
-
-[[device]]
-tag = "=PHM+CAB3-H18"
-description = "Extraction fan 1 running"
-catalog = ["Generic", "GEN-LAMP-22-G"]
-
-[[device]]
-tag = "=PHM+CAB3-Q19"
-description = "Extraction fan 2 motor protection"
-catalog = ["Siemens", "3RV2011-1JA10"]
-
-[[device]]
-tag = "=PHM+CAB3-K19"
-description = "Extraction fan 2 contactor"
-catalog = ["Siemens", "3RT2016-1BB41"]
-
-[[device]]
-tag = "=PHM+FLD-M19"
-description = "Extraction fan 2"
-catalog = ["Generic", "GEN-MOT-4K0"]
-
-[[device]]
-tag = "=PHM+CAB3-S191"
-description = "Extraction fan 2 stop"
-catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
-
-[[device]]
-tag = "=PHM+CAB3-S192"
-description = "Extraction fan 2 start"
-catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
-
-[[device]]
-tag = "=PHM+CAB3-H19"
-description = "Extraction fan 2 running"
-catalog = ["Generic", "GEN-LAMP-22-G"]
-
-[[device]]
-tag = "=PHM+CAB3-Q20"
-description = "Extraction fan 3 motor protection"
-catalog = ["Siemens", "3RV2011-1JA10"]
-
-[[device]]
-tag = "=PHM+CAB3-K20"
-description = "Extraction fan 3 contactor"
-catalog = ["Siemens", "3RT2016-1BB41"]
-
-[[device]]
-tag = "=PHM+FLD-M20"
-description = "Extraction fan 3"
-catalog = ["Generic", "GEN-MOT-4K0"]
-
-[[device]]
-tag = "=PHM+CAB3-S201"
-description = "Extraction fan 3 stop"
-catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
-
-[[device]]
-tag = "=PHM+CAB3-S202"
-description = "Extraction fan 3 start"
-catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
-
-[[device]]
-tag = "=PHM+CAB3-H20"
-description = "Extraction fan 3 running"
-catalog = ["Generic", "GEN-LAMP-22-G"]
-
-[[device]]
-tag = "=PHM+CAB3-Q21"
-description = "Extraction fan 4 motor protection"
-catalog = ["Siemens", "3RV2011-1JA10"]
-
-[[device]]
-tag = "=PHM+CAB3-K21"
-description = "Extraction fan 4 contactor"
-catalog = ["Siemens", "3RT2016-1BB41"]
-
-[[device]]
-tag = "=PHM+FLD-M21"
-description = "Extraction fan 4"
-catalog = ["Generic", "GEN-MOT-4K0"]
-
-[[device]]
-tag = "=PHM+CAB3-S211"
-description = "Extraction fan 4 stop"
-catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
-
-[[device]]
-tag = "=PHM+CAB3-S212"
-description = "Extraction fan 4 start"
-catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
-
-[[device]]
-tag = "=PHM+CAB3-H21"
-description = "Extraction fan 4 running"
-catalog = ["Generic", "GEN-LAMP-22-G"]
-
-[[device]]
-tag = "=PHM+CAB3-Q22"
 description = "Blower 1 motor protection"
 article = "MPCB-20-25A"
 
 [[device]]
-tag = "=PHM+CAB3-K22"
+tag = "=PHM+CAB3-K18"
 description = "Blower 1 contactor"
 article = "CONT-3P-25A-24VDC"
 
 [[device]]
-tag = "=PHM+CAB3-U22"
+tag = "=PHM+CAB3-U18"
 description = "Blower 1 frequency drive"
 catalog = ["Generic", "GEN-VFD-7K5"]
 
 [[device]]
-tag = "=PHM+FLD-M22"
+tag = "=PHM+FLD-M18"
 description = "Blower 1"
 catalog = ["Generic", "GEN-MOT-7K5"]
 
 [[device]]
-tag = "=PHM+CAB3-S221"
+tag = "=PHM+CAB3-S181"
 description = "Blower 1 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
 
 [[device]]
-tag = "=PHM+CAB3-S222"
+tag = "=PHM+CAB3-S182"
 description = "Blower 1 start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
 
 [[device]]
-tag = "=PHM+CAB3-H22"
+tag = "=PHM+CAB3-H18"
 description = "Blower 1 running"
 catalog = ["Generic", "GEN-LAMP-22-G"]
 
 [[device]]
-tag = "=PHM+CAB3-Q23"
+tag = "=PHM+CAB3-Q19"
 description = "Blower 2 motor protection"
 article = "MPCB-20-25A"
 
 [[device]]
-tag = "=PHM+CAB3-K23"
+tag = "=PHM+CAB3-K19"
 description = "Blower 2 contactor"
 article = "CONT-3P-25A-24VDC"
 
 [[device]]
-tag = "=PHM+CAB3-U23"
+tag = "=PHM+CAB3-U19"
 description = "Blower 2 frequency drive"
 catalog = ["Generic", "GEN-VFD-7K5"]
 
 [[device]]
-tag = "=PHM+FLD-M23"
+tag = "=PHM+FLD-M19"
 description = "Blower 2"
 catalog = ["Generic", "GEN-MOT-7K5"]
 
 [[device]]
-tag = "=PHM+CAB3-S231"
+tag = "=PHM+CAB3-S191"
 description = "Blower 2 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
 
 [[device]]
-tag = "=PHM+CAB3-S232"
+tag = "=PHM+CAB3-S192"
 description = "Blower 2 start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
 
 [[device]]
-tag = "=PHM+CAB3-H23"
+tag = "=PHM+CAB3-H19"
 description = "Blower 2 running"
 catalog = ["Generic", "GEN-LAMP-22-G"]
 
 [[device]]
-tag = "=PHM+CAB3-Q24"
+tag = "=PHM+CAB3-Q20"
 description = "Blower 3 motor protection"
 article = "MPCB-20-25A"
 
 [[device]]
-tag = "=PHM+CAB3-K24"
+tag = "=PHM+CAB3-K20"
 description = "Blower 3 contactor"
 article = "CONT-3P-25A-24VDC"
 
 [[device]]
-tag = "=PHM+CAB3-U24"
+tag = "=PHM+CAB3-U20"
 description = "Blower 3 frequency drive"
 catalog = ["Generic", "GEN-VFD-7K5"]
 
 [[device]]
-tag = "=PHM+FLD-M24"
+tag = "=PHM+FLD-M20"
 description = "Blower 3"
 catalog = ["Generic", "GEN-MOT-7K5"]
 
 [[device]]
-tag = "=PHM+CAB3-S241"
+tag = "=PHM+CAB3-S201"
 description = "Blower 3 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
 
 [[device]]
-tag = "=PHM+CAB3-S242"
+tag = "=PHM+CAB3-S202"
 description = "Blower 3 start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
 
 [[device]]
-tag = "=PHM+CAB3-H24"
+tag = "=PHM+CAB3-H20"
 description = "Blower 3 running"
 catalog = ["Generic", "GEN-LAMP-22-G"]
 
 [[device]]
-tag = "=PHM+CAB3-Q25"
+tag = "=PHM+CAB3-Q21"
 description = "Blower 4 motor protection"
 article = "MPCB-20-25A"
 
 [[device]]
-tag = "=PHM+CAB3-K25"
+tag = "=PHM+CAB3-K21"
 description = "Blower 4 contactor"
 article = "CONT-3P-25A-24VDC"
 
 [[device]]
-tag = "=PHM+CAB3-U25"
+tag = "=PHM+CAB3-U21"
 description = "Blower 4 frequency drive"
 catalog = ["Generic", "GEN-VFD-7K5"]
 
 [[device]]
-tag = "=PHM+FLD-M25"
+tag = "=PHM+FLD-M21"
 description = "Blower 4"
 catalog = ["Generic", "GEN-MOT-7K5"]
 
 [[device]]
-tag = "=PHM+CAB3-S251"
+tag = "=PHM+CAB3-S211"
 description = "Blower 4 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
 
 [[device]]
-tag = "=PHM+CAB3-S252"
+tag = "=PHM+CAB3-S212"
 description = "Blower 4 start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
 
 [[device]]
-tag = "=PHM+CAB3-H25"
+tag = "=PHM+CAB3-H21"
 description = "Blower 4 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PHM+CAB3-Q22"
+description = "Extraction fan 1 motor protection"
+catalog = ["Siemens", "3RV2011-1JA10"]
+
+[[device]]
+tag = "=PHM+CAB3-K22"
+description = "Extraction fan 1 contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PHM+FLD-M22"
+description = "Extraction fan 1"
+catalog = ["Generic", "GEN-MOT-4K0"]
+
+[[device]]
+tag = "=PHM+CAB3-S221"
+description = "Extraction fan 1 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PHM+CAB3-S222"
+description = "Extraction fan 1 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PHM+CAB3-H22"
+description = "Extraction fan 1 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PHM+CAB3-Q23"
+description = "Extraction fan 2 motor protection"
+catalog = ["Siemens", "3RV2011-1JA10"]
+
+[[device]]
+tag = "=PHM+CAB3-K23"
+description = "Extraction fan 2 contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PHM+FLD-M23"
+description = "Extraction fan 2"
+catalog = ["Generic", "GEN-MOT-4K0"]
+
+[[device]]
+tag = "=PHM+CAB3-S231"
+description = "Extraction fan 2 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PHM+CAB3-S232"
+description = "Extraction fan 2 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PHM+CAB3-H23"
+description = "Extraction fan 2 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PHM+CAB3-Q24"
+description = "Extraction fan 3 motor protection"
+catalog = ["Siemens", "3RV2011-1JA10"]
+
+[[device]]
+tag = "=PHM+CAB3-K24"
+description = "Extraction fan 3 contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PHM+FLD-M24"
+description = "Extraction fan 3"
+catalog = ["Generic", "GEN-MOT-4K0"]
+
+[[device]]
+tag = "=PHM+CAB3-S241"
+description = "Extraction fan 3 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PHM+CAB3-S242"
+description = "Extraction fan 3 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PHM+CAB3-H24"
+description = "Extraction fan 3 running"
+catalog = ["Generic", "GEN-LAMP-22-G"]
+
+[[device]]
+tag = "=PHM+CAB3-Q25"
+description = "Extraction fan 4 motor protection"
+catalog = ["Siemens", "3RV2011-1JA10"]
+
+[[device]]
+tag = "=PHM+CAB3-K25"
+description = "Extraction fan 4 contactor"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PHM+FLD-M25"
+description = "Extraction fan 4"
+catalog = ["Generic", "GEN-MOT-4K0"]
+
+[[device]]
+tag = "=PHM+CAB3-S251"
+description = "Extraction fan 4 stop"
+catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+
+[[device]]
+tag = "=PHM+CAB3-S252"
+description = "Extraction fan 4 start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[[device]]
+tag = "=PHM+CAB3-H25"
+description = "Extraction fan 4 running"
 catalog = ["Generic", "GEN-LAMP-22-G"]
 
 [[device]]
@@ -1002,35 +1002,35 @@ catalog = ["Lapp", "1119304"]
 
 [[cable_part]]
 tag = "=PHM-W18"
-catalog = ["Lapp", "1119304"]
+article = "CABLE-4G6-SCREENED"
 
 [[cable_part]]
 tag = "=PHM-W19"
-catalog = ["Lapp", "1119304"]
+article = "CABLE-4G6-SCREENED"
 
 [[cable_part]]
 tag = "=PHM-W20"
-catalog = ["Lapp", "1119304"]
+article = "CABLE-4G6-SCREENED"
 
 [[cable_part]]
 tag = "=PHM-W21"
-catalog = ["Lapp", "1119304"]
+article = "CABLE-4G6-SCREENED"
 
 [[cable_part]]
 tag = "=PHM-W22"
-article = "CABLE-4G6-SCREENED"
+catalog = ["Lapp", "1119304"]
 
 [[cable_part]]
 tag = "=PHM-W23"
-article = "CABLE-4G6-SCREENED"
+catalog = ["Lapp", "1119304"]
 
 [[cable_part]]
 tag = "=PHM-W24"
-article = "CABLE-4G6-SCREENED"
+catalog = ["Lapp", "1119304"]
 
 [[cable_part]]
 tag = "=PHM-W25"
-article = "CABLE-4G6-SCREENED"
+catalog = ["Lapp", "1119304"]
 
 [[cable_part]]
 tag = "=PHM-W26"

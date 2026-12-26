@@ -345,7 +345,7 @@ lengths are planning values to replace with your own. Illustration only, not a v
             feeders_section(
                 "+CAB3",
                 "Fans and blowers",
-                vec![group(4, "Extraction fan", dol_4(), 40.0), group(4, "Blower", drive_75(), 45.0)],
+                vec![group(4, "Blower", drive_75(), 45.0), group(4, "Extraction fan", dol_4(), 40.0)],
             ),
             feeders_section("+CAB4", "Process pumps", vec![group(6, "Process pump", drive_22(), 35.0)]),
         ],

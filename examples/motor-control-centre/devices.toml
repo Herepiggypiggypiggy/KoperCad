@@ -262,11 +262,17 @@ tag = "=MCC+CAB-S11"
 description = "Feed pump stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
 
+[device.text_props]
+mounting_site = "door"
+
 
 [[device]]
 tag = "=MCC+CAB-S12"
 description = "Feed pump start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[device.text_props]
+mounting_site = "door"
 
 
 [[device]]
@@ -280,11 +286,17 @@ tag = "=MCC+CAB-S21"
 description = "Cooling fan stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
 
+[device.text_props]
+mounting_site = "door"
+
 
 [[device]]
 tag = "=MCC+CAB-S22"
 description = "Cooling fan start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[device.text_props]
+mounting_site = "door"
 
 
 [[device]]
@@ -298,11 +310,17 @@ tag = "=MCC+CAB-S31"
 description = "Compressor stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
 
+[device.text_props]
+mounting_site = "door"
+
 
 [[device]]
 tag = "=MCC+CAB-S32"
 description = "Compressor start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[device.text_props]
+mounting_site = "door"
 
 
 [[device]]
@@ -316,11 +334,17 @@ tag = "=MCC+CAB-S41"
 description = "Compressor 2 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
 
+[device.text_props]
+mounting_site = "door"
+
 
 [[device]]
 tag = "=MCC+CAB-S42"
 description = "Compressor 2 start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+
+[device.text_props]
+mounting_site = "door"
 
 
 [[device]]

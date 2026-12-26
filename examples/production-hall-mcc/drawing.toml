@@ -1799,79 +1799,104 @@ tag = "=PHM+CAB3-K18"
 at = [40.0, 84.0]
 
 [[element]]
-kind = "feed"
+kind = "symbol"
 page = "8"
-id = "f237"
-potential = "PE"
-at = [64.0, 24.0]
-pe = true
+id = "s237"
+symbol = "iec/drives/frequency_converter"
+tag = "=PHM+CAB3-U18"
+at = [40.0, 120.0]
 
 [[element]]
-kind = "terminal"
+kind = "feed"
 page = "8"
-id = "t238"
-strip = "=PHM+CAB3-X1"
-name = "18U"
-at = [40.0, 124.0]
+id = "f238"
+potential = "PE"
+at = [64.0, 100.0]
+pe = true
 
 [[element]]
 kind = "terminal"
 page = "8"
 id = "t239"
 strip = "=PHM+CAB3-X1"
-name = "18V"
-at = [48.0, 124.0]
+name = "18U"
+at = [40.0, 168.0]
 
 [[element]]
 kind = "terminal"
 page = "8"
 id = "t240"
 strip = "=PHM+CAB3-X1"
-name = "18W"
-at = [56.0, 124.0]
+name = "18V"
+at = [48.0, 168.0]
 
 [[element]]
 kind = "terminal"
 page = "8"
 id = "t241"
+strip = "=PHM+CAB3-X1"
+name = "18W"
+at = [56.0, 168.0]
+
+[[element]]
+kind = "terminal"
+page = "8"
+id = "t242"
 symbol = "terminal_pe"
 strip = "=PHM+CAB3-X1"
 name = "18PE"
-at = [64.0, 124.0]
+at = [64.0, 168.0]
 
 [[element]]
-kind = "symbol"
+kind = "terminal"
 page = "8"
-id = "s242"
-symbol = "iec/motors/motor_3ph"
-tag = "=PHM+FLD-M18"
-at = [40.0, 160.0]
+id = "t243"
+symbol = "terminal_pe"
+strip = "=PHM+CAB3-X1"
+name = "18SH"
+at = [72.0, 168.0]
 
 [[element]]
 kind = "feed"
 page = "8"
-id = "f243"
+id = "f244"
+potential = "PE"
+at = [72.0, 148.0]
+pe = true
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s245"
+symbol = "iec/motors/motor_3ph"
+tag = "=PHM+FLD-M18"
+at = [40.0, 224.0]
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "f246"
 potential = "L1"
 at = [150.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "8"
-id = "f244"
+id = "f247"
 potential = "L2"
 at = [158.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "8"
-id = "f245"
+id = "f248"
 potential = "L3"
 at = [166.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "8"
-id = "s246"
+id = "s249"
 symbol = "iec/protection/motor_protection_breaker"
 tag = "=PHM+CAB3-Q19"
 at = [150.0, 48.0]
@@ -1879,85 +1904,110 @@ at = [150.0, 48.0]
 [[element]]
 kind = "symbol"
 page = "8"
-id = "s247"
+id = "s250"
 symbol = "iec/contactors/main_3p"
 tag = "=PHM+CAB3-K19"
 at = [150.0, 84.0]
 
 [[element]]
+kind = "symbol"
+page = "8"
+id = "s251"
+symbol = "iec/drives/frequency_converter"
+tag = "=PHM+CAB3-U19"
+at = [150.0, 120.0]
+
+[[element]]
 kind = "feed"
 page = "8"
-id = "f248"
+id = "f252"
 potential = "PE"
-at = [174.0, 24.0]
+at = [174.0, 100.0]
 pe = true
 
 [[element]]
 kind = "terminal"
 page = "8"
-id = "t249"
+id = "t253"
 strip = "=PHM+CAB3-X1"
 name = "19U"
-at = [150.0, 124.0]
+at = [150.0, 168.0]
 
 [[element]]
 kind = "terminal"
 page = "8"
-id = "t250"
+id = "t254"
 strip = "=PHM+CAB3-X1"
 name = "19V"
-at = [158.0, 124.0]
+at = [158.0, 168.0]
 
 [[element]]
 kind = "terminal"
 page = "8"
-id = "t251"
+id = "t255"
 strip = "=PHM+CAB3-X1"
 name = "19W"
-at = [166.0, 124.0]
+at = [166.0, 168.0]
 
 [[element]]
 kind = "terminal"
 page = "8"
-id = "t252"
+id = "t256"
 symbol = "terminal_pe"
 strip = "=PHM+CAB3-X1"
 name = "19PE"
-at = [174.0, 124.0]
+at = [174.0, 168.0]
 
 [[element]]
-kind = "symbol"
+kind = "terminal"
 page = "8"
-id = "s253"
-symbol = "iec/motors/motor_3ph"
-tag = "=PHM+FLD-M19"
-at = [150.0, 160.0]
+id = "t257"
+symbol = "terminal_pe"
+strip = "=PHM+CAB3-X1"
+name = "19SH"
+at = [182.0, 168.0]
 
 [[element]]
 kind = "feed"
 page = "8"
-id = "f254"
+id = "f258"
+potential = "PE"
+at = [182.0, 148.0]
+pe = true
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s259"
+symbol = "iec/motors/motor_3ph"
+tag = "=PHM+FLD-M19"
+at = [150.0, 224.0]
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "f260"
 potential = "L1"
 at = [260.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "8"
-id = "f255"
+id = "f261"
 potential = "L2"
 at = [268.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "8"
-id = "f256"
+id = "f262"
 potential = "L3"
 at = [276.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "8"
-id = "s257"
+id = "s263"
 symbol = "iec/protection/motor_protection_breaker"
 tag = "=PHM+CAB3-Q20"
 at = [260.0, 48.0]
@@ -1965,85 +2015,110 @@ at = [260.0, 48.0]
 [[element]]
 kind = "symbol"
 page = "8"
-id = "s258"
+id = "s264"
 symbol = "iec/contactors/main_3p"
 tag = "=PHM+CAB3-K20"
 at = [260.0, 84.0]
 
 [[element]]
+kind = "symbol"
+page = "8"
+id = "s265"
+symbol = "iec/drives/frequency_converter"
+tag = "=PHM+CAB3-U20"
+at = [260.0, 120.0]
+
+[[element]]
 kind = "feed"
 page = "8"
-id = "f259"
+id = "f266"
 potential = "PE"
-at = [284.0, 24.0]
+at = [284.0, 100.0]
 pe = true
 
 [[element]]
 kind = "terminal"
 page = "8"
-id = "t260"
+id = "t267"
 strip = "=PHM+CAB3-X1"
 name = "20U"
-at = [260.0, 124.0]
+at = [260.0, 168.0]
 
 [[element]]
 kind = "terminal"
 page = "8"
-id = "t261"
+id = "t268"
 strip = "=PHM+CAB3-X1"
 name = "20V"
-at = [268.0, 124.0]
+at = [268.0, 168.0]
 
 [[element]]
 kind = "terminal"
 page = "8"
-id = "t262"
+id = "t269"
 strip = "=PHM+CAB3-X1"
 name = "20W"
-at = [276.0, 124.0]
+at = [276.0, 168.0]
 
 [[element]]
 kind = "terminal"
 page = "8"
-id = "t263"
+id = "t270"
 symbol = "terminal_pe"
 strip = "=PHM+CAB3-X1"
 name = "20PE"
-at = [284.0, 124.0]
+at = [284.0, 168.0]
+
+[[element]]
+kind = "terminal"
+page = "8"
+id = "t271"
+symbol = "terminal_pe"
+strip = "=PHM+CAB3-X1"
+name = "20SH"
+at = [292.0, 168.0]
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "f272"
+potential = "PE"
+at = [292.0, 148.0]
+pe = true
 
 [[element]]
 kind = "symbol"
 page = "8"
-id = "s264"
+id = "s273"
 symbol = "iec/motors/motor_3ph"
 tag = "=PHM+FLD-M20"
-at = [260.0, 160.0]
+at = [260.0, 224.0]
 
 [[element]]
 kind = "feed"
 page = "9"
-id = "f265"
+id = "f274"
 potential = "L1"
 at = [40.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "9"
-id = "f266"
+id = "f275"
 potential = "L2"
 at = [48.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "9"
-id = "f267"
+id = "f276"
 potential = "L3"
 at = [56.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "9"
-id = "s268"
+id = "s277"
 symbol = "iec/protection/motor_protection_breaker"
 tag = "=PHM+CAB3-Q21"
 at = [40.0, 48.0]
@@ -2051,85 +2126,110 @@ at = [40.0, 48.0]
 [[element]]
 kind = "symbol"
 page = "9"
-id = "s269"
+id = "s278"
 symbol = "iec/contactors/main_3p"
 tag = "=PHM+CAB3-K21"
 at = [40.0, 84.0]
 
 [[element]]
+kind = "symbol"
+page = "9"
+id = "s279"
+symbol = "iec/drives/frequency_converter"
+tag = "=PHM+CAB3-U21"
+at = [40.0, 120.0]
+
+[[element]]
 kind = "feed"
 page = "9"
-id = "f270"
+id = "f280"
 potential = "PE"
-at = [64.0, 24.0]
+at = [64.0, 100.0]
 pe = true
 
 [[element]]
 kind = "terminal"
 page = "9"
-id = "t271"
+id = "t281"
 strip = "=PHM+CAB3-X1"
 name = "21U"
-at = [40.0, 124.0]
+at = [40.0, 168.0]
 
 [[element]]
 kind = "terminal"
 page = "9"
-id = "t272"
+id = "t282"
 strip = "=PHM+CAB3-X1"
 name = "21V"
-at = [48.0, 124.0]
+at = [48.0, 168.0]
 
 [[element]]
 kind = "terminal"
 page = "9"
-id = "t273"
+id = "t283"
 strip = "=PHM+CAB3-X1"
 name = "21W"
-at = [56.0, 124.0]
+at = [56.0, 168.0]
 
 [[element]]
 kind = "terminal"
 page = "9"
-id = "t274"
+id = "t284"
 symbol = "terminal_pe"
 strip = "=PHM+CAB3-X1"
 name = "21PE"
-at = [64.0, 124.0]
+at = [64.0, 168.0]
 
 [[element]]
-kind = "symbol"
+kind = "terminal"
 page = "9"
-id = "s275"
-symbol = "iec/motors/motor_3ph"
-tag = "=PHM+FLD-M21"
-at = [40.0, 160.0]
+id = "t285"
+symbol = "terminal_pe"
+strip = "=PHM+CAB3-X1"
+name = "21SH"
+at = [72.0, 168.0]
 
 [[element]]
 kind = "feed"
 page = "9"
-id = "f276"
+id = "f286"
+potential = "PE"
+at = [72.0, 148.0]
+pe = true
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "s287"
+symbol = "iec/motors/motor_3ph"
+tag = "=PHM+FLD-M21"
+at = [40.0, 224.0]
+
+[[element]]
+kind = "feed"
+page = "9"
+id = "f288"
 potential = "L1"
 at = [150.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "9"
-id = "f277"
+id = "f289"
 potential = "L2"
 at = [158.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "9"
-id = "f278"
+id = "f290"
 potential = "L3"
 at = [166.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "9"
-id = "s279"
+id = "s291"
 symbol = "iec/protection/motor_protection_breaker"
 tag = "=PHM+CAB3-Q22"
 at = [150.0, 48.0]
@@ -2137,110 +2237,85 @@ at = [150.0, 48.0]
 [[element]]
 kind = "symbol"
 page = "9"
-id = "s280"
+id = "s292"
 symbol = "iec/contactors/main_3p"
 tag = "=PHM+CAB3-K22"
 at = [150.0, 84.0]
 
 [[element]]
-kind = "symbol"
-page = "9"
-id = "s281"
-symbol = "iec/drives/frequency_converter"
-tag = "=PHM+CAB3-U22"
-at = [150.0, 120.0]
-
-[[element]]
 kind = "feed"
 page = "9"
-id = "f282"
+id = "f293"
 potential = "PE"
-at = [174.0, 100.0]
+at = [174.0, 24.0]
 pe = true
 
 [[element]]
 kind = "terminal"
 page = "9"
-id = "t283"
+id = "t294"
 strip = "=PHM+CAB3-X1"
 name = "22U"
-at = [150.0, 168.0]
+at = [150.0, 124.0]
 
 [[element]]
 kind = "terminal"
 page = "9"
-id = "t284"
+id = "t295"
 strip = "=PHM+CAB3-X1"
 name = "22V"
-at = [158.0, 168.0]
+at = [158.0, 124.0]
 
 [[element]]
 kind = "terminal"
 page = "9"
-id = "t285"
+id = "t296"
 strip = "=PHM+CAB3-X1"
 name = "22W"
-at = [166.0, 168.0]
+at = [166.0, 124.0]
 
 [[element]]
 kind = "terminal"
 page = "9"
-id = "t286"
+id = "t297"
 symbol = "terminal_pe"
 strip = "=PHM+CAB3-X1"
 name = "22PE"
-at = [174.0, 168.0]
-
-[[element]]
-kind = "terminal"
-page = "9"
-id = "t287"
-symbol = "terminal_pe"
-strip = "=PHM+CAB3-X1"
-name = "22SH"
-at = [182.0, 168.0]
-
-[[element]]
-kind = "feed"
-page = "9"
-id = "f288"
-potential = "PE"
-at = [182.0, 148.0]
-pe = true
+at = [174.0, 124.0]
 
 [[element]]
 kind = "symbol"
 page = "9"
-id = "s289"
+id = "s298"
 symbol = "iec/motors/motor_3ph"
 tag = "=PHM+FLD-M22"
-at = [150.0, 224.0]
+at = [150.0, 160.0]
 
 [[element]]
 kind = "feed"
 page = "9"
-id = "f290"
+id = "f299"
 potential = "L1"
 at = [260.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "9"
-id = "f291"
+id = "f300"
 potential = "L2"
 at = [268.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "9"
-id = "f292"
+id = "f301"
 potential = "L3"
 at = [276.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "9"
-id = "s293"
+id = "s302"
 symbol = "iec/protection/motor_protection_breaker"
 tag = "=PHM+CAB3-Q23"
 at = [260.0, 48.0]
@@ -2248,110 +2323,85 @@ at = [260.0, 48.0]
 [[element]]
 kind = "symbol"
 page = "9"
-id = "s294"
+id = "s303"
 symbol = "iec/contactors/main_3p"
 tag = "=PHM+CAB3-K23"
 at = [260.0, 84.0]
 
 [[element]]
-kind = "symbol"
-page = "9"
-id = "s295"
-symbol = "iec/drives/frequency_converter"
-tag = "=PHM+CAB3-U23"
-at = [260.0, 120.0]
-
-[[element]]
 kind = "feed"
 page = "9"
-id = "f296"
+id = "f304"
 potential = "PE"
-at = [284.0, 100.0]
+at = [284.0, 24.0]
 pe = true
 
 [[element]]
 kind = "terminal"
 page = "9"
-id = "t297"
+id = "t305"
 strip = "=PHM+CAB3-X1"
 name = "23U"
-at = [260.0, 168.0]
+at = [260.0, 124.0]
 
 [[element]]
 kind = "terminal"
 page = "9"
-id = "t298"
+id = "t306"
 strip = "=PHM+CAB3-X1"
 name = "23V"
-at = [268.0, 168.0]
+at = [268.0, 124.0]
 
 [[element]]
 kind = "terminal"
 page = "9"
-id = "t299"
+id = "t307"
 strip = "=PHM+CAB3-X1"
 name = "23W"
-at = [276.0, 168.0]
+at = [276.0, 124.0]
 
 [[element]]
 kind = "terminal"
 page = "9"
-id = "t300"
+id = "t308"
 symbol = "terminal_pe"
 strip = "=PHM+CAB3-X1"
 name = "23PE"
-at = [284.0, 168.0]
-
-[[element]]
-kind = "terminal"
-page = "9"
-id = "t301"
-symbol = "terminal_pe"
-strip = "=PHM+CAB3-X1"
-name = "23SH"
-at = [292.0, 168.0]
-
-[[element]]
-kind = "feed"
-page = "9"
-id = "f302"
-potential = "PE"
-at = [292.0, 148.0]
-pe = true
+at = [284.0, 124.0]
 
 [[element]]
 kind = "symbol"
 page = "9"
-id = "s303"
+id = "s309"
 symbol = "iec/motors/motor_3ph"
 tag = "=PHM+FLD-M23"
-at = [260.0, 224.0]
+at = [260.0, 160.0]
 
 [[element]]
 kind = "feed"
 page = "10"
-id = "f304"
+id = "f310"
 potential = "L1"
 at = [40.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "10"
-id = "f305"
+id = "f311"
 potential = "L2"
 at = [48.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "10"
-id = "f306"
+id = "f312"
 potential = "L3"
 at = [56.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "10"
-id = "s307"
+id = "s313"
 symbol = "iec/protection/motor_protection_breaker"
 tag = "=PHM+CAB3-Q24"
 at = [40.0, 48.0]
@@ -2359,110 +2409,85 @@ at = [40.0, 48.0]
 [[element]]
 kind = "symbol"
 page = "10"
-id = "s308"
+id = "s314"
 symbol = "iec/contactors/main_3p"
 tag = "=PHM+CAB3-K24"
 at = [40.0, 84.0]
 
 [[element]]
-kind = "symbol"
-page = "10"
-id = "s309"
-symbol = "iec/drives/frequency_converter"
-tag = "=PHM+CAB3-U24"
-at = [40.0, 120.0]
-
-[[element]]
 kind = "feed"
 page = "10"
-id = "f310"
+id = "f315"
 potential = "PE"
-at = [64.0, 100.0]
+at = [64.0, 24.0]
 pe = true
 
 [[element]]
 kind = "terminal"
 page = "10"
-id = "t311"
+id = "t316"
 strip = "=PHM+CAB3-X1"
 name = "24U"
-at = [40.0, 168.0]
+at = [40.0, 124.0]
 
 [[element]]
 kind = "terminal"
 page = "10"
-id = "t312"
+id = "t317"
 strip = "=PHM+CAB3-X1"
 name = "24V"
-at = [48.0, 168.0]
+at = [48.0, 124.0]
 
 [[element]]
 kind = "terminal"
 page = "10"
-id = "t313"
+id = "t318"
 strip = "=PHM+CAB3-X1"
 name = "24W"
-at = [56.0, 168.0]
+at = [56.0, 124.0]
 
 [[element]]
 kind = "terminal"
 page = "10"
-id = "t314"
+id = "t319"
 symbol = "terminal_pe"
 strip = "=PHM+CAB3-X1"
 name = "24PE"
-at = [64.0, 168.0]
-
-[[element]]
-kind = "terminal"
-page = "10"
-id = "t315"
-symbol = "terminal_pe"
-strip = "=PHM+CAB3-X1"
-name = "24SH"
-at = [72.0, 168.0]
-
-[[element]]
-kind = "feed"
-page = "10"
-id = "f316"
-potential = "PE"
-at = [72.0, 148.0]
-pe = true
+at = [64.0, 124.0]
 
 [[element]]
 kind = "symbol"
 page = "10"
-id = "s317"
+id = "s320"
 symbol = "iec/motors/motor_3ph"
 tag = "=PHM+FLD-M24"
-at = [40.0, 224.0]
+at = [40.0, 160.0]
 
 [[element]]
 kind = "feed"
 page = "10"
-id = "f318"
+id = "f321"
 potential = "L1"
 at = [150.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "10"
-id = "f319"
+id = "f322"
 potential = "L2"
 at = [158.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "10"
-id = "f320"
+id = "f323"
 potential = "L3"
 at = [166.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "10"
-id = "s321"
+id = "s324"
 symbol = "iec/protection/motor_protection_breaker"
 tag = "=PHM+CAB3-Q25"
 at = [150.0, 48.0]
@@ -2470,76 +2495,51 @@ at = [150.0, 48.0]
 [[element]]
 kind = "symbol"
 page = "10"
-id = "s322"
+id = "s325"
 symbol = "iec/contactors/main_3p"
 tag = "=PHM+CAB3-K25"
 at = [150.0, 84.0]
 
 [[element]]
-kind = "symbol"
-page = "10"
-id = "s323"
-symbol = "iec/drives/frequency_converter"
-tag = "=PHM+CAB3-U25"
-at = [150.0, 120.0]
-
-[[element]]
 kind = "feed"
 page = "10"
-id = "f324"
+id = "f326"
 potential = "PE"
-at = [174.0, 100.0]
+at = [174.0, 24.0]
 pe = true
-
-[[element]]
-kind = "terminal"
-page = "10"
-id = "t325"
-strip = "=PHM+CAB3-X1"
-name = "25U"
-at = [150.0, 168.0]
-
-[[element]]
-kind = "terminal"
-page = "10"
-id = "t326"
-strip = "=PHM+CAB3-X1"
-name = "25V"
-at = [158.0, 168.0]
 
 [[element]]
 kind = "terminal"
 page = "10"
 id = "t327"
 strip = "=PHM+CAB3-X1"
-name = "25W"
-at = [166.0, 168.0]
+name = "25U"
+at = [150.0, 124.0]
 
 [[element]]
 kind = "terminal"
 page = "10"
 id = "t328"
-symbol = "terminal_pe"
 strip = "=PHM+CAB3-X1"
-name = "25PE"
-at = [174.0, 168.0]
+name = "25V"
+at = [158.0, 124.0]
 
 [[element]]
 kind = "terminal"
 page = "10"
 id = "t329"
-symbol = "terminal_pe"
 strip = "=PHM+CAB3-X1"
-name = "25SH"
-at = [182.0, 168.0]
+name = "25W"
+at = [166.0, 124.0]
 
 [[element]]
-kind = "feed"
+kind = "terminal"
 page = "10"
-id = "f330"
-potential = "PE"
-at = [182.0, 148.0]
-pe = true
+id = "t330"
+symbol = "terminal_pe"
+strip = "=PHM+CAB3-X1"
+name = "25PE"
+at = [174.0, 124.0]
 
 [[element]]
 kind = "symbol"
@@ -2547,7 +2547,7 @@ page = "10"
 id = "s331"
 symbol = "iec/motors/motor_3ph"
 tag = "=PHM+FLD-M25"
-at = [150.0, 224.0]
+at = [150.0, 160.0]
 
 [[element]]
 kind = "feed"
