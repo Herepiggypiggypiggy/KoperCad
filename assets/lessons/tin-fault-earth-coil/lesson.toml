@@ -1,0 +1,235 @@
+# TIN-211 fault scenario: an earth fault on the coil conductor. The fault is put into the live circuit when the
+# step opens (`plant`). Base: the Gate 1 motor starter. The readings are what the Measure card shows.
+format = 1
+id = "tin-fault-earth-coil"
+version = 1
+status = "early"
+kind = "challenge"
+title = "Fault: start trips the control breaker"
+title_nl = "Fout: start schakelt de stuurautomaat uit"
+explain = "The conductor from start to the coil (-S1:14, -K1:14, -K1:A1) touched protective earth. At rest nothing showed, because that conductor carries no voltage until start is pressed. With the supply isolated, the meter read 1 ohm from -K1:A1 to PE and open from -S1:13 to PE, so the fault sits after the start contact, not before it."
+explain_nl = "De geleider van start naar de spoel (-S1:14, -K1:14, -K1:A1) raakte de beschermingsaarde. In rust was niets te zien, omdat die geleider pas spanning krijgt als je op start drukt. Met de voeding afgeschakeld mat de meter 1 ohm van -K1:A1 naar PE en open van -S1:13 naar PE, dus de fout zit na het startcontact en niet ervoor."
+summary = "Pressing start trips the control breaker. Use the meter with the supply isolated to find which side of the start contact touches earth, repair it and prove it."
+summary_nl = "Op start drukken schakelt de stuurautomaat uit. Gebruik de meter met de voeding afgeschakeld om te vinden welke kant van het startcontact aarde raakt, herstel het en bewijs het."
+track = "fault-finding"
+paths = [{ id = "tin-earth-faults", order = 10 }]
+order = 130
+level = "intermediate"
+minutes = 15
+topics = ["simulation", "live", "troubleshooting", "fault-finding", "earth fault", "meter"]
+needs = ["live-view"]
+next = ["tin-fault-earth-live"]
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+You find this fault by trying the circuit and then metering it. The live view lets you press the buttons and take readings without changing the drawing.
+"""
+text_nl = """
+Je vindt deze fout door het schema te proberen en dan te meten. Met de live-weergave druk je op knoppen en lees je de meter zonder de tekening te veranderen.
+"""
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+hints = ["The live view is switched on from the Simulate menu or with its key."]
+hints_nl = ["De live-weergave zet je aan via het menu Simulate of met de sneltoets."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+The operator says: the pump does not start, and the control breaker **-F3** trips when start is pressed. Yesterday someone worked on the coil terminals of the contactor **-K1**. One fault is in the circuit.
+"""
+text_nl = """
+De bediener zegt: de pomp start niet en de stuurautomaat **-F3** schakelt uit als op start wordt gedrukt. Gisteren is aan de spoelklemmen van de contactor **-K1** gewerkt. Er zit een fout in het schema.
+"""
+plant = [ { defect = "earth_fault", at = "-K1:A1" } ]
+
+[[step]]
+id = "try"
+title = "See it happen"
+title_nl = "Zie het gebeuren"
+text = """
+Press and hold start (**-S1**), then let go. Watch the message about **-F3** and the coil **-K1**.
+"""
+text_nl = """
+Houd start (**-S1**) even ingedrukt en laat los. Let op de melding over **-F3** en op de spoel **-K1**.
+"""
+how = ["Hold the round badge of **-S1** in the drawing, or press Hold to press next to -S1 on the Live potentials card."]
+how_nl = ["Houd de ronde badge van **-S1** in de tekening ingedrukt, of druk op Hold to press naast -S1 op de kaart Live potentials."]
+hints = ["Start only reacts while you hold it."]
+hints_nl = ["Start reageert alleen zolang je hem ingedrukt houdt."]
+expect = { all = [ { pole_closed = "-S1" }, { not = { coil_on = "-K1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "kind"
+title = "What kind of fault is it?"
+title_nl = "Wat voor soort fout is het?"
+text = """
+The breaker opened the instant start was pressed. Which kind of fault fits that?
+"""
+text_nl = """
+De automaat schakelde uit op het moment dat start werd ingedrukt. Welk soort fout past daarbij?
+"""
+how = ["Pick the option that fits what you saw."]
+how_nl = ["Kies de optie die past bij wat je zag."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["The winding of the coil is open", "The start contact no longer closes", "A conductor touches earth", "The overload relay has tripped"]
+options_nl = ["De spoelwikkeling is onderbroken", "Het startcontact sluit niet meer", "Een geleider raakt aarde", "Het overstroomrelais is uitgeschakeld"]
+answer = 2
+why = "A breaker opens on far too much current. An open coil or a dead contact would draw less current, not more, and a tripped relay opens a contact and draws nothing. A conductor on earth makes a short circuit the moment voltage reaches it."
+why_nl = "Een automaat schakelt uit bij veel te veel stroom. Een onderbroken spoel of een contact dat niet sluit trekt juist minder stroom, en een uitgeschakeld relais opent een contact en trekt niets. Een geleider aan aarde geeft een kortsluiting zodra er spanning op komt."
+
+[[step]]
+id = "meter-after"
+title = "Meter the coil side"
+title_nl = "Meet de spoelkant"
+text = """
+Do not press start again. Read resistance with the supply isolated, from coil terminal **-K1:A1** to protective earth at **-M1:PE** on the page Main circuit. A healthy conductor reads OL.
+"""
+text_nl = """
+Druk niet nog eens op start. Meet weerstand met de voeding afgeschakeld, van spoelklem **-K1:A1** naar de beschermingsaarde bij **-M1:PE** op de pagina Main circuit. Een gezonde geleider leest OL.
+"""
+how = [
+  "Press {ui:live.measure} on the Live potentials card and choose {ui:live.measure.resistance}.",
+  "Click pin **A1** of **-K1** on the Control circuit page, then open the Main circuit page and click **PE** of **-M1**.",
+]
+how_nl = [
+  "Druk op {ui:live.measure} op de kaart Live potentials en kies {ui:live.measure.resistance}.",
+  "Klik op pen **A1** van **-K1** op de pagina Control circuit, open dan de pagina Main circuit en klik op **PE** van **-M1**.",
+]
+hints = ["The page tabs and the command search both open the Main circuit page; the first lead stays where you put it."]
+hints_nl = ["De paginalijst en de opdrachtzoeker openen beide de pagina Main circuit; de eerste meetpen blijft staan."]
+expect = { measured = { kind = "resistance", between = ["-K1:A1", "-M1:PE"], at_most = 5 } }
+solve = [ { measure = { kind = "resistance", between = ["-K1:A1", "-M1:PE"] } } ]
+
+[[step]]
+id = "meter-before"
+title = "Meter the other side of start"
+title_nl = "Meet de andere kant van start"
+text = """
+Now find out which side of the open start contact is earthed. Read from **-S1:13** to **-M1:PE**. Press Clear leads first.
+"""
+text_nl = """
+Zoek nu uit welke kant van het open startcontact aan aarde ligt. Meet van **-S1:13** naar **-M1:PE**. Druk eerst op Clear leads.
+"""
+how = [
+  "Press Clear leads, click pin **13** of **-S1** on the Control circuit page, then **PE** of **-M1** on the Main circuit page.",
+]
+how_nl = [
+  "Druk op Clear leads, klik op pen **13** van **-S1** op de pagina Control circuit en dan op **PE** van **-M1** op de pagina Main circuit.",
+]
+hints = ["Pin 13 is the top of the start contact, on the stop button's side."]
+hints_nl = ["Pen 13 is de bovenkant van het startcontact, aan de kant van de stopknop."]
+expect = { measured = { kind = "resistance", between = ["-S1:13", "-M1:PE"], open = true } }
+solve = [ { measure = { kind = "resistance", between = ["-S1:13", "-M1:PE"] } } ]
+
+[[step]]
+id = "find"
+title = "Name the device"
+title_nl = "Noem het apparaat"
+text = """
+The earth is after the start contact: **-S1:14**, **-K1:14** and **-K1:A1** are one conductor, and the meter reads them alike. Use the report: where was the work done?
+"""
+text_nl = """
+De aardsluiting zit na het startcontact: **-S1:14**, **-K1:14** en **-K1:A1** zijn een geleider en de meter leest ze gelijk. Gebruik de melding: waar is gewerkt?
+"""
+how = ["Pick the device whose terminal was worked on."]
+how_nl = ["Kies het apparaat aan wiens klem gewerkt is."]
+expect = { predicted_right = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["The breaker -F3", "The contactor -K1", "The stop button -S0", "The motor -M1"]
+options_nl = ["De automaat -F3", "De contactor -K1", "De stopknop -S0", "De motor -M1"]
+answer = 1
+why = "The meter narrows the fault to one conductor, and the report names the terminals worked on: the coil of -K1. On a real job you would confirm it by lifting one end of the conductor at a time."
+why_nl = "De meter beperkt de fout tot een geleider en de melding noemt de klemmen waaraan gewerkt is: de spoel van -K1. In het echt bevestig je dat door steeds een uiteinde van de geleider los te nemen."
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the hidden fault on the Defects card by naming the device. The card also lists **Tripped -F3**, the breaker: leave it for now.
+"""
+text_nl = """
+**Doel:** herstel de verborgen fout op de Defects-kaart door het apparaat te noemen. De kaart toont ook **Tripped -F3**, de automaat: laat die nog even staan.
+"""
+how = [
+  "Press {key:view.command_palette}, type **defects** and press Enter.",
+  "Click the field Faulty device, type **-K1** and press Repair this device under it. Float the card first if it is cut off.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **defects** en druk op Enter.",
+  "Klik op het veld Faulty device, typ **-K1** en druk eronder op Repair this device. Laat de kaart eerst zweven als hij afgesneden is.",
+]
+hints = ["The device is the one you chose in the previous step."]
+hints_nl = ["Het apparaat is het apparaat dat je in de vorige stap koos."]
+expect = { not = { fault = "-K1" } }
+solve = [ { command = "sim.defects" }, { repair = "-K1" } ]
+
+[[step]]
+id = "prove"
+title = "Prove the repair"
+title_nl = "Bewijs het herstel"
+text = """
+First meter again, before any power comes back: **-K1:A1** to **-M1:PE** must now read OL.
+"""
+text_nl = """
+Meet eerst opnieuw, voor er weer spanning op komt: **-K1:A1** naar **-M1:PE** moet nu OL lezen.
+"""
+how = [
+  "If the Measure card is folded, click its title. Press Clear leads, then click **A1** of **-K1** and **PE** of **-M1**.",
+]
+how_nl = [
+  "Is de kaart Measure dichtgevouwen, klik dan op de titel. Druk op Clear leads en klik op **A1** van **-K1** en op **PE** van **-M1**.",
+]
+hints = ["Use the same two pins as before. The order of the two does not matter."]
+hints_nl = ["Gebruik dezelfde twee pennen als eerder. De volgorde maakt niet uit."]
+expect = { measured = { kind = "resistance", between = ["-K1:A1", "-M1:PE"], open = true } }
+solve = [ { measure = { kind = "resistance", between = ["-K1:A1", "-M1:PE"] } } ]
+
+[[step]]
+id = "run"
+title = "Run the pump again"
+title_nl = "Laat de pomp weer draaien"
+text = """
+The breaker **-F3** is still tripped. Reset it, then press and hold start and let go: **-K1** must stay in.
+"""
+text_nl = """
+De automaat **-F3** staat nog uit. Reset hem, houd dan start even ingedrukt en laat los: **-K1** moet aangetrokken blijven.
+"""
+how = [
+  "Reset it: in the Defects card press Repair next to Tripped -F3.",
+  "On the Control circuit page hold the badge of **-S1**, then let go.",
+]
+how_nl = [
+  "Reset hem: druk op de kaart Defects op Repair naast Tripped -F3.",
+  "Houd op de pagina Control circuit de badge van **-S1** ingedrukt en laat los.",
+]
+hints = ["A push button reacts to a held press; a quick click does nothing."]
+hints_nl = ["Een drukknop reageert op ingedrukt houden; een snelle klik doet niets."]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } }, { faults_left = 0 } ] }
+solve = [ { command = "sim.defects" }, { repair = "*" }, { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "report-back"
+title = "Write the report"
+title_nl = "Schrijf het rapport"
+text = """
+Write four lines for your own file: start tripped -F3; an earth fault on the coil conductor; -K1; terminals repaired, meter reads OL, pump runs and holds. You can now split a short to earth with the meter at an open contact.
+"""
+text_nl = """
+Noteer vier regels voor je eigen dossier: start schakelde -F3 uit; aardsluiting op de spoelgeleider; -K1; klemmen hersteld, meter leest OL, pomp draait en houdt. Je kunt nu een aardsluiting met de meter splitsen bij een open contact.
+"""

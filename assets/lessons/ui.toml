@@ -208,9 +208,21 @@ text_nl = "Terug naar mijn werk"
 text = "Finished: {title}"
 text_nl = "Af: {title}"
 
+[continue_named]
+text = "Continue: {lesson}"
+text_nl = "Doorgaan: {lesson}"
+
 [continue_line]
 text = "Continue: {lesson} (step {n} of {total})"
 text_nl = "Doorgaan: {lesson} (stap {n} van {total})"
+
+[held_on_open]
+text = "This was already so when the step opened. Read it, then press Next."
+text_nl = "Dit was al zo toen de stap openging. Lees het en druk dan op Volgende."
+
+[lesson_resumed]
+text = "Your drawing from last time is open. Restart lesson on the card starts again from a fresh example."
+text_nl = "Je tekening van de vorige keer staat open. Les opnieuw starten op de kaart begint weer met een vers voorbeeld."
 
 [lesson_project]
 text = "Lesson: {title}"
@@ -219,6 +231,10 @@ text_nl = "Les: {title}"
 [no_match]
 text = "No lesson matches. Try fewer words."
 text_nl = "Geen les gevonden. Probeer minder woorden."
+
+[no_match_drafts]
+text = "Only draft lessons match ({n}). They are not finished yet."
+text_nl = "Alleen conceptlessen gevonden ({n}). Die zijn nog niet af."
 
 [early_access]
 text = "Early access"

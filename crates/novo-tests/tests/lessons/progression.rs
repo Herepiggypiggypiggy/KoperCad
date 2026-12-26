@@ -528,10 +528,45 @@ fn machine() -> (Document, [Scope; 4]) {
             tx.update::<novo_core::Page>(page, |p| p.title = title.into())?;
             scopes[n] = Some(place_macro(tx, page, name, (20.0, 20.0), &feeds)?);
         }
+        make_input_card(tx)?;
         Ok(())
     })
     .expect("machine");
     (doc, scopes)
+}
+
+/// The macro draws the input card as symbols only. In this machine -A2 is a real four-channel
+/// digital input card (generic, `DI4`) with a station, a slot and start addresses, and each
+/// channel symbol names its channel, so the I/O list has addresses and the checks have nothing
+/// to say about the card.
+fn make_input_card(tx: &mut Tx<'_>) -> Result<()> {
+    use novo_core::SymbolRole;
+    let card = tx
+        .project()
+        .devices()
+        .find(|d| d.tag.to_string().ends_with("-A2"))
+        .map(|d| d.id)
+        .expect("the PLC input macro has its card -A2");
+    tx.update::<novo_core::Device>(card, |d| d.kind = novo_core::DeviceKind::Plc)?;
+    tx.set_property(card, novo_plc::card::STATION, Some("PLC1".into()))?;
+    tx.set_property(card, novo_plc::card::SLOT, Some(novo_core::Value::Int(1)))?;
+    tx.set_property(card, novo_plc::card::CHANNELS, Some("DI4".into()))?;
+    let layout: novo_plc::layout::CardLayout = "DI4".parse().expect("layout");
+    for (key, value) in novo_plc::card::allocate(tx.project(), "PLC1", &layout, Some(card)) {
+        tx.set_property(card, key, Some(value))?;
+    }
+    let mut channels: Vec<(f64, novo_core::SymbolId)> = tx
+        .project()
+        .symbols()
+        .filter(|s| matches!(s.role, SymbolRole::Device { device, .. } if device == card))
+        .filter(|s| s.symbol.0.ends_with("digital_input"))
+        .map(|s| (s.placement.origin.x, s.id))
+        .collect();
+    channels.sort_by(|a, b| a.0.total_cmp(&b.0));
+    for (i, (_, id)) in channels.into_iter().enumerate() {
+        tx.set_property(id, novo_plc::card::CHANNEL, Some(format!("DI {i}").into()))?;
+    }
+    Ok(())
 }
 
 /// The three faults, as macro-tagged pins and the page they are on.
@@ -583,4 +618,21 @@ fn the_machine_has_three_faults_across_three_pages() {
             .count()
     };
     assert!(open(&start) > open(&fixed));
+}
+
+#[test]
+fn the_machine_input_card_is_a_real_card_without_plc_problems() {
+    let (doc, _) = machine();
+    let project = doc.project();
+    let plc: Vec<String> = novo_checks::check(project)
+        .into_iter()
+        .filter(|p| p.kind == novo_checks::ProblemKind::Plc)
+        .map(|p| p.message)
+        .collect();
+    assert!(plc.is_empty(), "{plc:?}");
+    let card = novo_plc::card::cards(project)
+        .into_iter()
+        .find(|c| c.layout.is_ok())
+        .expect("a card");
+    assert_eq!(card.layout.unwrap().to_string(), "DI4");
 }

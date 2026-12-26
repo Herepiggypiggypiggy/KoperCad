@@ -23,7 +23,7 @@ impl SchematicView {
             } else if out.cursor_raw.is_some_and(|w| {
                 // Only with the pointer on it; elsewhere Delete deletes.
                 let zoom = self.canvas.viewport.zoom;
-                let tolerance = f64::from(self.canvas.pick_tolerance.max(PIN_RADIUS) / zoom);
+                let tolerance = f64::from(self.canvas.pick_points().max(self.pin_radius()) / zoom);
                 self.editor.on_highlighted(point(w), tolerance)
             }) && pressed(Key::Delete)
             {
@@ -42,12 +42,17 @@ impl SchematicView {
         if self.editor.proposals().is_empty() && !self.yield_escape && pressed(Key::Enter) {
             self.editor.key(document, EditorKey::Finish, &selection);
         }
-        for (key, step) in [(Key::PageUp, -1), (Key::PageDown, 1)] {
+        let page_keys = [
+            (Key::PageUp, -1, "nav.previous_page"),
+            (Key::PageDown, 1, "nav.next_page"),
+        ];
+        for (key, step, command) in page_keys {
             if pressed(key)
                 && let Some(p) = crate::pages::neighbour(document.project(), page, step)
             {
                 self.editor.leave_tool();
                 self.goto = Some(p);
+                self.page_key = Some(command);
             }
         }
         if !self.yield_escape && pressed(Key::Escape) {
@@ -87,7 +92,11 @@ impl SchematicView {
             if device.is_none()
                 && let Some((t, words)) = note
             {
-                let anchor = ctx.pointer_latest_pos().unwrap_or(rect.center());
+                // At the pointer, unless it rests outside the drawing (on a lesson card).
+                let anchor = ctx
+                    .pointer_latest_pos()
+                    .filter(|p| rect.contains(*p))
+                    .unwrap_or(rect.center());
                 self.rename = Some(RenameBox {
                     target: RenameTarget::Note(t),
                     text: words,
@@ -98,7 +107,11 @@ impl SchematicView {
             } else if let Some(device) = device
                 && let Some(d) = document.project().device(device)
             {
-                let anchor = ctx.pointer_latest_pos().unwrap_or(rect.center());
+                // At the pointer, unless it rests outside the drawing (on a lesson card).
+                let anchor = ctx
+                    .pointer_latest_pos()
+                    .filter(|p| rect.contains(*p))
+                    .unwrap_or(rect.center());
                 self.rename = Some(RenameBox {
                     target: RenameTarget::Device(device),
                     text: d.tag.to_string(),

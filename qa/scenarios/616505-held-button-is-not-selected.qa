@@ -1,0 +1,28 @@
+@title A held push button is pressed only: no selection, no Inspector
+@area Simulate
+@sizes 1366x768 1920x1080
+key ctrl+k
+wait 4
+text start does nothing
+wait 6
+click_text "Fault: start does nothing"
+wait 40
+try click_text "Do it for me"
+wait 40
+try click_text "Next"
+wait 30
+expect "Try the circuit"
+hold_badge -S1
+wait 20
+shot held
+expect_not "Inspector"
+release
+wait 20
+shot released
+expect_not "Inspector"
+# hold_device presses on the symbol itself, holds and lets go.
+hold_device -S1
+wait 20
+shot released-symbol
+expect_not "Inspector"
+check_layout

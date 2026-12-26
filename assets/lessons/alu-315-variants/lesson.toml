@@ -83,12 +83,12 @@ Selecteer de motorbeveiliging **-Q2**, de contactor **-K2** en de ventilatormoto
 """
 how = [
   "Press {key:view.fit} so the whole page is in view.",
-  "Click the contactor **-K2** on page 2, between its poles.",
+  "Click the contactor **-K2** on page 2, on its name, **-K2**.",
   "Hold **Shift** and click the circle of the fan motor **=MCC+FLD-M2** at the bottom of the middle feeder, then **-Q2** at the top of that feeder. Click the symbol, not the wire next to it, or Shift starts a wire. Three devices are selected, and the status bar says **3 selected**. If it says another number, click on empty paper to clear the selection and select the three again.",
 ]
 how_nl = [
   "Druk op {key:view.fit} zodat de hele pagina in beeld is.",
-  "Klik op de contactor **-K2** op pagina 2, tussen zijn polen.",
+  "Klik op de contactor **-K2** op pagina 2, op zijn naam, **-K2**.",
   "Houd **Shift** ingedrukt en klik op de cirkel van de ventilatormotor **=MCC+FLD-M2** onderaan de middelste groep, daarna op **-Q2** bovenaan die groep. Klik op het symbool, niet op de draad ernaast, anders begint Shift een draad. Drie apparaten zijn geselecteerd en de statusbalk zegt **3 selected**. Staat er een ander getal, klik dan op leeg papier om de selectie te wissen en selecteer de drie opnieuw.",
 ]
 point = { at = { device = "-K2" } }
@@ -136,7 +136,7 @@ how_nl = [
   "Klik op de knop **-S21** op zijn handgreep, houd dan **Shift** ingedrukt en klik op **-S22** op zijn handgreep en op de lamp **-H2** op zijn cirkel. Klik op het symbool, niet op de draad erdoorheen, anders begint Shift een draad.",
 ]
 point = { at = { device = "-S21" } }
-expect = { selected_count = 3 }
+expect = { all = [ { selected_count = 3 }, { not = { selected_count = 1 } } ] }
 solve = [ { page = "4" }, { select = "-S21" }, { select = "-S22", add = true }, { select = "-H2", add = true } ]
 
 [[step]]

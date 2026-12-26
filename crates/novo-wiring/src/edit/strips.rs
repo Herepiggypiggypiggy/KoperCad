@@ -127,6 +127,11 @@ pub fn next_terminal_name(project: &Project, strip: DeviceId, kind: TerminalKind
     (max.unwrap_or(0) + 1).to_string()
 }
 
+/// The first `IPn` no interruption point has yet.
+pub fn free_interruption_name(project: &Project) -> String {
+    next_interruption_name(project)
+}
+
 pub(super) fn next_interruption_name(project: &Project) -> String {
     let used: BTreeSet<&str> = project
         .symbols()

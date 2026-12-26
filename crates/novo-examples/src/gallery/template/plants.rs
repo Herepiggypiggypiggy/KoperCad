@@ -8,11 +8,14 @@
 //! feeder reverses. Generic knowledge only; ratings are left for the project.
 
 use novo_core::{
-    ChangeSet, DeviceTag, Document, Page, PageKind, Point, Result as ModelResult, Tx, Value,
+    ChangeSet, DeviceTag, Document, Page, PageKind, Point, Result as ModelResult, Rotation, Tx,
+    Value,
 };
 use novo_reports::{GeneratedPageSpec, add_generated_pages, front_keys};
 
 use super::crane::Circuits;
+use super::supply::{self, Mains, Page as Sheet};
+use crate::gallery::kit::{End, Kit};
 
 /// Which plant the template builds.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -152,6 +155,309 @@ fn nodes(options: PlantOptions) -> Vec<(String, String, bool)> {
     out
 }
 
+/// The mains into the plant and the connections between its pages. The control supply takes two
+/// phases and gives 24 V DC to the controls; each feeder takes all three. A pump is run by the
+/// level relays; a motor control centre feeder gets a stop and a start button with a holding
+/// contact.
+fn connect_supply(
+    tx: &mut Tx<'_>,
+    options: PlantOptions,
+    supply: novo_core::PageId,
+    levels: Option<novo_core::PageId>,
+    feeders: &[novo_core::PageId],
+) -> ModelResult<()> {
+    const CONTROL: &str = "PLANT-24V";
+    const RETURN: &str = "PLANT-0V";
+    let mains = Mains::add(tx)?;
+    let mut kit = Kit::new(tx, supply);
+    let mut sheet = Sheet {
+        kit: &mut kit,
+        page: supply,
+    };
+    sheet.phase(&mains, 0, "-F1", "fuse_2p", "1")?;
+    sheet.phase(&mains, 1, "-F1", "fuse_2p", "3")?;
+    sheet.earth(&mains, "", "terminal_pe", "1")?;
+    // Aside: the breaker under the supply's other pole is where the name would go.
+    sheet.take_aside(RETURN, "-G1", "power_supply_dc", "L-", 20.0)?;
+    sheet.take_down(CONTROL, "-F3", "mcb_1p", "2")?;
+    if let Some(page) = levels {
+        kit.on(page);
+        let mut sheet = Sheet {
+            kit: &mut kit,
+            page,
+        };
+        sheet.bring_down(CONTROL, "", "mcb_1p", "1")?;
+        for relay in ["-K1", "-K2"] {
+            sheet.take_down(RETURN, relay, "coils/relay", "A2")?;
+        }
+    }
+    for (index, &page) in feeders.iter().enumerate() {
+        kit.on(page);
+        let mut sheet = Sheet {
+            kit: &mut kit,
+            page,
+        };
+        for (i, name) in ["1", "3", "5"].into_iter().enumerate() {
+            sheet.phase(&mains, i, "", "motor_protection_breaker", name)?;
+        }
+        sheet.earth(&mains, "", "terminal_pe", "1")?;
+        match options.plant {
+            Plant::PumpStation => {
+                let coil = if options.frequency {
+                    "coils/relay"
+                } else {
+                    "coils/contactor"
+                };
+                let zero =
+                    pump_run_contact(&mut sheet, index, coil, options.extra, CONTROL, RETURN)?;
+                if options.frequency {
+                    drive_fault_lamp(&mut sheet, index, zero)?;
+                }
+                if options.extra {
+                    sheet.bring_down(CONTROL, "", "mcb_1p", "1")?;
+                    sheet.take_down(RETURN, "", "coils/relay", "A2")?;
+                }
+            }
+            Plant::ControlCentre => {
+                let cabinet = format!("{}+F{}", options.plant.root(), index + 1);
+                if options.extra {
+                    start_stop(&mut sheet, &cabinet, 1, "21", "coils/contactor", CONTROL)?;
+                    start_stop(&mut sheet, &cabinet, 2, "21", "coils/contactor", CONTROL)?;
+                } else {
+                    start_stop(&mut sheet, &cabinet, 1, "A1", "coils/contactor", CONTROL)?;
+                }
+                for coil in ["-K1", "-K2"]
+                    .into_iter()
+                    .take(if options.extra { 2 } else { 1 })
+                {
+                    sheet.take_down(RETURN, coil, "coils/contactor", "A2")?;
+                }
+            }
+        }
+    }
+    for node in [CONTROL, RETURN] {
+        supply::pair_up(&mut kit, supply, node)?;
+    }
+    novo_numbering::number_new_wires(tx)?;
+    Ok(())
+}
+
+/// The contact of the level relay that runs pump `index`: the duty relay for the odd pumps, the
+/// high level relay for the even ones. With a thermistor relay, its contact stands in the run
+/// command too, so a hot winding stops the pump and lights the trip lamp.
+fn pump_run_contact(
+    sheet: &mut Sheet<'_, '_, '_>,
+    index: usize,
+    symbol: &str,
+    thermistor: bool,
+    control: &str,
+    ret: &str,
+) -> ModelResult<(novo_core::SymbolId, Point)> {
+    let coil = sheet.pin("", symbol, "A1")?;
+    let (x, y) = (coil.2.x, coil.2.y);
+    let relay = if index.is_multiple_of(2) {
+        "-K1"
+    } else {
+        "-K2"
+    };
+    let first = 2 + index / 2;
+    let names = [format!("{first}3"), format!("{first}4")];
+    let device = format!("=PMP+CAB{relay}");
+    // With the thermistor contact in the column, the run contact stands higher and to its left.
+    let (cx, cy) = if thermistor {
+        (x - 4.0, y - 68.0)
+    } else {
+        (x, y - 40.0)
+    };
+    let contact = sheet
+        .kit
+        .put_child("iec/contacts/no", (cx, cy), &device, &names);
+    let ip = sheet.kit.ip(control, (cx, cy - 8.0), true);
+    sheet.kit.wire((ip, "1"), (contact, &names[0]));
+    // The coil's own 0 V point: the thermistor relay on this page has an A2 too.
+    let a2 = sheet
+        .kit
+        .tx()
+        .project()
+        .symbol(coil.0)
+        .and_then(|s| s.pins.iter().position(|p| p.name == "A2"))
+        .and_then(|i| {
+            let end = novo_core::Endpoint::pin(coil.0, i as u16);
+            sheet.kit.tx().project().endpoint_position(end)
+        })
+        .ok_or_else(|| refused("the pump's coil has no A2"))?;
+    let zero = Point::new(a2.x, a2.y + 12.0);
+    let point = sheet.kit.ip(ret, (zero.x, zero.y), false);
+    sheet.kit.wire((point, "1"), (coil.0, "A2"));
+    if !thermistor {
+        sheet.kit.wire((contact, &names[1]), (coil.0, "A1"));
+        return Ok((point, zero));
+    }
+    // The evaluation relay's change-over moves from beside the relay into the run command.
+    let (placed, relay) = thermistor_contact(sheet)?;
+    sheet.kit.tx.remove(placed)?;
+    let points = ["11", "12", "14"].map(str::to_owned);
+    let trip = sheet.kit.put_child(
+        "iec/contacts/changeover",
+        (x - 4.0, y - 20.0),
+        &relay,
+        &points,
+    );
+    sheet
+        .kit
+        .tx
+        .update::<novo_core::SymbolInstance>(trip, |s| {
+            s.placement.rotation = Rotation::R180;
+        })?;
+    sheet.kit.wire((contact, &names[1]), (trip, "11"));
+    sheet.kit.wire((trip, "14"), (coil.0, "A1"));
+    let lamp = sheet.kit.put(
+        "iec/signalling/lamp_red",
+        (x + 16.0, y - 8.0),
+        &format!("=PMP+CAB-H{}", index * 2 + 1),
+    );
+    sheet.kit.wire_via(
+        (trip, "12"),
+        (lamp, "X1"),
+        &[(x - 8.0, y - 12.0), (x + 16.0, y - 12.0)],
+    );
+    lamp_return(sheet, lamp, x + 16.0, (point, zero));
+    Ok((point, zero))
+}
+
+/// The thermistor relay's change-over contact on the sheet, and the relay's tag.
+fn thermistor_contact(sheet: &Sheet<'_, '_, '_>) -> ModelResult<(novo_core::SymbolId, String)> {
+    let project = sheet.kit.tx().project();
+    project
+        .symbols()
+        .filter(|s| s.page == sheet.page && s.symbol.0.ends_with("contacts/changeover"))
+        .find_map(|s| {
+            let device = project.device(s.device()?)?;
+            Some((s.id, device.tag.to_string()))
+        })
+        .ok_or_else(|| refused("the thermistor relay has no change-over contact on the page"))
+}
+
+fn refused(reason: &str) -> novo_core::ModelError {
+    novo_core::ModelError::Refused {
+        what: "New from template".into(),
+        reason: reason.into(),
+    }
+}
+
+/// The drive's fault relay lights a lamp: fed from the run command's supply point, back to 0 V
+/// at the coil's.
+fn drive_fault_lamp(
+    sheet: &mut Sheet<'_, '_, '_>,
+    index: usize,
+    zero: (novo_core::SymbolId, Point),
+) -> ModelResult<()> {
+    let ra = sheet.pin("", "device_pin", "RA")?;
+    let rc = sheet.pin("", "device_pin", "RC")?;
+    let supply = sheet.pin("", "interruption_point", "1")?;
+    sheet
+        .kit
+        .wire_via((supply.0, "1"), (ra.0, "RA"), &[(ra.2.x, supply.2.y)]);
+    // Beside the fault contact, level with the trip lamp, clear of the 0 V run below.
+    let at = Point::new(rc.2.x + 16.0, zero.1.y - 36.0);
+    let lamp = sheet.kit.put(
+        "iec/signalling/lamp_red",
+        (at.x, at.y),
+        &format!("=PMP+CAB-H{}", index * 2 + 2),
+    );
+    sheet.kit.wire_via(
+        (rc.0, "RC"),
+        (lamp, "X1"),
+        &[(rc.2.x, at.y - 4.0), (at.x, at.y - 4.0)],
+    );
+    lamp_return(sheet, lamp, at.x, zero);
+    Ok(())
+}
+
+/// From a lamp at `x` down to the 0 V point under the pump's coil.
+fn lamp_return(
+    sheet: &mut Sheet<'_, '_, '_>,
+    lamp: novo_core::SymbolId,
+    x: f64,
+    (point, zero): (novo_core::SymbolId, Point),
+) {
+    sheet
+        .kit
+        .wire_via((lamp, "X2"), (point, "1"), &[(x, zero.y)]);
+}
+
+/// A stop button, a start button and the contactor's holding contact, from the control node to the
+/// contactor `number` of a feeder: to its coil, or (reversing) to the interlock contact before it.
+fn start_stop(
+    sheet: &mut Sheet<'_, '_, '_>,
+    cabinet: &str,
+    number: u32,
+    entry: &str,
+    symbol: &str,
+    control: &str,
+) -> ModelResult<()> {
+    let k = format!("-K{number}");
+    // The reversing circuit's interlock contacts belong to the other contactor.
+    let to = if entry == "21" {
+        let other = format!("-K{}", 3 - number);
+        sheet.pin(&other, "contacts/nc", "21")?
+    } else {
+        sheet.pin(&k, symbol, entry)?
+    };
+    let x = to.2.x + if number == 2 { 16.0 } else { 0.0 };
+    let top = to.2.y - 56.0;
+    let stop = sheet.kit.put(
+        "iec/operators/pushbutton_nc",
+        (x, top),
+        &format!("{cabinet}-S{}", number * 2 - 1),
+    );
+    let start = sheet.kit.put(
+        "iec/operators/pushbutton_no",
+        (x, top + 24.0),
+        &format!("{cabinet}-S{}", number * 2),
+    );
+    let hold_names = if number == 1 {
+        ["13".to_owned(), "14".to_owned()]
+    } else {
+        ["43".to_owned(), "44".to_owned()]
+    };
+    let hold = sheet.kit.put_child(
+        "iec/contacts/no",
+        (x + 12.0, top + 24.0),
+        &format!("{cabinet}{k}"),
+        &hold_names,
+    );
+    let ip = sheet.kit.ip(control, (x, top - 8.0), true);
+    sheet.kit.wire((ip, "1"), (stop, "11"));
+    // The holding contact stands beside the start button, joined to it above and below.
+    let (above, below) = (top + 20.0, top + 48.0);
+    let fork = sheet.kit.junction((x, above));
+    let join = sheet.kit.junction((x, below));
+    sheet
+        .kit
+        .link(End::Pin((stop, "12")), End::Junction(fork), &[]);
+    sheet
+        .kit
+        .link(End::Junction(fork), End::Pin((start, "13")), &[]);
+    sheet.kit.link(
+        End::Junction(fork),
+        End::Pin((hold, &hold_names[0])),
+        &[(x + 12.0, above)],
+    );
+    sheet
+        .kit
+        .link(End::Pin((start, "14")), End::Junction(join), &[]);
+    sheet.kit.link(
+        End::Pin((hold, &hold_names[1])),
+        End::Junction(join),
+        &[(x + 12.0, below)],
+    );
+    sheet
+        .kit
+        .link(End::Junction(join), End::Pin((to.0, &to.1)), &[]);
+    Ok(())
+}
+
 /// Builds the template into a project that has only its empty first page.
 /// `today` is the issue date the cover pages start with.
 pub fn build_plant_template_on(
@@ -186,13 +492,18 @@ pub fn build_plant_template_on(
             Plant::ControlCentre => format!("{root}+CTL"),
         };
         let page = page_of(tx, 1, "Control supply", &control)?;
-        circuits.place(tx, page, CONTROL_SUPPLY)?;
+        // High enough that the rows of 0 V and 24 V points stay above the title block.
+        circuits.place_at(tx, page, CONTROL_SUPPLY, Point::new(20.0, 4.0))?;
+        let supply = page;
+        let mut levels = None;
+        let mut feeders = Vec::new();
         // The pumps' run requests come from the level control: one page for
         // the float switches and the duty and standby relays.
         let mut next = 2;
         if options.plant == Plant::PumpStation {
             let page = page_of(tx, next, "Level control", &control)?;
             circuits.place(tx, page, PUMP_LEVEL_CONTROL)?;
+            levels = Some(page);
             next += 1;
         }
         for i in 1..=options.count {
@@ -210,9 +521,11 @@ pub fn build_plant_template_on(
                     } else {
                         FEEDER_DOL
                     };
-                    circuits.place(tx, page, feeder)?;
+                    // Low enough for the run command's contacts above the coil.
+                    circuits.place_at(tx, page, feeder, Point::new(20.0, 60.0))?;
+                    feeders.push(page);
                     if options.extra {
-                        circuits.place_at(tx, page, THERMISTOR, Point::new(200.0, 20.0))?;
+                        circuits.place_at(tx, page, THERMISTOR, Point::new(260.0, 60.0))?;
                     }
                 }
                 Plant::ControlCentre => {
@@ -228,9 +541,11 @@ pub fn build_plant_template_on(
                         FEEDER_DOL
                     };
                     circuits.place(tx, page, circuit)?;
+                    feeders.push(page);
                 }
             }
         }
+        connect_supply(tx, options, supply, levels, &feeders)?;
         add_generated_pages(
             tx,
             &[GeneratedPageSpec {

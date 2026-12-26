@@ -86,10 +86,10 @@ id = "fixes"
 title = "Preview, or by hand"
 title_nl = "Preview, of met de hand"
 text = """
-Under a finding, a repair the program can make is a {ui:emc.check.preview} button. A repair it cannot make is marked **By hand**: it needs a decision of yours, such as moving a device away from a strong field.
+Under a finding, a repair the program can make is a {ui:emc.check.preview} button. A repair it cannot make is marked **By hand**: it needs a decision of yours, such as moving a device away from a strong field. One finding can show both: the program can try one repair, and another stays yours to decide.
 """
 text_nl = """
-Onder een bevinding is een reparatie die het programma kan doen een knop {ui:emc.check.preview}. Een reparatie die het niet kan doen is gemarkeerd als **By hand**: daar is een besluit van jou voor nodig, zoals een apparaat weg van een sterk veld zetten.
+Onder een bevinding is een reparatie die het programma kan doen een knop {ui:emc.check.preview}. Een reparatie die het niet kan doen is gemarkeerd als **By hand**: daar is een besluit van jou voor nodig, zoals een apparaat weg van een sterk veld zetten. Eén bevinding kan beide tonen: het programma kan de ene reparatie proberen, en over een andere beslis jij.
 """
 
 [[step]]
@@ -97,11 +97,12 @@ id = "run"
 title = "Preview findings and the design checks"
 title_nl = "Bevindingen als voorbeeld en de ontwerpcontroles"
 text = """
-The switch **Run the EMC rules with the design checks** decides whether these findings join the Issues list and the count in the top bar. While it is off, the line below it reads **Off: findings are a preview**, and the findings stay in this window.
+The switch **Run the EMC rules with the design checks** decides whether these findings join the Issues list and the count in the top bar. While it is off, the line below it reads **Off: findings are a preview**. This lesson keeps the design checks quiet (the top bar says **Checks off**), so flipping it changes nothing you can see here.
 """
 text_nl = """
-De schakelaar **Run the EMC rules with the design checks** bepaalt of deze bevindingen in de lijst met meldingen en in de teller bovenaan komen. Zolang hij uit staat, leest de regel eronder **Off: findings are a preview**, en blijven de bevindingen in dit venster.
+De schakelaar **Run the EMC rules with the design checks** bepaalt of deze bevindingen in de lijst met meldingen en in de teller bovenaan komen. Zolang hij uit staat, leest de regel eronder **Off: findings are a preview**. Deze les houdt de ontwerpcontroles stil (de bovenbalk zegt **Checks off**), dus omzetten verandert hier niets zichtbaars.
 """
+point = { ui = "emc.check.switch" }
 
 [[step]]
 id = "record"

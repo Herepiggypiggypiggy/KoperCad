@@ -1040,6 +1040,110 @@ fn a_label_that_starts_with_the_typed_word_leads_with_a_selection() {
     }
 }
 
+/// Product walk PW-C-005: with nothing selected, "delete" then Enter must not
+/// run another command (it deleted the page).
+#[test]
+fn a_greyed_command_typed_by_its_whole_name_leads() {
+    let library = Library::builtin().unwrap();
+    let keymap = Keymap::workflow();
+    let palette = Palette::default();
+    let sources = Sources {
+        project: None,
+        library: Some(&library),
+        keymap: &keymap,
+        context: context(),
+        lessons: &[],
+        macros: &[],
+        addons: &[],
+    };
+    for (typed, id) in [
+        ("cut", "edit.cut"),
+        ("duplicate", "edit.duplicate"),
+        ("Delete", "edit.delete"),
+        ("Cut", "edit.cut"),
+        ("Duplicate", "edit.duplicate"),
+        ("Copy", "edit.copy"),
+    ] {
+        let rows = palette.search(typed, &sources);
+        assert_eq!(position(&rows, id), Some(0), "{typed}");
+    }
+}
+
+/// Ledger row R2B33-3.
+#[test]
+fn plate_in_the_cabinet_finds_the_plate_drawing_near_the_top() {
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let library = Library::builtin().unwrap();
+    let mut context = context();
+    context.workspace_prefix = "cabinet.";
+    let sources = Sources {
+        project: None,
+        library: Some(&library),
+        keymap: &keymap,
+        context,
+        lessons: &[],
+        macros: &[],
+        addons: &[],
+    };
+    let rows = palette.search("plate", &sources);
+    let at = position(&rows, "export.plate").expect("listed");
+    assert!(at <= 2, "Export plate drawing is number {}", at + 1);
+}
+
+/// Build 8 walk: after "add card" the word `plc` ran Add PLC card instead of what it runs on a
+/// fresh install. While a lesson runs, what was picked before never decides what a word does.
+#[test]
+fn recency_does_not_change_what_a_word_runs_in_a_lesson() {
+    let keymap = Keymap::workflow();
+    let in_lesson = |palette: &Palette, query: &str| {
+        let library = Library::builtin().unwrap();
+        let sources = Sources {
+            project: None,
+            library: Some(&library),
+            keymap: &keymap,
+            context: Context {
+                lesson_running: true,
+                ..context()
+            },
+            lessons: &[],
+            macros: &[],
+            addons: &[],
+        };
+        palette.search(query, &sources)[0].target.clone()
+    };
+    let fresh = Palette::default();
+    let mut used = Palette::default();
+    used.picked(Target::Command("plc.add_card"));
+    used.picked(Target::Command("edit.mirror"));
+    for query in ["plc", "m", "to plc", "add"] {
+        assert_eq!(in_lesson(&used, query), in_lesson(&fresh, query), "{query}");
+    }
+}
+
+#[test]
+fn a_two_word_phrase_in_a_label_beats_a_keyword_that_spells_it() {
+    // B7-171: "filter fan" listed the cooling advice, which has it as a
+    // keyword, above Add filter fan.
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let rows = search(&palette, &keymap, "filter fan");
+    let add = position(&rows, "heat.add_filter_fan").expect("Add filter fan is listed");
+    let advice = position(&rows, "heat.cooling_advice").expect("the advice is listed");
+    assert!(add < advice, "{:?}", &rows[..3]);
+}
+
+#[test]
+fn declined_terminal_finds_the_terminal_restore_first() {
+    // B7-204: the lesson says to type this; "declined" alone led with cables.
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let rows = search(&palette, &keymap, "declined terminal");
+    assert_eq!(
+        position(&rows, "terminal.restore_declined"),
+        Some(0),
+        "{:?}",
+        &rows[..rows.len().min(3)]
+    );
+}
+
 #[test]
 fn a_lesson_title_that_starts_with_an_open_command_still_leads() {
     // "Parts from a price list ..." also reads as Parts with a search text.

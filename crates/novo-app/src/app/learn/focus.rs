@@ -7,6 +7,16 @@ use novo_learn::{Check, Step};
 const DEFECTS: &str = "defects_card";
 const LIVE: &str = "live_card";
 const PLC: &str = "window:PLC program";
+pub(in crate::app) const OPTIONS: &str = "window:Project options and variants";
+/// Windows a step works in: a lesson points at their tabs and controls, so the stack keeps room
+/// for them under the card and scrolls the pointed control into view.
+const CALCULATIONS: &str = "window:Calculations";
+const SAFETY: &str = "window:Safety functions";
+const ELECTRICAL: &str = "window:Electrical inputs";
+const COOLING_WHATIF: &str = "window:Cooling what-if";
+/// The Heat panel (`cabinet_heat_panel` in the Cabinet, `view3d_heat_panel` in 3D): the stack
+/// matches either.
+pub(in crate::app) const HEAT: &str = "heat_panel";
 
 fn pane_of_anchor(id: &str) -> Option<&'static str> {
     if id == "defects" || id.starts_with("defects.") {
@@ -15,6 +25,18 @@ fn pane_of_anchor(id: &str) -> Option<&'static str> {
         Some(LIVE)
     } else if id.starts_with("plc.") {
         Some(PLC)
+    } else if id.starts_with("options.") || id.starts_with("variants.") {
+        Some(OPTIONS)
+    } else if id.starts_with("calc.") {
+        Some(CALCULATIONS)
+    } else if id.starts_with("safety.") {
+        Some(SAFETY)
+    } else if id.starts_with("electrical.") {
+        Some(ELECTRICAL)
+    } else if id.starts_with("heat.whatif.") {
+        Some(COOLING_WHATIF)
+    } else if id.starts_with("heat.") {
+        Some(HEAT)
     } else {
         None
     }
@@ -54,7 +76,7 @@ pub(in crate::app) fn pane_of_step(step: &Step) -> Option<&'static str> {
 
 fn asks_a_question(check: &Check) -> bool {
     match check {
-        Check::Predicted(_) => true,
+        Check::Predicted(_) | Check::PredictedRight(_) => true,
         Check::All(list) | Check::Any(list) => list.iter().any(asks_a_question),
         Check::Not(inner) => asks_a_question(inner),
         _ => false,
@@ -80,6 +102,10 @@ mod tests {
     fn a_step_works_in_the_pane_of_its_anchor_or_of_what_it_expects() {
         assert_eq!(pane_of_anchor("plc.text"), Some(PLC));
         assert_eq!(pane_of_anchor("live.current_paths"), Some(LIVE));
+        assert_eq!(pane_of_anchor("calc.tab.energy"), Some(CALCULATIONS));
+        assert_eq!(pane_of_anchor("safety.duty.cycle"), Some(SAFETY));
+        assert_eq!(pane_of_anchor("heat.whatif.go"), Some(COOLING_WHATIF));
+        assert_eq!(pane_of_anchor("heat.cooling_whatif"), Some(HEAT));
         let elsewhere = "inspector.tag";
         assert_eq!(pane_of_anchor(elsewhere), None);
         let hold = Check::All(vec![

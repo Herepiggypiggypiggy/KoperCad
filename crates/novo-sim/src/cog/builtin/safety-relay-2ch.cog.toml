@@ -1,0 +1,21 @@
+# The built-in model of the two-channel safety relay module (iec/modules/safety_relay_2ch).
+# As safety-relay.cog.toml, with the reset loop (button and contactor feedback) between
+# S33 and S34 and no monitoring contact. A simulation aid, not a safety function.
+[behavior]
+kind = "plc_program"
+program = "safety-relay-2ch.st"
+
+[behavior.inputs]
+"%IX0.0" = { sense = "powered", terminals = ["A1", "A2"] }
+"%IX0.1" = { sense = "external_paths_closed", pairs = [["S11", "S12"]] }
+"%IX0.2" = { sense = "external_paths_closed", pairs = [["S21", "S22"]] }
+"%IX0.3" = { sense = "external_paths_closed", pairs = [["S33", "S34"]] }
+"%IX0.4" = { sense = "external_paths_closed", pairs = [["S11", "S21"]] }
+
+[behavior.outputs]
+"%QX0.0" = { action = "switch_contacts", pairs = [["13", "14"], ["23", "24"]], rest = "open" }
+"%QX0.1" = { action = "switch_contacts", pairs = [["33", "34"]], rest = "open" }
+
+[behavior.params]
+discrepancy = 0.5
+stop_delay = 0
