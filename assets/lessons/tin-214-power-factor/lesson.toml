@@ -36,8 +36,8 @@ Hier lees je hem voor de twee pompen en zie je wat een condensatorbank zou moete
 id = "select-m1"
 title = "Select -M1"
 title_nl = "Selecteer -M1"
-text = "Select the motor first, so that its rows are in the Inspector while the Calculations window is open."
-text_nl = "Selecteer eerst de motor, zodat zijn rijen in de Inspector staan terwijl het venster Berekeningen open is."
+text = "Select the motor first, so that its rows are in the Inspector while the Calculations pane is open."
+text_nl = "Selecteer eerst de motor, zodat zijn rijen in de Inspector staan terwijl het paneel Berekeningen open is."
 how = [
   "Click the motor -M1 on the drawing.",
 ]
@@ -82,10 +82,10 @@ why_nl = "De bank hoeft alleen het deel van het blindvermogen weg te nemen dat b
 
 [[step]]
 id = "open-calc"
-title = "Open the Calculations window"
-title_nl = "Open het venster Berekeningen"
-text = "The energy figures sit in the Calculations window, on their own tab."
-text_nl = "De energiecijfers staan in het venster Berekeningen, op een eigen tabblad."
+title = "Open the Calculations pane"
+title_nl = "Open het paneel Berekeningen"
+text = "The energy figures sit in the Calculations pane, on their own tab."
+text_nl = "De energiecijfers staan in het paneel Berekeningen, op een eigen tabblad."
 how = [
   "In the KoperCAD menu, open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
 ]
