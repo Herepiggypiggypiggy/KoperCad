@@ -34,7 +34,8 @@ text "30"
 key Enter
 wait 5
 shot 03-length-typed
-click_text "Next"
+# The step ticks on the length and may move on by itself.
+try click_text "Next"
 wait 4
 note step 4 open the single-line report
 shot 04-open-card

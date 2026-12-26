@@ -494,6 +494,42 @@ fn an_open_menu_moves_a_ticked_step_on_and_stays_open() {
     assert!(egui::Popup::is_any_open(&lv.d.ctx), "the menu closed");
 }
 
+/// What typing in the Length m box of the wire at `pin` stores.
+fn set_length(lv: &mut Lv, pin: &str, metres: f64) {
+    let doc = lv.d.app.backend.document_mut().unwrap();
+    let project = doc.project();
+    let wires: Vec<_> = novo_learn::check::pins_named(project, pin)
+        .into_iter()
+        .flat_map(|p| project.wires_at(p))
+        .collect();
+    assert!(!wires.is_empty(), "no wire at {pin}");
+    doc.transact("length", |tx| {
+        for id in &wires {
+            tx.update::<novo_core::Wire>(*id, |w| {
+                w.properties
+                    .insert("length_m".into(), novo_core::Value::Float(metres));
+            })?;
+        }
+        Ok(())
+    })
+    .unwrap();
+}
+
+#[test]
+fn the_cable_length_steps_tick_on_the_length_they_ask_for() {
+    for (id, step, pin, metres) in [
+        ("tin208-short-circuit", "length", "-Q10:2", 40.0),
+        ("tin208-single-line", "length", "-Q1:2", 30.0),
+    ] {
+        let mut lv = Lv::start(id);
+        skip_to(&mut lv, step);
+        lv.not_yet(step);
+        set_length(&mut lv, pin, metres);
+        lv.frames(2);
+        lv.ticked(step);
+    }
+}
+
 #[test]
 fn the_renumber_preview_ticks_the_step_that_asks_to_read_it() {
     let mut lv = Lv::start("tin213-numbering-schemes");
