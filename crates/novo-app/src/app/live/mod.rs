@@ -512,6 +512,10 @@ impl LiveView {
             let mut netlist = project.netlist();
             // The coils that were on stay on while their own contacts feed
             // them, so a seal-in circuit holds after the button is released.
+            // A plant that starts from rest does so for the comparison too.
+            if self.solved.is_none() {
+                self.defects.forget_healthy();
+            }
             let held = self
                 .solved
                 .as_ref()
@@ -550,6 +554,9 @@ impl LiveView {
                 defects: self.defects.generation(),
                 cogs: false,
             });
+        }
+        if let Some(s) = self.solved.as_ref() {
+            self.defects.follow(&s.settled.energized, &self.clock);
         }
         if let (Some(before), Some(clock)) = (before, clock_before) {
             self.note_order(project, before, clock);
@@ -750,8 +757,14 @@ impl LiveView {
 
     /// After a repair: the circuits that depend on the repaired devices come to rest (their
     /// buttons, hand-switched coils and sealed-in contactors), the rest of the plant keeps
-    /// running. False when that cannot be told, and the caller rests the whole plant.
-    pub(super) fn rest_circuit_of(&mut self, project: &Project, repaired: &[Defect]) -> bool {
+    /// running. A sealed-in line that would pull one of the `proof` coils in by itself rests too.
+    /// False when that cannot be told, and the caller rests the whole plant.
+    pub(super) fn rest_circuit_of(
+        &mut self,
+        project: &Project,
+        repaired: &[Defect],
+        proof: &[&str],
+    ) -> bool {
         let devices: Option<Vec<&str>> = repaired.iter().map(Defect::sits_on_device).collect();
         let Some(devices) = devices.filter(|d| !d.is_empty()) else {
             return false;
@@ -763,7 +776,7 @@ impl LiveView {
         let Some(solved) = self.solved.as_mut() else {
             return false;
         };
-        let Some(gone) = novo_sim::inject::resting_after_repair(
+        let Some(mut gone) = novo_sim::inject::resting_after_repair(
             project,
             &self.poles,
             &self.forced,
@@ -785,6 +798,24 @@ impl LiveView {
                 }
             }
         }
+        let left: BTreeSet<SymbolId> = solved
+            .settled
+            .energized
+            .difference(&gone)
+            .copied()
+            .collect();
+        let forced: BTreeSet<SymbolId> = self.forced.difference(&gone).copied().collect();
+        let Some(sealed) = novo_sim::inject::resting_for_proof(
+            project,
+            &self.poles,
+            &forced,
+            &left,
+            &self.clock,
+            proof,
+        ) else {
+            return false;
+        };
+        gone.extend(sealed);
         solved.settled.energized.retain(|coil| !gone.contains(coil));
         self.forced.retain(|coil| !gone.contains(coil));
         self.pushing = None;
@@ -1354,16 +1385,10 @@ pub(super) fn potential_color(potential: &Potential) -> egui::Color32 {
         PotentialKind::DcPositive => color(palette.dc_positive),
         PotentialKind::DcNegative => color(palette.dc_negative),
         PotentialKind::Line | PotentialKind::Signal => {
-            let slot = potential
-                .name
-                .chars()
-                .rev()
-                .find_map(|c| c.to_digit(10))
-                .map_or_else(
-                    || potential.name.bytes().map(usize::from).sum::<usize>(),
-                    |d| d.saturating_sub(1) as usize,
-                )
-                % palette.line.len();
+            let slot = novo_sim::phase_number(&potential.name).map_or_else(
+                || potential.name.bytes().map(usize::from).sum::<usize>(),
+                |d| d.saturating_sub(1) as usize,
+            ) % palette.line.len();
             color(palette.line[slot])
         }
     }
@@ -1854,13 +1879,22 @@ impl NovoApp {
             .potentials()
             .map(|p| (p.id, (p.name.clone(), potential_color(p))))
             .collect();
-        let states = novo_sim::device_states(project, &solved.netlist, &solved.settled);
+        let mut states = novo_sim::device_states(project, &solved.netlist, &solved.settled);
+        // The story keeps the circuit's own account, so it gains no line while a button is held;
+        // it only drops "brake is shut" for a motor the drive run turns.
+        let mut told = states.clone();
+        self.wb
+            .sim_windows
+            .drive_run
+            .turn_motors(project, &mut states);
+        told.waiting.retain(|m| states.waiting.contains(m));
+        told.assumed.retain(|m| states.assumed.contains(m));
         let poles = solved.settled.poles.clone();
         // A lesson that keeps a fault hidden also keeps its cause out of this line (R-04).
         let story = novo_sim::explain::story_hiding(
             project,
             &solved.settled,
-            &states,
+            &told,
             // Named as the drawing in view prints it (SO-31).
             &|s| name_on_page(project, page, s),
             live.defects.any_masked(),

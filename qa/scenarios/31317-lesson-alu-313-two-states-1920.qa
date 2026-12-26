@@ -1,6 +1,7 @@
 @title Lesson walk by real input: Retrofit: keep the old and the new state in one project (alu-313-two-states) at 1920x1080
 @area Learn
 @sizes 1920x1080
+@auto_next
 # Hand-finished from `kopercad-cli lesson qa alu-313-two-states`: the Project options window is driven by clicks at the positions of this size (its text fields are not widgets with labels); the window is floated so that all of it shows (the Inspector squeezes it at the side).
 key ctrl+k
 wait 4
