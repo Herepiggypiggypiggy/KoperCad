@@ -36,26 +36,32 @@ fn main() -> eframe::Result {
         }
     });
     let result = novo_app::run();
+    novo_app::diag::window_loop_ended();
     // The program came back by itself (closed early, or an error it reports
     // below): that is not a start that died.
     novo_app::startup::ended();
     if let Err(e) = &result {
         // Release builds on Windows have no console, so say it in a dialog.
         log::error!("KoperCAD could not start: {e}");
+        let text = e.to_string();
+        let advice = novo_app::diag::plain_start_reason(&text).unwrap_or(
+            "KoperCAD needs a graphics driver with Vulkan, DirectX 12 or OpenGL support. \
+             Update the graphics driver, or on a remote desktop or virtual machine start KoperCAD \
+             on the local screen. If it still fails, start KoperCAD (safe graphics) from the Start menu, or run \
+             kopercad.exe --safe-graphics: it uses the software renderer, which is slower \
+             but needs no graphics driver.",
+        );
+        let log = novo_app::diag::log_dir()
+            .map(|d| format!("\n\nThe log is in {}", d.display()))
+            .unwrap_or_default();
+        eprintln!("KoperCAD could not start: {text}\n{advice}");
         rfd::MessageDialog::new()
             .set_level(rfd::MessageLevel::Error)
             .set_title("KoperCAD could not start")
-            .set_description(format!(
-                "{e}\n\nKoperCAD needs a graphics driver with Vulkan, DirectX 12 or OpenGL support. \
-                 Update the graphics driver, or on a remote desktop or virtual machine start KoperCAD \
-                 on the local screen. If it still fails, start KoperCAD (safe graphics) from the Start menu, or run \
-                 kopercad.exe --safe-graphics: it uses the software renderer, which is slower \
-                 but needs no graphics driver.{}",
-                novo_app::diag::log_dir()
-                    .map(|d| format!("\n\nThe log is in {}", d.display()))
-                    .unwrap_or_default()
-            ))
+            .set_description(format!("{advice}\n\nDetails: {text}{log}"))
             .show();
+        // Nothing may keep a program without a window alive (walk PC2-207).
+        std::process::exit(1);
     }
     result
 }

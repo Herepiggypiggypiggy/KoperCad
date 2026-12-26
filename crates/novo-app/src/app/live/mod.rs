@@ -1309,7 +1309,10 @@ fn operators_against(
             continue;
         }
         let kind = hand_kind(key);
-        let poles = if kind == HandKind::Protective {
+        // A tripped breaker's handle shows it; a blown cartridge looks like a good one, so a
+        // fuse's row follows the hand and cannot give a planted fault away (walk PC2-200).
+        let fuse = is_fuse(project, s.id);
+        let poles = if kind == HandKind::Protective && !fuse {
             settled
         } else {
             hand
@@ -1319,6 +1322,8 @@ fn operators_against(
                 .any(|g| poles.is_closed(m, g) != rest.is_closed(m, g))
         });
         let (kind_text, state, action) = match (kind, active) {
+            (HandKind::Protective, false) if fuse => ("fuse", "fitted", "Pull"),
+            (HandKind::Protective, true) if fuse => ("fuse", "pulled", "Put back"),
             (HandKind::Pushbutton, false) => ("push button", "released", "Hold to press"),
             (HandKind::Pushbutton, true) => ("push button", "pressed", "Hold to press"),
             (HandKind::EmergencyStop, false) => ("emergency stop", "released", "Press in"),
@@ -2769,8 +2774,10 @@ impl NovoApp {
             &self.wb.live.poles,
             shown.as_ref().unwrap_or(poles),
         );
+        let masked = self.wb.live.defects.any_masked();
         let tripped: BTreeSet<SymbolId> = operators
             .iter()
+            .filter(|o| !(masked && o.kind == "fuse"))
             .filter(|o| self.wb.live.tripped_guard(project, o.symbol).is_some())
             .map(|o| o.symbol)
             .collect();
@@ -4086,6 +4093,41 @@ mod tests {
         assert!(!shown.is_closed(breaker, 0));
         let shown = handle_poles(project, page, &rest, &open, &["-F1"]);
         assert!(shown.is_closed(breaker, 0));
+    }
+
+    /// PC2-200: a fuse is pulled, not switched, and a blown one looks like a good one.
+    #[test]
+    fn a_blown_fuse_does_not_show_on_its_row() {
+        let mut doc = Document::default();
+        let (out, _) = doc
+            .transact("Draw", |tx| {
+                let page = tx.add_page("1")?;
+                let f1 = tx.add_device(novo_core::DeviceTag::product("F1"), "")?;
+                let role = SymbolRole::Device {
+                    device: f1,
+                    main: true,
+                };
+                let fuse = part(tx, page, "iec/protection/fuse_3p", 0.0, role);
+                tx.update::<novo_core::SymbolInstance>(fuse, |s| {
+                    s.pass_through = vec![vec![0, 1]]
+                })?;
+                Ok((page, fuse))
+            })
+            .unwrap();
+        let (page, fuse) = out;
+        let project = doc.project();
+        let rest = novo_sim::rest_state(project);
+        let mut blown = rest.clone();
+        blown.set_all(project, fuse, !rest.is_closed(fuse, 0));
+        let ops = operators_against(project, page, &rest, &blown, &rest);
+        assert_eq!(
+            (ops[0].kind, ops[0].state, ops[0].action, ops[0].active),
+            ("fuse", "fitted", "Pull", false)
+        );
+        let ops = operators_against(project, page, &blown, &blown, &rest);
+        assert_eq!((ops[0].state, ops[0].action), ("pulled", "Put back"));
+        let shown = handle_poles(project, page, &rest, &blown, &[]);
+        assert_eq!(shown.is_closed(fuse, 0), rest.is_closed(fuse, 0));
     }
 }
 

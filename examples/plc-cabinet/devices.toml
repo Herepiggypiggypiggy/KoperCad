@@ -37,6 +37,7 @@ generic = true
 reason = "exported from a built project: replace with a catalogue part"
 
 [article.props]
+coil_voltage_v = 24.0
 ac3_current_a = 9.0
 poles = 3.0
 
@@ -184,6 +185,7 @@ generic = true
 reason = "exported from a built project: replace with a catalogue part"
 
 [article.props]
+coil_voltage_v = 24.0
 
 [[article]]
 id = "SELECTOR-22MM-2POS"
@@ -224,6 +226,7 @@ generic = true
 reason = "exported from a built project: replace with a catalogue part"
 
 [article.props]
+voltage_v = 24.0
 
 [[device]]
 tag = "=PLC+CAB-Q1"

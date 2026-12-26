@@ -271,6 +271,7 @@ pub const CONTACTOR_9: Article = Article {
     size: (45.0, 85.0, 93.0),
     loss_w: 2.5,
     props: &[
+        ("coil_voltage_v", 24.0),
         ("ac3_current_a", 9.0),
         ("rated_power_kw", 4.0),
         ("poles", 3.0),
@@ -295,14 +296,14 @@ pub const RELAY: Article = Article {
     description: "Interface relay 1 changeover, 24 V DC coil",
     size: (15.0, 78.0, 70.0),
     loss_w: 0.5,
-    props: &[],
+    props: &[("coil_voltage_v", 24.0)],
 };
 pub const TIMER: Article = Article {
     order: "TIMER-ON-24VDC",
     description: "Timing relay, on-delay 0.1 to 30 s, 24 V DC",
     size: (22.0, 78.0, 70.0),
     loss_w: 1.0,
-    props: &[],
+    props: &[("coil_voltage_v", 24.0)],
 };
 pub const ESTOP: Article = Article {
     order: "ESTOP-22MM-2NC",
@@ -478,7 +479,7 @@ pub const SAFETY_RELAY: Article = Article {
     description: "Emergency stop relay, 24 V DC, 3 safety contacts, manual reset",
     size: (22.5, 100.0, 120.0),
     loss_w: 1.5,
-    props: &[],
+    props: &[("coil_voltage_v", 24.0)],
 };
 pub const KEYSWITCH: Article = Article {
     order: "KEYSWITCH-22MM-2POS",
@@ -513,5 +514,27 @@ pub const VALVE: Article = Article {
     description: "Solenoid valve 2/2 way, 24 V DC",
     size: (40.0, 60.0, 70.0),
     loss_w: 0.0,
-    props: &[],
+    props: &[("voltage_v", 24.0)],
 };
+
+#[cfg(test)]
+mod coil_tests {
+    use super::*;
+
+    /// A meter across a coil reads V²/P from the rated voltage. An article that names 24 V only
+    /// in its text was read at 230 V where a PLC output feeds it: 17.6 kΩ for a small contactor
+    /// (walk PC2-197).
+    #[test]
+    fn every_24_v_coil_article_states_its_voltage_as_data() {
+        for a in [CONTACTOR_9, RELAY, TIMER, SAFETY_RELAY, VALVE] {
+            assert!(a.description.contains("24 V DC"), "{}", a.order);
+            assert!(
+                a.props
+                    .iter()
+                    .any(|(k, v)| (*k == "coil_voltage_v" || *k == "voltage_v") && *v == 24.0),
+                "{}",
+                a.order
+            );
+        }
+    }
+}
