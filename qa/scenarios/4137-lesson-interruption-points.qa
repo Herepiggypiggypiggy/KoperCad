@@ -1,6 +1,7 @@
 @title Lesson walk by real input: Signals across pages (interruption-points)
 @area Learn
-# Hand-finished from `kopercad-cli lesson qa interruption-points` (at 1366x768 the sheet is scrolled to the spot below -S1:14 before the click). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+@auto_next
+# Hand-finished from `kopercad-cli lesson qa interruption-points` (at 1366x768 the sheet is scrolled to the spot below -S1:14 before the click; the runner also presses Next after a tick (@auto_next)). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
 text "Signals across pages"
