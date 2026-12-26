@@ -9,6 +9,64 @@ use crate::theme::ui_palette;
 
 const GRID_MM: f64 = 100.0;
 const PORT_HIT: f32 = 9.0;
+/// The least distance on screen between two ports on one edge of a machine, so that each can
+/// be told apart and clicked when the view is zoomed out.
+const PORT_GAP: f32 = 11.0;
+
+/// Pushes one machine's ports apart along their edge when the zoom has drawn them closer
+/// than [`PORT_GAP`]. The middle of each edge's ports stays where it was.
+pub(super) fn spread_ports(spots: &mut [(PortRef, PortKind, Pos2)]) {
+    for side in 0..3 {
+        let on: Vec<usize> = (0..spots.len())
+            .filter(|&n| logic::port_side(spots[n].1) == side)
+            .collect();
+        let (Some(&a), Some(&b)) = (on.first(), on.last()) else {
+            continue;
+        };
+        let along_x = side == 2;
+        let at = |p: Pos2| if along_x { p.x } else { p.y };
+        let (lo, hi) = (at(spots[a].2), at(spots[b].2));
+        let gaps = (on.len() - 1) as f32;
+        if gaps == 0.0 || (hi - lo) >= gaps * PORT_GAP {
+            continue;
+        }
+        let start = (lo + hi) / 2.0 - gaps * PORT_GAP / 2.0;
+        for (k, &n) in on.iter().enumerate() {
+            let v = start + k as f32 * PORT_GAP;
+            if along_x {
+                spots[n].2.x = v;
+            } else {
+                spots[n].2.y = v;
+            }
+        }
+    }
+}
+
+/// The last message (linked, refused and why), over the foot of the plan. It takes no room in
+/// the layout, so the plan does not move under the pointer when a long one appears.
+fn notice(ui: &mut egui::Ui, win: &SiteBuilder, canvas: Rect) {
+    let Some(text) = &win.notice else {
+        return;
+    };
+    let p = ui_palette();
+    let area = canvas.shrink(6.0);
+    let mut over = ui.new_child(
+        egui::UiBuilder::new()
+            .max_rect(area)
+            .layout(egui::Layout::bottom_up(egui::Align::Min)),
+    );
+    egui::Frame::new()
+        .fill(p.raised)
+        .inner_margin(4.0)
+        .corner_radius(3.0)
+        .show(&mut over, |ui| {
+            ui.add(
+                egui::Label::new(egui::RichText::new(text).color(p.text_secondary))
+                    .wrap()
+                    .selectable(false),
+            );
+        });
+}
 
 /// Colour and dash of a link type: one palette role each, so a drawing reads
 /// the same on every site.
@@ -21,20 +79,6 @@ pub(super) fn link_style(kind: LinkKind) -> (Color32, bool, &'static str) {
         LinkKind::Safety => (p.warning, false, "Safety"),
         LinkKind::Bus => (p.text_secondary, true, "Bus"),
         LinkKind::Process => (p.success, false, "Process"),
-    }
-}
-
-fn kind_word(k: PortKind) -> &'static str {
-    match k {
-        PortKind::PowerIn => "power in",
-        PortKind::PowerOut => "power out",
-        PortKind::SignalIn => "signal in",
-        PortKind::SignalOut => "signal out",
-        PortKind::Interlock => "interlock",
-        PortKind::Safety => "safety",
-        PortKind::Bus => "bus",
-        PortKind::ProcessIn => "process in",
-        PortKind::ProcessOut => "process out",
     }
 }
 
@@ -181,7 +225,6 @@ fn deliver(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
 }
 
 fn design(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
-    let p = ui_palette();
     ui.horizontal_wrapped(|ui| {
         ui.label(egui::RichText::new(&win.site.name).strong());
         ui.label(format!(
@@ -206,9 +249,6 @@ fn design(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
         if gen_btn.clicked() {
             acts.generate_preview = true;
         }
-        if let Some(n) = &win.notice {
-            ui.colored_label(p.text_secondary, n);
-        }
     });
     preview_banner(ui, win, acts);
     let h = (ui.available_height() - 4.0).max(280.0);
@@ -226,6 +266,7 @@ fn design(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
         let w = (ui.available_width() - right - 8.0).max(320.0);
         let (resp, painter) = ui.allocate_painter(Vec2::new(w, h), Sense::click_and_drag());
         plan(ui, win, &resp, &painter);
+        notice(ui, win, resp.rect);
         ui.allocate_ui_with_layout(
             Vec2::new(right, h),
             egui::Layout::top_down(egui::Align::Min),
@@ -467,9 +508,11 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
     // Remember where every port is, for links and hit tests.
     let mut spots: Vec<(PortRef, PortKind, Pos2)> = Vec::new();
     for i in win.site.instances.values() {
+        let first = spots.len();
         for (id, kind, (x, y)) in logic::port_spots(i) {
             spots.push((PortRef::new(i.id, &id), kind, map.to_screen(x, y)));
         }
+        spread_ports(&mut spots[first..]);
     }
     let at = |r: &PortRef| spots.iter().find(|s| &s.0 == r).map(|s| s.2);
     // Links under the machines.
@@ -539,6 +582,7 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
     }
     // Ports on top.
     let mut port_hit: Option<(PortRef, PortKind)> = None;
+    let mut nearest = PORT_HIT;
     for (r, kind, pos) in &spots {
         let kind_col = link_style(kind_link(*kind)).0;
         let linked = win.site.links.values().any(|l| &l.from == r || &l.to == r);
@@ -549,7 +593,10 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
             if linked || armed { kind_col } else { p.sunken },
             Stroke::new(1.5, kind_col),
         );
-        if pointer.is_some_and(|m| m.distance(*pos) <= PORT_HIT) {
+        if let Some(d) = pointer.map(|m| m.distance(*pos))
+            && d <= nearest
+        {
+            nearest = d;
             port_hit = Some((r.clone(), *kind));
         }
     }
@@ -563,13 +610,9 @@ fn plan(ui: &mut egui::Ui, win: &mut SiteBuilder, resp: &egui::Response, painter
     if let Some((r, kind)) = &port_hit
         && let Ok((inst, port)) = win.site.port(r)
     {
-        let label = if port.label.is_empty() {
-            port.id.clone()
-        } else {
-            port.label.clone()
-        };
+        let label = port.shown().to_owned();
         resp.clone().on_hover_ui_at_pointer(|ui| {
-            ui.label(format!("{}.{}: {}", inst.name, label, kind_word(*kind)));
+            ui.label(format!("{} {}: {}", inst.name, label, kind.word()));
             if !port.role.is_empty() {
                 ui.label(format!("role {}", port.role));
             }
@@ -654,12 +697,6 @@ fn interact(
     let delta = resp.drag_delta();
     // Keys.
     if resp.hovered() || resp.has_focus() {
-        if ui.input(|i| i.key_pressed(egui::Key::Escape))
-            && (win.pending.is_some() || win.armed.is_some())
-        {
-            win.pending = None;
-            win.armed = None;
-        }
         if ui.input(|i| i.key_pressed(egui::Key::Delete)) {
             delete_selected(win);
         }
@@ -976,7 +1013,7 @@ fn instance_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model
                 } else {
                     &port.label
                 },
-                kind_word(port.kind),
+                port.kind.word(),
                 if n == 0 {
                     String::new()
                 } else {
@@ -1031,7 +1068,7 @@ fn link_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model::Li
     let name = |r: &PortRef| {
         win.site
             .port(r)
-            .map(|(i, port)| format!("{}.{}", i.name, port.id))
+            .map(|(i, port)| format!("{} {}", i.name, port.shown()))
             .unwrap_or_default()
     };
     let (c, _, w) = link_style(l.kind);
@@ -1104,6 +1141,7 @@ mod touch_tests {
                     let (resp, painter) =
                         ui.allocate_painter(ui.available_size(), Sense::click_and_drag());
                     plan(ui, win, &resp, &painter);
+                    notice(ui, win, resp.rect);
                 });
         });
         out.textures_delta.clear();

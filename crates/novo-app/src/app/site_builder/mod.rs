@@ -201,6 +201,15 @@ impl NovoApp {
         let Some(mut win) = self.wb.engineering.site_builder.take() else {
             return;
         };
+        // Escape first drops a link being drawn or a machine picked from the list; only the
+        // next one closes the window.
+        if (win.pending.is_some() || win.armed.is_some())
+            && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape))
+        {
+            win.pending = None;
+            win.armed = None;
+            win.notice = None;
+        }
         let mut open = true;
         let mut acts = Acts::default();
         super::panel::dialog(ctx, "Factory builder", [1040.0, 660.0])
