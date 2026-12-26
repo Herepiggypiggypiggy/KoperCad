@@ -104,6 +104,22 @@ pub struct PickLine {
     pub basis: Basis,
 }
 
+impl PickLine {
+    /// What names this line in the project's picked list. The quantity is part of it, so a line
+    /// whose quantity changes has to be picked again.
+    pub fn key(&self) -> String {
+        format!(
+            "{}|{}|{} {}|{}|{}",
+            self.phase.key(),
+            self.item,
+            num(self.qty),
+            self.unit,
+            self.from,
+            self.for_
+        )
+    }
+}
+
 /// One cut of a bar, with the name of the piece.
 #[derive(Debug, Clone, PartialEq)]
 pub struct SawCut {

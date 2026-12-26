@@ -48,6 +48,7 @@ pub const FIXED_SECTION_TITLES: &[&str] = &[
     "Safety requirements",
     "Safety requirements, levels and times",
     "Validation plan and records",
+    "Glands and holes in all cabinets",
 ];
 
 /// Section titles that are fixed text with project numbers filled in, as
@@ -336,6 +337,46 @@ pub const FIXED_CELL_TEXTS: &[&str] = &[
     "automatic, manual, maintenance",
     "setup, manual, maintenance",
     "automatic, setup, manual, maintenance",
+    "Enclosure shell and door (steel sheet)",
+    "Mounting plate (steel sheet)",
+    "DIN rails",
+    "Wiring ducts with covers",
+    "Wires routed on the plate",
+    "Lifting",
+    "Load per eye bolt",
+    "two bolts, slings at 60\u{b0}",
+    "Devices' centre of weight",
+    "One person can carry it.",
+    "Two people, or a trolley.",
+    "Use a lifting device on the enclosure's eye bolts or a pallet truck.",
+    "own rule",
+    "stated",
+    "spare",
+    "shielded",
+    "shielded, EMC gland",
+    "proposed",
+    "no entry",
+    "does not fit",
+    "All rails",
+    "free = spare terminals",
+    "free = not drawn",
+    "Fuse link",
+    "Protective device",
+    "Contactor or relay",
+    "Lamp",
+    "Switch or button",
+    "Power supply",
+    "Kitting: pick list",
+    "a check failed",
+    "Series",
+    "Protection",
+    "Article",
+    "with door",
+    "none",
+    "Enclosure size",
+    "not set",
+    "Enclosure, width x height x depth",
+    "Plate setback from the back",
 ];
 
 /// Fixed cell texts with project numbers or names filled in, as `{name}`
@@ -450,6 +491,8 @@ pub const FIXED_CELL_PATTERNS: &[&str] = &[
     "{name}: the spec says auto reset, the function is set to manual",
     "{name}: the spec says auto reset, the function is set to auto",
     "{name}: the spec says auto reset, the function is set to ",
+    "{n} channels",
+    "{n} terminals",
 ];
 
 /// Whether a cell text is fixed program text: one of [`FIXED_CELL_TEXTS`]

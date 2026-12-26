@@ -8,6 +8,32 @@ use serde::{Deserialize, Serialize};
 
 /// Project property that holds changed kitting settings.
 pub const SETTINGS_KEY: &str = "kitting.settings";
+/// The pick lines already taken from the shelf, one [`PickLine::key`](crate::kitting::PickLine::key) a line.
+pub const PICKED_KEY: &str = "kitting.picked";
+
+/// The pick lines the project has ticked.
+pub fn picked(project: &novo_core::Project) -> std::collections::BTreeSet<String> {
+    match project.info().properties.get(PICKED_KEY) {
+        Some(Value::Text(t)) => t.lines().map(str::to_owned).collect(),
+        _ => Default::default(),
+    }
+}
+
+/// Stores the ticked pick lines; none removes the entry.
+pub fn set_picked(
+    tx: &mut novo_core::Tx<'_>,
+    lines: &std::collections::BTreeSet<String>,
+) -> novo_core::Result<()> {
+    let text = lines.iter().cloned().collect::<Vec<_>>().join("\n");
+    tx.set_info(|info| {
+        if text.is_empty() {
+            info.properties.remove(PICKED_KEY);
+        } else {
+            info.properties
+                .insert(PICKED_KEY.to_owned(), Value::Text(text));
+        }
+    })
+}
 
 /// What the shop buys and holds.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

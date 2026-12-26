@@ -41,13 +41,17 @@ fn edits_regenerate_only_affected_reports() {
             "cableschedule",
             "cutlist",
             "distribution",
+            "entries",
             "io",
             "labels",
             "plugs",
+            "progress",
             "queries",
             "singleline",
+            "spare",
             "terminals",
             "toc",
+            "weight",
             "wirecut",
             "wires"
         ]
@@ -85,6 +89,7 @@ fn edits_regenerate_only_affected_reports() {
             "io",
             "labels",
             "plugs",
+            "progress",
             "queries",
             "singleline",
             "terminals",
@@ -186,7 +191,7 @@ fn reports_regenerate_within_a_second_on_10k_objects() {
             .expect("edit");
         let start = Instant::now();
         stale = reports.notify(doc.project(), &changes).len();
-        assert_eq!(stale, 16);
+        assert_eq!(stale, 22);
         pages = 0;
         for output in reports.all(doc.project()) {
             let paged = paginate(output, &setup);

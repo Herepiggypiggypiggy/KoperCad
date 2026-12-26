@@ -271,7 +271,13 @@ fn xlsx_round_trips() {
             "Plug connection list",
             "Labels",
             "Single-line diagram",
-            "Front matter"
+            "Front matter",
+            "Weight and lifting",
+            "Cable entry schedule",
+            "Spare capacity",
+            "Build progress",
+            "Recommended spare parts",
+            "Enclosure order sheet"
         ]
     );
     // Cell by cell for the one-table sheets (a sheet with several sections

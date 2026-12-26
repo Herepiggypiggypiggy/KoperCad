@@ -1,0 +1,15 @@
+@title Weight and lifting report lists the cabinet, a total and how to carry it
+@area Reports
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+open_starter_example
+wait 40
+click_text Reports #2
+wait 40
+click_text "Weight and lifting"
+wait 40
+shot weight-and-lifting
+expect "Mounting plate (steel sheet)"
+expect "Total"
+expect "One person can carry it."
+check_layout

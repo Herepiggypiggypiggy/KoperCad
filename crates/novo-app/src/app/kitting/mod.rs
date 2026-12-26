@@ -37,6 +37,8 @@ struct Cache {
 pub(super) enum KitAct {
     Export,
     Save(KitSettings),
+    /// Tick or untick the pick line of this key.
+    Pick(String, bool),
 }
 
 fn lengths_text(list: &[f64]) -> String {
@@ -150,6 +152,7 @@ pub(super) fn kit_tab(
     ui: &mut egui::Ui,
     draft: &mut KitDraft,
     stored: &KitSettings,
+    picked: &std::collections::BTreeSet<String>,
     act: &mut Option<KitAct>,
 ) {
     draft.ensure(stored);
@@ -203,6 +206,15 @@ pub(super) fn kit_tab(
         for p in &plan.problems {
             ui.colored_label(crate::theme::ui_palette().warning, p);
         }
+        let done = plan
+            .picks
+            .iter()
+            .filter(|p| picked.contains(&p.key()))
+            .count();
+        if !plan.picks.is_empty() {
+            ui.label(format!("Picked {done} of {} lines", plan.picks.len()))
+                .on_hover_text("Tick a line when it is off the shelf. Kept in the project.");
+        }
         ui.add_space(4.0);
         super::dialog_ui::explained(
             ui,
@@ -214,8 +226,9 @@ pub(super) fn kit_tab(
             if picks.is_empty() {
                 continue;
             }
+            let taken = picks.iter().filter(|p| picked.contains(&p.key())).count();
             egui::CollapsingHeader::new(format!(
-                "Pick list {}  {} ({})",
+                "Pick list {}  {} ({taken} of {} picked)",
                 phase.step(),
                 phase.name(),
                 picks.len()
@@ -224,11 +237,16 @@ pub(super) fn kit_tab(
             .default_open(phase == Phase::Prepare)
             .show(ui, |ui| {
                 egui::Grid::new(("kit_pick", phase.key()))
-                    .num_columns(3)
+                    .num_columns(4)
                     .spacing([10.0, 4.0])
                     .striped(true)
                     .show(ui, |ui| {
                         for p in picks {
+                            let key = p.key();
+                            let mut on = picked.contains(&key);
+                            if ui.checkbox(&mut on, "").on_hover_text("Picked").changed() {
+                                *act = Some(KitAct::Pick(key, on));
+                            }
                             ui.label(egui::RichText::new(num_text(p.qty)).strong());
                             ui.label(p.unit);
                             ui.vertical(|ui| {

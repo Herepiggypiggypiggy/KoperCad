@@ -77,6 +77,18 @@ fn the_packet_has_a_cover_then_the_parts_and_the_cover_names_the_right_pages() {
         cover.contains("between pins +") && cover.contains("pieces on the sheets"),
         "{cover}"
     );
+    // The sheets for wiring the cables in and moving the cabinet are in, on one-page cover.
+    assert!(
+        cover.contains("cable entries, weight") || cover.contains("Cable entries and weight"),
+        "{cover}"
+    );
+    assert!(
+        pages
+            .iter()
+            .skip(1)
+            .any(|p| p.contains("Weight and lifting")),
+        "no weight sheet"
+    );
     // Every "p. N" on the cover points at a page that starts the part.
     let marks: Vec<usize> = cover
         .split("p. ")
