@@ -1,6 +1,7 @@
 @title Lesson walk by real input: Name the choices: variants and the PDF of one machine (alu-315-variants, 1920)
 @area Learn
 @sizes 1920x1080
+@auto_next
 # Started from `kopercad-cli lesson qa alu-315-variants`, then edited by hand: Home before the selections, the motor circle clicked by point, expect "3 selected". "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
