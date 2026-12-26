@@ -572,6 +572,7 @@ fn a_lineup_over_its_incoming_switch_or_its_rating_says_so_in_the_issues() {
     assert_eq!(fault.len(), 1, "{fault:?}");
     assert_eq!(fault[0].0, novo_checks::Severity::Error);
     assert!(fault[0].1.contains("Icw, 1 s"));
+}
 
 /// What happens to a feeder while its Start button is held (or stuck closed) through an emergency
 /// stop, a breaker trip and a loss of the control supply: nothing may start by itself when the
