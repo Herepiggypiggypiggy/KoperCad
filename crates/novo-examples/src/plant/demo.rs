@@ -30,10 +30,14 @@ pub enum DemoKind {
     OvenThermostat,
     OvenPid,
     BottleFiller,
+    PickPlace,
+    CarPark,
+    Lift,
+    Mixer,
 }
 
 impl DemoKind {
-    pub const ALL: [DemoKind; 7] = [
+    pub const ALL: [DemoKind; 11] = [
         DemoKind::SortingConveyor,
         DemoKind::TankAndPump,
         DemoKind::SlidingDoor,
@@ -41,6 +45,10 @@ impl DemoKind {
         DemoKind::OvenThermostat,
         DemoKind::OvenPid,
         DemoKind::BottleFiller,
+        DemoKind::PickPlace,
+        DemoKind::CarPark,
+        DemoKind::Lift,
+        DemoKind::Mixer,
     ];
 
     pub fn title(self) -> &'static str {
@@ -52,6 +60,10 @@ impl DemoKind {
             DemoKind::OvenThermostat => "Oven",
             DemoKind::OvenPid => "Oven (PID)",
             DemoKind::BottleFiller => "Bottle filler",
+            DemoKind::PickPlace => "Pick and place",
+            DemoKind::CarPark => "Car park barrier",
+            DemoKind::Lift => "Lift",
+            DemoKind::Mixer => "Batch mixer",
         }
     }
 
@@ -64,6 +76,10 @@ impl DemoKind {
             DemoKind::OvenThermostat => Box::new(super::cells::Oven::new()),
             DemoKind::OvenPid => Box::new(super::cells::Oven::pid()),
             DemoKind::BottleFiller => Box::new(super::bottling::Filler::new()),
+            DemoKind::PickPlace => Box::new(super::pickplace::PickPlace::new()),
+            DemoKind::CarPark => Box::new(super::carpark::CarPark::new()),
+            DemoKind::Lift => Box::new(super::lift::Lift::new()),
+            DemoKind::Mixer => Box::new(super::mixer::Mixer::new()),
         }
     }
 }
@@ -581,7 +597,11 @@ impl CoSim {
 
     /// The plant of `kind` running a program of your own (Structured Text or ladder).
     pub fn with_program(kind: DemoKind, text: &str) -> Result<CoSim, ParseError> {
-        let demo = kind.build();
+        Self::with_demo(kind.build(), text)
+    }
+
+    /// A plant you built yourself (for instance with a fault set) running `text`.
+    pub fn with_demo(demo: Box<dyn Demo>, text: &str) -> Result<CoSim, ParseError> {
         let program = Program::parse(text)?;
         let operator = demo.operator_defaults();
         let mut sim = CoSim {

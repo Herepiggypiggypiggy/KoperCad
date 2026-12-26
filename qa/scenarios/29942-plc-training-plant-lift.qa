@@ -1,0 +1,30 @@
+@title PLC program: the Training plants window runs a four-floor lift that answers a call and opens its doors level with the floor
+@area Simulate
+@env KOPERCAD_MENU_NAMES=1
+# Call floor 2 at 5x: doors close, the car runs fast, slows in the zone, levels, doors open.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Simulate PLC program
+wait 8
+key Enter
+wait 30
+click_text "Training plants…"
+wait 20
+click_text "Lift"
+wait 10
+click_text "▶ Run plant"
+wait 10
+click_text "5×"
+hold_text "Call 2"
+wait_s 0.5
+release
+wait_s 1.5
+shot car-moving
+wait_s 5.0
+shot at-floor-two
+expect "Floor:"
+check_layout
