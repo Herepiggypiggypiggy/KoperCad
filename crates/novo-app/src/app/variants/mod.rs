@@ -494,7 +494,10 @@ devices and wires (or the page, when nothing is selected) then appear only with 
         if let Some(def) = define {
             touched = true;
             let id = def.id.clone();
-            if self.edit_project("Add option", |tx| options::define_option(tx, def)) {
+            // Defining an id again replaces the option; this form only adds.
+            if let Some(taken) = defs.iter().find(|o| o.id == id) {
+                win.error = Some(taken_message(taken));
+            } else if self.edit_project("Add option", |tx| options::define_option(tx, def)) {
                 win.error = None;
                 win.new = NewOption::default();
             } else {
@@ -1037,6 +1040,14 @@ fn choice_position(choices: &[String], stored: &str) -> usize {
     choices.iter().position(|c| c == stored).unwrap_or(0)
 }
 
+fn taken_message(taken: &OptionDef) -> String {
+    format!(
+        "'{}' is already used in conditions by {}. Type another id, or remove that option first.",
+        taken.id,
+        taken.label()
+    )
+}
+
 fn add_option_form(
     ui: &mut egui::Ui,
     form: &mut NewOption,
@@ -1514,6 +1525,13 @@ mod tests {
         assert_eq!(draft.feed(30.0, false, true), None);
         // A typed entry changes and ends in the same frame.
         assert_eq!(draft.feed(5.0, true, true), Some(5.0));
+    }
+
+    #[test]
+    fn a_taken_id_names_the_option_that_has_it() {
+        let taken = OptionDef::yes_no("pump", "Pump", false);
+        let message = taken_message(&taken);
+        assert!(message.starts_with("'pump' is already used in conditions by Pump."));
     }
 
     #[test]
