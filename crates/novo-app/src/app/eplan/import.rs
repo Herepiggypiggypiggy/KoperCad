@@ -227,7 +227,7 @@ impl NovoApp {
             Err(e) => {
                 self.job_fail(
                     "import.eplan",
-                    "Crane project import failed",
+                    "EPLAN import failed",
                     Level::Error,
                     format!("Could not import {}: {e}", path.display()),
                 );
