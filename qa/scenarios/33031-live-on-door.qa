@@ -1,4 +1,4 @@
-@title Live on the cabinet door: the push buttons can be pressed
+@title Live on the cabinet door: the push buttons show a state and a cap to press
 @area Cabinet
 # Live on the cabinet door: the door's push buttons get their state and a cap to press.
 # The plate list has no label of its own, so it and its door row are clicked by place.
