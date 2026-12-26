@@ -304,7 +304,8 @@ in the documentation.",
                     .list
                     .get(win.bound.selected)
                     .is_some_and(|f| f.sil_route());
-                ui.colored_label(
+                super::dialog_ui::wrapped_line(
+                    ui,
                     crate::theme::ui_palette().warning,
                     if sil {
                         novo_safety::SIL_DISCLAIMER

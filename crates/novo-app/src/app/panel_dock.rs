@@ -1110,8 +1110,20 @@ fn need_rule(total: f32, items: &[(f32, bool, bool)], needs: &[f32]) -> Vec<(f32
     }
     // A pane that stated a need asks for no more than it (a popped-out panel asking for its whole
     // body would otherwise squeeze the Live card above it, which the stack then shrinks).
-    for i in stated {
+    for &i in &stated {
         out[i].0 = out[i].0.min(need_of(i).max(PANE_MIN_HEIGHT));
+    }
+    // The plain panes keep their minimum, so the stated ones may not fit by a few points: the later
+    // stated panes (a popped-out panel, a form) give that up, never the first one (the Live card).
+    let used: f32 = open.iter().map(|i| out[*i].0).sum::<f32>() + folded * header;
+    let mut over = used - total;
+    for &i in stated.iter().skip(1).rev() {
+        if over <= 0.0 {
+            break;
+        }
+        let give = (out[i].0 - PANE_MIN_HEIGHT).clamp(0.0, over);
+        out[i].0 -= give;
+        over -= give;
     }
     out
 }
@@ -1130,6 +1142,20 @@ fn pin_rule(
     needs: &[f32],
 ) -> (Vec<(f32, bool)>, Vec<bool>) {
     pin_rule_keep(total, items, pin_want, needs, None, false, false, None)
+}
+
+/// The pane whose Close button lives in its docked header.
+const LIVE_CLOSE_PANE: &str = "live_card";
+const LIVE_CLOSE_WIDTH: f32 = 64.0;
+
+fn live_close_id() -> egui::Id {
+    egui::Id::new("live_card_header_close")
+}
+
+/// True once when the Close button in the Live card's docked header was clicked.
+pub(super) fn take_live_close(ctx: &egui::Context) -> bool {
+    ctx.data_mut(|d| d.remove_temp::<bool>(live_close_id()))
+        .unwrap_or(false)
 }
 
 /// What the pane a lesson step works in wants when it states no need (Defects: Faulty device, Repair).
@@ -1673,7 +1699,7 @@ pub(super) fn show_docked<R>(
                     // A card the learner just opened by command (Protective devices) is asked
                     // for its content height, so it is not left a strip with its buttons cut.
                     if let Some(w) = wanted(ctx, n) {
-                        let own = (w.y + HEADER + FORM_CHROME).min(OPENED_NEED);
+                        let own = (w.y + FORM_CHROME).min(OPENED_NEED);
                         raw[k].0 = raw[k].0.max(own);
                         needs[k] = needs[k].max(own);
                     }
@@ -1794,7 +1820,16 @@ pub(super) fn show_docked<R>(
                 };
                 // The buttons on the right (the other slots, float and close) keep their room;
                 // a longer title is cut with an ellipsis instead of running over them.
-                let title_room = (header.width() - title_x - BUTTON * 5.0 - 12.0).max(40.0);
+                let title_room = (header.width()
+                    - title_x
+                    - BUTTON * 5.0
+                    - 12.0
+                    - if name == LIVE_CLOSE_PANE {
+                        LIVE_CLOSE_WIDTH
+                    } else {
+                        0.0
+                    })
+                .max(40.0);
                 let title_font = egui::FontId::proportional(13.0);
                 let shown = fit_title(ui, title, &title_font, title_room);
                 // A label, not painted text: the title is in the widget tree (screen
@@ -1864,6 +1899,16 @@ pub(super) fn show_docked<R>(
                             {
                                 ask = Some(Ask::Move(to));
                             }
+                        }
+                        // The Live card's Close sits in its header, not on a row of its own: that
+                        // row cost a short stack the room for the card's last rows.
+                        if name == LIVE_CLOSE_PANE
+                            && ui
+                                .add(egui::Button::new("✕ Close").frame(false))
+                                .on_hover_text("Close the live view")
+                                .clicked()
+                        {
+                            ctx.data_mut(|d| d.insert_temp(live_close_id(), true));
                         }
                     },
                 );

@@ -519,11 +519,13 @@ impl Check {
                         .any(|have| have == tag || tag_matches_text(have, tag))
                 }
             }
-            Check::PoleClosed(tag) => cx
-                .facts
-                .live_closed
-                .iter()
-                .any(|have| tag_matches_text(have, tag)),
+            Check::PoleClosed(tag) => cx.facts.live_closed.iter().any(|have| {
+                if tag.contains(':') {
+                    same_pin(have, tag)
+                } else {
+                    tag_matches_text(have, tag)
+                }
+            }),
             Check::PotentialKind(p) => potential_kind_holds(cx, p),
             Check::Lit(pin) => cx.facts.live_pins.iter().any(|have| same_pin(have, pin)),
             Check::Potential(p) => potential_holds(cx, p),
@@ -1781,6 +1783,11 @@ mod tests {
         let yes = |text: &str, facts: &Facts| holds(&check(text), &doc, facts, &[]);
         assert!(yes("{ pole_closed = \"-K1\" }", &facts));
         assert!(!yes("{ pole_closed = \"-F1\" }", &facts));
+        // One pole of a button by its pin: the other pole being closed does not count.
+        facts.live_closed.insert("=A1+CAB-S2".into());
+        facts.live_closed.insert("=A1+CAB-S2:11".into());
+        assert!(yes("{ pole_closed = \"-S2:11\" }", &facts));
+        assert!(!yes("{ pole_closed = \"-S2:13\" }", &facts));
         // Feed symbols plus pins that define a potential.
         let feeds: usize = doc
             .project()

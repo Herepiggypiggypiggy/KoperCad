@@ -959,3 +959,45 @@ fn the_examples_have_no_link_that_cannot_work() {
         assert_eq!(bad, Vec::<String>::new(), "{name}");
     }
 }
+
+#[test]
+fn ports_drawn_on_top_of_each_other_are_pushed_apart() {
+    use eframe::egui::Pos2;
+    use novo_site::model::PortKind::*;
+    let r = |n: &str| PortRef::new(novo_site::model::InstanceId(1), n);
+    let mut spots = vec![
+        (r("a"), PowerOut, Pos2::new(50.0, 100.0)),
+        (r("b"), PowerOut, Pos2::new(50.0, 103.0)),
+        (r("c"), PowerOut, Pos2::new(50.0, 106.0)),
+        (r("d"), PowerIn, Pos2::new(10.0, 103.0)),
+    ];
+    super::view::spread_ports(&mut spots);
+    assert_eq!(spots[0].2, Pos2::new(50.0, 92.0));
+    assert_eq!(spots[1].2, Pos2::new(50.0, 103.0));
+    assert_eq!(spots[2].2, Pos2::new(50.0, 114.0));
+    assert_eq!(
+        spots[3].2,
+        Pos2::new(10.0, 103.0),
+        "one port alone stays put"
+    );
+}
+
+#[test]
+fn a_refused_link_names_the_ports_as_the_user_reads_them() {
+    let mut site = Site::new("T");
+    let board = entry("core.board");
+    let pump = entry("core.pump");
+    let b = place(&mut site, &board, 2000.0, 2000.0, 100.0).unwrap();
+    let p = place(&mut site, &pump, 9000.0, 2000.0, 100.0).unwrap();
+    let why = link(
+        &mut site,
+        PortRef::new(b, "out24"),
+        PortRef::new(p, "run_cmd"),
+    )
+    .unwrap_err();
+    assert!(
+        why.contains("Control supply 24 V (power out) cannot be linked to"),
+        "{why}"
+    );
+    assert!(!why.contains("out24") && !why.contains("PowerOut"), "{why}");
+}
