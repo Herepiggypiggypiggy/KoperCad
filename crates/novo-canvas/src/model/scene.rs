@@ -70,6 +70,8 @@ pub struct PageScene {
     /// The language the texts are shown in, and the project's own title block.
     pub(super) language: Option<DrawingLanguage>,
     pub(super) title: Option<novo_symbols::title_block::TitleBlock>,
+    /// Where the revision table stands, if the sheet shows one.
+    pub(super) table_spot: Option<super::sheet::TableSpot>,
     pub style: ModelStyle,
 }
 
@@ -108,6 +110,7 @@ impl PageScene {
             pin_leads: HashMap::new(),
             sheet: None,
             revisions: None,
+            table_spot: None,
             strip_heads: HashMap::new(),
             strip_tag_slots: HashMap::new(),
             strips_above: HashMap::new(),
@@ -269,6 +272,7 @@ impl PageScene {
         self.place_part_labels(None);
         self.refresh_notes(None);
         self.place_pin_names(None);
+        self.settle_revision_table(project);
     }
 
     /// Updates the scene after an edit. Returns whether anything changed.
@@ -513,6 +517,7 @@ impl PageScene {
         touched.extend(parts);
         self.refresh_notes(Some(&touched));
         self.place_pin_names(Some(&touched));
+        self.settle_revision_table(project);
         self.scene.revision() != rev
     }
 

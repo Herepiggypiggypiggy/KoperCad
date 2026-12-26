@@ -465,79 +465,97 @@ mm2 = 0.75
 [[wire]]
 page = "5"
 from = "s71:12"
-to = "s72:A1"
+to = "s72:11"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "s72:A2"
-to = "f73:1"
+from = "s72:12"
+to = "s73:A1"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "f74:1"
-to = "s75:13"
+from = "s73:A2"
+to = "f74:1"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "s75:14"
-to = "s76:A1"
+from = "f75:1"
+to = "s76:13"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "s76:A2"
-to = "f77:1"
+from = "s76:14"
+to = "s77:A1"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "f78:1"
-to = "s79:17"
+from = "s77:A2"
+to = "f78:1"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "s79:18"
-to = "s80:11"
+from = "f79:1"
+to = "s80:17"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "s80:12"
-to = "s81:A1"
+from = "s80:18"
+to = "s81:11"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "s81:A2"
-to = "f82:1"
+from = "s81:12"
+to = "s82:11"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "f83:1"
-to = "s84:33"
+from = "s82:12"
+to = "s83:A1"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "s84:34"
-to = "s85:11"
+from = "s83:A2"
+to = "f84:1"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "s85:12"
-to = "s86:A1"
+from = "f85:1"
+to = "s86:33"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
-from = "s86:A2"
-to = "f87:1"
+from = "s86:34"
+to = "s87:11"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s87:12"
+to = "s88:11"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s88:12"
+to = "s89:A1"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s89:A2"
+to = "f90:1"
 mm2 = 0.75
 
 [[cable]]

@@ -16,7 +16,7 @@ wait 12
 expect "Pages this makes"
 expect "Pick a page in the list to see it drawn."
 shot page-list-no-pick
-click_text "Structure overview"
+click_text "Incoming supply and main switch"
 wait 20
 expect "Page preview"
 shot page-drawn

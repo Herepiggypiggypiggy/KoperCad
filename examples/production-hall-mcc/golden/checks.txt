@@ -17,4 +17,3 @@ Warning check.cable_text: Cable =PHM-W28: core U, V, W, GNYE is not 6 mm²
 Warning check.cable_text: Cable =PHM-W29: core U, V, W, GNYE is not 6 mm²
 Warning check.cable_text: Cable =PHM-W30: core U, V, W, GNYE is not 6 mm²
 Warning check.cable_text: Cable =PHM-W31: core U, V, W, GNYE is not 6 mm²
-Warning check.overfull_duct: A duct carries 116% of its fill limit

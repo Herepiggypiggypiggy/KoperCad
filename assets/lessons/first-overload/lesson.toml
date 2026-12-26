@@ -24,10 +24,10 @@ id = "live-on"
 title = "Switch the live view on"
 title_nl = "Zet de live-weergave aan"
 text = """
-The starter you drew has one thing the real motor needs: protection against overload. Look at it working first. Start with the live view.
+This example starter has what the circuit you drew does not: overload relay -F2, the motor's protection. Watch it work. Start with the live view.
 """
 text_nl = """
-De starter die je tekende mist iets wat de echte motor nodig heeft: beveiliging tegen overbelasting. Kijk eerst hoe die werkt. Begin met de live-weergave.
+Deze voorbeeldstarter heeft wat je eigen schema nog niet heeft: thermisch relais -F2, de beveiliging van de motor. Kijk hoe het werkt. Begin met de live-weergave.
 """
 how = [
   "Press {key:sim.live} if the live view is not on yet.",
@@ -52,13 +52,14 @@ Start de motor. De spoel -K1 trekt aan en houdt zichzelf vast, zoals in de lesse
 """
 how = [
   "Press and hold the mouse button on the round badge of the start button **-S1**; a push button springs back when you let go.",
-  "The coil **-K1** pulls in and stays in.",
+  "The coil **-K1** pulls in and stays in. Watch it hold, then press {ui:build_order.next}: the overload comes next.",
 ]
 how_nl = [
   "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
-  "De spoel **-K1** trekt aan en blijft aan.",
+  "De spoel **-K1** trekt aan en blijft aan. Zie hem vasthouden en druk op {ui:build_order.next}: daarna komt de overbelasting.",
 ]
 expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+pause = true
 solve = [ { live_pole = { device = "-S1" } } ]
 hints = ["If nothing happens, hold the mouse button down a moment longer before you let go."]
 hints_nl = ["Gebeurt er niets, houd de muisknop dan iets langer ingedrukt voor je loslaat."]

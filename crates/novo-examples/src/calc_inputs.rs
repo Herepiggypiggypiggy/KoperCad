@@ -88,6 +88,14 @@ fn size_to_count(doc: &mut Document) -> Result<ChangeSet, String> {
         changes.merge(&more);
     }
     changes.merge(&size_cores(doc)?);
+    // Thicker wires fill the ducts further.
+    let ((), more) = doc
+        .transact(
+            "Ducts for the wire sizes",
+            crate::build::deepen_overfull_ducts,
+        )
+        .map_err(|e| e.to_string())?;
+    changes.merge(&more);
     Ok(changes)
 }
 
