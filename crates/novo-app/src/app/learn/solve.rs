@@ -798,9 +798,11 @@ impl NovoApp {
             &[AnyId::Symbol(feed)],
         )
         .ok_or("that symbol is not a potential feed")?;
+        // A project potential sits under Other…, beside the chips.
         let chip = menu
             .chips
             .iter()
+            .chain(&menu.others)
             .find(|c| c.name == args.chip)
             .cloned()
             .ok_or_else(|| format!("the menu has no chip `{}`", args.chip))?;

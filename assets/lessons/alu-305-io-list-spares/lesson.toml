@@ -204,7 +204,7 @@ how_nl = [
 ]
 point = { at = { page = "Digital inputs: operator panel", x = 256, y = 64 } }
 expect = { potential = { wire = "=PLC+CAB-S1:13", is = "+24V.IN" } }
-solve = [ { feed_row = { names = ["+24V.IN"], page = "Digital inputs: operator panel", x = 256, y = 64 } } ]
+solve = [ { feed_row = { names = ["L1"], page = "Digital inputs: operator panel", x = 256, y = 64 } }, { set_potential = { feed_at = [256.0, 64.0], page = "Digital inputs: operator panel", chip = "+24V.IN" } } ]
 
 [[step]]
 id = "list-open"
