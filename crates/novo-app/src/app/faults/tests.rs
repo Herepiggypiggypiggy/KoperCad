@@ -296,3 +296,56 @@ fn a_stuck_contact_of_a_sensor_or_contactor_acts_in_the_live_view() {
         assert_eq!(solved.settled.poles.is_closed(main.id, 0), welded, "{name}");
     }
 }
+
+/// A breaker goes into the study whether or not one is saved yet: a project without a
+/// `.faults.json` must not send it to the live view.
+#[test]
+fn a_breaker_without_a_saved_study_is_stored_with_a_short_circuit_and_not_put_live() {
+    let (dir, mut d) = drive();
+    d.app
+        .new_pump_station(&novo_examples::lineup::PumpStationInput::default());
+    d.frame();
+    let file = dir.path().join("plant.novo");
+    d.app.backend.save(&file).unwrap();
+    d.frame();
+    let sidecar = file.with_extension("faults.json");
+    assert!(!sidecar.exists());
+    let (symbol, tag) = {
+        let project = d.app.backend.document().unwrap().project();
+        project
+            .symbols()
+            .find_map(|s| {
+                let device = s.device().and_then(|id| project.device(id))?;
+                super::is_switchgear(&s.symbol.0).then(|| (s.id, device.tag.to_string()))
+            })
+            .expect("the pump station has a breaker or a fuse")
+    };
+    let page = d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .symbol(symbol)
+        .unwrap()
+        .page;
+    d.app.current_page = Some(page);
+    d.frame();
+    d.frame();
+    select(&mut d, &[AnyId::Symbol(symbol)]);
+    let ctx = d.ctx.clone();
+    d.app.run_command(&ctx, "sim.add_fault", None);
+    d.frame();
+    let window = d.app.wb.sim_windows.add_fault.take().expect("the form");
+    assert_eq!(
+        window.choice,
+        super::FaultChoice::Short(FaultKind::ThreePhase)
+    );
+    d.app
+        .add_fault_stored(&tag, FaultWhat::DeviceOpens, 0.0, 0.1);
+    d.frame();
+    assert!(!d.app.wb.live.on);
+    assert_eq!(d.app.wb.live.defects.count(), 0);
+    let study = Study::from_json(&std::fs::read_to_string(&sidecar).unwrap()).unwrap();
+    assert!(study.protects(&tag), "{tag}");
+}

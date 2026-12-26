@@ -685,6 +685,23 @@ pub(crate) struct AddFault {
     at_s: f64,
 }
 
+/// Whether a library symbol is a protective device the fault study runs.
+fn is_switchgear(path: &str) -> bool {
+    path.rsplit_once("/protection/").is_some_and(|(_, name)| {
+        [
+            "fuse",
+            "mcb",
+            "rcd",
+            "rcbo",
+            "mv_breaker",
+            "motor_",
+            "overload",
+        ]
+        .iter()
+        .any(|kind| name.starts_with(kind))
+    })
+}
+
 /// Adds a fault to the study file at `path` (made from `first` if missing).
 /// Returns the new fault's id.
 pub(super) fn store_fault(
@@ -832,8 +849,13 @@ impl NovoApp {
         }
         let project = self.backend.document()?.project();
         let device = project.devices().find(|d| d.tag.to_string() == target)?;
-        let contacts: Vec<_> = project
-            .symbols_of_device(device.id)
+        let symbols = project.symbols_of_device(device.id);
+        // A breaker or a fuse belongs to the study whether or not one is saved yet: the
+        // first fault builds it from the drawing.
+        if symbols.iter().any(|s| is_switchgear(&s.symbol.0)) {
+            return None;
+        }
+        let contacts: Vec<_> = symbols
             .into_iter()
             .filter(|s| !s.pass_through.is_empty())
             .collect();
