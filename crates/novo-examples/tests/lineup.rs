@@ -521,3 +521,44 @@ fn a_reversing_feeder_has_two_interlocked_contactors_and_a_page_of_its_own() {
         "{pages:?}"
     );
 }
+
+#[test]
+fn a_lineup_over_its_incoming_switch_or_its_rating_says_so_in_the_issues() {
+    use novo_examples::lineup::LineupConfig;
+    let issues = |kw: f64, ka: f64| {
+        let cfg = LineupConfig {
+            short_circuit_ka: ka,
+            diversity: 1.0,
+            incomer_a: 400.0,
+            busbar_a: None,
+            sections: vec![("Main".into(), 10, kw)],
+        };
+        let mut doc = Document::default();
+        doc.transact("Lineup", |tx| {
+            tx.set_info(|i| {
+                for (k, v) in cfg.incoming_pairs() {
+                    i.properties.insert(k, v);
+                }
+                i.properties
+                    .insert("supply.short_circuit_ka".into(), ka.into());
+            })?;
+            tx.add_page("1")?;
+            Ok(())
+        })
+        .unwrap();
+        novo_checks::check(doc.project())
+            .into_iter()
+            .filter(|p| p.kind == novo_checks::ProblemKind::IncomingSupply)
+            .map(|p| (p.severity, p.message))
+            .collect::<Vec<_>>()
+    };
+    // 1.8 A per kW: 222.2 kW is 400.0 A, the limit of the 400 A switch (rating 12 kA).
+    assert!(issues(222.0, 12.0).is_empty());
+    let over = issues(222.6, 12.0);
+    assert_eq!(over.len(), 1, "{over:?}");
+    assert!(over[0].1.contains("above the 400 A"));
+    let fault = issues(100.0, 12.5);
+    assert_eq!(fault.len(), 1, "{fault:?}");
+    assert_eq!(fault[0].0, novo_checks::Severity::Error);
+    assert!(fault[0].1.contains("Icw, 1 s"));
+}

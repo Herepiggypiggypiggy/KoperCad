@@ -128,6 +128,37 @@ impl LineupConfig {
         v
     }
 
+    /// Estimated demand on the incoming switch, A (1.8 A per kW times the diversity).
+    pub fn demand_a(&self) -> f64 {
+        self.sections.iter().map(|(_, _, kw)| kw).sum::<f64>() * AMPS_PER_KW * self.diversity
+    }
+
+    /// What the incoming-supply check reads (`incoming.*`, see `novo_checks::incoming_supply`):
+    /// the switch, the estimated demand and, where we hold a planning figure of that size, its
+    /// short-circuit rating.
+    pub fn incoming_pairs(&self) -> Vec<(String, novo_core::Value)> {
+        use novo_core::Value;
+        let mut v = vec![
+            ("incoming.rated_a".to_owned(), Value::Float(self.incomer_a)),
+            (
+                "incoming.demand_a".to_owned(),
+                Value::Float((self.demand_a() * 10.0).round() / 10.0),
+            ),
+            ("incoming.device".to_owned(), Value::Text("Q10".into())),
+        ];
+        if let Some(r) = INCOMER_REFERENCES
+            .iter()
+            .find(|r| r.rated_a == self.incomer_a)
+        {
+            v.push(("incoming.rating_ka".to_owned(), Value::Float(r.rating_ka)));
+            v.push((
+                "incoming.rating_basis".to_owned(),
+                Value::Text(format!("{}, {}", r.basis, r.source)),
+            ));
+        }
+        v
+    }
+
     /// The inverse of [`to_pairs`](Self::to_pairs); `None` when a needed answer is missing.
     pub fn from_pairs(get: impl Fn(&str) -> Option<String>) -> Option<LineupConfig> {
         let num = |k: &str| get(k).and_then(|t| t.trim().parse::<f64>().ok());

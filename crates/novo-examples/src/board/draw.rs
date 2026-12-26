@@ -509,6 +509,28 @@ Illustration only, not a verified design.",
                 "board.main_a".to_owned(),
                 novo_core::Value::Float(inp.main_a),
             ),
+            // The same two figures for the incoming-supply check, with the rating of the
+            // board's devices (our planning figure, not a data sheet value) and the place to mark.
+            (
+                "incoming.rated_a".to_owned(),
+                novo_core::Value::Float(inp.main_a),
+            ),
+            (
+                "incoming.demand_a".to_owned(),
+                novo_core::Value::Float((plan.demand_a * 10.0).round() / 10.0),
+            ),
+            (
+                "incoming.rating_ka".to_owned(),
+                novo_core::Value::Float(super::PLANNING_ICU_KA),
+            ),
+            (
+                "incoming.rating_basis".to_owned(),
+                novo_core::Value::Text("planning breaking capacity of the board's devices".into()),
+            ),
+            (
+                "incoming.device".to_owned(),
+                novo_core::Value::Text("Q1".into()),
+            ),
         ]),
         reports: true,
         split_fanouts: true,

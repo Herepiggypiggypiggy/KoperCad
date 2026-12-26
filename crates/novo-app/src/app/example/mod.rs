@@ -312,6 +312,7 @@ impl NovoApp {
         };
         let name = supply.name.clone();
         let kept = got.config.to_pairs();
+        let incoming = got.config.incoming_pairs();
         self.open_built(
             &name,
             |doc| {
@@ -329,6 +330,11 @@ impl NovoApp {
                             &format!("mcc.config.{key}"),
                             Some(value.into()),
                         )?;
+                    }
+                    // What the Issues list compares: the incoming switch with the demand and the
+                    // supply (`novo_checks::ProblemKind::IncomingSupply`).
+                    for (key, value) in incoming {
+                        novo_checks::standards::set_info_property(tx, &key, Some(value))?;
                     }
                     Ok(())
                 })?;

@@ -12,6 +12,6 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 11,1,Generic,MCB-1PN-B20,MCB-1PN-B20,"Miniature circuit breaker 1PN, B 20 A, 6 kA",,"=""=APT+CAB-F6"""
 12,1,Generic,RCD-2P-40A-30MA-A,RCD-2P-40A-30MA-A,"Residual current device 2 pole, 40 A, 30 mA, type A",,"=""=APT+CAB-F102"""
 13,1,Generic,RCD-2P-63A-30MA-A,RCD-2P-63A-30MA-A,"Residual current device 2 pole, 63 A, 30 mA, type A",,"=""=APT+CAB-F101"""
-14,1,Generic,SWD-2P-40A,SWD-2P-40A,"Switch-disconnector 2 pole, 40 A",,"=""=APT+CAB-Q1"""
+14,1,Generic,SWD-2P-63A,SWD-2P-63A,"Switch-disconnector 2 pole, 63 A",,"=""=APT+CAB-Q1"""
 15,18,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"'=APT+CAB-X1:1L, =APT+CAB-X1:1N, =APT+CAB-X1:2L, =APT+CAB-X1:2N, =APT+CAB-X1:3L, =APT+CAB-X1:3N, =APT+CAB-X1:4L, =APT+CAB-X1:4N, =APT+CAB-X1:5L, =APT+CAB-X1:5N, =APT+CAB-X1:6L, =APT+CAB-X1:6N, =APT+CAB-X1:7L, =APT+CAB-X1:7N, =APT+CAB-X1:8L, =APT+CAB-X1:8N, =APT+CAB-X1:9L, =APT+CAB-X1:9N"
 16,9,Phoenix Contact,3044089,"UT 2,5-PE","Protective conductor terminal block 2.5 mm², green-yellow",,"=""=APT+CAB-X0:1PE, =APT+CAB-X0:2PE, =APT+CAB-X0:3PE, =APT+CAB-X0:4PE, =APT+CAB-X0:5PE, =APT+CAB-X0:6PE, =APT+CAB-X0:7PE, =APT+CAB-X0:8PE, =APT+CAB-X0:9PE"""

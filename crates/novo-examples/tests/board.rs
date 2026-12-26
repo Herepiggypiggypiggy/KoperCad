@@ -465,3 +465,55 @@ fn the_board_keeps_its_demand_and_main_fuse_as_project_properties() {
     assert_eq!(num("board.main_a"), inp.main_a);
     assert!((num("board.demand_a") - p.demand_a).abs() < 0.06);
 }
+
+/// The Issues of a board built with this main fuse, only the incoming-supply ones.
+fn incoming_findings(main_a: f64) -> Vec<novo_checks::Problem> {
+    let (mut inp, rows) = tight_input();
+    inp.main_a = main_a;
+    let p = plan(&rows, &inp).unwrap();
+    let spec = novo_examples::board::spec(&p).unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    novo_checks::check(doc.project())
+        .into_iter()
+        .filter(|p| p.kind == novo_checks::ProblemKind::IncomingSupply)
+        .collect()
+}
+
+#[test]
+fn a_board_whose_demand_is_above_its_main_fuse_says_so_in_the_issues() {
+    let (inp, rows) = tight_input();
+    let demand = plan(&rows, &inp).unwrap().demand_a;
+    // The figure is kept to a tenth of an ampere: just above it passes, a whole ampere under warns.
+    let fits = incoming_findings(((demand * 10.0).ceil() / 10.0).max(10.0));
+    assert!(
+        fits.iter()
+            .all(|p| p.severity == novo_checks::Severity::Info),
+        "{fits:?}"
+    );
+    let short = incoming_findings((demand - 1.0).floor().max(10.0));
+    assert!(
+        short.iter().any(
+            |p| p.severity == novo_checks::Severity::Warning && p.message.contains("above the")
+        ),
+        "{short:?}"
+    );
+}
+
+#[test]
+fn the_two_example_boards_have_no_incoming_supply_finding() {
+    for (inp, rows) in [
+        novo_examples::board::presets::apartment(),
+        novo_examples::board::presets::house_ev(),
+    ] {
+        let p = plan(&rows, &inp).unwrap();
+        let spec = novo_examples::board::spec(&p).unwrap();
+        let mut doc = Document::default();
+        novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+        let got: Vec<_> = novo_checks::check(doc.project())
+            .into_iter()
+            .filter(|p| p.kind == novo_checks::ProblemKind::IncomingSupply)
+            .collect();
+        assert!(got.is_empty(), "{}: {got:?}", inp.id);
+    }
+}
