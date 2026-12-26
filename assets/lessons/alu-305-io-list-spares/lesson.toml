@@ -183,6 +183,30 @@ expect = { count = { kind = "symbol", page = "Digital inputs: operator panel", s
 solve = [ { command = "plc.to_plc" } ]
 
 [[step]]
+id = "supply"
+title = "Give the button its supply"
+title_nl = "Geef de knop zijn voeding"
+text = """
+The other buttons hang on **+24V.IN**. Pin 13 of the new one is still open, so its input could never switch on. Put a supply feed on that pin and give it the same potential.
+"""
+text_nl = """
+De andere knoppen hangen aan **+24V.IN**. Pen 13 van de nieuwe knop is nog open, dus zijn ingang kan nooit aan gaan. Zet een voedingsfeed op die pen en geef hem dezelfde potentiaal.
+"""
+how = [
+  "Tap {key:tool.place}, type **feed** and press Enter.",
+  "Click on the ring at pin 13, the top of the new button, then press {key:edit.escape}.",
+  "The feed starts as L1. Right-click it, choose Other and then +24V.IN.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **feed** en druk op Enter.",
+  "Klik op de ring bij pen 13, de bovenkant van de nieuwe knop, en druk dan op {key:edit.escape}.",
+  "De feed begint als L1. Klik er met rechts op, kies Other en dan +24V.IN.",
+]
+point = { at = { page = "Digital inputs: operator panel", x = 256, y = 64 } }
+expect = { potential = { wire = "=PLC+CAB-S1:13", is = "+24V.IN" } }
+solve = [ { feed_row = { names = ["+24V.IN"], page = "Digital inputs: operator panel", x = 256, y = 64 } } ]
+
+[[step]]
 id = "list-open"
 title = "Open the I/O list again"
 title_nl = "Open de I/O-lijst opnieuw"
