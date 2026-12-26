@@ -117,9 +117,6 @@ fn switches(key: &str) -> bool {
     !key.contains("/terminals/") && !key.contains("/connectors/")
 }
 
-/// A pole as (symbol, group, input net, output net).
-type Pole<'a> = (&'a SymbolInstance, usize, usize, usize);
-
 /// A way across a symbol from one net to another, upstream: (symbol, group, from, to).
 type Step<'a> = (&'a SymbolInstance, usize, usize, usize);
 
@@ -146,13 +143,16 @@ fn steps<'a>(project: &'a Project, netlist: &Netlist) -> Vec<Step<'a>> {
     out
 }
 
-/// What has to be closed from a pole back to the nearest main switch or converter output, and
-/// that converter's inputs (empty for a main switch); `None` when neither is behind it.
+/// The poles to close, and the converter's inputs (empty for a main switch).
+type Behind = (Vec<(SymbolId, usize)>, Vec<usize>);
+
+/// What has to be closed from a pole back to the nearest main switch or converter output;
+/// `None` when neither is behind it.
 fn to_supply(
     steps: &[Step<'_>],
     gates: &[Gate],
     (symbol, group, input, output): (&SymbolInstance, usize, usize, usize),
-) -> Option<(Vec<(SymbolId, usize)>, Vec<usize>)> {
+) -> Option<Behind> {
     let main = |s: &SymbolInstance| s.symbol.0.contains("/switches/main_switch");
     let mut seen = BTreeSet::from([output, input]);
     let mut queue = VecDeque::from([(input, vec![(symbol.id, group)], main(symbol))]);
