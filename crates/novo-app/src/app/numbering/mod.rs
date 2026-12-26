@@ -634,8 +634,15 @@ fn scheme_ui(ui: &mut egui::Ui, scheme: &mut Scheme) {
         novo_theme::kit::integer_field_sized(ui, &mut scheme.digits, "", 1..=8, Some(48.0));
     });
     ui.horizontal_wrapped(|ui| {
-        ui.checkbox(&mut scheme.bare_potentials, "PE and N keep their name")
-            .on_hover_text("PE, N and PEN wires are numbered PE, N, PEN on every net");
+        // Only By potential names wires after what they carry; elsewhere the box does
+        // nothing, so it is greyed out (PC2-120).
+        let by_potential = scheme.kind == SchemeKind::ByPotential;
+        ui.add_enabled(
+            by_potential,
+            egui::Checkbox::new(&mut scheme.bare_potentials, "PE and N keep their name"),
+        )
+        .on_hover_text("PE, N and PEN wires are numbered PE, N, PEN on every net")
+        .on_disabled_hover_text("Only the By potential scheme numbers wires by name");
         ui.checkbox(&mut scheme.reuse_gaps, "Reuse freed numbers")
             .on_hover_text("A deleted wire's number may go to a new wire");
     });

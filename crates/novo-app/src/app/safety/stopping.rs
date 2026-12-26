@@ -260,7 +260,7 @@ fn num(
     v: &mut f64,
     range: std::ops::RangeInclusive<f64>,
 ) -> egui::Rect {
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.label(label);
         ui.add(NumberField::new(v).range(range).decimals(4)).rect
     })
@@ -293,7 +293,7 @@ pub(super) fn section(
         novo_theme::kit::SimSection::Setup,
         s.measured.is_none(),
         |ui| {
-            let drive_stop = ui.horizontal(|ui| {
+            let drive_stop = ui.horizontal_wrapped(|ui| {
                 ui.label("Drive stop");
                 let mut i = usize::from(s.function == Function::Ss1);
                 if widgets::segmented(ui, &mut i, &["STO", "SS1"]) {
@@ -309,21 +309,21 @@ pub(super) fn section(
                 "Drive stop",
             ));
             // Short fixed rows: nothing wraps, so no label is parted from its field.
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 num(ui, "Inertia kg m2", &mut s.axis.inertia_kg_m2, 1e-6..=1e5);
                 num(ui, "Speed rad/s", &mut s.axis.speed_rad_s, 0.0..=1e4);
                 num(ui, "Friction Nm", &mut s.axis.friction_nm, 0.0..=1e5);
             });
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 num(ui, "Load assist Nm", &mut s.axis.assist_nm, -1e5..=1e5);
                 num(ui, "Brake Nm", &mut s.axis.brake_nm, 0.0..=1e5);
                 num(ui, "Brake delay s", &mut s.axis.brake_delay_s, 0.0..=10.0);
             });
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 num(ui, "Drive brake Nm", &mut s.axis.drive_brake_nm, 0.0..=1e5);
                 num(ui, "mm per rad", &mut s.axis.mm_per_rad, 0.0..=1e4);
             });
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 let mut i = usize::from(s.device == Device::Guard);
                 if widgets::segmented(ui, &mut i, &["Light curtain", "Guard door"]) {
                     s.device = if i == 1 {
@@ -337,14 +337,14 @@ pub(super) fn section(
                 }
                 num(ui, "Installed mm", &mut s.installed_mm, 0.0..=20_000.0);
             });
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 num(ui, "Sensor ms", &mut s.sensor_ms, 0.0..=5000.0);
                 num(ui, "Logic ms", &mut s.logic_ms, 0.0..=5000.0);
                 num(ui, "Output ms", &mut s.output_ms, 0.0..=5000.0);
                 s.wear_rect = Some(num(ui, "Wear %", &mut s.wear_percent, 0.0..=200.0));
             });
             if s.device == Device::Guard {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     let mut i = s.coding as usize;
                     if widgets::segmented(ui, &mut i, &["Low", "Medium", "High"]) {
                         s.coding = [Coding::Low, Coding::Medium, Coding::High][i];
@@ -359,33 +359,33 @@ pub(super) fn section(
                     }
                     num(ui, "Unlock delay s", &mut s.unlock_delay_s, 0.0..=600.0);
                 });
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.checkbox(&mut s.standstill, "Standstill release");
                     ui.checkbox(&mut s.defeat_easy, "Easy to defeat");
                     ui.checkbox(&mut s.inside, "Person can stay inside");
                 });
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.checkbox(&mut s.restart, "Close restarts");
                     ui.label("In series");
                     novo_theme::kit::integer_field(ui, &mut s.series, "", 1..=64);
                 });
             }
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.checkbox(&mut s.two_channels, "Two channels");
                 ui.checkbox(&mut s.feedback, "STO feedback");
                 ui.checkbox(&mut s.gravity, "Load moves when off");
             });
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.checkbox(&mut s.brake_on_safety, "Brake on safety function");
                 ui.checkbox(&mut s.high, "PL d or better");
             });
             ui.weak("Drive simulation (crane hoist)");
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 num(ui, "Load kg", &mut s.hoist.mass_kg, 1.0..=1e6);
                 num(ui, "Speed rpm", &mut s.hoist.speed_rpm, 1.0..=1400.0);
                 num(ui, "Hoist brake Nm", &mut s.hoist.brake_nm, 0.0..=1e6);
             });
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 num(
                     ui,
                     "Hoist brake delay s",
