@@ -86,10 +86,10 @@ id = "fixes"
 title = "Preview, or by hand"
 title_nl = "Preview, of met de hand"
 text = """
-Under a finding, a repair the program can make is a {ui:emc.check.preview} button. A repair it cannot make is marked **By hand**: it needs a decision of yours, such as moving a device away from a strong field.
+Under a finding, a repair the program can make is a {ui:emc.check.preview} button. A repair it cannot make is marked **By hand**: it needs a decision of yours, such as moving a device away from a strong field. One finding can show both: the program can try one repair, and another stays yours to decide.
 """
 text_nl = """
-Onder een bevinding is een reparatie die het programma kan doen een knop {ui:emc.check.preview}. Een reparatie die het niet kan doen is gemarkeerd als **By hand**: daar is een besluit van jou voor nodig, zoals een apparaat weg van een sterk veld zetten.
+Onder een bevinding is een reparatie die het programma kan doen een knop {ui:emc.check.preview}. Een reparatie die het niet kan doen is gemarkeerd als **By hand**: daar is een besluit van jou voor nodig, zoals een apparaat weg van een sterk veld zetten. Eén bevinding kan beide tonen: het programma kan de ene reparatie proberen, en over een andere beslis jij.
 """
 
 [[step]]
