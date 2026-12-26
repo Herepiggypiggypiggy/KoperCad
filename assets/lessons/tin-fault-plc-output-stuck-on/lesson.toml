@@ -1,0 +1,202 @@
+# TIN-211 fault lesson: a PLC or sensor fault is put into the live circuit when the report step opens.
+# Base: the spec-built PLC cabinet (examples/plc-cabinet).
+format = 1
+id = "tin-fault-plc-output-stuck-on"
+version = 1
+status = "early"
+kind = "challenge"
+title = "Fault: the outputs are on by themselves"
+title_nl = "Fout: de uitgangen staan vanzelf aan"
+explain = "The digital output card -A3 drove its pins although no output was commanded. An output that is on while its badge is empty is driven by the hardware, not by the program."
+explain_nl = "De digitale uitgangskaart -A3 stuurde zijn pennen aan hoewel geen uitgang was aangestuurd. Een uitgang die aan staat terwijl zijn bolletje leeg is, wordt door de hardware gestuurd en niet door het programma."
+summary = "Contactors pull in and lamps burn although the PLC commands nothing. Read the command badges before you look at the field."
+summary_nl = "Contactoren trekken aan en lampen branden terwijl de PLC niets aanstuurt. Lees de commandobolletjes voor je in het veld zoekt."
+track = "fault-finding"
+paths = [{ id = "tin-plc-faults", order = 111 }]
+order = 115
+level = "intermediate"
+minutes = 10
+topics = ["simulation", "live", "troubleshooting", "fault-finding", "plc"]
+needs = ["live-view"]
+next = ["tin-selfcheck-faults"]
+project = "@example:plc-cabinet"
+page = "Digital outputs"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+You will find this fault the way a technician does on site: by trying the circuit and testing it. The live view lets you operate contacts and see where voltage is, without changing the drawing.
+"""
+text_nl = """
+Je vindt deze fout zoals een monteur ter plaatse: door het schema te proberen en te testen. Met de live-weergave bedien je contacten en zie je waar spanning staat, zonder de tekening te veranderen.
+"""
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+hints = ["The live view is switched on from the Simulate menu or with its key."]
+hints_nl = ["De live-weergave zet je aan via het menu Simulate of met de sneltoets."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+The operator says: the machine starts by itself after power-up. Contactors pull in and the lamps burn, with the program stopped. The circuit has one fault in it, and you will not be told where.
+"""
+text_nl = """
+De bediener zegt: de machine start vanzelf na het inschakelen. Contactoren trekken aan en de lampen branden, met het programma gestopt. In het schema zit een fout en je hoort niet waar.
+"""
+plant = [ { defect = "plc_output_stuck_on", at = "-A3:1" } ]
+
+[[step]]
+id = "look"
+title = "Command and result"
+title_nl = "Commando en gevolg"
+text = """
+Look at the badge on each **DO** box, and at the wires and loads below. The badge shows what is commanded.
+"""
+text_nl = """
+Kijk naar het bolletje op elk vak **DO** en naar de draden en belastingen eronder. Het bolletje toont wat er wordt aangestuurd.
+"""
+how = ["Pick the option that fits what you saw."]
+how_nl = ["Kies de optie die past bij wat je zag."]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["The badges are filled: something in the program commands every single output", "The badges are empty, but the wires are live and the loads are on", "The badges are empty and the loads are off"]
+options_nl = ["De bolletjes zijn gevuld: iets in het programma stuurt elke uitgang aan", "De bolletjes zijn leeg, maar de draden staan onder spanning en de belastingen zijn aan", "De bolletjes zijn leeg en de belastingen zijn uit"]
+answer = 1
+why = "Nothing commands these outputs, yet they drive their pins. That splits the problem: the program is not the cause."
+why_nl = "Niets stuurt deze uitgangen aan, toch drijven ze hun pennen. Zo valt het probleem uiteen: het programma is niet de oorzaak."
+
+[[step]]
+id = "kind"
+title = "What kind of fault is it?"
+title_nl = "Wat voor soort fout is het?"
+text = """
+All six outputs are on at once with no command. Decide what fits best.
+"""
+text_nl = """
+Alle zes uitgangen staan tegelijk aan zonder commando. Bepaal wat het beste past.
+"""
+how = ["Pick the option that fits what you saw."]
+how_nl = ["Kies de optie die past bij wat je zag."]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["The output card drives its pins by itself", "Six field wires each short to 24 V at the same moment", "The program has a rung that sets them"]
+options_nl = ["De uitgangskaart stuurt zijn pennen zelf aan", "Zes velddraden sluiten tegelijk kort op 24 V", "Het programma heeft een regel die ze aanzet"]
+answer = 0
+why = "Six separate shorts at once are very unlikely, and a program would show filled badges. The shared part is the card."
+why_nl = "Zes losse sluitingen tegelijk zijn heel onwaarschijnlijk, en een programma zou gevulde bolletjes tonen. Het gedeelde deel is de kaart."
+
+[[step]]
+id = "find"
+title = "Name the device with the fault"
+title_nl = "Noem het apparaat met de fout"
+text = """
+**Goal:** name the device at fault. Contactors, valves and lamps hang from one card.
+"""
+text_nl = """
+**Doel:** noem het apparaat met de fout. Contactoren, kleppen en lampen hangen aan een kaart.
+"""
+how = ["Pick the device you will repair."]
+how_nl = ["Kies het apparaat dat je gaat herstellen."]
+pause = true
+expect = { predicted_right = true }
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["The contactor -K21", "The terminal strip -X2", "The digital output card -A3", "The PLC CPU -A1 and its program"]
+options_nl = ["De contactor -K21", "De klemmenstrook -X2", "De digitale uitgangskaart -A3", "De PLC-CPU -A1 met zijn programma"]
+answer = 2
+why = "The card puts voltage on its pins without a command. Isolate the machine first: an output that stays on can move things."
+why_nl = "De kaart zet zonder commando spanning op zijn pennen. Schakel eerst de machine veilig uit: een uitgang die aan blijft kan dingen laten bewegen."
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the fault. It is hidden, so the Defects card shows no row for it: you repair it by naming the device it sits on. On a real machine you would isolate the supply before you touch anything.
+"""
+text_nl = """
+**Doel:** herstel de fout. Hij is verborgen, dus de Defects-kaart toont er geen rij voor: je herstelt hem door het apparaat te noemen. Bij een echte machine schakel je eerst de voeding uit voor je iets aanraakt.
+"""
+how = ["Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.", "In the Defects card click the field Faulty device (if the card is cut off, first drag it free of the stack with its float icon), type the tag of the device, and press Repair this device."]
+how_nl = ["Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.", "Klik in de Defects-kaart in het veld Faulty device (is de kaart afgesneden, maak hem dan eerst los uit de stapel met zijn zweefpictogram), typ de tag van het apparaat en druk op Repair this device."]
+hints = ["A hidden fault has no row: type the tag of the device in the field Faulty device.", "There is one fault. Type -A3 and press Repair this device."]
+hints_nl = ["Een verborgen fout heeft geen rij: typ de tag van het apparaat in het veld Faulty device.", "Er is een fout. Typ -A3 en druk op Repair this device."]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "-A3" } ]
+
+[[step]]
+id = "rest"
+title = "Check the outputs at rest"
+title_nl = "Controleer de uitgangen in rust"
+text = """
+With nothing commanded, look at the wires and loads again.
+"""
+text_nl = """
+Zonder commando: kijk opnieuw naar de draden en belastingen.
+"""
+how = ["Pick the option that fits what you saw."]
+how_nl = ["Kies de optie die past bij wat je zag."]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Still on, exactly as before the repair was made", "The wires are grey, the loads are off", "Only the lamps are off"]
+options_nl = ["Nog steeds aan, precies zoals voor de reparatie", "De draden zijn grijs, de belastingen zijn uit", "Alleen de lampen zijn uit"]
+answer = 1
+why = "Without a command nothing is driven. That is how the card should behave."
+why_nl = "Zonder commando wordt niets aangestuurd. Zo hoort de kaart zich te gedragen."
+
+[[step]]
+id = "on"
+title = "Prove it switches on"
+title_nl = "Bewijs dat hij inschakelt"
+text = """
+A card that does nothing at all would pass the rest test. Switch the first output, above **-K21**, on by hand.
+"""
+text_nl = """
+Een kaart die niets doet zou de rusttest ook halen. Zet de eerste uitgang, boven **-K21**, met de hand aan.
+"""
+how = ["Click the badge on the first DO box of -A3."]
+how_nl = ["Klik op het bolletje op het eerste vak DO van -A3."]
+hints = ["The coil symbol shows filled when the contactor is pulled in."]
+hints_nl = ["Het spoelsymbool is gevuld als de contactor is aangetrokken."]
+expect = { coil_on = "-K21" }
+solve = [ { live_coil = { device = "-A3", output = true } } ]
+
+[[step]]
+id = "off"
+title = "Prove it switches off"
+title_nl = "Bewijs dat hij uitschakelt"
+text = """
+Switch the same output off again. **-K21** must drop out, because the fault was an output that could not.
+"""
+text_nl = """
+Zet dezelfde uitgang weer uit. **-K21** moet afvallen, want de fout was een uitgang die dat niet kon.
+"""
+how = ["Click the badge on the first DO box of -A3 again."]
+how_nl = ["Klik nog een keer op het bolletje op het eerste vak DO van -A3."]
+hints = ["The badge empties when the output is off. If it does not change, click it once more."]
+hints_nl = ["Het bolletje is leeg als de uitgang uit is. Verandert het niet, klik dan nog een keer."]
+expect = { not = { coil_on = "-K21" } }
+solve = [ { live_coil = { device = "-A3", output = true } } ]
+
+[[step]]
+id = "done"
+title = "Write the fault report"
+title_nl = "Schrijf het storingsrapport"
+text = """
+Write what was seen, the kind of fault, the card and the repair. An output that stays on is dangerous: replace the card, then test both directions. You can now tell a stuck output from a program fault and prove the repair on and off.
+"""
+text_nl = """
+Schrijf op wat er is gezien, het soort fout, de kaart en de reparatie. Een uitgang die aan blijft is gevaarlijk: vervang de kaart en test beide richtingen. Je kunt nu een hangende uitgang onderscheiden van een programmafout en de reparatie in aan en uit bewijzen.
+"""

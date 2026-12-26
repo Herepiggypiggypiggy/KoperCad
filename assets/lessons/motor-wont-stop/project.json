@@ -1223,13 +1223,14 @@
         "pin": 0
       },
       "to": {
-        "type": "junction",
-        "junction": 43
+        "type": "pin",
+        "symbol": 33,
+        "pin": 0
       },
       "route": [
         {
           "x": 96.0,
-          "y": 96.0
+          "y": 72.0
         }
       ],
       "number": null,
@@ -1330,34 +1331,6 @@
         "pin": 0
       },
       "route": [],
-      "number": null,
-      "color": null,
-      "cross_section_mm2": null,
-      "properties": {}
-    },
-    {
-      "id": 57,
-      "page": 2,
-      "from": {
-        "type": "pin",
-        "symbol": 33,
-        "pin": 0
-      },
-      "to": {
-        "type": "pin",
-        "symbol": 33,
-        "pin": 1
-      },
-      "route": [
-        {
-          "x": 64.0,
-          "y": 72.0
-        },
-        {
-          "x": 64.0,
-          "y": 88.0
-        }
-      ],
       "number": null,
       "color": null,
       "cross_section_mm2": null,

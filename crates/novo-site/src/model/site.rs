@@ -254,6 +254,21 @@ pub enum LinkKind {
 }
 
 impl PortKind {
+    /// The kind as a person reads it.
+    pub fn word(self) -> &'static str {
+        match self {
+            PortKind::PowerIn => "power in",
+            PortKind::PowerOut => "power out",
+            PortKind::SignalIn => "signal in",
+            PortKind::SignalOut => "signal out",
+            PortKind::Interlock => "interlock",
+            PortKind::Safety => "safety",
+            PortKind::Bus => "bus",
+            PortKind::ProcessIn => "process in",
+            PortKind::ProcessOut => "process out",
+        }
+    }
+
     /// The link kind this port takes part in.
     pub fn link_kind(self) -> LinkKind {
         match self {
@@ -296,6 +311,17 @@ pub struct PortSnapshot {
     pub role: String,
     #[serde(default)]
     pub label: String,
+}
+
+impl PortSnapshot {
+    /// The port's name as a person reads it.
+    pub fn shown(&self) -> &str {
+        if self.label.is_empty() {
+            &self.id
+        } else {
+            &self.label
+        }
+    }
 }
 
 impl PortSnapshot {
@@ -377,6 +403,9 @@ pub struct Instance {
     /// machines with no hazardous energy (a passive tank).
     #[serde(default = "yes")]
     pub needs_estop: bool,
+    /// The one board where the site's own mains comes in: its incoming supply needs no feeder.
+    #[serde(default)]
+    pub fed_by_mains: bool,
 }
 
 fn yes() -> bool {
@@ -459,6 +488,31 @@ impl PortMigration {
     }
 }
 
+/// The working time and money the site reports count with. Every figure is a planning default
+/// until the engineer types their own.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Economics {
+    pub hours_per_day: f64,
+    pub days_per_year: f64,
+    pub price_per_kwh: f64,
+    pub currency: String,
+    /// Cost rates the engineer changed, by the key in `report::cost`.
+    pub rates: BTreeMap<String, f64>,
+}
+
+impl Default for Economics {
+    fn default() -> Self {
+        Self {
+            hours_per_day: 16.0,
+            days_per_year: 250.0,
+            price_per_kwh: 0.25,
+            currency: "EUR".into(),
+            rates: BTreeMap::new(),
+        }
+    }
+}
+
 /// The whole site. Stored in the project (see [`super::store`]).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Site {
@@ -473,6 +527,8 @@ pub struct Site {
     pub ownership: Ownership,
     #[serde(default)]
     pub safety: SafetyModel,
+    #[serde(default)]
+    pub economics: Economics,
     next_id: u32,
 }
 
@@ -491,6 +547,7 @@ impl Site {
             links: BTreeMap::new(),
             ownership: Ownership::default(),
             safety: SafetyModel::default(),
+            economics: Economics::default(),
             next_id: 1,
         }
     }
@@ -612,6 +669,7 @@ impl Site {
                 snapshot: new.snapshot,
                 generated: Vec::new(),
                 needs_estop: true,
+                fed_by_mains: false,
             },
         );
         Ok(id)
@@ -681,8 +739,8 @@ impl Site {
         let (ti, tp) = self.port(&to)?;
         let (fk, tk) = (fp.kind, tp.kind);
         let (fname, tname) = (
-            format!("{}.{}", fi.name, fp.id),
-            format!("{}.{}", ti.name, tp.id),
+            format!("{} {}", fi.name, fp.shown()),
+            format!("{} {}", ti.name, tp.shown()),
         );
         if from.instance == to.instance {
             return Err(SiteError::Invalid(format!(
@@ -698,7 +756,9 @@ impl Site {
         };
         if !pairs {
             return Err(SiteError::Invalid(format!(
-                "{fname} ({fk:?}) cannot be linked to {tname} ({tk:?})"
+                "{fname} ({}) cannot be linked to {tname} ({})",
+                fk.word(),
+                tk.word()
             )));
         }
         if self.links.values().any(|l| {
@@ -714,7 +774,7 @@ impl Site {
         {
             let src = self
                 .port(&l.from)
-                .map(|(i, p)| format!("{}.{}", i.name, p.id))
+                .map(|(i, p)| format!("{} {}", i.name, p.shown()))
                 .unwrap_or_default();
             return Err(SiteError::InUse(format!(
                 "{tname} already has a source ({src})"

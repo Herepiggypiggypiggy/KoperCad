@@ -220,7 +220,7 @@ impl NovoApp {
                 });
                 ui.add_space(6.0);
                 ui.strong("In the PDF");
-                ui.checkbox(&mut c.bookmarks, "Bookmarks, one per page");
+                ui.checkbox(&mut c.bookmarks, "Bookmarks for pages and devices");
                 ui.checkbox(
                     &mut c.links,
                     "Links between a device's parts and between pages",
@@ -316,6 +316,7 @@ impl NovoApp {
         }
         if preview {
             self.settings.pdf_choice = state.choice.clone();
+            self.learn_command("export.print_preview");
             self.open_print_preview();
         }
         if export {

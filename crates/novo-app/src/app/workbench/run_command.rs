@@ -35,9 +35,26 @@ impl NovoApp {
             crate::dialogs::set_output_dir(self.chosen_output_folder());
         }
         self.learn.running = Some(id.to_owned());
+        let asked = std::time::Instant::now();
         self.run_command_inner(ctx, id, argument);
+        self.show_command_answer(asked);
         self.learn.running = None;
         crate::dialogs::set_output_dir(None);
+    }
+
+    /// What a command answered stays on the status bar while its device is
+    /// selected: the cross references there would otherwise hide it and the
+    /// command would read as doing nothing.
+    pub(in crate::app) fn show_command_answer(&mut self, asked: std::time::Instant) {
+        let Some(symbol) = self.selected_symbol() else {
+            return;
+        };
+        let answer = self.messages.iter().rev().find(|m| {
+            m.level == Level::Info && !m.dismissed && m.action.is_none() && m.at >= asked
+        });
+        if let Some(answer) = answer {
+            self.wb.issue_ui.jumped = Some((answer.text.clone(), symbol));
+        }
     }
 
     fn run_command_inner(&mut self, ctx: &egui::Context, id: &str, argument: Option<&str>) {
@@ -94,6 +111,13 @@ impl NovoApp {
                     self.learn_signal("cabinet_table_closed");
                 }
                 self.switch_workspace(Workspace::Cabinet);
+            }
+            "view.zoom_selection" => {
+                let selection = self.selection();
+                if let Some(view) = self.canvas.schematic() {
+                    view.canvas
+                        .zoom_to(selection.iter().map(|&id| novo_canvas::model::item_id(id)));
+                }
             }
             "view.fit_sheet" if self.is_open() => {
                 if self.workspace() == Workspace::View3d {
@@ -251,6 +275,16 @@ impl NovoApp {
             }
             "edit.duplicate" => self.duplicate_selection(),
             "edit.snap_to_grid" => self.snap_to_grid_command(),
+            "draw.shape" => self.open_shapes(argument),
+            "edit.swap_symbol" => self.open_swap_symbol(),
+            "edit.arrange" => self.open_arrange(argument),
+            // In Reports the Ctrl+F on the filter box is the find: the drawing is not shown.
+            "edit.find_replace"
+                if self.workspace() == crate::app::workspace::Workspace::Reports =>
+            {
+                self.reports_view.focus_filter = true
+            }
+            "edit.find_replace" => self.open_find_replace(),
             "edit.copy" => self.copy_selection(ctx, false),
             "edit.cut" => self.copy_selection(ctx, true),
             "edit.paste" | "edit.paste_keep_tags" | "edit.paste_in_place" => self.paste_command(id),
@@ -355,6 +389,10 @@ impl NovoApp {
             "view.devices_drawer" => self.toggle_drawer(Drawer::Devices),
             "view.toggle_marks" => self.wb.marks ^= true,
             "view.grid" => self.grid_command(argument),
+            "view.touch_layout" => {
+                let on = !self.settings.touch_layout();
+                self.settings.set_touch_layout(on);
+            }
             "view.toggle_references" => self.cycle_xref_view(),
             "view.hide_references_page" => self.toggle_page_references(),
             "view.hide_references_device" => self.toggle_device_references(),
@@ -483,7 +521,10 @@ impl NovoApp {
             "export.bom" => {
                 self.export_report("bom", crate::app::reports::view::ReportFormat::Excel);
             }
-            "sim.factory" => self.toggle_site_builder(),
+            "sim.factory" => self.show_or_toggle_site_builder(),
+            "sim.pit" => self.toggle_pump_pit(),
+            "sim.air_unit" => self.toggle_air_unit(),
+            "sim.filter_plant" => self.toggle_filter_plant(),
             "export.reports" => {
                 self.export_all_reports();
             }
@@ -503,6 +544,11 @@ impl NovoApp {
                 }
                 if id == "sim.live" {
                     self.toggle_live();
+                    // Switching Live on shows its card, also when it was folded up in an
+                    // earlier session: a lesson says that the card opens (B7-23).
+                    if self.wb.live.on {
+                        crate::app::panel_dock::set_folded(ctx, "live_card", false);
+                    }
                 } else if id == "sim.controller" {
                     self.toggle_controller_panel();
                 } else if id == "sim.defects" {
@@ -562,6 +608,7 @@ impl NovoApp {
             "check.risk" => self.toggle_risk(),
             "check.assembly" => self.toggle_assembly_doc(),
             "project.languages" => self.toggle_languages(),
+            "project.title_block" => self.toggle_title_block(),
             "check.next_problem" => self.step_problem(true),
             "check.previous_problem" => self.step_problem(false),
             "edit.escape" => {
@@ -720,6 +767,7 @@ impl NovoApp {
             "export.sheets_csv" => {
                 self.export_spreadsheet_csv();
             }
+            "file.import_pages" => self.insert_pages(),
             "file.import_dxf_background" => self.import_dxf_background(),
             "view.background" => self.toggle_background(),
             "view.background_place" => self.open_background_panel(),
@@ -728,6 +776,13 @@ impl NovoApp {
             "export.dxf_page" => {
                 self.export_dxf(crate::app::dxf::DxfScope::CurrentPage);
             }
+            "export.svg_page" => {
+                self.export_page_picture(crate::app::page_export::Format::Svg);
+            }
+            "export.png_page" => {
+                self.export_page_picture(crate::app::page_export::Format::Png);
+            }
+            "edit.copy_picture" => self.copy_page_picture(ctx),
             "export.dxf_all" => {
                 self.export_dxf(crate::app::dxf::DxfScope::AllPages);
             }
@@ -799,6 +854,14 @@ impl NovoApp {
             "view.shortcuts" => self.toggle_shortcuts(),
             "view.icon_gallery" => self.toggle_icon_gallery(),
             "view.ui_kit_gallery" => self.toggle_ui_kit_gallery(),
+            "view.theme_toggle" => self.toggle_theme(ctx),
+            "view.reduce_motion" => self.toggle_reduce_motion(),
+            "view.density_next" => self.next_density(),
+            "view.frame_time" => self.wb.shell.frame_readout.toggle(),
+            "view.high_contrast" => self.toggle_high_contrast(),
+            "view.interface_larger" => self.step_interface_size(1),
+            "view.interface_smaller" => self.step_interface_size(-1),
+            "view.interface_reset" => self.step_interface_size(0),
             "help.show_hints" => self.show_hints_again(),
             "help.whats_new" => self.show_whats_new = true,
             "help.next_lesson" => self.learn_run_command(id, None),
@@ -824,6 +887,8 @@ impl NovoApp {
             "project.rules" => self.wb.project.rules = true,
             "edit.renumber" => self.open_device_renumber(argument),
             "draw.tidy" => self.tidy_selection(),
+            "draw.tidy_page" => self.open_tidy_page(),
+            "edit.move_to_page" => self.open_move_to_page(argument),
             "macro.browser" => self.wb.macro_windows.browser.show(),
             "macro.import" => self.macro_import(),
             "macro.export_pack" => self.macro_export_pack(),

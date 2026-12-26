@@ -310,6 +310,23 @@ fn a_circuit_ghost_is_placed_by_a_click_and_cancelled_by_escape() {
     d.frame();
     assert!(d.app.wb.macro_windows.place.ghost.is_none());
     assert_eq!(d.doc().project().symbols().count(), 0, "nothing placed");
+    let said = d
+        .app
+        .messages
+        .last()
+        .map(|m| m.text.clone())
+        .unwrap_or_default();
+    assert!(said.contains("was not placed"), "never silent: {said}");
+    // Putting it down (Esc, another tool, another page) says so too.
+    d.app.run_target(&ctx, target.clone());
+    d.frame();
+    d.app.canvas.schematic().unwrap().editor.leave_tool();
+    d.frame();
+    assert!(d.app.wb.macro_windows.place.ghost.is_none());
+    assert_eq!(
+        d.app.messages.last().map(|m| m.text.as_str()),
+        Some("Motor starter DOL was not placed")
+    );
     // Options hands the circuit to the form.
     d.app.run_target(&ctx, target);
     d.frame();
@@ -624,6 +641,39 @@ fn a_typed_circuit_with_a_repeat_places_every_copy_in_one_undo_step() {
     assert_eq!(d.doc().project().symbols().count(), 0, "one undo step");
 }
 
+/// The walk on build 8: copies placed with a click right of the middle ran off the page.
+#[test]
+fn copies_clicked_near_the_right_edge_stay_on_the_page() {
+    use novo_workflow::palette::Target;
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.wb.macro_windows.place =
+        PlaceWindow::new(Some(MacroLibrary::new(dir.path().join("Macros"), "user")));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::actions::Action::NewProject);
+    d.frame();
+    d.app.run_target(
+        &ctx,
+        Target::MacroRun {
+            name: "Motor starter DOL".into(),
+            count: 3,
+            values: vec!["4kw".into()],
+        },
+    );
+    d.frame();
+    d.click(novo_core::Point::new(300.0, 60.0));
+    d.frame();
+    let project = d.doc().project();
+    let (width, height) = project.pages().next().unwrap().format.size_mm();
+    for s in project.symbols() {
+        let at = s.placement.origin;
+        assert!(
+            at.x >= 0.0 && at.y >= 0.0 && at.x <= width && at.y <= height,
+            "a symbol at {at:?} is off the {width} x {height} page"
+        );
+    }
+}
+
 #[test]
 fn a_placed_circuit_has_every_symbol_on_the_grid() {
     use novo_workflow::palette::Target;
@@ -759,4 +809,68 @@ fn a_ghost_lands_with_its_origin_on_the_grid_and_says_when_the_sheet_moved_it() 
     // Held at the far corner, the sheet pulls it back and says so.
     let (_, moved) = ghost_landing(novo_core::Point::new(415.0, 290.0), bounds, sheet, 4.0);
     assert!(moved);
+}
+
+/// PW-A-030: every starter clicked low on an empty A3 page, the motor's circle
+/// included, lands inside the frame.
+#[test]
+fn a_starter_held_low_on_the_page_stays_inside_the_frame() {
+    use crate::app::macros::actions::ghost_landing;
+    use novo_workflow::macro_place::definition_bounds;
+    let dir = tempfile::tempdir().unwrap();
+    let library = MacroLibrary::new(dir.path().join("Macros"), "user");
+    library.install_standard().unwrap();
+    let motor = |name: &str| {
+        let path = library.search(name)[0].path.clone();
+        definition_bounds(&library.load(&path).unwrap().definition)
+    };
+    for name in ["Autotransformer starter", "Motor starter DOL"] {
+        let bounds = motor(name);
+        for at_y in [99.0, 101.0, 103.0, 250.0] {
+            let at = novo_core::Point::new(140.0, at_y);
+            let (origin, _) = ghost_landing(at, bounds, Some((420.0, 297.0)), 4.0);
+            let bottom = origin.y + bounds.min.y + bounds.size.1;
+            assert!(
+                bottom <= 287.0 + 1e-6,
+                "{name} at y={at_y}: bottom {bottom}"
+            );
+        }
+    }
+}
+
+/// Walk finding (build 8): placing from a view at 25 % left it there, and a
+/// readable view that already holds the circuit stays put.
+#[test]
+fn placing_a_circuit_zooms_in_only_when_the_view_is_too_far_out() {
+    use novo_canvas::Vec2;
+    use novo_workflow::palette::Target;
+    for (factor, moves) in [(0.25, true), (1.0, false)] {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.wb.macro_windows.place =
+            PlaceWindow::new(Some(MacroLibrary::new(dir.path().join("Macros"), "user")));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, crate::actions::Action::NewProject);
+        d.frame();
+        d.app
+            .run_target(&ctx, Target::Macro("Motor starter DOL".into()));
+        d.frame();
+        let at = Vec2::new(200.0, 140.0);
+        let canvas = &mut d.app.canvas.schematic().unwrap().canvas;
+        let zoom = canvas.reveal_zoom * factor;
+        canvas.set_view(at, zoom);
+        d.frame();
+        d.click(novo_core::Point::new(200.0, 60.0));
+        for _ in 0..40 {
+            d.frame();
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        assert!(d.doc().project().symbols().count() > 1);
+        let after = d.app.canvas.schematic().unwrap().canvas.view().1;
+        assert_eq!(
+            (after - zoom).abs() > 0.01,
+            moves,
+            "zoom {zoom} before placing, {after} after"
+        );
+    }
 }

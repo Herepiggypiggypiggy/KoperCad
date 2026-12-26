@@ -2,7 +2,7 @@
 //! a terminal strip, field actuators, the hand and automatic motor control column and the feeder
 //! of a load that is not a motor.
 
-use super::{CableRow, Draft, Part, sizing};
+use super::{CableRow, Draft, Part, cat, sizing};
 
 /// Counts the contacts of a tag so every contact of a relay gets its own pin numbers.
 #[derive(Default)]
@@ -63,6 +63,16 @@ pub(super) struct Rung<'a> {
 impl<'a> Rung<'a> {
     pub(super) fn start(s: &mut Draft, page: &'a str, x: f64) -> Rung<'a> {
         let f = s.feed(page, "+24V", (x, 24.0), false);
+        Self::from_feed(page, x, f)
+    }
+
+    /// A rung on the motor control supply, dead until the emergency stop is reset and Start pressed.
+    pub(super) fn start_run(s: &mut Draft, page: &'a str, x: f64) -> Rung<'a> {
+        let f = s.supply(page, RUN_24V, (x, 24.0), false);
+        Self::from_feed(page, x, f)
+    }
+
+    fn from_feed(page: &'a str, x: f64, f: String) -> Rung<'a> {
         Rung {
             page,
             x,
@@ -338,37 +348,307 @@ pub(super) fn relay_device(s: &mut Draft, tag: &str, what: &str) {
     );
 }
 
+/// The supply of the motor control: dead until the emergency stop is reset and Start is pressed.
+pub(super) const RUN_24V: &str = "RUN.24V";
+/// [`RUN_24V`] behind the release of the plant, for a station whose motors all share it.
+pub(super) const RELEASED_24V: &str = "REL.24V";
+/// The supply of the hand and service switches: it drops with any motor protection or the release,
+/// so a switch left on never starts a motor by itself.
+const HAND_24V: &str = "HAND.24V";
+
+/// Supply after the reset contacts, for the relay that sees the Start button let go.
+const RESET_24V: &str = "RST.24V";
+/// The same after the motor protections, for Hand.
+const GUARDS_24V: &str = "GRD.24V";
+
+/// A relay that picks up through the break contact of `button` once `source` is on, and then
+/// holds itself until the supply goes: it shows the button has been let go since. Returns the
+/// pins of a make contact on a relay.
+fn released_latch(
+    s: &mut Draft,
+    page: &str,
+    pins: &mut Pins,
+    (relay, button): (&str, &str),
+    source: &'static str,
+    at: (f64, f64),
+) -> (String, String) {
+    let (x, y) = at;
+    let w =
+        |s: &mut Draft, a: &str, b: &str, via: &[(f64, f64)]| s.wire(page, a, b, 0.75, via, None);
+    let feed = s.supply(page, source, (x, y), false);
+    let (b1, b2) = pins.nc(button);
+    let released = s.sym(page, "iec/contacts/nc", (x, y + 32.0), s.tag(button));
+    let (h1, h2) = pins.no(relay);
+    let hold = s.sym(page, "iec/contacts/no", (x + 24.0, y + 32.0), s.tag(relay));
+    let coil = s.sym(page, "iec/coils/relay", (x, y + 72.0), s.tag(relay));
+    let z = s.feed_dir(page, "0V", (x, y + 96.0), false, true);
+    let top = s.junction(page, (x, y + 16.0));
+    let bottom = s.junction(page, (x, y + 56.0));
+    w(s, &format!("{feed}:1"), &top, &[]);
+    w(s, &top, &format!("{released}:{b1}"), &[]);
+    w(s, &top, &format!("{hold}:{h1}"), &[(x + 24.0, y + 16.0)]);
+    w(s, &format!("{released}:{b2}"), &bottom, &[]);
+    w(s, &format!("{hold}:{h2}"), &bottom, &[(x + 24.0, y + 56.0)]);
+    w(s, &bottom, &format!("{coil}:A1"), &[]);
+    w(s, &format!("{coil}:A2"), &format!("{z}:1"), &[]);
+    pins.no(relay)
+}
+
+/// The page with the emergency stop relay, its reset and the two start latches. `zones` are the
+/// emergency stop buttons (declared by the caller) in series, `motors` the motor numbers whose
+/// protection breakers hold the hand latch, `release` a relay that must also stay in for it.
+/// An illustration of the wiring, not a safety validation.
+pub(super) fn estop_page(
+    s: &mut Draft,
+    zones: &[String],
+    motors: &[usize],
+    release: Option<&str>,
+    relay: &str,
+    pins: &mut Pins,
+) {
+    let page = s.page("Emergency stop, reset and start");
+    let page = page.as_str();
+    let w =
+        |s: &mut Draft, a: &str, b: &str, via: &[(f64, f64)]| s.wire(page, a, b, 0.75, via, None);
+
+    // The safety relay with both channels through every button, and a monitored reset.
+    let f24 = s.feed(page, "+24V", (40.0, 56.0), false);
+    let kr = s.sym(page, "iec/safety/relay", (40.0, 88.0), s.tag("K60"));
+    let z = s.feed_dir(page, "0V", (40.0, 128.0), false, true);
+    w(s, &format!("{f24}:1"), &format!("{kr}:A1"), &[]);
+    w(s, &format!("{kr}:A2"), &format!("{z}:1"), &[]);
+    let stops: Vec<String> = zones
+        .iter()
+        .enumerate()
+        .map(|(i, zone)| {
+            let at = (104.0 + 48.0 * i as f64, 24.0);
+            s.sym(page, "iec/safety/emergency_stop_2ch", at, s.tag(zone))
+        })
+        .collect();
+    for (out, back, a, b) in [("S11", "S12", "11", "12"), ("S21", "S22", "21", "22")] {
+        let mut from = format!("{kr}:{out}");
+        for stop in &stops {
+            w(s, &from, &format!("{stop}:{a}"), &[]);
+            from = format!("{stop}:{b}");
+        }
+        w(s, &from, &format!("{kr}:{back}"), &[]);
+    }
+    let fr = s.feed(page, "+24V", (216.0, 24.0), false);
+    let n1 = s.sym(page, "iec/contacts/nc", (216.0, 40.0), s.tag("K61"));
+    let n2 = s.sym(page, "iec/contacts/nc", (216.0, 64.0), s.tag("K62"));
+    let reset = s.sym(
+        page,
+        "iec/operators/pushbutton_no",
+        (216.0, 88.0),
+        s.tag("S60"),
+    );
+    w(s, &format!("{fr}:1"), &format!("{n1}:11"), &[]);
+    w(s, &format!("{n1}:12"), &format!("{n2}:11"), &[]);
+    w(s, &format!("{n2}:12"), &format!("{reset}:13"), &[]);
+    w(s, &format!("{reset}:14"), &format!("{kr}:S34"), &[]);
+    for (out, pin, ktag, x) in [("13", "14", "K61", 56.0), ("23", "24", "K62", 80.0)] {
+        let a = s.feed_dir(page, "+24V", (x, 128.0), false, true);
+        w(s, &format!("{a}:1"), &format!("{kr}:{out}"), &[]);
+        let coil = s.sym(page, "iec/coils/contactor", (x + 64.0, 128.0), s.tag(ktag));
+        let z = s.feed_dir(page, "0V", (x + 64.0, 152.0), false, true);
+        w(s, &format!("{kr}:{pin}"), &format!("{coil}:A1"), &[]);
+        w(s, &format!("{coil}:A2"), &format!("{z}:1"), &[]);
+    }
+
+    // Start: only after a reset, and again after every loss of the supply. K63 picks up only
+    // with the button let go, so a Start contact that is held or stuck starts nothing.
+    let f = s.feed(page, "+24V", (264.0, 24.0), false);
+    let c1 = s.sym(page, "iec/contacts/no", (264.0, 40.0), s.tag("K61"));
+    let c2 = s.sym(page, "iec/contacts/no", (264.0, 64.0), s.tag("K62"));
+    w(s, &format!("{f}:1"), &format!("{c1}:23"), &[]);
+    w(s, &format!("{c1}:24"), &format!("{c2}:23"), &[]);
+    // The button's first contact is its Start, numbered before the break contacts below.
+    let (s1, s2) = pins.no("S61");
+    let start = s.sym(
+        page,
+        "iec/operators/pushbutton_no",
+        (264.0, 112.0),
+        s.tag("S61"),
+    );
+    let (e1, e2) = released_latch(s, page, pins, ("K63", "S61"), RESET_24V, (40.0, 184.0));
+    let ready = s.junction(page, (264.0, 84.0));
+    w(s, &format!("{c2}:24"), &ready, &[]);
+    let go = s.supply(page, RESET_24V, (240.0, 76.0), true);
+    w(s, &ready, &format!("{go}:1"), &[]);
+    let armed = s.sym(page, "iec/contacts/no", (264.0, 88.0), s.tag("K63"));
+    w(s, &ready, &format!("{armed}:{e1}"), &[]);
+    let (h1, h2) = pins.no("K65");
+    let hold = s.sym(page, "iec/contacts/no", (288.0, 112.0), s.tag("K65"));
+    let coil = s.sym(page, "iec/coils/relay", (264.0, 160.0), s.tag("K65"));
+    let z = s.feed_dir(page, "0V", (264.0, 184.0), false, true);
+    let top = s.junction(page, (264.0, 108.0));
+    let bottom = s.junction(page, (264.0, 144.0));
+    w(s, &format!("{armed}:{e2}"), &top, &[]);
+    w(s, &top, &format!("{start}:{s1}"), &[]);
+    w(s, &top, &format!("{hold}:{h1}"), &[(288.0, 108.0)]);
+    w(s, &format!("{start}:{s2}"), &bottom, &[]);
+    w(s, &format!("{hold}:{h2}"), &bottom, &[(288.0, 144.0)]);
+    w(s, &bottom, &format!("{coil}:A1"), &[]);
+    w(s, &format!("{coil}:A2"), &format!("{z}:1"), &[]);
+    let (p1, p2) = pins.no("K65");
+    let fk = s.feed(page, "+24V", (312.0, 72.0), false);
+    let k = s.sym(page, "iec/contacts/no", (312.0, 104.0), s.tag("K65"));
+    let out = s.supply(page, RUN_24V, (312.0, 144.0), true);
+    w(s, &format!("{fk}:1"), &format!("{k}:{p1}"), &[]);
+    w(s, &format!("{k}:{p2}"), &format!("{out}:1"), &[]);
+
+    // Hand: every motor protection and the release in, then Start; any of them off drops it.
+    let mut source = RUN_24V;
+    if let Some(release) = release {
+        // One contact of the release gives every motor's supply.
+        let (r1, r2) = pins.no(release);
+        let fr = s.supply(page, RUN_24V, (312.0, 184.0), false);
+        let rel = s.sym(page, "iec/contacts/no", (312.0, 216.0), s.tag(release));
+        let out = s.supply(page, RELEASED_24V, (312.0, 256.0), true);
+        w(s, &format!("{fr}:1"), &format!("{rel}:{r1}"), &[]);
+        w(s, &format!("{rel}:{r2}"), &format!("{out}:1"), &[]);
+        source = RELEASED_24V;
+    }
+    let f = s.feed(page, "+24V", (344.0, 24.0), false);
+    let mut from = format!("{f}:1");
+    let mut y = 40.0;
+    for n in motors {
+        let tag = format!("Q{n}");
+        let (q1, q2) = pins.nc(&tag);
+        let q = s.sym(page, "iec/contacts/nc", (344.0, y), s.tag(&tag));
+        w(s, &from, &format!("{q}:{q1}"), &[]);
+        from = format!("{q}:{q2}");
+        y += 20.0;
+    }
+    let (e1, e2) = released_latch(s, page, pins, ("K64", "S61"), GUARDS_24V, (120.0, 184.0));
+    let guards = s.junction(page, (344.0, y));
+    w(s, &from, &guards, &[]);
+    let go = s.supply(page, GUARDS_24V, (320.0, y), true);
+    w(s, &guards, &format!("{go}:1"), &[]);
+    // Fed by the motor protections alone, so it is in before Start brings the supply below.
+    let src = s.supply(page, source, (344.0, y + 20.0), false);
+    let armed = s.sym(page, "iec/contacts/no", (344.0, y + 40.0), s.tag("K64"));
+    w(s, &format!("{src}:1"), &format!("{armed}:{e1}"), &[]);
+    let top = s.junction(page, (344.0, y + 60.0));
+    w(s, &format!("{armed}:{e2}"), &top, &[]);
+    let (s1, s2) = pins.no("S61");
+    let start = s.sym(page, "iec/contacts/no", (344.0, y + 68.0), s.tag("S61"));
+    let (h1, h2) = pins.no("K66");
+    let hold = s.sym(page, "iec/contacts/no", (368.0, y + 68.0), s.tag("K66"));
+    let bottom = s.junction(page, (344.0, y + 92.0));
+    let coil = s.sym(page, "iec/coils/relay", (344.0, y + 108.0), s.tag("K66"));
+    let z = s.feed_dir(page, "0V", (344.0, y + 132.0), false, true);
+    w(s, &top, &format!("{start}:{s1}"), &[]);
+    w(s, &top, &format!("{hold}:{h1}"), &[(368.0, y + 60.0)]);
+    w(s, &format!("{start}:{s2}"), &bottom, &[]);
+    w(s, &format!("{hold}:{h2}"), &bottom, &[(368.0, y + 92.0)]);
+    w(s, &bottom, &format!("{coil}:A1"), &[]);
+    w(s, &format!("{coil}:A2"), &format!("{z}:1"), &[]);
+    let (p1, p2) = pins.no("K66");
+    let fk = s.supply(page, source, (392.0, 72.0), false);
+    let k = s.sym(page, "iec/contacts/no", (392.0, 104.0), s.tag("K66"));
+    let out = s.supply(page, HAND_24V, (392.0, 144.0), true);
+    w(s, &format!("{fk}:1"), &format!("{k}:{p1}"), &[]);
+    w(s, &format!("{k}:{p2}"), &format!("{out}:1"), &[]);
+
+    // The signalling contact 41-42 is closed while the stop is not reset.
+    let fl = s.feed_dir(page, "+24V", (104.0, 128.0), false, true);
+    let lamp = s.sym(
+        page,
+        "iec/signalling/lamp_amber",
+        (232.0, 128.0),
+        s.tag("H60"),
+    );
+    let z = s.feed_dir(page, "0V", (232.0, 160.0), false, true);
+    w(s, &format!("{fl}:1"), &format!("{kr}:41"), &[]);
+    w(s, &format!("{kr}:42"), &format!("{lamp}:X1"), &[]);
+    w(s, &format!("{lamp}:X2"), &format!("{z}:1"), &[]);
+    warning_lamp_device(s, "H60", "Emergency stop to be reset");
+
+    for (tag, what, part) in [
+        (
+            "K60",
+            "Emergency stop relay",
+            Part::Catalog(("Pilz", "777313")),
+        ),
+        ("K63", "Start button let go", Part::Article(relay.into())),
+        (
+            "K64",
+            "Start button let go, hand",
+            Part::Article(relay.into()),
+        ),
+        ("K65", "Station started", Part::Article(relay.into())),
+        ("K66", "Hand running enabled", Part::Article(relay.into())),
+        (
+            "S60",
+            "Emergency stop reset",
+            Part::Catalog(cat("start").expect("start button part")),
+        ),
+        (
+            "S61",
+            "Start",
+            Part::Catalog(cat("start").expect("start button part")),
+        ),
+    ] {
+        if tag == "K60" {
+            s.device_with(
+                s.tag(tag),
+                what.into(),
+                part,
+                &[("sim.cog", "safety-relay-2ch.cog.toml")],
+            );
+        } else {
+            s.device(s.tag(tag), what.into(), part);
+        }
+    }
+    for (tag, what) in [("K61", "Safety contactor A"), ("K62", "Safety contactor B")] {
+        s.device(
+            s.tag(tag),
+            what.into(),
+            Part::Catalog(cat("k_4kw").expect("contactor part")),
+        );
+    }
+    s.properties.push((
+        "cog:safety-relay-2ch.cog.toml".into(),
+        include_str!("safety-relay-2ch.cog.toml").into(),
+    ));
+    s.properties.push((
+        "cog:safety-relay-2ch.cog.toml:st".into(),
+        include_str!("safety-relay-2ch.cog.st").into(),
+    ));
+}
+
 /// The relay contacts that let motor `n` run: `release` in every mode, `call` on automatic. Without
 /// a call relay the motor has one service switch and runs whenever it is released.
 pub(super) struct MotorControl<'a> {
     pub n: usize,
-    /// Position on the page; the first one draws the emergency stop button itself.
+    /// Position on the page.
     pub j: usize,
-    pub zone: &'a str,
-    pub release: &'a str,
+    /// `None` when the supply already runs through the release ([`RELEASED_24V`]).
+    pub release: Option<&'a str>,
     pub call: Option<&'a str>,
 }
 
-/// Control of motor `n`: emergency stop and release relay, then hand or automatic (the call
+/// Control of motor `n`: release relay, then hand or automatic (the call
 /// relay), the trip contact and the contactor coil, with a running lamp beside it.
 pub(super) fn motor_column(s: &mut Draft, page: &str, m: &MotorControl<'_>, pins: &mut Pins) {
     let n = m.n;
     let x0 = 40.0 + 110.0 * m.j as f64;
     let w =
         |s: &mut Draft, a: &str, b: &str, via: &[(f64, f64)]| s.wire(page, a, b, 0.75, via, None);
-    let f24 = s.feed(page, "+24V", (x0, 24.0), false);
-    let (e1, e2) = pins.nc(m.zone);
-    let estop = if m.j == 0 {
-        "iec/operators/emergency_stop"
-    } else {
-        "iec/contacts/nc"
+    let supply = match (m.call, m.release) {
+        (None, _) => HAND_24V,
+        (Some(_), None) => RELEASED_24V,
+        (Some(_), Some(_)) => RUN_24V,
     };
-    let s0 = s.sym(page, estop, (x0, 40.0), s.tag(m.zone));
-    let (d1, d2) = pins.no(m.release);
-    let dry = s.sym(page, "iec/contacts/no", (x0, 64.0), s.tag(m.release));
-    w(s, &format!("{f24}:1"), &format!("{s0}:{e1}"), &[]);
-    w(s, &format!("{s0}:{e2}"), &format!("{dry}:{d1}"), &[]);
-    let from = format!("{dry}:{d2}");
+    let f24 = s.supply(page, supply, (x0, 24.0), false);
+    let mut from = format!("{f24}:1");
+    if let Some(release) = m.release {
+        let (d1, d2) = pins.no(release);
+        let dry = s.sym(page, "iec/contacts/no", (x0, 64.0), s.tag(release));
+        w(s, &from, &format!("{dry}:{d1}"), &[]);
+        from = format!("{dry}:{d2}");
+    }
     // The end of the selector part, at the breaker's auxiliary contact.
     let from = if let Some(call) = m.call {
         hand_auto(s, page, x0, n, call, &from, pins)
@@ -428,8 +708,9 @@ fn hand_auto(
     let (c1, c2) = pins.no(call_tag);
     let call = s.sym(page, "iec/contacts/no", (x0 + 24.0, 120.0), s.tag(call_tag));
     let j2 = s.junction(page, (x0, 144.0));
+    let fh = s.supply(page, HAND_24V, (x0 - 16.0, 88.0), false);
     w(s, from, &j1, &[]);
-    w(s, &j1, &format!("{hand}:13"), &[]);
+    w(s, &format!("{fh}:1"), &format!("{hand}:13"), &[]);
     w(s, &j1, &format!("{auto}:13"), &[(x0 + 24.0, 88.0)]);
     w(s, &format!("{auto}:14"), &format!("{call}:{c1}"), &[]);
     w(s, &format!("{hand}:14"), &j2, &[]);

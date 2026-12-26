@@ -34,31 +34,34 @@ impl NovoApp {
     /// Exports to the default place (see the module notes); returns the
     /// files written.
     pub(super) fn export_dxf(&mut self, scope: DxfScope) -> Vec<PathBuf> {
-        let Some(name) = self.project_name() else {
+        if self.project_name().is_none() {
+            return Vec::new();
+        }
+        let Some((dir, stem)) = self.export_place() else {
+            self.job_fail(
+                "export.dxf",
+                "DXF export failed",
+                Level::Error,
+                "Could not find the Documents folder",
+            );
             return Vec::new();
         };
+        self.export_dxf_to(scope, &dir, &stem)
+    }
+
+    /// The folder and the first part of the name of a drawing file: those of the project file, or
+    /// the Documents folder and the project name when it has none yet.
+    pub(super) fn export_place(&self) -> Option<(PathBuf, String)> {
+        let name = self.project_name()?;
         let file = self.backend.file().filter(|_| !self.backend.is_untitled());
-        let (dir, stem) = match &file {
-            Some(file) => (
+        match &file {
+            Some(file) => Some((
                 file.parent().map(Path::to_path_buf).unwrap_or_default(),
                 file.file_stem()
-                    .map(|s| s.to_string_lossy().into_owned())
-                    .unwrap_or_else(|| name.clone()),
-            ),
-            None => match projects_dir() {
-                Some(dir) => (dir, name.clone()),
-                None => {
-                    self.job_fail(
-                        "export.dxf",
-                        "DXF export failed",
-                        Level::Error,
-                        "Could not find the Documents folder",
-                    );
-                    return Vec::new();
-                }
-            },
-        };
-        self.export_dxf_to(scope, &dir, &stem)
+                    .map_or(name, |s| s.to_string_lossy().into_owned()),
+            )),
+            None => Some((projects_dir()?, name)),
+        }
     }
 
     /// Exports into `dir` (a folder `<stem> DXF` inside it for all pages).
@@ -115,7 +118,7 @@ impl NovoApp {
         let mut written = Vec::new();
         let mut replaced = false;
         for (file, text) in jobs {
-            let path = replaceable_path(&target.join(file));
+            let path = replaceable_path(&target.join(file), novo_interop::dxf::is_written_by_us);
             replaced |= path.exists();
             if let Err(e) = write_replacing(&path, text.as_bytes()) {
                 self.job_fail_at(
@@ -369,8 +372,12 @@ fn safe(stem: &str) -> String {
 }
 
 /// `path` when it is free or ours to replace, else the first free or ours
-/// of `<stem> 2.dxf`, `<stem> 3.dxf`...
-fn replaceable_path(path: &Path) -> PathBuf {
+/// of `<stem> 2.dxf`, `<stem> 3.dxf`... `ours` tells from its content whether KoperCAD wrote a file.
+pub(super) fn replaceable_path(path: &Path, ours: impl Fn(&[u8]) -> bool) -> PathBuf {
+    let extension = path
+        .extension()
+        .map(|e| e.to_string_lossy().into_owned())
+        .unwrap_or_default();
     let stem = path
         .file_stem()
         .map(|s| s.to_string_lossy().into_owned())
@@ -380,10 +387,9 @@ fn replaceable_path(path: &Path) -> PathBuf {
         let candidate = if n == 1 {
             path.to_owned()
         } else {
-            path.with_file_name(format!("{stem} {n}.dxf"))
+            path.with_file_name(format!("{stem} {n}.{extension}"))
         };
-        let ours = std::fs::read(&candidate).is_ok_and(|b| novo_interop::dxf::is_written_by_us(&b));
-        if !candidate.exists() || ours {
+        if !candidate.exists() || std::fs::read(&candidate).is_ok_and(|b| ours(&b)) {
             return candidate;
         }
         n += 1;
@@ -392,7 +398,7 @@ fn replaceable_path(path: &Path) -> PathBuf {
 
 /// Writes `bytes` to a temporary file beside `path`, then renames it over
 /// `path`; the temporary file is removed when anything fails.
-fn write_replacing(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+pub(super) fn write_replacing(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;
     }
@@ -414,15 +420,23 @@ mod tests {
     fn only_our_own_dxf_files_are_replaced() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("Plant - 1.dxf");
-        assert_eq!(replaceable_path(&path), path, "free");
+        assert_eq!(
+            replaceable_path(&path, novo_interop::dxf::is_written_by_us),
+            path,
+            "free"
+        );
 
         let ours = novo_interop::dxf::write_dxf(&novo_interop::dxf::Drawing::default());
         std::fs::write(&path, ours).unwrap();
-        assert_eq!(replaceable_path(&path), path, "ours");
+        assert_eq!(
+            replaceable_path(&path, novo_interop::dxf::is_written_by_us),
+            path,
+            "ours"
+        );
 
         std::fs::write(&path, "0\r\nSECTION\r\n").unwrap();
         assert_eq!(
-            replaceable_path(&path),
+            replaceable_path(&path, novo_interop::dxf::is_written_by_us),
             dir.path().join("Plant - 1 2.dxf"),
             "the user's own file stays"
         );

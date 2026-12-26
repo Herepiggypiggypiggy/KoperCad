@@ -331,6 +331,17 @@ impl NovoApp {
             .or_else(|| novo_cables::overview(project).first().map(|r| r.cable))
     }
 
+    /// The cable of the selected wires, when they all belong to one.
+    fn selected_cable(&self) -> Option<CableId> {
+        let project = self.backend.document()?.project();
+        let mut cables = self
+            .selected_wires()
+            .into_iter()
+            .filter_map(|w| project.cable_of_wire(w));
+        let first = cables.next()?;
+        cables.all(|c| c == first).then_some(first)
+    }
+
     /// Opens the Cables drawer on a cable.
     pub(in crate::app) fn show_cable(&mut self, cable: CableId) {
         self.wb.drawer = Some(Drawer::Cables);
@@ -560,10 +571,29 @@ impl NovoApp {
         }
     }
 
-    /// `cable.delete`: deletes the cable the drawer shows.
+    /// `cable.delete`: deletes the cable the person picked, by a selected
+    /// wire of it or in the open drawer. With nothing picked among several it
+    /// opens the drawer on one first rather than deleting a cable nobody saw.
     pub(in crate::app) fn delete_cable_command(&mut self) {
+        if let Some(cable) = self.selected_cable() {
+            self.delete_cable(cable);
+            return;
+        }
+        let only_one = self
+            .backend
+            .document()
+            .is_some_and(|d| d.project().cables().count() == 1);
         match self.shown_cable() {
-            Some(cable) => self.delete_cable(cable),
+            Some(cable) if only_one || self.wb.drawer == Some(Drawer::Cables) => {
+                self.delete_cable(cable);
+            }
+            Some(cable) => {
+                self.show_cable(cable);
+                self.message(
+                    Level::Info,
+                    "Run Delete cable again to delete the one shown",
+                );
+            }
             None => self.message(Level::Info, "No cable yet"),
         }
     }

@@ -70,10 +70,10 @@ title_nl = "Open het enkelpolig schema"
 text = "The single-line diagram shows the current of -M1. With S of 3.18 kVA on 400 V it should be S divided by 400 times the square root of 3, about 4.6 A."
 text_nl = "Het enkelpolig schema toont de stroom van -M1. Met S van 3,18 kVA op 400 V is dat S gedeeld door 400 maal de wortel uit 3, ongeveer 4,6 A."
 how = [
-  "Open {ui:menu.Reports}, open More reports and choose {ui:cmd.report.singleline}.",
+  "Open {ui:menu.Reports} and choose {ui:cmd.report.singleline}.",
 ]
 how_nl = [
-  "Open {ui:menu.Reports}, open More reports en kies {ui:cmd.report.singleline}.",
+  "Open {ui:menu.Reports} en kies {ui:cmd.report.singleline}.",
 ]
 point = { ui = "cmd.report.singleline" }
 expect = { command = "report.singleline" }
@@ -153,10 +153,10 @@ why_nl = "De stroom daalde naar 0,85 van zijn waarde en het kwadraat van 0,85 is
 
 [[step]]
 id = "open-calc"
-title = "Open the Calculations window"
-title_nl = "Open het venster Berekeningen"
-text = "The energy figures sit in the Calculations window, on their own tab."
-text_nl = "De energiecijfers staan in het venster Berekeningen, op een eigen tabblad."
+title = "Open Calculations"
+title_nl = "Open het paneel Berekeningen"
+text = "The energy figures sit in Calculations, on their own tab."
+text_nl = "De energiecijfers staan in het paneel Berekeningen, op een eigen tabblad."
 how = [
   "Open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
 ]

@@ -218,6 +218,8 @@ pub(super) struct HeatState {
     pub(in crate::app) reveal: Option<&'static str>,
     /// Commands the panel asks the app to run (the panel has no file access).
     pub(super) app_commands: Vec<&'static str>,
+    /// Commands a button of this pane just ran by itself, for the shell to report to a lesson.
+    pub(super) ran: Vec<&'static str>,
 }
 
 /// See [`HeatState::no_data`].
@@ -320,6 +322,7 @@ impl HeatState {
             whatif: Default::default(),
             reveal: None,
             app_commands: Vec::new(),
+            ran: Vec::new(),
         }
     }
 
@@ -1445,6 +1448,7 @@ fn controls_part(ui: &mut egui::Ui, state: &mut HeatState, chip: bool, part: Par
             );
             reveal_when_pointed(state, ui, "heat.cooling_whatif", &whatif);
             if whatif.clicked() {
+                state.ran.push("heat.cooling_whatif");
                 state.advice.close();
                 state.whatif.request();
             }
@@ -1723,10 +1727,12 @@ pub(super) fn paint_over(
             crate::app::heat::flow::paint_key(&painter, cache.speed_top, title);
         }
     }
-    // No hot-spot cards or contour labels on an empty plate or beside
-    // "Cannot simulate": the colours stay as a preview, but "46 °C, +5 K"
-    // would read as a result.
-    let numbers = !input.items.is_empty() && !state.preview_cannot_simulate(cache) && !empty;
+    // Degrees are painted only for a solver result. The preview before a run can
+    // be far too hot on a full plate (a drive read 226 °C where the 3D run said
+    // 106 °C), so it shows colours and names the likely hottest device only.
+    // Nor is anything painted on an empty plate or beside "Cannot simulate".
+    let pictured = !input.items.is_empty() && !state.preview_cannot_simulate(cache) && !empty;
+    let numbers = pictured && matches!(cache.source, Source::Solved(_));
     if state.contours && delta.is_none() && numbers {
         paint_contours(&painter, cache, &to_screen);
     }
@@ -1738,6 +1744,8 @@ pub(super) fn paint_over(
     }
     if delta.is_none() && numbers {
         paint_peaks(&painter, cache, input, &to_screen, &badges);
+    } else if delta.is_none() && pictured && matches!(cache.source, Source::Synthetic) {
+        paint_likely_hottest(&painter, cache, input, &to_screen);
     }
     // Over the hot-spot cards, so a card never hides the ring and the jet arrow.
     if let Source::Solved(sol) = &cache.source {
@@ -2465,6 +2473,68 @@ fn paint_peaks(
     }
 }
 
+/// The preview's one card: which device will likely run hottest, without a
+/// temperature.
+fn paint_likely_hottest(
+    painter: &egui::Painter,
+    cache: &Cache,
+    input: &Input,
+    to_screen: &dyn Fn(f64, f64) -> Pos2,
+) {
+    let Some((p, tag)) = cache.peaks.iter().find(|(_, tag)| !tag.is_empty()) else {
+        return;
+    };
+    let pal = crate::theme::ui_palette();
+    let font = FontId::proportional(t::FONT_SMALL);
+    let (head, detail) = likely_hottest_text(tag);
+    let devices: Vec<Rect> = input
+        .items
+        .iter()
+        .map(|i| Rect::from_two_pos(to_screen(i.x, i.y), to_screen(i.x + i.w, i.y + i.h)))
+        .collect();
+    let at = to_screen(p.x, p.y);
+    painter.circle_stroke(at, 4.0, Stroke::new(1.5, pal.text_primary));
+    let card = place_card(
+        at,
+        Vec2::new(210.0, 34.0),
+        painter.clip_rect(),
+        &devices,
+        &[],
+    );
+    painter.line_segment(
+        [at, nearest_edge_point(card, at)],
+        Stroke::new(1.0, pal.text_primary),
+    );
+    painter.rect(
+        card,
+        6.0,
+        pal.raised,
+        Stroke::new(1.0, pal.border_strong),
+        egui::StrokeKind::Inside,
+    );
+    painter.text(
+        card.min + Vec2::new(8.0, 5.0),
+        Align2::LEFT_TOP,
+        head,
+        font.clone(),
+        pal.text_primary,
+    );
+    painter.text(
+        card.min + Vec2::new(8.0, 19.0),
+        Align2::LEFT_TOP,
+        detail,
+        font,
+        pal.text_secondary,
+    );
+}
+
+fn likely_hottest_text(tag: &str) -> (String, &'static str) {
+    (
+        format!("Likely hottest: {tag}"),
+        "Simulate to get temperatures",
+    )
+}
+
 /// The point of the card's border closest to `p`, where the leader line ends.
 fn nearest_edge_point(card: Rect, p: Pos2) -> Pos2 {
     Pos2::new(
@@ -2572,6 +2642,13 @@ fn legend(ctx: &egui::Context, rect: Rect, cache: &Cache, input: &Input, stale: 
             );
             return;
         }
+        // The preview's scale has no degrees: its colours only rank the devices.
+        let preview = matches!(cache.source, Source::Synthetic);
+        let ticks = if preview {
+            Vec::new()
+        } else {
+            range::ticks(cache.range)
+        };
         // A short canvas gets a shorter colour bar, so the notes below stay in view.
         // With a lesson card in the corner the legend has only the room above it.
         let room = rect.height() - super::panel::reserved_bottom_right(ui.ctx());
@@ -2604,7 +2681,7 @@ fn legend(ctx: &egui::Context, rect: Rect, cache: &Cache, input: &Input, stale: 
             }
             let p = ui.painter();
             p.add(Shape::mesh(mesh));
-            for tick in thin_ticks(range::ticks(cache.range), cache.range, len, TICK_GAP_FLAT) {
+            for tick in thin_ticks(ticks.clone(), cache.range, len, TICK_GAP_FLAT) {
                 let x = bar.left() + 4.0 + cache.range.t(tick) * len;
                 p.line_segment(
                     [Pos2::new(x, top + 10.0), Pos2::new(x, top + 13.0)],
@@ -2636,7 +2713,7 @@ fn legend(ctx: &egui::Context, rect: Rect, cache: &Cache, input: &Input, stale: 
             }
             let p = ui.painter();
             p.add(Shape::mesh(mesh));
-            for tick in thin_ticks(range::ticks(cache.range), cache.range, height, TICK_GAP) {
+            for tick in thin_ticks(ticks.clone(), cache.range, height, TICK_GAP) {
                 let y = bar.bottom() - cache.range.t(tick) * height;
                 p.line_segment(
                     [Pos2::new(bar.right(), y), Pos2::new(bar.right() + 5.0, y)],
@@ -2651,8 +2728,13 @@ fn legend(ctx: &egui::Context, rect: Rect, cache: &Cache, input: &Input, stale: 
                 );
             }
         }
+        let scale = if preview {
+            "Cooler to hotter".to_owned()
+        } else {
+            format!("°C · ambient {:.0}", cache.ambient)
+        };
         ui.label(
-            egui::RichText::new(format!("°C · ambient {:.0}", cache.ambient))
+            egui::RichText::new(scale)
                 .small()
                 .color(crate::theme::ui_palette().text_secondary),
         );
@@ -2668,11 +2750,9 @@ fn legend(ctx: &egui::Context, rect: Rect, cache: &Cache, input: &Input, stale: 
                 crate::theme::ui_palette().text_secondary,
             ))
             .on_hover_text(
-                "Worked out from the part losses and sizes alone: each device's rise is its loss \
-             over a surface conductance, fitted to the 2D thermal model on one sample cabinet. \
-             Within 10 K of that model at the lesson cabinet's 35 W; at twice that load it can \
-             be 20 K too hot and at four times over 40 K too hot (the safe side). Larger or \
-             other layouts are not checked. The airflow lines only show where warm air rises. \
+                "Colours worked out from the part losses and sizes alone, to show which devices \
+             will likely run warmer than others. No temperatures: a preview like this can be \
+             far too hot on a full plate. The airflow lines only show where warm air rises. \
              Simulate runs the solver.",
             );
         }
@@ -2900,6 +2980,13 @@ pub(in crate::app) fn setup_group(
 mod tests {
     use super::too_big;
     use super::*;
+
+    #[test]
+    fn the_preview_names_the_hottest_device_without_a_temperature() {
+        let (head, detail) = likely_hottest_text("-U16");
+        assert_eq!(head, "Likely hottest: -U16");
+        assert!(!head.contains('°') && !detail.contains('°'));
+    }
 
     #[test]
     fn the_legend_shows_one_warning_and_names_the_others_on_hover() {
