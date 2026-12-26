@@ -231,24 +231,16 @@ pub(in crate::app) fn port_spots(inst: &Instance) -> Vec<(String, PortKind, (f64
         .collect()
 }
 
-/// In words, why a machine gets only its summary page and no schematics (`None` when its
-/// descriptor names no generator, or names one the builder runs). The sentence says whether the
-/// program even has the generator the descriptor names.
+/// In words, that a machine gets only its summary page and no schematics (`None` when its
+/// descriptor names no generator, or names one the builder runs).
 pub(in crate::app) fn generator_note(inst: &Instance) -> Option<String> {
     let g = inst.wizard.get("generator")?;
     if machine::runnable(g) {
         return None;
     }
     Some(
-        if novo_addons::kit_content::generators::generator(g).is_some() {
-            format!(
-                "Its generator {g} exists, but the Factory builder does not run it yet: Generate makes a placeholder page for this machine."
-            )
-        } else {
-            format!(
-                "Its generator {g} is not in this program version: Generate makes a placeholder page for this machine, with no schematics."
-            )
-        },
+        "No schematics are drawn for this machine yet: Generate makes only a summary page for it."
+            .into(),
     )
 }
 

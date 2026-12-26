@@ -13,12 +13,12 @@ machine -P2 Water PLC core.plc in CR
 machine -P3 Line PLC core.plc in CR
 machine -ES1 E-stop core.e-stop in CR
 finding SAF-08 Info Plant emergency stop: no target PL or SIL recorded (take it from the risk assessment)
-finding SB-01 Warning Case packer: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
-finding SB-01 Warning Filler: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
-finding SB-01 Warning Filling MCC: Its generator generate.mcc_lineup exists, but the Factory builder does not run it yet: Generate makes a placeholder page for this machine.
-finding SB-01 Warning Labeller: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
-finding SB-01 Warning Palletiser: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
-finding SB-01 Warning Water MCC: Its generator generate.mcc_lineup exists, but the Factory builder does not run it yet: Generate makes a placeholder page for this machine.
+finding SB-01 Warning Case packer: No schematics are drawn for this machine yet: Generate makes only a summary page for it.
+finding SB-01 Warning Filler: No schematics are drawn for this machine yet: Generate makes only a summary page for it.
+finding SB-01 Warning Filling MCC: No schematics are drawn for this machine yet: Generate makes only a summary page for it.
+finding SB-01 Warning Labeller: No schematics are drawn for this machine yet: Generate makes only a summary page for it.
+finding SB-01 Warning Palletiser: No schematics are drawn for this machine yet: Generate makes only a summary page for it.
+finding SB-01 Warning Water MCC: No schematics are drawn for this machine yet: Generate makes only a summary page for it.
 finding SITE-04 Info Case packer is a stand-in until the conveyor-kit add-on is installed
 finding SITE-04 Info Conveyor is a stand-in until the conveyor-kit add-on is installed
 finding SITE-04 Info E-stop is a simple stand-in machine, not a maker's product

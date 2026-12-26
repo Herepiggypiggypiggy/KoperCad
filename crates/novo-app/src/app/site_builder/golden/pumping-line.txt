@@ -16,13 +16,13 @@ machine -P4 Line PLC core.plc in CR
 machine -P5 Packing PLC core.plc in CR
 machine -ES1 E-stop core.e-stop in CR
 finding SAF-08 Info Line emergency stop: no target PL or SIL recorded (take it from the risk assessment)
-finding SB-01 Warning Case packer: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
-finding SB-01 Warning Drum filler: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
-finding SB-01 Warning Filler: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
-finding SB-01 Warning IBC filler: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
-finding SB-01 Warning Labeller: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
-finding SB-01 Warning Oil tank: Its generator generate.process_tank is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
-finding SB-01 Warning Palletiser: Its generator generate.packaging_cell is not in this program version: Generate makes a placeholder page for this machine, with no schematics.
+finding SB-01 Warning Case packer: No schematics are drawn for this machine yet: Generate makes only a summary page for it.
+finding SB-01 Warning Drum filler: No schematics are drawn for this machine yet: Generate makes only a summary page for it.
+finding SB-01 Warning Filler: No schematics are drawn for this machine yet: Generate makes only a summary page for it.
+finding SB-01 Warning IBC filler: No schematics are drawn for this machine yet: Generate makes only a summary page for it.
+finding SB-01 Warning Labeller: No schematics are drawn for this machine yet: Generate makes only a summary page for it.
+finding SB-01 Warning Oil tank: No schematics are drawn for this machine yet: Generate makes only a summary page for it.
+finding SB-01 Warning Palletiser: No schematics are drawn for this machine yet: Generate makes only a summary page for it.
 finding SITE-04 Info Bulk PLC is a simple stand-in machine, not a maker's product
 finding SITE-04 Info Case packer is a stand-in until the conveyor-kit add-on is installed
 finding SITE-04 Info Conveyor is a stand-in until the conveyor-kit add-on is installed
