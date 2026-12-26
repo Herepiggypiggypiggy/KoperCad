@@ -1,0 +1,32 @@
+@title PLC program window: Go to on a finding puts the cursor on that line of the program
+@area Simulation
+# The Language example's unused text variable is a finding with a line; Go to scrolls the editor there.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: PLC cabinet
+wait 8
+key Enter
+wait 40
+key shift+l
+wait 40
+click_text "PLC program…"
+wait 30
+click_text "Language"
+wait 10
+click_anchor plc.run
+wait 40
+click_text "Live potentials"
+wait 30
+scroll 1100 600 -300
+wait 10
+click_text "Program check"
+wait 20
+click_text "Go to"
+wait 20
+expect "Program check"
+shot 01-goto
+check_layout

@@ -348,6 +348,25 @@ impl Trend {
         self.samples.clear();
     }
 
+    /// The samples as CSV: a header with the channel labels, then one line per sample with the
+    /// scan number, the time in seconds and every value.
+    pub fn to_csv(&self) -> String {
+        let mut out = String::from("scan,seconds");
+        for c in &self.channels {
+            out.push(',');
+            out.push_str(&c.label().replace([',', '"', '\n'], "_"));
+        }
+        out.push('\n');
+        for s in &self.samples {
+            out.push_str(&format!("{},{}", s.scan, s.time_us as f64 / 1e6));
+            for v in &s.values {
+                out.push_str(&format!(",{v}"));
+            }
+            out.push('\n');
+        }
+        out
+    }
+
     /// The values of channel `index` over time, as `(seconds, value)`.
     pub fn series(&self, index: usize) -> Vec<(f64, f64)> {
         self.samples
@@ -481,6 +500,25 @@ pub struct Replay {
     pub divergence: Option<Divergence>,
 }
 
+/// The state of a controller at one moment, see [`Controller::snapshot_state`].
+#[derive(Debug, Clone)]
+pub struct Snapshot {
+    runtime: Runtime,
+    time_us: i64,
+    scans: u64,
+}
+
+impl Snapshot {
+    /// Controller time when it was taken, microseconds.
+    pub fn time_us(&self) -> i64 {
+        self.time_us
+    }
+
+    pub fn scans(&self) -> u64 {
+        self.scans
+    }
+}
+
 // ---- the controller ----------------------------------------------------------------------------
 
 #[derive(Debug, Clone)]
@@ -547,6 +585,39 @@ impl Controller {
 
     pub fn runtime(&self) -> &Runtime {
         &self.runtime
+    }
+
+    /// A copy of the program's state (every variable, timer and block, the I/O image, the clock),
+    /// to come back to with [`Controller::restore_state`]. Forces, trend, breakpoints and the mode
+    /// are not part of it.
+    pub fn snapshot_state(&self) -> Snapshot {
+        Snapshot {
+            runtime: self.runtime.clone(),
+            time_us: self.time_us,
+            scans: self.scan_no,
+        }
+    }
+
+    /// Puts the state of `snapshot` back. The program text must be the one the snapshot was taken
+    /// from; after an online change it may not be, and `false` says nothing was restored.
+    pub fn restore_state(&mut self, snapshot: &Snapshot) -> bool {
+        if !self.runtime.same_program(&snapshot.runtime) {
+            return false;
+        }
+        self.runtime = snapshot.runtime.clone();
+        self.time_us = snapshot.time_us;
+        self.scan_no = snapshot.scans;
+        true
+    }
+
+    /// An online change: `program` replaces the running one without a restart. Variables and
+    /// blocks of the same name and type keep their state (see [`Runtime::adopt`]); the mode,
+    /// forces, trend, breakpoints and the clock are untouched. The next scan runs the new program.
+    pub fn online_change(&mut self, program: Program) -> super::vm::Adopted {
+        let mut fresh = Runtime::new(program);
+        let report = fresh.adopt(&self.runtime);
+        self.runtime = fresh;
+        report
     }
 
     /// For writing a variable from the watch table. The write is not recorded: replay a run that

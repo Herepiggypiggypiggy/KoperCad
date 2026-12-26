@@ -27,7 +27,9 @@ impl CheckUi {
     }
 }
 
-pub(super) fn section(ui: &mut egui::Ui, program_text: &str, st: &mut CheckUi) {
+/// Draws the section; returns the line of a finding the user asked to see.
+pub(super) fn section(ui: &mut egui::Ui, program_text: &str, st: &mut CheckUi) -> Option<u32> {
+    let mut goto = None;
     st.refresh(program_text);
     let (summary, attention) = match &st.outcome {
         Some(Ok(f)) if f.is_empty() => ("no findings".to_owned(), false),
@@ -66,6 +68,9 @@ pub(super) fn section(ui: &mut egui::Ui, program_text: &str, st: &mut CheckUi) {
                             ui.colored_label(color, f.level.label());
                             if f.line > 0 {
                                 ui.weak(format!("line {}", f.line));
+                                if ui.small_button("Go to").clicked() {
+                                    goto = Some(f.line);
+                                }
                             }
                             ui.label(&f.message);
                         });
@@ -78,6 +83,7 @@ pub(super) fn section(ui: &mut egui::Ui, program_text: &str, st: &mut CheckUi) {
             }
         },
     );
+    goto
 }
 
 #[cfg(test)]
