@@ -467,6 +467,13 @@ impl NovoApp {
         // A failed job belongs to the project it failed in: Retry must not run
         // for another one.
         self.forget_jobs();
+        // So does a warning or an error: it is about the work it was raised on (B7-18). What
+        // opening the new one has to say comes after this.
+        for m in &mut self.messages {
+            if m.level != Level::Info && m.action.is_none() {
+                m.dismissed = true;
+            }
+        }
         crate::app::safety::forget_open_rows();
         self.reset_motor_curves();
         self.raise_keymap_flag();
@@ -478,6 +485,7 @@ impl NovoApp {
         // the red dashed "removed" boxes and a Changes pane that counts them (build 8).
         self.wb.changes_ui = Default::default();
         self.wb.revisions.compare = None;
+        self.ol.forget_project();
         // The cross-reference index is keyed by revision, which two projects can share: the
         // Inspector's Relations of a motor starter showed the roller door's.
         self.wb.xref.invalidate();

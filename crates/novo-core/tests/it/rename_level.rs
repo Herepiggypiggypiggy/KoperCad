@@ -60,27 +60,27 @@ fn rename(doc: &mut Document, aspect: Aspect, from: &str, to: &str) -> Result<Ou
 #[test]
 fn renaming_a_panel_rewrites_pages_devices_cables_and_structure() {
     let mut doc = Document::default();
-    let p = page(&mut doc, "1", "=20D41+BAY1G1");
-    let other = page(&mut doc, "1", "=20D41+K2");
-    let k1 = device(&mut doc, "=20D41+BAY1G1-K1");
-    let k2 = device(&mut doc, "=20D41+K2-K1");
-    structure(&mut doc, "+BAY1G1", true);
+    let p = page(&mut doc, "1", "=PUMP1+CAB1");
+    let other = page(&mut doc, "1", "=PUMP1+K2");
+    let k1 = device(&mut doc, "=PUMP1+CAB1-K1");
+    let k2 = device(&mut doc, "=PUMP1+K2-K1");
+    structure(&mut doc, "+CAB1", true);
     doc.execute(Command::AddCable {
-        tag: tag("=20D41+BAY1G1-W1"),
+        tag: tag("=PUMP1+CAB1-W1"),
         cores: Vec::new(),
     })
     .unwrap();
 
-    rename(&mut doc, Aspect::Location, "BAY1G1", "BAY2G1").unwrap();
+    rename(&mut doc, Aspect::Location, "CAB1", "CAB2").unwrap();
 
     let project = doc.project();
-    assert_eq!(project.page(p).unwrap().structure, tag("=20D41+BAY2G1"));
-    assert_eq!(project.page(other).unwrap().structure, tag("=20D41+K2"));
-    assert_eq!(project.device(k1).unwrap().tag, tag("=20D41+BAY2G1-K1"));
-    assert_eq!(project.device(k2).unwrap().tag, tag("=20D41+K2-K1"));
-    assert!(project.cables().any(|c| c.tag == tag("=20D41+BAY2G1-W1")));
-    assert!(project.structures().any(|s| s.tag == tag("+BAY2G1")));
-    assert!(!project.structures().any(|s| s.tag == tag("+BAY1G1")));
+    assert_eq!(project.page(p).unwrap().structure, tag("=PUMP1+CAB2"));
+    assert_eq!(project.page(other).unwrap().structure, tag("=PUMP1+K2"));
+    assert_eq!(project.device(k1).unwrap().tag, tag("=PUMP1+CAB2-K1"));
+    assert_eq!(project.device(k2).unwrap().tag, tag("=PUMP1+K2-K1"));
+    assert!(project.cables().any(|c| c.tag == tag("=PUMP1+CAB2-W1")));
+    assert!(project.structures().any(|s| s.tag == tag("+CAB2")));
+    assert!(!project.structures().any(|s| s.tag == tag("+CAB1")));
 }
 
 #[test]
@@ -110,13 +110,13 @@ fn enclosure_lookups_are_the_same_before_and_after() {
 #[test]
 fn renaming_a_group_leaves_a_shared_panel_alone() {
     let mut doc = Document::default();
-    page(&mut doc, "1", "=20D41+BAY1G1");
-    page(&mut doc, "1", "=21D21+BAY1G1");
+    page(&mut doc, "1", "=PUMP1+CAB1");
+    page(&mut doc, "1", "=PUMP2+CAB1");
 
-    rename(&mut doc, Aspect::Function, "20D41", "22D41").unwrap();
+    rename(&mut doc, Aspect::Function, "PUMP1", "PUMP3").unwrap();
 
     let project = doc.project();
-    assert_eq!(project.page_groups(), vec![tag("=21D21"), tag("=22D41")]);
+    assert_eq!(project.page_groups(), vec![tag("=PUMP2"), tag("=PUMP3")]);
     let panels = project.panels();
     assert_eq!(panels.len(), 1);
     assert_eq!(panels[0].pages.len(), 2);
@@ -125,18 +125,18 @@ fn renaming_a_group_leaves_a_shared_panel_alone() {
 #[test]
 fn a_frozen_page_keeps_what_was_printed() {
     let mut doc = Document::default();
-    let p = page(&mut doc, "1", "=20D41+BAY1G1");
+    let p = page(&mut doc, "1", "=PUMP1+CAB1");
     doc.execute(Command::FreezePage {
         page: p,
         revision: "B".into(),
     })
     .unwrap();
 
-    rename(&mut doc, Aspect::Location, "BAY1G1", "K9").unwrap();
+    rename(&mut doc, Aspect::Location, "CAB1", "K9").unwrap();
 
     let page = doc.project().page(p).unwrap().clone();
-    assert_eq!(page.structure, tag("=20D41+K9"));
-    assert_eq!(page.frozen.unwrap().structure, tag("=20D41+BAY1G1"));
+    assert_eq!(page.structure, tag("=PUMP1+K9"));
+    assert_eq!(page.frozen.unwrap().structure, tag("=PUMP1+CAB1"));
 }
 
 #[test]

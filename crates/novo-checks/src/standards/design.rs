@@ -83,6 +83,7 @@ pub static FAMILIES: &[Family] = &[
         what: "A wire carries at least the current of the protective device that limits it, its voltage drop stays within the limit, protective conductors are not thinner than the phase conductors need, and a cable's cores match its stated size.",
         kinds: &[
             ProblemKind::UndersizedWire,
+            ProblemKind::SettingOutsideRange,
             ProblemKind::CableRating,
             ProblemKind::VoltageDrop,
             ProblemKind::PlantData,
@@ -241,6 +242,7 @@ pub static FAMILIES: &[Family] = &[
             ProblemKind::RailOverflow,
             ProblemKind::DeviceOffRail,
             ProblemKind::FieldDeviceInCabinet,
+            ProblemKind::OperatorDeviceInCabinet,
             ProblemKind::DuctOverlap,
             ProblemKind::DeviceTooDeep,
             ProblemKind::DoorGapTight,
