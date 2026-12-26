@@ -866,6 +866,21 @@ fn a_drag_from_a_pin_connects_without_w() {
     assert!(!h.view.editor.tool_active());
 }
 
+/// PC2-117: the pin hint goes when the pointer leaves the drawing.
+#[test]
+fn the_pin_hint_goes_when_the_pointer_leaves() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let a = pin_at(&h.doc, Point::new(60.0, 60.0), "A2");
+    h.hover(a.x, a.y);
+    assert!(h.view.editor.pin_hovered());
+    h.frame(vec![egui::Event::PointerGone]);
+    assert!(!h.view.editor.pin_hovered());
+}
+
 #[test]
 fn a_press_just_off_a_pin_starts_a_wire_and_does_not_box_select() {
     let mut h = Harness::new();
@@ -1188,12 +1203,12 @@ fn dragging_a_contact_onto_a_coil_links_it_in_one_step() {
 fn refusal_mark_fades_only_at_the_end_and_never_with_reduced_motion() {
     let ms = Duration::from_millis;
     assert_eq!(refusal_alpha(ms(0), false), 1.0);
-    assert_eq!(refusal_alpha(ms(2000), false), 1.0);
-    let end = refusal_alpha(ms(2425), false);
+    assert_eq!(refusal_alpha(ms(5500), false), 1.0);
+    let end = refusal_alpha(ms(5925), false);
     assert!(end > 0.3 && end < 0.7, "{end}");
-    assert_eq!(refusal_alpha(ms(2500), false), 0.0);
-    assert_eq!(refusal_alpha(ms(2490), true), 1.0);
-    assert_eq!(refusal_alpha(ms(2500), true), 0.0);
+    assert_eq!(refusal_alpha(ms(6000), false), 0.0);
+    assert_eq!(refusal_alpha(ms(5990), true), 1.0);
+    assert_eq!(refusal_alpha(ms(6000), true), 0.0);
 }
 
 #[test]
