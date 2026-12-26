@@ -99,6 +99,58 @@ pub(in crate::app) struct RouteRow {
     pub(in crate::app) ducts: usize,
 }
 
+/// What a wire end is called in the route list. An end at a junction, an interruption point or
+/// a potential symbol is named by the first device or terminal pin its wires lead to
+/// (PW-A-048: such routes read with no end names).
+fn end_name(project: &Project, wire: &novo_core::Wire, end: novo_core::Endpoint) -> String {
+    use novo_core::{Endpoint, SymbolRole};
+    // The pin's own name, when it is a pin of a device or a terminal.
+    let named = |e: Endpoint| {
+        let pin = e.as_pin()?;
+        match project.symbol(pin.symbol)?.role {
+            SymbolRole::Device { .. } | SymbolRole::Terminal { .. } => project.pin_designation(pin),
+            _ => None,
+        }
+    };
+    let interruption = |e: Endpoint| match &project.symbol(e.as_pin()?.symbol)?.role {
+        SymbolRole::Interruption { name } => Some(name.clone()),
+        _ => None,
+    };
+    if let Some(n) = named(end) {
+        return n;
+    }
+    let mut seen = vec![end];
+    let mut wires = vec![wire.id];
+    let mut at = 0;
+    while at < seen.len() {
+        let here = seen[at];
+        at += 1;
+        let jump = interruption(here);
+        for other in project.wires() {
+            let ends = other.ends();
+            let touches = |e: Endpoint| e == here || (jump.is_some() && interruption(e) == jump);
+            if wires.contains(&other.id) || !ends.iter().any(|e| touches(*e)) {
+                continue;
+            }
+            wires.push(other.id);
+            for e in ends {
+                if let Some(n) = named(e) {
+                    return n;
+                }
+                if !seen.contains(&e) {
+                    seen.push(e);
+                }
+            }
+        }
+    }
+    project
+        .netlist()
+        .net_of(end)
+        .and_then(|n| project.netlist().net(n).potential())
+        .and_then(|p| project.potential(p))
+        .map_or_else(|| "open end".to_owned(), |p| p.name.clone())
+}
+
 /// A section's place in its row and what passes its side walls.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub(in crate::app) struct RowFacts {
@@ -465,12 +517,11 @@ fn rows(
                 .and_then(|w| w.number.clone())
                 .unwrap_or_else(|| format!("#{}", r.job));
             let ends = wire
-                .and_then(|w| Some((w.from.as_pin()?, w.to.as_pin()?)))
-                .map(|(a, b)| {
+                .map(|w| {
                     format!(
                         "{} > {}",
-                        project.pin_designation(a).unwrap_or_default(),
-                        project.pin_designation(b).unwrap_or_default()
+                        end_name(project, w, w.from),
+                        end_name(project, w, w.to)
                     )
                 })
                 .unwrap_or_default();
@@ -1532,6 +1583,41 @@ mod tests {
             })
             .unwrap();
         (p, cab)
+    }
+
+    /// PW-A-048: an end at an interruption point is named by the pin past it.
+    #[test]
+    fn a_route_end_at_an_interruption_point_names_the_pin_past_it() {
+        let (mut p, _) = cabinet(None);
+        let first = p.wires().next().unwrap().clone();
+        let (a, b) = (first.from, first.to);
+        let (stub, _) = p
+            .transact("break the wire", |tx| {
+                tx.remove(first.id)?;
+                let page = first.page;
+                let mut points = Vec::new();
+                for _ in 0..2 {
+                    let symbol = tx.place_symbol(
+                        page,
+                        "iec/connectors/interruption",
+                        Placement::at(Point::new(0.0, 0.0)),
+                        vec![Pin::new("1", 0.0, 0.0)],
+                        SymbolRole::Interruption { name: "X".into() },
+                    )?;
+                    points.push(PinRef::new(symbol, 0));
+                }
+                let stub = tx.connect(a.as_pin().unwrap(), points[0])?;
+                tx.connect(points[1], b.as_pin().unwrap())?;
+                Ok(stub)
+            })
+            .unwrap();
+        let w = p.wires().find(|w| w.id == stub).unwrap().clone();
+        let names = |e| end_name(&p, &w, e);
+        assert_eq!(
+            names(w.from),
+            p.pin_designation(a.as_pin().unwrap()).unwrap()
+        );
+        assert_eq!(names(w.to), p.pin_designation(b.as_pin().unwrap()).unwrap());
     }
 
     #[test]

@@ -338,7 +338,7 @@ kind = "feed"
 page = "4"
 id = "f43"
 potential = "+24V"
-at = [48.0, 24.0]
+at = [40.0, 24.0]
 
 [[element]]
 kind = "terminal"
@@ -346,7 +346,7 @@ page = "4"
 id = "t44"
 strip = "=WT+CAB-X2"
 name = "1A"
-at = [48.0, 40.0]
+at = [40.0, 40.0]
 
 [[element]]
 kind = "terminal"
@@ -354,7 +354,7 @@ page = "4"
 id = "t45"
 strip = "=WT+CAB-X2"
 name = "1B"
-at = [48.0, 96.0]
+at = [40.0, 96.0]
 
 [[element]]
 kind = "symbol"
@@ -362,7 +362,7 @@ page = "4"
 id = "s46"
 symbol = "iec/sensors/pressure_no"
 tag = "=WT+FLD-B1"
-at = [48.0, 64.0]
+at = [40.0, 64.0]
 
 [[element]]
 kind = "symbol"
@@ -370,14 +370,14 @@ page = "4"
 id = "s47"
 symbol = "iec/coils/relay"
 tag = "=WT+CAB-K90"
-at = [48.0, 112.0]
+at = [40.0, 112.0]
 
 [[element]]
 kind = "feed"
 page = "4"
 id = "f48"
 potential = "0V"
-at = [48.0, 136.0]
+at = [40.0, 136.0]
 down = true
 
 [[element]]
@@ -479,7 +479,7 @@ kind = "feed"
 page = "4"
 id = "f61"
 potential = "+24V"
-at = [240.0, 24.0]
+at = [248.0, 24.0]
 
 [[element]]
 kind = "terminal"
@@ -487,7 +487,7 @@ page = "4"
 id = "t62"
 strip = "=WT+CAB-X2"
 name = "4A"
-at = [240.0, 40.0]
+at = [248.0, 40.0]
 
 [[element]]
 kind = "terminal"
@@ -495,7 +495,7 @@ page = "4"
 id = "t63"
 strip = "=WT+CAB-X2"
 name = "4B"
-at = [240.0, 96.0]
+at = [248.0, 96.0]
 
 [[element]]
 kind = "symbol"
@@ -503,7 +503,7 @@ page = "4"
 id = "s64"
 symbol = "iec/sensors/float_no"
 tag = "=WT+FLD-B4"
-at = [240.0, 64.0]
+at = [248.0, 64.0]
 
 [[element]]
 kind = "symbol"
@@ -511,14 +511,14 @@ page = "4"
 id = "s65"
 symbol = "iec/coils/relay"
 tag = "=WT+CAB-K95"
-at = [240.0, 112.0]
+at = [248.0, 112.0]
 
 [[element]]
 kind = "feed"
 page = "4"
 id = "f66"
 potential = "0V"
-at = [240.0, 136.0]
+at = [248.0, 136.0]
 down = true
 
 [[element]]
@@ -526,7 +526,7 @@ kind = "feed"
 page = "4"
 id = "f67"
 potential = "+24V"
-at = [304.0, 24.0]
+at = [308.0, 24.0]
 
 [[element]]
 kind = "terminal"
@@ -534,7 +534,7 @@ page = "4"
 id = "t68"
 strip = "=WT+CAB-X2"
 name = "20A"
-at = [304.0, 40.0]
+at = [308.0, 40.0]
 
 [[element]]
 kind = "terminal"
@@ -542,7 +542,7 @@ page = "4"
 id = "t69"
 strip = "=WT+CAB-X2"
 name = "20B"
-at = [304.0, 96.0]
+at = [308.0, 96.0]
 
 [[element]]
 kind = "symbol"
@@ -550,7 +550,7 @@ page = "4"
 id = "s70"
 symbol = "iec/controllers/output_dry"
 tag = "=WT+FLD-B20"
-at = [304.0, 64.0]
+at = [308.0, 64.0]
 
 [[element]]
 kind = "symbol"
@@ -558,14 +558,14 @@ page = "4"
 id = "s71"
 symbol = "iec/coils/relay"
 tag = "=WT+CAB-K89"
-at = [304.0, 112.0]
+at = [308.0, 112.0]
 
 [[element]]
 kind = "feed"
 page = "4"
 id = "f72"
 potential = "0V"
-at = [304.0, 136.0]
+at = [308.0, 136.0]
 down = true
 
 [[element]]
