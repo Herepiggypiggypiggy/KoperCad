@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Safety meets the drive (kop403-safety-meets-drive-sto)
 @area Learn
+@auto_next
 # Written by `kopercad-cli lesson qa kop403-safety-meets-drive-sto` and edited by hand (W38: the walk ends on an expect of the Done card, which the generator does not write yet). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
