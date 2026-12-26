@@ -15,6 +15,9 @@ wait 6
 wait 12
 shot 01-live-after
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 2 try
 expect "The report, and try stop"
 shot 02-try-card
@@ -29,6 +32,9 @@ wait 12
 wait 12
 shot 02-try-after
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 3 kind
 expect "What kind of fault is it?"
 shot 03-kind-card
@@ -54,6 +60,9 @@ wait 8
 wait 12
 shot 04-isolate-after
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 5 meter-v
 expect "Meter the coil"
 shot 05-meter-v-card
@@ -72,6 +81,9 @@ wait 8
 wait 12
 shot 05-meter-v-after
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 6 meter-r
 expect "Where does it come from?"
 shot 06-meter-r-card
@@ -88,6 +100,9 @@ wait 8
 wait 12
 shot 06-meter-r-after
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 7 find
 expect "Name the device"
 shot 07-find-card
@@ -122,6 +137,9 @@ wait 10
 wait 12
 shot 08-repair-after
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 9 prove
 expect "Prove the repair"
 shot 09-prove-card
@@ -142,6 +160,9 @@ wait 8
 wait 12
 shot 09-prove-after
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 10 run
 expect "Start the pump"
 shot 10-run-card
@@ -158,6 +179,9 @@ wait 12
 wait 12
 shot 10-run-after
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 11 stop
 expect "Stop it"
 shot 11-stop-card
@@ -174,6 +198,9 @@ wait 12
 wait 12
 shot 11-stop-after
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 12 report-back
 expect "Write the report"
 shot 12-report-back-card
