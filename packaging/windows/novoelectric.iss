@@ -193,12 +193,30 @@ end;
 { The program is removed; projects are never touched. Settings, logs and the
   recovery files stay unless the user asks for them to go too, so a later
   reinstall finds the same preferences. }
+{ Windows keeps its own "Open with" notes per file type; take KoperCAD out of them. }
+procedure ForgetOpenWith(Extension: String);
+var
+  Key, Data: String;
+  Names: TArrayOfString;
+  I: Integer;
+begin
+  Key := 'Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\' + Extension;
+  RegDeleteValue(HKCU, Key + '\OpenWithProgids', 'KoperCAD.Project');
+  if RegGetValueNames(HKCU, Key + '\OpenWithList', Names) then
+    for I := 0 to GetArrayLength(Names) - 1 do
+      if RegQueryStringValue(HKCU, Key + '\OpenWithList', Names[I], Data) then
+        if CompareText(Data, '{#AppExe}') = 0 then
+          RegDeleteValue(HKCU, Key + '\OpenWithList', Names[I]);
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   Local, Roaming, OldLocal, OldRoaming: String;
 begin
   if CurUninstallStep = usPostUninstall then
   begin
+    ForgetOpenWith('.kopercad');
+    ForgetOpenWith('.novo');
     Local := ExpandConstant('{localappdata}\KoperCAD');
     Roaming := ExpandConstant('{userappdata}\KoperCAD');
     { Folders of the earlier name stay behind when the move to the new name had to fall back to a copy. }
