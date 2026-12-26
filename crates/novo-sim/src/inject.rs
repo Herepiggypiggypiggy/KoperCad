@@ -12,7 +12,7 @@
 //! diagnostic coverage or what a real device does after it failed, only what the drawn circuit
 //! does when this one thing is broken.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use novo_core::{AnyId, Endpoint, Netlist, PotentialId, PotentialKind, Project, SymbolId};
@@ -255,6 +255,35 @@ impl DefectSet {
         self.defects.clear();
     }
 
+    /// For every cut wire the end that is still joined to it. A conductor open at a pin is loose
+    /// at that pin, so what the wire carries comes from its other end. `None` when the break is
+    /// somewhere along the wire (or at both ends): it then has no side to take.
+    fn sound_ends(
+        &self,
+        project: &Project,
+        cut: &BTreeSet<novo_core::WireId>,
+    ) -> BTreeMap<novo_core::WireId, Option<Endpoint>> {
+        let mut loose = BTreeSet::new();
+        for defect in &self.defects {
+            if let Defect::ConductorOpen { at } = defect
+                && let Ok(ends) = pin_endpoints(project, at)
+            {
+                loose.extend(ends);
+            }
+        }
+        cut.iter()
+            .filter_map(|&id| {
+                let wire = project.wire(id)?;
+                let sound = match (loose.contains(&wire.from), loose.contains(&wire.to)) {
+                    (true, false) => Some(wire.to),
+                    (false, true) => Some(wire.from),
+                    _ => None,
+                };
+                Some((id, sound))
+            })
+            .collect()
+    }
+
     /// Resolves the names against the drawing. A defect whose name leads nowhere is reported in
     /// [`Prepared::problems`] and has no effect; it is never dropped silently.
     pub fn prepare(&self, project: &Project) -> Prepared {
@@ -281,7 +310,9 @@ impl DefectSet {
             }
         }
         let netlist = cut_project.as_ref().unwrap_or(project).netlist();
+        let sound_ends = self.sound_ends(project, &cut);
         Prepared {
+            sound_ends,
             cut_project,
             netlist,
             faults,
@@ -297,6 +328,7 @@ pub struct Prepared {
     cut_project: Option<Project>,
     netlist: Arc<Netlist>,
     faults: Faults,
+    sound_ends: BTreeMap<novo_core::WireId, Option<Endpoint>>,
     /// Defects whose names did not lead to anything in the drawing.
     pub problems: Vec<String>,
 }
@@ -316,6 +348,11 @@ impl Prepared {
     /// The coil, pole and potential faults this set puts into the solution.
     pub fn faults(&self) -> &Faults {
         &self.faults
+    }
+
+    /// The cut wires, each with the end still joined to it (see `DefectSet::sound_ends`).
+    pub fn sound_ends(&self) -> &BTreeMap<novo_core::WireId, Option<Endpoint>> {
+        &self.sound_ends
     }
 
     /// Whether any wire is cut (then the netlist is not the original's).

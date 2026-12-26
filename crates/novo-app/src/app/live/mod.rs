@@ -1082,6 +1082,7 @@ pub(super) fn lit_wires(
     page: PageId,
     netlist: &Netlist,
     solution: &Solution,
+    cut: &BTreeMap<WireId, Option<Endpoint>>,
 ) -> Vec<LitWire> {
     project
         .wires()
@@ -1092,7 +1093,12 @@ pub(super) fn lit_wires(
             let mut points = vec![egui::vec2(a.x as f32, a.y as f32)];
             points.extend(w.route.iter().map(|p| egui::vec2(p.x as f32, p.y as f32)));
             points.push(egui::vec2(b.x as f32, b.y as f32));
-            let net = netlist.net_of_wire(w);
+            // A broken wire carries what its sound end carries: nothing gets past the break
+            // (PC2-199). With no sound end to take, it is drawn dead.
+            let net = match cut.get(&w.id) {
+                None => netlist.net_of_wire(w),
+                Some(end) => end.and_then(|e| netlist.net_of(e)),
+            };
             let live = net.map_or(Live::Dead, |n| solution.net(n).clone());
             Some(LitWire {
                 id: w.id,
@@ -1922,9 +1928,20 @@ impl NovoApp {
             .defects
             .prepared_for(project)
             .map(|p| p.faults().clone());
+        let cut = live
+            .defects
+            .prepared_for(project)
+            .map(|p| p.sound_ends().clone())
+            .unwrap_or_default();
         let solved = live.solved.as_ref().expect("solved above");
         let timing = solved.settled.timing.then_some(solved.settled.remaining);
-        let wires = lit_wires(project, page, &solved.netlist, &solved.settled.solution);
+        let wires = lit_wires(
+            project,
+            page,
+            &solved.netlist,
+            &solved.settled.solution,
+            &cut,
+        );
         let legend = legend(
             &wires,
             project,
@@ -3597,6 +3614,7 @@ mod tests {
                 page,
                 &solved.netlist,
                 &solved.settled.solution,
+                &Default::default(),
             )
             .iter()
             .filter(|w| matches!(w.live, Live::Carries(_)))
@@ -3611,6 +3629,56 @@ mod tests {
         assert_eq!(carrying(&mut live), 1);
         live.flip_together(doc.project(), contact, 0);
         assert!(live.poles.is_closed(contact, 0));
+    }
+
+    /// PC2-199: a wire broken at the switch was painted live past the break.
+    #[test]
+    fn a_broken_wire_is_live_only_on_its_sound_side() {
+        let mut doc = Document::default();
+        let (page, contact) = circuit(&mut doc);
+        let load = doc
+            .project()
+            .symbols()
+            .map(|s| s.id)
+            .max_by_key(|id| id.0)
+            .unwrap();
+        doc.transact("tags", |tx| {
+            for (symbol, tag) in [(contact, "-S1"), (load, "-H1")] {
+                let device = tx.add_device(novo_core::DeviceTag::parse(tag).unwrap(), "")?;
+                tx.update::<novo_core::SymbolInstance>(symbol, |s| {
+                    s.role = SymbolRole::Device { device, main: true }
+                })?;
+            }
+            Ok(())
+        })
+        .unwrap();
+        let carrying = |at: &str| {
+            let mut live = LiveView::default();
+            live.defects.inject(Defect::ConductorOpen { at: at.into() });
+            live.flip(contact, 0);
+            live.solved(doc.project(), 0.0);
+            let cut = live
+                .defects
+                .prepared_for(doc.project())
+                .unwrap()
+                .sound_ends()
+                .clone();
+            let solved = live.solved.as_ref().unwrap();
+            lit_wires(
+                doc.project(),
+                page,
+                &solved.netlist,
+                &solved.settled.solution,
+                &cut,
+            )
+            .iter()
+            .filter(|w| matches!(w.live, Live::Carries(_)))
+            .count()
+        };
+        // Loose at the switch: nothing gets past it. Loose at the lamp: the wire still
+        // carries what the closed switch puts on it.
+        assert_eq!(carrying("-S1:2"), 1);
+        assert_eq!(carrying("-H1:1"), 2);
     }
 
     #[test]
@@ -3895,6 +3963,7 @@ mod tests {
             page,
             &solved.netlist,
             &solved.settled.solution,
+            &Default::default(),
         );
         let l = legend(
             &wires,
