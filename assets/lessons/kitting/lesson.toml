@@ -78,11 +78,11 @@ title = "A pick list per build phase"
 title_nl = "Een pakbon per bouwfase"
 text = """
 The **Pick list** folds follow the assembly checklist: Prepare, Mount, Wire, Label. Each line has the quantity, the unit and what it is for, for example "New bar, to buy. For" the rails that come from it.
-The step numbers match the checklist, so step 2, Drill, has no pick list.
+The step numbers match the checklist, so step 2, Drill, has no pick list. Click a Pick list header to unfold it.
 """
 text_nl = """
 De vouwen **Pick list** volgen de montagechecklist: Prepare, Mount, Wire, Label. Elke regel heeft het aantal, de eenheid en waarvoor het is, bijvoorbeeld "New bar, to buy. For" de rails die ervan komen.
-De stapnummers komen overeen met de checklist, dus stap 2, Drill, heeft geen pakbon.
+De stapnummers komen overeen met de checklist, dus stap 2, Drill, heeft geen pakbon. Klik op een kop Pick list om hem uit te vouwen.
 """
 point = { ui = "bench.tab.kitting" }
 manual = "reading step: the pick list folds are not anchored; QA 211 opens one"
@@ -93,11 +93,11 @@ title = "The saw plan"
 title_nl = "Het zaagplan"
 text = """
 **Saw plan** packs the rails and ducts of the cabinet into bars, taking the saw cut off every cut. It names the bars to buy and the offcuts to keep; open it to see each bar: "new 2000 mm", then the cuts, then "mm left, keep" or "(scrap)".
-It says when no plan can buy less, or that the search stopped early.
+It says when no plan can buy less, or that the search stopped early. Click Saw plan to unfold it.
 """
 text_nl = """
 **Saw plan** verdeelt de rails en kanalen van de kast over staven, met de zaagsnede van elke snede afgetrokken. Het noemt de staven om te kopen en de restanten om te bewaren; open het voor elke staaf: "new 2000 mm", dan de sneden, dan "mm left, keep" of "(scrap)".
-Het zegt wanneer geen plan minder kan kopen, of dat de zoektocht vroeg stopte.
+Het zegt wanneer geen plan minder kan kopen, of dat de zoektocht vroeg stopte. Klik op Saw plan om het uit te vouwen.
 """
 point = { ui = "bench.tab.kitting" }
 manual = "reading step: the saw plan folds are not anchored; QA 211 opens one"
@@ -107,10 +107,10 @@ id = "shopping"
 title = "The shopping list"
 title_nl = "De boodschappenlijst"
 text = """
-**Shopping list** merges the stock lines with the parts list: From, Item, Need, Have, Buy. What you already hold is taken off before anything is bought. Give a stock item an order number and it merges into the parts-list line with that number.
+**Shopping list** merges the stock lines with the parts list: From, Item, Need, Have, Buy. What you already hold is taken off before anything is bought. Give a stock item an order number and it merges into the parts-list line with that number. Click Shopping list to unfold it.
 """
 text_nl = """
-**Shopping list** voegt de voorraadregels samen met de onderdelenlijst: From, Item, Need, Have, Buy. Wat je al hebt wordt eraf gehaald voordat iets gekocht wordt. Geef een voorraaditem een bestelnummer en het voegt samen met de regel van de onderdelenlijst met dat nummer.
+**Shopping list** voegt de voorraadregels samen met de onderdelenlijst: From, Item, Need, Have, Buy. Wat je al hebt wordt eraf gehaald voordat iets gekocht wordt. Geef een voorraaditem een bestelnummer en het voegt samen met de regel van de onderdelenlijst met dat nummer. Klik op Shopping list om hem uit te vouwen.
 """
 point = { ui = "bench.kitting_shopping" }
 manual = "reading step: QA 211 opens the shopping list fold"

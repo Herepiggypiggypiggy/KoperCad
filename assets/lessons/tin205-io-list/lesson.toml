@@ -130,10 +130,10 @@ id = "select-b3"
 title = "Select the water flow switch"
 title_nl = "Selecteer de waterstroomschakelaar"
 text = """
-Click the switch **-B3**. The Inspector shows its name and part. From here the programmer's address, the panel builder's terminal and your drawing are one thing.
+Click the switch **-B3**. The Inspector shows its name and part. This is the switch behind the address and the terminal you saw in the I/O list.
 """
 text_nl = """
-Klik op de schakelaar **-B3**. De inspecteur toont zijn naam en onderdeel. Vanaf hier zijn het adres van de programmeur, de klem van de paneelbouwer en jouw tekening één ding.
+Klik op de schakelaar **-B3**. De inspecteur toont zijn naam en onderdeel. Dit is de schakelaar achter het adres en de klem die je in de I/O-lijst zag.
 """
 how = [
   "Click the symbol **-B3**.",
