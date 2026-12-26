@@ -7,7 +7,7 @@
 //! [`crate::pumping`] and every number is labelled formula or estimate. Illustrative: not a verified
 //! design; pipe drawing, water hammer and pump curve fitting are not covered.
 
-use super::field::{MotorControl, Pins, motor_column};
+use super::field::{MotorControl, Pins, estop_page, motor_column};
 use super::{
     Draft, Feeder, FeederRow, Lineup, LineupError, Part, SpecTexts, SupplyInput, lineup_from_rows,
     power_feeder, zone_tag,
@@ -521,6 +521,16 @@ fn draw(
     let mut pins = Pins::default();
     level_page(s, lineup.groups[0].cable_length_m, control, &mut pins);
     controller_page(s, total, &mut pins);
+    let stops: Vec<String> = (0..total.div_ceil(3)).map(|ci| zone_tag(ci + 1)).collect();
+    let motors: Vec<usize> = (0..total).map(|i| i + 11).collect();
+    estop_page(
+        s,
+        &stops,
+        &motors,
+        Some("K90"),
+        "CTRL-RELAY-4NO-24VDC",
+        &mut pins,
+    );
     for (ci, chunk) in (0..total).collect::<Vec<_>>().chunks(3).enumerate() {
         let page = s.page(&format!(
             "Control: pumps {} to {}",
@@ -540,8 +550,7 @@ fn draw(
                 &MotorControl {
                     n: i + 11,
                     j,
-                    zone: &zone,
-                    release: "K90",
+                    release: None,
                     call: Some(&format!("K{}", 94 + i)),
                 },
                 &mut pins,

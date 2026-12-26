@@ -1468,7 +1468,26 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
         use novo_drive::sizing::crane_config::CraneInputs;
         use novo_drive::sizing::duty_check::{DutyInputs, check_duty_default};
         let num = |key: &str| get(key).as_f64().unwrap_or(0.0);
-        let from_project = get("from_project").as_bool().unwrap_or(true);
+        let typed = || CraneInputs {
+            capacity_kg: num("capacity_kg"),
+            hoist_height_m: num("hoist_height_m"),
+            hoist_speed_m_min: num("hoist_speed_m_min"),
+            falls: get("falls")
+                .as_str()
+                .and_then(|f| f.parse().ok())
+                .unwrap_or(4),
+            spectrum: match get("spectrum").as_str() {
+                Some("light") => 1,
+                Some("heavy") => 3,
+                Some("very_heavy") => 4,
+                _ => 2,
+            },
+            lifts_per_hour: num("lifts_per_hour"),
+            hours_per_day: num("hours_per_day"),
+            years: num("years"),
+            ..CraneInputs::default()
+        };
+        let mut from_project = get("from_project").as_bool().unwrap_or(true);
         let (crane, motor_kw) = if from_project {
             let Some(doc) = self.backend.document() else {
                 self.message(Level::Info, "The duty check needs an open crane project.");
@@ -1480,36 +1499,22 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
                 Some(novo_core::Value::Int(v)) => Some(*v as f64),
                 _ => None,
             };
-            let Some(inputs) = CraneInputs::from_pairs(number) else {
-                self.message(
-                    Level::Info,
-                    "The open project is not a configured crane (it keeps no crane.config answers). \
-Type the answers instead, or create the crane with the Crane kit configurator.",
-                );
-                return;
-            };
-            (inputs, number("hoist_motor_kw"))
+            match CraneInputs::from_pairs(number) {
+                Some(inputs) => (inputs, number("hoist_motor_kw")),
+                None => {
+                    // A crane drawn by the project wizard keeps no mechanical answers: the typed
+                    // ones are used, and the report is not kept in the project.
+                    self.message(
+                        Level::Info,
+                        "The open project keeps no crane answers (only a crane made by the \
+configurator does), so the answers typed in this window were used.",
+                    );
+                    from_project = false;
+                    (typed(), Some(num("motor_kw")).filter(|k| *k > 0.0))
+                }
+            }
         } else {
-            let inputs = CraneInputs {
-                capacity_kg: num("capacity_kg"),
-                hoist_height_m: num("hoist_height_m"),
-                hoist_speed_m_min: num("hoist_speed_m_min"),
-                falls: get("falls")
-                    .as_str()
-                    .and_then(|f| f.parse().ok())
-                    .unwrap_or(4),
-                spectrum: match get("spectrum").as_str() {
-                    Some("light") => 1,
-                    Some("heavy") => 3,
-                    Some("very_heavy") => 4,
-                    _ => 2,
-                },
-                lifts_per_hour: num("lifts_per_hour"),
-                hours_per_day: num("hours_per_day"),
-                years: num("years"),
-                ..CraneInputs::default()
-            };
-            (inputs, Some(num("motor_kw")).filter(|k| *k > 0.0))
+            (typed(), Some(num("motor_kw")).filter(|k| *k > 0.0))
         };
         let motor_kw = if from_project {
             // The typed motor, when given, overrides the one the configurator sized.
@@ -1637,6 +1642,12 @@ Type the answers instead, or create the crane with the Crane kit configurator.",
                 self.wb.addons.sizing_title = Some("Load spectrum sheet");
                 self.wb.addons.sizing_report = Some(sheet.report());
             }
+            Err(novo_drive::InputError::Inconsistent {
+                what: "no lifts are listed",
+            }) => self.message(
+                Level::Info,
+                "Add at least one lift (a load and how many times) to show the sheet.",
+            ),
             Err(e) => self.message(
                 Level::Error,
                 format!("The load spectrum sheet could not be made: {e}"),

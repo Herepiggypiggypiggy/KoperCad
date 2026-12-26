@@ -96,7 +96,8 @@ impl SiteBuilder {
         set: Option<&novo_addons::AddonSet>,
     ) -> Self {
         let (palette, palette_problems) = logic::palette(set);
-        let findings = logic::findings(&site, &plan);
+        let ratings = logic::ratings(set);
+        let findings = logic::all_findings(&site, &plan, &ratings);
         // An empty site opens on the gallery; anything drawn opens on the plan.
         let step = usize::from(!(site.instances.is_empty() && site.areas.is_empty()));
         Self {
@@ -120,7 +121,7 @@ impl SiteBuilder {
             preview: None,
             working: 0,
             tour: None,
-            ratings: logic::ratings(set),
+            ratings,
             report: None,
             shift_h: 8.0,
             throughput: None,
@@ -132,7 +133,7 @@ impl SiteBuilder {
     pub(in crate::app) fn changed(&mut self) {
         self.dirty = true;
         self.preview = None;
-        self.findings = logic::findings(&self.site, &self.plan);
+        self.findings = logic::all_findings(&self.site, &self.plan, &self.ratings);
     }
 
     pub(in crate::app) fn errors(&self) -> usize {

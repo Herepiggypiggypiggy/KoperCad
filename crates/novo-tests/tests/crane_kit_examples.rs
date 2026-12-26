@@ -300,6 +300,25 @@ fn the_generated_crane_sizes_its_power_wires_from_the_protection() {
     );
 }
 
+/// The radio of every crane example that has one ships bound to the receiver pins (PW-B-103):
+/// "Bind by pin names" binds one receiver by the profile's flat pin list, which the three-receiver
+/// cabinet cannot satisfy.
+#[test]
+fn the_crane_cabinet_ships_its_radio_bound() {
+    let text = std::fs::read_to_string(
+        root().join("addons/crane-kit/pack/data/examples/crane-cabinet/example.toml"),
+    )
+    .unwrap();
+    assert!(text.contains("profile = \"generic-radio-3x2\""));
+    assert_eq!(text.matches("[[binding]]").count(), 14);
+    for pin in ["=CRN+CAB-A1:M1", "=CRN+CAB-A1:E1"] {
+        assert!(text.contains(pin), "{pin}");
+    }
+    // Bridge and crab signals go to their own receiver modules.
+    assert!(text.contains("=CRN+CAB-A2:"));
+    assert!(text.contains("=CRN+CAB-A3:"));
+}
+
 /// The cable list of the generated crane says where every motor cable goes, and prints no length
 /// nobody has stated.
 #[test]

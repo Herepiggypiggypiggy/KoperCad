@@ -467,6 +467,7 @@ struct Elem {
     tag: Option<String>,
     card: Option<String>,
     channel: Option<String>,
+    signal: Option<String>,
     at: (f64, f64),
     down: bool,
     leaves_down: bool,
@@ -630,6 +631,7 @@ impl Draft {
             tag: None,
             card: None,
             channel: None,
+            signal: None,
             at,
             down: false,
             leaves_down: false,
@@ -691,6 +693,13 @@ impl Draft {
         let id = e.id.clone();
         self.elements.push(e);
         id
+    }
+
+    /// Gives the channel drawn as `id` its signal name, shown on the page with its address.
+    fn name_channel(&mut self, id: &str, signal: &str) {
+        if let Some(e) = self.elements.iter_mut().find(|e| e.id == id) {
+            e.signal = Some(signal.to_owned());
+        }
     }
 
     fn junction(&mut self, page: &str, at: (f64, f64)) -> String {
@@ -802,7 +811,7 @@ impl Draft {
     /// interruption point. The safety relay of the area leaves it by name and it is no source, so
     /// the feeders of the area are live only while both safety contactors are closed.
     fn supply(&mut self, page: &str, pot: &str, at: (f64, f64), down: bool) -> String {
-        if !pot.starts_with("AREA") {
+        if !(pot.starts_with("AREA") || pot.ends_with(".24V")) {
             return self.feed_dir(page, pot, at, false, down);
         }
         let mut e = self.base("interruption", 'f', page, at);
@@ -2094,6 +2103,10 @@ fn drawing_text(s: &Draft) -> String {
         }
         if let Some(v) = &e.channel {
             out.push(format!("channel = {}", q(v)));
+        }
+        if let Some(v) = &e.signal {
+            out.push(format!("signal = {}", q(v)));
+            out.push("labelled = true".into());
         }
         if let Some(v) = &e.symbol {
             out.push(format!("symbol = {}", q(v)));

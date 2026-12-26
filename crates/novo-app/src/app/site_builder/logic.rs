@@ -9,7 +9,8 @@ use novo_core::{
     AnyId, DeviceTag, Document, Page, PageId, Point, Result as CoreResult, TextContent,
     TextPlacement, Tx, Value,
 };
-use novo_site::interface::ModuleDescriptor;
+use novo_site::interface::{CurrentKind, Direction, ModuleDescriptor, Port, PortSpec};
+use novo_site::matcher::{Code, Verdict, connect};
 use novo_site::model::regen::{Action, Desired, Generator, Owner, Plan};
 use novo_site::model::{
     AreaId, AreaKind, DescriptorSnapshot, Finding, Instance, InstanceId, LinkId, NewInstance,
@@ -304,6 +305,92 @@ pub(in crate::app) fn findings(site: &Site, plan: &PlanData) -> Vec<Finding> {
         }
     }
     out.sort_by(|a, b| b.severity.cmp(&a.severity).then(a.code.cmp(b.code)));
+    out
+}
+
+/// [`findings`] and what the ratings say about each supply and signal link.
+pub(in crate::app) fn all_findings(
+    site: &Site,
+    plan: &PlanData,
+    ratings: &Ratings,
+) -> Vec<Finding> {
+    let mut out = findings(site, plan);
+    out.extend(link_findings(site, ratings));
+    out.sort_by(|a, b| b.severity.cmp(&a.severity).then(a.code.cmp(b.code)));
+    out
+}
+
+/// A single-phase AC load taken between one phase and neutral of a three-phase source (230 V
+/// from 400 V): the matcher wants equal phase counts, the site does not.
+fn phase_to_neutral(a: &Port, b: &Port) -> bool {
+    let (src, load) = match (&a.spec, &b.spec) {
+        (PortSpec::Power(a_spec), PortSpec::Power(b_spec)) if a.direction == Direction::Out => {
+            (a_spec, b_spec)
+        }
+        (PortSpec::Power(a_spec), PortSpec::Power(b_spec)) => (b_spec, a_spec),
+        _ => return false,
+    };
+    let phase_v = src.voltage_v / 3f64.sqrt();
+    src.current == CurrentKind::Ac
+        && load.current == CurrentKind::Ac
+        && (src.phases, load.phases) == (3, 1)
+        && (load.voltage_v - phase_v).abs() <= 0.10 * phase_v
+}
+
+/// Electrical links whose two ports do not go together (24 V DC into a 400 V motor supply).
+/// Fluid and product links are not judged here.
+fn link_findings(site: &Site, ratings: &Ratings) -> Vec<Finding> {
+    let mut out = Vec::new();
+    for l in site.links.values() {
+        let (Ok((fi, fp)), Ok((ti, tp))) = (site.port(&l.from), site.port(&l.to)) else {
+            continue;
+        };
+        if !matches!(fp.kind, PortKind::PowerOut | PortKind::SignalOut) {
+            continue;
+        }
+        let port = |i: &Instance, id: &str| ratings.get(&i.snapshot.module_id)?.port(id);
+        let (Some(a), Some(b)) = (port(fi, &fp.id), port(ti, &tp.id)) else {
+            continue;
+        };
+        let proposal = connect(a, b);
+        let label = |p: &Port, id: &str| {
+            if p.name.is_empty() {
+                id.to_owned()
+            } else {
+                p.name.clone()
+            }
+        };
+        let what = format!(
+            "{} {} to {} {}",
+            fi.name,
+            label(a, &fp.id),
+            ti.name,
+            label(b, &tp.id)
+        );
+        let neutral = phase_to_neutral(a, b);
+        // The first reason says enough: the later ones follow from it.
+        if let Some(f) = proposal
+            .errors()
+            .find(|f| !(neutral && f.code == Code::PhaseCount))
+        {
+            out.push(Finding {
+                code: "SB-02",
+                severity: novo_site::model::Severity::Error,
+                message: format!("{what}: {}", f.detail),
+                basis: "The two ports' ratings in the machine descriptions; planning values",
+            });
+        }
+        if proposal.verdict == Verdict::Converter && fp.kind == PortKind::PowerOut {
+            out.push(Finding {
+                code: "SB-03",
+                severity: novo_site::model::Severity::Info,
+                message: format!(
+                    "{what}: the voltages differ, so a transformer or power supply is needed between them; Generate does not draw one"
+                ),
+                basis: "The two ports' ratings in the machine descriptions; planning values",
+            });
+        }
+    }
     out
 }
 
