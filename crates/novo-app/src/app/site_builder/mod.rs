@@ -288,6 +288,7 @@ impl NovoApp {
                 Some("Fix the errors first: the site cannot be generated with them".into());
             return;
         }
+        logic::fill_answers(&mut win.site, &win.palette);
         if !self.store_site(&win.site) {
             return;
         }

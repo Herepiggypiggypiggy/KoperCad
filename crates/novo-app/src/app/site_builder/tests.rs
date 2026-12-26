@@ -244,7 +244,8 @@ fn a_crane_on_the_site_gets_its_schematics_once_under_its_own_tag() {
 fn every_generator_the_builder_may_run_builds() {
     use novo_addons::kit_content::generators::GENERATORS;
     for g in GENERATORS.iter().filter(|g| g.into_site) {
-        let doc = super::machine::build(g.id).unwrap_or_else(|e| panic!("{}: {e}", g.id));
+        let doc = super::machine::build(g.id, &Default::default())
+            .unwrap_or_else(|e| panic!("{}: {e}", g.id));
         assert!(doc.project().devices().count() > 0, "{}", g.id);
     }
 }
@@ -745,7 +746,7 @@ fn a_generator_appended_to_a_project_checks_as_it_does_on_its_own() {
         .filter(|g| g.into_site)
         .map(|g| g.id);
     for id in ids {
-        let source = super::machine::build(id).unwrap();
+        let source = super::machine::build(id, &Default::default()).unwrap();
         let mut doc = Document::new(base.clone());
         doc.transact("append", |tx| {
             novo_workflow::append::append_project(tx, source.project(), &tag)
@@ -755,6 +756,119 @@ fn a_generator_appended_to_a_project_checks_as_it_does_on_its_own() {
         want.sort();
         assert_eq!(findings_of(doc.project()), want, "{id}");
     }
+}
+
+/// Every kit machine Generate draws, with what its drawings hold.
+fn designs() -> Vec<(String, Vec<String>)> {
+    use novo_core::TextContent;
+    use novo_site::interface::ModuleDescriptor;
+    let mut out = Vec::new();
+    let mut texts: Vec<String> = Vec::new();
+    let addons = concat!(env!("CARGO_MANIFEST_DIR"), "/../../addons");
+    for kit in std::fs::read_dir(addons).unwrap() {
+        let modules = kit.unwrap().path().join("pack/data/modules");
+        let Ok(dir) = std::fs::read_dir(modules) else {
+            continue;
+        };
+        for f in dir {
+            let path = f.unwrap().path();
+            if path.to_string_lossy().ends_with(".module.toml") {
+                texts.push(std::fs::read_to_string(path).unwrap());
+            }
+        }
+    }
+    for text in texts {
+        let entry = entry_of(&ModuleDescriptor::from_toml(&text).unwrap());
+        let mut site = Site::new("T");
+        let id = place(&mut site, &entry, 1000.0, 1000.0, 100.0).unwrap();
+        let inst = &site.instances[&id];
+        if !super::machine::draws(inst) {
+            continue;
+        }
+        let generator = &inst.wizard["generator"];
+        let doc = super::machine::build(generator, &inst.wizard)
+            .unwrap_or_else(|e| panic!("{}: {e}", entry.name));
+        let project = doc.project();
+        let mut drawn: Vec<String> = project
+            .texts()
+            .filter_map(|t| match &t.content {
+                TextContent::Literal { text } => Some(text.clone()),
+                _ => None,
+            })
+            .chain(project.pages().map(|p| p.title.clone()))
+            .chain(
+                project
+                    .devices()
+                    .map(|d| format!("{} {} {:?}", d.tag, d.description, d.properties)),
+            )
+            .collect();
+        drawn.sort();
+        out.push((inst.snapshot.module_id.clone(), drawn));
+    }
+    out.sort();
+    out
+}
+
+#[test]
+fn every_machine_type_that_is_drawn_gets_its_own_design() {
+    let drawn = designs();
+    let ids: Vec<&str> = drawn.iter().map(|(id, _)| id.as_str()).collect();
+    assert_eq!(
+        ids,
+        [
+            "conveyor.belt",
+            "conveyor.heavy-roller",
+            "crane.overhead",
+            "pump-station.booster",
+            "pump-station.duplex",
+            "ventilation.unit",
+            "water-treatment.unit",
+        ]
+    );
+    for (n, (a, x)) in drawn.iter().enumerate() {
+        for (b, y) in &drawn[n + 1..] {
+            assert_ne!(x, y, "{a} and {b} are drawn the same");
+        }
+    }
+    let roller = &drawn[1].1.join("\n");
+    assert!(roller.contains("Roller conveyor for drum-200l"), "{roller}");
+    assert!(roller.contains("1.5 kW"), "no 1.5 kW motor: {roller}");
+}
+
+#[test]
+fn a_crane_type_without_a_design_says_so() {
+    for id in ["crane.gantry", "crane.jib", "crane.monorail"] {
+        let mut site = Site::new("T");
+        let mut e = palette(None).0[0].clone();
+        e.generator = Some("generate.crane_configured".into());
+        e.snapshot.module_id = id.into();
+        let i = place(&mut site, &e, 1000.0, 1000.0, 100.0).unwrap();
+        let note = generator_note(&site.instances[&i]).unwrap();
+        assert!(note.starts_with("There is no design"), "{note}");
+        assert!(
+            !desired(&site)
+                .0
+                .iter()
+                .any(|d| d.key == super::logic::PROJECT_KEY)
+        );
+    }
+}
+
+#[test]
+fn a_machine_saved_without_its_answers_gets_them_back() {
+    let entries = example_palette();
+    let roller = entries
+        .iter()
+        .find(|e| e.snapshot.module_id == "conveyor.heavy-roller")
+        .unwrap();
+    let mut site = Site::new("T");
+    let id = place(&mut site, roller, 1000.0, 1000.0, 100.0).unwrap();
+    site.instance_mut(id)
+        .unwrap()
+        .wizard
+        .retain(|k, _| k == "generator");
+    fill_answers(&mut site, &entries);
+    assert_eq!(site.instances[&id].wizard["item"], "drum-200l");
 }
 
 #[test]
