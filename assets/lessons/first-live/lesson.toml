@@ -64,10 +64,10 @@ id = "at-rest"
 title = "A plant at rest"
 title_nl = "Een installatie in rust"
 text = """
-The plant is at rest. The breakers are on and the stop button, a break contact, is closed. The start button is open, so the coil gets nothing.
+The plant is at rest. The breakers are on and the stop button, a break contact, is closed. The start button is open, so the coil gets nothing. Both buttons are on the page **Control circuit**, which you open in the next step.
 """
 text_nl = """
-De installatie is in rust. De automaten staan aan en de stopknop is gesloten: hij laat stroom door tot je hem indrukt. De startknop is open, dus de spoel krijgt niets.
+De installatie is in rust. De automaten staan aan en de stopknop is gesloten: hij laat stroom door tot je hem indrukt. De startknop is open, dus de spoel krijgt niets. Beide knoppen staan op de pagina **Control circuit**, die je in de volgende stap opent.
 """
 how = [
   "Read the status line at the bottom of the window.",

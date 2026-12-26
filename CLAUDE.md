@@ -18,6 +18,7 @@ cargo build                      # debug build
 cargo run -p novo-app            # launch the app
 cargo fmt --all
 scripts/fmt.sh                   # rustfmt on every .rs file (cargo fmt misses the files in app/modules.rs)
+scripts/walks.sh --check         # every generated lesson walk is current; without --check it rewrites them
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
