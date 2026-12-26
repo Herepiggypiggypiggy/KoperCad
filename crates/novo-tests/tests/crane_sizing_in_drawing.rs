@@ -274,7 +274,7 @@ fn the_two_speed_motor_text_rounds_the_slow_power() {
     let (doc, _) = sized(&inputs, options);
     for d in doc.project().devices() {
         if d.description.starts_with("Hoist motor") || d.description.starts_with("Travel motor") {
-            for part in d.description.split(|c| c == '/' || c == ' ') {
+            for part in d.description.split(['/', ' ']) {
                 if let Ok(x) = part.parse::<f64>() {
                     let text = format!("{x}");
                     let decimals = text.split('.').nth(1).map_or(0, str::len);
