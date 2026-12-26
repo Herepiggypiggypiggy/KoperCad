@@ -176,6 +176,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("inspector.power_factor", "Power factor field"),
     ("inspector.rated_current", "Rated current field"),
     ("inspector.standby_w", "Standby power field"),
+    ("inspector.start_method", "Starting method field"),
     ("inspector.zone", "Hazardous zone field"),
     ("issue.pill", "Issues"),
     ("issues.list", "Issues list"),
@@ -528,6 +529,9 @@ pub(crate) fn anchor_fallback(id: &str) -> Option<String> {
         "safety.stop.function" | "safety.stop.result" => Some("safety.tab.distance".to_owned()),
         "issues.restore" => Some("issues.list".to_owned()),
         "commissioning.photo" => Some("commissioning.punch".to_owned()),
+        // In the Inspector: not there until the device is picked, which starts with going to its
+        // page from the search.
+        "inspector.start_method" => Some("palette.button".to_owned()),
         // The menu words are hidden unless a person turns them on: the menu behind the mark is
         // then where every menu is.
         _ if id.starts_with("menu.") && id != "menu.project" => Some("menu.project".to_owned()),

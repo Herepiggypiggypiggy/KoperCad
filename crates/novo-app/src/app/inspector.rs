@@ -2370,6 +2370,7 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
                         "power_factor" => Some("inspector.power_factor"),
                         "load_profile" => Some("inspector.load_profile"),
                         "standby_w" => Some("inspector.standby_w"),
+                        "start_method" => Some("inspector.start_method"),
                         _ => None,
                     };
                     if let Some(anchor) = anchor {

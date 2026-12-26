@@ -998,6 +998,7 @@
     "inspector.power_factor",
     "inspector.rated_current",
     "inspector.standby_w",
+    "inspector.start_method",
     "inspector.zone",
     "issue.pill",
     "issues.list",
