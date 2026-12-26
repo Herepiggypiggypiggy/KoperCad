@@ -5,7 +5,7 @@ VAR
     start     AT %IX0.0  : BOOL;   (* S1 start, NO *)
     stop_ok   AT %IX0.1  : BOOL;   (* S2 stop, NC: TRUE while not pressed *)
     auto      AT %IX0.3  : BOOL;   (* S4 automatic, selector *)
-    estop_ok  AT %IX0.5  : BOOL;   (* K9 emergency stop ok relay *)
+    estop_ok  AT %IX0.5  : BOOL;   (* K9 emergency stop ok, fed from the output 24 V *)
     at_filler AT %IX0.7  : BOOL;   (* B2 bottle at the filler *)
     tank_ok   AT %IX1.1  : BOOL;   (* B4 product tank level, NC: FALSE when low *)
     air_ok    AT %IX1.2  : BOOL;   (* B5 air pressure, NC *)
@@ -28,6 +28,7 @@ VAR
 END_VAR
 
 healthy := stop_ok AND estop_ok AND air_ok AND q1_ok AND q2_ok AND q3_ok AND q4_ok AND q5_ok;
+(* estop_ok is fed after the output breaker, so a tripped output supply drops the run bit too. *)
 run := (start OR run) AND healthy AND auto;
 
 infeed := run;
