@@ -232,7 +232,17 @@ impl NovoApp {
                     view.editor.begin_wire();
                 }
             }
-            "tool.repeat" => self.editor_key(EditorKey::Repeat),
+            "tool.repeat" => {
+                let selection = self.selection();
+                let done =
+                    self.with_editor(|editor, doc| editor.key(doc, EditorKey::Repeat, &selection));
+                if done == Some(false) {
+                    self.message(
+                        Level::Info,
+                        "No tool to repeat yet: use a tool once, then repeat it".to_owned(),
+                    );
+                }
+            }
             "tool.cable" => {
                 if let Some(view) = self.canvas.schematic() {
                     view.editor.begin_cable();
