@@ -2810,10 +2810,16 @@ impl NovoApp {
         .dockable()
         .scrolls()
         .show(ctx, |ui| {
-            if ui
-                .small_button("✕ Close")
-                .on_hover_text(super::tips::hover(ui.ctx(), "Close", "sim.live"))
-                .clicked()
+            // Docked, the Close button is in the pane's header (a row of its own cost the card
+            // its last rows beside a lesson card or a Controller); floating it stays here.
+            if super::panel_dock::take_live_close(ui.ctx()) {
+                leave = true;
+            }
+            if super::panel_dock::slot_of(ui.ctx(), "live_card").is_none()
+                && ui
+                    .small_button("✕ Close")
+                    .on_hover_text(super::tips::hover(ui.ctx(), "Close", "sim.live"))
+                    .clicked()
             {
                 leave = true;
             }
