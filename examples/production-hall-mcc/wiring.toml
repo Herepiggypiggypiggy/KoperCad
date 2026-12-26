@@ -62,28 +62,28 @@ mm2 = 2.5
 page = "2"
 from = "t7:2"
 to = "s11:U1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W11"
 
 [[wire]]
 page = "2"
 from = "t8:2"
 to = "s11:V1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W11"
 
 [[wire]]
 page = "2"
 from = "t9:2"
 to = "s11:W1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W11"
 
 [[wire]]
 page = "2"
 from = "t10:2"
 to = "s11:PE"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W11"
 
 [[wire]]
@@ -150,28 +150,28 @@ mm2 = 2.5
 page = "2"
 from = "t18:2"
 to = "s22:U1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W12"
 
 [[wire]]
 page = "2"
 from = "t19:2"
 to = "s22:V1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W12"
 
 [[wire]]
 page = "2"
 from = "t20:2"
 to = "s22:W1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W12"
 
 [[wire]]
 page = "2"
 from = "t21:2"
 to = "s22:PE"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W12"
 
 [[wire]]
@@ -238,28 +238,28 @@ mm2 = 2.5
 page = "2"
 from = "t29:2"
 to = "s33:U1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W13"
 
 [[wire]]
 page = "2"
 from = "t30:2"
 to = "s33:V1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W13"
 
 [[wire]]
 page = "2"
 from = "t31:2"
 to = "s33:W1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W13"
 
 [[wire]]
 page = "2"
 from = "t32:2"
 to = "s33:PE"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W13"
 
 [[wire]]
@@ -326,28 +326,28 @@ mm2 = 2.5
 page = "3"
 from = "t40:2"
 to = "s44:U1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W14"
 
 [[wire]]
 page = "3"
 from = "t41:2"
 to = "s44:V1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W14"
 
 [[wire]]
 page = "3"
 from = "t42:2"
 to = "s44:W1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W14"
 
 [[wire]]
 page = "3"
 from = "t43:2"
 to = "s44:PE"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W14"
 
 [[wire]]
@@ -414,28 +414,28 @@ mm2 = 2.5
 page = "3"
 from = "t51:2"
 to = "s55:U1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W15"
 
 [[wire]]
 page = "3"
 from = "t52:2"
 to = "s55:V1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W15"
 
 [[wire]]
 page = "3"
 from = "t53:2"
 to = "s55:W1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W15"
 
 [[wire]]
 page = "3"
 from = "t54:2"
 to = "s55:PE"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W15"
 
 [[wire]]
@@ -502,28 +502,28 @@ mm2 = 2.5
 page = "3"
 from = "t62:2"
 to = "s66:U1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W16"
 
 [[wire]]
 page = "3"
 from = "t63:2"
 to = "s66:V1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W16"
 
 [[wire]]
 page = "3"
 from = "t64:2"
 to = "s66:W1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W16"
 
 [[wire]]
 page = "3"
 from = "t65:2"
 to = "s66:PE"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W16"
 
 [[wire]]
@@ -590,28 +590,28 @@ mm2 = 2.5
 page = "4"
 from = "t73:2"
 to = "s77:U1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W17"
 
 [[wire]]
 page = "4"
 from = "t74:2"
 to = "s77:V1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W17"
 
 [[wire]]
 page = "4"
 from = "t75:2"
 to = "s77:W1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W17"
 
 [[wire]]
 page = "4"
 from = "t76:2"
 to = "s77:PE"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W17"
 
 [[wire]]
@@ -678,28 +678,28 @@ mm2 = 2.5
 page = "4"
 from = "t84:2"
 to = "s88:U1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W18"
 
 [[wire]]
 page = "4"
 from = "t85:2"
 to = "s88:V1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W18"
 
 [[wire]]
 page = "4"
 from = "t86:2"
 to = "s88:W1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W18"
 
 [[wire]]
 page = "4"
 from = "t87:2"
 to = "s88:PE"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W18"
 
 [[wire]]
@@ -766,28 +766,28 @@ mm2 = 2.5
 page = "4"
 from = "t95:2"
 to = "s99:U1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W19"
 
 [[wire]]
 page = "4"
 from = "t96:2"
 to = "s99:V1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W19"
 
 [[wire]]
 page = "4"
 from = "t97:2"
 to = "s99:W1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W19"
 
 [[wire]]
 page = "4"
 from = "t98:2"
 to = "s99:PE"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W19"
 
 [[wire]]
@@ -854,28 +854,28 @@ mm2 = 2.5
 page = "5"
 from = "t106:2"
 to = "s110:U1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W20"
 
 [[wire]]
 page = "5"
 from = "t107:2"
 to = "s110:V1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W20"
 
 [[wire]]
 page = "5"
 from = "t108:2"
 to = "s110:W1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W20"
 
 [[wire]]
 page = "5"
 from = "t109:2"
 to = "s110:PE"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W20"
 
 [[wire]]
@@ -942,28 +942,28 @@ mm2 = 2.5
 page = "5"
 from = "t117:2"
 to = "s121:U1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W21"
 
 [[wire]]
 page = "5"
 from = "t118:2"
 to = "s121:V1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W21"
 
 [[wire]]
 page = "5"
 from = "t119:2"
 to = "s121:W1"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W21"
 
 [[wire]]
 page = "5"
 from = "t120:2"
 to = "s121:PE"
-mm2 = 1.5
+mm2 = 4.0
 cable = "=PHM-W21"
 
 [[wire]]
@@ -1810,28 +1810,28 @@ mm2 = 6.0
 page = "7"
 from = "t213:2"
 to = "s219:U1"
-mm2 = 6.0
+mm2 = 16.0
 cable = "=PHM-W28"
 
 [[wire]]
 page = "7"
 from = "t214:2"
 to = "s219:V1"
-mm2 = 6.0
+mm2 = 16.0
 cable = "=PHM-W28"
 
 [[wire]]
 page = "7"
 from = "t215:2"
 to = "s219:W1"
-mm2 = 6.0
+mm2 = 16.0
 cable = "=PHM-W28"
 
 [[wire]]
 page = "7"
 from = "t216:2"
 to = "s219:PE"
-mm2 = 6.0
+mm2 = 16.0
 cable = "=PHM-W28"
 
 [[wire]]
@@ -1844,7 +1844,7 @@ mm2 = 6.0
 page = "7"
 from = "t217:2"
 to = "s219:PE"
-mm2 = 6.0
+mm2 = 16.0
 via = [[292.0, 224.0]]
 cable = "=PHM-W28"
 
@@ -1936,28 +1936,28 @@ mm2 = 6.0
 page = "8"
 from = "t227:2"
 to = "s233:U1"
-mm2 = 6.0
+mm2 = 16.0
 cable = "=PHM-W29"
 
 [[wire]]
 page = "8"
 from = "t228:2"
 to = "s233:V1"
-mm2 = 6.0
+mm2 = 16.0
 cable = "=PHM-W29"
 
 [[wire]]
 page = "8"
 from = "t229:2"
 to = "s233:W1"
-mm2 = 6.0
+mm2 = 16.0
 cable = "=PHM-W29"
 
 [[wire]]
 page = "8"
 from = "t230:2"
 to = "s233:PE"
-mm2 = 6.0
+mm2 = 16.0
 cable = "=PHM-W29"
 
 [[wire]]
@@ -1970,7 +1970,7 @@ mm2 = 6.0
 page = "8"
 from = "t231:2"
 to = "s233:PE"
-mm2 = 6.0
+mm2 = 16.0
 via = [[72.0, 224.0]]
 cable = "=PHM-W29"
 
@@ -2062,28 +2062,28 @@ mm2 = 6.0
 page = "8"
 from = "t241:2"
 to = "s247:U1"
-mm2 = 6.0
+mm2 = 16.0
 cable = "=PHM-W30"
 
 [[wire]]
 page = "8"
 from = "t242:2"
 to = "s247:V1"
-mm2 = 6.0
+mm2 = 16.0
 cable = "=PHM-W30"
 
 [[wire]]
 page = "8"
 from = "t243:2"
 to = "s247:W1"
-mm2 = 6.0
+mm2 = 16.0
 cable = "=PHM-W30"
 
 [[wire]]
 page = "8"
 from = "t244:2"
 to = "s247:PE"
-mm2 = 6.0
+mm2 = 16.0
 cable = "=PHM-W30"
 
 [[wire]]
@@ -2096,7 +2096,7 @@ mm2 = 6.0
 page = "8"
 from = "t245:2"
 to = "s247:PE"
-mm2 = 6.0
+mm2 = 16.0
 via = [[182.0, 224.0]]
 cable = "=PHM-W30"
 
@@ -2188,28 +2188,28 @@ mm2 = 6.0
 page = "8"
 from = "t255:2"
 to = "s261:U1"
-mm2 = 6.0
+mm2 = 16.0
 cable = "=PHM-W31"
 
 [[wire]]
 page = "8"
 from = "t256:2"
 to = "s261:V1"
-mm2 = 6.0
+mm2 = 16.0
 cable = "=PHM-W31"
 
 [[wire]]
 page = "8"
 from = "t257:2"
 to = "s261:W1"
-mm2 = 6.0
+mm2 = 16.0
 cable = "=PHM-W31"
 
 [[wire]]
 page = "8"
 from = "t258:2"
 to = "s261:PE"
-mm2 = 6.0
+mm2 = 16.0
 cable = "=PHM-W31"
 
 [[wire]]
@@ -2222,7 +2222,7 @@ mm2 = 6.0
 page = "8"
 from = "t259:2"
 to = "s261:PE"
-mm2 = 6.0
+mm2 = 16.0
 via = [[292.0, 224.0]]
 cable = "=PHM-W31"
 
@@ -3909,77 +3909,77 @@ mm2 = 0.75
 [[cable]]
 tag = "=PHM-W11"
 cores = ["BK", "BN", "GY", "GNYE"]
-mm2 = 1.5
+mm2 = 4.0
 length_m = 30.0
 description = "Conveyor 1 motor cable"
 
 [[cable]]
 tag = "=PHM-W12"
 cores = ["BK", "BN", "GY", "GNYE"]
-mm2 = 1.5
+mm2 = 4.0
 length_m = 30.0
 description = "Conveyor 2 motor cable"
 
 [[cable]]
 tag = "=PHM-W13"
 cores = ["BK", "BN", "GY", "GNYE"]
-mm2 = 1.5
+mm2 = 4.0
 length_m = 30.0
 description = "Conveyor 3 motor cable"
 
 [[cable]]
 tag = "=PHM-W14"
 cores = ["BK", "BN", "GY", "GNYE"]
-mm2 = 1.5
+mm2 = 4.0
 length_m = 30.0
 description = "Conveyor 4 motor cable"
 
 [[cable]]
 tag = "=PHM-W15"
 cores = ["BK", "BN", "GY", "GNYE"]
-mm2 = 1.5
+mm2 = 4.0
 length_m = 30.0
 description = "Conveyor 5 motor cable"
 
 [[cable]]
 tag = "=PHM-W16"
 cores = ["BK", "BN", "GY", "GNYE"]
-mm2 = 1.5
+mm2 = 4.0
 length_m = 30.0
 description = "Conveyor 6 motor cable"
 
 [[cable]]
 tag = "=PHM-W17"
 cores = ["BK", "BN", "GY", "GNYE"]
-mm2 = 1.5
+mm2 = 4.0
 length_m = 30.0
 description = "Conveyor 7 motor cable"
 
 [[cable]]
 tag = "=PHM-W18"
 cores = ["BK", "BN", "GY", "GNYE"]
-mm2 = 1.5
+mm2 = 4.0
 length_m = 40.0
 description = "Extraction fan 1 motor cable"
 
 [[cable]]
 tag = "=PHM-W19"
 cores = ["BK", "BN", "GY", "GNYE"]
-mm2 = 1.5
+mm2 = 4.0
 length_m = 40.0
 description = "Extraction fan 2 motor cable"
 
 [[cable]]
 tag = "=PHM-W20"
 cores = ["BK", "BN", "GY", "GNYE"]
-mm2 = 1.5
+mm2 = 4.0
 length_m = 40.0
 description = "Extraction fan 3 motor cable"
 
 [[cable]]
 tag = "=PHM-W21"
 cores = ["BK", "BN", "GY", "GNYE"]
-mm2 = 1.5
+mm2 = 4.0
 length_m = 40.0
 description = "Extraction fan 4 motor cable"
 
@@ -4034,7 +4034,7 @@ shields = ["SH"]
 [[cable]]
 tag = "=PHM-W28"
 cores = ["U", "V", "W", "GNYE", "SH"]
-mm2 = 6.0
+mm2 = 16.0
 length_m = 45.0
 description = "Blower 1 motor cable"
 shields = ["SH"]
@@ -4042,7 +4042,7 @@ shields = ["SH"]
 [[cable]]
 tag = "=PHM-W29"
 cores = ["U", "V", "W", "GNYE", "SH"]
-mm2 = 6.0
+mm2 = 16.0
 length_m = 45.0
 description = "Blower 2 motor cable"
 shields = ["SH"]
@@ -4050,7 +4050,7 @@ shields = ["SH"]
 [[cable]]
 tag = "=PHM-W30"
 cores = ["U", "V", "W", "GNYE", "SH"]
-mm2 = 6.0
+mm2 = 16.0
 length_m = 45.0
 description = "Blower 3 motor cable"
 shields = ["SH"]
@@ -4058,7 +4058,7 @@ shields = ["SH"]
 [[cable]]
 tag = "=PHM-W31"
 cores = ["U", "V", "W", "GNYE", "SH"]
-mm2 = 6.0
+mm2 = 16.0
 length_m = 45.0
 description = "Blower 4 motor cable"
 shields = ["SH"]

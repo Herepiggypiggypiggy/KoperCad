@@ -360,7 +360,7 @@ pub fn wires_with(
                 &tables,
                 &std::collections::BTreeMap::new(),
             );
-            let grouping = novo_checks::wire_size::grouping_from_ducts(&diagram, routed);
+            let grouping = novo_checks::wire_size::grouping_from_ducts(project, &diagram, routed);
             novo_checks::wire_size::size_from(project, &diagram, &tables, &grouping)
         });
         let (mm2, _) = sizes.get(WireId::from(wire))?.drawn_mm2()?;

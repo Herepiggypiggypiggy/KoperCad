@@ -144,6 +144,14 @@ generic = true
 reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
 
 [[article]]
+id = "CABLE-4G4"
+description = "Motor cable 4G4 mm²"
+size = [0.0, 0.0, 0.0]
+loss_w = 0.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
 id = "CABLE-4G1.5-SCREENED"
 description = "Motor cable 4G1.5 mm², screened, for frequency drives"
 size = [0.0, 0.0, 0.0]
@@ -152,8 +160,8 @@ generic = true
 reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
 
 [[article]]
-id = "CABLE-4G6-SCREENED"
-description = "Motor cable 4G6 mm² plus screen, for frequency drives"
+id = "CABLE-4G16-SCREENED"
+description = "Motor cable 4G16 mm² plus screen, for frequency drives"
 size = [0.0, 0.0, 0.0]
 loss_w = 0.0
 generic = true
@@ -895,47 +903,47 @@ article = "CABLE-5G35"
 
 [[cable_part]]
 tag = "=PHM-W11"
-catalog = ["Lapp", "1119304"]
+article = "CABLE-4G4"
 
 [[cable_part]]
 tag = "=PHM-W12"
-catalog = ["Lapp", "1119304"]
+article = "CABLE-4G4"
 
 [[cable_part]]
 tag = "=PHM-W13"
-catalog = ["Lapp", "1119304"]
+article = "CABLE-4G4"
 
 [[cable_part]]
 tag = "=PHM-W14"
-catalog = ["Lapp", "1119304"]
+article = "CABLE-4G4"
 
 [[cable_part]]
 tag = "=PHM-W15"
-catalog = ["Lapp", "1119304"]
+article = "CABLE-4G4"
 
 [[cable_part]]
 tag = "=PHM-W16"
-catalog = ["Lapp", "1119304"]
+article = "CABLE-4G4"
 
 [[cable_part]]
 tag = "=PHM-W17"
-catalog = ["Lapp", "1119304"]
+article = "CABLE-4G4"
 
 [[cable_part]]
 tag = "=PHM-W18"
-catalog = ["Lapp", "1119304"]
+article = "CABLE-4G4"
 
 [[cable_part]]
 tag = "=PHM-W19"
-catalog = ["Lapp", "1119304"]
+article = "CABLE-4G4"
 
 [[cable_part]]
 tag = "=PHM-W20"
-catalog = ["Lapp", "1119304"]
+article = "CABLE-4G4"
 
 [[cable_part]]
 tag = "=PHM-W21"
-catalog = ["Lapp", "1119304"]
+article = "CABLE-4G4"
 
 [[cable_part]]
 tag = "=PHM-W22"
@@ -963,16 +971,16 @@ article = "CABLE-4G1.5-SCREENED"
 
 [[cable_part]]
 tag = "=PHM-W28"
-article = "CABLE-4G6-SCREENED"
+article = "CABLE-4G16-SCREENED"
 
 [[cable_part]]
 tag = "=PHM-W29"
-article = "CABLE-4G6-SCREENED"
+article = "CABLE-4G16-SCREENED"
 
 [[cable_part]]
 tag = "=PHM-W30"
-article = "CABLE-4G6-SCREENED"
+article = "CABLE-4G16-SCREENED"
 
 [[cable_part]]
 tag = "=PHM-W31"
-article = "CABLE-4G6-SCREENED"
+article = "CABLE-4G16-SCREENED"

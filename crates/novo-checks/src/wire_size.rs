@@ -36,7 +36,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use novo_core::{Netlist, PotentialKind, Project, SymbolId, SymbolRole, Wire, WireId};
+use novo_core::{
+    Netlist, PotentialKind, Project, Rail, RailId, SymbolId, SymbolRole, Wire, WireId,
+};
 
 use crate::calc::Insulation;
 use crate::calc::cable::{Circuit, Loaded, Method};
@@ -193,7 +195,11 @@ impl WireSizes {
 /// grouping and sizes every wire on a run.
 pub fn size_wires(project: &Project, netlist: &Netlist, tables: &TableSet) -> WireSizes {
     let diagram = plain(project, netlist, tables);
-    let grouping = grouping_from_ducts(&diagram, &novo_routing::model::route_project(project));
+    let grouping = grouping_from_ducts(
+        project,
+        &diagram,
+        &novo_routing::model::route_project(project),
+    );
     size_from(project, &diagram, tables, &grouping)
 }
 
@@ -206,7 +212,11 @@ pub fn duct_grouping(
     tables: &TableSet,
 ) -> BTreeMap<WireId, u32> {
     let diagram = plain(project, netlist, tables);
-    grouping_from_ducts(&diagram, &novo_routing::model::route_project(project))
+    grouping_from_ducts(
+        project,
+        &diagram,
+        &novo_routing::model::route_project(project),
+    )
 }
 
 /// The diagram with no circuits counted: what the counting itself reads.
@@ -214,19 +224,23 @@ fn plain(project: &Project, netlist: &Netlist, tables: &TableSet) -> SingleLine 
     single_line_with(project, netlist, tables, &BTreeMap::new(), &BTreeMap::new())
 }
 
-/// Circuits sharing a duct: for every wire of a run, the largest number of
-/// runs (circuits) that have a wire in one of the same ducts. The three
-/// wires of one three-phase run are one circuit. A circuit carrying no more
-/// than 30 % of what its thinnest conductor is rated for in that bunch is
-/// not counted against the others (IEC 60364-5-52 523.5). `1` entries are
-/// left out.
+/// Circuits lying side by side in a duct: for every wire of a run, the largest
+/// number of runs (circuits) present at one cross-section of a duct the wire
+/// passes through. Runs that use the same duct at different places along it
+/// are not counted together. A wire whose place in a duct is not known counts
+/// over the whole duct. The three wires of one three-phase run are one
+/// circuit. A circuit carrying no more than 30 % of what its thinnest
+/// conductor is rated for in that bunch is not counted against the others
+/// (IEC 60364-5-52 523.5). `1` entries are left out.
 pub fn grouping_from_ducts(
+    project: &Project,
     diagram: &SingleLine,
     routed: &novo_routing::model::Routed,
 ) -> BTreeMap<WireId, u32> {
-    let mut in_duct: BTreeMap<u64, BTreeSet<usize>> = BTreeMap::new();
-    let mut ducts_of: BTreeMap<WireId, BTreeSet<u64>> = BTreeMap::new();
-    let mut ducts_runs: BTreeMap<WireId, BTreeSet<usize>> = BTreeMap::new();
+    // Where each run, and each of its wires, lies along each duct.
+    let mut run_spans: BTreeMap<u64, BTreeMap<usize, Vec<(f64, f64)>>> = BTreeMap::new();
+    let mut wire_spans: BTreeMap<WireId, BTreeMap<u64, Vec<(f64, f64)>>> = BTreeMap::new();
+    let mut runs_of: BTreeMap<WireId, BTreeSet<usize>> = BTreeMap::new();
     let mut loads: BTreeMap<usize, (Option<f64>, Option<f64>)> = BTreeMap::new();
     let tables = TableSet::builtin();
     for node in &diagram.nodes {
@@ -241,42 +255,86 @@ pub fn grouping_from_ducts(
                 continue;
             };
             for d in &route.ducts {
-                in_duct.entry(*d).or_default().insert(node.id);
-                ducts_of.entry(seg.wire).or_default().insert(*d);
-                ducts_runs.entry(seg.wire).or_default().insert(node.id);
+                let spans = spans_in_duct(project, *d, &route.points);
+                run_spans
+                    .entry(*d)
+                    .or_default()
+                    .entry(node.id)
+                    .or_default()
+                    .extend(&spans);
+                wire_spans.entry(seg.wire).or_default().insert(*d, spans);
+                runs_of.entry(seg.wire).or_default().insert(node.id);
             }
         }
     }
-    ducts_of
+    let covers = |spans: &[(f64, f64)], at: f64| spans.iter().any(|(a, b)| *a <= at && at <= *b);
+    wire_spans
         .into_iter()
         .filter_map(|(wire, ducts)| {
-            let n = ducts
-                .iter()
-                .filter_map(|d| in_duct.get(d))
-                .map(|all| {
-                    // `iz_a` rates the run alone, so scale it to the bunch.
-                    let k = tables.grouping_factor(u32::try_from(all.len()).unwrap_or(u32::MAX));
-                    let light = all
+            let mut most = 0;
+            for (d, mine) in &ducts {
+                let Some(all) = run_spans.get(d) else {
+                    continue;
+                };
+                // The count only rises where a run begins, so those places
+                // and the wire's own ends are enough.
+                let starts = all.values().flatten().map(|(a, _)| *a);
+                for at in starts.chain(mine.iter().map(|(a, _)| *a)) {
+                    if !covers(mine, at) {
+                        continue;
+                    }
+                    let here: Vec<usize> = all
                         .iter()
-                        .filter(|id| {
-                            matches!(loads.get(id), Some((Some(load), Some(iz)))
-                                if *load <= 0.3 * iz * k)
-                        })
-                        .count();
-                    let own = ducts_runs.get(&wire).is_some_and(|r| {
-                        r.iter().any(|id| {
-                            all.contains(id)
-                                && matches!(loads.get(id), Some((Some(load), Some(iz)))
-                                    if *load <= 0.3 * iz * k)
-                        })
-                    });
+                        .filter(|(_, spans)| covers(spans, at))
+                        .map(|(id, _)| *id)
+                        .collect();
+                    // `iz_a` rates the run alone, so scale it to the bunch.
+                    let k = tables.grouping_factor(u32::try_from(here.len()).unwrap_or(u32::MAX));
+                    let light = |id: &usize| {
+                        matches!(loads.get(id), Some((Some(load), Some(iz)))
+                            if *load <= 0.3 * iz * k)
+                    };
+                    let own_light = runs_of
+                        .get(&wire)
+                        .is_some_and(|r| r.iter().any(|id| here.contains(id) && light(id)));
                     // The wire's own circuit is always one of them.
-                    all.len() - light + usize::from(own)
-                })
-                .max()?;
-            (n > 1).then_some((wire, n as u32))
+                    let n = here.iter().filter(|id| !light(id)).count() + usize::from(own_light);
+                    most = most.max(n);
+                }
+            }
+            (most > 1).then_some((wire, most as u32))
         })
         .collect()
+}
+
+/// The stretches of a duct (distance along it, mm) that a route runs in: its
+/// segments along the duct inside its width, and the places it crosses it.
+/// The whole duct when the route cannot be placed in it.
+fn spans_in_duct(project: &Project, duct: u64, points: &[novo_routing::Point]) -> Vec<(f64, f64)> {
+    let whole = vec![(f64::MIN, f64::MAX)];
+    let Some(rail) = project.get::<Rail>(RailId::from(duct)) else {
+        return whole;
+    };
+    let half = rail.width / 2.0 + 0.5;
+    // (along, across) from the duct's start and centre line.
+    let local = |p: &novo_routing::Point| {
+        if rail.vertical {
+            (p.y - rail.y, p.x - rail.x)
+        } else {
+            (p.x - rail.x, p.y - rail.y)
+        }
+    };
+    let mut spans = Vec::new();
+    for pair in points.windows(2) {
+        let (a, b) = (local(&pair[0]), local(&pair[1]));
+        let (lo, hi) = (a.0.min(b.0), a.0.max(b.0));
+        let (near, far) = (a.1.min(b.1), a.1.max(b.1));
+        if far < -half || near > half || hi < -0.5 || lo > rail.length + 0.5 {
+            continue;
+        }
+        spans.push((lo.max(0.0), hi.min(rail.length)));
+    }
+    if spans.is_empty() { whole } else { spans }
 }
 
 /// What a wire end belongs to: its device (a terminal's strip counts as one
