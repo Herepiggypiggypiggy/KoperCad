@@ -310,6 +310,11 @@ fn base_project(
     };
     match reference {
         ProjectRef::Example => from_spec("motor-starter"),
+        ProjectRef::Gallery(id) if id == "roller-door-terminals" => {
+            let mut project = from_spec("roller-door")?;
+            novo_examples::terminal_sample::add_to(&mut project).map_err(|e| e.to_string())?;
+            Ok(project)
+        }
         ProjectRef::Gallery(id) => from_spec(id),
         // The app opens a blank lesson on one empty page named "1".
         ProjectRef::Blank => {

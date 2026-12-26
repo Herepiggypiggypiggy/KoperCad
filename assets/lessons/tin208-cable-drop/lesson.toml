@@ -1,6 +1,6 @@
 # TIN-208 Power and protection I, lesson 1. Base: the spec-built pump station (examples/pump-station): supply 400 V and
 # 10 kA stated, 25 A incoming switch, motor protection breaker -Q1 for pump 1. Neither the example's breakers nor its
-# wires carry a rated current or a length, so the lesson has the learner state them: the Calculations window says
+# wires carry a rated current or a length, so the lesson has the learner state them: the Calculations pane says
 # "blank is unknown, never guessed". Numbers quoted: crates/novo-app/src/app/lesson/claims_tin208_tests.rs.
 # No norm value is quoted: the 5 % drop limit is the program's own default (Electrical inputs, Voltage-drop limit).
 format = 1
@@ -140,7 +140,7 @@ text_nl = """
 De rij Voltage drop meldt 0,71 % (2,86 V) over 40 m bij 5 A, tegen een grens van 5 %. De rij Overload vergelijkt de belasting, de automaat en wat de kabel draagt: 5 A, 10 A en 24 A.
 Dit rust op planningswaarden voor koper, en het venster zegt dat.
 """
-manual = "reading step: the verdict rows sit in the Calculations window and have no anchors"
+manual = "reading step: the verdict rows sit in the Calculations pane and have no anchors"
 
 [[step]]
 id = "long-run"
