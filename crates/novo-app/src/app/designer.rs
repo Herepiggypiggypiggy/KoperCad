@@ -62,6 +62,8 @@ pub(super) struct DesignerState {
     /// A pick or a new template waiting for the person to agree to drop
     /// the unsaved edits.
     pending: Option<Act>,
+    /// A save that would replace another template, asked about once.
+    replace_asked: Option<(Origin, String)>,
 }
 
 impl DesignerState {
@@ -78,6 +80,7 @@ impl DesignerState {
             cache: None,
             cache_language: String::new(),
             pending: None,
+            replace_asked: None,
         };
         s.reload(project);
         s
@@ -111,7 +114,7 @@ impl DesignerState {
     /// An editable copy: a new name, not in the library yet.
     fn duplicate(&mut self) {
         let mut copy = self.draft.clone();
-        copy.name = format!("{} copy", copy.name);
+        copy.name = self.free_name(&format!("{} copy", copy.name));
         self.base = Template::new("", TemplateKind::Report, copy.format);
         self.draft = copy;
         self.origin = None;
@@ -119,11 +122,62 @@ impl DesignerState {
 
     /// A new report template on A4 landscape for report `id`.
     fn new_from_report(&mut self, id: &str, title: &str) {
-        let t = builtin::report_a4(&format!("{title} (new)"), id);
+        let t = builtin::report_a4(&self.free_name(&format!("{title} (new)")), id);
         self.base = Template::new("", TemplateKind::Report, t.format);
         self.draft = t;
         self.origin = None;
         self.page = 0;
+    }
+}
+
+impl DesignerState {
+    /// `wanted`, or `wanted 2`, `wanted 3`... so a new template never takes
+    /// the name of one that is already there.
+    fn free_name(&self, wanted: &str) -> String {
+        let used = |name: &str| {
+            self.library.iter().any(|(_, t)| t.name == name)
+                || self
+                    .user_dir
+                    .as_ref()
+                    .is_some_and(|d| d.join(store::file_name(name)).exists())
+        };
+        std::iter::once(wanted.to_owned())
+            .chain((2..).map(|n| format!("{wanted} {n}")))
+            .find(|name| !used(name))
+            .expect("an unused name")
+    }
+
+    /// True once when saving the draft to `target` would replace a template
+    /// it was not loaded from; the second press goes through.
+    fn asks_before_replacing(&mut self, target: Origin, project: &novo_core::Project) -> bool {
+        let name = self.draft.name.clone();
+        if name == self.base.name {
+            return false;
+        }
+        let taken = match target {
+            Origin::User => self
+                .user_dir
+                .as_ref()
+                .is_some_and(|d| d.join(store::file_name(&name)).exists()),
+            _ => store::project_templates(project)
+                .is_ok_and(|list| list.iter().any(|t| t.name == name)),
+        };
+        let asked = Some((target, name));
+        if !taken || self.replace_asked == asked {
+            self.replace_asked = None;
+            return false;
+        }
+        self.replace_asked = asked;
+        true
+    }
+
+    /// The place a replace question is about, while the name is still the one
+    /// it was asked for.
+    fn replace_pending(&self) -> Option<Origin> {
+        self.replace_asked
+            .as_ref()
+            .filter(|(_, name)| *name == self.draft.name)
+            .map(|(target, _)| *target)
     }
 }
 
@@ -391,7 +445,10 @@ sample rows or your project's own data.",
                     self.designer_act(st, next);
                 }
             }
-            Act::Keep => st.pending = None,
+            Act::Keep => {
+                st.pending = None;
+                st.replace_asked = None;
+            }
             Act::Pick(i) => {
                 if let Some((origin, t)) = st.library.get(i).cloned() {
                     st.load(origin, t);
@@ -412,6 +469,11 @@ sample rows or your project's own data.",
                     );
                     return;
                 };
+                if let Some(doc) = self.backend.document()
+                    && st.asks_before_replacing(Origin::User, doc.project())
+                {
+                    return;
+                }
                 match store::save_to_dir(&dir, &st.draft) {
                     Ok(path) => {
                         self.job_ok("designer.save");
@@ -431,6 +493,11 @@ sample rows or your project's own data.",
                 }
             }
             Act::SaveProject => {
+                if let Some(doc) = self.backend.document()
+                    && st.asks_before_replacing(Origin::Project, doc.project())
+                {
+                    return;
+                }
                 if self.save_template_in_project(&st.draft) {
                     st.base = st.draft.clone();
                     st.origin = Some(Origin::Project);
@@ -609,6 +676,26 @@ fn editor(ui: &mut egui::Ui, st: &mut DesignerState, rendered: &Rendered, act: &
             );
             if ui.button("Discard").clicked() {
                 *act = Some(Act::Discard);
+            }
+            if ui.button("Keep editing").clicked() {
+                *act = Some(Act::Keep);
+            }
+        });
+    }
+    if let Some(target) = st.replace_pending() {
+        ui.colored_label(
+            crate::theme::ui_palette().warning,
+            format!(
+                "A template called {} is already saved there.",
+                st.draft.name
+            ),
+        );
+        ui.horizontal(|ui| {
+            if ui.button("Replace").clicked() {
+                *act = Some(match target {
+                    Origin::User => Act::SaveUser,
+                    _ => Act::SaveProject,
+                });
             }
             if ui.button("Keep editing").clicked() {
                 *act = Some(Act::Keep);
@@ -1433,5 +1520,29 @@ mod name_tests {
         assert!(name_editable(Some(Origin::User)));
         assert!(name_editable(Some(Origin::Project)));
         assert!(name_editable(None), "a duplicate or new template");
+    }
+}
+
+#[cfg(test)]
+mod replace_tests {
+    use super::*;
+
+    #[test]
+    fn copies_get_their_own_name_and_a_taken_name_is_asked_about() {
+        let dir = std::env::temp_dir().join(format!("kc-replace-{}", std::process::id()));
+        let project = novo_core::Project::default();
+        let mut st = DesignerState::open(&project, Some(dir.clone()));
+        st.duplicate();
+        assert_eq!(st.draft.name, "Parts list copy");
+        store::save_to_dir(&dir, &st.draft).expect("saved");
+        let other = builtin::report_a4("Parts list", "bom");
+        st.load(Origin::Builtin, other);
+        st.reload(&project);
+        st.duplicate();
+        assert_eq!(st.draft.name, "Parts list copy 2");
+        st.draft.name = "Parts list copy".into();
+        assert!(st.asks_before_replacing(Origin::User, &project));
+        assert!(!st.asks_before_replacing(Origin::User, &project));
+        let _ = std::fs::remove_dir_all(dir);
     }
 }
