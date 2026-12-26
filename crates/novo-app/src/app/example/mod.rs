@@ -180,7 +180,7 @@ impl NovoApp {
         );
     }
 
-    /// The production hall MCC example (large): 21 motor feeders, 15 pages, one big enclosure.
+    /// The production hall MCC example (large): 21 motor feeders, 17 pages, four enclosures.
     pub(super) fn open_hall_example(&mut self) {
         self.open_built_example(
             self::hall::HALL_EXAMPLE_NAME,
@@ -346,6 +346,13 @@ impl NovoApp {
                             Some(value.into()),
                         )?;
                     }
+                    // The front matter of the reports reads the control voltage from here; the
+                    // lineup's control supply is 24 V DC (PW-A-028).
+                    novo_checks::standards::set_info_property(
+                        tx,
+                        "crane.control",
+                        Some("24 V DC".into()),
+                    )?;
                     Ok(())
                 })?;
                 changes.merge(&more);

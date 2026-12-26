@@ -82,6 +82,10 @@ const NOTHING_TO_START: [&str; 2] = ["generate.plc_analog_loops", "generate.plc_
 fn start_sequence(id: &str) -> Option<&'static [(f64, &'static str, bool)]> {
     match id {
         "generate.ventilation_unit" => Some(&[
+            (0.0, "=AH+CAB-S60", true),
+            (0.1, "=AH+CAB-S60", false),
+            (0.2, "=AH+CAB-S61", true),
+            (0.3, "=AH+CAB-S61", false),
             (0.0, "=AH+CAB-S111", true),
             (0.0, "=AH+CAB-S121", true),
             (0.0, "=AH+FLD-B1", true),
@@ -94,6 +98,10 @@ fn start_sequence(id: &str) -> Option<&'static [(f64, &'static str, bool)]> {
         ]),
         // Service runs the dosing pumps; a backwash by hand runs the backwash pump.
         "generate.water_treatment" => Some(&[
+            (0.0, "=WT+CAB-S60", true),
+            (0.1, "=WT+CAB-S60", false),
+            (0.2, "=WT+CAB-S61", true),
+            (0.3, "=WT+CAB-S61", false),
             (0.0, "=WT+CAB-S112", true),
             (0.0, "=WT+CAB-S122", true),
             (0.0, "=WT+CAB-S132", true),

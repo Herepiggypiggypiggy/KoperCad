@@ -94,6 +94,9 @@ pub trait CanvasView {
     /// again (the palette it reads is already switched).
     fn restyle(&mut self) {}
 
+    /// The smallest text on screen, in points (Preferences).
+    fn set_text_floor(&mut self, _px: f32) {}
+
     /// Fits the open page into the view.
     fn zoom_to_fit(&mut self) {}
 

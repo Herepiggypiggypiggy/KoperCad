@@ -39,10 +39,10 @@ text_nl = """
 Het schema is een ingebouwde macro. Je plaatst hem vanuit het venster Place macro.
 """
 how = [
-  "Open the Draw menu, then Macros, then {ui:cmd.macro.place}, or press {key:view.command_palette} and type Place macro.",
+  "Press {ui:cmd.macro.place} in the tool bar at the bottom of the window, or press {key:view.command_palette} and type Place macro.",
 ]
 how_nl = [
-  "Open het menu Draw, dan Macros en kies {ui:cmd.macro.place}, of druk op {key:view.command_palette} en typ Place macro.",
+  "Druk op {ui:cmd.macro.place} in de werkbalk onderaan het venster, of druk op {key:view.command_palette} en typ Place macro.",
 ]
 point = { ui = "cmd.macro.place" }
 expect = { opened = "macro.place" }
@@ -159,6 +159,7 @@ how_nl = [
   "Klik op het verbreekcontact -K3 boven de spoelen -K1 en -K2.",
   "Druk op Delete.",
 ]
+expect = { command = "edit.delete" }
 manual = "Selecting a symbol on the sheet and deleting it is a canvas action the replay cannot make."
 
 [[step]]

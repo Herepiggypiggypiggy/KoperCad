@@ -127,6 +127,7 @@ pub fn validation_report(input: &ValidationReportInput) -> ReportOutput {
             }
         }
         push_wrapped(&mut s, "Note", PRE_TEST_NOTE, "");
+        s.keep_tail = 6;
         for who in ["Tested by", "Checked by", "Revision and date"] {
             s.push(row(who, "______________________", ""), Vec::new());
         }
@@ -208,5 +209,28 @@ mod tests {
         let mut i = input();
         i.functions[0].tests.truncate(1);
         assert!(text(&validation_report(&i)).contains("Complete"));
+    }
+
+    #[test]
+    fn the_sign_off_lines_never_stand_alone_on_the_last_page() {
+        let setup = crate::PageSetup::default();
+        let per = setup.rows_per_page();
+        // Walk the number of tests so the sign-off block lands on every position near a page break.
+        for n in 1..40 {
+            let mut i = input();
+            let t = i.functions[0].tests[1].clone();
+            i.functions[0].tests = vec![t; n];
+            let r = validation_report(&i);
+            let rows = r.sections[0].rows.len();
+            let pages = crate::paginate(&r, &setup);
+            let last = pages.last().unwrap();
+            if pages.len() > 1 {
+                assert!(
+                    last.rows.len() > 3,
+                    "{n} tests, {rows} rows, {per} per page: last page holds only {} rows",
+                    last.rows.len()
+                );
+            }
+        }
     }
 }

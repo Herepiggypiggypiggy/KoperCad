@@ -96,7 +96,8 @@ impl SiteBuilder {
         set: Option<&novo_addons::AddonSet>,
     ) -> Self {
         let (palette, palette_problems) = logic::palette(set);
-        let findings = logic::findings(&site, &plan);
+        let ratings = logic::ratings(set);
+        let findings = logic::all_findings(&site, &plan, &ratings);
         // An empty site opens on the gallery; anything drawn opens on the plan.
         let step = usize::from(!(site.instances.is_empty() && site.areas.is_empty()));
         Self {
@@ -120,7 +121,7 @@ impl SiteBuilder {
             preview: None,
             working: 0,
             tour: None,
-            ratings: logic::ratings(set),
+            ratings,
             report: None,
             shift_h: 8.0,
             throughput: None,
@@ -132,7 +133,7 @@ impl SiteBuilder {
     pub(in crate::app) fn changed(&mut self) {
         self.dirty = true;
         self.preview = None;
-        self.findings = logic::findings(&self.site, &self.plan);
+        self.findings = logic::all_findings(&self.site, &self.plan, &self.ratings);
     }
 
     pub(in crate::app) fn errors(&self) -> usize {
@@ -155,7 +156,20 @@ struct Acts {
 }
 
 impl NovoApp {
-    /// `sim.factory`: opens the window, or closes it and keeps what was drawn.
+    /// `sim.factory`. The window stands on the schematic page only, so from another view it
+    /// goes there first and opens (or keeps) the window; on the schematic page it toggles.
+    pub(in crate::app) fn show_or_toggle_site_builder(&mut self) {
+        use crate::app::workspace::Workspace;
+        if self.is_open() && self.workspace() != Workspace::Schematic {
+            self.switch_workspace(Workspace::Schematic);
+            if self.wb.engineering.site_builder.is_some() {
+                return;
+            }
+        }
+        self.toggle_site_builder();
+    }
+
+    /// Opens the window, or closes it and keeps what was drawn.
     pub(in crate::app) fn toggle_site_builder(&mut self) {
         match self.wb.engineering.site_builder.take() {
             Some(win) => {
@@ -200,6 +214,15 @@ impl NovoApp {
         let Some(mut win) = self.wb.engineering.site_builder.take() else {
             return;
         };
+        // Escape first drops a link being drawn or a machine picked from the list; only the
+        // next one closes the window.
+        if (win.pending.is_some() || win.armed.is_some())
+            && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape))
+        {
+            win.pending = None;
+            win.armed = None;
+            win.notice = None;
+        }
         let mut open = true;
         let mut acts = Acts::default();
         super::panel::dialog(ctx, "Factory builder", [1040.0, 660.0])

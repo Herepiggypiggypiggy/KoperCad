@@ -372,7 +372,7 @@ impl NovoApp {
         let timing = solved.settled.timing;
         live.cabinet.parts = parts;
         if timing || running || live.plc.is_running() || live.cogs.running() {
-            ctx.request_repaint_after(crate::app::motion::FRAME);
+            ctx.request_repaint_after(crate::app::motion::frame_spacing(ctx));
         }
     }
 
@@ -539,7 +539,7 @@ fn read_parts(
         ..LiveParts::default()
     };
     for wire in project.wires() {
-        let state = match netlist.net_of_wire(wire).map(|n| solution.net(n)) {
+        let state = match solved.wire_net(wire).map(|n| solution.net(n)) {
             None | Some(Live::Dead) => WireState::Dead,
             Some(Live::Carries(p)) => WireState::Carries(*p),
             Some(Live::Shorted(_)) => WireState::Shorted,

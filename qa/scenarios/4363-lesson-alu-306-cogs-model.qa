@@ -50,6 +50,10 @@ wait 12
 note step 4 assign
 expect "Give the relay its cog"
 shot 04-assign-card
+click_anchor cogs.add_examples
+wait 10
+click_row cogs.list "safety-relay-2ch"
+wait 10
 wait 12
 shot 04-assign-after
 check_layout

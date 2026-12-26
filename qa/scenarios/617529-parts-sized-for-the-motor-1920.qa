@@ -31,6 +31,8 @@ wait 10
 key Return
 wait 30
 expect "2 devices: no part fits"
+expect "3NW7033"
+expect_not "FUSEBLOCK"
 expect_not "3RU2116"
 expect_not "3RH2122"
 shot assign
