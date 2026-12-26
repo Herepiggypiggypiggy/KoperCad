@@ -423,6 +423,8 @@ impl NovoApp {
                 }
                 ui.separator();
                 widgets::section_label(ui, "Add a language");
+                let code = win.new_code.trim().to_lowercase();
+                let code_ok = is_language_code(&code) && !list.iter().any(|l| l.code == code);
                 ui.horizontal(|ui| {
                     ui.add(
                         egui::TextEdit::singleline(&mut win.new_code)
@@ -434,26 +436,10 @@ impl NovoApp {
                             .hint_text("name, e.g. Deutsch")
                             .desired_width(140.0),
                     );
-                    let code = win.new_code.trim().to_lowercase();
-                    let code_ok = is_language_code(&code) && !list.iter().any(|l| l.code == code);
                     let add = ui
                         .add_enabled_ui(code_ok, |ui| widgets::primary_button(ui, "Add"))
                         .inner
                         .on_disabled_hover_text("Type a code that is not in the list yet, like de");
-                    if !code_ok {
-                        let why = if code.is_empty() {
-                            "Type a new language code to add it."
-                        } else if !is_language_code(&code) {
-                            "A code is letters and hyphens, like de or pt-br."
-                        } else {
-                            "That code is already in the list."
-                        };
-                        ui.label(
-                            egui::RichText::new(why)
-                                .size(12.0)
-                                .color(crate::theme::ui_palette().text_secondary),
-                        );
-                    }
                     if add.clicked() {
                         add_language = Some((
                             win.new_code.trim().to_lowercase(),
@@ -461,6 +447,21 @@ impl NovoApp {
                         ));
                     }
                 });
+                // On its own line: beside the button it was cut off in a narrow pane.
+                if !code_ok {
+                    let why = if code.is_empty() {
+                        "Type a new language code to add it."
+                    } else if !is_language_code(&code) {
+                        "A code is letters and hyphens, like de or pt-br."
+                    } else {
+                        "That code is already in the list."
+                    };
+                    ui.label(
+                        egui::RichText::new(why)
+                            .size(12.0)
+                            .color(crate::theme::ui_palette().text_secondary),
+                    );
+                }
                 ui.horizontal(|ui| {
                     if !translator.is_english()
                         && widgets::ghost_button(ui, "Save language file...").clicked()
