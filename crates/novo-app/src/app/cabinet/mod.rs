@@ -14,7 +14,7 @@ use novo_layout::model::{
     apply_plan, candidates, load, place_device, rotate_device, set_enclosure, set_plate,
     unplace_device,
 };
-use novo_layout::model::{panel_enclosure, panel_structure};
+use novo_layout::model::{panel_enclosure, panel_of, panel_structure};
 use novo_layout::plan::Plan;
 use novo_layout::state::CabinetLayout;
 use novo_layout::surfaces::MAIN_PLATE;
@@ -721,22 +721,33 @@ impl NovoApp {
         let project = doc.project();
         let heat_project: &Project = choice.as_deref().unwrap_or(project);
 
-        // The panels: every location with pages, plus every enclosure.
+        // The panels: every location with pages, plus every enclosure, each
+        // named by its location alone (no plant tag).
         let mut locations: Vec<DeviceTag> =
             project.panels().into_iter().map(|p| p.location).collect();
         for s in project.structures().filter(|s| s.enclosure) {
-            if !locations.contains(&s.tag) {
-                locations.push(s.tag.clone());
+            let panel = panel_of(&s.tag);
+            if !locations.contains(&panel) {
+                locations.push(panel);
             }
         }
         locations.retain(|l| !l.is_empty());
+        // A panel set from a full structure tag is the same panel.
+        if let Some(l) = &mut self.cabinet.location {
+            *l = panel_of(l);
+        }
         if self
             .cabinet
             .location
             .as_ref()
             .is_none_or(|l| !locations.contains(l))
         {
-            self.cabinet.location = locations.first().cloned();
+            // The first panel that is a cabinet, before a field location.
+            self.cabinet.location = locations
+                .iter()
+                .find(|l| panel_enclosure(project, l).is_some())
+                .or_else(|| locations.first())
+                .cloned();
             self.cabinet.result = None;
             self.cabinet.preview = None;
             self.cabinet.surface_preview.clear();
