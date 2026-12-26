@@ -265,6 +265,7 @@ impl NovoApp {
         self.wb.issue_ui.pill_rect = response.rect;
         self.anchor_response("issue.pill", &response, "Issues");
         if response.clicked() {
+            self.learn_command("check.problems");
             self.show_issues(true);
         }
         self.punch_pill(ui);
@@ -1038,6 +1039,7 @@ impl NovoApp {
     /// without moving the drawing (a marker's "Show in list").
     pub(super) fn show_in_problem_list(&mut self, index: usize) {
         self.reveal_problems();
+        self.learn_command("check.problems");
         self.show_issues(false);
         let revision = self
             .backend
