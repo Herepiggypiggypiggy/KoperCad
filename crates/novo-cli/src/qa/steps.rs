@@ -1898,10 +1898,21 @@ pub(crate) fn app_home_path(rest: &str) -> Result<PathBuf, String> {
     if !plain {
         return Err(format!("`~/{rest}` leaves the app's home folder"));
     }
-    Ok(std::env::temp_dir()
+    let home = std::env::temp_dir()
         .join(format!("kopercad-test-user-{}", std::process::id()))
-        .join("home")
-        .join(rest))
+        .join("home");
+    Ok(in_home(&home, rest, cfg!(windows)))
+}
+
+/// Where the app under test keeps `rest` of the home folder. On Windows the
+/// app's Documents is the test profile's (`profile/documents`): Windows does
+/// not take Documents from the variables that move the home folder elsewhere.
+fn in_home(home: &Path, rest: &str, windows: bool) -> PathBuf {
+    let rest = Path::new(rest);
+    match rest.strip_prefix("Documents") {
+        Ok(below) if windows => home.join("profile").join("documents").join(below),
+        _ => home.join(rest),
+    }
 }
 
 /// The files a path names: the file itself, or every file matching it when a
@@ -1984,5 +1995,24 @@ mod card_next_tests {
         assert_eq!(card_next_to_press(&tick(600), true), None);
         assert_eq!(card_next_to_press(&tick(2100), true), Some((10.0, 20.0)));
         assert_eq!(card_next_to_press(&Value::Null, false), None);
+    }
+}
+
+#[cfg(test)]
+mod home_tests {
+    use super::*;
+
+    /// Scenarios 10, 11, 56, 26271 and 26272 looked for exports in a folder the
+    /// app on Windows does not write to.
+    #[test]
+    fn documents_is_the_profiles_on_windows() {
+        let home = Path::new("home");
+        let pdf = "Documents/KoperCAD/a.pdf";
+        assert_eq!(
+            in_home(home, pdf, true),
+            home.join("profile/documents/KoperCAD/a.pdf")
+        );
+        assert_eq!(in_home(home, pdf, false), home.join(pdf));
+        assert_eq!(in_home(home, "AppData/x", true), home.join("AppData/x"));
     }
 }
