@@ -1,0 +1,31 @@
+@title Factory builder: wire the gaps of a site
+@area Schematic
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+open crates/novo-tests/tests/golden/v0.1-motor-starter.novo
+wait 30
+click_text Simulate
+wait 5
+click_text Site
+wait 5
+click_text "Factory builder"
+wait 30
+scroll 500 500 -4000
+wait 10
+click_text "Recycling plant"
+wait 30
+click_text "Use this"
+wait 30
+click_text "Generic pump"
+wait 5
+click 800 800
+wait 20
+click_text "Site report"
+wait 30
+click_text "Wire the gaps"
+wait 30
+shot gaps
+click_text "Apply all 4"
+wait 30
+shot wired
+check_layout
