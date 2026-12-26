@@ -1,0 +1,46 @@
+@title (1366x768) Selecting a device does not rezoom the drawing while the Inspector is docked
+@area Canvas
+@sizes 1366x768
+# A dock column is open first (the options window), so selecting adds a pane and the canvas keeps its width.
+# PC2-68: the docked Inspector still made the drawing give up room for a floating card, so it
+# zoomed out on the click and the next click landed beside its symbol.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: motor control centre
+wait 8
+key Enter
+wait 40
+key ctrl+k
+wait 6
+text Direct-on-line feeders
+wait 8
+key Enter
+wait 20
+key ctrl+k
+wait 6
+text Project options and variants
+wait 8
+key Enter
+wait 20
+key ctrl+k
+wait 6
+text Fit whole sheet
+wait 8
+key Enter
+wait 20
+expect "Zoom 53%"
+shot before
+click_device -K2
+wait 4
+expect "Zoom 53%"
+shot k2-selected
+wait 20
+click_device -M2 shift
+wait 10
+expect "2 selected"
+shot two-selected
+check_layout
