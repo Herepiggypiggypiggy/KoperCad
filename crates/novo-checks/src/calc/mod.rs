@@ -39,6 +39,7 @@ pub mod mechanical;
 pub mod motor;
 pub mod network;
 pub mod pe;
+pub mod power_quality;
 pub mod sccr;
 pub mod selectivity;
 pub mod short_circuit;

@@ -27,6 +27,7 @@ pub(in crate::app) mod assembly_heat;
 pub(in crate::app) mod busbar;
 pub(in crate::app) mod energy;
 pub(in crate::app) mod mechanical;
+pub(in crate::app) mod power_quality;
 
 #[cfg(test)]
 mod window_tests;
@@ -41,6 +42,7 @@ pub(super) struct CalcWindow {
     only_issues: bool,
     /// Inputs of the Mechanical tab.
     mech: mechanical::MechState,
+    power: power_quality::PowerState,
     /// The sheet for a project revision and starter choice.
     cache: Option<(u64, StarterChoice, CalcSheet)>,
     impedance: super::calc_busbar::BusbarState,
@@ -86,7 +88,7 @@ impl CalcWindow {
     }
 }
 
-const TABS: [&str; 8] = [
+const TABS: [&str; 9] = [
     "Circuits",
     "Motor starters",
     "Panel SCCR",
@@ -95,6 +97,7 @@ const TABS: [&str; 8] = [
     "Busbar heat",
     "Assembly heat",
     "Energy",
+    "Power quality",
 ];
 
 /// The warning every calculation view carries.
@@ -355,6 +358,12 @@ impl NovoApp {
                             energy_edits =
                                 energy::tab(ui, project, &mut win.energy, &mut copy);
                         }
+                        8 => power_quality::tab(
+                            ui,
+                            &mut win.power,
+                            sheet.panel.available_ka,
+                            &mut copy,
+                        ),
                         _ => busbar::tab(
                             ui,
                             &mut win.busbar,
@@ -375,6 +384,7 @@ impl NovoApp {
                 ("calc.tab.busbar_heat", "Busbar heat tab"),
                 ("calc.tab.assembly_heat", "Assembly heat tab"),
                 ("calc.tab.energy", "Energy tab"),
+                ("calc.tab.power_quality", "Power quality tab"),
             ])
             .enumerate()
         {

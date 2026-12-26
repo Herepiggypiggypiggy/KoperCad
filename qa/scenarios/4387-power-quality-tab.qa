@@ -1,0 +1,24 @@
+@title Calculations has a Power quality tab: drive harmonics, current transformer burden, capacitor resonance
+@area Check
+@sizes 1366x768 1920x1080
+# B7-240. Every figure is an estimate; the default inputs give a 72 A bank and a transformer over its burden.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text "Calculations"
+wait 6
+key Enter
+wait 20
+click_text "Power quality"
+wait 8
+expect "Drive harmonics"
+expect "estimate, typical values"
+expect "Metering current transformer"
+shot 01-harmonics
+check_layout
+scroll 683 500 -2000
+wait 8
+expect "Power factor correction bank"
+shot 02-bank
+check_layout
