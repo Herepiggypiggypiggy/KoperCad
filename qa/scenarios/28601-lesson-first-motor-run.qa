@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Coil, lamp and motor are three facts (first-motor-run)
 @area Learn
+@auto_next
 # Based on `kopercad-cli lesson qa first-motor-run`, with the breaker and start button operated through the card. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4

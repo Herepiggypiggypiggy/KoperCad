@@ -93,6 +93,37 @@ fn an_old_refusal_leaves_when_the_next_lesson_starts() {
     assert!(!shown, "the old refusal is still on screen");
 }
 
+/// B7-18: the refusal was about the project it was made in.
+#[test]
+fn an_old_refusal_does_not_follow_into_another_project() {
+    let (dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    let shown = |d: &Drive| {
+        d.app
+            .messages()
+            .iter()
+            .any(|m| !m.dismissed && m.text.contains("Could not rename"))
+    };
+    let other = dir.path().join("other.kopercad");
+    d.app.new_project();
+    assert!(d.app.save_to(&other));
+    d.app.new_project();
+    d.frame();
+    for open_another in [true, false] {
+        d.app
+            .message(crate::app::Level::Error, "Could not rename: already used");
+        assert!(shown(&d));
+        if open_another {
+            d.app.open_path(&other);
+        } else {
+            d.app.new_project();
+        }
+        d.app.answer_save_changes(&ctx, Some(false));
+        d.frame();
+        assert!(!shown(&d), "open_another: {open_another}");
+    }
+}
+
 #[test]
 fn a_lesson_opens_its_own_project_marked_saved() {
     let (_dir, mut d) = drive();

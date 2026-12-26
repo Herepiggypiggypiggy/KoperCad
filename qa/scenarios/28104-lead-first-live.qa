@@ -1,5 +1,6 @@
 @title Lesson walk: first-live
 @area Learn
+@auto_next
 fresh
 wait 30
 key ctrl+k
