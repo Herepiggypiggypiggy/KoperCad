@@ -104,10 +104,10 @@
       "manufacturer": "Siemens", "order_number": "3RV2011-1HA10", "type_number": "3RV2011",
       "description": "Motor protection circuit breaker S00, 5.5 to 8 A",
       "letter_codes": ["Q", "F"], "keywords": ["mpcb", "motor protection", "breaker", "motor starter protector"],
-      "dimensions": { "width_mm": 45.0, "height_mm": 97.0, "depth_mm": 97.0 },
-      "dimensions_source": "maker_datasheet",
-      "data": { "rated_voltage": "690 V", "breaking_capacity_ka": 100.0, "power_loss_w": 9.25, "max_ambient_c": 60.0, "poles": 3, "setting_min_a": 5.5, "setting_max_a": 8.0, "mounting": "DIN rail 35 mm" },
-      "sources": { "rated_voltage": "maker_datasheet", "breaking_capacity_ka": "maker_datasheet", "power_loss_w": "maker_datasheet", "max_ambient_c": "maker_datasheet", "poles": "maker_datasheet", "setting_min_a": "maker_datasheet", "setting_max_a": "maker_datasheet", "mounting": "maker_datasheet" }
+      "dimensions": { "width_mm": 45.0, "height_mm": 100.0, "depth_mm": 100.0 },
+      "dimensions_source": "estimated",
+      "data": { "rated_voltage": "400 V", "breaking_capacity_ka": 50.0, "power_loss_w": 6.0, "max_ambient_c": 55.0, "poles": 3, "setting_min_a": 5.5, "setting_max_a": 8.0, "mounting": "DIN rail 35 mm" },
+      "sources": { "rated_voltage": "estimated", "breaking_capacity_ka": "estimated", "power_loss_w": "estimated", "max_ambient_c": "estimated", "poles": "estimated", "setting_min_a": "estimated", "setting_max_a": "estimated", "mounting": "estimated" }
     },
     {
       "manufacturer": "Siemens", "order_number": "3RV2011-1KA10", "type_number": "3RV2011",
