@@ -88,10 +88,10 @@ id = "one-writer"
 title = "One writer per output"
 title_nl = "Een schrijver per uitgang"
 text = """
-Each output is set in exactly one place, at the bottom. If two parts of a program wrote the same output, the last one would win and the first would seem to do nothing. That is the commonest cause of "it worked yesterday".
+Each output is set in exactly one place. Most are at the bottom. The inlet valve is set higher up, because the no-flow timer watches it, so this program has a second fault check after the run decision. If two parts of a program wrote the same output, the last one would win and the first would seem to do nothing. That is the commonest cause of "it worked yesterday".
 """
 text_nl = """
-Elke uitgang wordt op precies een plek gezet, onderaan. Als twee delen van een programma dezelfde uitgang schreven, wint de laatste en lijkt de eerste niets te doen. Dat is de gewoonste oorzaak van "gisteren werkte het".
+Elke uitgang wordt op precies een plek gezet. De meeste staan onderaan. De inlaatklep wordt hoger gezet, omdat de timer voor geen stroming hem bewaakt, dus dit programma heeft na het draaibesluit een tweede storingscontrole. Als twee delen van een programma dezelfde uitgang schreven, wint de laatste en lijkt de eerste niets te doen. Dat is de gewoonste oorzaak van "gisteren werkte het".
 """
 
 [[step]]
