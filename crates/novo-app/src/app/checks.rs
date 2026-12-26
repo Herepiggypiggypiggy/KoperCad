@@ -581,6 +581,7 @@ impl NovoApp {
                     self.learn_row("issues.list", &p.message, row.rect);
                     if row.clicked() {
                         go = Some(*i);
+                        self.learn_signal("finding_opened");
                     }
                     // ui-lint: allow button-stack-menu (conditional rows with learning marks and tooltips)
                     row.context_menu(|ui| {
@@ -757,7 +758,8 @@ impl NovoApp {
             novo_theme::data::with_alpha(pal.info, alpha),
         );
         if !hold {
-            ui.ctx().request_repaint_after(super::motion::FRAME);
+            ui.ctx()
+                .request_repaint_after(super::motion::frame_spacing(ui.ctx()));
         }
     }
 

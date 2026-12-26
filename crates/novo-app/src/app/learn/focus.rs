@@ -76,7 +76,7 @@ pub(in crate::app) fn pane_of_step(step: &Step) -> Option<&'static str> {
 
 fn asks_a_question(check: &Check) -> bool {
     match check {
-        Check::Predicted(_) => true,
+        Check::Predicted(_) | Check::PredictedRight(_) => true,
         Check::All(list) | Check::Any(list) => list.iter().any(asks_a_question),
         Check::Not(inner) => asks_a_question(inner),
         _ => false,

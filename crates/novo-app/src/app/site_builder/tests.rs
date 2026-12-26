@@ -909,3 +909,53 @@ fn no_shipped_example_asks_a_feeder_for_more_than_it_gives() {
         assert!(over.is_empty(), "{name}: {over:?}");
     }
 }
+
+/// PW-B-154: the board's 24 V control supply into a pump's mains supply was taken without a word.
+#[test]
+fn a_supply_link_that_cannot_work_is_an_error() {
+    let palette = example_palette();
+    let pick = |id: &str| palette.iter().find(|e| e.snapshot.module_id == id).unwrap();
+    let ratings = super::logic::ratings(None);
+    let linked = |from: &str| {
+        let mut site = Site::new("T");
+        let board = place(&mut site, pick("core.board"), 0.0, 0.0, 100.0).unwrap();
+        let pump = place(&mut site, pick("core.pump"), 6000.0, 0.0, 100.0).unwrap();
+        link(
+            &mut site,
+            PortRef::new(board, from),
+            PortRef::new(pump, "supply"),
+        )
+        .unwrap();
+        all_findings(&site, &Default::default(), &ratings)
+            .into_iter()
+            .filter(|f| f.code == "SB-02")
+            .map(|f| (f.severity, f.message))
+            .collect::<Vec<_>>()
+    };
+    let wrong = linked("out24");
+    assert!(
+        wrong
+            .iter()
+            .any(|(s, m)| *s == novo_site::model::Severity::Error && m.contains("DC source")),
+        "{wrong:?}"
+    );
+    assert_eq!(linked("out400"), Vec::new());
+}
+
+#[test]
+fn the_examples_have_no_link_that_cannot_work() {
+    let palette = example_palette();
+    let mut all = novo_site::standin::catalog::core_descriptors();
+    all.extend(kit_descriptors());
+    let ratings = novo_site::report::ratings_of(all);
+    for (name, load) in EXAMPLES {
+        let mut site = Site::new(name);
+        load(&mut site, &palette).unwrap();
+        let bad: Vec<_> = all_findings(&site, &Default::default(), &ratings)
+            .into_iter()
+            .filter(|f| f.code == "SB-02")
+            .map(|f| f.message)
+            .collect();
+        assert_eq!(bad, Vec::<String>::new(), "{name}");
+    }
+}

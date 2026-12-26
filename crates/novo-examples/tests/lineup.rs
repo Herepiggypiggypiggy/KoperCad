@@ -28,8 +28,19 @@ fn the_generated_hall_equals_the_embedded_spec() {
     assert_eq!(validate(&spec), vec![]);
 }
 
-fn small(groups: Vec<FeederGroup>) -> Lineup {
+/// The hall's feeders in one enclosure, the shape the generator's single-enclosure rules apply to.
+fn flat_hall() -> Lineup {
     let mut l = lineup::hall();
+    for s in std::mem::take(&mut l.sections) {
+        if let lineup::SectionContent::Feeders(g) = s.content {
+            l.groups.extend(g);
+        }
+    }
+    l
+}
+
+fn small(groups: Vec<FeederGroup>) -> Lineup {
+    let mut l = flat_hall();
     l.id = "test-lineup".into();
     l.name = "Test lineup".into();
     l.plant = "=TST".into();
@@ -72,16 +83,16 @@ fn other_lineups_validate_and_build_with_the_counts_they_asked_for() {
 
 #[test]
 fn bad_input_is_refused_in_plain_words() {
-    let mut l = lineup::hall();
+    let mut l = flat_hall();
     l.groups.clear();
     assert!(l.generate().unwrap_err().0.contains("at least one feeder"));
-    let mut l = lineup::hall();
+    let mut l = flat_hall();
     l.power_per_page = 0;
     assert!(l.generate().unwrap_err().0.contains("power page"));
-    let mut l = lineup::hall();
+    let mut l = flat_hall();
     l.groups[0].kind.motor = "nope";
     assert!(l.generate().unwrap_err().0.contains("nope"));
-    let mut l = lineup::hall();
+    let mut l = flat_hall();
     l.groups[0].kind.drive = None;
     l.groups[0].kind.starter = lineup::Starter::Drive;
     assert!(l.generate().unwrap_err().0.contains("names none"));
@@ -112,7 +123,7 @@ fn the_generated_process_site_equals_the_embedded_spec() {
 
 #[test]
 fn star_delta_feeders_need_a_lineup_with_sections() {
-    let mut l = lineup::hall();
+    let mut l = flat_hall();
     l.groups[0].kind = lineup::star_delta_11();
     assert!(l.generate().unwrap_err().0.contains("star-delta"));
 }
@@ -208,8 +219,8 @@ fn spares_and_unbuilt_options_are_said_in_plain_words() {
     assert!(err(vec![row("M", 1, 45.0, "dol")]).contains("standard motor size"));
     assert!(err(vec![row("M", 0, 4.0, "dol")]).contains("count"));
     assert!(err(vec![]).contains("at least one feeder"));
-    // Far above even the 400 A incomer of a sectioned lineup.
-    assert!(err(vec![row("M", 60, 11.0, "drive")]).contains("400 A incoming switch"));
+    // More sections than one incoming section feeds (160 feeders of 11 kW are 21 sections).
+    assert!(err(vec![row("M", 160, 11.0, "drive")]).contains("16 at most"));
     let mut bad = supply();
     bad.plant = "PHM".into();
     assert!(lineup::lineup_from_rows(&[row("M", 1, 4.0, "dol")], &bad).is_err());
@@ -230,7 +241,7 @@ fn rows_with_section_names_make_one_enclosure_each() {
     assert!(
         got.notes
             .iter()
-            .any(|n| n.contains("2 sections") && n.contains("design choice"))
+            .any(|n| n.contains("2 sections") && n.contains("main switch 400 A"))
     );
     got.lineup.check().unwrap();
     let spec = got.lineup.build_spec().unwrap();
@@ -379,18 +390,19 @@ fn a_size_outside_the_standard_series_is_refused_with_the_series() {
 
 #[test]
 fn larger_sizes_pick_their_breaker_contactor_and_cable_from_the_current() {
-    // 15 kW: about 28.5 A. Breaker 32 A, contactor 32 A, 6 mm2 (1.25 x 28.5 = 35.6 A needs 36 A).
-    // 37 kW on a drive: about 67 A. Breaker 80 A, contactor 80 A, 25 mm2 screened.
+    // 15 kW: about 28.5 A. Breaker 32 A, contactor 32 A, 10 mm2 (the load rule says 6 mm2, but a
+    // 32 A breaker needs 10 mm2 by the table of the design check, which carries 40 A).
+    // 37 kW on a drive: about 67 A. Breaker 80 A, contactor 80 A, 35 mm2 screened (83 A).
     let rows = vec![row("Mixer", 1, 15.0, "dol"), row("Pump", 1, 37.0, "drive")];
     let got = lineup::lineup_from_rows(&rows, &supply()).unwrap();
     let texts = got.lineup.generate().unwrap();
     for id in [
         "MPCB-32A",
         "CONT-3P-32A-24VDC",
-        "CABLE-4G6",
+        "CABLE-4G10",
         "MPCB-80A",
         "CONT-3P-80A-24VDC",
-        "CABLE-4G25-SCREENED",
+        "CABLE-4G35-SCREENED",
         "VFD-37KW-400V",
         "MOTOR-15KW-4P-IE3",
     ] {
@@ -448,8 +460,8 @@ fn star_delta_feeders_come_in_every_standard_size_not_only_11_kw() {
     for want in [
         "MOTOR-15KW-4P-IE3",
         "MOTOR-5.5KW-4P-IE3",
-        "CABLE-7G6",
-        "CABLE-7G1.5",
+        "CABLE-7G10",
+        "CABLE-7G2.5",
     ] {
         assert!(ids.contains(&want), "{want} missing in {ids:?}");
     }
@@ -520,4 +532,237 @@ fn a_reversing_feeder_has_two_interlocked_contactors_and_a_page_of_its_own() {
         pages.iter().any(|p| p.contains("Lifts: power 1")),
         "{pages:?}"
     );
+}
+
+/// What happens to a feeder while its Start button is held (or stuck closed) through an emergency
+/// stop, a breaker trip and a loss of the control supply: nothing may start by itself when the
+/// cause goes away, the button has to be released and pressed again.
+mod held_start {
+    use super::*;
+    use novo_sim::inject::Defect;
+    use novo_sim::walkthrough::{Action, Check, Step, Verdict, Walkthrough, run};
+
+    fn step(t: f64, action: Action, note: &str) -> Step {
+        Step {
+            t,
+            action,
+            note: note.into(),
+        }
+    }
+
+    fn op(t: f64, device: &str, operated: bool) -> Step {
+        step(
+            t,
+            Action::Operate {
+                device: device.into(),
+                pin: None,
+                operated,
+            },
+            "",
+        )
+    }
+
+    fn coil(t: f64, device: &str, on: bool, note: &str) -> Step {
+        step(
+            t,
+            Action::Expect {
+                check: Check::Coil {
+                    device: device.into(),
+                    on,
+                },
+            },
+            note,
+        )
+    }
+
+    fn failures(doc: &Document, name: &str, steps: Vec<Step>) -> Vec<String> {
+        let w = Walkthrough {
+            format: 1,
+            name: name.into(),
+            description: String::new(),
+            tail: 0.5,
+            steps,
+        };
+        run(doc.project(), &w)
+            .steps
+            .iter()
+            .filter(|s| s.verdict == Verdict::Fail)
+            .map(|s| format!("{name} t={} {}: {}", s.t, s.note, s.detail))
+            .collect()
+    }
+
+    /// The feeders of a built lineup: (full tag of the contactor, of the forward Start button).
+    fn feeders(doc: &Document) -> Vec<(String, String, String)> {
+        let tags: Vec<String> = doc.project().devices().map(|d| d.tag.to_string()).collect();
+        let find = |suffix: &str| tags.iter().find(|t| t.ends_with(suffix)).cloned();
+        (1..60)
+            .filter_map(|n| {
+                Some((
+                    find(&format!("-K{n}"))?,
+                    find(&format!("-S{n}2"))?,
+                    find(&format!("-Q{n}"))?,
+                ))
+            })
+            .collect()
+    }
+
+    fn run_all(doc: &Document, only: Option<usize>) -> usize {
+        let tags: Vec<String> = doc.project().devices().map(|d| d.tag.to_string()).collect();
+        let estops: Vec<String> = doc
+            .project()
+            .devices()
+            .filter(|d| d.description.starts_with("Emergency stop"))
+            .map(|d| d.tag.to_string())
+            .collect();
+        assert!(!estops.is_empty(), "{tags:?}");
+        let supplies: Vec<String> = doc
+            .project()
+            .potentials()
+            .filter(|p| p.name.contains("24V"))
+            .map(|p| p.name.clone())
+            .collect();
+        assert!(!supplies.is_empty());
+        let mut bad = Vec::new();
+        let list = feeders(doc);
+        for (k, start, q) in list.iter().take(only.unwrap_or(usize::MAX)) {
+            let again = |from: f64| {
+                vec![
+                    op(from, start, false),
+                    op(from + 0.5, start, true),
+                    coil(
+                        from + 1.5,
+                        k,
+                        true,
+                        "pressed again after the release it runs",
+                    ),
+                ]
+            };
+            let held = |extra: Vec<Step>, last: f64| {
+                let mut v = vec![
+                    op(0.5, start, true),
+                    coil(1.5, k, true, "starts while Start is held"),
+                ];
+                v.extend(extra);
+                v.extend(again(last));
+                v
+            };
+            // The emergency stop is pressed and released with Start held.
+            let mut e = Vec::new();
+            for t in &estops {
+                e.push(op(2.0, t, true));
+                e.push(op(3.5, t, false));
+            }
+            e.push(coil(3.0, k, false, "the emergency stop drops it"));
+            e.push(coil(
+                4.5,
+                k,
+                false,
+                "Start held: no restart after the reset",
+            ));
+            bad.extend(failures(doc, &format!("{k} estop"), held(e, 5.0)));
+            // The breaker trips and is switched on again.
+            let t = vec![
+                op(2.0, q, true),
+                coil(3.0, k, false, "the trip drops it"),
+                op(3.5, q, false),
+                coil(
+                    4.5,
+                    k,
+                    false,
+                    "Start held: no restart after the breaker is on",
+                ),
+            ];
+            bad.extend(failures(doc, &format!("{k} trip"), held(t, 5.0)));
+            // The control supply goes and returns.
+            let mut p = Vec::new();
+            for s in &supplies {
+                p.push(step(
+                    2.0,
+                    Action::Inject {
+                        with: Defect::PhaseLost {
+                            potential: s.clone(),
+                        },
+                    },
+                    "",
+                ));
+                p.push(step(
+                    3.5,
+                    Action::Repair {
+                        with: Defect::PhaseLost {
+                            potential: s.clone(),
+                        },
+                    },
+                    "",
+                ));
+            }
+            p.push(coil(3.0, k, false, "no supply, no run"));
+            p.push(coil(
+                4.5,
+                k,
+                false,
+                "Start held: no restart when the supply returns",
+            ));
+            bad.extend(failures(doc, &format!("{k} power"), held(p, 5.0)));
+            // Start already closed when the supply comes: nothing starts until it is released.
+            let mut stuck = vec![op(0.1, start, true)];
+            for s in &supplies {
+                stuck.push(step(
+                    0.0,
+                    Action::Inject {
+                        with: Defect::PhaseLost {
+                            potential: s.clone(),
+                        },
+                    },
+                    "",
+                ));
+                stuck.push(step(
+                    1.0,
+                    Action::Repair {
+                        with: Defect::PhaseLost {
+                            potential: s.clone(),
+                        },
+                    },
+                    "",
+                ));
+            }
+            stuck.push(coil(2.5, k, false, "Start stuck closed: nothing starts"));
+            stuck.extend(again(3.0));
+            bad.extend(failures(doc, &format!("{k} stuck"), stuck));
+        }
+        assert!(bad.is_empty(), "{}", bad.join("\n"));
+        list.len()
+    }
+
+    #[test]
+    fn a_held_start_restarts_nothing_in_the_hall_lineup() {
+        let spec = lineup::hall().build_spec().unwrap();
+        let mut doc = Document::default();
+        novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+        assert!(run_all(&doc, Some(3)) >= 3);
+    }
+
+    #[test]
+    fn a_held_start_restarts_nothing_in_direct_star_delta_reversing_and_drive_feeders() {
+        let mut a = row("Hoist", 1, 5.5, "reversing");
+        a.section = "Lifts".into();
+        let mut b = row("Fan", 1, 4.0, "dol");
+        b.section = "Lifts".into();
+        let mut c = row("Mill", 1, 11.0, "star-delta");
+        c.section = "Lifts".into();
+        let mut d = row("Pump", 1, 2.2, "drive");
+        d.section = "Lifts".into();
+        let got = lineup::lineup_from_rows(&[a, b, c, d], &supply()).unwrap();
+        let spec = got.lineup.build_spec().unwrap();
+        let mut doc = Document::default();
+        novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+        assert_eq!(run_all(&doc, None), 4);
+    }
+
+    #[test]
+    fn a_held_start_restarts_nothing_in_the_motor_control_centre_example() {
+        let spec = novo_examples::spec::embedded::motor_control_centre();
+        let mut doc = Document::default();
+        novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+        assert_eq!(run_all(&doc, None), 4);
+    }
 }
