@@ -1,0 +1,109 @@
+@title Lesson walk by real input: A pump station that stops before it runs dry (pump-station-dry-run)
+@area Learn
+# Hand-finished from `kopercad-cli lesson qa pump-station-dry-run`: the selector and the emergency stop stay where they are put, so they are clicked, not held.
+key ctrl+k
+wait 4
+text "A pump station that stops before it runs dry"
+wait 6
+key Enter
+wait 40
+note step 1 why
+expect "Why a pump has a float switch"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 live-on
+expect "Switch the live view on"
+shot 02-live-on-card
+key shift+l
+wait 6
+wait 12
+shot 02-live-on-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 guess-run
+expect "Guess before you switch"
+shot 03-guess-run-card
+click_text "Only -K11, of pump 1" Button
+wait 8
+wait 12
+shot 03-guess-run-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 see-running
+expect "Ask pump 1 to run"
+shot 04-see-running-card
+click_badge -S11
+wait 12
+wait 12
+shot 04-see-running-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 low-level
+expect "The water runs low"
+shot 05-low-level-card
+key ctrl+k
+wait 4
+text "3"
+wait 6
+key Enter
+wait 10
+click_badge -B2
+wait 8
+wait 12
+shot 05-low-level-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 wire-break
+expect "What a broken wire would do"
+shot 06-wire-break-card
+click_text "They stop, as they do at low water" Button
+wait 8
+wait 12
+shot 06-wire-break-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 level-back
+expect "The water returns"
+shot 07-level-back-card
+click_badge -B2
+wait 8
+wait 12
+shot 07-level-back-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 estop
+expect "Press the emergency stop"
+shot 08-estop-card
+key ctrl+k
+wait 4
+text "4"
+wait 6
+key Enter
+wait 10
+click_badge -S0
+wait 12
+wait 12
+shot 08-estop-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 done
+expect "What you can do now"
+shot 09-done-card
+wait 12
+shot 09-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

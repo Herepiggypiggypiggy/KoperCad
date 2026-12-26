@@ -67,10 +67,10 @@ id = "floating"
 title = "The 0 V of this supply floats"
 title_nl = "De 0 V van deze voeding zweeft"
 text = """
-In the drawing no wire joins **-G1:L-** to **-G1:PE**: the 24 V output is floating. A two-wire loop on a floating supply touches earth nowhere, or in one place, so it cannot form a ground loop. Tying 0 V to earth is common practice and a choice: then every other earth on a loop starts to matter.
+In the drawing no wire joins the 0 V of **-G1** (marked 0V on the page) to its PE: the 24 V output is floating. A two-wire loop on a floating supply touches earth nowhere, or in one place, so it cannot form a ground loop. Tying 0 V to earth is common practice and a choice: then every other earth on a loop starts to matter.
 """
 text_nl = """
-In de tekening verbindt geen draad **-G1:L-** met **-G1:PE**: de 24 V-uitgang zweeft. Een tweedraadslus op een zwevende voeding raakt nergens aarde, of op één plek, en kan dus geen aardlus vormen. 0 V aan aarde leggen is gebruikelijk en een keuze: dan gaat elke andere aarde op een lus meetellen.
+In de tekening verbindt geen draad de 0 V van **-G1** (op de pagina 0V) met zijn PE: de 24 V-uitgang zweeft. Een tweedraadslus op een zwevende voeding raakt nergens aarde, of op één plek, en kan dus geen aardlus vormen. 0 V aan aarde leggen is gebruikelijk en een keuze: dan gaat elke andere aarde op een lus meetellen.
 """
 
 [[step]]
@@ -184,23 +184,15 @@ Zet eerst een lusijker bij de kast en stuur 12 mA: de kaart moet het midden van 
 
 [[step]]
 id = "add-isolator"
-title = "Put an isolator in the loop of -B7"
-title_nl = "Zet een scheider in de lus van -B7"
+title = "Where an isolator goes"
+title_nl = "Waar een scheider komt"
 text = """
-Planned step: place a signal isolator between the terminal **-X3:B7-** and the channel **AI 1**, and have the loop check say the loop is now isolated and what the isolator takes from the budget. The program has no isolator part in the library and no loop check yet.
+The repair for this loop is a signal isolator between the terminal **-X3:B7-** and the channel **AI 1**: the signal crosses, the earth path does not. KoperCAD has no isolator part and no loop check yet, so read this and go on; there is nothing to do in the program.
 """
 text_nl = """
-Geplande stap: plaats een signaalscheider tussen klem **-X3:B7-** en kanaal **AI 1** en laat de lusbeoordeling zeggen dat de lus nu gescheiden is en wat de scheider uit het budget neemt. Het programma heeft nog geen scheider in de bibliotheek en nog geen lusbeoordeling.
+De reparatie voor deze lus is een signaalscheider tussen de klem **-X3:B7-** en het kanaal **AI 1**: het signaal gaat over, het aardpad niet. KoperCAD heeft nog geen scheider als onderdeel en geen luscontrole, dus lees dit en ga verder; je hoeft niets in het programma te doen.
 """
-how = [
-  "Place the isolator between the terminal and the channel.",
-  "Open the loop check and confirm that the loop is isolated.",
-]
-how_nl = [
-  "Plaats de scheider tussen de klem en het kanaal.",
-  "Open de lusbeoordeling en bevestig dat de lus gescheiden is.",
-]
-manual = "GAP: waits on lane B1-B3 (control builds): a signal isolator part and symbol, and an analog loop check that reports earthing and isolation per loop."
+manual = "reading step: no isolator part or loop check exists yet"
 # GAP: the final shape of the step is a `place` of the isolator symbol (ring per placed part, W3), two wires, and
 #      `expect` = the loop check reports the loop isolated. Neither the symbol key nor the check exists yet.
 
@@ -209,8 +201,8 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can say where a signal path touches earth, tell the paths that can form a ground loop from the ones that cannot, size the error in the worst case and name the repair: isolation, not more earth. The program does not model earth loops yet. Next: how a fieldbus is planned.
+You can say where a signal path touches earth, tell the paths that can form a ground loop from the ones that cannot, size the error in the worst case and name the repair: isolation, not more earth. The program does not model earth loops yet. Next: spare channels in the I/O list.
 """
 text_nl = """
-Je kunt zeggen waar een signaalpad aarde raakt, de paden die een aardlus kunnen vormen onderscheiden van de paden die dat niet kunnen, de fout in het ongunstigste geval inschatten en de reparatie noemen: scheiding, niet meer aarde. Het programma modelleert aardlussen nog niet. Hierna: hoe een veldbus wordt ontworpen.
+Je kunt zeggen waar een signaalpad aarde raakt, de paden die een aardlus kunnen vormen onderscheiden van de paden die dat niet kunnen, de fout in het ongunstigste geval inschatten en de reparatie noemen: scheiding, niet meer aarde. Het programma modelleert aardlussen nog niet. Hierna: reservekanalen in de I/O-lijst.
 """

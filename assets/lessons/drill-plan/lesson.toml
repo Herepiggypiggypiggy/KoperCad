@@ -71,10 +71,10 @@ id = "datum"
 title = "The datum and the sheet size"
 title_nl = "Het nulpunt en de plaatmaat"
 text = """
-Open the PDF. 0 / 0 is the top left corner of the plate seen from the front: X goes right, Y goes down, in mm. The sheet gives the plate size, 250 x 350 mm here, and says to measure the real sheet first.
+Open the PDF: it is in your KoperCAD folder in Documents, and the message that appears after writing has an Open folder button that takes you there. 0 / 0 is the top left corner of the plate seen from the front: X goes right, Y goes down, in mm. The sheet gives the plate size, 250 x 350 mm here, and says to measure the real sheet first.
 """
 text_nl = """
-Open de pdf. 0 / 0 is de linkerbovenhoek van de plaat van voren gezien: X gaat naar rechts, Y naar beneden, in mm. Het blad geeft de plaatmaat, hier 250 x 350 mm, en zegt dat je eerst de echte plaat meet.
+Open de pdf: hij staat in je KoperCAD-map in Documenten, en de melding na het schrijven heeft een knop Open folder die je erheen brengt. 0 / 0 is de linkerbovenhoek van de plaat van voren gezien: X gaat naar rechts, Y naar beneden, in mm. Het blad geeft de plaatmaat, hier 250 x 350 mm, en zegt dat je eerst de echte plaat meet.
 """
 
 [[step]]
@@ -110,11 +110,11 @@ how_nl = ["Druk op {key:view.command_palette}, typ plate drawing en voer Export 
 title = "Compare the plan with the plate drawing"
 title_nl = "Vergelijk het plan met de plaattekening"
 text = """
-Write the plate drawing as well: press {key:view.command_palette}, type plate drawing and run **Export plate drawing**. Open both PDFs from your KoperCAD folder in Documents; KoperCAD does not open them.
+Write the plate drawing as well: press {key:view.command_palette}, type plate drawing and run **Export plate drawing**. Open both PDFs from your KoperCAD folder in Documents.
 Pick one hole: its X and Y in the **Drill holes** table of the drawing must equal those in the plan's check-off table. If they differ, measure the plate.
 """
 text_nl = """
-Schrijf ook de plaattekening: druk op {key:view.command_palette}, typ plate drawing en voer **Export plate drawing** uit. Open beide pdf's vanuit je KoperCAD-map in Documenten; KoperCAD opent ze niet.
+Schrijf ook de plaattekening: druk op {key:view.command_palette}, typ plate drawing en voer **Export plate drawing** uit. Open beide pdf's vanuit je KoperCAD-map in Documenten.
 Kies één gat: zijn X en Y in de tabel **Drill holes** van de tekening moeten gelijk zijn aan die in de afvinktabel van het plan. Verschillen ze, meet dan de plaat.
 """
 point = { ui = "cabinet.plate_drawing" }

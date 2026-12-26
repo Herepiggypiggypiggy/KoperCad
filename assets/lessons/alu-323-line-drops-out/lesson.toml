@@ -70,7 +70,7 @@ pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
 options = ["The contact -K10 13-14 across the start button", "The stop button -S1 in series with the start line", "The emergency stop -S0 at the top of the rung", "The contact -K14 in series with the start button"]
-options_nl = ["Het contact -K10 13-14 parallel aan de startknop", "De stopknop -S1 in serie met de startknop", "De noodstop -S0 bovenaan in de stroomweg", "Het contact -K14 in serie met de startknop"]
+options_nl = ["Contact -K10 13-14 over de startknop", "De stopknop -S1 in serie met de startknop", "De noodstop -S0 bovenaan in de stroomweg", "Het contact -K14 in serie met de startknop"]
 answer = 0
 why = "The hold contact is the only path that is parallel to -S2. The other contacts are in series: had one of them been open, -K10 would not have pulled in at all."
 why_nl = "Het houdcontact is het enige pad parallel aan -S2. De andere contacten staan in serie: was een daarvan open, dan was -K10 helemaal niet aangetrokken."

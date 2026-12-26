@@ -126,7 +126,7 @@ expect = { predicted = true }
 solve = [ { choose = 0 } ]
 [step.predict]
 options = ["A protective device has opened the phases", "The motor cable is broken near the motor", "The mains supply is missing before the cabinet"]
-options_nl = ["Een beveiliging heeft aangesproken en de fasen geopend", "De motorkabel is bij de motor gebroken", "De netspanning ontbreekt voor de kast"]
+options_nl = ["Een beveiliging heeft de fasen geopend", "De motorkabel is vlak bij de motor gebroken", "De netspanning ontbreekt voor de kast"]
 answer = 0
 why = "The supply is there on the input, and the path ends inside the fuses. A broken motor cable would leave the fuse output live."
 why_nl = "De voeding staat op de ingang en het pad eindigt in de zekeringen. Een gebroken motorkabel zou de uitgang van de zekering onder spanning laten."

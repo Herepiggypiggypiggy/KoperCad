@@ -100,6 +100,23 @@ Het model leest de paren S11 naar S12 en S21 naar S22 als de twee kanalen, S34 a
 """
 
 [[step]]
+id = "run-live"
+title = "Run it in the live view"
+title_nl = "Draai het in het live-beeld"
+text = """
+Switch the live view on. The relay has no supply wired on this blank page, so its outputs stay open: a cog only acts when A1 and A2 get voltage.
+"""
+text_nl = """
+Zet het live-beeld aan. Het relais heeft op deze lege pagina geen voeding, dus de uitgangen blijven open: een cog doet pas iets als A1 en A2 spanning krijgen.
+"""
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+hints = ["The live view switch is also in the View menu."]
+hints_nl = ["De schakelaar voor het live-beeld staat ook in het menu View."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
 id = "predict-start"
 title = "Predict: closing the start while the channels are open"
 title_nl = "Voorspel: de start sluiten terwijl de kanalen open zijn"
@@ -115,7 +132,7 @@ how = [
 how_nl = [
   "Kies op de kaart het antwoord dat jij juist denkt.",
 ]
-predict = { options = ["Yes, the channels are closed and start is pressed, so the outputs close at once.", "No: start must be seen released while the channels are closed, then pressed.", "Only after a delay of five seconds, once the channels are stable."], options_nl = ["Ja, de kanalen zijn gesloten en start is ingedrukt, dus de uitgangen sluiten direct.", "Nee: start moet losgelaten gezien zijn terwijl de kanalen gesloten zijn, en dan ingedrukt.", "Pas na een vertraging van vijf seconden, als de kanalen stabiel zijn."], answer = 1, why = "The program arms only when the channels are closed and start is not pressed. That is the monitored start: a button stuck down or taped can never start the machine.", why_nl = "Het programma wordt pas gewapend als de kanalen gesloten zijn en start niet is ingedrukt. Dat is de bewaakte start: een vastgezette of beplakte knop kan de machine nooit starten." }
+predict = { options = ["Yes, the channels are closed and start is pressed, so the outputs close at once.", "No: start must be seen released while the channels are closed, then pressed.", "Only after a delay of five seconds, once the channels are stable."], options_nl = ["Ja, de kanalen zijn gesloten en start is ingedrukt, dus de uitgangen sluiten direct.", "Nee: start moet bij gesloten kanalen eerst los en dan ingedrukt zijn.", "Pas na een vertraging van vijf seconden, als de kanalen stabiel zijn."], answer = 1, why = "The program arms only when the channels are closed and start is not pressed. That is the monitored start: a button stuck down or taped can never start the machine.", why_nl = "Het programma wordt pas gewapend als de kanalen gesloten zijn en start niet is ingedrukt. Dat is de bewaakte start: een vastgezette of beplakte knop kan de machine nooit starten." }
 expect = { predicted = true }
 solve = [ { choose = 1 } ]
 
@@ -135,8 +152,8 @@ id = "done"
 title = "A device you can model"
 title_nl = "Een apparaat dat je kunt modelleren"
 text = """
-You can give a device a behaviour with a cog, read how its pins become the inputs and outputs of a short program, and say what a model cannot promise. Next: where a safety controller replaces the relay.
+You can give a device a behaviour with a cog, read how its pins become the inputs and outputs of a short program, and say what a model cannot promise. This is the last lesson of the course.
 """
 text_nl = """
-Je kunt een apparaat met een cog een gedrag geven, lezen hoe zijn pennen de ingangen en uitgangen van een kort programma worden en zeggen wat een model niet kan beloven. Hierna: waar een veiligheidsbesturing het relais vervangt.
+Je kunt een apparaat met een cog een gedrag geven, lezen hoe zijn pennen de ingangen en uitgangen van een kort programma worden en zeggen wat een model niet kan beloven. Dit is de laatste les van de cursus.
 """

@@ -67,7 +67,7 @@ expect = { predicted = true }
 solve = [ { choose = 0 } ]
 [step.predict]
 options = ["Yes, it pulls in and holds, so the control side works", "No, nothing moves at all, so the control side is dead", "It chatters in and out, so the coil voltage is low"]
-options_nl = ["Ja, hij trekt aan en houdt vast, dus de stuurkant werkt", "Nee, er beweegt niets, dus de stuurkant is dood", "Hij rammelt, dus de spoelspanning is te laag"]
+options_nl = ["Ja, hij trekt aan en blijft vast, dus de stuurkant werkt", "Nee, er beweegt niets, dus de stuurkant is dood", "Hij rammelt aan en uit, dus de spoelspanning is te laag"]
 answer = 0
 why = "The control circuit works: the coil pulls in and holds. The power side is where to look. Press stop (**-S0**) before you go on."
 why_nl = "De stuurkring werkt: de spoel trekt aan en houdt vast. Zoek dus aan de vermogenskant. Druk op stop (**-S0**) voor je verder gaat."

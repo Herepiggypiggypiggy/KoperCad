@@ -18,7 +18,7 @@ minutes = 8
 topics = ["kitting", "stock", "shopping list", "saw plan", "workshop"]
 needs = ["workshop-pack"]
 next = ["build-mode"]
-project = "../cooling-advice/project.json"
+project = "@example:roller-door"
 
 [[step]]
 id = "why"
@@ -63,11 +63,11 @@ title = "Read the headline"
 title_nl = "Lees de kop"
 text = """
 The first line counts what to buy: bars, reels and lines on the shopping list. An orange line under it says what makes the list incomplete, for example "devices or cables have no part: they cannot be on the shopping list until a part is assigned".
-Fix those first, or the list is short by exactly those items. A sample project with few parts and wires gives a short list.
+Fix those first, or the list is short by exactly those items. This sample is the roller door example, so the list has lines for its parts and wires.
 """
 text_nl = """
 De eerste regel telt wat te kopen: staven, rollen en regels op de boodschappenlijst. Een oranje regel eronder zegt wat de lijst onvolledig maakt, bijvoorbeeld "devices or cables have no part: they cannot be on the shopping list until a part is assigned".
-Herstel die eerst, anders mist de lijst precies die items. Een voorbeeldproject met weinig onderdelen en draden geeft een korte lijst.
+Herstel die eerst, anders mist de lijst precies die items. Dit voorbeeld is de roldeur, dus de lijst heeft regels voor de onderdelen en draden ervan.
 """
 point = { ui = "bench.tab.kitting" }
 manual = "reading step: the headline lines are not anchored; QA 211 shows them"

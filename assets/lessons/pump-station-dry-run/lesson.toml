@@ -1,0 +1,197 @@
+format = 1
+id = "pump-station-dry-run"
+version = 1
+status = "ready"
+title = "A pump station that stops before it runs dry"
+title_nl = "Een pompstation dat stopt voor het droogloopt"
+summary = "Run the pump station example live: start pump 1, drop the float switch, bring the level back and press the emergency stop."
+summary_nl = "Draai het voorbeeld pompstation live: start pomp 1, laat de vlotterschakelaar vallen, breng het niveau terug en druk op de noodstop."
+explain = "A pump that runs without water damages itself. In this station the float switch is a break contact that feeds the run relays, so both low water and a broken wire stop the pumps."
+explain_nl = "Een pomp die zonder water draait, beschadigt zichzelf. In dit station is de vlotterschakelaar een verbreekcontact dat de loopaanrelais voedt, zodat zowel laag water als een gebroken draad de pompen stopt."
+track = "start"
+paths = [{ id = "plants", order = 10 }]
+next = ["mcc-feeders"]
+order = 96
+level = "beginner"
+minutes = 9
+topics = ["pumps", "level control", "float switch", "live", "emergency stop"]
+project = "@example:pump-station"
+page = "Control: pumps and drive commands"
+
+[[step]]
+id = "why"
+title = "Why a pump has a float switch"
+title_nl = "Waarom een pomp een vlotterschakelaar heeft"
+text = """
+This station has two pumps. Page 3 holds the sensors, among them the float switch **-B2** that watches the water on the suction side. This page shows the control: the float feeds the run relays of both pumps through the net LVL.
+"""
+text_nl = """
+Dit station heeft twee pompen. Op pagina 3 staan de sensoren, waaronder de vlotterschakelaar **-B2** die het water aan de zuigzijde bewaakt. Deze pagina toont de besturing: de vlotter voedt via het net LVL de looprelais van beide pompen.
+"""
+
+[[step]]
+id = "live-on"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+The live view runs the drawing as a circuit, so you can see which coils pull in.
+"""
+text_nl = """
+De live-weergave laat de tekening als schakeling werken, zodat je ziet welke spoelen aantrekken.
+"""
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+hints = ["The line contactor -K1 lights up by itself: nothing holds the emergency stop in."]
+hints_nl = ["De lijnmagneetschakelaar -K1 licht vanzelf op: niets houdt de noodstop ingedrukt."]
+
+[[step]]
+id = "guess-run"
+title = "Guess before you switch"
+title_nl = "Raad voor je schakelt"
+text = """
+The selector **-S11** asks pump 1 to run. Which run relays pull in when only this selector is on?
+"""
+text_nl = """
+De keuzeschakelaar **-S11** vraagt pomp 1 te draaien. Welke looprelais trekken aan als alleen deze keuzeschakelaar aan staat?
+"""
+how = ["Pick the answer you expect."]
+how_nl = ["Kies het antwoord dat je verwacht."]
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "Only -K11, of pump 1",
+  "Both -K11 and -K21",
+  "Neither: the pressure decides",
+]
+options_nl = [
+  "Alleen -K11, van pomp 1",
+  "Zowel -K11 als -K21",
+  "Geen: de druk beslist",
+]
+answer = 0
+why = "Each pump has its own selector and run relay, so -S11 only reaches -K11."
+why_nl = "Elke pomp heeft een eigen keuzeschakelaar en looprelais, dus -S11 bereikt alleen -K11."
+
+[[step]]
+id = "see-running"
+title = "Ask pump 1 to run"
+title_nl = "Vraag pomp 1 om te draaien"
+text = """
+Turn on **-S11**. **-K11** pulls in and its lamp **-H1** lights; **-K21** of pump 2 stays off.
+"""
+text_nl = """
+Zet **-S11** aan. **-K11** trekt aan en lamp **-H1** gaat branden; **-K21** van pomp 2 blijft uit.
+"""
+how = ["Click the round badge of the selector **-S11**; it stays on until you click it again."]
+how_nl = ["Klik op de ronde knop van de keuzeschakelaar **-S11**; hij blijft aan tot je weer klikt."]
+expect = { all = [ { coil_on = "-K11" }, { not = { coil_on = "-K21" } } ] }
+solve = [ { live_pole = { device = "-S11" } } ]
+hints = ["The selector is the symbol in the second column, above the -K1 contact."]
+hints_nl = ["De keuzeschakelaar is het symbool in de tweede kolom, boven het -K1-contact."]
+
+[[step]]
+id = "low-level"
+title = "The water runs low"
+title_nl = "Het water zakt"
+text = """
+Page 3 holds the float switch. Make the level drop: operate **-B2**, then look at this page again. The run relay lets go even though the selector is still on.
+"""
+text_nl = """
+Op pagina 3 staat de vlotterschakelaar. Laat het niveau zakken: bedien **-B2** en kijk dan weer op deze pagina. Het looprelais laat los, hoewel de keuzeschakelaar nog aan staat.
+"""
+how = [
+  "Open page 3 with the Pages list at the top.",
+  "Click the round badge of the float switch **-B2**.",
+]
+how_nl = [
+  "Open pagina 3 met de lijst Pages bovenaan.",
+  "Klik op de ronde knop van de vlotterschakelaar **-B2**.",
+]
+expect = { not = { coil_on = "-K11" } }
+solve = [ { page = "3" }, { live_pole = { device = "-B2" } } ]
+hints = ["-B2 is the float symbol at the top of page 3."]
+hints_nl = ["-B2 is het vlottersymbool boven op pagina 3."]
+
+[[step]]
+id = "wire-break"
+title = "What a broken wire would do"
+title_nl = "Wat een gebroken draad zou doen"
+text = """
+The float switch is a break contact: closed while there is water. A wire to it breaks: what happens to the running pumps?
+"""
+text_nl = """
+De vlotterschakelaar is een verbreekcontact: dicht zolang er water is. Een draad ernaartoe breekt: wat gebeurt er met de draaiende pompen?
+"""
+how = ["Pick the answer you expect."]
+how_nl = ["Kies het antwoord dat je verwacht."]
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+[step.predict]
+options = [
+  "They stop, as they do at low water",
+  "They keep running until someone notices",
+  "Only the pump with the lower selector stops",
+]
+options_nl = [
+  "Ze stoppen, net als bij laag water",
+  "Ze draaien door tot iemand het merkt",
+  "Alleen de pomp met de lagere kiezer stopt",
+]
+answer = 0
+why = "A break contact that feeds the run relays opens the same way whether the float drops or the wire is cut."
+why_nl = "Een verbreekcontact dat de looprelais voedt, opent zich op dezelfde manier als de vlotter zakt of de draad breekt."
+
+[[step]]
+id = "level-back"
+title = "The water returns"
+title_nl = "Het water komt terug"
+text = """
+Raise the level again by releasing **-B2**. The selector is still on, so pump 1 is asked to run again by itself. On a real station, decide whether that automatic restart is what you want.
+"""
+text_nl = """
+Laat het niveau weer stijgen door **-B2** los te laten. De keuzeschakelaar staat nog aan, dus pomp 1 wordt vanzelf weer gevraagd te draaien. Beslis op een echt station of je die automatische herstart wilt.
+"""
+how = ["Click the round badge of **-B2** again."]
+how_nl = ["Klik nog eens op de ronde knop van **-B2**."]
+expect = { coil_on = "-K11" }
+solve = [ { live_pole = { device = "-B2" } } ]
+hints = ["-B2 is on page 3."]
+hints_nl = ["-B2 staat op pagina 3."]
+
+[[step]]
+id = "estop"
+title = "Press the emergency stop"
+title_nl = "Druk op de noodstop"
+text = """
+The emergency stop **-S0** opens the line contactors **-K1** and **-K2**, and with their contacts gone the run relays cannot stay in. Press it on this page.
+"""
+text_nl = """
+De noodstop **-S0** opent de lijnmagneetschakelaars **-K1** en **-K2**, en zonder hun contacten kunnen de looprelais niet blijven. Druk hem op deze pagina in.
+"""
+how = [
+  "Go back to page 4.",
+  "Click the round badge of the emergency stop **-S0**.",
+]
+how_nl = [
+  "Ga terug naar pagina 4.",
+  "Klik op de ronde knop van de noodstop **-S0**.",
+]
+expect = { all = [ { not = { coil_on = "-K1" } }, { not = { coil_on = "-K11" } } ] }
+solve = [ { page = "4" }, { live_pole = { device = "-S0" } } ]
+hints = ["-S0 is at the top left of page 4."]
+hints_nl = ["-S0 staat linksboven op pagina 4."]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You know why a float switch that protects a pump is a break contact, and you have seen the run relay and the line contactor let go. The example states that its ratings are planning values, not a verified design.
+"""
+text_nl = """
+Je weet waarom een vlotterschakelaar die een pomp beschermt een verbreekcontact is, en je hebt het looprelais en de lijnmagneetschakelaar zien loslaten. Het voorbeeld zegt dat de waarden planningswaarden zijn, geen gecontroleerd ontwerp.
+"""
+pause = true

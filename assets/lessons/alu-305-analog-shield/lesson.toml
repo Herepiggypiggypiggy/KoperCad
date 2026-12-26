@@ -67,10 +67,12 @@ id = "findings"
 title = "Three kinds of finding on one cable"
 title_nl = "Drie soorten bevindingen op één kabel"
 text = """
-**EMC-14**: an analog wire leaves the cabinet without a shield. **EMC-02**: it runs parallel to power wires at 50 mm, where the planning distance is 200 mm. **EMC-01**: it shares a duct with them. The first is about the cable, the other two about where it runs. Close the window with Esc when you have seen them.
+**EMC-14**: an analog wire leaves the cabinet without a shield. **EMC-02**: it runs parallel to power wires at 50 mm, where the planning distance is 200 mm. **EMC-01**: it shares a duct with them. The first is about the cable, the others about its route. Close the window with Esc after reading.
+The list cannot be filtered: EMC-14 is a third down, EMC-02 near the end (wires 67, 68, 70).
 """
 text_nl = """
-**EMC-14**: een analoge draad verlaat de kast zonder scherm. **EMC-02**: hij loopt parallel aan vermogensdraden op 50 mm, waar de planningsafstand 200 mm is. **EMC-01**: hij deelt een kanaal met ze. De eerste gaat over de kabel, de andere twee over waar hij loopt. Sluit het venster met Esc als je ze gezien hebt.
+**EMC-14**: een analoge draad verlaat de kast zonder scherm. **EMC-02**: hij loopt parallel aan vermogensdraden op 50 mm, waar de planningsafstand 200 mm is. **EMC-01**: hij deelt een kanaal met ze. De eerste gaat over de kabel, de andere over zijn route. Sluit het venster met Esc na het lezen.
+De lijst is niet te filteren: EMC-14 op een derde, EMC-02 bijna onderaan (draden 67, 68, 70).
 """
 point = { ui = "cmd.check.emc" }
 
@@ -215,9 +217,11 @@ title = "Run the check again"
 title_nl = "Draai de controle opnieuw"
 text = """
 Open the EMC check once more. The finding **EMC-14** for the analog wire is gone: the cable has a shield now. The findings **EMC-02** and **EMC-01** are still there.
+Scroll to about a third of the list: no EMC-14 line is there now.
 """
 text_nl = """
 Open de EMC-controle nog eens. De bevinding **EMC-14** voor de analoge draad is weg: de kabel heeft nu een scherm. De bevindingen **EMC-02** en **EMC-01** staan er nog.
+Scroll tot ongeveer een derde van de lijst: daar staat geen EMC-14-regel meer.
 """
 how = [
   "Press {key:view.command_palette}, type emc check and press Enter.",

@@ -1,0 +1,119 @@
+@title Lesson walk by real input: Four motors in one cabinet: the motor control centre live (mcc-feeders)
+@area Learn
+# Hand-finished from `kopercad-cli lesson qa mcc-feeders`: the emergency stop stays where it is put, so it is clicked, not held.
+key ctrl+k
+wait 4
+text "Four motors in one cabinet: the motor control centre live"
+wait 6
+key Enter
+wait 40
+note step 1 live-on
+expect "Switch the live view on"
+shot 01-live-on-card
+key shift+l
+wait 6
+wait 12
+shot 01-live-on-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 guess-hold
+expect "Guess: let go of start"
+shot 02-guess-hold-card
+click_text "It stays in through its own contact" Button
+wait 8
+wait 12
+shot 02-guess-hold-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 start-pump
+expect "Start the feed pump"
+shot 03-start-pump-card
+hold_device -S12
+wait 12
+wait 12
+shot 03-start-pump-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 start-fan
+expect "Start the cooling fan"
+shot 04-start-fan-card
+hold_device -S22
+wait 12
+wait 12
+shot 04-start-fan-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 stop-pump
+expect "Stop one, keep the other"
+shot 05-stop-pump-card
+hold_device -S11
+wait 12
+wait 12
+shot 05-stop-pump-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 guess-star
+expect "Guess: the star-delta start"
+shot 06-guess-star-card
+click_text "Mains and star, delta later" Button
+wait 8
+wait 12
+shot 06-guess-star-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 start-comp
+expect "Start the screw compressor"
+shot 07-start-comp-card
+key ctrl+k
+wait 4
+text "5"
+wait 6
+key Enter
+wait 10
+hold_device -S42
+wait 12
+wait 12
+shot 07-start-comp-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 changeover
+expect "Wait for the change to delta"
+shot 08-changeover-card
+wait 12
+shot 08-changeover-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 estop
+expect "The emergency stop drops all"
+shot 09-estop-card
+key ctrl+k
+wait 4
+text "4"
+wait 6
+key Enter
+wait 10
+click_badge -S0
+wait 12
+wait 12
+shot 09-estop-after
+check_layout
+try click_text "Next"
+wait 12
+note step 10 done
+expect "What you can do now"
+shot 10-done-card
+wait 12
+shot 10-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

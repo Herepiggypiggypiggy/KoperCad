@@ -69,7 +69,7 @@ how = [
 how_nl = [
   "Kies wat de gezonde voeding ziet.",
 ]
-predict = { options = ["The healthy supply carries on alone", "The short drags the whole rail down", "Nothing, the supplies are identical"], options_nl = ["De gezonde voeding draait alleen door", "De kortsluiting trekt de hele rail omlaag", "Niets, de voedingen zijn identiek"], answer = 1, why = "A shorted output is a short on the shared rail. Joining outputs is not redundancy by itself. A decoupling module puts a diode or MOSFET in each path, so a failing supply is cut off and the other keeps the rail up.", why_nl = "Een kortgesloten uitgang is een kortsluiting op de gedeelde rail. Uitgangen koppelen is op zichzelf geen redundantie. Een ontkoppelmodule zet een diode of MOSFET in elk pad, zodat een falende voeding wordt losgekoppeld en de andere de rail houdt." }
+predict = { options = ["The healthy supply carries on alone", "The short drags the whole rail down", "Nothing, the supplies are identical"], options_nl = ["De gezonde voeding draait alleen door", "De kortsluiting trekt de rail omlaag", "Niets, de voedingen zijn identiek"], answer = 1, why = "A shorted output is a short on the shared rail. Joining outputs is not redundancy by itself. A decoupling module puts a diode or MOSFET in each path, so a failing supply is cut off and the other keeps the rail up.", why_nl = "Een kortgesloten uitgang is een kortsluiting op de gedeelde rail. Uitgangen koppelen is op zichzelf geen redundantie. Een ontkoppelmodule zet een diode of MOSFET in elk pad, zodat een falende voeding wordt losgekoppeld en de andere de rail houdt." }
 expect = { predicted = true }
 solve = [ { choose = 1 } ]
 

@@ -1,0 +1,113 @@
+@title Lesson walk by real input: Prove it dead before you touch it (measure-dead)
+@area Learn
+# Hand-finished from `kopercad-cli lesson qa measure-dead`: -F1 is opened with the Switch off button of the Live card, which the lesson asks for.
+key ctrl+k
+wait 4
+text "Prove it dead before you touch it"
+wait 6
+key Enter
+wait 40
+note step 1 why
+expect "Off is not the same as dead"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 live
+expect "Switch the live view on"
+shot 02-live-card
+key shift+l
+wait 6
+wait 12
+shot 02-live-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 predict
+expect "Predict: what a switch leaves live"
+shot 03-predict-card
+click_text "The supply side, ahead of the switch" Button
+wait 8
+wait 12
+shot 03-predict-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 off
+expect "Switch off"
+shot 04-off-card
+click_badge -F1
+wait 8
+click_text "Switch off" Button
+wait 8
+wait 12
+shot 04-off-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 test-tester
+expect "Test the tester first"
+shot 05-test-tester-card
+click_anchor live.measure
+wait 10
+click_anchor live.measure.voltage
+wait 8
+click_pin -F1:1
+wait 8
+click_pin -F1:3
+wait 8
+wait 12
+shot 05-test-tester-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 dead
+expect "Prove the far side dead"
+shot 06-dead-card
+click_anchor live.measure.voltage
+wait 8
+click_pin -F1:2
+wait 8
+click_pin -F1:4
+wait 8
+wait 12
+shot 06-dead-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 upstream
+expect "Measure the other side again"
+shot 07-upstream-card
+click_anchor live.measure.voltage
+wait 8
+click_pin -F1:3
+wait 8
+click_pin -F1:5
+wait 8
+wait 12
+shot 07-upstream-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 after
+expect "Predict: one zero reading"
+shot 08-after-card
+click_text "After a live check of the tester, twice" Button
+wait 8
+wait 12
+shot 08-after-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 done
+expect "Dead at the place of work"
+shot 09-done-card
+wait 12
+shot 09-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

@@ -33,10 +33,10 @@ id = "goal"
 title = "What this lesson plans"
 title_nl = "Wat deze les plant"
 text = """
-A PROFINET plant is a network of controller, switches and devices. You look at the small ring the example draws, then test the rules that grow with a plant: depth, load, names, length and shielding. The rules are guidelines, so each answer says where it comes from.
+A PROFINET plant is a network of controller, switches and devices. You look at the small ring drawn in the EMC example cabinet, then test the rules that grow with a plant: depth, load, names, length and shielding. The rules are guidelines, so each answer says where it comes from.
 """
 text_nl = """
-Een PROFINET-installatie is een netwerk van controller, switches en apparaten. Je kijkt naar de kleine ring die het voorbeeld tekent en toetst dan de regels die met een installatie meegroeien: diepte, belasting, namen, lengte en afscherming. De regels zijn richtlijnen, dus elk antwoord zegt waar het vandaan komt.
+Een PROFINET-installatie is een netwerk van controller, switches en apparaten. Je kijkt naar de kleine ring die in de EMC-voorbeeldkast is getekend en toetst dan de regels die met een installatie meegroeien: diepte, belasting, namen, lengte en afscherming. De regels zijn richtlijnen, dus elk antwoord zegt waar het vandaan komt.
 """
 
 [[step]]
@@ -164,10 +164,10 @@ id = "load"
 title = "How busy is the busiest link?"
 title_nl = "Hoe druk is de drukste verbinding?"
 text = """
-The cyclic traffic on the busiest link is planned at 35 % of the link speed. Is that fine?
+The cyclic traffic on the busiest link is planned at 35 % of the link speed. This exercise plans for no more than 20 % on a link, a rule of this lesson and not of a standard. Is that fine?
 """
 text_nl = """
-Het cyclische verkeer op de drukste verbinding is gepland op 35 % van de linksnelheid. Is dat prima?
+Het cyclische verkeer op de drukste verbinding is gepland op 35 % van de linksnelheid. Deze oefening plant hoogstens 20 % per link, een regel van deze les en niet van een norm. Is dat prima?
 """
 how = [
   "Pick the answer you think is right. The card says why afterwards.",
@@ -182,7 +182,7 @@ solve = [ { choose = 1 } ]
 options = ["Yes: any value under 100 % works, the rest is spare capacity for later use", "A planning warning: check it and put fewer devices on the link", "No: only a link without any cyclic traffic is allowed"]
 options_nl = ["Ja: elke waarde onder 100 % werkt, de rest is reserve voor later gebruik", "Een planningswaarschuwing: controleer en zet minder apparaten op de lijn", "Nee: alleen een verbinding zonder cyclisch verkeer is toegestaan"]
 answer = 1
-why = "Cyclic traffic should leave plenty of room on the busiest link; a share this high is a reason to look at the plan and to reduce the load, for example with a topology where fewer devices share a link. Mixing link speeds, such as 10 Mbit/s next to 100 Mbit/s, can congest a switch. The guideline gives its own bands; KoperCAD holds no copy, so none is quoted here."
+why = "Cyclic traffic should leave plenty of room on the busiest link; 35 % is well over the 20 % this lesson plans for, so it is a reason to look at the plan and to reduce the load, for example with a topology where fewer devices share a link. Mixing link speeds, such as 10 Mbit/s next to 100 Mbit/s, can congest a switch. The guideline gives its own bands; KoperCAD holds no copy, so none is quoted here."
 why_nl = "Cyclisch verkeer moet veel ruimte laten op de drukste verbinding; een aandeel zo hoog is een reden om het plan te bekijken en de belasting te verlagen, bijvoorbeeld met een topologie waarbij minder apparaten een verbinding delen. Verschillende linksnelheden, zoals 10 Mbit/s naast 100 Mbit/s, kunnen een switch laten vollopen. De richtlijn geeft zijn eigen banden; KoperCAD heeft geen exemplaar, dus er staat hier geen band."
 
 [[step]]
@@ -260,8 +260,8 @@ solve = [ { choose = 0 } ]
 options = ["At the entry with a clamp, and at each device", "Only at the field end, so that no current flows in it", "Nowhere: Ethernet needs no shield"]
 options_nl = ["Bij de ingang met een klem, en bij elk apparaat", "Alleen aan de veldkant, zodat er geen stroom in loopt", "Nergens: Ethernet heeft geen scherm nodig"]
 answer = 0
-why = "For data with high frequencies the shield is bonded at both ends, and at the cabinet entry with a clamp that touches the shield all round, not a wire pigtail. This differs from the one-end rule for slow analog signals, which the next lesson treats. The bonding conductor must exist, or the shield becomes a current path. This is installation practice from the PROFINET guidelines, which KoperCAD does not hold: check it there."
-why_nl = "Voor data met hoge frequenties wordt het scherm aan beide kanten verbonden, en bij de kastingang met een klem die het scherm rondom raakt, niet met een draadstaartje. Dit verschilt van de regel met één kant voor langzame analoge signalen, die de volgende les behandelt. De aardverbinding moet bestaan, anders wordt het scherm een stroompad. Dit is installatiepraktijk uit de PROFINET-richtlijnen, die KoperCAD niet heeft: controleer het daar."
+why = "For data with high frequencies the shield is bonded at both ends, and at the cabinet entry with a clamp that touches the shield all round, not a wire pigtail. This differs from the one-end rule for slow analog signals, which the shield lesson earlier in this path treats. The bonding conductor must exist, or the shield becomes a current path. This is installation practice from the PROFINET guidelines, which KoperCAD does not hold: check it there."
+why_nl = "Voor data met hoge frequenties wordt het scherm aan beide kanten verbonden, en bij de kastingang met een klem die het scherm rondom raakt, niet met een draadstaartje. Dit verschilt van de regel met één kant voor langzame analoge signalen, die de schermles eerder in dit pad behandelt. De aardverbinding moet bestaan, anders wordt het scherm een stroompad. Dit is installatiepraktijk uit de PROFINET-richtlijnen, die KoperCAD niet heeft: controleer het daar."
 
 [[step]]
 id = "gap-page"

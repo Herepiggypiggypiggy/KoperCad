@@ -259,8 +259,8 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can read the spare share of each card, say why a stop signal is wired as a break contact, use a spare channel with one command and see the list follow. Name signals after the device designation plus a role, with no hyphen in a program variable. Next: move a section to a remote station.
+You can read the spare share of each card, say why a stop signal is wired as a break contact, use a spare channel with one command and see the list follow. Name signals after the device designation plus a role, with no hyphen in a program variable. Next: the PROFINET network.
 """
 text_nl = """
-Je kunt het reserveaandeel van elke kaart lezen, zeggen waarom een stopsignaal als verbreekcontact is aangesloten, een reservekanaal met één opdracht gebruiken en de lijst zien meebewegen. Noem signalen naar de apparaatcode plus een rol, zonder koppelteken in een programmavariabele. Hierna: verplaats een deel naar een decentraal station.
+Je kunt het reserveaandeel van elke kaart lezen, zeggen waarom een stopsignaal als verbreekcontact is aangesloten, een reservekanaal met één opdracht gebruiken en de lijst zien meebewegen. Noem signalen naar de apparaatcode plus een rol, zonder koppelteken in een programmavariabele. Hierna: het PROFINET-netwerk.
 """

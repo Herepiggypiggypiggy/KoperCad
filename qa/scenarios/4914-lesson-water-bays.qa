@@ -1,0 +1,111 @@
+@title Lesson walk by real input: Two bays, two emergency stops (water-bays)
+@area Learn
+# Hand-finished from `kopercad-cli lesson qa water-bays`: the emergency stop stays where it is put, so it is clicked, not held.
+key ctrl+k
+wait 4
+text "Two bays, two emergency stops"
+wait 6
+key Enter
+wait 40
+note step 1 live-on
+expect "Switch the live view on"
+shot 01-live-on-card
+key shift+l
+wait 6
+wait 12
+shot 01-live-on-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 start-bay1
+expect "Start a pump in bay 1"
+shot 02-start-bay1-card
+hold_device -S112
+wait 12
+wait 12
+shot 02-start-bay1-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 start-bay2
+expect "Start a pump in bay 2"
+shot 03-start-bay2-card
+key ctrl+k
+wait 4
+text "5"
+wait 6
+key Enter
+wait 10
+hold_device -S142
+wait 12
+wait 12
+shot 03-start-bay2-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 guess-stop
+expect "Guess: stop bay 1"
+shot 04-guess-stop-card
+click_text "Only the pump of bay 1 stops" Button
+wait 8
+wait 12
+shot 04-guess-stop-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 stop-bay1
+expect "Press the stop of bay 1"
+shot 05-stop-bay1-card
+key ctrl+k
+wait 4
+text "4"
+wait 6
+key Enter
+wait 10
+click_badge -S01
+wait 12
+wait 12
+shot 05-stop-bay1-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 guess-restart
+expect "Guess: release the stop"
+shot 06-guess-restart-card
+click_text "No, someone has to press start" Button
+wait 8
+wait 12
+shot 06-guess-restart-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 release
+expect "Release the stop"
+shot 07-release-card
+click_badge -S01
+wait 12
+wait 12
+shot 07-release-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 restart
+expect "Start it again"
+shot 08-restart-card
+hold_device -S112
+wait 12
+wait 12
+shot 08-restart-after
+check_layout
+try click_text "Next"
+wait 12
+note step 9 done
+expect "What you can do now"
+shot 09-done-card
+wait 12
+shot 09-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout
