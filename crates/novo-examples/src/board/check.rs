@@ -128,7 +128,7 @@ pub fn report(cfg: &BoardConfig, diversity: Option<f64>) -> String {
         cfg.groups, cfg.unprotected
     ));
     if cfg.groups > 0 {
-        out.push_str("Residual current devices rated below the main switch need overload and short-circuit protection ahead of them, from the main fuse or the breakers behind them. The device standard (IEC 61008/61009) is not held, so the program does not judge it: check the maker's data sheet for the back-up protection.\n");
+        out.push_str("Residual current devices rated below the main switch may need overload and short-circuit protection ahead of them, from the main fuse or the breakers behind them. Not judged: the device standard (IEC 61008/61009) is not held, so see the maker's data sheet for the back-up protection.\n");
     }
     if cfg.earthing == Earthing::Tt {
         out.push_str("TT supply: earth electrode RA must be at most 166 ohm with the RCD (NEN 1010 411.5, Dutch addition, verified rule). Measure RA on site; the board cannot know it.\n");

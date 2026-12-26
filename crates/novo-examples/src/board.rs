@@ -353,7 +353,7 @@ pub fn plan(rows: &[CircuitRow], input: &BoardInput) -> Result<Plan, BoardError>
     let main_switch_a = rules::standard_rating(input.main_a).unwrap_or(input.main_a);
     if let Some(g) = groups.iter().find(|g| g.in_a + 1e-9 < main_switch_a) {
         notes.push(format!(
-            "The residual current devices (up to {:.0} A) are rated below the main switch ({main_switch_a:.0} A). Their overload and short-circuit protection ahead of them is not judged here: the device standard (IEC 61008/61009) is not held. Check the maker's data sheet for the back-up protection the device needs.",
+            "The residual current devices (up to {:.0} A) are rated below the main switch ({main_switch_a:.0} A). They may need overload and short-circuit protection ahead of them. That is not judged here: the device standard (IEC 61008/61009) is not held, so see the maker's data sheet for the back-up protection.",
             groups.iter().map(|g| g.in_a).fold(g.in_a, f64::max)
         ));
     }
@@ -467,7 +467,13 @@ pub fn router_findings(spec: &crate::spec::Spec) -> Result<usize, BoardError> {
     crate::build::build_spec(&mut doc, spec).map_err(|e| BoardError(e.to_string()))?;
     Ok(novo_checks::check(doc.project())
         .iter()
-        .filter(|p| p.kind == novo_checks::ProblemKind::WireThroughDevice)
+        .filter(|p| {
+            matches!(
+                p.kind,
+                novo_checks::ProblemKind::WireThroughDevice
+                    | novo_checks::ProblemKind::OverfullDuct
+            )
+        })
         .count())
 }
 
