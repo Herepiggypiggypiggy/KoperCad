@@ -1,0 +1,26 @@
+@title The Add-ons window closes with Escape, also with its title over the top bar
+@area Start
+@sizes 1366x768 1920x1080
+key ctrl+k
+wait 6
+text add-ons
+wait 8
+key Return
+wait 15
+expect "Install from file..."
+shot 00-open
+key Escape
+wait 8
+expect_not "Install from file..."
+shot 01-after-escape
+key ctrl+k
+wait 6
+text add-ons
+wait 8
+key Return
+wait 15
+click_text "Close window" Button
+wait 8
+expect_not "Install from file..."
+shot 02-after-x
+check_layout

@@ -53,7 +53,7 @@ fn the_plc_cabinet_program_is_the_one_the_plc_lessons_read() {
     assert!(
         program.contains("IF reset AND estop_ok AND therm_ok AND air_ok THEN\n    fault := FALSE;")
     );
-    assert!(program.contains("run := (start OR run) AND stop_ok AND NOT fault;"));
+    assert!(program.contains("run := (started.Q OR run) AND stop_ok AND NOT fault;"));
     for out in [
         "conveyor",
         "mixer",
