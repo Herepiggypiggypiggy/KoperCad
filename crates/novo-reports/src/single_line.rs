@@ -771,9 +771,10 @@ fn draw_box(c: &mut Canvas, sl: &SingleLine, node: &Node, cx: f64, y: f64, conti
             Some(k) => format!("Ik max {} kA", fmt(k)),
             None => "Ik max n/a".to_owned(),
         };
+        // Below the name, which takes two lines for a long project.
         c.text(
             x + pad,
-            y + 0.6 + 2.0 * line_h,
+            y + 0.6 + below * line_h,
             tw,
             line_h,
             &ik,
@@ -783,7 +784,7 @@ fn draw_box(c: &mut Canvas, sl: &SingleLine, node: &Node, cx: f64, y: f64, conti
         );
         c.text(
             x + pad,
-            y + 0.6 + 3.0 * line_h,
+            y + 0.6 + (below + 1.0) * line_h,
             tw,
             line_h,
             &current_line(node),

@@ -1,0 +1,13 @@
+@title Single-line diagram: a long project name wraps in the supply box above the fault current
+@area Reports
+@sizes 1366x768 1920x1080
+# The second line of the supply name was printed over "Ik max".
+open qa/fixtures/distribution-board-long-name.novo
+wait 30
+click_text Reports
+wait 30
+click_text "Single-line diagram"
+wait 40
+expect "Single-line diagram"
+shot supply-box
+check_layout
