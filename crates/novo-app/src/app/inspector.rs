@@ -249,6 +249,8 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "selectivity_pairs"
         | "backup_pairs"
         | "trip_unit"
+        | "ac3_current_a"
+        | "flc_a"
             if signal =>
         {
             false
@@ -2539,6 +2541,7 @@ mod tests {
         assert!(input_applies("rated_current_a", "S", false));
         assert!(input_applies("rated_current_a", "H", false));
         assert!(input_applies("power_w", "H", false));
+        assert!(!input_applies("ac3_current_a", "H", false) && !input_applies("flc_a", "H", false));
         for code in ["K", "KM", "QF", "M"] {
             assert!(input_applies("rated_current_a", code, false));
             assert!(input_applies("ac3_current_a", code, false));
