@@ -232,14 +232,6 @@ fn rest_of(symbol: &SymbolInstance) -> Option<(Rest, Delay)> {
     Some((rest, delay))
 }
 
-/// Whether the library symbol behind `symbol` has no behaviour of its own: a plain box.
-fn switches_nothing(symbol: &SymbolInstance) -> bool {
-    use novo_symbols::{Library, Pack};
-    Pack::of(&symbol.symbol.0)
-        .and_then(|pack| Library::shared(pack).get(&symbol.symbol.0))
-        .is_some_and(|def| def.behavior.kind == "none" && def.function.starts_with("module."))
-}
-
 /// Whether a symbol is a protective or isolating device (fuse, breaker,
 /// disconnector, switch disconnector) that conducts in a plant that is
 /// switched on.
@@ -282,15 +274,6 @@ fn feed_group(symbol: &SymbolInstance, group: &[u16]) -> bool {
 pub fn rest_state(project: &Project) -> PoleState {
     let mut poles = PoleState::all_open();
     for symbol in project.symbols() {
-        // A row of three or more pins on a plain box is one feed with several outlets (a
-        // distribution block): no contact switches it. Contacts are declared as pairs.
-        if switches_nothing(symbol) {
-            for (group, pins) in symbol.pass_through.iter().enumerate() {
-                if pins.len() > 2 {
-                    poles.set(symbol.id, group, true);
-                }
-            }
-        }
         if conducts_when_on(symbol) {
             if !designed_off(project, symbol) {
                 poles.set_all(project, symbol.id, true);

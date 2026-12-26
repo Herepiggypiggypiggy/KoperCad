@@ -108,8 +108,6 @@ fn the_generated_kit_examples_build_and_are_on_the_scorecard() {
     }
 }
 
-/// Two phases that only reach the hoist page through the poles of the main contactor (L1.1 and
-/// L3.1) are refused by the wire tool before the wire is drawn, like two defined feeds.
 #[test]
 fn the_default_crane_has_its_cabinet_on_the_plate_and_stands_still_at_rest() {
     let kit = root().join("addons/crane-kit/pack/data/examples/default-crane");
@@ -179,6 +177,8 @@ fn the_default_crane_has_its_cabinet_on_the_plate_and_stands_still_at_rest() {
     assert!(turns, "no pair of hoist contactors turns the hoist motor");
 }
 
+/// Two phases that only reach the hoist page through the poles of the main contactor (L1.1 and
+/// L3.1) are refused by the wire tool before the wire is drawn, like two defined feeds.
 #[test]
 fn the_wire_tool_refuses_joining_two_carried_phases_on_the_hoist_page() {
     use novo_core::{Endpoint, Point};
