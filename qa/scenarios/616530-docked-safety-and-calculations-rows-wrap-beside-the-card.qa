@@ -25,3 +25,26 @@ key Enter
 wait 20
 shot 2-calculations
 expect "Energy"
+check_layout
+click_text "Motor starters"
+wait 8
+check_layout
+click_text "Panel SCCR"
+wait 8
+check_layout
+click_text "Busbar impedance"
+wait 8
+check_layout
+click_text "Mechanical"
+wait 8
+check_layout
+click_text "Busbar heat"
+wait 8
+check_layout
+click_text "Assembly heat"
+wait 8
+check_layout
+click_text "Energy"
+wait 8
+check_layout
+shot 3-last-tab

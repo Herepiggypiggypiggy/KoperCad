@@ -1886,13 +1886,17 @@ pub(super) fn show_docked<R>(
                             // the content gets the pane's width, and only a widget
                             // of a fixed, larger width still scrolls sideways.
                             let wrap_at = (body.width() - 12.0).max(120.0);
-                            let out = egui::ScrollArea::both().auto_shrink([false, false]).show(
-                                ui,
-                                |ui| {
+                            // The bars stay visible while the content overflows: a pane whose controls
+                            // sit below its edge shows that it scrolls (a hover-only bar hid it).
+                            let out = egui::ScrollArea::both()
+                                .auto_shrink([false, false])
+                                .scroll_bar_visibility(
+                                    egui::scroll_area::ScrollBarVisibility::AlwaysVisible,
+                                )
+                                .show(ui, |ui| {
                                     ui.set_max_width(wrap_at);
                                     add(ui)
-                                },
-                            );
+                                });
                             used = Some(out.content_size);
                             Some(out.inner)
                         } else {
