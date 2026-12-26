@@ -303,7 +303,7 @@ pub(in crate::app) fn paint_device(painter: &egui::Painter, at: egui::Rect, stat
 /// a device so small that its breaker lever or button would cover the word.
 fn chip_rect(at: egui::Rect, chip: egui::Vec2) -> egui::Rect {
     let bottom = egui::Rect::from_min_size(at.right_bottom() - chip - egui::vec2(1.0, 1.0), chip);
-    if super::plate::control_rect(at).is_some_and(|c| c.intersects(bottom)) {
+    if super::plate::control_rect(at).is_some_and(|c| c.shrink(1.0).intersects(bottom)) {
         let corner = egui::pos2(at.right() - chip.x - 1.0, at.top() + 1.0);
         egui::Rect::from_min_size(corner, chip)
     } else {
