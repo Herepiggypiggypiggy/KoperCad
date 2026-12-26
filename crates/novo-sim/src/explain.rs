@@ -222,7 +222,8 @@ impl Explanation {
                     *output,
                 )];
                 for step in route.breaks() {
-                    let text = open_text(step.why, &name(step.pole.symbol), name);
+                    let at = step.pole.symbol;
+                    let text = open_text(step.why, &name(at), closed_at_rest(project, at), name);
                     out.push(Line::about(text, step.pole.symbol));
                 }
                 out
@@ -240,7 +241,8 @@ impl Explanation {
                     if breaks.len() == 1 { "s" } else { "" },
                 ))];
                 for step in breaks {
-                    let text = open_text(step.why, &name(step.pole.symbol), name);
+                    let at = step.pole.symbol;
+                    let text = open_text(step.why, &name(at), closed_at_rest(project, at), name);
                     out.push(Line::about(text, step.pole.symbol));
                 }
                 out
@@ -249,8 +251,20 @@ impl Explanation {
     }
 }
 
+/// Whether the symbol's contact is closed while nobody touches it (`pushbutton_nc`).
+fn closed_at_rest(project: &Project, symbol: SymbolId) -> bool {
+    project
+        .symbol(symbol)
+        .is_some_and(|s| s.symbol.0.ends_with("_nc"))
+}
+
 /// A sentence for an open pole `n` and its cause.
-fn open_text(why: Option<OpenWhy>, n: &str, name: &dyn Fn(SymbolId) -> String) -> String {
+fn open_text(
+    why: Option<OpenWhy>,
+    n: &str,
+    closed_at_rest: bool,
+    name: &dyn Fn(SymbolId) -> String,
+) -> String {
     match why {
         Some(OpenWhy::Coil {
             coil, on: false, ..
@@ -270,6 +284,9 @@ fn open_text(why: Option<OpenWhy>, n: &str, name: &dyn Fn(SymbolId) -> String) -
         }) => format!(
             "{n} is open because its coil {} is on (it opens when pulled in).",
             name(coil)
+        ),
+        Some(OpenWhy::Hand(HandKind::Pushbutton)) if closed_at_rest => format!(
+            "{n} is a push button that is closed unless pressed, yet it is open. Let it go; if it stays open, its contact is faulty."
         ),
         Some(OpenWhy::Hand(HandKind::Pushbutton)) => {
             format!("{n} is a push button and is not pressed. Hold it.")
@@ -699,7 +716,12 @@ pub fn answer_symbol(
             lines.push(Line::plain(format!("{n} is closed.")));
         } else {
             lines.push(Line::about(
-                open_text(Some(open_why(project, settled, symbol)), &n, name),
+                open_text(
+                    Some(open_why(project, settled, symbol)),
+                    &n,
+                    closed_at_rest(project, symbol),
+                    name,
+                ),
                 symbol,
             ));
         }

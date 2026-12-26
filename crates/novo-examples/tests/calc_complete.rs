@@ -13,11 +13,6 @@ fn every_shipped_example_has_a_complete_calculations_sheet() {
         if only.as_deref().is_some_and(|o| o != spec.id) {
             continue;
         }
-        // The EMC example keeps its device ratings (the field model reads them; ALU-311 quotes
-        // the numbers), so its sheet still lists them.
-        if spec.id == "emc" {
-            continue;
-        }
         let mut doc = novo_core::Document::default();
         (spec.build)(&mut doc).unwrap_or_else(|e| panic!("{}: {e}", spec.id));
         // The building kit boards are not completed: see `calc_inputs::BOARD_KIT`.
