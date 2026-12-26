@@ -29,8 +29,12 @@ scroll 1100 500 -300
 wait 10
 click_text "Tank panel"
 wait 10
-scroll 1100 500 -300
+scroll 1100 500 450
+wait 10
+click_text "Tank panel"
 wait 20
+scroll 1100 500 -250
+wait 10
 expect "Valve (off)"
 expect "Limit"
 expect "Start"
