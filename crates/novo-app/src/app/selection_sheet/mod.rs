@@ -308,13 +308,7 @@ impl NovoApp {
             if let Some(kinds) = &kinds {
                 ui.weak(kinds);
             }
-            add = Some(sheet_ui(
-                ui,
-                &sheet,
-                &mut state,
-                &candidates,
-                &mut actions,
-            ));
+            add = Some(sheet_ui(ui, &sheet, &mut state, &candidates, &mut actions));
         });
         if let Some(rect) = add {
             self.anchor("inspector.add_property", rect, "Add");
