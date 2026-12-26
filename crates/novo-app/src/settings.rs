@@ -143,6 +143,9 @@ pub struct Settings {
     /// macro browser lists it beside the person's own macros and offers
     /// newer revisions of macros a project was built from.
     pub company_macros: Option<PathBuf>,
+    /// The name commissioning decisions are recorded under, as the person typed
+    /// it. Empty until they do: the login name is never filled in for them.
+    pub commissioning_name: String,
     /// The start of the name a new page group gets (`G` makes `=G1`) in a
     /// project with no group to continue. Empty: the default.
     pub group_prefix: String,
