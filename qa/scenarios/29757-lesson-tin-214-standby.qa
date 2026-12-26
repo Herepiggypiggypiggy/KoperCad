@@ -21,18 +21,10 @@ note step 2 standby-g1
 expect "12 W for the supply"
 shot 02-standby-g1-card
 note typed by real input (hand-patched walk)
-wait 15
-click 1022 787
-wait 6
 click 1022 787
 wait 10
-scroll 1760 700 -150
-wait 8
-ensure_visible "Standby power (machine stopped)" "Calculation inputs"
-wait 10
-scroll 1760 700 -300
-wait 8
-click 1840 774
+# The step points at its Inspector row, which the app scrolls into view.
+click_anchor inspector.standby_w
 wait 4
 text 12
 key Enter
@@ -45,13 +37,8 @@ shot 03-standby-u1-card
 note typed by real input (hand-patched walk)
 click 430 487
 wait 10
-scroll 1760 700 -150
-wait 8
-ensure_visible "Standby power (machine stopped)" "Calculation inputs"
-wait 10
-scroll 1760 700 -300
-wait 8
-click 1840 863
+# The step points at its Inspector row, which the app scrolls into view.
+click_anchor inspector.standby_w
 wait 4
 text 20
 key Enter
@@ -64,13 +51,8 @@ shot 04-standby-u2-card
 note typed by real input (hand-patched walk)
 click 910 535
 wait 10
-scroll 1760 700 -150
-wait 8
-ensure_visible "Standby power (machine stopped)" "Calculation inputs"
-wait 10
-scroll 1760 700 -300
-wait 8
-click 1840 863
+# The step points at its Inspector row, which the app scrolls into view.
+click_anchor inspector.standby_w
 wait 4
 text 20
 key Enter
@@ -83,22 +65,27 @@ shot 05-profile-m1-card
 note typed by real input (hand-patched walk)
 click 293 965
 wait 10
-scroll 1760 700 -150
-wait 8
-ensure_visible "Load profile" "Calculation inputs"
-wait 10
-scroll 1760 700 100
-wait 8
-click 1733 899
+# The step points at its Inspector row, which the app scrolls into view.
+click_anchor inspector.load_profile
 wait 4
 text 4000@100
 key Enter
 wait 12
 shot 05-profile-m1-after
 check_layout
-note step 6 open-calc
-expect "Open the Calculations window"
-shot 06-open-calc-card
+note step 6 predict
+expect "Predict the standby energy"
+shot 06-predict-card
+click_text "About 248 kWh"
+wait 8
+wait 12
+shot 06-predict-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 open-calc
+expect "Open the Calculations pane"
+shot 07-open-calc-card
 key ctrl+k
 wait 4
 text "Calculations"
@@ -106,26 +93,16 @@ wait 6
 key Enter
 wait 6
 wait 12
-shot 06-open-calc-after
+shot 07-open-calc-after
 check_layout
-note step 7 energy-tab
+note step 8 energy-tab
 expect "Open the Energy tab"
-shot 07-energy-tab-card
+shot 08-energy-tab-card
 click_anchor calc.tab.energy
 wait 10
 wait 12
-shot 07-energy-tab-after
+shot 08-energy-tab-after
 check_layout
-note step 8 predict
-expect "Predict the standby energy"
-shot 08-predict-card
-click_text "About 248 kWh"
-wait 8
-wait 12
-shot 08-predict-after
-check_layout
-try click_text "Next"
-wait 12
 note step 9 read-standby
 expect "Read the Standby block"
 shot 09-read-standby-card

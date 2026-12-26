@@ -41,6 +41,7 @@ how_nl = [
   "Klap in de Inspector Calculation inputs uit als het ingeklapt is en typ dan 4000@100 in de rij Load profile van de Inspector en druk op Enter.",
 ]
 point = { at = { device = "-M1" } }
+note = [ { ui = "inspector.load_profile", text = "Type it here", text_nl = "Typ het hier" } ]
 expect = { field = { device = "-M1", name = "load_profile", equals = "4000@100" } }
 solve = [ { select = "-M1" }, { set_property = { device = "-M1", name = "load_profile", value = "4000@100" } } ]
 
@@ -57,6 +58,7 @@ how_nl = [
   "Klik op de motor -M2 en typ dan 4000@100 in de rij Load profile en druk op Enter.",
 ]
 point = { at = { device = "-M2" } }
+note = [ { ui = "inspector.load_profile", text = "Type it here", text_nl = "Typ het hier" } ]
 expect = { field = { device = "-M2", name = "load_profile", equals = "4000@100" } }
 solve = [ { select = "-M2" }, { set_property = { device = "-M2", name = "load_profile", value = "4000@100" } } ]
 
@@ -73,6 +75,7 @@ how_nl = [
   "Typ met -M2 geselecteerd 91 in de rij Efficiency at the plate load van de Inspector en druk op Enter.",
 ]
 point = { at = { device = "-M2" } }
+note = [ { ui = "inspector.efficiency_pct", text = "Type it here", text_nl = "Typ het hier" } ]
 expect = { field = { device = "-M2", name = "efficiency_pct", equals = "91" } }
 solve = [ { select = "-M2" }, { set_property = { device = "-M2", name = "efficiency_pct", value = "91" } } ]
 
@@ -192,6 +195,7 @@ how_nl = [
   "Typ met -M2 geselecteerd 2000@100, 2000@50 in de rij Load profile en druk op Enter.",
 ]
 point = { at = { device = "-M2" } }
+note = [ { ui = "inspector.load_profile", text = "Type it here", text_nl = "Typ het hier" } ]
 expect = { field = { device = "-M2", name = "load_profile", equals = "2000@100, 2000@50" } }
 solve = [ { select = "-M2" }, { set_property = { device = "-M2", name = "load_profile", value = "2000@100, 2000@50" } } ]
 

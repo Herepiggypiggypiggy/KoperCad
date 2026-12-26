@@ -2361,10 +2361,15 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
                             .hint_text(input_hint(hint))
                             .desired_width(f32::INFINITY),
                     );
+                    // Named so that a walk finds the row wherever the pane has scrolled it.
                     let anchor = match *key {
                         "rated_current_a" => Some("inspector.rated_current"),
                         "zone" => Some("inspector.zone"),
                         "ex_marking" => Some("inspector.ex_marking"),
+                        "efficiency_pct" => Some("inspector.efficiency_pct"),
+                        "power_factor" => Some("inspector.power_factor"),
+                        "load_profile" => Some("inspector.load_profile"),
+                        "standby_w" => Some("inspector.standby_w"),
                         "start_method" => Some("inspector.start_method"),
                         _ => None,
                     };

@@ -22,13 +22,8 @@ shot 02-profile-card
 note typed by real input (hand-patched walk)
 click 465 762
 wait 10
-scroll 1760 700 -150
-wait 8
-click_text "Calculation inputs"
-wait 10
-scroll 1760 700 -300
-wait 8
-click 1733 814
+# The step points at its Inspector row, which the app scrolls into view.
+click_anchor inspector.load_profile
 wait 4
 text 1000@100, 2000@70, 1000@50
 key Enter
@@ -37,9 +32,19 @@ shot 02-profile-after
 check_layout
 try click_text "Next"
 wait 12
-note step 3 open-calc
-expect "Open the Calculations window"
-shot 03-open-calc-card
+note step 3 predict
+expect "Predict the saving"
+shot 03-predict-card
+click_text "About 32 %"
+wait 8
+wait 12
+shot 03-predict-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 open-calc
+expect "Open the Calculations pane"
+shot 04-open-calc-card
 key ctrl+k
 wait 4
 text "Calculations"
@@ -47,27 +52,17 @@ wait 6
 key Enter
 wait 6
 wait 12
-shot 03-open-calc-after
+shot 04-open-calc-after
 check_layout
 try click_text "Next"
 wait 12
-note step 4 energy-tab
+note step 5 energy-tab
 expect "Open the Energy tab"
-shot 04-energy-tab-card
+shot 05-energy-tab-card
 click_anchor calc.tab.energy
 wait 10
 wait 12
-shot 04-energy-tab-after
-check_layout
-try click_text "Next"
-wait 12
-note step 5 predict
-expect "Predict the saving"
-shot 05-predict-card
-click_text "About 32 %"
-wait 8
-wait 12
-shot 05-predict-after
+shot 05-energy-tab-after
 check_layout
 try click_text "Next"
 wait 12
