@@ -131,6 +131,7 @@ Every scenario starts a fresh app with an empty profile at the run's window size
 | `expect_file "path" [bytes]` | a file exists with at least that many bytes; `~/` is the app home, one `*` allowed |
 | `keep_file "path"` | copy the file an export wrote (same path rules as `expect_file`, every `*` match) into `files/` beside the report and list it under "Files kept" in `report.md` and `files` in `results.json`, so auditors can open the real PDF, DXF or CSV |
 | `@env NAME=VALUE` (header) | start the app with this environment variable; Ask Claude scenarios use `KOPERCAD_AI_REPLAY=qa/replay/<file>.json` (a JSON list of Messages API replies used in order, nothing is sent) with a dummy `ANTHROPIC_API_KEY` |
+| `@auto_next` (header) | for hand walks written when the lesson card moved on by itself: once a tick has been on screen for half a second, the runner clicks the card's own Next with the mouse. The app never moves on by itself. New walks press Next themselves |
 | `check_layout` | cheap layout checks, see below |
 | `check_text [max_words] [cells]` | finding S3 for every label of more than `max_words` words (default 8) in the widget tree: explanation text belongs behind the window's `?` icon, a label, value or result is shorter; with the option `cells` (`check_text 20 cells`, opt-in per scenario) a long label with short labels on both sides of its line is a data table cell (catalog row) and is not counted; sentences are always counted |
 | `check_blank [label]` | takes a screenshot; finding S2 when the window is one flat colour |
@@ -356,7 +357,6 @@ input (`qa/scenarios/<n>-lesson-<id>.qa`, numbers 4000 to 4099 reserved for them
 the command field, each step's `solve` becomes the keys and clicks a person makes (the command's key,
 the place tool with the symbol's short name and a click at the step's sheet millimetres, `click_pin`,
 `drag_pin` and `click_device` for wires and selections), a `shot` is taken before and after every step,
-`check_layout` follows each step, and `Next` is clicked only for a reading or paused step (a ticked step
-moves on by itself, so a following `Next` would skip one). "Do it for me" is Skip and is only used for
+`check_layout` follows each step, and `Next` is clicked after every step (no step moves on by itself). "Do it for me" is Skip and is only used for
 a step real input cannot do yet; the scenario marks it `NOT BY REAL INPUT` and the command prints it.
 The five Start-here walks (4001 to 4005) run at both sizes in the PR that added the generator.

@@ -1,0 +1,32 @@
+@title Add fault: a welded contactor is simulated in the live view
+@area Live
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Kit walk PW-B-030: a stuck contact of a contactor or sensor was left out of the fault study
+# ("not a protective device"), Run said "No such scenario" and Live did not change.
+fresh
+wait 10
+open_starter_example
+wait 20
+click_device -K1
+wait 10
+key ctrl+k
+wait 6
+text Add fault to selection
+wait 8
+key Enter
+wait 20
+expect "Where"
+expect "Contact stuck open"
+shot a-form
+click_text "Contact stuck open (device drops out)"
+wait 8
+click_text "Contact stuck closed"
+wait 8
+click_text "Add fault" Button
+wait 30
+expect "Contact welded"
+expect "M1 runs"
+expect "DEFECT INJECTED"
+shot b-live
+check_layout

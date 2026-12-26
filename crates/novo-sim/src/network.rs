@@ -13,7 +13,7 @@
 //! not known to the schematic), loads are linear (a motor at its rated
 //! point), and only one AC frequency is solved.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::PI;
 
 use novo_core::{
@@ -90,6 +90,17 @@ pub struct Analysis {
     pub transformers: Vec<TransformerFlow>,
 }
 
+/// The coils behind a pull-in figure.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PullIn {
+    /// Coils pulling in together in the worst case.
+    pub together: usize,
+    /// Coils no command of the drawing could be traced to; each is counted alone.
+    pub untraced: usize,
+    /// A coil's power or pull-in draw is not stated and was estimated.
+    pub coil_estimated: bool,
+}
+
 /// A transformer's secondary under load (see [`crate::transformer`]).
 #[derive(Debug, Clone, PartialEq)]
 pub struct TransformerFlow {
@@ -105,9 +116,11 @@ pub struct TransformerFlow {
     /// Apparent power now, percent of rated.
     pub load_pct: f64,
     /// Secondary voltage, percent of no-load, while the coils on the drawing
-    /// pull in (worst case, all closed coils at once). `None` without an AC
-    /// coil on the net.
+    /// pull in: the worst group of coils that one command switches together,
+    /// while the others are sealed. `None` without a coil fed in the drawing.
     pub inrush_pct: Option<f64>,
+    /// What [`TransformerFlow::inrush_pct`] assumed.
+    pub pull_in: Option<PullIn>,
     /// Short-circuit current of the supply at the primary, kA, when stated
     /// (`short_circuit_ka` on its potential or system, else the project's
     /// `supply.short_circuit_ka`).
@@ -177,6 +190,17 @@ fn text(project: &Project, symbol: &SymbolInstance, key: &str) -> Option<String>
     }
 }
 
+/// The voltage the usual names stand for, where the drawing states none: a meter that read
+/// 0 V on a live conductor would teach the wrong thing.
+fn usual_volts(p: &novo_core::Potential) -> Option<f64> {
+    match (p.kind, p.name.as_str()) {
+        (PotentialKind::Line, "L1" | "L2" | "L3") => Some(400.0),
+        (PotentialKind::Line, "L") => Some(230.0),
+        (PotentialKind::DcPositive, name) if name.starts_with("+24V") => Some(24.0),
+        _ => None,
+    }
+}
+
 /// Trailing digit of a potential's name (`L2` is 2).
 fn phase_digit(name: &str) -> Option<u32> {
     // A source output is named `<tag>:<pin>` (`-T1:115`): the digits are the
@@ -216,6 +240,9 @@ fn typical_slip(kw: f64) -> f64 {
 /// element of the branch, whose current is the branch current.
 type Branch = (Node, Node, usize);
 
+/// No coil pulls in: the steady state.
+static NONE_PULLING: BTreeSet<SymbolId> = BTreeSet::new();
+
 struct Builder<'a> {
     project: &'a Project,
     netlist: &'a Netlist,
@@ -223,8 +250,8 @@ struct Builder<'a> {
     hz: f64,
     notes: Vec<Note>,
     three_phase: bool,
-    /// Solve the moment the coils pull in (see [`analyse`]).
-    inrush: bool,
+    /// The coils pulling in at the moment being solved (see [`analyse`]).
+    pulling: &'a BTreeSet<SymbolId>,
 }
 
 impl Builder<'_> {
@@ -621,29 +648,72 @@ pub fn analyse_with(
     state: &PoleState,
     extra: &Extra,
 ) -> Analysis {
-    let mut out = solve(project, netlist, state, false, extra);
-    let coils = out.loads.iter().any(|l| {
-        l.current > 1e-6
-            && project
-                .symbol(l.symbol)
-                .is_some_and(|s| is_coil(s) && !is_motor(s) && !is_transformer(s))
-    });
-    if out.transformers.is_empty() || !coils {
+    let mut out = solve(project, netlist, state, &BTreeSet::new(), extra);
+    let fed: BTreeMap<SymbolId, Vec<usize>> = out
+        .loads
+        .iter()
+        .filter(|l| l.current > 1e-6)
+        .filter_map(|l| project.symbol(l.symbol))
+        .filter(|s| is_coil(s) && !is_motor(s) && !is_transformer(s))
+        .map(|symbol| {
+            let mut nets: Vec<usize> = (0..symbol.pins.len())
+                .filter_map(|p| u16::try_from(p).ok())
+                .filter_map(|p| netlist.net_of(Endpoint::pin(symbol.id, p)))
+                .map(|n| n.0 as usize)
+                .collect();
+            nets.sort_unstable();
+            (symbol.id, nets)
+        })
+        .collect();
+    if out.transformers.is_empty() || fed.is_empty() {
         return out;
     }
-    let pulled = solve(project, netlist, state, true, extra);
-    for t in &mut out.transformers {
-        t.inrush_pct = pulled
-            .transformers
-            .iter()
-            .find(|p| p.symbol == t.symbol)
-            .map(|p| {
-                if t.no_load_v > 0.0 {
-                    p.loaded_v / t.no_load_v * 100.0
-                } else {
-                    100.0
-                }
-            });
+    // The other coils hold while one group pulls in: the coils one command switches together.
+    // Coils on the same wires always belong together.
+    let with_parallel = |group: &BTreeSet<SymbolId>| -> BTreeSet<SymbolId> {
+        let nets: BTreeSet<&Vec<usize>> = group.iter().filter_map(|id| fed.get(id)).collect();
+        fed.iter()
+            .filter(|(_, n)| nets.contains(n))
+            .map(|(id, _)| *id)
+            .collect()
+    };
+    let commanded: BTreeSet<BTreeSet<SymbolId>> = crate::pull_in::pull_in_groups(project, netlist)
+        .together
+        .iter()
+        .map(with_parallel)
+        .filter(|g| !g.is_empty())
+        .collect();
+    let traced: BTreeSet<SymbolId> = commanded.iter().flatten().copied().collect();
+    let untraced = fed.keys().filter(|id| !traced.contains(id)).count();
+    let alone = fed
+        .keys()
+        .filter(|id| !traced.contains(id))
+        .map(|id| with_parallel(&BTreeSet::from([*id])));
+    let groups: BTreeSet<BTreeSet<SymbolId>> = commanded.iter().cloned().chain(alone).collect();
+    let coil_estimated = fed.keys().filter_map(|id| project.symbol(*id)).any(|s| {
+        number(project, s, &["coil_inrush_va", "inrush_va"]).is_none()
+            || number(project, s, &["power_w", "coil_power_w"]).is_none()
+    });
+    for pulling in &groups {
+        let pulled = solve(project, netlist, state, pulling, extra);
+        for t in &mut out.transformers {
+            let Some(p) = pulled.transformers.iter().find(|p| p.symbol == t.symbol) else {
+                continue;
+            };
+            let pct = if t.no_load_v > 0.0 {
+                p.loaded_v / t.no_load_v * 100.0
+            } else {
+                100.0
+            };
+            if t.inrush_pct.is_none_or(|worst| pct < worst) {
+                t.inrush_pct = Some(pct);
+                t.pull_in = Some(PullIn {
+                    together: pulling.len(),
+                    untraced,
+                    coil_estimated,
+                });
+            }
+        }
     }
     out
 }
@@ -652,7 +722,7 @@ fn solve(
     project: &Project,
     netlist: &Netlist,
     state: &PoleState,
-    inrush: bool,
+    pulling: &BTreeSet<SymbolId>,
     extra: &Extra,
 ) -> Analysis {
     let net_count = netlist.nets().len();
@@ -708,8 +778,11 @@ fn solve(
         hz,
         notes: Vec::new(),
         three_phase,
-        inrush,
+        pulling,
     };
+    // A supply named again behind a switch or power supply is no source of its own.
+    let (_, outlets, fed) =
+        crate::settle_supplies(project, netlist, state, &[], &Default::default());
     // Sources.
     let mut source_elements: Vec<(PotentialId, usize)> = Vec::new();
     let mut ac_present = false;
@@ -722,6 +795,14 @@ fn solve(
         let Some(&id) = net.defined.first() else {
             continue;
         };
+        let n = net.id.0 as usize;
+        if !outlets.defines(n, id, &fed) {
+            for from in outlets.feeders(n, id, &fed) {
+                let (a, c) = (b.node(netlist.nets()[from].id), b.node(net.id));
+                b.circuit.resistor(a, c, 1.0e-3);
+            }
+            continue;
+        }
         if net.defined.len() > 1 {
             b.note(
                 NoteKind::Conflict,
@@ -738,7 +819,15 @@ fn solve(
         use PotentialKind::*;
         // A transformer's secondary follows the voltage its primary gets.
         let ratio = (p.kind == Line).then(|| tap_ratio(&mut b, p)).flatten();
-        let voltage = p.voltage.map(|v| v * ratio.unwrap_or(1.0));
+        let stated = p.voltage.or_else(|| {
+            let v = usual_volts(p)?;
+            let text = format!("potential {} states no voltage: {v:.0} V assumed", p.name);
+            if !b.notes.iter().any(|n| n.text == text) {
+                b.note(NoteKind::Assumed, None, text);
+            }
+            Some(v)
+        });
+        let voltage = stated.map(|v| v * ratio.unwrap_or(1.0));
         // Source impedance from the short-circuit current, when the supply
         // states one.
         let ik = [Some(&p.properties), system_of(id).map(|s| &s.properties)]
@@ -921,8 +1010,17 @@ fn solve(
         notes: Vec::new(),
         ..Analysis::default()
     };
-    let dc = analog::solve_dc(&b.circuit);
-    let ac = analog::solve_ac(&b.circuit, hz);
+    let mut dc = analog::solve_dc(&b.circuit);
+    let mut ac = analog::solve_ac(&b.circuit, hz);
+    if dc.is_err() || ac.is_err() {
+        // Closed contacts that no source holds (a welded pole onto a dead motor) float: give
+        // every net the 10 megohm input of a meter to ground and solve again.
+        for n in 0..net_count {
+            b.circuit.resistor(n + 1, GROUND, 1.0e7);
+        }
+        dc = analog::solve_dc(&b.circuit);
+        ac = analog::solve_ac(&b.circuit, hz);
+    }
     out.notes = std::mem::take(&mut b.notes);
     let (Ok(dc), Ok(ac)) = (dc, ac) else {
         out.notes.push(Note {
@@ -969,6 +1067,7 @@ fn solve(
             current,
             load_pct: current / rating.i2() * 100.0,
             inrush_pct: None,
+            pull_in: None,
             upstream_ik_ka: x.upstream_ik_ka,
             primary_v: x.primary_v,
             secondary_ik_ka: rating.secondary_ik_ka(x.upstream),
@@ -1077,7 +1176,7 @@ fn motor_model(b: &mut Builder<'_>, symbol: &SymbolInstance) -> Option<Motor> {
             b.note(
                 NoteKind::Missing,
                 Some(symbol.id),
-                format!("motor nameplate does not fit a motor model ({e:?}): not simulated"),
+                format!("motor nameplate does not fit a motor model ({e}): not simulated"),
             );
             None
         }
@@ -1113,7 +1212,7 @@ pub fn motor_of(
         hz,
         notes: Vec::new(),
         three_phase: true,
-        inrush: false,
+        pulling: &NONE_PULLING,
     };
     match motor_model(&mut b, symbol) {
         Some(m) => Ok((m, b.notes)),
@@ -1198,7 +1297,7 @@ fn resistive_load(b: &mut Builder<'_>, symbol: &SymbolInstance) -> Option<Vec<Br
         w
     });
     let id = b.circuit.elements().len();
-    if b.inrush && is_coil(symbol) && ac_coil(b, na, nb) {
+    if b.pulling.contains(&symbol.id) && is_coil(symbol) && ac_coil(b, na, nb) {
         // Pulling in: an open magnetic circuit draws several times the
         // sealed apparent power at a low power factor.
         let coil = transformer::CoilVa::new(
@@ -1260,7 +1359,7 @@ pub(crate) fn winding_ohms(
         hz: 50.0,
         notes: Vec::new(),
         three_phase,
-        inrush: false,
+        pulling: &NONE_PULLING,
     };
     if is_motor(symbol) {
         let m = motor_model(&mut b, symbol)?;

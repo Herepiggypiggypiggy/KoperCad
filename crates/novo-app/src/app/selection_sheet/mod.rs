@@ -15,7 +15,7 @@ use std::collections::BTreeMap;
 
 use eframe::egui;
 use novo_core::{AnyId, DeviceId};
-use novo_parts::{PartKey, PropertySheet, Row, RowKey, RowValue};
+use novo_parts::{PartKey, PropertySheet, Row, RowKey, RowValue, resolve_selection};
 
 use super::inspector::{INSPECTOR_WIDTH, committed};
 use super::part_picker::{
@@ -278,6 +278,10 @@ impl NovoApp {
             return false;
         };
         let candidates = self.selection_candidates(devices);
+        let kinds = self
+            .backend
+            .document()
+            .and_then(|doc| selection_kinds(&resolve_selection(doc.project(), &self.selection())));
         let mut state = std::mem::take(&mut self.wb.engineering.selection_sheet);
         let mut actions = Vec::new();
         // The same place as the one-device Inspector, so the card does not
@@ -298,6 +302,9 @@ impl NovoApp {
                 ui.ctx(),
                 "Typing a value sets it on every selected device. Each change is one undo step.",
             );
+            if let Some(kinds) = &kinds {
+                ui.weak(kinds);
+            }
             sheet_ui(ui, &sheet, &mut state, &candidates, &mut actions)
         });
         self.wb.engineering.selection_sheet = state;
@@ -480,6 +487,35 @@ impl NovoApp {
             .filter(|devices| devices.len() >= 2)
             .unwrap_or_default()
     }
+}
+
+/// "19 devices, 14 wires" for a selection of more than one kind, else None:
+/// the card's heading only counts "33 objects" then.
+fn selection_kinds(selection: &[AnyId]) -> Option<String> {
+    let mut counts: Vec<(&str, usize)> = Vec::new();
+    for id in selection {
+        let kind = match id {
+            AnyId::Device(_) => "device",
+            AnyId::Symbol(_) => "symbol",
+            AnyId::Wire(_) => "wire",
+            AnyId::Text(_) => "text",
+            AnyId::Terminal(_) => "terminal",
+            AnyId::Cable(_) => "cable",
+            AnyId::Junction(_) => "junction",
+            _ => "other object",
+        };
+        match counts.iter_mut().find(|(k, _)| *k == kind) {
+            Some((_, n)) => *n += 1,
+            None => counts.push((kind, 1)),
+        }
+    }
+    (counts.len() > 1).then(|| {
+        counts
+            .iter()
+            .map(|&(kind, n)| format!("{n} {kind}{}", if n == 1 { "" } else { "s" }))
+            .collect::<Vec<_>>()
+            .join(", ")
+    })
 }
 
 #[cfg(test)]
