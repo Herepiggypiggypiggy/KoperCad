@@ -139,6 +139,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("emc.check.apply", "Apply"),
     ("emc.check.preview", "Preview"),
     ("emc.check.show_plate", "On the plate"),
+    ("emc.check.switch", "EMC rules switch"),
     ("emc.hotspot.worst", "Worst hot spot"),
     ("emc.nets.apply", "Apply"),
     ("emc.nets.close", "Close"),

@@ -2099,14 +2099,14 @@ page = "5"
 id = "gk29"
 symbol = "iec/coils/contactor"
 tag = "=GNT+CAB-K29"
-at = [412.0, 144.0]
+at = [380.0, 144.0]
 
 [[element]]
 kind = "feed"
 page = "5"
 id = "gk29f"
 potential = "0V48"
-at = [412.0, 176.0]
+at = [380.0, 176.0]
 down = true
 
 [[element]]
@@ -2487,7 +2487,7 @@ kind = "symbol"
 page = "1"
 id = "sto1"
 symbol = "iec/coils/contactor"
-at = [ 400.0, 78.0,]
+at = [ 350.0, 78.0,]
 tag = "=GNT+CAB-K17"
 
 [[element]]
@@ -2495,7 +2495,7 @@ kind = "feed"
 page = "1"
 id = "sto1g"
 potential = "0V48"
-at = [ 400.0, 102.0,]
+at = [ 350.0, 102.0,]
 down = true
 
 [[element]]
@@ -2511,7 +2511,7 @@ kind = "symbol"
 page = "1"
 id = "sto2"
 symbol = "iec/coils/contactor"
-at = [ 440.0, 78.0,]
+at = [ 378.0, 78.0,]
 tag = "=GNT+CAB-K18"
 
 [[element]]
@@ -2519,5 +2519,5 @@ kind = "feed"
 page = "1"
 id = "sto2g"
 potential = "0V48"
-at = [ 440.0, 102.0,]
+at = [ 378.0, 102.0,]
 down = true

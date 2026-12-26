@@ -39,8 +39,9 @@ pub fn pair(points: &[Point]) -> (Vec<[usize; 2]>, Vec<usize>) {
 
 /// Like [`pair`], but points pair with their nearest neighbours first. `scope_of[i]` is the
 /// (crane, hoist unit) of point `i`. Points of one unit of one crane pair with each other first, then
-/// what is left pairs within its crane, and only what a crane cannot pair itself (a tandem pair of
-/// cranes shares such points) pairs across cranes by name. Without this the first points of two
+/// what is left pairs within its crane. Across cranes only the status signals of the tandem link
+/// (`TDM_`) pair: two cranes are two installations, and any other point left over is an end of its
+/// own crane (pairing those would wire one crane's commands into the other's). Without this the first points of two
 /// cranes, or of two hoist units of one crane, met each other and the second points did too, and
 /// the pairs ran between the cranes and the units.
 pub fn pair_scoped(points: &[Point], scope_of: &[(u32, u32)]) -> (Vec<[usize; 2]>, Vec<usize>) {
@@ -59,7 +60,11 @@ pub fn pair_scoped(points: &[Point], scope_of: &[(u32, u32)]) -> (Vec<[usize; 2]
                 .push(i);
         }
         rest = Vec::new();
-        for mut v in groups.into_values() {
+        for ((scope, name), mut v) in groups {
+            if scope == (0, 0) && !name.starts_with("TDM_") {
+                rest.extend(v);
+                continue;
+            }
             v.sort_by_key(|&i| (points[i].page, i));
             for ch in v.chunks(2) {
                 match ch {

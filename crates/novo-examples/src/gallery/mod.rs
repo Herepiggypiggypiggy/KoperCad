@@ -1036,6 +1036,27 @@ pub(crate) fn routes_clean_for(project: &novo_core::Project, cab: StructureId) -
     routes_clean_where(project, |id| id == cab, true)
 }
 
+/// True when a duct of the plate of `cab` carries more than its fill limit (exact, no slack):
+/// meant for a line-up with every section placed.
+pub(crate) fn ducts_overfull(project: &novo_core::Project, cab: StructureId) -> bool {
+    use novo_routing::Problem as P;
+    let rules = novo_routing::WireRules::of(project).routing;
+    let routed = novo_routing::model::route_connections(
+        project,
+        &novo_routing::model::wire_connections(project),
+        &rules,
+    );
+    routed
+        .plans
+        .iter()
+        .filter(|(id, _)| *id == cab)
+        .any(|(_, plan)| {
+            plan.problems
+                .iter()
+                .any(|p| matches!(p, P::OverfullDuct { ratio, .. } if *ratio > 1.0))
+        })
+}
+
 fn routes_clean_without_way_round(project: &novo_core::Project, cab: StructureId) -> bool {
     routes_clean_where(project, |id| id == cab, false)
 }
