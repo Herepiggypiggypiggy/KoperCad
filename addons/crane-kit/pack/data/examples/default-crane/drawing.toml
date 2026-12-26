@@ -80,7 +80,7 @@ strip = "=CRN+A1-T1"
 name = "1"
 symbol = "terminal"
 at = [60.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -90,7 +90,7 @@ strip = "=CRN+A1-T1"
 name = "2"
 symbol = "terminal"
 at = [68.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -100,7 +100,7 @@ strip = "=CRN+A1-T1"
 name = "3"
 symbol = "terminal"
 at = [76.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -110,7 +110,7 @@ strip = "=CRN+A1-T1"
 name = "4"
 symbol = "terminal"
 at = [84.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "text"
@@ -430,7 +430,7 @@ strip = "=CRN+A1-T4"
 name = "1"
 symbol = "terminal"
 at = [204.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -440,7 +440,7 @@ strip = "=CRN+A1-T4"
 name = "2"
 symbol = "terminal"
 at = [212.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -450,7 +450,7 @@ strip = "=CRN+A1-T4"
 name = "3"
 symbol = "terminal"
 at = [220.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -460,7 +460,7 @@ strip = "=CRN+A1-T4"
 name = "4"
 symbol = "terminal"
 at = [228.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "text"
@@ -621,7 +621,7 @@ strip = "=CRN+A1-T4"
 name = "10"
 symbol = "terminal"
 at = [208.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -631,7 +631,7 @@ strip = "=CRN+A1-T4"
 name = "11"
 symbol = "terminal"
 at = [216.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -641,7 +641,7 @@ strip = "=CRN+A1-T4"
 name = "12"
 symbol = "terminal"
 at = [224.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -651,7 +651,7 @@ strip = "=CRN+A1-T4"
 name = "13"
 symbol = "terminal"
 at = [232.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -661,7 +661,7 @@ strip = "=CRN+A1-T4"
 name = "14"
 symbol = "terminal"
 at = [240.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -671,7 +671,7 @@ strip = "=CRN+A1-T4"
 name = "15"
 symbol = "terminal"
 at = [248.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -681,7 +681,7 @@ strip = "=CRN+A1-T4"
 name = "16"
 symbol = "terminal"
 at = [256.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -691,7 +691,7 @@ strip = "=CRN+A1-T4"
 name = "17"
 symbol = "terminal"
 at = [264.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -701,7 +701,7 @@ strip = "=CRN+A1-T4"
 name = "18"
 symbol = "terminal"
 at = [272.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -711,7 +711,7 @@ strip = "=CRN+A1-T4"
 name = "19"
 symbol = "terminal"
 at = [280.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -721,7 +721,7 @@ strip = "=CRN+A1-T4"
 name = "20"
 symbol = "terminal"
 at = [288.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -733,6 +733,7 @@ symbol = "terminal"
 at = [96.0, 176.0]
 flip = true
 
+
 [[element]]
 kind = "terminal"
 page = "5"
@@ -741,7 +742,7 @@ strip = "=CRN+A1-T4"
 name = "22"
 symbol = "terminal"
 at = [296.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -753,6 +754,7 @@ symbol = "terminal"
 at = [104.0, 176.0]
 flip = true
 
+
 [[element]]
 kind = "terminal"
 page = "5"
@@ -761,7 +763,7 @@ strip = "=CRN+A1-T4"
 name = "24"
 symbol = "terminal"
 at = [304.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -771,7 +773,7 @@ strip = "=CRN+A1-T4"
 name = "5"
 symbol = "terminal"
 at = [184.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -781,7 +783,7 @@ strip = "=CRN+A1-T4"
 name = "6"
 symbol = "terminal"
 at = [168.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -791,7 +793,7 @@ strip = "=CRN+A1-T4"
 name = "7"
 symbol = "terminal"
 at = [176.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -801,7 +803,7 @@ strip = "=CRN+A1-T4"
 name = "8"
 symbol = "terminal"
 at = [192.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -811,7 +813,7 @@ strip = "=CRN+A1-T4"
 name = "9"
 symbol = "terminal"
 at = [200.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "text"
@@ -903,6 +905,7 @@ symbol = "terminal"
 at = [60.0, 176.0]
 flip = true
 
+
 [[element]]
 kind = "terminal"
 page = "6"
@@ -912,6 +915,7 @@ name = "12"
 symbol = "terminal"
 at = [168.0, 176.0]
 flip = true
+
 
 [[element]]
 kind = "terminal"
@@ -923,6 +927,7 @@ symbol = "terminal"
 at = [204.0, 176.0]
 flip = true
 
+
 [[element]]
 kind = "terminal"
 page = "6"
@@ -932,6 +937,7 @@ name = "14"
 symbol = "terminal"
 at = [176.0, 176.0]
 flip = true
+
 
 [[element]]
 kind = "terminal"
@@ -943,6 +949,7 @@ symbol = "terminal"
 at = [104.0, 176.0]
 flip = true
 
+
 [[element]]
 kind = "terminal"
 page = "6"
@@ -952,6 +959,7 @@ name = "16"
 symbol = "terminal"
 at = [132.0, 176.0]
 flip = true
+
 
 [[element]]
 kind = "terminal"
@@ -963,6 +971,7 @@ symbol = "terminal"
 at = [112.0, 176.0]
 flip = true
 
+
 [[element]]
 kind = "terminal"
 page = "6"
@@ -972,6 +981,7 @@ name = "18"
 symbol = "terminal"
 at = [240.0, 176.0]
 flip = true
+
 
 [[element]]
 kind = "terminal"
@@ -983,6 +993,7 @@ symbol = "terminal"
 at = [276.0, 176.0]
 flip = true
 
+
 [[element]]
 kind = "terminal"
 page = "6"
@@ -992,6 +1003,7 @@ name = "2"
 symbol = "terminal"
 at = [68.0, 176.0]
 flip = true
+
 
 [[element]]
 kind = "terminal"
@@ -1003,6 +1015,7 @@ symbol = "terminal"
 at = [248.0, 176.0]
 flip = true
 
+
 [[element]]
 kind = "terminal"
 page = "6"
@@ -1012,6 +1025,7 @@ name = "22"
 symbol = "terminal"
 at = [312.0, 176.0]
 flip = true
+
 
 [[element]]
 kind = "terminal"
@@ -1023,6 +1037,7 @@ symbol = "terminal"
 at = [76.0, 176.0]
 flip = true
 
+
 [[element]]
 kind = "terminal"
 page = "6"
@@ -1032,6 +1047,7 @@ name = "4"
 symbol = "terminal"
 at = [84.0, 176.0]
 flip = true
+
 
 [[element]]
 kind = "terminal"
@@ -1043,6 +1059,7 @@ symbol = "terminal"
 at = [348.0, 176.0]
 flip = true
 
+
 [[element]]
 kind = "terminal"
 page = "6"
@@ -1053,6 +1070,7 @@ symbol = "terminal"
 at = [96.0, 176.0]
 flip = true
 
+
 [[element]]
 kind = "terminal"
 page = "6"
@@ -1062,6 +1080,7 @@ name = "7"
 symbol = "terminal"
 at = [356.0, 176.0]
 flip = true
+
 
 [[element]]
 kind = "text"
@@ -1240,7 +1259,7 @@ strip = "=CRN+A1-T3"
 name = "1"
 symbol = "terminal"
 at = [380.0, 212.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -1250,7 +1269,7 @@ strip = "=CRN+A1-T3"
 name = "2"
 symbol = "terminal"
 at = [260.0, 212.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -1260,7 +1279,7 @@ strip = "=CRN+A1-T3"
 name = "3"
 symbol = "terminal"
 at = [308.0, 212.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -1270,7 +1289,7 @@ strip = "=CRN+A1-T3"
 name = "4"
 symbol = "terminal"
 at = [356.0, 212.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -1280,7 +1299,7 @@ strip = "=CRN+A1-T3"
 name = "5"
 symbol = "terminal"
 at = [404.0, 212.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -1290,7 +1309,7 @@ strip = "=CRN+A1-T3"
 name = "6"
 symbol = "terminal"
 at = [24.0, 232.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -1300,7 +1319,7 @@ strip = "=CRN+A1-T3"
 name = "7"
 symbol = "terminal"
 at = [236.0, 212.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -1310,7 +1329,7 @@ strip = "=CRN+A1-T3"
 name = "8"
 symbol = "terminal"
 at = [284.0, 212.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -1320,7 +1339,7 @@ strip = "=CRN+A1-T3"
 name = "9"
 symbol = "terminal"
 at = [332.0, 212.0]
-flip = false
+
 
 [[element]]
 kind = "text"
@@ -1460,7 +1479,7 @@ strip = "=CRN+A1-T8"
 name = "1"
 symbol = "terminal"
 at = [384.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -1470,7 +1489,7 @@ strip = "=CRN+A1-T8"
 name = "2"
 symbol = "terminal"
 at = [392.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "text"
@@ -1883,7 +1902,7 @@ strip = "=CRN+A1-T7"
 name = "1"
 symbol = "terminal"
 at = [148.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -1893,7 +1912,7 @@ strip = "=CRN+A1-T7"
 name = "10"
 symbol = "terminal"
 at = [188.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -1903,7 +1922,7 @@ strip = "=CRN+A1-T7"
 name = "11"
 symbol = "terminal"
 at = [240.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -1913,7 +1932,7 @@ strip = "=CRN+A1-T7"
 name = "12"
 symbol = "terminal"
 at = [212.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -1923,7 +1942,7 @@ strip = "=CRN+A1-T7"
 name = "2"
 symbol = "terminal"
 at = [60.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -1933,7 +1952,7 @@ strip = "=CRN+A1-T7"
 name = "3"
 symbol = "terminal"
 at = [132.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -1943,7 +1962,7 @@ strip = "=CRN+A1-T7"
 name = "4"
 symbol = "terminal"
 at = [140.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -1953,7 +1972,7 @@ strip = "=CRN+A1-T7"
 name = "5"
 symbol = "terminal"
 at = [96.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -1963,7 +1982,7 @@ strip = "=CRN+A1-T7"
 name = "6"
 symbol = "terminal"
 at = [164.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -1973,7 +1992,7 @@ strip = "=CRN+A1-T7"
 name = "7"
 symbol = "terminal"
 at = [196.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -1983,7 +2002,7 @@ strip = "=CRN+A1-T7"
 name = "8"
 symbol = "terminal"
 at = [204.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -1993,7 +2012,7 @@ strip = "=CRN+A1-T7"
 name = "9"
 symbol = "terminal"
 at = [180.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "text"
@@ -2154,7 +2173,7 @@ strip = "=CRN+A1-T3"
 name = "10"
 symbol = "terminal"
 at = [308.0, 212.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -2164,7 +2183,7 @@ strip = "=CRN+A1-T3"
 name = "11"
 symbol = "terminal"
 at = [356.0, 212.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -2174,7 +2193,7 @@ strip = "=CRN+A1-T3"
 name = "12"
 symbol = "terminal"
 at = [404.0, 212.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -2184,7 +2203,7 @@ strip = "=CRN+A1-T3"
 name = "13"
 symbol = "terminal"
 at = [284.0, 212.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -2194,7 +2213,7 @@ strip = "=CRN+A1-T3"
 name = "14"
 symbol = "terminal"
 at = [332.0, 212.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -2204,7 +2223,7 @@ strip = "=CRN+A1-T3"
 name = "15"
 symbol = "terminal"
 at = [380.0, 212.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -2214,7 +2233,7 @@ strip = "=CRN+A1-T3"
 name = "16"
 symbol = "terminal"
 at = [260.0, 212.0]
-flip = false
+
 
 [[element]]
 kind = "text"
@@ -2322,7 +2341,7 @@ strip = "=CRN+A1-T8"
 name = "3"
 symbol = "terminal"
 at = [384.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -2332,7 +2351,7 @@ strip = "=CRN+A1-T8"
 name = "4"
 symbol = "terminal"
 at = [392.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "text"
@@ -2729,7 +2748,7 @@ strip = "=CRN+A1-T7"
 name = "13"
 symbol = "terminal"
 at = [96.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -2739,7 +2758,7 @@ strip = "=CRN+A1-T7"
 name = "14"
 symbol = "terminal"
 at = [104.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -2749,7 +2768,7 @@ strip = "=CRN+A1-T7"
 name = "15"
 symbol = "terminal"
 at = [112.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -2759,7 +2778,7 @@ strip = "=CRN+A1-T7"
 name = "16"
 symbol = "terminal"
 at = [120.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -2769,7 +2788,7 @@ strip = "=CRN+A1-T7"
 name = "17"
 symbol = "terminal"
 at = [128.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -2779,7 +2798,7 @@ strip = "=CRN+A1-T7"
 name = "18"
 symbol = "terminal"
 at = [136.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -2789,7 +2808,7 @@ strip = "=CRN+A1-T7"
 name = "19"
 symbol = "terminal"
 at = [144.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -2799,7 +2818,7 @@ strip = "=CRN+A1-T7"
 name = "20"
 symbol = "terminal"
 at = [152.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "text"
@@ -3061,7 +3080,7 @@ strip = "=CRN+A1-T2"
 name = "1"
 symbol = "terminal"
 at = [356.0, 212.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -3071,7 +3090,7 @@ strip = "=CRN+A1-T2"
 name = "10"
 symbol = "terminal"
 at = [192.0, 232.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -3081,7 +3100,7 @@ strip = "=CRN+A1-T2"
 name = "11"
 symbol = "terminal"
 at = [216.0, 232.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -3091,7 +3110,7 @@ strip = "=CRN+A1-T2"
 name = "12"
 symbol = "terminal"
 at = [240.0, 232.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -3101,7 +3120,7 @@ strip = "=CRN+A1-T2"
 name = "13"
 symbol = "terminal"
 at = [236.0, 212.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -3111,7 +3130,7 @@ strip = "=CRN+A1-T2"
 name = "14"
 symbol = "terminal"
 at = [284.0, 212.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -3121,7 +3140,7 @@ strip = "=CRN+A1-T2"
 name = "15"
 symbol = "terminal"
 at = [332.0, 212.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -3131,7 +3150,7 @@ strip = "=CRN+A1-T2"
 name = "16"
 symbol = "terminal"
 at = [380.0, 212.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -3141,7 +3160,7 @@ strip = "=CRN+A1-T2"
 name = "17"
 symbol = "terminal"
 at = [260.0, 212.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -3151,7 +3170,7 @@ strip = "=CRN+A1-T2"
 name = "18"
 symbol = "terminal"
 at = [308.0, 212.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -3161,7 +3180,7 @@ strip = "=CRN+A1-T2"
 name = "2"
 symbol = "terminal"
 at = [404.0, 212.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -3171,7 +3190,7 @@ strip = "=CRN+A1-T2"
 name = "3"
 symbol = "terminal"
 at = [24.0, 232.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -3181,7 +3200,7 @@ strip = "=CRN+A1-T2"
 name = "4"
 symbol = "terminal"
 at = [48.0, 232.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -3191,7 +3210,7 @@ strip = "=CRN+A1-T2"
 name = "5"
 symbol = "terminal"
 at = [72.0, 232.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -3201,7 +3220,7 @@ strip = "=CRN+A1-T2"
 name = "6"
 symbol = "terminal"
 at = [96.0, 232.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -3211,7 +3230,7 @@ strip = "=CRN+A1-T2"
 name = "7"
 symbol = "terminal"
 at = [120.0, 232.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -3221,7 +3240,7 @@ strip = "=CRN+A1-T2"
 name = "8"
 symbol = "terminal"
 at = [144.0, 232.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -3231,7 +3250,7 @@ strip = "=CRN+A1-T2"
 name = "9"
 symbol = "terminal"
 at = [168.0, 232.0]
-flip = false
+
 
 [[element]]
 kind = "text"
@@ -3371,7 +3390,7 @@ strip = "=CRN+A1-T8"
 name = "5"
 symbol = "terminal"
 at = [384.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -3381,7 +3400,7 @@ strip = "=CRN+A1-T8"
 name = "6"
 symbol = "terminal"
 at = [392.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "text"
@@ -3521,7 +3540,7 @@ strip = "=CRN+A1-T8"
 name = "7"
 symbol = "terminal"
 at = [384.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -3531,7 +3550,7 @@ strip = "=CRN+A1-T8"
 name = "8"
 symbol = "terminal"
 at = [392.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "text"
@@ -3958,7 +3977,7 @@ strip = "=CRN+A1-T7"
 name = "21"
 symbol = "terminal"
 at = [164.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -3968,7 +3987,7 @@ strip = "=CRN+A1-T7"
 name = "22"
 symbol = "terminal"
 at = [60.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -3978,7 +3997,7 @@ strip = "=CRN+A1-T7"
 name = "23"
 symbol = "terminal"
 at = [148.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -3988,7 +4007,7 @@ strip = "=CRN+A1-T7"
 name = "24"
 symbol = "terminal"
 at = [156.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -3998,7 +4017,7 @@ strip = "=CRN+A1-T7"
 name = "25"
 symbol = "terminal"
 at = [172.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -4008,7 +4027,7 @@ strip = "=CRN+A1-T7"
 name = "26"
 symbol = "terminal"
 at = [132.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -4018,7 +4037,7 @@ strip = "=CRN+A1-T7"
 name = "27"
 symbol = "terminal"
 at = [196.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -4028,7 +4047,7 @@ strip = "=CRN+A1-T7"
 name = "28"
 symbol = "terminal"
 at = [204.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -4038,7 +4057,7 @@ strip = "=CRN+A1-T7"
 name = "29"
 symbol = "terminal"
 at = [180.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -4048,7 +4067,7 @@ strip = "=CRN+A1-T7"
 name = "30"
 symbol = "terminal"
 at = [188.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -4058,7 +4077,7 @@ strip = "=CRN+A1-T7"
 name = "31"
 symbol = "terminal"
 at = [240.0, 176.0]
-flip = false
+
 
 [[element]]
 kind = "terminal"
@@ -4068,5 +4087,5 @@ strip = "=CRN+A1-T7"
 name = "32"
 symbol = "terminal"
 at = [212.0, 176.0]
-flip = false
+
 

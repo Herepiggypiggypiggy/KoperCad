@@ -343,7 +343,7 @@ pub enum Element {
         symbol: String,
         at: [f64; 2],
         /// Turned over: the second pin is on top.
-        #[serde(default)]
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         flip: bool,
     },
     Junction {

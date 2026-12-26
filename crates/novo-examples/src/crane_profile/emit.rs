@@ -1701,9 +1701,10 @@ pub fn emit(
             let flip = st.term_pin2.contains(id)
                 && !st.term_pin1.contains(id)
                 && !st.term_fed.contains(id);
+            let turned = if flip { "flip = true\n" } else { "" };
             let _ = writeln!(
                 drawing,
-                "[[element]]\nkind = \"terminal\"\npage = {}\nid = {}\nstrip = {}\nname = {}\nsymbol = \"terminal\"\nat = [{:?}, {:?}]\nflip = {flip}\n",
+                "[[element]]\nkind = \"terminal\"\npage = {}\nid = {}\nstrip = {}\nname = {}\nsymbol = \"terminal\"\nat = [{:?}, {:?}]\n{turned}\n",
                 q(&pg),
                 q(id),
                 q(&tag),
