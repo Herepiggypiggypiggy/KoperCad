@@ -1,0 +1,12 @@
+@title The macro list with no page open says to open one, not that the macro is broken
+@sizes 1366x768 1920x1080
+@area Macros
+# PW-C-036: with no project open the preview read "Could not read this macro".
+key ctrl+k
+text Example: emergency stop
+wait 10
+key Return
+wait 20
+shot macro-list-no-page
+expect "Open a drawing page to place this macro"
+check_layout
