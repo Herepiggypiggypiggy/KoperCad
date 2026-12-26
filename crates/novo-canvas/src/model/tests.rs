@@ -3324,3 +3324,39 @@ fn a_part_number_stands_nearer_to_its_own_device() {
         assert_eq!(ps.parts_astray(), [], "at {spacing} mm");
     }
 }
+
+/// PW-A-040: on a wire shorter than the tag, the tag ran along it through the terminals.
+#[test]
+fn a_cable_tag_on_a_short_upright_wire_stands_level_beside_it() {
+    let (mut doc, page, _) = bent_wire();
+    let (wire, _) = doc
+        .transact("short", |tx| {
+            let sym = tx.place_symbol(
+                page,
+                "iec/terminal",
+                MPlacement::at(Point::new(200.0, 90.0)),
+                vec![Pin::new("1", 0.0, -2.5), Pin::new("2", 0.0, 2.5)],
+                SymbolRole::Unassigned,
+            )?;
+            let wire = tx.connect(
+                Endpoint::pin(sym, 1),
+                Endpoint::Free {
+                    at: Point::new(200.0, 97.0),
+                },
+            )?;
+            let mut core = novo_core::CableCore::new("1");
+            core.wire = Some(wire);
+            tx.add_cable(DeviceTag::parse("=PRESS-W4").unwrap(), vec![core])?;
+            Ok(wire)
+        })
+        .unwrap();
+    let ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+    let item = ps.scene().get(item_id(wire)).unwrap();
+    let tag = item
+        .labels
+        .iter()
+        .find(|l| l.text == "=PRESS-W4")
+        .expect("cable tag");
+    assert_eq!(tag.rotation, 0.0, "level, not along the wire");
+    assert!(tag.bounds().max.x < 200.0, "left of the wire: {tag:?}");
+}
