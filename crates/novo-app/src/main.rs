@@ -36,6 +36,7 @@ fn main() -> eframe::Result {
         }
     });
     let result = novo_app::run();
+    novo_app::diag::window_loop_ended();
     // The program came back by itself (closed early, or an error it reports
     // below): that is not a start that died.
     novo_app::startup::ended();

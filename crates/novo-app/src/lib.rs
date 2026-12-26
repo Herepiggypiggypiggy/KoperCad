@@ -234,6 +234,16 @@ pub fn run() -> eframe::Result {
             match std::env::var("KOPERCAD_FAIL_GRAPHICS").as_deref() {
                 Ok("error") => return Err("forced graphics failure: E_OUTOFMEMORY".into()),
                 Ok("panic") => panic!("forced graphics failure: E_OUTOFMEMORY"),
+                // The window library logs its error and never comes back.
+                Ok("hang") => {
+                    log::error!(
+                        target: "eframe::native::run",
+                        "Exiting because of error: forced graphics failure (os error 8)"
+                    );
+                    loop {
+                        std::thread::park();
+                    }
+                }
                 _ => {}
             }
             // The start counts as done once a few frames have been drawn; the

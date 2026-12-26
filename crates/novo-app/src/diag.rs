@@ -46,6 +46,10 @@ thread_local! {
 static STARTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 /// Set once the window has drawn its first frames.
 static DRAWN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// Set once the window loop has returned to `main`, which then reports any error itself.
+static LOOP_ENDED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// How long a failed start may take to hand its error back before the program ends itself.
+const FAILED_START_GRACE: std::time::Duration = std::time::Duration::from_secs(15);
 static GPU: OnceLock<String> = OnceLock::new();
 static OS: OnceLock<String> = OnceLock::new();
 static DISPLAY: Mutex<String> = Mutex::new(String::new());
@@ -118,7 +122,11 @@ pub fn init() {
             ))));
     }
     // A second init (tests) must not abort the program.
-    let _ = builder.try_init();
+    let logger = builder.build();
+    let level = logger.filter();
+    if log::set_boxed_logger(Box::new(Watched(logger))).is_ok() {
+        log::set_max_level(level);
+    }
     *lock(&LOG_DIR) = dir;
     install_panic_hook();
     log::info!(
@@ -132,6 +140,67 @@ pub fn init() {
     std::thread::spawn(|| {
         let _ = OS.set(os_description());
     });
+}
+
+/// The logger, which also notices the window library giving up on a start. The second PC's
+/// log showed that library logging its error and then never returning, which left a program
+/// running with no window (walk PC2-207).
+struct Watched(env_logger::Logger);
+
+impl log::Log for Watched {
+    fn enabled(&self, metadata: &log::Metadata<'_>) -> bool {
+        self.0.enabled(metadata)
+    }
+
+    fn log(&self, record: &log::Record<'_>) {
+        self.0.log(record);
+        if record.level() == log::Level::Error && record.target().starts_with("eframe") {
+            let text = record.args().to_string();
+            if gives_up_on_start(&text, DRAWN.load(std::sync::atomic::Ordering::SeqCst)) {
+                end_if_still_running(text);
+            }
+        }
+    }
+
+    fn flush(&self) {
+        self.0.flush();
+    }
+}
+
+fn gives_up_on_start(error: &str, drawn: bool) -> bool {
+    !drawn && error.contains("Exiting because of error")
+}
+
+fn end_if_still_running(error: String) {
+    std::thread::spawn(move || {
+        std::thread::sleep(FAILED_START_GRACE);
+        if LOOP_ENDED.load(std::sync::atomic::Ordering::SeqCst) {
+            return;
+        }
+        log::warn!("The failed start did not finish by itself; ending the program");
+        let reason = plain_start_reason(&error)
+            .unwrap_or("KoperCAD could not open its window. Restart the computer and try again.");
+        eprintln!("KoperCAD could not start: {error}\n{reason}");
+        #[cfg(all(windows, not(test)))]
+        {
+            // A message box that cannot be seen must not keep the program alive either.
+            std::thread::spawn(|| {
+                std::thread::sleep(std::time::Duration::from_secs(300));
+                std::process::exit(1);
+            });
+            rfd::MessageDialog::new()
+                .set_level(rfd::MessageLevel::Error)
+                .set_title("KoperCAD could not start")
+                .set_description(format!("{reason}\n\nDetails: {error}"))
+                .show();
+        }
+        std::process::exit(1);
+    });
+}
+
+/// Called when the window loop has returned to `main`.
+pub fn window_loop_ended() {
+    LOOP_ENDED.store(true, std::sync::atomic::Ordering::SeqCst);
 }
 
 /// Remembers the command that is running, for the crash report.
@@ -169,6 +238,11 @@ pub fn plain_start_reason(error: &str) -> Option<&'static str> {
         "outofmemory",
         "not enough memory",
         "insufficient system resources",
+        // Windows words its message in the user's language, so match its numbers too:
+        // ERROR_NOT_ENOUGH_MEMORY, ERROR_OUTOFMEMORY and E_OUTOFMEMORY.
+        "os error 8)",
+        "os error 14)",
+        "-2147024882",
     ]
     .iter()
     .any(|m| e.contains(m))
@@ -842,9 +916,19 @@ mod tests {
 
     #[test]
     fn a_start_that_runs_out_of_memory_says_so_and_ends_the_program() {
+        assert!(gives_up_on_start(
+            "Exiting because of error: winit error",
+            false
+        ));
+        assert!(!gives_up_on_start(
+            "Exiting because of error: winit error",
+            true
+        ));
         for raw in [
             "Error { code: HRESULT(0x8007000E), message: \"E_OUTOFMEMORY\" }",
             "os error: Insufficient system resources exist to complete the service",
+            "os error: Onvoldoende geheugenbronnen beschikbaar (os error 8)",
+            "assertion `left == right` failed\n  left: -2147024882\n right: 0",
         ] {
             assert!(
                 plain_start_reason(raw).unwrap().contains("out of memory"),
