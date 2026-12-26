@@ -1,0 +1,11 @@
+@title Shift+L works from Commissioning: it goes to the schematic with the live view on (PC2-175)
+@area Schematic
+@sizes 1366x768 1920x1080
+open_starter_example
+wait 30
+click_text Commissioning #1
+wait 30
+key shift+l
+wait 60
+expect "Live potentials"
+shot 01-live-from-commissioning

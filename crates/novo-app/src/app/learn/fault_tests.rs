@@ -641,3 +641,45 @@ fn a_proof_after_repair_waits_for_the_learner_to_start_the_line() {
         );
     }
 }
+
+/// PC2-182: a fault lesson continued after a restart has its live view and the fault the
+/// learner made back, not only its drawing.
+#[test]
+fn continuing_after_a_restart_brings_back_live_and_the_learners_fault() {
+    const LESSON: &str = "alu-323-wrong-phase-order";
+    let (dir, mut d) = drive();
+    open_at(&mut d, LESSON, "meter");
+    for _ in 0..4 {
+        d.frame();
+    }
+    let mut again = Drive::new(&dir.path().join("untitled2"));
+    again.app.learn.reload();
+    again
+        .app
+        .learn
+        .use_progress_file(dir.path().join("learn.json"));
+    again.app.start_lesson(LESSON);
+    for _ in 0..4 {
+        again.frame();
+    }
+    assert_eq!(step(&again), "meter");
+    assert!(again.app.wb.live.on, "live view");
+    assert_eq!(again.app.wb.live.defects.count(), 1, "the swapped phases");
+}
+
+/// PC2-260: a lesson with a page of its own does not open in the workspace the lesson before
+/// left, such as Commissioning.
+#[test]
+fn a_lesson_with_its_own_page_opens_on_the_schematic() {
+    use crate::app::workspace::Workspace;
+    let (_dir, mut d) = drive();
+    d.app.start_lesson("alu-323-wrong-phase-order");
+    d.frame();
+    d.app.switch_workspace(Workspace::Commissioning);
+    d.frame();
+    assert_eq!(d.app.workspace(), Workspace::Commissioning);
+    d.app.start_lesson("alu-313-reuse-parts");
+    d.frame();
+    d.frame();
+    assert_eq!(d.app.workspace(), Workspace::Schematic);
+}

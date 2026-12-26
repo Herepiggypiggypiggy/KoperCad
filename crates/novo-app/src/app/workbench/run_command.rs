@@ -535,7 +535,9 @@ impl NovoApp {
                 // Live itself also shows on the Cabinet and 3D views, so it stays there.
                 let in_cabinet = id == "sim.live"
                     && matches!(self.workspace(), Workspace::Cabinet | Workspace::View3d);
-                if self.workspace() != Workspace::Schematic && self.is_open() && !in_cabinet {
+                let elsewhere =
+                    self.workspace() != Workspace::Schematic && self.is_open() && !in_cabinet;
+                if elsewhere {
                     self.switch_workspace(Workspace::Schematic);
                     self.message(
                         Level::Info,
@@ -543,7 +545,11 @@ impl NovoApp {
                     );
                 }
                 if id == "sim.live" {
-                    self.toggle_live();
+                    // Coming from another workspace, a live view that was left on
+                    // stays on: the person asked to see it, not to stop it.
+                    if !(elsewhere && self.wb.live.on) {
+                        self.toggle_live();
+                    }
                     // Switching Live on shows its card, also when it was folded up in an
                     // earlier session: a lesson says that the card opens (B7-23).
                     if self.wb.live.on {
