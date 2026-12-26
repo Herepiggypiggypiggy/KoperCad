@@ -15,6 +15,8 @@ wait 6
 wait 12
 shot 01-live-on-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 start-bay1
 expect "Start a pump in bay 1"
 shot 02-start-bay1-card
@@ -23,6 +25,8 @@ wait 12
 wait 12
 shot 02-start-bay1-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 start-bay2
 expect "Start a pump in bay 2"
 shot 03-start-bay2-card
@@ -37,6 +41,8 @@ wait 12
 wait 12
 shot 03-start-bay2-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 guess-stop
 expect "Guess: stop bay 1"
 shot 04-guess-stop-card
@@ -61,6 +67,8 @@ wait 12
 wait 12
 shot 05-stop-bay1-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 guess-restart
 expect "Guess: release the stop"
 shot 06-guess-restart-card
@@ -79,6 +87,8 @@ wait 12
 wait 12
 shot 07-release-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 restart
 expect "Start it again"
 shot 08-restart-card
@@ -87,6 +97,8 @@ wait 12
 wait 12
 shot 08-restart-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 done
 expect "What you can do now"
 shot 09-done-card

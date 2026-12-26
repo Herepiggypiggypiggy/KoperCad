@@ -15,6 +15,8 @@ wait 6
 wait 12
 shot 01-live-on-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 up
 expect "Go up"
 shot 02-up-card
@@ -23,6 +25,8 @@ wait 12
 wait 12
 shot 02-up-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 guess
 expect "Guess: press down while going up"
 shot 03-guess-card
@@ -41,6 +45,8 @@ wait 12
 wait 12
 shot 04-try-down-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 limit
 expect "Reach the upper end"
 shot 05-limit-card
@@ -55,6 +61,8 @@ wait 8
 wait 12
 shot 05-limit-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 down
 expect "Come back down"
 shot 06-down-card
@@ -69,6 +77,8 @@ wait 12
 wait 12
 shot 06-down-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 estop
 expect "Stop everything"
 shot 07-estop-card
@@ -77,6 +87,8 @@ wait 12
 wait 12
 shot 07-estop-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 done
 expect "What you can do now"
 shot 08-done-card

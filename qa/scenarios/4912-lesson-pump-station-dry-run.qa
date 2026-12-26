@@ -23,6 +23,8 @@ wait 6
 wait 12
 shot 02-live-on-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 guess-run
 expect "Guess before you switch"
 shot 03-guess-run-card
@@ -41,6 +43,8 @@ wait 12
 wait 12
 shot 04-see-running-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 low-level
 expect "The water runs low"
 shot 05-low-level-card
@@ -55,6 +59,8 @@ wait 8
 wait 12
 shot 05-low-level-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 wire-break
 expect "What a broken wire would do"
 shot 06-wire-break-card
@@ -73,6 +79,8 @@ wait 8
 wait 12
 shot 07-level-back-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 estop
 expect "Press the emergency stop"
 shot 08-estop-card
@@ -87,6 +95,8 @@ wait 12
 wait 12
 shot 08-estop-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 done
 expect "What you can do now"
 shot 09-done-card

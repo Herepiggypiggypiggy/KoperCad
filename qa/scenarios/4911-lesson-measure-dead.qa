@@ -23,6 +23,8 @@ wait 6
 wait 12
 shot 02-live-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 predict
 expect "Predict: what a switch leaves live"
 shot 03-predict-card
@@ -43,6 +45,8 @@ wait 8
 wait 12
 shot 04-off-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 test-tester
 expect "Test the tester first"
 shot 05-test-tester-card
@@ -57,6 +61,8 @@ wait 8
 wait 12
 shot 05-test-tester-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 dead
 expect "Prove the far side dead"
 shot 06-dead-card
@@ -69,6 +75,8 @@ wait 8
 wait 12
 shot 06-dead-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 upstream
 expect "Measure the other side again"
 shot 07-upstream-card
@@ -81,6 +89,8 @@ wait 8
 wait 12
 shot 07-upstream-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 after
 expect "Predict: one zero reading"
 shot 08-after-card
