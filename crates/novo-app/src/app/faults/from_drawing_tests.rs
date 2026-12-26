@@ -36,4 +36,11 @@ fn a_motor_fault_is_studied_behind_its_protective_devices() {
         .unwrap();
     let prepared = study.prepared();
     assert!(prepared.warnings.is_empty(), "{:?}", prepared.warnings);
+    // PW-A-088: the overload relay cannot break a short circuit, so the fuse
+    // that clears it is the selective choice, not a failure of selectivity.
+    assert!(study.devices.iter().any(|d| d.overload_only));
+    let last = prepared.study.scenarios.len() - 1;
+    let result = prepared.study.run(last).unwrap();
+    let fault = &result.faults[0];
+    assert!(fault.selective, "{fault:?}");
 }
