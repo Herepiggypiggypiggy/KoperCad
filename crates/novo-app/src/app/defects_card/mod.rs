@@ -1263,7 +1263,12 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
             }
         }
         if let Some(m) = &d.missed {
-            ui.add(egui::Label::new(missed_line(m)).wrap());
+            let answer = ui.add(egui::Label::new(missed_line(m)).wrap());
+            // The answer to a press is scrolled into view, or the press seems to do
+            // nothing when the card is short (PC2-49).
+            if repair_device.clicked() {
+                ui.scroll_to_rect(answer.rect, Some(egui::Align::BOTTOM));
+            }
         }
     }
     // One line for the hidden ones, with the count: identical rows said nothing (RW-40).
