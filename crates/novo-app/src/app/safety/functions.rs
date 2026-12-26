@@ -586,7 +586,6 @@ pub(in crate::app) fn section(
                     .decimals(4),
             )
             .changed();
-        ui.end_row();
         ui.label("Cycle s");
         let cycle = ui.add(
             novo_theme::kit::NumberField::new(&mut f.cycle_s)
@@ -976,7 +975,7 @@ fn parts_ui(
     let mut remove = None;
     for (i, p) in list.iter_mut().enumerate() {
         stable(ui, (id.0, id.1, i), |ui| {
-            ui.horizontal_wrapped(|ui| {
+            ui.horizontal(|ui| {
                 changed |= ui
                     .add(egui::TextEdit::singleline(&mut p.name).desired_width(110.0))
                     .changed();
