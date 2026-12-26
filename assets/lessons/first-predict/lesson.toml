@@ -166,9 +166,9 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can say what a change will do, test it, and tell why a starter does not restart after a power cut. Predicting first is how you will find faults: next you will meet a starter that does not behave, and look for the reason.
+You can say what a change will do, test it, and tell why a starter does not restart after a power cut. Predicting first is how you find faults: next comes a starter that does not behave. The live view is still on; press {key:sim.live} to leave it.
 """
 text_nl = """
-Je kunt zeggen wat een wijziging gaat doen, het testen en uitleggen waarom een starter na een stroomuitval niet herstart. Eerst voorspellen is hoe je storingen vindt: straks krijg je een starter die niet doet wat hij moet, en zoek je de reden.
+Je kunt zeggen wat een wijziging gaat doen, het testen en uitleggen waarom een starter na een stroomuitval niet herstart. Eerst voorspellen is hoe je storingen vindt: straks komt een starter die niet doet wat hij moet. De live-weergave staat nog aan; druk op {key:sim.live} om eruit te gaan.
 """
 pause = true

@@ -1,0 +1,26 @@
+@title "Do it for me" leaves the part on the pointer for the next step
+@area Learn
+fresh
+wait 30
+key ctrl+k
+wait 4
+text Signals across pages
+wait 8
+key Enter
+wait 100
+click_text "Next"
+wait 30
+click_text "Do it for me"
+wait 200
+click_text "Do it for me"
+wait 100
+click_text "Do it for me"
+wait 100
+expect "Turn it and drop it above the coil"
+expect "Click to place Interruption point"
+shot 01-on-the-pointer
+click 600 400
+wait 100
+shot 02-placed
+expect "Give both points the same name"
+check_layout

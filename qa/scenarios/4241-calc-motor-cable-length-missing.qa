@@ -1,0 +1,21 @@
+@title Calculations: a motor cable without a length is not checked, not passed
+@area Check
+@sizes 1366x768 1920x1080
+key ctrl+k
+wait 3
+text open example safety machine
+wait 3
+key Enter
+wait 60
+key ctrl+k
+wait 3
+text calculations
+wait 3
+key Enter
+wait 20
+shot circuits
+click_text "=ESM+CAB-Q1"
+wait 8
+shot row
+expect "not checked, length missing"
+check_layout

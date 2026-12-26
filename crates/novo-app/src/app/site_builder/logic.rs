@@ -16,6 +16,7 @@ use novo_site::model::{
     Placement, PortKind, PortRef, Rect, Site,
 };
 use novo_site::plan::PlanData;
+use novo_site::report::{Ratings, ratings_of};
 use novo_site::standin::{catalog::core_descriptors, site_model::snapshot_of};
 use novo_workflow::append::append_project;
 
@@ -56,6 +57,25 @@ pub(in crate::app) fn palette(set: Option<&AddonSet>) -> (Vec<Entry>, Vec<String
         }
     }
     (out, problems)
+}
+
+/// The descriptors of every machine the palette can offer: what the site reports read their
+/// ratings from. A kit's descriptor wins over a core one with the same id.
+pub(in crate::app) fn ratings(set: Option<&AddonSet>) -> Ratings {
+    let mut all: Vec<ModuleDescriptor> = core_descriptors();
+    if let Some(set) = set {
+        for (addon, path) in set.contributions("machine-module") {
+            if let Some(d) = set
+                .read_file(&addon, &path)
+                .ok()
+                .and_then(|b| String::from_utf8(b).ok())
+                .and_then(|t| ModuleDescriptor::from_toml(&t).ok())
+            {
+                all.push(d);
+            }
+        }
+    }
+    ratings_of(all)
 }
 
 pub(super) fn entry_of(d: &ModuleDescriptor) -> Entry {
@@ -211,24 +231,16 @@ pub(in crate::app) fn port_spots(inst: &Instance) -> Vec<(String, PortKind, (f64
         .collect()
 }
 
-/// In words, why a machine gets only its summary page and no schematics (`None` when its
-/// descriptor names no generator, or names one the builder runs). The sentence says whether the
-/// program even has the generator the descriptor names.
+/// In words, that a machine gets only its summary page and no schematics (`None` when its
+/// descriptor names no generator, or names one the builder runs).
 pub(in crate::app) fn generator_note(inst: &Instance) -> Option<String> {
     let g = inst.wizard.get("generator")?;
     if machine::runnable(g) {
         return None;
     }
     Some(
-        if novo_addons::kit_content::generators::generator(g).is_some() {
-            format!(
-                "Its generator {g} exists, but the Factory builder does not run it yet: Generate makes a placeholder page for this machine."
-            )
-        } else {
-            format!(
-                "Its generator {g} is not in this program version: Generate makes a placeholder page for this machine, with no schematics."
-            )
-        },
+        "No schematics are drawn for this machine yet: Generate makes only a summary page for it."
+            .into(),
     )
 }
 

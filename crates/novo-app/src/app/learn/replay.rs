@@ -21,6 +21,8 @@ thread_local! {
     static SYNTHETIC_CLICKS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     /// Filled by [`Drive::replay_lesson`]: pointers to controls that were not on screen.
     pub(in crate::app) static POINTER_MISSES: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+    /// Filled by [`Drive::replay_lesson`]: steps that were done before anything was done on them.
+    static HELD_ON_OPEN: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 thread_local! {
@@ -103,6 +105,7 @@ impl Drive {
             | SolveOp::Measure(_)
             | SolveOp::MarkLogRow(_)
             | SolveOp::ShowWhere(_)
+            | SolveOp::LiveProcess(_)
             | SolveOp::SetSafety(_)
             | SolveOp::SetPotential(_) => {
                 // A frame wherever the editor would get one between two of
@@ -444,6 +447,10 @@ impl Drive {
                 })
                 .unwrap_or_default();
             for skipped in passed {
+                // Ticked and moved on before anything was done on it.
+                if !matches!(skipped.expect, None | Some(Check::Gate(_))) {
+                    HELD_ON_OPEN.with(|h| h.borrow_mut().push(format!("{id}/{}", skipped.id)));
+                }
                 let outcome = if skipped.expect.is_some() {
                     Outcome::Unverified
                 } else {
@@ -472,6 +479,18 @@ impl Drive {
             let lesson_id = id_of_run(&self.app);
             let before = self.pointer_misses(&lesson_id, &step);
             let synthetic = SYNTHETIC_CLICKS.with(std::cell::Cell::get);
+            // A gate step asks whether something still holds, so it may open ticked. Any other
+            // step that does has nothing for the learner to do.
+            if !matches!(step.expect, Some(Check::Gate(_)))
+                && self
+                    .app
+                    .learn
+                    .run
+                    .as_ref()
+                    .is_some_and(|r| r.held_on_open())
+            {
+                HELD_ON_OPEN.with(|h| h.borrow_mut().push(format!("{lesson_id}/{}", step.id)));
+            }
             // The searches the step asks for, with the project as it is now.
             self.check_searches(&lesson_id, &step);
             let outcome = match self.replay_step(&step) {
@@ -938,6 +957,13 @@ fn replay_alone_shard(shard: usize) {
         "steps whose ring points at a control that is not on screen (register the anchor, \
          add a fallback in learn::labels::anchor_fallback, or fix the step):\n{}",
         misses.join("\n")
+    );
+    let held = HELD_ON_OPEN.with(|h| h.borrow().clone());
+    assert!(
+        held.is_empty(),
+        "steps already done as they open (make the check ask for the change, or turn the step \
+         into a reading step):\n{}",
+        held.join("\n")
     );
     let wrong: Vec<String> = SEARCH_MISSES.with(|m| m.borrow().iter().cloned().collect());
     assert!(
