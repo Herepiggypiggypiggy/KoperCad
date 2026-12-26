@@ -183,6 +183,11 @@ pub trait ProjectBackend {
         None
     }
 
+    /// The kept backups of the open project's file, newest first.
+    fn backups(&self) -> Vec<novo_storage::Backup> {
+        Vec::new()
+    }
+
     /// The project as it was when `revision` was issued, if the file still
     /// keeps it (DESIGN §7).
     fn revision_snapshot(&self, _revision: novo_core::RevisionId) -> Option<Project> {
@@ -332,6 +337,9 @@ pub struct StorageBackend {
     /// nothing is written next to the user's files. `None` keeps them
     /// beside the project. Untitled projects already live in app data.
     recovery_dir: Option<PathBuf>,
+    /// The per-user folder backups of saved projects are kept under; `None`
+    /// keeps no backups.
+    backup_root: Option<PathBuf>,
     /// The open untitled project came from a kept file, so it is kept
     /// again on close even without new changes.
     keep: bool,
@@ -398,6 +406,33 @@ impl StorageBackend {
     pub fn with_recovery_dir(mut self, dir: impl Into<PathBuf>) -> Self {
         self.recovery_dir = Some(dir.into());
         self
+    }
+
+    /// Keeps a backup of each saved project under `dir`.
+    pub fn with_backup_root(mut self, dir: impl Into<PathBuf>) -> Self {
+        self.backup_root = Some(dir.into());
+        self
+    }
+
+    /// The folder of the backups of the project file at `path`.
+    fn backup_dir_of(&self, path: &Path) -> Option<PathBuf> {
+        if self.in_untitled_dir(path) {
+            return None;
+        }
+        Some(novo_storage::backup_dir(self.backup_root.as_deref()?, path))
+    }
+
+    /// Keeps a copy of what was just saved. A backup that cannot be written
+    /// does not fail the save.
+    fn back_up_saved(&mut self, path: &Path) {
+        let Some(dir) = self.backup_dir_of(path) else {
+            return;
+        };
+        if let Some(session) = self.session.as_mut()
+            && let Err(e) = session.back_up(&dir, SystemTime::now())
+        {
+            log::warn!("could not back up {}: {e}", path.display());
+        }
     }
 
     /// The recovery folder for the project file at `path`: none for
@@ -648,7 +683,16 @@ impl ProjectBackend for StorageBackend {
             remove_file_if_exists(&temp);
         }
         self.keep = false;
+        self.back_up_saved(path);
         Ok(())
+    }
+
+    fn backups(&self) -> Vec<novo_storage::Backup> {
+        self.session
+            .as_ref()
+            .and_then(|s| self.backup_dir_of(s.path()))
+            .map(|dir| novo_storage::list_backups(&dir))
+            .unwrap_or_default()
     }
 
     fn close(&mut self) -> Result<(), BackendError> {

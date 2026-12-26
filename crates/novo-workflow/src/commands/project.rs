@@ -29,6 +29,13 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         Needs::Nothing,
     ),
     cmd(
+        "file.backups",
+        "Backups",
+        "Project",
+        &["previous version", "copy", "older save", "undo save"],
+        Needs::Project,
+    ),
+    cmd(
         "file.recover",
         "Recover a damaged project",
         "Project",
@@ -695,6 +702,13 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
             Needs::Project,
         ),
         &["compare"],
+    ),
+    cmd(
+        "revision.history",
+        "Revision history",
+        "Project",
+        &["who changed", "when", "why", "versions", "log"],
+        Needs::Project,
     ),
     cmd(
         "revision.lock_page",

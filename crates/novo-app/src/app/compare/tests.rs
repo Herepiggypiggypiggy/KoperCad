@@ -16,10 +16,13 @@ fn compare_lists_what_changed_between_two_revisions_and_now() {
     let moved = d.place("mcb3", 80.0, 48.0);
     d.frame();
 
-    // Without a revision there is nothing to compare.
+    // Without a revision the window still opens: the backups, the revision
+    // history and another copy are reached from it.
     assert!(crate::app::workbench::app_runs("revision.compare"));
     d.app.run_command(&ctx, "revision.compare", None);
-    assert!(d.app.wb.revisions.compare.is_none());
+    d.frame();
+    let win = d.app.wb.revisions.compare.take().expect("the window opens");
+    assert_eq!((win.from, win.to), (Side::Now, Side::Now));
 
     let a = d
         .app
@@ -186,4 +189,54 @@ fn the_filter_shows_only_the_generated_sheets_it_names() {
     assert_eq!(names(""), ["Parts list 1", "Wire list 1"]);
     assert_eq!(names(" WIRE "), ["Wire list 1"]);
     assert!(names("cable").is_empty());
+}
+
+/// A second copy of the project on disk compares with the one that is open,
+/// without any issued revision.
+#[test]
+fn another_copy_on_disk_compares_with_the_open_project() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    d.place("mcb3", 80.0, 48.0);
+    d.frame();
+    let copy = dir.path().join("copy.kopercad");
+    let project = d.app.backend.document().unwrap().project().clone();
+    drop(novo_storage::Session::create(&copy, &project).unwrap());
+    d.place("mcb3", 120.0, 48.0);
+    d.frame();
+    d.app.compare_with_file(&copy);
+    d.frame();
+    d.frame();
+    let shown = d.app.wb.revisions.compare.as_ref().unwrap();
+    let (_, from, to, result) = shown.shown.as_ref().unwrap();
+    assert_eq!((*from, *to), (Side::File, Side::Now));
+    let rows = &result.as_ref().unwrap().rows;
+    assert!(rows.iter().any(|r| r.kind == ChangeKind::Added), "{rows:?}");
+}
+
+/// Every project counts its objects from one, so a project of its own would list nonsense.
+#[test]
+fn a_project_of_its_own_is_refused() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    d.place("mcb3", 80.0, 48.0);
+    d.frame();
+    let file = dir.path().join("own.kopercad");
+    let project = d.app.backend.document().unwrap().project().clone();
+    drop(novo_storage::Session::create(&file, &project).unwrap());
+
+    let mut other = Drive::new(&dir.path().join("second"));
+    let ctx = other.ctx.clone();
+    other.app.run(&ctx, Action::NewProject);
+    other.frame();
+    other.place("lamp", 80.0, 48.0);
+    other.frame();
+    other.app.compare_with_file(&file);
+    assert!(other.app.wb.revisions.compare.is_none());
 }

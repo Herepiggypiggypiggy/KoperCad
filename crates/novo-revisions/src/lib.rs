@@ -7,6 +7,7 @@
 
 mod compare;
 mod fields;
+mod history;
 mod issue;
 mod list;
 mod notes;
@@ -18,8 +19,9 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use novo_core::{AnyId, PageId, Project, Record, Revision, RevisionId};
 
-pub use compare::{CompareError, Comparison, Group, Side, compare, group_of};
+pub use compare::{CompareError, Comparison, Group, Side, compare, compare_states, group_of};
 pub use fields::{FieldChange, field_changes};
+pub use history::{Counts, History, HistoryEntry, history};
 pub use issue::{
     IssueError, Issued, issue_revision, issue_revision_as, issue_revision_locked,
     issue_revision_noted,
@@ -32,7 +34,7 @@ pub use notes::{
     locate as locate_note, notes_table, pdf_markers as notes_pdf_markers,
 };
 pub use report::{REPORT_ID, change_report, report_title};
-pub use restore::{RestoreError, RestoreScope, Restored, preview, restore};
+pub use restore::{RestoreError, RestoreScope, Restored, preview, restore, take_back};
 pub use sheets::{SheetChange, SheetChangeKind, changed_sheet_fingerprints, changed_sheets};
 
 /// How revisions are indexed, a project rule ("Revisions are indexed

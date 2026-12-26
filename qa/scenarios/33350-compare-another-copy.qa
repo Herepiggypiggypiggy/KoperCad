@@ -1,0 +1,46 @@
+@title Compare the open project with another copy of it from a file
+@area Project
+@env KOPERCAD_MENU_NAMES=1
+fresh
+key ctrl+n
+wait 20
+answer_dialog ~/Documents/KoperCAD/first.kopercad
+key ctrl+s
+wait 20
+key q
+wait 4
+text circuit breaker
+wait 6
+click_text "Miniature circuit breaker, 3-pole" Button
+wait 6
+click 700 200
+wait 8
+key Escape
+wait 6
+answer_dialog ~/Documents/KoperCAD/second.kopercad
+key ctrl+shift+s
+wait 20
+answer_dialog ~/Documents/KoperCAD/first.kopercad
+key ctrl+k
+wait 4
+text Revision history
+wait 6
+key Enter
+wait 8
+click_text "Compare with another copy…"
+wait 30
+expect "2 added"
+shot 01-compare
+check_layout
+key ctrl+s
+wait 20
+key ctrl+k
+wait 4
+text Backups
+wait 6
+key Enter
+wait 10
+click_text "Compare" #1
+wait 30
+expect "Backup "
+shot 02-compare-backup

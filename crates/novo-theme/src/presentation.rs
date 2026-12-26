@@ -241,6 +241,7 @@ pub const TABLE: &[Presentation] = &[
         "Open read-only",
     ),
     row("file.recover", p(icons::FIRST_AID_KIT), "Recover project"),
+    row("file.backups", p(icons::CLOCK_COUNTER_CLOCKWISE), "Backups"),
     row("file.example", p(icons::LIGHTBULB), "Open example"),
     row(
         "file.example_starter",
@@ -400,6 +401,11 @@ pub const TABLE: &[Presentation] = &[
     ),
     row("revision.issue", p(icons::FLAG), "Issue revision"),
     row("revision.compare", p(icons::GIT_DIFF), "Compare revisions"),
+    row(
+        "revision.history",
+        p(icons::CLOCK_COUNTER_CLOCKWISE),
+        "Revision history",
+    ),
     row("revision.lock_page", p(icons::LOCK_SIMPLE), "Lock page"),
     row(
         "revision.unlock_page",

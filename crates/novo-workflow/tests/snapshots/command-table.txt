@@ -10,6 +10,7 @@ Export
 CommandInfo { id: "file.new", label: "New project", group: "Project", keywords: ["create"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.open", label: "Open project", group: "Project", keywords: ["load"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.open_read_only", label: "Open read-only", group: "Project", keywords: ["view only", "look", "locked", "share"], verbs: [], arguments: [], needs: Nothing }
+CommandInfo { id: "file.backups", label: "Backups", group: "Project", keywords: ["previous version", "copy", "older save", "undo save"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "file.recover", label: "Recover a damaged project", group: "Project", keywords: ["repair", "corrupt", "broken", "salvage", "restore", "damaged file", "cannot open", "will not open"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example", label: "Open example", group: "Project", keywords: ["sample", "motor starter", "demo", "templates", "examples"], verbs: [], arguments: [], needs: Nothing }
 CommandInfo { id: "file.example_starter", label: "Open example: motor starter", group: "Project", keywords: ["sample", "motor starter", "demo", "example", "small"], verbs: [], arguments: [], needs: Nothing }
@@ -65,6 +66,7 @@ CommandInfo { id: "project.untie", label: "Selection always appears (untie from 
 CommandInfo { id: "project.generate", label: "Generate pages from a spec sheet", group: "Project", keywords: ["spec sheet", "generate project", "from excel", "from csv", "macros"], verbs: ["generate"], arguments: [], needs: Project }
 CommandInfo { id: "revision.issue", label: "Issue revision", group: "Project", keywords: ["release", "checkpoint", "new revision", "freeze"], verbs: ["issue", "revision"], arguments: [], needs: Project }
 CommandInfo { id: "revision.compare", label: "Compare revisions", group: "Project", keywords: ["diff", "what changed", "between revisions", "revision list"], verbs: ["compare"], arguments: [], needs: Project }
+CommandInfo { id: "revision.history", label: "Revision history", group: "Project", keywords: ["who changed", "when", "why", "versions", "log"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "revision.lock_page", label: "Lock page", group: "Project", keywords: ["protect", "released sheet", "read only", "freeze edits"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "revision.unlock_page", label: "Unlock page", group: "Project", keywords: ["unprotect", "edit released sheet"], verbs: [], arguments: [], needs: Project }
 CommandInfo { id: "revision.restore_page", label: "Restore page to revision", group: "Project", keywords: ["go back", "undo to revision", "revert page", "old version"], verbs: ["restore"], arguments: [], needs: Project }
@@ -531,6 +533,7 @@ Binding { chord: Chord { ctrl: false, shift: false, alt: false, key: F(1) }, sco
 Aliases { command: "file.new", verbs: [], words: ["nieuw project", "nieuw"] }
 Aliases { command: "file.open", verbs: [], words: ["project openen", "openen", "bestand openen", "recent", "onlangs geopend"] }
 Aliases { command: "file.open_read_only", verbs: [], words: ["alleen lezen openen", "alleen lezen", "inzien", "bekijken"] }
+Aliases { command: "file.backups", verbs: ["reservekopie"], words: ["back-ups", "eerdere versie", "veiligheidskopie"] }
 Aliases { command: "file.recover", verbs: [], words: ["beschadigd project herstellen", "herstellen", "repareren", "kapot", "beschadigd"] }
 Aliases { command: "file.example", verbs: [], words: ["voorbeeld openen", "voorbeeld"] }
 Aliases { command: "file.example_starter", verbs: [], words: ["motorstarter voorbeeld"] }
@@ -615,6 +618,7 @@ Aliases { command: "project.generate", verbs: ["genereer"], words: ["genereren",
 Aliases { command: "terminal.toggle_pe", verbs: ["pe-klem"], words: ["aardklem", "aarde"] }
 Aliases { command: "revision.issue", verbs: ["revisie"], words: ["uitgeven", "versie", "vrijgeven"] }
 Aliases { command: "revision.compare", verbs: ["vergelijk"], words: ["verschil", "revisies vergelijken"] }
+Aliases { command: "revision.history", verbs: ["historie"], words: ["revisiegeschiedenis", "wie wat wanneer"] }
 Aliases { command: "revision.lock_page", verbs: ["vergrendel"], words: ["blad vergrendelen", "beveiligen"] }
 Aliases { command: "revision.unlock_page", verbs: ["ontgrendel"], words: ["blad ontgrendelen"] }
 Aliases { command: "revision.restore_page", verbs: ["herstel"], words: ["terugzetten", "oude versie"] }

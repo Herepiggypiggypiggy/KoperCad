@@ -240,6 +240,14 @@ const REGROUPED: &[(&str, MenuPlace)] = &[
 /// Commands that are a key or a pointer gesture and have no menu row.
 const PALETTE_ONLY: &[(&str, &str)] = &[
     (
+        "file.backups",
+        "the \"Backups…\" button in the Compare revisions window and the command field; the File menu is at its row ceiling",
+    ),
+    (
+        "revision.history",
+        "the \"Revision history…\" button in the Compare revisions window and the command field; the File menu is at its row ceiling",
+    ),
+    (
         "part.numbers_show",
         "the Inspector Part row switch, Preferences > Part numbers on the drawing and the command field; the menus are at their row ceiling",
     ),
