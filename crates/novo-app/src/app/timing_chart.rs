@@ -21,7 +21,7 @@ pub(super) struct Marks<'a> {
     /// Where the recording was paused and taken up again.
     pub breaks: &'a [f64],
     /// Where the trigger fired.
-    pub trigger: Option<f64>,
+    pub triggers: &'a [f64],
 }
 
 /// What was drawn, for clicks and hovers.
@@ -240,7 +240,7 @@ pub(super) fn draw(
     for &t in marks.breaks {
         vertical(t, egui::Stroke::new(1.0, palette.text_tertiary), "paused");
     }
-    if let Some(t) = marks.trigger {
+    for &t in marks.triggers {
         vertical(t, egui::Stroke::new(1.5, palette.warning), "T");
     }
     for (t, name) in marks.cursors.iter().zip(["A", "B"]) {

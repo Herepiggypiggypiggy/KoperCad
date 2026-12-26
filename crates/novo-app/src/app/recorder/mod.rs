@@ -10,12 +10,13 @@
 
 mod measure_view;
 mod picker;
+mod trigger_view;
 
 use std::collections::BTreeSet;
 
 use eframe::egui;
 use novo_core::{PageId, Project, SymbolId};
-use novo_sim::recorder::{Edge, Recorder, SignalKey, SignalKind, Trigger, to_csv};
+use novo_sim::recorder::{Recorder, SignalKey, SignalKind, to_csv};
 use novo_sim::timing::{Level as Signal, TimingDiagram, format_time};
 
 use super::NovoApp;
@@ -40,6 +41,7 @@ pub(super) enum View {
     #[default]
     Chart,
     Measure,
+    Trigger,
 }
 
 /// What the recorder window remembers.
@@ -60,9 +62,7 @@ pub(super) struct RecorderLive {
     hidden: BTreeSet<SignalKind>,
     currents: bool,
     filter: String,
-    trigger_signal: Option<SignalKey>,
-    trigger_edge: Edge,
-    trigger_after: f64,
+    trigger: trigger_view::Form,
     /// The row names as last drawn, for the scene dump.
     pub(super) shown: Vec<String>,
 }
@@ -82,9 +82,7 @@ impl Default for RecorderLive {
             hidden: BTreeSet::new(),
             currents: true,
             filter: String::new(),
-            trigger_signal: None,
-            trigger_edge: Edge::Rise,
-            trigger_after: 2.0,
+            trigger: trigger_view::Form::default(),
             shown: Vec::new(),
         }
     }
@@ -99,6 +97,7 @@ impl RecorderLive {
         self.end = None;
         // A trigger or a delay names a symbol: it may not exist in another drawing.
         self.delay = measure_view::Delay::default();
+        self.trigger = trigger_view::Form::default();
         self.rec.set_trigger(None);
     }
 
@@ -161,6 +160,9 @@ impl RecorderLive {
                 )
             }
             (true, _, _) => format!("Paused at {at}"),
+            (false, _, Some(t)) if !t.stop => {
+                format!("Recording {at}, {} marked", self.rec.marks().len())
+            }
             (false, _, Some(_)) => format!("Recording {at}, trigger armed"),
             (false, _, None) => format!("Recording {at}"),
         }
@@ -291,7 +293,7 @@ fn body(
     out: &mut Out,
 ) {
     let (diagram, keys) = state.diagram(project, page);
-    toolbar(ui, state, &diagram, &keys, out);
+    toolbar(ui, state, out);
     state.shown = diagram.channels.iter().map(|c| c.name.clone()).collect();
     if state.rec.signals().is_empty() {
         ui.weak("Nothing to record: the drawing has no contacts, coils, lamps or motors.");
@@ -301,15 +303,22 @@ fn body(
         ui.weak("No row matches: change the filter or the Rows menu.");
         return;
     }
-    if state.view == View::Measure {
-        measure_view::show(ui, state, &diagram, &keys);
-        return;
+    match state.view {
+        View::Chart => {}
+        View::Measure => {
+            measure_view::show(ui, state, &diagram, &keys);
+            return;
+        }
+        View::Trigger => {
+            trigger_view::show(ui, state, &diagram, &keys);
+            return;
+        }
     }
     let breaks = state.rec.breaks().to_vec();
     let marks = Marks {
         cursors: state.cursors,
         breaks: &breaks,
-        trigger: state.rec.fired(),
+        triggers: state.rec.marks(),
     };
     let label_w = (ui.available_width() * 0.2).clamp(110.0, 190.0);
     let chart = timing_chart::draw(
@@ -395,13 +404,7 @@ fn state_at(diagram: &TimingDiagram, i: usize, t: f64) -> String {
     )
 }
 
-fn toolbar(
-    ui: &mut egui::Ui,
-    state: &mut RecorderLive,
-    diagram: &TimingDiagram,
-    keys: &[SignalKey],
-    out: &mut Out,
-) {
+fn toolbar(ui: &mut egui::Ui, state: &mut RecorderLive, out: &mut Out) {
     ui.horizontal_wrapped(|ui| {
         let paused = state.rec.paused();
         if ui
@@ -456,7 +459,12 @@ fn toolbar(
                 .hint_text("Filter by tag")
                 .desired_width(90.0),
         );
-        trigger_menu(ui, state, diagram, keys);
+        let title = if state.rec.trigger().is_some() {
+            "Trigger: on"
+        } else {
+            "Trigger"
+        };
+        ui.selectable_value(&mut state.view, View::Trigger, title);
         ui.menu_button("Export", |ui| {
             for (format, label) in [
                 ("csv", "Table (CSV)…"),
@@ -492,68 +500,6 @@ fn toolbar(
 fn staying_open() -> egui::containers::menu::MenuConfig {
     egui::containers::menu::MenuConfig::new()
         .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
-}
-
-fn trigger_menu(
-    ui: &mut egui::Ui,
-    state: &mut RecorderLive,
-    diagram: &TimingDiagram,
-    keys: &[SignalKey],
-) {
-    let armed = state.rec.trigger().is_some();
-    let title = if armed { "Trigger: on" } else { "Trigger" };
-    egui::containers::menu::MenuButton::new(title)
-        .config(staying_open())
-        .ui(ui, |ui| {
-            ui.label("Stop the recording shortly after a change.");
-            // A list in the menu itself: a dropdown's own popup would close it.
-            egui::ScrollArea::vertical()
-                .id_salt("recorder_trigger")
-                .max_height(160.0)
-                .show(ui, |ui| {
-                    for (i, &key) in keys.iter().enumerate() {
-                        let c = &diagram.channels[i];
-                        let name = format!("{} ({})", c.name, c.group);
-                        ui.selectable_value(&mut state.trigger_signal, Some(key), name);
-                    }
-                });
-            ui.horizontal(|ui| {
-                for (edge, label) in [
-                    (Edge::Rise, "Turns on"),
-                    (Edge::Fall, "Turns off"),
-                    (Edge::Either, "Either"),
-                ] {
-                    ui.selectable_value(&mut state.trigger_edge, edge, label);
-                }
-            });
-            ui.horizontal(|ui| {
-                ui.label("Stop after");
-                ui.add(
-                    novo_theme::kit::NumberField::new(&mut state.trigger_after)
-                        .step(0.5)
-                        .unit("s")
-                        .range(0.0..=60.0),
-                );
-            });
-            ui.horizontal(|ui| {
-                if let Some(signal) = state.trigger_signal
-                    && ui.button("Arm").clicked()
-                {
-                    state.rec.set_trigger(Some(Trigger {
-                        signal,
-                        edge: state.trigger_edge,
-                        after: state.trigger_after,
-                    }));
-                    state.rec.set_paused(false);
-                    state.end = None;
-                    ui.close();
-                }
-                if armed && ui.button("Remove").clicked() {
-                    state.rec.set_trigger(None);
-                    ui.close();
-                }
-            });
-        });
 }
 
 #[cfg(test)]

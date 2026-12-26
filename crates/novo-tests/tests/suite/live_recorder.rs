@@ -208,11 +208,9 @@ fn a_trigger_stops_the_recording_after_the_event() {
         kind: SignalKind::Coil,
         symbol: bench.symbol("-K2", "contactor"),
     };
-    bench.recorder.set_trigger(Some(Trigger {
-        signal: delta,
-        edge: Edge::Rise,
-        after: 1.0,
-    }));
+    bench
+        .recorder
+        .set_trigger(Some(Trigger::on_edge(delta, Edge::Rise, 1.0)));
     bench.run(1.0);
     bench.press("-S2");
     bench.run(20.0);

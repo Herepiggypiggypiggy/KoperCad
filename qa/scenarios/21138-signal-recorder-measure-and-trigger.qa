@@ -34,6 +34,8 @@ expect "B − A"
 click_text "Trigger"
 wait 10
 shot recorder-trigger
+click_text "choose a signal"
+wait 10
 click_text "-K3 (Coils)"
 wait 10
 click_text "Arm"
