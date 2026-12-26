@@ -28,9 +28,9 @@ fn the_bar_only_moves_forward_through_levels() {
     let mid = fraction(&LEVELS, &progress(Fidelity::Coarse, 1e-2, false));
     let done = fraction(&LEVELS, &progress(Fidelity::Coarse, 1e-9, true));
     let next = fraction(&LEVELS, &progress(Fidelity::Medium, 1.0, false));
-    assert_eq!(start, 0.0);
+    assert!(start < 0.01, "{start}");
     assert!(start < mid && mid < done);
-    assert!((done - next).abs() < 1e-6, "{done} vs {next}");
+    assert!((done - next).abs() < 0.01, "{done} vs {next}");
     assert_eq!(
         fraction(&LEVELS, &progress(Fidelity::Fine, 1e-9, true)),
         1.0
@@ -76,4 +76,15 @@ fn before_the_first_iteration_the_bar_says_what_it_is_doing() {
     assert!(!text.contains("starting"), "{text}");
     // No stage named yet: it still says it is working, not that it is meshing.
     assert!(preparing_label("", 3.0).starts_with("setting up"));
+}
+
+#[test]
+fn a_level_whose_residual_sits_still_still_advances_with_the_time_it_has_used() {
+    let mut p = progress(Fidelity::Coarse, 1.0, false);
+    p.elapsed_s = 90.0;
+    let half = fraction(&LEVELS, &p);
+    // Half the coarse budget (180 s) of the first of three levels: about a sixth.
+    assert!((half - 1.0 / 6.0).abs() < 0.01, "{half}");
+    p.elapsed_s = 100_000.0;
+    assert!(fraction(&LEVELS, &p) < 1.0 / 3.0, "never claims the level is done");
 }

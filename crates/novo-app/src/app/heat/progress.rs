@@ -30,13 +30,25 @@ pub(in crate::app) fn fraction(levels: &[Fidelity], p: &Progress) -> f32 {
         1.0
     } else {
         let r = p.residuals.max();
-        if r.is_finite() && r > 0.0 {
+        let by_residual = if r.is_finite() && r > 0.0 {
             (-r.log10() / -TARGET.log10()).clamp(0.0, 1.0)
         } else {
             0.0
-        }
+        };
+        // A level ends at the latest at its wall-clock budget, so the time spent is a floor for
+        // how far it is: a residual that sits still for a minute no longer reads as 7 %. Held
+        // under 0.97 because a level that is not steady yet may also end early or exactly then.
+        by_residual.max(by_time(p.fidelity, p.elapsed_s))
     };
     (((at + within) / n) as f32).clamp(0.0, 1.0)
+}
+
+/// The share of a level's wall-clock budget spent, at most 0.97; 0 where the level has no budget.
+fn by_time(fidelity: Fidelity, elapsed_s: f64) -> f64 {
+    novo_cfd::cabinet::Tuning::default()
+        .level(fidelity)
+        .and_then(|l| l.max_wall)
+        .map_or(0.0, |w| (elapsed_s / w.as_secs_f64().max(1.0)).clamp(0.0, 0.97))
 }
 
 pub(in crate::app) fn label(p: &Progress, secs: f64) -> String {
