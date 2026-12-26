@@ -750,8 +750,14 @@ impl LiveView {
 
     /// After a repair: the circuits that depend on the repaired devices come to rest (their
     /// buttons, hand-switched coils and sealed-in contactors), the rest of the plant keeps
-    /// running. False when that cannot be told, and the caller rests the whole plant.
-    pub(super) fn rest_circuit_of(&mut self, project: &Project, repaired: &[Defect]) -> bool {
+    /// running. A sealed-in line that would pull one of the `proof` coils in by itself rests too.
+    /// False when that cannot be told, and the caller rests the whole plant.
+    pub(super) fn rest_circuit_of(
+        &mut self,
+        project: &Project,
+        repaired: &[Defect],
+        proof: &[&str],
+    ) -> bool {
         let devices: Option<Vec<&str>> = repaired.iter().map(Defect::sits_on_device).collect();
         let Some(devices) = devices.filter(|d| !d.is_empty()) else {
             return false;
@@ -763,7 +769,7 @@ impl LiveView {
         let Some(solved) = self.solved.as_mut() else {
             return false;
         };
-        let Some(gone) = novo_sim::inject::resting_after_repair(
+        let Some(mut gone) = novo_sim::inject::resting_after_repair(
             project,
             &self.poles,
             &self.forced,
@@ -785,6 +791,24 @@ impl LiveView {
                 }
             }
         }
+        let left: BTreeSet<SymbolId> = solved
+            .settled
+            .energized
+            .difference(&gone)
+            .copied()
+            .collect();
+        let forced: BTreeSet<SymbolId> = self.forced.difference(&gone).copied().collect();
+        let Some(sealed) = novo_sim::inject::resting_for_proof(
+            project,
+            &self.poles,
+            &forced,
+            &left,
+            &self.clock,
+            proof,
+        ) else {
+            return false;
+        };
+        gone.extend(sealed);
         solved.settled.energized.retain(|coil| !gone.contains(coil));
         self.forced.retain(|coil| !gone.contains(coil));
         self.pushing = None;
