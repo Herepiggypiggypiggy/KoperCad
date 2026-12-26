@@ -1030,6 +1030,9 @@ impl SchematicView {
             return ChangeSet::default();
         };
         let out = self.canvas.show(ui, scene.scene());
+        if out.cursor_raw.is_none() {
+            self.editor.pointer_left();
+        }
         self.band_count = out.band_count;
         if out.fingers {
             // Two fingers move the view: what one of them had begun is put
