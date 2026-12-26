@@ -323,6 +323,7 @@ impl NovoApp {
         };
         let name = supply.name.clone();
         let kept = got.config.to_pairs();
+        let incoming = got.config.incoming_pairs();
         let mut notes = vec![format!(
             "Incoming switch sized for about {:.0} A (estimate from the feeder list and the diversity).",
             got.demand_a_estimate
@@ -345,6 +346,11 @@ impl NovoApp {
                             &format!("mcc.config.{key}"),
                             Some(value.into()),
                         )?;
+                    }
+                    // What the Issues list compares: the incoming switch with the demand and the
+                    // supply (`novo_checks::ProblemKind::IncomingSupply`).
+                    for (key, value) in incoming {
+                        novo_checks::standards::set_info_property(tx, &key, Some(value))?;
                     }
                     // The front matter of the reports reads the control voltage from here; the
                     // lineup's control supply is 24 V DC (PW-A-028).
