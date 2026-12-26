@@ -70,8 +70,10 @@ check_layout
 try click_text "Next"
 wait 12
 note step 8 free-core
-expect "See the free core of the transmitter cable"
+expect "The free core of the transmitter cable"
 shot 08-free-core-card
+click_row cable.list "=P1-W1"
+wait 10
 wait 12
 shot 08-free-core-after
 check_layout
