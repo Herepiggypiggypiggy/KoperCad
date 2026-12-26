@@ -179,6 +179,19 @@ name = "+24V.TOP"
 at = [40.0, 166.0]
 
 [[element]]
+kind = "junction"
+page = "3"
+id = "fo0j"
+at = [40.0, 150.0]
+
+[[element]]
+kind = "interruption"
+page = "3"
+id = "fo0r"
+name = "+24V.TOP.R"
+at = [56.0, 166.0]
+
+[[element]]
 kind = "feed"
 page = "3"
 id = "fa1"
@@ -216,6 +229,19 @@ id = "fo1"
 name = "+24V.BOT"
 at = [110.0, 166.0]
 
+[[element]]
+kind = "junction"
+page = "3"
+id = "fo1j"
+at = [110.0, 150.0]
+
+[[element]]
+kind = "interruption"
+page = "3"
+id = "fo1r"
+name = "+24V.BOT.R"
+at = [126.0, 166.0]
+
 [[rung]]
 page = "4"
 from = "+24V.TOP"
@@ -223,15 +249,12 @@ from_interruption = true
 x = 30.0
 to = "0V"
 
-[[rung.item]]
-kind = "series"
-symbol = "iec/operators/emergency_stop"
-tag = "=HST+CAB-S0"
+
 
 [[rung.item]]
 kind = "series"
-symbol = "iec/contacts/nc"
-tag = "=HST+CAB-Q1"
+symbol = "iec/contacts/no"
+tag = "=HST+CAB-K4"
 
 [[rung.item]]
 kind = "series"
@@ -256,15 +279,12 @@ from_interruption = true
 x = 100.0
 to = "0V"
 
-[[rung.item]]
-kind = "series"
-symbol = "iec/contacts/nc"
-tag = "=HST+CAB-S0"
+
 
 [[rung.item]]
 kind = "series"
-symbol = "iec/contacts/nc"
-tag = "=HST+CAB-Q1"
+symbol = "iec/contacts/no"
+tag = "=HST+CAB-K5"
 
 [[rung.item]]
 kind = "series"
@@ -327,3 +347,55 @@ kind = "junction"
 page = "2"
 id = "jb1"
 at = [48.0, 120.0]
+
+# Release relays: -K4 (up) and -K5 (down) come in only while their button is up, and only then
+# can a press start the motor. A button kept pressed or stuck starts nothing when power returns.
+[[rung]]
+page = "4"
+from = "+24V.TOP.R"
+from_interruption = true
+x = 260.0
+to = "0V"
+[[rung.item]]
+kind = "series"
+symbol = "iec/operators/emergency_stop"
+tag = "=HST+CAB-S0"
+[[rung.item]]
+kind = "series"
+symbol = "iec/contacts/nc"
+tag = "=HST+CAB-Q1"
+[[rung.item]]
+kind = "either"
+a_symbol = "iec/contacts/nc"
+a_tag = "=HST+CAB-S1"
+b_symbol = "iec/contacts/no"
+b_tag = "=HST+CAB-K4"
+[[rung.item]]
+kind = "series"
+symbol = "iec/coils/contactor"
+tag = "=HST+CAB-K4"
+
+[[rung]]
+page = "4"
+from = "+24V.BOT.R"
+from_interruption = true
+x = 310.0
+to = "0V"
+[[rung.item]]
+kind = "series"
+symbol = "iec/contacts/nc"
+tag = "=HST+CAB-S0"
+[[rung.item]]
+kind = "series"
+symbol = "iec/contacts/nc"
+tag = "=HST+CAB-Q1"
+[[rung.item]]
+kind = "either"
+a_symbol = "iec/contacts/nc"
+a_tag = "=HST+CAB-S2"
+b_symbol = "iec/contacts/no"
+b_tag = "=HST+CAB-K5"
+[[rung.item]]
+kind = "series"
+symbol = "iec/coils/contactor"
+tag = "=HST+CAB-K5"

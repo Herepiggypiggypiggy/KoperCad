@@ -1,6 +1,14 @@
 # Generic planning articles: the example has no maker data (illustration only).
 
 [[article]]
+id = "PUSHBUTTON-22MM-1NO-1NC"
+description = "Push button 22 mm, black, 1 make and 1 break contact"
+size = [30.0, 30.0, 40.0]
+loss_w = 0.0
+generic = true
+reason = "illustrative planning article, no maker part chosen"
+
+[[article]]
 id = "SD-3P-32A"
 description = "Switch-disconnector 3 pole, 32 A, lockable handle"
 size = [54.0, 90.0, 70.0]
@@ -120,13 +128,23 @@ article = "RELAY-1CO-24VDC"
 description = "Safety edge relay"
 
 [[device]]
+tag = "=DOR+CAB-K4"
+catalog = ["Siemens", "3RH2122-1BB40"]
+description = "Up start button released"
+
+[[device]]
+tag = "=DOR+CAB-K5"
+catalog = ["Siemens", "3RH2122-1BB40"]
+description = "Down start button released"
+
+[[device]]
 tag = "=DOR+CAB-S1"
-catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+article = "PUSHBUTTON-22MM-1NO-1NC"
 description = "Door up"
 
 [[device]]
 tag = "=DOR+CAB-S2"
-catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+article = "PUSHBUTTON-22MM-1NO-1NC"
 description = "Door down"
 
 [[device]]

@@ -120,7 +120,7 @@ fn no_shipped_example_restarts_a_motor_by_itself() {
             continue;
         }
         failures.extend(
-            restarts(example.project())
+            restarts(example.project(), StartButton::LetGo)
                 .into_iter()
                 .map(|f| format!("{}: {f}", example.id)),
         );
@@ -128,12 +128,49 @@ fn no_shipped_example_restarts_a_motor_by_itself() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
-/// The motors of a project that run again after something is switched off and back on.
-fn restarts(project: &Project) -> Vec<String> {
+/// These examples have an emergency stop or a moving part people stand at, so they also ignore a start button that is kept pressed
+/// or has a stuck contact: the motor waits until the button has been let go and pressed again. The
+/// other examples are plain start/stop circuits.
+const KEPT_PRESSED_IS_NO_START: &[&str] =
+    &["pump-station", "estop-machine", "hoist-basic", "roller-door"];
+
+#[test]
+fn a_start_button_kept_pressed_or_stuck_starts_nothing_again() {
+    let mut failures = Vec::new();
+    for example in examples() {
+        if !KEPT_PRESSED_IS_NO_START.contains(&example.id) {
+            continue;
+        }
+        for start in [StartButton::Held, StartButton::Stuck] {
+            failures.extend(
+                restarts(example.project(), start)
+                    .into_iter()
+                    .map(|f| format!("{} ({start:?}): {f}", example.id)),
+            );
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// What the person does with the start buttons.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum StartButton {
+    /// Presses and lets go.
+    LetGo,
+    /// Starts, then presses again and never lets go.
+    Held,
+    /// A contact that is closed from the beginning, before any reset.
+    Stuck,
+}
+
+/// The motors of a project that run again after something is switched off and back on (or, with a
+/// stuck start button, that run at all).
+fn restarts(project: &Project, how: StartButton) -> Vec<String> {
     use novo_sim::walkthrough::{Action, Check, MotorIs, Step, Verdict, Walkthrough, run};
     let mut motors = Vec::new();
     // Push buttons that start or reset, switches left on, and everything that switches off.
     let (mut pushed, mut held, mut trips) = (Vec::new(), Vec::new(), Vec::new());
+    let mut resets = Vec::new();
     for d in project.devices() {
         let tag = d.tag.to_string();
         let symbols = project.symbols_of_device(d.id);
@@ -141,7 +178,11 @@ fn restarts(project: &Project) -> Vec<String> {
         if has("/motors/") {
             motors.push(tag);
         } else if has("operators/pushbutton_no") {
-            pushed.push(tag);
+            if d.description.to_lowercase().contains("reset") {
+                resets.push(tag);
+            } else {
+                pushed.push(tag);
+            }
         } else if has("operators/selector_no") || has("operators/keyswitch_no") {
             held.push(tag);
         } else if has("emergency_stop") {
@@ -176,12 +217,26 @@ fn restarts(project: &Project) -> Vec<String> {
         },
         note: device.into(),
     };
-    // Switches on, then every button twice: a reset has to come before a start.
+    // A machine whose only button is its reset is started with it.
+    if pushed.is_empty() {
+        pushed = std::mem::take(&mut resets);
+    }
+    // Switches on, then reset and start, twice.
     let mut start: Vec<Step> = held.iter().map(|s| operate(0.5, s, true)).collect();
-    // A reset has to come before a start: every button twice.
-    for at in [0.2, 0.6] {
-        start.extend(pushed.iter().map(|b| operate(at, b, true)));
-        start.extend(pushed.iter().map(|b| operate(at + 0.2, b, false)));
+    if how == StartButton::Stuck {
+        start.extend(pushed.iter().map(|b| operate(0.05, b, true)));
+    }
+    for at in [0.2, 1.0] {
+        start.extend(resets.iter().map(|b| operate(at, b, true)));
+        start.extend(resets.iter().map(|b| operate(at + 0.1, b, false)));
+        if how != StartButton::Stuck {
+            start.extend(pushed.iter().map(|b| operate(at + 0.3, b, true)));
+            start.extend(pushed.iter().map(|b| operate(at + 0.5, b, false)));
+        }
+    }
+    // Kept down while the machine runs, so it is already down when something is switched off.
+    if how == StartButton::Held {
+        start.extend(pushed.iter().map(|b| operate(1.7, b, true)));
     }
     let ran_at = 2.0;
     let walk = |steps: Vec<Step>| {
@@ -200,10 +255,19 @@ fn restarts(project: &Project) -> Vec<String> {
     };
     let mut steps = start.clone();
     steps.extend(motors.iter().map(|m| stopped(ran_at, m)));
+    if how == StartButton::Stuck {
+        return walk(steps)
+            .into_iter()
+            .map(|s| format!("{} runs with the start contact stuck closed", s.note))
+            .collect();
+    }
     // A motor that the check "stopped" fails for is running.
     let running: Vec<String> = walk(steps).into_iter().map(|s| s.note).collect();
     if running.is_empty() {
-        return Vec::new();
+        return match how {
+            StartButton::Held => vec!["no motor ran, so nothing was checked".into()],
+            _ => Vec::new(),
+        };
     }
     // Everything of one kind is switched off and on together: a motor that restarts after its own
     // breaker, its supply or an emergency stop shows all the same, and a plant of hundreds of
@@ -230,6 +294,9 @@ fn restarts(project: &Project) -> Vec<String> {
         // Those that never stopped are not restarts: only the ones that had stopped count.
         steps.extend(running.iter().map(|m| stopped(ran_at + 1.0, m)));
         steps.extend(group.iter().map(|t| operate(ran_at + 1.2, t, false)));
+        // The reset is pressed again once everything is back.
+        steps.extend(resets.iter().map(|b| operate(ran_at + 1.6, b, true)));
+        steps.extend(resets.iter().map(|b| operate(ran_at + 1.7, b, false)));
         steps.extend(running.iter().map(|m| stopped(ran_at + 3.0, m)));
         let failed = walk(steps);
         let never: std::collections::BTreeSet<&String> = failed

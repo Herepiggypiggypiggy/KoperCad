@@ -6,7 +6,8 @@ contactor and drive per pump, screened motor cables with the screen bonded to PE
 pressure transmitter (4 to 20 mA into drive 1, the duty pump follows it) and a dry-run float switch.
 The float switch is a break contact: its output is the `LVL` net that releases the pump run relays,
 so low level stops both pumps. The emergency stop opens both line contactors. After an emergency stop, a tripped breaker or a lost
-supply nothing starts by itself: press reset (S1), then the start button of each pump (S10, S20). Six
+supply nothing starts by itself: press reset (S1), then the start button of each pump (S10, S20). A start button that is kept pressed or stuck starts nothing: relay K14 (pump 1) or
+K24 (pump 2) comes in only while the button is up, and only then can a press start the pump. Six
 pages: supply and 24 V, pump drives, sensors, control, drive fault signals, reset and start.
 
 Built from this spec folder (`kopercad-cli example build examples/pump-station out.kopercad`); the app

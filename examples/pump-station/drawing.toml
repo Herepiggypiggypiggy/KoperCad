@@ -719,16 +719,38 @@ id = "en2"
 name = "EN2"
 at = [152.0, 144.0]
 
+# Pump 1: -K14 comes in only while the start button is up (its break contact), and only
+# then can a press start the pump. A button kept pressed or stuck starts nothing.
 [[rung]]
 page = "6"
 from = "EN1"
 from_interruption = true
-x = 200.0
+x = 180.0
 to = "0V"
 [[rung.item]]
 kind = "series"
 symbol = "iec/contacts/nc"
 tag = "=PMP+CAB-Q1"
+[[rung.item]]
+kind = "either"
+a_symbol = "iec/contacts/nc"
+a_tag = "=PMP+CAB-S10"
+b_symbol = "iec/contacts/no"
+b_tag = "=PMP+CAB-K14"
+[[rung.item]]
+kind = "series"
+symbol = "iec/coils/contactor"
+tag = "=PMP+CAB-K14"
+
+[[rung]]
+page = "6"
+from = "+24V"
+x = 230.0
+to = "0V"
+[[rung.item]]
+kind = "series"
+symbol = "iec/contacts/no"
+tag = "=PMP+CAB-K14"
 [[rung.item]]
 kind = "hold"
 symbol = "iec/operators/pushbutton_no"
@@ -739,16 +761,38 @@ kind = "series"
 symbol = "iec/coils/contactor"
 tag = "=PMP+CAB-K13"
 
+# Pump 2: -K24 comes in only while the start button is up (its break contact), and only
+# then can a press start the pump. A button kept pressed or stuck starts nothing.
 [[rung]]
 page = "6"
 from = "EN2"
 from_interruption = true
-x = 280.0
+x = 290.0
 to = "0V"
 [[rung.item]]
 kind = "series"
 symbol = "iec/contacts/nc"
 tag = "=PMP+CAB-Q2"
+[[rung.item]]
+kind = "either"
+a_symbol = "iec/contacts/nc"
+a_tag = "=PMP+CAB-S20"
+b_symbol = "iec/contacts/no"
+b_tag = "=PMP+CAB-K24"
+[[rung.item]]
+kind = "series"
+symbol = "iec/coils/contactor"
+tag = "=PMP+CAB-K24"
+
+[[rung]]
+page = "6"
+from = "+24V"
+x = 340.0
+to = "0V"
+[[rung.item]]
+kind = "series"
+symbol = "iec/contacts/no"
+tag = "=PMP+CAB-K24"
 [[rung.item]]
 kind = "hold"
 symbol = "iec/operators/pushbutton_no"

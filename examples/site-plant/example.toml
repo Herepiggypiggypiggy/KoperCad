@@ -1,7 +1,7 @@
 schema = 1
 id = "site-plant"
 name = "Site cabinet (example)"
-description = """A whole small site in one cabinet lineup: an incoming and control section with the 250 A main switch and the 24 V supply, and six feeder sections of six direct-on-line motors each (raw water pumps, process pumps, mixers, conveyors, fans, utilities), 36 motors in all. Each section is its own enclosure (+CAB1 to +CAB7), sized from its parts, heat-checked and given its own cable entries; every feeder section has its busbar, and a 24 V / 0 V control link runs from the incoming section to each feeder section through the side walls of the row. Illustration only: ratings, lengths and the 400 V / 50 kA supply are planning values to replace with your own."""
+description = """A whole small site in one cabinet lineup: an incoming and control section with the 250 A main switch and the 24 V supply, and six feeder sections of six direct-on-line motors each (raw water pumps, process pumps, mixers, conveyors, fans, utilities), 36 motors in all. Each motor has a run selector and a start button; after a trip or a lost supply it waits for a new start, but a start button kept pressed starts it again. Each section is its own enclosure (+CAB1 to +CAB7), sized from its parts, heat-checked and given its own cable entries; every feeder section has its busbar, and a 24 V / 0 V control link runs from the incoming section to each feeder section through the side walls of the row. Illustration only: ratings, lengths and the 400 V / 50 kA supply are planning values to replace with your own."""
 plant = "=SITE"
 cabinet = "+CAB1"
 supply_v = 400.0
