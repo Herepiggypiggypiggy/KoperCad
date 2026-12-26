@@ -154,6 +154,9 @@ pub struct ProtectiveDevice {
     /// relay that has been carrying its rated current for hours is around
     /// 0.5 to 1.
     pub initial_heat: f64,
+    /// Protects against overload only (a thermal overload relay): it cannot
+    /// interrupt a short circuit.
+    pub overload_only: bool,
 }
 
 impl ProtectiveDevice {
@@ -171,6 +174,7 @@ impl ProtectiveDevice {
             opening_time: 0.010,
             cool_tau: 600.0,
             initial_heat: 0.0,
+            overload_only: false,
         }
     }
 

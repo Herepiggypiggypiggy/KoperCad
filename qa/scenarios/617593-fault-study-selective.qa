@@ -1,0 +1,21 @@
+@title A short circuit at a motor behind an overload relay is called selective when the fuse clears it
+@area Live
+@sizes 1366x768 1920x1080
+# PW-A-088: the study expected the overload relay, which cannot break a short circuit, to
+# clear it, and so called the fuse's clearing "Not selective".
+open_starter_example
+wait 30
+answer_dialog ~/Documents/KoperCAD/fault-study.kopercad
+key ctrl+s
+wait 30
+click_pin -M1:U1 right
+wait 10
+click_text More
+wait 8
+click_text "Add fault..."
+wait 20
+click_text "Add fault" Button
+wait 40
+expect "Selective: only the device nearest the fault tripped"
+expect_not "Not selective"
+shot selective

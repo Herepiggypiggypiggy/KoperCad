@@ -1240,16 +1240,23 @@ pub(super) fn hide_split_poles(
 }
 
 /// `settled` with the contacts of hand buttons and switches put as the person left them, so
-/// that a defect in one of them is not drawn. Breakers keep what they did.
+/// that a defect in one of them is not drawn. Breakers keep what they did, except one of
+/// `burnt` (a hidden contact that does not close): its handle stands as it was left.
 fn handle_poles(
     project: &Project,
     page: PageId,
     hand: &PoleState,
     settled: &PoleState,
+    burnt: &[&str],
 ) -> PoleState {
+    let burnt: BTreeSet<_> = burnt
+        .iter()
+        .filter_map(|tag| novo_sim::inject::device_by_text(project, tag).ok())
+        .collect();
     let mut shown = settled.clone();
     for op in operators(project, page, hand) {
-        if op.kind == "breaker" {
+        let device = project.symbol(op.symbol).and_then(|s| s.device());
+        if op.kind == "breaker" && !device.is_some_and(|d| burnt.contains(&d)) {
             continue;
         }
         for member in together(project, op.symbol) {
@@ -1949,7 +1956,13 @@ impl NovoApp {
         // A hidden fault must not show on the handle: the dot of a burnt button contact is
         // drawn as its button stands (B5-11).
         let mut badges = if live.defects.any_masked() {
-            let shown = handle_poles(project, page, &live.poles, &solved.settled.poles);
+            let shown = handle_poles(
+                project,
+                page,
+                &live.poles,
+                &solved.settled.poles,
+                &live.defects.hidden_open_contacts(),
+            );
             pole_badges(project, page, &shown)
         } else {
             pole_badges(project, page, &solved.settled.poles)
@@ -2745,11 +2758,17 @@ impl NovoApp {
         let mut clear_why = false;
         let mut follow: Option<SymbolId> = None;
         let why_mode = self.wb.live.why_mode;
-        let operators = self
-            .wb
-            .live
-            .operate
-            .list(project, page, &self.wb.live.poles, poles);
+        // The card must not show a hidden fault either: "off" on a breaker nobody tripped
+        // would name it.
+        let burnt = self.wb.live.defects.hidden_open_contacts();
+        let shown = (!burnt.is_empty())
+            .then(|| handle_poles(project, page, &self.wb.live.poles, poles, &burnt));
+        let operators = self.wb.live.operate.list(
+            project,
+            page,
+            &self.wb.live.poles,
+            shown.as_ref().unwrap_or(poles),
+        );
         let tripped: BTreeSet<SymbolId> = operators
             .iter()
             .filter(|o| self.wb.live.tripped_guard(project, o.symbol).is_some())
@@ -2791,10 +2810,16 @@ impl NovoApp {
         .dockable()
         .scrolls()
         .show(ctx, |ui| {
-            if ui
-                .small_button("✕ Close")
-                .on_hover_text(super::tips::hover(ui.ctx(), "Close", "sim.live"))
-                .clicked()
+            // Docked, the Close button is in the pane's header (a row of its own cost the card
+            // its last rows beside a lesson card or a Controller); floating it stays here.
+            if super::panel_dock::take_live_close(ui.ctx()) {
+                leave = true;
+            }
+            if super::panel_dock::slot_of(ui.ctx(), "live_card").is_none()
+                && ui
+                    .small_button("✕ Close")
+                    .on_hover_text(super::tips::hover(ui.ctx(), "Close", "sim.live"))
+                    .clicked()
             {
                 leave = true;
             }
@@ -4029,8 +4054,38 @@ mod tests {
         // B5-11: a contact that differs because of a defect is not a press.
         let ops = operators_against(project, page, &rest, &pressed, &rest);
         assert_eq!((ops[0].state, ops[0].active), ("released", false));
-        let shown = handle_poles(project, page, &rest, &pressed);
+        let shown = handle_poles(project, page, &rest, &pressed, &[]);
         assert_eq!(shown.is_closed(start, 0), rest.is_closed(start, 0));
+    }
+
+    #[test]
+    fn a_hidden_open_contact_leaves_the_breaker_handle_on() {
+        let mut doc = Document::default();
+        let (out, _) = doc
+            .transact("Draw", |tx| {
+                let page = tx.add_page("1")?;
+                let f1 = tx.add_device(novo_core::DeviceTag::product("F1"), "")?;
+                let role = SymbolRole::Device {
+                    device: f1,
+                    main: true,
+                };
+                let breaker = part(tx, page, "iec/protection/breaker_1p", 0.0, role);
+                tx.update::<novo_core::SymbolInstance>(breaker, |s| {
+                    s.pass_through = vec![vec![0, 1]]
+                })?;
+                Ok((page, breaker))
+            })
+            .unwrap();
+        let (page, breaker) = out;
+        let project = doc.project();
+        let rest = novo_sim::rest_state(project);
+        let mut open = rest.clone();
+        open.set_all(project, breaker, false);
+        // Tripped, or a fault the person was told about: the handle shows off.
+        let shown = handle_poles(project, page, &rest, &open, &[]);
+        assert!(!shown.is_closed(breaker, 0));
+        let shown = handle_poles(project, page, &rest, &open, &["-F1"]);
+        assert!(shown.is_closed(breaker, 0));
     }
 }
 
