@@ -42,6 +42,7 @@ impl NovoApp {
             self.message(Level::Info, why);
         }
         if let Some(name) = self.wb.field.make_device.take() {
+            self.learn_command("device.create");
             self.open_custom_device(Some(&name));
         }
         if let Some(target) = picked {

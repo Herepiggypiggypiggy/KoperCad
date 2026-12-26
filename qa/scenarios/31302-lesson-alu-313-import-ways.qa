@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Retrofit: choose the way in for old documentation (alu-313-import-ways)
 @area Learn
+@auto_next
 # Hand-finished from `kopercad-cli lesson qa alu-313-import-ways` (the list is scrolled to the Parts group first). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4

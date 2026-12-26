@@ -991,8 +991,10 @@
     "heat.whatif.go",
     "help.button",
     "inspector.description",
+    "inspector.ex_marking",
     "inspector.part",
     "inspector.rated_current",
+    "inspector.zone",
     "issue.pill",
     "issues.list",
     "issues.restore",
@@ -1206,6 +1208,7 @@
     "cogs_examples_added",
     "commissioning_failed",
     "device_rename_started",
+    "dol_starter_placed",
     "live_button_let_go",
     "live_reset",
     "live_why_asked",
@@ -1217,6 +1220,7 @@
     "outline_renamed",
     "place_opened",
     "plc_program_run",
+    "plc_program_typed",
     "problem_waived",
     "proposal_accept",
     "proposal_next",
@@ -1240,6 +1244,7 @@
     "wire_numbering_scheme_open",
     "wire_numbers_applied",
     "wire_numbers_preview",
-    "wire_numbers_project"
+    "wire_numbers_project",
+    "wire_rule_restored"
   ]
 }
