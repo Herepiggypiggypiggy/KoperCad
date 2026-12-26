@@ -1,0 +1,37 @@
+@title Assign parts to all devices sizes a motor feeder for the motor behind it
+@area Parts
+@sizes 1366x768
+fresh
+click_text "New project"
+wait 20
+key ctrl+k
+text "Motor starter DOL"
+wait 10
+key Return
+wait 20
+click_text Options
+wait 10
+click_text Place #1
+wait 5
+click 500 300
+wait 20
+key Escape
+wait 10
+click 455 542
+wait 20
+click 1232 340
+wait 10
+text "66"
+key Enter
+wait 20
+shot placed
+key ctrl+k
+text "Assign parts to all"
+wait 10
+key Return
+wait 30
+expect "2 devices: no part fits"
+expect_not "3RU2116"
+expect_not "3RH2122"
+shot assign
+check_layout

@@ -8,24 +8,31 @@
 - 2 Control transformer and control distribution
 - 3 Main contactor and feeders
 - 4 E-stop chain, safety relay and main contactor
-- 6 Pendant, two-step
-- 5 Operator interface, crane side
-- 8 Crab travel, motor 1, brake and temperature
-- 7 Crab travel, power, two speeds
-- 9 Crab travel, temperature monitoring
-- 10 Crab travel, control, two speeds
-- 11 Crab travel, limits per direction
-- 13 Hoist, motor 1, brake and temperature
-- 12 Hoist, power, two speeds
-- 14 Hoist, temperature monitoring
-- 15 Hoist, control, two speeds
-- 16 Hoist, limits and overload
-- 18 Bridge travel, motor 1, brake and temperature
-- 19 Bridge travel, motor 2, brake and temperature
-- 17 Bridge travel, power, two speeds
-- 20 Bridge travel, temperature monitoring
-- 21 Bridge travel, control, two speeds
-- 22 Bridge travel, limits per direction
+- 5 Control on: nothing moves until commanded again
+- 7 Pendant, two-step
+- 6 Operator interface, crane side
+- 10 Crab travel, motor 1, brake and temperature
+- 8 Crab travel, power, two speeds
+- 9 Crab travel, power, two speeds: motion and trip contacts
+- 11 Crab travel, temperature monitoring
+- 12 Crab travel, temperature monitoring: motion and trip contacts
+- 13 Crab travel, control, two speeds
+- 14 Crab travel, limits per direction
+- 17 Hoist, motor 1, brake and temperature
+- 15 Hoist, power, two speeds
+- 16 Hoist, power, two speeds: motion and trip contacts
+- 18 Hoist, temperature monitoring
+- 19 Hoist, temperature monitoring: motion and trip contacts
+- 20 Hoist, control, two speeds
+- 21 Hoist, limits and overload
+- 24 Bridge travel, motor 1, brake and temperature
+- 25 Bridge travel, motor 2, brake and temperature
+- 22 Bridge travel, power, two speeds
+- 23 Bridge travel, power, two speeds: motion and trip contacts
+- 26 Bridge travel, temperature monitoring
+- 27 Bridge travel, temperature monitoring: motion and trip contacts
+- 28 Bridge travel, control, two speeds
+- 29 Bridge travel, limits per direction
 - 30 Parts list
 - 40 Device list
 - 50 Wire list
@@ -39,7 +46,7 @@
 
 # Crane
 
-41 pages, 104 terminals, 16 cables, 1 cranes.
+48 pages, 104 terminals, 16 cables, 1 cranes.
 
 ## Design values
 
