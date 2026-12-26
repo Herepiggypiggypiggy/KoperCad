@@ -268,7 +268,7 @@ impl NovoApp {
                     // Docked beside a panel the window is narrow: a field must end inside it,
                     // so each row takes its own width instead of a grid column.
                     let field_width =
-                        (ui.clip_rect().right() - ui.cursor().left() - 170.0).clamp(100.0, 220.0);
+                        (ui.clip_rect().right() - ui.cursor().left() - 170.0).clamp(100.0, 360.0);
                     for ((key, label), text) in
                         novo_reports::front_keys::FIELDS.iter().zip(info.iter_mut())
                     {
