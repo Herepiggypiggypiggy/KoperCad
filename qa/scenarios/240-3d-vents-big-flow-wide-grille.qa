@@ -18,6 +18,7 @@ wait 10
 # The run that Auto had started again is still going: stop it too.
 wait 30
 try click_text Cancel
+try wait_text Stopped 60
 wait 20
 click_text "Settings for the next run"
 wait 10

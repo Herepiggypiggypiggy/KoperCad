@@ -15,6 +15,7 @@ wait 10
 click_text Auto #1
 wait 10
 try click_text Cancel
+try wait_text Stopped 60
 wait 30
 click_text "Settings for the next run"
 wait 10

@@ -27,6 +27,7 @@ click_text "Settings for the next run"
 wait 10
 # The panel starts a run by itself and Quality is greyed out while it runs: cancel it first.
 try click_text Cancel
+try wait_text Stopped 60
 wait 20
 click_text Quick
 wait 10

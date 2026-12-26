@@ -10,6 +10,7 @@ wait 30
 key shift+h
 wait 40
 try click_text Cancel
+try wait_text Stopped 60
 wait 10
 click_text "Settings for the next run"
 wait 10
