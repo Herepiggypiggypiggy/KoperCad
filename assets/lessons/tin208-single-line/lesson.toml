@@ -64,8 +64,8 @@ title = "Open the single-line diagram"
 title_nl = "Open het enkelpolige schema"
 text = "Two branches, one with a cable length and one without: the diagram follows every change in the drawing. The diagram is a report. It opens in the Reports workspace, on its Diagram tab: the supply on top, the breakers, contactors and drives below it, the motors at the bottom."
 text_nl = "Twee takken, één met kabellengte en één zonder: het schema volgt elke wijziging in de tekening. Het schema is een rapport. Het opent in de werkruimte Reports, op zijn tabblad Diagram: de voeding bovenaan, de automaten, contactors en omvormers eronder, de motoren onderaan."
-how = ["Open {ui:menu.Reports}, then More reports, and choose {ui:cmd.report.singleline}."]
-how_nl = ["Open {ui:menu.Reports}, dan More reports, en kies {ui:cmd.report.singleline}."]
+how = ["Press {key:view.command_palette}, type single-line and press Enter."]
+how_nl = ["Druk op {key:view.command_palette}, typ single-line en druk op Enter."]
 point = { ui = "cmd.report.singleline" }
 expect = { command = "report.singleline" }
 solve = [ { command = "report.singleline" } ]

@@ -23,7 +23,7 @@ impl SchematicView {
             } else if out.cursor_raw.is_some_and(|w| {
                 // Only with the pointer on it; elsewhere Delete deletes.
                 let zoom = self.canvas.viewport.zoom;
-                let tolerance = f64::from(self.canvas.pick_tolerance.max(PIN_RADIUS) / zoom);
+                let tolerance = f64::from(self.canvas.pick_points().max(self.pin_radius()) / zoom);
                 self.editor.on_highlighted(point(w), tolerance)
             }) && pressed(Key::Delete)
             {
