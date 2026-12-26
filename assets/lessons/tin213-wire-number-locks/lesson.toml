@@ -115,10 +115,10 @@ id = "read-preview"
 title = "Typed means kept"
 title_nl = "Getypt betekent behouden"
 text = """
-The Preview tab says 105 stays, marked typed, and 3 becomes 2. The same wire, the typed one, would stay even under another scheme. Close the window without pressing Renumber.
+The Preview tab says 105 stays, marked typed, and 3 becomes 2. The same wire, the typed one, would stay even under another scheme. If the list is out of view, click the {ui:numbering.scheme} heading to fold that part of the window. Close the window without pressing Renumber.
 """
 text_nl = """
-Het tabblad Preview zegt dat 105 blijft, gemarkeerd als typed, en dat 3 wordt 2. Dezelfde draad, de getypte, zou ook onder een ander schema blijven. Sluit het venster zonder op Renumber te drukken.
+Het tabblad Preview zegt dat 105 blijft, gemarkeerd als typed, en dat 3 wordt 2. Dezelfde draad, de getypte, zou ook onder een ander schema blijven. Staat de lijst buiten beeld, klik dan op de kop {ui:numbering.scheme} om dat deel van het venster dicht te klappen. Sluit het venster zonder op Renumber te drukken.
 """
 manual = "A reading step: the window has no anchor to tick on."
 

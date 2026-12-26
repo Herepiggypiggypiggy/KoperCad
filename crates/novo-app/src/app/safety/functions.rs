@@ -85,6 +85,15 @@ impl BoundFunctions {
     }
 }
 
+/// Starts a new line in a wrapping row when less than `need` points are left. The docked pane
+/// only wraps what knows its size before it is laid out, so rows of custom fields ran off the
+/// edge and widened every line under them (B7-271).
+pub(super) fn wrap_before(ui: &mut egui::Ui, need: f32) {
+    if ui.available_size_before_wrap().x < need {
+        ui.end_row();
+    }
+}
+
 /// Test interval line of a category 2 block.
 pub(in crate::app) fn test_text(b: &novo_checks::safety::BlockRating) -> Option<String> {
     b.test_interval_s.map(|t| {
@@ -489,6 +498,7 @@ pub(in crate::app) fn section(
             changed = true;
         }
         let mut at = f.stop_category.map_or(0, |n| usize::from(n) + 1);
+        wrap_before(ui, 180.0);
         let (category_box, category_changed) = novo_theme::kit::dropdown_sized(
             ui,
             ("safety_stop_cat", 0, 0, "cat"),
@@ -581,6 +591,7 @@ pub(in crate::app) fn section(
                     .decimals(4),
             )
             .changed();
+        wrap_before(ui, 170.0);
         ui.label("Hours per day");
         changed |= ui
             .add(
@@ -589,6 +600,7 @@ pub(in crate::app) fn section(
                     .decimals(4),
             )
             .changed();
+        wrap_before(ui, 160.0);
         ui.label("Cycle s");
         let cycle = ui.add(
             novo_theme::kit::NumberField::new(&mut f.cycle_s)
@@ -610,6 +622,7 @@ pub(in crate::app) fn section(
             changed = true;
         }
         let mut days = f.test_interval_days.unwrap_or(0.0);
+        wrap_before(ui, 200.0);
         ui.label("Test interval, days");
         if ui
             .add(
@@ -636,6 +649,7 @@ pub(in crate::app) fn section(
         }
         let mut mirror = usize::from(f.mirror_contacts == Some(true))
             + 2 * usize::from(f.mirror_contacts.is_none());
+        wrap_before(ui, 270.0);
         ui.label("Mirror contacts");
         if widgets::segmented(ui, &mut mirror, &["No", "Yes", "Not stated"]) {
             f.mirror_contacts = [Some(false), Some(true), None][mirror];
@@ -652,6 +666,7 @@ pub(in crate::app) fn section(
             changed |= ui
                 .add(egui::TextEdit::singleline(&mut x.what).desired_width(180.0))
                 .changed();
+            wrap_before(ui, 310.0);
             ui.label("Reason");
             changed |= ui
                 .add(egui::TextEdit::singleline(&mut x.reason).desired_width(260.0))
@@ -949,6 +964,7 @@ fn block_ui(
             // above is left out of the rating (it used to turn the PL into "below a").
             crate::app::dialog_ui::hint(ui, "not used in category B and 1");
         }
+        wrap_before(ui, 170.0);
         ui.label("CCF score");
         let ccf = novo_theme::kit::integer_field(ui, &mut block.ccf, "", 0..=100);
         anchors.push((ccf_id, ccf.rect, "CCF score"));
@@ -967,6 +983,67 @@ fn block_ui(
     changed
 }
 
+/// The number half of a part's row: own value, response time and the remove button.
+fn part_numbers(
+    ui: &mut egui::Ui,
+    p: &mut PartRef,
+    i: usize,
+    value_anchor: &mut Option<(&'static str, &mut Anchors)>,
+    remove: &mut Option<usize>,
+) -> bool {
+    let mut changed = false;
+        let mut own = p.value.is_some();
+        if ui.checkbox(&mut own, "own value").changed() {
+            p.value = own.then_some(0.0);
+            changed = true;
+        }
+        if let Some(v) = p.value.as_mut() {
+            let drag = ui.add_drag(
+                egui::DragValue::new(v)
+                    .range(0.0..=1.0e9)
+                    .speed(1.0)
+                    .custom_formatter(|n, _| {
+                        if n > 0.0 {
+                            format!("{n}")
+                        } else {
+                            "enter a value".to_owned()
+                        }
+                    })
+                    .custom_parser(|t| t.trim().replace(',', ".").parse().ok()),
+            );
+            if i == 0
+                && let Some((id, anchors)) = value_anchor.as_mut()
+            {
+                anchors.push((*id, drag.rect, "Reliability value"));
+            }
+            changed |= drag.changed();
+        } else {
+            crate::app::dialog_ui::hint(ui, "from device");
+        }
+        let mut ms = p.response_ms.unwrap_or(0.0);
+        if ui
+            .add(
+                novo_theme::kit::NumberField::new(&mut ms)
+                    .unit("ms")
+                    .range(0.0..=1.0e6)
+                    .decimals(4)
+                    .width(70.0),
+            )
+            .on_hover_text("Response time in ms; 0 takes response_ms from the device")
+            .changed()
+        {
+            p.response_ms = (ms > 0.0).then_some(ms);
+            changed = true;
+        }
+        if p.response_ms.is_none() {
+            crate::app::dialog_ui::hint(ui, "response from device");
+        }
+        if ui.button("Remove").clicked() {
+            *remove = Some(i);
+        }
+    changed
+}
+
 fn parts_ui(
     ui: &mut egui::Ui,
     id: (&str, usize),
@@ -978,6 +1055,9 @@ fn parts_ui(
     let mut remove = None;
     for (i, p) in list.iter_mut().enumerate() {
         stable(ui, (id.0, id.1, i), |ui| {
+            // Two lines in a narrow pane: who and on what basis, then the numbers. A wrapping row
+            // lost the typing in the value box, and one long row ran off the edge (B7-271).
+            let narrow = ui.max_rect().width() < 640.0;
             ui.horizontal(|ui| {
                 changed |= ui
                     .add(egui::TextEdit::singleline(&mut p.name).desired_width(110.0))
@@ -1014,56 +1094,15 @@ fn parts_ui(
                     };
                     changed = true;
                 }
-                let mut own = p.value.is_some();
-                if ui.checkbox(&mut own, "own value").changed() {
-                    p.value = own.then_some(0.0);
-                    changed = true;
+                if !narrow {
+                    changed |= part_numbers(ui, p, i, &mut value_anchor, &mut remove);
                 }
-                if let Some(v) = p.value.as_mut() {
-                    let drag = ui.add_drag(
-                        egui::DragValue::new(v)
-                            .range(0.0..=1.0e9)
-                            .speed(1.0)
-                            .custom_formatter(|n, _| {
-                                if n > 0.0 {
-                                    format!("{n}")
-                                } else {
-                                    "enter a value".to_owned()
-                                }
-                            })
-                            .custom_parser(|t| t.trim().replace(',', ".").parse().ok()),
-                    );
-                    if i == 0
-                        && let Some((id, anchors)) = value_anchor.as_mut()
-                    {
-                        anchors.push((*id, drag.rect, "Reliability value"));
-                    }
-                    changed |= drag.changed();
-                } else {
-                    crate::app::dialog_ui::hint(ui, "from device");
-                }
-                let mut ms = p.response_ms.unwrap_or(0.0);
-                if ui
-                    .add(
-                        novo_theme::kit::NumberField::new(&mut ms)
-                            .unit("ms")
-                            .range(0.0..=1.0e6)
-                            .decimals(4)
-                            .width(70.0),
-                    )
-                    .on_hover_text("Response time in ms; 0 takes response_ms from the device")
-                    .changed()
-                {
-                    p.response_ms = (ms > 0.0).then_some(ms);
-                    changed = true;
-                }
-                if p.response_ms.is_none() {
-                    crate::app::dialog_ui::hint(ui, "response from device");
-                }
-                if ui.button("Remove").clicked() {
-                    remove = Some(i);
-                }
-            })
+            });
+            if narrow {
+                ui.horizontal(|ui| {
+                    changed |= part_numbers(ui, p, i, &mut value_anchor, &mut remove);
+                });
+            }
         });
     }
     if let Some(i) = remove {
