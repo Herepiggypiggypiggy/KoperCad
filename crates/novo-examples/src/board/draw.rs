@@ -402,12 +402,14 @@ pub fn spec(plan: &Plan) -> Result<Spec, BoardError> {
             .iter()
             .map(|&i| plan.circuits[i].name.as_str())
             .collect();
+        // The cabinet layout keeps a residual current device and the breakers it feeds together.
+        let group_key = format!("F{}", 100 + g.n);
         s.device(
             s.tag(&format!("F{}", 100 + g.n)),
             format!("Group {} RCD: {}", g.n, names.join(", ")),
             &a,
             &[("rcd_ma", g.rcd.ma)],
-            &[("rcd_type", g.rcd.kind)],
+            &[("rcd_type", g.rcd.kind), ("layout.group", &group_key)],
         );
         x += w;
     }
@@ -789,7 +791,11 @@ fn draw_circuit(
         &article_props,
     );
     let mut props: Vec<(&str, f64)> = Vec::new();
+    let group_key = c.group.map(|g| format!("F{}", 100 + plan.groups[g].n));
     let mut text: Vec<(&str, &str)> = vec![("trip_curve", c.curve)];
+    if let Some(k) = &group_key {
+        text.push(("layout.group", k));
+    }
     if let Some(r) = &c.own_rcd {
         props.push(("rcd_ma", r.ma));
         text.push(("rcd_type", r.kind));
