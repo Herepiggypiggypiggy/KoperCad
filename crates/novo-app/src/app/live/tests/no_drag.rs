@@ -98,3 +98,79 @@ fn a_drag_in_the_live_view_moves_nothing() {
     drag(&mut d, from, from + egui::vec2(-260.0, 110.0));
     assert_ne!(origin(&d, push), at, "not live: the same drag moves it");
 }
+
+#[test]
+fn a_drag_from_a_pin_in_the_live_view_still_draws_a_wire() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let fixture = dir.path().join("travel-brake-wind.novo");
+    std::fs::copy(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../qa/fixtures/travel-brake-wind.novo"),
+        &fixture,
+    )
+    .unwrap();
+    d.app.open_path(&fixture);
+    for _ in 0..5 {
+        d.frame();
+    }
+    let (push, page) = d
+        .doc()
+        .project()
+        .symbols()
+        .find(|s| s.symbol.0.contains("pushbutton"))
+        .map(|s| (s.id, s.page))
+        .expect("a push button");
+    d.app.current_page = Some(page);
+    for _ in 0..3 {
+        d.frame();
+    }
+    let at = origin(&d, push);
+    d.app.canvas.schematic().unwrap().canvas.viewport.center =
+        novo_canvas::Vec2::new(at.x as f32, at.y as f32);
+    // Cut the wire on the button's first pin, as a fault lesson does, then work the drawing.
+    let pin = novo_core::Endpoint::pin(push, 0);
+    let (wire, other) = d
+        .doc()
+        .project()
+        .wires()
+        .find_map(|w| {
+            if w.from == pin {
+                Some((w.id, w.to))
+            } else if w.to == pin {
+                Some((w.id, w.from))
+            } else {
+                None
+            }
+        })
+        .expect("a wire on the pin");
+    d.app
+        .backend
+        .document_mut()
+        .expect("a project is open")
+        .transact("Cut", |tx| tx.remove(wire))
+        .unwrap();
+    d.app.wb.live.on = true;
+    for _ in 0..3 {
+        d.frame();
+    }
+    let before = d.doc().project().wires().count();
+    let from = d.doc().project().endpoint_position(pin).unwrap();
+    let to = d.doc().project().endpoint_position(other).unwrap();
+    let (from, to) = (screen(&mut d, from), screen(&mut d, to));
+    // Let go over empty sheet, as a slip on a button would: nothing is drawn.
+    let empty_end = from + egui::vec2(-90.0, -60.0);
+    drag(&mut d, from, empty_end);
+    assert_eq!(d.doc().project().wires().count(), before, "no stray wire");
+    d.frame_with(vec![egui::Event::Key {
+        key: egui::Key::Escape,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: egui::Modifiers::NONE,
+    }]);
+    d.frame();
+    drag(&mut d, from, to);
+    assert_eq!(d.doc().project().wires().count(), before + 1, "repaired");
+    assert_eq!(origin(&d, push), at, "the button stays");
+}
