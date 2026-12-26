@@ -47,10 +47,10 @@ pub(in crate::app) mod gallery;
 use super::{Level, NovoApp};
 use eframe::egui;
 
-/// Whether an example builds on a worker. Tests and the QA harness (it starts the app with
+/// Whether an example (or the factory builder's Generate) builds on a worker. Tests and the QA harness (it starts the app with
 /// `KOPERCAD_CONTROL_SHOTS`) build on the calling thread, so a scenario that opens an example and
 /// goes on keeps its order; a scenario that wants the worker sets `KOPERCAD_EXAMPLE_BACKGROUND=1`.
-fn background_wanted() -> bool {
+pub(super) fn background_wanted() -> bool {
     #[cfg(test)]
     if FORCE_BACKGROUND.with(std::cell::Cell::get) {
         return true;
