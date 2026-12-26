@@ -1645,6 +1645,39 @@ fn a_lesson_already_done_is_not_offered_as_next() {
 }
 
 #[test]
+fn the_done_card_offers_no_draft_lesson() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.learn.reload();
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    d.app.learn.advance_after = std::time::Duration::ZERO;
+    d.app.start_lesson("alu-305-io-list-spares");
+    d.frame();
+    let ctx = d.ctx.clone();
+    for _ in 0..40 {
+        if d.app.card().is_some_and(|c| c.finished) {
+            break;
+        }
+        d.app.learn_skip(&ctx);
+        for _ in 0..3 {
+            d.frame();
+        }
+    }
+    let card = d.app.card().unwrap();
+    assert!(card.finished, "the lesson ran to its end");
+    for (id, _) in &card.next_lessons {
+        assert!(
+            d.app
+                .learn
+                .catalog
+                .visible(false)
+                .any(|e| &e.lesson.id == id),
+            "{id} is a draft, the picker does not list it"
+        );
+    }
+}
+
+#[test]
 fn a_challenge_that_was_shown_or_skipped_never_ends_on_solved() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));

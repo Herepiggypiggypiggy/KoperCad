@@ -5,7 +5,7 @@ use super::module_set::{
     CableRow, DeviceRow, ModuleSet, PageKind, PageTemplate, Repeat, TerminalRow, Wire,
 };
 use super::naming::{TagSlot, device_tags, location};
-use super::pairing::{Point, pair_scoped, same_page};
+use super::pairing::{BUS_PREFIX, Point, pair_scoped, same_page};
 use super::profile::StandardProfile;
 use super::resolve::Instance;
 
@@ -757,7 +757,8 @@ pub fn build_pages(
                 home: None,
             });
         }
-        for p in &page.points {
+        // A collecting line has no pairs: see `BUS_PREFIX`.
+        for p in page.points.iter().filter(|p| !p.starts_with(BUS_PREFIX)) {
             all_points.push(Point {
                 name: p.clone(),
                 page: page.number,

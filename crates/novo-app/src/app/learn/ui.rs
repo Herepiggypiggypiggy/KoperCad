@@ -434,7 +434,13 @@ impl NovoApp {
             lesson
                 .next
                 .iter()
-                .filter_map(|id| self.learn.catalog.get(id))
+                // Only what the picker lists too: a draft stays out unless drafts are shown.
+                .filter_map(|id| {
+                    self.learn
+                        .catalog
+                        .visible(self.learn.show_drafts)
+                        .find(|e| &e.lesson.id == id)
+                })
                 // A lesson already done is not what comes next.
                 .filter(|e| {
                     self.learn.progress.standing(&e.lesson) != novo_learn::Standing::Completed

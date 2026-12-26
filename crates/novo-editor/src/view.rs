@@ -223,8 +223,8 @@ pub struct SchematicView {
     /// A meter is out: a click on a pin places a lead and must not start a
     /// wire or move the selection.
     pub probing: bool,
-    /// The drawing is being worked, not edited (the live view): a press and drag neither moves
-    /// an object nor draws a wire.
+    /// The drawing is being worked, not edited (the live view): a press and drag moves no
+    /// object. A drag from a pin still draws a wire, to repair one.
     pub no_drag_edits: bool,
     /// The last click that landed on a text label: when (egui time) and where.
     /// A card that opens between the two clicks of a double click (the
@@ -367,6 +367,56 @@ fn free_text(project: &novo_core::Project, text: novo_core::TextId) -> Option<St
         (TextContent::Literal { text }, None) => Some(text.clone()),
         _ => None,
     }
+}
+
+/// The length of the shortest wire of `page` passing within `tolerance` of `at`.
+fn short_wire_under(
+    project: &novo_core::Project,
+    page: PageId,
+    at: Point,
+    tolerance: f64,
+) -> Option<f64> {
+    project
+        .page_contents(page)
+        .wires
+        .iter()
+        .filter_map(|&w| crate::geometry::wire_points(project, w))
+        .filter_map(|pts| {
+            let (mut near, mut length) = (false, 0.0);
+            for s in pts.windows(2) {
+                let (dx, dy) = (s[1].x - s[0].x, s[1].y - s[0].y);
+                let len2 = dx * dx + dy * dy;
+                let t = if len2 > 0.0 {
+                    (((at.x - s[0].x) * dx + (at.y - s[0].y) * dy) / len2).clamp(0.0, 1.0)
+                } else {
+                    0.0
+                };
+                near |= (s[0].x + t * dx - at.x).hypot(s[0].y + t * dy - at.y) <= tolerance;
+                length += len2.sqrt();
+            }
+            near.then_some(length)
+        })
+        .min_by(f64::total_cmp)
+}
+
+/// Whether `at` is on the middle half of a wire no longer than four times `tolerance`: a
+/// wire that short is all within reach of the symbols at its ends (B7-226).
+fn short_wire_middle(
+    project: &novo_core::Project,
+    page: PageId,
+    at: Point,
+    tolerance: f64,
+) -> bool {
+    project.page_contents(page).wires.iter().any(|&w| {
+        let Some(pts) = crate::geometry::wire_points(project, w) else {
+            return false;
+        };
+        let length: f64 = pts.windows(2).map(|s| s[0].distance(s[1])).sum();
+        let ends = pts.first().zip(pts.last());
+        length <= 4.0 * tolerance
+            && short_wire_under(project, page, at, tolerance / 2.0).is_some()
+            && ends.is_some_and(|(a, b)| at.distance(*a).min(at.distance(*b)) >= length / 4.0)
+    })
 }
 
 fn point(v: Vec2) -> Point {
@@ -1125,14 +1175,24 @@ impl SchematicView {
             } else {
                 view.pin_radius()
             };
-            f64::from(view.canvas.pick_points().max(radius) / zoom)
+            // On a short wire the two pins' reach would cover all of it: keep the middle
+            // half for the wire (B7-226).
+            let short = w.and_then(|w| {
+                short_wire_under(
+                    document.project(),
+                    page,
+                    point(w),
+                    f64::from(view.canvas.pick_points() / zoom),
+                )
+            });
+            let radius = f64::from(view.canvas.pick_points().max(radius) / zoom);
+            short.map_or(radius, |length| radius.min(length / 4.0))
         };
         let tolerance = reach(self, out.cursor_raw);
         // A drag from a pin connects (DESIGN.md §4): the pin under the
         // press, not under the pointer once the drag is recognised.
         if response.drag_started_by(egui::PointerButton::Primary)
             && !self.swallow
-            && !self.no_drag_edits
             && !self.editor.tool_active()
             && let Some(o) = ui.input(|i| i.pointer.press_origin())
         {
@@ -1150,11 +1210,14 @@ impl SchematicView {
                     .press_start_time()
                     .is_some_and(|t| i.time - t >= NODE_HOLD_SECS)
             });
-            let node_ok = self.editor.node_hovered().is_some_and(|j| {
-                !held
-                    && !ui.input(|i| i.modifiers.alt)
-                    && !self.selection().contains(&AnyId::Junction(j))
-            });
+            // Working the drawing, a drag still draws a wire from a pin (a repair), but it
+            // does not take hold of a node.
+            let node_ok = !self.no_drag_edits
+                && self.editor.node_hovered().is_some_and(|j| {
+                    !held
+                        && !ui.input(|i| i.modifiers.alt)
+                        && !self.selection().contains(&AnyId::Junction(j))
+                });
             if self.editor.begin_drag_from(node_ok)
                 || self
                     .editor
@@ -1443,7 +1506,7 @@ impl SchematicView {
             .canvas
             .viewport
             .screen_to_world_len(self.canvas.pick_points());
-        self.wire_parts(document, &out, &response);
+        self.wire_parts(document, page, &out, &response);
 
         // Keys, only while the drawing has the keyboard.
         let ctx = ui.ctx().clone();

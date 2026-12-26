@@ -2376,6 +2376,7 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
                         "rated_current_a" => Some("inspector.rated_current"),
                         "zone" => Some("inspector.zone"),
                         "ex_marking" => Some("inspector.ex_marking"),
+                        "start_method" => Some("inspector.start_method"),
                         _ => None,
                     };
                     if let Some(anchor) = anchor {

@@ -2975,17 +2975,22 @@ impl NovoApp {
                                 )
                                 .is_some()
                             })
-                            || self.cabinet.rails.selected.is_some_and(|id| {
-                                self::rail_ends::pick_end(
-                                    project,
-                                    id,
-                                    wx,
-                                    wy,
-                                    3.0 * finger / zoom,
-                                    self::rail_ends::handle_size(zoom),
-                                )
-                                .is_some()
-                            });
+                            || self
+                                .cabinet
+                                .rails
+                                .selected
+                                .filter(|_| !on_surface)
+                                .is_some_and(|id| {
+                                    self::rail_ends::pick_end(
+                                        project,
+                                        id,
+                                        wx,
+                                        wy,
+                                        3.0 * finger / zoom,
+                                        self::rail_ends::handle_size(zoom),
+                                    )
+                                    .is_some()
+                                });
                         if !on_grip
                             && let Some(p) = on_plate.placements.iter().rev().find(|p| {
                                 let f = p.footprint();

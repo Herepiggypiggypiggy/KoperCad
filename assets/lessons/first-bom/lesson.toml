@@ -1,5 +1,5 @@
 # LEA-105 lesson 3: the bill of materials. Base: the shipped motor starter (@example): 10 rows, 7 terminal blocks
-# 3044076, and one article without a part, the cable =A1-W0. Numbers checked by claims_lea105_tests.rs.
+# 3044076, and two entries without a part: the N terminals of =A1+CAB-X0 and the cable =A1-W0. Numbers checked by claims_lea105_tests.rs.
 format = 1
 id = "first-bom"
 version = 1
@@ -70,10 +70,10 @@ id = "no-part"
 title = "What has no part yet"
 title_nl = "Wat nog geen onderdeel heeft"
 text = """
-Under the table, Devices without parts lists what the buyer cannot order yet. Here that is =A1-W0, the supply cable. A device with no part is not in the rows above.
+Under the table, Devices without parts lists what the buyer cannot order yet. Here that is =A1-W0, the supply cable, and =A1+CAB-X0, a terminal strip whose N terminals have no part. What has no part is not counted in the rows above.
 """
 text_nl = """
-Onder de tabel noemt Devices without parts wat de inkoper nog niet kan bestellen. Hier is dat =A1-W0, de voedingskabel. Een apparaat zonder onderdeel staat niet in de regels erboven.
+Onder de tabel noemt Devices without parts wat de inkoper nog niet kan bestellen. Hier zijn dat =A1-W0, de voedingskabel, en =A1+CAB-X0, een klemmenstrook waarvan de N-klemmen geen onderdeel hebben. Wat geen onderdeel heeft, telt niet mee in de regels erboven.
 """
 point = { ui = "cmd.report.bom" }
 
@@ -82,10 +82,10 @@ id = "same-note"
 title = "The same fact, in the checks"
 title_nl = "Hetzelfde feit, in de controles"
 text = """
-In {ui:switcher.schematic}, click the warning count at the top right. The list of problems has the same gap as an info: =A1-W0 has no part. It also names single terminals without a part, which the list under the table leaves out. The cable's part is chosen with the cable.
+In {ui:switcher.schematic}, click the warning count at the top right. The list of problems has the same gaps as infos: =A1-W0 has no part, and the N terminals of =A1+CAB-X0 have no part. The cable's part is chosen with the cable.
 """
 text_nl = """
-Klik in {ui:switcher.schematic} rechtsboven op het aantal waarschuwingen. De lijst met problemen noemt hetzelfde gat als info: =A1-W0 has no part. Ze noemt ook losse klemmen zonder onderdeel, die de lijst onder de tabel weglaat. Het onderdeel van de kabel kies je bij de kabel.
+Klik in {ui:switcher.schematic} rechtsboven op het aantal waarschuwingen. De lijst met problemen noemt dezelfde gaten als info: =A1-W0 has no part, en de N-klemmen van =A1+CAB-X0 hebben geen onderdeel. Het onderdeel van de kabel kies je bij de kabel.
 """
 point = { ui = "issue.pill" }
 
