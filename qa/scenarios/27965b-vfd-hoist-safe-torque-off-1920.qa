@@ -46,10 +46,8 @@ wait 400
 expect "running"
 expect_not "Safe torque off"
 shot rising
-click_device -S0
-wait 20
-shot s0-selected
-click 975 300
+# -S0 is pressed in from its row in the Live pane, which stays put when the drawing moves.
+click_text "Press in" Button
 wait 100
 shot after-sto
 expect "Safe torque off: both channels are low"
