@@ -14,3 +14,7 @@
 - Cause: the generated circuit. The line run relay K10 sealed in on its own contact and never looked at the motor breakers, so a trip only dropped that belt's contactor and switching the breaker back on restarted the whole line. The simulation was right (trip signal and position contacts follow the breaker).
 - Fix: relay K9 ("every motor protection breaker on", contacts 11-12 of all breakers in series, new page "Control: motor protection") has its make contact in the K10 start rung. A trip or switching a breaker off drops K9 and K10; switching it on again leaves the line stopped until Start. Test trips each breaker, switches it back on and expects every contactor to stay off.
 - Other kits: the same pattern (a sealed run relay that ignores a breaker trip) is worth checking in the pump station and water treatment generators; not touched here.
+
+## 2026-12-26 PW-B-135-conveyor: no restart by itself with a held or stuck Start
+- The start rung let a held Start restart the line after an emergency stop reset, a breaker switched back on or the supply returning. Now relay K8 ("start release": emergency stop, stop, K9 healthy, then Start's break contact or K8's own make contact) must be in before the run relay K10 can start; K10's start rung is K8 make, then Start make or K10's own contact. Start is a 1 make + 1 break button (S2). Same circuit as the pump station's release relay (drawing thread). One K8 per line.
+- Test: Start held through an emergency stop and through a trip, then reset: nothing restarts.

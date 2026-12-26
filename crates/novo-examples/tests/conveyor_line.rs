@@ -559,3 +559,80 @@ fn a_tripped_line_stays_stopped_when_the_breaker_is_switched_on_again() {
         assert!(failed.is_empty(), "{}", failed.join("\n"));
     }
 }
+
+/// A Start button that is held or stuck must not restart the line when an emergency stop is
+/// reset or a tripped breaker is switched back on: the start has to be released first.
+#[test]
+fn a_stuck_start_button_does_not_restart_the_line_after_a_reset() {
+    use novo_sim::walkthrough::{Action, Check, Step, Verdict, Walkthrough, run};
+    let mut rows = vec![row("Infeed"), row("Discharge")];
+    for r in &mut rows {
+        r.sensor = false;
+    }
+    let got = conveyor_from_rows(&rows, &input()).unwrap();
+    let spec = got.line.build_spec().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let step = |t: f64, action: Action, note: &str| Step {
+        t,
+        action,
+        note: note.into(),
+    };
+    let op = |t: f64, device: &str, operated: bool| {
+        step(
+            t,
+            Action::Operate {
+                device: device.into(),
+                pin: None,
+                operated,
+            },
+            "",
+        )
+    };
+    let coil = |t: f64, device: &str, on: bool, note: &str| {
+        step(
+            t,
+            Action::Expect {
+                check: Check::Coil {
+                    device: device.into(),
+                    on,
+                },
+            },
+            note,
+        )
+    };
+    // Start is pressed at 0.5 s and never released.
+    for (what, hit) in [
+        ("emergency stop", "=CNV+CAB-S0"),
+        ("motor breaker trip", "=CNV+CAB-Q12"),
+    ] {
+        let w = Walkthrough {
+            format: 1,
+            name: what.into(),
+            description: String::new(),
+            tail: 0.5,
+            steps: vec![
+                op(0.5, "=CNV+CAB-S2", true),
+                coil(3.0, "=CNV+CAB-K10", true, "the line runs"),
+                op(3.5, hit, true),
+                coil(4.5, "=CNV+CAB-K10", false, "stopped"),
+                op(5.0, hit, false),
+                coil(
+                    8.0,
+                    "=CNV+CAB-K10",
+                    false,
+                    "a stuck start must not restart the line",
+                ),
+                coil(8.0, "=CNV+CAB-K12", false, "no belt runs"),
+            ],
+        };
+        let report = run(doc.project(), &w);
+        let failed: Vec<String> = report
+            .steps
+            .iter()
+            .filter(|s| s.verdict == Verdict::Fail)
+            .map(|s| format!("{what} t={} {}: {}", s.t, s.note, s.detail))
+            .collect();
+        assert!(failed.is_empty(), "{}", failed.join("\n"));
+    }
+}
