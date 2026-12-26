@@ -69,6 +69,8 @@ pub(in crate::app) struct SiteBuilder {
     /// Where the machine being dragged stood when the drag began.
     drag_from: Option<(novo_site::model::InstanceId, (f64, f64))>,
     pub dirty: bool,
+    /// The project revision the window last compared its site with.
+    seen: u64,
     pub findings: Vec<Finding>,
     pub notice: Option<String>,
     pub preview: Option<Preview>,
@@ -98,10 +100,9 @@ impl SiteBuilder {
     ) -> Self {
         let (palette, palette_problems) = logic::palette(set);
         let ratings = logic::ratings(set);
-        let findings = logic::all_findings(&site, &plan, &ratings);
         // An empty site opens on the gallery; anything drawn opens on the plan.
         let step = usize::from(!(site.instances.is_empty() && site.areas.is_empty()));
-        Self {
+        let mut win = Self {
             step,
             start: start::StartStep::default(),
             site,
@@ -117,7 +118,8 @@ impl SiteBuilder {
             two_fingers: false,
             drag_from: None,
             dirty: false,
-            findings,
+            seen: 0,
+            findings: Vec::new(),
             notice: None,
             preview: None,
             job: None,
@@ -127,14 +129,24 @@ impl SiteBuilder {
             shift_h: 8.0,
             throughput: None,
             day_run: None,
-        }
+        };
+        win.refresh_findings();
+        win
+    }
+
+    fn refresh_findings(&mut self) {
+        self.findings = logic::all_findings(&self.site, &self.plan, &self.ratings);
+        self.findings
+            .extend(logic::missing_kit_findings(&self.site, &self.palette));
+        self.findings
+            .sort_by(|a, b| b.severity.cmp(&a.severity).then(a.code.cmp(b.code)));
     }
 
     /// Call after any change of the site.
     pub(in crate::app) fn changed(&mut self) {
         self.dirty = true;
         self.preview = None;
-        self.findings = logic::all_findings(&self.site, &self.plan, &self.ratings);
+        self.refresh_findings();
     }
 
     pub(in crate::app) fn errors(&self) -> usize {
@@ -201,6 +213,46 @@ impl NovoApp {
         }
     }
 
+    /// Takes the site from the project again when it was changed from outside the window (Undo,
+    /// Redo, a script). A change the window has not written yet wins.
+    fn follow_project(&mut self, win: &mut SiteBuilder) {
+        // While machines are drawn the window keeps the site they are drawn from, so that
+        // Generate sees a project that changed underneath and writes nothing.
+        if win.job.is_some() {
+            return;
+        }
+        let Some(project) = self.backend.document().map(|d| d.project()) else {
+            return;
+        };
+        if project.revision() == win.seen {
+            return;
+        }
+        win.seen = project.revision();
+        if win.dirty {
+            return;
+        }
+        let site = match store::load(project) {
+            Ok(Some(s)) => s,
+            Ok(None) => Site::new(&project.info().name),
+            Err(why) => {
+                win.notice = Some(why);
+                return;
+            }
+        };
+        let plan = novo_site::plan::store::load(project)
+            .ok()
+            .flatten()
+            .unwrap_or_default();
+        if site != win.site || plan != win.plan {
+            win.site = site;
+            win.plan = plan;
+            win.sel = Sel::None;
+            win.pending = None;
+            win.preview = None;
+            win.refresh_findings();
+        }
+    }
+
     fn store_site(&mut self, site: &Site) -> bool {
         self.edit_project("Factory builder", |tx| store::save_in(tx, site))
     }
@@ -226,6 +278,7 @@ impl NovoApp {
         }
         let mut open = true;
         let mut acts = Acts::default();
+        self.follow_project(&mut win);
         // Before the window, so that Escape cancels the drawing and does not close the builder.
         self.site_generate_progress(ctx, &mut win);
         super::panel::dialog(ctx, "Factory builder", [1040.0, 660.0])
