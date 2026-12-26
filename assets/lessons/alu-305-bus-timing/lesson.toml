@@ -1,0 +1,208 @@
+# ALU-305 PLC analog and fieldbus: how long one pass over a fieldbus takes, and what to do when it is longer than the CPU
+# scan. Base: the spec-built PLC cabinet example. The numbers come from KoperCAD's own bus model
+# (crates/novo-sim/src/program/bus.rs): textbook frame arithmetic with stated defaults, an estimate. No standard is
+# quoted. Claims: crates/novo-app/src/app/lesson/claims_alu305c_tests.rs.
+format = 1
+id = "alu-305-bus-timing"
+version = 1
+status = "early"
+title = "Is the bus faster than the program?"
+title_nl = "Is de bus sneller dan het programma?"
+summary = "Run a PLC program, read how long one pass over three fieldbus lines takes against the CPU scan, find the slow line and repair it by changing one number."
+summary_nl = "Draai een PLC-programma, lees hoe lang één ronde over drie veldbuslijnen duurt vergeleken met de CPU-scan, zoek de trage lijn en herstel hem door één getal te veranderen."
+track = "terminals"
+paths = [{ id = "plc-analog-fieldbus", order = 80 }]
+order = 370
+level = "advanced"
+minutes = 18
+topics = ["plc", "fieldbus", "modbus", "profibus", "timing"]
+needs = ["alu-305-remote-io"]
+next = []
+project = "@example:plc-cabinet"
+page = "Digital inputs: operator panel"
+explain = "A program that scans every 10 ms cannot react to a value that the bus brings in every 40 ms. The bus is then the slow part of the control, whatever the CPU can do."
+explain_nl = "Een programma dat elke 10 ms scant kan niet reageren op een waarde die de bus elke 40 ms binnenbrengt. Dan is de bus het trage deel van de besturing, wat de CPU ook kan."
+
+[[step]]
+id = "goal"
+title = "What you will find out"
+title_nl = "Wat je gaat uitzoeken"
+text = """
+A CPU reads its remote devices over a fieldbus, one after another. If one round over the line takes longer than one program scan, the program sees old values. You measure that for three lines and repair the one that is too slow.
+"""
+text_nl = """
+Een CPU leest zijn decentrale apparaten over een veldbus, een voor een. Duurt één ronde over de lijn langer dan één programmascan, dan ziet het programma oude waarden. Je meet dat voor drie lijnen en herstelt de lijn die te traag is.
+"""
+
+[[step]]
+id = "open-program"
+title = "Open the PLC program window"
+title_nl = "Open het PLC-programmavenster"
+text = """
+The bus timing lives in the PLC program window, because the scan time it is compared with is the program's.
+"""
+text_nl = """
+De bustiming staat in het PLC-programmavenster, omdat de scantijd waarmee je vergelijkt die van het programma is.
+"""
+how = [
+  "Press {key:view.command_palette}, type **plc program** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **plc program** en druk op Enter.",
+]
+point = { ui = "palette.button" }
+expect = { all = [ { command = "sim.plc_program" }, { live = true } ] }
+solve = [ { command = "sim.plc_program" } ]
+
+[[step]]
+id = "load-example"
+title = "Load a program"
+title_nl = "Laad een programma"
+text = """
+A scan time only exists for a program that runs. The {ui:plc.example} button fills the text box with a small motor program.
+"""
+text_nl = """
+Een scantijd bestaat alleen bij een programma dat draait. De knop {ui:plc.example} vult het tekstvak met een klein motorprogramma.
+"""
+how = ["Click {ui:plc.example}."]
+how_nl = ["Klik op {ui:plc.example}."]
+point = { ui = "plc.example" }
+expect = { clicked = "plc.example" }
+solve = [ { ui_click = "plc.example" } ]
+
+[[step]]
+id = "run"
+title = "Run it"
+title_nl = "Laat het lopen"
+text = """
+This CPU scans on a fixed period of 10 ms unless the program sets another one. That is the number each bus round has to beat.
+"""
+text_nl = """
+Deze CPU scant met een vaste periode van 10 ms, tenzij het programma iets anders instelt. Dat is het getal dat elke busronde moet halen.
+"""
+how = ["Click {ui:plc.run}."]
+how_nl = ["Klik op {ui:plc.run}."]
+point = { ui = "plc.run" }
+expect = { signal = "plc_program_run" }
+solve = [ { ui_click = "plc.run" } ]
+
+[[step]]
+id = "example-lines"
+title = "Put three lines on the table"
+title_nl = "Zet drie lijnen op tafel"
+text = """
+Scroll down in the window to **Bus timing** and open it. The button {ui:plc.bus.examples} writes three lines: a PROFIBUS line with a rack and a drive, a Modbus line with two meters, and an EtherCAT coupler.
+"""
+text_nl = """
+Scrol in het venster omlaag naar **Bus timing** en open het. De knop {ui:plc.bus.examples} schrijft drie lijnen: een PROFIBUS-lijn met een rek en een drive, een Modbus-lijn met twee meters en een EtherCAT-koppeling.
+"""
+how = [
+  "Click the heading **Bus timing** in the PLC program window.",
+  "Click {ui:plc.bus.examples}.",
+]
+how_nl = [
+  "Klik op de kop **Bus timing** in het PLC-programmavenster.",
+  "Klik op {ui:plc.bus.examples}.",
+]
+point = { ui = "plc.bus.examples" }
+expect = { clicked = "plc.bus.examples" }
+solve = [ { ui_click = "plc.bus.examples" } ]
+
+[[step]]
+id = "which"
+title = "Which line is too slow?"
+title_nl = "Welke lijn is te traag?"
+text = """
+Read the three results under the box. Which line takes longer than the CPU scan?
+"""
+text_nl = """
+Lees de drie resultaten onder het tekstvak. Welke lijn duurt langer dan de CPU-scan?
+"""
+how = ["Pick the answer you read from the window."]
+how_nl = ["Kies het antwoord dat je in het venster leest."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["PROFIBUS, the line with the rack and drive", "Modbus, the line with the two meters", "EtherCAT, the line with the coupler"]
+options_nl = ["PROFIBUS, de lijn met het rek en de drive", "Modbus, de lijn met de twee meters", "EtherCAT, de lijn met de koppeling"]
+answer = 1
+why = "A Modbus RTU master asks one device at a time and waits for the answer. At 19.2 kbit each byte takes over half a millisecond, and the model adds 2 ms for each device to think. Two devices already need several scans."
+why_nl = "Een Modbus RTU-master vraagt één apparaat tegelijk en wacht op het antwoord. Bij 19,2 kbit kost elke byte ruim een halve milliseconde, en het model telt per apparaat 2 ms bedenktijd. Twee apparaten kosten zo al meerdere scans."
+
+[[step]]
+id = "repair"
+title = "Make the slow line fit the scan"
+title_nl = "Laat de trage lijn in de scan passen"
+text = """
+Raise the line speed of the Modbus line in the text box until the warning goes. The number after **MODBUS** is in kbit/s. Try the usual steps: 57.6, then 115.2. Keep every line and device.
+"""
+text_nl = """
+Verhoog de lijnsnelheid van de Modbus-lijn in het tekstvak tot de waarschuwing weg is. Het getal na **MODBUS** is in kbit/s. Probeer de gebruikelijke stappen: 57.6 en dan 115.2. Houd alle lijnen en apparaten.
+"""
+how = [
+  "Click in the box at the end of the line that starts with BUS \"Meters\".",
+  "Delete 19.2 and type a faster speed.",
+]
+how_nl = [
+  "Klik in het vak aan het einde van de regel die begint met BUS \"Meters\".",
+  "Wis 19.2 en typ een hogere snelheid.",
+]
+point = { ui = "plc.bus.script" }
+expect = { signal = "plc_bus_fits_scan" }
+manual = "typing inside a text box has no script: the learner edits one number"
+
+[[step]]
+id = "cost"
+title = "Why not simply faster still?"
+title_nl = "Waarom niet gewoon nog sneller?"
+text = """
+The line now fits. Suppose you doubled its speed again. What happens to the time of one round?
+"""
+text_nl = """
+De lijn past nu. Stel dat je de snelheid nog eens verdubbelt. Wat gebeurt er met de tijd van één ronde?
+"""
+how = ["Pick the answer you think is right. You can try it in the box."]
+how_nl = ["Kies het antwoord dat volgens jou klopt. Je kunt het in het vak proberen."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["It halves", "It stays exactly the same", "It drops, but by less than half"]
+options_nl = ["Ze halveert", "Ze blijft precies gelijk", "Ze daalt, maar minder dan de helft"]
+answer = 2
+why = "Only the bits on the wire get faster. The time each device takes to answer stays, so beyond a point a higher speed buys little, while long or noisy cables make it harder to run. Then split the line or ask for fewer values."
+why_nl = "Alleen de bits op de kabel gaan sneller. De antwoordtijd van elk apparaat blijft, dus boven een punt levert meer snelheid weinig op, terwijl lange of storingsgevoelige kabels het lastiger maken. Splits dan de lijn of vraag minder waarden op."
+
+[[step]]
+id = "limits"
+title = "What the number is worth"
+title_nl = "Wat het getal waard is"
+text = """
+The window calls every result an estimate. What should you do with it before you buy cable and devices?
+"""
+text_nl = """
+Het venster noemt elk resultaat een schatting. Wat doe je ermee voordat je kabel en apparaten koopt?
+"""
+how = ["Pick the answer you think is right."]
+how_nl = ["Kies het antwoord dat volgens jou klopt."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["Use it to compare plans, then check the makers' figures and measure on site", "Put it in the handover as a measured value", "Ignore it, because only the CPU speed counts"]
+options_nl = ["Gebruik het om plannen te vergelijken, controleer de fabrikantgegevens en meet op locatie", "Zet het in de oplevering als gemeten waarde", "Negeer het, want alleen de CPU-snelheid telt"]
+answer = 0
+why = "The model uses textbook frame sizes and an assumed reply time. A real device may answer faster or slower, and a gateway or retries add time. It is good for choosing between plans, not for proving a response time."
+why_nl = "Het model gebruikt framegroottes uit het leerboek en een aangenomen antwoordtijd. Een echt apparaat kan sneller of trager antwoorden, en een gateway of herhalingen kosten extra tijd. Goed om plannen te kiezen, niet om een reactietijd te bewijzen."
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can set a bus round beside the program's scan, name the line that holds the control back, and say what a faster line can and cannot win.
+"""
+text_nl = """
+Je kunt een busronde naast de scan van het programma leggen, de lijn aanwijzen die de besturing ophoudt, en zeggen wat een snellere lijn wel en niet oplevert.
+"""

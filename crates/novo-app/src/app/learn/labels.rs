@@ -228,6 +228,8 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("parts.tab_parts", "Parts tab"),
     ("parts.tab_quality", "Quality tab"),
     ("parts.tab_review", "Review tab"),
+    ("plc.bus.examples", "Example buses"),
+    ("plc.bus.script", "Bus script box"),
     ("plc.example", "Example"),
     ("plc.mixing", "Mixing line"),
     ("plc.run", "▶ Run"),

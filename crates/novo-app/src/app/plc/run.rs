@@ -443,6 +443,7 @@ impl NovoApp {
         }
         let mut open = true;
         let mut action = None::<PlcAction>;
+        let mut bus_fits = false;
         // Where the controls a lesson points at were drawn this frame.
         let mut typed = false;
         let mut spots: Vec<(&str, egui::Rect, &str, bool)> = Vec::new();
@@ -596,7 +597,9 @@ impl NovoApp {
                     .filter(|_| plc.running)
                     .map(|l| l.bench.controller());
                 super::hmi_ui::section(ui, &mut plc.hmi, ctrl);
-                super::bus_ui::section(ui, &mut plc.bus, ctrl);
+                let drawn = super::bus_ui::section(ui, &mut plc.bus, ctrl);
+                spots.extend(drawn.spots);
+                bus_fits |= drawn.now_fits;
                 if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
                     monitor(ui, looped);
                 }
@@ -609,6 +612,9 @@ impl NovoApp {
         }
         for (id, rect, label, clicked) in spots {
             self.anchor_clicked(id, rect, label, clicked);
+        }
+        if bus_fits {
+            self.learn_signal("plc_bus_fits_scan");
         }
         match action {
             Some(PlcAction::Open) => self.plc_open_file(),
