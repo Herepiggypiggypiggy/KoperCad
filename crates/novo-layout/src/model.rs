@@ -476,16 +476,38 @@ fn only_enclosure(project: &Project, id: StructureId) -> bool {
 /// location at all (a terminal strip made as `-X1` on the terminal screen).
 /// Devices in the field (motors, valves: see [`crate::site`]) are not
 /// candidates: they are not mounted in any enclosure.
-/// Sorted by letter code, then device number.
+/// Sorted by letter code, then device number; a device with the property
+/// `layout.group` follows the device that property names (see [`sort_key`]).
 pub fn candidates(project: &Project, id: StructureId) -> Vec<Candidate> {
     belonging(project, id)
         .into_iter()
         .map(|d| Candidate {
             id: d.id.raw(),
             size: device_size(project, d),
-            sort_key: format!("{}{:06}", d.tag.letter_code(), d.tag.number().unwrap_or(0)),
+            sort_key: sort_key(d),
         })
         .collect()
+}
+
+/// The property that names the device this one belongs beside: a breaker
+/// carries the tag of the residual current device that feeds it (`F101`).
+const GROUP_KEY: &str = "layout.group";
+
+/// Where a device comes in the order of placing: its letter code and number,
+/// and for a member of a group, right after the device that heads the group.
+fn sort_key(d: &Device) -> String {
+    let key = |code: &str, number: u32| format!("{code}{number:06}");
+    let own = key(d.tag.letter_code(), d.tag.number().unwrap_or(0));
+    let head = d.properties.get(GROUP_KEY).and_then(|v| {
+        let Value::Text(name) = v else { return None };
+        let name = name.trim().trim_start_matches('-');
+        let digits = name.find(|c: char| c.is_ascii_digit())?;
+        Some(key(&name[..digits], name[digits..].parse().ok()?))
+    });
+    match head {
+        Some(head) if head != own => format!("{head}|{own}"),
+        _ => own,
+    }
 }
 
 /// The devices that are mounted in an enclosure, whatever the surface:
