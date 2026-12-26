@@ -532,3 +532,32 @@ fn a_breaker_on_an_extra_low_voltage_potential_is_not_judged() {
     let project = b.doc.project();
     assert!(study(project, &project.netlist()).is_empty());
 }
+
+/// Walk B PW-B-170: the device's own auxiliary contact switches a control
+/// circuit. Its wires are not part of the circuit the device protects.
+#[test]
+fn an_auxiliary_contact_of_the_device_does_not_lengthen_the_loop() {
+    let mut b = board(&[20.0], false);
+    let before = b.circuit().ik_a.unwrap();
+    let q = b.q;
+    b.doc
+        .transact("Aux", |tx| {
+            let page = tx.add_page("2")?;
+            let aux = tx.place_symbol(
+                page,
+                "iec/contacts/normally_closed",
+                Placement::at(Point::new(0.0, 0.0)),
+                pins(&["11", "12"]),
+                SymbolRole::Device {
+                    device: q,
+                    main: false,
+                },
+            )?;
+            let k = tx.add_device(DeviceTag::product("K9"), "")?;
+            let coil = put(tx, page, "iec/coils/coil", 40.0, &["A1", "A2"], &[], k);
+            cable(tx, Endpoint::pin(aux, 1), Endpoint::pin(coil, 0), 500.0)
+        })
+        .unwrap();
+    let after = b.circuit().ik_a.unwrap();
+    assert!(close(before, after, 0.01), "{before} A became {after} A");
+}
