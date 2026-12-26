@@ -36,17 +36,18 @@ hold_text "Hold to press"
 wait 40
 release
 wait 40
-scroll 1750 700 -120
+# Up is held by its key, so the radio stays unscrolled with the emergency stop on screen.
+click_text "Keyboard here"
 wait 10
-hold_text "Hoist Up" @0.42
+key_down up
 wait 400
 expect "running"
 shot rising
-click 1611 810
+click 1602 930
 wait 100
 shot after-estop
 expect "Pressed"
 expect "0.0 Hz · 0.0 A · 0.0 m/min"
 check_layout
-release
+key_up up
 wait 60

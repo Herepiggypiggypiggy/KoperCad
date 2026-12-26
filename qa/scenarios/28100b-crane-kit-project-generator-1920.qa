@@ -76,6 +76,9 @@ expect "Pages this makes"
 expect_not "to fix"
 expect_not "enter a value"
 check_layout
+# The unsized slow windings are points to check; Create asks for a tick.
+click_text "I have looked at the"
+wait 6
 click_text "Create project"
 wait 60
 expect "Open points"
