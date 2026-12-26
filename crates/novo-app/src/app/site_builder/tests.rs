@@ -1001,3 +1001,81 @@ fn a_refused_link_names_the_ports_as_the_user_reads_them() {
     );
     assert!(!why.contains("out24") && !why.contains("PowerOut"), "{why}");
 }
+
+/// The SB-04 findings of a site built from kit modules, as (severity, message).
+fn pressure_findings(
+    modules: &[&str],
+    links: &[(usize, &str, usize, &str)],
+    descriptors: Vec<novo_site::interface::ModuleDescriptor>,
+) -> Vec<(novo_site::model::Severity, String)> {
+    let palette = example_palette();
+    let mut site = Site::new("T");
+    let ids: Vec<_> = modules
+        .iter()
+        .enumerate()
+        .map(|(n, id)| {
+            let e = palette
+                .iter()
+                .find(|e| e.snapshot.module_id == *id)
+                .unwrap_or_else(|| panic!("no module {id}"));
+            place(&mut site, e, 2000.0 + 6000.0 * n as f64, 2000.0, 100.0).unwrap()
+        })
+        .collect();
+    for &(a, from, b, to) in links {
+        link(
+            &mut site,
+            PortRef::new(ids[a], from),
+            PortRef::new(ids[b], to),
+        )
+        .unwrap();
+    }
+    let ratings = novo_site::report::ratings_of(descriptors);
+    all_findings(&site, &Default::default(), &ratings)
+        .into_iter()
+        .filter(|f| f.code == "SB-04")
+        .map(|f| (f.severity, f.message))
+        .collect()
+}
+
+#[test]
+fn low_or_high_water_pressure_is_a_warning() {
+    use novo_site::model::Severity;
+    let treatment = "water-treatment.unit";
+    let filler = "packaging.filler-water";
+    let booster = "pump-station.booster";
+
+    // The skid's 1.5 bar straight into a filler that needs 2 bar.
+    let found = pressure_findings(
+        &[treatment, filler],
+        &[(0, "treated_out", 1, "inlet")],
+        kit_descriptors(),
+    );
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(found[0].0, Severity::Warning);
+    assert!(found[0].1.contains("needs 2 bar"), "{}", found[0].1);
+
+    // A booster set between them meets it.
+    let found = pressure_findings(
+        &[treatment, booster, filler],
+        &[(0, "treated_out", 1, "inlet"), (1, "outlet", 2, "inlet")],
+        kit_descriptors(),
+    );
+    assert_eq!(found, Vec::new());
+
+    // The booster's 6 bar into an inlet rated for less than that.
+    let mut rated_low = kit_descriptors();
+    for d in &mut rated_low {
+        if d.id().to_string() != "packaging.filler-water" {
+            continue;
+        }
+        for port in &mut d.ports {
+            if let novo_site::interface::PortSpec::Fluid(f) = &mut port.spec {
+                f.max_pressure_bar = Some(4.0);
+            }
+        }
+    }
+    let found = pressure_findings(&[booster, filler], &[(0, "outlet", 1, "inlet")], rated_low);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(found[0].0, Severity::Warning);
+    assert!(found[0].1.contains("rated for 4 bar"), "{}", found[0].1);
+}
