@@ -290,6 +290,35 @@ fn a_rocker_held_through_an_estop_waits_to_be_let_go() {
     }
 }
 
+/// PW-B-162: an emergency stop on one controller lets go of what the others of the same crane
+/// hold. A controller of another target group keeps its command.
+#[test]
+fn an_estop_lets_go_of_what_the_other_controllers_of_the_crane_hold() {
+    let doc = doc();
+    for (other_group, expected) in [(None, "off"), (Some("another-crane"), "up2")] {
+        let (mut live, id) = radio(&doc);
+        live.ctl.sticky = true;
+        let second = live.ctl.duplicate_instance(&id).unwrap();
+        live.ctl.set_target_group(&id, "this-crane");
+        live.ctl.set_target_group(&second, other_group.unwrap_or(""));
+        act(&mut live, &second, press("start"));
+        live.ctl.hold(&second, "hoist", HoldBy::Mouse, Some("up2"));
+        live.ctl.apply_holds();
+        act(&mut live, &id, press("estop"));
+        live.ctl.apply_holds();
+        act(
+            &mut live,
+            &id,
+            Action::Reset {
+                control: "estop".into(),
+            },
+        );
+        live.ctl.apply_holds();
+        let i = live.ctl.set.instance(&second).unwrap();
+        assert_eq!(i.controller.position("hoist"), Some(expected), "{other_group:?}");
+    }
+}
+
 #[test]
 fn a_bridge_button_drives_the_travel_axis_and_the_estop_stops_it() {
     let doc = doc();
