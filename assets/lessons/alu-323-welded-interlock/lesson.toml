@@ -178,11 +178,11 @@ text_nl = """
 """
 how = [
   "Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.",
-  "The card names no row for a hidden fault. In the Defects card find the field Faulty device, type the tag of the device you found and press Repair this device under it. The weld sits on three poles, so repeat it until the card lists nothing.",
+  "The card names no row for a hidden fault. In the Defects card find the field Faulty device, type the tag of the device you found and press Repair this device under it. One repair of that device covers all three welded poles, and the card then lists them as repaired.",
 ]
 how_nl = [
   "Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.",
-  "De kaart toont geen rij voor een verborgen fout. Zoek in de Defects-kaart het veld Faulty device, typ de tag van het apparaat dat je vond (bijvoorbeeld -K1) en druk eronder op Repair this device. De las zit op drie polen, dus herhaal dit tot de kaart niets meer toont.",
+  "De kaart toont geen rij voor een verborgen fout. Zoek in de Defects-kaart het veld Faulty device, typ de tag van het apparaat dat je vond (bijvoorbeeld -K1) en druk eronder op Repair this device. Eén herstelling van dat apparaat dekt alle drie de vastgelaste polen, en de kaart toont ze daarna als hersteld.",
 ]
 hints = [
   "The card lists every fault that is in the circuit right now.",

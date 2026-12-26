@@ -136,10 +136,10 @@ id = "place-button"
 title = "Place a new push button in the next column"
 title_nl = "Plaats een nieuwe drukknop in de volgende kolom"
 text = """
-A fourth operator button is wanted: reset after a fault from a second place. Put a push button one column to the right of the last one, at the ring.
+A fourth operator button is wanted: reset after a fault from a second place. Put a push button one column to the right of the last one, at the ring. The program may tag it -S1 in the cabinet location +CAB: that is another device than the -S1 on the operator panel +OP.
 """
 text_nl = """
-Er is een vierde bedieningsknop nodig: resetten na een storing vanaf een tweede plek. Zet een drukknop één kolom rechts van de laatste, bij de ring.
+Er is een vierde bedieningsknop nodig: resetten na een storing vanaf een tweede plek. Zet een drukknop één kolom rechts van de laatste, bij de ring. Het programma kan hem -S1 noemen op de kastlocatie +CAB: dat is een ander apparaat dan de -S1 op het bedieningspaneel +OP.
 """
 how = [
   "Tap {key:tool.place}, type **pb** and press Enter.",

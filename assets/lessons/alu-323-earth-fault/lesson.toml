@@ -87,8 +87,8 @@ solve = [ { choose = 0 } ]
 options = ["A live conductor touches protective earth", "The coil winding is open or its wiring is cut", "A contact is welded closed", "The overload relay has tripped"]
 options_nl = ["Een spanningvoerende geleider raakt beschermingsaarde", "De spoelwikkeling is onderbroken of de bedrading is stuk", "Een contact is vastgelast", "Het overstroomrelais is uitgeschakeld"]
 answer = 0
-why = "The coil and its contacts are fine and the overload relay has not tripped. The live conductor between the stop and start buttons is tied to protective earth, so the control breaker -F3 trips on the short circuit and no voltage is left for the coil."
-why_nl = "De spoel en zijn contacten zijn in orde en het overstroomrelais is niet uitgeschakeld. De spanningvoerende geleider tussen de stop- en startknop zit vast aan beschermingsaarde, dus de stuurautomaat -F3 schakelt uit op de kortsluiting en er blijft geen spanning over voor de spoel."
+why = "The coil and its contacts are fine and the overload relay has not tripped. A live conductor of the control circuit is tied to protective earth, so the control breaker -F3 trips on the short circuit and no voltage is left for the coil."
+why_nl = "De spoel en zijn contacten zijn in orde en het overstroomrelais is niet uitgeschakeld. Een spanningvoerende geleider van het stuurcircuit zit vast aan beschermingsaarde, dus de stuurautomaat -F3 schakelt uit op de kortsluiting en er blijft geen spanning over voor de spoel."
 
 [[step]]
 id = "find"

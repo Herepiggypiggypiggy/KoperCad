@@ -84,10 +84,10 @@ id = "predict-page"
 title = "Which page is it drawn on?"
 title_nl = "Op welke pagina staat het getekend?"
 text = """
-The last column, Drawn at, says **=PLC+CAB/4.3** for Water flow: page 4, position 3. Which page is that?
+The last column, Drawn at, says **=PLC+CAB/4.3** for Water flow: page 4, column 3 of the drawing frame. Which page is that?
 """
 text_nl = """
-De laatste kolom, Drawn at, zegt **=PLC+CAB/4.3** voor Water flow: pagina 4, positie 3. Welke pagina is dat?
+De laatste kolom, Drawn at, zegt **=PLC+CAB/4.3** voor Water flow: pagina 4, kolom 3 van het tekenkader. Welke pagina is dat?
 """
 how = [
   "Pick the answer you think is right. The card says why afterwards.",
@@ -102,8 +102,8 @@ solve = [ { choose = 1 } ]
 options = ["Page 3, Digital inputs: operator panel", "Page 4, Digital inputs: machine", "Page 6, Analog inputs"]
 options_nl = ["Pagina 3, Digital inputs: operator panel", "Pagina 4, Digital inputs: machine", "Pagina 6, Analog inputs"]
 answer = 1
-why = "The number before the dot is the page: 4 is Digital inputs: machine. The number after it is the channel's place on that page, counted from the left."
-why_nl = "Het getal voor de punt is de pagina: 4 is Digital inputs: machine. Het getal erna is de plaats van het kanaal op die pagina, van links geteld."
+why = "The number before the dot is the page: 4 is Digital inputs: machine. The number after it is the column of the drawing frame, the numbers along the top of the page."
+why_nl = "Het getal voor de punt is de pagina: 4 is Digital inputs: machine. Het getal erna is de kolom van het tekenkader, de cijfers boven aan de pagina."
 
 [[step]]
 id = "go-page"
@@ -156,12 +156,12 @@ text_nl = """
 Wordt de lijst geëxporteerd voor een programmeertool, dan krijgt elk signaal ook een tag: de signaalnaam met spaties omgezet in onderstrepingstekens, dus Water flow wordt **Water_flow**. Imports van tools houden niet van spaties. Het adres blijft dat uit de lijst.
 """
 how = [
-  "In the I/O list, the **Export** button writes the tags as a CSV file.",
+  "To write the tags, press {key:view.command_palette}, type **export plc** and choose Export PLC I/O list (CSV). The list's own Export button writes the columns you see, not the tags.",
 ]
 how_nl = [
-  "In de I/O-lijst schrijft de knop **Export** de tags als CSV-bestand.",
+  "Om de tags te schrijven druk je op {key:view.command_palette}, typ je **export plc** en kies je Export PLC I/O list (CSV). De knop Export van de lijst zelf schrijft de kolommen die je ziet, niet de tags.",
 ]
-manual = "The Export button opens a file dialog, which this lesson does not walk; the learner presses Next."
+manual = "The export opens a file dialog, which this lesson does not walk; the learner presses Next."
 
 [[step]]
 id = "done"

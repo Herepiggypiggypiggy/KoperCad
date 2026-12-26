@@ -70,8 +70,8 @@ solve = [ { select = "-K1" } ]
 
 [[step]]
 id = "rules-window"
-how = ["Click Rules in the header."]
-how_nl = ["Klik op Rules in de kop."]
+how = ["Click Rules in the header. In a narrow window it is under More."]
+how_nl = ["Klik op Rules in de kop. In een smal venster staat het onder More."]
 title = "Open the place rules"
 title_nl = "Open de plaatsingsregels"
 text = """
@@ -107,12 +107,12 @@ title_nl = "Hoe vol is de plaat?"
 text = """
 Click an empty spot on the plate to clear the selection, then click **Plate setup**. The inspector now shows the plate: width, height and margin, **Placed** (8) and **Plate used** as a percentage.
 If the plate data was already showing, **Plate setup** closes it: click it again until the inspector shows **Plate used**.
-Rails and ducts take space that devices cannot use, so read the percentage yourself: it counts more than the eight devices.
+**Plate used** counts only the eight devices. Rails and ducts take room too, so less of the plate is free than the percentage suggests.
 """
 text_nl = """
 Klik op een lege plek op de plaat om de selectie te wissen en klik dan op **Plate setup**. De inspector toont nu de plaat: breedte, hoogte en marge, **Placed** (8) en **Plate used** als percentage.
 Toont de inspector de plaatgegevens al, dan sluit **Plate setup** ze: klik er nog eens op tot de inspector **Plate used** toont.
-Rails en kanalen nemen ruimte in die componenten niet kunnen gebruiken, dus lees het percentage zelf: het telt meer dan de acht componenten.
+**Plate used** telt alleen de acht componenten. Rails en kanalen nemen ook ruimte in, dus er is minder van de plaat vrij dan het percentage doet denken.
 """
 point = { ui = "cabinet.plate" }
 expect = { clicked = "cabinet.plate" }
@@ -206,8 +206,8 @@ solve = [ { command = "cabinet.rails" } ]
 
 [[step]]
 id = "cut-list"
-how = ["Click Cut list in the header.", "The window shows which pieces come out of which 2000 mm bar."]
-how_nl = ["Klik op Cut list in de kop.", "Het venster toont welke stukken uit welke staaf van 2000 mm komen."]
+how = ["Click Cut list in the header. In a narrow window it is under More.", "The window shows which pieces come out of which 2000 mm bar."]
+how_nl = ["Klik op Cut list in de kop. In een smal venster staat het onder More.", "Het venster toont welke stukken uit welke staaf van 2000 mm komen."]
 title = "How many bars to buy"
 title_nl = "Hoeveel staven je moet kopen"
 text = """
