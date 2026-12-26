@@ -215,12 +215,12 @@ generic = true
 reason = "planning article from the part slot, replace by a catalogue part"
 
 [[device]]
-tag = "=WSUP+A1P1-Q01b"
+tag = "=WSUP+A1P1-Q01d"
 description = "main switch, lockable, in the door or on the side"
 article = "GEN-switch.main.3p"
 
 [[device]]
-tag = "=WSUP+A1P1-Q01b2"
+tag = "=WSUP+A1P1-Q01d2"
 description = "main protection, rating from the supply design or \"to confirm\""
 article = "GEN-breaker.main.3p"
 
@@ -230,7 +230,7 @@ description = "PE bar of the cabinet, rail PE"
 article = "GEN-pe_bar"
 
 [[device]]
-tag = "=WSUP+A1P1-X01a"
+tag = "=WSUP+A1P1-X01b2"
 description = "incoming supply cable from outside the crane, end of the cable (not part of the delivery)"
 article = "GEN-blackbox_feed"
 

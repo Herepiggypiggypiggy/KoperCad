@@ -188,7 +188,7 @@ fn floated_lesson_id() -> egui::Id {
 }
 
 /// Whether the Learn card is docked and was drawn last pass: a lesson is running.
-fn lesson_card_shown(ctx: &egui::Context) -> bool {
+pub(super) fn lesson_card_shown(ctx: &egui::Context) -> bool {
     slot_of(ctx, "lesson_card")
         .is_some_and(|slot| shown_before(ctx, slot).iter().any(|n| n == "lesson_card"))
 }
@@ -478,15 +478,16 @@ fn register(ctx: &egui::Context, slot: Slot, name: &str) {
 const LONG_REPORTS: &[&str] = &["window:Standards check", "window:Design review"];
 
 /// Under a docked lesson card there is room for one long report or for the other panes, not
-/// both: a report that docks there folds the panes docked before it (the Live card, the
-/// Inspector, other windows). Their headers stay, so one click opens them again (lesson walk
+/// both: a report that docks there folds the panes docked before it (the Live, Defects and
+/// Measure cards, the Inspector, other windows). Their headers stay, so one click opens them again (lesson walk
 /// RW-24: a standards report a few lines high).
 fn make_room_under_lesson(ctx: &egui::Context, slot: Slot, name: &str) {
     if !LONG_REPORTS.contains(&name) || slot_of(ctx, "lesson_card") != Some(slot) {
         return;
     }
     for older in shown_before(ctx, slot) {
-        if older.starts_with("window:") || older == "inspector" || older == "live_card" {
+        let card = ["inspector", "live_card", "defects_card", "measure_card"];
+        if older.starts_with("window:") || card.contains(&older.as_str()) {
             set_folded(ctx, &older, true);
         }
     }
@@ -1236,6 +1237,17 @@ fn pin_rule_keep(
             // step does not work in (Defects, the Inspector) give way to their headers, so the
             // card is whole when the two of them fit (Prove the repair, "Your first fault").
             open.iter().position(spare).unwrap_or(0)
+        } else if !focused
+            && keep.is_some_and(|k| {
+                k != pin
+                    && open.contains(&k)
+                    && need_of(k) > budget - (open.len() as f32 - 1.0) * PANE_MIN_HEIGHT
+            })
+            && open.iter().any(&spare)
+        {
+            // A card the learner just opened by command gets what it needs: the other panes
+            // (Defects, the Inspector) fold to their headers, a click opens them again.
+            open.iter().position(spare).unwrap_or(0)
         } else if wanted_sum <= budget {
             break;
         } else if let Some(at) = open.iter().position(|i| need_of(*i) == 0.0 && spare(i)) {
@@ -1313,7 +1325,8 @@ fn pin_rule_keep(
                 break;
             }
             let more = (items[i].0 - out[i].0).min(spare);
-            if need_of(i) > 0.0 && more > 0.0 {
+            // The pane the learner just opened (a card asked for by command) takes it too.
+            if (need_of(i) > 0.0 || keep == Some(i)) && more > 0.0 {
                 out[i].0 += more;
                 spare -= more;
             }
@@ -1637,7 +1650,11 @@ pub(super) fn show_docked<R>(
         } else {
             order.iter().map(|n| stated_need(ctx, n)).collect()
         };
-        let focus = lesson_focus(ctx).and_then(|f| order.iter().position(|n| *n == f));
+        let focus = lesson_focus(ctx).and_then(|f| {
+            order
+                .iter()
+                .position(|n| *n == f || (f == "heat_panel" && n.ends_with("_heat_panel")))
+        });
         let by_hand = hand_opened(ctx)
             .and_then(|h| order.iter().position(|n| *n == h))
             .filter(|k| !raw[*k].1);
@@ -1652,6 +1669,14 @@ pub(super) fn show_docked<R>(
                 if (is_form(n) && keep == Some(k)) || by_hand == Some(k) || asked_room(ctx, n) {
                     raw[k].0 = raw[k].0.max(OPENED_NEED);
                     needs[k] = needs[k].max(OPENED_NEED);
+                } else if keep == Some(k) && !is_pinned(n) && !is_form(n) {
+                    // A card the learner just opened by command (Protective devices) is asked
+                    // for its content height, so it is not left a strip with its buttons cut.
+                    if let Some(w) = wanted(ctx, n) {
+                        let own = (w.y + HEADER + FORM_CHROME).min(OPENED_NEED);
+                        raw[k].0 = raw[k].0.max(own);
+                        needs[k] = needs[k].max(own);
+                    }
                 }
             }
         } else if let Some(k) = order.iter().position(|n| n == WIZARD_PANE)
@@ -1862,6 +1887,9 @@ pub(super) fn show_docked<R>(
                             // the content gets the pane's width, and only a widget
                             // of a fixed, larger width still scrolls sideways.
                             let wrap_at = (body.width() - 12.0).max(120.0);
+                            // A solid bar (not the floating one that shows on hover) is there only while the content
+                            // overflows, and says so without the pointer over it.
+                            ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
                             let out = egui::ScrollArea::both().auto_shrink([false, false]).show(
                                 ui,
                                 |ui| {

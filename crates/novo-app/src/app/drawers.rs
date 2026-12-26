@@ -57,6 +57,9 @@ struct DeviceRow {
     selected: bool,
 }
 
+/// Below this window height the drawer's height is not one the person chose.
+const SIZED_WINDOW: f32 = 500.0;
+
 impl NovoApp {
     /// The drawer, docked under the canvas while a tab is open.
     pub(super) fn drawer(&mut self, ui: &mut egui::Ui) {
@@ -68,7 +71,15 @@ impl NovoApp {
         }
         // The rows read their triangles from the one flag store.
         self.sync_flags();
-        let height = (ui.ctx().content_rect().height() * DRAWER_SHARE).max(120.0);
+        let window = ui.ctx().content_rect().height();
+        let height = (window * DRAWER_SHARE).max(120.0);
+        let tallest = (window * 0.6).max(120.0);
+        // A window that was tiny for a while (minimized) squeezes the drawer
+        // and egui keeps that: when the window changes, give it its height back.
+        let shortest = match self.wb.drawer_sizing {
+            Some((at, chosen)) if at != window => chosen.min(tallest).max(120.0),
+            _ => 120.0,
+        };
         let selected = self.selection();
         self.sync_strip_follow();
         let strip = self.drawer_strip();
@@ -116,7 +127,7 @@ impl NovoApp {
             // The user can drag it taller (a long strip at 1366x768 showed three
             // rows); it starts at its share of the window.
             .default_size(height)
-            .size_range(120.0..=(ui.ctx().content_rect().height() * 0.6).max(120.0))
+            .size_range(shortest..=tallest)
             .resizable(true)
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
@@ -312,6 +323,13 @@ impl NovoApp {
                     }
                 }
             });
+        let shown = panel.response.rect.height();
+        match &mut self.wb.drawer_sizing {
+            // The window just changed: keep the height chosen before.
+            Some((at, _)) if *at != window => *at = window,
+            sizing if window >= SIZED_WINDOW => *sizing = Some((window, shown)),
+            _ => {}
+        }
         spots.push((
             format!("drawer.{}", drawer_name(tab)),
             panel.response.rect,
@@ -344,6 +362,7 @@ impl NovoApp {
                     self.wb.terminal_edit.rows.clear();
                 }
                 DrawerAction::Terminal(ToolbarAction::Restore(wires)) => {
+                    self.learn_command("terminal.restore_declined");
                     self.restore_declined(&wires);
                 }
                 DrawerAction::AcceptOne(key, cable_type) => self.accept_one_cable(key, cable_type),
@@ -755,5 +774,42 @@ mod tests {
         let cab = rows.iter().find(|r| r.tag == "+CAB-K1").unwrap();
         assert_eq!(cab.location, "+CAB");
         assert!(rows.iter().all(|r| r.place.is_none()), "nothing drawn");
+    }
+}
+
+#[cfg(test)]
+mod height_tests {
+    use crate::app::gate1_tests::Drive;
+    use crate::app::workbench::Drawer;
+    use eframe::egui;
+
+    fn drawer_height(d: &Drive) -> f32 {
+        d.app.learn_anchor_rect("drawer.cables").height()
+    }
+
+    /// PC2-87: a window that was tiny for a while (minimized) left the drawer
+    /// at its smallest height once the window was large again.
+    #[test]
+    fn a_small_window_does_not_leave_the_drawer_short() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run_command(&ctx, "file.example_emc", None);
+        d.app.wb.drawer = Some(Drawer::Cables);
+        let large = egui::vec2(1920.0, 1080.0);
+        for _ in 0..4 {
+            d.frame_sized(large, Vec::new());
+        }
+        let before = drawer_height(&d);
+        eprintln!("before {before}");
+        for _ in 0..4 {
+            d.frame_sized(egui::vec2(160.0, 100.0), Vec::new());
+        }
+        for _ in 0..4 {
+            d.frame_sized(large, Vec::new());
+        }
+        let after = drawer_height(&d);
+        eprintln!("after {after}");
+        assert!(after >= before - 1.0, "{before} -> {after}");
     }
 }

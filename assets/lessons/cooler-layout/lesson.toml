@@ -45,8 +45,8 @@ solve = [ { command = "view.cabinet" } ]
 id = "heat-on"
 title = "Turn on Heat"
 title_nl = "Zet Heat aan"
-text = "Click {ui:cabinet.heat} (or press {key:heat.toggle}; in a narrow window the bar folds it into {ui:cabinet.more}). The map shows where the plate is warm and the badges mark the hot devices."
-text_nl = "Klik op {ui:cabinet.heat} (of druk op {key:heat.toggle}; in een smal venster zit het onder {ui:cabinet.more}). De kaart toont waar de plaat warm is en de badges markeren de hete componenten."
+text = "Click {ui:cabinet.heat} (or press {key:heat.toggle}; in a narrow window the bar folds it into {ui:cabinet.more}). The map shows where the plate is warm. When the run has finished, badges give each hot device its temperature."
+text_nl = "Klik op {ui:cabinet.heat} (of druk op {key:heat.toggle}; in een smal venster zit het onder {ui:cabinet.more}). De kaart toont waar de plaat warm is. Als de run klaar is, geven badges elk heet component zijn temperatuur."
 how = ["Click Heat in the View group of the Cabinet bar, or press {key:heat.toggle}."]
 how_nl = ["Klik op Heat in de groep View van de Cabinet-balk of druk op {key:heat.toggle}."]
 point = { ui = "cabinet.heat" }

@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Two faults, one at a time (alu-323-two-faults)
 @area Learn
+@auto_next
 # Started from `kopercad-cli lesson qa alu-323-two-faults`. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it. Hand-finished (real presses, repairs, waits); not regenerated.
 key ctrl+k
 wait 4
@@ -94,7 +95,8 @@ wait 10
 shot 07-retest-after
 check_layout
 wait 90
-note step 8 find-again
+# Step 8 "release" ticks when the held button above is let go, so it has no action of its own.
+note step 9 find-again
 expect "Find the second fault"
 shot 08-find-again-card
 click_tag -K1 8
@@ -103,7 +105,7 @@ wait 12
 shot 08-find-again-after
 check_layout
 wait 90
-note step 9 repair-again
+note step 10 repair-again
 expect "Repair the second fault"
 shot 09-repair-again-card
 # The step keeps the Defects card open; a click on its header would fold it.
@@ -122,7 +124,7 @@ wait 14
 shot 09-repair-again-after
 check_layout
 wait 90
-note step 10 prove
+note step 11 prove
 expect "Prove the whole function"
 shot 10-prove-card
 try click_text "Defects and walk-throughs"
@@ -136,7 +138,7 @@ wait 10
 shot 10-prove-after
 check_layout
 wait 90
-note step 11 report-back
+note step 12 report-back
 expect "Write the fault report"
 shot 11-report-back-card
 wait 12

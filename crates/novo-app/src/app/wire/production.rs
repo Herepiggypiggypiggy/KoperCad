@@ -214,12 +214,12 @@ impl NovoApp {
         let Some(project) = self.backend.document().map(|d| d.project()) else {
             return;
         };
-        let structure = self.cabinet.location.as_ref().and_then(|l| {
-            project
-                .structures()
-                .find(|s| s.enclosure && &s.tag == l)
-                .map(|s| s.id)
-        });
+        let structure = self
+            .cabinet
+            .location
+            .as_ref()
+            .and_then(|l| novo_layout::model::panel_enclosure(project, l))
+            .map(|s| s.id);
         match structure {
             Some(s) => {
                 self.export_wiring_dxf(s);

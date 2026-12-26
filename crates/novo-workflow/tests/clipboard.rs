@@ -391,3 +391,51 @@ fn terminals_land_on_the_strip_of_the_same_tag_and_potentials_are_matched() {
     assert_eq!(t.name, "1");
     assert_eq!(other.project().device(t.strip).unwrap().tag, tag("-X1"));
 }
+
+#[test]
+fn a_pasted_motor_circuit_takes_the_next_free_terminal_number() {
+    let mut d = Document::default();
+    let ((page, items), _) = d
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let strip = tx.add_terminal_strip(tag("-X1"))?;
+            let mut items: Vec<AnyId> = Vec::new();
+            for (i, name) in ["11U", "11V", "11W", "11PE"].into_iter().enumerate() {
+                let t = tx.add_terminal(strip, name)?;
+                let s = tx.place_symbol(
+                    page,
+                    "t",
+                    Placement::at(Point::new(5.0 + 10.0 * i as f64, 5.0)),
+                    pins(),
+                    SymbolRole::Terminal { terminals: vec![t] },
+                )?;
+                items.push(s.into());
+            }
+            Ok((page, items))
+        })
+        .unwrap();
+    let clip = Clip::capture(d.project(), &items, "p", false).unwrap();
+    for at in [20.0, 40.0] {
+        d.transact("Paste", |tx| {
+            paste(tx, &clip, page, Point::new(0.0, at), TagMode::NextFree, "p")
+        })
+        .unwrap();
+    }
+    let mut names: Vec<String> = d.project().terminals().map(|t| t.name.clone()).collect();
+    names.sort();
+    assert_eq!(
+        names,
+        [
+            "11PE", "11U", "11V", "11W", "12PE", "12U", "12V", "12W", "13PE", "13U", "13V", "13W"
+        ]
+    );
+    // Another project has no such circuit: the names are kept.
+    let mut other = Document::default();
+    let (page2, _) = other.transact("Page", |tx| tx.add_page("1")).unwrap();
+    other
+        .transact("Paste", |tx| {
+            paste(tx, &clip, page2, Point::ZERO, TagMode::NextFree, "q")
+        })
+        .unwrap();
+    assert!(other.project().terminals().any(|t| t.name == "11U"));
+}

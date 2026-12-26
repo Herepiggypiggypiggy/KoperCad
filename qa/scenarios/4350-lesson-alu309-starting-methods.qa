@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 tab
 expect "Go to the starters"
 shot 03-tab-card
@@ -35,6 +37,8 @@ wait 10
 wait 12
 shot 03-tab-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 guess
 expect "Predict: the gentlest start"
 shot 04-guess-card
@@ -43,7 +47,6 @@ wait 8
 wait 12
 shot 04-guess-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 5 read
@@ -69,7 +72,6 @@ shot 07-again-card
 wait 12
 shot 07-again-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 8 done
