@@ -99,8 +99,11 @@ impl NovoApp {
                     );
                 }
             }
+            let reports = self.workspace() == workspace::Workspace::Reports;
             commands.retain(|id| {
                 Action::from_id(id).is_some()
+                    // Ctrl+F in Reports goes to the filter box (run_command redirects it).
+                    || (reports && *id == "edit.find_replace")
                     || *id == "view.cabinet_table"
                     // F8 goes on from the plate: the first problem may be there.
                     || matches!(*id, "check.next_problem" | "check.previous_problem")
@@ -398,6 +401,7 @@ impl NovoApp {
         self.learn_overlay(&ctx, canvas_rect);
         self.build_mode(&ctx, canvas_rect);
         self.toasts(&ctx, canvas_rect);
+        self.frame_readout(&ctx, canvas_rect);
 
         self.occurrences_popup(&ctx, canvas_rect);
         self.command_field(&ctx, canvas_rect);

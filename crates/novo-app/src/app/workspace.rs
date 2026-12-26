@@ -418,11 +418,12 @@ impl NovoApp {
                 None => ("switcher.learn", "Learn chip"),
             };
             self.anchor(anchor, response.rect, name);
+            let command = chip.map_or("help.learn", Workspace::command);
+            let mut tip = crate::app::tips::rich(&self.wb.keymap, label, command);
             if let Some(reason) = reason {
-                response.on_disabled_hover_text(reason);
-            } else if !show_name {
-                response.on_hover_text(label);
+                tip = tip.note(reason);
             }
+            tip.show(response);
         }
         ui.add_space(2.0);
         let outer = egui::Rect::from_min_max(
@@ -579,6 +580,29 @@ mod tests {
         d.app.run(&ctx, Action::CloseProject);
         d.frame();
         assert_eq!(d.app.workspace(), Workspace::Schematic);
+    }
+
+    #[test]
+    fn the_factory_builder_opens_from_the_commissioning_view() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::NewProject);
+        d.frame();
+        d.app.switch_workspace(Workspace::Commissioning);
+        d.frame();
+        d.app.show_or_toggle_site_builder();
+        d.frame();
+        assert_eq!(d.app.workspace(), Workspace::Schematic);
+        assert!(d.app.wb.engineering.site_builder.is_some());
+        // Left open and hidden behind another view, asking again shows it instead of closing it.
+        d.app.switch_workspace(Workspace::Commissioning);
+        d.frame();
+        d.app.show_or_toggle_site_builder();
+        d.frame();
+        assert!(d.app.wb.engineering.site_builder.is_some());
+        d.app.show_or_toggle_site_builder();
+        assert!(d.app.wb.engineering.site_builder.is_none());
     }
 
     #[test]

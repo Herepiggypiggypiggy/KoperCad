@@ -22,6 +22,11 @@ try click_text "Do it for me"
 wait 90
 try click_text "Next"
 wait 90
+# The card sits on a question now; answer it so the card gives the Defects card its room.
+try click_text "0 mA"
+wait 40
+try click_text "Next"
+wait 40
 key ctrl+k
 wait 4
 text Defects and walk

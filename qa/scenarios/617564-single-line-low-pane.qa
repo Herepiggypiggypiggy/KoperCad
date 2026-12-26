@@ -1,0 +1,17 @@
+@title Single-line diagram: opens at a readable size, Fit shows the whole sheet
+@area Reports
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text single line
+wait 4
+key Enter
+wait 20
+shot diagram-opened
+check_blank diagram-opened
+check_layout
+click_text "Fit"
+wait 10
+shot diagram-fit
+check_layout
