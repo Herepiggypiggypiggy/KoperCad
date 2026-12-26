@@ -105,14 +105,14 @@ how = [
   "For a length: click the wire, type it in Length m and press Enter.",
   "For breaking capacity: click the protective device, open Calculation inputs in the Inspector and type it in Breaking capacity.",
   "Watch the window: the gate wants no circuit left unknown and none failing.",
-  "To give all the wires of a page a length at once, go to the page and press {key:edit.select_all}. In the Inspector, under **Add a property to all**, type **length_m** as the name and a length in metres that you can defend as the value, then press **Add**. Do this on each page with power wires.",
+  "To give all the wires of a page a length at once, go to the page and press {key:edit.select_all}. In the Inspector, under **Add a property to all**, type **length_m** as the name and a length in metres that you can defend as the value, then press the {ui:inspector.add_property}. Do this on each page with power wires.",
 ]
 how_nl = [
   "Lees in het venster Calculations welke waarde elke groep mist; je typt ze op de tekening, niet in dat venster.",
   "Voor een lengte: klik op de draad, typ hem bij Length m en druk op Enter.",
   "Voor het uitschakelvermogen: klik op het beveiligingstoestel, open Calculation inputs in de Inspector en typ het bij Breaking capacity.",
   "Let op het venster: de poort wil dat geen groep onbekend blijft en geen enkele faalt.",
-  "Wil je alle draden van een pagina in een keer een lengte geven, ga dan naar die pagina en druk op {key:edit.select_all}. Typ in de Inspector onder **Add a property to all** als naam **length_m** en als waarde een lengte in meters die je kunt verdedigen, en druk op **Add**. Doe dit op elke pagina met vermogensdraden.",
+  "Wil je alle draden van een pagina in een keer een lengte geven, ga dan naar die pagina en druk op {key:edit.select_all}. Typ in de Inspector onder **Add a property to all** als naam **length_m** en als waarde een lengte in meters die je kunt verdedigen, en druk op de {ui:inspector.add_property}. Doe dit op elke pagina met vermogensdraden.",
 ]
 expect = { gate = "calcs" }
 manual = "graded by the engine on the learner's own project"
