@@ -3,6 +3,8 @@
 //! that name them.
 
 use crate::app::lesson::verify_cables_tests::Lv;
+use crate::app::workspace::Workspace;
+use eframe::egui;
 
 /// Skips ahead to step `id`.
 fn skip_to(lv: &mut Lv, id: &str) {
@@ -370,6 +372,164 @@ fn a_cancelled_import_does_not_tick_the_import_step() {
     }
 }
 
+/// B7-46: a cancelled export leaves the step that waits for the pack unticked.
+#[test]
+fn a_cancelled_macro_export_does_not_tick_the_export_step() {
+    let mut lv = Lv::start("kop409-macros-as-products");
+    let step = "pack";
+    skip_to(&mut lv, step);
+    let ctx = lv.d.ctx.clone();
+    // In a unit test the file window answers "cancelled".
+    lv.d.app.run_command(&ctx, "macro.export_pack", None);
+    lv.frames(3);
+    assert!(!lv.d.app.learn.run.as_ref().unwrap().is_done(step));
+}
+
+/// A question the program asks covers the lesson card, so Next cannot be pressed: the ticked step
+/// moves on by itself, and the step that wants the question answered opens with it still there.
+#[test]
+fn a_covering_question_moves_a_ticked_step_on() {
+    let mut lv = Lv::start("first-handover");
+    lv.d.app.learn.advance_after = std::time::Duration::MAX;
+    lv.d.app.learn_move(crate::app::learn::Move::Next);
+    lv.frames(3);
+    assert_eq!(lv.step(), "start");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "export.handover", None);
+    lv.frames(3);
+    assert!(lv.d.app.wb.revisions.handover.is_some(), "no question");
+    std::thread::sleep(std::time::Duration::from_millis(1700));
+    lv.frames(3);
+    assert_eq!(lv.step(), "choose");
+    assert!(
+        lv.d.app.wb.revisions.handover.is_some(),
+        "the question closed"
+    );
+}
+
+/// One Next click moves at most one step, also when the next step is already
+/// true when it opens and when the button is held for a while (walk batch 28).
+#[test]
+fn one_next_click_moves_one_step() {
+    for id in [
+        "read-an-example",
+        "first-control",
+        "first-fault",
+        "live-view",
+    ] {
+        for held in [0, 40] {
+            let mut lv = Lv::start(id);
+            // As the product does: a ticked step waits for Next.
+            lv.d.app.learn.advance_after = std::time::Duration::from_secs(3600);
+            for _ in 0..40 {
+                let Some(run) = lv.d.app.learn.run.as_ref() else {
+                    break;
+                };
+                let Some(step) = run.step() else { break };
+                let (before, solve) = (run.index(), step.solve.clone());
+                for op in &solve {
+                    let _ = lv.d.replay_op(op);
+                    lv.frames(3);
+                }
+                lv.frames(2);
+                let next = lv.widgets().into_iter().find(|(l, _)| {
+                    l.trim_end_matches(|c: char| !c.is_alphabetic()).trim() == "Next"
+                });
+                if let Some((_, rect)) = next {
+                    let pos = rect.center();
+                    lv.d.frame_with(vec![egui::Event::PointerMoved(pos)]);
+                    let button = |pressed| egui::Event::PointerButton {
+                        pos,
+                        button: egui::PointerButton::Primary,
+                        pressed,
+                        modifiers: egui::Modifiers::NONE,
+                    };
+                    lv.d.frame_with(vec![button(true)]);
+                    lv.frames(held);
+                    lv.d.frame_with(vec![button(false)]);
+                    lv.frames(8);
+                }
+                let after = |lv: &Lv| lv.d.app.learn.run.as_ref().map(|r| r.index());
+                let moved = after(&lv).unwrap_or(before + 1) - before;
+                assert!(
+                    moved <= 1,
+                    "{id} step {before}: moved {moved} steps (held {held})"
+                );
+                if moved == 0 {
+                    lv.d.app.learn_move(crate::app::learn::Move::Skip);
+                    lv.frames(2);
+                }
+                if after(&lv) == Some(before) {
+                    break;
+                }
+            }
+        }
+    }
+}
+
+/// A step that ticks on opening a menu moves on by itself: Next would close the
+/// menu, and the step after it asks for an entry in it.
+#[test]
+fn an_open_menu_moves_a_ticked_step_on_and_stays_open() {
+    let mut lv = Lv::start("alu-322-several-pages");
+    lv.d.app.learn.advance_after = std::time::Duration::MAX;
+    skip_to(&mut lv, "open-new");
+    // The page list folds behind Pages; its New button opens a menu.
+    let find = |lv: &mut Lv, name: &str| {
+        lv.widgets()
+            .into_iter()
+            .find(|(l, _)| l.trim_start_matches(|c: char| !c.is_alphabetic()) == name)
+            .map(|(_, r)| r)
+    };
+    if find(&mut lv, "New").is_none() {
+        let pages = find(&mut lv, "Pages").expect("Pages");
+        lv.click_screen(pages.center());
+    }
+    let new = find(&mut lv, "New").expect("the New button of the page list");
+    lv.click_screen(new.center());
+    assert!(egui::Popup::is_any_open(&lv.d.ctx), "no menu");
+    std::thread::sleep(std::time::Duration::from_millis(1700));
+    lv.frames(3);
+    assert_eq!(lv.step(), "several");
+    assert!(egui::Popup::is_any_open(&lv.d.ctx), "the menu closed");
+}
+
+/// What typing in the Length m box of the wire at `pin` stores.
+fn set_length(lv: &mut Lv, pin: &str, metres: f64) {
+    let doc = lv.d.app.backend.document_mut().unwrap();
+    let project = doc.project();
+    let wires: Vec<_> = novo_learn::check::pins_named(project, pin)
+        .into_iter()
+        .flat_map(|p| project.wires_at(p))
+        .collect();
+    assert!(!wires.is_empty(), "no wire at {pin}");
+    doc.transact("length", |tx| {
+        for id in &wires {
+            tx.update::<novo_core::Wire>(*id, |w| {
+                w.properties
+                    .insert("length_m".into(), novo_core::Value::Float(metres));
+            })?;
+        }
+        Ok(())
+    })
+    .unwrap();
+}
+
+#[test]
+fn the_cable_length_steps_tick_on_the_length_they_ask_for() {
+    for (id, step, pin, metres) in [
+        ("tin208-short-circuit", "length", "-Q10:2", 40.0),
+        ("tin208-single-line", "length", "-Q1:2", 30.0),
+    ] {
+        let mut lv = Lv::start(id);
+        skip_to(&mut lv, step);
+        lv.not_yet(step);
+        set_length(&mut lv, pin, metres);
+        lv.frames(2);
+        lv.ticked(step);
+    }
+}
+
 #[test]
 fn the_renumber_preview_ticks_the_step_that_asks_to_read_it() {
     let mut lv = Lv::start("tin213-numbering-schemes");
@@ -427,4 +587,71 @@ fn a_real_variant_pdf_export_ticks_the_export_step() {
     lv.not_yet("export-variant");
     lv.palette("export variant with fan");
     lv.ticked("export-variant");
+}
+
+/// B7-262: the live view and the PLC overview of one lesson do not stay on into the next.
+#[test]
+fn a_new_lesson_starts_with_the_live_view_and_plc_overview_closed() {
+    let mut lv = Lv::start("tin206-first-program");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "sim.live", None);
+    lv.d.app.run_command(&ctx, "plc.overview", None);
+    lv.frames(3);
+    assert!(lv.d.app.wb.live.on && lv.d.app.wb.plc.overview);
+    lv.d.app.start_lesson("tags-and-pages");
+    lv.frames(3);
+    assert!(!lv.d.app.wb.live.on, "the live view stayed on");
+    assert!(!lv.d.app.wb.plc.overview, "the PLC overview stayed open");
+}
+
+/// Batch 32: F8 starts at the warning (on the plate) and goes on from the Cabinet to the next
+/// problem on the drawing.
+#[test]
+fn f8_goes_from_the_most_serious_problem_on_to_the_drawing() {
+    let mut lv = Lv::start("first-checks");
+    let key = |pressed| eframe::egui::Event::Key {
+        key: eframe::egui::Key::F8,
+        physical_key: None,
+        pressed,
+        repeat: false,
+        modifiers: eframe::egui::Modifiers::NONE,
+    };
+    lv.frames(5);
+    let press = |lv: &mut Lv| {
+        lv.d.frame_with(vec![key(true)]);
+        lv.d.frame_with(vec![key(false)]);
+        lv.frames(4);
+    };
+    press(&mut lv);
+    assert!(lv.last().starts_with("The door of +CAB"), "{}", lv.last());
+    assert_eq!(lv.d.app.workspace(), Workspace::Cabinet);
+    press(&mut lv);
+    assert_eq!(lv.d.app.workspace(), Workspace::Schematic, "{}", lv.last());
+    assert!(!lv.last().starts_with("The door of +CAB"));
+}
+
+/// PC2-48: setting control on the L- wire beside it used to tick the step, which asks for wire 33.
+#[test]
+fn only_the_asked_wire_ticks_set_a_class_by_hand() {
+    let mut lv = Lv::start("emc-net-classes");
+    skip_to(&mut lv, "set-class");
+    let ctx = lv.d.ctx.clone();
+    if !lv.d.app.wb.emc_sch.on {
+        lv.d.app.run_command(&ctx, "view.emc_nets", None);
+    }
+    lv.frames(3);
+    let click = serde_json::from_str(r#"{"ui_click": "emc.nets.set_control"}"#).unwrap();
+    for (wire, ticks) in [("-G1:L-~-A1:M", false), ("-G1:L+~-A1:L+", true)] {
+        let select =
+            serde_json::from_value(serde_json::json!({"select": wire, "pick": true})).unwrap();
+        lv.d.replay_op(&select).unwrap();
+        lv.frames(2);
+        lv.d.replay_op(&click).unwrap();
+        lv.frames(3);
+        if ticks {
+            lv.ticked("set-class");
+        } else {
+            lv.not_yet("set-class");
+        }
+    }
 }

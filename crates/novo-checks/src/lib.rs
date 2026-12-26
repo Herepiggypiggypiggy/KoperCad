@@ -21,6 +21,7 @@
 //! | [`DuplicateTerminal`](ProblemKind::DuplicateTerminal) | warning | Two terminals with one name on a strip while the same-name rule is off |
 //! | [`ZeroLengthWire`](ProblemKind::ZeroLengthWire) | warning | A wire of zero length that is not two touching pins |
 //! | [`WrongTerminalBlock`](ProblemKind::WrongTerminalBlock) | warning | A PE terminal built with a block the catalog does not mark PE, or another terminal built with a block it does |
+//! | [`SettingOutsideRange`](ProblemKind::SettingOutsideRange) | warning | A rated current stated on an adjustable protective device that is outside the range its part can be set to |
 //! | [`UndersizedWire`](ProblemKind::UndersizedWire) | warning | A wire on an overcurrent protective device that carries less than the device's rated current |
 //! | [`CableCore`](ProblemKind::CableCore) | warning, error for green-yellow misuse | A cable core used against its marking or the cable's limits (novo-cables' checks) |
 //! | [`TerminalUse`](ProblemKind::TerminalUse) | warning, error for a wrong potential or a one-sided fuse terminal | A terminal used against its kind (novo-terminals' checks) |
@@ -82,7 +83,8 @@
 //! | [`TransformerTap`](ProblemKind::TransformerTap) | warning | A single-phase transformer supplied more than 5 % from the rating of its primary tap, or on two taps |
 //! | [`SourceInterlock`](ProblemKind::SourceInterlock) | warning | Two contactors that feed one load from different supplies (a bypass beside a drive output, a reversing pair) where the coil circuit of one does not hold a break contact of the other; a stated `mechanical_interlock` silences it (`source_interlock`) |
 //! | [`StarterCoordination`](ProblemKind::StarterCoordination) | warning | A motor starter whose maker-stated coordination type is below the type the project needs (default 2), or is tested only up to a current below the fault current at the starter; nothing is said when the maker states nothing |
-//! | [`TransformerRegulation`](ProblemKind::TransformerRegulation) | warning | A transformer with a rated power whose secondary sags below 95 % under the load of the drawing (every contact closed), falls below 85 % while contactor coils pull in, or is loaded beyond its rating |
+//! | [`TransformerRegulation`](ProblemKind::TransformerRegulation) | warning | A transformer with a rated power whose secondary sags below 95 % under the load of the drawing (every contact closed), falls below 85 % while the coils one command switches together pull in, or is loaded beyond its rating |
+//! | [`SizingMismatch`](ProblemKind::SizingMismatch) | warning | A motor of a project made from a sizing whose power in the drawing is not the power the sizing gave |
 //! | [`MotorStart`](ProblemKind::MotorStart) | warning | A motor whose starting method (direct, star-delta, autotransformer, soft starter, drive) steps the busbar voltage down more than 10 %, takes it below 85 %, or leaves less torque than its stated load needs; an estimate from the supply impedance, the message names the method that passes |
 //! | [`PlantData`](ProblemKind::PlantData) | per finding | A part not made for the voltage, frequency or phases of its network, an undefined network, a zone device without an Ex marking, a part below the IP class of its place, a load with no current; see [`plant`] |
 //! | [`Standard`](ProblemKind::Standard) | per rule | A rule of a selected standard (IEC 60204-1, NFPA 79, UL 508A) is not met; see [`standards`] |
@@ -130,6 +132,7 @@ mod calc_checks;
 pub mod calc_plan;
 pub mod calc_view;
 mod checks;
+mod circuit_walk;
 mod conn_points;
 mod connection_rules;
 mod contacts;
@@ -148,6 +151,7 @@ mod pin_names;
 pub mod plan;
 pub mod plant;
 pub mod potential_look;
+pub mod sizing_mismatch;
 mod source_interlock;
 mod starter_coordination;
 mod transformer_regulation;
@@ -239,6 +243,9 @@ pub enum ProblemKind {
     /// overload relay) whose cross-section carries less current than the
     /// device is rated for.
     UndersizedWire,
+    /// A rated current stated on a protective device that its part cannot
+    /// be set to (16 A on a motor protection breaker of 7 to 10 A).
+    SettingOutsideRange,
     /// A terminal whose article does not suit its kind: a PE terminal built
     /// with an ordinary (grey) block, which leaves the protective conductor
     /// unbonded, or another terminal built with a PE block, which bonds a
@@ -394,6 +401,9 @@ pub enum ProblemKind {
     /// or while AC contactor coils pull in, leaves what the loads need, or
     /// that carries more than its rating (`transformer_regulation`).
     TransformerRegulation,
+    /// A motor of a sized project whose power in the drawing is not the sized one
+    /// (`sizing_mismatch`).
+    SizingMismatch,
     /// A motor whose starting method pulls the busbar voltage down by more than the limit,
     /// below the level control contactors need, or leaves too little torque for its load
     /// (an estimate from the supply impedance; `motor_start`).
@@ -488,7 +498,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 92] = [
+    pub const ALL: [ProblemKind; 94] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -503,6 +513,7 @@ impl ProblemKind {
         ProblemKind::Plc,
         ProblemKind::WrongTerminalBlock,
         ProblemKind::UndersizedWire,
+        ProblemKind::SettingOutsideRange,
         ProblemKind::MissingPart,
         ProblemKind::WireOverlap,
         ProblemKind::OpenWire,
@@ -578,6 +589,7 @@ impl ProblemKind {
         ProblemKind::PowerConverterVoltage,
         ProblemKind::TransformerTap,
         ProblemKind::TransformerRegulation,
+        ProblemKind::SizingMismatch,
         ProblemKind::MotorStart,
         ProblemKind::StarterCoordination,
         ProblemKind::SourceInterlock,
@@ -605,6 +617,7 @@ impl ProblemKind {
             | ProblemKind::DuplicateTerminal
             | ProblemKind::ZeroLengthWire
             | ProblemKind::UndersizedWire
+            | ProblemKind::SettingOutsideRange
             | ProblemKind::WrongTerminalBlock
             | ProblemKind::CableCore
             | ProblemKind::TerminalUse
@@ -663,6 +676,7 @@ impl ProblemKind {
             | ProblemKind::MachiningData
             | ProblemKind::TransformerTap
             | ProblemKind::TransformerRegulation
+            | ProblemKind::SizingMismatch
             | ProblemKind::MotorStart
             | ProblemKind::StarterCoordination
             | ProblemKind::SourceInterlock
@@ -694,6 +708,7 @@ impl ProblemKind {
             ProblemKind::ZeroLengthWire => "Zero-length wire",
             ProblemKind::MissingPart => "No part",
             ProblemKind::UndersizedWire => "Undersized wire",
+            ProblemKind::SettingOutsideRange => "Outside setting range",
             ProblemKind::WrongTerminalBlock => "Wrong terminal block",
             ProblemKind::CableCore => "Cable core",
             ProblemKind::TerminalUse => "Terminal use",
@@ -709,6 +724,7 @@ impl ProblemKind {
             ProblemKind::PowerConverterVoltage => "Converter voltage",
             ProblemKind::TransformerTap => "Transformer tap",
             ProblemKind::TransformerRegulation => "Transformer regulation",
+            ProblemKind::SizingMismatch => "Sizing and drawing",
             ProblemKind::MotorStart => "Motor start",
             ProblemKind::StarterCoordination => "Starter coordination",
             ProblemKind::SourceInterlock => "Source interlock",
@@ -792,6 +808,7 @@ impl ProblemKind {
             ProblemKind::ZeroLengthWire => "check.zero_length_wire",
             ProblemKind::MissingPart => "check.missing_part",
             ProblemKind::UndersizedWire => "check.undersized_wire",
+            ProblemKind::SettingOutsideRange => "check.setting_outside_range",
             ProblemKind::WrongTerminalBlock => "check.wrong_terminal_block",
             ProblemKind::CableCore => "check.cable_core",
             ProblemKind::TerminalUse => "check.terminal_use",
@@ -807,6 +824,7 @@ impl ProblemKind {
             ProblemKind::PowerConverterVoltage => "check.power_converter_voltage",
             ProblemKind::TransformerTap => "check.transformer_tap",
             ProblemKind::TransformerRegulation => "check.transformer_regulation",
+            ProblemKind::SizingMismatch => "check.sizing_mismatch",
             ProblemKind::MotorStart => "check.motor_start",
             ProblemKind::StarterCoordination => "check.starter_coordination",
             ProblemKind::SourceInterlock => "check.source_interlock",
@@ -1022,6 +1040,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     checks::zero_length_wires(&cx, &mut problems);
     checks::missing_parts(&cx, &mut problems);
     checks::undersized_wires(&cx, netlist, &mut problems);
+    checks::settings_outside_range(&cx, &mut problems);
     checks::wrong_terminal_blocks(&cx, &mut problems);
     checks::cable_cores(&cx, netlist, &mut problems);
     checks::terminal_use(&cx, netlist, &mut problems);
@@ -1062,6 +1081,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     converter_voltage::run(&cx, &mut problems);
     transformer_taps::run(&cx, netlist, &mut problems);
     transformer_regulation::run(&cx, netlist, &mut problems);
+    sizing_mismatch::run(&cx, &mut problems);
     starter_coordination::run(&cx, netlist, &mut problems);
     calc_checks::run(&cx, netlist, &mut problems);
     wire_size::problems(&cx, &calc::tables::TableSet::builtin(), &mut problems);
@@ -1138,9 +1158,16 @@ pub(crate) struct Context<'a> {
     pub(crate) by_device: HashMap<DeviceId, Vec<&'a SymbolInstance>>,
     /// The symbols drawing each terminal, in reading order.
     pub(crate) by_terminal: HashMap<TerminalId, Vec<&'a SymbolInstance>>,
+    /// The drawn pieces of the nets, built on first use.
+    pieces: std::cell::OnceCell<HashMap<Endpoint, usize>>,
 }
 
 impl<'a> Context<'a> {
+    pub(crate) fn pieces(&self, netlist: &Netlist) -> &HashMap<Endpoint, usize> {
+        self.pieces
+            .get_or_init(|| protection::earth_fault::pieces(self.project, netlist))
+    }
+
     fn new(project: &'a Project) -> Context<'a> {
         let page_rank: HashMap<PageId, usize> = project
             .pages_in_order()
@@ -1180,6 +1207,7 @@ impl<'a> Context<'a> {
             page_rank,
             by_device,
             by_terminal,
+            pieces: std::cell::OnceCell::new(),
         }
     }
 

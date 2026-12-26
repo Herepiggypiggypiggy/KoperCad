@@ -1,5 +1,6 @@
 @title Pin name clear of a corner wire drawn along its pin (First wires, RW-53)
 @area Learn
+@auto_next
 # RW-53: the learner clicks the corner at the pin's own height; the wire then runs along S1:14 and its name must step aside.
 key ctrl+k
 wait 4

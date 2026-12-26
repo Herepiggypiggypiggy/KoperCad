@@ -1,0 +1,200 @@
+# TIN-211 fault scenario: the fault is planted in the live circuit (`plant`) and found with the Measure tool. Base: the motor starter example.
+format = 1
+id = "tin-fault-supply-control-breaker"
+version = 1
+status = "early"
+kind = "challenge"
+title = "Fault: the control circuit is dead"
+title_nl = "Fout: de stuurkring is dood"
+explain = "The control circuit breaker -F3 did not pass the supply: its contact stayed open. The colour reached its input and stopped there, so the whole control circuit was dead while the power circuit stayed healthy. A continuity check with the supply off settled it: the stop contact read near 0 ohm, the breaker read OL. Before you put a breaker back into service on a real plant, find out why it failed or tripped."
+explain_nl = "De stuurautomaat -F3 liet de voeding niet door: zijn contact bleef open. De kleur kwam tot de ingang en stopte daar, dus de hele stuurkring was dood terwijl het hoofdcircuit goed was. Een doorgangsmeting zonder spanning gaf de doorslag: het stopcontact gaf bijna 0 ohm, de automaat gaf OL. Zoek in een echte installatie waarom een automaat faalde of uitviel voor je hem weer inschakelt."
+summary = "Nothing happens at start. See where the live colour stops, check the control breaker with the supply off, repair it and prove the circuit works."
+summary_nl = "Bij start gebeurt niets. Kijk waar de spanningskleur stopt, controleer de stuurautomaat spanningsloos, herstel hem en bewijs dat de kring werkt."
+track = "fault-finding"
+paths = [{ id = "tin-supply-faults", order = 91 }]
+order = 116
+level = "intermediate"
+minutes = 12
+topics = ["simulation", "live", "troubleshooting", "fault-finding", "measure"]
+needs = ["live-view"]
+next = ["tin-fault-ctl-interlock"]
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+You will find this fault like a technician on site: try the circuit, then measure. The live view lets you press the buttons and read voltages without changing the drawing.
+"""
+text_nl = """
+Je vindt deze fout zoals een monteur ter plaatse: eerst proberen, dan meten. In de live-weergave druk je op knoppen en lees je spanningen zonder de tekening te veranderen.
+"""
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+hints = ["The live view is switched on from the Simulate menu or with its key."]
+hints_nl = ["De live-weergave zet je aan via het menu Simulate of met de sneltoets."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+An operator says: "I press start and nothing at all happens, not even a click." The circuit has one fault in it, and you will not be told where.
+"""
+text_nl = """
+Een bediener zegt: "Ik druk op start en er gebeurt helemaal niets, zelfs geen klik." In het schema zit een fout en je hoort niet waar.
+"""
+plant = [ { defect = "contact_stuck_open", device = "-F3" } ]
+
+[[step]]
+id = "try"
+title = "Where does the colour stop?"
+title_nl = "Waar stopt de kleur?"
+text = """
+The live view colours the wires that carry voltage. Follow the colour down from the **L** feed on the Control circuit page. Where does it end?
+"""
+text_nl = """
+De live-weergave kleurt de draden met spanning. Volg de kleur vanaf de **L**-voeding op de pagina Control circuit. Waar houdt hij op?
+"""
+how = ["Look at the drawing from top to bottom, then pick."]
+how_nl = ["Bekijk de tekening van boven naar beneden en kies."]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["At the coil of -K1, above its pin A1", "At the control breaker -F3, above its pin 2", "At the start button -S1, just above its pin 14"]
+options_nl = ["Bij de spoel van -K1, boven pen A1", "Bij de stuurautomaat -F3, boven pen 2", "Bij de startknop -S1, boven pen 14"]
+answer = 1
+why = "The colour reaches the input of -F3 and nothing below it is coloured."
+why_nl = "De kleur komt tot de ingang van -F3 en daaronder is niets gekleurd."
+
+[[step]]
+id = "good"
+title = "A contact that should be closed"
+title_nl = "Een contact dat gesloten hoort te zijn"
+text = """
+A voltage picture shows where to look; a continuity check says which part is open. Isolate first (the meter ignores live voltage for resistance). First see what closed looks like. Read the stop button, pins **11** and **12** of **-S0**. A closed contact reads near 0 ohm.
+"""
+text_nl = """
+Het spanningsbeeld toont waar je moet kijken; een doorgangsmeting zegt welk deel open is. Eerst spanningsloos (de meter negeert spanning bij weerstand). Kijk eerst hoe gesloten eruitziet. Meet de stopknop, pennen **11** en **12** van **-S0**. Een gesloten contact geeft bijna 0 ohm.
+"""
+how = ["On the Live card press {ui:live.measure}, then pick {ui:live.measure.resistance} on the Measure card.", "Click pin **11** of **-S0** (red lead), then pin **12** (black lead).", "If the reading is cut off, close the Inspector with its cross."]
+how_nl = ["Druk op de Live-kaart op {ui:live.measure} en kies op de kaart Measure voor {ui:live.measure.resistance}.", "Klik op pen **11** van **-S0** (rode meetpen) en dan op pen **12** (zwarte).", "Is de meting afgesneden, sluit dan de Inspector met zijn kruisje."]
+hints = ["Click the small pin ends of the device, not the middle of its symbol. The reading appears on the Measure card."]
+hints_nl = ["Klik op de kleine peneinden van het apparaat, niet op het midden van het symbool. De meting verschijnt op de kaart Measure."]
+point = { ui = "live.measure" }
+expect = { measured = { kind = "resistance", between = ["-S0:11", "-S0:12"], open = false } }
+solve = [ { measure = { kind = "resistance", between = ["-S0:11", "-S0:12"] } } ]
+
+[[step]]
+id = "breaker"
+title = "The control breaker"
+title_nl = "De stuurautomaat"
+text = """
+Now read the control breaker, pins **1** and **2** of **-F3**. It should read like the stop button.
+"""
+text_nl = """
+Meet nu de stuurautomaat, pennen **1** en **2** van **-F3**. Hij hoort hetzelfde te geven als de stopknop.
+"""
+how = ["Click pin **1** of **-F3**, then pin **2**. A third click starts a new reading."]
+how_nl = ["Klik op pen **1** van **-F3** en dan op pen **2**. Een derde klik begint een nieuwe meting."]
+hints = ["Click the small pin ends of the device, not the middle of its symbol. The reading appears on the Measure card."]
+hints_nl = ["Klik op de kleine peneinden van het apparaat, niet op het midden van het symbool. De meting verschijnt op de kaart Measure."]
+expect = { measured = { kind = "resistance", between = ["-F3:1", "-F3:2"], open = true } }
+solve = [ { measure = { kind = "resistance", between = ["-F3:1", "-F3:2"] } } ]
+
+[[step]]
+id = "kind"
+title = "What kind of fault is it?"
+title_nl = "Wat voor soort fout is het?"
+text = """
+The breaker reads **OL** and the stop button reads near 0 ohm. What has happened?
+"""
+text_nl = """
+De automaat geeft **OL** en de stopknop bijna 0 ohm. Wat is er gebeurd?
+"""
+how = ["Pick the option that fits both readings."]
+how_nl = ["Kies de optie die bij beide metingen past."]
+hints = ["Which of the two readings was OL?"]
+hints_nl = ["Welke van de twee metingen gaf OL?"]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["The breaker contact is open", "The stop button is stuck open", "The coil winding is broken"]
+options_nl = ["De automaat geleidt niet: zijn contact is open", "De stopknop staat vast open", "De spoelwikkeling is onderbroken"]
+answer = 0
+why = "A closed breaker would read near 0 ohm, like the stop button. It reads OL."
+why_nl = "Een gesloten automaat zou bijna 0 ohm geven, net als de stopknop. Hij geeft OL."
+
+[[step]]
+id = "find"
+title = "Name the device with the fault"
+title_nl = "Noem het apparaat met de fout"
+text = """
+**Goal:** which device do you name?
+"""
+text_nl = """
+**Doel:** welk apparaat noem je?
+"""
+how = ["Pick the device."]
+how_nl = ["Kies het apparaat."]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["The stop button -S0", "The breaker -F3", "The coil of -K1"]
+options_nl = ["De stopknop -S0", "De automaat -F3", "De spoel van -K1"]
+answer = 1
+why = "The open reading was across -F3."
+why_nl = "De open meting zat over -F3."
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the fault. It is hidden, so the Defects card shows no row for it: you repair it by naming the device it sits on.
+"""
+text_nl = """
+**Doel:** herstel de fout. Hij is verborgen, dus de Defects-kaart toont er geen rij voor: je herstelt hem door het apparaat te noemen waarop hij zit.
+"""
+how = ["Open the Defects card: the Simulate menu, Defects and walk-throughs, or the command search.", "Click the field Faulty device, type the tag of the device and press Repair this device. If the card is cut off at the bottom, drag it free with its float icon first."]
+how_nl = ["Open de Defects-kaart: menu Simulate, Defects and walk-throughs, of de opdrachtzoeker.", "Klik op het veld Faulty device, typ de tag van het apparaat en druk op Repair this device. Is de kaart onderaan afgesneden, sleep hem dan eerst los met zijn zweefpictogram."]
+hints = ["A hidden fault has no row: the field Faulty device is where you name it.", "There is one fault. Type -F3, then press Repair this device."]
+hints_nl = ["Een verborgen fout heeft geen rij: in het veld Faulty device noem je het apparaat.", "Er is een fout. Typ -F3 en druk dan op Repair this device."]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "-F3" } ]
+
+[[step]]
+id = "verify"
+title = "Prove the pump starts"
+title_nl = "Bewijs dat de pomp start"
+text = """
+**Goal:** press start and let go. The coil **-K1** pulls in and holds itself.
+"""
+text_nl = """
+**Doel:** druk op start en laat los. De spoel **-K1** trekt aan en houdt zichzelf vast.
+"""
+how = ["Press and hold the round badge of **-S1** in the drawing, then let go."]
+how_nl = ["Houd de ronde knop van **-S1** in de tekening ingedrukt en laat los."]
+hints = ["A push button reacts to a held press. A quick click only selects it."]
+hints_nl = ["Een drukknop reageert op een ingedrukt gehouden knop. Een snelle klik selecteert hem alleen."]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can see where the voltage ends and then settle the question with a continuity check, supply off: near 0 ohm is closed, OL is open. Find out why a breaker failed before you switch it on again.
+"""
+text_nl = """
+Je kunt zien waar de spanning ophoudt en de vraag dan beslissen met een doorgangsmeting, spanningsloos: bijna 0 ohm is gesloten, OL is open. Zoek waarom een automaat faalde voor je hem weer inschakelt.
+"""
+pause = true

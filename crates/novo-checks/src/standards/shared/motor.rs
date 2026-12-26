@@ -12,7 +12,7 @@ pub(in crate::standards) fn motor_branch_size(e: &Env<'_>, s: &mut Sink, id: &'s
                     id,
                     vec![AnyId::Symbol(sym.id)],
                     format!(
-                        "{}: state the motor's full-load current (`flc_a`)",
+                        "{}: state the motor's full-load current (property “flc a”)",
                         e.tag(device)
                     ),
                 );
@@ -35,7 +35,7 @@ pub(in crate::standards) fn motor_branch_size(e: &Env<'_>, s: &mut Sink, id: &'s
                     id,
                     vec![AnyId::Symbol(sym.id), AnyId::Symbol(psym)],
                     format!(
-                        "{}: state its type (`protection_kind`: non_time_delay_fuse, time_delay_fuse, inverse_time_breaker or instantaneous_trip) to size it against {tag}",
+                        "{}: state its type (property “protection kind”: non_time_delay_fuse, time_delay_fuse, inverse_time_breaker or instantaneous_trip) to size it against {tag}",
                         e.tag(protector)
                     ),
                 );
@@ -130,7 +130,7 @@ pub(in crate::standards) fn overload_setting(e: &Env<'_>, s: &mut Sink, id: &'st
                         id,
                         at_symbols(e, relay),
                         format!(
-                            "{}: state its setting (`setting_a`) to check it against {tag}",
+                            "{}: state its setting (property “setting a”) to check it against {tag}",
                             e.tag(relay)
                         ),
                     );
@@ -168,7 +168,7 @@ pub(in crate::standards) fn overload_setting(e: &Env<'_>, s: &mut Sink, id: &'st
                             id,
                             at_symbols(e, relay),
                             format!(
-                                "{} is set to {} A, between 115 % and 125 % of {tag}'s {} A: state the motor's `service_factor` or `temp_rise_c` to decide which limit applies",
+                                "{} is set to {} A, between 115 % and 125 % of {tag}'s {} A: state the motor's “service factor” or “temp rise c” to decide which limit applies",
                                 e.tag(relay),
                                 number(setting),
                                 number(flc)

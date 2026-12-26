@@ -2,7 +2,7 @@ format = 1
 id = "standards-check"
 version = 1
 status = "early"
-title = "Check the drawing against a standard"
+title = "Read a standards report and save it"
 summary = "Tick the standards your machine is built to, read what passes, fails and cannot be judged yet, and save the report for the customer."
 track = "outputs"
 paths = [{ id = "project-lead", order = 90 }]
@@ -13,7 +13,7 @@ topics = ["standards", "compliance", "report", "iec 60204-1"]
 needs = ["design-checks"]
 next = ["safety-functions"]
 project = "@example"
-title_nl = "Controleer de tekening tegen een norm"
+title_nl = "Lees een normrapport en bewaar het"
 summary_nl = "Vink de normen aan waarvoor je machine gebouwd is, lees wat slaagt, faalt en nog niet te beoordelen is, en bewaar het rapport voor de klant."
 
 [[step]]
@@ -113,7 +113,7 @@ title = "Assumptions are written down"
 title_nl = "Aannames staan op papier"
 text = "Under **Assumptions** you state how wires are installed (B1 conduit, B2 multicore, C tray) and the ambient temperature. A wire without its own method uses this one, and the report says so. The ampacity tables behind it are **planning values** until you load your licensed copy."
 text_nl = "Onder **Assumptions** geef je aan hoe draden gelegd zijn (B1 buis, B2 meeaderig, C goot) en de omgevingstemperatuur. Een draad zonder eigen methode gebruikt deze en het rapport zegt dat. De stroomtabellen daaronder zijn **planningswaarden** tot je je gelicentieerde exemplaar laadt."
-point = { ui = "standards.calculations" }
+point = { ui = "standards.assumptions" }
 
 [[step]]
 id = "calculations"
