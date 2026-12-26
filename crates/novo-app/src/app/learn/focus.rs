@@ -103,7 +103,7 @@ mod tests {
         assert_eq!(pane_of_anchor("plc.text"), Some(PLC));
         assert_eq!(pane_of_anchor("live.current_paths"), Some(LIVE));
         assert_eq!(pane_of_anchor("calc.tab.energy"), Some(CALCULATIONS));
-        assert_eq!(pane_of_anchor("safety.sil.add"), Some(SAFETY));
+        assert_eq!(pane_of_anchor("safety.duty.cycle"), Some(SAFETY));
         assert_eq!(pane_of_anchor("heat.whatif.go"), Some(COOLING_WHATIF));
         assert_eq!(pane_of_anchor("heat.cooling_whatif"), Some(HEAT));
         let elsewhere = "inspector.tag";
