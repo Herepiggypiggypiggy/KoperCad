@@ -53,6 +53,20 @@ fn counts(t: Option<&toml::Value>) -> BTreeMap<String, i64> {
         .unwrap_or_default()
 }
 
+/// Symbols and terminals that would be drawn over the title block (the bottom right corner).
+fn in_title_block(drawing: &str) -> Vec<String> {
+    let t: toml::Table = drawing.parse().expect("drawing");
+    let at = |e: &toml::Value, i: usize| e.get("at").and_then(|a| a.get(i)?.as_float());
+    t.get("element")
+        .and_then(toml::Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter(|e| e.get("kind").and_then(toml::Value::as_str) != Some("text"))
+        .filter(|e| at(e, 0).is_some_and(|x| x >= 268.0) && at(e, 1).is_some_and(|y| y >= 236.0))
+        .map(|e| format!("page {} {:?}", e["page"], e.get("id")))
+        .collect()
+}
+
 #[test]
 fn core_cases_match_the_reference_counts() {
     let Ok(dir) = std::env::var("CRANE_TEMPLATES_DIR") else {
@@ -244,6 +258,37 @@ fn the_default_crane_is_emitted_as_a_spec_that_parses() {
         eprintln!("  {w}");
     }
     let t = e.texts.unwrap();
+    assert_eq!(in_title_block(&t.drawing), Vec::<String>::new());
+    // A control sheet reads from the supply down: every coil below the contacts that switch it.
+    let drawn: toml::Table = t.drawing.parse().unwrap();
+    let rows = |part: &str, page: &str| -> Vec<f64> {
+        drawn["element"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|el| el.get("page").and_then(toml::Value::as_str) == Some(page))
+            .filter(|el| {
+                let symbol = el.get("symbol").and_then(toml::Value::as_str);
+                symbol.is_some_and(|s| s.contains(part))
+            })
+            .filter_map(|el| el["at"][1].as_float())
+            .collect()
+    };
+    let hoist_control = drawn["element"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|el| {
+            let text = el.get("text").and_then(toml::Value::as_str);
+            text.is_some_and(|t| t.starts_with("Up needs the temperature relay"))
+        })
+        .and_then(|el| el.get("page")?.as_str())
+        .expect("the hoist control sheet");
+    let coils = rows("/coils/", hoist_control);
+    let contacts = rows("/contacts/", hoist_control);
+    let lowest_contact = contacts.iter().copied().fold(0.0_f64, f64::max);
+    assert!(!coils.is_empty() && !contacts.is_empty());
+    assert!(coils.iter().all(|y| *y > lowest_contact));
     if let Ok(out) = std::env::var("CRANE_EMIT_DIR") {
         let out = Path::new(&out);
         std::fs::create_dir_all(out).unwrap();
@@ -387,6 +432,9 @@ fn every_core_case_emits_a_spec_that_builds() {
             ));
         }
         let texts = e.texts.expect("texts");
+        for over in in_title_block(&texts.drawing) {
+            failures.push(format!("{id}: over the title block: {over}"));
+        }
         if let Ok(out) = std::env::var("CRANE_CASES_DIR") {
             let out = Path::new(&out).join(id.to_lowercase());
             std::fs::create_dir_all(&out).unwrap();
@@ -663,6 +711,9 @@ fn option_scenarios_emit_a_spec_that_builds() {
             failures.push(format!("{id}: skipped wire {w}"));
         }
         let texts = e.texts.expect("texts");
+        for over in in_title_block(&texts.drawing) {
+            failures.push(format!("{id}: over the title block: {over}"));
+        }
         if let Ok(out) = std::env::var("CRANE_CASES_DIR") {
             let out = Path::new(&out).join(id);
             std::fs::create_dir_all(&out).unwrap();

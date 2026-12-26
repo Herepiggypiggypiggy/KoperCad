@@ -169,8 +169,10 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `heat.whatif.go`: {ui:heat.whatif.go} shows **Try the fixes button**
 - `help.button`: {ui:help.button} shows **Help button**
 - `inspector.description`: {ui:inspector.description} shows **Description field**
+- `inspector.ex_marking`: {ui:inspector.ex_marking} shows **Ex marking field**
 - `inspector.part`: {ui:inspector.part} shows **Choose...**
 - `inspector.rated_current`: {ui:inspector.rated_current} shows **Rated current field**
+- `inspector.zone`: {ui:inspector.zone} shows **Hazardous zone field**
 - `issue.pill`: {ui:issue.pill} shows **Issues**
 - `issues.list`: {ui:issues.list} shows **Issues list**
 - `issues.restore`: {ui:issues.restore} shows **Restore**
@@ -391,6 +393,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `cogs_examples_added`
 - `commissioning_failed`
 - `device_rename_started`
+- `dol_starter_placed`
 - `live_button_let_go`
 - `live_reset`
 - `live_why_asked`
@@ -402,6 +405,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `outline_renamed`
 - `place_opened`
 - `plc_program_run`
+- `plc_program_typed`
 - `problem_waived`
 - `proposal_accept`
 - `proposal_next`
@@ -426,3 +430,4 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `wire_numbers_applied`
 - `wire_numbers_preview`
 - `wire_numbers_project`
+- `wire_rule_restored`
