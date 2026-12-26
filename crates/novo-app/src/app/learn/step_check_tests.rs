@@ -655,3 +655,67 @@ fn only_the_asked_wire_ticks_set_a_class_by_hand() {
         }
     }
 }
+
+/// PC2-165: the do-steps of the report designer lesson wait for the action.
+#[test]
+fn the_report_designer_steps_tick_on_what_they_ask_for() {
+    let mut lv = Lv::start("alu-315-report-designer");
+    let click = |lv: &mut Lv, name: &str| {
+        let rect = lv
+            .widgets()
+            .into_iter()
+            // The first one in view: a long form has more of them below.
+            .find(|(l, r)| {
+                r.max.y < 860.0 && l.trim_start_matches(|c: char| !c.is_alphanumeric()) == name
+            })
+            .map(|(_, r)| r)
+            .unwrap_or_else(|| panic!("no `{name}`"));
+        lv.click_screen(rect.center());
+        lv.frames(3);
+    };
+    let ctx = lv.d.ctx.clone();
+    for (step, name, sql) in [
+        (
+            "write-query",
+            "Devices without a part",
+            "SELECT tag, description FROM devices WHERE order_number IS NULL ORDER BY tag",
+        ),
+        (
+            "group-query",
+            "Devices per location",
+            "SELECT location, count(*) AS devices FROM devices GROUP BY location",
+        ),
+    ] {
+        skip_to(&mut lv, step);
+        lv.d.app.run_command(&ctx, "report.queries", None);
+        lv.frames(3);
+        lv.d.app.reports_view.queries.name = name.to_owned();
+        lv.d.app.reports_view.queries.sql = sql.to_owned();
+        lv.frames(3);
+        lv.not_yet(step);
+        click(&mut lv, "Save report");
+        lv.ticked(step);
+    }
+    let out = tempfile::tempdir().unwrap();
+    lv.d.app.set_output_folder(Some(out.path().to_owned()));
+    skip_to(&mut lv, "duplicate");
+    lv.d.app.run_command(&ctx, "report.designer", None);
+    lv.frames(3);
+    lv.not_yet("duplicate");
+    click(&mut lv, "Duplicate");
+    lv.ticked("duplicate");
+    skip_to(&mut lv, "columns");
+    click(&mut lv, "Choose columns");
+    lv.not_yet("columns");
+    click(&mut lv, "x");
+    lv.ticked("columns");
+    for (step, button) in [
+        ("save-in-project", "Save in project"),
+        ("export-pdf", "Export PDF"),
+    ] {
+        skip_to(&mut lv, step);
+        lv.not_yet(step);
+        click(&mut lv, button);
+        lv.ticked(step);
+    }
+}
