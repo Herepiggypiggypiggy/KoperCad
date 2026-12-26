@@ -23,6 +23,8 @@ key shift+l
 wait 18
 shot 01-live-on-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 allow
 expect "Let the controller run its program"
 shot 02-allow-card
@@ -30,6 +32,8 @@ click_text "Allow" Button
 wait 20
 shot 02-allow-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 auto
 expect "Three pumps on automatic"
 shot 03-auto-card
@@ -43,6 +47,8 @@ click_badge -S132
 wait 20
 shot 03-auto-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 estop-page
 expect "Go to the emergency stop"
 shot 04-estop-page-card
@@ -84,6 +90,8 @@ key PageUp
 wait 22
 shot 07-to-signals-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 on
 expect "Switch the plant on"
 shot 08-on-card
@@ -91,6 +99,8 @@ click_badge -S90
 wait 20
 shot 08-on-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 water
 expect "Let the water in"
 shot 09-water-card
@@ -102,6 +112,8 @@ click_text "Filter plant: backwash" Button
 wait 40
 shot 09-water-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 service
 expect "Wait for the lamp"
 shot 10-service-card
@@ -109,6 +121,8 @@ click_text "10×" Button
 wait 200
 shot 10-service-after
 check_layout
+try click_text "Next"
+wait 12
 note step 11 wash
 expect "The filter gets dirty"
 shot 11-wash-card
@@ -116,12 +130,16 @@ click_text "Nearly dirty filter" Button
 wait_text "Rinse and go on" 120
 shot 11-wash-after
 check_layout
+try click_text "Next"
+wait 12
 note step 12 back
 expect "Rinse and go on"
 shot 12-back-card
 wait_text "A worn backwash pump" 120
 shot 12-back-after
 check_layout
+try click_text "Next"
+wait 12
 note step 13 predict
 expect "A worn backwash pump"
 shot 13-predict-card
@@ -138,6 +156,8 @@ click_text "UV lamp works" CheckBox
 wait 40
 shot 14-lamp-after
 check_layout
+try click_text "Next"
+wait 12
 note step 15 done
 expect "What you can do now"
 shot 15-done-card
