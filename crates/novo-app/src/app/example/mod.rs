@@ -394,6 +394,11 @@ impl NovoApp {
             "New distribution board from your room list. Ratings, cable sizes and voltage drops are planning values, not a verified design.",
             false,
         );
+        // The notes first and the summary last: the status line shows the last message, and the
+        // summary is what the person asked for.
+        for note in &plan.notes {
+            self.message(Level::Info, note.clone());
+        }
         self.message(
             Level::Info,
             format!(
@@ -404,9 +409,6 @@ impl NovoApp {
                 input.main_a
             ),
         );
-        for note in plan.notes {
-            self.message(Level::Info, note);
-        }
     }
 
     /// A project drawn from a belt table by the Conveyor kit's configurator.
