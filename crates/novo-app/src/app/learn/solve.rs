@@ -645,14 +645,19 @@ impl NovoApp {
         if found.is_empty() && !text.contains(':') {
             return self.solve_select_on_plate(text, add);
         }
-        // A click picks one symbol: where the device has its own symbol (a breaker, a coil), its
-        // contacts drawn elsewhere are not picked along with it.
+        // A click picks one symbol: a breaker's auxiliary contact drawn elsewhere is not picked
+        // along with the breaker.
         let is_contact = |s: &SymbolId| {
             project
                 .symbol(*s)
                 .is_some_and(|s| s.symbol.0.starts_with("iec/contacts/"))
         };
-        if !text.contains(':') && !found.iter().all(is_contact) {
+        let is_breaker = |s: &SymbolId| {
+            project
+                .symbol(*s)
+                .is_some_and(|s| s.symbol.0.starts_with("iec/protection/"))
+        };
+        if !text.contains(':') && found.iter().any(is_breaker) {
             found.retain(|s| !is_contact(s));
         }
         let first = *found

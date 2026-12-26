@@ -27,7 +27,7 @@ fn skeleton_spec(id: &str) -> Spec {
 fn the_door_spec_parses_and_validates() {
     let door = spec::embedded::roller_door();
     assert_eq!(door.example.id, "roller-door");
-    assert_eq!(door.example.pages.len(), 4);
+    assert_eq!(door.example.pages.len(), 5);
     assert_eq!(validate(&door), vec![]);
 }
 
@@ -35,7 +35,7 @@ fn the_door_spec_parses_and_validates() {
 fn the_pump_station_spec_parses_and_validates() {
     let pump = spec::embedded::pump_station();
     assert_eq!(pump.example.id, "pump-station");
-    assert_eq!(pump.example.pages.len(), 5);
+    assert_eq!(pump.example.pages.len(), 6);
     assert_eq!(validate(&pump), vec![]);
     // The float switch gates the run relays through an interruption point, not a second source.
     assert!(

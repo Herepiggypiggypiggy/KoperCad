@@ -192,15 +192,11 @@ fn a_caller_that_cannot_wait_keeps_the_plain_finding() {
 }
 
 #[test]
-fn the_hoist_with_its_buttons_on_the_door_is_in_the_smallest_box_that_works() {
+fn the_hoist_with_its_buttons_on_the_door_is_not_too_empty() {
     let (doc, cab) = example("hoist-basic");
     let r = run(doc.project(), cab, &Rules::default());
+    // With the release relay on the plate the box is above the 20 % fill rule, so there is
+    // nothing to say about a smaller one.
     assert!(!codes(&r).contains(&"fill-low"), "{}", text(&r));
-    let note = r.findings.iter().find(|f| f.code == "fill-low-smallest");
-    let note = note.unwrap_or_else(|| panic!("{}", text(&r)));
-    assert!(
-        note.message.contains("300 x 400"),
-        "the next size down is named: {}",
-        note.message
-    );
+    assert!(!codes(&r).contains(&"fill-low-smallest"), "{}", text(&r));
 }
