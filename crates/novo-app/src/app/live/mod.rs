@@ -4081,7 +4081,7 @@ mod lesson_badge_tests {
 #[cfg(test)]
 mod fuse_card_tests {
     use super::{is_fuse, operators};
-    use novo_core::{DeviceTag, Document, Page, Pin, Placement, Point, SymbolRole};
+    use novo_core::{DeviceTag, Document, Page, Pin, Placement, Point, SymbolInstance, SymbolRole};
 
     /// PC2-200: the card said "breaker, off, Switch on" for a blown fuse and gave the fault away.
     #[test]
@@ -4102,6 +4102,7 @@ mod fuse_card_tests {
                         main: true,
                     },
                 )?;
+                tx.update::<SymbolInstance>(symbol, |s| s.pass_through = vec![vec![0, 1]])?;
                 Ok((page, symbol))
             })
             .unwrap();
