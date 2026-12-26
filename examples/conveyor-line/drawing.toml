@@ -1,4 +1,3 @@
-
 [[element]]
 kind = "terminal"
 page = "1"
@@ -572,69 +571,6 @@ at = [188.0, 166.0]
 [[element]]
 kind = "feed"
 page = "4"
-id = "s228"
-potential = "+24V"
-at = [30.0, 24.0]
-
-[[element]]
-kind = "symbol"
-page = "4"
-id = "s230"
-symbol = "iec/operators/emergency_stop"
-at = [30.0, 40.0]
-tag = "=CNV+CAB-S0"
-
-[[element]]
-kind = "symbol"
-page = "4"
-id = "s233"
-symbol = "iec/operators/pushbutton_nc"
-at = [30.0, 64.0]
-tag = "=CNV+CAB-S1"
-
-[[element]]
-kind = "symbol"
-page = "4"
-id = "s236"
-symbol = "iec/contacts/no"
-at = [30.0, 88.0]
-tag = "=CNV+CAB-K14"
-
-[[element]]
-kind = "symbol"
-page = "4"
-id = "s241"
-symbol = "iec/operators/pushbutton_no"
-at = [30.0, 120.0]
-tag = "=CNV+CAB-S2"
-
-[[element]]
-kind = "symbol"
-page = "4"
-id = "s243"
-symbol = "iec/contacts/no"
-at = [46.0, 120.0]
-tag = "=CNV+CAB-K10"
-
-[[element]]
-kind = "symbol"
-page = "4"
-id = "s249"
-symbol = "iec/coils/relay"
-at = [30.0, 152.0]
-tag = "=CNV+CAB-K10"
-
-[[element]]
-kind = "feed"
-page = "4"
-id = "s251"
-potential = "0V"
-at = [30.0, 172.0]
-down = true
-
-[[element]]
-kind = "feed"
-page = "4"
 id = "s253"
 potential = "+24V"
 at = [100.0, 24.0]
@@ -646,6 +582,7 @@ id = "s254"
 symbol = "iec/contacts/no"
 at = [100.0, 40.0]
 tag = "=CNV+CAB-K10"
+pins = ["23", "24"]
 
 [[element]]
 kind = "symbol"
@@ -796,18 +733,6 @@ at = [300.0, 108.0]
 down = true
 
 [[element]]
-kind = "junction"
-page = "4"
-id = "j238"
-at = [30.0, 112.0]
-
-[[element]]
-kind = "junction"
-page = "4"
-id = "j246"
-at = [30.0, 144.0]
-
-[[element]]
 kind = "feed"
 page = "5"
 id = "s293"
@@ -940,6 +865,7 @@ id = "s322"
 symbol = "iec/contacts/no"
 at = [230.0, 40.0]
 tag = "=CNV+CAB-K10"
+pins = ["33", "34"]
 
 [[element]]
 kind = "symbol"
@@ -1082,3 +1008,53 @@ potential = "FULL.OUT"
 at = [390.0, 76.0]
 down = true
 
+# Page 4: a new start is needed after an emergency stop, a tripped breaker or a lost supply.
+# Release relay K17 comes in only while the start button is up (its break contact) and the
+# stop circuit and the motor protection are healthy; the run relay K10 can only start through
+# it. A start button kept pressed or stuck starts nothing.
+[[rung]]
+page = "4"
+from = "+24V"
+x = 30.0
+to = "0V"
+[[rung.item]]
+kind = "series"
+symbol = "iec/operators/emergency_stop"
+tag = "=CNV+CAB-S0"
+[[rung.item]]
+kind = "series"
+symbol = "iec/operators/pushbutton_nc"
+tag = "=CNV+CAB-S1"
+[[rung.item]]
+kind = "series"
+symbol = "iec/contacts/no"
+tag = "=CNV+CAB-K14"
+[[rung.item]]
+kind = "either"
+a_symbol = "iec/contacts/nc"
+a_tag = "=CNV+CAB-S2"
+b_symbol = "iec/contacts/no"
+b_tag = "=CNV+CAB-K17"
+[[rung.item]]
+kind = "series"
+symbol = "iec/coils/relay"
+tag = "=CNV+CAB-K17"
+
+[[rung]]
+page = "4"
+from = "+24V"
+x = 66.0
+to = "0V"
+[[rung.item]]
+kind = "series"
+symbol = "iec/contacts/no"
+tag = "=CNV+CAB-K17"
+[[rung.item]]
+kind = "hold"
+symbol = "iec/operators/pushbutton_no"
+tag = "=CNV+CAB-S2"
+contactor = "=CNV+CAB-K10"
+[[rung.item]]
+kind = "series"
+symbol = "iec/coils/relay"
+tag = "=CNV+CAB-K10"

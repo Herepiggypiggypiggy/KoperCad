@@ -469,68 +469,6 @@ mm2 = 0.75
 
 [[wire]]
 page = "4"
-from = "s228:1"
-to = "s230:11"
-mm2 = 0.75
-
-[[wire]]
-page = "4"
-from = "s230:12"
-to = "s233:11"
-mm2 = 0.75
-
-[[wire]]
-page = "4"
-from = "s233:12"
-to = "s236:13"
-mm2 = 0.75
-
-[[wire]]
-page = "4"
-from = "s236:14"
-to = "j238"
-mm2 = 0.75
-
-[[wire]]
-page = "4"
-from = "j238"
-to = "s241:13"
-mm2 = 0.75
-
-[[wire]]
-page = "4"
-from = "j238"
-to = "s243:13"
-mm2 = 0.75
-via = [[46.0, 112.0]]
-
-[[wire]]
-page = "4"
-from = "s241:14"
-to = "j246"
-mm2 = 0.75
-
-[[wire]]
-page = "4"
-from = "s243:14"
-to = "j246"
-mm2 = 0.75
-via = [[46.0, 144.0]]
-
-[[wire]]
-page = "4"
-from = "j246"
-to = "s249:A1"
-mm2 = 0.75
-
-[[wire]]
-page = "4"
-from = "s249:A2"
-to = "s251:1"
-mm2 = 0.75
-
-[[wire]]
-page = "4"
 from = "s253:1"
 to = "s254:23"
 mm2 = 0.75
