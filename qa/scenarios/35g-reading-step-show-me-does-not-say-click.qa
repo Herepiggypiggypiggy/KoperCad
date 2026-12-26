@@ -2,7 +2,7 @@
 @area Learn
 key ctrl+k
 wait 4
-text "Ferrules: what to crimp and with which tool"
+text "Ferrules: what to crimp"
 wait 6
 key Enter
 wait 40
