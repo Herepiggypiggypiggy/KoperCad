@@ -1,0 +1,17 @@
+@title Split view: a wire picked in the drawing shows its run on the plate
+@area Workspaces
+@sizes 1366x768
+open_starter_example
+wait 20
+hold_text "Cabinet" #1
+move 700 300
+move 700 100
+mouse_up 700 100
+wait 30
+# Focus the drawing, then click the protective earth wire.
+click 800 600
+wait 10
+click 558 520
+wait 20
+shot wire-on-both
+check_layout
