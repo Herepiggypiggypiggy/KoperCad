@@ -182,7 +182,7 @@ fn end_if_still_running(error: String) {
             .unwrap_or("KoperCAD could not open its window. Restart the computer and try again.");
         eprintln!("KoperCAD could not start: {error}\n{reason}");
         #[cfg(all(windows, not(test)))]
-        {
+        if !novo_storage::profile::in_a_test_run() {
             // A message box that cannot be seen must not keep the program alive either.
             std::thread::spawn(|| {
                 std::thread::sleep(std::time::Duration::from_secs(300));
@@ -423,7 +423,7 @@ fn install_panic_hook() {
             std::thread::current().name(),
         );
         #[cfg(all(windows, not(test)))]
-        if fatal {
+        if fatal && !novo_storage::profile::in_a_test_run() {
             let place = info
                 .location()
                 .map_or_else(String::new, |l| format!("\n\nAt: {l}"));

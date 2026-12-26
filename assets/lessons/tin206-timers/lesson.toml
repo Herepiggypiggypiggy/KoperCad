@@ -160,7 +160,7 @@ how = [
 how_nl = [
   "Kijk op de live-kaart naar **-K21 pulled in**.",
 ]
-point = { at = { device = "-K21" } }
+point = { ui = "live.card" }
 manual = "The contactor comes on after three seconds of real time, which a reader may already have waited out; the step is a reading step and the stop step after it checks the result."
 
 [[step]]
