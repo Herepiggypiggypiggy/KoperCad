@@ -224,7 +224,11 @@ fn restarts(project: &Project, how: StartButton) -> Vec<String> {
     // Switches on, then reset and start, twice.
     let mut start: Vec<Step> = held.iter().map(|s| operate(0.5, s, true)).collect();
     if how == StartButton::Stuck {
+        // Closed before the supply is there: the contact closes, then everything is switched off
+        // and on.
         start.extend(pushed.iter().map(|b| operate(0.05, b, true)));
+        start.extend(trips.iter().map(|t| operate(0.1, &t.0, true)));
+        start.extend(trips.iter().map(|t| operate(0.15, &t.0, false)));
     }
     for at in [0.2, 1.0] {
         start.extend(resets.iter().map(|b| operate(at, b, true)));
