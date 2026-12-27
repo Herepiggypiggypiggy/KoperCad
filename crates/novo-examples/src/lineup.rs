@@ -562,6 +562,8 @@ struct Draft {
     pages: Vec<(String, String, String)>,
     cards: Vec<Card>,
     strips: Vec<(String, u32)>,
+    /// The largest conductor on a strip, where it needs more than the usual block.
+    strip_mm2: std::collections::BTreeMap<String, f64>,
     elements: Vec<Elem>,
     wires: Vec<Wire>,
     cables: Vec<CableRow>,
@@ -595,6 +597,7 @@ impl Draft {
             pages: Vec::new(),
             cards: Vec::new(),
             strips: Vec::new(),
+            strip_mm2: std::collections::BTreeMap::new(),
             elements: Vec::new(),
             wires: Vec::new(),
             cables: Vec::new(),
@@ -634,6 +637,12 @@ impl Draft {
             self.strips.push((tag.clone(), 0));
         }
         tag
+    }
+
+    /// Notes that conductors of `mm2` land on `strip`.
+    fn strip_takes(&mut self, strip: &str, mm2: f64) {
+        let max = self.strip_mm2.entry(strip.to_owned()).or_insert(mm2);
+        *max = max.max(mm2);
     }
 
     fn base(&mut self, kind: &'static str, prefix: char, page: &str, at: (f64, f64)) -> Elem {
@@ -2037,8 +2046,11 @@ fn example_text(s: &Draft, h: &ExampleHead<'_>) -> String {
                 "[[strip]]".into(),
                 format!("tag = {}", q(tag)),
                 format!("blocks = {blocks}"),
-                String::new(),
             ]);
+            if let Some(mm2) = s.strip_mm2.get(tag) {
+                out.push(format!("conductor_mm2 = {mm2:?}"));
+            }
+            out.push(String::new());
         }
         if !s.properties.is_empty() {
             out.push("[properties]".into());
