@@ -174,9 +174,13 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `help.button`: {ui:help.button} shows **Help button**
 - `inspector.add_property`: {ui:inspector.add_property} shows **Add button**
 - `inspector.description`: {ui:inspector.description} shows **Description field**
+- `inspector.efficiency_pct`: {ui:inspector.efficiency_pct} shows **Efficiency field**
 - `inspector.ex_marking`: {ui:inspector.ex_marking} shows **Ex marking field**
+- `inspector.load_profile`: {ui:inspector.load_profile} shows **Load profile field**
 - `inspector.part`: {ui:inspector.part} shows **Choose...**
+- `inspector.power_factor`: {ui:inspector.power_factor} shows **Power factor field**
 - `inspector.rated_current`: {ui:inspector.rated_current} shows **Rated current field**
+- `inspector.standby_w`: {ui:inspector.standby_w} shows **Standby power field**
 - `inspector.start_method`: {ui:inspector.start_method} shows **Starting method field**
 - `inspector.zone`: {ui:inspector.zone} shows **Hazardous zone field**
 - `issue.pill`: {ui:issue.pill} shows **Issues**
@@ -412,6 +416,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `macro_parameters_saved`
 - `macro_placed`
 - `macro_saved`
+- `note_added`
 - `option_tied`
 - `outline_rename_started`
 - `outline_renamed`

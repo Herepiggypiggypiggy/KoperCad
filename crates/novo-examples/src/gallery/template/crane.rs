@@ -340,6 +340,27 @@ pub fn build_crane_template_sized(
                     .insert(novo_core::PAGE_ORDER.into(), Value::Int(0));
             })?;
         }
+        // The limit switches stand on the crane, not on a cabinet plate.
+        let switches: Vec<_> = {
+            let project = tx.project();
+            project
+                .devices()
+                .filter(|d| {
+                    project
+                        .symbols_of_device(d.id)
+                        .iter()
+                        .any(|s| s.symbol.0.contains("/position_"))
+                })
+                .map(|d| d.id)
+                .collect()
+        };
+        for id in switches {
+            tx.set_property(
+                id,
+                novo_layout::site::SITE_KEY,
+                Some(Value::Text("field".into())),
+            )?;
+        }
         tx.set_info(|info| {
             info.name = CRANE_TEMPLATE_NAME.into();
             info.description = DESCRIPTION.into();

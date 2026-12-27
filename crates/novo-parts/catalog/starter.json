@@ -243,6 +243,105 @@
       "sources": { "max_ambient_c": "estimated", "power_loss_w": "estimated", "cross_section_mm2": "estimated", "colour": "estimated", "connections": "estimated", "mounting": "estimated" }
     },
     {
+      "manufacturer": "Phoenix Contact", "order_number": "3044092", "type_number": "UT 2,5-PE",
+      "description": "Protective conductor terminal block 2.5 mm², green-yellow",
+      "letter_codes": ["X"], "keywords": ["term", "terminal", "pe", "earth", "ground", "ut 2.5"],
+      "dimensions": { "width_mm": 5.2, "height_mm": 50.0, "depth_mm": 45.0 },
+      "dimensions_source": "estimated",
+      "data": { "max_ambient_c": 60.0, "power_loss_w": 0.0, "cross_section_mm2": 2.5, "colour": "green-yellow", "connections": 2, "mounting": "DIN rail 35 mm" },
+      "sources": { "max_ambient_c": "estimated", "power_loss_w": "estimated", "cross_section_mm2": "estimated", "colour": "estimated", "connections": "estimated", "mounting": "estimated" }
+    },
+    {
+      "manufacturer": "Phoenix Contact", "order_number": "3044102", "type_number": "UT 4",
+      "description": "Feed-through terminal block 4 mm², grey, screw connection",
+      "letter_codes": ["X"], "keywords": ["term", "terminal", "feed-through", "ut 4"],
+      "dimensions": { "width_mm": 6.2, "height_mm": 50.0, "depth_mm": 45.0 },
+      "dimensions_source": "estimated",
+      "data": { "max_ambient_c": 60.0, "power_loss_w": 0.5, "cross_section_mm2": 4, "colour": "grey", "connections": 2, "mounting": "DIN rail 35 mm" },
+      "sources": { "max_ambient_c": "estimated", "power_loss_w": "estimated", "cross_section_mm2": "estimated", "colour": "estimated", "connections": "estimated", "mounting": "estimated" }
+    },
+    {
+      "manufacturer": "Phoenix Contact", "order_number": "3044128", "type_number": "UT 4-PE",
+      "description": "Protective conductor terminal block 4 mm², green-yellow",
+      "letter_codes": ["X"], "keywords": ["term", "terminal", "pe", "earth", "ground", "ut 4"],
+      "dimensions": { "width_mm": 6.2, "height_mm": 50.0, "depth_mm": 45.0 },
+      "dimensions_source": "estimated",
+      "data": { "max_ambient_c": 60.0, "power_loss_w": 0.0, "cross_section_mm2": 4, "colour": "green-yellow", "connections": 2, "mounting": "DIN rail 35 mm" },
+      "sources": { "max_ambient_c": "estimated", "power_loss_w": "estimated", "cross_section_mm2": "estimated", "colour": "estimated", "connections": "estimated", "mounting": "estimated" }
+    },
+    {
+      "manufacturer": "Phoenix Contact", "order_number": "3044131", "type_number": "UT 6",
+      "description": "Feed-through terminal block 6 mm², grey, screw connection",
+      "letter_codes": ["X"], "keywords": ["term", "terminal", "feed-through", "ut 6"],
+      "dimensions": { "width_mm": 8.2, "height_mm": 50.0, "depth_mm": 45.0 },
+      "dimensions_source": "estimated",
+      "data": { "max_ambient_c": 60.0, "power_loss_w": 0.8, "cross_section_mm2": 6, "colour": "grey", "connections": 2, "mounting": "DIN rail 35 mm" },
+      "sources": { "max_ambient_c": "estimated", "power_loss_w": "estimated", "cross_section_mm2": "estimated", "colour": "estimated", "connections": "estimated", "mounting": "estimated" }
+    },
+    {
+      "manufacturer": "Phoenix Contact", "order_number": "3044157", "type_number": "UT 6-PE",
+      "description": "Protective conductor terminal block 6 mm², green-yellow",
+      "letter_codes": ["X"], "keywords": ["term", "terminal", "pe", "earth", "ground", "ut 6"],
+      "dimensions": { "width_mm": 8.2, "height_mm": 50.0, "depth_mm": 45.0 },
+      "dimensions_source": "estimated",
+      "data": { "max_ambient_c": 60.0, "power_loss_w": 0.0, "cross_section_mm2": 6, "colour": "green-yellow", "connections": 2, "mounting": "DIN rail 35 mm" },
+      "sources": { "max_ambient_c": "estimated", "power_loss_w": "estimated", "cross_section_mm2": "estimated", "colour": "estimated", "connections": "estimated", "mounting": "estimated" }
+    },
+    {
+      "manufacturer": "Phoenix Contact", "order_number": "3044160", "type_number": "UT 10",
+      "description": "Feed-through terminal block 10 mm², grey, screw connection",
+      "letter_codes": ["X"], "keywords": ["term", "terminal", "feed-through", "ut 10"],
+      "dimensions": { "width_mm": 10.2, "height_mm": 50.0, "depth_mm": 45.0 },
+      "dimensions_source": "estimated",
+      "data": { "max_ambient_c": 60.0, "power_loss_w": 1.2, "cross_section_mm2": 10, "colour": "grey", "connections": 2, "mounting": "DIN rail 35 mm" },
+      "sources": { "max_ambient_c": "estimated", "power_loss_w": "estimated", "cross_section_mm2": "estimated", "colour": "estimated", "connections": "estimated", "mounting": "estimated" }
+    },
+    {
+      "manufacturer": "Phoenix Contact", "order_number": "3044173", "type_number": "UT 10-PE",
+      "description": "Protective conductor terminal block 10 mm², green-yellow",
+      "letter_codes": ["X"], "keywords": ["term", "terminal", "pe", "earth", "ground", "ut 10"],
+      "dimensions": { "width_mm": 10.2, "height_mm": 50.0, "depth_mm": 45.0 },
+      "dimensions_source": "estimated",
+      "data": { "max_ambient_c": 60.0, "power_loss_w": 0.0, "cross_section_mm2": 10, "colour": "green-yellow", "connections": 2, "mounting": "DIN rail 35 mm" },
+      "sources": { "max_ambient_c": "estimated", "power_loss_w": "estimated", "cross_section_mm2": "estimated", "colour": "estimated", "connections": "estimated", "mounting": "estimated" }
+    },
+    {
+      "manufacturer": "Phoenix Contact", "order_number": "3044199", "type_number": "UT 16",
+      "description": "Feed-through terminal block 16 mm², grey, screw connection",
+      "letter_codes": ["X"], "keywords": ["term", "terminal", "feed-through", "ut 16"],
+      "dimensions": { "width_mm": 12.2, "height_mm": 50.0, "depth_mm": 45.0 },
+      "dimensions_source": "estimated",
+      "data": { "max_ambient_c": 60.0, "power_loss_w": 1.8, "cross_section_mm2": 16, "colour": "grey", "connections": 2, "mounting": "DIN rail 35 mm" },
+      "sources": { "max_ambient_c": "estimated", "power_loss_w": "estimated", "cross_section_mm2": "estimated", "colour": "estimated", "connections": "estimated", "mounting": "estimated" }
+    },
+    {
+      "manufacturer": "Phoenix Contact", "order_number": "3044212", "type_number": "UT 16-PE",
+      "description": "Protective conductor terminal block 16 mm², green-yellow",
+      "letter_codes": ["X"], "keywords": ["term", "terminal", "pe", "earth", "ground", "ut 16"],
+      "dimensions": { "width_mm": 12.2, "height_mm": 50.0, "depth_mm": 45.0 },
+      "dimensions_source": "estimated",
+      "data": { "max_ambient_c": 60.0, "power_loss_w": 0.0, "cross_section_mm2": 16, "colour": "green-yellow", "connections": 2, "mounting": "DIN rail 35 mm" },
+      "sources": { "max_ambient_c": "estimated", "power_loss_w": "estimated", "cross_section_mm2": "estimated", "colour": "estimated", "connections": "estimated", "mounting": "estimated" }
+    },
+    {
+      "manufacturer": "Phoenix Contact", "order_number": "3044225", "type_number": "UT 35",
+      "description": "Feed-through terminal block 35 mm², grey, screw connection",
+      "letter_codes": ["X"], "keywords": ["term", "terminal", "feed-through", "ut 35"],
+      "dimensions": { "width_mm": 16.0, "height_mm": 50.0, "depth_mm": 45.0 },
+      "dimensions_source": "estimated",
+      "data": { "max_ambient_c": 60.0, "power_loss_w": 3.0, "cross_section_mm2": 35, "colour": "grey", "connections": 2, "mounting": "DIN rail 35 mm" },
+      "sources": { "max_ambient_c": "estimated", "power_loss_w": "estimated", "cross_section_mm2": "estimated", "colour": "estimated", "connections": "estimated", "mounting": "estimated" }
+    },
+    {
+      "manufacturer": "Phoenix Contact", "order_number": "3044241", "type_number": "UT 35-PE",
+      "description": "Protective conductor terminal block 35 mm², green-yellow",
+      "letter_codes": ["X"], "keywords": ["term", "terminal", "pe", "earth", "ground", "ut 35"],
+      "dimensions": { "width_mm": 16.0, "height_mm": 50.0, "depth_mm": 45.0 },
+      "dimensions_source": "estimated",
+      "data": { "max_ambient_c": 60.0, "power_loss_w": 0.0, "cross_section_mm2": 35, "colour": "green-yellow", "connections": 2, "mounting": "DIN rail 35 mm" },
+      "sources": { "max_ambient_c": "estimated", "power_loss_w": "estimated", "cross_section_mm2": "estimated", "colour": "estimated", "connections": "estimated", "mounting": "estimated" }
+    },
+    {
       "manufacturer": "Phoenix Contact", "order_number": "3044102", "type_number": "UT 4",
       "description": "Feed-through terminal block 4 mm², grey, screw connection",
       "letter_codes": ["X"], "keywords": ["term", "terminal", "feed-through", "ut 4"],
