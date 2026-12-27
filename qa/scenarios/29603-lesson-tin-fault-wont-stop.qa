@@ -30,6 +30,8 @@ expect "Try the circuit"
 shot 03-try-card
 click_text "Drops out while held, pulls in again when released" Button
 wait 8
+hold_device -S0
+wait 12
 wait 12
 shot 03-try-after
 check_layout
