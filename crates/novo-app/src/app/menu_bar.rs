@@ -516,6 +516,27 @@ mod width_tests {
         }
     }
 
+    /// PW-B-202: with the menu words switched on, Search lay over the Pages button on a
+    /// laptop screen. The room left must also hold the longer issue counts.
+    #[test]
+    fn with_menu_words_a_laptop_keeps_room_for_the_issue_counts() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::OpenStarterExample);
+        d.app.settings.menu_names = Some(true);
+        d.app.settings.outline_pinned = Some(false);
+        for width in [1366.0, 1440.0] {
+            frame_at(&mut d, width);
+            frame_at(&mut d, width);
+            assert!(
+                d.app.top_bar_gap >= 80.0,
+                "{} points left of Search at {width}",
+                d.app.top_bar_gap
+            );
+        }
+    }
+
     #[test]
     fn the_top_bar_fits_with_the_longest_outline_button_label() {
         let dir = tempfile::tempdir().unwrap();
