@@ -1,0 +1,29 @@
+@title Device list: the switches and the UV reactor of a water treatment plant are in the field
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# PW-A-095: B3 (UV lamp ready), B20 (run command) and the reactor stand at +FLD.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+click_text File #1
+wait 6
+click_text "Templates and examples..."
+wait 12
+click_text "Water treatment configurator"
+wait 12
+click_text "Create water treatment"
+wait 30
+click_text Reports #2
+wait 20
+click_text "Device list"
+wait 15
+key Ctrl+F
+wait 5
+text FLD-
+wait 10
+expect "In the field"
+scroll 700 400 -2000 shift
+wait 10
+shot device-list-field-devices
+check_layout
