@@ -376,3 +376,24 @@ fn sensors_and_valves_are_in_the_field_on_their_own_cables() {
         );
     }
 }
+
+#[test]
+fn the_supply_terminals_take_the_supply_cable() {
+    let spec = with_nodes().build_spec().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let project = doc.project();
+    let key = novo_terminals::strip_part_key(novo_core::TerminalKind::Feedthrough);
+    let x0 = project
+        .devices()
+        .find(|d| d.tag.to_string().ends_with("+CAB-X0"))
+        .expect("the supply strip");
+    let order = match x0.properties.get(&key) {
+        Some(novo_core::Value::Int(part)) => project
+            .parts()
+            .find(|p| i64::try_from(p.id.0).ok() == Some(*part))
+            .map(|p| p.order_number.clone()),
+        _ => None,
+    };
+    assert_eq!(order.as_deref(), Some("3044160"), "UT 10 for 10 mm2");
+}
