@@ -77,7 +77,7 @@ text = """
 Each row is a device with its proposed part, marked Certain or Likely. Here only the two motors are ticked; an unticked row is yours to check, even one marked Certain. One press assigns them, as one step you can undo.
 """
 text_nl = """
-Elke rij is een apparaat met zijn voorgestelde onderdeel, gemarkeerd Certain of Likely. Alleen Certain-rijen zijn aangevinkt, hier de twee motoren. Eén druk wijst ze toe, als één stap die je kunt terugdraaien.
+Elke rij is een apparaat met zijn voorgestelde onderdeel, gemarkeerd Certain of Likely. Hier zijn alleen de twee motoren aangevinkt; een rij zonder vinkje controleer je zelf, ook als er Certain bij staat. Eén druk wijst ze toe, als één stap die je kunt terugdraaien.
 """
 how = [
   "Read the rows. A Likely part you check yourself before you tick it.",

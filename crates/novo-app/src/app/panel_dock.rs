@@ -677,9 +677,13 @@ fn stated_need(ctx: &egui::Context, name: &str) -> f32 {
     // A kit wizard just opened from Ctrl+K has its pages and Create to reach: it is the thing the
     // person is doing now, so it is not squeezed to a strip beside Heat or the Inspector.
     let wizard = name == WIZARD_PANE && last_opened(ctx).as_deref() == Some(name);
+    // The form the person just opened by a command (Export PDF options, Add PLC card, Place macro) is
+    // what they are doing now: with an item selected it is not left 140 px under the Inspector with
+    // its buttons below the fold.
+    let just_opened = last_opened(ctx).as_deref() == Some(name);
     let cap = if newest_under_lesson {
         FORM_NEED_CAP_UNDER_LESSON
-    } else if wizard {
+    } else if wizard || just_opened {
         OPENED_NEED
     } else {
         FORM_NEED_CAP
@@ -760,6 +764,12 @@ fn widen_id(slot: Slot) -> egui::Id {
     egui::Id::new(("dock_widen", slot.code()))
 }
 
+/// The pane that widened a strip and the width the strip had before, so the strip narrows again
+/// when that pane is gone (a strip the person sized keeps its size).
+fn widened_by_id(slot: Slot) -> egui::Id {
+    egui::Id::new(("dock_widened_by", slot.code()))
+}
+
 /// Notes what a pane's body used. A side pane whose content is wider than its
 /// strip asks the strip to open wider (once per width; the person can still
 /// drag it back), up to the most a strip may be. A table wider than that
@@ -787,7 +797,12 @@ fn remember_want(ctx: &egui::Context, name: &str, slot: Slot, used: egui::Vec2, 
     {
         let asked = need.min(most);
         if asked > strip_width + 2.0 {
-            ctx.data_mut(|d| d.insert_temp(widen_id(slot), asked));
+            ctx.data_mut(|d| {
+                d.insert_temp(widen_id(slot), asked);
+                if d.get_temp::<(String, f32)>(widened_by_id(slot)).is_none() {
+                    d.insert_temp(widened_by_id(slot), (name.to_owned(), strip_width));
+                }
+            });
             ctx.request_repaint();
         }
     }
@@ -1543,6 +1558,25 @@ fn spacers_of(ui: &mut egui::Ui, sides_only: Option<bool>) {
             .min(screen.width() * 0.5)
             .min(ui.available_width() - min_canvas(screen.width()))
             .max(SIDE_MIN);
+        // The pane that widened the strip is gone: the strip goes back to the width it had.
+        if slot != Slot::Bottom
+            && let Some((by, before)) =
+                ctx.data(|d| d.get_temp::<(String, f32)>(widened_by_id(slot)))
+        {
+            let sized = ctx.data(|d| d.get_temp::<bool>(sized_id(slot)).unwrap_or(false));
+            let drawn = ctx.data(|d| {
+                d.get_temp::<Vec<String>>(shown_id(slot, true))
+                    .unwrap_or_default()
+            });
+            if sized {
+                ctx.data_mut(|d| d.remove_temp::<(String, f32)>(widened_by_id(slot)));
+            } else if !drawn.contains(&by) {
+                ctx.data_mut(|d| {
+                    d.remove_temp::<(String, f32)>(widened_by_id(slot));
+                    d.insert_temp(widen_id(slot), before);
+                });
+            }
+        }
         if let Some(asked) = ctx.data_mut(|d| d.remove_temp::<f32>(widen_id(slot)))
             && slot != Slot::Bottom
         {
@@ -2122,7 +2156,8 @@ pub(super) fn snap_zones(
     if !dragging && !stopped {
         return None;
     }
-    let pointer = ctx.input(|i| i.pointer.latest_pos())?;
+    // A lifting finger takes `latest_pos` away in the release frame.
+    let pointer = ctx.input(|i| i.pointer.latest_pos().or_else(|| i.pointer.interact_pos()))?;
     let zones = [
         (
             Slot::Left,
@@ -3311,5 +3346,39 @@ mod long_report_tests {
                 "card_first {card_first} defects {defects}"
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod touch_dock_tests {
+    use super::*;
+
+    #[test]
+    fn a_window_dragged_by_finger_docks_where_it_lifts() {
+        let ctx = egui::Context::default();
+        let canvas = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
+        let at = egui::pos2(4.0, 300.0);
+        let button = |pressed| egui::Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        let mut slot = None;
+        for (stopped, events) in [
+            (false, vec![egui::Event::PointerMoved(at), button(true)]),
+            (true, vec![button(false), egui::Event::PointerGone]),
+        ] {
+            let input = egui::RawInput {
+                screen_rect: Some(canvas),
+                events,
+                ..Default::default()
+            };
+            let mut out = ctx.run_ui(input, |ui| {
+                slot = snap_zones(ui.ctx(), canvas, false, stopped);
+            });
+            out.textures_delta.clear();
+        }
+        assert_eq!(slot, Some(Slot::Left));
     }
 }

@@ -60,10 +60,10 @@ id = "note"
 title = "Leave a note that says why"
 title_nl = "Laat een notitie achter die zegt waarom"
 text = """
-A drawing shows what was built, not why. Leave a review note on the page that says why a choice was made, for the next reader: a note stays with the project and the handover collects it.
+A drawing shows what was built, not why. Leave a review note on the page that says why a choice was made, for the next reader: a note stays with the project, and the handover can include it.
 """
 text_nl = """
-Een tekening toont wat er gebouwd is, niet waarom. Laat een notitie op de pagina achter die zegt waarom een keuze is gemaakt, voor de volgende lezer: een notitie blijft bij het project en de overdracht verzamelt ze.
+Een tekening toont wat er gebouwd is, niet waarom. Laat een notitie op de pagina achter die zegt waarom een keuze is gemaakt, voor de volgende lezer: een notitie blijft bij het project en de overdracht kan ze meenemen.
 """
 how = [
   "Press {key:view.command_palette}, type add review note and press Enter.",
@@ -139,6 +139,14 @@ Press {ui:handover.anyway}. The package lists the open problems on its contents 
 text_nl = """
 Druk op {ui:handover.anyway}. Het pakket noemt de open problemen op de inhoudspagina, zodat de vreemde begint bij wat bekend mis is, niet bij een schoon ogende map.
 """
+how = [
+  "In the question that opens, tick the box that starts with Include and names your review note, so the note goes into the package.",
+  "Press {ui:handover.anyway}.",
+]
+how_nl = [
+  "Vink in de vraag die opent het vakje aan dat met Include begint en je reviewnotitie noemt, zodat de notitie in het pakket komt.",
+  "Druk op {ui:handover.anyway}.",
+]
 point = { ui = "handover.anyway" }
 expect = { clicked = "handover.anyway" }
 manual = "writes a folder next to the project; the QA scenario keeps the files"
