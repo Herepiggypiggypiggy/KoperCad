@@ -70,8 +70,8 @@ solve = [ { select = "-K1" } ]
 
 [[step]]
 id = "rules-window"
-how = ["Click Rules in the header."]
-how_nl = ["Klik op Rules in de kop."]
+how = ["Click Rules in the header. In a narrow window it is under More."]
+how_nl = ["Klik op Rules in de kop. In een smal venster staat het onder More."]
 title = "Open the place rules"
 title_nl = "Open de plaatsingsregels"
 text = """
@@ -206,8 +206,8 @@ solve = [ { command = "cabinet.rails" } ]
 
 [[step]]
 id = "cut-list"
-how = ["Click Cut list in the header.", "The window shows which pieces come out of which 2000 mm bar."]
-how_nl = ["Klik op Cut list in de kop.", "Het venster toont welke stukken uit welke staaf van 2000 mm komen."]
+how = ["Click Cut list in the header. In a narrow window it is under More.", "The window shows which pieces come out of which 2000 mm bar."]
+how_nl = ["Klik op Cut list in de kop. In een smal venster staat het onder More.", "Het venster toont welke stukken uit welke staaf van 2000 mm komen."]
 title = "How many bars to buy"
 title_nl = "Hoeveel staven je moet kopen"
 text = """

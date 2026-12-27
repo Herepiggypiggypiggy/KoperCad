@@ -159,10 +159,10 @@ title_nl = "Open de kast"
 text = "Open the sample cabinet. Its heat view shows a quick estimate from the part losses before any simulation has run."
 text_nl = "Open de voorbeeldkast. De warmteweergave toont een snelle schatting uit de verliezen van de onderdelen voordat een simulatie is gedraaid."
 how = [
-  "Click {ui:switcher.cabinet} in the top bar.",
+  "Click the {ui:switcher.cabinet} in the top bar.",
 ]
 how_nl = [
-  "Klik op {ui:switcher.cabinet} in de bovenbalk.",
+  "Klik op de {ui:switcher.cabinet} in de bovenbalk.",
 ]
 point = { ui = "switcher.cabinet" }
 expect = { command = "view.cabinet" }
