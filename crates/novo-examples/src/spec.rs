@@ -139,6 +139,10 @@ pub struct PageSpec {
 pub struct StripSpec {
     pub tag: String,
     pub blocks: usize,
+    /// The largest conductor landing on the strip; above 2.5 mm² it picks bigger blocks
+    /// than the usual UT 2,5.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub conductor_mm2: Option<f64>,
 }
 
 /// `devices.toml`.

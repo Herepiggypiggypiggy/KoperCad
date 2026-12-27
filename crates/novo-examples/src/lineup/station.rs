@@ -639,6 +639,7 @@ impl PlcStation {
         if let Some(row) = s.strips.iter_mut().find(|(t, _)| *t == x0) {
             row.1 = 5;
         }
+        s.strip_takes(&x0, 10.0);
         let page = s.page("Incoming supply and 24 V");
         s.blocks.push(Block {
             page,
@@ -995,6 +996,8 @@ fn node_supply(s: &mut Draft, r: &RemotePlan, k: usize, length_m: f64) {
     s.cur = node;
     let x0 = s.strip(0);
     s.cur = main;
+    s.strip_takes(&x3, r.cable_mm2);
+    s.strip_takes(&x0, r.cable_mm2);
 
     let q = format!("Q2{k}");
     let tag = s.tag(&q);
