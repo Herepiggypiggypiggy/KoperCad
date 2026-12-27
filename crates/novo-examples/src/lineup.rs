@@ -404,7 +404,7 @@ lengths are planning values to replace with your own. Illustration only, not a v
                     "CABLE-4G10-SCREENED",
                     "Motor cable 4G10 mm\u{b2} plus screen, for frequency drives",
                 )),
-                setting_a: Some(20.0),
+                setting_a: None,
             },
         ],
         spares: 0,
@@ -1394,14 +1394,6 @@ fn feeder_devices(
     {
         q.description = format!("{}, set to {} A", q.description, num(a));
         q.num_props.push(("setting_a", a));
-        // The generic 20 to 25 A breaker states the range it is set in.
-        if let Some(article) = s.articles.iter_mut().find(|a| a.id == "MPCB-20-25A")
-            && k.mpcb == "mpcb25"
-            && !article.props.iter().any(|(key, _)| *key == "setting_min_a")
-        {
-            article.props.push(("setting_min_a", 20.0));
-            article.props.push(("setting_max_a", 25.0));
-        }
     }
     if let Some(d) = k.drive {
         s.device(

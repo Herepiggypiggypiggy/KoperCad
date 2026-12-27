@@ -98,15 +98,15 @@ fn calc_load_from_power_quotes_the_motor_current_and_the_overload_row() {
     set(&mut doc, q1, &wires, 6.3, 25.0, 1.5, 4.7);
     let (status, text, _) = row(&doc, "Overload");
     assert_eq!(status, "Pass");
-    assert!(text.contains("Ib 4.7 A ≤ In 6.3 A ≤ Iz 10.5 A"), "{text}");
+    assert!(text.contains("Ib 4.7 A ≤ In 6.3 A ≤ Iz 12.25 A"), "{text}");
     // Step "bigger": the 8.5 A load on the 6.3 A breaker fails.
     set(&mut doc, q1, &wires, 6.3, 25.0, 1.5, 8.5);
     assert_eq!(row(&doc, "Overload").0, "Fail");
-    // Steps "choose" and "fit": 10 A sits between 8.5 A and the 10.5 A of the cable.
+    // Steps "choose" and "fit": 10 A sits between 8.5 A and the 12.25 A of the cable.
     set(&mut doc, q1, &wires, 10.0, 25.0, 1.5, 8.5);
     let (status, text, _) = row(&doc, "Overload");
     assert_eq!(status, "Pass");
-    assert!(text.contains("Ib 8.5 A ≤ In 10 A ≤ Iz 10.5 A"), "{text}");
+    assert!(text.contains("Ib 8.5 A ≤ In 10 A ≤ Iz 12.25 A"), "{text}");
     // The two wrong choices of step "choose": 6.3 A is under the load, 16 A over the cable.
     set(&mut doc, q1, &wires, 6.3, 25.0, 1.5, 8.5);
     assert_eq!(row(&doc, "Overload").0, "Fail");

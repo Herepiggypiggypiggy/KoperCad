@@ -55,8 +55,6 @@ reason = "no maker part chosen; planning values only (the starter catalogue hold
 max_ambient_c = 60.0
 poles = 3.0
 rated_current_a = 25.0
-setting_min_a = 20.0
-setting_max_a = 25.0
 
 [[article]]
 id = "CONT-3P-25A-24VDC"
@@ -431,10 +429,8 @@ article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PHM+CAB3-Q18"
-description = "Blower 1 motor protection, set to 20.0 A"
+description = "Blower 1 motor protection"
 article = "MPCB-20-25A"
-[device.props]
-setting_a = 20.0
 
 [[device]]
 tag = "=PHM+CAB3-K18"
@@ -468,10 +464,8 @@ catalog = ["Generic", "GEN-LAMP-22-G"]
 
 [[device]]
 tag = "=PHM+CAB3-Q19"
-description = "Blower 2 motor protection, set to 20.0 A"
+description = "Blower 2 motor protection"
 article = "MPCB-20-25A"
-[device.props]
-setting_a = 20.0
 
 [[device]]
 tag = "=PHM+CAB3-K19"
@@ -505,10 +499,8 @@ catalog = ["Generic", "GEN-LAMP-22-G"]
 
 [[device]]
 tag = "=PHM+CAB3-Q20"
-description = "Blower 3 motor protection, set to 20.0 A"
+description = "Blower 3 motor protection"
 article = "MPCB-20-25A"
-[device.props]
-setting_a = 20.0
 
 [[device]]
 tag = "=PHM+CAB3-K20"
@@ -542,10 +534,8 @@ catalog = ["Generic", "GEN-LAMP-22-G"]
 
 [[device]]
 tag = "=PHM+CAB3-Q21"
-description = "Blower 4 motor protection, set to 20.0 A"
+description = "Blower 4 motor protection"
 article = "MPCB-20-25A"
-[device.props]
-setting_a = 20.0
 
 [[device]]
 tag = "=PHM+CAB3-K21"
