@@ -403,6 +403,12 @@ impl Fmt<'_> {
             };
             t = t.replace("{xpanel}", &x);
         }
+        if t.contains("{lpanel}") {
+            // The status lamp relays share the crane panel, or sit in their own section when the
+            // generator found that the panel does not fit them (`panel.lamps_section`).
+            let own = matches!(self.ctx.get("panel.lamps_section"), Some(Val::Bool(true)));
+            t = t.replace("{lpanel}", if own { "LP1" } else { "P1" });
+        }
         if t.contains("{upanel}") {
             let crab = matches!(self.ctx.get("panel.crab_cabinet"), Some(Val::Bool(true)));
             let up = if crab {

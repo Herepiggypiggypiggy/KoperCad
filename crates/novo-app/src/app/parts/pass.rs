@@ -11,7 +11,7 @@ use std::collections::HashMap;
 
 use eframe::egui;
 use novo_core::{DeviceId, DeviceKind, Project, natural_cmp};
-use novo_parts::{Catalog, PartKey, assign_choices, suggestions_for_device};
+use novo_parts::{Catalog, PartKey, assign_choices, suggestions_for_device_loaded};
 
 use crate::app::drawers::DrawerAction;
 use crate::app::workbench::Drawer;
@@ -99,6 +99,7 @@ pub(in crate::app) fn pass_rows(
     pass: &PartsPass,
     memory: &HashMap<String, PartKey>,
 ) -> Vec<PassRow> {
+    let loads = novo_checks::motor_loads(project);
     open_devices(project)
         .into_iter()
         .filter_map(|id| {
@@ -108,7 +109,8 @@ pub(in crate::app) fn pass_rows(
             // counts only if it is among them and fits nearly as well as the
             // best (a fuse link last used for -F1 is not proposed to the
             // breaker -F3 that shares the letter code).
-            let all = suggestions_for_device(catalog, project, id, "", REMEMBER_DEPTH);
+            let all =
+                suggestions_for_device_loaded(catalog, project, id, "", REMEMBER_DEPTH, &loads);
             let best = all.first().map_or(0, |s| s.fit.percent);
             let title =
                 |p: &novo_parts::CatalogPart| format!("{} {}", p.manufacturer, p.order_number);

@@ -135,6 +135,54 @@ pub fn run(
     library: &novo_symbols::Library,
     answers: &Value,
 ) -> Result<RunOutput, RunError> {
+    let first = run_once(kit, library, answers)?;
+    // When the planner refuses a crane panel for lack of room, the status lamp relays and the
+    // flasher go to a section of their own and the project is generated again. Only a refused
+    // project pays for the extra section; every project that fits keeps the enclosures it has.
+    if !first.projects.iter().any(refused_for_room) {
+        return Ok(first);
+    }
+    let mut retry = answers.clone();
+    if let Some(root) = retry.as_object_mut() {
+        let values = root
+            .entry("values")
+            .or_insert_with(|| Value::Object(Default::default()));
+        if let Some(map) = values.as_object_mut() {
+            map.insert("panel.lamps_section".into(), Value::Bool(true));
+        }
+    }
+    match run_once(kit, library, &retry) {
+        Ok(mut second) if !second.projects.iter().any(refused_for_room) => {
+            for p in &mut second.projects {
+                p.report.push_str(
+                    "\n## Extra section for the status lamps\n\nThe status lamp relays and the flasher sit in a section of their own (the `LP1` panel of each crane): the crane panel had no room left for them in any standard enclosure, so the planner would have refused it.\n",
+                );
+            }
+            Ok(second)
+        }
+        _ => Ok(first),
+    }
+}
+
+/// Whether the planner would refuse a section of the project for lack of room (the build
+/// error the person would otherwise meet when the project is made).
+fn refused_for_room(p: &RunProject) -> bool {
+    let Ok(spec) = p.texts.parse() else {
+        return false;
+    };
+    let mut doc = novo_core::Document::new(novo_core::Project::new(""));
+    matches!(
+        crate::build::build_spec(&mut doc, &spec),
+        Err(crate::build::BuildError::Model(novo_core::ModelError::Refused { what, .. }))
+            if what == "Enclosure"
+    )
+}
+
+fn run_once(
+    kit: &KitFiles<'_>,
+    library: &novo_symbols::Library,
+    answers: &Value,
+) -> Result<RunOutput, RunError> {
     let set = ModuleSet::parse_many(&kit.module_sets).map_err(|e| RunError::Kit(e.to_string()))?;
     let profile =
         StandardProfile::parse(kit.profile).map_err(|e| RunError::Kit(format!("{e:?}")))?;
@@ -254,10 +302,12 @@ pub fn run(
         let mut e = emit(&project, &profile, &map, &info);
         // An own choice of standard cabinet is part of the cabinet intent the project is built from.
         if let (Some(size), Some(texts)) = (own_cabinet.as_ref(), e.texts.as_mut()) {
-            texts.cabinet.push_str(&format!("size = {size:?}\n"));
+            // Ahead of any `[[section]]` table of the file.
+            let mut head = format!("size = {size:?}\n");
             if allow_small {
-                texts.cabinet.push_str("allow_small = true\n");
+                head.push_str("allow_small = true\n");
             }
+            texts.cabinet.insert_str(0, &head);
         }
         let mut undrawn = e.skipped_wires.clone();
         undrawn.extend(e.bad_pins.iter().cloned());

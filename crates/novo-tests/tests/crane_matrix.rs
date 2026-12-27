@@ -809,3 +809,71 @@ fn every_option_alone_and_all_together_pass_the_design_checks() {
         bad.join("\n")
     );
 }
+
+/// The unfed-net findings of the status lamp pages of the project the texts make.
+fn lamp_page_unfed_nets(texts: &novo_examples::lineup::SpecTexts, kind: &str) -> Vec<String> {
+    let spec = texts.parse().expect("the spec parses");
+    let mut doc = novo_core::Document::new(novo_core::Project::new(""));
+    novo_examples::build::build_spec(&mut doc, &spec).expect("the project builds");
+    let crane = match kind {
+        "two_cranes" => CraneKind::TwoCranes,
+        _ => CraneKind::Single,
+    };
+    crane_project_gate(doc.project(), crane)
+        .findings
+        .into_iter()
+        .filter(|f| f.code == "unfed-net" && f.message.contains("Status lamp"))
+        .map(|f| f.message)
+        .collect()
+}
+
+/// A flasher relay passes a fed input to its output, and an unfed input stays unfed: the lamp
+/// behind a supplied flasher is not an unfed net, the lamp behind a flasher whose input wire is
+/// missing is.
+#[test]
+fn a_flasher_passes_a_fed_input_and_not_an_unfed_one() {
+    let space = Space::new();
+    let kit = Kit::load();
+    let combo = space
+        .pairs("safety_plc")
+        .into_iter()
+        .find(|c| c.id.ends_with("010"))
+        .expect("pair 010");
+    assert_eq!(
+        combo.answers["status_lamp_flasher"],
+        serde_json::json!(true)
+    );
+    let params = space
+        .wizard
+        .params(&combo.answers, GENERATORS)
+        .expect("params");
+    let made = run(&kit.files(), &kit.library, &crane_answers(&params)).expect("generates");
+    let texts = made.projects[0].texts.clone();
+    let fed = lamp_page_unfed_nets(&texts, "safety_plc");
+    assert!(fed.is_empty(), "a supplied flasher feeds its lamp: {fed:?}");
+
+    // The same project with the wire to the flasher input taken out.
+    let mut cut = texts.clone();
+    let mut removed = 0;
+    cut.wiring = cut
+        .wiring
+        .split("[[wire]]")
+        .enumerate()
+        .filter(|(i, block)| {
+            let drop = *i > 0
+                && block
+                    .lines()
+                    .any(|l| l.starts_with("to = ") && l.contains("_KF:1\""));
+            removed += usize::from(drop);
+            !drop
+        })
+        .map(|(_, b)| b)
+        .collect::<Vec<_>>()
+        .join("[[wire]]");
+    assert!(removed > 0, "the wire to the flasher input was found");
+    let unfed = lamp_page_unfed_nets(&cut, "safety_plc");
+    assert!(
+        !unfed.is_empty(),
+        "a flasher without a supplied input leaves its lamp net unfed"
+    );
+}

@@ -24,10 +24,10 @@ id = "intro"
 title = "One project, seven sections"
 title_nl = "Een project, zeven secties"
 text = """
-This project is a whole site: an incoming section and six feeder sections, **+CAB1** to **+CAB7**, with 36 motors on 14 pages. Nobody scrolls through that. You find things by where they belong.
+This project is a whole site: an incoming section and six feeder sections, **+CAB1** to **+CAB7**, with 36 motors on 20 pages. Nobody scrolls through that. You find things by where they belong.
 """
 text_nl = """
-Dit project is een heel terrein: een inkomende sectie en zes groepensecties, **+CAB1** tot **+CAB7**, met 36 motoren op 14 pagina's. Daar scrolt niemand doorheen. Je vindt dingen op de plek waar ze horen.
+Dit project is een heel terrein: een inkomende sectie en zes groepensecties, **+CAB1** tot **+CAB7**, met 36 motoren op 20 pagina's. Daar scrolt niemand doorheen. Je vindt dingen op de plek waar ze horen.
 """
 point = { ui = "outline.toggle" }
 
@@ -99,10 +99,10 @@ id = "open-pumps"
 title = "Find a page by typing its name"
 title_nl = "Vind een pagina door zijn naam te typen"
 text = """
-In a plant of 14 pages you do not scroll: you type part of the name. The raw water pumps are in section +CAB2.
+In a plant of 20 pages you do not scroll: you type part of the name. The raw water pumps are in section +CAB2.
 """
 text_nl = """
-In een installatie van 14 pagina's scroll je niet: je typt een deel van de naam. De ruwwaterpompen zitten in sectie +CAB2.
+In een installatie van 20 pagina's scroll je niet: je typt een deel van de naam. De ruwwaterpompen zitten in sectie +CAB2.
 """
 how = [
   "Open the Navigator again with {ui:outline.toggle} if it closed and click the filter field.",

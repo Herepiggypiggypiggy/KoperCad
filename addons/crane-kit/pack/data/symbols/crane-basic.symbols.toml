@@ -221,6 +221,8 @@ pool = true
 [flasher_relay]
 symbol = "iec/modules/module_box_8"
 pool = true
+# The flasher passes a fed input on to its output (and an unfed input stays unfed).
+pass = [["1", "2"]]
 [selector_3pos]
 symbol = "iec/modules/module_box_8"
 pool = true
