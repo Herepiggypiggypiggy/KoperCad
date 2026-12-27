@@ -1,10 +1,17 @@
 {
   "format": 1,
   "name": "Pump on, low level, emergency stop",
-  "description": "With the emergency stop released both line contactors are in. The selector starts a pump's run relay, the lamp lights. The float switch opens on low level and drops the run relays; the emergency stop drops the line contactors and with them the run relays.",
+  "description": "A start is needed: with the emergency stop released, reset (S1) and then a start button (S10, S20) bring in each line contactor. The selector starts a pump's run relay, the lamp lights. The float switch opens on low level and drops the run relays; the emergency stop drops the line contactors, and releasing it does not bring them back.",
   "tail": 0.5,
   "steps": [
-    {"t": 0.5, "do": "expect", "check": {"what": "coil", "device": "-K1", "on": true}, "note": "line contactor 1 is in while the emergency stop is released"},
+    {"t": 0.2, "do": "expect", "check": {"what": "coil", "device": "-K1", "on": false}, "note": "nothing runs until reset and start"},
+    {"t": 0.3, "do": "operate", "device": "-S1", "operated": true, "note": "reset"},
+    {"t": 0.3, "do": "operate", "device": "-S1", "operated": false},
+    {"t": 0.4, "do": "operate", "device": "-S10", "operated": true, "note": "start pump 1"},
+    {"t": 0.4, "do": "operate", "device": "-S20", "operated": true, "note": "start pump 2"},
+    {"t": 0.45, "do": "operate", "device": "-S10", "operated": false},
+    {"t": 0.45, "do": "operate", "device": "-S20", "operated": false},
+    {"t": 0.5, "do": "expect", "check": {"what": "coil", "device": "-K1", "on": true}, "note": "line contactor 1 is in after reset and start"},
     {"t": 0.5, "do": "expect", "check": {"what": "coil", "device": "-K2", "on": true}},
     {"t": 0.5, "do": "expect", "check": {"what": "coil", "device": "-K11", "on": false}, "note": "no run request yet"},
     {"t": 0.5, "do": "expect", "check": {"what": "lamp", "device": "-H1", "lit": false}},
@@ -21,6 +28,9 @@
     {"t": 4.5, "do": "expect", "check": {"what": "coil", "device": "-K1", "on": false}},
     {"t": 4.5, "do": "expect", "check": {"what": "coil", "device": "-K2", "on": false}},
     {"t": 4.5, "do": "expect", "check": {"what": "coil", "device": "-K11", "on": false}},
-    {"t": 4.5, "do": "expect", "check": {"what": "lamp", "device": "-H1", "lit": false}}
+    {"t": 4.5, "do": "expect", "check": {"what": "lamp", "device": "-H1", "lit": false}},
+    {"t": 5.0, "do": "operate", "device": "-S0", "operated": false, "note": "emergency stop released"},
+    {"t": 5.5, "do": "expect", "check": {"what": "coil", "device": "-K1", "on": false}, "note": "releasing it starts nothing"},
+    {"t": 5.5, "do": "expect", "check": {"what": "coil", "device": "-K11", "on": false}}
   ]
 }
