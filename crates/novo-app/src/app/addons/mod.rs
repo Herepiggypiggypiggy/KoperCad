@@ -1551,6 +1551,11 @@ fn list_ui(
                     ui.label(egui::RichText::new(icons::ADDON_ICON).color(p.text_secondary));
                     ui.label(egui::RichText::new(&name).color(p.text_primary));
                     ui.label(egui::RichText::new(entry.active.to_string()).color(p.text_tertiary));
+                    if let Some(new) = update_for(m, entry) {
+                        ui.label(
+                            egui::RichText::new(format!("update {}", new.version)).color(p.accent),
+                        );
+                    }
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         ui.label(
                             egui::RichText::new(format!("{glyph} {pill}")).color(tone.color(p)),
@@ -1567,6 +1572,18 @@ fn list_ui(
         });
     ui.add_space(space::S);
     kept_ui(ui, m, kept, actions);
+}
+
+/// The catalogue's newer version of an installed add-on, once Refresh has read the catalogue.
+fn update_for(m: &Manager, entry: &Entry) -> Option<novo_addons::catalogue::Entry> {
+    let Shelf::Ready(c) = &m.catalogue else {
+        return None;
+    };
+    let app = Version::parse(env!("CARGO_PKG_VERSION")).unwrap_or_default();
+    c.offers(app)
+        .into_iter()
+        .find(|e| e.id == entry.id && Version::parse(&e.version).is_some_and(|v| v > entry.active))
+        .cloned()
 }
 
 /// "Available": the catalogue's add-ons that are not installed. Nothing is fetched until the
@@ -1772,6 +1789,14 @@ fn details_ui(
                     });
                 });
             });
+            if let Some(new) = update_for(m, entry) {
+                let busy = m.downloading.is_some() || !m.queue.is_empty();
+                ui.add_enabled_ui(!busy, |ui| {
+                    if widgets::primary_button(ui, &format!("Update to {}", new.version)).clicked() {
+                        actions.push(Act::Fetch(Box::new(new.clone())));
+                    }
+                });
+            }
             if let Some(manifest) = &entry.manifest {
                 let a = &manifest.addon;
                 ui.label(
