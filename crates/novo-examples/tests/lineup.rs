@@ -767,6 +767,49 @@ mod held_start {
     }
 }
 
+/// Walk B PW-B-170: the configurator's soft starter feeder must not be reported as tripping too
+/// late. The loop study once followed the breaker's auxiliary contact into the control circuit.
+#[test]
+fn a_configured_soft_starter_feeder_disconnects_in_time() {
+    let row = |name: &str, kw: f64, starter: &str, m: f64| novo_examples::lineup::FeederRow {
+        name: name.into(),
+        count: 1,
+        power_kw: kw,
+        starter: starter.into(),
+        control: "local".into(),
+        length_m: m,
+        heater: false,
+        spare: false,
+        section: String::new(),
+    };
+    let rows = [
+        row("Pump", 5.5, "reversing", 20.0),
+        row("Fan", 15.0, "soft", 25.0),
+        row("Mixer", 7.5, "drive", 15.0),
+    ];
+    let supply = novo_examples::lineup::SupplyInput {
+        id: "mcc-lineup".into(),
+        name: "MCC".into(),
+        plant: "=MCC".into(),
+        short_circuit_ka: 25.0,
+        diversity: 0.7,
+    };
+    let spec = lineup::lineup_from_rows(&rows, &supply)
+        .unwrap()
+        .lineup
+        .build_spec()
+        .unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    novo_examples::calc_inputs::complete(&mut doc).unwrap();
+    let late: Vec<String> = novo_checks::check(doc.project())
+        .into_iter()
+        .filter(|p| p.kind == novo_checks::ProblemKind::DisconnectionTime)
+        .map(|p| p.message)
+        .collect();
+    assert!(late.is_empty(), "{late:?}");
+}
+
 /// Walk A PW-A-092: the three phases of a motor circuit lie in the same ducts,
 /// so they count the same circuits and need the same section for them.
 #[test]
@@ -800,7 +843,7 @@ fn the_three_phases_of_a_feeder_count_the_same_circuits() {
     let project = doc.project();
     let tables = novo_checks::calc::tables::TableSet::builtin();
     let sizes = novo_checks::wire_size::size_wires(project, &project.netlist(), &tables);
-    let circuits = |pin: &str| {
+    let at = |pin: &str| {
         let wire = project.wires().find(|w| {
             w.from
                 .as_pin()
@@ -808,11 +851,11 @@ fn the_three_phases_of_a_feeder_count_the_same_circuits() {
                 .is_some_and(|d| d.ends_with(pin))
         });
         wire.and_then(|w| sizes.get(w.id))
-            .map(|s| s.grouped_circuits)
+            .map(|s| (s.grouped_circuits, s.design_a, s.protector.clone()))
             .unwrap_or_else(|| panic!("no sized wire at {pin}"))
     };
-    let first = circuits("-Q11:2");
-    assert!(first > 1, "the circuits share a duct: {first}");
-    assert_eq!(circuits("-Q11:4"), first);
-    assert_eq!(circuits("-Q11:6"), first);
+    let first = at("-Q11:2");
+    assert!(first.0 > 1, "the circuits share a duct: {}", first.0);
+    assert_eq!(at("-Q11:4"), first);
+    assert_eq!(at("-Q11:6"), first);
 }

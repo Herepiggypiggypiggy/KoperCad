@@ -827,7 +827,7 @@ fn cable_rating(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                 if let Some(n) = counted {
                     finding
                         .message
-                        .push_str(&format!(" (estimate: {n} circuits counted in the duct)"));
+                        .push_str(&format!(" (estimate: {n} circuits counted in the duct, standby feeders included)"));
                 }
                 let mut at = marks(cx, device);
                 at.push(AnyId::Wire(wire.id));
