@@ -34,12 +34,12 @@ how_nl = ["Druk op {key:view.command_palette}, typ wire list en druk op Enter."]
 title = "Open the wire list"
 title_nl = "Open de draadlijst"
 text = """
-Open the wire list: press {key:view.command_palette}, type wire list and press Enter. The page Wire list in the outline shows the same rows.
+Open the wire list: press {key:view.command_palette}, type wire list and press Enter.
 It is a generated page: it is rebuilt from the drawing every time something changes, so nobody types into it.
 You see one row per connection, with the wire number, both ends, the potential and the cross-section.
 """
 text_nl = """
-Open de draadlijst: druk op {key:view.command_palette}, typ wire list en druk op Enter. De pagina Wire list in het overzicht toont dezelfde regels.
+Open de draadlijst: druk op {key:view.command_palette}, typ wire list en druk op Enter.
 Het is een gegenereerde pagina: ze wordt bij elke wijziging opnieuw uit de tekening opgebouwd, dus niemand typt erin.
 Je ziet één rij per verbinding, met draadnummer, beide einden, potentiaal en doorsnede.
 """
@@ -154,15 +154,15 @@ solve = [ { cabinet_place = { device = "-K1", x = 155, y = 210 } } ]
 
 [[step]]
 id = "back-to-list"
-how = ["Press {key:view.schematic}.", "If the Wire list page is not shown, click it in the outline."]
-how_nl = ["Druk op {key:view.schematic}.", "Wordt de pagina Wire list niet getoond, klik er dan op in het overzicht."]
+how = ["Press {key:view.schematic}.", "If the Wire list page is not shown: it is near the end of the page list. Press {ui:outline.toggle} if the list is folded, then scroll down and click Wire list."]
+how_nl = ["Druk op {key:view.schematic}.", "Wordt de pagina Wire list niet getoond: ze staat bijna onderaan de paginalijst. Druk op {ui:outline.toggle} als de lijst ingeklapt is, scrol omlaag en klik op Wire list."]
 title = "Back to the wire list"
 title_nl = "Terug naar de draadlijst"
 text = """
-Press {key:view.schematic} to return to the schematic. The page **Wire list** is usually still open from before; if not, click it in the outline.
+Press {key:view.schematic} to return to the schematic. The page **Wire list** is usually still open from before; if not, click it near the end of the page list.
 """
 text_nl = """
-Druk op {key:view.schematic} om terug te gaan naar het schema. De pagina **Wire list** staat meestal nog open van daarnet; zo niet, klik er dan op in het overzicht.
+Druk op {key:view.schematic} om terug te gaan naar het schema. De pagina **Wire list** staat meestal nog open van daarnet; zo niet, klik er dan op, bijna onderaan de paginalijst.
 """
 point = { ui = "outline.pages" }
 expect = { command = "view.schematic" }
