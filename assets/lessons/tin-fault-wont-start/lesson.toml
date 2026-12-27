@@ -77,7 +77,7 @@ how_nl = [
 ]
 pause = true
 expect = { predicted = true }
-solve = [ { choose = 1 } ]
+solve = [ { live_pole = { device = "-S1" } }, { choose = 1 } ]
 [step.predict]
 options = ["Coil off; no voltage on 95 or 96, so the overload relay is not the place", "Coil off; voltage on pin 95, none on pin 96, stops there", "Coil on and holding, so the motor side is at fault"]
 options_nl = ["Spoel uit; geen spanning op 95 of 96, dus het overstroomrelais is het niet", "Spoel uit; spanning op 95, geen op 96", "Spoel aan en houdt vast, dus de fout zit aan de motorkant"]
@@ -135,7 +135,7 @@ hints_nl = [
   "Welk apparaat heeft spanning op de ene pen en geen op de andere?",
   "Het overstroomrelais -F2: in op 95, niets uit op 96. Kies -F2.",
 ]
-expect = { predicted = true }
+expect = { predicted_right = true }
 pause = true
 solve = [ { choose = 2 } ]
 [step.predict]

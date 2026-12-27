@@ -150,10 +150,10 @@ id = "tag"
 title = "What does Model estimate tell you?"
 title_nl = "Wat zegt Model estimate?"
 text = """
-The small tag Model estimate sits under the verdict about the hottest device. What does it tell the reader?
+The small tag Model estimate sits under the verdict about the hottest device; scroll down in the Heat panel if you do not see it. What does it tell the reader?
 """
 text_nl = """
-Het kleine label Model estimate staat onder de oordeelregel over het heetste apparaat. Wat zegt het de lezer?
+Het kleine label Model estimate staat onder de oordeelregel over het heetste apparaat; scrol omlaag in het Heat-paneel als je het niet ziet. Wat zegt het de lezer?
 """
 how = ["Pick the answer, then read why."]
 how_nl = ["Kies het antwoord en lees waarom."]

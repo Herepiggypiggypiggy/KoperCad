@@ -41,6 +41,7 @@ mod lesson_kop404_claims;
 mod live_recorder;
 mod macro_grid;
 mod measure_readings;
+mod pdf_terminal_numbers;
 mod piece_names;
 mod plc_io_list_clean;
 mod potentials_at_source;

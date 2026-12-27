@@ -51,11 +51,11 @@ De lade Cables toont elke kabel van het project met zijn aders en lengte. Zoek d
 """
 how = [
   "Press {key:view.command_palette}, type **cables** and press Enter.",
-  "Pick =PLC-W2 (CABLE-12X0.75) in the list: it is the machine sensor cable.",
+  "Pick cable -W2 in the list.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **cables** en druk op Enter.",
-  "Kies =PLC-W2 (CABLE-12X0.75) in de lijst: dat is de sensorkabel van de machine.",
+  "Kies kabel -W2 in de lijst.",
 ]
 point = { ui = "palette.button" }
 expect = { predicted = true }

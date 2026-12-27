@@ -91,7 +91,7 @@ fn local(id: &str) -> Option<(Glyph, &'static str, &'static str)> {
         "rail.select" => (
             Glyph::Phosphor(icons::tool::SELECT),
             "Select",
-            "Back to the pointer: select, move and edit",
+            "Select, move and edit; drag a box to mark several",
         ),
         "sim.live" => (
             Glyph::Drawn(&novo_theme::drawn::LIVE),
@@ -137,12 +137,12 @@ fn local(id: &str) -> Option<(Glyph, &'static str, &'static str)> {
         "rail.wire_corners" => (
             Glyph::Phosphor(icons::tool::WIRE_CORNERS),
             "Corners",
-            "Wire with corners (right angles) · Shift+W switches",
+            "Wire with corners (right angles); the key switches the shape",
         ),
         "rail.wire_lines" => (
             Glyph::Phosphor(icons::tool::WIRE_LINES),
             "Lines",
-            "Wire with lines (any angle) · Shift+W switches",
+            "Wire with lines (any angle); the key switches the shape",
         ),
         "rail.auto_draw" => (
             Glyph::Phosphor(novo_theme::icons::MAGIC_WAND),
@@ -152,7 +152,7 @@ fn local(id: &str) -> Option<(Glyph, &'static str, &'static str)> {
         "rail.auto_ask" => (
             Glyph::Phosphor(novo_theme::icons::QUESTION),
             "Ask first",
-            "Each connection is proposed; Enter accepts, Delete declines",
+            "Each connection is proposed for you to accept or decline",
         ),
         "rail.auto_never" => (
             Glyph::Phosphor(novo_theme::icons::PROHIBIT),
@@ -264,7 +264,10 @@ impl NovoApp {
                     glyph,
                     label,
                     tip: sentence,
-                    key: None,
+                    // The key that switches the wire shape, from the keymap.
+                    key: matches!(id, "rail.wire_corners" | "rail.wire_lines")
+                        .then(|| self.wb.keymap.shortcut_text("wire.mode"))
+                        .flatten(),
                     current,
                     enabled: true,
                     caption,

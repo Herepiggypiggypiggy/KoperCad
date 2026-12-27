@@ -72,8 +72,7 @@ pub(in crate::app) fn proposal(
                     "The grilles already in the cabinet are too small for this flow together, so this one comes on top of them."
                 }));
             }
-            let held = settings.vents.iter().filter(|v| v.kind == sg.kind).count();
-            let added = held >= specs.len();
+            let added = sg.already_in(settings, specs.len());
             ui.add_enabled_ui(!added, |ui| {
                 let label = if added {
                     "Already added".to_owned()
@@ -712,6 +711,10 @@ impl Suggestion {
         }
     }
 
+    pub(in crate::app) fn already_in_for_test(&self, settings: &HeatSettings, n: usize) -> bool {
+        self.already_in(settings, n)
+    }
+
     pub(in crate::app) fn specs_for_test(&self, e: &Enclosure) -> Vec<VentSpec> {
         self.specs(e)
     }
@@ -754,6 +757,16 @@ impl Suggestion {
         let (along, _) = VentSpec::wall_len(base.wall, e);
         let pitch = base.width_mm + 20.0;
         (((along + 20.0) / pitch).floor() as usize).max(1)
+    }
+
+    /// The cabinet already holds the `n` proposed fans: the same kind, each at least as
+    /// strong. A smaller fan of that kind does not count.
+    fn already_in(&self, settings: &HeatSettings, n: usize) -> bool {
+        let strong = settings
+            .vents
+            .iter()
+            .filter(|v| v.kind == self.kind && v.flow_m3h >= self.flow_m3h - 0.5);
+        strong.count() >= n
     }
 
     /// The openings to add: as many as were proposed, as many as fit in a row.

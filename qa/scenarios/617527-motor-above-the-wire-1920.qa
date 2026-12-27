@@ -1,0 +1,18 @@
+@title A motor current above what its wire can carry is reported (1920x1080)
+@area Check
+@sizes 1920x1080
+open_starter_example
+wait 30
+click 474 935
+wait 30
+click 1786 367
+wait 10
+text "66"
+key Enter
+wait 30
+click_text "Problems"
+wait 30
+expect "carry 66 A"
+expect "they need 16 mm"
+shot problem
+check_layout

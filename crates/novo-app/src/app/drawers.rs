@@ -322,6 +322,9 @@ impl NovoApp {
                         );
                     }
                 }
+                // The panel keeps the size its content took: fill it, or a short tab
+                // shrinks the drawer to its minimum and a drag of its edge snaps back.
+                ui.set_min_height(ui.available_height());
             });
         let shown = panel.response.rect.height();
         match &mut self.wb.drawer_sizing {
@@ -348,7 +351,10 @@ impl NovoApp {
         for action in actions {
             match action {
                 DrawerAction::Go(place) => self.jump(place, true),
-                DrawerAction::ShowCable(cable) => self.wb.drawer_cable = Some(cable),
+                DrawerAction::ShowCable(cable) => {
+                    self.wb.drawer_cable = Some(cable);
+                    self.learn_signal("cable_picked");
+                }
                 DrawerAction::NoteRow(list, text, rect) => self.learn_row(list, &text, rect),
                 DrawerAction::NoteList(id, rect, label) => self.anchor(id, rect, label),
                 DrawerAction::Cable(cable, action) => self.cable_action(cable, action),
@@ -789,6 +795,26 @@ mod height_tests {
 
     /// PC2-87: a window that was tiny for a while (minimized) left the drawer
     /// at its smallest height once the window was large again.
+    #[test]
+    fn an_open_drawer_does_not_move_the_remembered_view() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run_command(&ctx, "file.example_emc", None);
+        let path = dir.path().join("emc.kopercad");
+        d.app.project_path = Some(path.clone());
+        for _ in 0..4 {
+            d.frame();
+        }
+        let before = d.app.settings.saved_view(&path).map(|v| v.view);
+        assert!(before.is_some());
+        d.app.wb.drawer = Some(Drawer::Cables);
+        for _ in 0..4 {
+            d.frame();
+        }
+        assert_eq!(d.app.settings.saved_view(&path).map(|v| v.view), before);
+    }
+
     #[test]
     fn a_small_window_does_not_leave_the_drawer_short() {
         let dir = tempfile::tempdir().unwrap();

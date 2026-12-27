@@ -148,7 +148,7 @@ Alle drie lezen laag omdat de motorwikkeling ze verbindt. Welke waarde wijst de 
 """
 how = ["Pick the phase and device that fit your readings."]
 how_nl = ["Kies de fase en het apparaat die bij je metingen passen."]
-expect = { predicted = true }
+expect = { predicted_right = true }
 pause = true
 solve = [ { choose = 1 } ]
 [step.predict]

@@ -54,7 +54,7 @@ fn cabinet(project: &Project) -> Option<(novo_core::StructureId, bool)> {
     // This runs as the learner works: the smaller boxes are tried only for a cabinet small enough
     // to answer at once, else the plain "too empty" finding stays.
     let rules = novo_examples::gates::cabinet::Rules {
-        search_limit: 30,
+        search_limit: 40,
         ..Default::default()
     };
     let cell = novo_examples::gates::cabinet::cell_with(project, id, &rules);

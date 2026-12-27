@@ -45,11 +45,11 @@ text = "The list names every problem and where it is, errors first, so you can w
 text_nl = "De lijst noemt elk probleem en waar het zit, fouten eerst, zodat je ze op volgorde kunt afwerken."
 how = [
   "Click the pill in the top bar, or open **Check** and choose **Problems**.",
-  "The {ui:issues.list} opens in the page panel, with a count on each filter: errors, warnings and infos.",
+  "The {ui:issues.list} opens in the Navigator at the top left, over the drawing until you pin it, with a count on each filter: errors, warnings and infos.",
 ]
 how_nl = [
   "Klik op de knop in de bovenbalk, of open **Check** en kies **Problems**.",
-  "De {ui:issues.list} opent in het paginapaneel, met een aantal bij elk filter: fouten, waarschuwingen en infos.",
+  "De {ui:issues.list} opent in de Navigator linksboven, over de tekening tot je hem vastzet, met een aantal bij elk filter: fouten, waarschuwingen en infos.",
 ]
 point = { ui = "issue.pill" }
 expect = { any = [ { clicked = "issue.pill" }, { command = "check.problems" } ] }
