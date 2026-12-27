@@ -267,7 +267,8 @@ fn rail_pieces(project: &Project, enclosure: &Structure) -> Vec<RailPiece> {
     let names = novo_layout::marks::structure_names(project, enclosure.id);
     let mut out = Vec::new();
     for rail in rails {
-        if !(rail.length.is_finite() && rail.length > 0.0) {
+        // A stored length that is no rail's must never size the list of bars.
+        if !novo_layout::drill::rail_length_is_sane(rail.length) {
             continue;
         }
         let mark = &names[&rail.id.raw()];
