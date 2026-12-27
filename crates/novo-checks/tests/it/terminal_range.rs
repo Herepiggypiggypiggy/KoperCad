@@ -156,7 +156,9 @@ fn a_cable_too_large_for_its_block_is_an_error() {
 fn a_protective_device_above_the_block_rating_is_an_error() {
     let found = too_small(&board_with_block("3044076", 2.5, 32.0));
     assert!(
-        found.iter().any(|p| p.message.contains("rated 24 A on a 32 A circuit")),
+        found
+            .iter()
+            .any(|p| p.message.contains("rated 24 A on a 32 A circuit")),
         "{found:?}"
     );
 }

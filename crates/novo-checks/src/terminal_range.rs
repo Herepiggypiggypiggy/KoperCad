@@ -16,9 +16,7 @@
 
 use std::collections::BTreeMap;
 
-use novo_core::{
-    AnyId, Endpoint, PinRef, Project, SymbolId, SymbolRole, TerminalId, WireId,
-};
+use novo_core::{AnyId, Endpoint, PinRef, Project, SymbolId, SymbolRole, TerminalId, WireId};
 
 use crate::calc::tables::TableSet;
 use crate::single_line::single_line;
@@ -91,49 +89,49 @@ pub(crate) fn problems(cx: &Context<'_>, tables: &TableSet, out: &mut Vec<Proble
         let Some((need_lo, need_hi)) = annex_a_range(rated) else {
             continue;
         };
-                let at = PinRef::new(symbol, pin);
-                if let Some((block, _, amps)) = crate::conn_points::ladder_block_at(project, at)
-                    && rated > amps + 1e-6
-                    && let Some(place) = project.pin_designation(at)
-                {
-                    let mut p = Problem::new(
-                        ProblemKind::WireRange,
-                        vec![AnyId::from(symbol), AnyId::from(wire_id)],
-                        format!(
-                            "{place} is a {block} block rated {} A on a {} A circuit: use a larger block or land the cable on the device",
-                            fmt(amps),
-                            fmt(rated)
-                        ),
-                    );
-                    p.severity = Severity::Error;
-                    out.push(p);
-                }
-                let Some(point) = crate::conn_points::point_data(project, at) else {
-                    continue;
-                };
-                let Some((lo, hi)) = point.data.wire_mm2 else {
-                    continue;
-                };
-                let Some(place) = project.pin_designation(at) else {
-                    continue;
-                };
-                if lo > need_lo + 1e-6 || hi + 1e-6 < need_hi {
-                    let mut p = Problem::new(
-                        ProblemKind::WireRange,
-                        vec![AnyId::from(symbol), AnyId::from(wire_id)],
-                        format!(
-                            "{place} takes {}–{} mm² ({}); an external terminal on a {} A circuit takes {}–{} mm² in IEC 61439-1 Annex A (planning figures)",
-                            fmt(lo),
-                            fmt(hi),
-                            point.source_text(),
-                            fmt(rated),
-                            fmt(need_lo),
-                            fmt(need_hi)
-                        ),
-                    );
-                    p.severity = Severity::Warning;
-                    out.push(p);
-                }
+        let at = PinRef::new(symbol, pin);
+        if let Some((block, _, amps)) = crate::conn_points::ladder_block_at(project, at)
+            && rated > amps + 1e-6
+            && let Some(place) = project.pin_designation(at)
+        {
+            let mut p = Problem::new(
+                ProblemKind::WireRange,
+                vec![AnyId::from(symbol), AnyId::from(wire_id)],
+                format!(
+                    "{place} is a {block} block rated {} A on a {} A circuit: use a larger block or land the cable on the device",
+                    fmt(amps),
+                    fmt(rated)
+                ),
+            );
+            p.severity = Severity::Error;
+            out.push(p);
+        }
+        let Some(point) = crate::conn_points::point_data(project, at) else {
+            continue;
+        };
+        let Some((lo, hi)) = point.data.wire_mm2 else {
+            continue;
+        };
+        let Some(place) = project.pin_designation(at) else {
+            continue;
+        };
+        if lo > need_lo + 1e-6 || hi + 1e-6 < need_hi {
+            let mut p = Problem::new(
+                ProblemKind::WireRange,
+                vec![AnyId::from(symbol), AnyId::from(wire_id)],
+                format!(
+                    "{place} takes {}–{} mm² ({}); an external terminal on a {} A circuit takes {}–{} mm² in IEC 61439-1 Annex A (planning figures)",
+                    fmt(lo),
+                    fmt(hi),
+                    point.source_text(),
+                    fmt(rated),
+                    fmt(need_lo),
+                    fmt(need_hi)
+                ),
+            );
+            p.severity = Severity::Warning;
+            out.push(p);
+        }
     }
 }
 

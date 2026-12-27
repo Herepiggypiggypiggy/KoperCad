@@ -61,8 +61,7 @@ pub struct TerminalSize {
     /// Order number of the grey feed-through block.
     pub feed_through: &'static str,
     /// Order number of the blue block for a neutral, where this ladder has
-    /// one; without it the neutral takes the grey block. UT 2,5 BU 3044089
-    /// joins once the catalogue stops listing that number as a PE block.
+    /// one; without it the neutral takes the grey block.
     pub blue: Option<&'static str>,
     /// Order number of the green-yellow PE block; none for the high-current
     /// blocks, whose PE conductor lands on a PE stud ([`PE_STUD`]).
@@ -102,25 +101,75 @@ macro_rules! size {
 /// The ladder, smallest first.
 pub const TERMINAL_SIZES: &[TerminalSize] = &[
     size!(
-        "UT 2,5", 2.5, 0.14, 4.0, 24.0, 5.2, "3044076", None, Some("3044092")
+        "UT 2,5",
+        2.5,
+        0.14,
+        4.0,
+        24.0,
+        5.2,
+        "3044076",
+        Some("3044089"),
+        Some("3044092")
     ),
     size!(
-        "UT 4", 4.0, 0.14, 6.0, 32.0, 6.2, "3044102", None, Some("3044128")
+        "UT 4",
+        4.0,
+        0.14,
+        6.0,
+        32.0,
+        6.2,
+        "3044102",
+        None,
+        Some("3044128")
     ),
     size!(
-        "UT 6", 6.0, 0.2, 10.0, 41.0, 8.2, "3044131", None, Some("3044157")
+        "UT 6",
+        6.0,
+        0.2,
+        10.0,
+        41.0,
+        8.2,
+        "3044131",
+        None,
+        Some("3044157")
     ),
     size!(
-        "UT 10", 10.0, 0.5, 16.0, 57.0, 10.2, "3044160", None, Some("3044173")
+        "UT 10",
+        10.0,
+        0.5,
+        16.0,
+        57.0,
+        10.2,
+        "3044160",
+        None,
+        Some("3044173")
     ),
     size!(
-        "UT 16", 16.0, 1.5, 25.0, 76.0, 12.2, "3044199", None, Some("3044212")
+        "UT 16",
+        16.0,
+        1.5,
+        25.0,
+        76.0,
+        12.2,
+        "3044199",
+        None,
+        Some("3044212")
     ),
     size!(
-        "UT 35", 35.0, 1.5, 35.0, 125.0, 16.0, "3044225", None, Some("3044241")
+        "UT 35",
+        35.0,
+        1.5,
+        35.0,
+        125.0,
+        16.0,
+        "3044225",
+        None,
+        Some("3044241")
     ),
     // High-current blocks, from the maker's data sheets (see the catalogue).
-    size!("UKH 95", 95.0, 25.0, 95.0, 232.0, 25.0, "3010013", None, None),
+    size!(
+        "UKH 95", 95.0, 25.0, 95.0, 232.0, 25.0, "3010013", None, None
+    ),
     size!(
         "UKH 150", 150.0, 35.0, 150.0, 309.0, 31.0, "3010110", None, None
     ),
@@ -229,7 +278,7 @@ mod tests {
             small.order_number(TerminalKind::ProtectiveEarth),
             Some("3044092")
         );
-        assert_eq!(small.order_number(TerminalKind::Neutral), Some("3044076"));
+        assert_eq!(small.order_number(TerminalKind::Neutral), Some("3044089"));
         let large = pick_terminal(10.0, None).unwrap();
         assert_eq!(large.order_number(TerminalKind::Neutral), Some("3044160"));
         assert_eq!(

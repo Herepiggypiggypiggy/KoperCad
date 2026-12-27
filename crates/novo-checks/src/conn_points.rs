@@ -155,8 +155,7 @@ pub(crate) fn run(cx: &Context<'_>, out: &mut Vec<Problem>) {
                 .map_or_else(|| "A wire".to_owned(), |n| format!("Wire {n}"));
             // A terminal block of the shared ladder is judged even where its
             // part carries no connection data of its own.
-            let stated =
-                point_data(project, at_pin).is_some_and(|p| p.data.wire_mm2.is_some());
+            let stated = point_data(project, at_pin).is_some_and(|p| p.data.wire_mm2.is_some());
             if !stated
                 && let Some(mm2) = section
                 && let Some((block, max, _)) = ladder_block_at(project, at_pin)

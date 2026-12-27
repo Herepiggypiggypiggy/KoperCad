@@ -1040,8 +1040,8 @@ pub fn style_strip(
     tx.set_property(strip, "max_ambient_c", Some(Value::Float(110.0)))?;
     for (kind, order) in [
         (novo_core::TerminalKind::Feedthrough, "3044076"),
-        (novo_core::TerminalKind::Neutral, "3044076"),
-        (novo_core::TerminalKind::ProtectiveEarth, "3044089"),
+        (novo_core::TerminalKind::Neutral, "3044089"),
+        (novo_core::TerminalKind::ProtectiveEarth, "3044092"),
     ] {
         let order = size.and_then(|s| s.order_number(kind)).unwrap_or(order);
         let part = parts.catalog_part(tx, "Phoenix Contact", order)?;

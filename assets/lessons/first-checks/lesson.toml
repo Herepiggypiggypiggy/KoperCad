@@ -42,8 +42,8 @@ The list names each problem in words, so you do not have to guess what the count
 text_nl = """
 De lijst noemt elk probleem in woorden, dus je hoeft niet te raden wat de teller bedoelt.
 """
-how = ["Click the count at the top right, {ui:issue.pill}."]
-how_nl = ["Klik op de teller rechtsboven, {ui:issue.pill}."]
+how = ["Click the count at the top right, the one that reads 1 warning."]
+how_nl = ["Klik op de teller rechtsboven, waar 1 warning staat."]
 point = { ui = "issue.pill" }
 expect = { any = [ { clicked = "issue.pill" }, { command = "check.problems" } ] }
 solve = [ { command = "check.problems" } ]
