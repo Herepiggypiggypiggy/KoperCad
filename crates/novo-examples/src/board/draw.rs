@@ -497,6 +497,7 @@ Illustration only, not a verified design.",
             .map(|(tag, blocks)| StripSpec {
                 tag: tag.clone(),
                 blocks: *blocks,
+                conductor_mm2: None,
             })
             .collect(),
         safety_functions: Vec::new(),

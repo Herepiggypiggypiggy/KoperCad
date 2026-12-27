@@ -79,8 +79,21 @@ mm2 = 10.0
 [[wire]]
 page = "1"
 from = "c1_s47:6"
+to = "c1_jt3"
+mm2 = 6.0
+
+[[wire]]
+page = "1"
+from = "c1_jt3"
 to = "c1_s52:5"
 mm2 = 6.0
+
+[[wire]]
+page = "1"
+from = "c1_jt3"
+to = "c1_pmr:L3"
+mm2 = 1.5
+via = [[136.0, 92.0], [136.0, 40.0], [176.0, 40.0]]
 
 [[wire]]
 page = "1"
@@ -103,16 +116,43 @@ mm2 = 6.0
 [[wire]]
 page = "1"
 from = "c1_jq1"
+to = "c1_jt1"
+mm2 = 1.5
+via = [[112.0, 88.0]]
+
+[[wire]]
+page = "1"
+from = "c1_jt1"
 to = "c1_s65:1"
 mm2 = 1.5
-via = [[112.0, 88.0], [112.0, 48.0], [120.0, 48.0]]
+via = [[120.0, 48.0]]
+
+[[wire]]
+page = "1"
+from = "c1_jt1"
+to = "c1_pmr:L1"
+mm2 = 1.5
+via = [[112.0, 36.0], [160.0, 36.0]]
 
 [[wire]]
 page = "1"
 from = "c1_jq2"
+to = "c1_jt2"
+mm2 = 1.5
+via = [[104.0, 98.0], [104.0, 44.0]]
+
+[[wire]]
+page = "1"
+from = "c1_jt2"
 to = "c1_s65:3"
 mm2 = 1.5
-via = [[104.0, 98.0], [104.0, 44.0], [128.0, 44.0]]
+
+[[wire]]
+page = "1"
+from = "c1_jt2"
+to = "c1_pmr:L2"
+mm2 = 1.5
+via = [[168.0, 44.0]]
 
 [[wire]]
 page = "1"
@@ -1442,24 +1482,6 @@ mm2 = 0.75
 
 [[wire]]
 page = "1"
-from = "c1_pm1:1"
-to = "c1_pmr:L1"
-mm2 = 1.5
-
-[[wire]]
-page = "1"
-from = "c1_pm2:1"
-to = "c1_pmr:L2"
-mm2 = 1.5
-
-[[wire]]
-page = "1"
-from = "c1_pm3:1"
-to = "c1_pmr:L3"
-mm2 = 1.5
-
-[[wire]]
-page = "1"
 from = "c1_pmr:15"
 to = "c1_pm4:1"
 mm2 = 1.5
@@ -1767,8 +1789,21 @@ mm2 = 10.0
 [[wire]]
 page = "8"
 from = "c2_s47:6"
+to = "c2_jt3"
+mm2 = 6.0
+
+[[wire]]
+page = "8"
+from = "c2_jt3"
 to = "c2_s52:5"
 mm2 = 6.0
+
+[[wire]]
+page = "8"
+from = "c2_jt3"
+to = "c2_pmr:L3"
+mm2 = 1.5
+via = [[136.0, 92.0], [136.0, 40.0], [176.0, 40.0]]
 
 [[wire]]
 page = "8"
@@ -1791,16 +1826,43 @@ mm2 = 6.0
 [[wire]]
 page = "8"
 from = "c2_jq1"
+to = "c2_jt1"
+mm2 = 1.5
+via = [[112.0, 88.0]]
+
+[[wire]]
+page = "8"
+from = "c2_jt1"
 to = "c2_s65:1"
 mm2 = 1.5
-via = [[112.0, 88.0], [112.0, 48.0], [120.0, 48.0]]
+via = [[120.0, 48.0]]
+
+[[wire]]
+page = "8"
+from = "c2_jt1"
+to = "c2_pmr:L1"
+mm2 = 1.5
+via = [[112.0, 36.0], [160.0, 36.0]]
 
 [[wire]]
 page = "8"
 from = "c2_jq2"
+to = "c2_jt2"
+mm2 = 1.5
+via = [[104.0, 98.0], [104.0, 44.0]]
+
+[[wire]]
+page = "8"
+from = "c2_jt2"
 to = "c2_s65:3"
 mm2 = 1.5
-via = [[104.0, 98.0], [104.0, 44.0], [128.0, 44.0]]
+
+[[wire]]
+page = "8"
+from = "c2_jt2"
+to = "c2_pmr:L2"
+mm2 = 1.5
+via = [[168.0, 44.0]]
 
 [[wire]]
 page = "8"
@@ -3127,24 +3189,6 @@ page = "13"
 from = "c2_s561:2"
 to = "c2_s564:1"
 mm2 = 0.75
-
-[[wire]]
-page = "8"
-from = "c2_pm1:1"
-to = "c2_pmr:L1"
-mm2 = 1.5
-
-[[wire]]
-page = "8"
-from = "c2_pm2:1"
-to = "c2_pmr:L2"
-mm2 = 1.5
-
-[[wire]]
-page = "8"
-from = "c2_pm3:1"
-to = "c2_pmr:L3"
-mm2 = 1.5
 
 [[wire]]
 page = "8"

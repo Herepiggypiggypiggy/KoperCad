@@ -51,6 +51,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `cabinet.plate_width`: {ui:cabinet.plate_width} shows **Plate width**
 - `cabinet.problems`: {ui:cabinet.problems} shows **Problems**
 - `cabinet.rails`: {ui:cabinet.rails} shows **Rails**
+- `cabinet.rails.row`: {ui:cabinet.rails.row} shows **Rail or duct row**
 - `cabinet.routes`: {ui:cabinet.routes} shows **Route all**
 - `cabinet.routes_panel`: {ui:cabinet.routes_panel} shows **Routes panel**
 - `cabinet.rules`: {ui:cabinet.rules} shows **Rules**
@@ -416,6 +417,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `macro_parameters_saved`
 - `macro_placed`
 - `macro_saved`
+- `note_added`
 - `option_tied`
 - `outline_rename_started`
 - `outline_renamed`

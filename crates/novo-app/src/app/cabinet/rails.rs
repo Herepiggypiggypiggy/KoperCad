@@ -762,7 +762,7 @@ pub(in crate::app) fn show_window(
                                 ui.weak(h);
                             }
                             ui.end_row();
-                            for r in rails {
+                            for (n, r) in rails.into_iter().enumerate() {
                                 let id = r.id.raw();
                                 let duct = r.kind == RailKind::Duct;
                                 let busbar = r.kind == RailKind::Busbar;
@@ -771,10 +771,18 @@ pub(in crate::app) fn show_window(
                                     piece_name(project, structure, id),
                                     if r.vertical { " |" } else { "" }
                                 );
-                                if ui
-                                    .selectable_label(state.selected == Some(id), label)
-                                    .clicked()
-                                {
+                                let row = ui.selectable_label(state.selected == Some(id), label);
+                                // A lesson rings the first row; a click on any row counts.
+                                if n == 0 || row.clicked() {
+                                    crate::app::cabinet::bar::note_rect_in(
+                                        ui,
+                                        "cabinet.rails.row",
+                                        "Rail or duct row",
+                                        row.rect,
+                                        row.clicked(),
+                                    );
+                                }
+                                if row.clicked() {
                                     state.selected = (state.selected != Some(id)).then_some(id);
                                 }
                                 let mut edit = RailEdit {
