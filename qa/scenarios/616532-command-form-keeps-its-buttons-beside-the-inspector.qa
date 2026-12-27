@@ -1,0 +1,23 @@
+@title A form opened by a command with an item selected keeps its buttons in reach beside the Inspector (PW-C-059)
+@area Layout
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# PW-C-059: Add PLC card, Export PDF options and Place macro got 140 to 220 px under the Inspector with an
+# item selected, so their buttons sat below the fold. A form the person just opened asks for 360 px.
+open_starter_example
+wait 20
+click_device -K1
+wait 8
+key ctrl+k
+wait 4
+text "Place macro"
+wait 6
+key Enter
+wait 15
+shot place-macro-selected
+expect "Place"
+expect_scene "window:Place macro "
+expect_scene_not "window:Place macro 1"
+# The old cap was 200 px: the form now asks for its content.
+expect_scene_not "window:Place macro 200"
+check_layout
