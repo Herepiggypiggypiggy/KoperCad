@@ -940,7 +940,11 @@ impl NovoApp {
                             let font = egui::TextStyle::Body.resolve(ui.style());
                             let width = ui
                                 .painter()
-                                .layout_no_wrap(format!("{name}{tail}"), font, egui::Color32::WHITE)
+                                .layout_no_wrap(
+                                    format!("{name}{tail}"),
+                                    font,
+                                    ui.visuals().text_color(),
+                                )
                                 .size()
                                 .x;
                             let wrap = if width > ui.max_rect().width() {
@@ -1337,9 +1341,6 @@ impl NovoApp {
     // The Learn window
 }
 
-/// Whether a click the check waits for is on a control that is greyed out now:
-/// it cannot be clicked, so the card says why the step does not move.
-/// Back, Show me how and Next, with Skip below them while the step has not ticked.
 /// Each span with the punctuation that follows it, which is taken off the next text. A full
 /// stop drawn as its own piece could start a line of its own (walk FW-3, FW-9).
 fn glue_punctuation(spans: &[Span]) -> Vec<(Span, String)> {
@@ -1404,6 +1405,9 @@ mod glue_tests {
     }
 }
 
+/// Whether a click the check waits for is on a control that is greyed out now:
+/// it cannot be clicked, so the card says why the step does not move.
+/// Back, Show me how and Next, with Skip below them while the step has not ticked.
 fn nav_row(ui: &mut egui::Ui, card: &Card, action: &mut Option<CardAction>) {
     ui.horizontal(|ui| {
         if ui
