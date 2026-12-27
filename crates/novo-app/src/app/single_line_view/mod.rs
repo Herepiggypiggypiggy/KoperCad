@@ -52,6 +52,13 @@ fn content_box(layout: &PageLayout) -> Option<(f64, f64, f64, f64)> {
     b
 }
 
+impl SingleLineView {
+    /// Another project: its sheets are not these, whatever its revision number.
+    pub(super) fn forget(&mut self) {
+        self.cache = None;
+    }
+}
+
 impl NovoApp {
     /// The sheets of the diagram of the project as it is now.
     pub(super) fn single_line_sheets(&mut self) -> Vec<PageLayout> {

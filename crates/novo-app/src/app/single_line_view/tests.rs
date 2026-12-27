@@ -237,3 +237,47 @@ fn write_diversity_fixtures() {
         1.5,
     );
 }
+
+/// B7-294: two projects can have the same revision number, and the sheets of the one before
+/// were shown for the one opened after it.
+#[test]
+fn a_replaced_project_does_not_show_the_sheets_of_the_one_before() {
+    let (_dir, mut d) = open();
+    let rate = |d: &mut Drive, amps: f64| {
+        let m1 = d
+            .app
+            .document()
+            .unwrap()
+            .project()
+            .devices()
+            .find(|dev| dev.tag.to_string() == "=A1+FLD-M1")
+            .unwrap()
+            .id;
+        d.app
+            .backend
+            .document_mut()
+            .unwrap()
+            .transact("Nameplate", |tx| {
+                tx.set_property(m1, "rated_current_a", Some(amps.into()))
+            })
+            .unwrap();
+        d.frame();
+    };
+    rate(&mut d, 9.0);
+    let first = d.app.single_line_sheets();
+    let revision = d.app.document().unwrap().project().revision();
+
+    d.app.backend.new_project("Another").unwrap();
+    d.app.document_replaced();
+    d.frame();
+    distribution_board(d.app.backend.document_mut().unwrap()).unwrap();
+    d.frame();
+    // Edit the second project until its revision number is the first one's.
+    let mut amps = 12.0;
+    while d.app.document().unwrap().project().revision() < revision {
+        rate(&mut d, amps);
+        amps += 1.0;
+    }
+    assert_eq!(d.app.document().unwrap().project().revision(), revision);
+    assert_ne!(d.app.single_line_sheets(), first);
+}

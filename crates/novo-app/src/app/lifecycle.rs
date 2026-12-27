@@ -501,6 +501,8 @@ impl NovoApp {
         self.canvas.document_replaced();
         self.split_document_replaced();
         self.wb.reports = Default::default();
+        // The drawn single-line sheets are keyed by revision too (B7-294).
+        self.single_line_view.forget();
         // Row counts are keyed by revision, which two projects can share.
         self.reports_view.forget_counts();
         // The EMC layer and its chips belong to the project they were switched on for: a
