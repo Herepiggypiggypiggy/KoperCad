@@ -2082,38 +2082,46 @@ mm2 = 0.75
 page = "9"
 from = "stop1:V24"
 to = "stoka:13"
+mm2 = 0.75
 
 [[wire]]
 page = "9"
 from = "stop1:V24"
 to = "stokb:13"
+mm2 = 0.75
 
 [[wire]]
 page = "9"
 from = "stoka:14"
 to = "stop1:STO_A"
+mm2 = 0.75
 
 [[wire]]
 page = "9"
 from = "stop1:STO_A"
 to = "stop2:STO_A"
+mm2 = 0.75
 
 [[wire]]
 page = "9"
 from = "stop2:STO_A"
 to = "stop3:STO_A"
+mm2 = 0.75
 
 [[wire]]
 page = "9"
 from = "stokb:14"
 to = "stop1:STO_B"
+mm2 = 0.75
 
 [[wire]]
 page = "9"
 from = "stop1:STO_B"
 to = "stop2:STO_B"
+mm2 = 0.75
 
 [[wire]]
 page = "9"
 from = "stop2:STO_B"
 to = "stop3:STO_B"
+mm2 = 0.75
