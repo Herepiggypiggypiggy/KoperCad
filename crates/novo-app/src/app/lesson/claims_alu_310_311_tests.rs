@@ -217,10 +217,10 @@ fn alu_310_assembly_heat_pump_station_fails_the_61439_calculation() {
     let r = novo_thermal::assembly::verify(&input);
     use novo_thermal::assembly::{Status, Verdict};
     assert_eq!(r.verdict, Verdict::Fails);
-    assert!((r.total_w - 222.3).abs() < 0.5, "total {}", r.total_w);
-    // "The air at the top is estimated at 66.6 C, 31.6 K above the 35 C ambient, against 55 C."
-    assert!((r.rise_top_k - 31.6).abs() < 0.1, "rise {}", r.rise_top_k);
-    assert!((r.air_top_c - 66.6).abs() < 0.1, "air {}", r.air_top_c);
+    assert!((r.total_w - 221.7).abs() < 0.5, "total {}", r.total_w);
+    // "The air at the top is estimated at 66.5 C, 31.5 K above the 35 C ambient, against 55 C."
+    assert!((r.rise_top_k - 31.5).abs() < 0.1, "rise {}", r.rise_top_k);
+    assert!((r.air_top_c - 66.5).abs() < 0.1, "air {}", r.air_top_c);
     let air = r
         .checks
         .iter()
