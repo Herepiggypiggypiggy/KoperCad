@@ -77,6 +77,23 @@ impl NovoApp {
         }))
     }
 
+    /// How far the open lesson is, so a QA walk can fail when it stops short of the Done card.
+    fn lesson_json(&self) -> Option<Value> {
+        let run = self.learn.run.as_ref()?;
+        let id = &run.lesson().id;
+        let total = run.lesson().steps.len();
+        let done = run.phase() == novo_learn::Phase::Finished;
+        let summary = if done {
+            format!(
+                "lesson {id} finished: {total} steps, {} skipped",
+                run.skipped().len()
+            )
+        } else {
+            format!("lesson {id} stopped at step {} of {total}", run.index() + 1)
+        };
+        Some(json!({"finished": done, "summary": summary}))
+    }
+
     pub(crate) fn scene_json(&self, ctx: &eframe::egui::Context) -> Value {
         let Some(doc) = self.document() else {
             let mut d = json!({"project": null, "workspace": format!("{:?}", self.workspace)});
@@ -673,6 +690,9 @@ impl NovoApp {
         }
         if let Some(v) = self.learn_space_json() {
             dump["learn_space"] = v;
+        }
+        if let Some(v) = self.lesson_json() {
+            dump["lesson"] = v;
         }
         if !anchors.is_empty() {
             dump["learn_anchors"] = serde_json::Value::Object(anchors);
