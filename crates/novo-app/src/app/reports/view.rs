@@ -1425,6 +1425,71 @@ mod tests {
         assert_ne!(second, first, "the two projects have the same counts");
     }
 
+    /// PC2-347: the table and the counts above it were kept by revision alone,
+    /// so another file at the same revision showed the previous one's wires.
+    #[test]
+    fn opening_another_file_at_the_same_revision_does_not_keep_the_old_table() {
+        use novo_tests::{BigSpec, big_project};
+        let dir = tempfile::tempdir().unwrap();
+        let make = |name: &str, feeders: usize| {
+            let mut doc = novo_core::Document::default();
+            big_project(&mut doc, BigSpec::new(feeders)).unwrap();
+            let path = dir.path().join(name);
+            novo_storage::ProjectFile::create(&path, doc.project()).unwrap();
+            path
+        };
+        let (a, b) = (make("a.kopercad", 3), make("b.kopercad", 9));
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let shown = |d: &mut Drive| {
+            let output = d.app.report_output("cutlist").expect("a cut list");
+            let set = d.app.wire_set().expect("a wire set");
+            (format!("{output:?}"), format!("{set:?}"))
+        };
+        d.app.open_path(&a);
+        d.frame();
+        let first = shown(&mut d);
+        d.app.open_path(&b);
+        d.frame();
+        let second = shown(&mut d);
+        assert_ne!(second.0, first.0, "the first file's table is shown");
+        assert_ne!(second.1, first.1, "the first file's wire counts are shown");
+    }
+
+    /// PC2-347, the live view's half: the solved circuit is kept by revision
+    /// too, so it must not be read for another file.
+    #[test]
+    fn opening_another_file_does_not_keep_the_old_solved_circuit() {
+        use novo_tests::{BigSpec, big_project};
+        let dir = tempfile::tempdir().unwrap();
+        let make = |name: &str, feeders: usize| {
+            let mut doc = novo_core::Document::default();
+            big_project(&mut doc, BigSpec::new(feeders)).unwrap();
+            let path = dir.path().join(name);
+            novo_storage::ProjectFile::create(&path, doc.project()).unwrap();
+            path
+        };
+        let (a, b) = (make("a.kopercad", 3), make("b.kopercad", 9));
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let solved = |d: &mut Drive| {
+            let project = d.doc().project().clone();
+            let netlist = project.netlist();
+            let poles = Default::default();
+            let kept = d.app.wb.sim.analysis(&project, &netlist, &poles).nets.len();
+            let fresh = novo_sim::network::analyse(&project, &netlist, &poles)
+                .nets
+                .len();
+            (kept, fresh)
+        };
+        d.app.open_path(&a);
+        d.frame();
+        let first = solved(&mut d);
+        d.app.open_path(&b);
+        d.frame();
+        let second = solved(&mut d);
+        assert_ne!(second.1, first.1, "the two files solve the same");
+        assert_eq!(second.0, second.1, "the first file's circuit is read");
+    }
+
     #[test]
     fn numbers_sort_by_value_and_empty_last() {
         assert_eq!(compare_cells(&Cell::Int(2), &Cell::Int(10)), Ordering::Less);
