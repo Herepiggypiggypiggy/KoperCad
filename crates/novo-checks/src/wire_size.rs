@@ -45,8 +45,8 @@ use crate::calc::cable::{Circuit, Loaded, Method};
 use crate::calc::drop::{Run, Supply};
 use crate::calc::tables::TableSet;
 use crate::calc_checks::{
-    AMBIENT_C, GROUPED_CIRCUITS, installation_method_text, number, stated_setting_a,
-    wire_insulation, wire_number,
+    AMBIENT_C, GROUPED_CIRCUITS, installation_method_text, number, overload_behind,
+    stated_setting_a, wire_insulation, wire_number,
 };
 use crate::single_line::{Origin, SingleLine, single_line_with};
 use crate::standards::keys;
@@ -422,6 +422,7 @@ pub fn size_from(
             pairs.entry(key).or_default().push(w.id);
         }
     }
+    let behind = overload_behind(project);
     let mut out = WireSizes::default();
     let devices: BTreeMap<&str, novo_core::DeviceId> = diagram
         .nodes
@@ -454,7 +455,6 @@ pub fn size_from(
             .protected_by
             .clone()
             .map(|(tag, n)| (tag, set.map_or(n, |s| s.min(n))));
-        let design = protector.as_ref().map_or(load, |(_, n)| load.max(*n));
         // The diagram follows one conductor of a run; the other phases lie
         // between the same two symbols and carry the same current.
         // Each member keeps the drawn wire it stands beside: the other phases
@@ -488,6 +488,18 @@ pub fn size_from(
             let Some(wire) = project.wire(wire_id) else {
                 continue;
             };
+            // A lead of a star-delta motor carries its share of the current.
+            // An overload relay on the way to every load gives the overload
+            // protection (IEC 60364-4-43 §433.1, §433.2.2), so the breaker or
+            // fuse above it does not have to be covered by the cable.
+            let (relay, share) = behind.get(&wire_id).copied().unwrap_or((None, 1.0));
+            let load = load * share;
+            let above = protector.as_ref().map(|(_, n)| n * share);
+            let guard = match (above, relay) {
+                (Some(a), Some(r)) => Some(a.min(r)),
+                (a, r) => a.or(r),
+            };
+            let design = guard.map_or(load, |n| load.max(n));
             let mut assumed: Vec<&'static str> = Vec::new();
             let (method, from_wire) = match installation_method_text(project, wire)
                 .as_deref()
@@ -605,9 +617,15 @@ pub fn size_from(
                             crate::single_line::fmt(design),
                             crate::single_line::fmt(load),
                             match &protector {
-                                Some((tag, n)) if *n > load => format!(
+                                _ if relay.is_some_and(|r| guard == Some(r) && r > load) => {
+                                    format!(
+                                        ", {} A set on the overload relay",
+                                        crate::single_line::fmt(design)
+                                    )
+                                }
+                                Some((tag, n)) if *n * share > load => format!(
                                     ", {} A {} {tag}",
-                                    crate::single_line::fmt(*n),
+                                    crate::single_line::fmt(*n * share),
                                     if set.is_some() {
                                         "set on"
                                     } else {

@@ -931,6 +931,29 @@ fn carries_load(project: &Project, netlist: &Netlist, wire: &novo_core::Wire) ->
     })
 }
 
+/// What lies behind each wire that a fuse or breaker feeds: the setting of
+/// the overload relays that protect it, and the part of the motor's line
+/// current it carries (1/√3 on the leads of a star-delta motor).
+pub(crate) fn overload_behind(project: &Project) -> BTreeMap<WireId, (Option<f64>, f64)> {
+    let cx = Context::new(project);
+    let netlist = project.netlist();
+    let mut out: BTreeMap<WireId, (Option<f64>, f64)> = BTreeMap::new();
+    let mut done: BTreeSet<DeviceId> = BTreeSet::new();
+    for symbol in project.symbols().filter(|s| protects_against_overload(s)) {
+        let SymbolRole::Device { device, .. } = symbol.role else {
+            continue;
+        };
+        if !done.insert(device) {
+            continue;
+        }
+        for c in device_conductors(&cx, &netlist, device) {
+            let entry = out.entry(c.wire).or_insert((None, c.share));
+            entry.0 = entry.0.or(c.relay_setting_a);
+        }
+    }
+    out
+}
+
 fn device_conductors(
     cx: &Context<'_>,
     netlist: &Netlist,
