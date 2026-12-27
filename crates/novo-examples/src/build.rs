@@ -663,7 +663,13 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         }
     }
     for s in &ex.strips {
-        style_strip(kit.tx, &mut parts, strips[s.tag.as_str()], s.blocks)?;
+        style_strip(
+            kit.tx,
+            &mut parts,
+            strips[s.tag.as_str()],
+            s.blocks,
+            s.conductor_mm2,
+        )?;
     }
     for block in &spec.drawing.blocks {
         if let Block::Supply { strip, mm2, .. } = block
