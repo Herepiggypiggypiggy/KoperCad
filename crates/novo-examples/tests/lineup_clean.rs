@@ -89,3 +89,59 @@ fn an_incomer_under_the_supply_rating_is_said_at_create() {
         built_big.notes
     );
 }
+
+/// The order number of the block of each terminal named `name` on the strips of a lineup built
+/// from `rows`: the terminal's own part, else its strip's part for the kind.
+fn blocks_of(rows: &[FeederRow], name: &str) -> Vec<Option<String>> {
+    let built = lineup_from_rows(rows, &supply()).unwrap();
+    let spec = built.lineup.build_spec().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let project = doc.project();
+    let mut out = Vec::new();
+    for strip in project.devices().filter(|d| d.tag.letter_code() == "X") {
+        for t in project.terminals_of_strip(strip.id) {
+            if t.name != name {
+                continue;
+            }
+            let part = t.part.or_else(|| {
+                let key = novo_terminals::strip_part_key(t.kind);
+                match strip.properties.get(&key) {
+                    Some(novo_core::Value::Int(i)) => Some(novo_core::PartId(*i as _)),
+                    _ => None,
+                }
+            });
+            out.push(
+                part.and_then(|p| project.part(p))
+                    .map(|p| p.order_number.clone()),
+            );
+        }
+    }
+    out
+}
+
+/// Every terminal of a generated lineup holds its cable and its current: a 15 kW feeder (32 A
+/// breaker, 10 mm2 or more) is not on the UT 2,5 the small feeders use, and a 400 A incomer with
+/// a 120 mm2 cable has no block at all (no block of the catalogue holds it).
+#[test]
+fn lineup_terminals_fit_their_cable_and_current() {
+    // 2.2 kW stays on the standard block.
+    let small = blocks_of(&[row("Fan", 1, 2.2, "dol", false, "")], "1U");
+    assert!(
+        small.iter().all(|o| o.as_deref() == Some("3044076")),
+        "{small:?}"
+    );
+    // 15 kW takes a larger one.
+    let big = blocks_of(&[row("Mixer", 1, 15.0, "dol", false, "")], "1U");
+    assert!(
+        big.iter()
+            .all(|o| o.is_some() && o.as_deref() != Some("3044076")),
+        "{big:?}"
+    );
+    // 30 motors need the 400 A incomer: no block holds its 120 mm2 cable.
+    let rows: Vec<FeederRow> = (0..30)
+        .map(|i| row(&format!("M{i}"), 1, 11.0, "dol", false, ""))
+        .collect();
+    let supply = blocks_of(&rows, "L1");
+    assert!(supply.iter().any(|o| o.is_none()), "{supply:?}");
+}

@@ -1029,8 +1029,12 @@ pub fn style_strip(
     parts: &mut Parts,
     strip: DeviceId,
     blocks: usize,
+    with_blocks: bool,
 ) -> ModelResult<()> {
     size_strip(tx, strip, blocks, 5.2)?;
+    if !with_blocks {
+        return Ok(());
+    }
     // Phoenix Contact UT 2,5 (3044076): operating range up to +110 C (maker data, as listed by
     // RS Components and the maker's certificate); the strip is judged against it in the heat gate.
     tx.set_property(strip, "max_ambient_c", Some(Value::Float(110.0)))?;

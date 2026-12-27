@@ -142,7 +142,11 @@ pub fn export(project: &Project, id: &str) -> Exported {
     }
     let strips: Vec<StripSpec> = strip_blocks
         .into_iter()
-        .map(|(tag, blocks)| StripSpec { tag, blocks })
+        .map(|(tag, blocks)| StripSpec {
+            tag,
+            blocks,
+            direct: false,
+        })
         .collect();
 
     // PLC cards: a Plc device whose part carries the channel layout.
@@ -263,6 +267,7 @@ pub fn export(project: &Project, id: &str) -> Exported {
                             .unwrap_or("terminal")
                             .to_owned(),
                         at: [o.x, o.y],
+                        part: None,
                     });
                 }
                 SymbolRole::Interruption { name } => {

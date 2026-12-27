@@ -48,7 +48,8 @@ pub fn supply_page(
     plant: &str,
     x0: novo_core::DeviceId,
     mm2: f64,
-) -> ModelResult<()> {
+    protection_a: Option<f64>,
+) -> ModelResult<Vec<(String, String)>> {
     let mut supply_wires = Vec::new();
     let mut tb = Vec::new();
     for (i, (name, key)) in [
@@ -127,7 +128,23 @@ pub fn supply_page(
         12.0,
         "Incoming supply cable",
     )?;
-    Ok(())
+    // With the switch rating known, the terminals are the block that holds the cable and the
+    // current; a cable no block holds lands on the switch (the strip is marked `direct`).
+    let mut blocks = Vec::new();
+    if let Some(size) = protection_a.and_then(|a| novo_parts::pick_terminal(mm2, Some(a))) {
+        for (name, kind) in [
+            ("L1", novo_core::TerminalKind::Feedthrough),
+            ("L2", novo_core::TerminalKind::Feedthrough),
+            ("L3", novo_core::TerminalKind::Feedthrough),
+            ("N", novo_core::TerminalKind::Neutral),
+            ("PE", novo_core::TerminalKind::ProtectiveEarth),
+        ] {
+            if let Some(order) = size.order_number(kind) {
+                blocks.push((name.to_owned(), order.to_owned()));
+            }
+        }
+    }
+    Ok(blocks)
 }
 
 /// What a direct-on-line feeder needs to know.

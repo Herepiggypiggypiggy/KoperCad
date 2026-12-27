@@ -90,6 +90,7 @@ impl Sheet {
             name: name.into(),
             symbol: if pe { "terminal_pe" } else { "terminal" }.into(),
             at: [q(at.0), q(at.1)],
+            part: None,
         });
         id
     }
@@ -497,6 +498,7 @@ Illustration only, not a verified design.",
             .map(|(tag, blocks)| StripSpec {
                 tag: tag.clone(),
                 blocks: *blocks,
+                direct: false,
             })
             .collect(),
         safety_functions: Vec::new(),

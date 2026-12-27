@@ -3,6 +3,7 @@ kind = "supply"
 page = "1"
 strip = "=PHM+CAB1-X0"
 mm2 = 35.0
+protection_a = 125.0
 
 [[element]]
 kind = "feed"
@@ -1820,6 +1821,7 @@ page = "8"
 id = "t239"
 strip = "=PHM+CAB3-X1"
 name = "18U"
+part = "3044131"
 at = [40.0, 168.0]
 
 [[element]]
@@ -1828,6 +1830,7 @@ page = "8"
 id = "t240"
 strip = "=PHM+CAB3-X1"
 name = "18V"
+part = "3044131"
 at = [48.0, 168.0]
 
 [[element]]
@@ -1836,6 +1839,7 @@ page = "8"
 id = "t241"
 strip = "=PHM+CAB3-X1"
 name = "18W"
+part = "3044131"
 at = [56.0, 168.0]
 
 [[element]]
@@ -1845,6 +1849,7 @@ id = "t242"
 symbol = "terminal_pe"
 strip = "=PHM+CAB3-X1"
 name = "18PE"
+part = "3044157"
 at = [64.0, 168.0]
 
 [[element]]
@@ -1854,6 +1859,7 @@ id = "t243"
 symbol = "terminal_pe"
 strip = "=PHM+CAB3-X1"
 name = "18SH"
+part = "3044157"
 at = [72.0, 168.0]
 
 [[element]]
@@ -1931,6 +1937,7 @@ page = "8"
 id = "t253"
 strip = "=PHM+CAB3-X1"
 name = "19U"
+part = "3044131"
 at = [150.0, 168.0]
 
 [[element]]
@@ -1939,6 +1946,7 @@ page = "8"
 id = "t254"
 strip = "=PHM+CAB3-X1"
 name = "19V"
+part = "3044131"
 at = [158.0, 168.0]
 
 [[element]]
@@ -1947,6 +1955,7 @@ page = "8"
 id = "t255"
 strip = "=PHM+CAB3-X1"
 name = "19W"
+part = "3044131"
 at = [166.0, 168.0]
 
 [[element]]
@@ -1956,6 +1965,7 @@ id = "t256"
 symbol = "terminal_pe"
 strip = "=PHM+CAB3-X1"
 name = "19PE"
+part = "3044157"
 at = [174.0, 168.0]
 
 [[element]]
@@ -1965,6 +1975,7 @@ id = "t257"
 symbol = "terminal_pe"
 strip = "=PHM+CAB3-X1"
 name = "19SH"
+part = "3044157"
 at = [182.0, 168.0]
 
 [[element]]
@@ -2042,6 +2053,7 @@ page = "8"
 id = "t267"
 strip = "=PHM+CAB3-X1"
 name = "20U"
+part = "3044131"
 at = [260.0, 168.0]
 
 [[element]]
@@ -2050,6 +2062,7 @@ page = "8"
 id = "t268"
 strip = "=PHM+CAB3-X1"
 name = "20V"
+part = "3044131"
 at = [268.0, 168.0]
 
 [[element]]
@@ -2058,6 +2071,7 @@ page = "8"
 id = "t269"
 strip = "=PHM+CAB3-X1"
 name = "20W"
+part = "3044131"
 at = [276.0, 168.0]
 
 [[element]]
@@ -2067,6 +2081,7 @@ id = "t270"
 symbol = "terminal_pe"
 strip = "=PHM+CAB3-X1"
 name = "20PE"
+part = "3044157"
 at = [284.0, 168.0]
 
 [[element]]
@@ -2076,6 +2091,7 @@ id = "t271"
 symbol = "terminal_pe"
 strip = "=PHM+CAB3-X1"
 name = "20SH"
+part = "3044157"
 at = [292.0, 168.0]
 
 [[element]]
@@ -2153,6 +2169,7 @@ page = "9"
 id = "t281"
 strip = "=PHM+CAB3-X1"
 name = "21U"
+part = "3044131"
 at = [40.0, 168.0]
 
 [[element]]
@@ -2161,6 +2178,7 @@ page = "9"
 id = "t282"
 strip = "=PHM+CAB3-X1"
 name = "21V"
+part = "3044131"
 at = [48.0, 168.0]
 
 [[element]]
@@ -2169,6 +2187,7 @@ page = "9"
 id = "t283"
 strip = "=PHM+CAB3-X1"
 name = "21W"
+part = "3044131"
 at = [56.0, 168.0]
 
 [[element]]
@@ -2178,6 +2197,7 @@ id = "t284"
 symbol = "terminal_pe"
 strip = "=PHM+CAB3-X1"
 name = "21PE"
+part = "3044157"
 at = [64.0, 168.0]
 
 [[element]]
@@ -2187,6 +2207,7 @@ id = "t285"
 symbol = "terminal_pe"
 strip = "=PHM+CAB3-X1"
 name = "21SH"
+part = "3044157"
 at = [72.0, 168.0]
 
 [[element]]

@@ -624,6 +624,7 @@ impl ConveyorLine {
             page,
             strip: x0,
             mm2: incomer.supply_mm2,
+            protection_a: None,
         });
         s.device(
             s.tag("Q0"),
