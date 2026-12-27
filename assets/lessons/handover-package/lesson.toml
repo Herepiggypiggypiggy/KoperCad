@@ -12,7 +12,7 @@ minutes = 8
 topics = ["handover", "print preview", "plot set", "pdf", "customer"]
 needs = ["pdf-export", "standards-check"]
 next = ["alu-312-walk"]
-project = "@example"
+project = "@example:motor-starter-tight-door"
 title_nl = "Draag het project over aan de klant"
 summary_nl = "Bekijk vooraf wat er print, bewaar plotsets en schrijf een map met tekeningen, lijsten, revisies, inbedrijfstelling en veiligheid, nadat het programma heeft gezegd wat er nog openstaat."
 
