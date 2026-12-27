@@ -99,11 +99,11 @@ id = "ask"
 title = "Read the question"
 title_nl = "Lees de vraag"
 text = """
-The question lists each open error or warning with a **Show** link that jumps to it. {ui:handover.fix} closes the question and opens the Issues list. {ui:handover.anyway} writes the package and also lists the open problems on the contents page and in the drawing set, so the customer sees them.
+The question lists each open error or warning with a **Show** link that jumps to it. {ui:handover.fix} closes the question and opens the Issues list (empty here, because this lesson keeps the design checks quiet). {ui:handover.anyway} writes the package and also lists the open problems on the contents page and in the drawing set, so the customer sees them.
 That is deliberate: an honest package beats a clean-looking one.
 """
 text_nl = """
-De vraag noemt elke openstaande fout of waarschuwing met een link **Show** die ernaartoe springt. {ui:handover.fix} sluit de vraag en opent de lijst met problemen. {ui:handover.anyway} schrijft het pakket en zet de open problemen ook op de inhoudspagina en in de tekeningenset, zodat de klant ze ziet.
+De vraag noemt elke openstaande fout of waarschuwing met een link **Show** die ernaartoe springt. {ui:handover.fix} sluit de vraag en opent de lijst met problemen (hier leeg, omdat deze les de ontwerpcontroles stil houdt). {ui:handover.anyway} schrijft het pakket en zet de open problemen ook op de inhoudspagina en in de tekeningenset, zodat de klant ze ziet.
 Dat is bewust: een eerlijk pakket gaat voor een schoon ogend pakket.
 """
 point = { ui = "handover.fix" }
