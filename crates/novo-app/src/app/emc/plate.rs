@@ -443,12 +443,11 @@ pub(in crate::app) fn draw(
         let places: Vec<egui::Pos2> = tips.iter().map(|(at, _)| *at).collect();
         let names = paint_names(&painter.with_clip_rect(egui::Rect::NOTHING));
         let ringed = spread_rings(&places, r, rect, &names);
+        // A dark backing stroke keeps the pale end of the risk ramp readable on both looks.
+        let halo = egui::Color32::from_black_alpha(170);
         for (from, to) in places.iter().zip(&ringed) {
             if from.distance(*to) > 1.0 {
-                painter.line_segment(
-                    [*from, *to],
-                    egui::Stroke::new(3.0, egui::Color32::from_black_alpha(170)),
-                );
+                painter.line_segment([*from, *to], egui::Stroke::new(3.0, halo));
                 painter.line_segment([*from, *to], egui::Stroke::new(1.0, pal.text_secondary));
                 painter.circle_filled(*from, 2.0, pal.text_secondary);
             }
@@ -468,8 +467,6 @@ pub(in crate::app) fn draw(
                 .iter()
                 .position(|p| p.distance(place) < SAME_PLACE)
                 .map_or(place, |i| ringed[i]);
-            // A dark backing stroke keeps the pale end of the risk ramp readable on both looks.
-            let halo = egui::Color32::from_black_alpha(170);
             let ring = |c: [u8; 3]| {
                 painter.circle_stroke(at, r, egui::Stroke::new(4.5, halo));
                 painter.circle_stroke(at, r, egui::Stroke::new(2.0, color(c, 255)));
