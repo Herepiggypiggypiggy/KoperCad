@@ -1382,27 +1382,6 @@ id = "jx5"
 at = [64.0, 206.0]
 
 [[element]]
-kind = "feed"
-page = "1"
-id = "pm1"
-potential = "L1"
-at = [160.0, 54.0]
-
-[[element]]
-kind = "feed"
-page = "1"
-id = "pm2"
-potential = "L2"
-at = [168.0, 54.0]
-
-[[element]]
-kind = "feed"
-page = "1"
-id = "pm3"
-potential = "L3"
-at = [176.0, 54.0]
-
-[[element]]
 kind = "symbol"
 page = "1"
 id = "pmr"
@@ -1559,3 +1538,21 @@ id = "fb2"
 symbol = "iec/contacts/nc"
 at = [362.0, 100.0]
 tag = "=MRH+CAB-K2"
+
+[[element]]
+kind = "junction"
+page = "1"
+id = "jt1"
+at = [112.0, 48.0]
+
+[[element]]
+kind = "junction"
+page = "1"
+id = "jt2"
+at = [128.0, 44.0]
+
+[[element]]
+kind = "junction"
+page = "1"
+id = "jt3"
+at = [56.0, 92.0]
