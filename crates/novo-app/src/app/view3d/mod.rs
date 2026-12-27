@@ -2813,6 +2813,12 @@ fn heat_strip_placeholder(ui: &mut egui::Ui) {
                     );
                     ui.add_space(14.0);
                 }
+                // Empty bars alone read as a broken legend (PW-C-085).
+                ui.label(
+                    egui::RichText::new("The scales fill when a run finishes")
+                        .small()
+                        .color(pal.text_secondary),
+                );
             });
         });
 }
