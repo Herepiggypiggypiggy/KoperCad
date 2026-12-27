@@ -86,6 +86,7 @@ fn project_field(
             .hint_text(hint)
             .desired_width(110.0),
     );
+    crate::app::inspector::select_whole_value(ui, &r, buffer);
     if r.lost_focus() {
         let t = buffer.trim().replace(',', ".");
         if t.is_empty() {
