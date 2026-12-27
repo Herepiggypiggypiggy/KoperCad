@@ -136,9 +136,15 @@ pub(crate) const REPORT_COMMANDS: &[(&str, &str)] = &[
 ];
 
 impl ReportsView {
-    /// Drops the list's row counts and any worker: another project is open.
-    pub(in crate::app) fn forget_counts(&mut self) {
+    /// Another project is open: drops the shown table, the wire counts, the
+    /// list's row counts and any worker. All are keyed by revision, which two
+    /// projects can share (PC2-347: the cut list of the machine before).
+    pub(in crate::app) fn forget_project(&mut self) {
+        self.cache = None;
+        self.wire_set = None;
         self.counts = ListCounts::default();
+        self.cursor = None;
+        self.picked = None;
     }
 }
 
@@ -1390,6 +1396,54 @@ mod tests {
         let second = counts_of(&mut d, &b);
         assert_eq!(second, sync(&d));
         assert_ne!(second, first, "the two projects have the same counts");
+    }
+
+    /// PC2-347: the table and the counts above it were kept by revision alone,
+    /// so another file at the same revision showed the previous one's wires.
+    #[test]
+    fn opening_another_file_at_the_same_revision_does_not_keep_the_old_table() {
+        use novo_tests::{BigSpec, big_project};
+        let dir = tempfile::tempdir().unwrap();
+        let make = |name: &str, feeders: usize| {
+            let mut doc = novo_core::Document::default();
+            big_project(&mut doc, BigSpec::new(feeders)).unwrap();
+            let path = dir.path().join(name);
+            novo_storage::ProjectFile::create(&path, doc.project()).unwrap();
+            path
+        };
+        let (a, b) = (make("a.kopercad", 3), make("b.kopercad", 9));
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let shown = |d: &mut Drive| {
+            let output = d.app.report_output("cutlist").expect("a cut list");
+            let set = d.app.wire_set().expect("a wire set");
+            (format!("{output:?}"), format!("{set:?}"))
+        };
+        d.app.open_path(&a);
+        d.frame();
+        let first = shown(&mut d);
+        {
+            let project = d.doc().project().clone();
+            let netlist = project.netlist();
+            d.app
+                .wb
+                .sim
+                .analysis(&project, &netlist, &Default::default());
+        }
+        let revision = d.doc().project().revision();
+        d.app.open_path(&b);
+        d.frame();
+        assert_eq!(
+            d.doc().project().revision(),
+            revision,
+            "not the same revision"
+        );
+        assert!(
+            !d.app.wb.sim.holds_analysis(),
+            "the first file's circuit is kept"
+        );
+        let second = shown(&mut d);
+        assert_ne!(second.0, first.0, "the first file's table is shown");
+        assert_ne!(second.1, first.1, "the first file's wire counts are shown");
     }
 
     #[test]

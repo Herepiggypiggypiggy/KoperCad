@@ -156,6 +156,21 @@ impl SimState {
         }
     }
 
+    /// Another project is open: nothing solved or picked for the old one stays.
+    /// The analysis is keyed by revision, which two projects can share.
+    pub(super) fn forget_project(&mut self) {
+        self.cache = None;
+        self.motor = None;
+        self.seeded = None;
+        self.run = None;
+        self.run_key = None;
+    }
+
+    #[cfg(test)]
+    pub(super) fn holds_analysis(&self) -> bool {
+        self.cache.is_some()
+    }
+
     /// The analysis under `poles`, solved only when something changed.
     pub(super) fn analysis(
         &mut self,

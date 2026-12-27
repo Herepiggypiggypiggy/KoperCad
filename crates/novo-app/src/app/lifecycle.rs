@@ -501,8 +501,10 @@ impl NovoApp {
         self.canvas.document_replaced();
         self.split_document_replaced();
         self.wb.reports = Default::default();
-        // Row counts are keyed by revision, which two projects can share.
-        self.reports_view.forget_counts();
+        // The report table and counts are keyed by revision, which two projects can share.
+        self.reports_view.forget_project();
+        // So is the solved circuit: the old project's voltages would be read.
+        self.wb.sim.forget_project();
         // The EMC layer and its chips belong to the project they were switched on for: a
         // lesson's "Click EMC" must switch it on.
         self.cabinet.emc = Default::default();
