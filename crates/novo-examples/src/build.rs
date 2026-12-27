@@ -687,6 +687,7 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
             &mut parts,
             strips[s.tag.as_str()],
             s.blocks,
+            s.conductor_mm2,
             !s.direct,
         )?;
     }

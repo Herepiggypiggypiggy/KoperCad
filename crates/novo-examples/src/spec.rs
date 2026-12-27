@@ -143,6 +143,10 @@ pub struct StripSpec {
     /// no block part (the Problems list then says so, rather than a block that is too small).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub direct: bool,
+    /// The largest conductor landing on the strip; above 2.5 mm² it picks bigger blocks
+    /// than the usual UT 2,5.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub conductor_mm2: Option<f64>,
 }
 
 /// `devices.toml`.

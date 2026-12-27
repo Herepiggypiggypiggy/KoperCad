@@ -499,6 +499,7 @@ Illustration only, not a verified design.",
                 tag: tag.clone(),
                 blocks: *blocks,
                 direct: false,
+                conductor_mm2: None,
             })
             .collect(),
         safety_functions: Vec::new(),

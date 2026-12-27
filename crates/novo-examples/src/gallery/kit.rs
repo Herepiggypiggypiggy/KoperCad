@@ -1034,9 +1034,13 @@ pub fn style_strip(
     parts: &mut Parts,
     strip: DeviceId,
     blocks: usize,
+    conductor_mm2: Option<f64>,
     with_blocks: bool,
 ) -> ModelResult<()> {
-    size_strip(tx, strip, blocks, 5.2)?;
+    let size = conductor_mm2
+        .filter(|mm2| *mm2 > 2.5)
+        .and_then(|mm2| novo_parts::pick_terminal(mm2, None));
+    size_strip(tx, strip, blocks, size.map_or(5.2, |s| s.width_mm))?;
     if !with_blocks {
         tx.set_property(
             strip,
@@ -1053,6 +1057,7 @@ pub fn style_strip(
         (novo_core::TerminalKind::Neutral, "3044076"),
         (novo_core::TerminalKind::ProtectiveEarth, "3044089"),
     ] {
+        let order = size.and_then(|s| s.order_number(kind)).unwrap_or(order);
         let part = parts.catalog_part(tx, "Phoenix Contact", order)?;
         tx.update::<Device>(strip, |d| {
             d.properties.insert(

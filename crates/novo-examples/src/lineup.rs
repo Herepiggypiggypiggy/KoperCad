@@ -570,6 +570,8 @@ struct Draft {
     direct_strips: Vec<String>,
     /// The rating of the protection in front of the feeder being drawn, A.
     feeder_a: Option<f64>,
+    /// The largest conductor on a strip, where it needs more than the usual block.
+    strip_mm2: std::collections::BTreeMap<String, f64>,
     elements: Vec<Elem>,
     wires: Vec<Wire>,
     cables: Vec<CableRow>,
@@ -605,6 +607,7 @@ impl Draft {
             strips: Vec::new(),
             direct_strips: Vec::new(),
             feeder_a: None,
+            strip_mm2: std::collections::BTreeMap::new(),
             elements: Vec::new(),
             wires: Vec::new(),
             cables: Vec::new(),
@@ -644,6 +647,12 @@ impl Draft {
             self.strips.push((tag.clone(), 0));
         }
         tag
+    }
+
+    /// Notes that conductors of `mm2` land on `strip`.
+    fn strip_takes(&mut self, strip: &str, mm2: f64) {
+        let max = self.strip_mm2.entry(strip.to_owned()).or_insert(mm2);
+        *max = max.max(mm2);
     }
 
     fn base(&mut self, kind: &'static str, prefix: char, page: &str, at: (f64, f64)) -> Elem {
@@ -2136,10 +2145,13 @@ fn example_text(s: &Draft, h: &ExampleHead<'_>) -> String {
                 format!("tag = {}", q(tag)),
                 format!("blocks = {blocks}"),
             ]);
+            if let Some(mm2) = s.strip_mm2.get(tag) {
+                out.push(format!("conductor_mm2 = {mm2:?}"));
+            }
             if s.direct_strips.contains(tag) {
                 out.push("direct = true".into());
             }
-            out.extend([String::new()]);
+            out.push(String::new());
         }
         if !s.properties.is_empty() {
             out.push("[properties]".into());
