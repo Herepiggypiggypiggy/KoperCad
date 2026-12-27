@@ -192,14 +192,6 @@ Planned step: place a signal isolator between the terminal **-X3:B7-** and the c
 text_nl = """
 Geplande stap: plaats een signaalscheider tussen klem **-X3:B7-** en kanaal **AI 1** en laat de lusbeoordeling zeggen dat de lus nu gescheiden is en wat de scheider uit het budget neemt. Het programma heeft nog geen scheider in de bibliotheek en nog geen lusbeoordeling.
 """
-how = [
-  "Place the isolator between the terminal and the channel.",
-  "Open the loop check and confirm that the loop is isolated.",
-]
-how_nl = [
-  "Plaats de scheider tussen de klem en het kanaal.",
-  "Open de lusbeoordeling en bevestig dat de lus gescheiden is.",
-]
 manual = "GAP: waits on lane B1-B3 (control builds): a signal isolator part and symbol, and an analog loop check that reports earthing and isolation per loop."
 # GAP: the final shape of the step is a `place` of the isolator symbol (ring per placed part, W3), two wires, and
 #      `expect` = the loop check reports the loop isolated. Neither the symbol key nor the check exists yet.
