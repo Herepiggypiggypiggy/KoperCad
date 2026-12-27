@@ -530,6 +530,16 @@ impl NovoApp {
                         0.0,
                         egui::TextFormat::simple(font.clone(), ui.visuals().text_color()),
                     );
+                    // A "not checked" line lists its devices under it.
+                    if p.kind == novo_checks::ProblemKind::NotChecked
+                        && let Some(devices) = p.detail.as_deref().and_then(|d| d.lines().next())
+                    {
+                        text.append(
+                            &format!("\n{devices}"),
+                            0.0,
+                            egui::TextFormat::simple(font.clone(), pal.text_secondary),
+                        );
+                    }
                     // A finding of a selected standard says which one, so an
                     // IEC and an NFPA row for one wire do not read as twins.
                     if let Some(label) = standard_label(p) {

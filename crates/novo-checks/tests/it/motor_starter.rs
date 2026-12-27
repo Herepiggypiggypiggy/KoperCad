@@ -32,19 +32,27 @@ fn clean_motor_starter_has_no_problems() {
     // another info is expected.
     assert!(problems.is_empty(), "{problems:#?}");
     assert_eq!(Summary::of(&problems).pill_text(), "No issues");
-    // What it cannot judge is named, and only as an info.
-    let open: Vec<String> = novo_checks::check(doc.project())
-        .into_iter()
+    // What it cannot judge is named, only as an info, and the project is not
+    // said to be free of issues.
+    let all = novo_checks::check(doc.project());
+    assert_eq!(
+        Summary::of(&all).pill_text(),
+        "No issues found, not all checked"
+    );
+    let open: Vec<(&str, &str)> = all
+        .iter()
         .inspect(|p| assert_eq!(p.severity, Severity::Info, "{p:#?}"))
-        .map(|p| p.message)
+        .map(|p| {
+            let devices = p.detail.as_deref().and_then(|d| d.lines().next());
+            (p.message.as_str(), devices.unwrap_or_default())
+        })
         .collect();
     assert_eq!(
         open,
-        [
-            "=A1+CAB-F1 not checked: earth fault, cable rating, selectivity",
-            "=A1+CAB-F2 not checked: earth fault, cable rating, selectivity",
-            "=A1+CAB-F3 not checked: earth fault, cable rating, selectivity",
-        ]
+        [(
+            "3 devices not checked for earth fault, cable rating and selectivity: rated current missing",
+            "=A1+CAB-F1, =A1+CAB-F2, =A1+CAB-F3"
+        )]
     );
 }
 

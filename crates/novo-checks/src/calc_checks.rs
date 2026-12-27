@@ -756,9 +756,56 @@ fn disconnection_checks(
     circuits
 }
 
-/// One line for each protective device that a check could not judge, naming
-/// the checks; the detail says why and what to fill in. A device left out in
-/// silence reads as one that passed.
+/// The devices one cause left unjudged.
+#[derive(Default)]
+struct Unjudged {
+    tags: BTreeSet<String>,
+    at: Vec<AnyId>,
+    /// What to fill in, then each device's own reason where they differ.
+    why: BTreeSet<String>,
+}
+
+/// What could not be judged, by (check, cause).
+type NotJudged = std::collections::BTreeMap<(&'static str, &'static str), Unjudged>;
+
+fn note(
+    cx: &Context<'_>,
+    found: &mut NotJudged,
+    device: DeviceId,
+    check: &'static str,
+    cause: &'static str,
+    why: String,
+) {
+    let tag = cx
+        .project
+        .device(device)
+        .map(|d| d.tag.to_string())
+        .unwrap_or_default();
+    let group = found.entry((check, cause)).or_default();
+    if group.tags.insert(tag) {
+        group.at.extend(marks(cx, device));
+    }
+    group.why.insert(why);
+}
+
+/// The cause of an unknown earth fault verdict, from its sentence.
+fn earth_fault_cause(text: &str) -> &'static str {
+    if text.contains("fault loop is unknown") {
+        "fault loop unknown"
+    } else if text.contains("trip behaviour") {
+        "trip behaviour unknown"
+    } else if text.contains("electrode") {
+        "earth electrode or first-fault current missing"
+    } else if text.contains("length or cross-section") {
+        "wires without length or cross-section"
+    } else {
+        "data missing"
+    }
+}
+
+/// One line for each cause that left devices unjudged, naming them: a device
+/// left out in silence reads as one that passed, and a line for every device
+/// buries the findings.
 fn not_checked(
     cx: &Context<'_>,
     netlist: &Netlist,
@@ -767,6 +814,7 @@ fn not_checked(
 ) {
     let project = cx.project;
     let supply = supply_max_ka(project);
+    let mut found = NotJudged::new();
     let mut done: BTreeSet<DeviceId> = BTreeSet::new();
     for symbol in project.symbols().filter(|s| protects_against_overload(s)) {
         let SymbolRole::Device { device, .. } = symbol.role else {
@@ -775,19 +823,29 @@ fn not_checked(
         if !done.insert(device) {
             continue;
         }
-        // (the check, why it could not judge and what to fill in)
-        let mut open: Vec<(&str, String)> = Vec::new();
-        if rating(project, device).is_none() {
-            open.push((
-                "earth fault, cable rating, selectivity",
-                "no rated current: enter Rated current in the Inspector, or choose a part that \
-                 states a rating or a setting range"
+        let rated = rating(project, device).is_some();
+        if !rated {
+            note(
+                cx,
+                &mut found,
+                device,
+                "earth fault, cable rating and selectivity",
+                "rated current missing",
+                "Enter Rated current in the Inspector, or choose a part that states a rating or a \
+                 setting range."
                     .to_owned(),
-            ));
+            );
         }
         for circuit in circuits.iter().filter(|c| c.device == device) {
             if circuit.status == crate::calc::circuit::Status::Unknown {
-                open.push(("earth fault", circuit.text.clone()));
+                note(
+                    cx,
+                    &mut found,
+                    device,
+                    "earth fault",
+                    earth_fault_cause(&circuit.text),
+                    circuit.text.clone(),
+                );
             }
         }
         let relay = symbol
@@ -804,65 +862,64 @@ fn not_checked(
             && estimate.is_none()
             && breaking_ka(project, device).is_none()
         {
-            open.push((
+            note(
+                cx,
+                &mut found,
+                device,
                 "breaking capacity",
-                "not stated: enter it on the device, or choose a part that states it".to_owned(),
-            ));
+                "not stated",
+                "Enter it on the device, or choose a part that states it.".to_owned(),
+            );
         }
-        // Without a rating the line above already names the cable rating.
+        // Without a rating the first line already names the cable rating.
+        if !rated {
+            continue;
+        }
         let wires: Vec<_> = device_conductors(cx, netlist, device)
             .into_iter()
             .filter_map(|c| project.wire(c.wire))
             .filter(|w| carries_load(project, netlist, w))
             .collect();
-        if rating(project, device).is_some() && !wires.is_empty() {
-            let sized: Vec<_> = wires
-                .iter()
-                .filter(|w| wire_section(project, w).is_some())
-                .collect();
-            if sized.is_empty() {
-                open.push((
-                    "cable rating",
-                    "no cross-section on its wires: select them and enter it".to_owned(),
-                ));
-            } else if sized
-                .iter()
-                .all(|w| installation_method_text(project, w).is_none())
-            {
-                open.push((
-                    "cable rating",
-                    "no installation method on its wires: only a wire that is too thin under \
-                     every method is reported; state the method on the wires"
-                        .to_owned(),
-                ));
-            }
-        }
-        if open.is_empty() {
+        if wires.is_empty() {
             continue;
         }
-        let tag = project
-            .device(device)
-            .map(|d| d.tag.to_string())
-            .unwrap_or_default();
-        let what: Vec<&str> = open.iter().map(|o| o.0).collect();
-        let mut problem = Problem::new(
-            ProblemKind::NotChecked,
-            marks(cx, device),
-            format!("{tag} not checked: {}", what.join(", ")),
-        );
-        problem.severity = Severity::Info;
-        problem.detail = Some(
-            open.iter()
-                .map(|(check, why)| format!("{check}: {why}"))
-                .collect::<Vec<_>>()
-                .join("\n"),
-        );
-        out.push(problem);
+        let sized: Vec<_> = wires
+            .iter()
+            .filter(|w| wire_section(project, w).is_some())
+            .collect();
+        if sized.is_empty() {
+            note(
+                cx,
+                &mut found,
+                device,
+                "cable rating",
+                "no cross-section on the wires",
+                "Select the wires and enter the cross-section.".to_owned(),
+            );
+        } else if sized
+            .iter()
+            .all(|w| installation_method_text(project, w).is_none())
+        {
+            note(
+                cx,
+                &mut found,
+                device,
+                "cable rating",
+                "no installation method on the wires",
+                "State the installation method on the wires. Until then only a wire that is too \
+                 thin under every method is reported."
+                    .to_owned(),
+            );
+        }
     }
     // A motor with neither a current nor a power: its overload and
     // short-circuit protection are compared with nothing.
-    for Upstream { motor, found } in upstream_of_motors(project, netlist, true) {
-        if found.is_empty()
+    for Upstream {
+        motor,
+        found: upstream,
+    } in upstream_of_motors(project, netlist, true)
+    {
+        if upstream.is_empty()
             || stated_current(project, motor).is_some()
             || ["power_kw", "rated_power_kw"]
                 .iter()
@@ -870,20 +927,31 @@ fn not_checked(
         {
             continue;
         }
-        let tag = project
-            .device(motor)
-            .map(|d| d.tag.to_string())
-            .unwrap_or_default();
-        let mut problem = Problem::new(
-            ProblemKind::NotChecked,
-            marks(cx, motor),
-            format!("{tag} not checked: overload and starter coordination"),
-        );
-        problem.severity = Severity::Info;
-        problem.detail = Some(
-            "no motor current or power: enter Rated current or power_kw on the motor, or choose a part that states it"
+        note(
+            cx,
+            &mut found,
+            motor,
+            "overload and starter coordination",
+            "no current or power",
+            "Enter Rated current or power_kw on the motor, or choose a part that states it."
                 .to_owned(),
         );
+    }
+    for ((check, cause), group) in found {
+        let n = group.tags.len();
+        let tags: Vec<String> = group.tags.into_iter().collect();
+        let mut problem = Problem::new(
+            ProblemKind::NotChecked,
+            group.at,
+            format!(
+                "{n} {} not checked for {check}: {cause}",
+                if n == 1 { "device" } else { "devices" }
+            ),
+        );
+        problem.severity = Severity::Info;
+        // The first line is the devices: the Issues list shows it under the message.
+        let why: Vec<String> = group.why.into_iter().collect();
+        problem.detail = Some(format!("{}\n{}", tags.join(", "), why.join("\n")));
         out.push(problem);
     }
 }

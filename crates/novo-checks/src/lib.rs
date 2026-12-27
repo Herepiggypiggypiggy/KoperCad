@@ -976,12 +976,16 @@ pub struct Summary {
     pub errors: usize,
     pub warnings: usize,
     pub infos: usize,
+    /// How many "not checked" lines are among the infos: with any, the
+    /// project is not said to be free of issues.
+    pub not_checked: usize,
 }
 
 impl Summary {
     pub fn of(problems: &[Problem]) -> Summary {
         let mut summary = Summary::default();
         for problem in problems {
+            summary.not_checked += usize::from(problem.kind == ProblemKind::NotChecked);
             match problem.severity {
                 Severity::Error => summary.errors += 1,
                 Severity::Warning => summary.warnings += 1,
@@ -1003,6 +1007,7 @@ impl Summary {
         let count =
             |n: usize, one: &str, many: &str| format!("{n} {}", if n == 1 { one } else { many });
         match (self.errors, self.warnings) {
+            (0, 0) if self.not_checked > 0 => "No issues found, not all checked".to_owned(),
             (0, 0) => "No issues".to_owned(),
             (e, 0) => count(e, "error", "errors"),
             (0, w) => count(w, "warning", "warnings"),
@@ -1383,6 +1388,7 @@ mod tests {
     #[test]
     fn pill_text_follows_counts() {
         let s = |errors, warnings, infos| Summary {
+            not_checked: 0,
             errors,
             warnings,
             infos,

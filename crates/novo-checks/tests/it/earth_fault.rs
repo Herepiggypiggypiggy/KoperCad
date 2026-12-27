@@ -602,13 +602,12 @@ fn a_breaker_without_any_rating_is_listed_as_not_checked() {
     let found = b.problems(ProblemKind::NotChecked);
     assert_eq!(found.len(), 1, "{found:#?}");
     assert_eq!(found[0].severity, Severity::Info);
-    assert!(
-        found[0].message.starts_with("-Q1 not checked: earth fault"),
-        "{}",
-        found[0].message
+    assert_eq!(
+        found[0].message,
+        "1 device not checked for earth fault, cable rating and selectivity: rated current missing"
     );
     let detail = found[0].detail.as_deref().unwrap_or_default();
-    assert!(detail.contains("enter Rated current"), "{detail}");
+    assert!(detail.contains("Enter Rated current"), "{detail}");
 }
 
 /// A circuit the earth fault study cannot judge is listed with its reason.
