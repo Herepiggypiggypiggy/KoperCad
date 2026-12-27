@@ -110,15 +110,7 @@ const PARTS: &[PartSpec] = &[
         70.0,
         1.0,
     ),
-    (
-        "-K3",
-        "Generic",
-        "Contactor 11 kW",
-        45.0,
-        85.0,
-        90.0,
-        4.0,
-    ),
+    ("-K3", "Generic", "Contactor 11 kW", 45.0, 85.0, 90.0, 4.0),
     (
         "-X1",
         "Phoenix Contact",
