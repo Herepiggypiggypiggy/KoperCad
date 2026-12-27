@@ -17,7 +17,7 @@
       "supply.voltage_v": 400.0
     }
   },
-  "next_id": 485,
+  "next_id": 486,
   "parts": [
     {
       "id": 388,
@@ -10305,45 +10305,7 @@
       "properties": {}
     },
     {
-      "id": 475,
-      "page": 14,
-      "from": {
-        "type": "pin",
-        "symbol": 474,
-        "pin": 0
-      },
-      "to": {
-        "type": "pin",
-        "symbol": 479,
-        "pin": 4
-      },
-      "route": [],
-      "number": null,
-      "color": null,
-      "cross_section_mm2": null,
-      "properties": {}
-    },
-    {
       "id": 480,
-      "page": 14,
-      "from": {
-        "type": "pin",
-        "symbol": 479,
-        "pin": 1
-      },
-      "to": {
-        "type": "pin",
-        "symbol": 50,
-        "pin": 4
-      },
-      "route": [],
-      "number": null,
-      "color": null,
-      "cross_section_mm2": null,
-      "properties": {}
-    },
-    {
-      "id": 481,
       "page": 14,
       "from": {
         "type": "pin",
@@ -10362,7 +10324,45 @@
       "properties": {}
     },
     {
+      "id": 481,
+      "page": 14,
+      "from": {
+        "type": "pin",
+        "symbol": 479,
+        "pin": 1
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 50,
+        "pin": 4
+      },
+      "route": [],
+      "number": null,
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
       "id": 482,
+      "page": 14,
+      "from": {
+        "type": "pin",
+        "symbol": 479,
+        "pin": 4
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 474,
+        "pin": 0
+      },
+      "route": [],
+      "number": null,
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 483,
       "page": 14,
       "from": {
         "type": "pin",
@@ -10381,7 +10381,7 @@
       "properties": {}
     },
     {
-      "id": 483,
+      "id": 484,
       "page": 14,
       "from": {
         "type": "pin",
@@ -10409,7 +10409,7 @@
       "properties": {}
     },
     {
-      "id": 484,
+      "id": 485,
       "page": 14,
       "from": {
         "type": "pin",

@@ -141,8 +141,8 @@ how_nl = [
   "Druk op **Home** als de ringen onder het beeld vallen.",
 ]
 note = [ { at = { page = "1", x = 128, y = 200 }, text = "+24V feed", text_nl = "Voeding +24V" }, { at = { page = "1", x = 136, y = 200 }, text = "0V feed", text_nl = "Voeding 0V" } ]
-expect = { all = [ { not = { potential = { wire = "-G1:L+", is = "+24V" } } }, { not = { potential = { wire = "-G1:L-", is = "0V" } } } ] }
-solve = [ { select = "feed:+24V" }, { key = "Delete" }, { select = "feed:0V" }, { key = "Delete" }, { place = { symbol = "iec/connectivity/potential_feed", page = "1", x = 128, y = 200, turns = 2 } }, { set_potential = { feed_at = [128.0, 200.0], page = "1", chip = "+24V" } }, { place = { symbol = "iec/connectivity/potential_feed", page = "1", x = 136, y = 200, turns = 2 } }, { set_potential = { feed_at = [136.0, 200.0], page = "1", chip = "0V" } } ]
+expect = { all = [ { not = { potential = { wire = "-G1:L+", is = "+24V" } } }, { not = { potential = { wire = "-G1:L-", is = "0V" } } }, { not = { potential = { wire = "-G1:L-", is = "+24V" } } } ] }
+solve = [ { select = "feed:+24V" }, { command = "edit.delete" }, { select = "feed:0V" }, { command = "edit.delete" }, { place = { symbol = "iec/connectivity/potential_feed", page = "1", x = 128, y = 200, turns = 2 } }, { set_potential = { feed_at = [128.0, 200.0], page = "1", chip = "+24V" } }, { select = "-G1:L-~feed:+24V" }, { command = "edit.delete" }, { place = { symbol = "iec/connectivity/potential_feed", page = "1", x = 136, y = 200, turns = 2 } }, { set_potential = { feed_at = [136.0, 200.0], page = "1", chip = "0V" } } ]
 
 [[step]]
 id = "place-module"
