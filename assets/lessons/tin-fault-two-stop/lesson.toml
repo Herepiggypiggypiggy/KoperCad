@@ -84,8 +84,8 @@ solve = [ { measure = { kind = "resistance", between = ["-S1:14", "-F3:1"] } } ]
 id = "repair-first"
 title = "Repair the first fault"
 title_nl = "Herstel de eerste fout"
-text = "**Goal:** a path of about 1 ohm from **-S1:14** to L. Repair it on the Defects card by naming **-S1**. The card will say how many hidden faults remain."
-text_nl = "**Doel:** een pad van ongeveer 1 ohm van **-S1:14** naar L. Herstel het op de Defects-kaart door **-S1** te noemen. De kaart zegt hoeveel verborgen fouten er nog zijn."
+text = "**Goal:** a closed path from **-S1:14** to L, so the meter reads close to 0 Ω. Repair it on the Defects card by naming **-S1**. The card will say how many hidden faults remain."
+text_nl = "**Doel:** een gesloten pad van **-S1:14** naar L, dus de meter geeft bijna 0 Ω. Herstel het op de Defects-kaart door **-S1** te noemen. De kaart zegt hoeveel verborgen fouten er nog zijn."
 how = [ "Press {key:view.command_palette}, type **defects** and press Enter.", "Click the field Faulty device, type **-S1** and press Repair this device under it. Float the card first if it is cut off." ]
 how_nl = [ "Druk op {key:view.command_palette}, typ **defects** en druk op Enter.", "Klik op het veld Faulty device, typ **-S1** en druk eronder op Repair this device. Laat de kaart eerst zweven als hij afgesneden is." ]
 hints = [ "The device is the one your readings pointed at." ]

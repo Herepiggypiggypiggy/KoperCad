@@ -208,6 +208,10 @@ text_nl = "Terug naar mijn werk"
 text = "Finished: {title}"
 text_nl = "Af: {title}"
 
+[continue_named]
+text = "Continue: {lesson}"
+text_nl = "Doorgaan: {lesson}"
+
 [continue_line]
 text = "Continue: {lesson} (step {n} of {total})"
 text_nl = "Doorgaan: {lesson} (stap {n} van {total})"

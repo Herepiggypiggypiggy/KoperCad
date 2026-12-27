@@ -418,11 +418,12 @@ impl NovoApp {
                 None => ("switcher.learn", "Learn chip"),
             };
             self.anchor(anchor, response.rect, name);
+            let command = chip.map_or("help.learn", Workspace::command);
+            let mut tip = crate::app::tips::rich(&self.wb.keymap, label, command);
             if let Some(reason) = reason {
-                response.on_disabled_hover_text(reason);
-            } else if !show_name {
-                response.on_hover_text(label);
+                tip = tip.note(reason);
             }
+            tip.show(response);
         }
         ui.add_space(2.0);
         let outer = egui::Rect::from_min_max(
@@ -527,6 +528,22 @@ mod tests {
         d.frame();
         assert!(!d.app.commissioning_locks_edits());
         assert!(d.app.wb.modes.commissioning.is_none());
+    }
+
+    /// PC2-175: Shift+L did nothing in Commissioning; it opens the schematic with Live on.
+    #[test]
+    fn shift_l_in_commissioning_shows_live_on_the_schematic() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::NewProject);
+        d.frame();
+        d.app.switch_workspace(Workspace::Commissioning);
+        d.frame();
+        d.key(egui::Key::L, egui::Modifiers::SHIFT);
+        d.frame();
+        assert_eq!(d.app.workspace(), Workspace::Schematic);
+        assert!(d.app.wb.live.on);
     }
 
     #[test]

@@ -107,6 +107,10 @@ tag = "=A1+CAB-F2"
 description = "Overload relay"
 catalog = ["Siemens", "3RU2116-1FB0"]
 
+[device.props]
+# Set for the 2.2 kW pump motor, inside the 3.5 to 5 A setting range of this relay (estimate).
+rated_current_a = 5.0
+
 
 [[device]]
 tag = "=A1+FLD-M1"

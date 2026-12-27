@@ -45,6 +45,18 @@ pub(crate) struct QualityTab {
     review: ReviewState,
 }
 
+impl QualityTab {
+    /// The Quality tab is filtered to the parts that have no price.
+    pub(crate) fn shows_price_gap(&self) -> bool {
+        self.side == Side::Quality && self.filter == Some(Criterion::Price)
+    }
+
+    /// A duplicate group is open for comparing.
+    pub(crate) fn has_duplicate_picked(&self) -> bool {
+        self.side == Side::Duplicates && self.group.is_some()
+    }
+}
+
 /// State of the Review tab.
 #[derive(Default)]
 struct ReviewState {
@@ -243,11 +255,18 @@ fn duplicates_ui(ui: &mut egui::Ui, state: &mut QualityTab, catalog: &Catalog) -
                     group.members.len(),
                     group.reason.label()
                 );
-                if ui
-                    .add(egui::Button::selectable(picked == Some(i), text).truncate())
-                    .clicked()
-                {
+                let row = ui.add(egui::Button::selectable(picked == Some(i), text).truncate());
+                if row.clicked() {
                     picked = Some(i);
+                }
+                if i == 0 {
+                    crate::app::cabinet::bar::note_rect(
+                        ui.ctx(),
+                        "parts.duplicate_first",
+                        "First duplicate group",
+                        row.rect,
+                        row.clicked(),
+                    );
                 }
             }
         });
@@ -672,11 +691,18 @@ fn quality_ui(ui: &mut egui::Ui, state: &mut QualityTab, catalog: &Catalog) -> O
         }
         for c in Criterion::ALL {
             let text = format!("{} {}", c.label(), report.count_gaps(c));
-            if ui
-                .add(egui::Button::selectable(filter == Some(c), text))
-                .clicked()
-            {
+            let chip = ui.add(egui::Button::selectable(filter == Some(c), text));
+            if chip.clicked() {
                 next_filter = Some(c);
+            }
+            if c == Criterion::Price {
+                crate::app::cabinet::bar::note_rect(
+                    ui.ctx(),
+                    "parts.quality_price",
+                    "Price chip",
+                    chip.rect,
+                    chip.clicked(),
+                );
             }
         }
     });

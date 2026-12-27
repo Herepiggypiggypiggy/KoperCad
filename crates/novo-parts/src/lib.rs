@@ -80,7 +80,8 @@ pub use assign::{
     assign_choices, assign_part, assign_terminal_part, auto_assign_parts, catalog_entry,
     clear_parts, find_project_part, is_terminal_block, missing_parts, missing_parts_summary,
     propose_parts, propose_parts_for, remove_unused_parts, suggest_for_device,
-    suggest_for_terminal, suggestions_for_device, terminal_kind_of, terminal_part, unused_parts,
+    suggest_for_device_loaded, suggest_for_terminal, suggestions_for_device,
+    suggestions_for_device_loaded, terminal_kind_of, terminal_part, unused_parts,
 };
 pub use bmecat::{
     BmecatError, BmecatRead, ECLASS_CLASS_KEY, ETIM_CLASS_KEY, ListedCadFile, import_bmecat,
@@ -118,7 +119,7 @@ pub use describe::{
 pub use etim::{EtimError, EtimModel};
 pub use fit::{
     DeviceNeed, Fit, KindCheck, PartFacts, Role, Supply, check_kind, check_kind_with, coil_supply,
-    conflict, conflict_with, device_role, fit, parse_supply, part_role,
+    conflict, conflict_with, dc_only, device_poles, device_role, fit, parse_supply, part_role,
 };
 pub use import::{
     Arrival, DownloadsWatcher, FallbackReason, FetchError, Fetcher, ImportJob, ImportOutcome,

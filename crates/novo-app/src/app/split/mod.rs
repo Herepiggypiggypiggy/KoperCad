@@ -105,6 +105,16 @@ impl SplitState {
         })
     }
 
+    pub(super) fn set_text_floor(&mut self, px: f32) {
+        for pane in &mut self.panes {
+            match &mut pane.own {
+                Some(ViewState::Schematic { canvas, .. }) => canvas.set_text_floor(px),
+                Some(ViewState::Cabinet(c)) => c.set_text_floor(px),
+                _ => {}
+            }
+        }
+    }
+
     pub(super) fn restyle(&mut self) {
         for pane in &mut self.panes {
             match &mut pane.own {
@@ -742,7 +752,13 @@ impl NovoApp {
             self.split.dragging = None;
             return;
         }
-        let (at, down) = ctx.input(|i| (i.pointer.latest_pos(), i.pointer.primary_down()));
+        // A lifting finger takes `latest_pos` away in the release frame.
+        let (at, down) = ctx.input(|i| {
+            (
+                i.pointer.latest_pos().or_else(|| i.pointer.interact_pos()),
+                i.pointer.primary_down(),
+            )
+        });
         let target = at.filter(|p| area.contains(*p)).map(|p| {
             let (pane, rect) = if self.split.active() {
                 self.split

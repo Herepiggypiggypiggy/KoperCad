@@ -285,3 +285,54 @@ fn the_two_speed_motor_text_rounds_the_slow_power() {
         }
     }
 }
+
+/// Walk row PW-B-188: what the configurator draws passes its own checks, up to the largest
+/// cranes it sizes.
+#[test]
+fn a_sized_crane_has_no_errors_on_its_own_output() {
+    let mut bad = Vec::new();
+    for (capacity_kg, falls, units) in [
+        (1_000.0, 2, 1),
+        (5_000.0, 4, 1),
+        (10_000.0, 4, 1),
+        (20_000.0, 6, 2),
+        (50_000.0, 8, 1),
+        (50_000.0, 8, 3),
+        (50_000.0, 8, 4),
+        (200_000.0, 16, 3),
+    ] {
+        for (hoist, travel) in [
+            (Drive::Frequency, Drive::Frequency),
+            (Drive::Frequency, Drive::TwoSpeed),
+            (Drive::TwoSpeed, Drive::Frequency),
+            (Drive::TwoSpeed, Drive::TwoSpeed),
+        ] {
+            let inputs = CraneInputs {
+                capacity_kg,
+                falls,
+                spectrum: 4,
+                ..CraneInputs::default()
+            };
+            let options = CraneOptions {
+                hoist_units: units,
+                hoist_drive: hoist,
+                travel_drive: travel,
+            };
+            let (mut doc, _) = sized(&inputs, options);
+            // The app completes the calculation inputs of every generated project.
+            novo_examples::calc_inputs::complete(&mut doc).unwrap();
+            let errors: std::collections::BTreeMap<String, usize> =
+                novo_checks::check(doc.project())
+                    .into_iter()
+                    .filter(|p| p.severity == novo_checks::Severity::Error)
+                    .fold(Default::default(), |mut all, p| {
+                        *all.entry(p.message).or_default() += 1;
+                        all
+                    });
+            if !errors.is_empty() {
+                bad.push(format!("{capacity_kg} kg, {units} units, hoist {hoist:?}, travel {travel:?}: {errors:#?}"));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}

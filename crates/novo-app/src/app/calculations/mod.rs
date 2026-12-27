@@ -516,7 +516,17 @@ fn header(ui: &mut egui::Ui, sheet: &CalcSheet, to_inputs: &mut bool, copy: &mut
     if sheet.planning_values {
         ui.colored_label(crate::theme::ui_palette().warning, PLANNING_NOTE);
     }
-    ui.weak(&sheet.tables);
+    // Where the card is short (docked under a lesson), the table sources fold away so the
+    // circuit rows stay on screen (B7-277). The planning-value warning above stays.
+    if ui.clip_rect().height() < 420.0 {
+        egui::CollapsingHeader::new("Tables used")
+            .id_salt("calc_tables_used")
+            .show(ui, |ui| {
+                ui.weak(&sheet.tables);
+            });
+    } else {
+        ui.weak(&sheet.tables);
+    }
     for m in &sheet.missing {
         ui.colored_label(crate::theme::ui_palette().warning, format!("Missing: {m}"));
     }
@@ -536,7 +546,7 @@ fn circuits(
         );
         return;
     }
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.label(circuits_line(sheet));
         ui.checkbox(only_issues, "Only circuits with a problem or missing input");
     });
@@ -618,7 +628,7 @@ fn circuit_body(ui: &mut egui::Ui, entry: &CircuitEntry, go: &mut Option<Vec<Any
         }
         match (entry.smallest_section_mm2, entry.section_mm2) {
             (Some(Some(s)), Some(now)) => {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.colored_label(
                         crate::theme::ui_palette().warning,
                         format!(
@@ -631,7 +641,8 @@ fn circuit_body(ui: &mut egui::Ui, entry: &CircuitEntry, go: &mut Option<Vec<Any
                 });
             }
             (Some(None), _) => {
-                ui.colored_label(
+                crate::app::dialog_ui::wrapped_line(
+                    ui,
                     crate::theme::ui_palette().error,
                     "No listed section passes: change the device, the length or the installation.",
                 );

@@ -697,6 +697,15 @@ fn the_lineup_check_reads_what_the_configurator_kept() {
             .contains_key("mcc.check.report"),
         "the report is kept in the project"
     );
+    // The front matter of the reports shows the lineup's 24 V control supply, not a dash.
+    assert_eq!(
+        doc.project()
+            .info()
+            .properties
+            .get("crane.control")
+            .map(|v| v.to_string()),
+        Some("24 V DC".to_owned())
+    );
 }
 
 #[test]
