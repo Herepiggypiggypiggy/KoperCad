@@ -38,7 +38,7 @@ fn is_click_only(why: &str) -> bool {
 
 thread_local! {
     static DO_IT_FOR_ME: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
-    static DIFM_SKIPS: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+    static DIFM_STOPS: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 fn id_of_run(app: &crate::app::NovoApp) -> String {
@@ -511,20 +511,35 @@ impl Drive {
                 self.app.learn_skip(&ctx);
                 self.frame();
                 self.frame();
-                let skipped = self
+                let done = self
                     .app
                     .learn
                     .run
                     .as_ref()
-                    .is_some_and(|r| r.is_skipped(&step.id));
-                if !skipped {
+                    .is_some_and(|r| r.is_done(&step.id));
+                if done {
+                    // Ticked a frame later: move on as the card does.
+                    if let Some(run) = self.app.learn.run.as_mut()
+                        && run.step().is_some_and(|s| s.id == step.id)
+                    {
+                        run.advance();
+                    }
                     out.push((step.id.clone(), Outcome::Reading));
                     continue;
                 }
-                DIFM_SKIPS.with(|m| m.borrow_mut().push(format!("{id}/{}", step.id)));
-                // Play it the other way, so the steps after it are judged on their own.
-                self.app.learn_move(crate::app::learn::Move::Back);
-                self.frame();
+                assert!(
+                    self.app
+                        .learn
+                        .run
+                        .as_ref()
+                        .and_then(|r| r.step())
+                        .is_some_and(|s| s.id == step.id),
+                    "{id}/{}: \"Do it for me\" moved on without doing the step",
+                    step.id
+                );
+                // Stopped at the step: play it the other way, so the steps after it are judged.
+                DIFM_STOPS.with(|m| m.borrow_mut().push(format!("{id}/{}", step.id)));
+                self.app.learn.stuck_on = None;
             }
             let outcome = match self.replay_step(&step) {
                 Outcome::Failed(why) => Outcome::Failed(with_drift(why, &step.id, &drifts)),
@@ -1012,9 +1027,9 @@ fn replay_alone_shard(shard: usize) {
 /// still selects all of them.
 const SHARDS: usize = 8;
 
-/// The steps "Do it for me" is known to skip without doing. The list may only get shorter:
-/// a new skip fails, and so does a line whose step is now done.
-const KNOWN_SKIPS: &str = include_str!("do_it_for_me_skips.txt");
+/// The steps "Do it for me" is known to stop at, unable to do them. The list may only get shorter:
+/// a new one fails, and so does a line whose step is now done.
+const KNOWN_STOPS: &str = include_str!("../../../../../assets/lessons/do-it-for-me-stops.txt");
 
 /// Presses "Do it for me" on every step that offers it, each lesson on a fresh app.
 fn do_it_for_me_shard(shard: usize) {
@@ -1025,7 +1040,7 @@ fn do_it_for_me_shard(shard: usize) {
     let entries = &d.app.learn.catalog.entries;
     let all: Vec<String> = entries.iter().map(|e| e.lesson.id.clone()).collect();
     let ids = shard_of(&all, shard);
-    for line in KNOWN_SKIPS.lines() {
+    for line in KNOWN_STOPS.lines() {
         let id = line.split_once('/').map_or(line, |(id, _)| id);
         assert!(all.iter().any(|i| i == id), "`{line}` names no lesson");
     }
@@ -1037,9 +1052,9 @@ fn do_it_for_me_shard(shard: usize) {
         d.app.learn.use_progress_file(dir.path().join("learn.json"));
         d.app.learn.advance_after = std::time::Duration::ZERO;
         d.replay_lesson(id);
-        skipped.extend(DIFM_SKIPS.with(|m| m.take()));
+        skipped.extend(DIFM_STOPS.with(|m| m.take()));
     }
-    let known: std::collections::BTreeSet<String> = KNOWN_SKIPS
+    let known: std::collections::BTreeSet<String> = KNOWN_STOPS
         .lines()
         .filter(|l| {
             l.split_once('/')
@@ -1051,8 +1066,8 @@ fn do_it_for_me_shard(shard: usize) {
     let done: Vec<_> = known.difference(&skipped).cloned().collect();
     assert!(
         new.is_empty() && done.is_empty(),
-        "\"Do it for me\" now skips these steps without doing them (make the button do them):\n{}\n\
-         and now does these (take them out of do_it_for_me_skips.txt):\n{}",
+        "\"Do it for me\" now stops at these steps (make the button do them):\n{}\n\
+         and now does these (take them out of assets/lessons/do-it-for-me-stops.txt):\n{}",
         new.join("\n"),
         done.join("\n")
     );

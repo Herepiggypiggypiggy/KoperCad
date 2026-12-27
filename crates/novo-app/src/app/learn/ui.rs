@@ -92,6 +92,8 @@ pub(in crate::app) struct Card {
     pub(in crate::app) helped: bool,
     /// Skip does the step for the learner (it has a `solve`).
     skip_does_it: bool,
+    /// "Do it for me" could not do this step and it is not done yet.
+    stuck: bool,
     /// The lesson ships a finished drawing and the learner is at its end.
     pub(in crate::app) can_open_finished: bool,
     /// The finished version is on the page and the learner's own drawing is kept.
@@ -122,6 +124,7 @@ struct Words {
     stop: String,
     skip: String,
     do_it: String,
+    stuck: String,
     next: String,
     restart: String,
     restart_confirm: String,
@@ -405,6 +408,7 @@ impl NovoApp {
             stop: say("demo_stop"),
             skip: say("skip_step"),
             do_it: say("do_it_for_me"),
+            stuck: say("do_it_stuck"),
             next: say("next"),
             restart: say("restart_lesson"),
             restart_confirm: say("restart_confirm"),
@@ -479,6 +483,8 @@ impl NovoApp {
             Vec::new()
         };
         let step = run.step();
+        let stuck = run.phase() != Phase::Ticked && self.learn_here() == self.learn.stuck_on;
+        let stuck = stuck && self.learn.stuck_on.is_some();
         Some(Card {
             header,
             counter,
@@ -545,7 +551,8 @@ impl NovoApp {
             course_done,
             next_course,
             skipped,
-            skip_does_it: step.is_some_and(|s| !s.solve.is_empty() && s.manual.is_none()),
+            skip_does_it: !stuck && step.is_some_and(|s| !s.solve.is_empty() && s.manual.is_none()),
+            stuck,
             can_open_finished: (finished || run.index() + 1 >= total)
                 && self
                     .learn
@@ -1410,6 +1417,9 @@ fn nav_row(ui: &mut egui::Ui, card: &Card, action: &mut Option<CardAction>) {
     // No "Skip step" on an unanswered quiz (B7-15): either answer moves the lesson on.
     let asking = card.predict.as_ref().is_some_and(|p| p.chosen.is_none());
     if !card.can_next && !asking {
+        if card.stuck {
+            ui.label(&card.words.stuck);
+        }
         ui.horizontal(|ui| {
             if ui
                 .button(if card.skip_does_it {

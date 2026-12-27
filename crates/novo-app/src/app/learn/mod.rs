@@ -625,6 +625,8 @@ pub(crate) struct LearnState {
     /// the step changed belongs to the old step's button and must not press the new one's,
     /// which sits on the same spot (Next, then "Do it for me").
     pub(in crate::app) card_press: Option<u64>,
+    /// The lesson and step "Do it for me" could not do: its card says so and offers Skip step.
+    pub(in crate::app) stuck_on: Option<(String, String)>,
     pub(in crate::app) card_step: Option<(String, String)>,
     pub(in crate::app) card_step_frame: u64,
     /// When the card's step last changed (the grace for Do it for me / Skip).
@@ -738,6 +740,7 @@ impl LearnState {
             ticked_index: 0,
             keep_save_prompt: false,
             card_press: None,
+            stuck_on: None,
             card_step: None,
             card_step_frame: 0,
             card_step_at: std::time::Instant::now(),
@@ -2307,6 +2310,7 @@ impl NovoApp {
     }
 
     pub(in crate::app) fn start_lesson_now(&mut self, id: &str) {
+        self.learn.stuck_on = None;
         let Some(entry) = self.learn.catalog.get(id).cloned() else {
             self.job_flag(
                 "learn.open",
@@ -2769,14 +2773,19 @@ impl NovoApp {
     /// their parts, then moves on. A step that cannot be done for them is
     /// skipped as before.
     pub(in crate::app) fn learn_skip(&mut self, ctx: &egui::Context) {
-        let ops = self
-            .learn
-            .run
-            .as_ref()
-            .and_then(|r| r.step())
-            .filter(|s| s.manual.is_none())
-            .map(|s| s.solve.clone())
-            .unwrap_or_default();
+        let here = self.learn_here();
+        // The card offered "Skip step" (no solve, a manual step, or one it could not do).
+        let ops = if here.is_some() && self.learn.stuck_on == here {
+            Vec::new()
+        } else {
+            self.learn
+                .run
+                .as_ref()
+                .and_then(|r| r.step())
+                .filter(|s| s.manual.is_none())
+                .map(|s| s.solve.clone())
+                .unwrap_or_default()
+        };
         let mut applied = false;
         for op in &ops {
             // Escape only closes whatever is open for the next click; the edits here need no click.
@@ -2802,12 +2811,37 @@ impl NovoApp {
             self.learn.helped = true;
             self.learn_step(ctx);
         }
+        // The step may have ticked and moved on already: never press on into the next one.
+        if self.learn_here() != here {
+            return;
+        }
         let ticked = self
             .learn
             .run
             .as_ref()
             .is_some_and(|r| r.phase() == Phase::Ticked);
-        self.learn_move(if ticked { Move::Next } else { Move::Skip });
+        if ticked {
+            self.learn_move(Move::Next);
+        } else if ops.is_empty()
+            || self
+                .learn
+                .run
+                .as_ref()
+                .and_then(|r| r.step())
+                .is_none_or(|s| s.expect.is_none())
+        {
+            self.learn_move(Move::Skip);
+        } else {
+            // Never skip in silence: stay, and let the card say so. A check that needs a
+            // frame to see the change still ticks, and the line goes away.
+            self.learn.stuck_on = here;
+        }
+    }
+
+    /// The running lesson and its open step.
+    pub(in crate::app) fn learn_here(&self) -> Option<(String, String)> {
+        let run = self.learn.run.as_ref()?;
+        Some((run.lesson().id.clone(), run.step()?.id.clone()))
     }
 
     /// A lesson is running on the drawing it opened itself and nobody saved
@@ -2872,6 +2906,7 @@ impl NovoApp {
             Move::Skip => run.skip(),
         };
         if moved {
+            self.learn.stuck_on = None;
             #[cfg(test)]
             {
                 self.learn.ticked_at = None;
