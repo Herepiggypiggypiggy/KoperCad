@@ -77,6 +77,7 @@ pub(crate) const SIGNALS: &[&str] = &[
     "macro_parameters_saved",
     "macro_placed",
     "macro_saved",
+    "note_added",
     "option_tied",
     "outline_rename_started",
     "outline_renamed",
