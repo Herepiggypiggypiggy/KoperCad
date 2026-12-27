@@ -282,6 +282,8 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::PinNames,
         // Own fixture; see tests/converter_voltage.
         ProblemKind::PowerConverterVoltage,
+        // Own fixture; see tests/blue_pe.
+        ProblemKind::PeBlock,
         // Own fixture; see novo-tests transformer_taps.
         ProblemKind::TransformerTap,
         // Own fixture; see novo-tests transformer_regulation.
