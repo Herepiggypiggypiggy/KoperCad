@@ -91,3 +91,5 @@ shot 05-checks-after
 check_layout
 shot 99-finished
 check_layout
+try click_text "Next"
+wait 12
