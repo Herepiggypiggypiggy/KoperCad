@@ -1,6 +1,6 @@
 @title A strip note jumps to the bare terminal and the list keeps its bar (FW-63, FW-64)
 @area Learn
-@sizes 1366x768
+# Ledger FW-63, FW-64: the strip note jumps to the bare terminal N; the list keeps a solid scroll bar.
 key ctrl+k
 wait 4
 text "Read the checks and answer a note"
@@ -12,19 +12,21 @@ wait 24
 click_text "1 warning"
 wait 30
 shot 01-list
-click 90 377
+click_row issues.list "terminals N have no part"
 wait 60
+expect "1 selected"
+shot 02-jumped-to-n
 click_text "1 warning"
 wait 30
-click 108 290 right
+click_row issues.list "terminals N have no part" right
 wait 20
-click 183 335
+click_text "Waive with a reason…"
 wait 20
-click 135 269
+click_anchor issues.waive_reason
 wait 10
 text "Sizes follow later"
 wait 10
-click 59 410
+click_anchor issues.waive
 wait 40
 expect "Waived (1)"
-shot 02-waived-with-dock
+shot 03-waived-with-dock
