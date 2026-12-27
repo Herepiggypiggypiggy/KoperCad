@@ -302,6 +302,7 @@ pub fn export(project: &Project, id: &str) -> Exported {
                             Some(Value::Text(t)) => t.clone(),
                             _ => String::new(),
                         },
+                        labelled: s.properties.contains_key(novo_plc::card::ADDRESS_TEXT),
                     });
                 }
                 role => {

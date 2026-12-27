@@ -146,13 +146,13 @@ solve = [ { select = "-K1:2~-F2:1" }, { command = "wires.set_number", arg = "105
 
 [[step]]
 id = "clear"
-title = "Clear the number of that wire"
-title_nl = "Wis het nummer van die draad"
+title = "Clear the number of the selected wire"
+title_nl = "Wis het nummer van de geselecteerde draad"
 text = """
-With that wire still selected, ask for the Set wire number prompt and press Set with the field empty. An empty number clears the net.
+The wire between -K1 and -F2 is still selected. Ask for the Set wire number prompt for it and press Set with the field empty. An empty number clears that net; 105 stays.
 """
 text_nl = """
-Vraag met die draad nog geselecteerd om de prompt Set wire number en druk op Set met een leeg veld. Een leeg nummer wist het net.
+De draad tussen -K1 en -F2 is nog geselecteerd. Vraag er de prompt Set wire number voor en druk op Set met een leeg veld. Een leeg nummer wist dat net; 105 blijft.
 """
 how = [
   "Press {key:view.command_palette}, type **set wire number** and press Enter.",

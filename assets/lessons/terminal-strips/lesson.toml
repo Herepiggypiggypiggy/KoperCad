@@ -144,8 +144,8 @@ text_nl = """
 De lade Klemmen toont de strook waar je mee werkt als tabel, onder de tekening.
 Je ziet de strook van de geselecteerde klem, anders de strook die je het laatst gebruikte.
 """
-how = ["Press {key:view.terminals_drawer}, or click the **Terminals** tab at the bottom of the window"]
-how_nl = ["Druk op {key:view.terminals_drawer}, of klik onderin op het tabblad **Terminals**"]
+how = ["Press {key:view.terminals_drawer}, or click the **Terminals** button in the tool bar at the bottom of the window"]
+how_nl = ["Druk op {key:view.terminals_drawer}, of klik onderin in de werkbalk op de knop **Terminals**"]
 demo = [
   { press = "view.terminals_drawer" },
 ]

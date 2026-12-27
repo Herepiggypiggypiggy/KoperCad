@@ -16,6 +16,7 @@ use novo_checks::sections_for_rating;
 use novo_checks::wire_size::{Verdict, size_wires};
 use novo_core::WireId;
 use novo_core::{Cable, CableCore, CableId, ChangeSet, Document, Value, Wire};
+use novo_emc::project::NOT_A_WIRE_CURRENT;
 
 /// The building kit's two boards stay as the board generator writes them. With planning values
 /// their 2.5 mm² protective conductors fail the adiabatic check, which takes 0.1 s for a breaker
@@ -36,7 +37,52 @@ pub fn complete_tracked(doc: &mut Document) -> Result<ChangeSet, String> {
     if BOARD_KIT.contains(&doc.project().info().name.as_str()) {
         return Ok(ChangeSet::default());
     }
-    let mut changes = complete_with(doc, true)?;
+    // In the EMC example the field model reads rated currents as wire currents. A planning rating
+    // is for the Calculations sheet only, so it is marked to stay out of the field.
+    let emc = doc.project().info().name == crate::gallery::emc_demo::EMC_EXAMPLE_NAME;
+    let mut changes = ChangeSet::default();
+    for _ in 0..6 {
+        let plan = {
+            let project = doc.project();
+            plan_inputs(project, &project.netlist(), true)
+        };
+        if plan.is_empty() {
+            break;
+        }
+        let ((), more) = doc
+            .transact("Planning values for the calculations", |tx| {
+                for p in &plan {
+                    let basis = format!("{}{BASIS_SUFFIX}", p.key);
+                    let estimated = Some(Value::Text("estimated".to_owned()));
+                    match p.target {
+                        Target::Project => tx.set_info(|info| {
+                            info.properties.insert(p.key.into(), p.value.clone());
+                            info.properties.insert(basis.clone(), "estimated".into());
+                        })?,
+                        Target::Device(id) => {
+                            tx.set_property(id, p.key, Some(p.value.clone()))?;
+                            tx.set_property(id, &basis, estimated)?;
+                            if emc && p.key == "rated_current_a" {
+                                tx.set_property(id, NOT_A_WIRE_CURRENT, Some(Value::Bool(true)))?;
+                            }
+                        }
+                        Target::Wire(id) if p.key == "cross_section_mm2" => {
+                            if let Value::Float(mm2) = p.value {
+                                tx.update::<Wire>(id, |w| w.cross_section_mm2 = Some(mm2))?;
+                                tx.set_property(id, &basis, estimated)?;
+                            }
+                        }
+                        Target::Wire(id) => {
+                            tx.set_property(id, p.key, Some(p.value.clone()))?;
+                            tx.set_property(id, &basis, estimated)?;
+                        }
+                    }
+                }
+                Ok(())
+            })
+            .map_err(|e| e.to_string())?;
+        changes.merge(&more);
+    }
     changes.merge(&size_to_count(doc)?);
     Ok(changes)
 }
@@ -175,54 +221,6 @@ fn is_protective_core(name: &str) -> bool {
     )
 }
 
-fn complete_with(doc: &mut Document, ratings: bool) -> Result<ChangeSet, String> {
-    // The EMC example keeps its device ratings: the EMC field model reads them as wire currents
-    // and the ALU-311 lesson quotes the resulting numbers.
-    let emc = doc.project().info().name == crate::gallery::emc_demo::EMC_EXAMPLE_NAME;
-    let ratings = ratings && !emc;
-    let mut changes = ChangeSet::default();
-    for _ in 0..6 {
-        let plan = {
-            let project = doc.project();
-            plan_inputs(project, &project.netlist(), ratings)
-        };
-        if plan.is_empty() {
-            break;
-        }
-        let ((), more) = doc
-            .transact("Planning values for the calculations", |tx| {
-                for p in &plan {
-                    let basis = format!("{}{BASIS_SUFFIX}", p.key);
-                    let estimated = Some(Value::Text("estimated".to_owned()));
-                    match p.target {
-                        Target::Project => tx.set_info(|info| {
-                            info.properties.insert(p.key.into(), p.value.clone());
-                            info.properties.insert(basis.clone(), "estimated".into());
-                        })?,
-                        Target::Device(id) => {
-                            tx.set_property(id, p.key, Some(p.value.clone()))?;
-                            tx.set_property(id, &basis, estimated)?;
-                        }
-                        Target::Wire(id) if p.key == "cross_section_mm2" => {
-                            if let Value::Float(mm2) = p.value {
-                                tx.update::<Wire>(id, |w| w.cross_section_mm2 = Some(mm2))?;
-                                tx.set_property(id, &basis, estimated)?;
-                            }
-                        }
-                        Target::Wire(id) => {
-                            tx.set_property(id, p.key, Some(p.value.clone()))?;
-                            tx.set_property(id, &basis, estimated)?;
-                        }
-                    }
-                }
-                Ok(())
-            })
-            .map_err(|e| e.to_string())?;
-        changes.merge(&more);
-    }
-    Ok(changes)
-}
-
 /// Takes the planning values back out: every property marked `<key>_basis = estimated` (and a wire
 /// section marked the same way) is removed together with its mark, so the project is as the
 /// example's own drawing left it. A capstone or self-check graded by the Calculations gate starts
@@ -255,6 +253,9 @@ pub fn strip(doc: &mut Document) -> Result<(), String> {
             for key in keys {
                 tx.set_property(*id, key, None)?;
                 tx.set_property(*id, format!("{key}{BASIS_SUFFIX}"), None)?;
+                if key == "rated_current_a" {
+                    tx.set_property(*id, NOT_A_WIRE_CURRENT, None)?;
+                }
             }
         }
         for (id, keys) in &wires {

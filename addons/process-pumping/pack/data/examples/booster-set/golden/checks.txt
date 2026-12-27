@@ -1,1 +1,2 @@
-
+Info check.ambiguous_interruption: Interruption point HAND.24V joins 4 points (pages 5, 6) into one net, a branch; tools that pair interruption points two by two need a name per pair
+Info check.ambiguous_interruption: Interruption point REL.24V joins 6 points (pages 5, 6) into one net, a branch; tools that pair interruption points two by two need a name per pair

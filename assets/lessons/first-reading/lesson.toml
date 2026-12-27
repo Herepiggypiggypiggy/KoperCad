@@ -129,16 +129,16 @@ id = "problems"
 title = "Open the problem pill"
 title_nl = "Open de probleemknop"
 text = """
-The pill in the top bar counts the problems KoperCAD finds while you work. A finished starter has no errors. This one still has one warning about its cabinet door and a few notes.
+The pill in the top bar counts the problems KoperCAD finds while you work. A finished starter has no errors and no warnings. It still has a few notes.
 """
 text_nl = """
-De knop in de bovenbalk telt de problemen die KoperCAD vindt terwijl je werkt. Een afgemaakte starter heeft geen fouten. Deze heeft nog één waarschuwing over de kastdeur en een paar notities.
+De knop in de bovenbalk telt de problemen die KoperCAD vindt terwijl je werkt. Een afgemaakte starter heeft geen fouten. Er staan nog wel een paar notities.
 """
 how = [
-  "Click the pill at the top right. The problem list opens: no errors, one warning (the door of +CAB needs more room) and a few infos. None of them is yours to fix here. Then press {ui:build_order.next}.",
+  "Click the pill at the top right. The problem list opens: no errors, no warnings and a few infos. None of them is yours to fix here. Then press {ui:build_order.next}.",
 ]
 how_nl = [
-  "Klik op de knop rechtsboven. De probleemlijst opent: geen fouten, één waarschuwing (de deur van +CAB heeft meer ruimte nodig) en een paar infos. Niets daarvan hoef je hier op te lossen. Druk dan op {ui:build_order.next}.",
+  "Klik op de knop rechtsboven. De probleemlijst opent: geen fouten, geen waarschuwingen en een paar infos. Niets daarvan hoef je hier op te lossen. Druk dan op {ui:build_order.next}.",
 ]
 point = { ui = "issue.pill" }
 pause = true

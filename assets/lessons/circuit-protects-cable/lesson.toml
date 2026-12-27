@@ -56,8 +56,8 @@ manual = "a reading step: the learner reads what is missing"
 id = "select"
 title = "Select the breaker"
 title_nl = "Selecteer de automaat"
-text = "Close the Calculations window with Esc: it covers the drawing. Then select **-Q1** on the page Pump drives. Its calculation inputs are in the Inspector."
-text_nl = "Sluit het venster Calculations met Esc: het dekt de tekening af. Selecteer dan **-Q1** op de pagina Pump drives. De rekeninvoer staat in de Inspector."
+text = "Close the Calculations pane with Esc. Then select **-Q1** on the page Pump drives. Its calculation inputs are in the Inspector."
+text_nl = "Sluit het paneel Calculations met Esc. Selecteer dan **-Q1** op de pagina Pump drives. De rekeninvoer staat in de Inspector."
 how = [
   "Press Esc to close the window.",
   "Click the symbol of **-Q1**.",

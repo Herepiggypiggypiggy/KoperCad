@@ -38,8 +38,8 @@ You find this fault by trying the circuit and reading the colours of the live vi
 text_nl = """
 Je vindt deze fout door het schema te proberen en de kleuren van de live-weergave te lezen, zoals een monteur met een meter.
 """
-how = ["Press {key:sim.live}."]
-how_nl = ["Druk op {key:sim.live}."]
+how = ["If the window is not showing the drawing, click {ui:switcher.schematic} at the top first.", "Press {key:sim.live}."]
+how_nl = ["Toont het venster de tekening niet, klik dan eerst op {ui:switcher.schematic} bovenaan.", "Druk op {key:sim.live}."]
 hints = ["The live view is switched on from the Simulate menu or with its key."]
 hints_nl = ["De live-weergave zet je aan via het menu Simulate of met de sneltoets."]
 expect = { live = true }

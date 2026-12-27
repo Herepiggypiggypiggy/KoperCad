@@ -214,6 +214,11 @@ impl CabinetState {
         self.scene = CabinetScene::new(theme::cabinet_style());
     }
 
+    /// The smallest text on screen, in points (Preferences).
+    pub(super) fn set_text_floor(&mut self, px: f32) {
+        self.view.min_text_px = px;
+    }
+
     pub(super) fn new() -> Self {
         let mut view = CanvasView::new();
         view.style = theme::canvas_style();
@@ -1819,6 +1824,10 @@ impl NovoApp {
                     ui.weak("Checks off")
                         .on_hover_text(crate::app::checks::CHECKS_OFF)
                 } else {
+                    // The top bar counts the whole project: say this count is the plate's (B7-104).
+                    if plate_roll.red + plate_roll.yellow > 0 {
+                        ui.weak("On this plate:");
+                    }
                     novo_theme::widgets::issue_pill(ui, plate_roll.red, plate_roll.yellow)
                         .on_hover_cursor(egui::CursorIcon::PointingHand)
                 };
@@ -2582,7 +2591,8 @@ impl NovoApp {
                             now,
                             crate::theme::ui_palette().info,
                         );
-                        ui.ctx().request_repaint_after(super::motion::FRAME);
+                        ui.ctx()
+                            .request_repaint_after(super::motion::frame_spacing(ui.ctx()));
                     } else if self.settings.reduce_motion || crate::control::still_pictures() {
                         self.cabinet.drill_cue.cues.clear();
                     }
@@ -2971,17 +2981,22 @@ impl NovoApp {
                                 )
                                 .is_some()
                             })
-                            || self.cabinet.rails.selected.is_some_and(|id| {
-                                self::rail_ends::pick_end(
-                                    project,
-                                    id,
-                                    wx,
-                                    wy,
-                                    3.0 * finger / zoom,
-                                    self::rail_ends::handle_size(zoom),
-                                )
-                                .is_some()
-                            });
+                            || self
+                                .cabinet
+                                .rails
+                                .selected
+                                .filter(|_| !on_surface)
+                                .is_some_and(|id| {
+                                    self::rail_ends::pick_end(
+                                        project,
+                                        id,
+                                        wx,
+                                        wy,
+                                        3.0 * finger / zoom,
+                                        self::rail_ends::handle_size(zoom),
+                                    )
+                                    .is_some()
+                                });
                         if !on_grip
                             && let Some(p) = on_plate.placements.iter().rev().find(|p| {
                                 let f = p.footprint();
