@@ -19,6 +19,8 @@ key ctrl+3
 wait 20
 shot 03-drawer
 check_layout
+click_text "Motor -M1, pin U1" Button
+wait 15
 click_text "Next"
 wait 20
 shot 04-done

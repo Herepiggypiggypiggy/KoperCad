@@ -33,6 +33,15 @@ const TABLE_ROW: f32 = 5.0;
 
 const TABLE_ROWS: usize = 5;
 
+/// Where the revision table was drawn, and what decided it.
+#[derive(Clone, Copy)]
+pub(super) struct TableSpot {
+    block_min: Vec2,
+    corner: Vec2,
+    size: Vec2,
+    at: Vec2,
+}
+
 /// The revision fields a title block prints (DESIGN §7), worked out by the
 /// caller from the issued revisions: the canvas only draws them.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -440,7 +449,7 @@ impl PageScene {
                 }
             }
         }
-        self.title_block(project, page, inner_max, &mut item);
+        self.table_spot = self.title_block(project, page, inner_max, &mut item);
         let mut lines = Vec::new();
         for p in &item.primitives {
             frame_segments(&p.shape, &mut lines);
@@ -466,7 +475,7 @@ impl PageScene {
         page: &novo_core::Page,
         corner: Vec2,
         item: &mut Item,
-    ) {
+    ) -> Option<TableSpot> {
         let color = self.style.frame_color;
         let thin = Stroke::world(0.25, color);
         let size = Vec2::new(TITLE_BLOCK_WIDTH, TITLE_ROW * TITLE_ROWS as f32);
@@ -541,8 +550,7 @@ impl PageScene {
                     },
                 })
             };
-            self.template_block(block, corner, &count, fields, item);
-            return;
+            return self.template_block(block, corner, &count, fields, item);
         }
         item.primitives
             .push(Primitive::stroked(Shape::rect(min, corner), thin));
@@ -584,9 +592,7 @@ impl PageScene {
                 );
             }
         }
-        if let Some(revisions) = self.revisions.as_ref().filter(|r| !r.table.is_empty()) {
-            self.revision_table(&revisions.table, min, size.x, item);
-        }
+        self.draw_revision_table(min, corner, size.x, item)
     }
 
     /// The project's own title block: its cells with their captions above the texts, or beside
@@ -598,7 +604,7 @@ impl PageScene {
         count: &str,
         fields: impl Fn(&str) -> Option<String>,
         item: &mut Item,
-    ) {
+    ) -> Option<TableSpot> {
         const CAPTION: f32 = 1.8;
         const INSET: f32 = 1.2;
         let thin = Stroke::world(0.25, self.style.frame_color);
@@ -671,12 +677,10 @@ impl PageScene {
                 );
             }
         }
-        if let Some(revisions) = self.revisions.as_ref().filter(|r| !r.table.is_empty()) {
-            // Over the right end of a block that runs across the sheet.
-            let width = size.x.min(TITLE_BLOCK_WIDTH);
-            let min = Vec2::new(corner.x - width, min.y);
-            self.revision_table(&revisions.table, min, width, item);
-        }
+        // Over the right end of a block that runs across the sheet.
+        let width = size.x.min(TITLE_BLOCK_WIDTH);
+        let min = Vec2::new(corner.x - width, min.y);
+        self.draw_revision_table(min, corner, width, item)
     }
 
     /// Redraws the bridge bars of the page's jumper groups.
@@ -694,18 +698,84 @@ impl PageScene {
         self.scene.insert(BARS_ITEM, item);
     }
 
-    /// The revision table: Rev, Date, By and what changed, in the width of
-    /// the title block and directly above it (`block_min` is the title
-    /// block's top left). Shows the latest revisions that fit; the oldest
-    /// are left off.
-    fn revision_table(&self, rows: &[RevisionRow], block_min: Vec2, width: f32, item: &mut Item) {
+    /// Draws the revision table, if there is anything to list, and says
+    /// where it stands.
+    fn draw_revision_table(
+        &self,
+        block_min: Vec2,
+        corner: Vec2,
+        width: f32,
+        item: &mut Item,
+    ) -> Option<TableSpot> {
+        let rows = &self
+            .revisions
+            .as_ref()
+            .filter(|r| !r.table.is_empty())?
+            .table;
+        let height = TABLE_ROW * (rows.len().min(TABLE_ROWS) + 1) as f32;
+        let at = self.table_place(block_min, corner, Vec2::new(width, height));
+        self.revision_table(rows, at, width, item);
+        Some(TableSpot {
+            block_min,
+            corner,
+            size: Vec2::new(width, height),
+            at,
+        })
+    }
+
+    /// The top left corner for a revision table of `size`: directly above the
+    /// title block, or, where the drawing is there, beside the block or in the
+    /// sheet's top right corner. Above the block when every place is taken.
+    fn table_place(&self, block_min: Vec2, corner: Vec2, size: Vec2) -> Vec2 {
+        let above = Vec2::new(block_min.x, block_min.y - size.y);
+        let beside = Vec2::new(block_min.x - size.x, corner.y - size.y);
+        let top = Vec2::new(corner.x - size.x, FRAME_MARGIN);
+        let covered = |at: Vec2| {
+            let place = crate::Aabb::from_corners(at, at + size);
+            let drawn = self
+                .scene
+                .query(&place)
+                .into_iter()
+                .filter(|&id| self.scene.get(id).is_some_and(|i| i.selectable))
+                .count();
+            let written = self.sheet.as_ref().map_or(0, |sheet| {
+                let meets =
+                    |min: Vec2, max: Vec2| crate::Aabb::from_corners(min, max).intersects(&place);
+                sheet.lines.iter().filter(|l| meets(l.from, l.to)).count()
+                    + sheet
+                        .texts
+                        .iter()
+                        .filter(|t| meets(t.min, t.min + t.size))
+                        .count()
+            });
+            drawn + written
+        };
+        [above, beside, top]
+            .into_iter()
+            .find(|&at| covered(at) == 0)
+            .unwrap_or(above)
+    }
+
+    /// Moves the revision table when the drawing has come or gone where it
+    /// stands.
+    pub(super) fn settle_revision_table(&mut self, project: &Project) {
+        if let Some(spot) = self.table_spot
+            && self.table_place(spot.block_min, spot.corner, spot.size) != spot.at
+        {
+            self.frame(project);
+        }
+    }
+
+    /// The revision table: Rev, Date, By and what changed, with its top left
+    /// corner at `min`. Shows the latest revisions that fit; the oldest are
+    /// left off.
+    fn revision_table(&self, rows: &[RevisionRow], min: Vec2, width: f32, item: &mut Item) {
         let color = self.style.frame_color;
         let thin = Stroke::world(0.25, color);
         let shown = rows.len().min(TABLE_ROWS);
         let height = TABLE_ROW * (shown + 1) as f32;
-        let min = Vec2::new(block_min.x, block_min.y - height);
         item.primitives.push(Primitive::stroked(
-            Shape::rect(min, Vec2::new(min.x + width, block_min.y)),
+            Shape::rect(min, min + Vec2::new(width, height)),
             thin,
         ));
         for r in 1..=shown {

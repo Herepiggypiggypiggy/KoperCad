@@ -7,7 +7,9 @@
 
 use super::assemble::CraneProject;
 use super::condition::Val;
+use super::module_set::PageKind;
 use super::pages::{Device, Page};
+use super::pairing::BUS_PREFIX;
 use super::profile::StandardProfile;
 use crate::lineup::SpecTexts;
 use std::collections::{BTreeMap, BTreeSet};
@@ -576,7 +578,7 @@ struct PageState {
 /// Deals the places of a row of terminals out again in the order of the device pins they are wired
 /// to, so their wires run down without crossing. Terminals on a rail or interruption point, and
 /// those with no device pin, stay where they are.
-fn line_up_terminals(st: &mut PageState) {
+fn line_up_terminals(st: &mut PageState, right: f64) {
     let mut rows: BTreeMap<i64, Vec<(f64, String)>> = BTreeMap::new();
     for (id, at) in &st.term_partners {
         if st.term_fed.contains(id) {
@@ -589,16 +591,49 @@ fn line_up_terminals(st: &mut PageState) {
                 .push((mean, id.clone()));
         }
     }
-    for row in rows.values_mut() {
+    for (y, row) in &mut rows {
         row.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+        // The terminals of this row that stay put.
+        let fixed: Vec<f64> = st
+            .term_elems
+            .iter()
+            .filter(|(id, t)| {
+                (t.3 * 10.0).round() as i64 == *y && !row.iter().any(|(_, moved)| moved == *id)
+            })
+            .map(|(_, t)| t.2)
+            .collect();
+        let wanted: Vec<f64> = row.iter().map(|(at, _)| *at).collect();
         let mut places: Vec<f64> = row.iter().map(|(_, id)| st.term_elems[id].2).collect();
         places.sort_by(f64::total_cmp);
+        let places = under_partners(&wanted, &fixed, right).unwrap_or(places);
         for ((_, id), x) in row.iter().zip(places) {
             if let Some(t) = st.term_elems.get_mut(id) {
                 t.2 = x;
             }
         }
     }
+}
+
+/// A place for each terminal near the pin it is wired to (`wanted`, left to right), on the 4 mm
+/// grid, 8 mm apart and clear of the terminals that stay put. `None` when the pins are too close
+/// together for that to untangle anything, or the row would leave the sheet.
+fn under_partners(wanted: &[f64], fixed: &[f64], right: f64) -> Option<Vec<f64>> {
+    let (first, last) = (wanted.first()?, wanted.last()?);
+    if last - first < 16.0 * (wanted.len() as f64 - 1.0) {
+        return None;
+    }
+    let mut out: Vec<f64> = Vec::with_capacity(wanted.len());
+    for at in wanted {
+        let mut x = (at / 4.0).round() * 4.0;
+        if let Some(prev) = out.last() {
+            x = x.max(prev + 8.0);
+        }
+        while fixed.iter().any(|f| (x - f).abs() < 8.0) {
+            x += 4.0;
+        }
+        out.push(x);
+    }
+    (out.last()? <= &right).then_some(out)
 }
 
 /// The strip a terminal-strip device stands for, read from its note (`strip -T3 ...`).
@@ -839,6 +874,147 @@ fn ends(
         .collect()
 }
 
+/// Where a column of interruption points stands, from the sheet's origin: their names end there.
+const IP_COLUMN_MM: f64 = 112.0;
+/// The room a long potential name needs under its terminal.
+const FEED_PITCH_MM: f64 = 24.0;
+/// Where a spread row stands: below the boxes of the terminal row, above the explanation.
+const FEED_ROW_MM: f64 = 212.0;
+
+/// Terminals with long potential names under them stand too close at the strip's own pitch: the
+/// names print over each other. Such a row is spread out, in the same order, ending no further
+/// right than the sheet allows, and the names move with their terminals. A row too full to fit
+/// at that pitch is left as it is.
+fn spread_feed_terminals(
+    terms: &mut BTreeMap<String, (String, String, f64, f64)>,
+    feeds: &BTreeMap<String, BTreeSet<String>>,
+    below: &mut BTreeMap<String, (f64, f64)>,
+    left: f64,
+    right: f64,
+) {
+    let row_of = |y: f64| (y * 10.0).round() as i64;
+    let crowded: BTreeSet<i64> = {
+        let mut long: Vec<(i64, f64)> = feeds
+            .iter()
+            .filter(|(name, _)| name.len() > 4)
+            .flat_map(|(_, ids)| ids.iter().filter_map(|id| terms.get(id)))
+            .map(|t| (row_of(t.3), t.2))
+            .collect();
+        long.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.total_cmp(&b.1)));
+        long.windows(2)
+            .filter(|w| w[0].0 == w[1].0 && w[1].1 - w[0].1 < FEED_PITCH_MM)
+            .map(|w| w[0].0)
+            .collect()
+    };
+    for row in crowded {
+        let mut ids: Vec<(f64, String)> = terms
+            .iter()
+            .filter(|(_, t)| row_of(t.3) == row)
+            .map(|(id, t)| (t.2, id.clone()))
+            .collect();
+        ids.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+        let span = FEED_PITCH_MM * (ids.len() as f64 - 1.0);
+        if span > right - left {
+            continue;
+        }
+        let start = ids[0].0.min(right - span).max(left);
+        for (i, (_, id)) in ids.iter().enumerate() {
+            if let Some(t) = terms.get_mut(id) {
+                t.2 = start + FEED_PITCH_MM * i as f64;
+                t.3 = t.3.max(FEED_ROW_MM);
+            }
+        }
+    }
+    for (name, ids) in feeds {
+        let x = ids
+            .iter()
+            .filter_map(|id| terms.get(id))
+            .map(|t| t.2)
+            .min_by(f64::total_cmp);
+        let y = ids
+            .iter()
+            .filter_map(|id| terms.get(id))
+            .map(|t| t.3 + 16.0)
+            .max_by(f64::total_cmp);
+        if let (Some(x), Some(y), Some(spot)) = (x, y, below.get_mut(name)) {
+            spot.0 = x;
+            spot.1 = spot.1.max(y);
+        }
+    }
+}
+
+/// Feeds under neighbouring pins stand a pin pitch apart, too close for their names: each short
+/// name that would sit beside an earlier one is lowered until it has room. Long names (the field
+/// side of a terminal strip) do not fit this way and are left in their row.
+fn stagger_feeds(below: &mut BTreeMap<String, (f64, f64)>) {
+    let mut order: Vec<String> = below.keys().filter(|n| n.len() <= 4).cloned().collect();
+    order.sort_by(|a, b| below[a].0.total_cmp(&below[b].0).then_with(|| a.cmp(b)));
+    let mut placed: Vec<(f64, f64)> = Vec::new();
+    for name in order {
+        let Some(spot) = below.get_mut(&name) else {
+            continue;
+        };
+        // Never down into the title block at the bottom right, nor onto the explanation.
+        let floor = if spot.0 >= 260.0 { 234.0 } else { 250.0 };
+        while spot.1 + 10.0 < floor
+            && placed
+                .iter()
+                .any(|(x, y)| (spot.0 - x).abs() < 12.0 && (spot.1 - y).abs() < 8.0)
+        {
+            spot.1 += 10.0;
+        }
+        placed.push(*spot);
+    }
+}
+
+/// A control sheet reads from the supply down: the conditions of a rung above its coil. Module
+/// templates name the coil row `switching` and the condition row `relay-or-plc-in`, which lies at
+/// the foot of the sheet (under the title block), so on a sheet that holds only loads on the coil
+/// rows and only contacts on the condition row, the rows are swapped for the control sheet's own.
+/// Enable coils (`plc-or-relay-out`) take the row the loads leave free.
+fn coils_below_conditions(project: &CraneProject) -> CraneProject {
+    let load = |s: &str| s.ends_with("_coil") || s.starts_with("lamp") || s.starts_with("horn");
+    let contact = |s: &str| s.contains("contact") || s.contains("aux");
+    let mut out = project.clone();
+    for page in &mut out.pages {
+        let on = |g: &'static str| page.devices.iter().filter(move |d| d.guide == g);
+        let control = page.kind == PageKind::Circuit
+            && on("switching").next().is_some()
+            && on("relay-or-plc-in").next().is_some()
+            && on("switching").all(|d| load(&d.symbol))
+            && on("plc-or-relay-out").all(|d| load(&d.symbol))
+            && on("relay-or-plc-in").all(|d| contact(&d.symbol))
+            && ["terminals", "cable-external", "plug-external"]
+                .iter()
+                .all(|g| page.devices.iter().all(|d| d.guide != *g));
+        if !control {
+            // Elsewhere the foot row still keeps its wiring clear of the explanation text,
+            // unless cables or plugs stand in the space above it.
+            if ["cable-external", "plug-external"]
+                .iter()
+                .all(|g| page.devices.iter().all(|d| d.guide != *g))
+            {
+                for d in &mut page.devices {
+                    if d.guide == "relay-or-plc-in" {
+                        d.guide = "foot-row".to_owned();
+                    }
+                }
+            }
+            continue;
+        }
+        for d in &mut page.devices {
+            let row = match d.guide.as_str() {
+                "switching" => "control-load",
+                "relay-or-plc-in" => "control-condition",
+                "plc-or-relay-out" => "control-enable",
+                _ => continue,
+            };
+            d.guide = row.to_owned();
+        }
+    }
+    out
+}
+
 /// Makes the five spec texts of the project.
 pub fn emit(
     project: &CraneProject,
@@ -846,6 +1022,7 @@ pub fn emit(
     map: &SymbolMap,
     info: &EmitInfo,
 ) -> Emitted {
+    let project = &coils_below_conditions(project);
     let mut out = Emitted::default();
     let mut example = String::new();
     let mut devices = String::new();
@@ -885,6 +1062,11 @@ pub fn emit(
     properties
         .entry(novo_reports::DESIGN_REPORT_PROPERTY.to_owned())
         .or_insert_with(|| super::report::design_markdown(project, &info.name));
+    if !project.checklist.is_empty() {
+        properties
+            .entry(novo_reports::CHECKLIST_PROPERTY.to_owned())
+            .or_insert_with(|| project.checklist.clone());
+    }
     let _ = writeln!(example, "[properties]");
     for (k, v) in &properties {
         let _ = writeln!(example, "{} = {}", q(k), q(v));
@@ -1122,6 +1304,8 @@ pub fn emit(
         }
         let mut below: BTreeMap<String, (f64, f64)> = BTreeMap::new();
         let mut not_below: BTreeSet<String> = BTreeSet::new();
+        // The terminals whose field side each rail stands under.
+        let mut feed_terms: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
         for w in &page.wires {
             // The cable this wire is a core of: the n-th cable of its class on the page.
             let cable_tag = w.cable.as_deref().and_then(|key| {
@@ -1222,6 +1406,15 @@ pub fn emit(
                                 .map(|(x, y)| (*x, *y + 8.0)),
                             _ => None,
                         };
+                        if let End::Pin { id, pin } = other
+                            && pin == "2"
+                            && st.term_elems.contains_key(id)
+                        {
+                            feed_terms
+                                .entry(name.clone())
+                                .or_default()
+                                .insert(id.clone());
+                        }
                         match spot {
                             Some((x, y)) => {
                                 let e = below.entry(name.clone()).or_insert((x, y));
@@ -1388,6 +1581,18 @@ pub fn emit(
         rails.sort_by(|a, b| along(format!("rail:{a}")).total_cmp(&along(format!("rail:{b}"))));
         let mut ips: Vec<&String> = st.ips.iter().collect();
         ips.sort_by(|a, b| along(format!("ip:{a}")).total_cmp(&along(format!("ip:{b}"))));
+        let sheet_right = profile.frame.origin_mm
+            + f64::from(profile.frame.ruler_columns) * profile.frame.column_width_mm
+            - 8.0;
+        spread_feed_terminals(
+            &mut st.term_elems,
+            &feed_terms,
+            &mut below,
+            profile.frame.origin_mm,
+            // The last feed symbol and its name stay inside the frame.
+            sheet_right - 8.0,
+        );
+        stagger_feeds(&mut below);
         for (i, r) in rails.iter().copied().enumerate() {
             all_rails.insert((*r).clone());
             let pe = r == "PE";
@@ -1417,6 +1622,14 @@ pub fn emit(
                 top
             );
         }
+        // Several points with few rails along the top stand in a column of their own at the left:
+        // spread over the top, their long names are crossed by each other's wires.
+        let top_rails = rails
+            .iter()
+            .filter(|r| !(below.contains_key(**r) && !not_below.contains(**r)))
+            .count();
+        let ip_column =
+            ips.len() >= 3 && top_rails <= 2 && ips.iter().all(|n| !st.ip_under.contains_key(*n));
         for (i, n) in ips.iter().copied().enumerate() {
             let _ = writeln!(
                 drawing,
@@ -1427,23 +1640,31 @@ pub fn emit(
                     .get(&(page.number, n.clone()))
                     .cloned()
                     .unwrap_or_else(|| format!("{}{}-{n}", page.function, page.location))),
-                st.ip_under
-                    .get(n)
-                    .and_then(|r| rails.iter().position(|x| *x == r))
-                    .filter(|_| {
-                        st.ip_under
-                            .get(n)
-                            .is_some_and(|r| !(below.contains_key(r) && !not_below.contains(r)))
-                    })
-                    .map_or_else(
-                        || { profile.frame.origin_mm + (i + st.rails.len()) as f64 * pitch + 4.0 },
-                        |at| { profile.frame.origin_mm + at as f64 * pitch + 2.0 },
-                    ),
+                if ip_column {
+                    profile.frame.origin_mm + IP_COLUMN_MM
+                } else {
+                    st.ip_under
+                        .get(n)
+                        .and_then(|r| rails.iter().position(|x| *x == r))
+                        .filter(|_| {
+                            st.ip_under
+                                .get(n)
+                                .is_some_and(|r| !(below.contains_key(r) && !not_below.contains(r)))
+                        })
+                        .map_or_else(
+                            || profile.frame.origin_mm + (i + st.rails.len()) as f64 * pitch + 4.0,
+                            |at| profile.frame.origin_mm + at as f64 * pitch + 2.0,
+                        )
+                },
                 // Neighbouring names are longer than the pitch, so they step down in three rows.
-                top + 16.0 + 10.0 * (i % 3) as f64
+                if ip_column {
+                    top + 16.0 + 10.0 * i as f64
+                } else {
+                    top + 16.0 + 10.0 * (i % 3) as f64
+                }
             );
         }
-        line_up_terminals(&mut st);
+        line_up_terminals(&mut st, sheet_right);
         for (id, (strip, name, x, y)) in &st.term_elems {
             let tag = format!(
                 "{}{}{strip}",
@@ -1638,7 +1859,22 @@ fn interruption_names(project: &CraneProject) -> BTreeMap<(u32, String), String>
         let page = &project.pages[at[i]];
         format!("{}{}-{}", page.function, page.location, points[i].name)
     };
-    let (pairs, left) = pair_scoped(&points, &scope_of);
+    // Collecting lines are never paired: they are named below.
+    let paired: Vec<usize> = (0..points.len())
+        .filter(|&i| !points[i].name.starts_with(BUS_PREFIX))
+        .collect();
+    let (pairs, left) = pair_scoped(
+        &paired
+            .iter()
+            .map(|&i| points[i].clone())
+            .collect::<Vec<_>>(),
+        &paired.iter().map(|&i| scope_of[i]).collect::<Vec<_>>(),
+    );
+    let pairs: Vec<[usize; 2]> = pairs
+        .iter()
+        .map(|[a, b]| [paired[*a], paired[*b]])
+        .collect();
+    let left: Vec<usize> = left.iter().map(|&i| paired[i]).collect();
     let mut out = BTreeMap::new();
     for [a, b] in pairs {
         let name = full(a);
@@ -1648,6 +1884,14 @@ fn interruption_names(project: &CraneProject) -> BTreeMap<(u32, String), String>
     }
     for i in left {
         out.insert((points[i].page, points[i].name.clone()), full(i));
+    }
+    // All points of one collecting line of one crane carry the name of its first page.
+    for i in (0..points.len()).filter(|&i| points[i].name.starts_with(BUS_PREFIX)) {
+        let crane = scope_of[i].0;
+        let first = (0..points.len())
+            .find(|&j| scope_of[j].0 == crane && points[j].name == points[i].name)
+            .unwrap_or(i);
+        out.insert((points[i].page, points[i].name.clone()), full(first));
     }
     out
 }
@@ -1742,6 +1986,30 @@ fn protective_cores(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn long_names_under_a_crowded_strip_get_room_and_stay_on_the_sheet() {
+        let mut terms = std::collections::BTreeMap::new();
+        let mut feeds = std::collections::BTreeMap::new();
+        let mut below = std::collections::BTreeMap::new();
+        for (i, name) in ["M_CRB01_U1", "M_CRB01_V1", "M_CRB01_W1"]
+            .iter()
+            .enumerate()
+        {
+            let x = 380.0 + 8.0 * i as f64;
+            let id = format!("t{i}");
+            terms.insert(
+                id.clone(),
+                ("-T3".to_owned(), (i + 1).to_string(), x, 176.0),
+            );
+            feeds.insert((*name).to_owned(), [id].into());
+            below.insert((*name).to_owned(), (x, 192.0));
+        }
+        super::spread_feed_terminals(&mut terms, &feeds, &mut below, 24.0, 400.0);
+        let xs: Vec<f64> = terms.values().map(|t| t.2).collect();
+        assert_eq!(xs, [352.0, 376.0, 400.0]);
+        assert_eq!(below["M_CRB01_V1"], (376.0, 228.0));
+    }
+
     use super::*;
     use crate::crane_profile::assemble::{Answers, CraneAnswers, generate};
     use crate::crane_profile::condition::Context;
@@ -1816,5 +2084,18 @@ symbol = "iec/contacts/nc"
         assert!(!t.drawing.contains("kind = \"symbol\""));
         assert!(t.wiring.is_empty());
         assert!(!e.skipped_wires.is_empty());
+    }
+
+    #[test]
+    fn terminals_stand_under_their_pins_clear_of_each_other_and_of_fixed_ones() {
+        // Far apart: each under its pin, on the grid, moved off a terminal that stays.
+        assert_eq!(
+            under_partners(&[40.0, 101.0, 102.0, 200.0], &[40.0], 400.0),
+            Some(vec![48.0, 100.0, 108.0, 200.0])
+        );
+        // Pins closer together than the row: the places are only dealt out again.
+        assert_eq!(under_partners(&[40.0, 42.0, 44.0], &[], 400.0), None);
+        // It would leave the sheet.
+        assert_eq!(under_partners(&[0.0, 399.0, 399.0], &[], 400.0), None);
     }
 }

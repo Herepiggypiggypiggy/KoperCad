@@ -19,9 +19,9 @@ fn the_printed_report_states_what_it_is_and_what_to_verify() {
         text.iter()
             .any(|l| l.contains("Edition: IEC 60204-1:2018 (EN IEC 60204-1:2018)"))
     );
-    assert!(text.iter().any(|l| {
-        l.contains("[PASS] 5.3 Supply disconnecting device  (iec60204.supply-disconnect)")
-    }));
+    assert!(text.contains(&"[PASS] 5.3 Supply disconnecting device"));
+    // No internal rule names in what the person reads (B7-373).
+    assert!(!text.iter().any(|l| l.contains("iec60204.")), "{text:?}");
     assert!(
         text.iter()
             .any(|l| l.starts_with("Short-circuit current rating"))
@@ -37,7 +37,7 @@ fn the_printed_report_states_what_it_is_and_what_to_verify() {
     );
     assert!(
         text.iter()
-            .any(|l| l.starts_with("nfpa79.motor-branch-size 7.2: Percentages"))
+            .any(|l| l.starts_with("7.2 ") && l.contains(": Percentages"))
     );
 }
 

@@ -299,6 +299,17 @@ pub struct PortSnapshot {
 }
 
 impl PortSnapshot {
+    /// The port's name as a person reads it.
+    pub fn shown(&self) -> &str {
+        if self.label.is_empty() {
+            &self.id
+        } else {
+            &self.label
+        }
+    }
+}
+
+impl PortSnapshot {
     pub fn new(id: &str, kind: PortKind) -> Self {
         Self {
             id: id.into(),

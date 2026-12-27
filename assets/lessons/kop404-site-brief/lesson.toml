@@ -64,10 +64,10 @@ text_nl = """
 Het enkelpolig schema tekent de hele fabriek van de voeding tot de motoren. Het bovenste vak is de voeding: lees de regel die met Ib begint, de stroom die de fabriek zou trekken.
 """
 how = [
-  "Open {ui:menu.Reports} and choose {ui:cmd.report.singleline}.",
+  "Open {ui:menu.Reports}, then More reports, and choose {ui:cmd.report.singleline}.",
 ]
 how_nl = [
-  "Open {ui:menu.Reports} en kies {ui:cmd.report.singleline}.",
+  "Open {ui:menu.Reports}, dan More reports, en kies {ui:cmd.report.singleline}.",
 ]
 point = { ui = "cmd.report.singleline" }
 expect = { command = "report.singleline" }
@@ -118,8 +118,8 @@ id = "done"
 title = "The brief, in four lines"
 title_nl = "De opdracht in vier regels"
 text = """
-You can now state the site's limits: a main switch of 250 A on 400 V, seven cabinets of one size, a cost you must keep down, and a standards set still to choose. Next: decide how the site splits into cabinets.
+You can now state the site's limits: a main switch of 250 A on 400 V, seven cabinets, money that is limited (the example states no cost figure), and a standards set still to choose. Next: decide how the site splits into cabinets.
 """
 text_nl = """
-Je kunt nu de grenzen van de fabriek noemen: een hoofdschakelaar van 250 A op 400 V, zeven kasten van één maat, kosten die je laag moet houden en een normenset die je nog moet kiezen. Hierna: bepaal hoe de fabriek in kasten wordt verdeeld.
+Je kunt nu de grenzen van de fabriek noemen: een hoofdschakelaar van 250 A op 400 V, zeven kasten, een beperkt budget (het voorbeeld noemt geen bedrag) en een normenset die je nog moet kiezen. Hierna: bepaal hoe de fabriek in kasten wordt verdeeld.
 """

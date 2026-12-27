@@ -67,8 +67,8 @@ manual = "graded by the engine on the learner's own project"
 id = "heat"
 title = "Heat inside limits (estimate)"
 title_nl = "Warmte binnen grenzen (schatting)"
-text = "No device with a temperature limit goes over it in the steady estimate."
-text_nl = "Geen apparaat met een temperatuurgrens komt er in de stationaire schatting overheen."
+text = "No device with a temperature limit goes over it in the steady estimate. The gate works this estimate out by itself, so the step can tick before you run the simulation: run it anyway and read the margins."
+text_nl = "Geen apparaat met een temperatuurgrens komt er in de stationaire schatting overheen. De poort berekent deze schatting zelf, dus de stap kan al afgevinkt zijn voordat je simuleert: simuleer toch en lees de marges."
 expect = { gate = "heat" }
 pause = true
 manual = "graded by the engine on the learner's own project"

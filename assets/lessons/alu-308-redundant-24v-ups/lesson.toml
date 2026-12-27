@@ -120,10 +120,10 @@ id = "wire-module"
 title = "Wire both supplies into the module"
 title_nl = "Bedraad beide voedingen in de module"
 text = """
-Each supply goes to its own pair of inputs, +IN1 and -IN1 for the first, +IN2 and -IN2 for the second. The output pair then feeds the 24 V rail. Never join the two supply outputs outside the module.
+Each supply goes to its own pair of inputs, +IN1 and -IN1 for the first, +IN2 and -IN2 for the second. In a redundant circuit only the output pair feeds the rail. This draft stops short of that: the rail still comes straight from **-G1** and the second supply has no mains, so the drawing is not redundant yet.
 """
 text_nl = """
-Elke voeding gaat naar zijn eigen paar ingangen, +IN1 en -IN1 voor de eerste, +IN2 en -IN2 voor de tweede. Het uitgangspaar voedt dan de 24 V-rail. Verbind de twee voedingsuitgangen nooit buiten de module.
+Elke voeding gaat naar haar eigen paar ingangen: +IN1 en -IN1 voor de eerste, +IN2 en -IN2 voor de tweede. In een redundante schakeling voedt alleen het uitgangspaar de rail. Dit concept gaat zover nog niet: de rail komt nog rechtstreeks van **-G1** en de tweede voeding heeft geen netspanning, dus de tekening is nog niet redundant.
 """
 how = [
   "The new supply is wired already: its pins line up with +IN2 and -IN2.",
@@ -212,8 +212,8 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can design a redundant 24 V supply with a decoupling module, count N+1 from the load, protect each output and name the UPS's two roles. KoperCAD does not yet count the units or fail a supply in the live view; you check that by hand.
+You know what a redundant 24 V supply needs: a decoupling module that alone feeds the rail, mains for each supply, N+1 units counted from the load and an output breaker each. KoperCAD does not yet count the units or fail a supply in the live view; you check that by hand.
 """
 text_nl = """
-Je kunt een redundante 24 V-voeding ontwerpen met een ontkoppelmodule, N+1 tellen uit de belasting, elke uitgang beveiligen en de twee rollen van een UPS benoemen. KoperCAD telt de eenheden nog niet en laat in de live-weergave nog geen voeding uitvallen; dat controleer je zelf.
+Je weet wat een redundante 24 V-voeding nodig heeft: een ontkoppelmodule die als enige de rail voedt, netspanning voor elke voeding, N+1 eenheden geteld uit de belasting en per uitgang een beveiliging. KoperCAD telt de eenheden nog niet en laat in de live-weergave geen voeding uitvallen; dat controleer je zelf.
 """

@@ -21,13 +21,13 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 19,1,Generic,VFD-3KW-400V,VFD-3KW-400V,"Frequency drive 3 kW, 400 V, 3 phase, built-in brake chopper",,"=""=MRH+CAB-U21"""
 20,17,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"'=MRH+CAB-X0:L1, =MRH+CAB-X0:L2, =MRH+CAB-X0:L3, =MRH+CAB-X2:21U, =MRH+CAB-X2:21V, =MRH+CAB-X2:21W, =MRH+CAB-X3:U21.FAST, =MRH+CAB-X3:U21.FWD, =MRH+CAB-X3:U21.REV, =MRH+CAB-X11:1U, =MRH+CAB-X11:1V, =MRH+CAB-X11:1W, =MRH+CAB-X11:2U, =MRH+CAB-X11:2V, =MRH+CAB-X11:2W, =MRH+CAB-X11:B1, =MRH+CAB-X11:B2"
 21,4,Phoenix Contact,3044089,"UT 2,5-PE","Protective conductor terminal block 2.5 mm², green-yellow",,"=""=MRH+CAB-X0:PE, =MRH+CAB-X2:21PE, =MRH+CAB-X2:21SH, =MRH+CAB-X11:PE"""
-22,1,Pilz,777313,PNOZ X3P,"Safety relay PNOZ X3P, 3 NO safety contacts + 1 NC auxiliary, supply 24 to 240 V AC/DC",,"=""=MRH+CAB-K1"""
+22,1,Pilz,777313,PNOZ X3P,"Safety relay PNOZ X3P, 3 NO safety contacts + 1 NC auxiliary, supply 24 to 230 V AC/DC",,"=""=MRH+CAB-K1"""
 23,2,Siemens,3RT2016-1AH02,3RT2016,"Contactor S00, 3 pole, AC-3 9 A / 4 kW at 400 V, coil 48 V AC, 1 NC",,"=""=MRH+CAB-K16, =MRH+CAB-K21"""
 24,5,Siemens,3RT2018-1AH02,3RT2018,"Contactor S00, 3 pole, AC-3 16 A / 7.5 kW at 400 V, coil 48 V AC, 1 NC",,"=""=MRH+CAB-K11, =MRH+CAB-K12, =MRH+CAB-K13, =MRH+CAB-K14, =MRH+CAB-K15"""
 25,2,Siemens,3RT2026-1AH00,3RT2026,"Contactor S0, 3 pole, AC-3 25 A / 11 kW at 400 V, coil 48 V AC",,"=""=MRH+CAB-K0, =MRH+CAB-K2"""
 26,1,Siemens,3RV2011-1GA10,3RV2011,"Motor protection circuit breaker S00, 4.5 to 6.3 A",,"=""=MRH+CAB-Q21"""
 27,1,Siemens,3RV2011-1KA10,3RV2011,"Motor protection circuit breaker S00, 9 to 12.5 A",,"=""=MRH+CAB-Q11"""
-28,1,Siemens,3UG4513-1BR20,3UG4513,"Phase monitoring relay, phase failure and sequence, 3 x 160 to 690 V AC, 2 changeover contacts",,"=""=MRH+CAB-B1"""
+28,1,Siemens,3UG4513-1BR20,3UG4513,"Phase monitoring relay, phase failure and sequence, 3 x 400 V AC, 2 changeover contacts",,"=""=MRH+CAB-B1"""
 
 Cable entries
 Cabinet,Qty,Article,Description,Source,Used by

@@ -48,6 +48,7 @@ manual = "a picked wire has no check: the wire panel has no anchor yet"
 
 [[step]]
 id = "length"
+expect = { wire_field = { at = "-Q1:2", name = "length", equals = 30 } }
 title = "State its length"
 title_nl = "Geef de lengte"
 text = "Scroll the Inspector to **Calculation inputs** of the wire, type 30 in Length m and press Enter. The cable section, 2.5 mm², is already stated. The other pump branch keeps no length, on purpose."

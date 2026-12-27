@@ -13,6 +13,25 @@ fn drive() -> (tempfile::TempDir, Drive) {
     (dir, d)
 }
 
+/// The starter has the room its door needs; a test about a warning takes some of it away.
+fn crowd_the_door(d: &mut Drive) {
+    let doc = d.app.backend.document_mut().expect("open");
+    doc.transact("Less room in front", |tx| {
+        let cab = tx
+            .project()
+            .structures()
+            .find(|s| s.enclosure)
+            .expect("a cabinet")
+            .id;
+        tx.set_property(
+            cab,
+            novo_layout::model::keys::FRONT_CLEARANCE,
+            Some(novo_core::Value::Float(250.0)),
+        )
+    })
+    .expect("set");
+}
+
 fn tags(d: &Drive) -> Vec<String> {
     let mut tags: Vec<String> = d
         .doc()
@@ -363,6 +382,7 @@ fn the_example_cabinet_door_room_problem_is_a_flag_on_the_plate() {
     let (_dir, mut d) = drive();
     let ctx = d.ctx.clone();
     d.app.run(&ctx, Action::OpenStarterExample);
+    crowd_the_door(&mut d);
     d.frame();
     let _ = d.app.shown_problems();
     d.app.sync_flags();
@@ -379,6 +399,22 @@ fn the_example_cabinet_door_room_problem_is_a_flag_on_the_plate() {
             .any(|f| f.detail.0.iter().any(|t| t.contains("more room in front"))),
         "{flags:?}"
     );
+}
+
+#[test]
+fn the_starter_example_opens_without_an_error_or_a_warning() {
+    let (_dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    for _ in 0..200 {
+        d.frame();
+        if !d.app.checks_pending() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    let summary = novo_checks::Summary::of(d.app.shown_problems());
+    assert_eq!((summary.errors, summary.warnings), (0, 0));
 }
 
 #[test]
@@ -517,6 +553,7 @@ fn clearing_the_last_warning_says_so_once_and_opening_a_project_does_not() {
     let (_dir, mut d) = drive();
     let ctx = d.ctx.clone();
     d.app.run(&ctx, Action::OpenStarterExample);
+    crowd_the_door(&mut d);
     for _ in 0..200 {
         d.frame();
         if !d.app.checks_pending() {
@@ -533,7 +570,10 @@ fn clearing_the_last_warning_says_so_once_and_opening_a_project_does_not() {
             .count()
     };
     let before = d.app.wb.issue_ui.last_total;
-    assert!(before.is_some_and(|n| n > 0), "the example has a warning");
+    assert!(
+        before.is_some_and(|n| n > 0),
+        "the crowded door is a warning"
+    );
     assert_eq!(said(&d), 0);
     // The warning is fixed: the next finished check is clean.
     let revision = d.doc().project().revision();
@@ -549,6 +589,7 @@ fn a_new_project_after_one_with_warnings_does_not_say_the_issues_were_cleared() 
     let (_dir, mut d) = drive();
     let ctx = d.ctx.clone();
     d.app.run(&ctx, Action::OpenStarterExample);
+    crowd_the_door(&mut d);
     for _ in 0..200 {
         d.frame();
         if !d.app.checks_pending() {

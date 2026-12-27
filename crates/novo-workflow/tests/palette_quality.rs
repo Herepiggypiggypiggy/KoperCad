@@ -1040,6 +1040,56 @@ fn a_label_that_starts_with_the_typed_word_leads_with_a_selection() {
     }
 }
 
+/// Product walk PW-C-005: with nothing selected, "delete" then Enter must not
+/// run another command (it deleted the page).
+#[test]
+fn a_greyed_command_typed_by_its_whole_name_leads() {
+    let library = Library::builtin().unwrap();
+    let keymap = Keymap::workflow();
+    let palette = Palette::default();
+    let sources = Sources {
+        project: None,
+        library: Some(&library),
+        keymap: &keymap,
+        context: context(),
+        lessons: &[],
+        macros: &[],
+        addons: &[],
+    };
+    for (typed, id) in [
+        ("cut", "edit.cut"),
+        ("duplicate", "edit.duplicate"),
+        ("Delete", "edit.delete"),
+        ("Cut", "edit.cut"),
+        ("Duplicate", "edit.duplicate"),
+        ("Copy", "edit.copy"),
+    ] {
+        let rows = palette.search(typed, &sources);
+        assert_eq!(position(&rows, id), Some(0), "{typed}");
+    }
+}
+
+/// Ledger row R2B33-3.
+#[test]
+fn plate_in_the_cabinet_finds_the_plate_drawing_near_the_top() {
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let library = Library::builtin().unwrap();
+    let mut context = context();
+    context.workspace_prefix = "cabinet.";
+    let sources = Sources {
+        project: None,
+        library: Some(&library),
+        keymap: &keymap,
+        context,
+        lessons: &[],
+        macros: &[],
+        addons: &[],
+    };
+    let rows = palette.search("plate", &sources);
+    let at = position(&rows, "export.plate").expect("listed");
+    assert!(at <= 2, "Export plate drawing is number {}", at + 1);
+}
+
 /// Build 8 walk: after "add card" the word `plc` ran Add PLC card instead of what it runs on a
 /// fresh install. While a lesson runs, what was picked before never decides what a word does.
 #[test]

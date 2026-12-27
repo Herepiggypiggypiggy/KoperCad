@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-problems-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 next
 expect "Walk the problems"
 shot 03-next-card
@@ -35,6 +37,8 @@ wait 6
 wait 12
 shot 03-next-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 conveyor
 expect "Conveyor: no control supply"
 shot 04-conveyor-card
@@ -49,25 +53,23 @@ wait 8
 wait 12
 shot 04-conveyor-after
 check_layout
-note step 5 live
-expect "Switch the live view on"
-shot 05-live-card
+try click_text "Next"
+wait 12
+note step 5 forward
+expect "Run the conveyor"
+shot 05-forward-card
 key shift+l
 wait 6
-wait 12
-shot 05-live-after
-check_layout
-note step 6 forward
-expect "Run the conveyor"
-shot 06-forward-card
 hold_device -S2
 wait 12
 wait 12
-shot 06-forward-after
+shot 05-forward-after
 check_layout
-note step 7 mixer
+try click_text "Next"
+wait 12
+note step 6 mixer
 expect "Mixer: the star path"
-shot 07-mixer-card
+shot 06-mixer-card
 key ctrl+k
 wait 4
 text "Mixer"
@@ -77,19 +79,23 @@ wait 10
 drag_pin -K4:22 -K5:A1 12
 wait 8
 wait 12
-shot 07-mixer-after
+shot 06-mixer-after
 check_layout
-note step 8 mixer-start
+try click_text "Next"
+wait 12
+note step 7 mixer-start
 expect "Start the mixer in star"
-shot 08-mixer-start-card
+shot 07-mixer-start-card
 hold_device -S5
 wait 12
 wait 12
-shot 08-mixer-start-after
+shot 07-mixer-start-after
 check_layout
-note step 9 safety
+try click_text "Next"
+wait 12
+note step 8 safety
 expect "Safety: the relay cannot reset"
-shot 09-safety-card
+shot 08-safety-card
 key ctrl+k
 wait 4
 text "Safety"
@@ -99,11 +105,13 @@ wait 10
 drag_pin -S7:14 -K7:S34 12
 wait 8
 wait 12
-shot 09-safety-after
+shot 08-safety-after
 check_layout
-note step 10 plc
+try click_text "Next"
+wait 12
+note step 9 plc
 expect "The PLC inputs"
-shot 10-plc-card
+shot 09-plc-card
 key ctrl+k
 wait 4
 text "PLC inputs"
@@ -111,27 +119,42 @@ wait 6
 key Enter
 wait 10
 wait 12
-shot 10-plc-after
+shot 09-plc-after
 check_layout
-note step 11 standards
+try click_text "Next"
+wait 12
+note step 10 standards
 expect "Run the standards check on the whole project"
-shot 11-standards-card
+shot 10-standards-card
 key ctrl+k
 wait 4
 text "Standards check"
 wait 6
 key Enter
 wait 6
+click_anchor standards.iec60204
+wait 10
 wait 12
-shot 11-standards-after
+shot 10-standards-after
 check_layout
-note step 12 handover
+try click_text "Next"
+wait 12
+note step 11 handover
 expect "Before you hand it over"
-shot 12-handover-card
+shot 11-handover-card
+click_text "You hand over and open items are listed" Button
+wait 8
 wait 12
-shot 12-handover-after
+shot 11-handover-after
 check_layout
-wait_s 2
+try click_text "Next"
+wait 12
+note step 12 done
+expect "What you can do now"
+shot 12-done-card
+wait 12
+shot 12-done-after
+check_layout
 try click_text "Next"
 wait 12
 shot 99-finished

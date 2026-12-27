@@ -530,7 +530,11 @@ impl CommandField {
             _ => None,
         };
         self.rect = Some(area.response.rect);
-        if self.open.is_some() && area.response.clicked_elsewhere() {
+        // Next on the lesson card goes on with what is open here.
+        let on_card = ctx
+            .pointer_interact_pos()
+            .is_some_and(|p| crate::card_press::on_card(ctx, p));
+        if self.open.is_some() && area.response.clicked_elsewhere() && !on_card {
             self.close();
         }
         picked

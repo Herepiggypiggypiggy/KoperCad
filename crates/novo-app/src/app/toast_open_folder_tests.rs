@@ -53,12 +53,19 @@ fn open_folder_on_a_toast_does_not_only_dismiss_it() {
         pressed,
         modifiers: egui::Modifiers::NONE,
     };
+    crate::app::system_open::take_recorded();
     frame(&mut d, vec![egui::Event::PointerMoved(pos)]);
     frame(&mut d, vec![button(true)]);
     frame(&mut d, vec![button(false)]);
     frame(&mut d, vec![]);
-    // The folder was handed to the system opener: the toast is not simply dismissed (a missing
-    // opener on a test machine raises its own error, which is fine).
+    // The folder was handed to the system opener (a test run only records it), and the toast
+    // was not simply dismissed.
+    let opened = crate::app::system_open::take_recorded();
+    let folder = dir.path().display().to_string();
+    assert!(
+        opened.len() == 1 && opened[0].ends_with(&folder),
+        "{opened:?}"
+    );
     let toast = d
         .app
         .messages

@@ -23,6 +23,8 @@ wait 6
 wait 12
 shot 02-pick-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 rename
 expect "Rename with find and replace"
 shot 03-rename-card
@@ -35,6 +37,8 @@ wait 6
 wait 12
 shot 03-rename-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 renumber
 expect "Close the gaps"
 shot 04-renumber-card
@@ -47,6 +51,8 @@ wait 6
 wait 12
 shot 04-renumber-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 join
 expect "Two terminals with the same name are one terminal"
 shot 05-join-card
@@ -59,6 +65,8 @@ wait 6
 wait 12
 shot 05-join-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 spares
 expect "Leave room for the next change"
 shot 06-spares-card
@@ -71,13 +79,14 @@ wait 6
 wait 12
 shot 06-spares-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 kind
 expect "Kind, level and jumper"
 shot 07-kind-card
 wait 12
 shot 07-kind-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 8 order
@@ -100,13 +109,14 @@ wait 6
 wait 12
 shot 09-restore-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 done
 expect "You can keep a terminal strip in order"
 shot 10-done-card
 wait 12
 shot 10-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

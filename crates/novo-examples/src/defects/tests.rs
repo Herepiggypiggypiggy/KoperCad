@@ -166,3 +166,24 @@ fn bad_files_are_refused() {
     assert!(Defects::parse(twice).unwrap_err().0.contains("twice"));
     assert!(Defects::parse("schema = 1\nexample = \"x\"\nbogus = 1").is_err());
 }
+
+#[test]
+fn the_missing_earth_wire_is_right_on_either_end() {
+    let defects = embedded("pump-station").expect("embedded");
+    let d2 = |subject: &str, kind: Option<&str>| {
+        let one = Findings {
+            findings: vec![Reported {
+                subject: subject.to_owned(),
+                kind: kind.map(str::to_owned),
+                text: String::new(),
+            }],
+        };
+        grade(&defects, &one).found
+    };
+    for subject in ["-M1", "-U1", "-X1"] {
+        assert_eq!(d2(subject, Some("safety")), ["D2"], "{subject}");
+    }
+    // The drive's own bonding defect still wins a finding that names no kind.
+    assert_eq!(d2("-U1", None), ["D3"]);
+    assert_eq!(d2("-X1", None), ["D2"]);
+}

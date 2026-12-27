@@ -2,7 +2,7 @@ format = 1
 id = "standards-check"
 version = 1
 status = "early"
-title = "Check the drawing against a standard"
+title = "Read a standards report and save it"
 summary = "Tick the standards your machine is built to, read what passes, fails and cannot be judged yet, and save the report for the customer."
 track = "outputs"
 paths = [{ id = "project-lead", order = 90 }]
@@ -13,7 +13,7 @@ topics = ["standards", "compliance", "report", "iec 60204-1"]
 needs = ["design-checks"]
 next = ["safety-functions"]
 project = "@example"
-title_nl = "Controleer de tekening tegen een norm"
+title_nl = "Lees een normrapport en bewaar het"
 summary_nl = "Vink de normen aan waarvoor je machine gebouwd is, lees wat slaagt, faalt en nog niet te beoordelen is, en bewaar het rapport voor de klant."
 
 [[step]]
@@ -119,8 +119,8 @@ point = { ui = "standards.assumptions" }
 id = "calculations"
 title = "Follow a verdict back to its number"
 title_nl = "Volg een oordeel terug naar zijn getal"
-text = "A verdict you doubt can be traced. The Calculations window shows the number behind it, with the clause, per circuit: cable rating, voltage drop, breaking capacity, short circuit, disconnection."
-text_nl = "Een oordeel waaraan je twijfelt is na te trekken. Het venster Calculations toont het getal erachter, met de clausule, per groep: kabelbelasting, spanningsval, schakelvermogen, kortsluiting, uitschakeling."
+text = "A verdict you doubt can be traced. The Calculations pane shows the number behind it, with the clause, per circuit: cable rating, voltage drop, breaking capacity, short circuit, disconnection."
+text_nl = "Een oordeel waaraan je twijfelt is na te trekken. Het paneel Calculations toont het getal erachter, met de clausule, per groep: kabelbelasting, spanningsval, schakelvermogen, kortsluiting, uitschakeling."
 how = [
   "Press {ui:standards.calculations}.",
   "Pick a circuit and compare its numbers with the verdict in the report.",

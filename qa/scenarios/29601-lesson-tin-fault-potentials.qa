@@ -15,13 +15,14 @@ wait 6
 wait 12
 shot 01-live-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 report
 expect "The report"
 shot 02-report-card
 wait 12
 shot 02-report-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 3 ask-why
@@ -36,6 +37,8 @@ wait 6
 wait 12
 shot 03-ask-why-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 read
 expect "Click the coil and read"
 shot 04-read-card
@@ -46,7 +49,6 @@ wait 6
 wait 12
 shot 04-read-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 5 where
@@ -82,6 +84,8 @@ wait 10
 wait 12
 shot 06-repair-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 verify
 expect "Prove the repair"
 shot 07-verify-card
@@ -96,13 +100,14 @@ wait 12
 wait 12
 shot 07-verify-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 report-back
 expect "Write the fault report"
 shot 08-report-back-card
 wait 12
 shot 08-report-back-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

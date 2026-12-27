@@ -35,6 +35,8 @@ key Enter
 wait 12
 shot 02-profile-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 open-calc
 expect "Open the Calculations window"
 shot 03-open-calc-card
@@ -47,6 +49,8 @@ wait 6
 wait 12
 shot 03-open-calc-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 energy-tab
 expect "Open the Energy tab"
 shot 04-energy-tab-card
@@ -55,6 +59,8 @@ wait 10
 wait 12
 shot 04-energy-tab-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 predict
 expect "Predict the saving"
 shot 05-predict-card

@@ -1,0 +1,179 @@
+# TIN-211 fault scenario: two faults at once. The coil conductor at -F2:96 is open (nothing pulls in) and pole 5-6 of
+# -K1 does not close (the motor loses a phase). The first hides the second. Base: the Gate 1 motor starter.
+format = 1
+id = "tin-fault-two-coil-and-pole"
+version = 1
+status = "early"
+kind = "challenge"
+title = "Two faults: the dead coil hides the lost pole"
+title_nl = "Twee fouten: de dode spoel verbergt de verloren pool"
+explain = "First the conductor at -F2:96 was open, so the coil never got voltage. Behind it, pole 5-6 of -K1 did not close. That second fault could not show while the contactor never pulled in. After the first repair the function has to be run all the way to the motor terminals."
+explain_nl = "Eerst was de geleider bij -F2:96 onderbroken, dus de spoel kreeg nooit spanning. Daarachter sloot pool 5-6 van -K1 niet. Die tweede fout kon niet blijken zolang de contactor nooit aantrok. Na de eerste reparatie moet je de functie tot aan de motorklemmen uitvoeren."
+summary = "The pump will not start. You repair what you find, and the motor still does not run right. Use the meter to find both faults and prove the whole function."
+summary_nl = "De pomp start niet. Je herstelt wat je vindt en de motor loopt nog steeds niet goed. Vind met de meter beide fouten en bewijs de hele functie."
+track = "fault-finding"
+paths = [{ id = "tin-earth-faults", order = 40 }]
+order = 133
+level = "intermediate"
+minutes = 20
+topics = ["simulation", "live", "troubleshooting", "fault-finding", "masked fault", "meter"]
+needs = ["live-view"]
+next = ["tin-fault-two-stop"]
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = "Two things can be wrong at once, and you only see the first until you have repaired it. Switch the live view on and work one symptom at a time."
+text_nl = "Er kunnen twee dingen tegelijk mis zijn en je ziet alleen het eerste tot je het hebt hersteld. Zet de live-weergave aan en werk een verschijnsel per keer af."
+how = [ "Press {key:sim.live}." ]
+how_nl = [ "Druk op {key:sim.live}." ]
+hints = [ "The live view is switched on from the Simulate menu or with its key." ]
+hints_nl = [ "De live-weergave zet je aan via het menu Simulate of met de sneltoets." ]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "try"
+title = "The report, and try start"
+title_nl = "De melding en start proberen"
+text = "The night shift says: the pump will not start. Press start and see. Hold start (**-S1**), let go, and watch the coil **-K1**."
+text_nl = "De nachtploeg zegt: de pomp start niet. Probeer het. Houd start (**-S1**) ingedrukt, laat los en kijk naar de spoel **-K1**."
+how = [ "Hold the round badge of **-S1** in the drawing, then let go." ]
+how_nl = [ "Houd de ronde badge van **-S1** in de tekening ingedrukt en laat los." ]
+hints = [ "Start only closes while you hold it." ]
+hints_nl = [ "Start sluit alleen zolang je hem ingedrukt houdt." ]
+plant = [ { defect = "conductor_open", at = "-F2:96" }, { defect = "contact_stuck_open", device = "-K1", pin = "5" } ]
+expect = { all = [ { pole_closed = "-S1" }, { not = { coil_on = "-K1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "kind"
+title = "What kind of fault is it?"
+title_nl = "Wat voor soort fout is het?"
+text = "Even while start is held the coil does not pull in. Which fault fits, before you meter anything?"
+text_nl = "Zelfs met start ingedrukt trekt de spoel niet aan. Welke fout past daarbij, voor je iets meet?"
+how = [ "Pick the option that fits what you saw." ]
+how_nl = [ "Kies de optie die past bij wat je zag." ]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [ "The holding contact is broken", "The path to the coil is open", "The stop button is welded closed", "The motor winding is open" ]
+options_nl = [ "Het houdcontact is kapot", "Het pad naar de spoel is open", "De stopknop is vastgelast", "De motorwikkeling is onderbroken" ]
+answer = 1
+why = "A broken holding contact would still let the coil pull in while start is held, and a welded stop button would not stop it from pulling in. So something in the series path to the coil is open."
+why_nl = "Een kapot houdcontact laat de spoel nog aantrekken zolang start is ingedrukt en een vastgelaste stopknop verhindert dat niet. Dus iets in het seriepad naar de spoel is open."
+
+[[step]]
+id = "split-a"
+title = "Split the path: first half"
+title_nl = "Splits het pad: eerste helft"
+text = "Meter the path from start to the coil with the supply isolated, from **-S1:14** to **-F2:95**. A healthy conductor beeps near 0 ohm."
+text_nl = "Meet het pad van start naar de spoel met de voeding afgeschakeld, van **-S1:14** naar **-F2:95**. Een gezonde geleider piept bijna op 0 ohm."
+how = [ "Press {ui:live.measure} on the Live potentials card, choose {ui:live.measure.resistance}, click pin **14** of **-S1** and pin **95** of **-F2**." ]
+how_nl = [ "Druk op {ui:live.measure} op de kaart Live potentials, kies {ui:live.measure.resistance}, klik op pen **14** van **-S1** en op pen **95** van **-F2**." ]
+hints = ["A meter reading takes two pin clicks: red lead first, then black."]
+hints_nl = ["Een meting is twee keer op een pen klikken: eerst rood, dan zwart."]
+expect = { measured = { kind = "resistance", between = ["-S1:14", "-F2:95"], at_most = 5 } }
+solve = [ { measure = { kind = "resistance", between = ["-S1:14", "-F2:95"] } } ]
+
+[[step]]
+id = "split-b"
+title = "Split the path: second half"
+title_nl = "Splits het pad: tweede helft"
+text = "Now the other half, from **-F2:96** to **-K1:A1**."
+text_nl = "Nu de andere helft, van **-F2:96** naar **-K1:A1**."
+how = [ "Click pin **96** of **-F2** and pin **A1** of **-K1**." ]
+how_nl = [ "Klik op pen **96** van **-F2** en op pen **A1** van **-K1**." ]
+hints = ["A meter reading takes two pin clicks: red lead first, then black."]
+hints_nl = ["Een meting is twee keer op een pen klikken: eerst rood, dan zwart."]
+expect = { measured = { kind = "resistance", between = ["-F2:96", "-K1:A1"], open = true } }
+solve = [ { measure = { kind = "resistance", between = ["-F2:96", "-K1:A1"] } } ]
+
+[[step]]
+id = "repair-first"
+title = "Repair the first fault"
+title_nl = "Herstel de eerste fout"
+text = "**Goal:** the conductor at **-F2:96** reads open. Repair it on the Defects card by naming **-F2**. The card will say how many hidden faults remain."
+text_nl = "**Doel:** de geleider bij **-F2:96** leest open. Herstel hem op de Defects-kaart door **-F2** te noemen. De kaart zegt hoeveel verborgen fouten er nog zijn."
+how = [ "Press {key:view.command_palette}, type **defects** and press Enter.", "Click the field Faulty device, type **-F2** and press Repair this device under it. Float the card first if it is cut off." ]
+how_nl = [ "Druk op {key:view.command_palette}, typ **defects** en druk op Enter.", "Klik op het veld Faulty device, typ **-F2** en druk eronder op Repair this device. Laat de kaart eerst zweven als hij afgesneden is." ]
+hints = [ "The device is the one your readings pointed at." ]
+hints_nl = [ "Het apparaat is het apparaat waar je metingen naar wezen." ]
+expect = { faults_left = 1 }
+solve = [ { command = "sim.defects" }, { repair = "-F2" } ]
+
+[[step]]
+id = "retest"
+title = "Run the whole function again"
+title_nl = "Voer de hele functie opnieuw uit"
+text = "One hidden fault is left. Start the pump the way an operator does: hold **-S1**, let go, and check that **-K1** stays in."
+text_nl = "Er is nog een verborgen fout. Start de pomp zoals een bediener: houd **-S1** ingedrukt, laat los en kijk of **-K1** aangetrokken blijft."
+how = [ "On the Control circuit page hold the badge of **-S1**, then let go." ]
+how_nl = [ "Houd op de pagina Control circuit de badge van **-S1** ingedrukt en laat los." ]
+hints = ["Hold start a moment, let go, and watch the coil."]
+hints_nl = ["Houd start even ingedrukt, laat los en kijk naar de spoel."]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "pole-one"
+title = "Meter a closed pole"
+title_nl = "Meet een gesloten pool"
+text = "The coil is in, yet the motor does not run normally. A closed pole has no voltage across it. Check pole 1: **-K1:1** to **-K1:2**."
+text_nl = "De spoel is aangetrokken, toch draait de motor niet normaal. Over een gesloten pool staat geen spanning. Controleer pool 1: **-K1:1** naar **-K1:2**."
+how = [ "Open the Main circuit page. Click the Measure card title if the card is folded.", "Choose {ui:live.measure.voltage}, click pin **1** and pin **2** of **-K1**." ]
+how_nl = [ "Open de pagina Main circuit. Klik op de titel van de kaart Measure als die dichtgevouwen is.", "Kies {ui:live.measure.voltage} en klik op pen **1** en pen **2** van **-K1**." ]
+hints = ["A meter reading takes two pin clicks: red lead first, then black."]
+hints_nl = ["Een meting is twee keer op een pen klikken: eerst rood, dan zwart."]
+expect = { measured = { kind = "voltage", between = ["-K1:1", "-K1:2"], at_most = 5 } }
+solve = [ { measure = { kind = "voltage", between = ["-K1:1", "-K1:2"] } } ]
+
+[[step]]
+id = "pole-three"
+title = "Find the open pole"
+title_nl = "Vind de open pool"
+text = "Now pole 3: **-K1:5** to **-K1:6**. Compare it with pole 1."
+text_nl = "Nu pool 3: **-K1:5** naar **-K1:6**. Vergelijk met pool 1."
+how = [ "Click pin **5** and pin **6** of **-K1**." ]
+how_nl = [ "Klik op pen **5** en pen **6** van **-K1**." ]
+hints = ["A meter reading takes two pin clicks: red lead first, then black."]
+hints_nl = ["Een meting is twee keer op een pen klikken: eerst rood, dan zwart."]
+expect = { measured = { kind = "voltage", between = ["-K1:5", "-K1:6"], at_least = 100 } }
+solve = [ { measure = { kind = "voltage", between = ["-K1:5", "-K1:6"] } } ]
+
+[[step]]
+id = "repair-second"
+title = "Repair the second fault"
+title_nl = "Herstel de tweede fout"
+text = "**Goal:** pole 5-6 does not close although the coil is in. Repair it on the Defects card by naming **-K1**."
+text_nl = "**Doel:** pool 5-6 sluit niet terwijl de spoel aangetrokken is. Herstel hem op de Defects-kaart door **-K1** te noemen."
+how = [ "Press {key:view.command_palette}, type **defects** and press Enter.", "Click the field Faulty device, type **-K1** and press Repair this device under it. Float the card first if it is cut off." ]
+how_nl = [ "Druk op {key:view.command_palette}, typ **defects** en druk op Enter.", "Klik op het veld Faulty device, typ **-K1** en druk eronder op Repair this device. Laat de kaart eerst zweven als hij afgesneden is." ]
+hints = [ "The device is the one your readings pointed at." ]
+hints_nl = [ "Het apparaat is het apparaat waar je metingen naar wezen." ]
+expect = { faults_left = 0 }
+solve = [ { command = "sim.defects" }, { repair = "-K1" } ]
+
+[[step]]
+id = "prove"
+title = "Prove the whole function"
+title_nl = "Bewijs de hele functie"
+text = "With the last repair the plant is at rest. Start again, then read **-K1:5** to **-K1:6**: a closed pole has no voltage across it."
+text_nl = "Met de laatste reparatie staat de installatie in rust. Start opnieuw en meet dan **-K1:5** naar **-K1:6**: over een gesloten pool staat geen spanning."
+how = [ "On the Control circuit page hold the badge of **-S1**, then let go.", "Read the voltage from pin **5** to pin **6** of **-K1**. The leads are still there from before; if not, click both pins on the Main circuit page." ]
+how_nl = [ "Houd op de pagina Control circuit de badge van **-S1** ingedrukt en laat los.", "Meet de spanning van pen **5** naar pen **6** van **-K1**. De meetpennen zitten daar nog; zo niet, klik beide pennen aan op de pagina Main circuit." ]
+hints = ["Use the same two pins as before. The order of the two does not matter."]
+hints_nl = ["Gebruik dezelfde twee pennen als eerder. De volgorde maakt niet uit."]
+expect = { all = [ { coil_on = "-K1" }, { measured = { kind = "voltage", between = ["-K1:5", "-K1:6"], at_most = 5 } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } }, { page = "Main circuit" }, { measure = { kind = "voltage", between = ["-K1:5", "-K1:6"] } } ]
+
+[[step]]
+id = "report-back"
+title = "Write the report"
+title_nl = "Schrijf het rapport"
+text = "Note two faults: an open conductor at -F2:96, then pole 5-6 of -K1; both repaired and the motor terminals fed. You now know to run the whole function after every repair."
+text_nl = "Noteer twee fouten: een onderbroken geleider bij -F2:96, daarna pool 5-6 van -K1; beide hersteld en de motorklemmen onder spanning. Je weet nu dat je na elke reparatie de hele functie uitvoert."

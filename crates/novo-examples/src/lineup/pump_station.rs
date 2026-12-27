@@ -210,7 +210,17 @@ pub fn pump_station(input: &PumpStationInput) -> Result<PumpStation, LineupError
         short_circuit_ka: input.short_circuit_ka,
         diversity: input.scheme.duty as f64 / total as f64,
     };
-    let mut lineup = lineup_from_rows(&[row], &supply)?.lineup;
+    let from = lineup_from_rows(&[row], &supply)?;
+    let mut lineup = from.lineup;
+    // A station is one enclosure. A larger demand comes back split into sections, which the
+    // station drawing has no pages for.
+    if lineup.groups.is_empty() {
+        return Err(LineupError(format!(
+            "{total} pumps of {} kW ask about {:.0} A, more than the incoming switch of one \
+             cabinet carries (125 A). Use fewer or smaller pumps, or draw the station as two.",
+            report.motor_kw, from.demand_a_estimate
+        )));
+    }
     let (kind, sensing) = match input.control {
         Control::Level => (
             "Pump station",
@@ -310,11 +320,22 @@ fn size(i: &PumpStationInput) -> Result<PumpStationReport, LineupError> {
         .motor_kw
         .filter(|kw| *kw <= 37.0)
         .ok_or_else(|| {
-            LineupError(format!(
-                "a pump needs about {:.1} kW at the shaft; the planning model draws motors up to \
-                 37 kW. Use more duty pumps or a lower head.",
-                shaft
-            ))
+            // In a pipe that is too small nearly all of the head is friction: more pumps or a
+            // lower static head would not help there.
+            let friction = s.loss_m(i.flow_m3h);
+            LineupError(if friction > 0.5 * head {
+                format!(
+                    "a pump would need about {shaft:.1} kW at the shaft, because the pipe is too \
+                     small for this flow: {friction:.0} of the {head:.0} m of head are friction, \
+                     with water at {:.1} m/s. Use a larger pipe.",
+                    s.velocity(i.flow_m3h)
+                )
+            } else {
+                format!(
+                    "a pump needs about {shaft:.1} kW at the shaft; the planning model draws \
+                     motors up to 37 kW. Use more duty pumps or a lower head."
+                )
+            })
         })?
         .max(0.37);
     let velocity = s.velocity(i.flow_m3h);

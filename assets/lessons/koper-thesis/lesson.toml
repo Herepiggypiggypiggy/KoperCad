@@ -100,8 +100,8 @@ manual = "graded by the engine on the learner's own project"
 id = "heat"
 title = "The heat stays inside its limits"
 title_nl = "De warmte blijft binnen de grenzen"
-text = "Every device with a temperature limit stays inside it in the steady estimate. The estimate is not exact: say in your rationale how much margin you want before you trust it."
-text_nl = "Elk apparaat met een temperatuurgrens blijft er in de stationaire schatting binnen. De schatting is niet exact: zeg in je verantwoording hoeveel marge je wilt voordat je haar vertrouwt."
+text = "Every device with a temperature limit stays inside it in the steady estimate. The estimate is not exact: say in your rationale how much margin you want before you trust it. The gate works this estimate out by itself, so the step can tick before you run the simulation: run it anyway and read the margins."
+text_nl = "Elk apparaat met een temperatuurgrens blijft er in de stationaire schatting binnen. De schatting is niet exact: zeg in je verantwoording hoeveel marge je wilt voordat je haar vertrouwt. De poort berekent deze schatting zelf, dus de stap kan al afgevinkt zijn voordat je simuleert: simuleer toch en lees de marges."
 how = ["Press {key:view.command_palette}, type heat and choose {ui:cmd.heat.simulate}."]
 how_nl = ["Druk op {key:view.command_palette}, typ heat en kies {ui:cmd.heat.simulate}."]
 expect = { gate = "heat" }

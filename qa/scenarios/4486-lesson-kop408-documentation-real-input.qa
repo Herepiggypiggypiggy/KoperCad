@@ -1,5 +1,6 @@
 @title KOP-408 documentation lesson by real input: device list, a note, an issued revision, the handover question (kop408-documentation-that-survives-the-author)
 @area Learn
+@auto_next
 # Hand-written companion of 4483: the generated walk issues the revision and writes the handover with "Do it for me".
 key ctrl+k
 wait 4

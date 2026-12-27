@@ -7,8 +7,8 @@ format = 1
 id = "kop406-validate-against-a-known-case"
 version = 1
 status = "ready"
-title = "Test a model against a case you know"
-title_nl = "Toets een model aan een geval dat je kent"
+title = "What testing against a known case proves"
+title_nl = "Wat toetsen aan een bekend geval bewijst"
 summary = "See what agreeing with a benchmark proves and what it does not, why two models agreeing is no validation, and what the cabinet's Heat panel labels and checks."
 summary_nl = "Zie wat overeenkomen met een benchmark bewijst en wat niet, waarom twee modellen die overeenkomen geen validatie zijn en wat het Heat-paneel van de kast labelt en controleert."
 track = "koper"
@@ -60,8 +60,18 @@ options_nl = [
   "Helemaal niets over je kast: een benchmark zegt hoe snel de solver is, niet of hij klopt",
 ]
 answer = 1
-why = "The benchmark checks the flow core on a simple box. A cabinet result adds the wall films, the solids, the ducts and the openings, and those are not covered by that case. A benchmark proves a part, not your cabinet."
+why = "The benchmark checks the flow core on a simple box. A cabinet result adds the heat passing through the walls, the solids, the ducts and the openings, and those are not covered by that case. A benchmark proves a part, not your cabinet. It also says nothing about speed."
 why_nl = "De benchmark toetst de stromingskern op een eenvoudige box. Een kastresultaat voegt de wandfilms, de vaste delen, de kanalen en de openingen toe, en die vallen niet onder dat geval. Een benchmark bewijst een deel, niet jouw kast."
+wrong = [
+  "A benchmark on a box says nothing about films, ducts and vents, so its 1 percent does not carry over to your cabinet.",
+  "",
+  "A benchmark does check whether the answer is right, on its own case. It is not a speed test.",
+]
+wrong_nl = [
+  "Een benchmark op een box zegt niets over wandfilms, kanalen en openingen, dus zijn 1 procent geldt niet voor jouw kast.",
+  "",
+  "Een benchmark toetst juist of het antwoord klopt, op zijn eigen geval. Het is geen snelheidstest.",
+]
 
 [[step]]
 id = "proof"
@@ -90,8 +100,18 @@ options_nl = [
   "Een echte kast met gelogde temperaturen",
 ]
 answer = 2
-why = "Two models can share one mistake, and a hand calculation is a third model. The program counts only a measured cabinet or licensed data as validation, and its register lists the measured cabinet as planned, not done. That is why the heat result stays not validated."
+why = "Two models can share one mistake, and a hand calculation is a third model. The program counts only a measured cabinet or licensed data as validation, and its list of reference cases names the measured cabinet as planned, not done. That is why the heat result stays not validated."
 why_nl = "Twee modellen kunnen één fout delen en een handberekening is een derde model. Het programma telt alleen een gemeten kast of gelicentieerde data als validatie, en zijn register noemt de gemeten kast gepland, niet gedaan. Daarom blijft het warmteresultaat niet gevalideerd."
+wrong = [
+  "Agreement is not proof: two models can share the same mistake.",
+  "A hand calculation is another model, not a measurement.",
+  "",
+]
+wrong_nl = [
+  "Overeenstemming is geen bewijs: twee modellen kunnen dezelfde fout delen.",
+  "Een handberekening is weer een model, geen meting.",
+  "",
+]
 
 [[step]]
 id = "cabinet"
@@ -100,7 +120,7 @@ title_nl = "Open de kast"
 text = "The sample project has a cabinet with devices on a plate. Open it, so the heat view has something to work on."
 text_nl = "Het voorbeeldproject heeft een kast met apparaten op een plaat. Open hem, zodat de warmteweergave iets heeft om op te werken."
 how = [
-  "Click {ui:switcher.cabinet} in the top bar.",
+  "Click the {ui:switcher.cabinet} in the top bar.",
 ]
 how_nl = [
   "Klik op {ui:switcher.cabinet} in de bovenbalk.",
@@ -154,6 +174,16 @@ options_nl = [
 answer = 1
 why = "The verdict is the solver's margin per device against limits taken from the parts data. The tag keeps the reader from taking it for a measurement. A running result is also marked Preliminary: it can still change until the run ends."
 why_nl = "De oordeelregel is de marge per apparaat uit de solver tegen grenzen uit de onderdelengegevens. Het label voorkomt dat de lezer het voor een meting houdt. Een lopend resultaat heet ook Preliminary: het kan nog veranderen tot de run klaar is."
+wrong = [
+  "You did not type the temperatures; the solver calculated them.",
+  "",
+  "Rounding does not make a model exact.",
+]
+wrong_nl = [
+  "Je hebt de temperaturen niet ingetypt; de solver heeft ze berekend.",
+  "",
+  "Afronden maakt een model niet exact.",
+]
 
 [[step]]
 id = "balance"
@@ -184,16 +214,26 @@ options_nl = [
 answer = 0
 why = "How far heat in and heat out are apart at the end of the run is a conservation check. A solver that loses heat is wrong, but one that balances can still be wrong about every temperature. Passing the check is necessary, not enough."
 why_nl = "Hoe ver warmte-in en warmte-uit uit elkaar liggen aan het einde van de run is een behoudscontrole. Een solver die warmte verliest is fout, maar een solver die sluit kan nog steeds elke temperatuur verkeerd hebben. Slagen is nodig, niet genoeg."
+wrong = [
+  "",
+  "A balance can close while every device temperature is wrong.",
+  "The balance says nothing about whether the loss figures in the parts data are right.",
+]
+wrong_nl = [
+  "",
+  "Een balans kan kloppen terwijl elke apparaattemperatuur fout is.",
+  "De balans zegt niets over of de verlieswaarden in de onderdeelgegevens kloppen.",
+]
 
 [[step]]
 id = "own"
 title = "Your own known case"
 title_nl = "Je eigen bekende geval"
 text = """
-For a number that matters, find a case where you know the answer and run the model on it first: one device, a plain box, a hand value. Note how far the model is off, and keep that note with the result.
+For a number that matters, find a case where you know the answer and run the model on it first: one device, a plain box, a hand value. You do not run one in this lesson: for a heat result that means a real enclosure, a known load and a thermometer. Note how far the model is off, and keep that note with the result.
 """
 text_nl = """
-Zoek voor een getal dat ertoe doet een geval waarvan je het antwoord kent en draai het model eerst daarop: één apparaat, een gewone box, een handwaarde. Noteer hoe ver het model ernaast zit en bewaar die notitie bij het resultaat.
+Zoek voor een getal dat ertoe doet een geval waarvan je het antwoord kent en draai het model eerst daarop: één apparaat, een gewone box, een handwaarde. In deze les doe je dat niet zelf: voor een warmteresultaat is dat een echte kast, een bekende last en een thermometer. Noteer hoe ver het model ernaast zit en bewaar die notitie bij het resultaat.
 """
 
 [[step]]

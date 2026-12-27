@@ -365,13 +365,13 @@ pub(in crate::app) fn water_bottling(site: &mut Site, palette: &[Entry]) -> Resu
     let mut wire = |a: (InstanceId, &str), b: (InstanceId, &str)| {
         link(site, PortRef::new(a.0, a.1), PortRef::new(b.0, b.1)).map(|_| ())
     };
-    wire((water_mcc, "feeder_drive"), (booster, "supply"))?;
     wire((water_mcc, "feeder_star_delta"), (treatment, "supply"))?;
     wire((line_mcc, "feeder_drive"), (filler, "supply"))?;
     wire((line_mcc, "feeder_dol"), (belt, "supply"))?;
-    wire((line_mcc, "feeder_star_delta"), (palletiser, "supply"))?;
-    wire((water_mcc, "feeder_dol"), (packer, "supply"))?;
-    wire((line_mcc, "feeder_dol"), (labeller, "supply"))?;
+    // The pumps and the machines with a cabinet of their own are larger than an MCC feeder.
+    for machine in [booster, labeller, packer, palletiser] {
+        wire((control, "out400"), (machine, "supply"))?;
+    }
     wire((control, "out400"), (water_mcc, "supply"))?;
     wire((control, "out400"), (line_mcc, "supply"))?;
     wire((control, "out24"), (water_plc, "supply"))?;

@@ -30,7 +30,7 @@ title = "The brief"
 title_nl = "De opdracht"
 text = """
 The conveyor line is drawn, laid out in its cabinet and passes its design checks. It has an emergency stop button, but no safety function, and its circuits lack the values the calculations need.
-Make it a design you can hand over. The engine grades five gates and lists the open ones. There are no hints, and Skip cannot finish this lesson.
+Make it a design you can hand over. The engine grades five gates and lists the open ones. There is no Hint button, and Skip cannot finish this lesson.
 """
 text_nl = """
 De transportlijn is getekend, ingedeeld in zijn kast en haalt de ontwerpcontroles. Hij heeft een noodstopknop, maar geen veiligheidsfunctie, en de groepen missen de waarden die de berekeningen nodig hebben.
@@ -127,11 +127,11 @@ title = "The heat stays inside its limits"
 title_nl = "De warmte blijft binnen de grenzen"
 text = """
 Every device with a temperature limit has to stay inside it in the steady estimate. More devices mean more losses.
-Heat is an estimate, as everywhere in the program: a small margin is a reason to look closer, not proof.
+Heat is an estimate, as everywhere in the program: a small margin is a reason to look closer, not proof. The gate works this estimate out by itself, so the step can tick before you run the simulation: run it anyway and read the margins.
 """
 text_nl = """
 Elk apparaat met een temperatuurgrens moet er in de stationaire schatting binnen blijven. Meer apparaten betekent meer verlies.
-Warmte is een schatting, zoals overal in het programma: een kleine marge is een reden om beter te kijken, geen bewijs.
+Warmte is een schatting, zoals overal in het programma: een kleine marge is een reden om beter te kijken, geen bewijs. De poort berekent deze schatting zelf, dus de stap kan al afgevinkt zijn voordat je simuleert: simuleer toch en lees de marges.
 """
 how = [
   "Press {key:view.command_palette}, type heat and choose {ui:cmd.heat.simulate}.",

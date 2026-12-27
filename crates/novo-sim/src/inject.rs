@@ -417,6 +417,61 @@ pub fn resting_after_repair(
     Some(gone)
 }
 
+/// The held coils that have to let go so that `proof` needs a new start: a line still sealed in
+/// from before the repair would pull the proof's coil in by itself, at once or when its timers
+/// have run. Lines the proof does not come from keep running. `None` when that cannot be done by
+/// dropping single lines, and the caller rests the whole plant.
+pub fn resting_for_proof(
+    project: &Project,
+    manual: &PoleState,
+    forced: &BTreeSet<SymbolId>,
+    held: &BTreeSet<SymbolId>,
+    clock: &Clock,
+    proof: &[&str],
+) -> Option<BTreeSet<SymbolId>> {
+    let wanted: BTreeSet<SymbolId> = proof
+        .iter()
+        .filter_map(|name| device_by_text(project, name).ok())
+        .flat_map(|device| project.symbols_of_device(device))
+        .filter(|s| is_coil(s))
+        .map(|s| s.id)
+        .collect();
+    let netlist = project.netlist();
+    // Where the plant ends up on its own: every timer given time to run out, stage by stage.
+    let comes_on = |held: &BTreeSet<SymbolId>| {
+        let mut clock = clock.clone();
+        let mut on = held.clone();
+        for _ in 0..4 {
+            on = crate::settle_timed(project, &netlist, manual, forced, &on, &mut clock).energized;
+            clock.advance(3600.0);
+        }
+        !on.is_disjoint(&wanted)
+    };
+    let mut kept = held.clone();
+    let mut gone = BTreeSet::new();
+    if wanted.is_empty() || !comes_on(&kept) {
+        return Some(gone);
+    }
+    for device in project.devices() {
+        let coils: BTreeSet<SymbolId> = project
+            .symbols_of_device(device.id)
+            .into_iter()
+            .filter(|s| is_coil(s))
+            .map(|s| s.id)
+            .collect();
+        if coils.is_disjoint(&kept) {
+            continue;
+        }
+        let without: BTreeSet<SymbolId> = kept.difference(&coils).copied().collect();
+        if !comes_on(&without) {
+            gone.extend(coils);
+            kept = without;
+            break;
+        }
+    }
+    (!comes_on(&kept)).then_some(gone)
+}
+
 /// The device with this tag text, accepting the short form of [`full_name`].
 pub fn device_by_text(project: &Project, text: &str) -> Result<novo_core::DeviceId, PinProblem> {
     device_exact(project, &full_name(project, text))

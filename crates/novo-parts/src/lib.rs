@@ -79,8 +79,8 @@ pub use assign::{
     AssignMode, Confidence, PartCandidate, PartProposal, Suggestion, assign_cable_part,
     assign_choices, assign_part, assign_terminal_part, auto_assign_parts, catalog_entry,
     clear_parts, find_project_part, is_terminal_block, missing_parts, missing_parts_summary,
-    propose_parts, remove_unused_parts, suggest_for_device, suggest_for_terminal,
-    suggestions_for_device, terminal_kind_of, terminal_part, unused_parts,
+    propose_parts, propose_parts_for, remove_unused_parts, suggest_for_device,
+    suggest_for_terminal, suggestions_for_device, terminal_kind_of, terminal_part, unused_parts,
 };
 pub use bmecat::{
     BmecatError, BmecatRead, ECLASS_CLASS_KEY, ETIM_CLASS_KEY, ListedCadFile, import_bmecat,

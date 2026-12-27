@@ -1465,10 +1465,9 @@ impl NovoApp {
                 PartsAction::OpenLanding(id) => {
                     if let Some(dir) = win.suppliers.landing(&id) {
                         let _ = std::fs::create_dir_all(&dir);
-                        ctx.open_url(egui::OpenUrl::new_tab(format!(
-                            "file:///{}",
-                            dir.display().to_string().replace('\\', "/")
-                        )));
+                        if let Err(e) = crate::app::system_open::open_path(&dir) {
+                            error = Some(format!("Could not open {}: {e}", dir.display()));
+                        }
                     }
                 }
                 PartsAction::StopSupplier => win.suppliers.stop(),

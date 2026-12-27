@@ -394,6 +394,7 @@ impl NovoApp {
             });
         }
         if change_options {
+            self.learn_command("project.options");
             self.open_options();
         }
         let narrow = ui.available_width() < ONE_ROW_WIDTH;
@@ -576,6 +577,9 @@ impl NovoApp {
             self.set_plc_address_style(style);
         }
         if let Some(format) = export {
+            if id == "bom" {
+                self.learn_command("export.bom");
+            }
             self.export_report(&id, format);
         }
         if add_page {

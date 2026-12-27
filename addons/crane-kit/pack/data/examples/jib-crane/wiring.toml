@@ -62,7 +62,7 @@ mm2 = 6.0
 page = "1"
 from = "jq1"
 to = "s52:1"
-mm2 = 6.0
+mm2 = 10.0
 
 [[wire]]
 page = "1"
@@ -74,7 +74,7 @@ mm2 = 6.0
 page = "1"
 from = "jq2"
 to = "s52:3"
-mm2 = 6.0
+mm2 = 10.0
 
 [[wire]]
 page = "1"
@@ -178,7 +178,7 @@ mm2 = 2.5
 page = "2"
 from = "jx1"
 to = "s92:1"
-mm2 = 2.5
+mm2 = 6.0
 
 [[wire]]
 page = "2"
@@ -197,7 +197,7 @@ mm2 = 2.5
 page = "2"
 from = "jx2"
 to = "s92:3"
-mm2 = 2.5
+mm2 = 6.0
 
 [[wire]]
 page = "2"
@@ -216,7 +216,7 @@ mm2 = 2.5
 page = "2"
 from = "jx3"
 to = "s92:5"
-mm2 = 2.5
+mm2 = 6.0
 
 [[wire]]
 page = "2"
@@ -307,7 +307,7 @@ mm2 = 2.5
 page = "2"
 from = "j145"
 to = "s130:1"
-mm2 = 2.5
+mm2 = 6.0
 
 [[wire]]
 page = "2"
@@ -331,7 +331,7 @@ mm2 = 2.5
 page = "2"
 from = "j152"
 to = "s132:1"
-mm2 = 2.5
+mm2 = 6.0
 
 [[wire]]
 page = "2"
@@ -355,7 +355,7 @@ mm2 = 2.5
 page = "2"
 from = "j159"
 to = "s134:1"
-mm2 = 2.5
+mm2 = 6.0
 
 [[wire]]
 page = "2"
@@ -481,37 +481,37 @@ mm2 = 1.5
 page = "3"
 from = "s216:2"
 to = "s221:1"
-mm2 = 1.5
+mm2 = 2.5
 
 [[wire]]
 page = "3"
 from = "s216:4"
 to = "s221:3"
-mm2 = 1.5
+mm2 = 2.5
 
 [[wire]]
 page = "3"
 from = "s216:6"
 to = "s221:5"
-mm2 = 1.5
+mm2 = 2.5
 
 [[wire]]
 page = "3"
 from = "s221:2"
 to = "s226:L1"
-mm2 = 1.5
+mm2 = 2.5
 
 [[wire]]
 page = "3"
 from = "s221:4"
 to = "s226:L2"
-mm2 = 1.5
+mm2 = 2.5
 
 [[wire]]
 page = "3"
 from = "s221:6"
 to = "s226:L3"
-mm2 = 1.5
+mm2 = 2.5
 
 [[wire]]
 page = "3"
@@ -523,27 +523,27 @@ mm2 = 1.5
 page = "3"
 from = "s226:U"
 to = "s236:1"
-mm2 = 1.5
+mm2 = 2.5
 
 [[wire]]
 page = "3"
 from = "s226:V"
 to = "s238:1"
-mm2 = 1.5
+mm2 = 2.5
 via = [[48.0, 150.0], [56.0, 150.0]]
 
 [[wire]]
 page = "3"
 from = "s226:W"
 to = "s240:1"
-mm2 = 1.5
+mm2 = 2.5
 via = [[56.0, 146.0], [72.0, 146.0]]
 
 [[wire]]
 page = "3"
 from = "s226:PE2"
 to = "s242:1"
-mm2 = 1.5
+mm2 = 2.5
 via = [[64.0, 142.0], [88.0, 142.0]]
 
 [[wire]]

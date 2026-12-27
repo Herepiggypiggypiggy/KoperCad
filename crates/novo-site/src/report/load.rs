@@ -260,7 +260,7 @@ pub fn load_balance(site: &Site, ratings: &Ratings) -> LoadBalance {
                 out.notes.push(Note {
                     severity: Severity::Warning,
                     message: format!(
-                        "{}: {} is asked for {:.0} A and gives {:.0} A",
+                        "{}: {} is asked for {:.1} A and gives {:.1} A",
                         b.name, f.name, f.demand_a, f.capacity_a
                     ),
                 });

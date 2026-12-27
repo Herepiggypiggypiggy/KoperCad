@@ -17,6 +17,7 @@
 //! - The cogs the source carries (project properties `cog:<file>` and
 //!   `cog:<file>:st`) come along. A file name the target already uses for a
 //!   different cog is renamed, and the appended devices' `sim.cog` with it.
+//! - The supply's data (`supply.*` project properties) comes along where the target has none.
 //! - Not carried over: other project information, blocks (their objects arrive as
 //!   plain objects), terminal block definitions, revisions and dismissals.
 
@@ -129,6 +130,24 @@ fn carry_cogs(tx: &mut Tx<'_>, source: &Project) -> Result<BTreeMap<String, Stri
     Ok(renamed)
 }
 
+/// Copies the incoming supply's data (`supply.*` project properties: voltage, short-circuit
+/// current) where the target states none. Without a supply voltage nothing in the project
+/// powers up in the live view.
+fn carry_supply(tx: &mut Tx<'_>, source: &Project) -> Result<()> {
+    let have = &tx.project().info().properties;
+    let missing: Vec<(String, Value)> = source
+        .info()
+        .properties
+        .iter()
+        .filter(|(key, _)| key.starts_with("supply.") && !have.contains_key(*key))
+        .map(|(key, value)| (key.clone(), value.clone()))
+        .collect();
+    if missing.is_empty() {
+        return Ok(());
+    }
+    tx.set_info(|info| info.properties.extend(missing))
+}
+
 /// Appends `source` to the project of `tx`, under `structure`. Part of the
 /// caller's transaction, so one undo step.
 pub fn append_project(
@@ -166,6 +185,8 @@ pub fn append_project(
             }
         }
     }
+
+    carry_supply(tx, source)?;
 
     for p in source.potentials() {
         let found = tx

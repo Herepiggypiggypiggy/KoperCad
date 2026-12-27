@@ -7,7 +7,7 @@ use novo_core::{AddonBlock, DeviceTag, Document, Project};
 use novo_machine::cosim::StepConfig;
 use novo_machine::hoist_loop::HoistLoop;
 
-use crate::app::controller::live::{generic_profile, profile_from_table};
+use crate::app::controller::live::{HoldBy, generic_profile, profile_from_table};
 use crate::app::drive_run::{self, DriveRun};
 use crate::app::hoist_run::{self, HoistRun};
 use crate::app::live::LiveView;
@@ -252,6 +252,42 @@ fn a_pressed_estop_stops_the_hoist_even_with_the_rocker_held_and_the_reset_relea
         run.height_m(0) > stopped + 0.1,
         "it lifts again after the reset"
     );
+}
+
+/// PW-B-104 and 132: a rocker held, or latched with Sticky, through an emergency stop moves
+/// nothing after the reset until it has been let go.
+#[test]
+fn a_rocker_held_through_an_estop_waits_to_be_let_go() {
+    let doc = doc();
+    for sticky in [false, true] {
+        let (mut live, id) = radio(&doc);
+        live.ctl.sticky = sticky;
+        let at = |live: &crate::app::live::LiveView| {
+            let i = live.ctl.set.instance(&id).unwrap();
+            i.controller.position("hoist").unwrap().to_owned()
+        };
+        act(&mut live, &id, press("start"));
+        live.ctl.hold(&id, "hoist", HoldBy::Mouse, Some("up2"));
+        live.ctl.apply_holds();
+        assert_eq!(at(&live), "up2");
+        act(&mut live, &id, press("estop"));
+        live.ctl.apply_holds();
+        act(
+            &mut live,
+            &id,
+            Action::Reset {
+                control: "estop".into(),
+            },
+        );
+        act(&mut live, &id, press("start"));
+        live.ctl.apply_holds();
+        assert_eq!(at(&live), "off", "sticky {sticky}");
+        live.ctl.hold(&id, "hoist", HoldBy::Mouse, None);
+        live.ctl.apply_holds();
+        live.ctl.hold(&id, "hoist", HoldBy::Mouse, Some("up2"));
+        live.ctl.apply_holds();
+        assert_eq!(at(&live), "up2", "a new press works, sticky {sticky}");
+    }
 }
 
 #[test]

@@ -76,8 +76,12 @@ impl Package {
                 limits.max_package_bytes / (1024 * 1024)
             )));
         }
-        let mut archive = zip::ZipArchive::new(Cursor::new(bytes))
-            .map_err(|e| AddonError::NotAPackage(e.to_string()))?;
+        // The zip library's own words ("Could not find EOCD") help nobody at the screen.
+        let mut archive = zip::ZipArchive::new(Cursor::new(bytes)).map_err(|_| {
+            AddonError::NotAPackage(
+                "it is not a .kcaddon package, or the download is incomplete".to_owned(),
+            )
+        })?;
         if archive.len() > limits.max_entries {
             return Err(AddonError::TooLarge(format!(
                 "{} entries; the limit is {}",

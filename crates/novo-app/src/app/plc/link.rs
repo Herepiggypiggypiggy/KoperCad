@@ -46,7 +46,7 @@ impl NovoApp {
         if index.cards().is_empty() {
             self.message(
                 Level::Info,
-                "The project has no PLC cards. Add one with: add card DI16 DQ8",
+                "The project has no PLC cards. Add one: press Ctrl+K and type add card DI16 DQ8",
             );
             return Vec::new();
         }

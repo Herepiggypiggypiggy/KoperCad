@@ -110,7 +110,8 @@ how_nl = [
   "Klik op **dol-starter** in de lijst. De regel onder de lijst begint met **Takes** gevolgd door de drie nieuwe tags, in de volgorde van het venster.",
   "Druk op **Place**. De drie apparaten volgen nu de aanwijzer. Ga naar een vrije plek op pagina **Motor 2** en klik: ze landen daar en blijven geselecteerd.",
 ]
-expect = { count = { kind = "symbol", page = "Motor 2", at_least = 3 } }
+expect = { all = [ { signal = "dol_starter_placed" }, { count = { kind = "symbol", page = "Motor 2", at_least = 3 } } ] }
+manual = "The replay has no op that places a macro from the window"
 
 [[step]]
 id = "tags"

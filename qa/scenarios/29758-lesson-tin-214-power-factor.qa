@@ -1,6 +1,7 @@
 @title Lesson walk by real input at 1920: Real power, reactive power and the capacitor bank (tin-214-power-factor)
 @area Learn
 @sizes 1920x1080
+@auto_next
 # Typed Inspector steps hand-patched after `kopercad-cli lesson qa tin-214-power-factor`. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4

@@ -620,7 +620,11 @@ fn rows_ui(
         ui.add_space(4.0);
         novo_theme::widgets::section_label(ui, "Generated sheets");
         for s in sheets {
-            ui.weak(format!("      {} ({})", s.name, s.report));
+            ui.weak(format!(
+                "      {} ({})",
+                s.name,
+                novo_revisions::report_title(&s.report)
+            ));
         }
     }
 }
