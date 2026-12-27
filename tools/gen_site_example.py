@@ -171,7 +171,9 @@ front_clearance_mm = 1000.0
 auto_entries = true
 '''
     for loc, title, _ in SECTIONS:
-        cab += f'\n[[section]]\nlocation = "{loc}"\ndescription = "{title}"\nauto_entries = true\nbusbar_a = {BUSBAR_A[loc]:.1f}\n'
+        cab += ('\n# The buttons and selectors are on the doors, so each feeder section\'s box is chosen for its\n'
+                '# plate alone (sized with them on the plate, the release relays would push it to 600 x 800).\n' if loc == SECTIONS[0][0] else '\n')
+        cab += f'[[section]]\nlocation = "{loc}"\ndescription = "{title}"\nauto_entries = true\nbusbar_a = {BUSBAR_A[loc]:.1f}\nsize = "Polyester 500 x 600 x 250"\n'
     open(f"{OUT}/cabinet.toml", "w").write(cab)
 
 

@@ -791,7 +791,7 @@ fn sections(spec: &Spec) -> Vec<Section<'_>> {
         auto_entries: s.auto_entries && s.entries.is_empty(),
         entries: &s.entries,
         busbar_a: s.busbar_a,
-        size: None,
+        size: Some(s.size.as_str()).filter(|n| !n.is_empty()),
         allow_small: false,
         restore: false,
         standalone: s.standalone,

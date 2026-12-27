@@ -162,7 +162,7 @@ fn three_feeder_cabinets_need_more_than_one_plate_together() {
     let (plate_five, five) = plate_and_need("+CAB5");
     let (plate_six, six) = plate_and_need("+CAB6");
     let (plate_seven, seven) = plate_and_need("+CAB7");
-    assert_eq!(plate_five, (550.0, 700.0));
+    assert_eq!(plate_five, (450.0, 550.0));
     assert_eq!(plate_six, plate_five, "one plate size");
     assert_eq!(plate_seven, plate_five, "one plate size");
     assert_eq!(
@@ -170,8 +170,8 @@ fn three_feeder_cabinets_need_more_than_one_plate_together() {
         (1408.0, 1559.0, 1529.0),
         "Plate needed, cm2"
     );
-    let one_plate = 550.0 * 700.0 / 100.0;
-    assert!(five + six < one_plate, "two of them fit one plate");
+    let one_plate = 450.0 * 550.0 / 100.0;
+    assert!(five + six > one_plate, "not even two of them fit one plate");
     assert_eq!(five + six + seven, 4496.0);
     assert!(five + six + seven > one_plate, "three do not");
 }

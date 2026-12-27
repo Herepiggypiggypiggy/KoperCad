@@ -639,6 +639,10 @@ pub struct SectionSpec {
     /// Sections that name one share the bar: it is the inter-section busbar.
     #[serde(default)]
     pub busbar_a: Option<f64>,
+    /// The section's enclosure chosen by name from the standard sizes; empty means the smallest
+    /// size that fits.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub size: String,
 }
 
 /// One cable entry of the enclosure. Its position is a share along the wall, so it follows the
