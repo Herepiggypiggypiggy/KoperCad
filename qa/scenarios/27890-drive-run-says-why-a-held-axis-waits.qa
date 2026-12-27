@@ -28,6 +28,8 @@ key Enter
 wait 20
 click_text "Start"
 wait 20
+click_text "Main / start" Button
+wait 20
 scroll 1190 620 -300
 wait 10
 expect "not pulled in (reset?)"
@@ -46,6 +48,9 @@ hold_text "Hold to press"
 wait 40
 release
 wait 40
+# Main was left on before the reset: the key must be released and pressed again for the main contactor.
+click_text "Main / start" Button
+wait 10
 click_text "Main / start" Button
 wait 20
 hold_text "Bridge Forward" @0.81
