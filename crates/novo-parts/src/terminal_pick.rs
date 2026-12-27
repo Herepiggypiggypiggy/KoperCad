@@ -100,7 +100,15 @@ macro_rules! size {
 /// The ladder, smallest first.
 pub const TERMINAL_SIZES: &[TerminalSize] = &[
     size!(
-        "UT 2,5", 2.5, 0.14, 4.0, 24.0, 5.2, "3044076", Some("3044089"), "3044092"
+        "UT 2,5",
+        2.5,
+        0.14,
+        4.0,
+        24.0,
+        5.2,
+        "3044076",
+        Some("3044089"),
+        "3044092"
     ),
     size!(
         "UT 4", 4.0, 0.14, 6.0, 32.0, 6.2, "3044102", None, "3044128"
