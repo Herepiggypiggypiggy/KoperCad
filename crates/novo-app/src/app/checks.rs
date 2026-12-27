@@ -618,6 +618,7 @@ impl NovoApp {
                         self.learn_row("issues.list", "Waive with a reason…", waive.rect);
                         if waive.clicked() {
                             self.wb.issue_ui.waiving = Some((*i, String::new()));
+                            self.wb.issue_ui.waive_focus = true;
                             ui.close();
                         }
                         if self.settings.ai.enabled {
@@ -779,6 +780,9 @@ impl NovoApp {
                     .desired_width(f32::INFINITY),
             );
             self.anchor("issues.waive_reason", field.rect, "Reason");
+            if std::mem::take(&mut self.wb.issue_ui.waive_focus) {
+                field.request_focus();
+            }
             if self.wb.issue_ui.waiver_date.is_empty() {
                 self.wb.issue_ui.waiver_date = crate::app::revisions::today();
             }
