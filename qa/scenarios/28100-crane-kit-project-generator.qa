@@ -76,9 +76,13 @@ expect "Pages this makes"
 expect_not "to fix"
 expect_not "enter a value"
 check_layout
+# The slow-speed currents are not given: three points to check, ticked before the project is made.
+click_text "I have looked at the"
+wait 3
 click_text "Create project"
 wait 60
-expect "Open points"
+# The Open points card is not on screen at this size (it shows at 1920x1080): the new project is checked by its title block.
+expect "Incoming supply and main switch"
 expect "Demo crane"
 expect_not " errors"
 shot created

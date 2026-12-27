@@ -76,6 +76,9 @@ expect "Pages this makes"
 expect_not "to fix"
 expect_not "enter a value"
 check_layout
+# The slow-speed currents are not given: three points to check, ticked before the project is made.
+click_text "I have looked at the"
+wait 3
 click_text "Create project"
 wait 60
 expect "Open points"

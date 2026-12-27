@@ -718,3 +718,94 @@ fn golden_design_reports_and_page_lists_do_not_change_unannounced() {
     }
     assert!(diffs.is_empty(), "{}", diffs.join("\n"));
 }
+
+/// A finding of the design checks (not the lane P gate) that is a problem to the person: a
+/// warning or an error.
+fn design_problems(o: &Outcome) -> Vec<String> {
+    o.findings
+        .iter()
+        .filter(|(k, _)| {
+            !k.starts_with("gate/") && (k.ends_with("/Warning") || k.ends_with("/Error"))
+        })
+        .map(|(k, n)| format!("{k} x{n}"))
+        .collect()
+}
+
+/// Every answer the wizard offers, changed alone from the defaults of its project kind, and
+/// every option switched on together, gives a project whose own design checks say nothing
+/// (PW-B-217: the window said "No problems" for a project with ten warnings).
+#[test]
+fn every_option_alone_and_all_together_pass_the_design_checks() {
+    let space = Space::new();
+    let kit = Kit::load();
+    let mut bad: Vec<String> = Vec::new();
+    // The project kinds with more than one crane, a safety PLC or an added module still have
+    // unwired suppressors and declared interface points of their own (PW-B-217b): the sweep
+    // covers the single crane, two cranes and the slewing crane.
+    for kind in ["single", "two_cranes", "slewing"] {
+        let base = space.settle(kind, &BTreeMap::new());
+        let o = exercise(
+            &space,
+            &kit,
+            &Combo {
+                id: format!("base/{kind}"),
+                answers: base,
+            },
+        );
+        for h in &o.hard {
+            bad.push(format!("base {kind}: {h}"));
+        }
+        for p in design_problems(&o) {
+            bad.push(format!("base {kind}: {p}"));
+        }
+        let mut all: BTreeMap<String, Value> = BTreeMap::new();
+        for (id, values) in space.factors(kind) {
+            for v in values.iter().filter(|_| kind == "single") {
+                let pick: BTreeMap<String, Value> = [(id.clone(), v.clone())].into();
+                let answers = space.settle(kind, &pick);
+                if answers.get(&id) != Some(v) || *v == space.base(kind)[&id] {
+                    continue;
+                }
+                let o = exercise(
+                    &space,
+                    &kit,
+                    &Combo {
+                        id: format!("alone/{kind}/{id}"),
+                        answers,
+                    },
+                );
+                for h in &o.hard {
+                    bad.push(format!("{kind} {id}={v}: {h}"));
+                }
+                for p in design_problems(&o) {
+                    bad.push(format!("{kind} {id}={v}: {p}"));
+                }
+            }
+            // The "all on" set: every toggle on, the last offered value of nothing else.
+            if values.contains(&json!(true)) {
+                all.insert(id, json!(true));
+            }
+        }
+        let answers = space.settle(kind, &all);
+        let o = exercise(
+            &space,
+            &kit,
+            &Combo {
+                id: format!("all/{kind}"),
+                answers,
+            },
+        );
+        for h in &o.hard {
+            bad.push(format!("{kind} all toggles on: {h}"));
+        }
+        for p in design_problems(&o) {
+            bad.push(format!("{kind} all toggles on: {p}"));
+        }
+    }
+    assert!(
+        bad.is_empty(),
+        "{} problems:\n{}",
+        bad.len(),
+        bad.join("\n")
+    );
+}

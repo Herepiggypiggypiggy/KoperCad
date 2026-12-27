@@ -1329,8 +1329,14 @@ pub fn emit(
             let cable_tag = w.cable.as_deref().and_then(|key| {
                 let class = key.split(':').next().unwrap_or_default();
                 let of_class: Vec<_> = page_cables.iter().filter(|c| c.class == class).collect();
-                let c = of_class
-                    .get((w.cable_n.max(1) - 1) as usize)
+                // Several cables of one class on a page (two motors of one hoist): a wire that
+                // names the terminal device of one of them (`M:Xm2`) is a core of that cable.
+                let by_device = key
+                    .split_once(':')
+                    .filter(|_| w.cable_n == 0)
+                    .and_then(|(_, dev)| of_class.iter().find(|c| c.from == dev));
+                let c = by_device
+                    .or_else(|| of_class.get((w.cable_n.max(1) - 1) as usize))
                     .or(of_class.last())?;
                 (!c.name.is_empty()).then(|| {
                     (

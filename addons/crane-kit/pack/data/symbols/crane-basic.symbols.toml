@@ -119,7 +119,7 @@ symbol = "iec/switches/main_switch_3p"
 [switch_main_4p]
 symbol = "iec/switches/main_switch_4p"
 [thermal_contact]
-symbol = "iec/contacts/thermal_nc"
+symbol = "iec/sensors/temperature_nc"
 pins = { "1" = "#0", "2" = "#1" }
 [transformer_1ph]
 symbol = "iec/transformers/transformer_1ph"
@@ -216,6 +216,9 @@ symbol = "iec/modules/module_box_8"
 pool = true
 pass_suffixes = [["_1", "_2"]]
 [relay_socket]
+symbol = "iec/modules/module_box_8"
+pool = true
+[flasher_relay]
 symbol = "iec/modules/module_box_8"
 pool = true
 [selector_3pos]
