@@ -111,10 +111,10 @@ id = "add-card"
 title = "Add an input card"
 title_nl = "Voeg een ingangskaart toe"
 text = """
-Add a card with 16 digital inputs and nothing else. The command takes the layout as words and gives the card the next free tag, **-A5**.
+Add a card with 16 digital inputs and nothing else. The command takes the layout as words and gives the card the next free tag, **-A5**. Its 16 rows land further down the list than the screen shows.
 """
 text_nl = """
-Voeg een kaart met 16 digitale ingangen en verder niets toe. De opdracht neemt de indeling als woorden en geeft de kaart de volgende vrije tag, **-A5**.
+Voeg een kaart met 16 digitale ingangen en verder niets toe. De opdracht neemt de indeling als woorden en geeft de kaart de volgende vrije tag, **-A5**. De 16 rijen komen verder naar onderen in de lijst dan het scherm toont.
 """
 how = [
   "Press {key:view.command_palette}, type **add card DI16** and press Enter.",
@@ -159,10 +159,10 @@ id = "see-list"
 title = "Open the I/O list again"
 title_nl = "Open de I/O-lijst opnieuw"
 text = """
-Open the list. The new card has 16 rows of Spare, from %IX10.0 up, with **-A5** as their card. The list is sorted by address, so they stand after the other inputs and before the outputs. Three of them will take the missing inputs; the other 13 are room to grow.
+Open the list and scroll down. The new card has 16 rows of Spare, from %IX10.0 up, with **-A5** as their card. The list is sorted by address, so they stand after the other inputs and before the outputs. Three of them will take the missing inputs; the other 13 are room to grow.
 """
 text_nl = """
-Open de lijst. De nieuwe kaart heeft 16 rijen Spare, vanaf %IX10.0, met **-A5** als kaart. De lijst is op adres gesorteerd, dus ze staan na de andere ingangen en vóór de uitgangen. Drie ervan nemen de ontbrekende ingangen; de overige 13 zijn ruimte om te groeien.
+Open de lijst en scrol omlaag. De nieuwe kaart heeft 16 rijen Spare, vanaf %IX10.0, met **-A5** als kaart. De lijst is op adres gesorteerd, dus ze staan na de andere ingangen en vóór de uitgangen. Drie ervan nemen de ontbrekende ingangen; de overige 13 zijn ruimte om te groeien.
 """
 how = [
   "Press {key:view.command_palette}, type **io list** and press Enter, even if the list is still on screen.",

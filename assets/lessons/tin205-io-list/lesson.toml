@@ -45,9 +45,11 @@ De eerste kolommen zijn Address, Type, Card, Ch. en Pin. Dan komen Signal, Termi
 """
 how = [
   "Press {key:view.command_palette}, type **io list** and press Enter.",
+  "On a narrow window Connected to stands beside Signal. Drag the bar under the list to see Terminal and Drawn at.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **io list** en druk op Enter.",
+  "Op een smal venster staat Connected to naast Signal. Sleep de balk onder de lijst om Terminal en Drawn at te zien.",
 ]
 point = { ui = "palette.button" }
 expect = { command = "report.io" }
@@ -90,9 +92,11 @@ text_nl = """
 De laatste kolom, Drawn at, zegt **=PLC+CAB/4.3** voor Water flow: pagina 4, kolom 3 van het tekenkader. Welke pagina is dat?
 """
 how = [
+  "To see Drawn at, drag the bar under the list to the right.",
   "Pick the answer you think is right. The card says why afterwards.",
 ]
 how_nl = [
+  "Sleep de balk onder de lijst naar rechts om Drawn at te zien.",
   "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
 ]
 expect = { predicted = true }
