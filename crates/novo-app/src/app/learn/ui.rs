@@ -1114,10 +1114,12 @@ impl NovoApp {
         let mut taken: Vec<egui::Rect> = Vec::new();
         // What is drawn for a spot on the sheet lies under the floating windows, not over them.
         let windows = floating_windows(ctx);
+        // The part of the canvas the sheet shows in: not under a docked strip.
+        let sheet_view = visible_sheet(ctx, canvas);
         for (number, ring, note, sheet, _) in shown {
             let badge = number.and_then(|n| Some((n, numbers.next()?)));
             let clips = if sheet {
-                uncovered(screen, &windows)
+                uncovered(sheet_view, &windows)
             } else {
                 vec![screen]
             };
@@ -1143,6 +1145,8 @@ impl NovoApp {
                     );
                 }
             }
+            // A spot that is off the sheet's view has no note: it would stand on a panel.
+            let note = note.filter(|_| !sheet || sheet_view.contains(ring.center()));
             if let Some(text) = note {
                 // A small pin ring: its note stands further off, past the pin's name.
                 let beside = if ring.width() < 20.0 {
@@ -1154,7 +1158,10 @@ impl NovoApp {
                 if sheet {
                     obstacles.extend_from_slice(&windows);
                 }
-                let bounds = note_bounds(screen, ring);
+                let mut bounds = note_bounds(screen, ring);
+                if sheet {
+                    bounds = bounds.intersect(sheet_view);
+                }
                 let at = note_position(beside, &text, &rings, &obstacles, &taken, &ink, bounds);
                 let note_rect = egui::Rect::from_min_size(at, note_size(&text));
                 if sheet && windows.iter().any(|w| w.intersects(note_rect)) {
@@ -1447,6 +1454,16 @@ fn sheet_covers(ctx: &egui::Context) -> Vec<egui::Rect> {
 /// to the right of it): the note then steps aside instead of hiding that tooltip (B5-08).
 fn note_under_tooltip(note: egui::Rect, pointer: egui::Pos2) -> bool {
     note.intersects(egui::Rect::from_min_size(pointer, egui::vec2(200.0, 80.0)).expand(4.0))
+}
+
+/// The canvas without the strip docked at the right: what is drawn for a spot on the sheet
+/// stays inside it (PC2-292: a note lay on the lesson card).
+fn visible_sheet(ctx: &egui::Context, canvas: egui::Rect) -> egui::Rect {
+    let mut view = canvas;
+    if let Some(left) = crate::app::panel_dock::right_strip_left(ctx) {
+        view.max.x = view.max.x.min(left.max(view.min.x));
+    }
+    view
 }
 
 /// The floating windows on screen. Badges and other small areas are not windows.
