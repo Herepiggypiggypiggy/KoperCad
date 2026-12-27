@@ -34,13 +34,17 @@ fn too_small(doc: &Document) -> (usize, Vec<String>) {
                 .parts()
                 .find(|x| i64::try_from(x.id.0).is_ok_and(|id| id == *part))
                 .expect("the strip's part");
+            // 3044089 is the 2.5 mm2 block the examples still name for PE (PW-A-101).
+            let order = match part.order_number.as_str() {
+                "3044089" => "3044092",
+                other => other,
+            };
             let size = TERMINAL_SIZES
                 .iter()
                 .find(|s| {
-                    [Some(s.feed_through), s.blue, Some(s.protective_earth)]
-                        .contains(&Some(part.order_number.as_str()))
+                    [Some(s.feed_through), s.blue, Some(s.protective_earth)].contains(&Some(order))
                 })
-                .unwrap_or_else(|| panic!("unknown block {}", part.order_number));
+                .unwrap_or_else(|| panic!("unknown block {order}"));
             seen += 1;
             if mm2 > size.nominal_mm2 + 1e-9 {
                 bad.insert(format!(
