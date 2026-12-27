@@ -53,8 +53,9 @@ fn the_reader_scopes_library_graphics_away_from_pages() {
 #[test]
 fn the_drawn_pages_keep_the_nets_of_the_real_project() {
     let Some(path) = real_file() else { return };
+    let base = novo_core::Project::new("x");
     let (plan, _, _) = novo_interop::eplan::crane::plan_crane(
-        &novo_core::Project::new("x"),
+        &base,
         &path,
         &novo_interop::eplan::pxf::PxfOptions::default(),
     )
@@ -77,7 +78,7 @@ fn the_drawn_pages_keep_the_nets_of_the_real_project() {
         !text.contains("Transformer, 5 connection points with PE x"),
         "{text}"
     );
-    let mut doc = novo_core::Document::new(novo_core::Project::new("x"));
+    let mut doc = novo_core::Document::new(base.clone());
     let (_, _, check) = plan.apply_checked(&mut doc).unwrap().unwrap();
     let c = check.expect("pages are drawn");
     assert!(c.compared > 500, "{c:?}");
@@ -140,8 +141,9 @@ fn the_drawn_pages_keep_the_nets_of_the_real_project() {
 #[test]
 fn the_real_project_keeps_its_lines_and_location_boxes() {
     let Some(path) = real_file() else { return };
+    let base = novo_core::Project::new("x");
     let (plan, _, _) = novo_interop::eplan::crane::plan_crane(
-        &novo_core::Project::new("x"),
+        &base,
         &path,
         &novo_interop::eplan::pxf::PxfOptions::default(),
     )
@@ -152,7 +154,7 @@ fn the_real_project_keeps_its_lines_and_location_boxes() {
     // stays a short list.
     assert!(r.text().contains("report table cells and texts"));
     assert!(r.count_of("other objects") < 100, "{}", r.text());
-    let mut doc = novo_core::Document::new(novo_core::Project::new("x"));
+    let mut doc = novo_core::Document::new(base.clone());
     plan.apply(&mut doc).unwrap();
     let with_bg = doc
         .project()
@@ -166,8 +168,9 @@ fn the_real_project_keeps_its_lines_and_location_boxes() {
 #[test]
 fn the_real_project_layout_sheets_become_cabinets() {
     let Some(path) = real_file() else { return };
+    let base = novo_core::Project::new("x");
     let (plan, _, _) = novo_interop::eplan::crane::plan_crane(
-        &novo_core::Project::new("x"),
+        &base,
         &path,
         &novo_interop::eplan::pxf::PxfOptions::default(),
     )
@@ -180,7 +183,7 @@ fn the_real_project_layout_sheets_become_cabinets() {
         .map(str::to_owned)
         .collect();
     eprintln!("{}", cabinets.join("\n"));
-    let mut doc = novo_core::Document::new(novo_core::Project::new("x"));
+    let mut doc = novo_core::Document::new(base.clone());
     plan.apply(&mut doc).unwrap();
     let placed = doc.project().all::<novo_core::CabinetPlacement>().count();
     eprintln!("placements {placed}");
