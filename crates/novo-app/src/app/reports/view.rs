@@ -1410,14 +1410,12 @@ mod tests {
         };
         let first = counts_of(&mut d, &a);
         assert_eq!(first, sync(&d));
-        let revision = d.doc().project().revision();
+        let (revision, edits) = (d.doc().project().revision(), d.doc().project().edit_count());
         d.app.open_path(&b);
         d.frame();
-        assert_eq!(
-            d.doc().project().revision(),
-            revision,
-            "not the same revision"
-        );
+        let project = d.doc().project();
+        assert_eq!(project.edit_count(), edits, "not edited as often");
+        assert_ne!(project.revision(), revision, "two files share a revision");
         assert!(
             d.app.list_counts(&ctx).is_empty(),
             "the other file's counts are shown"
