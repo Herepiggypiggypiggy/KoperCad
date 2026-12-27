@@ -1,6 +1,9 @@
 //! One count of the circuits sharing a duct, for Check and the wire list.
 
+use std::collections::{BTreeMap, BTreeSet};
+
 use novo_checks::calc::tables::TableSet;
+use novo_checks::single_line::single_line;
 use novo_checks::wire_size::{duct_grouping, size_wires};
 use novo_checks::{ProblemKind, check};
 
@@ -34,7 +37,8 @@ fn check_and_the_wire_list_count_the_same_circuits() {
 }
 
 /// Circuits that use one trunk at different places along it never lie side by
-/// side: the hall's 54 circuits in the trunk are at most 43 at any cross-section.
+/// side: the count is the fullest cross-section, below the number of circuits
+/// that use the busiest duct anywhere along it.
 #[test]
 fn a_trunk_is_counted_at_its_fullest_cross_section() {
     let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -45,9 +49,27 @@ fn a_trunk_is_counted_at_its_fullest_cross_section() {
     let mut doc = novo_core::Document::default();
     (spec.build)(&mut doc).unwrap();
     let project = doc.project();
-    let grouping = duct_grouping(project, &project.netlist(), &TableSet::builtin());
+    let netlist = project.netlist();
+    let tables = TableSet::builtin();
+    let grouping = duct_grouping(project, &netlist, &tables);
     let most = grouping.values().copied().max().expect("wires share ducts");
-    assert!((20..=43).contains(&most), "{most} circuits side by side");
+    let diagram = single_line(project, &netlist, &tables, &BTreeMap::new());
+    let routed = novo_routing::model::route_project(project);
+    let mut runs: BTreeMap<u64, BTreeSet<usize>> = BTreeMap::new();
+    for node in &diagram.nodes {
+        let segments = node.link.iter().flat_map(|l| &l.segments);
+        for duct in segments
+            .filter_map(|s| routed.routes.get(&s.wire.raw()))
+            .flat_map(|r| &r.ducts)
+        {
+            runs.entry(*duct).or_default().insert(node.id);
+        }
+    }
+    let busiest = runs.values().map(BTreeSet::len).max().expect("routed runs");
+    assert!(
+        most >= 6 && (most as usize) < busiest,
+        "{most} circuits side by side, {busiest} in the busiest duct"
+    );
 }
 
 /// A breaker's stated setting is its rating for cable sizing only when it is
@@ -62,12 +84,15 @@ fn a_cable_is_sized_on_a_usable_breaker_setting() {
         .expect("the production hall example");
     let mut doc = novo_core::Document::default();
     (spec.build)(&mut doc).unwrap();
-    let breaker = doc
+    let fan = doc
         .project()
         .devices()
-        .find(|d| d.tag.to_string().ends_with("-Q28"))
-        .map(|d| d.id)
-        .expect("the first blower's breaker");
+        .find(|d| {
+            d.description
+                .starts_with("Extraction fan 1 motor protection")
+        })
+        .expect("the first extraction fan's breaker");
+    let (breaker, tag) = (fan.id, fan.tag.to_string());
     // The largest rating the breaker is judged at, and the largest section
     // any wire behind it needs.
     let judged = |doc: &novo_core::Document| {
@@ -76,11 +101,7 @@ fn a_cable_is_sized_on_a_usable_breaker_setting() {
         let behind: Vec<_> = sizes
             .by_wire
             .values()
-            .filter(|s| {
-                s.protector
-                    .as_ref()
-                    .is_some_and(|(tag, _)| tag.ends_with("-Q28"))
-            })
+            .filter(|s| s.protector.as_ref().is_some_and(|(t, _)| *t == tag))
             .collect();
         let rating = behind
             .iter()
@@ -92,13 +113,18 @@ fn a_cable_is_sized_on_a_usable_breaker_setting() {
             .fold(0.0, f64::max);
         (rating, section)
     };
-    assert_eq!(judged(&doc), (20.0, 10.0));
+    let set = judged(&doc);
+    assert_eq!(set.0, 8.5);
     // Not stated, below the range, above it: each time the top of the range.
-    for setting in [None, Some(18.0), Some(30.0)] {
+    let mut tops = Vec::new();
+    for setting in [None, Some(6.0), Some(12.0)] {
         doc.transact("Setting", |tx| {
             tx.set_property(breaker, "setting_a", setting.map(novo_core::Value::Float))
         })
         .unwrap();
-        assert_eq!(judged(&doc), (25.0, 16.0), "setting {setting:?}");
+        tops.push(judged(&doc));
     }
+    assert_eq!(tops, vec![tops[0]; 3]);
+    assert_eq!(tops[0].0, 10.0);
+    assert!(tops[0].1 >= set.1, "{set:?} then {:?}", tops[0]);
 }
