@@ -130,11 +130,17 @@ impl Default for CabinetIntent {
 
 /// The description of the control supply breaker: a breaking capacity the supply does not exceed.
 fn control_breaker(supply_ka: f64) -> String {
-    let ka = [10.0, 15.0, 25.0, 36.0, 50.0]
+    let ka = breaking_class_ka(supply_ka);
+    format!("Miniature circuit breaker 2 pole, C 6 A, {ka} kA")
+}
+
+/// The planning breaking capacity, kA, of a breaker on a supply that can deliver `supply_ka`:
+/// the next usual class, 10 kA at the least.
+fn breaking_class_ka(supply_ka: f64) -> f64 {
+    [10.0, 15.0, 25.0, 36.0, 50.0]
         .into_iter()
         .find(|k| *k >= supply_ka)
-        .unwrap_or(100.0);
-    format!("Miniature circuit breaker 2 pole, C 6 A, {ka} kA")
+        .unwrap_or(100.0)
 }
 
 /// A whole one-enclosure lineup.
@@ -556,6 +562,8 @@ struct Draft {
     pages: Vec<(String, String, String)>,
     cards: Vec<Card>,
     strips: Vec<(String, u32)>,
+    /// The largest conductor on a strip, where it needs more than the usual block.
+    strip_mm2: std::collections::BTreeMap<String, f64>,
     elements: Vec<Elem>,
     wires: Vec<Wire>,
     cables: Vec<CableRow>,
@@ -589,6 +597,7 @@ impl Draft {
             pages: Vec::new(),
             cards: Vec::new(),
             strips: Vec::new(),
+            strip_mm2: std::collections::BTreeMap::new(),
             elements: Vec::new(),
             wires: Vec::new(),
             cables: Vec::new(),
@@ -628,6 +637,12 @@ impl Draft {
             self.strips.push((tag.clone(), 0));
         }
         tag
+    }
+
+    /// Notes that conductors of `mm2` land on `strip`.
+    fn strip_takes(&mut self, strip: &str, mm2: f64) {
+        let max = self.strip_mm2.entry(strip.to_owned()).or_insert(mm2);
+        *max = max.max(mm2);
     }
 
     fn base(&mut self, kind: &'static str, prefix: char, page: &str, at: (f64, f64)) -> Elem {
@@ -2031,8 +2046,11 @@ fn example_text(s: &Draft, h: &ExampleHead<'_>) -> String {
                 "[[strip]]".into(),
                 format!("tag = {}", q(tag)),
                 format!("blocks = {blocks}"),
-                String::new(),
             ]);
+            if let Some(mm2) = s.strip_mm2.get(tag) {
+                out.push(format!("conductor_mm2 = {mm2:?}"));
+            }
+            out.push(String::new());
         }
         if !s.properties.is_empty() {
             out.push("[properties]".into());
