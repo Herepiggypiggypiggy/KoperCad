@@ -188,10 +188,10 @@ id = "ripple"
 title = "Open the calculations"
 title_nl = "Open de berekeningen"
 text = """
-A bigger motor touches the relay, the contactor, the cable and the supply. The Calculations window now says under =A1+CAB-F2: "the load draws 6.5 A but the device is rated 5 A" (scroll if needed). Then click -F2, open Calculation inputs and compare 6.5 A with Relay setting min and max. It is above that range and no check reads it: order another relay.
+A bigger motor touches the relay, the contactor, the cable and the supply. Calculations now says under =A1+CAB-F2: "the load draws 6.5 A but the device is rated 5 A" (scroll down in it). Then click -F2, click Inspector to open it and scroll to Relay setting min and max under Calculation inputs. 6.5 A is above that range and no check reads it: order another relay.
 """
 text_nl = """
-Een grotere motor raakt relais, contactor, kabel en voeding. In het venster Calculations staat nu onder =A1+CAB-F2: "the load draws 6.5 A but the device is rated 5 A" (scrol zo nodig). Klik dan op -F2, open Calculation inputs en vergelijk 6.5 A met Relay setting min en max. Het ligt erboven en geen controle leest dat: bestel een ander relais.
+Een grotere motor raakt relais, contactor, kabel en voeding. In Calculations staat nu onder =A1+CAB-F2: "the load draws 6.5 A but the device is rated 5 A" (scrol daarin omlaag). Klik dan op -F2, klik op Inspector om die te openen en scrol naar Relay setting min en max onder Calculation inputs. 6.5 A ligt erboven en geen controle leest dat: bestel een ander relais.
 """
 how = [
   "Press {key:view.command_palette}, type calculations and press Enter.",
@@ -200,10 +200,10 @@ how_nl = [
   "Druk op {key:view.command_palette}, typ calculations en druk op Enter.",
 ]
 hints = [
-  "The range is under Calculation inputs in the Inspector of -F2; scroll the Inspector to see both rows. Close the Calculations window if it is in the way.",
+  "The range is under Calculation inputs in the Inspector of -F2; scroll the Inspector to see both rows.",
 ]
 hints_nl = [
-  "Het bereik staat onder Calculation inputs in de Inspector van -F2; scrol de Inspector om beide regels te zien. Sluit het venster Calculations als het in de weg staat.",
+  "Het bereik staat onder Calculation inputs in de Inspector van -F2; scrol de Inspector om beide regels te zien.",
 ]
 expect = { command = "check.calculations" }
 pause = true
