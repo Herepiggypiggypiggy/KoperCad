@@ -2367,6 +2367,9 @@ impl NovoApp {
         // A lesson starts with heat off, so that no panel opens and no run starts by itself
         // (B7-78). Elsewhere the choice stays with the person.
         self.cabinet.heat.on = false;
+        // The findings of the plant before are not about this one (PC2-287). A lesson that
+        // wants the review opens it again.
+        self.wb.engineering.design_review = None;
         self.learn.opening = true;
         let saved = self.learn_saved_drawing(&entry.lesson);
         self.learn.resuming = saved.is_some();
