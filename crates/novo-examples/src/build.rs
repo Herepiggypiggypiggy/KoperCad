@@ -318,6 +318,8 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                     mm2,
                     location,
                     field,
+                    release_page,
+                    release_x,
                     ..
                 } => b::dol_feeder(
                     &mut kit,
@@ -333,6 +335,9 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                         kw: *kw,
                         cable_m: *cable_m,
                         mm2: mm2.unwrap_or(1.5),
+                        release: release_page
+                            .as_deref()
+                            .map(|p| (pages[p], release_x.unwrap_or(*x))),
                     },
                 )?,
             }
@@ -822,7 +827,7 @@ fn sections(spec: &Spec) -> Vec<Section<'_>> {
         auto_entries: s.auto_entries && s.entries.is_empty(),
         entries: &s.entries,
         busbar_a: s.busbar_a,
-        size: None,
+        size: Some(s.size.as_str()).filter(|n| !n.is_empty()),
         allow_small: false,
         restore: false,
         standalone: s.standalone,

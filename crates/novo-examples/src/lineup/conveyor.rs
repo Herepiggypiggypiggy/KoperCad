@@ -359,9 +359,6 @@ const MPCB_RANGES: &[(f64, f64)] = &[
     (10.0, 16.0),
 ];
 
-/// Breaking capacity planned for the motor protection breakers, kA.
-const MPCB_PLANNING_ICU_KA: f64 = 10.0;
-
 fn mpcb_range(current_a: f64) -> (f64, f64) {
     MPCB_RANGES
         .iter()
@@ -415,14 +412,17 @@ fn articles(s: &mut Draft, line: &ConveyorLine, incomer: &Incomer) {
     );
     s.article(
         "MCB-2P-C6",
-        "Miniature circuit breaker 2 pole, C 6 A, 10 kA",
+        &super::control_breaker(line.short_circuit_ka),
         (36.0, 90.0, 70.0),
         3.0,
         &[
             ambient,
             ("poles", 2.0),
             ("rated_current_a", 6.0),
-            ("breaking_capacity_ka", 10.0),
+            (
+                "breaking_capacity_ka",
+                super::breaking_class_ka(line.short_circuit_ka),
+            ),
         ],
     );
     s.article(
@@ -511,6 +511,7 @@ fn articles(s: &mut Draft, line: &ConveyorLine, incomer: &Incomer) {
             &[],
         );
     }
+    let icu_ka = super::breaking_class_ka(line.short_circuit_ka);
     for hi in mpcbs {
         let (lo, hi) = mpcb_range(hi);
         s.article(
@@ -518,7 +519,7 @@ fn articles(s: &mut Draft, line: &ConveyorLine, incomer: &Incomer) {
             // "planning value": the class of device, not read from a maker's sheet.
             &format!(
                 "Motor protection circuit breaker, {lo} to {hi} A, with trip contact, \
-                 {MPCB_PLANNING_ICU_KA:.0} kA planning value"
+                 {icu_ka:.0} kA planning value"
             ),
             (45.0, 97.0, 97.0),
             3.0 + hi * 0.4,
@@ -526,7 +527,7 @@ fn articles(s: &mut Draft, line: &ConveyorLine, incomer: &Incomer) {
                 ambient,
                 ("poles", 3.0),
                 ("rated_current_a", hi),
-                ("breaking_capacity_ka", MPCB_PLANNING_ICU_KA),
+                ("breaking_capacity_ka", icu_ka),
             ],
         );
     }

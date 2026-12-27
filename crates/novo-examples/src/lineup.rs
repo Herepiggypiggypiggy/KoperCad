@@ -130,11 +130,17 @@ impl Default for CabinetIntent {
 
 /// The description of the control supply breaker: a breaking capacity the supply does not exceed.
 fn control_breaker(supply_ka: f64) -> String {
-    let ka = [10.0, 15.0, 25.0, 36.0, 50.0]
+    let ka = breaking_class_ka(supply_ka);
+    format!("Miniature circuit breaker 2 pole, C 6 A, {ka} kA")
+}
+
+/// The planning breaking capacity, kA, of a breaker on a supply that can deliver `supply_ka`:
+/// the next usual class, 10 kA at the least.
+fn breaking_class_ka(supply_ka: f64) -> f64 {
+    [10.0, 15.0, 25.0, 36.0, 50.0]
         .into_iter()
         .find(|k| *k >= supply_ka)
-        .unwrap_or(100.0);
-    format!("Miniature circuit breaker 2 pole, C 6 A, {ka} kA")
+        .unwrap_or(100.0)
 }
 
 /// A whole one-enclosure lineup.
@@ -479,6 +485,8 @@ struct Elem {
     signal: Option<String>,
     /// Order number of the terminal block where it is not the strip's.
     part: Option<String>,
+    /// The words of a `text` element.
+    text: Option<String>,
     at: (f64, f64),
     down: bool,
     leaves_down: bool,
@@ -652,6 +660,7 @@ impl Draft {
             channel: None,
             signal: None,
             part: None,
+            text: None,
             at,
             down: false,
             leaves_down: false,
@@ -753,6 +762,13 @@ impl Draft {
         if let Some(e) = self.elements.iter_mut().find(|e| e.id == id) {
             e.signal = Some(signal.to_owned());
         }
+    }
+
+    /// A free line of text on the page.
+    fn text(&mut self, page: &str, words: &str, at: (f64, f64)) {
+        let mut e = self.base("text", 'x', page, at);
+        e.text = Some(words.to_owned());
+        self.elements.push(e);
     }
 
     fn junction(&mut self, page: &str, at: (f64, f64)) -> String {
@@ -2247,6 +2263,9 @@ fn drawing_text(s: &Draft) -> String {
         }
         if let Some(v) = &e.channel {
             out.push(format!("channel = {}", q(v)));
+        }
+        if let Some(v) = &e.text {
+            out.push(format!("text = {}", q(v)));
         }
         if let Some(v) = &e.signal {
             out.push(format!("signal = {}", q(v)));

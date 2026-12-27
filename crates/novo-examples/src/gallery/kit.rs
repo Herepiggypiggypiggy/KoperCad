@@ -439,6 +439,11 @@ impl<'a, 't> Kit<'a, 't> {
             .project()
             .get::<SymbolInstance>(symbol)
             .expect("the symbol was placed");
+        // A card channel has one terminal, numbered after its channel, so the wiring can
+        // name it by the library's "1".
+        if instance.pins.len() == 1 && instance.properties.contains_key(novo_plc::card::CHANNEL) {
+            return 0;
+        }
         let index = instance
             .pins
             .iter()

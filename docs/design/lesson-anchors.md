@@ -416,6 +416,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `macro_parameters_saved`
 - `macro_placed`
 - `macro_saved`
+- `note_added`
 - `option_tied`
 - `outline_rename_started`
 - `outline_renamed`
