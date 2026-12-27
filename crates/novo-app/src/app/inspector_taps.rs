@@ -165,6 +165,7 @@ fn tap_row(
                 .hint_text("V")
                 .desired_width(VOLT_WIDTH),
         );
+        super::inspector::select_whole_value(ui, &r, &text);
         keep(ui, &r, volt_id, &text);
         if lost_focus_once(ui, &r) {
             ui.data_mut(|d| d.remove::<String>(volt_id));

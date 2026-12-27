@@ -1305,6 +1305,12 @@ fn the_wheel_during_a_row_drag_changes_the_pitch_and_does_not_zoom() {
         wide, narrow,
         "the hint shows another pitch: {wide:?} {narrow:?}"
     );
+    // The status bar shows only the first clause (R1-3): the pitch has to be in it.
+    let lead = narrow.split(" \u{b7} ").next().unwrap_or_default();
+    assert!(
+        lead.contains("pitch"),
+        "the pitch is hidden behind the ?: {narrow:?}"
+    );
 }
 
 #[test]
@@ -1672,6 +1678,27 @@ fn a_finger_taps_a_symbol_down_and_drags_it() {
 }
 
 #[test]
+fn a_finger_drag_from_pin_to_pin_draws_a_wire() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    finger_drag(&mut h, (60.0, 60.0), (60.0, 60.0));
+    finger_drag(&mut h, (120.0, 60.0), (120.0, 60.0));
+    h.view.editor.leave_tool();
+    let origins: Vec<Point> = h
+        .doc
+        .project()
+        .symbols()
+        .map(|s| s.placement.origin)
+        .collect();
+    assert_eq!(origins.len(), 2);
+    let a = pin_at(&h.doc, origins[0], "A2");
+    let b = pin_at(&h.doc, origins[1], "A2");
+    finger_drag(&mut h, (a.x, a.y), (b.x, b.y));
+    assert_eq!(h.doc.project().wires().count(), 1);
+}
+
+#[test]
 fn a_drawing_given_the_keys_takes_w_without_a_click_or_the_pointer() {
     let mut h = Harness::new();
     h.view.grab_keys();
@@ -1685,4 +1712,29 @@ fn a_drawing_given_the_keys_takes_w_without_a_click_or_the_pointer() {
         modifiers: egui::Modifiers::NONE,
     }]);
     assert!(h.view.editor.tool_active(), "W started the wire tool");
+}
+
+/// B7-226: the middle of a wire so short that both pins reach all of it is the wire's.
+#[test]
+fn a_click_in_the_middle_of_a_short_wire_picks_the_wire_not_a_pin() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.click(60.0, 80.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let a = pin_at(&h.doc, Point::new(60.0, 60.0), "A2");
+    let b = pin_at(&h.doc, Point::new(60.0, 80.0), "A1");
+    h.drag((a.x, a.y), (b.x, b.y));
+    assert_eq!(h.doc.project().wires().count(), 1);
+    h.click(a.x, (a.y + b.y) / 2.0, egui::PointerButton::Primary);
+    assert!(
+        !h.view.editor.tool_active(),
+        "gap {} mm at zoom {}: the click started a wire",
+        b.y - a.y,
+        h.view.canvas.viewport.zoom
+    );
+    let wire = h.doc.project().wires().next().map(|w| w.id);
+    assert_eq!(h.view.wire_part.map(|p| p.wire), wire, "the wire is picked");
+    assert!(h.view.selection().is_empty(), "not the coil beside it");
 }

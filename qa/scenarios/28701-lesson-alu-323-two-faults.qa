@@ -95,7 +95,13 @@ wait 10
 shot 07-retest-after
 check_layout
 wait 90
-# Step 8 "release" ticks when the held button above is let go, so it has no action of its own.
+note step 8 release
+expect "Let go of start"
+shot 08-release-card
+hold_device -S1
+wait 12
+shot 08-release-after
+check_layout
 note step 9 find-again
 expect "Find the second fault"
 shot 08-find-again-card

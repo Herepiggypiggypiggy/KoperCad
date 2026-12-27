@@ -1661,9 +1661,11 @@ impl NovoApp {
         };
         let drag = (*drag).clone();
         let stroke = ui.visuals().selection.stroke;
+        // Not `pointer_latest_pos`: a lifting finger takes it away in the
+        // frame that drops.
         let lower = ui
             .ctx()
-            .pointer_latest_pos()
+            .pointer_interact_pos()
             .is_some_and(|p| p.y > resp.rect.center().y);
         let project = self.backend.document().map(|d| d.project());
         let plan =
@@ -1845,7 +1847,9 @@ impl NovoApp {
                 });
                 self.ol.reveal = Some(Reveal::Page { page, rename: true });
                 // The title box lives in the Pages panel: a rename from
-                // Ctrl+K with the panel closed would be invisible.
+                // Ctrl+K with the panel closed would be invisible, and so
+                // would one behind an old search that shows a flat list.
+                self.page_filter.clear();
                 self.outline_open = true;
             }
             Act::RenameGroup(levels) => {

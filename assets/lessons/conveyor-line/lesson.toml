@@ -148,8 +148,10 @@ hints_nl = [
   "Trek een draad van -K4 pen 22 naar -K5 pen A1.",
 ]
 point = { at = { device = "-K5", pin = "A1" } }
+how = ["Press {key:sim.live} to switch the live view off: you cannot draw while it is on.", "Drag from **-K4** pin 22 to **-K5** pin A1."]
+how_nl = ["Druk op {key:sim.live} om de live-weergave uit te zetten: tekenen kan niet terwijl die aan staat.", "Sleep van **-K4** pen 22 naar **-K5** pen A1."]
 expect = { wire = { from = "-K4:22", to = "-K5:A1" } }
-solve = [ { page = "Mixer" }, { wire = ["-K4:22", "-K5:A1"] } ]
+solve = [ { command = "sim.live" }, { page = "Mixer" }, { wire = ["-K4:22", "-K5:A1"] } ]
 
 [[step]]
 id = "mixer-start"
@@ -162,8 +164,10 @@ text_nl = """
 **Doel:** houd start (**-S5**) ingedrukt. De lijncontactor **-K3** en de stercontactor **-K5** trekken aan, de driehoekcontactor **-K4** blijft uit tot de timer geteld heeft.
 """
 point = { at = { device = "-S5" } }
+how = ["Press {key:sim.live} to switch the live view on again.", "Press and hold start (**-S5**)."]
+how_nl = ["Druk op {key:sim.live} om de live-weergave weer aan te zetten.", "Houd start (**-S5**) ingedrukt."]
 expect = { all = [ { coil_on = "-K3" }, { coil_on = "-K5" }, { not = { coil_on = "-K4" } } ] }
-solve = [ { live_pole = { device = "-S5" } } ]
+solve = [ { command = "sim.live" }, { live_pole = { device = "-S5" } } ]
 
 [[step]]
 id = "safety"
@@ -186,8 +190,10 @@ hints_nl = [
   "Trek een draad van -S7 pen 14 naar -K7 pen S34.",
 ]
 point = { at = { device = "-K7", pin = "S34" } }
+how = ["Press {key:sim.live} to switch the live view off again.", "Drag from **-S7** pin 14 to **-K7** pin S34."]
+how_nl = ["Druk op {key:sim.live} om de live-weergave weer uit te zetten.", "Sleep van **-S7** pen 14 naar **-K7** pen S34."]
 expect = { wire = { from = "-S7:14", to = "-K7:S34" } }
-solve = [ { page = "Safety" }, { wire = ["-S7:14", "-K7:S34"] } ]
+solve = [ { command = "sim.live" }, { page = "Safety" }, { wire = ["-S7:14", "-K7:S34"] } ]
 
 [[step]]
 id = "plc"

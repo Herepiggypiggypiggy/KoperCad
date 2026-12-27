@@ -184,6 +184,7 @@ impl NovoApp {
             return;
         };
         let live_on = self.wb.live.on;
+        let waits = process_sim::waits_for_start(&self.wb.live, doc.project());
         let clock = &mut self.wb.sim_windows.process;
         let state = &mut self.wb.sim_windows.air_unit;
         state.sync(doc.project());
@@ -197,6 +198,9 @@ the heat, and the air works the end switches, pressure switches and thermostats 
 fan curve, the running times, the heating water and the set points are planning values; dry air, and \
 the building is not modelled: an estimate, not a measurement.",
             );
+            if waits {
+                process_sim::start_note(ui);
+            }
             let running = state.running && live_on;
             let bound = match state.bound.as_mut() {
                 Some(Ok(b)) => b,
@@ -240,7 +244,7 @@ the building is not modelled: an estimate, not a measurement.",
             self.wb.sim_windows.air_unit.running = false;
         }
         if self.wb.sim_windows.air_unit.running && live_on {
-            ctx.request_repaint_after(super::motion::FRAME);
+            ctx.request_repaint_after(super::motion::frame_spacing(ctx));
         }
     }
 }

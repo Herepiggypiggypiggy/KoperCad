@@ -1081,85 +1081,85 @@ kind = "feed"
 page = "7"
 id = "f140"
 potential = "+24V"
-at = [40.0, 24.0]
+at = [40.0, 56.0]
 
 [[element]]
 kind = "symbol"
 page = "7"
 id = "s141"
-symbol = "iec/operators/emergency_stop"
-tag = "=AH+CAB-S01"
-at = [40.0, 40.0]
+symbol = "iec/safety/relay"
+tag = "=AH+CAB-K60"
+at = [40.0, 88.0]
 
 [[element]]
-kind = "symbol"
+kind = "feed"
 page = "7"
-id = "s142"
-symbol = "iec/contacts/no"
-tag = "=AH+CAB-K90"
-at = [40.0, 64.0]
+id = "f142"
+potential = "0V"
+at = [40.0, 128.0]
+down = true
 
 [[element]]
 kind = "symbol"
 page = "7"
 id = "s143"
-symbol = "iec/operators/selector_no"
-tag = "=AH+CAB-S111"
-at = [40.0, 104.0]
+symbol = "iec/safety/emergency_stop_2ch"
+tag = "=AH+CAB-S01"
+at = [104.0, 24.0]
 
 [[element]]
-kind = "symbol"
+kind = "feed"
 page = "7"
-id = "s144"
-symbol = "iec/contacts/nc"
-tag = "=AH+CAB-Q11"
-at = [40.0, 160.0]
+id = "f144"
+potential = "+24V"
+at = [216.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "7"
 id = "s145"
-symbol = "iec/coils/contactor"
-tag = "=AH+CAB-K11"
-at = [40.0, 184.0]
-
-[[element]]
-kind = "feed"
-page = "7"
-id = "f146"
-potential = "0V"
-at = [40.0, 208.0]
-down = true
-
-[[element]]
-kind = "feed"
-page = "7"
-id = "f147"
-potential = "+24V"
-at = [96.0, 24.0]
+symbol = "iec/contacts/nc"
+tag = "=AH+CAB-K61"
+at = [216.0, 40.0]
 
 [[element]]
 kind = "symbol"
 page = "7"
-id = "s148"
-symbol = "iec/contacts/no"
-tag = "=AH+CAB-K11"
-at = [96.0, 48.0]
+id = "s146"
+symbol = "iec/contacts/nc"
+tag = "=AH+CAB-K62"
+at = [216.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s147"
+symbol = "iec/operators/pushbutton_no"
+tag = "=AH+CAB-S60"
+at = [216.0, 88.0]
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f148"
+potential = "+24V"
+at = [56.0, 128.0]
+down = true
 
 [[element]]
 kind = "symbol"
 page = "7"
 id = "s149"
-symbol = "iec/signalling/lamp_green"
-tag = "=AH+CAB-H11"
-at = [96.0, 80.0]
+symbol = "iec/coils/contactor"
+tag = "=AH+CAB-K61"
+at = [120.0, 128.0]
 
 [[element]]
 kind = "feed"
 page = "7"
 id = "f150"
 potential = "0V"
-at = [96.0, 112.0]
+at = [120.0, 152.0]
 down = true
 
 [[element]]
@@ -1167,83 +1167,536 @@ kind = "feed"
 page = "7"
 id = "f151"
 potential = "+24V"
-at = [150.0, 24.0]
+at = [80.0, 128.0]
+down = true
 
 [[element]]
 kind = "symbol"
 page = "7"
 id = "s152"
-symbol = "iec/contacts/nc"
-tag = "=AH+CAB-S01"
-at = [150.0, 40.0]
+symbol = "iec/coils/contactor"
+tag = "=AH+CAB-K62"
+at = [144.0, 128.0]
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f153"
+potential = "0V"
+at = [144.0, 152.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f154"
+potential = "+24V"
+at = [264.0, 24.0]
 
 [[element]]
 kind = "symbol"
 page = "7"
-id = "s153"
+id = "s155"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K61"
+at = [264.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s156"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K62"
+at = [264.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s157"
+symbol = "iec/operators/pushbutton_no"
+tag = "=AH+CAB-S61"
+at = [264.0, 112.0]
+
+[[element]]
+kind = "interruption"
+page = "7"
+id = "f158"
+name = "RST.24V"
+at = [40.0, 184.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s159"
+symbol = "iec/contacts/nc"
+tag = "=AH+CAB-S61"
+at = [40.0, 216.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s160"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K63"
+at = [64.0, 216.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s161"
+symbol = "iec/coils/relay"
+tag = "=AH+CAB-K63"
+at = [40.0, 256.0]
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f162"
+potential = "0V"
+at = [40.0, 280.0]
+down = true
+
+[[element]]
+kind = "junction"
+page = "7"
+id = "j163"
+at = [40.0, 200.0]
+
+[[element]]
+kind = "junction"
+page = "7"
+id = "j164"
+at = [40.0, 240.0]
+
+[[element]]
+kind = "junction"
+page = "7"
+id = "j165"
+at = [264.0, 84.0]
+
+[[element]]
+kind = "interruption"
+page = "7"
+id = "f166"
+name = "RST.24V"
+at = [240.0, 76.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s167"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K63"
+at = [264.0, 88.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s168"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K65"
+at = [288.0, 112.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s169"
+symbol = "iec/coils/relay"
+tag = "=AH+CAB-K65"
+at = [264.0, 160.0]
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f170"
+potential = "0V"
+at = [264.0, 184.0]
+down = true
+
+[[element]]
+kind = "junction"
+page = "7"
+id = "j171"
+at = [264.0, 108.0]
+
+[[element]]
+kind = "junction"
+page = "7"
+id = "j172"
+at = [264.0, 144.0]
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f173"
+potential = "+24V"
+at = [312.0, 72.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s174"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K65"
+at = [312.0, 104.0]
+
+[[element]]
+kind = "interruption"
+page = "7"
+id = "f175"
+name = "RUN.24V"
+at = [312.0, 144.0]
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f176"
+potential = "+24V"
+at = [344.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s177"
+symbol = "iec/contacts/nc"
+tag = "=AH+CAB-Q11"
+at = [344.0, 40.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s178"
+symbol = "iec/contacts/nc"
+tag = "=AH+CAB-Q12"
+at = [344.0, 60.0]
+
+[[element]]
+kind = "interruption"
+page = "7"
+id = "f179"
+name = "GRD.24V"
+at = [120.0, 184.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s180"
+symbol = "iec/contacts/nc"
+tag = "=AH+CAB-S61"
+at = [120.0, 216.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s181"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K64"
+at = [144.0, 216.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s182"
+symbol = "iec/coils/relay"
+tag = "=AH+CAB-K64"
+at = [120.0, 256.0]
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f183"
+potential = "0V"
+at = [120.0, 280.0]
+down = true
+
+[[element]]
+kind = "junction"
+page = "7"
+id = "j184"
+at = [120.0, 200.0]
+
+[[element]]
+kind = "junction"
+page = "7"
+id = "j185"
+at = [120.0, 240.0]
+
+[[element]]
+kind = "junction"
+page = "7"
+id = "j186"
+at = [344.0, 80.0]
+
+[[element]]
+kind = "interruption"
+page = "7"
+id = "f187"
+name = "GRD.24V"
+at = [320.0, 80.0]
+
+[[element]]
+kind = "interruption"
+page = "7"
+id = "f188"
+name = "RUN.24V"
+at = [344.0, 100.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s189"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K64"
+at = [344.0, 120.0]
+
+[[element]]
+kind = "junction"
+page = "7"
+id = "j190"
+at = [344.0, 140.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s191"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-S61"
+at = [344.0, 148.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s192"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K66"
+at = [368.0, 148.0]
+
+[[element]]
+kind = "junction"
+page = "7"
+id = "j193"
+at = [344.0, 172.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s194"
+symbol = "iec/coils/relay"
+tag = "=AH+CAB-K66"
+at = [344.0, 188.0]
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f195"
+potential = "0V"
+at = [344.0, 212.0]
+down = true
+
+[[element]]
+kind = "interruption"
+page = "7"
+id = "f196"
+name = "RUN.24V"
+at = [392.0, 72.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s197"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K66"
+at = [392.0, 104.0]
+
+[[element]]
+kind = "interruption"
+page = "7"
+id = "f198"
+name = "HAND.24V"
+at = [392.0, 144.0]
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f199"
+potential = "+24V"
+at = [104.0, 128.0]
+down = true
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "s200"
+symbol = "iec/signalling/lamp_amber"
+tag = "=AH+CAB-H60"
+at = [232.0, 128.0]
+
+[[element]]
+kind = "feed"
+page = "7"
+id = "f201"
+potential = "0V"
+at = [232.0, 160.0]
+down = true
+
+[[element]]
+kind = "interruption"
+page = "8"
+id = "f202"
+name = "HAND.24V"
+at = [40.0, 24.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s203"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K90"
+at = [40.0, 64.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s204"
+symbol = "iec/operators/selector_no"
+tag = "=AH+CAB-S111"
+at = [40.0, 104.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s205"
+symbol = "iec/contacts/nc"
+tag = "=AH+CAB-Q11"
+at = [40.0, 160.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s206"
+symbol = "iec/coils/contactor"
+tag = "=AH+CAB-K11"
+at = [40.0, 184.0]
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "f207"
+potential = "0V"
+at = [40.0, 208.0]
+down = true
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "f208"
+potential = "+24V"
+at = [96.0, 24.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s209"
+symbol = "iec/contacts/no"
+tag = "=AH+CAB-K11"
+at = [96.0, 48.0]
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s210"
+symbol = "iec/signalling/lamp_green"
+tag = "=AH+CAB-H11"
+at = [96.0, 80.0]
+
+[[element]]
+kind = "feed"
+page = "8"
+id = "f211"
+potential = "0V"
+at = [96.0, 112.0]
+down = true
+
+[[element]]
+kind = "interruption"
+page = "8"
+id = "f212"
+name = "HAND.24V"
+at = [150.0, 24.0]
+leaves_down = true
+
+[[element]]
+kind = "symbol"
+page = "8"
+id = "s213"
 symbol = "iec/contacts/no"
 tag = "=AH+CAB-K90"
 at = [150.0, 64.0]
 
 [[element]]
 kind = "symbol"
-page = "7"
-id = "s154"
+page = "8"
+id = "s214"
 symbol = "iec/operators/selector_no"
 tag = "=AH+CAB-S121"
 at = [150.0, 104.0]
 
 [[element]]
 kind = "symbol"
-page = "7"
-id = "s155"
+page = "8"
+id = "s215"
 symbol = "iec/contacts/nc"
 tag = "=AH+CAB-Q12"
 at = [150.0, 160.0]
 
 [[element]]
 kind = "symbol"
-page = "7"
-id = "s156"
+page = "8"
+id = "s216"
 symbol = "iec/coils/contactor"
 tag = "=AH+CAB-K12"
 at = [150.0, 184.0]
 
 [[element]]
 kind = "feed"
-page = "7"
-id = "f157"
+page = "8"
+id = "f217"
 potential = "0V"
 at = [150.0, 208.0]
 down = true
 
 [[element]]
 kind = "feed"
-page = "7"
-id = "f158"
+page = "8"
+id = "f218"
 potential = "+24V"
 at = [206.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "7"
-id = "s159"
+page = "8"
+id = "s219"
 symbol = "iec/contacts/no"
 tag = "=AH+CAB-K12"
 at = [206.0, 48.0]
 
 [[element]]
 kind = "symbol"
-page = "7"
-id = "s160"
+page = "8"
+id = "s220"
 symbol = "iec/signalling/lamp_green"
 tag = "=AH+CAB-H12"
 at = [206.0, 80.0]
 
 [[element]]
 kind = "feed"
-page = "7"
-id = "f161"
+page = "8"
+id = "f221"
 potential = "0V"
 at = [206.0, 112.0]
 down = true

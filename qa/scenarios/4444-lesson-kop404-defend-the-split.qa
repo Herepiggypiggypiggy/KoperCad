@@ -22,9 +22,9 @@ check_layout
 try click_text "Next"
 wait 12
 note step 2 challenge
-expect "A reviewer wants two cabinets merged"
+expect "A reviewer wants three cabinets merged"
 shot 02-challenge-card
-click_text "Add the two fills first: they do not fit one plate, and a bigger enclosure costs what you save" Button
+click_text "Add the three areas first: together they need more plate than one of these cabinets has" Button
 wait 8
 wait 12
 shot 02-challenge-after
