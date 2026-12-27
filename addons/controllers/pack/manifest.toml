@@ -6,7 +6,7 @@
 [addon]
 id = "controllers"
 name = "Controllers"
-version = "0.2.0"
+version = "0.2.1"
 publisher = "KoperVonk"
 description = "Virtual operator controllers: a generic radio with rockers, E-stop and main/start, simulated by a sandboxed engine."
 requires_app = ">=0.1.0"
