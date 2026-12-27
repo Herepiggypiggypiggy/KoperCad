@@ -26,6 +26,12 @@ fn pane_of_anchor(id: &str) -> Option<&'static str> {
         Some(DEFECTS)
     } else if id == "live" || id.starts_with("live.") {
         Some(LIVE)
+    } else if id.starts_with("filter_plant.") {
+        Some("window:Filter plant")
+    } else if id.starts_with("air_unit.") {
+        Some("window:Air unit")
+    } else if id.starts_with("pump_pit.") {
+        Some("window:Pump pit")
     } else if id.starts_with("plc.") {
         Some(PLC)
     } else if id.starts_with("options.") || id.starts_with("variants.") {
