@@ -747,7 +747,10 @@ fn an_installed_kit_is_offered_the_newer_version_and_updates_from_the_published_
             crate::app::addons::Shelf::Ready(catalogue_of(id, "0.2.0"));
         let text = super::trust::painted_text(&mut d);
         assert!(text.contains("Update to 0.2.0"), "{id}: the button\n{text}");
-        assert!(text.contains("update 0.2.0"), "{id}: the list row\n{text}");
+        assert!(
+            text.contains("Update 0.2.0 available"),
+            "{id}: the list row\n{text}"
+        );
 
         d.app.begin_install(fixture(&format!("{id}-0.2.0.kcaddon")));
         let path = d
@@ -759,10 +762,9 @@ fn an_installed_kit_is_offered_the_newer_version_and_updates_from_the_published_
             .and_then(|m| m.prompt.as_ref())
             .map(|p| p.path.clone());
         match path {
-            Some(path) => d.app.addons_act(crate::app::addons::Act::Install {
-                path,
-                accept: true,
-            }),
+            Some(path) => d
+                .app
+                .addons_act(crate::app::addons::Act::Install { path, accept: true }),
             None => panic!("{id}: no install prompt for the update"),
         }
         let entry = d.app.wb.addons.set.get(id).unwrap().clone();

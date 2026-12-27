@@ -1551,11 +1551,6 @@ fn list_ui(
                     ui.label(egui::RichText::new(icons::ADDON_ICON).color(p.text_secondary));
                     ui.label(egui::RichText::new(&name).color(p.text_primary));
                     ui.label(egui::RichText::new(entry.active.to_string()).color(p.text_tertiary));
-                    if let Some(new) = update_for(m, entry) {
-                        ui.label(
-                            egui::RichText::new(format!("update {}", new.version)).color(p.accent),
-                        );
-                    }
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         ui.label(
                             egui::RichText::new(format!("{glyph} {pill}")).color(tone.color(p)),
@@ -1564,6 +1559,10 @@ fn list_ui(
                 });
                 if response.clicked() {
                     actions.push(Act::Select(entry.id.clone()));
+                }
+                // On a line of its own: beside the name it ran into the status pill.
+                if let Some(new) = update_for(m, entry) {
+                    ui.colored_label(p.accent, format!("      Update {} available", new.version));
                 }
             }
             // Inside the scroll area, so a long catalogue and its "Install selected" stay reachable.

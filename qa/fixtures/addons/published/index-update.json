@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "updated": "2026-12-27",
+  "addons": [
+    {
+      "id": "conveyor-kit",
+      "name": "Conveyor and packaging kit",
+      "version": "0.2.0",
+      "publisher": "KoperVonk",
+      "description": "A row for the QA scenario; its download is never fetched.",
+      "requires_app": ">=0.2.0",
+      "api_version": 3,
+      "requires_addons": [],
+      "size": 1024,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "url": "https://github.com/Herepiggypiggypiggy/kopercad-addons/releases/download/conveyor-kit-0.2.0/conveyor-kit-0.2.0.kcaddon"
+    }
+  ]
+}
