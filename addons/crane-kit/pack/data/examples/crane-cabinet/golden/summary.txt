@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-project json: 323695 bytes, fnv1a d1eb1433cccf62bb
-=======
-project json: 330892 bytes, fnv1a e3255af5f0b32535
->>>>>>> origin/main
+project json: 330892 bytes, fnv1a 7c384ae0bffb538a
 pages 6
 devices 49
 wires 250

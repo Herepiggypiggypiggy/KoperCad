@@ -710,13 +710,22 @@ impl LiveView {
             .collect();
         // The device's tag for any closed pole, and each closed pole's pins (`-S2:13`), so a
         // lesson can name one pole of a button that also has a break contact.
+        // A start button's break contact is closed while nobody presses it: it does not make the
+        // button read as closed by its tag, which means its make contact conducts.
+        let start_buttons: BTreeSet<String> = project
+            .symbols()
+            .filter(|s| s.symbol.0.ends_with("/pushbutton_no"))
+            .filter_map(|s| tag_of(s.id))
+            .collect();
         let mut closed = BTreeSet::new();
         for symbol in project.symbols() {
             for (group, pins) in symbol.pass_through.iter().enumerate() {
                 if !solved.settled.poles.is_closed(symbol.id, group) {
                     continue;
                 }
-                closed.extend(tag_of(symbol.id));
+                closed.extend(tag_of(symbol.id).filter(|tag| {
+                    !(symbol.symbol.0 == "iec/contacts/nc" && start_buttons.contains(tag))
+                }));
                 closed.extend(
                     pins.iter()
                         .filter_map(|p| project.pin_designation(PinRef::new(symbol.id, *p))),
