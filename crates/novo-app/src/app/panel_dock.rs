@@ -1571,10 +1571,20 @@ fn spacers_of(ui: &mut egui::Ui, sides_only: Option<bool>) {
             if sized {
                 ctx.data_mut(|d| d.remove_temp::<(String, f32)>(widened_by_id(slot)));
             } else if !drawn.contains(&by) {
-                ctx.data_mut(|d| {
-                    d.remove_temp::<(String, f32)>(widened_by_id(slot));
-                    d.insert_temp(widen_id(slot), before);
+                // Another pane still in the strip is wider than the strip was (Calculations with its
+                // tabs and table): it keeps the width, and the strip narrows when that pane goes.
+                let still = drawn.iter().find(|n| {
+                    wanted(&ctx, n).is_some_and(|w| w.x + 12.0 > before + 2.0 && !is_pinned(n))
                 });
+                if let Some(n) = still {
+                    let n = n.clone();
+                    ctx.data_mut(|d| d.insert_temp(widened_by_id(slot), (n, before)));
+                } else {
+                    ctx.data_mut(|d| {
+                        d.remove_temp::<(String, f32)>(widened_by_id(slot));
+                        d.insert_temp(widen_id(slot), before);
+                    });
+                }
             }
         }
         if let Some(asked) = ctx.data_mut(|d| d.remove_temp::<f32>(widen_id(slot)))
