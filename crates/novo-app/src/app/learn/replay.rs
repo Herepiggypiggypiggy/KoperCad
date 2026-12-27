@@ -521,18 +521,7 @@ impl Drive {
                     out.push((step.id.clone(), Outcome::Reading));
                     continue;
                 }
-                let kinds: Vec<String> = step
-                    .solve
-                    .iter()
-                    .map(|op| {
-                        let text = format!("{op:?}");
-                        text.split('(').next().unwrap_or_default().to_owned()
-                    })
-                    .collect();
-                DIFM_SKIPS.with(|m| {
-                    m.borrow_mut()
-                        .push(format!("{id}/{} [{}]", step.id, kinds.join(",")));
-                });
+                DIFM_SKIPS.with(|m| m.borrow_mut().push(format!("{id}/{}", step.id)));
                 // Play it the other way, so the steps after it are judged on their own.
                 self.app.learn_move(crate::app::learn::Move::Back);
                 self.frame();
@@ -1023,26 +1012,72 @@ fn replay_alone_shard(shard: usize) {
 /// still selects all of them.
 const SHARDS: usize = 8;
 
-#[test]
-fn zz_do_it_for_me_discovery() {
+/// The steps "Do it for me" is known to skip without doing. The list may only get shorter:
+/// a new skip fails, and so does a line whose step is now done.
+const KNOWN_SKIPS: &str = include_str!("do_it_for_me_skips.txt");
+
+/// Presses "Do it for me" on every step that offers it, each lesson on a fresh app.
+fn do_it_for_me_shard(shard: usize) {
     DO_IT_FOR_ME.with(|f| f.set(true));
-    let n: usize = std::env::var("DIFM_SHARD").unwrap().parse().unwrap();
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     d.app.learn.reload();
-    let all: Vec<String> = d.app.learn.catalog.entries.iter().map(|e| e.lesson.id.clone()).collect();
-    for id in shard_of(&all, n) {
+    let entries = &d.app.learn.catalog.entries;
+    let all: Vec<String> = entries.iter().map(|e| e.lesson.id.clone()).collect();
+    let ids = shard_of(&all, shard);
+    for line in KNOWN_SKIPS.lines() {
+        let id = line.split_once('/').map_or(line, |(id, _)| id);
+        assert!(all.iter().any(|i| i == id), "`{line}` names no lesson");
+    }
+    let mut skipped = std::collections::BTreeSet::new();
+    for id in &ids {
         let dir = tempfile::tempdir().unwrap();
         let mut d = Drive::new(&dir.path().join("untitled"));
         d.app.learn.reload();
         d.app.learn.use_progress_file(dir.path().join("learn.json"));
         d.app.learn.advance_after = std::time::Duration::ZERO;
-        d.replay_lesson(&id);
-        for s in DIFM_SKIPS.with(|m| m.borrow_mut().drain(..).collect::<Vec<_>>()) {
-            println!("DIFM {s}");
-        }
-        println!("DONE {id}");
+        d.replay_lesson(id);
+        skipped.extend(DIFM_SKIPS.with(|m| m.take()));
     }
+    let known: std::collections::BTreeSet<String> = KNOWN_SKIPS
+        .lines()
+        .filter(|l| {
+            l.split_once('/')
+                .is_some_and(|(id, _)| ids.iter().any(|i| i == id))
+        })
+        .map(str::to_owned)
+        .collect();
+    let new: Vec<_> = skipped.difference(&known).cloned().collect();
+    let done: Vec<_> = known.difference(&skipped).cloned().collect();
+    assert!(
+        new.is_empty() && done.is_empty(),
+        "\"Do it for me\" now skips these steps without doing them (make the button do them):\n{}\n\
+         and now does these (take them out of do_it_for_me_skips.txt):\n{}",
+        new.join("\n"),
+        done.join("\n")
+    );
+}
+
+macro_rules! do_it_for_me_shards {
+    ($($name:ident = $n:literal),+ $(,)?) => {
+        $(
+            #[test]
+            fn $name() {
+                do_it_for_me_shard($n);
+            }
+        )+
+    };
+}
+
+do_it_for_me_shards! {
+    do_it_for_me_does_every_step_it_is_offered_on_shard_0 = 0,
+    do_it_for_me_does_every_step_it_is_offered_on_shard_1 = 1,
+    do_it_for_me_does_every_step_it_is_offered_on_shard_2 = 2,
+    do_it_for_me_does_every_step_it_is_offered_on_shard_3 = 3,
+    do_it_for_me_does_every_step_it_is_offered_on_shard_4 = 4,
+    do_it_for_me_does_every_step_it_is_offered_on_shard_5 = 5,
+    do_it_for_me_does_every_step_it_is_offered_on_shard_6 = 6,
+    do_it_for_me_does_every_step_it_is_offered_on_shard_7 = 7,
 }
 
 /// The macro folders of two drives, and of two replays by one drive, are different folders that
