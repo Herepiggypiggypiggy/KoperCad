@@ -1313,3 +1313,34 @@ fn the_other_safety_number_fields_typed_digit_by_digit_are_kept_whole() {
         }
     }
 }
+
+/// Walk PC2-309: a block of the ISO 13849-1 route said "SFF ... is an assumption ... IEC 62061".
+/// The note belongs to the IEC 62061 route only.
+#[test]
+fn the_sff_note_shows_on_the_iec_62061_route_only() {
+    use novo_checks::safety::{SafetyFunction, rate};
+    let (_dir, d, _) = open();
+    let project = d.app.backend.document().unwrap().project();
+    let mut f = SafetyFunction::new("Guard");
+    for block in &mut f.blocks {
+        for part in block.channel1.iter_mut().chain(block.channel2.iter_mut()) {
+            part.value = Some(1_000_000.0);
+        }
+    }
+    let iso = rate(project, &f);
+    assert!(!iso.sil_route);
+    assert!(
+        iso.sil_blocks.iter().flatten().any(|r| r.sff_assumed),
+        "the engine still holds an assumed SFF off the SIL route, so the window must gate it"
+    );
+    for i in 0..f.blocks.len() {
+        assert_eq!(crate::app::safety::sff_note(&iso, i), None);
+    }
+    f.route = "sil".into();
+    let sil = rate(project, &f);
+    assert!(sil.sil_route);
+    assert!(
+        (0..f.blocks.len())
+            .any(|i| crate::app::safety::sff_note(&sil, i).is_some_and(|t| t.contains("IEC 62061")))
+    );
+}
