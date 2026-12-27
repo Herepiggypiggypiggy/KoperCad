@@ -582,7 +582,22 @@ fn circuit_entry(
             drop_limit_percent: drop_limit,
             notes,
         };
-        let report = evaluate(network, network.root(), &design, tables);
+        let mut report = evaluate(network, network.root(), &design, tables);
+        // A current its part cannot have does not pass, whatever the cable says (PC2-365).
+        for fit in std::iter::once(device)
+            .chain(conductor.relays.iter().copied())
+            .filter_map(|d| crate::part_range::judge(project, d))
+        {
+            match fit {
+                crate::part_range::PartFit::Outside(text) => {
+                    if let Some(row) = report.rows.iter_mut().find(|r| r.title == "Overload") {
+                        row.status = crate::calc::circuit::Status::Fail;
+                        row.text = text;
+                    }
+                }
+                crate::part_range::PartFit::Unknown(text) => report.assumptions.push(text),
+            }
+        }
         let failures = report.failures().count();
         if report
             .rows

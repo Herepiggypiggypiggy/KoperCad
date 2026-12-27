@@ -1,0 +1,119 @@
+//! A current stated on a protective device must be one its chosen part can have (PC2-365):
+//! otherwise Problems says so and the calculation does not pass it.
+
+use novo_checks::calc::circuit::Status;
+use novo_checks::calc::tables::TableSet;
+use novo_checks::calc_view::{StarterChoice, calc_sheet};
+use novo_checks::{Problem, ProblemKind, Severity, check};
+use novo_core::*;
+use novo_tests::{MotorStarter, motor_starter};
+
+/// The motor starter with a part on its fuse, the figures of the part, and a current stated on
+/// the device.
+fn case(part_data: &[(&str, f64)], stated: f64) -> (Document, MotorStarter) {
+    let mut doc = Document::default();
+    let ms = motor_starter(&mut doc).unwrap();
+    let wire = doc
+        .project()
+        .wires_at(Endpoint::pin(ms.f1_sym, 1))
+        .next()
+        .expect("wire on the load side");
+    doc.transact("Numbers", |tx| {
+        tx.set_info(|info| {
+            info.properties
+                .insert("supply.short_circuit_ka".into(), 10.0.into());
+        })?;
+        tx.update::<Wire>(wire, |w| w.cross_section_mm2 = Some(2.5))?;
+        tx.set_property(wire, "length_m", Some(20.0.into()))?;
+        tx.set_property(wire, "load_current_a", Some(3.0.into()))?;
+        tx.set_property(ms.f1, "rated_current_a", Some(stated.into()))?;
+        tx.set_property(ms.f1, "breaking_capacity_ka", Some(50.0.into()))?;
+        // The fixture's own part goes: the case is about this one.
+        tx.update::<Device>(ms.f1, |d| d.parts.clear())?;
+        let part = tx.add_part("Maker", "P-1")?;
+        tx.update::<Part>(part, |p| {
+            for (key, value) in part_data {
+                p.properties.insert((*key).into(), (*value).into());
+            }
+        })?;
+        tx.assign_part(ms.f1, part)
+    })
+    .unwrap();
+    (doc, ms)
+}
+
+fn findings(doc: &Document) -> Vec<Problem> {
+    check(doc.project())
+        .into_iter()
+        .filter(|p| p.kind == ProblemKind::PartRange)
+        .collect()
+}
+
+/// The Overload row of the fuse, and the notes under it.
+fn overload(doc: &Document, ms: &MotorStarter) -> (Status, String, Vec<String>) {
+    let sheet = calc_sheet(
+        doc.project(),
+        &doc.project().netlist(),
+        StarterChoice::default(),
+        &TableSet::builtin(),
+    );
+    let c = sheet.circuits.iter().find(|c| c.device == ms.f1).unwrap();
+    let report = c.report.as_ref().expect("judged");
+    let row = report.rows.iter().find(|r| r.title == "Overload").unwrap();
+    (row.status, row.text.clone(), report.assumptions.clone())
+}
+
+const ADJUSTABLE: &[(&str, f64)] = &[("setting_min_a", 3.5), ("setting_max_a", 5.0)];
+
+#[test]
+fn a_current_outside_the_setting_range_of_the_part_is_an_error_and_does_not_pass() {
+    for stated in [16.0, 3.0] {
+        let (doc, ms) = case(ADJUSTABLE, stated);
+        let found = findings(&doc);
+        assert_eq!(found.len(), 1, "{stated}: {found:?}");
+        assert_eq!(found[0].severity, Severity::Error);
+        for text in ["-F1", "Maker P-1", "3.5", "5 A"] {
+            assert!(found[0].message.contains(text), "{}", found[0].message);
+        }
+        let (status, text, _) = overload(&doc, &ms);
+        assert_eq!(status, Status::Fail, "{stated}: {text}");
+        assert!(text.contains("Maker P-1"), "{text}");
+    }
+}
+
+#[test]
+fn a_current_inside_the_range_is_not_reported() {
+    // The motor draws 4.58 A: 5 A is inside the range and carries it.
+    let (doc, ms) = case(ADJUSTABLE, 5.0);
+    assert_eq!(findings(&doc), Vec::new());
+    let (status, text, _) = overload(&doc, &ms);
+    assert_eq!(status, Status::Pass, "{text}");
+}
+
+#[test]
+fn a_fixed_rating_must_be_the_rating_of_the_part() {
+    let (doc, ms) = case(&[("rated_current_a", 10.0)], 16.0);
+    assert_eq!(findings(&doc).len(), 1);
+    assert_eq!(overload(&doc, &ms).0, Status::Fail);
+    let (doc, _) = case(&[("rated_current_a", 16.0)], 16.0);
+    assert_eq!(findings(&doc), Vec::new());
+}
+
+#[test]
+fn a_part_without_the_figures_is_said_to_be_unchecked() {
+    let (doc, ms) = case(&[], 16.0);
+    let found = findings(&doc);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(found[0].severity, Severity::Info);
+    assert!(
+        found[0].message.contains("cannot be checked"),
+        "{}",
+        found[0].message
+    );
+    let (status, _, notes) = overload(&doc, &ms);
+    assert_eq!(status, Status::Pass);
+    assert!(
+        notes.iter().any(|n| n.contains("cannot be checked")),
+        "{notes:?}"
+    );
+}

@@ -84,6 +84,7 @@
 //! | [`SourceInterlock`](ProblemKind::SourceInterlock) | warning | Two contactors that feed one load from different supplies (a bypass beside a drive output, a reversing pair) where the coil circuit of one does not hold a break contact of the other; a stated `mechanical_interlock` silences it (`source_interlock`) |
 //! | [`StarterCoordination`](ProblemKind::StarterCoordination) | warning | A motor starter whose maker-stated coordination type is below the type the project needs (default 2), or is tested only up to a current below the fault current at the starter; nothing is said when the maker states nothing |
 //! | [`TransformerRegulation`](ProblemKind::TransformerRegulation) | warning | A transformer with a rated power whose secondary sags below 95 % under the load of the drawing (every contact closed), falls below 85 % while the coils one command switches together pull in, or is loaded beyond its rating |
+//! | [`PartRange`](ProblemKind::PartRange) | error, or information | A current stated on a protective device that its chosen part cannot have; information when the part carries no figure to check it against |
 //! | [`SizingMismatch`](ProblemKind::SizingMismatch) | warning | A motor of a project made from a sizing whose power in the drawing is not the power the sizing gave |
 //! | [`MotorStart`](ProblemKind::MotorStart) | warning | A motor whose starting method (direct, star-delta, autotransformer, soft starter, drive) steps the busbar voltage down more than 10 %, takes it below 85 %, or leaves less torque than its stated load needs; an estimate from the supply impedance, the message names the method that passes |
 //! | [`PlantData`](ProblemKind::PlantData) | per finding | A part not made for the voltage, frequency or phases of its network, an undefined network, a zone device without an Ex marking, a part below the IP class of its place, a load with no current; see [`plant`] |
@@ -148,6 +149,7 @@ mod house_rules;
 mod more_rules;
 pub mod motor_start;
 mod net_shorts;
+mod part_range;
 mod physical;
 mod pin_names;
 pub mod plan;
@@ -406,6 +408,9 @@ pub enum ProblemKind {
     /// A motor of a sized project whose power in the drawing is not the sized one
     /// (`sizing_mismatch`).
     SizingMismatch,
+    /// A current stated on a protective device that its chosen part cannot have, or a part
+    /// that carries no figures to check it against (`part_range`).
+    PartRange,
     /// A motor whose starting method pulls the busbar voltage down by more than the limit,
     /// below the level control contactors need, or leaves too little torque for its load
     /// (an estimate from the supply impedance; `motor_start`).
@@ -502,7 +507,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 95] = [
+    pub const ALL: [ProblemKind; 96] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -595,6 +600,7 @@ impl ProblemKind {
         ProblemKind::TransformerTap,
         ProblemKind::TransformerRegulation,
         ProblemKind::SizingMismatch,
+        ProblemKind::PartRange,
         ProblemKind::MotorStart,
         ProblemKind::StarterCoordination,
         ProblemKind::SourceInterlock,
@@ -614,7 +620,8 @@ impl ProblemKind {
             | ProblemKind::DuctOverlap
             | ProblemKind::DeviceTooDeep
             | ProblemKind::SafetyLevelNotMet
-            | ProblemKind::PlateTooBig => Severity::Error,
+            | ProblemKind::PlateTooBig
+            | ProblemKind::PartRange => Severity::Error,
             ProblemKind::UnconnectedPin
             | ProblemKind::LoneInterruption
             | ProblemKind::NoMainFunction
@@ -731,6 +738,7 @@ impl ProblemKind {
             ProblemKind::TransformerTap => "Transformer tap",
             ProblemKind::TransformerRegulation => "Transformer regulation",
             ProblemKind::SizingMismatch => "Sizing and drawing",
+            ProblemKind::PartRange => "Part and stated current",
             ProblemKind::MotorStart => "Motor start",
             ProblemKind::StarterCoordination => "Starter coordination",
             ProblemKind::SourceInterlock => "Source interlock",
@@ -832,6 +840,7 @@ impl ProblemKind {
             ProblemKind::TransformerTap => "check.transformer_tap",
             ProblemKind::TransformerRegulation => "check.transformer_regulation",
             ProblemKind::SizingMismatch => "check.sizing_mismatch",
+            ProblemKind::PartRange => "check.part_range",
             ProblemKind::MotorStart => "check.motor_start",
             ProblemKind::StarterCoordination => "check.starter_coordination",
             ProblemKind::SourceInterlock => "check.source_interlock",
@@ -1090,6 +1099,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     transformer_taps::run(&cx, netlist, &mut problems);
     transformer_regulation::run(&cx, netlist, &mut problems);
     sizing_mismatch::run(&cx, &mut problems);
+    part_range::run(&cx, &mut problems);
     starter_coordination::run(&cx, netlist, &mut problems);
     calc_checks::run(&cx, netlist, &mut problems);
     wire_size::problems(&cx, &calc::tables::TableSet::builtin(), &mut problems);

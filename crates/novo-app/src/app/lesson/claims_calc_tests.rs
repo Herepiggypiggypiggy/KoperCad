@@ -118,6 +118,11 @@ fn calc_load_from_power_quotes_the_motor_current_and_the_overload_row() {
     // Step "bigger": the 11.7 A load on the breaker set to 5 A fails.
     set(&mut doc, q1, &wires, 5.0, 25.0, 1.5, 11.7);
     assert_eq!(row(&doc, "Overload").0, "Fail");
+    // The fitted part stops at 5 A, so typing 12.5 on it does not make the check pass.
+    set(&mut doc, q1, &wires, 12.5, 25.0, 1.5, 11.7);
+    let (status, text, _) = row(&doc, "Overload");
+    assert_eq!(status, "Fail");
+    assert!(text.contains("can only be set from 3.5 to 5 A"), "{text}");
     // Steps "choose", "part" and "fit": the 9 to 12.5 A part, set to 12.5 A.
     fit(&mut doc, q1, "3RV2011-1KA10");
     set(&mut doc, q1, &wires, 12.5, 25.0, 1.5, 11.7);
