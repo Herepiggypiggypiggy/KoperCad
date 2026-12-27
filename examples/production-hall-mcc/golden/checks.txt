@@ -1,2 +1,1 @@
-Info check.missing_part: =PHM+CAB1-X0 terminals L1, L2, L3, N, PE have no part
 Info check.same_short_tag: -X1 is used under =PHM+CAB2, =PHM+CAB3, =PHM+CAB4: separate devices

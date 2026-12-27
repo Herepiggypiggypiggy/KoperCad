@@ -1033,6 +1033,11 @@ pub fn style_strip(
 ) -> ModelResult<()> {
     size_strip(tx, strip, blocks, 5.2)?;
     if !with_blocks {
+        tx.set_property(
+            strip,
+            novo_terminals::DIRECT_CONNECTION,
+            Some(Value::Bool(true)),
+        )?;
         return Ok(());
     }
     // Phoenix Contact UT 2,5 (3044076): operating range up to +110 C (maker data, as listed by

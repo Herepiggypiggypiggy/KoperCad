@@ -39,7 +39,3 @@ Cabinet,Qty,Article,Description,Source,Used by
 "=""+CAB3""",4,,"Lock nut M16, 20 mm across flats",typical,"e5, e6, e7, e8"
 "=""+CAB4""",6,,"Cable gland EMC M20, clamps 6 to 12 mm, pitch 1.5 mm",typical,"e1, e2, e3, e4, e5, e6"
 "=""+CAB4""",6,,"Lock nut M20, 24 mm across flats",typical,"e1, e2, e3, e4, e5, e6"
-
-Devices without parts
-Tag,Description,Kind
-"=""=PHM+CAB1-X0""","Terminals L1, L2, L3, N, PE have no part",Terminal strip

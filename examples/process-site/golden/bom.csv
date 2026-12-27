@@ -67,7 +67,3 @@ Cabinet,Qty,Article,Description,Source,Used by
 "=""+CAB10""",1,,"Lock nut M32, 36 mm across flats",typical,supply
 "=""+CAB11""",1,,"Cable gland M32, clamps 13 to 21 mm, pitch 1.5 mm",typical,supply
 "=""+CAB11""",1,,"Lock nut M32, 36 mm across flats",typical,supply
-
-Devices without parts
-Tag,Description,Kind
-"=""=PRS+CAB1-X0""","Terminals L1, L2, L3, N, PE have no part",Terminal strip
