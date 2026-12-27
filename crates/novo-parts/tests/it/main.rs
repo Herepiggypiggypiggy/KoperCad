@@ -25,5 +25,6 @@ mod profile;
 mod quality;
 mod quality_duplicates;
 mod quality_review;
+mod safety_macros;
 mod table_import;
 mod traceparts_mock;

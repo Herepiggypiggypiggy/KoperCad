@@ -15,8 +15,6 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `assistant.window`: {ui:assistant.window} shows **Ask Claude**
 - `autopilot.accept_all`: {ui:autopilot.accept_all} shows **Accept all button**
 - `autopilot.window`: {ui:autopilot.window} shows **Autopilot**
-- `bench.kitting_shopping`: {ui:bench.kitting_shopping} shows **Shopping list header**
-- `bench.kitting_stock`: {ui:bench.kitting_stock} shows **Stock settings header**
 - `bench.tab.cut`: {ui:bench.tab.cut} shows **Cut list tab**
 - `bench.tab.ferrules`: {ui:bench.tab.ferrules} shows **Ferrules tab**
 - `bench.tab.kitting`: {ui:bench.tab.kitting} shows **Kitting tab**
@@ -51,6 +49,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `cabinet.plate_width`: {ui:cabinet.plate_width} shows **Plate width**
 - `cabinet.problems`: {ui:cabinet.problems} shows **Problems**
 - `cabinet.rails`: {ui:cabinet.rails} shows **Rails**
+- `cabinet.rails.row`: {ui:cabinet.rails.row} shows **Rail or duct row**
 - `cabinet.routes`: {ui:cabinet.routes} shows **Route all**
 - `cabinet.routes_panel`: {ui:cabinet.routes_panel} shows **Routes panel**
 - `cabinet.rules`: {ui:cabinet.rules} shows **Rules**
@@ -193,6 +192,8 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `issues.waive_reason`: {ui:issues.waive_reason} shows **Why this is acceptable**
 - `job.pill`: {ui:job.pill} shows **Failed jobs**
 - `kitting.export`: {ui:kitting.export} shows **Export kitting list (PDF) button**
+- `kitting.shopping`: {ui:kitting.shopping} shows **Shopping list**
+- `kitting.stock`: {ui:kitting.stock} shows **Stock the shop buys and holds**
 - `live.card`: {ui:live.card} shows **Live potentials**
 - `live.coil`: {ui:live.coil} shows **Coil badge**
 - `live.controller`: {ui:live.controller} shows **Controller card**
@@ -395,6 +396,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `build_step_done`
 - `cabinet_device_picked`
 - `cabinet_dropped`
+- `cabinet_moved_far`
 - `cabinet_plan_accepted`
 - `cabinet_removed`
 - `cabinet_rotated`
