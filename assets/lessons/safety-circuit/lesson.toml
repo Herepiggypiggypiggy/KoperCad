@@ -102,10 +102,10 @@ id = "outputs"
 title = "Outputs in series"
 title_nl = "Uitgangen in serie"
 text = """
-The relay outputs 13 and 23 each feed one contactor coil (**-K2** and **-K3**). The two contactors together interrupt the power: if one welds, the other still opens. Reading step: nothing to change.
+The relay outputs 13 and 23 each feed one contactor coil (**-K2** and **-K3**). In a machine their main contacts sit in series in the motor supply, so if one welds, the other still opens; this drawing shows the control circuit only, without them. Reading step: nothing to change.
 """
 text_nl = """
-De relaisuitgangen 13 en 23 voeden elk een contactorspoel (**-K2** en **-K3**). De twee contactoren onderbreken samen de stroom: als er een vastlast, opent de andere nog. Leesstap: er hoeft niets te veranderen.
+De relaisuitgangen 13 en 23 voeden elk een contactorspoel (**-K2** en **-K3**). In een machine staan hun hoofdcontacten in serie in de motorvoeding, zodat de andere nog opent als er een vastlast; deze tekening toont alleen het stuurcircuit, zonder die contacten. Leesstap: er hoeft niets te veranderen.
 """
 note = [
   { at = { device = "-K2" }, text = "First safety contactor", text_nl = "Eerste veiligheidscontactor" },

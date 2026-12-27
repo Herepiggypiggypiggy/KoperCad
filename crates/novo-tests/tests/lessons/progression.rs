@@ -8,8 +8,8 @@
 
 use novo_core::{
     AnyId, BlockInstance, BlockInstanceId, DeviceId, Direction, Document, Endpoint, PageId, Pin,
-    Placement, Point, PotentialId, PotentialKind, Project, Record, Result, SymbolId, SymbolRole,
-    Tx, WireId,
+    Placement, Point, PotentialId, PotentialKind, Project, Record, Result, Rotation, SymbolId,
+    SymbolRole, Tx, WireId,
 };
 use novo_editor::edit::draw_wire;
 use novo_editor::geometry::Target;
@@ -514,9 +514,17 @@ fn machine() -> (Document, [Scope; 4]) {
     let mut scopes = [None; 4];
     doc.transact("machine", |tx| {
         let plan: [(&str, &str, Vec<Feed>); 4] = [
-            ("Conveyor", "Motor starter reversing", three_phase_feeds()),
-            ("Mixer", "Star-delta starter", three_phase_feeds()),
-            ("Safety", "Emergency stop with safety relay", safety_feeds()),
+            ("Conveyor", "Motor starter reversing", switched_feeds()),
+            ("Mixer", "Star-delta starter", switched_feeds()),
+            // The reset button is fed through the feedback contacts, added below.
+            (
+                "Safety",
+                "Emergency stop with safety relay",
+                safety_feeds()
+                    .into_iter()
+                    .filter(|f| f.owner != "-S2")
+                    .collect(),
+            ),
             (
                 "PLC inputs",
                 "PLC input card",
@@ -529,10 +537,245 @@ fn machine() -> (Document, [Scope; 4]) {
             scopes[n] = Some(place_macro(tx, page, name, (20.0, 20.0), &feeds)?);
         }
         make_input_card(tx)?;
+        wire_the_safe_stop(tx, scopes)?;
         Ok(())
     })
     .expect("machine");
     (doc, scopes)
+}
+
+/// The motor pages are fed only from behind the safety contactors, so these feeds leave out
+/// the phases and the control supply.
+fn switched_feeds() -> Vec<Feed> {
+    three_phase_feeds()
+        .into_iter()
+        .filter(|f| matches!(f.potential, "N" | "PE"))
+        .collect()
+}
+
+/// What the macros leave open: the emergency stop has to stop something. Contactors -K8 and
+/// -K9 get their main contacts in series in the one supply of both motors, a normally open
+/// contact each in series in the control supply (so the motors' holding circuits drop and
+/// nothing restarts at reset), and a normally closed contact each in series before the reset
+/// button (a welded contactor then blocks the reset).
+fn wire_the_safe_stop(tx: &mut Tx<'_>, scopes: [Scope; 4]) -> Result<()> {
+    let [conveyor, mixer, safety, _] = scopes;
+    let page_of = |tx: &Tx<'_>, scope: Scope, pin: PinRef<'_>| {
+        let Endpoint::Pin { symbol, .. } = endpoint(tx.project(), scope, pin) else {
+            panic!("a pin");
+        };
+        tx.project().symbol(symbol).expect("symbol").page
+    };
+    let safety_page = page_of(tx, safety, ("-K2", "A1"));
+    // The contactors, as the safety page's coils name them (-K2 and -K3 in the macro).
+    let contactors: Vec<DeviceId> = ["-K2", "-K3"]
+        .into_iter()
+        .map(|tag| {
+            let coil = endpoint(tx.project(), safety, (tag, "A1"));
+            let Endpoint::Pin { symbol, .. } = coil else {
+                panic!("a pin");
+            };
+            match tx.project().symbol(symbol).expect("coil").role {
+                SymbolRole::Device { device, .. } => device,
+                _ => panic!("a device"),
+            }
+        })
+        .collect();
+    // The pins of a contact are those the program's own symbols have.
+    let pins_of = |tx: &Tx<'_>, id: &str| {
+        tx.project()
+            .symbols()
+            .find(|s| s.symbol.0 == id)
+            .unwrap_or_else(|| panic!("a {id} in the macros"))
+            .pins
+            .clone()
+    };
+    let contact = |tx: &mut Tx<'_>, k: usize, id: &str, at: (f64, f64), names: &[&str]| {
+        let mut pins = pins_of(tx, id);
+        for (pin, name) in pins.iter_mut().zip(names) {
+            pin.name = (*name).to_owned();
+        }
+        // Which pins the closed contact joins: without it the live view sees an open circuit.
+        let through = tx
+            .project()
+            .symbols()
+            .find(|s| s.symbol.0 == id)
+            .expect("as above")
+            .pass_through
+            .clone();
+        let placed = tx.place_symbol(
+            safety_page,
+            id,
+            Placement::at(Point::new(at.0, at.1)),
+            pins,
+            SymbolRole::Device {
+                device: contactors[k],
+                main: false,
+            },
+        )?;
+        tx.update::<novo_core::SymbolInstance>(placed, |s| s.pass_through = through)?;
+        Result::<SymbolId>::Ok(placed)
+    };
+    // Main contacts, three poles of -K8 then three of -K9, and the control supply beside them.
+    let poles = ["1", "2", "3", "4", "5", "6"];
+    let k8 = contact(tx, 0, "iec/contactors/main_3p", (240.0, 72.0), &poles)?;
+    let k9 = contact(tx, 1, "iec/contactors/main_3p", (240.0, 112.0), &poles)?;
+    let k8_control = contact(tx, 0, "iec/contacts/no", (292.0, 72.0), &["13", "14"])?;
+    let k9_control = contact(tx, 1, "iec/contacts/no", (292.0, 112.0), &["13", "14"])?;
+    for (i, name) in ["L1", "L2", "L3"].into_iter().enumerate() {
+        let (top, bottom) = (2 * i as u16, 2 * i as u16 + 1);
+        feed_at(tx, safety_page, Endpoint::pin(k8, top), name)?;
+        wire_pins(
+            tx,
+            safety_page,
+            Endpoint::pin(k8, bottom),
+            Endpoint::pin(k9, top),
+        )?;
+        let x = 240.0 + 8.0 * i as f64;
+        let out = interruption(
+            tx,
+            safety_page,
+            &format!("{name}S"),
+            (x, 148.0 + 8.0 * i as f64),
+            false,
+        )?;
+        wire_pins(tx, safety_page, Endpoint::pin(k9, bottom), out)?;
+    }
+    // The switched control supply has its breaker ahead of the two contacts.
+    let breaker = tx.add_device("-F7".parse().expect("tag"), "Control circuit breaker")?;
+    let (pins, through) = tx
+        .project()
+        .symbols()
+        .find(|s| s.symbol.0 == "iec/protection/mcb_1p")
+        .map(|s| (s.pins.clone(), s.pass_through.clone()))
+        .expect("the motor pages have control breakers");
+    let f7 = tx.place_symbol(
+        safety_page,
+        "iec/protection/mcb_1p",
+        Placement::at(Point::new(292.0, 40.0)),
+        pins,
+        SymbolRole::Device {
+            device: breaker,
+            main: true,
+        },
+    )?;
+    tx.update::<novo_core::SymbolInstance>(f7, |s| s.pass_through = through)?;
+    feed_at(tx, safety_page, Endpoint::pin(f7, 0), "L")?;
+    wire_pins(
+        tx,
+        safety_page,
+        Endpoint::pin(f7, 1),
+        Endpoint::pin(k8_control, 0),
+    )?;
+    wire_pins(
+        tx,
+        safety_page,
+        Endpoint::pin(k8_control, 1),
+        Endpoint::pin(k9_control, 0),
+    )?;
+    let out = interruption(tx, safety_page, "LS", (292.0, 148.0), false)?;
+    wire_pins(tx, safety_page, Endpoint::pin(k9_control, 1), out)?;
+
+    // Feedback: +24 V, -K8 NC, -K9 NC, then the reset button.
+    let k8_back = contact(tx, 0, "iec/contacts/nc", (60.0, 56.0), &["21", "22"])?;
+    let k9_back = contact(tx, 1, "iec/contacts/nc", (60.0, 88.0), &["21", "22"])?;
+    feed_at(tx, safety_page, Endpoint::pin(k8_back, 0), "+24V")?;
+    wire_pins(
+        tx,
+        safety_page,
+        Endpoint::pin(k8_back, 1),
+        Endpoint::pin(k9_back, 0),
+    )?;
+    let reset = endpoint(tx.project(), safety, ("-S2", "13"));
+    wire_pins(tx, safety_page, Endpoint::pin(k9_back, 1), reset)?;
+
+    // Both motor pages take their phases and control supply from behind the contactors.
+    for scope in [conveyor, mixer] {
+        let page = page_of(tx, scope, ("-F1", "1"));
+        for (tag, pin, name) in [
+            ("-F1", "1", "L1S"),
+            ("-F1", "3", "L2S"),
+            ("-F1", "5", "L3S"),
+            ("-F3", "1", "LS"),
+        ] {
+            let to = endpoint(tx.project(), scope, (tag, pin));
+            let at = tx.project().endpoint_position(to).expect("pin");
+            // The three phase names stand a step apart, so none sits on the next wire.
+            let rise = match name {
+                "L1S" => 22.0,
+                "L2S" => 14.0,
+                _ => 6.0,
+            };
+            let from = interruption(tx, page, name, (at.x, at.y - rise), true)?;
+            wire_pins(tx, page, from, to)?;
+        }
+    }
+    Ok(())
+}
+
+fn wire_pins(tx: &mut Tx<'_>, page: PageId, a: Endpoint, b: Endpoint) -> Result<()> {
+    let (pa, pb) = (
+        tx.project().endpoint_position(a).expect("a"),
+        tx.project().endpoint_position(b).expect("b"),
+    );
+    draw_wire(
+        tx,
+        page,
+        Target::Endpoint(a, pa),
+        &[],
+        Target::Endpoint(b, pb),
+    )?;
+    Ok(())
+}
+
+/// A potential definition point above the pin, wired to it.
+fn feed_at(tx: &mut Tx<'_>, page: PageId, to: Endpoint, name: &str) -> Result<()> {
+    let pot = potential(tx, name)?;
+    let p = tx.project().endpoint_position(to).expect("pin");
+    let feed = tx.place_symbol(
+        page,
+        "iec/connectivity/potential_feed",
+        Placement::at(Point::new(p.x, p.y - 14.0)),
+        vec![Pin::new("1", 0.0, 8.0)],
+        SymbolRole::PotentialFeed { potential: pot },
+    )?;
+    wire_pins(tx, page, Endpoint::pin(feed, 0), to)
+}
+
+/// An interruption point with its pin at `at`: every point of one name is one node, and none
+/// is a source. `leaves_down` is for the start of a circuit.
+fn interruption(
+    tx: &mut Tx<'_>,
+    page: PageId,
+    name: &str,
+    at: (f64, f64),
+    leaves_down: bool,
+) -> Result<Endpoint> {
+    let catalog = novo_editor::catalog::Catalog::builtin();
+    let symbol = catalog
+        .get("iec/connectivity/interruption_point")
+        .expect("interruption point");
+    let pins = novo_editor::catalog::model_pins(symbol);
+    let offset = pins[0].offset;
+    let (origin, rotation) = if leaves_down {
+        (Point::new(at.0 + offset.x, at.1 + offset.y), Rotation::R180)
+    } else {
+        (Point::new(at.0 - offset.x, at.1 - offset.y), Rotation::R0)
+    };
+    let id = tx.place_symbol(
+        page,
+        "iec/connectivity/interruption_point",
+        Placement {
+            origin,
+            rotation,
+            mirrored: false,
+        },
+        pins,
+        SymbolRole::Interruption {
+            name: name.to_owned(),
+        },
+    )?;
+    Ok(Endpoint::pin(id, 0))
 }
 
 /// The macro draws the input card as symbols only. In this machine -A2 is a real four-channel
