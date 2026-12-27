@@ -717,11 +717,17 @@ pub(in crate::app) fn machine_work(site: &Site, plan: &Plan) -> Vec<MachineWork>
                 return None;
             };
             let inst = site.instances.get(&id)?;
+            // Breakers are picked for the fault current of the site's supply.
+            let mut wizard = inst.wizard.clone();
+            wizard.insert(
+                "short_circuit_ka".into(),
+                site.supply.short_circuit_ka.value.to_string(),
+            );
             Some(MachineWork {
                 id,
                 name: inst.name.clone(),
                 generator: inst.wizard.get("generator")?.clone(),
-                wizard: inst.wizard.clone(),
+                wizard,
                 structure: machine::structure(site, inst),
             })
         })
