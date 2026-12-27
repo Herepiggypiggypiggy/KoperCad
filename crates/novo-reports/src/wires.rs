@@ -16,6 +16,9 @@ use crate::table::{Cell, Column, ReportOutput, Section};
 pub(crate) const WIRE_LIST_COUNT_TITLE: &str =
     "{n} connections between device pins (supply and PE leads: see Wire production)";
 
+/// Added to the title when a wire's basis is `door, no gap`.
+const DOOR_NOTE: &str = ". \"door, no gap\": add the plate-to-door distance and the hinge loop";
+
 /// The wire list: one row per connection between two device or terminal
 /// pins, the way a wireman reads it.
 ///
@@ -165,6 +168,7 @@ impl WireList {
             .collect();
         let lengths = lengths::cut_lengths(project, &measured);
         let estimate_note = lengths.iter().any(|l| l.basis.is_spec_estimate());
+        let door_note = lengths.iter().any(|l| l.basis == lengths::Basis::Door);
         for (connection, length) in connections.into_iter().zip(lengths) {
             let members: Vec<&Wire> = connection.wires.clone();
             let mut numbers: Vec<&str> =
@@ -258,6 +262,10 @@ impl WireList {
         // other workshop reports (see [`WIRE_LIST_COUNT_TITLE`]).
         if !with_feeds {
             section.title = WIRE_LIST_COUNT_TITLE.replace("{n}", &section.rows.len().to_string());
+        }
+        // A wire to the door measured only on the plate is short: say what to add (PW-B-224).
+        if door_note {
+            section.title = format!("{}{DOOR_NOTE}", section.title);
         }
         if estimate_note {
             section.title = format!("{}. {}", section.title, novo_layout::spec::ESTIMATE_NOTICE);
