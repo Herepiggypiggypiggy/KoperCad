@@ -48,10 +48,14 @@ wait 40
 release
 wait 40
 # Main was left on before the reset: the key must be released and pressed again for the main contactor.
+scroll 1750 880 500
+wait 10
 click_text "Main / start" Button
 wait 40
 click_text "Main / start" Button
 wait 40
+scroll 1750 880 -500
+wait 10
 hold_text "Bridge Forward" @0.81
 wait 200
 expect_not "not pulled in (reset?)"
