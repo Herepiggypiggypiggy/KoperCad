@@ -607,6 +607,10 @@ pub(crate) struct LearnState {
     pub(in crate::app) labels: BTreeMap<String, String>,
     /// The step whose target was last revealed: lesson and step id.
     revealed: Option<(String, String)>,
+    /// The (step, control) the pointer last scrolled into view.
+    scrolled_to: Option<(String, String)>,
+    /// The widget to scroll into view at the start of the next frame.
+    pub(in crate::app) scroll_next: Option<egui::Id>,
     /// The last jump of the drawing, kept while the panes around it may still be opening.
     jump: Option<Jump>,
     ticked_at: Option<Instant>,
@@ -726,6 +730,8 @@ impl LearnState {
             seen: BTreeMap::new(),
             labels: BTreeMap::new(),
             revealed: None,
+            scrolled_to: None,
+            scroll_next: None,
             jump: None,
             ticked_at: None,
             ticked_index: 0,

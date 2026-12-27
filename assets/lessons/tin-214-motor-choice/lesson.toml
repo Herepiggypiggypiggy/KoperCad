@@ -147,8 +147,8 @@ solve = [ { ui_click = "calc.tab.energy" } ]
 id = "read-gap"
 title = "Read the two rows"
 title_nl = "Lees de twee rijen"
-text = "Compare the rows in the Energy tab: -M1 about 10 150 kWh with the tilde in front of its efficiency, -M2 about 9 670 kWh with 91.0 % and no tilde. The better motor is worth about 480 kWh a year. Multiply by your price per kWh and by the years it runs to see what it may cost extra. Press Next."
-text_nl = "Vergelijk de rijen in het tabblad Energy: -M1 ongeveer 10 150 kWh met de tilde voor zijn rendement, -M2 ongeveer 9 670 kWh met 91,0 % en zonder tilde. De betere motor is ongeveer 480 kWh per jaar waard. Vermenigvuldig met je prijs per kWh en met de jaren dat hij draait om te zien wat hij extra mag kosten. Druk op Volgende."
+text = "Compare the rows in the Energy tab: -M1 about 10 150 kWh with the tilde in front of its efficiency, -M2 about 9 670 kWh with 91.0 % and no tilde. The better motor is worth about 480 kWh a year. Multiply by your price per kWh and by the years it runs to see what it may cost extra. Press Next. If you closed the Calculations window, open it again and click its Energy tab."
+text_nl = "Vergelijk de rijen in het tabblad Energy: -M1 ongeveer 10 150 kWh met de tilde voor zijn rendement, -M2 ongeveer 9 670 kWh met 91,0 % en zonder tilde. De betere motor is ongeveer 480 kWh per jaar waard. Vermenigvuldig met je prijs per kWh en met de jaren dat hij draait om te zien wat hij extra mag kosten. Druk op Volgende. Heb je het venster Calculations gesloten, open het dan weer en klik op het tabblad Energy."
 
 [[step]]
 id = "predict-light"
