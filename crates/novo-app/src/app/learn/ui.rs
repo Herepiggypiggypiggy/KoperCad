@@ -105,11 +105,21 @@ pub(in crate::app) struct PredictView {
     pub(in crate::app) chosen: Option<usize>,
     pub(in crate::app) answer: usize,
     pub(in crate::app) why: String,
+    /// The step waits for the right answer (`predicted_right`): a wrong one is not told `why`.
+    pub(in crate::app) must_be_right: bool,
     /// What is wrong with the chosen option.
     pub(in crate::app) wrong: Option<String>,
     /// The first answer of this run, and the line that shows it after choosing again.
     pub(in crate::app) first: Option<usize>,
     pub(in crate::app) first_line: Option<String>,
+}
+
+impl PredictView {
+    /// Whether the explanation goes under the answer. On a step that waits for the right
+    /// answer it names that answer, so a wrong one gets only its own note and "Choose again".
+    fn shows_why(&self) -> bool {
+        !self.must_be_right || self.chosen == Some(self.answer)
+    }
 }
 
 #[derive(Default)]
@@ -533,6 +543,10 @@ impl NovoApp {
                     .and_then(|i| p.options(lang).get(i))
                     .map(|o| self.learn.say_with("first_answer", &[("answer", o)])),
                 why: p.why(lang).to_owned(),
+                must_be_right: matches!(
+                    step.and_then(|s| s.expect.as_ref()),
+                    Some(novo_learn::Check::PredictedRight(true))
+                ),
                 wrong: self
                     .learn_predicted()
                     .and_then(|i| p.wrong_note(i, lang))
@@ -789,7 +803,9 @@ impl NovoApp {
                         self.markup(ui, note);
                         ui.add_space(3.0);
                     }
-                    self.markup(ui, &predict.why);
+                    if predict.shows_why() {
+                        self.markup(ui, &predict.why);
+                    }
                     if !right && ui.small_button(&card.words.predict_again).clicked() {
                         action = Some(CardAction::PredictAgain);
                     }
@@ -2000,5 +2016,31 @@ mod reveal_tests {
             visible.expand(0.5).contains_rect(rect),
             "{rect:?} shows {visible:?}"
         );
+    }
+}
+
+#[cfg(test)]
+mod predict_view_tests {
+    use super::PredictView;
+
+    #[test]
+    fn a_step_that_waits_for_the_right_answer_does_not_explain_a_wrong_one() {
+        let mut view = PredictView {
+            options: vec!["a".into(), "b".into()],
+            chosen: Some(0),
+            answer: 1,
+            why: "It is b.".into(),
+            must_be_right: true,
+            wrong: None,
+            first: Some(0),
+            first_line: None,
+        };
+        assert!(!view.shows_why());
+        view.chosen = Some(1);
+        assert!(view.shows_why());
+        // A question that lets the learner go on explains every answer.
+        view.must_be_right = false;
+        view.chosen = Some(0);
+        assert!(view.shows_why());
     }
 }
