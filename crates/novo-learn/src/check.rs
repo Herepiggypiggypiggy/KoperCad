@@ -651,6 +651,20 @@ impl Check {
         }
     }
 
+    /// Whether the check can only come true while the live view runs.
+    pub fn needs_live(&self) -> bool {
+        match self {
+            Check::Live(on) => *on,
+            Check::CoilOn(_)
+            | Check::CogRuns(_)
+            | Check::Lit(_)
+            | Check::PoleClosed(_)
+            | Check::Tripped(_) => true,
+            Check::All(v) | Check::Any(v) => v.iter().any(Check::needs_live),
+            _ => false,
+        }
+    }
+
     /// Shape rules a lesson parse cannot express.
     pub fn validate(&self) -> Result<(), String> {
         match self {

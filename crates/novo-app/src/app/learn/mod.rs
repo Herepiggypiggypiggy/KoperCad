@@ -2500,6 +2500,10 @@ impl NovoApp {
         if let Some(left) = left {
             self.message(Level::Info, format!("Opened the lesson. {left}"));
         }
+        if resuming && !self.wb.live.on && self.learn.run.as_ref().is_some_and(Run::wants_live) {
+            // The lesson was left with the circuit running; its steps cannot tick without it.
+            self.toggle_live();
+        }
         if resuming {
             // Said after the other notice, so it is the one on top: a drawing that is not the
             // fresh example must not be a surprise (build 8 walk).

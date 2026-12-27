@@ -2289,3 +2289,53 @@ fn every_key_in_a_lesson_names_a_command() {
     }
     assert!(unknown.is_empty(), "unknown {{key:}} ids: {unknown:#?}");
 }
+
+/// PC2-182/213: a lesson left while the circuit was running came back with live view off, and
+/// its later steps could not tick.
+#[test]
+fn a_lesson_left_in_live_view_comes_back_in_live_view() {
+    const LIVE: &str = r#"
+format = 1
+id = "tiny"
+version = 1
+title = "Tiny lesson"
+summary = "Run it, then fit the view."
+track = "basics"
+project = "@blank"
+
+[[step]]
+id = "run"
+title = "Run it"
+text = "Start live view."
+expect = { live = true }
+
+[[step]]
+id = "fit"
+title = "Fit the view"
+text = "Press {key:view.fit}."
+expect = { command = "view.fit" }
+"#;
+    let live_files = || {
+        let mut files = files();
+        files.insert("tiny/lesson.toml".into(), LIVE.into());
+        files
+    };
+    let (dir, mut d) = drive();
+    d.app.learn.use_files(live_files());
+    d.app.start_lesson("tiny");
+    d.frame();
+    d.app.toggle_live();
+    d.frame();
+    d.frame();
+    assert_eq!(step(&d), "fit");
+    drop(d);
+
+    let mut d = Drive::new(&dir.path().join("untitled2"));
+    d.app.learn.use_files(live_files());
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    assert!(!d.app.wb.live.on);
+    d.app.start_lesson("tiny");
+    d.frame();
+    assert_eq!(step(&d), "fit", "the step it was left at");
+    assert!(d.app.wb.live.on, "live view is back on");
+}

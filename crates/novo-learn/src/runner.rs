@@ -11,7 +11,7 @@ use std::sync::Arc;
 
 use novo_core::{Netlist, Project};
 
-use crate::check::{Context, Event, Facts};
+use crate::check::{Check, Context, Event, Facts};
 use crate::lesson::{Lesson, Step};
 
 /// Where the run is.
@@ -111,6 +111,30 @@ impl Run {
             looked: false,
             held_on_open: false,
             netlist: None,
+        }
+    }
+
+    /// Whether the learner would have the live view running at the open step: an earlier step
+    /// switched it on, planted a fault or read the running circuit, or the open step reads it.
+    /// A lesson picked up again switches it back on (walk rows PC2-182, PC2-213).
+    pub fn wants_live(&self) -> bool {
+        let steps = &self.lesson.steps;
+        let open = self.index().min(steps.len().saturating_sub(1));
+        let mut on = false;
+        for step in &steps[..open] {
+            match &step.expect {
+                Some(Check::Live(false)) => on = false,
+                Some(c) if c.needs_live() => on = true,
+                _ => on |= !step.plant.is_empty(),
+            }
+        }
+        match steps.get(open).map(|s| (&s.expect, &s.plant)) {
+            // Asked to switch it on: that is the learner's to do.
+            Some((Some(Check::Live(_)), _)) => on,
+            Some((expect, plant)) => {
+                on || !plant.is_empty() || expect.as_ref().is_some_and(Check::needs_live)
+            }
+            None => on,
         }
     }
 
@@ -626,5 +650,40 @@ expect = { not = { tool = "wire" } }
         );
         assert_eq!(run.update(doc.project(), &facts("select")), None);
         assert_eq!(run.phase(), Phase::Ticked);
+    }
+}
+
+#[cfg(test)]
+mod live_tests {
+    use super::*;
+
+    fn at(step: usize, expects: &[&str]) -> bool {
+        let mut text = String::from(
+            "format = 1\nid = \"l\"\nversion = 1\nstatus = \"early\"\ntitle = \"l\"\nexplain = \"e\"\nsummary = \"s\"\ntrack = \"starter\"\norder = 1\nlevel = \"beginner\"\nminutes = 5\nproject = \"@blank\"\n",
+        );
+        for (i, expect) in expects.iter().enumerate() {
+            text += &format!(
+                "\n[[step]]\nid = \"s{i}\"\ntitle = \"T\"\ntext = \"t\"\nexpect = {expect}\n"
+            );
+        }
+        let lesson = std::sync::Arc::new(Lesson::parse(&text).expect("lesson"));
+        let done: Vec<String> = (0..step).map(|i| format!("s{i}")).collect();
+        Run::resume(lesson, &done, &[], None).wants_live()
+    }
+
+    #[test]
+    fn the_live_view_comes_back_only_when_the_lesson_had_it_on() {
+        let steps = [
+            "{ page = \"a\" }",
+            "{ live = true }",
+            "{ coil_on = \"-K1\" }",
+            "{ live = false }",
+            "{ page = \"b\" }",
+        ];
+        assert!(!at(0, &steps));
+        assert!(!at(1, &steps), "switching it on is the step itself");
+        assert!(at(2, &steps));
+        assert!(at(3, &steps), "asked to switch it off: it is still on");
+        assert!(!at(4, &steps));
     }
 }
