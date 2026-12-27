@@ -409,6 +409,14 @@ impl NovoApp {
             return Some(tag);
         }
         let project = self.backend.document()?.project();
+        // On the cabinet the choice is the device picked there, never a leftover on a page.
+        if self.workspace() == crate::app::workspace::Workspace::Cabinet {
+            let [id] = self.cabinet_selected()[..] else {
+                return None;
+            };
+            let device = project.devices().find(|d| d.id.raw() == id)?;
+            return Some(device.tag.to_string());
+        }
         match self.selection_or_picked_wire().as_slice() {
             [AnyId::Symbol(s)] => {
                 let symbol = project.symbol(*s)?;
