@@ -741,7 +741,7 @@ impl ProblemKind {
             ProblemKind::MotorStart => "Motor start",
             ProblemKind::StarterCoordination => "Starter coordination",
             ProblemKind::SourceInterlock => "Source interlock",
-            ProblemKind::DeadSafetyOutput => "Safety output switches nothing",
+            ProblemKind::DeadSafetyOutput => "Safety output does nothing",
             ProblemKind::ProtectiveConductor => "Protective conductor",
             ProblemKind::ResidualCurrent => "Residual current protection",
             ProblemKind::UnplacedDevice => "Unplaced device",
