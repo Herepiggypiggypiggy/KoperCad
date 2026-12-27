@@ -23,6 +23,8 @@ fn pane_of_anchor(id: &str) -> Option<&'static str> {
         Some(DEFECTS)
     } else if id == "live" || id.starts_with("live.") {
         Some(LIVE)
+    } else if id == "cabinet.rails" {
+        Some("window:Rails and ducts")
     } else if id.starts_with("plc.") {
         Some(PLC)
     } else if id.starts_with("options.") || id.starts_with("variants.") {
@@ -48,6 +50,8 @@ fn pane_of_check(check: &Check) -> Option<&'static str> {
         Check::Signal(s) if s.starts_with("plc_") => Some(PLC),
         Check::Signal(s) if s.starts_with("live_") => Some(LIVE),
         Check::Command(c) if c == "sim.plc_program" => Some(PLC),
+        // The list it opens came folded to its title under the card (PC2-270).
+        Check::Command(c) if c == "cabinet.rails" => Some("window:Rails and ducts"),
         Check::Lit(_) | Check::PoleClosed(_) | Check::CoilOn(_) => Some(LIVE),
         // Putting a fault in is done on the Defects card, though what it then does shows live.
         Check::Fault(_) | Check::FaultsLeft(_) => Some(DEFECTS),
