@@ -1,0 +1,14 @@
+@title Live: the row under the Live card wraps instead of running out of it
+@area Live
+@sizes 1366x768 1920x1080
+open_starter_example
+wait 30
+key shift+l
+wait 30
+click_text "Why?"
+wait 8
+click_pin -M1:U1
+wait 20
+expect "Clear"
+shot a-row
+check_layout
