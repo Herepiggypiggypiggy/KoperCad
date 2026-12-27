@@ -1,7 +1,8 @@
 //! Terminals for external conductors of an assembly against the range of
 //! cross-sections IEC 61439-1 Annex A says they take for the rated current.
 //!
-//! The ranges in [`ANNEX_A`] are our own figures for one rigid or stranded
+//! The ranges in [`ANNEX_A`] (held with the terminal size picker in
+//! `novo_parts::terminal_pick`) are our own figures for one rigid or stranded
 //! copper conductor per terminal, confirmed row by row against the OCR copy
 //! of IEC 61439-1:2020 on 2026-12-07 (that copy is licensed to another
 //! party: the company should hold its own). Above 315 A the annex has no
@@ -21,39 +22,7 @@ use crate::calc::tables::TableSet;
 use crate::single_line::single_line;
 use crate::{Context, Problem, ProblemKind, Severity};
 
-/// Rated current in A and the smallest and largest copper cross-section, in
-/// mm², the external terminals take, in rising order of current.
-pub const ANNEX_A: &[(f64, f64, f64)] = &[
-    (6.0, 0.75, 1.5),
-    (8.0, 1.0, 2.5),
-    (10.0, 1.0, 2.5),
-    (13.0, 1.0, 2.5),
-    (16.0, 1.5, 4.0),
-    (20.0, 1.5, 6.0),
-    (25.0, 2.5, 6.0),
-    (32.0, 2.5, 10.0),
-    (40.0, 4.0, 16.0),
-    (63.0, 6.0, 25.0),
-    (80.0, 10.0, 35.0),
-    (100.0, 16.0, 50.0),
-    (125.0, 25.0, 70.0),
-    (160.0, 35.0, 95.0),
-    (200.0, 50.0, 120.0),
-    (250.0, 70.0, 150.0),
-    (315.0, 95.0, 240.0),
-];
-
-/// The range for a circuit: the row of the smallest listed current that is at
-/// least `rated_a`. `None` above the last row or for a non-positive current.
-pub fn annex_a_range(rated_a: f64) -> Option<(f64, f64)> {
-    if rated_a.is_nan() || rated_a <= 0.0 {
-        return None;
-    }
-    ANNEX_A
-        .iter()
-        .find(|(a, _, _)| *a + 1e-9 >= rated_a)
-        .map(|(_, lo, hi)| (*lo, *hi))
-}
+pub use novo_parts::terminal_pick::{ANNEX_A, annex_a_range};
 
 fn fmt(v: f64) -> String {
     format!("{}", (v * 100.0).round() / 100.0)

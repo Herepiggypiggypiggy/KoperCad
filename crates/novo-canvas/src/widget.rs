@@ -1121,10 +1121,16 @@ impl CanvasView {
         let to_local = |p: egui::Pos2| Vec2::new(p.x - rect.min.x, p.y - rect.min.y);
         // A lifting finger takes the pointer away in the same frame as its
         // release, so that frame has no hover position: use where it let go.
+        // The same for a part dragged in from a list and let go here.
         let released = response.clicked() || response.drag_stopped();
         let hover_local = response
             .hover_pos()
             .or_else(|| released.then(|| response.interact_pointer_pos()).flatten())
+            .or_else(|| {
+                ui.input(|i| i.pointer.any_released().then(|| i.pointer.interact_pos()))
+                    .flatten()
+                    .filter(|_| response.contains_pointer())
+            })
             .map(to_local);
         let context_click = self.handle_navigation(ui, &response, hover_local, scene);
         let fingers = self.two_finger_latch(ui, &response);
@@ -1787,7 +1793,10 @@ impl CanvasView {
             note(at(from + Vec2::new(0.0, 8.0)), &m.text);
         }
         let under = cursor
-            .map(|c| marks::glyphs_at(&placed, c))
+            .map(|c| {
+                let reach = marks::GLYPH_SIZE * 0.75 * self.touch_scale;
+                marks::glyphs_within(&placed, c, reach)
+            })
             .unwrap_or_default();
         let Some(Placed::Glyph { pos, .. }) = under.first().copied() else {
             return Vec::new();
@@ -2698,6 +2707,63 @@ mod tests {
         let (_, clicked) = frame_at(&ctx, &mut view, &scene, 1.05, up);
         assert!(clicked);
         assert_eq!(view.selection.ids(), &[ItemId(1)]);
+    }
+
+    /// A part dragged from a list beside the canvas and let go over it.
+    #[test]
+    fn a_finger_drop_from_outside_has_a_place() {
+        use egui::TouchPhase::{End, Move, Start};
+        let ctx = egui::Context::default();
+        let mut view = CanvasView::new();
+        let scene = scene();
+        let mut t = 0.0;
+        let mut run = |events: Vec<egui::Event>| {
+            t += 0.05;
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(800.0, 600.0),
+                )),
+                time: Some(t),
+                events,
+                ..Default::default()
+            };
+            let mut got = None;
+            let mut output = ctx.run_ui(input, |ui| {
+                egui::Panel::left("list").exact_size(200.0).show(ui, |ui| {
+                    ui.dnd_drag_source(egui::Id::new("part"), 7_u64, |ui| {
+                        ui.allocate_exact_size(egui::vec2(190.0, 40.0), egui::Sense::hover());
+                    });
+                });
+                egui::CentralPanel::default()
+                    .frame(egui::Frame::NONE)
+                    .show(ui, |ui| {
+                        let o = view.show(ui, &scene);
+                        got = o
+                            .response
+                            .dnd_release_payload::<u64>()
+                            .map(|p| (*p, o.cursor_raw.is_some()));
+                    });
+            });
+            output.textures_delta.clear();
+            got
+        };
+        run(Vec::new());
+        run(Vec::new());
+        let (from, to) = ((60.0, 28.0), (500.0, 300.0));
+        run(vec![
+            finger(1, Start, from.0, from.1),
+            moved(from.0, from.1),
+            left(from.0, from.1, true),
+        ]);
+        run(vec![finger(1, Move, 300.0, 200.0), moved(300.0, 200.0)]);
+        run(vec![finger(1, Move, to.0, to.1), moved(to.0, to.1)]);
+        let dropped = run(vec![
+            finger(1, End, to.0, to.1),
+            left(to.0, to.1, false),
+            egui::Event::PointerGone,
+        ]);
+        assert_eq!(dropped, Some((7, true)));
     }
 
     #[test]
