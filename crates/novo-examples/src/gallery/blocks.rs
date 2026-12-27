@@ -210,14 +210,25 @@ pub fn dol_feeder(
         f.cable_m,
         &format!("{} motor cable 4G{}", f.what, f.mm2),
     )?;
-    // The control rung beside the column: the run selector in series with the contactor coil.
+    // The control rung beside the column: the protection breaker's make contact, the run selector,
+    // the start button (held by the contactor) and the coil. After a trip or a lost supply the
+    // contactor is out and waits for a new start.
     let mut col = kit.rung(p.p24, x + 40.0);
+    kit.series(&mut col, "iec/contacts/no", &format!("{cab}-Q{n_}"));
     kit.series(
         &mut col,
         "iec/operators/selector_no",
         &format!("{cab}-S{n_}"),
     );
     kit.describe(&format!("{cab}-S{n_}"), &format!("{} run", f.what));
+    let start = format!("{cab}-S{}", 100 + n_);
+    kit.hold(
+        &mut col,
+        "iec/operators/pushbutton_no",
+        &start,
+        &format!("{cab}-K{n_}"),
+    );
+    kit.describe(&start, &format!("{} start", f.what));
     kit.series(&mut col, "iec/coils/contactor", &format!("{cab}-K{n_}"));
     kit.close(&col, p.p0);
     Ok(())
