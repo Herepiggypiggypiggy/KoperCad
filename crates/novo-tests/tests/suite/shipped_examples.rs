@@ -110,7 +110,7 @@ fn every_shipped_example_passes_its_routing_and_3d_checks() {
 /// Examples where a motor is meant to run again by itself, and say so. Keep this short.
 const RESTARTS_ON_PURPOSE: &[(&str, &str)] = &[];
 
-/// After an emergency stop, a breaker or overload trip, or the return of the supply, no motor of a
+/// After a stop button, an emergency stop, a breaker or overload trip, or the return of the supply, no motor of a
 /// shipped example runs again until somebody starts it.
 #[test]
 fn no_shipped_example_restarts_a_motor_by_itself() {
@@ -189,6 +189,8 @@ fn restarts(project: &Project, how: StartButton) -> Vec<String> {
             }
         } else if has("operators/selector_no") || has("operators/keyswitch_no") {
             held.push(tag);
+        } else if has("operators/pushbutton_nc") {
+            trips.push((tag, "stop button"));
         } else if has("emergency_stop") {
             trips.push((tag, "emergency stop"));
         } else if has("switch_disconnector") {
@@ -282,6 +284,7 @@ fn restarts(project: &Project, how: StartButton) -> Vec<String> {
     // motors takes four simulations instead of hundreds.
     let kind = |tag: &String| trips.iter().find(|t| &t.0 == tag).map(|t| t.1);
     let failures: Vec<String> = [
+        "stop button",
         "emergency stop",
         "breaker",
         "motor protection",
