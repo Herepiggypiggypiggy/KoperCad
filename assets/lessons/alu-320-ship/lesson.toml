@@ -75,13 +75,13 @@ id = "routine"
 title = "The record per unit"
 title_nl = "Het record per eenheid"
 text = """
-The routine verification record of each unit belongs in the package: Check, Assembly (IEC 61439), the Routine tab, the unit's serial. It only lands in the folder as a file when assembly data has been entered.
+The routine verification record of each unit belongs in the package: the window Assembly (IEC 61439), the Routine tab, the unit's serial. It only lands in the folder as a file when assembly data has been entered.
 """
 text_nl = """
-Het routineverificatierecord van elke eenheid hoort in het pakket: Check, Assembly (IEC 61439), tabblad Routine, het serienummer van de eenheid. Het komt alleen als bestand in de map als assemblagegegevens zijn ingevuld.
+Het routineverificatierecord van elke eenheid hoort in het pakket: het venster Assembly (IEC 61439), tabblad Routine, het serienummer van de eenheid. Het komt alleen als bestand in de map als assemblagegegevens zijn ingevuld.
 """
-how = ["Open {ui:menu.Check} and choose {ui:cmd.check.assembly}."]
-how_nl = ["Open {ui:menu.Check} en kies {ui:cmd.check.assembly}."]
+how = ["Press {key:view.command_palette}, type **assembly** and choose {ui:cmd.check.assembly}."]
+how_nl = ["Druk op {key:view.command_palette}, typ **assembly** en kies {ui:cmd.check.assembly}."]
 point = { ui = "cmd.check.assembly" }
 expect = { command = "check.assembly" }
 solve = [ { command = "check.assembly" } ]
