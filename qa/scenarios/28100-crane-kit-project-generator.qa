@@ -83,4 +83,9 @@ wait 60
 expect "Demo crane"
 expect_not " errors"
 shot created
+# The page list is hidden at this size until Pages is pressed: the generated project keeps its Open points page.
+click_text "Pages"
+wait 10
+shot pages-open
+expect "Open points"
 check_layout
