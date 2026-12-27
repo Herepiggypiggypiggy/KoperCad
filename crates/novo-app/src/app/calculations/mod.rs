@@ -516,7 +516,17 @@ fn header(ui: &mut egui::Ui, sheet: &CalcSheet, to_inputs: &mut bool, copy: &mut
     if sheet.planning_values {
         ui.colored_label(crate::theme::ui_palette().warning, PLANNING_NOTE);
     }
-    ui.weak(&sheet.tables);
+    // Where the card is short (docked under a lesson), the table sources fold away so the
+    // circuit rows stay on screen (B7-277). The planning-value warning above stays.
+    if ui.clip_rect().height() < 420.0 {
+        egui::CollapsingHeader::new("Tables used")
+            .id_salt("calc_tables_used")
+            .show(ui, |ui| {
+                ui.weak(&sheet.tables);
+            });
+    } else {
+        ui.weak(&sheet.tables);
+    }
     for m in &sheet.missing {
         ui.colored_label(crate::theme::ui_palette().warning, format!("Missing: {m}"));
     }
@@ -536,7 +546,7 @@ fn circuits(
         );
         return;
     }
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.label(circuits_line(sheet));
         ui.checkbox(only_issues, "Only circuits with a problem or missing input");
     });

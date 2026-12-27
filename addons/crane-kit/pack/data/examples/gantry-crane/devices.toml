@@ -364,7 +364,7 @@ article = "BRAKE-SPRING-180VDC"
 [[device]]
 tag = "=GNT+CAB-Q21"
 description = "Long travel leg A drive protection"
-catalog = ["Siemens", "3RV2011-1GA10"]
+catalog = ["Siemens", "3RV2011-1HA10"]
 
 
 [[device]]
@@ -412,7 +412,7 @@ trav_ext_fault = "=GNT+CAB-H1"
 [[device]]
 tag = "=GNT+CAB-Q22"
 description = "Trolley drive protection"
-catalog = ["Siemens", "3RV2011-1GA10"]
+catalog = ["Siemens", "3RV2011-1HA10"]
 
 
 [[device]]
@@ -634,7 +634,7 @@ article = "LAMP-22-R-48VAC"
 [[device]]
 tag = "=GNT+CAB-Q23"
 description = "Long travel leg B drive protection"
-catalog = ["Siemens", "3RV2011-1GA10"]
+catalog = ["Siemens", "3RV2011-1HA10"]
 
 
 [[device]]

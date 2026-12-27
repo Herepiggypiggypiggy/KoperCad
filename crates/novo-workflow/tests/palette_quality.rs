@@ -5,7 +5,7 @@
 use novo_symbols::Library;
 use novo_workflow::commands::Context;
 use novo_workflow::keymap::Keymap;
-use novo_workflow::palette::{LessonEntry, MacroEntry, Mode, Palette, Row, Sources, Target};
+use novo_workflow::palette::{Kind, LessonEntry, MacroEntry, Mode, Palette, Row, Sources, Target};
 
 fn context() -> Context {
     Context {
@@ -1118,6 +1118,37 @@ fn recency_does_not_change_what_a_word_runs_in_a_lesson() {
     for query in ["plc", "m", "to plc", "add"] {
         assert_eq!(in_lesson(&used, query), in_lesson(&fresh, query), "{query}");
     }
+}
+
+/// MAC-CTRLK: a typed page title opens the page, not a ready-made circuit that also has the words.
+#[test]
+fn a_page_title_outranks_the_circuits() {
+    let mut doc = novo_core::Document::default();
+    doc.transact("Draw", |tx| {
+        let page = tx.add_page("3")?;
+        tx.update::<novo_core::Page>(page, |p| p.title = "Motor 1".to_owned())?;
+        Ok(())
+    })
+    .unwrap();
+    let library = Library::builtin().unwrap();
+    let keymap = Keymap::default();
+    let macros = [MacroEntry {
+        name: "Motor 1 starter".to_owned(),
+        folder: String::new(),
+        detail: String::new(),
+        words: "motor 1".to_owned(),
+    }];
+    let sources = Sources {
+        project: Some(doc.project()),
+        library: Some(&library),
+        keymap: &keymap,
+        context: context(),
+        lessons: &[],
+        macros: &macros,
+        addons: &[],
+    };
+    let rows = Palette::default().search("Motor 1", &sources);
+    assert_eq!(rows[0].kind, Kind::Page, "{:?}", &rows[..2.min(rows.len())]);
 }
 
 #[test]
