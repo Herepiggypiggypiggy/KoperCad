@@ -482,6 +482,7 @@ const LONG_REPORTS: &[&str] = &[
     "window:Filter plant",
     "window:Air unit",
     "window:Pump pit",
+    "window:Rails and ducts",
 ];
 
 /// Under a docked lesson card there is room for one long report or for the other panes, not

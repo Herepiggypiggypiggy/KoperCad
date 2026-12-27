@@ -795,11 +795,24 @@ pub(in crate::app) fn panel(
                 // Only the rows in view are laid out: a hall has thousands.
                 let row_h = (ui.spacing().interact_size.y + 2.0).ceil();
                 let mut worst_rect = None;
-                let rows_area = egui::ScrollArea::vertical()
+                // A lesson step asks for the worst row: the list goes back to its top once, or
+                // a place kept from before leaves that row out of view and not even drawn
+                // (PC2-272).
+                let seen = egui::Id::new("emc_worst_revealed");
+                let wanted = state.reveal == Some("emc.hotspot.worst");
+                let first_look = wanted
+                    && !ui
+                        .ctx()
+                        .data(|d| d.get_temp::<bool>(seen).unwrap_or(false));
+                ui.ctx().data_mut(|d| d.insert_temp(seen, wanted));
+                let mut rows = egui::ScrollArea::vertical()
                     .id_salt("emc_rows")
                     .max_height(28.0 * LIST_ROWS as f32)
-                    .auto_shrink([false, true])
-                    .show_rows(ui, row_h, ranked.len(), |ui, range| {
+                    .auto_shrink([false, true]);
+                if first_look {
+                    rows = rows.vertical_scroll_offset(0.0);
+                }
+                rows.show_rows(ui, row_h, ranked.len(), |ui, range| {
                         for &at in &ranked[range] {
                             let h = &pic.hotspots[at];
                             let on = state.selected == Some(h.id);
@@ -816,18 +829,15 @@ pub(in crate::app) fn panel(
                             if ranked.first() == Some(&at) {
                                 state.marks.push(("emc.hotspot.worst", resp.rect, "Worst hot spot", resp.clicked()));
                                 // A short panel beside the lesson card scrolls to it once per step.
-                                let seen = egui::Id::new("emc_worst_revealed");
-                                if state.reveal == Some("emc.hotspot.worst") && !ui.ctx().data(|d| d.get_temp::<bool>(seen).unwrap_or(false)) {
+                                if first_look {
                                     worst_rect = Some(resp.rect);
                                 }
-                                ui.ctx().data_mut(|d| d.insert_temp(seen, state.reveal == Some("emc.hotspot.worst")));
                             }
                             if resp.clicked() {
                                 state.selected = if on { None } else { Some(h.id) };
                             }
                         }
                     });
-                let _ = rows_area;
                 if let Some(r) = worst_rect {
                     ui.scroll_to_rect(r.expand(24.0), Some(egui::Align::Center));
                 }
