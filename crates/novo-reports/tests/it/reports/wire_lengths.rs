@@ -307,6 +307,10 @@ fn a_wire_to_the_door_is_a_model_and_says_so() {
         "{}",
         wires.sections[0].title
     );
+    // The exported file keeps its title whatever the cabinet holds: the advice is for reading.
+    let csv = novo_reports::to_csv(&wires, &Default::default());
+    assert!(csv.contains("see Wire production"), "{csv}");
+    assert!(!csv.contains("add the plate-to-door distance"), "{csv}");
 
     // A chosen enclosure with catalogue numbers: the depth is in, marked ~,
     // and the sheet carries the shared estimate notice.

@@ -16,6 +16,9 @@ use crate::table::{Cell, Column, ReportOutput, Section};
 pub(crate) const WIRE_LIST_COUNT_TITLE: &str =
     "{n} connections between device pins (supply and PE leads: see Wire production)";
 
+/// How [`DOOR_NOTE`] starts, in every report language: the data exports leave the sentence out.
+pub(crate) const DOOR_NOTE_START: &str = ". \"door, no gap\":";
+
 /// Added to the title when a wire's basis is `door, no gap`.
 const DOOR_NOTE: &str = ". \"door, no gap\": add the plate-to-door distance and the hinge loop";
 
