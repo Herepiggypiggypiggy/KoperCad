@@ -1311,3 +1311,34 @@ mod standard_label_tests {
         assert!(fix_hint("iec60204.pe-colour").contains("green-yellow"));
     }
 }
+
+#[cfg(test)]
+mod jump_tests {
+    use super::{bare_terminal_symbol, open_problems};
+    use crate::app::gate1_tests::Drive;
+    use novo_checks::ProblemKind;
+    use novo_core::{AnyId, SymbolRole};
+
+    /// FW-63: the example's "-X0 terminals N have no part" lands on N.
+    #[test]
+    fn a_strip_note_lands_on_the_terminal_without_a_part() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(dir.path());
+        d.app.open_example();
+        d.frame();
+        let project = d.app.backend.document().unwrap().project();
+        let problem = open_problems(project)
+            .into_iter()
+            .find(|p| p.message.contains("terminals N have no part"))
+            .expect("the example has the note");
+        assert_eq!(problem.kind, ProblemKind::MissingPart);
+        let AnyId::Symbol(first) = problem.at[0] else {
+            panic!("a drawn mark")
+        };
+        let (_, landed) = bare_terminal_symbol(project, first).unwrap();
+        let SymbolRole::Terminal { terminals } = &project.symbol(landed).unwrap().role else {
+            panic!("a terminal symbol")
+        };
+        assert_eq!(project.terminal(terminals[0]).unwrap().name, "N");
+    }
+}

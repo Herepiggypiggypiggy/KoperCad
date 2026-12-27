@@ -1,0 +1,30 @@
+@title A strip note jumps to the bare terminal and the list keeps its bar (FW-63, FW-64)
+@area Learn
+@sizes 1366x768
+key ctrl+k
+wait 4
+text "Read the checks and answer a note"
+wait 6
+key Enter
+wait 40
+try click_text "Next"
+wait 24
+click_text "1 warning"
+wait 30
+shot 01-list
+click 90 377
+wait 60
+click_text "1 warning"
+wait 30
+click 108 290 right
+wait 20
+click 183 335
+wait 20
+click 135 269
+wait 10
+text "Sizes follow later"
+wait 10
+click 59 410
+wait 40
+expect "Waived (1)"
+shot 02-waived-with-dock
