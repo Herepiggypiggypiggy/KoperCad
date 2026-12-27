@@ -135,7 +135,8 @@ fn row_ui(
             Some(unit) => format!("{} ({unit})", row.label),
             None => row.label.clone(),
         };
-        ui.add_sized([96.0, 18.0], egui::Label::new(label).truncate());
+        // Wrapped, not cut: two cut labels read the same (PW-C-053).
+        ui.add_sized([110.0, 18.0], egui::Label::new(label).wrap());
         if !row.editable {
             let text = match &row.value {
                 RowValue::Same(v) => v.clone(),
@@ -150,7 +151,11 @@ fn row_ui(
             egui::TextEdit::singleline(&mut buffer)
                 .hint_text(MIXED_HINT)
                 .id_salt(("selection_sheet", &row.key))
-                .desired_width(if remove { 150.0 } else { f32::INFINITY }),
+                .desired_width(if remove {
+                    (ui.available_width() - 32.0).max(60.0)
+                } else {
+                    f32::INFINITY
+                }),
         );
         if let RowKey::Property(name) = &row.key
             && ui

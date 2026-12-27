@@ -258,6 +258,11 @@ impl NovoApp {
         {
             return;
         }
+        // A lesson says what to do itself, and its frame would cross this text
+        // (PW-C-086).
+        if self.learn.running().is_some() {
+            return;
+        }
         // The Export or Import centre lies over the sheet: its tiles keep
         // their room.
         if self.wb.shell.centre.is_some() {
