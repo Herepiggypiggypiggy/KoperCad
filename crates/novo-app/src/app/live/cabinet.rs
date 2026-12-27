@@ -293,9 +293,21 @@ pub(in crate::app) fn paint_device(painter: &egui::Painter, at: egui::Rect, stat
     let galley = painter.layout_no_wrap(state.word().to_owned(), font, ink);
     let chip = galley.size() + egui::vec2(6.0, 1.0);
     if at.width() >= chip.x + 2.0 && at.height() >= chip.y * 2.0 {
-        let chip = egui::Rect::from_min_size(at.right_bottom() - chip - egui::vec2(1.0, 1.0), chip);
+        let chip = chip_rect(at, chip);
         painter.rect_filled(chip, 2.0, edge.unwrap_or(p.sunken));
         painter.galley(chip.min + egui::vec2(3.0, 0.5), galley, ink);
+    }
+}
+
+/// Where the state word goes: the bottom right corner, or the top right one on
+/// a device so small that its breaker lever or button would cover the word.
+fn chip_rect(at: egui::Rect, chip: egui::Vec2) -> egui::Rect {
+    let bottom = egui::Rect::from_min_size(at.right_bottom() - chip - egui::vec2(1.0, 1.0), chip);
+    if super::plate::control_rect(at).is_some_and(|c| c.shrink(1.0).intersects(bottom)) {
+        let corner = egui::pos2(at.right() - chip.x - 1.0, at.top() + 1.0);
+        egui::Rect::from_min_size(corner, chip)
+    } else {
+        bottom
     }
 }
 
@@ -855,5 +867,14 @@ mod tests {
         assert_eq!(live.claim(4, 0.1), 0.1);
         assert_eq!(live.claim(4, 0.1), 0.0);
         assert_eq!(live.claim(5, 0.1), 0.1);
+    }
+
+    #[test]
+    fn the_state_word_leaves_the_corner_a_control_covers() {
+        let chip = egui::vec2(28.0, 14.0);
+        let small = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(40.0, 40.0));
+        let big = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(90.0, 120.0));
+        assert!(chip_rect(small, chip).max.y < small.center().y);
+        assert!(chip_rect(big, chip).min.y > big.center().y);
     }
 }

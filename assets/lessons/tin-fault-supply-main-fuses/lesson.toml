@@ -64,7 +64,7 @@ how = ["Press and hold the round badge of **-S1** in the drawing, then let go."]
 how_nl = ["Houd de ronde knop van **-S1** in de tekening ingedrukt en laat los."]
 pause = true
 expect = { predicted = true }
-solve = [ { choose = 1 } ]
+solve = [ { live_pole = { device = "-S1" } }, { choose = 1 } ]
 [step.predict]
 options = ["It is dead: the coil never gets any voltage", "It is fine: the coil pulls in and stays in", "It drops out again as soon as you let go"]
 options_nl = ["Hij is dood: de spoel krijgt nooit spanning", "Hij is goed: de spoel trekt aan en blijft aan", "Hij valt weer af zodra je loslaat"]
@@ -88,7 +88,7 @@ hints = ["Click the small pin ends of the device, not the middle of its symbol. 
 hints_nl = ["Klik op de kleine peneinden van het apparaat, niet op het midden van het symbool. De meting verschijnt op de kaart Measure."]
 point = { ui = "live.measure" }
 expect = { measured = { kind = "voltage", between = ["-F1:1", "-F1:3"], at_least = 300.0 } }
-solve = [ { page = "Main circuit" }, { measure = { kind = "voltage", between = ["-F1:1", "-F1:3"] } } ]
+solve = [ { live_pole = { device = "-S0" } }, { page = "Main circuit" }, { measure = { kind = "voltage", between = ["-F1:1", "-F1:3"] } } ]
 
 [[step]]
 id = "after"
