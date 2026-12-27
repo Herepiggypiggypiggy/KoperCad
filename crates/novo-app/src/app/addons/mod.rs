@@ -585,7 +585,7 @@ impl NovoApp {
             return;
         };
         let name = example.name.clone();
-        self.open_built(
+        self.open_addon_built_in_background(
             &name,
             move |doc| {
                 novo_examples::build::build_spec(doc, &example.spec)
@@ -596,7 +596,6 @@ impl NovoApp {
                     })
             },
             "This is an example. Edit freely; Ctrl+S keeps your own copy.",
-            true,
         );
     }
 
