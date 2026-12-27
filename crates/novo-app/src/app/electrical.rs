@@ -471,7 +471,7 @@ fn grid(
                         .hint_text(f.hint)
                         .desired_width(90.0),
                 )
-                .on_hover_text(f.key);
+                .on_hover_text(f.label);
             ui.weak(f.unit);
             if response.lost_focus() && buffer.trim() != shown.trim() {
                 commits.push((*f, buffer.clone()));

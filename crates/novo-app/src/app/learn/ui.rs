@@ -1427,6 +1427,20 @@ pub(in crate::app) fn chip_button(
 
 /// The right-click menu or the search field, while one is open over the sheet.
 fn sheet_covers(ctx: &egui::Context) -> Vec<egui::Rect> {
+    // An open menu (the app menu, a menu of the bar) lies over the sheet as well (B7-381).
+    let menus: Vec<egui::Rect> = if egui::Popup::is_any_open(ctx) {
+        ctx.memory(|m| {
+            m.areas()
+                .visible_layer_ids()
+                .into_iter()
+                .filter(|layer| layer.order == egui::Order::Foreground)
+                .filter_map(|layer| m.area_rect(layer.id))
+                .filter(|r| r.width() >= 150.0 && r.height() >= 100.0)
+                .collect()
+        })
+    } else {
+        Vec::new()
+    };
     ["novo-editor-context", "command_field"]
         .into_iter()
         .map(egui::Id::new)
@@ -1440,6 +1454,7 @@ fn sheet_covers(ctx: &egui::Context) -> Vec<egui::Rect> {
                     .flatten()
             })
         })
+        .chain(menus)
         .collect()
 }
 

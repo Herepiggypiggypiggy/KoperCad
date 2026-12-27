@@ -2387,9 +2387,9 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
                     }
                     select_whole_value(ui, &field, &text);
                     field.on_hover_text(if *from_part {
-                        format!("{key}: from the part. Type to override on this device.")
+                        format!("{label}: from the part. Type to override on this device.")
                     } else {
-                        (*key).to_owned()
+                        (*label).to_owned()
                     })
                 });
                 if r.has_focus() {
