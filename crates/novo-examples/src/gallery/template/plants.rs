@@ -234,9 +234,7 @@ fn connect_supply(
                     let down = k.2.y + 12.0;
                     let ip = sheet.kit.ip(RETURN, (k.2.x, down), false);
                     sheet.kit.wire((k.0, "A2"), (ip, "1"));
-                    sheet
-                        .kit
-                        .wire_via((r.0, "A2"), (ip, "1"), &[(r.2.x, down)]);
+                    sheet.kit.wire_via((r.0, "A2"), (ip, "1"), &[(r.2.x, down)]);
                 }
             }
         }
