@@ -1,0 +1,20 @@
+@title Touch layout: the drawing with its problem triangle and the manual, after the finger fixes
+@area Help
+@sizes 1366x768 1920x1080
+@env KOPERCAD_NO_BROWSER=1
+# Where the user finds it: View > Touch layout; F1 writes the manual, which now has a touch page.
+open_starter_example
+wait 30
+key ctrl+k
+wait 10
+text Touch layout
+wait 10
+key enter
+wait 20
+shot touch-drawing
+expect "Select more"
+check_layout
+key F1
+wait 20
+shot manual-written
+expect "Manual written"
