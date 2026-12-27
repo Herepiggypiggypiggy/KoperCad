@@ -90,12 +90,14 @@ title = "Every circuit gets its inputs"
 title_nl = "Elke groep krijgt haar invoer"
 text = """
 The gate is met when the supply and the circuits exist, no circuit lacks an input and none fails. If a circuit fails, change the cable, the device or the length until it passes.
-Never type a value you do not believe: the sheet is only as good as what you give it.
+Never type a value you do not believe: the sheet is only as good as what you give it. Every wire of every circuit needs its length, not only the first: the Calculations window counts those still missing as wires not checked.
 """
 text_nl = """
 De poort is gehaald als de voeding en de groepen bestaan, geen groep invoer mist en geen groep faalt. Faalt een groep, pas dan de kabel, het apparaat of de lengte aan tot ze slaagt.
-Typ nooit een waarde die je niet gelooft: het blad is zo goed als wat je erin zet.
+Typ nooit een waarde die je niet gelooft: het blad is zo goed als wat je erin zet. Elke draad van elke groep heeft zijn lengte nodig, niet alleen de eerste: het venster Calculations telt wat nog ontbreekt als wires not checked.
 """
+how = ["To give all the wires of a page a length at once, go to the page and press {key:edit.select_all}. In the Inspector, under **Add a property to all**, type **length_m** as the name and a length in metres that you can defend as the value, then press the {ui:inspector.add_property}. Do this on each page with power wires."]
+how_nl = ["Wil je alle draden van een pagina in een keer een lengte geven, ga dan naar die pagina en druk op {key:edit.select_all}. Typ in de Inspector onder **Add a property to all** als naam **length_m** en als waarde een lengte in meters die je kunt verdedigen, en druk op de {ui:inspector.add_property}. Doe dit op elke pagina met vermogensdraden."]
 expect = { gate = "calcs" }
 manual = "graded by the engine on the learner's own project"
 

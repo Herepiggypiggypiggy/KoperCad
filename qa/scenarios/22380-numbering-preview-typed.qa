@@ -1,0 +1,59 @@
+@title Wire numbering preview lists the typed number that stays, and the lock lesson says how to reach it (B7-225)
+@area Learn
+@sizes 1366x768 1920x1080
+key ctrl+k
+wait 4
+text "Lock a wire number so no run changes it"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "A typed number is fixed"
+wait 12
+try click_text "Next"
+wait 12
+note step 2 type-number
+expect "Type 105 on the wire after -F1"
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
+try click_text "Do it for me"
+wait 25
+note step 3 open-numbers
+expect "Open the list of nets"
+key ctrl+k
+wait 4
+text "Wire numbering"
+wait 6
+key Enter
+wait 6
+wait 12
+try click_text "Next"
+wait 12
+note step 4 predict-renumber
+expect "Guess what Renumber all does"
+click_text "105 stays, 3 becomes 2" Button
+wait 8
+wait 12
+try click_text "Next"
+wait 12
+note step 5 open-renumber
+expect "Open Renumber all"
+key ctrl+k
+wait 4
+text "Renumber wires"
+wait 6
+key Enter
+wait 6
+wait 12
+try click_text "Next"
+wait 12
+note step 6 read-preview
+expect "Typed means kept"
+wait 12
+try click_text "Next"
+wait 12
+click_text "Scheme and mode"
+wait 20
+expect "Preview"
+shot preview-typed-row
+check_layout

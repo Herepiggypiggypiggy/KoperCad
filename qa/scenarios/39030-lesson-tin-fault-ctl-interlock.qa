@@ -30,6 +30,10 @@ expect "Try both directions"
 shot 03-try-card
 click_text "Only the down contactor -K2 pulls in" Button
 wait 8
+hold_device -S1
+wait 12
+hold_device -S3
+wait 12
 wait 12
 shot 03-try-after
 check_layout

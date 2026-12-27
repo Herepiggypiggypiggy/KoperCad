@@ -1,0 +1,34 @@
+@title PLC program: the Training plants window runs a pick and place unit that delivers a part by vacuum
+@area Simulate
+@env KOPERCAD_MENU_NAMES=1
+# Feed a part, press Start at 5x: lift down, vacuum, lift up, carry, down, release, up, home.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Simulate PLC program
+wait 8
+key Enter
+wait 30
+click_text "Training plants…"
+wait 20
+click_text "Pick and place"
+wait 10
+click_text "▶ Run plant"
+wait 10
+click_text "5×"
+hold_text "Feed part"
+wait_s 0.5
+release
+wait_s 1.0
+hold_text "Start"
+wait_s 0.5
+release
+wait_s 3.0
+shot carrying
+wait_s 5.0
+shot delivered
+expect "Delivered: 1"
+check_layout

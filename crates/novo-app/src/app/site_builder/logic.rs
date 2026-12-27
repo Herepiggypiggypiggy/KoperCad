@@ -313,6 +313,27 @@ pub(in crate::app) fn findings(site: &Site, plan: &PlanData) -> Vec<Finding> {
     out
 }
 
+/// Machines on the site that no installed kit offers any more.
+pub(in crate::app) fn missing_kit_findings(site: &Site, palette: &[Entry]) -> Vec<Finding> {
+    site.instances
+        .values()
+        .filter(|i| {
+            !palette
+                .iter()
+                .any(|e| e.snapshot.module_id == i.snapshot.module_id)
+        })
+        .map(|i| Finding {
+            code: "SB-05",
+            severity: novo_site::model::Severity::Warning,
+            message: format!(
+                "{}: the kit with this machine is not installed; add it again from Add-ons",
+                i.name
+            ),
+            basis: "The machine is kept as it was placed",
+        })
+        .collect()
+}
+
 /// [`findings`] and what the ratings say about each supply and signal link.
 pub(in crate::app) fn all_findings(
     site: &Site,
@@ -653,32 +674,73 @@ fn clear_lines(tx: &mut Tx<'_>, page: PageId) -> CoreResult<()> {
 pub(in crate::app) struct PageGen {
     pub pages: BTreeMap<String, PageText>,
     /// What each new machine's generator built, and the structure it goes under.
-    pub projects: BTreeMap<InstanceId, (Document, DeviceTag)>,
+    pub projects: Built,
+}
+
+/// One machine whose project Generate has to draw.
+pub(in crate::app) struct MachineWork {
+    id: InstanceId,
+    pub name: String,
+    pub(super) generator: String,
+    wizard: BTreeMap<String, String>,
+    structure: DeviceTag,
+}
+
+/// Each drawn machine's project and the structure it goes under.
+pub(in crate::app) type Built = BTreeMap<InstanceId, (Document, DeviceTag)>;
+
+/// The machines `plan` creates drawings for, with all that drawing them needs, so it can be done
+/// away from the site (on a worker thread).
+pub(in crate::app) fn machine_work(site: &Site, plan: &Plan) -> Vec<MachineWork> {
+    plan.entries
+        .iter()
+        .filter_map(|e| {
+            let (Owner::Instance(id), PROJECT_KEY, Action::Create) =
+                (e.key.0, e.key.1.as_str(), e.action)
+            else {
+                return None;
+            };
+            let inst = site.instances.get(&id)?;
+            // Breakers are picked for the fault current of the site's supply.
+            let mut wizard = inst.wizard.clone();
+            wizard.insert(
+                "short_circuit_ka".into(),
+                site.supply.short_circuit_ka.value.to_string(),
+            );
+            Some(MachineWork {
+                id,
+                name: inst.name.clone(),
+                generator: inst.wizard.get("generator")?.clone(),
+                wizard,
+                structure: machine::structure(site, inst),
+            })
+        })
+        .collect()
+}
+
+/// Draws every machine's project. `go_on` is told how many are done and the next one's name;
+/// answering false stops the work.
+pub(in crate::app) fn draw(
+    work: &[MachineWork],
+    mut go_on: impl FnMut(usize, &str) -> bool,
+) -> Result<Built, String> {
+    let mut out = BTreeMap::new();
+    for (done, w) in work.iter().enumerate() {
+        if !go_on(done, &w.name) {
+            return Err("Cancelled".into());
+        }
+        let doc =
+            machine::build(&w.generator, &w.wizard).map_err(|why| format!("{}: {why}", w.name))?;
+        out.insert(w.id, (doc, w.structure.clone()));
+    }
+    Ok(out)
 }
 
 /// The generated projects `plan` will create, built before anything is changed, so a generator
 /// that fails leaves the project untouched.
-pub(in crate::app) fn build_projects(
-    site: &Site,
-    plan: &Plan,
-) -> Result<BTreeMap<InstanceId, (Document, DeviceTag)>, String> {
-    let mut out = BTreeMap::new();
-    for e in &plan.entries {
-        let (Owner::Instance(id), PROJECT_KEY, Action::Create) =
-            (e.key.0, e.key.1.as_str(), e.action)
-        else {
-            continue;
-        };
-        let Some(inst) = site.instances.get(&id) else {
-            continue;
-        };
-        let Some(g) = inst.wizard.get("generator") else {
-            continue;
-        };
-        let doc = machine::build(g, &inst.wizard).map_err(|why| format!("{}: {why}", inst.name))?;
-        out.insert(id, (doc, machine::structure(site, inst)));
-    }
-    Ok(out)
+#[cfg(test)]
+pub(in crate::app) fn build_projects(site: &Site, plan: &Plan) -> Result<Built, String> {
+    draw(&machine_work(site, plan), |_, _| true)
 }
 
 impl PageGen {

@@ -78,6 +78,7 @@ pub(crate) const SIGNALS: &[&str] = &[
     "macro_parameters_saved",
     "macro_placed",
     "macro_saved",
+    "note_added",
     "option_tied",
     "outline_rename_started",
     "outline_renamed",
@@ -126,6 +127,7 @@ pub(crate) const SIGNALS: &[&str] = &[
 pub(crate) const ANCHORS: &[&str] = &[
     "assembly.design.temperature",
     "assembly.heat.keep",
+    "assistant.window",
     "autopilot.accept_all",
     "autopilot.window",
     "bench.tab.cut",
@@ -283,10 +285,15 @@ pub(crate) const ANCHORS: &[&str] = &[
     "heat.whatif.apply",
     "heat.whatif.go",
     "help.button",
+    "inspector.add_property",
     "inspector.description",
+    "inspector.efficiency_pct",
     "inspector.ex_marking",
+    "inspector.load_profile",
     "inspector.part",
+    "inspector.power_factor",
     "inspector.rated_current",
+    "inspector.standby_w",
     "inspector.start_method",
     "inspector.zone",
     "issue.pill",
@@ -602,6 +609,10 @@ pub(crate) struct LearnState {
     pub(in crate::app) labels: BTreeMap<String, String>,
     /// The step whose target was last revealed: lesson and step id.
     revealed: Option<(String, String)>,
+    /// The (step, control) the pointer last scrolled into view.
+    scrolled_to: Option<(String, String)>,
+    /// The widget to scroll into view at the start of the next frame.
+    pub(in crate::app) scroll_next: Option<egui::Id>,
     /// The last jump of the drawing, kept while the panes around it may still be opening.
     jump: Option<Jump>,
     ticked_at: Option<Instant>,
@@ -721,6 +732,8 @@ impl LearnState {
             seen: BTreeMap::new(),
             labels: BTreeMap::new(),
             revealed: None,
+            scrolled_to: None,
+            scroll_next: None,
             jump: None,
             ticked_at: None,
             ticked_index: 0,

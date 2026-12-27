@@ -710,13 +710,22 @@ impl LiveView {
             .collect();
         // The device's tag for any closed pole, and each closed pole's pins (`-S2:13`), so a
         // lesson can name one pole of a button that also has a break contact.
+        // A start button's break contact is closed while nobody presses it: it does not make the
+        // button read as closed by its tag, which means its make contact conducts.
+        let start_buttons: BTreeSet<String> = project
+            .symbols()
+            .filter(|s| s.symbol.0.ends_with("/pushbutton_no"))
+            .filter_map(|s| tag_of(s.id))
+            .collect();
         let mut closed = BTreeSet::new();
         for symbol in project.symbols() {
             for (group, pins) in symbol.pass_through.iter().enumerate() {
                 if !solved.settled.poles.is_closed(symbol.id, group) {
                     continue;
                 }
-                closed.extend(tag_of(symbol.id));
+                closed.extend(tag_of(symbol.id).filter(|tag| {
+                    !(symbol.symbol.0 == "iec/contacts/nc" && start_buttons.contains(tag))
+                }));
                 closed.extend(
                     pins.iter()
                         .filter_map(|p| project.pin_designation(PinRef::new(symbol.id, *p))),
@@ -1309,7 +1318,10 @@ fn operators_against(
             continue;
         }
         let kind = hand_kind(key);
-        let poles = if kind == HandKind::Protective {
+        // A tripped breaker's handle shows it; a blown cartridge looks like a good one, so a
+        // fuse's row follows the hand and cannot give a planted fault away (walk PC2-200).
+        let fuse = is_fuse(project, s.id);
+        let poles = if kind == HandKind::Protective && !fuse {
             settled
         } else {
             hand
@@ -1319,6 +1331,8 @@ fn operators_against(
                 .any(|g| poles.is_closed(m, g) != rest.is_closed(m, g))
         });
         let (kind_text, state, action) = match (kind, active) {
+            (HandKind::Protective, false) if fuse => ("fuse", "fitted", "Pull"),
+            (HandKind::Protective, true) if fuse => ("fuse", "pulled", "Put back"),
             (HandKind::Pushbutton, false) => ("push button", "released", "Hold to press"),
             (HandKind::Pushbutton, true) => ("push button", "pressed", "Hold to press"),
             (HandKind::EmergencyStop, false) => ("emergency stop", "released", "Press in"),
@@ -2065,10 +2079,11 @@ impl NovoApp {
             let name = |s: SymbolId| symbol_name(project, s);
             match target {
                 Target::Wire(id) => {
-                    wires
-                        .iter()
-                        .find(|w| w.id == id)
-                        .and_then(|w| w.net)
+                    // Asked of the wire itself, not of its place on a current path: a
+                    // broken wire has no such place and still needs its answer.
+                    project
+                        .wire(id)
+                        .and_then(|w| solved.wire_net(w))
                         .map(|net| {
                             novo_sim::explain::answer_net(
                                 project,
@@ -2769,8 +2784,10 @@ impl NovoApp {
             &self.wb.live.poles,
             shown.as_ref().unwrap_or(poles),
         );
+        let masked = self.wb.live.defects.any_masked();
         let tripped: BTreeSet<SymbolId> = operators
             .iter()
+            .filter(|o| !(masked && o.kind == "fuse"))
             .filter(|o| self.wb.live.tripped_guard(project, o.symbol).is_some())
             .map(|o| o.symbol)
             .collect();
@@ -3493,7 +3510,13 @@ impl NovoApp {
     fn live_pole_flip(&mut self, symbol: SymbolId, group: usize, together: bool) {
         self.learn_event(novo_learn::Event::Clicked("live.pole".to_owned()));
         self.wb.live.refused = None;
-        if self.live_switch_on_tripped(symbol) {
+        // Pulling a blown fuse is only pulling it: no word about the trip (PC2-200).
+        let hidden_fuse = self.wb.live.defects.any_masked()
+            && self
+                .backend
+                .document()
+                .is_some_and(|d| is_fuse(d.project(), symbol));
+        if !hidden_fuse && self.live_switch_on_tripped(symbol) {
             return;
         }
         if together {
@@ -4090,6 +4113,41 @@ mod tests {
         let shown = handle_poles(project, page, &rest, &open, &["-F1"]);
         assert!(shown.is_closed(breaker, 0));
     }
+
+    /// PC2-200: a fuse is pulled, not switched, and a blown one looks like a good one.
+    #[test]
+    fn a_blown_fuse_does_not_show_on_its_row() {
+        let mut doc = Document::default();
+        let (out, _) = doc
+            .transact("Draw", |tx| {
+                let page = tx.add_page("1")?;
+                let f1 = tx.add_device(novo_core::DeviceTag::product("F1"), "")?;
+                let role = SymbolRole::Device {
+                    device: f1,
+                    main: true,
+                };
+                let fuse = part(tx, page, "iec/protection/fuse_3p", 0.0, role);
+                tx.update::<novo_core::SymbolInstance>(fuse, |s| {
+                    s.pass_through = vec![vec![0, 1]]
+                })?;
+                Ok((page, fuse))
+            })
+            .unwrap();
+        let (page, fuse) = out;
+        let project = doc.project();
+        let rest = novo_sim::rest_state(project);
+        let mut blown = rest.clone();
+        blown.set_all(project, fuse, !rest.is_closed(fuse, 0));
+        let ops = operators_against(project, page, &rest, &blown, &rest);
+        assert_eq!(
+            (ops[0].kind, ops[0].state, ops[0].action, ops[0].active),
+            ("fuse", "fitted", "Pull", false)
+        );
+        let ops = operators_against(project, page, &blown, &blown, &rest);
+        assert_eq!((ops[0].state, ops[0].action), ("pulled", "Put back"));
+        let shown = handle_poles(project, page, &rest, &blown, &[]);
+        assert_eq!(shown.is_closed(fuse, 0), rest.is_closed(fuse, 0));
+    }
 }
 
 #[cfg(test)]
@@ -4129,5 +4187,42 @@ mod lesson_badge_tests {
         d.app.live_pole_clicked(badge.symbol, badge.group, true);
         d.frame();
         assert!(d.app.canvas.schematic().unwrap().selection().is_empty());
+    }
+}
+
+#[cfg(test)]
+mod fuse_card_tests {
+    use super::{is_fuse, operators};
+    use novo_core::{DeviceTag, Document, Page, Pin, Placement, Point, SymbolInstance, SymbolRole};
+
+    /// PC2-200: the card said "breaker, off, Switch on" for a blown fuse and gave the fault away.
+    #[test]
+    fn a_blown_fuse_reads_as_a_fuse_left_in() {
+        let mut doc = Document::default();
+        let ((page, symbol), _) = doc
+            .transact("set up", |tx| {
+                let page = tx.add_page("1")?;
+                tx.update::<Page>(page, |p| p.structure = "+CAB".parse().unwrap())?;
+                let f = tx.add_device(DeviceTag::parse("-F1").unwrap(), "")?;
+                let symbol = tx.place_symbol(
+                    page,
+                    "iec/protection/fuse",
+                    Placement::at(Point::new(40.0, 40.0)),
+                    vec![Pin::new("1", 0.0, 0.0), Pin::new("2", 0.0, 10.0)],
+                    SymbolRole::Device {
+                        device: f,
+                        main: true,
+                    },
+                )?;
+                tx.update::<SymbolInstance>(symbol, |s| s.pass_through = vec![vec![0, 1]])?;
+                Ok((page, symbol))
+            })
+            .unwrap();
+        let project = doc.project();
+        assert!(is_fuse(project, symbol));
+        let rest = novo_sim::rest_state(project);
+        let ops = operators(project, page, &rest);
+        let op = &ops[0];
+        assert_eq!((op.kind, op.state, op.action), ("fuse", "fitted", "Pull"));
     }
 }

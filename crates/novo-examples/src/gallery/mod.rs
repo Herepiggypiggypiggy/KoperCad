@@ -78,6 +78,8 @@ fn rate_the_overload_relay(tx: &mut Tx<'_>) -> ModelResult<()> {
         .collect();
     for id in found {
         tx.update::<novo_core::Device>(id, |d| {
+            // The relay's part (3RV2011-1FA10, assigned later) sets from 3.5 to 5 A: a relay is
+            // rated at the top of its range, never above it (guarded by the example drawings test).
             d.properties.insert("rated_current_a".into(), 5.0.into());
             d.properties.insert("setting_a".into(), 4.8.into());
             d.properties.insert("trip_class".into(), "10".into());
@@ -308,7 +310,7 @@ pub fn plan_cabinet_with(
     cab: StructureId,
     request: &novo_layout::sizing::SizingRequest,
 ) -> ModelResult<()> {
-    plan_cabinet_choice(tx, cab, request, None)?;
+    plan_cabinet_choice(tx, cab, request, None, false)?;
     Ok(())
 }
 
@@ -320,12 +322,13 @@ pub fn plan_cabinet_choice(
     cab: StructureId,
     request: &novo_layout::sizing::SizingRequest,
     only: Option<&str>,
+    ducted_only: bool,
 ) -> ModelResult<Option<String>> {
     let size = match only {
         Some(name) => Some(name.to_string()),
-        None => size_with_pilots_on_the_plate(tx.project(), cab, request)?,
+        None => size_with_pilots_on_the_plate(tx.project(), cab, request, ducted_only)?,
     };
-    size_cabinet(tx, cab, request, size.as_deref())
+    size_cabinet(tx, cab, request, size.as_deref(), ducted_only)
 }
 
 /// The box an example keeps when its operator devices go on the door: the size they would take on
@@ -335,6 +338,7 @@ fn size_with_pilots_on_the_plate(
     project: &novo_core::Project,
     cab: StructureId,
     request: &novo_layout::sizing::SizingRequest,
+    ducted_only: bool,
 ) -> ModelResult<Option<String>> {
     let Some(location) = project
         .structures()
@@ -368,7 +372,7 @@ fn size_with_pilots_on_the_plate(
                 Some(novo_core::Value::Text("plate".into())),
             )?;
         }
-        size = size_cabinet(t, cab, request, None)?;
+        size = size_cabinet(t, cab, request, None, ducted_only)?;
         Ok(())
     })?;
     Ok(size)
@@ -380,6 +384,7 @@ fn size_cabinet(
     cab: StructureId,
     request: &novo_layout::sizing::SizingRequest,
     only: Option<&str>,
+    ducted_only: bool,
 ) -> ModelResult<Option<String>> {
     // The enclosure is the smallest stock size that holds the devices with their gaps, 20 percent
     // for ducts and 20 percent spare room (a planning rule, see `novo_layout::fit`), with the
@@ -404,44 +409,24 @@ fn size_cabinet(
     // it needs.
     let mut pair: Option<Vec<HeatOpening>> = None;
     let rules = RuleSet::standard();
-    let mut cooled = |project: &novo_core::Project, plain: Option<&novo_core::Project>| {
-        // Judged as it will be built: with the passage the door devices' wires run through.
-        let (project, plain) = (
-            &with_door_passage(project, cab),
-            plain.map(|p| with_door_passage(p, cab)),
-        );
-        let plain = plain.as_ref();
-        // A shipped example keeps to sizes that wire without the long way round: the way round
-        // lets a smaller, hotter box pass (bottle filling line: 4 K less margin, closer runs).
-        if !routes_clean_without_way_round(project, cab) {
-            return false;
-        }
-        let cooling = cooling_for(project, cab);
-        // A size that holds the devices only with shared rows is taken only where nothing gets
-        // worse than at the size the usual layout needs: no cooling pair for it, no hotter
-        // device, no closer or noisier wiring, and every device goes back by Place all.
-        if let Some(plain) = plain
-            && !denser_is_no_worse(project, plain, cab, &cooling, &rules)
-        {
-            return false;
-        }
-        match cooling {
-            Cooled::Not => true,
-            Cooled::Pair(openings, _) => {
-                pair = Some(openings);
-                true
-            }
-            Cooled::Impossible => false,
-        }
+    // With `ducted_only` a size whose wires all run in the ducts is taken when there is one; a
+    // panel where none is (one short row) keeps the usual answer. The first is tried on a copy.
+    let strict = ducted_only && {
+        let mut doc = novo_core::Document::new(tx.project().clone());
+        let tried = doc.transact("Fit", |t| {
+            size_judged(
+                t, cab, &catalog, request, &rules, &template, true, &mut None,
+            )?;
+            Ok(crate::build::unplaced(t, cab))
+        });
+        // The fit answers with a size even when none passed, so the result is checked again.
+        let built = with_door_passage(doc.project(), cab);
+        matches!(tried, Ok((0, _)))
+            && routes_clean_for(&built, cab)
+            && !goes_round_the_ducts(&built, cab)
     };
-    let fitted = novo_layout::fit::size_and_place_judged(
-        tx,
-        cab,
-        &catalog,
-        request,
-        &rules,
-        &template,
-        &mut cooled,
+    let fitted = size_judged(
+        tx, cab, &catalog, request, &rules, &template, strict, &mut pair,
     )?;
     move_door_devices_clear(tx, cab)?;
     crate::build::add_door_passage(tx, cab, true)?;
@@ -536,6 +521,86 @@ fn move_door_devices_clear(tx: &mut Tx<'_>, cab: StructureId) -> ModelResult<()>
     Ok(())
 }
 
+/// One run of the shared fit: `pair` receives the cooling fans and vents of the size taken.
+#[allow(clippy::too_many_arguments)]
+fn size_judged(
+    tx: &mut Tx<'_>,
+    cab: StructureId,
+    catalog: &novo_layout::sizing::EnclosureCatalog,
+    request: &novo_layout::sizing::SizingRequest,
+    rules: &RuleSet,
+    template: &novo_layout::enclosure::Enclosure,
+    strict: bool,
+    pair: &mut Option<Vec<HeatOpening>>,
+) -> ModelResult<novo_layout::fit::FitReport> {
+    let mut cooled = |project: &novo_core::Project, plain: Option<&novo_core::Project>| {
+        // Judged as it will be built: with the passage the door devices' wires run through.
+        let (project, plain) = (
+            &with_door_passage(project, cab),
+            plain.map(|p| with_door_passage(p, cab)),
+        );
+        let plain = plain.as_ref();
+        if strict && goes_round_the_ducts(project, cab) {
+            return false;
+        }
+        // A shipped example keeps to sizes that wire without the long way round: the way round
+        // lets a smaller, hotter box pass (bottle filling line: 4 K less margin, closer runs).
+        if !routes_clean_without_way_round(project, cab) {
+            return false;
+        }
+        let cooling = cooling_for(project, cab);
+        // A size that holds the devices only with shared rows is taken only where nothing gets
+        // worse than at the size the usual layout needs: no cooling pair for it, no hotter
+        // device, no closer or noisier wiring, and every device goes back by Place all.
+        if let Some(plain) = plain
+            && !denser_is_no_worse(project, plain, cab, &cooling, rules)
+        {
+            return false;
+        }
+        match cooling {
+            Cooled::Not => true,
+            Cooled::Pair(openings, _) => {
+                *pair = Some(openings);
+                true
+            }
+            Cooled::Impossible => false,
+        }
+    };
+    novo_layout::fit::size_and_place_judged(tx, cab, catalog, request, rules, template, &mut cooled)
+}
+
+/// Whether a wire of the cabinet runs round the edge of the plate without a corner in any duct: a
+/// box whose top or bottom row has no duct beside it sends a long wire across the bare margin. A
+/// link inside one row (its ends level) may only cross a duct.
+fn goes_round_the_ducts(project: &novo_core::Project, cab: StructureId) -> bool {
+    let bands = novo_routing::model::duct_bands(project, cab);
+    if bands.is_empty() {
+        return false;
+    }
+    let in_duct = |x: f64, y: f64| {
+        bands
+            .iter()
+            .any(|b| x >= b.x0 - 0.01 && x <= b.x1 + 0.01 && y >= b.y0 - 0.01 && y <= b.y1 + 0.01)
+    };
+    let routed = novo_routing::model::route_connections(
+        project,
+        &novo_routing::model::wire_connections(project),
+        &novo_routing::WireRules::of(project).routing,
+    );
+    routed
+        .plans
+        .iter()
+        .filter(|(id, _)| *id == cab)
+        .flat_map(|(_, plan)| &plan.routes)
+        .filter(|r| r.kind == novo_routing::Kind::Ducted && r.rails.is_empty())
+        .any(|r| {
+            let (lo, hi) = r.points.iter().fold((f64::MAX, f64::MIN), |(lo, hi), p| {
+                (lo.min(p.y), hi.max(p.y))
+            });
+            !r.points.iter().any(|p| in_duct(p.x, p.y)) && (r.ducts.is_empty() || hi - lo >= 150.0)
+        })
+}
+
 /// `project` with the plate-to-door wiring opening of `cab` in it, when it has devices on a door.
 pub(crate) fn with_door_passage(
     project: &novo_core::Project,
@@ -624,14 +689,35 @@ pub(crate) fn smaller_box_problem(
     if new.0 > old.0 || new.1 > old.1 || new.2 > old.2 {
         return Some("brings signal wires closer to noisy ones");
     }
-    if !heat_no_worse(bare_margin(&trial, cab), bare_margin(now, cab))
-        || (matches!(cooling_for(now, cab), Cooled::Not)
-            && !matches!(cooling_for(&trial, cab), Cooled::Not))
-    {
+    if runs_hotter(now, &trial, cab) {
         return Some("runs hotter");
     }
     (!novo_layout::fit::every_device_goes_back(&trial, cab, &RuleSet::standard()))
         .then_some("leaves Place all unable to put a device back")
+}
+
+/// Whether the box of `trial` runs hotter than the box of `now`: it loses more of the device
+/// margin than [`heat_no_worse`] allows, or needs a cooling pair where `now` needs none.
+fn runs_hotter(now: &novo_core::Project, trial: &novo_core::Project, cab: StructureId) -> bool {
+    !heat_no_worse(bare_margin(trial, cab), bare_margin(now, cab))
+        || (matches!(cooling_for(now, cab), Cooled::Not)
+            && !matches!(cooling_for(trial, cab), Cooled::Not))
+}
+
+/// [`runs_hotter`] for `candidate` built on a copy of the project. A box that cannot be laid out
+/// is not judged on heat.
+pub(crate) fn smaller_box_runs_hotter(
+    now: &novo_core::Project,
+    cab: StructureId,
+    candidate: &novo_layout::fit::Candidate,
+    template: &novo_layout::enclosure::Enclosure,
+) -> bool {
+    let mut doc = novo_core::Document::new(now.clone());
+    let applied = doc.transact("Fit", |t| {
+        crate::build::clear_plan(t, cab)?;
+        novo_layout::fit::apply(t, cab, candidate, template)
+    });
+    applied.is_ok() && runs_hotter(now, &with_door_passage(doc.project(), cab), cab)
 }
 
 use novo_core::Opening as HeatOpening;
@@ -970,7 +1056,14 @@ fn add_safety_function(tx: &mut Tx<'_>) -> ModelResult<()> {
 /// Like [`routes_clean`], for the plate of `cab` only: the other sections of a multi-section
 /// cabinet are planned one after the other.
 pub(crate) fn routes_clean_for(project: &novo_core::Project, cab: StructureId) -> bool {
-    routes_clean_where(project, |id| id == cab, true)
+    routes_clean_where(project, |id| id == cab, true, false)
+}
+
+/// Like `routes_clean_for`, but a duct a few percent over its limit does not count, also when this
+/// is the last section planned: the line-up build puts a section whose duct is still over the exact
+/// limit into the next larger box once every section is placed (68-motor line-up, section +CAB10).
+pub(crate) fn routes_clean_while_planning(project: &novo_core::Project, cab: StructureId) -> bool {
+    routes_clean_where(project, |id| id == cab, true, true)
 }
 
 /// True when a duct of the plate of `cab` carries more than its fill limit (exact, no slack):
@@ -995,7 +1088,7 @@ pub(crate) fn ducts_overfull(project: &novo_core::Project, cab: StructureId) -> 
 }
 
 fn routes_clean_without_way_round(project: &novo_core::Project, cab: StructureId) -> bool {
-    routes_clean_where(project, |id| id == cab, false)
+    routes_clean_where(project, |id| id == cab, false, false)
 }
 
 /// How far past its limit a duct may be while an example is sized. The sections of an example are
@@ -1009,6 +1102,7 @@ fn routes_clean_where(
     project: &novo_core::Project,
     only: impl Fn(StructureId) -> bool,
     way_round: bool,
+    planning: bool,
 ) -> bool {
     use novo_routing::Problem as P;
     let mut rules = novo_routing::WireRules::of(project).routing;
@@ -1033,7 +1127,11 @@ fn routes_clean_where(
                 .any(|d| !off.contains(&d.id.raw()) && !placed.contains(&d.id.raw()))
         }
     });
-    let slack = if unfinished { DUCT_FILL_SLACK } else { 1.0 };
+    let slack = if unfinished || planning {
+        DUCT_FILL_SLACK
+    } else {
+        1.0
+    };
     routed
         .plans
         .iter()
