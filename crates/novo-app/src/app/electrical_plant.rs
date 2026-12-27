@@ -56,7 +56,7 @@ fn choice(
         let (response, changed) =
             novo_theme::kit::dropdown_sized(ui, anchor, &mut at, &names, 160.0);
         if *out.reveal == Some(anchor) {
-            response.scroll_to_me(Some(egui::Align::Center));
+            scroll_to_row(ui, &response);
             *out.reveal = None;
         }
         out.anchors.push((anchor, response.rect, label));
@@ -277,6 +277,14 @@ pub(super) fn plant_section(
 
 /// Rewrites the fixture: `cargo test -p novo-app write_plant_fixture -- --ignored`.
 /// The Gate 1 motor starter with a motor 400 m away on a 1 kV drive network.
+/// Brings a row a lesson step reads into view, up or down only: scrolling sideways as well cut
+/// off the start of every label in the docked form (walk PC2-240).
+pub(super) fn scroll_to_row(ui: &egui::Ui, row: &egui::Response) {
+    let across = ui.clip_rect().x_range();
+    let target = egui::Rect::from_x_y_ranges(across, row.rect.y_range());
+    ui.scroll_to_rect(target, Some(egui::Align::Center));
+}
+
 #[cfg(test)]
 #[test]
 #[ignore = "writes qa/fixtures/plant-remote-motor.novo"]

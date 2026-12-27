@@ -316,7 +316,7 @@ unknown and is never guessed; results that need it say so.",
                 super::dialog_ui::explained(ui, "Diversity factor", "Used by the single-line diagram: the sum of the branch currents at the supply times this factor. Blank means no diversity. A device can state its own in its property diversity_factor.");
                 widgets::section_label(ui, "Machine");
                 grid(ui, "electrical_machine", &MACHINE, &project, &mut win, &mut commits);
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label("Emergency stop required");
                     let choices = [
                         (Stated::Unknown, "not stated"),
@@ -325,7 +325,7 @@ unknown and is never guessed; results that need it say so.",
                     ];
                     novo_theme::kit::dropdown_of_sized(ui, "electrical_estop", &mut estop, &choices, 220.0);
                 });
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label("Wrong phase sequence is a risk");
                     let choices = [
                         (Stated::Unknown, "not stated"),
@@ -334,7 +334,7 @@ unknown and is never guessed; results that need it say so.",
                     ];
                     novo_theme::kit::dropdown_of_sized(ui, "electrical_phase_risk", &mut phase_risk, &choices, 220.0);
                 });
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label("Earth-fault protection wanted");
                     let choices = [
                         (Stated::Unknown, "not stated"),
@@ -343,7 +343,7 @@ unknown and is never guessed; results that need it say so.",
                     ];
                     novo_theme::kit::dropdown_of_sized(ui, "electrical_earth_fault", &mut earth_fault, &choices, 220.0);
                 });
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label("Control circuit insulation fault method");
                     let choices = [
                         (Method::Unknown, "not stated"),
@@ -361,7 +361,7 @@ unknown and is never guessed; results that need it say so.",
                     }
                     // A lesson step that reads this row gets it scrolled into view (R2B48-6).
                     if win.reveal == Some("electrical.control_method") {
-                        response.scroll_to_me(Some(egui::Align::Center));
+                        super::electrical_plant::scroll_to_row(ui, &response);
                         win.reveal = None;
                     }
                     anchors.push(("electrical.control_method", response.rect, "Control circuit insulation fault method"));
