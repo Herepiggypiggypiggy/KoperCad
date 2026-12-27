@@ -308,6 +308,8 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                     mm2,
                     location,
                     field,
+                    release_page,
+                    release_x,
                     ..
                 } => b::dol_feeder(
                     &mut kit,
@@ -323,6 +325,9 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                         kw: *kw,
                         cable_m: *cable_m,
                         mm2: mm2.unwrap_or(1.5),
+                        release: release_page
+                            .as_deref()
+                            .map(|p| (pages[p], release_x.unwrap_or(*x))),
                     },
                 )?,
             }
@@ -661,7 +666,13 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         }
     }
     for s in &ex.strips {
-        style_strip(kit.tx, &mut parts, strips[s.tag.as_str()], s.blocks)?;
+        style_strip(
+            kit.tx,
+            &mut parts,
+            strips[s.tag.as_str()],
+            s.blocks,
+            s.conductor_mm2,
+        )?;
     }
     let cables: Vec<_> = kit
         .tx
@@ -786,7 +797,7 @@ fn sections(spec: &Spec) -> Vec<Section<'_>> {
         auto_entries: s.auto_entries && s.entries.is_empty(),
         entries: &s.entries,
         busbar_a: s.busbar_a,
-        size: None,
+        size: Some(s.size.as_str()).filter(|n| !n.is_empty()),
         allow_small: false,
         restore: false,
         standalone: s.standalone,
@@ -966,12 +977,13 @@ fn finish_section(
     }
     // The size the plan took. It is not always the recommendation above: the planner goes up a
     // size when the smaller box does not wire or cool.
-    let taken = crate::gallery::plan_cabinet_choice(tx, cab, &request, sec.size)?;
+    let taken =
+        crate::gallery::plan_cabinet_choice(tx, cab, &request, sec.size, spec.cabinet.ducted_only)?;
     let left_out = unplaced(tx, cab);
     let kept_small = sec.size.is_some() && sec.allow_small && left_out != 0;
     if !kept_small
         && !sec.restore
-        && (left_out != 0 || !crate::gallery::routes_clean_for(tx.project(), cab))
+        && (left_out != 0 || !crate::gallery::routes_clean_while_planning(tx.project(), cab))
     {
         return Err(novo_core::ModelError::Refused {
             what: "Enclosure".into(),
@@ -1394,7 +1406,7 @@ fn one(size: &novo_layout::sizing::EnclosureSize) -> EnclosureCatalog {
 }
 
 /// How many devices of the cabinet the planner left without a place.
-fn unplaced(tx: &Tx<'_>, cab: novo_core::StructureId) -> usize {
+pub(crate) fn unplaced(tx: &Tx<'_>, cab: novo_core::StructureId) -> usize {
     let project = tx.project();
     let Some(layout) = load(project, cab) else {
         return usize::MAX;

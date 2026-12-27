@@ -64,7 +64,16 @@ pub fn place_card_channel(
 ) -> ModelResult<SymbolId> {
     let library = Library::shared(Pack::Iec);
     let symbol = library.get(key).expect("the channel symbol");
-    let pins = novo_editor::catalog::model_pins(symbol);
+    let mut pins = novo_editor::catalog::model_pins(symbol);
+    // A library channel symbol has one terminal, "1". On a card every channel has its own, so
+    // number it after the channel (`DI 0` is terminal 1), or six inputs all read as pin 1.
+    let number = channel
+        .rsplit(' ')
+        .next()
+        .and_then(|n| n.parse::<u16>().ok());
+    if let ([pin], Some(n)) = (pins.as_mut_slice(), number) {
+        pin.name = (n + 1).to_string();
+    }
     let rotation = match rotation {
         90 => Rotation::R90,
         180 => Rotation::R180,

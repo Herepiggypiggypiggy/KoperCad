@@ -656,3 +656,16 @@ fn the_plate_drawing_the_template_and_the_drill_plan_drill_the_same_holes() {
     let (sheets, _) = novo_layout::template::template_sheets("T", &l, &[]);
     assert_eq!(sheets[0].holes.len(), count);
 }
+
+#[test]
+fn a_door_cutout_part_still_on_a_rail_is_not_drawn_on_the_plate_sheet() {
+    let tags = |mounting| {
+        let f = [features_from_text(7, "-S1", mounting, None, None)];
+        let l = layout();
+        let t = drill_table(&l, &f);
+        let d = plate_drawing(&l, &f, &t, &Surface::Plate, 1.0);
+        d.marks.texts.iter().any(|x| x.text == "-S1")
+    };
+    assert!(tags(None));
+    assert!(!tags(Some("door_cutout")));
+}
