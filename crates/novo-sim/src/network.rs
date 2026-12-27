@@ -1133,15 +1133,18 @@ fn motor_model(b: &mut Builder<'_>, symbol: &SymbolInstance) -> Option<Motor> {
             default
         })
     };
+    let eff_given = number(b.project, symbol, &["efficiency_pct", "efficiency"]).is_some();
+    let pf_given = number(b.project, symbol, &["power_factor", "cos_phi"]).is_some();
     // The Inspector row `efficiency_pct` (percent) is the one a person types; the older key
     // `efficiency` (a fraction) keeps working.
-    let eff = match number(b.project, symbol, &["efficiency_pct"]) {
+    let mut eff = match number(b.project, symbol, &["efficiency_pct"]) {
         Some(p) if p > 0.0 && p <= 100.0 => p / 100.0,
         _ => get(&["efficiency"], eff_t, "efficiency"),
     };
-    let pf = get(&["power_factor", "cos_phi"], pf_t, "power factor");
+    let mut pf = get(&["power_factor", "cos_phi"], pf_t, "power factor");
     let slip = typical_slip(kw);
     let rpm = get(&["rpm", "rated_speed_rpm"], 1500.0 * (1.0 - slip), "speed");
+    let ilr_given = number(b.project, symbol, &["lr_current_ratio", "ilr_ratio"]).is_some();
     let ilr = get(
         &["lr_current_ratio", "ilr_ratio"],
         7.0,
@@ -1149,6 +1152,17 @@ fn motor_model(b: &mut Builder<'_>, symbol: &SymbolInstance) -> Option<Motor> {
     );
     let amps_default = kw * 1000.0 / (3f64.sqrt() * v_ll * eff * pf);
     let amps = get(&["rated_current_a"], amps_default, "rated current");
+    // A nameplate current is data, a typical efficiency or power factor is a guess: where the
+    // two disagree (small motors often draw more than the typical values give), the guess
+    // gives way (PC2-179). Two typed values that disagree with the current are still refused.
+    let shaft_per_va = kw * 1000.0 / (3f64.sqrt() * v_ll * amps);
+    if (shaft_per_va / (eff * pf) - 1.0).abs() > 0.03 {
+        if !pf_given {
+            pf = (shaft_per_va / eff).clamp(0.4, 0.95);
+        } else if !eff_given {
+            eff = (shaft_per_va / pf).clamp(0.3, 0.97);
+        }
+    }
     let connection = match text(b.project, symbol, "connection").as_deref() {
         Some("star" | "y") => Connection::Star,
         _ => Connection::Delta,
@@ -1160,17 +1174,34 @@ fn motor_model(b: &mut Builder<'_>, symbol: &SymbolInstance) -> Option<Motor> {
             format!("typical IE3 values used for: {}", assumed.join(", ")),
         );
     }
-    match Motor::from_nameplate(Nameplate {
-        power_w: kw * 1000.0,
-        v_ll,
-        hz: b.hz,
-        rpm,
-        current: amps,
-        power_factor: pf,
-        efficiency: eff,
-        lr_current_ratio: ilr,
-        connection,
-    }) {
+    // The typical locked-rotor current is a guess too: a small motor with a low power factor
+    // only fits the model with a lower one.
+    let ilr_tries: &[f64] = if ilr_given {
+        &[0.0]
+    } else {
+        &[1.0, 6.0 / 7.0, 5.0 / 7.0]
+    };
+    let fit = |share: f64| {
+        Motor::from_nameplate(Nameplate {
+            power_w: kw * 1000.0,
+            v_ll,
+            hz: b.hz,
+            rpm,
+            current: amps,
+            power_factor: pf,
+            efficiency: eff,
+            lr_current_ratio: if share > 0.0 { ilr * share } else { ilr },
+            connection,
+        })
+    };
+    let mut fitted = fit(ilr_tries[0]);
+    for &share in &ilr_tries[1..] {
+        if fitted.is_ok() {
+            break;
+        }
+        fitted = fit(share);
+    }
+    match fitted {
         Ok(m) => Some(m),
         Err(e) => {
             b.note(

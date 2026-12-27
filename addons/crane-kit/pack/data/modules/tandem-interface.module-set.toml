@@ -184,8 +184,6 @@ devices = [
  {id = "KSBL", tag = "K", symbol = "relay_coil", col = 5, guide = "switching", slot = "relay.aux.4co", note = "status relay backward slow, contact to the link"},
  {id = "KSOK", tag = "K", symbol = "relay_coil", col = 6, guide = "switching", slot = "relay.aux.4co", note = "status relay crane ok, contact to the link"},
  {id = "KSTM", tag = "K", symbol = "relay_coil", col = 7, guide = "switching", slot = "relay.aux.4co", note = "status relay mode, contact to the link"},
- {tag = "X", symbol = "relay_socket", col = 2, guide = "switching", slot = "relay.socket", repeat = "6"},
- {tag = "R", symbol = "suppressor", col = 2, guide = "switching", slot = "relay.suppressor", repeat = "6"},
  {tag = "B", symbol = "distance_sensor", col = 9, guide = "relay-or-plc-in", slot = "distance.sensor.analog", when = ["tandem.distance_sensor"]},
  {tag = "H", symbol = "lamp", col = 10, guide = "plc-or-relay-out", slot = "lamp.control", when = ["tandem.lamp"], note = "tandem mode lamp, fed from TANDEM_MODE"},
  {tag = "S", symbol = "key_2pos", col = 8, guide = "switching", slot = "switch.key.3pos", when = ["tandem.mode_input == 'solo_tandem_key'"], note = "solo or tandem key"},
@@ -281,8 +279,6 @@ explain = "Two relays tell the interface that this crane is healthy and whether 
 devices = [
  {id = "KCK", tag = "K", symbol = "relay_coil", col = 3, guide = "switching", slot = "relay.aux.2co", note = "crane OK relay, coil from the main contactor feedback contact"},
  {id = "KTM", tag = "K", symbol = "relay_coil", col = 6, guide = "switching", slot = "relay.aux.2co", note = "in-tandem relay, coil from the solo/tandem key or the interface TANDEM_MODE"},
- {tag = "X", symbol = "relay_socket", col = 3, guide = "switching", slot = "relay.socket", repeat = "2"},
- {tag = "R", symbol = "suppressor", col = 3, guide = "switching", slot = "relay.suppressor", repeat = "2"},
  {id = "KCKc", tag = "K", symbol = "relay_contact_no", col = 4, guide = "relay-or-plc-in", slot = "", parent = "tandem_feedback.KCK", note = "contact of the relay or contactor"},
  {id = "KTMc", tag = "K", symbol = "relay_contact_no", col = 7, guide = "relay-or-plc-in", slot = "", parent = "tandem_feedback.KTM", note = "contact of the relay or contactor"},
 ]
@@ -305,6 +301,32 @@ terminals = [{strip = "-T9", fn = "status in mode"}]
 cables = []
 
 [[module.page]]
+id = "tandem_relay_accessories"
+title = "Tandem relays: sockets and suppressors"
+function = "WCTL"
+location = "+A{crane}P1"
+kind = "circuit"
+explain = "Each tandem relay sits in its own socket with a suppressor across its coil. The upper row is the sockets, the lower row the suppressors, in the same order as the relays."
+devices = [
+ {id = "X1", tag = "X", symbol = "relay_socket", col = 1, guide = "switching", slot = "relay.socket", note = "socket of the status relay forward stop", when = ["tandem.technique == 'relay_interface'"]},
+ {id = "R1", tag = "R", symbol = "suppressor", col = 1, guide = "terminals", slot = "relay.suppressor", note = "suppressor of the status relay forward stop", when = ["tandem.technique == 'relay_interface'"]},
+ {id = "X2", tag = "X", symbol = "relay_socket", col = 2, guide = "switching", slot = "relay.socket", note = "socket of the status relay forward slow", when = ["tandem.technique == 'relay_interface'"]},
+ {id = "R2", tag = "R", symbol = "suppressor", col = 2, guide = "terminals", slot = "relay.suppressor", note = "suppressor of the status relay forward slow", when = ["tandem.technique == 'relay_interface'"]},
+ {id = "X3", tag = "X", symbol = "relay_socket", col = 3, guide = "switching", slot = "relay.socket", note = "socket of the status relay backward stop", when = ["tandem.technique == 'relay_interface'"]},
+ {id = "R3", tag = "R", symbol = "suppressor", col = 3, guide = "terminals", slot = "relay.suppressor", note = "suppressor of the status relay backward stop", when = ["tandem.technique == 'relay_interface'"]},
+ {id = "X4", tag = "X", symbol = "relay_socket", col = 4, guide = "switching", slot = "relay.socket", note = "socket of the status relay backward slow", when = ["tandem.technique == 'relay_interface'"]},
+ {id = "R4", tag = "R", symbol = "suppressor", col = 4, guide = "terminals", slot = "relay.suppressor", note = "suppressor of the status relay backward slow", when = ["tandem.technique == 'relay_interface'"]},
+ {id = "X5", tag = "X", symbol = "relay_socket", col = 5, guide = "switching", slot = "relay.socket", note = "socket of the status relay crane ok", when = ["tandem.technique == 'relay_interface'"]},
+ {id = "R5", tag = "R", symbol = "suppressor", col = 5, guide = "terminals", slot = "relay.suppressor", note = "suppressor of the status relay crane ok", when = ["tandem.technique == 'relay_interface'"]},
+ {id = "X6", tag = "X", symbol = "relay_socket", col = 6, guide = "switching", slot = "relay.socket", note = "socket of the status relay mode", when = ["tandem.technique == 'relay_interface'"]},
+ {id = "R6", tag = "R", symbol = "suppressor", col = 6, guide = "terminals", slot = "relay.suppressor", note = "suppressor of the status relay mode", when = ["tandem.technique == 'relay_interface'"]},
+ {id = "X7", tag = "X", symbol = "relay_socket", col = 7, guide = "switching", slot = "relay.socket", note = "socket of the crane OK relay"},
+ {id = "R7", tag = "R", symbol = "suppressor", col = 7, guide = "terminals", slot = "relay.suppressor", note = "suppressor of the crane OK relay"},
+ {id = "X8", tag = "X", symbol = "relay_socket", col = 8, guide = "switching", slot = "relay.socket", note = "socket of the in-tandem relay"},
+ {id = "R8", tag = "R", symbol = "suppressor", col = 8, guide = "terminals", slot = "relay.suppressor", note = "suppressor of the in-tandem relay"},
+]
+
+[[module.page]]
 id = "bridge_signals"
 title = "Signals from the tandem interface, bridge travel"
 function = "WTRV"
@@ -312,7 +334,7 @@ location = "+A{crane}P1"
 kind = "circuit"
 explain = "The permissions of the other crane are in series with the direction commands and the fast release of this motion. In tandem mode the highest hoist speed step is blocked."
 devices = [
- {id = "UO", tag = "U", symbol = "blackbox_tandem_unit", col = 4, guide = "relay-or-plc-in", slot = "tandem.unit.outputs", note = "permission relay outputs of the interface unit, each in series with its command or fast release"},
+ {id = "UO", tag = "U", symbol = "blackbox_tandem_unit", col = 4, guide = "switching", slot = "tandem.unit.outputs", note = "permission relay outputs of the interface unit, each in series with its command or fast release"},
 ]
 wires = [
  {from = "ip:TRV_FWD_CMD_S1", to = "UO.FWD_OK_1", when = ["plc.sensors"]},
@@ -356,7 +378,7 @@ when = ["tandem.crab_interface"]
 repeat = "per_unit"
 explain = "The permissions of the other crane are in series with the direction commands and the fast release of this motion. In tandem mode the highest hoist speed step is blocked."
 devices = [
- {id = "UO", tag = "U", symbol = "blackbox_tandem_unit", col = 4, guide = "relay-or-plc-in", slot = "tandem.unit.outputs", note = "permission relay outputs of the interface unit, each in series with its command or fast release"},
+ {id = "UO", tag = "U", symbol = "blackbox_tandem_unit", col = 4, guide = "switching", slot = "tandem.unit.outputs", note = "permission relay outputs of the interface unit, each in series with its command or fast release"},
 ]
 wires = [
  {from = "ip:CRB_LFT_CMD_S1", to = "UO.LFT_OK_1", when = ["plc.sensors"]},

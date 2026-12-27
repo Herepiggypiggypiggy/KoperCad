@@ -150,11 +150,11 @@ De projectregels bepalen welke gegenereerde pagina's dit project wil. Een pagina
 """
 how = [
   "Press {key:view.command_palette}, type rules and press Enter.",
-  "Tick or untick a page kind, then press {ui:build_order.next} here.",
+  "Scroll the Project rules pane down to Generated pages, tick or untick a page kind, then press {ui:build_order.next} here.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ rules en druk op Enter.",
-  "Vink een paginasoort aan of uit en druk hier op {ui:build_order.next}.",
+  "Scroll het venster Project rules omlaag naar Generated pages, vink een paginasoort aan of uit en druk hier op {ui:build_order.next}.",
 ]
 point = { ui = "cmd.project.rules" }
 expect = { command = "project.rules" }

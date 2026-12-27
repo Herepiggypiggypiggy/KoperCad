@@ -163,3 +163,45 @@ fn a_breaker_part_with_fewer_poles_than_drawn_is_flagged() {
     give(&mut doc, "FOUR", 4);
     assert!(found(&doc).is_empty());
 }
+
+/// PW-B-200: a two pole DC isolator was a full match for a three pole main switch.
+#[test]
+fn a_dc_isolator_on_a_three_pole_main_switch_is_flagged() {
+    let mut doc = Document::default();
+    let gate = motor_starter(&mut doc).unwrap();
+    let (q9, _) = doc
+        .transact("Add", |tx| {
+            let id = tx.add_device(DeviceTag::parse("-Q9").unwrap(), "")?;
+            tx.place_symbol(
+                gate.main_page,
+                "iec/switches/switch_disconnector_3p",
+                Placement::at(Point::new(300.0, 40.0)),
+                vec![Pin::new("1", 0.0, 0.0)],
+                SymbolRole::Device {
+                    device: id,
+                    main: true,
+                },
+            )?;
+            Ok(id)
+        })
+        .unwrap();
+    let mut part = CatalogPart::new("Acme", "DC2");
+    part.letter_codes = vec!["Q".into()];
+    part.function = "main switch".into();
+    part.data.insert("poles".into(), Value::Int(2));
+    part.data
+        .insert("rated_voltage".into(), Value::Text("1000 V DC".into()));
+    let need = novo_parts::DeviceNeed::of(doc.project(), doc.project().device(q9).unwrap());
+    let fit = novo_parts::fit(&part, &need, doc.project().device(q9).unwrap());
+    assert!(fit.percent <= 30, "{fit:?}");
+    doc.execute(assign_part(doc.project(), &[q9], &part, AssignMode::Replace).unwrap())
+        .unwrap();
+    let found: Vec<String> = check(doc.project())
+        .iter()
+        .filter(|p| p.kind == ProblemKind::PartRating)
+        .map(|p| p.message.clone())
+        .collect();
+    assert_eq!(found.len(), 2, "{found:?}");
+    assert!(found[0].contains("the switch is drawn with 3"), "{found:?}");
+    assert!(found[1].contains("DC only"), "{found:?}");
+}
