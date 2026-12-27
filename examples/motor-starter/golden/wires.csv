@@ -1,8 +1,8 @@
 Wire no.,From,To,Potential,Colour,mm²,Cable,Location,Route length mm,Length basis,Needs mm²,Sizing,Torque
 1,"=""=A1+CAB-X0:L1""","=""=A1+CAB-F1:1""",L1,,2.5,,"=""=A1+CAB/1.1""",557,"routed, no depth",1.5 (estimate),ok (estimate),
-2,"=""=A1+CAB-F1:2""","=""=A1+CAB-K1:1""",L1,,2.5,,"=""=A1+CAB/1.1""",232,routed,2.5 (estimate),ok (estimate),
-3,"=""=A1+CAB-K1:2""","=""=A1+CAB-F2:1""",L1,,2.5,,"=""=A1+CAB/1.1""",509,routed,1.5 (estimate),ok (estimate),
-4,"=""=A1+CAB-F2:2""","=""=A1+CAB-X1:1""",L1,,2.5,,"=""=A1+CAB/1.1""",558,"routed, no depth",1.5 (estimate),ok (estimate),
+2,"=""=A1+CAB-F1:2""","=""=A1+CAB-K1:1""",L1,,2.5,,"=""=A1+CAB/1.1""",232,routed,1.5 (estimate),ok (estimate),
+3,"=""=A1+CAB-K1:2""","=""=A1+CAB-F2:1""",L1,,1.5,,"=""=A1+CAB/1.1""",509,routed,1.5 (estimate),ok (estimate),
+4,"=""=A1+CAB-F2:2""","=""=A1+CAB-X1:1""",L1,,1.5,,"=""=A1+CAB/1.1""",558,"routed, no depth",1.5 (estimate),ok (estimate),
 4,"=""=A1+CAB-X1:1""","=""=A1+FLD-M1:U1""",L1,,1.5,"=""=A1-W1 BK""","=""=A1+CAB/1.1""",12000,cable length,1.5 (estimate),ok (estimate),
 5,"=""=A1+CAB-X0:L2""","=""=A1+CAB-F1:3""",L2,,2.5,,"=""=A1+CAB/1.2""",582,"routed, no depth",1.5 (estimate),ok (estimate),
 6,"=""=A1+CAB-F1:4""","=""=A1+CAB-K1:3""",L2,,2.5,,"=""=A1+CAB/1.2""",232,routed,1.5 (estimate),ok (estimate),
