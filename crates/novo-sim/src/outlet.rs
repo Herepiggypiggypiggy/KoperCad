@@ -310,7 +310,14 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
         }
     }
     for gate in gates {
-        for &n in &gate.outputs {
+        // A name may also stand past the terminals and blocks behind the output (`0 V` on a
+        // distribution block): it dies with the converter too.
+        let mut seen: BTreeSet<usize> = gate.outputs.iter().copied().collect();
+        let mut queue: Vec<usize> = seen.iter().copied().collect();
+        while let Some(at) = queue.pop() {
+            queue.extend(joined[at].iter().copied().filter(|&n| seen.insert(n)));
+        }
+        for n in seen {
             for &potential in &nets[n].defined {
                 outlets.push(Outlet {
                     potential,

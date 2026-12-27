@@ -125,6 +125,7 @@ pub(crate) const SIGNALS: &[&str] = &[
 pub(crate) const ANCHORS: &[&str] = &[
     "assembly.design.temperature",
     "assembly.heat.keep",
+    "assistant.window",
     "autopilot.accept_all",
     "autopilot.window",
     "bench.kitting_shopping",
@@ -284,6 +285,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "heat.whatif.apply",
     "heat.whatif.go",
     "help.button",
+    "inspector.add_property",
     "inspector.description",
     "inspector.ex_marking",
     "inspector.part",

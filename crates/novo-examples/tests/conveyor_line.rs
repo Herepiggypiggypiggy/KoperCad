@@ -636,3 +636,26 @@ fn a_stuck_start_button_does_not_restart_the_line_after_a_reset() {
         assert!(failed.is_empty(), "{}", failed.join("\n"));
     }
 }
+
+/// PW-A-086: every motor protection breaker of the generated line states a breaking capacity,
+/// marked as an estimate, so the single-line schedule can be checked.
+#[test]
+fn motor_breakers_state_a_planning_breaking_capacity() {
+    let rows = vec![row("Belt 1 (infeed)")];
+    let got = conveyor_from_rows(&rows, &input()).unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &got.line.build_spec().unwrap()).unwrap();
+    let breakers: Vec<_> = doc
+        .project()
+        .parts()
+        .filter(|p| p.order_number.starts_with("MPCB-"))
+        .collect();
+    assert!(!breakers.is_empty());
+    for p in breakers {
+        assert!(
+            p.properties.contains_key("breaking_capacity_ka"),
+            "{}",
+            p.order_number
+        );
+    }
+}
