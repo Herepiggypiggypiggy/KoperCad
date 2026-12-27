@@ -1265,9 +1265,7 @@ fn handle_poles(
     let mut shown = settled.clone();
     for op in operators(project, page, hand) {
         let device = project.symbol(op.symbol).and_then(|s| s.device());
-        if op.kind == "fuse"
-            || (op.kind == "breaker" && !device.is_some_and(|d| burnt.contains(&d)))
-        {
+        if op.kind == "breaker" && !device.is_some_and(|d| burnt.contains(&d)) {
             continue;
         }
         for member in together(project, op.symbol) {
