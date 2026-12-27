@@ -39,6 +39,6 @@ self-test, reads the header like the add-on host and holds the estimate rule.
 ## Build
 
 ```
-scripts/build-site-kit-addon.sh conveyor-kit       # target/addons/conveyor-kit-0.1.0.kcaddon
-kopercad-cli addons inspect target/addons/conveyor-kit-0.1.0.kcaddon
+scripts/build-site-kit-addon.sh conveyor-kit       # target/addons/conveyor-kit-0.2.0.kcaddon
+kopercad-cli addons inspect target/addons/conveyor-kit-0.2.0.kcaddon
 ```
