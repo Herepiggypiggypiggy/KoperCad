@@ -108,10 +108,10 @@ id = "pick-front"
 title = "Pick Front matter"
 title_nl = "Kies Front matter"
 text = """
-Front matter is the last-but-one name in the left column. It has five sheets: title, revisions, structure overview, general information and project information.
+Front matter is near the bottom of the left column, just above Design report. It has five sheets: title, revisions, structure overview, general information and project information.
 """
 text_nl = """
-Front matter is de voorlaatste naam in de linkerkolom. Hij heeft vijf bladen: titel, revisies, structuuroverzicht, algemene informatie en projectgegevens.
+Front matter staat onderaan de linkerkolom, net boven Design report. Hij heeft vijf bladen: titel, revisies, structuuroverzicht, algemene informatie en projectgegevens.
 """
 how = [
   "Click Front matter in the left column.",
@@ -149,13 +149,13 @@ id = "cover"
 title = "What the cover says"
 title_nl = "Wat de voorpagina zegt"
 text = """
-The title page shows what you typed. The revisions sheet says that no revision is issued yet, until one is. Nothing on these pages is typed by hand: they follow the project.
+The title page shows the project, the customer and the order number. Supplier, type, serial number and main document number print under General information. The revisions sheet says that no revision is issued yet, until one is. Nothing on these pages is typed by hand: they follow the project.
 """
 text_nl = """
-De titelpagina toont wat je typte. Het revisieblad zegt dat er nog geen revisie is uitgegeven, tot dat zo is. Niets op deze pagina's is met de hand getypt: ze volgen het project.
+De titelpagina toont het project, de klant en het ordernummer. Leverancier, type, serienummer en hoofddocumentnummer staan onder General information. Het revisieblad zegt dat er nog geen revisie is uitgegeven, tot dat zo is. Niets op deze pagina's is met de hand getypt: ze volgen het project.
 """
-how = ["Click Front matter in the left column and read the title page and the revisions sheet.", "Press {ui:build_order.next} here."]
-how_nl = ["Klik op Front matter in de linkerkolom en lees de titelpagina en het revisieblad.", "Druk hier op {ui:build_order.next}."]
+how = ["Click Front matter in the left column and read the title page, the revisions sheet and General information.", "Press {ui:build_order.next} here."]
+how_nl = ["Klik op Front matter in de linkerkolom en lees de titelpagina, het revisieblad en General information.", "Druk hier op {ui:build_order.next}."]
 manual = "A reading step: the learner opens Front matter and reads it, then presses Next."
 
 [[step]]
