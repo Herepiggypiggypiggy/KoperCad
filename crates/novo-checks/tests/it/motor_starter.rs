@@ -504,7 +504,7 @@ fn catalog_blocks(doc: &mut Document, s: &MotorStarter, pe: &str) {
     doc.transact("Blocks", |tx| {
         for (kind, order, type_number) in [
             ("feedthrough", "3044076", "UT 2,5"),
-            ("protective_earth", "3044089", pe),
+            ("protective_earth", "3044092", pe),
         ] {
             let part = tx.add_part("Phoenix Contact", format!("{order}-{type_number}"))?;
             tx.update::<Part>(part, |p| p.type_number = type_number.into())?;

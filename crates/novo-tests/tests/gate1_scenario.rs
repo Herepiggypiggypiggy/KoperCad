@@ -1311,7 +1311,7 @@ fn outputs_of_the_starter() {
                 "3044076",
                 [":1", ":2", ":3"].map(|n| format!("{x1}{n}")).join(", ")
             ),
-            (1, "3044089", format!("{x1}:PE")),
+            (1, "3044092", format!("{x1}:PE")),
         ]
         .map(|(q, order, by)| (q, order.to_string(), by))
     );
