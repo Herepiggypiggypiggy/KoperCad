@@ -109,7 +109,8 @@ how = ["Press **● Record** (scroll the Defects card down if you do not see it)
 how_nl = ["Scroll de Defects-kaart omlaag en druk op **● Record**."]
 hints = ["The Record button sits under the heading Walk-throughs, below the list of defects."]
 hints_nl = ["De knop Record staat onder de kop Walk-throughs, onder de lijst van defecten."]
-manual = "the Record button has no anchor and no check reads a running recording, so you press it and continue"
+expect = { signal = "walkthrough_recording" }
+manual = "Only the learner can record, so the replay skips this step; it ticks when Record is pressed."
 
 [[step]]
 id = "start"
@@ -183,10 +184,10 @@ id = "keep"
 title = "Stop and keep the recording"
 title_nl = "Stop en bewaar de opname"
 text = """
-**Goal:** end the recording and keep it. It appears in the list of walk-throughs as Recording 1, with the number of steps it holds.
+**Goal:** end the recording and keep it. It appears in the list of walk-throughs as Recording 1.
 """
 text_nl = """
-**Doel:** beëindig de opname en bewaar hem. Hij verschijnt in de lijst met doorlopen als Recording 1, met het aantal stappen dat erin zit.
+**Doel:** beëindig de opname en bewaar hem. Hij verschijnt in de lijst met doorlopen als Recording 1.
 """
 how = ["Press **■ Stop and keep** in the Walk-throughs part."]
 how_nl = ["Druk op **■ Stop and keep** in het onderdeel Walk-throughs."]
@@ -209,8 +210,8 @@ text_nl = """
 
 Lees het rapport op de kaart: het toont waar de twee runs verschillen en het defect dat dat veroorzaakte. Deze stap vinkt niet vanzelf af: druk op Volgende als je het rapport gelezen hebt.
 """
-how = ["Press **▶ Run** next to Recording 1.", "The report appears below the row of buttons: scroll the Defects card down to read it. 'no checks yet' only means the recording holds no pass or fail checks; the steps below it are still the replay."]
-how_nl = ["Druk op **▶ Run** naast Recording 1.", "Het rapport verschijnt onder de rij knoppen: scrol de Defects-kaart omlaag om het te lezen. 'no checks yet' betekent alleen dat de opname geen controles heeft die slagen of falen; de stappen eronder zijn gewoon de herhaling."]
+how = ["Press **▶ Run** next to Recording 1.", "The report appears below the row of buttons: the card scrolls to it. 'replayed, nothing to pass or fail' only means the recording holds no pass or fail checks; the steps below it are still the replay."]
+how_nl = ["Druk op **▶ Run** naast Recording 1.", "Het rapport verschijnt onder de rij knoppen: de kaart scrolt ernaartoe. 'replayed, nothing to pass or fail' betekent alleen dat de opname geen controles heeft die slagen of falen; de stappen eronder zijn gewoon de herhaling."]
 hints = ["The Run button sits at the start of the row of the walk-through, under the Walk-throughs heading."]
 hints_nl = ["De knop Run staat vooraan in de rij van de doorloop, onder de kop Walk-throughs."]
 manual = "Run has no anchor and no check reads the report, so you press it and read the report on the card"

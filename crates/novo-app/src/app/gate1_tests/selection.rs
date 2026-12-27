@@ -320,3 +320,43 @@ fn switching_placed_symbols_follows_the_plan_in_one_undo_step() {
     assert_eq!(key(&d), "iec/contacts/no");
     assert_eq!(d.app.standard(), Pack::Nfpa, "undo takes the keys only");
 }
+
+#[test]
+fn rename_from_the_command_field_puts_the_cursor_in_the_tag() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    let k = d.place("km3", 80.0, 96.0);
+    d.editor_leave();
+    d.select(k);
+    d.frame();
+    let key = |key, modifiers| egui::Event::Key {
+        key,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers,
+    };
+    d.frame_held(
+        egui::Modifiers::COMMAND,
+        vec![key(egui::Key::K, egui::Modifiers::COMMAND)],
+    );
+    d.frame_held(
+        egui::Modifiers::NONE,
+        vec![egui::Event::Text("Rename".into())],
+    );
+    d.frame_held(
+        egui::Modifiers::NONE,
+        vec![key(egui::Key::Enter, egui::Modifiers::NONE)],
+    );
+    for _ in 0..4 {
+        d.frame();
+    }
+    assert_eq!(
+        ctx.memory(|m| m.focused()),
+        Some(egui::Id::new("inspector_tag")),
+        "the tag field has the cursor"
+    );
+}

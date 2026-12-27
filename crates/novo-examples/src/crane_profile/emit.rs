@@ -6,7 +6,10 @@
 //! listed in `skipped_wires`.
 
 use super::assemble::CraneProject;
+use super::condition::Val;
+use super::module_set::PageKind;
 use super::pages::{Device, Page};
+use super::pairing::BUS_PREFIX;
 use super::profile::StandardProfile;
 use crate::lineup::SpecTexts;
 use std::collections::{BTreeMap, BTreeSet};
@@ -438,6 +441,97 @@ enum End {
     Unsupported,
 }
 
+/// The section of a motion's power wire, from the wire size its design derived from the protection
+/// setting (our estimate): the wire has a power pin of a breaker, contactor, drive, main switch or
+/// motor at one end and a power pin or a terminal, rail or interruption at the other. Control wires
+/// and the motor's sensor pins keep the default.
+fn power_section(
+    project: &CraneProject,
+    page: &Page,
+    map: &SymbolMap,
+    from: &str,
+    to: &str,
+) -> Option<f64> {
+    let motion = if page.module.contains("bridge") {
+        "bridge"
+    } else if page.module.contains("crab") {
+        "crab"
+    } else if page.module.contains("hoist") {
+        "hoist"
+    } else if page.module.contains("supply") || page.template == "main_contactor" {
+        "supply"
+    } else {
+        return None;
+    };
+    let mm2 = project
+        .decisions
+        .iter()
+        .find(|d| d.crane == page.crane && d.motion == motion)?
+        .decision
+        .get("wire_mm2")?
+        .number?;
+    // Some(true): a power pin; Some(false): another device pin; None: neutral (terminal, rail, point).
+    let power_end = |text: &str| -> Option<bool> {
+        let mut verdict = None;
+        for part in text.split('&') {
+            let part = part.trim().trim_end_matches(":f");
+            // The rail of a motor's winding end (`M_<motor>_<pin>`) is the motor's power pin.
+            if let Some(rail) = part.strip_prefix("rail:")
+                && let Some(pin) = rail.strip_prefix("M_").and_then(|r| r.rsplit('_').next())
+                && is_power_pin(pin)
+            {
+                verdict = Some(true);
+                continue;
+            }
+            if part.starts_with("rail:") || part.starts_with("ip:") || part.starts_with("term:") {
+                continue;
+            }
+            let (h, pin) = part.split_once('.')?;
+            let dev = page.devices.iter().find(|d| d.id == h)?;
+            if matches!(
+                dev.symbol.as_str(),
+                "terminal_strip" | "junction_block" | "junction_column"
+            ) {
+                continue;
+            }
+            let power = matches!(
+                dev.symbol.as_str(),
+                "breaker_3p_motor"
+                    | "breaker_3p"
+                    | "breaker_4p"
+                    | "contactor_3p"
+                    | "contactor_4p"
+                    | "drive_vfd"
+                    | "motor_3ph"
+                    | "motor_3ph_6"
+                    | "switch_main_3p"
+            ) && map.0.contains_key(&dev.symbol)
+                && is_power_pin(pin);
+            if !power {
+                return Some(false);
+            }
+            verdict = Some(true);
+        }
+        verdict
+    };
+    match (power_end(from), power_end(to)) {
+        (Some(false), _) | (_, Some(false)) | (None, None) => None,
+        _ => Some(mm2),
+    }
+}
+
+/// A pin name that carries power: a pole number, a phase, or a motor winding end.
+fn is_power_pin(pin: &str) -> bool {
+    matches!(
+        pin,
+        "1" | "2" | "3" | "4" | "5" | "6" | "L1" | "L2" | "L3" | "U" | "V" | "W" | "PE"
+    ) || (pin.len() == 2 || pin.len() == 3)
+        && pin.chars().filter(|c| matches!(c, 'U'..='W')).count() == 1
+        && pin
+            .chars()
+            .all(|c| matches!(c, 'U' | 'V' | 'W' | '1' | '2'))
+}
+
 /// What one page has drawn so far besides its devices.
 #[derive(Default)]
 struct PageState {
@@ -452,6 +546,15 @@ struct PageState {
     asked: BTreeMap<(String, String), usize>,
     /// Terminal elements: id -> (strip, name, x, y).
     term_elems: BTreeMap<String, (String, String, f64, f64)>,
+    /// Where the pins wired to each drawn terminal stand, and the terminals that also go to a rail
+    /// or interruption point (their places are settled while the wires are written).
+    term_partners: BTreeMap<String, Vec<f64>>,
+    term_fed: BTreeSet<String>,
+    /// Where each device drawing on the page stands, by drawing id.
+    device_x: BTreeMap<String, f64>,
+    /// Where the pins wired to a rail or interruption point stand (`rail:R`, `ip:N` -> their x),
+    /// so the feeds are lined up in the order of what they feed and their wires do not cross.
+    partners: BTreeMap<String, Vec<f64>>,
     /// Template pins the mapped symbol does not have.
     bad_pins: BTreeSet<String>,
     /// Terminals drawn per device, for the x offset.
@@ -470,6 +573,67 @@ struct PageState {
     /// `(strip, function, number)` of every terminal of the crane, for `term:` ends on pages
     /// that have no strip device.
     cross: Vec<(String, String, u32)>,
+}
+
+/// Deals the places of a row of terminals out again in the order of the device pins they are wired
+/// to, so their wires run down without crossing. Terminals on a rail or interruption point, and
+/// those with no device pin, stay where they are.
+fn line_up_terminals(st: &mut PageState, right: f64) {
+    let mut rows: BTreeMap<i64, Vec<(f64, String)>> = BTreeMap::new();
+    for (id, at) in &st.term_partners {
+        if st.term_fed.contains(id) {
+            continue;
+        }
+        if let Some((.., y)) = st.term_elems.get(id) {
+            let mean = at.iter().sum::<f64>() / at.len() as f64;
+            rows.entry((*y * 10.0).round() as i64)
+                .or_default()
+                .push((mean, id.clone()));
+        }
+    }
+    for (y, row) in &mut rows {
+        row.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+        // The terminals of this row that stay put.
+        let fixed: Vec<f64> = st
+            .term_elems
+            .iter()
+            .filter(|(id, t)| {
+                (t.3 * 10.0).round() as i64 == *y && !row.iter().any(|(_, moved)| moved == *id)
+            })
+            .map(|(_, t)| t.2)
+            .collect();
+        let wanted: Vec<f64> = row.iter().map(|(at, _)| *at).collect();
+        let mut places: Vec<f64> = row.iter().map(|(_, id)| st.term_elems[id].2).collect();
+        places.sort_by(f64::total_cmp);
+        let places = under_partners(&wanted, &fixed, right).unwrap_or(places);
+        for ((_, id), x) in row.iter().zip(places) {
+            if let Some(t) = st.term_elems.get_mut(id) {
+                t.2 = x;
+            }
+        }
+    }
+}
+
+/// A place for each terminal near the pin it is wired to (`wanted`, left to right), on the 4 mm
+/// grid, 8 mm apart and clear of the terminals that stay put. `None` when the pins are too close
+/// together for that to untangle anything, or the row would leave the sheet.
+fn under_partners(wanted: &[f64], fixed: &[f64], right: f64) -> Option<Vec<f64>> {
+    let (first, last) = (wanted.first()?, wanted.last()?);
+    if last - first < 16.0 * (wanted.len() as f64 - 1.0) {
+        return None;
+    }
+    let mut out: Vec<f64> = Vec::with_capacity(wanted.len());
+    for at in wanted {
+        let mut x = (at / 4.0).round() * 4.0;
+        if let Some(prev) = out.last() {
+            x = x.max(prev + 8.0);
+        }
+        while fixed.iter().any(|f| (x - f).abs() < 8.0) {
+            x += 4.0;
+        }
+        out.push(x);
+    }
+    (out.last()? <= &right).then_some(out)
 }
 
 /// The strip a terminal-strip device stands for, read from its note (`strip -T3 ...`).
@@ -684,6 +848,8 @@ fn ends(
             } else {
                 format!("p{}_{}_{}", page.number, d.id, k)
             };
+            st.device_x
+                .insert(id.clone(), copy_x(d.col, k, copies, profile));
             let faces = entry.and_then(|e| {
                 if e.pool {
                     e.pool_faces.get(st.box_size.get(&id)?)?.get(pin)
@@ -708,6 +874,147 @@ fn ends(
         .collect()
 }
 
+/// Where a column of interruption points stands, from the sheet's origin: their names end there.
+const IP_COLUMN_MM: f64 = 112.0;
+/// The room a long potential name needs under its terminal.
+const FEED_PITCH_MM: f64 = 24.0;
+/// Where a spread row stands: below the boxes of the terminal row, above the explanation.
+const FEED_ROW_MM: f64 = 212.0;
+
+/// Terminals with long potential names under them stand too close at the strip's own pitch: the
+/// names print over each other. Such a row is spread out, in the same order, ending no further
+/// right than the sheet allows, and the names move with their terminals. A row too full to fit
+/// at that pitch is left as it is.
+fn spread_feed_terminals(
+    terms: &mut BTreeMap<String, (String, String, f64, f64)>,
+    feeds: &BTreeMap<String, BTreeSet<String>>,
+    below: &mut BTreeMap<String, (f64, f64)>,
+    left: f64,
+    right: f64,
+) {
+    let row_of = |y: f64| (y * 10.0).round() as i64;
+    let crowded: BTreeSet<i64> = {
+        let mut long: Vec<(i64, f64)> = feeds
+            .iter()
+            .filter(|(name, _)| name.len() > 4)
+            .flat_map(|(_, ids)| ids.iter().filter_map(|id| terms.get(id)))
+            .map(|t| (row_of(t.3), t.2))
+            .collect();
+        long.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.total_cmp(&b.1)));
+        long.windows(2)
+            .filter(|w| w[0].0 == w[1].0 && w[1].1 - w[0].1 < FEED_PITCH_MM)
+            .map(|w| w[0].0)
+            .collect()
+    };
+    for row in crowded {
+        let mut ids: Vec<(f64, String)> = terms
+            .iter()
+            .filter(|(_, t)| row_of(t.3) == row)
+            .map(|(id, t)| (t.2, id.clone()))
+            .collect();
+        ids.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+        let span = FEED_PITCH_MM * (ids.len() as f64 - 1.0);
+        if span > right - left {
+            continue;
+        }
+        let start = ids[0].0.min(right - span).max(left);
+        for (i, (_, id)) in ids.iter().enumerate() {
+            if let Some(t) = terms.get_mut(id) {
+                t.2 = start + FEED_PITCH_MM * i as f64;
+                t.3 = t.3.max(FEED_ROW_MM);
+            }
+        }
+    }
+    for (name, ids) in feeds {
+        let x = ids
+            .iter()
+            .filter_map(|id| terms.get(id))
+            .map(|t| t.2)
+            .min_by(f64::total_cmp);
+        let y = ids
+            .iter()
+            .filter_map(|id| terms.get(id))
+            .map(|t| t.3 + 16.0)
+            .max_by(f64::total_cmp);
+        if let (Some(x), Some(y), Some(spot)) = (x, y, below.get_mut(name)) {
+            spot.0 = x;
+            spot.1 = spot.1.max(y);
+        }
+    }
+}
+
+/// Feeds under neighbouring pins stand a pin pitch apart, too close for their names: each short
+/// name that would sit beside an earlier one is lowered until it has room. Long names (the field
+/// side of a terminal strip) do not fit this way and are left in their row.
+fn stagger_feeds(below: &mut BTreeMap<String, (f64, f64)>) {
+    let mut order: Vec<String> = below.keys().filter(|n| n.len() <= 4).cloned().collect();
+    order.sort_by(|a, b| below[a].0.total_cmp(&below[b].0).then_with(|| a.cmp(b)));
+    let mut placed: Vec<(f64, f64)> = Vec::new();
+    for name in order {
+        let Some(spot) = below.get_mut(&name) else {
+            continue;
+        };
+        // Never down into the title block at the bottom right, nor onto the explanation.
+        let floor = if spot.0 >= 260.0 { 234.0 } else { 250.0 };
+        while spot.1 + 10.0 < floor
+            && placed
+                .iter()
+                .any(|(x, y)| (spot.0 - x).abs() < 12.0 && (spot.1 - y).abs() < 8.0)
+        {
+            spot.1 += 10.0;
+        }
+        placed.push(*spot);
+    }
+}
+
+/// A control sheet reads from the supply down: the conditions of a rung above its coil. Module
+/// templates name the coil row `switching` and the condition row `relay-or-plc-in`, which lies at
+/// the foot of the sheet (under the title block), so on a sheet that holds only loads on the coil
+/// rows and only contacts on the condition row, the rows are swapped for the control sheet's own.
+/// Enable coils (`plc-or-relay-out`) take the row the loads leave free.
+fn coils_below_conditions(project: &CraneProject) -> CraneProject {
+    let load = |s: &str| s.ends_with("_coil") || s.starts_with("lamp") || s.starts_with("horn");
+    let contact = |s: &str| s.contains("contact") || s.contains("aux");
+    let mut out = project.clone();
+    for page in &mut out.pages {
+        let on = |g: &'static str| page.devices.iter().filter(move |d| d.guide == g);
+        let control = page.kind == PageKind::Circuit
+            && on("switching").next().is_some()
+            && on("relay-or-plc-in").next().is_some()
+            && on("switching").all(|d| load(&d.symbol))
+            && on("plc-or-relay-out").all(|d| load(&d.symbol))
+            && on("relay-or-plc-in").all(|d| contact(&d.symbol))
+            && ["terminals", "cable-external", "plug-external"]
+                .iter()
+                .all(|g| page.devices.iter().all(|d| d.guide != *g));
+        if !control {
+            // Elsewhere the foot row still keeps its wiring clear of the explanation text,
+            // unless cables or plugs stand in the space above it.
+            if ["cable-external", "plug-external"]
+                .iter()
+                .all(|g| page.devices.iter().all(|d| d.guide != *g))
+            {
+                for d in &mut page.devices {
+                    if d.guide == "relay-or-plc-in" {
+                        d.guide = "foot-row".to_owned();
+                    }
+                }
+            }
+            continue;
+        }
+        for d in &mut page.devices {
+            let row = match d.guide.as_str() {
+                "switching" => "control-load",
+                "relay-or-plc-in" => "control-condition",
+                "plc-or-relay-out" => "control-enable",
+                _ => continue,
+            };
+            d.guide = row.to_owned();
+        }
+    }
+    out
+}
+
 /// Makes the five spec texts of the project.
 pub fn emit(
     project: &CraneProject,
@@ -715,6 +1022,7 @@ pub fn emit(
     map: &SymbolMap,
     info: &EmitInfo,
 ) -> Emitted {
+    let project = &coils_below_conditions(project);
     let mut out = Emitted::default();
     let mut example = String::new();
     let mut devices = String::new();
@@ -724,7 +1032,7 @@ pub fn emit(
     let mut wiring = String::new();
     let _ = writeln!(
         example,
-        "schema = 1\nid = {}\nname = {}\ndescription = {}\nplant = {}\ncabinet = {}\nsupply_v = {:?}\nshort_circuit_ka = 10.0\ndefault_mm2 = 1.5\nreports = true\nsplit_fanouts = true\n",
+        "schema = 1\nid = {}\nname = {}\ndescription = {}\nplant = {}\ncabinet = {}\nsupply_v = {:?}\nshort_circuit_ka = 10.0\ndefault_mm2 = 1.5\nreports = true\nsplit_fanouts = true\nroute_detours = true\n",
         q(&info.id),
         q(&info.name),
         q(&info.description),
@@ -732,29 +1040,76 @@ pub fn emit(
         q(&info.cabinet),
         info.supply_v
     );
-    if !info.properties.is_empty() {
-        let _ = writeln!(example, "[properties]");
-        for (k, v) in &info.properties {
-            let _ = writeln!(example, "{} = {}", q(k), q(v));
-        }
-        example.push('\n');
+    // What the cover sheets can be filled with from the answers: the rest is the engineer's.
+    let mut properties = info.properties.clone();
+    properties
+        .entry(novo_reports::front_keys::KIND.to_owned())
+        .or_insert_with(|| "crane".to_owned());
+    if let Some(Val::Text(v)) = project
+        .instances
+        .iter()
+        .find_map(|i| i.ctx.get("control_voltage"))
+    {
+        properties
+            .entry(novo_reports::front_keys::CONTROL.to_owned())
+            .or_insert_with(|| v.replace("V_", " V "));
     }
+    // The program sorts pages by group code; this keeps the supply in front, as numbered.
+    properties
+        .entry(novo_core::PAGE_GROUP_ORDER.to_owned())
+        .or_insert_with(|| super::pages::GROUPS_FIRST.join(","));
+    // The design report travels with the project; a generated page lays it out.
+    properties
+        .entry(novo_reports::DESIGN_REPORT_PROPERTY.to_owned())
+        .or_insert_with(|| super::report::design_markdown(project, &info.name));
+    if !project.checklist.is_empty() {
+        properties
+            .entry(novo_reports::CHECKLIST_PROPERTY.to_owned())
+            .or_insert_with(|| project.checklist.clone());
+    }
+    let _ = writeln!(example, "[properties]");
+    for (k, v) in &properties {
+        let _ = writeln!(example, "{} = {}", q(k), q(v));
+    }
+    example.push('\n');
     let ipnames = interruption_names(project);
+    // Two cranes in one project are two installations: each has its own potentials. With equal
+    // names the program would take them for one net, and one pendant would drive both cranes.
+    let several = project
+        .pages
+        .iter()
+        .filter(|p| p.crane > 0)
+        .map(|p| p.crane)
+        .collect::<BTreeSet<_>>()
+        .len()
+        > 1;
+    let potential_name = |crane: u32, name: &str| {
+        // One protective earth joins both.
+        if several && crane > 0 && name != "PE" {
+            format!("C{crane}.{name}")
+        } else {
+            name.to_owned()
+        }
+    };
     let mut all_rails: BTreeSet<String> = BTreeSet::new();
     // Potentials that wires define themselves (`potential` on a module wire).
     let mut wire_potentials: BTreeSet<String> = BTreeSet::new();
     let mut used_cables: BTreeMap<String, (usize, String)> = BTreeMap::new();
+    let mut cable_mm2: BTreeMap<String, f64> = BTreeMap::new();
     // Per cable, the positions (in wire order) of the wires that carry protective earth: those cores are green-yellow.
     let mut term_keys: BTreeMap<String, String> = BTreeMap::new();
     let mut strip_blocks: BTreeMap<String, usize> = BTreeMap::new();
     let mut seen_tags: BTreeSet<String> = BTreeSet::new();
-    for page in &project.pages {
+    let mut sheets: Vec<_> = project.pages.iter().filter(|p| !p.is_slot()).collect();
+    sheets.sort_by_key(|p| p.number);
+    for page in sheets {
         let _ = writeln!(
             example,
-            "[[page]]\nname = {}\ntitle = {}\nstructure = {}\n",
+            "[[page]]\nname = {}\ntitle = {}\nstructure = {}\n{}\n",
             q(&page.number.to_string()),
             q(&page.title),
-            q(&format!("{}{}", page.function, page.location))
+            q(&format!("{}{}", page.function, page.location)),
+            page_facts(profile)
         );
         let pg = page.number.to_string();
         furniture(&mut drawing, &pg, &page.explain, profile);
@@ -967,6 +1322,8 @@ pub fn emit(
         }
         let mut below: BTreeMap<String, (f64, f64)> = BTreeMap::new();
         let mut not_below: BTreeSet<String> = BTreeSet::new();
+        // The terminals whose field side each rail stands under.
+        let mut feed_terms: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
         for w in &page.wires {
             // The cable this wire is a core of: the n-th cable of its class on the page.
             let cable_tag = w.cable.as_deref().and_then(|key| {
@@ -1012,6 +1369,38 @@ pub fn emit(
                         continue;
                     }
                     let (mut fa, mut fb) = (end_text(a, page), end_text(b, page));
+                    for (end, other) in [(a, b), (b, a)] {
+                        if let End::Pin { id: term, .. } = end
+                            && st.term_elems.contains_key(term)
+                        {
+                            match other {
+                                End::Pin { id, pin } => {
+                                    if let Some(x) = st.device_x.get(id) {
+                                        // Pins of one device follow each other by number.
+                                        let at = x + pin.parse::<f64>().unwrap_or(0.0) * 1e-3;
+                                        st.term_partners.entry(term.clone()).or_default().push(at);
+                                    }
+                                }
+                                _ => {
+                                    st.term_fed.insert(term.clone());
+                                }
+                            }
+                        }
+                        let key = match end {
+                            End::Rail(r) => format!("rail:{r}"),
+                            End::Interruption(n) => format!("ip:{n}"),
+                            _ => continue,
+                        };
+                        let End::Pin { id, .. } = other else { continue };
+                        let x = st
+                            .term_elems
+                            .get(id)
+                            .map(|t| t.2)
+                            .or_else(|| st.device_x.get(id).copied());
+                        if let Some(x) = x {
+                            st.partners.entry(key).or_default().push(x);
+                        }
+                    }
                     if let (End::Rail(r), End::Interruption(n))
                     | (End::Interruption(n), End::Rail(r)) = (a, b)
                         && !st.ip_under.values().any(|u| u == r)
@@ -1035,6 +1424,15 @@ pub fn emit(
                                 .map(|(x, y)| (*x, *y + 8.0)),
                             _ => None,
                         };
+                        if let End::Pin { id, pin } = other
+                            && pin == "2"
+                            && st.term_elems.contains_key(id)
+                        {
+                            feed_terms
+                                .entry(name.clone())
+                                .or_default()
+                                .insert(id.clone());
+                        }
                         match spot {
                             Some((x, y)) => {
                                 let e = below.entry(name.clone()).or_insert((x, y));
@@ -1082,14 +1480,27 @@ pub fn emit(
                                 .or(load_rail.as_ref())
                             {
                                 Some(name) => {
-                                    wire_potentials.insert(name.clone());
-                                    format!("potential = {}\n", q(name))
+                                    let name = potential_name(page.crane, name);
+                                    let line = format!("potential = {}\n", q(&name));
+                                    wire_potentials.insert(name);
+                                    line
+                                }
+                                None => String::new(),
+                            };
+                            let section = power_section(project, page, map, &w.from, &w.to);
+                            let mm2_line = match section {
+                                Some(mm2) => {
+                                    if let Some((tag, _)) = &cable_tag {
+                                        let e = cable_mm2.entry(tag.clone()).or_insert(mm2);
+                                        *e = e.max(mm2);
+                                    }
+                                    format!("mm2 = {mm2}\n")
                                 }
                                 None => String::new(),
                             };
                             let _ = writeln!(
                                 wiring,
-                                "[[wire]]\npage = {}\nfrom = {}\nto = {}\n{cable_line}{potential_line}",
+                                "[[wire]]\npage = {}\nfrom = {}\nto = {}\n{mm2_line}{cable_line}{potential_line}",
                                 q(&pg),
                                 q(&fa),
                                 q(&fb)
@@ -1180,8 +1591,31 @@ pub fn emit(
                 profile.frame.column_width_mm
             };
         out.bad_pins.extend(st.bad_pins.iter().cloned());
-        for (i, r) in st.rails.iter().enumerate() {
-            all_rails.insert(r.clone());
+        // Left to right in the order of the pins they are wired to; the rest follow by name.
+        let along = |key: String| {
+            st.partners
+                .get(&key)
+                .map_or(f64::MAX, |x| x.iter().sum::<f64>() / x.len() as f64)
+        };
+        let mut rails: Vec<&String> = st.rails.iter().collect();
+        rails.sort_by(|a, b| along(format!("rail:{a}")).total_cmp(&along(format!("rail:{b}"))));
+        let mut ips: Vec<&String> = st.ips.iter().collect();
+        ips.sort_by(|a, b| along(format!("ip:{a}")).total_cmp(&along(format!("ip:{b}"))));
+        let sheet_right = profile.frame.origin_mm
+            + f64::from(profile.frame.ruler_columns) * profile.frame.column_width_mm
+            - 8.0;
+        spread_feed_terminals(
+            &mut st.term_elems,
+            &feed_terms,
+            &mut below,
+            profile.frame.origin_mm,
+            // The last feed symbol and its name stay inside the frame.
+            sheet_right - 8.0,
+        );
+        stagger_feeds(&mut below);
+        for (i, r) in rails.iter().copied().enumerate() {
+            let potential = potential_name(page.crane, r);
+            all_rails.insert(potential.clone());
             let pe = r == "PE";
             if let Some((x, y)) = below.get(r) {
                 // Pin at the top of the upside-down feed, under the pins it serves.
@@ -1190,7 +1624,7 @@ pub fn emit(
                     "[[element]]\nkind = \"feed\"\npage = {}\nid = {}\npotential = {}\nat = [{:?}, {:?}]\npe = {pe}\ndown = true\n",
                     q(&pg),
                     q(&format!("p{}_rail_{r}_dn", page.number)),
-                    q(r),
+                    q(&potential),
                     x + 2.0,
                     y
                 );
@@ -1203,13 +1637,21 @@ pub fn emit(
                 "[[element]]\nkind = \"feed\"\npage = {}\nid = {}\npotential = {}\nat = [{:?}, {:?}]\npe = {pe}\n",
                 q(&pg),
                 q(&format!("p{}_rail_{r}", page.number)),
-                q(r),
+                q(&potential),
                 // Off the device columns and the 4 mm terminal pitch, so a feed faces no pin or terminal below it.
                 profile.frame.origin_mm + i as f64 * pitch + 2.0,
                 top
             );
         }
-        for (i, n) in st.ips.iter().enumerate() {
+        // Several points with few rails along the top stand in a column of their own at the left:
+        // spread over the top, their long names are crossed by each other's wires.
+        let top_rails = rails
+            .iter()
+            .filter(|r| !(below.contains_key(**r) && !not_below.contains(**r)))
+            .count();
+        let ip_column =
+            ips.len() >= 3 && top_rails <= 2 && ips.iter().all(|n| !st.ip_under.contains_key(*n));
+        for (i, n) in ips.iter().copied().enumerate() {
             let _ = writeln!(
                 drawing,
                 "[[element]]\nkind = \"interruption\"\npage = {}\nid = {}\nname = {}\nat = [{:?}, {:?}]\n",
@@ -1219,21 +1661,31 @@ pub fn emit(
                     .get(&(page.number, n.clone()))
                     .cloned()
                     .unwrap_or_else(|| format!("{}{}-{n}", page.function, page.location))),
-                st.ip_under
-                    .get(n)
-                    .and_then(|r| st.rails.iter().position(|x| x == r))
-                    .filter(|_| {
-                        st.ip_under
-                            .get(n)
-                            .is_some_and(|r| !(below.contains_key(r) && !not_below.contains(r)))
-                    })
-                    .map_or_else(
-                        || { profile.frame.origin_mm + (i + st.rails.len()) as f64 * pitch + 4.0 },
-                        |at| { profile.frame.origin_mm + at as f64 * pitch + 2.0 },
-                    ),
-                top + 16.0
+                if ip_column {
+                    profile.frame.origin_mm + IP_COLUMN_MM
+                } else {
+                    st.ip_under
+                        .get(n)
+                        .and_then(|r| rails.iter().position(|x| *x == r))
+                        .filter(|_| {
+                            st.ip_under
+                                .get(n)
+                                .is_some_and(|r| !(below.contains_key(r) && !not_below.contains(r)))
+                        })
+                        .map_or_else(
+                            || profile.frame.origin_mm + (i + st.rails.len()) as f64 * pitch + 4.0,
+                            |at| profile.frame.origin_mm + at as f64 * pitch + 2.0,
+                        )
+                },
+                // Neighbouring names are longer than the pitch, so they step down in three rows.
+                if ip_column {
+                    top + 16.0 + 10.0 * i as f64
+                } else {
+                    top + 16.0 + 10.0 * (i % 3) as f64
+                }
             );
         }
+        line_up_terminals(&mut st, sheet_right);
         for (id, (strip, name, x, y)) in &st.term_elems {
             let tag = format!(
                 "{}{}{strip}",
@@ -1254,8 +1706,12 @@ pub fn emit(
             );
         }
     }
+    let base = |name: &str| match name.split_once('.') {
+        Some((crane, rest)) if several && crane.starts_with('C') => rest.to_owned(),
+        _ => name.to_owned(),
+    };
     for r in &all_rails {
-        let kind = match r.as_str() {
+        let kind = match base(r).as_str() {
             "PE" => "protective_earth",
             "N" => "neutral",
             _ => "signal",
@@ -1268,7 +1724,7 @@ pub fn emit(
         );
     }
     for name in wire_potentials.difference(&all_rails) {
-        let kind = match name.as_str() {
+        let kind = match base(name).as_str() {
             "DC_LINK_P" => "dc_positive",
             "DC_LINK_N" => "dc_negative",
             _ => "signal",
@@ -1283,29 +1739,28 @@ pub fn emit(
     for (tag, blocks) in &strip_blocks {
         let _ = writeln!(example, "[[strip]]\ntag = {}\nblocks = {blocks}\n", q(tag));
     }
-    // The open points page: what the engineer must look at, or none.
-    let op = if project.problems.is_empty() {
-        "None.".to_owned()
-    } else {
-        project.problems.join("\n")
-    };
-    let _ = writeln!(
-        example,
-        "[[page]]\nname = \"OP\"\ntitle = \"Open points\"\nstructure = {}\n",
-        q(&format!("{}{}", info.plant, info.cabinet))
-    );
-    let _ = writeln!(
-        drawing,
-        "[[element]]\nkind = \"text\"\npage = \"OP\"\nid = \"op_text\"\ntext = {}\nat = [{:?}, 24.0]\n",
-        q(&op),
-        profile.frame.origin_mm
-    );
-    furniture(
-        &mut drawing,
-        "OP",
-        "Points the generator could not settle; each needs a decision or a template change.",
-        profile,
-    );
+    // The open points page: what the engineer must look at. With nothing to settle there is none
+    // (it would sit ahead of the circuits saying "None.").
+    if !project.problems.is_empty() {
+        let _ = writeln!(
+            example,
+            "[[page]]\nname = \"OP\"\ntitle = \"Open points\"\nstructure = {}\n{}\n",
+            q(&format!("{}{}", info.plant, info.cabinet)),
+            page_facts(profile)
+        );
+        let _ = writeln!(
+            drawing,
+            "[[element]]\nkind = \"text\"\npage = \"OP\"\nid = \"op_text\"\ntext = {}\nat = [{:?}, 24.0]\n",
+            q(&project.problems.join("\n")),
+            profile.frame.origin_mm
+        );
+        furniture(
+            &mut drawing,
+            "OP",
+            "Points the generator could not settle; each needs a decision or a template change.",
+            profile,
+        );
+    }
     // Generic planning articles by slot: no maker part is chosen here.
     for slot in &slots {
         let _ = writeln!(
@@ -1329,9 +1784,10 @@ pub fn emit(
             .collect();
         let _ = writeln!(
             wiring,
-            "[[cable]]\ntag = {}\ncores = [{}]\nmm2 = 1.5\nlength_m = 0.0\ndescription = {}\n",
+            "[[cable]]\ntag = {}\ncores = [{}]\nmm2 = {}\nlength_m = 0.0\ndescription = {}\n",
             q(tag),
             names.join(", "),
+            cable_mm2.get(tag).copied().unwrap_or(1.5),
             q(&format!("{descr}; length to be confirmed"))
         );
     }
@@ -1357,42 +1813,54 @@ const GUIDE_NAMES: [(&str, &str); 7] = [
     ("function_text", "function-text"),
 ];
 
-/// Page furniture: the height index guides, the column titles and the explanation text.
-fn furniture(drawing: &mut String, pg: &str, explain: &str, profile: &StandardProfile) {
-    for (name, role) in GUIDE_NAMES {
-        let Some((_, y)) = profile.frame.guides.iter().find(|(r, _)| r == role) else {
-            continue;
-        };
-        let _ = writeln!(
-            drawing,
-            "[[element]]\nkind = \"text\"\npage = {}\ntext = {}\nat = [2.0, {:?}]\nproperties = {{ \"crane.guide\" = {} }}\n",
-            q(pg),
-            q(name),
-            y,
-            q(name)
-        );
-    }
-    let letters: Vec<String> = (0..profile.frame.ruler_columns)
-        .map(|i| char::from(b'A' + (i % 26) as u8).to_string())
+/// The longest line of an explanation: wider would run into the title block or off the sheet.
+const EXPLAIN_COLUMNS: usize = 150;
+
+/// The page properties the crane checks read: the height index guides the profile places and the
+/// column titles. They are facts about the sheet, not drawing, so nothing of them is drawn.
+fn page_facts(profile: &StandardProfile) -> String {
+    let guides: Vec<&str> = GUIDE_NAMES
+        .iter()
+        .filter(|(_, role)| profile.frame.guides.iter().any(|(r, _)| r == role))
+        .map(|(name, _)| *name)
         .collect();
+    format!(
+        "properties = {{ \"crane.guides\" = {}, \"crane.column_titles\" = true }}\n",
+        q(&guides.join(" "))
+    )
+}
+
+/// `text` in lines of at most `columns` characters, broken between words.
+fn wrap(text: &str, columns: usize) -> Vec<String> {
+    let mut lines: Vec<String> = Vec::new();
+    for word in text.split_whitespace() {
+        match lines.last_mut() {
+            Some(l) if l.chars().count() + 1 + word.chars().count() <= columns => {
+                l.push(' ');
+                l.push_str(word);
+            }
+            _ => lines.push(word.to_owned()),
+        }
+    }
+    lines
+}
+
+/// The explanation text of a sheet, wrapped, in the function-text band.
+fn furniture(drawing: &mut String, pg: &str, explain: &str, profile: &StandardProfile) {
+    let lines = wrap(explain, EXPLAIN_COLUMNS);
+    if lines.is_empty() {
+        return;
+    }
+    // Further lines move the block up, so its last line stays where one line would sit.
+    let y = y_of("function-text", profile) + 6.0 - 4.0 * (lines.len() - 1) as f64;
     let _ = writeln!(
         drawing,
-        "[[element]]\nkind = \"text\"\npage = {}\ntext = {}\nat = [{:?}, 6.0]\nproperties = {{ \"crane.column_titles\" = true }}\n",
+        "[[element]]\nkind = \"text\"\npage = {}\ntext = {}\nat = [{:?}, {:?}]\nproperties = {{ \"crane.explanation\" = true }}\n",
         q(pg),
-        q(&letters.join(" ")),
-        profile.frame.origin_mm
+        q(&lines.join("\n")),
+        profile.frame.origin_mm,
+        y
     );
-    if !explain.is_empty() {
-        let y = y_of("function-text", profile) + 6.0;
-        let _ = writeln!(
-            drawing,
-            "[[element]]\nkind = \"text\"\npage = {}\ntext = {}\nat = [{:?}, {:?}]\nproperties = {{ \"crane.explanation\" = true }}\n",
-            q(pg),
-            q(explain),
-            profile.frame.origin_mm,
-            y
-        );
-    }
 }
 
 /// The full, explicit name of every interruption point: function, location and name of the first
@@ -1416,7 +1884,22 @@ fn interruption_names(project: &CraneProject) -> BTreeMap<(u32, String), String>
         let page = &project.pages[at[i]];
         format!("{}{}-{}", page.function, page.location, points[i].name)
     };
-    let (pairs, left) = pair_scoped(&points, &scope_of);
+    // Collecting lines are never paired: they are named below.
+    let paired: Vec<usize> = (0..points.len())
+        .filter(|&i| !points[i].name.starts_with(BUS_PREFIX))
+        .collect();
+    let (pairs, left) = pair_scoped(
+        &paired
+            .iter()
+            .map(|&i| points[i].clone())
+            .collect::<Vec<_>>(),
+        &paired.iter().map(|&i| scope_of[i]).collect::<Vec<_>>(),
+    );
+    let pairs: Vec<[usize; 2]> = pairs
+        .iter()
+        .map(|[a, b]| [paired[*a], paired[*b]])
+        .collect();
+    let left: Vec<usize> = left.iter().map(|&i| paired[i]).collect();
     let mut out = BTreeMap::new();
     for [a, b] in pairs {
         let name = full(a);
@@ -1426,6 +1909,14 @@ fn interruption_names(project: &CraneProject) -> BTreeMap<(u32, String), String>
     }
     for i in left {
         out.insert((points[i].page, points[i].name.clone()), full(i));
+    }
+    // All points of one collecting line of one crane carry the name of its first page.
+    for i in (0..points.len()).filter(|&i| points[i].name.starts_with(BUS_PREFIX)) {
+        let crane = scope_of[i].0;
+        let first = (0..points.len())
+            .find(|&j| scope_of[j].0 == crane && points[j].name == points[i].name)
+            .unwrap_or(i);
+        out.insert((points[i].page, points[i].name.clone()), full(first));
     }
     out
 }
@@ -1520,6 +2011,30 @@ fn protective_cores(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn long_names_under_a_crowded_strip_get_room_and_stay_on_the_sheet() {
+        let mut terms = std::collections::BTreeMap::new();
+        let mut feeds = std::collections::BTreeMap::new();
+        let mut below = std::collections::BTreeMap::new();
+        for (i, name) in ["M_CRB01_U1", "M_CRB01_V1", "M_CRB01_W1"]
+            .iter()
+            .enumerate()
+        {
+            let x = 380.0 + 8.0 * i as f64;
+            let id = format!("t{i}");
+            terms.insert(
+                id.clone(),
+                ("-T3".to_owned(), (i + 1).to_string(), x, 176.0),
+            );
+            feeds.insert((*name).to_owned(), [id].into());
+            below.insert((*name).to_owned(), (x, 192.0));
+        }
+        super::spread_feed_terminals(&mut terms, &feeds, &mut below, 24.0, 400.0);
+        let xs: Vec<f64> = terms.values().map(|t| t.2).collect();
+        assert_eq!(xs, [352.0, 376.0, 400.0]);
+        assert_eq!(below["M_CRB01_V1"], (376.0, 228.0));
+    }
+
     use super::*;
     use crate::crane_profile::assemble::{Answers, CraneAnswers, generate};
     use crate::crane_profile::condition::Context;
@@ -1594,5 +2109,18 @@ symbol = "iec/contacts/nc"
         assert!(!t.drawing.contains("kind = \"symbol\""));
         assert!(t.wiring.is_empty());
         assert!(!e.skipped_wires.is_empty());
+    }
+
+    #[test]
+    fn terminals_stand_under_their_pins_clear_of_each_other_and_of_fixed_ones() {
+        // Far apart: each under its pin, on the grid, moved off a terminal that stays.
+        assert_eq!(
+            under_partners(&[40.0, 101.0, 102.0, 200.0], &[40.0], 400.0),
+            Some(vec![48.0, 100.0, 108.0, 200.0])
+        );
+        // Pins closer together than the row: the places are only dealt out again.
+        assert_eq!(under_partners(&[40.0, 42.0, 44.0], &[], 400.0), None);
+        // It would leave the sheet.
+        assert_eq!(under_partners(&[0.0, 399.0, 399.0], &[], 400.0), None);
     }
 }

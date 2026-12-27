@@ -137,10 +137,10 @@ id = "fail"
 title = "Fail the next one"
 title_nl = "Keur de volgende af"
 text = """
-Press Next open for the next wire, then Fail beside Continuity. The check is not failed yet: the Note box opens with the two ends already in it, waiting for the reason.
+Press Next open, then Fail beside Continuity. It may show wire 1 again: a wire in two pieces is listed once per piece. The check is not failed yet: the Note box opens with the two ends already in it, waiting for the reason.
 """
 text_nl = """
-Druk op Next open voor de volgende draad en dan op Fail naast Continuity. De controle is nog niet afgekeurd: het veld Note opent met de twee uiteinden er al in, en wacht op de reden.
+Druk op Next open en dan op Fail naast Continuity. Draad 1 kan opnieuw verschijnen: een draad in twee stukken staat er per stuk in. De controle is nog niet afgekeurd: het veld Note opent met de twee uiteinden er al in, en wacht op de reden.
 """
 how = ["Click {ui:commissioning.next_open}.", "Click {ui:commissioning.fail} beside Continuity."]
 how_nl = ["Klik op {ui:commissioning.next_open}.", "Klik op {ui:commissioning.fail} naast Continuity."]

@@ -21,13 +21,14 @@ use novo_layout::rules::RuleSet;
 use novo_layout::state::CabinetLayout;
 
 /// The Issues kinds that are about what lies on a mounting plate.
-pub(in crate::app) const PLATE_KINDS: [ProblemKind; 17] = [
+pub(in crate::app) const PLATE_KINDS: [ProblemKind; 18] = [
     ProblemKind::DeviceCollision,
     ProblemKind::DeviceOutsidePlate,
     ProblemKind::DevicesTooClose,
     ProblemKind::RailOverflow,
     ProblemKind::DeviceOffRail,
     ProblemKind::FieldDeviceInCabinet,
+    ProblemKind::OperatorDeviceInCabinet,
     ProblemKind::DuctOverlap,
     ProblemKind::OverfullDuct,
     ProblemKind::CableEntry,
@@ -464,7 +465,8 @@ pub(in crate::app) fn layout_drafts(project: &Project, rules: &RuleSet) -> Vec<F
             continue;
         };
         let device = |id: u64| Anchor::Device(id.to_string());
-        for c in &layout.report().opening_conflicts {
+        let report = layout.report();
+        for c in &report.opening_conflicts {
             out.push(draft(
                 s.id,
                 format!("opening.{}.{}", c.opening, c.device),
@@ -484,7 +486,9 @@ pub(in crate::app) fn layout_drafts(project: &Project, rules: &RuleSet) -> Vec<F
         }
         let violations = crate::app::cabinet::rules::judge(project, s.id, rules).violations;
         for (i, v) in violations.iter().enumerate() {
-            if !said_from_the_other_side(&violations, i) {
+            if !said_from_the_other_side(&violations, i)
+                && !said_by_the_checks(v, &report.too_close)
+            {
                 out.push(rule_draft(s.id, v, rules, &tag));
             }
         }
@@ -515,6 +519,20 @@ fn said_from_the_other_side(all: &[Violation], i: usize) -> bool {
             } if d == neighbour && n == device && (more > need || (more == need && j < i))
         )
     })
+}
+
+/// A gap that already breaks the two parts' own clearance is reported by the
+/// design checks ("Devices too close"): the Place rule about it stays quiet.
+fn said_by_the_checks(v: &Violation, too_close: &[(u64, u64, f64)]) -> bool {
+    let RuleProblem::Clearance {
+        device, neighbour, ..
+    } = v.problem
+    else {
+        return false;
+    };
+    too_close
+        .iter()
+        .any(|&(a, b, _)| (a, b) == (device, neighbour) || (b, a) == (device, neighbour))
 }
 
 fn rule_draft(
@@ -610,6 +628,14 @@ mod one_gap_tests {
             },
             rule: None,
         }
+    }
+
+    #[test]
+    fn the_rule_is_quiet_about_a_gap_the_checks_report() {
+        let v = gap(1, Side::Right, 2, 10.0);
+        assert!(said_by_the_checks(&v, &[(2, 1, 3.0)]));
+        assert!(!said_by_the_checks(&v, &[(1, 3, 3.0)]));
+        assert!(!said_by_the_checks(&v, &[]));
     }
 
     #[test]

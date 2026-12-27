@@ -10,6 +10,6 @@ Find it in the app: Start centre, "Templates and examples", "Pump station" (comm
 
 Built by `novo_examples::gallery::template::plants`; the scorecard builds it with two pumps and a fixed issue
 date. It is a template, not a finished design: ratings are left for the project, so devices carry no catalogue
-parts until Assign parts proposes them, the circuits' supply points stay open for the person to connect, and
-wire numbers are given when the numbering scheme is chosen. The scorecard keeps the parts and wiring gates
-below "done" on purpose.
+parts until Assign parts proposes them. The mains supply, the 24 V control supply and the connections between
+the circuits are drawn, so a new project runs in the live view as it is; wire numbers are given when the numbering
+scheme is chosen. The scorecard keeps the parts gates below "done" on purpose.

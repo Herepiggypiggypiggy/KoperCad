@@ -390,6 +390,7 @@ pub fn import_inbox(
         });
         if bad_size {
             p.dimensions = None;
+            p.dimensions_source = Default::default();
             run.report.warnings.push(format!(
                 "{} {}: a dimension is zero, negative or absurdly large, so the size was left out",
                 p.manufacturer, p.order_number

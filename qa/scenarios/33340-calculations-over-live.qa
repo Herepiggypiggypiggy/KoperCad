@@ -1,0 +1,22 @@
+@title The Calculations window covers the live drawing: no lamp or coil mark over it (build 8 walk)
+@area Check
+open_starter_example
+wait 20
+key shift+l
+wait 30
+click_text "Go to page 2 Control circuit"
+wait 20
+hold_device -S1
+wait 30
+key PageUp
+wait 30
+wait 30
+shot motor-running
+key ctrl+k
+wait 4
+text "Calculations"
+wait 6
+key Enter
+wait 30
+shot calculations-over-live
+check_layout

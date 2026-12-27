@@ -23,7 +23,14 @@ pub(crate) fn pick_enclosure(
             let all = project.structures().filter(|s| s.enclosure);
             let found = all
                 .into_iter()
-                .find(|s| s.tag.to_string().to_lowercase() == wanted);
+                .find(|s| s.tag.to_string().to_lowercase() == wanted)
+                // `+CAB1` also names `=A1+CAB1`.
+                .or_else(|| {
+                    novo_core::DeviceTag::parse(tag.trim())
+                        .ok()
+                        .filter(|t| t.function.is_empty())
+                        .and_then(|t| novo_layout::model::panel_enclosure(project, &t))
+                });
             found.ok_or_else(|| usage(format!("there is no enclosure `{tag}`")))?
         }
         None => match with_plate.as_slice() {

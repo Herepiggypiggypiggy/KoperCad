@@ -2,6 +2,7 @@
 
 use eframe::egui;
 
+use super::ViewState;
 use super::layout::Zone;
 use crate::app::gate1_tests::Drive;
 use crate::app::workspace::Workspace;
@@ -171,4 +172,55 @@ fn the_first_click_on_an_unfocused_pane_s_menu_opens_it() {
         egui::Popup::is_any_open(&d.ctx),
         "the menu opened on that click"
     );
+}
+
+#[test]
+fn a_device_picked_in_one_drawing_is_picked_in_the_other() {
+    let (_dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    frames(&mut d);
+    d.app.open_in_split(Workspace::Schematic, None, Zone::Right);
+    frames(&mut d);
+    let project = d.app.backend.document().unwrap().project();
+    let page = d.app.current_page.unwrap();
+    let symbol = project
+        .symbols()
+        .find(|s| s.page == page && s.device().is_some())
+        .unwrap();
+    let item = novo_canvas::model::item_id(novo_core::AnyId::Symbol(symbol.id));
+    d.app
+        .canvas
+        .schematic()
+        .unwrap()
+        .canvas
+        .selection
+        .apply([item], novo_canvas::SelectOp::Replace);
+    frames(&mut d);
+    let other = d
+        .app
+        .split
+        .panes
+        .iter_mut()
+        .find_map(|p| match &mut p.own {
+            Some(ViewState::Schematic { canvas, .. }) => canvas.schematic(),
+            _ => None,
+        })
+        .unwrap();
+    assert!(other.canvas.selection.ids().contains(&item));
+}
+
+#[test]
+fn the_pointer_on_a_drawing_is_marked_in_the_other() {
+    let (_dir, mut d) = drive();
+    d.app.open_in_split(Workspace::Schematic, None, Zone::Right);
+    frames(&mut d);
+    let (id, rect) = d.app.split.rects[0];
+    let at = rect.center();
+    for _ in 0..3 {
+        d.frame_with(vec![egui::Event::PointerMoved(at)]);
+    }
+    let hover = d.app.split.linked.shown.expect("a hover");
+    assert_eq!(hover.pane, id);
+    assert!(hover.sheet.is_some());
 }

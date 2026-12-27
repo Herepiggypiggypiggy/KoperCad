@@ -488,7 +488,7 @@ fn generated_pages_start_and_finish_as_the_lesson_says() {
     // The pages the lesson walks through, in this order, with these sheets.
     assert_eq!(
         names(&sheets(&start)),
-        ["0a", "0b", "10", "20", "30", "40", "50a", "50b"]
+        ["0a", "0b", "10", "20", "30", "40", "50"]
     );
     for title in ["Table of contents", "Control circuit", "Device list"] {
         page_by_title(&start, title);
@@ -510,7 +510,7 @@ fn generated_pages_start_and_finish_as_the_lesson_says() {
     // 10 becomes 10a and 10b (step sheet-names).
     assert_eq!(
         names(&sheets(&finished)),
-        ["0a", "0b", "10a", "10b", "20", "30", "40", "50a", "50b"]
+        ["0a", "0b", "10a", "10b", "20", "30", "40", "50"]
     );
 }
 
@@ -532,7 +532,7 @@ fn wire_list_and_bom_start_and_finish_as_the_lesson_says() {
     // times, the lamp alone under "Devices without parts".
     assert_eq!(
         names(&sheets(&start)),
-        ["0a", "0b", "10a", "10b", "20", "30", "40", "50a", "50b"]
+        ["0a", "0b", "10a", "10b", "20", "30", "40", "50"]
     );
     let bom = report_rows(&start, "bom");
     assert_eq!(bom[1][1..4], ["3", "Phoenix Contact", "3044076"]);
@@ -545,7 +545,7 @@ fn wire_list_and_bom_start_and_finish_as_the_lesson_says() {
     // Step bom-follows: one sheet named 10 again, the lamp the tenth row.
     assert_eq!(
         names(&sheets(&finished)),
-        ["0a", "0b", "10", "20", "30", "40", "50a", "50b"]
+        ["0a", "0b", "10", "20", "30", "40", "50"]
     );
     let bom = report_rows(&finished, "bom");
     assert_eq!(bom.len(), 11);

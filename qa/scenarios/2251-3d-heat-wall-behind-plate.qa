@@ -20,10 +20,15 @@ text Simulate heat of the cabinet
 wait 4
 key Enter
 wait 60
-wait_s 90
 click_text 3D #1
 wait 40
-wait_s 30
+# Thorough is the default quality and takes about half an hour on this cabinet: stop the run and make a Quick one, which finishes in a minute (release build).
+click_text Cancel
+wait_s 20
+click_text Quick
+wait 10
+click_text Simulate #2
+wait_s 100
 click_text Faces
 wait 4
 expect "Wall behind plate"
@@ -40,6 +45,13 @@ click_text Faces
 wait 4
 click_text "Look at rear"
 wait 20
+# With its own wall scale (the default) both sides are stretched over the full colour range and look alike; the legend carries the difference. Switch it off so the two sides share the temperature scale and the colours show it.
+click_text Faces
+wait 4
+click_text "Own wall scale"
+wait 12
+key Escape
+wait 4
 shot rear-wall-inside
 click_text Faces
 wait 4

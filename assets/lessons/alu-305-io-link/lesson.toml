@@ -136,10 +136,10 @@ id = "loop"
 title = "What the cable costs in volts"
 title_nl = "Wat de kabel in volt kost"
 text = """
-A valve block that takes 1 A sits 20 m from the master on 0.34 mm2 copper. The supply runs out and back, so the loop is 2 x 20 m, and copper gives about 0.105 ohm per metre of cable, both ways. How many volts does the cable take from the supply?
+A valve block that takes 1 A sits 20 m from the master on 0.34 mm2 copper. The supply runs out and back, and the two conductors together give about 0.105 ohm per metre of cable. How many volts does the cable take from the supply?
 """
 text_nl = """
-Een ventielblok dat 1 A opneemt staat 20 m van de master op 0,34 mm2 koper. De voeding loopt heen en terug, dus de lus is 2 x 20 m, en koper geeft ongeveer 0,105 ohm per meter kabel, heen en terug. Hoeveel volt neemt de kabel van de voeding af?
+Een ventielblok dat 1 A opneemt staat 20 m van de master op 0,34 mm2 koper. De voeding loopt heen en terug, en de twee aders samen geven ongeveer 0,105 ohm per meter kabel. Hoeveel volt neemt de kabel van de voeding af?
 """
 how = [
   "Pick the answer you think is right. The card says why afterwards.",
@@ -154,8 +154,8 @@ solve = [ { choose = 2 } ]
 options = ["About 0.2 V, nothing to worry about", "About 1 V, because only one way is counted", "About 2.1 V, the loop is about 2.1 ohm"]
 options_nl = ["Ongeveer 0,2 V, geen zorg", "Ongeveer 1 V, want maar één kant is geteld", "Ongeveer 2,1 V, de lus is ongeveer 2,1 ohm"]
 answer = 2
-why = "The loop is 2 x 20 m x 0.105 ohm per metre, about 2.1 ohm, and at 1 A that is about 2.1 V gone from a 24 V supply. Compare what is left with the minimum supply voltage in the device data sheet; the specification also limits the loop resistance, but its figures are not quoted here because KoperCAD holds no copy. A thicker cable or a shorter run cuts the drop. This is an estimate at 20 degrees C."
-why_nl = "De lus is 2 x 20 m x 0,105 ohm per meter, ongeveer 2,1 ohm, en bij 1 A gaat dat ongeveer 2,1 V van een voeding van 24 V af. Vergelijk wat overblijft met de minimale voedingsspanning in het gegevensblad van het apparaat; de specificatie begrenst ook de lusweerstand, maar die cijfers staan hier niet omdat KoperCAD geen exemplaar heeft. Een dikkere kabel of een kortere weg verkleint het verlies. Dit is een schatting bij 20 graden C."
+why = "The loop is 20 m of cable x 0.105 ohm per metre of cable (both conductors), about 2.1 ohm, and at 1 A that is about 2.1 V gone from a 24 V supply. Compare what is left with the minimum supply voltage in the device data sheet; the specification also limits the loop resistance, but its figures are not quoted here because KoperCAD holds no copy. A thicker cable or a shorter run cuts the drop. This is an estimate at 20 degrees C."
+why_nl = "De lus is 20 m kabel x 0,105 ohm per meter (beide aders), ongeveer 2,1 ohm, en bij 1 A gaat dat ongeveer 2,1 V van een voeding van 24 V af. Vergelijk wat overblijft met de minimale voedingsspanning in het gegevensblad van het apparaat; de specificatie begrenst ook de lusweerstand, maar die cijfers staan hier niet omdat KoperCAD geen exemplaar heeft. Een dikkere kabel of een kortere weg verkleint het verlies. Dit is een schatting bij 20 graden C."
 
 [[step]]
 id = "class"

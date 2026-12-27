@@ -12,6 +12,8 @@ click_text "Next"
 wait 5
 click_device -Q1
 wait 8
+try click_text "Next"
+wait 12
 shot 02-pick-q1
 scroll 1740 850 1000 line
 wait 4
@@ -30,6 +32,8 @@ text "10"
 key Enter
 wait 12
 shot 03-rated-typed
+try click_text "Next"
+wait 12
 click 433 380
 wait 120
 shot 04-wire-picked
@@ -79,6 +83,8 @@ wait 120
 shot 09-long-typed
 click_text "Next"
 wait 4
+try click_text "Next"
+wait 12
 note step 10 section 4
 scroll 1740 850 300 line
 wait 6

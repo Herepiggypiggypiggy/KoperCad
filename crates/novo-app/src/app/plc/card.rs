@@ -8,9 +8,9 @@
 use std::collections::BTreeMap;
 
 use eframe::egui;
-use novo_core::{DeviceTag, Project, Value};
+use novo_core::{DeviceId, DeviceTag, Project, Value};
 use novo_editor::naming::next_device_tag;
-use novo_parts::{Catalog, CatalogPart, find_project_part};
+use novo_parts::{Catalog, CatalogPart, DataSource, find_project_part};
 use novo_plc::card::start_key;
 use novo_plc::commands::{NewCardLayout, add_card};
 use novo_plc::{AddressStyle, CardLayout, ChannelType, PlcIndex, Space, cards, next_start};
@@ -417,10 +417,20 @@ the next free one, shown in the box.",
 fn module_note(part: &CatalogPart) -> String {
     let mut note = Vec::new();
     if let Some(d) = part.dimensions {
-        note.push(format!("{} mm wide", d.width_mm));
+        let mark = match part.dimensions_source {
+            DataSource::Estimated => " (estimated)",
+            DataSource::Unknown => " (not confirmed)",
+            DataSource::MakerDatasheet | DataSource::Typed => "",
+        };
+        note.push(format!("{} mm wide{mark}", d.width_mm));
     }
     if let Some(Value::Float(w)) = part.data.get("power_loss_w") {
-        note.push(format!("{w} W heat"));
+        let mark = match part.source_of("power_loss_w") {
+            DataSource::Estimated => " (estimated)",
+            _ if part.not_confirmed => " (not confirmed)",
+            _ => "",
+        };
+        note.push(format!("{w} W heat{mark}"));
     }
     for a in &part.accessories {
         note.push(format!("needs {}", a.part.order_number));
@@ -440,7 +450,10 @@ fn layout_string(layout: &CardLayout) -> String {
 /// One row of the overview: a card with its ranges.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct CardRow {
+    pub device: DeviceId,
     pub tag: String,
+    /// Marked as a safety card.
+    pub safe: bool,
     pub station: String,
     pub slot: Option<u16>,
     pub layout: String,
@@ -478,6 +491,8 @@ pub(crate) fn overview(
                 }
             }
             CardRow {
+                device: card.device,
+                safe: card.safe,
                 tag: project
                     .device(card.device)
                     .map(|d| d.tag.to_string())
@@ -528,6 +543,7 @@ impl NovoApp {
         let (rows, issues) = overview(doc.project(), library);
         let mut open = true;
         let (mut add, mut renumber) = (false, false);
+        let mut mark = None;
         // Below the menu bar: egui's own default place covers the menu names.
         crate::app::panel::dialog(ctx, "PLC overview", [460.0, 0.0])
             .id(crate::app::panel::keep_id(
@@ -575,7 +591,7 @@ here or renumber the addresses.",
                                         &r.layout
                                     },
                                     r.slot.map(|s| format!("  slot {s}")).unwrap_or_default()
-                                );
+                                ) + if r.safe { "  safety" } else { "" };
                                 egui::CollapsingHeader::new(title)
                                     .id_salt(("plc_overview_card", &r.tag))
                                     .show(ui, |ui| {
@@ -592,6 +608,17 @@ here or renumber the addresses.",
                                                 "Not a card layout",
                                                 std::slice::from_ref(p),
                                             );
+                                        }
+                                        let mut safe = r.safe;
+                                        if ui
+                                            .checkbox(&mut safe, format!("Safety card {}", r.tag))
+                                            .on_hover_text(
+                                                "Its channels are marked as safety channels \
+in the I/O list.",
+                                            )
+                                            .changed()
+                                        {
+                                            mark = Some((r.device, safe));
                                         }
                                         for (text, drawn) in &r.channels {
                                             ui.label(format!(
@@ -624,6 +651,9 @@ here or renumber the addresses.",
             });
         if !open {
             self.wb.plc.overview = false;
+        }
+        if let Some((device, on)) = mark {
+            self.set_safety_card(device, on);
         }
         if add {
             self.open_plc_card_dialog();
@@ -704,5 +734,35 @@ mod tests {
             ..PlcCardForm::default()
         };
         assert!(f.check(&project).unwrap_err().contains("even"));
+    }
+}
+
+#[cfg(test)]
+mod module_note_tests {
+    use super::*;
+    use novo_parts::Dimensions;
+
+    #[test]
+    fn a_size_or_heat_that_is_not_confirmed_says_so() {
+        let mut part = CatalogPart {
+            dimensions: Some(Dimensions {
+                width_mm: 12.0,
+                height_mm: 100.0,
+                depth_mm: 70.0,
+            }),
+            ..CatalogPart::default()
+        };
+        part.data.insert("power_loss_w".into(), Value::Float(1.5));
+        assert_eq!(module_note(&part), "12 mm wide (not confirmed), 1.5 W heat");
+        part.dimensions_source = DataSource::Estimated;
+        part.sources
+            .insert("power_loss_w".into(), DataSource::Estimated);
+        assert_eq!(
+            module_note(&part),
+            "12 mm wide (estimated), 1.5 W heat (estimated)"
+        );
+        part.dimensions_source = DataSource::MakerDatasheet;
+        part.sources.clear();
+        assert_eq!(module_note(&part), "12 mm wide, 1.5 W heat");
     }
 }

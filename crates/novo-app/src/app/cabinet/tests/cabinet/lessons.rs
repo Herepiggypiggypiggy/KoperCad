@@ -304,3 +304,13 @@ fn only_a_drop_inside_the_free_space_raises_the_spacing_signal() {
     d.frame();
     assert!(seen(&d), "a drop inside the free space raises it");
 }
+
+#[test]
+fn the_plate_lesson_does_not_offer_all_panels_beside_place_all() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    lesson_at(&mut d, dir.path(), "cabinet-layout", "place-all");
+    // +CAB is the only cabinet; the motor in +FLD is a field location.
+    assert!(!crate::app::cabinet::offers_all_panels(project(&d), false));
+    assert!(crate::app::cabinet::offers_all_panels(project(&d), true));
+}

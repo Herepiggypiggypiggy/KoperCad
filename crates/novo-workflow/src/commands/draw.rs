@@ -180,6 +180,28 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
         &["note", "annotation", "comment"],
         Needs::Page,
     ),
+    // A frame, line, arrow or ellipse: two clicks on the page.
+    with_arguments(
+        verb(
+            cmd(
+                "draw.shape",
+                "Draw frame or line",
+                "Draw",
+                &[
+                    "rectangle",
+                    "box",
+                    "border",
+                    "arrow",
+                    "ellipse",
+                    "circle",
+                    "outline",
+                ],
+                Needs::Page,
+            ),
+            &["shape", "frame"],
+        ),
+        &["frame", "line", "arrow", "ellipse"],
+    ),
     // Cables that exist: the Cables drawer (Ctrl+4) shows the one they act on.
     verb(
         cmd(
@@ -330,5 +352,36 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
             Needs::Selection,
         ),
         &["tidy"],
+    ),
+    verb(
+        cmd(
+            "draw.tidy_page",
+            "Tidy page...",
+            "Draw",
+            &[
+                "straighten",
+                "line up",
+                "align",
+                "even spacing",
+                "clean up drawing",
+            ],
+            Needs::Page,
+        ),
+        &["tidy page"],
+    ),
+    verb(
+        cmd(
+            "edit.move_to_page",
+            "Move to page...",
+            "Draw",
+            &[
+                "move circuit",
+                "to another page",
+                "split page",
+                "interruption",
+            ],
+            Needs::Selection,
+        ),
+        &["move to page"],
     ),
 ];

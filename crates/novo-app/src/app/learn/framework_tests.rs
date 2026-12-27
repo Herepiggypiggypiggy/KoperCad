@@ -93,6 +93,37 @@ fn an_old_refusal_leaves_when_the_next_lesson_starts() {
     assert!(!shown, "the old refusal is still on screen");
 }
 
+/// B7-18: the refusal was about the project it was made in.
+#[test]
+fn an_old_refusal_does_not_follow_into_another_project() {
+    let (dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    let shown = |d: &Drive| {
+        d.app
+            .messages()
+            .iter()
+            .any(|m| !m.dismissed && m.text.contains("Could not rename"))
+    };
+    let other = dir.path().join("other.kopercad");
+    d.app.new_project();
+    assert!(d.app.save_to(&other));
+    d.app.new_project();
+    d.frame();
+    for open_another in [true, false] {
+        d.app
+            .message(crate::app::Level::Error, "Could not rename: already used");
+        assert!(shown(&d));
+        if open_another {
+            d.app.open_path(&other);
+        } else {
+            d.app.new_project();
+        }
+        d.app.answer_save_changes(&ctx, Some(false));
+        d.frame();
+        assert!(!shown(&d), "open_another: {open_another}");
+    }
+}
+
 #[test]
 fn a_lesson_opens_its_own_project_marked_saved() {
     let (_dir, mut d) = drive();
@@ -1294,6 +1325,11 @@ fn the_inspector_keeps_above_the_lesson_card_at_1366() {
     }
     let k = d.place("km3", 80.0, 96.0);
     d.editor_leave();
+    // In a lesson the Inspector waits after a placement: selecting it again is what opens it.
+    if let Some(view) = d.app.canvas.schematic() {
+        view.canvas.selection.clear();
+    }
+    d.frame_sized(size, Vec::new());
     d.select(k);
     for _ in 0..6 {
         d.frame_sized(size, Vec::new());
@@ -1419,13 +1455,16 @@ fn a_challenge_gives_its_hints_one_at_a_time_and_is_solved_by_the_fix() {
         .unwrap()
         .solve
         .clone();
-    d.replay_op(&solve[1]).unwrap();
+    // The last op presses start; the ones before it rewire the holding contact.
+    let press = solve.last().unwrap().clone();
+    d.replay_op(&press).unwrap();
     for _ in 0..3 {
         d.frame();
     }
     assert_eq!(step(&d), "hold", "start alone drops out again");
-    d.replay_op(&solve[0]).unwrap();
-    d.replay_op(&solve[1]).unwrap();
+    for op in &solve {
+        d.replay_op(op).unwrap();
+    }
     for _ in 0..3 {
         d.frame();
     }
@@ -1576,6 +1615,69 @@ fn doing_a_challenge_for_the_learner_ends_with_shown_not_solved() {
 }
 
 #[test]
+fn a_lesson_already_done_is_not_offered_as_next() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.learn.reload();
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    d.app.learn.advance_after = std::time::Duration::ZERO;
+    let finish = |d: &mut Drive, id: &str| {
+        d.app.start_lesson(id);
+        d.frame();
+        let ctx = d.ctx.clone();
+        for _ in 0..40 {
+            d.app.learn_skip(&ctx);
+            for _ in 0..3 {
+                d.frame();
+            }
+            if d.app.card().is_some_and(|c| c.finished) {
+                return;
+            }
+        }
+        panic!("{id} did not end");
+    };
+    finish(&mut d, "motor-wont-hold");
+    let next = d.app.card().unwrap().next_lessons[0].0.clone();
+    finish(&mut d, &next);
+    finish(&mut d, "motor-wont-hold");
+    let offered = d.app.card().unwrap().next_lessons;
+    assert!(offered.iter().all(|(id, _)| *id != next), "{offered:?}");
+}
+
+#[test]
+fn the_done_card_offers_no_draft_lesson() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.learn.reload();
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    d.app.learn.advance_after = std::time::Duration::ZERO;
+    d.app.start_lesson("alu-305-io-list-spares");
+    d.frame();
+    let ctx = d.ctx.clone();
+    for _ in 0..40 {
+        if d.app.card().is_some_and(|c| c.finished) {
+            break;
+        }
+        d.app.learn_skip(&ctx);
+        for _ in 0..3 {
+            d.frame();
+        }
+    }
+    let card = d.app.card().unwrap();
+    assert!(card.finished, "the lesson ran to its end");
+    for (id, _) in &card.next_lessons {
+        assert!(
+            d.app
+                .learn
+                .catalog
+                .visible(false)
+                .any(|e| &e.lesson.id == id),
+            "{id} is a draft, the picker does not list it"
+        );
+    }
+}
+
+#[test]
 fn a_challenge_that_was_shown_or_skipped_never_ends_on_solved() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
@@ -1594,7 +1696,7 @@ fn a_challenge_that_was_shown_or_skipped_never_ends_on_solved() {
 }
 
 #[test]
-fn the_bypassed_stop_button_only_stops_the_motor_once_the_jumper_is_gone() {
+fn the_bypassed_stop_button_only_stops_the_motor_once_the_contact_is_rewired() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
     d.app.learn.reload();
@@ -1625,16 +1727,17 @@ fn the_bypassed_stop_button_only_stops_the_motor_once_the_jumper_is_gone() {
     }
     assert_eq!(step(&d), "stop", "start holds the contactor in");
     let ops = solve(&d);
-    // Stop with the jumper still there: the coil stays on, the step stays open.
-    d.replay_op(&ops[2]).unwrap();
+    // Stop with the contact still above it: the coil stays on, the step stays open.
+    let press = ops.last().unwrap();
+    d.replay_op(press).unwrap();
     for _ in 0..3 {
         d.frame();
     }
     assert_eq!(step(&d), "stop", "a bypassed stop button stops nothing");
-    // Remove the jumper (select it, Delete) and press stop again.
-    d.replay_op(&ops[0]).unwrap();
-    d.replay_op(&ops[1]).unwrap();
-    d.replay_op(&ops[2]).unwrap();
+    // Delete the wrong wire, draw the right one and press stop again.
+    for op in &ops {
+        d.replay_op(op).unwrap();
+    }
     for _ in 0..4 {
         d.frame();
     }
@@ -2106,4 +2209,83 @@ fn anchor_signal_and_label_lists_are_sorted() {
             );
         }
     }
+}
+
+/// "Do it for me" leaves the app as the learner would: the steps that put a
+/// part on the pointer still have it there, and the next click places it.
+#[test]
+fn do_it_for_me_leaves_the_part_on_the_pointer() {
+    for (lesson, step) in [
+        ("first-parts", "name-breaker"),
+        ("first-supply", "feed-by-name"),
+        ("interruption-points", "pick-second"),
+        ("placing-parts", "type-mcb"),
+        ("potentials", "feed-from-wheel"),
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.learn.reload();
+        d.app.learn.use_progress_file(dir.path().join("learn.json"));
+        d.app.start_lesson(lesson);
+        d.frame();
+        d.frame();
+        let ctx = d.ctx.clone();
+        let open = |d: &Drive| {
+            d.app
+                .learn
+                .run
+                .as_ref()
+                .and_then(|r| r.step())
+                .map(|s| s.id.clone())
+                .unwrap_or_default()
+        };
+        for _ in 0..12 {
+            if open(&d) == step {
+                break;
+            }
+            d.app.learn_skip(&ctx);
+            d.frame();
+        }
+        assert_eq!(open(&d), step, "{lesson}");
+        d.app.learn_skip(&ctx);
+        d.frame();
+        d.frame();
+        let armed = d
+            .app
+            .canvas
+            .schematic()
+            .is_some_and(|view| matches!(view.editor.tool(), novo_editor::Tool::Place(_)));
+        assert!(armed, "{lesson}: nothing on the pointer after step {step}");
+        let before = d.doc().project().symbols().count();
+        d.click(novo_core::Point::new(300.0, 200.0));
+        d.frame();
+        assert_eq!(
+            d.doc().project().symbols().count(),
+            before + 1,
+            "{lesson}: the next click places the part"
+        );
+    }
+}
+
+#[test]
+fn every_key_in_a_lesson_names_a_command() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/lessons");
+    let keymap = novo_workflow::keymap::Keymap::workflow();
+    let mut unknown = Vec::new();
+    for entry in std::fs::read_dir(dir).unwrap().flatten() {
+        let Ok(text) = std::fs::read_to_string(entry.path().join("lesson.toml")) else {
+            continue;
+        };
+        // Comment lines may write the markup without an id.
+        let lines: Vec<&str> = text.lines().filter(|l| !l.starts_with('#')).collect();
+        for part in lines.join("\n").split("{key:").skip(1) {
+            let id = part.split('}').next().unwrap_or_default();
+            if keymap.shortcut_text(id).is_none()
+                && !novo_workflow::commands::COMMANDS.iter().any(|c| c.id == id)
+            {
+                unknown.push(format!("{}: {id}", entry.file_name().to_string_lossy()));
+            }
+        }
+    }
+    assert!(unknown.is_empty(), "unknown {{key:}} ids: {unknown:#?}");
 }

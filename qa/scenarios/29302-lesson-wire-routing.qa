@@ -15,6 +15,8 @@ wait 6
 wait 12
 shot 01-open-cabinet-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 routes-on
 expect "Route all the wires"
 shot 02-routes-on-card
@@ -23,6 +25,8 @@ wait 10
 wait 12
 shot 02-routes-on-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 summary-line
 expect "Read the summary"
 shot 03-summary-line-card
@@ -51,6 +55,7 @@ note step 6 move-device
 expect "Move a device, the wires follow"
 shot 06-move-device-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 06-move-device-after
@@ -58,11 +63,12 @@ check_layout
 note step 7 wire-rules
 expect "Change a wire rule"
 shot 07-wire-rules-card
-wait 12
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
+try click_text "Skip step"
+wait 25
 shot 07-wire-rules-after
 check_layout
-try click_text "Next"
-wait 12
 note step 8 free-air
 expect "When a wire has no road"
 shot 08-free-air-card

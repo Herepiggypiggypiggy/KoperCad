@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 plan
 expect "Open the validation plan"
 shot 03-plan-card
@@ -35,6 +37,8 @@ wait 10
 wait 12
 shot 03-plan-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 trigger
 expect "Open the trigger test"
 shot 04-trigger-card
@@ -43,6 +47,8 @@ wait 10
 wait 12
 shot 04-trigger-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 pass
 expect "Record it as passed"
 shot 05-pass-card
@@ -51,6 +57,8 @@ wait 10
 wait 12
 shot 05-pass-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 by
 expect "Put your name on it"
 shot 06-by-card
@@ -63,6 +71,8 @@ wait 6
 wait 12
 shot 06-by-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 response
 expect "Open the response time test"
 shot 07-response-card
@@ -71,6 +81,8 @@ wait 10
 wait 12
 shot 07-response-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 fail
 expect "Record it as failed"
 shot 08-fail-card
@@ -79,6 +91,8 @@ wait 10
 wait 12
 shot 08-fail-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 measured
 expect "Write down what you measured"
 shot 09-measured-card
@@ -91,6 +105,8 @@ wait 6
 wait 12
 shot 09-measured-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 stale
 expect "Why results go outdated"
 shot 10-stale-card

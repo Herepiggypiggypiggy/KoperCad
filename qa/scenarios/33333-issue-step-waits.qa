@@ -1,0 +1,24 @@
+@title Revisions lesson: the issue step waits for Issue A, not for the window to open (B7-10)
+@area Learn
+key ctrl+k
+wait 4
+text "Issue a revision and see what changed"
+wait 6
+key Enter
+wait 40
+expect "Issue revision A"
+key ctrl+k
+wait 4
+text "issue"
+wait 6
+key Enter
+wait 60
+shot window-open
+expect "Issue revision A"
+expect_not "Change the motor"
+text "First issue"
+wait 6
+click_text "Issue A" Button
+wait 60
+shot issued
+expect "Change the motor"

@@ -68,19 +68,19 @@ text_nl = """
 Onder de venstertitel beschrijft een regel de motor: 4 polen, 400 V, 50 Hz, nominaal 14,8 N·m bij 1419 rpm, nominale stroom 4,6 A. Dit zijn typische waarden voor een motor van 2,2 kW, geen typeplaatje, en het venster zegt dat het een schatting is.
 """
 how = [
-  "Read the line above the chart: poles, volts, hertz, rated torque, rated current.",
+  "Read the line above the table: poles, volts, hertz, rated torque, rated current.",
   "Press Next when you have read it.",
 ]
 how_nl = [
-  "Lees de regel boven de grafiek: polen, volt, hertz, nominaal koppel, nominale stroom.",
+  "Lees de regel boven de tabel: polen, volt, hertz, nominaal koppel, nominale stroom.",
   "Druk op Next als je hem gelezen hebt.",
 ]
 manual = "A looking step: the learner reads a table or a line of a window whose cells have no lesson anchor and no check yet."
 hints = [
-  "The line sits just under the Motor box, above the chart.",
+  "The line sits just under the Motor box, above the table.",
 ]
 hints_nl = [
-  "De regel staat net onder het vak Motor, boven de grafiek.",
+  "De regel staat net onder het vak Motor, boven de tabel.",
 ]
 
 [[step]]
@@ -122,19 +122,19 @@ text_nl = """
 Zoek de rij van 50 Hz: 400 V, nominaal koppel bij 1419 rpm en 4,6 A, gebied constant flux, Breakdown 63 N·m. Nu de rij van 60 Hz: nog steeds 400 V, Breakdown 50 N·m, flux 0,80, gebied field weakening. De rij van 87 Hz toont een waarschuwingsdriehoek waar het nominale punt zou staan.
 """
 how = [
-  "Scroll the window down to the table under the chart.",
+  "Scroll the window down to the table under Result.",
   "Compare the columns Volts, Breakdown N·m, Flux and Region in the rows 50 Hz and 60 Hz.",
 ]
 how_nl = [
-  "Scroll het venster omlaag naar de tabel onder de grafiek.",
+  "Scroll het venster omlaag naar de tabel onder Result.",
   "Vergelijk de kolommen Volts, Breakdown N·m, Flux en Region in de rijen 50 Hz en 60 Hz.",
 ]
 manual = "A looking step: the learner reads a table or a line of a window whose cells have no lesson anchor and no check yet."
 hints = [
-  "The table is below the chart. Press Run if the window says Out of date. If the right edge of the table is cut off, press the expand button at the top right of the window.",
+  "The table is under Result, above the chart. Press Run if the window says Out of date. If the right edge of the table is cut off, press the expand button at the top right of the window.",
 ]
 hints_nl = [
-  "De tabel staat onder de grafiek. Druk op Run als het venster Out of date zegt. Is de rechterkant van de tabel afgesneden, druk dan op de uitbreidknop rechtsboven in het venster.",
+  "De tabel staat onder Result, boven de grafiek. Druk op Run als het venster Out of date zegt. Is de rechterkant van de tabel afgesneden, druk dan op de uitbreidknop rechtsboven in het venster.",
 ]
 
 [[step]]

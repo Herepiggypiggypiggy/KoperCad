@@ -308,6 +308,17 @@ fn a_previewed_fix_reaches_both_views_and_the_banner_cancels_or_applies_it() {
         .unwrap();
     d.app.emc_whatif_sync(&ctx);
     assert!(d.app.view3d.emc.whatif.is_none() && d.app.emc.previewed().is_none());
+    // A cancelled preview can be brought back.
+    d.app.emc_preview(&fix);
+    d.app.emc_whatif_sync(&ctx);
+    d.app.cabinet.emc.whatif_action = Some(WhatIfAction::Cancel);
+    d.app.emc_whatif_sync(&ctx);
+    assert!(d.app.view3d.emc.whatif.is_none() && d.app.cabinet.emc.cancelled.is_some());
+    d.app.cabinet.emc.whatif_action = Some(WhatIfAction::Restore);
+    d.app.emc_whatif_sync(&ctx);
+    assert!(d.app.view3d.emc.whatif.is_some() && d.app.cabinet.emc.cancelled.is_none());
+    d.app.cabinet.emc.whatif_action = Some(WhatIfAction::Cancel);
+    d.app.emc_whatif_sync(&ctx);
     // Apply from the banner is one undo step.
     d.app.emc_preview(&fix);
     d.app.emc_whatif_sync(&ctx);

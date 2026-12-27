@@ -160,6 +160,8 @@ impl Editor {
                 rotation: p.rotation,
                 mirrored: p.mirrored,
             };
+            // A terminal dragged across the wires of a cable is feed-through on each.
+            let symbol = edit::through_form(tx.project(), &self.catalog, page, symbol, placement);
             let placement = edit::feed_onto_pin(tx.project(), page, symbol, placement);
             let id = edit::place(tx, page, symbol, placement, &options)?;
             // The contacts of one drag belong to the device the first

@@ -10,12 +10,14 @@
 //!   number, and a page name already taken in that structure the next free
 //!   name.
 //! - Potentials, potential systems and parts are shared with the target,
-//!   matched by name and by manufacturer and order number.
+//!   matched by name and by manufacturer and order number. A shared part gets
+//!   the properties (sizes, losses) the source knows and the target lacks.
 //! - Terminal strips are never merged with strips of the target.
 //! - Wire numbers are left empty, to be numbered for the whole project.
 //! - The cogs the source carries (project properties `cog:<file>` and
 //!   `cog:<file>:st`) come along. A file name the target already uses for a
 //!   different cog is renamed, and the appended devices' `sim.cog` with it.
+//! - The supply's data (`supply.*` project properties) comes along where the target has none.
 //! - Not carried over: other project information, blocks (their objects arrive as
 //!   plain objects), terminal block definitions, revisions and dismissals.
 
@@ -128,6 +130,24 @@ fn carry_cogs(tx: &mut Tx<'_>, source: &Project) -> Result<BTreeMap<String, Stri
     Ok(renamed)
 }
 
+/// Copies the incoming supply's data (`supply.*` project properties: voltage, short-circuit
+/// current) where the target states none. Without a supply voltage nothing in the project
+/// powers up in the live view.
+fn carry_supply(tx: &mut Tx<'_>, source: &Project) -> Result<()> {
+    let have = &tx.project().info().properties;
+    let missing: Vec<(String, Value)> = source
+        .info()
+        .properties
+        .iter()
+        .filter(|(key, _)| key.starts_with("supply.") && !have.contains_key(*key))
+        .map(|(key, value)| (key.clone(), value.clone()))
+        .collect();
+    if missing.is_empty() {
+        return Ok(());
+    }
+    tx.set_info(|info| info.properties.extend(missing))
+}
+
 /// Appends `source` to the project of `tx`, under `structure`. Part of the
 /// caller's transaction, so one undo step.
 pub fn append_project(
@@ -140,10 +160,23 @@ pub fn append_project(
     for p in source.parts() {
         let same = |a: &str, b: &str| a.trim().eq_ignore_ascii_case(b.trim());
         let found = tx.project().parts().find(|q| {
-            same(&q.manufacturer, &p.manufacturer) && same(&q.order_number, &p.order_number)
+            same(&q.manufacturer, &p.manufacturer)
+                && same(&q.order_number, &p.order_number)
+                // Without an order number two parts are the same only when all else is too.
+                && (!p.order_number.trim().is_empty()
+                    || (q.description == p.description && q.properties == p.properties))
         });
         match found.map(|q| q.id) {
             Some(id) => {
+                // The cabinet was laid out with the source's sizes and data: what the target's
+                // part does not say is filled in, what it says stays.
+                tx.update::<Part>(id, |q| {
+                    for (key, value) in &p.properties {
+                        q.properties
+                            .entry(key.clone())
+                            .or_insert_with(|| value.clone());
+                    }
+                })?;
                 out.map.insert(p.id.into(), id.into());
             }
             None => {
@@ -152,6 +185,8 @@ pub fn append_project(
             }
         }
     }
+
+    carry_supply(tx, source)?;
 
     for p in source.potentials() {
         let found = tx

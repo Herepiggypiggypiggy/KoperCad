@@ -1,0 +1,227 @@
+//! The parts of a sized crane circuit: breaker setting, contactor rating and wire section follow
+//! the drawn motor, with the same design rules as the other generators (`novo_drive::sizing::
+//! drive_design`). The result goes on the devices and wires as the properties the checks read, and
+//! is kept as one list in the project so `novo_checks::sizing_mismatch` can compare the drawing
+//! with it. A part that no row of the ladders covers is listed as `none` and left unrated: the
+//! project says so instead of keeping a small part.
+
+use novo_checks::calc::starter::{MotorSpec, motor_current};
+use novo_core::{Document, Endpoint, Result as ModelResult, Value};
+use novo_drive::sizing::drive_design::{
+    Catalogue, DriveInput, DriveKind, DriveRow, MotorData, Role, Rotor, RuleSet, drive_design,
+};
+
+use super::crane::{CraneOptions, Drive, MotorPowers};
+
+/// One part the design rates: device tag, property and the value (`None`: no part covers it).
+pub type PartRow = (String, &'static str, Option<f64>);
+
+fn motor_data(kw: f64, drive: Drive, slow_ratio: f64) -> Option<MotorData> {
+    let spec = |kw: f64| MotorSpec {
+        power_kw: kw,
+        voltage: 400.0,
+        rated_current_a: None,
+        efficiency: None,
+        cos_phi: None,
+        start_time_s: None,
+    };
+    let (fast, _) = motor_current(&spec(kw))?;
+    let slow = match drive {
+        Drive::Frequency => None,
+        Drive::TwoSpeed => motor_current(&spec(kw * slow_ratio)).map(|(a, _)| a),
+    };
+    Some(MotorData {
+        current_fast_a: fast,
+        current_slow_a: slow,
+        rotor: Rotor::Conical,
+    })
+}
+
+/// Rates the parts of every movement page of a crane built with `options` for `powers`, writes
+/// the ratings on the devices and wires, and returns what it wrote.
+pub fn rate_parts(
+    doc: &mut Document,
+    options: CraneOptions,
+    powers: &MotorPowers,
+) -> ModelResult<Vec<PartRow>> {
+    let rules = RuleSet::default();
+    let mut cat = Catalogue::from_ladders(&rules);
+    // A drive of each standard motor size, rated for the typical IE3 current of that size: a
+    // planning ladder, not a maker's row. Above the largest size no drive is chosen.
+    for kw in novo_drive::sizing::crane_config::MOTOR_KW {
+        if let Some(a) = motor_data(kw, Drive::Frequency, 1.0).map(|m| m.current_fast_a) {
+            cat.drives.push(DriveRow {
+                name: format!("{kw} kW drive (planning ladder)"),
+                rated_output_a: a,
+                max_input_a: a,
+                source: None,
+            });
+        }
+    }
+    // (page name, role, drive, kW, slow ratio) in drawing order.
+    let mut motions = vec![
+        (
+            "3".to_owned(),
+            Role::BridgeTravel,
+            options.travel_drive,
+            powers.bridge_kw,
+            0.25,
+        ),
+        (
+            "4".to_owned(),
+            Role::CrabTravel,
+            options.travel_drive,
+            powers.crab_kw,
+            0.25,
+        ),
+    ];
+    for n in 1..=options.hoist_units.clamp(1, super::crane::MAX_HOIST_UNITS) {
+        motions.push((
+            (4 + u32::from(n)).to_string(),
+            Role::Hoist,
+            options.hoist_drive,
+            powers.hoist_kw,
+            1.4 / 5.5,
+        ));
+    }
+    let mut rows: Vec<PartRow> = Vec::new();
+    for (page_name, role, drive, kw, ratio) in motions {
+        let Some(kw) = kw else { continue };
+        let Some(motor) = motor_data(kw, drive, ratio) else {
+            continue;
+        };
+        let kind = match drive {
+            Drive::Frequency => DriveKind::FrequencyDrive,
+            Drive::TwoSpeed => DriveKind::TwoSpeed {
+                separate_windings: true,
+            },
+        };
+        let Ok(design) = drive_design(
+            &DriveInput {
+                role,
+                kind,
+                motor,
+                count: 1,
+                prefer_large_frame: role == Role::Hoist,
+                own_controller: false,
+                brake_module: None,
+                fixed: Vec::new(),
+            },
+            &rules,
+            &cat,
+        ) else {
+            continue;
+        };
+        let number = |key: &str| design.get(key).and_then(|i| i.number);
+        let setting = number("protection_setting_a").or_else(|| number("feed_breaker_setting_a"));
+        let contactor = number("contactor").or_else(|| number("line_contactor"));
+        let wire = number("wire_mm2");
+        let page = doc
+            .project()
+            .pages()
+            .find(|p| p.name == page_name)
+            .map(|p| p.id);
+        let Some(page) = page else { continue };
+        let on_page: Vec<(novo_core::DeviceId, String, String)> = {
+            let project = doc.project();
+            let mut seen = std::collections::BTreeSet::new();
+            project
+                .symbols()
+                .filter(|s| s.page == page)
+                .filter_map(|s| s.device())
+                .filter(|d| seen.insert(*d))
+                .filter_map(|d| {
+                    let dev = project.device(d)?;
+                    Some((d, dev.tag.to_string(), dev.description.clone()))
+                })
+                .collect()
+        };
+        let mut writes: Vec<(novo_core::DeviceId, String, &'static str, Option<f64>)> = Vec::new();
+        for (id, tag, description) in &on_page {
+            let d = description.to_lowercase();
+            if d.contains("breaker") && !d.contains("control") {
+                writes.push((*id, tag.clone(), "setting_max_a", setting));
+            } else if d.contains("contactor") && !d.contains("brake") && !d.contains("speed") {
+                writes.push((*id, tag.clone(), "ac3_current_a", contactor));
+            } else if d.contains("slow speed contactor") {
+                writes.push((
+                    *id,
+                    tag.clone(),
+                    "ac3_current_a",
+                    number("contactor_slow").or(contactor),
+                ));
+            } else if d.contains("fast speed contactor") {
+                writes.push((*id, tag.clone(), "ac3_current_a", contactor));
+            } else if d.contains("motor") && !d.contains("breaker") {
+                writes.push((
+                    *id,
+                    tag.clone(),
+                    "rated_current_a",
+                    Some(motor.current_fast_a),
+                ));
+            }
+        }
+        // The power wires: both ends on a rated part or on the motor or converter.
+        let power: std::collections::BTreeSet<novo_core::DeviceId> = on_page
+            .iter()
+            .filter(|(_, _, d)| {
+                let d = d.to_lowercase();
+                (d.contains("breaker") && !d.contains("control"))
+                    || (d.contains("contactor") && !d.contains("brake"))
+                    || (d.contains("motor") && !d.contains("breaker"))
+                    || d.contains("frequency converter")
+            })
+            .map(|(id, _, _)| *id)
+            .collect();
+        let wires: Vec<novo_core::WireId> = {
+            let project = doc.project();
+            let device_of = |e: Endpoint| match e {
+                Endpoint::Pin { symbol, .. } => project.symbol(symbol).and_then(|s| s.device()),
+                _ => None,
+            };
+            project
+                .wires()
+                .filter(|w| {
+                    matches!((device_of(w.from), device_of(w.to)),
+                        (Some(a), Some(b)) if a != b && power.contains(&a) && power.contains(&b))
+                })
+                .map(|w| w.id)
+                .collect()
+        };
+        doc.transact("Rate crane parts", |tx| {
+            if let Some(mm2) = wire {
+                for id in &wires {
+                    tx.update::<novo_core::Wire>(*id, |w| w.cross_section_mm2 = Some(mm2))?;
+                }
+            }
+            for (id, _, prop, value) in &writes {
+                if let Some(v) = value {
+                    tx.update::<novo_core::Device>(*id, |d| {
+                        d.properties.insert((*prop).to_owned(), Value::Float(*v));
+                    })?;
+                }
+            }
+            Ok(())
+        })?;
+        for (_, tag, prop, value) in writes {
+            rows.push((tag, prop, value));
+        }
+        if let Some(first) = on_page.iter().find(|(_, _, d)| {
+            d.to_lowercase().contains("motor") && !d.to_lowercase().contains("breaker")
+        }) {
+            rows.push((first.1.clone(), "wire_mm2", wire));
+        }
+    }
+    Ok(rows)
+}
+
+/// The project property text of the rows: `tag|property|value;...`, `none` for no part.
+pub fn rows_text(rows: &[PartRow]) -> String {
+    rows.iter()
+        .map(|(tag, prop, value)| match value {
+            Some(v) => format!("{tag}|{prop}|{v}"),
+            None => format!("{tag}|{prop}|none"),
+        })
+        .collect::<Vec<_>>()
+        .join(";")
+}

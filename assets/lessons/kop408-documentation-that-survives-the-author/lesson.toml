@@ -16,7 +16,7 @@ minutes = 22
 topics = ["documentation", "handover", "maintainability", "koper"]
 needs = ["handover-package"]
 next = ["kop409-cogs-device-model"]
-project = "@example"
+project = "@example:motor-starter-tight-door"
 page = "Main circuit"
 
 [[step]]
@@ -106,7 +106,7 @@ hints = [
 hints_nl = [
   "Zet de reden erin, niet alleen het woord issue.",
 ]
-expect = { command = "revision.issue" }
+expect = { revisions = 1 }
 solve = [ { issue_revision = { description = "Issued for maintenance handover" } } ]
 
 [[step]]

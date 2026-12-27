@@ -21,6 +21,8 @@ use super::{Level, NovoApp};
 /// paste starting and the click that drops it.
 #[derive(Default)]
 pub(crate) struct ClipState {
+    /// Shift was down on this frame: a paste drop keeps the paste on the pointer.
+    pub(super) shift_held: bool,
     /// The last copy made here, for the menu and for pasting when the
     /// system clipboard is not readable.
     pub(super) last: Option<Clip>,
@@ -165,12 +167,19 @@ impl NovoApp {
         let origin = Point::new(snap(clip.origin.x), snap(clip.origin.y));
         let (symbols, paths) = clip.outline();
         view.editor.begin_paste(symbols, paths, origin);
+        // The paste takes the pointer from a macro that was on it: its click
+        // must paste, not place that macro.
+        self.wb.macro_windows.place.ghost = None;
         self.wb.clip.pending = Some((clip, mode));
-        self.message(Level::Info, "Click to drop the paste · Esc cancels");
+        self.message(
+            Level::Info,
+            "Click to drop the paste · Shift+click to keep pasting · Esc cancels",
+        );
     }
 
     /// The click that drops a paste in hand, or Esc that cancelled it.
-    pub(super) fn after_paste_click(&mut self) {
+    /// With `again` (Shift held on the click) the paste stays on the pointer for another.
+    pub(super) fn after_paste_click(&mut self, again: bool) {
         if self.after_macro_ghost() {
             return;
         }
@@ -191,6 +200,9 @@ impl NovoApp {
                 };
                 let origin = Point::new(snap(clip.origin.x), snap(clip.origin.y));
                 self.drop_paste(&clip, mode, at - origin);
+                if again {
+                    self.start_paste(clip, "edit.paste");
+                }
             }
             (None, pending) if pasting => self.wb.clip.pending = pending,
             _ => {}

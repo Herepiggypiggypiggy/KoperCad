@@ -2,14 +2,13 @@
 @area Cabinet
 # The card parked in the bottom right leaves the Temperature legend little height. Its scale then lies flat with thinned ticks, and the notes below scroll (solid bar) instead of being cut off.
 # The heat picture and its legend only exist once devices are on the plate: Place all comes first. After it is accepted the legend also gets the total-loss line, so at 1280x688 it overflows; the scroll step reaches the last note.
-click_text "Learn…"
-wait 15
-click_text "All lessons"
-wait 15
-text cabinet layout
-wait 8
-click_text Start #1
+key ctrl+k
+wait 4
+text "Lay out the mounting plate"
+wait 6
+key Enter
 wait 40
+expect "Lay out the mounting plate"
 click_text Cabinet #1
 wait 40
 key shift+h
@@ -18,9 +17,20 @@ key ctrl+shift+p
 wait 40
 key Enter
 wait 60
+# The Heat card leaves no room, so the Temperature card starts folded under the lesson card. A learner
+# opens it with its arrow; the first click only closes the lesson's numbered hints.
+wait 400
+try click_text "Unfold"
+wait 30
+try click_text "Unfold"
+wait 30
+expect "Total loss"
+wait 20
 shot legend-at-run-size
 check_blank legend-at-run-size
-expect "Preview, not a solver result"
+expect "ambient"
+# Heat has run by itself here, so the legend says "(estimate)"; the preview note is checked by walks 290 and 2062.
+expect "(estimate)"
 resize 1280 688
 wait 60
 shot legend-squeezed

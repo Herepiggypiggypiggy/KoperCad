@@ -11,12 +11,20 @@ Tag,Description,Kind
 "=""=MCC+F1-K1""",Motor contactor,Device
 "=""=MCC+F1-M1""",Motor 2.2 kW,Device
 "=""=MCC+F1-Q1""",Motor protection breaker,Device
+"=""=MCC+F1-S1""","Push button, break contact",Device
+"=""=MCC+F1-S2""","Push button, make contact",Device
 "=""=MCC+F2-K1""",Motor contactor,Device
 "=""=MCC+F2-M1""",Motor 2.2 kW,Device
 "=""=MCC+F2-Q1""",Motor protection breaker,Device
+"=""=MCC+F2-S1""","Push button, break contact",Device
+"=""=MCC+F2-S2""","Push button, make contact",Device
 "=""=MCC+F3-K1""",Motor contactor,Device
 "=""=MCC+F3-M1""",Motor 2.2 kW,Device
 "=""=MCC+F3-Q1""",Motor protection breaker,Device
+"=""=MCC+F3-S1""","Push button, break contact",Device
+"=""=MCC+F3-S2""","Push button, make contact",Device
 "=""=MCC+F4-K1""",Motor contactor,Device
 "=""=MCC+F4-M1""",Motor 2.2 kW,Device
 "=""=MCC+F4-Q1""",Motor protection breaker,Device
+"=""=MCC+F4-S1""","Push button, break contact",Device
+"=""=MCC+F4-S2""","Push button, make contact",Device

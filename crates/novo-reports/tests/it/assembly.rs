@@ -98,7 +98,14 @@ fn prepare_lists_the_plate_and_cuts_equal_lengths_together() {
     // Two 400 mm rails are one cut of two pieces; the duct is its own line.
     assert_eq!(
         prepare[1],
-        ["1.2", "Cut DIN rail", "400", "2", "R1, R2", ASSEMBLY_BOX]
+        [
+            "1.2",
+            "Cut DIN rail",
+            "400",
+            "2",
+            "Rail 1, Rail 2",
+            ASSEMBLY_BOX
+        ]
     );
     assert_eq!(
         prepare[2],
@@ -107,7 +114,7 @@ fn prepare_lists_the_plate_and_cuts_equal_lengths_together() {
             "Cut Wiring duct 50 x 60",
             "700",
             "1",
-            "D1",
+            "Duct 1",
             ASSEMBLY_BOX
         ]
     );
@@ -119,14 +126,18 @@ fn mount_lists_rails_then_devices_in_reading_order() {
     cabinet(&mut doc, &h);
     let mount = rows(&generate(&doc), "mount");
     let items: Vec<&str> = mount.iter().map(|r| r[1].as_str()).collect();
-    // Rails and ducts by position on the plate: R1 (y 100), the duct (y 250), R2 (y 300).
+    // Rails and ducts by position on the plate: Rail 1 (y 100), the duct (y 250), Rail 2 (y 300).
     assert_eq!(
         &items[..3],
-        ["R1 DIN rail", "D1 Wiring duct 50 x 60", "R2 DIN rail"]
+        [
+            "Rail 1: DIN rail",
+            "Duct 1: Wiring duct 50 x 60",
+            "Rail 2: DIN rail"
+        ]
     );
     assert_eq!(&items[3..], ["=A1+CAB-F1", "=A1+CAB-K1", "=A1+CAB-F2"]);
-    // F1 sits on R1 at its offset along the rail.
-    assert_eq!(mount[3][3], "R1 at 50");
+    // F1 sits on Rail 1 at its offset along the rail.
+    assert_eq!(mount[3][3], "Rail 1 at 50");
     assert_eq!((mount[3][4].as_str(), mount[3][5].as_str()), ("100", "100"));
     assert_eq!(mount[3][6], "");
     // F2 is free on the plate and turned.
@@ -286,7 +297,7 @@ fn label_has_one_line_per_placed_device() {
     let label = rows(&generate(&doc), "label");
     let texts: Vec<&str> = label.iter().map(|r| r[1].as_str()).collect();
     assert_eq!(texts, ["=A1+CAB-F1", "=A1+CAB-K1", "=A1+CAB-F2"]);
-    assert!(label[0][2].ends_with("on R1"), "{:?}", label[0]);
+    assert!(label[0][2].ends_with("on Rail 1"), "{:?}", label[0]);
 }
 
 #[test]

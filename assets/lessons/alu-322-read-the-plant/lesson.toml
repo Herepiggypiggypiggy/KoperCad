@@ -42,11 +42,11 @@ text_nl = """
 De Navigator is de inhoudsopgave van de installatie. Hij blijft uit de weg tot je erom vraagt.
 """
 how = [
-  "Click {ui:outline.toggle} in the top bar, left of the page name. A wide window keeps it open already.",
+  "Click {ui:outline.toggle} in the top bar. If the Navigator is already open on the left, there is nothing to press.",
   "The Navigator opens on the left, on its Pages tab.",
 ]
 how_nl = [
-  "Klik op {ui:outline.toggle} in de bovenbalk, links van de paginanaam. Een breed venster houdt hem al open.",
+  "Klik op {ui:outline.toggle} in de bovenbalk. Staat de Navigator al open aan de linkerkant, dan is er niets om in te drukken.",
   "De Navigator opent links, op het tabblad Pages.",
 ]
 point = { ui = "outline.toggle" }
@@ -83,10 +83,10 @@ text_nl = """
 Groepensecties praten niet met elkaar. Een pagina verbindt ze met de inkomende sectie via een 24 V-koppeling. Hij staat bovenin, in +CAB1.
 """
 how = [
-  "Open the Navigator again with {ui:outline.toggle} if it closed. Then click 24 V control link to the feeder sections. The Navigator closes behind you.",
+  "Open the Navigator again with {ui:outline.toggle} if it closed. Then click 24 V control link to the feeder sections.",
 ]
 how_nl = [
-  "Open de Navigator opnieuw met {ui:outline.toggle} als hij dicht is. Klik dan op 24 V control link to the feeder sections. De Navigator sluit achter je.",
+  "Open de Navigator opnieuw met {ui:outline.toggle} als hij dicht is. Klik dan op 24 V control link to the feeder sections.",
 ]
 hints = ["It is the second page of +CAB1, at the top of the list."]
 hints_nl = ["Het is de tweede pagina van +CAB1, bovenaan de lijst."]
@@ -148,18 +148,18 @@ id = "see-section"
 title = "Open the section on its plate"
 title_nl = "Open de sectie op zijn plaat"
 text = """
-The page belongs to a real cabinet. The Cabinet view opens the section of the page you are on.
+The page belongs to a real cabinet. The Cabinet view shows one section at a time, and you choose which one.
 """
 text_nl = """
-De pagina hoort bij een echte kast. De kastweergave opent de sectie van de pagina waar je op staat.
+De pagina hoort bij een echte kast. De kastweergave toont steeds één sectie, en je kiest welke.
 """
 how = [
   "Click {ui:switcher.cabinet} at the top.",
-  "The plate of +CAB2 opens with its devices placed.",
+  "If another plate opens, choose **+CAB2** in the list at the top left. Its devices are placed.",
 ]
 how_nl = [
   "Klik bovenaan op {ui:switcher.cabinet}.",
-  "De plaat van +CAB2 opent met zijn apparaten geplaatst.",
+  "Opent er een andere plaat, kies dan **+CAB2** in de lijst linksboven. De apparaten zijn geplaatst.",
 ]
 point = { ui = "switcher.cabinet" }
 expect = { command = "view.cabinet" }

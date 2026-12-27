@@ -729,7 +729,7 @@ impl NovoApp {
                 project
                     .structures()
                     .find(|s| s.id == id)
-                    .map(|s| s.tag.clone())
+                    .map(|s| novo_layout::model::panel_of(&s.tag))
             });
         let items: Vec<_> = devices
             .iter()

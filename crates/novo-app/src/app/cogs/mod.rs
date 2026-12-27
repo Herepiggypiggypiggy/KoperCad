@@ -60,8 +60,21 @@ const EXAMPLES: [(&str, &str, &str, &str); 5] = [
 ];
 
 /// The folder the person's own cogs live in.
+#[cfg(not(test))]
 pub(super) fn cog_folder() -> Option<PathBuf> {
     novo_storage::profile::data_dir().map(|d| d.join("KoperCAD").join("cogs"))
+}
+
+/// In a test: a folder of its own (each test runs on its own thread), so a test neither reads what
+/// the person allowed nor writes an allowance or a cog into their profile.
+#[cfg(test)]
+pub(super) fn cog_folder() -> Option<PathBuf> {
+    let name = format!(
+        "kopercad-test-cogs-{}-{:?}",
+        std::process::id(),
+        std::thread::current().id()
+    );
+    Some(std::env::temp_dir().join(name.replace(['(', ')'], "")))
 }
 
 /// True when the copy is byte for byte one of the cogs that ship with the program (the shipped
@@ -129,6 +142,8 @@ pub(crate) fn walkthrough_cogs(project: &Project) -> impl Fn(&str) -> Result<Cog
 #[derive(Default)]
 pub(crate) struct CogsLive {
     pub(super) window: bool,
+    /// The window opened by itself to ask about a program: it closes once that is answered.
+    asked: bool,
     bench: CogBench,
     folder: Option<PathBuf>,
     library: Vec<(String, Result<Cog, CogError>)>,
@@ -219,7 +234,10 @@ impl CogsLive {
                 }
             }
             if !pending.is_empty() && pending != self.pending {
+                self.asked = !self.window;
                 self.window = true;
+            } else if pending.is_empty() && std::mem::take(&mut self.asked) {
+                self.window = false;
             }
             self.pending = pending;
             self.copies = self
@@ -271,6 +289,23 @@ impl CogsLive {
         for id in ids {
             self.allow(&id);
         }
+    }
+
+    /// Tags of the devices whose program runs.
+    pub(crate) fn running_tags(&self, project: &Project) -> std::collections::BTreeSet<String> {
+        self.bench
+            .devices()
+            .filter_map(|d| Some(project.device(d)?.tag.to_string()))
+            .collect()
+    }
+
+    /// Puts the outputs the device models have now into `faults` (see [`CogBench::overlay`]).
+    pub(crate) fn overlay(
+        &self,
+        faults: &mut novo_sim::Faults,
+        settled: Option<(&novo_core::Netlist, &novo_sim::Settled)>,
+    ) {
+        self.bench.overlay(faults, settled);
     }
 
     pub(crate) fn bench_mut(&mut self) -> &mut CogBench {
@@ -526,6 +561,10 @@ impl NovoApp {
         let mut do_folder = false;
         let mut do_live = false;
         let mut assign: Option<Option<String>> = None;
+        // The Use buttons, for a lesson that names a cog by its row.
+        let mut use_rows: Vec<(String, egui::Rect)> = Vec::new();
+        // At 1366x768 the list shows three rows: it is scrolled, once, to the cog the lesson names.
+        let wanted_cog = self.learn_wanted_row("cogs.list");
         let mut allow: Option<String> = None;
         let mut hide_variables = self.wb.live.cogs.hide_variables;
         let cogs = &self.wb.live.cogs;
@@ -630,13 +669,19 @@ impl NovoApp {
                                         ui.label(cog_title(file));
                                         match result {
                                             Ok(_) => {
-                                                if ui
-                                                    .add_enabled(
-                                                        selected.is_some(),
-                                                        egui::Button::new("Use"),
-                                                    )
-                                                    .clicked()
+                                                let use_it = ui.add_enabled(
+                                                    selected.is_some(),
+                                                    egui::Button::new("Use"),
+                                                );
+                                                use_rows.push((cog_title(file).to_owned(), use_it.rect));
+                                                let seen = egui::Id::new(("cogs_scrolled_to", file));
+                                                if wanted_cog.as_deref() == Some(cog_title(file))
+                                                    && !ui.data(|d| d.get_temp(seen).unwrap_or(false))
                                                 {
+                                                    use_it.scroll_to_me(Some(egui::Align::Center));
+                                                    ui.data_mut(|d| d.insert_temp(seen, true));
+                                                }
+                                                if use_it.clicked() {
                                                     assign = Some(Some(file.clone()));
                                                 }
                                             }
@@ -685,7 +730,11 @@ impl NovoApp {
         for (id, rect, label) in marks {
             self.anchor(id, rect, label);
         }
+        for (cog, rect) in use_rows {
+            self.learn_row("cogs.list", &cog, rect);
+        }
         if do_examples {
+            self.learn_event(novo_learn::Event::Clicked("cogs.add_examples".to_owned()));
             self.cogs_add_examples();
         }
         if do_addon_cogs {
@@ -703,6 +752,9 @@ impl NovoApp {
         }
         if let (Some(change), Some(device)) = (assign, selected) {
             self.assign_cog(device, change.as_deref());
+            if change.is_some() {
+                self.learn_signal("cog_assigned");
+            }
         }
     }
 }

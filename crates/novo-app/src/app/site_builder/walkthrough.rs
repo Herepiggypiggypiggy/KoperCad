@@ -77,7 +77,7 @@ const PUMPING: &[Step] = &[
     ),
     step(
         "Generate",
-        "Generate writes the site page and a page for each machine. A machine without a generator gets a page that says so.",
+        "Generate writes the site page and a page for each machine. A machine without a generator gets a page that says so, and the warnings in Findings name it.",
         None,
     ),
 ];
@@ -85,7 +85,7 @@ const PUMPING: &[Step] = &[
 const WATER: &[Step] = &[
     step(
         "The site",
-        "Raw water is pumped in, treated and filled into one litre bottles. Two motor control centres feed the drives.",
+        "Raw water is pumped in, treated and filled into one litre bottles. The main board feeds the pumps and the packaging machines; two motor control centres supply the treatment skid, the filler and the conveyor.",
         None,
     ),
     step(
@@ -95,7 +95,7 @@ const WATER: &[Step] = &[
     ),
     step(
         "Motor control centres",
-        "The red power links show which feeder of which lineup supplies each machine. The checks compare voltage, current and feeder type.",
+        "The red power links show what supplies each machine: an MCC feeder, or the main board for loads larger than a feeder. The checks compare voltage, current and feeder type.",
         Some("Water MCC"),
     ),
     step(
@@ -110,7 +110,7 @@ const WATER: &[Step] = &[
     ),
     step(
         "Generate",
-        "Generate writes the site page and a page for each machine, with its connections.",
+        "Generate writes the site page and a page for each machine, with its connections. The warnings in Findings name the machines it cannot draw yet.",
         None,
     ),
 ];

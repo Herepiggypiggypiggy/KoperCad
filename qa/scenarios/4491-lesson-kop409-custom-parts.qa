@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Make a device the library lacks (kop409-custom-parts)
 @area Learn
+@auto_next
 # Started from the output of `kopercad-cli lesson qa kop409-custom-parts`, then edited by hand: the form, field and Cogs-window steps are typed and clicked for real. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
@@ -13,6 +14,7 @@ shot 01-intro-card
 wait 12
 shot 01-intro-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 2 open
@@ -61,6 +63,7 @@ shot 04-read-card
 wait 12
 shot 04-read-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 5 empty
@@ -71,6 +74,7 @@ wait 8
 wait 12
 shot 05-empty-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 6 where
@@ -81,6 +85,7 @@ wait 8
 wait 12
 shot 06-where-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 7 done
@@ -89,6 +94,7 @@ shot 07-done-card
 wait 12
 shot 07-done-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

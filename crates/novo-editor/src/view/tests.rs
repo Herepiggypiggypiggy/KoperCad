@@ -611,10 +611,13 @@ fn new_page_then_page_up_and_down() {
     h.hover(100.0, 100.0);
     h.key(Key::PageUp);
     assert_eq!(h.view.take_page_request(), Some(first));
+    // The shell reports the key as its command, so a lesson step hears it.
+    assert_eq!(h.view.take_page_key(), Some("nav.previous_page"));
     h.page = first;
     h.frame(Vec::new());
     h.key(Key::PageUp);
     assert_eq!(h.view.take_page_request(), None);
+    assert_eq!(h.view.take_page_key(), None);
 }
 
 #[test]
@@ -863,6 +866,21 @@ fn a_drag_from_a_pin_connects_without_w() {
     assert!(!h.view.editor.tool_active());
 }
 
+/// PC2-117: the pin hint goes when the pointer leaves the drawing.
+#[test]
+fn the_pin_hint_goes_when_the_pointer_leaves() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let a = pin_at(&h.doc, Point::new(60.0, 60.0), "A2");
+    h.hover(a.x, a.y);
+    assert!(h.view.editor.pin_hovered());
+    h.frame(vec![egui::Event::PointerGone]);
+    assert!(!h.view.editor.pin_hovered());
+}
+
 #[test]
 fn a_press_just_off_a_pin_starts_a_wire_and_does_not_box_select() {
     let mut h = Harness::new();
@@ -876,6 +894,23 @@ fn a_press_just_off_a_pin_starts_a_wire_and_does_not_box_select() {
     // Within the pin target but outside the old, smaller one.
     let off = f64::from(PIN_RADIUS - 1.0) / f64::from(h.view.canvas.viewport.zoom);
     h.drag((a.x - off, a.y), (b.x, b.y));
+    assert_eq!(h.doc.project().wires().count(), 1);
+    assert!(h.view.canvas.selection.is_empty());
+}
+
+/// B7-01, B5-09: a press just off the pin, on no symbol, still starts the wire.
+#[test]
+fn a_press_on_bare_sheet_just_off_a_pin_starts_the_wire() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.click(140.0, 120.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let a = pin_at(&h.doc, Point::new(60.0, 60.0), "A2");
+    let b = pin_at(&h.doc, Point::new(140.0, 120.0), "A1");
+    let off = 13.0 / f64::from(h.view.canvas.viewport.zoom);
+    h.drag((a.x - off, a.y + off / 4.0), (b.x, b.y));
     assert_eq!(h.doc.project().wires().count(), 1);
     assert!(h.view.canvas.selection.is_empty());
 }
@@ -1168,12 +1203,12 @@ fn dragging_a_contact_onto_a_coil_links_it_in_one_step() {
 fn refusal_mark_fades_only_at_the_end_and_never_with_reduced_motion() {
     let ms = Duration::from_millis;
     assert_eq!(refusal_alpha(ms(0), false), 1.0);
-    assert_eq!(refusal_alpha(ms(2000), false), 1.0);
-    let end = refusal_alpha(ms(2425), false);
+    assert_eq!(refusal_alpha(ms(5500), false), 1.0);
+    let end = refusal_alpha(ms(5925), false);
     assert!(end > 0.3 && end < 0.7, "{end}");
-    assert_eq!(refusal_alpha(ms(2500), false), 0.0);
-    assert_eq!(refusal_alpha(ms(2490), true), 1.0);
-    assert_eq!(refusal_alpha(ms(2500), true), 0.0);
+    assert_eq!(refusal_alpha(ms(6000), false), 0.0);
+    assert_eq!(refusal_alpha(ms(5990), true), 1.0);
+    assert_eq!(refusal_alpha(ms(6000), true), 0.0);
 }
 
 #[test]
@@ -1269,6 +1304,12 @@ fn the_wheel_during_a_row_drag_changes_the_pitch_and_does_not_zoom() {
     assert_ne!(
         wide, narrow,
         "the hint shows another pitch: {wide:?} {narrow:?}"
+    );
+    // The status bar shows only the first clause (R1-3): the pitch has to be in it.
+    let lead = narrow.split(" \u{b7} ").next().unwrap_or_default();
+    assert!(
+        lead.contains("pitch"),
+        "the pitch is hidden behind the ?: {narrow:?}"
     );
 }
 
@@ -1446,4 +1487,233 @@ fn a_connected_wire_flashes_once_where_it_ended() {
     h.frame(Vec::new());
     assert_eq!(h.doc.project().wires().count(), 1);
     assert!(h.view.connect_flash.is_some(), "the finished wire flashes");
+}
+
+/// B7-206: going back shows a page as it was left, not the whole sheet.
+#[test]
+fn going_back_to_a_page_restores_the_view_it_was_left_at() {
+    let mut h = Harness::new();
+    h.frame(Vec::new());
+    let first = h.page;
+    let second = h.view.editor.new_page(&mut h.doc, first).unwrap();
+    h.view
+        .canvas
+        .set_view(novo_canvas::Vec2::new(50.0, 40.0), 6.0);
+    h.frame(Vec::new());
+    h.page = second;
+    h.frame(Vec::new());
+    h.view.restore_view_on_next_page();
+    h.page = first;
+    h.frame(Vec::new());
+    h.frame(Vec::new());
+    assert_eq!(
+        h.view.canvas.view(),
+        (novo_canvas::Vec2::new(50.0, 40.0), 6.0)
+    );
+}
+
+#[test]
+fn two_selected_devices_swap_their_tags_in_one_undo_step() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.click(100.0, 60.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let ids: Vec<_> = h.doc.project().symbols().map(|s| s.id).collect();
+    let pair = h.view.editor.swappable_devices(&h.doc, &ids).unwrap();
+    let tag = |h: &Harness, i: usize| h.doc.project().device(pair[i]).unwrap().tag.to_string();
+    let (a, b) = (tag(&h, 0), tag(&h, 1));
+    assert_ne!(a, b);
+    assert!(h.view.editor.swap_tags(&mut h.doc, pair));
+    assert_eq!((tag(&h, 0), tag(&h, 1)), (b.clone(), a.clone()));
+    let _ = h.doc.undo();
+    assert_eq!((tag(&h, 0), tag(&h, 1)), (a, b));
+}
+
+#[test]
+fn a_second_finger_puts_a_dragged_symbol_back() {
+    use egui::TouchPhase::{End, Start};
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let at = |h: &Harness| h.doc.project().symbols().next().unwrap().placement.origin;
+    let before = at(&h);
+    let (a1, a2) = (pin_at(&h.doc, before, "A1"), pin_at(&h.doc, before, "A2"));
+    let (tol, zoom) = (
+        h.view
+            .canvas
+            .viewport
+            .screen_to_world_len(h.view.canvas.pick_tolerance),
+        h.view.canvas.viewport.zoom,
+    );
+    let scene = h.view.scene.as_ref().unwrap().scene();
+    let mid = (0..200)
+        .map(|i| {
+            (
+                a1.x - 20.0 + f64::from(i % 20) * 2.0,
+                a1.y + f64::from(i / 20) * 1.6,
+            )
+        })
+        .find(|&(x, y)| {
+            let far = |p: Point| (p.x - x).hypot(p.y - y) * f64::from(zoom) > 12.0;
+            far(a1)
+                && far(a2)
+                && scene
+                    .pick(Vec2::new(x as f32, y as f32), tol, zoom)
+                    .is_some()
+        })
+        .expect("a pickable body point");
+    let a = h.screen(mid.0, mid.1);
+    let b = h.screen(mid.0 + 40.0, mid.1 + 20.0);
+    let finger = |id, phase, pos| egui::Event::Touch {
+        device_id: egui::TouchDeviceId(1),
+        id: egui::TouchId(id),
+        phase,
+        pos,
+        force: None,
+    };
+    let button = |pos, pressed| egui::Event::PointerButton {
+        pos,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: Modifiers::NONE,
+    };
+    h.frame(vec![
+        finger(1, Start, a),
+        egui::Event::PointerMoved(a),
+        button(a, true),
+    ]);
+    h.frame(vec![egui::Event::PointerMoved(a.lerp(b, 0.5))]);
+    h.frame(vec![egui::Event::PointerMoved(b)]);
+    assert!(h.view.editor.tool_active(), "the symbol is in hand");
+    h.frame(vec![finger(2, Start, a + egui::vec2(200.0, 0.0))]);
+    assert!(!h.view.editor.tool_active());
+    h.frame(vec![finger(2, End, a + egui::vec2(200.0, 0.0))]);
+    h.frame(vec![
+        finger(1, End, b),
+        button(b, false),
+        egui::Event::PointerGone,
+    ]);
+    h.frame(Vec::new());
+    assert_eq!(at(&h), before);
+}
+
+/// A finger press, moves and lift as winit delivers them: the pointer is
+/// gone in the same frame as the release.
+fn finger_drag(h: &mut Harness, from: (f64, f64), to: (f64, f64)) {
+    use egui::TouchPhase::{End, Move, Start};
+    let (a, b) = (h.screen(from.0, from.1), h.screen(to.0, to.1));
+    let finger = |phase, pos| egui::Event::Touch {
+        device_id: egui::TouchDeviceId(1),
+        id: egui::TouchId(7),
+        phase,
+        pos,
+        force: None,
+    };
+    let button = |pos, pressed| egui::Event::PointerButton {
+        pos,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: Modifiers::NONE,
+    };
+    h.frame(vec![
+        finger(Start, a),
+        egui::Event::PointerMoved(a),
+        button(a, true),
+    ]);
+    if from != to {
+        for i in 1..=8 {
+            let p = a.lerp(b, i as f32 / 8.0);
+            h.frame(vec![finger(Move, p), egui::Event::PointerMoved(p)]);
+        }
+    }
+    h.frame(vec![
+        finger(End, b),
+        button(b, false),
+        egui::Event::PointerGone,
+    ]);
+    h.frame(Vec::new());
+}
+
+#[test]
+fn a_finger_taps_a_symbol_down_and_drags_it() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    finger_drag(&mut h, (60.0, 60.0), (60.0, 60.0));
+    assert_eq!(h.doc.project().symbols().count(), 1, "a tap places it");
+    h.view.editor.leave_tool();
+    let at = |h: &Harness| h.doc.project().symbols().next().unwrap().placement.origin;
+    let before = at(&h);
+    let (a1, a2) = (pin_at(&h.doc, before, "A1"), pin_at(&h.doc, before, "A2"));
+    let (tol, zoom) = (
+        h.view
+            .canvas
+            .viewport
+            .screen_to_world_len(h.view.canvas.pick_tolerance),
+        h.view.canvas.viewport.zoom,
+    );
+    let scene = h.view.scene.as_ref().unwrap().scene();
+    let mid = (0..200)
+        .map(|i| {
+            (
+                a1.x - 20.0 + f64::from(i % 20) * 2.0,
+                a1.y + f64::from(i / 20) * 1.6,
+            )
+        })
+        .find(|&(x, y)| {
+            let far = |p: Point| (p.x - x).hypot(p.y - y) * f64::from(zoom) > 12.0;
+            far(a1)
+                && far(a2)
+                && scene
+                    .pick(Vec2::new(x as f32, y as f32), tol, zoom)
+                    .is_some()
+        })
+        .expect("a pickable body point");
+    finger_drag(&mut h, mid, (mid.0 + 40.0, mid.1 + 20.0));
+    assert_eq!(at(&h), Point::new(before.x + 40.0, before.y + 20.0));
+}
+
+#[test]
+fn a_drawing_given_the_keys_takes_w_without_a_click_or_the_pointer() {
+    let mut h = Harness::new();
+    h.view.grab_keys();
+    h.frame(vec![egui::Event::PointerGone]);
+    h.frame(vec![egui::Event::PointerGone]);
+    h.frame(vec![egui::Event::Key {
+        key: egui::Key::W,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: egui::Modifiers::NONE,
+    }]);
+    assert!(h.view.editor.tool_active(), "W started the wire tool");
+}
+
+/// B7-226: the middle of a wire so short that both pins reach all of it is the wire's.
+#[test]
+fn a_click_in_the_middle_of_a_short_wire_picks_the_wire_not_a_pin() {
+    let mut h = Harness::new();
+    h.view.editor.auto_connect = false;
+    h.view.editor.begin_place("iec/coils/relay", None);
+    h.click(60.0, 60.0, egui::PointerButton::Primary);
+    h.click(60.0, 80.0, egui::PointerButton::Primary);
+    h.view.editor.leave_tool();
+    let a = pin_at(&h.doc, Point::new(60.0, 60.0), "A2");
+    let b = pin_at(&h.doc, Point::new(60.0, 80.0), "A1");
+    h.drag((a.x, a.y), (b.x, b.y));
+    assert_eq!(h.doc.project().wires().count(), 1);
+    h.click(a.x, (a.y + b.y) / 2.0, egui::PointerButton::Primary);
+    assert!(
+        !h.view.editor.tool_active(),
+        "gap {} mm at zoom {}: the click started a wire",
+        b.y - a.y,
+        h.view.canvas.viewport.zoom
+    );
+    let wire = h.doc.project().wires().next().map(|w| w.id);
+    assert_eq!(h.view.wire_part.map(|p| p.wire), wire, "the wire is picked");
+    assert!(h.view.selection().is_empty(), "not the coil beside it");
 }

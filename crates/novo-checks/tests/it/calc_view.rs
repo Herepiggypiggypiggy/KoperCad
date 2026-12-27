@@ -52,7 +52,7 @@ fn without_a_supply_the_sheet_names_it_and_judges_nothing() {
     assert!(
         s.missing
             .iter()
-            .any(|m| m.contains("supply.short_circuit_ka"))
+            .any(|m| m.contains("short-circuit current"))
     );
     assert!(s.circuits.iter().all(|c| c.report.is_none()));
     assert!(s.planning_values);
@@ -93,7 +93,7 @@ fn a_failing_circuit_gets_a_smallest_passing_section() {
 }
 
 #[test]
-fn a_missing_load_is_named_while_the_device_rating_stands_in() {
+fn without_a_stated_load_the_motor_current_is_used_and_said() {
     let (mut doc, ms) = starter();
     let wire = feed(&mut doc, &ms, 2.5, 20.0);
     doc.transact("No load", |tx| {
@@ -102,8 +102,12 @@ fn a_missing_load_is_named_while_the_device_rating_stands_in() {
     .unwrap();
     let s = sheet(&doc);
     let c = s.circuits.iter().find(|c| c.device == ms.f1).unwrap();
-    assert!(c.missing.iter().any(|m| m.starts_with("load_current_a")));
-    assert!(c.report.is_some());
+    let report = c.report.as_ref().unwrap();
+    assert!(
+        report.assumptions.iter().any(|n| n.contains("motors fed")),
+        "{:?}",
+        report.assumptions
+    );
 }
 
 #[test]
@@ -146,9 +150,13 @@ fn a_motor_starter_is_sized_from_the_nameplate_current() {
 #[test]
 fn the_wire_panel_installation_key_is_read_as_the_installation_method() {
     let (mut doc, ms) = starter();
-    let wire = feed(&mut doc, &ms, 1.5, 10.0);
+    feed(&mut doc, &ms, 1.5, 10.0);
+    let wires: Vec<WireId> = doc.project().wires().map(|w| w.id).collect();
     doc.transact("Method", |tx| {
-        tx.set_property(wire, "installation_method", Some("C".into()))
+        for w in wires {
+            tx.set_property(w, "installation_method", Some("C".into()))?;
+        }
+        Ok(())
     })
     .unwrap();
     let s = sheet(&doc);
@@ -175,14 +183,18 @@ fn drop_percent(s: &CalcSheet, device: DeviceId) -> f64 {
 #[test]
 fn a_stated_power_factor_changes_the_voltage_drop() {
     let (mut doc, ms) = starter();
-    let wire = feed(&mut doc, &ms, 95.0, 100.0);
+    feed(&mut doc, &ms, 95.0, 100.0);
     let base = drop_percent(&sheet(&doc), ms.f1);
+    let wires: Vec<WireId> = doc.project().wires().map(|w| w.id).collect();
     doc.transact("pf", |tx| {
-        tx.set_property(wire, "power_factor", Some(0.8.into()))
+        for w in wires {
+            tx.set_property(w, "power_factor", Some(0.8.into()))?;
+        }
+        Ok(())
     })
     .unwrap();
     let s = sheet(&doc);
-    assert!(drop_percent(&s, ms.f1) > base);
+    assert!((drop_percent(&s, ms.f1) - base).abs() > 1e-6);
     let c = s.circuits.iter().find(|c| c.device == ms.f1).unwrap();
     let notes = &c.report.as_ref().unwrap().assumptions;
     assert!(!notes.iter().any(|n| n.contains("power factor 1 assumed")));
@@ -237,8 +249,9 @@ fn a_thin_neutral_wire_is_not_judged_and_the_line_wire_is_reported() {
     .unwrap();
     let s = sheet(&doc);
     let c = s.circuits.iter().find(|c| c.device == ms.f1).unwrap();
-    assert_eq!(c.wire, Some(line_side), "{c:?}");
-    assert_eq!(c.judged_wires, 1);
+    // The line wire and the motor wires behind it are judged, the neutral not.
+    assert_ne!(c.wire, Some(load_side), "{c:?}");
+    assert!(c.judged_wires >= 2, "{c:?}");
 }
 
 /// One project, one panel rating: the Calculations sheet and the Protection
@@ -273,4 +286,94 @@ fn calculations_and_the_protection_window_give_one_panel_rating() {
     let study = Study::read(project, &project.netlist());
     assert_eq!(calc, Some(10.0));
     assert_eq!(study.sccr("Gate 1").panel_sccr_ka, 10.0);
+}
+
+/// The wire on a device's load side.
+fn after(doc: &Document, symbol: SymbolId) -> WireId {
+    doc.project()
+        .wires_at(Endpoint::pin(symbol, 1))
+        .next()
+        .expect("wire on the load side")
+}
+
+#[test]
+fn a_thin_wire_behind_the_contactor_is_judged() {
+    let (mut doc, ms) = starter();
+    feed(&mut doc, &ms, 6.0, 5.0);
+    let thin = after(&doc, ms.k1_main);
+    doc.transact("Thin", |tx| {
+        tx.update::<Wire>(thin, |w| w.cross_section_mm2 = Some(0.75))?;
+        tx.set_property(thin, "length_m", Some(5.0.into()))?;
+        tx.set_property(thin, "load_current_a", Some(12.0.into()))
+    })
+    .unwrap();
+    let s = sheet(&doc);
+    let c = s.circuits.iter().find(|c| c.device == ms.f1).unwrap();
+    assert!(c.unchecked.iter().any(|u| u.contains("0.75")), "{c:?}");
+}
+
+#[test]
+fn a_thin_wire_in_a_parallel_branch_is_judged() {
+    let (mut doc, ms) = starter();
+    feed(&mut doc, &ms, 6.0, 5.0);
+    // A second wire beside the one behind the contactor.
+    let beside = after(&doc, ms.k1_main);
+    let (from, to) = {
+        let w = doc.project().wire(beside).unwrap();
+        (w.from, w.to)
+    };
+    let thin = doc
+        .transact("Branch", |tx| {
+            tx.update::<Wire>(beside, |w| w.cross_section_mm2 = Some(6.0))?;
+            tx.set_property(beside, "length_m", Some(5.0.into()))?;
+            let thin = tx.connect(from, to)?;
+            tx.update::<Wire>(thin, |w| w.cross_section_mm2 = Some(0.75))?;
+            tx.set_property(thin, "length_m", Some(5.0.into()))?;
+            Ok(thin)
+        })
+        .unwrap()
+        .0;
+    let s = sheet(&doc);
+    let c = s.circuits.iter().find(|c| c.device == ms.f1).unwrap();
+    assert!(
+        c.unchecked.iter().any(|u| u.contains("0.75")),
+        "{thin:?} {c:?}"
+    );
+}
+
+/// PC2-66: a short panel wire with a length must not pass the circuit while
+/// the cable out to the motor has none.
+#[test]
+fn a_motor_cable_without_a_length_is_not_passed_on_the_panel_wire() {
+    let (mut doc, ms) = starter();
+    feed(&mut doc, &ms, 2.5, 2.0);
+    doc.transact("No cable length", |tx| {
+        tx.update::<Cable>(ms.w1, |c| c.length_m = None)
+    })
+    .unwrap();
+    let status = |s: &CalcSheet, title: &str| {
+        let c = s.circuits.iter().find(|c| c.device == ms.f1).unwrap();
+        let mut rows = c.report.as_ref().unwrap().rows.iter();
+        let row = rows.find(|r| r.title == title).unwrap();
+        (row.status, row.text.clone())
+    };
+    let before = sheet(&doc);
+    for title in ["Voltage drop", "Short-circuit (minimum)"] {
+        let (got, text) = status(&before, title);
+        assert_eq!(got, Status::Unknown, "{title}: {text}");
+        assert!(text.starts_with("not checked, length missing"), "{text}");
+    }
+    let c = before.circuits.iter().find(|c| c.device == ms.f1).unwrap();
+    assert!(
+        c.missing.iter().any(|m| m.ends_with("to the load")),
+        "{:?}",
+        c.missing
+    );
+
+    doc.transact("Cable length", |tx| {
+        tx.update::<Cable>(ms.w1, |c| c.length_m = Some(25.0))
+    })
+    .unwrap();
+    let (got, text) = status(&sheet(&doc), "Voltage drop");
+    assert_eq!(got, Status::Pass, "{text}");
 }

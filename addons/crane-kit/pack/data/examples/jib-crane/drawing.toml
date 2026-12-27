@@ -109,18 +109,16 @@ name = "L3.1"
 at = [56.0, 134.0]
 
 [[element]]
-kind = "feed"
+kind = "junction"
 page = "1"
-id = "s62"
-potential = "L1"
-at = [120.0, 40.0]
+id = "jq1"
+at = [40.0, 88.0]
 
 [[element]]
-kind = "feed"
+kind = "junction"
 page = "1"
-id = "s63"
-potential = "L2"
-at = [128.0, 40.0]
+id = "jq2"
+at = [48.0, 98.0]
 
 [[element]]
 kind = "symbol"

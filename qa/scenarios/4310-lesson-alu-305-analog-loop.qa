@@ -32,6 +32,8 @@ wait 6
 wait 12
 shot 03-live-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 predict-zero
 expect "What does the card read now?"
 shot 04-predict-zero-card
@@ -59,10 +61,13 @@ wait 12
 wait 12
 shot 05-break-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 repair
 expect "Repair the loop"
 shot 06-repair-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 06-repair-after
@@ -75,6 +80,8 @@ wait 6
 wait 12
 shot 07-live-off-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 ne43
 expect "What a card does with the number"
 shot 08-ne43-card
@@ -107,6 +114,7 @@ note step 11 state-loop
 expect "Let the program add it up"
 shot 11-state-loop-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 11-state-loop-after

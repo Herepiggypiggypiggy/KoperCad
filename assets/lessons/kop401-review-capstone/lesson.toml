@@ -89,10 +89,10 @@ text_nl = """
 Dien je bevindingen in en beoordeel. Vijf van zes zonder valse bevinding haalt het. De tips zeggen waar je kijkt, niet wat er zit.
 """
 how = [
-  "Press {ui:review.grade} and read the score.",
+  "Tag, kind, {ui:review.add}. Then {ui:review.grade}.",
 ]
 how_nl = [
-  "Druk op {ui:review.grade} en lees de score.",
+  "Tag, soort, {ui:review.add}. Dan {ui:review.grade}.",
 ]
 hints = [
   "Work in order: number, safety, name, place, document, bonding.",

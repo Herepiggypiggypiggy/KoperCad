@@ -11,9 +11,16 @@
 //! changed and never overwrites a hand edit. A machine's own schematics come from its kit's
 //! generator; until then its page is a placeholder that says so.
 
+mod cost;
+mod energy;
 mod example;
+mod generate_job;
 mod logic;
 mod machine;
+mod report;
+mod start;
+mod template;
+mod throughput;
 mod view;
 mod walkthrough;
 
@@ -39,6 +46,8 @@ pub(in crate::app) enum Sel {
 pub(in crate::app) struct Preview {
     pub counts: Vec<(String, usize)>,
     pub conflicts: Vec<String>,
+    /// What the open project already holds, when this is the first Generate into it.
+    pub into: Option<String>,
 }
 
 pub(in crate::app) struct SiteBuilder {
@@ -55,12 +64,30 @@ pub(in crate::app) struct SiteBuilder {
     pub zoom: f32,
     pub origin: (f64, f64),
     pub fitted: bool,
+    /// Two fingers touched the plan and some finger is still down.
+    two_fingers: bool,
+    /// Where the machine being dragged stood when the drag began.
+    drag_from: Option<(novo_site::model::InstanceId, (f64, f64))>,
     pub dirty: bool,
     pub findings: Vec<Finding>,
     pub notice: Option<String>,
     pub preview: Option<Preview>,
+    /// The machines being drawn for a requested Generate.
+    job: Option<generate_job::GenerateJob>,
     /// The step of the example walkthrough being read.
     pub tour: Option<usize>,
+    pub ratings: novo_site::report::Ratings,
+    /// The open tab of the site report window.
+    pub report: Option<report::Tab>,
+    /// The step of the suite's step bar: Start, Design, Check or Deliver.
+    pub step: usize,
+    pub start: start::StartStep,
+    /// Length of the shift the throughput tab runs, hours.
+    pub shift_h: f64,
+    /// The last throughput run and the site it was run on.
+    pub throughput: Option<(Site, f64, novo_site::report::throughput::Throughput)>,
+    /// The run of one working day that the energy tab counts with.
+    pub day_run: Option<(Site, novo_site::report::throughput::Throughput)>,
 }
 
 impl SiteBuilder {
@@ -70,8 +97,13 @@ impl SiteBuilder {
         set: Option<&novo_addons::AddonSet>,
     ) -> Self {
         let (palette, palette_problems) = logic::palette(set);
-        let findings = logic::findings(&site, &plan);
+        let ratings = logic::ratings(set);
+        let findings = logic::all_findings(&site, &plan, &ratings);
+        // An empty site opens on the gallery; anything drawn opens on the plan.
+        let step = usize::from(!(site.instances.is_empty() && site.areas.is_empty()));
         Self {
+            step,
+            start: start::StartStep::default(),
             site,
             plan,
             palette,
@@ -82,11 +114,19 @@ impl SiteBuilder {
             zoom: 0.08,
             origin: (-1000.0, -1000.0),
             fitted: false,
+            two_fingers: false,
+            drag_from: None,
             dirty: false,
             findings,
             notice: None,
             preview: None,
+            job: None,
             tour: None,
+            ratings,
+            report: None,
+            shift_h: 8.0,
+            throughput: None,
+            day_run: None,
         }
     }
 
@@ -94,7 +134,7 @@ impl SiteBuilder {
     pub(in crate::app) fn changed(&mut self) {
         self.dirty = true;
         self.preview = None;
-        self.findings = logic::findings(&self.site, &self.plan);
+        self.findings = logic::all_findings(&self.site, &self.plan, &self.ratings);
     }
 
     pub(in crate::app) fn errors(&self) -> usize {
@@ -113,10 +153,24 @@ struct Acts {
     load_example: bool,
     load_line: bool,
     load_water: bool,
+    load_template: Option<usize>,
 }
 
 impl NovoApp {
-    /// `sim.factory`: opens the window, or closes it and keeps what was drawn.
+    /// `sim.factory`. The window stands on the schematic page only, so from another view it
+    /// goes there first and opens (or keeps) the window; on the schematic page it toggles.
+    pub(in crate::app) fn show_or_toggle_site_builder(&mut self) {
+        use crate::app::workspace::Workspace;
+        if self.is_open() && self.workspace() != Workspace::Schematic {
+            self.switch_workspace(Workspace::Schematic);
+            if self.wb.engineering.site_builder.is_some() {
+                return;
+            }
+        }
+        self.toggle_site_builder();
+    }
+
+    /// Opens the window, or closes it and keeps what was drawn.
     pub(in crate::app) fn toggle_site_builder(&mut self) {
         match self.wb.engineering.site_builder.take() {
             Some(win) => {
@@ -151,19 +205,36 @@ impl NovoApp {
         self.edit_project("Factory builder", |tx| store::save_in(tx, site))
     }
 
+    fn store_plan(&mut self, plan: &PlanData) -> bool {
+        self.edit_project("Factory builder", |tx| {
+            novo_site::plan::store::save_in(tx, plan)
+        })
+    }
+
     pub(in crate::app) fn site_builder_window(&mut self, ctx: &egui::Context) {
         let Some(mut win) = self.wb.engineering.site_builder.take() else {
             return;
         };
+        // Escape first drops a link being drawn or a machine picked from the list; only the
+        // next one closes the window.
+        if (win.pending.is_some() || win.armed.is_some())
+            && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape))
+        {
+            win.pending = None;
+            win.armed = None;
+            win.notice = None;
+        }
         let mut open = true;
         let mut acts = Acts::default();
+        // Before the window, so that Escape cancels the drawing and does not close the builder.
+        self.site_generate_progress(ctx, &mut win);
         super::panel::dialog(ctx, "Factory builder", [1040.0, 660.0])
             .id(super::panel::keep_id(ctx, egui::Id::new("site_builder_window")))
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 super::window_help::add(
                     ui.ctx(),
-                    "Pick a machine on the left and click the plan to place it. Click one port and then another to link them; the link is refused with the reason when they do not fit. Generate writes the site into the project and makes one page per machine.",
+                    "Start with a preset or an empty site, then design, check and deliver; the steps at the top can be opened in any order. In Design, pick a machine on the left and click the plan to place it. Click one port and then another to link them; the link is refused with the reason when they do not fit. Generate writes the site into the project and makes one page per machine.",
                 );
                 view::body(ui, &mut win, &mut acts);
             });
@@ -177,8 +248,19 @@ impl NovoApp {
             };
             match load(&mut win.site, &win.palette) {
                 Ok(()) => {
+                    win.plan = example::routes(&win.site);
+                    self.store_plan(&win.plan);
                     win.fitted = false;
                     win.tour = Some(0);
+                    win.changed();
+                }
+                Err(why) => win.notice = Some(why),
+            }
+        }
+        if let Some(t) = acts.load_template.and_then(|i| template::TEMPLATES.get(i)) {
+            match template::apply(&mut win.site, t) {
+                Ok(()) => {
+                    win.fitted = false;
                     win.changed();
                 }
                 Err(why) => win.notice = Some(why),
@@ -194,8 +276,18 @@ impl NovoApp {
                 Err(why) => win.notice = Some(why),
             }
         }
-        if acts.generate_preview || acts.generate_apply {
-            self.site_generate(&mut win, acts.generate_apply);
+        if acts.generate_apply {
+            self.site_generate(&mut win, true);
+            // Shows the progress box in the next frame.
+            ctx.request_repaint();
+        }
+        if acts.generate_preview {
+            self.site_generate(&mut win, false);
+        }
+        if win.report.is_some()
+            && let Some((name, text)) = report::window(ctx, &mut win)
+        {
+            win.notice = Some(self.save_site_file(&name, &text));
         }
         // Write once nothing is being dragged or typed, and always on close.
         let idle = !ctx.input(|i| i.pointer.any_down()) && ctx.memory(|m| m.focused()).is_none();
@@ -210,17 +302,17 @@ impl NovoApp {
     /// Preview or apply Generate. Applying first writes the site, because the regeneration
     /// engine reads the site from the project.
     fn site_generate(&mut self, win: &mut SiteBuilder, apply: bool) {
-        use novo_site::model::regen::Accept;
         if win.errors() > 0 && apply {
             win.notice =
                 Some("Fix the errors first: the site cannot be generated with them".into());
             return;
         }
+        logic::fill_answers(&mut win.site, &win.palette);
         if !self.store_site(&win.site) {
             return;
         }
         win.dirty = false;
-        let (want, pages) = logic::desired(&win.site);
+        let (want, _) = logic::desired(&win.site);
         let scope = logic::scope(&win.site);
         let Some(project) = self.backend.document().map(|d| d.project().clone()) else {
             return;
@@ -233,7 +325,19 @@ impl NovoApp {
             }
         };
         if !apply {
+            let first = store::load(&project)
+                .ok()
+                .flatten()
+                .is_none_or(|s| s.ownership.is_empty());
+            let into = (first && project.devices().count() > 0).then(|| {
+                format!(
+                    "This adds to the open project, which already has {} devices on {} pages. For a project of its own, use File > New first.",
+                    project.devices().count(),
+                    project.pages().count()
+                )
+            });
             win.preview = Some(Preview {
+                into,
                 counts: plan
                     .counts()
                     .into_iter()
@@ -246,20 +350,99 @@ impl NovoApp {
             });
             return;
         }
-        let accept = Accept::all(&plan);
-        let projects = match logic::build_projects(&win.site, &plan) {
+        let work = logic::machine_work(&win.site, &plan);
+        if !work.is_empty() && super::example::background_wanted() {
+            match generate_job::GenerateJob::start(work) {
+                Ok(job) => {
+                    // The progress box takes the preview's place (one Cancel on screen).
+                    win.preview = None;
+                    win.job = Some(job);
+                }
+                Err(why) => win.notice = Some(why),
+            }
+            return;
+        }
+        match logic::draw(&work, |_, _| true) {
+            Ok(built) => self.site_apply(win, built),
+            Err(why) => win.notice = Some(why),
+        }
+    }
+
+    /// Waits for the drawings: a box with the machine being drawn and Cancel. It is modal, so the
+    /// site and the project stay as they were until the drawings are written.
+    fn site_generate_progress(&mut self, ctx: &egui::Context, win: &mut SiteBuilder) {
+        let Some(job) = &mut win.job else {
+            return;
+        };
+        if let Some(built) = job.poll() {
+            win.job = None;
+            match built {
+                Ok(built) => self.site_apply(win, built),
+                Err(why) => win.notice = Some(format!("Nothing was generated. {why}")),
+            }
+            return;
+        }
+        ctx.request_repaint_after(std::time::Duration::from_millis(100));
+        let (done, total) = (job.done, job.total);
+        let text = format!(
+            "Drawing {} ({} of {total}, {} s)",
+            job.current,
+            (done + 1).min(total),
+            job.started.elapsed().as_secs()
+        );
+        let out = super::panel::modal(ctx, "site_generate_job", "Generating", [380.0, 0.0], |ui| {
+            ui.horizontal(|ui| {
+                ui.spinner();
+                ui.label(text);
+            });
+            ui.add(egui::ProgressBar::new(done as f32 / total.max(1) as f32));
+            ui.button("Cancel").clicked()
+        });
+        let escape = ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
+        if out.inner || escape {
+            win.job = None;
+            win.notice = Some("Cancelled: nothing was added to the project".into());
+        }
+    }
+
+    /// Writes the drawn machines and the summary pages into the project, as one edit. The plan is
+    /// made again here, from the project as it is now.
+    fn site_apply(&mut self, win: &mut SiteBuilder, projects: logic::Built) {
+        use novo_site::model::regen::Accept;
+        let (want, pages) = logic::desired(&win.site);
+        let scope = logic::scope(&win.site);
+        let Some(project) = self.backend.document().map(|d| d.project().clone()) else {
+            return;
+        };
+        // Another project may have been opened while the machines were drawn.
+        if store::load(&project).ok().flatten().as_ref() != Some(&win.site) {
+            win.notice = Some(
+                "The project changed while the machines were drawn: nothing was generated".into(),
+            );
+            return;
+        }
+        let plan = match store::plan(&project, &want, &scope) {
             Ok(p) => p,
             Err(why) => {
                 win.notice = Some(why);
                 return;
             }
         };
+        let accept = Accept::all(&plan);
+        // The empty page a new project starts with would print as an empty sheet.
+        let blank = lone_blank_page(&project);
         let mut generator = logic::PageGen { pages, projects };
         let Some(doc) = self.backend.document_mut() else {
             return;
         };
         match store::apply(doc, "Generate site", &plan, &want, &accept, &mut generator) {
             Ok(r) => {
+                if let Some(page) = blank
+                    && let Some(doc) = self.backend.document_mut()
+                    && let Err(why) = doc.transact("Remove the empty page", |tx| tx.remove(page))
+                {
+                    self.message(Level::Warning, why.to_string());
+                }
                 let changes = novo_core::ChangeSet::default();
                 self.changed_outside_canvas(&changes);
                 win.preview = None;
@@ -276,6 +459,15 @@ impl NovoApp {
             Err(e) => win.notice = Some(e.to_string()),
         }
     }
+}
+
+/// The page of a project that holds one page with nothing drawn on it.
+fn lone_blank_page(project: &novo_core::Project) -> Option<novo_core::PageId> {
+    let mut pages = project.pages();
+    let (first, None) = (pages.next()?, pages.next()) else {
+        return None;
+    };
+    (project.page_contents(first.id) == Default::default()).then_some(first.id)
 }
 
 #[cfg(test)]

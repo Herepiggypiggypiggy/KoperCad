@@ -33,6 +33,8 @@ key Escape
 wait 8
 try click_text "Close pane"
 wait 8
+try click_text "Next"
+wait 12
 note step 3 guess
 expect "Predict: V/f squared at 30 Hz"
 shot 03-guess-card

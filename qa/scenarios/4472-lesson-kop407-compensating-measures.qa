@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-risk-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 order
 expect "Design, then safeguard, then information"
 shot 03-order-card
@@ -57,6 +59,8 @@ wait 6
 wait 12
 shot 05-standards-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 tick
 expect "Tick IEC 60204-1"
 shot 06-tick-card
@@ -65,6 +69,8 @@ wait 10
 wait 12
 shot 06-tick-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 issues
 expect "Open the Issues list"
 shot 07-issues-card
@@ -77,6 +83,8 @@ wait 6
 wait 12
 shot 07-issues-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 waive
 expect "Waive it and name the measure"
 shot 08-waive-card

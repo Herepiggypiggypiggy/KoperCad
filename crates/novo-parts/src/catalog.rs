@@ -36,6 +36,8 @@ const GENERIC_MAKER: &str = "Generic";
 /// workstreams read them (cabinet layout reads the dimensions, cables read
 /// the cores), so they are stable.
 pub mod keys {
+    /// `true` on a part whose values no second reader has checked.
+    pub const NOT_CONFIRMED: &str = "not_confirmed";
     /// Width in mm (along the DIN rail).
     pub const WIDTH_MM: &str = "width_mm";
     /// Height in mm.
@@ -97,6 +99,14 @@ pub struct CatalogPart {
     pub keywords: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dimensions: Option<Dimensions>,
+    /// Where `dimensions` came from. No entry reads as not confirmed. A
+    /// program that does not know this field skips it.
+    #[serde(default, skip_serializing_if = "is_unknown_source")]
+    pub dimensions_source: DataSource,
+    /// No second reader has checked this row's values against the maker's
+    /// data. The app says so wherever it shows or adds up its heat.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub not_confirmed: bool,
     /// Technical data with SI units in the key: `rated_current_a`,
     /// `coil_voltage_v`, `power_kw`, `poles`.
     #[serde(default, skip_serializing_if = "Properties::is_empty")]
@@ -139,6 +149,10 @@ pub struct CatalogPart {
     /// Let-through table of a protective device at 400 V, ascending in Ik.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub let_through: Vec<LetThroughPoint>,
+}
+
+fn is_unknown_source(value: &DataSource) -> bool {
+    *value == DataSource::Unknown
 }
 
 fn is_unknown_lifecycle(value: &Lifecycle) -> bool {
@@ -284,6 +298,9 @@ impl CatalogPart {
                 Value::Text(self.letter_codes.join(",")),
             );
         }
+        if self.not_confirmed {
+            properties.insert(keys::NOT_CONFIRMED.into(), Value::Bool(true));
+        }
         crate::pins::write_properties(self, &mut properties);
         Part {
             id,
@@ -307,6 +324,8 @@ impl CatalogPart {
             }
             None => None,
         };
+        let not_confirmed = matches!(data.get(keys::NOT_CONFIRMED), Some(Value::Bool(true)));
+        data.remove(keys::NOT_CONFIRMED);
         let width = num(&mut data, keys::WIDTH_MM);
         let height = num(&mut data, keys::HEIGHT_MM);
         let depth = num(&mut data, keys::DEPTH_MM);
@@ -347,6 +366,7 @@ impl CatalogPart {
             keywords: Vec::new(),
             dimensions,
             data,
+            not_confirmed,
             ..Default::default()
         }
     }

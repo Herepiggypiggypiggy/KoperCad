@@ -35,7 +35,7 @@ how_nl = [
   "Druk op **Issue A** (of Enter).",
 ]
 point = { ui = "palette.button" }
-expect = { command = "revision.issue" }
+expect = { revisions = 1 }
 solve = [ { issue_revision = { description = "First issue" } } ]
 demo = [ { type = "First issue" }, { key = "Enter" } ]
 
@@ -145,7 +145,7 @@ how_nl = [
   "Druk op **Issue B**.",
 ]
 point = { ui = "palette.button" }
-expect = { command = "revision.issue" }
+expect = { revisions = 2 }
 solve = [ { issue_revision = { description = "Larger pump motor" } } ]
 
 [[step]]

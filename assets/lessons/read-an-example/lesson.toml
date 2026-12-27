@@ -14,6 +14,8 @@ topics = ["example", "gallery"]
 needs = []
 next = ["design-checks"]
 project = "@example:roller-door"
+explain = "A shipped example is a finished project: pages, checks and cabinet. Use it as a model for your own."
+explain_nl = "Een meegeleverd voorbeeld is een afgerond project: pagina's, controles en kast. Gebruik het als model voor je eigen project."
 title_nl = "Lees een meegeleverd voorbeeld"
 summary_nl = "Open het voorbeeld rolpoort en zie hoe een afgerond project is opgebouwd: pagina's, apparaten, kast en controles."
 
@@ -36,6 +38,12 @@ title = "Two contactors, one interlock"
 title_nl = "Twee contactors, één blokkering"
 text = "K1 turns the door one way and K2 the other. On the control page each coil is fed through the other contactor's closed contact, so both can never pull in together."
 text_nl = "K1 draait de poort de ene kant op en K2 de andere. Op de besturingspagina wordt elke spoel gevoed via het verbreekcontact van de andere contactor, zodat beide nooit tegelijk aantrekken."
+how = ["Open page 4 with the Pages list at the top."]
+how_nl = ["Open pagina 4 met de paginalijst bovenaan."]
+expect = { page = "Control: up, down, stop" }
+solve = [ { page = "4" } ]
+hints = ["The control page is named Control: up, down, stop."]
+hints_nl = ["De besturingspagina heet Control: up, down, stop."]
 
 [[step]]
 id = "checks"
@@ -50,6 +58,8 @@ how_nl = [
   "Klik op de knop in de bovenbalk. De lijst opent.",
 ]
 point = { ui = "issue.pill" }
+hints = ["The pill is at the top right."]
+hints_nl = ["De knop staat rechtsboven."]
 expect = { any = [ { clicked = "issue.pill" }, { command = "check.problems" } ] }
 solve = [ { command = "check.problems" } ]
 
@@ -59,10 +69,16 @@ title = "The cabinet is derived"
 title_nl = "De kast is afgeleid"
 text = "Nobody typed the enclosure size. It is the smallest standard size that fits the parts with room to spare. The parts are generic articles with no maker data, which the example says openly."
 text_nl = "Niemand typte de kastmaat. Het is de kleinste standaardmaat waarin de onderdelen met ruimte passen. De onderdelen zijn generieke artikelen zonder fabrikantgegevens, wat het voorbeeld eerlijk zegt."
+how = ["Press {key:view.cabinet}."]
+how_nl = ["Druk op {key:view.cabinet}."]
+expect = { command = "view.cabinet" }
+solve = [ { command = "view.cabinet" } ]
+hints = ["The Cabinet button is in the switcher at the top."]
+hints_nl = ["De knop Cabinet staat in de schakelaar bovenaan."]
 
 [[step]]
 id = "own"
 title = "Make your own"
 title_nl = "Maak je eigen"
-text = "An example is a folder of small text files. `kopercad-cli example new <id>` writes an empty one and `example build` turns it into a project. The steps are in docs/examples/BUILDING.md."
-text_nl = "Een voorbeeld is een map met kleine tekstbestanden. `kopercad-cli example new <id>` schrijft een lege en `example build` maakt er een project van. De stappen staan in docs/examples/BUILDING.md."
+text = "To build your own from this one, save a copy with Save as and change it. The shipped example stays as it was, so you can always open it again."
+text_nl = "Wil je zelf verder bouwen, bewaar dan een kopie met Opslaan als en pas die aan. Het meegeleverde voorbeeld blijft zoals het was, dus je kunt het altijd weer openen."

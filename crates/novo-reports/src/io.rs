@@ -45,8 +45,13 @@ impl Report for IoList {
 
     fn generate(&self, project: &Project) -> ReportOutput {
         let index = novo_plc::PlcIndex::build(project, &novo_plc::FromKey);
+        let netlist = novo_core::Netlist::build(project);
+        let loose = index.loose_rows_with(project, &netlist);
+        let all = index.io_rows_with(project, &netlist);
+        // Only projects with a safety card carry the column, so others read as before.
+        let safety = all.iter().any(|r| r.safe);
         let columns = || {
-            vec![
+            let mut list = vec![
                 Column::new("address", "Address", 14.0),
                 Column::new("type", "Type", 8.0),
                 Column::new("card", "Card", 18.0),
@@ -56,13 +61,14 @@ impl Report for IoList {
                 Column::new("terminal", "Terminal", 16.0),
                 Column::new("connected", "Connected to", 24.0),
                 Column::new("drawn", "Drawn at", 10.0),
-            ]
+            ];
+            if safety {
+                list.insert(3, Column::new("safety", "Safety", 8.0));
+            }
+            list
         };
         let mut sections: Vec<Section> = Vec::new();
-        let netlist = novo_core::Netlist::build(project);
-        let loose = index.loose_rows_with(project, &netlist);
-        let rows = index
-            .io_rows_with(project, &netlist)
+        let rows = all
             .into_iter()
             .map(|r| (false, r))
             .chain(loose.into_iter().map(|r| (true, r)));
@@ -97,24 +103,25 @@ impl Report for IoList {
             } else {
                 row.signal.clone()
             };
-            section.push(
-                vec![
-                    Cell::from(row.address.clone()),
-                    Cell::text(row.kind.to_string()),
-                    Cell::text(row.card_tag.clone()),
-                    if is_loose {
-                        Cell::text("")
-                    } else {
-                        Cell::Int(i64::from(row.channel))
-                    },
-                    Cell::text(row.pin.clone()),
-                    Cell::text(signal),
-                    Cell::text(names(&row.terminals)),
-                    Cell::text(names(&row.connected)),
-                    Cell::from(row.drawn_at.as_ref().map(|(at, _)| at.clone())),
-                ],
-                sources,
-            );
+            let mut cells = vec![
+                Cell::from(row.address.clone()),
+                Cell::text(row.kind.to_string()),
+                Cell::text(row.card_tag.clone()),
+                if is_loose {
+                    Cell::text("")
+                } else {
+                    Cell::Int(i64::from(row.channel))
+                },
+                Cell::text(row.pin.clone()),
+                Cell::text(signal),
+                Cell::text(names(&row.terminals)),
+                Cell::text(names(&row.connected)),
+                Cell::from(row.drawn_at.as_ref().map(|(at, _)| at.clone())),
+            ];
+            if safety {
+                cells.insert(3, Cell::text(if row.safe { "safety" } else { "" }));
+            }
+            section.push(cells, sources);
         }
         ReportOutput {
             report: Self::ID.into(),

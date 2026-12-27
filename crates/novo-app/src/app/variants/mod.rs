@@ -116,6 +116,8 @@ pub(super) struct CabinetHeat {
     pub watts: f64,
     /// Cabinet devices with no loss figure (counted as 0 W).
     pub without_figure: usize,
+    /// Devices whose figure no second reader has checked.
+    pub unconfirmed: usize,
 }
 
 /// Heat inside the cabinets when the machine is built as `assignment`: the
@@ -124,15 +126,21 @@ pub(super) struct CabinetHeat {
 /// temperature; the Heat view does that.
 pub(super) fn cabinet_heat(project: &Project, assignment: &Assignment) -> Option<CabinetHeat> {
     let made = options::variant_project(project, assignment).ok()?;
-    let (mut watts, mut without_figure) = (0.0, 0);
+    let (mut watts, mut without_figure, mut unconfirmed) = (0.0, 0, 0);
     for structure in made.structures().filter(|s| s.enclosure) {
         let devices = novo_layout::sizing_model::sizing_devices(&made, structure.id);
         watts += novo_layout::sizing::total_loss(&devices);
         without_figure += devices.iter().filter(|d| d.power_loss <= 0.0).count();
+        let off = novo_layout::model::off_plate_devices(&made, structure.id);
+        unconfirmed += novo_layout::model::belonging(&made, structure.id)
+            .into_iter()
+            .filter(|d| !off.contains(&d.id.raw()) && novo_parts::loss_unconfirmed(&made, d))
+            .count();
     }
     Some(CabinetHeat {
         watts,
         without_figure,
+        unconfirmed,
     })
 }
 
@@ -360,7 +368,10 @@ always show everything.",
                         );
                         let save = ui.add_enabled(
                             !win.variant_name.trim().is_empty() && !defs.is_empty(),
-                            egui::Button::new("Save current choice as a variant"),
+                            egui::Button::new(save_variant_label(
+                                options::variants(&project).iter().map(|v| v.name.as_str()),
+                                &win.variant_name,
+                            )),
                         );
                         variant_rects = Some((name_box.rect, save.rect));
                         if save.clicked() {
@@ -426,6 +437,12 @@ devices and wires (or the page, when nothing is selected) then appear only with 
                                 if first {
                                     first = false;
                                     tie_first = Some(button.rect);
+                                    if crate::app::panel_dock::first_pass_of_step_in(
+                                        ui.ctx(),
+                                        crate::app::learn::focus::OPTIONS,
+                                    ) {
+                                        ui.scroll_to_rect(button.rect, Some(egui::Align::Center));
+                                    }
                                 }
                                 if button.clicked() {
                                     tie = Some((def.clone(), value));
@@ -480,7 +497,10 @@ devices and wires (or the page, when nothing is selected) then appear only with 
         if let Some(def) = define {
             touched = true;
             let id = def.id.clone();
-            if self.edit_project("Add option", |tx| options::define_option(tx, def)) {
+            // Defining an id again replaces the option; this form only adds.
+            if let Some(taken) = defs.iter().find(|o| o.id == id) {
+                win.error = Some(taken_message(taken));
+            } else if self.edit_project("Add option", |tx| options::define_option(tx, def)) {
                 win.error = None;
                 win.new = NewOption::default();
             } else {
@@ -537,6 +557,7 @@ devices and wires (or the page, when nothing is selected) then appear only with 
             self.untie_command();
         }
         if export_variant {
+            self.learn_command("export.variant_pdf");
             self.export_variant_pdf(None);
         }
         let _ = touched;
@@ -605,13 +626,10 @@ devices and wires (or the page, when nothing is selected) then appear only with 
         match result {
             Ok(h) => {
                 self.wb.exports.sheets.insert(path.to_owned(), h);
-                self.message(
-                    Level::Info,
-                    format!(
-                        "Exported the {label} variant ({} pages) to {}",
-                        made.pages().count(),
-                        path.display()
-                    ),
+                self.message_file(
+                    // No page count: long lists and the checks add sheets.
+                    format!("Exported the {label} variant to {}", path.display()),
+                    path,
                 );
                 self.wb.exports.last = Some(path.to_owned());
                 Some(path.to_owned())
@@ -668,9 +686,9 @@ devices and wires (or the page, when nothing is selected) then appear only with 
         match write_replacing(path, &bytes) {
             Ok(()) => {
                 self.wb.exports.sheets.insert(path.to_owned(), hash(&bytes));
-                self.message(
-                    Level::Info,
+                self.message_file(
                     format!("Exported {} rows to {}", sheet.rows.len(), path.display()),
+                    path,
                 );
                 self.wb.exports.last = Some(path.to_owned());
                 Some(path.to_owned())
@@ -1025,6 +1043,22 @@ fn choice_position(choices: &[String], stored: &str) -> usize {
     choices.iter().position(|c| c == stored).unwrap_or(0)
 }
 
+/// Saving under a name that is there already replaces it, so the button says so.
+fn save_variant_label<'a>(mut names: impl Iterator<Item = &'a str>, typed: &str) -> String {
+    match names.find(|n| n.eq_ignore_ascii_case(typed.trim())) {
+        Some(name) => format!("Replace variant {name}"),
+        None => "Save current choice as a variant".to_owned(),
+    }
+}
+
+fn taken_message(taken: &OptionDef) -> String {
+    format!(
+        "'{}' is already used in conditions by {}. Type another id, or remove that option first.",
+        taken.id,
+        taken.label()
+    )
+}
+
 fn add_option_form(
     ui: &mut egui::Ui,
     form: &mut NewOption,
@@ -1180,6 +1214,12 @@ fn configuration_section(ui: &mut egui::Ui, shown: &Shown, compare: &str) {
              reads them. It is what the devices put in, not a temperature: the Heat view \
              works that out.",
         );
+        if h.unconfirmed > 0 {
+            ui.weak(format!(
+                "{} loss figures are not confirmed: no second reader has checked them",
+                h.unconfirmed
+            ));
+        }
         if h.without_figure > 0 {
             ui.weak(format!(
                 "{} cabinet devices have no loss figure and count as 0 W",
@@ -1496,6 +1536,21 @@ mod tests {
         assert_eq!(draft.feed(30.0, false, true), None);
         // A typed entry changes and ends in the same frame.
         assert_eq!(draft.feed(5.0, true, true), Some(5.0));
+    }
+
+    #[test]
+    fn an_existing_variant_name_says_replace() {
+        let names = ["Export 480 V"];
+        let label = |typed| save_variant_label(names.iter().copied(), typed);
+        assert_eq!(label("export 480 v "), "Replace variant Export 480 V");
+        assert_eq!(label("Other"), "Save current choice as a variant");
+    }
+
+    #[test]
+    fn a_taken_id_names_the_option_that_has_it() {
+        let taken = OptionDef::yes_no("pump", "Pump", false);
+        let message = taken_message(&taken);
+        assert!(message.starts_with("'pump' is already used in conditions by Pump."));
     }
 
     #[test]

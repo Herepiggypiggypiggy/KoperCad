@@ -1,4 +1,4 @@
 tests = [
-  "crates/novo-app/src/app/lesson/claims_lea105_tests.rs::the_contents_lists_twelve_pages_and_thirteen_after_a_new_page",
+  "crates/novo-app/src/app/lesson/claims_lea105_tests.rs::the_contents_lists_ten_pages_and_eleven_after_a_new_page",
   "crates/novo-app/src/app/lesson/claims_lea105_tests.rs::the_device_list_has_nine_devices_and_the_wire_list_25_connections",
 ]

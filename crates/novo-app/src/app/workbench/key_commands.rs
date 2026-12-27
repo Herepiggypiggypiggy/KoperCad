@@ -119,10 +119,12 @@ impl NovoApp {
         if command == "edit.delete" {
             return self.declines_proposal();
         }
-        // The editor reads the page keys only while the pointer is on the
+        // The editor reads the page keys and W only while the pointer is on the
         // drawing; with it on the lesson card or a panel nobody would.
-        if matches!(command, "nav.next_page" | "nav.previous_page")
-            && self.workspace() == Workspace::Schematic
+        if matches!(
+            command,
+            "nav.next_page" | "nav.previous_page" | "tool.connect"
+        ) && self.workspace() == Workspace::Schematic
             && self.wb.pointer.world.is_none()
         {
             return self.is_open();

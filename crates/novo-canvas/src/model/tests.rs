@@ -1102,6 +1102,148 @@ fn a_strip_name_goes_above_when_another_strip_stands_left() {
 }
 
 #[test]
+fn a_strip_name_above_the_row_goes_right_of_its_terminal_when_a_wire_runs_left_of_it() {
+    let mut doc = Document::default();
+    let ((page, near, head), _) = doc
+        .transact("strips", |tx| {
+            let page = tx.add_page("1")?;
+            let mut ids = Vec::new();
+            for (tag, x) in [("-X1", 104.0), ("+CAB-X2", 112.0)] {
+                let s = tx.add_terminal_strip(DeviceTag::parse(tag)?)?;
+                let t = tx.add_terminal(s, "1")?;
+                ids.push(tx.place_symbol(
+                    page,
+                    "iec/terminal",
+                    MPlacement::at(Point::new(x, 50.0)),
+                    vec![Pin::new("1", 0.0, -2.5), Pin::new("2", 0.0, 2.5)],
+                    SymbolRole::Terminal { terminals: vec![t] },
+                )?);
+            }
+            Ok((page, ids[0], ids[1]))
+        })
+        .unwrap();
+    let place = |ps: &PageScene| {
+        let item = ps.scene().get(item_id(head)).unwrap();
+        let label = item.labels.iter().find(|l| l.text == "+CAB-X2").unwrap();
+        label.bounds()
+    };
+    let mut ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+    assert!(place(&ps).max.x < 112.0);
+    // A wire up from the neighbour, in the open drawing just as in one built afresh.
+    let (wire, changes) = doc
+        .transact("wire", |tx| {
+            let up = tx.add_junction(page, Point::new(104.0, 20.0))?;
+            tx.connect(Endpoint::pin(near, 0), Endpoint::from(up))
+        })
+        .unwrap();
+    ps.apply(doc.project(), &changes, &PlaceholderArt);
+    assert!(place(&ps).min.x > 112.0, "{:?}", place(&ps));
+    let fresh = PageScene::new(doc.project(), page, &PlaceholderArt);
+    assert_eq!(place(&ps), place(&fresh));
+    let (_, changes) = doc.transact("away", |tx| tx.remove(wire)).unwrap();
+    ps.apply(doc.project(), &changes, &PlaceholderArt);
+    assert!(place(&ps).max.x < 112.0);
+}
+
+/// A terminal with its name on top, as far right of its middle as the name says.
+struct NameOnTop;
+impl SymbolArt for NameOnTop {
+    fn artwork(&self, _: &SymbolInstance) -> Option<Vec<Primitive>> {
+        None
+    }
+    fn tag_anchor(&self, s: &SymbolInstance) -> Option<(Vec2, Anchor)> {
+        let far = s.symbol.0 == "test/name_far";
+        Some((
+            Vec2::new(if far { 5.0 } else { -20.0 }, -4.0),
+            Anchor::Center,
+        ))
+    }
+}
+
+#[test]
+fn a_strip_name_above_the_row_clears_a_terminal_name_hanging_over_it() {
+    let mut doc = Document::default();
+    let ((page, left, head), _) = doc
+        .transact("strips", |tx| {
+            let page = tx.add_page("1")?;
+            let mut ids = Vec::new();
+            for (tag, x) in [("-X1", 100.0), ("-X2", 112.0)] {
+                let s = tx.add_terminal_strip(DeviceTag::parse(tag)?)?;
+                let t = tx.add_terminal(s, "1")?;
+                ids.push(tx.place_symbol(
+                    page,
+                    "test/name_near",
+                    MPlacement::at(Point::new(x, 50.0)),
+                    vec![Pin::new("1", 0.0, -2.5), Pin::new("2", 0.0, 2.5)],
+                    SymbolRole::Terminal { terminals: vec![t] },
+                )?);
+            }
+            Ok((page, ids[0], ids[1]))
+        })
+        .unwrap();
+    let strip = |ps: &PageScene| {
+        let item = ps.scene().get(item_id(head)).unwrap();
+        item.labels.iter().find(|l| l.text == "-X2").unwrap().pos.y
+    };
+    let mut ps = PageScene::new(doc.project(), page, &NameOnTop);
+    let free = strip(&ps);
+    // The neighbour's name moves over the strip name: that one goes closer to its row, in the
+    // open drawing just as in one built afresh.
+    let (_, changes) = doc
+        .transact("other symbol", |tx| {
+            tx.update::<SymbolInstance>(left, |s| s.symbol.0 = "test/name_far".into())
+        })
+        .unwrap();
+    ps.apply(doc.project(), &changes, &NameOnTop);
+    assert!(strip(&ps) > free, "{} against {free}", strip(&ps));
+    let fresh = PageScene::new(doc.project(), page, &NameOnTop);
+    assert_eq!(strip(&ps), strip(&fresh));
+}
+
+#[test]
+fn a_tag_with_only_tight_places_left_takes_one_instead_of_a_line() {
+    // Lines so close together that a tag fits between two of them, but not with the usual air.
+    let height = Label::new(Vec2::ZERO, "-K1", ModelStyle::default().tag_height)
+        .bounds()
+        .size()
+        .y;
+    let step = f64::from(height) + 0.79;
+    let mut doc = Document::default();
+    let ((page, coil), _) = doc
+        .transact("coil", |tx| {
+            let page = tx.add_page("1")?;
+            let d = tx.add_device(DeviceTag::parse("-K1")?, "Coil")?;
+            let coil = tx.place_symbol(
+                page,
+                "iec/coil",
+                MPlacement::at(Point::new(100.0, 100.0)),
+                vec![Pin::new("A1", 0.0, -5.0), Pin::new("A2", 0.0, 5.0)],
+                SymbolRole::Device {
+                    device: d,
+                    main: true,
+                },
+            )?;
+            for k in -10..=10 {
+                let y = 100.0 + step * f64::from(k);
+                let a = tx.add_junction(page, Point::new(40.0, y))?;
+                let b = tx.add_junction(page, Point::new(160.0, y))?;
+                tx.connect(Endpoint::from(a), Endpoint::from(b))?;
+            }
+            Ok((page, coil))
+        })
+        .unwrap();
+    let ps = PageScene::new(doc.project(), page, &RightTag);
+    let b = ps.scene().get(item_id(coil)).unwrap().labels[0].bounds();
+    for k in -10..=10 {
+        let y = 100.0 + step as f32 * k as f32;
+        assert!(
+            b.max.y <= y || b.min.y >= y,
+            "{b:?} lies on the line at {y}"
+        );
+    }
+}
+
+#[test]
 fn a_device_moved_beside_terminals_redraws_their_names() {
     let mut doc = Document::default();
     let ((page, syms, dev), _) = doc
@@ -2500,6 +2642,58 @@ fn the_title_block_prints_the_page_and_the_set_revision() {
 }
 
 #[test]
+fn the_revision_table_moves_off_a_part_drawn_where_it_stood() {
+    let (mut doc, page, ..) = doc();
+    let mut ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+    let revisions = TitleRevisions {
+        table: vec![RevisionRow {
+            index: "A".into(),
+            ..RevisionRow::default()
+        }],
+        ..TitleRevisions::default()
+    };
+    ps.set_revisions(doc.project(), Some(revisions));
+    let head = |ps: &PageScene| {
+        ps.scene()
+            .get(item_id(page))
+            .unwrap()
+            .labels
+            .iter()
+            .find(|l| l.text == "Changed")
+            .expect("the table has a head row")
+            .pos
+    };
+    let above = head(&ps);
+    let (motor, changes) = doc
+        .transact("motor", |tx| {
+            let device = tx.add_device(DeviceTag::parse("-M1")?, "Motor")?;
+            tx.place_symbol(
+                page,
+                "iec/coil",
+                MPlacement::at(Point::new(f64::from(above.x), f64::from(above.y))),
+                Vec::new(),
+                SymbolRole::Device { device, main: true },
+            )
+        })
+        .unwrap();
+    ps.apply(doc.project(), &changes, &PlaceholderArt);
+    let moved = head(&ps);
+    let part = ps.scene().item_bounds(item_id(motor)).unwrap();
+    assert!(moved != above, "the table left the part's place");
+    assert!(
+        !part.intersects(&crate::Aabb::from_corners(moved, moved)),
+        "{moved} is on {part:?}"
+    );
+    // Built afresh it stands in the same place.
+    ps.rebuild(doc.project(), &PlaceholderArt);
+    assert_eq!(head(&ps), moved);
+    // With the part gone it goes back above the title block.
+    let (_, changes) = doc.transact("delete", |tx| tx.remove(motor)).unwrap();
+    ps.apply(doc.project(), &changes, &PlaceholderArt);
+    assert_eq!(head(&ps), above);
+}
+
+#[test]
 fn frame_has_columns_and_title_block() {
     let (mut doc, page, ..) = doc();
     doc.transact("info", |tx| {
@@ -2922,4 +3116,299 @@ fn a_pin_name_keeps_off_the_frame_line() {
         b.max.x < fx - 0.3 || b.min.x > fx + 0.3,
         "name {b:?} touches the frame line at x = {fx}"
     );
+}
+
+/// Terminals whose library drawing asks for the name in the middle, below the circle.
+struct NameBelow;
+
+impl SymbolArt for NameBelow {
+    fn artwork(&self, _: &SymbolInstance) -> Option<Vec<Primitive>> {
+        None
+    }
+    fn tag_anchor(&self, _: &SymbolInstance) -> Option<(Vec2, Anchor)> {
+        Some((Vec2::new(0.0, 4.0), Anchor::Center))
+    }
+}
+
+/// A row of terminals named `names`, each `pitch` right of the one before, drawn as `symbol`.
+fn terminal_row(symbol: &str, names: &[&str], pitch: f64) -> (Document, PageId, Vec<SymbolId>) {
+    let mut doc = Document::default();
+    let ((page, syms), _) = doc
+        .transact("row", |tx| {
+            let page = tx.add_page("1")?;
+            let mut syms = Vec::new();
+            for (i, name) in names.iter().enumerate() {
+                // Every terminal in a strip of its own: neighbours of any strip count.
+                let strip = tx.add_terminal_strip(DeviceTag::parse(&format!("-X{i}"))?)?;
+                let t = tx.add_terminal(strip, *name)?;
+                syms.push(tx.place_symbol(
+                    page,
+                    symbol,
+                    MPlacement::at(Point::new(100.0 + pitch * i as f64, 50.0)),
+                    vec![Pin::new("1", 0.0, -8.0), Pin::new("2", 0.0, 8.0)],
+                    SymbolRole::Terminal { terminals: vec![t] },
+                )?);
+            }
+            Ok((page, syms))
+        })
+        .unwrap();
+    (doc, page, syms)
+}
+
+#[test]
+fn names_of_a_tight_terminal_row_stand_right_of_their_leads() {
+    for symbol in ["iec/terminals/terminal", "iec/terminals/terminal_pe"] {
+        let (doc, page, syms) = terminal_row(symbol, &["11", "12", "13"], 6.5);
+        let ps = PageScene::new(doc.project(), page, &NameBelow);
+        let mut boxes = Vec::new();
+        for (i, s) in syms.iter().enumerate() {
+            let name = &ps.scene().get(item_id(*s)).unwrap().labels[0];
+            let b = name.bounds();
+            let lead = 100.0 + 6.5 * i as f32;
+            assert!(b.min.x > lead + 1.0, "{symbol}: name on its lead, {b:?}");
+            assert!(
+                b.max.x < lead + 6.5,
+                "{symbol}: name on the next lead, {b:?}"
+            );
+            boxes.push(b);
+        }
+        // All on one row.
+        assert!(
+            boxes
+                .windows(2)
+                .all(|w| (w[0].min.y - w[1].min.y).abs() < 0.01)
+        );
+    }
+}
+
+#[test]
+fn a_terminal_name_wider_than_its_gap_stands_upright() {
+    let (doc, page, syms) = terminal_row("iec/terminals/terminal", &["L1.1", "L2.1", "PE"], 6.0);
+    let ps = PageScene::new(doc.project(), page, &NameBelow);
+    let name = |i: usize| &ps.scene().get(item_id(syms[i])).unwrap().labels[0];
+    for i in 0..2 {
+        assert_ne!(name(i).rotation, 0.0, "{}", name(i).text);
+        let (b, lead) = (name(i).bounds(), 100.0 + 6.0 * i as f32);
+        assert!(b.min.x > lead && b.max.x < lead + 6.0, "{b:?}");
+    }
+    // The last has no neighbour on its right and stays level.
+    assert_eq!(name(2).rotation, 0.0);
+}
+
+/// Numbered wires, each from one point to another; wires that meet share a junction.
+type NumberedWire = (&'static str, (f64, f64), (f64, f64));
+
+fn numbered_wires(wires: &[NumberedWire]) -> (Document, PageId, Vec<WireId>) {
+    let mut doc = Document::default();
+    let ((page, ids), _) = doc
+        .transact("wires", |tx| {
+            let page = tx.add_page("1")?;
+            let mut at: Vec<((f64, f64), JunctionId)> = Vec::new();
+            let mut ids = Vec::new();
+            for &(number, a, b) in wires {
+                let mut end = |tx: &mut novo_core::Tx<'_>, p| -> novo_core::Result<Endpoint> {
+                    if let Some((_, j)) = at.iter().find(|(q, _)| *q == p) {
+                        return Ok(Endpoint::from(*j));
+                    }
+                    let j = tx.add_junction(page, Point::new(p.0, p.1))?;
+                    at.push((p, j));
+                    Ok(Endpoint::from(j))
+                };
+                let (from, to) = (end(tx, a)?, end(tx, b)?);
+                let w = tx.connect(from, to)?;
+                tx.update::<novo_core::Wire>(w, |w| {
+                    w.number = (!number.is_empty()).then(|| number.into());
+                })?;
+                ids.push(w);
+            }
+            Ok((page, ids))
+        })
+        .unwrap();
+    (doc, page, ids)
+}
+
+#[test]
+fn a_wire_number_slides_off_a_wire_that_crosses_it() {
+    let level = ("21", (40.0, 100.0), (100.0, 100.0));
+    let (doc, page, ids) = numbered_wires(&[level]);
+    let ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+    let number = |ps: &PageScene, w| ps.scene().get(item_id(w)).unwrap().labels[0].clone();
+    assert_eq!(
+        number(&ps, ids[0]).pos.x,
+        70.0,
+        "alone it stands in the middle"
+    );
+
+    let (mut doc, page, ids) = numbered_wires(&[level, ("", (70.0, 60.0), (70.0, 140.0))]);
+    let mut ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+    let b = number(&ps, ids[0]).bounds();
+    assert!(b.max.x < 70.0 || b.min.x > 70.0, "{b:?} is crossed at 70");
+    assert!(b.min.x >= 40.0 && b.max.x <= 100.0, "{b:?} left its wire");
+    // It goes back when the crossing wire goes, as on a page drawn afresh.
+    let (_, changes) = doc.transact("delete", |tx| tx.remove(ids[1])).unwrap();
+    ps.apply(doc.project(), &changes, &PlaceholderArt);
+    assert_eq!(number(&ps, ids[0]).pos.x, 70.0);
+}
+
+/// The search for a place along a wire of 100 km never ended and filled the memory.
+#[test]
+fn a_wire_number_finds_its_place_on_a_very_long_wire() {
+    for far in [1.0e6, 1.0e8, 1.0e12] {
+        let long = ("21", (0.0, 100.0), (far, 100.0));
+        let crossing = ("", (far / 2.0, 60.0), (far / 2.0, 140.0));
+        let (doc, page, ids) = numbered_wires(&[long, crossing]);
+        let ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+        let label = &ps.scene().get(item_id(ids[0])).unwrap().labels[0];
+        assert!(label.pos.x.is_finite() && label.text == "21", "{far}");
+    }
+}
+
+#[test]
+fn a_short_link_without_room_shows_no_number_when_the_wire_beside_it_does() {
+    let crossing = ("", (101.5, 60.0), (101.5, 140.0));
+    for (link, text) in [("5", ""), ("6", "6")] {
+        let (doc, page, ids) = numbered_wires(&[
+            ("5", (40.0, 100.0), (100.0, 100.0)),
+            (link, (100.0, 100.0), (103.0, 100.0)),
+            crossing,
+        ]);
+        let ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+        let number = |w| ps.scene().get(item_id(w)).unwrap().labels[0].text.clone();
+        assert_eq!(number(ids[0]), "5");
+        assert_eq!(
+            number(ids[1]),
+            text,
+            "a number of its own is never left out"
+        );
+    }
+}
+
+#[test]
+fn an_open_wire_end_that_names_a_potential_shows_the_name() {
+    let (mut doc, page, ids) = numbered_wires(&[("2", (100.0, 60.0), (100.0, 90.0))]);
+    let mut ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+    let named = |ps: &PageScene, doc: &Document| -> Vec<(String, Vec2)> {
+        doc.project()
+            .page_contents(page)
+            .junctions
+            .iter()
+            .flat_map(|j| ps.scene().get(item_id(*j)).unwrap().labels.clone())
+            .map(|l| (l.text.clone(), l.bounds().center()))
+            .collect()
+    };
+    assert_eq!(named(&ps, &doc), []);
+    let (_, changes) = doc
+        .transact("name", |tx| {
+            let l0 = tx.add_potential("L.0", novo_core::PotentialKind::Line)?;
+            tx.update::<novo_core::Wire>(ids[0], |w| w.potential = Some(l0))
+        })
+        .unwrap();
+    ps.apply(doc.project(), &changes, &PlaceholderArt);
+    let names = named(&ps, &doc);
+    assert_eq!(
+        names.len(),
+        2,
+        "both ends of a wire that hangs loose: {names:?}"
+    );
+    assert!(
+        names
+            .iter()
+            .all(|(text, at)| text == "L.0" && (at.y < 60.0 || at.y > 90.0))
+    );
+}
+
+#[test]
+fn the_name_at_a_named_wire_end_takes_the_tag_colour_not_black() {
+    let mut doc = Document::default();
+    let ((page, junction), _) = doc
+        .transact("named end", |tx| {
+            let page = tx.add_page("1")?;
+            let a = tx.add_junction(page, Point::new(40.0, 40.0))?;
+            let b = tx.add_junction(page, Point::new(80.0, 40.0))?;
+            let wire = tx.connect(Endpoint::from(a), Endpoint::from(b))?;
+            let pot = tx.add_potential("L1", novo_core::PotentialKind::default())?;
+            tx.update::<novo_core::Wire>(wire, |w| w.potential = Some(pot))?;
+            Ok((page, a))
+        })
+        .unwrap();
+    let ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+    let label = &ps.scene().get(item_id(junction)).unwrap().labels[0];
+    assert_eq!(label.text, "L1");
+    assert_eq!(label.color, ModelStyle::default().tag_color);
+}
+
+/// A part number between two devices is read as the part of the nearer one, so on a page where
+/// the places next to its own tag are taken it still stands nearer to its own device.
+#[test]
+fn a_part_number_stands_nearer_to_its_own_device() {
+    for spacing in [16.0, 20.0, 24.0, 32.0] {
+        let mut doc = Document::default();
+        let (page, _) = doc
+            .transact("setup", |tx| {
+                let page = tx.add_page("1")?;
+                for i in 0..5 {
+                    let at = |y| MPlacement::at(Point::new(80.0 + spacing * f64::from(i), y));
+                    let device = tx.add_device(DeviceTag::parse(&format!("-B{i}"))?, "Switch")?;
+                    let part = tx.add_part("", format!("THERMO-NC-12{i}C"))?;
+                    tx.assign_part(device, part)?;
+                    let pins = || vec![Pin::new("1", 0.0, -5.0), Pin::new("2", 0.0, 5.0)];
+                    let role = SymbolRole::Device { device, main: true };
+                    let switch = tx.place_symbol(page, "iec/no", at(100.0), pins(), role)?;
+                    let coil = tx.add_device(DeviceTag::parse(&format!("-K{i}"))?, "Relay")?;
+                    let role = SymbolRole::Device {
+                        device: coil,
+                        main: true,
+                    };
+                    let relay = tx.place_symbol(page, "iec/coil", at(120.0), pins(), role)?;
+                    tx.connect(Endpoint::pin(switch, 1), Endpoint::pin(relay, 0))?;
+                }
+                Ok(page)
+            })
+            .unwrap();
+        let mut ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+        ps.style.part_numbers_default = true;
+        ps.rebuild(doc.project(), &PlaceholderArt);
+        let parts = ps.scene().iter().flat_map(|(_, i)| &i.labels);
+        let parts = parts
+            .filter(|l| l.text.replace('\n', "").starts_with("THERMO"))
+            .count();
+        assert!(parts > 0, "at {spacing} mm the page shows no part numbers");
+        assert_eq!(ps.parts_astray(), [], "at {spacing} mm");
+    }
+}
+
+/// PW-A-040: on a wire shorter than the tag, the tag ran along it through the terminals.
+#[test]
+fn a_cable_tag_on_a_short_upright_wire_stands_level_beside_it() {
+    let (mut doc, page, _) = bent_wire();
+    let (wire, _) = doc
+        .transact("short", |tx| {
+            let sym = tx.place_symbol(
+                page,
+                "iec/terminal",
+                MPlacement::at(Point::new(200.0, 90.0)),
+                vec![Pin::new("1", 0.0, -2.5), Pin::new("2", 0.0, 2.5)],
+                SymbolRole::Unassigned,
+            )?;
+            let wire = tx.connect(
+                Endpoint::pin(sym, 1),
+                Endpoint::Free {
+                    at: Point::new(200.0, 97.0),
+                },
+            )?;
+            let mut core = novo_core::CableCore::new("1");
+            core.wire = Some(wire);
+            tx.add_cable(DeviceTag::parse("=PRESS-W4").unwrap(), vec![core])?;
+            Ok(wire)
+        })
+        .unwrap();
+    let ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+    let item = ps.scene().get(item_id(wire)).unwrap();
+    let tag = item
+        .labels
+        .iter()
+        .find(|l| l.text == "=PRESS-W4")
+        .expect("cable tag");
+    assert_eq!(tag.rotation, 0.0, "level, not along the wire");
+    assert!(tag.bounds().max.x < 200.0, "left of the wire: {tag:?}");
 }

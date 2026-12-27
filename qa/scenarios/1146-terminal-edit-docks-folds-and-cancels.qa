@@ -29,7 +29,7 @@ key Enter
 wait 30
 expect "Nothing matches yet"
 shot rename-docked
-click 1061 301
+click 1061 321
 wait 30
 expect_not "Nothing matches yet"
 shot rename-folded
@@ -43,7 +43,7 @@ wait 4
 text "1"
 wait 10
 shot typed-not-applied
-click 1351 301
+click 1351 321
 wait 30
 expect_not "Nothing matches yet"
 expect_not "Renamed"

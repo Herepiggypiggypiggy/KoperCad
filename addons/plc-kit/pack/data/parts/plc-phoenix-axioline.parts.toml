@@ -47,6 +47,7 @@ description = "16 digital outputs"
 letter_codes = ["A"]
 keywords = ["plc", "phoenix", "axioline", "dq"]
 dimensions = { width_mm = 35.0, height_mm = 126.1, depth_mm = 54.0 }
+dimensions_source = "maker_datasheet"
 data = { plc_role = "dq", plc_family = "phoenix-axioline-f", max_ambient_c = 60.0, backplane_current_a = 0.06, backplane_voltage_v = 5.0, power_loss_w = 0.3, "plc.channels" = "DQ16", channel_current_a = 0.5 }
 sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact data sheet for 2688349 (copy hosted by a distributor): https://docs.rs-online.com/2f78/A700000006464265.pdf The current from the UBus is for hardware 03 and later (120 mA before). Estimated, not stated there: heat, taken as the UBus draw at 5 V. Size (width, height, depth) is read from the same source." }
@@ -107,6 +108,7 @@ description = "4 analog current inputs"
 letter_codes = ["A"]
 keywords = ["plc", "phoenix", "axioline", "ai"]
 dimensions = { width_mm = 35.0, height_mm = 126.1, depth_mm = 54.0 }
+dimensions_source = "maker_datasheet"
 data = { plc_role = "ai", plc_family = "phoenix-axioline-f", max_ambient_c = 60.0, backplane_current_a = 0.15, backplane_voltage_v = 5.0, power_loss_w = 1.83, "plc.channels" = "AI4" }
 sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", backplane_current_a = "maker_datasheet", backplane_voltage_v = "maker_datasheet", power_loss_w = "maker_datasheet", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact data sheet for 2688491 (copy hosted by a distributor): https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/853/AXL_F_A14_I_1H.pdf Heat is the stated maximum power consumption at UBus and UA (typical 1.5 W). The UBus current is the maximum the sheet states; the typical figure is 120 mA. Size (width, height, depth) is read from the same source." }
@@ -179,6 +181,7 @@ description = "Axioline F bus coupler AXL F BK ETH"
 letter_codes = ["A"]
 keywords = ["plc", "phoenix", "axioline", "coupler"]
 dimensions = { width_mm = 45.0, height_mm = 125.9, depth_mm = 74.0 }
+dimensions_source = "maker_datasheet"
 data = { plc_role = "coupler", plc_family = "phoenix-axioline-f", max_ambient_c = 55.0, supply_voltage_v = 24.0, supply_current_a = 0.583, power_loss_w = 2.5, backplane_output_current_a = 2.0, bus_protocol = "modbus-tcp" }
 sources = { plc_role = "typed", plc_family = "typed", max_ambient_c = "maker_datasheet", supply_voltage_v = "maker_datasheet", supply_current_a = "maker_datasheet", power_loss_w = "maker_datasheet", backplane_output_current_a = "maker_datasheet", bus_protocol = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the Phoenix Contact data sheet for 2688459 (copy hosted by a distributor): https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/771/2688459_Ds.pdf Supply current: maximum with 2 A at UBus; typical 105 mA without I/O modules. Highest ambient: 55 C in any mounting position (60 C on a horizontal rail on a wall). Heat is the typical 2.5 W without I/O modules; what the coupler passes to the modules is counted on them. Size (width, height, depth) is read from the same source." }

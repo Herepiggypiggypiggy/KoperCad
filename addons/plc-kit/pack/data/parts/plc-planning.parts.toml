@@ -1,0 +1,567 @@
+# Planning entries: parts that the wizards, examples, lessons and walks name, after their maker values were removed
+# (the source does not allow reuse, or refuses automated access). Our own round figures, all estimated.
+format = 1
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1769-IQ16"
+type_number = "1769-IQ16"
+description = "Digital input module, DI16 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "di"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "di", plc_family = "rockwell-compact-1769", "plc.channels" = "DI16", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "1769-OB16"
+type_number = "1769-OB16"
+description = "Digital output module, DQ16 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "dq"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "dq", plc_family = "rockwell-compact-1769", "plc.channels" = "DQ16", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1, channel_current_a = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", channel_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-IB16"
+type_number = "5069-IB16"
+description = "Digital input module, DI16 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "di"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "di", plc_family = "rockwell-compact-5000", "plc.channels" = "DI16", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Rockwell Automation"
+order_number = "5069-OB8"
+type_number = "5069-OB8"
+description = "Digital output module, DQ8 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "rockwell", "allen-bradley", "dq"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "dq", plc_family = "rockwell-compact-5000", "plc.channels" = "DQ8", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1, channel_current_a = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", channel_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM241C24R"
+type_number = "TM241C24R"
+description = "Controller CPU, DI14 DQ4 RO6 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "m241", "CPU"]
+dimensions = { width_mm = 100.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "cpu", plc_family = "schneider-m241", "plc.channels" = "DI14 DQ4 RO6", power_loss_w = 8.0, supply_current_a = 0.5, supply_voltage_v = 24.0, backplane_output_current_a = 1.0, max_nodes = 16 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_output_current_a = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM241CE24R"
+type_number = "TM241CE24R"
+description = "Controller CPU, DI14 DQ4 RO6 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "m241", "CPU"]
+dimensions = { width_mm = 100.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "cpu", plc_family = "schneider-m241", "plc.channels" = "DI14 DQ4 RO6", power_loss_w = 8.0, supply_current_a = 0.5, supply_voltage_v = 24.0, backplane_output_current_a = 1.0, max_nodes = 16 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_output_current_a = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM241CE40T"
+type_number = "TM241CE40T"
+description = "Controller CPU, DI24 DQ16 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "m241", "CPU"]
+dimensions = { width_mm = 100.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "cpu", plc_family = "schneider-m241", "plc.channels" = "DI24 DQ16", power_loss_w = 8.0, supply_current_a = 0.5, supply_voltage_v = 24.0, backplane_output_current_a = 1.0, max_nodes = 16 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_output_current_a = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM262M25MESS8T"
+type_number = "TM262M25MESS8T"
+description = "Controller CPU, DI4 DQ4 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "m262", "CPU"]
+dimensions = { width_mm = 100.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "cpu", plc_family = "schneider-m262", "plc.channels" = "DI4 DQ4", power_loss_w = 8.0, supply_current_a = 0.5, supply_voltage_v = 24.0, backplane_output_current_a = 1.0, max_nodes = 16 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_output_current_a = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TMSES4"
+type_number = "TMSES4"
+description = "Communication module (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "tms"]
+dimensions = { width_mm = 40.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "comm", plc_family = "schneider-m262", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM3DI16"
+type_number = "TM3DI16"
+description = "Digital input module, DI16 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "tm3"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "di", plc_family = "schneider-tm3", "plc.channels" = "DI16", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM3DQ16RG"
+type_number = "TM3DQ16RG"
+description = "Digital output module, RO16 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "tm3"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "dq", plc_family = "schneider-tm3", "plc.channels" = "RO16", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1, channel_current_a = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", channel_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM3AQ4"
+type_number = "TM3AQ4"
+description = "Analog output module, AQ4 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "tm3"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "ao", plc_family = "schneider-tm3", "plc.channels" = "AQ4", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Schneider Electric"
+order_number = "TM3XHSC202"
+type_number = "TM3XHSC202"
+description = "Mixed input and output module, DI10 DQ8 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "schneider", "modicon", "tm3"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "mixed_io", plc_family = "schneider-tm3", "plc.channels" = "DI10 DQ8", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1, channel_current_a = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", channel_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7132-6BF01-0BA0"
+type_number = "DQ 8x24VDC/0.5A ST"
+description = "Digital output module, DQ8 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "digital output module"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "dq", plc_family = "siemens-s7-1500", "plc.channels" = "DQ8", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1, channel_current_a = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", channel_current_a = "estimated" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7134-6HD01-0BA1"
+type_number = "AI 4x U/I 2-wire ST"
+description = "Analog input module, AI4 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "analog input module"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "ai", plc_family = "siemens-s7-1500", "plc.channels" = "AI4", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7136-6DB00-0CA0"
+type_number = "F-DQ 4x24VDC/2A PM HF"
+description = "Safety module, DQ4 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "fail-safe", "fail-safe module"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "safety", plc_family = "siemens-s7-1500", "plc.channels" = "DQ4", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7193-6BP00-0BA0" }, quantity = 1 }]
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7155-6AU01-0BN0"
+type_number = "IM 155-6 PN ST"
+description = "Bus coupler (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "et 200sp", "interface module or coupler"]
+dimensions = { width_mm = 50.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "coupler", plc_family = "siemens-s7-1500", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7214-1AG40-0XB0"
+type_number = "CPU 1214C DC/DC/DC"
+description = "Controller CPU, DI14 DQ10 AI2 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1200", "CPU"]
+dimensions = { width_mm = 100.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "cpu", plc_family = "siemens-s7-1200", "plc.channels" = "DI14 DQ10 AI2", power_loss_w = 8.0, supply_current_a = 0.5, supply_voltage_v = 24.0, backplane_output_current_a = 1.0, max_nodes = 16 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_output_current_a = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7214-1BG40-0XB0"
+type_number = "CPU 1214C AC/DC/relay"
+description = "Controller CPU, DI14 RO10 AI2 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1200", "CPU"]
+dimensions = { width_mm = 100.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "cpu", plc_family = "siemens-s7-1200", "plc.channels" = "DI14 RO10 AI2", power_loss_w = 8.0, supply_current_a = 0.5, supply_voltage_v = 24.0, backplane_output_current_a = 1.0, max_nodes = 16 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_output_current_a = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7222-1HF32-0XB0"
+type_number = "SM 1222, DQ 8x relay/2 A"
+description = "Digital output module, RO8 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1200", "digital output module"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "dq", plc_family = "siemens-s7-1200", "plc.channels" = "RO8", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1, channel_current_a = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", channel_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7511-1AK02-0AB0"
+type_number = "CPU 1511-1 PN"
+description = "Controller CPU (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "CPU"]
+dimensions = { width_mm = 100.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", power_loss_w = 8.0, supply_current_a = 0.5, supply_voltage_v = 24.0, backplane_output_current_a = 1.0, max_nodes = 16 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_output_current_a = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7511-1AL03-0AB0"
+type_number = "CPU 1511-1 PN"
+description = "Controller CPU (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "CPU"]
+dimensions = { width_mm = 100.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "cpu", plc_family = "siemens-s7-1500", power_loss_w = 8.0, supply_current_a = 0.5, supply_voltage_v = 24.0, backplane_output_current_a = 1.0, max_nodes = 16 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_output_current_a = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6EP1333-4BA00"
+type_number = "PM 1507"
+description = "Power supply (KoperCAD planning entry)"
+letter_codes = ["T"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "power supply"]
+dimensions = { width_mm = 60.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "psu", plc_family = "siemens-s7-1500", power_loss_w = 12.0, output_voltage_v = 24.0, output_current_a = 5.0 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "estimated", output_voltage_v = "estimated", output_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7521-1BH00-0AB0"
+type_number = "DI 16x24VDC HF"
+description = "Digital input module, DI16 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "digital input module"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "di", plc_family = "siemens-s7-1500", "plc.channels" = "DI16", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7592-1BM00-0XB0" }, quantity = 1 }]
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7522-1BH01-0AB0"
+type_number = "DQ 16x24VDC/0.5A HF"
+description = "Digital output module, DQ16 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "digital output module"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "dq", plc_family = "siemens-s7-1500", "plc.channels" = "DQ16", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1, channel_current_a = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", channel_current_a = "estimated" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7592-1BM00-0XB0" }, quantity = 1 }]
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7531-7KF00-0AB0"
+type_number = "AI 8xU/I/RTD/TC ST"
+description = "Analog input module, AI8 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "analog input module"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "ai", plc_family = "siemens-s7-1500", "plc.channels" = "AI8", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7592-1BM00-0XB0" }, quantity = 1 }]
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7531-7NF00-0AB0"
+type_number = "AI 8xU/I HF"
+description = "Analog input module, AI8 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "analog input module"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "ai", plc_family = "siemens-s7-1500", "plc.channels" = "AI8", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated" }
+accessories = [{ part = { manufacturer = "Siemens", order_number = "6ES7592-1BM00-0XB0" }, quantity = 1 }]
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Siemens"
+order_number = "6ES7592-1BM00-0XB0"
+description = "Accessory (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "siemens", "s7-1500", "et 200mp", "accessory"]
+data = { plc_role = "accessory", plc_family = "siemens-s7-1500" }
+sources = { plc_role = "typed", plc_family = "typed" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Beckhoff"
+order_number = "CX7000"
+type_number = "CX7000"
+description = "Controller CPU, DI8 DQ4 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "beckhoff", "cx", "CPU"]
+dimensions = { width_mm = 100.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "cpu", plc_family = "beckhoff-ethercat", "plc.channels" = "DI8 DQ4", power_loss_w = 8.0, supply_current_a = 0.5, supply_voltage_v = 24.0, backplane_output_current_a = 1.0, max_nodes = 16 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_output_current_a = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Beckhoff"
+order_number = "EK1100"
+type_number = "EK1100"
+description = "Bus coupler (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "beckhoff", "ethercat", "coupler"]
+dimensions = { width_mm = 50.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "coupler", plc_family = "beckhoff-ethercat", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Beckhoff"
+order_number = "EL1008"
+type_number = "EL1008"
+description = "Digital input module, DI8 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "beckhoff", "terminal", "ethercat", "di"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "di", plc_family = "beckhoff-ethercat", "plc.channels" = "DI8", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Beckhoff"
+order_number = "EL2008"
+type_number = "EL2008"
+description = "Digital output module, DQ8 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "beckhoff", "terminal", "ethercat", "dq"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "dq", plc_family = "beckhoff-ethercat", "plc.channels" = "DQ8", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1, channel_current_a = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", channel_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Beckhoff"
+order_number = "EL3064"
+type_number = "EL3064"
+description = "Analog input module, AI4 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "beckhoff", "terminal", "ethercat", "ai"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "ai", plc_family = "beckhoff-ethercat", "plc.channels" = "AI4", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Beckhoff"
+order_number = "EL4134"
+type_number = "EL4134"
+description = "Analog output module, AQ4 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "beckhoff", "terminal", "ethercat", "ao"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "ao", plc_family = "beckhoff-ethercat", "plc.channels" = "AQ4", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "RX40C7"
+type_number = "RX40C7"
+description = "Digital input module, DI16 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "melsec", "di"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "di", plc_family = "mitsubishi-iq-r", "plc.channels" = "DI16", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "RY10R2"
+type_number = "RY10R2"
+description = "Digital output module, RO16 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "melsec", "dq"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "dq", plc_family = "mitsubishi-iq-r", "plc.channels" = "RO16", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1, channel_current_a = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", channel_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "RY41NT2P"
+type_number = "RY41NT2P"
+description = "Digital output module, DQ32 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "melsec", "dq"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "dq", plc_family = "mitsubishi-iq-r", "plc.channels" = "DQ32", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1, channel_current_a = 0.5 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated", channel_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "R04CPU"
+type_number = "R04CPU"
+description = "Controller CPU (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "melsec", "cpu"]
+dimensions = { width_mm = 100.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "cpu", plc_family = "mitsubishi-iq-r", power_loss_w = 8.0, supply_current_a = 0.5, supply_voltage_v = 24.0, backplane_output_current_a = 1.0, max_nodes = 16 }
+sources = { plc_role = "typed", plc_family = "typed", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_output_current_a = "estimated", max_nodes = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "R60AD4"
+type_number = "R60AD4"
+description = "Analog input module, AI4 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "melsec", "ai"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "ai", plc_family = "mitsubishi-iq-r", "plc.channels" = "AI4", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }
+
+[[part]]
+manufacturer = "Mitsubishi Electric"
+order_number = "R60DA4"
+type_number = "R60DA4"
+description = "Analog output module, AQ4 (KoperCAD planning entry)"
+letter_codes = ["A"]
+keywords = ["plc", "mitsubishi", "melsec", "ao"]
+dimensions = { width_mm = 30.0, height_mm = 100.0, depth_mm = 90.0 }
+dimensions_source = "estimated"
+data = { plc_role = "ao", plc_family = "mitsubishi-iq-r", "plc.channels" = "AQ4", power_loss_w = 3.0, supply_current_a = 0.1, supply_voltage_v = 24.0, backplane_current_a = 0.1 }
+sources = { plc_role = "typed", plc_family = "typed", "plc.channels" = "estimated", power_loss_w = "estimated", supply_current_a = "estimated", supply_voltage_v = "estimated", backplane_current_a = "estimated" }
+not_confirmed = true
+provenance = { source = "authored", licence_note = "KoperCAD planning values, our own round figures: the maker's documents were not read for them. The values read from a source that does not allow it were removed on 2026-12-25." }

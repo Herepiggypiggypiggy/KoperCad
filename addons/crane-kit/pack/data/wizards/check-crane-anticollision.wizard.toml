@@ -1,0 +1,92 @@
+format = 1
+
+[wizard]
+id = "check-crane-anticollision"
+title = "Anti-collision distance"
+generator = "generate.crane_anti_collision"
+submit = "Run the check"
+help = "Works out whether two cranes on one runway stop before they touch once the anti-collision sensor trips. A parked crane has speed 0. An estimate and a calculation aid, not a design approval."
+
+[[field]]
+id = "speed1"
+label = "Crane 1 speed"
+kind = "number"
+param = "speed1_m_s"
+unit = "m/s"
+min = 0
+max = 5
+step = 0.01
+default = 0.5
+section = "Crane 1"
+
+[[field]]
+id = "delay1"
+label = "Crane 1 reaction delay"
+kind = "number"
+param = "delay1_s"
+unit = "s"
+min = 0
+max = 5
+step = 0.05
+default = 0.2
+section = "Crane 1"
+
+[[field]]
+id = "decel1"
+label = "Crane 1 deceleration"
+kind = "number"
+param = "decel1_m_s2"
+unit = "m/s2"
+min = 0.01
+max = 10
+step = 0.05
+default = 0.5
+section = "Crane 1"
+
+[[field]]
+id = "speed2"
+label = "Crane 2 speed"
+kind = "number"
+param = "speed2_m_s"
+unit = "m/s"
+min = 0
+max = 5
+step = 0.01
+default = 0.5
+section = "Crane 2"
+
+[[field]]
+id = "delay2"
+label = "Crane 2 reaction delay"
+kind = "number"
+param = "delay2_s"
+unit = "s"
+min = 0
+max = 5
+step = 0.05
+default = 0.2
+section = "Crane 2"
+
+[[field]]
+id = "decel2"
+label = "Crane 2 deceleration"
+kind = "number"
+param = "decel2_m_s2"
+unit = "m/s2"
+min = 0.01
+max = 10
+step = 0.05
+default = 0.5
+section = "Crane 2"
+
+[[field]]
+id = "gap"
+label = "Gap when the sensor trips"
+kind = "number"
+param = "sensor_distance_m"
+unit = "m"
+min = 0
+max = 100
+step = 0.05
+default = 1.5
+section = "Sensor"

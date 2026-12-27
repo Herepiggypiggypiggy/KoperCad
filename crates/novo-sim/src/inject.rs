@@ -12,16 +12,16 @@
 //! diagnostic coverage or what a real device does after it failed, only what the drawn circuit
 //! does when this one thing is broken.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use novo_core::{AnyId, Endpoint, Netlist, PotentialId, PotentialKind, Project, SymbolId};
+use novo_core::{AnyId, Endpoint, NetId, Netlist, PotentialId, PotentialKind, Project, SymbolId};
 use serde::{Deserialize, Serialize};
 
 use crate::pins::{
     PinProblem, PoleRef, device_by_text as device_exact, poles_of_device as poles_exact,
 };
-use crate::{Clock, Faults, PoleState, Settled, is_coil, settle_faulted};
+use crate::{Clock, Faults, Live, PoleState, Settled, Solution, is_coil, settle_faulted};
 
 /// One thing that is wrong. Devices are named by tag (`-K1`, `=A+B-K1`), pins as `tag:pin`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -64,6 +64,9 @@ pub enum Defect {
     /// A supply is gone: the potential (`L2`, `+24V`) reaches nothing (a fuse or a phase of the
     /// grid lost).
     PhaseLost { potential: String },
+    /// Two of the supply cores of a motor are crossed at its terminals: it runs, trips nothing
+    /// and turns the wrong way.
+    PhasesSwapped { device: String },
     /// The pin touches protective earth. A conductor that carries a potential is then shorted to
     /// earth; a coil with one side earthed in a control circuit may pull in on its own.
     EarthFault { at: String },
@@ -109,6 +112,7 @@ impl Defect {
             Defect::PlcInputDead { at } => format!("PLC input dead {at}"),
             Defect::PlcInputStuckOn { at } => format!("PLC input stuck on {at}"),
             Defect::PhaseLost { potential } => format!("Supply {potential} lost"),
+            Defect::PhasesSwapped { device } => format!("Two phases swapped at {device}"),
             Defect::EarthFault { at } => format!("Earth fault at {at}"),
             Defect::EarthLeak { at, ohms } => format!("Earth leak at {at} ({ohms} ohm)"),
             Defect::Overload { device, percent } => {
@@ -145,6 +149,9 @@ impl Defect {
             Defect::PhaseLost { potential } => {
                 format!("{potential} is gone: nothing is fed from it.")
             }
+            Defect::PhasesSwapped { device } => format!(
+                "Two supply cores are crossed at the terminals of {device}: it turns the wrong way."
+            ),
             Defect::EarthFault { at } => format!("{at} touches protective earth."),
             Defect::EarthLeak { at, ohms } => format!(
                 "{at} leaks to protective earth through {ohms} ohm: the residual current is the voltage over that resistance plus the earth loop."
@@ -177,6 +184,7 @@ impl Defect {
         match self {
             Defect::ConductorOpen { at }
             | Defect::EarthFault { at }
+            | Defect::EarthLeak { at, .. }
             | Defect::ShortTo { at, .. }
             | Defect::PlcOutputDead { at }
             | Defect::PlcOutputStuckOn { at }
@@ -196,6 +204,7 @@ impl Defect {
             | Defect::Tripped { device }
             | Defect::CoilOpen { device }
             | Defect::CoilStuckOn { device }
+            | Defect::PhasesSwapped { device }
             | Defect::Overload { device, .. } => Some(device),
             _ => None,
         }
@@ -272,7 +281,9 @@ impl DefectSet {
             }
         }
         let netlist = cut_project.as_ref().unwrap_or(project).netlist();
+        let broken = broken_ends(project, &self.defects, &cut);
         Prepared {
+            broken,
             cut_project,
             netlist,
             faults,
@@ -284,6 +295,8 @@ impl DefectSet {
 /// A defect set resolved against one drawing, ready to settle. It holds no borrow of the
 /// drawing, so it can be kept between frames; it is valid for the revision it was prepared on.
 pub struct Prepared {
+    /// The cut wires, with the pin the break is at when the defect names one.
+    broken: BTreeMap<novo_core::WireId, Option<Endpoint>>,
     /// The drawing with the broken wires removed; `None` when no wire is cut.
     cut_project: Option<Project>,
     netlist: Arc<Netlist>,
@@ -307,6 +320,11 @@ impl Prepared {
     /// The coil, pole and potential faults this set puts into the solution.
     pub fn faults(&self) -> &Faults {
         &self.faults
+    }
+
+    /// The cut wires of the drawing, with the pin the break is at when the defect names one.
+    pub fn broken(&self) -> &BTreeMap<novo_core::WireId, Option<Endpoint>> {
+        &self.broken
     }
 
     /// Whether any wire is cut (then the netlist is not the original's).
@@ -362,12 +380,151 @@ pub fn full_name(project: &Project, text: &str) -> String {
     }
 }
 
+/// The pin each cut wire is broken at; `None` for a break somewhere along it.
+fn broken_ends(
+    project: &Project,
+    defects: &[Defect],
+    cut: &BTreeSet<novo_core::WireId>,
+) -> BTreeMap<novo_core::WireId, Option<Endpoint>> {
+    let mut broken: BTreeMap<_, _> = cut.iter().map(|&w| (w, None)).collect();
+    for defect in defects {
+        let Defect::ConductorOpen { at } = defect else {
+            continue;
+        };
+        for end in pin_endpoints(project, at).unwrap_or_default() {
+            for wire in project.wires_at(end) {
+                if let Some(broken) = broken.get_mut(&wire) {
+                    *broken = Some(end);
+                }
+            }
+        }
+    }
+    broken
+}
+
+/// The net whose state a drawn wire shows. A broken wire is not in `netlist`: one broken at a
+/// pin shows what its other end carries, and one broken somewhere along it is shown dead unless
+/// both ends are live, so a wire past a break never reads as live. `None` is dead.
+pub fn wire_net(
+    netlist: &Netlist,
+    solution: &Solution,
+    broken: &BTreeMap<novo_core::WireId, Option<Endpoint>>,
+    wire: &novo_core::Wire,
+) -> Option<NetId> {
+    match broken.get(&wire.id) {
+        None => netlist.net_of_wire(wire),
+        Some(Some(at)) => {
+            let other = if wire.from == *at { wire.to } else { wire.from };
+            netlist.net_of(other)
+        }
+        Some(None) => {
+            let from = netlist.net_of(wire.from)?;
+            let to = netlist.net_of(wire.to)?;
+            let live = |n| !matches!(solution.net(n), Live::Dead);
+            (live(from) && live(to)).then_some(from)
+        }
+    }
+}
+
 /// [`full_name`] for a `tag:pin` designation.
 pub fn full_pin_name(project: &Project, designation: &str) -> String {
     match designation.split_once(':') {
         Some((tag, pin)) => format!("{}:{}", full_name(project, tag), pin.trim()),
         None => designation.trim().to_owned(),
     }
+}
+
+/// The held coils that stay in only by way of one of `devices`, and those devices' own coils:
+/// what a repair of those devices has to let go of. A coil fed some other way keeps its state.
+/// `None` when a named device has no contacts, so nothing can be told from them.
+pub fn resting_after_repair(
+    project: &Project,
+    manual: &PoleState,
+    forced: &BTreeSet<SymbolId>,
+    held: &BTreeSet<SymbolId>,
+    clock: &Clock,
+    devices: &[&str],
+) -> Option<BTreeSet<SymbolId>> {
+    let mut open = DefectSet::new();
+    let mut own = BTreeSet::new();
+    for name in devices {
+        let device = device_by_text(project, name).ok()?;
+        own.extend(
+            project
+                .symbols_of_device(device)
+                .into_iter()
+                .filter(|s| is_coil(s))
+                .map(|s| s.id),
+        );
+        open.inject(Defect::ContactStuckOpen {
+            device: (*name).to_owned(),
+            pin: None,
+        });
+    }
+    let prepared = open.prepare(project);
+    if !prepared.problems.is_empty() {
+        return None;
+    }
+    let kept: BTreeSet<SymbolId> = held.difference(&own).copied().collect();
+    let without = prepared.settle(project, manual, forced, &kept, &mut clock.clone());
+    let mut gone: BTreeSet<SymbolId> = kept.difference(&without.energized).copied().collect();
+    gone.extend(own);
+    Some(gone)
+}
+
+/// The held coils that have to let go so that `proof` needs a new start: a line still sealed in
+/// from before the repair would pull the proof's coil in by itself, at once or when its timers
+/// have run. Lines the proof does not come from keep running. `None` when that cannot be done by
+/// dropping single lines, and the caller rests the whole plant.
+pub fn resting_for_proof(
+    project: &Project,
+    manual: &PoleState,
+    forced: &BTreeSet<SymbolId>,
+    held: &BTreeSet<SymbolId>,
+    clock: &Clock,
+    proof: &[&str],
+) -> Option<BTreeSet<SymbolId>> {
+    let wanted: BTreeSet<SymbolId> = proof
+        .iter()
+        .filter_map(|name| device_by_text(project, name).ok())
+        .flat_map(|device| project.symbols_of_device(device))
+        .filter(|s| is_coil(s))
+        .map(|s| s.id)
+        .collect();
+    let netlist = project.netlist();
+    // Where the plant ends up on its own: every timer given time to run out, stage by stage.
+    let comes_on = |held: &BTreeSet<SymbolId>| {
+        let mut clock = clock.clone();
+        let mut on = held.clone();
+        for _ in 0..4 {
+            on = crate::settle_timed(project, &netlist, manual, forced, &on, &mut clock).energized;
+            clock.advance(3600.0);
+        }
+        !on.is_disjoint(&wanted)
+    };
+    let mut kept = held.clone();
+    let mut gone = BTreeSet::new();
+    if wanted.is_empty() || !comes_on(&kept) {
+        return Some(gone);
+    }
+    for device in project.devices() {
+        let coils: BTreeSet<SymbolId> = project
+            .symbols_of_device(device.id)
+            .into_iter()
+            .filter(|s| is_coil(s))
+            .map(|s| s.id)
+            .collect();
+        if coils.is_disjoint(&kept) {
+            continue;
+        }
+        let without: BTreeSet<SymbolId> = kept.difference(&coils).copied().collect();
+        if !comes_on(&without) {
+            gone.extend(coils);
+            kept = without;
+            break;
+        }
+    }
+    (!comes_on(&kept)).then_some(gone)
 }
 
 /// The device with this tag text, accepting the short form of [`full_name`].
@@ -452,6 +609,19 @@ fn resolve(
                 return Err(format!("no wire is numbered {number}"));
             }
             cut.extend(found);
+        }
+        Defect::PhasesSwapped { device } => {
+            let id = device_by_text(project, device).map_err(problem)?;
+            let motors: Vec<SymbolId> = project
+                .symbols_of_device(id)
+                .into_iter()
+                .filter(|s| crate::is_motor(s))
+                .map(|s| s.id)
+                .collect();
+            if motors.is_empty() {
+                return Err(format!("{} is not a motor", device.trim()));
+            }
+            faults.phases_swapped.extend(motors);
         }
         Defect::PhaseLost { potential } => {
             faults
@@ -613,6 +783,7 @@ pub enum DefectKind {
     ConductorOpen,
     WireBroken,
     PhaseLost,
+    PhasesSwapped,
     EarthFault,
     EarthLeak,
     Overload,
@@ -642,10 +813,12 @@ pub enum Target {
     PinAndOhms,
     /// A load (motor, lamp) and a percentage of its rated current.
     LoadAndPercent,
+    /// A motor.
+    Motor,
 }
 
 impl DefectKind {
-    pub const ALL: [DefectKind; 16] = [
+    pub const ALL: [DefectKind; 17] = [
         DefectKind::ContactWelded,
         DefectKind::ContactStuckOpen,
         DefectKind::Tripped,
@@ -654,6 +827,7 @@ impl DefectKind {
         DefectKind::ConductorOpen,
         DefectKind::WireBroken,
         DefectKind::PhaseLost,
+        DefectKind::PhasesSwapped,
         DefectKind::EarthFault,
         DefectKind::EarthLeak,
         DefectKind::Overload,
@@ -674,6 +848,7 @@ impl DefectKind {
             DefectKind::ConductorOpen => "Conductor broken at a pin",
             DefectKind::WireBroken => "Wire broken (by number)",
             DefectKind::PhaseLost => "Supply lost (phase, fuse)",
+            DefectKind::PhasesSwapped => "Two phases swapped at a motor",
             DefectKind::EarthFault => "Earth fault at a pin",
             DefectKind::EarthLeak => "Earth leakage at a pin (through a resistance)",
             DefectKind::Overload => "Motor overloaded (percent of rated current)",
@@ -694,6 +869,7 @@ impl DefectKind {
             DefectKind::ConductorOpen | DefectKind::EarthFault => Target::Pin,
             DefectKind::WireBroken => Target::Wire,
             DefectKind::PhaseLost => Target::Potential,
+            DefectKind::PhasesSwapped => Target::Motor,
             DefectKind::ShortTo => Target::PinAndPotential,
             DefectKind::EarthLeak => Target::PinAndOhms,
             DefectKind::Overload => Target::LoadAndPercent,
@@ -724,6 +900,7 @@ impl DefectKind {
             DefectKind::ConductorOpen => Defect::ConductorOpen { at: t },
             DefectKind::WireBroken => Defect::WireBroken { number: t },
             DefectKind::PhaseLost => Defect::PhaseLost { potential: p },
+            DefectKind::PhasesSwapped => Defect::PhasesSwapped { device: t },
             DefectKind::EarthFault => Defect::EarthFault { at: t },
             DefectKind::EarthLeak => Defect::EarthLeak {
                 at: t,
@@ -762,6 +939,7 @@ pub fn devices_for(project: &Project, target: Target) -> Vec<String> {
                 Target::Coil => symbols.iter().any(|s| is_coil(s)),
                 Target::Contacts => symbols.iter().any(|s| !s.pass_through.is_empty()),
                 Target::LoadAndPercent => symbols.iter().any(|s| crate::is_load(s)),
+                Target::Motor => symbols.iter().any(|s| crate::is_motor(s)),
                 _ => !symbols.is_empty(),
             }
         })

@@ -77,10 +77,10 @@ id = "factor"
 title = "State your factor"
 title_nl = "Leg je factor vast"
 text = """
-Click the box of Diversity factor at the supply, under Distribution. Type 0.4 and press Enter: this step moves on by itself once the box holds 0.4. You claim that at most 4 of every 10 amperes of connected motor run together. It is your claim, so note who agreed to it.
+Click the box of Diversity factor at the supply, under Distribution. Type 0.4 and press Enter: this step ticks once the box holds 0.4. You claim that at most 4 of every 10 amperes of connected motor run together. It is your claim, so note who agreed to it.
 """
 text_nl = """
-Klik op het vak van Diversity factor at the supply, onder Distribution. Typ 0.4 en druk op Enter: deze stap gaat vanzelf verder zodra het vak 0.4 bevat. Je beweert dat hooguit 4 van elke 10 ampère aangesloten motor samen draait. Het is jouw bewering, dus noteer wie ermee akkoord ging.
+Klik op het vak van Diversity factor at the supply, onder Distribution. Typ 0.4 en druk op Enter: deze stap krijgt een vinkje zodra het vak 0.4 bevat. Je beweert dat hooguit 4 van elke 10 ampère aangesloten motor samen draait. Het is jouw bewering, dus noteer wie ermee akkoord ging.
 """
 expect = { project_field = { name = "supply.diversity_factor", equals = "0.4" } }
 manual = "typing into the Electrical inputs box; the replay has no operation for a typed number"

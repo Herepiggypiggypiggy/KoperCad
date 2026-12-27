@@ -111,13 +111,18 @@ fn alu_322_template_start_quotes_the_motor_control_centre_template() {
 fn alu_322_duplicate_a_starter_starts_from_one_starter_in_section_f4() {
     let doc = build("template-motor-control-centre");
     let project = doc.project();
-    // "Section +F4 has one starter: -Q1, -K1, -M1"; the copy takes -K2.
+    // "Section +F4 has one starter: -Q1, -K1, -M1, with -S1 and -S2"; the copy takes -K2.
     let f4: Vec<String> = project
         .devices()
         .map(|d| d.tag.to_string())
         .filter(|t| t.starts_with("=MCC+F4-"))
         .collect();
-    assert_eq!(f4.len(), 3, "{f4:?}");
+    assert_eq!(f4.len(), 5, "{f4:?}");
+    for short in ["S1", "S2"] {
+        assert!(has_tag(project, &format!("=MCC+F4-{short}")), "{short}");
+    }
+    // "the duplicate step ticks at 28 devices": the template alone stays below it.
+    assert_eq!(project.devices().count(), 25);
     assert!(!has_tag(project, "=MCC+F4-K2"));
     assert_eq!(project.pages().count(), 6);
 }
@@ -139,5 +144,71 @@ fn alu_322_several_pages_makes_three_cabinets_of_two_pages() {
         assert_eq!(panel.pages.len(), 2, "{}", panel.location);
         assert_eq!(panel.groups.len(), 1);
         assert_eq!(panel.groups[0].to_string(), "=PLANT");
+    }
+}
+
+#[test]
+fn alu_322_feeder_macro_saves_the_connected_feeder_without_its_supply() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = crate::app::gate1_tests::Drive::new(&dir.path().join("untitled"));
+    d.app.learn.reload();
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    d.app.learn.advance_after = std::time::Duration::ZERO;
+    // The replay saves the feeder with the lesson's own steps ("Select all of it", Save) and stops
+    // at "drop": that step is a click on the sheet.
+    d.replay_lesson("alu-322-feeder-macro");
+    d.app.solve_page("Feeder 4").unwrap();
+    d.frame();
+    let on_page = |d: &crate::app::gate1_tests::Drive| {
+        let p = d.doc().project();
+        let page = p.pages().find(|g| g.title == "Feeder 4").unwrap().id;
+        p.symbols().filter(|s| s.page == page).count()
+    };
+    let before = on_page(&d);
+    // The macro in the library: the feeder with its wires; its feeds and arrows stayed behind.
+    let library = d.app.wb.macro_windows.place.library.clone().unwrap();
+    let saved = library.load("feeder-dol.kcmacro").unwrap();
+    assert_eq!(saved.revision, 1, "saved once");
+    let members = &saved.definition.members;
+    let symbols: Vec<_> = members
+        .iter()
+        .filter_map(|m| match m {
+            novo_core::Record::Symbol(s) => Some(s),
+            _ => None,
+        })
+        .collect();
+    assert!(!symbols.is_empty());
+    for s in symbols {
+        assert!(
+            !matches!(
+                s.role,
+                novo_core::SymbolRole::PotentialFeed { .. }
+                    | novo_core::SymbolRole::Interruption { .. }
+            ),
+            "{} went along",
+            s.symbol.0
+        );
+    }
+    assert!(
+        members
+            .iter()
+            .any(|m| matches!(m, novo_core::Record::Wire(_)))
+    );
+    d.app.open_macro_place(Some("feeder-dol"));
+    d.frame();
+    d.frame();
+    d.app.place_picked_macro();
+    d.frame();
+    // "the drop step ticks at 22 symbols": the page alone stays below it.
+    assert!(before < 22 && on_page(&d) >= 22, "{before} {}", on_page(&d));
+    // "The inspector shows =MCC+F4-Q2."
+    assert!(has_tag(d.doc().project(), "=MCC+F4-Q2"));
+    // `WRITE_FINISHED=1` rewrites what "Open finished version" shows.
+    if std::env::var_os("WRITE_FINISHED").is_some() {
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../assets/lessons/alu-322-feeder-macro/finished.json"
+        );
+        std::fs::write(path, d.doc().project().to_json()).unwrap();
     }
 }

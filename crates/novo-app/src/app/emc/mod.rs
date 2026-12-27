@@ -34,15 +34,19 @@ pub(in crate::app) struct EmcState {
     done: Option<String>,
     /// The fix being previewed and what it would change, for the revision
     /// of the project it was worked out on.
-    preview: Option<(u64, Fix, Result<emc::Preview, String>)>,
+    preview: Option<Previewed>,
     /// The previewed copy of the project for the 3D and plate views, set
     /// with the preview and dropped with it.
     whatif: Option<WhatIf>,
+    /// The preview Cancel put aside, so that it can be brought back.
+    cancelled: Option<(Previewed, WhatIf)>,
     /// The preview card has just opened: scroll it into view once.
     preview_fresh: bool,
     /// The control a lesson step points at in this window: scrolled into view
     /// once when the step opens.
     pub(in crate::app) reveal: Option<&'static str>,
+    /// The one rule the findings list is narrowed to, when the list is long (PC2-104).
+    only_rule: Option<&'static str>,
 }
 
 impl EmcState {
@@ -56,6 +60,9 @@ impl EmcState {
         self.done.as_deref()
     }
 }
+
+/// A previewed fix: the finding it belongs to, the fix and what it would change.
+type Previewed = (u64, Fix, Result<emc::Preview, String>);
 
 struct WhatIf {
     id: u64,
@@ -126,6 +133,36 @@ fn number(
 
 /// The magnetic field estimate: what it assumes, the currents it uses (each
 /// can be stated here), and what it finds at sensitive devices and wires.
+/// A findings list longer than this gets the rule filter.
+const LONG_LIST: usize = 10;
+
+/// How many findings each rule has, in rule order.
+fn count_by_rule(rules: impl Iterator<Item = &'static str>) -> Vec<(&'static str, usize)> {
+    let mut counts = std::collections::BTreeMap::new();
+    for rule in rules {
+        *counts.entry(rule).or_insert(0) += 1;
+    }
+    counts.into_iter().collect()
+}
+
+/// "All 83", then one choice per rule with its title, so the one finding of a rare rule
+/// is not lost among dozens of a common one.
+fn rule_filter(
+    ui: &mut egui::Ui,
+    per_rule: &[(&'static str, usize)],
+    all: usize,
+    only: &mut Option<&'static str>,
+) {
+    ui.horizontal_wrapped(|ui| {
+        ui.selectable_value(only, None, format!("All {all}"));
+        for (rule, n) in per_rule {
+            ui.selectable_value(only, Some(*rule), format!("{rule} ({n})"))
+                .on_hover_text(novo_emc::rules::rule(rule).title);
+        }
+    });
+    ui.add_space(4.0);
+}
+
 fn field_section(
     ui: &mut egui::Ui,
     cached: &Cached,
@@ -136,8 +173,10 @@ fn field_section(
     let Some(field) = &cached.report.field else {
         return;
     };
+    // A header never wraps, so only the section's name goes in it: a long one widened the
+    // docked pane and cut every line below it off at the right edge (walk PC2-21 re-check).
     let summary = if field.currents.is_empty() {
-        "Magnetic field estimate: no wire has a current yet".to_owned()
+        "No wire has a current yet".to_owned()
     } else {
         let worst = field
             .devices
@@ -146,12 +185,13 @@ fn field_section(
             .map(|d| format!(", {} sits in about {:.1} \u{b5}T", d.tag, d.b_ut))
             .unwrap_or_default();
         format!(
-            "Magnetic field estimate: {} wire{} with a current{worst}",
+            "{} wire{} with a current{worst}",
             field.currents.len(),
             if field.currents.len() == 1 { "" } else { "s" }
         )
     };
-    egui::CollapsingHeader::new(egui::RichText::new(summary).strong())
+    ui.label(summary);
+    egui::CollapsingHeader::new(egui::RichText::new("Magnetic field estimate").strong())
         .id_salt("emc_field_section")
         .default_open(false)
         .show(ui, |ui| {
@@ -286,9 +326,32 @@ pub(in crate::app) fn preview_card(
     let card = egui::Frame::group(ui.style()).show(ui, |ui| {
         ui.horizontal_wrapped(|ui| {
             ui.label(egui::RichText::new("Preview on a copy of the project").strong());
-            if preview.is_ok() {
+            if let Ok(v) = preview {
+                // A fix that adds findings is still the person's call, but it says so on the
+                // button (walk PC2-21: 63 findings before, 67 after, plain Apply).
+                let worse = v.findings_after > v.findings_before;
+                if worse {
+                    ui.end_row();
+                    crate::app::flags::shell::inline_flag(
+                        ui,
+                        false,
+                        false,
+                        &format!(
+                            "This fix makes it worse: {} findings before, {} after.",
+                            v.findings_before, v.findings_after
+                        ),
+                        "The findings it brings are listed below. Apply anyway still takes one undo step.",
+                    );
+                }
+                if worse {
+                    ui.end_row();
+                }
                 let button = ui
-                    .button("Apply (one undo step)")
+                    .button(if worse {
+                        "Apply anyway (one undo step)"
+                    } else {
+                        "Apply (one undo step)"
+                    })
                     .on_hover_text("Do this on the project; Edit > Undo takes it back");
                 *apply_at = Some(button.rect);
                 if button.clicked() {
@@ -340,7 +403,14 @@ pub(in crate::app) fn preview_card(
                     ui.weak("No finding is cleared or added by this fix.");
                 }
                 for (_, name, before, after) in &v.scores {
-                    ui.weak(format!("Risk of {name}: {before} of 100 to {after} of 100"));
+                    let what = if name.chars().all(|c| c.is_ascii_digit()) {
+                        format!("wire {name}")
+                    } else {
+                        name.clone()
+                    };
+                    ui.weak(format!(
+                        "Risk score of {what}: {before} to {after} out of 100 (higher is worse)"
+                    ));
                 }
                 // What this fix did and did not check is part of its result,
                 // not background: it stays on the screen. The general
@@ -459,6 +529,7 @@ impl NovoApp {
         let mut show_view: Option<Workspace> = None;
         // Lesson anchors of the window: the first Preview, Apply and "On the plate".
         let mut first_preview: Option<(egui::Rect, bool)> = None;
+        let mut switch_rect: Option<(egui::Rect, bool)> = None;
         let mut apply_rect: Option<egui::Rect> = None;
         let mut plate_mark: Option<(egui::Rect, bool)> = None;
         let shown = self
@@ -472,8 +543,15 @@ impl NovoApp {
         let revealed = egui::Id::new("emc_check_revealed");
         let scroll_preview = reveal == Some("emc.check.preview")
             && ctx.data(|d| d.get_temp::<Option<&'static str>>(revealed)) != Some(reveal);
+        let scroll_switch = reveal == Some("emc.check.switch")
+            && ctx.data(|d| d.get_temp::<Option<&'static str>>(revealed)) != Some(reveal);
         let mut set_current: Option<(u64, Option<f64>)> = None;
         let mut set_setting: Option<(&'static str, Option<novo_core::Value>)> = None;
+        let per_rule = count_by_rule(report.findings.iter().map(|f| f.rule));
+        let mut only_rule = self
+            .emc
+            .only_rule
+            .filter(|r| per_rule.iter().any(|(rule, _)| rule == r));
         let mut open = true;
         crate::app::panel::dialog(ctx, "EMC check", [680.0, 540.0])
             .open(crate::app::panel::esc(ctx, &mut open))
@@ -502,10 +580,13 @@ impl NovoApp {
                     });
                     novo_theme::kit::sim_section(ui, "emc", novo_theme::kit::SimSection::Run, true, |ui| {
                         let mut on = enabled;
-                        if novo_theme::kit::switch(ui, &mut on, "Run the EMC rules with the design checks")
-                            .on_hover_text("Findings join the Issues list and the count in the top bar, and the standards report gets an EMC section")
-                            .changed()
-                        {
+                        let switch = novo_theme::kit::switch(ui, &mut on, "Run the EMC rules with the design checks")
+                            .on_hover_text("Findings join the Issues list and the count in the top bar, and the standards report gets an EMC section");
+                        switch_rect = Some((switch.rect, switch.clicked()));
+                        if scroll_switch {
+                            switch.scroll_to_me(Some(egui::Align::Center));
+                        }
+                        if switch.changed() {
                             turn = Some(on);
                         }
                         if !enabled {
@@ -517,7 +598,7 @@ impl NovoApp {
                         if let Some(done) = &self.emc.done {
                             ui.colored_label(p.success, done);
                         }
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             if ui
                                 .button("Save EMC record (PDF)")
                                 .on_hover_text("The findings with what to do at the bench, the rules in the check, the assumptions and what is not checked, next to the project file (Documents\\KoperCAD until the project is saved). The PDF replaces an earlier record of yours; the Excel file never replaces one (a numbered name is used)")
@@ -538,7 +619,14 @@ impl NovoApp {
                         if report.findings.is_empty() {
                             crate::app::dialog_ui::explained(ui, "No finding: not a statement the design is fine", "No finding. That is not a statement that the design is fine: see Not checked below.");
                         }
-                        for f in &report.findings {
+                        if report.findings.len() > LONG_LIST && per_rule.len() > 1 {
+                            rule_filter(ui, &per_rule, report.findings.len(), &mut only_rule);
+                        }
+                        for f in report
+                            .findings
+                            .iter()
+                            .filter(|f| only_rule.is_none_or(|r| r == f.rule))
+                        {
                             let colour = match f.severity {
                                 Severity::Error => p.error,
                                 Severity::Warning => p.warning,
@@ -556,8 +644,10 @@ impl NovoApp {
                                 for fix in &f.fixes {
                                     if fix.applicable() {
                                         let open = shown.as_ref().is_some_and(|(_, f, _)| f == fix);
+                                        // A framed button: as plain text it did not look
+                                        // clickable (walk PC2-22).
                                         let row = ui
-                                            .selectable_label(open, format!("Preview: {}", fix.hint()))
+                                            .add(egui::Button::new(format!("Preview: {}", fix.hint())).selected(open).wrap())
                                             .on_hover_text("See what it clears before anything changes");
                                         // The lesson points at a repair the plate can show.
                                         if first_preview.is_none() && drawn_on_plate(fix) {
@@ -647,8 +737,12 @@ impl NovoApp {
                 });
             });
         self.emc.open = open;
-        if first_preview.is_some() {
+        self.emc.only_rule = only_rule;
+        if first_preview.is_some() || (scroll_switch && switch_rect.is_some()) {
             ctx.data_mut(|d| d.insert_temp(revealed, reveal));
+        }
+        if let Some((rect, clicked)) = switch_rect {
+            self.anchor_clicked("emc.check.switch", rect, "EMC rules switch", clicked);
         }
         if let Some((rect, clicked)) = first_preview {
             self.anchor_clicked("emc.check.preview", rect, "Preview", clicked);
@@ -826,6 +920,14 @@ impl NovoApp {
             self.emc.whatif = None;
             self.emc.preview = None;
         }
+        if self
+            .emc
+            .cancelled
+            .as_ref()
+            .is_some_and(|(_, w)| Some(w.revision) != revision)
+        {
+            self.emc.cancelled = None;
+        }
         let action = self
             .view3d
             .emc
@@ -839,9 +941,15 @@ impl NovoApp {
                 }
             }
             Some(WhatIfAction::Cancel) => {
-                self.emc.whatif = None;
-                self.emc.preview = None;
+                self.emc.cancelled = self.emc.preview.take().zip(self.emc.whatif.take());
             }
+            Some(WhatIfAction::Restore) => {
+                if let Some((preview, whatif)) = self.emc.cancelled.take() {
+                    self.emc.preview = Some(preview);
+                    self.emc.whatif = Some(whatif);
+                }
+            }
+            Some(WhatIfAction::Dismiss) => self.emc.cancelled = None,
             Some(WhatIfAction::Apply) => {
                 if let Some((_, fix, _)) = self.emc.preview.take() {
                     self.emc.whatif = None;
@@ -869,6 +977,17 @@ impl NovoApp {
             };
             self.view3d.emc.whatif = wanted.map(view);
             self.cabinet.emc.whatif = wanted.map(view);
+        }
+        let back = self
+            .emc
+            .cancelled
+            .as_ref()
+            .filter(|_| self.emc.whatif.is_none())
+            .map(|((_, fix, _), _)| fix.hint());
+        if self.cabinet.emc.cancelled != back {
+            self.view3d.emc.cancelled.clone_from(&back);
+            self.cabinet.emc.cancelled = back;
+            ctx.request_repaint();
         }
         if changed || action.is_some() {
             ctx.request_repaint();
@@ -914,6 +1033,12 @@ mod findings_line_tests {
                 .collect(),
             scores: Vec::new(),
         }
+    }
+
+    #[test]
+    fn the_rule_filter_counts_each_rule_once() {
+        let rules = ["EMC-04", "EMC-01", "EMC-04"].into_iter();
+        assert_eq!(count_by_rule(rules), [("EMC-01", 1), ("EMC-04", 2)]);
     }
 
     #[test]

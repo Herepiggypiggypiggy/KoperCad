@@ -12,7 +12,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 10,1,Generic,KEYSWITCH-22MM-2POS,KEYSWITCH-22MM-2POS,"Key switch 22 mm, 2 position, 1 NO",,"=""=FIL+OP-S5"""
 11,1,Generic,LAMP-22MM-GN-24V,LAMP-22MM-GN-24V,"Pilot light 22 mm, green, LED, 24 V",,"=""=FIL+OP-H1"""
 12,3,Generic,MCB-1P-C2-DC,MCB-1P-C2-DC,"Miniature circuit breaker 1 pole, C 2 A, for 24 V DC branches",,"=""=FIL+CAB-Q21, =FIL+CAB-Q22, =FIL+CAB-Q23"""
-13,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 6 kA",,"=""=FIL+CAB-Q10"""
+13,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 10 kA",,"=""=FIL+CAB-Q10"""
 14,2,Generic,MOTOR-0.75KW-4P-IE3,MOTOR-0.75KW-4P-IE3,"Three phase induction motor 0.75 kW, 4 pole, IE3",,"=""=FIL+FLD-M3, =FIL+FLD-M4"""
 15,2,Generic,MOTOR-1.1KW-4P-IE3,MOTOR-1.1KW-4P-IE3,"Three phase induction motor 1.1 kW, 4 pole, IE3, geared",,"=""=FIL+FLD-M1, =FIL+FLD-M2"""
 16,1,Generic,MOTOR-2.2KW-4P-IE3,MOTOR-2.2KW-4P-IE3,"Three phase induction motor 2.2 kW, 4 pole, IE3",,"=""=FIL+FLD-M5"""

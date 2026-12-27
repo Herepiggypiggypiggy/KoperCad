@@ -216,16 +216,18 @@ pub(in crate::app) fn crane_preview(
     };
     for (project, p) in out.projects.iter().enumerate() {
         preview.texts.push(p.texts.clone());
-        preview
-            .pages
-            .extend(p.project.pages.iter().map(|g| PreviewPage {
-                number: g.number,
-                function: g.function.clone(),
-                location: g.location.clone(),
-                title: g.title.clone(),
-                crane: g.crane,
-                project,
-            }));
+        // Slot pages are not drawn (a generated page covers them), and the drawn ones are listed
+        // in the order of their numbers.
+        let mut drawn: Vec<_> = p.project.pages.iter().filter(|g| !g.is_slot()).collect();
+        drawn.sort_by_key(|g| g.number);
+        preview.pages.extend(drawn.into_iter().map(|g| PreviewPage {
+            number: g.number,
+            function: g.function.clone(),
+            location: g.location.clone(),
+            title: g.title.clone(),
+            crane: g.crane,
+            project,
+        }));
         for d in &p.project.decisions {
             preview
                 .items

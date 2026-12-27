@@ -223,6 +223,15 @@ impl NovoApp {
         if !view.iter().all(|v| v.is_finite()) {
             return;
         }
+        // A bottom drawer makes the canvas shorter, so its centre is not where
+        // the page should be when it reopens without the drawer (PW-C-013).
+        let same_page = self
+            .settings
+            .saved_view(&path)
+            .is_some_and(|saved| saved.page == index);
+        if self.wb.drawer.is_some() && same_page {
+            return;
+        }
         self.settings.remember_view(crate::settings::SavedView {
             path,
             page: index,
@@ -467,12 +476,25 @@ impl NovoApp {
         // A failed job belongs to the project it failed in: Retry must not run
         // for another one.
         self.forget_jobs();
+        // So does a warning or an error: it is about the work it was raised on (B7-18). What
+        // opening the new one has to say comes after this.
+        for m in &mut self.messages {
+            if m.level != Level::Info && m.action.is_none() {
+                m.dismissed = true;
+            }
+        }
         crate::app::safety::forget_open_rows();
+        self.reset_motor_curves();
         self.raise_keymap_flag();
         self.drop_commissioning_flags();
         // Flags built from the old project's problems and Cabinet rules.
         self.wb.flags.forget_project();
         self.learn_project_changed();
+        // Compare marks and the Changes view describe the old project: a new one starts without
+        // the red dashed "removed" boxes and a Changes pane that counts them (build 8).
+        self.wb.changes_ui = Default::default();
+        self.wb.revisions.compare = None;
+        self.ol.forget_project();
         // The cross-reference index is keyed by revision, which two projects can share: the
         // Inspector's Relations of a motor starter showed the roller door's.
         self.wb.xref.invalidate();
@@ -481,6 +503,10 @@ impl NovoApp {
         self.wb.reports = Default::default();
         // Row counts are keyed by revision, which two projects can share.
         self.reports_view.forget_counts();
+        // The EMC layer and its chips belong to the project they were switched on for: a
+        // lesson's "Click EMC" must switch it on.
+        self.cabinet.emc = Default::default();
+        self.view3d.emc = Default::default();
         // The openings of the Heat panel belong to the project's enclosure.
         self.cabinet.heat.settings.load(Vec::new(), None);
         self.cabinet.heat.settings.stored = None;
@@ -520,22 +546,32 @@ impl NovoApp {
         self.wb.modes.commissioning = None;
         // The notes belong to the project they are kept in.
         self.wb.notes = Default::default();
+        // Changes mode holds a copy of the old project: left on, everything that one had was
+        // outlined over the new pages as removed (49 boxes on a lesson page).
+        self.wb.changes_ui = Default::default();
+        // The revision windows are about the old project's revisions: Issue A would release
+        // the new one.
+        self.wb.revisions = Default::default();
+        // So are the engineering windows about its wires and devices. The design review and the
+        // factory builder open projects themselves and stay.
+        let windows = std::mem::take(&mut self.wb.engineering);
+        self.wb.engineering.design_review = windows.design_review;
+        self.wb.engineering.review_scores = windows.review_scores;
+        self.wb.engineering.site_builder = windows.site_builder;
         self.wb.sheet_windows.sheet = 0;
         // Build mode takes the whole canvas and the output windows show the old
         // project's numbers: none may sit over the new project (or a lesson card).
         self.wb.modes.build = None;
         self.wb.modes.bench = None;
         self.wb.modes.autopilot = None;
-        self.wb.revisions.handover = None;
         self.wb.exports.print_preview = None;
-        self.wb.engineering.calculations = None;
-        self.wb.engineering.electrical = None;
-        self.wb.engineering.safety = None;
-        self.wb.engineering.risk = None;
         self.protection.open = false;
         self.standards_open = false;
         self.emc = emc::EmcState::default();
         self.cabinet.result = None;
+        // Another project's plate is fitted afresh, also one of the same panel name: the
+        // view panned on the last one would put it half off the screen.
+        self.cabinet.forget_fit();
         // Ticked devices are ids of the old project: a new one starts with none.
         self.wb.devices_checked.clear();
         // Opening a file shows it as it was saved: pages the file lacks are

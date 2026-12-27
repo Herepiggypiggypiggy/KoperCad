@@ -1,0 +1,23 @@
+@title Cut lengths lesson: the wire list opened from Ctrl+K ticks step 1
+@area Learn
+@sizes 1366x768
+# Walk of build 8: the outline the step pointed at is folded at 1366, and opening the list from
+# Ctrl+K left the step open.
+key ctrl+k
+wait 4
+text "Where cut lengths come from"
+wait 6
+key Enter
+wait 40
+expect "Open the wire list"
+key ctrl+k
+wait 4
+text "wire list"
+wait 6
+key Enter
+wait 30
+shot 01-wire-list
+check_layout
+wait_s 2
+shot 02-next-step
+expect "Two columns at the end"

@@ -265,6 +265,8 @@ impl NovoApp {
         } else {
             screen.center()
         };
+        // One popup at a time: the search palette opened with Ctrl+K gives way to the wheel.
+        self.wb.field.close();
         self.wb.pointer.wheel = Some(Wheel {
             centre,
             hot: None,

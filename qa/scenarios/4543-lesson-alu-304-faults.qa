@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 plan
 expect "Open the validation plan"
 shot 03-plan-card
@@ -35,6 +37,8 @@ wait 10
 wait 12
 shot 03-plan-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 fault
 expect "Open the stuck stop contact"
 shot 04-fault-card
@@ -43,6 +47,8 @@ wait 10
 wait 12
 shot 04-fault-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 na
 expect "Mark it not applicable"
 shot 05-na-card
@@ -51,6 +57,8 @@ wait 10
 wait 12
 shot 05-na-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 note
 expect "Write the reason"
 shot 06-note-card
@@ -63,6 +71,8 @@ wait 6
 wait 12
 shot 06-note-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 counts
 expect "What the title counts now"
 shot 07-counts-card

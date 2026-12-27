@@ -23,10 +23,10 @@ id = "intro"
 title = "A second starter in the same section"
 title_nl = "Een tweede starter in dezelfde sectie"
 text = """
-Section **+F4** has one starter: breaker -Q1, contactor -K1, motor -M1. A plant often needs the same again. Copy the page instead of drawing it twice.
+Section **+F4** has one starter: breaker -Q1, contactor -K1, motor -M1, with a stop button -S1 and a start button -S2. A plant often needs the same again. Copy the page instead of drawing it twice.
 """
 text_nl = """
-Sectie **+F4** heeft een starter: automaat -Q1, contactor -K1, motor -M1. Een installatie heeft vaak hetzelfde nog eens nodig. Kopieer de pagina in plaats van hem twee keer te tekenen.
+Sectie **+F4** heeft een starter: automaat -Q1, contactor -K1, motor -M1, met een stopknop -S1 en een startknop -S2. Een installatie heeft vaak hetzelfde nog eens nodig. Kopieer de pagina in plaats van hem twee keer te tekenen.
 """
 point = { at = { device = "=MCC+F4-K1" } }
 
@@ -73,7 +73,7 @@ how_nl = [
 hints = ["The right-click menu is on the row of the page in the Navigator. Duplicate page is in it."]
 hints_nl = ["Het rechtermuisknopmenu zit op de rij van de pagina in de Navigator. Duplicate page staat erin."]
 point = { ui = "cmd.page.duplicate" }
-expect = { count = { kind = "device", at_least = 20 } }
+expect = { count = { kind = "device", at_least = 28 } }
 solve = [ { command = "page.duplicate" } ]
 
 [[step]]
@@ -116,7 +116,7 @@ how_nl = [
   "Druk op {key:edit.undo}.",
   "De pagina en de starter zijn weg.",
 ]
-expect = { not = { count = { kind = "device", at_least = 20 } } }
+expect = { not = { count = { kind = "device", at_least = 28 } } }
 solve = [ { command = "edit.undo" } ]
 
 [[step]]

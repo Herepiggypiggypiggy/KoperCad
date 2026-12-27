@@ -27,10 +27,10 @@ id = "intro"
 title = "A number for every net"
 title_nl = "Een nummer voor elk net"
 text = """
-Wires joined at a terminal or junction are one net, and a net has one number. The starter is numbered 1, 2, 3 in reading order. A scheme decides how those numbers look; you will change it and take it back.
+Wires joined at a terminal or junction are one net, and a net has one number. The nets of the starter are numbered in reading order. A scheme decides how those numbers look; you will change it and take it back.
 """
 text_nl = """
-Draden die bij een klem of verbinding samenkomen vormen één net, en een net heeft één nummer. De starter is genummerd 1, 2, 3 in leesvolgorde. Een schema bepaalt hoe die nummers eruitzien; je past het aan en maakt het weer ongedaan.
+Draden die bij een klem of verbinding samenkomen vormen één net, en een net heeft één nummer. De netten van de starter zijn in leesvolgorde genummerd. Een schema bepaalt hoe die nummers eruitzien; je past het aan en maakt het weer ongedaan.
 """
 
 [[step]]
@@ -67,6 +67,7 @@ manual = "A reading step: the window has no anchor to tick on."
 
 [[step]]
 id = "read-schemes"
+expect = { signal = "wire_numbering_scheme_open" }
 title = "Six schemes"
 title_nl = "Zes schema's"
 text = """
@@ -93,6 +94,7 @@ manual = "The answer is a choice on the card; the replay has nothing to click."
 
 [[step]]
 id = "choose-scheme"
+expect = { signal = "wire_numbering_by_page_all" }
 title = "Choose By page and Renumber all"
 title_nl = "Kies By page en Renumber all"
 text = """
@@ -117,6 +119,7 @@ manual = "The window has no anchors, so a script cannot click the list or the mo
 
 [[step]]
 id = "read-preview"
+expect = { signal = "wire_numbers_preview" }
 title = "Preview before you press"
 title_nl = "Eerst voorbeeld, dan indrukken"
 text = """
@@ -129,6 +132,7 @@ manual = "A reading step: the window has no anchor to tick on."
 
 [[step]]
 id = "apply"
+expect = { signal = "wire_numbers_applied" }
 title = "Press Renumber"
 title_nl = "Druk op Renumber"
 text = """

@@ -23,6 +23,8 @@ pub struct IoRow {
     pub card: DeviceId,
     pub card_tag: String,
     pub slot: Option<u16>,
+    /// A channel of a safety card.
+    pub safe: bool,
     /// The channel number of its type (`3` in `DI 3`).
     pub channel: u16,
     /// The channel symbol's pin name; empty for a spare.
@@ -70,6 +72,7 @@ impl PlcIndex {
                     card: card.device,
                     card_tag: card_tag.clone(),
                     slot: card.slot,
+                    safe: card.safe,
                     channel: channel.number,
                     pin: String::new(),
                     signal: String::new(),
@@ -122,6 +125,7 @@ impl PlcIndex {
                         .map(|d| d.tag.to_string())
                         .unwrap_or_default(),
                     slot: None,
+                    safe: false,
                     channel: 0,
                     pin: String::new(),
                     signal: String::new(),

@@ -782,10 +782,16 @@ cabinet items. Click to go there, drag to move a page, right-click for what you 
                             }
                             let b = ui.button("Open folder");
                             button_rects.push(b.rect);
-                            open_rect = Some((b.rect, file.parent().map(Path::to_owned)));
+                            // A package is a folder itself: that is the one to open.
+                            let dir = if file.is_dir() {
+                                Some(file.clone())
+                            } else {
+                                file.parent().map(Path::to_owned)
+                            };
+                            open_rect = Some((b.rect, dir.clone()));
                             if b.clicked() {
                                 open_hit = true;
-                                open = file.parent().map(Path::to_owned);
+                                open = dir;
                             }
                         }
                         if let Some(action) = m.action {

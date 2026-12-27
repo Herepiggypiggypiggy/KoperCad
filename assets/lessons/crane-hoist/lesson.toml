@@ -124,7 +124,7 @@ hints_nl = [
   "Klik op de knop van de onderste eindschakelaar -B2. De omhoogknop werkt daarna nog, want alleen de richting omlaag loopt via -B2.",
 ]
 point = { at = { device = "-B2" } }
-expect = { all = [ { not = { coil_on = "-K2" } }, { not = { coil_on = "-Y1" } }, { not = { pole_closed = "-B2" } } ] }
+expect = { all = [ { pole_closed = "-S3" }, { not = { coil_on = "-K2" } }, { not = { coil_on = "-Y1" } }, { not = { pole_closed = "-B2" } } ] }
 solve = [ { live_pole = { device = "-B2" } } ]
 
 [[step]]

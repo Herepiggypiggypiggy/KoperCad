@@ -71,3 +71,7 @@ blocks = 9
 [[strip]]
 tag = "=APT+CAB-X1"
 blocks = 18
+
+[properties]
+"board.demand_a" = 49.8
+"board.main_a" = 35.0

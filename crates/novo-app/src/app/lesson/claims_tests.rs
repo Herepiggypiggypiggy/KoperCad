@@ -486,9 +486,9 @@ fn the_rails_and_ducts_lesson_quotes_the_snap_the_grid_the_stock_and_the_rule_li
     // The Place rule line the inspector shows as an example.
     let rules = RuleSet::parse("rule A K zone=middle rail=own class=signal\n").unwrap();
     assert!(
-        rules
-            .to_text()
-            .contains("rule A K zone=middle rail=own class=signal")
+        novo_layout::rule_words::rule_sentence(&rules.rules[0]).starts_with(
+            "Devices with letter A, K go to the middle of the plate, on rails of their own."
+        )
     );
     // "The five rails of 535 mm and the six ducts (five of 545 mm and the trunk of 780 mm)".
     let (project, cab) = open(CABINET_LAYOUT_FINISHED);

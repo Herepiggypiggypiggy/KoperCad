@@ -4,7 +4,7 @@
 # Armstrong (EMC Compliance Club) and the drive makers' guides; the program's own factors, not a standard.
 format = 1
 id = "alu-311-motor-cable"
-version = 1
+version = 2
 status = "ready"
 title = "The motor cable: shield, both ends, and no pigtail"
 title_nl = "De motorkabel: scherm, beide einden en geen pigtail"
@@ -41,10 +41,10 @@ id = "open-check"
 title = "Open the EMC check"
 title_nl = "Open de EMC-controle"
 text = """
-The first draft has 63 findings, most of them wires that share a duct (EMC-01). This lesson follows the rule about the shield of the motor cable, EMC-04: its message says the motor cable has no shield and that its steep edges leave the cabinet as noise.
+The first draft has 61 findings, most of them wires that share a duct (EMC-01). This lesson follows the rule about the shield of the motor cable, EMC-04: its message says the motor cable has no shield and that its steep edges leave the cabinet as noise.
 """
 text_nl = """
-De eerste opzet heeft 63 bevindingen, de meeste over draden die een kanaal delen (EMC-01). Deze les volgt de regel over het scherm van de motorkabel, EMC-04: de melding zegt dat de motorkabel geen scherm heeft en dat zijn steile flanken als ruis de kast verlaten.
+De eerste opzet heeft 61 bevindingen, de meeste over draden die een kanaal delen (EMC-01). Deze les volgt de regel over het scherm van de motorkabel, EMC-04: de melding zegt dat de motorkabel geen scherm heeft en dat zijn steile flanken als ruis de kast verlaten.
 """
 how = ["Press {key:view.command_palette}, type **emc check** and choose {ui:cmd.check.emc}."]
 how_nl = ["Druk op {key:view.command_palette}, typ **emc check** en kies {ui:cmd.check.emc}."]
@@ -73,10 +73,10 @@ id = "read-card"
 title = "Read what it clears and what it brings"
 title_nl = "Lees wat het oplost en wat het erbij brengt"
 text = """
-The card counts the findings before and after, and lists what the repair clears in green and what it brings in amber. This first repair clears EMC-04 and brings nothing. Always read the amber lines: the next lesson has a repair that brings a new finding.
+The card counts the findings before and after, and lists what the repair clears in green and what it brings in amber. This first repair clears EMC-04, and with it the three EMC-02 findings about an analog wire running beside the motor wires, and brings nothing. Always read the amber lines: the next lesson has a repair that brings a new finding.
 """
 text_nl = """
-De kaart telt de bevindingen voor en na, en toont wat de reparatie oplost in groen en wat ze erbij brengt in oranje. Deze eerste reparatie lost EMC-04 op en brengt niets mee. Lees altijd de oranje regels: de volgende les heeft een reparatie die een nieuwe bevinding meebrengt.
+De kaart telt de bevindingen voor en na, en toont wat de reparatie oplost in groen en wat ze erbij brengt in oranje. Deze eerste reparatie lost EMC-04 op, en daarmee ook de drie EMC-02-bevindingen over een analoge draad naast de motordraden, en brengt niets mee. Lees altijd de oranje regels: de volgende les heeft een reparatie die een nieuwe bevinding meebrengt.
 """
 
 [[step]]

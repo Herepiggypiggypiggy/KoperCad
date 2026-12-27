@@ -54,13 +54,13 @@ title = "A device knows its rail"
 title_nl = "Een component kent zijn rail"
 text = """
 Click **-K1**. Unfold **Placement** in the inspector (not the field "Mounted"). It shows **Mounted on** with the number of its rail, **Position** in millimetres from the plate corner,
-and **Place rule**: the rule that decided where it goes, for example "rule A K zone=middle rail=own class=signal".
+and **Place rule**: the rule that decided where it goes, for example "Devices with letter A, K go to the middle of the plate, on rails of their own."
 The rail runs behind the device, through its middle, like a real DIN rail.
 A device that sits on a rail moves with it; the rail is the real mounting.
 """
 text_nl = """
 Klik op **-K1**. Klap **Placement** in de inspector open (niet het veld "Mounted"). Daar staat **Mounted on** met het nummer van de rail, **Position** in millimeters vanaf de hoek van de plaat
-en **Place rule**: de regel die bepaalde waar het komt, bijvoorbeeld "rule A K zone=middle rail=own class=signal".
+en **Place rule**: de regel die bepaalde waar het komt, bijvoorbeeld "Devices with letter A, K go to the middle of the plate, on rails of their own."
 De rail loopt achter het component, door het midden, zoals een echte DIN-rail.
 Een component op een rail beweegt met de rail mee; de rail is de echte bevestiging.
 """

@@ -96,11 +96,11 @@ title = "The check-off table"
 title_nl = "De afvinktabel"
 text = """
 Every row has a box, a number, X and Y from the datum and the distance from the nearest edges in words, so you can check from the far side.
-The numbers match the plate drawing, and ducts are numbered D1, D2 and on.
+The numbers match the plate drawing, and ducts are numbered Duct 1, Duct 2 and on.
 """
 text_nl = """
 Elke rij heeft een vakje, een nummer, X en Y vanaf het nulpunt en de afstand tot de dichtstbijzijnde randen in woorden, zodat je van de andere kant kunt controleren.
-De nummers komen overeen met de plaattekening, en kanalen zijn genummerd D1, D2 enzovoort.
+De nummers komen overeen met de plaattekening, en kanalen zijn genummerd Duct 1, Duct 2 enzovoort.
 """
 
 [[step]]

@@ -9,7 +9,8 @@ use super::{Belt, EStopChain, MotorLoad, PlcStandin, Rule, Standin, Tank};
 use crate::interface::ModuleDescriptor;
 
 /// Ids a descriptor may name in `sim.stand_in`.
-pub const STANDIN_IDS: [&str; 5] = [
+pub const STANDIN_IDS: [&str; 6] = [
+    "core.board",
     "core.motor-load",
     "core.tank",
     "core.belt",
@@ -17,7 +18,11 @@ pub const STANDIN_IDS: [&str; 5] = [
     "core.plc",
 ];
 
-const DESCRIPTORS: [(&str, &str); 6] = [
+const DESCRIPTORS: [(&str, &str); 7] = [
+    (
+        "board",
+        include_str!("../../modules/core/board.module.toml"),
+    ),
     (
         "motor-load",
         include_str!("../../modules/core/motor-load.module.toml"),
@@ -102,6 +107,8 @@ pub fn build_standin(
 ) -> Result<Box<dyn Standin>, StandinError> {
     Ok(match stand_in {
         "core.motor-load" => Box::new(MotorLoad::new(instance, parse(stand_in, params)?)),
+        // A board only hands on the supply; nothing to simulate.
+        "core.board" => Box::new(super::Source::new(instance, &[])),
         "core.tank" => Box::new(Tank::new(instance, parse(stand_in, params)?)),
         "core.belt" => Box::new(Belt::new(instance, parse(stand_in, params)?)),
         "core.e-stop" => {
@@ -126,7 +133,7 @@ mod tests {
     #[test]
     fn every_shipped_descriptor_parses_and_names_a_known_stand_in() {
         let all = core_descriptors();
-        assert_eq!(all.len(), 6);
+        assert_eq!(all.len(), 7);
         for d in &all {
             assert_eq!(d.schema, 1);
             assert_eq!(d.module.kit, "core");

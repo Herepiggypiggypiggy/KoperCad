@@ -10,7 +10,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 8,1,Generic,GEN-MOT-7K5,Motor 7.5 kW,"Three phase induction motor, 7.5 kW, 4 pole, IE3, 400 V (generic)",,"=""=WTP+FLD-M16"""
 9,2,Generic,GEN-VFD-2K2,VFD 2.2 kW,"Frequency converter 2.2 kW, 3 x 400 V AC input, 5.8 A output, IP20 (generic)",,"=""=WTP+CAB-U14, =WTP+CAB-U15"""
 10,1,Generic,GEN-VFD-7K5,VFD 7.5 kW,"Frequency converter 7.5 kW, 3 x 400 V AC input, 16.5 A output, IP20 (generic)",,"=""=WTP+CAB-U16"""
-11,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 6 kA",,"=""=WTP+CAB-Q10"""
+11,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 10 kA",,"=""=WTP+CAB-Q10"""
 12,1,Generic,MPCB-20-25A,MPCB-20-25A,"Motor protection circuit breaker, 20 to 25 A",,"=""=WTP+CAB-Q16"""
 13,1,Generic,SD-3P-63A,SD-3P-63A,"Switch-disconnector 3 pole, 63 A, lockable handle",,"=""=WTP+CAB-Q0"""
 14,3,Lapp,1119304,"ÖLFLEX CLASSIC 110 4G1,5","Control and power cable 4G1.5 mm², grey PVC jacket",80,"=""=WTP-W11, =WTP-W12, =WTP-W13"""

@@ -18,7 +18,7 @@ pub use safety::{
     ValidationState, ZoneId,
 };
 pub use site::{
-    Area, AreaId, AreaKind, Basis, DescriptorSnapshot, Earthing, HazardousArea, Instance,
-    InstanceId, Link, LinkId, LinkKind, NewInstance, Placement, PortKind, PortMigration, PortRef,
-    PortSnapshot, Quantity, Rect, Site, SiteError, SiteResult, Supply, TagConvention,
+    Area, AreaId, AreaKind, Basis, DescriptorSnapshot, Earthing, Economics, HazardousArea,
+    Instance, InstanceId, Link, LinkId, LinkKind, NewInstance, Placement, PortKind, PortMigration,
+    PortRef, PortSnapshot, Quantity, Rect, Site, SiteError, SiteResult, Supply, TagConvention,
 };
