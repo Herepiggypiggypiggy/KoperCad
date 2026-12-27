@@ -856,3 +856,34 @@ fn a_slewing_crane_runs_only_on_the_pendant() {
 fn a_safety_plc_crane_runs_only_on_the_pendant() {
     motors_follow_the_pendant(kind_named("safety_plc"));
 }
+
+/// The brakes behind a rectifier are not cut off for good: a held pendant button gives each of
+/// the default crane's its DC (PW-B-169).
+#[test]
+fn a_held_pendant_button_feeds_the_brakes_behind_the_rectifiers() {
+    let (name, doc) = default_crane();
+    let project = doc.project();
+    let plant = Plant::of(project);
+    let brakes: Vec<String> = devices(project, "brake")
+        .into_iter()
+        .filter(|d| d.ends_with('i'))
+        .collect();
+    assert_eq!(brakes.len(), 3, "{name}: {brakes:?}");
+    let mut fed = BTreeSet::new();
+    for button in &plant.buttons {
+        let mut steps = plant.switch_on();
+        steps.push(hold(button));
+        for brake in &brakes {
+            let check = Check::Coil {
+                device: brake.clone(),
+                on: true,
+            };
+            let mut walk = steps.clone();
+            walk.push(Action::Expect { check });
+            if failures(project, &walk).is_empty() {
+                fed.insert(brake.clone());
+            }
+        }
+    }
+    assert_eq!(fed, brakes.iter().cloned().collect(), "{name}");
+}

@@ -317,8 +317,14 @@ fn device_of(symbol: &SymbolInstance) -> Option<DeviceId> {
 }
 
 impl Drawing<'_> {
-    /// Walks from the load pins of `device`'s symbols.
+    /// Walks from the load pins of `device`'s protection symbols. Its auxiliary
+    /// contacts switch other circuits, which the device does not protect.
     fn walk(&self, device: DeviceId, symbols: &[&SymbolInstance]) -> Walk {
+        let symbols: &Vec<&SymbolInstance> = &symbols
+            .iter()
+            .copied()
+            .filter(|s| s.symbol.0.contains("/protection/"))
+            .collect();
         let mut out = Walk::default();
         let mut best: HashMap<Endpoint, Cost> = HashMap::new();
         let mut back: HashMap<Endpoint, (Endpoint, Option<novo_core::WireId>)> = HashMap::new();
