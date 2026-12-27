@@ -67,14 +67,14 @@
     {
       "id": 56,
       "manufacturer": "Lapp",
-      "order_number": "1119304",
-      "type_number": "ÖLFLEX CLASSIC 110 4G1,5",
+      "order_number": "00100654",
+      "type_number": "ÖLFLEX CLASSIC 100 4G1,5",
       "description": "Control and power cable 4G1.5 mm², grey PVC jacket",
       "properties": {
         "core_cross_section_mm2": 1.5,
         "cores": "BN,BK,GY,GNYE",
         "letter_codes": "W",
-        "outer_diameter_mm": 8.0
+        "outer_diameter_mm": 7.2
       }
     }
   ],

@@ -364,15 +364,15 @@ article = "CABLE-5G16"
 
 [[cable_part]]
 tag = "=WTP-W11"
-catalog = ["Lapp", "1119304"]
+catalog = ["Lapp", "00100654"]
 
 [[cable_part]]
 tag = "=WTP-W12"
-catalog = ["Lapp", "1119304"]
+catalog = ["Lapp", "00100654"]
 
 [[cable_part]]
 tag = "=WTP-W13"
-catalog = ["Lapp", "1119304"]
+catalog = ["Lapp", "00100654"]
 
 [[cable_part]]
 tag = "=WTP-W14"

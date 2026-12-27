@@ -365,15 +365,15 @@ article = "CABLE-5G16"
 
 [[cable_part]]
 tag = "=MCC-W1"
-catalog = ["Lapp", "1119304"]
+catalog = ["Lapp", "00100654"]
 
 [[cable_part]]
 tag = "=MCC-W2"
-catalog = ["Lapp", "1119304"]
+catalog = ["Lapp", "00100654"]
 
 [[cable_part]]
 tag = "=MCC-W3"
-catalog = ["Lapp", "1119304"]
+catalog = ["Lapp", "00100654"]
 
 [[cable_part]]
 tag = "=MCC-W4"

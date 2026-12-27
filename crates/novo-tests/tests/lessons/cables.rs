@@ -292,7 +292,7 @@ pub fn cables_and_shields_finished() -> Project {
     let motor = cable_named(doc.project(), "-W2");
     let catalog = PartsCatalog::starter();
     let part = catalog
-        .find("Lapp", "1119304")
+        .find("Lapp", "00100654")
         .expect("starter catalog has the 4G1.5 cable");
     let command = assign_cable_part(doc.project(), motor, part).expect("part changes the cable");
     doc.execute(command).expect("part is assigned");

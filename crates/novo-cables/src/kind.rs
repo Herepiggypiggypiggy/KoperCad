@@ -265,9 +265,11 @@ mod tests {
     fn starter_catalog_parts() {
         let catalog = Catalog::starter();
         let part = CableType::standard(4, true, 1.5).find_part(&catalog);
-        assert_eq!(part.map(|p| p.order_number.as_str()), Some("1119304"));
+        assert_eq!(part.map(|p| p.order_number.as_str()), Some("00100654"));
         let part = CableType::standard(5, true, 1.5).find_part(&catalog);
-        assert_eq!(part.map(|p| p.order_number.as_str()), Some("1119305"));
+        assert_eq!(part.map(|p| p.order_number.as_str()), Some("00100664"));
+        let part = CableType::numbered(4, true, 1.5).find_part(&catalog);
+        assert_eq!(part.map(|p| p.order_number.as_str()), Some("1119304"));
         assert!(
             CableType::standard(4, true, 1.5)
                 .shielded()

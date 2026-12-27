@@ -77,7 +77,10 @@ fn gate1_motor_cable_is_proposed_as_4g_and_accepted() {
     );
     let c = doc.project().cable(cable).unwrap();
     let part = doc.project().part(c.part.unwrap()).unwrap();
-    assert_eq!(part.order_number, "1119304", "the fixture's part is reused");
+    assert_eq!(
+        part.order_number, "00100654",
+        "the fixture's part is reused"
+    );
     assert_eq!(
         doc.project().parts().count(),
         10,
@@ -116,7 +119,7 @@ fn gate1_cable_screen_shows_both_ends_of_every_core() {
     let screen = cable_screen(doc.project(), m.w1).unwrap();
     assert_eq!(screen.tag, "=A1-W1");
     assert_eq!(screen.type_name, "4G1.5");
-    assert_eq!(screen.part.as_deref(), Some("Lapp 1119304"));
+    assert_eq!(screen.part.as_deref(), Some("Lapp 00100654"));
     assert_eq!((screen.from.as_str(), screen.to.as_str()), ("+CAB", "+FLD"));
     let expected = [
         ("BK", "=A1+CAB-X1:1", "=A1+FLD-M1:U1", "L1"),

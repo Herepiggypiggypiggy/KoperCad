@@ -515,7 +515,7 @@ fn feeder_with_strip() -> Document {
             .find(|p| p.ends.iter().any(|e| e.device == motor))
             .expect("a cable is proposed for the pump");
         let created = novo_cables::accept_proposals(tx, &[pump], None)?;
-        let part = tx.add_part("Lapp", "1119304")?;
+        let part = tx.add_part("Lapp", "00100654")?;
         tx.update::<novo_core::Cable>(created[0], |c| {
             c.part = Some(part);
             c.length_m = Some(12.0);
