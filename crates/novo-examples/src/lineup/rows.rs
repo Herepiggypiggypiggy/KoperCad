@@ -42,6 +42,16 @@ fn slots(row: &FeederRow) -> usize {
 /// The planning busbar rating of a feeder section in A (the lineup's `busbar_a`).
 const SECTION_BUSBAR_A: f64 = 250.0;
 
+/// A section named in a sentence: a title that already says "Section 1" (the automatic names) is
+/// not given a second "Section".
+fn section_label(title: &str) -> String {
+    if title.starts_with("Section ") {
+        title.to_owned()
+    } else {
+        format!("Section {title}")
+    }
+}
+
 /// One row of the feeder table.
 #[derive(Debug, Clone, PartialEq)]
 pub struct FeederRow {
@@ -111,7 +121,7 @@ pub const BUSBAR_REFERENCES: &[Reference] = &[Reference {
     rated_a: 360.0,
     rating_ka: 35.0,
     basis: "short-circuit rating",
-    source: "our planning figure for a 360 A compact busbar, check the data sheet of yours",
+    source: "our planning figure for a 360 A compact busbar (the sections here are planned with a 250 A busbar), check the data sheet of yours",
 }];
 
 /// What the lineup configurator kept about a lineup, enough for the lineup check to run later on
@@ -242,12 +252,14 @@ impl LineupConfig {
             let feeders = if *n == 1 { "feeder" } else { "feeders" };
             match self.busbar_a {
                 Some(bus) => out.push_str(&format!(
-                    "Section {title}: {n} {feeders}, {kw:.1} kW, about {amps:.0} A of the {bus:.0} A busbar ({:.0} %){}\n",
+                    "{}: {n} {feeders}, {kw:.1} kW, about {amps:.0} A of the {bus:.0} A busbar ({:.0} %){}\n",
+                    section_label(title),
                     pct(amps, bus),
                     if amps > bus { " - ABOVE the rating" } else { "" }
                 )),
                 None => out.push_str(&format!(
-                    "Section {title}: {n} {feeders}, {kw:.1} kW, about {amps:.0} A\n"
+                    "{}: {n} {feeders}, {kw:.1} kW, about {amps:.0} A\n",
+                    section_label(title)
                 )),
             }
         }
@@ -608,7 +620,8 @@ give some of its rows another section"
                 .sum();
             let amps = kw * 1.8 * supply.diversity;
             notes.push(format!(
-                "Section {title} (+CAB{}): {feeders} {}, {kw:.1} kW connected, about {amps:.0} A of the {:.0} A section busbar at the diversity given (estimate)",
+                "{} (+CAB{}): {feeders} {}, {kw:.1} kW connected, about {amps:.0} A of the {:.0} A section busbar at the diversity given (estimate)",
+                section_label(title),
                 n + 2,
                 if feeders == 1 { "feeder" } else { "feeders" },
                 SECTION_BUSBAR_A
