@@ -1,0 +1,136 @@
+@title Rails lesson: picking a row ticks its own step (B5-46), 1920x1080, real drags
+@sizes 1920x1080
+@area Learn
+key ctrl+k
+wait 4
+text "Rails and wiring ducts"
+wait 6
+key Enter
+wait 40
+note step 1 open-cabinet
+expect "Open the cabinet"
+shot 01-open-cabinet-card
+key ctrl+2
+wait 6
+wait 12
+shot 01-open-cabinet-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 select-device
+expect "A device knows its rail"
+shot 02-select-device-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
+try click_text "Do it for me"
+wait 25
+shot 02-select-device-after
+check_layout
+note step 3 rules-window
+expect "Open the place rules"
+shot 03-rules-window-card
+click_anchor cabinet.rules
+wait 10
+wait 12
+shot 03-rules-window-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 rules-read
+expect "What a rule card says"
+shot 04-rules-read-card
+wait 12
+shot 04-rules-read-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 plate-card
+expect "How full is the plate?"
+shot 05-plate-card-card
+click_anchor cabinet.plate
+wait 10
+wait 12
+shot 05-plate-card-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 slide-along
+expect "Slide a device along its rail"
+shot 06-slide-along-card
+drag 781 440 840 440
+wait 20
+try click_text "Next"
+wait 25
+shot 06-slide-along-after
+check_layout
+note step 7 undo-slide
+expect "Put it back"
+shot 07-undo-slide-card
+key ctrl+z
+wait 6
+wait 12
+shot 07-undo-slide-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 move-off-rail
+expect "Drag a device off its rail"
+shot 08-move-off-rail-card
+drag 781 440 900 735
+wait 20
+try click_text "Next"
+wait 25
+shot 08-move-off-rail-after
+check_layout
+note step 9 undo
+expect "Put it back"
+shot 09-undo-card
+key ctrl+z
+wait 6
+wait 12
+shot 09-undo-after
+check_layout
+try click_text "Next"
+wait 12
+note step 10 rails-list
+expect "Open the list of rails and ducts"
+shot 10-rails-list-card
+key ctrl+shift+r
+wait 6
+wait 12
+shot 10-rails-list-after
+check_layout
+try click_text "Next"
+wait 12
+note step 11 pick-row
+expect "Pick a piece from the list"
+shot 11-pick-row-card
+click_anchor cabinet.rails.row
+wait 10
+wait 12
+shot 11-pick-row-after
+check_layout
+try click_text "Next"
+wait 12
+note step 12 cut-list
+expect "How many bars to buy"
+shot 12-cut-list-card
+click_anchor cabinet.cutlist
+wait 10
+try click_anchor cabinet.cutlist
+wait 10
+wait 12
+shot 12-cut-list-after
+check_layout
+try click_text "Next"
+wait 12
+note step 13 done
+expect "The wiring has a road"
+shot 13-done-card
+wait 12
+shot 13-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout
