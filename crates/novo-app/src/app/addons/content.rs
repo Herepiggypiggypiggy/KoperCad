@@ -546,8 +546,8 @@ Create the board with the board wizard of the Building kit.",
                 name: row
                     .get("name")
                     .and_then(Value::as_str)
-                    .filter(|n| !n.trim().is_empty())
-                    .unwrap_or("Signal")
+                    .unwrap_or("")
+                    .trim()
                     .to_owned(),
                 kind,
                 count: row
