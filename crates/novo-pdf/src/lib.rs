@@ -279,6 +279,10 @@ pub fn print_style() -> ModelStyle {
         // The screen-size dots of junctions and connected ends are canvas handles: none on paper.
         junction_min_px: 0.0,
         pin_joint_min_px: 0.0,
+        // The terminal numbers of breakers and contacts: a drawing cannot be wired without them
+        // (PC2-305). The app turns them off again when Preferences > Drawing says so.
+        pin_numbers: true,
+        pin_number_color: ink,
         ..ModelStyle::default()
     }
 }
