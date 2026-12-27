@@ -36,6 +36,11 @@ fn is_click_only(why: &str) -> bool {
         || why.contains("opens a window; no script clicks")
 }
 
+thread_local! {
+    static DO_IT_FOR_ME: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static DIFM_SKIPS: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
 fn id_of_run(app: &crate::app::NovoApp) -> String {
     app.learn
         .run
@@ -493,6 +498,45 @@ impl Drive {
             }
             // The searches the step asks for, with the project as it is now.
             self.check_searches(&lesson_id, &step);
+            // "Do it for me" instead of playing the step, where the card offers it.
+            if DO_IT_FOR_ME.with(std::cell::Cell::get)
+                && step.expect.is_some()
+                && !step.solve.is_empty()
+                && step.manual.is_none()
+                && let Some(run) = self.app.learn.run.as_ref()
+                && run.step().is_some_and(|s| s.id == step.id)
+                && run.phase() != Phase::Ticked
+            {
+                let ctx = self.ctx.clone();
+                self.app.learn_skip(&ctx);
+                self.frame();
+                self.frame();
+                let skipped = self
+                    .app
+                    .learn
+                    .run
+                    .as_ref()
+                    .is_some_and(|r| r.is_skipped(&step.id));
+                if !skipped {
+                    out.push((step.id.clone(), Outcome::Reading));
+                    continue;
+                }
+                let kinds: Vec<String> = step
+                    .solve
+                    .iter()
+                    .map(|op| {
+                        let text = format!("{op:?}");
+                        text.split('(').next().unwrap_or_default().to_owned()
+                    })
+                    .collect();
+                DIFM_SKIPS.with(|m| {
+                    m.borrow_mut()
+                        .push(format!("{id}/{} [{}]", step.id, kinds.join(",")));
+                });
+                // Play it the other way, so the steps after it are judged on their own.
+                self.app.learn_move(crate::app::learn::Move::Back);
+                self.frame();
+            }
             let outcome = match self.replay_step(&step) {
                 Outcome::Failed(why) => Outcome::Failed(with_drift(why, &step.id, &drifts)),
                 other => other,
@@ -978,6 +1022,28 @@ fn replay_alone_shard(shard: usize) {
 /// into exactly one shard. The names share one prefix, so `every_shipped_lesson_replays_alone`
 /// still selects all of them.
 const SHARDS: usize = 8;
+
+#[test]
+fn zz_do_it_for_me_discovery() {
+    DO_IT_FOR_ME.with(|f| f.set(true));
+    let n: usize = std::env::var("DIFM_SHARD").unwrap().parse().unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.learn.reload();
+    let all: Vec<String> = d.app.learn.catalog.entries.iter().map(|e| e.lesson.id.clone()).collect();
+    for id in shard_of(&all, n) {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.learn.reload();
+        d.app.learn.use_progress_file(dir.path().join("learn.json"));
+        d.app.learn.advance_after = std::time::Duration::ZERO;
+        d.replay_lesson(&id);
+        for s in DIFM_SKIPS.with(|m| m.borrow_mut().drain(..).collect::<Vec<_>>()) {
+            println!("DIFM {s}");
+        }
+        println!("DONE {id}");
+    }
+}
 
 /// The macro folders of two drives, and of two replays by one drive, are different folders that
 /// go away afterwards: a macro an earlier run left behind could make a lesson's save fail.
