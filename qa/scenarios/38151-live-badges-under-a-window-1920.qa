@@ -18,9 +18,13 @@ wait 8
 key Enter
 wait 100
 shot 01-window-over-badges
-click 401 301
-wait 40
-click 1118 50
+# Calculations docks beside the card now and no longer lies over the badges, so the first click is gone.
+# The window docks beside the card now; Ctrl+K toggles it closed again.
+key ctrl+k
+wait 4
+text Calculations
+wait 8
+key Enter
 wait 60
 shot 02-closed
 expect "Switch off"

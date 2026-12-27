@@ -453,6 +453,10 @@ impl NovoApp {
                         .visible(self.learn.show_drafts)
                         .find(|e| &e.lesson.id == id)
                 })
+                // A lesson already done is not what comes next.
+                .filter(|e| {
+                    self.learn.progress.standing(&e.lesson) != novo_learn::Standing::Completed
+                })
                 .map(|e| (e.lesson.id.clone(), e.lesson.title(lang).to_owned()))
                 .collect()
         } else {

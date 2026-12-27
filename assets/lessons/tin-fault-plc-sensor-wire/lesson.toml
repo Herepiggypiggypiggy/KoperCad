@@ -87,8 +87,8 @@ solve = [ { choose = 1 } ]
 options = ["The dot is filled: the PLC sees the signal, so the fault is in the program", "The dot is empty, although the switch is closed", "The switch did not close, so the fault is in its operating part"]
 options_nl = ["Het stipje is gevuld: de PLC ziet het signaal, dus de fout zit in het programma", "Het stipje is leeg, hoewel de schakelaar gesloten is", "De schakelaar sloot niet, dus de fout zit in zijn bediening"]
 answer = 1
-why = "The switch is closed and the card sees nothing, so the signal is lost somewhere between the switch and the card. Wire 48 may still be drawn red right up to the terminal: the drawing colours a wire when one end is live, so colour alone cannot show a broken wire. Use the meter."
-why_nl = "De schakelaar is gesloten en de kaart ziet niets, dus het signaal gaat verloren tussen de schakelaar en de kaart. Draad 48 kan nog rood getekend zijn tot aan de klem: de tekening kleurt een draad als een eind onder spanning staat, dus aan de kleur zie je geen draadbreuk. Gebruik de meter."
+why = "The switch is closed and the card sees nothing, so the signal is lost somewhere between the switch and the card. Wire 48 is drawn dead although the switch is closed, but that alone does not say what is wrong. Use the meter."
+why_nl = "De schakelaar is gesloten en de kaart ziet niets, dus het signaal gaat verloren tussen de schakelaar en de kaart. Draad 48 is als spanningsloos getekend hoewel de schakelaar gesloten is, maar dat zegt nog niet wat er mis is. Gebruik de meter."
 
 [[step]]
 id = "contact"
