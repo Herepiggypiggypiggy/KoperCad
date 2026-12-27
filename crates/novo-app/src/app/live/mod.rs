@@ -2402,7 +2402,10 @@ impl NovoApp {
                     .interactable(false)
                     .fixed_pos(pointer + egui::vec2(14.0, 14.0))
                     .show(ctx, |ui| {
-                        egui::Frame::popup(ui.style()).show(ui, |ui| ui.label(text));
+                        // The area keeps the last tip's width: a longer one must not wrap
+                        // into it, a word to a line (PC2-357).
+                        egui::Frame::popup(ui.style())
+                            .show(ui, |ui| ui.add(egui::Label::new(text).extend()));
                     });
             }
         }
