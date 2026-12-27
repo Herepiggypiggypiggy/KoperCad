@@ -766,3 +766,53 @@ mod held_start {
         assert_eq!(run_all(&doc, None), 4);
     }
 }
+
+/// Walk A PW-A-092: the three phases of a motor circuit lie in the same ducts,
+/// so they count the same circuits and need the same section for them.
+#[test]
+fn the_three_phases_of_a_feeder_count_the_same_circuits() {
+    let row = |name: &str, count: usize| novo_examples::lineup::FeederRow {
+        name: name.into(),
+        count,
+        power_kw: 7.5,
+        starter: "dol".into(),
+        control: "local".into(),
+        length_m: 30.0,
+        heater: false,
+        spare: false,
+        section: String::new(),
+    };
+    let supply = novo_examples::lineup::SupplyInput {
+        id: "mcc-lineup".into(),
+        name: "MCC".into(),
+        plant: "=MCC".into(),
+        short_circuit_ka: 25.0,
+        diversity: 0.7,
+    };
+    let spec = lineup::lineup_from_rows(&[row("Pump", 3)], &supply)
+        .unwrap()
+        .lineup
+        .build_spec()
+        .unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    novo_examples::calc_inputs::complete(&mut doc).unwrap();
+    let project = doc.project();
+    let tables = novo_checks::calc::tables::TableSet::builtin();
+    let sizes = novo_checks::wire_size::size_wires(project, &project.netlist(), &tables);
+    let circuits = |pin: &str| {
+        let wire = project.wires().find(|w| {
+            w.from
+                .as_pin()
+                .and_then(|p| project.pin_designation(p))
+                .is_some_and(|d| d.ends_with(pin))
+        });
+        wire.and_then(|w| sizes.get(w.id))
+            .map(|s| s.grouped_circuits)
+            .unwrap_or_else(|| panic!("no sized wire at {pin}"))
+    };
+    let first = circuits("-Q11:2");
+    assert!(first > 1, "the circuits share a duct: {first}");
+    assert_eq!(circuits("-Q11:4"), first);
+    assert_eq!(circuits("-Q11:6"), first);
+}

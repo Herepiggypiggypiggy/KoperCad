@@ -457,13 +457,16 @@ pub fn size_from(
         let design = protector.as_ref().map_or(load, |(_, n)| load.max(*n));
         // The diagram follows one conductor of a run; the other phases lie
         // between the same two symbols and carry the same current.
-        let mut members: Vec<(WireId, Option<f64>)> = Vec::new();
+        // Each member keeps the drawn wire it stands beside: the other phases
+        // share its ducts, so they count the same circuits.
+        let mut members: Vec<(WireId, Option<f64>, WireId)> = Vec::new();
         for seg in &link.segments {
             members.push((
                 seg.wire,
                 seg.section_mm2
                     .value
                     .filter(|_| seg.section_mm2.origin == Origin::Stated),
+                seg.wire,
             ));
             if link.poles > 1
                 && let Some(key) = project.wire(seg.wire).and_then(|w| pair_of(project, w))
@@ -477,11 +480,11 @@ pub fn size_from(
                     let section = project
                         .wire(*other)
                         .and_then(|w| crate::calc_checks::wire_section(project, w));
-                    members.push((*other, section));
+                    members.push((*other, section, seg.wire));
                 }
             }
         }
-        for (wire_id, section) in members {
+        for (wire_id, section, beside) in members {
             let Some(wire) = project.wire(wire_id) else {
                 continue;
             };
@@ -512,7 +515,7 @@ pub fn size_from(
                 .map(|n| n.round() as u32)
             {
                 Some(n) => n,
-                None => match grouping.get(&wire_id) {
+                None => match grouping.get(&wire_id).max(grouping.get(&beside)) {
                     Some(n) => *n,
                     None => {
                         assumed.push("one circuit (not grouped)");
