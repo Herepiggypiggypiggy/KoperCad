@@ -205,13 +205,13 @@ Wire no.,From,To,Potential,Colour,mm²,Cable,Location,Route length mm,Length bas
 179,"=""=GNT+CAB-X2:41PE""","=""=GNT+FLD-M41:PE""",PE,,1.5,"=""=GNT-W41 GNYE""","=""=GNT+CAB/8.3""",60000,cable length,,,
 181,"=""=GNT+CAB-K31:44""","=""=GNT+FLD-Y31:A1""",48V,,0.75,,"=""=GNT+CAB/8.5""",200,~ estimate,,,
 181,"=""=GNT+FLD-Y31:A1""","=""=GNT+FLD-Y32:A1""",48V,,0.75,,"=""=GNT+CAB/8.5""",200,~ estimate,,,
-187,"=""=GNT+CAB-U21:STO_A""","=""=GNT+CAB-U22:STO_A""",,,0.75,,"=""=GNT+CAB/9.2""",350,routed,,,
-185,"=""=GNT+CAB-U21:STO_B""","=""=GNT+CAB-U22:STO_B""",,,0.75,,"=""=GNT+CAB/9.2""",350,routed,,,
-186,"=""=GNT+CAB-K17:13""","=""=GNT+CAB-U21:V24""",,,0.75,,"=""=GNT+CAB/9.2""",1418,routed,,,
-187,"=""=GNT+CAB-K17:14""","=""=GNT+CAB-U21:STO_A""",,,0.75,,"=""=GNT+CAB/9.2""",1279,routed,,,
+186,"=""=GNT+CAB-K17:13""","=""=GNT+CAB-K18:13""",,,0.75,,"=""=GNT+CAB/9.2""",757,routed,,,
 186,"=""=GNT+CAB-K18:13""","=""=GNT+CAB-U21:V24""",,,0.75,,"=""=GNT+CAB/9.3""",939,routed,,,
-185,"=""=GNT+CAB-K18:14""","=""=GNT+CAB-U21:STO_B""",,,0.75,,"=""=GNT+CAB/9.3""",717,routed,,,
+187,"=""=GNT+CAB-K17:14""","=""=GNT+CAB-U21:STO_A""",,,0.75,,"=""=GNT+CAB/9.2""",1279,routed,,,
+187,"=""=GNT+CAB-U21:STO_A""","=""=GNT+CAB-U22:STO_A""",,,0.75,,"=""=GNT+CAB/9.2""",350,routed,,,
 187,"=""=GNT+CAB-U22:STO_A""","=""=GNT+CAB-U23:STO_A""",,,0.75,,"=""=GNT+CAB/9.5""",230,routed,,,
+185,"=""=GNT+CAB-K18:14""","=""=GNT+CAB-U21:STO_B""",,,0.75,,"=""=GNT+CAB/9.3""",717,routed,,,
+185,"=""=GNT+CAB-U21:STO_B""","=""=GNT+CAB-U22:STO_B""",,,0.75,,"=""=GNT+CAB/9.2""",350,routed,,,
 185,"=""=GNT+CAB-U22:STO_B""","=""=GNT+CAB-U23:STO_B""",,,0.75,,"=""=GNT+CAB/9.5""",230,routed,,,
 
 214 connections between device pins (supply and PE leads: see Wire production)

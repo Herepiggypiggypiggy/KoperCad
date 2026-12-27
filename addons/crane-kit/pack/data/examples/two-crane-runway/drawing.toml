@@ -4435,3 +4435,39 @@ kind = "text"
 page = "16"
 text = "Safe torque off, two channels: a contact of -K17 feeds input STO_A and a contact of -K18 feeds input STO_B of every drive of this cabinet, from the drive 24 V.\nThe emergency stop drops the safety relay, both contacts open and the drives make no torque. A drawing of the wiring; no performance level or SIL is evaluated."
 at = [24.0, 272.0]
+
+[[element]]
+kind = "junction"
+page = "15"
+id = "c1_stojv"
+at = [80.0, 52.0]
+
+[[element]]
+kind = "junction"
+page = "15"
+id = "c1_stojka1"
+at = [56.0, 112.0]
+
+[[element]]
+kind = "junction"
+page = "15"
+id = "c1_stojkb1"
+at = [64.0, 120.0]
+
+[[element]]
+kind = "junction"
+page = "16"
+id = "c2_stojv"
+at = [80.0, 52.0]
+
+[[element]]
+kind = "junction"
+page = "16"
+id = "c2_stojka1"
+at = [56.0, 112.0]
+
+[[element]]
+kind = "junction"
+page = "16"
+id = "c2_stojkb1"
+at = [64.0, 120.0]

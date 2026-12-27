@@ -1813,3 +1813,9 @@ kind = "text"
 page = "7"
 text = "Safe torque off, two channels: a contact of -K17 feeds input STO_A and a contact of -K18 feeds input STO_B of the drive, from the drive 24 V.\nThe emergency stop drops the safety relay, both contacts open and the drives make no torque. A drawing of the wiring; no performance level or SIL is evaluated."
 at = [24.0, 272.0]
+
+[[element]]
+kind = "junction"
+page = "7"
+id = "stojv"
+at = [80.0, 52.0]
