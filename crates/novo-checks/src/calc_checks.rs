@@ -529,6 +529,11 @@ pub(crate) fn protected_wires(
     symbol: &SymbolInstance,
 ) -> BTreeSet<WireId> {
     let mut wires = BTreeSet::new();
+    // An auxiliary contact or a coil of the device switches a control circuit, which the
+    // device's rating says nothing about (contact 13-14 is not a load side).
+    if symbol.symbol.0.contains("/contacts/") || symbol.symbol.0.contains("/coils/") {
+        return wires;
+    }
     for (index, pin) in symbol.pins.iter().enumerate() {
         let Ok(index) = u16::try_from(index) else {
             break;
