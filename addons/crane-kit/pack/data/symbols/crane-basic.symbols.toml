@@ -24,6 +24,9 @@ symbol = "iec/protection/mcb_3p"
 symbol = "iec/protection/motor_protection_breaker"
 [breaker_4p]
 symbol = "iec/protection/mcb_4p"
+[breaker_trip_no]
+symbol = "iec/contacts/thermal_no"
+pins = { "97" = "#0", "98" = "#1" }
 [breaker_aux_no]
 symbol = "iec/contacts/no"
 pins = { "13" = "#0", "14" = "#1" }

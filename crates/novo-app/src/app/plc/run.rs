@@ -324,6 +324,11 @@ impl NovoApp {
     pub(in crate::app) fn open_plc_program(&mut self) {
         if !self.wb.live.on {
             self.toggle_live();
+            // The live view came on by itself: say why, and why something may be pulled in.
+            self.message(
+                Level::Info,
+                "Live view switched on for the PLC program. The program drives its outputs, so a relay can pull in before you press anything.",
+            );
         }
         self.wb.live.plc.window = true;
     }
@@ -511,9 +516,9 @@ impl NovoApp {
                         );
                     }
                 });
-                ui.horizontal(|ui| {
-                    // "Training plants…" lives on the Run row: the file row is already as wide as the
-                    // docked window at 1366 px, and a wrapped row would push the program box down.
+                ui.horizontal_wrapped(|ui| {
+                    // "Training plants…" lives on the Run row. The row wraps: at 1350 px the scans
+                    // counter and the last button were cut off (walk row B7-255).
                     let plants_label = if plc.running { "Plants…" } else { "Training plants…" };
                     if plc.running {
                         if widgets::primary_button(ui, "■ Stop").clicked() {

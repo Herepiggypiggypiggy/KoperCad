@@ -64,7 +64,7 @@ how = ["Press and hold the round badge of **-S1** or **-S2** in the drawing, the
 how_nl = ["Houd de ronde knop van **-S1** of **-S2** in de tekening ingedrukt en laat los. Stop met **-S3**."]
 pause = true
 expect = { predicted = true }
-solve = [ { choose = 1 } ]
+solve = [ { live_pole = { device = "-S1" } }, { live_pole = { device = "-S3" } }, { choose = 1 } ]
 [step.predict]
 options = ["Neither contactor moves: the control supply is dead", "Only the down contactor -K2 pulls in", "Only the up contactor -K1 pulls in"]
 options_nl = ["Geen van beide beweegt: de stuurvoeding is dood", "Alleen de omlaag-contactor -K2 trekt aan", "Alleen de omhoog-contactor -K1 trekt aan"]
@@ -139,7 +139,7 @@ how_nl = ["Kies de passende optie."]
 hints = ["Which reading said OL?"]
 hints_nl = ["Welke meting gaf OL?"]
 pause = true
-expect = { predicted = true }
+expect = { predicted_right = true }
 solve = [ { choose = 2 } ]
 [step.predict]
 options = ["The stop button is stuck open", "The up contactor coil is broken", "The -K2 interlock stays open"]

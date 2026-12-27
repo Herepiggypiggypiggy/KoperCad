@@ -348,6 +348,53 @@ fn the_calculations_pass_on_both_example_boards() {
     assert_eq!(failing, 0, "{report}");
 }
 
+/// PW-A-065: the single-line diagram of a generated board lists every breaker and its load, and
+/// each load's run is as long as the cable to it (not the 6 m inside the cabinet).
+#[test]
+fn the_single_line_diagram_lists_every_circuit_of_a_board() {
+    use novo_checks::single_line::{Kind, single_line_diagram};
+    let rows = house();
+    let inp = input(Phases::One, RcdPolicy::Group, Earthing::TnS);
+    let built = novo_examples::board::build_clean(&rows, &inp).unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &built.spec).unwrap();
+    let diagram = single_line_diagram(
+        doc.project(),
+        &doc.project().netlist(),
+        &novo_checks::calc::tables::TableSet::builtin(),
+        &Default::default(),
+    );
+    let circuits = built.plan.circuits.len();
+    let count = |kind: Kind| diagram.nodes.iter().filter(|n| n.kind == kind).count();
+    assert_eq!(count(Kind::Breaker), circuits);
+    assert_eq!(count(Kind::Load), circuits);
+    // The breakers of a group hang under its RCD, not beside it.
+    let under_rcd = diagram
+        .nodes
+        .iter()
+        .filter(|n| n.kind == Kind::Breaker)
+        .filter(|n| n.parent.is_some_and(|p| diagram.nodes[p].kind == Kind::Rcd))
+        .count();
+    let grouped = built
+        .plan
+        .circuits
+        .iter()
+        .filter(|c| c.group.is_some())
+        .count();
+    assert_eq!(under_rcd, grouped);
+    assert!(grouped > 0);
+    let mut lengths: Vec<f64> = diagram
+        .nodes
+        .iter()
+        .filter(|n| n.kind == Kind::Load)
+        .filter_map(|n| n.link.as_ref()?.length_m.value)
+        .collect();
+    let mut given: Vec<f64> = built.plan.circuits.iter().map(|c| c.length_m).collect();
+    lengths.sort_by(f64::total_cmp);
+    given.sort_by(f64::total_cmp);
+    assert_eq!(lengths, given);
+}
+
 /// A residual current device rated below the main switch is said in a note and in the Board check
 /// (walk finding PW-A-068); the program does not judge it.
 #[test]
@@ -417,4 +464,34 @@ fn the_board_keeps_its_demand_and_main_fuse_as_project_properties() {
     };
     assert_eq!(num("board.main_a"), inp.main_a);
     assert!((num("board.demand_a") - p.demand_a).abs() < 0.06);
+}
+
+/// Each group residual current device and the breakers it feeds carry the same `layout.group`, so
+/// the cabinet layout can keep them together (walk finding PW-A-067).
+#[test]
+fn a_residual_current_device_and_its_breakers_share_a_layout_group() {
+    let (inp, rows) = tight_input();
+    let p = plan(&rows, &inp).unwrap();
+    let spec = novo_examples::board::spec(&p).unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let group_of = |tag_end: &str| {
+        doc.project()
+            .devices()
+            .find(|d| d.tag.to_string().ends_with(tag_end))
+            .and_then(|d| match d.properties.get("layout.group") {
+                Some(novo_core::Value::Text(t)) => Some(t.clone()),
+                _ => None,
+            })
+    };
+    let g = &p.groups[0];
+    assert_eq!(
+        group_of(&format!("-F{}", 100 + g.n)),
+        Some(format!("F{}", 100 + g.n))
+    );
+    let first = g.circuits[0];
+    assert_eq!(
+        group_of(&format!("-F{}", p.circuits[first].n)),
+        Some(format!("F{}", 100 + g.n))
+    );
 }

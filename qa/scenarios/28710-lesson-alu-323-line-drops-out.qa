@@ -28,7 +28,7 @@ wait 12
 note step 3 try
 expect "Try it yourself"
 shot 03-try-card
-hold_device -S2
+hold_device -S2 13 14
 wait 12
 wait 12
 shot 03-try-after
@@ -81,7 +81,7 @@ wait 12
 note step 7 prove
 expect "Prove the repair"
 shot 07-prove-card
-hold_device -S2
+hold_device -S2 13 14
 wait 12
 wait 12
 shot 07-prove-after

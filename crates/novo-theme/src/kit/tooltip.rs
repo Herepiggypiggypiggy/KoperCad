@@ -131,10 +131,42 @@ impl Tooltip {
     }
 
     /// Shows the tooltip while the pointer rests on `response`, enabled or
-    /// not.
+    /// not, and while the keyboard (Tab or an arrow key) stands on it.
     pub fn show(self, response: Response) -> Response {
+        if keyboard_is_on(&response) && !response.hovered() {
+            egui::Tooltip::for_widget(&response).show(|ui| self.contents(ui));
+        }
         response.on_hover_ui(move |ui| self.contents(ui))
     }
+}
+
+/// Whether `response` got the keyboard by a key and no click came since. A
+/// control that keeps the focus after a mouse click must not keep its tooltip
+/// open.
+fn keyboard_is_on(response: &Response) -> bool {
+    let ctx = &response.ctx;
+    let id = egui::Id::new("tooltip_keyboard_owner");
+    let owner = ctx.data(|d| d.get_temp::<egui::Id>(id));
+    if ctx.input(|i| i.pointer.any_pressed()) {
+        ctx.data_mut(|d| d.remove::<egui::Id>(id));
+        return false;
+    }
+    let by_key = ctx.input(|i| {
+        [
+            egui::Key::Tab,
+            egui::Key::ArrowUp,
+            egui::Key::ArrowDown,
+            egui::Key::ArrowLeft,
+            egui::Key::ArrowRight,
+        ]
+        .iter()
+        .any(|k| i.key_pressed(*k))
+    });
+    if response.has_focus() && by_key {
+        ctx.data_mut(|d| d.insert_temp(id, response.id));
+        return true;
+    }
+    response.has_focus() && owner == Some(response.id)
 }
 
 /// The drawn pictures of the tools whose action is a gesture.
@@ -269,6 +301,43 @@ mod tests {
         let tip = Tooltip::from_text("Expand", None, "Expand the rail: names and keys");
         assert_eq!(tip.line.as_deref(), Some("Expand the rail: names and keys"));
         assert!(tip.notes.is_empty());
+    }
+
+    /// Whether a frame painted `needle` anywhere.
+    fn painted(out: &egui::FullOutput, needle: &str) -> bool {
+        out.shapes.iter().any(|s| match &s.shape {
+            egui::Shape::Text(t) => t.galley.text().contains(needle),
+            _ => false,
+        })
+    }
+
+    #[test]
+    fn a_control_reached_with_tab_shows_its_tooltip() {
+        let ctx = egui::Context::default();
+        crate::apply(&ctx);
+        let frame = |events: Vec<egui::Event>| {
+            let input = egui::RawInput {
+                events,
+                ..Default::default()
+            };
+            let mut out = ctx.run_ui(input, |ui| {
+                let button = ui.button("Connect");
+                Tooltip::new("Connect").line("Draw a wire").show(button);
+            });
+            out.textures_delta.clear();
+            out
+        };
+        let tab = egui::Event::Key {
+            key: egui::Key::Tab,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: egui::Modifiers::NONE,
+        };
+        assert!(!painted(&frame(Vec::new()), "Draw a wire"));
+        frame(vec![tab]);
+        frame(Vec::new());
+        assert!(painted(&frame(Vec::new()), "Draw a wire"));
     }
 
     #[test]

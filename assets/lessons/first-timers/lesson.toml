@@ -109,7 +109,7 @@ how_nl = [
   "Houd op de kaart de muisknop ingedrukt op de knop naast **-S2**; een drukknop veert terug als je loslaat.",
   "De spoel **-K3** van band 3 trekt aan. Laat de muisknop los.",
 ]
-expect = { all = [ { coil_on = "-K3" }, { not = { pole_closed = "-S2" } } ] }
+expect = { all = [ { coil_on = "-K3" }, { not = { pole_closed = "-S2:13" } } ] }
 solve = [ { live_pole = { device = "-S2" } } ]
 hints = ["If nothing happens, hold the mouse button down a moment longer before you let go."]
 hints_nl = ["Gebeurt er niets, houd de muisknop dan iets langer ingedrukt voor je loslaat."]

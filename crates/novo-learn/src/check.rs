@@ -58,6 +58,8 @@ pub struct Facts {
     pub live_closed: BTreeSet<String>,
     /// The learner has answered the open step's prediction question.
     pub predicted: bool,
+    /// That answer is the right one.
+    pub predicted_right: bool,
     /// The names (device tags, pins, wire numbers, supplies) the faults in the live circuit
     /// sit on (`FaultSpec::names`).
     pub faults: BTreeSet<String>,
@@ -149,6 +151,9 @@ pub enum Check {
     Tripped(String),
     /// The open step's prediction question has an answer (`predict`).
     Predicted(bool),
+    /// The open step's prediction question is answered with its right option. For a question
+    /// that finds a fault: a wrong name must not let the learner go on to repair it.
+    PredictedRight(bool),
     /// The cabinet's stored enclosure has this inside depth in mm. For a step
     /// whose button is greyed out once its work is done (Apply): the state
     /// ticks the step when the click can no longer happen.
@@ -478,6 +483,7 @@ impl Check {
             Check::Live(on) => cx.facts.live == *on,
             Check::Showing(id) => cx.facts.showing.contains(id),
             Check::Predicted(want) => cx.facts.predicted == *want,
+            Check::PredictedRight(want) => cx.facts.predicted_right == *want,
             Check::EnclosureDepth(mm) => cx
                 .facts
                 .enclosure_depth
@@ -513,11 +519,13 @@ impl Check {
                         .any(|have| have == tag || tag_matches_text(have, tag))
                 }
             }
-            Check::PoleClosed(tag) => cx
-                .facts
-                .live_closed
-                .iter()
-                .any(|have| tag_matches_text(have, tag)),
+            Check::PoleClosed(tag) => cx.facts.live_closed.iter().any(|have| {
+                if tag.contains(':') {
+                    same_pin(have, tag)
+                } else {
+                    tag_matches_text(have, tag)
+                }
+            }),
             Check::PotentialKind(p) => potential_kind_holds(cx, p),
             Check::Lit(pin) => cx.facts.live_pins.iter().any(|have| same_pin(have, pin)),
             Check::Potential(p) => potential_holds(cx, p),
@@ -601,6 +609,24 @@ impl Check {
         }
     }
 
+    /// Whether the check reads the live view or a fault put into it. None of that is kept
+    /// with the drawing, so a lesson resumed later has lost it.
+    pub fn reads_live_state(&self) -> bool {
+        match self {
+            Check::Live(on) => *on,
+            Check::CogRuns(_)
+            | Check::CoilOn(_)
+            | Check::Lit(_)
+            | Check::PoleClosed(_)
+            | Check::Fault(_)
+            | Check::FaultsLeft(_)
+            | Check::Tripped(_) => true,
+            Check::All(v) | Check::Any(v) => v.iter().any(Check::reads_live_state),
+            Check::Not(c) => c.reads_live_state(),
+            _ => false,
+        }
+    }
+
     /// Whether the check can only become true through something the person
     /// does (it reads latched events), so it is false when a step opens.
     pub fn reads_events(&self) -> bool {
@@ -609,7 +635,8 @@ impl Check {
             | Check::Clicked(_)
             | Check::Opened(_)
             | Check::Signal(_)
-            | Check::Predicted(_) => true,
+            | Check::Predicted(_)
+            | Check::PredictedRight(_) => true,
             Check::All(v) | Check::Any(v) => v.iter().any(Check::reads_events),
             Check::Not(c) => c.reads_events(),
             _ => false,
@@ -1774,6 +1801,11 @@ mod tests {
         let yes = |text: &str, facts: &Facts| holds(&check(text), &doc, facts, &[]);
         assert!(yes("{ pole_closed = \"-K1\" }", &facts));
         assert!(!yes("{ pole_closed = \"-F1\" }", &facts));
+        // One pole of a button by its pin: the other pole being closed does not count.
+        facts.live_closed.insert("=A1+CAB-S2".into());
+        facts.live_closed.insert("=A1+CAB-S2:11".into());
+        assert!(yes("{ pole_closed = \"-S2:11\" }", &facts));
+        assert!(!yes("{ pole_closed = \"-S2:13\" }", &facts));
         // Feed symbols plus pins that define a potential.
         let feeds: usize = doc
             .project()

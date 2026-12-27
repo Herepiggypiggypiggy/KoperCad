@@ -60,3 +60,57 @@ fn each_residual_current_device_is_followed_by_the_breakers_it_feeds() {
     assert_eq!(at("F2"), at("F101") + 1, "{order:?}");
     assert_eq!(at("F1"), at("F102") + 1, "{order:?}");
 }
+
+/// PW-A-067, second half: a residual current device never closes a row while the breakers that
+/// name it stand on the next one.
+#[test]
+fn a_residual_current_device_starts_the_next_row_with_its_breakers() {
+    let mut p = Project::new("t");
+    let (cab, _) = p
+        .transact("setup", |tx| {
+            let cab = tx.add_structure(DeviceTag::parse("+CAB1").unwrap(), "Cabinet", true)?;
+            let part = tx.add_part("ACME", "B1")?;
+            tx.set_property(part, "width_mm", Some(Value::Float(36.0)))?;
+            tx.set_property(part, "height_mm", Some(Value::Int(90)))?;
+            let groups = [("F101", ["F1", "F3", "F5"]), ("F102", ["F2", "F4", "F6"])];
+            for (head, members) in groups {
+                for tag in std::iter::once(head).chain(members) {
+                    let d =
+                        tx.add_device(DeviceTag::parse(&format!("=A1+CAB1-{tag}")).unwrap(), "")?;
+                    tx.assign_part(d, part)?;
+                    tx.set_property(d, "layout.group", Some(Value::Text(head.to_owned())))?;
+                }
+            }
+            // Room for one group and the next residual current device, not for two groups.
+            set_plate(
+                tx,
+                cab,
+                MountingPlate {
+                    width: 300.0,
+                    height: 500.0,
+                    margin: 10.0,
+                },
+            )?;
+            Ok(cab)
+        })
+        .unwrap();
+    let layout = load(&p, cab).unwrap();
+    let (planned, _) = plan(&p, cab, &layout, &RuleSet::default());
+    assert!(planned.unplaced.is_empty());
+    let y_of = |tag: &str| {
+        let d = p
+            .devices()
+            .find(|d| format!("{}{}", d.tag.letter_code(), d.tag.number().unwrap()) == tag)
+            .unwrap();
+        planned
+            .placements
+            .iter()
+            .find(|a| a.id == d.id.raw())
+            .unwrap()
+            .y
+    };
+    for member in ["F2", "F4", "F6"] {
+        assert_eq!(y_of("F102"), y_of(member), "{member}");
+    }
+    assert!(y_of("F102") > y_of("F101"));
+}

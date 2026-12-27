@@ -101,11 +101,11 @@ text_nl = """
 Gekoppeld aan Retrofit komt de motor alleen in de documenten zolang Retrofit aan staat. In de tekening waar je aan werkt blijft hij zichtbaar.
 """
 how = [
-  "The Inspector now shares the side with the window. Press the button Float this window in the title of the window, so that all of it shows.",
+  "The Inspector now shares the side with the window. In the title bar of the window, press the button with four outward corners (its tooltip says Float this window), so that all of it shows.",
   "Under Tie the selection, press the button Retrofit.",
 ]
 how_nl = [
-  "De Inspecteur deelt nu de zijkant met het venster. Druk in de titelbalk van het venster op de knop Float this window, zodat alles zichtbaar is.",
+  "De Inspecteur deelt nu de zijkant met het venster. Druk in de titelbalk van het venster op de knop met vier hoeken naar buiten (de tooltip zegt Float this window), zodat alles zichtbaar is.",
   "Druk onder Tie the selection op de knop Retrofit.",
 ]
 hints = ["The line under Tie the selection then says that the motor appears only with Retrofit."]
@@ -175,10 +175,10 @@ id = "compare"
 title = "Compare the two states"
 title_nl = "Vergelijk de twee toestanden"
 text = """
-The comparison names what the current choice adds to the other one. Here it is the new motor and the parts that come with it.
+The comparison names what the current choice adds to the other one. Here it is the motor **-M1** that you tied to Retrofit, listed under Devices added, with the parts that come with it.
 """
 text_nl = """
-De vergelijking noemt wat de huidige keuze toevoegt aan de andere. Hier is dat de nieuwe motor en de onderdelen die erbij horen.
+De vergelijking noemt wat de huidige keuze toevoegt aan de andere. Hier is dat de motor **-M1** die je aan Retrofit koppelde, onder Devices added, met de onderdelen die erbij horen.
 """
 how = [
   "Press Compare next to As found. Then scroll to the bottom of the window and read what the current choice adds.",

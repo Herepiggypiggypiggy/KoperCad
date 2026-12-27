@@ -281,12 +281,12 @@ text_nl = """
 KoperCAD kan deze som maken als de zender zijn lus opgeeft. Selecteer **=PLC+FLD-B6** en vul de vier lusrijen onder Calculation inputs in de Inspector: 20 V, 12 V, 20 mA en 550 Ω (kaartingang en display). Open dan de lijst met problemen: "Loop of =PLC+FLD-B6" meldt 550,8 Ω tegen 400 Ω, jouw som plus 0,8 Ω draad die de tekening opgeeft. Draden zonder lengte staan als onbewezen vermeld.
 """
 how = [
-  "Click the transmitter. In the Inspector open Calculation inputs (scroll down to it).",
+  "Click the transmitter. In the Inspector scroll down to Calculation inputs and click its heading to unfold it.",
   "Fill Loop supply voltage 20, Minimum terminal voltage 12, Largest loop current 20 and Other loop resistance 550, pressing Enter after each.",
   "Open {ui:menu.Check}, choose {ui:cmd.check.problems}, read the line about the loop, then press {ui:build_order.next}.",
 ]
 how_nl = [
-  "Klik op de zender. Open in de Inspector Calculation inputs (scrol ernaartoe).",
+  "Klik op de zender. Scrol in de Inspector naar Calculation inputs en klik op de kop om het uit te vouwen.",
   "Vul Loop supply voltage 20, Minimum terminal voltage 12, Largest loop current 20 en Other loop resistance 550 in, met Enter na elk.",
   "Open {ui:menu.Check}, kies {ui:cmd.check.problems}, lees de regel over de lus en druk dan op {ui:build_order.next}.",
 ]

@@ -131,7 +131,7 @@ pub type Launcher = fn(&Supplier, Option<&str>) -> Launch;
 /// `order` when it has one.
 pub fn launch(supplier: &Supplier, order: Option<&str>) -> Launch {
     // A test run starts no window (and its own program is the test binary).
-    if crate::app::in_a_test_run() || !runtime_available() {
+    if crate::app::records_only() || !runtime_available() {
         return Launch::NoRuntime;
     }
     let exe = match std::env::current_exe() {
