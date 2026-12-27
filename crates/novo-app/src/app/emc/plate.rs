@@ -811,16 +811,24 @@ mod tests {
 
     #[test]
     fn rings_of_neighbouring_screens_are_drawn_side_by_side() {
-        let bounds = eframe::egui::Rect::from_min_size(eframe::egui::Pos2::ZERO, eframe::egui::vec2(600.0, 600.0));
+        let bounds = eframe::egui::Rect::from_min_size(
+            eframe::egui::Pos2::ZERO,
+            eframe::egui::vec2(600.0, 600.0),
+        );
         // Three screens 8 points apart on a terminal strip, rings 12 points wide, and a name.
         let places = [
             eframe::egui::pos2(300.0, 500.0),
             eframe::egui::pos2(308.0, 500.0),
             eframe::egui::pos2(316.0, 500.0),
         ];
-        let name = eframe::egui::Rect::from_center_size(eframe::egui::pos2(300.0, 488.0), eframe::egui::vec2(20.0, 10.0));
+        let name = eframe::egui::Rect::from_center_size(
+            eframe::egui::pos2(300.0, 488.0),
+            eframe::egui::vec2(20.0, 10.0),
+        );
         let drawn = super::spread_rings(&places, 6.0, bounds, &[name]);
-        let ring = |p: eframe::egui::Pos2| eframe::egui::Rect::from_center_size(p, eframe::egui::Vec2::splat(12.0));
+        let ring = |p: eframe::egui::Pos2| {
+            eframe::egui::Rect::from_center_size(p, eframe::egui::Vec2::splat(12.0))
+        };
         for (i, a) in drawn.iter().enumerate() {
             assert!(!ring(*a).intersects(name), "{a:?} on the name");
             for b in &drawn[i + 1..] {
