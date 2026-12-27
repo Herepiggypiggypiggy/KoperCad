@@ -17,10 +17,12 @@ use novo_parts::{MacroFile, starter_macros};
 
 use super::common::{assert_lint, check_file, check_file_up_to};
 
+/// The conveyor-line lesson is still built on the drawing without the contactors' contacts (its own
+/// pull request moves it); the safety lessons use the starter macro as it is installed.
+const ESTOP_COILS_ONLY: &str = "Emergency stop with safety relay (coils only)";
+
 fn macro_named(name: &str) -> MacroFile {
-    // The two safety lesson projects and the whole-machine lesson are built on the drawing
-    // without the contactors' contacts, which the program no longer installs as a macro.
-    if name == "Emergency stop with safety relay" {
+    if name == ESTOP_COILS_ONLY {
         return novo_parts::estop_relay_lesson_drawing().expect("lesson drawing");
     }
     starter_macros()
@@ -418,7 +420,23 @@ fn the_star_delta_fault_is_the_delta_path() {
 const SAFETY: &str = "safety-circuit";
 const SAFETY_WIRE: (PinRef<'static>, PinRef<'static>) = (("-K1", "S21"), ("-S1", "21"));
 
+/// The supply of the safety lessons: the reset loop (the contactors' break contacts, then the reset
+/// button) is fed at the first break contact of -K2.
 fn safety_feeds() -> Vec<Feed> {
+    vec![
+        feed("-K1", "A1", "+24V"),
+        feed("-K1", "13", "+24V"),
+        feed("-K1", "23", "+24V"),
+        feed("-K2", "21", "+24V"),
+        feed("-K1", "A2", "0V"),
+        feed("-K2", "A2", "0V"),
+        feed("-K3", "A2", "0V"),
+    ]
+}
+
+/// The supply of the drawing without the contactors' contacts (the conveyor-line lesson): the
+/// reset button is fed directly.
+fn safety_feeds_coils_only() -> Vec<Feed> {
     vec![
         feed("-K1", "A1", "+24V"),
         feed("-K1", "13", "+24V"),
@@ -521,7 +539,7 @@ fn machine() -> (Document, [Scope; 4]) {
         let plan: [(&str, &str, Vec<Feed>); 4] = [
             ("Conveyor", "Motor starter reversing", three_phase_feeds()),
             ("Mixer", "Star-delta starter", three_phase_feeds()),
-            ("Safety", "Emergency stop with safety relay", safety_feeds()),
+            ("Safety", ESTOP_COILS_ONLY, safety_feeds_coils_only()),
             (
                 "PLC inputs",
                 "PLC input card",
