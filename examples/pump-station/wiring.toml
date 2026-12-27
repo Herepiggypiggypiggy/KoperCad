@@ -489,3 +489,28 @@ cores = ["BN", "BU"]
 mm2 = 0.75
 length_m = 10.0
 description = "Float switch cable 2x0.75"
+
+[[wire]]
+page = "6"
+from = "fen:1"
+to = "s0b:#0"
+
+[[wire]]
+page = "6"
+from = "s0b:#1"
+to = "k0b:#0"
+
+[[wire]]
+page = "6"
+from = "k0b:#1"
+to = "jen"
+
+[[wire]]
+page = "6"
+from = "jen"
+to = "en1:1"
+
+[[wire]]
+page = "6"
+from = "jen"
+to = "en2:1"

@@ -90,7 +90,7 @@ how_nl = [
   "Klik op de chip {ui:emc.plate.shields} in het paneel.",
 ]
 point = { ui = "emc.plate.shields" }
-expect = { clicked = "emc.plate.shields" }
+expect = { showing = "emc.plate.shields" }
 solve = [ { ui_click = "emc.plate.shields" } ]
 
 [[step]]

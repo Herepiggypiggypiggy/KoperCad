@@ -581,6 +581,7 @@ impl NovoApp {
                     self.learn_row("issues.list", &p.message, row.rect);
                     if row.clicked() {
                         go = Some(*i);
+                        self.learn_signal("finding_opened");
                     }
                     // ui-lint: allow button-stack-menu (conditional rows with learning marks and tooltips)
                     row.context_menu(|ui| {

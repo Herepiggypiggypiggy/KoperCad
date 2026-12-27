@@ -731,7 +731,10 @@ fn lint_predict(sink: &mut Sink<'_>, step: &Step) {
                 "`options_nl` has a different count from `options`".into(),
             );
         }
-        if !matches!(step.expect, Some(Check::Predicted(true))) {
+        if !matches!(
+            step.expect,
+            Some(Check::Predicted(true) | Check::PredictedRight(true))
+        ) {
             sink.error(
                 Some(step),
                 "a `predict` step is ticked by `expect = { predicted = true }`".into(),

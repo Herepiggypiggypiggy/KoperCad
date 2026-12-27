@@ -52,16 +52,20 @@ impl NovoApp {
         // it on a tab or a panel the key would be dropped without a word.
         if self.workspace() == workspace::Workspace::Schematic
             && !self.modal_open()
-            && self.wb.pointer.world.is_none()
             && !ctx.text_edit_focused()
             && self.wb.field.focus().is_none()
             && ctx.input(|i| i.key_pressed(egui::Key::Delete))
             && !self.selection().is_empty()
         {
-            self.message(
-                Level::Info,
-                "Delete acts on the drawing: move the pointer over the page, or use Edit > Delete",
-            );
+            if self.wb.pointer.world.is_none() {
+                self.message(
+                    Level::Info,
+                    "Delete acts on the drawing: move the pointer over the page, or use Edit > Delete",
+                );
+            } else if !commands.contains(&"edit.delete") {
+                // The editor reads this key itself, so a lesson waiting for it hears it here.
+                self.learn_command("edit.delete");
+            }
         }
         // Shift+D swings the 3D door; elsewhere it is not a command.
         let in_3d = self.workspace() == workspace::Workspace::View3d;
@@ -99,8 +103,11 @@ impl NovoApp {
                     );
                 }
             }
+            let reports = self.workspace() == workspace::Workspace::Reports;
             commands.retain(|id| {
                 Action::from_id(id).is_some()
+                    // Ctrl+F in Reports goes to the filter box (run_command redirects it).
+                    || (reports && *id == "edit.find_replace")
                     || *id == "view.cabinet_table"
                     // F8 goes on from the plate: the first problem may be there.
                     || matches!(*id, "check.next_problem" | "check.previous_problem")
@@ -136,6 +143,8 @@ impl NovoApp {
                     || *id == "view.3d_hints"
                     || matches!(*id, "view.3d_hide" | "view.3d_isolate" | "view.3d_show_all")
                     || id.starts_with("heat.")
+                    // Live goes to the schematic by itself (PC2-175).
+                    || *id == "sim.live"
             });
         }
 
