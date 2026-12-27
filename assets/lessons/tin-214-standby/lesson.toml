@@ -56,10 +56,10 @@ title_nl = "20 W voor de regelaar"
 text = "Take 20 W for this drive."
 text_nl = "Neem 20 W voor deze regelaar."
 how = [
-  "Press {key:nav.next_page} to go to page 2, click -U1 and type 20 in the Standby power row and press Enter.",
+  "Page 2 opens by itself (if not, choose it in the page list). Click -U1 and type 20 in the Standby power row and press Enter.",
 ]
 how_nl = [
-  "Druk op {key:nav.next_page} om naar pagina 2 te gaan, klik op -U1 en typ 20 in de rij Standby power en druk op Enter.",
+  "Pagina 2 opent vanzelf (zo niet, kies die in de paginalijst). Klik op -U1 en typ 20 in de rij Standby power en druk op Enter.",
 ]
 point = { at = { device = "-U1" } }
 note = [ { ui = "inspector.standby_w", text = "Type it here", text_nl = "Typ het hier" } ]
