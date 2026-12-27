@@ -27,8 +27,6 @@ wait 20
 click_text "Start"
 wait 20
 shot drive-run-started
-click_text "Main / start" Button
-wait 20
 click 1032 287
 wait 20
 scroll 1190 140 -400
@@ -37,6 +35,8 @@ hold_text "Hold to press"
 wait 40
 release
 wait 40
+click_text "Main / start" Button
+wait 20
 click_text "Keyboard here"
 wait 10
 key_down left

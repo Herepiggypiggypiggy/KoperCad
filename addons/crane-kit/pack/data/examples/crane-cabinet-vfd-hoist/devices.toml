@@ -524,3 +524,14 @@ article = "CABLE-4G1.5-SH"
 tag = "=CRN-W22"
 article = "CABLE-4G1.5-SH"
 
+[[device]]
+tag = "=CRN+CAB-K8"
+description = "Radio main key seen (relay)"
+article = "RELAY-2CO-48VAC"
+
+
+[[device]]
+tag = "=CRN+CAB-K9"
+description = "Control on: armed after the key was seen released"
+article = "RELAY-2CO-48VAC"
+

@@ -6,7 +6,7 @@ screened motor cable, about 260 degrees of slewing between two end limits. Contr
 400 / 48 V transformer; a radio receiver (two blocks) gives a slow and a fast step per motion. The
 emergency-stop chain and the main key of the radio sit in the main contactor rung, so a dropped chain
 drops every motion. The slew end limits stop the fast step only, as on a real two-step crane.
-Six pages: supply, hoist power, slew power, hoist control, slew control, drive commands.
+Seven pages: supply, hoist power, slew power, hoist control, slew control, drive commands, control on.
 
 It is the crane simulation with the travel axes cut down to one: the slew takes the place of the bridge,
 and there is no crab. Two devices run Cogs (Simulate > Cogs): the phase monitoring relay `-B1` and the
@@ -50,6 +50,8 @@ out.kopercad`); find it in the app under Ctrl+K, "Open example: Jib crane, hoist
 when the crane kit is installed (File > Add-ons). The walk-through `walkthroughs/radio-drive.json` (radio
 on, hoist up, slew both ways, end limit, phase failure, emergency stops) is checked by the example gate.
 The spec is generated from the crane simulation by `addons/crane-kit/tools/gen_jib_crane.py`.
+
+Control on (page 7): after an emergency stop, a lost supply, a phase failure or a tripped motor breaker the main contactor stays out until the radio main key has been released and pressed again, so a motion button that is still held, or a stuck main key, cannot start the crane by itself. A functional measure, not part of the rated safety function.
 
 Parts: as in the crane cabinet example; the starter catalogue has no maker data for the 48 V AC
 contactors, the pole-changing motor, the brake rectifier, the slew drive or the radio blocks.
