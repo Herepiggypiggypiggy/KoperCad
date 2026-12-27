@@ -113,6 +113,16 @@ options_nl = ["Dezelfde stalen kast, want één graad valt binnen de tolerantie"
 answer = 1
 why = "The 1200 mm box was 0.3 K from its limit, so a degree breaks it, and the list has a wider steel line-up (2 x 800 x 2000 x 500) that just passes. One degree of margin cost a 33 percent wider box."
 why_nl = "De kast van 1200 mm zat 0,3 K onder zijn grens, dus een graad breekt hem, en de lijst heeft een bredere stalen rij (2 x 800 x 2000 x 500) die er net doorheen komt. Eén graad marge kostte een 33 procent bredere kast."
+wrong = [
+  "The limit is a limit: a box that was 0.3 K under it is over it after one degree more.",
+  "",
+  "The list still has a wider steel line-up that passes without a fan or cooler.",
+]
+wrong_nl = [
+  "De grens is een grens: een kast die 0,3 K eronder zat, zit er na een graad meer overheen.",
+  "",
+  "De lijst heeft nog een bredere stalen opstelling die zonder ventilator of koeler slaagt.",
+]
 
 [[step]]
 id = "type36"

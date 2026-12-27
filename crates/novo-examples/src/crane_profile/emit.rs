@@ -9,6 +9,7 @@ use super::assemble::CraneProject;
 use super::condition::Val;
 use super::module_set::PageKind;
 use super::pages::{Device, Page};
+use super::pairing::BUS_PREFIX;
 use super::profile::StandardProfile;
 use crate::lineup::SpecTexts;
 use std::collections::{BTreeMap, BTreeSet};
@@ -1072,6 +1073,24 @@ pub fn emit(
     }
     example.push('\n');
     let ipnames = interruption_names(project);
+    // Two cranes in one project are two installations: each has its own potentials. With equal
+    // names the program would take them for one net, and one pendant would drive both cranes.
+    let several = project
+        .pages
+        .iter()
+        .filter(|p| p.crane > 0)
+        .map(|p| p.crane)
+        .collect::<BTreeSet<_>>()
+        .len()
+        > 1;
+    let potential_name = |crane: u32, name: &str| {
+        // One protective earth joins both.
+        if several && crane > 0 && name != "PE" {
+            format!("C{crane}.{name}")
+        } else {
+            name.to_owned()
+        }
+    };
     let mut all_rails: BTreeSet<String> = BTreeSet::new();
     // Potentials that wires define themselves (`potential` on a module wire).
     let mut wire_potentials: BTreeSet<String> = BTreeSet::new();
@@ -1461,8 +1480,10 @@ pub fn emit(
                                 .or(load_rail.as_ref())
                             {
                                 Some(name) => {
-                                    wire_potentials.insert(name.clone());
-                                    format!("potential = {}\n", q(name))
+                                    let name = potential_name(page.crane, name);
+                                    let line = format!("potential = {}\n", q(&name));
+                                    wire_potentials.insert(name);
+                                    line
                                 }
                                 None => String::new(),
                             };
@@ -1593,7 +1614,8 @@ pub fn emit(
         );
         stagger_feeds(&mut below);
         for (i, r) in rails.iter().copied().enumerate() {
-            all_rails.insert((*r).clone());
+            let potential = potential_name(page.crane, r);
+            all_rails.insert(potential.clone());
             let pe = r == "PE";
             if let Some((x, y)) = below.get(r) {
                 // Pin at the top of the upside-down feed, under the pins it serves.
@@ -1602,7 +1624,7 @@ pub fn emit(
                     "[[element]]\nkind = \"feed\"\npage = {}\nid = {}\npotential = {}\nat = [{:?}, {:?}]\npe = {pe}\ndown = true\n",
                     q(&pg),
                     q(&format!("p{}_rail_{r}_dn", page.number)),
-                    q(r),
+                    q(&potential),
                     x + 2.0,
                     y
                 );
@@ -1615,7 +1637,7 @@ pub fn emit(
                 "[[element]]\nkind = \"feed\"\npage = {}\nid = {}\npotential = {}\nat = [{:?}, {:?}]\npe = {pe}\n",
                 q(&pg),
                 q(&format!("p{}_rail_{r}", page.number)),
-                q(r),
+                q(&potential),
                 // Off the device columns and the 4 mm terminal pitch, so a feed faces no pin or terminal below it.
                 profile.frame.origin_mm + i as f64 * pitch + 2.0,
                 top
@@ -1684,8 +1706,12 @@ pub fn emit(
             );
         }
     }
+    let base = |name: &str| match name.split_once('.') {
+        Some((crane, rest)) if several && crane.starts_with('C') => rest.to_owned(),
+        _ => name.to_owned(),
+    };
     for r in &all_rails {
-        let kind = match r.as_str() {
+        let kind = match base(r).as_str() {
             "PE" => "protective_earth",
             "N" => "neutral",
             _ => "signal",
@@ -1698,7 +1724,7 @@ pub fn emit(
         );
     }
     for name in wire_potentials.difference(&all_rails) {
-        let kind = match name.as_str() {
+        let kind = match base(name).as_str() {
             "DC_LINK_P" => "dc_positive",
             "DC_LINK_N" => "dc_negative",
             _ => "signal",
@@ -1858,7 +1884,22 @@ fn interruption_names(project: &CraneProject) -> BTreeMap<(u32, String), String>
         let page = &project.pages[at[i]];
         format!("{}{}-{}", page.function, page.location, points[i].name)
     };
-    let (pairs, left) = pair_scoped(&points, &scope_of);
+    // Collecting lines are never paired: they are named below.
+    let paired: Vec<usize> = (0..points.len())
+        .filter(|&i| !points[i].name.starts_with(BUS_PREFIX))
+        .collect();
+    let (pairs, left) = pair_scoped(
+        &paired
+            .iter()
+            .map(|&i| points[i].clone())
+            .collect::<Vec<_>>(),
+        &paired.iter().map(|&i| scope_of[i]).collect::<Vec<_>>(),
+    );
+    let pairs: Vec<[usize; 2]> = pairs
+        .iter()
+        .map(|[a, b]| [paired[*a], paired[*b]])
+        .collect();
+    let left: Vec<usize> = left.iter().map(|&i| paired[i]).collect();
     let mut out = BTreeMap::new();
     for [a, b] in pairs {
         let name = full(a);
@@ -1868,6 +1909,14 @@ fn interruption_names(project: &CraneProject) -> BTreeMap<(u32, String), String>
     }
     for i in left {
         out.insert((points[i].page, points[i].name.clone()), full(i));
+    }
+    // All points of one collecting line of one crane carry the name of its first page.
+    for i in (0..points.len()).filter(|&i| points[i].name.starts_with(BUS_PREFIX)) {
+        let crane = scope_of[i].0;
+        let first = (0..points.len())
+            .find(|&j| scope_of[j].0 == crane && points[j].name == points[i].name)
+            .unwrap_or(i);
+        out.insert((points[i].page, points[i].name.clone()), full(first));
     }
     out
 }

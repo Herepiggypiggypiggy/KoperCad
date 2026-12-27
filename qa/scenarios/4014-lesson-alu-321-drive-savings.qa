@@ -55,7 +55,7 @@ wait 25
 shot 05-type-flow-after
 check_layout
 note step 6 open-calc
-expect "Open the Calculations window"
+expect "Open Calculations"
 shot 06-open-calc-card
 key ctrl+k
 wait 4

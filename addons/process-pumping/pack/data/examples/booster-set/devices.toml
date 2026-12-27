@@ -347,6 +347,64 @@ description = "Lag pump pressure switch, set 2.8 bar"
 article = "PRESSURE-SWITCH-G"
 
 [[device]]
+tag = "=PS+CAB-H60"
+description = "Emergency stop to be reset"
+catalog = ["Generic", "GEN-LAMP-22-A"]
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=PS+CAB-K60"
+description = "Emergency stop relay"
+catalog = ["Pilz", "777313"]
+[device.text_props]
+"sim.cog" = "safety-relay-2ch.cog.toml"
+
+[[device]]
+tag = "=PS+CAB-K63"
+description = "Start button let go"
+article = "CTRL-RELAY-4NO-24VDC"
+
+[[device]]
+tag = "=PS+CAB-K64"
+description = "Start button let go, hand"
+article = "CTRL-RELAY-4NO-24VDC"
+
+[[device]]
+tag = "=PS+CAB-K65"
+description = "Station started"
+article = "CTRL-RELAY-4NO-24VDC"
+
+[[device]]
+tag = "=PS+CAB-K66"
+description = "Hand running enabled"
+article = "CTRL-RELAY-4NO-24VDC"
+
+[[device]]
+tag = "=PS+CAB-S60"
+description = "Emergency stop reset"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=PS+CAB-S61"
+description = "Start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=PS+CAB-K61"
+description = "Safety contactor A"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PS+CAB-K62"
+description = "Safety contactor B"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
 tag = "=PS+CAB-S01"
 description = "Emergency stop bay 1"
 article = "ESTOP-22MM-2NC"

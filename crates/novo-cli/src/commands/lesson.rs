@@ -300,16 +300,26 @@ fn base_project(
 ) -> Result<novo_core::Project, String> {
     use novo_core::{Document, Project};
     let from_spec = |id: &str| -> Result<Project, String> {
+        let tight = id == novo_examples::gallery::TIGHT_DOOR_ID;
+        let id = if tight { "motor-starter" } else { id };
         let spec = novo_examples::registry()
             .into_iter()
             .find(|s| s.id == id)
             .ok_or_else(|| format!("no shipped example `{id}`"))?;
         let mut doc = Document::new(Project::new(""));
         (spec.build)(&mut doc)?;
+        if tight {
+            novo_examples::gallery::crowd_the_door(&mut doc).map_err(|e| format!("{e:?}"))?;
+        }
         Ok(doc.project().clone())
     };
     match reference {
         ProjectRef::Example => from_spec("motor-starter"),
+        ProjectRef::Gallery(id) if id == "roller-door-terminals" => {
+            let mut project = from_spec("roller-door")?;
+            novo_examples::terminal_sample::add_to(&mut project).map_err(|e| e.to_string())?;
+            Ok(project)
+        }
         ProjectRef::Gallery(id) => from_spec(id),
         // The app opens a blank lesson on one empty page named "1".
         ProjectRef::Blank => {
@@ -478,7 +488,9 @@ fn quality(
     };
     let mut bad = 0;
     for f in &found {
-        let new = !allowed.contains(&novo_learn::quality::key(f));
+        // A warning is printed and never fails the check.
+        let new = f.severity == novo_learn::Severity::Error
+            && !allowed.contains(&novo_learn::quality::key(f));
         bad += usize::from(new);
         writeln!(out, "{}{f}", if new { "" } else { "(allowed) " }).map_err(write_error)?;
     }

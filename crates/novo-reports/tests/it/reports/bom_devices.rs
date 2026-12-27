@@ -171,6 +171,24 @@ fn bill_of_materials_counts_uses_and_lists_devices_without_parts() {
 }
 
 #[test]
+fn a_strip_with_some_terminals_bare_is_listed_as_the_checks_say() {
+    let (mut doc, _) = starter();
+    doc.transact("A second strip with one bare clamp", |tx| {
+        let strip = tx.add_terminal_strip(DeviceTag::parse("=A1+CAB-X9")?)?;
+        let one = tx.add_terminal(strip, "1")?;
+        tx.add_terminal(strip, "N")?;
+        let clamp = tx.add_part("Phoenix Contact", "3031212")?;
+        tx.update::<novo_core::Terminal>(one, |t| t.part = Some(clamp))
+    })
+    .unwrap();
+    let bom = report(&doc, "bom");
+    assert_eq!(
+        rows(&bom, "without_parts"),
+        strings(&[&["=A1+CAB-X9", "Terminals N have no part", "Terminal strip"]])
+    );
+}
+
+#[test]
 fn device_list_shows_the_original_eplan_name_only_when_an_import_kept_one() {
     let (mut doc, h) = starter();
     let plain = report(&doc, "devices");

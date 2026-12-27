@@ -548,6 +548,64 @@ description = "Heat demand"
 article = "RELAY-4CO-24VDC"
 
 [[device]]
+tag = "=AH+CAB-H60"
+description = "Emergency stop to be reset"
+catalog = ["Generic", "GEN-LAMP-22-A"]
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=AH+CAB-K60"
+description = "Emergency stop relay"
+catalog = ["Pilz", "777313"]
+[device.text_props]
+"sim.cog" = "safety-relay-2ch.cog.toml"
+
+[[device]]
+tag = "=AH+CAB-K63"
+description = "Start button let go"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=AH+CAB-K64"
+description = "Start button let go, hand"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=AH+CAB-K65"
+description = "Station started"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=AH+CAB-K66"
+description = "Hand running enabled"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=AH+CAB-S60"
+description = "Emergency stop reset"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=AH+CAB-S61"
+description = "Start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=AH+CAB-K61"
+description = "Safety contactor A"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=AH+CAB-K62"
+description = "Safety contactor B"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
 tag = "=AH+CAB-S01"
 description = "Emergency stop of the unit"
 article = "ESTOP-22MM-2NC"

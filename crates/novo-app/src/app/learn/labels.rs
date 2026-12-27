@@ -9,6 +9,8 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("assembly.heat.keep", "Calculate heat rise and keep"),
     ("autopilot.accept_all", "Accept all button"),
     ("autopilot.window", "Autopilot"),
+    ("bench.kitting_shopping", "Shopping list header"),
+    ("bench.kitting_stock", "Stock settings header"),
     ("bench.tab.cut", "Cut list tab"),
     ("bench.tab.ferrules", "Ferrules tab"),
     ("bench.tab.kitting", "Kitting tab"),
@@ -65,6 +67,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("cogs.add_examples", "Add examples"),
     ("cogs.allow", "Allow"),
     ("cogs.import", "Import…"),
+    ("cogs.list", "Cog list"),
     ("commissioning.fail", "Fail button"),
     ("commissioning.field_export", "Export field results item"),
     ("commissioning.field_import", "Import field results item"),
@@ -136,6 +139,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("emc.check.apply", "Apply"),
     ("emc.check.preview", "Preview"),
     ("emc.check.show_plate", "On the plate"),
+    ("emc.check.switch", "EMC rules switch"),
     ("emc.hotspot.worst", "Worst hot spot"),
     ("emc.nets.apply", "Apply"),
     ("emc.nets.close", "Close"),
@@ -172,6 +176,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("inspector.ex_marking", "Ex marking field"),
     ("inspector.part", "Choose..."),
     ("inspector.rated_current", "Rated current field"),
+    ("inspector.start_method", "Starting method field"),
     ("inspector.zone", "Hazardous zone field"),
     ("issue.pill", "Issues"),
     ("issues.list", "Issues list"),
@@ -222,7 +227,9 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("pages.form", "New pages window"),
     ("palette.button", "Search or run"),
     ("palette.field", "Command field"),
+    ("parts.duplicate_first", "First duplicate group"),
     ("parts.quality_chips", "Gaps chips"),
+    ("parts.quality_price", "Price chip"),
     ("parts.tab_duplicates", "Duplicates tab"),
     ("parts.tab_parts", "Parts tab"),
     ("parts.tab_quality", "Quality tab"),
@@ -524,6 +531,9 @@ pub(crate) fn anchor_fallback(id: &str) -> Option<String> {
         "safety.stop.function" | "safety.stop.result" => Some("safety.tab.distance".to_owned()),
         "issues.restore" => Some("issues.list".to_owned()),
         "commissioning.photo" => Some("commissioning.punch".to_owned()),
+        // In the Inspector: not there until the device is picked, which starts with going to its
+        // page from the search.
+        "inspector.start_method" => Some("palette.button".to_owned()),
         // The menu words are hidden unless a person turns them on: the menu behind the mark is
         // then where every menu is.
         _ if id.starts_with("menu.") && id != "menu.project" => Some("menu.project".to_owned()),

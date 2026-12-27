@@ -139,15 +139,15 @@ how_nl = [
 ]
 hints = [
   "Which device can feed the coil without anyone pressing it? Look next to the holding contact.",
-  "In the Live potentials section the word pressed appears next to a button while it conducts. Look at both buttons with nobody holding them.",
+  "The card writes pressed only while you hold a button, so a welded contact does not show there. Hold stop and let go: the coil comes back although nobody pressed start.",
   "The start button -S1 conducts all the time. Choose -S1.",
 ]
 hints_nl = [
   "Welk apparaat kan de spoel voeden zonder dat iemand het bedient? Kijk naast het houdcontact.",
-  "In de sectie Live potentials verschijnt het woord pressed naast een knop zolang hij geleidt. Kijk naar beide knoppen terwijl niemand ze indrukt.",
+  "De kaart schrijft pressed alleen zolang je een knop ingedrukt houdt, dus een vastgelast contact zie je daar niet. Houd stop ingedrukt en laat los: de spoel komt terug hoewel niemand op start drukte.",
   "De startknop -S1 geleidt de hele tijd. Kies -S1.",
 ]
-expect = { predicted = true }
+expect = { predicted_right = true }
 pause = true
 solve = [ { choose = 3 } ]
 [step.predict]

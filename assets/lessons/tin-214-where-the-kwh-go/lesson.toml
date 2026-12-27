@@ -82,10 +82,10 @@ why_nl = "2,2 kW gedeeld door 0,867 is 2,54 kW aan de voeding. Maal 4000 uur is 
 
 [[step]]
 id = "open-calc"
-title = "Open the Calculations window"
-title_nl = "Open het venster Berekeningen"
-text = "The energy figures sit in the Calculations window, on their own tab."
-text_nl = "De energiecijfers staan in het venster Berekeningen, op een eigen tabblad."
+title = "Open the Calculations pane"
+title_nl = "Open het paneel Berekeningen"
+text = "The energy figures sit in the Calculations pane, on their own tab."
+text_nl = "De energiecijfers staan in het paneel Berekeningen, op een eigen tabblad."
 how = [
   "In the KoperCAD menu, open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
 ]

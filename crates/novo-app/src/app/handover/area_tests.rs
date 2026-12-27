@@ -132,8 +132,8 @@ fn the_package_fills_one_folder_and_says_what_it_left_out() {
 fn open_problems_are_asked_about_before_anything_is_written() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
-    let ctx = d.ctx.clone();
-    d.app.run(&ctx, Action::OpenStarterExample);
+    // The shipped starter is clean; this one has its cabinet door warning.
+    d.app.open_tight_door_example();
     d.frame();
     let summary = novo_checks::Summary::of(d.app.problems());
     assert!(
@@ -185,8 +185,8 @@ fn the_question_lists_errors_first_and_a_row_jumps_to_its_page() {
 fn a_problem_that_is_not_drawn_has_no_place_to_jump_to() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
-    let ctx = d.ctx.clone();
-    d.app.run(&ctx, Action::OpenStarterExample);
+    // The shipped starter is clean; this one has its cabinet door warning.
+    d.app.open_tight_door_example();
     d.frame();
     d.app.ask_handover();
     let ask = d.app.wb.revisions.handover.as_ref().expect("asked");

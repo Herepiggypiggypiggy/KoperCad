@@ -41,9 +41,8 @@ click_sheet 48 240
 wait 12
 shot 04-motor-selected
 check_layout
-scroll 1100 650 -500
 wait 30
-click 1158 619
+click_anchor inspector.start_method
 wait 4
 key ctrl+a
 text star-delta

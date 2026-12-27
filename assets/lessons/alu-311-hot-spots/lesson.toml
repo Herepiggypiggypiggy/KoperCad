@@ -45,8 +45,8 @@ The panel lists the hot spots, worst first, with a risk number between 0 and 1. 
 text_nl = """
 Het paneel toont de hotspots, de ergste eerst, met een risicogetal tussen 0 en 1. De draden krijgen de kleur van hun klasse.
 """
-how = ["Click {ui:cabinet.emc} in the bar of the Cabinet."]
-how_nl = ["Klik op {ui:cabinet.emc} in de balk van de kast."]
+how = ["Click {ui:cabinet.emc} in the bar of the Cabinet. When the window is narrow it is under the more button of that bar."]
+how_nl = ["Klik op {ui:cabinet.emc} in de balk van de kast. Is het venster smal, dan staat hij onder de knop meer van die balk."]
 point = { ui = "cabinet.emc" }
 expect = { showing = "cabinet.emc" }
 solve = [ { command = "cabinet.emc" } ]
@@ -64,7 +64,7 @@ Elke hotspot is een genummerde badge waar een regel aansloeg of een index hoog i
 how = ["Click {ui:emc.plate.hotspots} in the panel."]
 how_nl = ["Klik op {ui:emc.plate.hotspots} in het paneel."]
 point = { ui = "emc.plate.hotspots" }
-expect = { clicked = "emc.plate.hotspots" }
+expect = { showing = "emc.plate.hotspots" }
 solve = [ { ui_click = "emc.plate.hotspots" } ]
 
 [[step]]

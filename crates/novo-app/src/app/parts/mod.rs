@@ -1219,14 +1219,28 @@ impl NovoApp {
         });
         let dragging = ctx.input(|i| !i.raw.hovered_files.is_empty());
         crate::app::panel::keep_below_bar(ctx);
+        let looked = (
+            win.quality.shows_price_gap(),
+            win.quality.has_duplicate_picked(),
+        );
         let shown = crate::app::panel::dialog(ctx, "Parts", window_size(ctx))
             .open(crate::app::panel::esc(ctx, &mut open))
             // The list and the detail pane scroll on their own; an outer
             // scroll area would give them no height to fill.
             .scroll([false, false])
             .show(ctx, |ui| parts_ui(ui, win, dragging, &mut actions));
+        let looks = (
+            win.quality.shows_price_gap() && !looked.0,
+            win.quality.has_duplicate_picked() && !looked.1,
+        );
         let dismissed = std::mem::take(&mut win.job_dismissed);
         self.parts_job_dismiss(&dismissed);
+        if looks.0 {
+            self.learn_signal("parts_price_gap_shown");
+        }
+        if looks.1 {
+            self.learn_signal("parts_duplicate_picked");
+        }
         let Some(win) = self.wb.parts_ui.window.as_mut() else {
             return;
         };

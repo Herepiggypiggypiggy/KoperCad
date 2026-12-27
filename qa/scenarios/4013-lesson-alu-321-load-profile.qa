@@ -45,7 +45,7 @@ wait 25
 shot 04-type-profile-after
 check_layout
 note step 5 open-calc
-expect "Open the Calculations window"
+expect "Open Calculations"
 shot 05-open-calc-card
 key ctrl+k
 wait 4
