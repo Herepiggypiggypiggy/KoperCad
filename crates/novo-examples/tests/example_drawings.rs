@@ -54,7 +54,7 @@ type Check = fn(&[Built]) -> Vec<String>;
 
 #[test]
 fn every_shipped_example_passes_its_drawing_calculation_and_cabinet_checks() {
-    let checks: [(&str, Check); 7] = [
+    let checks: [(&str, Check); 9] = [
         (
             "no_shipped_example_has_a_slanted_wire",
             no_shipped_example_has_a_slanted_wire,
@@ -82,6 +82,14 @@ fn every_shipped_example_passes_its_drawing_calculation_and_cabinet_checks() {
         (
             "the_gate_runs_on_every_registered_example_and_passes_with_only_warnings",
             the_gate_runs_on_every_registered_example_and_passes_with_only_warnings,
+        ),
+        (
+            "no_example_device_is_rated_outside_its_setting_range",
+            no_example_device_is_rated_outside_its_setting_range,
+        ),
+        (
+            "no_example_motor_is_on_a_protector_that_is_too_small_for_it",
+            no_example_motor_is_on_a_protector_that_is_too_small_for_it,
         ),
     ];
     let built = built();
@@ -292,8 +300,7 @@ fn the_gate_runs_on_every_registered_example_and_passes_with_only_warnings(
 /// A motor protector or overload relay cannot be set above the top of its own setting range, so
 /// no shipped example may carry a rating (stated or estimated) above `setting_max_a`. An estimate
 /// that lands outside the range of the part is the quiet kind of error: the checks skip it.
-#[test]
-fn no_example_device_is_rated_outside_its_setting_range() {
+fn no_example_device_is_rated_outside_its_setting_range(built: &[Built]) -> Vec<String> {
     let number = |props: &std::collections::BTreeMap<String, novo_core::Value>, key: &str| {
         props.get(key).and_then(|v| match v {
             novo_core::Value::Float(f) => Some(*f),
@@ -302,7 +309,7 @@ fn no_example_device_is_rated_outside_its_setting_range() {
         })
     };
     let mut bad = Vec::new();
-    for (id, doc) in built() {
+    for Built { id, doc, .. } in built {
         let p = doc.project();
         for d in p.devices() {
             let from = |key: &str| {
@@ -324,20 +331,15 @@ fn no_example_device_is_rated_outside_its_setting_range() {
             }
         }
     }
-    assert!(
-        bad.is_empty(),
-        "rated outside the range:\n{}",
-        bad.join("\n")
-    );
+    bad
 }
 
 /// No shipped example may drive a motor with a protector that cannot be set to the motor's
 /// current, nor rate a protector above its own setting range: the project check says both in the
 /// motor-starter findings, so a shipped example has none of those findings.
-#[test]
-fn no_example_motor_is_on_a_protector_that_is_too_small_for_it() {
+fn no_example_motor_is_on_a_protector_that_is_too_small_for_it(built: &[Built]) -> Vec<String> {
     let mut bad = Vec::new();
-    for (id, doc) in built() {
+    for Built { id, doc, .. } in built {
         for problem in novo_checks::check(doc.project()) {
             if problem.kind == novo_checks::ProblemKind::MotorStarter
                 && (problem.message.contains("cannot be set to the motor")
@@ -356,9 +358,5 @@ fn no_example_motor_is_on_a_protector_that_is_too_small_for_it() {
             }
         }
     }
-    assert!(
-        bad.is_empty(),
-        "protector and motor do not fit:\n{}",
-        bad.join("\n")
-    );
+    bad
 }
