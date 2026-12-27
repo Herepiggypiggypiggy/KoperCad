@@ -749,7 +749,7 @@ fn starter(ui: &mut egui::Ui, s: &StarterEntry, simulate: &mut Option<novo_core:
                 None => {}
             }
             for n in &s.notes {
-                ui.weak(format!("- {n}"));
+                ui.weak(format!("- {}", crate::app::inspector::with_field_names(n)));
             }
             for m in &s.missing {
                 ui.colored_label(crate::theme::ui_palette().warning, format!("Missing: {m}"));
@@ -950,7 +950,7 @@ fn starting(
         start.limits.max_dip_pct, start.limits.min_bus_pct
     ));
     for n in &start.notes {
-        ui.weak(format!("- {n}"));
+        ui.weak(format!("- {}", crate::app::inspector::with_field_names(n)));
     }
 }
 
