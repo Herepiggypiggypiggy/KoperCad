@@ -313,6 +313,27 @@ pub(in crate::app) fn findings(site: &Site, plan: &PlanData) -> Vec<Finding> {
     out
 }
 
+/// Machines on the site that no installed kit offers any more.
+pub(in crate::app) fn missing_kit_findings(site: &Site, palette: &[Entry]) -> Vec<Finding> {
+    site.instances
+        .values()
+        .filter(|i| {
+            !palette
+                .iter()
+                .any(|e| e.snapshot.module_id == i.snapshot.module_id)
+        })
+        .map(|i| Finding {
+            code: "SB-05",
+            severity: novo_site::model::Severity::Warning,
+            message: format!(
+                "{}: the kit with this machine is not installed; add it again from Add-ons",
+                i.name
+            ),
+            basis: "The machine is kept as it was placed",
+        })
+        .collect()
+}
+
 /// [`findings`] and what the ratings say about each supply and signal link.
 pub(in crate::app) fn all_findings(
     site: &Site,

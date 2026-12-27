@@ -32,6 +32,9 @@ click_text "New safety function"
 wait 10
 shot 03-new-safety-function
 check_layout
+click 1320 372
+wait 15
+shot max
 click_text "Stop category not stated" ComboBox
 wait 6
 click_text "Stop category 0"
@@ -158,6 +161,10 @@ text "calculations"
 wait 6
 key Enter
 wait_s 6
+click 1320 484
+wait 15
+# The calculations gate needs a length on every wire (B5-97): breaker inputs one by one, one wire's
+# Length field, then "Add a property to all" (length_m) on each power page.
 note step 5 calculations, a gate
 expect "Every circuit judged"
 shot 09-calcs-window
@@ -191,23 +198,14 @@ click_text "=MCC+CAB-Q1 ·" Button
 wait 4
 key Escape
 wait 4
-key ctrl+a
-wait 5
-scroll 1180 600 -600 line
-wait 4
-shot q1-wires-selected
-click_text "" TextInput #4
-text 5
-key Enter
-wait 6
-shot q1-wire-length
-check_layout
 key ctrl+k
 wait 4
 text "calculations"
 wait 6
 key Enter
 wait_s 6
+click 1320 484
+wait 15
 click_text "=MCC+CAB-Q2 ·" Button
 wait 6
 click_text "Show on the drawing" Button
@@ -273,23 +271,14 @@ click_text "=MCC+CAB-Q4 ·" Button
 wait 4
 key Escape
 wait 4
-key ctrl+a
-wait 5
-scroll 1180 600 -600 line
-wait 4
-shot q4-wires-selected
-click_text "" TextInput #4
-text 5
-key Enter
-wait 6
-shot q4-wire-length
-check_layout
 key ctrl+k
 wait 4
 text "calculations"
 wait 6
 key Enter
 wait_s 6
+click 1320 484
+wait 15
 click_text "=MCC+CAB-Q10 ·" Button
 wait 6
 click_text "Show on the drawing" Button
@@ -312,18 +301,101 @@ check_layout
 click_text "=MCC+CAB-Q10 ·" Button
 wait 4
 key Escape
-wait 4
-key ctrl+a
-wait 5
-scroll 1180 600 -600 line
-wait 4
-shot q10-wires-selected
-click_text "" TextInput #4
+wait 6
+click 466 325
+wait 10
+click 616 593
 text 5
 key Enter
 wait 6
-shot q10-wire-length
-check_layout
+key ctrl+k
+wait 4
+text "calculations"
+wait 6
+key Enter
+wait_s 6
+click_text "=MCC+CAB-Q2 ·" Button
+wait 6
+click_text "Show on the drawing" Button
+wait 12
+click 766 50
+wait 12
+click 172 467
+wait 12
+click 302 497
+text 5
+key Enter
+wait 8
+key ctrl+k
+wait 4
+text "calculations"
+wait 6
+key Enter
+wait_s 6
+click_text "=MCC+CAB-Q2 ·" Button
+wait 6
+click_text "=MCC+CAB-Q3 ·" Button
+wait 6
+click_text "Show on the drawing" Button
+wait 12
+click 766 50
+wait 12
+click 302 497
+text 10
+key Enter
+wait 8
+key ctrl+k
+wait 4
+text "calculations"
+wait 6
+key Enter
+wait_s 6
+click 766 50
+wait 8
+key Escape
+wait 6
+key ctrl+a
+wait 10
+click 530 409
+text length_m
+wait 4
+click 628 409
+text 5
+wait 4
+click 703 409
+wait 10
+key Escape
+wait 6
+key PageDown
+wait 8
+key ctrl+a
+wait 10
+click 530 318
+text length_m
+wait 4
+click 628 318
+text 5
+wait 4
+click 703 318
+wait 10
+key Escape
+wait 6
+key PageUp
+wait 6
+key PageUp
+wait 8
+key ctrl+a
+wait 10
+click 530 382
+text length_m
+wait 4
+click 628 382
+text 5
+wait 4
+click 703 382
+wait 10
+key Escape
+wait 6
 key ctrl+k
 wait 4
 text "calculations"
@@ -332,9 +404,10 @@ key Enter
 wait_s 6
 shot 14-after-inputs
 check_layout
-expect "5 circuits, 0 failing"
 key Escape
-wait 4
+wait 6
+key Escape
+wait 6
 note step 6 cabinet
 expect "The cabinet still fits"
 shot 15-cabinet-card

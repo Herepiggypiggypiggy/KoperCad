@@ -629,4 +629,37 @@ mod tests {
         });
         assert!((r - 470.0).abs() < 0.5, "{r}");
     }
+
+    /// PC2-197: a 24 V DC coil with nothing feeding it read as a 230 V one, 17.6 kOhm.
+    #[test]
+    fn a_dead_coil_reads_by_its_own_rated_voltage() {
+        use novo_core::{DeviceTag, Document, Page, Pin, Placement, Point, SymbolRole};
+        let mut doc = Document::default();
+        let (coil, _) = doc
+            .transact("set up", |tx| {
+                let page = tx.add_page("1")?;
+                tx.update::<Page>(page, |p| p.structure = "+CAB".parse().unwrap())?;
+                let k = tx.add_device(DeviceTag::parse("-K1").unwrap(), "")?;
+                let part = tx.add_part("Generic", "CONT-24VDC")?;
+                tx.update::<novo_core::Part>(part, |p| {
+                    p.description = "Contactor 3 pole, coil 24 V DC".into();
+                })?;
+                tx.update::<novo_core::Device>(k, |d| d.parts.push(part))?;
+                tx.place_symbol(
+                    page,
+                    "iec/coils/coil",
+                    Placement::at(Point::new(40.0, 40.0)),
+                    vec![Pin::new("A1", 0.0, 0.0), Pin::new("A2", 0.0, 10.0)],
+                    SymbolRole::Device {
+                        device: k,
+                        main: true,
+                    },
+                )
+            })
+            .unwrap();
+        let symbol = doc.project().symbol(coil).unwrap();
+        let netlist = Netlist::build(doc.project());
+        let (ohms, _) = network::winding_ohms(doc.project(), &netlist, symbol).unwrap();
+        assert!((ohms - 192.0).abs() < 1.0, "{ohms}");
+    }
 }
