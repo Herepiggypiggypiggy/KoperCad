@@ -160,3 +160,15 @@ fn a_protective_device_above_the_block_rating_is_an_error() {
         "{found:?}"
     );
 }
+
+#[test]
+fn a_block_that_is_too_small_says_what_the_block_has_to_take() {
+    let fits = board_with_block("3044076", 2.5, 16.0);
+    assert!(novo_checks::undersized_blocks(fits.project()).is_empty());
+    let doc = board_with_block("3044076", 10.0, 32.0);
+    let needs = novo_checks::undersized_blocks(doc.project());
+    // One block for each of the three phases.
+    assert_eq!(needs.len(), 3, "{needs:?}");
+    let need = needs.values().next().unwrap();
+    assert_eq!((need.conductor_mm2, need.protection_a), (10.0, Some(32.0)));
+}
