@@ -992,55 +992,55 @@ fn part_numbers(
     remove: &mut Option<usize>,
 ) -> bool {
     let mut changed = false;
-        let mut own = p.value.is_some();
-        if ui.checkbox(&mut own, "own value").changed() {
-            p.value = own.then_some(0.0);
-            changed = true;
-        }
-        if let Some(v) = p.value.as_mut() {
-            let drag = ui.add_drag(
-                egui::DragValue::new(v)
-                    .range(0.0..=1.0e9)
-                    .speed(1.0)
-                    .custom_formatter(|n, _| {
-                        if n > 0.0 {
-                            format!("{n}")
-                        } else {
-                            "enter a value".to_owned()
-                        }
-                    })
-                    .custom_parser(|t| t.trim().replace(',', ".").parse().ok()),
-            );
-            if i == 0
-                && let Some((id, anchors)) = value_anchor.as_mut()
-            {
-                anchors.push((*id, drag.rect, "Reliability value"));
-            }
-            changed |= drag.changed();
-        } else {
-            crate::app::dialog_ui::hint(ui, "from device");
-        }
-        let mut ms = p.response_ms.unwrap_or(0.0);
-        if ui
-            .add(
-                novo_theme::kit::NumberField::new(&mut ms)
-                    .unit("ms")
-                    .range(0.0..=1.0e6)
-                    .decimals(4)
-                    .width(70.0),
-            )
-            .on_hover_text("Response time in ms; 0 takes response_ms from the device")
-            .changed()
+    let mut own = p.value.is_some();
+    if ui.checkbox(&mut own, "own value").changed() {
+        p.value = own.then_some(0.0);
+        changed = true;
+    }
+    if let Some(v) = p.value.as_mut() {
+        let drag = ui.add_drag(
+            egui::DragValue::new(v)
+                .range(0.0..=1.0e9)
+                .speed(1.0)
+                .custom_formatter(|n, _| {
+                    if n > 0.0 {
+                        format!("{n}")
+                    } else {
+                        "enter a value".to_owned()
+                    }
+                })
+                .custom_parser(|t| t.trim().replace(',', ".").parse().ok()),
+        );
+        if i == 0
+            && let Some((id, anchors)) = value_anchor.as_mut()
         {
-            p.response_ms = (ms > 0.0).then_some(ms);
-            changed = true;
+            anchors.push((*id, drag.rect, "Reliability value"));
         }
-        if p.response_ms.is_none() {
-            crate::app::dialog_ui::hint(ui, "response from device");
-        }
-        if ui.button("Remove").clicked() {
-            *remove = Some(i);
-        }
+        changed |= drag.changed();
+    } else {
+        crate::app::dialog_ui::hint(ui, "from device");
+    }
+    let mut ms = p.response_ms.unwrap_or(0.0);
+    if ui
+        .add(
+            novo_theme::kit::NumberField::new(&mut ms)
+                .unit("ms")
+                .range(0.0..=1.0e6)
+                .decimals(4)
+                .width(70.0),
+        )
+        .on_hover_text("Response time in ms; 0 takes response_ms from the device")
+        .changed()
+    {
+        p.response_ms = (ms > 0.0).then_some(ms);
+        changed = true;
+    }
+    if p.response_ms.is_none() {
+        crate::app::dialog_ui::hint(ui, "response from device");
+    }
+    if ui.button("Remove").clicked() {
+        *remove = Some(i);
+    }
     changed
 }
 
