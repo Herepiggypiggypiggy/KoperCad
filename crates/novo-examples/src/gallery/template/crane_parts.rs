@@ -150,6 +150,14 @@ pub fn rate_parts(
                 })
                 .collect()
         };
+        // The motors are the devices drawn as one; a "motor thermal contact" is not, and a motor
+        // current on it would be read as the current of the control wire it sits on.
+        let motors: std::collections::BTreeSet<novo_core::DeviceId> = doc
+            .project()
+            .symbols()
+            .filter(|s| s.page == page && s.symbol.0.contains("/motors/"))
+            .filter_map(|s| s.device())
+            .collect();
         let mut writes: Vec<(novo_core::DeviceId, String, &'static str, Option<f64>)> = Vec::new();
         for (id, tag, description) in &on_page {
             let d = description.to_lowercase();
@@ -167,7 +175,7 @@ pub fn rate_parts(
                 ));
             } else if d.contains("fast speed contactor") {
                 writes.push((*id, tag.clone(), "ac3_current_a", contactor));
-            } else if d.contains("motor") && !d.contains("breaker") {
+            } else if motors.contains(id) {
                 writes.push((
                     *id,
                     tag.clone(),
@@ -183,10 +191,10 @@ pub fn rate_parts(
                 let d = d.to_lowercase();
                 (d.contains("breaker") && !d.contains("control"))
                     || (d.contains("contactor") && !d.contains("brake"))
-                    || (d.contains("motor") && !d.contains("breaker"))
                     || d.contains("frequency converter")
             })
             .map(|(id, _, _)| *id)
+            .chain(motors.iter().copied())
             .collect();
         let wires = power_wires(doc.project(), page, &power);
         doc.transact("Rate crane parts", |tx| {
@@ -216,9 +224,7 @@ pub fn rate_parts(
                 rows.push((tag, prop, value));
             }
         }
-        if let Some(first) = on_page.iter().find(|(_, _, d)| {
-            d.to_lowercase().contains("motor") && !d.to_lowercase().contains("breaker")
-        }) {
+        if let Some(first) = on_page.iter().find(|(id, _, _)| motors.contains(id)) {
             rows.push((first.1.clone(), "wire_mm2", wire));
         }
     }
