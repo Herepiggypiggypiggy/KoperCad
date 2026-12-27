@@ -427,8 +427,16 @@ fn start_stop(
         &format!("{cabinet}{k}"),
         &hold_names,
     );
-    let ip = sheet.kit.ip(control, (x, top - 8.0), true);
-    sheet.kit.wire((ip, "1"), (stop, "11"));
+    // The motor protection breaker's make contact: a trip drops the contactor and its holding
+    // contact, so the motor waits for a new start after the breaker is switched on again.
+    let breaker = sheet.breaker_tag()?;
+    let aux_names = [format!("{number}3"), format!("{number}4")];
+    let aux = sheet
+        .kit
+        .put_child("iec/contacts/no", (x, top - 12.0), &breaker, &aux_names);
+    let ip = sheet.kit.ip(control, (x, top - 16.0), true);
+    sheet.kit.wire((ip, "1"), (aux, &aux_names[0]));
+    sheet.kit.wire((aux, &aux_names[1]), (stop, "11"));
     // The holding contact stands beside the start button, joined to it above and below.
     let (above, below) = (top + 20.0, top + 48.0);
     let fork = sheet.kit.junction((x, above));

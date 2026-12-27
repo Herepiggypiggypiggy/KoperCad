@@ -817,7 +817,22 @@ fn child_rows(
 fn project_rows(project: &Project, query: &str, rows: &mut Vec<Row>) {
     for (n, hit) in project.search(query).into_iter().enumerate() {
         let order = i32::try_from(n).unwrap_or(i32::MAX / 2);
-        let base = match hit.quality {
+        // A page is named by its title as much as by its number: the search reads
+        // "1 Motor 1", which alone would rank a typed title below ready-made circuits.
+        let by_title = match hit.id {
+            AnyId::Page(p) => project.page(p).and_then(|page| {
+                let (title, typed) = (page.title.to_lowercase(), query.trim().to_lowercase());
+                if title == typed {
+                    Some(Match::Exact)
+                } else if title.starts_with(&typed) {
+                    Some(Match::Prefix)
+                } else {
+                    None
+                }
+            }),
+            _ => None,
+        };
+        let base = match by_title.unwrap_or(hit.quality) {
             Match::Exact => EXACT - order * 1_000,
             Match::Prefix => 2_000 - order,
             Match::Contains => 800 - order,
