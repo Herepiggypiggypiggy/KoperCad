@@ -285,3 +285,28 @@ fn the_two_speed_motor_text_rounds_the_slow_power() {
         }
     }
 }
+
+/// PW-B-212: a limit switch stands on the crane, so no list may put it in the cabinet.
+#[test]
+fn the_limit_switches_of_a_generated_crane_are_in_the_field() {
+    let (doc, _) = sized(&CraneInputs::default(), CraneOptions::default());
+    let project = doc.project();
+    let switches: Vec<_> = project
+        .devices()
+        .filter(|d| {
+            project
+                .symbols_of_device(d.id)
+                .iter()
+                .any(|s| s.symbol.0.contains("/position_"))
+        })
+        .collect();
+    assert!(!switches.is_empty(), "the crane draws limit switches");
+    for device in switches {
+        assert_eq!(
+            novo_layout::site::site_of(project, device).0,
+            novo_layout::site::Site::Field,
+            "{}",
+            device.tag
+        );
+    }
+}
