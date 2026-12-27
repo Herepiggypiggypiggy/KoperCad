@@ -78,6 +78,8 @@ fn rate_the_overload_relay(tx: &mut Tx<'_>) -> ModelResult<()> {
         .collect();
     for id in found {
         tx.update::<novo_core::Device>(id, |d| {
+            // The relay's part (3RV2011-1FA10, assigned later) sets from 3.5 to 5 A: a relay is
+            // rated at the top of its range, never above it (guarded by the example drawings test).
             d.properties.insert("rated_current_a".into(), 5.0.into());
             d.properties.insert("setting_a".into(), 4.8.into());
             d.properties.insert("trip_class".into(), "10".into());
