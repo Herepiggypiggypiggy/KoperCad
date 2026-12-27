@@ -439,7 +439,7 @@ impl NovoApp {
             );
             return None;
         }
-        let report = Kitting::build(&plan, project.revision());
+        let report = Kitting::build(&plan, project.edit_count());
         let options = super::bench::pdf_options(
             format!("{name}  Kitting and shopping list"),
             report.sections.iter().map(|s| s.key.clone()),
