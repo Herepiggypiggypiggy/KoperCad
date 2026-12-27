@@ -1159,7 +1159,7 @@ pub(super) fn take_live_close(ctx: &egui::Context) -> bool {
 }
 
 /// What the pane a lesson step works in wants when it states no need (Defects: Faulty device, Repair).
-const KEEP_PANE_WANT: f32 = 330.0;
+const KEEP_PANE_WANT: f32 = 270.0;
 
 /// [`pin_rule`] that spares the pane at index `keep` (the one just opened) when it folds panes.
 #[allow(clippy::too_many_arguments)]
@@ -1191,7 +1191,13 @@ fn pin_rule_keep(
     // program with its Run button): the card yields what it wanted above its minimum to
     // them, so their controls stay on screen instead of below the fold.
     let need_of = |i: usize| {
-        let need = needs.get(i).copied().unwrap_or(0.0);
+        let mut need = needs.get(i).copied().unwrap_or(0.0);
+        // The pane the step works in needs no more than its controls for the step (Defects: the
+        // Faulty device field and Repair); the rest of its content scrolls and the card keeps its
+        // How lines in view.
+        if focused && !card_first && keep == Some(i) {
+            need = need.min(KEEP_PANE_WANT);
+        }
         if need > 0.0 {
             need.min(items[i].0).max(PANE_MIN_HEIGHT)
         } else {
