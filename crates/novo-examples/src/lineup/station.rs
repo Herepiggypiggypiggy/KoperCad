@@ -629,7 +629,7 @@ impl PlcStation {
         for pot in ["BUS.A", "BUS.B", "BUS.SH", "ETH1", "ETH2"] {
             s.potential(pot, "signal");
         }
-        articles(&mut s, &signals, &plan);
+        articles(&mut s, &signals, &plan, self.short_circuit_ka);
 
         // incoming supply and the 24 V power supply
         let x0 = s.strip(0);
@@ -774,7 +774,7 @@ impl Counters {
     }
 }
 
-fn articles(s: &mut Draft, signals: &[Signal], plan: &StationPlan) {
+fn articles(s: &mut Draft, signals: &[Signal], plan: &StationPlan, supply_ka: f64) {
     s.article(
         "SD-3P-40A",
         "Switch-disconnector 3 pole, 40 A, lockable handle",
@@ -788,7 +788,7 @@ fn articles(s: &mut Draft, signals: &[Signal], plan: &StationPlan) {
     );
     s.article(
         "MCB-2P-C6",
-        "Miniature circuit breaker 2 pole, C 6 A, 10 kA",
+        &super::control_breaker(supply_ka),
         (36.0, 90.0, 70.0),
         3.0,
         &[
