@@ -34,6 +34,14 @@ text "Add review note"
 wait 6
 key Enter
 wait 6
+text ""
+wait 6
+text ""
+wait 6
+text "Check the coil voltage of the contactor."
+wait 6
+key ctrl+Enter
+wait 6
 wait 12
 shot 03-add-after
 check_layout

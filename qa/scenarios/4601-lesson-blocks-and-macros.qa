@@ -76,6 +76,10 @@ click_text "dol-starter"
 wait 8
 try click_text "dol-starter" #2
 wait 8
+# F14-8: the Takes line and the Place button of the docked window stay in reach beside the card.
+shot 05-place-window
+expect "Takes"
+check_layout
 # Under the lesson card the Place button is below the fold of the pane.
 try scroll_text "Search" -2000
 wait 6
