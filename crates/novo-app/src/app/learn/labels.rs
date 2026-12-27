@@ -7,6 +7,7 @@
 pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("assembly.design.temperature", "Temperature rise item"),
     ("assembly.heat.keep", "Calculate heat rise and keep"),
+    ("assistant.window", "Ask Claude"),
     ("autopilot.accept_all", "Accept all button"),
     ("autopilot.window", "Autopilot"),
     ("bench.kitting_shopping", "Shopping list header"),
@@ -172,6 +173,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("heat.whatif.apply", "Add the openings to Vents and fans"),
     ("heat.whatif.go", "Try the fixes button"),
     ("help.button", "Help button"),
+    ("inspector.add_property", "Add button"),
     ("inspector.description", "Description field"),
     ("inspector.ex_marking", "Ex marking field"),
     ("inspector.part", "Choose..."),
