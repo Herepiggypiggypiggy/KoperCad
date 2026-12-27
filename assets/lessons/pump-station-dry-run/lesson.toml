@@ -58,11 +58,11 @@ Na het inschakelen mag niets vanzelf starten. Op pagina 6 staan de resetknop **-
 """
 how = [
   "Open page 6 with the Pages list at the top.",
-  "Click the round badge of **-S1**, then that of **-S10**.",
+  "Hold the round badge of **-S1** for a moment and let go, then do the same with **-S10**.",
 ]
 how_nl = [
   "Open pagina 6 met de lijst Pages bovenaan.",
-  "Klik op de ronde knop van **-S1** en dan op die van **-S10**.",
+  "Houd de ronde knop van **-S1** even ingedrukt en laat los, doe daarna hetzelfde met **-S10**.",
 ]
 expect = { coil_on = "-K1" }
 solve = [ { page = "6" }, { live_pole = { device = "-S1" } }, { live_pole = { device = "-S10" } } ]

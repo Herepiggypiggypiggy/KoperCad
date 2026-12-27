@@ -25,29 +25,53 @@ shot 02-live-on-after
 check_layout
 try click_text "Next"
 wait 12
-note step 3 guess-run
+note step 3 reset-start
+expect "Reset, then start pump 1"
+shot 03-reset-start-card
+key ctrl+k
+wait 4
+text "6"
+wait 6
+key Enter
+wait 10
+hold_device -S1
+wait 12
+hold_device -S10
+wait 12
+wait 12
+shot 03-reset-start-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 guess-run
 expect "Guess before you switch"
-shot 03-guess-run-card
+shot 04-guess-run-card
 click_text "Only -K11, of pump 1" Button
 wait 8
 wait 12
-shot 03-guess-run-after
+shot 04-guess-run-after
 check_layout
 try click_text "Next"
 wait 12
-note step 4 see-running
+note step 5 see-running
 expect "Ask pump 1 to run"
-shot 04-see-running-card
+shot 05-see-running-card
+key ctrl+k
+wait 4
+text "4"
+wait 6
+key Enter
+wait 10
 click_badge -S11
 wait 12
 wait 12
-shot 04-see-running-after
+shot 05-see-running-after
 check_layout
 try click_text "Next"
 wait 12
-note step 5 low-level
+note step 6 low-level
 expect "The water runs low"
-shot 05-low-level-card
+shot 06-low-level-card
 key ctrl+k
 wait 4
 text "3"
@@ -57,51 +81,51 @@ wait 10
 click_badge -B2
 wait 8
 wait 12
-shot 05-low-level-after
+shot 06-low-level-after
 check_layout
 try click_text "Next"
 wait 12
-note step 6 wire-break
+note step 7 wire-break
 expect "What a broken wire would do"
-shot 06-wire-break-card
+shot 07-wire-break-card
 click_text "They stop, as they do at low water" Button
 wait 8
 wait 12
-shot 06-wire-break-after
+shot 07-wire-break-after
 check_layout
 try click_text "Next"
 wait 12
-note step 7 level-back
+note step 8 level-back
 expect "The water returns"
-shot 07-level-back-card
+shot 08-level-back-card
 click_badge -B2
 wait 8
 wait 12
-shot 07-level-back-after
+shot 08-level-back-after
 check_layout
 try click_text "Next"
 wait 12
-note step 8 estop
+note step 9 estop
 expect "Press the emergency stop"
-shot 08-estop-card
+shot 09-estop-card
 key ctrl+k
 wait 4
-text "4"
+text "6"
 wait 6
 key Enter
 wait 10
 click_badge -S0
 wait 12
 wait 12
-shot 08-estop-after
+shot 09-estop-after
 check_layout
 try click_text "Next"
 wait 12
-note step 9 done
+note step 10 done
 expect "What you can do now"
-shot 09-done-card
+shot 10-done-card
 wait 12
-shot 09-done-after
+shot 10-done-after
 check_layout
 try click_text "Next"
 wait 12

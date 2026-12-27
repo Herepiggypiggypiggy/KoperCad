@@ -82,6 +82,12 @@ wait 12
 note step 7 estop
 expect "Stop everything"
 shot 07-estop-card
+key ctrl+k
+wait 4
+text "5"
+wait 6
+key Enter
+wait 10
 click_badge -S0
 wait 12
 wait 12
