@@ -13,7 +13,7 @@ name = "MCC and switchgear kit"
 version = "0.1.0"
 publisher = "KoperVonk"
 description = "Motor control centres: lineup configurator, lineup check, schedule import, machine modules and parts."
-requires_app = ">=0.1.0"
+requires_app = ">=0.2.0"
 api_version = 3
 license = "MIT OR Apache-2.0"
 permissions = []
