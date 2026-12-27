@@ -163,10 +163,10 @@ text_nl = """
 Open de lijst. De nieuwe kaart heeft 16 rijen Spare, vanaf %IX10.0, met **-A5** als kaart. De lijst is op adres gesorteerd, dus ze staan na de andere ingangen en vóór de uitgangen. Drie ervan nemen de ontbrekende ingangen; de overige 13 zijn ruimte om te groeien.
 """
 how = [
-  "Press {key:view.command_palette}, type **io list** and press Enter.",
+  "Press {key:view.command_palette}, type **io list** and press Enter, even if the list is still on screen.",
 ]
 how_nl = [
-  "Druk op {key:view.command_palette}, typ **io list** en druk op Enter.",
+  "Druk op {key:view.command_palette}, typ **io list** en druk op Enter, ook als de lijst nog op het scherm staat.",
 ]
 point = { ui = "palette.button" }
 expect = { command = "report.io" }
