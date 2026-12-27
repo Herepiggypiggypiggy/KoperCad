@@ -1064,6 +1064,9 @@ impl NovoApp {
             .filter_map(|(n, t, text)| {
                 let sheet = t.ui.is_none();
                 let rect = self.target_rect(&t, canvas)?;
+                if !sheet && self.learn.scrolled_away.contains(&rect) {
+                    return None;
+                }
                 let pin = self.pin_ring(&t, rect, canvas, &ink.texts);
                 // The end of a pin is what the person clicks: nothing may lie on it.
                 let end =
