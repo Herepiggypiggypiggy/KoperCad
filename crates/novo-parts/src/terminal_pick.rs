@@ -120,6 +120,32 @@ pub const TERMINAL_SIZES: &[TerminalSize] = &[
     ),
 ];
 
+/// A block of the ladder as ordered, for the design checks: its type, the
+/// largest conductor it takes and its rated current. `None` for any other
+/// part.
+pub fn ladder_block(manufacturer: &str, order_number: &str) -> Option<(&'static str, f64, f64)> {
+    if !manufacturer.eq_ignore_ascii_case("Phoenix Contact") {
+        return None;
+    }
+    // The blue 2.5 mm² block is the same size as the grey one.
+    let order = if order_number == "3044089" {
+        "3044076"
+    } else {
+        order_number
+    };
+    TERMINAL_SIZES.iter().find_map(|s| {
+        if order == s.protective_earth {
+            Some((s.type_number, s.max_mm2, s.rated_a))
+        } else if order == s.feed_through || Some(order) == s.blue {
+            // The grey UT 35 takes more than its PE block.
+            let max = if order == "3044225" { 50.0 } else { s.max_mm2 };
+            Some((s.type_number, max, s.rated_a))
+        } else {
+            None
+        }
+    })
+}
+
 /// The smallest block for a conductor of `conductor_mm2` on a circuit whose
 /// protective device is rated `protection_a` (`None` for a PE conductor, or
 /// where no device is known).

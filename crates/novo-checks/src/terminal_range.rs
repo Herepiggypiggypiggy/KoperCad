@@ -77,6 +77,22 @@ pub(crate) fn problems(cx: &Context<'_>, tables: &TableSet, out: &mut Vec<Proble
                     continue;
                 }
                 let at = PinRef::new(symbol, pin);
+                if let Some((block, _, amps)) = crate::conn_points::ladder_block_at(project, at)
+                    && *rated > amps + 1e-6
+                    && let Some(place) = project.pin_designation(at)
+                {
+                    let mut p = Problem::new(
+                        ProblemKind::WireRange,
+                        vec![AnyId::from(symbol), AnyId::from(wire_id)],
+                        format!(
+                            "{place} is a {block} block rated {} A on a {} A circuit: use a larger block or land the cable on the device",
+                            fmt(amps),
+                            fmt(*rated)
+                        ),
+                    );
+                    p.severity = Severity::Error;
+                    out.push(p);
+                }
                 let Some(point) = crate::conn_points::point_data(project, at) else {
                     continue;
                 };
