@@ -339,7 +339,10 @@ impl NovoApp {
                     ui.separator();
                     tab_rects = novo_theme::widgets::tabs_with_rects(ui, &mut win.tab, &TABS).1;
                     ui.add_space(4.0);
-                    egui::ScrollArea::vertical().show(ui, |ui| match win.tab {
+                    // A docked pane scrolls as a whole, and this area then got what was left of
+                    // it: two rows of the starting table (B7-400). It keeps a readable height
+                    // and the pane scrolls to it.
+                    egui::ScrollArea::vertical().min_scrolled_height(360.0).show(ui, |ui| match win.tab {
                         0 => circuits(ui, &sheet, &mut win.only_issues, &mut go),
                         1 => starters(ui, &sheet, &mut win.choice, &mut simulate),
                         2 => panel(ui, &sheet),
