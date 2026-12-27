@@ -73,14 +73,22 @@ fn the_conveyor_line_emergency_stop_stops_both_motors_and_nothing_restarts() {
         press(d, "-S7");
     };
     start(&mut d);
-    assert_eq!(motors(&mut d), (false, false), "nothing runs before the reset");
+    assert_eq!(
+        motors(&mut d),
+        (false, false),
+        "nothing runs before the reset"
+    );
     reset(&mut d);
     start(&mut d);
     assert_eq!(motors(&mut d), (true, true), "both motors run");
 
     run(&mut d, r#"{"page": "Safety"}"#);
     press(&mut d, "-S6");
-    assert_eq!(motors(&mut d), (false, false), "the emergency stop stops both");
+    assert_eq!(
+        motors(&mut d),
+        (false, false),
+        "the emergency stop stops both"
+    );
     press(&mut d, "-S6");
     assert_eq!(
         motors(&mut d),

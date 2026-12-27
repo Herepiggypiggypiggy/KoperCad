@@ -639,7 +639,17 @@ fn wire_the_safe_stop(tx: &mut Tx<'_>, scopes: [Scope; 4]) -> Result<()> {
             (x, 148.0 + 8.0 * i as f64),
             false,
         )?;
-        wire_pins(tx, safety_page, Endpoint::pin(k9, bottom), out)?;
+        let down = wire_pins(tx, safety_page, Endpoint::pin(k9, bottom), out)?;
+        // A name per motor page: interruption points are read in pairs.
+        branch_to(
+            tx,
+            safety_page,
+            down,
+            Endpoint::pin(k9, bottom),
+            &format!("{name}M"),
+            (268.0 + 8.0 * i as f64, 148.0 + 8.0 * i as f64),
+            136.0 + 4.0 * i as f64,
+        )?;
     }
     // The switched control supply has its breaker ahead of the two contacts.
     let breaker = tx.add_device("-F7".parse().expect("tag"), "Control circuit breaker")?;
@@ -674,7 +684,16 @@ fn wire_the_safe_stop(tx: &mut Tx<'_>, scopes: [Scope; 4]) -> Result<()> {
         Endpoint::pin(k9_control, 0),
     )?;
     let out = interruption(tx, safety_page, "LS", (292.0, 148.0), false)?;
-    wire_pins(tx, safety_page, Endpoint::pin(k9_control, 1), out)?;
+    let down = wire_pins(tx, safety_page, Endpoint::pin(k9_control, 1), out)?;
+    branch_to(
+        tx,
+        safety_page,
+        down,
+        Endpoint::pin(k9_control, 1),
+        "LM",
+        (308.0, 148.0),
+        136.0,
+    )?;
 
     // Feedback: +24 V, -K8 NC, -K9 NC, then the reset button.
     let k8_back = contact(tx, 0, "iec/contacts/nc", (60.0, 56.0), &["21", "22"])?;
@@ -690,20 +709,22 @@ fn wire_the_safe_stop(tx: &mut Tx<'_>, scopes: [Scope; 4]) -> Result<()> {
     wire_pins(tx, safety_page, Endpoint::pin(k9_back, 1), reset)?;
 
     // Both motor pages take their phases and control supply from behind the contactors.
-    for scope in [conveyor, mixer] {
+    for (scope, names) in [
+        (conveyor, ["L1S", "L2S", "L3S", "LS"]),
+        (mixer, ["L1M", "L2M", "L3M", "LM"]),
+    ] {
         let page = page_of(tx, scope, ("-F1", "1"));
-        for (tag, pin, name) in [
-            ("-F1", "1", "L1S"),
-            ("-F1", "3", "L2S"),
-            ("-F1", "5", "L3S"),
-            ("-F3", "1", "LS"),
-        ] {
+        for ((tag, pin), name) in [("-F1", "1"), ("-F1", "3"), ("-F1", "5"), ("-F3", "1")]
+            .into_iter()
+            .zip(names)
+        {
             let to = endpoint(tx.project(), scope, (tag, pin));
             let at = tx.project().endpoint_position(to).expect("pin");
             // The three phase names stand a step apart, so none sits on the next wire.
-            let rise = match name {
-                "L1S" => 22.0,
-                "L2S" => 14.0,
+            let rise = match pin {
+                "1" if tag == "-F1" => 36.0,
+                "3" => 28.0,
+                "5" => 20.0,
                 _ => 6.0,
             };
             let from = interruption(tx, page, name, (at.x, at.y - rise), true)?;
@@ -713,7 +734,7 @@ fn wire_the_safe_stop(tx: &mut Tx<'_>, scopes: [Scope; 4]) -> Result<()> {
     Ok(())
 }
 
-fn wire_pins(tx: &mut Tx<'_>, page: PageId, a: Endpoint, b: Endpoint) -> Result<()> {
+fn wire_pins(tx: &mut Tx<'_>, page: PageId, a: Endpoint, b: Endpoint) -> Result<novo_core::WireId> {
     let (pa, pb) = (
         tx.project().endpoint_position(a).expect("a"),
         tx.project().endpoint_position(b).expect("b"),
@@ -724,6 +745,31 @@ fn wire_pins(tx: &mut Tx<'_>, page: PageId, a: Endpoint, b: Endpoint) -> Result<
         Target::Endpoint(a, pa),
         &[],
         Target::Endpoint(b, pb),
+    )
+}
+
+/// A branch off the wire below `from`, turning off at height `y` to an interruption point
+/// at `at`.
+fn branch_to(
+    tx: &mut Tx<'_>,
+    page: PageId,
+    wire: novo_core::WireId,
+    from: Endpoint,
+    name: &str,
+    at: (f64, f64),
+    y: f64,
+) -> Result<()> {
+    let to = interruption(tx, page, name, at, false)?;
+    let (pa, pb) = (
+        tx.project().endpoint_position(from).expect("pin"),
+        tx.project().endpoint_position(to).expect("point"),
+    );
+    draw_wire(
+        tx,
+        page,
+        Target::Wire(wire, Point::new(pa.x, y)),
+        &[Point::new(pb.x, y)],
+        Target::Endpoint(to, pb),
     )?;
     Ok(())
 }
@@ -739,7 +785,8 @@ fn feed_at(tx: &mut Tx<'_>, page: PageId, to: Endpoint, name: &str) -> Result<()
         vec![Pin::new("1", 0.0, 8.0)],
         SymbolRole::PotentialFeed { potential: pot },
     )?;
-    wire_pins(tx, page, Endpoint::pin(feed, 0), to)
+    wire_pins(tx, page, Endpoint::pin(feed, 0), to)?;
+    Ok(())
 }
 
 /// An interruption point with its pin at `at`: every point of one name is one node, and none
