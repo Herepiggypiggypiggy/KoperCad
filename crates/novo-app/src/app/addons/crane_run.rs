@@ -313,6 +313,7 @@ pub(in crate::app) fn render_page_set(
         // Parts: every device with a symbol on a page, with the catalogue's best fits.
         let catalog = novo_parts::Catalog::load_default().ok();
         let name_of: BTreeMap<_, _> = pages.iter().map(|p| (p.id, p.name.clone())).collect();
+        let loads = novo_checks::motor_loads(project);
         for device in project.devices() {
             if device.kind == novo_core::DeviceKind::TerminalStrip {
                 continue;
@@ -325,7 +326,7 @@ pub(in crate::app) fn render_page_set(
             let alternatives: Vec<PartAlt> = catalog
                 .as_ref()
                 .map(|c| {
-                    novo_parts::suggestions_for_device(c, project, device.id, "", 6)
+                    novo_parts::suggestions_for_device_loaded(c, project, device.id, "", 6, &loads)
                         .into_iter()
                         .map(|s| PartAlt {
                             manufacturer: s.part.manufacturer.clone(),

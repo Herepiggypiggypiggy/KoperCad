@@ -92,8 +92,8 @@ solve = [ { choose = 0 } ]
 options = ["It drops out", "It stays in, the holding contact keeps it", "It drops out for a moment and pulls in again"]
 options_nl = ["Hij valt af", "Hij blijft aan, het houdcontact houdt hem vast", "Hij valt even af en trekt weer aan"]
 answer = 0
-why = "The holding contact only passes what **-F3** supplies. With **-F3** open there is no voltage anywhere in the circuit, so the coil has nothing to hold."
-why_nl = "Het houdcontact laat alleen door wat **-F3** levert. Met **-F3** open staat er nergens spanning in het circuit, dus de spoel heeft niets om vast te houden."
+why = "The holding contact only passes what **-F3** supplies. With **-F3** open there is no voltage below it in the control circuit, so the coil has nothing to hold."
+why_nl = "Het houdcontact laat alleen door wat **-F3** levert. Met **-F3** open staat er onder de automaat geen spanning meer in het stuurcircuit, dus de spoel heeft niets om vast te houden."
 
 [[step]]
 id = "see-drop"
