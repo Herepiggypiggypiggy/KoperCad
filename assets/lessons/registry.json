@@ -446,6 +446,7 @@
   "anchors": [
     "assembly.design.temperature",
     "assembly.heat.keep",
+    "assistant.window",
     "autopilot.accept_all",
     "autopilot.window",
     "bench.kitting_shopping",
@@ -1003,6 +1004,7 @@
     "heat.whatif.apply",
     "heat.whatif.go",
     "help.button",
+    "inspector.add_property",
     "inspector.description",
     "inspector.ex_marking",
     "inspector.part",

@@ -831,7 +831,9 @@ fn preview_ui(ui: &mut egui::Ui, plan: &Plan, reveal: &mut Option<WireId>) {
         .num_columns(4)
         .striped(true)
         .show(ui, |ui| {
-            for g in plan.changed_groups() {
+            // A typed number is listed first: the preview has to show that it stays (B7-225).
+            let typed = plan.groups.iter().filter(|g| g.reason == Reason::Locked);
+            for g in typed.chain(plan.changed_groups()) {
                 let first = g.wires.first().copied();
                 if ui.link(&g.at).clicked() {
                     *reveal = first;

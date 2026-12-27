@@ -12,6 +12,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 
 - `assembly.design.temperature`: {ui:assembly.design.temperature} shows **Temperature rise item**
 - `assembly.heat.keep`: {ui:assembly.heat.keep} shows **Calculate heat rise and keep**
+- `assistant.window`: {ui:assistant.window} shows **Ask Claude**
 - `autopilot.accept_all`: {ui:autopilot.accept_all} shows **Accept all button**
 - `autopilot.window`: {ui:autopilot.window} shows **Autopilot**
 - `bench.kitting_shopping`: {ui:bench.kitting_shopping} shows **Shopping list header**
@@ -172,6 +173,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `heat.whatif.apply`: {ui:heat.whatif.apply} shows **Add the openings to Vents and fans**
 - `heat.whatif.go`: {ui:heat.whatif.go} shows **Try the fixes button**
 - `help.button`: {ui:help.button} shows **Help button**
+- `inspector.add_property`: {ui:inspector.add_property} shows **Add button**
 - `inspector.description`: {ui:inspector.description} shows **Description field**
 - `inspector.ex_marking`: {ui:inspector.ex_marking} shows **Ex marking field**
 - `inspector.part`: {ui:inspector.part} shows **Choose...**
