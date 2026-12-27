@@ -613,7 +613,7 @@ kind = "symbol"
 page = "4"
 id = "s335"
 symbol = "iec/contacts/nc"
-at = [ 170.0, 40.0,]
+at = [170.0, 64.0]
 tag = "=CRN+CAB-K12"
 
 [[element]]
@@ -621,7 +621,7 @@ kind = "symbol"
 page = "4"
 id = "s337"
 symbol = "iec/contacts/nc"
-at = [ 170.0, 64.0,]
+at = [170.0, 88.0]
 tag = "=CRN+CAB-Q11"
 
 [[element]]
@@ -629,7 +629,7 @@ kind = "symbol"
 page = "4"
 id = "s339"
 symbol = "iec/coils/contactor"
-at = [ 170.0, 88.0,]
+at = [170.0, 112.0]
 tag = "=CRN+CAB-K11"
 
 [[element]]
@@ -637,7 +637,7 @@ kind = "feed"
 page = "4"
 id = "s341"
 potential = "0V48"
-at = [ 170.0, 120.0,]
+at = [170.0, 144.0]
 down = true
 
 [[element]]
@@ -653,7 +653,7 @@ kind = "symbol"
 page = "4"
 id = "s344"
 symbol = "iec/contacts/nc"
-at = [ 210.0, 40.0,]
+at = [210.0, 64.0]
 tag = "=CRN+CAB-K11"
 
 [[element]]
@@ -661,7 +661,7 @@ kind = "symbol"
 page = "4"
 id = "s346"
 symbol = "iec/contacts/nc"
-at = [ 210.0, 64.0,]
+at = [210.0, 88.0]
 tag = "=CRN+CAB-Q11"
 
 [[element]]
@@ -669,7 +669,7 @@ kind = "symbol"
 page = "4"
 id = "s348"
 symbol = "iec/coils/contactor"
-at = [ 210.0, 88.0,]
+at = [210.0, 112.0]
 tag = "=CRN+CAB-K12"
 
 [[element]]
@@ -677,7 +677,7 @@ kind = "feed"
 page = "4"
 id = "s350"
 potential = "0V48"
-at = [ 210.0, 120.0,]
+at = [210.0, 144.0]
 down = true
 
 [[element]]
@@ -693,7 +693,7 @@ kind = "symbol"
 page = "4"
 id = "s370"
 symbol = "iec/sensors/proximity_nc"
-at = [ 290.0, 40.0,]
+at = [170.0, 40.0]
 tag = "=CRN+CAB-S11"
 
 [[element]]
@@ -717,7 +717,7 @@ kind = "symbol"
 page = "4"
 id = "s376"
 symbol = "iec/sensors/proximity_nc"
-at = [ 306.0, 40.0,]
+at = [210.0, 40.0]
 tag = "=CRN+CAB-S12"
 
 [[element]]
@@ -913,7 +913,7 @@ kind = "symbol"
 page = "5"
 id = "s432"
 symbol = "iec/contacts/nc"
-at = [ 140.0, 40.0,]
+at = [140.0, 64.0]
 tag = "=CRN+CAB-K24"
 
 [[element]]
@@ -921,7 +921,7 @@ kind = "symbol"
 page = "5"
 id = "s435"
 symbol = "iec/coils/relay"
-at = [ 140.0, 64.0,]
+at = [140.0, 88.0]
 tag = "=CRN+CAB-K23"
 
 [[element]]
@@ -929,7 +929,7 @@ kind = "feed"
 page = "5"
 id = "s437"
 potential = "0V48"
-at = [ 140.0, 96.0,]
+at = [140.0, 120.0]
 down = true
 
 [[element]]
@@ -945,7 +945,7 @@ kind = "symbol"
 page = "5"
 id = "s440"
 symbol = "iec/contacts/nc"
-at = [ 168.0, 40.0,]
+at = [168.0, 64.0]
 tag = "=CRN+CAB-K23"
 
 [[element]]
@@ -953,7 +953,7 @@ kind = "symbol"
 page = "5"
 id = "s442"
 symbol = "iec/coils/relay"
-at = [ 168.0, 64.0,]
+at = [168.0, 88.0]
 tag = "=CRN+CAB-K24"
 
 [[element]]
@@ -961,7 +961,7 @@ kind = "feed"
 page = "5"
 id = "s444"
 potential = "0V48"
-at = [ 168.0, 96.0,]
+at = [168.0, 120.0]
 down = true
 
 [[element]]
@@ -977,7 +977,7 @@ kind = "symbol"
 page = "5"
 id = "s448"
 symbol = "iec/contacts/nc"
-at = [ 250.0, 40.0,]
+at = [250.0, 64.0]
 tag = "=CRN+CAB-K27"
 
 [[element]]
@@ -985,7 +985,7 @@ kind = "symbol"
 page = "5"
 id = "s451"
 symbol = "iec/coils/relay"
-at = [ 250.0, 64.0,]
+at = [250.0, 88.0]
 tag = "=CRN+CAB-K26"
 
 [[element]]
@@ -993,7 +993,7 @@ kind = "feed"
 page = "5"
 id = "s453"
 potential = "0V48"
-at = [ 250.0, 96.0,]
+at = [250.0, 120.0]
 down = true
 
 [[element]]
@@ -1009,7 +1009,7 @@ kind = "symbol"
 page = "5"
 id = "s456"
 symbol = "iec/contacts/nc"
-at = [ 278.0, 40.0,]
+at = [278.0, 64.0]
 tag = "=CRN+CAB-K26"
 
 [[element]]
@@ -1017,7 +1017,7 @@ kind = "symbol"
 page = "5"
 id = "s458"
 symbol = "iec/coils/relay"
-at = [ 278.0, 64.0,]
+at = [278.0, 88.0]
 tag = "=CRN+CAB-K27"
 
 [[element]]
@@ -1025,7 +1025,7 @@ kind = "feed"
 page = "5"
 id = "s460"
 potential = "0V48"
-at = [ 278.0, 96.0,]
+at = [278.0, 120.0]
 down = true
 
 [[element]]
@@ -1041,7 +1041,7 @@ kind = "symbol"
 page = "5"
 id = "s464"
 symbol = "iec/sensors/proximity_nc"
-at = [ 196.0, 40.0,]
+at = [140.0, 40.0]
 tag = "=CRN+FLD-S21"
 
 [[element]]
@@ -1065,7 +1065,7 @@ kind = "symbol"
 page = "5"
 id = "s470"
 symbol = "iec/sensors/proximity_nc"
-at = [ 212.0, 40.0,]
+at = [168.0, 40.0]
 tag = "=CRN+FLD-S22"
 
 [[element]]
@@ -1105,7 +1105,7 @@ kind = "symbol"
 page = "5"
 id = "s484"
 symbol = "iec/sensors/proximity_nc"
-at = [ 306.0, 40.0,]
+at = [250.0, 40.0]
 tag = "=CRN+FLD-S23"
 
 [[element]]
@@ -1129,7 +1129,7 @@ kind = "symbol"
 page = "5"
 id = "s490"
 symbol = "iec/sensors/proximity_nc"
-at = [ 322.0, 40.0,]
+at = [278.0, 40.0]
 tag = "=CRN+FLD-S24"
 
 [[element]]

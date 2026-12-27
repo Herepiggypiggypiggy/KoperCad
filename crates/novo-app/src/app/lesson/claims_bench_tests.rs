@@ -156,6 +156,9 @@ fn the_kitting_list_of_the_lesson_cabinet_reads_as_the_kitting_lesson_says() {
     assert_eq!(prepare.len(), 2, "a bar of rail and a bar of duct");
     assert!(prepare.iter().all(|p| p.from == "New bar, to buy"));
     assert!(prepare[0].for_.contains("+CAB1 Rail 1"));
+    // No wires: the lesson says there is no Wire or Label pick list.
+    assert_eq!(plan.picks_in(Phase::Wire).count(), 0);
+    assert_eq!(plan.picks_in(Phase::Label).count(), 0);
     // Two saw plans, three bars each, 6 bars to buy and offcuts to keep.
     assert_eq!(plan.saw.len(), 2);
     assert_eq!(plan.bars_to_buy(), 6);
