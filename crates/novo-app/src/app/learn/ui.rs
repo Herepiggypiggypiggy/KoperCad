@@ -170,6 +170,18 @@ impl NovoApp {
             .map(|row| (step.id.clone(), row))
     }
 
+    /// The row of `list` that the open step's `solve` picks, so that a long list can bring it
+    /// into view.
+    pub(in crate::app) fn learn_wanted_row(&self, list: &str) -> Option<String> {
+        let step = self.learn.run.as_ref().and_then(|run| run.step())?;
+        step.solve.iter().find_map(|op| match op {
+            novo_learn::lesson::SolveOp::ListRow(l) if l.list_row.list == list => {
+                Some(l.list_row.row.clone())
+            }
+            _ => None,
+        })
+    }
+
     /// A lesson card is open and its step is not about the Inspector.
     pub(in crate::app) fn learn_wants_quiet_inspector(&self) -> bool {
         self.learn.card_on() && !self.learn.window && self.learn_inspector_target().is_none()
@@ -440,6 +452,10 @@ impl NovoApp {
                         .catalog
                         .visible(self.learn.show_drafts)
                         .find(|e| &e.lesson.id == id)
+                })
+                // A lesson already done is not what comes next.
+                .filter(|e| {
+                    self.learn.progress.standing(&e.lesson) != novo_learn::Standing::Completed
                 })
                 .map(|e| (e.lesson.id.clone(), e.lesson.title(lang).to_owned()))
                 .collect()
@@ -1043,6 +1059,10 @@ impl NovoApp {
         // Every ring first, so a note can keep clear of all of them and of the notes before it.
         let mut on_sheet: Vec<egui::Rect> = Vec::new();
         let covers = sheet_covers(ctx);
+        let step_id = step.id.clone();
+        // A pointed control that is scrolled out of its panel is brought into view, once per
+        // step and control: after that the person's own scrolling stays.
+        let mut hidden_point: Option<(String, egui::Id)> = None;
         let shown: Vec<_> = targets
             .into_iter()
             .filter_map(|(n, t, text)| {
@@ -1061,9 +1081,33 @@ impl NovoApp {
                 if t.ui.is_none() {
                     on_sheet.push(rect);
                 }
-                Some((n, rect.expand(4.0), text, sheet, end))
+                // A ring never leaves the panel its control is in: one that is only partly
+                // there is cut at the panel's edge.
+                let mut panel = None;
+                if let Some(ui) = &t.ui
+                    && let Some((id, visible)) = widget_view(ctx, rect)
+                {
+                    if n.is_none() && !visible.expand(0.5).contains_rect(rect) {
+                        hidden_point = Some((ui.ids().join(" "), id));
+                    }
+                    if !visible.is_positive() {
+                        return None;
+                    }
+                    if !visible.expand(0.5).contains_rect(rect) {
+                        panel = Some(visible);
+                    }
+                }
+                Some((n, rect.expand(4.0), text, sheet, end, panel))
             })
             .collect();
+        if let Some((target, id)) = hidden_point {
+            let key = (step_id, target);
+            if self.learn.scrolled_to.as_ref() != Some(&key) {
+                self.learn.scrolled_to = Some(key);
+                self.learn.scroll_next = Some(id);
+                ctx.request_repaint();
+            }
+        }
         let at = step.id.clone();
         self.close_flyout_over(ctx, &at, &on_sheet);
         let rings: Vec<egui::Rect> = shown.iter().map(|(_, r, ..)| *r).collect();
@@ -1071,9 +1115,9 @@ impl NovoApp {
         let drawing = self.symbol_rects(canvas);
         // Then every number, so no note covers one and no number another.
         let mut hides: Vec<egui::Rect> = ink.texts.iter().chain(&ink.marks).copied().collect();
-        hides.extend(shown.iter().filter_map(|(.., end)| *end));
+        hides.extend(shown.iter().filter_map(|(.., end, _)| *end));
         let mut badges: Vec<egui::Rect> = Vec::new();
-        for (number, ring, _, sheet, _) in &shown {
+        for (number, ring, _, sheet, ..) in &shown {
             if number.is_none() {
                 continue;
             }
@@ -1098,12 +1142,12 @@ impl NovoApp {
         let mut taken: Vec<egui::Rect> = Vec::new();
         // What is drawn for a spot on the sheet lies under the floating windows, not over them.
         let windows = floating_windows(ctx);
-        for (number, ring, note, sheet, _) in shown {
+        for (number, ring, note, sheet, _, panel) in shown {
             let badge = number.and_then(|n| Some((n, numbers.next()?)));
             let clips = if sheet {
                 uncovered(screen, &windows)
             } else {
-                vec![screen]
+                vec![panel.unwrap_or(screen)]
             };
             let color = crate::theme::ui_palette()
                 .accent_hover
@@ -1431,6 +1475,39 @@ fn sheet_covers(ctx: &egui::Context) -> Vec<egui::Rect> {
 /// to the right of it): the note then steps aside instead of hiding that tooltip (B5-08).
 fn note_under_tooltip(note: egui::Rect, pointer: egui::Pos2) -> bool {
     note.intersects(egui::Rect::from_min_size(pointer, egui::vec2(200.0, 80.0)).expand(4.0))
+}
+
+/// The widget drawn this frame at `rect`: its id and the part of it that shows (its own rect cut
+/// by the scroll area, pane or window it is in). `None` when no widget has that rect.
+fn widget_view(ctx: &egui::Context, rect: egui::Rect) -> Option<(egui::Id, egui::Rect)> {
+    let same = |r: egui::Rect| r.min.distance(rect.min) < 0.5 && r.max.distance(rect.max) < 0.5;
+    ctx.viewport(|v| {
+        let shows = |r: egui::Rect| r.width().max(0.0) * r.height().max(0.0);
+        // A window drawn after the pointer is only in the frame before.
+        [&v.this_pass, &v.prev_pass].into_iter().find_map(|pass| {
+            pass.widgets
+                .layers()
+                .flat_map(|(_, widgets)| widgets)
+                .filter(|w| same(w.rect))
+                .max_by(|a, b| shows(a.interact_rect).total_cmp(&shows(b.interact_rect)))
+                .map(|w| (w.id, w.interact_rect))
+        })
+    })
+}
+
+/// Queues the request every egui scroll area answers to: the widget `id` comes into view when it
+/// is drawn next, sideways too. Call before the widgets of a frame are drawn.
+pub(in crate::app) fn scroll_into_view(ctx: &egui::Context, id: egui::Id) {
+    use egui::accesskit::{Action, ActionRequest, TreeId};
+    ctx.input_mut(|i| {
+        i.events
+            .push(egui::Event::AccessKitActionRequest(ActionRequest {
+                action: Action::ScrollIntoView,
+                target_tree: TreeId::ROOT,
+                target_node: id.accesskit_id(),
+                data: None,
+            }));
+    });
 }
 
 /// The floating windows on screen. Badges and other small areas are not windows.
@@ -1870,5 +1947,58 @@ mod window_clip_tests {
         }
         let area: f32 = free.iter().map(|r| r.area()).sum();
         assert_eq!(area, 800.0 * 600.0 - (60_000.0 + 60_000.0 - 10_000.0));
+    }
+}
+
+#[cfg(test)]
+mod reveal_tests {
+    use eframe::egui;
+
+    use super::{scroll_into_view, widget_view};
+
+    /// One frame of a short, narrow panel whose button sits below and to the right of the view.
+    fn frame(ctx: &egui::Context, scroll: Option<egui::Id>) -> egui::Rect {
+        let mut button = egui::Rect::NOTHING;
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(800.0, 600.0),
+            )),
+            ..Default::default()
+        };
+        let mut out = ctx.run_ui(input, |ui| {
+            if let Some(id) = scroll {
+                scroll_into_view(ui.ctx(), id);
+            }
+            ui.set_max_size(egui::vec2(200.0, 100.0));
+            egui::ScrollArea::both().max_height(100.0).show(ui, |ui| {
+                ui.add_space(600.0);
+                ui.horizontal(|ui| {
+                    ui.add_space(600.0);
+                    button = ui.button("Calculate").rect;
+                });
+            });
+        });
+        out.textures_delta.clear();
+        button
+    }
+
+    #[test]
+    fn a_control_outside_its_panel_is_known_to_be_hidden_and_can_be_scrolled_to() {
+        let ctx = egui::Context::default();
+        frame(&ctx, None);
+        let rect = frame(&ctx, None);
+        let (id, visible) = widget_view(&ctx, rect).expect("the button is found by its rect");
+        assert!(!visible.is_positive(), "hidden, yet visible at {visible:?}");
+        frame(&ctx, Some(id));
+        let mut rect = egui::Rect::NOTHING;
+        for _ in 0..3 {
+            rect = frame(&ctx, None);
+        }
+        let (_, visible) = widget_view(&ctx, rect).expect("still drawn");
+        assert!(
+            visible.expand(0.5).contains_rect(rect),
+            "{rect:?} shows {visible:?}"
+        );
     }
 }

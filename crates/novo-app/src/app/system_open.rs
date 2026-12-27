@@ -1,8 +1,9 @@
 //! Handing a folder, a file or a link to the system's own program (file manager, default
 //! browser, editor), per user and without elevation.
 //!
-//! Every program the app starts for the user goes through [`launch`]. In a test run nothing
-//! is started: the request is only recorded, so tests never leave windows behind.
+//! Every program the app starts for the user goes through [`launch`]. In a test run, and when
+//! a test user drives the app (`--control`: scenarios, benchmarks, walk scripts), nothing is
+//! started: the request is only recorded, so tests never leave windows or processes behind.
 //!
 //! Two rules hold for all of them: the helper is waited for on a small thread, so a finished
 //! child is reaped and not left behind as a zombie (Unix), and on Windows the helper is started
@@ -34,14 +35,26 @@ pub(crate) fn take_recorded() -> Vec<String> {
     RECORDED.take()
 }
 
+/// Whether nothing may be started for the user: a `cargo test` binary, or the app running
+/// under a test user (`--control`).
+pub(crate) fn records_only() -> bool {
+    records_only_for(in_a_test_run(), std::env::args())
+}
+
+fn records_only_for(in_test: bool, args: impl Iterator<Item = String>) -> bool {
+    in_test || crate::control::port_in(args).is_some()
+}
+
 /// Starts a program for the user, or only records it in a test run.
 pub(crate) fn launch(command: Command) -> std::io::Result<()> {
-    if in_a_test_run() {
+    if records_only() {
         let mut line = command.get_program().to_string_lossy().into_owned();
         for arg in command.get_args() {
             line.push(' ');
             line.push_str(&arg.to_string_lossy());
         }
+        // In control mode the runner keeps this in `app.log`, beside its screenshots.
+        eprintln!("test run, not started: {line}");
         RECORDED.with_borrow_mut(|r| r.push(line));
         return Ok(());
     }
@@ -125,6 +138,15 @@ mod tests {
         assert!(explorer.is_file(), "{}", explorer.display());
         let rundll = windows_program("System32\\rundll32.exe");
         assert!(rundll.is_file(), "{}", rundll.display());
+    }
+
+    #[test]
+    fn a_driven_app_starts_nothing_and_a_users_app_does() {
+        let run = |args: &[&str]| records_only_for(false, args.iter().map(|a| (*a).to_owned()));
+        assert!(run(&["kopercad", "--control"]));
+        assert!(run(&["kopercad", "--control=4000", "plant.kopercad"]));
+        assert!(!run(&["kopercad"]));
+        assert!(!run(&["kopercad", "plant.kopercad", "--safe-graphics"]));
     }
 
     #[test]

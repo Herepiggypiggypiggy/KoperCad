@@ -724,6 +724,9 @@ impl NovoApp {
                         }
                     });
                 }
+            } else {
+                // Nothing picked: no preview left over from an earlier pick.
+                win.shown = None;
             }
         }
         let mut open = true;
@@ -1487,10 +1490,15 @@ impl NovoApp {
                 // A card from an earlier placement is out of date: one at a time.
                 self.retire_parts_card();
                 match self.devices_without_part_note() {
-                    Some(note) => self.raise_action(
-                        format!("{text} · {note}"),
-                        crate::app::MessageAction::ChooseParts,
-                    ),
+                    // The status line skips a message with a button, so it gets its own:
+                    // without it "Click on the sheet to place" stayed up (MAC-STATUS).
+                    Some(note) => {
+                        self.message(Level::Info, text.clone());
+                        self.raise_action(
+                            format!("{text} · {note}"),
+                            crate::app::MessageAction::ChooseParts,
+                        );
+                    }
                     None => self.message(Level::Info, text),
                 }
                 self.wb.macro_windows.place.open = false;

@@ -93,8 +93,8 @@ solve = [ { ui_click = "issue.pill" } ]
 
 [[step]]
 id = "read"
-title = "Read a finding"
-title_nl = "Lees een bevinding"
+title = "Open a finding"
+title_nl = "Open een bevinding"
 text = """
 Each finding ends with the name of the standard it came from. Click one to see where on the drawing it applies.
 """
@@ -102,13 +102,14 @@ text_nl = """
 Elke bevinding eindigt met de naam van de norm waar hij vandaan komt. Klik op er een om te zien waar op de tekening hij geldt.
 """
 how = [
-  "Read the first finding in the list, click it, then press {ui:build_order.next}.",
+  "Click the first finding in the list, then press {ui:build_order.next}.",
 ]
 how_nl = [
-  "Lees de eerste bevinding in de lijst, klik erop en druk dan op {ui:build_order.next}.",
+  "Klik op de eerste bevinding in de lijst en druk dan op {ui:build_order.next}.",
 ]
 point = { ui = "issues.list" }
-manual = "A looking step: the learner reads a finding and clicks it, then presses Next."
+expect = { signal = "finding_opened" }
+manual = "A finding row has no anchor, so the learner clicks it."
 
 [[step]]
 id = "undo"

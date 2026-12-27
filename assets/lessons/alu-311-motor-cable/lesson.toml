@@ -100,10 +100,10 @@ id = "after"
 title = "Flip to Before and After"
 title_nl = "Wissel tussen Before en After"
 text = """
-Before draws the plate as it is, After as it would be. Nothing is changed in either. Watch the ring at the end of the motor cable: after the repair it is a plain ring, the sign of a screen that ends all round.
+Before draws the plate as it is, After as it would be. Nothing is changed in either. In After, look at the end of the motor cable: a plain ring there is the sign of a screen that ends all round.
 """
 text_nl = """
-Before tekent de plaat zoals hij is, After zoals hij zou worden. In geen van beide verandert iets. Let op de ring aan het einde van de motorkabel: na de reparatie is het een gewone ring, het teken van een scherm dat rondom eindigt.
+Before tekent de plaat zoals hij is, After zoals hij zou worden. In geen van beide verandert iets. Kijk in After naar het einde van de motorkabel: een gewone ring daar is het teken van een scherm dat rondom eindigt.
 """
 how = ["Click {ui:emc.whatif.before}, then {ui:emc.whatif.after}."]
 how_nl = ["Klik op {ui:emc.whatif.before} en dan op {ui:emc.whatif.after}."]

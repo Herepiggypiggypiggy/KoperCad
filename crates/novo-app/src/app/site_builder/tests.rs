@@ -909,3 +909,261 @@ fn no_shipped_example_asks_a_feeder_for_more_than_it_gives() {
         assert!(over.is_empty(), "{name}: {over:?}");
     }
 }
+
+/// PW-B-154: the board's 24 V control supply into a pump's mains supply was taken without a word.
+#[test]
+fn a_supply_link_that_cannot_work_is_an_error() {
+    let palette = example_palette();
+    let pick = |id: &str| palette.iter().find(|e| e.snapshot.module_id == id).unwrap();
+    let ratings = super::logic::ratings(None);
+    let linked = |from: &str| {
+        let mut site = Site::new("T");
+        let board = place(&mut site, pick("core.board"), 0.0, 0.0, 100.0).unwrap();
+        let pump = place(&mut site, pick("core.pump"), 6000.0, 0.0, 100.0).unwrap();
+        link(
+            &mut site,
+            PortRef::new(board, from),
+            PortRef::new(pump, "supply"),
+        )
+        .unwrap();
+        all_findings(&site, &Default::default(), &ratings)
+            .into_iter()
+            .filter(|f| f.code == "SB-02")
+            .map(|f| (f.severity, f.message))
+            .collect::<Vec<_>>()
+    };
+    let wrong = linked("out24");
+    assert!(
+        wrong
+            .iter()
+            .any(|(s, m)| *s == novo_site::model::Severity::Error && m.contains("DC source")),
+        "{wrong:?}"
+    );
+    assert_eq!(linked("out400"), Vec::new());
+}
+
+#[test]
+fn the_examples_have_no_link_that_cannot_work() {
+    let palette = example_palette();
+    let mut all = novo_site::standin::catalog::core_descriptors();
+    all.extend(kit_descriptors());
+    let ratings = novo_site::report::ratings_of(all);
+    for (name, load) in EXAMPLES {
+        let mut site = Site::new(name);
+        load(&mut site, &palette).unwrap();
+        let bad: Vec<_> = all_findings(&site, &Default::default(), &ratings)
+            .into_iter()
+            .filter(|f| f.code == "SB-02")
+            .map(|f| f.message)
+            .collect();
+        assert_eq!(bad, Vec::<String>::new(), "{name}");
+    }
+}
+
+#[test]
+fn ports_drawn_on_top_of_each_other_are_pushed_apart() {
+    use eframe::egui::Pos2;
+    use novo_site::model::PortKind::*;
+    let r = |n: &str| PortRef::new(novo_site::model::InstanceId(1), n);
+    let mut spots = vec![
+        (r("a"), PowerOut, Pos2::new(50.0, 100.0)),
+        (r("b"), PowerOut, Pos2::new(50.0, 103.0)),
+        (r("c"), PowerOut, Pos2::new(50.0, 106.0)),
+        (r("d"), PowerIn, Pos2::new(10.0, 103.0)),
+    ];
+    super::view::spread_ports(&mut spots);
+    assert_eq!(spots[0].2, Pos2::new(50.0, 92.0));
+    assert_eq!(spots[1].2, Pos2::new(50.0, 103.0));
+    assert_eq!(spots[2].2, Pos2::new(50.0, 114.0));
+    assert_eq!(
+        spots[3].2,
+        Pos2::new(10.0, 103.0),
+        "one port alone stays put"
+    );
+}
+
+#[test]
+fn a_refused_link_names_the_ports_as_the_user_reads_them() {
+    let mut site = Site::new("T");
+    let board = entry("core.board");
+    let pump = entry("core.pump");
+    let b = place(&mut site, &board, 2000.0, 2000.0, 100.0).unwrap();
+    let p = place(&mut site, &pump, 9000.0, 2000.0, 100.0).unwrap();
+    let why = link(
+        &mut site,
+        PortRef::new(b, "out24"),
+        PortRef::new(p, "run_cmd"),
+    )
+    .unwrap_err();
+    assert!(
+        why.contains("Control supply 24 V (power out) cannot be linked to"),
+        "{why}"
+    );
+    assert!(!why.contains("out24") && !why.contains("PowerOut"), "{why}");
+}
+
+/// The app with the builder open on a site of two cranes, and Generate asked for with the
+/// drawings made on the worker, as in the real program.
+fn generating() -> (tempfile::TempDir, crate::app::gate1_tests::Drive, usize) {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = crate::app::gate1_tests::Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::app::Action::NewProject);
+    d.frame_with(Vec::new());
+    d.app.toggle_site_builder();
+    let mut win = d.app.wb.engineering.site_builder.take().unwrap();
+    let mut crane = palette(None).0[0].clone();
+    crane.generator = Some("generate.crane_configured".into());
+    for x in [1000.0, 9000.0] {
+        place(&mut win.site, &crane, x, 1000.0, 100.0).unwrap();
+    }
+    win.changed();
+    // The stand-ins have no emergency stop, which would refuse Generate; that is not tested here.
+    win.findings.clear();
+    let devices = d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .devices()
+        .count();
+    crate::app::example::FORCE_BACKGROUND.with(|f| f.set(true));
+    d.app.site_generate(&mut win, true);
+    crate::app::example::FORCE_BACKGROUND.with(|f| f.set(false));
+    assert!(win.job.is_some(), "{:?}", win.notice);
+    d.app.wb.engineering.site_builder = Some(win);
+    (dir, d, devices)
+}
+
+fn devices(d: &crate::app::gate1_tests::Drive) -> usize {
+    d.app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .devices()
+        .count()
+}
+
+fn wait_for_generate(d: &mut crate::app::gate1_tests::Drive) -> String {
+    for _ in 0..6000 {
+        d.frame_with(Vec::new());
+        let win = d.app.wb.engineering.site_builder.as_ref().unwrap();
+        if win.job.is_none() {
+            return win.notice.clone().unwrap_or_default();
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    panic!("Generate did not finish");
+}
+
+#[test]
+fn generate_draws_on_a_worker_and_writes_the_project_once_it_is_ready() {
+    let (_dir, mut d, before) = generating();
+    assert_eq!(devices(&d), before, "nothing is written while drawing");
+    let notice = wait_for_generate(&mut d);
+    assert!(notice.starts_with("Generated:"), "{notice}");
+    assert!(devices(&d) > before + 10);
+}
+
+#[test]
+fn a_cancelled_generate_leaves_no_half_made_factory() {
+    let (_dir, mut d, before) = generating();
+    let pages = d.app.backend.document().unwrap().project().pages().count();
+    d.frame_with(Vec::new());
+    d.frame_with(vec![eframe::egui::Event::Key {
+        key: eframe::egui::Key::Escape,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: eframe::egui::Modifiers::NONE,
+    }]);
+    let notice = wait_for_generate(&mut d);
+    assert!(notice.starts_with("Cancelled"), "{notice}");
+    assert!(
+        d.app.wb.engineering.site_builder.is_some(),
+        "Escape cancels the drawing, not the builder"
+    );
+    assert_eq!(devices(&d), before);
+    assert_eq!(
+        d.app.backend.document().unwrap().project().pages().count(),
+        pages
+    );
+}
+
+#[test]
+fn a_machine_that_cannot_be_drawn_stops_generate_with_its_name() {
+    let mut site = Site::new("T");
+    let mut crane = palette(None).0[0].clone();
+    crane.generator = Some("generate.crane_configured".into());
+    let a = place(&mut site, &crane, 1000.0, 1000.0, 100.0).unwrap();
+    let mut doc = novo_core::Document::default();
+    doc.transact("site", |tx| novo_site::model::store::save_in(tx, &site))
+        .unwrap();
+    let (want, _) = desired(&site);
+    let plan = novo_site::model::store::plan(doc.project(), &want, &scope(&site)).unwrap();
+    let mut work = machine_work(&site, &plan);
+    assert_eq!(work.len(), 1);
+    work[0].generator = "generate.nothing_here".into();
+    let why = draw(&work, |_, _| true).err().unwrap();
+    assert!(why.starts_with(&site.instances[&a].name), "{why}");
+    assert_eq!(draw(&work, |_, _| false).err().unwrap(), "Cancelled");
+}
+
+#[test]
+fn undo_brings_back_a_removed_machine_in_the_open_window() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = crate::app::gate1_tests::Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::app::Action::NewProject);
+    d.frame_with(Vec::new());
+    d.app.toggle_site_builder();
+    let machines = |d: &crate::app::gate1_tests::Drive| {
+        let win = d.app.wb.engineering.site_builder.as_ref().unwrap();
+        win.site.instances.len()
+    };
+    let win = d.app.wb.engineering.site_builder.as_mut().unwrap();
+    let id = place(&mut win.site, &palette(None).0[0], 1000.0, 1000.0, 100.0).unwrap();
+    win.changed();
+    d.frame_with(Vec::new());
+    d.frame_with(Vec::new());
+    let win = d.app.wb.engineering.site_builder.as_mut().unwrap();
+    win.site.remove_instance(id).unwrap();
+    win.changed();
+    d.frame_with(Vec::new());
+    d.frame_with(Vec::new());
+    assert_eq!(machines(&d), 0);
+    d.app.run(&ctx, crate::app::Action::Undo);
+    d.frame_with(Vec::new());
+    d.frame_with(Vec::new());
+    assert_eq!(machines(&d), 1);
+    d.app.run(&ctx, crate::app::Action::Redo);
+    d.frame_with(Vec::new());
+    assert_eq!(machines(&d), 0, "the undo was not written over");
+}
+
+#[test]
+fn a_machine_whose_kit_is_gone_is_a_finding() {
+    let kit = example_palette();
+    let booster = kit
+        .iter()
+        .find(|e| e.snapshot.module_id == "pump-station.booster")
+        .unwrap();
+    let mut site = Site::new("T");
+    place(&mut site, booster, 1000.0, 1000.0, 100.0).unwrap();
+    assert!(missing_kit_findings(&site, &kit).is_empty());
+    let without = missing_kit_findings(&site, &palette(None).0);
+    assert_eq!(without.len(), 1);
+    assert!(without[0].message.contains("not installed"));
+}
+
+#[test]
+fn an_undo_while_the_machines_are_drawn_writes_nothing() {
+    let (_dir, mut d, before) = generating();
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, crate::app::Action::Undo);
+    let notice = wait_for_generate(&mut d);
+    assert!(notice.contains("nothing was generated"), "{notice}");
+    assert_eq!(devices(&d), before);
+}

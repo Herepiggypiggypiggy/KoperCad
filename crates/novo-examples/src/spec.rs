@@ -387,6 +387,9 @@ pub enum Element {
         /// what is wired to it.
         #[serde(default, skip_serializing_if = "String::is_empty")]
         signal: String,
+        /// The page shows the signal's name with the channel's address beside the box.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        labelled: bool,
     },
 }
 
@@ -493,6 +496,14 @@ pub enum Block {
         /// The field location of the motor (`+FLD`); defaults to `+FLD`.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         field: Option<String>,
+        /// Page for the feeder's start release relay `K{n}8`: with it the feeder has a start button
+        /// `S{100+n}` and takes it only after the button has been up, so a button kept pressed or
+        /// stuck starts nothing after a trip or a lost supply.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        release_page: Option<String>,
+        /// Left edge of the release relay's column on that page, mm.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        release_x: Option<f64>,
     },
 }
 
@@ -593,6 +604,9 @@ pub struct CabinetFile {
     /// do not fit stay unplaced and the build reports it, instead of refusing.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub allow_small: bool,
+    /// Prefer a size in which every wire runs in the ducts (a cabinet written by a generator).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub ducted_only: bool,
     /// The sections after the first (`+CAB2`, `+CAB3`, ...) of a cabinet that is several bays
     /// bolted together. Each is its own enclosure, sized and placed on its own parts; the first
     /// section is the example's `cabinet` and takes the settings above.
@@ -625,6 +639,10 @@ pub struct SectionSpec {
     /// Sections that name one share the bar: it is the inter-section busbar.
     #[serde(default)]
     pub busbar_a: Option<f64>,
+    /// The section's enclosure chosen by name from the standard sizes; empty means the smallest
+    /// size that fits.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub size: String,
 }
 
 /// One cable entry of the enclosure. Its position is a share along the wall, so it follows the
@@ -705,6 +723,7 @@ impl Default for CabinetFile {
             entries: Vec::new(),
             size: String::new(),
             allow_small: false,
+            ducted_only: false,
             sections: Vec::new(),
         }
     }

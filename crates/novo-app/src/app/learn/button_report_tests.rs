@@ -47,6 +47,9 @@ fn sources(dir: &std::path::Path, out: &mut Vec<(String, String)>) {
 const NOT_A_BUTTON: &[(&str, &str)] = &[
     // A waiver opens the list to ask for its reason.
     ("show_issues", "flags/mod.rs"),
+    // Cut and the touch bar's Finish share the key handler with Delete; neither is Delete.
+    ("editor_key", "clipboard/mod.rs"),
+    ("editor_key", "touch_bar.rs"),
     // Project options and Variants typed without an argument, inside their own command.
     ("open_options", "machine/mod.rs"),
     ("open_options", "variants/mod.rs"),

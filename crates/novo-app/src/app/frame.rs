@@ -5,6 +5,10 @@ use super::*;
 impl NovoApp {
     /// Lays out one frame of the whole window.
     pub fn show(&mut self, ui: &mut egui::Ui) {
+        // Before any widget is drawn: the control a lesson step points at comes into view.
+        if let Some(id) = self.learn.scroll_next.take() {
+            crate::app::learn::ui::scroll_into_view(ui.ctx(), id);
+        }
         let ctx = ui.ctx().clone();
         // Escape that puts a drawing tool away (Connect, Place, ...) is the tool's, not the
         // live view's (walk R2B65-2).
@@ -19,6 +23,7 @@ impl NovoApp {
         hold_typing_behind_a_click(&ctx);
         tips::publish_keys(&ctx, &self.wb.keymap);
         self.sync_appearance(&ctx);
+        self.touch_hint(&ctx);
         self.fix_current_page();
         self.tick(&ctx);
         self.settings.last_open = self.backend.file();
@@ -52,16 +57,20 @@ impl NovoApp {
         // it on a tab or a panel the key would be dropped without a word.
         if self.workspace() == workspace::Workspace::Schematic
             && !self.modal_open()
-            && self.wb.pointer.world.is_none()
             && !ctx.text_edit_focused()
             && self.wb.field.focus().is_none()
             && ctx.input(|i| i.key_pressed(egui::Key::Delete))
             && !self.selection().is_empty()
         {
-            self.message(
-                Level::Info,
-                "Delete acts on the drawing: move the pointer over the page, or use Edit > Delete",
-            );
+            if self.wb.pointer.world.is_none() {
+                self.message(
+                    Level::Info,
+                    "Delete acts on the drawing: move the pointer over the page, or use Edit > Delete",
+                );
+            } else if !commands.contains(&"edit.delete") {
+                // The editor reads this key itself, so a lesson waiting for it hears it here.
+                self.learn_command("edit.delete");
+            }
         }
         // Shift+D swings the 3D door; elsewhere it is not a command.
         let in_3d = self.workspace() == workspace::Workspace::View3d;
@@ -139,6 +148,8 @@ impl NovoApp {
                     || *id == "view.3d_hints"
                     || matches!(*id, "view.3d_hide" | "view.3d_isolate" | "view.3d_show_all")
                     || id.starts_with("heat.")
+                    // Live goes to the schematic by itself (PC2-175).
+                    || *id == "sim.live"
             });
         }
 
@@ -399,6 +410,7 @@ impl NovoApp {
         self.learn_overlay(&ctx, canvas_rect);
         self.build_mode(&ctx, canvas_rect);
         self.toasts(&ctx, canvas_rect);
+        self.frame_readout(&ctx, canvas_rect);
 
         self.occurrences_popup(&ctx, canvas_rect);
         self.command_field(&ctx, canvas_rect);
