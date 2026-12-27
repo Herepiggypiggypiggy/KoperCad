@@ -36,9 +36,9 @@ release
 wait 40
 click_text "Main / start" Button
 wait 20
-scroll 1750 900 -300
-wait 10
 click_text "Keyboard here"
+wait 10
+scroll 1750 900 -300
 wait 10
 key_down left
 wait 40
