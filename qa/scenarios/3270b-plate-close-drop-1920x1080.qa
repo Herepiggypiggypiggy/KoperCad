@@ -14,6 +14,8 @@ key ctrl+2
 wait 30
 click_text "Next"
 wait 20
+try click_text "Next"
+wait 20
 expect "Drag a device onto the plate"
 drag 340 190 748 246
 wait 60

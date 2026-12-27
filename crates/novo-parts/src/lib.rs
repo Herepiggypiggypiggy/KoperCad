@@ -118,7 +118,7 @@ pub use describe::{
 pub use etim::{EtimError, EtimModel};
 pub use fit::{
     DeviceNeed, Fit, KindCheck, PartFacts, Role, Supply, check_kind, check_kind_with, coil_supply,
-    conflict, conflict_with, device_role, fit, parse_supply, part_role,
+    conflict, conflict_with, dc_only, device_poles, device_role, fit, parse_supply, part_role,
 };
 pub use import::{
     Arrival, DownloadsWatcher, FallbackReason, FetchError, Fetcher, ImportJob, ImportOutcome,

@@ -39,10 +39,10 @@ text_nl = """
 Het schema is een ingebouwde macro. Je plaatst hem vanuit het venster Place macro.
 """
 how = [
-  "Open the Draw menu, then Macros, then {ui:cmd.macro.place}, or press {key:view.command_palette} and type Place macro.",
+  "Press {ui:cmd.macro.place} in the tool bar at the bottom of the window, or press {key:view.command_palette} and type Place macro.",
 ]
 how_nl = [
-  "Open het menu Draw, dan Macros en kies {ui:cmd.macro.place}, of druk op {key:view.command_palette} en typ Place macro.",
+  "Druk op {ui:cmd.macro.place} in de werkbalk onderaan het venster, of druk op {key:view.command_palette} en typ Place macro.",
 ]
 point = { ui = "cmd.macro.place" }
 expect = { opened = "macro.place" }
@@ -123,8 +123,8 @@ manual = "A looking step: the learner reads the drawing or the Problems list, wh
 
 [[step]]
 id = "clean"
-title = "The check finds nothing to say"
-title_nl = "De controle vindt niets te melden"
+title = "Nothing about the interlock"
+title_nl = "Niets over de vergrendeling"
 text = """
 Open Problems at the bottom. The list has the loose ends of a macro that has no parts yet, such as -F1: 1, 3, 5 not connected and -K1: A2 not connected. None of its lines is about an interlock: the drawing holds both break contacts.
 """

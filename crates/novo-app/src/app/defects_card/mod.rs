@@ -111,6 +111,19 @@ impl DefectsLive {
         }
     }
 
+    /// The devices with a hidden contact that does not close.
+    pub(in crate::app) fn hidden_open_contacts(&self) -> Vec<&str> {
+        self.set
+            .defects()
+            .iter()
+            .filter(|d| self.is_masked(d))
+            .filter_map(|d| match d {
+                Defect::ContactStuckOpen { device, .. } => Some(device.as_str()),
+                _ => None,
+            })
+            .collect()
+    }
+
     fn is_masked(&self, d: &Defect) -> bool {
         self.masked.contains(d)
     }
@@ -181,6 +194,16 @@ impl DefectsLive {
             }
             _ => None,
         }
+    }
+
+    /// The wires the defects cut in this drawing, once they are resolved against it.
+    pub(super) fn broken(
+        &self,
+        project: &Project,
+    ) -> std::collections::BTreeMap<novo_core::WireId, Option<novo_core::Endpoint>> {
+        self.prepared_for(project)
+            .map(|p| p.broken().clone())
+            .unwrap_or_default()
     }
 
     /// How many defects are in the plant now: what a lesson's `faults_left` check counts.
@@ -700,7 +723,13 @@ impl NovoApp {
         let offset = if live.ctl.open { 360.0 } else { 10.0 };
         let poles = live.poles.clone();
         let running = live.plc.is_running();
+        let taken = live.measure.taken_facts().len();
         let defects = &mut live.defects;
+        if !defects.set.is_empty()
+            && let Some(x) = defects.exercise.as_mut()
+        {
+            x.readings = taken;
+        }
         super::panel::Panel::new(
             "defects_card",
             "Defects and walk-throughs",
@@ -759,6 +788,7 @@ impl NovoApp {
                 CardAction::Import => self.walkthrough_import(),
                 CardAction::SaveExercise => self.exercise_save(),
                 CardAction::OpenExercise => self.exercise_open(),
+                CardAction::Practice(level) => self.practice_start(level),
                 CardAction::StopRecord => self.keep_walkthrough(),
             }
         }
@@ -790,6 +820,43 @@ impl NovoApp {
                 false,
                 "Could not save the exercise",
                 e,
+                None,
+            ),
+        }
+    }
+
+    /// Plants a random fault of `level` in the open drawing, hidden.
+    fn practice_start(&mut self, level: practice::Level) {
+        let Some(project) = self.document().map(|d| d.project().clone()) else {
+            return;
+        };
+        let seed = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(1, |t| t.as_nanos() as u64);
+        let Some(exercise) = practice::pick(&project, level, seed) else {
+            self.job_flag(
+                "walkthrough.practice",
+                false,
+                "Could not start practice",
+                "No fault of this level shows on this drawing",
+                None,
+            );
+            return;
+        };
+        let faults = exercise.defects.len();
+        match self.wb.live.defects.open_exercise(&project, exercise) {
+            Ok(()) => {
+                if let Some(x) = self.wb.live.defects.exercise.as_mut() {
+                    x.practice = Some(faults);
+                }
+                self.wb.live.measure.clear_taken();
+                self.job_ok("walkthrough.practice");
+            }
+            Err(why) => self.job_flag(
+                "walkthrough.practice",
+                false,
+                "Could not start practice",
+                why,
                 None,
             ),
         }
@@ -914,6 +981,7 @@ enum CardAction {
     Import,
     SaveExercise,
     OpenExercise,
+    Practice(practice::Level),
 }
 
 /// Controls of the card a lesson or a QA walk can point at: anchor id, where, and its name.
@@ -1197,6 +1265,13 @@ fn active_list(ui: &mut egui::Ui, d: &mut DefectsLive, project: &Project, anchor
                 n => format!("{n} wrong guesses"),
             };
             ui.label(format!("Solved, with {wrong}."));
+            if let Some(faults) = x.practice {
+                ui.label(format!(
+                    "Readings taken: {}. Score: {} of 100.",
+                    x.readings,
+                    practice::score(faults, x.wrong, x.readings)
+                ));
+            }
         } else {
             ui.weak("Name what is wrong: a device, a pin, a wire number or a supply.");
         }
@@ -1340,6 +1415,20 @@ fn exercise_rows(ui: &mut egui::Ui, d: &DefectsLive, actions: &mut Vec<CardActio
             .clicked()
         {
             actions.push(CardAction::OpenExercise);
+        }
+    });
+    ui.horizontal_wrapped(|ui| {
+        ui.label(egui::RichText::new("Practice").strong());
+        // A lesson's own hidden fault is not to be swapped for a random one.
+        let free = !d.any_masked() || d.exercise.is_some();
+        for level in practice::Level::ALL {
+            if ui
+                .add_enabled(free, egui::Button::new(level.label()).small())
+                .on_hover_text(format!("{}, hidden and scored", level.hint()))
+                .clicked()
+            {
+                actions.push(CardAction::Practice(level));
+            }
         }
     });
 }
@@ -1517,6 +1606,7 @@ pub(super) fn run_walkthrough(project: &novo_core::Project, w: &Walkthrough) -> 
 }
 
 mod exercise;
+mod practice;
 #[cfg(test)]
 mod tests;
 

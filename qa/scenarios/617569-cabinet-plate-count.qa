@@ -1,0 +1,13 @@
+@title Cabinet: the strip says its problem count is this plate's
+@area Cabinet
+# B7-104: the strip and the top bar showed different warning counts without saying why.
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text view cabinet
+wait 6
+key Enter
+wait 30
+shot cabinet-strip
+check_layout

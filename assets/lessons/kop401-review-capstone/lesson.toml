@@ -43,10 +43,10 @@ text_nl = """
 De review heeft een eigen venster. Het bouwt een project met fouten voor je en beoordeelt je bevindingen; er verandert niets aan de tekening.
 """
 how = [
-  "Press Design review at the bottom of the Learn window, or type design review in the command field.",
+  "Press {key:view.command_palette}, type design review and press Enter.",
 ]
 how_nl = [
-  "Druk onderaan het Learn-venster op Design review, of typ design review in het opdrachtveld.",
+  "Druk op {key:view.command_palette}, typ design review en druk op Enter.",
 ]
 hints = [
   "The button sits in the footer of the Learn window, under the lesson list.",

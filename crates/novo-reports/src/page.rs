@@ -150,7 +150,12 @@ pub fn paginate(report: &ReportOutput, setup: &PageSetup) -> Vec<ReportPage> {
         }
         let mut start = 0;
         loop {
-            let end = (start + per_page).min(s.rows.len());
+            let mut end = (start + per_page).min(s.rows.len());
+            // Pull the page break up so a kept tail (sign-off rows) never stands alone.
+            let left = s.rows.len() - end;
+            if left > 0 && left < s.keep_tail && end - start > s.keep_tail - left {
+                end -= s.keep_tail - left;
+            }
             pages.push(ReportPage {
                 number: pages.len() + 1,
                 count: 0,
