@@ -2950,7 +2950,7 @@ dependencies = [
 
 [[package]]
 name = "novo-addons"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ed25519-dalek",
  "serde",
@@ -2966,7 +2966,7 @@ dependencies = [
 
 [[package]]
 name = "novo-ai"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "image",
  "novo-cables",
@@ -2997,7 +2997,7 @@ dependencies = [
 
 [[package]]
 name = "novo-app"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dirs 6.0.0",
  "eframe",
@@ -3071,7 +3071,7 @@ dependencies = [
 
 [[package]]
 name = "novo-cables"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "novo-core",
  "novo-parts",
@@ -3081,7 +3081,7 @@ dependencies = [
 
 [[package]]
 name = "novo-canvas"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bytemuck",
  "eframe",
@@ -3099,7 +3099,7 @@ dependencies = [
 
 [[package]]
 name = "novo-cfd"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "novo-cfd",
  "novo-core",
@@ -3112,7 +3112,7 @@ dependencies = [
 
 [[package]]
 name = "novo-checks"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "novo-cables",
  "novo-core",
@@ -3134,7 +3134,7 @@ dependencies = [
 
 [[package]]
 name = "novo-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "calamine",
  "clap",
@@ -3169,7 +3169,7 @@ dependencies = [
 
 [[package]]
 name = "novo-commissioning"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "lopdf",
  "novo-core",
@@ -3185,7 +3185,7 @@ dependencies = [
 
 [[package]]
 name = "novo-controller"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "novo-util",
  "serde",
@@ -3195,7 +3195,7 @@ dependencies = [
 
 [[package]]
 name = "novo-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -3204,7 +3204,7 @@ dependencies = [
 
 [[package]]
 name = "novo-drive"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "novo-util",
  "toml",
@@ -3212,7 +3212,7 @@ dependencies = [
 
 [[package]]
 name = "novo-editor"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "eframe",
  "egui",
@@ -3227,7 +3227,7 @@ dependencies = [
 
 [[package]]
 name = "novo-emc"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "novo-core",
  "novo-layout",
@@ -3237,7 +3237,7 @@ dependencies = [
 
 [[package]]
 name = "novo-examples"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "glam",
  "novo-cables",
@@ -3268,7 +3268,7 @@ dependencies = [
 
 [[package]]
 name = "novo-flags"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -3276,14 +3276,14 @@ dependencies = [
 
 [[package]]
 name = "novo-heatview"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "novo-thermal",
 ]
 
 [[package]]
 name = "novo-interop"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "calamine",
  "dirs 6.0.0",
@@ -3314,7 +3314,7 @@ dependencies = [
 
 [[package]]
 name = "novo-layout"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "novo-core",
  "novo-util",
@@ -3322,7 +3322,7 @@ dependencies = [
 
 [[package]]
 name = "novo-learn"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "novo-core",
  "novo-tests",
@@ -3334,14 +3334,14 @@ dependencies = [
 
 [[package]]
 name = "novo-machine"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "novo-drive",
 ]
 
 [[package]]
 name = "novo-numbering"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "novo-cables",
  "novo-core",
@@ -3351,7 +3351,7 @@ dependencies = [
 
 [[package]]
 name = "novo-parts"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "calamine",
  "dirs 6.0.0",
@@ -3375,7 +3375,7 @@ dependencies = [
 
 [[package]]
 name = "novo-pdf"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "flate2",
  "lopdf",
@@ -3394,7 +3394,7 @@ dependencies = [
 
 [[package]]
 name = "novo-plc"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "calamine",
  "novo-core",
@@ -3412,7 +3412,7 @@ dependencies = [
 
 [[package]]
 name = "novo-py"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "calamine",
  "novo-addons",
@@ -3431,7 +3431,7 @@ dependencies = [
 
 [[package]]
 name = "novo-reports"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "calamine",
  "dirs 6.0.0",
@@ -3455,7 +3455,7 @@ dependencies = [
 
 [[package]]
 name = "novo-revisions"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "novo-core",
  "novo-pdf",
@@ -3470,7 +3470,7 @@ dependencies = [
 
 [[package]]
 name = "novo-routing"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "novo-core",
  "novo-layout",
@@ -3479,11 +3479,11 @@ dependencies = [
 
 [[package]]
 name = "novo-safety"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "novo-scene3d"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "glam",
  "novo-checks",
@@ -3494,7 +3494,7 @@ dependencies = [
 
 [[package]]
 name = "novo-sim"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "novo-core",
  "novo-drive",
@@ -3509,7 +3509,7 @@ dependencies = [
 
 [[package]]
 name = "novo-site"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "novo-addons",
  "novo-checks",
@@ -3522,7 +3522,7 @@ dependencies = [
 
 [[package]]
 name = "novo-storage"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dirs 6.0.0",
  "flate2",
@@ -3536,7 +3536,7 @@ dependencies = [
 
 [[package]]
 name = "novo-symbols"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
  "toml",
@@ -3544,7 +3544,7 @@ dependencies = [
 
 [[package]]
 name = "novo-terminals"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "novo-core",
  "novo-symbols",
@@ -3554,7 +3554,7 @@ dependencies = [
 
 [[package]]
 name = "novo-tests"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "egui",
  "novo-addons",
@@ -3602,7 +3602,7 @@ dependencies = [
 
 [[package]]
 name = "novo-theme"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "eframe",
  "egui",
@@ -3612,7 +3612,7 @@ dependencies = [
 
 [[package]]
 name = "novo-thermal"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "novo-core",
  "novo-layout",
@@ -3624,7 +3624,7 @@ dependencies = [
 
 [[package]]
 name = "novo-tree"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "novo-core",
  "novo-layout",
@@ -3632,11 +3632,11 @@ dependencies = [
 
 [[package]]
 name = "novo-util"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "novo-view3d"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bytemuck",
  "eframe",
@@ -3655,7 +3655,7 @@ dependencies = [
 
 [[package]]
 name = "novo-wiring"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "novo-core",
  "novo-symbols",
@@ -3664,7 +3664,7 @@ dependencies = [
 
 [[package]]
 name = "novo-workflow"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "novo-core",
  "novo-numbering",
@@ -3680,7 +3680,7 @@ dependencies = [
 
 [[package]]
 name = "novo-xref"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "novo-core",
  "novo-symbols",
