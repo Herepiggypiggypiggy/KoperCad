@@ -1,0 +1,17 @@
+@title A small window with the Learn card docked docks the Inspector under it (B7-318, PC2-300)
+@area Learn
+@sizes 1024x614
+key ctrl+k
+wait 4
+text "Read a motor starter: pages, contacts and checks"
+wait 6
+key Enter
+wait 40
+click 996 181
+wait 30
+try click_text "Next"
+wait 30
+try click_text "Do it for me"
+wait 40
+expect "=A1+CAB-K1"
+shot 01-inspector-docked
