@@ -769,6 +769,48 @@ fn the_panels_close_button_ticks_switch_the_emc_view_off() {
     lv.ticked("leave");
 }
 
+/// A refusal on another wire, then a click on the asked one, is not the refusal the step asks
+/// for.
+#[test]
+fn a_wire_number_refused_on_another_wire_does_not_tick() {
+    let mut lv = Lv::start("tin213-wire-number-locks");
+    for op in lesson_solve(&lv, "type-number") {
+        skip_to(&mut lv, "type-number");
+        lv.d.replay_op(&op).unwrap();
+        lv.frames(2);
+    }
+    skip_to(&mut lv, "refuse");
+    let pick = |lv: &mut Lv, wire: &str| {
+        let op = serde_json::from_value(serde_json::json!({ "select": wire })).unwrap();
+        lv.d.replay_op(&op).unwrap();
+        lv.frames(2);
+    };
+    let number = |lv: &mut Lv| {
+        let ctx = lv.d.ctx.clone();
+        lv.d.app.run_command(&ctx, "wires.set_number", Some("105"));
+        lv.frames(3);
+    };
+    pick(&mut lv, "-F1:4~-K1:3");
+    number(&mut lv);
+    lv.not_yet("refuse");
+    pick(&mut lv, "-K1:2~-F2:1");
+    lv.frames(3);
+    lv.not_yet("refuse");
+    number(&mut lv);
+    lv.ticked("refuse");
+}
+
+fn lesson_solve(lv: &Lv, id: &str) -> Vec<novo_learn::lesson::SolveOp> {
+    let run = lv.d.app.learn.run.as_ref().unwrap();
+    run.lesson()
+        .steps
+        .iter()
+        .find(|s| s.id == id)
+        .unwrap()
+        .solve
+        .clone()
+}
+
 /// PC2-165: the do-steps of the report designer lesson wait for the action.
 #[test]
 fn the_report_designer_steps_tick_on_what_they_ask_for() {

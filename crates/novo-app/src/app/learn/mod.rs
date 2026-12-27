@@ -601,6 +601,8 @@ pub(crate) struct LearnState {
     pub(in crate::app) labels: BTreeMap<String, String>,
     /// The step whose target was last revealed: lesson and step id.
     revealed: Option<(String, String)>,
+    /// The wire a new number was last refused on in the open step.
+    pub(in crate::app) refused_wire: Option<novo_core::WireId>,
     /// The last jump of the drawing, kept while the panes around it may still be opening.
     jump: Option<Jump>,
     ticked_at: Option<Instant>,
@@ -720,6 +722,7 @@ impl LearnState {
             seen: BTreeMap::new(),
             labels: BTreeMap::new(),
             revealed: None,
+            refused_wire: None,
             jump: None,
             ticked_at: None,
             ticked_index: 0,
@@ -1481,6 +1484,7 @@ impl NovoApp {
             }),
             ..Facts::default()
         };
+        facts.refused_wire = self.learn.refused_wire;
         // In the Reports workspace the page on screen is the one written from the shown report,
         // not the drawing page that was open before: "open the wire list" is done by either way in.
         let report = (self.workspace() == crate::app::workspace::Workspace::Reports)
@@ -1928,6 +1932,7 @@ impl NovoApp {
             return;
         }
         self.learn.revealed = Some(key);
+        self.learn.refused_wire = None;
         self.learn.jump = None;
         self.wb.emc_sch.reveal = None;
         self.cabinet.emc.reveal = None;
