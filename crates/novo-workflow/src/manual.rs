@@ -107,6 +107,11 @@ const SOURCES: &[Source] = &[
         "Checks at the machine, punch list, revisions, the final set"
     ),
     page!(
+        "touch",
+        "Touch screens and tablets",
+        "Gestures, the touch bar and Touch layout"
+    ),
+    page!(
         "numbers",
         "Model or exact? Reading the numbers",
         "Which numbers are exact and which are estimates"

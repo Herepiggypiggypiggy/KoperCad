@@ -19,6 +19,7 @@ impl NovoApp {
         hold_typing_behind_a_click(&ctx);
         tips::publish_keys(&ctx, &self.wb.keymap);
         self.sync_appearance(&ctx);
+        self.touch_hint(&ctx);
         self.fix_current_page();
         self.tick(&ctx);
         self.settings.last_open = self.backend.file();

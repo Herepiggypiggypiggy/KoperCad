@@ -45,6 +45,7 @@ how_nl = [
   "Klik op -G1 op pagina 1. Klik in de Inspector op Calculation inputs om het uit te klappen en typ 12 in de rij Standby power en druk op Enter.",
 ]
 point = { at = { device = "-G1" } }
+note = [ { ui = "inspector.standby_w", text = "Type it here", text_nl = "Typ het hier" } ]
 expect = { field = { device = "-G1", name = "standby_w", equals = "12" } }
 solve = [ { select = "-G1" }, { set_property = { device = "-G1", name = "standby_w", value = "12" } } ]
 
@@ -61,6 +62,7 @@ how_nl = [
   "Druk op {key:nav.next_page} om naar pagina 2 te gaan, klik op -U1 en typ 20 in de rij Standby power en druk op Enter.",
 ]
 point = { at = { device = "-U1" } }
+note = [ { ui = "inspector.standby_w", text = "Type it here", text_nl = "Typ het hier" } ]
 expect = { field = { device = "-U1", name = "standby_w", equals = "20" } }
 solve = [ { select = "-U1" }, { set_property = { device = "-U1", name = "standby_w", value = "20" } } ]
 
@@ -77,6 +79,7 @@ how_nl = [
   "Klik op -U2 op pagina 2 en typ dan 20 in de rij Standby power en druk op Enter.",
 ]
 point = { at = { device = "-U2" } }
+note = [ { ui = "inspector.standby_w", text = "Type it here", text_nl = "Typ het hier" } ]
 expect = { field = { device = "-U2", name = "standby_w", equals = "20" } }
 solve = [ { select = "-U2" }, { set_property = { device = "-U2", name = "standby_w", value = "20" } } ]
 
@@ -93,6 +96,7 @@ how_nl = [
   "Klik op de motor -M1 op pagina 2, typ 4000@100 in de rij Load profile van de Inspector en druk op Enter.",
 ]
 point = { at = { device = "-M1" } }
+note = [ { ui = "inspector.load_profile", text = "Type it here", text_nl = "Typ het hier" } ]
 expect = { field = { device = "-M1", name = "load_profile", equals = "4000@100" } }
 solve = [ { select = "-M1" }, { set_property = { device = "-M1", name = "load_profile", value = "4000@100" } } ]
 
