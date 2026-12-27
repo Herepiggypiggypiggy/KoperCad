@@ -46,6 +46,7 @@ mod plant;
 mod plc;
 mod protection_model;
 mod redundant_wires;
+mod safety_dead_output;
 mod safety_functions;
 mod safety_link;
 mod safety_response;

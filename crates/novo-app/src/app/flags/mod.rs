@@ -128,7 +128,9 @@ pub(super) fn title(kind: ProblemKind) -> &'static str {
 pub(super) fn source_of(kind: ProblemKind, key: &str) -> Source {
     match kind {
         ProblemKind::Emc => Source::Emc,
-        ProblemKind::SafetyLevelNotMet | ProblemKind::SafetyBinding => Source::Safety,
+        ProblemKind::SafetyLevelNotMet
+        | ProblemKind::SafetyBinding
+        | ProblemKind::DeadSafetyOutput => Source::Safety,
         ProblemKind::CableRating
         | ProblemKind::ShortCircuit
         | ProblemKind::DisconnectionTime
