@@ -564,7 +564,7 @@ fn the_crane_safety_lesson_starts_from_the_monorail_example() {
 
 fn mcc_kit_fixture() -> std::path::PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../qa/fixtures/addons/mcc-kit-0.1.0.kcaddon")
+        .join("../../qa/fixtures/addons/mcc-kit-0.2.0.kcaddon")
 }
 
 fn feeder(name: &str, count: u32, kw: f64, starter: &str) -> serde_json::Value {
