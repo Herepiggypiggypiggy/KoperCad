@@ -401,6 +401,13 @@ impl NovoApp {
     /// The tag of the selected device or cable, as the text a finding names it by. A cable is
     /// picked on the drawing by one of its cores (walk KOP-401: the defect is cable W1).
     fn selected_review_subject(&self) -> Option<String> {
+        // In Reports the row just clicked is the choice, not what is still selected on the
+        // drawing behind it.
+        if self.workspace() == crate::app::workspace::Workspace::Reports
+            && let Some(tag) = self.reports_picked()
+        {
+            return Some(tag);
+        }
         let project = self.backend.document()?.project();
         match self.selection_or_picked_wire().as_slice() {
             [AnyId::Symbol(s)] => {
