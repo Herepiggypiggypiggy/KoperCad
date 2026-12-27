@@ -193,8 +193,6 @@ const KNOWN_DEAD_SAFETY_OUTPUTS: &[&str] = &[
     "gantry-crane",
     "two-crane-runway",
     "lesson conveyor-line",
-    "lesson safety-circuit",
-    "lesson lea107-two-channels",
 ];
 
 /// A contactor or relay that a safety relay drives must have a contact connected somewhere: with none,
