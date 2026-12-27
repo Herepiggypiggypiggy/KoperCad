@@ -1165,7 +1165,13 @@ impl NovoApp {
                 if sheet {
                     obstacles.extend_from_slice(&windows);
                 }
-                let bounds = note_bounds(screen, ring);
+                // A note for a spot on the sheet stays on the sheet: below it lies the toolbar
+                // (PC2-273).
+                let bounds = if sheet && canvas.contains(ring.center()) {
+                    canvas
+                } else {
+                    note_bounds(screen, ring)
+                };
                 let at = note_position(beside, &text, &rings, &obstacles, &taken, &ink, bounds);
                 let note_rect = egui::Rect::from_min_size(at, note_size(&text));
                 if sheet && windows.iter().any(|w| w.intersects(note_rect)) {
