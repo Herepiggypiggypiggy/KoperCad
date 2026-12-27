@@ -539,10 +539,11 @@ impl NovoApp {
                         plc.plant.open = true;
                     }
                     if let Some(l) = plc.looped.as_ref().filter(|_| plc.running) {
+                        let on = l.bench.outputs_on().len();
                         ui.weak(format!(
-                            "{} scans · {} outputs on",
+                            "{} scans · {on} {} on",
                             l.bench.runtime().scans(),
-                            l.bench.outputs_on().len()
+                            if on == 1 { "output" } else { "outputs" }
                         ));
                     }
                 });
