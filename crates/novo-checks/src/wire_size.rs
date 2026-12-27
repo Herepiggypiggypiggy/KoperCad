@@ -738,7 +738,10 @@ pub(crate) fn problems(cx: &crate::Context<'_>, tables: &TableSet, out: &mut Vec
         );
         if size.is_estimate() {
             let mut taken = size.assumed.clone();
-            let bunch = format!("{} circuits counted in the duct, standby feeders included", size.grouped_circuits);
+            let bunch = format!(
+                "{} circuits counted in the duct, standby feeders included",
+                size.grouped_circuits
+            );
             if size.grouped_circuits > 1 {
                 taken.push(&bunch);
             }
