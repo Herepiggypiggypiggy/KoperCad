@@ -9,7 +9,18 @@ use novo_xref::Place;
 
 use crate::app::addons::addon_example_key;
 use crate::app::state::Leaving;
+use crate::app::workbench::Drawer;
 use crate::app::{Level, NovoApp};
+
+/// Unfolds the pane of an open card, so that asking for it shows it.
+fn unfold_card(ctx: &egui::Context, id: &str) {
+    let pane = match id {
+        "sim.defects" => "defects_card",
+        "sim.controller" => "controller_card",
+        _ => return,
+    };
+    crate::app::panel_dock::set_folded(ctx, pane, false);
+}
 
 impl NovoApp {
     /// Selects everything drawn on the current page (Ctrl+A). Selection is
@@ -52,7 +63,14 @@ impl NovoApp {
         match target {
             Target::Command(id) => {
                 self.settings.remember_action(id);
-                self.run_command(ctx, id, None);
+                if self.card_is_open(id) {
+                    // Asked for by name, an open card stays: only its toggle
+                    // button or key closes it.
+                    self.learn_command(id);
+                    unfold_card(ctx, id);
+                } else {
+                    self.run_command(ctx, id, None);
+                }
             }
             Target::Run { command, argument } => {
                 self.settings.remember_action(command);
@@ -152,5 +170,55 @@ impl NovoApp {
         let changes = view.editor.take_changes();
         self.changed_outside_canvas(&changes);
         Some(result)
+    }
+
+    /// Whether the card or window that command `id` opens and closes is on the
+    /// screen already.
+    fn card_is_open(&mut self, id: &str) -> bool {
+        use crate::app::workspace::Workspace;
+        let live = &mut self.wb.live;
+        if !live.on {
+            // The live cards open with the live view; a card left open when
+            // it went away is not on screen, and opening must not close it.
+            live.defects.open = false;
+            live.ctl.open = false;
+            live.protect.open = false;
+            live.recorder.open = false;
+        }
+        let cabinet = self.workspace() == Workspace::Cabinet && !self.cabinet.table;
+        let wb = &self.wb;
+        match id {
+            "sim.defects" => wb.live.defects.open,
+            "sim.controller" => wb.live.ctl.open,
+            "sim.protection" => wb.live.protect.open,
+            "sim.recorder" => wb.live.recorder.open,
+            "sim.faults" => wb.sim_windows.faults.is_some(),
+            "sim.hoist" => wb.sim_windows.hoist.open,
+            "sim.hoist3d" => wb.sim_windows.hoist.three_d.open,
+            "sim.winches" => wb.sim_windows.winches.open,
+            "sim.motor_curves" => wb.sim_windows.motor_freq.open,
+            "sim.pit" => wb.sim_windows.pump_pit.open,
+            "sim.air_unit" => wb.sim_windows.air_unit.open,
+            "sim.filter_plant" => wb.sim_windows.filter_plant.open,
+            "sim.factory" => wb.engineering.site_builder.is_some(),
+            "check.calculations" => wb.engineering.calculations.is_some(),
+            "help.design_review" => wb.engineering.design_review.is_some(),
+            "check.electrical_inputs" => wb.engineering.electrical.is_some(),
+            "check.safety" => wb.engineering.safety.is_some(),
+            "check.risk" => wb.engineering.risk.is_some(),
+            "check.assembly" => wb.engineering.assembly_doc.is_some(),
+            "project.languages" => wb.project.languages.is_some(),
+            "project.title_block" => wb.project.title_block.is_some(),
+            "notes.panel" => wb.notes.open,
+            "view.changes" => wb.changes_ui.mode.is_some(),
+            "view.shortcuts" => wb.shell.shortcuts.open,
+            "view.terminals_drawer" => wb.drawer == Some(Drawer::Terminals),
+            "view.cables_drawer" => wb.drawer == Some(Drawer::Cables),
+            "view.devices_drawer" => wb.drawer == Some(Drawer::Devices),
+            "cabinet.rules" => cabinet && self.cabinet.rules.editor_open,
+            "cabinet.entries" => cabinet && self.cabinet.entries_open,
+            "cabinet.cutlist" => cabinet && self.cabinet.rules.cut_open,
+            _ => false,
+        }
     }
 }
