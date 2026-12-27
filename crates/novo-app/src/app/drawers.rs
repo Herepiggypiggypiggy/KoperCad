@@ -487,48 +487,50 @@ fn cables_tab(
         .filter(|c| overview.iter().any(|r| r.cable == *c))
         .unwrap_or(overview[0].cable);
     egui::ScrollArea::both().auto_shrink(false).show(ui, |ui| {
-        ui.columns(2, |cols| {
-            proposals_section(
-                &mut cols[0],
-                project,
-                proposals,
-                declined,
-                &mut edit.ui,
-                actions,
-            );
-            let list = egui::Grid::new("cables")
-                .striped(true)
-                .num_columns(5)
-                .spacing([20.0, 4.0])
-                .show(&mut cols[0], |ui| {
-                    for head in ["Cable", "Type", "From", "To", "Cores"] {
-                        ui.small(head);
-                    }
-                    ui.end_row();
-                    for row in &overview {
-                        let label = ui.selectable_label(row.cable == shown, &row.tag);
-                        actions.push(DrawerAction::NoteRow(
-                            "cable.list",
-                            row.tag.clone(),
-                            label.rect,
-                        ));
-                        if label.clicked() {
-                            actions.push(DrawerAction::ShowCable(row.cable));
+        // Not `ui.columns`: a list wider than its half would be drawn under the
+        // detail (PC2-281). The detail starts where the list really ends.
+        let half = (ui.available_width() - ui.spacing().item_spacing.x) / 2.0;
+        ui.horizontal_top(|ui| {
+            ui.vertical(|ui| {
+                ui.set_width(half);
+                proposals_section(ui, project, proposals, declined, &mut edit.ui, actions);
+                let list = egui::Grid::new("cables")
+                    .striped(true)
+                    .num_columns(5)
+                    .spacing([20.0, 4.0])
+                    .show(ui, |ui| {
+                        for head in ["Cable", "Type", "From", "To", "Cores"] {
+                            ui.small(head);
                         }
-                        ui.label(&row.type_name);
-                        ui.label(or_unnamed(&row.from));
-                        ui.label(or_unnamed(&row.to));
-                        ui.label(format!("{} of {}", row.used, row.cores));
                         ui.end_row();
-                    }
-                });
-            actions.push(DrawerAction::NoteList(
-                "cable.list",
-                list.response.rect,
-                "Cable list",
-            ));
-            if let Some(screen) = novo_cables::cable_screen(project, shown) {
-                let ui = &mut cols[1];
+                        for row in &overview {
+                            let label = ui.selectable_label(row.cable == shown, &row.tag);
+                            actions.push(DrawerAction::NoteRow(
+                                "cable.list",
+                                row.tag.clone(),
+                                label.rect,
+                            ));
+                            if label.clicked() {
+                                actions.push(DrawerAction::ShowCable(row.cable));
+                            }
+                            ui.label(&row.type_name);
+                            ui.label(or_unnamed(&row.from));
+                            ui.label(or_unnamed(&row.to));
+                            ui.label(format!("{} of {}", row.used, row.cores));
+                            ui.end_row();
+                        }
+                    });
+                actions.push(DrawerAction::NoteList(
+                    "cable.list",
+                    list.response.rect,
+                    "Cable list",
+                ));
+            });
+            let Some(screen) = novo_cables::cable_screen(project, shown) else {
+                return;
+            };
+            ui.vertical(|ui| {
+                ui.set_width(ui.available_width().max(half));
                 ui.horizontal(|ui| {
                     ui.strong(&screen.tag);
                     ui.weak(&screen.type_name);
@@ -577,7 +579,7 @@ fn cables_tab(
                         }
                     });
                 actions.extend(changes.into_iter().map(|a| DrawerAction::Cable(shown, a)));
-            }
+            });
         });
     });
 }
