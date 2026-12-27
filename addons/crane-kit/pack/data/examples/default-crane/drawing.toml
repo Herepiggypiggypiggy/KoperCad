@@ -392,6 +392,7 @@ page = "4"
 id = "p4_ip_QC_SAFETY"
 name = "=WCTL+A1P1-QC_SAFETY"
 at = [136.0, 40.0]
+leaves_down = false
 
 [[element]]
 kind = "interruption"
@@ -399,6 +400,7 @@ page = "4"
 id = "p4_ip_ES_A_FROM_SAFETY"
 name = "=WCTL+A1P1-ES_A_FROM_SAFETY"
 at = [136.0, 50.0]
+leaves_down = false
 
 [[element]]
 kind = "interruption"
@@ -406,6 +408,7 @@ page = "4"
 id = "p4_ip_ES_A_TO_SAFETY"
 name = "=WCTL+A1P1-ES_A_TO_SAFETY"
 at = [136.0, 60.0]
+leaves_down = false
 
 [[element]]
 kind = "interruption"
@@ -413,6 +416,7 @@ page = "4"
 id = "p4_ip_ES_B_FROM_SAFETY"
 name = "=WCTL+A1P1-ES_B_FROM_SAFETY"
 at = [136.0, 70.0]
+leaves_down = false
 
 [[element]]
 kind = "interruption"
@@ -420,6 +424,7 @@ page = "4"
 id = "p4_ip_ES_B_TO_SAFETY"
 name = "=WCTL+A1P1-ES_B_TO_SAFETY"
 at = [136.0, 80.0]
+leaves_down = false
 
 [[element]]
 kind = "interruption"
@@ -427,6 +432,7 @@ page = "4"
 id = "p4_ip_QC_ON"
 name = "=WCTL+A1P1-QC_ON"
 at = [136.0, 90.0]
+leaves_down = false
 
 [[element]]
 kind = "terminal"
@@ -589,6 +595,7 @@ page = "5"
 id = "p5_ip_BUS_MOVING"
 name = "=WCTL+A1P1-BUS_MOVING"
 at = [136.0, 40.0]
+leaves_down = false
 
 [[element]]
 kind = "interruption"
@@ -596,6 +603,7 @@ page = "5"
 id = "p5_ip_BUS_TRIPPED"
 name = "=WCTL+A1P1-BUS_TRIPPED"
 at = [136.0, 50.0]
+leaves_down = false
 
 [[element]]
 kind = "interruption"
@@ -603,6 +611,7 @@ page = "5"
 id = "p5_ip_QC_ON"
 name = "=WCTL+A1P1-QC_ON"
 at = [136.0, 60.0]
+leaves_down = false
 
 [[element]]
 kind = "interruption"
@@ -610,6 +619,7 @@ page = "5"
 id = "p5_ip_QC_SAFETY"
 name = "=WCTL+A1P1-QC_SAFETY"
 at = [136.0, 70.0]
+leaves_down = false
 
 [[element]]
 kind = "text"
@@ -736,6 +746,7 @@ page = "6"
 id = "p6_ip_ES_A_FROM_SAFETY"
 name = "=WCTL+A1P1-ES_A_FROM_SAFETY"
 at = [310.0, 40.0]
+leaves_down = true
 
 [[element]]
 kind = "interruption"
@@ -743,20 +754,23 @@ page = "6"
 id = "p6_ip_ES_A_TO_SAFETY"
 name = "=WCTL+A1P1-ES_A_TO_SAFETY"
 at = [333.5, 50.0]
+leaves_down = true
 
 [[element]]
 kind = "interruption"
 page = "6"
 id = "p6_ip_ES_B_FROM_SAFETY"
 name = "=WCTL+A1P1-ES_B_FROM_SAFETY"
-at = [357.0, 60.0]
+at = [351.8, 60.0]
+leaves_down = true
 
 [[element]]
 kind = "interruption"
 page = "6"
 id = "p6_ip_ES_B_TO_SAFETY"
 name = "=WCTL+A1P1-ES_B_TO_SAFETY"
-at = [380.5, 40.0]
+at = [363.0, 40.0]
+leaves_down = true
 
 [[element]]
 kind = "terminal"
@@ -1466,6 +1480,7 @@ page = "9"
 id = "p9_ip_BUS_MOVING"
 name = "=WCTL+A1P1-BUS_MOVING"
 at = [64.0, 40.0]
+leaves_down = true
 
 [[element]]
 kind = "interruption"
@@ -1473,6 +1488,7 @@ page = "9"
 id = "p9_ip_BUS_TRIPPED"
 name = "=WCTL+A1P1-BUS_TRIPPED"
 at = [100.0, 50.0]
+leaves_down = true
 
 [[element]]
 kind = "text"
@@ -1724,6 +1740,7 @@ page = "12"
 id = "p12_ip_BUS_TRIPPED"
 name = "=WCTL+A1P1-BUS_TRIPPED"
 at = [64.0, 40.0]
+leaves_down = true
 
 [[element]]
 kind = "text"
@@ -1922,6 +1939,7 @@ page = "13"
 id = "p13_ip_CRB_LFT_CMD"
 name = "=V1CRB+A1P1-CRB_LFT_CMD"
 at = [136.0, 40.0]
+leaves_down = false
 
 [[element]]
 kind = "interruption"
@@ -1929,6 +1947,7 @@ page = "13"
 id = "p13_ip_CRB_RGT_CMD"
 name = "=V1CRB+A1P1-CRB_RGT_CMD"
 at = [136.0, 50.0]
+leaves_down = false
 
 [[element]]
 kind = "interruption"
@@ -1936,6 +1955,7 @@ page = "13"
 id = "p13_ip_CRB_LFT_FST"
 name = "=V1CRB+A1P1-CRB_LFT_FST"
 at = [136.0, 60.0]
+leaves_down = false
 
 [[element]]
 kind = "interruption"
@@ -1943,6 +1963,7 @@ page = "13"
 id = "p13_ip_CRB_RGT_FST"
 name = "=V1CRB+A1P1-CRB_RGT_FST"
 at = [136.0, 70.0]
+leaves_down = false
 
 [[element]]
 kind = "text"
@@ -2025,6 +2046,7 @@ page = "14"
 id = "p14_ip_CRB_LFT_CMD"
 name = "=V1CRB+A1P1-CRB_LFT_CMD"
 at = [136.0, 40.0]
+leaves_down = true
 
 [[element]]
 kind = "interruption"
@@ -2032,6 +2054,7 @@ page = "14"
 id = "p14_ip_CRB_LFT_FST"
 name = "=V1CRB+A1P1-CRB_LFT_FST"
 at = [172.0, 50.0]
+leaves_down = true
 
 [[element]]
 kind = "interruption"
@@ -2039,6 +2062,7 @@ page = "14"
 id = "p14_ip_CRB_RGT_CMD"
 name = "=V1CRB+A1P1-CRB_RGT_CMD"
 at = [208.0, 60.0]
+leaves_down = true
 
 [[element]]
 kind = "interruption"
@@ -2046,6 +2070,7 @@ page = "14"
 id = "p14_ip_CRB_RGT_FST"
 name = "=V1CRB+A1P1-CRB_RGT_FST"
 at = [244.0, 40.0]
+leaves_down = true
 
 [[element]]
 kind = "terminal"
@@ -2414,6 +2439,7 @@ page = "16"
 id = "p16_ip_BUS_MOVING"
 name = "=WCTL+A1P1-BUS_MOVING"
 at = [64.0, 40.0]
+leaves_down = true
 
 [[element]]
 kind = "interruption"
@@ -2421,6 +2447,7 @@ page = "16"
 id = "p16_ip_BUS_TRIPPED"
 name = "=WCTL+A1P1-BUS_TRIPPED"
 at = [100.0, 50.0]
+leaves_down = true
 
 [[element]]
 kind = "text"
@@ -2640,6 +2667,7 @@ page = "19"
 id = "p19_ip_BUS_TRIPPED"
 name = "=WCTL+A1P1-BUS_TRIPPED"
 at = [64.0, 40.0]
+leaves_down = true
 
 [[element]]
 kind = "text"
@@ -2790,6 +2818,7 @@ page = "20"
 id = "p20_ip_HST_UP_CMD"
 name = "=V1HST+A1P1-HST_UP_CMD"
 at = [136.0, 40.0]
+leaves_down = false
 
 [[element]]
 kind = "interruption"
@@ -2797,6 +2826,7 @@ page = "20"
 id = "p20_ip_HST_DWN_CMD"
 name = "=V1HST+A1P1-HST_DWN_CMD"
 at = [136.0, 50.0]
+leaves_down = false
 
 [[element]]
 kind = "interruption"
@@ -2804,6 +2834,7 @@ page = "20"
 id = "p20_ip_HST_DWN_FST"
 name = "=V1HST+A1P1-HST_DWN_FST"
 at = [136.0, 60.0]
+leaves_down = false
 
 [[element]]
 kind = "interruption"
@@ -2811,6 +2842,7 @@ page = "20"
 id = "p20_ip_HST_UP_FST"
 name = "=V1HST+A1P1-HST_UP_FST"
 at = [136.0, 70.0]
+leaves_down = false
 
 [[element]]
 kind = "text"
@@ -2925,6 +2957,7 @@ page = "21"
 id = "p21_ip_HST_UP_CMD"
 name = "=V1HST+A1P1-HST_UP_CMD"
 at = [208.0, 40.0]
+leaves_down = true
 
 [[element]]
 kind = "interruption"
@@ -2932,6 +2965,7 @@ page = "21"
 id = "p21_ip_HST_DWN_CMD"
 name = "=V1HST+A1P1-HST_DWN_CMD"
 at = [244.0, 50.0]
+leaves_down = true
 
 [[element]]
 kind = "interruption"
@@ -2939,6 +2973,7 @@ page = "21"
 id = "p21_ip_HST_UP_FST"
 name = "=V1HST+A1P1-HST_UP_FST"
 at = [280.0, 60.0]
+leaves_down = true
 
 [[element]]
 kind = "interruption"
@@ -2946,6 +2981,7 @@ page = "21"
 id = "p21_ip_HST_DWN_FST"
 name = "=V1HST+A1P1-HST_DWN_FST"
 at = [316.0, 40.0]
+leaves_down = true
 
 [[element]]
 kind = "terminal"
@@ -3478,6 +3514,7 @@ page = "23"
 id = "p23_ip_BUS_MOVING"
 name = "=WCTL+A1P1-BUS_MOVING"
 at = [64.0, 40.0]
+leaves_down = true
 
 [[element]]
 kind = "interruption"
@@ -3485,6 +3522,7 @@ page = "23"
 id = "p23_ip_BUS_TRIPPED"
 name = "=WCTL+A1P1-BUS_TRIPPED"
 at = [100.0, 50.0]
+leaves_down = true
 
 [[element]]
 kind = "text"
@@ -3884,6 +3922,7 @@ page = "27"
 id = "p27_ip_BUS_TRIPPED"
 name = "=WCTL+A1P1-BUS_TRIPPED"
 at = [64.0, 40.0]
+leaves_down = true
 
 [[element]]
 kind = "text"
@@ -4082,6 +4121,7 @@ page = "28"
 id = "p28_ip_TRV_FWD_CMD"
 name = "=WTRV+A1P1-TRV_FWD_CMD"
 at = [136.0, 40.0]
+leaves_down = false
 
 [[element]]
 kind = "interruption"
@@ -4089,6 +4129,7 @@ page = "28"
 id = "p28_ip_TRV_BWD_CMD"
 name = "=WTRV+A1P1-TRV_BWD_CMD"
 at = [136.0, 50.0]
+leaves_down = false
 
 [[element]]
 kind = "interruption"
@@ -4096,6 +4137,7 @@ page = "28"
 id = "p28_ip_TRV_FWD_FST"
 name = "=WTRV+A1P1-TRV_FWD_FST"
 at = [136.0, 60.0]
+leaves_down = false
 
 [[element]]
 kind = "interruption"
@@ -4103,6 +4145,7 @@ page = "28"
 id = "p28_ip_TRV_BWD_FST"
 name = "=WTRV+A1P1-TRV_BWD_FST"
 at = [136.0, 70.0]
+leaves_down = false
 
 [[element]]
 kind = "text"
@@ -4199,6 +4242,7 @@ page = "29"
 id = "p29_ip_TRV_FWD_FST"
 name = "=WTRV+A1P1-TRV_FWD_FST"
 at = [208.0, 40.0]
+leaves_down = true
 
 [[element]]
 kind = "interruption"
@@ -4206,6 +4250,7 @@ page = "29"
 id = "p29_ip_TRV_BWD_CMD"
 name = "=WTRV+A1P1-TRV_BWD_CMD"
 at = [244.0, 50.0]
+leaves_down = true
 
 [[element]]
 kind = "interruption"
@@ -4213,6 +4258,7 @@ page = "29"
 id = "p29_ip_TRV_BWD_FST"
 name = "=WTRV+A1P1-TRV_BWD_FST"
 at = [280.0, 60.0]
+leaves_down = true
 
 [[element]]
 kind = "interruption"
@@ -4220,6 +4266,7 @@ page = "29"
 id = "p29_ip_TRV_FWD_CMD"
 name = "=WTRV+A1P1-TRV_FWD_CMD"
 at = [170.0, 40.0]
+leaves_down = false
 
 [[element]]
 kind = "terminal"
