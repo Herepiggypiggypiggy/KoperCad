@@ -1,0 +1,22 @@
+@title Practice: Easy plants a hidden fault and the card scores a wrong name
+@area Learn
+@sizes 1366x768 1920x1080
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text "Defects and walk-throughs"
+wait 6
+key Enter
+wait 10
+ensure_visible "Easy" "Defects and walk-throughs"
+wait 6
+click_text "Easy" Button
+wait 10
+ensure_visible "Practice, easy" "Defects and walk-throughs"
+wait 6
+expect "Practice, easy"
+expect "1 of 1 left"
+shot 01-planted

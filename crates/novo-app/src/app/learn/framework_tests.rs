@@ -1615,6 +1615,36 @@ fn doing_a_challenge_for_the_learner_ends_with_shown_not_solved() {
 }
 
 #[test]
+fn a_lesson_already_done_is_not_offered_as_next() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.learn.reload();
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    d.app.learn.advance_after = std::time::Duration::ZERO;
+    let finish = |d: &mut Drive, id: &str| {
+        d.app.start_lesson(id);
+        d.frame();
+        let ctx = d.ctx.clone();
+        for _ in 0..40 {
+            d.app.learn_skip(&ctx);
+            for _ in 0..3 {
+                d.frame();
+            }
+            if d.app.card().is_some_and(|c| c.finished) {
+                return;
+            }
+        }
+        panic!("{id} did not end");
+    };
+    finish(&mut d, "motor-wont-hold");
+    let next = d.app.card().unwrap().next_lessons[0].0.clone();
+    finish(&mut d, &next);
+    finish(&mut d, "motor-wont-hold");
+    let offered = d.app.card().unwrap().next_lessons;
+    assert!(offered.iter().all(|(id, _)| *id != next), "{offered:?}");
+}
+
+#[test]
 fn the_done_card_offers_no_draft_lesson() {
     let dir = tempfile::tempdir().unwrap();
     let mut d = Drive::new(&dir.path().join("untitled"));
