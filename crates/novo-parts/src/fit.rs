@@ -646,8 +646,9 @@ pub struct DeviceNeed {
 
 /// The pole count of a breaker or fuse holder: the most poles any of its
 /// symbols draws, from the library symbol's behaviour (the instance's
-/// switched paths when the library does not know the symbol).
-fn device_poles(project: &Project, device: DeviceId, role: Option<Role>) -> Option<u32> {
+/// switched paths when the library does not know the symbol). `None` for
+/// another kind of device. Cheap, unlike [`DeviceNeed::of`].
+pub fn device_poles(project: &Project, device: DeviceId, role: Option<Role>) -> Option<u32> {
     if !matches!(role, Some(Role::Mcb | Role::Mpcb | Role::FuseHolder)) {
         return None;
     }

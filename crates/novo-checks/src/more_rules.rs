@@ -386,34 +386,47 @@ pub(crate) fn part_rating(cx: &Context<'_>, out: &mut Vec<Problem>) {
             continue;
         }
         let role = novo_parts::device_role(project, device.id);
-        if !novo_parts::rating::is_rated(role)
-            && !novo_parts::rating::is_load(role)
-            && !novo_parts::rating::takes_input_voltage(role)
-        {
+        let drawn = novo_parts::device_poles(project, device.id, role);
+        let rated = novo_parts::rating::is_rated(role)
+            || novo_parts::rating::is_load(role)
+            || novo_parts::rating::takes_input_voltage(role);
+        if !rated && drawn.is_none() {
             continue;
         }
         for part in device.parts.iter().filter_map(|p| project.part(*p)) {
             let catalog = novo_parts::CatalogPart::from_model(part);
-            if let novo_parts::rating::Sizing::TooSmall(how) =
-                novo_parts::rating::sizing(&catalog, device, role)
-            {
+            let mut flag = |how: String| {
                 out.push(Problem::new(
                     ProblemKind::PartRating,
                     vec![device.id.into()],
                     format!(
-                        "{} has {} {}, {}: {how}",
-                        device.tag,
-                        part.manufacturer,
-                        part.order_number,
-                        // Too small is a current; a voltage or a breaking
-                        // capacity does not fit.
-                        if how.contains("voltage") || how.contains("break") {
-                            "does not fit"
-                        } else {
-                            "too small"
-                        }
+                        "{} has {} {}, {how}",
+                        device.tag, part.manufacturer, part.order_number
                     ),
                 ));
+            };
+            // A breaker or fuse holder with fewer poles than it is drawn with
+            // leaves a conductor unprotected. A spare pole is no fault.
+            if let (Some(want), Some(have)) = (drawn, novo_parts::PartFacts::of(&catalog).poles)
+                && have < want
+            {
+                let s = if have == 1 { "" } else { "s" };
+                flag(format!(
+                    "does not fit: the part has {have} pole{s}, the breaker is drawn with {want}"
+                ));
+            }
+            if rated
+                && let novo_parts::rating::Sizing::TooSmall(how) =
+                    novo_parts::rating::sizing(&catalog, device, role)
+            {
+                // Too small is a current; a voltage or a breaking capacity
+                // does not fit.
+                let what = if how.contains("voltage") || how.contains("break") {
+                    "does not fit"
+                } else {
+                    "too small"
+                };
+                flag(format!("{what}: {how}"));
             }
         }
     }
