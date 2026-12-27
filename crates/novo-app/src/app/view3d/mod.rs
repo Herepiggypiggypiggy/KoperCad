@@ -1908,7 +1908,7 @@ impl NovoApp {
             mode.save_view = false;
             mode.notice = Some(
                 if views::save(&mut self.settings.camera_views, &mode.view.camera) {
-                    "View saved: Views menu in the 3D toolbar"
+                    "View saved: Views menu in the 3D view pane"
                 } else {
                     "The Views menu holds twelve views: forget one first"
                 },

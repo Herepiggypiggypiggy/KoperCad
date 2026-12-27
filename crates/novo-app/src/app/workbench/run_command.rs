@@ -168,6 +168,12 @@ impl NovoApp {
                         self.cabinet.heat.on = true;
                     }
                     self.cabinet.heat.command(id);
+                    if id == "heat.contours" && self.cabinet.heat.solution.is_none() {
+                        self.message(
+                            Level::Info,
+                            "Contours show after a heat run: press Simulate",
+                        );
+                    }
                 }
             }
             "heat.show" if self.is_open() => {
@@ -273,6 +279,16 @@ impl NovoApp {
                 }
             }
             "wire.next_pin" => {
+                let wiring = self
+                    .canvas
+                    .schematic_ref()
+                    .is_some_and(|v| v.editor.is_wiring());
+                if !wiring {
+                    self.message(
+                        Level::Info,
+                        "Start a wire first, then press Tab for the next point",
+                    );
+                }
                 // Tab must not leave the drawing: egui's own focus move to
                 // the next widget is undone, as for the next proposal.
                 ctx.memory_mut(|m| {
@@ -335,10 +351,12 @@ impl NovoApp {
             "edit.delete" => self.editor_key(EditorKey::Delete),
             "nav.next_page" | "nav.previous_page" => {
                 let step = if id == "nav.next_page" { 1 } else { -1 };
-                if let (Some(doc), Some(page)) = (self.backend.document(), self.current_page)
-                    && let Some(to) = novo_editor::pages::neighbour(doc.project(), page, step)
-                {
-                    self.show_page(to);
+                if let (Some(doc), Some(page)) = (self.backend.document(), self.current_page) {
+                    match novo_editor::pages::neighbour(doc.project(), page, step) {
+                        Some(to) => self.show_page(to),
+                        None if step < 0 => self.message(Level::Info, "This is the first page"),
+                        None => self.message(Level::Info, "This is the last page"),
+                    }
                 }
             }
             "part.numbers_show" => self.set_all_part_numbers(true, false),
@@ -498,6 +516,9 @@ impl NovoApp {
             // rows all go through it.
             _ if id != "heat.toggle" && ViewOption::from_command(id).is_some() => {
                 if let Some(option) = ViewOption::from_command(id) {
+                    if option == ViewOption::Lineup && self.cabinet_sections() < 2 {
+                        self.message(Level::Info, "The lineup needs two or more cabinet sections");
+                    }
                     self.switch_workspace(Workspace::View3d);
                     self.toggle_view3d_option(option);
                 }
