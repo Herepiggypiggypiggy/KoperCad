@@ -247,6 +247,7 @@ article = "RCD-4P-25A-30MA-A"
 rcd_ma = 30.0
 
 [device.text_props]
+"layout.group" = "F101"
 rcd_type = "A"
 
 [[device]]
@@ -258,6 +259,7 @@ article = "RCD-4P-25A-30MA-A"
 rcd_ma = 30.0
 
 [device.text_props]
+"layout.group" = "F102"
 rcd_type = "A"
 
 [[device]]
@@ -268,6 +270,7 @@ article = "MCB-1PN-B10"
 [device.props]
 
 [device.text_props]
+"layout.group" = "F101"
 trip_curve = "B"
 
 [[device]]
@@ -286,6 +289,7 @@ article = "MCB-1PN-B10"
 [device.props]
 
 [device.text_props]
+"layout.group" = "F102"
 trip_curve = "B"
 
 [[device]]
@@ -304,6 +308,7 @@ article = "MCB-1PN-B16"
 [device.props]
 
 [device.text_props]
+"layout.group" = "F101"
 trip_curve = "B"
 
 [[device]]
@@ -322,6 +327,7 @@ article = "MCB-1PN-B16"
 [device.props]
 
 [device.text_props]
+"layout.group" = "F102"
 trip_curve = "B"
 
 [[device]]
@@ -340,6 +346,7 @@ article = "MCB-1PN-B16"
 [device.props]
 
 [device.text_props]
+"layout.group" = "F101"
 trip_curve = "B"
 
 [[device]]
@@ -458,6 +465,7 @@ article = "MCB-1PN-B16"
 [device.props]
 
 [device.text_props]
+"layout.group" = "F102"
 trip_curve = "B"
 
 [[device]]
