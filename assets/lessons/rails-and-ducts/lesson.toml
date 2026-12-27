@@ -107,12 +107,12 @@ title_nl = "Hoe vol is de plaat?"
 text = """
 Click an empty spot on the plate to clear the selection, then click **Plate setup**. The inspector now shows the plate: width, height and margin, **Placed** (8) and **Plate used** as a percentage.
 If the plate data was already showing, **Plate setup** closes it: click it again until the inspector shows **Plate used**.
-Rails and ducts take space that devices cannot use, so read the percentage yourself: it counts more than the eight devices.
+It counts only what the devices cover. Rails and ducts take space too, so the plate is fuller than the number says.
 """
 text_nl = """
 Klik op een lege plek op de plaat om de selectie te wissen en klik dan op **Plate setup**. De inspector toont nu de plaat: breedte, hoogte en marge, **Placed** (8) en **Plate used** als percentage.
 Toont de inspector de plaatgegevens al, dan sluit **Plate setup** ze: klik er nog eens op tot de inspector **Plate used** toont.
-Rails en kanalen nemen ruimte in die componenten niet kunnen gebruiken, dus lees het percentage zelf: het telt meer dan de acht componenten.
+Het telt alleen wat de componenten bedekken. Rails en kanalen nemen ook ruimte in, dus de plaat is voller dan het getal zegt.
 """
 point = { ui = "cabinet.plate" }
 expect = { clicked = "cabinet.plate" }
