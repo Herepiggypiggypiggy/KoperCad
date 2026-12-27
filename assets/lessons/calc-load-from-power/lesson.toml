@@ -181,8 +181,8 @@ how_nl = [
 ]
 hints = ["Same field as before, in the section Calculation inputs of the Inspector."]
 hints_nl = ["Hetzelfde veld als eerder, in het onderdeel Calculation inputs van de Inspector."]
-expect = { field = { device = "-Q1", name = "rated_current_a", equals = 16 } }
-solve = [ { key = "Escape" }, { select = "-Q1" }, { set_property = { device = "-Q1", name = "rated_current_a", value = 16 } } ]
+expect = { all = [ { field = { device = "-Q1", name = "rated_current_a", equals = 16 } }, { command = "check.calculations" } ] }
+solve = [ { key = "Escape" }, { select = "-Q1" }, { set_property = { device = "-Q1", name = "rated_current_a", value = 16 } }, { command = "check.calculations" } ]
 
 [[step]]
 id = "done"
