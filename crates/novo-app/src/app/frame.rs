@@ -52,16 +52,20 @@ impl NovoApp {
         // it on a tab or a panel the key would be dropped without a word.
         if self.workspace() == workspace::Workspace::Schematic
             && !self.modal_open()
-            && self.wb.pointer.world.is_none()
             && !ctx.text_edit_focused()
             && self.wb.field.focus().is_none()
             && ctx.input(|i| i.key_pressed(egui::Key::Delete))
             && !self.selection().is_empty()
         {
-            self.message(
-                Level::Info,
-                "Delete acts on the drawing: move the pointer over the page, or use Edit > Delete",
-            );
+            if self.wb.pointer.world.is_none() {
+                self.message(
+                    Level::Info,
+                    "Delete acts on the drawing: move the pointer over the page, or use Edit > Delete",
+                );
+            } else if !commands.contains(&"edit.delete") {
+                // The editor reads this key itself, so a lesson waiting for it hears it here.
+                self.learn_command("edit.delete");
+            }
         }
         // Shift+D swings the 3D door; elsewhere it is not a command.
         let in_3d = self.workspace() == workspace::Workspace::View3d;
