@@ -9,7 +9,7 @@
 
 use std::collections::BTreeSet;
 
-use novo_core::{DeviceTag, Netlist, PinRef, PotentialKind, Project, Value};
+use novo_core::{DeviceTag, Netlist, PinRef, PotentialKind, Project, SymbolRole, Value};
 use serde::Deserialize;
 
 /// Something the person did, reported by the application.
@@ -821,6 +821,9 @@ pub fn pins_named(project: &Project, text: &str) -> Vec<PinRef> {
     let Some((tag, pin)) = text.rsplit_once(':') else {
         return Vec::new();
     };
+    if tag == "feed" {
+        return feed_pins(project, pin);
+    }
     let mut found = Vec::new();
     for symbol in project.symbols() {
         for index in 0..symbol.pins.len() {
@@ -840,6 +843,19 @@ pub fn pins_named(project: &Project, text: &str) -> Vec<PinRef> {
         }
     }
     found
+}
+
+/// The pins of every potential feed that supplies `name` (written `feed:+24V`):
+/// a feed has no device tag to name it by.
+fn feed_pins(project: &Project, name: &str) -> Vec<PinRef> {
+    project
+        .symbols()
+        .filter(|symbol| {
+            matches!(&symbol.role, SymbolRole::PotentialFeed { potential }
+                if project.potential(*potential).is_some_and(|p| p.name == name))
+        })
+        .map(|symbol| PinRef::new(symbol.id, 0))
+        .collect()
 }
 
 fn measured_args(m: &MeasuredCheck) -> crate::lesson::MeasureArgs {
@@ -1791,6 +1807,24 @@ mod tests {
             &Facts::default(),
             &[]
         ));
+    }
+
+    #[test]
+    fn a_feed_is_named_by_the_potential_it_supplies() {
+        let doc = starter();
+        let feed = doc
+            .project()
+            .symbols()
+            .find_map(|s| match &s.role {
+                novo_core::SymbolRole::PotentialFeed { potential } => {
+                    Some((s.id, doc.project().potential(*potential)?.name.clone()))
+                }
+                _ => None,
+            })
+            .expect("the starter has a potential feed");
+        let named = pins_named(doc.project(), &format!("feed:{}", feed.1));
+        assert!(named.iter().any(|p| p.symbol == feed.0 && p.pin == 0));
+        assert!(pins_named(doc.project(), "feed:no-such-potential").is_empty());
     }
 
     #[test]
