@@ -517,6 +517,13 @@ pub(super) struct InspectorState {
     leaving: Option<(DeviceInfo, bool)>,
 }
 
+impl InspectorState {
+    /// Another project is open: an open part search would still list the old one's matches.
+    pub(super) fn close_picker(&mut self) {
+        self.picker.close();
+    }
+}
+
 /// What an inspector click or edit asks for.
 enum InspectorAction {
     Go(Place),
