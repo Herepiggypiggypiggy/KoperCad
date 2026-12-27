@@ -161,7 +161,7 @@ impl Sheet {
                 props: props.iter().map(|(k, v)| ((*k).to_owned(), *v)).collect(),
                 text_props: BTreeMap::new(),
                 generic: true,
-                reason: "planning article of the Building kit, no maker part chosen; the let-through energy is a typical planning value from one maker's table (Hager, 6 kA), replaced by the data sheet of the breaker you choose".into(),
+                reason: "planning article of the Building kit, no maker part chosen; no let-through energy is stated: take it from the data sheet of the breaker you choose".into(),
             });
     }
     fn device(
@@ -402,12 +402,14 @@ pub fn spec(plan: &Plan) -> Result<Spec, BoardError> {
             .iter()
             .map(|&i| plan.circuits[i].name.as_str())
             .collect();
+        // The cabinet layout keeps a residual current device and the breakers it feeds together.
+        let group_key = format!("F{}", 100 + g.n);
         s.device(
             s.tag(&format!("F{}", 100 + g.n)),
             format!("Group {} RCD: {}", g.n, names.join(", ")),
             &a,
             &[("rcd_ma", g.rcd.ma)],
-            &[("rcd_type", g.rcd.kind)],
+            &[("rcd_type", g.rcd.kind), ("layout.group", &group_key)],
         );
         x += w;
     }
@@ -498,7 +500,18 @@ Illustration only, not a verified design.",
             })
             .collect(),
         safety_functions: Vec::new(),
-        properties: BTreeMap::new(),
+        // What the project check compares: the estimated demand of the busiest phase against the
+        // main fuse, both in A.
+        properties: BTreeMap::from([
+            (
+                "board.demand_a".to_owned(),
+                novo_core::Value::Float((plan.demand_a * 10.0).round() / 10.0),
+            ),
+            (
+                "board.main_a".to_owned(),
+                novo_core::Value::Float(inp.main_a),
+            ),
+        ]),
         reports: true,
         split_fanouts: true,
         route_detours: false,
@@ -516,6 +529,7 @@ Illustration only, not a verified design.",
         entries: entries(&s.cables),
         size: String::new(),
         allow_small: false,
+        ducted_only: false,
         sections: Vec::new(),
     };
     Ok(Spec {
@@ -621,6 +635,11 @@ fn draw_circuit(
             None,
         );
     }
+    // The room or load the way feeds, so the page can be read without the device list.
+    // Two rows, so the names of neighbouring columns (40 mm apart) do not touch, and clear of the
+    // frame line at 10.
+    let row = if c.n % 2 == 1 { 17.0 } else { 23.0 };
+    s.text(page, c.name.clone(), (x, row));
     let ncond = tops.len();
     let pe_x = x + 8.0 * ncond as f64;
     let fpe = s.feed(page, "PE", (pe_x, FEED_Y), true);
@@ -760,17 +779,11 @@ fn draw_circuit(
             1.0 + 0.6 * poles as f64,
         )
     };
-    let mut article_props = vec![
+    let article_props = vec![
         ("rated_current_a", c.in_a),
         ("poles", poles as f64),
         ("breaking_capacity_ka", super::PLANNING_ICU_KA),
     ];
-    let has_let_through = if let Some(e) = super::rules::let_through_i2t(c.in_a) {
-        article_props.push(("let_through_i2t", e));
-        true
-    } else {
-        false
-    };
     s.article(
         &a,
         &desc,
@@ -778,13 +791,12 @@ fn draw_circuit(
         loss,
         &article_props,
     );
-    if has_let_through && let Some(art) = s.articles.get_mut(&a) {
-        // Not read by us from the original table: an estimate, not a maker value.
-        art.text_props
-            .insert("let_through_i2t_source".into(), "estimated".into());
-    }
     let mut props: Vec<(&str, f64)> = Vec::new();
+    let group_key = c.group.map(|g| format!("F{}", 100 + plan.groups[g].n));
     let mut text: Vec<(&str, &str)> = vec![("trip_curve", c.curve)];
+    if let Some(k) = &group_key {
+        text.push(("layout.group", k));
+    }
     if let Some(r) = &c.own_rcd {
         props.push(("rcd_ma", r.ma));
         text.push(("rcd_type", r.kind));

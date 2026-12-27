@@ -28,6 +28,7 @@ impl Editor {
             route_lines: false,
             route_request: None,
             paste_request: None,
+            shape: None,
             text_request: None,
             notice: None,
             clash: None,
@@ -72,6 +73,7 @@ impl Editor {
             )),
             Tool::Wire(_) => Some("Wire".into()),
             Tool::Cable(_) => Some("Cable".into()),
+            // A shape in hand is not brought back: it needs its window.
             Tool::Text => Some("Text".into()),
             _ => None,
         }
@@ -423,7 +425,79 @@ impl Editor {
     /// Arms the text tool (`draw.text`): the next click on the page says
     /// where the text goes; Esc cancels.
     pub fn begin_text(&mut self) {
+        self.shape = None;
         self.set_tool(Tool::Text);
+    }
+
+    /// Arms the text tool to draw shapes like `look`: two clicks for each, until Esc. A shape is a
+    /// free text with an outline, so the words can follow.
+    pub fn begin_shape(&mut self, look: novo_symbols::page_shape::PageShape) {
+        self.set_tool(Tool::Text);
+        self.shape = Some(ShapeInHand { look, from: None });
+    }
+
+    /// The shape being drawn, if that is what the text tool does.
+    pub fn drawing_shape(&self) -> Option<&ShapeInHand> {
+        self.shape
+            .as_ref()
+            .filter(|_| matches!(self.tool, Tool::Text))
+    }
+
+    /// Changes how the next shapes look without ending the one in progress.
+    pub fn set_shape_look(&mut self, look: novo_symbols::page_shape::PageShape) {
+        if let Some(shape) = &mut self.shape {
+            shape.look = look;
+        }
+    }
+
+    /// A click of the shape tool: the first says where it starts, the second draws it.
+    pub(super) fn shape_click(
+        &mut self,
+        doc: &mut Document,
+        page: PageId,
+        mut hand: ShapeInHand,
+        at: Point,
+    ) -> Clicked {
+        let Some(from) = hand.from.take() else {
+            hand.from = Some(at);
+            self.shape = Some(hand);
+            self.notice = None;
+            return Clicked::Step;
+        };
+        let to = at - from;
+        let drawn = novo_symbols::page_shape::PageShape {
+            to: [to.x, to.y],
+            ..hand.look.clone()
+        };
+        if drawn.is_tiny() {
+            hand.from = Some(from);
+            self.shape = Some(hand);
+            self.notice = Some("Too small: click further away".into());
+            return Clicked::Refused;
+        }
+        self.shape = Some(hand);
+        self.notice = None;
+        let label = format!("Draw {}", drawn.kind.label().to_lowercase());
+        self.run(doc, &label, |tx| {
+            let text = tx.add_text(
+                page,
+                TextContent::Literal {
+                    text: String::new(),
+                },
+                TextPlacement {
+                    offset: from,
+                    ..Default::default()
+                },
+                None,
+            )?;
+            tx.update::<novo_core::Text>(text, |t| {
+                t.properties.insert(
+                    novo_symbols::page_shape::SHAPE_KEY.into(),
+                    novo_core::Value::Text(drawn.to_text()),
+                );
+            })
+        });
+        Clicked::Edited
     }
 
     /// Whether the text tool is armed.

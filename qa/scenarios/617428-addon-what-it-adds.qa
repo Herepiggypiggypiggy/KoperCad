@@ -1,0 +1,19 @@
+@title Add-ons window: what an add-on adds reads as names and counts, not file paths
+@area Add-ons
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Product walk PW-B-004.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-0.4.0.kcaddon
+key ctrl+k
+wait 6
+text add-ons
+wait 8
+key Enter
+wait 10
+expect "parts for the parts catalogue"
+expect "24 V budget"
+expect_not "data/templates/plc-power-check.template.toml (template)"
+shot what-it-adds
+check_layout

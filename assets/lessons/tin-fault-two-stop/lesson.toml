@@ -1,0 +1,171 @@
+# TIN-211 fault scenario: two faults at once. -S1:14 touches the control supply L (stop does nothing) and the holding
+# contact 13-14 of -K1 is welded (the pump restarts after stop). The first hides the second. Base: the motor starter.
+format = 1
+id = "tin-fault-two-stop"
+version = 1
+status = "early"
+kind = "challenge"
+title = "Two faults: stop does nothing, then it starts again"
+title_nl = "Twee fouten: stop doet niets, daarna start hij weer"
+explain = "First the conductor at -S1:14 touched L, so the coil was fed past stop. Behind it the holding contact 13-14 of -K1 was welded. That could not show while the coil was fed anyway: after the first repair stop worked only while held, and the pump started again on release. After every repair, test stop as well as start."
+explain_nl = "Eerst raakte de geleider bij -S1:14 L, dus de spoel werd voorbij stop gevoed. Daarachter was het houdcontact 13-14 van -K1 vastgelast. Dat kon niet blijken zolang de spoel toch gevoed werd: na de eerste reparatie werkte stop alleen zolang je hem vasthield en de pomp startte weer bij loslaten. Test na elke reparatie ook stop, niet alleen start."
+summary = "Stop does nothing. You repair what you find, and the pump still starts by itself after stop. Use the meter to find both faults and prove start and stop."
+summary_nl = "Stop doet niets. Je herstelt wat je vindt en de pomp start na stop nog steeds vanzelf. Vind met de meter beide fouten en bewijs start en stop."
+track = "fault-finding"
+paths = [{ id = "tin-earth-faults", order = 50 }]
+order = 134
+level = "intermediate"
+minutes = 20
+topics = ["simulation", "live", "troubleshooting", "fault-finding", "masked fault", "meter"]
+needs = ["live-view"]
+
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = "Two things can be wrong at once, and you only see the first until you have repaired it. Switch the live view on and work one symptom at a time."
+text_nl = "Er kunnen twee dingen tegelijk mis zijn en je ziet alleen het eerste tot je het hebt hersteld. Zet de live-weergave aan en werk een verschijnsel per keer af."
+how = [ "Press {key:sim.live}." ]
+how_nl = [ "Druk op {key:sim.live}." ]
+hints = [ "The live view is switched on from the Simulate menu or with its key." ]
+hints_nl = [ "De live-weergave zet je aan via het menu Simulate of met de sneltoets." ]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "try"
+title = "The report, and try stop"
+title_nl = "De melding en stop proberen"
+text = "The operator says: the pump runs and stop does nothing. Someone rewired the start button **-S1**. Hold stop (**-S0**) and watch **-K1**."
+text_nl = "De bediener zegt: de pomp draait en stop doet niets. Iemand heeft de startknop **-S1** opnieuw bedraad. Houd stop (**-S0**) ingedrukt en kijk naar **-K1**."
+how = [ "Hold the round badge of **-S0** in the drawing, or press Hold to press next to -S0 on the Live potentials card." ]
+how_nl = [ "Houd de ronde badge van **-S0** in de tekening ingedrukt, of druk op Hold to press naast -S0 op de kaart Live potentials." ]
+hints = [ "Stop only opens while you hold it." ]
+hints_nl = [ "Stop opent alleen zolang je hem ingedrukt houdt." ]
+plant = [ { defect = "short_to", at = "-S1:14", potential = "L" }, { defect = "contact_welded", device = "-K1", pin = "13" } ]
+expect = { all = [ { not = { pole_closed = "-S0" } }, { coil_on = "-K1" } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S0" } } ]
+
+[[step]]
+id = "kind"
+title = "What kind of fault is it?"
+title_nl = "Wat voor soort fout is het?"
+text = "Stop is open and the coil stays in. Which fault can do that? Keep it as a first guess and let the meter test it."
+text_nl = "Stop is open en de spoel blijft aangetrokken. Welke fout kan dat? Houd het als eerste gok en laat de meter het toetsen."
+how = [ "Pick the option that fits what you saw." ]
+how_nl = [ "Kies de optie die past bij wat je zag." ]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = [ "The stop contact is stuck open", "The start contact is stuck open", "The coil gets voltage past stop", "The overload relay has tripped" ]
+options_nl = [ "Het stopcontact zit vast open", "Het startcontact zit vast open", "De spoel krijgt spanning voorbij stop", "Het overstroomrelais is uitgeschakeld" ]
+answer = 2
+why = "Each of the others would take voltage away from the coil. The coil stays in with stop open, so it gets voltage from somewhere else."
+why_nl = "Elk van de andere zou de spoel zijn spanning afnemen. De spoel blijft aangetrokken met stop open, dus hij krijgt ergens anders spanning vandaan."
+
+[[step]]
+id = "supply-path"
+title = "Look for a path past stop"
+title_nl = "Zoek een pad voorbij stop"
+text = "With the supply isolated, read from **-S1:14** to **-F3:1**, the incoming side of the control breaker. With start open and the coil released, a healthy circuit reads OL."
+text_nl = "Meet met de voeding afgeschakeld van **-S1:14** naar **-F3:1**, de ingangskant van de stuurautomaat. Met start open en de spoel afgevallen leest een gezond schema OL."
+how = [ "Press {ui:live.measure} on the Live potentials card, choose {ui:live.measure.resistance}, click pin **14** of **-S1** and pin **1** of **-F3**." ]
+how_nl = [ "Druk op {ui:live.measure} op de kaart Live potentials, kies {ui:live.measure.resistance}, klik op pen **14** van **-S1** en op pen **1** van **-F3**." ]
+hints = ["A meter reading takes two pin clicks: red lead first, then black."]
+hints_nl = ["Een meting is twee keer op een pen klikken: eerst rood, dan zwart."]
+expect = { measured = { kind = "resistance", between = ["-S1:14", "-F3:1"], at_most = 5 } }
+solve = [ { measure = { kind = "resistance", between = ["-S1:14", "-F3:1"] } } ]
+
+[[step]]
+id = "repair-first"
+title = "Repair the first fault"
+title_nl = "Herstel de eerste fout"
+text = "**Goal:** a closed path from **-S1:14** to L, so the meter reads close to 0 Ω. Repair it on the Defects card by naming **-S1**. The card will say how many hidden faults remain."
+text_nl = "**Doel:** een gesloten pad van **-S1:14** naar L, dus de meter geeft bijna 0 Ω. Herstel het op de Defects-kaart door **-S1** te noemen. De kaart zegt hoeveel verborgen fouten er nog zijn."
+how = [ "Press {key:view.command_palette}, type **defects** and press Enter.", "Click the field Faulty device, type **-S1** and press Repair this device under it. Float the card first if it is cut off." ]
+how_nl = [ "Druk op {key:view.command_palette}, typ **defects** en druk op Enter.", "Klik op het veld Faulty device, typ **-S1** en druk eronder op Repair this device. Laat de kaart eerst zweven als hij afgesneden is." ]
+hints = [ "The device is the one your readings pointed at." ]
+hints_nl = [ "Het apparaat is het apparaat waar je metingen naar wezen." ]
+expect = { faults_left = 1 }
+solve = [ { command = "sim.defects" }, { repair = "-S1" } ]
+
+[[step]]
+id = "retest"
+title = "Test stop again"
+title_nl = "Test stop opnieuw"
+text = "With one fault gone, the pump is running again without start. Hold stop (**-S0**), watch **-K1**, then let go. What happens?"
+text_nl = "Met een fout weg draait de pomp weer zonder start. Houd stop (**-S0**) ingedrukt, kijk naar **-K1** en laat los. Wat gebeurt er?"
+how = [ "Hold the badge of **-S0**, let go, and pick what you saw." ]
+how_nl = [ "Houd de badge van **-S0** ingedrukt, laat los en kies wat je zag." ]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = [ "It drops out and stays out after you let go of it", "It never drops out, even while stop is held", "It drops out while held, then pulls in again" ]
+options_nl = [ "Hij valt af en blijft uit als je stop loslaat", "Hij valt nooit af, ook niet met stop ingedrukt", "Hij valt af zolang ingedrukt en trekt dan weer aan" ]
+answer = 2
+why = "Stop now breaks the feed, so the coil drops. When you let go the feed returns and something keeps the coil fed without start."
+why_nl = "Stop onderbreekt nu de voeding, dus de spoel valt af. Als je loslaat keert de voeding terug en iets houdt de spoel gevoed zonder start."
+
+[[step]]
+id = "hold-contact"
+title = "Meter the holding contact"
+title_nl = "Meet het houdcontact"
+text = "The holding contact **13-14** of **-K1** sits across start. With the coil released it must be open. Read **-K1:13** to **-K1:14**."
+text_nl = "Het houdcontact **13-14** van **-K1** zit parallel aan start. Met de spoel afgevallen moet het open zijn. Meet **-K1:13** naar **-K1:14**."
+how = [ "Press Clear leads, then click pin **13** and pin **14** of **-K1**. Click the Measure card title first if it is folded." ]
+how_nl = [ "Druk op Clear leads en klik op pen **13** en pen **14** van **-K1**. Klik eerst op de titel van de kaart Measure als die dichtgevouwen is." ]
+hints = ["A meter reading takes two pin clicks: red lead first, then black."]
+hints_nl = ["Een meting is twee keer op een pen klikken: eerst rood, dan zwart."]
+expect = { measured = { kind = "resistance", between = ["-K1:13", "-K1:14"], at_most = 5 } }
+solve = [ { measure = { kind = "resistance", between = ["-K1:13", "-K1:14"] } } ]
+
+[[step]]
+id = "repair-second"
+title = "Repair the second fault"
+title_nl = "Herstel de tweede fout"
+text = "**Goal:** the holding contact reads closed with the coil released: it is welded. Repair it by naming **-K1**."
+text_nl = "**Doel:** het houdcontact leest gesloten met de spoel afgevallen: het is vastgelast. Herstel het door **-K1** te noemen."
+how = [ "Press {key:view.command_palette}, type **defects** and press Enter.", "Click the field Faulty device, type **-K1** and press Repair this device under it. Float the card first if it is cut off." ]
+how_nl = [ "Druk op {key:view.command_palette}, typ **defects** en druk op Enter.", "Klik op het veld Faulty device, typ **-K1** en druk eronder op Repair this device. Laat de kaart eerst zweven als hij afgesneden is." ]
+hints = [ "The device is the one your readings pointed at." ]
+hints_nl = [ "Het apparaat is het apparaat waar je metingen naar wezen." ]
+expect = { faults_left = 0 }
+solve = [ { command = "sim.defects" }, { repair = "-K1" } ]
+
+[[step]]
+id = "start"
+title = "Prove start"
+title_nl = "Bewijs start"
+text = "The plant is at rest and the pump stays off by itself. Hold start (**-S1**) and let go: **-K1** must stay in."
+text_nl = "De installatie staat in rust en de pomp blijft vanzelf uit. Houd start (**-S1**) ingedrukt en laat los: **-K1** moet aangetrokken blijven."
+how = [ "Hold the round badge of **-S1** in the drawing, then let go." ]
+how_nl = [ "Houd de ronde badge van **-S1** in de tekening ingedrukt en laat los." ]
+hints = ["Hold start a moment, let go, and watch the coil."]
+hints_nl = ["Houd start even ingedrukt, laat los en kijk naar de spoel."]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "stop"
+title = "Prove stop"
+title_nl = "Bewijs stop"
+text = "Last proof: hold stop (**-S0**) and let go. **-K1** drops out and stays out."
+text_nl = "Laatste bewijs: houd stop (**-S0**) ingedrukt en laat los. **-K1** valt af en blijft uit."
+how = [ "Hold the badge of **-S0** and let go." ]
+how_nl = [ "Houd de badge van **-S0** ingedrukt en laat los." ]
+hints = ["Stop only opens while you hold it."]
+hints_nl = ["Stop opent alleen zolang je hem ingedrukt houdt."]
+expect = { not = { coil_on = "-K1" } }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } }, { live_pole = { device = "-S0" } } ]
+
+[[step]]
+id = "report-back"
+title = "Write the report"
+title_nl = "Schrijf het rapport"
+text = "Note two faults: -S1:14 touched L, then the holding contact of -K1 was welded; both repaired, start and stop both work. You now know that stop is part of every retest."
+text_nl = "Noteer twee fouten: -S1:14 raakte L, daarna was het houdcontact van -K1 vastgelast; beide hersteld, start en stop werken. Je weet nu dat stop bij elke hertest hoort."

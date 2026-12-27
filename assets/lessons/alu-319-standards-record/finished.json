@@ -1152,7 +1152,7 @@
       "placement": {
         "origin": {
           "x": 40.0,
-          "y": 40.0
+          "y": 52.0
         },
         "rotation": "0",
         "mirrored": false
@@ -1196,7 +1196,7 @@
       "placement": {
         "origin": {
           "x": 56.0,
-          "y": 40.0
+          "y": 52.0
         },
         "rotation": "0",
         "mirrored": false
@@ -1240,7 +1240,7 @@
       "placement": {
         "origin": {
           "x": 72.0,
-          "y": 40.0
+          "y": 52.0
         },
         "rotation": "0",
         "mirrored": false
@@ -1284,7 +1284,7 @@
       "placement": {
         "origin": {
           "x": 88.0,
-          "y": 40.0
+          "y": 52.0
         },
         "rotation": "0",
         "mirrored": false
@@ -1328,7 +1328,7 @@
       "placement": {
         "origin": {
           "x": 104.0,
-          "y": 40.0
+          "y": 52.0
         },
         "rotation": "0",
         "mirrored": false
@@ -1372,7 +1372,7 @@
       "placement": {
         "origin": {
           "x": 40.0,
-          "y": 12.0
+          "y": 24.0
         },
         "rotation": "0",
         "mirrored": false
@@ -1401,7 +1401,7 @@
       "placement": {
         "origin": {
           "x": 56.0,
-          "y": 12.0
+          "y": 24.0
         },
         "rotation": "0",
         "mirrored": false
@@ -1430,7 +1430,7 @@
       "placement": {
         "origin": {
           "x": 72.0,
-          "y": 12.0
+          "y": 24.0
         },
         "rotation": "0",
         "mirrored": false
@@ -1459,7 +1459,7 @@
       "placement": {
         "origin": {
           "x": 88.0,
-          "y": 12.0
+          "y": 24.0
         },
         "rotation": "0",
         "mirrored": false
@@ -1488,7 +1488,7 @@
       "placement": {
         "origin": {
           "x": 104.0,
-          "y": 12.0
+          "y": 24.0
         },
         "rotation": "0",
         "mirrored": false
@@ -1517,7 +1517,7 @@
       "placement": {
         "origin": {
           "x": 88.0,
-          "y": 64.0
+          "y": 76.0
         },
         "rotation": "180",
         "mirrored": false
@@ -1546,7 +1546,7 @@
       "placement": {
         "origin": {
           "x": 104.0,
-          "y": 64.0
+          "y": 76.0
         },
         "rotation": "180",
         "mirrored": false
@@ -1575,7 +1575,7 @@
       "placement": {
         "origin": {
           "x": 40.0,
-          "y": 66.0
+          "y": 78.0
         },
         "rotation": "0",
         "mirrored": false
@@ -1659,7 +1659,7 @@
       "placement": {
         "origin": {
           "x": 40.0,
-          "y": 102.0
+          "y": 114.0
         },
         "rotation": "180",
         "mirrored": false
@@ -1688,7 +1688,7 @@
       "placement": {
         "origin": {
           "x": 48.0,
-          "y": 102.0
+          "y": 114.0
         },
         "rotation": "180",
         "mirrored": false
@@ -1717,7 +1717,7 @@
       "placement": {
         "origin": {
           "x": 56.0,
-          "y": 102.0
+          "y": 114.0
         },
         "rotation": "180",
         "mirrored": false
@@ -1746,7 +1746,7 @@
       "placement": {
         "origin": {
           "x": 120.0,
-          "y": 56.0
+          "y": 68.0
         },
         "rotation": "0",
         "mirrored": false
@@ -1775,7 +1775,7 @@
       "placement": {
         "origin": {
           "x": 128.0,
-          "y": 56.0
+          "y": 68.0
         },
         "rotation": "0",
         "mirrored": false
@@ -1804,7 +1804,7 @@
       "placement": {
         "origin": {
           "x": 120.0,
-          "y": 76.0
+          "y": 88.0
         },
         "rotation": "0",
         "mirrored": false
@@ -1868,7 +1868,7 @@
       "placement": {
         "origin": {
           "x": 120.0,
-          "y": 116.0
+          "y": 128.0
         },
         "rotation": "0",
         "mirrored": false
@@ -1930,7 +1930,7 @@
       "placement": {
         "origin": {
           "x": 136.0,
-          "y": 92.0
+          "y": 104.0
         },
         "rotation": "0",
         "mirrored": false
@@ -1959,7 +1959,7 @@
       "placement": {
         "origin": {
           "x": 120.0,
-          "y": 156.0
+          "y": 168.0
         },
         "rotation": "180",
         "mirrored": false
@@ -1988,7 +1988,7 @@
       "placement": {
         "origin": {
           "x": 128.0,
-          "y": 156.0
+          "y": 168.0
         },
         "rotation": "180",
         "mirrored": false
@@ -3961,9 +3961,9 @@
       "placement": {
         "origin": {
           "x": 30.0,
-          "y": 112.0
+          "y": 128.0
         },
-        "rotation": "0",
+        "rotation": "180",
         "mirrored": false
       },
       "role": {
@@ -4145,9 +4145,9 @@
       "placement": {
         "origin": {
           "x": 75.0,
-          "y": 112.0
+          "y": 128.0
         },
-        "rotation": "0",
+        "rotation": "180",
         "mirrored": false
       },
       "role": {
@@ -4247,9 +4247,9 @@
       "placement": {
         "origin": {
           "x": 120.0,
-          "y": 64.0
+          "y": 80.0
         },
-        "rotation": "0",
+        "rotation": "180",
         "mirrored": false
       },
       "role": {
@@ -4387,9 +4387,9 @@
       "placement": {
         "origin": {
           "x": 160.0,
-          "y": 88.0
+          "y": 104.0
         },
-        "rotation": "0",
+        "rotation": "180",
         "mirrored": false
       },
       "role": {
@@ -4571,9 +4571,9 @@
       "placement": {
         "origin": {
           "x": 220.0,
-          "y": 112.0
+          "y": 128.0
         },
-        "rotation": "0",
+        "rotation": "180",
         "mirrored": false
       },
       "role": {
@@ -4755,9 +4755,9 @@
       "placement": {
         "origin": {
           "x": 265.0,
-          "y": 112.0
+          "y": 128.0
         },
-        "rotation": "0",
+        "rotation": "180",
         "mirrored": false
       },
       "role": {
@@ -4857,9 +4857,9 @@
       "placement": {
         "origin": {
           "x": 310.0,
-          "y": 64.0
+          "y": 80.0
         },
-        "rotation": "0",
+        "rotation": "180",
         "mirrored": false
       },
       "role": {
@@ -4997,9 +4997,9 @@
       "placement": {
         "origin": {
           "x": 350.0,
-          "y": 88.0
+          "y": 104.0
         },
-        "rotation": "0",
+        "rotation": "180",
         "mirrored": false
       },
       "role": {
@@ -5093,9 +5093,9 @@
       "placement": {
         "origin": {
           "x": 40.0,
-          "y": 64.0
+          "y": 80.0
         },
-        "rotation": "0",
+        "rotation": "180",
         "mirrored": false
       },
       "role": {
@@ -5233,9 +5233,9 @@
       "placement": {
         "origin": {
           "x": 90.0,
-          "y": 88.0
+          "y": 104.0
         },
-        "rotation": "0",
+        "rotation": "180",
         "mirrored": false
       },
       "role": {
@@ -5329,9 +5329,9 @@
       "placement": {
         "origin": {
           "x": 160.0,
-          "y": 64.0
+          "y": 80.0
         },
-        "rotation": "0",
+        "rotation": "180",
         "mirrored": false
       },
       "role": {
@@ -5469,9 +5469,9 @@
       "placement": {
         "origin": {
           "x": 210.0,
-          "y": 88.0
+          "y": 104.0
         },
-        "rotation": "0",
+        "rotation": "180",
         "mirrored": false
       },
       "role": {
@@ -5671,11 +5671,11 @@
       "route": [
         {
           "x": 56.0,
-          "y": 50.0
+          "y": 62.0
         },
         {
           "x": 48.0,
-          "y": 50.0
+          "y": 62.0
         }
       ],
       "number": "4",
@@ -5699,11 +5699,11 @@
       "route": [
         {
           "x": 72.0,
-          "y": 54.0
+          "y": 66.0
         },
         {
           "x": 56.0,
-          "y": 54.0
+          "y": 66.0
         }
       ],
       "number": "6",
@@ -7042,24 +7042,7 @@
         "symbol": 200,
         "pin": 0
       },
-      "route": [
-        {
-          "x": 30.0,
-          "y": 108.0
-        },
-        {
-          "x": 38.0,
-          "y": 108.0
-        },
-        {
-          "x": 38.0,
-          "y": 124.0
-        },
-        {
-          "x": 30.0,
-          "y": 124.0
-        }
-      ],
+      "route": [],
       "number": "51",
       "color": null,
       "cross_section_mm2": 0.75,
@@ -7135,24 +7118,7 @@
         "symbol": 211,
         "pin": 0
       },
-      "route": [
-        {
-          "x": 75.0,
-          "y": 108.0
-        },
-        {
-          "x": 83.0,
-          "y": 108.0
-        },
-        {
-          "x": 83.0,
-          "y": 124.0
-        },
-        {
-          "x": 75.0,
-          "y": 124.0
-        }
-      ],
+      "route": [],
       "number": "54",
       "color": null,
       "cross_section_mm2": 0.75,
@@ -7190,24 +7156,7 @@
         "symbol": 216,
         "pin": 0
       },
-      "route": [
-        {
-          "x": 120.0,
-          "y": 60.0
-        },
-        {
-          "x": 128.0,
-          "y": 60.0
-        },
-        {
-          "x": 128.0,
-          "y": 76.0
-        },
-        {
-          "x": 120.0,
-          "y": 76.0
-        }
-      ],
+      "route": [],
       "number": "56",
       "color": null,
       "cross_section_mm2": 0.75,
@@ -7264,24 +7213,7 @@
         "symbol": 224,
         "pin": 0
       },
-      "route": [
-        {
-          "x": 160.0,
-          "y": 84.0
-        },
-        {
-          "x": 168.0,
-          "y": 84.0
-        },
-        {
-          "x": 168.0,
-          "y": 100.0
-        },
-        {
-          "x": 160.0,
-          "y": 100.0
-        }
-      ],
+      "route": [],
       "number": "59",
       "color": null,
       "cross_section_mm2": 0.75,
@@ -7357,24 +7289,7 @@
         "symbol": 233,
         "pin": 0
       },
-      "route": [
-        {
-          "x": 220.0,
-          "y": 108.0
-        },
-        {
-          "x": 228.0,
-          "y": 108.0
-        },
-        {
-          "x": 228.0,
-          "y": 124.0
-        },
-        {
-          "x": 220.0,
-          "y": 124.0
-        }
-      ],
+      "route": [],
       "number": "63",
       "color": null,
       "cross_section_mm2": 0.75,
@@ -7450,24 +7365,7 @@
         "symbol": 244,
         "pin": 0
       },
-      "route": [
-        {
-          "x": 265.0,
-          "y": 108.0
-        },
-        {
-          "x": 273.0,
-          "y": 108.0
-        },
-        {
-          "x": 273.0,
-          "y": 124.0
-        },
-        {
-          "x": 265.0,
-          "y": 124.0
-        }
-      ],
+      "route": [],
       "number": "66",
       "color": null,
       "cross_section_mm2": 0.75,
@@ -7505,24 +7403,7 @@
         "symbol": 249,
         "pin": 0
       },
-      "route": [
-        {
-          "x": 310.0,
-          "y": 60.0
-        },
-        {
-          "x": 318.0,
-          "y": 60.0
-        },
-        {
-          "x": 318.0,
-          "y": 76.0
-        },
-        {
-          "x": 310.0,
-          "y": 76.0
-        }
-      ],
+      "route": [],
       "number": "68",
       "color": null,
       "cross_section_mm2": 0.75,
@@ -7579,24 +7460,7 @@
         "symbol": 257,
         "pin": 0
       },
-      "route": [
-        {
-          "x": 350.0,
-          "y": 84.0
-        },
-        {
-          "x": 358.0,
-          "y": 84.0
-        },
-        {
-          "x": 358.0,
-          "y": 100.0
-        },
-        {
-          "x": 350.0,
-          "y": 100.0
-        }
-      ],
+      "route": [],
       "number": "71",
       "color": null,
       "cross_section_mm2": 0.75,
@@ -7634,24 +7498,7 @@
         "symbol": 263,
         "pin": 0
       },
-      "route": [
-        {
-          "x": 40.0,
-          "y": 60.0
-        },
-        {
-          "x": 48.0,
-          "y": 60.0
-        },
-        {
-          "x": 48.0,
-          "y": 76.0
-        },
-        {
-          "x": 40.0,
-          "y": 76.0
-        }
-      ],
+      "route": [],
       "number": "73",
       "color": null,
       "cross_section_mm2": 0.75,
@@ -7708,24 +7555,7 @@
         "symbol": 271,
         "pin": 0
       },
-      "route": [
-        {
-          "x": 90.0,
-          "y": 84.0
-        },
-        {
-          "x": 98.0,
-          "y": 84.0
-        },
-        {
-          "x": 98.0,
-          "y": 100.0
-        },
-        {
-          "x": 90.0,
-          "y": 100.0
-        }
-      ],
+      "route": [],
       "number": "76",
       "color": null,
       "cross_section_mm2": 0.75,
@@ -7763,24 +7593,7 @@
         "symbol": 277,
         "pin": 0
       },
-      "route": [
-        {
-          "x": 160.0,
-          "y": 60.0
-        },
-        {
-          "x": 168.0,
-          "y": 60.0
-        },
-        {
-          "x": 168.0,
-          "y": 76.0
-        },
-        {
-          "x": 160.0,
-          "y": 76.0
-        }
-      ],
+      "route": [],
       "number": "78",
       "color": null,
       "cross_section_mm2": 0.75,
@@ -7837,24 +7650,7 @@
         "symbol": 285,
         "pin": 0
       },
-      "route": [
-        {
-          "x": 210.0,
-          "y": 84.0
-        },
-        {
-          "x": 218.0,
-          "y": 84.0
-        },
-        {
-          "x": 218.0,
-          "y": 100.0
-        },
-        {
-          "x": 210.0,
-          "y": 100.0
-        }
-      ],
+      "route": [],
       "number": "81",
       "color": null,
       "cross_section_mm2": 0.75,
@@ -8073,11 +7869,11 @@
         "door_angle_deg": 110.0,
         "door_hinge": "right",
         "door_inner_mm": 0.0,
-        "entry.e1": "bottom 40 900 M25 cables =PMP-W0",
+        "entry.e1": "bottom 40 900 M32 cables =PMP-W0",
         "entry.e2": "bottom 158 900 M20 shield cables =PMP-W1",
         "entry.e3": "bottom 275 900 M20 shield cables =PMP-W2",
-        "entry.e4": "bottom 393 900 M12 cables =PMP-W3",
-        "entry.e5": "bottom 510 900 M12 cables =PMP-W4",
+        "entry.e4": "bottom 393 900 M16 cables =PMP-W3",
+        "entry.e5": "bottom 510 900 M16 cables =PMP-W4",
         "front_clearance_mm": 1000.0,
         "interior_depth_mm": 297.0,
         "interior_height_mm": 997.0,
@@ -8091,7 +7887,7 @@
     {
       "id": 312,
       "structure": 311,
-      "x": 55.0,
+      "x": 50.0,
       "y": 75.0,
       "length": 395.0,
       "kind": "din_rail",
@@ -8100,7 +7896,7 @@
     {
       "id": 313,
       "structure": 311,
-      "x": 55.0,
+      "x": 50.0,
       "y": 278.75,
       "length": 340.0,
       "kind": "din_rail",
@@ -8109,16 +7905,16 @@
     {
       "id": 314,
       "structure": 311,
-      "x": 55.0,
+      "x": 50.0,
       "y": 479.0,
-      "length": 485.0,
+      "length": 490.0,
       "kind": "din_rail",
       "properties": {}
     },
     {
       "id": 315,
       "structure": 311,
-      "x": 55.0,
+      "x": 50.0,
       "y": 680.5,
       "length": 160.0,
       "kind": "din_rail",
@@ -8127,7 +7923,7 @@
     {
       "id": 316,
       "structure": 311,
-      "x": 55.0,
+      "x": 50.0,
       "y": 866.25,
       "length": 155.0,
       "kind": "din_rail",
@@ -8138,7 +7934,7 @@
       "structure": 311,
       "x": 45.0,
       "y": 162.5,
-      "length": 405.0,
+      "length": 410.0,
       "kind": "duct",
       "width": 25.0,
       "height": 60.0,
@@ -8151,7 +7947,7 @@
       "structure": 311,
       "x": 45.0,
       "y": 227.5,
-      "length": 405.0,
+      "length": 410.0,
       "kind": "duct",
       "width": 25.0,
       "height": 60.0,
@@ -8190,7 +7986,7 @@
       "structure": 311,
       "x": 45.0,
       "y": 776.5,
-      "length": 170.0,
+      "length": 175.0,
       "kind": "duct",
       "width": 25.0,
       "height": 60.0,
@@ -8218,190 +8014,190 @@
       "id": 323,
       "device": 39,
       "structure": 311,
-      "x": 55.0,
+      "x": 60.0,
       "y": 37.5,
       "rail": 312,
-      "rail_offset": 0.0,
+      "rail_offset": 10.0,
       "properties": {}
     },
     {
       "id": 324,
       "device": 78,
       "structure": 311,
-      "x": 119.0,
+      "x": 124.0,
       "y": 26.5,
       "rail": 312,
-      "rail_offset": 64.0,
+      "rail_offset": 74.0,
       "properties": {}
     },
     {
       "id": 325,
       "device": 104,
       "structure": 311,
-      "x": 294.0,
+      "x": 299.0,
       "y": 26.5,
       "rail": 312,
-      "rail_offset": 239.0,
+      "rail_offset": 249.0,
       "properties": {}
     },
     {
       "id": 326,
       "device": 46,
       "structure": 311,
-      "x": 349.0,
+      "x": 354.0,
       "y": 30.0,
       "rail": 312,
-      "rail_offset": 294.0,
+      "rail_offset": 304.0,
       "properties": {}
     },
     {
       "id": 327,
       "device": 48,
       "structure": 311,
-      "x": 395.0,
+      "x": 400.0,
       "y": 10.0,
       "rail": 312,
-      "rail_offset": 340.0,
+      "rail_offset": 350.0,
       "properties": {}
     },
     {
       "id": 328,
       "device": 80,
       "structure": 311,
-      "x": 55.0,
+      "x": 60.0,
       "y": 250.0,
       "rail": 313,
-      "rail_offset": 0.0,
+      "rail_offset": 10.0,
       "properties": {}
     },
     {
       "id": 329,
       "device": 106,
       "structure": 311,
-      "x": 110.0,
+      "x": 115.0,
       "y": 250.0,
       "rail": 313,
-      "rail_offset": 55.0,
+      "rail_offset": 65.0,
       "properties": {}
     },
     {
       "id": 330,
       "device": 208,
       "structure": 311,
-      "x": 165.0,
+      "x": 170.0,
       "y": 250.0,
       "rail": 313,
-      "rail_offset": 110.0,
+      "rail_offset": 120.0,
       "properties": {}
     },
     {
       "id": 331,
       "device": 260,
       "structure": 311,
-      "x": 220.0,
+      "x": 225.0,
       "y": 250.0,
       "rail": 313,
-      "rail_offset": 165.0,
+      "rail_offset": 175.0,
       "properties": {}
     },
     {
       "id": 332,
       "device": 241,
       "structure": 311,
-      "x": 275.0,
+      "x": 280.0,
       "y": 250.0,
       "rail": 313,
-      "rail_offset": 220.0,
+      "rail_offset": 230.0,
       "properties": {}
     },
     {
       "id": 333,
       "device": 274,
       "structure": 311,
-      "x": 330.0,
+      "x": 335.0,
       "y": 250.0,
       "rail": 313,
-      "rail_offset": 275.0,
+      "rail_offset": 285.0,
       "properties": {}
     },
     {
       "id": 334,
       "device": 82,
       "structure": 311,
-      "x": 55.0,
+      "x": 60.0,
       "y": 407.5,
       "rail": 314,
-      "rail_offset": 0.0,
+      "rail_offset": 10.0,
       "properties": {}
     },
     {
       "id": 335,
       "device": 108,
       "structure": 311,
-      "x": 420.0,
+      "x": 425.0,
       "y": 407.5,
       "rail": 314,
-      "rail_offset": 365.0,
+      "rail_offset": 375.0,
       "properties": {}
     },
     {
       "id": 336,
       "device": 193,
       "structure": 311,
-      "x": 55.0,
+      "x": 60.0,
       "y": 650.5,
       "rail": 315,
-      "rail_offset": 0.0,
+      "rail_offset": 10.0,
       "properties": {}
     },
     {
       "id": 337,
       "device": 203,
       "structure": 311,
-      "x": 105.0,
+      "x": 110.0,
       "y": 650.5,
       "rail": 315,
-      "rail_offset": 50.0,
+      "rail_offset": 60.0,
       "properties": {}
     },
     {
       "id": 338,
       "device": 236,
       "structure": 311,
-      "x": 155.0,
+      "x": 160.0,
       "y": 650.5,
       "rail": 315,
-      "rail_offset": 100.0,
+      "rail_offset": 110.0,
       "properties": {}
     },
     {
       "id": 339,
       "device": 19,
       "structure": 311,
-      "x": 55.0,
+      "x": 60.0,
       "y": 842.5,
       "rail": 316,
-      "rail_offset": 0.0,
+      "rail_offset": 10.0,
       "properties": {}
     },
     {
       "id": 340,
       "device": 20,
       "structure": 311,
-      "x": 95.4,
+      "x": 100.4,
       "y": 842.5,
       "rail": 316,
-      "rail_offset": 40.400000000000006,
+      "rail_offset": 50.400000000000006,
       "properties": {}
     },
     {
       "id": 341,
       "device": 21,
       "structure": 311,
-      "x": 161.8,
+      "x": 166.8,
       "y": 842.5,
       "rail": 316,
-      "rail_offset": 106.80000000000001,
+      "rail_offset": 116.80000000000001,
       "properties": {}
     },
     {

@@ -25,13 +25,13 @@ click_text "Next"
 wait 30
 shot 05-print-step
 check_layout
-answer_dialog "~/Documents/KoperCAD/lesson work card R1.pdf"
+answer_dialog "~/Documents/KoperCAD/lesson work card Rail 1.pdf"
 click_text "Print this step"
 wait 40
 shot 06-printed-one
 check_layout
-expect_file "~/Documents/KoperCAD/lesson work card R1.pdf" 1500
-keep_file "~/Documents/KoperCAD/lesson work card R1.pdf"
+expect_file "~/Documents/KoperCAD/lesson work card Rail 1.pdf" 1500
+keep_file "~/Documents/KoperCAD/lesson work card Rail 1.pdf"
 shot 07-whole-pack
 check_layout
 answer_dialog "~/Documents/KoperCAD/lesson work cards.pdf"

@@ -3,7 +3,7 @@
 @sizes 1366x768
 # The generated lesson walks (4470-4473) press "Do it for me" on the waive step because the walk generator cannot right-click a list row.
 # This walk does that step by real input: the same clicks the lessons ask for in kop407-justified-deviation, -compensating-measures and -record-the-rationale.
-# The row is at fixed window points in the Navigator (it keeps its width at both sizes); 137 409 is the centre of the first colour finding.
+# The finding is aimed by its own words: the list order changes when checks are added, so a fixed window point is not safe.
 open_starter_example
 wait 20
 key ctrl+k
@@ -23,7 +23,7 @@ wait 12
 shot 01-issues-with-the-colour-findings
 check_layout
 expect "power net L1 is brown"
-click 137 409 right
+click_text "power net L1 is brown" right
 wait 8
 shot 02-row-menu
 expect "Waive with a reason"

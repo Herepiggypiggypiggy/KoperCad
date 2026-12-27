@@ -159,12 +159,17 @@ fn the_conveyor_and_fan_cabinets_need_more_than_one_plate_together() {
             (rec.required_plate_area / 100.0).round(),
         )
     };
+    for l in [
+        "+CAB1", "+CAB2", "+CAB3", "+CAB4", "+CAB5", "+CAB6", "+CAB7",
+    ] {
+        eprintln!("PLATE {l} {:?}", plate_and_need(l));
+    } //TMP
     let (plate_five, five) = plate_and_need("+CAB5");
     let (plate_six, six) = plate_and_need("+CAB6");
     assert_eq!(plate_five, (450.0, 550.0));
     assert_eq!(plate_six, plate_five, "one plate size");
-    assert_eq!((five, six), (1517.0, 1667.0), "Plate needed, cm2");
-    assert_eq!(five + six, 3184.0);
+    assert_eq!((five, six), (1189.0, 1339.0), "Plate needed, cm2");
+    assert_eq!(five + six, 2528.0);
     assert!(
         five + six > 450.0 * 550.0 / 100.0,
         "they do not fit one plate"

@@ -338,6 +338,7 @@ impl NovoApp {
             "generate.plc_analog_loops" => self.run_plc_analog_loops(&get),
             "generate.plc_instruments" => self.run_plc_instruments(&get),
             "generate.plc_power_check" => self.run_plc_power_check(&get),
+            "generate.mcc_lineup_rebalance" => self.run_mcc_lineup_rebalance(),
             "generate.plc_bus_check" => self.run_plc_bus_check(&get),
             "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
             "generate.pump_station_documents" => self.run_pump_station_documents(),
@@ -788,7 +789,10 @@ Create the board with the board wizard of the Building kit.",
         let report = match line.plan() {
             Ok(plan) => plan.report(&line),
             Err(e) => {
-                self.message(Level::Error, format!("The bus line does not work: {e}"));
+                // The wizard stays open with the typed rows and says why (PW-B-034).
+                let why = format!("The bus line does not work: {e}");
+                self.wb.addons.refusal = Some(why.clone());
+                self.message(Level::Error, why);
                 return;
             }
         };
@@ -845,11 +849,26 @@ Create the board with the board wizard of the Building kit.",
         };
         let (open, params) = super::wizard_window::draw(ctx, &mut window);
         if let Some(params) = params {
-            let generator = window.wizard.generator.clone();
-            self.run_generator(&generator, &params, &window.template_name);
+            self.submit_wizard(window, &params);
             return;
         }
         if open {
+            self.wb.addons.wizard = Some(window);
+        }
+    }
+
+    /// Runs the wizard's generator. A wizard whose answers are refused stays open with every
+    /// answer as typed, says why and marks the rows the reason names.
+    pub(super) fn submit_wizard(
+        &mut self,
+        mut window: super::wizard_window::WizardWindow,
+        params: &BTreeMap<String, Value>,
+    ) {
+        let generator = window.wizard.generator.clone();
+        self.wb.addons.refusal = None;
+        self.run_generator(&generator, params, &window.template_name);
+        if let Some(why) = self.wb.addons.refusal.take() {
+            window.refused = Some(why);
             self.wb.addons.wizard = Some(window);
         }
     }
@@ -1234,6 +1253,56 @@ fn table_cell(
     }
 }
 
+/// Where the reason a wizard was refused is kept while the window is drawn.
+pub(super) fn refusal_id() -> egui::Id {
+    egui::Id::new("wizard_refusal")
+}
+
+/// Whether `why` names `row`: by its first text cell, or by its number when it has none.
+pub(super) fn row_is_named(
+    why: &str,
+    columns: &[novo_addons::kit_content::wizard::ColumnDecl],
+    n: usize,
+    row: &Value,
+) -> bool {
+    use novo_addons::kit_content::wizard::ColumnType;
+    let name = columns
+        .iter()
+        .find(|c| c.kind == ColumnType::Text)
+        .and_then(|c| row.get(&c.id))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
+    // a row left without a name is called by its number, such as "Loop 3" or "B3"
+    let fallbacks = [
+        format!("Loop {}", n + 1),
+        format!("B{}", n + 1),
+        format!("row {}", n + 1),
+    ];
+    let names: Vec<&str> = match name {
+        Some(name) => vec![name],
+        None => fallbacks.iter().map(String::as_str).collect(),
+    };
+    let free = |c: Option<char>| !c.is_some_and(char::is_alphanumeric);
+    names.iter().any(|name| {
+        why.match_indices(name).any(|(at, found)| {
+            free(why[..at].chars().next_back()) && free(why[at + found.len()..].chars().next())
+        })
+    })
+}
+
+fn bad_row_mark(
+    ui: &mut egui::Ui,
+    columns: &[novo_addons::kit_content::wizard::ColumnDecl],
+    n: usize,
+    row: &Value,
+) {
+    let why: Option<String> = ui.data(|d| d.get_temp(refusal_id()));
+    if why.is_some_and(|why| row_is_named(&why, columns, n, row)) {
+        ui.colored_label(crate::theme::ui_palette().error, "Check this row");
+    }
+}
+
 fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
     let mut rows = value.as_array().cloned().unwrap_or_default();
     let max = f.max_rows.unwrap_or(32);
@@ -1249,6 +1318,7 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
                     if widgets::ghost_button(ui, "Remove").clicked() {
                         remove = Some(n);
                     }
+                    bad_row_mark(ui, &f.columns, n, row);
                 });
                 // Cells go left to right and start a new line when the next one would pass the panel edge
                 // (a wrapped layout decides per widget, so it cut cells off).
@@ -1296,6 +1366,7 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
                 if widgets::ghost_button(ui, "Remove").clicked() {
                     remove = Some(n);
                 }
+                bad_row_mark(ui, &f.columns, n, row);
                 ui.end_row();
             }
         });
@@ -1310,23 +1381,27 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
     });
     // Paste rows: a spreadsheet copy or CSV text, one line per row, checked like typed rows.
     let id = egui::Id::new(("wizard_paste", &f.id));
-    egui::CollapsingHeader::new("Paste rows")
+    egui::CollapsingHeader::new(format!("Paste rows (the table takes at most {max})"))
         .id_salt(id)
         .show(ui, |ui| {
             let mut text: String = ui.data_mut(|d| d.get_temp(id).unwrap_or_default());
             let mut problem: String =
                 ui.data_mut(|d| d.get_temp(id.with("why")).unwrap_or_default());
-            if ui
-                .add(
-                    egui::TextEdit::multiline(&mut text)
+            // A long list scrolls inside its box, so the button and the page stay in reach
+            // (PW-B-012, PW-B-039).
+            egui::ScrollArea::vertical()
+                .id_salt(id.with("box"))
+                .max_height(96.0)
+                .show(ui, |ui| {
+                    let edit = egui::TextEdit::multiline(&mut text)
                         .desired_rows(3)
-                        .desired_width(f32::INFINITY),
-                )
-                .changed()
-            {
-                problem.clear();
-            }
-            if widgets::ghost_button(ui, "Add pasted rows").clicked() {
+                        .desired_width(f32::INFINITY);
+                    if ui.add(edit).changed() {
+                        problem.clear();
+                    }
+                });
+            let pressed = widgets::ghost_button(ui, "Add pasted rows").clicked();
+            if pressed {
                 match novo_addons::kit_content::wizard::parse_rows(&f.columns, &text) {
                     Ok(new) if rows.len() + new.len() > max => {
                         problem = format!("at most {max} rows");
@@ -1340,7 +1415,12 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
                 }
             }
             if !problem.is_empty() {
-                ui.label(egui::RichText::new(&problem).small());
+                let pal = crate::theme::ui_palette();
+                let why = ui.label(egui::RichText::new(&problem).small().color(pal.error));
+                // After a long paste the reason is below the fold: bring it into view.
+                if pressed {
+                    why.scroll_to_me(Some(egui::Align::Max));
+                }
             }
             ui.data_mut(|d| {
                 d.insert_temp(id, text);
@@ -1394,7 +1474,26 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
         use novo_drive::sizing::crane_config::CraneInputs;
         use novo_drive::sizing::duty_check::{DutyInputs, check_duty_default};
         let num = |key: &str| get(key).as_f64().unwrap_or(0.0);
-        let from_project = get("from_project").as_bool().unwrap_or(true);
+        let typed = || CraneInputs {
+            capacity_kg: num("capacity_kg"),
+            hoist_height_m: num("hoist_height_m"),
+            hoist_speed_m_min: num("hoist_speed_m_min"),
+            falls: get("falls")
+                .as_str()
+                .and_then(|f| f.parse().ok())
+                .unwrap_or(4),
+            spectrum: match get("spectrum").as_str() {
+                Some("light") => 1,
+                Some("heavy") => 3,
+                Some("very_heavy") => 4,
+                _ => 2,
+            },
+            lifts_per_hour: num("lifts_per_hour"),
+            hours_per_day: num("hours_per_day"),
+            years: num("years"),
+            ..CraneInputs::default()
+        };
+        let mut from_project = get("from_project").as_bool().unwrap_or(true);
         let (crane, motor_kw) = if from_project {
             let Some(doc) = self.backend.document() else {
                 self.message(Level::Info, "The duty check needs an open crane project.");
@@ -1406,36 +1505,22 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
                 Some(novo_core::Value::Int(v)) => Some(*v as f64),
                 _ => None,
             };
-            let Some(inputs) = CraneInputs::from_pairs(number) else {
-                self.message(
-                    Level::Info,
-                    "The open project is not a configured crane (it keeps no crane.config answers). \
-Type the answers instead, or create the crane with the Crane kit configurator.",
-                );
-                return;
-            };
-            (inputs, number("hoist_motor_kw"))
+            match CraneInputs::from_pairs(number) {
+                Some(inputs) => (inputs, number("hoist_motor_kw")),
+                None => {
+                    // A crane drawn by the project wizard keeps no mechanical answers: the typed
+                    // ones are used, and the report is not kept in the project.
+                    self.message(
+                        Level::Info,
+                        "The open project keeps no crane answers (only a crane made by the \
+configurator does), so the answers typed in this window were used.",
+                    );
+                    from_project = false;
+                    (typed(), Some(num("motor_kw")).filter(|k| *k > 0.0))
+                }
+            }
         } else {
-            let inputs = CraneInputs {
-                capacity_kg: num("capacity_kg"),
-                hoist_height_m: num("hoist_height_m"),
-                hoist_speed_m_min: num("hoist_speed_m_min"),
-                falls: get("falls")
-                    .as_str()
-                    .and_then(|f| f.parse().ok())
-                    .unwrap_or(4),
-                spectrum: match get("spectrum").as_str() {
-                    Some("light") => 1,
-                    Some("heavy") => 3,
-                    Some("very_heavy") => 4,
-                    _ => 2,
-                },
-                lifts_per_hour: num("lifts_per_hour"),
-                hours_per_day: num("hours_per_day"),
-                years: num("years"),
-                ..CraneInputs::default()
-            };
-            (inputs, Some(num("motor_kw")).filter(|k| *k > 0.0))
+            (typed(), Some(num("motor_kw")).filter(|k| *k > 0.0))
         };
         let motor_kw = if from_project {
             // The typed motor, when given, overrides the one the configurator sized.
@@ -1563,6 +1648,12 @@ Type the answers instead, or create the crane with the Crane kit configurator.",
                 self.wb.addons.sizing_title = Some("Load spectrum sheet");
                 self.wb.addons.sizing_report = Some(sheet.report());
             }
+            Err(novo_drive::InputError::Inconsistent {
+                what: "no lifts are listed",
+            }) => self.message(
+                Level::Info,
+                "Add at least one lift (a load and how many times) to show the sheet.",
+            ),
             Err(e) => self.message(
                 Level::Error,
                 format!("The load spectrum sheet could not be made: {e}"),
@@ -1678,17 +1769,27 @@ pub(in crate::app) fn conveyor_section_input(
 ) {
     let num = |key: &str, d: f64| get(key).as_f64().unwrap_or(d);
     let text = |key: &str, d: &str| get(key).as_str().unwrap_or(d).to_owned();
+    let item = text("item", "bottle-1l");
+    // Drums, IBC totes and pallets ride on rollers and weigh far more per metre than bottles.
+    let heavy = ["drum", "ibc", "pallet"]
+        .iter()
+        .any(|h| item.starts_with(h));
     let row = novo_examples::lineup::BeltRow {
-        // The item only names the belt; the sizing follows the load per metre.
-        name: format!("Belt for {}", text("item", "bottle-1l")),
+        // The item names the conveyor and sets the usual load per metre.
+        name: if heavy {
+            format!("Roller conveyor for {item}")
+        } else {
+            format!("Belt for {item}")
+        },
         length_m: num("length_m", 6.0),
         width_mm: num("width_mm", 500.0),
         speed_m_s: num("speed_m_s", 0.5),
-        load_kg_per_m: num("load_kg_m", 15.0),
+        load_kg_per_m: num("load_kg_m", if heavy { 400.0 } else { 15.0 }),
         incline_deg: num("incline_deg", 0.0),
         support: text("support", "rollers"),
         drive: text("drive", "auto"),
-        motor_kw: 0.0,
+        // The heavy roller module is planned with a 1.5 kW gear motor.
+        motor_kw: num("motor_kw", if heavy { 1.5 } else { 0.0 }),
         sensor: get("sensor").as_bool().unwrap_or(false),
         cable_m: 12.0,
     };

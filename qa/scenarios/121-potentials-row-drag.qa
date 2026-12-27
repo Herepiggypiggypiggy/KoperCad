@@ -1,7 +1,8 @@
 @title Dragging the feed row shows Row x3 in the status bar before release
 @area Learn
 @sizes 1366x768
-# The row preview and the status bar line "Row ×3 · pitch 8 mm" are in the mid-drag picture (the card repeats that text, so no expect).
+@auto_next
+# The row preview and the status bar line "Row ×3, pitch 8 mm" are in the mid-drag picture (the card repeats that text, so no expect).
 key ctrl+k
 wait 4
 text "First supply"

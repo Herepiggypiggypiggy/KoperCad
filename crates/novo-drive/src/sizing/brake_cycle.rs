@@ -75,8 +75,10 @@ impl BrakeCycleCheck {
         }
         out.push_str(&format!(
             "Verdict: {}\n",
-            if self.ok {
-                "the average heat stays within the rating (or no rating was given)"
+            if self.load_of_rating.is_none() {
+                "not judged, no heat rating was given"
+            } else if self.ok {
+                "the average heat stays within the rating"
             } else {
                 "the average heat is above the rating"
             }
@@ -136,6 +138,26 @@ mod tests {
             brake_mass_kg: 0.0,
             rating_w: 0.0,
         }
+    }
+
+    #[test]
+    fn without_a_rating_the_verdict_says_not_judged() {
+        let i = base();
+        let text = check_brake_cycle(&i).unwrap().report(&i);
+        assert!(
+            text.contains("Verdict: not judged, no heat rating was given"),
+            "{text}"
+        );
+        assert!(!text.contains("within the rating"), "{text}");
+        let rated = BrakeCycleInputs {
+            rating_w: 500.0,
+            ..base()
+        };
+        let text = check_brake_cycle(&rated).unwrap().report(&rated);
+        assert!(
+            text.contains("Verdict: the average heat stays within the rating"),
+            "{text}"
+        );
     }
 
     #[test]

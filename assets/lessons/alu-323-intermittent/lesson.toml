@@ -184,10 +184,10 @@ id = "keep"
 title = "Stop and keep the recording"
 title_nl = "Stop en bewaar de opname"
 text = """
-**Goal:** end the recording and keep it. It appears in the list of walk-throughs as Recording 1, with the number of steps it holds.
+**Goal:** end the recording and keep it. It appears in the list of walk-throughs as Recording 1.
 """
 text_nl = """
-**Doel:** beëindig de opname en bewaar hem. Hij verschijnt in de lijst met doorlopen als Recording 1, met het aantal stappen dat erin zit.
+**Doel:** beëindig de opname en bewaar hem. Hij verschijnt in de lijst met doorlopen als Recording 1.
 """
 how = ["Press **■ Stop and keep** in the Walk-throughs part."]
 how_nl = ["Druk op **■ Stop and keep** in het onderdeel Walk-throughs."]

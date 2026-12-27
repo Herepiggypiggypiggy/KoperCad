@@ -7,7 +7,7 @@
 //! [`crate::pumping`] and every number is labelled formula or estimate. Illustrative: not a verified
 //! design; pipe drawing, water hammer and pump curve fitting are not covered.
 
-use super::field::{MotorControl, Pins, motor_column};
+use super::field::{MotorControl, Pins, estop_page, motor_column};
 use super::{
     Draft, Feeder, FeederRow, Lineup, LineupError, Part, SpecTexts, SupplyInput, lineup_from_rows,
     power_feeder, zone_tag,
@@ -210,7 +210,17 @@ pub fn pump_station(input: &PumpStationInput) -> Result<PumpStation, LineupError
         short_circuit_ka: input.short_circuit_ka,
         diversity: input.scheme.duty as f64 / total as f64,
     };
-    let mut lineup = lineup_from_rows(&[row], &supply)?.lineup;
+    let from = lineup_from_rows(&[row], &supply)?;
+    let mut lineup = from.lineup;
+    // A station is one enclosure. A larger demand comes back split into sections, which the
+    // station drawing has no pages for.
+    if lineup.groups.is_empty() {
+        return Err(LineupError(format!(
+            "{total} pumps of {} kW ask about {:.0} A, more than the incoming switch of one \
+             cabinet carries (125 A). Use fewer or smaller pumps, or draw the station as two.",
+            report.motor_kw, from.demand_a_estimate
+        )));
+    }
     let (kind, sensing) = match input.control {
         Control::Level => (
             "Pump station",
@@ -310,11 +320,22 @@ fn size(i: &PumpStationInput) -> Result<PumpStationReport, LineupError> {
         .motor_kw
         .filter(|kw| *kw <= 37.0)
         .ok_or_else(|| {
-            LineupError(format!(
-                "a pump needs about {:.1} kW at the shaft; the planning model draws motors up to \
-                 37 kW. Use more duty pumps or a lower head.",
-                shaft
-            ))
+            // In a pipe that is too small nearly all of the head is friction: more pumps or a
+            // lower static head would not help there.
+            let friction = s.loss_m(i.flow_m3h);
+            LineupError(if friction > 0.5 * head {
+                format!(
+                    "a pump would need about {shaft:.1} kW at the shaft, because the pipe is too \
+                     small for this flow: {friction:.0} of the {head:.0} m of head are friction, \
+                     with water at {:.1} m/s. Use a larger pipe.",
+                    s.velocity(i.flow_m3h)
+                )
+            } else {
+                format!(
+                    "a pump needs about {shaft:.1} kW at the shaft; the planning model draws \
+                     motors up to 37 kW. Use more duty pumps or a lower head."
+                )
+            })
         })?
         .max(0.37);
     let velocity = s.velocity(i.flow_m3h);
@@ -500,6 +521,16 @@ fn draw(
     let mut pins = Pins::default();
     level_page(s, lineup.groups[0].cable_length_m, control, &mut pins);
     controller_page(s, total, &mut pins);
+    let stops: Vec<String> = (0..total.div_ceil(3)).map(|ci| zone_tag(ci + 1)).collect();
+    let motors: Vec<usize> = (0..total).map(|i| i + 11).collect();
+    estop_page(
+        s,
+        &stops,
+        &motors,
+        Some("K90"),
+        "CTRL-RELAY-4NO-24VDC",
+        &mut pins,
+    );
     for (ci, chunk) in (0..total).collect::<Vec<_>>().chunks(3).enumerate() {
         let page = s.page(&format!(
             "Control: pumps {} to {}",
@@ -519,8 +550,7 @@ fn draw(
                 &MotorControl {
                     n: i + 11,
                     j,
-                    zone: &zone,
-                    release: "K90",
+                    release: None,
                     call: Some(&format!("K{}", 94 + i)),
                 },
                 &mut pins,

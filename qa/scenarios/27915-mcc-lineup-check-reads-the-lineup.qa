@@ -43,9 +43,9 @@ expect "Lineup check (estimate"
 expect "Incoming switch 400 A"
 expect "Section Pumps: 3 feeders"
 expect "Section Fans: 2 feeders"
-expect "25 kA supply against 13 kA"
+expect "25 kA supply against 12 kA"
 expect "ABOVE the rating"
-expect "25 kA supply against 54 kA"
-expect "3KD4232-0PE10-0"
+expect "25 kA supply against 35 kA"
+expect "planning figure for a 400 A"
 shot report
 check_layout

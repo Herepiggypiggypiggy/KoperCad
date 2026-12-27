@@ -1,0 +1,235 @@
+# TIN-211 fault scenario: a hard earth fault on motor phase V1. Start trips the overload relay. The learner compares
+# the resistance to earth of the three phases; the winding adds ohms on the healthy ones. Base: the Gate 1 motor starter.
+format = 1
+id = "tin-fault-earth-motor"
+version = 1
+status = "early"
+kind = "challenge"
+title = "Fault: start trips the overload relay"
+title_nl = "Fout: start schakelt het thermisch relais uit"
+explain = "Motor phase V1 touched protective earth. Start fed that phase straight into earth and the overload relay -F2 tripped. All three motor terminals read low to earth because the winding joins them, but V read about 1 ohm and U and W about 5.6 ohm: the extra ohms are the winding, so the lowest reading names the phase."
+explain_nl = "Motorfase V1 raakte de beschermingsaarde. Bij start ging die fase recht de aarde in en het thermisch relais -F2 schakelde uit. Alle drie de motorklemmen lezen laag naar aarde omdat de wikkeling ze verbindt, maar V las ongeveer 1 ohm en U en W ongeveer 5,6 ohm: de extra ohms zijn de wikkeling, dus de laagste waarde wijst de fase aan."
+summary = "Start trips the overload relay. Read the resistance from each motor phase to earth, find the phase that touches it, repair it and prove it."
+summary_nl = "Start schakelt het thermisch relais uit. Meet de weerstand van elke motorfase naar aarde, vind de fase die aarde raakt, herstel hem en bewijs het."
+track = "fault-finding"
+paths = [{ id = "tin-earth-faults", order = 30 }]
+order = 132
+level = "intermediate"
+minutes = 18
+topics = ["simulation", "live", "troubleshooting", "fault-finding", "earth fault", "meter"]
+needs = ["live-view"]
+next = ["tin-fault-two-coil-and-pole"]
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+You find this fault by trying the circuit once and then metering it. The live view lets you do both without changing the drawing.
+"""
+text_nl = """
+Je vindt deze fout door het schema een keer te proberen en dan te meten. Met de live-weergave kan dat zonder de tekening te veranderen.
+"""
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+hints = ["The live view is switched on from the Simulate menu or with its key."]
+hints_nl = ["De live-weergave zet je aan via het menu Simulate of met de sneltoets."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "try"
+title = "The report, and try start"
+title_nl = "De melding en start proberen"
+text = """
+The operator says: press start and the pump does not run, the overload relay trips. Try it once. Hold start (**-S1**), let go, and read the message.
+"""
+text_nl = """
+De bediener zegt: je drukt op start en de pomp draait niet, het thermisch relais schakelt uit. Probeer het een keer. Houd start (**-S1**) ingedrukt, laat los en lees de melding.
+"""
+how = ["Hold the round badge of **-S1** in the drawing."]
+how_nl = ["Houd de ronde badge van **-S1** in de tekening ingedrukt."]
+hints = ["Start only closes while you hold it."]
+hints_nl = ["Start sluit alleen zolang je hem ingedrukt houdt."]
+plant = [ { defect = "earth_fault", at = "-M1:V1" } ]
+expect = { pole_closed = "-S1" }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "kind"
+title = "What kind of fault is it?"
+title_nl = "Wat voor soort fout is het?"
+text = """
+The overload relay tripped at hundreds of amperes, within seconds. Which fault draws such a current?
+"""
+text_nl = """
+Het thermisch relais schakelde uit bij honderden ampères, binnen enkele seconden. Welke fout trekt zo'n stroom?
+"""
+how = ["Pick the option that fits what you saw."]
+how_nl = ["Kies de optie die past bij wat je zag."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["A phase has been lost", "A worn bearing loads the motor", "A phase touches earth", "The coil of -K1 is open"]
+options_nl = ["Een fase is weggevallen", "Een versleten lager belast de motor", "Een fase raakt aarde", "De spoel van -K1 is onderbroken"]
+answer = 2
+why = "Hundreds of amperes means a path with almost no resistance. A tight motor draws somewhat more than rated, a lost phase less on one conductor, and an open coil nothing at all."
+why_nl = "Honderden ampères betekent een pad bijna zonder weerstand. Een stroef lopende motor trekt iets meer dan nominaal, een weggevallen fase minder op een geleider en een onderbroken spoel niets."
+
+[[step]]
+id = "read-u"
+title = "Read the first phase"
+title_nl = "Meet de eerste fase"
+text = """
+With the supply isolated, read from the motor side of the relay, pin **-F2:2**, to **-M1:PE**. A healthy phase reads OL.
+"""
+text_nl = """
+Meet met de voeding afgeschakeld van de motorkant van het relais, pen **-F2:2**, naar **-M1:PE**. Een gezonde fase leest OL.
+"""
+how = [
+  "Open the Main circuit page.",
+  "Press {ui:live.measure} on the Live potentials card, choose {ui:live.measure.resistance}, click pin **2** of **-F2** and then **PE** of **-M1**.",
+]
+how_nl = [
+  "Open de pagina Main circuit.",
+  "Druk op {ui:live.measure} op de kaart Live potentials, kies {ui:live.measure.resistance}, klik op pen **2** van **-F2** en dan op **PE** van **-M1**.",
+]
+hints = ["A meter reading takes two pin clicks: red lead first, then black."]
+hints_nl = ["Een meting is twee keer op een pen klikken: eerst rood, dan zwart."]
+expect = { measured = { kind = "resistance", between = ["-F2:2", "-M1:PE"], at_least = 3, at_most = 10 } }
+solve = [ { page = "Main circuit" }, { measure = { kind = "resistance", between = ["-F2:2", "-M1:PE"] } } ]
+
+[[step]]
+id = "read-v"
+title = "Read the second phase"
+title_nl = "Meet de tweede fase"
+text = """
+Now read pin **-F2:4** to **-M1:PE** and compare with the first.
+"""
+text_nl = """
+Meet nu pen **-F2:4** naar **-M1:PE** en vergelijk met de eerste.
+"""
+how = ["Click pin **4** of **-F2** and then **PE** of **-M1**."]
+how_nl = ["Klik op pen **4** van **-F2** en dan op **PE** van **-M1**."]
+hints = ["A meter reading takes two pin clicks: red lead first, then black."]
+hints_nl = ["Een meting is twee keer op een pen klikken: eerst rood, dan zwart."]
+expect = { measured = { kind = "resistance", between = ["-F2:4", "-M1:PE"], at_most = 2 } }
+solve = [ { measure = { kind = "resistance", between = ["-F2:4", "-M1:PE"] } } ]
+
+[[step]]
+id = "read-w"
+title = "Read the third phase"
+title_nl = "Meet de derde fase"
+text = """
+Read pin **-F2:6** as well, so you know whether one phase or more stand out.
+"""
+text_nl = """
+Meet ook pen **-F2:6**, zodat je weet of een fase of meer eruit springen.
+"""
+how = ["Click pin **6** of **-F2** and then **PE** of **-M1**."]
+how_nl = ["Klik op pen **6** van **-F2** en dan op **PE** van **-M1**."]
+hints = ["A meter reading takes two pin clicks: red lead first, then black."]
+hints_nl = ["Een meting is twee keer op een pen klikken: eerst rood, dan zwart."]
+expect = { measured = { kind = "resistance", between = ["-F2:6", "-M1:PE"], at_least = 3, at_most = 10 } }
+solve = [ { measure = { kind = "resistance", between = ["-F2:6", "-M1:PE"] } } ]
+
+[[step]]
+id = "find"
+title = "Name the phase and the device"
+title_nl = "Noem de fase en het apparaat"
+text = """
+All three read low because the motor winding joins them. Which reading names the faulty phase, and where is that conductor's end?
+"""
+text_nl = """
+Alle drie lezen laag omdat de motorwikkeling ze verbindt. Welke waarde wijst de foute fase aan en waar eindigt die geleider?
+"""
+how = ["Pick the phase and device that fit your readings."]
+how_nl = ["Kies de fase en het apparaat die bij je metingen passen."]
+expect = { predicted_right = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Phase U, at the motor -M1", "Phase V, at the motor -M1", "Phase W, at the motor -M1", "All three, at the contactor -K1"]
+options_nl = ["Fase U, bij de motor -M1", "Fase V, bij de motor -M1", "Fase W, bij de motor -M1", "Alle drie, bij de contactor -K1"]
+answer = 1
+why = "V reads lowest, with almost nothing in the path. U and W read a winding more, so they only reach earth through the motor. The contactor is open and its motor side is what you measured, so the fault is beyond it."
+why_nl = "V leest het laagst, met bijna niets in het pad. U en W lezen een wikkeling meer, ze komen alleen via de motor bij aarde. De contactor is open en je mat zijn motorkant, dus de fout zit daarachter."
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the hidden fault on the Defects card by naming the motor. The card also lists **Tripped -F2**: leave that for now.
+"""
+text_nl = """
+**Doel:** herstel de verborgen fout op de Defects-kaart door de motor te noemen. De kaart toont ook **Tripped -F2**: laat die nog staan.
+"""
+how = [
+  "Press {key:view.command_palette}, type **defects** and press Enter.",
+  "Click the field Faulty device, type **-M1** and press Repair this device under it. Float the card first if it is cut off.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **defects** en druk op Enter.",
+  "Klik op het veld Faulty device, typ **-M1** en druk eronder op Repair this device. Laat de kaart eerst zweven als hij afgesneden is.",
+]
+hints = ["The device is the one you chose in the previous step."]
+hints_nl = ["Het apparaat is het apparaat dat je in de vorige stap koos."]
+expect = { not = { fault = "-M1" } }
+solve = [ { command = "sim.defects" }, { repair = "-M1" } ]
+
+[[step]]
+id = "prove"
+title = "Prove the repair"
+title_nl = "Bewijs het herstel"
+text = """
+Read the faulty phase again before any power comes back: **-F2:4** to **-M1:PE** must now read OL.
+"""
+text_nl = """
+Meet de foute fase opnieuw, voor er weer spanning op komt: **-F2:4** naar **-M1:PE** moet nu OL lezen.
+"""
+how = ["If the Measure card is folded, click its title. Press Clear leads, then click pin **4** of **-F2** and then **PE** of **-M1**."]
+how_nl = ["Is de kaart Measure dichtgevouwen, klik dan op de titel. Druk op Clear leads en klik op pen **4** van **-F2** en dan op **PE** van **-M1**."]
+hints = ["Use the same two pins as before. The order of the two does not matter."]
+hints_nl = ["Gebruik dezelfde twee pennen als eerder. De volgorde maakt niet uit."]
+expect = { measured = { kind = "resistance", between = ["-F2:4", "-M1:PE"], open = true } }
+solve = [ { measure = { kind = "resistance", between = ["-F2:4", "-M1:PE"] } } ]
+
+[[step]]
+id = "run"
+title = "Run the pump again"
+title_nl = "Laat de pomp weer draaien"
+text = """
+The relay **-F2** is still tripped, and its bimetal is still hot: it resets only after it cools. Speed up the protection clock, reset it, then start: **-K1** must stay in.
+"""
+text_nl = """
+Het relais **-F2** staat nog uit en zijn bimetaal is nog warm: het reset pas na afkoelen. Versnel de klok van de beveiliging, reset het en start: **-K1** moet aangetrokken blijven.
+"""
+how = [
+  "Press {key:view.command_palette}, type **protective devices**, press Enter, click the title of the card if it is folded, and press **x60** to run the protection clock faster.",
+  "Wait some seconds, then click the Defects card title if it is folded and press Repair next to Tripped -F2. If it stays, wait and press again.",
+  "On the Control circuit page hold the badge of **-S1**, then let go.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **protective devices**, druk op Enter, klik op de titel van de kaart als die dichtgevouwen is, en kies **x60** om de klok van de beveiliging sneller te laten lopen.",
+  "Wacht enkele seconden klik op de titel van de kaart Defects als die dichtgevouwen is en druk op Repair naast Tripped -F2. Blijft het staan, wacht en druk nog eens.",
+  "Houd op de pagina Control circuit de badge van **-S1** ingedrukt en laat los.",
+]
+hints = ["A push button reacts to a held press; a quick click does nothing."]
+hints_nl = ["Een drukknop reageert op ingedrukt houden; een snelle klik doet niets."]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } }, { faults_left = 0 } ] }
+manual = "The relay resets only after it cools in protection time, which the replay cannot run through; a walk by real input covers it."
+
+[[step]]
+id = "report-back"
+title = "Write the report"
+title_nl = "Schrijf het rapport"
+text = """
+Note: start tripped -F2; phase V touched earth, about 1 ohm against 5.6 ohm on U and W; -M1; repaired, reads OL, pump runs. You now know to compare phases instead of trusting one low reading.
+"""
+text_nl = """
+Noteer: start schakelde -F2 uit; fase V raakte aarde, ongeveer 1 ohm tegen 5,6 ohm op U en W; -M1; hersteld, leest OL, pomp draait. Je weet nu dat je fasen vergelijkt in plaats van op een lage waarde af te gaan.
+"""

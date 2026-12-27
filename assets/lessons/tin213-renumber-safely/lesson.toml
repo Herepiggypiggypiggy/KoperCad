@@ -57,6 +57,7 @@ solve = [ { command = "wires.renumber" } ]
 
 [[step]]
 id = "choose-scope"
+expect = { signal = "wire_numbering_by_page_this" }
 title = "Limit it to this page"
 title_nl = "Beperk het tot deze pagina"
 text = """
@@ -91,6 +92,7 @@ manual = "A reading step: the window has no anchor to tick on."
 
 [[step]]
 id = "apply"
+expect = { signal = "wire_numbers_applied" }
 title = "Press Renumber"
 title_nl = "Druk op Renumber"
 text = """
@@ -188,10 +190,10 @@ id = "read-terminals"
 title = "Nothing to renumber here"
 title_nl = "Hier valt niets te hernummeren"
 text = """
-The window says The numbers already run 1, 2, 3 and the greyed button reads Renumber 0. The terminals of this strip are named by their signal, L, L1, L2, L3, N and PE, so there is no count to put in order and nothing would move. Close the window: you have now previewed all three renumbers before pressing any of them.
+The window says No terminal on this strip has a number yet and the greyed button reads Renumber 0. The terminals of this strip are named by their signal, L, L1, L2, L3, N and PE, so there is no count to put in order and nothing would move. Close the window: you have now previewed all three renumbers before pressing any of them.
 """
 text_nl = """
-Het venster zegt The numbers already run 1, 2, 3 en de grijze knop leest Renumber 0. De klemmen van deze strook heten naar hun signaal, L, L1, L2, L3, N en PE, dus er is geen telling om te ordenen en er zou niets verschuiven. Sluit het venster: je hebt nu alle drie de hernummeringen vooraf bekeken voordat je er één uitvoerde.
+Het venster zegt No terminal on this strip has a number yet en de grijze knop leest Renumber 0. De klemmen van deze strook heten naar hun signaal, L, L1, L2, L3, N en PE, dus er is geen telling om te ordenen en er zou niets verschuiven. Sluit het venster: je hebt nu alle drie de hernummeringen vooraf bekeken voordat je er één uitvoerde.
 """
 manual = "A reading step: the window has no anchor to tick on."
 

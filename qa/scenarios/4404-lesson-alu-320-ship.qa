@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-problems-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 ask
 expect "What the handover does with open problems"
 shot 03-ask-card
@@ -35,7 +37,6 @@ wait 8
 wait 12
 shot 03-ask-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 4 routine
@@ -50,6 +51,8 @@ wait 6
 wait 12
 shot 04-routine-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 start
 expect "Start the handover"
 shot 05-start-card
@@ -62,13 +65,14 @@ wait 8
 wait 12
 shot 05-start-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 contents
 expect "Read the contents page first"
 shot 06-contents-card
 wait 12
 shot 06-contents-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 7 done

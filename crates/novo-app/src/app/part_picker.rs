@@ -12,7 +12,7 @@
 
 use super::{Level, NovoApp};
 use eframe::egui;
-use novo_core::{AnyId, DeviceId, Project};
+use novo_core::{AnyId, Command, DeviceId, Project, Record};
 use novo_parts::{
     AssignMode, Catalog, CatalogPart, Fill, Fit, Grade, PartKey, assess, assign_part,
     suggestions_for_device,
@@ -289,45 +289,57 @@ pub(super) fn picker_ui(
         .min_scrolled_height(150.0)
         .show(ui, |ui| {
             let library = novo_symbols::Library::shared(novo_symbols::Pack::Iec);
-            for c in candidates {
+            for (index, c) in candidates.iter().enumerate() {
                 let thumb = c.symbol.as_deref().and_then(|id| library.get(id));
                 let mut thumb_clicked = false;
                 let mut response = None;
-                ui.horizontal(|ui| {
-                    if let Some(symbol) = thumb {
-                        let t = crate::place_palette::symbol_thumbnail(
-                            ui,
-                            symbol,
-                            egui::vec2(44.0, 36.0),
-                        )
-                        .on_hover_text(format!("{} (symbol of this kind of part)", symbol.name));
-                        thumb_clicked = t.clicked();
-                    }
-                    ui.vertical(|ui| {
-                        response = Some(
-                            // Truncate with an ellipsis: a narrow drawer must not break
-                            // a word in the middle (L1-07).
-                            ui.add(egui::Button::selectable(false, &c.title).truncate())
-                                .on_hover_text(format!("Use this part: {}", c.title)),
-                        );
+                // The whole row picks the part, not only its name (PW-A-020).
+                let hover = ui.painter().add(egui::Shape::Noop);
+                let builder = egui::UiBuilder::new()
+                    .id_salt(("part_row", index))
+                    .sense(egui::Sense::click());
+                let row =
+                    ui.scope_builder(builder, |ui| {
+                        ui.style_mut().interaction.selectable_labels = false;
+                        ui.set_min_width(ui.available_width());
                         ui.horizontal(|ui| {
-                            if let Some(fit) = &c.fit {
-                                let p = crate::theme::ui_palette();
-                                let strong = match_color(fit) == p.success;
-                                if fit.percent < 55 {
-                                    let flag = super::parts::flags::RowFlag::new(
-                                        novo_flags::Severity::Red,
-                                        "Weak match",
-                                        [format!(
-                                            "Match {}% from {} check(s): {}",
-                                            fit.percent,
-                                            fit.checks,
-                                            fit.reasons.join(", ")
-                                        )],
-                                    );
-                                    super::parts::flags::inline(ui, &flag);
-                                }
-                                ui.small(
+                            if let Some(symbol) = thumb {
+                                let t = crate::place_palette::symbol_thumbnail(
+                                    ui,
+                                    symbol,
+                                    egui::vec2(44.0, 36.0),
+                                )
+                                .on_hover_text(format!(
+                                    "{} (symbol of this kind of part)",
+                                    symbol.name
+                                ));
+                                thumb_clicked = t.clicked();
+                            }
+                            ui.vertical(|ui| {
+                                response = Some(
+                                    // Truncate with an ellipsis: a narrow drawer must not break
+                                    // a word in the middle (L1-07).
+                                    ui.add(egui::Button::selectable(false, &c.title).truncate())
+                                        .on_hover_text(format!("Use this part: {}", c.title)),
+                                );
+                                ui.horizontal(|ui| {
+                                    if let Some(fit) = &c.fit {
+                                        let p = crate::theme::ui_palette();
+                                        let strong = match_color(fit) == p.success;
+                                        if fit.percent < 55 {
+                                            let flag = super::parts::flags::RowFlag::new(
+                                                novo_flags::Severity::Red,
+                                                "Weak match",
+                                                [format!(
+                                                    "Match {}% from {} check(s): {}",
+                                                    fit.percent,
+                                                    fit.checks,
+                                                    fit.reasons.join(", ")
+                                                )],
+                                            );
+                                            super::parts::flags::inline(ui, &flag);
+                                        }
+                                        ui.small(
                                     egui::RichText::new(format!("Match {}%", fit.percent))
                                         .color(if strong { p.success } else { p.text_secondary }),
                                 )
@@ -336,33 +348,45 @@ pub(super) fn picker_ui(
                                     fit.checks,
                                     fit.reasons.join(", ")
                                 ));
-                            }
-                            ui.small(
-                                egui::RichText::new(format!(
-                                    "Data: {} {}%",
-                                    c.grade.label(),
-                                    c.percent
-                                ))
-                                .color(
-                                    if c.grade == Grade::Good {
-                                        crate::theme::ui_palette().success
-                                    } else {
-                                        crate::theme::ui_palette().text_secondary
-                                    },
-                                ),
-                            )
-                            .on_hover_text(data_tooltip(c));
-                            super::parts::quality::trust_badge(ui, &c.trust);
-                            if !c.detail.is_empty() {
-                                ui.add(
-                                    egui::Label::new(egui::RichText::new(&c.detail).small())
-                                        .truncate(),
-                                );
-                            }
+                                    }
+                                    ui.small(
+                                        egui::RichText::new(format!(
+                                            "Data: {} {}%",
+                                            c.grade.label(),
+                                            c.percent
+                                        ))
+                                        .color(
+                                            if c.grade == Grade::Good {
+                                                crate::theme::ui_palette().success
+                                            } else {
+                                                crate::theme::ui_palette().text_secondary
+                                            },
+                                        ),
+                                    )
+                                    .on_hover_text(data_tooltip(c));
+                                    super::parts::quality::trust_badge(ui, &c.trust);
+                                    if !c.detail.is_empty() {
+                                        ui.add(
+                                            egui::Label::new(
+                                                egui::RichText::new(&c.detail).small(),
+                                            )
+                                            .truncate(),
+                                        );
+                                    }
+                                });
+                            });
                         });
                     });
-                });
-                if thumb_clicked || response.is_some_and(|r| r.clicked()) {
+                if row.response.contains_pointer() {
+                    let fill = ui.visuals().widgets.hovered.weak_bg_fill;
+                    ui.painter().set(
+                        hover,
+                        egui::Shape::rect_filled(row.response.rect, 4.0, fill),
+                    );
+                    ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+                }
+                if thumb_clicked || response.is_some_and(|r| r.clicked()) || row.response.clicked()
+                {
                     chosen = Some(c.key.clone());
                 }
             }
@@ -382,7 +406,8 @@ pub(super) fn assign_device_command(
     key: &PartKey,
 ) -> Option<novo_core::Command> {
     let part = catalog.get(key)?;
-    assign_part(project, &[device], part, AssignMode::Replace)
+    let command = assign_part(project, &[device], part, AssignMode::Replace)?;
+    Some(on_their_rails(project, command, &[device]))
 }
 
 /// The command that gives every device of `devices` the catalog part `key`,
@@ -394,7 +419,79 @@ pub(super) fn assign_devices_command(
     key: &PartKey,
 ) -> Option<novo_core::Command> {
     let part = catalog.get(key)?;
-    assign_part(project, devices, part, AssignMode::Replace)
+    let command = assign_part(project, devices, part, AssignMode::Replace)?;
+    Some(on_their_rails(project, command, devices))
+}
+
+/// `command`, with every device whose size it changes centred on its rail
+/// again, in the same undo step. A placement keeps its top left, so a taller
+/// or wider part would otherwise hang off the rail (PW-A-019). A device that
+/// now runs past the rail's end is moved back onto it when it fits.
+fn on_their_rails(project: &Project, command: Command, devices: &[DeviceId]) -> Command {
+    let mut after = novo_core::Document::new(project.clone());
+    if after.execute(command.clone()).is_err() {
+        return command;
+    }
+    let mut moves = Vec::new();
+    for placement in project.all::<novo_core::CabinetPlacement>() {
+        if !devices.contains(&placement.device) {
+            continue;
+        }
+        let Some(rail) = placement
+            .rail
+            .and_then(|r| project.get::<novo_core::Rail>(r))
+        else {
+            continue;
+        };
+        let (Some(old), Some(new)) = (
+            project.device(placement.device),
+            after.project().device(placement.device),
+        ) else {
+            continue;
+        };
+        let old = novo_layout::model::device_size(project, old);
+        let new = novo_layout::model::device_size(after.project(), new);
+        if old == new {
+            continue;
+        }
+        let (w, h) = if placement.rotated {
+            (new.height, new.width)
+        } else {
+            (new.width, new.height)
+        };
+        let mut next = placement.clone();
+        let end_at = |start: f64, size: f64, at: f64| {
+            if size <= rail.length {
+                at.min(start + rail.length - size).max(start)
+            } else {
+                at
+            }
+        };
+        if rail.vertical {
+            next.x = rail.x - w / 2.0;
+            next.y = end_at(rail.y, h, placement.y);
+            next.rail_offset = Some(next.y - rail.y);
+        } else {
+            next.x = end_at(rail.x, w, placement.x);
+            next.y = rail.y - h / 2.0;
+            next.rail_offset = Some(next.x - rail.x);
+        }
+        if next != *placement {
+            moves.push(Command::Replace {
+                record: Record::CabinetPlacement(next),
+            });
+        }
+    }
+    match command {
+        Command::Batch {
+            label,
+            mut commands,
+        } => {
+            commands.extend(moves);
+            Command::Batch { label, commands }
+        }
+        other => other,
+    }
 }
 
 /// The devices a selection draws: devices themselves and the devices of
@@ -435,6 +532,7 @@ impl NovoApp {
             self.message(Level::Info, format!("{title} is already the part"));
             return;
         };
+        let command = on_their_rails(project, command, &devices);
         match self.execute(command) {
             Some(Ok(_)) => {
                 self.parts_job_ok("set");
@@ -471,6 +569,71 @@ mod tests {
     }
 
     #[test]
+    fn a_wider_part_stays_centred_on_its_rail() {
+        let part = |order: &str, w: f64, h: f64| {
+            let mut p = CatalogPart::new("Acme", order);
+            p.letter_codes = vec!["K".into()];
+            p.data.insert("width_mm".into(), novo_core::Value::Float(w));
+            p.data
+                .insert("height_mm".into(), novo_core::Value::Float(h));
+            p
+        };
+        let mut catalog = Catalog::new();
+        catalog.upsert(part("small", 45.0, 58.0));
+        catalog.upsert(part("big", 54.0, 80.0));
+        let (mut project, device) = project_with_contactor();
+        let small = part("small", 45.0, 58.0).key();
+        let command = assign_device_command(&project, &catalog, device, &small).unwrap();
+        let mut doc = Document::new(project);
+        doc.execute(command).unwrap();
+        doc.transact("Rail", |tx| {
+            let cab = tx.add_structure(novo_core::DeviceTag::parse("+CAB1")?, "Cabinet", true)?;
+            tx.set_plate(
+                cab,
+                Some(novo_core::MountingPlate {
+                    width: 400.0,
+                    height: 500.0,
+                    margin: 10.0,
+                }),
+            )?;
+            let rail = tx.add_rail(cab, 20.0, 200.0, 100.0, novo_core::RailKind::DinRail)?;
+            novo_layout::model::place_device(tx, cab, device.raw(), 70.0, 171.0, false)?;
+            let placed = tx
+                .project()
+                .all::<novo_core::CabinetPlacement>()
+                .next()
+                .map(|p| p.id)
+                .unwrap();
+            tx.update::<novo_core::CabinetPlacement>(placed, |p| {
+                p.x = 70.0;
+                p.y = 171.0;
+                p.rail = Some(rail);
+                p.rail_offset = Some(50.0);
+            })?;
+            Ok(())
+        })
+        .unwrap();
+        project = doc.project().clone();
+        let big = part("big", 54.0, 80.0).key();
+        let command = assign_device_command(&project, &catalog, device, &big).unwrap();
+        doc.execute(command).unwrap();
+        let p = doc
+            .project()
+            .all::<novo_core::CabinetPlacement>()
+            .next()
+            .unwrap();
+        // The middle on the rail's line, and pulled back inside its end.
+        assert_eq!((p.x, p.y, p.rail_offset), (66.0, 160.0, Some(46.0)));
+        doc.undo().unwrap();
+        let p = doc
+            .project()
+            .all::<novo_core::CabinetPlacement>()
+            .next()
+            .unwrap();
+        assert_eq!((p.x, p.y), (70.0, 171.0), "one undo step");
+    }
+
+    #[test]
     fn a_device_gets_parts_for_its_letter_code_with_a_quality_score() {
         let (project, device) = project_with_contactor();
         let catalog = Catalog::starter();
@@ -483,6 +646,44 @@ mod tests {
             rows.iter().all(|c| c.fit.is_some()),
             "every row has a match"
         );
+    }
+
+    #[test]
+    fn a_click_right_of_the_name_picks_the_part() {
+        let candidates = vec![Candidate::of(&CatalogPart::new("Acme", "X-1"))];
+        let mut picker = PartPicker::default();
+        let ctx = egui::Context::default();
+        let mut chosen = None;
+        let mut frame = |events: Vec<egui::Event>| {
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(400.0, 300.0),
+                )),
+                events,
+                ..Default::default()
+            };
+            let out = ctx.run_ui(input, |ui| {
+                chosen = chosen
+                    .take()
+                    .or_else(|| picker_ui(ui, &mut picker, &candidates, ""));
+            });
+            let mut textures = out.textures_delta;
+            textures.clear();
+        };
+        // Far right of the row, well past the words.
+        let at = egui::pos2(360.0, 36.0);
+        let button = |pressed| egui::Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: Default::default(),
+        };
+        frame(vec![]);
+        frame(vec![egui::Event::PointerMoved(at)]);
+        frame(vec![button(true)]);
+        frame(vec![button(false)]);
+        assert_eq!(chosen, Some(candidates[0].key.clone()));
     }
 
     #[test]

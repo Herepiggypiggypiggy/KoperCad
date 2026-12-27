@@ -37,8 +37,8 @@ Als een afwijking het doel maar gedeeltelijk haalt, moet een compenserende maatr
 id = "risk"
 title = "Open the risk assessment"
 title_nl = "Open de risicobeoordeling"
-text = "The risk assessment lists hazards and, against each, the measures that reduce it. Every measure is one of three kinds, in order of preference. This example has no hazards yet, so the kinds show once you press Add hazard."
-text_nl = "De risicobeoordeling somt gevaren op en per gevaar de maatregelen die het verkleinen. Elke maatregel is van een van drie soorten, in volgorde van voorkeur. Dit voorbeeld heeft nog geen gevaren, dus de soorten verschijnen zodra je op Add hazard drukt."
+text = "The risk assessment lists hazards and, against each, the measures that reduce it. Every measure is one of three kinds, in order of preference. This example has no hazards yet, so the kinds show once you press Add hazard and then Add measure."
+text_nl = "De risicobeoordeling somt gevaren op en per gevaar de maatregelen die het verkleinen. Elke maatregel is van een van drie soorten, in volgorde van voorkeur. Dit voorbeeld heeft nog geen gevaren, dus de soorten verschijnen zodra je op Add hazard en dan op Add measure drukt."
 how = [
   "Open {ui:menu.Check} and choose {ui:cmd.check.risk}.",
   "Close the window with its x when you have looked, so it does not cover the lesson card.",

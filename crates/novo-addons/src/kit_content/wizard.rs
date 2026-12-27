@@ -1113,16 +1113,11 @@ fn answer_problems(
                         out.push((Some(n), format!("row {}, {}: {why}", n + 1, c.label)));
                     };
                     match c.kind {
-                        ColumnType::Number => match cell.as_f64().filter(|x| x.is_finite()) {
-                            None => bad("enter a number"),
-                            Some(x)
-                                if c.min.is_some_and(|m| x < m) || c.max.is_some_and(|m| x > m) =>
-                            {
-                                bad("outside the allowed range");
+                        ColumnType::Number => {
+                            if let Some(why) = number_cell_problem(c, cell) {
+                                bad(&why);
                             }
-                            Some(x) if c.integer && x.fract() != 0.0 => bad("a whole number"),
-                            Some(_) => {}
-                        },
+                        }
                         ColumnType::Text => {
                             if !cell.as_str().is_some_and(|s| {
                                 s.chars().count() <= 60 && !s.chars().any(char::is_control)
@@ -1149,6 +1144,21 @@ fn answer_problems(
             out
         }
     }
+}
+
+/// What is wrong with the cell of a number column, with the range it allows.
+pub fn number_cell_problem(c: &ColumnDecl, cell: &Value) -> Option<String> {
+    let Some(x) = cell.as_f64().filter(|x| x.is_finite()) else {
+        return Some("enter a number".into());
+    };
+    if c.min.is_some_and(|m| x < m) || c.max.is_some_and(|m| x > m) {
+        return Some(match (c.min, c.max) {
+            (Some(lo), Some(hi)) => format!("must be from {lo} to {hi}"),
+            (Some(lo), None) => format!("must be at least {lo}"),
+            (None, hi) => format!("must be at most {}", hi.unwrap_or_default()),
+        });
+    }
+    (c.integer && x.fract() != 0.0).then(|| "a whole number".into())
 }
 
 /// The rows of a table with the cells they lack filled from the column defaults (a project kept
@@ -1244,10 +1254,11 @@ pub fn parse_rows(columns: &[ColumnDecl], text: &str) -> Result<Vec<Value>, Stri
                         .ok()
                         .filter(|x: &f64| x.is_finite())
                         .ok_or_else(|| bad("not a number"))?;
-                    if c.integer && x.fract() != 0.0 {
-                        return Err(bad("a whole number"));
+                    let v = json!(x);
+                    if let Some(why) = number_cell_problem(c, &v) {
+                        return Err(bad(&why));
                     }
-                    json!(x)
+                    v
                 }
                 ColumnType::Text => json!(cell),
                 ColumnType::Choice => {
@@ -1626,6 +1637,14 @@ columns = [
         // the generator reads the toggle as a switch: a text column cannot stand in for it
         let wrong = FEEDER_WIZARD.replace(r#"kind = "toggle""#, r#"kind = "text""#);
         assert!(Wizard::parse(&wrong, LINEUP).is_err());
+    }
+
+    #[test]
+    fn a_number_outside_its_range_is_named_with_the_range() {
+        let w = Wizard::parse(FEEDER_WIZARD, LINEUP).unwrap();
+        let cols = &w.fields[0].columns;
+        let e = parse_rows(cols, "Pump;0;dol;no").unwrap_err();
+        assert!(e.contains("line 1") && e.contains("must be"), "{e}");
     }
 
     #[test]

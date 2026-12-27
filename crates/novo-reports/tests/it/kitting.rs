@@ -92,12 +92,12 @@ fn rails_of_three_lengths_share_bars_and_the_offcut_is_named() {
     // 2000 - 1000 - 2 - 700 - 2 for the cut that frees the offcut.
     assert_eq!(bar.left, 296.0);
     let out = Kitting.generate(doc.project());
-    let second = row_with(&out, "saw-din", "+CAB R3");
+    let second = row_with(&out, "saw-din", "+CAB Rail 3");
     assert_eq!(second[1], "Offcut of the cut above");
     assert_eq!(second[4], "998");
     let pick = row_with(&out, "pick-prepare", "DIN rail bar");
     assert_eq!(pick[2], "2");
-    assert_eq!(pick[5], "+CAB R1, +CAB R2, +CAB R3");
+    assert_eq!(pick[5], "+CAB Rail 1, +CAB Rail 2, +CAB Rail 3");
     // Bars the saw plan buys are not "from stock": the pick line says to buy.
     assert!(pick[4].contains("to buy"), "{pick:?}");
 }
@@ -140,7 +140,7 @@ fn rails_and_ducts_of_two_cabinets_are_cut_from_the_same_bars() {
     // 1200 + 700 + 2 = 1902 fits one bar: one bar for two cabinets.
     assert_eq!(din.plan.bars_bought(), 1);
     let labels: Vec<&str> = din.bars[0].cuts.iter().map(|c| c.label.as_str()).collect();
-    assert_eq!(labels, vec!["+A R1", "+B R1"]);
+    assert_eq!(labels, vec!["+A Rail 1", "+B Rail 1"]);
 }
 
 #[test]
@@ -156,11 +156,11 @@ fn a_held_offcut_serves_a_rail_and_saves_a_bar() {
         .iter()
         .find(|b| matches!(b.source, Source::Held(_)))
         .unwrap();
-    assert_eq!(held.cuts[0].label, "+CAB R3");
+    assert_eq!(held.cuts[0].label, "+CAB Rail 3");
     let out = Kitting.generate(doc.project());
     let pick = row_with(&out, "pick-prepare", "offcut");
     assert_eq!(pick[4], "Offcut bin");
-    assert_eq!(pick[5], "+CAB R3");
+    assert_eq!(pick[5], "+CAB Rail 3");
 }
 
 #[test]

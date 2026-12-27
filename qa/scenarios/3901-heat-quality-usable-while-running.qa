@@ -1,0 +1,17 @@
+@title 3D Heat: the Quality buttons can be used while the automatic run is going
+@area Heat
+@sizes 1366x768
+# The heat lesson starts a run by itself on the step that explains Quality. The buttons used to be greyed until Cancel; they now stay usable and apply to the next run.
+open qa/fixtures/cabinet-cooler-layout.novo
+wait 30
+click_text 3D #1
+wait 30
+click 24 427
+wait 20
+shot running-before
+click_text Thorough
+wait 10
+shot running-thorough-picked
+click_text Quick
+wait 10
+shot running-quick-picked

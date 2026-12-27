@@ -977,10 +977,7 @@ pub fn earth_loop_ohm(project: &Project) -> (f64, String) {
         Some(z) => (z, format!("earth loop {z} ohm (project value, {system})")),
         None => {
             let z = default_loop_ohm(&system);
-            (
-                z,
-                format!("earth loop {z} ohm, an estimate for {system} (set plant.earth_loop_ohm)"),
-            )
+            (z, format!("earth loop {z} ohm, an estimate for {system}"))
         }
     }
 }

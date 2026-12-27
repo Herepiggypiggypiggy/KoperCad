@@ -1,5 +1,6 @@
 @title Challenge lesson: the motor will not stop (jumper across the stop button)
 @area Learn
+@auto_next
 key ctrl+k
 wait 4
 text will not stop

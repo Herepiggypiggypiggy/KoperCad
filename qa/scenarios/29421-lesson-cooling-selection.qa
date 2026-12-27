@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Fix a hot cabinet with a fan and a grille (cooling-selection)
 @area Learn
+@auto_next
 # Hand-patched from `kopercad-cli lesson qa cooling-selection`: steps real input cannot do are marked and skipped. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
@@ -51,6 +52,9 @@ wait 15
 click_text "Auto"
 wait 2
 try click_text "Cancel"
+wait 8
+# The button sits below the fold of the Heat pane at 1366.
+try scroll_text "Cooling selection" -90
 wait 8
 click_anchor heat.selection.add
 wait 90

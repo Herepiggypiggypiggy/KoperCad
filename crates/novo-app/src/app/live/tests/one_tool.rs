@@ -126,3 +126,15 @@ fn the_wire_key_works_with_the_pointer_beside_the_drawing() {
     assert!(matches!(tool(&d), Tool::Wire(_)), "{:?}", tool(&d));
     assert!(!d.app.wb.live.measure.on);
 }
+
+#[test]
+fn the_texts_of_the_drawing_keep_off_the_leads() {
+    let (_dir, mut d) = started();
+    d.frame_with(Vec::new());
+    let badges = |d: &Drive| d.app.canvas.schematic_ref().unwrap().canvas.badges.len();
+    let before = badges(&d);
+    d.app.wb.live.measure.on = true;
+    let pin = a_pin(&d);
+    click(&mut d, pin);
+    assert_eq!(badges(&d), before + 1);
+}

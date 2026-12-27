@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 risk
 expect "Make the escape impossible"
 shot 03-risk-card
@@ -35,13 +37,14 @@ wait 10
 wait 12
 shot 03-risk-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 gap
 expect "Read the gap"
 shot 04-gap-card
 wait 12
 shot 04-gap-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 5 predict-mttfd
@@ -70,6 +73,8 @@ wait 10
 wait 12
 shot 07-category-3-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 predict-dc
 expect "Predict the block with no diagnostics"
 shot 08-predict-dc-card
@@ -78,7 +83,6 @@ wait 8
 wait 12
 shot 08-predict-dc-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 9 dc
@@ -95,6 +99,8 @@ wait 6
 wait 12
 shot 09-dc-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 ccf
 expect "Earn the common-cause score"
 shot 10-ccf-card
@@ -109,13 +115,14 @@ wait 6
 wait 12
 shot 10-ccf-after
 check_layout
+try click_text "Next"
+wait 12
 note step 11 done
 expect "The weakest block still limits"
 shot 11-done-card
 wait 12
 shot 11-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

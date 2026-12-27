@@ -107,3 +107,7 @@ blocks = 24
 [[strip]]
 tag = "=HSE+CAB-X2"
 blocks = 4
+
+[properties]
+"board.demand_a" = 38.7
+"board.main_a" = 35.0

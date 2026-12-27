@@ -1,5 +1,6 @@
 @title Lesson walk by real input: The motor will not stop (motor-wont-stop)
 @area Learn
+@auto_next
 # Step 3 by hand (F16-1). Started from `kopercad-cli lesson qa motor-wont-stop`. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4

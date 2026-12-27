@@ -30,6 +30,17 @@ impl NovoApp {
                 self.run_command(ctx, &c.command, c.arg.as_deref());
                 Ok(())
             }
+            // Enter in an open command field picks its top row, so "Do it for me" leaves the
+            // part on the pointer as the learner's own Enter would. Other keys need the screen.
+            SolveOp::Key(k) if k.key == "Enter" && k.hold.is_none() && self.wb.field.is_open() => {
+                match self.with_field(|field, sources| field.enter(sources)) {
+                    Some(target) => {
+                        self.run_target(ctx, target);
+                        Ok(())
+                    }
+                    None => Err("nothing to pick".to_string()),
+                }
+            }
             SolveOp::Page(p) => {
                 // A jump to a page puts where we were in the back history.
                 let from = self.here();
@@ -634,6 +645,21 @@ impl NovoApp {
         if found.is_empty() && !text.contains(':') {
             return self.solve_select_on_plate(text, add);
         }
+        // A click picks one symbol: a breaker's auxiliary contact drawn elsewhere is not picked
+        // along with the breaker.
+        let is_contact = |s: &SymbolId| {
+            project
+                .symbol(*s)
+                .is_some_and(|s| s.symbol.0.starts_with("iec/contacts/"))
+        };
+        let is_breaker = |s: &SymbolId| {
+            project
+                .symbol(*s)
+                .is_some_and(|s| s.symbol.0.starts_with("iec/protection/"))
+        };
+        if !text.contains(':') && found.iter().any(is_breaker) {
+            found.retain(|s| !is_contact(s));
+        }
         let first = *found
             .first()
             .ok_or_else(|| format!("nothing named `{text}` to select"))?;
@@ -787,9 +813,11 @@ impl NovoApp {
             &[AnyId::Symbol(feed)],
         )
         .ok_or("that symbol is not a potential feed")?;
+        // A project potential sits under Other…, beside the chips.
         let chip = menu
             .chips
             .iter()
+            .chain(&menu.others)
             .find(|c| c.name == args.chip)
             .cloned()
             .ok_or_else(|| format!("the menu has no chip `{}`", args.chip))?;

@@ -20,7 +20,9 @@ use crate::geometry::{
     self, EPS, Target, arc_position, endpoint_direction, locate_on_polyline, route, simplify,
     wire_points, wires_through,
 };
-use crate::naming::{Numbering, child_pin_names, complete_tag, new_device_tag, page_structure};
+use crate::naming::{
+    Numbering, child_pin_names, complete_tag, new_device_tag, new_device_tag_at, page_structure,
+};
 use crate::overlap::{Refusal, plan_route, route_refusal};
 
 mod connect;
@@ -34,6 +36,7 @@ mod place;
 mod poles;
 mod snap;
 mod strips;
+mod swap;
 mod transform;
 
 use self::connect::is_free;
@@ -56,6 +59,7 @@ use self::strips::next_interruption_name;
 use self::strips::strip_exists;
 use self::strips::strip_for;
 pub use self::strips::*;
+pub use self::swap::*;
 use self::transform::check_kept;
 pub use self::transform::*;
 

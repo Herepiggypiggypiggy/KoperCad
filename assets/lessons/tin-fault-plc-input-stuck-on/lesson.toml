@@ -1,0 +1,202 @@
+# TIN-211 fault lesson: a PLC or sensor fault is put into the live circuit when the report step opens.
+# Base: the spec-built PLC cabinet (examples/plc-cabinet).
+format = 1
+id = "tin-fault-plc-input-stuck-on"
+version = 1
+status = "early"
+kind = "challenge"
+title = "Fault: the PLC sees sensors that are not there"
+title_nl = "Fout: de PLC ziet sensoren die er niet zijn"
+explain = "The digital input card -A2 read every channel as on, whatever arrived on the wire. A grey wire with a filled dot above the DI box means the card says on while nothing feeds it: the card is at fault, not the sensors."
+explain_nl = "De digitale ingangskaart -A2 las elk kanaal als aan, wat er ook op de draad stond. Een grijze draad met een gevuld stipje boven het vak DI betekent dat de kaart aan zegt terwijl niets hem voedt: de kaart is stuk, niet de sensoren."
+summary = "The PLC reads signals while the sensors are not operated. Compare what the wire carries with what the card reads before you touch a sensor."
+summary_nl = "De PLC leest signalen terwijl de sensoren niet bediend zijn. Vergelijk wat de draad draagt met wat de kaart leest voor je een sensor aanraakt."
+track = "fault-finding"
+paths = [{ id = "tin-plc-faults", order = 91 }]
+order = 113
+level = "intermediate"
+minutes = 10
+topics = ["simulation", "live", "troubleshooting", "fault-finding", "plc"]
+needs = ["live-view"]
+next = ["tin-fault-plc-output-dead"]
+project = "@example:plc-cabinet"
+page = "Digital inputs: machine"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+You will find this fault the way a technician does on site: by trying the circuit and testing it. The live view lets you operate contacts and see where voltage is, without changing the drawing.
+"""
+text_nl = """
+Je vindt deze fout zoals een monteur ter plaatse: door het schema te proberen en te testen. Met de live-weergave bedien je contacten en zie je waar spanning staat, zonder de tekening te veranderen.
+"""
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+hints = ["The live view is switched on from the Simulate menu or with its key."]
+hints_nl = ["De live-weergave zet je aan via het menu Simulate of met de sneltoets."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+The operator says: the conveyor counts parts when the belt is empty. Nothing is in front of the proximity sensors. The circuit has one fault in it, and you will not be told where.
+"""
+text_nl = """
+De bediener zegt: de transportband telt producten terwijl de band leeg is. Er staat niets voor de naderingssensoren. In het schema zit een fout en je hoort niet waar.
+"""
+plant = [ { defect = "plc_input_stuck_on", at = "-A2:1" } ]
+
+[[step]]
+id = "look"
+title = "Compare wire and dot"
+title_nl = "Vergelijk draad en stipje"
+text = """
+Look at **-B1** and **-B2**: both contacts are open. Compare the wire below each switch with the dot above its **DI** box.
+"""
+text_nl = """
+Kijk naar **-B1** en **-B2**: beide contacten zijn open. Vergelijk de draad onder elke schakelaar met het stipje boven zijn vak **DI**.
+"""
+how = ["Pick the option that fits what you saw."]
+how_nl = ["Kies de optie die past bij wat je zag."]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["The wires are grey but the dots are filled", "The wires are red and the dots filled: the sensors are stuck on", "The wires are grey and the dots empty: everything is normal"]
+options_nl = ["De draden zijn grijs maar de stipjes zijn gevuld", "De draden zijn rood en de stipjes gevuld: de sensoren blijven hangen", "De draden zijn grijs en de stipjes leeg: alles is normaal"]
+answer = 0
+why = "A grey wire carries no voltage, yet the card reads a signal. A stuck sensor would make the wire red."
+why_nl = "Een grijze draad draagt geen spanning, toch leest de kaart een signaal. Bij een hangende sensor was de draad rood."
+
+[[step]]
+id = "contact"
+title = "Test the sensor"
+title_nl = "Test de sensor"
+text = """
+Prove that the sensor is not stuck: measure continuity across **-B1**, pin **13** to pin **14**, with nothing in front of it.
+"""
+text_nl = """
+Bewijs dat de sensor niet hangt: meet de doorgang over **-B1**, pen **13** naar pen **14**, met niets ervoor.
+"""
+how = ["In the Live potentials section press Measure, then Resistance. Click pin -B1:13 and then pin -B1:14 on the drawing."]
+how_nl = ["Druk in de sectie Live potentials op Measure en dan Resistance. Klik op de tekening op pen -B1:13 en daarna op pen -B1:14."]
+hints = ["The Resistance setting is also the continuity test: it beeps below 30 ohms and shows OL when open."]
+hints_nl = ["De stand Resistance is ook de doormeetfunctie: onder 30 ohm piept hij en bij een onderbreking staat er OL."]
+expect = { measured = { kind = "resistance", between = ["-B1:13", "-B1:14"], open = true } }
+solve = [ { measure = { kind = "resistance", between = ["-B1:13", "-B1:14"] } } ]
+
+[[step]]
+id = "kind"
+title = "What kind of fault is it?"
+title_nl = "Wat voor soort fout is het?"
+text = """
+The contact is open, no voltage reaches the card, and the card still reads on. Decide what fits.
+"""
+text_nl = """
+Het contact is open, er komt geen spanning bij de kaart en de kaart leest toch aan. Bepaal wat past.
+"""
+how = ["Pick the option that fits what you saw."]
+how_nl = ["Kies de optie die past bij wat je zag."]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["A contact of a sensor is welded closed", "The input card reads on by itself", "A short from the supply to the sensor wire"]
+options_nl = ["Een contact van een sensor is vastgelast", "De ingangskaart leest vanzelf aan", "Een sluiting van de voeding naar de sensordraad"]
+answer = 1
+why = "A welded contact would read as closed on the meter. A short to the supply would make the wire red. Only the reading itself is wrong."
+why_nl = "Een vastgelast contact zou gesloten meten. Een sluiting naar de voeding zou de draad rood maken. Alleen het lezen zelf klopt niet."
+
+[[step]]
+id = "find"
+title = "Name the device with the fault"
+title_nl = "Noem het apparaat met de fout"
+text = """
+**Goal:** name the device at fault. The channels of this card read on together.
+"""
+text_nl = """
+**Doel:** noem het apparaat met de fout. De kanalen van deze kaart lezen samen aan.
+"""
+how = ["Pick the device you will repair."]
+how_nl = ["Kies het apparaat dat je gaat herstellen."]
+pause = true
+expect = { predicted_right = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["The proximity sensor -B1", "The digital input card -A2", "The terminal strip -X1 in the cabinet", "The proximity sensor -B2"]
+options_nl = ["De naderingssensor -B1", "De digitale ingangskaart -A2", "De klemmenstrook -X1 in de schakelkast", "De naderingssensor -B2"]
+answer = 1
+why = "Several channels of one card read on with nothing on their wires, so the card is at fault. Changing sensors would change nothing."
+why_nl = "Meerdere kanalen van een kaart lezen aan zonder spanning op hun draden, dus de kaart is stuk. Sensoren vervangen verandert niets."
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the fault. It is hidden, so the Defects card shows no row for it: you repair it by naming the device it sits on. On a real machine you would isolate the supply before you touch anything.
+"""
+text_nl = """
+**Doel:** herstel de fout. Hij is verborgen, dus de Defects-kaart toont er geen rij voor: je herstelt hem door het apparaat te noemen. Bij een echte machine schakel je eerst de voeding uit voor je iets aanraakt.
+"""
+how = ["Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.", "In the Defects card click the field Faulty device (if the card is cut off, first drag it free of the stack with its float icon), type the tag of the device, and press Repair this device."]
+how_nl = ["Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.", "Klik in de Defects-kaart in het veld Faulty device (is de kaart afgesneden, maak hem dan eerst los uit de stapel met zijn zweefpictogram), typ de tag van het apparaat en druk op Repair this device."]
+hints = ["A hidden fault has no row: type the tag of the device in the field Faulty device.", "There is one fault. Type -A2 and press Repair this device."]
+hints_nl = ["Een verborgen fout heeft geen rij: typ de tag van het apparaat in het veld Faulty device.", "Er is een fout. Typ -A2 en druk op Repair this device."]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "-A2" } ]
+
+[[step]]
+id = "rest"
+title = "Check it at rest"
+title_nl = "Controleer in rust"
+text = """
+Nothing is operated. Look at the dots of **-B1** and **-B2** again.
+"""
+text_nl = """
+Niets is bediend. Kijk opnieuw naar de stipjes van **-B1** en **-B2**.
+"""
+how = ["Pick the option that fits what you saw."]
+how_nl = ["Kies de optie die past bij wat je zag."]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Still filled, on both open sensors just as before", "Empty, like the grey wires below the switches", "Empty, but only -B1"]
+options_nl = ["Nog steeds gevuld, bij beide open sensoren net als eerst", "Leeg, net als de grijze draden onder de schakelaars", "Leeg, maar alleen -B1"]
+answer = 1
+why = "The card now reads what the wires carry: nothing."
+why_nl = "De kaart leest nu wat de draden dragen: niets."
+
+[[step]]
+id = "verify"
+title = "Prove it reads on again"
+title_nl = "Bewijs dat hij weer aan leest"
+text = """
+A card that reads nothing would pass the last check too. Operate **-B1**: its wire turns red and its dot fills.
+"""
+text_nl = """
+Een kaart die niets leest zou de vorige controle ook halen. Bedien **-B1**: de draad wordt rood en het stipje vult zich.
+"""
+how = ["Click the round badge on the contact of -B1."]
+how_nl = ["Klik op het ronde bolletje op het contact van -B1."]
+hints = ["A sensor badge stays switched after a click. Click it again to let go."]
+hints_nl = ["Een sensorbolletje blijft geschakeld na een klik. Klik nog eens om het los te laten."]
+expect = { pole_closed = "-B1" }
+solve = [ { live_pole = { device = "-B1" } } ]
+
+[[step]]
+id = "done"
+title = "Write the fault report"
+title_nl = "Schrijf het storingsrapport"
+text = """
+Report what was seen, the kind of fault, the card and the repair, and that sensor -B1 tested good. You can now tell a stuck input from a stuck sensor by comparing wire and dot, and prove the repair both ways. Next: an output that never switches.
+"""
+text_nl = """
+Schrijf op wat er is gezien, het soort fout, de kaart en de reparatie, en dat sensor -B1 goed testte. Je kunt nu een hangende ingang onderscheiden van een hangende sensor door draad en stipje te vergelijken, en de reparatie in beide richtingen bewijzen. Volgende: een uitgang die niet schakelt.
+"""

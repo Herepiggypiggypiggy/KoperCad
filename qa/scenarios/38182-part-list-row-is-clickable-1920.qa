@@ -1,0 +1,15 @@
+@title Change part: a click right of the name, anywhere in the row, picks the part (1920x1080)
+@area Windows
+@sizes 1920x1080
+open_starter_example
+wait 30
+click_device -F1
+wait 20
+click_text Change
+wait 30
+shot part-list
+click 1855 200
+wait 40
+shot picked
+expect "Part set: Generic GEN-FUSEBLOCK-6"
+expect_not "Siemens 5SY6316-7"

@@ -2,7 +2,7 @@
 //! the constant folding of initial values.
 
 use super::ast::{BinOp, Func, UnOp};
-use super::value::{DataType, Value};
+use super::value::{DataType, Str, Value};
 
 /// Why an operation failed at run time.
 pub type OpResult = Result<Value, String>;
@@ -48,7 +48,11 @@ pub fn binary(op: BinOp, a: Value, b: Value) -> OpResult {
             }
         },
         Eq | Ne | Lt | Gt | Le | Ge => {
-            let ord = if is_real(a) || is_real(b) {
+            let ord = if let (Value::Str(x), Value::Str(y)) = (a, b) {
+                Some(x.as_str().cmp(y.as_str()))
+            } else if matches!(a, Value::Str(_)) || matches!(b, Value::Str(_)) {
+                return Err("a text can only be compared with a text".into());
+            } else if is_real(a) || is_real(b) {
                 a.as_real().partial_cmp(&b.as_real())
             } else {
                 Some(a.as_int().cmp(&b.as_int()))
@@ -124,8 +128,70 @@ fn real_fn(v: &[Value], f: impl Fn(f64) -> f64) -> OpResult {
     Ok(Value::Real(f(v[0].as_real())))
 }
 
+fn text(v: Value, func: &str) -> Result<Str, String> {
+    match v {
+        Value::Str(s) => Ok(s),
+        other => Err(format!("{func} needs a STRING, found {other}")),
+    }
+}
+
+/// `n` characters as a count of bytes from the start of `s`.
+fn chars_to_byte(s: &str, n: i64) -> usize {
+    s.char_indices()
+        .nth(n.max(0) as usize)
+        .map_or(s.len(), |(i, _)| i)
+}
+
+fn string_call(func: &Func, args: &[Value]) -> OpResult {
+    Ok(match func {
+        Func::Len => Value::Int(text(args[0], "LEN")?.as_str().chars().count() as i64),
+        Func::Concat => {
+            let mut out = String::new();
+            for a in args {
+                out.push_str(text(*a, "CONCAT")?.as_str());
+            }
+            Value::Str(Str::new(&out))
+        }
+        Func::Left | Func::Right => {
+            let t = text(args[0], "LEFT or RIGHT")?;
+            let s = t.as_str();
+            let n = args[1].as_int().max(0);
+            let count = s.chars().count() as i64;
+            let n = n.min(count);
+            let part = if *func == Func::Left {
+                &s[..chars_to_byte(s, n)]
+            } else {
+                &s[chars_to_byte(s, count - n)..]
+            };
+            Value::Str(Str::new(part))
+        }
+        Func::Mid => {
+            // MID(s, length, position): position counts from 1.
+            let t = text(args[0], "MID")?;
+            let s = t.as_str();
+            let len = args[1].as_int().max(0);
+            let pos = args[2].as_int().max(1) - 1;
+            let from = chars_to_byte(s, pos);
+            let rest = &s[from..];
+            let to = chars_to_byte(rest, len);
+            Value::Str(Str::new(&rest[..to]))
+        }
+        Func::Find => {
+            let (hay, needle) = (text(args[0], "FIND")?, text(args[1], "FIND")?);
+            Value::Int(match hay.as_str().find(needle.as_str()) {
+                Some(b) if !needle.is_empty() => hay.as_str()[..b].chars().count() as i64 + 1,
+                _ => 0,
+            })
+        }
+        _ => unreachable!("not a text function"),
+    })
+}
+
 pub fn call(func: &Func, args: &[Value]) -> OpResult {
     match func {
+        Func::Len | Func::Concat | Func::Left | Func::Right | Func::Mid | Func::Find => {
+            string_call(func, args)
+        }
         Func::Abs => Ok(match args[0] {
             Value::Real(r) => Value::Real(r.abs()),
             Value::Time(t) => Value::Time(t.wrapping_abs()),

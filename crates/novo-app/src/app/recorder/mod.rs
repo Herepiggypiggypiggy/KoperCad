@@ -8,6 +8,9 @@
 //! pause, the time span, which rows to show, two measuring cursors, the
 //! trigger and the export.
 
+mod measure_view;
+mod picker;
+
 use std::collections::BTreeSet;
 
 use eframe::egui;
@@ -31,10 +34,20 @@ const SPANS: [(Option<f64>, &str); 5] = [
     (None, "All"),
 ];
 
+/// What the window shows under its toolbar.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub(super) enum View {
+    #[default]
+    Chart,
+    Measure,
+}
+
 /// What the recorder window remembers.
 pub(super) struct RecorderLive {
     pub(super) open: bool,
     pub(super) rec: Recorder,
+    pub(super) view: View,
+    delay: measure_view::Delay,
     /// Seconds across the chart; `None` shows the whole recording.
     span: Option<f64>,
     /// The right edge of the chart while it is held still; `None` follows.
@@ -59,6 +72,8 @@ impl Default for RecorderLive {
         Self {
             open: false,
             rec: Recorder::new(),
+            view: View::Chart,
+            delay: measure_view::Delay::default(),
             span: Some(30.0),
             end: None,
             cursors: [None, None],
@@ -82,7 +97,8 @@ impl RecorderLive {
         self.rec.set_paused(false);
         self.cursors = [None, None];
         self.end = None;
-        // A trigger names a symbol: it may not exist in another drawing.
+        // A trigger or a delay names a symbol: it may not exist in another drawing.
+        self.delay = measure_view::Delay::default();
         self.rec.set_trigger(None);
     }
 
@@ -285,6 +301,10 @@ fn body(
         ui.weak("No row matches: change the filter or the Rows menu.");
         return;
     }
+    if state.view == View::Measure {
+        measure_view::show(ui, state, &diagram, &keys);
+        return;
+    }
     let breaks = state.rec.breaks().to_vec();
     let marks = Marks {
         cursors: state.cursors,
@@ -399,6 +419,9 @@ fn toolbar(
             state.cursors = [None, None];
             state.end = None;
         }
+        ui.separator();
+        ui.selectable_value(&mut state.view, View::Chart, "Chart");
+        ui.selectable_value(&mut state.view, View::Measure, "Measure");
         ui.separator();
         for (span, label) in SPANS {
             if ui.selectable_label(state.span == span, label).clicked() {

@@ -2,8 +2,33 @@
 
 use super::*;
 
+/// A submenu of the right-click menu, which notes in `shown` where it is while it is open.
+fn submenu(
+    ui: &mut egui::Ui,
+    shown: &std::cell::RefCell<Vec<egui::Rect>>,
+    label: &str,
+    rows: impl FnOnce(&mut egui::Ui),
+) {
+    ui.menu_button(label, |ui| {
+        rows(ui);
+        shown.borrow_mut().push(ui.min_rect().expand(10.0));
+    });
+}
+
 impl SchematicView {
     pub(super) fn context_menu(&mut self, ctx: &egui::Context, document: &mut Document) {
+        if self.menu.is_none() {
+            return;
+        }
+        let symbols: Vec<novo_core::SymbolId> = self
+            .selection()
+            .iter()
+            .filter_map(|id| match id {
+                novo_core::AnyId::Symbol(s) => Some(*s),
+                _ => None,
+            })
+            .collect();
+        let tag_pair = self.editor.swappable_devices(document, &symbols);
         let Some(menu) = &mut self.menu else {
             return;
         };
@@ -29,8 +54,8 @@ impl SchematicView {
                 .max(screen.top()),
         );
         let mut full_h = 0.0_f32;
-        // Where the More submenu is shown: a press on it is a press on the menu.
-        let mut more_rect: Option<egui::Rect> = None;
+        // Where the open submenus are: a press on one is a press on the menu.
+        let submenus = std::cell::RefCell::new(Vec::<egui::Rect>::new());
         let area = egui::Area::new(egui::Id::new("novo-editor-context"))
             .order(egui::Order::Foreground)
             .constrain(false)
@@ -73,7 +98,7 @@ impl SchematicView {
                                 chosen = Some(MenuChoice::Command(id));
                             }
                         }
-                        ui.menu_button("Paste special", |ui| {
+                        submenu(ui, &submenus, "Paste special", |ui| {
                             for (label, id) in [
                                 ("Paste, keep the original tags", "edit.paste_keep_tags"),
                                 ("Paste in place", "edit.paste_in_place"),
@@ -101,7 +126,7 @@ impl SchematicView {
                         if menu_row(ui, &self.shortcuts, "Add review note…", "notes.add") {
                             chosen = Some(MenuChoice::Command("notes.add"));
                         }
-                        ui.menu_button("Page", |ui| {
+                        submenu(ui, &submenus, "Page", |ui| {
                             if kit_row(ui, "New page after this", None) {
                                 chosen = Some(MenuChoice::NewPage);
                                 ui.close();
@@ -162,7 +187,7 @@ impl SchematicView {
                                 }
                             }
                         });
-                        ui.menu_button("New…", |ui| {
+                        submenu(ui, &submenus, "New…", |ui| {
                             let field = ui.add(
                                 egui::TextEdit::singleline(&mut menu.new_potential)
                                     .hint_text("Potential name")
@@ -177,7 +202,7 @@ impl SchematicView {
                             }
                         });
                         if !feed.others.is_empty() {
-                            ui.menu_button("Other…  ▸", |ui| {
+                            submenu(ui, &submenus, "Other…  ▸", |ui| {
                                 for (i, spec) in feed.others.iter().enumerate() {
                                     if kit_row(ui, &spec.name, None) {
                                         chosen = Some(MenuChoice::Other(i));
@@ -301,7 +326,7 @@ impl SchematicView {
                                 chosen = Some(MenuChoice::Command("terminal.disconnect"));
                             }
                         }
-                        ui.menu_button("Strip number", |ui| {
+                        submenu(ui, &submenus, "Strip number", |ui| {
                             for (label, id) in [
                                 ("Up", "terminal.strip_up"),
                                 ("Down", "terminal.strip_down"),
@@ -335,7 +360,7 @@ impl SchematicView {
                         {
                             chosen = Some(MenuChoice::Command("draw.tidy"));
                         }
-                        ui.menu_button("Wire number", |ui| {
+                        submenu(ui, &submenus, "Wire number", |ui| {
                             for (label, id) in [
                                 ("Set wire number…", "wires.set_number"),
                                 ("Unlock wire number", "wires.unlock_number"),
@@ -375,6 +400,11 @@ impl SchematicView {
                     }
                                     let fault_row = !menu.wires.is_empty() || menu.symbols > 0;
                     let mut rows = |ui: &mut egui::Ui| {
+                        if let Some(pair) = tag_pair
+                            && kit_row(ui, "Swap tags", None)
+                        {
+                            chosen = Some(MenuChoice::SwapTags(pair));
+                        }
                         if menu.symbols > 0
                             && menu_row(ui, &self.shortcuts, "Zoom to selection", "view.zoom_selection")
                         {
@@ -412,6 +442,15 @@ impl SchematicView {
                         }
                     };
                     rows(ui);
+                    if menu.symbols > 0
+                        && kit_row(
+                            ui,
+                            "Move to page…",
+                            Some("The whole circuit to a free place on another page, with its links kept"),
+                        )
+                    {
+                        chosen = Some(MenuChoice::Command("edit.move_to_page"));
+                    }
                     if menu_row(ui, &self.shortcuts, "Add review note…", "notes.add") {
                         chosen = Some(MenuChoice::Command("notes.add"));
                     }
@@ -431,10 +470,9 @@ impl SchematicView {
                     }
                     };
                     if object {
-                        ui.menu_button("More", |ui| {
+                        submenu(ui, &submenus, "More", |ui| {
                             ui.set_width(240.0);
                             tail(ui);
-                            more_rect = Some(ui.min_rect().expand(10.0));
                         });
                     } else {
                         tail(ui);
@@ -448,8 +486,7 @@ impl SchematicView {
             && !area.response.contains_pointer()
             && !ctx
                 .input(|i| i.pointer.latest_pos())
-                .zip(more_rect)
-                .is_some_and(|(p, r)| r.contains(p));
+                .is_some_and(|p| submenus.borrow().iter().any(|r| r.contains(p)));
         menu.opened = false;
         // The height the whole menu wants, not the part the screen shows, so the next frame
         // places a tall menu where all of it (or the window's height of it) fits.
@@ -554,6 +591,9 @@ impl SchematicView {
             Some(MenuChoice::ConnectFrom(symbol, pin)) => {
                 self.editor.begin_wire_at_pin(document, symbol, pin);
             }
+            Some(MenuChoice::SwapTags(pair)) => {
+                self.editor.swap_tags(document, pair);
+            }
             Some(MenuChoice::Command(id)) => self.commands.push(id),
             Some(MenuChoice::MakeCable) => self.editor.request_cable(menu_wires),
             Some(MenuChoice::NewPage) => {
@@ -614,6 +654,8 @@ enum MenuChoice {
     Key(EditorKey),
     /// Start a wire at this pin.
     ConnectFrom(novo_core::SymbolId, u16),
+    /// Give each of the two selected devices the other's tag.
+    SwapTags([novo_core::DeviceId; 2]),
     NewPage,
     MakeCable,
     Command(&'static str),

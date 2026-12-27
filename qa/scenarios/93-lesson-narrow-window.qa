@@ -1,6 +1,7 @@
 @title Longest lesson step in a narrow window
 @area Learn
 @sizes 1024x600
+@auto_next
 key ctrl+k
 wait 4
 text "Does the breaker"

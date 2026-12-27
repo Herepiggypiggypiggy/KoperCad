@@ -371,7 +371,7 @@ fn read_device(project: &Project, id: DeviceId, kind: DeviceType) -> Option<Proj
     let mut assumed = Vec::new();
     let num = |key: &str| lookup(project, id, |p| number(p, key));
     let txt = |key: &str| lookup(project, id, |p| text(p, key));
-    let icu_ka = num("breaking_capacity_ka").filter(|k| *k > 0.0);
+    let icu_ka = crate::calc_checks::breaking_ka(project, id);
     // An overload relay does not break a fault: no capacity to enter.
     if icu_ka.is_none() && kind != DeviceType::OverloadRelay {
         assumed.push("breaking capacity not entered, not checked".to_string());

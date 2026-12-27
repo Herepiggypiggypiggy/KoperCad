@@ -33,13 +33,14 @@ wait 6
 wait 12
 shot 02-open-parts-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 search
 expect "Search by order number"
 shot 03-search-card
 wait 12
 shot 03-search-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 4 one-click-import
@@ -59,13 +60,14 @@ check_layout
 try click_text "Next"
 wait 12
 note step 6 not-yet
-expect "Putting the part on a device"
+expect "Put a part on the contactor"
 shot 06-not-yet-card
-wait 12
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
+try click_text "Do it for me"
+wait 25
 shot 06-not-yet-after
 check_layout
-try click_text "Next"
-wait 12
 note step 7 drop-in
 expect "Or drop a file on the window"
 shot 07-drop-in-card

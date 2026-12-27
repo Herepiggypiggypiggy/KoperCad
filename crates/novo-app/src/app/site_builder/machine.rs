@@ -7,6 +7,8 @@
 
 use std::collections::BTreeMap;
 
+use serde_json::{Value, json};
+
 use novo_addons::kit_content::generators;
 use novo_core::{DeviceTag, Document};
 use novo_examples::gallery::template::crane::build_crane_template_on;
@@ -25,11 +27,34 @@ pub(in crate::app) fn runnable(id: &str) -> bool {
     generators::generator(id).is_some_and(|g| g.into_site)
 }
 
-/// The project generator `id` makes with its default answers.
-pub(in crate::app) fn build(id: &str) -> Result<Document, String> {
+/// Machine types a generator would draw as something else: the crane generator makes an
+/// overhead crane, whatever the type asked for.
+const NO_DESIGN: [&str; 3] = ["crane.gantry", "crane.jib", "crane.monorail"];
+
+/// Whether Generate draws this machine's own design.
+pub(in crate::app) fn draws(inst: &Instance) -> bool {
+    !NO_DESIGN.contains(&inst.snapshot.module_id.as_str())
+        && inst.wizard.get("generator").is_some_and(|g| runnable(g))
+}
+
+/// A module's answer, as typed in its descriptor, as the generator reads it.
+fn answer(text: &str) -> Value {
+    serde_json::from_str::<Value>(text)
+        .ok()
+        .filter(|v| v.is_boolean() || v.is_number())
+        .unwrap_or_else(|| json!(text))
+}
+
+/// The project generator `id` makes for a machine with these answers; the generator's
+/// defaults fill in the rest.
+pub(in crate::app) fn build(
+    id: &str,
+    wizard: &BTreeMap<String, String>,
+) -> Result<Document, String> {
     let spec = generators::generator(id).ok_or_else(|| format!("no generator {id}"))?;
-    let none = BTreeMap::new();
-    let get = |key: &str| param_value(spec, &none, key);
+    let answers: BTreeMap<String, Value> =
+        wizard.iter().map(|(k, v)| (k.clone(), answer(v))).collect();
+    let get = |key: &str| param_value(spec, &answers, key);
     let mut doc = Document::default();
     let spec = match id {
         "generate.pump_station" => {

@@ -367,3 +367,60 @@ fn stop_releases_the_seal_in_and_a_stale_hand_state_does_not_latch_it() {
     assert!(!rest.poles.is_closed(seal, 0), "stale hold contact opens");
     assert!(!rest.poles.is_closed(lampc, 0), "stale lamp contact opens");
 }
+
+/// Two seal-in circuits side by side: letting go of what depends on one contactor leaves the
+/// other one in.
+#[test]
+fn a_repair_lets_go_of_its_own_circuit_only() {
+    let mut doc = Document::default();
+    let (coils, _) = doc
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let l1 = tx.add_potential("L1", PotentialKind::Line)?;
+            let n = tx.add_potential("N", PotentialKind::Neutral)?;
+            let feed = put(
+                tx,
+                page,
+                "t/feed",
+                0.0,
+                SymbolRole::PotentialFeed { potential: l1 },
+            );
+            let neutral = put(
+                tx,
+                page,
+                "t/feed",
+                10.0,
+                SymbolRole::PotentialFeed { potential: n },
+            );
+            let mut coils = Vec::new();
+            for (i, tag) in ["K1", "K2"].into_iter().enumerate() {
+                let k = tx.add_device(DeviceTag::product(tag), "")?;
+                let dev = |main| SymbolRole::Device { device: k, main };
+                let y = 20.0 + 40.0 * i as f64;
+                let seal = put(tx, page, "t/contact/no", y, dev(false));
+                let coil = put(tx, page, "t/coil", y + 10.0, dev(true));
+                tx.connect(Endpoint::pin(feed, 1), Endpoint::pin(seal, 0))?;
+                tx.connect(Endpoint::pin(seal, 1), Endpoint::pin(coil, 0))?;
+                tx.connect(Endpoint::pin(coil, 1), Endpoint::pin(neutral, 1))?;
+                coils.push(coil);
+            }
+            Ok(coils)
+        })
+        .unwrap();
+    let project = doc.project();
+    let held: BTreeSet<SymbolId> = coils.iter().copied().collect();
+    let none = BTreeSet::new();
+    let netlist = project.netlist();
+    let now = settle(project, &netlist, &PoleState::all_open(), &none, &held);
+    assert_eq!(now.energized, held, "both hold themselves in");
+    let gone = novo_sim::inject::resting_after_repair(
+        project,
+        &PoleState::all_open(),
+        &none,
+        &held,
+        &Clock::default(),
+        &["-K1"],
+    )
+    .unwrap();
+    assert_eq!(gone, BTreeSet::from([coils[0]]));
+}

@@ -594,6 +594,11 @@ impl NovoApp {
         } else {
             [560.0, 640.0]
         };
+        if in_lesson {
+            // Under the top bar: the ring of a later step points at its Commissioning button
+            // (PC2-15), which the window covered when it opened at the top of the screen.
+            super::panel::keep_below_bar(ctx);
+        }
         let mut dialog = super::panel::dialog(ctx, "Bench output", size);
         if in_lesson {
             dialog = dialog.floating();
@@ -605,7 +610,8 @@ impl NovoApp {
                 // A docked pane scrolls both ways, which gives the content an
                 // endless width: wrap the button rows at the visible width so
                 // every control stays reachable.
-                ui.set_max_width(ui.clip_rect().width().max(200.0));
+                let visible = ui.clip_rect().right() - ui.cursor().left();
+                ui.set_max_width(visible.max(200.0));
                 if let Some(ready) = meter {
                     super::autopilot::meter(ui, ready);
                     ui.add_space(6.0);
@@ -684,13 +690,16 @@ impl NovoApp {
         match action {
             Some(Act::Run(command)) => self.run_command(ctx, command, None),
             Some(Act::ExportWorkshop) => {
+                self.learn_command("export.workshop");
                 self.export_workshop();
             }
             Some(Act::PreviewWorkshop) => self.open_print_preview_workshop(),
             Some(Act::ExportScaleCheck) => {
+                self.learn_command("export.scale_check");
                 self.export_scale_check();
             }
             Some(Act::ExportPacket) => {
+                self.learn_command("export.bench_packet");
                 self.export_bench_packet();
             }
             Some(Act::ExportCut) => {
@@ -1122,6 +1131,7 @@ fn cut_table(ui: &mut egui::Ui, jobs: &[WireCutJob]) {
         col("Colour", TableAlign::Left),
         col("From", TableAlign::Left),
         col("To", TableAlign::Left),
+        col("Strip mm", TableAlign::Right),
         col("Cut mm", TableAlign::Right),
         col("Basis", TableAlign::Left),
         col("Bundle", TableAlign::Left),
@@ -1130,7 +1140,7 @@ fn cut_table(ui: &mut egui::Ui, jobs: &[WireCutJob]) {
     let bar = ui.spacing().scroll.allocated_width() + 4.0;
     let widths = column_widths_min(
         ui.available_width() - bar,
-        &[1.4, 0.8, 1.2, 3.0, 3.0, 1.4, 1.6, 1.1, 1.3],
+        &[1.4, 0.8, 1.2, 3.0, 3.0, 1.2, 1.4, 1.6, 1.1, 1.3],
         &header_min_widths(ui, &columns),
     );
     table_header(ui, &columns, &widths, None);
@@ -1141,13 +1151,14 @@ fn cut_table(ui: &mut egui::Ui, jobs: &[WireCutJob]) {
         .show_rows(ui, ROW_HEIGHT + 1.0, jobs.len(), |ui, range| {
             for i in range {
                 let j = &jobs[i];
-                let texts = cut_row_texts(j);
+                let mut texts = cut_row_texts(j).to_vec();
+                texts.insert(5, strip_text(j));
                 let cells: Vec<TableCell<'_>> = texts
                     .iter()
                     .enumerate()
                     .map(|(c, text)| TableCell {
                         text,
-                        numeric: c == 1 || c == 5,
+                        numeric: matches!(c, 1 | 5 | 6),
                     })
                     .collect();
                 let state = if is_estimate(&j.basis) {
@@ -1158,6 +1169,12 @@ fn cut_table(ui: &mut egui::Ui, jobs: &[WireCutJob]) {
                 table_row(ui, &columns, &widths, &cells, state, ("bench_cut", i));
             }
         });
+}
+
+/// What to strip at each end, `end A / end B` in millimetres (R2B36-2).
+fn strip_text(j: &WireCutJob) -> String {
+    let mm = |v: Option<f64>| v.map_or_else(|| "-".to_owned(), |v| format!("{v}"));
+    format!("{} / {}", mm(j.end_a.strip_mm), mm(j.end_b.strip_mm))
 }
 
 /// The nine cells of one cut-list row: wire, mm², colour, from, to, cut
@@ -1222,7 +1239,11 @@ fn ferrule_tab(
                         .decimals(2)
                         .width(64.0),
                 );
-                ui.add(egui::TextEdit::singleline(&mut size.colour).desired_width(90.0));
+                ui.add(
+                    egui::TextEdit::singleline(&mut size.colour)
+                        .desired_width(90.0)
+                        .min_size(egui::vec2(72.0, 0.0)),
+                );
                 ui.add(
                     novo_theme::kit::NumberField::new(&mut size.length_mm)
                         .step(0.5)

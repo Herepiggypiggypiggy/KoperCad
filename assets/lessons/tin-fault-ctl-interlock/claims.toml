@@ -1,0 +1,3 @@
+tests = [
+  "crates/novo-app/src/app/lesson/claims_supply_fault_tests.rs::the_interlock_lesson_says_only_the_interlock_reads_open",
+]
