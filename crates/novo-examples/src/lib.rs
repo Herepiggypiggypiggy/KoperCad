@@ -11,7 +11,6 @@ pub mod crane_profile;
 pub mod defects;
 pub mod external;
 pub mod filing;
-pub mod fit_blocks;
 pub mod gallery;
 pub mod gates;
 pub mod lineup;

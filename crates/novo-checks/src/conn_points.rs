@@ -126,6 +126,8 @@ pub(crate) fn run(cx: &Context<'_>, out: &mut Vec<Problem>) {
     let project = cx.project;
     let mut count: BTreeMap<(SymbolId, u16), Vec<&Wire>> = BTreeMap::new();
     let mut warned: std::collections::BTreeSet<(SymbolId, u16)> = Default::default();
+    // A block is named once, however many conductors it is too small for.
+    let mut blocks_named: std::collections::BTreeSet<String> = Default::default();
     for wire in project.wires() {
         let section = wire_section(project, wire);
         for end in [wire.from, wire.to] {
@@ -160,6 +162,7 @@ pub(crate) fn run(cx: &Context<'_>, out: &mut Vec<Problem>) {
                 && let Some(mm2) = section
                 && let Some((block, max, _)) = ladder_block_at(project, at_pin)
                 && mm2 > max + EPS
+                && blocks_named.insert(place.to_string())
             {
                 let mut p = Problem::new(
                     ProblemKind::WireRange,

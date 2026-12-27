@@ -174,3 +174,19 @@ fn a_block_that_is_too_small_says_what_the_block_has_to_take() {
     let need = needs.values().next().unwrap();
     assert_eq!((need.conductor_mm2, need.protection_a), (10.0, Some(32.0)));
 }
+
+#[test]
+fn the_repair_puts_a_block_that_holds_it_on_every_terminal_at_once() {
+    let mut doc = board_with_block("3044076", 10.0, 32.0);
+    let (changed, _) = doc
+        .transact("Larger blocks", novo_checks::use_larger_blocks)
+        .unwrap();
+    assert_eq!(changed, 3);
+    assert!(too_small(&doc).is_empty(), "{:?}", too_small(&doc));
+    assert!(novo_checks::undersized_blocks(doc.project()).is_empty());
+    let block = doc.project().parts().find(|p| p.order_number == "3044160");
+    assert!(
+        block.is_some_and(|p| !p.description.is_empty()),
+        "{block:?}"
+    );
+}

@@ -325,7 +325,7 @@ pub fn plan_cabinet_choice(
     ducted_only: bool,
 ) -> ModelResult<Option<String>> {
     // The strips take their final width before the cabinet is sized around them.
-    crate::fit_blocks::fit_terminal_blocks(tx)?;
+    novo_checks::use_larger_blocks(tx)?;
     let size = match only {
         Some(name) => Some(name.to_string()),
         None => size_with_pilots_on_the_plate(tx.project(), cab, request, ducted_only)?,

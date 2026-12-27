@@ -614,6 +614,14 @@ impl NovoApp {
                             self.fix_pin_names(*i);
                             ui.close();
                         }
+                        if is_small_block(p) {
+                            let fix = ui.button(LARGER_BLOCKS);
+                            self.learn_row("issues.list", LARGER_BLOCKS, fix.rect);
+                            if fix.clicked() {
+                                self.use_larger_blocks();
+                                ui.close();
+                            }
+                        }
                         if p.kind == novo_checks::ProblemKind::PeBlock {
                             let fix = ui.button("Use the PE block 3044092");
                             self.learn_row("issues.list", "Use the PE block 3044092", fix.rect);
@@ -973,6 +981,29 @@ impl NovoApp {
         }
     }
 
+    /// "Use larger terminal blocks": every terminal with a block too small for
+    /// its conductor or protective device gets one that holds it, as one undo
+    /// step.
+    pub(super) fn use_larger_blocks(&mut self) {
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        match doc.transact("Use larger terminal blocks", novo_checks::use_larger_blocks) {
+            Ok((0, _)) => self.message(
+                Level::Error,
+                "No block in the catalogue holds that: land the conductor on the device",
+            ),
+            Ok((changed, changes)) => {
+                self.changed_outside_canvas(&changes);
+                self.message(
+                    Level::Info,
+                    format!("{changed} terminals now have a larger block: check the rail has room"),
+                );
+            }
+            Err(e) => self.message(Level::Error, format!("Could not change the blocks: {e}")),
+        }
+    }
+
     /// "Convert to 3-pole" on a one-pole contact in a three-phase feed: the
     /// device's contacts become one 3-pole power contact symbol, tag and
     /// wires kept, as one undo step.
@@ -1197,6 +1228,15 @@ fn explain_question(p: &Problem) -> String {
          it names if you are allowed to. This is your reading, not the program's verdict.",
         p.severity, p.message
     )
+}
+
+/// The label of the repair for a block that is too small.
+pub(super) const LARGER_BLOCKS: &str = "Use larger terminal blocks";
+
+/// Whether a row says a terminal block of the catalogue is too small for its
+/// conductor or protective device.
+pub(super) fn is_small_block(p: &novo_checks::Problem) -> bool {
+    p.kind == novo_checks::ProblemKind::WireRange && p.message.contains("use a larger block")
 }
 
 #[cfg(test)]
