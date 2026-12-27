@@ -66,10 +66,12 @@ Maak de as zwaarder: tien keer de traagheid van de vorige les.
 """
 how = [
   "Click the tab Safe distance and stop, next to Functions and calculator.",
+  "So that all the fields are in view, press the expand button at the top right of the window.",
   "Set Inertia kg m2 to 0.5 and press Enter. Press STO next to Drive stop.",
 ]
 how_nl = [
   "Klik op het tabblad Safe distance and stop, naast Functions and calculator.",
+  "Zodat alle velden in beeld zijn, druk op de uitbreidknop rechtsboven in het venster.",
   "Zet Inertia kg m2 op 0.5 en druk op Enter. Druk op STO naast Drive stop.",
 ]
 manual = "The tabs and fields of the Safety window have no lesson anchor and no check yet: the learner does it and reads the result."

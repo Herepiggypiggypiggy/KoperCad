@@ -105,10 +105,12 @@ Dien één bevinding in waar je zeker van bent. Noem het apparaat, kies de soort
 """
 how = [
   "Click the device, then press {ui:review.use_selection}.",
+  "Type a few words in What is wrong, for example what the fault is.",
   "Pick a kind and press {ui:review.add}.",
 ]
 how_nl = [
   "Klik het apparaat aan en druk op {ui:review.use_selection}.",
+  "Typ een paar woorden in What is wrong, bijvoorbeeld wat de fout is.",
   "Kies een soort en druk op {ui:review.add}.",
 ]
 hints = [
