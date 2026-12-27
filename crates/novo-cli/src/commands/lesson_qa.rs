@@ -683,14 +683,18 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
 fn unwalked_how(lesson: &Lesson) -> Vec<String> {
     let mut found = Vec::new();
     for (n, step) in lesson.steps.iter().enumerate() {
-        let holds = step
-            .solve
-            .iter()
-            .any(|op| matches!(op, SolveOp::Key(k) if k.hold.is_some()));
+        // A live push on a pushbutton is already walked as a hold, and a latch is Shift+click.
+        let holds = step.solve.iter().any(|op| match op {
+            SolveOp::Key(k) => k.hold.is_some(),
+            SolveOp::LivePole(p) => p.live_pole.device.trim_start_matches('-').starts_with('S'),
+            _ => false,
+        });
         for line in &step.how {
             // Holding Shift or Ctrl while clicking is in the solve ops as an added selection.
             let low = line.to_lowercase().replace("**", "");
-            let low = low.replace("hold shift", "").replace("hold ctrl", "");
+            let low = ["hold shift", "hold ctrl", "not hold", "no need to hold"]
+                .iter()
+                .fold(low, |l, p| l.replace(p, ""));
             let hold = !holds
                 && low
                     .split(|c: char| !c.is_alphanumeric())
