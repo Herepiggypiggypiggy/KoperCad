@@ -87,18 +87,6 @@ fn faults(project: &Project) -> Vec<String> {
     let held: BTreeSet<String> = project
         .symbols()
         .filter(|s| off.energized.contains(&s.id))
-        // Brake coils behind a rectifier: the live view takes the named DC output as a supply of
-        // its own (a simulator matter, not the drawing: the rectifier is fed behind the switch).
-        .filter(|s| {
-            !(0..s.pins.len()).any(|i| {
-                let end = Endpoint::pin(s.id, i as u16);
-                off.solution
-                    .of(&netlist, end)
-                    .potential()
-                    .and_then(|p| project.potential(p))
-                    .is_some_and(|p| p.name.starts_with("BRK_DC"))
-            })
-        })
         .map(|s| tag(project, s))
         .collect();
     if !held.is_empty() {
