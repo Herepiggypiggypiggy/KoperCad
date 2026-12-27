@@ -1960,6 +1960,8 @@ impl NovoApp {
                 let folded = self.cabinet.unplaced_folded
                     ^ (self.split.active() && ui.available_width() < 600.0);
                 let mut fold_toggle = false;
+                let picked_now = self.cabinet_selected();
+                let mut picked_row = None;
                 let unplaced_panel = if folded {
                     // A thin strip: the count and a button to bring the list back.
                     egui::Panel::left("cabinet_unplaced_strip")
@@ -2028,7 +2030,7 @@ impl NovoApp {
                                 .show(ui, |ui| {
                                     for (id, tag, size) in &unplaced_list {
                                         let row_id = egui::Id::new(("cabinet_device", *id));
-                                        let picked = self.cabinet_selected() == [*id];
+                                        let picked = picked_now == [*id];
                                         let row = ui.dnd_drag_source(row_id, *id, |ui| {
                                             let _ = ui.selectable_label(picked, tag.as_str());
                                             ui.weak(size.as_str());
@@ -2042,10 +2044,7 @@ impl NovoApp {
                                             )
                                             .clicked()
                                         {
-                                            self.cabinet.view.selection.apply(
-                                                [novo_canvas::cabinet::box_item(*id)],
-                                                novo_canvas::selection::SelectOp::Replace,
-                                            );
+                                            picked_row = Some(*id);
                                         }
                                         ui.add_space(2.0);
                                     }
@@ -2075,6 +2074,12 @@ impl NovoApp {
                 };
                 if fold_toggle {
                     self.cabinet.unplaced_folded ^= true;
+                }
+                if let Some(id) = picked_row {
+                    self.cabinet.view.selection.apply(
+                        [novo_canvas::cabinet::box_item(id)],
+                        novo_canvas::selection::SelectOp::Replace,
+                    );
                 }
                 cabinet_bar::note_rect_in(
                     ui,
