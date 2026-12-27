@@ -45,8 +45,8 @@ The EMC panel opens beside the plate and draws every wire in the colour of its c
 text_nl = """
 Het EMC-paneel opent naast de plaat en tekent elke draad in de kleur van zijn klasse. Het paneel zegt meteen dat het een indicatief model is: een ontwerphulp, nooit een conformiteitsresultaat.
 """
-how = ["Click {ui:cabinet.emc} in the bar of the Cabinet."]
-how_nl = ["Klik op {ui:cabinet.emc} in de balk van de kast."]
+how = ["Click {ui:cabinet.emc} in the bar of the Cabinet. When the window is narrow it is under the more button of that bar."]
+how_nl = ["Klik op {ui:cabinet.emc} in de balk van de kast. Is het venster smal, dan staat hij onder de knop meer van die balk."]
 point = { ui = "cabinet.emc" }
 expect = { showing = "cabinet.emc" }
 solve = [ { command = "cabinet.emc" } ]
@@ -75,7 +75,7 @@ Elke storende lijn krijgt een zachte band om zich heen. Een draad van een rustig
 how = ["Click {ui:emc.plate.keepclear} in the panel."]
 how_nl = ["Klik op {ui:emc.plate.keepclear} in het paneel."]
 point = { ui = "emc.plate.keepclear" }
-expect = { clicked = "emc.plate.keepclear" }
+expect = { showing = "emc.plate.keepclear" }
 solve = [ { ui_click = "emc.plate.keepclear" } ]
 
 [[step]]

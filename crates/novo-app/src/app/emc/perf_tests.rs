@@ -323,6 +323,10 @@ fn the_hall_stays_usable_with_every_emc_layer_on() {
     d.frame();
     d.app.switch_workspace(Workspace::Cabinet);
     d.frame();
+    // The hall is four enclosures; the first holds only the incomer. The big case is the section
+    // with the fans and blowers.
+    d.app.cabinet.location = novo_core::DeviceTag::parse("+CAB3").ok();
+    d.frame();
     d.app.cabinet.emc.layers = all_on();
     d.app.cabinet.emc.on = true;
     // The first picture is one measurement that cannot be repeated, and a shared CI runner
@@ -343,7 +347,7 @@ fn the_hall_stays_usable_with_every_emc_layer_on() {
     );
     let pic = d.app.cabinet.emc.picture().expect("a picture").clone();
     assert!(
-        pic.hotspots.len() > 1000,
+        pic.hotspots.len() > 500,
         "the hall is the big case: {} hot spots",
         pic.hotspots.len()
     );

@@ -4237,7 +4237,7 @@ kind = "symbol"
 page = "1"
 id = "c1_sto1"
 symbol = "iec/coils/contactor"
-at = [ 400.0, 78.0,]
+at = [ 350.0, 78.0,]
 tag = "=CRN+CAB1-K17"
 
 [[element]]
@@ -4245,7 +4245,7 @@ kind = "feed"
 page = "1"
 id = "c1_sto1g"
 potential = "C1.0V48"
-at = [ 400.0, 102.0,]
+at = [ 350.0, 102.0,]
 down = true
 
 [[element]]
@@ -4261,7 +4261,7 @@ kind = "symbol"
 page = "1"
 id = "c1_sto2"
 symbol = "iec/coils/contactor"
-at = [ 440.0, 78.0,]
+at = [ 378.0, 78.0,]
 tag = "=CRN+CAB1-K18"
 
 [[element]]
@@ -4269,7 +4269,7 @@ kind = "feed"
 page = "1"
 id = "c1_sto2g"
 potential = "C1.0V48"
-at = [ 440.0, 102.0,]
+at = [ 378.0, 102.0,]
 down = true
 
 [[element]]
@@ -4285,7 +4285,7 @@ kind = "symbol"
 page = "8"
 id = "c2_sto1"
 symbol = "iec/coils/contactor"
-at = [ 400.0, 78.0,]
+at = [ 350.0, 78.0,]
 tag = "=CRN+CAB2-K17"
 
 [[element]]
@@ -4293,7 +4293,7 @@ kind = "feed"
 page = "8"
 id = "c2_sto1g"
 potential = "C2.0V48"
-at = [ 400.0, 102.0,]
+at = [ 350.0, 102.0,]
 down = true
 
 [[element]]
@@ -4309,7 +4309,7 @@ kind = "symbol"
 page = "8"
 id = "c2_sto2"
 symbol = "iec/coils/contactor"
-at = [ 440.0, 78.0,]
+at = [ 378.0, 78.0,]
 tag = "=CRN+CAB2-K18"
 
 [[element]]
@@ -4317,7 +4317,7 @@ kind = "feed"
 page = "8"
 id = "c2_sto2g"
 potential = "C2.0V48"
-at = [ 440.0, 102.0,]
+at = [ 378.0, 102.0,]
 down = true
 
 [[element]]

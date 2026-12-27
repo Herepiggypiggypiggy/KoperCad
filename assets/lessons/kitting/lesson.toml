@@ -112,8 +112,8 @@ text = """
 text_nl = """
 **Shopping list** voegt de voorraadregels samen met de onderdelenlijst: From, Item, Need, Have, Buy. Wat je al hebt wordt eraf gehaald voordat iets gekocht wordt. Geef een voorraaditem een bestelnummer en het voegt samen met de regel van de onderdelenlijst met dat nummer.
 """
-point = { ui = "bench.tab.kitting" }
-manual = "reading step: the shopping list fold is not anchored; QA 211 opens it"
+point = { ui = "bench.kitting_shopping" }
+manual = "reading step: QA 211 opens the shopping list fold"
 
 [[step]]
 id = "stock"
@@ -127,8 +127,8 @@ text_nl = """
 Open **Stock the shop buys and holds**: de staaflengtes die je koopt, de zaagsnede, de restlengte die je bewaart, de rollengte, het deel dat per rol achterblijft en de verpakkingen. Scroll naar **On hand** onderaan: het neemt één item per regel, zoals "rail 1200 x2" of "wire 1.5 BK 37.5 m".
 **Save to project** bewaart de instellingen in het project als één undo-stap.
 """
-point = { ui = "bench.tab.kitting" }
-manual = "reading step: the settings fold is not anchored; QA 211 opens it"
+point = { ui = "bench.kitting_stock" }
+manual = "reading step: QA 211 opens the settings fold"
 
 [[step]]
 id = "export"

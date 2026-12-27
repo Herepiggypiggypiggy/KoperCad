@@ -717,6 +717,21 @@ mod tests {
     }
 
     #[test]
+    fn a_smaller_fan_of_the_same_kind_does_not_count_as_already_added() {
+        use crate::app::view3d::vents::Suggestion;
+        let e = enclosure();
+        let small = Suggestion::for_test(Kind::FilterFan, 1, 250.0);
+        let big = Suggestion::for_test(Kind::FilterFan, 1, 600.0);
+        let mut set = HeatSettings::default();
+        set.add(small.specs_for_test(&e)[0]);
+        assert!(small.already_in_for_test(&set, 1));
+        assert!(!big.already_in_for_test(&set, 1));
+        set.add(big.specs_for_test(&e)[0]);
+        assert!(big.already_in_for_test(&set, 1));
+        assert!(!big.already_in_for_test(&set, 2));
+    }
+
+    #[test]
     fn a_proposed_fan_comes_with_the_grille_that_lets_the_air_through() {
         use crate::app::view3d::vents::Suggestion;
         let e = enclosure();

@@ -13,4 +13,5 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 
 Devices without parts
 Tag,Description,Kind
+"=""=A1+CAB-X0""",Terminals N have no part,Terminal strip
 "=""=A1-W0""",Supply cable 4G4,Cable

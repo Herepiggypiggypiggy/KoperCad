@@ -116,6 +116,15 @@ fn rename_opens_the_title_box_and_move_reorders() {
     d.frame();
     assert!(d.app.ol.rename.is_some(), "the title is being edited");
     assert!(d.app.outline_open, "the Pages panel opens to show the box");
+    d.app.ol.rename = None;
+    d.app.page_filter = "no such page".into();
+    d.app.run_command(&ctx, "page.rename", None);
+    d.frame();
+    assert!(
+        d.app.page_filter.is_empty(),
+        "an old search does not hide the box"
+    );
+    assert!(d.app.ol.rename.is_some());
 }
 
 #[test]

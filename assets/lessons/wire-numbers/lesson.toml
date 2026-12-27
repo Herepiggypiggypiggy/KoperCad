@@ -217,12 +217,12 @@ Renumber wires opent het venster in de stand Renumber: het nummert alle draden o
 how = [
   "Press {key:view.command_palette}, type **renumber wires** and press Enter",
   "In the window, check that **Project** is chosen next to Wires",
-  "Click **Renumber**, then close the pane with the **X** in its header or {key:edit.escape}",
+  "Click **Renumber**",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **renumber wires** en druk op Enter",
   "Controleer in het venster dat naast Wires **Project** gekozen is",
-  "Klik op **Renumber** en sluit het paneel met het **X** in de kop of {key:edit.escape}",
+  "Klik op **Renumber**",
 ]
 demo = [
   { press = "view.command_palette" },
@@ -233,7 +233,7 @@ demo = [
 # wire selected it still opens on "Project" in Renumber mode (open_numbering, SC-01).
 # Test: the click on Renumber applies one undo step; 5 renumbered (4 land on their own number), the typed net keeps 100.
 point = { ui = "palette.button" }
-expect = { all = [ { command = "wires.renumber" }, { signal = "wire_numbers_project" }, { signal = "wire_numbers_applied" } ] }
+expect = { all = [{ command = "wires.renumber" }, { signal = "wire_numbers_project" }, { signal = "wire_numbers_applied" }] }
 pause = true
 solve = [ { select = "" }, { command = "wires.renumber" }, { ui_click = "numbering.apply" } ]
 

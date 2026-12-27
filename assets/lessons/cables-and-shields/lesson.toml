@@ -115,10 +115,10 @@ id = "draw-line"
 title = "Draw the line across both wires"
 title_nl = "Trek de lijn over beide draden"
 text = """
-Click on the empty page left of the first transmitter wire, then right of the second wire, and finish the line. Both wires become one 3-core cable, -W1; its third core stays free.
+Click on the empty page left of the first transmitter wire, then right of the second wire, and finish the line. Both wires become one 3-core cable, -W1 (the list shows it as =P1-W1); its third core stays free.
 """
 text_nl = """
-Klik op de lege pagina links van de eerste draad van de niveauzender en dan rechts van de tweede draad, en rond de lijn af. Beide draden worden een kabel met 3 aders, -W1; de derde ader blijft vrij.
+Klik op de lege pagina links van de eerste draad van de niveauzender en dan rechts van de tweede draad, en rond de lijn af. Beide draden worden een kabel met 3 aders, -W1 (de lijst toont hem als =P1-W1); de derde ader blijft vrij.
 """
 how = [
   "Click on empty page at the left of the first transmitter wire, about halfway between terminal 4 and -B1",
@@ -187,7 +187,7 @@ pause = true
 
 [[step]]
 id = "free-core"
-title = "See the free core of the transmitter cable"
+title = "The free core of the transmitter cable"
 title_nl = "Zie de vrije ader van de zenderkabel"
 text = """
 Click -W1 in the cable list on the left. Its Cores column reads 2 of 3: the third core has no wire yet, a free core kept for a later addition.
@@ -197,7 +197,7 @@ Klik links in de kabellijst op -W1. De kolom Cores toont 2 of 3: de derde ader h
 """
 how = [
   "Click **=P1-W1** in the list on the left",
-  "Read **2 of 3** in its Cores column",
+  "Its Cores column says **2 of 3**",
 ]
 how_nl = [
   "Klik links in de lijst op **=P1-W1**",
@@ -207,6 +207,8 @@ how_nl = [
 # Test: read_the_cores clicks the label and checks drawer_cable and the 2 of 3 count.
 # GAP solve: no click operation; a reading step.
 pause = true
+expect = { signal = "cable_picked" }
+solve = [ { list_row = { list = "cable.list", row = "=P1-W1" } } ]
 
 [[step]]
 id = "part-length-shield"

@@ -197,6 +197,15 @@ impl DoorState {
         if apply.clicked() {
             ask = Some(Ask::SetEnclosure(draft.enclosure()));
         }
+        // What is wrong stands above the fields: below the form it was off the card at
+        // 1366x768 (R2B32-4).
+        if let (Some(e), Some(report)) = (layout.enclosure.as_ref(), layout.door_report()) {
+            for (bad, text) in sentences(e, &report, tag_of) {
+                if bad {
+                    line(ui, bad, text);
+                }
+            }
+        }
         ui.add_space(4.0);
         let grid = egui::Grid::new("cabinet_door_form")
             .num_columns(2)
@@ -446,8 +455,11 @@ fn report_lines(
     report: &DoorReport,
     tag_of: &impl Fn(u64) -> String,
 ) {
+    // The problems are said above the form; here what is fine.
     for (bad, text) in sentences(e, report, tag_of) {
-        line(ui, bad, text);
+        if !bad {
+            line(ui, bad, text);
+        }
     }
 }
 

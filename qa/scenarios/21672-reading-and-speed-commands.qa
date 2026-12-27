@@ -1,0 +1,44 @@
+@title Reading and speed: high contrast, interface size, theme and frame time from the command field
+@area Schematic
+@sizes 1366x768 1920x1080
+# Where the user finds it: Ctrl+K, then "high contrast", "larger interface", "frame time" or "light or dark theme".
+open_starter_example
+wait 30
+key ctrl+k
+wait 10
+text High contrast on or off
+wait 10
+key enter
+wait 20
+shot high-contrast
+check_layout
+key ctrl+k
+wait 10
+text Larger interface
+wait 10
+key enter
+wait 30
+shot larger-interface
+check_layout
+key ctrl+k
+wait 10
+text Interface size 100 percent
+wait 10
+key enter
+wait 30
+key ctrl+k
+wait 10
+text Show frame time
+wait 10
+key enter
+wait 30
+shot frame-time
+check_layout
+key ctrl+k
+wait 10
+text Light or dark theme
+wait 10
+key enter
+wait 30
+shot light-theme
+check_layout
