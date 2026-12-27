@@ -20,6 +20,9 @@ pub(crate) struct Walk {
     pub real: usize,
     /// One line per step or op the walk cannot do by real input.
     pub gaps: Vec<String>,
+    /// How lines that ask for more than the walk does: the walk clicks what the solve ops say,
+    /// so a hold or "a few more times" in the words is not walked.
+    pub unwalked: Vec<String>,
 }
 
 /// What the walk knows between steps: a tool armed by an earlier step stays armed.
@@ -668,10 +671,42 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
     if text.contains("click_anchor defects.inject") {
         text = text.replacen("@area Learn\n", "@area Learn\n@sizes 1920x1080\n", 1);
     }
-    Walk { text, real, gaps }
+    Walk {
+        unwalked: unwalked_how(lesson),
+        text,
+        real,
+        gaps,
+    }
 }
 
 /// Whether the step's instructions end with Esc closing a window or sheet it opened.
+fn unwalked_how(lesson: &Lesson) -> Vec<String> {
+    let mut found = Vec::new();
+    for (n, step) in lesson.steps.iter().enumerate() {
+        let holds = step
+            .solve
+            .iter()
+            .any(|op| matches!(op, SolveOp::Key(k) if k.hold.is_some()));
+        for line in &step.how {
+            // Holding Shift or Ctrl while clicking is in the solve ops as an added selection.
+            let low = line.to_lowercase().replace("**", "");
+            let low = low.replace("hold shift", "").replace("hold ctrl", "");
+            let hold = !holds
+                && low
+                    .split(|c: char| !c.is_alphanumeric())
+                    .any(|w| w == "hold" || w == "holding");
+            let repeat = ["more times", "a few times", "again and again"]
+                .iter()
+                .any(|p| low.contains(p));
+            if hold || repeat {
+                let what = if hold { "hold" } else { "repeat" };
+                found.push(format!("step {} {}: {what}: {line}", n + 1, step.id));
+            }
+        }
+    }
+    found
+}
+
 fn closes_with_escape(step: &Step) -> bool {
     step.how.iter().any(|l| {
         l.contains("(Esc)") || l.contains("{key:edit.escape}") && l.to_lowercase().contains("close")
@@ -946,5 +981,14 @@ mod tests {
             "{:?}",
             w.gaps
         );
+    }
+
+    #[test]
+    fn a_how_line_that_asks_for_a_hold_or_repeats_is_reported() {
+        let l = lesson(
+            "[[step]]\nid = \"a\"\ntitle = \"Go\"\ntext = \"x\"\nhow = [\"Hold the button.\", \"Hold **Shift** and click it.\", \"Click Next a few more times.\", \"Click the household tab.\"]\nsolve = [ { command = \"view.fit\" } ]\nexpect = { command = \"view.fit\" }\n",
+        );
+        let w = walk(&l, Library::shared(novo_symbols::Pack::Iec));
+        assert_eq!(w.unwalked.len(), 2, "{:?}", w.unwalked);
     }
 }
