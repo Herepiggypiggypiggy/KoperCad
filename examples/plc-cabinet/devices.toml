@@ -114,7 +114,6 @@ reason = "exported from a built project: replace with a catalogue part"
 [article.props]
 poles = 2.0
 rated_current_a = 10.0
-trip_curve = "B"
 
 [[article]]
 id = "PB-22MM-NC-24V"
@@ -233,6 +232,9 @@ voltage_v = 24.0
 tag = "=PLC+CAB-Q1"
 description = "Incoming breaker"
 article = "MCB-2P-B10"
+
+[device.text_props]
+trip_curve = "B"
 
 
 [[device]]

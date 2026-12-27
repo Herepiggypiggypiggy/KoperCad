@@ -108,6 +108,14 @@ fn bad_input_is_refused_in_plain_words() {
         ..PlcStation::default()
     };
     assert!(st.generate().unwrap_err().0.contains("split"));
+    let st = PlcStation {
+        groups: vec![
+            group("In", SignalKind::DiNo, 1),
+            group("  ", SignalKind::DiNo, 1),
+        ],
+        ..PlcStation::default()
+    };
+    assert_eq!(st.generate().unwrap_err().0, "row 2 has no name");
 }
 
 #[test]
@@ -264,6 +272,16 @@ fn every_wired_channel_shows_its_name_and_address_and_analog_outputs_keep_their_
         })
         .count();
     assert_eq!(shown, 4);
+    let open = project
+        .texts()
+        .filter(|t| {
+            matches!(&t.content, novo_core::TextContent::Literal { text } if text.starts_with("Field side left open"))
+        })
+        .count();
+    assert_eq!(
+        open, 1,
+        "the analog output page says its field side is open"
+    );
 }
 
 #[test]

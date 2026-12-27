@@ -12,10 +12,18 @@ fn the_plc_cabinet_incoming_breaker_states_its_b_curve() {
     let mut doc = Document::new(Project::new(""));
     (spec.build)(&mut doc).expect("the example builds");
     let project = doc.project();
-    let curves: Vec<_> = project
-        .parts()
-        .filter(|p| p.order_number == "MCB-2P-B10")
-        .map(|p| p.properties.get("trip_curve").cloned())
-        .collect();
-    assert_eq!(curves, vec![Some(Value::Text("B".into()))]);
+    let breaker = project
+        .devices()
+        .find(|d| {
+            d.parts.iter().any(|p| {
+                project
+                    .part(*p)
+                    .is_some_and(|p| p.order_number == "MCB-2P-B10")
+            })
+        })
+        .expect("the incoming breaker");
+    assert_eq!(
+        breaker.properties.get("trip_curve"),
+        Some(&Value::Text("B".into()))
+    );
 }
