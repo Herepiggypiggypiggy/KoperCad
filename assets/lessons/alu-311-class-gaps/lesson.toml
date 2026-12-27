@@ -67,10 +67,10 @@ id = "keep-clear"
 title = "Switch on the keep-clear bands"
 title_nl = "Zet de keep-clear-banden aan"
 text = """
-Each noisy run gets a soft band round it. A wire of a quieter class inside the band runs closer than its class pair needs.
+Each noisy run gets a keep-clear band, drawn as the stepped outline of its edge, well away from the run. A wire of a quieter class inside the band runs closer than its class pair needs.
 """
 text_nl = """
-Elke storende lijn krijgt een zachte band om zich heen. Een draad van een rustigere klasse binnen de band loopt dichterbij dan zijn klassenpaar nodig heeft.
+Elke storende lijn krijgt een keep-clear-band, getekend als de getrapte omtrek van zijn rand, een eind van de lijn af. Een draad van een rustigere klasse binnen de band loopt dichterbij dan zijn klassenpaar nodig heeft.
 """
 how = ["Click {ui:emc.plate.keepclear} in the panel."]
 how_nl = ["Klik op {ui:emc.plate.keepclear} in het paneel."]
@@ -110,8 +110,8 @@ The EMC check lists every finding with its rule, its level and the numbers behin
 text_nl = """
 De EMC-controle toont elke bevinding met zijn regel, zijn niveau en de cijfers erachter. De eerste bevindingen gaan over draden die een kanaal delen.
 """
-how = ["Press {key:view.command_palette}, type **emc check** and choose {ui:cmd.check.emc}."]
-how_nl = ["Druk op {key:view.command_palette}, typ **emc check** en kies {ui:cmd.check.emc}."]
+how = ["Press {key:view.command_palette}, type **emc check** and choose {ui:cmd.check.emc}.", "If the EMC check card is folded to its title, click the title to open it."]
+how_nl = ["Druk op {key:view.command_palette}, typ **emc check** en kies {ui:cmd.check.emc}.", "Is de kaart EMC check tot zijn titel dichtgevouwen, klik dan op de titel om hem te openen."]
 point = { ui = "cmd.check.emc" }
 expect = { command = "check.emc" }
 solve = [ { command = "check.emc" } ]

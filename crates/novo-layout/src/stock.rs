@@ -145,14 +145,19 @@ pub fn round_up(length: f64) -> f64 {
 }
 
 /// Pieces for the DIN rails of a layout: at least what the devices on the
-/// rail use plus the end allowance (rounded up), at most the rail's length
-/// in the layout. A rail without devices is a duct-like fixed piece.
+/// rail use plus the end allowance, and far enough from the rail's start to
+/// reach the last of them (a cut keeps the start), rounded up, at most the
+/// rail's length in the layout. A rail without devices is a duct-like fixed
+/// piece.
 pub fn rail_pieces(rails: &[Rail], placements: &[Placement]) -> Vec<Piece> {
     rails
         .iter()
         .map(|r| {
-            let min = round_up(rail_used(r, placements).unwrap_or(r.length) + 2.0 * RAIL_END_MM)
-                .min(r.length);
+            let needed = match (rail_used(r, placements), rail_reach(r, placements)) {
+                (Some(used), Some(reach)) => (used + 2.0 * RAIL_END_MM).max(reach + RAIL_END_MM),
+                _ => r.length,
+            };
+            let min = round_up(needed).min(r.length);
             Piece {
                 id: r.id,
                 min,
@@ -187,6 +192,21 @@ fn rail_used(r: &Rail, placements: &[Placement]) -> Option<f64> {
         let end = on.iter().map(|p| p.footprint().right()).fold(0.0, f64::max);
         (end - left).max(0.0)
     })
+}
+
+/// How far from the rail's start the last of its devices ends.
+fn rail_reach(r: &Rail, placements: &[Placement]) -> Option<f64> {
+    placements
+        .iter()
+        .filter(|p| p.rail == Some(r.id))
+        .map(|p| {
+            if r.vertical {
+                p.footprint().bottom() - r.y
+            } else {
+                p.footprint().right() - r.x
+            }
+        })
+        .reduce(f64::max)
 }
 
 /// The ids of the rails that are shorter than their devices plus the end
@@ -597,6 +617,40 @@ mod tests {
         assert_eq!((pieces[0].min, pieces[0].max), (120.0, 400.0));
         let big = rail_pieces(&[rail], &[p(1, 10.0, 395.0)]);
         assert_eq!(big[0].min, 400.0);
+    }
+
+    /// A cut keeps the rail's start, so a device far along it must still have rail under it
+    /// afterwards (PC2-244: a transformer hung beyond the end of its cut rail).
+    #[test]
+    fn no_device_loses_its_rail_when_the_cut_lengths_are_applied() {
+        for vertical in [false, true] {
+            let rail = Rail {
+                id: 1,
+                x: 55.0,
+                y: 55.0,
+                length: 535.0,
+                vertical,
+            };
+            let on = |x: f64, y: f64| Placement {
+                id: 1,
+                x,
+                y,
+                rotated: false,
+                size: crate::Size::from_part(Some(90.0), Some(90.0)),
+                clearance: None,
+                margins: crate::Margins::default(),
+                rail: Some(1),
+            };
+            let placed = if vertical {
+                [on(55.0, 500.0)]
+            } else {
+                [on(500.0, 55.0)]
+            };
+            // The shortest length the cut list may give the rail: a cut never goes below it.
+            let length = rail_pieces(std::slice::from_ref(&rail), &placed)[0].min;
+            // The device ends at 590 mm on the plate, the rail starts at 55 mm.
+            assert!(length >= 535.0, "vertical {vertical}: cut to {length}");
+        }
     }
 
     #[test]
