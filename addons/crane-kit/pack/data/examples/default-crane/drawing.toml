@@ -76,7 +76,7 @@ pe = true
 kind = "terminal"
 page = "1"
 id = "p1_Xin_T1_1"
-strip = "=CRN+A1-T1"
+strip = "=CRN+A1P1-T1"
 name = "1"
 symbol = "terminal"
 at = [60.0, 176.0]
@@ -85,7 +85,7 @@ at = [60.0, 176.0]
 kind = "terminal"
 page = "1"
 id = "p1_Xin_T1_2"
-strip = "=CRN+A1-T1"
+strip = "=CRN+A1P1-T1"
 name = "2"
 symbol = "terminal"
 at = [68.0, 176.0]
@@ -94,7 +94,7 @@ at = [68.0, 176.0]
 kind = "terminal"
 page = "1"
 id = "p1_Xin_T1_3"
-strip = "=CRN+A1-T1"
+strip = "=CRN+A1P1-T1"
 name = "3"
 symbol = "terminal"
 at = [76.0, 176.0]
@@ -103,7 +103,7 @@ at = [76.0, 176.0]
 kind = "terminal"
 page = "1"
 id = "p1_Xin_T1_4"
-strip = "=CRN+A1-T1"
+strip = "=CRN+A1P1-T1"
 name = "4"
 symbol = "terminal"
 at = [84.0, 176.0]
@@ -438,7 +438,7 @@ leaves_down = false
 kind = "terminal"
 page = "4"
 id = "p4_Xe_T4_1"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "1"
 symbol = "terminal"
 at = [204.0, 176.0]
@@ -447,7 +447,7 @@ at = [204.0, 176.0]
 kind = "terminal"
 page = "4"
 id = "p4_Xe_T4_2"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "2"
 symbol = "terminal"
 at = [212.0, 176.0]
@@ -456,7 +456,7 @@ at = [212.0, 176.0]
 kind = "terminal"
 page = "4"
 id = "p4_Xe_T4_3"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "3"
 symbol = "terminal"
 at = [220.0, 176.0]
@@ -465,7 +465,7 @@ at = [220.0, 176.0]
 kind = "terminal"
 page = "4"
 id = "p4_Xe_T4_4"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "4"
 symbol = "terminal"
 at = [228.0, 176.0]
@@ -776,7 +776,7 @@ leaves_down = true
 kind = "terminal"
 page = "6"
 id = "p6_X_T4_10"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "10"
 symbol = "terminal"
 at = [208.0, 176.0]
@@ -785,7 +785,7 @@ at = [208.0, 176.0]
 kind = "terminal"
 page = "6"
 id = "p6_X_T4_11"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "11"
 symbol = "terminal"
 at = [216.0, 176.0]
@@ -794,7 +794,7 @@ at = [216.0, 176.0]
 kind = "terminal"
 page = "6"
 id = "p6_X_T4_12"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "12"
 symbol = "terminal"
 at = [224.0, 176.0]
@@ -803,7 +803,7 @@ at = [224.0, 176.0]
 kind = "terminal"
 page = "6"
 id = "p6_X_T4_13"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "13"
 symbol = "terminal"
 at = [232.0, 176.0]
@@ -812,7 +812,7 @@ at = [232.0, 176.0]
 kind = "terminal"
 page = "6"
 id = "p6_X_T4_14"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "14"
 symbol = "terminal"
 at = [240.0, 176.0]
@@ -821,7 +821,7 @@ at = [240.0, 176.0]
 kind = "terminal"
 page = "6"
 id = "p6_X_T4_15"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "15"
 symbol = "terminal"
 at = [248.0, 176.0]
@@ -830,7 +830,7 @@ at = [248.0, 176.0]
 kind = "terminal"
 page = "6"
 id = "p6_X_T4_16"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "16"
 symbol = "terminal"
 at = [256.0, 176.0]
@@ -839,7 +839,7 @@ at = [256.0, 176.0]
 kind = "terminal"
 page = "6"
 id = "p6_X_T4_17"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "17"
 symbol = "terminal"
 at = [264.0, 176.0]
@@ -848,7 +848,7 @@ at = [264.0, 176.0]
 kind = "terminal"
 page = "6"
 id = "p6_X_T4_18"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "18"
 symbol = "terminal"
 at = [272.0, 176.0]
@@ -857,7 +857,7 @@ at = [272.0, 176.0]
 kind = "terminal"
 page = "6"
 id = "p6_X_T4_19"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "19"
 symbol = "terminal"
 at = [280.0, 176.0]
@@ -866,7 +866,7 @@ at = [280.0, 176.0]
 kind = "terminal"
 page = "6"
 id = "p6_X_T4_20"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "20"
 symbol = "terminal"
 at = [288.0, 176.0]
@@ -875,7 +875,7 @@ at = [288.0, 176.0]
 kind = "terminal"
 page = "6"
 id = "p6_X_T4_21"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "21"
 symbol = "terminal"
 at = [96.0, 176.0]
@@ -884,7 +884,7 @@ at = [96.0, 176.0]
 kind = "terminal"
 page = "6"
 id = "p6_X_T4_22"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "22"
 symbol = "terminal"
 at = [296.0, 176.0]
@@ -893,7 +893,7 @@ at = [296.0, 176.0]
 kind = "terminal"
 page = "6"
 id = "p6_X_T4_23"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "23"
 symbol = "terminal"
 at = [104.0, 176.0]
@@ -902,7 +902,7 @@ at = [104.0, 176.0]
 kind = "terminal"
 page = "6"
 id = "p6_X_T4_24"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "24"
 symbol = "terminal"
 at = [304.0, 176.0]
@@ -911,7 +911,7 @@ at = [304.0, 176.0]
 kind = "terminal"
 page = "6"
 id = "p6_X_T4_5"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "5"
 symbol = "terminal"
 at = [184.0, 176.0]
@@ -920,7 +920,7 @@ at = [184.0, 176.0]
 kind = "terminal"
 page = "6"
 id = "p6_X_T4_6"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "6"
 symbol = "terminal"
 at = [168.0, 176.0]
@@ -929,7 +929,7 @@ at = [168.0, 176.0]
 kind = "terminal"
 page = "6"
 id = "p6_X_T4_7"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "7"
 symbol = "terminal"
 at = [176.0, 176.0]
@@ -938,7 +938,7 @@ at = [176.0, 176.0]
 kind = "terminal"
 page = "6"
 id = "p6_X_T4_8"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "8"
 symbol = "terminal"
 at = [192.0, 176.0]
@@ -947,7 +947,7 @@ at = [192.0, 176.0]
 kind = "terminal"
 page = "6"
 id = "p6_X_T4_9"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "9"
 symbol = "terminal"
 at = [200.0, 176.0]
@@ -1036,7 +1036,7 @@ tag = "=QPND+A1OP1-S07i"
 kind = "terminal"
 page = "7"
 id = "p7_T4_1"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "1"
 symbol = "terminal"
 at = [60.0, 176.0]
@@ -1045,7 +1045,7 @@ at = [60.0, 176.0]
 kind = "terminal"
 page = "7"
 id = "p7_T4_12"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "12"
 symbol = "terminal"
 at = [168.0, 176.0]
@@ -1054,7 +1054,7 @@ at = [168.0, 176.0]
 kind = "terminal"
 page = "7"
 id = "p7_T4_13"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "13"
 symbol = "terminal"
 at = [204.0, 176.0]
@@ -1063,7 +1063,7 @@ at = [204.0, 176.0]
 kind = "terminal"
 page = "7"
 id = "p7_T4_14"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "14"
 symbol = "terminal"
 at = [176.0, 176.0]
@@ -1072,7 +1072,7 @@ at = [176.0, 176.0]
 kind = "terminal"
 page = "7"
 id = "p7_T4_15"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "15"
 symbol = "terminal"
 at = [104.0, 176.0]
@@ -1081,7 +1081,7 @@ at = [104.0, 176.0]
 kind = "terminal"
 page = "7"
 id = "p7_T4_16"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "16"
 symbol = "terminal"
 at = [132.0, 176.0]
@@ -1090,7 +1090,7 @@ at = [132.0, 176.0]
 kind = "terminal"
 page = "7"
 id = "p7_T4_17"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "17"
 symbol = "terminal"
 at = [112.0, 176.0]
@@ -1099,7 +1099,7 @@ at = [112.0, 176.0]
 kind = "terminal"
 page = "7"
 id = "p7_T4_18"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "18"
 symbol = "terminal"
 at = [240.0, 176.0]
@@ -1108,7 +1108,7 @@ at = [240.0, 176.0]
 kind = "terminal"
 page = "7"
 id = "p7_T4_19"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "19"
 symbol = "terminal"
 at = [276.0, 176.0]
@@ -1117,7 +1117,7 @@ at = [276.0, 176.0]
 kind = "terminal"
 page = "7"
 id = "p7_T4_2"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "2"
 symbol = "terminal"
 at = [68.0, 176.0]
@@ -1126,7 +1126,7 @@ at = [68.0, 176.0]
 kind = "terminal"
 page = "7"
 id = "p7_T4_20"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "20"
 symbol = "terminal"
 at = [248.0, 176.0]
@@ -1135,7 +1135,7 @@ at = [248.0, 176.0]
 kind = "terminal"
 page = "7"
 id = "p7_T4_22"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "22"
 symbol = "terminal"
 at = [312.0, 176.0]
@@ -1144,7 +1144,7 @@ at = [312.0, 176.0]
 kind = "terminal"
 page = "7"
 id = "p7_T4_3"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "3"
 symbol = "terminal"
 at = [76.0, 176.0]
@@ -1153,7 +1153,7 @@ at = [76.0, 176.0]
 kind = "terminal"
 page = "7"
 id = "p7_T4_4"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "4"
 symbol = "terminal"
 at = [84.0, 176.0]
@@ -1162,7 +1162,7 @@ at = [84.0, 176.0]
 kind = "terminal"
 page = "7"
 id = "p7_T4_5"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "5"
 symbol = "terminal"
 at = [348.0, 176.0]
@@ -1171,7 +1171,7 @@ at = [348.0, 176.0]
 kind = "terminal"
 page = "7"
 id = "p7_T4_6"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "6"
 symbol = "terminal"
 at = [96.0, 176.0]
@@ -1180,7 +1180,7 @@ at = [96.0, 176.0]
 kind = "terminal"
 page = "7"
 id = "p7_T4_7"
-strip = "=CRN+A1-T4"
+strip = "=CRN+A1P1-T4"
 name = "7"
 symbol = "terminal"
 at = [356.0, 176.0]
@@ -1358,7 +1358,7 @@ down = true
 kind = "terminal"
 page = "8"
 id = "p8_Xm_T3_1"
-strip = "=CRN+A1-T3"
+strip = "=CRN+A1P1-T3"
 name = "1"
 symbol = "terminal"
 at = [380.0, 212.0]
@@ -1367,7 +1367,7 @@ at = [380.0, 212.0]
 kind = "terminal"
 page = "8"
 id = "p8_Xm_T3_2"
-strip = "=CRN+A1-T3"
+strip = "=CRN+A1P1-T3"
 name = "2"
 symbol = "terminal"
 at = [260.0, 212.0]
@@ -1376,7 +1376,7 @@ at = [260.0, 212.0]
 kind = "terminal"
 page = "8"
 id = "p8_Xm_T3_3"
-strip = "=CRN+A1-T3"
+strip = "=CRN+A1P1-T3"
 name = "3"
 symbol = "terminal"
 at = [308.0, 212.0]
@@ -1385,7 +1385,7 @@ at = [308.0, 212.0]
 kind = "terminal"
 page = "8"
 id = "p8_Xm_T3_4"
-strip = "=CRN+A1-T3"
+strip = "=CRN+A1P1-T3"
 name = "4"
 symbol = "terminal"
 at = [356.0, 212.0]
@@ -1394,7 +1394,7 @@ at = [356.0, 212.0]
 kind = "terminal"
 page = "8"
 id = "p8_Xm_T3_5"
-strip = "=CRN+A1-T3"
+strip = "=CRN+A1P1-T3"
 name = "5"
 symbol = "terminal"
 at = [404.0, 212.0]
@@ -1403,7 +1403,7 @@ at = [404.0, 212.0]
 kind = "terminal"
 page = "8"
 id = "p8_Xm_T3_6"
-strip = "=CRN+A1-T3"
+strip = "=CRN+A1P1-T3"
 name = "6"
 symbol = "terminal"
 at = [24.0, 232.0]
@@ -1412,7 +1412,7 @@ at = [24.0, 232.0]
 kind = "terminal"
 page = "8"
 id = "p8_Xm_T3_7"
-strip = "=CRN+A1-T3"
+strip = "=CRN+A1P1-T3"
 name = "7"
 symbol = "terminal"
 at = [236.0, 212.0]
@@ -1421,7 +1421,7 @@ at = [236.0, 212.0]
 kind = "terminal"
 page = "8"
 id = "p8_Xm_T3_8"
-strip = "=CRN+A1-T3"
+strip = "=CRN+A1P1-T3"
 name = "8"
 symbol = "terminal"
 at = [284.0, 212.0]
@@ -1430,7 +1430,7 @@ at = [284.0, 212.0]
 kind = "terminal"
 page = "8"
 id = "p8_Xm_T3_9"
-strip = "=CRN+A1-T3"
+strip = "=CRN+A1P1-T3"
 name = "9"
 symbol = "terminal"
 at = [332.0, 212.0]
@@ -1624,7 +1624,7 @@ pe = false
 kind = "terminal"
 page = "10"
 id = "p10_Xt_T8_1"
-strip = "=CRN+A1-T8"
+strip = "=CRN+A1P1-T8"
 name = "1"
 symbol = "terminal"
 at = [384.0, 176.0]
@@ -1633,7 +1633,7 @@ at = [384.0, 176.0]
 kind = "terminal"
 page = "10"
 id = "p10_Xt_T8_2"
-strip = "=CRN+A1-T8"
+strip = "=CRN+A1P1-T8"
 name = "2"
 symbol = "terminal"
 at = [392.0, 176.0]
@@ -2076,7 +2076,7 @@ leaves_down = true
 kind = "terminal"
 page = "14"
 id = "p14_XL_T7_1"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "1"
 symbol = "terminal"
 at = [148.0, 176.0]
@@ -2085,7 +2085,7 @@ at = [148.0, 176.0]
 kind = "terminal"
 page = "14"
 id = "p14_XL_T7_10"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "10"
 symbol = "terminal"
 at = [188.0, 176.0]
@@ -2094,7 +2094,7 @@ at = [188.0, 176.0]
 kind = "terminal"
 page = "14"
 id = "p14_XL_T7_11"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "11"
 symbol = "terminal"
 at = [240.0, 176.0]
@@ -2103,7 +2103,7 @@ at = [240.0, 176.0]
 kind = "terminal"
 page = "14"
 id = "p14_XL_T7_12"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "12"
 symbol = "terminal"
 at = [212.0, 176.0]
@@ -2112,7 +2112,7 @@ at = [212.0, 176.0]
 kind = "terminal"
 page = "14"
 id = "p14_XL_T7_2"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "2"
 symbol = "terminal"
 at = [60.0, 176.0]
@@ -2121,7 +2121,7 @@ at = [60.0, 176.0]
 kind = "terminal"
 page = "14"
 id = "p14_XL_T7_3"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "3"
 symbol = "terminal"
 at = [132.0, 176.0]
@@ -2130,7 +2130,7 @@ at = [132.0, 176.0]
 kind = "terminal"
 page = "14"
 id = "p14_XL_T7_4"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "4"
 symbol = "terminal"
 at = [140.0, 176.0]
@@ -2139,7 +2139,7 @@ at = [140.0, 176.0]
 kind = "terminal"
 page = "14"
 id = "p14_XL_T7_5"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "5"
 symbol = "terminal"
 at = [96.0, 176.0]
@@ -2148,7 +2148,7 @@ at = [96.0, 176.0]
 kind = "terminal"
 page = "14"
 id = "p14_XL_T7_6"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "6"
 symbol = "terminal"
 at = [164.0, 176.0]
@@ -2157,7 +2157,7 @@ at = [164.0, 176.0]
 kind = "terminal"
 page = "14"
 id = "p14_XL_T7_7"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "7"
 symbol = "terminal"
 at = [196.0, 176.0]
@@ -2166,7 +2166,7 @@ at = [196.0, 176.0]
 kind = "terminal"
 page = "14"
 id = "p14_XL_T7_8"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "8"
 symbol = "terminal"
 at = [204.0, 176.0]
@@ -2175,7 +2175,7 @@ at = [204.0, 176.0]
 kind = "terminal"
 page = "14"
 id = "p14_XL_T7_9"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "9"
 symbol = "terminal"
 at = [180.0, 176.0]
@@ -2335,7 +2335,7 @@ down = true
 kind = "terminal"
 page = "15"
 id = "p15_Xm_T3_10"
-strip = "=CRN+A1-T3"
+strip = "=CRN+A1P1-T3"
 name = "10"
 symbol = "terminal"
 at = [308.0, 212.0]
@@ -2344,7 +2344,7 @@ at = [308.0, 212.0]
 kind = "terminal"
 page = "15"
 id = "p15_Xm_T3_11"
-strip = "=CRN+A1-T3"
+strip = "=CRN+A1P1-T3"
 name = "11"
 symbol = "terminal"
 at = [356.0, 212.0]
@@ -2353,7 +2353,7 @@ at = [356.0, 212.0]
 kind = "terminal"
 page = "15"
 id = "p15_Xm_T3_12"
-strip = "=CRN+A1-T3"
+strip = "=CRN+A1P1-T3"
 name = "12"
 symbol = "terminal"
 at = [404.0, 212.0]
@@ -2362,7 +2362,7 @@ at = [404.0, 212.0]
 kind = "terminal"
 page = "15"
 id = "p15_Xm_T3_13"
-strip = "=CRN+A1-T3"
+strip = "=CRN+A1P1-T3"
 name = "13"
 symbol = "terminal"
 at = [284.0, 212.0]
@@ -2371,7 +2371,7 @@ at = [284.0, 212.0]
 kind = "terminal"
 page = "15"
 id = "p15_Xm_T3_14"
-strip = "=CRN+A1-T3"
+strip = "=CRN+A1P1-T3"
 name = "14"
 symbol = "terminal"
 at = [332.0, 212.0]
@@ -2380,7 +2380,7 @@ at = [332.0, 212.0]
 kind = "terminal"
 page = "15"
 id = "p15_Xm_T3_15"
-strip = "=CRN+A1-T3"
+strip = "=CRN+A1P1-T3"
 name = "15"
 symbol = "terminal"
 at = [380.0, 212.0]
@@ -2389,7 +2389,7 @@ at = [380.0, 212.0]
 kind = "terminal"
 page = "15"
 id = "p15_Xm_T3_16"
-strip = "=CRN+A1-T3"
+strip = "=CRN+A1P1-T3"
 name = "16"
 symbol = "terminal"
 at = [260.0, 212.0]
@@ -2551,7 +2551,7 @@ pe = false
 kind = "terminal"
 page = "17"
 id = "p17_Xt_T8_3"
-strip = "=CRN+A1-T8"
+strip = "=CRN+A1P1-T8"
 name = "3"
 symbol = "terminal"
 at = [384.0, 176.0]
@@ -2560,7 +2560,7 @@ at = [384.0, 176.0]
 kind = "terminal"
 page = "17"
 id = "p17_Xt_T8_4"
-strip = "=CRN+A1-T8"
+strip = "=CRN+A1P1-T8"
 name = "4"
 symbol = "terminal"
 at = [392.0, 176.0]
@@ -2987,7 +2987,7 @@ leaves_down = true
 kind = "terminal"
 page = "21"
 id = "p21_XL_T7_13"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "13"
 symbol = "terminal"
 at = [96.0, 176.0]
@@ -2996,7 +2996,7 @@ at = [96.0, 176.0]
 kind = "terminal"
 page = "21"
 id = "p21_XL_T7_14"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "14"
 symbol = "terminal"
 at = [104.0, 176.0]
@@ -3005,7 +3005,7 @@ at = [104.0, 176.0]
 kind = "terminal"
 page = "21"
 id = "p21_XL_T7_15"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "15"
 symbol = "terminal"
 at = [112.0, 176.0]
@@ -3014,7 +3014,7 @@ at = [112.0, 176.0]
 kind = "terminal"
 page = "21"
 id = "p21_XL_T7_16"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "16"
 symbol = "terminal"
 at = [120.0, 176.0]
@@ -3023,7 +3023,7 @@ at = [120.0, 176.0]
 kind = "terminal"
 page = "21"
 id = "p21_XL_T7_17"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "17"
 symbol = "terminal"
 at = [128.0, 176.0]
@@ -3032,7 +3032,7 @@ at = [128.0, 176.0]
 kind = "terminal"
 page = "21"
 id = "p21_XL_T7_18"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "18"
 symbol = "terminal"
 at = [136.0, 176.0]
@@ -3041,7 +3041,7 @@ at = [136.0, 176.0]
 kind = "terminal"
 page = "21"
 id = "p21_XL_T7_19"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "19"
 symbol = "terminal"
 at = [144.0, 176.0]
@@ -3050,7 +3050,7 @@ at = [144.0, 176.0]
 kind = "terminal"
 page = "21"
 id = "p21_XL_T7_20"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "20"
 symbol = "terminal"
 at = [152.0, 176.0]
@@ -3311,7 +3311,7 @@ down = true
 kind = "terminal"
 page = "22"
 id = "p22_Xm_T2_1"
-strip = "=CRN+A1-T2"
+strip = "=CRN+A1P1-T2"
 name = "1"
 symbol = "terminal"
 at = [356.0, 212.0]
@@ -3320,7 +3320,7 @@ at = [356.0, 212.0]
 kind = "terminal"
 page = "22"
 id = "p22_Xm_T2_10"
-strip = "=CRN+A1-T2"
+strip = "=CRN+A1P1-T2"
 name = "10"
 symbol = "terminal"
 at = [192.0, 232.0]
@@ -3329,7 +3329,7 @@ at = [192.0, 232.0]
 kind = "terminal"
 page = "22"
 id = "p22_Xm_T2_11"
-strip = "=CRN+A1-T2"
+strip = "=CRN+A1P1-T2"
 name = "11"
 symbol = "terminal"
 at = [216.0, 232.0]
@@ -3338,7 +3338,7 @@ at = [216.0, 232.0]
 kind = "terminal"
 page = "22"
 id = "p22_Xm_T2_12"
-strip = "=CRN+A1-T2"
+strip = "=CRN+A1P1-T2"
 name = "12"
 symbol = "terminal"
 at = [240.0, 232.0]
@@ -3347,7 +3347,7 @@ at = [240.0, 232.0]
 kind = "terminal"
 page = "22"
 id = "p22_Xm_T2_13"
-strip = "=CRN+A1-T2"
+strip = "=CRN+A1P1-T2"
 name = "13"
 symbol = "terminal"
 at = [236.0, 212.0]
@@ -3356,7 +3356,7 @@ at = [236.0, 212.0]
 kind = "terminal"
 page = "22"
 id = "p22_Xm_T2_14"
-strip = "=CRN+A1-T2"
+strip = "=CRN+A1P1-T2"
 name = "14"
 symbol = "terminal"
 at = [284.0, 212.0]
@@ -3365,7 +3365,7 @@ at = [284.0, 212.0]
 kind = "terminal"
 page = "22"
 id = "p22_Xm_T2_15"
-strip = "=CRN+A1-T2"
+strip = "=CRN+A1P1-T2"
 name = "15"
 symbol = "terminal"
 at = [332.0, 212.0]
@@ -3374,7 +3374,7 @@ at = [332.0, 212.0]
 kind = "terminal"
 page = "22"
 id = "p22_Xm_T2_16"
-strip = "=CRN+A1-T2"
+strip = "=CRN+A1P1-T2"
 name = "16"
 symbol = "terminal"
 at = [380.0, 212.0]
@@ -3383,7 +3383,7 @@ at = [380.0, 212.0]
 kind = "terminal"
 page = "22"
 id = "p22_Xm_T2_17"
-strip = "=CRN+A1-T2"
+strip = "=CRN+A1P1-T2"
 name = "17"
 symbol = "terminal"
 at = [260.0, 212.0]
@@ -3392,7 +3392,7 @@ at = [260.0, 212.0]
 kind = "terminal"
 page = "22"
 id = "p22_Xm_T2_18"
-strip = "=CRN+A1-T2"
+strip = "=CRN+A1P1-T2"
 name = "18"
 symbol = "terminal"
 at = [308.0, 212.0]
@@ -3401,7 +3401,7 @@ at = [308.0, 212.0]
 kind = "terminal"
 page = "22"
 id = "p22_Xm_T2_2"
-strip = "=CRN+A1-T2"
+strip = "=CRN+A1P1-T2"
 name = "2"
 symbol = "terminal"
 at = [404.0, 212.0]
@@ -3410,7 +3410,7 @@ at = [404.0, 212.0]
 kind = "terminal"
 page = "22"
 id = "p22_Xm_T2_3"
-strip = "=CRN+A1-T2"
+strip = "=CRN+A1P1-T2"
 name = "3"
 symbol = "terminal"
 at = [24.0, 232.0]
@@ -3419,7 +3419,7 @@ at = [24.0, 232.0]
 kind = "terminal"
 page = "22"
 id = "p22_Xm_T2_4"
-strip = "=CRN+A1-T2"
+strip = "=CRN+A1P1-T2"
 name = "4"
 symbol = "terminal"
 at = [48.0, 232.0]
@@ -3428,7 +3428,7 @@ at = [48.0, 232.0]
 kind = "terminal"
 page = "22"
 id = "p22_Xm_T2_5"
-strip = "=CRN+A1-T2"
+strip = "=CRN+A1P1-T2"
 name = "5"
 symbol = "terminal"
 at = [72.0, 232.0]
@@ -3437,7 +3437,7 @@ at = [72.0, 232.0]
 kind = "terminal"
 page = "22"
 id = "p22_Xm_T2_6"
-strip = "=CRN+A1-T2"
+strip = "=CRN+A1P1-T2"
 name = "6"
 symbol = "terminal"
 at = [96.0, 232.0]
@@ -3446,7 +3446,7 @@ at = [96.0, 232.0]
 kind = "terminal"
 page = "22"
 id = "p22_Xm_T2_7"
-strip = "=CRN+A1-T2"
+strip = "=CRN+A1P1-T2"
 name = "7"
 symbol = "terminal"
 at = [120.0, 232.0]
@@ -3455,7 +3455,7 @@ at = [120.0, 232.0]
 kind = "terminal"
 page = "22"
 id = "p22_Xm_T2_8"
-strip = "=CRN+A1-T2"
+strip = "=CRN+A1P1-T2"
 name = "8"
 symbol = "terminal"
 at = [144.0, 232.0]
@@ -3464,7 +3464,7 @@ at = [144.0, 232.0]
 kind = "terminal"
 page = "22"
 id = "p22_Xm_T2_9"
-strip = "=CRN+A1-T2"
+strip = "=CRN+A1P1-T2"
 name = "9"
 symbol = "terminal"
 at = [168.0, 232.0]
@@ -3658,7 +3658,7 @@ pe = false
 kind = "terminal"
 page = "24"
 id = "p24_Xt_T8_5"
-strip = "=CRN+A1-T8"
+strip = "=CRN+A1P1-T8"
 name = "5"
 symbol = "terminal"
 at = [384.0, 176.0]
@@ -3667,7 +3667,7 @@ at = [384.0, 176.0]
 kind = "terminal"
 page = "24"
 id = "p24_Xt_T8_6"
-strip = "=CRN+A1-T8"
+strip = "=CRN+A1P1-T8"
 name = "6"
 symbol = "terminal"
 at = [392.0, 176.0]
@@ -3806,7 +3806,7 @@ pe = false
 kind = "terminal"
 page = "25"
 id = "p25_Xt_T8_7"
-strip = "=CRN+A1-T8"
+strip = "=CRN+A1P1-T8"
 name = "7"
 symbol = "terminal"
 at = [384.0, 176.0]
@@ -3815,7 +3815,7 @@ at = [384.0, 176.0]
 kind = "terminal"
 page = "25"
 id = "p25_Xt_T8_8"
-strip = "=CRN+A1-T8"
+strip = "=CRN+A1P1-T8"
 name = "8"
 symbol = "terminal"
 at = [392.0, 176.0]
@@ -4272,7 +4272,7 @@ leaves_down = false
 kind = "terminal"
 page = "29"
 id = "p29_XL_T7_21"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "21"
 symbol = "terminal"
 at = [164.0, 176.0]
@@ -4281,7 +4281,7 @@ at = [164.0, 176.0]
 kind = "terminal"
 page = "29"
 id = "p29_XL_T7_22"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "22"
 symbol = "terminal"
 at = [60.0, 176.0]
@@ -4290,7 +4290,7 @@ at = [60.0, 176.0]
 kind = "terminal"
 page = "29"
 id = "p29_XL_T7_23"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "23"
 symbol = "terminal"
 at = [148.0, 176.0]
@@ -4299,7 +4299,7 @@ at = [148.0, 176.0]
 kind = "terminal"
 page = "29"
 id = "p29_XL_T7_24"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "24"
 symbol = "terminal"
 at = [156.0, 176.0]
@@ -4308,7 +4308,7 @@ at = [156.0, 176.0]
 kind = "terminal"
 page = "29"
 id = "p29_XL_T7_25"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "25"
 symbol = "terminal"
 at = [172.0, 176.0]
@@ -4317,7 +4317,7 @@ at = [172.0, 176.0]
 kind = "terminal"
 page = "29"
 id = "p29_XL_T7_26"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "26"
 symbol = "terminal"
 at = [132.0, 176.0]
@@ -4326,7 +4326,7 @@ at = [132.0, 176.0]
 kind = "terminal"
 page = "29"
 id = "p29_XL_T7_27"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "27"
 symbol = "terminal"
 at = [196.0, 176.0]
@@ -4335,7 +4335,7 @@ at = [196.0, 176.0]
 kind = "terminal"
 page = "29"
 id = "p29_XL_T7_28"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "28"
 symbol = "terminal"
 at = [204.0, 176.0]
@@ -4344,7 +4344,7 @@ at = [204.0, 176.0]
 kind = "terminal"
 page = "29"
 id = "p29_XL_T7_29"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "29"
 symbol = "terminal"
 at = [180.0, 176.0]
@@ -4353,7 +4353,7 @@ at = [180.0, 176.0]
 kind = "terminal"
 page = "29"
 id = "p29_XL_T7_30"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "30"
 symbol = "terminal"
 at = [188.0, 176.0]
@@ -4362,7 +4362,7 @@ at = [188.0, 176.0]
 kind = "terminal"
 page = "29"
 id = "p29_XL_T7_31"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "31"
 symbol = "terminal"
 at = [240.0, 176.0]
@@ -4371,7 +4371,7 @@ at = [240.0, 176.0]
 kind = "terminal"
 page = "29"
 id = "p29_XL_T7_32"
-strip = "=CRN+A1-T7"
+strip = "=CRN+A1P1-T7"
 name = "32"
 symbol = "terminal"
 at = [212.0, 176.0]

@@ -312,11 +312,6 @@ fn preview_banner(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
                 }
                 ui.horizontal(|ui| {
                     let blocked = win.errors() > 0;
-                    if win.working > 0 {
-                        ui.spinner();
-                        ui.label("Generating…");
-                        return;
-                    }
                     let go = if pre.into.is_some() {
                         "Add to this project"
                     } else {
@@ -784,7 +779,7 @@ fn interact(
                 Err(why) => win.notice = Some(why),
             },
         }
-    } else if let Some(armed) = win.armed {
+    } else if let Some(armed) = win.armed.filter(|_| body_hit.is_none()) {
         let (x, y) = map.to_mm(pos);
         let entry = win.palette[armed].clone();
         match logic::place(&mut win.site, &entry, x, y, GRID_MM) {
@@ -796,8 +791,10 @@ fn interact(
             Err(why) => win.notice = Some(why),
         }
     } else if let Some(id) = body_hit {
+        // A click on a machine selects it, also while placing: nothing is dropped on top.
         win.sel = Sel::Instance(id);
         win.pending = None;
+        win.armed = None;
     } else if let Some(id) = link_hit {
         win.sel = Sel::Link(id);
     } else {
