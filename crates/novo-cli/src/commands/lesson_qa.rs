@@ -120,6 +120,10 @@ fn op_lines(
                     "key ctrl+k\nwait 4\ntext {}\nwait 6\nkey Enter\nwait 6",
                     quote(&format!("{verb} {arg}"))
                 );
+                // An empty value leaves the prompt open: the learner presses its Set button.
+                if c.command == "wires.set_number" && arg.is_empty() {
+                    let _ = writeln!(out, "click_text \"Set\" Button\nwait 8");
+                }
                 return Ok(());
             } else if let Some(key) = key_of(&c.command) {
                 let _ = writeln!(out, "key {key}");
@@ -210,8 +214,10 @@ fn op_lines(
             }
         }
         SolveOp::Select(s) => {
-            if s.select.contains('~') {
-                return Err(format!("selecting the wire {}", s.select));
+            if let Some((a, b)) = s.select.split_once('~') {
+                let shift = if s.add { " shift" } else { "" };
+                let _ = writeln!(out, "click_wire {} {}{shift}\nwait 8", a.trim(), b.trim());
+                return Ok(());
             }
             let target = if s.select.contains(':') {
                 "click_pin"
@@ -790,6 +796,16 @@ mod tests {
         }
         assert!(w.text.contains("drag_pin -F1:2 -S1:13"), "{}", w.text);
         assert!(w.text.contains("click_device -S1"), "{}", w.text);
+    }
+
+    #[test]
+    fn a_wire_is_picked_by_a_click_on_it() {
+        let l = lesson(
+            "[[step]]\nid = \"a\"\ntitle = \"Pick\"\ntext = \"x\"\nexpect = { tool = \"select\" }\nsolve = [ { select = \"-F1:2~-K1:1\" } ]\n",
+        );
+        let w = walk(&l, Library::shared(novo_symbols::Pack::Iec));
+        assert!(w.text.contains("click_wire -F1:2 -K1:1\n"), "{}", w.text);
+        assert!(w.gaps.is_empty(), "{:?}", w.gaps);
     }
 
     #[test]
