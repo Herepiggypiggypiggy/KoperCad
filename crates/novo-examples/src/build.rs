@@ -971,7 +971,7 @@ fn finish_section(
     let kept_small = sec.size.is_some() && sec.allow_small && left_out != 0;
     if !kept_small
         && !sec.restore
-        && (left_out != 0 || !crate::gallery::routes_clean_for(tx.project(), cab))
+        && (left_out != 0 || !crate::gallery::routes_clean_while_planning(tx.project(), cab))
     {
         return Err(novo_core::ModelError::Refused {
             what: "Enclosure".into(),
