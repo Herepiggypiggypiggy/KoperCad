@@ -172,6 +172,7 @@ pub mod safety_spec;
 pub mod single_line;
 pub mod standards;
 pub mod terminal_range;
+pub use terminal_range::{BlockNeed, undersized_blocks};
 pub mod validation;
 mod waiver;
 pub mod wire_conductors;

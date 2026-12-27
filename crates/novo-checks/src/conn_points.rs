@@ -104,7 +104,7 @@ pub(crate) fn ladder_block_at(project: &Project, pin: PinRef) -> Option<(&'stati
     })
 }
 
-fn wire_section(project: &Project, wire: &Wire) -> Option<f64> {
+pub(crate) fn wire_section(project: &Project, wire: &Wire) -> Option<f64> {
     wire.cross_section_mm2.or_else(|| {
         let (cable, core) = project.core_of_wire(wire.id)?;
         project.cable(cable)?.cores.get(core)?.cross_section_mm2

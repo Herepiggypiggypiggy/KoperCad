@@ -724,7 +724,9 @@ fn size_supply_strip(
         novo_core::TerminalKind::Neutral,
         novo_core::TerminalKind::ProtectiveEarth,
     ] {
-        let order = size.order_number(kind).expect("a plain block");
+        let Some(order) = size.order_number(kind) else {
+            continue;
+        };
         let part = parts.catalog_part(tx, "Phoenix Contact", order)?;
         tx.update::<novo_core::Device>(strip, |d| {
             d.properties.insert(
