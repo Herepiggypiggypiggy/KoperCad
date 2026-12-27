@@ -38,6 +38,8 @@ pub struct Facts {
     pub page_title: Option<String>,
     /// Tags of the selected devices.
     pub selection: Vec<String>,
+    /// The wires picked on the drawing: selected whole, or by a click on one of their runs.
+    pub picked_wires: Vec<novo_core::WireId>,
     /// View zoom, 1.0 at fit.
     pub zoom: f64,
     /// Ids of design checks that currently report something.
@@ -132,6 +134,9 @@ pub enum Check {
     Page(String),
     Selected(String),
     SelectedCount(usize),
+    /// The wire between these two pins is picked on the drawing. For a step that names one wire:
+    /// a card or a command that works on any wire must not tick it (walk PC2-277).
+    PickedWire(WireCheck),
     ZoomAtLeast(f64),
     WiringMode(String),
     Live(bool),
@@ -476,6 +481,7 @@ impl Check {
                 cx.facts.selection.len() == 1 && tag_matches_text(&cx.facts.selection[0], tag)
             }
             Check::SelectedCount(n) => cx.facts.selection.len() == *n,
+            Check::PickedWire(w) => picked_wire_holds(cx.project, cx.facts, w),
             Check::ZoomAtLeast(z) => cx.facts.zoom >= *z,
             Check::WiringMode(mode) => cx.facts.wiring_mode == *mode,
             Check::Variant(name) => variant_saved(cx.project, name),
@@ -635,6 +641,7 @@ impl Check {
             | Check::Page(_)
             | Check::Selected(_)
             | Check::SelectedCount(_)
+            | Check::PickedWire(_)
             | Check::ZoomAtLeast(_)
             | Check::WiringMode(_)
             | Check::Live(_)
@@ -1001,6 +1008,8 @@ pub fn wire_field_text(wire: &novo_core::Wire, name: &str) -> Option<String> {
         "insulation" => property("insulation"),
         "grouped" => property("grouped_circuits"),
         "emc_class" => property("emc.class"),
+        "number" => wire.number.clone(),
+        "number_locked" => property("wirenum.locked"),
         _ => None,
     }
 }
@@ -1065,6 +1074,20 @@ fn project_field_holds(project: &Project, check: &ProjectFieldCheck) -> bool {
             .equals
             .as_ref()
             .is_none_or(|want| have.as_deref().is_some_and(|h| same_value(h, want)))
+}
+
+/// One of the picked wires runs from one of the two pins to the other.
+fn picked_wire_holds(project: &Project, facts: &Facts, check: &WireCheck) -> bool {
+    let (from, to) = (
+        pins_named(project, &check.from),
+        pins_named(project, &check.to),
+    );
+    facts.picked_wires.iter().any(|id| {
+        project.wire(*id).is_some_and(|w| {
+            from.iter().any(|f| project.wires_at(*f).any(|x| x == w.id))
+                && to.iter().any(|t| project.wires_at(*t).any(|x| x == w.id))
+        })
+    })
 }
 
 fn wire_field_holds(project: &Project, check: &WireFieldCheck) -> bool {

@@ -96,7 +96,7 @@ how_nl = [
   "De kaart toont de klasse, de reden en de kabel waar de draad bij hoort.",
 ]
 point = { at = { device = "-U1", pin = "U" } }
-expect = { opened = "emc.nets.set_control" }
+expect = { all = [ { opened = "emc.nets.set_control" }, { picked_wire = { from = "-U1:U", to = "-X2:1" } } ] }
 solve = [ { select = "-U1:U~-X2:1", pick = true } ]
 
 [[step]]

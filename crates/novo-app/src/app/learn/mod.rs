@@ -1517,6 +1517,15 @@ impl NovoApp {
                     _ => None,
                 })
                 .collect();
+            facts.picked_wires = view
+                .selection()
+                .into_iter()
+                .filter_map(|id| match id {
+                    AnyId::Wire(w) => Some(w),
+                    _ => None,
+                })
+                .chain(view.picked_wire_part())
+                .collect();
             facts.zoom = f64::from(view.canvas.viewport.zoom) / self.learn_fit_zoom(view).max(1e-6);
         }
         // In the Cabinet and the 3D view the selection is the one on the

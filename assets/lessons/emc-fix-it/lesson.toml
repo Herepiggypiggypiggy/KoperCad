@@ -61,7 +61,7 @@ how_nl = [
   "De kaart toont onder de regel een knop {ui:emc.check.preview}.",
 ]
 point = { at = { device = "-U1", pin = "U" } }
-expect = { opened = "emc.nets.preview" }
+expect = { all = [ { opened = "emc.nets.preview" }, { any = [ { picked_wire = { from = "-U1:U", to = "-X2:1" } }, { picked_wire = { from = "-U1:V", to = "-X2:2" } }, { picked_wire = { from = "-U1:W", to = "-X2:3" } } ] } ] }
 solve = [ { select = "-U1:U~-X2:1", pick = true } ]
 
 [[step]]

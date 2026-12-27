@@ -955,7 +955,7 @@ pub const PROJECT_FIELDS: [&str; 5] = [
 pub const READ_ONLY_PROJECT_FIELDS: [&str; 1] = ["supply.diversity_factor"];
 
 /// The wire panel fields a `set_wire` op and a `wire_field` check may name.
-pub const WIRE_FIELDS: [&str; 7] = [
+pub const WIRE_FIELDS: [&str; 9] = [
     "length",
     "section",
     "load",
@@ -964,6 +964,9 @@ pub const WIRE_FIELDS: [&str; 7] = [
     "grouped",
     // Set in the Show net classes card, not in the wire panel: a check reads it, `set_wire` cannot.
     "emc_class",
+    // Set with the wire number commands: a check reads them, `set_wire` cannot.
+    "number",
+    "number_locked",
 ];
 
 /// A TOML string or number, read as the text a field shows (`value = 16` is `"16"`).
