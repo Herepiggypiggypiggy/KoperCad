@@ -140,9 +140,9 @@ Wire no.,From,To,Potential,Colour,mm²,Cable,Location,Route length mm,Length bas
 139,"=""=CRN+CAB-K11:34""","=""=CRN+CAB-X3:U11.FWD""",U11:FWD,,0.75,,"=""=CRN+CAB/6.7""",1487,"routed, no depth",,,
 141,"=""=CRN+CAB-K12:34""","=""=CRN+CAB-X3:U11.REV""",U11:REV,,0.75,,"=""=CRN+CAB/6.8""",1518,"routed, no depth",,,
 143,"=""=CRN+CAB-K14:14""","=""=CRN+CAB-X3:U11.FAST""",U11:FAST,,0.75,,"=""=CRN+CAB/6.9""",1098,"routed, no depth",,,
-144,"=""=CRN+CAB-K17:13""","=""=CRN+CAB-K18:13""",,,0.75,,"=""=CRN+CAB/7.2""",158,routed,,,
-144,"=""=CRN+CAB-K18:13""","=""=CRN+CAB-U11:V24""",,,0.75,,"=""=CRN+CAB/7.3""",1088,routed,,,
-145,"=""=CRN+CAB-K17:14""","=""=CRN+CAB-U11:STO_A""",,,0.75,,"=""=CRN+CAB/7.2""",921,routed,,,
-146,"=""=CRN+CAB-K18:14""","=""=CRN+CAB-U11:STO_B""",,,0.75,,"=""=CRN+CAB/7.3""",954,routed,,,
+144,"=""=CRN+CAB-K17:13""","=""=CRN+CAB-K18:13""",DRIVE_24V,,0.75,,"=""=CRN+CAB/7.2""",158,routed,,,
+144,"=""=CRN+CAB-K18:13""","=""=CRN+CAB-U11:V24""",DRIVE_24V,,0.75,,"=""=CRN+CAB/7.3""",1088,routed,,,
+145,"=""=CRN+CAB-K17:14""","=""=CRN+CAB-U11:STO_A""",DRIVE_24V,,0.75,,"=""=CRN+CAB/7.2""",921,routed,,,
+146,"=""=CRN+CAB-K18:14""","=""=CRN+CAB-U11:STO_B""",DRIVE_24V,,0.75,,"=""=CRN+CAB/7.3""",954,routed,,,
 
 145 connections between device pins (supply and PE leads: see Wire production)

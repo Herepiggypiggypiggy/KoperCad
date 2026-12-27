@@ -3582,6 +3582,7 @@ mm2 = 0.75
 page = "15"
 from = "c1_stop1:V24"
 to = "c1_stojv"
+potential = "C1.DRIVE_24V"
 mm2 = 0.75
 via = [[48.0, 52.0]]
 
@@ -3642,6 +3643,7 @@ via = [[184.0, 120.0]]
 page = "16"
 from = "c2_stop1:V24"
 to = "c2_stojv"
+potential = "C2.DRIVE_24V"
 mm2 = 0.75
 via = [[48.0, 52.0]]
 

@@ -1458,6 +1458,7 @@ mm2 = 0.75
 page = "7"
 from = "stop1:V24"
 to = "stojv"
+potential = "DRIVE_24V"
 mm2 = 0.75
 via = [[48.0, 52.0]]
 

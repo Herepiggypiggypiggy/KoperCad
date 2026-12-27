@@ -1,10 +1,14 @@
 //! B7-435: a relay the drive example names as a safe torque off channel switches that input of the
-//! drive in the drawing, not only in the drive's properties.
+//! drive in the drawing, not only in the drive's properties. In the live view the inputs carry the
+//! drive's 24 V while the crane is switched on and lose it at the emergency stop, each through its
+//! own relay.
 
 use std::path::{Path, PathBuf};
 
 use novo_core::{Document, Endpoint, Project};
 use novo_examples::{build::build_spec, external};
+use novo_sim::inject::Defect;
+use novo_sim::walkthrough::{Action, Check, NetIs, Verdict, Walkthrough, run as walk};
 
 /// Example, relay of channel A, relay of channel B, the drives they stop.
 const STO: [(&str, &str, &str, &[&str]); 4] = [
@@ -89,4 +93,96 @@ fn a_safe_torque_off_relay_switches_the_input_of_each_drive_it_stops() {
         }
     }
     assert!(missing.is_empty(), "{}", missing.join("\n"));
+}
+
+/// The radio and the monitored reset switch the crane with the cabinet `prefix` on.
+fn switch_on(prefix: &str) -> Vec<Action> {
+    let operate = |device: &str, pin: Option<&str>, operated| Action::Operate {
+        device: format!("{prefix}{device}"),
+        pin: pin.map(Into::into),
+        operated,
+    };
+    vec![
+        operate("S1", None, true),
+        operate("S1", None, false),
+        operate("A1", Some("E1"), true),
+        operate("A1", Some("M1"), true),
+    ]
+}
+
+/// What `steps` leave on the STO inputs of `drives`, compared with whether channel A and B should
+/// be fed.
+fn inputs_after(
+    project: &Project,
+    steps: &[Action],
+    drives: &[&str],
+    supply: &str,
+    fed: [bool; 2],
+) -> Vec<String> {
+    let mut w = Walkthrough::new("safe torque off");
+    let mut t = 1.0;
+    for step in steps {
+        w = w.at(t, step.clone());
+        t += 0.5;
+    }
+    let mut asked = Vec::new();
+    for drive in drives {
+        for (input, fed) in ["STO_A", "STO_B"].iter().zip(fed) {
+            let is = if fed {
+                NetIs::Carries(supply.into())
+            } else {
+                NetIs::Dead
+            };
+            let at = format!("{drive}:{input}");
+            let check = Check::Net { at: at.clone(), is };
+            w = w.at(t + 1.0, Action::Expect { check });
+            asked.push(format!("{at} fed={fed}"));
+        }
+    }
+    let report = walk(project, &w);
+    report.steps[steps.len()..]
+        .iter()
+        .zip(asked)
+        .filter(|(step, _)| step.verdict != Verdict::Pass)
+        .map(|(step, asked)| format!("expected {asked}: {step:?}"))
+        .collect()
+}
+
+#[test]
+fn the_safe_torque_off_inputs_are_fed_when_on_and_dead_after_the_emergency_stop() {
+    let mut bad = Vec::new();
+    for (id, a, b, drives) in STO {
+        let project = built(id);
+        let prefix = &a[..a.len() - "K17".len()];
+        let supply = match prefix.strip_prefix("=CRN+CAB") {
+            Some("1-") => "C1.DRIVE_24V",
+            Some("2-") => "C2.DRIVE_24V",
+            _ => "DRIVE_24V",
+        };
+        let on = switch_on(prefix);
+        let then = |action| [on.clone(), vec![action]].concat();
+        let stopped = then(Action::Operate {
+            device: format!("{prefix}S0"),
+            pin: None,
+            operated: true,
+        });
+        let coil_open = |relay: &str| {
+            then(Action::Inject {
+                with: Defect::CoilOpen {
+                    device: relay.into(),
+                },
+            })
+        };
+        for (case, steps, fed) in [
+            ("switched on", on.clone(), [true, true]),
+            ("emergency stop", stopped, [false, false]),
+            ("channel A relay open", coil_open(a), [false, true]),
+            ("channel B relay open", coil_open(b), [true, false]),
+        ] {
+            for fault in inputs_after(&project, &steps, drives, supply, fed) {
+                bad.push(format!("{id}, {case}: {fault}"));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
 }

@@ -381,6 +381,14 @@ kind = "signal"
 name = "C2.B.BK2.RX"
 kind = "signal"
 
+[[potential]]
+name = "C1.DRIVE_24V"
+kind = "dc_positive"
+
+[[potential]]
+name = "C2.DRIVE_24V"
+kind = "dc_positive"
+
 [[page]]
 name = "1"
 title = "Crane 1: Supply, main contactor and 48 V"
