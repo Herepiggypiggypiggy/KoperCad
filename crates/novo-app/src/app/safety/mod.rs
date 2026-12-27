@@ -383,6 +383,17 @@ in the documentation.",
                     widgets::section_label(ui, "Calculator (not bound to devices)");
                     body(ui, &mut win, &mut copy);
                 }
+                // A control scrolled out of the pane gets no ring: it was drawn over
+                // whatever lies beside it, such as the lesson card (TW-1). The anchor
+                // stays, so "Do it for me" still reaches the control.
+                let seen = ui.clip_rect();
+                self.learn.scrolled_away = win
+                    .bound
+                    .anchors
+                    .iter()
+                    .map(|(_, rect, _)| *rect)
+                    .filter(|rect| !seen.contains(rect.center()))
+                    .collect();
             });
         for (id, rect, name) in std::mem::take(&mut win.bound.anchors) {
             self.anchor(id, rect, name);

@@ -597,6 +597,8 @@ pub(crate) struct LearnState {
     coming: Option<BTreeSet<String>>,
     /// Controls registered so far this frame, and last frame.
     pub(in crate::app) anchors: BTreeMap<String, egui::Rect>,
+    /// Where anchored controls lie that are scrolled out of their pane: no ring there.
+    pub(in crate::app) scrolled_away: Vec<egui::Rect>,
     seen: BTreeMap<String, egui::Rect>,
     /// Rows of lists and entries of their menus, by list anchor and text,
     /// registered this frame and last frame (`list_row` in a `solve`).
@@ -721,6 +723,7 @@ impl LearnState {
             my_work: None,
             coming: None,
             anchors: BTreeMap::new(),
+            scrolled_away: Vec::new(),
             rows: BTreeMap::new(),
             rows_seen: BTreeMap::new(),
             seen: BTreeMap::new(),
