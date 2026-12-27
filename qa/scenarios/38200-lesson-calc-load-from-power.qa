@@ -70,37 +70,45 @@ try click_text "Do it for me"
 wait 25
 shot 07-bigger-after
 check_layout
-note step 8 choose
-expect "Choose the breaker"
-shot 08-choose-card
-click_text "12.5 A: a breaker of 9 to 12.5 A, above the load"
-wait 8
+note step 8 read-fail
+expect "See it fail"
+shot 08-read-fail-card
 wait 12
-shot 08-choose-after
+shot 08-read-fail-after
 check_layout
 try click_text "Next"
 wait 12
-note step 9 part
-expect "Fit a breaker that reaches it"
-shot 09-part-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
-shot 09-part-after
-check_layout
-note step 10 fit
-expect "Fit it and prove it"
-shot 10-fit-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-try click_text "Do it for me"
-wait 25
-shot 10-fit-after
-check_layout
-note step 11 done
-expect "What you can do now"
-shot 11-done-card
+note step 9 choose
+expect "Choose the breaker"
+shot 09-choose-card
+click_text "12.5 A: a breaker of 9 to 12.5 A, above the load"
+wait 8
 wait 12
-shot 11-done-after
+shot 09-choose-after
+check_layout
+try click_text "Next"
+wait 12
+note step 10 part
+expect "Fit a breaker that reaches it"
+shot 10-part-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Do it for me"
+wait 25
+shot 10-part-after
+check_layout
+note step 11 fit
+expect "Fit it and prove it"
+shot 11-fit-card
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+try click_text "Do it for me"
+wait 25
+shot 11-fit-after
+check_layout
+note step 12 done
+expect "What you can do now"
+shot 12-done-card
+wait 12
+shot 12-done-after
 check_layout
 try click_text "Next"
 wait 12
