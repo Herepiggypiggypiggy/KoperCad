@@ -3533,3 +3533,63 @@ page = "8"
 from = "c2_sto2:A2"
 to = "c2_sto2g:1"
 mm2 = 0.75
+
+[[wire]]
+page = "15"
+from = "c1_stop1:V24"
+to = "c1_stoka:13"
+
+[[wire]]
+page = "15"
+from = "c1_stop1:V24"
+to = "c1_stokb:13"
+
+[[wire]]
+page = "15"
+from = "c1_stoka:14"
+to = "c1_stop1:STO_A"
+
+[[wire]]
+page = "15"
+from = "c1_stop1:STO_A"
+to = "c1_stop2:STO_A"
+
+[[wire]]
+page = "15"
+from = "c1_stokb:14"
+to = "c1_stop1:STO_B"
+
+[[wire]]
+page = "15"
+from = "c1_stop1:STO_B"
+to = "c1_stop2:STO_B"
+
+[[wire]]
+page = "16"
+from = "c2_stop1:V24"
+to = "c2_stoka:13"
+
+[[wire]]
+page = "16"
+from = "c2_stop1:V24"
+to = "c2_stokb:13"
+
+[[wire]]
+page = "16"
+from = "c2_stoka:14"
+to = "c2_stop1:STO_A"
+
+[[wire]]
+page = "16"
+from = "c2_stop1:STO_A"
+to = "c2_stop2:STO_A"
+
+[[wire]]
+page = "16"
+from = "c2_stokb:14"
+to = "c2_stop1:STO_B"
+
+[[wire]]
+page = "16"
+from = "c2_stop1:STO_B"
+to = "c2_stop2:STO_B"

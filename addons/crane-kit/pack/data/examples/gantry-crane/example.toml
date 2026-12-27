@@ -456,6 +456,11 @@ name = "8"
 title = "Rail clamps and cable reel"
 structure = "=GNT+CAB"
 
+[[page]]
+name = "9"
+title = "Drive safe torque off"
+structure = "=GNT+CAB"
+
 [[strip]]
 tag = "=GNT+CAB-X4"
 blocks = 2

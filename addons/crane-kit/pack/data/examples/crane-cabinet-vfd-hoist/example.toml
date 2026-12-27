@@ -150,6 +150,11 @@ name = "6"
 title = "Drive commands: hoist and travel"
 structure = "=CRN+CAB"
 
+[[page]]
+name = "7"
+title = "Drive safe torque off"
+structure = "=CRN+CAB"
+
 [[strip]]
 tag = "=CRN+CAB-X0"
 blocks = 4
