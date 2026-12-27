@@ -138,6 +138,8 @@ struct Words {
     next_lessons: String,
     skipped_steps: String,
     hint: String,
+    /// The button that opens a card's explanation again once it has folded to make room.
+    show_text: String,
     solved: String,
     predict_right: String,
     predict_wrong: String,
@@ -419,6 +421,7 @@ impl NovoApp {
             next_lessons: say("next_lessons"),
             skipped_steps: say("skipped_steps"),
             hint: say("hint"),
+            show_text: say("show_text"),
             solved: say("challenge_solved"),
             predict_right: say("predict_right"),
             predict_wrong: say("predict_wrong"),
@@ -711,7 +714,18 @@ impl NovoApp {
             if card.held_on_open {
                 ui.label(egui::RichText::new(&card.words.held_on_open).italics());
             }
-            self.markup(ui, &card.text);
+            // The explanation folds to one button only when panes opened beside the card after
+            // the step began cut the card (never by itself while the learner reads); the title,
+            // How lines, questions and buttons always stay. Once the text is opened again it
+            // stays open for the step.
+            if text_folded(ui, card) {
+                let label = format!("{} {}", icons::CARET_RIGHT, card.words.show_text);
+                if ui.button(label).clicked() {
+                    set_text_fold(ui, card, TextFold::Open);
+                }
+            } else {
+                self.markup(ui, &card.text);
+            }
             if !card.steps.is_empty() {
                 ui.add_space(4.0);
                 section_label(ui, &card.words.how_title);
@@ -2001,4 +2015,90 @@ mod reveal_tests {
             "{rect:?} shows {visible:?}"
         );
     }
+}
+
+/// Where a step's explanation stands: shown, folded to make room, or opened again by the learner.
+#[derive(Clone, Copy, PartialEq)]
+enum TextFold {
+    Shown,
+    Folded,
+    Open,
+}
+
+#[derive(Clone)]
+struct TextFoldState {
+    key: u64,
+    /// Panes open beside the card when the step began (fewer, once some closed).
+    baseline: Vec<String>,
+    fold: TextFold,
+}
+
+fn text_fold_id() -> egui::Id {
+    egui::Id::new("learn_text_fold")
+}
+
+fn text_fold_key(card: &Card) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    card.header.hash(&mut h);
+    card.counter.hash(&mut h);
+    card.step_title.hash(&mut h);
+    h.finish()
+}
+
+/// A step whose text may fold: no question, has How lines, and no safety warning in the text.
+fn text_foldable(card: &Card) -> bool {
+    let low = card.text.to_lowercase();
+    card.predict.is_none()
+        && !card.steps.is_empty()
+        && ![
+            "danger",
+            "warning",
+            "caution",
+            "gevaar",
+            "waarschuwing",
+            "let op",
+        ]
+        .iter()
+        .any(|w| low.contains(w))
+}
+
+/// True when this step's explanation is folded now (and updates the step's fold state).
+fn text_folded(ui: &egui::Ui, card: &Card) -> bool {
+    let key = text_fold_key(card);
+    let room = crate::app::panel_dock::card_room(ui.ctx());
+    let mut st = ui
+        .data(|d| d.get_temp::<TextFoldState>(text_fold_id()))
+        .filter(|s| s.key == key)
+        .unwrap_or(TextFoldState {
+            key,
+            baseline: room.as_ref().map(|r| r.0.clone()).unwrap_or_default(),
+            fold: TextFold::Shown,
+        });
+    if let Some((others, cut)) = room {
+        st.baseline.retain(|n| others.contains(n));
+        let new_pane = others.iter().any(|n| !st.baseline.contains(n));
+        if st.fold == TextFold::Shown && text_foldable(card) && new_pane && cut {
+            st.fold = TextFold::Folded;
+        }
+    }
+    let folded = st.fold == TextFold::Folded;
+    ui.data_mut(|d| d.insert_temp(text_fold_id(), st));
+    folded && text_foldable(card)
+}
+
+fn set_text_fold(ui: &egui::Ui, card: &Card, fold: TextFold) {
+    let key = text_fold_key(card);
+    ui.data_mut(|d| {
+        let mut st = d
+            .get_temp::<TextFoldState>(text_fold_id())
+            .filter(|s| s.key == key)
+            .unwrap_or(TextFoldState {
+                key,
+                baseline: Vec::new(),
+                fold,
+            });
+        st.fold = fold;
+        d.insert_temp(text_fold_id(), st);
+    });
 }

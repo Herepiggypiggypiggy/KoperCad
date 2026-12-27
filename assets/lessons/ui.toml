@@ -61,6 +61,10 @@ text_nl = "Je eerste antwoord: {answer}"
 text = "Hint"
 text_nl = "Hint"
 
+[show_text]
+text = "Show text"
+text_nl = "Toon tekst"
+
 [fix_it]
 text = "Fix it"
 text_nl = "Repareer het"

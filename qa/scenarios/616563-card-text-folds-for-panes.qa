@@ -1,0 +1,40 @@
+@title The lesson card folds its explanation to "Show text" only after a pane opens beside it and cuts it, and the click opens it again (W-4425)
+@area Learn
+@sizes 1366x768
+@auto_next
+# Hand-written: the generated walk cannot use the Defects card.
+key ctrl+k
+wait 4
+text "Test a branch in the simulator"
+wait 6
+key Enter
+wait 40
+note step 1 live
+key shift+l
+wait 20
+note step 2 report
+try click_text "Next"
+wait 15
+note step 3 hypothesis one
+expect "Hypothesis one: the supply"
+# The step opens with its full text: nothing has folded it by itself.
+expect "inject the first guess"
+expect_not "Show text"
+shot 01-full-text
+key ctrl+k
+wait 4
+text defects
+wait 6
+key Enter
+wait 20
+# The Defects card now cuts the card: the explanation folds, the How lines stay.
+expect "Show text"
+expect "Press and"
+expect_not "inject the first guess"
+shot 02-folded
+# Opening the text again keeps it open for the step.
+click_text "Show text"
+wait 10
+expect "inject the first guess"
+expect_not "Show text"
+shot 03-reopened

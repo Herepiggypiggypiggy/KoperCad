@@ -881,6 +881,33 @@ fn pane_rect_id(name: &str) -> egui::Id {
     egui::Id::new(("dock_pane_rect", name))
 }
 
+/// For the lesson card: the other panes shown beside it in its slot, and whether the card is
+/// cut (its text needs more than it has). `None` while the card is not docked.
+pub(super) fn card_room(ctx: &egui::Context) -> Option<(Vec<String>, bool)> {
+    for slot in [Slot::Left, Slot::Right] {
+        let shown = shown_before(ctx, slot);
+        let panes: Vec<(String, egui::Rect)> = list(ctx)
+            .into_iter()
+            .filter(|(n, c)| *c == slot.code() && shown.contains(n))
+            .filter_map(|(n, _)| {
+                let r: egui::Rect = ctx.data(|d| d.get_temp(pane_rect_id(&n)))?;
+                Some((n, r))
+            })
+            .collect();
+        let Some((name, rect)) = panes.iter().find(|(n, _)| is_pinned(n)) else {
+            continue;
+        };
+        let others = panes
+            .iter()
+            .filter(|(n, _)| !is_pinned(n))
+            .map(|(n, _)| n.clone())
+            .collect();
+        let want = wanted(ctx, name).map_or(0.0, |w| w.y + FORM_CHROME);
+        return Some((others, rect.height() + 1.0 < want));
+    }
+    None
+}
+
 /// What each side slot shows, for the scene dump: the panes in order with
 /// their height, and `gap`, the empty room under the last open pane (0 when
 /// the stack fills the slot).
