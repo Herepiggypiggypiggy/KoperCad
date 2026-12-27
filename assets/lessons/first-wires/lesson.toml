@@ -25,11 +25,11 @@ id = "intro"
 title = "Parts apart, wires to draw"
 title_nl = "Onderdelen apart, draden om te tekenen"
 text = """
-Parts that face each other get a wire for free, as you saw. Most of a drawing is not like that: pins sit apart, and you join them. You will lay out a breaker, two push buttons and a coil, then join them three ways.
+Parts that face each other get a wire for free. Most of a drawing is not like that: pins sit apart, and you join them. You will lay out a breaker, two push buttons and a coil, then join them three ways.
 A step where you do something gets a tick when it is done. Press Next when you are ready to go on.
 """
 text_nl = """
-Onderdelen die naar elkaar wijzen krijgen gratis een draad, zoals je zag. Het grootste deel van een tekening is niet zo: pennen staan uit elkaar en jij verbindt ze. Je zet een automaat, twee drukknoppen en een spoel neer en verbindt ze dan op drie manieren.
+Onderdelen die naar elkaar wijzen krijgen gratis een draad. Het grootste deel van een tekening is niet zo: pennen staan uit elkaar en jij verbindt ze. Je zet een automaat, twee drukknoppen en een spoel neer en verbindt ze dan op drie manieren.
 Een stap waarin je iets doet krijgt een vinkje als hij klaar is. Druk op Next als je verder wilt.
 """
 point = { area = { page = "1", x = 50, y = 40, w = 140, h = 132 } }
@@ -82,10 +82,10 @@ id = "place-second-button"
 title = "Place the second push button"
 title_nl = "Plaats de tweede drukknop"
 text = """
-The ring right of it is a second push button. Two buttons in series is a two-hand start.
+The ring right of it is a second push button. With two buttons in series, both must be pressed.
 """
 text_nl = """
-De ring rechts ervan is een tweede drukknop. Twee knoppen in serie is een tweehandenstart.
+De ring rechts ervan is een tweede drukknop. Bij twee knoppen in serie moeten beide ingedrukt zijn.
 """
 how = [
   "Tap {key:tool.place}, type **pb**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
@@ -170,10 +170,10 @@ id = "corners-wire"
 title = "Wire the first button to the second in Corners"
 title_nl = "Bedraad de eerste knop met de tweede in Corners"
 text = """
-Click the pins and, where the wire should turn, one point in between. The straight pieces are drawn for you. Two buttons in series is a two-hand start: both must be pressed.
+Click the pins and, where the wire should turn, one point in between. The straight pieces are drawn for you. With two buttons in series, both must be pressed. That alone is not a two-hand safety control.
 """
 text_nl = """
-Klik op de pennen en, waar de draad moet afbuigen, op één punt ertussen. De rechte stukken worden voor je getekend. Twee knoppen in serie is een tweehandenstart: beide moeten ingedrukt zijn.
+Klik op de pennen en, waar de draad moet afbuigen, op één punt ertussen. De rechte stukken worden voor je getekend. Bij twee knoppen in serie moeten beide ingedrukt zijn. Dat alleen is nog geen tweehandenbediening voor veiligheid.
 """
 how = [
   "Click the lower pin of **-S1**.",
