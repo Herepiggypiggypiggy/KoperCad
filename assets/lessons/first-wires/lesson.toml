@@ -131,13 +131,11 @@ De snelste draad heeft geen gereedschap nodig: druk op een pen en sleep naar de 
 """
 how = [
   "Press the mouse button on the lower pin of the breaker **-F1**.",
-  "Drag to the upper pin of the left push button **-S1** and release on the pin.",
-  "A wire joins them: the two pins now carry the same voltage.",
+  "Drag to the upper pin of the left push button **-S1** and release on the pin. A wire joins them: the two pins now carry the same voltage.",
 ]
 how_nl = [
   "Druk de muisknop in op de onderste pen van de automaat **-F1**.",
-  "Sleep naar de bovenste pen van de linker drukknop **-S1** en laat los op de pen.",
-  "Een draad verbindt ze en de twee pennen voeren nu dezelfde spanning.",
+  "Sleep naar de bovenste pen van de linker drukknop **-S1** en laat los op de pen. Een draad verbindt ze en de twee pennen voeren nu dezelfde spanning.",
 ]
 point = { at = { device = "-F1", pin = "2" } }
 expect = { wire = { from = "-F1:2", to = "-S1:13" } }
@@ -221,12 +219,12 @@ Jij kiest elke knik. Deze draad verlaat de knop, zakt een stukje, loopt naar rec
 """
 how = [
   "Click the lower pin of **-S2**.",
-  "Click the empty point straight below it, then the empty point directly above the coil. Each click is one bend.",
+  "Click an empty point a little below it, then an empty point at that same height directly above the coil. Each click is one bend.",
   "Click the upper pin of **-K1**. The wire is finished.",
 ]
 how_nl = [
   "Klik op de onderste pen van **-S2**.",
-  "Klik op het lege punt recht eronder en dan op het lege punt direct boven de spoel. Elke klik is één knik.",
+  "Klik op een leeg punt een stukje eronder en dan op een leeg punt op dezelfde hoogte direct boven de spoel. Elke klik is één knik.",
   "Klik op de bovenste pen van **-K1**. De draad is klaar.",
 ]
 point = { at = { device = "-S2", pin = "14" } }

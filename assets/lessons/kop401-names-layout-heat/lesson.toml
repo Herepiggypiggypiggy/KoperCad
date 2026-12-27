@@ -146,10 +146,12 @@ text_nl = """
 Dien het relais in dat geen plek op de plaat heeft, met de soort Layout.
 """
 how = [
+  "Press {ui:switcher.schematic} to go back to the drawing.",
   "Click the device, then press {ui:review.use_selection}.",
   "Pick a kind and press {ui:review.add}.",
 ]
 how_nl = [
+  "Druk op {ui:switcher.schematic} om terug te gaan naar de tekening.",
   "Klik het apparaat aan en druk op {ui:review.use_selection}.",
   "Kies een soort en druk op {ui:review.add}.",
 ]
@@ -206,10 +208,12 @@ text_nl = """
 Dien de 24 V-voeding in waarvan het verlies buiten alle verhouding is, met de soort Heat.
 """
 how = [
+  "Press {ui:switcher.schematic} to go back to the drawing.",
   "Click the device, then press {ui:review.use_selection}.",
   "Pick a kind and press {ui:review.add}.",
 ]
 how_nl = [
+  "Druk op {ui:switcher.schematic} om terug te gaan naar de tekening.",
   "Klik het apparaat aan en druk op {ui:review.use_selection}.",
   "Kies een soort en druk op {ui:review.add}.",
 ]

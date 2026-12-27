@@ -752,6 +752,12 @@ mm2 = 0.75
 [[wire]]
 page = "4"
 from = "s334:1"
+to = "s370:21"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s370:22"
 to = "s335:11"
 mm2 = 0.75
 
@@ -776,6 +782,12 @@ mm2 = 0.75
 [[wire]]
 page = "4"
 from = "s343:1"
+to = "s376:21"
+mm2 = 0.75
+
+[[wire]]
+page = "4"
+from = "s376:22"
 to = "s344:11"
 mm2 = 0.75
 
@@ -850,24 +862,12 @@ mm2 = 0.75
 [[wire]]
 page = "4"
 from = "s368:1"
-to = "s370:21"
-mm2 = 0.75
-
-[[wire]]
-page = "4"
-from = "s370:22"
 to = "s372:33"
 mm2 = 0.75
 
 [[wire]]
 page = "4"
 from = "s374:1"
-to = "s376:21"
-mm2 = 0.75
-
-[[wire]]
-page = "4"
-from = "s376:22"
 to = "s378:33"
 mm2 = 0.75
 
@@ -991,6 +991,12 @@ mm2 = 0.75
 [[wire]]
 page = "5"
 from = "s446:1"
+to = "s484:21"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s484:22"
 to = "s448:11"
 mm2 = 0.75
 
@@ -1009,6 +1015,12 @@ mm2 = 0.75
 [[wire]]
 page = "5"
 from = "s455:1"
+to = "s490:21"
+mm2 = 0.75
+
+[[wire]]
+page = "5"
+from = "s490:22"
 to = "s456:11"
 mm2 = 0.75
 
@@ -1027,24 +1039,12 @@ mm2 = 0.75
 [[wire]]
 page = "5"
 from = "s482:1"
-to = "s484:21"
-mm2 = 0.75
-
-[[wire]]
-page = "5"
-from = "s484:22"
 to = "s486:23"
 mm2 = 0.75
 
 [[wire]]
 page = "5"
 from = "s488:1"
-to = "s490:21"
-mm2 = 0.75
-
-[[wire]]
-page = "5"
-from = "s490:22"
 to = "s492:23"
 mm2 = 0.75
 

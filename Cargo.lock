@@ -3557,6 +3557,7 @@ name = "novo-tests"
 version = "0.1.0"
 dependencies = [
  "egui",
+ "lopdf",
  "novo-addons",
  "novo-app",
  "novo-cables",
@@ -3589,6 +3590,7 @@ dependencies = [
  "novo-theme",
  "novo-thermal",
  "novo-view3d",
+ "novo-wiring",
  "novo-workflow",
  "novo-xref",
  "rusqlite",
