@@ -13,6 +13,7 @@
 //! animates, so Reduce motion needs no branch.
 
 use eframe::egui::{self, Align, Layout, Rect, Sense, Stroke, Vec2};
+use novo_theme::kit::{Picture, Tooltip, pictures};
 use novo_theme::presentation::Glyph;
 
 use crate::theme::ui_palette;
@@ -649,7 +650,9 @@ pub(super) fn entry_button(
     let response = if entry.tip.is_empty() {
         response
     } else {
-        response.on_hover_text(&entry.tip)
+        Tooltip::from_text(&entry.label, entry.key.as_deref(), &entry.tip)
+            .picture(picture_of(entry.id))
+            .show(response)
     };
     // A plain click runs the tool, as the dock's button did. The flyout is
     // asked for by the corner notch, a right click, or a click on the tool
@@ -677,6 +680,17 @@ pub(super) fn entry_button(
         response.surrender_focus();
     }
     (rect, clicked)
+}
+
+/// The drawn picture in the tooltip of a tool whose action is a gesture.
+pub(super) fn picture_of(id: &str) -> Option<Picture> {
+    Some(match id {
+        "rail.select" => pictures::box_select,
+        "tool.place" => pictures::place,
+        "tool.connect" => pictures::connect,
+        "tool.cable" => pictures::cable,
+        _ => return None,
+    })
 }
 
 /// Rows that switch a mode on and off. While on they carry a tick as well as
@@ -909,7 +923,9 @@ fn fly_row(ui: &mut egui::Ui, row: &FlyEntry, order: &mut Vec<egui::Id>) -> (Rec
     let response = if row.tip.is_empty() {
         response
     } else {
-        response.on_hover_text(&row.tip)
+        Tooltip::from_text(&row.label, row.key.as_deref(), &row.tip)
+            .picture(picture_of(row.id))
+            .show(response)
     };
     let clicked = response.clicked() && row.enabled;
     if clicked && ui.input(|i| i.pointer.primary_released()) {

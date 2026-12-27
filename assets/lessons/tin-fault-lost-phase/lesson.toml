@@ -77,7 +77,7 @@ how_nl = [
 ]
 pause = true
 expect = { predicted = true }
-solve = [ { choose = 1 } ]
+solve = [ { live_pole = { device = "-S1" } }, { choose = 1 } ]
 [step.predict]
 options = ["U1 dead: no phase before the fuses, so nothing after them is live either", "V1 dead: phase present on the -K1 input, none on its output side", "V1 live but weak: the voltage is low on all three terminals"]
 options_nl = ["U1 dood: geen fase voor de zekeringen, dus erna is ook niets onder spanning", "V1 dood: fase aanwezig op de ingang van -K1, geen op de uitgangskant", "V1 onder spanning maar zwak: de spanning is laag op alle drie de klemmen"]
@@ -135,7 +135,7 @@ hints_nl = [
   "Volg de dode fase omhoog vanaf de motorklem tot de spanning terug is.",
   "De spanning staat op de ingangspen van de contactorpool en is weg op zijn uitgangspen: de contactor -K1.",
 ]
-expect = { predicted = true }
+expect = { predicted_right = true }
 pause = true
 solve = [ { choose = 2 } ]
 [step.predict]

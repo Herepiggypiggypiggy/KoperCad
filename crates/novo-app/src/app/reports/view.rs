@@ -31,6 +31,8 @@ const WIDE_TABLE_COLUMNS: usize = 8;
 /// Pixels per unit of column weight, and the widest a column's minimum gets.
 const WIDE_PX_PER_WEIGHT: f32 = 5.5;
 const WIDE_MAX_COLUMN: f32 = 230.0;
+/// Room a cell keeps beside its text.
+const CELL_PADDING: f32 = 12.0;
 /// A saved report's column: pixels per character of its longest text, and the widest it gets.
 const SAVED_PX_PER_CHAR: f32 = 7.5;
 const SAVED_MAX_COLUMN: f32 = 340.0;
@@ -750,7 +752,10 @@ impl NovoApp {
         // sideways instead of hiding Colour or Torque.
         let mut keep = all.clone();
         uses_first(section, &mut keep);
-        let layout = self.table_layout(ui, section, &keep);
+        let mut layout = self.table_layout(ui, section, &keep);
+        if layout.total > available && connected_beside_signal(section, &mut keep) {
+            layout = self.table_layout(ui, section, &keep);
+        }
         // Stacked tables leave the sideways scroll to the page's own bar, which
         // stays in view; a lone table scrolls itself.
         if !stacked && layout.total > available {
@@ -794,6 +799,11 @@ impl NovoApp {
         let wide = columns.len() > WIDE_TABLE_COLUMNS || section.fit_content;
         if wide {
             wide_minimums(&mut mins, &weights, section.fit_content);
+        }
+        // The I/O list is read tag by tag (terminal, connected to), so its
+        // columns are never narrower than their longest text (B7-248).
+        if section.columns.iter().any(|c| c.key == "connected") {
+            cell_minimums(ui, section, keep, &mut mins);
         }
         let mut available = ui.available_width() - bar;
         // Many columns squeezed into a narrow centre cut every tag short: keep
@@ -1111,6 +1121,9 @@ impl NovoApp {
             Ok(()) => {
                 self.job_ok("export.report");
                 self.message_file(format!("Exported {}", path.display()), path);
+                if format == ReportFormat::Csv && outputs.iter().any(|o| o.report == "labels") {
+                    self.learn_signal("labels_exported_csv");
+                }
                 self.wb.exports.last = Some(path.to_owned());
                 Some(path.to_owned())
             }
@@ -1720,6 +1733,43 @@ fn uses_first(section: &Section, keep: &mut Vec<usize>) {
     }
 }
 
+/// Too narrow for the whole I/O list (a lesson card at 1366): "Connected to"
+/// moves next to the signal, so it is read without scrolling sideways
+/// (B7-245). Returns whether the order changed; exports keep the file order.
+fn connected_beside_signal(section: &Section, keep: &mut Vec<usize>) -> bool {
+    let at = |keep: &[usize], key: &str| keep.iter().position(|&i| section.columns[i].key == key);
+    let (Some(signal), Some(connected)) = (at(keep, "signal"), at(keep, "connected")) else {
+        return false;
+    };
+    if connected <= signal + 1 {
+        return false;
+    }
+    let column = keep.remove(connected);
+    keep.insert(signal + 1, column);
+    true
+}
+
+/// Raises each column's minimum to the width of its longest cell, up to
+/// [`WIDE_MAX_COLUMN`], so no tag is cut short while there is room to scroll.
+fn cell_minimums(ui: &egui::Ui, section: &Section, keep: &[usize], mins: &mut [f32]) {
+    let font = egui::TextStyle::Body.resolve(ui.style());
+    for (min, &i) in mins.iter_mut().zip(keep) {
+        let Some(longest) = section
+            .rows
+            .iter()
+            .filter_map(|r| r.cells.get(i))
+            .map(ToString::to_string)
+            .max_by_key(|s| s.chars().count())
+        else {
+            continue;
+        };
+        let galley = ui
+            .painter()
+            .layout_no_wrap(longest, font.clone(), egui::Color32::PLACEHOLDER);
+        *min = min.max((galley.size().x + CELL_PADDING).min(WIDE_MAX_COLUMN));
+    }
+}
+
 /// What an empty report says, with how to get rows into it.
 /// Gives each column of a wide table a readable minimum width, so the table
 /// scrolls sideways instead of cutting cells. A saved report's weights are
@@ -1781,6 +1831,55 @@ mod saved_empty_tests {
         assert_eq!(saved_empty_state(true).0, "No saved reports");
         assert_eq!(saved_empty_state(false).0, "No rows");
         assert_ne!(saved_empty_state(true).1, saved_empty_state(false).1);
+    }
+}
+
+#[cfg(test)]
+mod connected_order_tests {
+    use super::connected_beside_signal;
+    use novo_reports::{Column, Section};
+
+    #[test]
+    fn connected_to_moves_next_to_the_signal() {
+        let columns = ["address", "signal", "terminal", "connected", "drawn"]
+            .map(|key| Column::new(key, key, 10.0))
+            .to_vec();
+        let section = Section::new("plc", "PLC", columns);
+        let mut keep = vec![0, 1, 2, 3, 4];
+        assert!(connected_beside_signal(&section, &mut keep));
+        assert_eq!(keep, [0, 1, 3, 2, 4]);
+        assert!(!connected_beside_signal(&section, &mut keep));
+    }
+}
+
+#[cfg(test)]
+mod cell_minimum_tests {
+    use super::{CELL_PADDING, cell_minimums};
+    use eframe::egui;
+    use novo_reports::{Cell, Column, Row, Section};
+
+    #[test]
+    fn a_tag_column_holds_its_longest_tag() {
+        let mut section = Section::new(
+            "plc",
+            "PLC",
+            vec![Column::new("terminal", "Terminal", 16.0)],
+        );
+        section.rows.push(Row {
+            cells: vec![Cell::text("=PLC+CAB-X1:B3.2")],
+            sources: Vec::new(),
+        });
+        egui::__run_test_ui(|ui| {
+            let font = egui::TextStyle::Body.resolve(ui.style());
+            let need = ui
+                .painter()
+                .layout_no_wrap("=PLC+CAB-X1:B3.2".into(), font, egui::Color32::PLACEHOLDER)
+                .size()
+                .x;
+            let mut mins = vec![40.0];
+            cell_minimums(ui, &section, &[0], &mut mins);
+            assert!(mins[0] >= need + CELL_PADDING, "{} < {need}", mins[0]);
+        });
     }
 }
 

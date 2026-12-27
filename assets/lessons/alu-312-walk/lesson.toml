@@ -82,10 +82,10 @@ id = "next-open"
 title = "Go to the first open check"
 title_nl = "Ga naar de eerste open controle"
 text = """
-Next open selects the first wire with an undecided check and shows it in the drawing. The card shows its number, the FROM and TO ends with their ferrules, the cut length, the size and the colour.
+Next open selects the first wire with an undecided check and shows it in the drawing. The card shows its number, the FROM and TO ends with their ferrules, the cut length and the size.
 """
 text_nl = """
-Next open selecteert de eerste draad met een onbeslist controlepunt en toont hem in de tekening. De kaart toont het nummer, de uiteinden FROM en TO met hun adereindhulzen, de snijlengte, de doorsnede en de kleur.
+Next open selecteert de eerste draad met een onbeslist controlepunt en toont hem in de tekening. De kaart toont het nummer, de uiteinden FROM en TO met hun adereindhulzen, de snijlengte en de doorsnede.
 """
 how = ["Click {ui:commissioning.next_open}."]
 how_nl = ["Klik op {ui:commissioning.next_open}."]

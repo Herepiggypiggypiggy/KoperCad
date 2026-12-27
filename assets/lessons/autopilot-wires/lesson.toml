@@ -80,8 +80,8 @@ text_nl = "Rijen staan gegroepeerd onder de beveiliging die ze beschermt, zoals 
 id = "rules"
 title = "Colours follow your rules"
 title_nl = "Kleuren volgen jouw regels"
-text = "At the top, “Wire rules” choose IEC 60204-1 or your own house colours and smallest sections. Rules only change what Autopilot proposes from now on; wires that already have a colour or size are not touched, and any that break the house rules are listed in Issues."
-text_nl = "Bovenaan kies je bij “Wire rules” IEC 60204-1 of je eigen huiskleuren en kleinste doorsneden. Regels veranderen alleen wat Autopilot voortaan voorstelt; draden die al een kleur of maat hebben blijven ongemoeid, en draden die de huisregels schenden staan in Issues."
+text = "At the top, “Wire rules” choose IEC 60204-1 or your own house colours and smallest sections. Rules only change what Autopilot proposes from now on; wires that already have a colour or size are not touched, and any that break the house rules are listed in Issues. This lesson keeps the design checks quiet, so you will not see them there now."
+text_nl = "Bovenaan kies je bij “Wire rules” IEC 60204-1 of je eigen huiskleuren en kleinste doorsneden. Regels veranderen alleen wat Autopilot voortaan voorstelt; draden die al een kleur of maat hebben blijven ongemoeid, en draden die de huisregels schenden staan in Issues. Deze les houdt de ontwerpcontroles stil, dus daar zie je ze nu niet."
 
 [[step]]
 id = "accept"
