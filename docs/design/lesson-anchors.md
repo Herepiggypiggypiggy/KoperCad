@@ -12,6 +12,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 
 - `assembly.design.temperature`: {ui:assembly.design.temperature} shows **Temperature rise item**
 - `assembly.heat.keep`: {ui:assembly.heat.keep} shows **Calculate heat rise and keep**
+- `assistant.window`: {ui:assistant.window} shows **Ask Claude**
 - `autopilot.accept_all`: {ui:autopilot.accept_all} shows **Accept all button**
 - `autopilot.window`: {ui:autopilot.window} shows **Autopilot**
 - `bench.kitting_shopping`: {ui:bench.kitting_shopping} shows **Shopping list header**
@@ -50,6 +51,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `cabinet.plate_width`: {ui:cabinet.plate_width} shows **Plate width**
 - `cabinet.problems`: {ui:cabinet.problems} shows **Problems**
 - `cabinet.rails`: {ui:cabinet.rails} shows **Rails**
+- `cabinet.rails.row`: {ui:cabinet.rails.row} shows **Rail or duct row**
 - `cabinet.routes`: {ui:cabinet.routes} shows **Route all**
 - `cabinet.routes_panel`: {ui:cabinet.routes_panel} shows **Routes panel**
 - `cabinet.rules`: {ui:cabinet.rules} shows **Rules**
@@ -171,10 +173,15 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `heat.whatif.apply`: {ui:heat.whatif.apply} shows **Add the openings to Vents and fans**
 - `heat.whatif.go`: {ui:heat.whatif.go} shows **Try the fixes button**
 - `help.button`: {ui:help.button} shows **Help button**
+- `inspector.add_property`: {ui:inspector.add_property} shows **Add button**
 - `inspector.description`: {ui:inspector.description} shows **Description field**
+- `inspector.efficiency_pct`: {ui:inspector.efficiency_pct} shows **Efficiency field**
 - `inspector.ex_marking`: {ui:inspector.ex_marking} shows **Ex marking field**
+- `inspector.load_profile`: {ui:inspector.load_profile} shows **Load profile field**
 - `inspector.part`: {ui:inspector.part} shows **Choose...**
+- `inspector.power_factor`: {ui:inspector.power_factor} shows **Power factor field**
 - `inspector.rated_current`: {ui:inspector.rated_current} shows **Rated current field**
+- `inspector.standby_w`: {ui:inspector.standby_w} shows **Standby power field**
 - `inspector.start_method`: {ui:inspector.start_method} shows **Starting method field**
 - `inspector.zone`: {ui:inspector.zone} shows **Hazardous zone field**
 - `issue.pill`: {ui:issue.pill} shows **Issues**
@@ -410,6 +417,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `macro_parameters_saved`
 - `macro_placed`
 - `macro_saved`
+- `note_added`
 - `option_tied`
 - `outline_rename_started`
 - `outline_renamed`

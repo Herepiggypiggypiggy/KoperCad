@@ -168,10 +168,10 @@ id = "photos"
 title = "Photos and a list for the cabinet"
 title_nl = "Foto's en een lijst voor bij de kast"
 text = """
-Add photo under an item attaches pictures of the issue; they travel inside the field results file. In the By menu, Write punch list PDF writes only the open items, to carry round the cabinet with a pen.
+Add photo under an item attaches pictures of the issue; they travel inside the field results file. In the By menu (its button reads Your name until you type a name), Write punch list PDF writes only the open items, to carry round the cabinet with a pen.
 """
 text_nl = """
-Add photo onder een punt voegt foto's van het probleem toe; ze reizen mee in het veldresultatenbestand. In het menu By schrijft Write punch list PDF alleen de open punten, om met een pen rond de kast te dragen.
+Add photo onder een punt voegt foto's van het probleem toe; ze reizen mee in het veldresultatenbestand. In het menu By (de knop heet Your name tot je een naam typt) schrijft Write punch list PDF alleen de open punten, om met een pen rond de kast te dragen.
 """
 point = { ui = "commissioning.photo" }
 

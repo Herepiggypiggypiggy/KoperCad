@@ -137,6 +137,65 @@ fn a_box_with_a_smaller_one_that_works_is_still_too_empty() {
     assert!(low.message.contains("takes them too"), "{}", low.message);
 }
 
+/// The starter on a box two sizes up from the smallest, with `watts` of loss on each device
+/// that has a loss.
+fn starter_in_a_roomy_box(watts: f64) -> String {
+    let (mut doc, cab) = example("motor-starter");
+    let rules = Rules::default();
+    let template = novo_layout::model::enclosure_of(doc.project(), cab).unwrap();
+    let candidates = novo_layout::fit::candidates(
+        doc.project(),
+        cab,
+        &rules.catalog,
+        &rules.request,
+        &novo_layout::rules::RuleSet::default(),
+        &template,
+    );
+    let smallest = candidates[0].size.plate_area();
+    let roomy = candidates
+        .iter()
+        .find(|c| c.size.plate_area() > 1.3 * smallest)
+        .unwrap();
+    // Set here, so the cases do not move with the loss figures of the catalogue.
+    let hot: Vec<_> = doc
+        .project()
+        .devices()
+        .flat_map(|d| d.parts.clone())
+        .filter(|p| {
+            doc.project()
+                .part(*p)
+                .is_some_and(|p| p.properties.contains_key("power_loss_w"))
+        })
+        .collect();
+    assert!(!hot.is_empty());
+    doc.transact("hotter parts", |tx| {
+        for p in &hot {
+            tx.set_property(*p, "power_loss_w", Some(watts.into()))?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    doc.transact("roomy", |tx| {
+        novo_examples::build::clear_plan(tx, cab)?;
+        novo_layout::fit::apply(tx, cab, roomy, &template)
+    })
+    .unwrap();
+    text(&run(doc.project(), cab, &rules))
+}
+
+#[test]
+fn a_box_taken_to_stay_cool_is_not_oversized() {
+    let report = starter_in_a_roomy_box(9.0);
+    assert!(!report.contains("oversized"), "{report}");
+    assert!(report.contains("runs hotter"), "{report}");
+}
+
+#[test]
+fn a_box_too_big_without_a_heat_reason_is_still_oversized() {
+    let report = starter_in_a_roomy_box(0.1);
+    assert!(report.contains("oversized"), "{report}");
+}
+
 #[test]
 fn a_cabinet_in_the_smallest_stock_box_is_told_so() {
     let (doc, cab) = example("estop-machine");

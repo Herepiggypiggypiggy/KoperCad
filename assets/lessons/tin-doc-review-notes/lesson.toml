@@ -61,15 +61,15 @@ text_nl = """
 """
 how = [
   "Open the {ui:menu.Check} menu and choose {ui:cmd.notes.add}, or right-click the device and choose Add review note.",
-  "Write the note and confirm it.",
+  "Write the note and press the Add button under it.",
 ]
 how_nl = [
   "Open het menu {ui:menu.Check} en kies {ui:cmd.notes.add}, of klik met rechts op het apparaat en kies Add review note.",
-  "Schrijf de notitie en bevestig hem.",
+  "Schrijf de notitie en druk op de knop Add eronder.",
 ]
 point = { ui = "cmd.notes.add" }
-expect = { command = "notes.add" }
-solve = [ { command = "notes.add" } ]
+expect = { signal = "note_added" }
+solve = [ { command = "notes.add" }, { type_text = "" }, { type_text = "" }, { type_text = "Check the coil voltage of the contactor." }, { key = "ctrl+Enter" } ]
 
 [[step]]
 id = "panel"
