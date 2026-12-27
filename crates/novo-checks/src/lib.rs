@@ -99,6 +99,7 @@
 //! | [`DeviceTooDeep`](ProblemKind::DeviceTooDeep) | error | A device deeper than the room between plate and door |
 //! | [`DoorGapTight`](ProblemKind::DoorGapTight) | warning | A device that leaves less than the minimum gap to the door |
 //! | [`DepthUnknown`](ProblemKind::DepthUnknown) | info | A placed device without a depth, so the door was not checked |
+//! | [`NotChecked`](ProblemKind::NotChecked) | info | A protective device that a check could not judge, with what to fill in |
 //! | [`PlateTooBig`](ProblemKind::PlateTooBig) | error | A plate larger than the inside of its enclosure |
 //! | [`MachiningData`](ProblemKind::MachiningData) | warning (error off the plate) | A hole or cut-out of a part that lies off the plate, has an absurd size or cannot be read |
 //! | [`SafetyLevelNotMet`](ProblemKind::SafetyLevelNotMet) | error | A safety function whose achieved performance level is below the required one (ISO 13849-1 calculation aid) |
@@ -480,6 +481,9 @@ pub enum ProblemKind {
     /// A placed device whose depth is not known (no `depth_mm` on the
     /// device or its parts), so the door could not be checked for it.
     DepthUnknown,
+    /// A protective device that a check could not judge: the message names
+    /// what was not checked and the detail what to fill in.
+    NotChecked,
     /// A mounting plate wider or higher than the inside of its enclosure.
     PlateTooBig,
     /// A hole or cut-out that lies off its plate, has an absurd size or
@@ -503,7 +507,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 95] = [
+    pub const ALL: [ProblemKind; 96] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -550,6 +554,7 @@ impl ProblemKind {
         ProblemKind::DeviceTooDeep,
         ProblemKind::DoorGapTight,
         ProblemKind::DepthUnknown,
+        ProblemKind::NotChecked,
         ProblemKind::PlateTooBig,
         ProblemKind::MachiningData,
         ProblemKind::SafetyLevelNotMet,
@@ -693,6 +698,7 @@ impl ProblemKind {
             | ProblemKind::UnsizedDuct
             | ProblemKind::GuessedWire
             | ProblemKind::DepthUnknown
+            | ProblemKind::NotChecked
             | ProblemKind::PlugPins
             | ProblemKind::PinNames
             | ProblemKind::PowerConverterVoltage
@@ -758,6 +764,7 @@ impl ProblemKind {
             ProblemKind::DeviceTooDeep => "Device too deep",
             ProblemKind::DoorGapTight => "Door gap tight",
             ProblemKind::DepthUnknown => "Depth unknown",
+            ProblemKind::NotChecked => "Not checked",
             ProblemKind::PlateTooBig => "Plate too big",
             ProblemKind::MachiningData => "Hole or cut-out data",
             ProblemKind::SafetyLevelNotMet => "Safety level not met",
@@ -859,6 +866,7 @@ impl ProblemKind {
             ProblemKind::DeviceTooDeep => "check.device_too_deep",
             ProblemKind::DoorGapTight => "check.door_gap_tight",
             ProblemKind::DepthUnknown => "check.depth_unknown",
+            ProblemKind::NotChecked => "check.not_checked",
             ProblemKind::PlateTooBig => "check.plate_too_big",
             ProblemKind::MachiningData => "check.machining_data",
             ProblemKind::SafetyLevelNotMet => "check.safety_level",

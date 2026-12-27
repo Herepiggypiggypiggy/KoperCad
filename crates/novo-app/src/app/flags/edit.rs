@@ -82,6 +82,7 @@ fn is_physical(source: &Source) -> bool {
         K::WireWithoutDuct,
         K::DepthUnknown,
         K::GuessedWire,
+        K::NotChecked,
         K::Emc,
     ];
     matches!(source, Source::Issues(key) if PHYSICAL.iter().any(|k| k.key() == key))

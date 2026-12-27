@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
-use novo_checks::{ProblemKind, Severity, Summary, check};
+use novo_checks::{Problem, ProblemKind, Severity, Summary};
 use novo_core::*;
 use novo_tests::{MotorStarter, motor_starter, stress_page};
 
@@ -15,14 +15,37 @@ fn starter() -> (Document, MotorStarter) {
     (doc, handles)
 }
 
+/// The findings without the "not checked" lines: the fixture states no supply,
+/// cable lengths or installation method, so the calculated checks say so.
+fn check(project: &Project) -> Vec<Problem> {
+    novo_checks::check(project)
+        .into_iter()
+        .filter(|p| p.kind != ProblemKind::NotChecked)
+        .collect()
+}
+
 #[test]
 fn clean_motor_starter_has_no_problems() {
     let (doc, _) = starter();
     let problems = check(doc.project());
     // Every device and the cable carry a part in the fixture, so not even
-    // an info is expected.
+    // another info is expected.
     assert!(problems.is_empty(), "{problems:#?}");
     assert_eq!(Summary::of(&problems).pill_text(), "No issues");
+    // What it cannot judge is named, and only as an info.
+    let open: Vec<String> = novo_checks::check(doc.project())
+        .into_iter()
+        .inspect(|p| assert_eq!(p.severity, Severity::Info, "{p:#?}"))
+        .map(|p| p.message)
+        .collect();
+    assert_eq!(
+        open,
+        [
+            "=A1+CAB-F1 not checked: earth fault, cable rating, selectivity",
+            "=A1+CAB-F2 not checked: earth fault, cable rating, selectivity",
+            "=A1+CAB-F3 not checked: earth fault, cable rating, selectivity",
+        ]
+    );
 }
 
 /// The objects each deliberate error should mark.
@@ -308,6 +331,8 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::SettingOutsideRange,
         // Needs a project made from a sizing; see novo-tests tests/crane_sizing_in_drawing.
         ProblemKind::SizingMismatch,
+        // Left out by `check` here; asserted above and in tests/earth_fault.
+        ProblemKind::NotChecked,
     ];
     let kinds: Vec<ProblemKind> = ProblemKind::ALL
         .into_iter()

@@ -667,7 +667,7 @@ pub(crate) fn undersized_wires(cx: &Context<'_>, netlist: &Netlist, out: &mut Ve
         let SymbolRole::Device { device, .. } = symbol.role else {
             continue;
         };
-        let Some(rated) = project.rated_current_a(device).filter(|a| *a > 0.0) else {
+        let Some(rated) = crate::calc_checks::rating_a(project, device).filter(|a| *a > 0.0) else {
             continue;
         };
         for (index, pin) in symbol.pins.iter().enumerate() {
@@ -705,7 +705,7 @@ pub(crate) fn undersized_wires(cx: &Context<'_>, netlist: &Netlist, out: &mut Ve
         let Some(d) = project.device(device) else {
             continue;
         };
-        let rated = project.rated_current_a(device).unwrap_or_default();
+        let rated = crate::calc_checks::rating_a(project, device).unwrap_or_default();
         let thinnest = thinnest.unwrap_or_default();
         let carries = ampacity(thinnest).unwrap_or_default();
         let count = wires.len();

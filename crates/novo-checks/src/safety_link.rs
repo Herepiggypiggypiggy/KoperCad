@@ -345,7 +345,7 @@ pub fn propose(project: &Project) -> Vec<Proposal> {
                         Class::Fuse | Class::FuseSwitch | Class::Breaker
                     ) {
                         found = true;
-                        guards.extend(project.rated_current_a(device));
+                        guards.extend(crate::calc_checks::rating_a(project, device));
                     }
                 }
             }
