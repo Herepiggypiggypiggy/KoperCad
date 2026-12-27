@@ -1797,7 +1797,7 @@ pub(in crate::app) fn conveyor_section_input(
         id: "conveyor-section".into(),
         name: "Conveyor section".into(),
         plant: "=CNV".into(),
-        short_circuit_ka: 10.0,
+        short_circuit_ka: num("short_circuit_ka", 10.0),
         start_delay_s: 3.0,
     };
     (row, input)

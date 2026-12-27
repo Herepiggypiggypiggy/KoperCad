@@ -1167,3 +1167,63 @@ fn an_undo_while_the_machines_are_drawn_writes_nothing() {
     assert!(notice.contains("nothing was generated"), "{notice}");
     assert_eq!(devices(&d), before);
 }
+
+#[test]
+fn generate_picks_breakers_for_the_sites_fault_current() {
+    use novo_site::model::regen::Accept;
+    use novo_site::model::store;
+    // A weak supply, the usual ones, a strong one and one no planning breaker can break.
+    for (ka, class) in [
+        (6.0, 10.0),
+        (10.0, 10.0),
+        (20.0, 25.0),
+        (30.0, 36.0),
+        (50.0, 50.0),
+        (120.0, 100.0),
+    ] {
+        let mut site = Site::new("T");
+        super::example::water_bottling(&mut site, &example_palette()).unwrap();
+        site.supply.short_circuit_ka.value = ka;
+        let mut doc = novo_core::Document::default();
+        doc.transact("site", |tx| store::save_in(tx, &site))
+            .unwrap();
+        let (want, pages) = desired(&site);
+        let plan = store::plan(doc.project(), &want, &scope(&site)).unwrap();
+        let projects = build_projects(&site, &plan).unwrap();
+        let accept = Accept::all(&plan);
+        let mut g = PageGen { pages, projects };
+        store::apply(&mut doc, "Generate", &plan, &want, &accept, &mut g).unwrap();
+        assert_eq!(
+            doc.project()
+                .info()
+                .properties
+                .get("supply.short_circuit_ka"),
+            Some(&novo_core::Value::Float(ka)),
+            "the drawings carry the site's fault current, so Check tests against it"
+        );
+        let rated: std::collections::BTreeSet<String> = doc
+            .project()
+            .parts()
+            .filter_map(|q| q.properties.get("breaking_capacity_ka"))
+            .map(|v| format!("{v:?}"))
+            .collect();
+        assert_eq!(
+            rated,
+            [format!("{:?}", novo_core::Value::Float(class))].into(),
+            "{ka} kA"
+        );
+        let under: Vec<String> = novo_checks::check(doc.project())
+            .into_iter()
+            .map(|p| p.message)
+            .filter(|m| m.contains("only breaks"))
+            .collect();
+        println!("{ka} kA: {class} kA breakers, {} findings", under.len());
+        if ka > class {
+            // Above the largest planning class Check says so, device by device.
+            assert!(!under.is_empty(), "{ka} kA");
+            println!("{}", under[0]);
+        } else {
+            assert!(under.is_empty(), "{ka} kA: {under:?}");
+        }
+    }
+}
