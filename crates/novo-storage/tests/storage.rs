@@ -801,7 +801,7 @@ fn issue(doc: &mut Document, index: &str) -> (RevisionId, ChangeSet) {
         .execute(Command::IssueRevision {
             index: index.into(),
             date: "2026-10-15".into(),
-            author: "TV".into(),
+            author: "AB".into(),
             description: String::new(),
             note: String::new(),
         })

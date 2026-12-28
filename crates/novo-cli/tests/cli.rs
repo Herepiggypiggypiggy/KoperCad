@@ -641,14 +641,14 @@ fn revised(dir: &Path) -> PathBuf {
         .unwrap();
     let mut session = Session::create(&path, doc.project()).unwrap();
     let rule = IndexRule::Letters;
-    issue_revision(&mut doc, &mut session, rule, "2026-10-15", "TV", "First").unwrap();
+    issue_revision(&mut doc, &mut session, rule, "2026-10-15", "AB", "First").unwrap();
     let (_, changes) = doc
         .transact("Edit", |tx| {
             tx.update::<Device>(k1, |d| d.description = "Pump relay".into())
         })
         .unwrap();
     session.record(&changes);
-    issue_revision(&mut doc, &mut session, rule, "2026-10-16", "TV", "Second").unwrap();
+    issue_revision(&mut doc, &mut session, rule, "2026-10-16", "AB", "Second").unwrap();
     let (_, changes) = doc
         .transact("Rename", |tx| {
             tx.update::<Device>(k1, |d| d.description = "Pump relay 2".into())
@@ -670,12 +670,12 @@ fn revisions_list_and_diff() {
     let list = novo(&["revisions", "list", file]);
     assert_eq!(list.code, exit::OK, "{}", list.err);
     assert!(
-        list.out.contains("A  2026-10-15  TV  First"),
+        list.out.contains("A  2026-10-15  AB  First"),
         "{}",
         list.out
     );
     assert!(
-        list.out.contains("B  2026-10-16  TV  Second"),
+        list.out.contains("B  2026-10-16  AB  Second"),
         "{}",
         list.out
     );
