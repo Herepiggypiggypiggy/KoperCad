@@ -448,7 +448,10 @@ impl Drive {
                 .unwrap_or_default();
             for skipped in passed {
                 // Ticked and moved on before anything was done on it.
-                if !matches!(skipped.expect, None | Some(Check::Gate(_) | Check::CoilOff(_))) {
+                if !matches!(
+                    skipped.expect,
+                    None | Some(Check::Gate(_) | Check::CoilOff(_))
+                ) {
                     HELD_ON_OPEN.with(|h| h.borrow_mut().push(format!("{id}/{}", skipped.id)));
                 }
                 let outcome = if skipped.expect.is_some() {
