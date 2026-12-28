@@ -117,10 +117,10 @@ id = "contacts"
 title = "Where else the contactors act"
 title_nl = "Waar de contactoren nog werken"
 text = """
-Their 13-14 contacts do the same for the control supply of the starters. Their 21-22 break contacts sit in the reset loop, so the relay will not restart after a welded contact. A contactor whose contacts are drawn nowhere switches nothing, and the Issues list warns about that. Reading step: nothing to change.
+Their 13-14 contacts do the same for the control supply of the starters. Their 21-22 break contacts sit in the reset loop, so the relay will not restart after a welded contact. A contactor whose contacts are drawn nowhere switches nothing. This lesson keeps the design checks quiet, so nothing warns you here: when you read a coil, look for its contacts yourself. Reading step: nothing to change.
 """
 text_nl = """
-Hun contacten 13-14 doen hetzelfde voor de stuurspanning van de starters. Hun verbreekcontacten 21-22 staan in de resetlus, zodat het relais na een vastgelaste contact niet opnieuw start. Een contactor waarvan de contacten nergens getekend zijn schakelt niets, en de lijst Problemen waarschuwt daarvoor. Leesstap: er hoeft niets te veranderen.
+Hun contacten 13-14 doen hetzelfde voor de stuurspanning van de starters. Hun verbreekcontacten 21-22 staan in de resetlus, zodat het relais na een vastgelaste contact niet opnieuw start. Een contactor waarvan de contacten nergens getekend zijn schakelt niets. Deze les houdt de ontwerpcontroles stil, dus hier waarschuwt niets: zoek bij elke spoel zelf de contacten. Leesstap: er hoeft niets te veranderen.
 """
 note = [
   { at = { device = "-K2", pin = "21" }, text = "Break contact of the first safety contactor, in the reset loop", text_nl = "Verbreekcontact van de eerste veiligheidscontactor, in de resetlus" },

@@ -454,6 +454,12 @@ pub fn missing_parts(project: &Project) -> Vec<AnyId> {
     let mut terminals: Vec<(String, TerminalId)> = project
         .terminals()
         .filter(|t| terminal_part(project, t.id).is_none())
+        // A strip whose cable lands on a device directly (no block holds it) needs no block.
+        .filter(|t| {
+            !project
+                .device(t.strip)
+                .is_some_and(|d| d.properties.contains_key(novo_terminals::DIRECT_CONNECTION))
+        })
         .map(|t| {
             let name = project
                 .terminal_designation(t.id)

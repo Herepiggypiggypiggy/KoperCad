@@ -160,6 +160,9 @@ pub(in crate::app) struct Preview {
     pub problems: Vec<String>,
     /// Wires and pins the symbol map could not draw.
     pub undrawn: Vec<String>,
+    /// Warnings and errors the design checks give the generated project itself (contactors
+    /// without coils, pins that touch without a wire, supplies joined through two contactors).
+    pub checks: Vec<String>,
     /// How many projects the answers make (one per crane when packaged that way).
     pub projects: usize,
     /// The spec texts of each project: the live preview draws a page from them on demand.
@@ -213,8 +216,52 @@ pub(in crate::app) fn crane_preview(
         }
         preview.problems.extend(p.project.problems.iter().cloned());
         preview.undrawn.extend(p.undrawn.iter().cloned());
+        let declared: Vec<String> = p
+            .project
+            .report
+            .interface
+            .iter()
+            .map(|(n, _)| n.rsplit('-').next().unwrap_or(n).to_owned())
+            .collect();
+        preview.checks.extend(project_checks(&p.texts, declared));
     }
     Ok(preview)
+}
+
+/// The warnings and errors of the design checks on a generated project, one text each. The
+/// interruption points the design report lists as leaving the project on purpose are not counted.
+fn project_checks(
+    texts: &novo_examples::lineup::SpecTexts,
+    mut declared: Vec<String>,
+) -> Vec<String> {
+    let Ok(spec) = texts.parse() else {
+        return Vec::new();
+    };
+    let Ok(mut doc) = crate::backend::new_document("Crane checks") else {
+        return Vec::new();
+    };
+    if novo_examples::build::build_spec(&mut doc, &spec).is_err() {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    for p in novo_checks::check(doc.project()) {
+        if format!("{:?}", p.severity) == "Info" {
+            continue;
+        }
+        if let Some(name) = p
+            .message
+            .strip_prefix("Interruption point ")
+            .and_then(|m| m.split(" has no partner").next())
+        {
+            let short = name.rsplit('-').next().unwrap_or(name);
+            if let Some(i) = declared.iter().position(|d| d == short) {
+                declared.remove(i);
+                continue;
+            }
+        }
+        out.push(p.message);
+    }
+    out
 }
 
 /// One part alternative offered for a device of the preview.
@@ -614,6 +661,37 @@ mod tests {
                 g.title
             );
         }
+    }
+
+    /// PW-B-217: the review said "No problems" for a project that had ten design warnings.
+    #[test]
+    fn the_preview_lists_the_design_checks_of_the_generated_project() {
+        let options = [
+            ("controller_kind", json!("radio")),
+            ("lighting_kind", json!("floodlight_400")),
+            ("plc_sensors", json!(true)),
+            ("plc_bypass_travel", json!(true)),
+            ("display_load", json!(true)),
+            ("aux_crane_kind", json!("zone_lights")),
+            ("aux_crab_kind", json!("motor_rev")),
+        ];
+        let p = crane_preview(&kit_content(), &params("single", &options)).unwrap();
+        assert!(
+            p.checks.is_empty(),
+            "the options give no warnings: {:?}",
+            p.checks
+        );
+        // A device left with open pins is named.
+        let mut t = jobs("single", &options)[0].texts.clone();
+        assert!(project_checks(&t, Vec::new()).is_empty());
+        t.drawing.push_str(
+            "\n[[element]]\nkind = \"symbol\"\npage = \"1\"\nid = \"zz1\"\nsymbol = \"iec/switches/switch_disconnector_3p\"\nat = [300.0, 300.0]\ntag = \"=CRN+CAB-Q999\"\n",
+        );
+        let found = project_checks(&t, Vec::new());
+        assert!(
+            found.iter().any(|m| m.contains("not connected")),
+            "{found:?}"
+        );
     }
 
     #[test]

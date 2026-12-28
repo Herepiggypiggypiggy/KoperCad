@@ -1035,18 +1035,27 @@ pub fn style_strip(
     strip: DeviceId,
     blocks: usize,
     conductor_mm2: Option<f64>,
+    with_blocks: bool,
 ) -> ModelResult<()> {
     let size = conductor_mm2
         .filter(|mm2| *mm2 > 2.5)
         .and_then(|mm2| novo_parts::pick_terminal(mm2, None));
     size_strip(tx, strip, blocks, size.map_or(5.2, |s| s.width_mm))?;
+    if !with_blocks {
+        tx.set_property(
+            strip,
+            novo_terminals::DIRECT_CONNECTION,
+            Some(Value::Bool(true)),
+        )?;
+        return Ok(());
+    }
     // Phoenix Contact UT 2,5 (3044076): operating range up to +110 C (maker data, as listed by
     // RS Components and the maker's certificate); the strip is judged against it in the heat gate.
     tx.set_property(strip, "max_ambient_c", Some(Value::Float(110.0)))?;
     for (kind, order) in [
         (novo_core::TerminalKind::Feedthrough, "3044076"),
-        (novo_core::TerminalKind::Neutral, "3044076"),
-        (novo_core::TerminalKind::ProtectiveEarth, "3044089"),
+        (novo_core::TerminalKind::Neutral, "3044089"),
+        (novo_core::TerminalKind::ProtectiveEarth, "3044092"),
     ] {
         let order = size.and_then(|s| s.order_number(kind)).unwrap_or(order);
         let part = parts.catalog_part(tx, "Phoenix Contact", order)?;

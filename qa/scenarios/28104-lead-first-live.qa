@@ -19,6 +19,9 @@ check_layout
 key shift+l
 wait 180
 shot 03-at-rest
+# PC2-359: the step sends the reader to the card, which keeps its lines; the status line fades.
+expect "Read the top of the card"
+expect "The buttons are on page"
 check_layout
 click_text "Next"
 wait 20

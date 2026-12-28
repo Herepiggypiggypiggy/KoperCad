@@ -1,0 +1,53 @@
+@title the ring is on the Table of contents row (PC2-282), 1366x768
+@sizes 1366x768
+@area Learn
+key ctrl+k
+wait 4
+text "Find the written pages and the contents"
+wait 6
+key Enter
+wait 40
+note step 1 why
+expect "Lists nobody types"
+shot 01-why-card
+wait 12
+shot 01-why-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 open-reports
+expect "Go to the Reports workspace"
+shot 02-open-reports-card
+key ctrl+k
+wait 4
+text "Reports"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-reports-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 open-toc
+expect "Open the table of contents"
+shot 03-open-toc-card
+key ctrl+k
+wait 4
+text "Table of contents"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 03-open-toc-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 read-toc
+expect "Which pages are yours"
+shot 04-read-toc-card
+wait 12
+shot 04-read-toc-after
+check_layout
+try click_text "Next"
+wait 12

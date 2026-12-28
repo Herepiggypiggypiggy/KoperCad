@@ -84,6 +84,8 @@ impl NovoApp {
                 return None;
             }
         };
+        let mut comparison = comparison;
+        crate::app::compare::name_fields(&mut comparison);
         let page_name = |page: PageId| {
             project
                 .page(page)
