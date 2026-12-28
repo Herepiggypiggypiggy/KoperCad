@@ -45,7 +45,7 @@ how_nl = [
   "Open het menu Check en kies {ui:cmd.check.safety}, of druk op {key:view.command_palette} en typ Safety functions.",
 ]
 point = { ui = "cmd.check.safety" }
-expect = { command = "check.safety" }
+expect = { all = [ { command = "check.safety" }, { showing = "safety.window" } ] }
 solve = [ { command = "check.safety" } ]
 hints = [
   "The Check menu is in the top bar, under the KoperCAD button.",
