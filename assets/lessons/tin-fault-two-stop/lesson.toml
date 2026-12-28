@@ -79,7 +79,7 @@ how = [
   "On the Measure card press {ui:live.supply}. The same reading falls to 0 V.",
   "Press {ui:live.measure.proving} again (click the Measure title first if the card folded). The meter still works, so that 0 V is real.",
   "Now measure, with Clear leads pressed first:",
-  "Press {ui:live.measure} on the Live potentials card, choose {ui:live.measure.resistance}, click pin **14** of **-S1** and pin **1** of **-F3**.",
+  "Choose {ui:live.measure.resistance}, press Clear leads, then click pin **14** of **-S1** and pin **1** of **-F3**.",
 ]
 how_nl = [
   "Druk op de kaart Live potentials op {ui:live.measure} en dan op de kaart Measure op {ui:live.measure.proving}. De meter leest 230 V, dus hij werkt.",
@@ -87,7 +87,7 @@ how_nl = [
   "Druk op de kaart Measure op {ui:live.supply}. Dezelfde meting zakt naar 0 V.",
   "Druk opnieuw op {ui:live.measure.proving} (klik eerst op de titel Measure als de kaart dichtviel). De meter werkt nog, dus die 0 V is echt.",
   "Meet nu, druk eerst op Clear leads:",
-  "Druk op {ui:live.measure} op de kaart Live potentials, kies {ui:live.measure.resistance}, klik op pen **14** van **-S1** en op pen **1** van **-F3**.",
+  "Kies {ui:live.measure.resistance}, druk op Clear leads en klik op pen **14** van **-S1** en op pen **1** van **-F3**.",
 ]
 hints = ["A meter reading takes two pin clicks: red lead first, then black."]
 hints_nl = ["Een meting is twee keer op een pen klikken: eerst rood, dan zwart."]

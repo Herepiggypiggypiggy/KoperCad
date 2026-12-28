@@ -46,11 +46,17 @@ expect "Look for a path past stop"
 shot 04-supply-path-card
 click_anchor live.measure
 wait 10
+try scroll_text "Red lead A" 600
+wait 4
 click_anchor live.measure.proving
 wait 8
+try scroll_text "Red lead A" 600
+wait 4
 click_anchor live.supply
 wait 8
 try scroll_text "Measure" -600
+wait 4
+try scroll_text "Red lead A" 600
 wait 4
 click_anchor live.measure.voltage
 wait 8
@@ -60,10 +66,12 @@ click_pin -F3:1
 wait 8
 click_pin -K1:A2
 wait 8
-try click_text "Measure"
-wait 8
+try scroll_text "Red lead A" 600
+wait 4
 click_anchor live.measure.proving
 wait 8
+try scroll_text "Red lead A" 600
+wait 4
 click_anchor live.measure.resistance
 wait 8
 try scroll_text "Measure" -600
@@ -105,8 +113,10 @@ expect "Test stop again"
 shot 06-retest-card
 click_text "It drops out while held, then pulls in again" Button
 wait 8
-try click_text "Measure"
-wait 8
+try ensure_visible "Voltage" "Measure"
+wait 10
+try scroll_text "Red lead A" 600
+wait 4
 click_anchor live.supply
 wait 8
 wait 12
@@ -124,11 +134,17 @@ try ensure_visible "Voltage" "Measure"
 wait 10
 try click_anchor live.measure.card
 wait 8
+try scroll_text "Red lead A" 600
+wait 4
 click_anchor live.measure.proving
 wait 8
+try scroll_text "Red lead A" 600
+wait 4
 click_anchor live.supply
 wait 8
 try scroll_text "Measure" -600
+wait 4
+try scroll_text "Red lead A" 600
 wait 4
 click_anchor live.measure.voltage
 wait 8
@@ -138,8 +154,12 @@ click_pin -F3:1
 wait 8
 click_pin -K1:A2
 wait 8
+try scroll_text "Red lead A" 600
+wait 4
 click_anchor live.measure.proving
 wait 8
+try scroll_text "Red lead A" 600
+wait 4
 click_anchor live.measure.resistance
 wait 8
 try scroll_text "Measure" -600
@@ -185,8 +205,10 @@ check_layout
 note step 9 start
 expect "Prove start"
 shot 09-start-card
-try click_text "Measure"
-wait 8
+try ensure_visible "Voltage" "Measure"
+wait 10
+try scroll_text "Red lead A" 600
+wait 4
 click_anchor live.supply
 wait 8
 key ctrl+k

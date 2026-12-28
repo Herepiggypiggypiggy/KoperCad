@@ -129,10 +129,6 @@ shot 08-off-card
 # supply on
 click_anchor live.supply
 wait 8
-click_badge -A3 output
-wait 8
-click_badge -A3 output
-wait 8
 wait 12
 shot 08-off-after
 check_layout

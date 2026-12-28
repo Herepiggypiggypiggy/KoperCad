@@ -66,7 +66,7 @@ how = [
   "On the Measure card press {ui:live.supply}. The same reading falls to 0 V.",
   "Press {ui:live.measure.proving} again (click the Measure title first if the card folded). The meter still works, so that 0 V is real.",
   "Now measure, with Clear leads pressed first:",
-  "On the Live card press {ui:live.measure}, then pick {ui:live.measure.resistance} on the Measure card.",
+  "Pick {ui:live.measure.resistance} on the Measure card and press Clear leads.",
   "Click pin **A1** of **-K1** (red lead), then pin **A2** (black lead).",
   "If the reading is cut off, close the Inspector with its cross.",
 ]
@@ -76,7 +76,7 @@ how_nl = [
   "Druk op de kaart Measure op {ui:live.supply}. Dezelfde meting zakt naar 0 V.",
   "Druk opnieuw op {ui:live.measure.proving} (klik eerst op de titel Measure als de kaart dichtviel). De meter werkt nog, dus die 0 V is echt.",
   "Meet nu, druk eerst op Clear leads:",
-  "Druk op de Live-kaart op {ui:live.measure} en kies op de kaart Measure voor {ui:live.measure.resistance}.",
+  "Kies op de kaart Measure voor {ui:live.measure.resistance} en druk op Clear leads.",
   "Klik op pen **A1** van **-K1** (rode meetpen) en dan op pen **A2** (zwarte).",
   "Is de meting afgesneden, sluit dan de Inspector met zijn kruisje.",
 ]

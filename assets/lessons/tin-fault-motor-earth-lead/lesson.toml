@@ -157,7 +157,7 @@ how = [
   "On the Measure card press {ui:live.supply}. The same reading falls to 0 V.",
   "Press {ui:live.measure.proving} again (click the Measure title first if the card folded). The meter still works, so that 0 V is real.",
   "Now measure, with Clear leads pressed first:",
-  "In the Live potentials card press {ui:live.measure} and, in the Measure card, choose {ui:live.measure.resistance}.",
+  "Choose {ui:live.measure.resistance} on the Measure card and press Clear leads.",
   "Click pin **PE** of -M1, then pin **PE** of -X1. If a list opens at the bottom of the window, press its Close button.",
 ]
 how_nl = [
@@ -166,7 +166,7 @@ how_nl = [
   "Druk op de kaart Measure op {ui:live.supply}. Dezelfde meting zakt naar 0 V.",
   "Druk opnieuw op {ui:live.measure.proving} (klik eerst op de titel Measure als de kaart dichtviel). De meter werkt nog, dus die 0 V is echt.",
   "Meet nu, druk eerst op Clear leads:",
-  "Druk in de kaart Live potentials op {ui:live.measure} en kies in de kaart Measure {ui:live.measure.resistance}.",
+  "Kies in de kaart Measure {ui:live.measure.resistance} en druk op Clear leads.",
   "Klik op pin **PE** van -M1 en dan op pin **PE** van -X1. Opent er onderaan het venster een lijst, druk dan op de knop Close.",
 ]
 hints = [
