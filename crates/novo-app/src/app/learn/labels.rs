@@ -168,7 +168,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("filter_plant.time", "10×"),
     ("handover.anyway", "Hand over anyway"),
     ("handover.fix", "Fix these first"),
-    ("heat.advice.add", "Add button of the best option"),
+    ("heat.advice.add", "Add the best pair"),
     ("heat.chips", "Heat chips"),
     ("heat.cooler_layout", "Suggest a cooler layout"),
     ("heat.cooling_advice", "Cooling advice button"),
