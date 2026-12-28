@@ -2909,10 +2909,7 @@ impl NovoApp {
                 let wanted = course.path.as_deref()?;
                 let path = learn.catalog.paths.iter().find(|p| p.id == wanted)?;
                 let lessons: Vec<_> = learn.catalog.path_lessons(path, drafts).collect();
-                lessons
-                    .iter()
-                    .any(|e| e.lesson.id == id)
-                    .then_some(lessons)
+                lessons.iter().any(|e| e.lesson.id == id).then_some(lessons)
             })?;
         lessons
             .iter()
