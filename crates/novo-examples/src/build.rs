@@ -919,8 +919,8 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
     // a larger terminal block makes its strip longer than the rail it was planned on: that section
     // is planned again, on the strip as it now is.
     for i in 0..all.len() {
-        let overflows = load(tx.project(), ids[i])
-            .is_some_and(|l| !l.report().rail_overflows.is_empty());
+        let overflows =
+            load(tx.project(), ids[i]).is_some_and(|l| !l.report().rail_overflows.is_empty());
         if overflows {
             clear_entries(tx, ids[i])?;
             built[i] = finish_section(tx, spec, &all[i], ids[i])?;
