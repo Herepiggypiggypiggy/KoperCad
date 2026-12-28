@@ -1425,6 +1425,24 @@ pub(super) fn modal_fill<R: Default>(
     modal_impl(ctx, name, title, size, false, add)
 }
 
+fn lesson_card_id() -> egui::Id {
+    egui::Id::new("lesson_card_for_dialogs")
+}
+
+/// Where the lesson card was drawn this pass: a dialog is centred beside it
+/// when it fits there, so its How list stays readable (B7-109).
+pub(super) fn note_lesson_card(ctx: &egui::Context, rect: egui::Rect) {
+    let pass = ctx.cumulative_pass_nr();
+    ctx.data_mut(|d| d.insert_temp(lesson_card_id(), (pass, rect)));
+}
+
+/// The left edge of a lesson card on the right half of `full`, drawn this
+/// pass or the one before.
+fn lesson_card_left(ctx: &egui::Context, full: egui::Rect) -> Option<f32> {
+    let (pass, rect) = ctx.data(|d| d.get_temp::<(u64, egui::Rect)>(lesson_card_id()))?;
+    (ctx.cumulative_pass_nr() <= pass + 1 && rect.left() > full.center().x).then_some(rect.left())
+}
+
 fn docked_form_id() -> egui::Id {
     egui::Id::new("docked_form_content")
 }
@@ -1614,7 +1632,13 @@ fn modal_impl<R: Default>(
     // known after its first frame (that frame is not drawn).
     if !moved && maximise.is_none() {
         let half = last.map_or(egui::vec2(width / 2.0, 0.0), |r| r.size() / 2.0);
-        let target = full.center() - half;
+        let mut target = full.center() - half;
+        if let Some(card) = lesson_card_left(ctx, full) {
+            let beside = card - MARGIN - half.x * 2.0;
+            if beside >= full.left() {
+                target.x = target.x.min(beside);
+            }
+        }
         // A window moved by its title bar ignores the position given while it
         // is only sized; for the frame that recenters it may be moved from
         // anywhere, which makes ours count (not while a button is down: that
