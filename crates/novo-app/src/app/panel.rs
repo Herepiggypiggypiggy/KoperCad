@@ -344,12 +344,23 @@ impl Panel {
         };
         // A panel hanging from the right edge stays clear of a card in the
         // bottom right corner, unless the person has moved it.
-        let corner = if self.above_card && self.side == Side::Right && !moved {
+        let mut corner = if self.above_card && self.side == Side::Right && !moved {
             reserved_bottom_right(ctx)
         } else {
             0.0
         };
         let below = if self.low { MARGIN } else { BOTTOM };
+        // In a small window a lesson card can be nearly as tall as the canvas: above it the panel
+        // had room for two fields and still lay on the card's buttons. It stands beside it then.
+        let above = self.canvas.height() - self.top - below - self.bottom - corner;
+        let room_beside = self.canvas.width() >= CORNER_CARD_WIDTH + self.width + 3.0 * MARGIN;
+        let mut start = start;
+        if corner > 0.0 && above < MIN_HEIGHT_ABOVE_CARD && room_beside {
+            corner = 0.0;
+            start.x = start
+                .x
+                .min(self.canvas.max.x - CORNER_CARD_WIDTH - 2.0 * MARGIN);
+        }
         let max_height = if is_maximised(ctx, id) {
             self.canvas.height() - 2.0 * MARGIN
         } else {
@@ -548,6 +559,9 @@ fn clear_of_selection(
     }
     start + (kept.min - home.min)
 }
+
+/// With less room than this above a parked lesson card, a panel stands beside the card instead.
+const MIN_HEIGHT_ABOVE_CARD: f32 = 260.0;
 
 /// A window narrower than this does not dock its always-present cards by
 /// default: the strip would take too much of the picture.
