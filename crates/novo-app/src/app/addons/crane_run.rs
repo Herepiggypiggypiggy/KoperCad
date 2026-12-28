@@ -406,6 +406,10 @@ impl NovoApp {
         let own = !spec.cabinet.size.is_empty();
         let fit: std::sync::Arc<std::sync::Mutex<Option<(bool, String)>>> = Default::default();
         let fit_out = fit.clone();
+        // Short circuits the checks find in what was drawn (a potential defined twice on one net),
+        // said in plain words with their page when the project opens.
+        let shorts: std::sync::Arc<std::sync::Mutex<Vec<String>>> = Default::default();
+        let shorts_out = shorts.clone();
         let picks = job.part_picks.clone();
         let notes = job.notes.clone();
         self.open_built_then(
@@ -424,6 +428,10 @@ impl NovoApp {
                     if let Ok(mut slot) = fit_out.lock() {
                         *slot = Some((first.unplaced != 0, line));
                     }
+                }
+                qa_short_circuit(doc)?;
+                if let Ok(mut slot) = shorts_out.lock() {
+                    *slot = short_circuits(doc.project());
                 }
                 let ((), more) = doc.transact("Crane answers", |tx| {
                     for (key, text) in &kept {
@@ -449,6 +457,20 @@ impl NovoApp {
                         format!("Control cabinet. {line}"),
                     );
                 }
+                let shorts = shorts.lock().map(|s| s.clone()).unwrap_or_default();
+                if let Some(first) = shorts.first() {
+                    let text = format!(
+                        "The generated project has {} short circuit{}: {first} Check these pages before you use the project.",
+                        shorts.len(),
+                        if shorts.len() == 1 { "" } else { "s" },
+                    );
+                    // The wizard window stays open over the new project and hides the message
+                    // line, so the window says it too, in red.
+                    if let Some(window) = app.wb.addons.wizard.as_mut() {
+                        window.refused = Some(text.clone());
+                    }
+                    app.message(Level::Error, text);
+                }
                 if let Some(first) = notes.first() {
                     app.message(
                         Level::Info,
@@ -462,6 +484,66 @@ impl NovoApp {
             },
         );
     }
+}
+
+/// The short circuits in a drawn project, one sentence each with the page: two potentials defined
+/// on one net.
+fn short_circuits(project: &novo_core::Project) -> Vec<String> {
+    novo_checks::check(project)
+        .into_iter()
+        .filter(|p| p.kind == novo_checks::ProblemKind::PotentialConflict)
+        .map(|p| {
+            let page = p
+                .page
+                .and_then(|id| project.page(id))
+                .map(|pg| {
+                    format!(
+                        " on page {}",
+                        format!("{} {}", pg.name, pg.title).trim_end()
+                    )
+                })
+                .unwrap_or_default();
+            format!("{}{page}.", p.message.trim_end_matches('.'))
+        })
+        .collect()
+}
+
+/// Test hook: with `KOPERCAD_QA_SHORT_IN_CRANE` set, the drawn project gets two potentials on one
+/// net, so a scenario can show the message a short circuit makes without a crane that has one. A
+/// real crane never has it: the variable is only set by a QA scenario.
+fn qa_short_circuit(doc: &mut novo_core::Document) -> Result<(), novo_core::ModelError> {
+    use novo_core::{DeviceTag, Endpoint, Pin, Placement, Point, PotentialKind, SymbolRole};
+    if std::env::var_os("KOPERCAD_QA_SHORT_IN_CRANE").is_none() {
+        return Ok(());
+    }
+    doc.transact("QA short circuit", |tx| {
+        let page = tx.add_page("QA1")?;
+        let a = tx.add_potential("QA_TEST_A", PotentialKind::Line)?;
+        let b = tx.add_potential("QA_TEST_B", PotentialKind::Line)?;
+        let mut feeds = Vec::new();
+        for (x, potential) in [(0.0, a), (16.0, b)] {
+            feeds.push(tx.place_symbol(
+                page,
+                "iec/connectivity/potential_feed",
+                Placement::at(Point::new(x, 0.0)),
+                vec![Pin::new("1", 0.0, 8.0)],
+                SymbolRole::PotentialFeed { potential },
+            )?);
+        }
+        let device = tx.add_device(DeviceTag::parse("-QA1").unwrap(), "")?;
+        let t = tx.place_symbol(
+            page,
+            "iec/drives/frequency_converter",
+            Placement::at(Point::new(0.0, 40.0)),
+            vec![Pin::new("PE", 0.0, 0.0)],
+            SymbolRole::Device { device, main: true },
+        )?;
+        for f in feeds {
+            tx.connect(Endpoint::pin(f, 0), Endpoint::pin(t, 0))?;
+        }
+        Ok(())
+    })
+    .map(|_| ())
 }
 
 /// Draws a generated spec. The builder stops the program at a tag that is not a tag, so that is
@@ -846,5 +928,52 @@ mod tests {
             ],
         );
         opens(&addon[0]);
+    }
+
+    /// Two potentials defined on one net come out as one plain sentence with the page; a project
+    /// without a short says nothing.
+    #[test]
+    fn a_short_circuit_in_a_generated_project_is_said_with_its_page() {
+        use novo_core::{
+            DeviceTag, Endpoint, Pin, Placement, Point, PotentialKind, Project, SymbolRole,
+        };
+        let mut project = Project::default();
+        assert!(short_circuits(&project).is_empty());
+        project
+            .transact("short", |tx| {
+                let page = tx.add_page("62")?;
+                let l1 = tx.add_potential("BRK_TRV01_1", PotentialKind::Line)?;
+                let l2 = tx.add_potential("M_TRV02_U2", PotentialKind::Line)?;
+                let mut feeds = Vec::new();
+                for (x, potential) in [(0.0, l1), (16.0, l2)] {
+                    feeds.push(tx.place_symbol(
+                        page,
+                        "iec/connectivity/potential_feed",
+                        Placement::at(Point::new(x, 0.0)),
+                        vec![Pin::new("1", 0.0, 8.0)],
+                        SymbolRole::PotentialFeed { potential },
+                    )?);
+                }
+                let device = tx.add_device(DeviceTag::parse("-T1").unwrap(), "")?;
+                let t1 = tx.place_symbol(
+                    page,
+                    "iec/drives/frequency_converter",
+                    Placement::at(Point::new(0.0, 40.0)),
+                    vec![Pin::new("PE", 0.0, 0.0)],
+                    SymbolRole::Device { device, main: true },
+                )?;
+                for f in feeds {
+                    tx.connect(Endpoint::pin(f, 0), Endpoint::pin(t1, 0))?;
+                }
+                Ok(())
+            })
+            .unwrap();
+        let found = short_circuits(&project);
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(
+            found[0].contains("are defined on one net: a short"),
+            "{found:?}"
+        );
+        assert!(found[0].contains("on page 62"), "{found:?}");
     }
 }

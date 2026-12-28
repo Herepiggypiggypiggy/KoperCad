@@ -271,6 +271,10 @@ fn body(
         .show_separator_line(false)
         .show(ui, |ui| {
             ui.add_space(6.0);
+            // What the last Create found wrong with the project it made (a short circuit).
+            if let Some(why) = &window.refused {
+                ui.label(egui::RichText::new(why).color(pal.error));
+            }
             ui.horizontal(|ui| {
                 ui.label(
                     egui::RichText::new(format!("From {}", window.addon_name))
