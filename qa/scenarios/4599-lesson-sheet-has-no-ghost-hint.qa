@@ -8,5 +8,6 @@ wait 6
 key Enter
 wait 40
 expect "Parts apart, wires to draw"
+expect_not "Or press Ctrl+K and type: motor starter"
 shot first-wires-opened
 check_layout
