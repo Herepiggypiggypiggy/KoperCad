@@ -99,6 +99,11 @@ pub fn supply_voltage_v(project: &Project) -> f64 {
 
 /// The facts for every wire of the project.
 pub fn wire_basis(project: &Project, netlist: &Netlist) -> BTreeMap<WireId, WireBasis> {
+    let grouping = crate::wire_size::duct_grouping(
+        project,
+        netlist,
+        &crate::calc::tables::TableSet::builtin(),
+    );
     let cx = Context::new(project);
     let mut protecting: BTreeMap<WireId, Protecting> = BTreeMap::new();
     let mut done: BTreeSet<DeviceId> = BTreeSet::new();
@@ -198,6 +203,7 @@ pub fn wire_basis(project: &Project, netlist: &Netlist) -> BTreeMap<WireId, Wire
                     .and_then(Method::parse),
                 ambient_c: wire_number(project, wire, AMBIENT_C).unwrap_or(30.0),
                 grouped_circuits: wire_number(project, wire, GROUPED_CIRCUITS)
+                    .or_else(|| grouping.get(&wire.id).map(|n| f64::from(*n)))
                     .filter(|n| *n >= 1.0)
                     .map_or(1, |n| n as u32),
                 kind,

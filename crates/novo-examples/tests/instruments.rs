@@ -104,6 +104,22 @@ fn the_generated_project_is_valid_and_builds() {
     assert!(problems.is_empty(), "{problems:?}");
     let mut doc = Document::default();
     novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let project = doc.project();
+    let mut terminals = std::collections::BTreeSet::new();
+    let mut channels = 0;
+    for symbol in project.symbols() {
+        if symbol.properties.contains_key(novo_plc::card::CHANNEL) {
+            channels += 1;
+            for pin in &symbol.pins {
+                assert!(
+                    terminals.insert((symbol.device(), pin.name.clone())),
+                    "two channels of one card are on terminal {}",
+                    pin.name
+                );
+            }
+        }
+    }
+    assert!(channels > 1, "{channels} channels");
 }
 
 #[test]

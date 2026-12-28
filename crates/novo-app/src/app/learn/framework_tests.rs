@@ -1191,6 +1191,31 @@ fn a_panel_chip_names_the_lesson_for_its_topic_and_steps_aside_when_it_runs() {
     assert!(d.app.learn.chip("terminals").is_none(), "the card is on it");
 }
 
+/// FW-59: a chip for another lesson would offer to leave the one being done.
+#[test]
+fn no_panel_chip_shows_while_any_lesson_runs() {
+    let (_dir, mut d) = drive();
+    let mut files = files();
+    let topic = "project = \"@blank\"\ntopics = [\"terminals\"]";
+    files.insert(
+        "tiny/lesson.toml".into(),
+        LESSON.replace("project = \"@blank\"", topic),
+    );
+    files.insert(
+        "other/lesson.toml".into(),
+        LESSON.replace("id = \"tiny\"", "id = \"other\""),
+    );
+    d.app.learn.use_files(files);
+    assert!(d.app.learn.chip("terminals").is_some(), "no lesson runs");
+    d.app.start_lesson("other");
+    d.frame();
+    assert_eq!(d.app.learn.running(), Some("other"));
+    assert!(
+        d.app.learn.chip("terminals").is_none(),
+        "another lesson runs"
+    );
+}
+
 #[test]
 fn reset_progress_waits_for_the_second_click() {
     let (_dir, mut d) = drive();
@@ -1234,6 +1259,9 @@ fn open_finished_version_opens_the_finished_drawing_on_the_last_step() {
     );
     assert!(d.app.learn_open_finished());
     d.frame();
+    // The last step was behind the person, so the lesson is done and recorded (B7-494).
+    let progress = d.app.learn.progress().of("placing-parts").unwrap();
+    assert!(progress.completed.is_some(), "{progress:?}");
     assert!(d.app.learn.run.is_some(), "the lesson stays open");
     let name = d.doc().project().info().name.clone();
     assert!(name.starts_with("Finished:"), "{name}");
@@ -2138,8 +2166,28 @@ fn the_last_lesson_of_a_course_says_so() {
             (ids.len() > 1).then_some(ids)
         });
     let ids = course.expect("a shipped course has two lessons");
-    assert!(lv.d.app.learn_course_end(ids.last().unwrap()).0.is_some());
+    let mut lv = lv;
+    let last = ids.last().unwrap();
+    // Nothing of the course is done yet: its last lesson does not finish it (B7-492).
+    assert!(lv.d.app.learn_course_end(last).0.is_none());
+    assert_eq!(
+        lv.d.app.learn_next_in_course(&ids[0]).as_ref(),
+        Some(&ids[1])
+    );
+    for id in &ids {
+        let version = lv.d.app.learn.catalog.get(id).unwrap().lesson.version;
+        lv.d.app.learn.progress.lessons.insert(
+            id.clone(),
+            novo_learn::progress::LessonProgress {
+                version,
+                completed: Some("2026-01-01".into()),
+                ..Default::default()
+            },
+        );
+    }
+    assert!(lv.d.app.learn_course_end(last).0.is_some());
     assert!(lv.d.app.learn_course_end(&ids[0]).0.is_none());
+    assert_eq!(lv.d.app.learn_next_in_course(&ids[0]), None);
 }
 
 /// B5-42: a skipped step can be reached again from the Done card.

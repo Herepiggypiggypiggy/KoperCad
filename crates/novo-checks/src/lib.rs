@@ -82,6 +82,7 @@
 //! | [`PinNames`](ProblemKind::PinNames) | info | Pins of a device, or terminals of its part, named differently from the usual names of its class (coil `A1 A2`, motor `U1 V1 W1`, brake `BD1 BD2`) |
 //! | [`PowerConverterVoltage`](ProblemKind::PowerConverterVoltage) | info | A power supply or transformer with no output voltage typed on the device or stated by its part |
 //! | [`TransformerTap`](ProblemKind::TransformerTap) | warning | A single-phase transformer supplied more than 5 % from the rating of its primary tap, or on two taps |
+//! | [`DeadSafetyOutput`](ProblemKind::DeadSafetyOutput) | warning | A contactor or relay driven by a safety relay with no contact connected in any circuit: the stop switches nothing through it (`safety_dead_output`) |
 //! | [`SourceInterlock`](ProblemKind::SourceInterlock) | warning | Two contactors that feed one load from different supplies (a bypass beside a drive output, a reversing pair) where the coil circuit of one does not hold a break contact of the other; a stated `mechanical_interlock` silences it (`source_interlock`) |
 //! | [`IncomingSupply`](ProblemKind::IncomingSupply) | warning, error above the rating, info where a figure is missing | The incoming switch or main fuse against the estimated demand (rated current) and the supply's fault current (short-circuit rating); a missing figure is said to be not known (`incoming_supply`) |
 //! | [`StarterCoordination`](ProblemKind::StarterCoordination) | warning | A motor starter whose maker-stated coordination type is below the type the project needs (default 2), or is tested only up to a current below the fault current at the starter; nothing is said when the maker states nothing |
@@ -134,6 +135,7 @@ pub mod calc_basis;
 mod calc_checks;
 pub use calc_checks::motor_loads;
 mod block_fit;
+pub use calc_checks::sections_for_rating;
 mod blue_pe;
 pub mod calc_plan;
 pub mod calc_view;
@@ -158,6 +160,7 @@ mod pin_names;
 pub mod plan;
 pub mod plant;
 pub mod potential_look;
+mod safety_dead_output;
 pub mod sizing_mismatch;
 mod source_interlock;
 mod starter_coordination;
@@ -432,6 +435,9 @@ pub enum ProblemKind {
     /// forward and reverse) without a break contact of each in the other's coil circuit or a
     /// stated mechanical interlock (`source_interlock`).
     SourceInterlock,
+    /// A contactor or relay that a safety relay drives but none of whose contacts is connected
+    /// in any circuit: the stop switches nothing through it (`safety_dead_output`).
+    DeadSafetyOutput,
     /// A device drawn in the schematic but not placed on any mounting plate,
     /// in a project where the cabinet layout has been started.
     UnplacedDevice,
@@ -516,7 +522,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 97] = [
+    pub const ALL: [ProblemKind; 98] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -613,6 +619,7 @@ impl ProblemKind {
         ProblemKind::MotorStart,
         ProblemKind::StarterCoordination,
         ProblemKind::SourceInterlock,
+        ProblemKind::DeadSafetyOutput,
         ProblemKind::IncomingSupply,
     ];
 
@@ -703,6 +710,7 @@ impl ProblemKind {
             | ProblemKind::MotorStart
             | ProblemKind::StarterCoordination
             | ProblemKind::SourceInterlock
+            | ProblemKind::DeadSafetyOutput
             | ProblemKind::IncomingSupply
             | ProblemKind::Plc => Severity::Warning,
             ProblemKind::MissingPart
@@ -752,6 +760,7 @@ impl ProblemKind {
             ProblemKind::MotorStart => "Motor start",
             ProblemKind::StarterCoordination => "Starter coordination",
             ProblemKind::SourceInterlock => "Source interlock",
+            ProblemKind::DeadSafetyOutput => "Safety output does nothing",
             ProblemKind::IncomingSupply => "Incoming supply",
             ProblemKind::ProtectiveConductor => "Protective conductor",
             ProblemKind::ResidualCurrent => "Residual current protection",
@@ -855,6 +864,7 @@ impl ProblemKind {
             ProblemKind::MotorStart => "check.motor_start",
             ProblemKind::StarterCoordination => "check.starter_coordination",
             ProblemKind::SourceInterlock => "check.source_interlock",
+            ProblemKind::DeadSafetyOutput => "check.dead_safety_output",
             ProblemKind::IncomingSupply => "check.incoming_supply",
             ProblemKind::ProtectiveConductor => "check.protective_conductor",
             ProblemKind::ResidualCurrent => "check.residual_current",
@@ -1057,7 +1067,8 @@ fn drop_double_terminal_warnings(problems: &mut Vec<Problem>) {
 /// current for `project` ([`Netlist::is_current`]).
 pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     debug_assert!(netlist.is_current(project), "netlist is stale");
-    let cx = Context::new(project);
+    let mut cx = Context::new(project);
+    cx.grouping = wire_size::duct_grouping(project, netlist, &calc::tables::TableSet::builtin());
     let mut problems = Vec::new();
     checks::unconnected_pins(&cx, &mut problems);
     checks::duplicate_tags(&cx, &mut problems);
@@ -1067,6 +1078,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     checks::potential_conflicts(&cx, netlist, &mut problems);
     net_shorts::run(&cx, netlist, &mut problems);
     source_interlock::run(&cx, netlist, &mut problems);
+    safety_dead_output::run(&cx, netlist, &mut problems);
     checks::zero_length_wires(&cx, &mut problems);
     checks::missing_parts(&cx, &mut problems);
     checks::undersized_wires(&cx, netlist, &mut problems);
@@ -1192,6 +1204,8 @@ pub(crate) struct Context<'a> {
     pub(crate) by_terminal: HashMap<TerminalId, Vec<&'a SymbolInstance>>,
     /// The drawn pieces of the nets, built on first use.
     pieces: std::cell::OnceCell<HashMap<Endpoint, usize>>,
+    /// Circuits bunched with each wire in a duct ([`wire_size::duct_grouping`]).
+    pub(crate) grouping: std::collections::BTreeMap<novo_core::WireId, u32>,
 }
 
 impl<'a> Context<'a> {
@@ -1240,6 +1254,7 @@ impl<'a> Context<'a> {
             by_device,
             by_terminal,
             pieces: std::cell::OnceCell::new(),
+            grouping: std::collections::BTreeMap::new(),
         }
     }
 
