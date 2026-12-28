@@ -492,6 +492,8 @@ pub(in crate::app) type Settle = std::rc::Rc<dyn Fn(&mut NovoApp)>;
 /// How long a ticked step stays on a card that a question covers, before the
 /// lesson moves on by itself: long enough to see the tick.
 const COVERED_ADVANCE: Duration = Duration::from_millis(1500);
+/// How long after "Do it for me" a tick still counts as its own doing.
+const DO_IT_TICK: Duration = Duration::from_millis(1500);
 
 /// What the shell keeps about learning.
 pub(crate) struct LearnState {
@@ -627,6 +629,8 @@ pub(crate) struct LearnState {
     pub(in crate::app) card_press: Option<u64>,
     /// The lesson and step "Do it for me" could not do: its card says so and offers Skip step.
     pub(in crate::app) stuck_on: Option<(String, String)>,
+    /// When "Do it for me" was last pressed and has not yet seen its tick.
+    pressed_do_it: Option<Instant>,
     pub(in crate::app) card_step: Option<(String, String)>,
     pub(in crate::app) card_step_frame: u64,
     /// When the card's step last changed (the grace for Do it for me / Skip).
@@ -741,6 +745,7 @@ impl LearnState {
             keep_save_prompt: false,
             card_press: None,
             stuck_on: None,
+            pressed_do_it: None,
             card_step: None,
             card_step_frame: 0,
             card_step_at: std::time::Instant::now(),
@@ -1644,6 +1649,14 @@ impl NovoApp {
             self.learn_plant();
         }
         self.learn_step_entered();
+        // The step "Do it for me" did ticked a frame after the press: move on, as it does
+        // when the tick comes at once. A later tick, by hand, waits for Next as any does.
+        if self.learn.pressed_do_it.is_some_and(|at| at.elapsed() < DO_IT_TICK)
+            && self.learn_here() == self.learn.stuck_on
+            && self.learn.run.as_ref().is_some_and(|r| r.phase() == Phase::Ticked)
+        {
+            self.learn_move(Move::Next);
+        }
         let facts = self.learn_facts();
         let Some(mut run) = self.learn.run.take() else {
             return;
@@ -1656,6 +1669,9 @@ impl NovoApp {
         {
             self.learn.ticked_at = Some(Instant::now());
             self.learn.ticked_index = run.index();
+            if self.learn.pressed_do_it.is_some() {
+                ctx.request_repaint();
+            }
             ctx.request_repaint_after(COVERED_ADVANCE);
             #[cfg(test)]
             ctx.request_repaint_after(self.learn.advance_after);
@@ -2833,8 +2849,9 @@ impl NovoApp {
             self.learn_move(Move::Skip);
         } else {
             // Never skip in silence: stay, and let the card say so. A check that needs a
-            // frame to see the change still ticks, and the line goes away.
+            // frame to see the change still ticks, and then the card moves on.
             self.learn.stuck_on = here;
+            self.learn.pressed_do_it = Some(Instant::now());
         }
     }
 
@@ -2907,6 +2924,7 @@ impl NovoApp {
         };
         if moved {
             self.learn.stuck_on = None;
+            self.learn.pressed_do_it = None;
             #[cfg(test)]
             {
                 self.learn.ticked_at = None;
