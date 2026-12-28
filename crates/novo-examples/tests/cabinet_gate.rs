@@ -1,4 +1,4 @@
-//! G-cabinet over every shipped example, and on injected faults.
+//! G-cabinet on injected faults and single examples (every shipped example: `example_drawings.rs`).
 
 use novo_core::{DeviceTag, Document, StructureId};
 use novo_examples::gates::cabinet::{Rules, run};
@@ -33,34 +33,6 @@ fn text(r: &Report) -> String {
 
 fn codes(r: &Report) -> Vec<&'static str> {
     r.findings.iter().map(|f| f.code).collect()
-}
-
-#[test]
-fn the_gate_runs_on_every_registered_example_and_passes_with_only_warnings() {
-    for spec in
-        novo_examples::all_examples(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
-    {
-        let Some(cab) = spec.cabinet else { continue };
-        let mut doc = Document::default();
-        (spec.build)(&mut doc).unwrap_or_else(|e| panic!("{}: {e}", spec.id));
-        let tag = DeviceTag::parse(cab).unwrap();
-        let id = doc
-            .project()
-            .structures()
-            .find(|s| s.tag == tag)
-            .unwrap()
-            .id;
-        let r = run(doc.project(), id, &Rules::default());
-        println!("== {}\n{}", spec.id, text(&r));
-        let failed: Vec<_> = r
-            .findings
-            .iter()
-            .filter(|f| f.level == Level::Fail)
-            .collect();
-        assert!(failed.is_empty(), "{}: {failed:#?}", spec.id);
-        let fit = novo_layout::fit::report(doc.project(), id).unwrap();
-        assert_eq!(fit.defects(), 0, "{}: {fit:?}", spec.id);
-    }
 }
 
 #[test]

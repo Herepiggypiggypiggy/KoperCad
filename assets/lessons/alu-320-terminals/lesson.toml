@@ -43,8 +43,8 @@ The drawer shows the strip of what is selected, one row per terminal, with colum
 text_nl = """
 De lade toont de rij van wat geselecteerd is, één regel per klem, met kolommen voor soort, draden in en uit, de kabel en Accepts.
 """
-how = ["Open {ui:menu.View} and choose {ui:cmd.view.terminals_drawer}."]
-how_nl = ["Open {ui:menu.View} en kies {ui:cmd.view.terminals_drawer}."]
+how = ["Click {ui:cmd.view.terminals_drawer} in the bar at the bottom; point at an icon to see its name."]
+how_nl = ["Klik op {ui:cmd.view.terminals_drawer} in de balk onderin; wijs een icoon aan om de naam te zien."]
 point = { ui = "cmd.view.terminals_drawer" }
 expect = { command = "view.terminals_drawer" }
 solve = [ { command = "view.terminals_drawer" } ]
@@ -54,10 +54,10 @@ id = "accepts"
 title = "Read the Accepts column"
 title_nl = "Lees de kolom Accepts"
 text = """
-Accepts shows the wire range and torque a part states; hover a cell for who gave it. These are Phoenix Contact UT 2,5 (maker's sheet, article 3044076).
+Accepts shows the wire range and torque a part states; hover a cell for who gave it. These are Phoenix Contact UT 2,5 blocks (maker's sheets): article 3044076, and the blue 3044089 on the neutral row N.
 """
 text_nl = """
-Accepts toont bereik en moment van het onderdeel; houd de muis erop voor de bron. Dit zijn Phoenix Contact UT 2,5 (blad van de fabrikant, artikel 3044076).
+Accepts toont bereik en moment van het onderdeel; houd de muis erop voor de bron. Dit zijn Phoenix Contact UT 2,5-klemmen (bladen van de fabrikant): artikel 3044076, en de blauwe 3044089 op nulregel N.
 """
 how = ["Read the Accepts cell of row N, then pick."]
 how_nl = ["Lees de cel Accepts van regel N en kies."]

@@ -57,16 +57,24 @@ pub(in crate::app) struct PassRow {
     chosen: Option<usize>,
 }
 
-/// Devices that still need a part, by class then tag.
+/// Motors come before everything else: the current a protector is sized for comes from the
+/// motor's part, so a relay is proposed only once its motor has one.
+fn is_motor(project: &Project, id: DeviceId) -> bool {
+    project
+        .device(id)
+        .is_some_and(|d| d.tag.letter_code() == "M")
+}
+
+/// Devices that still need a part: motors first, then by class and tag.
 fn open_devices(project: &Project) -> Vec<DeviceId> {
     let mut devices: Vec<_> = project
         .devices()
         .filter(|d| d.parts.is_empty() && d.kind != DeviceKind::TerminalStrip)
         .collect();
     devices.sort_by(|a, b| {
-        a.tag
-            .letter_code()
-            .cmp(b.tag.letter_code())
+        (a.tag.letter_code() != "M")
+            .cmp(&(b.tag.letter_code() != "M"))
+            .then_with(|| a.tag.letter_code().cmp(b.tag.letter_code()))
             .then_with(|| natural_cmp(&a.tag.to_string(), &b.tag.to_string()))
     });
     devices.iter().map(|d| d.id).collect()
@@ -250,9 +258,9 @@ impl NovoApp {
             .map(|d| open_count(d.project()))
             .filter(|&n| n > 0)?;
         Some(if count == 1 {
-            "1 device without a part".to_owned()
+            "1 device without a part in the project".to_owned()
         } else {
-            format!("{count} devices without a part")
+            format!("{count} devices without a part in the project")
         })
     }
 
@@ -334,11 +342,27 @@ impl NovoApp {
                 self.apply_pass(&[(row.device, key)]);
             }
             PassAction::AcceptAll => {
-                let all: Vec<_> = rows
-                    .iter()
-                    .filter_map(|r| Some((r.device, r.options[r.chosen?].0.clone())))
-                    .collect();
-                self.apply_pass(&all);
+                let pick = |r: &PassRow| Some((r.device, r.options[r.chosen?].0.clone()));
+                let motors: Vec<_> = {
+                    let Some(doc) = self.backend.document() else {
+                        return;
+                    };
+                    rows.iter()
+                        .filter(|r| is_motor(doc.project(), r.device))
+                        .filter_map(pick)
+                        .collect()
+                };
+                if !motors.is_empty() {
+                    // Their parts first, so the protectors behind them are sized from them.
+                    self.apply_pass(&motors);
+                }
+                let Some((rest, _)) = self.parts_pass_rows() else {
+                    return;
+                };
+                let all: Vec<_> = rest.iter().filter_map(pick).collect();
+                if !all.is_empty() {
+                    self.apply_pass(&all);
+                }
             }
         }
     }
@@ -420,7 +444,7 @@ mod tests {
         let (_dir, mut d) = drive();
         d.app.offer_parts_pass();
         let toast = d.app.messages.last().unwrap();
-        assert_eq!(toast.text, "3 devices without a part");
+        assert_eq!(toast.text, "3 devices without a part in the project");
         assert_eq!(toast.action, Some(crate::app::MessageAction::ChooseParts));
         d.app.start_parts_pass();
         assert_eq!(d.app.wb.drawer, Some(Drawer::Devices));
@@ -469,6 +493,24 @@ mod tests {
         let before = d.app.messages.len();
         d.app.offer_parts_pass();
         assert_eq!(d.app.messages.len(), before);
+    }
+
+    #[test]
+    fn motors_come_first_so_a_protector_is_sized_from_its_motor() {
+        let mut lv = crate::app::lesson::verify_cables_tests::Lv::blank();
+        let doc = lv.d.app.backend.document_mut().unwrap();
+        doc.transact("Add", |tx| {
+            tx.add_device(DeviceTag::parse("-F1").unwrap(), "Relay")?;
+            tx.add_device(DeviceTag::parse("-K1").unwrap(), "Contactor")?;
+            tx.add_device(DeviceTag::parse("-M1").unwrap(), "Motor")
+        })
+        .unwrap();
+        let project = lv.d.app.backend.document().unwrap().project();
+        let tags: Vec<String> = open_devices(project)
+            .into_iter()
+            .map(|id| project.device(id).unwrap().tag.to_string())
+            .collect();
+        assert_eq!(tags, ["-M1", "-F1", "-K1"]);
     }
 
     #[test]

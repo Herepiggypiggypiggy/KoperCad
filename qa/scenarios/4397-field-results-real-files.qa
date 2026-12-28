@@ -1,4 +1,5 @@
 @title Lesson walk by real input: Carry the results between cabinet and desk (alu-312-field, real files)
+@auto_next
 @area Learn
 # By hand: the export and import steps go through the real save and open dialogs (answered by the
 # test user), so the steps have to tick from the file being written and read.

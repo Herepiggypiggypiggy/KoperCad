@@ -11,7 +11,7 @@
 use novo_core::{DeviceId, Project};
 use novo_terminals::{Screen, ScreenRow};
 
-use crate::page::{Line, PageLayout, PageSetup, TextBox};
+use crate::page::{CHAR_EM, Line, PageLayout, PageSetup, TextBox};
 use crate::table::Align;
 
 /// Height of one terminal block, mm.
@@ -52,6 +52,43 @@ pub fn strip_diagram(project: &Project, strip: DeviceId, setup: &PageSetup) -> V
             sheet(&screen, rows, (n, count), setup)
         })
         .collect()
+}
+
+/// A cell's text as the lines and the text height that fit `room` mm inside one block's row, so
+/// a long list of destinations is never cut off: one line, else two or three split at the commas,
+/// and only beyond that a smaller text.
+fn fit(text: &str, room: f64, text_mm: f64) -> (Vec<String>, f64) {
+    let mut best = (vec![text.to_owned()], text_mm);
+    for n in 1..=3 {
+        let size = text_mm.min(ROW_MM / n as f64 * 0.95);
+        let chars = (room / (size * CHAR_EM)).max(1.0) as usize;
+        let mut lines: Vec<String> = Vec::new();
+        for part in text.split_inclusive(", ") {
+            match lines.last_mut() {
+                Some(line) if line.chars().count() + part.trim_end().chars().count() <= chars => {
+                    line.push_str(part);
+                }
+                _ => lines.push(part.to_owned()),
+            }
+        }
+        for line in &mut lines {
+            line.truncate(line.trim_end().len());
+        }
+        let longest = lines.iter().map(|l| l.chars().count()).max().unwrap_or(0);
+        best = (lines, size);
+        if longest <= chars && best.0.len() <= n {
+            return best;
+        }
+    }
+    // Still too much: three lines at most, made small enough for the longest of them.
+    let (mut lines, mut size) = best;
+    if lines.len() > 3 {
+        let rest = lines.split_off(3).join(" ");
+        lines[2] = format!("{} {rest}", lines[2]);
+    }
+    let longest = lines.iter().map(|l| l.chars().count()).max().unwrap_or(1);
+    size = size.min(room / (longest as f64 * CHAR_EM));
+    (lines, size)
 }
 
 /// Jumper groups on a sheet, in order of first appearance, mapped to lanes.
@@ -225,10 +262,16 @@ fn sheet(
         };
         let small = setup.text_mm;
         let mut put = |x: f64, w: f64, s: &str, align, bold| {
-            if !s.is_empty() {
+            if s.is_empty() {
+                return;
+            }
+            let (lines, size) = fit(s, w - 2.0, small);
+            let h = ROW_MM / lines.len() as f64;
+            for (k, line) in lines.iter().enumerate() {
+                let y = y + h * k as f64;
                 layout
                     .texts
-                    .push(text(x + 1.0, y, w - 2.0, ROW_MM, s, small, align, bold));
+                    .push(text(x + 1.0, y, w - 2.0, h, line, size, align, bold));
             }
         };
         put(block_x, BLOCK_MM, &label, Align::Center, true);
@@ -297,6 +340,26 @@ mod tests {
             block: String::new(),
             spare: false,
         }
+    }
+
+    #[test]
+    fn long_destinations_are_split_into_lines_not_cut() {
+        let text = (1..=12)
+            .map(|i| format!("=PS+CAB-K{i}:13"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        for room in [20.0, 60.0, 84.0] {
+            let (lines, size) = fit(&text, room, 2.5);
+            assert!(lines.len() <= 3, "{lines:?}");
+            assert_eq!(lines.join(" "), text);
+            for line in &lines {
+                assert!(line.chars().count() as f64 * size * CHAR_EM <= room + 1e-9);
+            }
+        }
+        assert_eq!(
+            fit("=PS+CAB-K1:13", 84.0, 2.5),
+            (vec!["=PS+CAB-K1:13".into()], 2.5)
+        );
     }
 
     #[test]

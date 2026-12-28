@@ -139,6 +139,8 @@ const MIXING_LINE: &str = include_str!("../../../../../examples/plc-cabinet/plc/
 #[derive(Default)]
 pub(crate) struct PlcRun {
     pub(in crate::app) window: bool,
+    /// The control a lesson step that just opened points at: scrolled into view once.
+    pub(in crate::app) reveal: Option<String>,
     text: String,
     path: Option<PathBuf>,
     /// The parse error of the last Run, with its place.
@@ -197,6 +199,17 @@ fn io_map(project: &Project, index: &PlcIndex) -> (IoMap, Vec<String>) {
         );
     }
     (map, notes)
+}
+
+/// The height of the program box in a window that shows `visible` points: a share of it, and
+/// never less than the usual size. A running program leaves more room for what it does.
+fn program_height(visible: f32, running: bool) -> f32 {
+    let (least, share) = if running {
+        (120.0, 0.25)
+    } else {
+        (260.0, 0.45)
+    };
+    (visible * share).max(least)
 }
 
 impl PlcRun {
@@ -544,11 +557,17 @@ impl NovoApp {
                         plc.plant.open = true;
                     }
                     if let Some(l) = plc.looped.as_ref().filter(|_| plc.running) {
-                        ui.weak(format!(
-                            "{} scans · {} outputs on",
+                        let on = l.bench.outputs_on().len();
+                        let count = format!(
+                            "{} scans · {on} {} on",
                             l.bench.runtime().scans(),
-                            l.bench.outputs_on().len()
-                        ));
+                            if on == 1 { "output" } else { "outputs" }
+                        );
+                        // On one line: in a narrow window "on" wrapped under the rest.
+                        ui.add(
+                            egui::Label::new(egui::RichText::new(count).weak())
+                                .wrap_mode(egui::TextWrapMode::Extend),
+                        );
                     }
                 });
                 if let Some(e) = &plc.error {
@@ -574,14 +593,18 @@ impl NovoApp {
                     };
                     note_row(ui, Severity::Yellow, false, n, &[fix.to_owned()]);
                 }
+                // The program box grows with the window: an enlarged window is for reading
+                // the program.
+                let text_height = program_height(ui.clip_rect().height(), plc.running);
+                let row_height = ui.text_style_height(&egui::TextStyle::Monospace);
                 egui::ScrollArea::vertical()
                     .id_salt("plc_text")
-                    .max_height(if plc.running { 120.0 } else { 260.0 })
+                    .max_height(text_height)
                     .show(ui, |ui| {
                         let editor = ui.add(
                             egui::TextEdit::multiline(&mut plc.text)
                                 .code_editor()
-                                .desired_rows(12)
+                                .desired_rows(((text_height / row_height) as usize).max(12))
                                 .desired_width(f32::INFINITY)
                                 .hint_text("Structured Text or ladder; press Example to see both"),
                         );
@@ -605,6 +628,17 @@ impl NovoApp {
                 if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
                     monitor(ui, looped);
                 }
+                if let Some(spot) = plc
+                    .reveal
+                    .as_deref()
+                    .and_then(|want| spots.iter().find(|s| s.0 == want))
+                {
+                    ui.scroll_to_rect(spot.1, Some(egui::Align::Center));
+                    plc.reveal = None;
+                }
+                // A control scrolled out of the window gets no ring: it would lie on
+                // whatever is drawn in its place (PC2-291).
+                spots.retain(|s| s.3 || ui.is_rect_visible(s.1));
             });
         if !open {
             self.wb.live.plc.window = false;
@@ -1086,5 +1120,18 @@ mod tests {
         plc.run(p.doc.project(), &FromKey);
         assert!(plc.is_running());
         assert_eq!(plc.notes.len(), 2, "{:?}", plc.notes);
+    }
+}
+
+#[cfg(test)]
+mod height_tests {
+    use super::program_height;
+
+    #[test]
+    fn the_program_box_grows_with_the_window_and_keeps_its_usual_size() {
+        assert_eq!(program_height(400.0, false), 260.0);
+        assert_eq!(program_height(400.0, true), 120.0);
+        assert!((program_height(1000.0, false) - 450.0).abs() < 1e-3);
+        assert!((program_height(1000.0, true) - 250.0).abs() < 1e-3);
     }
 }

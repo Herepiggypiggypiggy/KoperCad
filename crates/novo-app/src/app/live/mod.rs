@@ -292,7 +292,7 @@ impl LiveView {
             match self.protect.bench.reset(id) {
                 Ok(()) => {}
                 Err(why) => {
-                    self.defects.inject(super::protect_live::trip_defect(&tag));
+                    self.defects.trip(super::protect_live::trip_defect(&tag));
                     self.protect.refused = Some(format!("{tag}: {why}"));
                 }
             }
@@ -335,7 +335,7 @@ impl LiveView {
                     .map(super::protect_live::trip_text)
                     .unwrap_or_default(),
             );
-            self.defects.inject(super::protect_live::trip_defect(&tag));
+            self.defects.trip(super::protect_live::trip_defect(&tag));
             self.protect.log.insert(0, format!("{tag}: {why}"));
             self.protect.log.truncate(6);
             self.protect.refused = None;
@@ -1547,10 +1547,10 @@ fn live_status(supply: bool, badges: bool) -> &'static str {
             "Live potentials: no supply is defined yet. Place a feed or add the supply circuit from the Live card"
         }
         (true, true) => {
-            "Live potentials: the plant is at rest, break contacts closed. Click a pole badge to switch the device, hold a pushbutton to press it"
+            "Live potentials: the plant starts at rest, break contacts closed. Click a pole badge to switch the device, hold a pushbutton to press it"
         }
         (true, false) => {
-            "Live potentials: the plant is at rest. This page has no switched contacts; use Why? to ask about a wire or a device"
+            "Live potentials: the plant starts at rest. This page has no switched contacts; use Why? to ask about a wire or a device"
         }
     }
 }
@@ -1907,10 +1907,11 @@ impl NovoApp {
     pub(super) fn live_step_back(&mut self) {
         self.wb.live.escape();
         if !self.wb.live.on {
-            self.message(
-                Level::Info,
-                "Live view off. Press Shift+L to switch it on again",
-            );
+            let text = match self.wb.keymap.shortcut_text("sim.live") {
+                Some(key) => format!("Live view off. Press {key} to switch it on again"),
+                None => "Live view off".to_owned(),
+            };
+            self.message(Level::Info, text);
         }
     }
 
@@ -2402,7 +2403,10 @@ impl NovoApp {
                     .interactable(false)
                     .fixed_pos(pointer + egui::vec2(14.0, 14.0))
                     .show(ctx, |ui| {
-                        egui::Frame::popup(ui.style()).show(ui, |ui| ui.label(text));
+                        // The area keeps the last tip's width: a longer one must not wrap
+                        // into it, a word to a line (PC2-357).
+                        egui::Frame::popup(ui.style())
+                            .show(ui, |ui| ui.add(egui::Label::new(text).extend()));
                     });
             }
         }
@@ -2581,8 +2585,17 @@ impl NovoApp {
                     if momentary && (response.is_pointer_button_down_on() || response.clicked()) {
                         hands.pressed = Some((badge.symbol, badge.group));
                     }
+                    // After a press the tip stays off until the pointer leaves: it lay over the
+                    // contact the press is meant to show (PC2-318).
+                    let quiet_id = response.id.with("tip_quiet");
+                    if momentary && response.is_pointer_button_down_on() {
+                        ui.data_mut(|d| d.insert_temp(quiet_id, true));
+                    } else if !response.contains_pointer() {
+                        ui.data_mut(|d| d.remove::<bool>(quiet_id));
+                    }
+                    let quiet = ui.data(|d| d.get_temp::<bool>(quiet_id)).unwrap_or(false);
                     // Not under a window opened over the badge by a key, the pointer still here.
-                    let response = if response.contains_pointer() {
+                    let response = if response.contains_pointer() && !quiet {
                         response.on_hover_text(tip)
                     } else {
                         response
@@ -2834,7 +2847,7 @@ impl NovoApp {
             }
             if super::panel_dock::slot_of(ui.ctx(), "live_card").is_none()
                 && ui
-                    .small_button("✕ Close")
+                    .small_button("× Close")
                     .on_hover_text(super::tips::hover(ui.ctx(), "Close", "sim.live"))
                     .clicked()
             {
@@ -3030,13 +3043,15 @@ impl NovoApp {
                 // who clicked Why? sees it without scrolling by hand (KOP-408 step 4).
                 let seen = egui::Id::new("live_why_seen");
                 let key = (a.title.clone(), a.lines.len());
-                if ui.data(|d| d.get_temp::<(String, usize)>(seen)).as_ref() != Some(&key) {
+                let mut fresh =
+                    ui.data(|d| d.get_temp::<(String, usize)>(seen)).as_ref() != Some(&key);
+                if fresh {
                     title.scroll_to_me(Some(egui::Align::Min));
                     ui.data_mut(|d| d.insert_temp(seen, key));
                 }
                 for line in &a.lines {
                     if let Some(symbol) = line.symbol {
-                        if ui
+                        let named = ui
                             .add(
                                 egui::Label::new(
                                     egui::RichText::new(&line.text)
@@ -3046,9 +3061,16 @@ impl NovoApp {
                                 .wrap()
                                 .sense(egui::Sense::click()),
                             )
-                            .on_hover_text("Ask why about this one")
-                            .clicked()
-                        {
+                            .on_hover_text("Ask why about this one");
+                        // In a card only a few lines tall the title alone would push the
+                        // first named contact out of sight: that line is the answer.
+                        if std::mem::take(&mut fresh) {
+                            // No width, at the left edge: only the height scrolls.
+                            let mut rect = named.rect;
+                            rect.set_width(0.0);
+                            ui.scroll_to_rect(rect, Some(egui::Align::Max));
+                        }
+                        if named.clicked() {
                             follow = Some(symbol);
                         }
                     } else {
@@ -3298,10 +3320,13 @@ impl NovoApp {
         // A card button works the device without selecting it: a selection opens the Inspector,
         // which squeezes the card so that the other buttons drop out of sight.
         self.live_hold(ctx, pressed, driven, !from_card);
-        if let Some((symbol, group, together)) = clicked
-            && !driven.contains(&symbol)
-        {
-            if from_card {
+        if let Some((symbol, group, together)) = clicked {
+            if driven.contains(&symbol) {
+                // It follows its coil, so a click cannot work it; it still selects (R2B55-2).
+                if !from_card {
+                    self.live_select(symbol);
+                }
+            } else if from_card {
                 self.live_pole_flip(symbol, group, together);
             } else {
                 self.live_pole_clicked(symbol, group, together);

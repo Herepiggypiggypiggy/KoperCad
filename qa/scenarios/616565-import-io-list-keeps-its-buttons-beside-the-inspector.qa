@@ -1,0 +1,16 @@
+@title Import I/O list docked beside the Inspector shows Add cards and pages (walk C)
+@sizes 1366x768
+@area Panes
+open_starter_example
+wait 30
+click_sheet 48 104
+wait 6
+answer_dialog qa/fixtures/panes/signals.csv
+key ctrl+k
+text Import I/O list (pages from a signal list)
+wait 6
+key Enter
+wait 30
+shot plc-list
+expect_scene "modal:plc_list 21"
+expect_scene_not "modal:plc_list 20"
