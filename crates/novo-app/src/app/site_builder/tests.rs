@@ -1521,3 +1521,72 @@ fn low_or_high_water_pressure_is_a_warning() {
     assert_eq!(found[0].0, Severity::Warning);
     assert!(found[0].1.contains("rated for 4 bar"), "{}", found[0].1);
 }
+
+#[test]
+fn a_held_start_does_not_restart_a_switchboard_motor_after_the_site_stop() {
+    use novo_sim::walkthrough::{Action, Check, MotorIs, Step, Verdict, Walkthrough, run};
+    let palette = example_palette();
+    let t = super::template::TEMPLATES
+        .iter()
+        .find(|t| t.name == "Woodworking shop")
+        .unwrap();
+    let mut site = Site::new("T");
+    super::template::apply(&mut site, t, &palette).unwrap();
+    let feeders = super::feeders::plan(&site, &super::logic::ratings(None));
+    let doc = super::feeders::build(&site, &feeders).unwrap();
+
+    let op = |t: f64, device: &str, operated: bool| Step {
+        t,
+        action: Action::Operate {
+            device: device.into(),
+            pin: None,
+            operated,
+        },
+        note: String::new(),
+    };
+    let motor = |t: f64, is: MotorIs| Step {
+        t,
+        action: Action::Expect {
+            check: Check::Motor {
+                device: "=SITE+FLD-M11".into(),
+                is,
+            },
+        },
+        note: String::new(),
+    };
+    let (reset, start, stop) = ("=SITE+CAB3-S51", "=SITE+CAB2-S112", "=SITE+FLD-S41");
+    let steps = vec![
+        op(1.0, reset, true),
+        op(1.3, reset, false),
+        op(2.0, start, true),
+        motor(10.0, MotorIs::Running),
+        // Start stays held through the stop and the reset.
+        op(11.0, stop, true),
+        motor(16.0, MotorIs::Stopped),
+        op(17.0, stop, false),
+        op(18.0, reset, true),
+        op(18.3, reset, false),
+        motor(30.0, MotorIs::Stopped),
+        // Let go and press again.
+        op(31.0, start, false),
+        op(32.0, start, true),
+        motor(40.0, MotorIs::Running),
+    ];
+    let report = run(
+        doc.project(),
+        &Walkthrough {
+            format: 1,
+            name: "held start".into(),
+            description: String::new(),
+            tail: 0.5,
+            steps,
+        },
+    );
+    let failed: Vec<f64> = report
+        .steps
+        .iter()
+        .filter(|s| s.verdict == Verdict::Fail)
+        .map(|s| s.t)
+        .collect();
+    assert_eq!(failed, Vec::<f64>::new());
+}
