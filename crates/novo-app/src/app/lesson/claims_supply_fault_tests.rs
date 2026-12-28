@@ -130,7 +130,13 @@ fn the_interlock_lesson_says_down_holds_itself_in_until_stop_drops_it() {
         .at(2.5, coil(false));
     let report = run(&p, &w);
     for step in &report.steps {
-        assert_ne!(step.verdict, Verdict::Fail, "{}: {}", step.label, step.detail);
+        assert_ne!(
+            step.verdict,
+            Verdict::Fail,
+            "{}: {}",
+            step.label,
+            step.detail
+        );
     }
 }
 
