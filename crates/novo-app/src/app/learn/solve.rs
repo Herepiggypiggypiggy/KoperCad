@@ -326,8 +326,8 @@ impl NovoApp {
     }
 
     pub(in crate::app) fn solve_pin(&self, text: &str) -> Result<(PageId, Point), String> {
+        let found = self.solve_pins_named(text)?;
         let project = self.solve_doc()?.project();
-        let found = novo_learn::check::pins_named(project, text);
         let pin = found
             .first()
             .ok_or_else(|| format!("no pin `{text}` in the project"))?;
@@ -336,6 +336,18 @@ impl NovoApp {
             .pin_position(pin.pin)
             .ok_or_else(|| format!("pin `{text}` has no position"))?;
         Ok((symbol.page, at))
+    }
+
+    /// The pins a lesson's `tag:pin` names. A `feed:NAME` is on several pages:
+    /// the one on the page being shown comes first.
+    fn solve_pins_named(&self, text: &str) -> Result<Vec<novo_core::PinRef>, String> {
+        let shown = self.current_page();
+        let project = self.solve_doc()?.project();
+        let mut found = novo_learn::check::pins_named(project, text);
+        if text.starts_with("feed:") {
+            found.sort_by_key(|p| project.symbol(p.symbol).map(|s| s.page) != shown);
+        }
+        Ok(found)
     }
 
     pub(in crate::app) fn solve_click(&mut self, page: PageId, at: Point) -> Result<(), String> {
@@ -627,14 +639,15 @@ impl NovoApp {
         if let Some((a, b)) = text.split_once('~') {
             return self.solve_select_wire(a.trim(), b.trim(), add).map(|_| ());
         }
+        let named = if text.contains(':') {
+            self.solve_pins_named(text)?
+        } else {
+            Vec::new()
+        };
         let project = self.solve_doc()?.project();
         let mut found: Vec<SymbolId> = Vec::new();
         if text.contains(':') {
-            found.extend(
-                novo_learn::check::pins_named(project, text)
-                    .first()
-                    .map(|p| p.symbol),
-            );
+            found.extend(named.first().map(|p| p.symbol));
         } else {
             for symbol in project.symbols() {
                 let tag = novo_editor::edit::device_of(project, AnyId::Symbol(symbol.id))
