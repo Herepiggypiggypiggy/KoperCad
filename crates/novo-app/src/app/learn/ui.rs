@@ -1091,6 +1091,9 @@ impl NovoApp {
             .into_iter()
             .filter_map(|(n, t, text)| {
                 let sheet = t.ui.is_none();
+                if n.is_some() && !self.note_has_its_control(&t) {
+                    return None;
+                }
                 let rect = self.target_rect(&t, canvas)?;
                 let pin = self.pin_ring(&t, rect, canvas, &ink.texts);
                 // The end of a pin is what the person clicks: nothing may lie on it.
@@ -1356,6 +1359,17 @@ impl NovoApp {
             self.outline_open = false;
             self.learn.flyout_cleared = Some(step.to_owned());
         }
+    }
+
+    /// A note on a field of the Inspector stands on that field or nowhere. Before the part is
+    /// picked, the pointer shows the part; "Type it here" on the search button sent people to
+    /// type in Search (B7-738).
+    pub(in crate::app) fn note_has_its_control(&self, target: &Target) -> bool {
+        target.ui.as_ref().is_none_or(|ui| {
+            ui.ids()
+                .iter()
+                .all(|id| !id.starts_with("inspector.") || self.learn_drawn(id).is_some())
+        })
     }
 
     /// the page shown.
