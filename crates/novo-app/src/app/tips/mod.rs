@@ -247,6 +247,11 @@ impl NovoApp {
         let Some(document) = self.backend.document() else {
             return;
         };
+        // Not beside a lesson: its card says what to do, and the line crossed
+        // the box the lesson draws on the sheet (FW-28).
+        if self.learn.running().is_some() {
+            return;
+        }
         // Only a bare sheet: a hint for the first wire belongs in the bar.
         if document.project().symbols().any(|s| s.page == page) {
             return;
