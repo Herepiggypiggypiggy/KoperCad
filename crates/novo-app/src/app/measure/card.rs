@@ -51,7 +51,7 @@ impl NovoApp {
             .scrolls()
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
-                    if ui.small_button("✕ Close").clicked() {
+                    if ui.small_button("× Close").clicked() {
                         actions.push(Action::Close);
                     }
                     ui.weak("Multimeter on the live circuit");
