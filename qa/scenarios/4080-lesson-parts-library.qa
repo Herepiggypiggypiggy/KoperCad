@@ -44,7 +44,7 @@ check_layout
 try click_text "Next"
 wait 12
 note step 4 one-click-import
-expect "Import with one click"
+expect "Get the file for the part"
 shot 04-one-click-import-card
 wait 12
 shot 04-one-click-import-after

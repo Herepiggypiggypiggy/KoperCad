@@ -510,7 +510,7 @@ fn draw_card_body(
     use crate::app::sim::flags::card_draft;
     let palette = crate::theme::ui_palette();
     ui.horizontal(|ui| {
-        if ui.small_button("✕ Close").clicked() {
+        if ui.small_button("× Close").clicked() {
             actions.push(CardAction::Close);
         }
         ui.weak("Simulation of wiring and logic");

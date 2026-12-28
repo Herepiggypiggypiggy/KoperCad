@@ -82,7 +82,7 @@ check_layout
 try click_text "Next"
 wait 12
 note step 9 part-length-shield
-expect "What a cable can carry that you cannot set yet"
+expect "What else a cable carries"
 shot 09-part-length-shield-card
 wait 12
 shot 09-part-length-shield-after
