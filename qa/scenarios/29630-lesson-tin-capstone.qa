@@ -40,7 +40,7 @@ click_text "Stop category not stated" ComboBox
 wait 6
 click_text "Stop category 0"
 wait 6
-scroll 400 400 -400 line
+scroll 1100 600 -400 line
 wait 6
 click_text "no device" ComboBox #1
 wait 6
@@ -69,12 +69,12 @@ key Enter
 wait 6
 shot 04-sensor-bound
 check_layout
-scroll 400 400 -250 line
+scroll 1100 600 -250 line
 wait 6
 click_text "Remove block" Button #2
 wait 6
 shot 05-logic-removed
-scroll 400 400 -300 line
+scroll 1100 600 -300 line
 wait 6
 click_text "no device" ComboBox #1
 wait 6
@@ -117,7 +117,7 @@ text "1300000"
 key Enter
 wait 6
 shot 06-contactors-bound
-scroll 400 400 -600 line
+scroll 1100 600 -600 line
 wait 6
 shot 07-function-rated
 check_layout
