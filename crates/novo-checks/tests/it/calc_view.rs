@@ -397,3 +397,21 @@ fn a_motor_cable_without_a_length_is_not_passed_on_the_panel_wire() {
     let (got, text) = status(&sheet(&doc), "Voltage drop");
     assert_eq!(got, Status::Pass, "{text}");
 }
+
+#[test]
+fn a_current_the_part_cannot_be_set_to_does_not_pass_overload() {
+    let (mut doc, ms) = starter();
+    feed(&mut doc, &ms, 2.5, 20.0);
+    doc.transact("Range", |tx| {
+        tx.set_property(ms.f1, "setting_min_a", Some(3.5.into()))?;
+        tx.set_property(ms.f1, "setting_max_a", Some(5.0.into()))
+    })
+    .unwrap();
+    let s = sheet(&doc);
+    let c = s.circuits.iter().find(|c| c.device == ms.f1).unwrap();
+    let report = c.report.as_ref().unwrap();
+    let overload = report.rows.iter().find(|r| r.title == "Overload").unwrap();
+    assert_eq!(overload.status, Status::Fail, "{}", overload.text);
+    assert!(overload.text.contains("3.5 to 5 A"), "{}", overload.text);
+    assert_eq!(c.smallest_section_mm2, None);
+}
