@@ -283,8 +283,8 @@ fn live_warning(bench: &Bench<'_>, probes: &[Option<Probe>; 2]) -> Option<String
     let live: Vec<&str> = probes
         .iter()
         .flatten()
-        .filter(|probe| {
-            match bench.settled.solution.of(bench.netlist, probe.at) {
+        .filter(
+            |probe| match bench.settled.solution.of(bench.netlist, probe.at) {
                 novo_sim::Live::Dead => false,
                 novo_sim::Live::Shorted(_) => true,
                 novo_sim::Live::Carries(p) => bench.project.potential(*p).is_some_and(|p| {
@@ -293,8 +293,8 @@ fn live_warning(bench: &Bench<'_>, probes: &[Option<Probe>; 2]) -> Option<String
                         novo_core::PotentialKind::Line | novo_core::PotentialKind::DcPositive
                     )
                 }),
-            }
-        })
+            },
+        )
         .map(|probe| probe.name.as_str())
         .collect();
     if live.is_empty() {
