@@ -344,12 +344,23 @@ impl Panel {
         };
         // A panel hanging from the right edge stays clear of a card in the
         // bottom right corner, unless the person has moved it.
-        let corner = if self.above_card && self.side == Side::Right && !moved {
+        let mut corner = if self.above_card && self.side == Side::Right && !moved {
             reserved_bottom_right(ctx)
         } else {
             0.0
         };
         let below = if self.low { MARGIN } else { BOTTOM };
+        // In a small window a lesson card can be nearly as tall as the canvas: above it the panel
+        // had room for two fields and still lay on the card's buttons. It stands beside it then.
+        let above = self.canvas.height() - self.top - below - self.bottom - corner;
+        let room_beside = self.canvas.width() >= CORNER_CARD_WIDTH + self.width + 3.0 * MARGIN;
+        let mut start = start;
+        if corner > 0.0 && above < MIN_HEIGHT_ABOVE_CARD && room_beside {
+            corner = 0.0;
+            start.x = start
+                .x
+                .min(self.canvas.max.x - CORNER_CARD_WIDTH - 2.0 * MARGIN);
+        }
         let max_height = if is_maximised(ctx, id) {
             self.canvas.height() - 2.0 * MARGIN
         } else {
@@ -549,13 +560,19 @@ fn clear_of_selection(
     start + (kept.min - home.min)
 }
 
+/// With less room than this above a parked lesson card, a panel stands beside the card instead.
+const MIN_HEIGHT_ABOVE_CARD: f32 = 260.0;
+
 /// A window narrower than this does not dock its always-present cards by
 /// default: the strip would take too much of the picture.
 pub(super) const DOCK_BY_DEFAULT_FROM: f32 = 1100.0;
 
-/// Whether a panel that docks by default goes to a dock column when it opens.
+/// Whether a panel that docks by default goes to a dock column when it opens. Beside a docked
+/// lesson card the column is already there, so a small window docks too: floating, the Inspector
+/// covered the drawing the step works in (B7-318, PC2-300).
 fn docks_by_default(ctx: &egui::Context, name: &str) -> bool {
-    ctx.content_rect().width() >= DOCK_BY_DEFAULT_FROM
+    (ctx.content_rect().width() >= DOCK_BY_DEFAULT_FROM
+        || super::panel_dock::lesson_card_shown(ctx))
         && super::panel_dock::dialogs_dock_by_default(ctx)
         && !super::panel_dock::was_floated(ctx, name)
 }
@@ -1026,18 +1043,11 @@ fn dialog_window<'a>(
         .min(screen.max.x - DIALOG_MIN_WIDTH);
     let width = size[0].max(DIALOG_MIN_WIDTH).min(screen.width());
     let window_title = title.text().to_owned();
-    // A dialog that asked for it (`keep_below_bar`) stays under the top bar
-    // (menu, workspaces): the Parts window opened over the menu names.
-    let below_bar = ctx
-        .data_mut(|d| d.remove_temp::<bool>(below_bar_id()))
-        .unwrap_or(false);
-    let top = if below_bar {
-        super::TOP_BAR
-            .max(screen.min.y)
-            .min(screen.max.y - DIALOG_MIN_HEIGHT)
-    } else {
-        screen.min.y
-    };
+    // Every dialog stays under the top bar (menu, workspaces): EMC check, Protection,
+    // Factory builder and others opened over the menu names (PW-C-055).
+    let top = super::TOP_BAR
+        .max(screen.min.y)
+        .min(screen.max.y - DIALOG_MIN_HEIGHT);
     let limits = egui::Rect::from_min_max(
         egui::pos2(screen.min.x, top),
         egui::pos2(
@@ -1045,6 +1055,8 @@ fn dialog_window<'a>(
             (screen.max.y - STATUS_BAR).max(screen.min.y + DIALOG_MIN_HEIGHT),
         ),
     );
+    // Maximised by the person it takes the whole window, the top bar included.
+    let whole = egui::Rect::from_min_max(screen.min, limits.max);
     let window = egui::Window::new(title)
         .resizable(true)
         .collapsible(true)
@@ -1074,12 +1086,15 @@ fn dialog_window<'a>(
     // and back; a maximised dialog may be as tall as the window.
     let wid = egui::Id::new(Some(window_title.clone()));
     let window = if is_maximised(ctx, wid) {
-        window.max_height(limits.height())
+        window.max_height(whole.height()).constrain_to(whole)
     } else {
         window
     };
-    match maximise_step(ctx, egui::Id::new(Some(window_title)), limits, true) {
+    match maximise_step(ctx, egui::Id::new(Some(window_title)), whole, true) {
         Some(target) => window
+            .max_height(whole.height())
+            // egui sizes a window no bigger than its constraint, even when unconstrained.
+            .constrain_to(whole)
             .fixed_size(target.size())
             .pivot(egui::Align2::LEFT_TOP)
             .current_pos(target.min)
@@ -1087,15 +1102,6 @@ fn dialog_window<'a>(
             .drag_area(egui::containers::WindowDrag::Anywhere),
         None => window,
     }
-}
-
-fn below_bar_id() -> egui::Id {
-    egui::Id::new("panel_dialog_below_bar")
-}
-
-/// The next [`dialog`] built on this context is kept under the top bar.
-pub(super) fn keep_below_bar(ctx: &egui::Context) {
-    ctx.data_mut(|d| d.insert_temp(below_bar_id(), true));
 }
 
 /// The size [`dialog`] opens at for this screen, the one a dialog that has
@@ -1368,12 +1374,29 @@ pub(super) struct ModalOut<R> {
     pub inner: R,
     ctx: egui::Context,
     clicked_outside: bool,
+    /// The close button of the docked pane was pressed (never a click on the ground).
+    pane_closed: bool,
     escape_ok: bool,
     /// Escape is taken once; later calls in the frame give the same answer.
     escape_taken: std::cell::Cell<bool>,
 }
 
 impl<R> ModalOut<R> {
+    /// Like [`should_close`](Self::should_close), but a click beside the window does not close
+    /// it: a long form (the crane wizard) would lose every answer to one stray click. Escape and
+    /// the close button of a docked pane still do.
+    pub(super) fn should_close_keeping_clicks_outside(&self) -> bool {
+        if self.pane_closed || self.escape_taken.get() {
+            return true;
+        }
+        let taken = self.escape_ok
+            && self
+                .ctx
+                .input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
+        self.escape_taken.set(taken);
+        taken
+    }
+
     /// A click outside the window, or Escape while it is on top and no menu
     /// is open. Call it only when Escape should close the window: it takes
     /// the key.
@@ -1417,6 +1440,24 @@ pub(super) fn modal_fill<R: Default>(
     add: impl FnOnce(&mut egui::Ui) -> R,
 ) -> ModalOut<R> {
     modal_impl(ctx, name, title, size, false, add)
+}
+
+fn lesson_card_id() -> egui::Id {
+    egui::Id::new("lesson_card_for_dialogs")
+}
+
+/// Where the lesson card was drawn this pass: a dialog is centred beside it
+/// when it fits there, so its How list stays readable (B7-109).
+pub(super) fn note_lesson_card(ctx: &egui::Context, rect: egui::Rect) {
+    let pass = ctx.cumulative_pass_nr();
+    ctx.data_mut(|d| d.insert_temp(lesson_card_id(), (pass, rect)));
+}
+
+/// The left edge of a lesson card on the right half of `full`, drawn this
+/// pass or the one before.
+fn lesson_card_left(ctx: &egui::Context, full: egui::Rect) -> Option<f32> {
+    let (pass, rect) = ctx.data(|d| d.get_temp::<(u64, egui::Rect)>(lesson_card_id()))?;
+    (ctx.cumulative_pass_nr() <= pass + 1 && rect.left() > full.center().x).then_some(rect.left())
 }
 
 fn docked_form_id() -> egui::Id {
@@ -1528,6 +1569,7 @@ fn modal_impl<R: Default>(
             ctx: ctx.clone(),
             // The close button of the pane answers like a click outside.
             clicked_outside: closed,
+            pane_closed: closed,
             // Escape closes the form docked last (no popup open, no text
             // field holding the keyboard).
             escape_ok: super::panel_dock::last_window(ctx).as_deref() == Some(dock_name.as_str())
@@ -1608,7 +1650,13 @@ fn modal_impl<R: Default>(
     // known after its first frame (that frame is not drawn).
     if !moved && maximise.is_none() {
         let half = last.map_or(egui::vec2(width / 2.0, 0.0), |r| r.size() / 2.0);
-        let target = full.center() - half;
+        let mut target = full.center() - half;
+        if let Some(card) = lesson_card_left(ctx, full) {
+            let beside = card - MARGIN - half.x * 2.0;
+            if beside >= full.left() {
+                target.x = target.x.min(beside);
+            }
+        }
         // A window moved by its title bar ignores the position given while it
         // is only sized; for the frame that recenters it may be moved from
         // anywhere, which makes ours count (not while a button is down: that
@@ -1668,6 +1716,7 @@ fn modal_impl<R: Default>(
         inner: shown.and_then(|r| r.inner).unwrap_or_default(),
         ctx: ctx.clone(),
         clicked_outside,
+        pane_closed: false,
         escape_ok: top_modal && !any_popup && !popup_was_open_at_frame_start(ctx),
         escape_taken: Default::default(),
     }

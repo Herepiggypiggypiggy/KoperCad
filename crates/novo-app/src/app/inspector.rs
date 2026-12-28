@@ -50,6 +50,9 @@ pub(super) struct DeviceInfo {
     /// For a PLC card: whether it is marked as a safety card (`plc.safe`). `None` for any
     /// other device.
     pub safe: Option<bool>,
+    /// For a contactor: whether a mechanical interlock is stated on it (`mechanical_interlock`).
+    /// `None` for any other device.
+    pub interlock: Option<bool>,
     /// For a timer with an on-delay contact: what it does with it. `None` for any other device.
     pub timer_mode: Option<novo_sim::TimerMode>,
     /// The calculation inputs ([`DEVICE_INPUTS`]) as the checks read them:
@@ -517,6 +520,16 @@ pub(super) struct InspectorState {
     leaving: Option<(DeviceInfo, bool)>,
 }
 
+impl InspectorState {
+    /// Another project is open: an open part search would still list the old one's matches.
+    pub(super) fn close_picker(&mut self) {
+        self.picker.close();
+    }
+}
+
+/// The property the source interlock check reads (`novo_checks`, `source_interlock`).
+const INTERLOCK_KEY: &str = "mechanical_interlock";
+
 /// What an inspector click or edit asks for.
 enum InspectorAction {
     Go(Place),
@@ -530,6 +543,8 @@ enum InspectorAction {
     SetMate(String),
     /// A PLC card marked, or unmarked, as a safety card.
     SetSafe(bool),
+    /// States (or withdraws) a mechanical interlock on a contactor.
+    SetInterlock(bool),
     /// The reset arrow of an overridden property: back to the part's value.
     ResetProperty(String),
     Pin(bool),
@@ -692,6 +707,18 @@ pub(super) fn device_info(
             _ => String::new(),
         }),
         safe: (d.kind == DeviceKind::Plc).then(|| novo_plc::card::is_safe(project, d)),
+        interlock: project
+            .symbols()
+            .filter(|s| s.device() == Some(device))
+            .any(|s| s.symbol.0.contains("/contactors/"))
+            .then(|| {
+                d.properties.get(INTERLOCK_KEY).is_some_and(|v| {
+                    !matches!(
+                        value_text(v).trim().to_lowercase().as_str(),
+                        "" | "no" | "false" | "0"
+                    )
+                })
+            }),
         calc_inputs,
         protective: project
             .symbols()
@@ -792,6 +819,11 @@ impl NovoApp {
         {
             self.commit_inspector_edit(editing);
         }
+        // Another device starts at its tag, not where the last one was scrolled to
+        // (PC2-349).
+        if device.is_some() && self.wb.inspector.device != device {
+            super::panel_dock::scroll_to_top(ctx, "inspector");
+        }
         let slide = ctx.animate_bool_with_time(
             egui::Id::new("inspector_slide"),
             device.is_some() || self.wb.inspector.pinned,
@@ -810,7 +842,12 @@ impl NovoApp {
         // belongs to none of them (a narrow pane would shrink to a stamp). Either
         // way the drawing gives up no room for it, so a click does not rezoom it
         // under the pointer (PC2-68).
-        let room = if self.split.active() || super::panel::stands_docked(ctx, "inspector") {
+        // Floated by the person it sits where they put it, not at the right edge: making room
+        // there fitted the page into a sliver (PC2-300).
+        let room = if self.split.active()
+            || super::panel::stands_docked(ctx, "inspector")
+            || super::panel_dock::was_floated(ctx, "inspector")
+        {
             [0.0, 0.0]
         } else {
             room
@@ -1006,6 +1043,7 @@ impl NovoApp {
                 InspectorAction::SetTimerMode(mode) => self.set_timer_mode(device, mode),
                 InspectorAction::SetMate(tag) => self.set_mate(device, &tag),
                 InspectorAction::SetSafe(on) => self.set_safety_card(device, on),
+                InspectorAction::SetInterlock(on) => self.set_interlock(device, on),
                 InspectorAction::ResetProperty(key) => self.reset_property(device, &key),
                 InspectorAction::Pin(on) => self.wb.inspector.pinned = on,
                 InspectorAction::Close => {
@@ -1380,6 +1418,23 @@ to see where it is drawn, its part and its properties.",
         }
     }
 
+    /// States a mechanical interlock on a contactor, or takes the statement away, as one undo
+    /// step.
+    pub(super) fn set_interlock(&mut self, device: DeviceId, on: bool) {
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        let Some(old) = doc.project().device(device) else {
+            return;
+        };
+        let label = format!("Set the mechanical interlock of {}", old.tag);
+        let value = on.then_some(Value::Bool(true));
+        match doc.transact(label, |tx| tx.set_property(device, INTERLOCK_KEY, value)) {
+            Ok(((), changes)) => self.changed_outside_canvas(&changes),
+            Err(e) => self.refuse(Level::Error, format!("Could not change it: {e}")),
+        }
+    }
+
     /// Sets a device's description, as one undo step.
     pub(super) fn describe(&mut self, device: DeviceId, text: String) {
         let Some(doc) = self.backend.document_mut() else {
@@ -1621,6 +1676,19 @@ fn behaviour_fields(
             actions.push(InspectorAction::SetSafe(safe));
         }
     }
+    if let Some(mut stated) = info.interlock {
+        ui.add_space(6.0);
+        if ui
+            .checkbox(&mut stated, "Mechanical interlock")
+            .on_hover_text(
+                "States an interlock the drawing cannot show. The design check then takes your word \
+for it; test the real one on the machine.",
+            )
+            .changed()
+        {
+            actions.push(InspectorAction::SetInterlock(stated));
+        }
+    }
 }
 
 /// The part: one line, name left, the action right, and the picker under it.
@@ -1786,7 +1854,7 @@ fn properties_section(
                         .find(|(k, _)| k == key)
                         .map(|(_, v)| v);
                     ui.horizontal(|ui| {
-                        widgets::field(ui, key, value);
+                        widgets::field(ui, property_name(key), value);
                         if let Some(part_value) = part_value
                             && widgets::icon_button(
                                 ui,
@@ -1802,6 +1870,14 @@ fn properties_section(
             }
         },
     );
+}
+
+/// The name a property is listed under. Internal keys the program writes itself read in words.
+fn property_name(key: &str) -> &str {
+    match key {
+        k if k == novo_workflow::options::CONDITION_KEY => "Only present when",
+        _ => key,
+    }
 }
 
 /// A label in a fixed column, the field filling the rest of the row and an
@@ -1864,11 +1940,19 @@ fn relation_card(ui: &mut egui::Ui, relation: &Relation) -> egui::Response {
     let width = ui.available_width();
     let (rect, response) =
         ui.allocate_exact_size(egui::vec2(width, CARD_HEIGHT), egui::Sense::click());
-    let response = response.on_hover_text(if relation.main {
+    // The card cuts long lines short; the tooltip has them whole (FW-61).
+    let hint = if relation.main {
         "Main function · show on the drawing"
     } else {
         "Show on the drawing"
-    });
+    };
+    let full = [&relation.what, &relation.pins, &relation.page]
+        .into_iter()
+        .filter(|line| !line.is_empty())
+        .map(String::as_str)
+        .collect::<Vec<_>>()
+        .join("\n");
+    let response = response.on_hover_text(format!("{full}\n{hint}"));
     if response.hovered() {
         ui.painter()
             .rect_filled(rect, 4.0, ui.visuals().widgets.hovered.weak_bg_fill);
@@ -2380,10 +2464,15 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
                             .hint_text(input_hint(hint))
                             .desired_width(f32::INFINITY),
                     );
+                    // Named so that a walk finds the row wherever the pane has scrolled it.
                     let anchor = match *key {
                         "rated_current_a" => Some("inspector.rated_current"),
                         "zone" => Some("inspector.zone"),
                         "ex_marking" => Some("inspector.ex_marking"),
+                        "efficiency_pct" => Some("inspector.efficiency_pct"),
+                        "power_factor" => Some("inspector.power_factor"),
+                        "load_profile" => Some("inspector.load_profile"),
+                        "standby_w" => Some("inspector.standby_w"),
                         "start_method" => Some("inspector.start_method"),
                         _ => None,
                     };
@@ -2521,6 +2610,7 @@ mod tests {
             timer_mode: None,
             mate: None,
             safe: None,
+            interlock: None,
             calc_inputs: DEVICE_INPUTS
                 .iter()
                 .map(|_| (String::new(), false))
@@ -2606,6 +2696,7 @@ mod tests {
             timer_mode: None,
             mate: None,
             safe: None,
+            interlock: None,
             calc_inputs: DEVICE_INPUTS
                 .iter()
                 .map(|_| (String::new(), false))
@@ -3041,5 +3132,48 @@ mod plant_row_tests {
             assert!(input_applies("leakage_ma", letter, false), "{letter}");
         }
         assert!(!input_applies("leakage_ma", "S", false));
+    }
+}
+
+#[cfg(test)]
+mod floated_card_tests {
+    use crate::app::gate1_tests::Drive;
+    use novo_core::SymbolRole;
+
+    /// PC2-300: a floated Inspector sits where the person put it, so selecting a device
+    /// gives up no room for it and the view is not rezoomed.
+    #[test]
+    fn a_floated_inspector_takes_no_room_from_the_drawing() {
+        for floated in [false, true] {
+            let dir = tempfile::tempdir().unwrap();
+            let mut d = Drive::new(dir.path());
+            d.app.open_example();
+            if floated {
+                crate::app::panel_dock::set(&d.ctx, "inspector", None);
+            }
+            d.frame();
+            let (page, symbol) = d
+                .app
+                .backend
+                .document()
+                .unwrap()
+                .project()
+                .symbols()
+                .find(|s| matches!(s.role, SymbolRole::Device { .. }))
+                .map(|s| (s.page, s.id))
+                .expect("the example draws devices");
+            d.app.jump(
+                novo_xref::Place {
+                    page,
+                    symbol: Some(symbol),
+                },
+                true,
+            );
+            for _ in 0..3 {
+                d.frame();
+            }
+            let room = d.app.canvas.schematic().unwrap().canvas.card_room;
+            assert_eq!(room == [0.0, 0.0], floated, "floated {floated}: {room:?}");
+        }
     }
 }

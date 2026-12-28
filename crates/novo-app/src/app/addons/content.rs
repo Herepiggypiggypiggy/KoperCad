@@ -546,8 +546,8 @@ Create the board with the board wizard of the Building kit.",
                 name: row
                     .get("name")
                     .and_then(Value::as_str)
-                    .filter(|n| !n.trim().is_empty())
-                    .unwrap_or("Signal")
+                    .unwrap_or("")
+                    .trim()
                     .to_owned(),
                 kind,
                 count: row
@@ -1395,7 +1395,8 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
                 .show(ui, |ui| {
                     let edit = egui::TextEdit::multiline(&mut text)
                         .desired_rows(3)
-                        .desired_width(f32::INFINITY);
+                        .desired_width(f32::INFINITY)
+                        .hint_text("Paste rows from a spreadsheet, one line per row");
                     if ui.add(edit).changed() {
                         problem.clear();
                     }
@@ -1797,7 +1798,7 @@ pub(in crate::app) fn conveyor_section_input(
         id: "conveyor-section".into(),
         name: "Conveyor section".into(),
         plant: "=CNV".into(),
-        short_circuit_ka: 10.0,
+        short_circuit_ka: num("short_circuit_ka", 10.0),
         start_delay_s: 3.0,
     };
     (row, input)

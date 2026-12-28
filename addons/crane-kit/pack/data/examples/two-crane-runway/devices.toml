@@ -420,14 +420,14 @@ mounting_site = "plate"
 
 [[device]]
 tag = "=CRN+CAB1-S11"
-description = "Hoist upper limit (drops the fast step)"
+description = "Hoist upper limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 [device.text_props]
 mounting_site = "plate"
 
 [[device]]
 tag = "=CRN+CAB1-S12"
-description = "Hoist lower limit (drops the fast step)"
+description = "Hoist lower limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 [device.text_props]
 mounting_site = "plate"
@@ -454,12 +454,12 @@ article = "RELAY-2CO-48VAC"
 
 [[device]]
 tag = "=CRN+FLD1-S21"
-description = "Bridge forward end limit (drops the fast step)"
+description = "Bridge forward end limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 [[device]]
 tag = "=CRN+FLD1-S22"
-description = "Bridge back end limit (drops the fast step)"
+description = "Bridge back end limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 [[device]]
@@ -469,12 +469,12 @@ article = "RELAY-2CO-48VAC"
 
 [[device]]
 tag = "=CRN+FLD1-S23"
-description = "Crab forward end limit (drops the fast step)"
+description = "Crab forward end limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 [[device]]
 tag = "=CRN+FLD1-S24"
-description = "Crab back end limit (drops the fast step)"
+description = "Crab back end limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 [[device]]
@@ -742,14 +742,14 @@ mounting_site = "plate"
 
 [[device]]
 tag = "=CRN+CAB2-S11"
-description = "Hoist upper limit (drops the fast step)"
+description = "Hoist upper limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 [device.text_props]
 mounting_site = "plate"
 
 [[device]]
 tag = "=CRN+CAB2-S12"
-description = "Hoist lower limit (drops the fast step)"
+description = "Hoist lower limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 [device.text_props]
 mounting_site = "plate"
@@ -776,12 +776,12 @@ article = "RELAY-2CO-48VAC"
 
 [[device]]
 tag = "=CRN+FLD2-S21"
-description = "Bridge forward end limit (drops the fast step)"
+description = "Bridge forward end limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 [[device]]
 tag = "=CRN+FLD2-S22"
-description = "Bridge back end limit (drops the fast step)"
+description = "Bridge back end limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 [[device]]
@@ -791,12 +791,12 @@ article = "RELAY-2CO-48VAC"
 
 [[device]]
 tag = "=CRN+FLD2-S23"
-description = "Crab forward end limit (drops the fast step)"
+description = "Crab forward end limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 [[device]]
 tag = "=CRN+FLD2-S24"
-description = "Crab back end limit (drops the fast step)"
+description = "Crab back end limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 [[device]]

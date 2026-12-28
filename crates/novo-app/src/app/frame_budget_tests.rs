@@ -64,3 +64,49 @@ fn every_view_of_the_example_draws_within_its_budget() {
     }
     assert!(over.is_empty(), "over budget times {SLACK}: {over:?}");
 }
+
+/// Frames run to let opening animations, toasts and background builds end.
+const SETTLE: usize = 120;
+
+/// How soon the app asks to be drawn again when nothing is happening.
+fn idle_delay(d: &mut Drive, at: &mut f64) -> Duration {
+    let mut delay = Duration::MAX;
+    for _ in 0..SETTLE {
+        *at += 0.5;
+        let input = eframe::egui::RawInput {
+            screen_rect: Some(eframe::egui::Rect::from_min_size(
+                eframe::egui::Pos2::ZERO,
+                eframe::egui::vec2(1366.0, 768.0),
+            )),
+            time: Some(*at),
+            ..Default::default()
+        };
+        let app = &mut d.app;
+        let mut out = d.ctx.run_ui(input, |ui| app.show(ui));
+        out.textures_delta.clear();
+        delay = out.viewport_output[&eframe::egui::ViewportId::ROOT].repaint_delay;
+    }
+    delay
+}
+
+#[test]
+fn an_idle_view_does_not_keep_redrawing() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.open_example();
+    d.frame();
+    let mut at = 10.0;
+    let mut busy = Vec::new();
+    for (view, name, _) in BUDGETS {
+        match workspace_of(view) {
+            Some(w) => d.app.switch_workspace(w),
+            None => d.app.learn.window = true,
+        }
+        let delay = idle_delay(&mut d, &mut at);
+        eprintln!("{name}: next frame in {delay:?}");
+        if delay < Duration::from_millis(100) {
+            busy.push(format!("{name}: {delay:?}; {:?}", d.ctx.repaint_causes()));
+        }
+    }
+    assert!(busy.is_empty(), "redraws while idle: {busy:#?}");
+}

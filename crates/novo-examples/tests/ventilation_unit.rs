@@ -18,7 +18,9 @@ fn unit(heater: Heater, vfd: bool, extract: bool) -> (VentilationUnit, Document)
         ..VentilationInput::default()
     };
     let got = ventilation_unit(&input).unwrap_or_else(|e| panic!("{heater:?}: {e}"));
-    let doc = build(&got.texts);
+    let mut doc = build(&got.texts);
+    // As the app opens a generated project.
+    novo_examples::calc_inputs::complete(&mut doc).unwrap();
     (got, doc)
 }
 

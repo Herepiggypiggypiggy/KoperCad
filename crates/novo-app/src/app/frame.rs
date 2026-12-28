@@ -5,6 +5,10 @@ use super::*;
 impl NovoApp {
     /// Lays out one frame of the whole window.
     pub fn show(&mut self, ui: &mut egui::Ui) {
+        // Before any widget is drawn: the control a lesson step points at comes into view.
+        if let Some(id) = self.learn.scroll_next.take() {
+            crate::app::learn::ui::scroll_into_view(ui.ctx(), id);
+        }
         let ctx = ui.ctx().clone();
         // Escape that puts a drawing tool away (Connect, Place, ...) is the tool's, not the
         // live view's (walk R2B65-2).
@@ -19,6 +23,7 @@ impl NovoApp {
         hold_typing_behind_a_click(&ctx);
         tips::publish_keys(&ctx, &self.wb.keymap);
         self.sync_appearance(&ctx);
+        self.touch_hint(&ctx);
         self.fix_current_page();
         self.tick(&ctx);
         self.settings.last_open = self.backend.file();
@@ -421,6 +426,7 @@ impl NovoApp {
         self.renumber_dialog(&ctx);
         self.plc_card_dialog(&ctx);
         self.plc_overview_window(&ctx);
+        self.plc_workbench_window(&ctx);
         // While a meter is out a click on a pin is a lead, not the start of a wire.
         if let Some(view) = self.canvas.schematic() {
             view.probing = self.wb.live.on && self.wb.live.measure.on;
