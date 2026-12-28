@@ -1222,7 +1222,7 @@ kind = "interruption"
 page = "7"
 id = "f158"
 name = "RST.24V"
-at = [40.0, 184.0]
+at = [40.0, 176.0]
 leaves_down = true
 
 [[element]]
@@ -1231,7 +1231,7 @@ page = "7"
 id = "s159"
 symbol = "iec/contacts/nc"
 tag = "=AH+CAB-S61"
-at = [40.0, 216.0]
+at = [40.0, 208.0]
 
 [[element]]
 kind = "symbol"
@@ -1239,7 +1239,7 @@ page = "7"
 id = "s160"
 symbol = "iec/contacts/no"
 tag = "=AH+CAB-K63"
-at = [64.0, 216.0]
+at = [64.0, 208.0]
 
 [[element]]
 kind = "symbol"
@@ -1247,27 +1247,27 @@ page = "7"
 id = "s161"
 symbol = "iec/coils/relay"
 tag = "=AH+CAB-K63"
-at = [40.0, 256.0]
+at = [40.0, 248.0]
 
 [[element]]
 kind = "feed"
 page = "7"
 id = "f162"
 potential = "0V"
-at = [40.0, 280.0]
+at = [40.0, 272.0]
 down = true
 
 [[element]]
 kind = "junction"
 page = "7"
 id = "j163"
-at = [40.0, 200.0]
+at = [40.0, 192.0]
 
 [[element]]
 kind = "junction"
 page = "7"
 id = "j164"
-at = [40.0, 240.0]
+at = [40.0, 232.0]
 
 [[element]]
 kind = "junction"
@@ -1376,7 +1376,7 @@ kind = "interruption"
 page = "7"
 id = "f179"
 name = "GRD.24V"
-at = [120.0, 184.0]
+at = [120.0, 176.0]
 leaves_down = true
 
 [[element]]
@@ -1385,7 +1385,7 @@ page = "7"
 id = "s180"
 symbol = "iec/contacts/nc"
 tag = "=AH+CAB-S61"
-at = [120.0, 216.0]
+at = [120.0, 208.0]
 
 [[element]]
 kind = "symbol"
@@ -1393,7 +1393,7 @@ page = "7"
 id = "s181"
 symbol = "iec/contacts/no"
 tag = "=AH+CAB-K64"
-at = [144.0, 216.0]
+at = [144.0, 208.0]
 
 [[element]]
 kind = "symbol"
@@ -1401,27 +1401,27 @@ page = "7"
 id = "s182"
 symbol = "iec/coils/relay"
 tag = "=AH+CAB-K64"
-at = [120.0, 256.0]
+at = [120.0, 248.0]
 
 [[element]]
 kind = "feed"
 page = "7"
 id = "f183"
 potential = "0V"
-at = [120.0, 280.0]
+at = [120.0, 272.0]
 down = true
 
 [[element]]
 kind = "junction"
 page = "7"
 id = "j184"
-at = [120.0, 200.0]
+at = [120.0, 192.0]
 
 [[element]]
 kind = "junction"
 page = "7"
 id = "j185"
-at = [120.0, 240.0]
+at = [120.0, 232.0]
 
 [[element]]
 kind = "junction"

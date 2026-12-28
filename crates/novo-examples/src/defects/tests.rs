@@ -187,3 +187,60 @@ fn the_missing_earth_wire_is_right_on_either_end() {
     assert_eq!(d2("-U1", None), ["D3"]);
     assert_eq!(d2("-X1", None), ["D2"]);
 }
+
+#[test]
+fn a_thin_wire_named_on_the_device_it_feeds_is_not_a_false_finding() {
+    let d = embedded("motor-starter").expect("embedded");
+    let g = grade(
+        &d,
+        &findings(
+            r#"
+[[finding]]
+subject = "=A1+CAB-F1"
+kind = "calculation"
+text = "0.5 mm2 wire is too thin"
+"#,
+        ),
+    );
+    assert_eq!(g.found, ["D1"]);
+    assert!(g.false_findings.is_empty());
+}
+
+#[test]
+fn the_other_end_of_a_found_defect_neither_counts_nor_costs() {
+    let d = embedded("motor-starter").expect("embedded");
+    for order in [["=A1-W1", "=A1+CAB-F2"], ["=A1+CAB-F2", "=A1-W1"]] {
+        let list = Findings {
+            findings: order
+                .iter()
+                .map(|s| Reported {
+                    subject: (*s).to_owned(),
+                    kind: Some("calculation".to_owned()),
+                    text: String::new(),
+                })
+                .collect(),
+        };
+        let g = grade(&d, &list);
+        assert_eq!(g.found, ["D1"], "{order:?}");
+        assert!(g.false_findings.is_empty(), "{order:?}");
+    }
+    let twice = findings(
+        r#"
+[[finding]]
+subject = "=A1-W1"
+kind = "calculation"
+text = "a"
+
+[[finding]]
+subject = "=A1+CAB-F2"
+kind = "calculation"
+text = "b"
+
+[[finding]]
+subject = "=A1+CAB-F2"
+kind = "calculation"
+text = "b again"
+"#,
+    );
+    assert_eq!(grade(&d, &twice).false_findings, [3]);
+}
