@@ -17,6 +17,7 @@ wait 12
 scroll 490 450 -400
 wait 3
 click_text "Crab travel, power"
+wait_text "Parts on this page" 120
 wait 20
 expect "Parts on this page"
 shot parts-listed

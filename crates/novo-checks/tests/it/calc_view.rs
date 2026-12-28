@@ -415,3 +415,31 @@ fn a_current_the_part_cannot_be_set_to_does_not_pass_overload() {
     assert!(overload.text.contains("3.5 to 5 A"), "{}", overload.text);
     assert_eq!(c.smallest_section_mm2, None);
 }
+
+#[test]
+fn wires_of_one_number_are_listed_once() {
+    let (mut doc, ms) = starter();
+    let fed = feed(&mut doc, &ms, 6.0, 5.0);
+    let others: Vec<WireId> = doc
+        .project()
+        .wires()
+        .map(|w| w.id)
+        .filter(|w| *w != fed)
+        .collect();
+    doc.transact("One number", |tx| {
+        for wire in &others {
+            tx.update::<Wire>(*wire, |w| {
+                w.number = Some("17".into());
+                w.cross_section_mm2 = Some(2.5);
+            })?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    for c in sheet(&doc).circuits {
+        let mut lines = c.unchecked.clone();
+        lines.sort();
+        lines.dedup();
+        assert_eq!(lines.len(), c.unchecked.len(), "{:?}", c.unchecked);
+    }
+}

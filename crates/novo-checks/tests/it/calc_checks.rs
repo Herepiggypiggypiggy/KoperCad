@@ -496,3 +496,28 @@ fn a_single_phase_circuit_on_a_400_v_net_has_two_loaded_conductors() {
         "{found:#?}"
     );
 }
+
+#[test]
+fn rows_for_the_poles_of_one_device_name_their_wire() {
+    let (mut doc, ms) = starter();
+    let wires: Vec<WireId> = doc.project().wires().map(|w| w.id).collect();
+    doc.transact("Thin", |tx| {
+        for id in [ms.l1, ms.l2, ms.l3] {
+            tx.update::<Potential>(id, |p| p.voltage = Some(400.0))?;
+        }
+        for (n, wire) in wires.iter().enumerate() {
+            tx.update::<Wire>(*wire, |w| {
+                w.cross_section_mm2 = Some(0.5);
+                w.number = Some((n + 1).to_string());
+            })?;
+        }
+        tx.set_property(ms.f1, "rated_current_a", Some(20.0.into()))
+    })
+    .unwrap();
+    let found = of_kind(&doc, ProblemKind::CableRating);
+    assert!(found.len() > 1, "{found:#?}");
+    let mut messages: Vec<&String> = found.iter().map(|p| &p.message).collect();
+    messages.sort();
+    messages.dedup();
+    assert_eq!(messages.len(), found.len(), "{found:#?}");
+}
