@@ -2288,6 +2288,12 @@ fn punch_tab(
                     mode.selected = Some(info.target);
                     *go = place_of(project, info, current);
                 }
+                // What the person typed: engineering reads it here. The row above cuts a long
+                // title off, so it is written out with the text.
+                if !item.note.is_empty() {
+                    ui.add(egui::Label::new(egui::RichText::new(&item.title).weak()).wrap());
+                    ui.add(egui::Label::new(&item.note).wrap());
+                }
                 ui.horizontal_wrapped(|ui| {
                     let moves: &[(&str, PunchState)] = match item.state {
                         PunchState::Open => &[("Fixed", PunchState::Fixed)],

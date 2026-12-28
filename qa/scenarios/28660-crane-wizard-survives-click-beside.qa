@@ -1,0 +1,21 @@
+@title Crane project wizard: a click beside the window does not close it and the answers stay
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# One click on the ground beside the Crane project window used to close it and lose every answer.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Crane project
+wait 8
+key Enter
+wait 12
+expect "Bridge travel"
+shot wizard
+click 8 400
+wait 4
+expect "Bridge travel"
+shot after-click-beside
+check_layout
