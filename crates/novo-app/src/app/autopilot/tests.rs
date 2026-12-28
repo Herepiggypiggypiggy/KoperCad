@@ -61,7 +61,6 @@ fn the_example_goes_from_unsized_wires_to_none_in_one_undo_step() {
 fn the_motor_circuit_gets_the_sizes_and_colours_a_designer_would_check() {
     let (_dir, d) = example();
     let (plan, _) = build(d.doc().project(), false);
-    let project = d.doc().project();
     let find = |kind: &str, label: &str| {
         plan.proposals
             .iter()
@@ -86,14 +85,45 @@ fn the_motor_circuit_gets_the_sizes_and_colours_a_designer_would_check() {
         control.reason
     );
     assert_eq!(control.basis, Basis::Planning);
-    // The unrated fuse F1: the rated devices on the circuit set the current.
+    // The motor fuse F1 is rated on the drawing (16 A), so it sets the current of its wires.
     let power = find("Size", "F1:1");
+    assert!(
+        power.reason.contains("F1 (16 A) protects it"),
+        "{}",
+        power.reason
+    );
+}
+
+#[test]
+fn an_unrated_motor_fuse_leaves_the_rated_devices_on_the_circuit_to_set_the_current() {
+    let (_dir, mut d) = example();
+    let project = d.doc().project();
+    let f1 = project
+        .devices()
+        .find(|device| device.tag.to_string().ends_with("-F1"))
+        .unwrap()
+        .id;
+    d.app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("unrate", |tx| {
+            tx.update::<novo_core::Device>(f1, |device| {
+                device.properties.remove("rated_current_a");
+            })
+        })
+        .unwrap();
+    let (plan, _) = build(d.doc().project(), false);
+    let power = plan
+        .proposals
+        .iter()
+        .find(|p| p.change.kind() == "Size" && p.label.contains("F1:1"))
+        .unwrap();
     assert!(
         power.reason.contains("rated devices on its circuit"),
         "{}",
         power.reason
     );
-    let _ = project;
 }
 
 #[test]
