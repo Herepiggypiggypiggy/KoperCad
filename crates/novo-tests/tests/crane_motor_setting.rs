@@ -29,7 +29,10 @@ fn each_motor_breaker_of_the_default_crane_states_its_set_current() {
         ("=V1HST+A1P1-Q15b", 12.0),
         ("=WTRV+A1P1-Q22b", 24.0),
     ] {
-        let device = project.devices().find(|d| d.tag.to_string() == tag).unwrap();
+        let device = project
+            .devices()
+            .find(|d| d.tag.to_string() == tag)
+            .unwrap();
         let stated = device.properties.get("setting_a");
         assert_eq!(stated, Some(&Value::Float(amps)), "{tag}");
     }
