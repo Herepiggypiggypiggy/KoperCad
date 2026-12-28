@@ -538,10 +538,14 @@ pub(crate) fn missing_parts(cx: &Context<'_>, out: &mut Vec<Problem>) {
     let project = cx.project;
     for device in project.devices() {
         if device.kind == DeviceKind::TerminalStrip {
+            // A strip whose cable lands on a device directly has no blocks to name.
+            let direct = device
+                .properties
+                .contains_key(novo_terminals::DIRECT_CONNECTION);
             let bare: Vec<String> = project
                 .terminals_of_strip(device.id)
                 .iter()
-                .filter(|t| novo_terminals::terminal_part(project, t.id).is_none())
+                .filter(|t| !direct && novo_terminals::terminal_part(project, t.id).is_none())
                 .map(|t| t.name.clone())
                 .collect();
             if !bare.is_empty() {
