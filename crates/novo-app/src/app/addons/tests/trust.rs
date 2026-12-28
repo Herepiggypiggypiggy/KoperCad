@@ -69,7 +69,7 @@ fn key_toml() -> String {
     TrustedKey::new("test-key", "Test Publisher", &public()).toml_block()
 }
 
-fn painted_text(d: &mut Drive) -> String {
+pub(super) fn painted_text(d: &mut Drive) -> String {
     // A window measures itself on its first frames; paint until it has settled.
     for _ in 0..3 {
         d.frame_sized(SCREEN, Vec::new());

@@ -1,0 +1,23 @@
+@title Add-ons window: an installed kit is offered the newer version from the catalogue
+@area Add-ons
+@env KOPERCAD_ADDON_INDEX=qa/fixtures/addons/published/index-update.json
+# The window used to list only add-ons that are not installed, so an installed 0.1.0 kit never heard of 0.2.0.
+# The installed package is the published conveyor-kit 0.1.0. The index is a local file; nothing is downloaded.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/published/conveyor-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text add-ons
+wait 8
+key Enter
+wait 10
+expect_not "Update to 0.2.0"
+click_text "Refresh" Button
+wait 12
+click_text "Conveyor and packaging kit"
+wait 6
+expect "Update 0.2.0 available"
+expect "Update to 0.2.0"
+shot update-offered
+check_layout

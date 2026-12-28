@@ -1560,6 +1560,10 @@ fn list_ui(
                 if response.clicked() {
                     actions.push(Act::Select(entry.id.clone()));
                 }
+                // On a line of its own: beside the name it ran into the status pill.
+                if let Some(new) = update_for(m, entry) {
+                    ui.colored_label(p.accent, format!("      Update {} available", new.version));
+                }
             }
             // Inside the scroll area, so a long catalogue and its "Install selected" stay reachable.
             ui.add_space(space::S);
@@ -1567,6 +1571,18 @@ fn list_ui(
         });
     ui.add_space(space::S);
     kept_ui(ui, m, kept, actions);
+}
+
+/// The catalogue's newer version of an installed add-on, once Refresh has read the catalogue.
+fn update_for(m: &Manager, entry: &Entry) -> Option<novo_addons::catalogue::Entry> {
+    let Shelf::Ready(c) = &m.catalogue else {
+        return None;
+    };
+    let app = Version::parse(env!("CARGO_PKG_VERSION")).unwrap_or_default();
+    c.offers(app)
+        .into_iter()
+        .find(|e| e.id == entry.id && Version::parse(&e.version).is_some_and(|v| v > entry.active))
+        .cloned()
 }
 
 /// "Available": the catalogue's add-ons that are not installed. Nothing is fetched until the
@@ -1772,6 +1788,14 @@ fn details_ui(
                     });
                 });
             });
+            if let Some(new) = update_for(m, entry) {
+                let busy = m.downloading.is_some() || !m.queue.is_empty();
+                ui.add_enabled_ui(!busy, |ui| {
+                    if widgets::primary_button(ui, &format!("Update to {}", new.version)).clicked() {
+                        actions.push(Act::Fetch(Box::new(new.clone())));
+                    }
+                });
+            }
             if let Some(manifest) = &entry.manifest {
                 let a = &manifest.addon;
                 ui.label(

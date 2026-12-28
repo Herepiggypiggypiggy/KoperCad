@@ -707,3 +707,70 @@ fn ticking_catalogue_add_ons_keeps_the_choice_and_install_selected_queues_requir
     assert_eq!(waiting, ["factory-builder"]);
     assert!(m.ticked.is_empty());
 }
+
+/// The add-on catalogue with one kit at `version`.
+fn catalogue_of(id: &str, version: &str) -> novo_addons::catalogue::Catalogue {
+    let text = format!(
+        r#"{{"format":1,"addons":[{{"id":"{id}","name":"{id}","version":"{version}","requires_app":">=0.1.0",
+        "api_version":3,"size":3,"sha256":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "url":"https://github.com/Herepiggypiggypiggy/kopercad-addons/releases/download/{id}-{version}/{id}-{version}.kcaddon"}}]}}"#
+    );
+    novo_addons::catalogue::Catalogue::parse(&text).unwrap()
+}
+
+#[test]
+fn an_installed_kit_is_offered_the_newer_version_and_updates_from_the_published_package() {
+    for id in ["conveyor-kit", "mcc-kit"] {
+        let (mut d, _dir) = drive();
+        let accept = novo_addons::InstallOptions {
+            accept_unsigned: true,
+            enable: true,
+        };
+        d.app
+            .wb
+            .addons
+            .store
+            .clone()
+            .unwrap()
+            .install_file(&fixture(&format!("published/{id}-0.1.0.kcaddon")), accept)
+            .unwrap();
+        d.app.refresh_addons();
+        d.app.open_addons();
+        let m = d.app.wb.addons.manager.as_mut().unwrap();
+        m.selected = Some(id.into());
+
+        m.catalogue = crate::app::addons::Shelf::Ready(catalogue_of(id, "0.1.0"));
+        let same = super::trust::painted_text(&mut d);
+        assert!(!same.contains("Update to"), "{id}: nothing newer\n{same}");
+
+        d.app.wb.addons.manager.as_mut().unwrap().catalogue =
+            crate::app::addons::Shelf::Ready(catalogue_of(id, "0.2.0"));
+        let text = super::trust::painted_text(&mut d);
+        assert!(text.contains("Update to 0.2.0"), "{id}: the button\n{text}");
+        assert!(
+            text.contains("Update 0.2.0 available"),
+            "{id}: the list row\n{text}"
+        );
+
+        d.app.begin_install(fixture(&format!("{id}-0.2.0.kcaddon")));
+        let path = d
+            .app
+            .wb
+            .addons
+            .manager
+            .as_ref()
+            .and_then(|m| m.prompt.as_ref())
+            .map(|p| p.path.clone());
+        match path {
+            Some(path) => d
+                .app
+                .addons_act(crate::app::addons::Act::Install { path, accept: true }),
+            None => panic!("{id}: no install prompt for the update"),
+        }
+        let entry = d.app.wb.addons.set.get(id).unwrap().clone();
+        assert_eq!(entry.active.to_string(), "0.2.0", "{id}");
+        assert!(d.app.addon_enabled(id), "{id}: still on after the update");
+        let after = super::trust::painted_text(&mut d);
+        assert!(!after.contains("Update to"), "{id}: up to date\n{after}");
+    }
+}
