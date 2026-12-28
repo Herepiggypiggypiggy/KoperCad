@@ -137,7 +137,7 @@ shot 09-verify-card
 click_text "The closed contacts now show a filled dot" Button
 wait 8
 # The Measure card is folded after the repair: unfold it first.
-try click_text "Measure"
+try ensure_visible "Voltage" "Measure"
 wait 8
 click_anchor live.supply
 wait 8

@@ -117,7 +117,7 @@ wait 12
 note step 7 retest
 expect "Run the whole function again"
 shot 07-retest-card
-try click_text "Measure"
+try ensure_visible "Voltage" "Measure"
 wait 8
 click_anchor live.supply
 wait 8

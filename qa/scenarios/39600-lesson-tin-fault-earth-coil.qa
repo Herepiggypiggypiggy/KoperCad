@@ -198,11 +198,11 @@ wait 12
 note step 10 run
 expect "Run the pump again"
 shot 10-run-card
-try click_text "Measure"
+try ensure_visible "Voltage" "Measure"
 wait 8
 click_anchor live.supply
 wait 8
-try click_text "Defects and walk-throughs"
+try ensure_visible "Inject a defect" "Defects and walk-throughs"
 wait 8
 click_text "Repair" Button
 wait 12
