@@ -1145,9 +1145,11 @@ fn strip_toolbar_row(
         let font = egui::TextStyle::Button.resolve(ui.style());
         let pad = 2.0 * ui.spacing().button_padding.x + ui.spacing().item_spacing.x;
         let width = |ui: &egui::Ui, text: &str| {
-            let galley =
-                ui.painter()
-                    .layout_no_wrap(text.to_owned(), font.clone(), egui::Color32::WHITE);
+            let galley = ui.painter().layout_no_wrap(
+                text.to_owned(),
+                font.clone(),
+                egui::Color32::PLACEHOLDER,
+            );
             galley.size().x + pad
         };
         // Room the menus after the buttons need.
