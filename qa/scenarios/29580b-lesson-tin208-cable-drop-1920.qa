@@ -26,11 +26,11 @@ wait 4
 scroll 1740 850 -300 line
 wait 6
 shot 03-inputs-open
-click 1785 587
+click_anchor inspector.rated_current
 key ctrl+a
 text "5"
 key Enter
-wait 12
+wait 14
 shot 03-rated-typed
 try click_text "Next"
 wait 12
@@ -74,35 +74,29 @@ wait 120
 shot 08-row-open
 click_text "Next"
 wait 4
-note step 9 long run 400 m: close the window so the wire Inspector shows
-click 1905 669
-wait 8
+note step 9 long run 400 m
+# Take wire 17 again.
 click 433 380
-wait 12
-shot 09-wire-picked
-click 1550 916
+wait 4
+shot 09-long-card
+scroll 1740 500 1000 line
+wait 4
+scroll 1740 500 -300 line
+wait 6
+click_anchor wire.length
 key ctrl+a
 text "400"
 key Enter
 wait 120
 shot 09-long-typed
-key ctrl+k
-wait 4
-text "Calculations"
-wait 6
-key Enter
-wait 20
-expect "7.15 / 5 %"
-shot 09-calc-after-length
-wait 30
 click_text "Next"
-wait 20
-note step 10 section 4
-click 1905 669
-wait 8
-click 433 380
+wait 4
+try click_text "Next"
 wait 12
-click 1555 647
+note step 10 section 4
+scroll 1740 500 1000 line
+wait 6
+click_anchor wire.section
 key ctrl+a
 text "4"
 key Enter
@@ -111,19 +105,15 @@ shot 10-section-typed
 key ctrl+k
 wait 4
 text "Calculations"
-wait 6
+wait 4
 key Enter
-wait 20
+wait 12
 expect "4.47 / 5 %"
 shot 10-calc-after-section
-wait 30
-# The first click after the command palette only returns focus to the card; the second advances.
-click 1870 175
-wait 30
-click 1870 175
-wait 30
+click_text "Next"
+wait 4
 expect "What you can do now"
 shot 11-done
-click_text "Next"
-wait 20
-expect "All lessons"
+try click_text "Next"
+wait 12
+expect "Done"

@@ -23,7 +23,7 @@ wait 10
 scroll 1750 800 -300
 wait 8
 shot 03-inspector
-click 1787 584
+click_anchor inspector.rated_current
 key ctrl+a
 text "5"
 key Enter
@@ -47,20 +47,27 @@ wait 4
 note step 7 thinner cable: wire 19 to 0.75 gives Check
 click 433 720
 wait 10
-scroll 1750 500 900
-wait 8
 shot 07-wire-picked
-click 1610 590
+scroll 1750 580 1000 line
+wait 4
+scroll 1750 580 -3 line
+wait 6
+click_anchor wire.section
 key ctrl+a
 text "0.75"
 key Enter
 wait 20
+expect "Wire 19"
 expect_not "OK"
 shot 07-thin-typed
 click_text "Next"
 wait 8
 note step 8 thinner still: Fails
-click 1610 563
+scroll 1750 580 1000 line
+wait 4
+scroll 1750 580 -3 line
+wait 6
+click_anchor wire.section
 key ctrl+a
 text "0.5"
 key Enter
@@ -71,7 +78,11 @@ shot 08-thinner-typed
 click_text "Next"
 wait 8
 note step 9 back to 1.5: OK
-click 1610 547
+scroll 1750 580 1000 line
+wait 4
+scroll 1750 580 -3 line
+wait 6
+click_anchor wire.section
 key ctrl+a
 text "1.5"
 key Enter
@@ -83,6 +94,7 @@ click_text "Next"
 wait 8
 expect "What you can do now"
 shot 10-done
+# The last card finishes the lesson only when Next is pressed.
 click_text "Next"
 wait 20
 expect "All lessons"

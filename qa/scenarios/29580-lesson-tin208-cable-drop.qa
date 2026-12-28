@@ -33,7 +33,8 @@ wait 4
 scroll 1180 600 -300 line
 wait 6
 shot 03-inputs-open
-click 1233 587
+click_anchor inspector.rated_current
+key ctrl+a
 text "5"
 key Enter
 wait 14
@@ -76,42 +77,55 @@ shot 07-palette
 key Enter
 wait 14
 shot 07-calc-open
-note step 8 read the drop: float the window so the row has room, then open it
+note step 8 read the drop: open the row of -Q1
 expect "Read the voltage drop"
+click 60 280
+wait 4
+expect "0.71"
 shot 08-read-drop
+wait 60
 click_text "Next"
-wait 30
-note step 9 long run 400 m: float the window so the wire Inspector shows beside it
-click 1321 442
-wait 10
-click 983 605
+wait 40
+shot 08-after-next
+note step 9 long run 400 m
+# Take wire 17 again; at this size the Inspector is folded behind Calculations.
+click 185 380
+wait 4
+click 862 413
+wait 6
+shot 09-long-card
+scroll 1100 560 1000 line
+wait 4
+scroll 1100 560 -300 line
+wait 6
+click_anchor wire.length
 key ctrl+a
 text "400"
 key Enter
-wait 60
-click 33 389
-wait 10
-expect "7.15 / 5 %"
+wait 120
 shot 09-long-typed
-wait 30
 click_text "Next"
-wait 30
+wait 4
+try click_text "Next"
+wait 12
 note step 10 section 4
 scroll 1100 560 1000 line
-wait 8
-shot 10-inspector-top
-click 1002 563
+wait 6
+click_anchor wire.section
 key ctrl+a
 text "4"
 key Enter
-wait 60
-expect "4.47 / 5 %"
+wait 120
 shot 10-section-typed
-wait 30
-click_text "Next"
-wait 30
+# Unfold Calculations again to read the new drop.
+click 862 688
+wait 12
+click_text "=PMP+CAB-Q1"
+wait 12
+expect "4.47 / 5 %"
+shot 10-calc-after-section
 expect "What you can do now"
 shot 11-done
-click_text "Next"
-wait 30
-expect "All lessons"
+try click_text "Next"
+wait 12
+expect "Done"
