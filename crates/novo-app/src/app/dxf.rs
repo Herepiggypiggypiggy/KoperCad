@@ -295,6 +295,10 @@ impl NovoApp {
         let Some(page) = self.current_page else {
             return;
         };
+        if !self.has_background() {
+            self.message(Level::Info, "This page has no DXF background".to_owned());
+            return;
+        }
         let show = !self.background_shown();
         self.run_background(Command::SetProperty {
             target: page.into(),
@@ -307,6 +311,10 @@ impl NovoApp {
         let Some(page) = self.current_page else {
             return;
         };
+        if !self.has_background() {
+            self.message(Level::Info, "This page has no DXF background".to_owned());
+            return;
+        }
         let keys = [
             bg::KEY_DXF,
             bg::KEY_HEIGHT,
