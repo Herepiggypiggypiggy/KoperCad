@@ -176,6 +176,13 @@ pub(crate) fn device_number(project: &Project, device: DeviceId, key: &str) -> O
     if key == RATED_CURRENT_A {
         return rating_a(project, device);
     }
+    stored_number(project, device, key)
+}
+
+/// [`device_number`] without the fallback of [`rating`]: only what the device
+/// or its part holds under `key`. For the planner, which writes down what is
+/// missing.
+pub(crate) fn stored_number(project: &Project, device: DeviceId, key: &str) -> Option<f64> {
     let device = project.device(device)?;
     let part = || {
         device
