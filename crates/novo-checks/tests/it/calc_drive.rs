@@ -97,6 +97,10 @@ fn the_motor_cable_is_judged_as_its_own_circuit() {
     assert_eq!(c.smallest_section_mm2, Some(Some(2.5)));
     let starter = s.starters.iter().find(|s| s.motor == motor).unwrap();
     assert!(starter.result.is_none() && starter.missing.is_empty());
+    if let Some(start) = &starter.starting {
+        assert_eq!(start.compared.len(), 1);
+        assert_eq!(start.recommended, None);
+    }
     assert!(starter.notes[0].contains("-U1"), "{:?}", starter.notes);
 }
 

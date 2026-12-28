@@ -752,7 +752,20 @@ fn motor_starters(
                     "fed by the drive {drive}: no starter is proposed; its cable is judged under Circuits"
                 )],
                 result: None,
-                starting: crate::motor_start::motor_start(cx, study, device),
+                // Of the starting methods only the drive's own applies here.
+                starting: crate::motor_start::motor_start(cx, study, device).map(|mut start| {
+                    let drive = start
+                        .compared
+                        .iter()
+                        .find(|o| matches!(o.method, crate::calc::start::Method::Drive { .. }))
+                        .cloned();
+                    if let Some(drive) = drive {
+                        start.compared = vec![drive.clone()];
+                        start.chosen = drive;
+                        start.recommended = None;
+                    }
+                    start
+                }),
             });
             continue;
         }
