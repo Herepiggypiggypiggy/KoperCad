@@ -45,7 +45,10 @@ impl Preset {
     fn purpose(self) -> &'static str {
         match self {
             Preset::Empty => "Draw the rooms and machines yourself.",
-            Preset::Template(_) => "Rooms only, ready for machines.",
+            Preset::Template(i) if template::TEMPLATES[i].machines.is_empty() => {
+                "Rooms only, ready for machines."
+            }
+            Preset::Template(_) => "Rooms and stand-in machines, linked.",
             Preset::Warehouse => "Board, PLC and a crane bay.",
             Preset::PumpingLine => "Tanks, pumps and packaging.",
             Preset::WaterBottling => "Treat, fill and pack water.",
@@ -56,7 +59,7 @@ impl Preset {
     fn apply(self, site: &mut Site, palette: &[Entry]) -> Result<(), String> {
         match self {
             Preset::Empty => Ok(()),
-            Preset::Template(i) => template::apply(site, &template::TEMPLATES[i]),
+            Preset::Template(i) => template::apply(site, &template::TEMPLATES[i], palette),
             Preset::Warehouse => example::warehouse(site, palette),
             Preset::PumpingLine => example::pumping_line(site, palette),
             Preset::WaterBottling => example::water_bottling(site, palette),

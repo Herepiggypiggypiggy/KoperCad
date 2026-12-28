@@ -642,6 +642,11 @@ const FORM_NEED_CAP: f32 = 240.0;
 /// The least the Live card asks for beside other panes: its Reset row and an operate row.
 const LIVE_NEED_MIN: f32 = 200.0;
 
+/// With three panes open and no lesson card: what the form opened last may ask for, and what the
+/// forms above it ask for.
+const THREE_NEWEST: f32 = 300.0;
+const THREE_FORM: f32 = 280.0;
+
 /// The room the Defects card asks for: its injector with the choices open below the heading.
 const DEFECTS_NEED_CAP: f32 = 260.0;
 
@@ -1780,6 +1785,28 @@ pub(super) fn show_docked<R>(
                 .filter(|_| !order.is_empty())
         });
         let (mut raw, mut needs) = (raw, needs);
+        // Three docked forms with no lesson card (Inspector, Macros, Edit macro parameters): the one
+        // just opened stops at THREE_NEWEST so the form above it keeps THREE_FORM for its list
+        // rows (macro.edit: the Macros list showed two rows and a half).
+        if !order.iter().any(|n| is_pinned(n))
+            && folded
+                .iter()
+                .zip(order.iter())
+                .filter(|(f, _)| !**f)
+                .count()
+                >= 3
+        {
+            for (k, n) in order.iter().enumerate() {
+                if !is_form(n) || folded.get(k).copied().unwrap_or(false) {
+                    continue;
+                }
+                if keep == Some(k) {
+                    needs[k] = needs[k].min(THREE_NEWEST);
+                } else if needs[k] > 0.0 {
+                    needs[k] = needs[k].max(THREE_FORM);
+                }
+            }
+        }
         // The Live card scrolls its operate rows inside, so what it measures is what it was given.
         // With no lesson card pinned it asks for room for its Reset row and an operate row, beside
         // the Inspector and the Defects card (sim.defects).
