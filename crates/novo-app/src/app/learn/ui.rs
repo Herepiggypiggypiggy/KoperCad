@@ -6,7 +6,7 @@
 //! lesson files and `ui.toml`; nothing a person reads is typed here.
 
 use eframe::egui;
-use novo_learn::{Demo, Phase, Span, Target, parse_markup};
+use novo_learn::{Demo, Phase, Span, Target, glue, parse_markup};
 use novo_theme::icons;
 use novo_theme::widgets::{icon_button, section_label};
 
@@ -932,39 +932,32 @@ impl NovoApp {
         ui.scope(|ui| {
             ui.spacing_mut().item_spacing.x = 0.0;
             ui.horizontal_wrapped(|ui| {
-                for span in &spans {
+                for (span, tail) in &glue(spans) {
                     match span {
                         Span::Text(t) => {
                             ui.label(t);
                         }
                         Span::Bold(t) => {
-                            ui.label(egui::RichText::new(t).strong());
+                            piece(ui, egui::RichText::new(t).strong(), tail, false);
                         }
                         Span::Code(t) => {
-                            ui.label(egui::RichText::new(t).monospace());
+                            piece(ui, egui::RichText::new(t).monospace(), tail, false);
                         }
                         Span::Key(command) => {
                             let key = self.learn_key_text(command);
                             // One piece: a key never breaks across two lines (walk F9-5), and
                             // the non-breaking spaces keep its box in front of the text.
-                            ui.add(
-                                egui::Label::new(
-                                    egui::RichText::new(format!("\u{a0}{key}\u{a0}"))
-                                        .monospace()
-                                        .color(crate::theme::ui_palette().accent_hover)
-                                        .background_color(crate::theme::ui_palette().accent_wash),
-                                )
-                                .wrap_mode(egui::TextWrapMode::Extend),
-                            );
+                            let key = egui::RichText::new(format!("\u{a0}{key}\u{a0}"))
+                                .monospace()
+                                .color(crate::theme::ui_palette().accent_hover)
+                                .background_color(crate::theme::ui_palette().accent_wash);
+                            piece(ui, key, tail, true);
                         }
                         Span::Ui(id) => {
                             let name = crate::app::learn::labels::any_anchor_label(id)
                                 .or_else(|| self.learn.labels.get(id).cloned())
                                 .unwrap_or_else(|| id.rsplit('.').next().unwrap_or(id).to_owned());
-                            ui.add(
-                                egui::Label::new(egui::RichText::new(name).strong())
-                                    .wrap_mode(egui::TextWrapMode::Extend),
-                            );
+                            piece(ui, egui::RichText::new(name).strong(), tail, true);
                         }
                         Span::Tip(term) => {
                             let tip = self
@@ -973,8 +966,8 @@ impl NovoApp {
                                 .glossary
                                 .get(term)
                                 .map(|t| t.text(self.learn.lang).to_owned());
-                            let label = egui::RichText::new(term).underline();
-                            let response = ui.label(label);
+                            let label = egui::RichText::new(term_words(term)).underline();
+                            let response = piece(ui, label, tail, false);
                             if let Some(tip) = tip {
                                 response.on_hover_text(tip);
                             }
@@ -1526,6 +1519,41 @@ fn open_popups(ctx: &egui::Context) -> Vec<egui::Rect> {
 /// inside the ring is not crossed, and a ringed entry of a list keeps its ring.
 fn list_over_ring(list: egui::Rect, ringed: egui::Rect) -> bool {
     list.intersects(ringed) && !ringed.contains_rect(list) && !list.contains_rect(ringed)
+}
+
+/// One chip of a step's text with what is written against it, as one label, so a full stop or a
+/// comma never starts a line on its own (B7-470). `whole` keeps the chip on one line.
+fn piece(ui: &mut egui::Ui, chip: egui::RichText, tail: &str, whole: bool) -> egui::Response {
+    let wrap = if whole || !tail.is_empty() {
+        egui::TextWrapMode::Extend
+    } else {
+        egui::TextWrapMode::Wrap
+    };
+    if tail.is_empty() {
+        return ui.add(egui::Label::new(chip).wrap_mode(wrap));
+    }
+    let mut job = egui::text::LayoutJob::default();
+    for text in [chip, egui::RichText::new(tail)] {
+        text.append_to(
+            &mut job,
+            ui.style(),
+            egui::FontSelection::Default,
+            egui::Align::Center,
+        );
+    }
+    ui.add(egui::Label::new(job).wrap_mode(wrap))
+}
+
+/// The words of a glossary id: `{tip:wiring-duct}` reads "wiring duct" (B7-477).
+fn term_words(id: &str) -> String {
+    id.split('-')
+        .map(|word| match word {
+            "din" => "DIN",
+            "pe" => "PE",
+            word => word,
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 /// Whether a note rectangle lies where the tooltip of a pointer at `pointer` would open (below and
