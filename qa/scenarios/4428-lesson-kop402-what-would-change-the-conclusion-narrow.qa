@@ -78,12 +78,26 @@ wait 6
 key Enter
 wait 20
 shot 08-defects
+click 1061 72
+wait 8
+click 1351 130
+wait 10
+click 1061 72
+wait 8
+ensure_visible "Repair this device" "Defects and walk-throughs"
+wait 6
+# Fold Live potentials so the Defects card has room for its field.
+click_text "Live potentials"
+wait 8
+scroll 1200 640 -150
+wait 8
+shot 08-field
 click_anchor defects.guess
 wait 6
 text "-K1"
 wait 6
 wait 6
-click_text "Repair this device"
+click_anchor defects.repair_device
 wait 20
 shot 08-repaired
 note step 9 prove
