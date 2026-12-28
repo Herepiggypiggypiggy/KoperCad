@@ -783,6 +783,13 @@ fn an_industry_template_is_a_working_site_with_every_motor_fed_controlled_and_st
         for f in findings(&site, &plan) {
             assert!(f.severity != Severity::Error, "{}: {}", t.name, f.message);
         }
+        // The builder's own link checks run on the same site and must pass too.
+        let bad: Vec<_> = all_findings(&site, &plan, &ratings)
+            .into_iter()
+            .filter(|f| f.severity == Severity::Error)
+            .map(|f| f.message)
+            .collect();
+        assert_eq!(bad, Vec::<String>::new(), "{}", t.name);
         let balance = novo_site::report::load::load_balance(&site, &ratings);
         assert!(balance.unfed.is_empty(), "{}: {:?}", t.name, balance.unfed);
         assert!(balance.notes.is_empty(), "{}: {:?}", t.name, balance.notes);
