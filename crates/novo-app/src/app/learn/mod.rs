@@ -2807,7 +2807,12 @@ impl NovoApp {
         let mut applied = false;
         for op in &ops {
             match self.solve_op(ctx, op) {
-                Some(Ok(())) => applied = true,
+                Some(Ok(())) => {
+                    applied = true;
+                    // The next op may select or delete what this one made: the drawn
+                    // scene hears of it now, not on the next frame.
+                    self.with_editor(|_, _| ());
+                }
                 Some(Err(why)) => {
                     let said = if applied {
                         "Did part of this step"
