@@ -725,6 +725,7 @@ fn cable_rating(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     let project = cx.project;
     let feeds = crate::feeding::Feeds::new(project, netlist);
     let mut done: BTreeSet<DeviceId> = BTreeSet::new();
+    let first = out.len();
     for symbol in project.symbols().filter(|s| protects_against_overload(s)) {
         let SymbolRole::Device { device, .. } = symbol.role else {
             continue;
@@ -848,6 +849,25 @@ fn cable_rating(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                 }
                 out.push(found);
             }
+        }
+    }
+    name_the_wire_where_rows_repeat(project, &mut out[first..]);
+}
+
+/// Three poles behind one fuse give three findings in the same words: each
+/// then says which wire it means (B7-703).
+fn name_the_wire_where_rows_repeat(project: &Project, rows: &mut [Problem]) {
+    let mut times: std::collections::BTreeMap<String, usize> = Default::default();
+    for row in rows.iter() {
+        *times.entry(row.message.clone()).or_default() += 1;
+    }
+    for row in rows.iter_mut().filter(|r| times[&r.message] > 1) {
+        let number = row.at.iter().find_map(|id| match id {
+            AnyId::Wire(wire) => project.wire(*wire)?.number.clone(),
+            _ => None,
+        });
+        if let Some(number) = number.filter(|n| !n.is_empty()) {
+            row.message.push_str(&format!(" (wire {number})"));
         }
     }
 }
