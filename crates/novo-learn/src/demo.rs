@@ -583,9 +583,12 @@ fn derive(step: &Step) -> Vec<DemoOp> {
             }
             SolveOp::Key(k) => out.push(DemoOp::Key(KeyOp { key: k.key.clone() })),
             SolveOp::Select(s) if !s.select.contains('~') => {
-                out.push(DemoOp::Move(MoveOp {
-                    to: at_device(&s.select),
-                }));
+                let to = if s.select.starts_with("feed:") {
+                    at_pin(&s.select)
+                } else {
+                    at_device(&s.select)
+                };
+                out.push(DemoOp::Move(MoveOp { to }));
                 out.push(DemoOp::Click(ClickOp { click: true }));
             }
             _ => {}

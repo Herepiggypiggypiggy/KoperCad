@@ -261,7 +261,8 @@ fn test_tab_body(
         ));
     }
     notes.push("Zero the test leads first. For OL or over range press Open circuit.".to_owned());
-    ui.horizontal(|ui| {
+    // Wrapping: "1 part read" made this line wider than the strip and widened the pane (B7-456).
+    ui.horizontal_wrapped(|ui| {
         ui.label(
             egui::RichText::new(format!(
                 "{} wires in the drawing: {}",
