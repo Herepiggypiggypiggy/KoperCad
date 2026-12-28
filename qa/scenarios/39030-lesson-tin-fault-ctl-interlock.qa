@@ -32,16 +32,26 @@ click_text "Only the down contactor -K2 pulls in" Button
 wait 8
 hold_device -S1
 wait 12
-hold_device -S3
+hold_device -S2
 wait 12
 wait 12
 shot 03-try-after
 check_layout
 try click_text "Next"
 wait 12
-note step 4 stop
+note step 4 release
+expect "Release the contactors"
+shot 04-release-card
+hold_device -S3
+wait 12
+wait 12
+shot 04-release-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 stop
 expect "Continuity of the stop contact"
-shot 04-stop-card
+shot 05-stop-card
 click_anchor live.measure
 wait 10
 click_anchor live.measure.resistance
@@ -51,13 +61,13 @@ wait 8
 click_pin -S3:12
 wait 8
 wait 12
-shot 04-stop-after
+shot 05-stop-after
 check_layout
 try click_text "Next"
 wait 12
-note step 5 protect
+note step 6 protect
 expect "Continuity of the protection contact"
-shot 05-protect-card
+shot 06-protect-card
 click_anchor live.measure.resistance
 wait 8
 click_pin -Q1:11
@@ -65,13 +75,13 @@ wait 8
 click_pin -Q1:12
 wait 8
 wait 12
-shot 05-protect-after
+shot 06-protect-after
 check_layout
 try click_text "Next"
 wait 12
-note step 6 interlock
+note step 7 interlock
 expect "Continuity of the interlock"
-shot 06-interlock-card
+shot 07-interlock-card
 click_anchor live.measure.resistance
 wait 8
 click_pin -K2:11
@@ -79,23 +89,23 @@ wait 8
 click_pin -K2:12
 wait 8
 wait 12
-shot 06-interlock-after
+shot 07-interlock-after
 check_layout
 try click_text "Next"
 wait 12
-note step 7 find
+note step 8 find
 expect "Name the fault"
-shot 07-find-card
+shot 08-find-card
 click_text "The -K2 interlock stays open" Button
 wait 8
 wait 12
-shot 07-find-after
+shot 08-find-after
 check_layout
 try click_text "Next"
 wait 12
-note step 8 repair
+note step 9 repair
 expect "Repair it"
-shot 08-repair-card
+shot 09-repair-card
 key ctrl+k
 wait 4
 text "Defects and walk-throughs"
@@ -114,13 +124,13 @@ wait 8
 click_anchor defects.repair_device
 wait 10
 wait 12
-shot 08-repair-after
+shot 09-repair-after
 check_layout
 try click_text "Next"
 wait 12
-note step 9 verify
+note step 10 verify
 expect "Prove the door opens"
-shot 09-verify-card
+shot 10-verify-card
 key ctrl+k
 wait 4
 text "Control: up, down, stop"
@@ -130,15 +140,15 @@ wait 10
 hold_device -S1
 wait 12
 wait 12
-shot 09-verify-after
+shot 10-verify-after
 check_layout
 try click_text "Next"
 wait 12
-note step 10 done
+note step 11 done
 expect "What you can do now"
-shot 10-done-card
+shot 11-done-card
 wait 12
-shot 10-done-after
+shot 11-done-after
 check_layout
 try click_text "Next"
 wait 12

@@ -127,8 +127,22 @@ pub(super) const ENTRIES: &[CommandInfo] = &[
             "structured text",
             "run program",
             "simulate plc",
+            "virtual plc",
         ],
         Needs::Page,
+    ),
+    cmd(
+        "sim.training_plant",
+        "Training plants",
+        "View",
+        &[
+            "plc",
+            "training plant",
+            "conveyor",
+            "tank",
+            "virtual commissioning",
+        ],
+        Needs::Nothing,
     ),
     cmd(
         "sim.factory",
