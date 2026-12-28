@@ -260,7 +260,14 @@ fn num(
     v: &mut f64,
     range: std::ops::RangeInclusive<f64>,
 ) -> egui::Rect {
-    ui.horizontal_wrapped(|ui| {
+    // A pair is a group that does not wrap by itself: start a new line when it would not fit.
+    let text = ui.painter().layout_no_wrap(
+        label.to_owned(),
+        egui::TextStyle::Body.resolve(ui.style()),
+        ui.visuals().text_color(),
+    );
+    super::functions::wrap_before(ui, text.size().x + 135.0);
+    ui.horizontal(|ui| {
         ui.label(label);
         ui.add(NumberField::new(v).range(range).decimals(4)).rect
     })
@@ -308,19 +315,20 @@ pub(super) fn section(
                 drive_stop.response.rect,
                 "Drive stop",
             ));
-            // One labelled field per line: a pair is wider than a docked pane, and a row of
-            // them clipped on the right ("Friction Nm", "Brake delay s", "Output ms").
-            ui.vertical(|ui| {
+            // Each label and field is kept together and the row wraps between pairs (see `num`):
+            // a row of three pairs clipped on the right in a docked pane ("Friction Nm",
+            // "Brake delay s", "Output ms").
+            ui.horizontal_wrapped(|ui| {
                 num(ui, "Inertia kg m2", &mut s.axis.inertia_kg_m2, 1e-6..=1e5);
                 num(ui, "Speed rad/s", &mut s.axis.speed_rad_s, 0.0..=1e4);
                 num(ui, "Friction Nm", &mut s.axis.friction_nm, 0.0..=1e5);
             });
-            ui.vertical(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 num(ui, "Load assist Nm", &mut s.axis.assist_nm, -1e5..=1e5);
                 num(ui, "Brake Nm", &mut s.axis.brake_nm, 0.0..=1e5);
                 num(ui, "Brake delay s", &mut s.axis.brake_delay_s, 0.0..=10.0);
             });
-            ui.vertical(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 num(ui, "Drive brake Nm", &mut s.axis.drive_brake_nm, 0.0..=1e5);
                 num(ui, "mm per rad", &mut s.axis.mm_per_rad, 0.0..=1e4);
             });
@@ -333,14 +341,12 @@ pub(super) fn section(
                         Device::Curtain
                     };
                 }
-            });
-            ui.vertical(|ui| {
                 if s.device == Device::Curtain {
                     num(ui, "Detection mm", &mut s.capability_mm, 1.0..=500.0);
                 }
                 num(ui, "Installed mm", &mut s.installed_mm, 0.0..=20_000.0);
             });
-            ui.vertical(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 num(ui, "Sensor ms", &mut s.sensor_ms, 0.0..=5000.0);
                 num(ui, "Logic ms", &mut s.logic_ms, 0.0..=5000.0);
                 num(ui, "Output ms", &mut s.output_ms, 0.0..=5000.0);
@@ -383,12 +389,12 @@ pub(super) fn section(
                 ui.checkbox(&mut s.high, "PL d or better");
             });
             ui.weak("Drive simulation (crane hoist)");
-            ui.vertical(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 num(ui, "Load kg", &mut s.hoist.mass_kg, 1.0..=1e6);
                 num(ui, "Speed rpm", &mut s.hoist.speed_rpm, 1.0..=1400.0);
                 num(ui, "Hoist brake Nm", &mut s.hoist.brake_nm, 0.0..=1e6);
             });
-            ui.vertical(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 num(
                     ui,
                     "Hoist brake delay s",
