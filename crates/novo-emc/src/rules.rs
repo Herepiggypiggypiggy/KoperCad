@@ -141,7 +141,7 @@ pub static RULES: &[Rule] = &[
         requirement: "The shielded motor cable's capacitance core to shield is worked out from its length and the maker's pF per metre (else a coaxial formula with assumed insulation), with the leakage current to earth at mains frequency that an RCD sees, and the charging current per kV/us of output edge. Warns above 15 mA, half of a 30 mA RCD.",
         source: "Coaxial capacitance 2 pi eps / ln(D/d) (textbook); I = 2 pi f C V; the half-of-30-mA yardstick is a common rule of thumb for RCD no-trip, not checked against the standard text; not a measurement",
         verify: true,
-        inputs: "Motor cables with a shield, cable length (`length_m` on the cable), maker capacitance (`emc.cable_pf_per_m`)",
+        inputs: "Motor cables with a shield, cable length set on the cable, maker capacitance per metre (cable property “emc.cable_pf_per_m”)",
     },
     Rule {
         id: "EMC-22",
@@ -167,9 +167,17 @@ struct Ctx<'a> {
 
 impl<'a> Ctx<'a> {
     fn run(&self, id: u64) -> String {
-        self.names
-            .get(&id)
-            .map_or_else(|| format!("wire {id}"), |n| (*n).to_owned())
+        self.names.get(&id).map_or_else(
+            || format!("wire {id}"),
+            // A bare wire number reads as a count in a sentence (walk PC2-24).
+            |n| {
+                if n.chars().all(|c| c.is_ascii_digit()) {
+                    format!("wire {n}")
+                } else {
+                    (*n).to_owned()
+                }
+            },
+        )
     }
     fn dev(&self, id: u64) -> String {
         self.devices
@@ -495,7 +503,7 @@ fn assumptions(input: &Input) -> Vec<Assumption> {
         a(
             "Current step assumed in an aggressor",
             "emc.didt_a_per_us",
-            format!("{} A/us", p.didt_a_per_us),
+            format!("{} A/µs", p.didt_a_per_us),
         ),
         a(
             "Frequency of the shield pigtail impedance",
@@ -702,7 +710,7 @@ fn segregation(cx: &Ctx<'_>, out: &mut Vec<Finding>) {
                         metrics.push(Metric {
                             label: "Induced voltage",
                             value: format!(
-                                "about {volts:.1} V (wire height and {} A/us assumed; order of magnitude only, not measured)",
+                                "about {volts:.1} V (wire height and {} A/µs assumed; order of magnitude only, not measured)",
                                 p.didt_a_per_us
                             ),
                             level: Level::Estimate,

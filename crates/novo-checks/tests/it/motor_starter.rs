@@ -231,6 +231,7 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::RailOverflow,
         ProblemKind::DeviceOffRail,
         ProblemKind::FieldDeviceInCabinet,
+        ProblemKind::OperatorDeviceInCabinet,
         ProblemKind::DuctOverlap,
         // Need an enclosure; see tests/door_checks.
         ProblemKind::DeviceTooDeep,
@@ -281,6 +282,8 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::PinNames,
         // Own fixture; see tests/converter_voltage.
         ProblemKind::PowerConverterVoltage,
+        // Own fixture; see tests/blue_pe.
+        ProblemKind::PeBlock,
         // Own fixture; see novo-tests transformer_taps.
         ProblemKind::TransformerTap,
         // Own fixture; see novo-tests transformer_regulation.
@@ -291,6 +294,8 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::StarterCoordination,
         // Needs two contactors on one load; see novo-tests source_interlock.
         ProblemKind::SourceInterlock,
+        // Needs an incoming rating stated in the project; see tests/incoming_supply.
+        ProblemKind::IncomingSupply,
         ProblemKind::SafetyLevelNotMet,
         ProblemKind::SafetyBinding,
         // Only reported once the project turns the EMC check on; see tests/emc_checks.
@@ -303,6 +308,10 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::WireThroughDevice,
         // Needs named entries on the enclosure; see tests/cable_entries.
         ProblemKind::CableEntry,
+        // Needs a stated current and a part with a range; see tests/part_rating.
+        ProblemKind::SettingOutsideRange,
+        // Needs a project made from a sizing; see novo-tests tests/crane_sizing_in_drawing.
+        ProblemKind::SizingMismatch,
     ];
     let kinds: Vec<ProblemKind> = ProblemKind::ALL
         .into_iter()
@@ -499,7 +508,7 @@ fn catalog_blocks(doc: &mut Document, s: &MotorStarter, pe: &str) {
     doc.transact("Blocks", |tx| {
         for (kind, order, type_number) in [
             ("feedthrough", "3044076", "UT 2,5"),
-            ("protective_earth", "3044089", pe),
+            ("protective_earth", "3044092", pe),
         ] {
             let part = tx.add_part("Phoenix Contact", format!("{order}-{type_number}"))?;
             tx.update::<Part>(part, |p| p.type_number = type_number.into())?;

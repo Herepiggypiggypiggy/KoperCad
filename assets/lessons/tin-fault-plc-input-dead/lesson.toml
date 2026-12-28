@@ -1,0 +1,219 @@
+# TIN-211 fault lesson: a PLC or sensor fault is put into the live circuit when the report step opens.
+# Base: the spec-built PLC cabinet (examples/plc-cabinet).
+format = 1
+id = "tin-fault-plc-input-dead"
+version = 1
+status = "early"
+kind = "challenge"
+title = "Fault: no sensor reaches the PLC"
+title_nl = "Fout: geen enkele sensor komt bij de PLC"
+explain = "The digital input card -A2 was dead: the signal reached its terminals but none of its channels was read. When every channel of one card fails at the same time, the shared part is the card, not many separate sensors."
+explain_nl = "De digitale ingangskaart -A2 was dood: het signaal kwam bij zijn klemmen aan maar geen enkel kanaal werd gelezen. Als alle kanalen van een kaart tegelijk uitvallen, is het gedeelde deel de kaart en niet een rij losse sensoren."
+summary = "Sensors and wires look fine but the PLC sees nothing. Show that the signal gets to the card, and blame the card only after the wiring is ruled out."
+summary_nl = "Sensoren en draden zien er goed uit, maar de PLC ziet niets. Toon aan dat het signaal bij de kaart komt en geef de kaart pas de schuld als de bedrading is uitgesloten."
+track = "fault-finding"
+paths = [{ id = "tin-plc-faults", order = 81 }]
+order = 112
+level = "intermediate"
+minutes = 10
+topics = ["simulation", "live", "troubleshooting", "fault-finding", "plc"]
+needs = ["live-view"]
+next = ["tin-fault-plc-input-stuck-on"]
+project = "@example:plc-cabinet"
+page = "Digital inputs: machine"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+You will find this fault the way a technician does on site: by trying the circuit and testing it. The live view lets you operate contacts and see where voltage is, without changing the drawing.
+"""
+text_nl = """
+Je vindt deze fout zoals een monteur ter plaatse: door het schema te proberen en te testen. Met de live-weergave bedien je contacten en zie je waar spanning staat, zonder de tekening te veranderen.
+"""
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+hints = ["The live view is switched on from the Simulate menu or with its key."]
+hints_nl = ["De live-weergave zet je aan via het menu Simulate of met de sneltoets."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+The operator says: the machine sees nothing. The float switch and the pressure switch are closed, yet the PLC raises faults for them. The circuit has one fault in it, and you will not be told where.
+"""
+text_nl = """
+De bediener zegt: de machine ziet niets. De vlotterschakelaar en de drukschakelaar zijn gesloten, maar de PLC geeft er toch storingen voor. In het schema zit een fout en je hoort niet waar.
+"""
+plant = [ { defect = "plc_input_dead", at = "-A2:1" } ]
+
+[[step]]
+id = "look"
+title = "Look at the card"
+title_nl = "Kijk naar de kaart"
+text = """
+The break contacts **-B4**, **-B5** and **-B8** are closed at rest. Look at their wires and at the dot above each **DI** box.
+"""
+text_nl = """
+De verbreekcontacten **-B4**, **-B5** en **-B8** zijn in rust gesloten. Kijk naar hun draden en naar het stipje boven elk vak **DI**.
+"""
+how = ["Pick the option that fits what you saw."]
+how_nl = ["Kies de optie die past bij wat je zag."]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["The wires are grey and the dots empty: the supply is missing", "The wires are red down to the card, yet the dots are empty", "The wires are red and the dots filled: nothing is wrong on this page"]
+options_nl = ["De draden zijn grijs en de stipjes leeg: de voeding ontbreekt", "De draden zijn rood tot aan de kaart, toch zijn de stipjes leeg", "De draden zijn rood en de stipjes gevuld: op deze pagina is niets mis"]
+answer = 1
+why = "The voltage is on the wire right down to the card, and the card does not read it. The supply and the sensors are doing their job as far as the drawing shows."
+why_nl = "De spanning staat op de draad tot aan de kaart en de kaart leest hem niet. De voeding en de sensoren doen voor zover de tekening toont hun werk."
+
+[[step]]
+id = "try"
+title = "Try another sensor"
+title_nl = "Probeer een andere sensor"
+text = """
+Do not blame the card for three channels yet. Operate the proximity sensor **-B1**, a make contact, and watch its dot.
+"""
+text_nl = """
+Geef de kaart nog niet de schuld van drie kanalen. Bedien de naderingssensor **-B1**, een maakcontact, en kijk naar zijn stipje.
+"""
+how = ["Click the round badge on the contact of -B1."]
+how_nl = ["Klik op het ronde bolletje op het contact van -B1."]
+hints = ["A sensor badge stays switched after a click. Click it again to let go."]
+hints_nl = ["Een sensorbolletje blijft geschakeld na een klik. Klik nog eens om het los te laten."]
+expect = { pole_closed = "-B1" }
+solve = [ { live_pole = { device = "-B1" } } ]
+
+[[step]]
+id = "wire"
+title = "Rule out the wiring"
+title_nl = "Sluit de bedrading uit"
+text = """
+Test one path all the way to the terminal: from pin **22** of **-B4** to terminal **-X1:B4.2**. It should beep.
+"""
+text_nl = """
+Test een weg helemaal tot de klem: van pen **22** van **-B4** naar klem **-X1:B4.2**. Hij moet piepen.
+"""
+how = ["In the Live potentials section press Measure, then Resistance. Click pin -B4:22 and then pin -X1:B4.2 on the drawing."]
+how_nl = ["Druk in de sectie Live potentials op Measure en dan Resistance. Klik op de tekening op pen -B4:22 en daarna op pen -X1:B4.2."]
+hints = ["The Resistance setting is also the continuity test: it beeps below 30 ohms and shows OL when open."]
+hints_nl = ["De stand Resistance is ook de doormeetfunctie: onder 30 ohm piept hij en bij een onderbreking staat er OL."]
+expect = { measured = { kind = "resistance", between = ["-B4:22", "-X1:B4.2"], at_most = 30 } }
+solve = [ { measure = { kind = "resistance", between = ["-B4:22", "-X1:B4.2"] } } ]
+
+[[step]]
+id = "common"
+title = "What do they share?"
+title_nl = "Wat delen ze?"
+text = """
+Several channels fail at once. Think about what every one of them has in common.
+"""
+text_nl = """
+Meerdere kanalen vallen tegelijk uit. Denk aan wat ze allemaal gemeen hebben.
+"""
+how = ["Pick the option that fits what you saw."]
+how_nl = ["Kies de optie die past bij wat je zag."]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["The same input card", "The same sensor cable core", "The same field sensor"]
+options_nl = ["Dezelfde ingangskaart", "Dezelfde ader in de sensorkabel", "Dezelfde sensor"]
+answer = 0
+why = "Each sensor has its own wires and its own terminals. What they all share is the card -A2 that reads them."
+why_nl = "Elke sensor heeft eigen draden en eigen klemmen. Wat ze allemaal delen is de kaart -A2 die ze leest."
+
+[[step]]
+id = "find"
+title = "Name the device with the fault"
+title_nl = "Noem het apparaat met de fout"
+text = """
+**Goal:** decide which device is at fault. The signal arrives at the card and is not read.
+"""
+text_nl = """
+**Doel:** bepaal welk apparaat de fout heeft. Het signaal komt bij de kaart aan en wordt niet gelezen.
+"""
+how = ["Pick the device you will repair."]
+how_nl = ["Kies het apparaat dat je gaat herstellen."]
+pause = true
+expect = { predicted_right = true }
+solve = [ { choose = 3 } ]
+[step.predict]
+options = ["The float switch -B4", "The 24 V DC power supply -G1", "The terminal strip -X1", "The digital input card -A2"]
+options_nl = ["De vlotterschakelaar -B4", "De 24 V DC-voeding -G1 in de kast", "De klemmenstrook -X1", "De digitale ingangskaart -A2"]
+answer = 3
+why = "The wire test was good and the voltage is at the card, so the card itself fails. A supply fault would have left the wires grey."
+why_nl = "De draadtest was goed en de spanning staat bij de kaart, dus de kaart zelf faalt. Bij een voedingsfout waren de draden grijs gebleven."
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the fault. It is hidden, so the Defects card shows no row for it: you repair it by naming the device it sits on. On a real machine you would isolate the supply before you touch anything.
+"""
+text_nl = """
+**Doel:** herstel de fout. Hij is verborgen, dus de Defects-kaart toont er geen rij voor: je herstelt hem door het apparaat te noemen. Bij een echte machine schakel je eerst de voeding uit voor je iets aanraakt.
+"""
+how = ["Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.", "In the Defects card click the field Faulty device (if the card is cut off, first drag it free of the stack with its float icon), type the tag of the device, and press Repair this device."]
+how_nl = ["Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.", "Klik in de Defects-kaart in het veld Faulty device (is de kaart afgesneden, maak hem dan eerst los uit de stapel met zijn zweefpictogram), typ de tag van het apparaat en druk op Repair this device."]
+hints = ["A hidden fault has no row: type the tag of the device in the field Faulty device.", "There is one fault. Type -A2 and press Repair this device."]
+hints_nl = ["Een verborgen fout heeft geen rij: typ de tag van het apparaat in het veld Faulty device.", "Er is een fout. Typ -A2 en druk op Repair this device."]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "-A2" } ]
+
+[[step]]
+id = "verify"
+title = "Prove the repair"
+title_nl = "Bewijs het herstel"
+text = """
+Look at the closed break contacts **-B4**, **-B5** and **-B8** again, and at their dots.
+"""
+text_nl = """
+Kijk opnieuw naar de gesloten verbreekcontacten **-B4**, **-B5** en **-B8** en naar hun stipjes.
+"""
+how = ["Pick the option that fits what you saw."]
+how_nl = ["Kies de optie die past bij wat je zag."]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Still all empty", "The closed contacts now show a filled dot", "Every dot is filled, also for the open -B1"]
+options_nl = ["Nog steeds alles leeg", "De gesloten contacten tonen nu een gevuld stipje", "Elk stipje is gevuld, ook dat van de open -B1"]
+answer = 1
+why = "The closed contacts are read again and the open -B1 and -B2 stay empty. The card reads what the wiring carries."
+why_nl = "De gesloten contacten worden weer gelezen en de open -B1 en -B2 blijven leeg. De kaart leest wat de bedrading draagt."
+
+[[step]]
+id = "again"
+title = "Prove a make contact too"
+title_nl = "Bewijs ook een maakcontact"
+text = """
+Operate the proximity sensor **-B1** once more. Its wire turns red and its dot fills.
+"""
+text_nl = """
+Bedien de naderingssensor **-B1** nog eens. De draad wordt rood en het stipje vult zich.
+"""
+how = ["Click the round badge on the contact of -B1."]
+how_nl = ["Klik op het ronde bolletje op het contact van -B1."]
+hints = ["A sensor badge stays switched after a click. Click it again to let go."]
+hints_nl = ["Een sensorbolletje blijft geschakeld na een klik. Klik nog eens om het los te laten."]
+expect = { pole_closed = "-B1" }
+solve = [ { live_pole = { device = "-B1" } } ]
+
+[[step]]
+id = "done"
+title = "Write the fault report"
+title_nl = "Schrijf het storingsrapport"
+text = """
+Write what the operator saw, the kind of fault, the card and what you did, and note that the sensors and the wiring were tested first. You can now tell a dead input card from a broken sensor wire and prove the repair. Next: a card that reads on all the time.
+"""
+text_nl = """
+Schrijf wat de bediener zag, het soort fout, de kaart en wat je deed, en noteer dat sensoren en bedrading eerst zijn getest. Je kunt nu een dode ingangskaart onderscheiden van een gebroken sensordraad en de reparatie bewijzen. Volgende: een kaart die altijd aan leest.
+"""

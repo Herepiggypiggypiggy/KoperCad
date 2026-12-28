@@ -105,6 +105,9 @@ id = "selector-source"
 severity = "error"
 text = "With hoist.pairing selectable the controller offers a selection (pendant selector, radio_10, radio_multi_hoist)."
 
+[[module.test]]
+text = "Each unit and the combined selection move only the selected hooks."
+
 [[module.page]]
 id = "selection"
 title = "Hoist selection"

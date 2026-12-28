@@ -5,6 +5,10 @@ use super::*;
 impl NovoApp {
     /// Lays out one frame of the whole window.
     pub fn show(&mut self, ui: &mut egui::Ui) {
+        // Before any widget is drawn: the control a lesson step points at comes into view.
+        if let Some(id) = self.learn.scroll_next.take() {
+            crate::app::learn::ui::scroll_into_view(ui.ctx(), id);
+        }
         let ctx = ui.ctx().clone();
         // Escape that puts a drawing tool away (Connect, Place, ...) is the tool's, not the
         // live view's (walk R2B65-2).
@@ -19,6 +23,7 @@ impl NovoApp {
         hold_typing_behind_a_click(&ctx);
         tips::publish_keys(&ctx, &self.wb.keymap);
         self.sync_appearance(&ctx);
+        self.touch_hint(&ctx);
         self.fix_current_page();
         self.tick(&ctx);
         self.settings.last_open = self.backend.file();
@@ -52,16 +57,20 @@ impl NovoApp {
         // it on a tab or a panel the key would be dropped without a word.
         if self.workspace() == workspace::Workspace::Schematic
             && !self.modal_open()
-            && self.wb.pointer.world.is_none()
             && !ctx.text_edit_focused()
             && self.wb.field.focus().is_none()
             && ctx.input(|i| i.key_pressed(egui::Key::Delete))
             && !self.selection().is_empty()
         {
-            self.message(
-                Level::Info,
-                "Delete acts on the drawing: move the pointer over the page, or use Edit > Delete",
-            );
+            if self.wb.pointer.world.is_none() {
+                self.message(
+                    Level::Info,
+                    "Delete acts on the drawing: move the pointer over the page, or use Edit > Delete",
+                );
+            } else if !commands.contains(&"edit.delete") {
+                // The editor reads this key itself, so a lesson waiting for it hears it here.
+                self.learn_command("edit.delete");
+            }
         }
         // Shift+D swings the 3D door; elsewhere it is not a command.
         let in_3d = self.workspace() == workspace::Workspace::View3d;
@@ -99,9 +108,14 @@ impl NovoApp {
                     );
                 }
             }
+            let reports = self.workspace() == workspace::Workspace::Reports;
             commands.retain(|id| {
                 Action::from_id(id).is_some()
+                    // Ctrl+F in Reports goes to the filter box (run_command redirects it).
+                    || (reports && *id == "edit.find_replace")
                     || *id == "view.cabinet_table"
+                    // F8 goes on from the plate: the first problem may be there.
+                    || matches!(*id, "check.next_problem" | "check.previous_problem")
                     || matches!(
                         *id,
                         "view.terminals_drawer" | "view.cables_drawer" | "view.devices_drawer"
@@ -134,6 +148,8 @@ impl NovoApp {
                     || *id == "view.3d_hints"
                     || matches!(*id, "view.3d_hide" | "view.3d_isolate" | "view.3d_show_all")
                     || id.starts_with("heat.")
+                    // Live goes to the schematic by itself (PC2-175).
+                    || *id == "sim.live"
             });
         }
 
@@ -394,6 +410,7 @@ impl NovoApp {
         self.learn_overlay(&ctx, canvas_rect);
         self.build_mode(&ctx, canvas_rect);
         self.toasts(&ctx, canvas_rect);
+        self.frame_readout(&ctx, canvas_rect);
 
         self.occurrences_popup(&ctx, canvas_rect);
         self.command_field(&ctx, canvas_rect);
@@ -412,6 +429,7 @@ impl NovoApp {
         // While a meter is out a click on a pin is a lead, not the start of a wire.
         if let Some(view) = self.canvas.schematic() {
             view.probing = self.wb.live.on && self.wb.live.measure.on;
+            view.no_drag_edits = self.wb.live.on;
         }
         self.eplan_parts_dialog(&ctx);
         self.parts_table_dialog(&ctx);
@@ -499,6 +517,9 @@ impl NovoApp {
         self.page_form_dialog(&ctx);
         self.sheet_import_dialog(&ctx);
         self.outline_dialogs(&ctx);
+        for id in std::mem::take(&mut self.cabinet.heat.ran) {
+            self.learn_command(id);
+        }
         let asked = std::mem::take(&mut self.cabinet.heat.app_commands);
         self.wb.queued.extend(asked);
         for id in std::mem::take(&mut self.wb.queued) {
@@ -555,6 +576,7 @@ impl NovoApp {
     pub(super) fn workspace_view(&mut self, ui: &mut egui::Ui, picked: &mut Vec<Action>) {
         if self.is_open() && self.workspace() == workspace::Workspace::Cabinet {
             self.cabinet_show(ui);
+            self.live_plate_apply(ui.ctx());
             self.touch_bar(ui.ctx(), ui.min_rect());
         } else if self.is_open() && self.workspace() == workspace::Workspace::View3d {
             self.view3d_show(ui);
@@ -599,10 +621,12 @@ impl NovoApp {
             // Commissioning mode checks the drawing against the machine; a
             // stray touch must not move a wire. One undo takes it back.
             self.undo_redo(false);
+            let asked = std::time::Instant::now();
             self.message(
                 Level::Info,
                 "Commissioning is read-only. Close it (Ctrl+K, Commissioning) to edit.",
             );
+            self.show_command_answer(asked);
         } else if !changes.is_empty() {
             self.reports_heard(&changes);
             self.mark_earthed_terminals(&changes);
@@ -612,6 +636,11 @@ impl NovoApp {
         }
         if let Some(page) = self.canvas.take_page_request() {
             self.show_page(page);
+        }
+        // Page Up and Page Down with the pointer on the drawing are read by the editor: a lesson
+        // step that waits for the command hears them too.
+        if let Some(command) = self.canvas.schematic().and_then(|v| v.take_page_key()) {
+            self.learn_command(command);
         }
         self.after_paste_click(self.wb.clip.shift_held);
         let asked = self.canvas.take_commands();

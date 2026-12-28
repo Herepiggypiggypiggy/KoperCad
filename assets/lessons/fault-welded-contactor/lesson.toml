@@ -129,7 +129,7 @@ hints_nl = [
   "De spoel is uit, maar de motor staat onder spanning. Wat zit er tussen de voeding en de motor en hoort te openen?",
   "De contactor -K1 heeft drie hoofdcontacten in de motorvoeding.",
 ]
-expect = { predicted = true }
+expect = { predicted_right = true }
 pause = true
 solve = [ { choose = 2 } ]
 [step.predict]

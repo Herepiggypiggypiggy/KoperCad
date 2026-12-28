@@ -18,6 +18,7 @@ use novo_commissioning::{
 use novo_core::{Project, WireId};
 use novo_theme::{Palette, icons, space, widgets};
 
+use super::file_name;
 use super::flags::job;
 use super::{CommissioningMode, now};
 use crate::app::cabinet::bar::note_ctx;
@@ -151,8 +152,11 @@ impl CommissioningMode {
             || r.verdicts.insulation == Some(Verdict::Miss);
         self.test.last = if missed {
             "MISS: a punch item is open on the Punch tab".to_owned()
-        } else {
+        } else if point.number.is_empty() {
             "Recorded".to_owned()
+        } else {
+            // The form has already moved on: say which wire this was.
+            format!("Recorded (wire {})", point.number)
         };
         self.test.continuity.clear();
         self.test.insulation.clear();
@@ -260,10 +264,9 @@ fn test_tab_body(
     ui.horizontal(|ui| {
         ui.label(
             egui::RichText::new(format!(
-                "{} wires in the drawing: {} tested, {} missed",
+                "{} wires in the drawing: {}",
                 progress.total,
-                progress.total - progress.not_tested,
-                progress.miss
+                tested_text(&progress)
             ))
             .strong(),
         );
@@ -277,8 +280,19 @@ fn test_tab_body(
             ))
             .color(p.error),
         );
-    } else {
+    } else if progress.part == 0 {
         ui.label(egui::RichText::new("Every wire of the drawing is tested").color(p.success));
+    }
+    // Above the list so it stays in view on a low screen.
+    let w = ui.button("Write test sheet PDF");
+    note_ctx(
+        ui.ctx(),
+        "commissioning.test_pdf",
+        "Write test sheet PDF",
+        &w,
+    );
+    if w.clicked() {
+        action = Some(TestAction::WritePdf);
     }
     ui.add_space(space::S);
 
@@ -479,16 +493,6 @@ fn test_tab_body(
         mode.test.last.clear();
         mode.select_test_wire(project, w);
     }
-    let w = ui.button("Write test sheet PDF");
-    note_ctx(
-        ui.ctx(),
-        "commissioning.test_pdf",
-        "Write test sheet PDF",
-        &w,
-    );
-    if w.clicked() {
-        action = Some(TestAction::WritePdf);
-    }
     action
 }
 
@@ -534,7 +538,7 @@ impl NovoApp {
             Ok(()) => {
                 self.job_ok(job::TEST_SHEET);
                 let verb = if replaced { "Replaced" } else { "Exported" };
-                self.message_file(format!("{verb} {}", path.display()), path);
+                self.message_file(format!("{verb} {}", file_name(path)), path);
                 Some(path.to_owned())
             }
             Err(e) => {
@@ -543,6 +547,16 @@ impl NovoApp {
             }
         }
     }
+}
+
+/// The counts of the top line. A wire with one reading of two is not yet
+/// tested: the list shows it amber.
+fn tested_text(p: &novo_commissioning::TestProgress) -> String {
+    let part = match p.part {
+        0 => String::new(),
+        n => format!("{n} part read, "),
+    };
+    format!("{} tested, {part}{} missed", p.complete + p.miss, p.miss)
 }
 
 #[cfg(test)]
@@ -569,6 +583,18 @@ mod tests {
             d.frame();
         }
         (dir, d)
+    }
+
+    #[test]
+    fn a_wire_with_one_reading_of_two_is_not_counted_as_tested() {
+        let p = novo_commissioning::TestProgress {
+            total: 88,
+            not_tested: 85,
+            part: 1,
+            complete: 1,
+            miss: 1,
+        };
+        assert_eq!(super::tested_text(&p), "2 tested, 1 part read, 1 missed");
     }
 
     #[test]
@@ -601,7 +627,7 @@ mod tests {
         mode.test_sheet(&project);
         mode.test.continuity = "0.05".into();
         assert!(mode.record_typed(&project, false));
-        assert_eq!(mode.test.last, "Recorded");
+        assert!(mode.test.last.starts_with("Recorded"));
         assert_eq!(mode.store.open_punch_count(), 0);
         let defaults = novo_commissioning::TestSettings::default();
         assert_eq!(defaults.margin, 1.25);

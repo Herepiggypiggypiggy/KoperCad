@@ -83,6 +83,7 @@ pub static FAMILIES: &[Family] = &[
         what: "A wire carries at least the current of the protective device that limits it, its voltage drop stays within the limit, protective conductors are not thinner than the phase conductors need, and a cable's cores match its stated size.",
         kinds: &[
             ProblemKind::UndersizedWire,
+            ProblemKind::SettingOutsideRange,
             ProblemKind::CableRating,
             ProblemKind::VoltageDrop,
             ProblemKind::PlantData,
@@ -108,8 +109,10 @@ pub static FAMILIES: &[Family] = &[
             ProblemKind::PartRating,
             ProblemKind::TransformerTap,
             ProblemKind::TransformerRegulation,
+            ProblemKind::SizingMismatch,
             ProblemKind::MotorStart,
             ProblemKind::StarterCoordination,
+            ProblemKind::IncomingSupply,
         ],
         source: "Supply short-circuit current and impedance stated in Project settings, device ratings and breaking capacities from the devices and their parts, wire lengths from the drawing or routing, motor nameplate current.",
         assumptions: "Short-circuit currents follow a simplified method (supply, transformer and cable impedance, no motor contribution beyond what is stated). Protective device curves come from the part data; without a curve the check skips the device and says so. Selectivity and SCCR are models, see the Basis table.",
@@ -199,6 +202,7 @@ pub static FAMILIES: &[Family] = &[
         title: "Connection points of parts",
         what: "Each wire fits the connection point it ends on: within the conductor range the part states, no more conductors than the point takes, and a ferrule where the part asks for one.",
         kinds: &[
+            ProblemKind::PeBlock,
             ProblemKind::WireRange,
             ProblemKind::PointOccupied,
             ProblemKind::FerruleUse,
@@ -240,6 +244,7 @@ pub static FAMILIES: &[Family] = &[
             ProblemKind::RailOverflow,
             ProblemKind::DeviceOffRail,
             ProblemKind::FieldDeviceInCabinet,
+            ProblemKind::OperatorDeviceInCabinet,
             ProblemKind::DuctOverlap,
             ProblemKind::DeviceTooDeep,
             ProblemKind::DoorGapTight,
@@ -467,7 +472,7 @@ fn missing(project: &Project, id: &str, heat: Option<&HeatFact>) -> Vec<String> 
                 out.push("No device states a rated current, so no protective device was examined".to_owned());
             }
             if !has(keys::SUPPLY_SHORT_CIRCUIT_KA) && !has("supply.transformer_kva") {
-                out.push("The supply short-circuit current is not stated (supply.short_circuit_ka, or the feeding transformer), so breaking capacity, let-through and earth-fault times were not checked".to_owned());
+                out.push("The supply short-circuit current is not stated (“Short-circuit current Ik (max)” or the transformer in Check > Electrical inputs), so breaking capacity, let-through and earth-fault times were not checked".to_owned());
             }
         }
         "safety-functions" => {

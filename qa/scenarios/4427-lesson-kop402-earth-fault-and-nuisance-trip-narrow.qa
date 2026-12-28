@@ -1,6 +1,7 @@
 @title [narrow window] KOP-402 lesson 4 by real input: read a leak to earth with the contactor open, repair it, then reset a tripped relay (kop402-earth-fault-and-nuisance-trip) (kop402-earth-fault-and-nuisance-trip)
 @area Learn
 @sizes 1366x768
+@auto_next
 # Hand-written: the generated walk cannot hold a button, switch pages or use the Defects card.
 key ctrl+k
 wait 4
@@ -67,11 +68,10 @@ wait 6
 key Enter
 wait 20
 shot 07-defects
+# Fold the lesson card and Live potentials, so the Defects card has the height of the window.
 click 1061 72
 wait 8
-click 1351 130
-wait 10
-click 1061 72
+click_text "Live potentials"
 wait 8
 click_anchor defects.guess
 wait 6
@@ -84,8 +84,6 @@ shot 07-repaired
 note step 8 prove
 expect "Prove the repair"
 click_text "Defects and walk-throughs"
-wait 8
-click_text "Live potentials"
 wait 8
 shot 08-prove
 click_text "No, it is dark like the other two phases"
@@ -118,6 +116,10 @@ wait 12
 note step 11 reset
 expect "Reset the relay"
 shot 11-defects
+click 1061 72
+wait 8
+click_text "Live potentials"
+wait 8
 click_anchor defects.guess
 wait 6
 text -F2
@@ -126,6 +128,8 @@ click_anchor defects.repair_device
 wait 6
 wait 20
 shot 11-reset
+click 1061 72
+wait 10
 note last report-back
 expect "Write the report"
 shot 99-report-back

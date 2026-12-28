@@ -29,7 +29,7 @@ You have read this starter: power on **Main circuit**, control on **Control circ
 text_nl = """
 Je hebt deze starter gelezen: vermogen op **Main circuit**, besturing op **Control circuit**, verbonden door de contactor **-K1**. Met de live-weergave bedien je hem als een proefopstelling, om te zien dat hij doet wat je las. De tekening zelf verandert nooit.
 """
-point = { area = { page = "Main circuit", x = 30, y = 38, w = 40, h = 110 } }
+point = { area = { page = "Main circuit", x = 20, y = 26, w = 76, h = 204 } }
 pause = true
 
 [[step]]
@@ -44,11 +44,11 @@ Eén toets zet hem aan. Er verschijnt een kaart en de draden krijgen de kleur va
 """
 how = [
   "Press {key:sim.live} to switch it on.",
-  "The card {ui:live.card} opens. It says nothing is switched on yet.",
+  "The card {ui:live.card} opens. It says At rest.",
 ]
 how_nl = [
   "Druk op {key:sim.live} om hem aan te zetten.",
-  "De kaart {ui:live.card} opent. Hij zegt dat er nog niets aan staat.",
+  "De kaart {ui:live.card} opent. Hij zegt At rest (in rust).",
 ]
 demo = [
   { press = "sim.live" },
@@ -64,20 +64,20 @@ id = "at-rest"
 title = "A plant at rest"
 title_nl = "Een installatie in rust"
 text = """
-The plant is at rest. The breakers are on and the stop button, a break contact, is closed. The start button is open, so the coil gets nothing.
+The plant is at rest. The breakers are on and the stop button, a break contact, is closed. The start button is open, so the coil gets nothing. Both buttons are on the page **Control circuit**, which you open in the next step.
 """
 text_nl = """
-De installatie is in rust. De automaten staan aan en de stopknop is gesloten: hij laat stroom door tot je hem indrukt. De startknop is open, dus de spoel krijgt niets.
+De installatie is in rust. De automaten staan aan en de stopknop is gesloten: hij laat stroom door tot je hem indrukt. De startknop is open, dus de spoel krijgt niets. Beide knoppen staan op de pagina **Control circuit**, die je in de volgende stap opent.
 """
 how = [
-  "Read the status line at the bottom of the window.",
+  "Read the top of the card {ui:live.card}: At rest, and under it the page that has the buttons.",
   "A round badge sits on every switch: empty is open, green is closed.",
-  "The other buttons on the card, such as Details and Controller, are for later lessons.",
+  "The other buttons on the card, such as Details and Protection, are for later lessons.",
 ]
 how_nl = [
-  "Lees de statusregel onderaan het venster.",
+  "Lees de bovenkant van de kaart {ui:live.card}: At rest (in rust), en daaronder de pagina met de knoppen.",
   "Op elke schakelaar staat een ronde knop: leeg is open, groen is gesloten.",
-  "De andere knoppen op de kaart, zoals Details en Controller, zijn voor latere lessen.",
+  "De andere knoppen op de kaart, zoals Details en Protection, zijn voor latere lessen.",
 ]
 pause = true
 manual = "A reading step: the learner looks at the rest state; nothing to check."
@@ -111,20 +111,18 @@ id = "press-start"
 title = "Press start"
 title_nl = "Druk op start"
 text = """
-Closing the start button **-S1** feeds the coil. The coil pulls in the contactor: its contacts follow it and the motor gets power.
+The start button **-S1** feeds the coil, and the contactor **-K1** gives the motor power.
 """
 text_nl = """
-Het sluiten van de startknop **-S1** voedt de spoel. De spoel trekt de contactor aan: zijn contacten volgen en de motor krijgt stroom.
+De startknop **-S1** voedt de spoel en de contactor **-K1** geeft de motor stroom.
 """
 how = [
-  "Press and hold the mouse button on the round badge of the start button **-S1**; a push button springs back when you let go.",
-  "The coil **-K1** turns green. The card says **-K1** pulled in and the motor runs.",
-  "Now let go of the mouse button. The step moves on when you have let go.",
+  "Hold the mouse button on the round badge of **-S1**, then let go.",
+  "**-K1** turns green and the motor runs.",
 ]
 how_nl = [
-  "Houd de muisknop ingedrukt op de ronde knop van de startknop **-S1**; een drukknop veert terug als je loslaat.",
-  "De spoel **-K1** wordt groen. De kaart zegt dat **-K1** is aangetrokken en de motor draait.",
-  "Laat nu de muisknop los. De stap gaat verder als je hebt losgelaten.",
+  "Houd de muisknop ingedrukt op de ronde knop van **-S1** en laat dan los.",
+  "**-K1** wordt groen en de motor draait.",
 ]
 demo = [
   { move = { at = { device = "-S1" } } },
@@ -160,18 +158,18 @@ id = "press-stop"
 title = "Press stop"
 title_nl = "Druk op stop"
 text = """
-Only one thing can drop the coil now: opening the circuit. The stop button **-S0** is closed at rest, and pressing it opens the circuit.
+Only opening the circuit drops the coil now. The stop button **-S0** does that.
 """
 text_nl = """
-Nu kan nog maar één ding de spoel laten loslaten: het circuit openen. De stopknop **-S0** is in rust gesloten en indrukken opent het circuit.
+Alleen het circuit openen laat de spoel nog los. De stopknop **-S0** doet dat.
 """
 how = [
-  "Press and hold the mouse button on the round badge of the stop button **-S0**; a push button springs back when you let go.",
-  "The coil **-K1** goes out and the motor stops. It stays off after you let go, because the holding contact opened with it.",
+  "Hold the mouse button on the round badge of **-S0**, then let go.",
+  "**-K1** goes out and stays out: its holding contact opened too.",
 ]
 how_nl = [
-  "Houd de muisknop ingedrukt op de ronde knop van de stopknop **-S0**; een drukknop veert terug als je loslaat.",
-  "De spoel **-K1** gaat uit en de motor stopt. Hij blijft uit als je loslaat, omdat het houdcontact mee openging.",
+  "Houd de muisknop ingedrukt op de ronde knop van **-S0** en laat dan los.",
+  "**-K1** gaat uit en blijft uit: zijn houdcontact ging ook open.",
 ]
 demo = [
   { move = { at = { device = "-S0" } } },

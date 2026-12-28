@@ -108,6 +108,75 @@ fn the_generated_kit_examples_build_and_are_on_the_scorecard() {
     }
 }
 
+#[test]
+fn the_default_crane_has_its_cabinet_on_the_plate_and_stands_still_at_rest() {
+    let kit = root().join("addons/crane-kit/pack/data/examples/default-crane");
+    let read = |_: &str, path: &str| {
+        std::fs::read_to_string(kit.join(path.trim_start_matches("default-crane/")))
+            .map_err(|e| e.to_string())
+    };
+    let ex = external::load_one("crane-kit", "default-crane/example.toml", &read).unwrap();
+    let mut doc = Document::new(Project::new(""));
+    build_spec(&mut doc, &ex.spec).unwrap();
+    let project = doc.project();
+    let unplaced: Vec<_> = novo_checks::check(project)
+        .into_iter()
+        .filter(|p| p.kind == novo_checks::ProblemKind::UnplacedDevice)
+        .map(|p| p.message)
+        .collect();
+    assert!(unplaced.is_empty(), "{unplaced:?}");
+
+    let netlist = project.netlist();
+    let poles = novo_sim::rest_state(project);
+    let none = Default::default();
+    let rest = novo_sim::settle(project, &netlist, &poles, &none, &none);
+    let running = |settled: &novo_sim::Settled| {
+        novo_sim::device_states(project, &netlist, settled)
+            .motors
+            .values()
+            .filter(|r| matches!(r, novo_sim::MotorRun::Running { .. }))
+            .count()
+    };
+    assert_eq!(running(&rest), 0, "a motor runs with nothing pressed");
+    // Monitoring relays (motor thermistors, load cell) are pulled in whenever the control supply
+    // is healthy; no contactor or brake may be.
+    let on: Vec<_> = rest
+        .energized
+        .iter()
+        .filter_map(|s| project.symbol(*s))
+        .filter(|s| {
+            let kind = &s.symbol.0;
+            !kind.ends_with("/ptc_relay") && !kind.ends_with("/load_cell_relay")
+        })
+        .map(|s| s.symbol.0.clone())
+        .collect();
+    assert!(on.is_empty(), "a coil or brake is on at rest: {on:?}");
+
+    // The hoist still turns when the main contactor and two of its own are pulled in by hand.
+    let coils = |prefix: &str| -> Vec<novo_core::SymbolId> {
+        project
+            .symbols()
+            .filter(|s| {
+                novo_sim::is_coil(s)
+                    && s.device()
+                        .and_then(|d| project.get::<novo_core::Device>(d))
+                        .is_some_and(|d| d.tag.to_string().starts_with(prefix))
+            })
+            .map(|s| s.id)
+            .collect()
+    };
+    let main = coils("=WCTL+A1P1-Q");
+    let hoist = coils("=V1HST+A1P1-Q");
+    let turns = hoist.iter().enumerate().any(|(i, a)| {
+        hoist.iter().skip(i + 1).any(|b| {
+            let forced = main.iter().copied().chain([*a, *b]).collect();
+            let settled = novo_sim::settle(project, &netlist, &poles, &forced, &none);
+            running(&settled) == 1
+        })
+    });
+    assert!(turns, "no pair of hoist contactors turns the hoist motor");
+}
+
 /// Two phases that only reach the hoist page through the poles of the main contactor (L1.1 and
 /// L3.1) are refused by the wire tool before the wire is drawn, like two defined feeds.
 #[test]
@@ -298,4 +367,98 @@ fn the_generated_crane_sizes_its_power_wires_from_the_protection() {
         motors.iter().filter(|s| **s <= 1.5).count() <= 8,
         "motor wires stayed at the default section: {motors:?}"
     );
+}
+
+/// Everything of a kit crane example is drawn inside the page frame (PW-B-081): symbol origins
+/// and wire corners keep the frame margin plus half a symbol from the page edge. The
+/// generated `default-crane` is the crane pages thread's and is not held to this here.
+#[test]
+fn the_kit_examples_draw_inside_the_page_frame() {
+    const MARGIN: f64 = 10.0;
+    const SYMBOL: f64 = 4.0;
+    for id in IDS {
+        let kit = root().join("addons/crane-kit/pack/data/examples").join(id);
+        let read = |_: &str, path: &str| {
+            std::fs::read_to_string(kit.join(path.trim_start_matches(&format!("{id}/"))))
+                .map_err(|e| e.to_string())
+        };
+        let ex = external::load_one("crane-kit", &format!("{id}/example.toml"), &read).unwrap();
+        let mut doc = Document::new(Project::new(""));
+        build_spec(&mut doc, &ex.spec).unwrap();
+        let p = doc.project();
+        let size = |page| p.page(page).unwrap().format.size_mm();
+        for s in p.symbols() {
+            let (w, h) = size(s.page);
+            let o = s.placement.origin;
+            assert!(
+                o.x >= MARGIN && o.x <= w - MARGIN - SYMBOL && o.y >= MARGIN && o.y <= h - MARGIN,
+                "{id}: symbol {:?} at ({}, {}) is outside the page frame",
+                s.id,
+                o.x,
+                o.y
+            );
+        }
+        for wire in p.wires() {
+            let (w, h) = size(wire.page);
+            for c in &wire.route {
+                assert!(
+                    c.x >= MARGIN && c.x <= w - MARGIN && c.y >= MARGIN && c.y <= h - MARGIN,
+                    "{id}: wire {:?} corner ({}, {}) is outside the page frame",
+                    wire.id,
+                    c.x,
+                    c.y
+                );
+            }
+        }
+    }
+}
+
+/// The radio of every crane example that has one ships bound to the receiver pins (PW-B-103):
+/// "Bind by pin names" binds one receiver by the profile's flat pin list, which the three-receiver
+/// cabinet cannot satisfy.
+#[test]
+fn the_crane_cabinet_ships_its_radio_bound() {
+    let text = std::fs::read_to_string(
+        root().join("addons/crane-kit/pack/data/examples/crane-cabinet/example.toml"),
+    )
+    .unwrap();
+    assert!(text.contains("profile = \"generic-radio-3x2\""));
+    assert_eq!(text.matches("[[binding]]").count(), 14);
+    for pin in ["=CRN+CAB-A1:M1", "=CRN+CAB-A1:E1"] {
+        assert!(text.contains(pin), "{pin}");
+    }
+    // Bridge and crab signals go to their own receiver modules.
+    assert!(text.contains("=CRN+CAB-A2:"));
+    assert!(text.contains("=CRN+CAB-A3:"));
+}
+
+/// The cable list of the generated crane says where every motor cable goes, and prints no length
+/// nobody has stated.
+#[test]
+fn the_generated_crane_motor_cables_name_their_far_end() {
+    let id = "default-crane";
+    let kit = root().join("addons/crane-kit/pack/data/examples").join(id);
+    let read = |_: &str, path: &str| {
+        std::fs::read_to_string(kit.join(path.trim_start_matches(&format!("{id}/"))))
+            .map_err(|e| e.to_string())
+    };
+    let ex = external::load_one("crane-kit", &format!("{id}/example.toml"), &read)
+        .unwrap_or_else(|e| panic!("{id}: {e:?}"));
+    let mut doc = Document::new(Project::new(""));
+    build_spec(&mut doc, &ex.spec).unwrap_or_else(|e| panic!("{id}: {e}"));
+    let screens = novo_cables::cable_screens(doc.project());
+    let motors: Vec<_> = screens.iter().filter(|s| s.tag.contains("-WM")).collect();
+    assert!(!motors.is_empty());
+    for s in &motors {
+        assert!(
+            !s.from.is_empty() && !s.to.is_empty(),
+            "{}: {} -> {}",
+            s.tag,
+            s.from,
+            s.to
+        );
+    }
+    for s in &screens {
+        assert_ne!(s.length_m, Some(0.0), "{} has a length of 0 m", s.tag);
+    }
 }

@@ -21,6 +21,8 @@ thread_local! {
     static SYNTHETIC_CLICKS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     /// Filled by [`Drive::replay_lesson`]: pointers to controls that were not on screen.
     pub(in crate::app) static POINTER_MISSES: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+    /// Filled by [`Drive::replay_lesson`]: steps that were done before anything was done on them.
+    static HELD_ON_OPEN: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 thread_local! {
@@ -445,6 +447,10 @@ impl Drive {
                 })
                 .unwrap_or_default();
             for skipped in passed {
+                // Ticked and moved on before anything was done on it.
+                if !matches!(skipped.expect, None | Some(Check::Gate(_))) {
+                    HELD_ON_OPEN.with(|h| h.borrow_mut().push(format!("{id}/{}", skipped.id)));
+                }
                 let outcome = if skipped.expect.is_some() {
                     Outcome::Unverified
                 } else {
@@ -473,6 +479,18 @@ impl Drive {
             let lesson_id = id_of_run(&self.app);
             let before = self.pointer_misses(&lesson_id, &step);
             let synthetic = SYNTHETIC_CLICKS.with(std::cell::Cell::get);
+            // A gate step asks whether something still holds, so it may open ticked. Any other
+            // step that does has nothing for the learner to do.
+            if !matches!(step.expect, Some(Check::Gate(_)))
+                && self
+                    .app
+                    .learn
+                    .run
+                    .as_ref()
+                    .is_some_and(|r| r.held_on_open())
+            {
+                HELD_ON_OPEN.with(|h| h.borrow_mut().push(format!("{lesson_id}/{}", step.id)));
+            }
             // The searches the step asks for, with the project as it is now.
             self.check_searches(&lesson_id, &step);
             let outcome = match self.replay_step(&step) {
@@ -940,6 +958,13 @@ fn replay_alone_shard(shard: usize) {
          add a fallback in learn::labels::anchor_fallback, or fix the step):\n{}",
         misses.join("\n")
     );
+    let held = HELD_ON_OPEN.with(|h| h.borrow().clone());
+    assert!(
+        held.is_empty(),
+        "steps already done as they open (make the check ask for the change, or turn the step \
+         into a reading step):\n{}",
+        held.join("\n")
+    );
     let wrong: Vec<String> = SEARCH_MISSES.with(|m| m.borrow().iter().cloned().collect());
     assert!(
         wrong.is_empty(),
@@ -1341,4 +1366,47 @@ fn set_wire_is_all_or_nothing_and_both_ops_refuse_what_is_not_there() {
         dev.properties.get("rated_current_a"),
         Some(&novo_core::Value::Float(10.0))
     );
+}
+
+/// "Do it for me" in the window has no frame between two ops: an op that selects a wire an
+/// earlier op of the same step made must still find it, or its delete does nothing.
+#[test]
+fn do_it_for_me_can_delete_a_wire_it_made_in_the_same_step() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let mut files = novo_learn::Files::new();
+    files.insert(
+        "tracks.toml".into(),
+        "[[track]]\nid = \"basics\"\ntitle = \"Basics\"\norder = 1\n".into(),
+    );
+    files.insert(
+        "joined/lesson.toml".into(),
+        r#"
+format = 1
+id = "joined"
+version = 1
+title = "Joined"
+summary = "The gate itself."
+track = "basics"
+project = "@blank"
+
+[[step]]
+id = "unjoin"
+title = "Join two facing pins and take the wire away"
+text = "x"
+expect = { count = { kind = "wire", at_least = 9 } }
+solve = [ { place = { symbol = "iec/protection/mcb_2p", page = "1", x = 80, y = 80 } }, { place = { symbol = "iec/connectivity/potential_feed", page = "1", x = 80, y = 64 } }, { set_potential = { feed_at = [80.0, 64.0], page = "1", chip = "L2" } }, { select = "-F1:1~feed:L2" }, { command = "edit.delete" } ]
+"#
+        .into(),
+    );
+    d.app.learn.use_files(files);
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    d.app.start_lesson("joined");
+    d.frame();
+    d.app.learn.settle = None;
+    let ctx = d.ctx.clone();
+    d.app.learn_skip(&ctx);
+    let project = d.app.backend.document().unwrap().project();
+    assert_eq!(project.symbols().count(), 2);
+    assert_eq!(project.wires().count(), 0);
 }

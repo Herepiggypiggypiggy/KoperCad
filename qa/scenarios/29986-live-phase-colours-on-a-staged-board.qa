@@ -1,0 +1,20 @@
+@title Live view: L1.0, L2.0 and L3.0 are three colours, one per phase
+@sizes 1366x768 1920x1080
+@area Simulate
+fresh
+wait 10
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/building-kit-0.2.0.kcaddon
+wait 20
+key ctrl+k
+wait 6
+text House board with charger
+wait 8
+key Enter
+wait 40
+key shift+l
+wait 40
+expect "Live potentials"
+shot 01-phases
+check_layout

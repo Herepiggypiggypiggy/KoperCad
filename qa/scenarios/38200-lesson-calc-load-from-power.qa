@@ -1,5 +1,6 @@
 @title Lesson walk by real input: From motor power to breaker (calc-load-from-power)
 @area Learn
+@auto_next
 # Hand-edited from the generated walk: -M1 is clicked inside its circle (click_device lands on a pin and starts a wire).
 key ctrl+k
 wait 4
@@ -72,7 +73,7 @@ check_layout
 note step 8 choose
 expect "Choose the breaker"
 shot 08-choose-card
-click_text "16 A: above the load and under the cable"
+click_text "10 A: between the load and the cable"
 wait 8
 wait 12
 shot 08-choose-after

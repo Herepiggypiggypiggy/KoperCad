@@ -65,6 +65,9 @@ check_layout
 answer_dialog qa/fixtures/addons/future-addon-1.0.0.kcaddon
 click_text "Install from file..."
 wait 10
+# The reason is on screen without opening the flag (PW-A-003).
+expect "needs KoperCAD 9.0.0 or newer"
+shot refused-in-words
 click_text "Warning: Add-on notice" Button
 wait 6
 expect "needs KoperCAD 9.0.0 or newer"

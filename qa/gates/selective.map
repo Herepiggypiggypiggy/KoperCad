@@ -202,6 +202,7 @@ crates/novo-app/src/app/lesson/*          Learn Learning
 crates/novo-app/src/app/assistant/*       Assistant
 crates/novo-app/src/app/autopilot/*       Reports Check Journeys
 crates/novo-app/src/command_field.rs      Search Palette Menus
+crates/novo-app/src/card_press.rs         @frame Learn Learning Search Palette Menus
 crates/novo-app/src/dialogs.rs            @chrome Files
 crates/novo-app/src/diag.rs               Start Hostile
 crates/novo-app/src/font_pack.rs          Start
@@ -327,6 +328,8 @@ crates/novo-app/src/app/electrical_plant.rs  Schematic Check Simulate
 crates/novo-app/src/app/model_labels.rs   Schematic Cabinet
 crates/novo-app/src/app/probe.rs          Schematic Simulate
 crates/novo-app/src/app/diagnostics.rs    Start Hostile
+crates/novo-app/src/app/frame_budget.rs   Start Hostile
 crates/novo-app/src/app/describe_recipes.rs  Assistant
 crates/novo-app/src/app/system_open.rs    Files
+crates/novo-app/src/app/links.rs          Files
 crates/novo-app/src/app/single_line_view/*  Schematic Reports

@@ -25,7 +25,7 @@ fn overload_relays_are_set_within_the_motor_rating() {
     assert_unknown(
         &g,
         &id("overload-setting"),
-        "state its setting (`setting_a`)",
+        "state its setting (property “setting a”)",
     );
 }
 
@@ -59,7 +59,7 @@ fn the_lower_limit_applies_to_motors_without_the_service_factor() {
     assert_unknown(
         &g,
         &id("overload-setting"),
-        "state the motor's `service_factor` or `temp_rise_c`",
+        "state the motor's “service factor” or “temp rise c”",
     );
     g.prop(m1, "service_factor", 1.0);
     assert_fails(

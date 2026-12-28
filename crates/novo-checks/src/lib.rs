@@ -21,7 +21,8 @@
 //! | [`DuplicateTerminal`](ProblemKind::DuplicateTerminal) | warning | Two terminals with one name on a strip while the same-name rule is off |
 //! | [`ZeroLengthWire`](ProblemKind::ZeroLengthWire) | warning | A wire of zero length that is not two touching pins |
 //! | [`WrongTerminalBlock`](ProblemKind::WrongTerminalBlock) | warning | A PE terminal built with a block the catalog does not mark PE, or another terminal built with a block it does |
-//! | [`UndersizedWire`](ProblemKind::UndersizedWire) | warning | A wire on an overcurrent protective device that carries less than the device's rated current |
+//! | [`SettingOutsideRange`](ProblemKind::SettingOutsideRange) | warning | A rated current stated on an adjustable protective device that is outside the range its part can be set to |
+//! | [`UndersizedWire`](ProblemKind::UndersizedWire) | warning | A wire on an overcurrent protective device that carries less than the device's rated current, or one that cannot carry its motor's current whatever the device is set to |
 //! | [`CableCore`](ProblemKind::CableCore) | warning, error for green-yellow misuse | A cable core used against its marking or the cable's limits (novo-cables' checks) |
 //! | [`TerminalUse`](ProblemKind::TerminalUse) | warning, error for a wrong potential or a one-sided fuse terminal | A terminal used against its kind (novo-terminals' checks) |
 //! | [`Plc`](ProblemKind::Plc) | warning, error where the I/O list would be wrong | A PLC card or channel that cannot be addressed or wired as drawn (novo-plc's checks) |
@@ -77,12 +78,15 @@
 //! | [`WireRange`](ProblemKind::WireRange) | error when too large, warning when too small | A wire outside the conductor range its part states for the connection point |
 //! | [`PointOccupied`](ProblemKind::PointOccupied) | warning | More conductors on a connection point than its part says it takes |
 //! | [`FerruleUse`](ProblemKind::FerruleUse) | warning | A ferrule missing where the part asks for one, or fitted where the part forbids it |
+//! | [`PeBlock`](ProblemKind::PeBlock) | error | A protective earth terminal ordered as the blue feed-through block 3044089 (`blue_pe`) |
 //! | [`PinNames`](ProblemKind::PinNames) | info | Pins of a device, or terminals of its part, named differently from the usual names of its class (coil `A1 A2`, motor `U1 V1 W1`, brake `BD1 BD2`) |
 //! | [`PowerConverterVoltage`](ProblemKind::PowerConverterVoltage) | info | A power supply or transformer with no output voltage typed on the device or stated by its part |
 //! | [`TransformerTap`](ProblemKind::TransformerTap) | warning | A single-phase transformer supplied more than 5 % from the rating of its primary tap, or on two taps |
 //! | [`SourceInterlock`](ProblemKind::SourceInterlock) | warning | Two contactors that feed one load from different supplies (a bypass beside a drive output, a reversing pair) where the coil circuit of one does not hold a break contact of the other; a stated `mechanical_interlock` silences it (`source_interlock`) |
+//! | [`IncomingSupply`](ProblemKind::IncomingSupply) | warning, error above the rating, info where a figure is missing | The incoming switch or main fuse against the estimated demand (rated current) and the supply's fault current (short-circuit rating); a missing figure is said to be not known (`incoming_supply`) |
 //! | [`StarterCoordination`](ProblemKind::StarterCoordination) | warning | A motor starter whose maker-stated coordination type is below the type the project needs (default 2), or is tested only up to a current below the fault current at the starter; nothing is said when the maker states nothing |
-//! | [`TransformerRegulation`](ProblemKind::TransformerRegulation) | warning | A transformer with a rated power whose secondary sags below 95 % under the load of the drawing (every contact closed), falls below 85 % while contactor coils pull in, or is loaded beyond its rating |
+//! | [`TransformerRegulation`](ProblemKind::TransformerRegulation) | warning | A transformer with a rated power whose secondary sags below 95 % under the load of the drawing (every contact closed), falls below 85 % while the coils one command switches together pull in, or is loaded beyond its rating |
+//! | [`SizingMismatch`](ProblemKind::SizingMismatch) | warning | A motor of a project made from a sizing whose power in the drawing is not the power the sizing gave |
 //! | [`MotorStart`](ProblemKind::MotorStart) | warning | A motor whose starting method (direct, star-delta, autotransformer, soft starter, drive) steps the busbar voltage down more than 10 %, takes it below 85 %, or leaves less torque than its stated load needs; an estimate from the supply impedance, the message names the method that passes |
 //! | [`PlantData`](ProblemKind::PlantData) | per finding | A part not made for the voltage, frequency or phases of its network, an undefined network, a zone device without an Ex marking, a part below the IP class of its place, a load with no current; see [`plant`] |
 //! | [`Standard`](ProblemKind::Standard) | per rule | A rule of a selected standard (IEC 60204-1, NFPA 79, UL 508A) is not met; see [`standards`] |
@@ -92,6 +96,7 @@
 //! | [`RailOverflow`](ProblemKind::RailOverflow) | warning | Devices needing more room than their DIN rail has |
 //! | [`FieldDeviceInCabinet`](ProblemKind::FieldDeviceInCabinet) | warning | A motor, valve or other field device placed on a mounting plate (it is outside the cabinet; its heat and size do not belong in the cabinet figures) |
 //! | [`DeviceOffRail`](ProblemKind::DeviceOffRail) | warning | A device on a DIN rail whose middle is not on the rail's line (plans made before rails ran through the device middles; Place all puts it right) |
+//! | [`OperatorDeviceInCabinet`](ProblemKind::OperatorDeviceInCabinet) | warning | A button, switch or lamp on the mounting plate of an enclosure with a door, with no stated mounting place |
 //! | [`DuctOverlap`](ProblemKind::DuctOverlap) | error | A wiring duct lying over another duct, a DIN rail or a device on the plate |
 //! | [`DeviceTooDeep`](ProblemKind::DeviceTooDeep) | error | A device deeper than the room between plate and door |
 //! | [`DoorGapTight`](ProblemKind::DoorGapTight) | warning | A device that leaves less than the minimum gap to the door |
@@ -127,9 +132,13 @@
 pub mod calc;
 pub mod calc_basis;
 mod calc_checks;
+pub use calc_checks::motor_loads;
+pub use calc_checks::sections_for_rating;
+mod blue_pe;
 pub mod calc_plan;
 pub mod calc_view;
 mod checks;
+mod circuit_walk;
 mod conn_points;
 mod connection_rules;
 mod contacts;
@@ -140,6 +149,7 @@ mod emc;
 pub mod energy;
 pub mod feeding;
 mod house_rules;
+mod incoming_supply;
 mod more_rules;
 pub mod motor_start;
 mod net_shorts;
@@ -148,10 +158,12 @@ mod pin_names;
 pub mod plan;
 pub mod plant;
 pub mod potential_look;
+pub mod sizing_mismatch;
 mod source_interlock;
 mod starter_coordination;
 mod transformer_regulation;
 mod transformer_taps;
+pub use blue_pe::use_pe_block;
 pub use pin_names::{PIN_TEMPLATES_PROPERTY, PinFix, part_terminal_fix, pin_fix};
 pub mod assembly;
 pub mod loop_budget;
@@ -239,6 +251,9 @@ pub enum ProblemKind {
     /// overload relay) whose cross-section carries less current than the
     /// device is rated for.
     UndersizedWire,
+    /// A rated current stated on a protective device that its part cannot
+    /// be set to (16 A on a motor protection breaker of 7 to 10 A).
+    SettingOutsideRange,
     /// A terminal whose article does not suit its kind: a PE terminal built
     /// with an ordinary (grey) block, which leaves the protective conductor
     /// unbonded, or another terminal built with a PE block, which bonds a
@@ -376,6 +391,8 @@ pub enum ProblemKind {
     /// differently from the pin template of its class (coil `A1 A2`, motor
     /// `U1 V1 W1`, brake `BD1 BD2`; novo-symbols `pin_template`).
     PinNames,
+    /// A protective earth terminal made of the blue feed-through block.
+    PeBlock,
     /// The plant data does not fit the drawing: a part not made for the
     /// voltage, frequency or phases of its network, a network that is not
     /// defined, a device in a hazardous zone without an Ex marking, a part
@@ -394,6 +411,9 @@ pub enum ProblemKind {
     /// or while AC contactor coils pull in, leaves what the loads need, or
     /// that carries more than its rating (`transformer_regulation`).
     TransformerRegulation,
+    /// A motor of a sized project whose power in the drawing is not the sized one
+    /// (`sizing_mismatch`).
+    SizingMismatch,
     /// A motor whose starting method pulls the busbar voltage down by more than the limit,
     /// below the level control contactors need, or leaves too little torque for its load
     /// (an estimate from the supply impedance; `motor_start`).
@@ -402,6 +422,10 @@ pub enum ProblemKind {
     /// type the project needs, or is tested below the fault current at the
     /// starter (`starter_coordination`).
     StarterCoordination,
+    /// The incoming switch or main fuse against the project: the estimated demand above its rated
+    /// current, the supply's fault current above its short-circuit rating, or a figure the
+    /// comparison needs that is not known (`incoming_supply`).
+    IncomingSupply,
     /// Two contactors that feed one load from different supplies (a bypass beside a drive output,
     /// forward and reverse) without a break contact of each in the other's coil circuit or a
     /// stated mechanical interlock (`source_interlock`).
@@ -455,6 +479,8 @@ pub enum ProblemKind {
     DeviceOffRail,
     /// A device that is mounted outside the cabinet sits on a plate.
     FieldDeviceInCabinet,
+    /// A button, switch or lamp on the mounting plate, behind the closed door.
+    OperatorDeviceInCabinet,
     /// A wiring duct that lies over a DIN rail or a device on the plate.
     DuctOverlap,
     /// A device deeper than the room between the plate and the door
@@ -488,7 +514,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 92] = [
+    pub const ALL: [ProblemKind; 97] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -503,6 +529,7 @@ impl ProblemKind {
         ProblemKind::Plc,
         ProblemKind::WrongTerminalBlock,
         ProblemKind::UndersizedWire,
+        ProblemKind::SettingOutsideRange,
         ProblemKind::MissingPart,
         ProblemKind::WireOverlap,
         ProblemKind::OpenWire,
@@ -529,6 +556,7 @@ impl ProblemKind {
         ProblemKind::RailOverflow,
         ProblemKind::DeviceOffRail,
         ProblemKind::FieldDeviceInCabinet,
+        ProblemKind::OperatorDeviceInCabinet,
         ProblemKind::DuctOverlap,
         ProblemKind::DeviceTooDeep,
         ProblemKind::DoorGapTight,
@@ -574,13 +602,16 @@ impl ProblemKind {
         ProblemKind::PointOccupied,
         ProblemKind::FerruleUse,
         ProblemKind::PinNames,
+        ProblemKind::PeBlock,
         ProblemKind::PlantData,
         ProblemKind::PowerConverterVoltage,
         ProblemKind::TransformerTap,
         ProblemKind::TransformerRegulation,
+        ProblemKind::SizingMismatch,
         ProblemKind::MotorStart,
         ProblemKind::StarterCoordination,
         ProblemKind::SourceInterlock,
+        ProblemKind::IncomingSupply,
     ];
 
     pub fn severity(self) -> Severity {
@@ -597,7 +628,8 @@ impl ProblemKind {
             | ProblemKind::DuctOverlap
             | ProblemKind::DeviceTooDeep
             | ProblemKind::SafetyLevelNotMet
-            | ProblemKind::PlateTooBig => Severity::Error,
+            | ProblemKind::PlateTooBig
+            | ProblemKind::PeBlock => Severity::Error,
             ProblemKind::UnconnectedPin
             | ProblemKind::LoneInterruption
             | ProblemKind::NoMainFunction
@@ -605,6 +637,7 @@ impl ProblemKind {
             | ProblemKind::DuplicateTerminal
             | ProblemKind::ZeroLengthWire
             | ProblemKind::UndersizedWire
+            | ProblemKind::SettingOutsideRange
             | ProblemKind::WrongTerminalBlock
             | ProblemKind::CableCore
             | ProblemKind::TerminalUse
@@ -624,6 +657,7 @@ impl ProblemKind {
             | ProblemKind::RailOverflow
             | ProblemKind::DeviceOffRail
             | ProblemKind::FieldDeviceInCabinet
+            | ProblemKind::OperatorDeviceInCabinet
             | ProblemKind::DoorGapTight
             | ProblemKind::DoorSwing
             | ProblemKind::EnclosureDataMissing
@@ -663,9 +697,11 @@ impl ProblemKind {
             | ProblemKind::MachiningData
             | ProblemKind::TransformerTap
             | ProblemKind::TransformerRegulation
+            | ProblemKind::SizingMismatch
             | ProblemKind::MotorStart
             | ProblemKind::StarterCoordination
             | ProblemKind::SourceInterlock
+            | ProblemKind::IncomingSupply
             | ProblemKind::Plc => Severity::Warning,
             ProblemKind::MissingPart
             | ProblemKind::UnplacedDevice
@@ -694,6 +730,7 @@ impl ProblemKind {
             ProblemKind::ZeroLengthWire => "Zero-length wire",
             ProblemKind::MissingPart => "No part",
             ProblemKind::UndersizedWire => "Undersized wire",
+            ProblemKind::SettingOutsideRange => "Outside setting range",
             ProblemKind::WrongTerminalBlock => "Wrong terminal block",
             ProblemKind::CableCore => "Cable core",
             ProblemKind::TerminalUse => "Terminal use",
@@ -709,9 +746,11 @@ impl ProblemKind {
             ProblemKind::PowerConverterVoltage => "Converter voltage",
             ProblemKind::TransformerTap => "Transformer tap",
             ProblemKind::TransformerRegulation => "Transformer regulation",
+            ProblemKind::SizingMismatch => "Sizing and drawing",
             ProblemKind::MotorStart => "Motor start",
             ProblemKind::StarterCoordination => "Starter coordination",
             ProblemKind::SourceInterlock => "Source interlock",
+            ProblemKind::IncomingSupply => "Incoming supply",
             ProblemKind::ProtectiveConductor => "Protective conductor",
             ProblemKind::ResidualCurrent => "Residual current protection",
             ProblemKind::UnplacedDevice => "Unplaced device",
@@ -730,6 +769,7 @@ impl ProblemKind {
             ProblemKind::RailOverflow => "Rail overfull",
             ProblemKind::DeviceOffRail => "Device off its rail's middle",
             ProblemKind::FieldDeviceInCabinet => "Field device in the cabinet",
+            ProblemKind::OperatorDeviceInCabinet => "Operator device in cabinet",
             ProblemKind::DuctOverlap => "Duct over duct, rail or device",
             ProblemKind::DeviceTooDeep => "Device too deep",
             ProblemKind::DoorGapTight => "Door gap tight",
@@ -775,6 +815,7 @@ impl ProblemKind {
             ProblemKind::PointOccupied => "Terminal point full",
             ProblemKind::FerruleUse => "Ferrule at terminal",
             ProblemKind::PinNames => "Pin names",
+            ProblemKind::PeBlock => "PE terminal block",
         }
     }
 
@@ -792,6 +833,7 @@ impl ProblemKind {
             ProblemKind::ZeroLengthWire => "check.zero_length_wire",
             ProblemKind::MissingPart => "check.missing_part",
             ProblemKind::UndersizedWire => "check.undersized_wire",
+            ProblemKind::SettingOutsideRange => "check.setting_outside_range",
             ProblemKind::WrongTerminalBlock => "check.wrong_terminal_block",
             ProblemKind::CableCore => "check.cable_core",
             ProblemKind::TerminalUse => "check.terminal_use",
@@ -807,9 +849,11 @@ impl ProblemKind {
             ProblemKind::PowerConverterVoltage => "check.power_converter_voltage",
             ProblemKind::TransformerTap => "check.transformer_tap",
             ProblemKind::TransformerRegulation => "check.transformer_regulation",
+            ProblemKind::SizingMismatch => "check.sizing_mismatch",
             ProblemKind::MotorStart => "check.motor_start",
             ProblemKind::StarterCoordination => "check.starter_coordination",
             ProblemKind::SourceInterlock => "check.source_interlock",
+            ProblemKind::IncomingSupply => "check.incoming_supply",
             ProblemKind::ProtectiveConductor => "check.protective_conductor",
             ProblemKind::ResidualCurrent => "check.residual_current",
             ProblemKind::CableRating => "check.cable_rating",
@@ -828,6 +872,7 @@ impl ProblemKind {
             ProblemKind::RailOverflow => "check.rail_overflow",
             ProblemKind::DeviceOffRail => "check.device_off_rail",
             ProblemKind::FieldDeviceInCabinet => "check.field_device_in_cabinet",
+            ProblemKind::OperatorDeviceInCabinet => "check.operator_device_in_cabinet",
             ProblemKind::DuctOverlap => "check.duct_overlap",
             ProblemKind::DeviceTooDeep => "check.device_too_deep",
             ProblemKind::DoorGapTight => "check.door_gap_tight",
@@ -873,6 +918,7 @@ impl ProblemKind {
             ProblemKind::PointOccupied => "check.point_occupied",
             ProblemKind::FerruleUse => "check.ferrule_use",
             ProblemKind::PinNames => "check.pin_names",
+            ProblemKind::PeBlock => "check.pe_block",
         }
     }
 }
@@ -1009,7 +1055,8 @@ fn drop_double_terminal_warnings(problems: &mut Vec<Problem>) {
 /// current for `project` ([`Netlist::is_current`]).
 pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     debug_assert!(netlist.is_current(project), "netlist is stale");
-    let cx = Context::new(project);
+    let mut cx = Context::new(project);
+    cx.grouping = wire_size::duct_grouping(project, netlist, &calc::tables::TableSet::builtin());
     let mut problems = Vec::new();
     checks::unconnected_pins(&cx, &mut problems);
     checks::duplicate_tags(&cx, &mut problems);
@@ -1022,6 +1069,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     checks::zero_length_wires(&cx, &mut problems);
     checks::missing_parts(&cx, &mut problems);
     checks::undersized_wires(&cx, netlist, &mut problems);
+    checks::settings_outside_range(&cx, &mut problems);
     checks::wrong_terminal_blocks(&cx, &mut problems);
     checks::cable_cores(&cx, netlist, &mut problems);
     checks::terminal_use(&cx, netlist, &mut problems);
@@ -1058,11 +1106,14 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     house_rules::displayed_tags(&cx, &mut problems);
     house_rules::structure_codes(&cx, &mut problems);
     conn_points::run(&cx, &mut problems);
+    blue_pe::problems(&cx, &mut problems);
     pin_names::pin_names(&cx, &mut problems);
     converter_voltage::run(&cx, &mut problems);
     transformer_taps::run(&cx, netlist, &mut problems);
     transformer_regulation::run(&cx, netlist, &mut problems);
+    sizing_mismatch::run(&cx, &mut problems);
     starter_coordination::run(&cx, netlist, &mut problems);
+    incoming_supply::run(&cx, &mut problems);
     calc_checks::run(&cx, netlist, &mut problems);
     wire_size::problems(&cx, &calc::tables::TableSet::builtin(), &mut problems);
     terminal_range::problems(&cx, &calc::tables::TableSet::builtin(), &mut problems);
@@ -1138,9 +1189,18 @@ pub(crate) struct Context<'a> {
     pub(crate) by_device: HashMap<DeviceId, Vec<&'a SymbolInstance>>,
     /// The symbols drawing each terminal, in reading order.
     pub(crate) by_terminal: HashMap<TerminalId, Vec<&'a SymbolInstance>>,
+    /// The drawn pieces of the nets, built on first use.
+    pieces: std::cell::OnceCell<HashMap<Endpoint, usize>>,
+    /// Circuits bunched with each wire in a duct ([`wire_size::duct_grouping`]).
+    pub(crate) grouping: std::collections::BTreeMap<novo_core::WireId, u32>,
 }
 
 impl<'a> Context<'a> {
+    pub(crate) fn pieces(&self, netlist: &Netlist) -> &HashMap<Endpoint, usize> {
+        self.pieces
+            .get_or_init(|| protection::earth_fault::pieces(self.project, netlist))
+    }
+
     fn new(project: &'a Project) -> Context<'a> {
         let page_rank: HashMap<PageId, usize> = project
             .pages_in_order()
@@ -1180,6 +1240,8 @@ impl<'a> Context<'a> {
             page_rank,
             by_device,
             by_terminal,
+            pieces: std::cell::OnceCell::new(),
+            grouping: std::collections::BTreeMap::new(),
         }
     }
 

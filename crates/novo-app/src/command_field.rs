@@ -85,6 +85,9 @@ struct OpenField {
     category: Category,
     /// Scroll the selected card into view on the next frame.
     scroll: bool,
+    /// Enter came in the same frame as typed text: it picks on the next one,
+    /// when the rows are those of the whole word.
+    enter_waits: bool,
 }
 
 #[derive(Default)]
@@ -133,6 +136,7 @@ impl CommandField {
             at,
             category: Category::Start,
             scroll: true,
+            enter_waits: false,
         });
     }
 
@@ -359,6 +363,24 @@ impl CommandField {
             open.scroll = true;
         }
 
+        // The rows above were built before this frame's typing reached the
+        // box, so an Enter typed right behind a word (a slow frame batches
+        // them) would pick from the old rows, the recent parts.
+        let typing = !self.typed_early.is_empty()
+            || ctx.input(|i| {
+                i.events
+                    .iter()
+                    .any(|e| matches!(e, egui::Event::Text(_) | egui::Event::Paste(_)))
+            });
+        let waited = std::mem::take(&mut open.enter_waits);
+        let enter = if enter && typing {
+            open.enter_waits = true;
+            ctx.request_repaint();
+            false
+        } else {
+            enter || waited
+        };
+
         let width = if place { dims.width } else { WIDTH };
         let (pivot, pos) = match open.at {
             Some(at) => {
@@ -530,7 +552,11 @@ impl CommandField {
             _ => None,
         };
         self.rect = Some(area.response.rect);
-        if self.open.is_some() && area.response.clicked_elsewhere() {
+        // Next on the lesson card goes on with what is open here.
+        let on_card = ctx
+            .pointer_interact_pos()
+            .is_some_and(|p| crate::card_press::on_card(ctx, p));
+        if self.open.is_some() && area.response.clicked_elsewhere() && !on_card {
             self.close();
         }
         picked
@@ -935,6 +961,34 @@ mod tests {
             modifiers,
         });
         raw
+    }
+
+    #[test]
+    fn enter_typed_right_behind_a_word_picks_from_that_word() {
+        let library = Library::builtin().unwrap();
+        let keymap = Keymap::default();
+        let sources = Sources {
+            project: None,
+            library: Some(&library),
+            keymap: &keymap,
+            context: ready(),
+            lessons: &[],
+            macros: &[],
+            addons: &[],
+        };
+        let mut field = CommandField::default();
+        let ctx = egui::Context::default();
+        field.open(Mode::Place, None);
+        frame(&mut field, &ctx, &sources, input());
+        let mut typed = key(egui::Key::Enter);
+        typed
+            .events
+            .insert(0, egui::Event::Text("pushbutton".into()));
+        let (picked, _) = frame(&mut field, &ctx, &sources, typed);
+        assert_eq!(picked, None, "not from the rows of the empty field");
+        let first = field.rows(&sources)[0].target.clone();
+        let (picked, _) = frame(&mut field, &ctx, &sources, input());
+        assert_eq!(picked.map(|t| format!("{t:?}")), Some(format!("{first:?}")));
     }
 
     #[test]

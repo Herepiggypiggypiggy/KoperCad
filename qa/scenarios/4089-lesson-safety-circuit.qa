@@ -51,18 +51,27 @@ wait 6
 wait 12
 shot 04-fault-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 outputs
 expect "Outputs in series"
 shot 05-outputs-card
 wait 12
 shot 05-outputs-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
-note step 6 level
+note step 6 contacts
+expect "Where else the contactors act"
+shot 06-contacts-card
+wait 12
+shot 06-contacts-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 level
 expect "From wiring to a level"
-shot 06-level-card
+shot 07-level-card
 key ctrl+k
 wait 4
 text "Safety functions"
@@ -70,15 +79,16 @@ wait 6
 key Enter
 wait 6
 wait 12
-shot 06-level-after
+shot 07-level-after
 check_layout
-note step 7 done-reading
-expect "Safety functions read"
-shot 07-done-reading-card
+try click_text "Next"
 wait 12
-shot 07-done-reading-after
+note step 8 done-reading
+expect "Safety functions read"
+shot 08-done-reading-card
+wait 12
+shot 08-done-reading-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

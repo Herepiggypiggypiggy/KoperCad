@@ -27,6 +27,7 @@
 //! measurements.
 
 use std::collections::{HashMap, HashSet};
+use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
 use crate::plan::Plan;
 use crate::rules::{Explanation, RuleSet, Spec, Zone, plan_around};
@@ -165,6 +166,9 @@ pub(crate) struct Tweaks {
     /// (an extra pass of the planner when the plain rows leave devices off the plate): 0 never,
     /// 1 when both groups are in one zone, 2 across zones too.
     pub join: u8,
+    /// A head and the devices that name it (`layout.group`) may be split over two rows: only
+    /// when keeping them together would leave a device off the plate.
+    pub split_groups: bool,
 }
 
 /// Whether the device has a known limit close to the ambient.
@@ -366,6 +370,39 @@ impl Search<'_> {
 /// The heat-aware plan, or `None` when heat awareness is off or nothing gives
 /// off enough heat to matter (the caller then plans by the rules alone).
 pub(crate) fn optimise(
+    plate: &Plate,
+    specs: &[Spec],
+    rules: &RuleSet,
+    first: u64,
+    top: f64,
+    blocked: &[Rect],
+) -> Option<(Plan, Explanation)> {
+    // The search is a function of these inputs alone and takes a good part of a second, and
+    // sizing a cabinet asks for the same plate again and again: keep the answers.
+    let key = format!("{plate:?}|{specs:?}|{rules:?}|{first}|{top:?}|{blocked:?}");
+    if let Some(found) = cache().get(&key) {
+        return found.clone();
+    }
+    let found = search_for(plate, specs, rules, first, top, blocked);
+    let mut kept = cache();
+    if kept.len() >= CACHE_ENTRIES {
+        kept.clear();
+    }
+    kept.insert(key, found.clone());
+    found
+}
+
+/// Answers of [`optimise`] that are kept, by everything they were computed from.
+const CACHE_ENTRIES: usize = 1024;
+
+type Answers = HashMap<String, Option<(Plan, Explanation)>>;
+
+fn cache() -> MutexGuard<'static, Answers> {
+    static CACHE: LazyLock<Mutex<Answers>> = LazyLock::new(Mutex::default);
+    CACHE.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+fn search_for(
     plate: &Plate,
     specs: &[Spec],
     rules: &RuleSet,
@@ -615,6 +652,12 @@ fn best_move(
     let mut moves: Vec<(Tweaks, Vec<u64>)> = Vec::new();
     let mut consider = |next: Tweaks, touched: Vec<u64>| moves.push((next, touched));
     for (id, _) in picked {
+        // Modules of a rack (controller, interface and I/O cards) plug into their neighbour:
+        // they stay side by side in the order of their numbers. A lone controller is not a rack.
+        if specs.iter().any(|s| s.id == id && s.rack) && specs.iter().filter(|s| s.rack).count() > 1
+        {
+            continue;
+        }
         // Slides along the rail.
         let pad = tw.pad.get(&id).copied().unwrap_or(0.0);
         for step in SLIDES {
@@ -710,6 +753,7 @@ mod tests {
             loss_w: Some(loss),
             limit_c: limit,
             surface: None,
+            rack: false,
         }
     }
 
@@ -899,5 +943,31 @@ mod tests {
                 .heat
                 .is_some()
         );
+    }
+
+    #[test]
+    fn rack_modules_stay_side_by_side_in_their_order() {
+        let mut specs: Vec<Spec> = (1..=6)
+            .map(|n| {
+                let loss = if n % 2 == 0 { 25.0 } else { 0.5 };
+                let limit = (n % 3 == 0).then_some(40.0);
+                let mut s = spec(n, "A", 35.0, 100.0, loss, limit);
+                s.sort_key = format!("A{n:06}");
+                s.rack = true;
+                s
+            })
+            .collect();
+        specs.push(spec(20, "G", 90.0, 120.0, 60.0, None));
+        let rules = RuleSet::default();
+        let plate = Plate {
+            width: 600.0,
+            height: 800.0,
+            margin: 20.0,
+        };
+        let (plan, _) = crate::rules::place_all_explained(&plate, &specs, &rules, 1, 0.0);
+        let mut modules: Vec<_> = plan.placements.iter().filter(|p| p.id <= 6).collect();
+        modules.sort_by(|a, b| a.y.total_cmp(&b.y).then(a.x.total_cmp(&b.x)));
+        let order: Vec<u64> = modules.iter().map(|p| p.id).collect();
+        assert_eq!(order, [1, 2, 3, 4, 5, 6]);
     }
 }

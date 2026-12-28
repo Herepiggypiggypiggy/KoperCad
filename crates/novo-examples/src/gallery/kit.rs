@@ -439,6 +439,11 @@ impl<'a, 't> Kit<'a, 't> {
             .project()
             .get::<SymbolInstance>(symbol)
             .expect("the symbol was placed");
+        // A card channel has one terminal, numbered after its channel, so the wiring can
+        // name it by the library's "1".
+        if instance.pins.len() == 1 && instance.properties.contains_key(novo_plc::card::CHANNEL) {
+            return 0;
+        }
         let index = instance
             .pins
             .iter()
@@ -659,7 +664,8 @@ impl<'a, 't> Kit<'a, 't> {
             self.tx.assign_core(cable, core, Some(*wire))?;
         }
         self.tx.update::<novo_core::Cable>(cable, |c| {
-            c.length_m = Some(length_m);
+            // A length of 0 is a length nobody has stated: the reports must not print "0 m".
+            c.length_m = (length_m > 0.0).then_some(length_m);
             c.description = description.into();
         })?;
         Ok(cable)
@@ -1028,16 +1034,21 @@ pub fn style_strip(
     parts: &mut Parts,
     strip: DeviceId,
     blocks: usize,
+    conductor_mm2: Option<f64>,
 ) -> ModelResult<()> {
-    size_strip(tx, strip, blocks, 5.2)?;
+    let size = conductor_mm2
+        .filter(|mm2| *mm2 > 2.5)
+        .and_then(|mm2| novo_parts::pick_terminal(mm2, None));
+    size_strip(tx, strip, blocks, size.map_or(5.2, |s| s.width_mm))?;
     // Phoenix Contact UT 2,5 (3044076): operating range up to +110 C (maker data, as listed by
     // RS Components and the maker's certificate); the strip is judged against it in the heat gate.
     tx.set_property(strip, "max_ambient_c", Some(Value::Float(110.0)))?;
     for (kind, order) in [
         (novo_core::TerminalKind::Feedthrough, "3044076"),
-        (novo_core::TerminalKind::Neutral, "3044076"),
-        (novo_core::TerminalKind::ProtectiveEarth, "3044089"),
+        (novo_core::TerminalKind::Neutral, "3044089"),
+        (novo_core::TerminalKind::ProtectiveEarth, "3044092"),
     ] {
+        let order = size.and_then(|s| s.order_number(kind)).unwrap_or(order);
         let part = parts.catalog_part(tx, "Phoenix Contact", order)?;
         tx.update::<Device>(strip, |d| {
             d.properties.insert(

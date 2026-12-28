@@ -1,0 +1,197 @@
+# TIN-211 fault lesson: a PLC or sensor fault is put into the live circuit when the report step opens.
+# Base: the spec-built PLC cabinet (examples/plc-cabinet).
+format = 1
+id = "tin-fault-plc-output-dead"
+version = 1
+status = "early"
+kind = "challenge"
+title = "Fault: the PLC output does not switch"
+title_nl = "Fout: de PLC-uitgang schakelt niet"
+explain = "The digital output card -A3 did not drive its pins. The command was there, the coil was good, and no voltage left the card: the card is at fault."
+explain_nl = "De digitale uitgangskaart -A3 stuurde zijn pennen niet aan. Het commando was er, de spoel was goed en er kwam geen spanning uit de kaart: de kaart is stuk."
+summary = "The output is commanded on but the contactor does not pull in. Test the load and the wiring before you blame the output card."
+summary_nl = "De uitgang is aangestuurd maar de contactor trekt niet aan. Test eerst de belasting en de bedrading voor je de uitgangskaart de schuld geeft."
+track = "fault-finding"
+paths = [{ id = "tin-plc-faults", order = 101 }]
+order = 114
+level = "intermediate"
+minutes = 10
+topics = ["simulation", "live", "troubleshooting", "fault-finding", "plc"]
+needs = ["live-view"]
+next = ["tin-fault-plc-output-stuck-on"]
+project = "@example:plc-cabinet"
+page = "Digital outputs"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+You will find this fault the way a technician does on site: by trying the circuit and testing it. The live view lets you operate contacts and see where voltage is, without changing the drawing.
+"""
+text_nl = """
+Je vindt deze fout zoals een monteur ter plaatse: door het schema te proberen en te testen. Met de live-weergave bedien je contacten en zie je waar spanning staat, zonder de tekening te veranderen.
+"""
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+hints = ["The live view is switched on from the Simulate menu or with its key."]
+hints_nl = ["De live-weergave zet je aan via het menu Simulate of met de sneltoets."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+The operator says: the conveyor does not start. The program switches the output, but the conveyor contactor **-K21** stays still. The circuit has one fault in it, and you will not be told where.
+"""
+text_nl = """
+De bediener zegt: de transportband start niet. Het programma schakelt de uitgang, maar de contactor **-K21** van de band blijft stil. In het schema zit een fout en je hoort niet waar.
+"""
+plant = [ { defect = "plc_output_dead", at = "-A3:1" } ]
+
+[[step]]
+id = "command"
+title = "Switch the output by hand"
+title_nl = "Schakel de uitgang met de hand"
+text = """
+The badge on a **DO** box switches that output by hand. Click the badge of the first box of **-A3**, above **-K21**, and look at the wire and the coil.
+"""
+text_nl = """
+Het bolletje op een vak **DO** schakelt die uitgang met de hand. Klik op het bolletje van het eerste vak van **-A3**, boven **-K21**, en kijk naar de draad en de spoel.
+"""
+how = ["Click the badge on the first DO box of -A3, then pick what you see."]
+how_nl = ["Klik op het bolletje op het eerste vak DO van -A3 en kies wat je ziet."]
+pause = true
+expect = { predicted = true }
+solve = [ { live_coil = { device = "-A3", output = true } }, { choose = 2 } ]
+[step.predict]
+options = ["The badge fills, the wire turns red and -K21 pulls in", "The badge does not fill, so the command never gets to the card", "The badge fills, but the wire stays grey and -K21 stays out"]
+options_nl = ["Het bolletje vult, de draad wordt rood en -K21 trekt aan", "Het bolletje vult niet, dus het commando komt nooit bij de kaart aan", "Het bolletje vult, maar de draad blijft grijs en -K21 trekt niet aan"]
+answer = 2
+why = "The command is on, yet nothing comes out of the output. So the fault is after the command: the card, or whatever it drives."
+why_nl = "Het commando staat aan, toch komt er niets uit de uitgang. De fout zit dus na het commando: in de kaart of in wat hij aanstuurt."
+
+[[step]]
+id = "coil"
+title = "Test the coil"
+title_nl = "Test de spoel"
+text = """
+A dead coil would also leave the conveyor still. Measure across it, **-K21:A1** to **-K21:A2**. A good coil shows a resistance, not OL.
+"""
+text_nl = """
+Ook een kapotte spoel houdt de band stil. Meet erover, **-K21:A1** naar **-K21:A2**. Een goede spoel toont een weerstand, geen OL.
+"""
+how = ["In the Live potentials section press Measure, then Resistance. Click pin -K21:A1 and then pin -K21:A2 on the drawing."]
+how_nl = ["Druk in de sectie Live potentials op Measure en dan Resistance. Klik op de tekening op pen -K21:A1 en daarna op pen -K21:A2."]
+hints = ["The reading on a winding is an estimate, but a broken winding would read OL."]
+hints_nl = ["De meting op een wikkeling is een schatting, maar een gebroken wikkeling geeft OL."]
+expect = { measured = { kind = "resistance", between = ["-K21:A1", "-K21:A2"], open = false } }
+solve = [ { measure = { kind = "resistance", between = ["-K21:A1", "-K21:A2"] } } ]
+
+[[step]]
+id = "kind"
+title = "What kind of fault is it?"
+title_nl = "Wat voor soort fout is het?"
+text = """
+The command is on, the coil is good, and the wire from the card carries nothing. Decide what fits.
+"""
+text_nl = """
+Het commando staat aan, de spoel is goed en de draad vanaf de kaart draagt niets. Bepaal wat past.
+"""
+how = ["Pick the option that fits what you saw."]
+how_nl = ["Kies de optie die past bij wat je zag."]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["The coil of -K21 is open and cannot pull in", "The output card does not drive its pin", "A contact in the program is wrong"]
+options_nl = ["De spoel van -K21 is onderbroken en kan niet aantrekken", "De uitgangskaart stuurt zijn pen niet aan", "Een contact in het programma klopt niet"]
+answer = 1
+why = "The coil measured good, and the badge shows the command is on, so the program side is done. The voltage simply does not leave the card."
+why_nl = "De spoel mat goed en het bolletje toont dat het commando aan staat, dus het programma heeft gedaan wat het moet. De spanning komt gewoon niet uit de kaart."
+
+[[step]]
+id = "find"
+title = "Name the device with the fault"
+title_nl = "Noem het apparaat met de fout"
+text = """
+**Goal:** name the device at fault. The other outputs of the same card are dead too: you can try one.
+"""
+text_nl = """
+**Doel:** noem het apparaat met de fout. De andere uitgangen van dezelfde kaart zijn ook dood: je kunt er een proberen.
+"""
+how = ["Pick the device you will repair."]
+how_nl = ["Kies het apparaat dat je gaat herstellen."]
+pause = true
+expect = { predicted_right = true }
+solve = [ { choose = 3 } ]
+[step.predict]
+options = ["The contactor -K21", "The terminal strip -X2", "The DC power supply -G1 in the cabinet", "The digital output card -A3"]
+options_nl = ["De contactor -K21", "De klemmenstrook -X2", "De DC-voeding -G1 in de schakelkast", "De digitale uitgangskaart -A3"]
+answer = 3
+why = "Every output of -A3 stays dead while its command is on, which points at the card. On a real machine also check the card's own supply and its fuse before replacing it."
+why_nl = "Elke uitgang van -A3 blijft dood terwijl het commando aan staat, en dat wijst naar de kaart. Controleer bij een echte machine ook de eigen voeding en zekering van de kaart voor je hem vervangt."
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the fault. It is hidden, so the Defects card shows no row for it: you repair it by naming the device it sits on. On a real machine you would isolate the supply before you touch anything.
+"""
+text_nl = """
+**Doel:** herstel de fout. Hij is verborgen, dus de Defects-kaart toont er geen rij voor: je herstelt hem door het apparaat te noemen. Bij een echte machine schakel je eerst de voeding uit voor je iets aanraakt.
+"""
+how = ["Open the Defects card: the Simulate menu, Defects and walk-throughs, or search for it with the command search.", "In the Defects card click the field Faulty device (if the card is cut off, first drag it free of the stack with its float icon), type the tag of the device, and press Repair this device."]
+how_nl = ["Open de Defects-kaart: het menu Simulate, Defects and walk-throughs, of zoek hem met de opdrachtzoeker.", "Klik in de Defects-kaart in het veld Faulty device (is de kaart afgesneden, maak hem dan eerst los uit de stapel met zijn zweefpictogram), typ de tag van het apparaat en druk op Repair this device."]
+hints = ["A hidden fault has no row: type the tag of the device in the field Faulty device.", "There is one fault. Type -A3 and press Repair this device."]
+hints_nl = ["Een verborgen fout heeft geen rij: typ de tag van het apparaat in het veld Faulty device.", "Er is een fout. Typ -A3 en druk op Repair this device."]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "-A3" } ]
+
+[[step]]
+id = "off"
+title = "Switch the output off"
+title_nl = "Zet de uitgang uit"
+text = """
+Before the proof, switch the same output off again, so that the next step shows that your command alone starts **-K21**.
+"""
+text_nl = """
+Zet voor het bewijs dezelfde uitgang weer uit, zodat de volgende stap toont dat jouw commando alleen **-K21** start.
+"""
+how = ["If the badge on the first DO box of -A3 is filled, click it once to switch the output off. If it is already empty, leave it and press {ui:build_order.next}."]
+how_nl = ["Is het bolletje op het eerste vak DO van -A3 gevuld, klik er dan een keer op om de uitgang uit te zetten. Is het al leeg, laat het zo en druk op {ui:build_order.next}."]
+hints = ["The badge is empty when the output is off. If it does not change, click it once more."]
+hints_nl = ["Het bolletje is leeg als de uitgang uit is. Verandert het niet, klik dan nog een keer."]
+expect = { not = { coil_on = "-K21" } }
+solve = [ { live_coil = { device = "-A3", output = true } }, { live_coil = { device = "-A3", output = true } } ]
+
+[[step]]
+id = "verify"
+title = "Prove the repair"
+title_nl = "Bewijs het herstel"
+text = """
+Switch the output on by hand once more. The wire turns red and **-K21** pulls in.
+"""
+text_nl = """
+Zet de uitgang nog een keer met de hand aan. De draad wordt rood en **-K21** trekt aan.
+"""
+how = ["Click the badge on the first DO box of -A3."]
+how_nl = ["Klik op het bolletje op het eerste vak DO van -A3."]
+hints = ["The coil symbol shows filled when it is pulled in."]
+hints_nl = ["Het spoelsymbool is gevuld als de contactor is aangetrokken."]
+expect = { coil_on = "-K21" }
+solve = [ { live_coil = { device = "-A3", output = true } } ]
+
+[[step]]
+id = "done"
+title = "Write the fault report"
+title_nl = "Schrijf het storingsrapport"
+text = """
+Write what was seen, the kind of fault, the card and the repair, and that the coil of -K21 was tested first. You can now tell a dead output from a broken load and prove the repair by switching by hand. Next: an output that stays on.
+"""
+text_nl = """
+Schrijf op wat er is gezien, het soort fout, de kaart en de reparatie, en dat de spoel van -K21 eerst is getest. Je kunt nu een dode uitgang onderscheiden van een kapotte belasting en de reparatie bewijzen door met de hand te schakelen. Volgende: een uitgang die aan blijft.
+"""

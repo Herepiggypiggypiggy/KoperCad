@@ -81,7 +81,7 @@ type InputValue = (String, bool);
 
 /// The numbers a device states for the calculations: property key, label,
 /// unit and what a typical entry looks like. `trip_curve` is a letter.
-pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 56] = [
+pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 59] = [
     ("rated_current_a", "Rated current", "A", "16"),
     ("loop_supply_v", "Loop supply voltage", "V", "24"),
     ("loop_min_v", "Minimum terminal voltage", "V", "12"),
@@ -124,6 +124,15 @@ pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 56] = [
     ("standby_w", "Standby power (machine stopped)", "W", "12"),
     ("distance_m", "Distance from supply", "m", "400"),
     ("network", "Voltage network", "name", "Drive"),
+    // Hazardous area (Check > the plant data lines read them).
+    ("zone", "Hazardous zone", "0 1 2 20 21 22", "1"),
+    (
+        "ex_marking",
+        "Ex marking",
+        "as on the plate",
+        "II 2G Ex eb IIC T3",
+    ),
+    ("ip_required", "IP code the place needs", "IP", "IP65"),
     ("output_voltage_v", "Output voltage", "V", "24"),
     ("secondary_voltage_v", "Secondary voltage", "V", "48"),
     ("rated_power_va", "Rated power", "VA", "160"),
@@ -218,7 +227,26 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
     // A push button or selector (class S) switches a control circuit: it protects nothing
     // and carries no load of its own (finding L8-11).
     let control = letter.starts_with('S') && !protective;
+    // A transmitter or sensor breaks no fault current and has no relay setting.
+    let sensor = letter.starts_with('B') && !protective;
+    // A motor (class M) is protected by others: no trip curve or breaking capacity of its own
+    // (walk batch 33).
+    let motor = letter.starts_with('M') && !protective;
     match key {
+        "breaking_capacity_ka"
+        | "trip_curve"
+        | "let_through_i2t"
+        | "let_through_i2t_source"
+        | "setting_min_a"
+        | "setting_max_a"
+        | "selectivity_pairs"
+        | "backup_pairs"
+        | "trip_unit"
+        | "ac3_current_a"
+            if sensor =>
+        {
+            false
+        }
         "sccr_ka"
         | "setting_min_a"
         | "setting_max_a"
@@ -246,6 +274,8 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "selectivity_pairs"
         | "backup_pairs"
         | "trip_unit"
+        | "ac3_current_a"
+        | "flc_a"
             if signal =>
         {
             false
@@ -258,7 +288,7 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "setting_max_a"
         | "selectivity_pairs"
         | "backup_pairs"
-        | "trip_unit" => !contactor,
+        | "trip_unit" => !(contactor || motor),
         // The 4-20 mA loop budget is stated on a transmitter or sensor (class B).
         "loop_supply_v" | "loop_min_v" | "loop_max_ma" | "loop_series_ohm" => {
             letter.starts_with('B')
@@ -292,7 +322,8 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "power_factor"
         | "load_profile" => letter.starts_with('M'),
         "rcd_ma" | "rcd_type" | "rcd_selective" | "circuit_length_m" => protective && !contactor,
-        "leakage_ma" => letter.starts_with('X') || letter.starts_with('E'),
+        // Loads that leak to earth: sockets, heating, and drives with their filters.
+        "leakage_ma" => ['X', 'E', 'T', 'U'].iter().any(|c| letter.starts_with(*c)),
         _ => true,
     }
 }
@@ -322,18 +353,10 @@ fn visible_inputs<'a>(
         .collect()
 }
 
-/// The grey text of an empty input row. A typical entry is marked "e.g." so
-/// it is not read as the device's value (audit C-49: "25" beside a 9 A
-/// contactor looked like a stored AC-3 current).
-fn input_hint(key: &str, typical: &str) -> String {
-    if matches!(
-        key,
-        "trip_curve" | "vector_group" | "rcd_type" | "rcd_selective"
-    ) {
-        typical.to_owned()
-    } else {
-        format!("e.g. {typical}")
-    }
+/// The faded text in an empty box. Always "e.g.": a bare `C` or `Dyn11` looked
+/// like a value that was already filled in.
+fn input_hint(typical: &str) -> String {
+    format!("e.g. {typical}")
 }
 
 /// Reads an entry for a calculation input: empty clears it, `trip_curve`
@@ -343,8 +366,28 @@ pub(super) fn parse_device_input(key: &str, text: &str) -> Result<Option<Value>,
     if text.is_empty() {
         return Ok(None);
     }
-    if key == "network" {
+    if key == "network" || key == "ex_marking" {
         return Ok(Some(Value::Text(text.to_owned())));
+    }
+    if key == "zone" {
+        let zones = novo_checks::plant::ZONES;
+        if let Some(zone) = zones.iter().find(|z| **z == text) {
+            return Ok(Some(Value::Text((*zone).to_owned())));
+        }
+        if text.eq_ignore_ascii_case("safe") {
+            return Ok(Some(Value::Text("safe".to_owned())));
+        }
+        return Err(format!(
+            "\"{text}\" is not a zone: use 0, 1, 2, 20, 21, 22 or safe"
+        ));
+    }
+    if key == "ip_required" {
+        return match novo_checks::plant::parse_ip(text) {
+            Some((solids, water)) => Ok(Some(Value::Text(format!("IP{solids}{water}")))),
+            None => Err(format!(
+                "\"{text}\" is not an IP code: use for example IP65"
+            )),
+        };
     }
     if key == "vector_group" {
         return match novo_sim::transformer::VectorGroup::parse(text) {
@@ -452,7 +495,7 @@ pub(super) struct Relation {
 /// The inspector's fields while they are edited.
 #[derive(Debug, Default)]
 pub(super) struct InspectorState {
-    device: Option<DeviceId>,
+    pub(super) device: Option<DeviceId>,
     tag: String,
     description: String,
     delay: String,
@@ -465,10 +508,20 @@ pub(super) struct InspectorState {
     pub(super) pinned: bool,
     /// What placing left selected, until it is clicked or the selection moves on.
     just_placed: Vec<AnyId>,
+    /// The device a click in the live view switched: it stays selected without the card
+    /// opening over the Live card and moving the view (PW-B-021).
+    pub(super) live_switched: Option<novo_core::SymbolId>,
     /// The Part row's search list.
     picker: PartPicker,
     /// What was shown last, drawn while the panel slides away.
     leaving: Option<(DeviceInfo, bool)>,
+}
+
+impl InspectorState {
+    /// Another project is open: an open part search would still list the old one's matches.
+    pub(super) fn close_picker(&mut self) {
+        self.picker.close();
+    }
 }
 
 /// What an inspector click or edit asks for.
@@ -715,10 +768,29 @@ impl NovoApp {
             self.wb.inspector.just_placed.clear();
         }
         let quiet = !self.wb.inspector.just_placed.is_empty() && self.learn_wants_quiet_inspector();
+        // Wires picked together with devices or texts are a mixed selection: the card
+        // says what is selected instead of showing one kind's fields (PW-A-018).
+        let has_wire = selection.iter().any(|id| matches!(id, AnyId::Wire(_)));
+        let mixed = has_wire
+            && selection
+                .iter()
+                .any(|id| !matches!(id, AnyId::Wire(_) | AnyId::Junction(_)));
+        // A click on the sheet or another selection shows the card again.
+        if let Some(switched) = self.wb.inspector.live_switched
+            && (!self.wb.live.on
+                || selection != [AnyId::Symbol(switched)]
+                || ctx.input(|i| {
+                    i.pointer.primary_pressed()
+                        && i.pointer.interact_pos().is_some_and(|p| canvas.contains(p))
+                }))
+        {
+            self.wb.inspector.live_switched = None;
+        }
+        let switched = self.wb.inspector.live_switched.is_some() && !self.wb.inspector.pinned;
         let device = self
             .backend
             .document()
-            .filter(|_| !placing && !quiet)
+            .filter(|_| !placing && !quiet && !mixed && !switched)
             .and_then(|doc| selected_device(doc.project(), &selection));
         // An edit not yet committed (the field still has the cursor) is kept
         // when the selection moves off the device, or clears.
@@ -726,6 +798,11 @@ impl NovoApp {
             && device != Some(editing)
         {
             self.commit_inspector_edit(editing);
+        }
+        // Another device starts at its tag, not where the last one was scrolled to
+        // (PC2-349).
+        if device.is_some() && self.wb.inspector.device != device {
+            super::panel_dock::scroll_to_top(ctx, "inspector");
         }
         let slide = ctx.animate_bool_with_time(
             egui::Id::new("inspector_slide"),
@@ -741,9 +818,16 @@ impl NovoApp {
             None if self.wb.inspector.pinned => [0.0, card],
             None => [0.0, 0.0],
         };
-        // Split, the card is docked beside the panes or belongs to none of them:
-        // no pane gives up room for it (a narrow one would shrink to a stamp).
-        let room = if self.split.active() {
+        // Docked, the card takes its own column; split, it is beside the panes or
+        // belongs to none of them (a narrow pane would shrink to a stamp). Either
+        // way the drawing gives up no room for it, so a click does not rezoom it
+        // under the pointer (PC2-68).
+        // Floated by the person it sits where they put it, not at the right edge: making room
+        // there fitted the page into a sliver (PC2-300).
+        let room = if self.split.active()
+            || super::panel::stands_docked(ctx, "inspector")
+            || super::panel_dock::was_floated(ctx, "inspector")
+        {
             [0.0, 0.0]
         } else {
             room
@@ -757,16 +841,16 @@ impl NovoApp {
             }
             return;
         }
-        if device.is_none() && self.wire_panel(ctx, canvas) {
+        if device.is_none() && !mixed && self.wire_panel(ctx, canvas) {
             return;
         }
-        if device.is_none() && self.feed_panel(ctx, canvas) {
+        if device.is_none() && !quiet && self.feed_panel(ctx, canvas) {
             self.wb.inspector.leaving = None;
             return;
         }
         if device.is_none() {
             let devices = self.multi_selected_devices();
-            if devices.len() >= 2 && self.multi_inspector(ctx, canvas, &devices) {
+            if (devices.len() >= 2 || mixed) && self.multi_inspector(ctx, canvas, &devices) {
                 self.wb.inspector.leaving = None;
                 return;
             }
@@ -823,6 +907,7 @@ impl NovoApp {
         self.wb.inspector = InspectorState {
             pinned,
             just_placed: std::mem::take(&mut self.wb.inspector.just_placed),
+            live_switched: self.wb.inspector.live_switched,
             ..InspectorState::default()
         };
         if pinned {
@@ -1501,6 +1586,7 @@ fn behaviour_fields(
                     .desired_width(f32::INFINITY),
             )
         });
+        select_whole_value(ui, &delay, &state.delay);
         if committed(ui, &delay)
             && let Ok(seconds) = state.delay.trim().parse::<f64>()
             && seconds >= 0.0
@@ -1571,13 +1657,12 @@ fn part_row(
             (false, false) => "Change...",
         };
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if widgets::ghost_button(ui, label)
-                .on_hover_text(format!(
-                    "Pick this device's part from the catalog (Parts window: {}, Parts)",
-                    super::tips::key_or(ui.ctx(), "view.command_palette", "search")
-                ))
-                .clicked()
-            {
+            let button = widgets::ghost_button(ui, label).on_hover_text(format!(
+                "Pick this device's part from the catalog (Parts window: {}, Parts)",
+                super::tips::key_or(ui.ctx(), "view.command_palette", "search")
+            ));
+            super::field_anchors::note(ui.ctx(), "inspector.part", button.rect);
+            if button.clicked() {
                 state.picker.toggle();
             }
             ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
@@ -1868,6 +1953,15 @@ pub(super) fn select_all(ctx: &egui::Context, id: egui::Id, text: &str) {
     }
 }
 
+/// A double or triple click in a number field takes the whole value, so that typing replaces it.
+/// egui takes only the digits up to the decimal point on a double click, and a slow third click
+/// counts as a double one: typing 4 over 2.5 then gave 2.4 (walk build 8).
+pub(super) fn select_whole_value(ui: &egui::Ui, response: &egui::Response, text: &str) {
+    if response.double_clicked() || response.triple_clicked() {
+        select_all(ui.ctx(), response.id, text);
+    }
+}
+
 /// Asks the edit `id` to select all of its text when it next has focus
 /// (focus requested from outside, as F2 does for the inspector's tag).
 pub(super) fn select_all_when_focused(ctx: &egui::Context, id: egui::Id) {
@@ -2127,6 +2221,7 @@ fn spec_section(
                     format!("{aside}\n{}", k.key)
                 })
             });
+            select_whole_value(ui, &r, &text);
             if r.has_focus() {
                 ui.data_mut(|d| d.insert_temp(id, text.clone()));
             }
@@ -2238,6 +2333,36 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
     } else {
         format!("{set} set")
     };
+    // A lesson step that points at one of these rows opens the section and brings the row into
+    // view, once per step and device: the section may have been left folded by an earlier step.
+    let target: Option<(String, String)> = ui
+        .ctx()
+        .data(|d| d.get_temp(egui::Id::new("learn_inputs_target")))
+        .flatten();
+    let reveal = target.and_then(|(step, row)| {
+        let row = match row.as_str() {
+            "rated_current" => "rated_current_a".to_owned(),
+            _ => row,
+        };
+        let done = egui::Id::new(("learn_inputs_revealed", step, info.device));
+        let frames = ui.data(|d| d.get_temp::<u8>(done)).unwrap_or(0);
+        if frames == 0 && rows.iter().any(|((key, ..), _)| *key == row) {
+            let id = ui.make_persistent_id("inspector_calc_inputs");
+            let mut state = egui::collapsing_header::CollapsingState::load_with_default_open(
+                ui.ctx(),
+                id,
+                true,
+            );
+            state.set_open(true);
+            state.store(ui.ctx());
+        }
+        // The section opens over a few frames, so keep scrolling until it has settled.
+        (frames < 30).then(|| {
+            ui.data_mut(|d| d.insert_temp(done, frames + 1));
+            ui.ctx().request_repaint();
+            row
+        })
+    });
     widgets::collapsing_section(
         ui,
         "inspector_calc_inputs",
@@ -2261,12 +2386,28 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
                     let field = ui.add(
                         egui::TextEdit::singleline(&mut text)
                             .id(id)
-                            .hint_text(input_hint(key, hint))
+                            .hint_text(input_hint(hint))
                             .desired_width(f32::INFINITY),
                     );
-                    if *key == "rated_current_a" {
-                        super::field_anchors::note(ui.ctx(), "inspector.rated_current", field.rect);
+                    // Named so that a walk finds the row wherever the pane has scrolled it.
+                    let anchor = match *key {
+                        "rated_current_a" => Some("inspector.rated_current"),
+                        "zone" => Some("inspector.zone"),
+                        "ex_marking" => Some("inspector.ex_marking"),
+                        "efficiency_pct" => Some("inspector.efficiency_pct"),
+                        "power_factor" => Some("inspector.power_factor"),
+                        "load_profile" => Some("inspector.load_profile"),
+                        "standby_w" => Some("inspector.standby_w"),
+                        "start_method" => Some("inspector.start_method"),
+                        _ => None,
+                    };
+                    if let Some(anchor) = anchor {
+                        super::field_anchors::note(ui.ctx(), anchor, field.rect);
                     }
+                    if reveal.as_deref() == Some(*key) {
+                        field.scroll_to_me(Some(egui::Align::Center));
+                    }
+                    select_whole_value(ui, &field, &text);
                     field.on_hover_text(if *from_part {
                         format!("{key}: from the part. Type to override on this device.")
                     } else {
@@ -2433,6 +2574,22 @@ mod tests {
             Some(Value::Text("electronic".into()))
         );
         assert!(parse_device_input("trip_unit", "thermal").is_err());
+        let text = |v: &str| Some(Value::Text(v.to_owned()));
+        assert_eq!(parse_device_input("zone", " 1 ").unwrap(), text("1"));
+        assert_eq!(parse_device_input("zone", "Safe").unwrap(), text("safe"));
+        assert!(parse_device_input("zone", "3").is_err());
+        assert_eq!(
+            parse_device_input("ex_marking", "II 2G Ex eb").unwrap(),
+            text("II 2G Ex eb")
+        );
+        assert_eq!(
+            parse_device_input("ip_required", "ip 65").unwrap(),
+            text("IP65")
+        );
+        assert!(parse_device_input("ip_required", "wet").is_err());
+        for letter in ["M", "B", "Q", "K"] {
+            assert!(input_applies("zone", letter, false), "{letter}");
+        }
     }
 
     #[test]
@@ -2501,10 +2658,15 @@ mod tests {
                 !input_applies(key, "KM", false),
                 "{key} on a motor contactor"
             );
-            for code in ["Q", "QF", "F", "FU", "FR", "M", "X", ""] {
+            for code in ["Q", "QF", "F", "FU", "FR", "X", ""] {
                 assert!(input_applies(key, code, false), "{key} on {code:?}");
             }
         }
+        // A motor is protected by others (walk batch 33), but keeps its power and current.
+        for key in protective {
+            assert!(!input_applies(key, "M", false), "{key} on a motor");
+        }
+        assert!(input_applies("power_w", "M", false) && input_applies("flc_a", "M", false));
         // An overload relay drawn with a K tag is still a protective device.
         for key in protective {
             assert!(input_applies(key, "K", true), "{key} on a K-tagged relay");
@@ -2525,6 +2687,7 @@ mod tests {
         assert!(input_applies("rated_current_a", "S", false));
         assert!(input_applies("rated_current_a", "H", false));
         assert!(input_applies("power_w", "H", false));
+        assert!(!input_applies("ac3_current_a", "H", false) && !input_applies("flc_a", "H", false));
         for code in ["K", "KM", "QF", "M"] {
             assert!(input_applies("rated_current_a", code, false));
             assert!(input_applies("ac3_current_a", code, false));
@@ -2813,5 +2976,121 @@ mod start_input_tests {
             parse_device_input("load_torque_ratio", "0,5"),
             Ok(Some(Value::Float(0.5)))
         );
+    }
+
+    #[test]
+    fn a_double_or_triple_click_in_a_number_field_replaces_the_whole_value() {
+        for clicks in [2, 3] {
+            let ctx = egui::Context::default();
+            let mut text = "2.5".to_owned();
+            let mut rect = egui::Rect::NOTHING;
+            let mut time = 0.0;
+            let mut run = |events: Vec<egui::Event>, text: &mut String, rect: &mut egui::Rect| {
+                time += 0.05;
+                let input = egui::RawInput {
+                    events,
+                    time: Some(time),
+                    ..Default::default()
+                };
+                let mut out = ctx.run_ui(input, |ui| {
+                    let r = ui.add(egui::TextEdit::singleline(text));
+                    super::select_whole_value(ui, &r, text);
+                    *rect = r.rect;
+                });
+                out.textures_delta.clear();
+            };
+            run(Vec::new(), &mut text, &mut rect);
+            let pos = rect.left_center() + egui::vec2(8.0, 0.0);
+            run(vec![egui::Event::PointerMoved(pos)], &mut text, &mut rect);
+            for _ in 0..clicks {
+                for pressed in [true, false] {
+                    run(
+                        vec![egui::Event::PointerButton {
+                            pos,
+                            button: egui::PointerButton::Primary,
+                            pressed,
+                            modifiers: egui::Modifiers::NONE,
+                        }],
+                        &mut text,
+                        &mut rect,
+                    );
+                }
+            }
+            run(vec![egui::Event::Text("4".into())], &mut text, &mut rect);
+            assert_eq!(text, "4", "{clicks} clicks");
+        }
+    }
+}
+
+#[cfg(test)]
+mod plant_row_tests {
+    use super::input_applies;
+
+    #[test]
+    fn a_transmitter_or_sensor_has_no_breaker_rows() {
+        for letter in ["B", "BT"] {
+            for key in [
+                "trip_curve",
+                "breaking_capacity_ka",
+                "setting_min_a",
+                "ac3_current_a",
+            ] {
+                assert!(!input_applies(key, letter, false), "{letter} {key}");
+            }
+            assert!(input_applies("rated_current_a", letter, false));
+        }
+        assert!(input_applies("flc_a", "M", false));
+        assert!(input_applies("trip_curve", "Q", true));
+    }
+
+    #[test]
+    fn leakage_is_offered_on_drives_too() {
+        for letter in ["X", "E", "T", "U"] {
+            assert!(input_applies("leakage_ma", letter, false), "{letter}");
+        }
+        assert!(!input_applies("leakage_ma", "S", false));
+    }
+}
+
+#[cfg(test)]
+mod floated_card_tests {
+    use crate::app::gate1_tests::Drive;
+    use novo_core::SymbolRole;
+
+    /// PC2-300: a floated Inspector sits where the person put it, so selecting a device
+    /// gives up no room for it and the view is not rezoomed.
+    #[test]
+    fn a_floated_inspector_takes_no_room_from_the_drawing() {
+        for floated in [false, true] {
+            let dir = tempfile::tempdir().unwrap();
+            let mut d = Drive::new(dir.path());
+            d.app.open_example();
+            if floated {
+                crate::app::panel_dock::set(&d.ctx, "inspector", None);
+            }
+            d.frame();
+            let (page, symbol) = d
+                .app
+                .backend
+                .document()
+                .unwrap()
+                .project()
+                .symbols()
+                .find(|s| matches!(s.role, SymbolRole::Device { .. }))
+                .map(|s| (s.page, s.id))
+                .expect("the example draws devices");
+            d.app.jump(
+                novo_xref::Place {
+                    page,
+                    symbol: Some(symbol),
+                },
+                true,
+            );
+            for _ in 0..3 {
+                d.frame();
+            }
+            let room = d.app.canvas.schematic().unwrap().canvas.card_room;
+            assert_eq!(room == [0.0, 0.0], floated, "floated {floated}: {room:?}");
+        }
     }
 }

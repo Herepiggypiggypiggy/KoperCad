@@ -52,8 +52,8 @@ title = "Try it yourself"
 title_nl = "Probeer het zelf"
 text = "**Goal:** start the line and wait for the whole sequence."
 text_nl = "**Doel:** start de lijn en wacht op de hele volgorde."
-how = ["Open page 4 (PageDown).", "Click the start button -S2 and hold it a moment, then wait about fifteen seconds."]
-how_nl = ["Open pagina 4 (PageDown).", "Klik op de startknop -S2 en houd hem even vast, wacht dan ongeveer vijftien seconden."]
+how = ["Go to page 4, if it is not open already.", "Click the start button -S2 and hold it a moment, then wait about fifteen seconds."]
+how_nl = ["Ga naar pagina 4, als die nog niet open is.", "Klik op de startknop -S2 en houd hem even vast, wacht dan ongeveer vijftien seconden."]
 expect = { coil_on = "-K2" }
 manual = "needs real time: the belt pulls in after its timer delay and the replay does not wait"
 

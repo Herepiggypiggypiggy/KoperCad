@@ -233,8 +233,52 @@ pub(crate) fn from_project(
     let netlist = project.netlist();
     let input = novo_emc::project::input_of(project, &netlist);
     let field = novo_emc::project::field_setup_of(project, &netlist, &input);
-    let pic = build_with(&input, Some(&field), plate.raw(), plate_mm, drawn);
+    let mut pic = build_with(&input, Some(&field), plate.raw(), plate_mm, drawn);
+    name_screen_ends(project, &input, plate.raw(), &mut pic.shields);
     (!pic.runs.is_empty() || !pic.nodes.is_empty()).then_some(pic)
+}
+
+/// Names each screen-end ring by its cable and the device that end goes to:
+/// "Cable -W1, end at -X1". An end whose device is not on this plate is at
+/// the cable entry, so it reads "towards". The rings come two per screened
+/// run, the start first.
+fn name_screen_ends(
+    project: &novo_core::Project,
+    input: &Input,
+    plate: u64,
+    shields: &mut [Shield],
+) {
+    for (i, ring) in shields.iter_mut().enumerate() {
+        let Some(run) = input.runs.iter().find(|r| r.id == ring.run) else {
+            continue;
+        };
+        let Some(cable) = run
+            .cable
+            .and_then(|id| project.cable(novo_core::CableId::from(id)))
+        else {
+            continue;
+        };
+        let id = if i % 2 == 0 { run.from } else { run.to };
+        let code = id.and_then(|id| {
+            project
+                .get::<novo_core::Device>(novo_core::DeviceId::from(id))
+                .and_then(|d| d.tag.device_code().map(|c| format!("-{c}")))
+        });
+        let here = input
+            .devices
+            .iter()
+            .any(|d| Some(d.id) == id && d.plate == Some(plate));
+        let end = match code {
+            Some(code) if here => format!("end at {code}"),
+            Some(code) => format!("end towards {code}"),
+            None => "the end on no device".to_owned(),
+        };
+        let name = cable
+            .tag
+            .device_code()
+            .map_or_else(|| cable.tag.to_string(), |c| format!("-{c}"));
+        ring.label = format!("Cable {name}, {end}");
+    }
 }
 
 /// The picture of one plate from the engine's input and report.

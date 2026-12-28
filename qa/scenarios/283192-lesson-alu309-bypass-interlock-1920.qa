@@ -1,6 +1,7 @@
 @title Lesson walk by real input (1920): Keep the drive and the bypass apart (alu309-bypass-interlock)
 @area Learn
 @sizes 1920x1080
+@auto_next
 # Hand-written walk: every step does what its text says with the mouse and keys; never "Do it for me".
 fresh
 wait 30
@@ -67,7 +68,7 @@ check_layout
 try click_text "Next"
 wait 12
 note step 6 clean
-expect "The check finds nothing to say"
+expect "Nothing about the interlock"
 shot 06-clean-card
 click_text "Problems"
 wait 8
@@ -80,7 +81,8 @@ note step 7 break
 expect "Take the break contact away"
 shot 07-break-card
 key Escape
-click 1006 672
+# By its pins, so it is found wherever the drawing sits.
+click_device -K3 21 22
 wait 4
 shot pick
 key Delete
@@ -88,8 +90,6 @@ wait 6
 wait 12
 shot 07-break-after
 check_layout
-try click_text "Next"
-wait 12
 note step 8 message
 expect "Read what the check says"
 shot 08-message-card
