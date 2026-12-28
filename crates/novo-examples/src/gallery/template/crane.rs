@@ -9,9 +9,11 @@
 //! of the hoists and of the travel motions. Generic overhead-crane knowledge
 //! only; ratings are left for the project to enter.
 
+use std::collections::BTreeSet;
+
 use novo_core::{
-    ChangeSet, DeviceTag, Document, ModelError, Page, PageKind, Point, Result as ModelResult, Tx,
-    Value,
+    ChangeSet, Device, DeviceTag, Document, ModelError, Page, PageKind, Point,
+    Result as ModelResult, Tx, Value,
 };
 use novo_parts::circuit_library;
 use novo_reports::{GeneratedPageSpec, add_generated_pages, front_keys};
@@ -317,6 +319,7 @@ pub fn build_crane_template_sized(
             ));
         }
         connect_supply(tx, supply, main, &motions)?;
+        mount_in_the_field(tx)?;
         // The cover pages open the set (page 00, ahead of the drawing).
         add_generated_pages(
             tx,
@@ -337,6 +340,27 @@ pub fn build_crane_template_sized(
                     .insert(novo_core::PAGE_ORDER.into(), Value::Int(0));
             })?;
         }
+        // The limit switches stand on the crane, not on a cabinet plate.
+        let switches: Vec<_> = {
+            let project = tx.project();
+            project
+                .devices()
+                .filter(|d| {
+                    project
+                        .symbols_of_device(d.id)
+                        .iter()
+                        .any(|s| s.symbol.0.contains("/position_"))
+                })
+                .map(|d| d.id)
+                .collect()
+        };
+        for id in switches {
+            tx.set_property(
+                id,
+                novo_layout::site::SITE_KEY,
+                Some(Value::Text("field".into())),
+            )?;
+        }
         tx.set_info(|info| {
             info.name = CRANE_TEMPLATE_NAME.into();
             info.description = DESCRIPTION.into();
@@ -355,6 +379,27 @@ pub fn build_crane_template_sized(
         })
     })?;
     Ok(changes)
+}
+
+/// Limit switches sit on the machine and push buttons on the pendant, so neither takes room on a
+/// cabinet's mounting plate.
+fn mount_in_the_field(tx: &mut Tx<'_>) -> ModelResult<()> {
+    let project = tx.project();
+    let field: BTreeSet<_> = project
+        .symbols()
+        .filter(|s| {
+            s.symbol.0.starts_with("iec/operators/")
+                || s.symbol.0.starts_with("iec/contacts/position_")
+        })
+        .filter_map(|s| s.device())
+        .collect();
+    for device in field {
+        tx.update::<Device>(device, |d| {
+            d.properties
+                .insert("mounting_site".into(), Value::Text("field".into()));
+        })?;
+    }
+    Ok(())
 }
 
 /// The mains into the crane and the connections between its pages: the transformer on two

@@ -1,0 +1,71 @@
+@title the DQ channel note stays on the sheet, off the lesson card (PC2-292), 1366x768
+@sizes 1366x768
+@area Learn
+key ctrl+k
+wait 4
+text "PLC Cards and I/O"
+wait 6
+key Enter
+wait 40
+note step 1 goal
+expect "What you will have"
+shot 01-goal-card
+wait 12
+shot 01-goal-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 add-card
+expect "Add a PLC card"
+shot 02-add-card-card
+key ctrl+k
+wait 4
+text "add card DI16 DQ8"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-add-card-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 select-button
+expect "Select the start button"
+shot 03-select-button-card
+click_device -S1
+wait 6
+wait 12
+shot 03-select-button-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 button-to-plc
+expect "Send the button to the PLC"
+shot 04-button-to-plc-card
+key ctrl+k
+wait 4
+text "Send signal to PLC"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 04-button-to-plc-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 lamp-to-plc
+expect "Send the lamp to the PLC"
+shot 05-lamp-to-plc-card
+click_device -H1
+wait 6
+key ctrl+k
+wait 4
+text "Send signal to PLC"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 05-lamp-to-plc-after
+check_layout
+try click_text "Next"
+wait 12

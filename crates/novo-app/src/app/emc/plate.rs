@@ -31,13 +31,15 @@ fn color(c: [u8; 3], a: u8) -> egui::Color32 {
     novo_theme::data::rgba([c[0], c[1], c[2]], a)
 }
 
+/// Ring places closer than this, in screen points, are one place.
+const SAME_PLACE: f32 = 4.0;
+
 /// One tooltip for each place with screen-end rings: rings closer than a few
 /// points are one place, and each different line is said once.
 fn ring_tips(
     shields: &[emc::Shield],
     to_screen: impl Fn(f32, f32) -> egui::Pos2,
 ) -> Vec<(egui::Pos2, String)> {
-    const SAME_PLACE: f32 = 4.0;
     let mut tips: Vec<(egui::Pos2, Vec<String>)> = Vec::new();
     for sh in shields {
         let at = to_screen(sh.at[0], sh.at[1]);
@@ -50,6 +52,26 @@ fn ring_tips(
     }
     tips.into_iter()
         .map(|(at, lines)| (at, lines.join("\n")))
+        .collect()
+}
+
+/// Where each screen-end ring of radius `r` is drawn: on its place when nothing else is there,
+/// else the nearest spot that covers no other ring and none of the `taken` names.
+fn spread_rings(
+    places: &[egui::Pos2],
+    r: f32,
+    bounds: egui::Rect,
+    taken: &[egui::Rect],
+) -> Vec<egui::Pos2> {
+    let mut drawn: Vec<egui::Rect> = taken.to_vec();
+    let size = egui::Vec2::splat(2.0 * r);
+    places
+        .iter()
+        .map(|&p| {
+            let chip = place_badges(&[(p, size)], bounds, &drawn)[0];
+            drawn.push(chip);
+            chip.center()
+        })
         .collect()
 }
 
@@ -394,10 +416,43 @@ pub(in crate::app) fn draw(
             }
         }
     }
+    // The names go on again over the bands and rings, so no layer washes one out.
+    let paint_names = |painter: &egui::Painter| -> Vec<egui::Rect> {
+        for d in devices {
+            painter.rect_stroke(
+                d.footprint,
+                2.0,
+                egui::Stroke::new(1.0, pal.text_secondary),
+                egui::StrokeKind::Inside,
+            );
+        }
+        devices
+            .iter()
+            .flat_map(|d| &d.names)
+            .map(|(at, anchor, text, size)| {
+                crate::app::live::cabinet::paint_tag(painter, *at, *anchor, text, *size)
+            })
+            .collect()
+    };
     if layers.shields {
         let r = (12.0 * px_per_mm).clamp(5.0, 14.0);
         // Rings that lie on one another share one tooltip, with a line each.
-        for (i, (at, text)) in ring_tips(&pic.shields, to_screen).into_iter().enumerate() {
+        let tips = ring_tips(&pic.shields, to_screen);
+        // Places close together (the screens on a terminal strip) get rings side by side, clear
+        // of the names, each with a line back to its place (PC2-280).
+        let places: Vec<egui::Pos2> = tips.iter().map(|(at, _)| *at).collect();
+        let names = paint_names(&painter.with_clip_rect(egui::Rect::NOTHING));
+        let ringed = spread_rings(&places, r, rect, &names);
+        // A dark backing stroke keeps the pale end of the risk ramp readable on both looks.
+        let halo = egui::Color32::from_black_alpha(170);
+        for (from, to) in places.iter().zip(&ringed) {
+            if from.distance(*to) > 1.0 {
+                painter.line_segment([*from, *to], egui::Stroke::new(3.0, halo));
+                painter.line_segment([*from, *to], egui::Stroke::new(1.0, pal.text_secondary));
+                painter.circle_filled(*from, 2.0, pal.text_secondary);
+            }
+        }
+        for (i, ((_, text), &at)) in tips.into_iter().zip(&ringed).enumerate() {
             let tip = ui.interact(
                 egui::Rect::from_center_size(at, egui::Vec2::splat(2.0 * r)),
                 egui::Id::new(("emc_plate_shield", i)),
@@ -407,9 +462,11 @@ pub(in crate::app) fn draw(
             tip.on_hover_text(text);
         }
         for sh in &pic.shields {
-            let at = to_screen(sh.at[0], sh.at[1]);
-            // A dark backing stroke keeps the pale end of the risk ramp readable on both looks.
-            let halo = egui::Color32::from_black_alpha(170);
+            let place = to_screen(sh.at[0], sh.at[1]);
+            let at = places
+                .iter()
+                .position(|p| p.distance(place) < SAME_PLACE)
+                .map_or(place, |i| ringed[i]);
             let ring = |c: [u8; 3]| {
                 painter.circle_stroke(at, r, egui::Stroke::new(4.5, halo));
                 painter.circle_stroke(at, r, egui::Stroke::new(2.0, color(c, 255)));
@@ -436,24 +493,6 @@ pub(in crate::app) fn draw(
             }
         }
     }
-    // The names go on again over the bands and rings, so no layer washes one out.
-    let paint_names = |painter: &egui::Painter| -> Vec<egui::Rect> {
-        for d in devices {
-            painter.rect_stroke(
-                d.footprint,
-                2.0,
-                egui::Stroke::new(1.0, pal.text_secondary),
-                egui::StrokeKind::Inside,
-            );
-        }
-        devices
-            .iter()
-            .flat_map(|d| &d.names)
-            .map(|(at, anchor, text, size)| {
-                crate::app::live::cabinet::paint_tag(painter, *at, *anchor, text, *size)
-            })
-            .collect()
-    };
     let mut picked = None;
     // With the Hot spots layer off, the one picked from the list is still marked.
     let show_badges = layers.spots || selected.is_some();
@@ -765,6 +804,39 @@ mod tests {
         d.frame();
         let pic = d.app.cabinet.emc.picture().expect("a picture of the plate");
         assert!(!pic.bonds.is_empty(), "the fixture has a weak bond");
+    }
+
+    #[test]
+    fn rings_of_neighbouring_screens_are_drawn_side_by_side() {
+        let bounds = eframe::egui::Rect::from_min_size(
+            eframe::egui::Pos2::ZERO,
+            eframe::egui::vec2(600.0, 600.0),
+        );
+        // Three screens 8 points apart on a terminal strip, rings 12 points wide, and a name.
+        let places = [
+            eframe::egui::pos2(300.0, 500.0),
+            eframe::egui::pos2(308.0, 500.0),
+            eframe::egui::pos2(316.0, 500.0),
+        ];
+        let name = eframe::egui::Rect::from_center_size(
+            eframe::egui::pos2(300.0, 488.0),
+            eframe::egui::vec2(20.0, 10.0),
+        );
+        let drawn = super::spread_rings(&places, 6.0, bounds, &[name]);
+        let ring = |p: eframe::egui::Pos2| {
+            eframe::egui::Rect::from_center_size(p, eframe::egui::Vec2::splat(12.0))
+        };
+        for (i, a) in drawn.iter().enumerate() {
+            assert!(!ring(*a).intersects(name), "{a:?} on the name");
+            for b in &drawn[i + 1..] {
+                assert!(!ring(*a).intersects(ring(*b)), "{a:?} on {b:?}");
+            }
+        }
+        // A ring alone stays on its place.
+        assert_eq!(
+            super::spread_rings(&places[..1], 6.0, bounds, &[]),
+            places[..1]
+        );
     }
 
     #[test]

@@ -1,10 +1,10 @@
-# ALU-318 Hazardous areas, lesson 2 (draft). The Inspector rows `zone` and `ex_marking` (SPEC.md A1, A2) exist;
-# the lesson stays a draft until a walker has done it by hand.
+# ALU-318 Hazardous areas, lesson 2. The Inspector rows `zone` and `ex_marking` (SPEC.md A1, A2) exist;
+# Walked by hand at 1366x768 and 1920x1080 on 2026-12-27.
 # Norm-free: it only records a zone and a marking text and reads the program's own check message.
 format = 1
 id = "alu-318-device-zone"
-version = 1
-status = "draft"
+version = 2
+status = "ready"
 title = "Hazardous areas: zone and marking on the devices"
 title_nl = "Explosiegevaarlijke gebieden: zone en markering op de apparaten"
 summary = "Say which devices of the pump station stand in the zone, then see the program ask for a marking text where there is none."

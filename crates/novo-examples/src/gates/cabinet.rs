@@ -201,9 +201,13 @@ fn plate_fit(
         // too narrow for a side duct leaves the wires between the rows in free air.
         .into_iter()
         .filter(|c| !c.shared_rows)
+        // A smaller box that runs hotter does not stand in for this one either: it is the same
+        // heat rule `fill_low` uses to say why a smaller box will not do.
         .find(|c| {
             plate_area <= c.size.plate_area() * (1.0 + rules.oversize_tolerance)
-                || routes_as(project, cab, c, &template)
+                || (routes_as(project, cab, c, &template)
+                    && !(layout.placements.len() <= rules.search_limit
+                        && crate::gallery::smaller_box_runs_hotter(project, cab, c, &template)))
         });
         match smallest {
             None => r.add(
