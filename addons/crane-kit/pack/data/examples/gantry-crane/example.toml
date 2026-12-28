@@ -416,6 +416,10 @@ kind = "signal"
 name = "U22:FAST"
 kind = "signal"
 
+[[potential]]
+name = "DRIVE_24V"
+kind = "dc_positive"
+
 [[page]]
 name = "1"
 title = "Supply, main contactor and 48 V"
@@ -454,6 +458,11 @@ structure = "=GNT+CAB"
 [[page]]
 name = "8"
 title = "Rail clamps and cable reel"
+structure = "=GNT+CAB"
+
+[[page]]
+name = "9"
+title = "Drive safe torque off"
 structure = "=GNT+CAB"
 
 [[strip]]

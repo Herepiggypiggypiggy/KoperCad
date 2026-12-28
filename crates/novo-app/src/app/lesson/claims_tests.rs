@@ -612,7 +612,7 @@ fn circuit_protects_cable_quotes_the_overload_row_of_the_pump_breaker() {
     set(&mut doc, 5.0, 4.7);
     let (status, text) = overload(&doc).expect("judged now");
     assert_eq!(status, "Pass");
-    assert!(text.contains("Ib 4.7 A ≤ In 5 A ≤ Iz 24 A"), "{text}");
+    assert!(text.contains("Ib 4.7 A ≤ In 5 A ≤ Iz 16.8 A"), "{text}");
     // Steps "predict" and "bigger": a 9 A load on the breaker set to 5 A.
     set(&mut doc, 5.0, 9.0);
     let (status, text) = overload(&doc).unwrap();
@@ -626,5 +626,5 @@ fn circuit_protects_cable_quotes_the_overload_row_of_the_pump_breaker() {
     set(&mut doc, 10.0, 9.0);
     let (status, text) = overload(&doc).unwrap();
     assert_eq!(status, "Pass");
-    assert!(text.contains("Ib 9 A ≤ In 10 A ≤ Iz 24 A"), "{text}");
+    assert!(text.contains("Ib 9 A ≤ In 10 A ≤ Iz 16.8 A"), "{text}");
 }

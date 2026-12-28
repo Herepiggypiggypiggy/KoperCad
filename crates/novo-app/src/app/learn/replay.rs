@@ -1483,3 +1483,46 @@ fn set_wire_is_all_or_nothing_and_both_ops_refuse_what_is_not_there() {
         Some(&novo_core::Value::Float(10.0))
     );
 }
+
+/// "Do it for me" in the window has no frame between two ops: an op that selects a wire an
+/// earlier op of the same step made must still find it, or its delete does nothing.
+#[test]
+fn do_it_for_me_can_delete_a_wire_it_made_in_the_same_step() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let mut files = novo_learn::Files::new();
+    files.insert(
+        "tracks.toml".into(),
+        "[[track]]\nid = \"basics\"\ntitle = \"Basics\"\norder = 1\n".into(),
+    );
+    files.insert(
+        "joined/lesson.toml".into(),
+        r#"
+format = 1
+id = "joined"
+version = 1
+title = "Joined"
+summary = "The gate itself."
+track = "basics"
+project = "@blank"
+
+[[step]]
+id = "unjoin"
+title = "Join two facing pins and take the wire away"
+text = "x"
+expect = { count = { kind = "wire", at_least = 9 } }
+solve = [ { place = { symbol = "iec/protection/mcb_2p", page = "1", x = 80, y = 80 } }, { place = { symbol = "iec/connectivity/potential_feed", page = "1", x = 80, y = 64 } }, { set_potential = { feed_at = [80.0, 64.0], page = "1", chip = "L2" } }, { select = "-F1:1~feed:L2" }, { command = "edit.delete" } ]
+"#
+        .into(),
+    );
+    d.app.learn.use_files(files);
+    d.app.learn.use_progress_file(dir.path().join("learn.json"));
+    d.app.start_lesson("joined");
+    d.frame();
+    d.app.learn.settle = None;
+    let ctx = d.ctx.clone();
+    d.app.learn_skip(&ctx);
+    let project = d.app.backend.document().unwrap().project();
+    assert_eq!(project.symbols().count(), 2);
+    assert_eq!(project.wires().count(), 0);
+}
