@@ -62,10 +62,10 @@ id = "try"
 title = "Try the circuit"
 title_nl = "Probeer het schema"
 text = """
-The control breaker **-F3** may trip as soon as the live view runs: read the message about it. Press start (**-S1**) and watch the coil **-K1**, then look at the colours of the control conductors. The Hold to press buttons on the Live potentials card work too; if the card is folded, click its title.
+The control breaker **-F3** may trip as soon as the live view runs: read the message about it. Press start (**-S1**) and watch the coil **-K1**, then look at the colours of the control conductors: green is the earth colour. The Hold to press buttons on the Live potentials card work too; if the card is folded, click its title.
 """
 text_nl = """
-De stuurautomaat **-F3** kan al uitschakelen zodra de live weergave loopt: lees de melding daarover. Druk op start (**-S1**) en kijk naar de spoel **-K1**, en daarna naar de kleuren van de stuurgeleiders. De knoppen Hold to press op de kaart Live potentials werken ook; is de kaart dichtgevouwen, klik dan op de titel.
+De stuurautomaat **-F3** kan al uitschakelen zodra de live weergave loopt: lees de melding daarover. Druk op start (**-S1**) en kijk naar de spoel **-K1**, en daarna naar de kleuren van de stuurgeleiders: groen is de aardkleur. De knoppen Hold to press op de kaart Live potentials werken ook; is de kaart dichtgevouwen, klik dan op de titel.
 """
 
 [[step]]

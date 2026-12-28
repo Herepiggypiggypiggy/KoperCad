@@ -29,10 +29,10 @@ De werkplaats kort draden af en boort gaten **met de hand**. De werkkaarten make
 De kaarten volgen de bouwvolgorde, die op de 3D-kast wordt getekend.
 """
 how = [
-  "Press {key:view.3d}, or choose the {ui:switcher.view3d}.",
+  "Press {key:view.3d}, or choose {ui:switcher.view3d}.",
 ]
 how_nl = [
-  "Druk op {key:view.3d}, of kies de {ui:switcher.view3d}.",
+  "Druk op {key:view.3d}, of kies {ui:switcher.view3d}.",
 ]
 point = { ui = "switcher.view3d" }
 expect = { command = "view.3d" }

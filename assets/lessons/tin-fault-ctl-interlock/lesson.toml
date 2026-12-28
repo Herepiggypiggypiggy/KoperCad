@@ -77,10 +77,10 @@ id = "stop"
 title = "Continuity of the stop contact"
 title_nl = "Doorgang van het stopcontact"
 text = """
-The up path runs through stop, the protection contact and the down contactor's interlock to the button. Open the meter and check the contacts one by one. Isolate first: a continuity check is done with the supply off (the meter ignores live voltage here). A closed contact reads near 0 ohm, an open one reads **OL**. Check the stop button, pins **11** and **12** of **-S3**.
+The up path runs through stop, the protection contact and the down contactor's interlock to the button. Open the meter and check the contacts one by one. On a real machine you switch the supply off before a continuity check. This meter ignores live voltage, so here you measure as it is. A closed contact reads near 0 ohm, an open one reads **OL**. Check the stop button, pins **11** and **12** of **-S3**.
 """
 text_nl = """
-Het omhoog-pad loopt via stop, het beveiligingscontact en het vergrendelcontact van de omlaag-contactor naar de knop. Pak de meter en controleer de contacten een voor een. Eerst uitschakelen: een doorgangsmeting doe je spanningsloos (de meter negeert hier de spanning). Een gesloten contact geeft bijna 0 ohm, een open contact **OL**. Controleer de stopknop, pennen **11** en **12** van **-S3**.
+Het omhoog-pad loopt via stop, het beveiligingscontact en het vergrendelcontact van de omlaag-contactor naar de knop. Pak de meter en controleer de contacten een voor een. Aan een echte machine schakel je de voeding uit voor een doorgangsmeting. Deze meter negeert de spanning, dus hier meet je zo. Een gesloten contact geeft bijna 0 ohm, een open contact **OL**. Controleer de stopknop, pennen **11** en **12** van **-S3**.
 """
 how = ["On the Live card press {ui:live.measure}, then pick {ui:live.measure.resistance} on the Measure card.", "Click pin **11** of **-S3** (red lead), then pin **12** (black lead).", "If the reading is cut off, close the Inspector with its cross."]
 how_nl = ["Druk op de Live-kaart op {ui:live.measure} en kies op de kaart Measure voor {ui:live.measure.resistance}.", "Klik op pen **11** van **-S3** (rode meetpen) en dan op pen **12** (zwarte).", "Is de meting afgesneden, sluit dan de Inspector met zijn kruisje."]

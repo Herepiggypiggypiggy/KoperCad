@@ -23,10 +23,10 @@ title_nl = "Open de 3D-weergave"
 text = "The build order is drawn on the 3D cabinet, from the same layout as the plate."
 text_nl = "De bouwvolgorde wordt op de 3D-kast getekend, uit dezelfde indeling als de plaat."
 how = [
-  "Press {key:view.3d}, or choose the {ui:switcher.view3d}.",
+  "Press {key:view.3d}, or choose {ui:switcher.view3d}.",
 ]
 how_nl = [
-  "Druk op {key:view.3d}, of kies de {ui:switcher.view3d}.",
+  "Druk op {key:view.3d}, of kies {ui:switcher.view3d}.",
 ]
 point = { ui = "switcher.view3d" }
 expect = { command = "view.3d" }

@@ -26,10 +26,10 @@ title_nl = "Open de kast"
 text = "The EMC picture sits on the mounting plate, where the parts really are. This is the pump station: two drives, each with a screened motor cable to the field. Inside the cabinet the run from drive to terminal is single wires, so a hot spot can call those wires not shielded."
 text_nl = "Het EMC-beeld staat op de montageplaat, waar de onderdelen echt zitten. Dit is het pompstation: twee aandrijvingen, elk met een afgeschermde motorkabel naar het veld. In de kast is de weg van aandrijving naar klem losse draad, dus een hotspot kan die draden niet afgeschermd noemen."
 how = [
-  "Press {key:view.cabinet}, or choose the {ui:switcher.cabinet}.",
+  "Press {key:view.cabinet}, or choose {ui:switcher.cabinet}.",
 ]
 how_nl = [
-  "Druk op {key:view.cabinet}, of kies de {ui:switcher.cabinet}.",
+  "Druk op {key:view.cabinet}, of kies {ui:switcher.cabinet}.",
 ]
 point = { ui = "switcher.cabinet" }
 expect = { command = "view.cabinet" }

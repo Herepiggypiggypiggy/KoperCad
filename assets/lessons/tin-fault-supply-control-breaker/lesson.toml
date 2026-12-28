@@ -77,10 +77,10 @@ id = "good"
 title = "A contact that should be closed"
 title_nl = "Een contact dat gesloten hoort te zijn"
 text = """
-A voltage picture shows where to look; a continuity check says which part is open. Isolate first (the meter ignores live voltage for resistance). First see what closed looks like. Read the stop button, pins **11** and **12** of **-S0**. A closed contact reads near 0 ohm.
+A voltage picture shows where to look; a continuity check says which part is open. On a real machine, isolate first; this meter ignores live voltage for resistance. First see what closed looks like. Read the stop button, pins **11** and **12** of **-S0**. A closed contact reads near 0 ohm.
 """
 text_nl = """
-Het spanningsbeeld toont waar je moet kijken; een doorgangsmeting zegt welk deel open is. Eerst spanningsloos (de meter negeert spanning bij weerstand). Kijk eerst hoe gesloten eruitziet. Meet de stopknop, pennen **11** en **12** van **-S0**. Een gesloten contact geeft bijna 0 ohm.
+Het spanningsbeeld toont waar je moet kijken; een doorgangsmeting zegt welk deel open is. Aan een echte machine eerst spanningsloos; deze meter negeert spanning bij weerstand. Kijk eerst hoe gesloten eruitziet. Meet de stopknop, pennen **11** en **12** van **-S0**. Een gesloten contact geeft bijna 0 ohm.
 """
 how = ["On the Live card press {ui:live.measure}, then pick {ui:live.measure.resistance} on the Measure card.", "Click pin **11** of **-S0** (red lead), then pin **12** (black lead).", "If the reading is cut off, close the Inspector with its cross."]
 how_nl = ["Druk op de Live-kaart op {ui:live.measure} en kies op de kaart Measure voor {ui:live.measure.resistance}.", "Klik op pen **11** van **-S0** (rode meetpen) en dan op pen **12** (zwarte).", "Is de meting afgesneden, sluit dan de Inspector met zijn kruisje."]

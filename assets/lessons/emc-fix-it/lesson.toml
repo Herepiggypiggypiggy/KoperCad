@@ -149,10 +149,10 @@ title_nl = "Terug naar de tekening"
 text = "The preview waits where you left it, on the wire's card in the class panel. Go back to the schematic."
 text_nl = "Het voorbeeld wacht waar je het liet, op de kaart van de draad in het klassepaneel. Ga terug naar het schema."
 how = [
-  "Press {key:view.schematic}, or choose the {ui:switcher.schematic}.",
+  "Press {key:view.schematic}, or choose {ui:switcher.schematic}.",
 ]
 how_nl = [
-  "Druk op {key:view.schematic}, of kies de {ui:switcher.schematic}.",
+  "Druk op {key:view.schematic}, of kies {ui:switcher.schematic}.",
 ]
 point = { ui = "switcher.schematic" }
 expect = { command = "view.schematic" }

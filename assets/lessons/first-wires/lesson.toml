@@ -61,10 +61,10 @@ id = "place-button"
 title = "Place the first push button"
 title_nl = "Plaats de eerste drukknop"
 text = """
-The first ring is the first push button, the stop or start of a circuit you will draw later.
+The first ring is the first push button, the start button of a circuit you will draw later. A stop button would need a break contact.
 """
 text_nl = """
-De eerste ring is de eerste drukknop, de stop of start van een circuit dat je later tekent.
+De eerste ring is de eerste drukknop, de startknop van een circuit dat je later tekent. Een stopknop zou een verbreekcontact nodig hebben.
 """
 how = [
   "Tap {key:tool.place}, type **pb**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
@@ -152,11 +152,11 @@ text_nl = """
 Voor langere trajecten klik je langs de draad. Het chipje Shape onderaan het blad toont de modus. In {ui:dock.corners} klik je alleen waar de draad moet afbuigen.
 """
 how = [
-  "Press {key:tool.connect}. The rail lights {ui:dock.connect}.",
+  "Press {key:tool.connect}. The {ui:dock.connect} tool lights up in the tool bar, as an icon only on a narrow window.",
   "Look at the Shape chip in the bar at the bottom of the sheet. If it says Lines, press {key:wire.mode} once: the chip must say Corners before you go on. If the bar is missing, press {key:edit.escape} and {key:tool.connect} again.",
 ]
 how_nl = [
-  "Druk op {key:tool.connect}. De balk verlicht {ui:dock.connect}.",
+  "Druk op {key:tool.connect}. Het gereedschap {ui:dock.connect} licht op in de werkbalk, op een smal venster alleen als pictogram.",
   "Kijk naar het chipje Shape in de balk onderaan het blad. Staat daar Lines, druk dan één keer op {key:wire.mode}: het chipje moet Corners zeggen voor je verdergaat. Ontbreekt de balk, druk dan op {key:edit.escape} en nog eens op {key:tool.connect}.",
 ]
 point = { ui = "dock.corners" }

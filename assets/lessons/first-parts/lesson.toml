@@ -24,12 +24,12 @@ id = "intro"
 title = "What you will have in six minutes"
 title_nl = "Wat je over zes minuten hebt"
 text = """
-An empty page, then a column of three parts: a breaker **-F1**, a push button **-S1** and a relay coil **-K1**. This is the control circuit of almost every motor starter.
+An empty page, then a column of three parts: a breaker **-F1**, a push button **-S1** and a relay coil **-K1**. Almost every motor starter has these three in its control circuit. A working one also needs a stop, a holding contact and the overload contact, and the coil pin A2 wired to the supply.
 You will not hunt through menus. You ask for each part by name, and the program numbers it for you.
 A step gets a tick when you have done it. Press Next when you are ready to go on.
 """
 text_nl = """
-Een lege pagina, daarna drie onderdelen onder elkaar: een automaat **-F1**, een drukknop **-S1** en een relaisspoel **-K1**. Dit is het stuurcircuit van bijna elke motorstarter.
+Een lege pagina, daarna drie onderdelen onder elkaar: een automaat **-F1**, een drukknop **-S1** en een relaisspoel **-K1**. Bijna elke motorstarter heeft deze drie in zijn stuurcircuit. Een werkend circuit heeft ook een stop, een overneemcontact en het contact van de overbelasting nodig, en pen A2 van de spoel op de voeding.
 Je zoekt niet door menu's. Je vraagt elk onderdeel bij naam en het programma nummert het voor je.
 Een stap krijgt een vinkje als je hem gedaan hebt. Druk op Next als je verder wilt.
 """
@@ -136,10 +136,10 @@ id = "name-coil"
 title = "Place the relay coil under the button"
 title_nl = "Plaats de relaisspoel onder de knop"
 text = """
-The coil is the part that does the work: when current flows through it, the relay switches. It closes the circuit.
+The coil is the part that does the work: when current flows through it, the relay switches its contacts, and those open or close other circuits.
 """
 text_nl = """
-De spoel doet het werk: als er stroom doorheen loopt, schakelt het relais. Hij sluit het circuit.
+De spoel doet het werk: als er stroom doorheen loopt, schakelt het relais zijn contacten, en die openen of sluiten andere circuits.
 """
 how = [
   "Tap {key:tool.place}, type **coil** and press Enter.",
@@ -283,11 +283,11 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-Your page shows **-F1**, **-S1** and **-K1** in a column, joined by two wires you did not draw. You can place any part by name with {key:tool.place}, browse the library under the name field, turn it before it lands and undo a try.
+Your page shows **-F1**, **-S1** and **-K1** in a column, joined by two wires you did not draw. You can place any part by name with {key:tool.place}, browse the library under the name field and undo a try.
 Next: draw wires yourself, and choose how they bend. If you want to compare, the button Open finished version on this card shows the finished drawing.
 """
 text_nl = """
-Op je pagina staan **-F1**, **-S1** en **-K1** onder elkaar, met twee draden die je niet getekend hebt. Je kunt elk onderdeel bij naam plaatsen met {key:tool.place}, de bibliotheek onder het naamveld doorbladeren, een onderdeel draaien voor het landt en een poging ongedaan maken.
+Op je pagina staan **-F1**, **-S1** en **-K1** onder elkaar, met twee draden die je niet getekend hebt. Je kunt elk onderdeel bij naam plaatsen met {key:tool.place}, de bibliotheek onder het naamveld doorbladeren en een poging ongedaan maken.
 Hierna: zelf draden tekenen en kiezen hoe ze buigen.
 """
 pause = true

@@ -71,12 +71,12 @@ text_nl = """
 Neem een getal niet op gezag aan. Open de Cabinet-werkruimte, kies +CAB5 in de kastlijst linksboven (hij opent op +CAB1) en druk op Size enclosure: dat geeft Plate needed voor de geopende kast, met ruimte, kanalen en vrije ruimte. Er hoort 1408 cm2 te staan.
 """
 how = [
-  "Choose the {ui:switcher.cabinet}, or press {key:view.cabinet} to open it.",
+  "Choose {ui:switcher.cabinet}, or press {key:view.cabinet} to open it.",
   "Choose +CAB5 in the cabinet list at the top left.",
   "Press {ui:cabinet.sizing} in the bar above the plate (in a small window it is under More).",
 ]
 how_nl = [
-  "Kies de {ui:switcher.cabinet}, of druk op {key:view.cabinet} om hem te openen.",
+  "Kies {ui:switcher.cabinet}, of druk op {key:view.cabinet} om hem te openen.",
   "Kies +CAB5 in de kastlijst linksboven.",
   "Druk op {ui:cabinet.sizing} in de balk boven de plaat (in een klein venster staat hij onder More).",
 ]

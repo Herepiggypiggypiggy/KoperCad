@@ -71,10 +71,10 @@ id = "datum"
 title = "The datum and the sheet size"
 title_nl = "Het nulpunt en de plaatmaat"
 text = """
-Open the PDF. 0 / 0 is the top left corner of the plate seen from the front: X goes right, Y goes down, in mm. The sheet gives the plate size, 250 x 350 mm here, and says to measure the real sheet first.
+Open the PDF from the KoperCAD folder in your Documents with your PDF reader. 0 / 0 is the top left corner of the plate seen from the front: X goes right, Y goes down, in mm. The sheet gives the plate size, 250 x 350 mm here, and says to measure the real sheet first.
 """
 text_nl = """
-Open de pdf. 0 / 0 is de linkerbovenhoek van de plaat van voren gezien: X gaat naar rechts, Y naar beneden, in mm. Het blad geeft de plaatmaat, hier 250 x 350 mm, en zegt dat je eerst de echte plaat meet.
+Open de pdf uit de map KoperCAD in Documenten met je pdf-lezer. 0 / 0 is de linkerbovenhoek van de plaat van voren gezien: X gaat naar rechts, Y naar beneden, in mm. Het blad geeft de plaatmaat, hier 250 x 350 mm, en zegt dat je eerst de echte plaat meet.
 """
 
 [[step]]

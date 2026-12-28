@@ -89,10 +89,10 @@ text_nl = """
 De tekening is maar de helft van een kast. De Cabinet-werkruimte toont de montageplaat van een kast, afgemeten vanuit zijn eigen onderdelen. Hij opent op de voedingskast +CAB1; de kastlijst linksboven schakelt naar een groepenkast.
 """
 how = [
-  "Choose the {ui:switcher.cabinet}, or press {key:view.cabinet} to open it.",
+  "Choose {ui:switcher.cabinet}, or press {key:view.cabinet} to open it.",
 ]
 how_nl = [
-  "Kies de {ui:switcher.cabinet}, of druk op {key:view.cabinet} om hem te openen.",
+  "Kies {ui:switcher.cabinet}, of druk op {key:view.cabinet} om hem te openen.",
 ]
 point = { ui = "switcher.cabinet" }
 expect = { command = "view.cabinet" }
@@ -109,11 +109,11 @@ text_nl = """
 De 3D-weergave toont één kast zoals hij gebouwd wordt, hier de voedingskast. Een fabriek van zeven kasten wordt als zeven opdrachten gebouwd, verscheept en getest. Dat levert de verdeling op en de koppelingen ertussen (les 4) zijn wat het kost.
 """
 how = [
-  "Choose the {ui:switcher.view3d}, or press {key:view.3d} to open it.",
+  "Choose {ui:switcher.view3d}, or press {key:view.3d} to open it.",
   "Turn the view with the mouse, then press Next.",
 ]
 how_nl = [
-  "Kies de {ui:switcher.view3d}, of druk op {key:view.3d} om hem te openen.",
+  "Kies {ui:switcher.view3d}, of druk op {key:view.3d} om hem te openen.",
   "Draai de weergave met de muis en druk dan op Next.",
 ]
 point = { ui = "switcher.view3d" }

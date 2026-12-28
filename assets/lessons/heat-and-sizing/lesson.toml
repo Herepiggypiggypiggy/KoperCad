@@ -38,10 +38,10 @@ title_nl = "Open de kast"
 text = "This is the pump station: two drives and their breakers on one plate, in an enclosure that already has a filter fan and a grille."
 text_nl = "Dit is het pompstation: twee aandrijvingen en hun automaten op één plaat, in een kast die al een filterventilator en een rooster heeft."
 how = [
-  "Press {key:view.cabinet}, or choose the {ui:switcher.cabinet}.",
+  "Press {key:view.cabinet}, or choose {ui:switcher.cabinet}.",
 ]
 how_nl = [
-  "Druk op {key:view.cabinet}, of kies de {ui:switcher.cabinet}.",
+  "Druk op {key:view.cabinet}, of kies {ui:switcher.cabinet}.",
 ]
 point = { ui = "switcher.cabinet" }
 expect = { command = "view.cabinet" }
