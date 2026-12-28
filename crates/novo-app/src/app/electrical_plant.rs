@@ -76,7 +76,8 @@ fn choice(
 #[allow(clippy::too_many_arguments)]
 fn number_field(
     ui: &mut egui::Ui,
-    label: &str,
+    anchor: Option<&'static str>,
+    label: &'static str,
     undo: &'static str,
     key: &'static str,
     hint: &str,
@@ -104,6 +105,13 @@ fn number_field(
                 .hint_text(hint)
                 .desired_width(70.0),
         );
+        if let Some(anchor) = anchor {
+            if *out.reveal == Some(anchor) {
+                r.scroll_to_me(Some(egui::Align::Center));
+                *out.reveal = None;
+            }
+            out.anchors.push((anchor, r.rect, label));
+        }
         if r.lost_focus() && buffer.trim() != shown.trim() {
             let t = buffer.trim().replace(',', ".");
             let value = (!t.is_empty()).then_some(Value::Text(t));
@@ -140,6 +148,7 @@ pub(super) fn plant_section(
     );
     number_field(
         ui,
+        None,
         "Supply loop impedance Ze (\u{3a9})",
         "Supply loop impedance",
         earth_fault::SUPPLY_ZE_OHM,
@@ -150,6 +159,7 @@ pub(super) fn plant_section(
     );
     number_field(
         ui,
+        Some("electrical.earth_electrode_ohm"),
         "Earth electrode RA, TT (\u{3a9})",
         "Earth electrode resistance",
         earth_fault::EARTH_ELECTRODE_OHM,
@@ -160,6 +170,7 @@ pub(super) fn plant_section(
     );
     number_field(
         ui,
+        Some("electrical.it_first_fault_ma"),
         "First-fault current, IT (mA)",
         "First-fault current",
         earth_fault::IT_FIRST_FAULT_MA,

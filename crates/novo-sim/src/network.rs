@@ -781,8 +781,10 @@ fn solve(
         pulling,
     };
     // A supply named again behind a switch or power supply is no source of its own.
-    let (_, outlets, fed) =
-        crate::settle_supplies(project, netlist, state, &[], &Default::default());
+    let wiring = crate::Wiring::of(project, netlist);
+    let (_, fed) =
+        crate::settle_supplies(project, netlist, state, &[], &Default::default(), &wiring);
+    let outlets = &wiring.outlets;
     // Sources.
     let mut source_elements: Vec<(PotentialId, usize)> = Vec::new();
     let mut ac_present = false;
