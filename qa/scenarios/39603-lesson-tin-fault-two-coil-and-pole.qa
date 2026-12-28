@@ -1,4 +1,5 @@
 @title Lesson walk by real input: Two faults: the dead coil hides the lost pole (tin-fault-two-coil-and-pole)
+@auto_next
 @area Learn
 # Started from `kopercad-cli lesson qa tin-fault-two-coil-and-pole`, hand-finished (page switches, card unfolding, resets); not regenerated. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k

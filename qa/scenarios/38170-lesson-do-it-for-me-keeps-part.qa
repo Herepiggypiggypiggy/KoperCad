@@ -1,4 +1,5 @@
 @title "Do it for me" leaves the part on the pointer for the next step
+@auto_next
 @area Learn
 fresh
 wait 30
