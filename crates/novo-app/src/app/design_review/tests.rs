@@ -183,3 +183,38 @@ fn use_selection_names_a_clicked_terminal_by_its_strip() {
     d.select(symbol);
     assert_eq!(d.app.selected_review_subject(), Some(tag));
 }
+
+/// CHW-16: the Koper thesis graded the flawed review project, which its own review step leaves
+/// open, so five gates met on the learner's project read as 1 of 5.
+#[test]
+fn a_review_project_does_not_grade_the_learners_lesson() {
+    use crate::app::lesson::verify_cables_tests::Lv;
+    let mut lv = Lv::start("tin-capstone");
+    let gates = |lv: &mut Lv| lv.d.app.learn_facts().gates;
+    let project = |lv: &Lv| lv.d.doc().project().info().name.clone();
+    let own = gates(&mut lv);
+    assert_eq!(
+        own.get("cabinet"),
+        Some(&true),
+        "the example's cabinet holds"
+    );
+    let mine = project(&lv);
+
+    let mut win = ReviewWindow::default();
+    lv.d.app.open_flawed_project(&mut win);
+    for _ in 0..3000 {
+        lv.frames(1);
+        if project(&lv) != mine && lv.d.app.example_job.is_none() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    assert_ne!(project(&lv), mine, "the review project opened");
+    assert!(!lv.d.app.learn_on_own_project());
+    assert_eq!(gates(&mut lv), own, "the review project was measured");
+
+    // The finished version is the lesson's work, not the learner's.
+    lv.d.app.learn.foreign = false;
+    assert!(lv.d.app.learn_on_own_project());
+    assert!(lv.d.app.learn_open_finished() || lv.d.app.learn.my_work.is_none());
+}

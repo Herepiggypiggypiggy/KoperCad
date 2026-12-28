@@ -657,6 +657,11 @@ pub(crate) struct LearnState {
     pub(in crate::app) opening: bool,
     /// Another file is open while the lesson runs: the card stays, the file is the person's own.
     pub(in crate::app) away: bool,
+    /// The project on screen was built over the learner's own by the lesson (the flawed project
+    /// of a design review): it is not theirs, and it grades nothing.
+    pub(in crate::app) foreign: bool,
+    /// The file the learner last saved their lesson drawing to.
+    pub(in crate::app) own_path: Option<PathBuf>,
     /// The lesson being started picks up a saved copy of its drawing.
     resuming: bool,
     /// Lesson and project revision of the drawing last saved for resuming.
@@ -758,6 +763,8 @@ impl LearnState {
             card_pos: None,
             opening: false,
             away: false,
+            foreign: false,
+            own_path: None,
             resuming: false,
             kept: None,
             #[cfg(test)]
@@ -916,8 +923,10 @@ impl LearnState {
     }
 
     /// The engine gates of an open capstone or self-check, measured again
-    /// only when the project changed (the heat estimate is not cheap).
-    fn gates_for(&mut self, project: &Project) -> BTreeMap<String, bool> {
+    /// only when the project changed (the heat estimate is not cheap). Only
+    /// the learner's own drawing is measured: while another project is on
+    /// screen (`own` false) the last measurement of theirs stands (CHW-16).
+    fn gates_for(&mut self, project: &Project, own: bool) -> BTreeMap<String, bool> {
         let Some(run) = self.run.as_ref().filter(|r| r.lesson().kind.is_graded()) else {
             return BTreeMap::new();
         };
@@ -925,9 +934,12 @@ impl LearnState {
         let revision = project.revision();
         if let Some((cached, rev, gates)) = &self.gates
             && *cached == id
-            && *rev == revision
+            && (*rev == revision || !own)
         {
             return gates.clone();
+        }
+        if !own {
+            return BTreeMap::new();
         }
         let gates = gates::measure(project, &wanted);
         self.gates = Some((id, revision, gates.clone()));
@@ -1586,7 +1598,8 @@ impl NovoApp {
         facts.log_open = self.learn.log_open.clone();
         facts.log_marked = self.learn.log_marked.clone();
         facts.tripped = self.wb.live.protect.bench.tripped_tags();
-        facts.gates = self.learn.gates_for(project);
+        let own = self.learn_on_own_project();
+        facts.gates = self.learn.gates_for(project, own);
         if let Some(counts) = self.learn.emc_for(project) {
             facts.emc = counts;
             facts.emc_measured = true;
@@ -2287,7 +2300,7 @@ impl NovoApp {
     /// Keeps a copy of the lesson's drawing, so Continue after a restart has the learner's own
     /// work back. A finished lesson needs none.
     fn learn_keep_drawing(&mut self) {
-        if self.learn.away {
+        if self.learn.away || self.learn.foreign {
             return;
         }
         let (Some(run), Some(document)) = (&self.learn.run, self.backend.document()) else {
@@ -2499,6 +2512,9 @@ impl NovoApp {
             Run::new(entry.lesson.clone())
         });
         self.learn.away = false;
+        self.learn.foreign = false;
+        self.learn.own_path = None;
+        self.learn.gates = None;
         self.learn.faults_dropped = false;
         self.learn.kept = None;
         self.show_lesson_page();
@@ -2731,6 +2747,7 @@ impl NovoApp {
     pub(in crate::app) fn learn_project_changed(&mut self) {
         if !self.learn.opening && self.learn.run.is_some() {
             self.learn.away = true;
+            self.learn.foreign = false;
             self.learn.my_work = None;
             // A lesson's faults never reach the other project.
             self.learn.faults_dropped |= self.wb.live.defects.any_masked();
@@ -2739,6 +2756,14 @@ impl NovoApp {
                 self.wb.live.defects.repair_all();
             }
         }
+    }
+
+    /// Whether the project on screen is the learner's own drawing of the running lesson: not the
+    /// finished version, not a review project, not another file.
+    pub(in crate::app) fn learn_on_own_project(&self) -> bool {
+        self.learn.my_work.is_none()
+            && ((!self.learn.away && !self.learn.foreign)
+                || (self.learn.own_path.is_some() && self.project_path == self.learn.own_path))
     }
 
     /// While set, opening a project does not end the running lesson: the
