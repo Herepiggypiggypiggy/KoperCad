@@ -46,7 +46,7 @@ how_nl = [ "Houd de ronde badge van **-S1** in de tekening ingedrukt en laat los
 hints = [ "Start only closes while you hold it." ]
 hints_nl = [ "Start sluit alleen zolang je hem ingedrukt houdt." ]
 plant = [ { defect = "conductor_open", at = "-F2:96" }, { defect = "contact_stuck_open", device = "-K1", pin = "5" } ]
-expect = { all = [ { pole_closed = "-S1" }, { not = { coil_on = "-K1" } } ] }
+expect = { all = [ { not = { pole_closed = "-S1" } }, { not = { coil_on = "-K1" } } ] }
 solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
 
 [[step]]

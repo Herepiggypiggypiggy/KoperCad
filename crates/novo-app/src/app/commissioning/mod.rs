@@ -1911,7 +1911,7 @@ fn walk_card(
     let order = mode.walk_order(project);
     if let Some(at) = order.iter().position(|i| i.target == info.target) {
         ui.label(
-            egui::RichText::new(format!("{} of {}", at + 1, order.len()))
+            egui::RichText::new(format!("{} of {} in walking order", at + 1, order.len()))
                 .small()
                 .color(p.text_tertiary),
         );
@@ -2287,6 +2287,12 @@ fn punch_tab(
                 {
                     mode.selected = Some(info.target);
                     *go = place_of(project, info, current);
+                }
+                // What the person typed: engineering reads it here. The row above cuts a long
+                // title off, so it is written out with the text.
+                if !item.note.is_empty() {
+                    ui.add(egui::Label::new(egui::RichText::new(&item.title).weak()).wrap());
+                    ui.add(egui::Label::new(&item.note).wrap());
                 }
                 ui.horizontal_wrapped(|ui| {
                     let moves: &[(&str, PunchState)] = match item.state {

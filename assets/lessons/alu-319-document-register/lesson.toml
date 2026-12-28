@@ -39,10 +39,10 @@ text_nl = """
 Hij toont elke pagina van het project, één regel per pagina. De opdracht opent ook de werkruimte Reports, waar elke lijst die het programma kan schrijven links in de kolom staat.
 """
 how = [
-  "Press {key:view.command_palette}, type **contents** and press Enter.",
+  "Open {ui:menu.Reports} and choose {ui:cmd.report.toc}, or press {key:view.command_palette}, type **contents** and press Enter.",
 ]
 how_nl = [
-  "Druk op {key:view.command_palette}, typ **contents** en druk op Enter.",
+  "Open {ui:menu.Reports} en kies {ui:cmd.report.toc}, of druk op {key:view.command_palette}, typ **contents** en druk op Enter.",
 ]
 hints = ["The same list is the first name in the left column of the Reports workspace."]
 hints_nl = ["Dezelfde lijst is de eerste naam in de linkerkolom van de werkruimte Reports."]
@@ -117,10 +117,10 @@ text_nl = """
 Open de inhoud opnieuw. De nieuwe pagina heeft een regel, met de documentsoort **Terminal list**.
 """
 how = [
-  "Press {key:view.command_palette}, type **contents** and press Enter.",
+  "Open {ui:menu.Reports} and choose {ui:cmd.report.toc}, or press {key:view.command_palette}, type **contents** and press Enter.",
 ]
 how_nl = [
-  "Druk op {key:view.command_palette}, typ **contents** en druk op Enter.",
+  "Open {ui:menu.Reports} en kies {ui:cmd.report.toc}, of druk op {key:view.command_palette}, typ **contents** en druk op Enter.",
 ]
 point = { ui = "cmd.report.toc" }
 expect = { command = "report.toc" }

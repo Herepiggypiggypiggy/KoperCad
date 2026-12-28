@@ -258,6 +258,12 @@ impl NovoApp {
                 response.on_hover_text("Updating after your last edit; the counts may change")
             } else if let Some(note) = &from_standards {
                 response.on_hover_text(note)
+            } else if summary.errors + summary.warnings == 0 && summary.infos > 0 {
+                let notes = if summary.infos == 1 { "note" } else { "notes" };
+                response.on_hover_text(format!(
+                    "The list also holds {} {notes}; none needs fixing",
+                    summary.infos
+                ))
             } else {
                 response
             }
@@ -428,13 +434,13 @@ impl NovoApp {
             .wb
             .flags
             .store
-            .list(false)
-            .into_iter()
-            .filter(|f| match &plate_only {
-                Some(ids) => ids.contains(&f.id),
-                None => f.source == novo_flags::Source::Layout,
+            .list_where(false, |f| {
+                (match &plate_only {
+                    Some(ids) => ids.contains(&f.id),
+                    None => f.source == novo_flags::Source::Layout,
+                }) && filter[usize::from(f.severity != novo_flags::Severity::Red)]
             })
-            .filter(|f| filter[usize::from(f.severity != novo_flags::Severity::Red)])
+            .into_iter()
             .cloned()
             .collect();
         layout_rows.sort_by_key(|f| f.severity.rank());
@@ -599,11 +605,13 @@ impl NovoApp {
                             self.wb.queued.push("parts.auto_assign");
                             ui.close();
                         }
-                        if p.kind == novo_checks::ProblemKind::PinNames
-                            && let Some(fix) = self
-                                .backend
-                                .document()
-                                .and_then(|d| novo_checks::pin_fix(d.project(), p))
+                        if matches!(
+                            p.kind,
+                            novo_checks::ProblemKind::PinNames | novo_checks::ProblemKind::Plc
+                        ) && let Some(fix) = self
+                            .backend
+                            .document()
+                            .and_then(|d| novo_checks::pin_fix(d.project(), p))
                             && {
                                 let button = ui.button(fix.label.as_str());
                                 match &fix.note {
@@ -722,7 +730,9 @@ impl NovoApp {
             self.wb.issue_ui.filter[i] ^= true;
         }
         self.waived_list(ui);
-        ui.weak("F8 next · Shift+F8 previous");
+        if let Some(hint) = problem_keys(&self.wb.keymap) {
+            ui.weak(hint);
+        }
         if let Some(i) = go {
             self.go_problem(i);
         }
@@ -955,6 +965,9 @@ impl NovoApp {
             return;
         };
         match self.execute(fix.command) {
+            Some(Ok(_)) if problem.kind == novo_checks::ProblemKind::Plc => {
+                self.message(Level::Info, "Each channel is on its own terminal");
+            }
             Some(Ok(_)) => self.message(Level::Info, "Renamed to the usual pin names"),
             Some(Err(e)) => self.message(Level::Error, format!("Could not rename: {e}")),
             None => {}
@@ -1205,6 +1218,31 @@ fn severity_word(severity: Severity) -> &'static str {
 }
 
 /// The filter slot and sort order of a severity.
+/// The hint under the Problems list: the keys that step through problems, as
+/// the keymap has them now; `None` when neither has a key.
+fn problem_keys(keymap: &novo_workflow::keymap::Keymap) -> Option<String> {
+    let parts: Vec<String> = [
+        ("check.next_problem", "next"),
+        ("check.previous_problem", "previous"),
+    ]
+    .iter()
+    .filter_map(|(id, what)| Some(format!("{} {what}", keymap.shortcut_text(id)?)))
+    .collect();
+    (!parts.is_empty()).then(|| parts.join(" · "))
+}
+
+#[cfg(test)]
+mod problem_key_tests {
+    #[test]
+    fn the_hint_uses_the_keymap() {
+        let keymap = novo_workflow::keymap::Keymap::workflow();
+        assert_eq!(
+            super::problem_keys(&keymap).as_deref(),
+            Some("F8 next · Shift+F8 previous")
+        );
+    }
+}
+
 fn severity_rank(severity: Severity) -> usize {
     match severity {
         Severity::Error => 0,

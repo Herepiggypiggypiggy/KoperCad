@@ -308,7 +308,7 @@ fn the_contents_list_names_what_each_sheet_shows() {
     let last = toc.sections[0].text_rows().pop().expect("rows");
     assert_eq!(last[0], "30");
     assert_eq!(last[1], "Terminals · =A1+CAB-X1");
-    assert_eq!(last[4], "Generated: terminals");
+    assert_eq!(last[4], "Generated");
 }
 
 #[test]

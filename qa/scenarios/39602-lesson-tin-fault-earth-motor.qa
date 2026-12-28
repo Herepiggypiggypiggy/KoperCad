@@ -17,6 +17,9 @@ try click_text "Next"
 wait 12
 shot 01-live-after
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 2 try
 expect "The report, and try start"
 shot 02-try-card
@@ -33,6 +36,9 @@ shot 02-try-after
 try click_text "Next"
 wait 12
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 3 kind
 expect "What kind of fault is it?"
 shot 03-kind-card
@@ -72,6 +78,9 @@ shot 04-read-u-after
 try click_text "Next"
 wait 12
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 5 read-v
 expect "Read the second phase"
 shot 05-read-v-card
@@ -90,6 +99,9 @@ shot 05-read-v-after
 try click_text "Next"
 wait 12
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 6 read-w
 expect "Read the third phase"
 shot 06-read-w-card
@@ -108,6 +120,9 @@ shot 06-read-w-after
 try click_text "Next"
 wait 12
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 7 find
 expect "Name the phase and the device"
 shot 07-find-card
@@ -146,6 +161,9 @@ shot 08-repair-after
 try click_text "Next"
 wait 12
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 9 prove
 expect "Prove the repair"
 shot 09-prove-card
@@ -168,6 +186,9 @@ shot 09-prove-after
 try click_text "Next"
 wait 12
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 10 run
 expect "Run the pump again"
 shot 10-run-card
@@ -202,6 +223,9 @@ shot 10-run-after
 try click_text "Next"
 wait 12
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 11 report-back
 expect "The fault report"
 shot 11-report-back-card

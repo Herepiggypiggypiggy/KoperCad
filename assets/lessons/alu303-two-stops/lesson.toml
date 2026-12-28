@@ -134,13 +134,13 @@ Druk op STO bij Drive stop. De eerste regel onder Result is Run-down: 0.79 s, tr
 point = { ui = "safety.stop.function" }
 how = [
   "Press STO next to Drive stop.",
-  "Read the first line under Result.",
   "Scroll the window down until Result is in view.",
+  "Read the first line under Result.",
 ]
 how_nl = [
   "Druk op STO naast Drive stop.",
-  "Lees de eerste regel onder Result.",
   "Scroll het venster omlaag tot Result in beeld is.",
+  "Lees de eerste regel onder Result.",
 ]
 manual = "A looking step: the learner reads a result line of the Safety window, which has no check yet."
 hints = [
@@ -163,13 +163,13 @@ Druk op SS1. Nu staat er Run-down: 1.00 s, travel 150 mm. De aandrijving volgt z
 point = { ui = "safety.stop.function" }
 how = [
   "Press SS1 next to Drive stop.",
-  "Read the first line under Result again.",
   "Scroll the window down until Result is in view.",
+  "Read the first line under Result again.",
 ]
 how_nl = [
   "Druk op SS1 naast Drive stop.",
-  "Lees de eerste regel onder Result opnieuw.",
   "Scroll het venster omlaag tot Result in beeld is.",
+  "Lees de eerste regel onder Result opnieuw.",
 ]
 manual = "A looking step: the learner reads a result line of the Safety window, which has no check yet."
 hints = [
