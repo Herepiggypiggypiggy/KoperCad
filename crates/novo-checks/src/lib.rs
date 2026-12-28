@@ -133,6 +133,7 @@
 pub mod calc;
 pub mod calc_basis;
 mod calc_checks;
+mod calc_drive;
 pub use calc_checks::motor_loads;
 pub use calc_checks::sections_for_rating;
 mod blue_pe;

@@ -1181,7 +1181,7 @@ pub(crate) fn assumed_trip_note(message: String, assumed: bool) -> String {
     }
 }
 
-fn is_frequency_converter(symbol: &SymbolInstance) -> bool {
+pub(crate) fn is_frequency_converter(symbol: &SymbolInstance) -> bool {
     symbol.symbol.0.contains("/drives/frequency_converter")
 }
 
