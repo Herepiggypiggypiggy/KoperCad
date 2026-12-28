@@ -121,7 +121,30 @@ fn the_retrofit_lesson_quotes_what_the_learner_sees_for_a_stronger_motor() {
     d.frame();
     // Tall enough that the whole Inspector is painted; a learner scrolls to the same rows.
     let size = egui::vec2(1920.0, 2400.0);
-    let texts: Vec<String> = on_screen(&mut d, size).into_iter().map(|t| t.0).collect();
+    // The relay's own section sits below the motor fuses, so the learner scrolls the window.
+    let first = on_screen(&mut d, size);
+    let over = first
+        .iter()
+        .find(|t| t.0.starts_with("=A1+CAB-F1 "))
+        .expect("the fuses' section")
+        .1
+        .center();
+    let mut texts: Vec<String> = Vec::new();
+    for _ in 0..12 {
+        texts.extend(on_screen(&mut d, size).into_iter().map(|t| t.0));
+        d.frame_sized(
+            size,
+            vec![
+                egui::Event::PointerMoved(over),
+                egui::Event::MouseWheel {
+                    unit: egui::MouseWheelUnit::Point,
+                    delta: egui::vec2(0.0, -200.0),
+                    phase: egui::TouchPhase::Move,
+                    modifiers: Default::default(),
+                },
+            ],
+        );
+    }
     assert!(texts.iter().any(|t| t == FAULT), "{texts:?}");
     assert!(
         texts.iter().any(|t| t.starts_with("=A1+CAB-F2 ")),

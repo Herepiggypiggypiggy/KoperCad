@@ -331,6 +331,20 @@ fn an_overloaded_starter_motor_trips_its_relay_and_the_contactor_drops() {
 }
 
 #[test]
+fn an_earth_fault_at_the_starters_motor_blows_its_fuses_and_spares_the_relay() {
+    let mut r = starter_rig();
+    r.live.defects.inject(Defect::EarthFault {
+        at: "-M1:V1".into(),
+    });
+    for _ in 0..20 {
+        r.frame(0.1);
+    }
+    let tripped = r.live.protect.bench.tripped_tags();
+    assert!(tripped.contains("=A1+CAB-F1"), "{tripped:?}");
+    assert!(!tripped.contains("=A1+CAB-F2"), "{tripped:?}");
+}
+
+#[test]
 fn an_earth_fault_at_the_start_button_trips_the_control_breaker_and_the_contactor_stays_out() {
     for pin in ["13", "14"] {
         let mut doc = novo_core::Document::new(Project::new("Starter"));

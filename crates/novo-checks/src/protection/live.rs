@@ -90,7 +90,15 @@ pub enum Cause {
     Residual,
     /// The test button.
     Test,
+    /// A current far above a motor's starting current through an overload relay. The relay
+    /// opens its contactor, but it is no short-circuit protection: a fuse or a breaker has to
+    /// clear such a fault, and none acted first.
+    FaultThroughRelay,
 }
+
+/// Times its setting above which the current through an overload relay is a fault, not an
+/// overload: a motor starts at 6 to 10 times its rated current.
+pub const RELAY_FAULT_MULTIPLE: f64 = 12.0;
 
 impl Cause {
     pub fn label(self) -> &'static str {
@@ -99,6 +107,9 @@ impl Cause {
             Cause::Magnetic => "short circuit (magnetic)",
             Cause::Residual => "residual current",
             Cause::Test => "test button",
+            Cause::FaultThroughRelay => {
+                "fault current through an overload relay, which is no short-circuit protection"
+            }
         }
     }
 }
@@ -536,7 +547,14 @@ impl Guard {
             );
         }
         if let Some(r) = &self.relay {
-            offer(r.time_to_trip(flow.line_a), Cause::Overload, flow.line_a);
+            let cause = if self.kind == GuardKind::OverloadRelay
+                && flow.line_a > RELAY_FAULT_MULTIPLE * r.setting_a()
+            {
+                Cause::FaultThroughRelay
+            } else {
+                Cause::Overload
+            };
+            offer(r.time_to_trip(flow.line_a), cause, flow.line_a);
         }
         if let Some(r) = &self.rcd {
             let res = self.residual_with_test(flow);
@@ -1197,6 +1215,57 @@ mod tests {
             }
         }
         f64::INFINITY
+    }
+
+    /// A motor circuit with gG 16 A fuses and a 4.8 A overload relay, and the fault current of
+    /// a phase touching earth at the motor. By hand: the pre-arcing I²t taken for a gG 16 A
+    /// fuse is 0.7 x 16^2.5 = 716.8 A²s, within 0.8 and 2.5 times that; at 466 A the melting
+    /// time is I²t / 466² = 2.6 to 8.3 ms. The relay needs seconds.
+    #[test]
+    fn a_motor_earth_fault_is_cleared_by_the_fuse_long_before_the_overload_relay() {
+        let mut fuse = guard(GuardKind::Fuse);
+        fuse.id = DeviceId(2);
+        fuse.curve = Some(CurveGuard {
+            curve: TripCurve::fuse_gg(16.0, None).unwrap(),
+            heat: 0.0,
+            magnetic_only: false,
+            magnetic_from_a: 0.0,
+        });
+        let mut relay = guard(GuardKind::OverloadRelay);
+        relay.relay = Some(ThermalRelay::new(4.8, RelayClass::C10));
+        let flows: BTreeMap<DeviceId, Flow> =
+            [(DeviceId(1), flow(466.0)), (DeviceId(2), flow(466.0))].into();
+        let mut b = bench(vec![relay, fuse]);
+        let hand = 716.8 / (466.0 * 466.0);
+        let t = run(&mut b, &flows, Spread::TYPICAL, 1.0);
+        assert!(
+            (0.8 * hand - 0.001..=2.5 * hand + 0.001).contains(&t),
+            "fuse after {t} s, by hand {hand} s"
+        );
+        assert!(b.guards[1].tripped.is_some());
+        assert!(b.guards[0].tripped.is_none(), "the relay is too slow");
+    }
+
+    /// Without a modelled fuse the relay still opens its contactor, but it is not presented as
+    /// what protects against the fault.
+    #[test]
+    fn a_relay_that_sees_a_fault_current_is_not_called_the_protection() {
+        let mut relay = guard(GuardKind::OverloadRelay);
+        relay.relay = Some(ThermalRelay::new(4.8, RelayClass::C10));
+        let flows: BTreeMap<DeviceId, Flow> = [(DeviceId(1), flow(466.0))].into();
+        let mut b = bench(vec![relay]);
+        run(&mut b, &flows, Spread::TYPICAL, 30.0);
+        let trip = b.guards[0].tripped.as_ref().expect("trips");
+        assert_eq!(trip.cause, Cause::FaultThroughRelay);
+        assert!(trip.cause.label().contains("no short-circuit protection"));
+        // A locked rotor current is an overload.
+        let mut relay = guard(GuardKind::OverloadRelay);
+        relay.relay = Some(ThermalRelay::new(4.8, RelayClass::C10));
+        let flows: BTreeMap<DeviceId, Flow> = [(DeviceId(1), flow(35.0))].into();
+        let mut b = bench(vec![relay]);
+        run(&mut b, &flows, Spread::TYPICAL, 60.0);
+        let trip = b.guards[0].tripped.as_ref().expect("trips");
+        assert_eq!(trip.cause, Cause::Overload);
     }
 
     #[test]

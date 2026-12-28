@@ -1,9 +1,9 @@
-@title Lesson walk by real input: Fault: start trips the overload relay (tin-fault-earth-motor)
+@title Lesson walk by real input: Fault: start blows the motor fuses (tin-fault-earth-motor)
 @area Learn
 # Started from `kopercad-cli lesson qa tin-fault-earth-motor`, hand-finished (page switches, card unfolding, resets); not regenerated. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4
-text "Fault: start trips the overload relay"
+text "Fault: start blows the motor fuses"
 wait 6
 key Enter
 wait 40
@@ -157,20 +157,6 @@ check_layout
 note step 10 run
 expect "Run the pump again"
 shot 10-run-card
-try click_text "Defects and walk-throughs"
-wait 8
-key ctrl+k
-wait 4
-text "protective devices"
-wait 6
-key Enter
-wait 30
-click 1130 688
-wait 10
-ensure_visible "x60" "Protective devices"
-wait 8
-click_text "x60" Button
-wait_s 25
 try click_text "Defects and walk-throughs"
 wait 12
 click_text "Repair" Button
