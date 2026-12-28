@@ -73,8 +73,8 @@ point = { ui = "autopilot.window" }
 id = "groups"
 title = "Grouped by protective device"
 title_nl = "Gegroepeerd per beveiliging"
-text = "Rows are grouped under the device that protects them, like **-F2 (5 A)**, so you can accept one circuit at a time. **Needs your decision** lists what the program could not settle, such as a wire not behind any protective device, and **left to you** names what it will never decide."
-text_nl = "Rijen staan gegroepeerd onder de beveiliging die ze beschermt, zoals **-F2 (5 A)**, zodat je een groep tegelijk kunt accepteren. **Needs your decision** noemt wat het programma niet kon beslissen, zoals een draad achter geen enkele beveiliging, en **left to you** noemt wat het nooit beslist."
+text = "Rows are grouped under the device that protects them, like **-F2 (5 A)**, so you can accept one circuit at a time. The group **Not behind a protective device** holds wires with nothing in front of them: Autopilot sizes them, but whether they need protection is yours to decide, so read that group before you accept. **Needs your decision** appears only for a connection Autopilot could not size, with the reason. **N left to you** names what it never decides."
+text_nl = "Rijen staan gegroepeerd onder de beveiliging die ze beschermt, zoals **-F2 (5 A)**, zodat je een groep tegelijk kunt accepteren. De groep **Not behind a protective device** bevat draden zonder beveiliging ervoor: Autopilot kiest er een doorsnede voor, maar of ze beveiliging nodig hebben beslis jij, dus lees die groep voor je accepteert. **Needs your decision** staat er alleen bij een verbinding die Autopilot niet kon dimensioneren, met de reden. **N left to you** noemt wat het nooit beslist."
 
 [[step]]
 id = "rules"
