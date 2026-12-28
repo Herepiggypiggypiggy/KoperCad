@@ -1212,7 +1212,15 @@ pub(in crate::app) fn board_answers(
         id: "distribution-board".into(),
         name: "Distribution board (configured)".into(),
         plant: "=BRD".into(),
-        phases: Phases::parse(&word("phases")).unwrap_or(Phases::One),
+        phases: Phases::parse(&{
+            // A site module names its phases as a number, the wizard as a word.
+            let p = get("phases");
+            p.as_str()
+                .map(str::to_owned)
+                .or_else(|| p.as_i64().map(|n| n.to_string()))
+                .unwrap_or_default()
+        })
+        .unwrap_or(Phases::One),
         earthing: Earthing::parse(&word("earthing")).unwrap_or(Earthing::TnCs),
         main_a: get("main_a").as_f64().unwrap_or(35.0),
         short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(6.0),
