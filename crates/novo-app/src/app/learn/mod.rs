@@ -182,6 +182,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "calc.tab.circuits",
     "calc.tab.energy",
     "calc.tab.mechanical",
+    "calc.tab.power_quality",
     "calc.tab.sccr",
     "calc.tab.starters",
     "cogs.add_examples",
@@ -1117,17 +1118,17 @@ impl LearnState {
     }
 
     /// The "Lesson: <title>" chip a panel shows for a topic it knows: the
-    /// lesson id and the label. `None` when no lesson carries the topic or
-    /// that lesson is the one on the card already.
+    /// lesson id and the label. `None` when no lesson carries the topic, or a
+    /// lesson is running: the chip would offer to leave it (FW-59).
     pub(in crate::app) fn chip(&self, topic: &str) -> Option<(String, String)> {
+        if self.running().is_some() {
+            return None;
+        }
         let entry = self
             .catalog
             .visible(self.show_drafts)
             .find(|e| e.lesson.topics.iter().any(|t| t == topic))?;
         let l = &entry.lesson;
-        if self.running() == Some(l.id.as_str()) {
-            return None;
-        }
         Some((
             l.id.clone(),
             self.say_with("lesson_chip", &[("title", l.title(self.lang))]),

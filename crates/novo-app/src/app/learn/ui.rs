@@ -313,6 +313,9 @@ impl NovoApp {
         }
         self.learn.card_pos = Some(card_rect.center());
         self.learn.card_rect = card_rect;
+        if card_rect.is_positive() {
+            crate::app::panel::note_lesson_card(ctx, card_rect);
+        }
         crate::card_press::note(ctx, card_rect);
         // The inspector and the other right-hand panels keep above the card
         // while it sits in its corner.
