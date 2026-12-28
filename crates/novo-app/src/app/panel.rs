@@ -967,6 +967,11 @@ impl<'a> Dialog<'a> {
     }
 }
 
+/// Whether the [`dialog`] titled `title` is a pane of the dock rather than a floating window.
+pub(super) fn is_docked(ctx: &egui::Context, title: &str) -> bool {
+    super::panel_dock::slot_of(ctx, &format!("window:{title}")).is_some()
+}
+
 /// The dock buttons in the title bar of a floating window and the snap zones
 /// that light up while it is dragged; docks the window `name` (whose egui id
 /// is `id`, on the layer `order`) where the person sends it.
@@ -1374,12 +1379,29 @@ pub(super) struct ModalOut<R> {
     pub inner: R,
     ctx: egui::Context,
     clicked_outside: bool,
+    /// The close button of the docked pane was pressed (never a click on the ground).
+    pane_closed: bool,
     escape_ok: bool,
     /// Escape is taken once; later calls in the frame give the same answer.
     escape_taken: std::cell::Cell<bool>,
 }
 
 impl<R> ModalOut<R> {
+    /// Like [`should_close`](Self::should_close), but a click beside the window does not close
+    /// it: a long form (the crane wizard) would lose every answer to one stray click. Escape and
+    /// the close button of a docked pane still do.
+    pub(super) fn should_close_keeping_clicks_outside(&self) -> bool {
+        if self.pane_closed || self.escape_taken.get() {
+            return true;
+        }
+        let taken = self.escape_ok
+            && self
+                .ctx
+                .input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape));
+        self.escape_taken.set(taken);
+        taken
+    }
+
     /// A click outside the window, or Escape while it is on top and no menu
     /// is open. Call it only when Escape should close the window: it takes
     /// the key.
@@ -1552,6 +1574,7 @@ fn modal_impl<R: Default>(
             ctx: ctx.clone(),
             // The close button of the pane answers like a click outside.
             clicked_outside: closed,
+            pane_closed: closed,
             // Escape closes the form docked last (no popup open, no text
             // field holding the keyboard).
             escape_ok: super::panel_dock::last_window(ctx).as_deref() == Some(dock_name.as_str())
@@ -1698,6 +1721,7 @@ fn modal_impl<R: Default>(
         inner: shown.and_then(|r| r.inner).unwrap_or_default(),
         ctx: ctx.clone(),
         clicked_outside,
+        pane_closed: false,
         escape_ok: top_modal && !any_popup && !popup_was_open_at_frame_start(ctx),
         escape_taken: Default::default(),
     }

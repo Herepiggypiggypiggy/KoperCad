@@ -95,6 +95,7 @@ pub fn build_spec(doc: &mut Document, spec: &Spec) -> Result<Built, BuildError> 
                 tx.delete_page(page)?;
             }
             draw(tx, spec, false)?;
+            novo_terminals::face_cabinet(tx)?;
             // Channels that show their address get it now that every card has its start.
             let library = novo_symbols::Library::shared(novo_symbols::Pack::Iec);
             novo_plc::sync_address_texts(tx, library)?;
