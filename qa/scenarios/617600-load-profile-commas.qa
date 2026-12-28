@@ -13,9 +13,9 @@ click 216 450
 wait 30
 click_text "Calculation inputs"
 wait 40
-scroll 1185 600 -260
+scroll 1185 600 -90
 wait 60
-click 1180 596
+click_anchor inspector.load_profile
 wait 12
 text "1000@100 2000@70 1000@50"
 key Enter
