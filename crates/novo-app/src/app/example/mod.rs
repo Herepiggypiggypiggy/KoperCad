@@ -11,6 +11,15 @@ fn complete_calc_inputs(doc: &mut Document) {
     let _ = novo_examples::calc_inputs::complete(doc);
 }
 
+/// The hand-written builders draw some terminals with the supply or the field cable on the
+/// cabinet side. Every built project passes here, so its terminal plans read cabinet inside.
+/// A failure leaves the project as drawn.
+fn face_terminals_to_cabinet(doc: &mut Document) -> Option<novo_core::ChangeSet> {
+    doc.transact("Open example", novo_terminals::face_cabinet)
+        .ok()
+        .map(|(_, changes)| changes)
+}
+
 #[cfg(test)]
 pub(in crate::app) use novo_examples::gallery::build_example_with;
 #[cfg(test)]
@@ -648,6 +657,7 @@ impl NovoApp {
     ) {
         self.start_build_job(name, welcome.to_owned(), Vec::new(), true, move |doc| {
             build(doc).map_err(|e| e.to_string())?;
+            face_terminals_to_cabinet(doc);
             complete_calc_inputs(doc);
             Ok(())
         });
@@ -673,6 +683,7 @@ impl NovoApp {
         }
         self.start_build_job(name, welcome.to_owned(), notes, false, move |doc| {
             build(doc).map_err(|e| e.to_string())?;
+            face_terminals_to_cabinet(doc);
             // As `open_built`: a failure leaves the project as built.
             let _ = novo_examples::calc_inputs::complete_tracked(doc);
             Ok(())
@@ -712,6 +723,7 @@ impl NovoApp {
         let started =
             self.start_build_job(name, welcome.to_owned(), Vec::new(), saved, move |doc| {
                 build(doc).map_err(|e| e.to_string())?;
+                face_terminals_to_cabinet(doc);
                 // As `open_built`: a failure leaves the project as built.
                 let _ = novo_examples::calc_inputs::complete_tracked(doc);
                 Ok(())
@@ -855,6 +867,9 @@ impl NovoApp {
         // Calculations sheet. Only open inputs are filled, each marked as an estimate (AC-12).
         let built = self.backend.document_mut().map(|doc| {
             build(doc).map(|mut changes| {
+                if let Some(more) = face_terminals_to_cabinet(doc) {
+                    changes.merge(&more);
+                }
                 // A failure leaves the project as built; the sheet then lists what is open.
                 if let Ok(more) = novo_examples::calc_inputs::complete_tracked(doc) {
                     changes.merge(&more);
