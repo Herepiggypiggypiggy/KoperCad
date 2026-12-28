@@ -26,10 +26,10 @@ id = "intro"
 title = "Two pages, one machine"
 title_nl = "Twee pagina's, één machine"
 text = """
-A motor starter is two drawings. This page, **Main circuit**, is the power side: supply, fuses **-F1**, contactor **-K1**, overload **-F2** and motor **-M1**, top to bottom. The next page, **Control circuit**, decides when the contactor pulls in.
+A motor starter is two drawings. This page, **Main circuit**, is the power side: supply, fuses **-F1**, contactor **-K1**, overload **-F2** and motor **-M1**, top to bottom (the motor is lower down; scroll or zoom out to see it). The next page, **Control circuit**, decides when the contactor pulls in.
 """
 text_nl = """
-Een motorstarter is twee tekeningen. Deze pagina, **Main circuit**, is de vermogenskant: voeding, zekeringen **-F1**, contactor **-K1**, overbelasting **-F2** en motor **-M1**, van boven naar beneden. De volgende pagina, **Control circuit**, bepaalt wanneer de contactor aantrekt.
+Een motorstarter is twee tekeningen. Deze pagina, **Main circuit**, is de vermogenskant: voeding, zekeringen **-F1**, contactor **-K1**, overbelasting **-F2** en motor **-M1**, van boven naar beneden (de motor staat lager; scrol of zoom uit om hem te zien). De volgende pagina, **Control circuit**, bepaalt wanneer de contactor aantrekt.
 """
 point = { area = { page = "Main circuit", x = 30, y = 38, w = 40, h = 110 } }
 pause = true
