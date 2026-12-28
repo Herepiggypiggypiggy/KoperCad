@@ -1174,7 +1174,7 @@ fn a_terminal_block_given_to_a_strip_is_ordered_per_terminal() {
     assert!(assign_part(p, &[gate.x1], &block, AssignMode::Replace).is_none());
 
     let pe_block = suggest_for_device(&catalog, p, gate.x1, "pe", 1)[0].clone();
-    assert_eq!(pe_block.order_number, "3044089");
+    assert_eq!(pe_block.order_number, "3044092");
     let command = assign_part(p, &[gate.x1], &pe_block, AssignMode::Replace);
     run(&mut doc, command);
     let p = doc.project();
@@ -1182,7 +1182,7 @@ fn a_terminal_block_given_to_a_strip_is_ordered_per_terminal() {
         p.part(novo_parts::terminal_part(p, pe).unwrap())
             .unwrap()
             .order_number,
-        "3044089"
+        "3044092"
     );
     assert!(missing_parts(p).is_empty());
 }
@@ -1200,7 +1200,7 @@ fn a_pe_terminal_is_offered_a_pe_block_first_and_accessories_stay_on_the_strip()
             .clone()
     };
     assert_eq!(first(terminals[0]), "3044076");
-    assert_eq!(first(terminals[3]), "3044089");
+    assert_eq!(first(terminals[3]), "3044092");
 
     // An end cover is coded X but connects nothing: it is an accessory of
     // the strip device, not a terminal article.
