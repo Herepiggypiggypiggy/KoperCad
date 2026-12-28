@@ -456,8 +456,10 @@ impl NovoApp {
         let header = title;
         let finished = run.phase() == Phase::Finished;
         let next_lessons = if finished {
-            lesson
-                .next
+            // The course the lesson is in comes before the lesson's own `next`, which may
+            // jump to another course.
+            self.learn_next_in_course(&lesson.id)
+                .map_or_else(|| lesson.next.clone(), |id| vec![id])
                 .iter()
                 // Only what the picker lists too: a draft stays out unless drafts are shown.
                 .filter_map(|id| {

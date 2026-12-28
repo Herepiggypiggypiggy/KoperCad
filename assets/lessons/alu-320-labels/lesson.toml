@@ -40,8 +40,8 @@ The Labels tab is the third of four.
 text_nl = """
 Het tabblad Labels is het derde van vier.
 """
-how = ["Open {ui:menu.Reports} and choose {ui:cmd.view.bench}."]
-how_nl = ["Open {ui:menu.Reports} en kies {ui:cmd.view.bench}."]
+how = ["Open {ui:menu.Reports} and choose {ui:cmd.view.bench} there."]
+how_nl = ["Open {ui:menu.Reports} en kies daar {ui:cmd.view.bench}."]
 point = { ui = "cmd.view.bench" }
 expect = { command = "view.bench" }
 solve = [ { command = "view.bench" } ]
