@@ -2584,8 +2584,17 @@ impl NovoApp {
                     if momentary && (response.is_pointer_button_down_on() || response.clicked()) {
                         hands.pressed = Some((badge.symbol, badge.group));
                     }
+                    // After a press the tip stays off until the pointer leaves: it lay over the
+                    // contact the press is meant to show (PC2-318).
+                    let quiet_id = response.id.with("tip_quiet");
+                    if momentary && response.is_pointer_button_down_on() {
+                        ui.data_mut(|d| d.insert_temp(quiet_id, true));
+                    } else if !response.contains_pointer() {
+                        ui.data_mut(|d| d.remove::<bool>(quiet_id));
+                    }
+                    let quiet = ui.data(|d| d.get_temp::<bool>(quiet_id)).unwrap_or(false);
                     // Not under a window opened over the badge by a key, the pointer still here.
-                    let response = if response.contains_pointer() {
+                    let response = if response.contains_pointer() && !quiet {
                         response.on_hover_text(tip)
                     } else {
                         response
