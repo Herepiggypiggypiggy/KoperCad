@@ -10,6 +10,8 @@ enum Action {
     Close,
     Set(Quantity),
     Clear,
+    Prove,
+    Supply(bool),
 }
 
 const QUANTITIES: [(Quantity, &str, &str); 3] = [
@@ -44,6 +46,7 @@ impl NovoApp {
         let two = m.needs() == 2;
         let mut actions = Vec::new();
         let mut anchors: Vec<(&'static str, egui::Response, &'static str)> = Vec::new();
+        let supply_off = self.wb.live.defects.supply_off();
         let shown = Panel::new("measure_card", "Measure", canvas, Side::Right, 300.0)
             .top(10.0)
             .fixed_open()
@@ -66,6 +69,27 @@ impl NovoApp {
                         anchors.push((id, response, label));
                     }
                 });
+                ui.horizontal(|ui| {
+                    let switch = ui
+                        .small_button(if supply_off { "Supply on" } else { "Supply off" })
+                        .on_hover_text(
+                            "The incoming supply, ahead of the drawing: off isolates everything it feeds, as a main switch does",
+                        );
+                    if switch.clicked() {
+                        actions.push(Action::Supply(!supply_off));
+                    }
+                    anchors.push(("live.supply", switch, "Supply off"));
+                    let proving = ui.small_button("Test on proving unit").on_hover_text(
+                        "Puts the meter on a known source, to show that it works before and after a dead test",
+                    );
+                    if proving.clicked() {
+                        actions.push(Action::Prove);
+                    }
+                    anchors.push(("live.measure.proving", proving, "Test on proving unit"));
+                });
+                if supply_off {
+                    ui.label(egui::RichText::new("The incoming supply is off.").strong());
+                }
                 ui.separator();
                 if let Some(warning) = &live_warning {
                     let colour = ui.visuals().error_fg_color;
@@ -142,6 +166,17 @@ impl NovoApp {
                 Action::Close => self.wb.live.measure.on = false,
                 Action::Set(q) => self.wb.live.measure.set_quantity(q),
                 Action::Clear => self.wb.live.measure.clear_probes(),
+                Action::Supply(off) => {
+                    self.wb.live.defects.set_supply_off(off);
+                    self.learn_event(novo_learn::Event::Clicked("live.supply".to_owned()));
+                }
+                Action::Prove => {
+                    let off = self.wb.live.defects.supply_off();
+                    self.wb.live.measure.prove(off);
+                    self.learn_event(novo_learn::Event::Clicked(
+                        "live.measure.proving".to_owned(),
+                    ));
+                }
             }
         }
     }

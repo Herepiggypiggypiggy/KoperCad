@@ -46,6 +46,20 @@ expect "Split the path: first half"
 shot 04-split-a-card
 click_anchor live.measure
 wait 10
+click_anchor live.measure.proving
+wait 8
+click_anchor live.supply
+wait 8
+click_anchor live.measure.voltage
+wait 8
+try click_text "Clear leads" Button
+wait 6
+click_pin -F3:1
+wait 8
+click_pin -K1:A2
+wait 8
+click_anchor live.measure.proving
+wait 8
 click_anchor live.measure.resistance
 wait 8
 try scroll_text "Measure" -600
@@ -103,6 +117,10 @@ wait 12
 note step 7 retest
 expect "Run the whole function again"
 shot 07-retest-card
+try ensure_visible "Voltage" "Measure"
+wait 8
+click_anchor live.supply
+wait 8
 key ctrl+k
 wait 4
 text "Control circuit"
@@ -117,8 +135,6 @@ check_layout
 note step 8 pole-one
 expect "Meter a closed pole"
 shot 08-pole-one-card
-try click_text "Measure"
-wait 8
 try ensure_visible "Voltage" "Measure"
 wait 8
 click_anchor live.measure.voltage

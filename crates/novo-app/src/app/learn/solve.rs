@@ -92,6 +92,21 @@ impl NovoApp {
                 None => Err("no project is open".to_string()),
             },
             SolveOp::Measure(m) => self.solve_measure(&m.measure),
+            SolveOp::Supply(o) => {
+                if !self.wb.live.on {
+                    self.toggle_live();
+                }
+                self.wb.live.defects.set_supply_off(o.supply_off);
+                Ok(())
+            }
+            SolveOp::Proving(_) => {
+                if !self.wb.live.on {
+                    self.toggle_live();
+                }
+                let off = self.wb.live.defects.supply_off();
+                self.wb.live.measure.prove(off);
+                Ok(())
+            }
             SolveOp::MarkLogRow(m) => self.solve_mark_log_row(&m.mark_log_row),
             SolveOp::LiveProcess(p) => self.solve_live_process(p.live_process),
             SolveOp::ShowWhere(s) => self.solve_show_where(&s.show_where),

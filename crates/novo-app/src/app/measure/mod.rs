@@ -81,7 +81,12 @@ pub(super) struct Bench<'a> {
     pub(super) faults: &'a Faults,
     pub(super) forced: &'a BTreeSet<SymbolId>,
     pub(super) defects: u64,
+    /// The incoming supply is off.
+    pub(super) supply_off: bool,
 }
+
+/// What a voltage proving unit puts out, volts.
+pub(super) const PROVING_VOLTS: f64 = 230.0;
 
 impl MeasureLive {
     /// How many probes the reading needs.
@@ -255,26 +260,49 @@ impl MeasureLive {
             b: b.as_ref().map(|p| p.name.clone()),
             value: reading.value,
             open: reading.open,
+            isolated: bench.supply_off,
         };
         let same = self.taken.last().is_some_and(|(t, _)| {
-            t.kind == taken.kind && t.a == taken.a && t.b == taken.b && {
-                // The same display: do not log a flicker.
-                self.reading
-                    .as_ref()
-                    .is_some_and(|r| r.text == reading.text)
-            }
+            t.kind == taken.kind
+                && t.a == taken.a
+                && t.b == taken.b
+                && t.isolated == taken.isolated
+                && {
+                    // The same display: do not log a flicker.
+                    self.reading
+                        .as_ref()
+                        .is_some_and(|r| r.text == reading.text)
+                }
         });
         if !same {
             let line = match &b {
                 Some(b) => format!("{}  {} to {}", reading.text, a.name, b.name),
                 None => format!("{}  at {}", reading.text, a.name),
             };
-            self.taken.push((taken, line));
-            if self.taken.len() > KEEP {
-                self.taken.remove(0);
-            }
+            self.keep(taken, line);
         }
         self.reading = Some(reading);
+    }
+
+    /// Tests the meter on the proving unit: a known source, so that a later `0 V` can be
+    /// trusted. It is logged with the readings.
+    pub(super) fn prove(&mut self, supply_off: bool) {
+        let taken = Taken {
+            kind: "proving".to_owned(),
+            a: String::new(),
+            b: None,
+            value: PROVING_VOLTS,
+            open: false,
+            isolated: supply_off,
+        };
+        self.keep(taken, format!("{PROVING_VOLTS:.1} V  on the proving unit"));
+    }
+
+    fn keep(&mut self, taken: Taken, line: String) {
+        self.taken.push((taken, line));
+        if self.taken.len() > KEEP {
+            self.taken.remove(0);
+        }
     }
 }
 

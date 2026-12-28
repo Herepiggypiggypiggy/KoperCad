@@ -6,6 +6,7 @@ use novo_learn::{Check, Step};
 
 const DEFECTS: &str = "defects_card";
 const LIVE: &str = "live_card";
+const MEASURE: &str = "measure_card";
 const PLC: &str = "window:PLC program";
 pub(in crate::app) const OPTIONS: &str = "window:Project options and variants";
 /// Windows a step works in: a lesson points at their tabs and controls, so the stack keeps room
@@ -24,6 +25,8 @@ pub(in crate::app) const HEAT: &str = "heat_panel";
 fn pane_of_anchor(id: &str) -> Option<&'static str> {
     if id == "defects" || id.starts_with("defects.") {
         Some(DEFECTS)
+    } else if id.starts_with("live.measure.") || id == "live.supply" {
+        Some(MEASURE)
     } else if id == "live" || id.starts_with("live.") {
         Some(LIVE)
     } else if id.starts_with("plc.") {
@@ -63,6 +66,8 @@ fn pane_of_check(check: &Check) -> Option<&'static str> {
         Check::Command(c) if c == "check.safety" => Some(SAFETY),
         // A step that works until the safety gate is met is worked in the Safety functions window.
         Check::Gate(g) if g == "safety" => Some(SAFETY),
+        // Reading with the meter, and isolating for it, are done on the Measure card.
+        Check::Measured(_) | Check::ProvedDead(_) | Check::SupplyOff(_) => Some(MEASURE),
         Check::Lit(_) | Check::PoleClosed(_) | Check::CoilOn(_) => Some(LIVE),
         // Putting a fault in is done on the Defects card, though what it then does shows live.
         Check::Fault(_) | Check::FaultsLeft(_) => Some(DEFECTS),
