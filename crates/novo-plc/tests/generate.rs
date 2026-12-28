@@ -62,6 +62,20 @@ fn a_list_becomes_cards_pages_terminals_and_wires() {
     assert_eq!(b1.address.as_deref(), Some("%IX0.0"));
     assert_eq!(b1.terminals.len(), 1);
     assert!(b1.drawn_at.is_some());
+    // Every channel of a card, spares too, is drawn on a terminal of its own.
+    let mut terminals = std::collections::BTreeSet::new();
+    for symbol in project.symbols() {
+        if symbol.properties.contains_key(novo_plc::card::CHANNEL) {
+            for pin in &symbol.pins {
+                assert!(
+                    terminals.insert((symbol.device(), pin.name.clone())),
+                    "two channels of one card are on terminal {}",
+                    pin.name
+                );
+            }
+        }
+    }
+    assert_eq!(terminals.len(), 8 + 8 + 2);
     // Five DI/DQ channels are spares of their 8-channel cards.
     assert_eq!(rows.iter().filter(|r| r.spare).count(), 5 + 6 + 1);
     // Analog value on a word.

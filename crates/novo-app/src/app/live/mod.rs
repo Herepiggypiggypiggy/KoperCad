@@ -292,7 +292,7 @@ impl LiveView {
             match self.protect.bench.reset(id) {
                 Ok(()) => {}
                 Err(why) => {
-                    self.defects.inject(super::protect_live::trip_defect(&tag));
+                    self.defects.trip(super::protect_live::trip_defect(&tag));
                     self.protect.refused = Some(format!("{tag}: {why}"));
                 }
             }
@@ -335,7 +335,7 @@ impl LiveView {
                     .map(super::protect_live::trip_text)
                     .unwrap_or_default(),
             );
-            self.defects.inject(super::protect_live::trip_defect(&tag));
+            self.defects.trip(super::protect_live::trip_defect(&tag));
             self.protect.log.insert(0, format!("{tag}: {why}"));
             self.protect.log.truncate(6);
             self.protect.refused = None;
