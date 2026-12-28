@@ -1,0 +1,15 @@
+@title A contactor's Inspector has a Mechanical interlock tick box
+@area Schematic
+@sizes 1366x768 1920x1080
+# PC2-341: the source interlock warning names this box; before, no control could state an interlock.
+open_starter_example
+wait 20
+click_sheet 48 104
+wait 20
+expect "Mechanical interlock"
+shot box-empty
+check_layout
+click_text "Mechanical interlock"
+wait 15
+shot box-ticked
+check_layout
