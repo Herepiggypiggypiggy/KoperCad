@@ -552,6 +552,8 @@ struct Elem {
     card: Option<String>,
     channel: Option<String>,
     signal: Option<String>,
+    /// Order number of the terminal block where it is not the strip's.
+    part: Option<String>,
     /// The words of a `text` element.
     text: Option<String>,
     at: (f64, f64),
@@ -618,6 +620,8 @@ struct Block {
     page: String,
     strip: String,
     mm2: f64,
+    /// Rating of the main switch behind the supply terminals, A.
+    protection_a: Option<f64>,
 }
 
 /// The drawing state: what the Python `Spec` helper holds.
@@ -631,6 +635,10 @@ struct Draft {
     pages: Vec<(String, String, String)>,
     cards: Vec<Card>,
     strips: Vec<(String, u32)>,
+    /// Strips whose cable no terminal block holds: it lands on the device.
+    direct_strips: Vec<String>,
+    /// The rating of the protection in front of the feeder being drawn, A.
+    feeder_a: Option<f64>,
     /// The largest conductor on a strip, where it needs more than the usual block.
     strip_mm2: std::collections::BTreeMap<String, f64>,
     elements: Vec<Elem>,
@@ -666,6 +674,8 @@ impl Draft {
             pages: Vec::new(),
             cards: Vec::new(),
             strips: Vec::new(),
+            direct_strips: Vec::new(),
+            feeder_a: None,
             strip_mm2: std::collections::BTreeMap::new(),
             elements: Vec::new(),
             wires: Vec::new(),
@@ -727,6 +737,7 @@ impl Draft {
             card: None,
             channel: None,
             signal: None,
+            part: None,
             text: None,
             at,
             down: false,
@@ -770,6 +781,39 @@ impl Draft {
         }
         let id = e.id.clone();
         self.elements.push(e);
+        id
+    }
+
+    /// [`Draft::term`] for a terminal of the feeder being drawn: the block that holds the
+    /// conductor `mm2` and the rating of its protection (`novo_parts::pick_terminal`), where that
+    /// is not the strip's standard UT 2,5.
+    fn term_sized(
+        &mut self,
+        page: &str,
+        strip: &str,
+        name: &str,
+        at: (f64, f64),
+        pe: bool,
+        mm2: f64,
+    ) -> String {
+        let id = self.term(page, strip, name, at, pe);
+        if self.feeder_a.is_none() {
+            return id;
+        }
+        let kind = if pe {
+            novo_core::TerminalKind::ProtectiveEarth
+        } else {
+            novo_core::TerminalKind::Feedthrough
+        };
+        // A PE terminal is sized by its conductor alone.
+        let amps = if pe { None } else { self.feeder_a };
+        if let Some(size) = novo_parts::pick_terminal(mm2, amps)
+            && size.type_number != "UT 2,5"
+            && let Some(order) = size.order_number(kind)
+            && let Some(e) = self.elements.last_mut()
+        {
+            e.part = Some(order.to_owned());
+        }
         id
     }
 
@@ -1082,16 +1126,24 @@ fn power_column(
             .chars()
             .enumerate()
             .map(|(i, c)| {
-                s.term(
+                s.term_sized(
                     page,
                     strip,
                     &format!("{n}{c}"),
                     (x0 + 8.0 * i as f64, ty),
                     false,
+                    mm2_motor,
                 )
             })
             .collect();
-        t.push(s.term(page, strip, &format!("{n}PE"), (x0 + 24.0, ty), true));
+        t.push(s.term_sized(
+            page,
+            strip,
+            &format!("{n}PE"),
+            (x0 + 24.0, ty),
+            true,
+            mm2_motor,
+        ));
         let m = s.sym(page, "iec/motors/motor_3ph", (x0, 160.0), motor_tag);
         for (i, term) in t.iter().take(3).enumerate() {
             s.wire(
@@ -1145,16 +1197,24 @@ fn power_column(
             .chars()
             .enumerate()
             .map(|(i, c)| {
-                s.term(
+                s.term_sized(
                     page,
                     strip,
                     &format!("{n}{c}"),
                     (x0 + 8.0 * i as f64, ty),
                     false,
+                    mm2_motor,
                 )
             })
             .collect();
-        t.push(s.term(page, strip, &format!("{n}PE"), (x0 + 24.0, ty), true));
+        t.push(s.term_sized(
+            page,
+            strip,
+            &format!("{n}PE"),
+            (x0 + 24.0, ty),
+            true,
+            mm2_motor,
+        ));
         let m = s.sym(page, "iec/motors/motor_3ph", (x0, 224.0), motor_tag);
         for (i, pin) in ["2T1", "4T2", "6T3"].iter().enumerate() {
             s.wire(
@@ -1216,17 +1276,32 @@ fn power_column(
             .chars()
             .enumerate()
             .map(|(i, c)| {
-                s.term(
+                s.term_sized(
                     page,
                     strip,
                     &format!("{n}{c}"),
                     (x0 + 8.0 * i as f64, ty),
                     false,
+                    mm2_motor,
                 )
             })
             .collect();
-        t.push(s.term(page, strip, &format!("{n}PE"), (x0 + 24.0, ty), true));
-        let tsh = s.term(page, strip, &format!("{n}SH"), (x0 + 32.0, ty), true);
+        t.push(s.term_sized(
+            page,
+            strip,
+            &format!("{n}PE"),
+            (x0 + 24.0, ty),
+            true,
+            mm2_motor,
+        ));
+        let tsh = s.term_sized(
+            page,
+            strip,
+            &format!("{n}SH"),
+            (x0 + 32.0, ty),
+            true,
+            mm2_motor,
+        );
         let fsh = s.feed(page, "PE", (x0 + 32.0, 148.0), true);
         let m = s.sym(page, "iec/motors/motor_3ph", (x0, 224.0), motor_tag);
         for (i, pin) in ["U", "V", "W"].iter().enumerate() {
@@ -1519,6 +1594,22 @@ fn zone_tag(bay: usize) -> String {
 }
 
 /// One direct-on-line or drive feeder on a power page: drawing, motor cable and devices.
+/// The rating in A of the motor protection breaker a planning key names (`MPCB-32A`,
+/// `mpcb_10`, `mpcb25`).
+fn breaker_a(key: &str) -> Option<f64> {
+    let id = sizing::article_id(key).unwrap_or(key);
+    let digits: String = id
+        .trim_end_matches(['A', 'a'])
+        .chars()
+        .rev()
+        .take_while(char::is_ascii_digit)
+        .collect::<Vec<_>>()
+        .into_iter()
+        .rev()
+        .collect();
+    digits.parse().ok()
+}
+
 fn power_feeder(
     s: &mut Draft,
     page: &str,
@@ -1537,8 +1628,10 @@ fn power_feeder(
     };
     let mm2_in = plan.map_or(mm2_in, |p| p.supply_mm2);
     let motor_mm2 = plan.map_or(f.kind.motor_mm2, |p| p.motor_mm2);
+    s.feeder_a = breaker_a(f.kind.mpcb);
     let (cable, cores, shields) =
         power_column(s, page, x0, n, strip, f.kind.starter, mm2_in, motor_mm2);
+    s.feeder_a = None;
     let part = match f.kind.cable {
         key if sizing::article_id(key).is_some() => {
             Part::Article(sizing::article_id(key).unwrap_or_default().to_owned())
@@ -1934,10 +2027,15 @@ impl Lineup {
             row.1 = 5;
         }
         let page = s.page("Incoming supply and 24 V");
+        let rated = f64::from(self.incomer.rated_a);
+        if novo_parts::pick_terminal(self.incomer.supply_mm2, Some(rated)).is_none() {
+            s.direct_strips.push(x0s.clone());
+        }
         s.blocks.push(Block {
             page,
             strip: x0s,
             mm2: self.incomer.supply_mm2,
+            protection_a: Some(rated),
         });
         s.device(
             s.tag("Q0"),
@@ -1993,11 +2091,7 @@ impl Lineup {
         let per = self.power_per_page;
         for (ci, chunk) in feeders.chunks(per).enumerate() {
             let first = ci * per;
-            let page = s.page(&format!(
-                "Power: feeders {} to {}",
-                first + 11,
-                first + chunk.len() + 10
-            ));
+            let page = s.page(&feeders_title("Power: feeder", first + 11, chunk.len()));
             for (j, f) in chunk.iter().enumerate() {
                 power_feeder(
                     s,
@@ -2013,11 +2107,7 @@ impl Lineup {
 
         for (ci, chunk) in feeders.chunks(3).enumerate() {
             let first = ci * 3;
-            let page = s.page(&format!(
-                "Control: feeders {} to {}",
-                first + 11,
-                first + chunk.len() + 10
-            ));
+            let page = s.page(&feeders_title("Control: feeder", first + 11, chunk.len()));
             let bay = ci + 1;
             let zone = zone_tag(bay);
             s.device(
@@ -2299,6 +2389,9 @@ fn example_text(s: &Draft, h: &ExampleHead<'_>) -> String {
             if let Some(mm2) = s.strip_mm2.get(tag) {
                 out.push(format!("conductor_mm2 = {mm2:?}"));
             }
+            if s.direct_strips.contains(tag) {
+                out.push("direct = true".into());
+            }
             out.push(String::new());
         }
         if !s.properties.is_empty() {
@@ -2407,8 +2500,11 @@ fn drawing_text(s: &Draft) -> String {
             format!("page = {}", q(&b.page)),
             format!("strip = {}", q(&b.strip)),
             format!("mm2 = {}", num(b.mm2)),
-            String::new(),
         ]);
+        if let Some(a) = b.protection_a {
+            out.push(format!("protection_a = {}", num(a)));
+        }
+        out.push(String::new());
     }
     for e in &s.elements {
         out.push("[[element]]".into());
@@ -2439,6 +2535,9 @@ fn drawing_text(s: &Draft) -> String {
         }
         if let Some(v) = &e.name {
             out.push(format!("name = {}", q(v)));
+        }
+        if let Some(v) = &e.part {
+            out.push(format!("part = {}", q(v)));
         }
         if let Some(v) = &e.tag {
             out.push(format!("tag = {}", q(v)));
@@ -2503,4 +2602,29 @@ fn wiring_text(s: &Draft) -> String {
         out.push(String::new());
     }
     out.join("\n")
+}
+
+/// The title of a page of feeders: "Power: feeders 11 to 13", or "Power: feeder 11"
+/// when the page holds one.
+fn feeders_title(one: &str, first: usize, count: usize) -> String {
+    if count == 1 {
+        format!("{one} {first}")
+    } else {
+        format!("{one}s {first} to {}", first + count - 1)
+    }
+}
+
+#[cfg(test)]
+mod title_tests {
+    #[test]
+    fn a_page_with_one_feeder_names_the_one() {
+        assert_eq!(
+            super::feeders_title("Power: feeder", 11, 1),
+            "Power: feeder 11"
+        );
+        assert_eq!(
+            super::feeders_title("Power: feeder", 11, 3),
+            "Power: feeders 11 to 13"
+        );
+    }
 }

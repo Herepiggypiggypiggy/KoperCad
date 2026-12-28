@@ -654,6 +654,7 @@ impl PlcStation {
             page,
             strip: x0,
             mm2: 10.0,
+            protection_a: None,
         });
         s.device(
             s.tag("Q0"),
