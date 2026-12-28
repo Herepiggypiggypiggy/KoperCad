@@ -1731,6 +1731,9 @@ fn part_row(
                 super::tips::key_or(ui.ctx(), "view.command_palette", "search")
             ));
             super::field_anchors::note(ui.ctx(), "inspector.part", button.rect);
+            if label == "Change..." {
+                super::field_anchors::note(ui.ctx(), "inspector.part_change", button.rect);
+            }
             if button.clicked() {
                 state.picker.toggle();
             }
