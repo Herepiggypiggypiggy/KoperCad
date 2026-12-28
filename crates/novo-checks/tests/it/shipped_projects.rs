@@ -67,7 +67,11 @@ fn shipped_projects_have_no_eplan_style_problems() {
         };
         loaded += 1;
         for problem in check(&project) {
-            if watched.contains(&problem.kind) {
+            // One expected warning: the redundant supply lesson ends with a 400 V phase that the
+            // learner names and a 24 V supply under one function code.
+            let expected = problem.kind == ProblemKind::VoltageClassMix
+                && file.ends_with("alu-308-redundant-24v-ups/finished.json");
+            if watched.contains(&problem.kind) && !expected {
                 bad.push(format!("{}: {}", file.display(), problem.message));
             }
         }

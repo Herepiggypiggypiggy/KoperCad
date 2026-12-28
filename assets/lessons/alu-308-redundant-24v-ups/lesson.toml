@@ -1,7 +1,7 @@
 # ALU-308 Power quality and supply: redundant 24 V and the UPS.
 # Base: the pump station, page 1 (24 V from one supply -G1). Source: advanced-power-circuits-knowledge.md sections 4 and 9
 # (own words). Estimate, not a certification.
-# The learner builds the redundant supply: a second breaker on L2 feeding a second unit, the old rail taken off -G1, the
+# The learner builds the redundant supply: a second breaker on L3 feeding a second unit, the old rail taken off -G1, the
 # decoupling module between both supplies and the +24V/0V arrows. Not modelled yet (the lesson says so and nothing here
 # depends on it): no check counts the units against the load (N+1), no check demands an OK signal per supply or an output
 # breaker at 120 % of the unit rating, and the live view cannot fail a supply.
@@ -97,28 +97,28 @@ id = "feed-psu"
 title = "Give it mains of its own"
 title_nl = "Geef hem een eigen voeding"
 text = """
-A second supply on the same breaker still dies with it. Feed **-T1** through a breaker of its own, from another phase: L2 and N, with its own PE.
+A second supply on the same breaker still dies with it. Feed **-T1** through a breaker of its own, from another phase: L3 and N, with its own PE.
 """
 text_nl = """
-Een tweede voeding op dezelfde automaat valt ook mee uit. Voed **-T1** via een eigen automaat, van een andere fase: L2 en N, met eigen PE.
+Een tweede voeding op dezelfde automaat valt ook mee uit. Voed **-T1** via een eigen automaat, van een andere fase: L3 en N, met eigen PE.
 """
 how = [
   "Tap {key:tool.place}, type **mcb 2p**, press Enter, click on ring 1 and press {key:edit.escape}.",
   "Tap {key:tool.place}, type **feed**, press Enter, click on ring 2 and press {key:edit.escape}. The arrow gets a new name of its own.",
-  "Click the new arrow. In the Inspector (if it is folded under this card, click its title to open it) click the Potential field, select all with {key:edit.select_all}, type **L2** and press Enter.",
+  "Click the new arrow. In the Inspector (if it is folded under this card, click its title to open it) click the Potential field, select all with {key:edit.select_all}, type **L3** and press Enter.",
   "KoperCAD joins pins that face each other, so **-F1** is already wired to the arrow and to **L** and **N** of **-T1**.",
-  "Drag from pin 3 of **-F1** to pin 3 of **-Q10**, which is N. Then drag from **PE** of **-T1** to the dot under the PE circle beside **-G1**.",
+  "Drag from pin 3 of **-F1** to the N line just above pin 3 of **-Q10**. Then drag from **PE** of **-T1** to the PE line under the PE circle beside **-G1**.",
 ]
 how_nl = [
   "Tik op {key:tool.place}, typ **mcb 2p**, druk op Enter, klik op ring 1 en druk op {key:edit.escape}.",
   "Tik op {key:tool.place}, typ **feed**, druk op Enter, klik op ring 2 en druk op {key:edit.escape}. De pijl krijgt een eigen nieuwe naam.",
-  "Klik op de nieuwe pijl. Klik in de Inspector (staat hij dichtgeklapt onder deze kaart, klik dan op zijn titel) op het veld Potential, selecteer alles met {key:edit.select_all}, typ **L2** en druk op Enter.",
+  "Klik op de nieuwe pijl. Klik in de Inspector (staat hij dichtgeklapt onder deze kaart, klik dan op zijn titel) op het veld Potential, selecteer alles met {key:edit.select_all}, typ **L3** en druk op Enter.",
   "KoperCAD verbindt pinnen die tegenover elkaar staan, dus **-F1** zit al aan de pijl en aan **L** en **N** van **-T1**.",
-  "Sleep van pin 3 van **-F1** naar pin 3 van **-Q10**, dat is N. Sleep dan van **PE** van **-T1** naar de stip onder de PE-cirkel naast **-G1**.",
+  "Sleep van pin 3 van **-F1** naar de N-lijn net boven pin 3 van **-Q10**. Sleep dan van **PE** van **-T1** naar de PE-lijn onder de PE-cirkel naast **-G1**.",
 ]
-note = [ { at = { page = "1", x = 168, y = 88 }, text = "Breaker", text_nl = "Automaat" }, { at = { page = "1", x = 168, y = 72 }, text = "Feed", text_nl = "Voeding L2" } ]
-expect = { all = [ { potential = { wire = "-F1:1", is = "L2" } }, { wire = { from = "-F1:2", to = "-T1:L" } }, { wire = { from = "-F1:4", to = "-T1:N" } }, { potential = { wire = "-F1:3", is = "N" } }, { potential = { wire = "-T1:PE", is = "PE" } } ] }
-solve = [ { place = { symbol = "iec/protection/mcb_2p", page = "1", x = 168, y = 88 } }, { place = { symbol = "iec/connectivity/potential_feed", page = "1", x = 168, y = 72 } }, { set_potential = { feed_at = [168.0, 72.0], page = "1", chip = "L2" } }, { wire = ["-F1:3", "-Q10:3"] }, { tee = { from = "-T1:PE", onto = "-G1:PE", at = [136.0, 112.0] } } ]
+note = [ { at = { page = "1", x = 168, y = 88 }, text = "Breaker", text_nl = "Automaat" }, { at = { page = "1", x = 168, y = 72 }, text = "Feed", text_nl = "Voeding L3" } ]
+expect = { all = [ { potential = { wire = "-F1:1", is = "L3" } }, { wire = { from = "-F1:2", to = "-T1:L" } }, { wire = { from = "-F1:4", to = "-T1:N" } }, { potential = { wire = "-F1:3", is = "N" } }, { potential = { wire = "-T1:PE", is = "PE" } } ] }
+solve = [ { place = { symbol = "iec/protection/mcb_2p", page = "1", x = 168, y = 88 } }, { place = { symbol = "iec/connectivity/potential_feed", page = "1", x = 168, y = 72 } }, { set_potential = { feed_at = [168.0, 72.0], page = "1", chip = "L3" } }, { tee = { from = "-F1:3", onto = "-Q10:3", at = [128.0, 80.0] } }, { tee = { from = "-T1:PE", onto = "-G1:PE", at = [136.0, 116.0] } } ]
 
 [[step]]
 id = "unhook"

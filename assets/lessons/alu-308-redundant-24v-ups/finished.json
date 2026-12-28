@@ -17,7 +17,7 @@
       "supply.voltage_v": 400.0
     }
   },
-  "next_id": 486,
+  "next_id": 490,
   "parts": [
     {
       "id": 388,
@@ -389,14 +389,14 @@
       "id": 3,
       "name": "L2",
       "kind": "line",
-      "voltage": 400.0,
+      "voltage": null,
       "properties": {}
     },
     {
       "id": 4,
       "name": "L3",
       "kind": "line",
-      "voltage": null,
+      "voltage": 400.0,
       "properties": {}
     },
     {
@@ -533,7 +533,7 @@
       "properties": {}
     },
     {
-      "id": 476,
+      "id": 480,
       "name": "L5",
       "kind": "line",
       "voltage": null,
@@ -1120,7 +1120,7 @@
       "properties": {}
     },
     {
-      "id": 478,
+      "id": 482,
       "tag": "=PMP+CAB-T2",
       "description": "Redundancy module (24 V)",
       "kind": "general",
@@ -6986,7 +6986,7 @@
       },
       "role": {
         "type": "potential_feed",
-        "potential": 3
+        "potential": 4
       },
       "pins": [
         {
@@ -7002,7 +7002,7 @@
       "properties": {}
     },
     {
-      "id": 474,
+      "id": 478,
       "page": 14,
       "symbol": "iec/connectivity/potential_feed",
       "placement": {
@@ -7031,7 +7031,7 @@
       "properties": {}
     },
     {
-      "id": 477,
+      "id": 481,
       "page": 14,
       "symbol": "iec/connectivity/potential_feed",
       "placement": {
@@ -7060,7 +7060,7 @@
       "properties": {}
     },
     {
-      "id": 479,
+      "id": 483,
       "page": 14,
       "symbol": "iec/supplies/redundancy_module",
       "placement": {
@@ -7073,7 +7073,7 @@
       },
       "role": {
         "type": "device",
-        "device": 478,
+        "device": 482,
         "main": true
       },
       "pins": [
@@ -7225,6 +7225,22 @@
       "position": {
         "x": 340.0,
         "y": 96.0
+      }
+    },
+    {
+      "id": 471,
+      "page": 14,
+      "position": {
+        "x": 128.0,
+        "y": 80.0
+      }
+    },
+    {
+      "id": 474,
+      "page": 14,
+      "position": {
+        "x": 136.0,
+        "y": 116.0
       }
     }
   ],
@@ -7522,9 +7538,8 @@
         "pin": 0
       },
       "to": {
-        "type": "pin",
-        "symbol": 48,
-        "pin": 2
+        "type": "junction",
+        "junction": 471
       },
       "route": [],
       "number": "12",
@@ -7579,9 +7594,8 @@
         "pin": 0
       },
       "to": {
-        "type": "pin",
-        "symbol": 50,
-        "pin": 2
+        "type": "junction",
+        "junction": 474
       },
       "route": [],
       "number": "15",
@@ -10241,7 +10255,25 @@
       "properties": {}
     },
     {
-      "id": 471,
+      "id": 472,
+      "page": 14,
+      "from": {
+        "type": "junction",
+        "junction": 471
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 48,
+        "pin": 2
+      },
+      "route": [],
+      "number": null,
+      "color": null,
+      "cross_section_mm2": 1.5,
+      "properties": {}
+    },
+    {
+      "id": 473,
       "page": 14,
       "from": {
         "type": "pin",
@@ -10249,18 +10281,13 @@
         "pin": 2
       },
       "to": {
-        "type": "pin",
-        "symbol": 48,
-        "pin": 2
+        "type": "junction",
+        "junction": 471
       },
       "route": [
         {
           "x": 176.0,
-          "y": 84.0
-        },
-        {
-          "x": 128.0,
-          "y": 84.0
+          "y": 80.0
         }
       ],
       "number": null,
@@ -10269,7 +10296,25 @@
       "properties": {}
     },
     {
-      "id": 472,
+      "id": 475,
+      "page": 14,
+      "from": {
+        "type": "junction",
+        "junction": 474
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 50,
+        "pin": 2
+      },
+      "route": [],
+      "number": null,
+      "color": null,
+      "cross_section_mm2": 1.5,
+      "properties": {}
+    },
+    {
+      "id": 476,
       "page": 14,
       "from": {
         "type": "pin",
@@ -10277,39 +10322,21 @@
         "pin": 2
       },
       "to": {
-        "type": "pin",
-        "symbol": 53,
-        "pin": 0
+        "type": "junction",
+        "junction": 474
       },
-      "route": [
-        {
-          "x": 184.0,
-          "y": 112.0
-        },
-        {
-          "x": 180.0,
-          "y": 112.0
-        },
-        {
-          "x": 180.0,
-          "y": 116.0
-        },
-        {
-          "x": 136.0,
-          "y": 116.0
-        }
-      ],
+      "route": [],
       "number": null,
       "color": null,
       "cross_section_mm2": null,
       "properties": {}
     },
     {
-      "id": 480,
+      "id": 484,
       "page": 14,
       "from": {
         "type": "pin",
-        "symbol": 479,
+        "symbol": 483,
         "pin": 0
       },
       "to": {
@@ -10324,11 +10351,11 @@
       "properties": {}
     },
     {
-      "id": 481,
+      "id": 485,
       "page": 14,
       "from": {
         "type": "pin",
-        "symbol": 479,
+        "symbol": 483,
         "pin": 1
       },
       "to": {
@@ -10343,16 +10370,16 @@
       "properties": {}
     },
     {
-      "id": 482,
+      "id": 486,
       "page": 14,
       "from": {
         "type": "pin",
-        "symbol": 479,
+        "symbol": 483,
         "pin": 4
       },
       "to": {
         "type": "pin",
-        "symbol": 474,
+        "symbol": 478,
         "pin": 0
       },
       "route": [],
@@ -10362,16 +10389,16 @@
       "properties": {}
     },
     {
-      "id": 483,
+      "id": 487,
       "page": 14,
       "from": {
         "type": "pin",
-        "symbol": 479,
+        "symbol": 483,
         "pin": 5
       },
       "to": {
         "type": "pin",
-        "symbol": 477,
+        "symbol": 481,
         "pin": 0
       },
       "route": [],
@@ -10381,7 +10408,7 @@
       "properties": {}
     },
     {
-      "id": 484,
+      "id": 488,
       "page": 14,
       "from": {
         "type": "pin",
@@ -10390,7 +10417,7 @@
       },
       "to": {
         "type": "pin",
-        "symbol": 479,
+        "symbol": 483,
         "pin": 2
       },
       "route": [
@@ -10409,7 +10436,7 @@
       "properties": {}
     },
     {
-      "id": 485,
+      "id": 489,
       "page": 14,
       "from": {
         "type": "pin",
@@ -10418,7 +10445,7 @@
       },
       "to": {
         "type": "pin",
-        "symbol": 479,
+        "symbol": 483,
         "pin": 3
       },
       "route": [
