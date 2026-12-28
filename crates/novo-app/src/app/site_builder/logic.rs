@@ -343,8 +343,30 @@ pub(in crate::app) fn all_findings(
 ) -> Vec<Finding> {
     let mut out = findings(site, plan);
     out.extend(link_findings(site, ratings));
+    out.extend(open_signal_findings(site, plan, ratings));
     out.sort_by(|a, b| b.severity.cmp(&a.severity).then(a.code.cmp(b.code)));
     out
+}
+
+/// PLC signals Generate draws without connecting them to the machine they are meant for.
+fn open_signal_findings(site: &Site, plan: &PlanData, ratings: &Ratings) -> Vec<Finding> {
+    super::plc_pages::plan(site, plan, ratings)
+        .open
+        .into_iter()
+        .map(|(signal, output)| {
+            let what = if output {
+                "the PLC cabinet draws its relay, but the contact is not wired into the machine's circuit, so the PLC does not start it"
+            } else {
+                "the PLC input is not wired to the machine's contactor, so the PLC does not read it"
+            };
+            Finding {
+                code: "SB-06",
+                severity: novo_site::model::Severity::Warning,
+                message: format!("{signal}: {what} as drawn; wire it by hand"),
+                basis: "Generate does not yet wire into a machine's own drawing",
+            }
+        })
+        .collect()
 }
 
 /// A single-phase AC load taken between one phase and neutral of a three-phase source (230 V

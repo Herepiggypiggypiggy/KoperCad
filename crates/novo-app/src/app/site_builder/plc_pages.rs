@@ -18,6 +18,9 @@ const MAX_SIGNALS: usize = 256;
 #[derive(Debug, Clone, Default, PartialEq)]
 pub(super) struct Signals {
     pub groups: Vec<SignalGroup>,
+    /// Signals drawn in the PLC cabinet that do not reach their machine's circuit, each with
+    /// whether the controller commands it (an output) or reads it back.
+    pub open: Vec<(String, bool)>,
     pub notes: Vec<String>,
 }
 
@@ -51,6 +54,15 @@ pub(super) fn plan(site: &Site, plan: &PlanData, ratings: &Ratings) -> Signals {
             super::feeders::feeds(ratings, site, inst)
                 .then(|| super::feeders::link_name(inst, what))
         });
+        // A relay whose contact goes nowhere, or a feedback drawn as a stand-in sensor.
+        let output = p.channel == Channel::DigitalOut;
+        let feedback = p.channel == Channel::DigitalIn
+            && p.wired_to
+                .as_ref()
+                .is_some_and(|(_, port)| port == "run_fb");
+        if link.is_none() && (output || feedback) {
+            out.open.push((p.signal.clone(), output));
+        }
         out.groups.push(SignalGroup {
             name: p.signal.clone(),
             kind,
@@ -69,6 +81,13 @@ pub(super) fn plan(site: &Site, plan: &PlanData, ratings: &Ratings) -> Signals {
             out.groups.len()
         ));
         out.groups.clear();
+        out.open.clear();
+    }
+    if !out.open.is_empty() {
+        out.notes.push(format!(
+            "{} PLC signal(s) do not reach their machine's own circuit: marked NOT WIRED on the PLC pages",
+            out.open.len()
+        ));
     }
     out
 }
@@ -87,6 +106,7 @@ pub(super) fn build(site: &Site, s: &Signals) -> Result<Document, String> {
         name: format!("{} PLC cabinet", site.name),
         short_circuit_ka: site.supply.short_circuit_ka.value,
         groups: s.groups.clone(),
+        open: s.open.iter().map(|(name, _)| name.clone()).collect(),
         ..PlcStation::default()
     };
     let spec = station.build_spec().map_err(|e| e.to_string())?;

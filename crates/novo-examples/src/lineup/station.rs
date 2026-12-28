@@ -168,6 +168,9 @@ pub struct PlcStation {
     pub ao_per_card: u16,
     /// One-way length of the cable from the main cabinet to each remote node, m (planning value).
     pub remote_cable_m: f64,
+    /// Signals (by name) whose channel is drawn but not wired to the machine it is meant for:
+    /// their pages say so.
+    pub open: Vec<String>,
 }
 
 /// A station with the usual choices: 16 digital channels, 4 analog inputs, 2 analog outputs per
@@ -188,6 +191,7 @@ impl Default for PlcStation {
             ai_per_card: 4,
             ao_per_card: 2,
             remote_cable_m: 20.0,
+            open: Vec::new(),
         }
     }
 }
@@ -688,7 +692,15 @@ impl PlcStation {
         );
 
         let mut counters = Counters::default();
-        draw_signals(&mut s, &signals, 0, &plan.cards, &card_tags, &mut counters);
+        draw_signals(
+            &mut s,
+            &signals,
+            0,
+            &plan.cards,
+            &card_tags,
+            &mut counters,
+            &self.open,
+        );
         lamps_on_the_door(&mut s);
 
         let main_location = s.cur.clone();
@@ -701,7 +713,15 @@ impl PlcStation {
             branches_page(&mut s, &r.branches, k);
             let card_tags = add_cards(&mut s, &r.cards, &r.name);
             card_supplies(&mut s, &r.cards, &card_tags, k);
-            draw_signals(&mut s, &signals, k, &r.cards, &card_tags, &mut counters);
+            draw_signals(
+                &mut s,
+                &signals,
+                k,
+                &r.cards,
+                &card_tags,
+                &mut counters,
+                &self.open,
+            );
             lamps_on_the_door(&mut s);
         }
         s.cur = main_location;
@@ -1320,6 +1340,7 @@ fn draw_signals(
     cards: &[PlannedStationCard],
     card_tags: &[String],
     counters: &mut Counters,
+    open: &[String],
 ) {
     if !signals.iter().any(|g| g.node == node) {
         return;
@@ -1346,10 +1367,21 @@ fn draw_signals(
             for (j, sig) in chunk.iter().enumerate() {
                 let card = &card_tags[first + sig.card];
                 draw_signal(s, &page, &x1, card, f, j, sig, pots(node)[1], counters);
+                if open.contains(&sig.name) {
+                    let y = if f == Family::Dq { 112.0 } else { 154.0 };
+                    s.text(&page, "NOT WIRED", (32.0 + 36.0 * j as f64, y));
+                }
+            }
+            if chunk.iter().any(|g| open.contains(&g.name)) {
+                let y = if f == Family::Dq { 128.0 } else { 170.0 };
+                s.text(&page, NOT_WIRED, (40.0, y));
             }
         }
     }
 }
+
+/// Said on a page with a channel that does not reach its machine.
+const NOT_WIRED: &str = "NOT WIRED: this channel is not connected to the machine's own circuit, so it does not work as drawn. Wire it there by hand.";
 
 /// Said on every analog output page: the station draws no field device for these (PW-B-236).
 const AO_FIELD_SIDE_OPEN: &str =

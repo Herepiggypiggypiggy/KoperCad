@@ -1658,6 +1658,26 @@ fn the_plc_starts_the_switchboard_motors_and_reads_their_contactors() {
 
     assert!(linked.len() >= 3, "{linked:?}");
 
+    // A pump station draws its own control: the PLC's relay to it goes nowhere, and both the
+    // builder's checks and the PLC page say so.
+    let mut site = Site::new("T");
+    super::example::water_bottling(&mut site, &palette).unwrap();
+    let routes = super::example::routes(&site);
+    let signals = super::plc_pages::plan(&site, &routes, &ratings);
+    assert!(!signals.open.is_empty());
+    let told: Vec<_> = super::logic::all_findings(&site, &routes, &ratings)
+        .into_iter()
+        .filter(|f| f.code == "SB-06")
+        .collect();
+    assert_eq!(told.len(), signals.open.len());
+    let station = super::plc_pages::build(&site, &signals).unwrap();
+    let marks = station
+        .project()
+        .texts()
+        .filter(|t| matches!(&t.content, novo_core::TextContent::Literal { text } if text == "NOT WIRED"))
+        .count();
+    assert_eq!(marks, signals.open.len());
+
     // On Auto the hold contact is out: the Start button only jogs, the controller's relay holds.
     let t = super::template::TEMPLATES
         .iter()
