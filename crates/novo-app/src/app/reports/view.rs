@@ -229,16 +229,35 @@ impl NovoApp {
             });
         });
         let mut chosen = None;
+        let mut listed = Vec::new();
         for (id, title, count) in &rows {
             ui.horizontal(|ui| {
                 let row = ui.selectable_label(*id == selected, title);
                 if row.clicked() {
                     chosen = Some(id.clone());
                 }
+                if ui.is_rect_visible(row.rect)
+                    && let Some((command, _)) =
+                        REPORT_COMMANDS.iter().find(|(_, r)| *r == id.as_str())
+                {
+                    listed.push((*command, row.rect, title.as_str()));
+                }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.weak(count.map_or("-".to_owned(), |n| n.to_string()));
                 });
             });
+        }
+        // A row is its report's command: a lesson pointing at the command rings the row,
+        // not the menu button the command is filed under (PC2-282).
+        for (command, rect, title) in listed {
+            let id = format!("cmd.{command}");
+            // Only a report with a menu row has a name a lesson can point at.
+            if crate::app::learn::labels::menu_anchors()
+                .iter()
+                .any(|m| m.id == id)
+            {
+                self.anchor(&id, rect, title);
+            }
         }
         if let Some(id) = chosen {
             self.pick_report(&id);

@@ -720,6 +720,24 @@ fn the_report_designer_steps_tick_on_what_they_ask_for() {
     }
 }
 
+/// PC2-282: in the Reports workspace the step pointed at the menu button, not at the row.
+#[test]
+fn a_report_command_is_pointed_at_on_its_row_in_the_list() {
+    let mut lv = Lv::start("first-generated-pages");
+    skip_to(&mut lv, "read-toc");
+    // What the step before did: the Reports workspace with the contents open.
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "report.toc", None);
+    lv.frames(3);
+    // The Reports list is the left column; the menu button the ring used to sit on is at the
+    // very top of the window.
+    let ring = lv.d.app.learn_anchor("cmd.report.toc").expect("an anchor");
+    assert!(
+        ring.left() < 300.0 && ring.top() > 50.0,
+        "{ring:?} is not on the list row"
+    );
+}
+
 /// R2B55-2: in the live view a click on a contact that follows its coil selects it.
 #[test]
 fn a_click_on_a_coil_driven_contact_selects_it_in_the_live_view() {

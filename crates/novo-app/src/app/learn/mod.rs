@@ -1940,6 +1940,7 @@ impl NovoApp {
         self.wb.emc_sch.reveal = None;
         self.cabinet.emc.reveal = None;
         self.emc.reveal = None;
+        self.wb.live.plc.reveal = None;
         self.learn.flash_until = Some(Instant::now() + Duration::from_millis(1500));
         let Some(target) = step.point.clone() else {
             return;
@@ -1977,6 +1978,12 @@ impl NovoApp {
         if self.learn_point_hidden() {
             return;
         }
+        // The PLC program window scrolls: the button the step points at comes into view.
+        self.wb.live.plc.reveal = target
+            .ui
+            .as_ref()
+            .and_then(|ui| ui.ids().into_iter().find(|id| id.starts_with("plc.")))
+            .map(str::to_owned);
         // The door form sits below the plate fields: scroll to what the step
         // points at, so the ring is not drawn around a clipped control.
         if let Some(ui) = &target.ui {
