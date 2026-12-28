@@ -248,7 +248,9 @@ pub(crate) const ANCHORS: &[&str] = &[
     "drawer.terminals.tab",
     "electrical.building_function",
     "electrical.control_method",
+    "electrical.earth_electrode_ohm",
     "electrical.earthing",
+    "electrical.it_first_fault_ma",
     "electrical.zone",
     "emc.check.apply",
     "emc.check.preview",
@@ -1991,6 +1993,8 @@ impl NovoApp {
                     "electrical.control_method",
                     "electrical.earthing",
                     "electrical.zone",
+                    "electrical.earth_electrode_ohm",
+                    "electrical.it_first_fault_ma",
                 ]
                 .into_iter()
                 .find(|id| ids.contains(id));

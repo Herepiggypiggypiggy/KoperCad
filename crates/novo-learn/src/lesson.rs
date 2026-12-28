@@ -942,8 +942,10 @@ pub struct SetProjectFieldArgs {
 
 /// The project properties a `set_project_field` op and a `project_field` check may name.
 /// `machine.phase_sequence_risk` is a statement: `yes` or `no`.
-pub const PROJECT_FIELDS: [&str; 5] = [
+pub const PROJECT_FIELDS: [&str; 7] = [
     "plant.earthing",
+    "plant.earth_electrode_ohm",
+    "plant.it_first_fault_ma",
     "plant.zone",
     "plant.ip_min",
     "machine.phase_sequence_risk",
