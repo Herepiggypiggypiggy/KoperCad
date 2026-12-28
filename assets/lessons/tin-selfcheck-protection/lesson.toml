@@ -47,8 +47,8 @@ manual = "graded by the engine on the learner's own project"
 id = "checks"
 title = "Design checks clean"
 title_nl = "Ontwerpcontroles schoon"
-text = "What you entered must not bring a new problem. The repaired project reports no error and no warning. This is the second gate the self-check scores."
-text_nl = "Wat je invoerde mag geen nieuw probleem geven. Het herstelde project meldt geen fout en geen waarschuwing. Dit is de tweede poort die de zelftoets telt."
+text = "What you entered must not bring a new problem. The project reports no error and no warning. This is the second gate the self-check scores."
+text_nl = "Wat je invoerde mag geen nieuw probleem geven. Het project meldt geen fout en geen waarschuwing. Dit is de tweede poort die de zelftoets telt."
 expect = { gate = "checks" }
 pause = true
 manual = "graded by the engine on the learner's own project"

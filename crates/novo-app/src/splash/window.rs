@@ -8,7 +8,8 @@ use std::time::{Duration, Instant};
 use eframe::egui;
 use eframe::egui_wgpu::{WgpuSetup, wgpu};
 
-use super::{Message, STARTING, Step, art};
+use super::place::Saved;
+use super::{Message, OVER_FLAG, STARTING, Step, art};
 
 /// The window, in points.
 const SIZE: [f32; 2] = [780.0, 440.0];
@@ -43,12 +44,39 @@ struct Splash {
     messages: mpsc::Receiver<Option<Message>>,
     started: Instant,
     bar: Bar,
+    /// The main window's place, until the loading screen is over it.
+    over: Option<Saved>,
+    frames: u32,
+}
+
+impl Splash {
+    /// First moves onto the main window's screen, then, when that screen's
+    /// size and scale are known, to the middle of it.
+    fn follow(&mut self, ctx: &egui::Context) {
+        let Some(saved) = self.over else { return };
+        self.frames += 1;
+        let scale = ctx.pixels_per_point();
+        let move_to = |pixels: egui::Pos2| {
+            ctx.send_viewport_cmd(egui::ViewportCommand::OuterPosition(
+                (pixels.to_vec2() / scale).to_pos2(),
+            ));
+        };
+        if self.frames == 1 {
+            move_to(saved.inside());
+        } else if self.frames >= 4 {
+            if let Some(monitor) = ctx.input(|i| i.viewport().monitor_size) {
+                move_to(saved.centred(SIZE.into(), monitor, scale));
+            }
+            self.over = None;
+        }
+    }
 }
 
 impl eframe::App for Splash {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
         let time = self.started.elapsed().as_secs_f64();
+        self.follow(&ctx);
         while let Ok(message) = self.messages.try_recv() {
             match message {
                 Some(Message::Step(step)) => self.bar.step = step,
@@ -124,6 +152,8 @@ pub(super) fn run() -> i32 {
     {
         create.instance_descriptor.backends = wgpu::Backends::DX12;
     }
+    let over =
+        std::env::args().find_map(|a| a.strip_prefix(OVER_FLAG).and_then(Saved::from_argument));
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title(crate::APP_NAME)
@@ -161,6 +191,8 @@ pub(super) fn run() -> i32 {
                     step: STARTING,
                     done_at: None,
                 },
+                over,
+                frames: 0,
             }))
         }),
     );

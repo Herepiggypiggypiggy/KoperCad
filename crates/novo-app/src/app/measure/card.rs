@@ -39,6 +39,7 @@ impl NovoApp {
             [0, 1].map(|i| m.probes[i].as_ref().map(|p| p.name.clone()));
         let reading = m.reading.clone();
         let rotation = m.rotation.clone();
+        let live_warning = m.live_warning.clone();
         let history: Vec<String> = m.history().map(str::to_owned).collect();
         let two = m.needs() == 2;
         let mut actions = Vec::new();
@@ -66,6 +67,11 @@ impl NovoApp {
                     }
                 });
                 ui.separator();
+                if let Some(warning) = &live_warning {
+                    let colour = ui.visuals().error_fg_color;
+                    let text = egui::RichText::new(warning).strong().color(colour);
+                    ui.add(egui::Label::new(text).wrap());
+                }
                 if let Some(line) = &rotation {
                     // First, so that a short card still shows it.
                     ui.add(egui::Label::new(egui::RichText::new(line).strong()).wrap());

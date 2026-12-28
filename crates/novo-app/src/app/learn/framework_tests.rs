@@ -1259,6 +1259,9 @@ fn open_finished_version_opens_the_finished_drawing_on_the_last_step() {
     );
     assert!(d.app.learn_open_finished());
     d.frame();
+    // The last step was behind the person, so the lesson is done and recorded (B7-494).
+    let progress = d.app.learn.progress().of("placing-parts").unwrap();
+    assert!(progress.completed.is_some(), "{progress:?}");
     assert!(d.app.learn.run.is_some(), "the lesson stays open");
     let name = d.doc().project().info().name.clone();
     assert!(name.starts_with("Finished:"), "{name}");
@@ -2170,8 +2173,28 @@ fn the_last_lesson_of_a_course_says_so() {
             (ids.len() > 1).then_some(ids)
         });
     let ids = course.expect("a shipped course has two lessons");
-    assert!(lv.d.app.learn_course_end(ids.last().unwrap()).0.is_some());
+    let mut lv = lv;
+    let last = ids.last().unwrap();
+    // Nothing of the course is done yet: its last lesson does not finish it (B7-492).
+    assert!(lv.d.app.learn_course_end(last).0.is_none());
+    assert_eq!(
+        lv.d.app.learn_next_in_course(&ids[0]).as_ref(),
+        Some(&ids[1])
+    );
+    for id in &ids {
+        let version = lv.d.app.learn.catalog.get(id).unwrap().lesson.version;
+        lv.d.app.learn.progress.lessons.insert(
+            id.clone(),
+            novo_learn::progress::LessonProgress {
+                version,
+                completed: Some("2026-01-01".into()),
+                ..Default::default()
+            },
+        );
+    }
+    assert!(lv.d.app.learn_course_end(last).0.is_some());
     assert!(lv.d.app.learn_course_end(&ids[0]).0.is_none());
+    assert_eq!(lv.d.app.learn_next_in_course(&ids[0]), None);
 }
 
 /// B5-42: a skipped step can be reached again from the Done card.
