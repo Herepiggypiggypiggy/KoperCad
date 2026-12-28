@@ -296,6 +296,8 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::SourceInterlock,
         // Needs a safety relay; see tests/safety_dead_output.
         ProblemKind::DeadSafetyOutput,
+        // Needs an incoming rating stated in the project; see tests/incoming_supply.
+        ProblemKind::IncomingSupply,
         ProblemKind::SafetyLevelNotMet,
         ProblemKind::SafetyBinding,
         // Only reported once the project turns the EMC check on; see tests/emc_checks.

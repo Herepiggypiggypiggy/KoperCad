@@ -449,6 +449,9 @@ impl NovoApp {
     }
 }
 
+/// The room the core table of a picked cable takes, spare and swap columns included.
+const CORE_TABLE_WIDTH: f32 = 580.0;
+
 /// Every cable with its type, ends and cores in use, then the cores of the
 /// one picked (the first when none is).
 fn cables_tab(
@@ -486,10 +489,19 @@ fn cables_tab(
     let shown = picked
         .filter(|c| overview.iter().any(|r| r.cable == *c))
         .unwrap_or(overview[0].cable);
+    // The width that shows: inside the scroll area it is not limited.
+    let total = ui.available_width();
     egui::ScrollArea::both().auto_shrink(false).show(ui, |ui| {
         // Side by side at their real widths: two equal columns let a long type
         // name draw the list over the picked cable (PW-C-037).
-        let half = ui.available_width() / 2.0;
+        let half = total / 2.0;
+        // A narrow drawer (the Inspector open at 1366) closes the columns up, so that
+        // the core table's last column is not cut ("Swa", PW-C-073).
+        let (list_gap, core_gap) = if total < 1100.0 {
+            (8.0, 5.0)
+        } else {
+            (20.0, 14.0)
+        };
         ui.horizontal_top(|ui| {
             let list_side = ui.vertical(|ui| {
                 ui.set_max_width(half);
@@ -497,7 +509,7 @@ fn cables_tab(
                 let list = egui::Grid::new("cables")
                     .striped(true)
                     .num_columns(5)
-                    .spacing([20.0, 4.0])
+                    .spacing([list_gap, 4.0])
                     .show(ui, |ui| {
                         for head in ["Cable", "Type", "From", "To", "Cores"] {
                             ui.small(head);
@@ -527,7 +539,9 @@ fn cables_tab(
                 ));
             });
             let used = list_side.response.rect.width();
-            ui.add_space((half - used).max(24.0));
+            // The picked cable starts at the half when its core table fits beside it,
+            // and moves left when it would be cut ("Swa", PW-C-073).
+            ui.add_space((half - used).min(total - used - CORE_TABLE_WIDTH).max(24.0));
             if let Some(screen) = novo_cables::cable_screen(project, shown) {
                 ui.vertical(|ui| {
                     ui.horizontal(|ui| {
@@ -542,7 +556,7 @@ fn cables_tab(
                     egui::Grid::new("cable_cores")
                         .striped(true)
                         .num_columns(7)
-                        .spacing([14.0, 4.0])
+                        .spacing([core_gap, 4.0])
                         .show(ui, |ui| {
                             let from = side_head(&screen.from, "From");
                             let to = side_head(&screen.to, "To");

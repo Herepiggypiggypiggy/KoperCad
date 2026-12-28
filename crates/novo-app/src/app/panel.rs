@@ -1043,18 +1043,11 @@ fn dialog_window<'a>(
         .min(screen.max.x - DIALOG_MIN_WIDTH);
     let width = size[0].max(DIALOG_MIN_WIDTH).min(screen.width());
     let window_title = title.text().to_owned();
-    // A dialog that asked for it (`keep_below_bar`) stays under the top bar
-    // (menu, workspaces): the Parts window opened over the menu names.
-    let below_bar = ctx
-        .data_mut(|d| d.remove_temp::<bool>(below_bar_id()))
-        .unwrap_or(false);
-    let top = if below_bar {
-        super::TOP_BAR
-            .max(screen.min.y)
-            .min(screen.max.y - DIALOG_MIN_HEIGHT)
-    } else {
-        screen.min.y
-    };
+    // Every dialog stays under the top bar (menu, workspaces): EMC check, Protection,
+    // Factory builder and others opened over the menu names (PW-C-055).
+    let top = super::TOP_BAR
+        .max(screen.min.y)
+        .min(screen.max.y - DIALOG_MIN_HEIGHT);
     let limits = egui::Rect::from_min_max(
         egui::pos2(screen.min.x, top),
         egui::pos2(
@@ -1062,6 +1055,8 @@ fn dialog_window<'a>(
             (screen.max.y - STATUS_BAR).max(screen.min.y + DIALOG_MIN_HEIGHT),
         ),
     );
+    // Maximised by the person it takes the whole window, the top bar included.
+    let whole = egui::Rect::from_min_max(screen.min, limits.max);
     let window = egui::Window::new(title)
         .resizable(true)
         .collapsible(true)
@@ -1091,12 +1086,15 @@ fn dialog_window<'a>(
     // and back; a maximised dialog may be as tall as the window.
     let wid = egui::Id::new(Some(window_title.clone()));
     let window = if is_maximised(ctx, wid) {
-        window.max_height(limits.height())
+        window.max_height(whole.height()).constrain_to(whole)
     } else {
         window
     };
-    match maximise_step(ctx, egui::Id::new(Some(window_title)), limits, true) {
+    match maximise_step(ctx, egui::Id::new(Some(window_title)), whole, true) {
         Some(target) => window
+            .max_height(whole.height())
+            // egui sizes a window no bigger than its constraint, even when unconstrained.
+            .constrain_to(whole)
             .fixed_size(target.size())
             .pivot(egui::Align2::LEFT_TOP)
             .current_pos(target.min)
@@ -1104,15 +1102,6 @@ fn dialog_window<'a>(
             .drag_area(egui::containers::WindowDrag::Anywhere),
         None => window,
     }
-}
-
-fn below_bar_id() -> egui::Id {
-    egui::Id::new("panel_dialog_below_bar")
-}
-
-/// The next [`dialog`] built on this context is kept under the top bar.
-pub(super) fn keep_below_bar(ctx: &egui::Context) {
-    ctx.data_mut(|d| d.insert_temp(below_bar_id(), true));
 }
 
 /// The size [`dialog`] opens at for this screen, the one a dialog that has
