@@ -102,14 +102,28 @@ id = "outputs"
 title = "Outputs in series"
 title_nl = "Uitgangen in serie"
 text = """
-The relay outputs 13 and 23 each feed one contactor coil (**-K2** and **-K3**). The two contactors together interrupt the power: if one welds, the other still opens. Reading step: nothing to change.
+The relay outputs 13 and 23 each feed one contactor coil (**-K2** and **-K3**). The two contactors together interrupt the power: their main contacts sit in series in the motor supply, so if one welds, the other still opens. Reading step: nothing to change.
 """
 text_nl = """
-De relaisuitgangen 13 en 23 voeden elk een contactorspoel (**-K2** en **-K3**). De twee contactoren onderbreken samen de stroom: als er een vastlast, opent de andere nog. Leesstap: er hoeft niets te veranderen.
+De relaisuitgangen 13 en 23 voeden elk een contactorspoel (**-K2** en **-K3**). De twee contactoren onderbreken samen de stroom: hun hoofdcontacten staan in serie in de motorvoeding, dus als er een vastlast, opent de andere nog. Leesstap: er hoeft niets te veranderen.
 """
 note = [
   { at = { device = "-K2" }, text = "First safety contactor", text_nl = "Eerste veiligheidscontactor" },
   { at = { device = "-K3" }, text = "Second safety contactor", text_nl = "Tweede veiligheidscontactor" },
+]
+
+[[step]]
+id = "contacts"
+title = "Where else the contactors act"
+title_nl = "Waar de contactoren nog werken"
+text = """
+Their 13-14 contacts do the same for the control supply of the starters. Their 21-22 break contacts sit in the reset loop, so the relay will not restart after a welded contact. A contactor whose contacts are drawn nowhere switches nothing. This lesson keeps the design checks quiet, so nothing warns you here: when you read a coil, look for its contacts yourself. Reading step: nothing to change.
+"""
+text_nl = """
+Hun contacten 13-14 doen hetzelfde voor de stuurspanning van de starters. Hun verbreekcontacten 21-22 staan in de resetlus, zodat het relais na een vastgelaste contact niet opnieuw start. Een contactor waarvan de contacten nergens getekend zijn schakelt niets. Deze les houdt de ontwerpcontroles stil, dus hier waarschuwt niets: zoek bij elke spoel zelf de contacten. Leesstap: er hoeft niets te veranderen.
+"""
+note = [
+  { at = { device = "-K2", pin = "21" }, text = "Break contact of the first safety contactor, in the reset loop", text_nl = "Verbreekcontact van de eerste veiligheidscontactor, in de resetlus" },
 ]
 
 [[step]]

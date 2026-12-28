@@ -139,6 +139,14 @@ pub struct PageSpec {
 pub struct StripSpec {
     pub tag: String,
     pub blocks: usize,
+    /// No terminal block holds the cable of this strip: it lands on the device, so the strip gets
+    /// no block part (the Problems list then says so, rather than a block that is too small).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub direct: bool,
+    /// The largest conductor landing on the strip; above 2.5 mm² it picks bigger blocks
+    /// than the usual UT 2,5.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub conductor_mm2: Option<f64>,
 }
 
 /// `devices.toml`.
@@ -342,6 +350,10 @@ pub enum Element {
         #[serde(default = "default_terminal")]
         symbol: String,
         at: [f64; 2],
+        /// Order number of the Phoenix Contact block this terminal is made of, where it differs
+        /// from the strip's (a larger cable needs a larger block).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        part: Option<String>,
     },
     Junction {
         page: String,
@@ -471,6 +483,11 @@ pub enum Block {
         /// The section (`+CAB2`) the supply sits in; the example's own cabinet when absent.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         location: Option<String>,
+        /// Rating in A of the main switch behind the terminals. When given, the supply terminals
+        /// are the block that holds the cable and this current (`novo_parts::pick_terminal`),
+        /// not the strip's standard block.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        protection_a: Option<f64>,
     },
     /// A direct-on-line motor feeder in a column of a page: motor protection breaker `Q{n}`,
     /// contactor `K{n}`, motor terminals `{n}U..{n}PE` on `strip`, the motor `M{n}` in the field and
@@ -496,6 +513,14 @@ pub enum Block {
         /// The field location of the motor (`+FLD`); defaults to `+FLD`.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         field: Option<String>,
+        /// Page for the feeder's start release relay `K{n}8`: with it the feeder has a start button
+        /// `S{100+n}` and takes it only after the button has been up, so a button kept pressed or
+        /// stuck starts nothing after a trip or a lost supply.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        release_page: Option<String>,
+        /// Left edge of the release relay's column on that page, mm.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        release_x: Option<f64>,
     },
 }
 
@@ -631,6 +656,10 @@ pub struct SectionSpec {
     /// Sections that name one share the bar: it is the inter-section busbar.
     #[serde(default)]
     pub busbar_a: Option<f64>,
+    /// The section's enclosure chosen by name from the standard sizes; empty means the smallest
+    /// size that fits.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub size: String,
 }
 
 /// One cable entry of the enclosure. Its position is a share along the wall, so it follows the

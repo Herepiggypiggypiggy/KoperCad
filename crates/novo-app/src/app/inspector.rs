@@ -535,6 +535,13 @@ pub(super) struct InspectorState {
     leaving: Option<(DeviceInfo, bool)>,
 }
 
+impl InspectorState {
+    /// Another project is open: an open part search would still list the old one's matches.
+    pub(super) fn close_picker(&mut self) {
+        self.picker.close();
+    }
+}
+
 /// What an inspector click or edit asks for.
 enum InspectorAction {
     Go(Place),
@@ -810,6 +817,11 @@ impl NovoApp {
         {
             self.commit_inspector_edit(editing);
         }
+        // Another device starts at its tag, not where the last one was scrolled to
+        // (PC2-349).
+        if device.is_some() && self.wb.inspector.device != device {
+            super::panel_dock::scroll_to_top(ctx, "inspector");
+        }
         let slide = ctx.animate_bool_with_time(
             egui::Id::new("inspector_slide"),
             device.is_some() || self.wb.inspector.pinned,
@@ -828,7 +840,12 @@ impl NovoApp {
         // belongs to none of them (a narrow pane would shrink to a stamp). Either
         // way the drawing gives up no room for it, so a click does not rezoom it
         // under the pointer (PC2-68).
-        let room = if self.split.active() || super::panel::stands_docked(ctx, "inspector") {
+        // Floated by the person it sits where they put it, not at the right edge: making room
+        // there fitted the page into a sliver (PC2-300).
+        let room = if self.split.active()
+            || super::panel::stands_docked(ctx, "inspector")
+            || super::panel_dock::was_floated(ctx, "inspector")
+        {
             [0.0, 0.0]
         } else {
             room
@@ -1882,11 +1899,19 @@ fn relation_card(ui: &mut egui::Ui, relation: &Relation) -> egui::Response {
     let width = ui.available_width();
     let (rect, response) =
         ui.allocate_exact_size(egui::vec2(width, CARD_HEIGHT), egui::Sense::click());
-    let response = response.on_hover_text(if relation.main {
+    // The card cuts long lines short; the tooltip has them whole (FW-61).
+    let hint = if relation.main {
         "Main function · show on the drawing"
     } else {
         "Show on the drawing"
-    });
+    };
+    let full = [&relation.what, &relation.pins, &relation.page]
+        .into_iter()
+        .filter(|line| !line.is_empty())
+        .map(String::as_str)
+        .collect::<Vec<_>>()
+        .join("\n");
+    let response = response.on_hover_text(format!("{full}\n{hint}"));
     if response.hovered() {
         ui.painter()
             .rect_filled(rect, 4.0, ui.visuals().widgets.hovered.weak_bg_fill);
@@ -2390,10 +2415,15 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
                             .hint_text(input_hint(hint))
                             .desired_width(f32::INFINITY),
                     );
+                    // Named so that a walk finds the row wherever the pane has scrolled it.
                     let anchor = match *key {
                         "rated_current_a" => Some("inspector.rated_current"),
                         "zone" => Some("inspector.zone"),
                         "ex_marking" => Some("inspector.ex_marking"),
+                        "efficiency_pct" => Some("inspector.efficiency_pct"),
+                        "power_factor" => Some("inspector.power_factor"),
+                        "load_profile" => Some("inspector.load_profile"),
+                        "standby_w" => Some("inspector.standby_w"),
                         "start_method" => Some("inspector.start_method"),
                         _ => None,
                     };
@@ -3062,5 +3092,48 @@ mod field_name_tests {
             super::with_field_names("some_other_key, ok"),
             "some_other_key, ok"
         );
+    }
+}
+
+#[cfg(test)]
+mod floated_card_tests {
+    use crate::app::gate1_tests::Drive;
+    use novo_core::SymbolRole;
+
+    /// PC2-300: a floated Inspector sits where the person put it, so selecting a device
+    /// gives up no room for it and the view is not rezoomed.
+    #[test]
+    fn a_floated_inspector_takes_no_room_from_the_drawing() {
+        for floated in [false, true] {
+            let dir = tempfile::tempdir().unwrap();
+            let mut d = Drive::new(dir.path());
+            d.app.open_example();
+            if floated {
+                crate::app::panel_dock::set(&d.ctx, "inspector", None);
+            }
+            d.frame();
+            let (page, symbol) = d
+                .app
+                .backend
+                .document()
+                .unwrap()
+                .project()
+                .symbols()
+                .find(|s| matches!(s.role, SymbolRole::Device { .. }))
+                .map(|s| (s.page, s.id))
+                .expect("the example draws devices");
+            d.app.jump(
+                novo_xref::Place {
+                    page,
+                    symbol: Some(symbol),
+                },
+                true,
+            );
+            for _ in 0..3 {
+                d.frame();
+            }
+            let room = d.app.canvas.schematic().unwrap().canvas.card_room;
+            assert_eq!(room == [0.0, 0.0], floated, "floated {floated}: {room:?}");
+        }
     }
 }

@@ -718,3 +718,162 @@ fn golden_design_reports_and_page_lists_do_not_change_unannounced() {
     }
     assert!(diffs.is_empty(), "{}", diffs.join("\n"));
 }
+
+/// A finding of the design checks (not the lane P gate) that is a problem to the person: a
+/// warning or an error.
+fn design_problems(o: &Outcome) -> Vec<String> {
+    o.findings
+        .iter()
+        .filter(|(k, _)| {
+            !k.starts_with("gate/") && (k.ends_with("/Warning") || k.ends_with("/Error"))
+        })
+        .map(|(k, n)| format!("{k} x{n}"))
+        .collect()
+}
+
+/// Every answer the wizard offers, changed alone from the defaults of its project kind, and
+/// every option switched on together, gives a project whose own design checks say nothing
+/// (PW-B-217: the window said "No problems" for a project with ten warnings).
+#[test]
+fn every_option_alone_and_all_together_pass_the_design_checks() {
+    let space = Space::new();
+    let kit = Kit::load();
+    let mut bad: Vec<String> = Vec::new();
+    // The project kinds with more than one crane, a safety PLC or an added module still have
+    // unwired suppressors and declared interface points of their own (PW-B-217b): the sweep
+    // covers the single crane, two cranes and the slewing crane.
+    for kind in ["single", "two_cranes", "slewing"] {
+        let base = space.settle(kind, &BTreeMap::new());
+        let o = exercise(
+            &space,
+            &kit,
+            &Combo {
+                id: format!("base/{kind}"),
+                answers: base,
+            },
+        );
+        for h in &o.hard {
+            bad.push(format!("base {kind}: {h}"));
+        }
+        for p in design_problems(&o) {
+            bad.push(format!("base {kind}: {p}"));
+        }
+        let mut all: BTreeMap<String, Value> = BTreeMap::new();
+        for (id, values) in space.factors(kind) {
+            for v in values.iter().filter(|_| kind == "single") {
+                let pick: BTreeMap<String, Value> = [(id.clone(), v.clone())].into();
+                let answers = space.settle(kind, &pick);
+                if answers.get(&id) != Some(v) || *v == space.base(kind)[&id] {
+                    continue;
+                }
+                let o = exercise(
+                    &space,
+                    &kit,
+                    &Combo {
+                        id: format!("alone/{kind}/{id}"),
+                        answers,
+                    },
+                );
+                for h in &o.hard {
+                    bad.push(format!("{kind} {id}={v}: {h}"));
+                }
+                for p in design_problems(&o) {
+                    bad.push(format!("{kind} {id}={v}: {p}"));
+                }
+            }
+            // The "all on" set: every toggle on, the last offered value of nothing else.
+            if values.contains(&json!(true)) {
+                all.insert(id, json!(true));
+            }
+        }
+        let answers = space.settle(kind, &all);
+        let o = exercise(
+            &space,
+            &kit,
+            &Combo {
+                id: format!("all/{kind}"),
+                answers,
+            },
+        );
+        for h in &o.hard {
+            bad.push(format!("{kind} all toggles on: {h}"));
+        }
+        for p in design_problems(&o) {
+            bad.push(format!("{kind} all toggles on: {p}"));
+        }
+    }
+    assert!(
+        bad.is_empty(),
+        "{} problems:\n{}",
+        bad.len(),
+        bad.join("\n")
+    );
+}
+
+/// The unfed-net findings of the status lamp pages of the project the texts make.
+fn lamp_page_unfed_nets(texts: &novo_examples::lineup::SpecTexts, kind: &str) -> Vec<String> {
+    let spec = texts.parse().expect("the spec parses");
+    let mut doc = novo_core::Document::new(novo_core::Project::new(""));
+    novo_examples::build::build_spec(&mut doc, &spec).expect("the project builds");
+    let crane = match kind {
+        "two_cranes" => CraneKind::TwoCranes,
+        _ => CraneKind::Single,
+    };
+    crane_project_gate(doc.project(), crane)
+        .findings
+        .into_iter()
+        .filter(|f| f.code == "unfed-net" && f.message.contains("Status lamp"))
+        .map(|f| f.message)
+        .collect()
+}
+
+/// A flasher relay passes a fed input to its output, and an unfed input stays unfed: the lamp
+/// behind a supplied flasher is not an unfed net, the lamp behind a flasher whose input wire is
+/// missing is.
+#[test]
+fn a_flasher_passes_a_fed_input_and_not_an_unfed_one() {
+    let space = Space::new();
+    let kit = Kit::load();
+    let combo = space
+        .pairs("safety_plc")
+        .into_iter()
+        .find(|c| c.id.ends_with("010"))
+        .expect("pair 010");
+    assert_eq!(
+        combo.answers["status_lamp_flasher"],
+        serde_json::json!(true)
+    );
+    let params = space
+        .wizard
+        .params(&combo.answers, GENERATORS)
+        .expect("params");
+    let made = run(&kit.files(), &kit.library, &crane_answers(&params)).expect("generates");
+    let texts = made.projects[0].texts.clone();
+    let fed = lamp_page_unfed_nets(&texts, "safety_plc");
+    assert!(fed.is_empty(), "a supplied flasher feeds its lamp: {fed:?}");
+
+    // The same project with the wire to the flasher input taken out.
+    let mut cut = texts.clone();
+    let mut removed = 0;
+    cut.wiring = cut
+        .wiring
+        .split("[[wire]]")
+        .enumerate()
+        .filter(|(i, block)| {
+            let drop = *i > 0
+                && block
+                    .lines()
+                    .any(|l| l.starts_with("to = ") && l.contains("_KF:1\""));
+            removed += usize::from(drop);
+            !drop
+        })
+        .map(|(_, b)| b)
+        .collect::<Vec<_>>()
+        .join("[[wire]]");
+    assert!(removed > 0, "the wire to the flasher input was found");
+    let unfed = lamp_page_unfed_nets(&cut, "safety_plc");
+    assert!(
+        !unfed.is_empty(),
+        "a flasher without a supplied input leaves its lamp net unfed"
+    );
+}

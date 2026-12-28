@@ -1191,6 +1191,31 @@ fn a_panel_chip_names_the_lesson_for_its_topic_and_steps_aside_when_it_runs() {
     assert!(d.app.learn.chip("terminals").is_none(), "the card is on it");
 }
 
+/// FW-59: a chip for another lesson would offer to leave the one being done.
+#[test]
+fn no_panel_chip_shows_while_any_lesson_runs() {
+    let (_dir, mut d) = drive();
+    let mut files = files();
+    let topic = "project = \"@blank\"\ntopics = [\"terminals\"]";
+    files.insert(
+        "tiny/lesson.toml".into(),
+        LESSON.replace("project = \"@blank\"", topic),
+    );
+    files.insert(
+        "other/lesson.toml".into(),
+        LESSON.replace("id = \"tiny\"", "id = \"other\""),
+    );
+    d.app.learn.use_files(files);
+    assert!(d.app.learn.chip("terminals").is_some(), "no lesson runs");
+    d.app.start_lesson("other");
+    d.frame();
+    assert_eq!(d.app.learn.running(), Some("other"));
+    assert!(
+        d.app.learn.chip("terminals").is_none(),
+        "another lesson runs"
+    );
+}
+
 #[test]
 fn reset_progress_waits_for_the_second_click() {
     let (_dir, mut d) = drive();
@@ -2331,4 +2356,76 @@ fn every_key_in_a_lesson_names_a_command() {
         }
     }
     assert!(unknown.is_empty(), "unknown {{key:}} ids: {unknown:#?}");
+}
+
+/// The menus one line names, as a `{ui:menu.X}` token or in plain words ("the Check menu",
+/// "het menu Check").
+fn menus_named(line: &str) -> Vec<&'static str> {
+    novo_workflow::menus::MENUS
+        .into_iter()
+        .filter(|m| {
+            [
+                format!("{{ui:menu.{m}}}"),
+                format!("{m} menu"),
+                format!("menu {m}"),
+            ]
+            .iter()
+            .any(|p| line.contains(p.as_str()))
+        })
+        .collect()
+}
+
+/// The commands one line names with a `{ui:cmd.Y}` token.
+fn commands_named(line: &str) -> Vec<&str> {
+    line.split("{ui:cmd.")
+        .skip(1)
+        .filter_map(|p| p.split('}').next())
+        .collect()
+}
+
+/// Whether a learner who opens `menu` finds `id` there, or finds the centre the line names.
+fn menu_leads_to(menu: &str, id: &str, line: &str) -> bool {
+    use novo_workflow::{centres::Centre, commands, menus};
+    let holds = |id: &str| commands::get(id).and_then(menus::place).map(|p| p.menu) == Some(menu);
+    holds(id)
+        || Centre::of(id).is_some_and(|c| {
+            // The centre is named by its title or by the command that opens it.
+            holds(c.opener())
+                && (line.contains(c.title())
+                    || line.contains(&format!("{{ui:cmd.{}}}", c.opener())))
+        })
+}
+
+/// A How line or hint that says "open this menu and choose that" must be true: commands move
+/// to centres, rails and drawers, and the lesson text does not follow by itself.
+#[test]
+fn lessons_name_only_menus_that_hold_the_command() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.learn.reload();
+    let mut wrong = Vec::new();
+    for entry in &d.app.learn.catalog.entries {
+        for step in &entry.lesson.steps {
+            let lines = [&step.how, &step.how_nl, &step.hints, &step.hints_nl];
+            for line in lines.into_iter().flatten() {
+                let named = menus_named(line);
+                if named.is_empty() {
+                    continue;
+                }
+                for id in commands_named(line) {
+                    if !named.iter().any(|menu| menu_leads_to(menu, id, line)) {
+                        wrong.push(format!(
+                            "{}/{}: the {} menu does not hold {id}",
+                            entry.lesson.id,
+                            step.id,
+                            named.join(" or ")
+                        ));
+                    }
+                }
+            }
+        }
+    }
+    wrong.sort();
+    wrong.dedup();
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
