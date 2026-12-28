@@ -194,7 +194,7 @@ fn a_capstone_on_a_clean_project_passes_and_records_its_gates() {
     lv.d.app.learn_keep_through_open(true);
     lv.d.app.open_live_demo_example();
     lv.d.app.learn_keep_through_open(false);
-    lv.d.app.learn.away = false;
+    lv.d.app.learn_mark_project();
     lv.frames(8);
     // The order is a reading step: Next goes on to the drawing, and the run is recorded.
     lv.d.app.learn_move(crate::app::learn::Move::Next);

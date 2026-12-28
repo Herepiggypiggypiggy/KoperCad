@@ -476,8 +476,7 @@ impl NovoApp {
             },
             "Design review: find what is wrong, then file your findings in the Design review window.",
             true,
-            // The learner's lesson grades their own drawing, never this one.
-            |app| app.learn.foreign = true,
+            |_| {},
         );
         self.keep_lesson_through_build();
         self.learn_keep_through_open(false);

@@ -212,9 +212,25 @@ fn a_review_project_does_not_grade_the_learners_lesson() {
     assert_ne!(project(&lv), mine, "the review project opened");
     assert!(!lv.d.app.learn_on_own_project());
     assert_eq!(gates(&mut lv), own, "the review project was measured");
+}
 
-    // The finished version is the lesson's work, not the learner's.
-    lv.d.app.learn.foreign = false;
-    assert!(lv.d.app.learn_on_own_project());
-    assert!(lv.d.app.learn_open_finished() || lv.d.app.learn.my_work.is_none());
+/// Saving the drawing and opening the file again is the normal way to work over several
+/// sessions: the drawing still counts, and an example never does.
+#[test]
+fn a_saved_lesson_drawing_counts_when_reopened() {
+    use crate::app::lesson::verify_cables_tests::Lv;
+    let mut lv = Lv::start("tin-capstone");
+    let folder = tempfile::tempdir().unwrap();
+    let file = folder.path().join("mine.kcad");
+    assert!(lv.d.app.name_and_save(&file));
+    lv.d.app.open_live_demo_example();
+    lv.frames(5);
+    assert!(!lv.d.app.learn_on_own_project(), "an example counted");
+    lv.d.app.open_path(&file);
+    lv.frames(5);
+    assert!(
+        lv.d.app.learn_on_own_project(),
+        "the saved drawing did not count"
+    );
+    assert_eq!(lv.d.app.learn_facts().gates.get("cabinet"), Some(&true));
 }

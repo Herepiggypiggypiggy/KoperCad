@@ -726,12 +726,8 @@ impl NovoApp {
         // the project only when the edit ends; the file must hold it now.
         self.cabinet.heat.settings.end_edit();
         self.sync_openings_now();
-        let own = self.learn.run.is_some() && self.learn_on_own_project();
         match self.backend.save(path) {
             Ok(()) => {
-                if own {
-                    self.learn.own_path = Some(path.to_path_buf());
-                }
                 self.project_path = Some(path.to_owned());
                 self.reveal_problems();
                 self.settings.remember_recent(path);

@@ -657,11 +657,6 @@ pub(crate) struct LearnState {
     pub(in crate::app) opening: bool,
     /// Another file is open while the lesson runs: the card stays, the file is the person's own.
     pub(in crate::app) away: bool,
-    /// The project on screen was built over the learner's own by the lesson (the flawed project
-    /// of a design review): it is not theirs, and it grades nothing.
-    pub(in crate::app) foreign: bool,
-    /// The file the learner last saved their lesson drawing to.
-    pub(in crate::app) own_path: Option<PathBuf>,
     /// The lesson being started picks up a saved copy of its drawing.
     resuming: bool,
     /// Lesson and project revision of the drawing last saved for resuming.
@@ -763,8 +758,6 @@ impl LearnState {
             card_pos: None,
             opening: false,
             away: false,
-            foreign: false,
-            own_path: None,
             resuming: false,
             kept: None,
             #[cfg(test)]
@@ -2300,7 +2293,7 @@ impl NovoApp {
     /// Keeps a copy of the lesson's drawing, so Continue after a restart has the learner's own
     /// work back. A finished lesson needs none.
     fn learn_keep_drawing(&mut self) {
-        if self.learn.away || self.learn.foreign {
+        if !self.learn_on_own_project() {
             return;
         }
         let (Some(run), Some(document)) = (&self.learn.run, self.backend.document()) else {
@@ -2512,14 +2505,13 @@ impl NovoApp {
             Run::new(entry.lesson.clone())
         });
         self.learn.away = false;
-        self.learn.foreign = false;
-        self.learn.own_path = None;
         self.learn.gates = None;
         self.learn.faults_dropped = false;
         self.learn.kept = None;
         self.show_lesson_page();
         // The drawing kept for "Back to my work" belonged to the lesson before.
         self.learn.my_work = None;
+        self.learn_mark_project();
         self.learn.planted = None;
         self.learn.log_step = None;
         self.learn.log_open = None;
@@ -2745,9 +2737,12 @@ impl NovoApp {
     /// file, read-only say), and the drawing kept for resuming is no longer touched. Closing the
     /// project ends the lesson in `learn_step`.
     pub(in crate::app) fn learn_project_changed(&mut self) {
+        // Another drawing of the lesson (saved earlier, say) is measured afresh.
+        if self.learn_on_own_project() {
+            self.learn.gates = None;
+        }
         if !self.learn.opening && self.learn.run.is_some() {
             self.learn.away = true;
-            self.learn.foreign = false;
             self.learn.my_work = None;
             // A lesson's faults never reach the other project.
             self.learn.faults_dropped |= self.wb.live.defects.any_masked();
@@ -2759,11 +2754,51 @@ impl NovoApp {
     }
 
     /// Whether the project on screen is the learner's own drawing of the running lesson: not the
-    /// finished version, not a review project, not another file.
+    /// finished version, not a review project, not an example or another file. The drawing
+    /// says so itself ([`Self::learn_mark_project`]), so it still does when saved and reopened.
     pub(in crate::app) fn learn_on_own_project(&self) -> bool {
-        self.learn.my_work.is_none()
-            && ((!self.learn.away && !self.learn.foreign)
-                || (self.learn.own_path.is_some() && self.project_path == self.learn.own_path))
+        let (None, Some(run), Some(document)) = (
+            &self.learn.my_work,
+            &self.learn.run,
+            self.backend.document(),
+        ) else {
+            return false;
+        };
+        document
+            .project()
+            .info()
+            .addon_data
+            .get(LESSON_MARK, "id")
+            .is_some_and(|block| block.text == run.lesson().id)
+    }
+
+    /// Writes into the drawing on screen that it is the running lesson's, without an undo step
+    /// or an unsaved change.
+    pub(in crate::app) fn learn_mark_project(&mut self) {
+        let Some(id) = self.learn.run.as_ref().map(|r| r.lesson().id.clone()) else {
+            return;
+        };
+        if self.learn_on_own_project() {
+            return;
+        }
+        let Some(document) = self.backend.document_mut() else {
+            return;
+        };
+        let was_saved = !document.is_dirty();
+        let block = novo_core::AddonBlock {
+            format: 1,
+            text: id,
+        };
+        if let Err(e) =
+            document.transact("Lesson", |tx| tx.set_addon_block(LESSON_MARK, "id", block))
+        {
+            log::warn!("could not mark the lesson drawing: {e}");
+            return;
+        }
+        if was_saved {
+            document.mark_saved();
+            document.clear_history();
+        }
     }
 
     /// While set, opening a project does not end the running lesson: the
@@ -3277,6 +3312,9 @@ pub(crate) enum Move {
     Back,
     Skip,
 }
+
+/// The block of a project's add-on data that says which lesson the drawing belongs to.
+pub(in crate::app) const LESSON_MARK: &str = "kopercad.lesson";
 
 /// Millimetres kept around a drop point for the ring drawn there.
 const RING_ROOM_MM: f32 = 8.0;
