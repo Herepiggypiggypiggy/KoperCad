@@ -66,6 +66,7 @@ mod table;
 mod tablefile;
 mod tablemap;
 mod tablepreview;
+pub mod terminal_pick;
 pub mod tp_handoff;
 pub mod traceparts;
 pub mod wiresize;
@@ -137,8 +138,8 @@ pub use macros::{
     MacroFile, MacroLibrary, MacroPack, MacroPart, MacroUpdate, MountItem, MountKind, MountPlate,
     MountRail, MountingView, OnConflict, PackEntry, ParamDraft, ParamKind, STARTER_FOLDER,
     SYMBOL_PAD, ThumbSymbol, Thumbnail, build_circuit, circuit_library, circuit_sources,
-    connect_note, macro_missing, macro_updates, param_drafts, starter_macros, thumbnail,
-    user_macros_dir, validate_parameters,
+    connect_note, estop_relay_lesson_drawing, macro_missing, macro_updates, param_drafts,
+    starter_macros, thumbnail, user_macros_dir, validate_parameters,
 };
 pub use makers::{ALIAS_FILE_NAME, MakerAliases};
 pub use panel::{
@@ -191,6 +192,7 @@ pub use tablepreview::{
     Counts, Coverage, ImportPreview, Issue, PreviewRow, RepeatedPart, RowStatus, Severity,
     build_preview, build_preview_with, rows_text,
 };
+pub use terminal_pick::{TERMINAL_SIZES, TerminalSize, pick_terminal};
 
 /// Wall-clock budget helper shared with the integration tests (`tests/common`).
 #[cfg(test)]

@@ -139,6 +139,10 @@ pub struct PageSpec {
 pub struct StripSpec {
     pub tag: String,
     pub blocks: usize,
+    /// The largest conductor landing on the strip; above 2.5 mm² it picks bigger blocks
+    /// than the usual UT 2,5.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub conductor_mm2: Option<f64>,
 }
 
 /// `devices.toml`.
@@ -496,6 +500,14 @@ pub enum Block {
         /// The field location of the motor (`+FLD`); defaults to `+FLD`.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         field: Option<String>,
+        /// Page for the feeder's start release relay `K{n}8`: with it the feeder has a start button
+        /// `S{100+n}` and takes it only after the button has been up, so a button kept pressed or
+        /// stuck starts nothing after a trip or a lost supply.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        release_page: Option<String>,
+        /// Left edge of the release relay's column on that page, mm.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        release_x: Option<f64>,
     },
 }
 
@@ -631,6 +643,10 @@ pub struct SectionSpec {
     /// Sections that name one share the bar: it is the inter-section busbar.
     #[serde(default)]
     pub busbar_a: Option<f64>,
+    /// The section's enclosure chosen by name from the standard sizes; empty means the smallest
+    /// size that fits.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub size: String,
 }
 
 /// One cable entry of the enclosure. Its position is a share along the wall, so it follows the

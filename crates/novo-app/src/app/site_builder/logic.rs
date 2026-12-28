@@ -363,15 +363,18 @@ fn phase_to_neutral(a: &Port, b: &Port) -> bool {
         && (load.voltage_v - phase_v).abs() <= 0.10 * phase_v
 }
 
-/// Electrical links whose two ports do not go together (24 V DC into a 400 V motor supply).
-/// Fluid and product links are not judged here.
+/// Links whose two ports do not go together (24 V DC into a 400 V motor supply), and water
+/// links whose pressure does not fit.
 fn link_findings(site: &Site, ratings: &Ratings) -> Vec<Finding> {
     let mut out = Vec::new();
     for l in site.links.values() {
         let (Ok((fi, fp)), Ok((ti, tp))) = (site.port(&l.from), site.port(&l.to)) else {
             continue;
         };
-        if !matches!(fp.kind, PortKind::PowerOut | PortKind::SignalOut) {
+        if !matches!(
+            fp.kind,
+            PortKind::PowerOut | PortKind::SignalOut | PortKind::ProcessOut
+        ) {
             continue;
         }
         let port = |i: &Instance, id: &str| ratings.get(&i.snapshot.module_id)?.port(id);
@@ -393,6 +396,19 @@ fn link_findings(site: &Site, ratings: &Ratings) -> Vec<Finding> {
             ti.name,
             label(b, &tp.id)
         );
+        // Of a water link only the pressure is judged, as a warning: a booster pump may be the
+        // answer.
+        if fp.kind == PortKind::ProcessOut {
+            for f in proposal.errors().filter(|f| f.code == Code::Pressure) {
+                out.push(Finding {
+                    code: "SB-04",
+                    severity: novo_site::model::Severity::Warning,
+                    message: format!("{what}: {}", f.detail),
+                    basis: "The two ports' ratings in the machine descriptions; planning values",
+                });
+            }
+            continue;
+        }
         let neutral = phase_to_neutral(a, b);
         // The first reason says enough: the later ones follow from it.
         if let Some(f) = proposal
@@ -701,11 +717,17 @@ pub(in crate::app) fn machine_work(site: &Site, plan: &Plan) -> Vec<MachineWork>
                 return None;
             };
             let inst = site.instances.get(&id)?;
+            // Breakers are picked for the fault current of the site's supply.
+            let mut wizard = inst.wizard.clone();
+            wizard.insert(
+                "short_circuit_ka".into(),
+                site.supply.short_circuit_ka.value.to_string(),
+            );
             Some(MachineWork {
                 id,
                 name: inst.name.clone(),
                 generator: inst.wizard.get("generator")?.clone(),
-                wizard: inst.wizard.clone(),
+                wizard,
                 structure: machine::structure(site, inst),
             })
         })

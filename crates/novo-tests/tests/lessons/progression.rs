@@ -17,7 +17,14 @@ use novo_parts::{MacroFile, starter_macros};
 
 use super::common::{assert_lint, check_file, check_file_up_to};
 
+/// The conveyor-line lesson starts from the drawing without the contactors' contacts and draws them
+/// itself (`wire_the_safe_stop`); the safety lessons use the starter macro as it is installed.
+const ESTOP_COILS_ONLY: &str = "Emergency stop with safety relay (coils only)";
+
 fn macro_named(name: &str) -> MacroFile {
+    if name == ESTOP_COILS_ONLY {
+        return novo_parts::estop_relay_lesson_drawing().expect("lesson drawing");
+    }
     starter_macros()
         .into_iter()
         .map(|(_, f)| f)
@@ -413,7 +420,23 @@ fn the_star_delta_fault_is_the_delta_path() {
 const SAFETY: &str = "safety-circuit";
 const SAFETY_WIRE: (PinRef<'static>, PinRef<'static>) = (("-K1", "S21"), ("-S1", "21"));
 
+/// The supply of the safety lessons: the reset loop (the contactors' break contacts, then the reset
+/// button) is fed at the first break contact of -K2.
 fn safety_feeds() -> Vec<Feed> {
+    vec![
+        feed("-K1", "A1", "+24V"),
+        feed("-K1", "13", "+24V"),
+        feed("-K1", "23", "+24V"),
+        feed("-K2", "21", "+24V"),
+        feed("-K1", "A2", "0V"),
+        feed("-K2", "A2", "0V"),
+        feed("-K3", "A2", "0V"),
+    ]
+}
+
+/// The supply of the drawing without the contactors' contacts (the conveyor-line lesson). The
+/// reset button's feed is left out there: it is fed through the feedback contacts.
+fn safety_feeds_coils_only() -> Vec<Feed> {
     vec![
         feed("-K1", "A1", "+24V"),
         feed("-K1", "13", "+24V"),
@@ -519,8 +542,8 @@ fn machine() -> (Document, [Scope; 4]) {
             // The reset button is fed through the feedback contacts, added below.
             (
                 "Safety",
-                "Emergency stop with safety relay",
-                safety_feeds()
+                ESTOP_COILS_ONLY,
+                safety_feeds_coils_only()
                     .into_iter()
                     .filter(|f| f.owner != "-S2")
                     .collect(),

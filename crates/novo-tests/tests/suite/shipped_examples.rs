@@ -136,6 +136,8 @@ const KEPT_PRESSED_IS_NO_START: &[&str] = &[
     "estop-machine",
     "hoist-basic",
     "roller-door",
+    "site-plant",
+    "template-motor-control-centre",
 ];
 
 #[test]
@@ -153,6 +155,26 @@ fn a_start_button_kept_pressed_or_stuck_starts_nothing_again() {
             );
         }
     }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// The control centre template with reversing feeders is not a shipped example, so the loop above
+/// does not build it.
+#[test]
+fn a_reversing_control_centre_starts_nothing_again_either() {
+    use novo_examples::gallery::template::plants::{Plant, PlantOptions, build_plant_template_on};
+    let mut options = PlantOptions::new(Plant::ControlCentre);
+    options.extra = true;
+    let mut doc = novo_core::Document::new(novo_core::Project::new(""));
+    build_plant_template_on(&mut doc, "2026-01-01", options).expect("template");
+    let failures: Vec<String> = [StartButton::Held, StartButton::Stuck]
+        .into_iter()
+        .flat_map(|start| {
+            restarts(doc.project(), start)
+                .into_iter()
+                .map(move |f| format!("({start:?}): {f}"))
+        })
+        .collect();
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 

@@ -34,6 +34,16 @@ const DIVIDER: f32 = 6.0;
 const HEADER: f32 = 28.0;
 const BUTTON: f32 = 22.0;
 
+fn to_top_id(name: &str) -> egui::Id {
+    egui::Id::new("dock_to_top").with(name)
+}
+
+/// The docked pane `name` shows its top again the next time it is drawn: what
+/// it was scrolled down in is gone.
+pub(super) fn scroll_to_top(ctx: &egui::Context, name: &str) {
+    ctx.data_mut(|d| d.insert_temp(to_top_id(name), ()));
+}
+
 /// Where a panel is docked.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Slot {
@@ -1948,7 +1958,7 @@ pub(super) fn show_docked<R>(
                         // row cost a short stack the room for the card's last rows.
                         if name == LIVE_CLOSE_PANE
                             && ui
-                                .add(egui::Button::new("✕ Close").frame(false))
+                                .add(egui::Button::new("× Close").frame(false))
                                 .on_hover_text("Close the live view")
                                 .clicked()
                         {
@@ -1979,13 +1989,17 @@ pub(super) fn show_docked<R>(
                             // A solid bar (not the floating one that shows on hover) is there only while the content
                             // overflows, and says so without the pointer over it.
                             ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
-                            let out = egui::ScrollArea::both().auto_shrink([false, false]).show(
-                                ui,
-                                |ui| {
-                                    ui.set_max_width(wrap_at);
-                                    add(ui)
-                                },
-                            );
+                            let mut area = egui::ScrollArea::both().auto_shrink([false, false]);
+                            if ctx
+                                .data_mut(|d| d.remove_temp::<()>(to_top_id(name)))
+                                .is_some()
+                            {
+                                area = area.vertical_scroll_offset(0.0);
+                            }
+                            let out = area.show(ui, |ui| {
+                                ui.set_max_width(wrap_at);
+                                add(ui)
+                            });
                             used = Some(out.content_size);
                             Some(out.inner)
                         } else {

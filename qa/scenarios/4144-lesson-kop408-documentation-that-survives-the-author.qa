@@ -38,6 +38,14 @@ text "Add review note"
 wait 6
 key Enter
 wait 6
+text ""
+wait 6
+text ""
+wait 6
+text "No spare terminals: the motor cable has none free."
+wait 6
+key ctrl+Enter
+wait 6
 wait 12
 shot 03-note-after
 check_layout

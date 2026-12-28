@@ -241,7 +241,7 @@ pub(super) fn transport_for(
             let empty = novo_ai::api::testing::Script::default();
             Arc::new(move || Box::new(empty.clone()))
         }
-        None => Arc::new(|| Box::new(UreqTransport::new())),
+        None => Arc::new(|| Box::new(UreqTransport::with_tls(crate::net_trust::tls()))),
     }
 }
 

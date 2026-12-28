@@ -70,12 +70,12 @@ text_nl = """
 De installatie is in rust. De automaten staan aan en de stopknop is gesloten: hij laat stroom door tot je hem indrukt. De startknop is open, dus de spoel krijgt niets. Beide knoppen staan op de pagina **Control circuit**, die je in de volgende stap opent.
 """
 how = [
-  "Read the status line at the bottom of the window.",
+  "Read the Live potentials card on the right: it says At rest.",
   "A round badge sits on every switch: empty is open, green is closed.",
   "The other buttons on the card, such as Details and Protection, are for later lessons.",
 ]
 how_nl = [
-  "Lees de statusregel onderaan het venster.",
+  "Lees de kaart Live potentials rechts: daar staat At rest.",
   "Op elke schakelaar staat een ronde knop: leeg is open, groen is gesloten.",
   "De andere knoppen op de kaart, zoals Details en Protection, zijn voor latere lessen.",
 ]
