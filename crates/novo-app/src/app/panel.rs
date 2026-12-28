@@ -553,9 +553,12 @@ fn clear_of_selection(
 /// default: the strip would take too much of the picture.
 pub(super) const DOCK_BY_DEFAULT_FROM: f32 = 1100.0;
 
-/// Whether a panel that docks by default goes to a dock column when it opens.
+/// Whether a panel that docks by default goes to a dock column when it opens. Beside a docked
+/// lesson card the column is already there, so a small window docks too: floating, the Inspector
+/// covered the drawing the step works in (B7-318, PC2-300).
 fn docks_by_default(ctx: &egui::Context, name: &str) -> bool {
-    ctx.content_rect().width() >= DOCK_BY_DEFAULT_FROM
+    (ctx.content_rect().width() >= DOCK_BY_DEFAULT_FROM
+        || super::panel_dock::lesson_card_shown(ctx))
         && super::panel_dock::dialogs_dock_by_default(ctx)
         && !super::panel_dock::was_floated(ctx, name)
 }
