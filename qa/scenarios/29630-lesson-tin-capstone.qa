@@ -34,6 +34,8 @@ click_text "New safety function"
 wait 10
 shot 03-new-safety-function
 check_layout
+scroll 1100 600 -200
+wait 4
 click_text "Stop category not stated" ComboBox
 wait 6
 click_text "Stop category 0"
