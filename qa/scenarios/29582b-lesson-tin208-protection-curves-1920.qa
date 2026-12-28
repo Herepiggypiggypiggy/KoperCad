@@ -25,10 +25,10 @@ wait 8
 shot 03-inspector
 click 1787 567
 key ctrl+a
-text "10"
+text "5"
 key Enter
 wait 12
-shot 03-rated-10
+shot 03-rated-5
 click 45 28
 wait 15
 click_text "Simulate"
@@ -44,7 +44,17 @@ shot 06-cable
 wait 120
 click_text "Next"
 wait 4
-shot 07-rated-16-card
+note step 7 rated 10: a bigger breaker, the verdict turns to Check
+shot 07-rated-10-card
+click 1787 541
+key ctrl+a
+text "10"
+key Enter
+wait 20
+expect "MPCB class 10 @ 10"
+expect "Check"
+shot 07-rated-10-typed
+shot 08-rated-16-card
 click 1787 541
 key ctrl+a
 text "16"
@@ -54,14 +64,14 @@ expect "MPCB class 10 @ 16"
 # The lesson card says "Fails" too, so also need the verdict rows: two labels that read just "Fails".
 expect "Fails"
 move_text "Fails" #2
-shot 07-rated-16-typed
+shot 08-rated-16-typed
 click 1787 557
 key ctrl+a
-text "6"
+text "5"
 key Enter
 wait 20
-expect "MPCB class 10 @ 6"
+expect "MPCB class 10 @ 5"
 expect_not "Fails"
-shot 08-rated-6-typed
+shot 09-rated-back-typed
 expect "What you can do now"
-shot 09-done
+shot 10-done
