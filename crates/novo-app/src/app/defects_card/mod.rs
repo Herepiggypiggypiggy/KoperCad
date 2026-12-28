@@ -335,6 +335,22 @@ impl DefectsLive {
         self.bump();
     }
 
+    /// A protective device tripped by itself; a recording notes it as that, not as a defect
+    /// the operator injected.
+    pub(super) fn trip(&mut self, defect: Defect) {
+        let t = self.since_start();
+        if let Some(rec) = self.rec.as_mut() {
+            rec.recorder.note(
+                t,
+                Action::Trip {
+                    with: defect.clone(),
+                },
+            );
+        }
+        self.set.inject(defect);
+        self.bump();
+    }
+
     /// Whether this exact defect is in the plant.
     pub(super) fn has(&self, defect: &Defect) -> bool {
         self.set.defects().contains(defect)
@@ -997,7 +1013,7 @@ fn draw_card(
     anchors: &mut Anchors,
 ) {
     ui.horizontal(|ui| {
-        if ui.small_button("✕ Close").clicked() {
+        if ui.small_button("× Close").clicked() {
             actions.push(CardAction::Close);
         }
         ui.weak("Rehearsal of wiring and logic");

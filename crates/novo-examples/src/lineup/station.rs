@@ -632,18 +632,20 @@ impl PlcStation {
         for pot in ["BUS.A", "BUS.B", "BUS.SH", "ETH1", "ETH2"] {
             s.potential(pot, "signal");
         }
-        articles(&mut s, &signals, &plan);
+        articles(&mut s, &signals, &plan, self.short_circuit_ka);
 
         // incoming supply and the 24 V power supply
         let x0 = s.strip(0);
         if let Some(row) = s.strips.iter_mut().find(|(t, _)| *t == x0) {
             row.1 = 5;
         }
+        s.strip_takes(&x0, 10.0);
         let page = s.page("Incoming supply and 24 V");
         s.blocks.push(Block {
             page,
             strip: x0,
             mm2: 10.0,
+            protection_a: None,
         });
         s.device(
             s.tag("Q0"),
@@ -777,7 +779,7 @@ impl Counters {
     }
 }
 
-fn articles(s: &mut Draft, signals: &[Signal], plan: &StationPlan) {
+fn articles(s: &mut Draft, signals: &[Signal], plan: &StationPlan, supply_ka: f64) {
     s.article(
         "SD-3P-40A",
         "Switch-disconnector 3 pole, 40 A, lockable handle",
@@ -791,7 +793,7 @@ fn articles(s: &mut Draft, signals: &[Signal], plan: &StationPlan) {
     );
     s.article(
         "MCB-2P-C6",
-        "Miniature circuit breaker 2 pole, C 6 A, 10 kA",
+        &super::control_breaker(supply_ka),
         (36.0, 90.0, 70.0),
         3.0,
         &[
@@ -995,6 +997,8 @@ fn node_supply(s: &mut Draft, r: &RemotePlan, k: usize, length_m: f64) {
     s.cur = node;
     let x0 = s.strip(0);
     s.cur = main;
+    s.strip_takes(&x3, r.cable_mm2);
+    s.strip_takes(&x0, r.cable_mm2);
 
     let q = format!("Q2{k}");
     let tag = s.tag(&q);

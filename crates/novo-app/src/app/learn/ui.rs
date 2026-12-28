@@ -105,11 +105,21 @@ pub(in crate::app) struct PredictView {
     pub(in crate::app) chosen: Option<usize>,
     pub(in crate::app) answer: usize,
     pub(in crate::app) why: String,
+    /// The step waits for the right answer (`predicted_right`): a wrong one is not told `why`.
+    pub(in crate::app) must_be_right: bool,
     /// What is wrong with the chosen option.
     pub(in crate::app) wrong: Option<String>,
     /// The first answer of this run, and the line that shows it after choosing again.
     pub(in crate::app) first: Option<usize>,
     pub(in crate::app) first_line: Option<String>,
+}
+
+impl PredictView {
+    /// Whether the explanation goes under the answer. On a step that waits for the right
+    /// answer it names that answer, so a wrong one gets only its own note and "Choose again".
+    fn shows_why(&self) -> bool {
+        !self.must_be_right || self.chosen == Some(self.answer)
+    }
 }
 
 #[derive(Default)]
@@ -303,6 +313,9 @@ impl NovoApp {
         }
         self.learn.card_pos = Some(card_rect.center());
         self.learn.card_rect = card_rect;
+        if card_rect.is_positive() {
+            crate::app::panel::note_lesson_card(ctx, card_rect);
+        }
         crate::card_press::note(ctx, card_rect);
         // The inspector and the other right-hand panels keep above the card
         // while it sits in its corner.
@@ -533,6 +546,10 @@ impl NovoApp {
                     .and_then(|i| p.options(lang).get(i))
                     .map(|o| self.learn.say_with("first_answer", &[("answer", o)])),
                 why: p.why(lang).to_owned(),
+                must_be_right: matches!(
+                    step.and_then(|s| s.expect.as_ref()),
+                    Some(novo_learn::Check::PredictedRight(true))
+                ),
                 wrong: self
                     .learn_predicted()
                     .and_then(|i| p.wrong_note(i, lang))
@@ -772,26 +789,32 @@ impl NovoApp {
                     let feedback_top = ui.cursor().min.y;
                     let right = chosen == predict.answer;
                     let ui_palette = crate::theme::ui_palette();
-                    ui.label(
-                        egui::RichText::new(if right {
-                            &card.words.predict_right
-                        } else {
-                            &card.words.predict_wrong
-                        })
-                        .strong()
-                        .color(if right {
-                            ui_palette.success
-                        } else {
-                            ui_palette.warning
-                        }),
-                    );
+                    // "Choose again" sits beside the verdict: under a long explanation it was
+                    // out of sight on a small screen, and the question looked locked.
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(
+                            egui::RichText::new(if right {
+                                &card.words.predict_right
+                            } else {
+                                &card.words.predict_wrong
+                            })
+                            .strong()
+                            .color(if right {
+                                ui_palette.success
+                            } else {
+                                ui_palette.warning
+                            }),
+                        );
+                        if !right && ui.small_button(&card.words.predict_again).clicked() {
+                            action = Some(CardAction::PredictAgain);
+                        }
+                    });
                     if let Some(note) = &predict.wrong {
                         self.markup(ui, note);
                         ui.add_space(3.0);
                     }
-                    self.markup(ui, &predict.why);
-                    if !right && ui.small_button(&card.words.predict_again).clicked() {
-                        action = Some(CardAction::PredictAgain);
+                    if predict.shows_why() {
+                        self.markup(ui, &predict.why);
                     }
                     // The answer shows its explanation and "Choose again" below the options: a
                     // squeezed card (Live beside it) cut them mid-sentence. Once per answer the
@@ -1059,6 +1082,7 @@ impl NovoApp {
         // Every ring first, so a note can keep clear of all of them and of the notes before it.
         let mut on_sheet: Vec<egui::Rect> = Vec::new();
         let covers = sheet_covers(ctx);
+        let popups = open_popups(ctx);
         let step_id = step.id.clone();
         // A pointed control that is scrolled out of its panel is brought into view, once per
         // step and control: after that the person's own scrolling stays.
@@ -1076,6 +1100,11 @@ impl NovoApp {
                 // A menu or the search field lies over the sheet: a ring under it would draw
                 // across its rows (B7-30, R2B41-1).
                 if sheet && covers.iter().any(|c| c.intersects(rect.expand(12.0))) {
+                    return None;
+                }
+                // An open list lies over part of a window: a ring round the window would draw
+                // across its entries (AS-4).
+                if !sheet && popups.iter().any(|p| list_over_ring(*p, rect)) {
                     return None;
                 }
                 if t.ui.is_none() {
@@ -1142,10 +1171,12 @@ impl NovoApp {
         let mut taken: Vec<egui::Rect> = Vec::new();
         // What is drawn for a spot on the sheet lies under the floating windows, not over them.
         let windows = floating_windows(ctx);
+        // The part of the canvas the sheet shows in: not under a docked strip.
+        let sheet_view = visible_sheet(ctx, canvas);
         for (number, ring, note, sheet, _, panel) in shown {
             let badge = number.and_then(|n| Some((n, numbers.next()?)));
             let clips = if sheet {
-                uncovered(screen, &windows)
+                uncovered(sheet_view, &windows)
             } else {
                 vec![panel.unwrap_or(screen)]
             };
@@ -1171,6 +1202,8 @@ impl NovoApp {
                     );
                 }
             }
+            // A spot that is off the sheet's view has no note: it would stand on a panel.
+            let note = note.filter(|_| !sheet || sheet_view.contains(ring.center()));
             if let Some(text) = note {
                 // A small pin ring: its note stands further off, past the pin's name.
                 let beside = if ring.width() < 20.0 {
@@ -1182,7 +1215,10 @@ impl NovoApp {
                 if sheet {
                     obstacles.extend_from_slice(&windows);
                 }
-                let bounds = note_bounds(screen, ring);
+                let mut bounds = note_bounds(screen, ring);
+                if sheet {
+                    bounds = bounds.intersect(sheet_view);
+                }
                 let at = note_position(beside, &text, &rings, &obstacles, &taken, &ink, bounds);
                 let note_rect = egui::Rect::from_min_size(at, note_size(&text));
                 if sheet && windows.iter().any(|w| w.intersects(note_rect)) {
@@ -1471,10 +1507,41 @@ fn sheet_covers(ctx: &egui::Context) -> Vec<egui::Rect> {
         .collect()
 }
 
+/// The lists and menus that are open, as screen rectangles.
+fn open_popups(ctx: &egui::Context) -> Vec<egui::Rect> {
+    if !egui::Popup::is_any_open(ctx) {
+        return Vec::new();
+    }
+    ctx.memory(|m| {
+        m.areas()
+            .visible_layer_ids()
+            .into_iter()
+            .filter(|layer| layer.order == egui::Order::Foreground)
+            .filter_map(|layer| m.area_rect(layer.id))
+            .collect()
+    })
+}
+
+/// Whether `list` sticks out of the ringed control, so the ring would cross it. A list wholly
+/// inside the ring is not crossed, and a ringed entry of a list keeps its ring.
+fn list_over_ring(list: egui::Rect, ringed: egui::Rect) -> bool {
+    list.intersects(ringed) && !ringed.contains_rect(list) && !list.contains_rect(ringed)
+}
+
 /// Whether a note rectangle lies where the tooltip of a pointer at `pointer` would open (below and
 /// to the right of it): the note then steps aside instead of hiding that tooltip (B5-08).
 fn note_under_tooltip(note: egui::Rect, pointer: egui::Pos2) -> bool {
     note.intersects(egui::Rect::from_min_size(pointer, egui::vec2(200.0, 80.0)).expand(4.0))
+}
+
+/// The canvas without the strip docked at the right: what is drawn for a spot on the sheet
+/// stays inside it (PC2-292: a note lay on the lesson card).
+fn visible_sheet(ctx: &egui::Context, canvas: egui::Rect) -> egui::Rect {
+    let mut view = canvas;
+    if let Some(left) = crate::app::panel_dock::right_strip_left(ctx) {
+        view.max.x = view.max.x.min(left.max(view.min.x));
+    }
+    view
 }
 
 /// The widget drawn this frame at `rect`: its id and the part of it that shows (its own rect cut
@@ -1951,6 +2018,29 @@ mod window_clip_tests {
 }
 
 #[cfg(test)]
+mod list_over_ring_tests {
+    use super::list_over_ring;
+    use eframe::egui::{Rect, pos2, vec2};
+
+    #[test]
+    fn a_window_ring_steps_aside_for_an_open_list_that_crosses_it() {
+        let drawer = Rect::from_min_size(pos2(0.0, 470.0), vec2(1036.0, 236.0));
+        // The shield-end list opens upwards, out of the drawer.
+        let list = Rect::from_min_size(pos2(664.0, 430.0), vec2(150.0, 245.0));
+        assert!(list_over_ring(list, drawer));
+        // A list wholly inside the window, a ringed entry of a list and a menu clear of a
+        // ringed button all keep their ring.
+        let inside = Rect::from_min_size(pos2(664.0, 500.0), vec2(150.0, 100.0));
+        assert!(!list_over_ring(inside, drawer));
+        let entry = Rect::from_min_size(pos2(670.0, 440.0), vec2(130.0, 20.0));
+        assert!(!list_over_ring(list, entry));
+        let button = Rect::from_min_size(pos2(100.0, 10.0), vec2(60.0, 24.0));
+        let menu = Rect::from_min_size(pos2(100.0, 40.0), vec2(200.0, 300.0));
+        assert!(!list_over_ring(menu, button));
+    }
+}
+
+#[cfg(test)]
 mod reveal_tests {
     use eframe::egui;
 
@@ -2000,5 +2090,31 @@ mod reveal_tests {
             visible.expand(0.5).contains_rect(rect),
             "{rect:?} shows {visible:?}"
         );
+    }
+}
+
+#[cfg(test)]
+mod predict_view_tests {
+    use super::PredictView;
+
+    #[test]
+    fn a_step_that_waits_for_the_right_answer_does_not_explain_a_wrong_one() {
+        let mut view = PredictView {
+            options: vec!["a".into(), "b".into()],
+            chosen: Some(0),
+            answer: 1,
+            why: "It is b.".into(),
+            must_be_right: true,
+            wrong: None,
+            first: Some(0),
+            first_line: None,
+        };
+        assert!(!view.shows_why());
+        view.chosen = Some(1);
+        assert!(view.shows_why());
+        // A question that lets the learner go on explains every answer.
+        view.must_be_right = false;
+        view.chosen = Some(0);
+        assert!(view.shows_why());
     }
 }

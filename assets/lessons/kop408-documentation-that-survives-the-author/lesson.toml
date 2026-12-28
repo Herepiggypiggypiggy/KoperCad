@@ -67,11 +67,11 @@ Een tekening toont wat er gebouwd is, niet waarom. Laat een notitie op de pagina
 """
 how = [
   "Press {key:view.command_palette}, type add review note and press Enter.",
-  "Write one sentence in the box, for example why the motor has no spare terminals, and press Add.",
+  "Write one sentence in the box, for example why the motor has no spare terminals, and press the Add button under it.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ add review note en druk op Enter.",
-  "Schrijf één zin in het vak, bijvoorbeeld waarom de motor geen reserveklemmen heeft, en druk op Add.",
+  "Schrijf één zin in het vak, bijvoorbeeld waarom de motor geen reserveklemmen heeft, en druk op de knop Add eronder.",
 ]
 hints = [
   "The note panel opens at the right. Press Note if the box is not showing.",
@@ -79,8 +79,8 @@ hints = [
 hints_nl = [
   "Het notitiepaneel opent rechts. Druk op Note als het vak niet te zien is.",
 ]
-expect = { command = "notes.add" }
-solve = [ { command = "notes.add" } ]
+expect = { signal = "note_added" }
+solve = [ { command = "notes.add" }, { type_text = "" }, { type_text = "" }, { type_text = "No spare terminals: the motor cable has none free." }, { key = "ctrl+Enter" } ]
 
 [[step]]
 id = "issue"

@@ -1801,27 +1801,6 @@ id = "c1_jx5"
 at = [214.0, 206.0]
 
 [[element]]
-kind = "feed"
-page = "1"
-id = "c1_pm1"
-potential = "L1"
-at = [160.0, 54.0]
-
-[[element]]
-kind = "feed"
-page = "1"
-id = "c1_pm2"
-potential = "L2"
-at = [168.0, 54.0]
-
-[[element]]
-kind = "feed"
-page = "1"
-id = "c1_pm3"
-potential = "L3"
-at = [176.0, 54.0]
-
-[[element]]
 kind = "symbol"
 page = "1"
 id = "c1_pmr"
@@ -3935,27 +3914,6 @@ id = "c2_jx5"
 at = [214.0, 206.0]
 
 [[element]]
-kind = "feed"
-page = "8"
-id = "c2_pm1"
-potential = "L1"
-at = [160.0, 54.0]
-
-[[element]]
-kind = "feed"
-page = "8"
-id = "c2_pm2"
-potential = "L2"
-at = [168.0, 54.0]
-
-[[element]]
-kind = "feed"
-page = "8"
-id = "c2_pm3"
-potential = "L3"
-at = [176.0, 54.0]
-
-[[element]]
 kind = "symbol"
 page = "8"
 id = "c2_pmr"
@@ -4361,3 +4319,155 @@ id = "c2_sto2g"
 potential = "C2.0V48"
 at = [ 378.0, 102.0,]
 down = true
+
+[[element]]
+kind = "junction"
+page = "1"
+id = "c1_jt1"
+at = [112.0, 48.0]
+
+[[element]]
+kind = "junction"
+page = "1"
+id = "c1_jt2"
+at = [128.0, 44.0]
+
+[[element]]
+kind = "junction"
+page = "1"
+id = "c1_jt3"
+at = [56.0, 92.0]
+
+[[element]]
+kind = "junction"
+page = "8"
+id = "c2_jt1"
+at = [112.0, 48.0]
+
+[[element]]
+kind = "junction"
+page = "8"
+id = "c2_jt2"
+at = [128.0, 44.0]
+
+[[element]]
+kind = "junction"
+page = "8"
+id = "c2_jt3"
+at = [56.0, 92.0]
+
+[[element]]
+kind = "symbol"
+page = "15"
+id = "c1_stop1"
+symbol = "iec/modules/drive_vfd_control_rdy"
+pins = ["V24", "STO_A", "STO_B", "DI_FWD", "DI_BWD", "DI_UP", "DI_DWN", "DI_STEP2", "DI_EXTFLT", "BRAKE_C", "BRAKE_NO", "RDY_C", "RDY_NO"]
+at = [48.0, 128.0]
+tag = "=CRN+CAB1-U21"
+
+[[element]]
+kind = "symbol"
+page = "15"
+id = "c1_stop2"
+symbol = "iec/modules/drive_vfd_control_rdy"
+pins = ["V24", "STO_A", "STO_B", "DI_FWD", "DI_BWD", "DI_UP", "DI_DWN", "DI_STEP2", "DI_EXTFLT", "BRAKE_C", "BRAKE_NO", "RDY_C", "RDY_NO"]
+at = [168.0, 128.0]
+tag = "=CRN+CAB1-U22"
+
+[[element]]
+kind = "symbol"
+page = "15"
+id = "c1_stoka"
+symbol = "iec/contacts/no"
+at = [80.0, 64.0]
+tag = "=CRN+CAB1-K17"
+
+[[element]]
+kind = "symbol"
+page = "15"
+id = "c1_stokb"
+symbol = "iec/contacts/no"
+at = [120.0, 64.0]
+tag = "=CRN+CAB1-K18"
+
+[[element]]
+kind = "text"
+page = "15"
+text = "Safe torque off, two channels: a contact of -K17 feeds input STO_A and a contact of -K18 feeds input STO_B of every drive of this cabinet, from the drive 24 V.\nThe emergency stop drops the safety relay, both contacts open and the drives make no torque. A drawing of the wiring; no performance level or SIL is evaluated."
+at = [24.0, 272.0]
+
+[[element]]
+kind = "symbol"
+page = "16"
+id = "c2_stop1"
+symbol = "iec/modules/drive_vfd_control_rdy"
+pins = ["V24", "STO_A", "STO_B", "DI_FWD", "DI_BWD", "DI_UP", "DI_DWN", "DI_STEP2", "DI_EXTFLT", "BRAKE_C", "BRAKE_NO", "RDY_C", "RDY_NO"]
+at = [48.0, 128.0]
+tag = "=CRN+CAB2-U21"
+
+[[element]]
+kind = "symbol"
+page = "16"
+id = "c2_stop2"
+symbol = "iec/modules/drive_vfd_control_rdy"
+pins = ["V24", "STO_A", "STO_B", "DI_FWD", "DI_BWD", "DI_UP", "DI_DWN", "DI_STEP2", "DI_EXTFLT", "BRAKE_C", "BRAKE_NO", "RDY_C", "RDY_NO"]
+at = [168.0, 128.0]
+tag = "=CRN+CAB2-U22"
+
+[[element]]
+kind = "symbol"
+page = "16"
+id = "c2_stoka"
+symbol = "iec/contacts/no"
+at = [80.0, 64.0]
+tag = "=CRN+CAB2-K17"
+
+[[element]]
+kind = "symbol"
+page = "16"
+id = "c2_stokb"
+symbol = "iec/contacts/no"
+at = [120.0, 64.0]
+tag = "=CRN+CAB2-K18"
+
+[[element]]
+kind = "text"
+page = "16"
+text = "Safe torque off, two channels: a contact of -K17 feeds input STO_A and a contact of -K18 feeds input STO_B of every drive of this cabinet, from the drive 24 V.\nThe emergency stop drops the safety relay, both contacts open and the drives make no torque. A drawing of the wiring; no performance level or SIL is evaluated."
+at = [24.0, 272.0]
+
+[[element]]
+kind = "junction"
+page = "15"
+id = "c1_stojv"
+at = [80.0, 52.0]
+
+[[element]]
+kind = "junction"
+page = "15"
+id = "c1_stojka1"
+at = [56.0, 112.0]
+
+[[element]]
+kind = "junction"
+page = "15"
+id = "c1_stojkb1"
+at = [64.0, 120.0]
+
+[[element]]
+kind = "junction"
+page = "16"
+id = "c2_stojv"
+at = [80.0, 52.0]
+
+[[element]]
+kind = "junction"
+page = "16"
+id = "c2_stojka1"
+at = [56.0, 112.0]
+
+[[element]]
+kind = "junction"
+page = "16"
+id = "c2_stojkb1"
+at = [64.0, 120.0]

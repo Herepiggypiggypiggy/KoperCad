@@ -25,5 +25,6 @@ click_sheet 40 184
 wait 12
 # The How lines say "one open contact" too, so ask for the words only the answer has.
 expect "would reach it, but one open contact"
+# The line that names -S1 is in view without scrolling, also in the short card at 1366x768.
 shot 03-why-answer-wire
 check_layout

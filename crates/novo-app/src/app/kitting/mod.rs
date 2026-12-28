@@ -12,7 +12,9 @@ use std::path::{Path, PathBuf};
 
 use eframe::egui;
 use novo_reports::kitting::cutting::Source;
-use novo_reports::kitting::{KitPlan, KitSettings, Kitting, Phase, SawBar, ShopLine, kit_plan};
+use novo_reports::kitting::{
+    KitPlan, KitSettings, Kitting, OnHand, Phase, SawBar, ShopLine, kit_plan,
+};
 
 use super::{Level, NovoApp};
 
@@ -268,7 +270,7 @@ pub(super) fn kit_tab(
             });
         }
         if !plan.shopping.is_empty() {
-            let fold =
+            let shop =
                 egui::CollapsingHeader::new(format!("Shopping list ({})", plan.shopping.len()))
                     .id_salt("kit_shop")
                     .show(ui, |ui| {
@@ -286,12 +288,11 @@ pub(super) fn kit_tab(
                                 }
                             });
                     });
-            crate::app::cabinet::bar::note_rect(
-                ui.ctx(),
-                "bench.kitting_shopping",
-                "Shopping list header",
-                fold.header_response.rect,
-                fold.header_response.clicked(),
+            note_fold(
+                ui,
+                "kitting.shopping",
+                "Shopping list",
+                &shop.header_response,
             );
         }
     }
@@ -383,6 +384,10 @@ pub(super) fn kit_tab(
                 .desired_width(f32::INFINITY)
                 .hint_text("rail 1200 x2\nduct 50x60 1500\nwire 1.5 BK 37.5 m\nhave A1.5-10 x40"),
         );
+        // Said under the box too: the plan's own warnings are far above it (PC2-352).
+        for problem in OnHand::parse(&s.on_hand).1 {
+            ui.colored_label(crate::theme::ui_palette().warning, problem);
+        }
         ui.label("Order numbers of stock items (Item = order number)")
             .on_hover_text(
                 "Merges the stock line into the bill of materials line with that order number",
@@ -396,13 +401,17 @@ pub(super) fn kit_tab(
         );
     }
         });
-    crate::app::cabinet::bar::note_rect(
-        ui.ctx(),
-        "bench.kitting_stock",
-        "Stock settings header",
-        stock.header_response.rect,
-        stock.header_response.clicked(),
+    note_fold(
+        ui,
+        "kitting.stock",
+        "Stock the shop buys and holds",
+        &stock.header_response,
     );
+}
+
+/// Where a fold of the Kitting tab is, so a lesson can ring it and tick when it is clicked.
+fn note_fold(ui: &egui::Ui, id: &'static str, label: &'static str, header: &egui::Response) {
+    super::cabinet::bar::note_ctx(ui.ctx(), id, label, header);
 }
 
 impl NovoApp {
