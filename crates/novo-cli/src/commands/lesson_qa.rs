@@ -277,6 +277,16 @@ fn op_lines(
             st.selected = false;
             let _ = writeln!(out, "text {}\nwait 6", quote(&t.type_text));
         }
+        // A typed box of the window: click it by its anchor, replace what it holds, press Enter.
+        SolveOp::SetProjectField(f) if typed_project_field(&f.set_project_field.name) => {
+            let a = &f.set_project_field;
+            let anchor = a.name.replacen("plant.", "electrical.", 1);
+            let _ = writeln!(
+                out,
+                "click_anchor {anchor}\nwait 8\nkey ctrl+a\ntext {}\nwait 4\nkey Enter\nwait 8",
+                quote(a.value.trim())
+            );
+        }
         // The window's own drop-down: open it by its anchor, then click the entry by its text.
         SolveOp::SetProjectField(f)
             if !f.set_project_field.value.trim().is_empty()
@@ -284,9 +294,15 @@ fn op_lines(
         {
             let a = &f.set_project_field;
             let anchor = a.name.replacen("plant.", "electrical.", 1);
+            // "IT" is also part of other labels on the screen: name the list entry's role.
+            let role = if a.value.trim() == "IT" {
+                " Button"
+            } else {
+                ""
+            };
             let _ = writeln!(
                 out,
-                "click_anchor {anchor}\nwait 8\nclick_text {}\nwait 10",
+                "click_anchor {anchor}\nwait 8\nclick_text {}{role}\nwait 10",
                 quote(a.value.trim())
             );
         }
@@ -527,6 +543,14 @@ fn op_name(op: &SolveOp) -> &'static str {
         SolveOp::Cabinet(_) => "Place all on the plate",
         _ => "an op",
     }
+}
+
+/// The project fields that are typed into a box of the Electrical inputs window.
+fn typed_project_field(name: &str) -> bool {
+    matches!(
+        name,
+        "plant.earth_electrode_ohm" | "plant.it_first_fault_ma"
+    )
 }
 
 /// The scenario text for a lesson, with what it could not do by real input.

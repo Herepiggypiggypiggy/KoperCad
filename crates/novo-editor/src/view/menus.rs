@@ -9,7 +9,7 @@ fn submenu(
     label: &str,
     rows: impl FnOnce(&mut egui::Ui),
 ) {
-    ui.menu_button(label, |ui| {
+    ui.menu_button(format!("{label}  ›"), |ui| {
         rows(ui);
         shown.borrow_mut().push(ui.min_rect().expand(10.0));
     });
@@ -202,7 +202,7 @@ impl SchematicView {
                             }
                         });
                         if !feed.others.is_empty() {
-                            submenu(ui, &submenus, "Other…  ›", |ui| {
+                            submenu(ui, &submenus, "Other…", |ui| {
                                 for (i, spec) in feed.others.iter().enumerate() {
                                     if kit_row(ui, &spec.name, None) {
                                         chosen = Some(MenuChoice::Other(i));

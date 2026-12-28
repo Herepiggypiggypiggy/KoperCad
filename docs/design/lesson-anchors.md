@@ -133,7 +133,9 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `drawer.terminals.tab`: {ui:drawer.terminals.tab} shows **Terminals tab**
 - `electrical.building_function`: {ui:electrical.building_function} shows **Building use (turns on RCD rules)**
 - `electrical.control_method`: {ui:electrical.control_method} shows **Control circuit insulation fault method**
+- `electrical.earth_electrode_ohm`: {ui:electrical.earth_electrode_ohm} shows **Earth electrode RA, TT (Ω)**
 - `electrical.earthing`: {ui:electrical.earthing} shows **Earthing system**
+- `electrical.it_first_fault_ma`: {ui:electrical.it_first_fault_ma} shows **First-fault current, IT (mA)**
 - `electrical.zone`: {ui:electrical.zone} shows **Hazardous zone on site**
 - `emc.check.apply`: {ui:emc.check.apply} shows **Apply**
 - `emc.check.preview`: {ui:emc.check.preview} shows **Preview**
