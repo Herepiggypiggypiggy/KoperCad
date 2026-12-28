@@ -51,7 +51,7 @@ how_nl = [
   "Druk op {key:view.command_palette}, typ **set wire number** en druk op Enter. Typ in de prompt **105** en druk op Set.",
 ]
 point = { at = { device = "-F1" } }
-expect = { command = "wires.set_number" }
+expect = { wire_field = { at = "-F1:2", name = "number", equals = "105" } }
 solve = [ { select = "-F1:2~-K1:1" }, { command = "wires.set_number", arg = "105" } ]
 
 [[step]]
@@ -141,7 +141,7 @@ how_nl = [
   "Druk op {key:view.command_palette}, typ **set wire number** en druk op Enter. Typ in de prompt **105** en druk op Set.",
 ]
 point = { at = { device = "-F2" } }
-expect = { signal = "wire_number_refused" }
+expect = { all = [ { signal = "wire_number_refused" }, { refused_wire = { from = "-K1:2", to = "-F2:1" } } ] }
 solve = [ { select = "-K1:2~-F2:1" }, { command = "wires.set_number", arg = "105" } ]
 
 [[step]]
@@ -217,7 +217,7 @@ how_nl = [
   "Druk op {key:view.command_palette}, typ **unlock wire number** en druk op Enter.",
 ]
 point = { at = { device = "-F1" } }
-expect = { command = "wires.unlock_number" }
+expect = { all = [ { command = "wires.unlock_number" }, { wire_field = { at = "-F1:2", name = "number_locked", is_set = false } } ] }
 solve = [ { select = "-F1:2~-K1:1" }, { command = "wires.unlock_number" } ]
 
 [[step]]

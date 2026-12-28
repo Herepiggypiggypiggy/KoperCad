@@ -12,6 +12,7 @@ use novo_plc::index::PlcIndex;
 use novo_plc::io::IoRow;
 use novo_plc::link::{TagOptions, tag_set};
 use novo_plc::{AddressStyle, ChannelType};
+use novo_reports::Report as _;
 use novo_symbols::{Library, Pack};
 
 const CHANNELS: &str =
@@ -174,10 +175,22 @@ fn the_io_list_lesson_quotes_the_water_flow_row_and_its_tag() {
         "**=PLC+CAB/4.3**",
         "**Water_flow**",
         "Address, Type, Card, Ch. and Pin",
-        "Signal, Terminal, Connected to and Drawn at",
+        "Signal, Tag, Terminal, Connected to and Drawn at",
     ] {
         says(IO_LIST, quote);
     }
+    // The list on screen and its Export button carry the tag (PC2-348).
+    let output = novo_reports::IoList.generate(&project);
+    let section = &output.sections[0];
+    let col = |key: &str| section.column(key).expect(key);
+    assert!(
+        section
+            .text_rows()
+            .iter()
+            .any(|r| r[col("signal")] == "Water flow" && r[col("tag")] == "Water_flow"),
+        "{:?}",
+        section.text_rows()
+    );
 }
 
 #[test]

@@ -182,7 +182,36 @@ pub fn solve_with(
     drives: &[(Endpoint, PotentialId)],
     defects: &Defects,
 ) -> Solution {
-    settle_supplies(project, netlist, state, drives, defects).0
+    let wiring = Wiring::of(project, netlist);
+    settle_supplies(project, netlist, state, drives, defects, &wiring).0
+}
+
+/// What the drawing alone decides about its supplies, whatever is switched: the converters and
+/// the outlets. A run that solves one drawing many times finds it once.
+#[derive(Debug)]
+pub(crate) struct Wiring {
+    gates: Vec<Gate>,
+    outlets: outlet::Outlets,
+}
+
+impl Wiring {
+    pub(crate) fn of(project: &Project, netlist: &Netlist) -> Self {
+        let gates = converter_gates(project, netlist);
+        let outlets = outlet::find(project, netlist, &gates);
+        Self { gates, outlets }
+    }
+}
+
+/// [`solve_with`] for a caller that already has the drawing's [`Wiring`].
+pub(crate) fn solve_wired(
+    project: &Project,
+    netlist: &Netlist,
+    state: &PoleState,
+    drives: &[(Endpoint, PotentialId)],
+    defects: &Defects,
+    wiring: &Wiring,
+) -> Solution {
+    settle_supplies(project, netlist, state, drives, defects, wiring).0
 }
 
 /// [`solve_with`], with which supply names behind a switch or power supply stand.
@@ -192,17 +221,17 @@ fn settle_supplies(
     state: &PoleState,
     drives: &[(Endpoint, PotentialId)],
     defects: &Defects,
-) -> (Solution, outlet::Outlets, Vec<bool>) {
+    wiring: &Wiring,
+) -> (Solution, Vec<bool>) {
     // A converter or transformer whose input is wired gives its output only while the input
     // carries something, and a supply named again behind a switch is fed through that switch
     // (see [`outlet`]): solve, see which of them are fed, solve again until it settles (a
     // converter can feed the input of the next one). Without either this is one pass.
-    let gates = converter_gates(project, netlist);
-    let outlets = outlet::find(project, netlist, &gates);
+    let Wiring { gates, outlets } = wiring;
     let mut active: std::collections::BTreeSet<novo_core::SymbolId> = Default::default();
     let mut fed = outlets.fed(state, None);
     let mut solution = solve_pass(
-        project, netlist, state, drives, defects, &gates, &active, &outlets, &fed,
+        project, netlist, state, drives, defects, gates, &active, outlets, &fed,
     );
     for _ in 0..gates.len() + outlets.len() {
         let next: std::collections::BTreeSet<novo_core::SymbolId> = gates
@@ -221,15 +250,15 @@ fn settle_supplies(
         }
         (active, fed) = (next, next_fed);
         solution = solve_pass(
-            project, netlist, state, drives, defects, &gates, &active, &outlets, &fed,
+            project, netlist, state, drives, defects, gates, &active, outlets, &fed,
         );
     }
-    (solution, outlets, fed)
+    (solution, fed)
 }
 
 /// A source device whose output exists only while its input is live: the nets of its wired
 /// input pins.
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 struct Gate {
     symbol: novo_core::SymbolId,
     inputs: Vec<usize>,

@@ -90,7 +90,7 @@ const WATER: &[Step] = &[
     ),
     step(
         "Intake and treatment",
-        "The booster set delivers raw water to the treatment skid, which reports its flow to the water PLC on an analog input.",
+        "The intake pumps deliver raw water to the treatment skid, which reports its flow to the water PLC on an analog input. A second booster set lifts the treated water to the pressure the filler needs.",
         Some("Water treatment"),
     ),
     step(
