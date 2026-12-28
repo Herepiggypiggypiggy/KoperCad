@@ -308,18 +308,19 @@ pub(super) fn section(
                 drive_stop.response.rect,
                 "Drive stop",
             ));
-            // Short fixed rows: nothing wraps, so no label is parted from its field.
-            ui.horizontal_wrapped(|ui| {
+            // One labelled field per line: a pair is wider than a docked pane, and a row of
+            // them clipped on the right ("Friction Nm", "Brake delay s", "Output ms").
+            ui.vertical(|ui| {
                 num(ui, "Inertia kg m2", &mut s.axis.inertia_kg_m2, 1e-6..=1e5);
                 num(ui, "Speed rad/s", &mut s.axis.speed_rad_s, 0.0..=1e4);
                 num(ui, "Friction Nm", &mut s.axis.friction_nm, 0.0..=1e5);
             });
-            ui.horizontal_wrapped(|ui| {
+            ui.vertical(|ui| {
                 num(ui, "Load assist Nm", &mut s.axis.assist_nm, -1e5..=1e5);
                 num(ui, "Brake Nm", &mut s.axis.brake_nm, 0.0..=1e5);
                 num(ui, "Brake delay s", &mut s.axis.brake_delay_s, 0.0..=10.0);
             });
-            ui.horizontal_wrapped(|ui| {
+            ui.vertical(|ui| {
                 num(ui, "Drive brake Nm", &mut s.axis.drive_brake_nm, 0.0..=1e5);
                 num(ui, "mm per rad", &mut s.axis.mm_per_rad, 0.0..=1e4);
             });
@@ -332,12 +333,14 @@ pub(super) fn section(
                         Device::Curtain
                     };
                 }
+            });
+            ui.vertical(|ui| {
                 if s.device == Device::Curtain {
                     num(ui, "Detection mm", &mut s.capability_mm, 1.0..=500.0);
                 }
                 num(ui, "Installed mm", &mut s.installed_mm, 0.0..=20_000.0);
             });
-            ui.horizontal_wrapped(|ui| {
+            ui.vertical(|ui| {
                 num(ui, "Sensor ms", &mut s.sensor_ms, 0.0..=5000.0);
                 num(ui, "Logic ms", &mut s.logic_ms, 0.0..=5000.0);
                 num(ui, "Output ms", &mut s.output_ms, 0.0..=5000.0);
@@ -357,8 +360,8 @@ pub(super) fn section(
                     if widgets::segmented(ui, &mut l, &["No lock", "Spring lock", "Power lock"]) {
                         s.lock = [Lock::None, Lock::SpringLocked, Lock::PowerLocked][l];
                     }
-                    num(ui, "Unlock delay s", &mut s.unlock_delay_s, 0.0..=600.0);
                 });
+                num(ui, "Unlock delay s", &mut s.unlock_delay_s, 0.0..=600.0);
                 ui.horizontal_wrapped(|ui| {
                     ui.checkbox(&mut s.standstill, "Standstill release");
                     ui.checkbox(&mut s.defeat_easy, "Easy to defeat");
@@ -380,12 +383,12 @@ pub(super) fn section(
                 ui.checkbox(&mut s.high, "PL d or better");
             });
             ui.weak("Drive simulation (crane hoist)");
-            ui.horizontal_wrapped(|ui| {
+            ui.vertical(|ui| {
                 num(ui, "Load kg", &mut s.hoist.mass_kg, 1.0..=1e6);
                 num(ui, "Speed rpm", &mut s.hoist.speed_rpm, 1.0..=1400.0);
                 num(ui, "Hoist brake Nm", &mut s.hoist.brake_nm, 0.0..=1e6);
             });
-            ui.horizontal_wrapped(|ui| {
+            ui.vertical(|ui| {
                 num(
                     ui,
                     "Hoist brake delay s",
