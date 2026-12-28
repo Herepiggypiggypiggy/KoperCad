@@ -327,6 +327,15 @@ fn every_temperature_sensor_draws_a_project_that_builds() {
         assert_eq!(validate(&spec), vec![]);
         let mut doc = Document::default();
         novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+        // Two channels of one card never share a terminal, with two terminals each too.
+        let index = novo_plc::PlcIndex::build(doc.project(), &novo_plc::FromKey);
+        let shared: Vec<String> = index
+            .issues()
+            .iter()
+            .filter(|i| matches!(i, novo_plc::Issue::SharedTerminal { .. }))
+            .map(|i| i.message(doc.project()))
+            .collect();
+        assert_eq!(shared, Vec::<String>::new());
     }
 }
 

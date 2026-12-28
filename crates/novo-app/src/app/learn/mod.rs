@@ -182,6 +182,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "calc.tab.circuits",
     "calc.tab.energy",
     "calc.tab.mechanical",
+    "calc.tab.power_quality",
     "calc.tab.sccr",
     "calc.tab.starters",
     "cogs.add_examples",
@@ -2876,6 +2877,13 @@ impl NovoApp {
                 if last.is_none_or(|e| e.lesson.id != id) {
                     continue;
                 }
+                // "Course finished" only when every lesson of it is done (B7-492).
+                let sum = learn
+                    .catalog
+                    .course_summary(&learn.progress, course, drafts);
+                if sum.done < sum.total {
+                    return (None, None);
+                }
                 let done = learn.say_with("course_done", &[("title", course.title(learn.lang))]);
                 let next = programme.courses[i + 1..].iter().find_map(|c| {
                     let first = learn.catalog.path_lessons(path_of(c)?, drafts).next()?;
@@ -2886,6 +2894,30 @@ impl NovoApp {
             }
         }
         (None, None)
+    }
+
+    /// The lesson of its course to do after this one: the first not done that comes later in
+    /// the first programme course holding the lesson (B7-502). `None` when nothing is left.
+    pub(in crate::app) fn learn_next_in_course(&self, id: &str) -> Option<String> {
+        let learn = &self.learn;
+        let drafts = learn.show_drafts;
+        let lessons = learn
+            .catalog
+            .programmes
+            .iter()
+            .flat_map(|p| p.courses.iter())
+            .find_map(|course| {
+                let wanted = course.path.as_deref()?;
+                let path = learn.catalog.paths.iter().find(|p| p.id == wanted)?;
+                let lessons: Vec<_> = learn.catalog.path_lessons(path, drafts).collect();
+                lessons.iter().any(|e| e.lesson.id == id).then_some(lessons)
+            })?;
+        lessons
+            .iter()
+            .skip_while(|e| e.lesson.id != id)
+            .skip(1)
+            .find(|e| learn.progress.standing(&e.lesson) != novo_learn::Standing::Completed)
+            .map(|e| e.lesson.id.clone())
     }
 
     /// Back, Skip and Next, from the card or the commands.
@@ -2942,6 +2974,8 @@ impl NovoApp {
         let last = run.index() + 1 >= run.progress().1;
         if last && run.can_advance() {
             run.advance();
+            // The Done card is showing, so the lesson is done: record it (B7-494).
+            self.learn.record();
         }
         let title = self.learn.say_with(
             "finished_project",
