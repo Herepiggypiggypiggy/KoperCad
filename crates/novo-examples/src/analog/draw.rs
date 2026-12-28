@@ -464,6 +464,8 @@ impl AnalogProject {
             "Phoenix Contact",
             "2904601",
         );
+        o.devices
+            .push_str("[device.text_props]\ncurrent_limited = \"true\"\n\n");
         o.devices.push_str(&format!(
             "[[cable_part]]\ntag = {}\narticle = \"CABLE-5G10\"\n\n",
             q(&format!("{}-W0", o.plant))

@@ -154,6 +154,7 @@ article = "MCB-2P-C6"
 [[device]]
 tag = "=MCC+CAB-G1"
 description = "24 V DC power supply"
+text_props = { "current_limited" = "true" }
 catalog = ["Phoenix Contact", "2904601"]
 
 [device.props]

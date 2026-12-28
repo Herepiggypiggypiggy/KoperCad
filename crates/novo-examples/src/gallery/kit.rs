@@ -703,6 +703,22 @@ impl<'a, 't> Kit<'a, 't> {
 
     /// Sets numeric properties (`rated_current_a`, `power_kw`, ...) on the
     /// device `text`.
+    pub fn current_limited(&mut self, text: &str) {
+        self.current_limited_device(self.device(text));
+    }
+
+    /// [`Kit::current_limited`] for a device found by its symbol.
+    pub fn current_limited_device(&mut self, device: DeviceId) {
+        self.tx
+            .update::<Device>(device, |d| {
+                d.properties.insert(
+                    novo_checks::load_protection::CURRENT_LIMITED.into(),
+                    Value::Bool(true),
+                );
+            })
+            .expect("the device exists");
+    }
+
     pub fn props(&mut self, text: &str, props: &[(&str, f64)]) {
         let device = self.device(text);
         self.tx
