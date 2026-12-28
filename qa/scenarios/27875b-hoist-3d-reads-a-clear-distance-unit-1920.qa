@@ -2,6 +2,8 @@
 @area Simulate
 @sizes 1920x1080
 @env KOPERCAD_MENU_NAMES=1
+@env KOPERCAD_EXAMPLE_BACKGROUND=1
+# The example builds on a worker, as in the app: the run waits for its first page, not for a fixed time.
 # Same as 27875 at 1920x1080.
 open_starter_example
 wait 20
@@ -11,7 +13,8 @@ wait 4
 text Open example: two cranes
 wait 6
 key Enter
-wait 60
+wait_text "Crane 1: Supply, main contactor and 48 V" 300
+wait 20
 key shift+l
 wait 20
 click_text "Controller…"
@@ -56,8 +59,7 @@ expect "Crane 1: Anti-collision, forward stops"
 click 560 480
 wait 15
 shot selected
-click 420 506
-wait 20
+# One click on the pole badge closes the three outputs.
 click 420 506
 wait 20
 shot unit-outputs-closed
