@@ -70,6 +70,11 @@ try click_text "Do it for me"
 wait 25
 shot 07-bigger-after
 check_layout
+note step read-fail
+expect "See it fail"
+shot 07-read-fail
+click_text "Next"
+wait 12
 note step 8 choose
 expect "Choose the breaker"
 shot 08-choose-card
