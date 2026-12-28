@@ -234,12 +234,12 @@
       "sources": { "max_ambient_c": "estimated", "power_loss_w": "estimated", "cross_section_mm2": "estimated", "colour": "estimated", "connections": "estimated", "mounting": "estimated" }
     },
     {
-      "manufacturer": "Phoenix Contact", "order_number": "3044089", "type_number": "UT 2,5-PE",
-      "description": "Protective conductor terminal block 2.5 mm², green-yellow",
-      "letter_codes": ["X"], "keywords": ["term", "terminal", "pe", "earth", "ground", "ut 2.5"],
+      "manufacturer": "Phoenix Contact", "order_number": "3044089", "type_number": "UT 2,5 BU",
+      "description": "Feed-through terminal block 2.5 mm², blue, for neutral conductors, screw connection",
+      "letter_codes": ["X"], "keywords": ["term", "terminal", "neutral", "feed-through", "ut 2.5"],
       "dimensions": { "width_mm": 5.2, "height_mm": 50.0, "depth_mm": 45.0 },
       "dimensions_source": "estimated",
-      "data": { "max_ambient_c": 60.0, "power_loss_w": 0.0, "cross_section_mm2": 2.5, "colour": "green-yellow", "connections": 2, "mounting": "DIN rail 35 mm" },
+      "data": { "max_ambient_c": 60.0, "power_loss_w": 0.3, "cross_section_mm2": 2.5, "colour": "blue", "connections": 2, "mounting": "DIN rail 35 mm" },
       "sources": { "max_ambient_c": "estimated", "power_loss_w": "estimated", "cross_section_mm2": "estimated", "colour": "estimated", "connections": "estimated", "mounting": "estimated" }
     },
     {
