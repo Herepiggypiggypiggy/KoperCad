@@ -2,7 +2,7 @@
 # goes into the live circuit when the step opens (`plant`). Base: the Gate 1 motor starter.
 format = 1
 id = "tin-fault-earth-live"
-version = 1
+version = 2
 status = "early"
 kind = "challenge"
 title = "Fault: the pump starts by itself and stop does nothing"
@@ -122,23 +122,33 @@ id = "meter-r"
 title = "Where does it come from?"
 title_nl = "Waar komt het vandaan?"
 text = """
-The breaker is off, so the voltage comes from a conductor that skips it. With the supply isolated, read the resistance from **-K1:A1** to **-F3:1**, the incoming side of the breaker.
+The breaker is off, so the voltage comes from a conductor that skips it. With the supply isolated, read the resistance from **-K1:A1** to **-F3:1**, the incoming side of the breaker. Make the circuit dead first, and prove it: test the meter, test the point, test the meter again. Only then measure.
 """
 text_nl = """
-De automaat staat uit, dus de spanning komt van een geleider die hem overslaat. Meet met de voeding afgeschakeld de weerstand van **-K1:A1** naar **-F3:1**, de ingangskant van de automaat.
+De automaat staat uit, dus de spanning komt van een geleider die hem overslaat. Meet met de voeding afgeschakeld de weerstand van **-K1:A1** naar **-F3:1**, de ingangskant van de automaat. Maak de kring eerst spanningsloos en toon dat aan: test de meter, test het punt, test de meter opnieuw. Meet pas daarna.
 """
 how = [
+  "Press {ui:live.measure} on the Live card, then {ui:live.measure.proving} on the Measure card. The meter reads 230 V, so it works.",
+  "Choose {ui:live.measure.voltage}, press Clear leads, then click pin **1** of **-F3** and pin **A2** of **-K1**. This is the supply that feeds your point.",
+  "On the Live card press Switch off beside {ui:live.supply}. The same reading falls to 0 V.",
+  "Press {ui:live.measure.proving} again. The meter still works, so that 0 V is real.",
+  "Now measure, with Clear leads pressed first:",
   "Press Clear leads and choose {ui:live.measure.resistance}.",
   "Click pin **A1** of **-K1** and pin **1** of **-F3**.",
 ]
 how_nl = [
+  "Druk op de kaart Live potentials op {ui:live.measure} en dan op de kaart Measure op {ui:live.measure.proving}. De meter leest 230 V, dus hij werkt.",
+  "Kies {ui:live.measure.voltage}, druk op Clear leads en klik op pen **1** van **-F3** en pen **A2** van **-K1**. Dit is de voeding van je meetpunt.",
+  "Druk op de kaart Live potentials op Switch off naast {ui:live.supply}. Dezelfde meting zakt naar 0 V.",
+  "Druk opnieuw op {ui:live.measure.proving}. De meter werkt nog, dus die 0 V is echt.",
+  "Meet nu, druk eerst op Clear leads:",
   "Druk op Clear leads en kies {ui:live.measure.resistance}.",
   "Klik op pen **A1** van **-K1** en pen **1** van **-F3**.",
 ]
 hints = ["With the breaker off and stop closed, a healthy circuit reads OL here."]
 hints_nl = ["Met de automaat uit en stop dicht leest een gezond schema hier OL."]
-expect = { measured = { kind = "resistance", between = ["-K1:A1", "-F3:1"], at_most = 5 } }
-solve = [ { measure = { kind = "resistance", between = ["-K1:A1", "-F3:1"] } } ]
+expect = { all = [{ proved_dead = { between = ["-F3:1", "-K1:A2"] } }, { measured = { kind = "resistance", between = ["-K1:A1", "-F3:1"], at_most = 5, supply_off = true } }] }
+solve = [{ test_meter = true }, { supply_off = true }, { measure = { kind = "voltage", between = ["-F3:1", "-K1:A2"] } }, { test_meter = true }, { measure = { kind = "resistance", between = ["-K1:A1", "-F3:1"] } }]
 
 [[step]]
 id = "find"
@@ -217,10 +227,12 @@ text_nl = """
 Zet **-F3** weer aan: de pomp blijft nu vanzelf uit. Dat alleen al is nieuw. Houd daarna start even ingedrukt en laat los: **-K1** blijft aangetrokken.
 """
 how = [
+  "Switch the supply back on first: press Switch on beside {ui:live.supply} on the Live card.",
   "Click the round badge of **-F3** in the drawing.",
   "Hold the round badge of **-S1** in the drawing, then let go.",
 ]
 how_nl = [
+  "Zet eerst de voeding weer aan: druk op de kaart Live potentials op Switch on naast {ui:live.supply}.",
   "Klik in de tekening op de ronde badge van **-F3**.",
   "Houd de ronde badge van **-S1** in de tekening ingedrukt en laat los.",
 ]

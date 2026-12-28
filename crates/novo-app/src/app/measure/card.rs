@@ -10,6 +10,7 @@ enum Action {
     Close,
     Set(Quantity),
     Clear,
+    Prove,
 }
 
 const QUANTITIES: [(Quantity, &str, &str); 3] = [
@@ -105,9 +106,18 @@ impl NovoApp {
                     );
                 }
                 ui.separator();
-                if ui.small_button("Clear leads").clicked() {
-                    actions.push(Action::Clear);
-                }
+                ui.horizontal(|ui| {
+                    if ui.small_button("Clear leads").clicked() {
+                        actions.push(Action::Clear);
+                    }
+                    let proving = ui.small_button("Test on proving unit").on_hover_text(
+                        "Puts the meter on a known source, to show that it works before and after a dead test",
+                    );
+                    if proving.clicked() {
+                        actions.push(Action::Prove);
+                    }
+                    anchors.push(("live.measure.proving", proving, "Test on proving unit"));
+                });
                 // Every reading stays in reach for the report: a fault's readings are
                 // older than the ones that prove the repair (PC2-358). The card
                 // scrolls, so the list comes last and the button above it.
@@ -136,6 +146,13 @@ impl NovoApp {
                 Action::Close => self.wb.live.measure.on = false,
                 Action::Set(q) => self.wb.live.measure.set_quantity(q),
                 Action::Clear => self.wb.live.measure.clear_probes(),
+                Action::Prove => {
+                    let off = self.wb.live.defects.supply_off();
+                    self.wb.live.measure.prove(off);
+                    self.learn_event(novo_learn::Event::Clicked(
+                        "live.measure.proving".to_owned(),
+                    ));
+                }
             }
         }
     }

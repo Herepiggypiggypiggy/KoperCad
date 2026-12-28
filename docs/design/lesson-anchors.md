@@ -204,6 +204,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `live.measure`: {ui:live.measure} shows **Measure**
 - `live.measure.card`: {ui:live.measure.card} shows **Measure card**
 - `live.measure.current`: {ui:live.measure.current} shows **Current**
+- `live.measure.proving`: {ui:live.measure.proving} shows **Test on proving unit**
 - `live.measure.resistance`: {ui:live.measure.resistance} shows **Resistance**
 - `live.measure.voltage`: {ui:live.measure.voltage} shows **Voltage**
 - `live.output`: {ui:live.output} shows **Output badge**
@@ -214,6 +215,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `live.protection.speed`: {ui:live.protection.speed} shows **Protection time speed**
 - `live.protection.test`: {ui:live.protection.test} shows **Test (hold) button**
 - `live.reset`: {ui:live.reset} shows **Reset**
+- `live.supply`: {ui:live.supply} shows **Incoming supply**
 - `log.pane`: {ui:log.pane} shows **Log pane**
 - `macro.place`: {ui:macro.place} shows **Place macro**
 - `macro.place_button`: {ui:macro.place_button} shows **Place button**
@@ -416,6 +418,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `labels_exported_csv`
 - `live_button_let_go`
 - `live_reset`
+- `live.supply`
 - `live_why_asked`
 - `macro_parameters_saved`
 - `macro_placed`

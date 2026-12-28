@@ -784,6 +784,7 @@ impl LiveView {
             faults,
             forced: &solved.forced,
             defects: self.defects.generation(),
+            supply_off: self.defects.supply_off(),
         });
     }
 
@@ -1620,6 +1621,9 @@ struct CardOut {
     toggle_measure: bool,
     toggle_recorder: bool,
     measure_rect: Option<egui::Rect>,
+    supply_off: bool,
+    supply_rect: Option<egui::Rect>,
+    toggle_supply: bool,
     reset_rect: Option<egui::Rect>,
     toggle_flow: bool,
     flow_rect: Option<egui::Rect>,
@@ -2770,6 +2774,9 @@ impl NovoApp {
         let recorder_on = self.wb.live.recorder.open;
         let mut measure_rect: Option<egui::Rect> = None;
         let measure_on = self.wb.live.measure.on;
+        let supply_off = self.wb.live.defects.supply_off();
+        let mut supply_rect = None;
+        let mut toggle_supply = false;
         let mut toggle_flow = false;
         let mut flow_rect: Option<egui::Rect> = None;
         let mut flag_click = None;
@@ -2968,6 +2975,22 @@ impl NovoApp {
                 });
             });
             head_seen = head.response.rect.height();
+            if supply {
+                ui.horizontal(|ui| {
+                    ui.label(if supply_off {
+                        egui::RichText::new("Incoming supply: off").strong()
+                    } else {
+                        egui::RichText::new("Incoming supply: on")
+                    });
+                    let switch = ui
+                        .small_button(if supply_off { "Switch on" } else { "Switch off" })
+                        .on_hover_text(
+                            "The supply ahead of the drawing: off isolates everything it feeds, as a main switch does. Prove it dead with the meter before you touch or measure",
+                        );
+                    supply_rect = Some(switch.rect);
+                    toggle_supply = switch.clicked();
+                });
+            }
             if !operators.is_empty() {
                 ui.add_space(2.0);
                 // As tall as the canvas allows, so no row is cut off.
@@ -3130,6 +3153,9 @@ impl NovoApp {
             toggle_measure,
             toggle_recorder,
             measure_rect,
+            supply_off,
+            supply_rect,
+            toggle_supply,
             reset_rect,
             toggle_flow,
             flow_rect,
@@ -3168,6 +3194,9 @@ impl NovoApp {
             toggle_measure,
             toggle_recorder,
             measure_rect,
+            supply_off,
+            supply_rect,
+            toggle_supply,
             reset_rect,
             toggle_flow,
             flow_rect,
@@ -3216,6 +3245,7 @@ impl NovoApp {
             ("live.output", output_rect, "Output badge"),
             ("live.current_paths", flow_rect, "Current paths"),
             ("live.measure", measure_rect, "Measure"),
+            ("live.supply", supply_rect, "Incoming supply"),
             ("live.reset", reset_rect, "Reset"),
         ] {
             if let Some(rect) = rect {
@@ -3244,6 +3274,7 @@ impl NovoApp {
             || open_all
             || toggle_why
             || toggle_measure
+            || toggle_supply
             || toggle_recorder
             || toggle_flow
             || asked.is_some()
@@ -3272,6 +3303,10 @@ impl NovoApp {
             // The anchor above only places the pointer; the click itself is told here.
             self.learn_event(novo_learn::Event::Clicked("live.current_paths".to_owned()));
             self.wb.live.hide_flow ^= true;
+        }
+        if toggle_supply {
+            self.wb.live.defects.set_supply_off(!supply_off);
+            self.learn_event(novo_learn::Event::Clicked("live.supply".to_owned()));
         }
         if toggle_measure {
             self.wb.live.measure.on ^= true;
