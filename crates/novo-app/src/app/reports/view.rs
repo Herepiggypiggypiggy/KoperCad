@@ -229,16 +229,35 @@ impl NovoApp {
             });
         });
         let mut chosen = None;
+        let mut listed = Vec::new();
         for (id, title, count) in &rows {
             ui.horizontal(|ui| {
                 let row = ui.selectable_label(*id == selected, title);
                 if row.clicked() {
                     chosen = Some(id.clone());
                 }
+                if ui.is_rect_visible(row.rect)
+                    && let Some((command, _)) =
+                        REPORT_COMMANDS.iter().find(|(_, r)| *r == id.as_str())
+                {
+                    listed.push((*command, row.rect, title.as_str()));
+                }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.weak(count.map_or("-".to_owned(), |n| n.to_string()));
                 });
             });
+        }
+        // A row is its report's command: a lesson pointing at the command rings the row,
+        // not the menu button the command is filed under (PC2-282).
+        for (command, rect, title) in listed {
+            let id = format!("cmd.{command}");
+            // Only a report with a menu row has a name a lesson can point at.
+            if crate::app::learn::labels::menu_anchors()
+                .iter()
+                .any(|m| m.id == id)
+            {
+                self.anchor(&id, rect, title);
+            }
         }
         if let Some(id) = chosen {
             self.pick_report(&id);
@@ -1300,6 +1319,41 @@ mod tests {
     use crate::actions::Action;
     use crate::app::gate1_tests::Drive;
 
+    /// Walk row PC2-347: after the Roller door, another project's Cut list showed the door's
+    /// wires and counts, because every freshly opened project counts its edits from the same
+    /// number.
+    #[test]
+    fn a_second_project_at_the_same_edit_count_gets_its_own_wire_list() {
+        use crate::app::example::{door, pump};
+        let load =
+            |build: fn(&mut novo_core::Document) -> novo_core::Result<novo_core::ChangeSet>| {
+                let mut doc = novo_core::Document::default();
+                build(&mut doc).unwrap();
+                let loaded = Project::from_json(&doc.project().to_json()).unwrap();
+                novo_core::Document::new(loaded)
+            };
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        let mut show = |doc: novo_core::Document| {
+            d.app.backend.adopt_document(doc).unwrap();
+            d.app.document_replaced();
+            let _ = d.app.list_counts(&ctx);
+            let table = format!("{:?}", d.app.report_output("cutlist").unwrap().sections);
+            (table, format!("{:?}", d.app.wire_set().unwrap()))
+        };
+        let first = show(load(door::build_door_example));
+        let second = show(load(pump::build_pump_example));
+        assert_ne!(
+            first.0, second.0,
+            "the second project shows the first one's cut list"
+        );
+        assert_ne!(
+            first.1, second.1,
+            "the second project shows the first one's wire counts"
+        );
+    }
+
     #[test]
     fn list_counts_show_only_the_current_state_and_equal_the_synchronous_ones() {
         let dir = tempfile::tempdir().unwrap();
@@ -1391,14 +1445,12 @@ mod tests {
         };
         let first = counts_of(&mut d, &a);
         assert_eq!(first, sync(&d));
-        let revision = d.doc().project().revision();
+        let (revision, edits) = (d.doc().project().revision(), d.doc().project().edit_count());
         d.app.open_path(&b);
         d.frame();
-        assert_eq!(
-            d.doc().project().revision(),
-            revision,
-            "not the same revision"
-        );
+        let project = d.doc().project();
+        assert_eq!(project.edit_count(), edits, "not edited as often");
+        assert_ne!(project.revision(), revision, "two files share a revision");
         assert!(
             d.app.list_counts(&ctx).is_empty(),
             "the other file's counts are shown"

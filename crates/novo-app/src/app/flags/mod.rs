@@ -27,6 +27,7 @@ use super::NovoApp;
 pub(super) const FIX_ASSIGN_PARTS: &str = "parts.auto_assign";
 /// The command id of the "usual pin names" fix.
 pub(super) const FIX_PIN_NAMES: &str = "pin_names.fix";
+pub(super) const FIX_PE_BLOCK: &str = "pe_block.fix";
 /// The command id of "convert the one-pole contacts to a 3-pole device".
 pub(super) const FIX_POWER_CONTACTS: &str = "power_contacts.convert";
 /// The command id of "convert the one-pole contacts to a 3-pole overload relay".
@@ -269,6 +270,7 @@ pub(super) fn draft(p: &Problem) -> Option<FlagDraft> {
     match p.kind {
         ProblemKind::MissingPart => actions.push(Action::Fix(FIX_ASSIGN_PARTS.into())),
         ProblemKind::PinNames => actions.push(Action::Fix(FIX_PIN_NAMES.into())),
+        ProblemKind::PeBlock => actions.push(Action::Fix(FIX_PE_BLOCK.into())),
         ProblemKind::Emc => actions.push(Action::Fix(FIX_EMC_PREVIEW.into())),
         ProblemKind::CoilOnPowerFeed if p.message.contains("one-pole contact") => {
             actions.push(Action::Fix(FIX_POWER_CONTACTS.into()));
@@ -551,6 +553,7 @@ impl NovoApp {
                                 Action::Locate => "Locate",
                                 Action::Fix(c) if c == FIX_ASSIGN_PARTS => "Assign parts",
                                 Action::Fix(c) if c == FIX_PIN_NAMES => "Use the usual pin names",
+                                Action::Fix(c) if c == FIX_PE_BLOCK => "Use the PE block 3044092",
                                 Action::Fix(c) if c == FIX_POWER_CONTACTS => "Convert to 3-pole",
                                 Action::Fix(c) if c == FIX_OVERLOAD => "Convert to overload",
                                 Action::Fix(c) if c == FIX_EMC_PREVIEW && emc_fix.is_some() => {
@@ -669,6 +672,7 @@ impl NovoApp {
                     self.fix_pin_names(i);
                 }
             }
+            Action::Fix(cmd) if cmd == FIX_PE_BLOCK => self.use_pe_block(),
             Action::Fix(cmd) if cmd == FIX_POWER_CONTACTS => {
                 if let Some(i) = index {
                     self.convert_power_contacts(i, false);

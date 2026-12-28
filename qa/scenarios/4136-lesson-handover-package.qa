@@ -62,6 +62,7 @@ wait 12
 shot 05-start-after
 check_layout
 note step 6 ask
+wait 20
 expect "Read the question"
 shot 06-ask-card
 wait 12
