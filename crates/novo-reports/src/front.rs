@@ -319,13 +319,10 @@ fn general_sheet(project: &Project) -> Section {
             ),
             ("Drawn pages", drawn.to_string()),
             ("Devices", project.devices().count().to_string()),
+            // What the wire list lists, not the line pieces on the drawings.
             (
                 "Wires",
-                // What the wire list lists, not the line pieces on the drawings.
-                crate::WireList::build(project, false).sections[0]
-                    .text_rows()
-                    .len()
-                    .to_string(),
+                crate::wires::items(project, false).len().to_string(),
             ),
             ("Terminals", project.terminals().count().to_string()),
             ("Cables", project.cables().count().to_string()),

@@ -351,3 +351,21 @@ fn a_long_contents_list_reflows_onto_lettered_sheets() {
     let rows = output.sections[0].text_rows();
     assert_eq!(rows.iter().filter(|r| r[0] == "299").count(), 1);
 }
+
+#[test]
+fn the_cover_counts_wires_as_the_wire_list_lists_them() {
+    let mut doc = Document::default();
+    motor_starter(&mut doc).expect("fixture");
+    let mut reports = LiveReports::standard();
+    let listed = reports.get(doc.project(), "wires").expect("wires").sections[0]
+        .text_rows()
+        .len();
+    let front = reports.get(doc.project(), "front").expect("front").clone();
+    let cover = front
+        .sections
+        .iter()
+        .flat_map(|s| s.text_rows())
+        .find(|r| r[0] == "Wires")
+        .expect("a Wires row on the cover");
+    assert_eq!(cover[1], listed.to_string());
+}
