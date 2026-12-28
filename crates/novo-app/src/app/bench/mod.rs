@@ -1338,6 +1338,9 @@ fn ferrule_tab(
             "Each size must be listed once, above zero, with a contact length above zero and an overall length (if set) at least as long as the contact length",
         );
     }
+    if valid && state.standard.sizes.iter().any(|s| s.mm2 == 0.0) {
+        ui.weak("The new size has no mm² yet: type one, or remove the row with x");
+    }
     ui.add_space(8.0);
     novo_theme::widgets::section_label(ui, "To crimp");
     match &state.cache {
