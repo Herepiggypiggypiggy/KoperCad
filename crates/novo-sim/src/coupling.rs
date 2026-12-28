@@ -271,6 +271,18 @@ fn feed_group(symbol: &SymbolInstance, group: &[u16]) -> bool {
         && group.len() > 2
 }
 
+/// A converter that only switches its phases (a soft starter): each output takes the potential
+/// of the input beside it, so its poles are closed in a powered plant.
+fn passes_phases(symbol: &SymbolInstance) -> bool {
+    use novo_symbols::{Library, Pack};
+    Pack::of(&symbol.symbol.0)
+        .and_then(|pack| Library::shared(pack).get(&symbol.symbol.0))
+        .is_some_and(|def| {
+            def.behavior.kind == "converter"
+                && def.behavior.params.get("carries").and_then(|v| v.as_bool()) == Some(true)
+        })
+}
+
 /// The poles of a plant at rest: normally closed contacts and
 /// pushbuttons closed, a changeover on its first path, fuses, breakers and
 /// disconnectors on unless their device's `state` property says it is off.
@@ -278,7 +290,7 @@ fn feed_group(symbol: &SymbolInstance, group: &[u16]) -> bool {
 pub fn rest_state(project: &Project) -> PoleState {
     let mut poles = PoleState::all_open();
     for symbol in project.symbols() {
-        if conducts_when_on(symbol) {
+        if conducts_when_on(symbol) || passes_phases(symbol) {
             if !designed_off(project, symbol) {
                 poles.set_all(project, symbol.id, true);
             }
@@ -490,6 +502,10 @@ pub fn unpowered_poles(project: &Project, manual: &PoleState, faults: &Faults) -
         &BTreeSet::new(),
         &Clock::default(),
     );
+    // Unpowered, a soft starter's thyristors block: no continuity to measure through it.
+    for symbol in project.symbols().filter(|s| passes_phases(s)) {
+        poles.set_all(project, symbol.id, false);
+    }
     for &(symbol, group) in &faults.stuck_open {
         poles.set(symbol, group, false);
     }

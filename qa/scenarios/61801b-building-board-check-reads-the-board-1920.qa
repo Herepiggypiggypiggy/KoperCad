@@ -37,6 +37,7 @@ wait 8
 key Enter
 wait 10
 expect "Diversity"
+expect "0.60"
 shot check-form
 check_layout
 click_text "Run the check"

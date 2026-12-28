@@ -383,6 +383,9 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec, append: bool) -> ModelResult<()> {
         .first()
         .map(|p| pages[p.name.as_str()])
         .expect("validated: at least a page is needed");
+    // Terminals that name their own block: (strip, terminal name, order number).
+    let mut own_blocks: Vec<(novo_core::DeviceId, String, String)> = Vec::new();
+    let mut supply_blocks: Vec<(novo_core::DeviceId, String, String)> = Vec::new();
     let mut kit = Kit::new(tx, first);
     kit.detours = ex.route_detours;
     // `split_fanouts` marks the specs the crane generator writes.
@@ -417,15 +420,22 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec, append: bool) -> ModelResult<()> {
                     strip,
                     mm2,
                     location,
+                    protection_a,
                     ..
-                } => b::supply_page(
-                    &mut kit,
-                    &p,
-                    &at(location),
-                    &ex.plant,
-                    strips[strip.as_str()],
-                    *mm2,
-                )?,
+                } => {
+                    let made = b::supply_page(
+                        &mut kit,
+                        &p,
+                        &at(location),
+                        &ex.plant,
+                        strips[strip.as_str()],
+                        *mm2,
+                        *protection_a,
+                    )?;
+                    for (name, order) in made {
+                        supply_blocks.push((strips[strip.as_str()], name, order));
+                    }
+                }
                 Block::Dol {
                     strip,
                     n,
@@ -580,13 +590,19 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec, append: bool) -> ModelResult<()> {
                     name,
                     symbol,
                     at,
+                    part,
                     ..
-                } => Ref::Symbol(kit.term(
-                    strips[strip.as_str()],
-                    name,
-                    &format!("iec/terminals/{symbol}"),
-                    (at[0], at[1]),
-                )),
+                } => {
+                    if let Some(order) = part {
+                        own_blocks.push((strips[strip.as_str()], name.clone(), order.clone()));
+                    }
+                    Ref::Symbol(kit.term(
+                        strips[strip.as_str()],
+                        name,
+                        &format!("iec/terminals/{symbol}"),
+                        (at[0], at[1]),
+                    ))
+                }
                 Element::Text { .. } => unreachable!("a text is drawn above"),
                 Element::Junction { at, .. } => Ref::Junction(kit.junction((at[0], at[1]))),
                 Element::Interruption {
@@ -811,6 +827,7 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec, append: bool) -> ModelResult<()> {
                 strips[s.tag.as_str()],
                 s.blocks,
                 s.conductor_mm2,
+                !s.direct,
             )?;
         }
     }
@@ -818,8 +835,23 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec, append: bool) -> ModelResult<()> {
         if let Block::Supply { strip, mm2, .. } = block
             && !append
             && let Some(s) = ex.strips.iter().find(|s| s.tag == *strip)
+            && !s.direct
         {
             size_supply_strip(kit.tx, &mut parts, strips[strip.as_str()], s.blocks, *mm2)?;
+        }
+    }
+    for (strip, name, order) in supply_blocks.iter().chain(&own_blocks) {
+        let part = parts.catalog_part(kit.tx, "Phoenix Contact", order)?;
+        let found = kit
+            .tx
+            .project()
+            .terminals_of_strip(*strip)
+            .into_iter()
+            .find(|t| t.name == *name)
+            .map(|t| t.id);
+        if let Some(id) = found {
+            kit.tx
+                .update::<novo_core::Terminal>(id, |t| t.part = Some(part))?;
         }
     }
     let cables: Vec<_> = kit

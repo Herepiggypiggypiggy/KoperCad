@@ -1666,7 +1666,8 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
                 .show(ui, |ui| {
                     let edit = egui::TextEdit::multiline(&mut text)
                         .desired_rows(3)
-                        .desired_width(f32::INFINITY);
+                        .desired_width(f32::INFINITY)
+                        .hint_text("Paste rows from a spreadsheet, one line per row");
                     if ui.add(edit).changed() {
                         problem.clear();
                     }
