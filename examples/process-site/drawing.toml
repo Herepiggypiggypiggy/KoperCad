@@ -3,6 +3,7 @@ kind = "supply"
 page = "1"
 strip = "=PRS+CAB1-X0"
 mm2 = 120.0
+protection_a = 400.0
 
 [[element]]
 kind = "feed"
@@ -4511,6 +4512,7 @@ page = "14"
 id = "t584"
 strip = "=PRS+CAB4-X1"
 name = "27U"
+part = "3044131"
 at = [40.0, 168.0]
 
 [[element]]
@@ -4519,6 +4521,7 @@ page = "14"
 id = "t585"
 strip = "=PRS+CAB4-X1"
 name = "27V"
+part = "3044131"
 at = [48.0, 168.0]
 
 [[element]]
@@ -4527,6 +4530,7 @@ page = "14"
 id = "t586"
 strip = "=PRS+CAB4-X1"
 name = "27W"
+part = "3044131"
 at = [56.0, 168.0]
 
 [[element]]
@@ -4536,6 +4540,7 @@ id = "t587"
 symbol = "terminal_pe"
 strip = "=PRS+CAB4-X1"
 name = "27PE"
+part = "3044157"
 at = [64.0, 168.0]
 
 [[element]]
@@ -4545,6 +4550,7 @@ id = "t588"
 symbol = "terminal_pe"
 strip = "=PRS+CAB4-X1"
 name = "27SH"
+part = "3044157"
 at = [72.0, 168.0]
 
 [[element]]
@@ -4622,6 +4628,7 @@ page = "14"
 id = "t598"
 strip = "=PRS+CAB4-X1"
 name = "28U"
+part = "3044131"
 at = [150.0, 168.0]
 
 [[element]]
@@ -4630,6 +4637,7 @@ page = "14"
 id = "t599"
 strip = "=PRS+CAB4-X1"
 name = "28V"
+part = "3044131"
 at = [158.0, 168.0]
 
 [[element]]
@@ -4638,6 +4646,7 @@ page = "14"
 id = "t600"
 strip = "=PRS+CAB4-X1"
 name = "28W"
+part = "3044131"
 at = [166.0, 168.0]
 
 [[element]]
@@ -4647,6 +4656,7 @@ id = "t601"
 symbol = "terminal_pe"
 strip = "=PRS+CAB4-X1"
 name = "28PE"
+part = "3044157"
 at = [174.0, 168.0]
 
 [[element]]
@@ -4656,6 +4666,7 @@ id = "t602"
 symbol = "terminal_pe"
 strip = "=PRS+CAB4-X1"
 name = "28SH"
+part = "3044157"
 at = [182.0, 168.0]
 
 [[element]]
@@ -4733,6 +4744,7 @@ page = "14"
 id = "t612"
 strip = "=PRS+CAB4-X1"
 name = "29U"
+part = "3044131"
 at = [260.0, 168.0]
 
 [[element]]
@@ -4741,6 +4753,7 @@ page = "14"
 id = "t613"
 strip = "=PRS+CAB4-X1"
 name = "29V"
+part = "3044131"
 at = [268.0, 168.0]
 
 [[element]]
@@ -4749,6 +4762,7 @@ page = "14"
 id = "t614"
 strip = "=PRS+CAB4-X1"
 name = "29W"
+part = "3044131"
 at = [276.0, 168.0]
 
 [[element]]
@@ -4758,6 +4772,7 @@ id = "t615"
 symbol = "terminal_pe"
 strip = "=PRS+CAB4-X1"
 name = "29PE"
+part = "3044157"
 at = [284.0, 168.0]
 
 [[element]]
@@ -4767,6 +4782,7 @@ id = "t616"
 symbol = "terminal_pe"
 strip = "=PRS+CAB4-X1"
 name = "29SH"
+part = "3044157"
 at = [292.0, 168.0]
 
 [[element]]
@@ -4844,6 +4860,7 @@ page = "15"
 id = "t626"
 strip = "=PRS+CAB4-X1"
 name = "30U"
+part = "3044131"
 at = [40.0, 168.0]
 
 [[element]]
@@ -4852,6 +4869,7 @@ page = "15"
 id = "t627"
 strip = "=PRS+CAB4-X1"
 name = "30V"
+part = "3044131"
 at = [48.0, 168.0]
 
 [[element]]
@@ -4860,6 +4878,7 @@ page = "15"
 id = "t628"
 strip = "=PRS+CAB4-X1"
 name = "30W"
+part = "3044131"
 at = [56.0, 168.0]
 
 [[element]]
@@ -4869,6 +4888,7 @@ id = "t629"
 symbol = "terminal_pe"
 strip = "=PRS+CAB4-X1"
 name = "30PE"
+part = "3044157"
 at = [64.0, 168.0]
 
 [[element]]
@@ -4878,6 +4898,7 @@ id = "t630"
 symbol = "terminal_pe"
 strip = "=PRS+CAB4-X1"
 name = "30SH"
+part = "3044157"
 at = [72.0, 168.0]
 
 [[element]]
@@ -5623,6 +5644,7 @@ page = "18"
 id = "t728"
 strip = "=PRS+CAB5-X1"
 name = "31U"
+part = "3044131"
 at = [40.0, 168.0]
 
 [[element]]
@@ -5631,6 +5653,7 @@ page = "18"
 id = "t729"
 strip = "=PRS+CAB5-X1"
 name = "31V"
+part = "3044131"
 at = [48.0, 168.0]
 
 [[element]]
@@ -5639,6 +5662,7 @@ page = "18"
 id = "t730"
 strip = "=PRS+CAB5-X1"
 name = "31W"
+part = "3044131"
 at = [56.0, 168.0]
 
 [[element]]
@@ -5648,6 +5672,7 @@ id = "t731"
 symbol = "terminal_pe"
 strip = "=PRS+CAB5-X1"
 name = "31PE"
+part = "3044157"
 at = [64.0, 168.0]
 
 [[element]]
@@ -5657,6 +5682,7 @@ id = "t732"
 symbol = "terminal_pe"
 strip = "=PRS+CAB5-X1"
 name = "31SH"
+part = "3044157"
 at = [72.0, 168.0]
 
 [[element]]
@@ -5734,6 +5760,7 @@ page = "18"
 id = "t742"
 strip = "=PRS+CAB5-X1"
 name = "32U"
+part = "3044131"
 at = [150.0, 168.0]
 
 [[element]]
@@ -5742,6 +5769,7 @@ page = "18"
 id = "t743"
 strip = "=PRS+CAB5-X1"
 name = "32V"
+part = "3044131"
 at = [158.0, 168.0]
 
 [[element]]
@@ -5750,6 +5778,7 @@ page = "18"
 id = "t744"
 strip = "=PRS+CAB5-X1"
 name = "32W"
+part = "3044131"
 at = [166.0, 168.0]
 
 [[element]]
@@ -5759,6 +5788,7 @@ id = "t745"
 symbol = "terminal_pe"
 strip = "=PRS+CAB5-X1"
 name = "32PE"
+part = "3044157"
 at = [174.0, 168.0]
 
 [[element]]
@@ -5768,6 +5798,7 @@ id = "t746"
 symbol = "terminal_pe"
 strip = "=PRS+CAB5-X1"
 name = "32SH"
+part = "3044157"
 at = [182.0, 168.0]
 
 [[element]]
@@ -5845,6 +5876,7 @@ page = "18"
 id = "t756"
 strip = "=PRS+CAB5-X1"
 name = "33U"
+part = "3044131"
 at = [260.0, 168.0]
 
 [[element]]
@@ -5853,6 +5885,7 @@ page = "18"
 id = "t757"
 strip = "=PRS+CAB5-X1"
 name = "33V"
+part = "3044131"
 at = [268.0, 168.0]
 
 [[element]]
@@ -5861,6 +5894,7 @@ page = "18"
 id = "t758"
 strip = "=PRS+CAB5-X1"
 name = "33W"
+part = "3044131"
 at = [276.0, 168.0]
 
 [[element]]
@@ -5870,6 +5904,7 @@ id = "t759"
 symbol = "terminal_pe"
 strip = "=PRS+CAB5-X1"
 name = "33PE"
+part = "3044157"
 at = [284.0, 168.0]
 
 [[element]]
@@ -5879,6 +5914,7 @@ id = "t760"
 symbol = "terminal_pe"
 strip = "=PRS+CAB5-X1"
 name = "33SH"
+part = "3044157"
 at = [292.0, 168.0]
 
 [[element]]
@@ -5956,6 +5992,7 @@ page = "19"
 id = "t770"
 strip = "=PRS+CAB5-X1"
 name = "34U"
+part = "3044131"
 at = [40.0, 168.0]
 
 [[element]]
@@ -5964,6 +6001,7 @@ page = "19"
 id = "t771"
 strip = "=PRS+CAB5-X1"
 name = "34V"
+part = "3044131"
 at = [48.0, 168.0]
 
 [[element]]
@@ -5972,6 +6010,7 @@ page = "19"
 id = "t772"
 strip = "=PRS+CAB5-X1"
 name = "34W"
+part = "3044131"
 at = [56.0, 168.0]
 
 [[element]]
@@ -5981,6 +6020,7 @@ id = "t773"
 symbol = "terminal_pe"
 strip = "=PRS+CAB5-X1"
 name = "34PE"
+part = "3044157"
 at = [64.0, 168.0]
 
 [[element]]
@@ -5990,6 +6030,7 @@ id = "t774"
 symbol = "terminal_pe"
 strip = "=PRS+CAB5-X1"
 name = "34SH"
+part = "3044157"
 at = [72.0, 168.0]
 
 [[element]]
