@@ -33,31 +33,74 @@ pub(in crate::app) struct Hand {
 enum Stage {
     Aim,
     /// Where to press, and the opener's name when this press only unfolds.
-    Press(egui::Pos2, egui::Modifiers, Option<String>),
-    Release(egui::Pos2, egui::Modifiers, Option<String>),
+    Press(egui::Pos2, Click, Option<String>),
+    Release(egui::Pos2, Click, Option<String>),
+    /// A key down, and the time it is let go.
+    Held(egui::Key, egui::Modifiers, f64),
 }
 
-/// Whether this operation needs the pointer.
-fn pointed(op: &SolveOp) -> bool {
-    matches!(
-        op,
-        SolveOp::LivePole(_) | SolveOp::LiveCoil(_) | SolveOp::UiClick(_)
-    )
+#[derive(Clone, Copy)]
+struct Click {
+    button: egui::PointerButton,
+    modifiers: egui::Modifiers,
 }
 
-/// Whether "Do it for me" has a way to do this operation.
-fn can_do(op: &SolveOp) -> bool {
+/// Whether this operation is done through the input a person gives.
+fn through_input(op: &SolveOp) -> bool {
     match op {
-        SolveOp::ListRow(_) | SolveOp::TypeText(_) => false,
-        SolveOp::Key(k) => (k.key == "Enter" || k.key == "Escape") && k.hold.is_none(),
-        _ => true,
+        SolveOp::LivePole(_)
+        | SolveOp::LiveCoil(_)
+        | SolveOp::UiClick(_)
+        | SolveOp::ListRow(_)
+        | SolveOp::TypeText(_) => true,
+        // Escape only puts the pointer's tool down, which the card does itself.
+        SolveOp::Key(k) => k.key != "Escape",
+        _ => false,
     }
 }
 
+/// A lesson's key, with `ctrl+` for the control key held.
+fn key_of(name: &str) -> Option<(egui::Key, egui::Modifiers)> {
+    let (name, modifiers) = match name.strip_prefix("ctrl+") {
+        Some(rest) => (rest, egui::Modifiers::COMMAND),
+        None => (name, egui::Modifiers::NONE),
+    };
+    Some((egui::Key::from_name(name)?, modifiers))
+}
+
 impl Hand {
+    fn next_stage(&mut self) {
+        self.stage = Stage::Aim;
+        self.frames = 0;
+        self.settle = SETTLE;
+    }
+
+    fn finish_op(&mut self) {
+        self.ops.pop_front();
+        self.opened.clear();
+        self.next_stage();
+    }
+
+    /// A click has landed: a row's menu entry is the next thing to click.
+    fn finish_click(&mut self) {
+        let entry = match self.ops.front() {
+            Some(SolveOp::ListRow(l)) => l.list_row.choose.clone(),
+            _ => None,
+        };
+        match (entry, self.ops.front_mut()) {
+            (Some(entry), Some(SolveOp::ListRow(l))) => {
+                l.list_row.row = entry;
+                l.list_row.right = false;
+                l.list_row.choose = None;
+                self.next_stage();
+            }
+            _ => self.finish_op(),
+        }
+    }
+
     /// A hand for a step that needs the pointer and nothing it cannot do yet.
     pub(in crate::app) fn for_step(ops: &[SolveOp], here: (String, String)) -> Option<Hand> {
-        (ops.iter().any(pointed) && ops.iter().all(can_do)).then(|| Hand {
+        ops.iter().any(through_input).then(|| Hand {
             ops: ops.iter().cloned().collect(),
             here,
             frames: 0,
@@ -68,11 +111,21 @@ impl Hand {
     }
 }
 
-fn button(pos: egui::Pos2, pressed: bool, modifiers: egui::Modifiers) -> egui::Event {
+fn button(pos: egui::Pos2, pressed: bool, click: Click) -> egui::Event {
     egui::Event::PointerButton {
         pos,
-        button: egui::PointerButton::Primary,
+        button: click.button,
         pressed,
+        modifiers: click.modifiers,
+    }
+}
+
+fn key(key: egui::Key, pressed: bool, modifiers: egui::Modifiers) -> egui::Event {
+    egui::Event::Key {
+        key,
+        physical_key: None,
+        pressed,
+        repeat: false,
         modifiers,
     }
 }
@@ -127,18 +180,20 @@ impl NovoApp {
         ctx.memory(|m| m.area_rect(id)).map(|r| r.center())
     }
 
-    /// The pointer's part of "Do it for me", added to the frame's input.
+    /// The pointer's and keyboard's part of "Do it for me", added to the frame's input.
     pub(in crate::app) fn hand_input(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
-        // A button left down when the hand was taken away is let go.
-        if let Some(pos) = self.learn.hand_release.take() {
-            raw.events.push(button(pos, false, egui::Modifiers::NONE));
+        // What was left down when the hand was taken away is let go.
+        if let Some(event) = self.learn.hand_release.take() {
+            raw.events.push(event);
         }
         let Some(mut hand) = self.learn.hand.take() else {
             return;
         };
         if self.learn_here().as_ref() != Some(&hand.here) {
-            if let Stage::Release(pos, modifiers, _) = hand.stage {
-                raw.events.push(button(pos, false, modifiers));
+            match hand.stage {
+                Stage::Release(pos, click, _) => raw.events.push(button(pos, false, click)),
+                Stage::Held(k, modifiers, _) => raw.events.push(key(k, false, modifiers)),
+                _ => {}
             }
             return;
         }
@@ -148,56 +203,88 @@ impl NovoApp {
             self.learn.hand = Some(hand);
             return;
         }
-        let Some(op) = hand.ops.front().filter(|op| pointed(op)) else {
+        let Some(op) = hand.ops.front().filter(|op| through_input(op)).cloned() else {
             self.learn.hand = Some(hand);
             return;
         };
         match hand.stage.clone() {
-            Stage::Aim => {
-                let target = match op {
-                    SolveOp::UiClick(u) => control_target(self, &u.ui_click, &hand.opened),
-                    _ => self.hand_target(ctx, op).map(|pos| (pos, None)),
-                };
-                if let Some((pos, opener)) = target {
-                    let shift = matches!(op, SolveOp::LivePole(l) if l.live_pole.shift);
-                    let modifiers = if shift {
-                        egui::Modifiers::SHIFT
-                    } else {
-                        egui::Modifiers::NONE
+            Stage::Aim => match &op {
+                SolveOp::TypeText(t) => {
+                    raw.events.push(egui::Event::Text(t.type_text.clone()));
+                    hand.finish_op();
+                }
+                SolveOp::Key(k) => {
+                    let Some((code, modifiers)) = key_of(&k.key) else {
+                        return;
+                    };
+                    let now = ctx.input(|i| i.time);
+                    raw.events.push(egui::Event::ModifiersChanged(modifiers));
+                    raw.events.push(key(code, true, modifiers));
+                    hand.stage = Stage::Held(code, modifiers, now + k.hold.unwrap_or(0.0));
+                }
+                _ => {
+                    let target = match &op {
+                        SolveOp::UiClick(u) => control_target(self, &u.ui_click, &hand.opened),
+                        SolveOp::ListRow(l) => self
+                            .learn_row_rect(&l.list_row.list, &l.list_row.row)
+                            .map(|r| (r.center(), None)),
+                        _ => self.hand_target(ctx, &op).map(|pos| (pos, None)),
+                    };
+                    let Some((pos, opener)) = target else {
+                        hand.frames += 1;
+                        // It never appeared: the card says it could not.
+                        if hand.frames <= PATIENCE {
+                            self.learn.hand = Some(hand);
+                        }
+                        return;
+                    };
+                    let shift = matches!(&op, SolveOp::LivePole(l) if l.live_pole.shift);
+                    let right = matches!(&op, SolveOp::ListRow(l) if l.list_row.right);
+                    let click = Click {
+                        button: if right {
+                            egui::PointerButton::Secondary
+                        } else {
+                            egui::PointerButton::Primary
+                        },
+                        modifiers: if shift {
+                            egui::Modifiers::SHIFT
+                        } else {
+                            egui::Modifiers::NONE
+                        },
                     };
                     raw.events.push(egui::Event::PointerMoved(pos));
-                    hand.stage = Stage::Press(pos, modifiers, opener);
+                    hand.stage = Stage::Press(pos, click, opener);
                     hand.frames = 0;
-                } else {
-                    hand.frames += 1;
-                    // The button never appeared: the card says it could not.
-                    if hand.frames > PATIENCE {
-                        return;
-                    }
                 }
-            }
-            Stage::Press(pos, modifiers, opener) => {
-                raw.events.push(egui::Event::ModifiersChanged(modifiers));
-                raw.events.push(button(pos, true, modifiers));
-                hand.stage = Stage::Release(pos, modifiers, opener);
+            },
+            Stage::Press(pos, click, opener) => {
+                raw.events
+                    .push(egui::Event::ModifiersChanged(click.modifiers));
+                raw.events.push(button(pos, true, click));
+                hand.stage = Stage::Release(pos, click, opener);
                 hand.frames = 0;
             }
-            Stage::Release(pos, modifiers, ref opener) => {
+            Stage::Release(pos, click, opener) => {
                 hand.frames += 1;
                 if hand.frames >= HOLD {
-                    raw.events.push(button(pos, false, modifiers));
+                    raw.events.push(button(pos, false, click));
                     raw.events
                         .push(egui::Event::ModifiersChanged(egui::Modifiers::NONE));
                     match opener {
-                        Some(id) => hand.opened.push(id.clone()),
-                        None => {
-                            hand.ops.pop_front();
-                            hand.opened.clear();
+                        Some(id) => {
+                            hand.opened.push(id);
+                            hand.next_stage();
                         }
+                        None => hand.finish_click(),
                     }
-                    hand.stage = Stage::Aim;
-                    hand.frames = 0;
-                    hand.settle = SETTLE;
+                }
+            }
+            Stage::Held(code, modifiers, until) => {
+                if ctx.input(|i| i.time) >= until {
+                    raw.events.push(key(code, false, modifiers));
+                    raw.events
+                        .push(egui::Event::ModifiersChanged(egui::Modifiers::NONE));
+                    hand.finish_op();
                 }
             }
         }
@@ -217,7 +304,7 @@ impl NovoApp {
                     self.learn.pressed_do_it = Some(std::time::Instant::now());
                     return;
                 }
-                Some(op) if !pointed(op) => {
+                Some(op) if !through_input(op) => {
                     let op = op.clone();
                     let skip = matches!(&op, SolveOp::Key(k) if k.key == "Escape");
                     if !skip && !matches!(self.solve_op(ctx, &op), Some(Ok(()))) {
