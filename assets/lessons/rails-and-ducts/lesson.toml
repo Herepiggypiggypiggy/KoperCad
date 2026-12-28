@@ -194,15 +194,31 @@ how = ["Press {key:cabinet.rails}, or run Rails and ducts from the command field
 how_nl = ["Druk op {key:cabinet.rails} of voer Rails and ducts uit in het opdrachtveld."]
 text = """
 Press {key:cabinet.rails}. The window **Rails and ducts** lists every rail and duct with its position and length, and its buttons **Add DIN rail**, **Add duct** and **Add vertical duct**.
-The vertical duct on the left-hand edge is the trunk that joins the ducts of all rows: Place all adds it. Afterwards, click a row to select that piece on the plate, then drag it by its grip tab or nudge it with the arrow keys; **Turn** swaps along and down, **Delete** removes it.
+The vertical duct on the left-hand edge is the trunk that joins the ducts of all rows: Place all adds it.
 """
 text_nl = """
 Druk op {key:cabinet.rails}. Het venster **Rails and ducts** toont elke rail en elk kanaal met positie en lengte, en de knoppen **Add DIN rail**, **Add duct** en **Add vertical duct**.
-Het verticale kanaal langs de linkerrand is de stam die de kanalen van alle rijen verbindt: Place all legt het neer. Klik daarna op een rij om dat stuk op de plaat te selecteren, sleep het dan aan zijn greep of verschuif het met de pijltjestoetsen; **Turn** wisselt langs en omlaag, **Delete** verwijdert het.
+Het verticale kanaal langs de linkerrand is de stam die de kanalen van alle rijen verbindt: Place all legt het neer.
 """
 point = { ui = "cabinet.rails" }
 expect = { command = "cabinet.rails" }
 solve = [ { command = "cabinet.rails" } ]
+
+[[step]]
+id = "pick-row"
+how = ["In the Rails and ducts window, click the name at the start of the first row."]
+how_nl = ["Klik in het venster Rails and ducts op de naam aan het begin van de eerste rij."]
+title = "Pick a piece from the list"
+title_nl = "Kies een stuk uit de lijst"
+text = """
+Click the name in a row. That rail or duct is selected on the plate. You can then drag it by its grip tab or nudge it with the arrow keys; **Turn** swaps along and down, **Delete** removes it.
+"""
+text_nl = """
+Klik op de naam in een rij. Die rail of dat kanaal is dan geselecteerd op de plaat. Sleep hem aan zijn greep of verschuif hem met de pijltjestoetsen; **Turn** wisselt langs en omlaag, **Delete** verwijdert hem.
+"""
+point = { ui = "cabinet.rails.row" }
+expect = { clicked = "cabinet.rails.row" }
+solve = [ { ui_click = "cabinet.rails.row" } ]
 
 [[step]]
 id = "cut-list"
