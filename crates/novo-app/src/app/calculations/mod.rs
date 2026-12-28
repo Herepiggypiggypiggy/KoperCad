@@ -334,12 +334,39 @@ impl NovoApp {
                         ctx,
                         "Every number here is a model: copper at its working temperature, built-in ampacity tables and planning reactances. Numbers tagged (planning value) are not read from the licensed standards; load your licensed tables (Load licensed tables...) to replace them for this window; the Issues list still uses the built-in ones. The Electrical inputs button sets the supply, limits and loads these rows use.",
                     );
-                    header(ui, &sheet, &mut to_inputs, &mut copy);
-                    tables_action = tables_row(ui, win.tables.is_some(), win.table_error.as_deref());
-                    ui.separator();
-                    tab_rects = novo_theme::widgets::tabs_with_rects(ui, &mut win.tab, &TABS).1;
-                    ui.add_space(4.0);
-                    egui::ScrollArea::vertical().show(ui, |ui| match win.tab {
+                    // Docked under a lesson card the pane is short: the tab bar stays on top and the
+                    // header scrolls with the rows, so what a step needs can be reached
+                    // (W29630-a, B7-160).
+                    let short = ui.available_height() < 420.0;
+                    if short {
+                        tab_rects = novo_theme::widgets::tabs_with_rects(ui, &mut win.tab, &TABS).1;
+                        ui.add_space(4.0);
+                    } else {
+                        head_and_tabs(
+                            ui, &sheet, &mut win, &mut tab_rects, &mut to_inputs, &mut copy,
+                            &mut tables_action,
+                        );
+                    }
+                    egui::ScrollArea::vertical().show(ui, |ui| {
+                        if short {
+                            header(ui, &sheet, &mut to_inputs, &mut copy);
+                            // The table loader folds away; the planning-value warning stays.
+                            egui::CollapsingHeader::new("Table sources")
+                                .id_salt("calc_table_sources")
+                                .show(ui, |ui| {
+                                    tables_action = tables_row(
+                                        ui,
+                                        win.tables.is_some(),
+                                        win.table_error.as_deref(),
+                                    );
+                                });
+                            ui.separator();
+                            // A new tab starts at its rows, not at the header above them.
+                            if win.tab != tab_before {
+                                ui.scroll_to_cursor(Some(egui::Align::TOP));
+                            }
+                        }
+                        match win.tab {
                         0 => circuits(ui, &sheet, &mut win.only_issues, &mut go),
                         1 => starters(ui, &sheet, &mut win.choice, &mut simulate),
                         2 => panel(ui, &sheet),
@@ -361,6 +388,7 @@ impl NovoApp {
                             &mut win.busbar_cache,
                             &mut copy,
                         ),
+                        }
                     });
                 });
         }
@@ -464,6 +492,23 @@ impl NovoApp {
         }
         self.message(Level::Info, "That circuit is not drawn on a page");
     }
+}
+
+/// The header, the tables row and the tab bar of the Calculations sheet.
+fn head_and_tabs(
+    ui: &mut egui::Ui,
+    sheet: &CalcSheet,
+    win: &mut CalcWindow,
+    tab_rects: &mut Vec<egui::Rect>,
+    to_inputs: &mut bool,
+    copy: &mut Option<String>,
+    tables_action: &mut TablesAction,
+) {
+    header(ui, sheet, to_inputs, copy);
+    *tables_action = tables_row(ui, win.tables.is_some(), win.table_error.as_deref());
+    ui.separator();
+    *tab_rects = novo_theme::widgets::tabs_with_rects(ui, &mut win.tab, &TABS).1;
+    ui.add_space(4.0);
 }
 
 enum TablesAction {
