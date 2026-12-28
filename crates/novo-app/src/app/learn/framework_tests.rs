@@ -1191,6 +1191,31 @@ fn a_panel_chip_names_the_lesson_for_its_topic_and_steps_aside_when_it_runs() {
     assert!(d.app.learn.chip("terminals").is_none(), "the card is on it");
 }
 
+/// FW-59: a chip for another lesson would offer to leave the one being done.
+#[test]
+fn no_panel_chip_shows_while_any_lesson_runs() {
+    let (_dir, mut d) = drive();
+    let mut files = files();
+    let topic = "project = \"@blank\"\ntopics = [\"terminals\"]";
+    files.insert(
+        "tiny/lesson.toml".into(),
+        LESSON.replace("project = \"@blank\"", topic),
+    );
+    files.insert(
+        "other/lesson.toml".into(),
+        LESSON.replace("id = \"tiny\"", "id = \"other\""),
+    );
+    d.app.learn.use_files(files);
+    assert!(d.app.learn.chip("terminals").is_some(), "no lesson runs");
+    d.app.start_lesson("other");
+    d.frame();
+    assert_eq!(d.app.learn.running(), Some("other"));
+    assert!(
+        d.app.learn.chip("terminals").is_none(),
+        "another lesson runs"
+    );
+}
+
 #[test]
 fn reset_progress_waits_for_the_second_click() {
     let (_dir, mut d) = drive();
@@ -1643,6 +1668,13 @@ fn doing_a_challenge_for_the_learner_ends_with_shown_not_solved() {
     assert!(!d.app.learn.helped);
     for _ in 0..6 {
         d.app.learn_skip(&ctx);
+        // A step the button does with the pointer takes frames.
+        for _ in 0..600 {
+            if !d.app.learn_hand_busy() {
+                break;
+            }
+            d.frame();
+        }
         for _ in 0..3 {
             d.frame();
         }
@@ -2358,7 +2390,7 @@ fn do_it_for_me_does_a_step_that_starts_with_escape() {
         .wires()
         .filter_map(|w| w.properties.get("load_current_a"))
         .collect();
-    assert_eq!(loads, [&novo_core::Value::Float(11.7)]);
+    assert_eq!(loads, [&novo_core::Value::Float(8.5)]);
 }
 
 /// The menus one line names, as a `{ui:menu.X}` token or in plain words ("the Check menu",

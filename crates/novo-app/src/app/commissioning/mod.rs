@@ -1911,7 +1911,7 @@ fn walk_card(
     let order = mode.walk_order(project);
     if let Some(at) = order.iter().position(|i| i.target == info.target) {
         ui.label(
-            egui::RichText::new(format!("{} of {}", at + 1, order.len()))
+            egui::RichText::new(format!("{} of {} in walking order", at + 1, order.len()))
                 .small()
                 .color(p.text_tertiary),
         );

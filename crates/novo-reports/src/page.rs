@@ -286,7 +286,7 @@ impl PageLayout {
 /// Average width of a character as a fraction of the text height, set a bit
 /// high (capitals, digits and bold are wider than the average) so an estimate
 /// errs on the side of room.
-const CHAR_EM: f64 = 0.6;
+pub(crate) const CHAR_EM: f64 = 0.6;
 
 /// The same for a bold column header, which the renderers draw wider than
 /// the estimate above ("Route length mm" was cut to "Route length..." at 0.6).

@@ -135,7 +135,10 @@ impl NovoApp {
         let verb = if replaced { "Replaced" } else { "Exported" };
         let shown = match (scope, written.as_slice()) {
             (DxfScope::CurrentPage, [one]) => one.display().to_string(),
-            _ => format!("{} pages to {}", written.len(), target.display()),
+            _ => {
+                let into = if replaced { "in" } else { "to" };
+                format!("{} pages {into} {}", written.len(), target.display())
+            }
         };
         match written.last() {
             Some(last) => {
@@ -252,8 +255,9 @@ impl NovoApp {
         let mut close = false;
         let modal = super::panel::modal(ctx, "dxf_report", "DXF background", [420.0, 0.0], |ui| {
             ui.label(format!(
-                "{} shapes imported from {}",
-                report.shapes, report.name
+                "{} imported from {}",
+                novo_interop::underlay::shape_count(report.shapes),
+                report.name
             ));
             if !report.skipped.is_empty() {
                 ui.add_space(6.0);
