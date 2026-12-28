@@ -13,8 +13,8 @@ use std::path::Path;
 
 use novo_checks::ProblemKind;
 use novo_core::{Document, Project};
-use novo_examples::crane_profile::run::{run, KitFiles};
-use serde_json::{json, Value};
+use novo_examples::crane_profile::run::{KitFiles, run};
+use serde_json::{Value, json};
 
 fn data() -> std::path::PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../addons/crane-kit/pack/data")

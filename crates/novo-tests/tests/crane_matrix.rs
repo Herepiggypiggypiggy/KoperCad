@@ -28,13 +28,13 @@ use novo_addons::kit_content::crane_answers::crane_answers;
 use novo_addons::kit_content::generators::GENERATORS;
 use novo_addons::kit_content::wizard::{Answers, FieldKind, NoPicks, Wizard};
 use novo_examples::crane_profile::run::run;
-use novo_examples::gates::crane::{crane_project_gate, CraneKind};
 use novo_examples::gates::Level;
-use serde_json::{json, Value};
+use novo_examples::gates::crane::{CraneKind, crane_project_gate};
+use serde_json::{Value, json};
 
 #[path = "support/crane_kit.rs"]
 mod crane_kit;
-use crane_kit::{read, Kit};
+use crane_kit::{Kit, read};
 
 const KINDS: [&str; 8] = [
     "single",
