@@ -13,6 +13,8 @@ shot 01-live-card
 key shift+l
 wait 6
 wait 12
+try click_text "Next"
+wait 12
 shot 01-live-after
 check_layout
 note step 2 try
@@ -28,6 +30,8 @@ hold_device -S1
 wait 12
 wait 12
 shot 02-try-after
+try click_text "Next"
+wait 12
 check_layout
 note step 3 kind
 expect "What kind of fault is it?"
@@ -65,6 +69,8 @@ click_pin -M1:PE
 wait 8
 wait 12
 shot 04-read-u-after
+try click_text "Next"
+wait 12
 check_layout
 note step 5 read-v
 expect "Read the second phase"
@@ -81,6 +87,8 @@ click_pin -M1:PE
 wait 8
 wait 12
 shot 05-read-v-after
+try click_text "Next"
+wait 12
 check_layout
 note step 6 read-w
 expect "Read the third phase"
@@ -97,6 +105,8 @@ click_pin -M1:PE
 wait 8
 wait 12
 shot 06-read-w-after
+try click_text "Next"
+wait 12
 check_layout
 note step 7 find
 expect "Name the phase and the device"
@@ -133,6 +143,8 @@ click_anchor defects.repair_device
 wait 10
 wait 12
 shot 08-repair-after
+try click_text "Next"
+wait 12
 check_layout
 note step 9 prove
 expect "Prove the repair"
@@ -153,6 +165,8 @@ click_pin -M1:PE
 wait 8
 wait 12
 shot 09-prove-after
+try click_text "Next"
+wait 12
 check_layout
 note step 10 run
 expect "Run the pump again"
@@ -185,9 +199,11 @@ hold_device -S1
 wait 12
 wait 12
 shot 10-run-after
+try click_text "Next"
+wait 12
 check_layout
 note step 11 report-back
-expect "Write the report"
+expect "The fault report"
 shot 11-report-back-card
 wait 12
 shot 11-report-back-after

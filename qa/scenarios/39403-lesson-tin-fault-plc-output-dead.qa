@@ -14,6 +14,8 @@ key shift+l
 wait 6
 wait 12
 shot 01-live-after
+try click_text "Next"
+wait 12
 check_layout
 note step 2 report
 expect "The report"
@@ -50,6 +52,8 @@ click_pin -K21:A2
 wait 8
 wait 12
 shot 04-coil-after
+try click_text "Next"
+wait 12
 check_layout
 note step 5 kind
 expect "What kind of fault is it?"
@@ -95,6 +99,8 @@ click_anchor defects.repair_device
 wait 10
 wait 12
 shot 07-repair-after
+try click_text "Next"
+wait 12
 check_layout
 note step 8 off
 expect "Switch the output off"
@@ -105,6 +111,8 @@ click_badge -A3 output
 wait 8
 wait 12
 shot 08-off-after
+try click_text "Next"
+wait 12
 check_layout
 note step 9 verify
 expect "Prove the repair"
@@ -113,6 +121,8 @@ click_badge -A3 output
 wait 8
 wait 12
 shot 09-verify-after
+try click_text "Next"
+wait 12
 check_layout
 note step 10 done
 expect "Write the fault report"
