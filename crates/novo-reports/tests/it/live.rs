@@ -302,7 +302,7 @@ fn the_contents_list_reuses_the_cached_reports() {
     let rows = toc.sections[0].text_rows();
     let counted: Vec<&str> = rows
         .iter()
-        .filter(|r| r[4] == "Generated: counted")
+        .filter(|r| r[4] == "Generated" && !r[1].starts_with("Table of contents"))
         .map(|r| r[0].as_str())
         .collect();
     assert!(counted.len() >= 4, "{counted:?}");
@@ -316,7 +316,7 @@ fn the_contents_list_reuses_the_cached_reports() {
         o.sections[0]
             .text_rows()
             .into_iter()
-            .filter(|r| r[4] != "Generated: counted")
+            .filter(|r| r[4] != "Generated" || r[1].starts_with("Table of contents"))
             .collect()
     };
     assert_eq!(without(&toc), without(&standalone));
