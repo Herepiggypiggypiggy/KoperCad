@@ -1590,3 +1590,146 @@ fn a_held_start_does_not_restart_a_switchboard_motor_after_the_site_stop() {
         .collect();
     assert_eq!(failed, Vec::<f64>::new());
 }
+
+#[test]
+fn the_plc_starts_the_switchboard_motors_and_reads_their_contactors() {
+    use novo_sim::walkthrough::{Action, Check, MotorIs, Step, Verdict, Walkthrough, run};
+    let palette = example_palette();
+    let ratings = super::logic::ratings(None);
+    let mut linked = Vec::new();
+    for t in super::template::TEMPLATES
+        .iter()
+        .filter(|t| !t.machines.is_empty())
+    {
+        let mut site = Site::new("T");
+        super::template::apply(&mut site, t, &palette).unwrap();
+        let routes = super::example::routes(&site);
+        let mut feeders = super::feeders::plan(&site, &ratings);
+        let signals = super::plc_pages::plan(&site, &routes, &ratings);
+        feeders.connect(&signals.groups);
+        // A plant whose motors all have their own generator has no switchboard feeder to link.
+        if feeders.remote.is_empty() {
+            continue;
+        }
+        linked.push(t.name);
+        let board = super::feeders::build(&site, &feeders).unwrap();
+        let plc = super::plc_pages::build(&site, &signals).unwrap();
+        // Every signal between them has its continuation point on both sides.
+        let points = |doc: &novo_core::Document| -> Vec<String> {
+            let mut v: Vec<String> = doc
+                .project()
+                .symbols()
+                .filter_map(|x| match &x.role {
+                    novo_core::SymbolRole::Interruption { name } if name.starts_with("PLC.") => {
+                        Some(name.clone())
+                    }
+                    _ => None,
+                })
+                .collect();
+            v.sort();
+            v
+        };
+        assert!(
+            !points(&board).is_empty(),
+            "{} pages {:?} roles {:?}",
+            t.name,
+            board
+                .project()
+                .pages()
+                .map(|p| p.title.clone())
+                .collect::<Vec<_>>(),
+            board
+                .project()
+                .symbols()
+                .filter(|x| matches!(x.role, novo_core::SymbolRole::Interruption { .. }))
+                .map(|x| format!("{:?}", x.role))
+                .collect::<Vec<_>>()
+        );
+        assert_eq!(points(&board), points(&plc), "{}", t.name);
+        for (doc, which) in [(&board, "switchboard"), (&plc, "PLC cabinet")] {
+            let errors: Vec<String> = novo_checks::check(doc.project())
+                .into_iter()
+                .filter(|p| p.severity == novo_checks::Severity::Error)
+                .map(|p| p.message)
+                .collect();
+            assert_eq!(errors, Vec::<String>::new(), "{} {which}", t.name);
+        }
+    }
+
+    assert!(linked.len() >= 3, "{linked:?}");
+
+    // On Auto the hold contact is out: the Start button only jogs, the controller's relay holds.
+    let t = super::template::TEMPLATES
+        .iter()
+        .find(|t| t.name == "Woodworking shop")
+        .unwrap();
+    let mut site = Site::new("T");
+    super::template::apply(&mut site, t, &palette).unwrap();
+    let mut feeders = super::feeders::plan(&site, &ratings);
+    let signals = super::plc_pages::plan(&site, &super::example::routes(&site), &ratings);
+    feeders.connect(&signals.groups);
+    let doc = super::feeders::build(&site, &feeders).unwrap();
+
+    // Appended to the project the PLC cabinet is =PLC+CAB, not =PLC=PLC+CAB.
+    let mut project = novo_core::Document::default();
+    let station = super::plc_pages::build(&site, &signals).unwrap();
+    project
+        .transact("append", |tx| {
+            novo_workflow::append::append_project(tx, station.project(), &Default::default())
+                .map(|_| ())
+        })
+        .unwrap();
+    let tags: Vec<String> = project
+        .project()
+        .structures()
+        .map(|x| x.tag.to_string())
+        .collect();
+    assert!(tags.iter().all(|t| !t.contains("=PLC=PLC")), "{tags:?}");
+
+    let op = |t: f64, device: &str, operated: bool| Step {
+        t,
+        action: Action::Operate {
+            device: device.into(),
+            pin: None,
+            operated,
+        },
+        note: String::new(),
+    };
+    let motor = |t: f64, is: MotorIs| Step {
+        t,
+        action: Action::Expect {
+            check: Check::Motor {
+                device: "=SITE+FLD-M11".into(),
+                is,
+            },
+        },
+        note: String::new(),
+    };
+    let (reset, start, auto) = ("=SITE+CAB3-S51", "=SITE+CAB2-S112", "=SITE+CAB2-S113");
+    let steps = vec![
+        op(1.0, reset, true),
+        op(1.3, reset, false),
+        op(2.0, auto, true),
+        op(3.0, start, true),
+        motor(10.0, MotorIs::Running),
+        op(11.0, start, false),
+        motor(20.0, MotorIs::Stopped),
+    ];
+    let report = run(
+        doc.project(),
+        &Walkthrough {
+            format: 1,
+            name: "auto".into(),
+            description: String::new(),
+            tail: 0.5,
+            steps,
+        },
+    );
+    let failed: Vec<f64> = report
+        .steps
+        .iter()
+        .filter(|s| s.verdict == Verdict::Fail)
+        .map(|s| s.t)
+        .collect();
+    assert_eq!(failed, Vec::<f64>::new(), "{:?}", report.problems);
+}

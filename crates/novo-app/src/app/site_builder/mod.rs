@@ -588,7 +588,8 @@ impl NovoApp {
         }
         if making(plc_pages::KEY) {
             match plc_pages::build(&win.site, &signals) {
-                Ok(doc) => cabinets.insert(plc_pages::KEY, (doc, "PLC")),
+                // The station's own plant tag is `=PLC`: it needs no function above it.
+                Ok(doc) => cabinets.insert(plc_pages::KEY, (doc, "")),
                 Err(why) => {
                     win.notice = Some(format!("PLC cabinet: {why}"));
                     return;
@@ -665,7 +666,9 @@ fn wanted(win: &SiteBuilder) -> Wanted {
     let (mut want, pages) = logic::desired(&win.site);
     // The drawings of the site as a whole are redrawn when the fault current changes, too.
     let ka = win.site.supply.short_circuit_ka.value;
-    let feeders = feeders::plan(&win.site, &win.ratings);
+    let mut feeders = feeders::plan(&win.site, &win.ratings);
+    let signals = plc_pages::plan(&win.site, &win.plan, &win.ratings);
+    feeders.connect(&signals.groups);
     if !feeders.rows.is_empty() {
         want.push(Desired::new(
             Owner::Site,
@@ -674,7 +677,6 @@ fn wanted(win: &SiteBuilder) -> Wanted {
             &format!("{}\n{ka}", feeders::hash_text(&feeders)),
         ));
     }
-    let signals = plc_pages::plan(&win.site, &win.plan, &win.ratings);
     if !signals.groups.is_empty() {
         want.push(Desired::new(
             Owner::Site,

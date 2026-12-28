@@ -144,6 +144,9 @@ pub struct SignalGroup {
     pub count: usize,
     /// The remote I/O node these signals are wired at; empty for the main cabinet.
     pub node: String,
+    /// The other end is drawn elsewhere (a feeder's run command or feedback): the channel goes
+    /// to a continuation point of this name, with no field device of its own.
+    pub link: Option<String>,
 }
 
 /// A whole station: the signals and how the cards are cut.
@@ -361,6 +364,7 @@ struct Signal {
     kind: SignalKind,
     /// 0 for the main cabinet, else the remote node number.
     node: usize,
+    link: Option<String>,
     /// Index of the card among the cards of its family, and the channel on it.
     card: usize,
     channel: usize,
@@ -457,6 +461,7 @@ impl PlcStation {
                             },
                             kind: g.kind,
                             node,
+                            link: g.link.clone(),
                             card: n / size,
                             channel: n % size,
                         });
@@ -875,7 +880,8 @@ fn articles(s: &mut Draft, signals: &[Signal], plan: &StationPlan, supply_ka: f6
         );
     }
     let mut seen: Vec<&'static str> = Vec::new();
-    for sig in signals {
+    // A linked signal's device is drawn (and listed) on the other side.
+    for sig in signals.iter().filter(|g| g.link.is_none()) {
         if let Some((id, desc, loss)) = field_article(sig.kind, &sig.name)
             && !seen.contains(&id)
         {
@@ -1186,8 +1192,14 @@ fn cpu_page(s: &mut Draft, plan: &StationPlan) {
     );
 }
 
-/// A continuation point of the PROFINET line, joined by name to the one on the other page.
-fn link(s: &mut Draft, page: &str, at: (f64, f64), name: &str, leaves_down: bool) -> String {
+/// A continuation point, joined by name to the one on the other page.
+pub(super) fn link(
+    s: &mut Draft,
+    page: &str,
+    at: (f64, f64),
+    name: &str,
+    leaves_down: bool,
+) -> String {
     let mut e = s.base("interruption", 'f', page, at);
     e.name = Some(name.to_owned());
     e.leaves_down = leaves_down;
@@ -1378,6 +1390,28 @@ fn draw_signal(
     counters: &mut Counters,
 ) {
     let ch_name = format!("{} {}", family.code(), sig.channel);
+    if let Some(name) = &sig.link {
+        let x = 40.0 + 36.0 * j as f64;
+        let output = family == Family::Dq;
+        let symbol = if output {
+            "iec/plc/digital_output"
+        } else {
+            "iec/plc/digital_input"
+        };
+        let (ch_y, to_y) = if output { (40.0, 100.0) } else { (132.0, 72.0) };
+        let ch = s.channel(page, card, &ch_name, symbol, (x, ch_y));
+        s.name_channel(&ch, &sig.name);
+        let to = link(s, page, (x, to_y), name, !output);
+        s.wire(
+            page,
+            &format!("{ch}:1"),
+            &format!("{to}:1"),
+            0.75,
+            &[],
+            None,
+        );
+        return;
+    }
     match sig.kind {
         SignalKind::DiNo | SignalKind::DiNc => {
             let (symbol, p1, p2) = if sig.kind == SignalKind::DiNo {

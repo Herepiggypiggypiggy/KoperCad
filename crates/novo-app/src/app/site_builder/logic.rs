@@ -798,7 +798,10 @@ impl Generator for PageGen {
             && let Some((doc, function)) = self.cabinets.get(d.key.as_str())
         {
             let structure = DeviceTag {
-                function: vec![(*function).to_owned()],
+                function: Some((*function).to_owned())
+                    .filter(|f| !f.is_empty())
+                    .into_iter()
+                    .collect(),
                 location: Vec::new(),
                 product: Vec::new(),
             };
