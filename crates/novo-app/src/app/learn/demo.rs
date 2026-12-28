@@ -293,7 +293,7 @@ impl NovoApp {
                             }
                             if let Some(typed) = &typed {
                                 let blink = (ctx.input(|i| i.time) * 2.0) as i64 % 2 == 0;
-                                let caret = if blink { "▏" } else { " " };
+                                let caret = if blink { "|" } else { " " };
                                 ui.label(
                                     egui::RichText::new(format!("{typed}{caret}"))
                                         .monospace()

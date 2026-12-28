@@ -142,7 +142,33 @@ pub fn export(project: &Project, id: &str) -> Exported {
     }
     let strips: Vec<StripSpec> = strip_blocks
         .into_iter()
-        .map(|(tag, blocks)| StripSpec { tag, blocks })
+        .map(|(tag, blocks)| {
+            let conductor_mm2 = strip_tags
+                .iter()
+                .find(|(_, t)| **t == tag)
+                .and_then(|(id, _)| project.device(*id))
+                .and_then(|d| {
+                    let key = novo_terminals::strip_part_key(novo_core::TerminalKind::Feedthrough);
+                    match d.properties.get(&key) {
+                        Some(Value::Int(part)) => project
+                            .parts()
+                            .find(|p| i64::try_from(p.id.0).ok() == Some(*part)),
+                        _ => None,
+                    }
+                })
+                .and_then(|p| {
+                    novo_parts::TERMINAL_SIZES
+                        .iter()
+                        .find(|s| s.feed_through == p.order_number)
+                })
+                .filter(|s| s.nominal_mm2 > 2.5)
+                .map(|s| s.nominal_mm2);
+            StripSpec {
+                tag,
+                blocks,
+                conductor_mm2,
+            }
+        })
         .collect();
 
     // PLC cards: a Plc device whose part carries the channel layout.
@@ -302,6 +328,7 @@ pub fn export(project: &Project, id: &str) -> Exported {
                             Some(Value::Text(t)) => t.clone(),
                             _ => String::new(),
                         },
+                        labelled: s.properties.contains_key(novo_plc::card::ADDRESS_TEXT),
                     });
                 }
                 role => {
@@ -326,13 +353,16 @@ pub fn export(project: &Project, id: &str) -> Exported {
                                 novo_wiring::catalog::SymbolClass::Main { .. }
                             )
                         });
+                    // Contacts keep their numbers: auto numbering (13-14, then 23-24) goes by
+                    // drawing order, which the files do not keep.
+                    let contact = key(s).starts_with("iec/contacts/");
                     elements.push(Element::Symbol {
                         page: page.clone(),
                         id: el_id,
                         symbol: key(s),
                         at: [o.x, o.y],
                         tag,
-                        pins: if further {
+                        pins: if further || contact {
                             s.pins.iter().map(|p| p.name.clone()).collect()
                         } else {
                             Vec::new()

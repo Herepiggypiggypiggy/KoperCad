@@ -38,16 +38,18 @@ id = "open-list"
 title = "Open the I/O list"
 title_nl = "Open de I/O-lijst"
 text = """
-The first columns are Address, Type, Card, Ch. and Pin. Then come Signal, Terminal, Connected to and Drawn at. The Signal column is the name the programmer will use.
+The first columns are Address, Type, Card, Ch. and Pin. Then come Signal, Tag, Terminal, Connected to and Drawn at. The Tag column is the name the programmer's tool will use.
 """
 text_nl = """
-De eerste kolommen zijn Address, Type, Card, Ch. en Pin. Dan komen Signal, Terminal, Connected to en Drawn at. De kolom Signal is de naam die de programmeur gaat gebruiken.
+De eerste kolommen zijn Address, Type, Card, Ch. en Pin. Dan komen Signal, Tag, Terminal, Connected to en Drawn at. De kolom Tag is de naam die de tool van de programmeur gaat gebruiken.
 """
 how = [
   "Press {key:view.command_palette}, type **io list** and press Enter.",
+  "On a narrow window Connected to stands beside Signal. Drag the bar under the list to see Tag, Terminal and Drawn at.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **io list** en druk op Enter.",
+  "Op een smal venster staat Connected to naast Signal. Sleep de balk onder de lijst om Tag, Terminal en Drawn at te zien.",
 ]
 point = { ui = "palette.button" }
 expect = { command = "report.io" }
@@ -73,26 +75,28 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
-options = ["Both are for the programmer, who needs the addresses and the pin", "Both are for the person who draws the cabinet", "The panel builder wires the terminal; the engineer, pin 14"]
-options_nl = ["Beide zijn voor de programmeur, die het adres en de pen nodig heeft", "Beide zijn voor degene die de kast tekent", "De kastenbouwer bedraadt de klem; de monteur, pen 14"]
+options = ["Both are for the programmer, who needs the addresses and the pin", "Both are for the person who draws the cabinet", "The panel builder needs the terminal, the installer needs pin 14"]
+options_nl = ["Beide zijn voor de programmeur, die het adres en de pen nodig heeft", "Beide zijn voor degene die de kast tekent", "De kastenbouwer heeft de klem nodig, de installateur pen 14"]
 answer = 2
-why = "A terminal is in the cabinet: that end is the panel builder's. The Connected to column names the device at the other end of the field cable: B3 is the water flow switch, and pin 14 is where its wire goes. The programmer only needs the address %IX1.0, not the terminal or the pin. The drawer of the cabinet already knows both, and the two columns are for the people who put the wire on."
-why_nl = "Een klem zit in de kast: dat uiteinde is van de kastenbouwer. De kolom Connected to noemt het toestel aan de andere kant van de veldkabel: B3 is de waterstroomschakelaar en pen 14 is waar zijn draad heen gaat. De programmeur heeft alleen het adres %IX1.0 nodig, niet de klem of de pen. Wie de kast tekent weet beide al, en de twee kolommen zijn voor de mensen die de draad aansluiten."
+why = "A terminal is in the cabinet: that end is the panel builder's. The Connected to column names the device at the other end of the field cable: B3 is the water flow switch, and pin 14 is where its wire goes. The programmer only needs the address %IX1.0, not the terminal or the pin. Whoever draws the cabinet already knows both: the two columns are for the people who put the wires on."
+why_nl = "Een klem zit in de kast: dat uiteinde is van de kastenbouwer. De kolom Connected to noemt het toestel aan de andere kant van de veldkabel: B3 is de waterstroomschakelaar en pen 14 is waar zijn draad heen gaat. De programmeur heeft alleen het adres %IX1.0 nodig, niet de klem of de pen. Wie de kast tekent weet beide al: de twee kolommen zijn voor de mensen die de draden aansluiten."
 
 [[step]]
 id = "predict-page"
 title = "Which page is it drawn on?"
 title_nl = "Op welke pagina staat het getekend?"
 text = """
-The last column, Drawn at, says **=PLC+CAB/4.3** for Water flow: page 4, position 3. Which page is that?
+The last column, Drawn at, says **=PLC+CAB/4.3** for Water flow: page 4, column 3 of the drawing frame. Which page is that?
 """
 text_nl = """
-De laatste kolom, Drawn at, zegt **=PLC+CAB/4.3** voor Water flow: pagina 4, positie 3. Welke pagina is dat?
+De laatste kolom, Drawn at, zegt **=PLC+CAB/4.3** voor Water flow: pagina 4, kolom 3 van het tekenkader. Welke pagina is dat?
 """
 how = [
+  "To see Drawn at, drag the bar under the list to the right.",
   "Pick the answer you think is right. The card says why afterwards.",
 ]
 how_nl = [
+  "Sleep de balk onder de lijst naar rechts om Drawn at te zien.",
   "Kies het antwoord dat volgens jou klopt. De kaart zegt daarna waarom.",
 ]
 expect = { predicted = true }
@@ -102,8 +106,8 @@ solve = [ { choose = 1 } ]
 options = ["Page 3, Digital inputs: operator panel", "Page 4, Digital inputs: machine", "Page 6, Analog inputs"]
 options_nl = ["Pagina 3, Digital inputs: operator panel", "Pagina 4, Digital inputs: machine", "Pagina 6, Analog inputs"]
 answer = 1
-why = "The number before the dot is the page: 4 is Digital inputs: machine. The number after it is the channel's place on that page, counted from the left."
-why_nl = "Het getal voor de punt is de pagina: 4 is Digital inputs: machine. Het getal erna is de plaats van het kanaal op die pagina, van links geteld."
+why = "The number before the dot is the page: 4 is Digital inputs: machine. The number after it is the column of the drawing frame, the numbers along the top of the page."
+why_nl = "Het getal voor de punt is de pagina: 4 is Digital inputs: machine. Het getal erna is de kolom van het tekenkader, de cijfers boven aan de pagina."
 
 [[step]]
 id = "go-page"
@@ -130,10 +134,10 @@ id = "select-b3"
 title = "Select the water flow switch"
 title_nl = "Selecteer de waterstroomschakelaar"
 text = """
-Click the switch **-B3**. The Inspector shows its name and part. From here the programmer's address, the panel builder's terminal and your drawing are one thing.
+Click the switch **-B3**. The Inspector shows its name and part. This is the switch behind the address and the terminal you saw in the I/O list.
 """
 text_nl = """
-Klik op de schakelaar **-B3**. De inspecteur toont zijn naam en onderdeel. Vanaf hier zijn het adres van de programmeur, de klem van de paneelbouwer en jouw tekening één ding.
+Klik op de schakelaar **-B3**. De inspecteur toont zijn naam en onderdeel. Dit is de schakelaar achter het adres en de klem die je in de I/O-lijst zag.
 """
 how = [
   "Click the symbol **-B3**.",
@@ -150,18 +154,18 @@ id = "tags"
 title = "The name the programmer gets"
 title_nl = "De naam die de programmeur krijgt"
 text = """
-When the list is exported for a programming tool, each signal also gets a tag: the signal name with spaces turned into underscores, so Water flow becomes **Water_flow**. Tool imports are not fond of spaces. The address stays the one in the list.
+Each signal also has a tag, in the Tag column: the signal name with spaces turned into underscores, so Water flow becomes **Water_flow**. Tool imports are not fond of spaces. The list's Export button writes the Tag column with the rest.
 """
 text_nl = """
-Wordt de lijst geëxporteerd voor een programmeertool, dan krijgt elk signaal ook een tag: de signaalnaam met spaties omgezet in onderstrepingstekens, dus Water flow wordt **Water_flow**. Imports van tools houden niet van spaties. Het adres blijft dat uit de lijst.
+Elk signaal heeft ook een tag, in de kolom Tag: de signaalnaam met spaties omgezet in onderstrepingstekens, dus Water flow wordt **Water_flow**. Imports van tools houden niet van spaties. De knop Export van de lijst schrijft de kolom Tag mee.
 """
 how = [
-  "In the I/O list, the **Export** button writes the tags as a CSV file.",
+  "For a PLC tool's import file, press {key:view.command_palette}, type **export plc** and choose Export PLC I/O list (CSV): it adds station, slot and data type.",
 ]
 how_nl = [
-  "In de I/O-lijst schrijft de knop **Export** de tags als CSV-bestand.",
+  "Voor een importbestand van een PLC-tool druk je op {key:view.command_palette}, typ je **export plc** en kies je Export PLC I/O list (CSV): dat voegt station, slot en datatype toe.",
 ]
-manual = "The Export button opens a file dialog, which this lesson does not walk; the learner presses Next."
+manual = "The export opens a file dialog, which this lesson does not walk; the learner presses Next."
 
 [[step]]
 id = "done"

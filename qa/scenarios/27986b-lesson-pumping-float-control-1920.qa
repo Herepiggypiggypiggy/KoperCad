@@ -9,6 +9,9 @@ wait 10
 open_starter_example
 wait 20
 install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
+# the step closes the add-on window with a click that now lands on the Commissioning tab at 1366
+click_text "Schematic"
+wait 8
 wait 10
 key ctrl+k
 wait 4
@@ -48,99 +51,131 @@ shot 03-water-1-after
 check_layout
 try click_text "Next"
 wait 12
-note step 4 to-control
-expect "Go to the pump switches"
-shot 04-to-control-card
+note step 4 estop-page
+expect "Go to the emergency stop"
+shot 04-estop-page-card
 key PageDown
 wait 10
 key PageDown
 wait 10
 wait 12
-shot 04-to-control-after
+shot 04-estop-page-after
 check_layout
 try click_text "Next"
 wait 12
-note step 5 auto
+note step 5 reset-estop
+expect "Reset the emergency stop"
+shot 05-reset-estop-card
+hold_device -S60
+wait 8
+wait 12
+shot 05-reset-estop-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 start
+expect "Give the start"
+shot 06-start-card
+hold_device -S61
+wait 8
+wait 12
+shot 06-start-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 to-control
+expect "Go to the pump switches"
+shot 07-to-control-card
+key PageDown
+wait 10
+wait 12
+shot 07-to-control-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 auto
 expect "Both pumps on automatic"
-shot 05-auto-card
+shot 08-auto-card
 click_badge -S112
 wait 12
 click_badge -S122
 wait 12
 wait 12
-shot 05-auto-after
+shot 08-auto-after
 check_layout
 try click_text "Next"
 wait 12
-note step 6 to-floats
+note step 9 to-floats
 expect "Go to the floats"
-shot 06-to-floats-card
+shot 09-to-floats-card
+key PageUp
+wait 10
 key PageUp
 wait 10
 key PageUp
 wait 10
 wait 12
-shot 06-to-floats-after
+shot 09-to-floats-after
 check_layout
 try click_text "Next"
 wait 12
-note step 7 water-3
+note step 10 water-3
 expect "The start level"
-shot 07-water-3-card
+shot 10-water-3-card
 click_badge -B2
 wait 8
 wait 12
-shot 07-water-3-after
+shot 10-water-3-after
 check_layout
 try click_text "Next"
 wait 12
-note step 8 predict
+note step 11 predict
 expect "What happens when the level drops?"
-shot 08-predict-card
+shot 11-predict-card
 click_text "It keeps running" Button
 wait 8
 wait 12
-shot 08-predict-after
+shot 11-predict-after
 check_layout
 try click_text "Next"
 wait 12
-note step 9 drop-1
+note step 12 drop-1
 expect "Let the water sink"
-shot 09-drop-1-card
+shot 12-drop-1-card
 click_badge -B2
 wait 8
 wait 12
-shot 09-drop-1-after
+shot 12-drop-1-after
 check_layout
 try click_text "Next"
 wait 12
-note step 10 drop-2
+note step 13 drop-2
 expect "The stop level"
-shot 10-drop-2-card
+shot 13-drop-2-card
 click_badge -B3
 wait 8
 wait 12
-shot 10-drop-2-after
+shot 13-drop-2-after
 check_layout
 try click_text "Next"
 wait 12
-note step 11 again
+note step 14 again
 expect "It rains again"
-shot 11-again-card
+shot 14-again-card
 click_badge -B3
 wait 8
 click_badge -B2
 wait 8
 wait 12
-shot 11-again-after
+shot 14-again-after
 check_layout
 try click_text "Next"
 wait 12
-note step 12 done
+note step 15 done
 expect "What you can do now"
-shot 12-done-card
+shot 15-done-card
 wait 12
-shot 12-done-after
+shot 15-done-after
 check_layout
 try click_text "Next"
 wait 12

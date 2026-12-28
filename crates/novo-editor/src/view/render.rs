@@ -299,10 +299,15 @@ impl SchematicView {
             .collect();
         let gap = 18.0;
         let pad = egui::vec2(12.0, 6.0);
-        let width: f32 =
-            galleys.iter().map(|g| g.size().x).sum::<f32>() + gap * (galleys.len() as f32 - 1.0);
         let height = galleys.iter().map(|g| g.size().y).fold(0.0, f32::max);
-        let size = egui::vec2(width, height) + pad * 2.0;
+        // A narrow drawing (beside a docked card) wraps the steps onto more rows: one row was
+        // cut off at both ends (PC2-312).
+        let room = self.rect.width() - 16.0 - 2.0 * pad.x;
+        let widths: Vec<f32> = galleys.iter().map(|g| g.size().x).collect();
+        let (spots, width) = wrap_row(&widths, gap, room);
+        let line = height + 6.0;
+        let rows = spots.last().map_or(1, |&(row, _)| row + 1);
+        let size = egui::vec2(width, line * rows as f32 - 6.0) + pad * 2.0;
         let frame = egui::Rect::from_min_size(
             egui::pos2(
                 self.rect.center().x - size.x / 2.0,
@@ -317,15 +322,15 @@ impl SchematicView {
             egui::Stroke::new(1.0, visuals.window_stroke.color),
             egui::StrokeKind::Inside,
         );
-        let mut x = frame.left() + pad.x;
         let last = galleys.len() - 1;
         for (i, g) in galleys.into_iter().enumerate() {
-            let w = g.size().x;
+            let (row, x) = spots[i];
+            let at = frame.min + egui::vec2(pad.x + x, pad.y + line * row as f32);
             if i == last {
                 // The switch: a framed word, so it reads as a button.
                 let pill = egui::Rect::from_min_size(
-                    egui::pos2(x - 6.0, frame.top() + 3.0),
-                    egui::vec2(w + 12.0, frame.height() - 6.0),
+                    at + egui::vec2(-6.0, 3.0 - pad.y),
+                    egui::vec2(g.size().x + 12.0, height + 2.0 * pad.y - 6.0),
                 );
                 let over = ui
                     .input(|i| i.pointer.hover_pos())
@@ -345,11 +350,8 @@ impl SchematicView {
                     ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
                 }
                 self.guide_pill = Some(pill);
-                painter.galley(egui::pos2(x, frame.top() + pad.y), g, visuals.text_color());
-                break;
             }
-            painter.galley(egui::pos2(x, frame.top() + pad.y), g, visuals.text_color());
-            x += w + gap;
+            painter.galley(at, g, visuals.text_color());
         }
     }
 
@@ -526,4 +528,38 @@ pub(super) fn proposal_item(
         );
     }
     item
+}
+
+/// Lays items of the given widths left to right, starting a new row when the next one would pass
+/// `room`. Returns each item's (row, x) and the width of the widest row.
+fn wrap_row(widths: &[f32], gap: f32, room: f32) -> (Vec<(usize, f32)>, f32) {
+    let mut spots = Vec::with_capacity(widths.len());
+    let (mut row, mut x, mut widest) = (0, 0.0_f32, 0.0_f32);
+    for &w in widths {
+        if x > 0.0 && x + w > room {
+            row += 1;
+            x = 0.0;
+        }
+        spots.push((row, x));
+        widest = widest.max(x + w);
+        x += w + gap;
+    }
+    (spots, widest)
+}
+
+#[cfg(test)]
+mod wrap_row_tests {
+    use super::wrap_row;
+
+    #[test]
+    fn steps_wrap_when_the_drawing_is_narrow() {
+        assert_eq!(
+            wrap_row(&[100.0, 100.0], 10.0, 300.0),
+            (vec![(0, 0.0), (0, 110.0)], 210.0)
+        );
+        assert_eq!(
+            wrap_row(&[100.0, 100.0, 40.0], 10.0, 160.0),
+            (vec![(0, 0.0), (1, 0.0), (1, 110.0)], 150.0)
+        );
+    }
 }

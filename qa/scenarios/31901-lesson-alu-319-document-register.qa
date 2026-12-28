@@ -8,7 +8,7 @@ wait 6
 key Enter
 wait 40
 note step 1 intro
-expect "Five pages are easy, a plant is not"
+expect "Six pages are easy, a plant is not"
 shot 01-intro-card
 wait 12
 shot 01-intro-after
