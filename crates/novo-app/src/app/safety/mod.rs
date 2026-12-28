@@ -581,6 +581,8 @@ fn parts(ui: &mut egui::Ui, id: (&str, usize), list: &mut Vec<PartInput>, nop: f
     for (i, p) in list.iter_mut().enumerate() {
         ui.horizontal_wrapped(|ui| {
             ui.add(egui::TextEdit::singleline(&mut p.name).desired_width(140.0));
+            // A segmented control is a group and does not wrap by itself.
+            functions::wrap_before(ui, 240.0);
             segment(
                 ui,
                 &mut p.basis,
@@ -637,6 +639,7 @@ fn subsystem(
             ui.horizontal_wrapped(|ui| {
                 ui.label("Name");
                 ui.add(egui::TextEdit::singleline(&mut s.name).desired_width(200.0));
+                functions::wrap_before(ui, 200.0);
                 ui.label("Category");
                 segment(
                     ui,
