@@ -2446,12 +2446,20 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
             for ((key, label, unit, hint), (shown, from_part)) in rows.iter().copied() {
                 let id = egui::Id::new(("inspector_input", *key));
                 let focused = ui.memory(|m| m.has_focus(id));
+                // A refused entry stays in the box to be corrected, not wiped (PC2-297), until
+                // the value behind it changes.
+                let refused_id = egui::Id::new(("inspector_refused", info.device, *key));
                 let mut text = if focused {
                     ui.data(|d| d.get_temp::<String>(id))
-                        .unwrap_or_else(|| shown.clone())
                 } else {
-                    shown.clone()
-                };
+                    None
+                }
+                .or_else(|| {
+                    ui.data(|d| d.get_temp::<(String, String)>(refused_id))
+                        .filter(|(model, _)| model == shown)
+                        .map(|(_, typed)| typed)
+                })
+                .unwrap_or_else(|| shown.clone());
                 let r = labelled_edit(ui, label, unit, |ui| {
                     let field = ui.add(
                         egui::TextEdit::singleline(&mut text)
@@ -2489,8 +2497,14 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
                 }
                 if lost_focus_once(ui, &r) {
                     ui.data_mut(|d| d.remove::<String>(id));
-                    if text.trim() != shown.trim() {
+                    let changed = text.trim() != shown.trim();
+                    if changed {
                         actions.push(InspectorAction::SetInput(key, text.clone()));
+                    }
+                    if changed && parse_device_input(key, &text).is_err() {
+                        ui.data_mut(|d| d.insert_temp(refused_id, (shown.clone(), text.clone())));
+                    } else {
+                        ui.data_mut(|d| d.remove::<(String, String)>(refused_id));
                     }
                 }
             }
