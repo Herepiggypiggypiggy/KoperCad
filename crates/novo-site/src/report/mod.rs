@@ -3,9 +3,16 @@
 //! Both read the site, the drawn plan and the ratings in the module descriptors, and change
 //! nothing. Every figure is a planning value and says what it assumes.
 
+pub mod autowire;
 pub mod cables;
+pub mod causes;
+pub mod commissioning;
+pub mod compare;
 pub mod cost;
+pub mod dossier;
 pub mod energy;
+pub mod faults;
+pub mod io;
 pub mod load;
 pub mod sld;
 pub mod throughput;

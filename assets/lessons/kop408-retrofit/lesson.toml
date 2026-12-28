@@ -117,10 +117,12 @@ text_nl = """
 Typ in de Inspector, onder Calculation inputs, 6.5 bij Full-load current en druk op Enter. Dat is de plaatwaarde van de nieuwe, sterkere motor.
 """
 how = [
-  "Find Full-load current in the Inspector, click its box and type 6.5.",
+  "If Calculation inputs in the Inspector is folded, click its title to open it.",
+  "Find Full-load current, click its box and type 6.5.",
   "Press Enter to confirm.",
 ]
 how_nl = [
+  "Is Calculation inputs in de Inspector dichtgeklapt, klik dan op de titel.",
   "Zoek Full-load current in de Inspector, klik op het vak en typ 6.5.",
   "Druk op Enter om te bevestigen.",
 ]
