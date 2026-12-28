@@ -463,9 +463,9 @@ fn circuit_entry(
             (wire_length(project, wire), wire_section(project, wire))
         else {
             let what = match (wire_section(project, wire), wire_length(project, wire)) {
-                (None, None) => "no cross-section and no length_m",
+                (None, None) => "no cross-section and no length",
                 (None, _) => "no cross-section",
-                _ => "no length_m",
+                _ => "no length",
             };
             entry.unchecked.push(format!("{}: {what}", wire_name(wire)));
             continue;
@@ -473,7 +473,7 @@ fn circuit_entry(
         judged += 1;
         if conductor.relay_unset {
             entry.unchecked.push(format!(
-                "{}: the overload relay on the way has no setting (rated_current_a)",
+                "{}: the overload relay on the way has no setting (Rated current)",
                 wire_name(wire)
             ));
         }
