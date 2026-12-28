@@ -16,13 +16,14 @@
 //! by its coil alone.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 use novo_core::{
     DeviceId, Endpoint, Netlist, PotentialId, PotentialKind, Project, SymbolId, SymbolInstance,
     Value,
 };
 
-use crate::{Defects, PoleState, Solution, output_drives, solve_with};
+use crate::{Defects, PoleState, Solution, Wiring, output_drives, solve_wired};
 
 /// Most rounds before a circuit that never settles (a buzzer) is given up
 /// on; the last round stands.
@@ -62,6 +63,9 @@ pub struct Clock {
     now: f64,
     /// Per coil: whether it was on at its last change, and when that was.
     coils: BTreeMap<SymbolId, (bool, f64)>,
+    /// The drawing's [`Wiring`], kept between settles by a run whose drawing does not change.
+    /// Only such a run sets it, and clears it when its drawing does change.
+    pub(crate) wiring: Option<Arc<Wiring>>,
 }
 
 impl Clock {
@@ -614,6 +618,10 @@ pub(crate) fn settle_observed(
     // Outputs switched on by hand put their supply on their pin.
     let mut drives = output_drives(project, &faults.drive_outputs(forced));
     drives.extend(faults.drives.iter().copied());
+    let wiring = match &clock.wiring {
+        Some(kept) => kept.clone(),
+        None => Arc::new(Wiring::of(project, netlist)),
+    };
     let mut last = None;
     for _ in 0..ROUNDS {
         let (mut poles, _) = poles_for(project, manual, &driven, &coils, &energized, clock);
@@ -624,7 +632,7 @@ pub(crate) fn settle_observed(
             poles.set(symbol, group, true);
         }
         follow_handles(project, &followers, &mut poles);
-        let solution = solve_with(project, netlist, &poles, &drives, &faults.defects);
+        let solution = solve_wired(project, netlist, &poles, &drives, &faults.defects, &wiring);
         let next: BTreeSet<SymbolId> = coils
             .iter()
             .filter(|c| !faults.coil_open.contains(&c.id))

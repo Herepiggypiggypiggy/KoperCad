@@ -384,6 +384,25 @@ impl NovoApp {
                 })
                 .collect()
         });
+        // Each wire on the page that runs from pin to pin, with its drawn route, for `click_wire`.
+        let page_wires: Vec<Value> = page.map_or_else(Vec::new, |id| {
+            let pin = |e: &novo_core::Endpoint| match e {
+                novo_core::Endpoint::Pin { symbol, pin } => {
+                    p.pin_designation(novo_core::PinRef::new(*symbol, *pin))
+                }
+                _ => None,
+            };
+            p.wires()
+                .filter(|w| w.page == id)
+                .filter_map(|w| {
+                    let points = novo_editor::geometry::wire_points(p, w.id)?;
+                    Some(json!({
+                        "pins": [pin(&w.from)?, pin(&w.to)?],
+                        "points_mm": points.iter().map(|q| [q.x, q.y]).collect::<Vec<_>>(),
+                    }))
+                })
+                .collect()
+        });
         let wire_potentials: Vec<String> = page.map_or_else(Vec::new, |id| {
             let netlist = p.netlist();
             p.wires()
@@ -498,6 +517,7 @@ impl NovoApp {
             "junctions": junctions,
             "wire_bends": wire_bends,
             "wire_potentials": wire_potentials,
+            "page_wires": page_wires,
             "live_coils": self.wb.live.energized_tags(p),
             "workspace": format!("{:?}", self.workspace),
             "project": novo_py::info_json(p, self.backend.file().as_deref()),

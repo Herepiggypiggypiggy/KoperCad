@@ -459,7 +459,7 @@ pub fn throughput(site: &Site, ratings: &Ratings, shift_min: f64) -> Throughput 
             let after = end_output(&plant, &simulate(&plant, shift_min, Some(i)), &line);
             out.gains.push(Gain {
                 instance: plant.stations[i].id,
-                percent: 100.0 * (after - before) / before,
+                percent: tidy(100.0 * (after - before) / before),
             });
         }
     }
@@ -469,6 +469,11 @@ pub fn throughput(site: &Site, ratings: &Ratings, shift_min: f64) -> Throughput 
             .then(a.instance.cmp(&b.instance))
     });
     out
+}
+
+/// A gain that would print as "-0.0 %" is zero.
+fn tidy(percent: f64) -> f64 {
+    if percent.abs() < 0.05 { 0.0 } else { percent }
 }
 
 #[cfg(test)]
