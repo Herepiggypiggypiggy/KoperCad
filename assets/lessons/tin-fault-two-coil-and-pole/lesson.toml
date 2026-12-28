@@ -2,7 +2,7 @@
 # -K1 does not close (the motor loses a phase). The first hides the second. Base: the Gate 1 motor starter.
 format = 1
 id = "tin-fault-two-coil-and-pole"
-version = 1
+version = 2
 status = "early"
 kind = "challenge"
 title = "Two faults: the dead coil hides the lost pole"
@@ -20,6 +20,7 @@ topics = ["simulation", "live", "troubleshooting", "fault-finding", "masked faul
 needs = ["live-view"]
 next = ["tin-fault-two-stop"]
 project = "@example"
+hide_live_colours = true
 page = "Control circuit"
 
 [[step]]

@@ -102,6 +102,14 @@ impl DefectsLive {
         all.first().map(|d| (all.len(), self.shown_label(d)))
     }
 
+    /// [`Self::summary`] of what somebody injected: `own`, the states the plant's protective
+    /// devices tripped into by themselves, are not counted.
+    pub(super) fn summary_without(&self, own: &[Defect]) -> Option<(usize, String)> {
+        let mut rest = self.set.defects().iter().filter(|d| !own.contains(d));
+        let first = rest.next()?;
+        Some((1 + rest.count(), self.shown_label(first)))
+    }
+
     /// A defect's label, or a stand-in while a lesson keeps it hidden.
     fn shown_label(&self, d: &Defect) -> String {
         if self.is_masked(d) {
@@ -119,6 +127,21 @@ impl DefectsLive {
             .filter(|d| self.is_masked(d))
             .filter_map(|d| match d {
                 Defect::ContactStuckOpen { device, .. } => Some(device.as_str()),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// The devices of hidden defects that hold a contact where its coil would not put it.
+    pub(in crate::app) fn hidden_contacts(&self) -> Vec<&str> {
+        self.set
+            .defects()
+            .iter()
+            .filter(|d| self.is_masked(d))
+            .filter_map(|d| match d {
+                Defect::ContactStuckOpen { device, .. } | Defect::ContactWelded { device, .. } => {
+                    Some(device.as_str())
+                }
                 _ => None,
             })
             .collect()

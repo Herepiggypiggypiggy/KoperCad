@@ -2,7 +2,7 @@
 # contact 13-14 of -K1 is welded (the pump restarts after stop). The first hides the second. Base: the motor starter.
 format = 1
 id = "tin-fault-two-stop"
-version = 1
+version = 2
 status = "early"
 kind = "challenge"
 title = "Two faults: stop does nothing, then it starts again"
@@ -20,6 +20,7 @@ topics = ["simulation", "live", "troubleshooting", "fault-finding", "masked faul
 needs = ["live-view"]
 
 project = "@example"
+hide_live_colours = true
 page = "Control circuit"
 
 [[step]]

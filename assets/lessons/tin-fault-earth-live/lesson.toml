@@ -2,7 +2,7 @@
 # goes into the live circuit when the step opens (`plant`). Base: the Gate 1 motor starter.
 format = 1
 id = "tin-fault-earth-live"
-version = 1
+version = 2
 status = "early"
 kind = "challenge"
 title = "Fault: the pump starts by itself and stop does nothing"
@@ -20,6 +20,7 @@ topics = ["simulation", "live", "troubleshooting", "fault-finding", "short circu
 needs = ["live-view"]
 next = ["tin-fault-earth-motor"]
 project = "@example"
+hide_live_colours = true
 page = "Control circuit"
 
 [[step]]
