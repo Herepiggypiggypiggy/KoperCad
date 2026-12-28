@@ -53,11 +53,11 @@ text = "**Rename terminals** is a find and replace across the strip with a previ
 text_nl = "**Rename terminals** is zoeken en vervangen over de strook met een voorbeeld van elke oude en nieuwe naam voordat het wordt toegepast. Gebruik het om L1, L2, L3 te veranderen in 1L1, 1L2, 1L3 voor een nieuwe voeding, of een typefout te herstellen die door een hele rij liep."
 how = [
   "Press {key:view.command_palette}, type **rename terminals** and choose {ui:cmd.terminal.rename}.",
-  "Close the window without applying anything, once you have read the preview.",
+  "The preview stays empty until you type. Type **L** under Find and **1L** under Replace with, read the preview, then close the window without applying.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **rename terminals** en kies {ui:cmd.terminal.rename}.",
-  "Sluit het venster zonder iets toe te passen, nadat je het voorbeeld hebt gelezen.",
+  "Het voorbeeld blijft leeg tot je typt. Typ **L** bij Find en **1L** bij Replace with, lees het voorbeeld en sluit dan het venster zonder toe te passen.",
 ]
 point = { ui = "cmd.terminal.rename" }
 expect = { command = "terminal.rename" }

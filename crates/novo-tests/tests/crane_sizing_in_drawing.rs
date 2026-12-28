@@ -361,3 +361,67 @@ fn a_sized_crane_has_no_errors_on_its_own_output() {
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
+
+/// PW-B-213: a wire on a contact, a coil, a sensor or a converter's control terminal is control
+/// wiring, and no motor cable or feeder size reaches it.
+#[test]
+fn control_wires_of_a_sized_crane_stay_small() {
+    let mut bad = Vec::new();
+    for (capacity_kg, falls, units) in [
+        (1_000.0, 2, 1),
+        (5_000.0, 4, 1),
+        (20_000.0, 6, 2),
+        (50_000.0, 8, 4),
+        (200_000.0, 16, 3),
+    ] {
+        for (hoist, travel) in [
+            (Drive::Frequency, Drive::Frequency),
+            (Drive::Frequency, Drive::TwoSpeed),
+            (Drive::TwoSpeed, Drive::Frequency),
+            (Drive::TwoSpeed, Drive::TwoSpeed),
+        ] {
+            let inputs = CraneInputs {
+                capacity_kg,
+                falls,
+                spectrum: 4,
+                ..CraneInputs::default()
+            };
+            let options = CraneOptions {
+                hoist_units: units,
+                hoist_drive: hoist,
+                travel_drive: travel,
+            };
+            let (mut doc, _) = sized(&inputs, options);
+            novo_examples::calc_inputs::complete(&mut doc).unwrap();
+            let project = doc.project();
+            let control = |e: novo_core::Endpoint| match e {
+                novo_core::Endpoint::Pin { symbol, pin } => {
+                    let s = project.symbol(symbol).unwrap();
+                    let key = &s.symbol.0;
+                    let name = &s.pins[usize::from(pin)].name;
+                    key.contains("/contacts/")
+                        || key.contains("/coils/")
+                        || key.contains("/sensors/")
+                        || (key.ends_with("/device_pin") && !name.starts_with('P'))
+                }
+                _ => false,
+            };
+            for w in project.wires() {
+                if (control(w.from) || control(w.to))
+                    && w.cross_section_mm2.is_some_and(|a| a > 2.5)
+                {
+                    bad.push(format!(
+                        "{capacity_kg} kg, hoist {hoist:?}, travel {travel:?}: {:?} mm2",
+                        w.cross_section_mm2
+                    ));
+                }
+            }
+        }
+    }
+    assert!(
+        bad.is_empty(),
+        "{} thick control wires, first:\n{}",
+        bad.len(),
+        bad[..bad.len().min(12)].join("\n")
+    );
+}

@@ -2,21 +2,21 @@
 page = "1"
 from = "f1:1"
 to = "s3:1"
-mm2 = 10.0
+mm2 = 25.0
 via = []
 
 [[wire]]
 page = "1"
 from = "f2:1"
 to = "s3:3"
-mm2 = 10.0
+mm2 = 25.0
 via = []
 
 [[wire]]
 page = "1"
 from = "s3:2"
 to = "j4"
-mm2 = 10.0
+mm2 = 25.0
 via = []
 potential = "L.0"
 
@@ -24,7 +24,7 @@ potential = "L.0"
 page = "1"
 from = "s3:4"
 to = "j5"
-mm2 = 10.0
+mm2 = 25.0
 via = []
 potential = "N.0"
 
