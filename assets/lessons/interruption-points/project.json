@@ -14,7 +14,7 @@
     },
     "properties": {}
   },
-  "next_id": 46,
+  "next_id": 53,
   "parts": [
     {
       "id": 36,
@@ -243,6 +243,16 @@
       "kind": "general",
       "parts": [
         41
+      ],
+      "properties": {}
+    },
+    {
+      "id": 46,
+      "tag": "-F2",
+      "description": "Lamp circuit breaker",
+      "kind": "general",
+      "parts": [
+        36
       ],
       "properties": {}
     }
@@ -513,7 +523,7 @@
       "placement": {
         "origin": {
           "x": 40.0,
-          "y": 28.0
+          "y": 48.0
         },
         "rotation": "0",
         "mirrored": false
@@ -557,7 +567,7 @@
       "placement": {
         "origin": {
           "x": 40.0,
-          "y": 60.0
+          "y": 80.0
         },
         "rotation": "0",
         "mirrored": false
@@ -595,7 +605,7 @@
       "placement": {
         "origin": {
           "x": 40.0,
-          "y": 100.0
+          "y": 116.0
         },
         "rotation": "180",
         "mirrored": false
@@ -618,42 +628,13 @@
       "properties": {}
     },
     {
-      "id": 28,
-      "page": 3,
-      "symbol": "iec/connectivity/potential_feed",
-      "placement": {
-        "origin": {
-          "x": 72.0,
-          "y": 16.0
-        },
-        "rotation": "0",
-        "mirrored": false
-      },
-      "role": {
-        "type": "potential_feed",
-        "potential": 4
-      },
-      "pins": [
-        {
-          "name": "1",
-          "offset": {
-            "x": 0.0,
-            "y": 8.0
-          },
-          "direction": "down"
-        }
-      ],
-      "bridges": [],
-      "properties": {}
-    },
-    {
       "id": 29,
       "page": 3,
       "symbol": "iec/contacts/nc",
       "placement": {
         "origin": {
           "x": 72.0,
-          "y": 28.0
+          "y": 48.0
         },
         "rotation": "0",
         "mirrored": false
@@ -697,7 +678,7 @@
       "placement": {
         "origin": {
           "x": 72.0,
-          "y": 60.0
+          "y": 80.0
         },
         "rotation": "0",
         "mirrored": false
@@ -735,7 +716,7 @@
       "placement": {
         "origin": {
           "x": 72.0,
-          "y": 100.0
+          "y": 116.0
         },
         "rotation": "180",
         "mirrored": false
@@ -756,9 +737,62 @@
       ],
       "bridges": [],
       "properties": {}
+    },
+    {
+      "id": 47,
+      "page": 3,
+      "symbol": "iec/protection/mcb_1p",
+      "placement": {
+        "origin": {
+          "x": 40.0,
+          "y": 24.0
+        },
+        "rotation": "0",
+        "mirrored": false
+      },
+      "role": {
+        "type": "device",
+        "device": 46,
+        "main": true
+      },
+      "pins": [
+        {
+          "name": "1",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "direction": "up"
+        },
+        {
+          "name": "2",
+          "offset": {
+            "x": 0.0,
+            "y": 16.0
+          },
+          "direction": "down"
+        }
+      ],
+      "bridges": [],
+      "pass_through": [
+        [
+          0,
+          1
+        ]
+      ],
+      "properties": {}
     }
   ],
-  "junctions": [],
+  "junctions": [
+    {
+      "id": 48,
+      "page": 3,
+      "position": {
+        "x": 40.0,
+        "y": 44.0
+      }
+    }
+  ],
   "wires": [
     {
       "id": 13,
@@ -837,25 +871,6 @@
       "properties": {}
     },
     {
-      "id": 25,
-      "page": 3,
-      "from": {
-        "type": "pin",
-        "symbol": 20,
-        "pin": 0
-      },
-      "to": {
-        "type": "pin",
-        "symbol": 21,
-        "pin": 0
-      },
-      "route": [],
-      "number": null,
-      "color": null,
-      "cross_section_mm2": null,
-      "properties": {}
-    },
-    {
       "id": 26,
       "page": 3,
       "from": {
@@ -885,25 +900,6 @@
       "to": {
         "type": "pin",
         "symbol": 24,
-        "pin": 0
-      },
-      "route": [],
-      "number": null,
-      "color": null,
-      "cross_section_mm2": null,
-      "properties": {}
-    },
-    {
-      "id": 33,
-      "page": 3,
-      "from": {
-        "type": "pin",
-        "symbol": 28,
-        "pin": 0
-      },
-      "to": {
-        "type": "pin",
-        "symbol": 29,
         "pin": 0
       },
       "route": [],
@@ -945,6 +941,84 @@
         "pin": 0
       },
       "route": [],
+      "number": null,
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 49,
+      "page": 3,
+      "from": {
+        "type": "pin",
+        "symbol": 20,
+        "pin": 0
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 47,
+        "pin": 0
+      },
+      "route": [],
+      "number": null,
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 50,
+      "page": 3,
+      "from": {
+        "type": "pin",
+        "symbol": 47,
+        "pin": 1
+      },
+      "to": {
+        "type": "junction",
+        "junction": 48
+      },
+      "route": [],
+      "number": null,
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 51,
+      "page": 3,
+      "from": {
+        "type": "junction",
+        "junction": 48
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 21,
+        "pin": 0
+      },
+      "route": [],
+      "number": null,
+      "color": null,
+      "cross_section_mm2": null,
+      "properties": {}
+    },
+    {
+      "id": 52,
+      "page": 3,
+      "from": {
+        "type": "junction",
+        "junction": 48
+      },
+      "to": {
+        "type": "pin",
+        "symbol": 29,
+        "pin": 0
+      },
+      "route": [
+        {
+          "x": 72.0,
+          "y": 44.0
+        }
+      ],
       "number": null,
       "color": null,
       "cross_section_mm2": null,
