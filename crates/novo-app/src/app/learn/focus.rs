@@ -86,6 +86,9 @@ fn pane_of_check(check: &Check) -> Option<&'static str> {
                 .copied()
         }
         Check::Not(inner) => pane_of_check(inner),
+        // A device value is typed in the Inspector: it must not be a folded header under
+        // another pane (PC2-298). Dotted names (PLC I/O, cogs) are set in their own windows.
+        Check::Field(f) if !f.name.contains('.') => Some("inspector"),
         _ => None,
     }
 }
@@ -146,6 +149,16 @@ mod tests {
             Some(PLC)
         );
         assert_eq!(pane_of_check(&Check::Page("x".into())), None);
+        let field = |name: &str| {
+            Check::Field(novo_learn::check::FieldCheck {
+                device: "-M1".into(),
+                name: name.into(),
+                is_set: None,
+                equals: None,
+            })
+        };
+        assert_eq!(pane_of_check(&field("power_factor")), Some("inspector"));
+        assert_eq!(pane_of_check(&field("plc.start.i")), None);
         let inject = Check::All(vec![
             Check::Not(Box::new(Check::CoilOn("-K1".into()))),
             Check::Fault("-K1".into()),
