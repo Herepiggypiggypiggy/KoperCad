@@ -599,6 +599,13 @@ fn skip_to(d: &mut Drive, until: &str) {
             return;
         }
         d.app.learn_skip(&ctx);
+        // A step the button does with the pointer takes frames.
+        for _ in 0..600 {
+            if !d.app.learn_hand_busy() {
+                break;
+            }
+            d.frame();
+        }
         d.frame();
         d.frame();
     }
