@@ -200,6 +200,7 @@ impl NovoApp {
             Err(e @ novo_core::ModelError::Refused { .. }) => {
                 self.message(Level::Warning, e.to_string());
                 self.learn_command_failed("wires.set_number");
+                self.learn.refused_wire = Some(wire);
                 self.learn_signal("wire_number_refused");
             }
             Err(e) => {

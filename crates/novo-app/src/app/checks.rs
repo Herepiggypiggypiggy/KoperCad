@@ -624,6 +624,14 @@ impl NovoApp {
                             self.fix_pin_names(*i);
                             ui.close();
                         }
+                        if p.kind == novo_checks::ProblemKind::PeBlock {
+                            let fix = ui.button("Use the PE block 3044092");
+                            self.learn_row("issues.list", "Use the PE block 3044092", fix.rect);
+                            if fix.clicked() {
+                                self.use_pe_block();
+                                ui.close();
+                            }
+                        }
                         let waive = ui.button("Waive with a reason…");
                         self.learn_row("issues.list", "Waive with a reason…", waive.rect);
                         if waive.clicked() {
@@ -954,6 +962,24 @@ impl NovoApp {
             Some(Ok(_)) => self.message(Level::Info, "Renamed to the usual pin names"),
             Some(Err(e)) => self.message(Level::Error, format!("Could not rename: {e}")),
             None => {}
+        }
+    }
+
+    /// "Use the PE block": every PE terminal ordered as the blue feed-through
+    /// block gets the green-yellow one, as one undo step.
+    pub(super) fn use_pe_block(&mut self) {
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        match doc.transact("Use the PE terminal block", novo_checks::use_pe_block) {
+            Ok((changed, changes)) => {
+                self.changed_outside_canvas(&changes);
+                self.message(
+                    Level::Info,
+                    format!("{changed} PE terminals now order 3044092 (UT 2,5-PE)"),
+                );
+            }
+            Err(e) => self.message(Level::Error, format!("Could not change the block: {e}")),
         }
     }
 

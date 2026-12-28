@@ -201,7 +201,7 @@ fn strip_parts(doc: &mut Document) {
             };
             for kind in kinds {
                 let order = match kind {
-                    novo_core::TerminalKind::ProtectiveEarth => "3044089",
+                    novo_core::TerminalKind::ProtectiveEarth => "3044092",
                     _ => "3044076",
                 };
                 let part = match parts.get(order) {
