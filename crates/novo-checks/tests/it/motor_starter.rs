@@ -294,6 +294,8 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::StarterCoordination,
         // Needs two contactors on one load; see novo-tests source_interlock.
         ProblemKind::SourceInterlock,
+        // Needs a safety relay; see tests/safety_dead_output.
+        ProblemKind::DeadSafetyOutput,
         // Needs an incoming rating stated in the project; see tests/incoming_supply.
         ProblemKind::IncomingSupply,
         ProblemKind::SafetyLevelNotMet,
