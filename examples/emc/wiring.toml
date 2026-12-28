@@ -26,6 +26,7 @@ cable = "=A1-W0"
 page = "1"
 from = "s35:2"
 to = "s21:1"
+mm2 = 4.0
 
 [[wire]]
 page = "1"
@@ -46,6 +47,7 @@ to = "s25:1"
 page = "1"
 from = "s37:2"
 to = "s21:3"
+mm2 = 4.0
 
 [[wire]]
 page = "1"
@@ -66,6 +68,7 @@ to = "s27:1"
 page = "1"
 from = "s39:2"
 to = "s21:5"
+mm2 = 4.0
 
 [[wire]]
 page = "1"

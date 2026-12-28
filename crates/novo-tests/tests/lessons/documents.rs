@@ -61,7 +61,7 @@ const PART_TEXT: &[(&str, &str, &str)] = &[
     ("3SU1100-0AB40-1BA0", "3SU1100", "Pushbutton, flush, green"),
     ("3044076", "UT 2,5", "Feed-through terminal block 2.5 mm2"),
     (
-        "3044089",
+        "3044092",
         "UT 2,5-PE",
         "Protective earth terminal block 2.5 mm2",
     ),

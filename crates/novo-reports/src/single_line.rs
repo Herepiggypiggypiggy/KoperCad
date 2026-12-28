@@ -847,10 +847,9 @@ fn link_lines(link: &Link) -> Vec<String> {
     } else {
         format!("{cable} {section}")
     });
-    let length = link
-        .length_m
-        .value
-        .map_or("no length".to_owned(), |l| format!("{} m", fmt(l)));
+    let length = link.length_m.value.map_or("no length".to_owned(), |l| {
+        format!("{} m{}", fmt(l), mark(link.length_m.origin))
+    });
     out.push(match link.iz_a.value {
         Some(iz) => format!("{length}  Iz {} A{}", fmt(iz), mark(link.iz_a.origin)),
         None => length,

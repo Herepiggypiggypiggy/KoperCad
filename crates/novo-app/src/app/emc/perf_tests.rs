@@ -346,8 +346,10 @@ fn the_hall_stays_usable_with_every_emc_layer_on() {
         "PERF first picture {first:.2} s, reference loop {before:.3} s, machine {slowness:.1}x slower than the reference"
     );
     let pic = d.app.cabinet.emc.picture().expect("a picture").clone();
+    // The hall's wires are sized for one verdict: thinner branches and wider trunks give a few
+    // hundred hot spots, still the largest case there is.
     assert!(
-        pic.hotspots.len() > 500,
+        pic.hotspots.len() > 400,
         "the hall is the big case: {} hot spots",
         pic.hotspots.len()
     );

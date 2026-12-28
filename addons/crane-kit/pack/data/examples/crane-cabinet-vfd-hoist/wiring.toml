@@ -1453,3 +1453,38 @@ page = "1"
 from = "sto2:A2"
 to = "sto2g:1"
 mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "stop1:V24"
+to = "stojv"
+potential = "DRIVE_24V"
+mm2 = 0.75
+via = [[48.0, 52.0]]
+
+[[wire]]
+page = "7"
+from = "stojv"
+to = "stoka:13"
+mm2 = 0.75
+
+[[wire]]
+page = "7"
+from = "stojv"
+to = "stokb:13"
+mm2 = 0.75
+via = [[120.0, 52.0]]
+
+[[wire]]
+page = "7"
+from = "stoka:14"
+to = "stop1:STO_A"
+mm2 = 0.75
+via = [[80.0, 96.0], [56.0, 96.0]]
+
+[[wire]]
+page = "7"
+from = "stokb:14"
+to = "stop1:STO_B"
+mm2 = 0.75
+via = [[120.0, 104.0], [64.0, 104.0]]
