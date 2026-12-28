@@ -168,6 +168,12 @@ impl NovoApp {
                         self.cabinet.heat.on = true;
                     }
                     self.cabinet.heat.command(id);
+                    if id == "heat.contours" && self.cabinet.heat.solution.is_none() {
+                        self.message(
+                            Level::Info,
+                            "Contours show after a heat run: press Simulate",
+                        );
+                    }
                 }
             }
             "heat.show" if self.is_open() => {
@@ -232,7 +238,17 @@ impl NovoApp {
                     view.editor.begin_wire();
                 }
             }
-            "tool.repeat" => self.editor_key(EditorKey::Repeat),
+            "tool.repeat" => {
+                let selection = self.selection();
+                let done =
+                    self.with_editor(|editor, doc| editor.key(doc, EditorKey::Repeat, &selection));
+                if done == Some(false) {
+                    self.message(
+                        Level::Info,
+                        "No tool to repeat yet: use a tool once, then repeat it".to_owned(),
+                    );
+                }
+            }
             "tool.cable" => {
                 if let Some(view) = self.canvas.schematic() {
                     view.editor.begin_cable();
@@ -251,8 +267,28 @@ impl NovoApp {
             "help.context" => self.open_manual(Some(self.help_topic())),
             "help.open_log_folder" => self.open_log_folder(),
             "help.copy_problem_report" => self.copy_problem_report(ctx),
-            "wire.end_on_part" => self.editor_key(EditorKey::EndOnPart),
+            "wire.end_on_part" => {
+                let wiring = self
+                    .canvas
+                    .schematic_ref()
+                    .is_some_and(|v| v.editor.is_wiring());
+                if wiring {
+                    self.editor_key(EditorKey::EndOnPart);
+                } else {
+                    self.message(Level::Info, "Start a wire first, then point at a part");
+                }
+            }
             "wire.next_pin" => {
+                let wiring = self
+                    .canvas
+                    .schematic_ref()
+                    .is_some_and(|v| v.editor.is_wiring());
+                if !wiring {
+                    self.message(
+                        Level::Info,
+                        "Start a wire first, then press Tab for the next point",
+                    );
+                }
                 // Tab must not leave the drawing: egui's own focus move to
                 // the next widget is undone, as for the next proposal.
                 ctx.memory_mut(|m| {
@@ -288,8 +324,24 @@ impl NovoApp {
             "edit.copy" => self.copy_selection(ctx, false),
             "edit.cut" => self.copy_selection(ctx, true),
             "edit.paste" | "edit.paste_keep_tags" | "edit.paste_in_place" => self.paste_command(id),
-            "view.override_marks" => self.wb.override_marks ^= true,
-            "view.left_out" => self.wb.ghost_left_out ^= true,
+            "view.override_marks" => {
+                self.wb.override_marks ^= true;
+                let said = if self.wb.override_marks {
+                    "Override marks shown"
+                } else {
+                    "Override marks hidden"
+                };
+                self.message(Level::Info, said.to_owned());
+            }
+            "view.left_out" => {
+                self.wb.ghost_left_out ^= true;
+                let said = if self.wb.ghost_left_out {
+                    "What the options leave out is ghosted"
+                } else {
+                    "Left-out parts are no longer ghosted"
+                };
+                self.message(Level::Info, said.to_owned());
+            }
             "macro.save" => self.open_macro_save(argument),
             "macro.place" => self.macro_place_command(argument),
             "macro.edit" => self.open_macro_editor(argument),
@@ -299,10 +351,12 @@ impl NovoApp {
             "edit.delete" => self.editor_key(EditorKey::Delete),
             "nav.next_page" | "nav.previous_page" => {
                 let step = if id == "nav.next_page" { 1 } else { -1 };
-                if let (Some(doc), Some(page)) = (self.backend.document(), self.current_page)
-                    && let Some(to) = novo_editor::pages::neighbour(doc.project(), page, step)
-                {
-                    self.show_page(to);
+                if let (Some(doc), Some(page)) = (self.backend.document(), self.current_page) {
+                    match novo_editor::pages::neighbour(doc.project(), page, step) {
+                        Some(to) => self.show_page(to),
+                        None if step < 0 => self.message(Level::Info, "This is the first page"),
+                        None => self.message(Level::Info, "This is the last page"),
+                    }
                 }
             }
             "part.numbers_show" => self.set_all_part_numbers(true, false),
@@ -335,6 +389,9 @@ impl NovoApp {
                     })
                     .unwrap_or(false);
                 if !moved {
+                    if self.page_proposals().is_empty() {
+                        self.message(Level::Info, "No proposals on this page");
+                    }
                     self.next_proposal();
                 }
             }
@@ -459,6 +516,9 @@ impl NovoApp {
             // rows all go through it.
             _ if id != "heat.toggle" && ViewOption::from_command(id).is_some() => {
                 if let Some(option) = ViewOption::from_command(id) {
+                    if option == ViewOption::Lineup && self.cabinet_sections() < 2 {
+                        self.message(Level::Info, "The lineup needs two or more cabinet sections");
+                    }
                     self.switch_workspace(Workspace::View3d);
                     self.toggle_view3d_option(option);
                 }
@@ -854,11 +914,24 @@ impl NovoApp {
             "view.shortcuts" => self.toggle_shortcuts(),
             "view.icon_gallery" => self.toggle_icon_gallery(),
             "view.ui_kit_gallery" => self.toggle_ui_kit_gallery(),
+            "view.theme_toggle" => self.toggle_theme(ctx),
+            "view.reduce_motion" => self.toggle_reduce_motion(),
+            "view.density_next" => self.next_density(),
+            "view.frame_time" => self.wb.shell.frame_readout.toggle(),
+            "view.drawing_text_next" => self.next_drawing_text_size(),
+            "view.high_contrast" => self.toggle_high_contrast(),
+            "view.interface_larger" => self.step_interface_size(1),
+            "view.interface_smaller" => self.step_interface_size(-1),
+            "view.interface_reset" => self.step_interface_size(0),
             "help.show_hints" => self.show_hints_again(),
             "help.whats_new" => self.show_whats_new = true,
             "help.next_lesson" => self.learn_run_command(id, None),
             "help.numbers" => self.show_numbers = true,
-            "view.reset_panels" => crate::app::panel::reset_layout(ctx),
+            "view.reset_panels" => {
+                crate::app::panel::reset_layout(ctx);
+                // With nothing moved there is nothing to see, so it says it ran.
+                self.message(Level::Info, "Panels are back in their default places");
+            }
             "layout.draw" | "layout.cabinet" | "layout.3d" | "layout.review" | "layout.reports"
             | "layout.reset" | "layout.reset_all" => {
                 self.run_layout_command(id);

@@ -1,0 +1,23 @@
+@title Learn: starting a lesson closes the Macros window left open
+@area Learn
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text macro browser
+wait 6
+key Enter
+wait 20
+shot macros-open
+check_layout
+key ctrl+k
+wait 4
+text "Read a tag: what =A1+CAB-K1 says"
+wait 6
+key Enter
+wait 40
+try click_text "Discard"
+wait 40
+expect "Every part has a name"
+shot lesson-without-macros
+check_layout

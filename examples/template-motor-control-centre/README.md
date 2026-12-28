@@ -12,3 +12,6 @@ date. It is a template, not a finished design: ratings are left for the project,
 parts until Assign parts proposes them. The mains supply, the 24 V control supply and the connections between
 the circuits are drawn, so a new project runs in the live view as it is; wire numbers are given when the numbering
 scheme is chosen. The scorecard keeps the parts gates below "done" on purpose. The finished example with real parts is "Motor control centre (example)".
+
+Each start button has a release relay (-K3, and -K4 on a reversing feeder) that comes in only while the button is up:
+after a trip or a lost supply a button kept pressed or stuck starts nothing.

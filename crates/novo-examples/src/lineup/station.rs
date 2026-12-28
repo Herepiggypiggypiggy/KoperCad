@@ -389,6 +389,9 @@ impl PlcStation {
                 "{total} signals are more than one station takes ({MAX_SIGNALS}); split the plant into stations"
             )));
         }
+        if let Some(i) = self.groups.iter().position(|g| g.name.trim().is_empty()) {
+            return Err(LineupError(format!("row {} has no name", i + 1)));
+        }
         for f in Family::ALL {
             let size = self.size_of(f);
             if !f.sizes().contains(&size) {
@@ -629,13 +632,14 @@ impl PlcStation {
         for pot in ["BUS.A", "BUS.B", "BUS.SH", "ETH1", "ETH2"] {
             s.potential(pot, "signal");
         }
-        articles(&mut s, &signals, &plan);
+        articles(&mut s, &signals, &plan, self.short_circuit_ka);
 
         // incoming supply and the 24 V power supply
         let x0 = s.strip(0);
         if let Some(row) = s.strips.iter_mut().find(|(t, _)| *t == x0) {
             row.1 = 5;
         }
+        s.strip_takes(&x0, 10.0);
         let page = s.page("Incoming supply and 24 V");
         s.blocks.push(Block {
             page,
@@ -774,7 +778,7 @@ impl Counters {
     }
 }
 
-fn articles(s: &mut Draft, signals: &[Signal], plan: &StationPlan) {
+fn articles(s: &mut Draft, signals: &[Signal], plan: &StationPlan, supply_ka: f64) {
     s.article(
         "SD-3P-40A",
         "Switch-disconnector 3 pole, 40 A, lockable handle",
@@ -788,7 +792,7 @@ fn articles(s: &mut Draft, signals: &[Signal], plan: &StationPlan) {
     );
     s.article(
         "MCB-2P-C6",
-        "Miniature circuit breaker 2 pole, C 6 A, 10 kA",
+        &super::control_breaker(supply_ka),
         (36.0, 90.0, 70.0),
         3.0,
         &[
@@ -870,13 +874,12 @@ fn articles(s: &mut Draft, signals: &[Signal], plan: &StationPlan) {
             &[],
         );
     }
-    let mut seen: Vec<SignalKind> = Vec::new();
+    let mut seen: Vec<&'static str> = Vec::new();
     for sig in signals {
-        if seen.contains(&sig.kind) {
-            continue;
-        }
-        seen.push(sig.kind);
-        if let Some((id, desc, loss)) = field_article(sig.kind) {
+        if let Some((id, desc, loss)) = field_article(sig.kind, &sig.name)
+            && !seen.contains(&id)
+        {
+            seen.push(id);
             s.article(
                 id,
                 desc,
@@ -888,15 +891,28 @@ fn articles(s: &mut Draft, signals: &[Signal], plan: &StationPlan) {
     }
 }
 
+/// Whether an opening contact is a float switch: only when the signal says so. A guard, a stop
+/// or a door contact is a plain contact.
+fn is_float(name: &str) -> bool {
+    name.to_lowercase().contains("float")
+}
+
 /// The planning article of a field device, `None` when the group has none (analog output).
-fn field_article(kind: SignalKind) -> Option<(&'static str, &'static str, f64)> {
+fn field_article(kind: SignalKind, name: &str) -> Option<(&'static str, &'static str, f64)> {
     Some(match kind {
         SignalKind::DiNo => (
             "SWITCH-NO-1",
             "Switch contact, 1 NO (limit switch, push button or relay contact)",
             0.0,
         ),
-        SignalKind::DiNc => ("FLOAT-NC-10M", "Float switch, 1 NC, 10 m cable", 0.0),
+        SignalKind::DiNc if is_float(name) => {
+            ("FLOAT-NC-10M", "Float switch, 1 NC, 10 m cable", 0.0)
+        }
+        SignalKind::DiNc => (
+            "SWITCH-NC-1",
+            "Switch contact, 1 NC (guard, door, stop or limit contact)",
+            0.0,
+        ),
         SignalKind::DqValve => (
             "VALVE-SOLENOID-24V",
             "Solenoid valve coil 24 V DC, 3 W",
@@ -980,6 +996,8 @@ fn node_supply(s: &mut Draft, r: &RemotePlan, k: usize, length_m: f64) {
     s.cur = node;
     let x0 = s.strip(0);
     s.cur = main;
+    s.strip_takes(&x3, r.cable_mm2);
+    s.strip_takes(&x0, r.cable_mm2);
 
     let q = format!("Q2{k}");
     let tag = s.tag(&q);
@@ -1310,6 +1328,9 @@ fn draw_signals(
             .unwrap_or(0);
         for (pi, chunk) in mine.chunks(f.per_page()).enumerate() {
             let page = s.page(&format!("{}: page {}", f.title(), pi + 1));
+            if f == Family::Ao {
+                s.text(&page, AO_FIELD_SIDE_OPEN, (40.0, 112.0));
+            }
             for (j, sig) in chunk.iter().enumerate() {
                 let card = &card_tags[first + sig.card];
                 draw_signal(s, &page, &x1, card, f, j, sig, pots(node)[1], counters);
@@ -1317,6 +1338,10 @@ fn draw_signals(
         }
     }
 }
+
+/// Said on every analog output page: the station draws no field device for these (PW-B-236).
+const AO_FIELD_SIDE_OPEN: &str =
+    "Field side left open: connect the drive, positioner or actuator at terminals AO+ and AO-.";
 
 /// The cable to a sensor or a valve; its length is a planning value.
 const FIELD_CABLE: &str = "CABLE-2X0.75";
@@ -1357,8 +1382,10 @@ fn draw_signal(
         SignalKind::DiNo | SignalKind::DiNc => {
             let (symbol, p1, p2) = if sig.kind == SignalKind::DiNo {
                 ("iec/sensors/proximity_no", "13", "14")
-            } else {
+            } else if is_float(&sig.name) {
                 ("iec/sensors/float_nc", "21", "22")
+            } else {
+                ("iec/sensors/proximity_nc", "21", "22")
             };
             let x = 40.0 + 36.0 * j as f64;
             let n = counters.next('B');
@@ -1369,6 +1396,7 @@ fn draw_signal(
             let b = s.sym(page, symbol, (x, 72.0), tg.clone());
             let t2 = s.term(page, x1, &format!("B{n}.2"), (x, 108.0), false);
             let ch = s.channel(page, card, &ch_name, "iec/plc/digital_input", (x, 132.0));
+            s.name_channel(&ch, &sig.name);
             s.wire(page, &format!("{f}:1"), &format!("{t1}:1"), 0.75, &[], None);
             s.wire(
                 page,
@@ -1394,7 +1422,7 @@ fn draw_signal(
                 &[],
                 None,
             );
-            let (art, ..) = field_article(sig.kind).expect("an input has an article");
+            let (art, ..) = field_article(sig.kind, &sig.name).expect("an input has an article");
             s.device(tg, sig.name.clone(), Part::Article(art.into()));
         }
         SignalKind::DqValve | SignalKind::DqRelay | SignalKind::DqLamp => {
@@ -1413,6 +1441,7 @@ fn draw_signal(
                 s.tag(&format!("{letter}{n}"))
             };
             let ch = s.channel(page, card, &ch_name, "iec/plc/digital_output", (x, 40.0));
+            s.name_channel(&ch, &sig.name);
             if in_field {
                 let w = field_cable(s, counters, &sig.name);
                 let t1 = s.term(page, x1, &format!("{letter}{n}.1"), (x, 56.0), false);
@@ -1454,7 +1483,7 @@ fn draw_signal(
                     None,
                 );
             }
-            let (art, ..) = field_article(sig.kind).expect("an output has an article");
+            let (art, ..) = field_article(sig.kind, &sig.name).expect("an output has an article");
             s.device(tg, sig.name.clone(), Part::Article(art.into()));
         }
         SignalKind::AiTransmitter => {
@@ -1473,6 +1502,7 @@ fn draw_signal(
                 "iec/plc/analog_input",
                 (x + 24.0, 124.0),
             );
+            s.name_channel(&ch, &sig.name);
             s.wire(page, &format!("{f}:1"), &format!("{tp}:1"), 0.75, &[], None);
             s.wire(
                 page,
@@ -1498,13 +1528,14 @@ fn draw_signal(
                 &[],
                 None,
             );
-            let (art, ..) = field_article(sig.kind).expect("an input has an article");
+            let (art, ..) = field_article(sig.kind, &sig.name).expect("an input has an article");
             s.device(tg, sig.name.clone(), Part::Article(art.into()));
         }
         SignalKind::AoTerminals => {
             let x = 40.0 + 36.0 * j as f64;
             let n = counters.next('B');
             let ch = s.channel(page, card, &ch_name, "iec/plc/analog_output", (x, 40.0));
+            s.name_channel(&ch, &sig.name);
             let t1 = s.term(page, x1, &format!("AO{n}+"), (x, 80.0), false);
             let z = s.feed(page, "0V", (x + 12.0, 52.0), false);
             let t2 = s.term(page, x1, &format!("AO{n}-"), (x + 12.0, 80.0), false);

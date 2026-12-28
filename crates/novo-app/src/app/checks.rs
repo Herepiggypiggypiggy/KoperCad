@@ -456,6 +456,8 @@ impl NovoApp {
             n => 34.0 + 96.0 * n as f32,
         };
         let list_height = (ui.available_height() - 24.0 - waived_room).max(60.0);
+        // A bar that stays, so a row cut at the foot reads as "more below" (FW-64).
+        ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
         egui::ScrollArea::vertical()
             .max_height(list_height)
             .auto_shrink([false, true])
@@ -581,6 +583,7 @@ impl NovoApp {
                     self.learn_row("issues.list", &p.message, row.rect);
                     if row.clicked() {
                         go = Some(*i);
+                        self.learn_signal("finding_opened");
                     }
                     // ui-lint: allow button-stack-menu (conditional rows with learning marks and tooltips)
                     row.context_menu(|ui| {
@@ -613,10 +616,19 @@ impl NovoApp {
                             self.fix_pin_names(*i);
                             ui.close();
                         }
+                        if p.kind == novo_checks::ProblemKind::PeBlock {
+                            let fix = ui.button("Use the PE block 3044092");
+                            self.learn_row("issues.list", "Use the PE block 3044092", fix.rect);
+                            if fix.clicked() {
+                                self.use_pe_block();
+                                ui.close();
+                            }
+                        }
                         let waive = ui.button("Waive with a reason…");
                         self.learn_row("issues.list", "Waive with a reason…", waive.rect);
                         if waive.clicked() {
                             self.wb.issue_ui.waiving = Some((*i, String::new()));
+                            self.wb.issue_ui.waive_focus = true;
                             ui.close();
                         }
                         if self.settings.ai.enabled {
@@ -757,7 +769,8 @@ impl NovoApp {
             novo_theme::data::with_alpha(pal.info, alpha),
         );
         if !hold {
-            ui.ctx().request_repaint_after(super::motion::FRAME);
+            ui.ctx()
+                .request_repaint_after(super::motion::frame_spacing(ui.ctx()));
         }
     }
 
@@ -777,6 +790,9 @@ impl NovoApp {
                     .desired_width(f32::INFINITY),
             );
             self.anchor("issues.waive_reason", field.rect, "Reason");
+            if std::mem::take(&mut self.wb.issue_ui.waive_focus) {
+                field.request_focus();
+            }
             if self.wb.issue_ui.waiver_date.is_empty() {
                 self.wb.issue_ui.waiver_date = crate::app::revisions::today();
             }
@@ -945,6 +961,24 @@ impl NovoApp {
         }
     }
 
+    /// "Use the PE block": every PE terminal ordered as the blue feed-through
+    /// block gets the green-yellow one, as one undo step.
+    pub(super) fn use_pe_block(&mut self) {
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        match doc.transact("Use the PE terminal block", novo_checks::use_pe_block) {
+            Ok((changed, changes)) => {
+                self.changed_outside_canvas(&changes);
+                self.message(
+                    Level::Info,
+                    format!("{changed} PE terminals now order 3044092 (UT 2,5-PE)"),
+                );
+            }
+            Err(e) => self.message(Level::Error, format!("Could not change the block: {e}")),
+        }
+    }
+
     /// "Convert to 3-pole" on a one-pole contact in a three-phase feed: the
     /// device's contacts become one 3-pole power contact symbol, tag and
     /// wires kept, as one undo step.
@@ -1067,6 +1101,15 @@ impl NovoApp {
             AnyId::Symbol(s) => Some(*s),
             _ => None,
         });
+        // A strip's "terminals N have no part" lands on N, not on the strip's first terminal
+        // (FW-63). The marks stay: a waiver is stored against them.
+        let (page, symbol) = (problem.kind == novo_checks::ProblemKind::MissingPart)
+            .then(|| {
+                let project = self.backend.document()?.project();
+                bare_terminal_symbol(project, symbol?)
+            })
+            .flatten()
+            .map_or((page, symbol), |(page, s)| (page, Some(s)));
         self.jump(Place { page, symbol }, true);
         self.wb.issue_ui.jumped = symbol.map(|s| (problem.message.clone(), s));
         // A problem that names several symbols (a tag used twice) selects
@@ -1095,6 +1138,25 @@ impl NovoApp {
 }
 
 /// F8 can go there: a page of the drawing, or a spot on a mounting plate.
+/// The first drawn terminal without a part on the strip that `symbol` draws a terminal of.
+fn bare_terminal_symbol(
+    project: &Project,
+    symbol: novo_core::SymbolId,
+) -> Option<(PageId, novo_core::SymbolId)> {
+    let novo_core::SymbolRole::Terminal { terminals } = &project.symbol(symbol)?.role else {
+        return None;
+    };
+    let strip = project.terminal(*terminals.first()?)?.strip;
+    project
+        .terminals_of_strip(strip)
+        .into_iter()
+        .filter(|t| novo_terminals::terminal_part(project, t.id).is_none())
+        .find_map(|t| {
+            let s = project.symbols_of_terminal(t.id).into_iter().next()?;
+            Some((s.page, s.id))
+        })
+}
+
 fn jumpable(p: &Problem) -> bool {
     p.page.is_some()
         || super::flags::draft(p).is_some_and(|draft| {
@@ -1277,5 +1339,36 @@ mod standard_label_tests {
         assert!(fix_hint("nfpa79.neutral-colour").contains("white or grey"));
         assert!(fix_hint("nfpa79.pe-colour").contains("green or green-yellow"));
         assert!(fix_hint("iec60204.pe-colour").contains("green-yellow"));
+    }
+}
+
+#[cfg(test)]
+mod jump_tests {
+    use super::{bare_terminal_symbol, open_problems};
+    use crate::app::gate1_tests::Drive;
+    use novo_checks::ProblemKind;
+    use novo_core::{AnyId, SymbolRole};
+
+    /// FW-63: the example's "-X0 terminals N have no part" lands on N.
+    #[test]
+    fn a_strip_note_lands_on_the_terminal_without_a_part() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(dir.path());
+        d.app.open_example();
+        d.frame();
+        let project = d.app.backend.document().unwrap().project();
+        let problem = open_problems(project)
+            .into_iter()
+            .find(|p| p.message.contains("terminals N have no part"))
+            .expect("the example has the note");
+        assert_eq!(problem.kind, ProblemKind::MissingPart);
+        let AnyId::Symbol(first) = problem.at[0] else {
+            panic!("a drawn mark")
+        };
+        let (_, landed) = bare_terminal_symbol(project, first).unwrap();
+        let SymbolRole::Terminal { terminals } = &project.symbol(landed).unwrap().role else {
+            panic!("a terminal symbol")
+        };
+        assert_eq!(project.terminal(terminals[0]).unwrap().name, "N");
     }
 }

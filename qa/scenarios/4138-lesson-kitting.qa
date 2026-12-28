@@ -66,19 +66,21 @@ wait 12
 note step 7 shopping
 expect "The shopping list"
 shot 07-shopping-card
-wait 12
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
+try click_text "Skip step"
+wait 25
 shot 07-shopping-after
 check_layout
-try click_text "Next"
-wait 12
 note step 8 stock
 expect "Tell it what you hold"
 shot 08-stock-card
-wait 12
+note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
+try click_text "Skip step"
+wait 25
 shot 08-stock-after
 check_layout
-try click_text "Next"
-wait 12
 note step 9 export
 expect "Print the kitting list"
 shot 09-export-card

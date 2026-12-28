@@ -127,7 +127,8 @@ pub fn place(
                     }
                 }
                 None => {
-                    let tag = new_device_tag(tx.project(), page, letter, options.numbering);
+                    let at = placement.origin;
+                    let tag = new_device_tag_at(tx.project(), page, letter, at, options.numbering);
                     add_device_for(tx, symbol, tag, symbol.name.clone())?
                 }
             };

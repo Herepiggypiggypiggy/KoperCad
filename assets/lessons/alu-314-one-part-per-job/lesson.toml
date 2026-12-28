@@ -64,6 +64,11 @@ text_nl = """
 Klik op het tabblad Quality. Elk onderdeel krijgt een score voor wat zijn gegevens bevatten en de chips na **Gaps:** tellen de onderdelen waar een soort gegevens ontbreekt. Klik op Price.
 De startcatalogus heeft helemaal geen prijzen, dus die chip telt elk onderdeel.
 """
+expect = { signal = "parts_price_gap_shown" }
+how = ["Click the {ui:parts.tab_quality}.", "Click the {ui:parts.quality_price} after Gaps."]
+how_nl = ["Klik op de {ui:parts.tab_quality}.", "Klik op de {ui:parts.quality_price} na Gaps."]
+point = { ui = "parts.quality_price" }
+solve = [ { ui_click = "parts.tab_quality" }, { ui_click = "parts.quality_price" } ]
 
 [[step]]
 id = "price-source"
@@ -88,6 +93,11 @@ text_nl = """
 Klik op het tabblad Duplicates. Een groep is een verzameling onderdelen die hetzelfde artikel twee keer kan zijn. De reden staat erbij, bijvoorbeeld "Same type number, different order numbers".
 Klik op een groep om de onderdelen naast elkaar te vergelijken.
 """
+expect = { signal = "parts_duplicate_picked" }
+how = ["Click the {ui:parts.tab_duplicates}.", "Click a group in the list."]
+how_nl = ["Klik op de {ui:parts.tab_duplicates}.", "Klik op een groep in de lijst."]
+point = { ui = "parts.duplicate_first" }
+solve = [ { ui_click = "parts.tab_duplicates" }, { ui_click = "parts.duplicate_first" } ]
 
 [[step]]
 id = "same-type"

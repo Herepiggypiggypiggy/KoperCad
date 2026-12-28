@@ -1,6 +1,6 @@
 //! Small shared helpers for interface motion: easing and the fade of a
 //! short-lived element. Everything here is pure, so it is tested without a
-//! window. The ambient clock (`clock`, `FRAME`) is the one place that decides
+//! window. The ambient clock (`clock`, `frame_spacing`) is the one place that decides
 //! whether fans, air and the drill cue move. With Reduce motion on, `toast_alpha` is always fully opaque and
 //! `toast_settled` is always true: nothing eases and nothing asks for repaints.
 
@@ -14,7 +14,24 @@ pub(super) const FADE_OUT: Duration = Duration::from_millis(300);
 
 /// Frame spacing while something moves: 30 pictures a second is smooth for a
 /// slow spin and half the cost of a full redraw rate.
-pub(super) const FRAME: Duration = Duration::from_millis(33);
+const FRAME: Duration = Duration::from_millis(33);
+/// The spacing with light animation: half as many pictures again, for a slow
+/// computer or a long day on battery.
+const FRAME_LIGHT: Duration = Duration::from_millis(66);
+
+/// The Animations choice in Preferences, put where code with only a `Ui`
+/// can read it.
+pub(super) fn publish_light(ctx: &egui::Context, light: bool) {
+    ctx.data_mut(|d| d.insert_temp(egui::Id::new("light_animation"), light));
+}
+
+/// The time to leave between two pictures of something that moves.
+pub(super) fn frame_spacing(ctx: &egui::Context) -> Duration {
+    let light = ctx
+        .data(|d| d.get_temp::<bool>(egui::Id::new("light_animation")))
+        .unwrap_or(false);
+    if light { FRAME_LIGHT } else { FRAME }
+}
 
 /// Seconds on the animation clock, or `None` for a still picture: Reduce
 /// motion, the test harness (see `control::still_pictures`), or a window
@@ -66,7 +83,7 @@ pub(super) fn fan_icon(ui: &mut egui::Ui, size: f32, colour: egui::Color32) -> e
         painter.add(egui::Shape::line(blade.to_vec(), stroke));
     }
     if time.is_some() {
-        ui.ctx().request_repaint_after(FRAME);
+        ui.ctx().request_repaint_after(frame_spacing(ui.ctx()));
     }
     response
 }
