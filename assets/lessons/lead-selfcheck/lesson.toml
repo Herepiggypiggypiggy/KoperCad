@@ -142,7 +142,7 @@ how = [
 how_nl = [
   "Open {ui:menu.Check} en kies {ui:cmd.check.problems}.",
 ]
-expect = { gate = "checks" }
+expect = { all = [ { command = "check.problems" }, { gate = "checks" } ] }
 pause = true
 solve = [ { command = "check.problems" } ]
 
