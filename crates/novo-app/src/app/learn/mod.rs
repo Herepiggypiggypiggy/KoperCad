@@ -1579,6 +1579,9 @@ impl NovoApp {
                 }
             }
         }
+        if self.wb.engineering.safety.is_some() {
+            facts.showing.insert("safety.window".into());
+        }
         facts.enclosure_depth = self.learn_enclosure_depth(project);
         facts.faults = self.wb.live.defects.fault_names();
         facts.fault_count = self.wb.live.defects.count();
