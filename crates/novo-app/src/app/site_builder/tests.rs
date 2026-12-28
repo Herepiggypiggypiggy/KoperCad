@@ -928,7 +928,7 @@ fn a_supply_link_that_cannot_work_is_an_error() {
         .unwrap();
         all_findings(&site, &Default::default(), &ratings)
             .into_iter()
-            .filter(|f| f.code == "SB-02")
+            .filter(|f| f.code == "SB-02" || f.code == "SB-04")
             .map(|f| (f.severity, f.message))
             .collect::<Vec<_>>()
     };
@@ -953,7 +953,7 @@ fn the_examples_have_no_link_that_cannot_work() {
         load(&mut site, &palette).unwrap();
         let bad: Vec<_> = all_findings(&site, &Default::default(), &ratings)
             .into_iter()
-            .filter(|f| f.code == "SB-02")
+            .filter(|f| f.code == "SB-02" || f.code == "SB-04")
             .map(|f| f.message)
             .collect();
         assert_eq!(bad, Vec::<String>::new(), "{name}");
@@ -1166,4 +1166,142 @@ fn an_undo_while_the_machines_are_drawn_writes_nothing() {
     let notice = wait_for_generate(&mut d);
     assert!(notice.contains("nothing was generated"), "{notice}");
     assert_eq!(devices(&d), before);
+}
+
+#[test]
+fn generate_picks_breakers_for_the_sites_fault_current() {
+    use novo_site::model::regen::Accept;
+    use novo_site::model::store;
+    // A weak supply, the usual ones, a strong one and one no planning breaker can break.
+    for (ka, class) in [
+        (6.0, 10.0),
+        (10.0, 10.0),
+        (20.0, 25.0),
+        (30.0, 36.0),
+        (50.0, 50.0),
+        (120.0, 100.0),
+    ] {
+        let mut site = Site::new("T");
+        super::example::water_bottling(&mut site, &example_palette()).unwrap();
+        site.supply.short_circuit_ka.value = ka;
+        let mut doc = novo_core::Document::default();
+        doc.transact("site", |tx| store::save_in(tx, &site))
+            .unwrap();
+        let (want, pages) = desired(&site);
+        let plan = store::plan(doc.project(), &want, &scope(&site)).unwrap();
+        let projects = build_projects(&site, &plan).unwrap();
+        let accept = Accept::all(&plan);
+        let mut g = PageGen { pages, projects };
+        store::apply(&mut doc, "Generate", &plan, &want, &accept, &mut g).unwrap();
+        assert_eq!(
+            doc.project()
+                .info()
+                .properties
+                .get("supply.short_circuit_ka"),
+            Some(&novo_core::Value::Float(ka)),
+            "the drawings carry the site's fault current, so Check tests against it"
+        );
+        let rated: std::collections::BTreeSet<String> = doc
+            .project()
+            .parts()
+            .filter_map(|q| q.properties.get("breaking_capacity_ka"))
+            .map(|v| format!("{v:?}"))
+            .collect();
+        assert_eq!(
+            rated,
+            [format!("{:?}", novo_core::Value::Float(class))].into(),
+            "{ka} kA"
+        );
+        let under: Vec<String> = novo_checks::check(doc.project())
+            .into_iter()
+            .map(|p| p.message)
+            .filter(|m| m.contains("only breaks"))
+            .collect();
+        println!("{ka} kA: {class} kA breakers, {} findings", under.len());
+        if ka > class {
+            // Above the largest planning class Check says so, device by device.
+            assert!(!under.is_empty(), "{ka} kA");
+            println!("{}", under[0]);
+        } else {
+            assert!(under.is_empty(), "{ka} kA: {under:?}");
+        }
+    }
+}
+
+/// The SB-04 findings of a site built from kit modules, as (severity, message).
+fn pressure_findings(
+    modules: &[&str],
+    links: &[(usize, &str, usize, &str)],
+    descriptors: Vec<novo_site::interface::ModuleDescriptor>,
+) -> Vec<(novo_site::model::Severity, String)> {
+    let palette = example_palette();
+    let mut site = Site::new("T");
+    let ids: Vec<_> = modules
+        .iter()
+        .enumerate()
+        .map(|(n, id)| {
+            let e = palette
+                .iter()
+                .find(|e| e.snapshot.module_id == *id)
+                .unwrap_or_else(|| panic!("no module {id}"));
+            place(&mut site, e, 2000.0 + 6000.0 * n as f64, 2000.0, 100.0).unwrap()
+        })
+        .collect();
+    for &(a, from, b, to) in links {
+        link(
+            &mut site,
+            PortRef::new(ids[a], from),
+            PortRef::new(ids[b], to),
+        )
+        .unwrap();
+    }
+    let ratings = novo_site::report::ratings_of(descriptors);
+    all_findings(&site, &Default::default(), &ratings)
+        .into_iter()
+        .filter(|f| f.code == "SB-04")
+        .map(|f| (f.severity, f.message))
+        .collect()
+}
+
+#[test]
+fn low_or_high_water_pressure_is_a_warning() {
+    use novo_site::model::Severity;
+    let treatment = "water-treatment.unit";
+    let filler = "packaging.filler-water";
+    let booster = "pump-station.booster";
+
+    // The skid's 1.5 bar straight into a filler that needs 2 bar.
+    let found = pressure_findings(
+        &[treatment, filler],
+        &[(0, "treated_out", 1, "inlet")],
+        kit_descriptors(),
+    );
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(found[0].0, Severity::Warning);
+    assert!(found[0].1.contains("needs 2 bar"), "{}", found[0].1);
+
+    // A booster set between them meets it.
+    let found = pressure_findings(
+        &[treatment, booster, filler],
+        &[(0, "treated_out", 1, "inlet"), (1, "outlet", 2, "inlet")],
+        kit_descriptors(),
+    );
+    assert_eq!(found, Vec::new());
+
+    // The booster's 6 bar into an inlet rated for less than that.
+    let mut rated_low = kit_descriptors();
+    for d in &mut rated_low {
+        if d.id().to_string() != "packaging.filler-water" {
+            continue;
+        }
+        for port in &mut d.ports {
+            if let novo_site::interface::PortSpec::Fluid(f) = &mut port.spec {
+                f.max_pressure_bar = Some(4.0);
+            }
+        }
+    }
+    let found = pressure_findings(&[booster, filler], &[(0, "outlet", 1, "inlet")], rated_low);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(found[0].0, Severity::Warning);
+    assert!(found[0].1.contains("rated for 4 bar"), "{}", found[0].1);
 }

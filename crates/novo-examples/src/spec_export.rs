@@ -142,7 +142,33 @@ pub fn export(project: &Project, id: &str) -> Exported {
     }
     let strips: Vec<StripSpec> = strip_blocks
         .into_iter()
-        .map(|(tag, blocks)| StripSpec { tag, blocks })
+        .map(|(tag, blocks)| {
+            let conductor_mm2 = strip_tags
+                .iter()
+                .find(|(_, t)| **t == tag)
+                .and_then(|(id, _)| project.device(*id))
+                .and_then(|d| {
+                    let key = novo_terminals::strip_part_key(novo_core::TerminalKind::Feedthrough);
+                    match d.properties.get(&key) {
+                        Some(Value::Int(part)) => project
+                            .parts()
+                            .find(|p| i64::try_from(p.id.0).ok() == Some(*part)),
+                        _ => None,
+                    }
+                })
+                .and_then(|p| {
+                    novo_parts::TERMINAL_SIZES
+                        .iter()
+                        .find(|s| s.feed_through == p.order_number)
+                })
+                .filter(|s| s.nominal_mm2 > 2.5)
+                .map(|s| s.nominal_mm2);
+            StripSpec {
+                tag,
+                blocks,
+                conductor_mm2,
+            }
+        })
         .collect();
 
     // PLC cards: a Plc device whose part carries the channel layout.

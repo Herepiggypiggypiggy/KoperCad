@@ -139,6 +139,8 @@ const MIXING_LINE: &str = include_str!("../../../../../examples/plc-cabinet/plc/
 #[derive(Default)]
 pub(crate) struct PlcRun {
     pub(in crate::app) window: bool,
+    /// The control a lesson step that just opened points at: scrolled into view once.
+    pub(in crate::app) reveal: Option<String>,
     text: String,
     path: Option<PathBuf>,
     /// The parse error of the last Run, with its place.
@@ -324,6 +326,11 @@ impl NovoApp {
     pub(in crate::app) fn open_plc_program(&mut self) {
         if !self.wb.live.on {
             self.toggle_live();
+            // The live view came on by itself: say why, and why something may be pulled in.
+            self.message(
+                Level::Info,
+                "Live view switched on for the PLC program. The program drives its outputs, so a relay can pull in before you press anything.",
+            );
         }
         self.wb.live.plc.window = true;
     }
@@ -600,6 +607,17 @@ impl NovoApp {
                 if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
                     monitor(ui, looped);
                 }
+                if let Some(spot) = plc
+                    .reveal
+                    .as_deref()
+                    .and_then(|want| spots.iter().find(|s| s.0 == want))
+                {
+                    ui.scroll_to_rect(spot.1, Some(egui::Align::Center));
+                    plc.reveal = None;
+                }
+                // A control scrolled out of the window gets no ring: it would lie on
+                // whatever is drawn in its place (PC2-291).
+                spots.retain(|s| s.3 || ui.is_rect_visible(s.1));
             });
         if !open {
             self.wb.live.plc.window = false;

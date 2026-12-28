@@ -110,7 +110,7 @@ fn every_shipped_example_passes_its_routing_and_3d_checks() {
 /// Examples where a motor is meant to run again by itself, and say so. Keep this short.
 const RESTARTS_ON_PURPOSE: &[(&str, &str)] = &[];
 
-/// After an emergency stop, a breaker or overload trip, or the return of the supply, no motor of a
+/// After a stop button, an emergency stop, a breaker or overload trip, or the return of the supply, no motor of a
 /// shipped example runs again until somebody starts it.
 #[test]
 fn no_shipped_example_restarts_a_motor_by_itself() {
@@ -136,6 +136,8 @@ const KEPT_PRESSED_IS_NO_START: &[&str] = &[
     "estop-machine",
     "hoist-basic",
     "roller-door",
+    "site-plant",
+    "template-motor-control-centre",
 ];
 
 #[test]
@@ -153,6 +155,26 @@ fn a_start_button_kept_pressed_or_stuck_starts_nothing_again() {
             );
         }
     }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// The control centre template with reversing feeders is not a shipped example, so the loop above
+/// does not build it.
+#[test]
+fn a_reversing_control_centre_starts_nothing_again_either() {
+    use novo_examples::gallery::template::plants::{Plant, PlantOptions, build_plant_template_on};
+    let mut options = PlantOptions::new(Plant::ControlCentre);
+    options.extra = true;
+    let mut doc = novo_core::Document::new(novo_core::Project::new(""));
+    build_plant_template_on(&mut doc, "2026-01-01", options).expect("template");
+    let failures: Vec<String> = [StartButton::Held, StartButton::Stuck]
+        .into_iter()
+        .flat_map(|start| {
+            restarts(doc.project(), start)
+                .into_iter()
+                .map(move |f| format!("({start:?}): {f}"))
+        })
+        .collect();
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
@@ -189,6 +211,8 @@ fn restarts(project: &Project, how: StartButton) -> Vec<String> {
             }
         } else if has("operators/selector_no") || has("operators/keyswitch_no") {
             held.push(tag);
+        } else if has("operators/pushbutton_nc") {
+            trips.push((tag, "stop button"));
         } else if has("emergency_stop") {
             trips.push((tag, "emergency stop"));
         } else if has("switch_disconnector") {
@@ -282,6 +306,7 @@ fn restarts(project: &Project, how: StartButton) -> Vec<String> {
     // motors takes four simulations instead of hundreds.
     let kind = |tag: &String| trips.iter().find(|t| &t.0 == tag).map(|t| t.1);
     let failures: Vec<String> = [
+        "stop button",
         "emergency stop",
         "breaker",
         "motor protection",
