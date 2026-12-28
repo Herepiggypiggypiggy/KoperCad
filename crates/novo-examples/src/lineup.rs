@@ -1949,11 +1949,7 @@ impl Lineup {
         let per = self.power_per_page;
         for (ci, chunk) in feeders.chunks(per).enumerate() {
             let first = ci * per;
-            let page = s.page(&format!(
-                "Power: feeders {} to {}",
-                first + 11,
-                first + chunk.len() + 10
-            ));
+            let page = s.page(&feeders_title("Power: feeder", first + 11, chunk.len()));
             for (j, f) in chunk.iter().enumerate() {
                 power_feeder(
                     s,
@@ -1969,11 +1965,7 @@ impl Lineup {
 
         for (ci, chunk) in feeders.chunks(3).enumerate() {
             let first = ci * 3;
-            let page = s.page(&format!(
-                "Control: feeders {} to {}",
-                first + 11,
-                first + chunk.len() + 10
-            ));
+            let page = s.page(&feeders_title("Control: feeder", first + 11, chunk.len()));
             let bay = ci + 1;
             let zone = zone_tag(bay);
             s.device(
@@ -2454,4 +2446,29 @@ fn wiring_text(s: &Draft) -> String {
         out.push(String::new());
     }
     out.join("\n")
+}
+
+/// The title of a page of feeders: "Power: feeders 11 to 13", or "Power: feeder 11"
+/// when the page holds one.
+fn feeders_title(one: &str, first: usize, count: usize) -> String {
+    if count == 1 {
+        format!("{one} {first}")
+    } else {
+        format!("{one}s {first} to {}", first + count - 1)
+    }
+}
+
+#[cfg(test)]
+mod title_tests {
+    #[test]
+    fn a_page_with_one_feeder_names_the_one() {
+        assert_eq!(
+            super::feeders_title("Power: feeder", 11, 1),
+            "Power: feeder 11"
+        );
+        assert_eq!(
+            super::feeders_title("Power: feeder", 11, 3),
+            "Power: feeders 11 to 13"
+        );
+    }
 }

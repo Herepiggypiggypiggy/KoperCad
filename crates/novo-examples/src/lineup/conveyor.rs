@@ -688,10 +688,10 @@ Sizes and ratings are planning values (estimate), not a verified design.",
         let x1 = s.strip(1);
         for (ci, chunk) in self.belts.chunks(PER_PAGE).enumerate() {
             let first = ci * PER_PAGE;
-            let page = s.page(&format!(
-                "Belt motor feeders {} to {}",
+            let page = s.page(&super::feeders_title(
+                "Belt motor feeder",
                 first + 1,
-                first + chunk.len()
+                chunk.len(),
             ));
             for (j, b) in chunk.iter().enumerate() {
                 let n = tag_no(first + j + 1);
