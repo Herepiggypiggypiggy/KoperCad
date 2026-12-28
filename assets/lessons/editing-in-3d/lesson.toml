@@ -137,11 +137,11 @@ title = "Show the wire runs"
 title_nl = "Toon de draadtrajecten"
 text = """
 The wire run view lights up the **routed path** of a wire along the ducts it lies in, outlines each duct in its fill colour, and marks the cabinet entry point.
-Click a wire, or a row of the list, and the Run card opens at the left: how the length was found, how full each duct is and what is not checked.
+Click a wire, or a row of the list, and the Run card opens inside the Wire runs panel at the right: how the length was found, how full each duct is and what is not checked.
 """
 text_nl = """
 De weergave van draadtrajecten licht het **gerouteerde pad** van een draad op langs de kanalen waarin hij ligt, omrandt elk kanaal in zijn vulkleur en markeert het ingangspunt van de kast.
-Klik op een draad, of een rij van de lijst, en de Run-kaart opent links: hoe de lengte is gevonden, hoe vol elk kanaal is en wat niet is gecontroleerd.
+Klik op een draad, of een rij van de lijst, en de Run-kaart opent rechts in het paneel Wire runs: hoe de lengte is gevonden, hoe vol elk kanaal is en wat niet is gecontroleerd.
 """
 how = [
   "Press {key:view.command_palette}, type **wire runs** and choose {ui:cmd.view.3d_wire_runs}.",
@@ -172,8 +172,8 @@ Alleen het deel **binnen** de kast wordt getekend. Vanaf het ingangspunt naar bu
 id = "fill"
 title = "An over-full duct is visible from across the panel"
 title_nl = "Een overvol kanaal is zichtbaar van over het paneel"
-text = "Each duct body takes the colour of its fill tone, the same tones as the route screen on the plate. The colour is a cue only: the tooltip and the route screen carry the numbers. Move a wire or widen a duct until the red turns green."
-text_nl = "Elk kanaal neemt de kleur van zijn vultoon aan, dezelfde tonen als het routescherm op de plaat. De kleur is slechts een aanwijzing: de tooltip en het routescherm hebben de getallen. Verplaats een draad of verbreed een kanaal tot het rood groen wordt."
+text = "Each duct body takes the colour of its fill tone, the same tones as the route screen on the plate. The colour is a cue only: the tooltip and the route screen carry the numbers. This example has no red duct. In a project that has one, move a wire or widen that duct until the red turns green."
+text_nl = "Elk kanaal neemt de kleur van zijn vultoon aan, dezelfde tonen als het routescherm op de plaat. De kleur is slechts een aanwijzing: de tooltip en het routescherm hebben de getallen. Dit voorbeeld heeft geen rood kanaal. Heeft een project er wel een, verplaats dan een draad of verbreed dat kanaal tot het rood groen wordt."
 
 [[step]]
 id = "section"

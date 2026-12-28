@@ -65,11 +65,19 @@ Klik in het tekstvak en typ de regel hieronder. Hij noemt twee variabelen met hu
 """
 how = [
   "Click {ui:plc.text}.",
-  "Type: **PROGRAM Jog VAR start AT %IX0.0 : BOOL; run AT %QX0.0 : BOOL; END_VAR run := start;**",
+  "Type: **PROGRAM Jog VAR**",
+  "Press Enter, then type: **start AT %IX0.0 : BOOL;**",
+  "Press Enter, then type: **run AT %QX0.0 : BOOL;**",
+  "Press Enter, then type: **END_VAR**",
+  "Press Enter, then type: **run := start;**",
 ]
 how_nl = [
   "Klik op {ui:plc.text}.",
-  "Typ: **PROGRAM Jog VAR start AT %IX0.0 : BOOL; run AT %QX0.0 : BOOL; END_VAR run := start;**",
+  "Typ: **PROGRAM Jog VAR**",
+  "Druk op Enter en typ dan: **start AT %IX0.0 : BOOL;**",
+  "Druk op Enter en typ dan: **run AT %QX0.0 : BOOL;**",
+  "Druk op Enter en typ dan: **END_VAR**",
+  "Druk op Enter en typ dan: **run := start;**",
 ]
 hints = ["Capitals matter for the words PROGRAM, VAR, AT, BOOL and END_VAR. The percent signs belong to the addresses."]
 hints_nl = ["Hoofdletters tellen bij de woorden PROGRAM, VAR, AT, BOOL en END_VAR. De procenttekens horen bij de adressen."]

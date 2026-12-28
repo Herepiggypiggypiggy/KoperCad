@@ -83,8 +83,8 @@ expect "Say why it failed"
 shot 09-reason-card
 text "loose at the strip"
 wait 6
-# Enter, as the card offers: at 1366x768 the Fail button moves below the fold once the note box opens.
-key Enter
+# Fail again, as the card offers: the walk card scrolls its Fail button back into view when the note box opens (B7-235).
+click_anchor commissioning.fail
 wait 10
 wait 12
 shot 09-reason-after

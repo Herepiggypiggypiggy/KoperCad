@@ -123,7 +123,7 @@ impl NovoApp {
                 super::panel::fill_above(ui, 44.0, |ui| {
                     for (n, entry) in all.iter().enumerate() {
                         ui.add_space(6.0);
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             ui.strong(&entry.title);
                             if n < fresh {
                                 ui.weak("new");

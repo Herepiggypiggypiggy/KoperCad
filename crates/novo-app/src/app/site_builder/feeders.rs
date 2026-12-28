@@ -172,6 +172,7 @@ pub(super) fn build(site: &Site, f: &Feeders) -> Result<Document, String> {
                 title: "site emergency stop".to_owned(),
             }]),
             area: None,
+            spares: 0,
         });
     }
     let spec = lineup.build_spec().map_err(|e| e.to_string())?;

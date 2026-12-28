@@ -35,6 +35,19 @@ pub(in crate::app) fn draws(inst: &Instance) -> bool {
         && inst.wizard.get("generator").is_some_and(|g| runnable(g))
 }
 
+const FAULT_CURRENT: &str = "short_circuit_ka";
+
+/// The machine's answers as its generator gets them: the user's, and the fault current of the
+/// site's supply, which breakers are picked for.
+pub(in crate::app) fn wizard(site: &Site, inst: &Instance) -> BTreeMap<String, String> {
+    let mut all = inst.wizard.clone();
+    all.insert(
+        FAULT_CURRENT.to_owned(),
+        site.supply.short_circuit_ka.value.to_string(),
+    );
+    all
+}
+
 /// The machine's answers to the generator's questions, typed as the questions are; a question
 /// it does not answer takes the generator's default.
 fn values(
@@ -43,7 +56,8 @@ fn values(
 ) -> BTreeMap<String, serde_json::Value> {
     wizard
         .iter()
-        .filter(|(k, _)| spec.param(k).is_some())
+        // Every generator is told the site's fault current, though none asks the user for it.
+        .filter(|(k, _)| spec.param(k).is_some() || *k == FAULT_CURRENT)
         .map(|(k, v)| {
             let value = match serde_json::from_str::<serde_json::Value>(v) {
                 Ok(n) if n.is_number() || n.is_boolean() || n.is_array() => n,

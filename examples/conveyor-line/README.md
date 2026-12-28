@@ -8,7 +8,7 @@ controller. Five pages: supply and 24 V, belt feeders, sensors, control, protect
 
 Built from this spec folder (`kopercad-cli example build examples/conveyor-line out.kopercad`); the app builds
 the same spec from the copy embedded in the program. Find it in the app under Start centre, example gallery,
-"Conveyor line (example)". The walk-through `walkthroughs/start-sequence.json` runs in Simulate (line start,
+"Conveyor line (example)". A start button that is kept pressed or stuck starts nothing again after an emergency stop, a tripped breaker or a lost supply: a start release relay (K17) comes in only while the start button is up, and the run relay can only start through it. The walk-through `walkthroughs/held-start-restarts-nothing.json` checks it. The walk-through `walkthroughs/start-sequence.json` runs in Simulate (line start,
 belt sequence, a blocked belt 1, emergency stop) and is checked by the example gate.
 
 The sensors are drawn as two-wire switching outputs (a contact), so the simulation can block them. A real

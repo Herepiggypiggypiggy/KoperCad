@@ -895,7 +895,7 @@ kind = "symbol"
 page = "4"
 id = "s335"
 symbol = "iec/contacts/nc"
-at = [170.0, 40.0]
+at = [170.0, 64.0]
 tag = "=GNT+CAB-K12"
 
 [[element]]
@@ -903,7 +903,7 @@ kind = "symbol"
 page = "4"
 id = "s337"
 symbol = "iec/contacts/nc"
-at = [170.0, 64.0]
+at = [170.0, 88.0]
 tag = "=GNT+CAB-Q11"
 
 [[element]]
@@ -911,7 +911,7 @@ kind = "symbol"
 page = "4"
 id = "s339"
 symbol = "iec/coils/contactor"
-at = [170.0, 88.0]
+at = [170.0, 112.0]
 tag = "=GNT+CAB-K11"
 
 [[element]]
@@ -919,7 +919,7 @@ kind = "feed"
 page = "4"
 id = "s341"
 potential = "0V48"
-at = [170.0, 120.0]
+at = [170.0, 144.0]
 down = true
 
 [[element]]
@@ -935,7 +935,7 @@ kind = "symbol"
 page = "4"
 id = "s344"
 symbol = "iec/contacts/nc"
-at = [210.0, 40.0]
+at = [210.0, 64.0]
 tag = "=GNT+CAB-K11"
 
 [[element]]
@@ -943,7 +943,7 @@ kind = "symbol"
 page = "4"
 id = "s346"
 symbol = "iec/contacts/nc"
-at = [210.0, 64.0]
+at = [210.0, 88.0]
 tag = "=GNT+CAB-Q11"
 
 [[element]]
@@ -951,7 +951,7 @@ kind = "symbol"
 page = "4"
 id = "s348"
 symbol = "iec/coils/contactor"
-at = [210.0, 88.0]
+at = [210.0, 112.0]
 tag = "=GNT+CAB-K12"
 
 [[element]]
@@ -959,7 +959,7 @@ kind = "feed"
 page = "4"
 id = "s350"
 potential = "0V48"
-at = [210.0, 120.0]
+at = [210.0, 144.0]
 down = true
 
 [[element]]
@@ -1023,7 +1023,7 @@ kind = "symbol"
 page = "4"
 id = "s370"
 symbol = "iec/sensors/proximity_nc"
-at = [290.0, 40.0]
+at = [170.0, 40.0]
 tag = "=GNT+CAB-S11"
 
 [[element]]
@@ -1047,7 +1047,7 @@ kind = "symbol"
 page = "4"
 id = "s376"
 symbol = "iec/sensors/proximity_nc"
-at = [306.0, 40.0]
+at = [210.0, 40.0]
 tag = "=GNT+CAB-S12"
 
 [[element]]
@@ -1277,7 +1277,7 @@ kind = "symbol"
 page = "5"
 id = "s432"
 symbol = "iec/contacts/nc"
-at = [140.0, 40.0]
+at = [140.0, 64.0]
 tag = "=GNT+CAB-K24"
 
 [[element]]
@@ -1285,7 +1285,7 @@ kind = "symbol"
 page = "5"
 id = "s435"
 symbol = "iec/coils/relay"
-at = [140.0, 64.0]
+at = [140.0, 88.0]
 tag = "=GNT+CAB-K23"
 
 [[element]]
@@ -1293,7 +1293,7 @@ kind = "feed"
 page = "5"
 id = "s437"
 potential = "0V48"
-at = [140.0, 96.0]
+at = [140.0, 120.0]
 down = true
 
 [[element]]
@@ -1309,7 +1309,7 @@ kind = "symbol"
 page = "5"
 id = "s440"
 symbol = "iec/contacts/nc"
-at = [168.0, 40.0]
+at = [168.0, 64.0]
 tag = "=GNT+CAB-K23"
 
 [[element]]
@@ -1317,7 +1317,7 @@ kind = "symbol"
 page = "5"
 id = "s442"
 symbol = "iec/coils/relay"
-at = [168.0, 64.0]
+at = [168.0, 88.0]
 tag = "=GNT+CAB-K24"
 
 [[element]]
@@ -1325,7 +1325,7 @@ kind = "feed"
 page = "5"
 id = "s444"
 potential = "0V48"
-at = [168.0, 96.0]
+at = [168.0, 120.0]
 down = true
 
 [[element]]
@@ -1341,7 +1341,7 @@ kind = "symbol"
 page = "5"
 id = "s448"
 symbol = "iec/contacts/nc"
-at = [250.0, 40.0]
+at = [250.0, 64.0]
 tag = "=GNT+CAB-K27"
 
 [[element]]
@@ -1349,7 +1349,7 @@ kind = "symbol"
 page = "5"
 id = "s451"
 symbol = "iec/coils/relay"
-at = [250.0, 64.0]
+at = [250.0, 88.0]
 tag = "=GNT+CAB-K26"
 
 [[element]]
@@ -1357,7 +1357,7 @@ kind = "feed"
 page = "5"
 id = "s453"
 potential = "0V48"
-at = [250.0, 96.0]
+at = [250.0, 120.0]
 down = true
 
 [[element]]
@@ -1373,7 +1373,7 @@ kind = "symbol"
 page = "5"
 id = "s456"
 symbol = "iec/contacts/nc"
-at = [278.0, 40.0]
+at = [278.0, 64.0]
 tag = "=GNT+CAB-K26"
 
 [[element]]
@@ -1381,7 +1381,7 @@ kind = "symbol"
 page = "5"
 id = "s458"
 symbol = "iec/coils/relay"
-at = [278.0, 64.0]
+at = [278.0, 88.0]
 tag = "=GNT+CAB-K27"
 
 [[element]]
@@ -1389,7 +1389,7 @@ kind = "feed"
 page = "5"
 id = "s460"
 potential = "0V48"
-at = [278.0, 96.0]
+at = [278.0, 120.0]
 down = true
 
 [[element]]
@@ -1405,7 +1405,7 @@ kind = "symbol"
 page = "5"
 id = "s464"
 symbol = "iec/sensors/proximity_nc"
-at = [196.0, 40.0]
+at = [140.0, 40.0]
 tag = "=GNT+FLD-S21"
 
 [[element]]
@@ -1429,7 +1429,7 @@ kind = "symbol"
 page = "5"
 id = "s470"
 symbol = "iec/sensors/proximity_nc"
-at = [212.0, 40.0]
+at = [168.0, 40.0]
 tag = "=GNT+FLD-S22"
 
 [[element]]
@@ -1469,7 +1469,7 @@ kind = "symbol"
 page = "5"
 id = "s484"
 symbol = "iec/sensors/proximity_nc"
-at = [306.0, 40.0]
+at = [250.0, 40.0]
 tag = "=GNT+FLD-S23"
 
 [[element]]
@@ -1493,7 +1493,7 @@ kind = "symbol"
 page = "5"
 id = "s490"
 symbol = "iec/sensors/proximity_nc"
-at = [322.0, 40.0]
+at = [278.0, 40.0]
 tag = "=GNT+FLD-S24"
 
 [[element]]
@@ -1777,27 +1777,6 @@ kind = "junction"
 page = "3"
 id = "jx5"
 at = [214.0, 206.0]
-
-[[element]]
-kind = "feed"
-page = "1"
-id = "pm1"
-potential = "L1"
-at = [160.0, 54.0]
-
-[[element]]
-kind = "feed"
-page = "1"
-id = "pm2"
-potential = "L2"
-at = [168.0, 54.0]
-
-[[element]]
-kind = "feed"
-page = "1"
-id = "pm3"
-potential = "L3"
-at = [176.0, 54.0]
 
 [[element]]
 kind = "symbol"
@@ -2099,14 +2078,14 @@ page = "5"
 id = "gk29"
 symbol = "iec/coils/contactor"
 tag = "=GNT+CAB-K29"
-at = [412.0, 144.0]
+at = [380.0, 144.0]
 
 [[element]]
 kind = "feed"
 page = "5"
 id = "gk29f"
 potential = "0V48"
-at = [412.0, 176.0]
+at = [380.0, 176.0]
 down = true
 
 [[element]]
@@ -2487,7 +2466,7 @@ kind = "symbol"
 page = "1"
 id = "sto1"
 symbol = "iec/coils/contactor"
-at = [ 400.0, 78.0,]
+at = [ 350.0, 78.0,]
 tag = "=GNT+CAB-K17"
 
 [[element]]
@@ -2495,7 +2474,7 @@ kind = "feed"
 page = "1"
 id = "sto1g"
 potential = "0V48"
-at = [ 400.0, 102.0,]
+at = [ 350.0, 102.0,]
 down = true
 
 [[element]]
@@ -2511,7 +2490,7 @@ kind = "symbol"
 page = "1"
 id = "sto2"
 symbol = "iec/coils/contactor"
-at = [ 440.0, 78.0,]
+at = [ 378.0, 78.0,]
 tag = "=GNT+CAB-K18"
 
 [[element]]
@@ -2519,5 +2498,102 @@ kind = "feed"
 page = "1"
 id = "sto2g"
 potential = "0V48"
-at = [ 440.0, 102.0,]
+at = [ 378.0, 102.0,]
 down = true
+
+[[element]]
+kind = "junction"
+page = "1"
+id = "jt1"
+at = [112.0, 48.0]
+
+[[element]]
+kind = "junction"
+page = "1"
+id = "jt2"
+at = [128.0, 44.0]
+
+[[element]]
+kind = "junction"
+page = "1"
+id = "jt3"
+at = [56.0, 92.0]
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "stop1"
+symbol = "iec/modules/drive_vfd_control_rdy"
+pins = ["V24", "STO_A", "STO_B", "DI_FWD", "DI_BWD", "DI_UP", "DI_DWN", "DI_STEP2", "DI_EXTFLT", "BRAKE_C", "BRAKE_NO", "RDY_C", "RDY_NO"]
+at = [48.0, 128.0]
+tag = "=GNT+CAB-U21"
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "stop2"
+symbol = "iec/modules/drive_vfd_control_rdy"
+pins = ["V24", "STO_A", "STO_B", "DI_FWD", "DI_BWD", "DI_UP", "DI_DWN", "DI_STEP2", "DI_EXTFLT", "BRAKE_C", "BRAKE_NO", "RDY_C", "RDY_NO"]
+at = [168.0, 128.0]
+tag = "=GNT+CAB-U22"
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "stop3"
+symbol = "iec/modules/drive_vfd_control_rdy"
+pins = ["V24", "STO_A", "STO_B", "DI_FWD", "DI_BWD", "DI_UP", "DI_DWN", "DI_STEP2", "DI_EXTFLT", "BRAKE_C", "BRAKE_NO", "RDY_C", "RDY_NO"]
+at = [288.0, 128.0]
+tag = "=GNT+CAB-U23"
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "stoka"
+symbol = "iec/contacts/no"
+at = [80.0, 64.0]
+tag = "=GNT+CAB-K17"
+
+[[element]]
+kind = "symbol"
+page = "9"
+id = "stokb"
+symbol = "iec/contacts/no"
+at = [120.0, 64.0]
+tag = "=GNT+CAB-K18"
+
+[[element]]
+kind = "text"
+page = "9"
+text = "Safe torque off, two channels: a contact of -K17 feeds input STO_A and a contact of -K18 feeds input STO_B of every drive of this cabinet, from the drive 24 V.\nThe emergency stop drops the safety relay, both contacts open and the drives make no torque. A drawing of the wiring; no performance level or SIL is evaluated."
+at = [24.0, 272.0]
+
+[[element]]
+kind = "junction"
+page = "9"
+id = "stojv"
+at = [80.0, 52.0]
+
+[[element]]
+kind = "junction"
+page = "9"
+id = "stojka1"
+at = [56.0, 112.0]
+
+[[element]]
+kind = "junction"
+page = "9"
+id = "stojka2"
+at = [176.0, 112.0]
+
+[[element]]
+kind = "junction"
+page = "9"
+id = "stojkb1"
+at = [64.0, 120.0]
+
+[[element]]
+kind = "junction"
+page = "9"
+id = "stojkb2"
+at = [184.0, 120.0]

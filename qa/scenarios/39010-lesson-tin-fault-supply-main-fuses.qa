@@ -30,6 +30,8 @@ expect "Try the circuit"
 shot 03-try-card
 click_text "It is fine: the coil pulls in and stays in" Button
 wait 8
+hold_device -S1
+wait 12
 wait 12
 shot 03-try-after
 check_layout
@@ -38,6 +40,8 @@ wait 12
 note step 4 before
 expect "Before the fuses"
 shot 04-before-card
+hold_device -S0
+wait 12
 key ctrl+k
 wait 4
 text "Main circuit"

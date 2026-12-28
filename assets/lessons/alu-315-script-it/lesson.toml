@@ -163,12 +163,12 @@ text_nl = """
 De Python-module heet kopercad. Hij opent een projectbestand, bewerkt het met per bewerking één opdracht en één stap terugdraaien, en slaat op. Vandaag wordt hij uit de broncode gebouwd met maturin in een virtuele omgeving, wat geen beheerdersrechten vraagt. Hij zit niet in het installatieprogramma.
 """
 how = [
-  "Read the example in the file **crates/novo-py/README.md** of the source: create a project, add a page, place a symbol, connect, save.",
+  "A script reads like this: p = kopercad.Project.create(\"dol.novo\", name=\"DOL starter\"), page = p.add_page(\"1\", \"Main circuit\"), then p.place, p.connect and p.save().",
   "Note the rule that a file stays locked against the app while a script holds it open.",
   "Then press {ui:build_order.next}.",
 ]
 how_nl = [
-  "Lees het voorbeeld in het bestand **crates/novo-py/README.md** van de broncode: maak een project, voeg een pagina toe, plaats een symbool, verbind, bewaar.",
+  "Een script ziet er zo uit: p = kopercad.Project.create(\"dol.novo\", name=\"DOL starter\"), page = p.add_page(\"1\", \"Main circuit\"), dan p.place, p.connect en p.save().",
   "Let op de regel dat een bestand voor de app vergrendeld blijft zolang een script het open houdt.",
   "Druk dan op {ui:build_order.next}.",
 ]

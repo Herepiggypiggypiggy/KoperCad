@@ -939,12 +939,25 @@ fn gap_assign_parts_from_the_catalog() {
     assert_eq!(novo_parts::missing_parts(flow.project()).len(), 4 + 4);
 
     let catalog = novo_parts::Catalog::starter();
-    let devices: Vec<DeviceId> = flow.project().devices().map(|d| d.id).collect();
+    // Motors first: the current a protector is sized for comes from the motor's part.
+    let mut devices: Vec<DeviceId> = flow.project().devices().map(|d| d.id).collect();
+    devices.sort_by_key(|id| {
+        flow.project()
+            .device(*id)
+            .is_none_or(|d| d.tag.letter_code() != "M")
+    });
     for device in devices {
-        let part = novo_parts::suggest_for_device(&catalog, flow.project(), device, "", 1)
-            .into_iter()
-            .next()
-            .unwrap_or_else(|| panic!("no catalog part suggested for {device:?}"));
+        let part = novo_parts::suggest_for_device_loaded(
+            &catalog,
+            flow.project(),
+            device,
+            "",
+            1,
+            &novo_checks::motor_loads(flow.project()),
+        )
+        .into_iter()
+        .next()
+        .unwrap_or_else(|| panic!("no catalog part suggested for {device:?}"));
         let command = novo_parts::assign_part(
             flow.project(),
             &[device],
@@ -1187,17 +1200,30 @@ fn starter_with_parts<'a>(
     let (mut flow, page) = new_flow(library, dir);
     let s = build(&mut flow, page, true);
     let catalog = novo_parts::Catalog::starter();
-    let devices: Vec<DeviceId> = flow
+    // Motors first: the current a protector is sized for comes from the motor's part.
+    let mut devices: Vec<DeviceId> = flow
         .project()
         .devices()
         .filter(|d| d.id != s.x1)
         .map(|d| d.id)
         .collect();
+    devices.sort_by_key(|id| {
+        flow.project()
+            .device(*id)
+            .is_none_or(|d| d.tag.letter_code() != "M")
+    });
     for device in devices {
-        let part = novo_parts::suggest_for_device(&catalog, flow.project(), device, "", 1)
-            .into_iter()
-            .next()
-            .expect("a catalog part for every starter device");
+        let part = novo_parts::suggest_for_device_loaded(
+            &catalog,
+            flow.project(),
+            device,
+            "",
+            1,
+            &novo_checks::motor_loads(flow.project()),
+        )
+        .into_iter()
+        .next()
+        .expect("a catalog part for every starter device");
         let command = novo_parts::assign_part(
             flow.project(),
             &[device],
@@ -1311,7 +1337,7 @@ fn outputs_of_the_starter() {
                 "3044076",
                 [":1", ":2", ":3"].map(|n| format!("{x1}{n}")).join(", ")
             ),
-            (1, "3044089", format!("{x1}:PE")),
+            (1, "3044092", format!("{x1}:PE")),
         ]
         .map(|(q, order, by)| (q, order.to_string(), by))
     );

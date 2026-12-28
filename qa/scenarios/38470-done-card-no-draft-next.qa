@@ -1,0 +1,181 @@
+@title Done card offers no draft lesson
+@area Learn
+@sizes 1366x768 1920x1080
+fresh
+wait 30
+key ctrl+k
+wait 4
+text "The I/O list as a design tool"
+wait 6
+key Enter
+wait 60
+try click_text "4 of 16 channels: a quarter"
+wait 20
+try click_text "Off: the program reads Stop as pressed and stops"
+wait 20
+try click_text "3 spare rows: 18.75 % of 16"
+wait 20
+try click_text "The LED lights but the input never turns on"
+wait 20
+try click_text "Do it for me"
+wait 20
+try click_text "Next"
+wait 20
+try click_text "4 of 16 channels: a quarter"
+wait 20
+try click_text "Off: the program reads Stop as pressed and stops"
+wait 20
+try click_text "3 spare rows: 18.75 % of 16"
+wait 20
+try click_text "The LED lights but the input never turns on"
+wait 20
+try click_text "Do it for me"
+wait 20
+try click_text "Next"
+wait 20
+try click_text "4 of 16 channels: a quarter"
+wait 20
+try click_text "Off: the program reads Stop as pressed and stops"
+wait 20
+try click_text "3 spare rows: 18.75 % of 16"
+wait 20
+try click_text "The LED lights but the input never turns on"
+wait 20
+try click_text "Do it for me"
+wait 20
+try click_text "Next"
+wait 20
+try click_text "4 of 16 channels: a quarter"
+wait 20
+try click_text "Off: the program reads Stop as pressed and stops"
+wait 20
+try click_text "3 spare rows: 18.75 % of 16"
+wait 20
+try click_text "The LED lights but the input never turns on"
+wait 20
+try click_text "Do it for me"
+wait 20
+try click_text "Next"
+wait 20
+try click_text "4 of 16 channels: a quarter"
+wait 20
+try click_text "Off: the program reads Stop as pressed and stops"
+wait 20
+try click_text "3 spare rows: 18.75 % of 16"
+wait 20
+try click_text "The LED lights but the input never turns on"
+wait 20
+try click_text "Do it for me"
+wait 20
+try click_text "Next"
+wait 20
+try click_text "4 of 16 channels: a quarter"
+wait 20
+try click_text "Off: the program reads Stop as pressed and stops"
+wait 20
+try click_text "3 spare rows: 18.75 % of 16"
+wait 20
+try click_text "The LED lights but the input never turns on"
+wait 20
+try click_text "Do it for me"
+wait 20
+try click_text "Next"
+wait 20
+try click_text "4 of 16 channels: a quarter"
+wait 20
+try click_text "Off: the program reads Stop as pressed and stops"
+wait 20
+try click_text "3 spare rows: 18.75 % of 16"
+wait 20
+try click_text "The LED lights but the input never turns on"
+wait 20
+try click_text "Do it for me"
+wait 20
+try click_text "Next"
+wait 20
+try click_text "4 of 16 channels: a quarter"
+wait 20
+try click_text "Off: the program reads Stop as pressed and stops"
+wait 20
+try click_text "3 spare rows: 18.75 % of 16"
+wait 20
+try click_text "The LED lights but the input never turns on"
+wait 20
+try click_text "Do it for me"
+wait 20
+try click_text "Next"
+wait 20
+try click_text "4 of 16 channels: a quarter"
+wait 20
+try click_text "Off: the program reads Stop as pressed and stops"
+wait 20
+try click_text "3 spare rows: 18.75 % of 16"
+wait 20
+try click_text "The LED lights but the input never turns on"
+wait 20
+try click_text "Do it for me"
+wait 20
+try click_text "Next"
+wait 20
+try click_text "4 of 16 channels: a quarter"
+wait 20
+try click_text "Off: the program reads Stop as pressed and stops"
+wait 20
+try click_text "3 spare rows: 18.75 % of 16"
+wait 20
+try click_text "The LED lights but the input never turns on"
+wait 20
+try click_text "Do it for me"
+wait 20
+try click_text "Next"
+wait 20
+try click_text "4 of 16 channels: a quarter"
+wait 20
+try click_text "Off: the program reads Stop as pressed and stops"
+wait 20
+try click_text "3 spare rows: 18.75 % of 16"
+wait 20
+try click_text "The LED lights but the input never turns on"
+wait 20
+try click_text "Do it for me"
+wait 20
+try click_text "Next"
+wait 20
+try click_text "4 of 16 channels: a quarter"
+wait 20
+try click_text "Off: the program reads Stop as pressed and stops"
+wait 20
+try click_text "3 spare rows: 18.75 % of 16"
+wait 20
+try click_text "The LED lights but the input never turns on"
+wait 20
+try click_text "Do it for me"
+wait 20
+try click_text "Next"
+wait 20
+try click_text "4 of 16 channels: a quarter"
+wait 20
+try click_text "Off: the program reads Stop as pressed and stops"
+wait 20
+try click_text "3 spare rows: 18.75 % of 16"
+wait 20
+try click_text "The LED lights but the input never turns on"
+wait 20
+try click_text "Do it for me"
+wait 20
+try click_text "Next"
+wait 20
+try click_text "4 of 16 channels: a quarter"
+wait 20
+try click_text "Off: the program reads Stop as pressed and stops"
+wait 20
+try click_text "3 spare rows: 18.75 % of 16"
+wait 20
+try click_text "The LED lights but the input never turns on"
+wait 20
+try click_text "Do it for me"
+wait 20
+try click_text "Next"
+wait 20
+shot done
+expect_not "PROFINET"
