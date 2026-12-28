@@ -656,6 +656,161 @@ fn only_the_asked_wire_ticks_set_a_class_by_hand() {
     }
 }
 
+/// PC2-277: the card of the wire on the field side of X2 used to tick the step that asks for the
+/// drive's U wire.
+#[test]
+fn only_the_drive_u_wire_ticks_why_has_it_this_class() {
+    let mut lv = Lv::start("emc-net-classes");
+    skip_to(&mut lv, "pick-motor-wire");
+    let ctx = lv.d.ctx.clone();
+    if !lv.d.app.wb.emc_sch.on {
+        lv.d.app.run_command(&ctx, "view.emc_nets", None);
+    }
+    lv.frames(3);
+    // The wire on the field side of X2 carries the same number, 21, and runs on to the motor:
+    // the one the walk opened instead.
+    let other = {
+        let pr = lv.d.doc().project();
+        let drive = novo_learn::check::pins_named(pr, "-U1:U");
+        let on_drive: Vec<_> = drive.iter().flat_map(|p| pr.wires_at(*p)).collect();
+        pr.wires()
+            .find(|w| w.number.as_deref() == Some("21") && !on_drive.contains(&w.id))
+            .map(|w| (w.id, w.page))
+            .expect("the field side of wire 21")
+    };
+    lv.d.app.solve_page_id(other.1);
+    lv.frames(2);
+    lv.d.app
+        .canvas
+        .schematic()
+        .unwrap()
+        .pick_wire_part(Some(novo_canvas::model::WirePart {
+            wire: other.0,
+            kind: novo_canvas::model::WirePartKind::Segment(0),
+        }));
+    lv.frames(3);
+    lv.not_yet("pick-motor-wire");
+    let select =
+        serde_json::from_value(serde_json::json!({"select": "-U1:U~-X2:1", "pick": true})).unwrap();
+    lv.d.replay_op(&select).unwrap();
+    lv.frames(3);
+    lv.ticked("pick-motor-wire");
+}
+
+/// The three wires of the motor cable all tick the step that names any of them; another
+/// wire does not.
+#[test]
+fn only_a_motor_cable_wire_ticks_the_repair_pick() {
+    for (wire, ticks) in [
+        ("-G1:L+~-A1:L+", false),
+        ("-U1:U~-X2:1", true),
+        ("-U1:V~-X2:2", true),
+        ("-U1:W~-X2:3", true),
+    ] {
+        let mut lv = Lv::start("emc-fix-it");
+        skip_to(&mut lv, "pick");
+        let ctx = lv.d.ctx.clone();
+        if !lv.d.app.wb.emc_sch.on {
+            lv.d.app.run_command(&ctx, "view.emc_nets", None);
+        }
+        lv.frames(3);
+        let select =
+            serde_json::from_value(serde_json::json!({"select": wire, "pick": true})).unwrap();
+        lv.d.replay_op(&select).unwrap();
+        lv.frames(3);
+        if ticks {
+            lv.ticked("pick");
+        } else {
+            lv.not_yet("pick");
+        }
+    }
+}
+
+/// PC2-278: the panel's own "Close EMC view" button closed the view and left the step open.
+#[test]
+fn the_panels_close_button_ticks_switch_the_emc_view_off() {
+    let mut lv = Lv::start("emc-on-the-plate");
+    skip_to(&mut lv, "leave");
+    if !lv.d.app.cabinet.emc.on {
+        let ctx = lv.d.ctx.clone();
+        lv.d.app.run_command(&ctx, "cabinet.emc", None);
+        lv.d.app
+            .learn
+            .run
+            .as_mut()
+            .unwrap()
+            .retract(&novo_learn::Event::Command("cabinet.emc".into()));
+    }
+    lv.frames(4);
+    lv.not_yet("leave");
+    // The button is at the foot of the panel: wheel down to it, as a person does.
+    let button = lv
+        .widgets()
+        .into_iter()
+        .find(|(l, _)| l == "Close EMC view")
+        .expect("the panel's button")
+        .1
+        .center();
+    // Over the panel's upper part, clear of the hot spot list that scrolls by itself.
+    let over = egui::pos2(button.x, 240.0);
+    lv.d.frame_with(vec![egui::Event::PointerMoved(over)]);
+    for _ in 0..4 {
+        lv.d.frame_with(vec![egui::Event::MouseWheel {
+            unit: egui::MouseWheelUnit::Point,
+            delta: egui::vec2(0.0, -200.0),
+            phase: egui::TouchPhase::Move,
+            modifiers: egui::Modifiers::NONE,
+        }]);
+        lv.frames(2);
+    }
+    lv.click_label("Close EMC view");
+    lv.frames(3);
+    assert!(!lv.d.app.cabinet.emc.on, "the click closed the view");
+    lv.ticked("leave");
+}
+
+/// A refusal on another wire, then a click on the asked one, is not the refusal the step asks
+/// for.
+#[test]
+fn a_wire_number_refused_on_another_wire_does_not_tick() {
+    let mut lv = Lv::start("tin213-wire-number-locks");
+    for op in lesson_solve(&lv, "type-number") {
+        skip_to(&mut lv, "type-number");
+        lv.d.replay_op(&op).unwrap();
+        lv.frames(2);
+    }
+    skip_to(&mut lv, "refuse");
+    let pick = |lv: &mut Lv, wire: &str| {
+        let op = serde_json::from_value(serde_json::json!({ "select": wire })).unwrap();
+        lv.d.replay_op(&op).unwrap();
+        lv.frames(2);
+    };
+    let number = |lv: &mut Lv| {
+        let ctx = lv.d.ctx.clone();
+        lv.d.app.run_command(&ctx, "wires.set_number", Some("105"));
+        lv.frames(3);
+    };
+    pick(&mut lv, "-F1:4~-K1:3");
+    number(&mut lv);
+    lv.not_yet("refuse");
+    pick(&mut lv, "-K1:2~-F2:1");
+    lv.frames(3);
+    lv.not_yet("refuse");
+    number(&mut lv);
+    lv.ticked("refuse");
+}
+
+fn lesson_solve(lv: &Lv, id: &str) -> Vec<novo_learn::lesson::SolveOp> {
+    let run = lv.d.app.learn.run.as_ref().unwrap();
+    run.lesson()
+        .steps
+        .iter()
+        .find(|s| s.id == id)
+        .unwrap()
+        .solve
+        .clone()
+}
+
 /// PC2-165: the do-steps of the report designer lesson wait for the action.
 #[test]
 fn the_report_designer_steps_tick_on_what_they_ask_for() {
@@ -718,6 +873,24 @@ fn the_report_designer_steps_tick_on_what_they_ask_for() {
         click(&mut lv, button);
         lv.ticked(step);
     }
+}
+
+/// PC2-282: in the Reports workspace the step pointed at the menu button, not at the row.
+#[test]
+fn a_report_command_is_pointed_at_on_its_row_in_the_list() {
+    let mut lv = Lv::start("first-generated-pages");
+    skip_to(&mut lv, "read-toc");
+    // What the step before did: the Reports workspace with the contents open.
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "report.toc", None);
+    lv.frames(3);
+    // The Reports list is the left column; the menu button the ring used to sit on is at the
+    // very top of the window.
+    let ring = lv.d.app.learn_anchor("cmd.report.toc").expect("an anchor");
+    assert!(
+        ring.left() < 300.0 && ring.top() > 50.0,
+        "{ring:?} is not on the list row"
+    );
 }
 
 /// R2B55-2: in the live view a click on a contact that follows its coil selects it.
