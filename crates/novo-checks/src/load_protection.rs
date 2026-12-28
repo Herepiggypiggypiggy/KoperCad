@@ -11,7 +11,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use novo_core::{
-    AnyId, DeviceId, Endpoint, NetId, Netlist, PotentialId, PotentialKind, SymbolId,
+    AnyId, DeviceId, Endpoint, NetId, Netlist, PotentialId, PotentialKind, Project, SymbolId,
     SymbolInstance, SymbolRole, TerminalKind,
 };
 
@@ -39,6 +39,24 @@ fn is_load(symbol: &SymbolInstance) -> bool {
     ) || symbol.symbol.0.contains("socket")
 }
 
+/// A rectifier taken off a motor's own terminals (a brake rectifier): it passes
+/// no more than the motor feeder lets through, so the feeder's protection
+/// covers what it feeds.
+fn on_motor_terminals(project: &Project, netlist: &Netlist, supply: &SymbolInstance) -> bool {
+    (0..supply.pins.len())
+        .filter_map(|pin| netlist.net_of(Endpoint::pin(supply.id, u16::try_from(pin).ok()?)))
+        .any(|net| {
+            netlist
+                .net(net)
+                .endpoints
+                .iter()
+                .filter_map(|end| end.as_pin())
+                .filter_map(|pin| project.symbol(pin.symbol))
+                .any(|s| class_of(s) == Class::Motor && s.pins.iter().any(|p| p.name == "U1"))
+                && netlist.net(net).potentials.is_empty()
+        })
+}
+
 pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     let project = cx.project;
     let limited = |device: DeviceId| {
@@ -54,6 +72,9 @@ pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             continue;
         };
         if !symbol.symbol.0.contains("supplies/power_supply") {
+            continue;
+        }
+        if on_motor_terminals(project, netlist, symbol) {
             continue;
         }
         for (pin, info) in symbol.pins.iter().enumerate() {

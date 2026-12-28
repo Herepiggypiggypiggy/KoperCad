@@ -158,6 +158,8 @@ article = "MCB-2P-C6"
 tag = "=CNV+CAB-G1"
 description = "24 V DC power supply"
 catalog = ["Phoenix Contact", "2904601"]
+[device.text_props]
+"current_limited" = "true"
 
 [[device]]
 tag = "=CNV+CAB-Q11"

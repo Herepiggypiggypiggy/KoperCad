@@ -280,6 +280,8 @@ article = "MCB-2P-C6"
 tag = "=PS+CAB-G1"
 description = "24 V DC power supply"
 catalog = ["Generic", "GEN-PSU-24V20A"]
+[device.text_props]
+"current_limited" = "true"
 
 [[device]]
 tag = "=PS+CAB-Q11"
