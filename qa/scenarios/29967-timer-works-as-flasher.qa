@@ -1,0 +1,26 @@
+@title A timer relay can be set to work as a flasher in the Inspector
+@area Simulate
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+fresh
+wait 30
+click_text "Open example"
+wait 30
+click_text "Open conveyor line example"
+wait 10
+try click_text "Open"
+wait 120
+key PageDown
+wait 10
+key PageDown
+wait 10
+key PageDown
+wait 30
+click 1031 375
+wait 30
+click_text "On-delay"
+wait 10
+click_text "Flasher: off and on in turn"
+wait 30
+expect "Flasher: off and on in turn"
+shot 01-flasher

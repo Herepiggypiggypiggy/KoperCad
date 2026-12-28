@@ -141,7 +141,7 @@ pub(in crate::standards) fn protection(
                 s.unknown(
                     overload_id,
                     vec![AnyId::Symbol(sym.id)],
-                    format!("{tag} is not reached by any supply feed, so its protection cannot be followed (or state `thermal_protection = true` on the motor)"),
+                    format!("{tag} is not reached by any supply feed, so its protection cannot be followed (or state the property “thermal protection” on the motor)"),
                 );
                 continue;
             }
@@ -165,7 +165,7 @@ pub(in crate::standards) fn protection(
                 s.fail(
                     overload_id,
                     vec![AnyId::Symbol(sym.id)],
-                    format!("{tag} has no overload relay, motor protection breaker or drive in its supply path, and no `thermal_protection` on the motor"),
+                    format!("{tag} has no overload relay, motor protection breaker or drive in its supply path, and no the property “thermal protection” on the motor"),
                 );
             }
         }
@@ -410,7 +410,7 @@ pub(in crate::standards) fn ground_size_awg(e: &Env<'_>, s: &mut Sink, id: &'sta
         s.unknown(
             id,
             unknown,
-            "A motor's grounding conductor could not be sized: no overcurrent device with a rated current (`rated_current_a`) was found upstream of it, its rating is above the steps in the table, or the wire has no cross-section".to_owned(),
+            "A motor's grounding conductor could not be sized: no overcurrent device with a rated current (rated current) was found upstream of it, its rating is above the steps in the table, or the wire has no cross-section".to_owned(),
         );
     }
 }

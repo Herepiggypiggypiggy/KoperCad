@@ -26,6 +26,9 @@ mod log_pane;
 /// How many readings the card remembers.
 const KEEP: usize = 64;
 
+/// The radius of a lead on its pin, in points.
+pub(super) const LEAD: f32 = 7.0;
+
 /// A probe lead on a pin.
 #[derive(Debug, Clone, PartialEq)]
 pub(super) struct Probe {
@@ -123,6 +126,27 @@ impl MeasureLive {
             }
             self.key = None;
         }
+    }
+
+    /// The leads that stand on a pin of `page`: which one (0 is red) and where, in mm.
+    pub(super) fn leads(
+        &self,
+        project: &Project,
+        page: novo_core::PageId,
+    ) -> Vec<(usize, egui::Vec2)> {
+        let place = |probe: &Probe| {
+            let Endpoint::Pin { symbol, pin } = probe.at else {
+                return None;
+            };
+            let symbol = project.symbol(symbol).filter(|s| s.page == page)?;
+            let at = symbol.pin_position(pin)?;
+            Some(egui::vec2(at.x as f32, at.y as f32))
+        };
+        self.probes
+            .iter()
+            .enumerate()
+            .filter_map(|(i, probe)| Some((i, place(probe.as_ref()?)?)))
+            .collect()
     }
 
     /// A click on a pin: the red probe first, then the black; a third click starts again.
@@ -329,20 +353,8 @@ impl NovoApp {
             egui::Order::Foreground,
             egui::Id::new("measure_probes"),
         ));
-        for (i, probe) in self.wb.live.measure.probes.iter().enumerate() {
-            let Some(Probe {
-                at: Endpoint::Pin { symbol, pin },
-                ..
-            }) = probe
-            else {
-                continue;
-            };
-            let Some(s) = project.symbol(*symbol).filter(|s| s.page == page) else {
-                continue;
-            };
-            let Some(at) = pin_at(s, usize::from(*pin)) else {
-                continue;
-            };
+        for (i, at) in self.wb.live.measure.leads(project, page) {
+            let at = to_screen(at);
             let (fill, label) = if i == 0 {
                 (novo_theme::data::PROBE_RED, "A")
             } else {
@@ -350,7 +362,7 @@ impl NovoApp {
             };
             painter.circle(
                 at,
-                7.0,
+                LEAD,
                 fill,
                 egui::Stroke::new(1.5, novo_theme::data::OVERLAY_WHITE),
             );
@@ -364,8 +376,9 @@ impl NovoApp {
         }
         if picked {
             // The same click started a wire in the editor; the meter lead is all it was meant for.
+            // Only cancelling the step left the wire tool in hand after a reading.
             if let Some(view) = self.canvas.schematic() {
-                view.editor.cancel_step();
+                view.editor.leave_tool();
             }
             self.learn_event(novo_learn::Event::Clicked("live.measure.probe".to_owned()));
         }

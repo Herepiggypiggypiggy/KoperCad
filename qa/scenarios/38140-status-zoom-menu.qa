@@ -1,0 +1,21 @@
+@title The zoom on the status bar opens a menu of fits and sizes
+@area Shell
+fresh
+wait 30
+click_text "New project"
+wait 40
+click_text "Zoom " 
+wait 20
+shot 01-menu
+expect "Fit whole sheet"
+click_text "200%"
+wait 40
+shot 02-200
+expect "Zoom 200%"
+click_text "Zoom 200%"
+wait 20
+click_text "Fit whole sheet"
+wait 60
+shot 03-sheet
+expect_shots_differ 02-200 03-sheet
+check_layout

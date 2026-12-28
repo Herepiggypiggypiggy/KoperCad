@@ -1,0 +1,39 @@
+@title Cabinet on a 60-circuit board: the tag of the first breaker in a row is clear of the rail grip
+@area Cabinet
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# PW-B-071: rows of 18 mm breakers, where the first tag of a row was painted under the grip that moves the rail.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/building-kit-0.2.0.kcaddon
+key ctrl+k
+wait 6
+text Distribution board wizard
+wait 8
+key Enter
+wait 10
+expect "Room and load list"
+click_text "Paste rows"
+wait 4
+click 1000 250
+text Hall lighting;lighting;600;10;20;no
+key Enter
+text Office lighting;lighting;600;10;20;no
+key Enter
+text Hall sockets;sockets;2300;10;20;no
+key Enter
+text Office sockets;sockets;2300;10;20;no
+key Enter
+text Store sockets;sockets;2300;10;20;no
+key Enter
+text Yard lighting;lighting;600;10;20;no
+wait 2
+click_text "Add pasted rows"
+wait 4
+click_text "Create board"
+wait 60
+expect_scene "=BRD"
+click_text "Cabinet"
+wait 30
+shot large-board
+check_layout

@@ -136,3 +136,22 @@ fn address_style_comes_from_the_project() {
     .unwrap();
     assert_eq!(address_style(doc.project()), AddressStyle::Siemens);
 }
+
+#[test]
+fn a_safety_part_marks_its_card_and_the_card_can_overrule_it() {
+    let mut doc = Document::default();
+    let card = add_card(&mut doc, "-K1", "DI8", 1);
+    let safe = |doc: &Document| cards(doc.project())[0].safe;
+    assert!(!safe(&doc));
+    let part = doc.project().device(card).unwrap().parts[0];
+    doc.transact("safety part", |tx| {
+        tx.set_property(part, novo_plc::card::SAFE, Some(Value::Bool(true)))
+    })
+    .unwrap();
+    assert!(safe(&doc));
+    doc.transact("unmark", |tx| {
+        tx.set_property(card, novo_plc::card::SAFE, Some(Value::Bool(false)))
+    })
+    .unwrap();
+    assert!(!safe(&doc));
+}

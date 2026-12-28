@@ -6,7 +6,7 @@ page = "1"
 id = "tb0"
 strip = "=PMP+CAB-X0"
 name = "L1"
-at = [40.0, 40.0]
+at = [40.0, 52.0]
 
 [[element]]
 kind = "terminal"
@@ -14,7 +14,7 @@ page = "1"
 id = "tb1"
 strip = "=PMP+CAB-X0"
 name = "L2"
-at = [56.0, 40.0]
+at = [56.0, 52.0]
 
 [[element]]
 kind = "terminal"
@@ -22,7 +22,7 @@ page = "1"
 id = "tb2"
 strip = "=PMP+CAB-X0"
 name = "L3"
-at = [72.0, 40.0]
+at = [72.0, 52.0]
 
 [[element]]
 kind = "terminal"
@@ -31,7 +31,7 @@ id = "tb3"
 strip = "=PMP+CAB-X0"
 name = "N"
 symbol = "terminal_n"
-at = [88.0, 40.0]
+at = [88.0, 52.0]
 
 [[element]]
 kind = "terminal"
@@ -40,42 +40,42 @@ id = "tb4"
 strip = "=PMP+CAB-X0"
 name = "PE"
 symbol = "terminal_pe"
-at = [104.0, 40.0]
+at = [104.0, 52.0]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "fs0"
 potential = "L1"
-at = [40.0, 12.0]
+at = [40.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "fs1"
 potential = "L2"
-at = [56.0, 12.0]
+at = [56.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "fs2"
 potential = "L3"
-at = [72.0, 12.0]
+at = [72.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "fs3"
 potential = "N"
-at = [88.0, 12.0]
+at = [88.0, 24.0]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "fs4"
 potential = "PE"
-at = [104.0, 12.0]
+at = [104.0, 24.0]
 pe = true
 
 [[element]]
@@ -83,7 +83,7 @@ kind = "feed"
 page = "1"
 id = "fn"
 potential = "N"
-at = [88.0, 56.0]
+at = [88.0, 68.0]
 down = true
 
 [[element]]
@@ -91,7 +91,7 @@ kind = "feed"
 page = "1"
 id = "fpe"
 potential = "PE"
-at = [104.0, 56.0]
+at = [104.0, 68.0]
 down = true
 
 [[element]]
@@ -99,7 +99,7 @@ kind = "symbol"
 page = "1"
 id = "q0"
 symbol = "iec/switches/switch_disconnector_3p"
-at = [40.0, 66.0]
+at = [40.0, 78.0]
 tag = "=PMP+CAB-Q0"
 
 [[element]]
@@ -107,7 +107,7 @@ kind = "feed"
 page = "1"
 id = "fl0"
 potential = "L1"
-at = [40.0, 94.0]
+at = [40.0, 106.0]
 down = true
 
 [[element]]
@@ -115,7 +115,7 @@ kind = "feed"
 page = "1"
 id = "fl1"
 potential = "L2"
-at = [48.0, 94.0]
+at = [48.0, 106.0]
 down = true
 
 [[element]]
@@ -123,7 +123,7 @@ kind = "feed"
 page = "1"
 id = "fl2"
 potential = "L3"
-at = [56.0, 94.0]
+at = [56.0, 106.0]
 down = true
 
 [[element]]
@@ -131,21 +131,21 @@ kind = "feed"
 page = "1"
 id = "fc1"
 potential = "L1"
-at = [120.0, 56.0]
+at = [120.0, 68.0]
 
 [[element]]
 kind = "feed"
 page = "1"
 id = "fc2"
 potential = "N"
-at = [128.0, 56.0]
+at = [128.0, 68.0]
 
 [[element]]
 kind = "symbol"
 page = "1"
 id = "q10"
 symbol = "iec/protection/mcb_2p"
-at = [120.0, 76.0]
+at = [120.0, 88.0]
 tag = "=PMP+CAB-Q10"
 
 [[element]]
@@ -153,7 +153,7 @@ kind = "symbol"
 page = "1"
 id = "g1"
 symbol = "iec/supplies/power_supply_dc"
-at = [120.0, 116.0]
+at = [120.0, 128.0]
 tag = "=PMP+CAB-G1"
 
 [[element]]
@@ -161,7 +161,7 @@ kind = "feed"
 page = "1"
 id = "fgpe"
 potential = "PE"
-at = [136.0, 92.0]
+at = [136.0, 104.0]
 pe = true
 
 [[element]]
@@ -169,7 +169,7 @@ kind = "feed"
 page = "1"
 id = "f24"
 potential = "+24V"
-at = [120.0, 148.0]
+at = [120.0, 160.0]
 down = true
 
 [[element]]
@@ -177,7 +177,7 @@ kind = "feed"
 page = "1"
 id = "f0"
 potential = "0V"
-at = [128.0, 148.0]
+at = [128.0, 160.0]
 down = true
 
 [[element]]
@@ -498,12 +498,8 @@ x = 30.0
 to = "0V"
 [[rung.item]]
 kind = "series"
-symbol = "iec/operators/emergency_stop"
-tag = "=PMP+CAB-S0"
-[[rung.item]]
-kind = "series"
-symbol = "iec/contacts/nc"
-tag = "=PMP+CAB-Q1"
+symbol = "iec/contacts/no"
+tag = "=PMP+CAB-K13"
 [[rung.item]]
 kind = "series"
 symbol = "iec/coils/contactor"
@@ -559,12 +555,8 @@ x = 220.0
 to = "0V"
 [[rung.item]]
 kind = "series"
-symbol = "iec/contacts/nc"
-tag = "=PMP+CAB-S0"
-[[rung.item]]
-kind = "series"
-symbol = "iec/contacts/nc"
-tag = "=PMP+CAB-Q2"
+symbol = "iec/contacts/no"
+tag = "=PMP+CAB-K23"
 [[rung.item]]
 kind = "series"
 symbol = "iec/coils/contactor"
@@ -660,3 +652,153 @@ tag = "=PMP+CAB-K22"
 kind = "series"
 symbol = "iec/signalling/lamp_red"
 tag = "=PMP+CAB-H21"
+
+# Page 6: a new start is needed after an emergency stop, a tripped breaker or a lost supply.
+# Reset relay K0 first, then a start button for each pump.
+[[rung]]
+page = "6"
+from = "+24V"
+x = 40.0
+to = "0V"
+[[rung.item]]
+kind = "series"
+symbol = "iec/operators/emergency_stop"
+tag = "=PMP+CAB-S0"
+[[rung.item]]
+kind = "hold"
+symbol = "iec/operators/pushbutton_no"
+tag = "=PMP+CAB-S1"
+contactor = "=PMP+CAB-K0"
+[[rung.item]]
+kind = "series"
+symbol = "iec/coils/contactor"
+tag = "=PMP+CAB-K0"
+
+[[element]]
+kind = "feed"
+page = "6"
+id = "fen"
+potential = "+24V"
+at = [120.0, 44.0]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "s0b"
+symbol = "iec/contacts/nc"
+at = [120.0, 64.0]
+tag = "=PMP+CAB-S0"
+pins = ["21", "22"]
+
+[[element]]
+kind = "symbol"
+page = "6"
+id = "k0b"
+symbol = "iec/contacts/no"
+at = [120.0, 96.0]
+tag = "=PMP+CAB-K0"
+pins = ["23", "24"]
+
+[[element]]
+kind = "junction"
+page = "6"
+id = "jen"
+at = [120.0, 120.0]
+
+[[element]]
+kind = "interruption"
+page = "6"
+id = "en1"
+name = "EN1"
+at = [120.0, 144.0]
+
+[[element]]
+kind = "interruption"
+page = "6"
+id = "en2"
+name = "EN2"
+at = [152.0, 144.0]
+
+# Pump 1: -K14 comes in only while the start button is up (its break contact), and only
+# then can a press start the pump. A button kept pressed or stuck starts nothing.
+[[rung]]
+page = "6"
+from = "EN1"
+from_interruption = true
+x = 180.0
+to = "0V"
+[[rung.item]]
+kind = "series"
+symbol = "iec/contacts/nc"
+tag = "=PMP+CAB-Q1"
+[[rung.item]]
+kind = "either"
+a_symbol = "iec/contacts/nc"
+a_tag = "=PMP+CAB-S10"
+b_symbol = "iec/contacts/no"
+b_tag = "=PMP+CAB-K14"
+[[rung.item]]
+kind = "series"
+symbol = "iec/coils/contactor"
+tag = "=PMP+CAB-K14"
+
+[[rung]]
+page = "6"
+from = "+24V"
+x = 230.0
+to = "0V"
+[[rung.item]]
+kind = "series"
+symbol = "iec/contacts/no"
+tag = "=PMP+CAB-K14"
+[[rung.item]]
+kind = "hold"
+symbol = "iec/operators/pushbutton_no"
+tag = "=PMP+CAB-S10"
+contactor = "=PMP+CAB-K13"
+[[rung.item]]
+kind = "series"
+symbol = "iec/coils/contactor"
+tag = "=PMP+CAB-K13"
+
+# Pump 2: -K24 comes in only while the start button is up (its break contact), and only
+# then can a press start the pump. A button kept pressed or stuck starts nothing.
+[[rung]]
+page = "6"
+from = "EN2"
+from_interruption = true
+x = 290.0
+to = "0V"
+[[rung.item]]
+kind = "series"
+symbol = "iec/contacts/nc"
+tag = "=PMP+CAB-Q2"
+[[rung.item]]
+kind = "either"
+a_symbol = "iec/contacts/nc"
+a_tag = "=PMP+CAB-S20"
+b_symbol = "iec/contacts/no"
+b_tag = "=PMP+CAB-K24"
+[[rung.item]]
+kind = "series"
+symbol = "iec/coils/contactor"
+tag = "=PMP+CAB-K24"
+
+[[rung]]
+page = "6"
+from = "+24V"
+x = 340.0
+to = "0V"
+[[rung.item]]
+kind = "series"
+symbol = "iec/contacts/no"
+tag = "=PMP+CAB-K24"
+[[rung.item]]
+kind = "hold"
+symbol = "iec/operators/pushbutton_no"
+tag = "=PMP+CAB-S20"
+contactor = "=PMP+CAB-K23"
+[[rung.item]]
+kind = "series"
+symbol = "iec/coils/contactor"
+tag = "=PMP+CAB-K23"

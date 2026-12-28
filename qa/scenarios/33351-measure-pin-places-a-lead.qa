@@ -1,0 +1,18 @@
+@title Measuring a pin places a lead and starts no wire
+@area Learn
+@sizes 1366x768 1920x1080
+fresh
+wait 10
+open_starter_example
+wait 20
+key shift+l
+wait 20
+click_text "Measure"
+wait 10
+click_pin -K1:2
+wait 10
+move 600 500
+wait 10
+expect "=A1+CAB-K1:2"
+expect_not "Click a pin to start"
+shot 01-lead-placed

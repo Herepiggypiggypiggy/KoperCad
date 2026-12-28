@@ -265,7 +265,7 @@ fn the_tight_board_is_saved_as_a_router_test_case() {
     }
 }
 
-/// The tight board routes without a wire through a device.
+/// The tight board routes without a wire through a device or a duct over its fill limit.
 #[test]
 fn the_tight_board_routes_clean_as_asked() {
     let (inp, rows) = tight_input();
@@ -346,4 +346,204 @@ fn the_calculations_pass_on_both_example_boards() {
     }
     println!("{report}");
     assert_eq!(failing, 0, "{report}");
+}
+
+/// PW-A-065: the single-line diagram of a generated board lists every breaker and its load, and
+/// each load's run is as long as the cable to it (not the 6 m inside the cabinet).
+#[test]
+fn the_single_line_diagram_lists_every_circuit_of_a_board() {
+    use novo_checks::single_line::{Kind, single_line_diagram};
+    let rows = house();
+    let inp = input(Phases::One, RcdPolicy::Group, Earthing::TnS);
+    let built = novo_examples::board::build_clean(&rows, &inp).unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &built.spec).unwrap();
+    let diagram = single_line_diagram(
+        doc.project(),
+        &doc.project().netlist(),
+        &novo_checks::calc::tables::TableSet::builtin(),
+        &Default::default(),
+    );
+    let circuits = built.plan.circuits.len();
+    let count = |kind: Kind| diagram.nodes.iter().filter(|n| n.kind == kind).count();
+    assert_eq!(count(Kind::Breaker), circuits);
+    assert_eq!(count(Kind::Load), circuits);
+    // The breakers of a group hang under its RCD, not beside it.
+    let under_rcd = diagram
+        .nodes
+        .iter()
+        .filter(|n| n.kind == Kind::Breaker)
+        .filter(|n| n.parent.is_some_and(|p| diagram.nodes[p].kind == Kind::Rcd))
+        .count();
+    let grouped = built
+        .plan
+        .circuits
+        .iter()
+        .filter(|c| c.group.is_some())
+        .count();
+    assert_eq!(under_rcd, grouped);
+    assert!(grouped > 0);
+    let mut lengths: Vec<f64> = diagram
+        .nodes
+        .iter()
+        .filter(|n| n.kind == Kind::Load)
+        .filter_map(|n| n.link.as_ref()?.length_m.value)
+        .collect();
+    let mut given: Vec<f64> = built.plan.circuits.iter().map(|c| c.length_m).collect();
+    lengths.sort_by(f64::total_cmp);
+    given.sort_by(f64::total_cmp);
+    assert_eq!(lengths, given);
+}
+
+/// A residual current device rated below the main switch is said in a note and in the Board check
+/// (walk finding PW-A-068); the program does not judge it.
+#[test]
+fn a_residual_current_device_below_the_main_switch_is_noted_not_judged() {
+    let (mut inp, rows) = tight_input();
+    inp.main_a = 125.0;
+    let p = plan(&rows, &inp).unwrap();
+    assert!(
+        p.groups.iter().any(|g| g.in_a < p.main_switch_a),
+        "the test needs a group device below the main switch"
+    );
+    assert!(
+        p.notes
+            .iter()
+            .any(|n| n.contains("rated below the main switch")
+                && n.contains("may need")
+                && n.contains("not held")),
+        "{:?}",
+        p.notes
+    );
+    let cfg = novo_examples::board::check::BoardConfig::of(&p);
+    assert!(cfg.report(None).contains("back-up protection"));
+}
+
+/// A board of sixty circuits has no duct over its fill limit (walk finding PW-B-070).
+#[test]
+fn a_sixty_circuit_board_has_no_overfull_duct() {
+    let (mut inp, _) = tight_input();
+    inp.id = "sixty-board".into();
+    inp.main_a = 125.0;
+    let rows: Vec<CircuitRow> = (1..=60)
+        .map(|i| CircuitRow {
+            name: format!("Room {i}"),
+            kind: "sockets".into(),
+            power_w: 1500.0,
+            count: 1,
+            length_m: 12.0,
+            ..tight_input().1[0].clone()
+        })
+        .collect();
+    let built = novo_examples::board::build_clean(&rows, &inp).unwrap();
+    assert_eq!(
+        novo_examples::board::router_findings(&built.spec).unwrap(),
+        0
+    );
+    let mut doc = novo_core::Document::default();
+    novo_examples::build::build_spec(&mut doc, &built.spec).unwrap();
+    let over = novo_checks::check(doc.project())
+        .iter()
+        .filter(|p| p.kind == novo_checks::ProblemKind::OverfullDuct)
+        .count();
+    assert_eq!(over, 0, "{} spare share", built.spare_share);
+}
+
+/// The drawn board keeps its demand and its main fuse for the project check.
+#[test]
+fn the_board_keeps_its_demand_and_main_fuse_as_project_properties() {
+    let (inp, rows) = tight_input();
+    let p = plan(&rows, &inp).unwrap();
+    let spec = novo_examples::board::spec(&p).unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let info = doc.project().info();
+    let num = |k: &str| match info.properties.get(k) {
+        Some(novo_core::Value::Float(v)) => *v,
+        other => panic!("{k}: {other:?}"),
+    };
+    assert_eq!(num("board.main_a"), inp.main_a);
+    assert!((num("board.demand_a") - p.demand_a).abs() < 0.06);
+}
+
+/// Each group residual current device and the breakers it feeds carry the same `layout.group`, so
+/// the cabinet layout can keep them together (walk finding PW-A-067).
+#[test]
+fn a_residual_current_device_and_its_breakers_share_a_layout_group() {
+    let (inp, rows) = tight_input();
+    let p = plan(&rows, &inp).unwrap();
+    let spec = novo_examples::board::spec(&p).unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let group_of = |tag_end: &str| {
+        doc.project()
+            .devices()
+            .find(|d| d.tag.to_string().ends_with(tag_end))
+            .and_then(|d| match d.properties.get("layout.group") {
+                Some(novo_core::Value::Text(t)) => Some(t.clone()),
+                _ => None,
+            })
+    };
+    let g = &p.groups[0];
+    assert_eq!(
+        group_of(&format!("-F{}", 100 + g.n)),
+        Some(format!("F{}", 100 + g.n))
+    );
+    let first = g.circuits[0];
+    assert_eq!(
+        group_of(&format!("-F{}", p.circuits[first].n)),
+        Some(format!("F{}", 100 + g.n))
+    );
+}
+
+/// The Issues of a board built with this main fuse, only the incoming-supply ones.
+fn incoming_findings(main_a: f64) -> Vec<novo_checks::Problem> {
+    let (mut inp, rows) = tight_input();
+    inp.main_a = main_a;
+    let p = plan(&rows, &inp).unwrap();
+    let spec = novo_examples::board::spec(&p).unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    novo_checks::check(doc.project())
+        .into_iter()
+        .filter(|p| p.kind == novo_checks::ProblemKind::IncomingSupply)
+        .collect()
+}
+
+#[test]
+fn a_board_whose_demand_is_above_its_main_fuse_says_so_in_the_issues() {
+    let (inp, rows) = tight_input();
+    let demand = plan(&rows, &inp).unwrap().demand_a;
+    // The figure is kept to a tenth of an ampere: just above it passes, a whole ampere under warns.
+    let fits = incoming_findings(((demand * 10.0).ceil() / 10.0).max(10.0));
+    assert!(
+        fits.iter()
+            .all(|p| p.severity == novo_checks::Severity::Info),
+        "{fits:?}"
+    );
+    let short = incoming_findings((demand - 1.0).floor().max(10.0));
+    assert!(
+        short.iter().any(
+            |p| p.severity == novo_checks::Severity::Warning && p.message.contains("above the")
+        ),
+        "{short:?}"
+    );
+}
+
+#[test]
+fn the_two_example_boards_have_no_incoming_supply_finding() {
+    for (inp, rows) in [
+        novo_examples::board::presets::apartment(),
+        novo_examples::board::presets::house_ev(),
+    ] {
+        let p = plan(&rows, &inp).unwrap();
+        let spec = novo_examples::board::spec(&p).unwrap();
+        let mut doc = Document::default();
+        novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+        let got: Vec<_> = novo_checks::check(doc.project())
+            .into_iter()
+            .filter(|p| p.kind == novo_checks::ProblemKind::IncomingSupply)
+            .collect();
+        assert!(got.is_empty(), "{}: {got:?}", inp.id);
+    }
 }

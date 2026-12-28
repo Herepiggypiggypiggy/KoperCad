@@ -25,6 +25,9 @@ key Escape
 wait 12
 shot breaker-placed
 check_layout
+click_sheet 80 48
+wait 20
+shot selected
 expect "Calculation inputs"
 expect_not "Breaking capacity"
 expect_not "Let-through"

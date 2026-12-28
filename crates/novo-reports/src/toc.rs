@@ -80,7 +80,7 @@ fn standalone_outputs(project: &Project) -> Vec<ReportOutput> {
     outputs
 }
 
-/// The contents list of one panel (`toc@+BAY1G1`): the pages of that panel
+/// The contents list of one panel (`toc@+CAB1`): the pages of that panel
 /// only, in the same order and with the same columns as the project's
 /// [`TableOfContents`]. Pages of the panel under several page groups are
 /// all listed. It is created for a generated page whose generator id names
@@ -207,11 +207,8 @@ fn contents(
                 let sheets = sheets_for(project, page, generator, output);
                 let kind = format!("Generated: {generator}");
                 for sheet in &sheets {
-                    let shows = output
-                        .sections
-                        .get(sheet.sheet.section)
-                        .map_or("", |s| s.title.as_str());
-                    let title: Vec<&str> = [page.title.as_str(), shows]
+                    let shows = sheet.sheet.shows(output);
+                    let title: Vec<&str> = [page.title.as_str(), shows.as_str()]
                         .into_iter()
                         .filter(|s| !s.is_empty())
                         .collect();
@@ -319,7 +316,7 @@ pub fn document_kind(page: &Page) -> &'static str {
     }
 }
 
-/// The page group of a page (`=20D41`), empty for a page in none.
+/// The page group of a page (`=PUMP1`), empty for a page in none.
 fn group_of(page: &Page) -> String {
     DeviceTag {
         function: page.structure.function.clone(),
@@ -328,7 +325,7 @@ fn group_of(page: &Page) -> String {
     .to_string()
 }
 
-/// The panel of a page (`+BAY1G1`), empty for a page in none.
+/// The panel of a page (`+CAB1`), empty for a page in none.
 fn panel_of(page: &Page) -> String {
     DeviceTag {
         location: page.structure.location.clone(),

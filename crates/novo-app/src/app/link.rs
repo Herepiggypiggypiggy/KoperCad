@@ -34,7 +34,10 @@ impl NovoApp {
             let [a, b] = selected.as_slice() else {
                 self.message(
                     Level::Info,
-                    format!("{LINK_PICK_CONTACT}, then {LINK_PICK_COIL}: select both (Shift+click), then link"),
+                    format!(
+                        "{LINK_PICK_CONTACT}, then {}: select both (Shift+click), then link",
+                        LINK_PICK_COIL.to_lowercase()
+                    ),
                 );
                 return;
             };

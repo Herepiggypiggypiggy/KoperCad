@@ -177,7 +177,7 @@ how_nl = ["Druk op {key:view.terminals_drawer}, of klik onderin op het tabblad *
 demo = [
   { press = "view.terminals_drawer" },
 ]
-expect = { command = "view.terminals_drawer" }
+expect = { opened = "drawer.terminals" }
 solve = [ { command = "view.terminals_drawer" } ]
 # verified: toggle_drawer sets the tab when another one is open; the strip shown is the only one,
 #   +CAB-X1 (terminals.rs `drawer_strip`).

@@ -1,0 +1,44 @@
+@title Fault exercise: save the faults in the plant to a file, open it and find them hidden
+@sizes 1366x768 1920x1080
+@area Simulate
+fresh
+wait 30
+click_text "Open example"
+wait 30
+click_text "Open motor starter example"
+wait 10
+try click_text "Open"
+wait 90
+key shift+l
+wait 30
+key ctrl+k
+wait 4
+text Defects and walk
+wait 6
+key Enter
+wait 40
+click_text "choose..."
+wait 10
+click_text "=A1+CAB-K1"
+wait 10
+click_text "Inject defect"
+wait 30
+answer_dialog "~/Documents/KoperCAD/qa exercise.kcfaults"
+click_text "Save…"
+wait 30
+click_text "Repair"
+wait 20
+answer_dialog "~/Documents/KoperCAD/qa exercise.kcfaults"
+click_text "Open…"
+wait 40
+expect "Exercise: qa exercise"
+expect "Hidden fault: 1 of 1 left, named once repaired"
+shot 01-opened
+click_anchor defects.guess
+wait 10
+text -K1
+wait 10
+click_text "Repair this device"
+wait 30
+expect "Solved, with no wrong guess."
+shot 02-solved

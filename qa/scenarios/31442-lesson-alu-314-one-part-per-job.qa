@@ -27,13 +27,18 @@ wait 6
 wait 12
 shot 02-open-parts-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 quality
 expect "The Quality tab and its Price gap"
 shot 03-quality-card
+click_anchor parts.tab_quality
+wait 10
+click_anchor parts.quality_price
+wait 10
 wait 12
 shot 03-quality-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 4 price-source
@@ -47,6 +52,10 @@ wait 12
 note step 5 duplicates
 expect "The Duplicates tab"
 shot 05-duplicates-card
+click_anchor parts.tab_duplicates
+wait 10
+click_anchor parts.duplicate_first
+wait 10
 wait 12
 shot 05-duplicates-after
 check_layout

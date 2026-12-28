@@ -1,5 +1,6 @@
 @title Finished lesson card: one cross, one All lessons button, Restart, no second Close
 @area Learn
+@auto_next
 # A short challenge lesson played to its end with Do it for me. The end card keeps the cross in the header and offers All lessons and Restart; it no longer repeats Close next to the cross.
 key ctrl+k
 wait 4

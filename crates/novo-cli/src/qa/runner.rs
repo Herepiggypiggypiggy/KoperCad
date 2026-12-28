@@ -148,7 +148,12 @@ pub(crate) fn run_scenarios(r: Run, out: &mut dyn Write) -> Result<i32, Failure>
                 }
                 let t = Instant::now();
                 ctx.done.push(st.text.clone());
-                let res = ctx.step(&st.words);
+                let res = if sc.auto_next {
+                    ctx.press_card_next(&st.words)
+                        .and_then(|()| ctx.step(&st.words))
+                } else {
+                    ctx.step(&st.words)
+                };
                 let (status, error) = match res {
                     Ok(()) => ("ok", None),
                     Err(e) => {
@@ -178,6 +183,10 @@ pub(crate) fn run_scenarios(r: Run, out: &mut dyn Write) -> Result<i32, Failure>
                     error,
                     note: ctx.notes.pop().filter(|_| st.words[0] == "frame_stats"),
                 });
+            }
+            // A lesson walk that stopped part way must not pass, whatever its steps said.
+            if !aborted && sc.must_finish_its_lesson() {
+                ctx.expect_lesson_finished();
             }
             // The app's own log: panics and GPU validation errors count.
             let log_path = ctx.srv.app_log();

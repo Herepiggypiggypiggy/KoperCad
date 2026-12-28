@@ -88,6 +88,10 @@ impl Editor {
                 self.notice = None;
                 Clicked::Step
             }
+            Tool::Text if self.shape.is_some() => match self.shape.take() {
+                Some(hand) => self.shape_click(doc, page, hand, at),
+                None => Clicked::Unhandled,
+            },
             Tool::Text => {
                 self.text_request = Some(at);
                 self.tool = Tool::Select;
@@ -322,16 +326,14 @@ impl Editor {
             let (w, h) = pg.format.size_mm();
             at.x < 0.0 || at.y < 0.0 || at.x > w || at.y > h
         });
-        let placement = edit::feed_onto_pin(
-            doc.project(),
-            page,
-            &symbol,
-            Placement {
-                origin: at,
-                rotation: p.rotation,
-                mirrored: p.mirrored,
-            },
-        );
+        let dropped = Placement {
+            origin: at,
+            rotation: p.rotation,
+            mirrored: p.mirrored,
+        };
+        let symbol =
+            edit::through_form(doc.project(), &self.catalog, page, &symbol, dropped).clone();
+        let placement = edit::feed_onto_pin(doc.project(), page, &symbol, dropped);
         let options = PlaceOptions {
             parent: p.parent.clone(),
             auto_connect: self.auto_connect,

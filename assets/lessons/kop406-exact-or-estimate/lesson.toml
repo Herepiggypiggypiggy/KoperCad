@@ -61,6 +61,16 @@ options_nl = [
 answer = 0
 why = "A count of what you drew can be recounted. The cabinet temperature comes from a simulation, and the program labels it model, not validated. The performance level comes from a closed-form calculation, and the program labels it model, not exact."
 why_nl = "Een telling van wat je tekende kun je natellen. De kasttemperatuur komt uit een simulatie en het programma labelt hem model, niet gevalideerd. Het performance level komt uit een formule in gesloten vorm en het programma labelt het model, niet exact."
+wrong = [
+  "",
+  "The hottest temperature comes from a simulation, so it is a model, not a count.",
+  "A performance level is calculated from a model of the function, not counted from the drawing.",
+]
+wrong_nl = [
+  "",
+  "De hoogste temperatuur komt uit een simulatie, dus het is een model, geen telling.",
+  "Een prestatieniveau wordt berekend uit een model van de functie, niet uit de tekening geteld.",
+]
 
 [[step]]
 id = "length"
@@ -91,6 +101,16 @@ options_nl = [
 answer = 1
 why = "Until the devices are placed and the wires routed, the program can only add the distance on the schematic and the service loops. Measure on the plate before you cut."
 why_nl = "Zolang de apparaten niet geplaatst en de draden niet gerouteerd zijn, kan het programma alleen de afstand op het schema en de reserve voor de lussen optellen. Meet op de plaat voordat je knipt."
+wrong = [
+  "Nothing on the plate was measured yet: no devices are placed and no wires routed.",
+  "",
+  "The label says how the length was found, not that the wire is too long.",
+]
+wrong_nl = [
+  "Op de plaat is nog niets gemeten: er zijn geen apparaten geplaatst en geen draden gelegd.",
+  "",
+  "Het label zegt hoe de lengte is bepaald, niet dat de draad te lang is.",
+]
 
 [[step]]
 id = "heat"
@@ -121,6 +141,16 @@ options_nl = [
 answer = 1
 why = "Heat, airflow and device temperatures are a physical model with a stated accuracy, and the enclosure result is not yet validated against a measurement. Planning value is the label of cable ampacity tables, a different kind of doubt."
 why_nl = "Warmte, luchtstroom en apparaattemperaturen zijn een fysisch model met een genoemde nauwkeurigheid, en het resultaat voor de kast is nog niet gevalideerd tegen een meting. Planningswaarde is het label van de stroomtabellen voor kabels, een andere soort twijfel."
+wrong = [
+  "Calculated is not the same as exact: the physics behind it is simplified.",
+  "",
+  "Planning value is the label for cable ampacity tables, a different kind of doubt.",
+]
+wrong_nl = [
+  "Berekend is niet hetzelfde als exact: de natuurkunde erachter is vereenvoudigd.",
+  "",
+  "Planning value is het label voor kabelbelastbaarheidstabellen, een ander soort twijfel.",
+]
 
 [[step]]
 id = "standards"
@@ -151,6 +181,16 @@ options_nl = [
 answer = 2
 why = "The checks cover a subset of the standard, and a pass is not a certification: the engineer certifies. That is why the program labels the verdicts subset, not a certification."
 why_nl = "De controles dekken een deel van de norm en een geslaagde controle is geen certificering: de engineer certificeert. Daarom labelt het programma de oordelen deel van de norm, geen certificering."
+wrong = [
+  "A program cannot certify a machine; the engineer does.",
+  "The checks cover only part of the standard, not every clause.",
+  "",
+]
+wrong_nl = [
+  "Een programma kan een machine niet certificeren; dat doet de ingenieur.",
+  "De controles dekken maar een deel van de norm, niet elke bepaling.",
+  "",
+]
 
 [[step]]
 id = "page"

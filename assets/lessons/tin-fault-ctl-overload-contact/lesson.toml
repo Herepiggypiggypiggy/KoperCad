@@ -1,0 +1,178 @@
+# TIN-211 fault scenario: the fault is planted in the live circuit (`plant`) and found with the Measure tool. Base: the motor starter example.
+format = 1
+id = "tin-fault-ctl-overload-contact"
+version = 1
+status = "early"
+kind = "challenge"
+title = "Fault: the relay has not tripped, yet no start"
+title_nl = "Fout: het relais sprak niet aan, toch geen start"
+explain = "The break contact 95-96 of the overload relay -F2 no longer conducted although the relay had not tripped: a broken or burnt contact. Resetting does nothing because there is nothing to reset. A continuity check with the supply off separates it from the coil, which read ohms as it should. Replace the relay or its auxiliary contact, never bridge it, because it is what stops the motor on overload."
+explain_nl = "Het verbreekcontact 95-96 van het overstroomrelais -F2 geleidde niet meer terwijl het relais niet had aangesproken: een gebroken of verbrand contact. Resetten helpt niet, want er is niets te resetten. Een doorgangsmeting zonder spanning onderscheidt dit van de spoel, die gewoon ohm gaf. Vervang het relais of het hulpcontact en overbrug het nooit, want het stopt de motor bij overbelasting."
+summary = "Start does nothing and resetting the overload relay changes nothing. Check the contacts and the coil with the supply off, find the broken one and repair it."
+summary_nl = "Start doet niets en het overstroomrelais resetten helpt niet. Controleer contacten en spoel spanningsloos, zoek de kapotte en herstel hem."
+track = "fault-finding"
+paths = [{ id = "tin-supply-faults", order = 121 }]
+order = 122
+level = "intermediate"
+minutes = 12
+topics = ["simulation", "live", "troubleshooting", "fault-finding", "measure"]
+needs = ["live-view"]
+next = ["tin-selfcheck-faults"]
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+You will find this fault like a technician on site: try the circuit, then measure. The live view lets you press the buttons and read voltages without changing the drawing.
+"""
+text_nl = """
+Je vindt deze fout zoals een monteur ter plaatse: eerst proberen, dan meten. In de live-weergave druk je op knoppen en lees je spanningen zonder de tekening te veranderen.
+"""
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+hints = ["The live view is switched on from the Simulate menu or with its key."]
+hints_nl = ["De live-weergave zet je aan via het menu Simulate of met de sneltoets."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+An operator says: "Start does nothing. I reset the overload relay, but it had not even tripped." The circuit has one fault in it, and you will not be told where.
+"""
+text_nl = """
+Een bediener zegt: "Start doet niets. Ik heb het overstroomrelais gereset, maar dat had niet eens aangesproken." In het schema zit een fout en je hoort niet waar.
+"""
+plant = [ { defect = "contact_stuck_open", device = "-F2", pin = "95" } ]
+
+[[step]]
+id = "coil"
+title = "Is the coil whole?"
+title_nl = "Is de spoel heel?"
+text = """
+Start gives no click, so look for a break between the button and the coil. Open the meter on the Control circuit page and check the parts with the supply off. A coil reads some ohms, a broken winding reads **OL**. Read pins **A1** and **A2** of the coil **-K1**.
+"""
+text_nl = """
+Start geeft geen klik, dus zoek een onderbreking tussen de knop en de spoel. Pak de meter op de pagina Control circuit en controleer de delen spanningsloos. Een spoel geeft een aantal ohm, een kapotte wikkeling geeft **OL**. Meet pennen **A1** en **A2** van de spoel **-K1**.
+"""
+how = ["On the Live card press {ui:live.measure}, then pick {ui:live.measure.resistance} on the Measure card.", "Click pin **A1** of **-K1** (red lead), then pin **A2** (black lead).", "If the reading is cut off, close the Inspector with its cross."]
+how_nl = ["Druk op de Live-kaart op {ui:live.measure} en kies op de kaart Measure voor {ui:live.measure.resistance}.", "Klik op pen **A1** van **-K1** (rode meetpen) en dan op pen **A2** (zwarte).", "Is de meting afgesneden, sluit dan de Inspector met zijn kruisje."]
+hints = ["Click the small pin ends of the device, not the middle of its symbol. The reading appears on the Measure card."]
+hints_nl = ["Klik op de kleine peneinden van het apparaat, niet op het midden van het symbool. De meting verschijnt op de kaart Measure."]
+point = { ui = "live.measure" }
+expect = { measured = { kind = "resistance", between = ["-K1:A1", "-K1:A2"], open = false } }
+solve = [ { measure = { kind = "resistance", between = ["-K1:A1", "-K1:A2"] } } ]
+
+[[step]]
+id = "contact"
+title = "Is the relay contact closed?"
+title_nl = "Is het relaiscontact gesloten?"
+text = """
+The coil is whole. Above it sits the overload relay's break contact, pins **95** and **96** of **-F2**. At rest it should be closed.
+"""
+text_nl = """
+De spoel is heel. Erboven zit het verbreekcontact van het overstroomrelais, pennen **95** en **96** van **-F2**. In rust hoort het gesloten te zijn.
+"""
+how = ["Click pin **95** of **-F2**, then pin **96**. A third click starts a new reading."]
+how_nl = ["Klik op pen **95** van **-F2** en dan op pen **96**. Een derde klik begint een nieuwe meting."]
+hints = ["Click the small pin ends of the device, not the middle of its symbol. The reading appears on the Measure card."]
+hints_nl = ["Klik op de kleine peneinden van het apparaat, niet op het midden van het symbool. De meting verschijnt op de kaart Measure."]
+expect = { measured = { kind = "resistance", between = ["-F2:95", "-F2:96"], open = true } }
+solve = [ { measure = { kind = "resistance", between = ["-F2:95", "-F2:96"] } } ]
+
+[[step]]
+id = "kind"
+title = "What kind of fault is it?"
+title_nl = "Wat voor soort fout is het?"
+text = """
+**-F2** 95-96 reads **OL** and the relay had not tripped. What is wrong?
+"""
+text_nl = """
+**-F2** 95-96 geeft **OL** en het relais had niet aangesproken. Wat is er mis?
+"""
+how = ["Pick the option that fits."]
+how_nl = ["Kies de passende optie."]
+hints = ["What did the operator try, and what did the coil read?"]
+hints_nl = ["Wat probeerde de bediener en wat gaf de spoel?"]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["The motor was overloaded and the relay tripped", "The contact itself no longer closes", "The coil of the contactor is broken"]
+options_nl = ["De motor was overbelast en het relais sprak aan", "Het contact zelf sluit niet meer", "De spoel van de contactor is kapot"]
+answer = 1
+why = "A trip is cleared by a reset, and this one was not tripped. The coil read ohms, so the open place is the contact itself."
+why_nl = "Een aanspreken wis je met resetten, en dit relais had niet aangesproken. De spoel gaf ohm, dus de open plek is het contact zelf."
+
+[[step]]
+id = "find"
+title = "Name the device with the fault"
+title_nl = "Noem het apparaat met de fout"
+text = """
+**Goal:** which device do you name?
+"""
+text_nl = """
+**Doel:** welk apparaat noem je?
+"""
+how = ["Pick the device."]
+how_nl = ["Kies het apparaat."]
+pause = true
+expect = { predicted_right = true }
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["The start button -S1", "The contactor -K1", "The relay -F2"]
+options_nl = ["De startknop -S1", "De contactor -K1", "Het overstroomrelais -F2"]
+answer = 2
+why = "The open reading was on the contact of -F2."
+why_nl = "De open meting zat op het contact van -F2."
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the fault. It is hidden, so the Defects card shows no row for it: you repair it by naming the device it sits on.
+"""
+text_nl = """
+**Doel:** herstel de fout. Hij is verborgen, dus de Defects-kaart toont er geen rij voor: je herstelt hem door het apparaat te noemen waarop hij zit.
+"""
+how = ["Open the Defects card: the Simulate menu, Defects and walk-throughs, or the command search.", "Click the field Faulty device, type the tag of the device and press Repair this device. If the card is cut off at the bottom, drag it free with its float icon first."]
+how_nl = ["Open de Defects-kaart: menu Simulate, Defects and walk-throughs, of de opdrachtzoeker.", "Klik op het veld Faulty device, typ de tag van het apparaat en druk op Repair this device. Is de kaart onderaan afgesneden, sleep hem dan eerst los met zijn zweefpictogram."]
+hints = ["A hidden fault has no row: the field Faulty device is where you name it.", "There is one fault. Type -F2, then press Repair this device."]
+hints_nl = ["Een verborgen fout heeft geen rij: in het veld Faulty device noem je het apparaat.", "Er is een fout. Typ -F2 en druk dan op Repair this device."]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "-F2" } ]
+
+[[step]]
+id = "verify"
+title = "Prove the pump starts"
+title_nl = "Bewijs dat de pomp start"
+text = """
+**Goal:** press start and let go. The coil **-K1** pulls in and holds itself.
+"""
+text_nl = """
+**Doel:** druk op start en laat los. De spoel **-K1** trekt aan en houdt zichzelf vast.
+"""
+how = ["Press and hold the round badge of **-S1** in the drawing, then let go."]
+how_nl = ["Houd de ronde knop van **-S1** in de tekening ingedrukt en laat los."]
+hints = ["A push button reacts to a held press. A quick click only selects it."]
+hints_nl = ["Een drukknop reageert op een ingedrukt gehouden knop. Een snelle klik selecteert hem alleen."]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can tell a tripped relay from a broken contact: a reset clears a trip, a continuity check finds a contact that stays open. Never bridge the overload contact to get a motor running.
+"""
+text_nl = """
+Je kunt een aangesproken relais onderscheiden van een kapot contact: een reset wist een aanspreken, een doorgangsmeting vindt een contact dat open blijft. Overbrug nooit het overbelastingscontact om een motor te laten draaien.
+"""
+pause = true

@@ -1,0 +1,34 @@
+@title PLC program window: bus timing lists how long one pass over each fieldbus takes and warns when it is slower than the scan
+@area Simulation
+# The Example buses show a PROFIBUS, a Modbus and an EtherCAT line; the slow Modbus line is flagged against the CPU scan.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: PLC cabinet
+wait 8
+key Enter
+wait 40
+key shift+l
+wait 40
+click_text "PLC program…"
+wait 30
+click_anchor plc.example
+wait 10
+click_anchor plc.run
+wait 40
+click_text "Live potentials"
+wait 10
+click_text "Bus timing"
+wait 10
+click_text "Example buses"
+wait 20
+scroll 1100 500 -700
+wait 10
+expect "Line 1"
+expect "PROFIBUS DP"
+expect "estimate"
+shot 01-bus
+check_layout

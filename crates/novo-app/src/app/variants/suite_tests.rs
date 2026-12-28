@@ -220,6 +220,9 @@ Motor starter DOL,Pumps,=A1,15,480\n",
     // Export the spec sheet back: Excel can edit it, the pages regenerate.
     let xlsx = dir.path().join("spec.xlsx");
     assert!(d.app.export_spec_to(&xlsx).is_some());
+    // The message names the file, which is what ticks a lesson step that waits for the export.
+    let said = d.app.messages.last().and_then(|m| m.file.clone());
+    assert_eq!(said.as_deref(), Some(xlsx.as_path()));
     let rows = novo_interop::sheets::read_grid(&std::fs::read(&xlsx).unwrap()).unwrap();
     assert_eq!(rows[0][..3], ["Macro", "Page", "Structure"]);
     assert_eq!(rows.len(), 3);

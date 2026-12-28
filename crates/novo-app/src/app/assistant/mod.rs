@@ -114,6 +114,13 @@ enum Msg {
     ),
 }
 
+impl State {
+    /// Hides the settings page (a lesson starts without it open).
+    pub(super) fn close_settings(&mut self) {
+        self.show_settings = false;
+    }
+}
+
 /// Everything the window remembers while the app runs.
 pub(super) struct State {
     pub open: bool,
@@ -234,7 +241,7 @@ pub(super) fn transport_for(
             let empty = novo_ai::api::testing::Script::default();
             Arc::new(move || Box::new(empty.clone()))
         }
-        None => Arc::new(|| Box::new(UreqTransport::new())),
+        None => Arc::new(|| Box::new(UreqTransport::with_tls(crate::net_trust::tls()))),
     }
 }
 
@@ -960,7 +967,7 @@ impl NovoApp {
         let mut send: Option<String> = None;
         // The default height is "as tall as the screen allows" (the dialog caps
         // it): settings and chat are long, so a big screen shows more of them.
-        super::panel::dialog(ctx, "Ask Claude", [600.0, 4000.0])
+        let ask_window = super::panel::dialog(ctx, "Ask Claude", [600.0, 4000.0])
             .open(super::panel::esc(ctx, &mut open))
             // The agree controls are pinned below; the rest scrolls above them.
             .scroll([false, false])
@@ -1009,6 +1016,9 @@ impl NovoApp {
                     }
                 });
             });
+        if let Some(w) = ask_window {
+            self.anchor("assistant.window", w.response.rect, "Ask Claude");
+        }
         self.wb.assistant.open = open;
         if let Some((i, apply)) = decide {
             self.assistant_decide(i, apply);

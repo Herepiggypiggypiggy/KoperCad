@@ -159,119 +159,8 @@ fn row(order: &str) -> CatalogPart {
 }
 
 /// Figures checked by hand against the Siemens data sheets the rows name, one per kind of module.
-#[test]
-fn known_figures_of_the_siemens_library() {
-    for (order, channels, key, value) in [
-        ("6ES7214-1AG40-0XB0", "DI14 DQ10 AI2", "power_loss_w", 12.0),
-        (
-            "6ES7214-1BG40-0XB0",
-            "DI14 RO10 AI2",
-            "supply_voltage_v",
-            240.0,
-        ),
-        ("6ES7222-1HF32-0XB0", "RO8", "channel_current_a", 2.0),
-        ("6ES7521-1BH00-0AB0", "DI16", "backplane_power_w", 1.1),
-        ("6ES7522-1BH01-0AB0", "DQ16", "group_current_a", 4.0),
-        ("6ES7531-7KF00-0AB0", "AI8", "supply_current_a", 0.25),
-        ("6ES7132-6BF01-0BA0", "DQ8", "channel_current_a", 0.5),
-        ("6ES7136-6DB00-0CA0", "DQ4", "power_loss_w", 4.0),
-    ] {
-        let r = row(order);
-        assert_eq!(
-            text(&r, "plc.channels").as_deref(),
-            Some(channels),
-            "{order}"
-        );
-        assert_eq!(number(&r, key), Some(value), "{order} {key}");
-    }
-    assert_eq!(number(&row("6EP1333-4BA00"), "output_current_a"), Some(8.0));
-    assert_eq!(
-        number(&row("6ES7155-6AU01-0BN0"), "max_modules"),
-        Some(32.0)
-    );
-    let width = |o: &str| row(o).dimensions.expect("sizes").width_mm;
-    assert_eq!(width("6ES7521-1BH00-0AB0"), 35.0);
-    assert_eq!(width("6ES7132-6BF01-0BA0"), 15.0);
-}
-
-#[test]
-fn the_siemens_library_covers_its_families() {
-    let all = rows();
-    let ids: std::collections::HashSet<_> = all.iter().map(|(_, r)| r.key()).collect();
-    assert_eq!(
-        ids.len(),
-        all.len(),
-        "a part is listed twice across the files"
-    );
-    for (family, least) in [("siemens-s7-1200", 60), ("siemens-s7-1500", 140)] {
-        let n = all
-            .iter()
-            .filter(|(_, r)| text(r, "plc_family").as_deref() == Some(family))
-            .count();
-        assert!(n >= least, "{family}: only {n} rows");
-    }
-    for (file, r) in &all {
-        for a in &r.accessories {
-            let key = novo_parts::PartKey::new(&a.part.manufacturer, &a.part.order_number);
-            assert!(
-                ids.contains(&key),
-                "{file}: {} names an accessory that is not in the library",
-                r.order_number
-            );
-        }
-    }
-}
-
 /// Figures checked by hand against the Schneider hardware guides the rows name.
-#[test]
-fn known_figures_of_the_schneider_library() {
-    for (order, channels, key, value) in [
-        ("TM241CE24R", "DI14 DQ4 RO6", "supply_voltage_v", 230.0),
-        ("TM241CE40T", "DI24 DQ16", "max_modules", 7.0),
-        ("TM262M25MESS8T", "DI4 DQ4", "max_ambient_c", 60.0),
-        ("TM3DI16", "DI16", "backplane_current_a", 0.034),
-        ("TM3DQ16RG", "RO16", "supply_current_a", 0.077),
-        ("TM3AQ4", "AQ4", "field_supply_current_a", 0.125),
-        ("TM3XHSC202", "DI10 DQ8", "channel_current_a", 0.3),
-    ] {
-        let r = row(order);
-        assert_eq!(
-            text(&r, "plc.channels").as_deref(),
-            Some(channels),
-            "{order}"
-        );
-        assert_eq!(number(&r, key), Some(value), "{order} {key}");
-    }
-    assert_eq!(number(&row("TMSES4"), "power_loss_w"), Some(7.85));
-    let width = |o: &str| row(o).dimensions.expect("sizes").width_mm;
-    assert_eq!(width("TM241C24R"), 150.0);
-    assert_eq!(width("TM241C40R"), 190.0);
-    assert_eq!(width("TM3DI16"), 23.6);
-}
-
 /// Figures checked against the Beckhoff technical data pages the rows name.
-#[test]
-fn known_figures_of_the_beckhoff_library() {
-    for (order, channels, key, value) in [
-        ("EL1008", "DI8", "backplane_current_a", 0.09),
-        ("EL2008", "DQ8", "channel_current_a", 0.5),
-        ("EL2624", "RO4", "backplane_current_a", 0.2),
-        ("EL3064", "AI4", "backplane_current_a", 0.13),
-        ("EL4134", "AQ4", "max_ambient_c", 60.0),
-    ] {
-        let r = row(order);
-        assert_eq!(
-            text(&r, "plc.channels").as_deref(),
-            Some(channels),
-            "{order}"
-        );
-        assert_eq!(number(&r, key), Some(value), "{order} {key}");
-    }
-    let coupler = row("EK1100");
-    assert_eq!(number(&coupler, "backplane_output_current_a"), Some(2.0));
-    assert_eq!(row("EL7041-0000").dimensions.expect("sizes").width_mm, 27.0);
-}
-
 /// Figures checked against the WAGO data sheets the rows name.
 #[test]
 fn known_figures_of_the_wago_library() {
@@ -316,31 +205,10 @@ fn known_figures_of_the_phoenix_library() {
 }
 
 /// Figures checked against the Rockwell technical data publications the rows name.
+/// Figures checked against the Omron datasheet the rows name.
 #[test]
-fn known_figures_of_the_rockwell_library() {
+fn known_figures_of_the_omron_library() {
     for (order, channels, key, value) in [
-        ("5069-OB8", "DQ8", "channel_current_a", 2.0),
-        ("5069-IB16", "DI16", "supply_current_a", 0.075),
-        ("1769-IQ16", "DI16", "backplane_current_a", 0.115),
-        ("1769-OB16", "DQ16", "power_loss_w", 2.11),
-    ] {
-        let r = row(order);
-        assert_eq!(
-            text(&r, "plc.channels").as_deref(),
-            Some(channels),
-            "{order}"
-        );
-        assert_eq!(number(&r, key), Some(value), "{order} {key}");
-    }
-}
-
-/// Figures checked against the Mitsubishi manual and the Omron datasheet the rows name.
-#[test]
-fn known_figures_of_the_mitsubishi_and_omron_libraries() {
-    for (order, channels, key, value) in [
-        ("RX40C7", "DI16", "backplane_current_a", 0.11),
-        ("RY10R2", "RO16", "backplane_current_a", 0.45),
-        ("RY41NT2P", "DQ32", "channel_current_a", 0.2),
         ("NX-ID5342", "DI16", "backplane_power_w", 0.9),
         ("NX-OD3268", "DQ4", "channel_current_a", 2.0),
         ("NX-OC4633", "RO8", "channel_current_a", 2.0),
@@ -352,5 +220,39 @@ fn known_figures_of_the_mitsubishi_and_omron_libraries() {
             "{order}"
         );
         assert_eq!(number(&r, key), Some(value), "{order} {key}");
+    }
+}
+
+/// Sources whose terms forbid reuse, or that refuse automated access (the owner's decision of 2026-12-25).
+const BARRED_SOURCES: [&str; 12] = [
+    "beckhoff.com",
+    "mitsubishielectric.com",
+    "abb.com",
+    "//www.se.com",
+    "//download.se.com",
+    "//iportal.se.com",
+    "schneider-electric.com",
+    "hummel.com",
+    "etigroup.eu",
+    "teddatasheet",
+    "literature.rockwellautomation.com",
+    "d14aeh40s5zf9b.cloudfront.net",
+];
+
+#[test]
+fn no_row_cites_a_barred_source() {
+    for (file, row) in rows() {
+        let note = row
+            .provenance
+            .as_ref()
+            .map(|p| p.licence_note.clone())
+            .unwrap_or_default();
+        for barred in BARRED_SOURCES {
+            assert!(
+                !note.contains(barred),
+                "{file}: {} cites {barred}",
+                row.order_number
+            );
+        }
     }
 }

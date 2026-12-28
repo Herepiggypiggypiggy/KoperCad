@@ -34,16 +34,19 @@ text "Simulate PLC program"
 wait 6
 key Enter
 wait 6
+click_anchor plc.mixing
+wait 10
 wait 12
 shot 03-open-program-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 read-names
 expect "Layer one: the names"
 shot 04-read-names-card
 wait 12
 shot 04-read-names-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 5 one-writer

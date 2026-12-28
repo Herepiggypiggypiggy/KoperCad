@@ -311,7 +311,7 @@ impl NovoApp {
                 {
                     compare = true;
                 }
-                if ui.small_button("✕").on_hover_text("Close").clicked() {
+                if ui.small_button("×").on_hover_text("Close").clicked() {
                     leave = true;
                 }
             });

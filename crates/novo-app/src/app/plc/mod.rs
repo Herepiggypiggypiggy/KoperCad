@@ -11,8 +11,11 @@ use novo_plc::{CardLayout, ChannelType, PlcIndex, Space, cards};
 
 use super::{Level, NovoApp};
 
+mod bench_ui;
+mod bus_ui;
 pub(in crate::app) mod card;
 mod cpu;
+mod hmi_ui;
 mod link;
 pub(in crate::app) mod list;
 pub(in crate::app) mod plant;
@@ -129,11 +132,11 @@ impl NovoApp {
         let Some(&card) = free.iter().find(named) else {
             let text = match target {
                 Some(t) => format!(
-                    "No card or station `{t}` has a free {} channel. Add one with: add card",
+                    "No card or station `{t}` has a free {} channel. Add one: press Ctrl+K and type add card",
                     kind.code()
                 ),
                 None => format!(
-                    "No PLC card has a free {} channel. Add one with: add card",
+                    "No PLC card has a free {} channel. Add one: press Ctrl+K and type add card",
                     kind.code()
                 ),
             };

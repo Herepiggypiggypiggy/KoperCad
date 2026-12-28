@@ -52,6 +52,7 @@ fn rows_for(id: &str, dir: &std::path::Path) -> BTreeMap<String, Value> {
             json!({"name": "Limit", "kind": "di_no", "count": 3}),
         ),
         "generate.plc_analog_loops" => ("loops", json!({"name": "Level"})),
+        "generate.plc_instruments" => ("instruments", json!({"tag": "LT101"})),
         _ => return params,
     };
     params.insert(key.to_owned(), json!([row]));
@@ -73,7 +74,7 @@ fn tag(project: &Project, symbol: &SymbolInstance) -> Option<String> {
 }
 
 /// Generators that draw signal inputs only: there is nothing in them to switch on or run.
-const NOTHING_TO_START: [&str; 1] = ["generate.plc_analog_loops"];
+const NOTHING_TO_START: [&str; 2] = ["generate.plc_analog_loops", "generate.plc_instruments"];
 
 /// The generators whose plant starts in a sequence (a reset, or a controller that goes through its
 /// states), so no single switch starts it: the devices to operate, with the time in seconds. Every
@@ -81,6 +82,10 @@ const NOTHING_TO_START: [&str; 1] = ["generate.plc_analog_loops"];
 fn start_sequence(id: &str) -> Option<&'static [(f64, &'static str, bool)]> {
     match id {
         "generate.ventilation_unit" => Some(&[
+            (0.0, "=AH+CAB-S60", true),
+            (0.1, "=AH+CAB-S60", false),
+            (0.2, "=AH+CAB-S61", true),
+            (0.3, "=AH+CAB-S61", false),
             (0.0, "=AH+CAB-S111", true),
             (0.0, "=AH+CAB-S121", true),
             (0.0, "=AH+FLD-B1", true),
@@ -93,6 +98,10 @@ fn start_sequence(id: &str) -> Option<&'static [(f64, &'static str, bool)]> {
         ]),
         // Service runs the dosing pumps; a backwash by hand runs the backwash pump.
         "generate.water_treatment" => Some(&[
+            (0.0, "=WT+CAB-S60", true),
+            (0.1, "=WT+CAB-S60", false),
+            (0.2, "=WT+CAB-S61", true),
+            (0.3, "=WT+CAB-S61", false),
             (0.0, "=WT+CAB-S112", true),
             (0.0, "=WT+CAB-S122", true),
             (0.0, "=WT+CAB-S132", true),

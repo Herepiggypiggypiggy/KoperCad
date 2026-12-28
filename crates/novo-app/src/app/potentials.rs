@@ -45,6 +45,7 @@ impl NovoApp {
         .above_card()
         .dockable()
         .fixed_open()
+        .closable()
         .show(ctx, |ui| {
             ui.heading(format!("Feed {}", potential.name));
             ui.horizontal(|ui| {
@@ -61,6 +62,12 @@ impl NovoApp {
             ui.weak("Enter renames what this feed supplies, like F2 on the drawing.");
         });
         ctx.data_mut(|d| d.insert_temp(id, (symbol, name.clone())));
+        // The close button puts the card away with its selection, as on a device (batch 33).
+        if crate::app::panel::take_closed(ctx, "inspector")
+            && let Some(view) = self.canvas.schematic()
+        {
+            view.select_ids(&[]);
+        }
         if commit && name.trim() != potential.name && !name.trim().is_empty() {
             let done = self.backend.document_mut().map(|doc| {
                 doc.transact("Rename", |tx| {

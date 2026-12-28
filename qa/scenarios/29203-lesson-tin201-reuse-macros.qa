@@ -27,10 +27,13 @@ wait 6
 wait 12
 shot 02-select-parts-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 save-macro
 expect "Save them as a macro"
 shot 03-save-macro-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Skip step"
 wait 25
 shot 03-save-macro-after
@@ -47,10 +50,13 @@ wait 6
 wait 12
 shot 04-new-page-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 place
 expect "Place the macro"
 shot 05-place-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Skip step"
 wait 25
 shot 05-place-after
@@ -61,7 +67,6 @@ shot 06-done-card
 wait 12
 shot 06-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

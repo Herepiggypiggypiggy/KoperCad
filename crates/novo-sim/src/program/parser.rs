@@ -52,6 +52,7 @@ use super::value::{DataType, Value};
 
 mod fbd;
 mod il;
+mod sfc;
 
 type Res<T> = Result<T, ParseError>;
 
@@ -78,12 +79,19 @@ pub fn parse(source: &str) -> Res<Program> {
         members: HashMap::new(),
         insts: HashMap::new(),
         arrays: HashMap::new(),
+        structs: HashMap::new(),
+        enums: HashMap::new(),
+        enum_types: BTreeSet::new(),
+        in_out: false,
+        in_outs: BTreeSet::new(),
+        struct_vars: BTreeSet::new(),
         bodies: Vec::new(),
         funcs: HashMap::new(),
         compiling: Vec::new(),
         pou_depth: 0,
         il: false,
         il_labels: HashMap::new(),
+        charts: Vec::new(),
     };
     p.program()
 }
@@ -116,6 +124,16 @@ struct Parser<'a> {
     /// User block instances by lower-case path: the index of their body.
     insts: HashMap<String, usize>,
     arrays: HashMap<String, ArrayInfo>,
+    /// `TYPE name : STRUCT ... END_STRUCT` definitions by lower-case name.
+    structs: HashMap<String, Vec<StructField>>,
+    /// Reading a `VAR_IN_OUT` block; and the keys of the in-out parameters read so far.
+    /// Enumerators by lower-case name, and the enumeration type names.
+    enums: HashMap<String, i64>,
+    enum_types: BTreeSet<String>,
+    in_out: bool,
+    in_outs: BTreeSet<String>,
+    /// Variables of a structure type, by key; their fields are in `members`.
+    struct_vars: BTreeSet<String>,
     bodies: Vec<Vec<Stmt>>,
     /// Compiled functions by lower-case name: body, input slots by lower-case name, result slot.
     funcs: HashMap<String, Compiled>,
@@ -124,6 +142,35 @@ struct Parser<'a> {
     /// Inside `IL ... END_IL`: a call needs no `;`.
     il: bool,
     il_labels: HashMap<String, i64>,
+    charts: Vec<crate::program::model::SfcChart>,
+}
+
+/// The value a variable target holds, for a variable that is passed both ways.
+fn target_as_expr(t: &Target) -> Option<Expr> {
+    Some(match t {
+        Target::Var(s) => Expr::Var(*s),
+        Target::Direct(a) => Expr::Direct(*a),
+        Target::Index {
+            base,
+            lo,
+            len,
+            index,
+        } => Expr::Index {
+            base: *base,
+            lo: *lo,
+            len: *len,
+            index: index.clone(),
+        },
+        _ => return None,
+    })
+}
+
+/// One field of a `STRUCT`: an elementary type with its initial value.
+#[derive(Clone)]
+struct StructField {
+    name: String,
+    ty: DataType,
+    init: Value,
 }
 
 /// Deepest nesting the parser accepts, and most operators in one
@@ -136,6 +183,8 @@ const BLOCK_END: &[&str] = &[
     "END_PROGRAM",
     "END_IL",
     "END_FBD",
+    "END_SFC",
+    "END_ACTION",
     "END_FUNCTION_BLOCK",
     "END_FUNCTION",
     "END_IF",
@@ -245,6 +294,12 @@ impl Parser<'_> {
         Ok(())
     }
 
+    /// `name:` where `name` is an enumerator: the next label of a CASE.
+    fn at_enum_label(&self) -> bool {
+        matches!(self.tok(), Tok::Ident(n) if self.enums.contains_key(&n.to_ascii_lowercase()))
+            && matches!(self.tok_at(1), Tok::Colon | Tok::Comma | Tok::DotDot)
+    }
+
     fn at_block_end(&self) -> bool {
         matches!(self.tok(), Tok::Eof) || BLOCK_END.iter().any(|kw| self.is_kw(kw))
     }
@@ -285,15 +340,23 @@ impl Parser<'_> {
             body,
             bodies: std::mem::take(&mut self.bodies),
             rungs: std::mem::take(&mut self.rungs),
+            charts: std::mem::take(&mut self.charts),
             probes: self.probes,
             addresses: std::mem::take(&mut self.addresses),
         })
     }
 
     fn is_var_block(&self) -> bool {
-        ["VAR", "VAR_INPUT", "VAR_OUTPUT", "VAR_GLOBAL", "VAR_TEMP"]
-            .iter()
-            .any(|kw| self.is_kw(kw))
+        [
+            "VAR",
+            "VAR_INPUT",
+            "VAR_OUTPUT",
+            "VAR_IN_OUT",
+            "VAR_GLOBAL",
+            "VAR_TEMP",
+        ]
+        .iter()
+        .any(|kw| self.is_kw(kw))
     }
 
     fn var_block(&mut self) -> Res<()> {
@@ -301,6 +364,16 @@ impl Parser<'_> {
             unreachable!()
         };
         self.advance();
+        let in_out = kw.eq_ignore_ascii_case("VAR_IN_OUT");
+        if in_out && self.prefix.is_empty() {
+            return self.err("VAR_IN_OUT belongs in a FUNCTION_BLOCK; a program has its variables");
+        }
+        if in_out && self.prefix.ends_with("().") {
+            return self.err(
+                "a FUNCTION has no VAR_IN_OUT; use a FUNCTION_BLOCK to change a caller's variable",
+            );
+        }
+        self.in_out = in_out;
         let class = match kw.to_ascii_uppercase().as_str() {
             "VAR_INPUT" => VarClass::Input,
             "VAR_OUTPUT" => VarClass::Output,
@@ -320,6 +393,7 @@ impl Parser<'_> {
             }
             self.declaration(class, constant, retain)?;
         }
+        self.in_out = false;
         self.advance();
         self.accept(&Tok::Semi);
         Ok(())
@@ -355,9 +429,15 @@ impl Parser<'_> {
             address = Some(a);
         }
         self.expect(&Tok::Colon)?;
-        let type_name = self.ident("a type")?;
+        let mut type_name = self.ident("a type")?;
+        if self.enum_types.contains(&type_name.to_ascii_lowercase()) {
+            type_name = "DINT".to_owned();
+        }
         if type_name.eq_ignore_ascii_case("ARRAY") {
             return self.array_declaration(class, names, constant, retain, line);
+        }
+        if let Some(fields) = self.structs.get(&type_name.to_ascii_lowercase()).cloned() {
+            return self.struct_declaration(class, names, &fields, address, constant, retain, line);
         }
         if self
             .pous
@@ -373,6 +453,11 @@ impl Parser<'_> {
                 self.instantiate(&name, &type_name, line)?;
             }
             return Ok(());
+        }
+        if type_name.eq_ignore_ascii_case("STRING") && self.accept(&Tok::LBracket) {
+            // STRING[n]: every STRING here holds up to 80 bytes whatever n says.
+            self.case_int()?;
+            self.expect(&Tok::RBracket)?;
         }
         let ty = if let Some(t) = DataType::parse(&type_name) {
             VarType::Elem(t)
@@ -440,6 +525,9 @@ impl Parser<'_> {
             if !self.prefix.is_empty() {
                 self.members
                     .insert(self.key(&name), (self.vars.len(), class));
+                if self.in_out {
+                    self.in_outs.insert(self.key(&name));
+                }
             }
             self.vars.push(VarDecl {
                 name: format!("{}{name}", self.prefix),
@@ -469,6 +557,7 @@ impl Parser<'_> {
         if self.names.contains_key(&lower)
             || self.insts.contains_key(&self.key(name))
             || self.arrays.contains_key(&self.key(name))
+            || self.struct_vars.contains(&self.key(name))
         {
             return Err(ParseError::new(
                 line,
@@ -488,7 +577,8 @@ impl Parser<'_> {
             } else if self.is_kw("FUNCTION") {
                 true
             } else if self.is_kw("TYPE") {
-                return self.err("TYPE (structures and enumerations) is not supported yet");
+                self.type_definition()?;
+                continue;
             } else {
                 return Ok(());
             };
@@ -535,6 +625,159 @@ impl Parser<'_> {
                 },
             );
         }
+    }
+
+    /// `TYPE name : STRUCT a, b : INT := 1; END_STRUCT END_TYPE`: elementary fields only.
+    fn type_definition(&mut self) -> Res<()> {
+        self.advance();
+        let name = self.ident("a type name")?;
+        self.expect(&Tok::Colon)?;
+        if *self.tok() == Tok::LParen {
+            return self.enumeration(&name);
+        }
+        if !self.is_kw("STRUCT") {
+            return self.err(format!(
+                "`{name}`: only STRUCT and enumeration types are supported, not aliases"
+            ));
+        }
+        self.advance();
+        let mut fields: Vec<StructField> = Vec::new();
+        while !self.is_kw("END_STRUCT") {
+            if *self.tok() == Tok::Eof {
+                return self.err(format!("`{name}` is never closed with END_STRUCT"));
+            }
+            let mut names = vec![self.ident("a field name")?];
+            while self.accept(&Tok::Comma) {
+                names.push(self.ident("a field name")?);
+            }
+            self.expect(&Tok::Colon)?;
+            let t = self.ident("a field type")?;
+            let Some(ty) = DataType::parse(&t) else {
+                return self.err(format!(
+                    "a field holds an elementary type (BOOL, INT, REAL, ...), not `{t}`"
+                ));
+            };
+            let mut init = ty.zero();
+            if self.accept(&Tok::Assign) {
+                let e = self.expr()?;
+                let v = self.fold(&e)?;
+                init = ops::store(ty, v).or_else(|m| self.err(m))?;
+            }
+            self.expect(&Tok::Semi)?;
+            for n in names {
+                if fields.iter().any(|f| f.name.eq_ignore_ascii_case(&n)) {
+                    return self.err(format!("field `{n}` is declared twice in `{name}`"));
+                }
+                fields.push(StructField { name: n, ty, init });
+            }
+        }
+        self.advance();
+        self.accept(&Tok::Semi);
+        self.expect_kw("END_TYPE")?;
+        self.accept(&Tok::Semi);
+        if fields.is_empty() {
+            return self.err(format!("`{name}` has no fields"));
+        }
+        if fields.len() > MAX_ARRAY {
+            return self.err(format!("`{name}` has more than {MAX_ARRAY} fields"));
+        }
+        let lower = name.to_ascii_lowercase();
+        if DataType::parse(&name).is_some()
+            || FbKind::parse(&name).is_some()
+            || self.pous.contains_key(&lower)
+            || self.structs.contains_key(&lower)
+        {
+            return self.err(format!("`{name}` is a standard name or defined twice"));
+        }
+        self.structs.insert(lower, fields);
+        Ok(())
+    }
+
+    /// `TYPE Color : (red, green := 5, blue); END_TYPE`: the enumerators are whole-number
+    /// constants (0, 1, ... unless set), and a variable of the type is a DINT.
+    fn enumeration(&mut self, name: &str) -> Res<()> {
+        self.advance();
+        let mut next = 0i64;
+        let mut count = 0;
+        while *self.tok() != Tok::RParen {
+            let e = self.ident("an enumerator name")?;
+            if self.accept(&Tok::Assign) {
+                next = self.case_int()?;
+            }
+            let lower = e.to_ascii_lowercase();
+            if matches!(lower.as_str(), "true" | "false") || self.enums.contains_key(&lower) {
+                return self.err(format!(
+                    "enumerator `{e}` is a reserved word or defined twice"
+                ));
+            }
+            self.enums.insert(lower, next);
+            next += 1;
+            count += 1;
+            if count > MAX_ARRAY {
+                return self.err(format!("`{name}` has more than {MAX_ARRAY} enumerators"));
+            }
+            if !self.accept(&Tok::Comma) {
+                break;
+            }
+        }
+        self.expect(&Tok::RParen)?;
+        self.accept(&Tok::Semi);
+        self.expect_kw("END_TYPE")?;
+        self.accept(&Tok::Semi);
+        if count == 0 {
+            return self.err(format!("`{name}` has no enumerators"));
+        }
+        let lower = name.to_ascii_lowercase();
+        if DataType::parse(name).is_some()
+            || FbKind::parse(name).is_some()
+            || self.pous.contains_key(&lower)
+            || self.structs.contains_key(&lower)
+            || !self.enum_types.insert(lower)
+        {
+            return self.err(format!("`{name}` is a standard name or defined twice"));
+        }
+        Ok(())
+    }
+
+    /// `p : Point;` Each field becomes a variable `p.x`, found through the member table.
+    #[allow(clippy::too_many_arguments)]
+    fn struct_declaration(
+        &mut self,
+        class: VarClass,
+        names: Vec<(u32, u32, String)>,
+        fields: &[StructField],
+        address: Option<Address>,
+        constant: bool,
+        retain: bool,
+        line: u32,
+    ) -> Res<()> {
+        if address.is_some() {
+            return self
+                .err("a structure cannot sit at an address; place its fields in the program");
+        }
+        self.expect(&Tok::Semi)?;
+        for (l, c, name) in names {
+            self.check_new_name(&name, l, c)?;
+            self.struct_vars.insert(self.key(&name));
+            for f in fields {
+                let slot = self.vars.len();
+                self.members
+                    .insert(self.key(&format!("{name}.{}", f.name)), (slot, class));
+                self.vars.push(VarDecl {
+                    name: format!("{}{name}.{}", self.prefix, f.name),
+                    ty: VarType::Elem(f.ty),
+                    class,
+                    address: None,
+                    init: f.init,
+                    block_init: Vec::new(),
+                    constant,
+                    retain,
+                    hidden: false,
+                    line,
+                });
+            }
+        }
+        Ok(())
     }
 
     /// Reads a user block's declarations and body with `prefix` in front of its variable names.
@@ -805,13 +1048,24 @@ impl Parser<'_> {
             self.advance();
         }
         let mut outs = Vec::new();
+        let mut given: Vec<String> = Vec::new();
         while *self.tok() != Tok::RParen {
             let pname = self.ident("a parameter name")?;
             let member = format!("{key}.{}", pname.to_ascii_lowercase());
             let Some(&(slot, class)) = self.members.get(&member) else {
                 return self.err(format!("`{pname}` is not a parameter of this block"));
             };
-            if self.accept(&Tok::Assign) {
+            if self.in_outs.contains(&member) {
+                self.expect(&Tok::Assign)?;
+                // The caller's variable goes in before the body runs and comes back out after.
+                let target = self.target()?;
+                let Some(value) = target_as_expr(&target) else {
+                    return self.err(format!("`{pname}` needs a variable of the caller"));
+                };
+                out.push(self.stmt(line, StmtKind::Assign(Target::Var(slot), value)));
+                outs.push((slot, target));
+                given.push(member);
+            } else if self.accept(&Tok::Assign) {
                 if class != VarClass::Input {
                     return self.err(format!("`{pname}` is not an input"));
                 }
@@ -831,6 +1085,15 @@ impl Parser<'_> {
         }
         self.expect(&Tok::RParen)?;
         self.end_call()?;
+        let wanted = format!("{key}.");
+        if let Some(missing) = self.in_outs.iter().find(|m| {
+            m.starts_with(&wanted) && !m[wanted.len()..].contains('.') && !given.contains(m)
+        }) {
+            return self.err(format!(
+                "`{}` is a VAR_IN_OUT and must be given a variable in the call",
+                &missing[wanted.len()..]
+            ));
+        }
         let body = self.insts[&key];
         out.push(self.stmt(line, StmtKind::CallBody(body)));
         for (slot, target) in outs {
@@ -984,6 +1247,14 @@ impl Parser<'_> {
             {
                 return self.fbd_block(out);
             }
+            "SFC"
+                if !matches!(
+                    self.tok_at(1),
+                    Tok::Assign | Tok::Dot | Tok::LBracket | Tok::LParen
+                ) =>
+            {
+                return self.sfc_block(out);
+            }
             "IL" if !matches!(
                 self.tok_at(1),
                 Tok::Assign | Tok::Dot | Tok::LBracket | Tok::LParen
@@ -1053,7 +1324,10 @@ impl Parser<'_> {
             }
             self.expect(&Tok::Colon)?;
             let mut body = Vec::new();
-            while !matches!(self.tok(), Tok::Int(_) | Tok::Minus) && !self.at_block_end() {
+            while !matches!(self.tok(), Tok::Int(_) | Tok::Minus)
+                && !self.at_enum_label()
+                && !self.at_block_end()
+            {
                 self.statement(&mut body)?;
             }
             arms.push((labels, body));
@@ -1127,6 +1401,12 @@ impl Parser<'_> {
 
     fn case_int(&mut self) -> Res<i64> {
         let neg = self.accept(&Tok::Minus);
+        if let Tok::Ident(n) = self.tok().clone()
+            && let Some(&v) = self.enums.get(&n.to_ascii_lowercase())
+        {
+            self.advance();
+            return Ok(if neg { -v } else { v });
+        }
         let Tok::Int(i) = self.tok().clone() else {
             return self.err(format!("expected a whole number, found {}", self.tok()));
         };
@@ -1373,6 +1653,12 @@ impl Parser<'_> {
                 self.expect(&Tok::RParen)?;
                 Ok(e)
             }
+            Tok::Str(text) => {
+                self.advance();
+                Ok(Expr::Lit(Value::Str(crate::program::value::Str::new(
+                    &text,
+                ))))
+            }
             Tok::Ident(name) => {
                 let upper = name.to_ascii_uppercase();
                 if upper == "TRUE" || upper == "FALSE" {
@@ -1380,6 +1666,11 @@ impl Parser<'_> {
                     return Ok(Expr::Lit(Value::Bool(upper == "TRUE")));
                 }
                 self.advance();
+                if !self.names.contains_key(&name.to_ascii_lowercase())
+                    && let Some(&v) = self.enums.get(&name.to_ascii_lowercase())
+                {
+                    return Ok(Expr::Lit(Value::Int(v)));
+                }
                 if !self.names.contains_key(&name.to_ascii_lowercase())
                     && let Some(e) = self.user_value(&name)?
                 {

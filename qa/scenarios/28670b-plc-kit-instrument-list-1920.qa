@@ -1,0 +1,47 @@
+@title (1920x1080) PLC kit instrument list wizard: pasted instruments become a list page, a data sheet each and the loop diagrams, and the window reports the loop budgets and a CSV
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Instrumentation lane. Fails on main, which has no instrument list wizard.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-0.4.0.kcaddon
+key ctrl+k
+wait 6
+text Instrument list wizard
+wait 8
+key Enter
+wait 10
+expect "Instruments"
+shot wizard
+click_text "Paste rows"
+wait 4
+click 1700 241
+text LT101;Tank level;level;ma;2;no;200;0.75;0;5;m
+key Enter
+text FT102;Feed flow;flow;ma;2;yes;120;0.75;0;100;m3/h
+key Enter
+text TT103;Jacket;temperature;pt100;3;no;60;0.75;0;150;C
+wait 2
+click_text "Add pasted rows"
+wait 4
+shot rows-added
+click_text "Draw the list"
+wait 40
+expect "Instrument list"
+shot report
+key Escape
+wait 6
+expect_scene "=ANA"
+shot list-page
+check_layout
+key PageDown
+wait 6
+shot data-sheet-lt101
+check_layout
+key PageDown
+wait 6
+key PageDown
+wait 6
+shot data-sheet-tt103
+check_layout

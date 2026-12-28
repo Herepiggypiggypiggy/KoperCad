@@ -130,6 +130,18 @@ pub fn style_for(p: &Palette, density: Density) -> Style {
     s.combo_height = 240.0;
     s.tooltip_width = 360.0;
     style.interaction.interact_radius = m.interact_radius;
+    if density == Density::Touch {
+        // Check boxes, scroll bars and window edges a finger can hit.
+        s.icon_width = 22.0;
+        s.icon_width_inner = 14.0;
+        s.icon_spacing = 10.0;
+        s.indent = 24.0;
+        s.scroll.bar_width = 14.0;
+        s.scroll.floating_width = 10.0;
+        s.scroll.handle_min_length = 44.0;
+        style.interaction.resize_grab_radius_side = 14.0;
+        style.interaction.resize_grab_radius_corner = 18.0;
+    }
 
     style.animation_time = 0.08;
     style
@@ -217,6 +229,19 @@ mod tests {
         assert!(!v.dark_mode);
         assert_eq!(v.panel_fill, Palette::LIGHT.panel);
         assert_eq!(ctx.style_of(egui::Theme::Dark).visuals.panel_fill, BG_1);
+    }
+
+    #[test]
+    fn touch_has_bigger_grips_than_standard() {
+        let touch = style_for(&Palette::DARK, Density::Touch);
+        let standard = style_for(&Palette::DARK, Density::Standard);
+        assert!(touch.spacing.icon_width >= 22.0);
+        assert!(touch.spacing.scroll.bar_width > standard.spacing.scroll.bar_width);
+        assert!(touch.spacing.scroll.handle_min_length >= 44.0);
+        assert!(
+            touch.interaction.resize_grab_radius_side
+                > standard.interaction.resize_grab_radius_side
+        );
     }
 
     #[test]

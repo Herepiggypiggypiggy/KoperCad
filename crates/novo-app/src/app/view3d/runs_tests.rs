@@ -354,7 +354,7 @@ fn a_duct_that_is_too_small_is_called_out_on_every_run_in_it() {
     let f = &facts[&in_duct];
     assert_eq!(f.duct_use[0].tone, crate::app::cabinet::routes::Tone::Over);
     assert!(
-        f.duct_use[0].place.starts_with("Duct at y "),
+        f.duct_use[0].place.starts_with("Duct "),
         "{:?}",
         f.duct_use[0]
     );

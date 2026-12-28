@@ -141,18 +141,13 @@ fn ducted_wires_of_every_shipped_cabinet_lie_in_the_ducts() {
 /// The lanes drawn for wires that share a duct stay inside it, so no wire is drawn beside the
 /// duct, outside the plate or across open plate however many wires the duct carries. Every
 /// shipped example with a cabinet (the crane among them) is routed and drawn.
-#[test]
-fn drawn_lanes_of_every_example_cabinet_stay_inside_the_ducts() {
+pub(crate) fn drawn_lanes_of_every_example_cabinet_stay_inside_the_ducts() {
     let (mut checked, mut crowded) = (0, 0);
-    for spec in
-        novo_examples::all_examples(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
-    {
+    for spec in crate::shipped_examples::examples() {
         if spec.cabinet.is_none() {
             continue;
         }
-        let mut doc = novo_core::Document::default();
-        (spec.build)(&mut doc).unwrap();
-        let project = doc.project();
+        let project = spec.project();
         let routed = route_project(project);
         for (structure, plan) in &routed.plans {
             let bands = novo_routing::model::duct_bands(project, *structure);
@@ -195,18 +190,13 @@ fn drawn_lanes_of_every_example_cabinet_stay_inside_the_ducts() {
 
 /// The routes themselves, before any lane is drawn, of every example cabinet: inside the ducts
 /// between the two stubs, never through a device, never in free air, no duct over its limit.
-#[test]
-fn example_cabinet_routes_stay_in_the_ducts_and_clear_of_devices() {
+pub(crate) fn example_cabinet_routes_stay_in_the_ducts_and_clear_of_devices() {
     let mut wires = 0;
-    for spec in
-        novo_examples::all_examples(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
-    {
+    for spec in crate::shipped_examples::examples() {
         if spec.cabinet.is_none() {
             continue;
         }
-        let mut doc = novo_core::Document::default();
-        (spec.build)(&mut doc).unwrap();
-        let project = doc.project();
+        let project = spec.project();
         for (structure, plan) in &route_project(project).plans {
             let bodies = device_bodies(project, Some(*structure));
             let rects: Vec<_> = novo_routing::model::duct_bands(project, *structure)

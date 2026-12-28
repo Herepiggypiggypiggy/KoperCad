@@ -127,9 +127,12 @@ impl NovoApp {
             pages,
             style: novo_canvas::model::ModelStyle {
                 part_numbers_default: !self.settings.part_numbers_off,
+                // As on the screen (Preferences > Drawing).
+                pin_numbers: !self.settings.hide_pin_numbers,
                 ..options::style_of(choice)
             },
             bookmarks: choice.bookmarks,
+            device_bookmarks: choice.bookmarks,
             links: choice.links,
             title: Some(choice.title.trim().to_owned()).filter(|t| !t.is_empty()),
             notes: if choice.xref_notes {
@@ -238,7 +241,12 @@ impl NovoApp {
                 let remaining = if summary.is_clean() {
                     String::new()
                 } else {
-                    format!(" ({} remain)", summary.pill_text())
+                    let verb = if summary.errors + summary.warnings == 1 {
+                        "remains"
+                    } else {
+                        "remain"
+                    };
+                    format!(" ({} {verb})", summary.pill_text())
                 };
                 // Overwriting is never silent.
                 let verb = if replaced { "Replaced" } else { "Exported" };

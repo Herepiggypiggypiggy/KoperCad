@@ -15,19 +15,21 @@ wait 6
 wait 12
 shot 01-open-cabinet-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 read-the-screen
 expect "What is where"
 shot 02-read-the-screen-card
 wait 12
 shot 02-read-the-screen-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 3 drag-first
 expect "Drag a device onto the plate"
 shot 03-drag-first-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 03-drag-first-after
@@ -36,6 +38,7 @@ note step 4 rotate
 expect "Turn it"
 shot 04-rotate-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 04-rotate-after
@@ -44,6 +47,7 @@ note step 5 overlap
 expect "Make a mistake on purpose"
 shot 05-overlap-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 05-overlap-after
@@ -54,7 +58,6 @@ shot 06-read-problem-card
 wait 12
 shot 06-read-problem-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 7 undo
@@ -65,10 +68,13 @@ wait 6
 wait 12
 shot 07-undo-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 take-off
 expect "Take -F1 off the plate"
 shot 08-take-off-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 08-take-off-after
@@ -77,6 +83,7 @@ note step 9 place-all
 expect "Let Place all do the rest"
 shot 09-place-all-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 09-place-all-after
@@ -87,13 +94,13 @@ shot 10-read-preview-card
 wait 12
 shot 10-read-preview-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 11 accept
 expect "Keep it"
 shot 11-accept-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
 shot 11-accept-after
@@ -104,7 +111,6 @@ shot 12-read-rule-card
 wait 12
 shot 12-read-rule-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 13 table
@@ -117,13 +123,14 @@ wait 6
 wait 12
 shot 13-table-after
 check_layout
+try click_text "Next"
+wait 12
 note step 14 done
 expect "That is the layout"
 shot 14-done-card
 wait 12
 shot 14-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

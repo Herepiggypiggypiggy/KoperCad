@@ -37,10 +37,13 @@ wait 6
 wait 12
 shot 03-inputs-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 factor
 expect "State your factor"
 shot 04-factor-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Skip step"
 wait 25
 shot 04-factor-after
@@ -57,6 +60,8 @@ wait 6
 wait 12
 shot 05-single-line-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 copper
 expect "Open the Bill of materials"
 shot 06-copper-card
@@ -69,13 +74,14 @@ wait 6
 wait 12
 shot 06-copper-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 done
 expect "Limits you can defend"
 shot 07-done-card
 wait 12
 shot 07-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

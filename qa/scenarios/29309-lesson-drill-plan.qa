@@ -15,13 +15,14 @@ wait 6
 wait 12
 shot 01-open-cabinet-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 three-papers
 expect "Three papers for one plate"
 shot 02-three-papers-card
 wait 12
 shot 02-three-papers-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 3 write
@@ -36,13 +37,14 @@ wait 6
 wait 12
 shot 03-write-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 datum
 expect "The datum and the sheet size"
 shot 04-datum-card
 wait 12
 shot 04-datum-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 5 tools
@@ -73,13 +75,14 @@ wait 6
 wait 12
 shot 07-compare-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 basis
 expect "Where each number comes from"
 shot 08-basis-card
 wait 12
 shot 08-basis-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 9 model

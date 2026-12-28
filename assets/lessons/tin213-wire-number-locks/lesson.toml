@@ -51,7 +51,7 @@ how_nl = [
   "Druk op {key:view.command_palette}, typ **set wire number** en druk op Enter. Typ in de prompt **105** en druk op Set.",
 ]
 point = { at = { device = "-F1" } }
-expect = { command = "wires.set_number" }
+expect = { wire_field = { at = "-F1:2", name = "number", equals = "105" } }
 solve = [ { select = "-F1:2~-K1:1" }, { command = "wires.set_number", arg = "105" } ]
 
 [[step]]
@@ -115,10 +115,10 @@ id = "read-preview"
 title = "Typed means kept"
 title_nl = "Getypt betekent behouden"
 text = """
-The Preview tab says 105 stays, marked typed, and 3 becomes 2. The same wire, the typed one, would stay even under another scheme. Close the window without pressing Renumber.
+The Preview tab lists only the wires that would change: 3 becomes 2, and 105 is not in the list, because a typed number stays. The same wire, the typed one, would stay even under another scheme. If the list is out of view, click the {ui:numbering.scheme} heading to fold that part of the window. Close the window without pressing Renumber.
 """
 text_nl = """
-Het tabblad Preview zegt dat 105 blijft, gemarkeerd als typed, en dat 3 wordt 2. Dezelfde draad, de getypte, zou ook onder een ander schema blijven. Sluit het venster zonder op Renumber te drukken.
+Het tabblad Preview toont alleen de draden die zouden veranderen: 3 wordt 2, en 105 staat er niet in, omdat een getypt nummer blijft. Dezelfde draad, de getypte, zou ook onder een ander schema blijven. Staat de lijst buiten beeld, klik dan op de kop {ui:numbering.scheme} om dat deel van het venster dicht te klappen. Sluit het venster zonder op Renumber te drukken.
 """
 manual = "A reading step: the window has no anchor to tick on."
 
@@ -141,18 +141,18 @@ how_nl = [
   "Druk op {key:view.command_palette}, typ **set wire number** en druk op Enter. Typ in de prompt **105** en druk op Set.",
 ]
 point = { at = { device = "-F2" } }
-expect = { signal = "wire_number_refused" }
+expect = { all = [ { signal = "wire_number_refused" }, { refused_wire = { from = "-K1:2", to = "-F2:1" } } ] }
 solve = [ { select = "-K1:2~-F2:1" }, { command = "wires.set_number", arg = "105" } ]
 
 [[step]]
 id = "clear"
-title = "Clear the number of that wire"
-title_nl = "Wis het nummer van die draad"
+title = "Clear the number of the selected wire"
+title_nl = "Wis het nummer van de geselecteerde draad"
 text = """
-With that wire still selected, ask for the Set wire number prompt and press Set with the field empty. An empty number clears the net.
+The wire between -K1 and -F2 is still selected. Ask for the Set wire number prompt for it and press Set with the field empty. An empty number clears that net; 105 stays.
 """
 text_nl = """
-Vraag met die draad nog geselecteerd om de prompt Set wire number en druk op Set met een leeg veld. Een leeg nummer wist het net.
+De draad tussen -K1 en -F2 is nog geselecteerd. Vraag er de prompt Set wire number voor en druk op Set met een leeg veld. Een leeg nummer wist dat net; 105 blijft.
 """
 how = [
   "Press {key:view.command_palette}, type **set wire number** and press Enter.",
@@ -217,7 +217,7 @@ how_nl = [
   "Druk op {key:view.command_palette}, typ **unlock wire number** en druk op Enter.",
 ]
 point = { at = { device = "-F1" } }
-expect = { command = "wires.unlock_number" }
+expect = { all = [ { command = "wires.unlock_number" }, { wire_field = { at = "-F1:2", name = "number_locked", is_set = false } } ] }
 solve = [ { select = "-F1:2~-K1:1" }, { command = "wires.unlock_number" } ]
 
 [[step]]
