@@ -15,6 +15,11 @@ wait 6
 wait 12
 shot 01-live-after
 check_layout
+wait_s 2
+try ensure_visible "Next" "Learn"
+wait 4
+try click_text "Next"
+wait 12
 note step 2 try
 expect "The report, and try start"
 shot 02-try-card
@@ -29,6 +34,11 @@ wait 12
 wait 12
 shot 02-try-after
 check_layout
+wait_s 2
+try ensure_visible "Next" "Learn"
+wait 4
+try click_text "Next"
+wait 12
 note step 3 kind
 expect "What kind of fault is it?"
 shot 03-kind-card
