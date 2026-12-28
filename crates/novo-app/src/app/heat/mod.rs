@@ -1618,7 +1618,12 @@ pub(super) fn start_run(
                 layout_key: layout_key(input),
                 ambient: input.ambient,
                 plate: [plate.x, plate.y, plate.w, plate.h],
-                messages: bridge.report.messages_with_enclosure(),
+                messages: state
+                    .settings
+                    .misfits(&bridge.scenario.enclosure)
+                    .into_iter()
+                    .chain(bridge.report.messages_with_enclosure())
+                    .collect(),
                 enclosure: Some(bridge.scenario.enclosure.clone()),
                 duct_loss_w: crate::app::heat::cooling::duct_loss_w(&bridge.scenario),
                 wire_notes: wires.notes.clone(),
@@ -2848,6 +2853,8 @@ fn legend(ctx: &egui::Context, rect: Rect, cache: &Cache, input: &Input, stale: 
                 for m in &sol.messages {
                     if is_enclosure_line(m) {
                         super::window_help::add(ctx, m.clone());
+                    } else if m.starts_with(settings::MISFIT) {
+                        warns.push((0, m.clone(), String::new()));
                     } else {
                         warns.push((3, m.clone(), String::new()));
                     }
