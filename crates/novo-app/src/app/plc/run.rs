@@ -547,11 +547,16 @@ impl NovoApp {
                     }
                     if let Some(l) = plc.looped.as_ref().filter(|_| plc.running) {
                         let on = l.bench.outputs_on().len();
-                        ui.weak(format!(
+                        let count = format!(
                             "{} scans · {on} {} on",
                             l.bench.runtime().scans(),
                             if on == 1 { "output" } else { "outputs" }
-                        ));
+                        );
+                        // On one line: in a narrow window "on" wrapped under the rest.
+                        ui.add(
+                            egui::Label::new(egui::RichText::new(count).weak())
+                                .wrap_mode(egui::TextWrapMode::Extend),
+                        );
                     }
                 });
                 if let Some(e) = &plc.error {
