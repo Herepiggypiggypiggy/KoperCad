@@ -34,7 +34,15 @@ pub fn complete(doc: &mut Document) -> Result<(), String> {
 
 /// [`complete`], returning what it changed, for a caller that records changes for saving.
 pub fn complete_tracked(doc: &mut Document) -> Result<ChangeSet, String> {
-    if BOARD_KIT.contains(&doc.project().info().name.as_str()) {
+    // A design review project carries faults on purpose. Sizing it again (the app completes a
+    // project as it opens it) would put the thinned cable back.
+    if doc
+        .project()
+        .info()
+        .properties
+        .contains_key(crate::defects::PLANTED_PROPERTY)
+        || BOARD_KIT.contains(&doc.project().info().name.as_str())
+    {
         return Ok(ChangeSet::default());
     }
     // In the EMC example the field model reads rated currents as wire currents. A planning rating
