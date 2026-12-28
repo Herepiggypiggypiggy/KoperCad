@@ -50,6 +50,9 @@ pub(super) struct DeviceInfo {
     /// For a PLC card: whether it is marked as a safety card (`plc.safe`). `None` for any
     /// other device.
     pub safe: Option<bool>,
+    /// For a contactor: whether a mechanical interlock is stated on it (`mechanical_interlock`).
+    /// `None` for any other device.
+    pub interlock: Option<bool>,
     /// For a timer with an on-delay contact: what it does with it. `None` for any other device.
     pub timer_mode: Option<novo_sim::TimerMode>,
     /// The calculation inputs ([`DEVICE_INPUTS`]) as the checks read them:
@@ -524,6 +527,9 @@ impl InspectorState {
     }
 }
 
+/// The property the source interlock check reads (`novo_checks`, `source_interlock`).
+const INTERLOCK_KEY: &str = "mechanical_interlock";
+
 /// What an inspector click or edit asks for.
 enum InspectorAction {
     Go(Place),
@@ -537,6 +543,8 @@ enum InspectorAction {
     SetMate(String),
     /// A PLC card marked, or unmarked, as a safety card.
     SetSafe(bool),
+    /// States (or withdraws) a mechanical interlock on a contactor.
+    SetInterlock(bool),
     /// The reset arrow of an overridden property: back to the part's value.
     ResetProperty(String),
     Pin(bool),
@@ -699,6 +707,18 @@ pub(super) fn device_info(
             _ => String::new(),
         }),
         safe: (d.kind == DeviceKind::Plc).then(|| novo_plc::card::is_safe(project, d)),
+        interlock: project
+            .symbols()
+            .filter(|s| s.device() == Some(device))
+            .any(|s| s.symbol.0.contains("/contactors/"))
+            .then(|| {
+                d.properties.get(INTERLOCK_KEY).is_some_and(|v| {
+                    !matches!(
+                        value_text(v).trim().to_lowercase().as_str(),
+                        "" | "no" | "false" | "0"
+                    )
+                })
+            }),
         calc_inputs,
         protective: project
             .symbols()
@@ -1023,6 +1043,7 @@ impl NovoApp {
                 InspectorAction::SetTimerMode(mode) => self.set_timer_mode(device, mode),
                 InspectorAction::SetMate(tag) => self.set_mate(device, &tag),
                 InspectorAction::SetSafe(on) => self.set_safety_card(device, on),
+                InspectorAction::SetInterlock(on) => self.set_interlock(device, on),
                 InspectorAction::ResetProperty(key) => self.reset_property(device, &key),
                 InspectorAction::Pin(on) => self.wb.inspector.pinned = on,
                 InspectorAction::Close => {
@@ -1397,6 +1418,23 @@ to see where it is drawn, its part and its properties.",
         }
     }
 
+    /// States a mechanical interlock on a contactor, or takes the statement away, as one undo
+    /// step.
+    pub(super) fn set_interlock(&mut self, device: DeviceId, on: bool) {
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        let Some(old) = doc.project().device(device) else {
+            return;
+        };
+        let label = format!("Set the mechanical interlock of {}", old.tag);
+        let value = on.then_some(Value::Bool(true));
+        match doc.transact(label, |tx| tx.set_property(device, INTERLOCK_KEY, value)) {
+            Ok(((), changes)) => self.changed_outside_canvas(&changes),
+            Err(e) => self.refuse(Level::Error, format!("Could not change it: {e}")),
+        }
+    }
+
     /// Sets a device's description, as one undo step.
     pub(super) fn describe(&mut self, device: DeviceId, text: String) {
         let Some(doc) = self.backend.document_mut() else {
@@ -1636,6 +1674,19 @@ fn behaviour_fields(
             .changed()
         {
             actions.push(InspectorAction::SetSafe(safe));
+        }
+    }
+    if let Some(mut stated) = info.interlock {
+        ui.add_space(6.0);
+        if ui
+            .checkbox(&mut stated, "Mechanical interlock")
+            .on_hover_text(
+                "States an interlock the drawing cannot show. The design check then takes your word \
+for it; test the real one on the machine.",
+            )
+            .changed()
+        {
+            actions.push(InspectorAction::SetInterlock(stated));
         }
     }
 }
@@ -2529,6 +2580,7 @@ mod tests {
             timer_mode: None,
             mate: None,
             safe: None,
+            interlock: None,
             calc_inputs: DEVICE_INPUTS
                 .iter()
                 .map(|_| (String::new(), false))
@@ -2614,6 +2666,7 @@ mod tests {
             timer_mode: None,
             mate: None,
             safe: None,
+            interlock: None,
             calc_inputs: DEVICE_INPUTS
                 .iter()
                 .map(|_| (String::new(), false))
