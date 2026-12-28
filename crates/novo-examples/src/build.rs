@@ -984,16 +984,32 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
 
 /// The sections are planned one after the other, with a little slack on the duct fill for the
 /// wires still to come. With the whole line-up in place no duct may be over its limit: one that
-/// is gets the next duct depth that holds its wires (depth costs no plate area).
-fn deepen_overfull_ducts(tx: &mut Tx<'_>) -> ModelResult<()> {
+/// is gets the next duct depth that holds its wires (depth costs no plate area). A trunk that is
+/// already at the deepest duct is widened instead, into the free edge of the plate beside it.
+pub(crate) fn deepen_overfull_ducts(tx: &mut Tx<'_>) -> ModelResult<()> {
     const STEP_MM: f64 = 20.0;
     const DEEPEST_MM: f64 = 100.0;
+    const WIDTHS_MM: [f64; 3] = [80.0, 100.0, 120.0];
     let routed = novo_routing::model::route_project(tx.project());
-    for (_, plan) in routed.plans {
+    for (cab, plan) in routed.plans {
+        let margin = load(tx.project(), cab).map_or(0.0, |l| l.plate.margin);
         for fill in plan.fill.into_iter().filter(|f| f.ratio > 1.0) {
             tx.update::<novo_core::Rail>(novo_core::RailId::from(fill.duct), |duct| {
-                duct.height =
+                let height =
                     ((duct.height * fill.ratio / STEP_MM).ceil() * STEP_MM).min(DEEPEST_MM);
+                let short = duct.height * fill.ratio / height;
+                duct.height = height;
+                let wider = WIDTHS_MM
+                    .into_iter()
+                    .find(|w| *w >= duct.width * short && *w > duct.width);
+                if let Some(width) = wider.filter(|w| {
+                    short > 1.0
+                        && duct.vertical
+                        && duct.x - (w - duct.width) / 2.0 - w / 2.0 >= margin
+                }) {
+                    duct.x -= (width - duct.width) / 2.0;
+                    duct.width = width;
+                }
             })?;
         }
     }

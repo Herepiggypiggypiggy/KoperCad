@@ -1225,7 +1225,6 @@ impl NovoApp {
             )
         });
         let dragging = ctx.input(|i| !i.raw.hovered_files.is_empty());
-        crate::app::panel::keep_below_bar(ctx);
         let looked = (
             win.quality.shows_price_gap(),
             win.quality.has_duplicate_picked(),
