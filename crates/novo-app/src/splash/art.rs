@@ -419,7 +419,7 @@ fn name(painter: &Painter, at: Pos2, time: f32) {
         Align2::LEFT_TOP,
         "Koper",
         strong(46.0),
-        fade(tokens::TEXT, a),
+        fade(brand::MARK_LIGHT, a),
     );
     painter.text(
         koper.right_top(),

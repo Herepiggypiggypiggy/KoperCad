@@ -30,7 +30,7 @@ impl Bar {
         let dt = dt.clamp(0.0, 0.1);
         if self.done_at.is_some() {
             self.shown += (1.0 - self.shown) * (dt * 16.0).min(1.0);
-        } else if self.shown < self.step.at {
+        } else if self.shown < self.step.at - 0.005 {
             self.shown += (self.step.at - self.shown) * (dt * 8.0).min(1.0);
         } else {
             self.shown += (self.step.next - self.shown) * (dt * 0.35).min(1.0);
