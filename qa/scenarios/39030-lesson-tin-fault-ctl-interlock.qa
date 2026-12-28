@@ -44,6 +44,19 @@ expect "Continuity of the stop contact"
 shot 04-stop-card
 click_anchor live.measure
 wait 10
+click_anchor live.measure.proving
+wait 8
+# supply off
+click_anchor live.supply
+wait 8
+click_anchor live.measure.voltage
+wait 8
+click_pin -S3:11
+wait 8
+click_pin -K1:A2
+wait 8
+click_anchor live.measure.proving
+wait 8
 click_anchor live.measure.resistance
 wait 8
 click_pin -S3:11
@@ -121,6 +134,9 @@ wait 12
 note step 9 verify
 expect "Prove the door opens"
 shot 09-verify-card
+# supply on
+click_anchor live.supply
+wait 8
 key ctrl+k
 wait 4
 text "Control: up, down, stop"

@@ -74,7 +74,6 @@ pub(crate) const SIGNALS: &[&str] = &[
     "labels_exported_csv",
     "live_button_let_go",
     "live_reset",
-    "live.supply",
     "live_why_asked",
     "macro_parameters_saved",
     "macro_placed",
