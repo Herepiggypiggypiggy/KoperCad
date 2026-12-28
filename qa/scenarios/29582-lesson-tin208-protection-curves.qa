@@ -25,7 +25,7 @@ wait 10
 scroll 1180 600 -150
 wait 8
 shot 03-inspector
-click 1232 565
+click_anchor inspector.rated_current
 key ctrl+a
 text "10"
 key Enter
@@ -53,24 +53,39 @@ click_text "Next"
 wait 4
 note step 7 rated 16: the verdict turns to Fails
 shot 07-rated-16-card
-click 1233 538
+# At this size the Inspector is folded behind the Protection pane: unfold it.
+click 862 439
+wait 4
+click_anchor inspector.rated_current
 key ctrl+a
 text "16"
 key Enter
 wait 20
+# And back to the Protection pane to read the verdict.
+click 862 687
+wait 6
 expect "MPCB class 10 @ 16"
 # The lesson card says "Fails" too, so also need the verdict rows: two labels that read just "Fails".
 expect "Fails"
 move_text "Fails" #2
 shot 07-rated-16-typed
 note step 8 rated 6: the verdict turns OK
-click 1233 554
+click 862 439
+wait 4
+click_anchor inspector.rated_current
 key ctrl+a
 text "6"
 key Enter
 wait 20
+# And back to the Protection pane to read the verdict.
+click 862 687
+wait 6
 expect "MPCB class 10 @ 6"
 expect_not "Fails"
 shot 08-rated-6-typed
 expect "What you can do now"
 shot 09-done
+# The last card finishes the lesson only when Next is pressed.
+try click_text "Next"
+wait 12
+expect "Done"

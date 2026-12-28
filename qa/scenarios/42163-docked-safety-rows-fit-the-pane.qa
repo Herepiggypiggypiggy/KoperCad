@@ -1,0 +1,28 @@
+@title Beside a lesson card the Safety functions rows fit the pane width: Stop category, Contactor feedback, Test interval and Mirror contacts are whole
+@area Learn
+@sizes 1366x768 1920x1080
+# Follow-up of 616530 (walk batch 41): with the rows wrapping, four controls still ran past the right edge of the docked pane.
+key ctrl+k
+wait 4
+text "When a margin is the product"
+wait 6
+key Enter
+wait 40
+key ctrl+k
+wait 4
+text "Safety functions"
+wait 6
+key Enter
+wait 20
+scroll 1100 560 -400 line
+wait 6
+shot rows-a
+expect "Stop function"
+expect "Contactor feedback"
+check_layout
+scroll 1100 560 -150 line
+wait 6
+shot rows-b
+expect "Test interval"
+expect "Mirror contacts"
+check_layout
