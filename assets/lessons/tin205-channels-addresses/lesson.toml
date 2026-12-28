@@ -108,10 +108,10 @@ id = "predict-ai"
 title = "Predict an analog address"
 title_nl = "Voorspel een analoog adres"
 text = """
-An analog channel is not one bit but a whole number of 16 bits, two bytes, and the letter becomes W for word. The input card **-A2** used bytes 0 and 1. The first analog channel of **-A4** is at **%IW2**. Which address has its second channel?
+An analog channel is not one bit but a whole number of 16 bits, two bytes, and the letter becomes W for word. The input card **-A2** used bytes 0 and 1. The first analog channel of **-A4** is at **%IW2**. Which address has its second channel? Work it out before you look: close the I/O list first.
 """
 text_nl = """
-Een analoog kanaal is niet één bit maar een heel getal van 16 bits, twee bytes, en de letter wordt W van word. De ingangskaart **-A2** gebruikte byte 0 en 1. Het eerste analoge kanaal van **-A4** zit op **%IW2**. Welk adres heeft zijn tweede kanaal?
+Een analoog kanaal is niet één bit maar een heel getal van 16 bits, twee bytes, en de letter wordt W van word. De ingangskaart **-A2** gebruikte byte 0 en 1. Het eerste analoge kanaal van **-A4** zit op **%IW2**. Welk adres heeft zijn tweede kanaal? Reken het uit voor je kijkt: sluit eerst de I/O-lijst.
 """
 how = [
   "Pick the answer you think is right. The card says why afterwards.",
@@ -134,10 +134,10 @@ id = "predict-do"
 title = "Predict an output address"
 title_nl = "Voorspel een uitgangsadres"
 text = """
-Outputs have their own byte count, starting at 0 on the first output card, **-A3**, with the letter Q. The line running lamp is output channel 4 of that card. Which address has it?
+Outputs have their own byte count, starting at 0 on the first output card, **-A3**, with the letter Q. The line running lamp is output channel 4 of that card. Which address has it? Keep the I/O list closed while you answer.
 """
 text_nl = """
-Uitgangen hebben hun eigen bytetelling, beginnend bij 0 op de eerste uitgangskaart, **-A3**, met de letter Q. De looplamp is uitgangskanaal 4 van die kaart. Welk adres heeft hij?
+Uitgangen hebben hun eigen bytetelling, beginnend bij 0 op de eerste uitgangskaart, **-A3**, met de letter Q. De looplamp is uitgangskanaal 4 van die kaart. Welk adres heeft hij? Houd de I/O-lijst dicht terwijl je antwoordt.
 """
 how = [
   "Pick the answer you think is right. The card says why afterwards.",

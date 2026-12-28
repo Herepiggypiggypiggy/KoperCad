@@ -45,8 +45,8 @@ title = "Turn on Heat"
 title_nl = "Zet Heat aan"
 text = "Click {ui:cabinet.heat} (or press {key:heat.toggle}). The first run starts by itself."
 text_nl = "Klik op {ui:cabinet.heat} (of druk op {key:heat.toggle}). De eerste run start vanzelf."
-how = ["Click Heat in the View group of the Cabinet bar."]
-how_nl = ["Klik op Heat in de groep View van de Cabinet-balk."]
+how = ["Click Heat in the View group of the Cabinet bar (under More in a narrow window)."]
+how_nl = ["Klik op Heat in de groep View van de Cabinet-balk (onder More in een smal venster)."]
 point = { ui = "cabinet.heat" }
 expect = { command = "heat.toggle" }
 solve = [ { command = "heat.toggle" } ]

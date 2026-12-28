@@ -412,10 +412,18 @@ fn articles(s: &mut Draft, line: &ConveyorLine, incomer: &Incomer) {
     );
     s.article(
         "MCB-2P-C6",
-        "Miniature circuit breaker 2 pole, C 6 A, 10 kA",
+        &super::control_breaker(line.short_circuit_ka),
         (36.0, 90.0, 70.0),
         3.0,
-        &[ambient, ("poles", 2.0), ("rated_current_a", 6.0)],
+        &[
+            ambient,
+            ("poles", 2.0),
+            ("rated_current_a", 6.0),
+            (
+                "breaking_capacity_ka",
+                super::breaking_class_ka(line.short_circuit_ka),
+            ),
+        ],
     );
     s.article(
         "ESTOP-22MM-2NC",
@@ -503,14 +511,24 @@ fn articles(s: &mut Draft, line: &ConveyorLine, incomer: &Incomer) {
             &[],
         );
     }
+    let icu_ka = super::breaking_class_ka(line.short_circuit_ka);
     for hi in mpcbs {
         let (lo, hi) = mpcb_range(hi);
         s.article(
             &mpcb_article_id(hi),
-            &format!("Motor protection circuit breaker, {lo} to {hi} A, with trip contact"),
+            // "planning value": the class of device, not read from a maker's sheet.
+            &format!(
+                "Motor protection circuit breaker, {lo} to {hi} A, with trip contact, \
+                 {icu_ka:.0} kA planning value"
+            ),
             (45.0, 97.0, 97.0),
             3.0 + hi * 0.4,
-            &[ambient, ("poles", 3.0), ("rated_current_a", hi)],
+            &[
+                ambient,
+                ("poles", 3.0),
+                ("rated_current_a", hi),
+                ("breaking_capacity_ka", icu_ka),
+            ],
         );
     }
     if c9 {
@@ -669,10 +687,10 @@ Sizes and ratings are planning values (estimate), not a verified design.",
         let x1 = s.strip(1);
         for (ci, chunk) in self.belts.chunks(PER_PAGE).enumerate() {
             let first = ci * PER_PAGE;
-            let page = s.page(&format!(
-                "Belt motor feeders {} to {}",
+            let page = s.page(&super::feeders_title(
+                "Belt motor feeder",
                 first + 1,
-                first + chunk.len()
+                chunk.len(),
             ));
             for (j, b) in chunk.iter().enumerate() {
                 let n = tag_no(first + j + 1);

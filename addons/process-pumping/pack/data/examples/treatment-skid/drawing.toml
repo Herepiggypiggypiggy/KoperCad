@@ -1185,7 +1185,7 @@ kind = "interruption"
 page = "7"
 id = "f152"
 name = "RST.24V"
-at = [40.0, 184.0]
+at = [40.0, 176.0]
 leaves_down = true
 
 [[element]]
@@ -1194,7 +1194,7 @@ page = "7"
 id = "s153"
 symbol = "iec/contacts/nc"
 tag = "=WT+CAB-S61"
-at = [40.0, 216.0]
+at = [40.0, 208.0]
 
 [[element]]
 kind = "symbol"
@@ -1202,7 +1202,7 @@ page = "7"
 id = "s154"
 symbol = "iec/contacts/no"
 tag = "=WT+CAB-K63"
-at = [64.0, 216.0]
+at = [64.0, 208.0]
 
 [[element]]
 kind = "symbol"
@@ -1210,27 +1210,27 @@ page = "7"
 id = "s155"
 symbol = "iec/coils/relay"
 tag = "=WT+CAB-K63"
-at = [40.0, 256.0]
+at = [40.0, 248.0]
 
 [[element]]
 kind = "feed"
 page = "7"
 id = "f156"
 potential = "0V"
-at = [40.0, 280.0]
+at = [40.0, 272.0]
 down = true
 
 [[element]]
 kind = "junction"
 page = "7"
 id = "j157"
-at = [40.0, 200.0]
+at = [40.0, 192.0]
 
 [[element]]
 kind = "junction"
 page = "7"
 id = "j158"
-at = [40.0, 240.0]
+at = [40.0, 232.0]
 
 [[element]]
 kind = "junction"
@@ -1316,7 +1316,7 @@ kind = "interruption"
 page = "7"
 id = "f170"
 name = "RUN.24V"
-at = [312.0, 184.0]
+at = [312.0, 168.0]
 leaves_down = true
 
 [[element]]
@@ -1325,14 +1325,14 @@ page = "7"
 id = "s171"
 symbol = "iec/contacts/no"
 tag = "=WT+CAB-K90"
-at = [312.0, 216.0]
+at = [312.0, 192.0]
 
 [[element]]
 kind = "interruption"
 page = "7"
 id = "f172"
 name = "REL.24V"
-at = [312.0, 256.0]
+at = [312.0, 228.0]
 
 [[element]]
 kind = "feed"
@@ -1370,7 +1370,7 @@ kind = "interruption"
 page = "7"
 id = "f177"
 name = "GRD.24V"
-at = [120.0, 184.0]
+at = [120.0, 176.0]
 leaves_down = true
 
 [[element]]
@@ -1379,7 +1379,7 @@ page = "7"
 id = "s178"
 symbol = "iec/contacts/nc"
 tag = "=WT+CAB-S61"
-at = [120.0, 216.0]
+at = [120.0, 208.0]
 
 [[element]]
 kind = "symbol"
@@ -1387,7 +1387,7 @@ page = "7"
 id = "s179"
 symbol = "iec/contacts/no"
 tag = "=WT+CAB-K64"
-at = [144.0, 216.0]
+at = [144.0, 208.0]
 
 [[element]]
 kind = "symbol"
@@ -1395,27 +1395,27 @@ page = "7"
 id = "s180"
 symbol = "iec/coils/relay"
 tag = "=WT+CAB-K64"
-at = [120.0, 256.0]
+at = [120.0, 248.0]
 
 [[element]]
 kind = "feed"
 page = "7"
 id = "f181"
 potential = "0V"
-at = [120.0, 280.0]
+at = [120.0, 272.0]
 down = true
 
 [[element]]
 kind = "junction"
 page = "7"
 id = "j182"
-at = [120.0, 200.0]
+at = [120.0, 192.0]
 
 [[element]]
 kind = "junction"
 page = "7"
 id = "j183"
-at = [120.0, 240.0]
+at = [120.0, 232.0]
 
 [[element]]
 kind = "junction"

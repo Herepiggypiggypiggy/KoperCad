@@ -118,10 +118,10 @@ id = "open-items"
 title = "Open the problem list"
 title_nl = "Open de probleemlijst"
 text = """
-A template leaves parts, ratings and some wiring to you. The problem pill says what is still open: warnings for pins not yet connected, and notes for devices with no part.
+A template leaves parts, ratings and some wiring to you. The problem pill opens the list of what is still open. In this project that is notes, such as devices with no part.
 """
 text_nl = """
-Een sjabloon laat onderdelen, waarden en een deel van de bedrading aan jou over. De probleemknop zegt wat nog openstaat: waarschuwingen voor niet aangesloten pennen en meldingen voor apparaten zonder onderdeel.
+Een sjabloon laat onderdelen, waarden en een deel van de bedrading aan jou over. De probleemknop opent de lijst van wat nog openstaat. In dit project zijn dat meldingen, zoals apparaten zonder onderdeel.
 """
 how = [
   "Click the problem pill at the top right.",
