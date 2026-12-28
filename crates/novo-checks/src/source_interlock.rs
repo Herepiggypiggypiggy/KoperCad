@@ -304,7 +304,7 @@ pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                 ProblemKind::SourceInterlock,
                 at,
                 format!(
-                    "{ta} and {tb} feed the same load from different supplies and are not interlocked in the drawing: {missing}; if both close, the supplies are joined through them (a mechanical interlock or one in a program is not seen: set mechanical_interlock on the device)"
+                    "{ta} and {tb} feed the same load from different supplies and are not interlocked in the drawing: {missing}; if both close, the supplies are joined through them (a mechanical interlock or one in a program is not seen: if there is one, tick Mechanical interlock in the Inspector of either contactor)"
                 ),
             ));
         }

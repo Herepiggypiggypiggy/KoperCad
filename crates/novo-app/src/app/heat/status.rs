@@ -29,6 +29,8 @@ pub(in crate::app) enum SimStatus {
     },
     /// A result of an earlier cabinet: something changed since.
     OutOfDate,
+    /// Nothing was run since the project opened, but it holds a saved result.
+    Saved,
     /// The last run (or the start of one) failed; the sentence says why.
     Failed(String),
 }
@@ -51,6 +53,7 @@ impl SimStatus {
                     format!("Heat: {label} (not converged)")
                 }
             }
+            SimStatus::Saved => "Heat: saved result, not run this session".into(),
             SimStatus::OutOfDate => "Heat: out of date, simulate again".into(),
             SimStatus::Failed(why) => format!("Heat: {why}"),
         }
@@ -115,6 +118,7 @@ impl HeatState {
                     converged: p.converged || heat::nothing_to_heat(&sol.snapshot),
                 }
             }
+            None if self.saved.is_some() => SimStatus::Saved,
             None => SimStatus::NotRun,
         }
     }

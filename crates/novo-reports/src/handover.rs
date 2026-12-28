@@ -407,7 +407,7 @@ pub fn handover_summary(project: &Project, input: &HandoverInput) -> ReportOutpu
     };
     let mut files = Section::new(
         "files",
-        &format!("Contents, {issue}, {}", input.date),
+        &format!("Contents, {}", input.date),
         vec![
             Column::new("file", "File", 30.0),
             Column::new("what", "What it is", 50.0),

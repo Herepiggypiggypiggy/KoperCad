@@ -81,6 +81,9 @@ click_anchor defects.repair_device
 wait 6
 wait 20
 shot 07-repaired
+# Unfold the lesson card again.
+click 1615 72
+wait 10
 note step 8 prove
 expect "Prove the repair"
 shot 08-prove
@@ -124,6 +127,9 @@ shot 11-defects
 click 1615 72
 wait 8
 click_text "Live potentials"
+wait 8
+# The Defects card is folded here: unfold it by its title.
+click_text "Defects and walk-throughs"
 wait 8
 click_anchor defects.guess
 wait 6

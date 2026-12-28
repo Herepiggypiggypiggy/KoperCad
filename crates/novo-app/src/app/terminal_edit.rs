@@ -1065,19 +1065,25 @@ pub(super) fn strip_toolbar(
     out: &mut Vec<ToolbarAction>,
     spots: &mut Vec<(String, egui::Rect, bool, String)>,
 ) {
-    // One row that scrolls sideways instead of wrapping: at 1366x768 the
-    // wrapped buttons took two rows of a drawer that only holds a few
-    // (hardware test TCN-04).
+    // One row instead of wrapping: at 1366x768 the wrapped buttons took two
+    // rows of a drawer that only holds a few (hardware test TCN-04). Buttons
+    // that do not fit go into the last menu (PW-C-057); the sideways scroll
+    // is left for a pane narrower than the picker itself.
+    let right = ui.max_rect().left() + ui.available_width();
     egui::ScrollArea::horizontal()
         .id_salt("terminal_toolbar")
         .auto_shrink([false, true])
         .show(ui, |ui| {
-            ui.horizontal(|ui| strip_toolbar_row(ui, project, strip, edit, declined, out, spots));
+            ui.horizontal(|ui| {
+                strip_toolbar_row(ui, right, project, strip, edit, declined, out, spots)
+            });
         });
 }
 
+#[allow(clippy::too_many_arguments)]
 fn strip_toolbar_row(
     ui: &mut egui::Ui,
+    right: f32,
     project: &novo_core::Project,
     strip: Option<DeviceId>,
     edit: &mut TerminalEdit,
@@ -1127,20 +1133,46 @@ fn strip_toolbar_row(
             r
         }
         .on_hover_text("How many spare terminals Add spares adds");
-        for id in EDIT_COMMANDS {
-            // Level and jumper number live in the row menu and the Draw
-            // menu: the toolbar is already a full row.
-            if matches!(
-                id,
-                "terminal.restore_declined"
-                    | "terminal.set_level"
-                    | "terminal.set_block"
-                    | "terminal.set_jumper"
-            ) || TOOLBAR_MORE.contains(&id)
-            {
-                continue;
-            }
-            let label = novo_workflow::commands::get(id).map_or(id, |c| c.label);
+        // Level and jumper number live in the row menu and the Draw menu: the
+        // toolbar is already a full row.
+        let buttons: Vec<(&'static str, &str)> = EDIT_COMMANDS
+            .into_iter()
+            .filter(|id| {
+                !matches!(
+                    *id,
+                    "terminal.restore_declined"
+                        | "terminal.set_level"
+                        | "terminal.set_block"
+                        | "terminal.set_jumper"
+                ) && !TOOLBAR_MORE.contains(id)
+            })
+            .map(|id| (id, novo_workflow::commands::get(id).map_or(id, |c| c.label)))
+            .collect();
+        let font = egui::TextStyle::Button.resolve(ui.style());
+        let pad = 2.0 * ui.spacing().button_padding.x + ui.spacing().item_spacing.x;
+        let width = |ui: &egui::Ui, text: &str| {
+            let galley = ui.painter().layout_no_wrap(
+                text.to_owned(),
+                font.clone(),
+                egui::Color32::PLACEHOLDER,
+            );
+            galley.size().x + pad
+        };
+        // Room the menus after the buttons need.
+        let mut tail = width(ui, "Order and style");
+        if !declined.is_empty() {
+            tail += width(ui, &format!("Declined ({})", declined.len()));
+        }
+        let room = right - ui.cursor().left() - tail;
+        let mut used = 0.0;
+        let shown = buttons
+            .iter()
+            .take_while(|(_, label)| {
+                used += width(ui, label);
+                used <= room
+            })
+            .count();
+        for &(id, label) in &buttons[..shown] {
             let response = ui.small_button(label);
             // Lessons point at the button by its command (`cmd.<id>`).
             spots.push((
@@ -1155,7 +1187,22 @@ fn strip_toolbar_row(
         }
         // Order and style sit behind one button so the row fits a 1366-wide
         // window without scrolling sideways.
-        ui.menu_button("Order and style", |ui| {
+        let hidden = &buttons[shown..];
+        let title = if hidden.is_empty() {
+            "Order and style"
+        } else {
+            "More"
+        };
+        let menu = ui.menu_button(title, |ui| {
+            for &(id, label) in hidden {
+                if ui.button(label).clicked() {
+                    out.push(ToolbarAction::Command(id));
+                    ui.close();
+                }
+            }
+            if !hidden.is_empty() {
+                ui.separator();
+            }
             for id in TOOLBAR_MORE {
                 let label = novo_workflow::commands::get(id).map_or(id, |c| c.label);
                 if ui.button(label).clicked() {
@@ -1164,6 +1211,15 @@ fn strip_toolbar_row(
                 }
             }
         });
+        // A lesson that points at a hidden button rings the menu that holds it.
+        for &(id, label) in hidden {
+            spots.push((
+                format!("cmd.{id}"),
+                menu.response.rect,
+                false,
+                label.to_owned(),
+            ));
+        }
         if !declined.is_empty() {
             ui.menu_button(format!("Declined ({})", declined.len()), |ui| {
                 if ui.button("Restore all").clicked() {

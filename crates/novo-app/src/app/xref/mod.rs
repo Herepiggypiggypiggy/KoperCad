@@ -136,6 +136,10 @@ impl NovoApp {
     pub(super) fn cycle_xref_view(&mut self) {
         let next = self.settings.xref_view().next();
         self.settings.xref_view = next.id().into();
+        let hidden = match self.wb.keymap.shortcut_text("view.toggle_references") {
+            Some(key) => format!("Cross references hidden (they still print). {key} shows them"),
+            None => "Cross references hidden (they still print)".to_owned(),
+        };
         self.message(
             Level::Info,
             match next {
@@ -144,9 +148,7 @@ impl NovoApp {
                     "Cross references fade where they overlap something; select or hover one to read it"
                 }
                 XrefView::Faded => "Cross references faded; select or hover one to read it",
-                XrefView::Hidden => {
-                    "Cross references hidden (they still print). Shift+X shows them"
-                }
+                XrefView::Hidden => &hidden,
             },
         );
     }

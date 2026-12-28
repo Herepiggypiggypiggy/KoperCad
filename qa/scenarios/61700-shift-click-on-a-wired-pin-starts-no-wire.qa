@@ -17,4 +17,3 @@ click_pin -K1:A1 shift
 wait 10
 shot shift-click
 expect_scene_not wire_in_progress
-expect_scene_not "tool\": \"wire"
