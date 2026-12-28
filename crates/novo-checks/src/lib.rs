@@ -83,6 +83,7 @@
 //! | [`PowerConverterVoltage`](ProblemKind::PowerConverterVoltage) | info | A power supply or transformer with no output voltage typed on the device or stated by its part |
 //! | [`TransformerTap`](ProblemKind::TransformerTap) | warning | A single-phase transformer supplied more than 5 % from the rating of its primary tap, or on two taps |
 //! | [`SourceInterlock`](ProblemKind::SourceInterlock) | warning | Two contactors that feed one load from different supplies (a bypass beside a drive output, a reversing pair) where the coil circuit of one does not hold a break contact of the other; a stated `mechanical_interlock` silences it (`source_interlock`) |
+//! | [`IncomingSupply`](ProblemKind::IncomingSupply) | warning, error above the rating, info where a figure is missing | The incoming switch or main fuse against the estimated demand (rated current) and the supply's fault current (short-circuit rating); a missing figure is said to be not known (`incoming_supply`) |
 //! | [`StarterCoordination`](ProblemKind::StarterCoordination) | warning | A motor starter whose maker-stated coordination type is below the type the project needs (default 2), or is tested only up to a current below the fault current at the starter; nothing is said when the maker states nothing |
 //! | [`TransformerRegulation`](ProblemKind::TransformerRegulation) | warning | A transformer with a rated power whose secondary sags below 95 % under the load of the drawing (every contact closed), falls below 85 % while the coils one command switches together pull in, or is loaded beyond its rating |
 //! | [`PartRange`](ProblemKind::PartRange) | error, or information | A current stated on a protective device that its chosen part cannot have; information when the part carries no figure to check it against |
@@ -133,6 +134,7 @@ pub mod calc;
 pub mod calc_basis;
 mod calc_checks;
 pub use calc_checks::motor_loads;
+pub use calc_checks::sections_for_rating;
 mod blue_pe;
 pub mod calc_plan;
 pub mod calc_view;
@@ -148,6 +150,7 @@ mod emc;
 pub mod energy;
 pub mod feeding;
 mod house_rules;
+mod incoming_supply;
 mod more_rules;
 pub mod motor_start;
 mod net_shorts;
@@ -424,6 +427,10 @@ pub enum ProblemKind {
     /// type the project needs, or is tested below the fault current at the
     /// starter (`starter_coordination`).
     StarterCoordination,
+    /// The incoming switch or main fuse against the project: the estimated demand above its rated
+    /// current, the supply's fault current above its short-circuit rating, or a figure the
+    /// comparison needs that is not known (`incoming_supply`).
+    IncomingSupply,
     /// Two contactors that feed one load from different supplies (a bypass beside a drive output,
     /// forward and reverse) without a break contact of each in the other's coil circuit or a
     /// stated mechanical interlock (`source_interlock`).
@@ -610,6 +617,7 @@ impl ProblemKind {
         ProblemKind::MotorStart,
         ProblemKind::StarterCoordination,
         ProblemKind::SourceInterlock,
+        ProblemKind::IncomingSupply,
     ];
 
     pub fn severity(self) -> Severity {
@@ -700,6 +708,7 @@ impl ProblemKind {
             | ProblemKind::MotorStart
             | ProblemKind::StarterCoordination
             | ProblemKind::SourceInterlock
+            | ProblemKind::IncomingSupply
             | ProblemKind::Plc => Severity::Warning,
             ProblemKind::MissingPart
             | ProblemKind::UnplacedDevice
@@ -749,6 +758,7 @@ impl ProblemKind {
             ProblemKind::MotorStart => "Motor start",
             ProblemKind::StarterCoordination => "Starter coordination",
             ProblemKind::SourceInterlock => "Source interlock",
+            ProblemKind::IncomingSupply => "Incoming supply",
             ProblemKind::ProtectiveConductor => "Protective conductor",
             ProblemKind::ResidualCurrent => "Residual current protection",
             ProblemKind::UnplacedDevice => "Unplaced device",
@@ -852,6 +862,7 @@ impl ProblemKind {
             ProblemKind::MotorStart => "check.motor_start",
             ProblemKind::StarterCoordination => "check.starter_coordination",
             ProblemKind::SourceInterlock => "check.source_interlock",
+            ProblemKind::IncomingSupply => "check.incoming_supply",
             ProblemKind::ProtectiveConductor => "check.protective_conductor",
             ProblemKind::ResidualCurrent => "check.residual_current",
             ProblemKind::CableRating => "check.cable_rating",
@@ -1053,7 +1064,8 @@ fn drop_double_terminal_warnings(problems: &mut Vec<Problem>) {
 /// current for `project` ([`Netlist::is_current`]).
 pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     debug_assert!(netlist.is_current(project), "netlist is stale");
-    let cx = Context::new(project);
+    let mut cx = Context::new(project);
+    cx.grouping = wire_size::duct_grouping(project, netlist, &calc::tables::TableSet::builtin());
     let mut problems = Vec::new();
     checks::unconnected_pins(&cx, &mut problems);
     checks::duplicate_tags(&cx, &mut problems);
@@ -1111,6 +1123,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     sizing_mismatch::run(&cx, &mut problems);
     part_range::run(&cx, &mut problems);
     starter_coordination::run(&cx, netlist, &mut problems);
+    incoming_supply::run(&cx, &mut problems);
     calc_checks::run(&cx, netlist, &mut problems);
     wire_size::problems(&cx, &calc::tables::TableSet::builtin(), &mut problems);
     terminal_range::problems(&cx, &calc::tables::TableSet::builtin(), &mut problems);
@@ -1188,6 +1201,8 @@ pub(crate) struct Context<'a> {
     pub(crate) by_terminal: HashMap<TerminalId, Vec<&'a SymbolInstance>>,
     /// The drawn pieces of the nets, built on first use.
     pieces: std::cell::OnceCell<HashMap<Endpoint, usize>>,
+    /// Circuits bunched with each wire in a duct ([`wire_size::duct_grouping`]).
+    pub(crate) grouping: std::collections::BTreeMap<novo_core::WireId, u32>,
 }
 
 impl<'a> Context<'a> {
@@ -1236,6 +1251,7 @@ impl<'a> Context<'a> {
             by_device,
             by_terminal,
             pieces: std::cell::OnceCell::new(),
+            grouping: std::collections::BTreeMap::new(),
         }
     }
 

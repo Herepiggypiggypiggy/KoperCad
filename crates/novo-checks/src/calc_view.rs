@@ -176,7 +176,19 @@ pub fn calc_sheet(
     starters: StarterChoice,
     tables: &TableSet,
 ) -> CalcSheet {
-    let cx = Context::new(project);
+    let grouping = crate::wire_size::duct_grouping(project, netlist, tables);
+    calc_sheet_with(project, netlist, starters, tables, &grouping)
+}
+
+pub(crate) fn calc_sheet_with(
+    project: &Project,
+    netlist: &Netlist,
+    starters: StarterChoice,
+    tables: &TableSet,
+    grouping: &std::collections::BTreeMap<WireId, u32>,
+) -> CalcSheet {
+    let mut cx = Context::new(project);
+    cx.grouping.clone_from(grouping);
     let props = &project.info().properties;
     let voltage = supply_voltage(project);
     let drop_limit = number(props, VOLTAGE_DROP_PCT)
@@ -463,9 +475,9 @@ fn circuit_entry(
             (wire_length(project, wire), wire_section(project, wire))
         else {
             let what = match (wire_section(project, wire), wire_length(project, wire)) {
-                (None, None) => "no cross-section and no length_m",
+                (None, None) => "no cross-section and no length",
                 (None, _) => "no cross-section",
-                _ => "no length_m",
+                _ => "no length",
             };
             entry.unchecked.push(format!("{}: {what}", wire_name(wire)));
             continue;
@@ -473,7 +485,7 @@ fn circuit_entry(
         judged += 1;
         if conductor.relay_unset {
             entry.unchecked.push(format!(
-                "{}: the overload relay on the way has no setting (rated_current_a)",
+                "{}: the overload relay on the way has no setting (Rated current)",
                 wire_name(wire)
             ));
         }
@@ -501,14 +513,27 @@ fn circuit_entry(
                 crate::calc::num(crate::calc_checks::MOTOR_PROTECTOR_MAGNETIC_FACTOR)
             ));
         }
+        // The circuit's own breaker, set below its rating.
+        let set = crate::calc_checks::stated_setting_a(
+            project,
+            device,
+            conductor.load_a.map(|a| a / conductor.share),
+        );
         let load_a = conductor.load_a.unwrap_or_else(|| {
             load_missing = true;
+            let most = set.unwrap_or(rated) * conductor.share;
             notes.push(format!(
                 "load_current_a is not stated on the wire: the device rating {} A is used as the load, the most the device allows",
-                crate::calc::num(rated * conductor.share)
+                crate::calc::num(most)
             ));
-            rated * conductor.share
+            most
         });
+        if let Some(a) = set {
+            notes.push(format!(
+                "{tag} set to {} A: taken as its rating for the cable",
+                crate::calc::num(a)
+            ));
+        }
         if let Some(note) = &conductor.note {
             notes.push(note.clone());
         }
@@ -516,9 +541,11 @@ fn circuit_entry(
         // way, and only the phase share of the line current in a star-delta.
         let overload_setting_a = {
             let device_limit = rated * conductor.share;
+            let own = set.map(|s| (s * conductor.share).min(device_limit));
             conductor
                 .relay_setting_a
-                .map(|r| r.min(device_limit))
+                .map(|r| r.min(own.unwrap_or(device_limit)))
+                .or(own)
                 // A relay with no setting is taken to be set to the load.
                 .or(conductor.relay_unset.then_some(load_a.min(device_limit)))
                 .or((conductor.share < 1.0).then_some(device_limit))
@@ -573,6 +600,7 @@ fn circuit_entry(
                 method,
                 ambient_c: wire_number(project, wire, AMBIENT_C).unwrap_or(30.0),
                 grouped_circuits: wire_number(project, wire, GROUPED_CIRCUITS)
+                    .or_else(|| cx.grouping.get(&wire.id).map(|n| f64::from(*n)))
                     .filter(|n| *n >= 1.0)
                     .map_or(1, |n| n as u32),
                 length_m: length,

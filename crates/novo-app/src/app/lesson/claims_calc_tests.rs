@@ -105,35 +105,34 @@ fn row(doc: &Document, title: &str) -> (String, String, Option<f64>) {
 
 #[test]
 fn calc_load_from_power_quotes_the_motor_current_and_the_overload_row() {
-    // Step "predict": 2.2 kW on 400 V is about 4.7 A; step "bigger": 5.5 kW is about 11.7 A.
+    // Step "predict": 2.2 kW on 400 V is about 4.7 A; step "bigger": 4 kW is about 8.5 A.
     let amps = |kw| novo_parts::rating::motor_current(kw, 400.0);
     assert_eq!(format!("{:.1}", amps(2.2)), "4.7");
-    assert_eq!(format!("{:.1}", amps(5.5)), "11.7");
+    assert_eq!(format!("{:.1}", amps(4.0)), "8.5");
     let (mut doc, q1, wires) = pump_station();
     // Steps "rated", "wire", "read": set to 5 A, 25 m of 1.5 mm², 4.7 A.
     set(&mut doc, q1, &wires, 5.0, 25.0, 1.5, 4.7);
     let (status, text, _) = row(&doc, "Overload");
     assert_eq!(status, "Pass");
-    assert!(text.contains("Ib 4.7 A ≤ In 5 A ≤ Iz 17.5 A"), "{text}");
-    // Step "bigger": the 11.7 A load on the breaker set to 5 A fails.
-    set(&mut doc, q1, &wires, 5.0, 25.0, 1.5, 11.7);
+    assert!(text.contains("Ib 4.7 A ≤ In 5 A ≤ Iz 12.25 A"), "{text}");
+    // Step "bigger": the 8.5 A load on the breaker set to 5 A fails.
+    set(&mut doc, q1, &wires, 5.0, 25.0, 1.5, 8.5);
     assert_eq!(row(&doc, "Overload").0, "Fail");
-    // The fitted part stops at 5 A, so typing 12.5 on it does not make the check pass.
-    set(&mut doc, q1, &wires, 12.5, 25.0, 1.5, 11.7);
+    // The fitted part stops at 5 A, so typing 10 on it does not make the check pass.
+    set(&mut doc, q1, &wires, 10.0, 25.0, 1.5, 8.5);
     let (status, text, _) = row(&doc, "Overload");
     assert_eq!(status, "Fail");
     assert!(text.contains("can only be set from 3.5 to 5 A"), "{text}");
-    // Steps "choose", "part" and "fit": the 9 to 12.5 A part, set to 12.5 A.
-    fit(&mut doc, q1, "3RV2011-1KA10");
-    set(&mut doc, q1, &wires, 12.5, 25.0, 1.5, 11.7);
+    // Steps "choose", "part" and "fit": the 7 to 10 A part, set to 10 A.
+    fit(&mut doc, q1, "3RV2011-1JA10");
+    set(&mut doc, q1, &wires, 10.0, 25.0, 1.5, 8.5);
     let (status, text, _) = row(&doc, "Overload");
     assert_eq!(status, "Pass");
-    assert!(text.contains("Ib 11.7 A ≤ In 12.5 A ≤ Iz 17.5 A"), "{text}");
-    // The two wrong choices of step "choose": 10 A is under the load, 20 A over the cable.
-    fit(&mut doc, q1, "3RV2011-1JA10");
-    set(&mut doc, q1, &wires, 10.0, 25.0, 1.5, 11.7);
+    assert!(text.contains("Ib 8.5 A ≤ In 10 A ≤ Iz 12.25 A"), "{text}");
+    // The two wrong choices of step "choose": 5 A is under the load, 16 A over the cable.
+    set(&mut doc, q1, &wires, 5.0, 25.0, 1.5, 8.5);
     assert_eq!(row(&doc, "Overload").0, "Fail");
-    set(&mut doc, q1, &wires, 20.0, 25.0, 1.5, 11.7);
+    set(&mut doc, q1, &wires, 16.0, 25.0, 1.5, 8.5);
     assert_eq!(row(&doc, "Overload").0, "Fail");
 }
 
