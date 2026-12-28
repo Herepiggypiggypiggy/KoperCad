@@ -360,8 +360,8 @@ description = "Omron NX-SIH400, 4 safety inputs"
 letter_codes = ["A"]
 keywords = ["plc", "omron", "nx", "safety"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 71.0 }
-data = { plc_role = "safety", plc_family = "omron-nx", backplane_power_w = 0.7, power_loss_w = 0.7, "plc.channels" = "DI4" }
-sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
+data = { plc_role = "safety", "plc.safe" = true, plc_family = "omron-nx", backplane_power_w = 0.7, power_loss_w = 0.7, "plc.channels" = "DI4" }
+sources = { "plc.safe" = "maker_datasheet", plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the Omron datasheet: https://files.omron.eu/downloads/latest/datasheet/en/i183e_nx-s_nx_integrated_safety_datasheet_en.pdf Estimated, not stated there: heat, taken as the unit power consumption. Size (width, height, depth) is taken from the same source and has had no independent check." }
 
 [[part]]
@@ -372,8 +372,8 @@ description = "Omron NX-SID800, 8 safety inputs"
 letter_codes = ["A"]
 keywords = ["plc", "omron", "nx", "safety"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 71.0 }
-data = { plc_role = "safety", plc_family = "omron-nx", backplane_power_w = 0.75, power_loss_w = 0.75, "plc.channels" = "DI8" }
-sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
+data = { plc_role = "safety", "plc.safe" = true, plc_family = "omron-nx", backplane_power_w = 0.75, power_loss_w = 0.75, "plc.channels" = "DI8" }
+sources = { "plc.safe" = "maker_datasheet", plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the Omron datasheet: https://files.omron.eu/downloads/latest/datasheet/en/i183e_nx-s_nx_integrated_safety_datasheet_en.pdf Estimated, not stated there: heat, taken as the unit power consumption. Size (width, height, depth) is taken from the same source and has had no independent check." }
 
 [[part]]
@@ -384,8 +384,8 @@ description = "Omron NX-SOH200, 2 high-current safety outputs"
 letter_codes = ["A"]
 keywords = ["plc", "omron", "nx", "safety"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 71.0 }
-data = { plc_role = "safety", plc_family = "omron-nx", backplane_power_w = 0.7, power_loss_w = 0.7, "plc.channels" = "DQ2", channel_current_a = 2.0 }
-sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
+data = { plc_role = "safety", "plc.safe" = true, plc_family = "omron-nx", backplane_power_w = 0.7, power_loss_w = 0.7, "plc.channels" = "DQ2", channel_current_a = 2.0 }
+sources = { "plc.safe" = "maker_datasheet", plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the Omron datasheet: https://files.omron.eu/downloads/latest/datasheet/en/i183e_nx-s_nx_integrated_safety_datasheet_en.pdf Estimated, not stated there: heat, taken as the unit power consumption. Size (width, height, depth) is taken from the same source and has had no independent check." }
 
 [[part]]
@@ -396,8 +396,8 @@ description = "Omron NX-SOD400, 4 safety outputs"
 letter_codes = ["A"]
 keywords = ["plc", "omron", "nx", "safety"]
 dimensions = { width_mm = 12.0, height_mm = 100.0, depth_mm = 71.0 }
-data = { plc_role = "safety", plc_family = "omron-nx", backplane_power_w = 0.75, power_loss_w = 0.75, "plc.channels" = "DQ4", channel_current_a = 0.5 }
-sources = { plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
+data = { plc_role = "safety", "plc.safe" = true, plc_family = "omron-nx", backplane_power_w = 0.75, power_loss_w = 0.75, "plc.channels" = "DQ4", channel_current_a = 0.5 }
+sources = { "plc.safe" = "maker_datasheet", plc_role = "typed", plc_family = "typed", backplane_power_w = "maker_datasheet", power_loss_w = "estimated", "plc.channels" = "maker_datasheet", channel_current_a = "maker_datasheet" }
 provenance = { source = "authored", licence_note = "Values read from the Omron datasheet: https://files.omron.eu/downloads/latest/datasheet/en/i183e_nx-s_nx_integrated_safety_datasheet_en.pdf Estimated, not stated there: heat, taken as the unit power consumption. Size (width, height, depth) is taken from the same source and has had no independent check." }
 
 [[part]]
