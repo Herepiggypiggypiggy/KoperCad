@@ -344,12 +344,23 @@ impl Panel {
         };
         // A panel hanging from the right edge stays clear of a card in the
         // bottom right corner, unless the person has moved it.
-        let corner = if self.above_card && self.side == Side::Right && !moved {
+        let mut corner = if self.above_card && self.side == Side::Right && !moved {
             reserved_bottom_right(ctx)
         } else {
             0.0
         };
         let below = if self.low { MARGIN } else { BOTTOM };
+        // In a small window a lesson card can be nearly as tall as the canvas: above it the panel
+        // had room for two fields and still lay on the card's buttons. It stands beside it then.
+        let above = self.canvas.height() - self.top - below - self.bottom - corner;
+        let room_beside = self.canvas.width() >= CORNER_CARD_WIDTH + self.width + 3.0 * MARGIN;
+        let mut start = start;
+        if corner > 0.0 && above < MIN_HEIGHT_ABOVE_CARD && room_beside {
+            corner = 0.0;
+            start.x = start
+                .x
+                .min(self.canvas.max.x - CORNER_CARD_WIDTH - 2.0 * MARGIN);
+        }
         let max_height = if is_maximised(ctx, id) {
             self.canvas.height() - 2.0 * MARGIN
         } else {
@@ -549,13 +560,19 @@ fn clear_of_selection(
     start + (kept.min - home.min)
 }
 
+/// With less room than this above a parked lesson card, a panel stands beside the card instead.
+const MIN_HEIGHT_ABOVE_CARD: f32 = 260.0;
+
 /// A window narrower than this does not dock its always-present cards by
 /// default: the strip would take too much of the picture.
 pub(super) const DOCK_BY_DEFAULT_FROM: f32 = 1100.0;
 
-/// Whether a panel that docks by default goes to a dock column when it opens.
+/// Whether a panel that docks by default goes to a dock column when it opens. Beside a docked
+/// lesson card the column is already there, so a small window docks too: floating, the Inspector
+/// covered the drawing the step works in (B7-318, PC2-300).
 fn docks_by_default(ctx: &egui::Context, name: &str) -> bool {
-    ctx.content_rect().width() >= DOCK_BY_DEFAULT_FROM
+    (ctx.content_rect().width() >= DOCK_BY_DEFAULT_FROM
+        || super::panel_dock::lesson_card_shown(ctx))
         && super::panel_dock::dialogs_dock_by_default(ctx)
         && !super::panel_dock::was_floated(ctx, name)
 }

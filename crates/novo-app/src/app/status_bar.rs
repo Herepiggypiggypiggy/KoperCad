@@ -35,8 +35,12 @@ fn split_lead(text: &str) -> (&str, Option<&str>) {
         .filter_map(|m| text.find(m))
         .min();
     let mut lead = cut.map_or(text, |i| &text[..i]);
+    // A single word before the colon is a tag ("=A1+CAB-F1"): cutting there would leave
+    // the bar with the device and none of what is wrong with it.
     if lead.split_whitespace().count() > 8
-        && let Some(i) = lead.find(": ")
+        && let Some((i, _)) = lead
+            .match_indices(": ")
+            .find(|(i, _)| lead[..*i].split_whitespace().count() > 1)
     {
         lead = &lead[..i];
     }
@@ -665,6 +669,19 @@ mod tests {
         let (lead, rest) = split_lead(text);
         assert_eq!(lead, "Live potentials");
         assert!(rest.is_some());
+    }
+
+    #[test]
+    fn a_problem_message_is_not_cut_back_to_the_device_tag() {
+        let text = "=A1+CAB-F1: breaking capacity not known: the stored 6 kA is a planning \
+                    estimate and is not counted (planning value)";
+        let (lead, rest) = split_lead(text);
+        assert_eq!(lead, "=A1+CAB-F1: breaking capacity not known");
+        assert!(rest.is_some());
+        let (lead, _) = split_lead(
+            "=A1+CAB-K1: the coil voltage does not match the control supply of this circuit (x)",
+        );
+        assert!(lead.contains("coil voltage"));
     }
 
     #[test]
