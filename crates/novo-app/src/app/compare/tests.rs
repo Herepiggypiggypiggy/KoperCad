@@ -187,3 +187,36 @@ fn the_filter_shows_only_the_generated_sheets_it_names() {
     assert_eq!(names(" WIRE "), ["Wire list 1"]);
     assert!(names("cable").is_empty());
 }
+
+/// PC2-346: a changed property was listed by its key.
+#[test]
+fn a_changed_property_is_called_what_the_inspector_calls_it() {
+    let field = |name: &str| novo_revisions::FieldChange {
+        name: name.to_owned(),
+        old: None,
+        new: Some("6.5".to_owned()),
+        note: None,
+    };
+    let side = novo_revisions::Side::Now;
+    let mut comparison = novo_revisions::Comparison {
+        from: side,
+        to: side,
+        rows: Vec::new(),
+        sheets: Vec::new(),
+        info: vec![
+            field("properties.flc_a"),
+            field("properties.wire_colour"),
+            field("description"),
+        ],
+    };
+    super::name_fields(&mut comparison);
+    let lines: Vec<String> = comparison.info.iter().map(super::field_line).collect();
+    assert_eq!(
+        lines,
+        [
+            "Full-load current: (none) → 6.5",
+            "Wire colour: (none) → 6.5",
+            "description: (none) → 6.5",
+        ]
+    );
+}

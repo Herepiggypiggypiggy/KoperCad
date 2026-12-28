@@ -219,8 +219,8 @@ fn spares_and_unbuilt_options_are_said_in_plain_words() {
     assert!(err(vec![row("M", 1, 45.0, "dol")]).contains("standard motor size"));
     assert!(err(vec![row("M", 0, 4.0, "dol")]).contains("count"));
     assert!(err(vec![]).contains("at least one feeder"));
-    // Far above even the 400 A incomer of a sectioned lineup.
-    assert!(err(vec![row("M", 60, 11.0, "drive")]).contains("400 A incoming switch"));
+    // More sections than one incoming section feeds (160 feeders of 11 kW are 21 sections).
+    assert!(err(vec![row("M", 160, 11.0, "drive")]).contains("16 at most"));
     let mut bad = supply();
     bad.plant = "PHM".into();
     assert!(lineup::lineup_from_rows(&[row("M", 1, 4.0, "dol")], &bad).is_err());
@@ -241,7 +241,7 @@ fn rows_with_section_names_make_one_enclosure_each() {
     assert!(
         got.notes
             .iter()
-            .any(|n| n.contains("2 sections") && n.contains("design choice"))
+            .any(|n| n.contains("2 sections") && n.contains("main switch 400 A"))
     );
     got.lineup.check().unwrap();
     let spec = got.lineup.build_spec().unwrap();
@@ -390,18 +390,19 @@ fn a_size_outside_the_standard_series_is_refused_with_the_series() {
 
 #[test]
 fn larger_sizes_pick_their_breaker_contactor_and_cable_from_the_current() {
-    // 15 kW: about 28.5 A. Breaker 32 A, contactor 32 A, 6 mm2 (1.25 x 28.5 = 35.6 A needs 36 A).
-    // 37 kW on a drive: about 67 A. Breaker 80 A, contactor 80 A, 25 mm2 screened.
+    // 15 kW: about 28.5 A. Breaker 32 A, contactor 32 A, 10 mm2 (the load rule says 6 mm2, but a
+    // 32 A breaker needs 10 mm2 by the table of the design check, which carries 40 A).
+    // 37 kW on a drive: about 67 A. Breaker 80 A, contactor 80 A, 35 mm2 screened (83 A).
     let rows = vec![row("Mixer", 1, 15.0, "dol"), row("Pump", 1, 37.0, "drive")];
     let got = lineup::lineup_from_rows(&rows, &supply()).unwrap();
     let texts = got.lineup.generate().unwrap();
     for id in [
         "MPCB-32A",
         "CONT-3P-32A-24VDC",
-        "CABLE-4G6",
+        "CABLE-4G10",
         "MPCB-80A",
         "CONT-3P-80A-24VDC",
-        "CABLE-4G25-SCREENED",
+        "CABLE-4G35-SCREENED",
         "VFD-37KW-400V",
         "MOTOR-15KW-4P-IE3",
     ] {
@@ -459,8 +460,8 @@ fn star_delta_feeders_come_in_every_standard_size_not_only_11_kw() {
     for want in [
         "MOTOR-15KW-4P-IE3",
         "MOTOR-5.5KW-4P-IE3",
-        "CABLE-7G6",
-        "CABLE-7G1.5",
+        "CABLE-7G10",
+        "CABLE-7G2.5",
     ] {
         assert!(ids.contains(&want), "{want} missing in {ids:?}");
     }
@@ -531,6 +532,47 @@ fn a_reversing_feeder_has_two_interlocked_contactors_and_a_page_of_its_own() {
         pages.iter().any(|p| p.contains("Lifts: power 1")),
         "{pages:?}"
     );
+}
+
+#[test]
+fn a_lineup_over_its_incoming_switch_or_its_rating_says_so_in_the_issues() {
+    use novo_examples::lineup::LineupConfig;
+    let issues = |kw: f64, ka: f64| {
+        let cfg = LineupConfig {
+            short_circuit_ka: ka,
+            diversity: 1.0,
+            incomer_a: 400.0,
+            busbar_a: None,
+            sections: vec![("Main".into(), 10, kw)],
+        };
+        let mut doc = Document::default();
+        doc.transact("Lineup", |tx| {
+            tx.set_info(|i| {
+                for (k, v) in cfg.incoming_pairs() {
+                    i.properties.insert(k, v);
+                }
+                i.properties
+                    .insert("supply.short_circuit_ka".into(), ka.into());
+            })?;
+            tx.add_page("1")?;
+            Ok(())
+        })
+        .unwrap();
+        novo_checks::check(doc.project())
+            .into_iter()
+            .filter(|p| p.kind == novo_checks::ProblemKind::IncomingSupply)
+            .map(|p| (p.severity, p.message))
+            .collect::<Vec<_>>()
+    };
+    // 1.8 A per kW: 222.2 kW is 400.0 A, the limit of the 400 A switch (rating 12 kA).
+    assert!(issues(222.0, 12.0).is_empty());
+    let over = issues(222.6, 12.0);
+    assert_eq!(over.len(), 1, "{over:?}");
+    assert!(over[0].1.contains("above the 400 A"));
+    let fault = issues(100.0, 12.5);
+    assert_eq!(fault.len(), 1, "{fault:?}");
+    assert_eq!(fault[0].0, novo_checks::Severity::Error);
+    assert!(fault[0].1.contains("Icw, 1 s"));
 }
 
 /// What happens to a feeder while its Start button is held (or stuck closed) through an emergency
@@ -764,4 +806,97 @@ mod held_start {
         novo_examples::build::build_spec(&mut doc, &spec).unwrap();
         assert_eq!(run_all(&doc, None), 4);
     }
+}
+
+/// Walk B PW-B-170: the configurator's soft starter feeder must not be reported as tripping too
+/// late. The loop study once followed the breaker's auxiliary contact into the control circuit.
+#[test]
+fn a_configured_soft_starter_feeder_disconnects_in_time() {
+    let row = |name: &str, kw: f64, starter: &str, m: f64| novo_examples::lineup::FeederRow {
+        name: name.into(),
+        count: 1,
+        power_kw: kw,
+        starter: starter.into(),
+        control: "local".into(),
+        length_m: m,
+        heater: false,
+        spare: false,
+        section: String::new(),
+    };
+    let rows = [
+        row("Pump", 5.5, "reversing", 20.0),
+        row("Fan", 15.0, "soft", 25.0),
+        row("Mixer", 7.5, "drive", 15.0),
+    ];
+    let supply = novo_examples::lineup::SupplyInput {
+        id: "mcc-lineup".into(),
+        name: "MCC".into(),
+        plant: "=MCC".into(),
+        short_circuit_ka: 25.0,
+        diversity: 0.7,
+    };
+    let spec = lineup::lineup_from_rows(&rows, &supply)
+        .unwrap()
+        .lineup
+        .build_spec()
+        .unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    novo_examples::calc_inputs::complete(&mut doc).unwrap();
+    let late: Vec<String> = novo_checks::check(doc.project())
+        .into_iter()
+        .filter(|p| p.kind == novo_checks::ProblemKind::DisconnectionTime)
+        .map(|p| p.message)
+        .collect();
+    assert!(late.is_empty(), "{late:?}");
+}
+
+/// Walk A PW-A-092: the three phases of a motor circuit lie in the same ducts,
+/// so they count the same circuits and need the same section for them.
+#[test]
+fn the_three_phases_of_a_feeder_count_the_same_circuits() {
+    let row = |name: &str, count: usize| novo_examples::lineup::FeederRow {
+        name: name.into(),
+        count,
+        power_kw: 7.5,
+        starter: "dol".into(),
+        control: "local".into(),
+        length_m: 30.0,
+        heater: false,
+        spare: false,
+        section: String::new(),
+    };
+    let supply = novo_examples::lineup::SupplyInput {
+        id: "mcc-lineup".into(),
+        name: "MCC".into(),
+        plant: "=MCC".into(),
+        short_circuit_ka: 25.0,
+        diversity: 0.7,
+    };
+    let spec = lineup::lineup_from_rows(&[row("Pump", 3)], &supply)
+        .unwrap()
+        .lineup
+        .build_spec()
+        .unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    novo_examples::calc_inputs::complete(&mut doc).unwrap();
+    let project = doc.project();
+    let tables = novo_checks::calc::tables::TableSet::builtin();
+    let sizes = novo_checks::wire_size::size_wires(project, &project.netlist(), &tables);
+    let at = |pin: &str| {
+        let wire = project.wires().find(|w| {
+            w.from
+                .as_pin()
+                .and_then(|p| project.pin_designation(p))
+                .is_some_and(|d| d.ends_with(pin))
+        });
+        wire.and_then(|w| sizes.get(w.id))
+            .map(|s| (s.grouped_circuits, s.design_a, s.protector.clone()))
+            .unwrap_or_else(|| panic!("no sized wire at {pin}"))
+    };
+    let first = at("-Q11:2");
+    assert!(first.0 > 1, "the circuits share a duct: {}", first.0);
+    assert_eq!(at("-Q11:4"), first);
+    assert_eq!(at("-Q11:6"), first);
 }

@@ -19,6 +19,12 @@ expect "Next"
 click_text "Do it for me" Button
 wait_s 3
 shot live-open-narrow-card
+# The lesson no longer opens the live view in this step, so switch it on by hand.
+key shift+l
+wait_s 3
+# The buttons are on page 2.
+click_text "Go to page 2 Control circuit"
+wait_s 3
 expect "Next"
 hold_text "Hold to press" #2
 wait 3

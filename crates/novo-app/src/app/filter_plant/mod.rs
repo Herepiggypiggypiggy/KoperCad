@@ -251,7 +251,7 @@ and the UV dose are not calculated: an estimate, not a measurement.",
             self.wb.sim_windows.filter_plant.running = false;
         }
         if self.wb.sim_windows.filter_plant.running && live_on {
-            ctx.request_repaint_after(super::motion::FRAME);
+            ctx.request_repaint_after(super::motion::frame_spacing(ctx));
         }
     }
 }

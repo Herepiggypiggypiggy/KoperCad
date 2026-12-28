@@ -87,8 +87,14 @@ pub struct Report {
 
 impl Report {
     pub fn moved(&mut self, what: impl Into<String>, count: usize) {
-        if count > 0 {
-            self.moved.push((what.into(), count));
+        if count == 0 {
+            return;
+        }
+        let what = what.into();
+        // One line per kind, however many times it is counted ("4 terminals", not once per strip).
+        match self.moved.iter_mut().find(|(w, _)| *w == what) {
+            Some((_, n)) => *n += count,
+            None => self.moved.push((what, count)),
         }
     }
 

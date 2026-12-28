@@ -213,3 +213,33 @@ fn flags_round_trip_through_json() {
     let back: Flag = serde_json::from_str(&text).unwrap();
     assert_eq!(f, back);
 }
+
+#[test]
+fn flags_at_an_anchor_come_in_list_order_and_waived_ones_stay_out() {
+    let mut s = FlagStore::new();
+    s.replace_source(
+        &Source::Issues("any".into()),
+        vec![
+            draft("b", Severity::Yellow, vec![dev("1")]),
+            draft("z", Severity::Red, vec![dev("1"), dev("2")]),
+            draft("a", Severity::Red, vec![dev("2")]),
+            draft("c", Severity::Red, vec![dev("1")]),
+        ],
+    );
+    let titles = |v: Vec<&Flag>| v.iter().map(|f| f.title.clone()).collect::<Vec<_>>();
+    let listed = |s: &FlagStore, waived| {
+        titles(
+            s.list(waived)
+                .into_iter()
+                .filter(|f| f.anchors.contains(&dev("1")))
+                .collect(),
+        )
+    };
+    assert_eq!(titles(s.at(&dev("1"), false)), listed(&s, false));
+    assert_eq!(titles(s.at(&dev("1"), false)).len(), 3);
+    let first = s.at(&dev("1"), false)[0].id;
+    s.waive(first);
+    assert_eq!(titles(s.at(&dev("1"), false)), listed(&s, false));
+    assert_eq!(s.at(&dev("1"), false).len(), 2);
+    assert_eq!(titles(s.at(&dev("1"), true)), listed(&s, true));
+}

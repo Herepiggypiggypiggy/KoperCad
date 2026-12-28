@@ -546,8 +546,8 @@ Create the board with the board wizard of the Building kit.",
                 name: row
                     .get("name")
                     .and_then(Value::as_str)
-                    .filter(|n| !n.trim().is_empty())
-                    .unwrap_or("Signal")
+                    .unwrap_or("")
+                    .trim()
                     .to_owned(),
                 kind,
                 count: row
@@ -1400,7 +1400,8 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
                         problem.clear();
                     }
                 });
-            if widgets::ghost_button(ui, "Add pasted rows").clicked() {
+            let pressed = widgets::ghost_button(ui, "Add pasted rows").clicked();
+            if pressed {
                 match novo_addons::kit_content::wizard::parse_rows(&f.columns, &text) {
                     Ok(new) if rows.len() + new.len() > max => {
                         problem = format!("at most {max} rows");
@@ -1414,7 +1415,12 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
                 }
             }
             if !problem.is_empty() {
-                ui.label(egui::RichText::new(&problem).small());
+                let pal = crate::theme::ui_palette();
+                let why = ui.label(egui::RichText::new(&problem).small().color(pal.error));
+                // After a long paste the reason is below the fold: bring it into view.
+                if pressed {
+                    why.scroll_to_me(Some(egui::Align::Max));
+                }
             }
             ui.data_mut(|d| {
                 d.insert_temp(id, text);
@@ -1791,7 +1797,7 @@ pub(in crate::app) fn conveyor_section_input(
         id: "conveyor-section".into(),
         name: "Conveyor section".into(),
         plant: "=CNV".into(),
-        short_circuit_ka: 10.0,
+        short_circuit_ka: num("short_circuit_ka", 10.0),
         start_delay_s: 3.0,
     };
     (row, input)

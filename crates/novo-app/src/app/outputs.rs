@@ -42,7 +42,7 @@ impl NovoApp {
             .and_then(|m| m.modified().ok())
             .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
             .map(|d| d.as_secs());
-        record.is_stale(session(), doc.project().revision(), modified)
+        record.is_stale(session(), doc.project().edit_count(), modified)
     }
 
     fn output_key(&self) -> String {
@@ -71,7 +71,7 @@ impl NovoApp {
         let revision = self
             .backend
             .document()
-            .map_or(0, |d| d.project().revision());
+            .map_or(0, |d| d.project().edit_count());
         self.settings.outputs.entry(key).or_default().record_state(
             &command,
             path,

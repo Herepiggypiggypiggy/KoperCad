@@ -12,16 +12,16 @@
 //! diagnostic coverage or what a real device does after it failed, only what the drawn circuit
 //! does when this one thing is broken.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use novo_core::{AnyId, Endpoint, Netlist, PotentialId, PotentialKind, Project, SymbolId};
+use novo_core::{AnyId, Endpoint, NetId, Netlist, PotentialId, PotentialKind, Project, SymbolId};
 use serde::{Deserialize, Serialize};
 
 use crate::pins::{
     PinProblem, PoleRef, device_by_text as device_exact, poles_of_device as poles_exact,
 };
-use crate::{Clock, Faults, PoleState, Settled, is_coil, settle_faulted};
+use crate::{Clock, Faults, Live, PoleState, Settled, Solution, is_coil, settle_faulted};
 
 /// One thing that is wrong. Devices are named by tag (`-K1`, `=A+B-K1`), pins as `tag:pin`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -281,7 +281,9 @@ impl DefectSet {
             }
         }
         let netlist = cut_project.as_ref().unwrap_or(project).netlist();
+        let broken = broken_ends(project, &self.defects, &cut);
         Prepared {
+            broken,
             cut_project,
             netlist,
             faults,
@@ -293,6 +295,8 @@ impl DefectSet {
 /// A defect set resolved against one drawing, ready to settle. It holds no borrow of the
 /// drawing, so it can be kept between frames; it is valid for the revision it was prepared on.
 pub struct Prepared {
+    /// The cut wires, with the pin the break is at when the defect names one.
+    broken: BTreeMap<novo_core::WireId, Option<Endpoint>>,
     /// The drawing with the broken wires removed; `None` when no wire is cut.
     cut_project: Option<Project>,
     netlist: Arc<Netlist>,
@@ -316,6 +320,11 @@ impl Prepared {
     /// The coil, pole and potential faults this set puts into the solution.
     pub fn faults(&self) -> &Faults {
         &self.faults
+    }
+
+    /// The cut wires of the drawing, with the pin the break is at when the defect names one.
+    pub fn broken(&self) -> &BTreeMap<novo_core::WireId, Option<Endpoint>> {
+        &self.broken
     }
 
     /// Whether any wire is cut (then the netlist is not the original's).
@@ -368,6 +377,52 @@ pub fn full_name(project: &Project, text: &str) -> String {
     match (hits.next(), hits.next()) {
         (Some(one), None) => one,
         _ => text.to_owned(),
+    }
+}
+
+/// The pin each cut wire is broken at; `None` for a break somewhere along it.
+fn broken_ends(
+    project: &Project,
+    defects: &[Defect],
+    cut: &BTreeSet<novo_core::WireId>,
+) -> BTreeMap<novo_core::WireId, Option<Endpoint>> {
+    let mut broken: BTreeMap<_, _> = cut.iter().map(|&w| (w, None)).collect();
+    for defect in defects {
+        let Defect::ConductorOpen { at } = defect else {
+            continue;
+        };
+        for end in pin_endpoints(project, at).unwrap_or_default() {
+            for wire in project.wires_at(end) {
+                if let Some(broken) = broken.get_mut(&wire) {
+                    *broken = Some(end);
+                }
+            }
+        }
+    }
+    broken
+}
+
+/// The net whose state a drawn wire shows. A broken wire is not in `netlist`: one broken at a
+/// pin shows what its other end carries, and one broken somewhere along it is shown dead unless
+/// both ends are live, so a wire past a break never reads as live. `None` is dead.
+pub fn wire_net(
+    netlist: &Netlist,
+    solution: &Solution,
+    broken: &BTreeMap<novo_core::WireId, Option<Endpoint>>,
+    wire: &novo_core::Wire,
+) -> Option<NetId> {
+    match broken.get(&wire.id) {
+        None => netlist.net_of_wire(wire),
+        Some(Some(at)) => {
+            let other = if wire.from == *at { wire.to } else { wire.from };
+            netlist.net_of(other)
+        }
+        Some(None) => {
+            let from = netlist.net_of(wire.from)?;
+            let to = netlist.net_of(wire.to)?;
+            let live = |n| !matches!(solution.net(n), Live::Dead);
+            (live(from) && live(to)).then_some(from)
+        }
     }
 }
 

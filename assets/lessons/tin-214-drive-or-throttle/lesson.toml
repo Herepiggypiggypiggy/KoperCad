@@ -41,6 +41,7 @@ how_nl = [
   "Klap in de Inspector Calculation inputs uit als het ingeklapt is. Typ 1000@100, 2000@70, 1000@50 in de rij Load profile en druk op Enter.",
 ]
 point = { at = { device = "-M1" } }
+note = [ { ui = "inspector.load_profile", text = "Type it here", text_nl = "Typ het hier" } ]
 expect = { field = { device = "-M1", name = "load_profile", equals = "1000@100, 2000@70, 1000@50" } }
 solve = [ { select = "-M1" }, { set_property = { device = "-M1", name = "load_profile", value = "1000@100, 2000@70, 1000@50" } } ]
 
