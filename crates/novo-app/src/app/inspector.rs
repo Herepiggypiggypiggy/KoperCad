@@ -799,6 +799,11 @@ impl NovoApp {
         {
             self.commit_inspector_edit(editing);
         }
+        // Another device starts at its tag, not where the last one was scrolled to
+        // (PC2-349).
+        if device.is_some() && self.wb.inspector.device != device {
+            super::panel_dock::scroll_to_top(ctx, "inspector");
+        }
         let slide = ctx.animate_bool_with_time(
             egui::Id::new("inspector_slide"),
             device.is_some() || self.wb.inspector.pinned,
