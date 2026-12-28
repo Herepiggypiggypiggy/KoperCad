@@ -12930,208 +12930,208 @@ at = [176.0, 76.0]
 
 [[element]]
 kind = "feed"
-page = "41"
+page = "40"
 id = "f1682"
 potential = "L1"
-at = [40.0, 24.0]
+at = [210.0, 24.0]
 
 [[element]]
 kind = "feed"
-page = "41"
+page = "40"
 id = "f1683"
 potential = "L2"
-at = [48.0, 24.0]
+at = [218.0, 24.0]
 
 [[element]]
 kind = "feed"
-page = "41"
+page = "40"
 id = "f1684"
 potential = "L3"
-at = [56.0, 24.0]
+at = [226.0, 24.0]
 
 [[element]]
 kind = "feed"
-page = "41"
+page = "40"
 id = "f1685"
 potential = "PE"
-at = [64.0, 24.0]
+at = [234.0, 24.0]
 pe = true
 
 [[element]]
 kind = "symbol"
-page = "41"
+page = "40"
 id = "s1686"
 symbol = "iec/protection/motor_protection_breaker"
 tag = "=PRS+CAB9-Q60"
-at = [40.0, 48.0]
+at = [210.0, 48.0]
 
 [[element]]
 kind = "symbol"
-page = "41"
+page = "40"
 id = "s1687"
 symbol = "iec/contactors/main_3p"
 tag = "=PRS+CAB9-K60"
-at = [40.0, 84.0]
+at = [210.0, 84.0]
 
 [[element]]
 kind = "symbol"
-page = "41"
+page = "40"
 id = "s1688"
 symbol = "iec/contactors/main_3p"
 tag = "=PRS+CAB9-K601"
-at = [100.0, 84.0]
+at = [270.0, 84.0]
 
 [[element]]
 kind = "symbol"
-page = "41"
+page = "40"
 id = "s1689"
 symbol = "iec/contactors/main_3p"
 tag = "=PRS+CAB9-K602"
-at = [160.0, 84.0]
+at = [330.0, 84.0]
 
 [[element]]
 kind = "terminal"
-page = "41"
+page = "40"
 id = "t1690"
 strip = "=PRS+CAB9-X1"
 name = "60U1"
-at = [40.0, 116.0]
+at = [210.0, 116.0]
 
 [[element]]
 kind = "terminal"
-page = "41"
+page = "40"
 id = "t1691"
 strip = "=PRS+CAB9-X1"
 name = "60V1"
-at = [48.0, 116.0]
+at = [218.0, 116.0]
 
 [[element]]
 kind = "terminal"
-page = "41"
+page = "40"
 id = "t1692"
 strip = "=PRS+CAB9-X1"
 name = "60W1"
-at = [56.0, 116.0]
+at = [226.0, 116.0]
 
 [[element]]
 kind = "terminal"
-page = "41"
+page = "40"
 id = "t1693"
 symbol = "terminal_pe"
 strip = "=PRS+CAB9-X1"
 name = "60PE"
-at = [64.0, 116.0]
+at = [234.0, 116.0]
 
 [[element]]
 kind = "terminal"
-page = "41"
+page = "40"
 id = "t1694"
 strip = "=PRS+CAB9-X1"
 name = "60W2"
-at = [100.0, 124.0]
+at = [270.0, 124.0]
 
 [[element]]
 kind = "terminal"
-page = "41"
+page = "40"
 id = "t1695"
 strip = "=PRS+CAB9-X1"
 name = "60U2"
-at = [108.0, 124.0]
+at = [278.0, 124.0]
 
 [[element]]
 kind = "terminal"
-page = "41"
+page = "40"
 id = "t1696"
 strip = "=PRS+CAB9-X1"
 name = "60V2"
-at = [116.0, 124.0]
+at = [286.0, 124.0]
 
 [[element]]
 kind = "symbol"
-page = "41"
+page = "40"
 id = "s1697"
 symbol = "iec/motors/motor_3ph_6t"
 tag = "=PRS+FLD-M60"
-at = [40.0, 160.0]
+at = [210.0, 160.0]
 
 [[element]]
 kind = "junction"
-page = "41"
+page = "40"
 id = "j1698"
-at = [40.0, 70.0]
+at = [210.0, 70.0]
 
 [[element]]
 kind = "junction"
-page = "41"
+page = "40"
 id = "j1699"
-at = [48.0, 74.0]
+at = [218.0, 74.0]
 
 [[element]]
 kind = "junction"
-page = "41"
+page = "40"
 id = "j1700"
-at = [56.0, 78.0]
+at = [226.0, 78.0]
 
 [[element]]
 kind = "junction"
-page = "41"
+page = "40"
 id = "j1701"
-at = [100.0, 108.0]
+at = [270.0, 108.0]
 
 [[element]]
 kind = "junction"
-page = "41"
+page = "40"
 id = "j1702"
-at = [108.0, 112.0]
+at = [278.0, 112.0]
 
 [[element]]
 kind = "junction"
-page = "41"
+page = "40"
 id = "j1703"
-at = [116.0, 116.0]
+at = [286.0, 116.0]
 
 [[element]]
 kind = "junction"
-page = "41"
+page = "40"
 id = "j1704"
-at = [160.0, 76.0]
+at = [330.0, 76.0]
 
 [[element]]
 kind = "junction"
-page = "41"
+page = "40"
 id = "j1705"
-at = [168.0, 76.0]
+at = [338.0, 76.0]
 
 [[element]]
 kind = "junction"
-page = "41"
+page = "40"
 id = "j1706"
-at = [176.0, 76.0]
+at = [346.0, 76.0]
 
 [[element]]
 kind = "feed"
-page = "42"
+page = "41"
 id = "f1707"
 potential = "L1"
 at = [40.0, 24.0]
 
 [[element]]
 kind = "feed"
-page = "42"
+page = "41"
 id = "f1708"
 potential = "L2"
 at = [48.0, 24.0]
 
 [[element]]
 kind = "feed"
-page = "42"
+page = "41"
 id = "f1709"
 potential = "L3"
 at = [56.0, 24.0]
 
 [[element]]
 kind = "feed"
-page = "42"
+page = "41"
 id = "f1710"
 potential = "PE"
 at = [64.0, 24.0]
@@ -13139,7 +13139,7 @@ pe = true
 
 [[element]]
 kind = "symbol"
-page = "42"
+page = "41"
 id = "s1711"
 symbol = "iec/protection/motor_protection_breaker"
 tag = "=PRS+CAB9-Q61"
@@ -13147,7 +13147,7 @@ at = [40.0, 48.0]
 
 [[element]]
 kind = "symbol"
-page = "42"
+page = "41"
 id = "s1712"
 symbol = "iec/contactors/main_3p"
 tag = "=PRS+CAB9-K61"
@@ -13155,7 +13155,7 @@ at = [40.0, 84.0]
 
 [[element]]
 kind = "symbol"
-page = "42"
+page = "41"
 id = "s1713"
 symbol = "iec/contactors/main_3p"
 tag = "=PRS+CAB9-K611"
@@ -13163,7 +13163,7 @@ at = [100.0, 84.0]
 
 [[element]]
 kind = "symbol"
-page = "42"
+page = "41"
 id = "s1714"
 symbol = "iec/contactors/main_3p"
 tag = "=PRS+CAB9-K612"
@@ -13171,7 +13171,7 @@ at = [160.0, 84.0]
 
 [[element]]
 kind = "terminal"
-page = "42"
+page = "41"
 id = "t1715"
 strip = "=PRS+CAB9-X1"
 name = "61U1"
@@ -13179,7 +13179,7 @@ at = [40.0, 116.0]
 
 [[element]]
 kind = "terminal"
-page = "42"
+page = "41"
 id = "t1716"
 strip = "=PRS+CAB9-X1"
 name = "61V1"
@@ -13187,7 +13187,7 @@ at = [48.0, 116.0]
 
 [[element]]
 kind = "terminal"
-page = "42"
+page = "41"
 id = "t1717"
 strip = "=PRS+CAB9-X1"
 name = "61W1"
@@ -13195,7 +13195,7 @@ at = [56.0, 116.0]
 
 [[element]]
 kind = "terminal"
-page = "42"
+page = "41"
 id = "t1718"
 symbol = "terminal_pe"
 strip = "=PRS+CAB9-X1"
@@ -13204,7 +13204,7 @@ at = [64.0, 116.0]
 
 [[element]]
 kind = "terminal"
-page = "42"
+page = "41"
 id = "t1719"
 strip = "=PRS+CAB9-X1"
 name = "61W2"
@@ -13212,7 +13212,7 @@ at = [100.0, 124.0]
 
 [[element]]
 kind = "terminal"
-page = "42"
+page = "41"
 id = "t1720"
 strip = "=PRS+CAB9-X1"
 name = "61U2"
@@ -13220,7 +13220,7 @@ at = [108.0, 124.0]
 
 [[element]]
 kind = "terminal"
-page = "42"
+page = "41"
 id = "t1721"
 strip = "=PRS+CAB9-X1"
 name = "61V2"
@@ -13228,7 +13228,7 @@ at = [116.0, 124.0]
 
 [[element]]
 kind = "symbol"
-page = "42"
+page = "41"
 id = "s1722"
 symbol = "iec/motors/motor_3ph_6t"
 tag = "=PRS+FLD-M61"
@@ -13236,61 +13236,61 @@ at = [40.0, 160.0]
 
 [[element]]
 kind = "junction"
-page = "42"
+page = "41"
 id = "j1723"
 at = [40.0, 70.0]
 
 [[element]]
 kind = "junction"
-page = "42"
+page = "41"
 id = "j1724"
 at = [48.0, 74.0]
 
 [[element]]
 kind = "junction"
-page = "42"
+page = "41"
 id = "j1725"
 at = [56.0, 78.0]
 
 [[element]]
 kind = "junction"
-page = "42"
+page = "41"
 id = "j1726"
 at = [100.0, 108.0]
 
 [[element]]
 kind = "junction"
-page = "42"
+page = "41"
 id = "j1727"
 at = [108.0, 112.0]
 
 [[element]]
 kind = "junction"
-page = "42"
+page = "41"
 id = "j1728"
 at = [116.0, 116.0]
 
 [[element]]
 kind = "junction"
-page = "42"
+page = "41"
 id = "j1729"
 at = [160.0, 76.0]
 
 [[element]]
 kind = "junction"
-page = "42"
+page = "41"
 id = "j1730"
 at = [168.0, 76.0]
 
 [[element]]
 kind = "junction"
-page = "42"
+page = "41"
 id = "j1731"
 at = [176.0, 76.0]
 
 [[element]]
 kind = "interruption"
-page = "43"
+page = "42"
 id = "f1732"
 name = "AREA4.24V"
 at = [40.0, 24.0]
@@ -13298,7 +13298,7 @@ leaves_down = true
 
 [[element]]
 kind = "symbol"
-page = "43"
+page = "42"
 id = "s1733"
 symbol = "iec/operators/emergency_stop"
 tag = "=PRS+CAB9-S20"
@@ -13306,7 +13306,7 @@ at = [40.0, 40.0]
 
 [[element]]
 kind = "symbol"
-page = "43"
+page = "42"
 id = "s1734"
 symbol = "iec/operators/pushbutton_nc"
 tag = "=PRS+CAB9-S591"
@@ -13314,7 +13314,7 @@ at = [40.0, 64.0]
 
 [[element]]
 kind = "symbol"
-page = "43"
+page = "42"
 id = "s1735"
 symbol = "iec/contacts/nc"
 tag = "=PRS+CAB9-Q59"
@@ -13322,13 +13322,13 @@ at = [40.0, 88.0]
 
 [[element]]
 kind = "junction"
-page = "43"
+page = "42"
 id = "j1736"
 at = [40.0, 112.0]
 
 [[element]]
 kind = "symbol"
-page = "43"
+page = "42"
 id = "s1737"
 symbol = "iec/contacts/nc"
 tag = "=PRS+CAB9-S592"
@@ -13336,7 +13336,7 @@ at = [40.0, 120.0]
 
 [[element]]
 kind = "symbol"
-page = "43"
+page = "42"
 id = "s1738"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB9-K598"
@@ -13344,13 +13344,13 @@ at = [56.0, 120.0]
 
 [[element]]
 kind = "junction"
-page = "43"
+page = "42"
 id = "j1739"
 at = [40.0, 144.0]
 
 [[element]]
 kind = "symbol"
-page = "43"
+page = "42"
 id = "s1740"
 symbol = "iec/coils/relay"
 tag = "=PRS+CAB9-K598"
@@ -13358,7 +13358,7 @@ at = [40.0, 160.0]
 
 [[element]]
 kind = "feed"
-page = "43"
+page = "42"
 id = "f1741"
 potential = "0V"
 at = [40.0, 180.0]
@@ -13366,7 +13366,7 @@ down = true
 
 [[element]]
 kind = "interruption"
-page = "43"
+page = "42"
 id = "f1742"
 name = "AREA4.24V"
 at = [84.0, 24.0]
@@ -13374,7 +13374,7 @@ leaves_down = true
 
 [[element]]
 kind = "symbol"
-page = "43"
+page = "42"
 id = "s1743"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB9-K598"
@@ -13382,13 +13382,13 @@ at = [84.0, 40.0]
 
 [[element]]
 kind = "junction"
-page = "43"
+page = "42"
 id = "j1744"
 at = [84.0, 64.0]
 
 [[element]]
 kind = "symbol"
-page = "43"
+page = "42"
 id = "s1745"
 symbol = "iec/operators/pushbutton_no"
 tag = "=PRS+CAB9-S592"
@@ -13396,7 +13396,7 @@ at = [84.0, 72.0]
 
 [[element]]
 kind = "symbol"
-page = "43"
+page = "42"
 id = "s1746"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB9-K59"
@@ -13404,13 +13404,13 @@ at = [100.0, 72.0]
 
 [[element]]
 kind = "junction"
-page = "43"
+page = "42"
 id = "j1747"
 at = [84.0, 96.0]
 
 [[element]]
 kind = "symbol"
-page = "43"
+page = "42"
 id = "s1748"
 symbol = "iec/coils/contactor"
 tag = "=PRS+CAB9-K59"
@@ -13418,7 +13418,7 @@ at = [84.0, 112.0]
 
 [[element]]
 kind = "feed"
-page = "43"
+page = "42"
 id = "f1749"
 potential = "0V"
 at = [84.0, 132.0]
@@ -13426,14 +13426,14 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "43"
+page = "42"
 id = "f1750"
 potential = "+24V"
 at = [124.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "43"
+page = "42"
 id = "s1751"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB9-K59"
@@ -13441,7 +13441,7 @@ at = [124.0, 40.0]
 
 [[element]]
 kind = "symbol"
-page = "43"
+page = "42"
 id = "s1752"
 symbol = "iec/signalling/lamp_green"
 tag = "=PRS+CAB9-H59"
@@ -13449,7 +13449,7 @@ at = [124.0, 64.0]
 
 [[element]]
 kind = "feed"
-page = "43"
+page = "42"
 id = "f1753"
 potential = "0V"
 at = [124.0, 84.0]
@@ -13457,7 +13457,7 @@ down = true
 
 [[element]]
 kind = "interruption"
-page = "43"
+page = "42"
 id = "f1754"
 name = "AREA4.24V"
 at = [196.0, 24.0]
@@ -13465,7 +13465,7 @@ leaves_down = true
 
 [[element]]
 kind = "symbol"
-page = "43"
+page = "42"
 id = "s1755"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB9-K59"
@@ -13473,7 +13473,7 @@ at = [196.0, 40.0]
 
 [[element]]
 kind = "symbol"
-page = "43"
+page = "42"
 id = "s1756"
 symbol = "iec/coils/timer_on_delay"
 tag = "=PRS+CAB9-K593"
@@ -13481,7 +13481,7 @@ at = [196.0, 64.0]
 
 [[element]]
 kind = "feed"
-page = "43"
+page = "42"
 id = "f1757"
 potential = "0V"
 at = [196.0, 84.0]
@@ -13489,7 +13489,7 @@ down = true
 
 [[element]]
 kind = "interruption"
-page = "43"
+page = "42"
 id = "f1758"
 name = "AREA4.24V"
 at = [244.0, 24.0]
@@ -13497,7 +13497,7 @@ leaves_down = true
 
 [[element]]
 kind = "symbol"
-page = "43"
+page = "42"
 id = "s1759"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB9-K59"
@@ -13505,7 +13505,7 @@ at = [244.0, 40.0]
 
 [[element]]
 kind = "symbol"
-page = "43"
+page = "42"
 id = "s1760"
 symbol = "iec/contacts/nc_delay_on"
 tag = "=PRS+CAB9-K593"
@@ -13513,7 +13513,7 @@ at = [244.0, 64.0]
 
 [[element]]
 kind = "symbol"
-page = "43"
+page = "42"
 id = "s1761"
 symbol = "iec/contacts/nc"
 tag = "=PRS+CAB9-K592"
@@ -13521,7 +13521,7 @@ at = [244.0, 88.0]
 
 [[element]]
 kind = "symbol"
-page = "43"
+page = "42"
 id = "s1762"
 symbol = "iec/coils/contactor"
 tag = "=PRS+CAB9-K591"
@@ -13529,7 +13529,7 @@ at = [244.0, 112.0]
 
 [[element]]
 kind = "feed"
-page = "43"
+page = "42"
 id = "f1763"
 potential = "0V"
 at = [244.0, 132.0]
@@ -13537,7 +13537,7 @@ down = true
 
 [[element]]
 kind = "interruption"
-page = "43"
+page = "42"
 id = "f1764"
 name = "AREA4.24V"
 at = [292.0, 24.0]
@@ -13545,7 +13545,7 @@ leaves_down = true
 
 [[element]]
 kind = "symbol"
-page = "43"
+page = "42"
 id = "s1765"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB9-K59"
@@ -13553,7 +13553,7 @@ at = [292.0, 40.0]
 
 [[element]]
 kind = "symbol"
-page = "43"
+page = "42"
 id = "s1766"
 symbol = "iec/contacts/no_delay_on"
 tag = "=PRS+CAB9-K593"
@@ -13561,7 +13561,7 @@ at = [292.0, 64.0]
 
 [[element]]
 kind = "symbol"
-page = "43"
+page = "42"
 id = "s1767"
 symbol = "iec/contacts/nc"
 tag = "=PRS+CAB9-K591"
@@ -13569,7 +13569,7 @@ at = [292.0, 88.0]
 
 [[element]]
 kind = "symbol"
-page = "43"
+page = "42"
 id = "s1768"
 symbol = "iec/coils/contactor"
 tag = "=PRS+CAB9-K592"
@@ -13577,7 +13577,7 @@ at = [292.0, 112.0]
 
 [[element]]
 kind = "feed"
-page = "43"
+page = "42"
 id = "f1769"
 potential = "0V"
 at = [292.0, 132.0]
@@ -13585,7 +13585,7 @@ down = true
 
 [[element]]
 kind = "interruption"
-page = "44"
+page = "43"
 id = "f1770"
 name = "AREA4.24V"
 at = [40.0, 24.0]
@@ -13593,7 +13593,7 @@ leaves_down = true
 
 [[element]]
 kind = "symbol"
-page = "44"
+page = "43"
 id = "s1771"
 symbol = "iec/operators/emergency_stop"
 tag = "=PRS+CAB9-S21"
@@ -13601,7 +13601,7 @@ at = [40.0, 40.0]
 
 [[element]]
 kind = "symbol"
-page = "44"
+page = "43"
 id = "s1772"
 symbol = "iec/operators/pushbutton_nc"
 tag = "=PRS+CAB9-S601"
@@ -13609,7 +13609,7 @@ at = [40.0, 64.0]
 
 [[element]]
 kind = "symbol"
-page = "44"
+page = "43"
 id = "s1773"
 symbol = "iec/contacts/nc"
 tag = "=PRS+CAB9-Q60"
@@ -13617,13 +13617,13 @@ at = [40.0, 88.0]
 
 [[element]]
 kind = "junction"
-page = "44"
+page = "43"
 id = "j1774"
 at = [40.0, 112.0]
 
 [[element]]
 kind = "symbol"
-page = "44"
+page = "43"
 id = "s1775"
 symbol = "iec/contacts/nc"
 tag = "=PRS+CAB9-S602"
@@ -13631,7 +13631,7 @@ at = [40.0, 120.0]
 
 [[element]]
 kind = "symbol"
-page = "44"
+page = "43"
 id = "s1776"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB9-K608"
@@ -13639,13 +13639,13 @@ at = [56.0, 120.0]
 
 [[element]]
 kind = "junction"
-page = "44"
+page = "43"
 id = "j1777"
 at = [40.0, 144.0]
 
 [[element]]
 kind = "symbol"
-page = "44"
+page = "43"
 id = "s1778"
 symbol = "iec/coils/relay"
 tag = "=PRS+CAB9-K608"
@@ -13653,7 +13653,7 @@ at = [40.0, 160.0]
 
 [[element]]
 kind = "feed"
-page = "44"
+page = "43"
 id = "f1779"
 potential = "0V"
 at = [40.0, 180.0]
@@ -13661,7 +13661,7 @@ down = true
 
 [[element]]
 kind = "interruption"
-page = "44"
+page = "43"
 id = "f1780"
 name = "AREA4.24V"
 at = [84.0, 24.0]
@@ -13669,7 +13669,7 @@ leaves_down = true
 
 [[element]]
 kind = "symbol"
-page = "44"
+page = "43"
 id = "s1781"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB9-K608"
@@ -13677,13 +13677,13 @@ at = [84.0, 40.0]
 
 [[element]]
 kind = "junction"
-page = "44"
+page = "43"
 id = "j1782"
 at = [84.0, 64.0]
 
 [[element]]
 kind = "symbol"
-page = "44"
+page = "43"
 id = "s1783"
 symbol = "iec/operators/pushbutton_no"
 tag = "=PRS+CAB9-S602"
@@ -13691,7 +13691,7 @@ at = [84.0, 72.0]
 
 [[element]]
 kind = "symbol"
-page = "44"
+page = "43"
 id = "s1784"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB9-K60"
@@ -13699,13 +13699,13 @@ at = [100.0, 72.0]
 
 [[element]]
 kind = "junction"
-page = "44"
+page = "43"
 id = "j1785"
 at = [84.0, 96.0]
 
 [[element]]
 kind = "symbol"
-page = "44"
+page = "43"
 id = "s1786"
 symbol = "iec/coils/contactor"
 tag = "=PRS+CAB9-K60"
@@ -13713,7 +13713,7 @@ at = [84.0, 112.0]
 
 [[element]]
 kind = "feed"
-page = "44"
+page = "43"
 id = "f1787"
 potential = "0V"
 at = [84.0, 132.0]
@@ -13721,14 +13721,14 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "44"
+page = "43"
 id = "f1788"
 potential = "+24V"
 at = [124.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "44"
+page = "43"
 id = "s1789"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB9-K60"
@@ -13736,7 +13736,7 @@ at = [124.0, 40.0]
 
 [[element]]
 kind = "symbol"
-page = "44"
+page = "43"
 id = "s1790"
 symbol = "iec/signalling/lamp_green"
 tag = "=PRS+CAB9-H60"
@@ -13744,7 +13744,7 @@ at = [124.0, 64.0]
 
 [[element]]
 kind = "feed"
-page = "44"
+page = "43"
 id = "f1791"
 potential = "0V"
 at = [124.0, 84.0]
@@ -13752,7 +13752,7 @@ down = true
 
 [[element]]
 kind = "interruption"
-page = "44"
+page = "43"
 id = "f1792"
 name = "AREA4.24V"
 at = [196.0, 24.0]
@@ -13760,7 +13760,7 @@ leaves_down = true
 
 [[element]]
 kind = "symbol"
-page = "44"
+page = "43"
 id = "s1793"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB9-K60"
@@ -13768,7 +13768,7 @@ at = [196.0, 40.0]
 
 [[element]]
 kind = "symbol"
-page = "44"
+page = "43"
 id = "s1794"
 symbol = "iec/coils/timer_on_delay"
 tag = "=PRS+CAB9-K603"
@@ -13776,7 +13776,7 @@ at = [196.0, 64.0]
 
 [[element]]
 kind = "feed"
-page = "44"
+page = "43"
 id = "f1795"
 potential = "0V"
 at = [196.0, 84.0]
@@ -13784,7 +13784,7 @@ down = true
 
 [[element]]
 kind = "interruption"
-page = "44"
+page = "43"
 id = "f1796"
 name = "AREA4.24V"
 at = [244.0, 24.0]
@@ -13792,7 +13792,7 @@ leaves_down = true
 
 [[element]]
 kind = "symbol"
-page = "44"
+page = "43"
 id = "s1797"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB9-K60"
@@ -13800,7 +13800,7 @@ at = [244.0, 40.0]
 
 [[element]]
 kind = "symbol"
-page = "44"
+page = "43"
 id = "s1798"
 symbol = "iec/contacts/nc_delay_on"
 tag = "=PRS+CAB9-K603"
@@ -13808,7 +13808,7 @@ at = [244.0, 64.0]
 
 [[element]]
 kind = "symbol"
-page = "44"
+page = "43"
 id = "s1799"
 symbol = "iec/contacts/nc"
 tag = "=PRS+CAB9-K602"
@@ -13816,7 +13816,7 @@ at = [244.0, 88.0]
 
 [[element]]
 kind = "symbol"
-page = "44"
+page = "43"
 id = "s1800"
 symbol = "iec/coils/contactor"
 tag = "=PRS+CAB9-K601"
@@ -13824,7 +13824,7 @@ at = [244.0, 112.0]
 
 [[element]]
 kind = "feed"
-page = "44"
+page = "43"
 id = "f1801"
 potential = "0V"
 at = [244.0, 132.0]
@@ -13832,7 +13832,7 @@ down = true
 
 [[element]]
 kind = "interruption"
-page = "44"
+page = "43"
 id = "f1802"
 name = "AREA4.24V"
 at = [292.0, 24.0]
@@ -13840,7 +13840,7 @@ leaves_down = true
 
 [[element]]
 kind = "symbol"
-page = "44"
+page = "43"
 id = "s1803"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB9-K60"
@@ -13848,7 +13848,7 @@ at = [292.0, 40.0]
 
 [[element]]
 kind = "symbol"
-page = "44"
+page = "43"
 id = "s1804"
 symbol = "iec/contacts/no_delay_on"
 tag = "=PRS+CAB9-K603"
@@ -13856,7 +13856,7 @@ at = [292.0, 64.0]
 
 [[element]]
 kind = "symbol"
-page = "44"
+page = "43"
 id = "s1805"
 symbol = "iec/contacts/nc"
 tag = "=PRS+CAB9-K601"
@@ -13864,7 +13864,7 @@ at = [292.0, 88.0]
 
 [[element]]
 kind = "symbol"
-page = "44"
+page = "43"
 id = "s1806"
 symbol = "iec/coils/contactor"
 tag = "=PRS+CAB9-K602"
@@ -13872,7 +13872,7 @@ at = [292.0, 112.0]
 
 [[element]]
 kind = "feed"
-page = "44"
+page = "43"
 id = "f1807"
 potential = "0V"
 at = [292.0, 132.0]
@@ -13880,7 +13880,7 @@ down = true
 
 [[element]]
 kind = "interruption"
-page = "45"
+page = "44"
 id = "f1808"
 name = "AREA4.24V"
 at = [40.0, 24.0]
@@ -13888,7 +13888,7 @@ leaves_down = true
 
 [[element]]
 kind = "symbol"
-page = "45"
+page = "44"
 id = "s1809"
 symbol = "iec/operators/emergency_stop"
 tag = "=PRS+CAB9-S22"
@@ -13896,7 +13896,7 @@ at = [40.0, 40.0]
 
 [[element]]
 kind = "symbol"
-page = "45"
+page = "44"
 id = "s1810"
 symbol = "iec/operators/pushbutton_nc"
 tag = "=PRS+CAB9-S611"
@@ -13904,7 +13904,7 @@ at = [40.0, 64.0]
 
 [[element]]
 kind = "symbol"
-page = "45"
+page = "44"
 id = "s1811"
 symbol = "iec/contacts/nc"
 tag = "=PRS+CAB9-Q61"
@@ -13912,13 +13912,13 @@ at = [40.0, 88.0]
 
 [[element]]
 kind = "junction"
-page = "45"
+page = "44"
 id = "j1812"
 at = [40.0, 112.0]
 
 [[element]]
 kind = "symbol"
-page = "45"
+page = "44"
 id = "s1813"
 symbol = "iec/contacts/nc"
 tag = "=PRS+CAB9-S612"
@@ -13926,7 +13926,7 @@ at = [40.0, 120.0]
 
 [[element]]
 kind = "symbol"
-page = "45"
+page = "44"
 id = "s1814"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB9-K618"
@@ -13934,13 +13934,13 @@ at = [56.0, 120.0]
 
 [[element]]
 kind = "junction"
-page = "45"
+page = "44"
 id = "j1815"
 at = [40.0, 144.0]
 
 [[element]]
 kind = "symbol"
-page = "45"
+page = "44"
 id = "s1816"
 symbol = "iec/coils/relay"
 tag = "=PRS+CAB9-K618"
@@ -13948,7 +13948,7 @@ at = [40.0, 160.0]
 
 [[element]]
 kind = "feed"
-page = "45"
+page = "44"
 id = "f1817"
 potential = "0V"
 at = [40.0, 180.0]
@@ -13956,7 +13956,7 @@ down = true
 
 [[element]]
 kind = "interruption"
-page = "45"
+page = "44"
 id = "f1818"
 name = "AREA4.24V"
 at = [84.0, 24.0]
@@ -13964,7 +13964,7 @@ leaves_down = true
 
 [[element]]
 kind = "symbol"
-page = "45"
+page = "44"
 id = "s1819"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB9-K618"
@@ -13972,13 +13972,13 @@ at = [84.0, 40.0]
 
 [[element]]
 kind = "junction"
-page = "45"
+page = "44"
 id = "j1820"
 at = [84.0, 64.0]
 
 [[element]]
 kind = "symbol"
-page = "45"
+page = "44"
 id = "s1821"
 symbol = "iec/operators/pushbutton_no"
 tag = "=PRS+CAB9-S612"
@@ -13986,7 +13986,7 @@ at = [84.0, 72.0]
 
 [[element]]
 kind = "symbol"
-page = "45"
+page = "44"
 id = "s1822"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB9-K61"
@@ -13994,13 +13994,13 @@ at = [100.0, 72.0]
 
 [[element]]
 kind = "junction"
-page = "45"
+page = "44"
 id = "j1823"
 at = [84.0, 96.0]
 
 [[element]]
 kind = "symbol"
-page = "45"
+page = "44"
 id = "s1824"
 symbol = "iec/coils/contactor"
 tag = "=PRS+CAB9-K61"
@@ -14008,7 +14008,7 @@ at = [84.0, 112.0]
 
 [[element]]
 kind = "feed"
-page = "45"
+page = "44"
 id = "f1825"
 potential = "0V"
 at = [84.0, 132.0]
@@ -14016,14 +14016,14 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "45"
+page = "44"
 id = "f1826"
 potential = "+24V"
 at = [124.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "45"
+page = "44"
 id = "s1827"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB9-K61"
@@ -14031,7 +14031,7 @@ at = [124.0, 40.0]
 
 [[element]]
 kind = "symbol"
-page = "45"
+page = "44"
 id = "s1828"
 symbol = "iec/signalling/lamp_green"
 tag = "=PRS+CAB9-H61"
@@ -14039,7 +14039,7 @@ at = [124.0, 64.0]
 
 [[element]]
 kind = "feed"
-page = "45"
+page = "44"
 id = "f1829"
 potential = "0V"
 at = [124.0, 84.0]
@@ -14047,7 +14047,7 @@ down = true
 
 [[element]]
 kind = "interruption"
-page = "45"
+page = "44"
 id = "f1830"
 name = "AREA4.24V"
 at = [196.0, 24.0]
@@ -14055,7 +14055,7 @@ leaves_down = true
 
 [[element]]
 kind = "symbol"
-page = "45"
+page = "44"
 id = "s1831"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB9-K61"
@@ -14063,7 +14063,7 @@ at = [196.0, 40.0]
 
 [[element]]
 kind = "symbol"
-page = "45"
+page = "44"
 id = "s1832"
 symbol = "iec/coils/timer_on_delay"
 tag = "=PRS+CAB9-K613"
@@ -14071,7 +14071,7 @@ at = [196.0, 64.0]
 
 [[element]]
 kind = "feed"
-page = "45"
+page = "44"
 id = "f1833"
 potential = "0V"
 at = [196.0, 84.0]
@@ -14079,7 +14079,7 @@ down = true
 
 [[element]]
 kind = "interruption"
-page = "45"
+page = "44"
 id = "f1834"
 name = "AREA4.24V"
 at = [244.0, 24.0]
@@ -14087,7 +14087,7 @@ leaves_down = true
 
 [[element]]
 kind = "symbol"
-page = "45"
+page = "44"
 id = "s1835"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB9-K61"
@@ -14095,7 +14095,7 @@ at = [244.0, 40.0]
 
 [[element]]
 kind = "symbol"
-page = "45"
+page = "44"
 id = "s1836"
 symbol = "iec/contacts/nc_delay_on"
 tag = "=PRS+CAB9-K613"
@@ -14103,7 +14103,7 @@ at = [244.0, 64.0]
 
 [[element]]
 kind = "symbol"
-page = "45"
+page = "44"
 id = "s1837"
 symbol = "iec/contacts/nc"
 tag = "=PRS+CAB9-K612"
@@ -14111,7 +14111,7 @@ at = [244.0, 88.0]
 
 [[element]]
 kind = "symbol"
-page = "45"
+page = "44"
 id = "s1838"
 symbol = "iec/coils/contactor"
 tag = "=PRS+CAB9-K611"
@@ -14119,7 +14119,7 @@ at = [244.0, 112.0]
 
 [[element]]
 kind = "feed"
-page = "45"
+page = "44"
 id = "f1839"
 potential = "0V"
 at = [244.0, 132.0]
@@ -14127,7 +14127,7 @@ down = true
 
 [[element]]
 kind = "interruption"
-page = "45"
+page = "44"
 id = "f1840"
 name = "AREA4.24V"
 at = [292.0, 24.0]
@@ -14135,7 +14135,7 @@ leaves_down = true
 
 [[element]]
 kind = "symbol"
-page = "45"
+page = "44"
 id = "s1841"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB9-K61"
@@ -14143,7 +14143,7 @@ at = [292.0, 40.0]
 
 [[element]]
 kind = "symbol"
-page = "45"
+page = "44"
 id = "s1842"
 symbol = "iec/contacts/no_delay_on"
 tag = "=PRS+CAB9-K613"
@@ -14151,7 +14151,7 @@ at = [292.0, 64.0]
 
 [[element]]
 kind = "symbol"
-page = "45"
+page = "44"
 id = "s1843"
 symbol = "iec/contacts/nc"
 tag = "=PRS+CAB9-K611"
@@ -14159,7 +14159,7 @@ at = [292.0, 88.0]
 
 [[element]]
 kind = "symbol"
-page = "45"
+page = "44"
 id = "s1844"
 symbol = "iec/coils/contactor"
 tag = "=PRS+CAB9-K612"
@@ -14167,7 +14167,7 @@ at = [292.0, 112.0]
 
 [[element]]
 kind = "feed"
-page = "45"
+page = "44"
 id = "f1845"
 potential = "0V"
 at = [292.0, 132.0]
@@ -14175,14 +14175,14 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "46"
+page = "45"
 id = "f1846"
 potential = "+24V"
 at = [40.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "46"
+page = "45"
 id = "s1847"
 symbol = "iec/protection/mcb_1p"
 tag = "=PRS+CAB10-Q101"
@@ -14190,7 +14190,7 @@ at = [40.0, 52.0]
 
 [[element]]
 kind = "feed"
-page = "46"
+page = "45"
 id = "f1848"
 potential = "+24V.PLC"
 at = [40.0, 92.0]
@@ -14198,14 +14198,14 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "46"
+page = "45"
 id = "f1849"
 potential = "+24V"
 at = [64.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "46"
+page = "45"
 id = "s1850"
 symbol = "iec/protection/mcb_1p"
 tag = "=PRS+CAB10-Q102"
@@ -14213,7 +14213,7 @@ at = [64.0, 52.0]
 
 [[element]]
 kind = "feed"
-page = "46"
+page = "45"
 id = "f1851"
 potential = "+24V.IN"
 at = [64.0, 92.0]
@@ -14221,14 +14221,14 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "46"
+page = "45"
 id = "f1852"
 potential = "+24V"
 at = [88.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "46"
+page = "45"
 id = "s1853"
 symbol = "iec/protection/mcb_1p"
 tag = "=PRS+CAB10-Q103"
@@ -14236,7 +14236,7 @@ at = [88.0, 52.0]
 
 [[element]]
 kind = "feed"
-page = "46"
+page = "45"
 id = "f1854"
 potential = "+24V.OUT"
 at = [88.0, 92.0]
@@ -14244,21 +14244,21 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "47"
+page = "46"
 id = "f1855"
 potential = "+24V.PLC"
 at = [40.0, 24.0]
 
 [[element]]
 kind = "feed"
-page = "47"
+page = "46"
 id = "f1856"
 potential = "0V"
 at = [48.0, 24.0]
 
 [[element]]
 kind = "feed"
-page = "47"
+page = "46"
 id = "f1857"
 potential = "PE"
 at = [56.0, 24.0]
@@ -14266,7 +14266,7 @@ pe = true
 
 [[element]]
 kind = "symbol"
-page = "47"
+page = "46"
 id = "s1858"
 symbol = "iec/plc/cpu"
 tag = "=PRS+CAB10-A1"
@@ -14274,7 +14274,7 @@ at = [40.0, 60.0]
 
 [[element]]
 kind = "terminal"
-page = "47"
+page = "46"
 id = "t1859"
 strip = "=PRS+CAB10-X2"
 name = "A"
@@ -14282,7 +14282,7 @@ at = [40.0, 112.0]
 
 [[element]]
 kind = "feed"
-page = "47"
+page = "46"
 id = "f1860"
 potential = "BUS.A"
 at = [40.0, 140.0]
@@ -14290,7 +14290,7 @@ down = true
 
 [[element]]
 kind = "terminal"
-page = "47"
+page = "46"
 id = "t1861"
 strip = "=PRS+CAB10-X2"
 name = "B"
@@ -14298,7 +14298,7 @@ at = [48.0, 112.0]
 
 [[element]]
 kind = "feed"
-page = "47"
+page = "46"
 id = "f1862"
 potential = "BUS.B"
 at = [48.0, 140.0]
@@ -14306,7 +14306,7 @@ down = true
 
 [[element]]
 kind = "terminal"
-page = "47"
+page = "46"
 id = "t1863"
 strip = "=PRS+CAB10-X2"
 name = "SH"
@@ -14314,7 +14314,7 @@ at = [56.0, 112.0]
 
 [[element]]
 kind = "feed"
-page = "47"
+page = "46"
 id = "f1864"
 potential = "BUS.SH"
 at = [56.0, 140.0]
@@ -14322,14 +14322,14 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "47"
+page = "46"
 id = "f1865"
 potential = "ETH1"
 at = [96.0, 64.0]
 
 [[element]]
 kind = "feed"
-page = "47"
+page = "46"
 id = "f1866"
 potential = "ETH2"
 at = [96.0, 80.0]
@@ -14337,21 +14337,21 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "47"
+page = "46"
 id = "f1867"
 potential = "+24V.IN"
 at = [150.0, 24.0]
 
 [[element]]
 kind = "feed"
-page = "47"
+page = "46"
 id = "f1868"
 potential = "0V"
 at = [158.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "47"
+page = "46"
 id = "s1869"
 symbol = "iec/plc/power_supply"
 tag = "=PRS+CAB10-A2"
@@ -14359,21 +14359,21 @@ at = [150.0, 56.0]
 
 [[element]]
 kind = "feed"
-page = "47"
+page = "46"
 id = "f1870"
 potential = "+24V.IN"
 at = [190.0, 24.0]
 
 [[element]]
 kind = "feed"
-page = "47"
+page = "46"
 id = "f1871"
 potential = "0V"
 at = [198.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "47"
+page = "46"
 id = "s1872"
 symbol = "iec/plc/power_supply"
 tag = "=PRS+CAB10-A3"
@@ -14381,21 +14381,21 @@ at = [190.0, 56.0]
 
 [[element]]
 kind = "feed"
-page = "47"
+page = "46"
 id = "f1873"
 potential = "+24V.OUT"
 at = [230.0, 24.0]
 
 [[element]]
 kind = "feed"
-page = "47"
+page = "46"
 id = "f1874"
 potential = "0V"
 at = [238.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "47"
+page = "46"
 id = "s1875"
 symbol = "iec/plc/power_supply"
 tag = "=PRS+CAB10-A4"
@@ -14403,21 +14403,21 @@ at = [230.0, 56.0]
 
 [[element]]
 kind = "feed"
-page = "47"
+page = "46"
 id = "f1876"
 potential = "+24V.IN"
 at = [270.0, 24.0]
 
 [[element]]
 kind = "feed"
-page = "47"
+page = "46"
 id = "f1877"
 potential = "0V"
 at = [278.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "47"
+page = "46"
 id = "s1878"
 symbol = "iec/plc/power_supply"
 tag = "=PRS+CAB10-A5"
@@ -14425,14 +14425,14 @@ at = [270.0, 56.0]
 
 [[element]]
 kind = "feed"
-page = "48"
+page = "47"
 id = "f1879"
 potential = "+24V.IN"
 at = [40.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "48"
+page = "47"
 id = "s1880"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB2-K11"
@@ -14440,7 +14440,7 @@ at = [40.0, 44.0]
 
 [[element]]
 kind = "channel"
-page = "48"
+page = "47"
 id = "s1881"
 card = "=PRS+CAB10-A2"
 channel = "DI 0"
@@ -14450,14 +14450,14 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "48"
+page = "47"
 id = "f1882"
 potential = "+24V.IN"
 at = [76.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "48"
+page = "47"
 id = "s1883"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB2-K12"
@@ -14465,7 +14465,7 @@ at = [76.0, 44.0]
 
 [[element]]
 kind = "channel"
-page = "48"
+page = "47"
 id = "s1884"
 card = "=PRS+CAB10-A2"
 channel = "DI 1"
@@ -14475,14 +14475,14 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "48"
+page = "47"
 id = "f1885"
 potential = "+24V.IN"
 at = [112.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "48"
+page = "47"
 id = "s1886"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB2-K13"
@@ -14490,7 +14490,7 @@ at = [112.0, 44.0]
 
 [[element]]
 kind = "channel"
-page = "48"
+page = "47"
 id = "s1887"
 card = "=PRS+CAB10-A2"
 channel = "DI 2"
@@ -14500,14 +14500,14 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "48"
+page = "47"
 id = "f1888"
 potential = "+24V.IN"
 at = [148.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "48"
+page = "47"
 id = "s1889"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB2-K14"
@@ -14515,7 +14515,7 @@ at = [148.0, 44.0]
 
 [[element]]
 kind = "channel"
-page = "48"
+page = "47"
 id = "s1890"
 card = "=PRS+CAB10-A2"
 channel = "DI 3"
@@ -14525,14 +14525,14 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "48"
+page = "47"
 id = "f1891"
 potential = "+24V.IN"
 at = [184.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "48"
+page = "47"
 id = "s1892"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB2-K15"
@@ -14540,7 +14540,7 @@ at = [184.0, 44.0]
 
 [[element]]
 kind = "channel"
-page = "48"
+page = "47"
 id = "s1893"
 card = "=PRS+CAB10-A2"
 channel = "DI 4"
@@ -14550,14 +14550,14 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "48"
+page = "47"
 id = "f1894"
 potential = "+24V.IN"
 at = [220.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "48"
+page = "47"
 id = "s1895"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB2-K16"
@@ -14565,7 +14565,7 @@ at = [220.0, 44.0]
 
 [[element]]
 kind = "channel"
-page = "48"
+page = "47"
 id = "s1896"
 card = "=PRS+CAB10-A2"
 channel = "DI 5"
@@ -14575,14 +14575,14 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "48"
+page = "47"
 id = "f1897"
 potential = "+24V.IN"
 at = [256.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "48"
+page = "47"
 id = "s1898"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB2-K17"
@@ -14590,7 +14590,7 @@ at = [256.0, 44.0]
 
 [[element]]
 kind = "channel"
-page = "48"
+page = "47"
 id = "s1899"
 card = "=PRS+CAB10-A2"
 channel = "DI 6"
@@ -14600,14 +14600,14 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "48"
+page = "47"
 id = "f1900"
 potential = "+24V.IN"
 at = [292.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "48"
+page = "47"
 id = "s1901"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB2-K18"
@@ -14615,7 +14615,7 @@ at = [292.0, 44.0]
 
 [[element]]
 kind = "channel"
-page = "48"
+page = "47"
 id = "s1902"
 card = "=PRS+CAB10-A2"
 channel = "DI 7"
@@ -14625,14 +14625,14 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "49"
+page = "48"
 id = "f1903"
 potential = "+24V.IN"
 at = [40.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "49"
+page = "48"
 id = "s1904"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB3-K19"
@@ -14640,7 +14640,7 @@ at = [40.0, 44.0]
 
 [[element]]
 kind = "channel"
-page = "49"
+page = "48"
 id = "s1905"
 card = "=PRS+CAB10-A2"
 channel = "DI 8"
@@ -14650,14 +14650,14 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "49"
+page = "48"
 id = "f1906"
 potential = "+24V.IN"
 at = [76.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "49"
+page = "48"
 id = "s1907"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB3-K20"
@@ -14665,7 +14665,7 @@ at = [76.0, 44.0]
 
 [[element]]
 kind = "channel"
-page = "49"
+page = "48"
 id = "s1908"
 card = "=PRS+CAB10-A2"
 channel = "DI 9"
@@ -14675,14 +14675,14 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "49"
+page = "48"
 id = "f1909"
 potential = "+24V.IN"
 at = [112.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "49"
+page = "48"
 id = "s1910"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB3-K21"
@@ -14690,7 +14690,7 @@ at = [112.0, 44.0]
 
 [[element]]
 kind = "channel"
-page = "49"
+page = "48"
 id = "s1911"
 card = "=PRS+CAB10-A2"
 channel = "DI 10"
@@ -14700,14 +14700,14 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "49"
+page = "48"
 id = "f1912"
 potential = "+24V.IN"
 at = [148.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "49"
+page = "48"
 id = "s1913"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB3-K22"
@@ -14715,7 +14715,7 @@ at = [148.0, 44.0]
 
 [[element]]
 kind = "channel"
-page = "49"
+page = "48"
 id = "s1914"
 card = "=PRS+CAB10-A2"
 channel = "DI 11"
@@ -14725,14 +14725,14 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "49"
+page = "48"
 id = "f1915"
 potential = "+24V.IN"
 at = [184.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "49"
+page = "48"
 id = "s1916"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB3-K23"
@@ -14740,7 +14740,7 @@ at = [184.0, 44.0]
 
 [[element]]
 kind = "channel"
-page = "49"
+page = "48"
 id = "s1917"
 card = "=PRS+CAB10-A2"
 channel = "DI 12"
@@ -14750,14 +14750,14 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "49"
+page = "48"
 id = "f1918"
 potential = "+24V.IN"
 at = [220.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "49"
+page = "48"
 id = "s1919"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB3-K24"
@@ -14765,7 +14765,7 @@ at = [220.0, 44.0]
 
 [[element]]
 kind = "channel"
-page = "49"
+page = "48"
 id = "s1920"
 card = "=PRS+CAB10-A2"
 channel = "DI 13"
@@ -14775,14 +14775,14 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "49"
+page = "48"
 id = "f1921"
 potential = "+24V.IN"
 at = [256.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "49"
+page = "48"
 id = "s1922"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB3-K25"
@@ -14790,7 +14790,7 @@ at = [256.0, 44.0]
 
 [[element]]
 kind = "channel"
-page = "49"
+page = "48"
 id = "s1923"
 card = "=PRS+CAB10-A2"
 channel = "DI 14"
@@ -14800,14 +14800,14 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "49"
+page = "48"
 id = "f1924"
 potential = "+24V.IN"
 at = [292.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "49"
+page = "48"
 id = "s1925"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB3-K26"
@@ -14815,7 +14815,7 @@ at = [292.0, 44.0]
 
 [[element]]
 kind = "channel"
-page = "49"
+page = "48"
 id = "s1926"
 card = "=PRS+CAB10-A2"
 channel = "DI 15"
@@ -14825,14 +14825,14 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "50"
+page = "49"
 id = "f1927"
 potential = "+24V.IN"
 at = [40.0, 24.0]
 
 [[element]]
 kind = "terminal"
-page = "50"
+page = "49"
 id = "t1928"
 strip = "=PRS+CAB10-X1"
 name = "B1.1"
@@ -14840,7 +14840,7 @@ at = [40.0, 44.0]
 
 [[element]]
 kind = "symbol"
-page = "50"
+page = "49"
 id = "s1929"
 symbol = "iec/sensors/float_nc"
 tag = "=PRS+CAB10-B1"
@@ -14848,7 +14848,7 @@ at = [40.0, 72.0]
 
 [[element]]
 kind = "terminal"
-page = "50"
+page = "49"
 id = "t1930"
 strip = "=PRS+CAB10-X1"
 name = "B1.2"
@@ -14856,7 +14856,7 @@ at = [40.0, 108.0]
 
 [[element]]
 kind = "channel"
-page = "50"
+page = "49"
 id = "s1931"
 card = "=PRS+CAB10-A3"
 channel = "DI 0"
@@ -14866,14 +14866,14 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "50"
+page = "49"
 id = "f1932"
 potential = "+24V.IN"
 at = [76.0, 24.0]
 
 [[element]]
 kind = "terminal"
-page = "50"
+page = "49"
 id = "t1933"
 strip = "=PRS+CAB10-X1"
 name = "B2.1"
@@ -14881,7 +14881,7 @@ at = [76.0, 44.0]
 
 [[element]]
 kind = "symbol"
-page = "50"
+page = "49"
 id = "s1934"
 symbol = "iec/sensors/float_nc"
 tag = "=PRS+CAB10-B2"
@@ -14889,7 +14889,7 @@ at = [76.0, 72.0]
 
 [[element]]
 kind = "terminal"
-page = "50"
+page = "49"
 id = "t1935"
 strip = "=PRS+CAB10-X1"
 name = "B2.2"
@@ -14897,7 +14897,7 @@ at = [76.0, 108.0]
 
 [[element]]
 kind = "channel"
-page = "50"
+page = "49"
 id = "s1936"
 card = "=PRS+CAB10-A3"
 channel = "DI 1"
@@ -14907,14 +14907,14 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "50"
+page = "49"
 id = "f1937"
 potential = "+24V.IN"
 at = [112.0, 24.0]
 
 [[element]]
 kind = "terminal"
-page = "50"
+page = "49"
 id = "t1938"
 strip = "=PRS+CAB10-X1"
 name = "B3.1"
@@ -14922,7 +14922,7 @@ at = [112.0, 44.0]
 
 [[element]]
 kind = "symbol"
-page = "50"
+page = "49"
 id = "s1939"
 symbol = "iec/sensors/float_nc"
 tag = "=PRS+CAB10-B3"
@@ -14930,7 +14930,7 @@ at = [112.0, 72.0]
 
 [[element]]
 kind = "terminal"
-page = "50"
+page = "49"
 id = "t1940"
 strip = "=PRS+CAB10-X1"
 name = "B3.2"
@@ -14938,7 +14938,7 @@ at = [112.0, 108.0]
 
 [[element]]
 kind = "channel"
-page = "50"
+page = "49"
 id = "s1941"
 card = "=PRS+CAB10-A3"
 channel = "DI 2"
@@ -14948,14 +14948,14 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "50"
+page = "49"
 id = "f1942"
 potential = "+24V.IN"
 at = [148.0, 24.0]
 
 [[element]]
 kind = "terminal"
-page = "50"
+page = "49"
 id = "t1943"
 strip = "=PRS+CAB10-X1"
 name = "B4.1"
@@ -14963,7 +14963,7 @@ at = [148.0, 44.0]
 
 [[element]]
 kind = "symbol"
-page = "50"
+page = "49"
 id = "s1944"
 symbol = "iec/sensors/pressure_nc"
 tag = "=PRS+CAB10-B4"
@@ -14971,7 +14971,7 @@ at = [148.0, 72.0]
 
 [[element]]
 kind = "terminal"
-page = "50"
+page = "49"
 id = "t1945"
 strip = "=PRS+CAB10-X1"
 name = "B4.2"
@@ -14979,7 +14979,7 @@ at = [148.0, 108.0]
 
 [[element]]
 kind = "channel"
-page = "50"
+page = "49"
 id = "s1946"
 card = "=PRS+CAB10-A3"
 channel = "DI 3"
@@ -14989,14 +14989,14 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "50"
+page = "49"
 id = "f1947"
 potential = "+24V.IN"
 at = [184.0, 24.0]
 
 [[element]]
 kind = "terminal"
-page = "50"
+page = "49"
 id = "t1948"
 strip = "=PRS+CAB10-X1"
 name = "B5.1"
@@ -15004,7 +15004,7 @@ at = [184.0, 44.0]
 
 [[element]]
 kind = "symbol"
-page = "50"
+page = "49"
 id = "s1949"
 symbol = "iec/sensors/pressure_nc"
 tag = "=PRS+CAB10-B5"
@@ -15012,7 +15012,7 @@ at = [184.0, 72.0]
 
 [[element]]
 kind = "terminal"
-page = "50"
+page = "49"
 id = "t1950"
 strip = "=PRS+CAB10-X1"
 name = "B5.2"
@@ -15020,7 +15020,7 @@ at = [184.0, 108.0]
 
 [[element]]
 kind = "channel"
-page = "50"
+page = "49"
 id = "s1951"
 card = "=PRS+CAB10-A3"
 channel = "DI 4"
@@ -15030,14 +15030,14 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "50"
+page = "49"
 id = "f1952"
 potential = "+24V.IN"
 at = [220.0, 24.0]
 
 [[element]]
 kind = "terminal"
-page = "50"
+page = "49"
 id = "t1953"
 strip = "=PRS+CAB10-X1"
 name = "B6.1"
@@ -15045,7 +15045,7 @@ at = [220.0, 44.0]
 
 [[element]]
 kind = "symbol"
-page = "50"
+page = "49"
 id = "s1954"
 symbol = "iec/sensors/flow_nc"
 tag = "=PRS+CAB10-B6"
@@ -15053,7 +15053,7 @@ at = [220.0, 72.0]
 
 [[element]]
 kind = "terminal"
-page = "50"
+page = "49"
 id = "t1955"
 strip = "=PRS+CAB10-X1"
 name = "B6.2"
@@ -15061,7 +15061,7 @@ at = [220.0, 108.0]
 
 [[element]]
 kind = "channel"
-page = "50"
+page = "49"
 id = "s1956"
 card = "=PRS+CAB10-A3"
 channel = "DI 5"
@@ -15071,14 +15071,14 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "50"
+page = "49"
 id = "f1957"
 potential = "+24V.IN"
 at = [256.0, 24.0]
 
 [[element]]
 kind = "terminal"
-page = "50"
+page = "49"
 id = "t1958"
 strip = "=PRS+CAB10-X1"
 name = "B7.1"
@@ -15086,7 +15086,7 @@ at = [256.0, 44.0]
 
 [[element]]
 kind = "symbol"
-page = "50"
+page = "49"
 id = "s1959"
 symbol = "iec/sensors/flow_nc"
 tag = "=PRS+CAB10-B7"
@@ -15094,7 +15094,7 @@ at = [256.0, 72.0]
 
 [[element]]
 kind = "terminal"
-page = "50"
+page = "49"
 id = "t1960"
 strip = "=PRS+CAB10-X1"
 name = "B7.2"
@@ -15102,7 +15102,7 @@ at = [256.0, 108.0]
 
 [[element]]
 kind = "channel"
-page = "50"
+page = "49"
 id = "s1961"
 card = "=PRS+CAB10-A3"
 channel = "DI 6"
@@ -15112,14 +15112,14 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "50"
+page = "49"
 id = "f1962"
 potential = "+24V.IN"
 at = [292.0, 24.0]
 
 [[element]]
 kind = "terminal"
-page = "50"
+page = "49"
 id = "t1963"
 strip = "=PRS+CAB10-X1"
 name = "B8.1"
@@ -15127,7 +15127,7 @@ at = [292.0, 44.0]
 
 [[element]]
 kind = "symbol"
-page = "50"
+page = "49"
 id = "s1964"
 symbol = "iec/sensors/float_nc"
 tag = "=PRS+CAB10-B8"
@@ -15135,7 +15135,7 @@ at = [292.0, 72.0]
 
 [[element]]
 kind = "terminal"
-page = "50"
+page = "49"
 id = "t1965"
 strip = "=PRS+CAB10-X1"
 name = "B8.2"
@@ -15143,7 +15143,7 @@ at = [292.0, 108.0]
 
 [[element]]
 kind = "channel"
-page = "50"
+page = "49"
 id = "s1966"
 card = "=PRS+CAB10-A3"
 channel = "DI 7"
@@ -15153,7 +15153,7 @@ rotation = 0
 
 [[element]]
 kind = "channel"
-page = "51"
+page = "50"
 id = "s1967"
 card = "=PRS+CAB10-A4"
 channel = "DQ 0"
@@ -15163,7 +15163,7 @@ rotation = 0
 
 [[element]]
 kind = "symbol"
-page = "51"
+page = "50"
 id = "s1968"
 symbol = "iec/coils/solenoid_valve"
 tag = "=PRS+CAB10-Y1"
@@ -15171,7 +15171,7 @@ at = [40.0, 64.0]
 
 [[element]]
 kind = "feed"
-page = "51"
+page = "50"
 id = "f1969"
 potential = "0V"
 at = [40.0, 100.0]
@@ -15179,7 +15179,7 @@ down = true
 
 [[element]]
 kind = "channel"
-page = "51"
+page = "50"
 id = "s1970"
 card = "=PRS+CAB10-A4"
 channel = "DQ 1"
@@ -15189,7 +15189,7 @@ rotation = 0
 
 [[element]]
 kind = "symbol"
-page = "51"
+page = "50"
 id = "s1971"
 symbol = "iec/coils/solenoid_valve"
 tag = "=PRS+CAB10-Y2"
@@ -15197,7 +15197,7 @@ at = [76.0, 64.0]
 
 [[element]]
 kind = "feed"
-page = "51"
+page = "50"
 id = "f1972"
 potential = "0V"
 at = [76.0, 100.0]
@@ -15205,7 +15205,7 @@ down = true
 
 [[element]]
 kind = "channel"
-page = "51"
+page = "50"
 id = "s1973"
 card = "=PRS+CAB10-A4"
 channel = "DQ 2"
@@ -15215,7 +15215,7 @@ rotation = 0
 
 [[element]]
 kind = "symbol"
-page = "51"
+page = "50"
 id = "s1974"
 symbol = "iec/coils/solenoid_valve"
 tag = "=PRS+CAB10-Y3"
@@ -15223,7 +15223,7 @@ at = [112.0, 64.0]
 
 [[element]]
 kind = "feed"
-page = "51"
+page = "50"
 id = "f1975"
 potential = "0V"
 at = [112.0, 100.0]
@@ -15231,7 +15231,7 @@ down = true
 
 [[element]]
 kind = "channel"
-page = "51"
+page = "50"
 id = "s1976"
 card = "=PRS+CAB10-A4"
 channel = "DQ 3"
@@ -15241,7 +15241,7 @@ rotation = 0
 
 [[element]]
 kind = "symbol"
-page = "51"
+page = "50"
 id = "s1977"
 symbol = "iec/coils/solenoid_valve"
 tag = "=PRS+CAB10-Y4"
@@ -15249,7 +15249,7 @@ at = [148.0, 64.0]
 
 [[element]]
 kind = "feed"
-page = "51"
+page = "50"
 id = "f1978"
 potential = "0V"
 at = [148.0, 100.0]
@@ -15257,7 +15257,7 @@ down = true
 
 [[element]]
 kind = "channel"
-page = "51"
+page = "50"
 id = "s1979"
 card = "=PRS+CAB10-A4"
 channel = "DQ 4"
@@ -15267,7 +15267,7 @@ rotation = 0
 
 [[element]]
 kind = "symbol"
-page = "51"
+page = "50"
 id = "s1980"
 symbol = "iec/signalling/lamp_red"
 tag = "=PRS+CAB10-H1"
@@ -15275,7 +15275,7 @@ at = [184.0, 64.0]
 
 [[element]]
 kind = "feed"
-page = "51"
+page = "50"
 id = "f1981"
 potential = "0V"
 at = [184.0, 100.0]
@@ -15283,7 +15283,7 @@ down = true
 
 [[element]]
 kind = "channel"
-page = "51"
+page = "50"
 id = "s1982"
 card = "=PRS+CAB10-A4"
 channel = "DQ 5"
@@ -15293,7 +15293,7 @@ rotation = 0
 
 [[element]]
 kind = "symbol"
-page = "51"
+page = "50"
 id = "s1983"
 symbol = "iec/signalling/lamp_red"
 tag = "=PRS+CAB10-H2"
@@ -15301,7 +15301,7 @@ at = [220.0, 64.0]
 
 [[element]]
 kind = "feed"
-page = "51"
+page = "50"
 id = "f1984"
 potential = "0V"
 at = [220.0, 100.0]
@@ -15309,7 +15309,7 @@ down = true
 
 [[element]]
 kind = "channel"
-page = "51"
+page = "50"
 id = "s1985"
 card = "=PRS+CAB10-A4"
 channel = "DQ 6"
@@ -15319,7 +15319,7 @@ rotation = 0
 
 [[element]]
 kind = "symbol"
-page = "51"
+page = "50"
 id = "s1986"
 symbol = "iec/signalling/lamp_red"
 tag = "=PRS+CAB10-H3"
@@ -15327,7 +15327,7 @@ at = [256.0, 64.0]
 
 [[element]]
 kind = "feed"
-page = "51"
+page = "50"
 id = "f1987"
 potential = "0V"
 at = [256.0, 100.0]
@@ -15335,7 +15335,7 @@ down = true
 
 [[element]]
 kind = "channel"
-page = "51"
+page = "50"
 id = "s1988"
 card = "=PRS+CAB10-A4"
 channel = "DQ 7"
@@ -15345,7 +15345,7 @@ rotation = 0
 
 [[element]]
 kind = "symbol"
-page = "51"
+page = "50"
 id = "s1989"
 symbol = "iec/signalling/lamp_red"
 tag = "=PRS+CAB10-H4"
@@ -15353,7 +15353,7 @@ at = [292.0, 64.0]
 
 [[element]]
 kind = "feed"
-page = "51"
+page = "50"
 id = "f1990"
 potential = "0V"
 at = [292.0, 100.0]
@@ -15361,14 +15361,14 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "52"
+page = "51"
 id = "f1991"
 potential = "+24V.IN"
 at = [60.0, 24.0]
 
 [[element]]
 kind = "terminal"
-page = "52"
+page = "51"
 id = "t1992"
 strip = "=PRS+CAB10-X1"
 name = "B9+"
@@ -15376,7 +15376,7 @@ at = [60.0, 44.0]
 
 [[element]]
 kind = "symbol"
-page = "52"
+page = "51"
 id = "s1993"
 symbol = "iec/sensors/transmitter"
 tag = "=PRS+CAB10-B9"
@@ -15384,7 +15384,7 @@ at = [60.0, 76.0]
 
 [[element]]
 kind = "terminal"
-page = "52"
+page = "51"
 id = "t1994"
 strip = "=PRS+CAB10-X1"
 name = "B9-"
@@ -15392,7 +15392,7 @@ at = [84.0, 100.0]
 
 [[element]]
 kind = "channel"
-page = "52"
+page = "51"
 id = "s1995"
 card = "=PRS+CAB10-A5"
 channel = "AI 0"
@@ -15402,14 +15402,14 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "52"
+page = "51"
 id = "f1996"
 potential = "+24V.IN"
 at = [140.0, 24.0]
 
 [[element]]
 kind = "terminal"
-page = "52"
+page = "51"
 id = "t1997"
 strip = "=PRS+CAB10-X1"
 name = "B10+"
@@ -15417,7 +15417,7 @@ at = [140.0, 44.0]
 
 [[element]]
 kind = "symbol"
-page = "52"
+page = "51"
 id = "s1998"
 symbol = "iec/sensors/transmitter"
 tag = "=PRS+CAB10-B10"
@@ -15425,7 +15425,7 @@ at = [140.0, 76.0]
 
 [[element]]
 kind = "terminal"
-page = "52"
+page = "51"
 id = "t1999"
 strip = "=PRS+CAB10-X1"
 name = "B10-"
@@ -15433,7 +15433,7 @@ at = [164.0, 100.0]
 
 [[element]]
 kind = "channel"
-page = "52"
+page = "51"
 id = "s2000"
 card = "=PRS+CAB10-A5"
 channel = "AI 1"
@@ -15443,14 +15443,14 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "52"
+page = "51"
 id = "f2001"
 potential = "+24V.IN"
 at = [220.0, 24.0]
 
 [[element]]
 kind = "terminal"
-page = "52"
+page = "51"
 id = "t2002"
 strip = "=PRS+CAB10-X1"
 name = "B11+"
@@ -15458,7 +15458,7 @@ at = [220.0, 44.0]
 
 [[element]]
 kind = "symbol"
-page = "52"
+page = "51"
 id = "s2003"
 symbol = "iec/sensors/transmitter"
 tag = "=PRS+CAB10-B11"
@@ -15466,7 +15466,7 @@ at = [220.0, 76.0]
 
 [[element]]
 kind = "terminal"
-page = "52"
+page = "51"
 id = "t2004"
 strip = "=PRS+CAB10-X1"
 name = "B11-"
@@ -15474,7 +15474,7 @@ at = [244.0, 100.0]
 
 [[element]]
 kind = "channel"
-page = "52"
+page = "51"
 id = "s2005"
 card = "=PRS+CAB10-A5"
 channel = "AI 2"
@@ -15484,14 +15484,14 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "52"
+page = "51"
 id = "f2006"
 potential = "+24V.IN"
 at = [300.0, 24.0]
 
 [[element]]
 kind = "terminal"
-page = "52"
+page = "51"
 id = "t2007"
 strip = "=PRS+CAB10-X1"
 name = "B12+"
@@ -15499,7 +15499,7 @@ at = [300.0, 44.0]
 
 [[element]]
 kind = "symbol"
-page = "52"
+page = "51"
 id = "s2008"
 symbol = "iec/sensors/transmitter"
 tag = "=PRS+CAB10-B12"
@@ -15507,7 +15507,7 @@ at = [300.0, 76.0]
 
 [[element]]
 kind = "terminal"
-page = "52"
+page = "51"
 id = "t2009"
 strip = "=PRS+CAB10-X1"
 name = "B12-"
@@ -15515,7 +15515,7 @@ at = [324.0, 100.0]
 
 [[element]]
 kind = "channel"
-page = "52"
+page = "51"
 id = "s2010"
 card = "=PRS+CAB10-A5"
 channel = "AI 3"
@@ -15525,14 +15525,14 @@ rotation = 0
 
 [[element]]
 kind = "feed"
-page = "53"
+page = "52"
 id = "f2011"
 potential = "+24V"
 at = [40.0, 70.0]
 
 [[element]]
 kind = "feed"
-page = "53"
+page = "52"
 id = "f2012"
 potential = "0V"
 at = [40.0, 140.0]
@@ -15540,7 +15540,7 @@ down = true
 
 [[element]]
 kind = "symbol"
-page = "53"
+page = "52"
 id = "s2013"
 symbol = "iec/safety/emergency_stop_2ch"
 tag = "=PRS+FLD-S41"
@@ -15548,7 +15548,7 @@ at = [130.0, 30.0]
 
 [[element]]
 kind = "symbol"
-page = "53"
+page = "52"
 id = "s2014"
 symbol = "iec/safety/emergency_stop_2ch"
 tag = "=PRS+FLD-S42"
@@ -15556,7 +15556,7 @@ at = [190.0, 30.0]
 
 [[element]]
 kind = "symbol"
-page = "53"
+page = "52"
 id = "s2015"
 symbol = "iec/safety/relay"
 tag = "=PRS+CAB11-K1"
@@ -15564,14 +15564,14 @@ at = [40.0, 100.0]
 
 [[element]]
 kind = "feed"
-page = "53"
+page = "52"
 id = "f2016"
 potential = "+24V"
 at = [260.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "53"
+page = "52"
 id = "s2017"
 symbol = "iec/contacts/nc"
 tag = "=PRS+CAB11-K91"
@@ -15579,7 +15579,7 @@ at = [260.0, 40.0]
 
 [[element]]
 kind = "symbol"
-page = "53"
+page = "52"
 id = "s2018"
 symbol = "iec/contacts/nc"
 tag = "=PRS+CAB11-K92"
@@ -15587,7 +15587,7 @@ at = [260.0, 64.0]
 
 [[element]]
 kind = "symbol"
-page = "53"
+page = "52"
 id = "s2019"
 symbol = "iec/operators/pushbutton_no"
 tag = "=PRS+CAB11-S51"
@@ -15595,7 +15595,7 @@ at = [260.0, 88.0]
 
 [[element]]
 kind = "feed"
-page = "53"
+page = "52"
 id = "f2020"
 potential = "+24V"
 at = [56.0, 140.0]
@@ -15603,7 +15603,7 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "53"
+page = "52"
 id = "f2021"
 potential = "+24V"
 at = [72.0, 140.0]
@@ -15611,7 +15611,7 @@ down = true
 
 [[element]]
 kind = "terminal"
-page = "53"
+page = "52"
 id = "t2022"
 strip = "=PRS+CAB11-X1"
 name = "1A"
@@ -15619,7 +15619,7 @@ at = [104.0, 148.0]
 
 [[element]]
 kind = "feed"
-page = "53"
+page = "52"
 id = "f2023"
 potential = "STOP1.A"
 at = [104.0, 168.0]
@@ -15627,7 +15627,7 @@ down = true
 
 [[element]]
 kind = "terminal"
-page = "53"
+page = "52"
 id = "t2024"
 strip = "=PRS+CAB11-X1"
 name = "1B"
@@ -15635,7 +15635,7 @@ at = [112.0, 148.0]
 
 [[element]]
 kind = "feed"
-page = "53"
+page = "52"
 id = "f2025"
 potential = "STOP1.B"
 at = [112.0, 168.0]
@@ -15643,7 +15643,7 @@ down = true
 
 [[element]]
 kind = "symbol"
-page = "53"
+page = "52"
 id = "s2026"
 symbol = "iec/coils/contactor"
 tag = "=PRS+CAB11-K91"
@@ -15651,7 +15651,7 @@ at = [120.0, 180.0]
 
 [[element]]
 kind = "symbol"
-page = "53"
+page = "52"
 id = "s2027"
 symbol = "iec/coils/contactor"
 tag = "=PRS+CAB11-K92"
@@ -15659,7 +15659,7 @@ at = [150.0, 180.0]
 
 [[element]]
 kind = "feed"
-page = "53"
+page = "52"
 id = "f2028"
 potential = "0V"
 at = [120.0, 204.0]
@@ -15667,7 +15667,7 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "53"
+page = "52"
 id = "f2029"
 potential = "0V"
 at = [150.0, 204.0]
@@ -15675,14 +15675,14 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "53"
+page = "52"
 id = "f2030"
 potential = "+24V"
 at = [260.0, 150.0]
 
 [[element]]
 kind = "symbol"
-page = "53"
+page = "52"
 id = "s2031"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB11-K91"
@@ -15690,7 +15690,7 @@ at = [260.0, 166.0]
 
 [[element]]
 kind = "symbol"
-page = "53"
+page = "52"
 id = "s2032"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB11-K92"
@@ -15698,21 +15698,21 @@ at = [260.0, 190.0]
 
 [[element]]
 kind = "interruption"
-page = "53"
+page = "52"
 id = "f2033"
 name = "AREA1.24V"
 at = [260.0, 222.0]
 
 [[element]]
 kind = "feed"
-page = "54"
+page = "53"
 id = "f2034"
 potential = "+24V"
 at = [40.0, 70.0]
 
 [[element]]
 kind = "feed"
-page = "54"
+page = "53"
 id = "f2035"
 potential = "0V"
 at = [40.0, 140.0]
@@ -15720,7 +15720,7 @@ down = true
 
 [[element]]
 kind = "symbol"
-page = "54"
+page = "53"
 id = "s2036"
 symbol = "iec/safety/emergency_stop_2ch"
 tag = "=PRS+FLD-S43"
@@ -15728,7 +15728,7 @@ at = [130.0, 30.0]
 
 [[element]]
 kind = "symbol"
-page = "54"
+page = "53"
 id = "s2037"
 symbol = "iec/safety/emergency_stop_2ch"
 tag = "=PRS+FLD-S44"
@@ -15736,7 +15736,7 @@ at = [190.0, 30.0]
 
 [[element]]
 kind = "symbol"
-page = "54"
+page = "53"
 id = "s2038"
 symbol = "iec/safety/relay"
 tag = "=PRS+CAB11-K2"
@@ -15744,14 +15744,14 @@ at = [40.0, 100.0]
 
 [[element]]
 kind = "feed"
-page = "54"
+page = "53"
 id = "f2039"
 potential = "+24V"
 at = [260.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "54"
+page = "53"
 id = "s2040"
 symbol = "iec/contacts/nc"
 tag = "=PRS+CAB11-K93"
@@ -15759,7 +15759,7 @@ at = [260.0, 40.0]
 
 [[element]]
 kind = "symbol"
-page = "54"
+page = "53"
 id = "s2041"
 symbol = "iec/contacts/nc"
 tag = "=PRS+CAB11-K94"
@@ -15767,7 +15767,7 @@ at = [260.0, 64.0]
 
 [[element]]
 kind = "symbol"
-page = "54"
+page = "53"
 id = "s2042"
 symbol = "iec/operators/pushbutton_no"
 tag = "=PRS+CAB11-S52"
@@ -15775,7 +15775,7 @@ at = [260.0, 88.0]
 
 [[element]]
 kind = "feed"
-page = "54"
+page = "53"
 id = "f2043"
 potential = "+24V"
 at = [56.0, 140.0]
@@ -15783,7 +15783,7 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "54"
+page = "53"
 id = "f2044"
 potential = "+24V"
 at = [72.0, 140.0]
@@ -15791,7 +15791,7 @@ down = true
 
 [[element]]
 kind = "terminal"
-page = "54"
+page = "53"
 id = "t2045"
 strip = "=PRS+CAB11-X1"
 name = "2A"
@@ -15799,7 +15799,7 @@ at = [104.0, 148.0]
 
 [[element]]
 kind = "feed"
-page = "54"
+page = "53"
 id = "f2046"
 potential = "STOP2.A"
 at = [104.0, 168.0]
@@ -15807,7 +15807,7 @@ down = true
 
 [[element]]
 kind = "terminal"
-page = "54"
+page = "53"
 id = "t2047"
 strip = "=PRS+CAB11-X1"
 name = "2B"
@@ -15815,7 +15815,7 @@ at = [112.0, 148.0]
 
 [[element]]
 kind = "feed"
-page = "54"
+page = "53"
 id = "f2048"
 potential = "STOP2.B"
 at = [112.0, 168.0]
@@ -15823,7 +15823,7 @@ down = true
 
 [[element]]
 kind = "symbol"
-page = "54"
+page = "53"
 id = "s2049"
 symbol = "iec/coils/contactor"
 tag = "=PRS+CAB11-K93"
@@ -15831,7 +15831,7 @@ at = [120.0, 180.0]
 
 [[element]]
 kind = "symbol"
-page = "54"
+page = "53"
 id = "s2050"
 symbol = "iec/coils/contactor"
 tag = "=PRS+CAB11-K94"
@@ -15839,7 +15839,7 @@ at = [150.0, 180.0]
 
 [[element]]
 kind = "feed"
-page = "54"
+page = "53"
 id = "f2051"
 potential = "0V"
 at = [120.0, 204.0]
@@ -15847,7 +15847,7 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "54"
+page = "53"
 id = "f2052"
 potential = "0V"
 at = [150.0, 204.0]
@@ -15855,14 +15855,14 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "54"
+page = "53"
 id = "f2053"
 potential = "+24V"
 at = [260.0, 150.0]
 
 [[element]]
 kind = "symbol"
-page = "54"
+page = "53"
 id = "s2054"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB11-K93"
@@ -15870,7 +15870,7 @@ at = [260.0, 166.0]
 
 [[element]]
 kind = "symbol"
-page = "54"
+page = "53"
 id = "s2055"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB11-K94"
@@ -15878,21 +15878,21 @@ at = [260.0, 190.0]
 
 [[element]]
 kind = "interruption"
-page = "54"
+page = "53"
 id = "f2056"
 name = "AREA2.24V"
 at = [260.0, 222.0]
 
 [[element]]
 kind = "feed"
-page = "55"
+page = "54"
 id = "f2057"
 potential = "+24V"
 at = [40.0, 70.0]
 
 [[element]]
 kind = "feed"
-page = "55"
+page = "54"
 id = "f2058"
 potential = "0V"
 at = [40.0, 140.0]
@@ -15900,7 +15900,7 @@ down = true
 
 [[element]]
 kind = "symbol"
-page = "55"
+page = "54"
 id = "s2059"
 symbol = "iec/safety/emergency_stop_2ch"
 tag = "=PRS+FLD-S45"
@@ -15908,7 +15908,7 @@ at = [130.0, 30.0]
 
 [[element]]
 kind = "symbol"
-page = "55"
+page = "54"
 id = "s2060"
 symbol = "iec/safety/emergency_stop_2ch"
 tag = "=PRS+FLD-S46"
@@ -15916,7 +15916,7 @@ at = [190.0, 30.0]
 
 [[element]]
 kind = "symbol"
-page = "55"
+page = "54"
 id = "s2061"
 symbol = "iec/safety/relay"
 tag = "=PRS+CAB11-K3"
@@ -15924,14 +15924,14 @@ at = [40.0, 100.0]
 
 [[element]]
 kind = "feed"
-page = "55"
+page = "54"
 id = "f2062"
 potential = "+24V"
 at = [260.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "55"
+page = "54"
 id = "s2063"
 symbol = "iec/contacts/nc"
 tag = "=PRS+CAB11-K95"
@@ -15939,7 +15939,7 @@ at = [260.0, 40.0]
 
 [[element]]
 kind = "symbol"
-page = "55"
+page = "54"
 id = "s2064"
 symbol = "iec/contacts/nc"
 tag = "=PRS+CAB11-K96"
@@ -15947,7 +15947,7 @@ at = [260.0, 64.0]
 
 [[element]]
 kind = "symbol"
-page = "55"
+page = "54"
 id = "s2065"
 symbol = "iec/operators/pushbutton_no"
 tag = "=PRS+CAB11-S53"
@@ -15955,7 +15955,7 @@ at = [260.0, 88.0]
 
 [[element]]
 kind = "feed"
-page = "55"
+page = "54"
 id = "f2066"
 potential = "+24V"
 at = [56.0, 140.0]
@@ -15963,7 +15963,7 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "55"
+page = "54"
 id = "f2067"
 potential = "+24V"
 at = [72.0, 140.0]
@@ -15971,7 +15971,7 @@ down = true
 
 [[element]]
 kind = "terminal"
-page = "55"
+page = "54"
 id = "t2068"
 strip = "=PRS+CAB11-X1"
 name = "3A"
@@ -15979,7 +15979,7 @@ at = [104.0, 148.0]
 
 [[element]]
 kind = "feed"
-page = "55"
+page = "54"
 id = "f2069"
 potential = "STOP3.A"
 at = [104.0, 168.0]
@@ -15987,7 +15987,7 @@ down = true
 
 [[element]]
 kind = "terminal"
-page = "55"
+page = "54"
 id = "t2070"
 strip = "=PRS+CAB11-X1"
 name = "3B"
@@ -15995,7 +15995,7 @@ at = [112.0, 148.0]
 
 [[element]]
 kind = "feed"
-page = "55"
+page = "54"
 id = "f2071"
 potential = "STOP3.B"
 at = [112.0, 168.0]
@@ -16003,7 +16003,7 @@ down = true
 
 [[element]]
 kind = "symbol"
-page = "55"
+page = "54"
 id = "s2072"
 symbol = "iec/coils/contactor"
 tag = "=PRS+CAB11-K95"
@@ -16011,7 +16011,7 @@ at = [120.0, 180.0]
 
 [[element]]
 kind = "symbol"
-page = "55"
+page = "54"
 id = "s2073"
 symbol = "iec/coils/contactor"
 tag = "=PRS+CAB11-K96"
@@ -16019,7 +16019,7 @@ at = [150.0, 180.0]
 
 [[element]]
 kind = "feed"
-page = "55"
+page = "54"
 id = "f2074"
 potential = "0V"
 at = [120.0, 204.0]
@@ -16027,7 +16027,7 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "55"
+page = "54"
 id = "f2075"
 potential = "0V"
 at = [150.0, 204.0]
@@ -16035,14 +16035,14 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "55"
+page = "54"
 id = "f2076"
 potential = "+24V"
 at = [260.0, 150.0]
 
 [[element]]
 kind = "symbol"
-page = "55"
+page = "54"
 id = "s2077"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB11-K95"
@@ -16050,7 +16050,7 @@ at = [260.0, 166.0]
 
 [[element]]
 kind = "symbol"
-page = "55"
+page = "54"
 id = "s2078"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB11-K96"
@@ -16058,21 +16058,21 @@ at = [260.0, 190.0]
 
 [[element]]
 kind = "interruption"
-page = "55"
+page = "54"
 id = "f2079"
 name = "AREA3.24V"
 at = [260.0, 222.0]
 
 [[element]]
 kind = "feed"
-page = "56"
+page = "55"
 id = "f2080"
 potential = "+24V"
 at = [40.0, 70.0]
 
 [[element]]
 kind = "feed"
-page = "56"
+page = "55"
 id = "f2081"
 potential = "0V"
 at = [40.0, 140.0]
@@ -16080,7 +16080,7 @@ down = true
 
 [[element]]
 kind = "symbol"
-page = "56"
+page = "55"
 id = "s2082"
 symbol = "iec/safety/emergency_stop_2ch"
 tag = "=PRS+FLD-S47"
@@ -16088,7 +16088,7 @@ at = [130.0, 30.0]
 
 [[element]]
 kind = "symbol"
-page = "56"
+page = "55"
 id = "s2083"
 symbol = "iec/safety/emergency_stop_2ch"
 tag = "=PRS+FLD-S48"
@@ -16096,7 +16096,7 @@ at = [190.0, 30.0]
 
 [[element]]
 kind = "symbol"
-page = "56"
+page = "55"
 id = "s2084"
 symbol = "iec/safety/relay"
 tag = "=PRS+CAB11-K4"
@@ -16104,14 +16104,14 @@ at = [40.0, 100.0]
 
 [[element]]
 kind = "feed"
-page = "56"
+page = "55"
 id = "f2085"
 potential = "+24V"
 at = [260.0, 24.0]
 
 [[element]]
 kind = "symbol"
-page = "56"
+page = "55"
 id = "s2086"
 symbol = "iec/contacts/nc"
 tag = "=PRS+CAB11-K97"
@@ -16119,7 +16119,7 @@ at = [260.0, 40.0]
 
 [[element]]
 kind = "symbol"
-page = "56"
+page = "55"
 id = "s2087"
 symbol = "iec/contacts/nc"
 tag = "=PRS+CAB11-K98"
@@ -16127,7 +16127,7 @@ at = [260.0, 64.0]
 
 [[element]]
 kind = "symbol"
-page = "56"
+page = "55"
 id = "s2088"
 symbol = "iec/operators/pushbutton_no"
 tag = "=PRS+CAB11-S54"
@@ -16135,7 +16135,7 @@ at = [260.0, 88.0]
 
 [[element]]
 kind = "feed"
-page = "56"
+page = "55"
 id = "f2089"
 potential = "+24V"
 at = [56.0, 140.0]
@@ -16143,7 +16143,7 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "56"
+page = "55"
 id = "f2090"
 potential = "+24V"
 at = [72.0, 140.0]
@@ -16151,7 +16151,7 @@ down = true
 
 [[element]]
 kind = "terminal"
-page = "56"
+page = "55"
 id = "t2091"
 strip = "=PRS+CAB11-X1"
 name = "4A"
@@ -16159,7 +16159,7 @@ at = [104.0, 148.0]
 
 [[element]]
 kind = "feed"
-page = "56"
+page = "55"
 id = "f2092"
 potential = "STOP4.A"
 at = [104.0, 168.0]
@@ -16167,7 +16167,7 @@ down = true
 
 [[element]]
 kind = "terminal"
-page = "56"
+page = "55"
 id = "t2093"
 strip = "=PRS+CAB11-X1"
 name = "4B"
@@ -16175,7 +16175,7 @@ at = [112.0, 148.0]
 
 [[element]]
 kind = "feed"
-page = "56"
+page = "55"
 id = "f2094"
 potential = "STOP4.B"
 at = [112.0, 168.0]
@@ -16183,7 +16183,7 @@ down = true
 
 [[element]]
 kind = "symbol"
-page = "56"
+page = "55"
 id = "s2095"
 symbol = "iec/coils/contactor"
 tag = "=PRS+CAB11-K97"
@@ -16191,7 +16191,7 @@ at = [120.0, 180.0]
 
 [[element]]
 kind = "symbol"
-page = "56"
+page = "55"
 id = "s2096"
 symbol = "iec/coils/contactor"
 tag = "=PRS+CAB11-K98"
@@ -16199,7 +16199,7 @@ at = [150.0, 180.0]
 
 [[element]]
 kind = "feed"
-page = "56"
+page = "55"
 id = "f2097"
 potential = "0V"
 at = [120.0, 204.0]
@@ -16207,7 +16207,7 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "56"
+page = "55"
 id = "f2098"
 potential = "0V"
 at = [150.0, 204.0]
@@ -16215,14 +16215,14 @@ down = true
 
 [[element]]
 kind = "feed"
-page = "56"
+page = "55"
 id = "f2099"
 potential = "+24V"
 at = [260.0, 150.0]
 
 [[element]]
 kind = "symbol"
-page = "56"
+page = "55"
 id = "s2100"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB11-K97"
@@ -16230,7 +16230,7 @@ at = [260.0, 166.0]
 
 [[element]]
 kind = "symbol"
-page = "56"
+page = "55"
 id = "s2101"
 symbol = "iec/contacts/no"
 tag = "=PRS+CAB11-K98"
@@ -16238,7 +16238,7 @@ at = [260.0, 190.0]
 
 [[element]]
 kind = "interruption"
-page = "56"
+page = "55"
 id = "f2102"
 name = "AREA4.24V"
 at = [260.0, 222.0]

@@ -307,76 +307,71 @@ structure = "=PRS+CAB9"
 
 [[page]]
 name = "42"
-title = "Large motors, star-delta: power 3"
-structure = "=PRS+CAB9"
-
-[[page]]
-name = "43"
 title = "Large motors, star-delta: control 1"
 structure = "=PRS+CAB9"
 
 [[page]]
-name = "44"
+name = "43"
 title = "Large motors, star-delta: control 2"
 structure = "=PRS+CAB9"
 
 [[page]]
-name = "45"
+name = "44"
 title = "Large motors, star-delta: control 3"
 structure = "=PRS+CAB9"
 
 [[page]]
-name = "46"
+name = "45"
 title = "24 V branches for the PLC"
 structure = "=PRS+CAB10"
 
 [[page]]
-name = "47"
+name = "46"
 title = "PLC and cards"
 structure = "=PRS+CAB10"
 
 [[page]]
-name = "48"
+name = "47"
 title = "Digital inputs: pump running 1"
 structure = "=PRS+CAB10"
 
 [[page]]
-name = "49"
+name = "48"
 title = "Digital inputs: pump running 2"
 structure = "=PRS+CAB10"
 
 [[page]]
-name = "50"
+name = "49"
 title = "Digital inputs: field switches"
 structure = "=PRS+CAB10"
 
 [[page]]
-name = "51"
+name = "50"
 title = "Digital outputs"
 structure = "=PRS+CAB10"
 
 [[page]]
-name = "52"
+name = "51"
 title = "Analog inputs"
 structure = "=PRS+CAB10"
 
 [[page]]
-name = "53"
+name = "52"
 title = "Safety relay: raw water pumps"
 structure = "=PRS+CAB11"
 
 [[page]]
-name = "54"
+name = "53"
 title = "Safety relay: process pumps"
 structure = "=PRS+CAB11"
 
 [[page]]
-name = "55"
+name = "54"
 title = "Safety relay: blower halls"
 structure = "=PRS+CAB11"
 
 [[page]]
-name = "56"
+name = "55"
 title = "Safety relay: mixers, conveyors and utilities"
 structure = "=PRS+CAB11"
 
