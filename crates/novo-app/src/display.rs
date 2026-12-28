@@ -203,6 +203,27 @@ pub fn install_error_guard(device: &wgpu::Device) {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_window_waiting_to_be_maximized_counts_as_sized_by_the_user() {
+        // One test for the whole story: the flag is process-wide.
+        assert!(!user_sized(Some(false), Some(false)));
+        assert!(user_sized(None, Some(true)));
+        maximize_later();
+        assert!(user_sized(Some(false), None), "not to be fitted first");
+        let sent = |ctx: &Context| {
+            let mut out = ctx.run_ui(egui::RawInput::default(), |ui| maximize_now(ui.ctx()));
+            out.textures_delta.clear();
+            out.viewport_output
+                .values()
+                .any(|v| v.commands.contains(&ViewportCommand::Maximized(true)))
+        };
+        assert!(sent(&Context::default()));
+        // Once the window reports it is maximized, nothing is left to do.
+        assert!(user_sized(Some(true), None));
+        assert!(!user_sized(Some(false), None));
+        assert!(!sent(&Context::default()));
+    }
+
     use super::*;
 
     fn geo(w: f32, h: f32, ppp: f32, monitor: Option<(f32, f32)>) -> Geometry {
