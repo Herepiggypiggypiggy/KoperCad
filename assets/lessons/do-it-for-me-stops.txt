@@ -352,6 +352,7 @@ tin-214-standby/energy-tab
 tin-214-where-the-kwh-go/energy-tab
 tin-doc-handover-set/write
 tin-doc-review-notes/add
+tin-fault-ctl-interlock/release
 tin-fault-ctl-interlock/try
 tin-fault-ctl-interlock/verify
 tin-fault-ctl-overload-contact/verify
