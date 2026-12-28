@@ -1653,9 +1653,16 @@ impl NovoApp {
         self.learn_step_entered();
         // The step "Do it for me" did ticked a frame after the press: move on, as it does
         // when the tick comes at once. A later tick, by hand, waits for Next as any does.
-        if self.learn.pressed_do_it.is_some_and(|at| at.elapsed() < DO_IT_TICK)
+        if self
+            .learn
+            .pressed_do_it
+            .is_some_and(|at| at.elapsed() < DO_IT_TICK)
             && self.learn_here() == self.learn.stuck_on
-            && self.learn.run.as_ref().is_some_and(|r| r.phase() == Phase::Ticked)
+            && self
+                .learn
+                .run
+                .as_ref()
+                .is_some_and(|r| r.phase() == Phase::Ticked)
         {
             self.learn_move(Move::Next);
         }
