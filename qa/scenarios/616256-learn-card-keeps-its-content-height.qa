@@ -10,6 +10,9 @@ click_text "The motor will not hold in"
 wait 40
 key shift+l
 wait 40
+# The done step waits for Next (clean lesson start); the long text is on the next step.
+try click_text "Next"
+wait 24
 resize 1366 560
 wait 15
 shot 01-card-beside-live

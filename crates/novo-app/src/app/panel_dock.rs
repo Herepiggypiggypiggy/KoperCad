@@ -34,6 +34,16 @@ const DIVIDER: f32 = 6.0;
 const HEADER: f32 = 28.0;
 const BUTTON: f32 = 22.0;
 
+fn to_top_id(name: &str) -> egui::Id {
+    egui::Id::new("dock_to_top").with(name)
+}
+
+/// The docked pane `name` shows its top again the next time it is drawn: what
+/// it was scrolled down in is gone.
+pub(super) fn scroll_to_top(ctx: &egui::Context, name: &str) {
+    ctx.data_mut(|d| d.insert_temp(to_top_id(name), ()));
+}
+
 /// Where a panel is docked.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Slot {
@@ -635,6 +645,9 @@ const FORM_NEED_CAP_UNDER_LESSON: f32 = 360.0;
 /// The height the form or Inspector just opened beside the pinned lesson card gets: enough for
 /// the part a step sends the person to. The card keeps [`PINNED_MIN`] and scrolls the rest.
 const OPENED_NEED: f32 = 360.0;
+/// What a form the person just opened by a command (no lesson) may ask for beside the Inspector:
+/// export options, PLC cards and the like have a button row below a long body.
+const JUST_OPENED_NEED: f32 = 480.0;
 
 /// The pane name of the add-on kit wizard (`modal:` plus the id it is drawn with).
 const WIZARD_PANE: &str = "modal:addon_wizard";
@@ -677,10 +690,16 @@ fn stated_need(ctx: &egui::Context, name: &str) -> f32 {
     // A kit wizard just opened from Ctrl+K has its pages and Create to reach: it is the thing the
     // person is doing now, so it is not squeezed to a strip beside Heat or the Inspector.
     let wizard = name == WIZARD_PANE && last_opened(ctx).as_deref() == Some(name);
+    // The form the person just opened by a command (Export PDF options, Add PLC card, Place macro) is
+    // what they are doing now: with an item selected it is not left 140 px under the Inspector with
+    // its buttons below the fold.
+    let just_opened = last_opened(ctx).as_deref() == Some(name);
     let cap = if newest_under_lesson {
         FORM_NEED_CAP_UNDER_LESSON
     } else if wizard {
         OPENED_NEED
+    } else if just_opened {
+        JUST_OPENED_NEED
     } else {
         FORM_NEED_CAP
     };
@@ -760,6 +779,12 @@ fn widen_id(slot: Slot) -> egui::Id {
     egui::Id::new(("dock_widen", slot.code()))
 }
 
+/// The pane that widened a strip and the width the strip had before, so the strip narrows again
+/// when that pane is gone (a strip the person sized keeps its size).
+fn widened_by_id(slot: Slot) -> egui::Id {
+    egui::Id::new(("dock_widened_by", slot.code()))
+}
+
 /// Notes what a pane's body used. A side pane whose content is wider than its
 /// strip asks the strip to open wider (once per width; the person can still
 /// drag it back), up to the most a strip may be. A table wider than that
@@ -787,7 +812,12 @@ fn remember_want(ctx: &egui::Context, name: &str, slot: Slot, used: egui::Vec2, 
     {
         let asked = need.min(most);
         if asked > strip_width + 2.0 {
-            ctx.data_mut(|d| d.insert_temp(widen_id(slot), asked));
+            ctx.data_mut(|d| {
+                d.insert_temp(widen_id(slot), asked);
+                if d.get_temp::<(String, f32)>(widened_by_id(slot)).is_none() {
+                    d.insert_temp(widened_by_id(slot), (name.to_owned(), strip_width));
+                }
+            });
             ctx.request_repaint();
         }
     }
@@ -1110,8 +1140,20 @@ fn need_rule(total: f32, items: &[(f32, bool, bool)], needs: &[f32]) -> Vec<(f32
     }
     // A pane that stated a need asks for no more than it (a popped-out panel asking for its whole
     // body would otherwise squeeze the Live card above it, which the stack then shrinks).
-    for i in stated {
+    for &i in &stated {
         out[i].0 = out[i].0.min(need_of(i).max(PANE_MIN_HEIGHT));
+    }
+    // The plain panes keep their minimum, so the stated ones may not fit by a few points: the later
+    // stated panes (a popped-out panel, a form) give that up, never the first one (the Live card).
+    let used: f32 = open.iter().map(|i| out[*i].0).sum::<f32>() + folded * header;
+    let mut over = used - total;
+    for &i in stated.iter().skip(1).rev() {
+        if over <= 0.0 {
+            break;
+        }
+        let give = (out[i].0 - PANE_MIN_HEIGHT).clamp(0.0, over);
+        out[i].0 -= give;
+        over -= give;
     }
     out
 }
@@ -1130,6 +1172,20 @@ fn pin_rule(
     needs: &[f32],
 ) -> (Vec<(f32, bool)>, Vec<bool>) {
     pin_rule_keep(total, items, pin_want, needs, None, false, false, None)
+}
+
+/// The pane whose Close button lives in its docked header.
+const LIVE_CLOSE_PANE: &str = "live_card";
+const LIVE_CLOSE_WIDTH: f32 = 64.0;
+
+fn live_close_id() -> egui::Id {
+    egui::Id::new("live_card_header_close")
+}
+
+/// True once when the Close button in the Live card's docked header was clicked.
+pub(super) fn take_live_close(ctx: &egui::Context) -> bool {
+    ctx.data_mut(|d| d.remove_temp::<bool>(live_close_id()))
+        .unwrap_or(false)
 }
 
 /// What the pane a lesson step works in wants when it states no need (Defects: Faulty device, Repair).
@@ -1517,6 +1573,35 @@ fn spacers_of(ui: &mut egui::Ui, sides_only: Option<bool>) {
             .min(screen.width() * 0.5)
             .min(ui.available_width() - min_canvas(screen.width()))
             .max(SIDE_MIN);
+        // The pane that widened the strip is gone: the strip goes back to the width it had.
+        if slot != Slot::Bottom
+            && let Some((by, before)) =
+                ctx.data(|d| d.get_temp::<(String, f32)>(widened_by_id(slot)))
+        {
+            let sized = ctx.data(|d| d.get_temp::<bool>(sized_id(slot)).unwrap_or(false));
+            let drawn = ctx.data(|d| {
+                d.get_temp::<Vec<String>>(shown_id(slot, true))
+                    .unwrap_or_default()
+            });
+            if sized {
+                ctx.data_mut(|d| d.remove_temp::<(String, f32)>(widened_by_id(slot)));
+            } else if !drawn.contains(&by) {
+                // Another pane still in the strip is wider than the strip was (Calculations with its
+                // tabs and table): it keeps the width, and the strip narrows when that pane goes.
+                let still = drawn.iter().find(|n| {
+                    wanted(&ctx, n).is_some_and(|w| w.x + 12.0 > before + 2.0 && !is_pinned(n))
+                });
+                if let Some(n) = still {
+                    let n = n.clone();
+                    ctx.data_mut(|d| d.insert_temp(widened_by_id(slot), (n, before)));
+                } else {
+                    ctx.data_mut(|d| {
+                        d.remove_temp::<(String, f32)>(widened_by_id(slot));
+                        d.insert_temp(widen_id(slot), before);
+                    });
+                }
+            }
+        }
         if let Some(asked) = ctx.data_mut(|d| d.remove_temp::<f32>(widen_id(slot)))
             && slot != Slot::Bottom
         {
@@ -1673,7 +1758,7 @@ pub(super) fn show_docked<R>(
                     // A card the learner just opened by command (Protective devices) is asked
                     // for its content height, so it is not left a strip with its buttons cut.
                     if let Some(w) = wanted(ctx, n) {
-                        let own = (w.y + HEADER + FORM_CHROME).min(OPENED_NEED);
+                        let own = (w.y + FORM_CHROME).min(OPENED_NEED);
                         raw[k].0 = raw[k].0.max(own);
                         needs[k] = needs[k].max(own);
                     }
@@ -1794,7 +1879,16 @@ pub(super) fn show_docked<R>(
                 };
                 // The buttons on the right (the other slots, float and close) keep their room;
                 // a longer title is cut with an ellipsis instead of running over them.
-                let title_room = (header.width() - title_x - BUTTON * 5.0 - 12.0).max(40.0);
+                let title_room = (header.width()
+                    - title_x
+                    - BUTTON * 5.0
+                    - 12.0
+                    - if name == LIVE_CLOSE_PANE {
+                        LIVE_CLOSE_WIDTH
+                    } else {
+                        0.0
+                    })
+                .max(40.0);
                 let title_font = egui::FontId::proportional(13.0);
                 let shown = fit_title(ui, title, &title_font, title_room);
                 // A label, not painted text: the title is in the widget tree (screen
@@ -1865,6 +1959,16 @@ pub(super) fn show_docked<R>(
                                 ask = Some(Ask::Move(to));
                             }
                         }
+                        // The Live card's Close sits in its header, not on a row of its own: that
+                        // row cost a short stack the room for the card's last rows.
+                        if name == LIVE_CLOSE_PANE
+                            && ui
+                                .add(egui::Button::new("× Close").frame(false))
+                                .on_hover_text("Close the live view")
+                                .clicked()
+                        {
+                            ctx.data_mut(|d| d.insert_temp(live_close_id(), true));
+                        }
                     },
                 );
                 let body = egui::Rect::from_min_max(
@@ -1890,13 +1994,17 @@ pub(super) fn show_docked<R>(
                             // A solid bar (not the floating one that shows on hover) is there only while the content
                             // overflows, and says so without the pointer over it.
                             ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
-                            let out = egui::ScrollArea::both().auto_shrink([false, false]).show(
-                                ui,
-                                |ui| {
-                                    ui.set_max_width(wrap_at);
-                                    add(ui)
-                                },
-                            );
+                            let mut area = egui::ScrollArea::both().auto_shrink([false, false]);
+                            if ctx
+                                .data_mut(|d| d.remove_temp::<()>(to_top_id(name)))
+                                .is_some()
+                            {
+                                area = area.vertical_scroll_offset(0.0);
+                            }
+                            let out = area.show(ui, |ui| {
+                                ui.set_max_width(wrap_at);
+                                add(ui)
+                            });
                             used = Some(out.content_size);
                             Some(out.inner)
                         } else {
@@ -2077,7 +2185,8 @@ pub(super) fn snap_zones(
     if !dragging && !stopped {
         return None;
     }
-    let pointer = ctx.input(|i| i.pointer.latest_pos())?;
+    // A lifting finger takes `latest_pos` away in the release frame.
+    let pointer = ctx.input(|i| i.pointer.latest_pos().or_else(|| i.pointer.interact_pos()))?;
     let zones = [
         (
             Slot::Left,
@@ -3266,5 +3375,39 @@ mod long_report_tests {
                 "card_first {card_first} defects {defects}"
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod touch_dock_tests {
+    use super::*;
+
+    #[test]
+    fn a_window_dragged_by_finger_docks_where_it_lifts() {
+        let ctx = egui::Context::default();
+        let canvas = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
+        let at = egui::pos2(4.0, 300.0);
+        let button = |pressed| egui::Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        let mut slot = None;
+        for (stopped, events) in [
+            (false, vec![egui::Event::PointerMoved(at), button(true)]),
+            (true, vec![button(false), egui::Event::PointerGone]),
+        ] {
+            let input = egui::RawInput {
+                screen_rect: Some(canvas),
+                events,
+                ..Default::default()
+            };
+            let mut out = ctx.run_ui(input, |ui| {
+                slot = snap_zones(ui.ctx(), canvas, false, stopped);
+            });
+            out.textures_delta.clear();
+        }
+        assert_eq!(slot, Some(Slot::Left));
     }
 }

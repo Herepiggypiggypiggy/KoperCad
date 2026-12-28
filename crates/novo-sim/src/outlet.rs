@@ -14,6 +14,7 @@ use novo_core::{AnyId, Endpoint, Net, Netlist, PotentialId, Project, SymbolId, S
 use crate::{Gate, Live, PoleState, Solution, plc};
 
 /// What has to hold for an outlet to carry its potential.
+#[derive(Debug)]
 enum Through {
     /// A closed pole with a live net in front of it.
     Pole {
@@ -31,13 +32,14 @@ enum Through {
     },
 }
 
+#[derive(Debug)]
 struct Outlet {
     potential: PotentialId,
     net: usize,
     through: Through,
 }
 
-#[derive(Default)]
+#[derive(Debug, Default)]
 pub(crate) struct Outlets {
     outlets: Vec<Outlet>,
     /// The definitions fed from the outlets rather than supplies themselves.
@@ -166,7 +168,7 @@ type Behind = (Vec<(SymbolId, usize)>, Vec<usize>);
 /// What has to be closed from a pole back to the nearest main switch or converter output;
 /// `None` when neither is behind it.
 fn to_supply(
-    steps: &[Step<'_>],
+    from_net: &[Vec<Step<'_>>],
     gates: &[Gate],
     (symbol, group, input, output): (&SymbolInstance, usize, usize, usize),
 ) -> Option<Behind> {
@@ -180,8 +182,8 @@ fn to_supply(
         if let Some(gate) = gates.iter().find(|g| g.outputs.contains(&net)) {
             return Some((path, gate.inputs.clone()));
         }
-        for &(s, g, from, to) in steps {
-            if from != net || !seen.insert(to) {
+        for &(s, g, _, to) in &from_net[net] {
+            if !seen.insert(to) {
                 continue;
             }
             let mut path = path.clone();
@@ -232,6 +234,11 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
         }
     }
     let upstream_steps = steps(project, netlist);
+    // The steps that leave each net, in drawing order: the walk back looks them up by net.
+    let mut from_net: Vec<Vec<Step<'_>>> = vec![Vec::new(); nets.len()];
+    for &step in &upstream_steps {
+        from_net[step.2].push(step);
+    }
     let mut joined: Vec<Vec<usize>> = vec![Vec::new(); nets.len()];
     for &(symbol, group, a, b) in &upstream_steps {
         if symbol.pass_through[group].len() > 2 && a != b {
@@ -283,7 +290,7 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
         let unnamed = if supplied {
             None
         } else {
-            to_supply(&upstream_steps, gates, (symbol, group, input, output))
+            to_supply(&from_net, gates, (symbol, group, input, output))
         };
         if !supplied && unnamed.is_none() {
             continue;
@@ -310,7 +317,14 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
         }
     }
     for gate in gates {
-        for &n in &gate.outputs {
+        // A name may also stand past the terminals and blocks behind the output (`0 V` on a
+        // distribution block): it dies with the converter too.
+        let mut seen: BTreeSet<usize> = gate.outputs.iter().copied().collect();
+        let mut queue: Vec<usize> = seen.iter().copied().collect();
+        while let Some(at) = queue.pop() {
+            queue.extend(joined[at].iter().copied().filter(|&n| seen.insert(n)));
+        }
+        for n in seen {
             for &potential in &nets[n].defined {
                 outlets.push(Outlet {
                     potential,
@@ -325,6 +339,8 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
     let mut distributed = BTreeSet::new();
     let mut joins: BTreeMap<(usize, PotentialId), Vec<usize>> = BTreeMap::new();
     let named: BTreeSet<PotentialId> = outlets.iter().map(|o| o.potential).collect();
+    // Looked up once per net: every potential asks for them.
+    let functions: Vec<&[String]> = nets.iter().map(|net| function_of(project, net)).collect();
     for potential in named {
         let upstream = above.get(&potential);
         let is_above = |n: usize| upstream.is_some_and(|a| a.contains(&n));
@@ -358,25 +374,26 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
             continue;
         }
         for (n, net) in nets.iter().enumerate() {
-            // A part of the plant with its own switch for this supply takes the name from that
-            // switch alone: its neighbour's switch does not feed it.
-            let here = function_of(project, net);
-            let mine: Vec<usize> = feeders
-                .iter()
-                .copied()
-                .filter(|&f| !here.is_empty() && function_of(project, &nets[f]) == here)
-                .collect();
+            if own.contains(&n) || is_above(n) {
+                continue;
+            }
             // A PLC output's name exists only while the output is on: it is not fed by name.
             let standing = net.sources.iter().any(|s| {
                 s.potential == potential
                     && !matches!(s.by, AnyId::Symbol(id)
                         if project.symbol(id).is_some_and(plc::is_plc_output))
             });
-            if standing && !own.contains(&n) && !is_above(n) {
-                distributed.insert((n, potential));
-                for &from in if mine.is_empty() { &feeders } else { &mine } {
-                    joins.entry((from, potential)).or_default().push(n);
-                }
+            if !standing {
+                continue;
+            }
+            distributed.insert((n, potential));
+            // A part of the plant with its own switch for this supply takes the name from that
+            // switch alone: its neighbour's switch does not feed it.
+            let here = functions[n];
+            let mine = |f: &usize| !here.is_empty() && functions[*f] == here;
+            let only_mine = feeders.iter().any(mine);
+            for &from in feeders.iter().filter(|f| !only_mine || mine(f)) {
+                joins.entry((from, potential)).or_default().push(n);
             }
         }
     }

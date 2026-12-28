@@ -14,6 +14,8 @@ key ctrl+2
 wait 30
 click_text "Next"
 wait 20
+try click_text "Next"
+wait 20
 expect "Drag a device onto the plate"
 drag 80 182 441 201
 wait 60
@@ -32,6 +34,14 @@ drag 80 182 504 197
 wait 90
 expect "Read what is wrong"
 shot 02-k1-close-warns
+# One gap is said once in the tooltip (SO-50).
+move 505 200
+wait 90
+expect "Devices too close"
+expect_not "Too little room around it"
+shot 02b-tooltip-once
+move 80 400
+wait 30
 drag 506 199 560 199
 wait 30
 shot 03-k1-dragged-away
