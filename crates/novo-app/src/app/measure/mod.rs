@@ -166,6 +166,8 @@ impl MeasureLive {
         let slot = usize::from(self.probes[0].is_some());
         self.probes[slot] = Some(probe);
         self.key = None;
+        // The reading is what the pin was clicked for: unfold a card that was rolled up.
+        self.open_pending = true;
     }
 
     /// Places the probes on the pins a lesson names and selects the reading.
