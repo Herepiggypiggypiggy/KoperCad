@@ -98,7 +98,28 @@ mod live {
         }
     }
 
+    /// Reset and Start, as after a power-up: nothing runs before them.
+    pub fn armed() -> Vec<Step> {
+        vec![
+            op(0.0, "=PS+CAB-S60", true),
+            op(0.1, "=PS+CAB-S60", false),
+            op(0.2, "=PS+CAB-S61", true),
+            op(0.3, "=PS+CAB-S61", false),
+        ]
+    }
+
+    /// Runs `steps` one second after the station was reset and started.
     pub fn walk(doc: &Document, steps: Vec<Step>) {
+        let mut all = armed();
+        all.extend(steps.into_iter().map(|mut s| {
+            s.t += 1.0;
+            s
+        }));
+        walk_cold(doc, all);
+    }
+
+    /// Runs `steps` from a station just switched on.
+    pub fn walk_cold(doc: &Document, steps: Vec<Step>) {
         let w = Walkthrough {
             format: 1,
             name: "pump station".into(),
@@ -173,7 +194,10 @@ fn the_dry_run_float_stops_every_pump_and_hand_runs_one() {
             op(1.8, "=PS+CAB-S121", true),
             coil(2.2, K2, false, "hand without water stays off"),
             op(2.4, dry, true),
-            coil(2.8, K2, true, "hand starts pump 2"),
+            coil(2.8, K2, false, "water back: hand waits for Start"),
+            op(3.0, "=PS+CAB-S61", true),
+            op(3.1, "=PS+CAB-S61", false),
+            coil(3.4, K2, true, "hand starts pump 2"),
         ],
     );
 }
@@ -421,4 +445,157 @@ fn a_station_too_large_for_one_cabinet_or_on_a_tiny_pipe_is_refused_in_words() {
     narrow.system.diameter_mm = 15.0;
     let why = pump_station(&narrow).expect_err("refused").to_string();
     assert!(why.contains("larger pipe"), "{why}");
+}
+
+/// Presses and releases a button of the cabinet.
+fn press(t: f64, button: &str) -> [novo_sim::walkthrough::Step; 2] {
+    let tag = format!("=PS+CAB-{button}");
+    [live::op(t, &tag, true), live::op(t + 0.1, &tag, false)]
+}
+
+/// PW-B-124 and PW-B-125: with a pump on Hand, nothing that comes back by itself restarts it:
+/// releasing the emergency stop, switching the motor breaker back on, or a supply returning.
+#[test]
+fn a_pump_on_hand_waits_for_start_after_every_stop() {
+    use live::{coil, op, walk};
+    let level = station(2, 1, false).1;
+    let booster = booster().1;
+    for (doc, dry) in [(level, "=PS+FLD-B1"), (booster, "=PS+FLD-B1")] {
+        let pumps = doc
+            .project()
+            .devices()
+            .filter(|d| d.tag.to_string().contains("-K1") && d.tag.to_string().contains("+CAB"))
+            .count();
+        assert!(pumps >= 2);
+        for n in 0..pumps {
+            let motor = format!("=PS+CAB-K1{}", n + 1);
+            let breaker = format!("=PS+CAB-Q1{}", n + 1);
+            let hand = format!("=PS+CAB-S1{}1", n + 1);
+            let motor = motor.as_str();
+            let mut steps = vec![
+                op(0.0, dry, true),
+                op(0.0, &hand, true),
+                // The floats or the inlet come after the reset: hand needs its own Start.
+                coil(0.4, motor, false, "no Start since the water is there"),
+            ];
+            steps.extend(press(0.6, "S61"));
+            steps.push(coil(1.0, motor, true, "Start runs it"));
+            let mut t = 1.0;
+            steps.extend([
+                op(t + 0.2, "=PS+CAB-S01", true),
+                coil(t + 0.6, motor, false, "emergency stop"),
+                op(t + 0.8, "=PS+CAB-S01", false),
+                coil(t + 1.2, motor, false, "released: still off"),
+            ]);
+            steps.extend(press(t + 1.4, "S61"));
+            steps.push(coil(t + 1.8, motor, false, "Start without reset"));
+            steps.extend(press(t + 2.0, "S60"));
+            steps.push(coil(t + 2.4, motor, false, "reset alone"));
+            steps.extend(press(t + 2.6, "S61"));
+            steps.push(coil(t + 3.0, motor, true, "reset, then Start"));
+            t += 3.0;
+            steps.extend([
+                op(t + 0.2, &breaker, true),
+                coil(t + 0.6, motor, false, "breaker off or tripped"),
+                op(t + 0.8, &breaker, false),
+                coil(t + 1.2, motor, false, "breaker on again: still off"),
+            ]);
+            steps.extend(press(t + 1.4, "S61"));
+            steps.push(coil(t + 1.8, motor, true, "Start runs it again"));
+            t += 1.8;
+            for supply in ["=PS+CAB-Q0", "=PS+CAB-Q10"] {
+                steps.extend([
+                    op(t + 0.2, supply, true),
+                    coil(t + 0.6, motor, false, "supply off"),
+                    op(t + 0.8, supply, false),
+                    coil(t + 1.4, motor, false, "supply back: still off"),
+                ]);
+                steps.extend(press(t + 1.6, "S60"));
+                steps.extend(press(t + 2.0, "S61"));
+                steps.push(coil(t + 2.4, motor, true, "reset and Start"));
+                t += 2.4;
+            }
+            walk(&doc, steps);
+        }
+    }
+}
+
+/// PW-B-124 on automatic: after the emergency stop or a supply cut the level does not restart the
+/// pumps until the stop is reset and Start pressed.
+#[test]
+fn pumps_on_automatic_wait_for_reset_and_start() {
+    use live::{coil, op, walk};
+    let (_, doc) = station(2, 1, false);
+    let mut steps = vec![
+        op(0.0, AUTO1, true),
+        op(0.0, AUTO2, true),
+        op(0.2, "=PS+FLD-B1", true),
+        op(0.2, "=PS+FLD-B3", true),
+        op(0.4, "=PS+FLD-B2", true),
+        op(0.6, "=PS+FLD-B4", true),
+        coil(1.0, K1, true, "both duty pumps"),
+        coil(1.0, K2, true, "both duty pumps"),
+    ];
+    let mut t = 1.0;
+    for (cause, back) in [
+        ("=PS+CAB-S01", "emergency stop released"),
+        ("=PS+CAB-Q0", "main switch on again"),
+        ("=PS+CAB-Q10", "control supply back"),
+    ] {
+        steps.extend([
+            op(t + 0.2, cause, true),
+            coil(t + 0.6, K1, false, "stopped"),
+            coil(t + 0.6, K2, false, "stopped"),
+            op(t + 0.8, cause, false),
+            coil(t + 1.4, K1, false, back),
+            coil(t + 1.4, K2, false, back),
+        ]);
+        steps.extend(press(t + 1.6, "S60"));
+        steps.push(coil(t + 2.0, K1, false, "reset alone"));
+        steps.extend(press(t + 2.2, "S61"));
+        steps.push(coil(t + 2.8, K1, true, "reset and Start"));
+        steps.push(coil(t + 2.8, K2, true, "reset and Start"));
+        t += 2.8;
+    }
+    walk(&doc, steps);
+}
+
+/// PW-B-131's case: a Start or reset button held or stuck down through a stop restarts nothing.
+#[test]
+fn a_held_button_restarts_no_pump() {
+    use live::{coil, op, walk};
+    let (_, doc) = station(2, 1, false);
+    for cause in ["=PS+CAB-S01", "=PS+CAB-Q11", "=PS+CAB-Q0", "=PS+CAB-Q10"] {
+        for stuck in ["=PS+CAB-S61", "=PS+CAB-S60"] {
+            let motor = "=PS+CAB-K11";
+            let button = |t: f64, b: &str, down: bool| op(t, &format!("=PS+CAB-{b}"), down);
+            let mut steps = vec![op(0.0, "=PS+FLD-B1", true), op(0.0, "=PS+CAB-S111", true)];
+            steps.extend([button(3.0, "S61", true), button(3.1, "S61", false)]);
+            steps.push(coil(3.0 + 0.8, motor, true, "running"));
+            let t = 3.0 + 0.8;
+            // The button goes down and stays down through the stop and the reset.
+            steps.extend([
+                op(t + 0.2, stuck, true),
+                op(t + 0.6, cause, true),
+                coil(t + 1.0, motor, false, "stopped"),
+                op(t + 1.2, cause, false),
+                coil(t + 1.6, motor, false, "it does not restart by itself"),
+            ]);
+            if !stuck.ends_with("S60") {
+                steps.extend([button(t + 1.8, "S60", true), button(t + 1.9, "S60", false)]);
+            }
+            steps.push(coil(t + 2.6, motor, false, "a held button starts nothing"));
+            // A Start contact stuck closed stays useless; a held reset leaves Start alone.
+            if stuck.ends_with("S60") && cause != "=PS+CAB-Q11" {
+                steps.extend([button(t + 2.8, "S61", true), button(t + 2.9, "S61", false)]);
+                steps.push(coil(
+                    t + 3.4,
+                    motor,
+                    false,
+                    "no reset while its button is held",
+                ));
+            }
+            walk(&doc, steps);
+        }
+    }
 }

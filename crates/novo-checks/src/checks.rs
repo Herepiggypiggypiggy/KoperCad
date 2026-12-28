@@ -696,6 +696,11 @@ pub(crate) fn undersized_wires(cx: &Context<'_>, netlist: &Netlist, out: &mut Ve
             }
         }
     }
+    let flagged: BTreeSet<novo_core::WireId> = by_device
+        .values()
+        .flat_map(|f| f.1.iter().copied())
+        .collect();
+    undersized_for_load(project, netlist, &flagged, out);
     for (device, (symbols, wires, thinnest, adjustable)) in by_device {
         let Some(d) = project.device(device) else {
             continue;
@@ -730,6 +735,62 @@ pub(crate) fn undersized_wires(cx: &Context<'_>, netlist: &Netlist, out: &mut Ve
                 number(carries)
             )
         };
+        out.push(Problem::new(ProblemKind::UndersizedWire, at, message));
+    }
+}
+
+/// Drawn wires that cannot carry their load where the device in front is set
+/// low enough to hide it (a 10 A overload on a 37 kW motor). One problem per
+/// load.
+fn undersized_for_load(
+    project: &novo_core::Project,
+    netlist: &Netlist,
+    flagged: &BTreeSet<novo_core::WireId>,
+    out: &mut Vec<Problem>,
+) {
+    let tables = crate::calc::tables::TableSet::builtin();
+    let sizes = crate::wire_size::size_wires(project, netlist, &tables);
+    // Load and the section it needs, in hundredths, to the wires and the
+    // thinnest drawn section.
+    let mut by_load: BTreeMap<(u64, u64), (BTreeSet<novo_core::WireId>, f64)> = BTreeMap::new();
+    for size in sizes.undersized() {
+        let (Some(stated), Some(required)) = (size.stated_mm2, size.required_mm2) else {
+            continue;
+        };
+        let above_device = size
+            .protector
+            .as_ref()
+            .is_none_or(|(_, n)| size.load_a > *n);
+        // With an installation method stated the cable rating check judges
+        // the run. Without one, only a load above what the drawn section
+        // carries even alone and at the reference temperature is reported,
+        // not a shortfall that rests on grouping or ambient assumptions.
+        let gross = size.assumed.contains(&"installation method C")
+            && tables
+                .ampacity(stated, size.insulation, size.method, size.loaded)
+                .is_some_and(|bare| size.load_a > bare);
+        if !above_device || !gross || flagged.contains(&size.wire) {
+            continue;
+        }
+        let key = (
+            (size.load_a * 100.0).round() as u64,
+            (required * 100.0).round() as u64,
+        );
+        let entry = by_load
+            .entry(key)
+            .or_insert_with(|| (BTreeSet::new(), stated));
+        entry.0.insert(size.wire);
+        entry.1 = entry.1.min(stated);
+    }
+    for ((load, required), (wires, thinnest)) in by_load {
+        let at: Vec<AnyId> = wires.iter().map(|w| (*w).into()).collect();
+        let message = format!(
+            "{} wire(s) carry {} A but the thinnest is {} mm²; they need {} mm² (planning value)",
+            wires.len(),
+            number(load as f64 / 100.0),
+            number(thinnest),
+            number(required as f64 / 100.0)
+        );
         out.push(Problem::new(ProblemKind::UndersizedWire, at, message));
     }
 }

@@ -428,13 +428,23 @@ fn with_alpha(c: Color32, alpha: u8) -> Color32 {
     Color32::from_rgba_unmultiplied(c.r(), c.g(), c.b(), alpha)
 }
 
+fn nothing_wins(evaluated: usize) -> String {
+    let layouts = if evaluated == 1 { "layout" } else { "layouts" };
+    format!("Tried {evaluated} {layouts}: no move along the rails wins enough.")
+}
+
+fn travel(moved_mm: f64) -> String {
+    // No moves sum to -0.0, which printed as "-0.0 m".
+    format!(
+        "Distance the devices move: {:.1} m of travel",
+        moved_mm.abs() / 1000.0
+    )
+}
+
 fn headline(s: &Suggestion) -> String {
     let n = s.moves.len();
     if n == 0 {
-        return format!(
-            "Tried {} layouts: no move along the rails wins enough.",
-            s.evaluated
-        );
+        return nothing_wins(s.evaluated);
     }
     let (over_a, over_b) = (s.before.devices_over, s.after.devices_over);
     let moved = if n == 1 {
@@ -507,13 +517,7 @@ fn grid_of_numbers(ui: &mut egui::Ui, s: &Suggestion) {
         });
     // Outside the grid so a narrow docked window wraps it instead of
     // clipping the third column.
-    ui.add(
-        egui::Label::new(format!(
-            "Distance the devices move: {:.1} m of travel",
-            s.moved_mm / 1000.0
-        ))
-        .wrap(),
-    );
+    ui.add(egui::Label::new(travel(s.moved_mm)).wrap());
 }
 
 fn move_text(search: &LayoutSearch, m: &Move) -> String {
@@ -573,4 +577,18 @@ fn best_gains(search: &LayoutSearch, s: &Suggestion) -> Vec<String> {
 /// cabinet it was made from: no key (view not following) counts as stale.
 pub(in crate::app) fn is_stale(now_key: Option<u64>, found_key: u64) -> bool {
     now_key != Some(found_key)
+}
+
+#[cfg(test)]
+mod text_tests {
+    use super::{nothing_wins, travel};
+
+    /// Product walk: "Tried 1 layouts" and "-0.0 m of travel".
+    #[test]
+    fn one_layout_is_singular_and_no_travel_has_no_minus_sign() {
+        assert!(nothing_wins(1).starts_with("Tried 1 layout:"));
+        assert!(nothing_wins(3).starts_with("Tried 3 layouts:"));
+        let none: f64 = std::iter::empty::<f64>().sum();
+        assert_eq!(travel(none), "Distance the devices move: 0.0 m of travel");
+    }
 }

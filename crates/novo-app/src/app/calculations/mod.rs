@@ -134,11 +134,13 @@ fn row_numbers(row: &Row) -> String {
 /// Questions about a circuit that have no answer, in one that fails none.
 fn open_checks(entry: &CircuitEntry) -> usize {
     match &entry.report {
-        Some(r) if !r.has_failure() => r
-            .rows
-            .iter()
-            .filter(|x| x.status == Status::Unknown)
-            .count(),
+        Some(r) if !r.has_failure() => {
+            r.rows
+                .iter()
+                .filter(|x| x.status == Status::Unknown)
+                .count()
+                + entry.unchecked.len()
+        }
         _ => 0,
     }
 }
@@ -186,6 +188,8 @@ fn circuit_summary(entry: &CircuitEntry) -> String {
                 .count();
             let state = if fails > 0 {
                 format!("{fails} failing")
+            } else if !entry.unchecked.is_empty() {
+                format!("{} wires not checked", entry.unchecked.len())
             } else if unknown > 0 {
                 format!("{unknown} unknown")
             } else {
@@ -433,6 +437,7 @@ impl NovoApp {
     /// Opens the Electrical inputs window if it is not already open.
     pub(super) fn toggle_electrical_open(&mut self) {
         if self.wb.engineering.electrical.is_none() {
+            self.learn_command("check.electrical_inputs");
             self.toggle_electrical();
         }
     }
@@ -511,7 +516,17 @@ fn header(ui: &mut egui::Ui, sheet: &CalcSheet, to_inputs: &mut bool, copy: &mut
     if sheet.planning_values {
         ui.colored_label(crate::theme::ui_palette().warning, PLANNING_NOTE);
     }
-    ui.weak(&sheet.tables);
+    // Where the card is short (docked under a lesson), the table sources fold away so the
+    // circuit rows stay on screen (B7-277). The planning-value warning above stays.
+    if ui.clip_rect().height() < 420.0 {
+        egui::CollapsingHeader::new("Tables used")
+            .id_salt("calc_tables_used")
+            .show(ui, |ui| {
+                ui.weak(&sheet.tables);
+            });
+    } else {
+        ui.weak(&sheet.tables);
+    }
     for m in &sheet.missing {
         ui.colored_label(crate::theme::ui_palette().warning, format!("Missing: {m}"));
     }
@@ -531,13 +546,14 @@ fn circuits(
         );
         return;
     }
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.label(circuits_line(sheet));
         ui.checkbox(only_issues, "Only circuits with a problem or missing input");
     });
     for entry in &sheet.circuits {
-        let issue =
-            entry.report.as_ref().is_none_or(|r| !r.all_pass()) || !entry.missing.is_empty();
+        let issue = entry.report.as_ref().is_none_or(|r| !r.all_pass())
+            || !entry.missing.is_empty()
+            || !entry.unchecked.is_empty();
         if *only_issues && !issue {
             continue;
         }
@@ -612,7 +628,7 @@ fn circuit_body(ui: &mut egui::Ui, entry: &CircuitEntry, go: &mut Option<Vec<Any
         }
         match (entry.smallest_section_mm2, entry.section_mm2) {
             (Some(Some(s)), Some(now)) => {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.colored_label(
                         crate::theme::ui_palette().warning,
                         format!(
@@ -625,7 +641,8 @@ fn circuit_body(ui: &mut egui::Ui, entry: &CircuitEntry, go: &mut Option<Vec<Any
                 });
             }
             (Some(None), _) => {
-                ui.colored_label(
+                crate::app::dialog_ui::wrapped_line(
+                    ui,
                     crate::theme::ui_palette().error,
                     "No listed section passes: change the device, the length or the installation.",
                 );
@@ -647,6 +664,9 @@ fn circuit_body(ui: &mut egui::Ui, entry: &CircuitEntry, go: &mut Option<Vec<Any
                     }
                 });
         }
+    }
+    for w in &entry.unchecked {
+        ui.label(format!("Not checked: {w}"));
     }
     if entry.report.is_none() {
         ui.weak("Not calculated yet");
@@ -1032,6 +1052,7 @@ mod tests {
             wire: None,
             wire_label: String::new(),
             judged_wires: 0,
+            unchecked: Vec::new(),
             missing: missing.iter().map(|m| (*m).to_owned()).collect(),
             report: None,
             smallest_section_mm2: None,

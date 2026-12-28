@@ -2,6 +2,7 @@
 # roller door is pressed 6 mm left of its middle, on the actuator, and the step ticks.
 @title Lesson walk by real input: The motor that turns the wrong way (alu-323-wrong-phase-order)
 @area Learn
+@auto_next
 key ctrl+k
 wait 4
 text "The motor that turns the wrong way"

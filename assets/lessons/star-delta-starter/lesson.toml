@@ -124,18 +124,21 @@ id = "motor-start"
 title = "Open the start current simulation"
 title_nl = "Open de aanloopstroomsimulatie"
 text = """
-Open the motor start simulation and choose “Star-delta”: speed and line current over time for direct, star-delta, auto-transformer and soft starting. It is a model with standard motor data, not your motor; check the real values with the motor's data sheet.
+Open the motor start simulation, then choose Star-delta and a Fan or pump load. With the default Constant torque load, star torque is too small and the result says Motor does not start: star-delta suits light starts only. It is a model with standard motor data, not your motor.
 """
 text_nl = """
-Open de motoraanloopsimulatie en kies “Star-delta”: toerental en lijnstroom in de tijd voor direct, ster-driehoek, autotransformator en softstart. Het is een model met standaard motorgegevens, niet jouw motor; controleer de echte waarden met het gegevensblad van de motor.
+Open de motoraanloopsimulatie en kies Star-delta en als belasting Fan or pump. Met de standaardbelasting Constant torque is het sterkoppel te klein en meldt het resultaat Motor does not start: ster-driehoek past alleen bij een lichte aanloop. Het is een model met standaard motorgegevens.
 """
 how = [
-  "Press {key:view.command_palette}, type **simulate motor start** and press Enter",
+  "Press {key:view.command_palette}, type **simulate motor start** and press Enter.",
+  "Choose Star-delta at Starter and Fan or pump at Load, read the result, then press {ui:build_order.next}.",
 ]
 how_nl = [
-  "Druk op {key:view.command_palette}, typ **simulate motor start** en druk op Enter",
+  "Druk op {key:view.command_palette}, typ **simulate motor start** en druk op Enter.",
+  "Kies Star-delta bij Starter en Fan or pump bij Load, lees het resultaat en druk op {ui:build_order.next}.",
 ]
 expect = { command = "simulate.motor-start" }
+pause = true
 solve = [ { command = "simulate.motor-start" } ]
 
 [[step]]
@@ -143,8 +146,8 @@ id = "limits"
 title = "What this drawing leaves out"
 title_nl = "Wat deze tekening weglaat"
 text = """
-The star time (8 s) is a parameter of the macro, not a calculated value. A real design sets it so the motor is near full speed at the changeover, and checks the changeover current peak. The cable and fuse sizes need the calculations window, not this lesson.
+The star time (8 s) is a parameter of the macro, not a calculated value. A real design sets it so the motor is near full speed at the changeover, and checks the changeover current peak. The cable and fuse sizes need the Calculations pane, not this lesson.
 """
 text_nl = """
-De tijd in ster (8 s) is een parameter van de macro, geen berekende waarde. Een echt ontwerp stelt hem zo in dat de motor bij het omschakelen bijna op toeren is en controleert de stroompiek bij het omschakelen. Voor kabel- en zekeringmaten heb je het berekeningsvenster nodig, niet deze les.
+De tijd in ster (8 s) is een parameter van de macro, geen berekende waarde. Een echt ontwerp stelt hem zo in dat de motor bij het omschakelen bijna op toeren is en controleert de stroompiek bij het omschakelen. Voor kabel- en zekeringmaten heb je het berekeningenpaneel nodig, niet deze les.
 """

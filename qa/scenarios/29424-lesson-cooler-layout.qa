@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Cooler places for hot devices: cooler layout (cooler-layout)
 @area Learn
+@auto_next
 key ctrl+k
 wait 4
 text "Cooler places for hot devices: cooler layout"

@@ -1,0 +1,195 @@
+# TIN-211 fault scenario: the fault is planted in the live circuit (`plant`) and found with the Measure tool. Base: the roller door example.
+format = 1
+id = "tin-fault-ctl-interlock"
+version = 1
+status = "early"
+kind = "challenge"
+title = "Fault: the door goes down but not up"
+title_nl = "Fout: de deur gaat wel omlaag maar niet omhoog"
+explain = "The interlock contact of the down contactor, pins 11 and 12 of -K2, stayed open although -K2 was not pulled in. A continuity check with the supply off shows it: the other contacts in the up path read near 0 ohm, this one reads OL. The interlock is there to stop both contactors being in at once, so it is repaired or replaced, never bridged."
+explain_nl = "Het vergrendelcontact van de omlaag-contactor, pennen 11 en 12 van -K2, bleef open terwijl -K2 niet aangetrokken was. Een doorgangsmeting zonder spanning toont het: de andere contacten in het omhoog-pad geven bijna 0 ohm, dit contact geeft OL. De vergrendeling moet voorkomen dat beide contactoren tegelijk aantrekken, dus je herstelt of vervangt hem en overbrugt hem nooit."
+summary = "Door up does nothing. Check the continuity of each contact in the up path, find the open one, repair it and prove the door goes up."
+summary_nl = "Deur omhoog doet niets. Controleer de doorgang van elk contact in het omhoog-pad, zoek het open contact, herstel en bewijs dat de deur omhoog gaat."
+track = "fault-finding"
+paths = [{ id = "tin-supply-faults", order = 101 }]
+order = 118
+level = "intermediate"
+minutes = 12
+topics = ["simulation", "live", "troubleshooting", "fault-finding", "measure"]
+needs = ["live-view"]
+next = ["tin-fault-ctl-overload-contact"]
+project = "@example:roller-door"
+page = "Control: up, down, stop"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+You will find this fault like a technician on site: try the circuit, then measure. The live view lets you press the buttons and read voltages without changing the drawing.
+"""
+text_nl = """
+Je vindt deze fout zoals een monteur ter plaatse: eerst proberen, dan meten. In de live-weergave druk je op knoppen en lees je spanningen zonder de tekening te veranderen.
+"""
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+hints = ["The live view is switched on from the Simulate menu or with its key."]
+hints_nl = ["De live-weergave zet je aan via het menu Simulate of met de sneltoets."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+An operator says: "The door closes, but it will not open." The circuit has one fault in it, and you will not be told where.
+"""
+text_nl = """
+Een bediener zegt: "De deur gaat dicht, maar niet open." In het schema zit een fout en je hoort niet waar.
+"""
+plant = [ { defect = "contact_stuck_open", device = "-K2", pin = "11" } ]
+
+[[step]]
+id = "try"
+title = "Try both directions"
+title_nl = "Probeer beide richtingen"
+text = """
+Hold Door up (**-S1**), then **Door down** (**-S2**). Watch which contactor pulls in.
+"""
+text_nl = """
+Houd **Deur omhoog** (**-S1**) ingedrukt en daarna **Deur omlaag** (**-S2**). Kijk welke contactor aantrekt.
+"""
+how = ["Press and hold the round badge of **-S1** or **-S2** in the drawing, then let go. Use **-S3** to stop."]
+how_nl = ["Houd de ronde knop van **-S1** of **-S2** in de tekening ingedrukt en laat los. Stop met **-S3**."]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["Neither contactor moves: the control supply is dead", "Only the down contactor -K2 pulls in", "Only the up contactor -K1 pulls in"]
+options_nl = ["Geen van beide beweegt: de stuurvoeding is dood", "Alleen de omlaag-contactor -K2 trekt aan", "Alleen de omhoog-contactor -K1 trekt aan"]
+answer = 1
+why = "Down works, so the 24 V supply and the return are fine. Something in the up path is open."
+why_nl = "Omlaag werkt, dus de 24 V-voeding en de terugweg zijn goed. Iets in het omhoog-pad is open."
+
+[[step]]
+id = "stop"
+title = "Continuity of the stop contact"
+title_nl = "Doorgang van het stopcontact"
+text = """
+The up path runs through stop, the protection contact and the down contactor's interlock to the button. Open the meter and check the contacts one by one. Isolate first: a continuity check is done with the supply off (the meter ignores live voltage here). A closed contact reads near 0 ohm, an open one reads **OL**. Check the stop button, pins **11** and **12** of **-S3**.
+"""
+text_nl = """
+Het omhoog-pad loopt via stop, het beveiligingscontact en het vergrendelcontact van de omlaag-contactor naar de knop. Pak de meter en controleer de contacten een voor een. Eerst uitschakelen: een doorgangsmeting doe je spanningsloos (de meter negeert hier de spanning). Een gesloten contact geeft bijna 0 ohm, een open contact **OL**. Controleer de stopknop, pennen **11** en **12** van **-S3**.
+"""
+how = ["On the Live card press {ui:live.measure}, then pick {ui:live.measure.resistance} on the Measure card.", "Click pin **11** of **-S3** (red lead), then pin **12** (black lead).", "If the reading is cut off, close the Inspector with its cross."]
+how_nl = ["Druk op de Live-kaart op {ui:live.measure} en kies op de kaart Measure voor {ui:live.measure.resistance}.", "Klik op pen **11** van **-S3** (rode meetpen) en dan op pen **12** (zwarte).", "Is de meting afgesneden, sluit dan de Inspector met zijn kruisje."]
+hints = ["Click the small pin ends of the device, not the middle of its symbol. The reading appears on the Measure card."]
+hints_nl = ["Klik op de kleine peneinden van het apparaat, niet op het midden van het symbool. De meting verschijnt op de kaart Measure."]
+point = { ui = "live.measure" }
+expect = { measured = { kind = "resistance", between = ["-S3:11", "-S3:12"], open = false } }
+solve = [ { measure = { kind = "resistance", between = ["-S3:11", "-S3:12"] } } ]
+
+[[step]]
+id = "protect"
+title = "Continuity of the protection contact"
+title_nl = "Doorgang van het beveiligingscontact"
+text = """
+The stop contact is closed. Next in the path is the contact of the motor protection, pins **11** and **12** of **-Q1**.
+"""
+text_nl = """
+Het stopcontact is gesloten. Daarna komt het contact van de motorbeveiliging, pennen **11** en **12** van **-Q1**.
+"""
+how = ["Click pin **11** of **-Q1**, then pin **12**. A third click starts a new reading."]
+how_nl = ["Klik op pen **11** van **-Q1** en dan op pen **12**. Een derde klik begint een nieuwe meting."]
+hints = ["Click the small pin ends of the device, not the middle of its symbol. The reading appears on the Measure card."]
+hints_nl = ["Klik op de kleine peneinden van het apparaat, niet op het midden van het symbool. De meting verschijnt op de kaart Measure."]
+expect = { measured = { kind = "resistance", between = ["-Q1:11", "-Q1:12"], open = false } }
+solve = [ { measure = { kind = "resistance", between = ["-Q1:11", "-Q1:12"] } } ]
+
+[[step]]
+id = "interlock"
+title = "Continuity of the interlock"
+title_nl = "Doorgang van het vergrendelcontact"
+text = """
+Also closed. Next is the interlock of the down contactor: pins **11** and **12** of **-K2**. **-K2** is not pulled in, so it should be closed.
+"""
+text_nl = """
+Ook gesloten. Daarna komt de vergrendeling van de omlaag-contactor: pennen **11** en **12** van **-K2**. **-K2** is niet aangetrokken, dus dit hoort gesloten te zijn.
+"""
+how = ["Click pin **11** of **-K2**, then pin **12**."]
+how_nl = ["Klik op pen **11** van **-K2** en dan op pen **12**."]
+hints = ["Click the small pin ends of the device, not the middle of its symbol. The reading appears on the Measure card."]
+hints_nl = ["Klik op de kleine peneinden van het apparaat, niet op het midden van het symbool. De meting verschijnt op de kaart Measure."]
+expect = { measured = { kind = "resistance", between = ["-K2:11", "-K2:12"], open = true } }
+solve = [ { measure = { kind = "resistance", between = ["-K2:11", "-K2:12"] } } ]
+
+[[step]]
+id = "find"
+title = "Name the fault"
+title_nl = "Noem de fout"
+text = """
+**-K2** 11-12 reads **OL** while **-K2** is not pulled in. What is wrong?
+"""
+text_nl = """
+**-K2** 11-12 geeft **OL** terwijl **-K2** niet aangetrokken is. Wat is er mis?
+"""
+how = ["Pick the option that fits."]
+how_nl = ["Kies de passende optie."]
+hints = ["Which reading said OL?"]
+hints_nl = ["Welke meting gaf OL?"]
+pause = true
+expect = { predicted_right = true }
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["The stop button is stuck open", "The up contactor coil is broken", "The -K2 interlock stays open"]
+options_nl = ["De stopknop staat vast open", "De spoel van de omhoog-contactor is kapot", "Het vergrendelcontact van -K2 blijft open"]
+answer = 2
+why = "A closed contact reads near 0 ohm. -K2 is not energised, so its break contact should be closed, and it reads OL."
+why_nl = "Een gesloten contact geeft bijna 0 ohm. -K2 is niet bekrachtigd, dus zijn verbreekcontact hoort gesloten te zijn en geeft toch OL."
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the fault. It is hidden, so the Defects card shows no row for it: you repair it by naming the device it sits on.
+"""
+text_nl = """
+**Doel:** herstel de fout. Hij is verborgen, dus de Defects-kaart toont er geen rij voor: je herstelt hem door het apparaat te noemen waarop hij zit.
+"""
+how = ["Open the Defects card: the Simulate menu, Defects and walk-throughs, or the command search.", "Click the field Faulty device, type the tag of the device and press Repair this device. If the card is cut off at the bottom, drag it free with its float icon first."]
+how_nl = ["Open de Defects-kaart: menu Simulate, Defects and walk-throughs, of de opdrachtzoeker.", "Klik op het veld Faulty device, typ de tag van het apparaat en druk op Repair this device. Is de kaart onderaan afgesneden, sleep hem dan eerst los met zijn zweefpictogram."]
+hints = ["A hidden fault has no row: the field Faulty device is where you name it.", "There is one fault. Type -K2, then press Repair this device."]
+hints_nl = ["Een verborgen fout heeft geen rij: in het veld Faulty device noem je het apparaat.", "Er is een fout. Typ -K2 en druk dan op Repair this device."]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "-K2" } ]
+
+[[step]]
+id = "verify"
+title = "Prove the door opens"
+title_nl = "Bewijs dat de deur opent"
+text = """
+**Goal:** press Door up and let go. The up contactor **-K1** pulls in and holds itself.
+"""
+text_nl = """
+**Doel:** druk op **Deur omhoog** en laat los. De omhoog-contactor **-K1** trekt aan en houdt zichzelf vast.
+"""
+how = ["Press and hold the round badge of **-S1** in the drawing, then let go."]
+how_nl = ["Houd de ronde knop van **-S1** in de tekening ingedrukt en laat los."]
+hints = ["A push button reacts to a held press. A quick click only selects it."]
+hints_nl = ["Een drukknop reageert op een ingedrukt gehouden knop. Een snelle klik selecteert hem alleen."]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { page = "Control: up, down, stop" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can work down a series path with a continuity check, contact by contact, with the supply off: near 0 ohm is closed, OL is open. Never bridge an interlock to get a door moving.
+"""
+text_nl = """
+Je kunt een seriepad afwerken met doorgangsmetingen, contact voor contact, spanningsloos: bijna 0 ohm is gesloten, OL is open. Overbrug nooit een vergrendeling om een deur te laten bewegen.
+"""
+pause = true

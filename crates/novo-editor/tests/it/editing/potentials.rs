@@ -567,6 +567,88 @@ fn a_feed_dropped_on_a_lower_pin_is_turned_to_hang_below_it() {
     }
 }
 
+/// The picker's one-ended "Terminal" clicked into the middle of a vertical wire is the
+/// feed-through one (PW-A-034); at the end of a wire it stays one-ended.
+#[test]
+fn a_one_ended_terminal_in_a_through_wire_is_feed_through() {
+    let (mut doc, page, mut editor) = setup();
+    doc.transact("wire", |tx| {
+        tx.insert(|id| novo_core::Wire {
+            id,
+            from: Endpoint::free(p(80.0, 40.0)),
+            to: Endpoint::free(p(80.0, 120.0)),
+            route: vec![],
+            hand_drawn: false,
+            number: None,
+            potential: None,
+            cross_section_mm2: None,
+            color: None,
+            page,
+            properties: Default::default(),
+        })
+    })
+    .unwrap();
+    for at in [p(80.0, 72.0), p(80.0, 120.0)] {
+        editor.begin_place("iec/terminals/terminal_end", None);
+        editor.click(&mut doc, page, at, TOL);
+        editor.leave_tool();
+    }
+    let ids = |at| {
+        let s = doc.project().symbol(symbol_at(&doc, page, at)).unwrap();
+        s.symbol.0.clone()
+    };
+    assert_eq!(ids(p(80.0, 72.0)), "iec/terminals/terminal");
+    let through = symbol_at(&doc, page, p(80.0, 72.0));
+    assert_eq!(doc.project().wires_at(Endpoint::pin(through, 0)).count(), 1);
+    assert_eq!(doc.project().wires_at(Endpoint::pin(through, 1)).count(), 1);
+    assert_eq!(doc.project().page_contents(page).wires.len(), 2);
+    assert_eq!(ids(p(80.0, 120.0)), "iec/terminals/terminal_end");
+}
+
+/// A feed clicked on a wire (or just beside it) lands its pin on that wire and taps it
+/// (PW-A-036: it hung 8 mm past the wire, looking connected).
+#[test]
+fn a_feed_clicked_on_a_wire_taps_it() {
+    for off in [0.0, 4.0, -4.0] {
+        let (mut doc, page, mut editor) = setup();
+        doc.transact("wire", |tx| {
+            tx.insert(|id| novo_core::Wire {
+                id,
+                from: Endpoint::free(p(40.0, 100.0)),
+                to: Endpoint::free(p(120.0, 100.0)),
+                route: vec![],
+                hand_drawn: false,
+                number: None,
+                potential: None,
+                cross_section_mm2: None,
+                color: None,
+                page,
+                properties: Default::default(),
+            })
+        })
+        .unwrap();
+        editor.begin_place("iec/connectivity/potential_feed", None);
+        editor.click(&mut doc, page, p(80.0, 100.0 + off), TOL);
+        editor.leave_tool();
+        let project = doc.project();
+        let feed = project
+            .symbols()
+            .find(|s| matches!(s.role, SymbolRole::PotentialFeed { .. }))
+            .unwrap();
+        assert!(
+            feed.pin_position(0)
+                .unwrap()
+                .approx_eq(p(80.0, 100.0), 1e-3),
+            "{off}"
+        );
+        assert_eq!(
+            project.wires_at(Endpoint::pin(feed.id, 0)).count(),
+            2,
+            "{off}"
+        );
+    }
+}
+
 /// PW-A-036: a feed clicked on a wire ends with its pin on that wire and joins it.
 #[test]
 fn a_feed_dropped_on_a_wire_is_connected_to_it() {

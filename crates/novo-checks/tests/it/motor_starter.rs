@@ -231,6 +231,7 @@ fn every_deliberate_error_is_flagged_exactly_once() {
         ProblemKind::RailOverflow,
         ProblemKind::DeviceOffRail,
         ProblemKind::FieldDeviceInCabinet,
+        ProblemKind::OperatorDeviceInCabinet,
         ProblemKind::DuctOverlap,
         // Need an enclosure; see tests/door_checks.
         ProblemKind::DeviceTooDeep,

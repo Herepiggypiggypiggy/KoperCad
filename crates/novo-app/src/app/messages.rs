@@ -14,6 +14,16 @@ impl NovoApp {
         self.raise(level, text, None);
     }
 
+    /// Takes the "it is locked" refusals off once the page is unlocked, so they do not read as
+    /// if the unlock failed (PC2-149).
+    pub(super) fn dismiss_lock_refusals(&mut self) {
+        for m in &mut self.messages {
+            if m.text.contains("unlock it to edit") {
+                m.dismissed = true;
+            }
+        }
+    }
+
     /// Takes the "Not placed: ..." notices of an earlier Place all off the
     /// screen: a new result says what is placed now, and the old line would
     /// stand next to it saying the opposite. They stay in the log.
@@ -41,6 +51,15 @@ impl NovoApp {
         self.raise(Level::Info, text, Some(file.to_owned()));
     }
 
+    /// Like [`NovoApp::message_file`], for a result the person has to find again: the toast
+    /// stays until it is clicked away (PC2-97).
+    pub(super) fn message_package(&mut self, text: impl Into<String>, folder: &Path) {
+        self.message_file(text, folder);
+        if let Some(m) = self.messages.last_mut() {
+            m.stays = true;
+        }
+    }
+
     /// Puts a message in the log only (no toast): a failed job shows as a flag.
     /// Returns the plain words it logged. Never touches another message.
     pub(super) fn log_only(&mut self, level: Level, text: String) -> String {
@@ -59,6 +78,7 @@ impl NovoApp {
             file: None,
             more_files: 0,
             action: None,
+            stays: false,
         });
         if self.messages.len() > MESSAGE_HISTORY {
             let excess = self.messages.len() - MESSAGE_HISTORY;
@@ -133,18 +153,19 @@ impl NovoApp {
             }
         }
         // Files written together into one folder (a workshop pack) share one toast, so the
-        // pile does not cover the table behind it (R2B35-1). Each stays in the log.
+        // pile does not cover the table behind it (R2B35-1). Each stays in the log. The message
+        // that names the folder itself (the workshop pack's summary) is one of them.
         let mut more_files = 0;
         if level == Level::Info
             && action.is_none()
-            && let Some(dir) = file.as_deref().and_then(Path::parent)
+            && let Some(dir) = file.as_deref().and_then(toast_folder)
         {
             for m in &mut self.messages {
                 if !m.dismissed
                     && m.level == Level::Info
                     && m.action.is_none()
                     && m.at.elapsed() < FILE_BURST
-                    && m.file.as_deref().and_then(Path::parent) == Some(dir)
+                    && m.file.as_deref().and_then(toast_folder) == Some(dir)
                 {
                     more_files += 1 + m.more_files;
                     m.dismissed = true;
@@ -160,6 +181,7 @@ impl NovoApp {
             file,
             more_files,
             action,
+            stays: false,
         });
         if self.messages.len() > MESSAGE_HISTORY {
             let excess = self.messages.len() - MESSAGE_HISTORY;
@@ -169,4 +191,14 @@ impl NovoApp {
 
     // ------------------------------------------------------------------
     // Project lifecycle
+}
+
+/// The folder a written file belongs to for the shared toast: itself when the message names a
+/// folder, else the folder it lies in.
+fn toast_folder(path: &Path) -> Option<&Path> {
+    if path.is_dir() {
+        Some(path)
+    } else {
+        path.parent()
+    }
 }

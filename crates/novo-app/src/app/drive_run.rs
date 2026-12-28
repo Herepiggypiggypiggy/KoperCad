@@ -542,6 +542,55 @@ impl DriveRun {
         self.active.as_ref().and_then(|a| a.cw.modules.get(index))
     }
 
+    /// While a run goes, it says whether the motors of its axes, hoists and winches turn: their
+    /// drives' run commands and brakes are its own, not the plain solve's.
+    pub(super) fn turn_motors(&self, project: &Project, states: &mut novo_sim::DeviceStates) {
+        let Some(a) = self.active.as_ref() else {
+            return;
+        };
+        let mut speeds: Vec<(&str, f64)> = Vec::new();
+        for m in &a.lp.modules {
+            speeds.push((&m.id, m.rpm()));
+        }
+        for m in &a.hl.modules {
+            speeds.push((&m.id, m.rpm()));
+        }
+        for m in &a.cw.modules {
+            speeds.push((&m.id, m.snapshot().map_or(0.0, |s| s.hook_speed_m_s)));
+        }
+        for m in &a.cp.modules {
+            for (i, name) in m.names.iter().enumerate() {
+                let speed = m.snapshot().map_or(0.0, |s| s.winches[i].hook_speed_m_s);
+                speeds.push((name, speed));
+            }
+        }
+        for symbol in project.symbols().filter(|s| novo_sim::is_motor(s)) {
+            let Some(tag) = symbol.device().and_then(|d| project.device(d)) else {
+                continue;
+            };
+            let tag = tag.tag.to_string();
+            let Some(&(_, speed)) = speeds.iter().find(|(id, _)| *id == tag) else {
+                continue;
+            };
+            // The run works this drive, so nothing about its command is assumed.
+            states.assumed.remove(&symbol.id);
+            let run = if speed.abs() < 1e-3 {
+                novo_sim::MotorRun::Stopped
+            } else {
+                states.waiting.remove(&symbol.id);
+                novo_sim::MotorRun::Running {
+                    direction: if speed > 0.0 {
+                        novo_sim::Direction::Forward
+                    } else {
+                        novo_sim::Direction::Reverse
+                    },
+                    speed: 0,
+                }
+            };
+            states.motors.insert(symbol.id, run);
+        }
+    }
+
     /// Position in metres from the start (forward positive) and speed in m/s of a travel axis of
     /// the run, `None` without a run, for an unknown axis or before its first tick.
     pub(super) fn travel_of(&self, id: &str) -> Option<(f64, f64)> {

@@ -724,6 +724,9 @@ impl NovoApp {
                         }
                     });
                 }
+            } else {
+                // Nothing picked: no preview left over from an earlier pick.
+                win.shown = None;
             }
         }
         let mut open = true;
@@ -806,6 +809,9 @@ impl NovoApp {
                     .auto_shrink([false, true])
                     .max_height((ui.available_height() - 80.0).max(80.0))
                     .show(ui, |ui| match &win.shown {
+                        None if win.selected.is_some() && !can_place => {
+                            ui.weak("Open a drawing page to place this macro");
+                        }
                         None if win.selected.is_some() => {
                             ui.weak("Could not read this macro");
                         }
@@ -1337,6 +1343,7 @@ impl NovoApp {
         at: Option<novo_core::Point>,
         more: &[novo_core::Point],
     ) {
+        let dol = definition.name == "dol-starter";
         let Some(page) = self.macro_target_page() else {
             self.refuse_tool(Level::Error,
                 "Could not place: the project has no drawing page, only generated pages. Add a page first.",
@@ -1410,6 +1417,10 @@ impl NovoApp {
                 let off_sheet = off_sheet_count(doc.project(), page, &ids);
                 self.changed_outside_canvas(&changes);
                 self.learn_signal("macro_placed");
+                // The macros lesson asks for this one by name (B7-36).
+                if dol {
+                    self.learn_signal("dol_starter_placed");
+                }
                 if moved {
                     self.show_page(page);
                 }
@@ -1479,10 +1490,15 @@ impl NovoApp {
                 // A card from an earlier placement is out of date: one at a time.
                 self.retire_parts_card();
                 match self.devices_without_part_note() {
-                    Some(note) => self.raise_action(
-                        format!("{text} · {note}"),
-                        crate::app::MessageAction::ChooseParts,
-                    ),
+                    // The status line skips a message with a button, so it gets its own:
+                    // without it "Click on the sheet to place" stayed up (MAC-STATUS).
+                    Some(note) => {
+                        self.message(Level::Info, text.clone());
+                        self.raise_action(
+                            format!("{text} · {note}"),
+                            crate::app::MessageAction::ChooseParts,
+                        );
+                    }
                     None => self.message(Level::Info, text),
                 }
                 self.wb.macro_windows.place.open = false;

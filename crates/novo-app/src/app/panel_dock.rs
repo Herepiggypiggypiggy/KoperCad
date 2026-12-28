@@ -478,15 +478,16 @@ fn register(ctx: &egui::Context, slot: Slot, name: &str) {
 const LONG_REPORTS: &[&str] = &["window:Standards check", "window:Design review"];
 
 /// Under a docked lesson card there is room for one long report or for the other panes, not
-/// both: a report that docks there folds the panes docked before it (the Live card, the
-/// Inspector, other windows). Their headers stay, so one click opens them again (lesson walk
+/// both: a report that docks there folds the panes docked before it (the Live, Defects and
+/// Measure cards, the Inspector, other windows). Their headers stay, so one click opens them again (lesson walk
 /// RW-24: a standards report a few lines high).
 fn make_room_under_lesson(ctx: &egui::Context, slot: Slot, name: &str) {
     if !LONG_REPORTS.contains(&name) || slot_of(ctx, "lesson_card") != Some(slot) {
         return;
     }
     for older in shown_before(ctx, slot) {
-        if older.starts_with("window:") || older == "inspector" || older == "live_card" {
+        let card = ["inspector", "live_card", "defects_card", "measure_card"];
+        if older.starts_with("window:") || card.contains(&older.as_str()) {
             set_folded(ctx, &older, true);
         }
     }
@@ -676,9 +677,13 @@ fn stated_need(ctx: &egui::Context, name: &str) -> f32 {
     // A kit wizard just opened from Ctrl+K has its pages and Create to reach: it is the thing the
     // person is doing now, so it is not squeezed to a strip beside Heat or the Inspector.
     let wizard = name == WIZARD_PANE && last_opened(ctx).as_deref() == Some(name);
+    // The form the person just opened by a command (Export PDF options, Add PLC card, Place macro) is
+    // what they are doing now: with an item selected it is not left 140 px under the Inspector with
+    // its buttons below the fold.
+    let just_opened = last_opened(ctx).as_deref() == Some(name);
     let cap = if newest_under_lesson {
         FORM_NEED_CAP_UNDER_LESSON
-    } else if wizard {
+    } else if wizard || just_opened {
         OPENED_NEED
     } else {
         FORM_NEED_CAP
@@ -759,6 +764,12 @@ fn widen_id(slot: Slot) -> egui::Id {
     egui::Id::new(("dock_widen", slot.code()))
 }
 
+/// The pane that widened a strip and the width the strip had before, so the strip narrows again
+/// when that pane is gone (a strip the person sized keeps its size).
+fn widened_by_id(slot: Slot) -> egui::Id {
+    egui::Id::new(("dock_widened_by", slot.code()))
+}
+
 /// Notes what a pane's body used. A side pane whose content is wider than its
 /// strip asks the strip to open wider (once per width; the person can still
 /// drag it back), up to the most a strip may be. A table wider than that
@@ -786,7 +797,12 @@ fn remember_want(ctx: &egui::Context, name: &str, slot: Slot, used: egui::Vec2, 
     {
         let asked = need.min(most);
         if asked > strip_width + 2.0 {
-            ctx.data_mut(|d| d.insert_temp(widen_id(slot), asked));
+            ctx.data_mut(|d| {
+                d.insert_temp(widen_id(slot), asked);
+                if d.get_temp::<(String, f32)>(widened_by_id(slot)).is_none() {
+                    d.insert_temp(widened_by_id(slot), (name.to_owned(), strip_width));
+                }
+            });
             ctx.request_repaint();
         }
     }
@@ -1109,8 +1125,20 @@ fn need_rule(total: f32, items: &[(f32, bool, bool)], needs: &[f32]) -> Vec<(f32
     }
     // A pane that stated a need asks for no more than it (a popped-out panel asking for its whole
     // body would otherwise squeeze the Live card above it, which the stack then shrinks).
-    for i in stated {
+    for &i in &stated {
         out[i].0 = out[i].0.min(need_of(i).max(PANE_MIN_HEIGHT));
+    }
+    // The plain panes keep their minimum, so the stated ones may not fit by a few points: the later
+    // stated panes (a popped-out panel, a form) give that up, never the first one (the Live card).
+    let used: f32 = open.iter().map(|i| out[*i].0).sum::<f32>() + folded * header;
+    let mut over = used - total;
+    for &i in stated.iter().skip(1).rev() {
+        if over <= 0.0 {
+            break;
+        }
+        let give = (out[i].0 - PANE_MIN_HEIGHT).clamp(0.0, over);
+        out[i].0 -= give;
+        over -= give;
     }
     out
 }
@@ -1129,6 +1157,20 @@ fn pin_rule(
     needs: &[f32],
 ) -> (Vec<(f32, bool)>, Vec<bool>) {
     pin_rule_keep(total, items, pin_want, needs, None, false, false, None)
+}
+
+/// The pane whose Close button lives in its docked header.
+const LIVE_CLOSE_PANE: &str = "live_card";
+const LIVE_CLOSE_WIDTH: f32 = 64.0;
+
+fn live_close_id() -> egui::Id {
+    egui::Id::new("live_card_header_close")
+}
+
+/// True once when the Close button in the Live card's docked header was clicked.
+pub(super) fn take_live_close(ctx: &egui::Context) -> bool {
+    ctx.data_mut(|d| d.remove_temp::<bool>(live_close_id()))
+        .unwrap_or(false)
 }
 
 /// What the pane a lesson step works in wants when it states no need (Defects: Faulty device, Repair).
@@ -1516,6 +1558,25 @@ fn spacers_of(ui: &mut egui::Ui, sides_only: Option<bool>) {
             .min(screen.width() * 0.5)
             .min(ui.available_width() - min_canvas(screen.width()))
             .max(SIDE_MIN);
+        // The pane that widened the strip is gone: the strip goes back to the width it had.
+        if slot != Slot::Bottom
+            && let Some((by, before)) =
+                ctx.data(|d| d.get_temp::<(String, f32)>(widened_by_id(slot)))
+        {
+            let sized = ctx.data(|d| d.get_temp::<bool>(sized_id(slot)).unwrap_or(false));
+            let drawn = ctx.data(|d| {
+                d.get_temp::<Vec<String>>(shown_id(slot, true))
+                    .unwrap_or_default()
+            });
+            if sized {
+                ctx.data_mut(|d| d.remove_temp::<(String, f32)>(widened_by_id(slot)));
+            } else if !drawn.contains(&by) {
+                ctx.data_mut(|d| {
+                    d.remove_temp::<(String, f32)>(widened_by_id(slot));
+                    d.insert_temp(widen_id(slot), before);
+                });
+            }
+        }
         if let Some(asked) = ctx.data_mut(|d| d.remove_temp::<f32>(widen_id(slot)))
             && slot != Slot::Bottom
         {
@@ -1672,7 +1733,7 @@ pub(super) fn show_docked<R>(
                     // A card the learner just opened by command (Protective devices) is asked
                     // for its content height, so it is not left a strip with its buttons cut.
                     if let Some(w) = wanted(ctx, n) {
-                        let own = (w.y + HEADER + FORM_CHROME).min(OPENED_NEED);
+                        let own = (w.y + FORM_CHROME).min(OPENED_NEED);
                         raw[k].0 = raw[k].0.max(own);
                         needs[k] = needs[k].max(own);
                     }
@@ -1793,7 +1854,16 @@ pub(super) fn show_docked<R>(
                 };
                 // The buttons on the right (the other slots, float and close) keep their room;
                 // a longer title is cut with an ellipsis instead of running over them.
-                let title_room = (header.width() - title_x - BUTTON * 5.0 - 12.0).max(40.0);
+                let title_room = (header.width()
+                    - title_x
+                    - BUTTON * 5.0
+                    - 12.0
+                    - if name == LIVE_CLOSE_PANE {
+                        LIVE_CLOSE_WIDTH
+                    } else {
+                        0.0
+                    })
+                .max(40.0);
                 let title_font = egui::FontId::proportional(13.0);
                 let shown = fit_title(ui, title, &title_font, title_room);
                 // A label, not painted text: the title is in the widget tree (screen
@@ -1864,6 +1934,16 @@ pub(super) fn show_docked<R>(
                                 ask = Some(Ask::Move(to));
                             }
                         }
+                        // The Live card's Close sits in its header, not on a row of its own: that
+                        // row cost a short stack the room for the card's last rows.
+                        if name == LIVE_CLOSE_PANE
+                            && ui
+                                .add(egui::Button::new("✕ Close").frame(false))
+                                .on_hover_text("Close the live view")
+                                .clicked()
+                        {
+                            ctx.data_mut(|d| d.insert_temp(live_close_id(), true));
+                        }
                     },
                 );
                 let body = egui::Rect::from_min_max(
@@ -1886,6 +1966,9 @@ pub(super) fn show_docked<R>(
                             // the content gets the pane's width, and only a widget
                             // of a fixed, larger width still scrolls sideways.
                             let wrap_at = (body.width() - 12.0).max(120.0);
+                            // A solid bar (not the floating one that shows on hover) is there only while the content
+                            // overflows, and says so without the pointer over it.
+                            ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
                             let out = egui::ScrollArea::both().auto_shrink([false, false]).show(
                                 ui,
                                 |ui| {

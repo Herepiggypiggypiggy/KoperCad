@@ -1,5 +1,6 @@
 @title Lesson walk by real input: A two-channel emergency stop with a safety relay (safety-two-channel-estop)
 @area Learn
+@auto_next
 # Written from `kopercad-cli lesson qa safety-two-channel-estop` and edited by hand: the badge of -S0 sits between its pins 11 and 12, so `click_device -S0 11 12` clicks it. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4

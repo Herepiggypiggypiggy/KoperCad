@@ -16,6 +16,8 @@ fn example(id: &str) -> Project {
         .unwrap_or_else(|| panic!("no example {id}"));
     let mut doc = Document::new(Project::new(""));
     (spec.build)(&mut doc).unwrap();
+    // As a lesson opens it: without the planning values.
+    novo_examples::calc_inputs::strip(&mut doc).unwrap();
     doc.project().clone()
 }
 
@@ -77,7 +79,7 @@ fn alu_311_class_gaps_quotes_the_planning_gaps_the_shield_factor_and_the_first_f
         75.0
     );
     // "Rule EMC-01 says an analog and sensor wire runs in the same duct as a motor output wire
-    // for 663 mm, and that these classes need 300 mm."
+    // for 662 mm, and that these classes need 300 mm."
     let project = example("emc");
     let report = novo_emc::project::analyse_project(&project);
     let first = &report.findings[0];
@@ -92,7 +94,7 @@ fn alu_311_class_gaps_quotes_the_planning_gaps_the_shield_factor_and_the_first_f
         "{}",
         first.message
     );
-    assert!(first.message.contains("for 663 mm"), "{}", first.message);
+    assert!(first.message.contains("for 662 mm"), "{}", first.message);
     assert!(
         first.message.contains("need 300 mm between them"),
         "{}",
@@ -148,13 +150,13 @@ fn alu_311_motor_cable_quotes_the_counts_the_repair_and_the_pigtail() {
 fn alu_311_hot_spots_quotes_the_field_the_planning_value_and_the_badge_limit() {
     let project = example("emc");
     let report = novo_emc::project::analyse_project(&project);
-    // "The PLC CPU sits in a field of about 122 uT, the planning value is 12.6 uT, rule EMC-19."
+    // "The PLC CPU sits in a field of about 85 uT, the planning value is 12.6 uT, rule EMC-19."
     let f = report
         .findings
         .iter()
         .find(|f| f.rule == "EMC-19" && f.message.contains("=A1+CAB-A1"))
         .expect("the PLC CPU has a field finding");
-    assert!(f.message.contains("about 88.7 µT"), "{}", f.message);
+    assert!(f.message.contains("about 85.3 µT"), "{}", f.message);
     assert!(
         f.message.contains("planning value is 12.6 µT"),
         "{}",
@@ -210,17 +212,17 @@ fn alu_310_openings_the_ventilation_unit_ships_with_a_grille_and_a_fan_out() {
 
 #[test]
 fn alu_310_assembly_heat_pump_station_fails_the_61439_calculation() {
-    // "With the defaults the pump station's cabinet loses about 222 W and the calculation says Fails."
+    // "With the defaults the pump station's cabinet loses about 229 W and the calculation says Fails."
     use crate::app::calculations::assembly_heat::{self as heat, AssemblyForm};
     let project = example("pump-station");
     let input = heat::build_input(&project, &AssemblyForm::default()).expect("an input");
     let r = novo_thermal::assembly::verify(&input);
     use novo_thermal::assembly::{Status, Verdict};
     assert_eq!(r.verdict, Verdict::Fails);
-    assert!((r.total_w - 222.3).abs() < 0.5, "total {}", r.total_w);
-    // "The air at the top is estimated at 66.6 C, 31.6 K above the 35 C ambient, against 55 C."
-    assert!((r.rise_top_k - 31.6).abs() < 0.1, "rise {}", r.rise_top_k);
-    assert!((r.air_top_c - 66.6).abs() < 0.1, "air {}", r.air_top_c);
+    assert!((r.total_w - 228.8).abs() < 0.5, "total {}", r.total_w);
+    // "The air at the top is estimated at 67.5 C, 32.5 K above the 35 C ambient, against 55 C."
+    assert!((r.rise_top_k - 32.5).abs() < 0.1, "rise {}", r.rise_top_k);
+    assert!((r.air_top_c - 67.5).abs() < 0.1, "air {}", r.air_top_c);
     let air = r
         .checks
         .iter()
@@ -228,7 +230,7 @@ fn alu_310_assembly_heat_pump_station_fails_the_61439_calculation() {
         .expect("air-top check");
     assert_eq!(air.status, Status::Fail);
     assert!(air.detail.contains("against 55"), "{}", air.detail);
-    // "The enclosure surface passes: 11.7 K against a limit of 40 K."
+    // "The enclosure surface passes: 12.0 K against a limit of 40 K."
     let surface = r
         .checks
         .iter()
@@ -236,7 +238,7 @@ fn alu_310_assembly_heat_pump_station_fails_the_61439_calculation() {
         .expect("surface check");
     assert_eq!(surface.status, Status::Pass);
     assert!(
-        surface.detail.contains("11.7 K") && surface.detail.contains("40 K"),
+        surface.detail.contains("12.0 K") && surface.detail.contains("40 K"),
         "{}",
         surface.detail
     );

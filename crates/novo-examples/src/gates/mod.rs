@@ -240,6 +240,15 @@ pub fn run_with(spec: &ExampleSpec, roots: &Roots, overrides: &[Override]) -> Ex
     }
 }
 
+/// Only the G-golden gate of one example: builds it once and compares its golden files. Used by a
+/// test that covers the add-on examples too, which the scorecard baseline does not list.
+pub fn check_golden(spec: &ExampleSpec, roots: &Roots) -> Cell {
+    match build(spec) {
+        Ok(doc) => golden::gate(spec, doc.project(), roots),
+        Err(e) => Cell::new(Status::Missing, format!("the example does not build: {e}")),
+    }
+}
+
 fn build(spec: &ExampleSpec) -> Result<Document, String> {
     let mut doc = Document::new(Project::new(""));
     (spec.build)(&mut doc)?;

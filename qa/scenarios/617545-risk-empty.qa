@@ -1,0 +1,14 @@
+@title An empty risk assessment shows no worst level
+@area Check
+open qa/fixtures/chk-safety-26-functions.kopercad
+wait 25
+key ctrl+k
+wait 3
+text Risk assessment
+wait 3
+key Enter
+wait 15
+expect "0 hazards"
+expect_not "worst before"
+shot empty-register
+check_layout

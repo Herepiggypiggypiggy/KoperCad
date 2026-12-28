@@ -72,7 +72,7 @@ how_nl = [
   "Typ: **PROGRAM Wrong VAR start AT %IX0.0 : BOOL; conveyor AT %QX0.6 : BOOL; END_VAR conveyor := start;**",
 ]
 point = { ui = "plc.text" }
-expect = { clicked = "plc.text" }
+expect = { signal = "plc_program_typed" }
 solve = [ { ui_click = "plc.text" }, { type_text = "PROGRAM Wrong VAR start AT %IX0.0 : BOOL; conveyor AT %QX0.6 : BOOL; END_VAR conveyor := start;" } ]
 
 [[step]]
@@ -170,10 +170,10 @@ text_nl = """
 Run opnieuw. Het oude programma stopt en het venster controleert de nieuwe adressen.
 """
 how = [
-  "Click {ui:plc.run}.",
+  "Click {ui:plc.run}. Once a program has run, that button reads **Reload and restart**.",
 ]
 how_nl = [
-  "Klik op {ui:plc.run}.",
+  "Klik op {ui:plc.run}. Heeft een programma al gedraaid, dan staat er **Reload and restart** op de knop.",
 ]
 point = { ui = "plc.run" }
 expect = { signal = "plc_program_run" }

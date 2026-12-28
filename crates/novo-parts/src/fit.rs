@@ -610,6 +610,10 @@ fn nominal(volts: f64) -> f64 {
         .unwrap_or(volts.round())
 }
 
+/// The most a part with too few poles, or a DC-only part on a three-phase
+/// device, can score.
+const TOO_FEW_POLES_PERCENT: u8 = 30;
+
 /// What a part is worth for a device, in whole percent, and what the
 /// number rests on.
 #[derive(Debug, Clone, PartialEq)]
@@ -644,11 +648,15 @@ pub struct DeviceNeed {
     pub poles: Option<u32>,
 }
 
-/// The pole count of a breaker or fuse holder: the most poles any of its
+/// The pole count of a breaker, fuse holder or main switch: the most poles any of its
 /// symbols draws, from the library symbol's behaviour (the instance's
-/// switched paths when the library does not know the symbol).
-fn device_poles(project: &Project, device: DeviceId, role: Option<Role>) -> Option<u32> {
-    if !matches!(role, Some(Role::Mcb | Role::Mpcb | Role::FuseHolder)) {
+/// switched paths when the library does not know the symbol). `None` for
+/// another kind of device. Cheap, unlike [`DeviceNeed::of`].
+pub fn device_poles(project: &Project, device: DeviceId, role: Option<Role>) -> Option<u32> {
+    if !matches!(
+        role,
+        Some(Role::Mcb | Role::Mpcb | Role::FuseHolder | Role::Disconnector)
+    ) {
         return None;
     }
     project
@@ -662,6 +670,18 @@ fn device_poles(project: &Project, device: DeviceId, role: Option<Role>) -> Opti
         })
         .filter(|&n| n > 0)
         .max()
+}
+
+/// Whether the part's voltage rating names direct current only, such as
+/// `1000 V DC`. Such a part cannot switch a three-phase circuit, which is
+/// what a device drawn with three or more poles stands in.
+pub fn dc_only(part: &CatalogPart) -> bool {
+    let Some(Value::Text(text)) = part.data.get("rated_voltage") else {
+        return false;
+    };
+    let mut words = words(text).map(str::to_lowercase);
+    let dc = words.any(|w| w.ends_with("dc"));
+    dc && !text.to_lowercase().contains("ac")
 }
 
 /// The pole count a part states in its data (`poles`), as a number or text.
@@ -818,6 +838,16 @@ pub fn fit(part: &CatalogPart, need: &DeviceNeed, device: &Device) -> Fit {
     }
 
     let mut percent = (earned * 100 / possible) as u8;
+    // A part that cannot do the job at all never reads as a good match.
+    if let (Some(want), Some(have)) = (need.poles, part_poles(part))
+        && have < want
+    {
+        percent = percent.min(TOO_FEW_POLES_PERCENT);
+    }
+    if need.poles.is_some_and(|p| p >= 3) && dc_only(part) {
+        percent = percent.min(TOO_FEW_POLES_PERCENT);
+        reasons.push("voltage: rated for DC only, the device is three-phase".to_owned());
+    }
     // A letter code alone cannot confirm a part: without a checked kind the score
     // stays below "strong", so an unrelated part with the same letter never reads 100 %.
     if need.role.is_none() && percent > 70 {
@@ -856,6 +886,8 @@ pub struct PartFacts {
     pub role: Option<Role>,
     pub poles: Option<u32>,
     pub coil: Option<Supply>,
+    /// The part states a rated voltage for direct current only.
+    pub dc_only: bool,
 }
 
 impl PartFacts {
@@ -867,6 +899,10 @@ impl PartFacts {
                 Value::Text(t) => parse_supply(t),
                 _ => None,
             }),
+            dc_only: match part.data.get("rated_voltage") {
+                Some(Value::Text(t)) => parse_supply(t).is_some_and(|v| v.dc && !v.ac),
+                _ => false,
+            },
         }
     }
 }
@@ -918,6 +954,11 @@ pub fn conflict_with(part: &PartFacts, need: &DeviceNeed) -> Option<String> {
         && want != have
     {
         return Some(format!("it has {have} poles, the device draws {want}"));
+    }
+    // Three switched paths are a three-phase circuit: a blade fuse or a solar string fuse
+    // does not belong in it.
+    if part.dc_only && need.poles.is_some_and(|p| p >= 3) {
+        return Some("it is rated for direct current only, the device is three-phase".to_owned());
     }
     None
 }
@@ -1001,5 +1042,22 @@ mod tests {
     fn phase_voltage_snaps_to_the_common_value() {
         assert_eq!(nominal(400.0 / 3f64.sqrt()), 230.0);
         assert_eq!(nominal(133.0), 133.0);
+    }
+
+    #[test]
+    fn a_dc_only_fuse_is_not_offered_for_a_three_phase_fuse() {
+        let mut p = part("Blade fuse holder block", &[]);
+        p.data
+            .insert("rated_voltage".into(), Value::Text("32 V DC".into()));
+        let facts = PartFacts::of(&p);
+        assert!(facts.dc_only);
+        let mut need = DeviceNeed {
+            letter_code: "F".to_owned(),
+            poles: Some(3),
+            ..DeviceNeed::default()
+        };
+        assert!(conflict_with(&facts, &need).is_some());
+        need.poles = Some(1);
+        assert!(conflict_with(&facts, &need).is_none());
     }
 }

@@ -23,6 +23,8 @@ wait 6
 wait 12
 shot 01-place-coil-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 place-contact
 expect "Place its contact"
 shot 02-place-contact-card
@@ -48,6 +50,8 @@ wait 6
 wait 12
 shot 03-place-button-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 select-coil
 expect "Select the coil"
 shot 04-select-coil-card
@@ -56,6 +60,8 @@ wait 6
 wait 12
 shot 04-select-coil-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 copy
 expect "Copy it with one key"
 shot 05-copy-card
@@ -64,6 +70,8 @@ wait 6
 wait 12
 shot 05-copy-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 second-contact
 expect "Give the copy its own contact"
 shot 06-second-contact-card
@@ -79,7 +87,6 @@ shot 07-done-card
 wait 12
 shot 07-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

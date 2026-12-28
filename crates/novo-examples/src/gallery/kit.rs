@@ -659,7 +659,8 @@ impl<'a, 't> Kit<'a, 't> {
             self.tx.assign_core(cable, core, Some(*wire))?;
         }
         self.tx.update::<novo_core::Cable>(cable, |c| {
-            c.length_m = Some(length_m);
+            // A length of 0 is a length nobody has stated: the reports must not print "0 m".
+            c.length_m = (length_m > 0.0).then_some(length_m);
             c.description = description.into();
         })?;
         Ok(cable)

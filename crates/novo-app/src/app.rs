@@ -92,6 +92,7 @@ impl eframe::App for NovoApp {
         let pass = std::time::Instant::now();
         self.show(ui);
         self.note_frame(pass.elapsed());
+        self.open_clicked_links(&ctx);
         if crate::control::scene_wanted() {
             crate::control::publish_scene(self.scene_json(&ctx));
         }
@@ -185,7 +186,7 @@ fn projects_dir() -> Option<PathBuf> {
     // A profile without a Documents folder (Linux without XDG dirs, a
     // stripped account) still gets a place for exports: the home folder.
     novo_storage::profile::document_dir()
-        .or_else(dirs::home_dir)
+        .or_else(novo_storage::profile::home_dir)
         .map(|docs| crate::migrate::projects_dir_in(&docs))
 }
 

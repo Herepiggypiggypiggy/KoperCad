@@ -59,6 +59,34 @@ fn the_only_issues_are_the_open_points_the_circuits_name() {
 }
 
 #[test]
+fn a_pump_station_wires_its_trip_and_fault_contacts_on_the_sheet() {
+    for (frequency, extra) in [(true, true), (true, false), (false, true)] {
+        let mut doc = Document::default();
+        let options = PlantOptions {
+            frequency,
+            extra,
+            count: 4,
+            ..PlantOptions::new(Plant::PumpStation)
+        };
+        build_plant_template_on(&mut doc, "2026-10-30", options).expect("the template builds");
+        let open: Vec<_> = novo_checks::check(doc.project())
+            .into_iter()
+            .filter(|p| p.severity != novo_checks::Severity::Info)
+            .map(|p| p.message)
+            .collect();
+        assert!(
+            open.is_empty(),
+            "drive {frequency} relay {extra}: {open:#?}"
+        );
+        let project = doc.project();
+        for symbol in project.symbols() {
+            let at = symbol.placement.origin;
+            assert!(at.y >= 16.0, "{} is above the sheet frame", symbol.symbol.0);
+        }
+    }
+}
+
+#[test]
 fn the_count_makes_the_pages_and_the_nodes() {
     for count in 1..=4u8 {
         let doc = built(Plant::PumpStation, count, false);

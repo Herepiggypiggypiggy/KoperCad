@@ -236,7 +236,14 @@ impl Subsystem {
             _ => m1,
         };
         let level = Mttfd::from_years(m);
-        let dc = Dc::from_percent(self.dc_avg_percent);
+        // Categories B and 1 take no credit for diagnostics (ISO 13849-1 6.2.3 and 6.2.4, Table 6
+        // has only the DCavg "none" row for them): whatever DCavg is typed there is left out.
+        let dc_avg = if matches!(self.category, Category::B | Category::C1) {
+            0.0
+        } else {
+            self.dc_avg_percent
+        };
+        let dc = Dc::from_percent(dc_avg);
         if level.is_none() {
             problems.push(Problem {
                 message: format!("MTTFd {m:.1} years is below 3 years: not allowed"),
@@ -253,9 +260,6 @@ impl Subsystem {
             });
         }
         match self.category {
-            Category::B | Category::C1 if dc != Dc::None => problems.push(Problem {
-                message: "categories B and 1 have no diagnostics: DCavg must be none".into(),
-            }),
             Category::C2 if dc < Dc::Low => problems.push(Problem {
                 message: "category 2 needs DCavg of at least low (60 percent)".into(),
             }),
@@ -276,18 +280,13 @@ impl Subsystem {
         // At most one dangerous failure per hour: an MTTFd of 0 would
         // otherwise print a rate of 1e7 per hour (hardware test LSC-11).
         let table_pfhd = if ccf_ok || !needs_ccf {
-            table_k1_pfhd(self.category, self.dc_avg_percent, m)
+            table_k1_pfhd(self.category, dc_avg, m)
         } else {
             None
         };
         let pfhd = table_pfhd
             .unwrap_or_else(|| {
-                pfhd_model(
-                    self.category,
-                    m,
-                    (self.dc_avg_percent / 100.0).clamp(0.0, 0.999),
-                    ccf_ok,
-                )
+                pfhd_model(self.category, m, (dc_avg / 100.0).clamp(0.0, 0.999), ccf_ok)
             })
             .min(1.0);
         let pl_from_pfhd = PerformanceLevel::from_pfhd(pfhd);

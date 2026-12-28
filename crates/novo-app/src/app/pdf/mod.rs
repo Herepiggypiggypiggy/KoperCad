@@ -239,7 +239,12 @@ impl NovoApp {
                 let remaining = if summary.is_clean() {
                     String::new()
                 } else {
-                    format!(" ({} remain)", summary.pill_text())
+                    let verb = if summary.errors + summary.warnings == 1 {
+                        "remains"
+                    } else {
+                        "remain"
+                    };
+                    format!(" ({} {verb})", summary.pill_text())
                 };
                 // Overwriting is never silent.
                 let verb = if replaced { "Replaced" } else { "Exported" };

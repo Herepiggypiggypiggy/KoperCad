@@ -330,6 +330,30 @@ impl Ctx<'_> {
         Ok(Palette::Ran)
     }
 
+    /// `@auto_next` (hand walks written when the lesson card moved on by itself): once a tick
+    /// has been on screen as long as the card used to hold it, click the card's own Next, with
+    /// the mouse as a learner would. A Next that is hidden or covered is not pressed, and the
+    /// walk fails on its next check.
+    pub(crate) fn press_card_next(&mut self, before: &[String]) -> Result<(), String> {
+        let tick = self.srv.send(json!({"cmd": "card_tick"}))?;
+        if let Some((x, y)) = card_next_to_press(&tick, presses_next(before)) {
+            self.srv.tool("click", &json!({"x": x, "y": y}))?;
+            self.pointer_back(&tick)?;
+        }
+        Ok(())
+    }
+
+    /// Puts the pointer back where `tick` saw it, as a hand does after a click on the card:
+    /// keys such as Escape go to whatever the pointer is over.
+    fn pointer_back(&mut self, tick: &Value) -> Result<(), String> {
+        self.srv.tool("wait", &json!({"frames": 4}))?;
+        if let (Some(x), Some(y)) = (tick["from_x"].as_f64(), tick["from_y"].as_f64()) {
+            self.srv.tool("move", &json!({"x": x, "y": y}))?;
+            self.srv.tool("wait", &json!({"frames": 2}))?;
+        }
+        Ok(())
+    }
+
     pub(crate) fn tree(&mut self) -> Result<Vec<Value>, String> {
         let r = self.srv.send(json!({"cmd": "ui_tree"}))?;
         Ok(r["nodes"].as_array().cloned().unwrap_or_default())
@@ -894,9 +918,8 @@ impl Ctx<'_> {
             }
             "install_addon" => {
                 // `install_addon FILE`: Ctrl+K > Add-ons > Install from file..., trusting the file
-                // and installing it, then the manager is closed (its close button sits at a fixed
-                // place per window size). The setup step of scenarios whose project comes from an
-                // add-on, such as the crane kit's examples.
+                // and installing it, then the manager is closed with Escape. The setup step of
+                // scenarios whose project comes from an add-on, such as the crane kit's examples.
                 let file = self.resolve(need(1, "a .kcaddon file")?)?;
                 let w = |s: &[&str]| s.iter().map(|x| (*x).to_owned()).collect::<Vec<_>>();
                 self.step(&w(&["key", "ctrl+k"]))?;
@@ -912,14 +935,9 @@ impl Ctx<'_> {
                 self.step(&w(&["wait", "4"]))?;
                 self.step(&w(&["click_text", "Install", "Button"]))?;
                 self.step(&w(&["wait", "12"]))?;
+                // Escape closes the manager. No click after it: at the window's old close
+                // button that click landed on the Commissioning tab.
                 self.step(&w(&["key", "Escape"]))?;
-                self.step(&w(&["wait", "4"]))?;
-                let x = if self.size.starts_with("1920") {
-                    "1338"
-                } else {
-                    "966"
-                };
-                self.step(&w(&["click", x, "50"]))?;
                 self.step(&w(&["wait", "4"]))
             }
             "import_table" => {
@@ -1210,7 +1228,19 @@ impl Ctx<'_> {
                 if right {
                     args["button"] = json!("right");
                 }
-                self.srv.tool("click", &args).map(|_| ())
+                // The lesson card's Next is pressed in passing: the next step's keys go to
+                // whatever the pointer is over, so it goes back where it was, as for
+                // `@auto_next`.
+                let from = if words.get(1).is_some_and(|w| w == "Next") {
+                    Some(self.srv.send(json!({"cmd": "card_tick"}))?)
+                } else {
+                    None
+                };
+                self.srv.tool("click", &args)?;
+                match from {
+                    Some(at) => self.pointer_back(&at),
+                    None => Ok(()),
+                }
             }
             // `move_text "Label" [Role] [#n]` puts the pointer on the widget with that label and
             // leaves it there (a hover, for a tag or tooltip that a shot should catch).
@@ -1824,6 +1854,35 @@ impl Ctx<'_> {
     }
 }
 
+/// The card's Next, when the app reports a tick at least [`TICK_HELD_MS`] old. When the walk is
+/// about to press Next itself, its own press is the one that counts, unless the tick is so old
+/// that the card had long moved on and the walk's press was meant for the step after.
+fn card_next_to_press(tick: &Value, walk_presses_next: bool) -> Option<(f64, f64)> {
+    let held = if walk_presses_next {
+        TICK_HELD_MS + NEXT_IGNORED_MS
+    } else {
+        TICK_HELD_MS
+    };
+    if tick["tick_ms"].as_u64()? < held {
+        return None;
+    }
+    Some((tick["x"].as_f64()?, tick["y"].as_f64()?))
+}
+
+/// How long the card held a tick before it moved on, when it still did.
+const TICK_HELD_MS: u64 = 500;
+/// How long after moving on by itself the card ignored a click on Next.
+const NEXT_IGNORED_MS: u64 = 1500;
+
+/// `click_text "Next"`, with or without `try`.
+fn presses_next(step: &[String]) -> bool {
+    let step = match step.first() {
+        Some(w) if w == "try" => &step[1..],
+        _ => step,
+    };
+    matches!(step, [verb, label, ..] if verb == "click_text" && label == "Next")
+}
+
 /// A path under the app's own home folder. Only plain names are allowed: no
 /// `..` and no root, so a scenario cannot leave that folder.
 pub(crate) fn app_home_path(rest: &str) -> Result<PathBuf, String> {
@@ -1833,10 +1892,21 @@ pub(crate) fn app_home_path(rest: &str) -> Result<PathBuf, String> {
     if !plain {
         return Err(format!("`~/{rest}` leaves the app's home folder"));
     }
-    Ok(std::env::temp_dir()
+    let home = std::env::temp_dir()
         .join(format!("kopercad-test-user-{}", std::process::id()))
-        .join("home")
-        .join(rest))
+        .join("home");
+    Ok(in_home(&home, rest, cfg!(windows)))
+}
+
+/// Where the app under test keeps `rest` of the home folder. On Windows the
+/// app's Documents is the test profile's (`profile/documents`): Windows does
+/// not take Documents from the variables that move the home folder elsewhere.
+fn in_home(home: &Path, rest: &str, windows: bool) -> PathBuf {
+    let rest = Path::new(rest);
+    match rest.strip_prefix("Documents") {
+        Ok(below) if windows => home.join("profile").join("documents").join(below),
+        _ => home.join(rest),
+    }
 }
 
 /// The files a path names: the file itself, or every file matching it when a
@@ -1905,4 +1975,38 @@ pub(crate) fn pointer_words(words: &[String], args: &mut Value) -> Result<(), St
 /// The words that follow a click verb as modifiers (`right`, `double`, `ctrl`, `shift`).
 fn is_modifier(word: &str) -> bool {
     matches!(word, "right" | "double" | "ctrl" | "shift")
+}
+
+#[cfg(test)]
+mod card_next_tests {
+    use super::{Value, card_next_to_press, json};
+
+    #[test]
+    fn next_is_pressed_only_once_the_tick_has_been_seen() {
+        let tick = |ms: u64| json!({"tick_ms": ms, "x": 10.0, "y": 20.0});
+        assert_eq!(card_next_to_press(&tick(100), false), None);
+        assert_eq!(card_next_to_press(&tick(600), false), Some((10.0, 20.0)));
+        assert_eq!(card_next_to_press(&tick(600), true), None);
+        assert_eq!(card_next_to_press(&tick(2100), true), Some((10.0, 20.0)));
+        assert_eq!(card_next_to_press(&Value::Null, false), None);
+    }
+}
+
+#[cfg(test)]
+mod home_tests {
+    use super::*;
+
+    /// Scenarios 10, 11, 56, 26271 and 26272 looked for exports in a folder the
+    /// app on Windows does not write to.
+    #[test]
+    fn documents_is_the_profiles_on_windows() {
+        let home = Path::new("home");
+        let pdf = "Documents/KoperCAD/a.pdf";
+        assert_eq!(
+            in_home(home, pdf, true),
+            home.join("profile/documents/KoperCAD/a.pdf")
+        );
+        assert_eq!(in_home(home, pdf, false), home.join(pdf));
+        assert_eq!(in_home(home, "AppData/x", true), home.join("AppData/x"));
+    }
 }

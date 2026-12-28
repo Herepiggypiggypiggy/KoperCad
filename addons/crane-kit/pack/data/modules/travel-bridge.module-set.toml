@@ -120,6 +120,23 @@ id = "trv-motor-nameplate"
 severity = "warning"
 text = "Motor symbol type equals the nameplate type, unknown nameplate values are empty and marked."
 
+[[module.test]]
+text = "Direction of travel matches the controller marking."
+
+[[module.test]]
+text = "End limit switches stop the motion before the buffers; travel back stays available."
+
+[[module.test]]
+text = "Brake stops the motion without a hard knock and holds against wind or slope."
+
+[[module.test]]
+text = "Both speeds run in both directions."
+variants = ["two_speed_separate", "two_speed_single"]
+
+[[module.test]]
+text = "Drive ramps and speeds are entered and the crane does not swing the load hard."
+variants = ["frequency_drive"]
+
 [[module.page]]
 id = "pwr_1speed"
 title = "Bridge travel, power, one speed"
@@ -179,6 +196,32 @@ terminals = [
 ]
 cables = [
  {class = "M", cores = "4G (three phases + PE), 6G with the brake pair", from = "Xm", to = "motor", note = "cable index = motor number, location of the motor end", repeat = "per_motor:bridge"},
+]
+
+[[module.page]]
+id = "sense_pwr_1speed"
+title = "Bridge travel, power, one speed: motion and trip contacts"
+function = "WTRV"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["drive.bridge.kind == '1speed'"]
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "Qfm", tag = "Q", symbol = "contact_no", col = 2, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "pwr_1speed.Qf"},
+ {id = "Qbm", tag = "Q", symbol = "contact_no", col = 3, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "pwr_1speed.Qb"},
+ {id = "Q1t", tag = "Q", symbol = "breaker_trip_no", col = 4, guide = "relay-or-plc-in", slot = "", note = "closed when this motor protection has tripped", parent = "pwr_1speed.Q1"},
+]
+wires = [
+ ["rail:CO", "Qfm.13", ""],
+ ["Qfm.14", "ip:BUS_MOVING", ""],
+ ["rail:CO", "Qbm.13", ""],
+ ["Qbm.14", "ip:BUS_MOVING", ""],
+ ["rail:CO", "Q1t.97", ""],
+ ["Q1t.98", "ip:BUS_TRIPPED", ""],
+]
+ips = [
+ {name = "BUS_MOVING", partner = "bus"},
+ {name = "BUS_TRIPPED", partner = "bus"},
 ]
 
 [[module.page]]
@@ -284,6 +327,32 @@ cables = [
 ]
 
 [[module.page]]
+id = "sense_pwr_2speed_travel"
+title = "Bridge travel, power, two speeds: motion and trip contacts"
+function = "WTRV"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["drive.bridge.kind == '2speed'"]
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "Qfm", tag = "Q", symbol = "contact_no", col = 2, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "pwr_2speed_travel.Qf"},
+ {id = "Qbm", tag = "Q", symbol = "contact_no", col = 3, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "pwr_2speed_travel.Qb"},
+ {id = "Q1t", tag = "Q", symbol = "breaker_trip_no", col = 4, guide = "relay-or-plc-in", slot = "", note = "closed when this motor protection has tripped", parent = "pwr_2speed_travel.Q1"},
+]
+wires = [
+ ["rail:CO", "Qfm.13", ""],
+ ["Qfm.14", "ip:BUS_MOVING", ""],
+ ["rail:CO", "Qbm.13", ""],
+ ["Qbm.14", "ip:BUS_MOVING", ""],
+ ["rail:CO", "Q1t.97", ""],
+ ["Q1t.98", "ip:BUS_TRIPPED", ""],
+]
+ips = [
+ {name = "BUS_MOVING", partner = "bus"},
+ {name = "BUS_TRIPPED", partner = "bus"},
+]
+
+[[module.page]]
 id = "pwr_vfd"
 title = "Bridge travel, frequency drive, power"
 function = "WTRV"
@@ -372,6 +441,26 @@ cables = [
 ]
 
 [[module.page]]
+id = "sense_pwr_vfd"
+title = "Bridge travel, frequency drive, power: motion and trip contacts"
+function = "WTRV"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["drive.bridge.kind == 'vfd'"]
+repeat = "per_drive"
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "Qdt", tag = "Q", symbol = "breaker_trip_no", col = 2, guide = "relay-or-plc-in", slot = "", note = "closed when this motor protection has tripped", parent = "pwr_vfd.Qd"},
+]
+wires = [
+ ["rail:CO", "Qdt.97", ""],
+ ["Qdt.98", "ip:BUS_TRIPPED", ""],
+]
+ips = [
+ {name = "BUS_TRIPPED", partner = "bus"},
+]
+
+[[module.page]]
 id = "motor"
 title = "Bridge travel, motor {n}, brake and temperature"
 function = "WTRV"
@@ -449,6 +538,25 @@ terminals = []
 cables = []
 
 [[module.page]]
+id = "sense_ptc_relay"
+title = "Bridge travel, temperature monitoring: motion and trip contacts"
+function = "WTRV"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["drive.bridge.kind != 'vfd'"]
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "Kpt", tag = "K", symbol = "relay_contact_nc", col = 2, guide = "relay-or-plc-in", slot = "", note = "closed when this motor protection has tripped", parent = "ptc_relay.Kp"},
+]
+wires = [
+ ["rail:CO", "Kpt.1", ""],
+ ["Kpt.2", "ip:BUS_TRIPPED", ""],
+]
+ips = [
+ {name = "BUS_TRIPPED", partner = "bus"},
+]
+
+[[module.page]]
 id = "ptc_relay_vfd"
 title = "Bridge travel, temperature monitoring"
 function = "WTRV"
@@ -472,6 +580,26 @@ wires = [
 ips = []
 terminals = []
 cables = []
+
+[[module.page]]
+id = "sense_ptc_relay_vfd"
+title = "Bridge travel, temperature monitoring: motion and trip contacts"
+function = "WTRV"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["drive.bridge.kind == 'vfd'"]
+repeat = "per_drive"
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "Kpt", tag = "K", symbol = "relay_contact_nc", col = 2, guide = "relay-or-plc-in", slot = "", note = "closed when this motor protection has tripped", parent = "ptc_relay_vfd.Kp"},
+]
+wires = [
+ ["rail:CO", "Kpt.1", ""],
+ ["Kpt.2", "ip:BUS_TRIPPED", ""],
+]
+ips = [
+ {name = "BUS_TRIPPED", partner = "bus"},
+]
 
 [[module.page]]
 id = "ctl_1speed"
@@ -678,6 +806,29 @@ ips = [
 ]
 terminals = []
 cables = []
+
+[[module.page]]
+id = "sense_ctl_vfd"
+title = "Bridge travel, frequency drive, control: motion and trip contacts"
+function = "WTRV"
+location = "+A{crane}P1"
+kind = "circuit"
+when = ["drive.bridge.kind == 'vfd'"]
+repeat = "per_drive"
+explain = "Auxiliary contacts read by the Control on circuit: line MOVING is live while any motion is commanded, line TRIPPED while a motor protection has tripped. A functional measure, not part of the rated safety function."
+devices = [
+ {id = "Kd1m", tag = "K", symbol = "relay_contact_no", col = 2, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "ctl_vfd.Kd1"},
+ {id = "Kd2m", tag = "K", symbol = "relay_contact_no", col = 3, guide = "switching", slot = "", note = "closed while this motion is commanded", parent = "ctl_vfd.Kd2"},
+]
+wires = [
+ ["rail:CO", "Kd1m.1", ""],
+ ["Kd1m.2", "ip:BUS_MOVING", ""],
+ ["rail:CO", "Kd2m.1", ""],
+ ["Kd2m.2", "ip:BUS_MOVING", ""],
+]
+ips = [
+ {name = "BUS_MOVING", partner = "bus"},
+]
 
 [[module.page]]
 id = "limits"

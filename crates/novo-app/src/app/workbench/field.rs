@@ -32,6 +32,16 @@ impl NovoApp {
             .map(|info| vec![("help.next_lesson", self.command_label(info))])
             .unwrap_or_default();
         let picked = self.with_field(|field, sources| field.show(ctx, canvas, sources));
+        // A pick closes the field: let go of its keyboard now, before the command runs, so a
+        // command that puts the cursor somewhere (Rename) keeps it (PW-C-031).
+        if picked.is_some() && !self.wb.field.is_open() {
+            ctx.memory_mut(|m| {
+                if let Some(id) = m.focused() {
+                    m.surrender_focus(id);
+                }
+            });
+            ctx.data_mut(|d| d.insert_temp(flag, false));
+        }
         if let Some(rect) = self.wb.field.rect() {
             self.anchor("palette.field", rect, "Command field");
         }
@@ -42,6 +52,7 @@ impl NovoApp {
             self.message(Level::Info, why);
         }
         if let Some(name) = self.wb.field.make_device.take() {
+            self.learn_command("device.create");
             self.open_custom_device(Some(&name));
         }
         if let Some(target) = picked {

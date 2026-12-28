@@ -1,0 +1,217 @@
+# TIN-211 fault scenario: the fault is planted in the live circuit (`plant`) and found with the Measure tool. Base: the motor starter example.
+format = 1
+id = "tin-fault-supply-one-fuse"
+version = 1
+status = "early"
+kind = "challenge"
+title = "Fault: the pump only hums when started"
+title_nl = "Fout: de pomp bromt alleen bij het starten"
+explain = "The fuse in the L3 pole of -F1 had blown, so the motor ran on two phases. A meter across a good fuse reads nothing, across a blown one it reads the voltage of the phase that no longer gets through. That finds the pole in one look without touching the rest of the cabinet. Change all three fuses as a set and find out why one blew."
+explain_nl = "De zekering in de L3-pool van -F1 was doorgebrand, dus de motor liep op twee fasen. Een meter over een goede zekering geeft niets, over een doorgebrande zekering de spanning van de fase die niet meer doorkomt. Zo vind je de pool in een oogopslag zonder de rest van de kast aan te raken. Vervang alle drie de zekeringen samen en zoek waarom er een brandde."
+summary = "The pump hums instead of running. Measure across each fuse of -F1, find the one with voltage across it, repair it and prove it."
+summary_nl = "De pomp bromt in plaats van te draaien. Meet over elke zekering van -F1, zoek die waar spanning over staat, herstel en bewijs het."
+track = "fault-finding"
+paths = [{ id = "tin-supply-faults", order = 71 }]
+order = 112
+level = "intermediate"
+minutes = 12
+topics = ["simulation", "live", "troubleshooting", "fault-finding", "measure"]
+needs = ["live-view"]
+next = ["tin-fault-supply-main-fuses"]
+project = "@example"
+page = "Control circuit"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+You will find this fault like a technician on site: try the circuit, then measure. The live view lets you press the buttons and read voltages without changing the drawing.
+"""
+text_nl = """
+Je vindt deze fout zoals een monteur ter plaatse: eerst proberen, dan meten. In de live-weergave druk je op knoppen en lees je spanningen zonder de tekening te veranderen.
+"""
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+hints = ["The live view is switched on from the Simulate menu or with its key."]
+hints_nl = ["De live-weergave zet je aan via het menu Simulate of met de sneltoets."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+An operator says: "The pump only hums when I start it." The circuit has one fault in it, and you will not be told where.
+"""
+text_nl = """
+Een bediener zegt: "De pomp bromt alleen als ik hem start." In het schema zit een fout en je hoort niet waar.
+"""
+plant = [ { defect = "contact_stuck_open", device = "-F1", pin = "5" } ]
+
+[[step]]
+id = "try"
+title = "Try the circuit"
+title_nl = "Probeer het schema"
+text = """
+Hold start (**-S1**) briefly and let go. Does the contactor **-K1** pull in?
+"""
+text_nl = """
+Houd start (**-S1**) even ingedrukt en laat los. Trekt de contactor **-K1** aan?
+"""
+how = ["Press and hold the round badge of **-S1** in the drawing, then let go."]
+how_nl = ["Houd de ronde knop van **-S1** in de tekening ingedrukt en laat los."]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["Yes, it pulls in and holds, so the control side works", "No, nothing moves at all, so the control side is dead", "It chatters in and out, so the coil voltage is low"]
+options_nl = ["Ja, hij trekt aan en houdt vast, dus de stuurkant werkt", "Nee, er beweegt niets, dus de stuurkant is dood", "Hij rammelt, dus de spoelspanning is te laag"]
+answer = 0
+why = "The control circuit works: the coil pulls in and holds. The power side is where to look. Press stop (**-S0**) before you go on."
+why_nl = "De stuurkring werkt: de spoel trekt aan en houdt vast. Zoek dus aan de vermogenskant. Druk op stop (**-S0**) voor je verder gaat."
+
+[[step]]
+id = "l1"
+title = "Across the L1 fuse"
+title_nl = "Over de zekering van L1"
+text = """
+A motor that hums instead of turning has often lost a phase. The meter finds a blown fuse by reading across it: a good fuse has no voltage across it. Read across the first fuse of **-F1**, from pin **1** to pin **2**.
+"""
+text_nl = """
+Een motor die bromt in plaats van draait mist vaak een fase. De meter vindt een doorgebrande zekering door erover te meten: over een goede zekering staat geen spanning. Meet over de eerste zekering van **-F1**, van pen **1** naar pen **2**.
+"""
+how = ["On the Live card press {ui:live.measure}: the Measure card opens with {ui:live.measure.voltage} chosen.", "Stop the pump first: press and hold the round badge of **-S0** and let go. Measure with the contactor out.", "Open the Main circuit page from the page list or with the command search.", "Click pin **1** of **-F1** (red lead), then pin **2** (black lead).", "If the reading is cut off, close the Inspector with its cross."]
+how_nl = ["Druk op de Live-kaart op {ui:live.measure}: de kaart Measure opent met {ui:live.measure.voltage} gekozen.", "Stop eerst de pomp: houd de ronde knop van **-S0** ingedrukt en laat los. Meet met de contactor uit.", "Open de pagina Main circuit uit de paginalijst of met de opdrachtzoeker.", "Klik op pen **1** van **-F1** (rode meetpen) en dan op pen **2** (zwarte).", "Is de meting afgesneden, sluit dan de Inspector met zijn kruisje."]
+hints = ["Click the small pin ends of the device, not the middle of its symbol. The reading appears on the Measure card."]
+hints_nl = ["Klik op de kleine peneinden van het apparaat, niet op het midden van het symbool. De meting verschijnt op de kaart Measure."]
+point = { ui = "live.measure" }
+expect = { measured = { kind = "voltage", between = ["-F1:1", "-F1:2"], at_most = 1.0 } }
+solve = [ { page = "Main circuit" }, { measure = { kind = "voltage", between = ["-F1:1", "-F1:2"] } } ]
+
+[[step]]
+id = "l2"
+title = "Across the L2 fuse"
+title_nl = "Over de zekering van L2"
+text = """
+Nothing across the first one, so it is good. Read the second fuse, pins **3** and **4**.
+"""
+text_nl = """
+Niets over de eerste, dus die is goed. Meet de tweede zekering, pennen **3** en **4**.
+"""
+how = ["Click pin **3** of **-F1**, then pin **4**. A third click starts a new reading."]
+how_nl = ["Klik op pen **3** van **-F1** en dan op pen **4**. Een derde klik begint een nieuwe meting."]
+hints = ["Click the small pin ends of the device, not the middle of its symbol. The reading appears on the Measure card."]
+hints_nl = ["Klik op de kleine peneinden van het apparaat, niet op het midden van het symbool. De meting verschijnt op de kaart Measure."]
+expect = { measured = { kind = "voltage", between = ["-F1:3", "-F1:4"], at_most = 1.0 } }
+solve = [ { measure = { kind = "voltage", between = ["-F1:3", "-F1:4"] } } ]
+
+[[step]]
+id = "l3"
+title = "Across the L3 fuse"
+title_nl = "Over de zekering van L3"
+text = """
+Also good. Read the third fuse, pins **5** and **6**.
+"""
+text_nl = """
+Ook goed. Meet de derde zekering, pennen **5** en **6**.
+"""
+how = ["Click pin **5** of **-F1**, then pin **6**."]
+how_nl = ["Klik op pen **5** van **-F1** en dan op pen **6**."]
+hints = ["Click the small pin ends of the device, not the middle of its symbol. The reading appears on the Measure card."]
+hints_nl = ["Klik op de kleine peneinden van het apparaat, niet op het midden van het symbool. De meting verschijnt op de kaart Measure."]
+expect = { measured = { kind = "voltage", between = ["-F1:5", "-F1:6"], at_least = 200.0, at_most = 260.0 } }
+solve = [ { measure = { kind = "voltage", between = ["-F1:5", "-F1:6"] } } ]
+
+[[step]]
+id = "kind"
+title = "What does the reading mean?"
+title_nl = "Wat betekent de meting?"
+text = """
+The third fuse shows about 230 V across it, the others nothing. What has happened?
+"""
+text_nl = """
+Over de derde zekering staat ongeveer 230 V, over de andere niets. Wat is er gebeurd?
+"""
+how = ["Pick the option that fits."]
+how_nl = ["Kies de passende optie."]
+hints = ["A voltage across a closed fuse cannot exist. What must the fuse be?"]
+hints_nl = ["Spanning over een heel zekering kan niet. Wat moet de zekering dus zijn?"]
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["The fuse in the L3 pole has blown", "The L3 supply is missing before the cabinet", "All three fuses are fine and the motor is at fault"]
+options_nl = ["De zekering in de L3-pool is doorgebrand", "De L3-voeding ontbreekt al voor de kast", "Alle drie de zekeringen zijn goed en de motor is kapot"]
+answer = 0
+why = "The L3 voltage reaches pin 5, or there would be nothing across the fuse. It does not get to pin 6."
+why_nl = "De L3-spanning komt op pen 5, anders stond er niets over de zekering. Hij komt niet op pen 6."
+
+[[step]]
+id = "find"
+title = "Name the device with the fault"
+title_nl = "Noem het apparaat met de fout"
+text = """
+**Goal:** which device holds the blown fuse?
+"""
+text_nl = """
+**Doel:** welk apparaat heeft de doorgebrande zekering?
+"""
+how = ["Pick the device."]
+how_nl = ["Kies het apparaat."]
+pause = true
+expect = { predicted_right = true }
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["The motor -M1", "The contactor -K1", "The fuses -F1"]
+options_nl = ["De motor -M1", "De contactor -K1", "De zekeringen -F1"]
+answer = 2
+why = "The reading was across the third fuse of -F1."
+why_nl = "De meting zat over de derde zekering van -F1."
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the fault. It is hidden, so the Defects card shows no row for it: you repair it by naming the device it sits on.
+"""
+text_nl = """
+**Doel:** herstel de fout. Hij is verborgen, dus de Defects-kaart toont er geen rij voor: je herstelt hem door het apparaat te noemen waarop hij zit.
+"""
+how = ["Open the Defects card: the Simulate menu, Defects and walk-throughs, or the command search.", "Click the field Faulty device, type the tag of the device and press Repair this device. If the card is cut off at the bottom, drag it free with its float icon first."]
+how_nl = ["Open de Defects-kaart: menu Simulate, Defects and walk-throughs, of de opdrachtzoeker.", "Klik op het veld Faulty device, typ de tag van het apparaat en druk op Repair this device. Is de kaart onderaan afgesneden, sleep hem dan eerst los met zijn zweefpictogram."]
+hints = ["A hidden fault has no row: the field Faulty device is where you name it.", "There is one fault. Type -F1, then press Repair this device."]
+hints_nl = ["Een verborgen fout heeft geen rij: in het veld Faulty device noem je het apparaat.", "Er is een fout. Typ -F1 en druk dan op Repair this device."]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "-F1" } ]
+
+[[step]]
+id = "verify"
+title = "Prove the pump gets all three phases"
+title_nl = "Bewijs dat de pomp alle drie de fasen krijgt"
+text = """
+**Goal:** press start and let go. The coil pulls in, and **U1**, **V1** and **W1** on the Main circuit page all carry voltage.
+"""
+text_nl = """
+**Doel:** druk op start en laat los. De spoel trekt aan en **U1**, **V1** en **W1** op de pagina Main circuit voeren alle spanning.
+"""
+how = ["Open the Control circuit page, then press and hold the round badge of **-S1** and let go."]
+how_nl = ["Open de pagina Control circuit, houd de ronde knop van **-S1** ingedrukt en laat los."]
+hints = ["A push button reacts to a held press. A quick click only selects it."]
+hints_nl = ["Een drukknop reageert op een ingedrukt gehouden knop. Een snelle klik selecteert hem alleen."]
+expect = { all = [ { lit = "-M1:U1" }, { lit = "-M1:V1" }, { lit = "-M1:W1" }, { not = { pole_closed = "-S1" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = """
+You can find a blown fuse with one reading per pole: nothing across it is good, the phase voltage across it is blown. Say in the report which pole it was, and change the fuses as a set.
+"""
+text_nl = """
+Je kunt een doorgebrande zekering vinden met een meting per pool: niets erover is goed, de fasespanning erover is doorgebrand. Meld in het rapport welke pool het was en vervang de zekeringen samen.
+"""
+pause = true
