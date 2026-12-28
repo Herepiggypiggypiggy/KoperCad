@@ -230,3 +230,17 @@ fn the_target_index_agrees_with_the_plain_functions() {
         }
     }
 }
+
+/// The step a person reads at the machine gives the length the wire was cut to.
+#[test]
+fn a_step_gives_the_cut_length_not_the_route() {
+    let (doc, _) = starter();
+    let project = doc.project();
+    let plan = WirePlan::of(project);
+    for job in novo_reports::wire_cut_jobs(project) {
+        for wire in &job.wires {
+            let step = plan.step(*wire).expect("a step for each wire");
+            assert_eq!(step.cut_mm, Some(job.cut_mm));
+        }
+    }
+}
