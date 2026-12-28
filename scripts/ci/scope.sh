@@ -5,7 +5,7 @@
 #                no crate owns (Cargo.toml, Cargo.lock, toolchain, ci.yml, assets outside the lessons, ...)
 #   pkgs         "-p a -p b ...": the changed crates plus every crate that depends on them (novo-cfd left out;
 #                its physics runs have their own job)
-#   app          the packages include novo-app (the big one: five test shards instead of one)
+#   app          the packages include novo-app (the big one: eight test shards instead of one)
 #   cfd          novo-cfd itself changed, or full: the slow physics shards run on this pull request
 #   addon        add-on parts changed, or full: the add-on jobs run on this pull request
 #   single       one test shard is enough (lesson-only, or the packages leave out novo-app)

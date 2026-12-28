@@ -4,7 +4,7 @@ name: CI
 # - A PULL REQUEST runs lint (clippy only on the changed crates and the crates that build on them) and
 #   nextest for those same crates (scripts/ci/scope.sh); a lesson-only PR runs just the lesson tests. The
 #   novo-cfd physics shards run when novo-cfd itself changed, the add-on jobs when add-on parts changed.
-# - A PUSH TO MAIN runs lint and the whole workspace on Linux (five shards).
+# - A PUSH TO MAIN runs lint and the whole workspace on Linux (eight shards).
 # - The NIGHTLY run (and "Run workflow" by hand, on any branch) runs everything: Windows clippy and tests, the
 #   novo-cfd shards, the add-on jobs. A red nightly opens an issue (job "tracker row"). Performance is
 #   perf.yml, also nightly.
@@ -125,15 +125,16 @@ jobs:
         run: scripts/ci/scope.sh
 
   # All tests except novo-cfd: unit and integration tests under nextest, doc
-  # tests under `cargo test --doc` (nextest does not run those). The tests are cut in five shards
+  # tests under `cargo test --doc` (nextest does not run those). The tests are cut in eight shards
   # by nextest, `slice:` (round robin over the list of all tests, so a new test is in exactly one
   # shard). `count:` deals each test binary out from shard 1 again, which piles the binaries with
   # one long test on the first shards. Each shard builds the workspace (3 to 7 minutes with the
-  # cache, 4 cores) and runs a fifth of the tests (measured 2026-12-28: 22 to 30 minutes). The
-  # repository is public, so extra runners cost no allowance. The `test (workspace N/5)` shards
+  # cache, 4 cores) and runs an eighth of the tests (2026-12-28: five shards ran 30 to over 50 minutes
+  # of tests each and one hit the 60 minute limit). The
+  # repository is public, so extra runners cost no allowance. The `test (workspace N/8)` shards
   # are the result to look at.
   test:
-    name: test (workspace ${{ matrix.shard }}/5)
+    name: test (workspace ${{ matrix.shard }}/8)
     # A lesson-only or docs-only pull request, or one that leaves out novo-app, needs one shard (scope.sh `single`);
     # the others used to start, check out and end at once, and each still waited for a runner in a queue that
     # holds a runner per job. They are not started now.
@@ -144,7 +145,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON(needs.changes.outputs.single == 'true' && '[1]' || '[1, 2, 3, 4, 5]') }}
+        shard: ${{ fromJSON(needs.changes.outputs.single == 'true' && '[1]' || '[1, 2, 3, 4, 5, 6, 7, 8]') }}
     steps:
       # The workspace test build fills the runner disk ("No space left on
       # device" while linking novo-cli). Remove preinstalled tooling this
@@ -187,12 +188,12 @@ jobs:
           df -h /
       - name: tests (whole workspace)
         if: steps.scope.outputs.full == 'true'
-        run: cargo nextest run --no-tests=pass --workspace --exclude novo-cfd --no-fail-fast --partition slice:${{ matrix.shard }}/5
+        run: cargo nextest run --no-tests=pass --workspace --exclude novo-cfd --no-fail-fast --partition slice:${{ matrix.shard }}/8
       - name: tests (changed crates and the crates that build on them)
         if: steps.scope.outputs.full != 'true' && steps.scope.outputs.lesson_only != 'true' && steps.scope.outputs.pkgs != '' && (steps.scope.outputs.single != 'true' || matrix.shard == 1)
         run: |
           part=""
-          if [ "${{ steps.scope.outputs.single }}" != true ]; then part="--partition slice:${{ matrix.shard }}/5"; fi
+          if [ "${{ steps.scope.outputs.single }}" != true ]; then part="--partition slice:${{ matrix.shard }}/8"; fi
           cargo nextest run --no-tests=pass ${{ steps.scope.outputs.pkgs }} --no-fail-fast $part
       - name: tests (lesson-only pull request)
         if: steps.scope.outputs.lesson_only == 'true' && matrix.shard == 1
