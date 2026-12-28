@@ -222,7 +222,7 @@ pub fn ct_burden(
         lead_va,
         total_va,
         loading_pct: 100.0 * total_va / rated_va,
-        longest_m: (spare >= 0.0).then(|| spare / (secondary_a * secondary_a * ohm_per_m)),
+        longest_m: (spare >= 0.0).then_some(spare / (secondary_a * secondary_a * ohm_per_m)),
     })
 }
 
@@ -258,7 +258,7 @@ fn resonance_at(order: f64, mains_hz: f64) -> Resonance {
 /// puts the figure on the high side.
 pub fn transformer_fault_mva(kva: f64, uk_percent: f64) -> Option<f64> {
     (kva.is_finite() && kva > 0.0 && uk_percent.is_finite() && uk_percent > 0.0)
-        .then(|| kva / 1000.0 / (uk_percent / 100.0))
+        .then_some(kva / 1000.0 / (uk_percent / 100.0))
 }
 
 /// The parallel resonance of a capacitor bank of `bank_kvar` with a supply of
