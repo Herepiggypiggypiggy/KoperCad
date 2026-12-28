@@ -18,6 +18,11 @@ use novo_parts::{MacroFile, starter_macros};
 use super::common::{assert_lint, check_file, check_file_up_to};
 
 fn macro_named(name: &str) -> MacroFile {
+    // The two safety lesson projects and the whole-machine lesson are built on the drawing
+    // without the contactors' contacts, which the program no longer installs as a macro.
+    if name == "Emergency stop with safety relay" {
+        return novo_parts::estop_relay_lesson_drawing().expect("lesson drawing");
+    }
     starter_macros()
         .into_iter()
         .map(|(_, f)| f)

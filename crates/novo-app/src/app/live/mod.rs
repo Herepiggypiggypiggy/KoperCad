@@ -2079,10 +2079,11 @@ impl NovoApp {
             let name = |s: SymbolId| symbol_name(project, s);
             match target {
                 Target::Wire(id) => {
-                    wires
-                        .iter()
-                        .find(|w| w.id == id)
-                        .and_then(|w| w.net)
+                    // Asked of the wire itself, not of its place on a current path: a
+                    // broken wire has no such place and still needs its answer.
+                    project
+                        .wire(id)
+                        .and_then(|w| solved.wire_net(w))
                         .map(|net| {
                             novo_sim::explain::answer_net(
                                 project,
@@ -3297,10 +3298,13 @@ impl NovoApp {
         // A card button works the device without selecting it: a selection opens the Inspector,
         // which squeezes the card so that the other buttons drop out of sight.
         self.live_hold(ctx, pressed, driven, !from_card);
-        if let Some((symbol, group, together)) = clicked
-            && !driven.contains(&symbol)
-        {
-            if from_card {
+        if let Some((symbol, group, together)) = clicked {
+            if driven.contains(&symbol) {
+                // It follows its coil, so a click cannot work it; it still selects (R2B55-2).
+                if !from_card {
+                    self.live_select(symbol);
+                }
+            } else if from_card {
                 self.live_pole_flip(symbol, group, together);
             } else {
                 self.live_pole_clicked(symbol, group, together);

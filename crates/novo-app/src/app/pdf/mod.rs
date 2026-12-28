@@ -127,6 +127,8 @@ impl NovoApp {
             pages,
             style: novo_canvas::model::ModelStyle {
                 part_numbers_default: !self.settings.part_numbers_off,
+                // As on the screen (Preferences > Drawing).
+                pin_numbers: !self.settings.hide_pin_numbers,
                 ..options::style_of(choice)
             },
             bookmarks: choice.bookmarks,

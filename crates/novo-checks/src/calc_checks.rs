@@ -648,6 +648,17 @@ pub(crate) fn protected_wires(
     symbol: &SymbolInstance,
 ) -> BTreeSet<WireId> {
     let mut wires = BTreeSet::new();
+    // In a crane the generator sized, an auxiliary contact or a coil of the device switches a
+    // control circuit, which the device's rating says nothing about (contact 13-14 is not a load
+    // side). Other projects keep their planned sizes as they are.
+    let sized_crane = project
+        .info()
+        .properties
+        .contains_key(crate::sizing_mismatch::PARTS_KEY);
+    let control = symbol.symbol.0.contains("/contacts/") || symbol.symbol.0.contains("/coils/");
+    if sized_crane && control {
+        return wires;
+    }
     for (index, pin) in symbol.pins.iter().enumerate() {
         let Ok(index) = u16::try_from(index) else {
             break;

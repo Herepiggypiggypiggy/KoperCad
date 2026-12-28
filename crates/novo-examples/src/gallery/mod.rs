@@ -689,14 +689,35 @@ pub(crate) fn smaller_box_problem(
     if new.0 > old.0 || new.1 > old.1 || new.2 > old.2 {
         return Some("brings signal wires closer to noisy ones");
     }
-    if !heat_no_worse(bare_margin(&trial, cab), bare_margin(now, cab))
-        || (matches!(cooling_for(now, cab), Cooled::Not)
-            && !matches!(cooling_for(&trial, cab), Cooled::Not))
-    {
+    if runs_hotter(now, &trial, cab) {
         return Some("runs hotter");
     }
     (!novo_layout::fit::every_device_goes_back(&trial, cab, &RuleSet::standard()))
         .then_some("leaves Place all unable to put a device back")
+}
+
+/// Whether the box of `trial` runs hotter than the box of `now`: it loses more of the device
+/// margin than [`heat_no_worse`] allows, or needs a cooling pair where `now` needs none.
+fn runs_hotter(now: &novo_core::Project, trial: &novo_core::Project, cab: StructureId) -> bool {
+    !heat_no_worse(bare_margin(trial, cab), bare_margin(now, cab))
+        || (matches!(cooling_for(now, cab), Cooled::Not)
+            && !matches!(cooling_for(trial, cab), Cooled::Not))
+}
+
+/// [`runs_hotter`] for `candidate` built on a copy of the project. A box that cannot be laid out
+/// is not judged on heat.
+pub(crate) fn smaller_box_runs_hotter(
+    now: &novo_core::Project,
+    cab: StructureId,
+    candidate: &novo_layout::fit::Candidate,
+    template: &novo_layout::enclosure::Enclosure,
+) -> bool {
+    let mut doc = novo_core::Document::new(now.clone());
+    let applied = doc.transact("Fit", |t| {
+        crate::build::clear_plan(t, cab)?;
+        novo_layout::fit::apply(t, cab, candidate, template)
+    });
+    applied.is_ok() && runs_hotter(now, &with_door_passage(doc.project(), cab), cab)
 }
 
 use novo_core::Opening as HeatOpening;

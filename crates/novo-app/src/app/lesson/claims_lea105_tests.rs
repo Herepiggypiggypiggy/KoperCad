@@ -219,3 +219,25 @@ fn the_drawing_pdf_ends_with_a_design_checks_page_naming_the_warning() {
     assert!(text.contains("Design checks"), "no Design checks page");
     assert!(text.contains("door"), "the door warning is not on it");
 }
+
+/// Lessons that walk the learner through the handover question need an open error or warning
+/// in their starting project, or the package is written at once and no question appears (B7-413).
+#[test]
+fn every_lesson_that_waits_for_the_handover_question_starts_with_an_open_problem() {
+    for id in ["first-handover", "handover-package", "tin-doc-handover-set"] {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.learn.use_progress_file(dir.path().join("learn.json"));
+        d.app.start_lesson(id);
+        for _ in 0..3 {
+            d.frame();
+        }
+        assert!(
+            d.app
+                .problems()
+                .iter()
+                .any(|p| p.severity != novo_checks::Severity::Info),
+            "{id}: nothing is open, so the handover asks no question"
+        );
+    }
+}
