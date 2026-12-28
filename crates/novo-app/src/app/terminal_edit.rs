@@ -628,11 +628,10 @@ impl NovoApp {
                 EditWindow::Style => ("Strip style", "terminal_style"),
                 EditWindow::StripTag(..) => ("Rename strip", "terminal_strip_tag"),
             };
-            // The title holds the whole strip tag: the window is as wide as it needs
-            // so the tag is never cut ("Renumber termi...1+CAB-X0").
-            let full = format!("{title} {tag}");
-            let width = (full.chars().count() as f32 * 8.5 + 90.0).clamp(420.0, 640.0);
-            let shown = super::panel::dialog(ctx, full, [width, 0.0])
+            // The strip tag is the first line inside: in the title of a docked pane it was
+            // cut in the middle ("Renumber termi...1+CAB-X0", PW-C-057).
+            let width = ((title.len() + tag.len()) as f32 * 8.5 + 90.0).clamp(420.0, 640.0);
+            let shown = super::panel::dialog(ctx, title, [width, 0.0])
                 .id(super::panel::keep_id(ctx, egui::Id::new(id)))
                 .scroll([false, true])
                 .open(super::panel::esc(ctx, &mut keep))
@@ -642,6 +641,7 @@ impl NovoApp {
                         "Every change here is previewed first, applies to this strip only and is \
 one undo step.",
                     );
+                    ui.label(egui::RichText::new(&tag).strong());
                     match &mut window {
                         EditWindow::Rename { find, replace } => {
                             ui.horizontal_wrapped(|ui| {
@@ -905,11 +905,17 @@ one undo step.",
                                     if !keys.iter().any(|k| *k == style.symbol.0) {
                                         ui.weak(style.symbol.0.clone());
                                     }
+                                    // Names, not symbol keys ("iec/terminals/terminal_pe", PW-C-058).
+                                    let names: Vec<String> = KINDS
+                                        .iter()
+                                        .map(|k| format!("{} symbol", novo_terminals::kind_label(*k)))
+                                        .collect();
+                                    let names: Vec<&str> = names.iter().map(String::as_str).collect();
                                     if novo_theme::kit::dropdown(
                                         ui,
                                         ("strip_style", kind as u8),
                                         &mut at,
-                                        &keys,
+                                        &names,
                                     ) {
                                         apply = Some(Apply::Style(
                                             kind,
