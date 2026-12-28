@@ -76,47 +76,42 @@ shot 07-palette
 key Enter
 wait 14
 shot 07-calc-open
-note step 8 read the drop: open the row of -Q1
+note step 8 read the drop: float the window so the row has room, then open it
 expect "Read the voltage drop"
-click 60 280
-wait 4
-expect "0.71"
 shot 08-read-drop
-wait 60
 click_text "Next"
-wait 40
-shot 08-after-next
-note step 9 long run 400 m (window stays; the Inspector is behind it, so fold the window)
-click 50 49
-wait 4
-scroll 1180 600 1000 line
-wait 4
-scroll 1180 600 -300 line
-wait 6
-shot 09-long-card
-click 1155 605
+wait 30
+note step 9 long run 400 m: float the window so the wire Inspector shows beside it
+click 1321 442
+wait 10
+click 983 605
 key ctrl+a
 text "400"
 key Enter
-wait 120
+wait 60
+click 33 389
+wait 10
+expect "7.15 / 5 %"
 shot 09-long-typed
+wait 30
 click_text "Next"
-wait 4
+wait 30
 note step 10 section 4
-scroll 1180 600 1000 line
-wait 6
+scroll 1100 560 1000 line
+wait 8
 shot 10-inspector-top
-click 1175 591
+click 1002 563
 key ctrl+a
 text "4"
 key Enter
-wait 5
-shot 10-section-typed
-click 50 49
-wait 5
+wait 60
 expect "4.47 / 5 %"
-shot 10-calc-after-section
+shot 10-section-typed
+wait 30
 click_text "Next"
-wait 4
+wait 30
 expect "What you can do now"
 shot 11-done
+click_text "Next"
+wait 30
+expect "All lessons"
