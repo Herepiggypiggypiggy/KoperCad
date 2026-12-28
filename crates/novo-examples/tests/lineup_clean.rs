@@ -147,3 +147,23 @@ fn lineup_terminals_fit_their_cable_and_current() {
     let supply = blocks_of(&rows, "L1");
     assert!(supply.iter().any(|o| o.is_none()), "{supply:?}");
 }
+
+/// A lineup with no section names gets the automatic names "Section 1", "Section 2"; the check
+/// and the notes name them once, not "Section Section 1" (PW-B-234), and the busbar is one size.
+#[test]
+fn automatic_section_names_are_not_prefixed_twice() {
+    let rows = vec![row("Pump", 14, 7.5, "dol", false, "")];
+    let got = lineup_from_rows(&rows, &supply()).unwrap();
+    let report = got.config.report(None);
+    assert!(report.contains("Section 1:"), "{report}");
+    assert!(!report.contains("Section Section"), "{report}");
+    for note in &got.notes {
+        assert!(!note.contains("Section Section"), "{note}");
+    }
+    assert!(
+        novo_examples::lineup::BUSBAR_REFERENCES
+            .iter()
+            .all(|r| r.source.contains("250 A")),
+        "the busbar reference names the size the sections are planned with"
+    );
+}

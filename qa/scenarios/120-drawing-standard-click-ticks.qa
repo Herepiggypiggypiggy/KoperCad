@@ -1,5 +1,6 @@
 @title The Drawing standard lesson ticks on a real click of NFPA
 @area Learn
+@auto_next
 @sizes 1366x768 1920x1080
 key ctrl+k
 wait 4
