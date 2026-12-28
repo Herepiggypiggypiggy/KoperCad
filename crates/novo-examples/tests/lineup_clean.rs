@@ -32,6 +32,8 @@ fn warnings(rows: &[FeederRow]) -> Vec<String> {
     let spec = built.lineup.build_spec().unwrap();
     let mut doc = Document::default();
     novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    // As the app does: the sizing pass runs on every lineup it creates.
+    novo_examples::calc_inputs::complete(&mut doc).unwrap();
     let project = doc.project();
     novo_reports::issues::open(project)
         .iter()

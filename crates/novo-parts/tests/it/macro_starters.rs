@@ -242,8 +242,9 @@ fn safety_macro_wires_both_channels_and_both_contactors() {
         .iter()
         .filter(|m| matches!(m, Record::Wire(_)))
         .count();
-    // Reset, two channels out and back, two coil feeds.
-    assert_eq!(wires, 7);
+    // Reset, two channels out and back, two coil feeds, three main poles in
+    // series, 13-14 in series, and the two wires of the feedback loop.
+    assert_eq!(wires, 13);
     // Pin level: reset on S34, channel 1 on S11/S12, channel 2 on S21/S22,
     // coils on the 14 and 24 safety contacts.
     let mut pair = Vec::new();
@@ -320,4 +321,31 @@ fn a_starter_the_user_deleted_or_renamed_is_not_installed_again() {
         "{names:?}"
     );
     assert!(names.contains(&"My star delta".to_string()), "{names:?}");
+}
+
+/// A library installed by an earlier build holds the emergency stop macro
+/// that draws coils only. An untouched copy gets the complete circuit; a copy
+/// the user changed is theirs.
+#[test]
+fn an_untouched_coils_only_emergency_stop_macro_is_brought_up_to_date() {
+    let path = "Starter/Emergency stop with safety relay.kcmacro";
+    let dir = tempfile::tempdir().unwrap();
+    let lib = MacroLibrary::new(dir.path().join("Macros"), "user");
+    lib.install_starters().unwrap();
+    let old = novo_parts::estop_relay_lesson_drawing().unwrap();
+    lib.replace(path, &old).unwrap();
+    lib.install_starters().unwrap();
+    let now = lib.load(path).unwrap();
+    assert_eq!(
+        count(&now, "iec/contactors/main_3p"),
+        2,
+        "{}",
+        now.description
+    );
+
+    let mut edited = old.clone();
+    edited.definition.members.pop();
+    lib.replace(path, &edited).unwrap();
+    lib.install_starters().unwrap();
+    assert_eq!(lib.load(path).unwrap().definition, edited.definition);
 }

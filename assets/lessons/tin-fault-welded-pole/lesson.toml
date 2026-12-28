@@ -90,8 +90,8 @@ options_nl = [
   "Alleen V1 staat onder spanning",
 ]
 answer = 2
-why = "Only V1 is live: one pole of the contactor still passes its phase while the other two are open. Nothing was pressed, so the control circuit is at rest."
-why_nl = "Alleen V1 is onder spanning: een pool van de contactor laat nog zijn fase door terwijl de andere twee open zijn. Er is niets ingedrukt, dus de stuurketen is in rust."
+why = "Only V1 is live; U1 and W1 are dead. Nothing was pressed, so the control circuit is at rest, and still one phase reaches the motor."
+why_nl = "Alleen V1 staat onder spanning; U1 en W1 niet. Er is niets ingedrukt, dus de stuurketen is in rust, en toch bereikt er een fase de motor."
 
 [[step]]
 id = "kind"
@@ -116,8 +116,8 @@ solve = [ { choose = 3 } ]
 options = ["A supply phase is lost, so one motor terminal stays live", "The stop button is stuck, so the control circuit keeps feeding the coil", "The coil is stuck on, so the contactor never lets go", "One main contact of the contactor stays welded closed"]
 options_nl = ["Een voedingsfase is verloren, dus een motorklem blijft onder spanning", "De stopknop zit vast, dus het stuurcircuit blijft de spoel voeden", "De spoel zit vast aan, dus de contactor laat nooit los", "Een hoofdcontact van de contactor is vastgelast"]
 answer = 3
-why = "Nobody pressed start and the control circuit is at rest, yet one motor terminal has voltage. The control circuit is not at fault: one power contact of the contactor still conducts. A lost phase would show less voltage, not a terminal that stays live. A stuck stop button or a coil stuck on would keep the whole contactor pulled in, and then all three poles would conduct."
-why_nl = "Niemand drukte op start en het stuurcircuit is in rust, toch staat er spanning op een motorklem. Het stuurcircuit is niet de oorzaak: een vermogenscontact van de contactor geleidt nog. Een verloren fase zou minder spanning tonen, geen klem die onder spanning blijft. Een vastzittende stopknop of een spoel die vastzit aan zou de hele contactor aangetrokken houden, en dan geleiden alle drie de polen."
+why = "Nobody pressed start and the control circuit is at rest, yet one motor terminal has voltage. A lost phase would show less voltage, not a terminal that stays live. A stuck stop button or a coil stuck on would keep the whole contactor pulled in, and then all three terminals would be live. Only one path is closed where it should be open."
+why_nl = "Niemand drukte op start en het stuurcircuit is in rust, toch staat er spanning op een motorklem. Een verloren fase zou minder spanning tonen, geen klem die onder spanning blijft. Een vastzittende stopknop of een spoel die vastzit aan zou de hele contactor aangetrokken houden, en dan staan alle drie de klemmen onder spanning. Er is maar een weg dicht die open hoort te zijn."
 
 [[step]]
 id = "find"
@@ -160,8 +160,8 @@ options_nl = [
   "De stopknop -S0",
 ]
 answer = 2
-why = "The contactor -K1 is where the fault is. The Inspector may show a longer name such as =A1+CAB-F2: the tag is the short part."
-why_nl = "De fout zit bij de contactor -K1. De Inspector kan een langere naam tonen, zoals =A1+CAB-F2: de tag is het korte deel."
+why = "The contactor -K1 is where the fault is. The Inspector may show a longer name such as =A1+CAB-K1: the tag is the short part."
+why_nl = "De fout zit bij de contactor -K1. De Inspector kan een langere naam tonen, zoals =A1+CAB-K1: de tag is het korte deel."
 
 [[step]]
 id = "repair"
@@ -251,8 +251,8 @@ id = "report-back"
 title = "Write the fault report"
 title_nl = "Schrijf het storingsrapport"
 text = """
-A good fault report has four lines: what the operator saw, what kind of fault it is, which device, and what was done. Write it for this one: which pole, and what a stopped motor with one live terminal means for whoever opens the terminal box.
+A good fault report has four lines: what the operator saw, what kind of fault it is, which device, and what was done. Write it on paper for this one: which pole, and what a stopped motor with one live terminal means for whoever opens the terminal box.
 """
 text_nl = """
-Een goed storingsrapport heeft vier regels: wat de bediener zag, wat voor fout het is, welk apparaat en wat er is gedaan. Schrijf het voor deze fout: welke pool, en wat een gestopte motor met een spanningvoerende klem betekent voor wie de klemmenkast opent.
+Een goed storingsrapport heeft vier regels: wat de bediener zag, wat voor fout het is, welk apparaat en wat er is gedaan. Schrijf het op papier voor deze fout: welke pool, en wat een gestopte motor met een spanningvoerende klem betekent voor wie de klemmenkast opent.
 """
