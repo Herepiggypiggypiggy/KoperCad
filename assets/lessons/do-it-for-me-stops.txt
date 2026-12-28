@@ -307,6 +307,7 @@ protection-and-single-line/rating
 protection-and-single-line/selectivity
 protection-and-single-line/starters
 rails-and-ducts/cut-list
+rails-and-ducts/pick-row
 rails-and-ducts/plate-card
 rails-and-ducts/rules-window
 reversing-starter/forward
