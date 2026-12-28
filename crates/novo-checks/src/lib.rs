@@ -83,6 +83,7 @@
 //! | [`PowerConverterVoltage`](ProblemKind::PowerConverterVoltage) | info | A power supply or transformer with no output voltage typed on the device or stated by its part |
 //! | [`TransformerTap`](ProblemKind::TransformerTap) | warning | A single-phase transformer supplied more than 5 % from the rating of its primary tap, or on two taps |
 //! | [`SourceInterlock`](ProblemKind::SourceInterlock) | warning | Two contactors that feed one load from different supplies (a bypass beside a drive output, a reversing pair) where the coil circuit of one does not hold a break contact of the other; a stated `mechanical_interlock` silences it (`source_interlock`) |
+//! | [`IncomingSupply`](ProblemKind::IncomingSupply) | warning, error above the rating, info where a figure is missing | The incoming switch or main fuse against the estimated demand (rated current) and the supply's fault current (short-circuit rating); a missing figure is said to be not known (`incoming_supply`) |
 //! | [`StarterCoordination`](ProblemKind::StarterCoordination) | warning | A motor starter whose maker-stated coordination type is below the type the project needs (default 2), or is tested only up to a current below the fault current at the starter; nothing is said when the maker states nothing |
 //! | [`TransformerRegulation`](ProblemKind::TransformerRegulation) | warning | A transformer with a rated power whose secondary sags below 95 % under the load of the drawing (every contact closed), falls below 85 % while the coils one command switches together pull in, or is loaded beyond its rating |
 //! | [`SizingMismatch`](ProblemKind::SizingMismatch) | warning | A motor of a project made from a sizing whose power in the drawing is not the power the sizing gave |
@@ -147,6 +148,7 @@ mod emc;
 pub mod energy;
 pub mod feeding;
 mod house_rules;
+mod incoming_supply;
 mod more_rules;
 pub mod motor_start;
 mod net_shorts;
@@ -419,6 +421,10 @@ pub enum ProblemKind {
     /// type the project needs, or is tested below the fault current at the
     /// starter (`starter_coordination`).
     StarterCoordination,
+    /// The incoming switch or main fuse against the project: the estimated demand above its rated
+    /// current, the supply's fault current above its short-circuit rating, or a figure the
+    /// comparison needs that is not known (`incoming_supply`).
+    IncomingSupply,
     /// Two contactors that feed one load from different supplies (a bypass beside a drive output,
     /// forward and reverse) without a break contact of each in the other's coil circuit or a
     /// stated mechanical interlock (`source_interlock`).
@@ -507,7 +513,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 96] = [
+    pub const ALL: [ProblemKind; 97] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -604,6 +610,7 @@ impl ProblemKind {
         ProblemKind::MotorStart,
         ProblemKind::StarterCoordination,
         ProblemKind::SourceInterlock,
+        ProblemKind::IncomingSupply,
     ];
 
     pub fn severity(self) -> Severity {
@@ -693,6 +700,7 @@ impl ProblemKind {
             | ProblemKind::MotorStart
             | ProblemKind::StarterCoordination
             | ProblemKind::SourceInterlock
+            | ProblemKind::IncomingSupply
             | ProblemKind::Plc => Severity::Warning,
             ProblemKind::MissingPart
             | ProblemKind::UnplacedDevice
@@ -741,6 +749,7 @@ impl ProblemKind {
             ProblemKind::MotorStart => "Motor start",
             ProblemKind::StarterCoordination => "Starter coordination",
             ProblemKind::SourceInterlock => "Source interlock",
+            ProblemKind::IncomingSupply => "Incoming supply",
             ProblemKind::ProtectiveConductor => "Protective conductor",
             ProblemKind::ResidualCurrent => "Residual current protection",
             ProblemKind::UnplacedDevice => "Unplaced device",
@@ -843,6 +852,7 @@ impl ProblemKind {
             ProblemKind::MotorStart => "check.motor_start",
             ProblemKind::StarterCoordination => "check.starter_coordination",
             ProblemKind::SourceInterlock => "check.source_interlock",
+            ProblemKind::IncomingSupply => "check.incoming_supply",
             ProblemKind::ProtectiveConductor => "check.protective_conductor",
             ProblemKind::ResidualCurrent => "check.residual_current",
             ProblemKind::CableRating => "check.cable_rating",
@@ -1101,6 +1111,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     transformer_regulation::run(&cx, netlist, &mut problems);
     sizing_mismatch::run(&cx, &mut problems);
     starter_coordination::run(&cx, netlist, &mut problems);
+    incoming_supply::run(&cx, &mut problems);
     calc_checks::run(&cx, netlist, &mut problems);
     wire_size::problems(&cx, &calc::tables::TableSet::builtin(), &mut problems);
     terminal_range::problems(&cx, &calc::tables::TableSet::builtin(), &mut problems);
