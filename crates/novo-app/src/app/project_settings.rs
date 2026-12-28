@@ -284,6 +284,10 @@ impl NovoApp {
                             let response =
                                 ui.add(egui::TextEdit::singleline(text).desired_width(field_width));
                             info_changed |= response.lost_focus();
+                            // Tab can land on a field below the edge of the window.
+                            if response.gained_focus() {
+                                response.scroll_to_me(None);
+                            }
                         };
                         if stacked {
                             ui.label(egui::RichText::new(*label).weak());
