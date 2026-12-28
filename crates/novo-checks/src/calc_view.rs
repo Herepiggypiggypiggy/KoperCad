@@ -749,23 +749,12 @@ fn motor_starters(
                 tag,
                 missing: Vec::new(),
                 notes: vec![format!(
-                    "fed by the drive {drive}: no starter is proposed; its cable is judged under Circuits"
+                    "fed by the drive {drive}: no starter is proposed (the starting methods compare what would apply without it); its cable is judged under Circuits"
                 )],
                 result: None,
-                // Of the starting methods only the drive's own applies here.
-                starting: crate::motor_start::motor_start(cx, study, device).map(|mut start| {
-                    let drive = start
-                        .compared
-                        .iter()
-                        .find(|o| matches!(o.method, crate::calc::start::Method::Drive { .. }))
-                        .cloned();
-                    if let Some(drive) = drive {
-                        start.compared = vec![drive.clone()];
-                        start.chosen = drive;
-                        start.recommended = None;
-                    }
-                    start
-                }),
+                // The comparison of methods stays: it is how one sees what the
+                // drive saves over starting the motor without it.
+                starting: crate::motor_start::motor_start(cx, study, device),
             });
             continue;
         }
