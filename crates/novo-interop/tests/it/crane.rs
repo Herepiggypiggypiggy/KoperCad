@@ -59,8 +59,9 @@ fn the_newest_version_is_read_and_the_plan_says_what_it_took() {
 
 #[test]
 fn applying_names_the_project_and_is_one_undo_step() {
-    let (plan, _, _) = plan_crane(&Project::new("x"), &fixture(), &PxfOptions::default()).unwrap();
-    let mut doc = Document::new(Project::new("x"));
+    let base = Project::new("x");
+    let (plan, _, _) = plan_crane(&base, &fixture(), &PxfOptions::default()).unwrap();
+    let mut doc = Document::new(base.clone());
     plan.apply(&mut doc).unwrap();
     let p = doc.project();
     assert_eq!(p.info().name, "DEMO-1 Demo slewing crane");
@@ -88,7 +89,7 @@ fn applying_names_the_project_and_is_one_undo_step() {
     );
     assert_eq!(roles(|r| matches!(r, SymbolRole::Interruption { .. })), 2);
     // KoperCAD's own nets equal EPLAN's rules.
-    let mut again = Document::new(Project::new("x"));
+    let mut again = Document::new(base.clone());
     let (_, _, check) = plan.apply_checked(&mut again).unwrap().unwrap();
     assert!(check.unwrap().agrees());
     assert!(doc.undo().unwrap().is_some(), "one undo step");
@@ -107,7 +108,8 @@ fn a_real_project_imports_with_its_cables_and_terminals() {
     let Some(path) = std::env::var_os("KOPERCAD_CRANE_EPJ").map(PathBuf::from) else {
         return;
     };
-    let (plan, _, _) = plan_crane(&Project::new("x"), &path, &PxfOptions::default()).unwrap();
+    let base = Project::new("x");
+    let (plan, _, _) = plan_crane(&base, &path, &PxfOptions::default()).unwrap();
     let r = plan.report();
     assert!(r.count_of("devices") > 0, "{}", r.text());
     assert!(r.count_of("terminals") > 0, "{}", r.text());
@@ -126,8 +128,9 @@ fn non_finite_numbers_in_a_file_never_reach_the_model() {
         .replace(r#"A762="50/150""#, r#"A762="1e308/150""#);
     assert_ne!(bad, text);
     let file = read_pxf_str(&bad).unwrap();
-    let plan = plan_pxf(&Project::new("x"), &file, &PxfOptions::default());
-    let mut doc = Document::new(Project::new("x"));
+    let base = Project::new("x");
+    let plan = plan_pxf(&base, &file, &PxfOptions::default());
+    let mut doc = Document::new(base.clone());
     plan.apply(&mut doc).unwrap();
     let finite = |p: novo_core::Point| p.x.is_finite() && p.y.is_finite();
     for s in doc.project().symbols() {
@@ -151,8 +154,9 @@ fn non_finite_numbers_in_a_file_never_reach_the_model() {
 fn a_symbol_is_drawn_with_the_artwork_and_pins_the_file_gives_it() {
     use novo_core::{Point, SymbolRole, Value};
     use novo_symbols::{Graphic, drawn};
-    let (plan, _, _) = plan_crane(&Project::new("x"), &fixture(), &PxfOptions::default()).unwrap();
-    let mut doc = Document::new(Project::new("x"));
+    let base = Project::new("x");
+    let (plan, _, _) = plan_crane(&base, &fixture(), &PxfOptions::default()).unwrap();
+    let mut doc = Document::new(base.clone());
     plan.apply(&mut doc).unwrap();
     let p = doc.project();
     let coil = p

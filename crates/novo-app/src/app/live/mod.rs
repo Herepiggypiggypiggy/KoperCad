@@ -2079,10 +2079,11 @@ impl NovoApp {
             let name = |s: SymbolId| symbol_name(project, s);
             match target {
                 Target::Wire(id) => {
-                    wires
-                        .iter()
-                        .find(|w| w.id == id)
-                        .and_then(|w| w.net)
+                    // Asked of the wire itself, not of its place on a current path: a
+                    // broken wire has no such place and still needs its answer.
+                    project
+                        .wire(id)
+                        .and_then(|w| solved.wire_net(w))
                         .map(|net| {
                             novo_sim::explain::answer_net(
                                 project,
@@ -2401,7 +2402,10 @@ impl NovoApp {
                     .interactable(false)
                     .fixed_pos(pointer + egui::vec2(14.0, 14.0))
                     .show(ctx, |ui| {
-                        egui::Frame::popup(ui.style()).show(ui, |ui| ui.label(text));
+                        // The area keeps the last tip's width: a longer one must not wrap
+                        // into it, a word to a line (PC2-357).
+                        egui::Frame::popup(ui.style())
+                            .show(ui, |ui| ui.add(egui::Label::new(text).extend()));
                     });
             }
         }
@@ -2833,7 +2837,7 @@ impl NovoApp {
             }
             if super::panel_dock::slot_of(ui.ctx(), "live_card").is_none()
                 && ui
-                    .small_button("✕ Close")
+                    .small_button("× Close")
                     .on_hover_text(super::tips::hover(ui.ctx(), "Close", "sim.live"))
                     .clicked()
             {
@@ -3029,13 +3033,15 @@ impl NovoApp {
                 // who clicked Why? sees it without scrolling by hand (KOP-408 step 4).
                 let seen = egui::Id::new("live_why_seen");
                 let key = (a.title.clone(), a.lines.len());
-                if ui.data(|d| d.get_temp::<(String, usize)>(seen)).as_ref() != Some(&key) {
+                let mut fresh =
+                    ui.data(|d| d.get_temp::<(String, usize)>(seen)).as_ref() != Some(&key);
+                if fresh {
                     title.scroll_to_me(Some(egui::Align::Min));
                     ui.data_mut(|d| d.insert_temp(seen, key));
                 }
                 for line in &a.lines {
                     if let Some(symbol) = line.symbol {
-                        if ui
+                        let named = ui
                             .add(
                                 egui::Label::new(
                                     egui::RichText::new(&line.text)
@@ -3045,9 +3051,16 @@ impl NovoApp {
                                 .wrap()
                                 .sense(egui::Sense::click()),
                             )
-                            .on_hover_text("Ask why about this one")
-                            .clicked()
-                        {
+                            .on_hover_text("Ask why about this one");
+                        // In a card only a few lines tall the title alone would push the
+                        // first named contact out of sight: that line is the answer.
+                        if std::mem::take(&mut fresh) {
+                            // No width, at the left edge: only the height scrolls.
+                            let mut rect = named.rect;
+                            rect.set_width(0.0);
+                            ui.scroll_to_rect(rect, Some(egui::Align::Max));
+                        }
+                        if named.clicked() {
                             follow = Some(symbol);
                         }
                     } else {
@@ -3297,10 +3310,13 @@ impl NovoApp {
         // A card button works the device without selecting it: a selection opens the Inspector,
         // which squeezes the card so that the other buttons drop out of sight.
         self.live_hold(ctx, pressed, driven, !from_card);
-        if let Some((symbol, group, together)) = clicked
-            && !driven.contains(&symbol)
-        {
-            if from_card {
+        if let Some((symbol, group, together)) = clicked {
+            if driven.contains(&symbol) {
+                // It follows its coil, so a click cannot work it; it still selects (R2B55-2).
+                if !from_card {
+                    self.live_select(symbol);
+                }
+            } else if from_card {
                 self.live_pole_flip(symbol, group, together);
             } else {
                 self.live_pole_clicked(symbol, group, together);
@@ -3506,7 +3522,13 @@ impl NovoApp {
     fn live_pole_flip(&mut self, symbol: SymbolId, group: usize, together: bool) {
         self.learn_event(novo_learn::Event::Clicked("live.pole".to_owned()));
         self.wb.live.refused = None;
-        if self.live_switch_on_tripped(symbol) {
+        // Pulling a blown fuse is only pulling it: no word about the trip (PC2-200).
+        let hidden_fuse = self.wb.live.defects.any_masked()
+            && self
+                .backend
+                .document()
+                .is_some_and(|d| is_fuse(d.project(), symbol));
+        if !hidden_fuse && self.live_switch_on_tripped(symbol) {
             return;
         }
         if together {
@@ -4177,5 +4199,42 @@ mod lesson_badge_tests {
         d.app.live_pole_clicked(badge.symbol, badge.group, true);
         d.frame();
         assert!(d.app.canvas.schematic().unwrap().selection().is_empty());
+    }
+}
+
+#[cfg(test)]
+mod fuse_card_tests {
+    use super::{is_fuse, operators};
+    use novo_core::{DeviceTag, Document, Page, Pin, Placement, Point, SymbolInstance, SymbolRole};
+
+    /// PC2-200: the card said "breaker, off, Switch on" for a blown fuse and gave the fault away.
+    #[test]
+    fn a_blown_fuse_reads_as_a_fuse_left_in() {
+        let mut doc = Document::default();
+        let ((page, symbol), _) = doc
+            .transact("set up", |tx| {
+                let page = tx.add_page("1")?;
+                tx.update::<Page>(page, |p| p.structure = "+CAB".parse().unwrap())?;
+                let f = tx.add_device(DeviceTag::parse("-F1").unwrap(), "")?;
+                let symbol = tx.place_symbol(
+                    page,
+                    "iec/protection/fuse",
+                    Placement::at(Point::new(40.0, 40.0)),
+                    vec![Pin::new("1", 0.0, 0.0), Pin::new("2", 0.0, 10.0)],
+                    SymbolRole::Device {
+                        device: f,
+                        main: true,
+                    },
+                )?;
+                tx.update::<SymbolInstance>(symbol, |s| s.pass_through = vec![vec![0, 1]])?;
+                Ok((page, symbol))
+            })
+            .unwrap();
+        let project = doc.project();
+        assert!(is_fuse(project, symbol));
+        let rest = novo_sim::rest_state(project);
+        let ops = operators(project, page, &rest);
+        let op = &ops[0];
+        assert_eq!((op.kind, op.state, op.action), ("fuse", "fitted", "Pull"));
     }
 }

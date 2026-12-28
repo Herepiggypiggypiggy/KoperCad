@@ -202,6 +202,7 @@ pub static FAMILIES: &[Family] = &[
         title: "Connection points of parts",
         what: "Each wire fits the connection point it ends on: within the conductor range the part states, no more conductors than the point takes, and a ferrule where the part asks for one.",
         kinds: &[
+            ProblemKind::PeBlock,
             ProblemKind::WireRange,
             ProblemKind::PointOccupied,
             ProblemKind::FerruleUse,

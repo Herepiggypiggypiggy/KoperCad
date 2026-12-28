@@ -44,11 +44,11 @@ Eén toets zet hem aan. Er verschijnt een kaart en de draden krijgen de kleur va
 """
 how = [
   "Press {key:sim.live} to switch it on.",
-  "The card {ui:live.card} opens. It says nothing is switched on yet.",
+  "The card {ui:live.card} opens. It says At rest.",
 ]
 how_nl = [
   "Druk op {key:sim.live} om hem aan te zetten.",
-  "De kaart {ui:live.card} opent. Hij zegt dat er nog niets aan staat.",
+  "De kaart {ui:live.card} opent. Hij zegt At rest (in rust).",
 ]
 demo = [
   { press = "sim.live" },
@@ -70,12 +70,12 @@ text_nl = """
 De installatie is in rust. De automaten staan aan en de stopknop is gesloten: hij laat stroom door tot je hem indrukt. De startknop is open, dus de spoel krijgt niets. Beide knoppen staan op de pagina **Control circuit**, die je in de volgende stap opent.
 """
 how = [
-  "Read the status line at the bottom of the window.",
+  "Read the top of the card {ui:live.card}: At rest, and under it the page that has the buttons.",
   "A round badge sits on every switch: empty is open, green is closed.",
   "The other buttons on the card, such as Details and Protection, are for later lessons.",
 ]
 how_nl = [
-  "Lees de statusregel onderaan het venster.",
+  "Lees de bovenkant van de kaart {ui:live.card}: At rest (in rust), en daaronder de pagina met de knoppen.",
   "Op elke schakelaar staat een ronde knop: leeg is open, groen is gesloten.",
   "De andere knoppen op de kaart, zoals Details en Protection, zijn voor latere lessen.",
 ]

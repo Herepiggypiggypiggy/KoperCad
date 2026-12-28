@@ -123,8 +123,8 @@ manual = "A looking step: the learner reads the drawing or the Problems list, wh
 
 [[step]]
 id = "clean"
-title = "The check finds nothing to say"
-title_nl = "De controle vindt niets te melden"
+title = "Nothing about the interlock"
+title_nl = "Niets over de vergrendeling"
 text = """
 Open Problems at the bottom. The list has the loose ends of a macro that has no parts yet, such as -F1: 1, 3, 5 not connected and -K1: A2 not connected. None of its lines is about an interlock: the drawing holds both break contacts.
 """
