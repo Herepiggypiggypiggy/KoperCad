@@ -2218,3 +2218,19 @@ mod predict_view_tests {
         assert!(view.shows_why());
     }
 }
+
+#[cfg(test)]
+mod show_text_words_tests {
+    use novo_learn::{Lang, UiStrings};
+
+    /// The card's "Show text" button reads its label through the same lookup in both languages.
+    /// The card language cannot be set in the app, so Dutch is covered here and not by a picture.
+    #[test]
+    fn show_text_has_english_and_dutch_words_in_the_shipped_file() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets/lessons/ui.toml");
+        let text = std::fs::read_to_string(path).expect("assets/lessons/ui.toml");
+        let ui = UiStrings::parse(&text).expect("ui.toml parses");
+        assert_eq!(ui.get("show_text", Lang::En), "Show text");
+        assert_eq!(ui.get("show_text", Lang::Nl), "Toon tekst");
+    }
+}

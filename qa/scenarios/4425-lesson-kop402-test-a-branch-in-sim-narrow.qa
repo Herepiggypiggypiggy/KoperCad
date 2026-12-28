@@ -28,12 +28,6 @@ text defects
 wait 6
 key Enter
 wait 20
-click 1061 72
-wait 8
-click 1351 130
-wait 10
-click 1061 72
-wait 8
 click_text "Live potentials"
 wait 8
 click_text "Contact welded closed"
@@ -78,9 +72,6 @@ try click_text "Next"
 wait 12
 note step 5 hypothesis two
 expect "Hypothesis two: the motor end"
-# Fold the lesson card so the Repair button is on screen.
-click 1061 72
-wait 8
 click_text "Repair" Button
 wait 20
 click_text "Supply lost (phase, fuse)"
@@ -130,9 +121,6 @@ try click_text "Next"
 wait 12
 note step 7 hypothesis three
 expect "Hypothesis three: wire 3"
-# Fold the lesson card so the Repair button is on screen.
-click 1061 72
-wait 8
 click_text "Repair" Button
 wait 20
 click_text "Conductor broken at a pin"
@@ -179,14 +167,9 @@ try click_text "Next"
 wait 12
 note step 9 clean up
 expect "Leave the plant as you found it"
-# Fold the lesson card so the Repair button is on screen.
-click 1061 72
-wait 8
 click_text "Repair" Button
 wait 20
 shot 09-clean
-click 1061 72
-wait 10
 check_layout
 note step 10 report-back
 expect "What the test proved"
