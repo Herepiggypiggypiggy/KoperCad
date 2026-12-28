@@ -1746,6 +1746,15 @@ impl NovoApp {
         }
         self.learn.log_step = Some(now);
         self.wb.live.measure.clear_taken();
+        // A step that asks for a reading asks for it to be taken now: leads left on from an
+        // earlier step would tick it before the learner did anything (B7-624, 633).
+        if self.learn.run.as_ref().is_some_and(|r| {
+            r.step()
+                .and_then(|s| s.expect.as_ref())
+                .is_some_and(novo_learn::Check::has_measured)
+        }) {
+            self.wb.live.measure.clear_probes();
+        }
         self.learn.log_marked.clear();
         self.learn.log_row = None;
         if show.is_some() {

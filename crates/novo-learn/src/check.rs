@@ -612,6 +612,16 @@ impl Check {
         }
     }
 
+    /// Whether the check asks for a meter reading somewhere in it.
+    pub fn has_measured(&self) -> bool {
+        match self {
+            Check::Measured(_) => true,
+            Check::All(v) | Check::Any(v) => v.iter().any(Check::has_measured),
+            Check::Not(c) => c.has_measured(),
+            _ => false,
+        }
+    }
+
     /// Whether the check holds because something is absent (it has a `not`).
     pub fn has_negation(&self) -> bool {
         match self {
