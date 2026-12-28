@@ -742,17 +742,7 @@ impl NovoApp {
         let project = doc.project();
         let heat_project: &Project = choice.as_deref().unwrap_or(project);
 
-        // The panels: every location with pages, plus every enclosure, each
-        // named by its location alone (no plant tag).
-        let mut locations: Vec<DeviceTag> =
-            project.panels().into_iter().map(|p| p.location).collect();
-        for s in project.structures().filter(|s| s.enclosure) {
-            let panel = panel_of(&s.tag);
-            if !locations.contains(&panel) {
-                locations.push(panel);
-            }
-        }
-        locations.retain(|l| !l.is_empty());
+        let locations = surfaces::panel_locations(project);
         // A panel set from a full structure tag is the same panel.
         if let Some(l) = &mut self.cabinet.location {
             *l = panel_of(l);
@@ -763,12 +753,7 @@ impl NovoApp {
             .as_ref()
             .is_none_or(|l| !locations.contains(l))
         {
-            // The first panel that is a cabinet, before a field location.
-            self.cabinet.location = locations
-                .iter()
-                .find(|l| panel_enclosure(project, l).is_some())
-                .or_else(|| locations.first())
-                .cloned();
+            self.cabinet.location = surfaces::default_panel(project, &locations);
             self.cabinet.result = None;
             self.cabinet.preview = None;
             self.cabinet.surface_preview.clear();
@@ -1123,11 +1108,6 @@ impl NovoApp {
                             let current = picked.clone().unwrap_or_else(|| MAIN_PLATE.to_owned());
                             let combo = egui::ComboBox::from_id_salt("cabinet_surface")
                                 .selected_text(current.clone());
-                            let popup = ui.make_persistent_id("cabinet_surface").with("popup");
-                            self.cabinet.surface_popup = Some(popup);
-                            if std::mem::take(&mut self.cabinet.surface_open) {
-                                egui::Popup::open_id(ui.ctx(), popup);
-                            }
                             let r = combo.show_ui(ui, |ui| {
                                 for row in &sum.rows {
                                     let on = row.name == current;
@@ -1139,6 +1119,13 @@ impl NovoApp {
                                     }
                                 }
                             });
+                            // egui's own id of the list; one made from the salt by hand
+                            // did not match, so the command opened nothing (PW-C-078).
+                            let popup = r.response.id.with("popup");
+                            self.cabinet.surface_popup = Some(popup);
+                            if std::mem::take(&mut self.cabinet.surface_open) {
+                                egui::Popup::open_id(ui.ctx(), popup);
+                            }
                             let r = r.response.on_hover_text(
                                 "Surface to work on (View > Cabinet > Cabinet surfaces)",
                             );

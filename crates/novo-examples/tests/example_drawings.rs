@@ -355,11 +355,7 @@ fn no_example_motor_is_on_a_protector_that_is_too_small_for_it(built: &[Built]) 
 /// Faults the check `DeadSafetyOutput` found when it was added; each is a real drawing fault with
 /// an owner (the crane pages thread, the lesson writer, the starter macro thread). Remove an entry
 /// when its drawing is fixed; a new hit outside this list fails the test.
-const KNOWN_DEAD_SAFETY_OUTPUTS: &[&str] = &[
-    "crane-cabinet-vfd-hoist",
-    "gantry-crane",
-    "two-crane-runway",
-];
+const KNOWN_DEAD_SAFETY_OUTPUTS: &[&str] = &[];
 
 /// A contactor or relay that a safety relay drives must have a contact connected somewhere: with none,
 /// the emergency stop switches nothing through it.

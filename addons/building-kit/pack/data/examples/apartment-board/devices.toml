@@ -142,8 +142,8 @@ reason = "planning article of the Building kit, no maker part chosen; no let-thr
 rated_current_a = 63.0
 
 [[article]]
-id = "SWD-2P-40A"
-description = "Switch-disconnector 2 pole, 40 A"
+id = "SWD-2P-63A"
+description = "Switch-disconnector 2 pole, 63 A"
 size = [36.0, 90.0, 70.0]
 loss_w = 1.0
 generic = true
@@ -151,12 +151,12 @@ reason = "planning article of the Building kit, no maker part chosen; no let-thr
 
 [article.props]
 poles = 2.0
-rated_current_a = 40.0
+rated_current_a = 63.0
 
 [[device]]
 tag = "=APT+CAB-Q1"
 description = "Main switch"
-article = "SWD-2P-40A"
+article = "SWD-2P-63A"
 
 [device.props]
 

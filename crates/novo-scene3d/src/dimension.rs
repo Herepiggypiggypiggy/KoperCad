@@ -165,7 +165,15 @@ pub fn dimensions_in(
     let shell = bounds_of(scene, ItemKind::Enclosure);
     let overall = shell.or(plate);
     if let Some(b) = overall.filter(|b| !b.is_empty()) {
-        overall_lines(&b, shell.is_some(), unit, &mut out);
+        // Without a chosen enclosure the box is drawn flush with the plate,
+        // so its width and height are the plate's, not a cabinet's.
+        let flush = shell.is_some()
+            && plate.is_some_and(|p| {
+                let same = |a: f32, b: f32| (a - b).abs() < 1.0;
+                same(p.max.x - p.min.x, b.max.x - b.min.x)
+                    && same(p.max.y - p.min.y, b.max.y - b.min.y)
+            });
+        overall_lines(&b, shell.is_some(), flush, unit, &mut out);
     }
     let mut chosen = selection.iter().filter_map(|id| scene.get(*id));
     if let (Some(item), None) = (chosen.next(), chosen.next())
@@ -217,20 +225,26 @@ fn bounds_of(scene: &Scene, kind: ItemKind) -> Option<Aabb> {
 /// left edge, each standing off so the line does not cover the box. Without
 /// a shell the box is only the plate, whose third side is its thickness, not
 /// a depth of the enclosure: then there is no depth line.
-fn overall_lines(b: &Aabb, has_shell: bool, unit: LengthUnit, out: &mut Vec<Dimension>) {
+fn overall_lines(
+    b: &Aabb,
+    has_shell: bool,
+    flush: bool,
+    unit: LengthUnit,
+    out: &mut Vec<Dimension>,
+) {
     let z = b.max.z;
     out.push(line(
         Vec3::new(b.min.x, b.min.y - STAND_OFF_MM, z),
         Vec3::new(b.max.x, b.min.y - STAND_OFF_MM, z),
         Role::Overall,
-        "W",
+        if flush { "Plate W" } else { "W" },
         unit,
     ));
     out.push(line(
         Vec3::new(b.min.x - STAND_OFF_MM, b.min.y, z),
         Vec3::new(b.min.x - STAND_OFF_MM, b.max.y, z),
         Role::Overall,
-        "H",
+        if flush { "Plate H" } else { "H" },
         unit,
     ));
     if has_shell && b.max.z - b.min.z > 0.5 {
