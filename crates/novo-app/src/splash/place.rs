@@ -128,4 +128,30 @@ mod tests {
         let at = small.centred(Vec2::new(780.0, 440.0), Vec2::new(1920.0, 1080.0), 1.0);
         assert_eq!(at, Pos2::new(210.0, 180.0));
     }
+
+    #[test]
+    fn a_main_window_left_of_a_portrait_primary_screen_gets_the_loading_screen() {
+        // Seen on a PC: the primary screen is upright (1440 x 2560), so a
+        // screen centred on it sits at 330,1060, and KoperCAD opens maximized
+        // on a 2560 x 1440 screen to its left. Only that screen's size counts.
+        let left = Saved {
+            position: Pos2::new(-2568.0, -8.0),
+            size: Vec2::new(2560.0, 1369.0),
+            maximized: true,
+        };
+        assert_eq!(Saved::from_argument(&left.argument()), Some(left));
+        assert_eq!(left.inside(), Pos2::new(-2528.0, 32.0));
+        let splash = Vec2::new(780.0, 440.0);
+        let at = left.centred(splash, Vec2::new(2560.0, 1440.0), 1.0);
+        assert_eq!(at, Pos2::new(-1670.0, 500.0));
+        // The other way round: the main window on an upright screen that
+        // starts above and left of the primary one.
+        let upright = Saved {
+            position: Pos2::new(-1448.0, -568.0),
+            size: Vec2::new(1440.0, 2489.0),
+            maximized: true,
+        };
+        let at = upright.centred(splash, Vec2::new(1440.0, 2560.0), 1.0);
+        assert_eq!(at, Pos2::new(-1110.0, 500.0));
+    }
 }
