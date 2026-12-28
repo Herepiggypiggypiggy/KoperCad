@@ -1356,7 +1356,11 @@ fn field_holds(project: &Project, check: &FieldCheck) -> bool {
     };
     let text = match check.name.as_str() {
         "description" => Some(device.description.clone()).filter(|d| !d.is_empty()),
-        "part" => device.parts.first().map(|_| String::from("part")),
+        "part" => device
+            .parts
+            .first()
+            .and_then(|p| project.part(*p))
+            .map(|p| p.order_number.clone()),
         name => device.properties.get(name).map(|v| match v {
             Value::Bool(b) => b.to_string(),
             Value::Int(i) => i.to_string(),
