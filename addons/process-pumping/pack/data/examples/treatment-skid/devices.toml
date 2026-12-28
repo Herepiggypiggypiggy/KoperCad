@@ -492,6 +492,7 @@ article = "LOAD-0.5KW-2P"
 power_kw = 0.5
 [device.text_props]
 "process.filter_drive" = "uv_lamp"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=WT+FLD-B1"
@@ -499,6 +500,7 @@ description = "Raw water pressure"
 article = "PRESSURE-SWITCH-G"
 [device.text_props]
 "process.filter_watch" = "raw_pressure"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=WT+CAB-K90"
@@ -511,6 +513,7 @@ description = "Filter pressure drop high"
 article = "FILTER-DP-SWITCH"
 [device.text_props]
 "process.filter_watch" = "filter_dirty"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=WT+CAB-K91"
@@ -523,6 +526,7 @@ description = "UV lamp ready"
 article = "UV-READY-CONTACT"
 [device.text_props]
 "process.filter_watch" = "uv_ready"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=WT+CAB-K92"
@@ -535,6 +539,7 @@ description = "Dosing tank level"
 article = "FLOAT-DOSING-TANK"
 [device.text_props]
 "process.filter_watch" = "tank_level"
+"mounting_site" = "field"
 
 [[device]]
 tag = "=WT+CAB-K95"
@@ -545,6 +550,8 @@ article = "RELAY-4CO-24VDC"
 tag = "=WT+FLD-B20"
 description = "Run command of the plant control"
 article = "BMS-RUN-CONTACT"
+[device.text_props]
+"mounting_site" = "field"
 
 [[device]]
 tag = "=WT+CAB-K89"
