@@ -169,6 +169,9 @@ pub enum Action {
     },
     /// A defect begins.
     Inject { with: Defect },
+    /// A protective device trips by itself. It changes the plant like an injection, but the
+    /// operator did not do it.
+    Trip { with: Defect },
     /// One defect is repaired.
     Repair { with: Defect },
     /// All defects are repaired.
@@ -752,6 +755,10 @@ pub fn run_with_machinery(
                 defects.inject(with.clone());
                 format!("Inject: {}", with.label())
             }
+            Action::Trip { with } => {
+                defects.inject(with.clone());
+                format!("Protection: {}", with.label())
+            }
             Action::Repair { with } => {
                 if !defects.clear(with) {
                     detail = "that defect was not present".to_owned();
@@ -819,7 +826,7 @@ pub fn run_with_machinery(
         };
         if matches!(
             step.action,
-            Action::Inject { .. } | Action::Repair { .. } | Action::RepairAll
+            Action::Inject { .. } | Action::Trip { .. } | Action::Repair { .. } | Action::RepairAll
         ) {
             prepared = defects.prepare(project);
             faulty.clock.wiring = None;
