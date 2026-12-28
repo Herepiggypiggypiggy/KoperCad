@@ -924,3 +924,18 @@ fn a_click_on_a_coil_driven_contact_selects_it_in_the_live_view() {
     );
     assert!(lv.d.app.learn.run.as_ref().unwrap().is_done("find"));
 }
+
+/// B7-462: opening the project rules is not the step; switching a page kind is.
+#[test]
+fn the_page_rules_step_waits_for_a_page_kind_to_be_switched() {
+    let mut lv = Lv::start("alu-319-document-register");
+    skip_to(&mut lv, "rules");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "project.rules", None);
+    lv.frames(5);
+    assert!(!lv.d.app.learn.run.as_ref().unwrap().is_done("rules"));
+    let row = lv.d.app.learn_drawn("rules.page_kind").expect("the first page kind");
+    lv.d.pointer_click(row.center(), false);
+    lv.frames(3);
+    assert!(lv.d.app.learn.run.as_ref().unwrap().is_done("rules"));
+}

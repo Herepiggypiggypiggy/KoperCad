@@ -114,8 +114,8 @@ how_nl = [
   "Kies een taal en zie welke teksten nog ontbreken.",
 ]
 point = { ui = "cmd.project.languages" }
-expect = { command = "project.languages" }
-solve = [ { command = "project.languages" } ]
+expect = { all = [ { command = "project.languages" }, { signal = "report_language_picked" } ] }
+solve = [ { command = "project.languages" }, { ui_click = "languages.other" } ]
 
 [[step]]
 id = "yours"

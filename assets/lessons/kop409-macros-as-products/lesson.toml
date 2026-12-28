@@ -179,7 +179,8 @@ hints = [
 hints_nl = [
   "De parameternaam heeft geen haken: load, niet {load}.",
 ]
-manual = "typing into the macro parameter editor, which is not a lesson anchor; the step waits for Next"
+expect = { signal = "macro_parameters_saved" }
+manual = "typing into the macro parameter editor, which the replay cannot do"
 
 [[step]]
 id = "place"

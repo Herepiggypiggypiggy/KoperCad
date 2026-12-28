@@ -296,6 +296,7 @@ expect = { all = [
   { field = { device = "=PLC+FLD-B6", name = "loop_min_v", equals = 12 } },
   { field = { device = "=PLC+FLD-B6", name = "loop_max_ma", equals = 20 } },
   { field = { device = "=PLC+FLD-B6", name = "loop_series_ohm", equals = 550 } },
+  { command = "check.problems" },
 ] }
 pause = true
 solve = [
@@ -304,6 +305,7 @@ solve = [
   { set_property = { device = "=PLC+FLD-B6", name = "loop_min_v", value = 12 } },
   { set_property = { device = "=PLC+FLD-B6", name = "loop_max_ma", value = 20 } },
   { set_property = { device = "=PLC+FLD-B6", name = "loop_series_ohm", value = 550 } },
+  { command = "check.problems" },
 ]
 
 [[step]]

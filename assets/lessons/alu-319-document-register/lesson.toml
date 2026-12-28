@@ -157,9 +157,9 @@ how_nl = [
   "Scroll het venster Project rules omlaag naar Generated pages, vink een paginasoort aan of uit en druk hier op {ui:build_order.next}.",
 ]
 point = { ui = "cmd.project.rules" }
-expect = { command = "project.rules" }
+expect = { all = [ { command = "project.rules" }, { signal = "page_kind_switched" } ] }
 pause = true
-solve = [ { command = "project.rules" } ]
+solve = [ { command = "project.rules" }, { ui_click = "rules.page_kind" } ]
 
 [[step]]
 id = "done"

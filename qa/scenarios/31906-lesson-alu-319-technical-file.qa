@@ -68,6 +68,8 @@ text "Report languages"
 wait 6
 key Enter
 wait 6
+click_anchor languages.other
+wait 10
 wait 12
 shot 06-language-after
 check_layout

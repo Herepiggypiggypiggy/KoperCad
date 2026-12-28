@@ -50,6 +50,8 @@ expect "List every place at once"
 shot 05-all-places-card
 key shift+g
 wait 6
+click_anchor occurrences.row
+wait 10
 wait 12
 shot 05-all-places-after
 check_layout

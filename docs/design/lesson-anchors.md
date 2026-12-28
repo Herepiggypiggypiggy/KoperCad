@@ -41,6 +41,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `cabinet.inspector`: {ui:cabinet.inspector} shows **Cabinet inspector**
 - `cabinet.more`: {ui:cabinet.more} shows **More**
 - `cabinet.place_all`: {ui:cabinet.place_all} shows **Place all**
+- `cabinet.placement`: {ui:cabinet.placement} shows **Placement**
 - `cabinet.plate`: {ui:cabinet.plate} shows **Plate setup**
 - `cabinet.plate_apply`: {ui:cabinet.plate_apply} shows **Apply plate**
 - `cabinet.plate_check`: {ui:cabinet.plate_check} shows **Plate size check**
@@ -196,6 +197,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `kitting.export`: {ui:kitting.export} shows **Export kitting list (PDF) button**
 - `kitting.shopping`: {ui:kitting.shopping} shows **Shopping list**
 - `kitting.stock`: {ui:kitting.stock} shows **Stock the shop buys and holds**
+- `languages.other`: {ui:languages.other} shows **Another report language**
 - `live.card`: {ui:live.card} shows **Live potentials**
 - `live.coil`: {ui:live.coil} shows **Coil badge**
 - `live.controller`: {ui:live.controller} shows **Controller card**
@@ -225,6 +227,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `numbering.apply`: {ui:numbering.apply} shows **Number button**
 - `numbering.scheme`: {ui:numbering.scheme} shows **Scheme and mode**
 - `numbering.window`: {ui:numbering.window} shows **Wire numbering window**
+- `occurrences.row`: {ui:occurrences.row} shows **A place in the list**
 - `options.tie_first`: {ui:options.tie_first} shows **the first value**
 - `outline.filter`: {ui:outline.filter} shows **Filter pages field**
 - `outline.new`: {ui:outline.new} shows **New menu of the Pages list**
@@ -260,6 +263,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `review.open`: {ui:review.open} shows **Open flawed project**
 - `review.subject`: {ui:review.subject} shows **Device or cable field**
 - `review.use_selection`: {ui:review.use_selection} shows **Use selection**
+- `rules.page_kind`: {ui:rules.page_kind} shows **Generated page kind**
 - `safety.achieved`: {ui:safety.achieved} shows **Achieved against required**
 - `safety.actuator.category.1`: {ui:safety.actuator.category.1} shows **Actuator category 1**
 - `safety.actuator.category.2`: {ui:safety.actuator.category.2} shows **Actuator category 2**
@@ -421,9 +425,11 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `macro_placed`
 - `macro_saved`
 - `note_added`
+- `occurrence_picked`
 - `option_tied`
 - `outline_rename_started`
 - `outline_renamed`
+- `page_kind_switched`
 - `parts_duplicate_picked`
 - `parts_price_gap_shown`
 - `place_opened`
@@ -433,6 +439,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `proposal_accept`
 - `proposal_next`
 - `renumber_project_shown`
+- `report_language_picked`
 - `report_saved`
 - `report_saved_grouped`
 - `safety_wear_50`

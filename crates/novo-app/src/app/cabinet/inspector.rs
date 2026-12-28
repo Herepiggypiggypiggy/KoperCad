@@ -256,6 +256,8 @@ fn show(
                     + u32::from(d.rail.is_some())
                     + u32::from(d.rule.is_some());
                 if held > 0 || d.why.is_some() {
+                    let top = ui.cursor().min;
+                    let width = ui.available_width();
                     widgets::collapsing_section(
                         ui,
                         ("cabinet_inspector_placement", d.id),
@@ -296,6 +298,20 @@ fn show(
                                 ui.weak(why);
                             }
                         },
+                    );
+                    // The header, for the lesson that asks for it to be unfolded (B7-478).
+                    let header = egui::Rect::from_min_size(
+                        top + egui::vec2(0.0, novo_theme::space::S),
+                        egui::vec2(width, ui.spacing().interact_size.y + 2.0),
+                    );
+                    let clicked = ui.rect_contains_pointer(header)
+                        && ui.input(|i| i.pointer.primary_clicked());
+                    crate::app::cabinet::bar::note_rect_in(
+                        ui,
+                        "cabinet.placement",
+                        "Placement",
+                        header,
+                        clicked,
                     );
                 }
                 // One device only: the text buffers are shared, and bulk edits
