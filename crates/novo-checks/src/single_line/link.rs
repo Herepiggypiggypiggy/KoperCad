@@ -133,7 +133,8 @@ pub(super) fn build_link(inputs: &Inputs<'_>, run: RunInput) -> Link {
             complete = false;
         }
         if let Some(l) = length.value {
-            guessed_length |= crate::calc_checks::is_estimate(&wire.properties, crate::calc_checks::LENGTH_M);
+            guessed_length |=
+                crate::calc_checks::is_estimate(&wire.properties, crate::calc_checks::LENGTH_M);
             sum_length += l;
             any_length = true;
         }

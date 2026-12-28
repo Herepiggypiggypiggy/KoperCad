@@ -136,7 +136,15 @@ fn row_ui(
             None => row.label.clone(),
         };
         // Wrapped, not cut: two cut labels read the same (PW-C-053).
-        ui.add_sized([110.0, 18.0], egui::Label::new(label).wrap());
+        // `add_sized` would justify a wrapped label and space its letters out.
+        ui.allocate_ui_with_layout(
+            egui::vec2(96.0, 18.0),
+            egui::Layout::top_down(egui::Align::Min),
+            |ui| {
+                ui.set_width(96.0);
+                ui.add(egui::Label::new(label).wrap());
+            },
+        );
         if !row.editable {
             let text = match &row.value {
                 RowValue::Same(v) => v.clone(),
@@ -151,11 +159,7 @@ fn row_ui(
             egui::TextEdit::singleline(&mut buffer)
                 .hint_text(MIXED_HINT)
                 .id_salt(("selection_sheet", &row.key))
-                .desired_width(if remove {
-                    (ui.available_width() - 32.0).max(60.0)
-                } else {
-                    f32::INFINITY
-                }),
+                .desired_width(if remove { 150.0 } else { f32::INFINITY }),
         );
         if let RowKey::Property(name) = &row.key
             && ui
