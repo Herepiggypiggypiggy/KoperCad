@@ -833,8 +833,12 @@ pub(in crate::app) fn panel(
                 }
             }
             ui.separator();
-            if ui.button("Close EMC view").clicked() {
+            let button = ui.button("Close EMC view");
+            if button.clicked() {
                 close = true;
+                // Closing it here is the same act as the EMC button: a lesson step that asks
+                // to switch the view off hears it (PC2-278).
+                state.marks.push(("cabinet.emc", button.rect, "EMC", true));
             }
                 });
         });

@@ -186,7 +186,8 @@ impl NovoApp {
         crate::app::panel::dialog(ctx, "Training plant", [980.0, 820.0])
             .open(crate::app::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
-                ui.horizontal(|ui| {
+                // Wraps: the plants no longer fit in one row at 1366 px.
+                ui.horizontal_wrapped(|ui| {
                     let mut chosen = None;
                     for kind in DemoKind::ALL {
                         if ui.selectable_label(p.kind == kind, kind.title()).clicked() {

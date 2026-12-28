@@ -1,0 +1,19 @@
+@title Problems: PE terminals on the blue block are named and fixed (1920)
+@area Check
+@sizes 1920x1080
+# A saved project whose PE terminals are Phoenix 3044089 (the blue neutral block): the problem names it and the row's menu puts 3044092 on them.
+open crates/novo-tests/tests/golden/v0.1-motor-starter.novo
+wait 20
+key ctrl+k
+text Problems
+key enter
+wait 10
+expect "3044089"
+shot pe-block-problem
+click_text "The PE terminals of" right
+wait 10
+click_text "Use the PE block 3044092"
+wait 20
+expect_not "3044089"
+shot pe-block-fixed
+check_layout

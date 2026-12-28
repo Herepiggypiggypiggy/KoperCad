@@ -222,6 +222,10 @@ impl CabinetState {
     pub(super) fn new() -> Self {
         let mut view = CanvasView::new();
         view.style = theme::canvas_style();
+        // Showing a device (a click on a problem row) pans to it but never zooms the plate in
+        // past what the person has: a plate is a few hundred millimetres and the drawing's
+        // readable zoom fills the screen with two boxes (PC2-264).
+        view.reveal_zoom = 0.0;
         view.grid.spacing = novo_layout::state::DEFAULT_GRID_MM as f32;
         view.grid.visible = false;
         Self {
@@ -402,6 +406,12 @@ pub(super) enum Ask {
     CoolingPair(novo_thermal::sweep::Candidate),
     /// Put the devices of an accepted cooler layout at their new places.
     CoolerLayout(StructureId, Vec<novo_thermal::placement::Move>),
+}
+
+/// Whether two views of the plate (centre, zoom) look the same: the canvas snaps the drawing to
+/// whole pixels, which nudges the centre by a fraction of a pixel.
+fn same_view(a: (novo_canvas::Vec2, f32), b: (novo_canvas::Vec2, f32)) -> bool {
+    (a.1 / b.1 - 1.0).abs() < 0.001 && (a.0 - b.0).abs().max_element() * a.1 < 1.0
 }
 
 /// A device that lies over a busbar is a collision (a bar is a solid piece
@@ -672,6 +682,9 @@ pub(super) fn cabinet_table(
     });
     (clicked, flag_clicked)
 }
+
+/// A drop this far from where the device stood counts as "moved away", not nudged.
+const MOVED_FAR_MM: f64 = 70.0;
 
 impl NovoApp {
     /// The devices selected on the plate.
@@ -2137,7 +2150,7 @@ impl NovoApp {
                 self.cabinet.scene.set(&view);
                 let untouched = self.cabinet.fit_state.is_some_and(|(size, zoom, centre)| {
                     let v = &self.cabinet.view.viewport;
-                    v.zoom == zoom && v.center == centre && (v.size - size).length() > 1.0
+                    same_view((v.center, v.zoom), (centre, zoom)) && (v.size - size).length() > 1.0
                 });
                 // Another surface has another size and place: fit it afresh,
                 // and once more when its card has taken its share of the
@@ -2342,11 +2355,29 @@ impl NovoApp {
                 // A fixed id: the Align row above comes and goes with the
                 // selection and must not renumber the canvas (a drag in
                 // progress would be lost).
+                // Whether the view is still the fit: the canvas may adjust it while it takes
+                // its new size (a pane opened beside it), and that must not count as the
+                // person having moved it, or the plate is never fitted to the room left
+                // (R2B31-7).
+                let before = {
+                    let v = &self.cabinet.view.viewport;
+                    (v.size, v.zoom, v.center)
+                };
+                let fitted_view = self.cabinet.fit_state.is_some_and(|(_, zoom, centre)| {
+                    same_view((before.2, before.1), (centre, zoom))
+                });
                 let out = ui
                     .push_id("cabinet_plate_canvas", |ui| {
                         self.cabinet.view.show(ui, self.cabinet.scene.scene())
                     })
                     .inner;
+                let v = &self.cabinet.view.viewport;
+                if fitted_view
+                    && (v.size - before.0).length() > 1.0
+                    && let Some((size, _, _)) = self.cabinet.fit_state
+                {
+                    self.cabinet.fit_state = Some((size, v.zoom, v.center));
+                }
                 if out.fingers {
                     // Two fingers move the view: what one of them had picked
                     // up is put back.
@@ -4228,10 +4259,18 @@ impl NovoApp {
                         return;
                     }
                 }
+                // How far it went, for the lesson that asks for a real move.
+                let far = layout
+                    .as_ref()
+                    .and_then(|l| l.placements.iter().find(|p| p.id == device))
+                    .is_some_and(|p| (x - p.x).hypot(y - p.y) >= MOVED_FAR_MM);
                 if self.cabinet_edit("Place device", move |tx| {
                     place_device(tx, structure, device, x, y, rotated)
                 }) {
                     self.learn_signal("cabinet_dropped");
+                    if far {
+                        self.learn_signal("cabinet_moved_far");
+                    }
                 }
             }
             Ask::MoveGroup(devices) => {

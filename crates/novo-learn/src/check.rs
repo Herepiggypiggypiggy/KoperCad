@@ -38,6 +38,10 @@ pub struct Facts {
     pub page_title: Option<String>,
     /// Tags of the selected devices.
     pub selection: Vec<String>,
+    /// The wires picked on the drawing: selected whole, or by a click on one of their runs.
+    pub picked_wires: Vec<novo_core::WireId>,
+    /// The wire whose new number was refused in the open step, when one was.
+    pub refused_wire: Option<novo_core::WireId>,
     /// View zoom, 1.0 at fit.
     pub zoom: f64,
     /// Ids of design checks that currently report something.
@@ -132,6 +136,12 @@ pub enum Check {
     Page(String),
     Selected(String),
     SelectedCount(usize),
+    /// The wire between these two pins is picked on the drawing. For a step that names one wire:
+    /// a card or a command that works on any wire must not tick it (walk PC2-277).
+    PickedWire(WireCheck),
+    /// A wire number was refused, in this step, on the wire between these two pins. The signal
+    /// alone would keep a refusal on another wire and tick on a later click.
+    RefusedWire(WireCheck),
     ZoomAtLeast(f64),
     WiringMode(String),
     Live(bool),
@@ -476,6 +486,8 @@ impl Check {
                 cx.facts.selection.len() == 1 && tag_matches_text(&cx.facts.selection[0], tag)
             }
             Check::SelectedCount(n) => cx.facts.selection.len() == *n,
+            Check::PickedWire(w) => wire_among(cx.project, &cx.facts.picked_wires, w),
+            Check::RefusedWire(w) => wire_among(cx.project, cx.facts.refused_wire.as_slice(), w),
             Check::ZoomAtLeast(z) => cx.facts.zoom >= *z,
             Check::WiringMode(mode) => cx.facts.wiring_mode == *mode,
             Check::Variant(name) => variant_saved(cx.project, name),
@@ -609,6 +621,24 @@ impl Check {
         }
     }
 
+    /// Whether the check reads the live view or a fault put into it. None of that is kept
+    /// with the drawing, so a lesson resumed later has lost it.
+    pub fn reads_live_state(&self) -> bool {
+        match self {
+            Check::Live(on) => *on,
+            Check::CogRuns(_)
+            | Check::CoilOn(_)
+            | Check::Lit(_)
+            | Check::PoleClosed(_)
+            | Check::Fault(_)
+            | Check::FaultsLeft(_)
+            | Check::Tripped(_) => true,
+            Check::All(v) | Check::Any(v) => v.iter().any(Check::reads_live_state),
+            Check::Not(c) => c.reads_live_state(),
+            _ => false,
+        }
+    }
+
     /// Whether the check can only become true through something the person
     /// does (it reads latched events), so it is false when a step opens.
     pub fn reads_events(&self) -> bool {
@@ -617,6 +647,7 @@ impl Check {
             | Check::Clicked(_)
             | Check::Opened(_)
             | Check::Signal(_)
+            | Check::RefusedWire(_)
             | Check::Predicted(_)
             | Check::PredictedRight(_) => true,
             Check::All(v) | Check::Any(v) => v.iter().any(Check::reads_events),
@@ -635,6 +666,7 @@ impl Check {
             | Check::Page(_)
             | Check::Selected(_)
             | Check::SelectedCount(_)
+            | Check::PickedWire(_)
             | Check::ZoomAtLeast(_)
             | Check::WiringMode(_)
             | Check::Live(_)
@@ -1001,6 +1033,8 @@ pub fn wire_field_text(wire: &novo_core::Wire, name: &str) -> Option<String> {
         "insulation" => property("insulation"),
         "grouped" => property("grouped_circuits"),
         "emc_class" => property("emc.class"),
+        "number" => wire.number.clone(),
+        "number_locked" => property("wirenum.locked"),
         _ => None,
     }
 }
@@ -1065,6 +1099,20 @@ fn project_field_holds(project: &Project, check: &ProjectFieldCheck) -> bool {
             .equals
             .as_ref()
             .is_none_or(|want| have.as_deref().is_some_and(|h| same_value(h, want)))
+}
+
+/// One of `wires` runs from one of the two pins to the other.
+fn wire_among(project: &Project, wires: &[novo_core::WireId], check: &WireCheck) -> bool {
+    let (from, to) = (
+        pins_named(project, &check.from),
+        pins_named(project, &check.to),
+    );
+    wires.iter().any(|id| {
+        project.wire(*id).is_some_and(|w| {
+            from.iter().any(|f| project.wires_at(*f).any(|x| x == w.id))
+                && to.iter().any(|t| project.wires_at(*t).any(|x| x == w.id))
+        })
+    })
 }
 
 fn wire_field_holds(project: &Project, check: &WireFieldCheck) -> bool {
