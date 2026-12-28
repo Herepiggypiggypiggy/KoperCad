@@ -25,12 +25,12 @@ title_nl = "Twee besturingen in een kast"
 text = """
 A safety controller runs the safety logic with its own certified software, safe inputs and safe outputs. The standard PLC runs the process. They share a bus, but the safety program never depends on the standard one.
 
-The page beside this card is the PLC page of the example cabinet: the CPU -A1 on the left, the cards -A2, -A3 and -A4 in the middle, and a safety relay -K1 on the right. Look at which of these would be the safety part: in this lesson you will mark card -A2.
+The page beside this card is the example PLC page: CPU -A1, cards -A2 to -A4, safety relay -K1. In this lesson you mark card -A2.
 """
 text_nl = """
 Een veiligheidsbesturing draait de veiligheidslogica met eigen gecertificeerde software, veilige ingangen en veilige uitgangen. De standaard PLC draait het proces. Ze delen een bus, maar het veiligheidsprogramma hangt nooit af van het standaardprogramma.
 
-De pagina naast deze kaart is de PLC-pagina van de voorbeeldkast: links de CPU -A1, in het midden de kaarten -A2, -A3 en -A4 en rechts een veiligheidsrelais -K1. Kijk welk deel de veiligheid zou zijn: in deze les markeer je kaart -A2.
+De pagina naast deze kaart is de PLC-pagina van de voorbeeldkast: CPU -A1, kaarten -A2 tot -A4, veiligheidsrelais -K1. In deze les markeer je kaart -A2.
 """
 
 [[step]]
