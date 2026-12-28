@@ -967,6 +967,11 @@ impl<'a> Dialog<'a> {
     }
 }
 
+/// Whether the [`dialog`] titled `title` is a pane of the dock rather than a floating window.
+pub(super) fn is_docked(ctx: &egui::Context, title: &str) -> bool {
+    super::panel_dock::slot_of(ctx, &format!("window:{title}")).is_some()
+}
+
 /// The dock buttons in the title bar of a floating window and the snap zones
 /// that light up while it is dragged; docks the window `name` (whose egui id
 /// is `id`, on the layer `order`) where the person sends it.
