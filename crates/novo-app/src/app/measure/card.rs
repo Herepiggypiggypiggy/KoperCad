@@ -133,7 +133,7 @@ impl NovoApp {
             // The card is what the learner asked for, also when it is rolled up: open it and
             // fold the other panes of its stack, as the fold arrow does, so the reading is not
             // hidden under the Live card.
-            super::super::panel_dock::open_exclusive(ctx, "measure_card");
+            super::super::panel_dock::open_as_by_hand(ctx, "measure_card");
             super::super::panel_dock::grow_to(ctx, "measure_card", 260.0);
             ctx.request_repaint();
         }
