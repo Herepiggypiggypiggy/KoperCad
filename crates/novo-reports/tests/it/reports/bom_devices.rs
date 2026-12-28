@@ -55,7 +55,7 @@ fn bill_of_materials_groups_parts() {
                 "3",
                 "1",
                 "Phoenix Contact",
-                "3044089",
+                "3044092",
                 "",
                 "",
                 "",

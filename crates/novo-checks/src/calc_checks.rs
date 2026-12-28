@@ -328,7 +328,7 @@ fn marks(cx: &Context<'_>, device: DeviceId) -> Vec<AnyId> {
     at
 }
 
-fn supply_ik_ka(project: &Project) -> Option<f64> {
+pub(crate) fn supply_ik_ka(project: &Project) -> Option<f64> {
     number(&project.info().properties, SUPPLY_SHORT_CIRCUIT_KA).filter(|k| *k > 0.0)
 }
 

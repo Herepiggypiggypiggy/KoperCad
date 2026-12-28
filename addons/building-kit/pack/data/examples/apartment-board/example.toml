@@ -74,4 +74,9 @@ blocks = 18
 
 [properties]
 "board.demand_a" = 49.8
-"board.main_a" = 35.0
+"board.main_a" = 63.0
+"incoming.demand_a" = 49.8
+"incoming.device" = "Q1"
+"incoming.rated_a" = 63.0
+"incoming.rating_basis" = "planning breaking capacity of the board's devices"
+"incoming.rating_ka" = 6.0
