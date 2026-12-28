@@ -161,7 +161,7 @@ options = [
 options_nl = [
   "6,3 A: de automaat die er nu zit",
   "10 A: tussen de belasting en de kabel",
-  "16 A: ruim boven de belasting",
+  "16 A: ruim boven de belasting van de pomp",
 ]
 answer = 1
 why = "Ib ≤ In ≤ Iz. 6.3 A is below the 8.5 A load, so the breaker would trip on normal running. 16 A is above what the cable carries (12.25 A), so the cable could overheat before the breaker acts. 10 A is the only one between the two."

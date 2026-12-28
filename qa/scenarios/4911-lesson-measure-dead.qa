@@ -1,6 +1,6 @@
 @title Lesson walk by real input: Prove it dead before you touch it (measure-dead)
 @area Learn
-# Hand-finished from `kopercad-cli lesson qa measure-dead`: -F1 is opened with the Switch off button of the Live card, which the lesson asks for.
+# Hand-finished from `kopercad-cli lesson qa measure-dead`: -F1 is opened with the Pull button of the Live card, which the lesson asks for.
 key ctrl+k
 wait 4
 text "Prove it dead before you touch it"
@@ -36,11 +36,11 @@ check_layout
 try click_text "Next"
 wait 12
 note step 4 off
-expect "Switch off"
+expect "Pull the fuses"
 shot 04-off-card
 click_badge -F1
 wait 8
-click_text "Switch off" Button
+click_text "Pull" Button
 wait 8
 wait 12
 shot 04-off-after

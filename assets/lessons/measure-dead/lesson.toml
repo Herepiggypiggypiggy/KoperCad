@@ -45,8 +45,8 @@ solve = [ { command = "sim.live" } ]
 id = "predict"
 title = "Predict: what a switch leaves live"
 title_nl = "Voorspel: wat blijft onder spanning"
-text = "You open the fuse switch **-F1**. Which side of **-F1** can still be live?"
-text_nl = "Je opent de zekeringschakelaar **-F1**. Welke kant van **-F1** kan nog onder spanning staan?"
+text = "You pull the fuses of **-F1**. Which side of **-F1** can still be live?"
+text_nl = "Je trekt de zekeringen van **-F1** eruit. Welke kant van **-F1** kan nog onder spanning staan?"
 how = ["Pick the answer you expect."]
 how_nl = ["Kies het antwoord dat je verwacht."]
 pause = true
@@ -56,17 +56,17 @@ solve = [ { choose = 2 } ]
 options = ["Neither side: off is off everywhere", "The motor side, which holds the energy", "The supply side, ahead of the switch"]
 options_nl = ["Geen van beide: uit is overal uit", "De motorkant, die de energie bewaart", "De voedingskant, vóór de schakelaar"]
 answer = 2
-why = "An open fuse switch opens only the path after itself. The wires coming into it still carry the supply."
-why_nl = "Een geopende zekeringschakelaar opent alleen het pad na zichzelf. De draden die erin komen dragen nog de voeding."
+why = "Pulled fuses open only the path after themselves. The wires coming into it still carry the supply."
+why_nl = "Uitgetrokken zekeringen openen alleen het pad erna. De draden die erin komen dragen nog de voeding."
 
 [[step]]
 id = "off"
-title = "Switch off"
-title_nl = "Schakel uit"
-text = "Open **-F1**, the fuse switch ahead of the contactor. In a real panel you then lock it open with your own lock and a tag."
-text_nl = "Open **-F1**, de zekeringschakelaar voor de contactor. In een echte kast vergrendel je hem dan open met je eigen slot en label."
-how = ["Click one of the green badges of **-F1**, then press Switch off in the Live potentials panel."]
-how_nl = ["Klik op een groen merkje van **-F1** en druk op Switch off in het paneel Live potentials."]
+title = "Pull the fuses"
+title_nl = "Trek de zekeringen eruit"
+text = "Pull the fuses of **-F1**, the fuse holder ahead of the contactor. In a real panel you keep them with you and lock the holder off with your own lock and a tag."
+text_nl = "Trek de zekeringen van **-F1** eruit, de zekeringhouder voor de contactor. In een echte kast houd je ze bij je en vergrendel je de houder met je eigen slot en label."
+how = ["Click one of the green badges of **-F1**, then press Pull in the Live potentials panel."]
+how_nl = ["Klik op een groen merkje van **-F1** en druk op Pull in het paneel Live potentials."]
 expect = { not = { pole_closed = "-F1" } }
 solve = [ { live_pole = { device = "-F1" } } ]
 
@@ -116,7 +116,7 @@ pause = true
 expect = { predicted = true }
 solve = [ { choose = 0 } ]
 [step.predict]
-options = ["After a live check of the tester, twice", "When the fuse switch is seen to be fully open", "When a second person says it is switched off"]
+options = ["After a live check of the tester, twice", "When the fuses are seen to be out", "When a second person says it is switched off"]
 options_nl = ["Als de tester voor en na spanning gaf", "Als de schakelaar zichtbaar uit staat", "Als een tweede persoon zegt dat het uit is"]
 answer = 0
 why = "A broken tester also reads zero. Test it on a known live point before and after the measurement."

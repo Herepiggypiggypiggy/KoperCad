@@ -40,8 +40,8 @@ The drawer lists the strip of the selected terminal. Its Accepts column shows wh
 text_nl = """
 De lade toont de rij van de geselecteerde klem. De kolom Accepts laat zien wat het onderdeel in de tekening opgeeft.
 """
-how = ["Open {ui:menu.View} and choose {ui:cmd.view.terminals_drawer}."]
-how_nl = ["Open {ui:menu.View} en kies {ui:cmd.view.terminals_drawer}."]
+how = ["Click {ui:cmd.view.terminals_drawer} in the bar at the bottom; point at an icon to see its name."]
+how_nl = ["Klik op {ui:cmd.view.terminals_drawer} in de balk onderin; wijs een icoon aan om de naam te zien."]
 point = { ui = "cmd.view.terminals_drawer" }
 expect = { command = "view.terminals_drawer" }
 solve = [ { command = "view.terminals_drawer" } ]
