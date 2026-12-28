@@ -697,6 +697,7 @@ impl NovoApp {
             Action::Waive => {
                 if let Some(i) = index {
                     self.wb.issue_ui.waiving = Some((i, String::new()));
+                    self.wb.issue_ui.waive_focus = true;
                     self.show_issues(false);
                 }
             }
@@ -765,7 +766,7 @@ impl NovoApp {
     pub(super) fn layout_counts(&self) -> (usize, usize) {
         let mut red = 0;
         let mut yellow = 0;
-        for f in self.wb.flags.store.list(false) {
+        for f in self.wb.flags.store.iter(false) {
             if f.source == Source::Layout {
                 match f.severity {
                     novo_flags::Severity::Red => red += 1,

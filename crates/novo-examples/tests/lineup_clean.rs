@@ -32,6 +32,8 @@ fn warnings(rows: &[FeederRow]) -> Vec<String> {
     let spec = built.lineup.build_spec().unwrap();
     let mut doc = Document::default();
     novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    // As the app does: the sizing pass runs on every lineup it creates.
+    novo_examples::calc_inputs::complete(&mut doc).unwrap();
     let project = doc.project();
     novo_reports::issues::open(project)
         .iter()
@@ -87,5 +89,25 @@ fn an_incomer_under_the_supply_rating_is_said_at_create() {
             .any(|n| n.contains("does not withstand the supply")),
         "{:?}",
         built_big.notes
+    );
+}
+
+/// A lineup with no section names gets the automatic names "Section 1", "Section 2"; the check
+/// and the notes name them once, not "Section Section 1" (PW-B-234), and the busbar is one size.
+#[test]
+fn automatic_section_names_are_not_prefixed_twice() {
+    let rows = vec![row("Pump", 14, 7.5, "dol", false, "")];
+    let got = lineup_from_rows(&rows, &supply()).unwrap();
+    let report = got.config.report(None);
+    assert!(report.contains("Section 1:"), "{report}");
+    assert!(!report.contains("Section Section"), "{report}");
+    for note in &got.notes {
+        assert!(!note.contains("Section Section"), "{note}");
+    }
+    assert!(
+        novo_examples::lineup::BUSBAR_REFERENCES
+            .iter()
+            .all(|r| r.source.contains("250 A")),
+        "the busbar reference names the size the sections are planned with"
     );
 }
