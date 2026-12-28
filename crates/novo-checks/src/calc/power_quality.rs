@@ -89,7 +89,7 @@ pub fn distortion(front_end: FrontEnd, drive_a: f64, demand_a: f64) -> Option<Di
 
 /// The supply's short-circuit current against the demand current: a stiff supply is a large number.
 pub fn supply_ratio(isc_ka: f64, demand_a: f64) -> Option<f64> {
-    (isc_ka > 0.0 && demand_a > 0.0).then(|| isc_ka * 1000.0 / demand_a)
+    (isc_ka > 0.0 && demand_a > 0.0).then_some(isc_ka * 1000.0 / demand_a)
 }
 
 /// The secondary loop of a metering current transformer.
@@ -134,7 +134,7 @@ pub fn ct_burden(l: &CtLoop) -> Option<CtResult> {
         wire_ohm,
         wire_va,
         total_va,
-        used_percent: (l.rated_va > 0.0).then(|| total_va / l.rated_va * 100.0),
+        used_percent: (l.rated_va > 0.0).then_some(total_va / l.rated_va * 100.0),
     })
 }
 

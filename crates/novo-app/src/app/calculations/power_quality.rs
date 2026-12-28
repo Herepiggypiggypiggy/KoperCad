@@ -272,13 +272,12 @@ pub(in crate::app) fn tab(
             |ui| drag(ui, &mut s.isc_ka, "kA", 0.0, 200.0, 0.5),
         );
         row(ui, "Front end", "", |ui| {
-            egui::ComboBox::from_id_salt("pq_front_end")
-                .selected_text(s.front_end.label())
-                .show_ui(ui, |ui| {
-                    for f in FrontEnd::ALL {
-                        ui.selectable_value(&mut s.front_end, f, f.label());
-                    }
-                });
+            novo_theme::kit::dropdown_of(
+                ui,
+                "pq_front_end",
+                &mut s.front_end,
+                &FrontEnd::ALL.map(|f| (f, f.label())),
+            );
         });
     });
     show(ui, harmonic_lines(s, supply_ka));
@@ -352,13 +351,12 @@ pub(in crate::app) fn tab(
     ui.strong("Power factor correction bank");
     grid(ui, "pq_bank", |ui| {
         row(ui, "Kind", "", |ui| {
-            egui::ComboBox::from_id_salt("pq_bank_kind")
-                .selected_text(s.bank.kind.label())
-                .show_ui(ui, |ui| {
-                    for k in BankKind::ALL {
-                        ui.selectable_value(&mut s.bank.kind, k, k.label());
-                    }
-                });
+            novo_theme::kit::dropdown_of(
+                ui,
+                "pq_bank_kind",
+                &mut s.bank.kind,
+                &BankKind::ALL.map(|k| (k, k.label())),
+            );
         });
         row(ui, "Bank power", "", |ui| {
             drag(ui, &mut s.bank.kvar, "kvar", 0.0, 10_000.0, 5.0)
