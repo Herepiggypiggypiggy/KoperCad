@@ -36,6 +36,34 @@ const DEFAULT_SIZE: Vec2 = Vec2::new(1280.0, 800.0);
 /// Longest side divided by shortest side above which a size is not believed.
 const MAX_ASPECT: f32 = 6.0;
 
+/// Set while the window is still to be maximized.
+static MAXIMIZE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// The window was left maximized last time. On Windows, maximizing a window
+/// that is still hidden shows it and hides it again, several times over while
+/// the program loads: the flicker at startup. So it is made unmaximized (at
+/// the same size) and [`maximize_now`] maximizes it when it is on screen.
+pub(crate) fn maximize_later() {
+    MAXIMIZE.store(true, std::sync::atomic::Ordering::Relaxed);
+}
+
+pub(crate) fn maximize_now(ctx: &Context) {
+    if MAXIMIZE.load(std::sync::atomic::Ordering::Relaxed) {
+        ctx.send_viewport_cmd(ViewportCommand::Maximized(true));
+    }
+}
+
+/// Whether the window counts as sized by the user. One that is about to be
+/// maximized does, so it is not first made to fit inside the screen.
+fn user_sized(maximized: Option<bool>, fullscreen: Option<bool>) -> bool {
+    if maximized == Some(true) {
+        MAXIMIZE.store(false, std::sync::atomic::Ordering::Relaxed);
+    }
+    maximized == Some(true)
+        || fullscreen == Some(true)
+        || MAXIMIZE.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 /// What the window looked like in one frame, in points unless noted.
 #[derive(Clone, Copy, Debug)]
 pub struct Geometry {
@@ -111,6 +139,7 @@ pub fn track(ctx: &Context) {
             v.fullscreen,
         )
     });
+    let user_sized = user_sized(maximized, fullscreen);
     let Some(inner) = inner else { return };
     let geometry = Geometry {
         inner,
@@ -130,7 +159,6 @@ pub fn track(ctx: &Context) {
         crate::diag::set_display(line);
     }
     // A window the user maximized fills the screen on purpose.
-    let user_sized = maximized == Some(true) || fullscreen == Some(true);
     if let Some(size) = corrected_size(geometry, monitor_changed && !user_sized, user_sized) {
         log::warn!(
             "Window size {:.0} x {:.0} points is not usable here; set to {:.0} x {:.0}",
