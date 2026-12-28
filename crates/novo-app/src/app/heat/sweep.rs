@@ -676,6 +676,9 @@ fn option(ui: &mut egui::Ui, found: &Found, o: &Outcome, stale: bool, ask: &mut 
         before.max_air_c,
         o.reading.max_air_c
     ));
+    if let Some(line) = thin_margin(&o.reading) {
+        ui.label(egui::RichText::new(line).small().color(pal.warning));
+    }
     for piece in [&o.candidate.inlet, &o.candidate.outlet] {
         let products = products_for(&found.fans, piece);
         if let (false, Some(flow)) = (products.is_empty(), piece.fan_flow_m3h) {
@@ -798,6 +801,21 @@ fn over_text(n: usize) -> String {
         1 => "1 device over".into(),
         n => format!("{n} devices over"),
     }
+}
+
+/// Below this margin a "no device over" of the 2D model is not to be relied
+/// on: the 3D run of the same openings can differ by a few kelvin.
+const THIN_MARGIN_K: f64 = 5.0;
+
+/// The warning under an option that keeps every limit, but only just.
+fn thin_margin(after: &novo_thermal::sweep::Reading) -> Option<String> {
+    let m = after.worst_margin_k.filter(|m| *m < THIN_MARGIN_K)?;
+    (after.over == 0).then(|| {
+        format!(
+            "Only {m:+.1} K to spare in this 2D estimate: the 3D run can come out over the \
+             limit. Add the pair, then press Simulate to check."
+        )
+    })
 }
 
 fn flow_text(d: &Delivered) -> String {
