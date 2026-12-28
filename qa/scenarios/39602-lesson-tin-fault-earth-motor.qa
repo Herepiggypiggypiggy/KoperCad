@@ -192,8 +192,16 @@ wait 12
 note step 10 run
 expect "Run the pump again"
 shot 10-run-card
-try click_text "Defects and walk-throughs"
-wait 12
+key ctrl+k
+wait 4
+text "Defects and walk-throughs"
+wait 6
+key Enter
+wait 6
+try scroll_text "Defects and walk-throughs" -400
+wait 4
+try scroll_text "Defects and walk-throughs" 120
+wait 6
 click_text "Repair" Button
 wait 20
 key ctrl+k
