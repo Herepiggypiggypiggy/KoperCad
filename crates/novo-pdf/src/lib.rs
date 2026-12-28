@@ -548,7 +548,13 @@ pub fn draw_sheets(
                     None => others.push(points.clone()),
                 }
             }
-            let marks = cable_marks::cable_marks(&cores, &others, options.style.cable_color);
+            let texts: Vec<Aabb> = items
+                .iter()
+                .flat_map(|(_, item)| item.labels.iter().filter(|l| !l.text.is_empty()))
+                .map(novo_canvas::Label::bounds)
+                .collect();
+            let marks =
+                cable_marks::cable_marks(&cores, &others, &texts, options.style.cable_color);
             ops.extend(marks.into_iter().map(DrawOp::Primitive));
         }
         if sheet.generated.is_none()

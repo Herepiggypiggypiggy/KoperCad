@@ -324,11 +324,11 @@ pub fn plan_cabinet_choice(
     only: Option<&str>,
     ducted_only: bool,
 ) -> ModelResult<Option<String>> {
-    let size = match only {
-        Some(name) => Some(name.to_string()),
-        None => size_with_pilots_on_the_plate(tx.project(), cab, request, ducted_only)?,
-    };
-    size_cabinet(tx, cab, request, size.as_deref(), ducted_only)
+    if only.is_some() {
+        return size_cabinet(tx, cab, request, only, false, ducted_only);
+    }
+    let floor = size_with_pilots_on_the_plate(tx.project(), cab, request, ducted_only)?;
+    size_cabinet(tx, cab, request, floor.as_deref(), true, ducted_only)
 }
 
 /// The box an example keeps when its operator devices go on the door: the size they would take on
@@ -372,18 +372,22 @@ fn size_with_pilots_on_the_plate(
                 Some(novo_core::Value::Text("plate".into())),
             )?;
         }
-        size = size_cabinet(t, cab, request, None, ducted_only)?;
+        size = size_cabinet(t, cab, request, None, false, ducted_only)?;
         Ok(())
     })?;
     Ok(size)
 }
 
-/// Sizes the cabinet and places its devices; returns the name of the size taken.
+/// Sizes the cabinet and places its devices; returns the name of the size taken. `only` names
+/// the one size to use. With `or_larger` it is the size to keep to while it wires clean: when it
+/// does not (it was found with more devices on the plate, which were laid out another way), the
+/// next larger size that does is taken.
 fn size_cabinet(
     tx: &mut Tx<'_>,
     cab: StructureId,
     request: &novo_layout::sizing::SizingRequest,
     only: Option<&str>,
+    or_larger: bool,
     ducted_only: bool,
 ) -> ModelResult<Option<String>> {
     // The enclosure is the smallest stock size that holds the devices with their gaps, 20 percent
@@ -425,9 +429,28 @@ fn size_cabinet(
             && routes_clean_for(&built, cab)
             && !goes_round_the_ducts(&built, cab)
     };
-    let fitted = size_judged(
+    let mut fitted = size_judged(
         tx, cab, &catalog, request, &rules, &template, strict, &mut pair,
     )?;
+    if or_larger
+        && let Some(name) = only
+        && fitted.accepted == Some(false)
+        && (crate::build::unplaced(tx, cab) != 0
+            || !routes_clean_while_planning(&with_door_passage(tx.project(), cab), cab))
+    {
+        let sizes = novo_layout::sizing::starter_sizes();
+        let floor = sizes
+            .iter()
+            .find(|s| s.name == name)
+            .map_or(0.0, |s| s.plate_area());
+        catalog.items = sizes;
+        catalog.items.retain(|s| s.plate_area() >= floor);
+        crate::build::clear_plan(tx, cab)?;
+        pair = None;
+        fitted = size_judged(
+            tx, cab, &catalog, request, &rules, &template, false, &mut pair,
+        )?;
+    }
     move_door_devices_clear(tx, cab)?;
     crate::build::add_door_passage(tx, cab, true)?;
     if let Some(openings) = pair {
@@ -1142,6 +1165,52 @@ fn routes_clean_where(
                     && !matches!(p, P::OverfullDuct { ratio, .. } if *ratio > slack)
             })
         })
+}
+
+#[cfg(test)]
+mod size_floor_tests {
+    use super::*;
+
+    /// A size found by a trial (the pilots still on the plate) is a floor: where the cabinet does
+    /// not work in it, a larger one is taken. An own choice stays what it is.
+    #[test]
+    fn a_floor_size_that_does_not_work_gives_way_to_a_larger_one() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = crate::all_examples(&root)
+            .into_iter()
+            .find(|s| s.id == "plc-cabinet")
+            .expect("shipped");
+        let mut doc = novo_core::Document::default();
+        (spec.build)(&mut doc).expect("builds");
+        let tag = novo_core::DeviceTag::parse(spec.cabinet.expect("has one")).expect("a tag");
+        let cab = doc
+            .project()
+            .structures()
+            .find(|s| s.tag == tag)
+            .expect("there")
+            .id;
+        let mut sizes = novo_layout::sizing::starter_sizes();
+        sizes.sort_by(|a, b| a.plate_area().total_cmp(&b.plate_area()));
+        let small = sizes[0].name.clone();
+        let take = |or_larger: bool| {
+            let mut trial = novo_core::Document::new(doc.project().clone());
+            let mut got = None;
+            trial
+                .transact("Size", |t| {
+                    crate::build::clear_plan(t, cab)?;
+                    got =
+                        size_cabinet(t, cab, &Default::default(), Some(&small), or_larger, false)?;
+                    Ok(())
+                })
+                .expect("planned");
+            (got, trial.project().clone())
+        };
+        let (own, _) = take(false);
+        assert_eq!(own.as_deref(), Some(small.as_str()));
+        let (floor, project) = take(true);
+        assert_ne!(floor.as_deref(), Some(small.as_str()));
+        assert!(routes_clean_while_planning(&project, cab));
+    }
 }
 
 #[cfg(test)]
