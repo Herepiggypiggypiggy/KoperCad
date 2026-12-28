@@ -179,11 +179,18 @@ impl FlagStore {
     }
 
     /// Flags with an anchor equal to `anchor`.
+    ///
+    /// The strip table asks this for every row and pin of every frame, so it
+    /// sorts only the matches: sorting all flags first made one frame of a
+    /// large project take seconds.
     pub fn at(&self, anchor: &Anchor, show_waived: bool) -> Vec<&Flag> {
-        self.list(show_waived)
-            .into_iter()
-            .filter(|f| f.anchors.contains(anchor))
-            .collect()
+        let mut v: Vec<&Flag> = self
+            .flags
+            .values()
+            .filter(|f| f.anchors.contains(anchor) && (show_waived || !self.is_waived(f)))
+            .collect();
+        v.sort_by_key(|f| order_key(f));
+        v
     }
 
     /// Worst severity and count over a set of anchors; a flag with several

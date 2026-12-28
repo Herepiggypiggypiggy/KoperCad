@@ -329,7 +329,8 @@ fn route_lines(
                     &tables,
                     &std::collections::BTreeMap::new(),
                 );
-                let grouping = novo_checks::wire_size::grouping_from_ducts(&diagram, routed);
+                let grouping =
+                    novo_checks::wire_size::grouping_from_ducts(project, &diagram, routed);
                 novo_checks::wire_size::size_from(project, &diagram, &tables, &grouping)
             });
             sizes.get(w.id)?.drawn_mm2().map(|(mm2, _)| mm2)

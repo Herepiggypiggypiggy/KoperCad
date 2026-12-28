@@ -85,10 +85,10 @@ id = "verdicts"
 title = "Five verdicts, one of them is not a pass"
 title_nl = "Vijf oordelen, een ervan is geen pass"
 text = """
-Under the standard's name a line counts pass, fail, partial, not evaluated and not applicable. Not evaluated means the program lacked a number: it is not a pass.
+Under the standard's name (scroll down in the window if needed) a line counts pass, fail, partial, not evaluated and not applicable. Not evaluated means the program lacked a number: it is not a pass.
 """
 text_nl = """
-Onder de naam van de norm telt een regel pass, fail, partial, not evaluated en not applicable. Not evaluated betekent dat het programma een getal miste: het is geen pass.
+Onder de naam van de norm (scrol zo nodig omlaag in het venster) telt een regel pass, fail, partial, not evaluated en not applicable. Not evaluated betekent dat het programma een getal miste: het is geen pass.
 """
 
 [[step]]

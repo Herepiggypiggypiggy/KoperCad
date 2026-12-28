@@ -56,6 +56,7 @@ pub(crate) const SIGNALS: &[&str] = &[
     "build_step_done",
     "cabinet_device_picked",
     "cabinet_dropped",
+    "cabinet_moved_far",
     "cabinet_plan_accepted",
     "cabinet_removed",
     "cabinet_rotated",
@@ -129,8 +130,6 @@ pub(crate) const ANCHORS: &[&str] = &[
     "assistant.window",
     "autopilot.accept_all",
     "autopilot.window",
-    "bench.kitting_shopping",
-    "bench.kitting_stock",
     "bench.tab.cut",
     "bench.tab.ferrules",
     "bench.tab.kitting",
@@ -165,6 +164,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "cabinet.plate_width",
     "cabinet.problems",
     "cabinet.rails",
+    "cabinet.rails.row",
     "cabinet.routes",
     "cabinet.routes_panel",
     "cabinet.rules",
@@ -248,7 +248,9 @@ pub(crate) const ANCHORS: &[&str] = &[
     "drawer.terminals.tab",
     "electrical.building_function",
     "electrical.control_method",
+    "electrical.earth_electrode_ohm",
     "electrical.earthing",
+    "electrical.it_first_fault_ma",
     "electrical.zone",
     "emc.check.apply",
     "emc.check.preview",
@@ -307,6 +309,8 @@ pub(crate) const ANCHORS: &[&str] = &[
     "issues.waive_reason",
     "job.pill",
     "kitting.export",
+    "kitting.shopping",
+    "kitting.stock",
     "live.card",
     "live.coil",
     "live.controller",
@@ -608,6 +612,8 @@ pub(crate) struct LearnState {
     pub(in crate::app) labels: BTreeMap<String, String>,
     /// The step whose target was last revealed: lesson and step id.
     revealed: Option<(String, String)>,
+    /// The wire a new number was last refused on in the open step.
+    pub(in crate::app) refused_wire: Option<novo_core::WireId>,
     /// The (step, control) the pointer last scrolled into view.
     scrolled_to: Option<(String, String)>,
     /// The widget to scroll into view at the start of the next frame.
@@ -731,6 +737,7 @@ impl LearnState {
             seen: BTreeMap::new(),
             labels: BTreeMap::new(),
             revealed: None,
+            refused_wire: None,
             scrolled_to: None,
             scroll_next: None,
             jump: None,
@@ -1494,6 +1501,7 @@ impl NovoApp {
             }),
             ..Facts::default()
         };
+        facts.refused_wire = self.learn.refused_wire;
         // In the Reports workspace the page on screen is the one written from the shown report,
         // not the drawing page that was open before: "open the wire list" is done by either way in.
         let report = (self.workspace() == crate::app::workspace::Workspace::Reports)
@@ -1529,6 +1537,15 @@ impl NovoApp {
                     AnyId::Symbol(symbol) => symbol_tag(project, symbol),
                     _ => None,
                 })
+                .collect();
+            facts.picked_wires = view
+                .selection()
+                .into_iter()
+                .filter_map(|id| match id {
+                    AnyId::Wire(w) => Some(w),
+                    _ => None,
+                })
+                .chain(view.picked_wire_part())
                 .collect();
             facts.zoom = f64::from(view.canvas.viewport.zoom) / self.learn_fit_zoom(view).max(1e-6);
         }
@@ -1932,10 +1949,12 @@ impl NovoApp {
             return;
         }
         self.learn.revealed = Some(key);
+        self.learn.refused_wire = None;
         self.learn.jump = None;
         self.wb.emc_sch.reveal = None;
         self.cabinet.emc.reveal = None;
         self.emc.reveal = None;
+        self.wb.live.plc.reveal = None;
         self.learn.flash_until = Some(Instant::now() + Duration::from_millis(1500));
         let Some(target) = step.point.clone() else {
             return;
@@ -1973,6 +1992,12 @@ impl NovoApp {
         if self.learn_point_hidden() {
             return;
         }
+        // The PLC program window scrolls: the button the step points at comes into view.
+        self.wb.live.plc.reveal = target
+            .ui
+            .as_ref()
+            .and_then(|ui| ui.ids().into_iter().find(|id| id.starts_with("plc.")))
+            .map(str::to_owned);
         // The door form sits below the plate fields: scroll to what the step
         // points at, so the ring is not drawn around a clipped control.
         if let Some(ui) = &target.ui {
@@ -1989,6 +2014,8 @@ impl NovoApp {
                     "electrical.control_method",
                     "electrical.earthing",
                     "electrical.zone",
+                    "electrical.earth_electrode_ohm",
+                    "electrical.it_first_fault_ma",
                 ]
                 .into_iter()
                 .find(|id| ids.contains(id));

@@ -54,8 +54,8 @@ Het **handboorplan** is een afvinklijst voor een werkplaats die met de hand afte
 id = "write"
 title = "Write the plan"
 title_nl = "Schrijf het plan"
-text = "KoperCAD writes an A4 PDF in your KoperCAD folder in Documents, one sheet for the plate and one for every other surface that has work."
-text_nl = "KoperCAD schrijft een A4-pdf in je KoperCAD-map in Documenten, een blad voor de plaat en een voor elk ander vlak waar werk op zit."
+text = "KoperCAD writes an A4 PDF in your KoperCAD folder in Documents, a check-off list for the plate and one for every other surface that has work; a long list runs on to a second page."
+text_nl = "KoperCAD schrijft een A4-pdf in je KoperCAD-map in Documenten, een aftekenlijst voor de plaat en een voor elk ander vlak waar werk op zit; een lange lijst loopt door op een tweede pagina."
 how = [
   "Press {key:view.command_palette}, type drilling plan and choose {ui:cmd.export.drill_plan}.",
 ]
