@@ -62,6 +62,9 @@ wait 8
 expect "Board check (7 circuits"
 expect "Drawing check"
 shot check-of-the-new-board
+# The check keeps its report as an undo step of its own; the second undo takes the circuit away.
+key ctrl+z
+wait 4
 key ctrl+z
 wait 4
 key ctrl+k
