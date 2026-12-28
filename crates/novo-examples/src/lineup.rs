@@ -95,6 +95,23 @@ pub struct FeederGroup {
     pub cable_length_m: f64,
 }
 
+/// Sizes and breaker setting of one feeder group, by the group's name, where
+/// the shipped example states them: what the wire sizing asks for once the
+/// circuits sharing a duct are counted. A group with none is drawn at the
+/// planning sizes of its motor.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FeederPlan {
+    pub group: &'static str,
+    /// Wires up to the contactor or drive (and to the terminals of a direct start), mm2.
+    pub supply_mm2: f64,
+    /// Wires to the motor and the motor cable, mm2.
+    pub motor_mm2: f64,
+    /// The planning cable article and its description, where it is not the kind's own.
+    pub cable: Option<(&'static str, &'static str)>,
+    /// What the motor protection breaker is set to, A.
+    pub setting_a: Option<f64>,
+}
+
 /// Which incoming switch the lineup has.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Incomer {
@@ -130,11 +147,17 @@ impl Default for CabinetIntent {
 
 /// The description of the control supply breaker: a breaking capacity the supply does not exceed.
 fn control_breaker(supply_ka: f64) -> String {
-    let ka = [10.0, 15.0, 25.0, 36.0, 50.0]
+    let ka = breaking_class_ka(supply_ka);
+    format!("Miniature circuit breaker 2 pole, C 6 A, {ka} kA")
+}
+
+/// The planning breaking capacity, kA, of a breaker on a supply that can deliver `supply_ka`:
+/// the next usual class, 10 kA at the least.
+fn breaking_class_ka(supply_ka: f64) -> f64 {
+    [10.0, 15.0, 25.0, 36.0, 50.0]
         .into_iter()
         .find(|k| *k >= supply_ka)
-        .unwrap_or(100.0);
-    format!("Miniature circuit breaker 2 pole, C 6 A, {ka} kA")
+        .unwrap_or(100.0)
 }
 
 /// A whole one-enclosure lineup.
@@ -160,6 +183,8 @@ pub struct Lineup {
     pub busbar_a: f64,
     /// Feeders per power page (one-enclosure lineups).
     pub power_per_page: usize,
+    /// Stated sizes and breaker settings by feeder group.
+    pub plan: Vec<FeederPlan>,
     /// Reserved feeder places of a one-enclosure lineup, drawn as blank modules.
     pub spares: usize,
 }
@@ -355,6 +380,39 @@ lengths are planning values to replace with your own. Illustration only, not a v
         ],
         busbar_a: 250.0,
         power_per_page: 3,
+        plan: vec![
+            FeederPlan {
+                group: "Conveyor",
+                supply_mm2: 4.0,
+                motor_mm2: 4.0,
+                cable: Some(("CABLE-4G4", "Motor cable 4G4 mm\u{b2}")),
+                setting_a: None,
+            },
+            FeederPlan {
+                group: "Extraction fan",
+                supply_mm2: 2.5,
+                motor_mm2: 2.5,
+                cable: Some(("CABLE-4G2.5", "Motor cable 4G2.5 mm\u{b2}")),
+                setting_a: Some(8.5),
+            },
+            FeederPlan {
+                group: "Process pump",
+                supply_mm2: 4.0,
+                motor_mm2: 1.5,
+                cable: None,
+                setting_a: None,
+            },
+            FeederPlan {
+                group: "Blower",
+                supply_mm2: 10.0,
+                motor_mm2: 10.0,
+                cable: Some((
+                    "CABLE-4G10-SCREENED",
+                    "Motor cable 4G10 mm\u{b2} plus screen, for frequency drives",
+                )),
+                setting_a: None,
+            },
+        ],
         spares: 0,
     }
 }
@@ -447,6 +505,7 @@ pub fn process_site() -> Lineup {
         ],
         busbar_a: 250.0,
         power_per_page: 3,
+        plan: Vec::new(),
         spares: 0,
     }
 }
@@ -477,6 +536,8 @@ struct Elem {
     card: Option<String>,
     channel: Option<String>,
     signal: Option<String>,
+    /// The words of a `text` element.
+    text: Option<String>,
     at: (f64, f64),
     down: bool,
     leaves_down: bool,
@@ -554,6 +615,8 @@ struct Draft {
     pages: Vec<(String, String, String)>,
     cards: Vec<Card>,
     strips: Vec<(String, u32)>,
+    /// The largest conductor on a strip, where it needs more than the usual block.
+    strip_mm2: std::collections::BTreeMap<String, f64>,
     elements: Vec<Elem>,
     wires: Vec<Wire>,
     cables: Vec<CableRow>,
@@ -587,6 +650,7 @@ impl Draft {
             pages: Vec::new(),
             cards: Vec::new(),
             strips: Vec::new(),
+            strip_mm2: std::collections::BTreeMap::new(),
             elements: Vec::new(),
             wires: Vec::new(),
             cables: Vec::new(),
@@ -628,6 +692,12 @@ impl Draft {
         tag
     }
 
+    /// Notes that conductors of `mm2` land on `strip`.
+    fn strip_takes(&mut self, strip: &str, mm2: f64) {
+        let max = self.strip_mm2.entry(strip.to_owned()).or_insert(mm2);
+        *max = max.max(mm2);
+    }
+
     fn base(&mut self, kind: &'static str, prefix: char, page: &str, at: (f64, f64)) -> Elem {
         Elem {
             kind,
@@ -641,6 +711,7 @@ impl Draft {
             card: None,
             channel: None,
             signal: None,
+            text: None,
             at,
             down: false,
             leaves_down: false,
@@ -709,6 +780,13 @@ impl Draft {
         if let Some(e) = self.elements.iter_mut().find(|e| e.id == id) {
             e.signal = Some(signal.to_owned());
         }
+    }
+
+    /// A free line of text on the page.
+    fn text(&mut self, page: &str, words: &str, at: (f64, f64)) {
+        let mut e = self.base("text", 'x', page, at);
+        e.text = Some(words.to_owned());
+        self.elements.push(e);
     }
 
     fn junction(&mut self, page: &str, at: (f64, f64)) -> String {
@@ -1297,7 +1375,13 @@ fn control_column(
     w(s, format!("{lamp}:X2"), format!("{l0}:1"), &[]);
 }
 
-fn feeder_devices(s: &mut Draft, n: usize, k: &FeederKind, name: &str) -> Result<(), LineupError> {
+fn feeder_devices(
+    s: &mut Draft,
+    n: usize,
+    k: &FeederKind,
+    name: &str,
+    setting_a: Option<f64>,
+) -> Result<(), LineupError> {
     let part = |key: &str| match sizing::article_id(key) {
         Some(id) => Ok(Part::Article(id.to_owned())),
         None => cat(key).map(Part::Catalog),
@@ -1324,6 +1408,17 @@ fn feeder_devices(s: &mut Draft, n: usize, k: &FeederKind, name: &str) -> Result
             format!("{name} contactor"),
             part(k.contactor)?,
         );
+    }
+    // The breaker that was just added is set where the plan says so.
+    if let Some(a) = setting_a
+        && let Some(q) = s
+            .devices
+            .iter_mut()
+            .rev()
+            .find(|d| d.tag.ends_with(&format!("-Q{n}")))
+    {
+        q.description = format!("{}, set to {} A", q.description, num(a));
+        q.num_props.push(("setting_a", a));
     }
     if let Some(d) = k.drive {
         s.device(
@@ -1370,6 +1465,7 @@ fn power_feeder(
     n: usize,
     strip: &str,
     f: &Feeder,
+    plan: Option<&FeederPlan>,
 ) -> Result<(), LineupError> {
     let mm2_in = if f.kind.motor_mm2 < 4.0 {
         2.5
@@ -1378,16 +1474,10 @@ fn power_feeder(
     } else {
         f.kind.motor_mm2
     };
-    let (cable, cores, shields) = power_column(
-        s,
-        page,
-        x0,
-        n,
-        strip,
-        f.kind.starter,
-        mm2_in,
-        f.kind.motor_mm2,
-    );
+    let mm2_in = plan.map_or(mm2_in, |p| p.supply_mm2);
+    let motor_mm2 = plan.map_or(f.kind.motor_mm2, |p| p.motor_mm2);
+    let (cable, cores, shields) =
+        power_column(s, page, x0, n, strip, f.kind.starter, mm2_in, motor_mm2);
     let part = match f.kind.cable {
         key if sizing::article_id(key).is_some() => {
             Part::Article(sizing::article_id(key).unwrap_or_default().to_owned())
@@ -1396,16 +1486,25 @@ fn power_feeder(
         "cable_4g15s" => Part::Article("CABLE-4G1.5-SCREENED".into()),
         _ => Part::Article("CABLE-4G6-SCREENED".into()),
     };
+    let part = match plan.and_then(|p| p.cable) {
+        Some((id, description)) => {
+            if !s.articles.iter().any(|a| a.id == id) {
+                s.article(id, description, (0.0, 0.0, 0.0), 0.0, &[]);
+            }
+            Part::Article(id.into())
+        }
+        None => part,
+    };
     s.cables.push(CableRow {
         tag: cable.clone(),
         cores,
-        mm2: f.kind.motor_mm2,
+        mm2: motor_mm2,
         length_m: f.length_m,
         description: format!("{} motor cable", f.name),
         shields,
     });
     s.cable_parts.push((cable, part));
-    feeder_devices(s, n, &f.kind, &f.name)
+    feeder_devices(s, n, &f.kind, &f.name, plan.and_then(|p| p.setting_a))
 }
 
 /// The control column of feeder `n`, the `j`-th on its control page.
@@ -1431,6 +1530,7 @@ struct Feeder {
     name: String,
     kind: FeederKind,
     length_m: f64,
+    plan: Option<FeederPlan>,
 }
 
 impl Lineup {
@@ -1742,6 +1842,7 @@ impl Lineup {
                         g.name.clone()
                     },
                     kind: g.kind.clone(),
+                    plan: self.plan.iter().find(|p| p.group == g.name).cloned(),
                     length_m: g.cable_length_m,
                 });
             }
@@ -1756,7 +1857,15 @@ impl Lineup {
                 first + chunk.len() + 10
             ));
             for (j, f) in chunk.iter().enumerate() {
-                power_feeder(s, &page, 40.0 + 110.0 * j as f64, first + j + 11, &x1, f)?;
+                power_feeder(
+                    s,
+                    &page,
+                    40.0 + 110.0 * j as f64,
+                    first + j + 11,
+                    &x1,
+                    f,
+                    f.plan.as_ref(),
+                )?;
             }
         }
 
@@ -1824,6 +1933,7 @@ impl Lineup {
                         name: format!("{} {}", g.name, i + 1),
                         kind: g.kind.clone(),
                         length_m: g.cable_length_m,
+                        plan: self.plan.iter().find(|p| p.group == g.name).cloned(),
                     });
                 }
             }
@@ -1899,7 +2009,15 @@ impl Lineup {
                         reversing::devices(s, m, &f.name, &f.kind)?;
                         continue;
                     }
-                    power_feeder(s, &page, 40.0 + 110.0 * j as f64, m, &x1, f)?;
+                    power_feeder(
+                        s,
+                        &page,
+                        40.0 + 110.0 * j as f64,
+                        m,
+                        &x1,
+                        f,
+                        f.plan.as_ref(),
+                    )?;
                 }
             }
             for (pi, group) in pages.iter().enumerate() {
@@ -2021,8 +2139,11 @@ fn example_text(s: &Draft, h: &ExampleHead<'_>) -> String {
                 "[[strip]]".into(),
                 format!("tag = {}", q(tag)),
                 format!("blocks = {blocks}"),
-                String::new(),
             ]);
+            if let Some(mm2) = s.strip_mm2.get(tag) {
+                out.push(format!("conductor_mm2 = {mm2:?}"));
+            }
+            out.push(String::new());
         }
         if !s.properties.is_empty() {
             out.push("[properties]".into());
@@ -2143,6 +2264,9 @@ fn drawing_text(s: &Draft) -> String {
         }
         if let Some(v) = &e.channel {
             out.push(format!("channel = {}", q(v)));
+        }
+        if let Some(v) = &e.text {
+            out.push(format!("text = {}", q(v)));
         }
         if let Some(v) = &e.signal {
             out.push(format!("signal = {}", q(v)));

@@ -177,10 +177,10 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can read a full tag, rename a device by its short tag, set the tag letters for the whole project and check the wire numbers against their scheme before an issue.
+You can read a full tag, rename a device by its short tag, find where the tag letters are set for the whole project and read the wire numbers before an issue.
 Next: revisions as records.
 """
 text_nl = """
-Je kunt een volledige tag lezen, een apparaat via zijn korte tag hernoemen, de tagletters voor het hele project instellen en de draadnummers vóór een uitgifte tegen hun schema controleren.
+Je kunt een volledige tag lezen, een apparaat via zijn korte tag hernoemen, vinden waar de tagletters voor het hele project staan en de draadnummers vóór een uitgifte lezen.
 Hierna: revisies als administratie.
 """

@@ -16,6 +16,7 @@
 //! no diagnostic coverage, no response times of real devices beyond the timers drawn.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 use novo_core::{Endpoint, Netlist, PotentialId, Project, SymbolId};
 use serde::{Deserialize, Serialize};
@@ -32,7 +33,7 @@ use crate::machine::{
 use crate::pins::{operate_poles, pole_of_pin};
 use crate::winch_check::{self, WinchIs};
 use crate::{
-    Clock, Direction, Faults, Live, PoleState, Settled, is_coil, rest_state, settle_faulted,
+    Clock, Direction, Faults, Live, PoleState, Settled, Wiring, is_coil, rest_state, settle_faulted,
 };
 
 /// File format revision of [`Walkthrough`].
@@ -618,6 +619,14 @@ pub fn run_with_machinery(
             None => (manual.clone(), manual.clone()),
         };
         let (manual, manual_f) = (&manual_clean, &manual_faulty);
+        // Neither plant's drawing changes between defects: find its supplies once.
+        clean
+            .clock
+            .wiring
+            .get_or_insert_with(|| Arc::new(Wiring::of(project, &healthy_net)));
+        faulty.clock.wiring.get_or_insert_with(|| {
+            Arc::new(Wiring::of(prepared.project(project), prepared.netlist()))
+        });
         let s = clean.settle(
             project,
             &healthy_net,
@@ -813,6 +822,7 @@ pub fn run_with_machinery(
             Action::Inject { .. } | Action::Repair { .. } | Action::RepairAll
         ) {
             prepared = defects.prepare(project);
+            faulty.clock.wiring = None;
             for p in &prepared.problems {
                 if !problems.contains(p) {
                     problems.push(p.clone());

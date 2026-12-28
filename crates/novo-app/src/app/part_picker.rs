@@ -15,7 +15,7 @@ use eframe::egui;
 use novo_core::{AnyId, Command, DeviceId, Project, Record};
 use novo_parts::{
     AssignMode, Catalog, CatalogPart, Fill, Fit, Grade, PartKey, assess, assign_part,
-    suggestions_for_device,
+    suggestions_for_device_loaded,
 };
 
 /// How many rows the list shows; the search narrows it.
@@ -200,7 +200,8 @@ pub(super) fn device_candidates(
     device: DeviceId,
     query: &str,
 ) -> Vec<Candidate> {
-    suggestions_for_device(catalog, project, device, query, LIMIT)
+    let loads = novo_checks::motor_loads(project);
+    suggestions_for_device_loaded(catalog, project, device, query, LIMIT, &loads)
         .into_iter()
         .map(|s| Candidate {
             fit: Some(s.fit),

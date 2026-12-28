@@ -279,8 +279,6 @@ impl NovoApp {
         let mut export = None;
         let mut doc_action: Option<usize> = None;
         let mut tab_clicked: Option<&'static str> = None;
-        // Under the top bar: the window opened over the menu and the workspace tabs (R2B43-5).
-        super::panel::keep_below_bar(ctx);
         super::panel::dialog(ctx, "Safety functions", [700.0, 900.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
@@ -470,6 +468,7 @@ in the documentation.",
 fn segment<T: Copy + PartialEq>(ui: &mut egui::Ui, value: &mut T, options: &[(T, &str)]) {
     let mut index = options.iter().position(|(v, _)| v == value).unwrap_or(0);
     let labels: Vec<&str> = options.iter().map(|(_, l)| *l).collect();
+    functions::wrap_before(ui, 190.0);
     if widgets::segmented(ui, &mut index, &labels) {
         *value = options[index].0;
     }
