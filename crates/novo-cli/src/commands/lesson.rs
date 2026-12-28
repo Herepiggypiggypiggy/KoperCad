@@ -255,6 +255,9 @@ pub(crate) fn run(command: Lesson, out: &mut dyn Write) -> Result<i32, Failure> 
             for g in &walk.gaps {
                 writeln!(out, "  not by real input: {g}").map_err(write_error)?;
             }
+            for g in &walk.unwalked {
+                writeln!(out, "  HOW LINE NOT WALKED: {g}").map_err(write_error)?;
+            }
             Ok(exit::OK)
         }
         Lesson::Drift { id, dir } => drift(id.as_deref(), &dir, out),

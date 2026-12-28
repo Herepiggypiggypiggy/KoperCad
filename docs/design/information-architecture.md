@@ -9,7 +9,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | centre | 112 |
 | drawer toolbar | 19 |
 | panel | 24 |
-| palette only | 30 |
+| palette only | 31 |
 
 | Command | Palette name | Home | Shortcut |
 | --- | --- | --- | --- |
@@ -421,6 +421,7 @@ Generated from the command registry (`cargo test -p novo-workflow ia_map` with `
 | `view.commissioning` | Commissioning | View › Workspace | Ctrl+7 |
 | `view.density_next` | Compact, standard or touch controls | Keys |  |
 | `view.devices_drawer` | Devices | Tool rail | Ctrl+5 |
+| `view.drawing_text_next` | Smallest text on the drawing: next size | Keys |  |
 | `view.emc` | EMC view: cable classes, keep-clear zones and hot spots (indicative model) | Tool rail |  |
 | `view.emc_nets` | EMC net classes on the schematic (indicative) | View |  |
 | `view.fit` | Zoom to fit | View | Home |
