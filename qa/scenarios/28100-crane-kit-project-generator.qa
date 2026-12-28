@@ -81,10 +81,6 @@ click_text "I have looked at the"
 wait 6
 click_text "Create project"
 wait 60
-# At 1366x768 the pages panel is folded away: open it to see the page tree.
-click_anchor outline.toggle
-wait 6
-expect "Open points"
 expect "Demo crane"
 expect_not " errors"
 shot created

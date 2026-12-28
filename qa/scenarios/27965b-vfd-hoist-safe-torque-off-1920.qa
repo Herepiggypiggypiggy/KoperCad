@@ -44,7 +44,8 @@ wait 10
 key_down up
 wait 400
 expect "running"
-expect_not "Safe torque off"
+# The full line of the run: a page title also holds the words "safe torque off".
+expect_not "Safe torque off: both channels"
 shot rising
 # -S0 is pressed in from its row in the Live pane, which stays put when the drawing moves.
 click_text "Press in" Button
