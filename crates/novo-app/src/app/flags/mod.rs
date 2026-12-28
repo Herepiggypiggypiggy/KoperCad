@@ -697,6 +697,7 @@ impl NovoApp {
             Action::Waive => {
                 if let Some(i) = index {
                     self.wb.issue_ui.waiving = Some((i, String::new()));
+                    self.wb.issue_ui.waive_focus = true;
                     self.show_issues(false);
                 }
             }
