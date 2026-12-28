@@ -112,6 +112,7 @@ pub static FAMILIES: &[Family] = &[
             ProblemKind::SizingMismatch,
             ProblemKind::MotorStart,
             ProblemKind::StarterCoordination,
+            ProblemKind::IncomingSupply,
         ],
         source: "Supply short-circuit current and impedance stated in Project settings, device ratings and breaking capacities from the devices and their parts, wire lengths from the drawing or routing, motor nameplate current.",
         assumptions: "Short-circuit currents follow a simplified method (supply, transformer and cable impedance, no motor contribution beyond what is stated). Protective device curves come from the part data; without a curve the check skips the device and says so. Selectivity and SCCR are models, see the Basis table.",
@@ -136,7 +137,11 @@ pub static FAMILIES: &[Family] = &[
         id: "safety-functions",
         title: "Safety functions",
         what: "Each safety function reaches the performance level its risk graph requires, and every block of it is bound to a device that states reliability data.",
-        kinds: &[ProblemKind::SafetyLevelNotMet, ProblemKind::SafetyBinding],
+        kinds: &[
+            ProblemKind::SafetyLevelNotMet,
+            ProblemKind::SafetyBinding,
+            ProblemKind::DeadSafetyOutput,
+        ],
         source: "The safety functions entered in the Safety functions window (risk graph, duty, blocks, category, DCavg, CCF) and the MTTFd and PFHd stated on the bound devices or their parts.",
         assumptions: "A calculation aid, not a certification. PFHd for categories 2 to 4 is a closed-form estimate, not ISO 13849-1 Table K.1. Validation, systematic failures and software are not covered. Check functions that matter with SISTEMA and have them assessed by a competent person.",
         reliance: Reliance::Model,
@@ -201,6 +206,7 @@ pub static FAMILIES: &[Family] = &[
         title: "Connection points of parts",
         what: "Each wire fits the connection point it ends on: within the conductor range the part states, no more conductors than the point takes, and a ferrule where the part asks for one.",
         kinds: &[
+            ProblemKind::PeBlock,
             ProblemKind::WireRange,
             ProblemKind::PointOccupied,
             ProblemKind::FerruleUse,

@@ -1,6 +1,7 @@
 //! Wire numbering in the app: the commands, the window and the one-undo-step
 //! rule.
 
+use eframe::egui;
 use novo_core::{AnyId, Endpoint, Pin, Placement, Point, SymbolRole, WireId};
 
 use crate::actions::Action;
@@ -83,6 +84,32 @@ fn number_wires_fills_in_one_undo_step_and_is_then_a_no_op() {
     d.app.run(&ctx, Action::Undo);
     d.frame();
     assert_eq!(numbers(&d, &wires), [None, None], "one undo step");
+}
+
+#[test]
+fn enter_sets_the_typed_number_and_escape_leaves_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    let wires = two_wires(&mut d);
+    select_wire(&mut d, wires[0]);
+    for (typed, key) in [("77", egui::Key::Enter), ("88", egui::Key::Escape)] {
+        d.app.run_command(&ctx, "wires.set_number", None);
+        // The window opens, then docks as a pane.
+        for _ in 0..3 {
+            d.frame();
+        }
+        d.frame_with(vec![egui::Event::Text(typed.into())]);
+        d.key(key, egui::Modifiers::NONE);
+        d.frame();
+        assert!(
+            d.app.wb.engineering.number_prompt.is_none(),
+            "{key:?} closes it"
+        );
+        assert_eq!(numbers(&d, &wires)[0].as_deref(), Some("77"), "{key:?}");
+    }
 }
 
 #[test]

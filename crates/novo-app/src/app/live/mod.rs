@@ -292,7 +292,7 @@ impl LiveView {
             match self.protect.bench.reset(id) {
                 Ok(()) => {}
                 Err(why) => {
-                    self.defects.inject(super::protect_live::trip_defect(&tag));
+                    self.defects.trip(super::protect_live::trip_defect(&tag));
                     self.protect.refused = Some(format!("{tag}: {why}"));
                 }
             }
@@ -335,7 +335,7 @@ impl LiveView {
                     .map(super::protect_live::trip_text)
                     .unwrap_or_default(),
             );
-            self.defects.inject(super::protect_live::trip_defect(&tag));
+            self.defects.trip(super::protect_live::trip_defect(&tag));
             self.protect.log.insert(0, format!("{tag}: {why}"));
             self.protect.log.truncate(6);
             self.protect.refused = None;
@@ -1539,6 +1539,39 @@ pub(super) fn legend(
     legend
 }
 
+/// What the tooltip of a hovered wire says. A lit wire never says "0 V" (a net
+/// the analysis has no source model for reads that), and a dead one never says
+/// a voltage: "Carries nothing · 24.0 V DC" contradicted itself (B7-583).
+fn wire_tip<C>(
+    live: &Live,
+    colors: &BTreeMap<PotentialId, (String, C)>,
+    reading: Option<String>,
+    on_path: bool,
+) -> String {
+    let text = match live {
+        Live::Dead => "Carries nothing".to_string(),
+        Live::Carries(p) => format!("Carries {}", colors.get(p).map_or("?", |c| c.0.as_str())),
+        Live::Shorted(ps) => format!(
+            "Short: {}",
+            ps.iter()
+                .filter_map(|p| colors.get(p).map(|c| c.0.as_str()))
+                .collect::<Vec<_>>()
+                .join(" meets ")
+        ),
+    };
+    let reading = reading.filter(|r| match live {
+        Live::Carries(_) => r != "0 V",
+        Live::Dead => r == "0 V",
+        Live::Shorted(_) => true,
+    });
+    match (on_path, reading, live) {
+        (true, Some(r), _) => format!("{text} · on a current path · {r}"),
+        (true, None, _) => format!("{text} · on a current path"),
+        (false, Some(_), Live::Shorted(_)) | (false, None, _) => text,
+        (false, Some(r), _) => format!("{text} · {r}"),
+    }
+}
+
 /// The status-bar line when Live switches on: it names only what exists, so
 /// it never points at pole badges or buttons the page does not have.
 fn live_status(supply: bool, badges: bool) -> &'static str {
@@ -1547,10 +1580,10 @@ fn live_status(supply: bool, badges: bool) -> &'static str {
             "Live potentials: no supply is defined yet. Place a feed or add the supply circuit from the Live card"
         }
         (true, true) => {
-            "Live potentials: the plant is at rest, break contacts closed. Click a pole badge to switch the device, hold a pushbutton to press it"
+            "Live potentials: the plant starts at rest, break contacts closed. Click a pole badge to switch the device, hold a pushbutton to press it"
         }
         (true, false) => {
-            "Live potentials: the plant is at rest. This page has no switched contacts; use Why? to ask about a wire or a device"
+            "Live potentials: the plant starts at rest. This page has no switched contacts; use Why? to ask about a wire or a device"
         }
     }
 }
@@ -1907,10 +1940,11 @@ impl NovoApp {
     pub(super) fn live_step_back(&mut self) {
         self.wb.live.escape();
         if !self.wb.live.on {
-            self.message(
-                Level::Info,
-                "Live view off. Press Shift+L to switch it on again",
-            );
+            let text = match self.wb.keymap.shortcut_text("sim.live") {
+                Some(key) => format!("Live view off. Press {key} to switch it on again"),
+                None => "Live view off".to_owned(),
+            };
+            self.message(Level::Info, text);
         }
     }
 
@@ -2370,33 +2404,11 @@ impl NovoApp {
                 })
             });
             if let Some(wire) = hit {
-                let text = match &wire.live {
-                    Live::Dead => "Carries nothing".to_string(),
-                    Live::Carries(p) => {
-                        format!("Carries {}", colors.get(p).map_or("?", |c| c.0.as_str()))
-                    }
-                    Live::Shorted(ps) => format!(
-                        "Short: {}",
-                        ps.iter()
-                            .filter_map(|p| colors.get(p).map(|c| c.0.as_str()))
-                            .collect::<Vec<_>>()
-                            .join(" meets ")
-                    ),
-                };
-                // A lit wire never says "0 V": a net the analysis has no voltage for (a plain
-                // feed, no source model) is left without a reading instead of a wrong one.
                 let reading = wire
                     .net
-                    .map(|net| super::sim::reading_text(analysis.net(net)))
-                    .filter(|r| !(matches!(wire.live, Live::Carries(_)) && r == "0 V"));
+                    .map(|net| super::sim::reading_text(analysis.net(net)));
                 let on_path = wire.net.is_some_and(|net| flow.contains(&net));
-                let text = match (on_path, reading, &wire.live) {
-                    (true, Some(r), _) => format!("{text} · on a current path · {r}"),
-                    (true, None, _) => format!("{text} · on a current path"),
-                    (false, Some(_), Live::Shorted(_)) => text,
-                    (false, Some(r), _) => format!("{text} · {r}"),
-                    (false, None, _) => text,
-                };
+                let text = wire_tip(&wire.live, colors, reading, on_path);
                 egui::Area::new(egui::Id::new("live_wire_tip"))
                     .order(egui::Order::Tooltip)
                     .interactable(false)
@@ -2584,8 +2596,17 @@ impl NovoApp {
                     if momentary && (response.is_pointer_button_down_on() || response.clicked()) {
                         hands.pressed = Some((badge.symbol, badge.group));
                     }
+                    // After a press the tip stays off until the pointer leaves: it lay over the
+                    // contact the press is meant to show (PC2-318).
+                    let quiet_id = response.id.with("tip_quiet");
+                    if momentary && response.is_pointer_button_down_on() {
+                        ui.data_mut(|d| d.insert_temp(quiet_id, true));
+                    } else if !response.contains_pointer() {
+                        ui.data_mut(|d| d.remove::<bool>(quiet_id));
+                    }
+                    let quiet = ui.data(|d| d.get_temp::<bool>(quiet_id)).unwrap_or(false);
                     // Not under a window opened over the badge by a key, the pointer still here.
-                    let response = if response.contains_pointer() {
+                    let response = if response.contains_pointer() && !quiet {
                         response.on_hover_text(tip)
                     } else {
                         response
@@ -4236,5 +4257,26 @@ mod fuse_card_tests {
         let ops = operators(project, page, &rest);
         let op = &ops[0];
         assert_eq!((op.kind, op.state, op.action), ("fuse", "fitted", "Pull"));
+    }
+}
+
+#[cfg(test)]
+mod wire_tip_tests {
+    use super::*;
+
+    /// B7-583: "Carries nothing · 24.0 V DC" contradicted itself.
+    #[test]
+    fn a_dead_wire_names_no_voltage() {
+        let none: BTreeMap<PotentialId, (String, ())> = BTreeMap::new();
+        let volts = Some("24.0 V DC".to_owned());
+        assert_eq!(
+            wire_tip(&Live::Dead, &none, volts, false),
+            "Carries nothing"
+        );
+        let zero = Some("0 V".to_owned());
+        assert_eq!(
+            wire_tip(&Live::Dead, &none, zero, false),
+            "Carries nothing · 0 V"
+        );
     }
 }

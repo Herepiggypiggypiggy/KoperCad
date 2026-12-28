@@ -73,7 +73,7 @@ check_layout
 try click_text "Next"
 wait 12
 note step 6 clean
-expect "The check finds nothing to say"
+expect "Nothing about the interlock"
 shot 06-clean-card
 click_text "Problems"
 wait 8

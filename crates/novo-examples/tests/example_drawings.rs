@@ -351,3 +351,64 @@ fn no_example_motor_is_on_a_protector_that_is_too_small_for_it(built: &[Built]) 
     }
     bad
 }
+
+/// Faults the check `DeadSafetyOutput` found when it was added; each is a real drawing fault with
+/// an owner (the crane pages thread, the lesson writer, the starter macro thread). Remove an entry
+/// when its drawing is fixed; a new hit outside this list fails the test.
+const KNOWN_DEAD_SAFETY_OUTPUTS: &[&str] = &[];
+
+/// A contactor or relay that a safety relay drives must have a contact connected somewhere: with none,
+/// the emergency stop switches nothing through it.
+#[test]
+fn no_shipped_drawing_has_a_safety_output_that_switches_nothing() {
+    let mut found: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+    for Built { id, doc, .. } in built() {
+        // Only a drawing with a safety relay can have one (the full check of every example is slow).
+        if !doc
+            .project()
+            .symbols()
+            .any(|s| s.symbol.0.contains("/safety/relay"))
+        {
+            continue;
+        }
+        if novo_checks::check(doc.project())
+            .iter()
+            .any(|p| p.kind == novo_checks::ProblemKind::DeadSafetyOutput)
+        {
+            found.insert(id.to_string());
+        }
+    }
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/lessons");
+    for dir in std::fs::read_dir(&root).unwrap().flatten() {
+        for file in ["finished.json", "project.json"] {
+            let Ok(text) = std::fs::read_to_string(dir.path().join(file)) else {
+                continue;
+            };
+            let Ok(project) = novo_core::Project::from_json(&text) else {
+                continue;
+            };
+            if novo_checks::check(&project)
+                .iter()
+                .any(|p| p.kind == novo_checks::ProblemKind::DeadSafetyOutput)
+            {
+                found.insert(format!("lesson {}", dir.file_name().to_string_lossy()));
+            }
+        }
+    }
+    let new: Vec<&String> = found
+        .iter()
+        .filter(|f| !KNOWN_DEAD_SAFETY_OUTPUTS.contains(&f.as_str()))
+        .collect();
+    assert!(
+        new.is_empty(),
+        "safety output that switches nothing: {new:?}"
+    );
+    let fixed: Vec<&&str> = KNOWN_DEAD_SAFETY_OUTPUTS
+        .iter()
+        .filter(|k| !found.contains(**k))
+        .collect();
+    assert!(
+        fixed.is_empty(),
+        "fixed, remove from KNOWN_DEAD_SAFETY_OUTPUTS: {fixed:?}"
+    );
+}

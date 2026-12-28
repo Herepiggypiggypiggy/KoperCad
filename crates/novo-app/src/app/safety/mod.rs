@@ -279,8 +279,6 @@ impl NovoApp {
         let mut export = None;
         let mut doc_action: Option<usize> = None;
         let mut tab_clicked: Option<&'static str> = None;
-        // Under the top bar: the window opened over the menu and the workspace tabs (R2B43-5).
-        super::panel::keep_below_bar(ctx);
         super::panel::dialog(ctx, "Safety functions", [700.0, 900.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
@@ -298,6 +296,9 @@ in the documentation.",
                      the table of ISO 13849-1; values can differ from SISTEMA. Check functions that \
                      matter with SISTEMA or the standard.",
                 );
+                if win.view == 0 {
+                    functions::result_line(ui, &project, &mut win.bound);
+                }
                 // The banner follows the route of the selected function.
                 let sil = win
                     .bound
