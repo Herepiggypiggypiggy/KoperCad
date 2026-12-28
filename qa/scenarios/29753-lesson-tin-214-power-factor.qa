@@ -25,9 +25,19 @@ wait 6
 wait 12
 shot 02-select-m1-after
 check_layout
-note step 3 open-calc
-expect "Open the Calculations window"
-shot 03-open-calc-card
+note step 3 predict
+expect "Predict the capacitor bank"
+shot 03-predict-card
+click_text "About 2.1 kvar"
+wait 8
+wait 12
+shot 03-predict-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 open-calc
+expect "Open the Calculations pane"
+shot 04-open-calc-card
 key ctrl+k
 wait 4
 text "Calculations"
@@ -35,31 +45,21 @@ wait 6
 key Enter
 wait 6
 wait 12
-shot 03-open-calc-after
+shot 04-open-calc-after
 check_layout
-note step 4 energy-tab
+note step 5 energy-tab
 expect "Open the Energy tab"
-shot 04-energy-tab-card
+shot 05-energy-tab-card
 click_anchor calc.tab.energy
 wait 10
 wait 12
-shot 04-energy-tab-after
+shot 05-energy-tab-after
 check_layout
-note step 5 read-totals
+note step 6 read-totals
 expect "Find the reactive power"
-shot 05-read-totals-card
+shot 06-read-totals-card
 wait 12
-shot 05-read-totals-after
-check_layout
-try click_text "Next"
-wait 12
-note step 6 predict
-expect "Predict the capacitor bank"
-shot 06-predict-card
-click_text "About 2.1 kvar"
-wait 8
-wait 12
-shot 06-predict-after
+shot 06-read-totals-after
 check_layout
 try click_text "Next"
 wait 12
@@ -67,13 +67,11 @@ note step 7 set-pf
 expect "State 0.88 for -M1"
 shot 07-set-pf-card
 note typed by real input (hand-patched walk)
-scroll 1180 600 -200
+# The step points at its Inspector row, which the app scrolls into view.
+# At 1366x768 the open Calculations pane folds the Inspector: a learner clicks its title first.
+click_text "Inspector"
 wait 10
-click_text "Calculation inputs"
-wait 10
-scroll 1180 600 -250
-wait 10
-click 1260 650
+click_anchor inspector.power_factor
 wait 4
 text 0.88
 key Enter

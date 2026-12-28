@@ -362,3 +362,38 @@ fn the_contents_list_names_the_annex_i_document_kind() {
     );
     assert_eq!(kind(&page(PageKind::Overview)), "");
 }
+
+/// Once one device is on a plate, the others that belong there say they are not placed yet, as
+/// the design check does (PW-B-220).
+#[test]
+fn device_list_says_which_cabinet_devices_are_not_placed() {
+    let mut doc = novo_core::Document::default();
+    let h = novo_tests::motor_starter(&mut doc).expect("fixture builds");
+    doc.transact("Place", |tx| {
+        let cab = tx.add_structure(novo_core::DeviceTag::parse("+CAB")?, "Cabinet", true)?;
+        tx.set_plate(
+            cab,
+            Some(novo_core::MountingPlate {
+                width: 600.0,
+                height: 600.0,
+                margin: 10.0,
+            }),
+        )?;
+        tx.place_device(h.f1, cab, novo_core::Point::new(100.0, 100.0), false, None)?;
+        Ok(())
+    })
+    .expect("places F1");
+    let rows = report(&doc, "devices")
+        .section("devices")
+        .unwrap()
+        .text_rows();
+    let mounted = |tag: &str| {
+        rows.iter()
+            .find(|r| r[0] == tag)
+            .and_then(|r| r.last().cloned())
+    };
+    let f1 = doc.project().device(h.f1).unwrap().tag.to_string();
+    let k1 = doc.project().device(h.k1).unwrap().tag.to_string();
+    assert_eq!(mounted(&f1).as_deref(), Some("In the cabinet"));
+    assert_eq!(mounted(&k1).as_deref(), Some("Not placed on a plate"));
+}

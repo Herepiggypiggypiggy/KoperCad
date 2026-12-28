@@ -495,6 +495,21 @@ pub fn suggest_for_device<'c>(
         .collect()
 }
 
+/// [`suggest_for_device`] knowing the loads, see [`suggestions_for_device_loaded`].
+pub fn suggest_for_device_loaded<'c>(
+    catalog: &'c Catalog,
+    project: &Project,
+    device: DeviceId,
+    query: &str,
+    limit: usize,
+    loads: &BTreeMap<DeviceId, f64>,
+) -> Vec<&'c CatalogPart> {
+    suggestions_for_device_loaded(catalog, project, device, query, limit, loads)
+        .into_iter()
+        .map(|s| s.part)
+        .collect()
+}
+
 /// [`suggest_for_device`] with the match of each part. Without a query the
 /// parts rank by [`Fit`] (kind of device, coil voltage, rating); a part of a
 /// different kind (a fuse holder for a breaker) stays in the list, last,
@@ -508,14 +523,42 @@ pub fn suggestions_for_device<'c>(
     query: &str,
     limit: usize,
 ) -> Vec<Suggestion<'c>> {
+    suggestions_for_device_loaded(catalog, project, device, query, limit, &BTreeMap::new())
+}
+
+/// [`suggestions_for_device`] knowing the current each device has to carry
+/// (`novo_checks::motor_loads`): a device that states no rating itself is
+/// sized for the motor behind it, so a protector whose setting range misses
+/// that current ranks below the ones that cover it.
+pub fn suggestions_for_device_loaded<'c>(
+    catalog: &'c Catalog,
+    project: &Project,
+    device: DeviceId,
+    query: &str,
+    limit: usize,
+    loads: &BTreeMap<DeviceId, f64>,
+) -> Vec<Suggestion<'c>> {
     let Some(device) = project.device(device) else {
         return Vec::new();
+    };
+    let need = DeviceNeed::of(project, device);
+    let sized;
+    let device = match loads.get(&device.id).filter(|_| {
+        crate::rating::is_rated(need.role) && crate::rating::demand(device, need.role).is_none()
+    }) {
+        Some(&amps) => {
+            let mut copy = device.clone();
+            copy.properties
+                .insert("current_a".into(), novo_core::Value::Float(amps));
+            sized = copy;
+            &sized
+        }
+        None => device,
     };
     let code = match device.kind {
         DeviceKind::TerminalStrip => "X",
         _ => device.tag.letter_code(),
     };
-    let need = DeviceNeed::of(project, device);
     let rate = |part: &'c CatalogPart| Suggestion {
         fit: fit(part, &need, device),
         part,

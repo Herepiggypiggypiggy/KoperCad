@@ -389,6 +389,9 @@ impl PlcStation {
                 "{total} signals are more than one station takes ({MAX_SIGNALS}); split the plant into stations"
             )));
         }
+        if let Some(i) = self.groups.iter().position(|g| g.name.trim().is_empty()) {
+            return Err(LineupError(format!("row {} has no name", i + 1)));
+        }
         for f in Family::ALL {
             let size = self.size_of(f);
             if !f.sizes().contains(&size) {
@@ -629,7 +632,7 @@ impl PlcStation {
         for pot in ["BUS.A", "BUS.B", "BUS.SH", "ETH1", "ETH2"] {
             s.potential(pot, "signal");
         }
-        articles(&mut s, &signals, &plan);
+        articles(&mut s, &signals, &plan, self.short_circuit_ka);
 
         // incoming supply and the 24 V power supply
         let x0 = s.strip(0);
@@ -775,7 +778,7 @@ impl Counters {
     }
 }
 
-fn articles(s: &mut Draft, signals: &[Signal], plan: &StationPlan) {
+fn articles(s: &mut Draft, signals: &[Signal], plan: &StationPlan, supply_ka: f64) {
     s.article(
         "SD-3P-40A",
         "Switch-disconnector 3 pole, 40 A, lockable handle",
@@ -789,7 +792,7 @@ fn articles(s: &mut Draft, signals: &[Signal], plan: &StationPlan) {
     );
     s.article(
         "MCB-2P-C6",
-        "Miniature circuit breaker 2 pole, C 6 A, 10 kA",
+        &super::control_breaker(supply_ka),
         (36.0, 90.0, 70.0),
         3.0,
         &[
@@ -1325,6 +1328,9 @@ fn draw_signals(
             .unwrap_or(0);
         for (pi, chunk) in mine.chunks(f.per_page()).enumerate() {
             let page = s.page(&format!("{}: page {}", f.title(), pi + 1));
+            if f == Family::Ao {
+                s.text(&page, AO_FIELD_SIDE_OPEN, (40.0, 112.0));
+            }
             for (j, sig) in chunk.iter().enumerate() {
                 let card = &card_tags[first + sig.card];
                 draw_signal(s, &page, &x1, card, f, j, sig, pots(node)[1], counters);
@@ -1332,6 +1338,10 @@ fn draw_signals(
         }
     }
 }
+
+/// Said on every analog output page: the station draws no field device for these (PW-B-236).
+const AO_FIELD_SIDE_OPEN: &str =
+    "Field side left open: connect the drive, positioner or actuator at terminals AO+ and AO-.";
 
 /// The cable to a sensor or a valve; its length is a planning value.
 const FIELD_CABLE: &str = "CABLE-2X0.75";

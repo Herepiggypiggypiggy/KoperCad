@@ -120,11 +120,11 @@ fn write_sheet(
     for section in sections {
         if titled {
             let title = if section.title.is_empty() {
-                &report.title
+                report.title.clone()
             } else {
-                &section.title
+                data_title(&section.title)
             };
-            sheet.write_string_with_format(row, 0, excel_text(title), bold)?;
+            sheet.write_string_with_format(row, 0, excel_text(&title), bold)?;
             row += 1;
         }
         for (c, column) in section.columns.iter().enumerate() {
@@ -158,7 +158,7 @@ fn write_sheet(
         row += 1;
     }
     if let Some(note) = trailing_note(report) {
-        sheet.write_string(row, 0, excel_text(note))?;
+        sheet.write_string(row, 0, excel_text(&note))?;
     }
     for (c, chars) in widths.into_iter().enumerate() {
         sheet.set_column_width(col(c)?, (chars + 2).clamp(6, 60) as f64)?;
@@ -187,10 +187,26 @@ pub fn save_xlsx(reports: &[&ReportOutput], path: impl AsRef<Path>) -> Result<()
 /// table starts with its header row (spreadsheets and import filters want
 /// that), so a title that says something the columns do not, such as the
 /// wire list's "supply and PE leads: see Wire production", goes below it.
-fn trailing_note(report: &ReportOutput) -> Option<&str> {
+fn trailing_note(report: &ReportOutput) -> Option<String> {
     match report.sections.as_slice() {
-        [only] if !only.title.is_empty() && only.title != report.title => Some(&only.title),
+        [only] if !only.title.is_empty() && only.title != report.title => {
+            Some(data_title(&only.title))
+        }
         _ => None,
+    }
+}
+
+/// A section title as a data file takes it: without the advice about door wire lengths, which
+/// depends on the cabinet and is for the person reading the screen or the print. The sentence
+/// starts with the same words in every report language, and holds no full stop.
+fn data_title(title: &str) -> String {
+    match title.find(crate::wires::DOOR_NOTE_START) {
+        Some(at) => {
+            let after = at + crate::wires::DOOR_NOTE_START.len();
+            let end = title[after..].find(". ").map_or(title.len(), |n| after + n);
+            format!("{}{}", &title[..at], &title[end..])
+        }
+        None => title.to_owned(),
     }
 }
 
@@ -320,7 +336,7 @@ pub fn to_csv(report: &ReportOutput, options: &CsvOptions) -> String {
             let title = if section.title.is_empty() {
                 report.title.clone()
             } else {
-                section.title.clone()
+                data_title(&section.title)
             };
             csv_line([csv_text(&title, options)], options, &mut out);
         }
@@ -328,7 +344,7 @@ pub fn to_csv(report: &ReportOutput, options: &CsvOptions) -> String {
     }
     if let Some(note) = trailing_note(report) {
         out.push_str("\r\n");
-        csv_line([csv_text(note, options)], options, &mut out);
+        csv_line([csv_text(&note, options)], options, &mut out);
     }
     out
 }

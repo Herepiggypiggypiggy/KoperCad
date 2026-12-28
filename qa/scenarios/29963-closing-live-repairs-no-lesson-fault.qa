@@ -41,7 +41,7 @@ click_text "Next"
 wait 20
 expect "Repair it"
 # Close on the Live card, with the repair step open and -K1 selected.
-click_text "✕ Close"
+click_text "× Close"
 wait 90
 expect "Repair it"
 expect_not "Prove the repair"

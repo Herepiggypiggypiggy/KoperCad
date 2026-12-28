@@ -45,6 +45,7 @@ how_nl = [
   "Klik op de motor -M1 op pagina 2. Klik in de Inspector op Calculation inputs om het uit te klappen en typ 4000@100 in de rij Load profile en druk op Enter.",
 ]
 point = { at = { device = "-M1" } }
+note = [ { ui = "inspector.load_profile", text = "Type it here", text_nl = "Typ het hier" } ]
 expect = { field = { device = "-M1", name = "load_profile", equals = "4000@100" } }
 solve = [ { select = "-M1" }, { set_property = { device = "-M1", name = "load_profile", value = "4000@100" } } ]
 
