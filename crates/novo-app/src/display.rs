@@ -36,6 +36,34 @@ const DEFAULT_SIZE: Vec2 = Vec2::new(1280.0, 800.0);
 /// Longest side divided by shortest side above which a size is not believed.
 const MAX_ASPECT: f32 = 6.0;
 
+/// Set while the window is still to be maximized.
+static MAXIMIZE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// The window was left maximized last time. On Windows, maximizing a window
+/// that is still hidden shows it and hides it again, several times over while
+/// the program loads: the flicker at startup. So it is made unmaximized (at
+/// the same size) and [`maximize_now`] maximizes it when it is on screen.
+pub(crate) fn maximize_later() {
+    MAXIMIZE.store(true, std::sync::atomic::Ordering::Relaxed);
+}
+
+pub(crate) fn maximize_now(ctx: &Context) {
+    if MAXIMIZE.load(std::sync::atomic::Ordering::Relaxed) {
+        ctx.send_viewport_cmd(ViewportCommand::Maximized(true));
+    }
+}
+
+/// Whether the window counts as sized by the user. One that is about to be
+/// maximized does, so it is not first made to fit inside the screen.
+fn user_sized(maximized: Option<bool>, fullscreen: Option<bool>) -> bool {
+    if maximized == Some(true) {
+        MAXIMIZE.store(false, std::sync::atomic::Ordering::Relaxed);
+    }
+    maximized == Some(true)
+        || fullscreen == Some(true)
+        || MAXIMIZE.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 /// What the window looked like in one frame, in points unless noted.
 #[derive(Clone, Copy, Debug)]
 pub struct Geometry {
@@ -111,6 +139,7 @@ pub fn track(ctx: &Context) {
             v.fullscreen,
         )
     });
+    let user_sized = user_sized(maximized, fullscreen);
     let Some(inner) = inner else { return };
     let geometry = Geometry {
         inner,
@@ -130,7 +159,6 @@ pub fn track(ctx: &Context) {
         crate::diag::set_display(line);
     }
     // A window the user maximized fills the screen on purpose.
-    let user_sized = maximized == Some(true) || fullscreen == Some(true);
     if let Some(size) = corrected_size(geometry, monitor_changed && !user_sized, user_sized) {
         log::warn!(
             "Window size {:.0} x {:.0} points is not usable here; set to {:.0} x {:.0}",
@@ -175,6 +203,27 @@ pub fn install_error_guard(device: &wgpu::Device) {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_window_waiting_to_be_maximized_counts_as_sized_by_the_user() {
+        // One test for the whole story: the flag is process-wide.
+        assert!(!user_sized(Some(false), Some(false)));
+        assert!(user_sized(None, Some(true)));
+        maximize_later();
+        assert!(user_sized(Some(false), None), "not to be fitted first");
+        let sent = |ctx: &Context| {
+            let mut out = ctx.run_ui(egui::RawInput::default(), |ui| maximize_now(ui.ctx()));
+            out.textures_delta.clear();
+            out.viewport_output
+                .values()
+                .any(|v| v.commands.contains(&ViewportCommand::Maximized(true)))
+        };
+        assert!(sent(&Context::default()));
+        // Once the window reports it is maximized, nothing is left to do.
+        assert!(user_sized(Some(true), None));
+        assert!(!user_sized(Some(false), None));
+        assert!(!sent(&Context::default()));
+    }
+
     use super::*;
 
     fn geo(w: f32, h: f32, ppp: f32, monitor: Option<(f32, f32)>) -> Geometry {
