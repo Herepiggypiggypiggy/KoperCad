@@ -258,6 +258,12 @@ impl NovoApp {
                 response.on_hover_text("Updating after your last edit; the counts may change")
             } else if let Some(note) = &from_standards {
                 response.on_hover_text(note)
+            } else if summary.errors + summary.warnings == 0 && summary.infos > 0 {
+                let notes = if summary.infos == 1 { "note" } else { "notes" };
+                response.on_hover_text(format!(
+                    "The list also holds {} {notes}; none needs fixing",
+                    summary.infos
+                ))
             } else {
                 response
             }
