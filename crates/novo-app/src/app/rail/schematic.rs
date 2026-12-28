@@ -435,6 +435,7 @@ impl NovoApp {
                 crate::settings::DockLabels::Auto => words_that_fit(ui, &rail),
             };
             let shown = crate::app::rail::bar::show(ui, &rail, words);
+            self.note_command_spots(&shown.spots);
             // Dialogs have no rail to open beside; the bar is below them.
             self.wb.rail_rect = None;
             self.wb.rail_parts = None;
@@ -493,8 +494,14 @@ impl NovoApp {
         }
         self.wb.rail_rect = Some(shown.rect);
         self.wb.rail_parts = Some((shown.zones, shown.foot, shown.scrolls));
-        // A row whose menu row moved here keeps the anchor `cmd.<id>`.
-        for &(id, rect, clicked) in &shown.spots {
+        self.note_command_spots(&shown.spots);
+        shown
+    }
+
+    /// A row whose menu row moved to the rail or the bar keeps the anchor
+    /// `cmd.<id>`, so a lesson can point at it.
+    fn note_command_spots(&mut self, spots: &[(&'static str, egui::Rect, bool)]) {
+        for &(id, rect, clicked) in spots {
             if id.starts_with("cmd.") || id == "view3d.heat" {
                 let label = crate::app::learn::labels::any_anchor_label(id).unwrap_or_default();
                 self.anchor(id, rect, &label);
@@ -503,7 +510,6 @@ impl NovoApp {
                 }
             }
         }
-        shown
     }
 
     /// What a click on a row does. The editor tools start as the dock's

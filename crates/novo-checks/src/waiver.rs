@@ -53,7 +53,7 @@ impl WaiverRecord {
         let who = match (self.author.trim(), self.date.trim()) {
             ("", "") => String::new(),
             (a, "") => format!("By {a}"),
-            ("", d) => format!("On {d}"),
+            ("", d) => format!("Dated {d}"),
             (a, d) => format!("By {a}, {d}"),
         };
         let measure = match self.measure.trim() {
