@@ -337,3 +337,65 @@ fn floating_star_load_solves_to_zero() {
     assert!(solve_dc(&c).is_ok(), "dc");
     assert!(solve_ac(&c, 50.0).is_ok(), "ac");
 }
+
+// Circuits that share only ground are solved one at a time.
+
+#[test]
+fn a_drawing_with_thousands_of_loose_nets_solves() {
+    let mut c = Circuit::new();
+    // Nets nothing is connected to: one matrix over all of them would need several gigabytes.
+    for _ in 0..20_000 {
+        c.node();
+    }
+    let mut pairs = Vec::new();
+    for k in 1..=200 {
+        let (top, mid) = (c.node(), c.node());
+        let source = c.voltage(top, GROUND, Wave::Dc(f64::from(k)));
+        c.resistor(top, mid, 100.0);
+        c.resistor(mid, GROUND, 100.0);
+        pairs.push((mid, source, f64::from(k)));
+    }
+    let s = solve_dc(&c).expect("solves");
+    for (mid, source, volts) in pairs {
+        assert!((s.voltage(mid).re - volts / 2.0).abs() < 1e-6);
+        assert!((s.current(source).re + volts / 200.0).abs() < 1e-6);
+    }
+    assert_eq!(s.voltage(1).re, 0.0);
+}
+
+#[test]
+fn a_coupled_pair_and_an_ideal_transformer_stay_in_one_part() {
+    let mut c = Circuit::new();
+    let (p, s, p2, s2) = (c.node(), c.node(), c.node(), c.node());
+    c.voltage(p, GROUND, Wave::rms(230.0, 50.0, 0.0));
+    let l1 = c.inductor(p, GROUND, 1.0);
+    let l2 = c.inductor(s, GROUND, 1.0);
+    c.add(Element::Coupling {
+        l1,
+        l2,
+        k: 0.999999,
+    });
+    c.resistor(s, GROUND, 1.0e6);
+    c.voltage(p2, GROUND, Wave::rms(400.0, 50.0, 0.0));
+    c.add(Element::IdealTransformer {
+        p1: p2,
+        p2: GROUND,
+        s1: s2,
+        s2: GROUND,
+        ratio: 4.0,
+    });
+    c.resistor(s2, GROUND, 10.0);
+    let out = solve_ac(&c, 50.0).expect("solves");
+    assert!((out.voltage(s).abs() - 230.0).abs() < 1.0);
+    assert!((out.voltage(s2).abs() - 100.0).abs() < 1e-6);
+}
+
+#[test]
+fn a_shorted_source_is_still_reported_among_good_parts() {
+    let mut c = Circuit::new();
+    let a = c.node();
+    c.voltage(a, GROUND, Wave::Dc(24.0));
+    c.resistor(a, GROUND, 10.0);
+    c.voltage(GROUND, GROUND, Wave::Dc(1.0));
+    assert!(solve_dc(&c).is_err());
+}
