@@ -527,12 +527,9 @@ impl InspectorState {
     }
 }
 
-<<<<<<< HEAD
-=======
 /// The property the source interlock check reads (`novo_checks`, `source_interlock`).
 const INTERLOCK_KEY: &str = "mechanical_interlock";
 
->>>>>>> origin/main
 /// What an inspector click or edit asks for.
 enum InspectorAction {
     Go(Place),
