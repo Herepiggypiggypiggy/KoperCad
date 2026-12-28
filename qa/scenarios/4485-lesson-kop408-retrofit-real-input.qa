@@ -57,6 +57,9 @@ wait 6
 key Enter
 wait 20
 shot 09-compare
+# Ledger PC2-346: the change is named as the Inspector names it.
+expect "Full-load current"
+expect_not "properties."
 key Escape
 wait 6
 key ctrl+k

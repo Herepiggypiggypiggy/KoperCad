@@ -190,6 +190,11 @@ const BUTTON_TEXT: &[(&str, &str, &str)] = &[
         include_str!("../build_mode/mod.rs"),
         "✔  Done",
     ),
+    (
+        "inspector.add_property",
+        include_str!("../selection_sheet/mod.rs"),
+        "Add",
+    ),
 ];
 
 /// The words of a button text: no leading icon, no trailing dots, and a

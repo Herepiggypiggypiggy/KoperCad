@@ -752,7 +752,10 @@ impl NovoApp {
         // sideways instead of hiding Colour or Torque.
         let mut keep = all.clone();
         uses_first(section, &mut keep);
-        let layout = self.table_layout(ui, section, &keep);
+        let mut layout = self.table_layout(ui, section, &keep);
+        if layout.total > available && connected_beside_signal(section, &mut keep) {
+            layout = self.table_layout(ui, section, &keep);
+        }
         // Stacked tables leave the sideways scroll to the page's own bar, which
         // stays in view; a lone table scrolls itself.
         if !stacked && layout.total > available {
@@ -1281,6 +1284,41 @@ mod tests {
     use crate::actions::Action;
     use crate::app::gate1_tests::Drive;
 
+    /// Walk row PC2-347: after the Roller door, another project's Cut list showed the door's
+    /// wires and counts, because every freshly opened project counts its edits from the same
+    /// number.
+    #[test]
+    fn a_second_project_at_the_same_edit_count_gets_its_own_wire_list() {
+        use crate::app::example::{door, pump};
+        let load =
+            |build: fn(&mut novo_core::Document) -> novo_core::Result<novo_core::ChangeSet>| {
+                let mut doc = novo_core::Document::default();
+                build(&mut doc).unwrap();
+                let loaded = Project::from_json(&doc.project().to_json()).unwrap();
+                novo_core::Document::new(loaded)
+            };
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        let mut show = |doc: novo_core::Document| {
+            d.app.backend.adopt_document(doc).unwrap();
+            d.app.document_replaced();
+            let _ = d.app.list_counts(&ctx);
+            let table = format!("{:?}", d.app.report_output("cutlist").unwrap().sections);
+            (table, format!("{:?}", d.app.wire_set().unwrap()))
+        };
+        let first = show(load(door::build_door_example));
+        let second = show(load(pump::build_pump_example));
+        assert_ne!(
+            first.0, second.0,
+            "the second project shows the first one's cut list"
+        );
+        assert_ne!(
+            first.1, second.1,
+            "the second project shows the first one's wire counts"
+        );
+    }
+
     #[test]
     fn list_counts_show_only_the_current_state_and_equal_the_synchronous_ones() {
         let dir = tempfile::tempdir().unwrap();
@@ -1372,14 +1410,12 @@ mod tests {
         };
         let first = counts_of(&mut d, &a);
         assert_eq!(first, sync(&d));
-        let revision = d.doc().project().revision();
+        let (revision, edits) = (d.doc().project().revision(), d.doc().project().edit_count());
         d.app.open_path(&b);
         d.frame();
-        assert_eq!(
-            d.doc().project().revision(),
-            revision,
-            "not the same revision"
-        );
+        let project = d.doc().project();
+        assert_eq!(project.edit_count(), edits, "not edited as often");
+        assert_ne!(project.revision(), revision, "two files share a revision");
         assert!(
             d.app.list_counts(&ctx).is_empty(),
             "the other file's counts are shown"
@@ -1730,6 +1766,22 @@ fn uses_first(section: &Section, keep: &mut Vec<usize>) {
     }
 }
 
+/// Too narrow for the whole I/O list (a lesson card at 1366): "Connected to"
+/// moves next to the signal, so it is read without scrolling sideways
+/// (B7-245). Returns whether the order changed; exports keep the file order.
+fn connected_beside_signal(section: &Section, keep: &mut Vec<usize>) -> bool {
+    let at = |keep: &[usize], key: &str| keep.iter().position(|&i| section.columns[i].key == key);
+    let (Some(signal), Some(connected)) = (at(keep, "signal"), at(keep, "connected")) else {
+        return false;
+    };
+    if connected <= signal + 1 {
+        return false;
+    }
+    let column = keep.remove(connected);
+    keep.insert(signal + 1, column);
+    true
+}
+
 /// Raises each column's minimum to the width of its longest cell, up to
 /// [`WIDE_MAX_COLUMN`], so no tag is cut short while there is room to scroll.
 fn cell_minimums(ui: &egui::Ui, section: &Section, keep: &[usize], mins: &mut [f32]) {
@@ -1812,6 +1864,24 @@ mod saved_empty_tests {
         assert_eq!(saved_empty_state(true).0, "No saved reports");
         assert_eq!(saved_empty_state(false).0, "No rows");
         assert_ne!(saved_empty_state(true).1, saved_empty_state(false).1);
+    }
+}
+
+#[cfg(test)]
+mod connected_order_tests {
+    use super::connected_beside_signal;
+    use novo_reports::{Column, Section};
+
+    #[test]
+    fn connected_to_moves_next_to_the_signal() {
+        let columns = ["address", "signal", "terminal", "connected", "drawn"]
+            .map(|key| Column::new(key, key, 10.0))
+            .to_vec();
+        let section = Section::new("plc", "PLC", columns);
+        let mut keep = vec![0, 1, 2, 3, 4];
+        assert!(connected_beside_signal(&section, &mut keep));
+        assert_eq!(keep, [0, 1, 3, 2, 4]);
+        assert!(!connected_beside_signal(&section, &mut keep));
     }
 }
 

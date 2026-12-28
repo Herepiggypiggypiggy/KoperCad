@@ -365,7 +365,7 @@ calculation aid: check maker tables before you rely on a selectivity result.",
 }
 
 fn show(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study, rows: &[LimiterRow]) {
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         for (tab, label, id) in [
             (Tab::Curves, "Curves", "protection.tab.curves"),
             (Tab::Selectivity, "Selectivity", "protection.tab.selectivity"),
@@ -640,8 +640,9 @@ fn plot(
     ik_a: Option<f64>,
 ) {
     let size = Vec2::new(
-        ui.available_width().max(320.0),
-        ui.available_height().max(300.0),
+        ui.available_width().max(200.0),
+        // A short docked pane: the whole chart with its current axis, not a cut one (B7-291).
+        ui.available_height().max(170.0),
     );
     let (outer, response) = ui.allocate_exact_size(size, egui::Sense::hover());
     let painter = ui.painter_at(outer);

@@ -58,10 +58,10 @@ id = "up"
 title = "Press up"
 title_nl = "Druk op op"
 text = """
-**Goal:** press up (**-S1**) and let go. The contactor **-K1** pulls in and the motor **-M1** turns forward: the arrow points right.
+**Goal:** press up (**-S1**) and let go. The contactor **-K1** pulls in and the motor **-M1** turns forward. The motor is on page 2, where its arrow points right; on the button page the Live card only says that it runs.
 """
 text_nl = """
-**Doel:** druk op op (**-S1**) en laat los. De contactor **-K1** trekt aan en de motor **-M1** draait vooruit: het pijltje wijst naar rechts.
+**Doel:** druk op op (**-S1**) en laat los. De contactor **-K1** trekt aan en de motor **-M1** draait vooruit. De motor staat op pagina 2, waar het pijltje naar rechts wijst; op de knoppenpagina zegt de Live-kaart alleen dat hij draait.
 """
 how = ["In the drawing click the up button symbol -S1 and keep the mouse button down for a moment (a quick click only closes it for an instant), then let go."]
 how_nl = ["Klik in de tekening op het symbool van de opknop -S1 en houd de muisknop even ingedrukt (een snelle klik sluit hem maar kort), laat dan los."]
@@ -216,12 +216,12 @@ text_nl = """
 how = [
   "Hold the stop button (**-S3**) for a moment.",
   "In the list In the plant now, press Repair next to the defect.",
-  "Hold the up button (**-S1**) for a moment: the Live card says that -M1 runs forward.",
+  "Hold the up button (**-S1**) for a moment: the Live card says that -M1 runs. Its arrow, on page 2, shows the direction.",
 ]
 how_nl = [
   "Houd de stopknop (**-S3**) even ingedrukt.",
   "Druk in de lijst In the plant now op Repair naast het defect.",
-  "Houd de knop op (**-S1**) even ingedrukt: de Live-kaart meldt dat -M1 vooruit draait.",
+  "Houd de knop op (**-S1**) even ingedrukt: de Live-kaart meldt dat -M1 draait. Het pijltje, op pagina 2, toont de richting.",
 ]
 hints = ["The Defects card may be folded: click its title."]
 hints_nl = ["De Defects-kaart kan dichtgevouwen zijn: klik op de titel."]
