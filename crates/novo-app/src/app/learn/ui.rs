@@ -120,6 +120,12 @@ impl PredictView {
     fn shows_why(&self) -> bool {
         !self.must_be_right || self.chosen == Some(self.answer)
     }
+
+    /// The answer that stands: the one chosen now, or the first while choosing again. A right
+    /// answer after a wrong one is right (PC2-361).
+    fn looks_wrong(&self) -> bool {
+        self.chosen.or(self.first).is_some_and(|c| c != self.answer)
+    }
 }
 
 #[derive(Default)]
@@ -715,10 +721,7 @@ impl NovoApp {
             ui.add_space(2.0);
             // A wrong answer ticks the step too (the question is asked once), but it must not
             // look right: no green check over "Not quite".
-            let wrong = card
-                .predict
-                .as_ref()
-                .is_some_and(|p| p.first.is_some_and(|c| c != p.answer));
+            let wrong = card.predict.as_ref().is_some_and(PredictView::looks_wrong);
             let right = card.ticked && !wrong;
             let mark = if right { "✓" } else { "●" };
             let title = egui::RichText::new(format!("{mark} {}", card.step_title)).strong();
@@ -2112,6 +2115,24 @@ mod reveal_tests {
 #[cfg(test)]
 mod predict_view_tests {
     use super::PredictView;
+
+    #[test]
+    fn a_right_answer_after_a_wrong_one_looks_right() {
+        let view = |chosen, first| PredictView {
+            options: Vec::new(),
+            chosen,
+            answer: 1,
+            why: String::new(),
+            must_be_right: false,
+            wrong: None,
+            first,
+            first_line: None,
+        };
+        assert!(view(Some(0), Some(0)).looks_wrong());
+        assert!(view(None, Some(0)).looks_wrong());
+        assert!(!view(Some(1), Some(0)).looks_wrong());
+        assert!(!view(None, None).looks_wrong());
+    }
 
     #[test]
     fn a_step_that_waits_for_the_right_answer_does_not_explain_a_wrong_one() {
