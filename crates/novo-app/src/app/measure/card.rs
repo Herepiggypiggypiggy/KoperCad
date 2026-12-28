@@ -42,6 +42,7 @@ impl NovoApp {
         let history: Vec<String> = m.history().map(str::to_owned).collect();
         let two = m.needs() == 2;
         let mut actions = Vec::new();
+        let mut seen = false;
         let mut anchors: Vec<(&'static str, egui::Response, &'static str)> = Vec::new();
         let shown = Panel::new("measure_card", "Measure", canvas, Side::Right, 300.0)
             .top(10.0)
@@ -72,7 +73,10 @@ impl NovoApp {
                 }
                 match &reading {
                     Some(r) => {
-                        ui.label(egui::RichText::new(&r.text).monospace().size(24.0).strong());
+                        let value = ui.label(
+                            egui::RichText::new(&r.text).monospace().size(24.0).strong(),
+                        );
+                        seen |= ui.is_rect_visible(value.rect);
                         if r.beep {
                             ui.label(egui::RichText::new("Continuity: beeps").strong());
                         }
@@ -119,6 +123,9 @@ impl NovoApp {
                     }
                 }
             });
+        if seen {
+            self.wb.live.measure.mark_seen();
+        }
         if let Some(r) = shown {
             self.anchor("live.measure.card", r.response.rect, "Measure card");
             if std::mem::take(&mut self.wb.live.measure.open_pending) {

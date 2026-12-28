@@ -62,6 +62,9 @@ pub(crate) struct MeasureLive {
     pub(super) rotation: Option<String>,
     /// Readings taken since the lesson step opened, oldest first.
     taken: Vec<(Taken, String)>,
+    /// How many of `taken`, from the start, the person has had in front of them: a lesson
+    /// counts only those, so a folded card does not tick a step (B7-625).
+    seen: usize,
     key: Option<Key>,
     /// The card was just switched on: open it and fold the rest of its stack once it is docked.
     pub(super) open_pending: bool,
@@ -97,6 +100,7 @@ impl MeasureLive {
         self.probes = [None, None];
         self.reading = None;
         self.taken.clear();
+        self.seen = 0;
         self.key = None;
         self.open_pending = false;
     }
@@ -115,6 +119,7 @@ impl MeasureLive {
 
     pub(super) fn clear_taken(&mut self) {
         self.taken.clear();
+        self.seen = 0;
     }
 
     pub(super) fn set_quantity(&mut self, quantity: Quantity) {
@@ -194,6 +199,20 @@ impl MeasureLive {
         self.taken.iter().map(|(t, _)| t.clone()).collect()
     }
 
+    /// The readings the card has shown, for a lesson's `measured` checks.
+    pub(super) fn seen_facts(&self) -> Vec<Taken> {
+        self.taken
+            .iter()
+            .take(self.seen)
+            .map(|(t, _)| t.clone())
+            .collect()
+    }
+
+    /// The card shows its readings now.
+    pub(super) fn mark_seen(&mut self) {
+        self.seen = self.taken.len();
+    }
+
     /// The history lines for the card, newest first.
     pub(super) fn history(&self) -> impl Iterator<Item = &str> {
         self.taken.iter().rev().map(|(_, line)| line.as_str())
@@ -265,6 +284,7 @@ impl MeasureLive {
             self.taken.push((taken, line));
             if self.taken.len() > KEEP {
                 self.taken.remove(0);
+                self.seen = self.seen.saturating_sub(1);
             }
         }
         self.reading = Some(reading);
@@ -439,5 +459,27 @@ impl NovoApp {
             .insert(format!("{}/{}", args.log, args.row));
         self.learn.log_row = Some(format!("{}/{}", args.log, args.row));
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod seen_tests {
+    use super::*;
+
+    #[test]
+    fn a_reading_the_card_has_not_shown_is_not_a_lesson_fact() {
+        let mut m = MeasureLive::default();
+        let taken = Taken {
+            kind: "voltage".into(),
+            a: "-F1:1".into(),
+            b: Some("-F1:5".into()),
+            value: 400.0,
+            open: false,
+        };
+        m.taken.push((taken, "400 V".into()));
+        assert_eq!(m.taken_facts().len(), 1);
+        assert!(m.seen_facts().is_empty(), "the card is folded");
+        m.mark_seen();
+        assert_eq!(m.seen_facts().len(), 1);
     }
 }
