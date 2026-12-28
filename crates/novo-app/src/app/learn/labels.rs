@@ -10,8 +10,6 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("assistant.window", "Ask Claude"),
     ("autopilot.accept_all", "Accept all button"),
     ("autopilot.window", "Autopilot"),
-    ("bench.kitting_shopping", "Shopping list header"),
-    ("bench.kitting_stock", "Stock settings header"),
     ("bench.tab.cut", "Cut list tab"),
     ("bench.tab.ferrules", "Ferrules tab"),
     ("bench.tab.kitting", "Kitting tab"),
@@ -46,6 +44,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("cabinet.plate_width", "Plate width"),
     ("cabinet.problems", "Problems"),
     ("cabinet.rails", "Rails"),
+    ("cabinet.rails.row", "Rail or duct row"),
     ("cabinet.routes", "Route all"),
     ("cabinet.routes_panel", "Routes panel"),
     ("cabinet.rules", "Rules"),
@@ -135,7 +134,15 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
         "electrical.control_method",
         "Control circuit insulation fault method",
     ),
+    (
+        "electrical.earth_electrode_ohm",
+        "Earth electrode RA, TT (\u{3a9})",
+    ),
     ("electrical.earthing", "Earthing system"),
+    (
+        "electrical.it_first_fault_ma",
+        "First-fault current, IT (mA)",
+    ),
     ("electrical.zone", "Hazardous zone on site"),
     ("emc.check.apply", "Apply"),
     ("emc.check.preview", "Preview"),
@@ -161,7 +168,7 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("filter_plant.time", "10×"),
     ("handover.anyway", "Hand over anyway"),
     ("handover.fix", "Fix these first"),
-    ("heat.advice.add", "Add button of the best option"),
+    ("heat.advice.add", "Add the best pair"),
     ("heat.chips", "Heat chips"),
     ("heat.cooler_layout", "Suggest a cooler layout"),
     ("heat.cooling_advice", "Cooling advice button"),
@@ -175,9 +182,13 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("help.button", "Help button"),
     ("inspector.add_property", "Add button"),
     ("inspector.description", "Description field"),
+    ("inspector.efficiency_pct", "Efficiency field"),
     ("inspector.ex_marking", "Ex marking field"),
+    ("inspector.load_profile", "Load profile field"),
     ("inspector.part", "Choose..."),
+    ("inspector.power_factor", "Power factor field"),
     ("inspector.rated_current", "Rated current field"),
+    ("inspector.standby_w", "Standby power field"),
     ("inspector.start_method", "Starting method field"),
     ("inspector.zone", "Hazardous zone field"),
     ("issue.pill", "Issues"),
@@ -190,6 +201,8 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
     ("issues.waive_reason", "Why this is acceptable"),
     ("job.pill", "Failed jobs"),
     ("kitting.export", "Export kitting list (PDF) button"),
+    ("kitting.shopping", "Shopping list"),
+    ("kitting.stock", "Stock the shop buys and holds"),
     ("live.card", "Live potentials"),
     ("live.coil", "Coil badge"),
     ("live.controller", "Controller card"),
@@ -524,6 +537,8 @@ pub(crate) fn anchor_fallback(id: &str) -> Option<String> {
             Some("outline.toggle".to_owned())
         }
         "pages.form" => Some("outline.new".to_owned()),
+        // In the Rails and ducts window: not there until the window is open.
+        "cabinet.rails.row" => Some("cabinet.rails".to_owned()),
         // F8 to a problem in another workspace leaves the list; the pill
         // brings it back.
         "issues.list" => Some("issue.pill".to_owned()),
@@ -535,7 +550,11 @@ pub(crate) fn anchor_fallback(id: &str) -> Option<String> {
         "commissioning.photo" => Some("commissioning.punch".to_owned()),
         // In the Inspector: not there until the device is picked, which starts with going to its
         // page from the search.
-        "inspector.start_method" => Some("palette.button".to_owned()),
+        "inspector.start_method"
+        | "inspector.efficiency_pct"
+        | "inspector.load_profile"
+        | "inspector.power_factor"
+        | "inspector.standby_w" => Some("palette.button".to_owned()),
         // The menu words are hidden unless a person turns them on: the menu behind the mark is
         // then where every menu is.
         _ if id.starts_with("menu.") && id != "menu.project" => Some("menu.project".to_owned()),

@@ -33,14 +33,14 @@ Een verse tekening heeft draden zonder doorsnede, kleur en nummer, terwijl de te
 id = "open"
 title = "Open Autopilot"
 title_nl = "Open Autopilot"
-text = "It is in the Edit menu, and a button in the Bench output's “Before you print” list opens it too when wires are missing a size."
-text_nl = "Het staat in het menu Edit, en een knop in de lijst “Before you print” van de werkbankuitvoer opent het ook als draden een maat missen."
+text = "It is in the Draw menu under Arrange and has a button in the bar at the bottom, and a button in the Bench output's “Before you print” list opens it too when wires are missing a size."
+text_nl = "Het staat in het menu Draw onder Arrange en heeft een knop in de balk onderin, en een knop in de lijst “Before you print” van de werkbankuitvoer opent het ook als draden een maat missen."
 how = [
-  "Open {ui:menu.Edit} and choose {ui:cmd.wires.autopilot}.",
+  "Open {ui:menu.Draw}, click Arrange, scroll the menu down and choose {ui:cmd.wires.autopilot}.",
   "Or press {key:view.command_palette}, type autopilot and press Enter.",
 ]
 how_nl = [
-  "Open {ui:menu.Edit} en kies {ui:cmd.wires.autopilot}.",
+  "Open {ui:menu.Draw}, klik op Arrange, scroll het menu omlaag en kies {ui:cmd.wires.autopilot}.",
   "Of druk op {key:view.command_palette}, typ autopilot en druk op Enter.",
 ]
 point = { ui = "cmd.wires.autopilot" }
@@ -80,8 +80,8 @@ text_nl = "Rijen staan gegroepeerd onder de beveiliging die ze beschermt, zoals 
 id = "rules"
 title = "Colours follow your rules"
 title_nl = "Kleuren volgen jouw regels"
-text = "At the top, “Wire rules” choose IEC 60204-1 or your own house colours and smallest sections. Rules only change what Autopilot proposes from now on; wires that already have a colour or size are not touched, and any that break the house rules are listed in Issues."
-text_nl = "Bovenaan kies je bij “Wire rules” IEC 60204-1 of je eigen huiskleuren en kleinste doorsneden. Regels veranderen alleen wat Autopilot voortaan voorstelt; draden die al een kleur of maat hebben blijven ongemoeid, en draden die de huisregels schenden staan in Issues."
+text = "At the top, “Wire rules” choose IEC 60204-1 or your own house colours and smallest sections. Rules only change what Autopilot proposes from now on; wires that already have a colour or size are not touched, and any that break the house rules are listed in Issues. This lesson keeps the design checks quiet, so you will not see them there now."
+text_nl = "Bovenaan kies je bij “Wire rules” IEC 60204-1 of je eigen huiskleuren en kleinste doorsneden. Regels veranderen alleen wat Autopilot voortaan voorstelt; draden die al een kleur of maat hebben blijven ongemoeid, en draden die de huisregels schenden staan in Issues. Deze les houdt de ontwerpcontroles stil, dus daar zie je ze nu niet."
 
 [[step]]
 id = "accept"

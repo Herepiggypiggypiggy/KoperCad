@@ -411,9 +411,20 @@ pub(crate) fn part_rating(cx: &Context<'_>, out: &mut Vec<Problem>) {
                 && have < want
             {
                 let s = if have == 1 { "" } else { "s" };
+                let what = if role == Some(novo_parts::Role::Disconnector) {
+                    "switch"
+                } else {
+                    "breaker"
+                };
                 flag(format!(
-                    "does not fit: the part has {have} pole{s}, the breaker is drawn with {want}"
+                    "does not fit: the part has {have} pole{s}, the {what} is drawn with {want}"
                 ));
+            }
+            if drawn.is_some_and(|p| p >= 3) && novo_parts::dc_only(&catalog) {
+                flag(
+                    "does not fit: the part is rated for DC only, the device is three-phase"
+                        .to_owned(),
+                );
             }
             if rated
                 && let novo_parts::rating::Sizing::TooSmall(how) =

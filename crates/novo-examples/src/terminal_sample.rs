@@ -1,10 +1,11 @@
-//! `@example:roller-door-terminals`: the roller door with two screw terminals from a maker's data
+//! `@example:roller-door-terminals`: the roller door with three screw terminals from a maker's data
 //! sheets and one wire too big for them, so a lesson can show a range, a torque and a finding.
 //!
 //! Phoenix Contact UT 2,5 (3044076) and UT 2,5-PE (3044092), read from the maker's product PDFs:
 //! <https://www.phoenixcontact.com/gb/products/3044076/pdf> and
 //! <https://www.phoenixcontact.com/en-us/products/ground-terminal-block-ut-25-pe-3044092?type=pdf>
-//! (M3, 0.5 to 0.6 Nm, 0.14 to 4 mm², strip 9 mm).
+//! (M3, 0.5 to 0.6 Nm, 0.14 to 4 mm², strip 9 mm). The blue UT 2,5 BU (3044089), which the neutral
+//! takes, states the same figures: <https://www.mouser.com/datasheet/2/324/4/3044089-1474094.pdf>.
 
 use novo_core::{Command, DeviceKind, Endpoint, ModelError, Project, Record, SymbolRole};
 use novo_parts::{AssignMode, CatalogPart, assign_part};
@@ -32,7 +33,7 @@ fn terminal(order: &str, type_number: &str, description: &str) -> Option<Catalog
     .ok()
 }
 
-/// Gives every terminal strip the two terminals and makes one wire on a strip too big for them.
+/// Gives every terminal strip the terminal blocks and makes one wire on a strip too big for them.
 pub fn add_to(project: &mut Project) -> Result<(), ModelError> {
     let mut strips: Vec<_> = project
         .devices()
@@ -43,6 +44,11 @@ pub fn add_to(project: &mut Project) -> Result<(), ModelError> {
     for part in [
         terminal("3044076", "UT 2,5", "Feed-through terminal block, screw"),
         terminal(
+            "3044089",
+            "UT 2,5 BU",
+            "Feed-through terminal block, blue, screw",
+        ),
+        terminal(
             "3044092",
             "UT 2,5-PE",
             "Protective conductor terminal block, screw",
@@ -51,7 +57,7 @@ pub fn add_to(project: &mut Project) -> Result<(), ModelError> {
     .into_iter()
     .flatten()
     {
-        // The example already orders these terminals, without the figures: add them to its part.
+        // The example already orders some of these terminals, without the figures: add them to its part.
         let held = project
             .parts()
             .find(|p| p.order_number == part.order_number)
@@ -63,7 +69,7 @@ pub fn add_to(project: &mut Project) -> Result<(), ModelError> {
             };
             project.transact("Lesson terminals", |tx| tx.execute(command).map(drop))?;
         } else if let Some(command) = assign_part(project, &strips, &part, AssignMode::Add) {
-            // One part at a time, so the second does not take the id of the first.
+            // One part at a time, so a later one does not take the id of an earlier one.
             project.transact("Lesson terminals", |tx| tx.execute(command).map(drop))?;
         }
     }

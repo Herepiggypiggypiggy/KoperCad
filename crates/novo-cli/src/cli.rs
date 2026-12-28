@@ -600,7 +600,7 @@ pub(crate) enum Export {
     },
     /// The mounting plate drawing of an enclosure as a PDF, or as DXF for a
     /// CNC or the panel builder's CAD: plate, door sheet when devices need
-    /// one, and the drill table (PDF only). A DXF output writes one file per
+    /// one, and the drill table. A DXF output writes one file per
     /// sheet: `<name>.dxf`, then `<name> 2.dxf` for the door.
     Plate {
         file: PathBuf,
