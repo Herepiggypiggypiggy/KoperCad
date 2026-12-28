@@ -359,7 +359,6 @@ const KNOWN_DEAD_SAFETY_OUTPUTS: &[&str] = &[
     "crane-cabinet-vfd-hoist",
     "gantry-crane",
     "two-crane-runway",
-    "lesson conveyor-line",
 ];
 
 /// A contactor or relay that a safety relay drives must have a contact connected somewhere: with none,
@@ -367,7 +366,7 @@ const KNOWN_DEAD_SAFETY_OUTPUTS: &[&str] = &[
 #[test]
 fn no_shipped_drawing_has_a_safety_output_that_switches_nothing() {
     let mut found: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
-    for (id, doc) in built() {
+    for Built { id, doc, .. } in built() {
         // Only a drawing with a safety relay can have one (the full check of every example is slow).
         if !doc
             .project()
@@ -380,7 +379,7 @@ fn no_shipped_drawing_has_a_safety_output_that_switches_nothing() {
             .iter()
             .any(|p| p.kind == novo_checks::ProblemKind::DeadSafetyOutput)
         {
-            found.insert(id);
+            found.insert(id.to_string());
         }
     }
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/lessons");
