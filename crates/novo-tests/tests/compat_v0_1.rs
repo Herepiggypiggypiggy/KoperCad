@@ -218,8 +218,13 @@ fn a_current_build_saves_the_same_project_json_as_the_golden_file() {
     // alters what the motor starter looks like on disk shows up here.
     let (project, _) = golden_project();
     // The file was written when the starter used 3044089 (the blue neutral
-    // block) for PE; today's starter uses 3044092. Only that number differs.
-    let now = project.to_json().replace("\"3044092\"", "\"3044089\"");
+    // block) for PE; today's starter uses 3044092. It used Lapp 1119304,
+    // which has numbered cores, for a cable with coloured ones; today's uses
+    // 00100654. Only those two numbers differ.
+    let now = project
+        .to_json()
+        .replace("\"3044092\"", "\"3044089\"")
+        .replace("\"00100654\"", "\"1119304\"");
     assert_eq!(now, expected_json());
 }
 
