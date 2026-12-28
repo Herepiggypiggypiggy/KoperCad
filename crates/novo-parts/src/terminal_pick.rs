@@ -61,8 +61,7 @@ pub struct TerminalSize {
     /// Order number of the grey feed-through block.
     pub feed_through: &'static str,
     /// Order number of the blue block for a neutral, where this ladder has
-    /// one; without it the neutral takes the grey block. UT 2,5 BU 3044089
-    /// joins once the catalogue stops listing that number as a PE block.
+    /// one; without it the neutral takes the grey block.
     pub blue: Option<&'static str>,
     /// Order number of the green-yellow PE block.
     pub protective_earth: &'static str,
@@ -101,7 +100,15 @@ macro_rules! size {
 /// The ladder, smallest first.
 pub const TERMINAL_SIZES: &[TerminalSize] = &[
     size!(
-        "UT 2,5", 2.5, 0.14, 4.0, 24.0, 5.2, "3044076", None, "3044092"
+        "UT 2,5",
+        2.5,
+        0.14,
+        4.0,
+        24.0,
+        5.2,
+        "3044076",
+        Some("3044089"),
+        "3044092"
     ),
     size!(
         "UT 4", 4.0, 0.14, 6.0, 32.0, 6.2, "3044102", None, "3044128"
@@ -175,7 +182,7 @@ mod tests {
             small.order_number(TerminalKind::ProtectiveEarth),
             Some("3044092")
         );
-        assert_eq!(small.order_number(TerminalKind::Neutral), Some("3044076"));
+        assert_eq!(small.order_number(TerminalKind::Neutral), Some("3044089"));
         let large = pick_terminal(10.0, None).unwrap();
         assert_eq!(large.order_number(TerminalKind::Neutral), Some("3044160"));
         assert_eq!(

@@ -18,7 +18,9 @@ use novo_layout::sizing::{EnclosureCatalog, SizingRequest, recommend};
 use novo_layout::sizing_model::sizing_devices;
 
 use crate::gallery::blocks::{self as b, Pots};
-use crate::gallery::kit::{End, Kit, Parts, add_page, enclosure, fill_sections, style_strip, tag};
+use crate::gallery::kit::{
+    End, Kit, Parts, add_page, enclosure, fill_sections, size_strip, style_strip, tag,
+};
 
 /// Why a spec did not build.
 #[derive(Debug)]
@@ -674,6 +676,13 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
             s.conductor_mm2,
         )?;
     }
+    for block in &spec.drawing.blocks {
+        if let Block::Supply { strip, mm2, .. } = block
+            && let Some(s) = ex.strips.iter().find(|s| s.tag == *strip)
+        {
+            size_supply_strip(kit.tx, &mut parts, strips[strip.as_str()], s.blocks, *mm2)?;
+        }
+    }
     let cables: Vec<_> = kit
         .tx
         .project()
@@ -701,6 +710,37 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
 }
 
 /// The wire end `id:pin` (`#0` for the pin by position) or a junction `id`.
+/// The supply strip takes the supply cable, so its blocks follow the cable's cross-section. A
+/// cable no block of the ladder holds leaves the strip as it is, for the checks to report.
+fn size_supply_strip(
+    tx: &mut Tx<'_>,
+    parts: &mut Parts,
+    strip: novo_core::DeviceId,
+    blocks: usize,
+    mm2: f64,
+) -> ModelResult<()> {
+    let Some(size) = novo_parts::pick_terminal(mm2, None).filter(|s| s.nominal_mm2 > 2.5) else {
+        return Ok(());
+    };
+    size_strip(tx, strip, blocks, size.width_mm)?;
+    tx.set_property(strip, "max_ambient_c", Some(novo_core::Value::Float(110.0)))?;
+    for kind in [
+        novo_core::TerminalKind::Feedthrough,
+        novo_core::TerminalKind::Neutral,
+        novo_core::TerminalKind::ProtectiveEarth,
+    ] {
+        let order = size.order_number(kind).expect("a plain block");
+        let part = parts.catalog_part(tx, "Phoenix Contact", order)?;
+        tx.update::<novo_core::Device>(strip, |d| {
+            d.properties.insert(
+                novo_terminals::strip_part_key(kind),
+                novo_core::Value::Int(i64::try_from(part.0).expect("small id")),
+            );
+        })?;
+    }
+    Ok(())
+}
+
 fn wire_end<'a>(refs: &BTreeMap<&str, Ref>, text: &'a str) -> End<'a> {
     let (id, pin) = split_end(text);
     match (&refs[id], pin) {

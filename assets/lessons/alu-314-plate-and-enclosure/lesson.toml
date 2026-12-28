@@ -119,11 +119,11 @@ title = "The list of enclosures you can buy"
 title_nl = "De lijst met kasten die je kunt kopen"
 text = """
 Press Enclosures... at the bottom of the tab. The list holds each enclosure's outside size, plate size, margin, material and IP class, and **Add starter sizes** fills it.
-It does not hold a price. Sizing picks the smallest enclosure that fits; the cheapest one is your decision until it does.
+It does not hold a price. Sizing picks the smallest enclosure that fits and stays under the temperature limit without cooling; which one is cheapest stays your decision.
 """
 text_nl = """
 Druk onderaan het tabblad op Enclosures.... De lijst bevat per kast de buitenmaat, de plaatmaat, de marge, het materiaal en de IP-klasse, en **Add starter sizes** vult hem.
-Er staat geen prijs in. De maatvoering kiest de kleinste kast die past; de goedkoopste kiezen is tot die er is jouw beslissing.
+Er staat geen prijs in. De maatvoering kiest de kleinste kast die past en zonder koeling onder de temperatuurgrens blijft; welke het goedkoopst is beslis jij.
 """
 
 [[step]]

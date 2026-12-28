@@ -62,10 +62,16 @@ pub struct UnderlayImport {
     pub warnings: Vec<String>,
 }
 
+/// "1 shape", "2 shapes".
+pub fn shape_count(n: usize) -> String {
+    let word = if n == 1 { "shape" } else { "shapes" };
+    format!("{n} {word}")
+}
+
 impl UnderlayImport {
     /// One line for the message bar.
     pub fn summary(&self, name: &str) -> String {
-        let mut s = format!("Imported {} shapes from {name}", self.entities);
+        let mut s = format!("Imported {} from {name}", shape_count(self.entities));
         let skipped: usize = self.skipped.values().sum();
         if skipped > 0 {
             let list: Vec<String> = self
