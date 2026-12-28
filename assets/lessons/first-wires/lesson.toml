@@ -168,10 +168,10 @@ id = "corners-wire"
 title = "Wire the first button to the second in Corners"
 title_nl = "Bedraad de eerste knop met de tweede in Corners"
 text = """
-Click the pins and, where the wire should turn, one point in between. The straight pieces are drawn for you. With two buttons in series, both must be pressed. That alone is not a two-hand safety control.
+Click the pins and, where the wire should turn, one point in between. The straight pieces are drawn for you. With two buttons in series, both must be pressed. That alone is not a two-hand safety control: tape one button down and one hand starts it. A real one needs a special relay that checks both are pressed at nearly the same moment, and both released before the next start.
 """
 text_nl = """
-Klik op de pennen en, waar de draad moet afbuigen, op één punt ertussen. De rechte stukken worden voor je getekend. Bij twee knoppen in serie moeten beide ingedrukt zijn. Dat alleen is nog geen tweehandenbediening voor veiligheid.
+Klik op de pennen en, waar de draad moet afbuigen, op één punt ertussen. De rechte stukken worden voor je getekend. Bij twee knoppen in serie moeten beide ingedrukt zijn. Dat alleen is nog geen tweehandenbediening voor veiligheid: plak één knop vast en één hand start het. Een echte heeft een speciaal relais nodig dat controleert of beide bijna tegelijk worden ingedrukt, en beide losgelaten vóór de volgende start.
 """
 how = [
   "Click the lower pin of **-S1**.",

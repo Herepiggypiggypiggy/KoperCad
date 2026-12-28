@@ -17,6 +17,7 @@ mm2 = 0.5
 id = "D2"
 kind = "safety"
 subject = "=CNV+FLD-M2"
+also = ["=CNV+CAB-X1"]
 finding = "Belt 2 motor has no protective earth: the PE wire from terminal X1 to the motor is missing"
 [[defect.edit]]
 op = "remove_wire"
