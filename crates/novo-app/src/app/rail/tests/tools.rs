@@ -518,7 +518,19 @@ fn rail_sentences_name_no_key_and_the_gesture_tools_have_a_picture() {
             assert!(!sentence.contains(typed), "{id}: {sentence}");
         }
     }
-    for id in ["rail.select", "tool.place", "tool.connect", "tool.cable"] {
+    for id in [
+        "rail.select",
+        "tool.place",
+        "tool.connect",
+        "tool.cable",
+        "rail.wire_corners",
+        "rail.wire_lines",
+        "rail.auto_draw",
+        "cabinet.place-all",
+        "cabinet.rails",
+        "view.3d_measure",
+        "view.3d_section",
+    ] {
         assert!(rail::picture_of(id).is_some(), "{id} has no picture");
     }
 }

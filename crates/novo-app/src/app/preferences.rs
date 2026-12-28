@@ -35,6 +35,7 @@ impl NovoApp {
         let mut ui_scale = self.settings.ui_scale_factor().to_bits();
         let mut text_floor = self.settings.text_floor_px() as u32;
         let mut light_animation = self.settings.light_animation;
+        let mut tooltip_wait = self.settings.tooltip_delay().to_bits();
         let mut status_bar = !self.settings.hide_status_bar;
         let mut tools_left = self.settings.tools_left;
         let mut page_3d = self.wb.shell.preferences_3d;
@@ -148,6 +149,7 @@ impl NovoApp {
                         "On top of Windows scaling. Raise it if text is small on a high resolution screen; lower it on a small laptop screen.",
                         &mut ui_scale,
                         &[
+                            (0.9_f32.to_bits(), "90%"),
                             (1.0_f32.to_bits(), "100%"),
                             (1.25_f32.to_bits(), "125%"),
                             (1.5_f32.to_bits(), "150%"),
@@ -167,6 +169,17 @@ impl NovoApp {
                         "Light draws fans, live flow and the 3D spin half as often, which is easier on a slow computer or on battery. Reduce motion stops them.",
                         &mut light_animation,
                         &[(false, "Smooth"), (true, "Light")],
+                    );
+                    choice(
+                        ui,
+                        "Tooltips open",
+                        "How long the pointer rests on a control before its name, key and help line show.",
+                        &mut tooltip_wait,
+                        &[
+                            (0.15_f32.to_bits(), "Quickly"),
+                            (0.5_f32.to_bits(), "Normally"),
+                            (1.5_f32.to_bits(), "Slowly"),
+                        ],
                     );
                     section(ui, "Saving", false);
                     choice(
@@ -367,6 +380,12 @@ impl NovoApp {
         self.settings.ui_scale = (f32::from_bits(ui_scale) * 100.0).round() as u32;
         self.settings.text_floor = if text_floor > 9 { text_floor } else { 0 };
         self.settings.light_animation = light_animation;
+        self.settings.tooltip_wait = match f32::from_bits(tooltip_wait) {
+            w if w < 0.5 => "quick",
+            w if w > 0.5 => "slow",
+            _ => "",
+        }
+        .into();
         self.settings.xref_hide_spare = !show_spare;
         self.settings.part_numbers_off = !part_numbers;
         self.settings.hide_pin_numbers = !show_pins;

@@ -73,10 +73,10 @@ how_nl = [
   "Druk op {key:view.command_palette}, typ terminals en kies de klemmenlade.",
 ]
 hints = [
-  "The drawer is also under the View menu.",
+  "The bar at the bottom of the schematic also has a button for it.",
 ]
 hints_nl = [
-  "De lade staat ook onder het menu View.",
+  "De balk onder het schema heeft er ook een knop voor.",
 ]
 expect = { command = "view.terminals_drawer" }
 solve = [ { command = "view.terminals_drawer" } ]

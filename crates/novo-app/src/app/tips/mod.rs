@@ -74,6 +74,8 @@ pub(super) const TIP_COMMANDS: &[&str] = &[
     "cabinet.rails",
     "view.command_palette",
     "edit.undo",
+    "edit.rotate",
+    "edit.escape",
 ];
 
 type TipKeys = std::sync::Arc<std::collections::BTreeMap<&'static str, String>>;
@@ -256,6 +258,11 @@ impl NovoApp {
             .schematic_ref()
             .is_some_and(|v| v.editor.tool_active())
         {
+            return;
+        }
+        // A lesson says what to do itself, and its frame would cross this text
+        // (PW-C-086).
+        if self.learn.running().is_some() {
             return;
         }
         // The Export or Import centre lies over the sheet: its tiles keep

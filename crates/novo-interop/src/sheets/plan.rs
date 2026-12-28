@@ -657,7 +657,7 @@ pub fn plan_import_with(project: &Project, workbook: &Workbook, catalog: &Catalo
         ));
     }
     if let Some(rev) = workbook.meta.revision
-        && rev != project.revision()
+        && rev != project.edit_count()
     {
         plan.notes.push(
             "The project has changed since this file was exported; \

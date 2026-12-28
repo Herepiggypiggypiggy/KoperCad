@@ -66,10 +66,12 @@ Begin weer bij de kleine as, met koppel uit.
 """
 how = [
   "Click the tab Safe distance and stop, next to Functions and calculator.",
+  "So that all the fields are in view, press the expand button at the top right of the window.",
   "Press STO next to Drive stop. Run-down reads 0.79 s, travel 130 mm.",
 ]
 how_nl = [
   "Klik op het tabblad Safe distance and stop, naast Functions and calculator.",
+  "Zodat alle velden in beeld zijn, druk op de uitbreidknop rechtsboven in het venster.",
   "Druk op STO naast Drive stop. Run-down is 0.79 s, travel 130 mm.",
 ]
 manual = "The tabs and fields of the Safety window have no lesson anchor and no check yet: the learner does it and reads the result."
