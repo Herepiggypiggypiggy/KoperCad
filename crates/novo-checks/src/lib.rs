@@ -78,6 +78,7 @@
 //! | [`WireRange`](ProblemKind::WireRange) | error when too large, warning when too small | A wire outside the conductor range its part states for the connection point |
 //! | [`PointOccupied`](ProblemKind::PointOccupied) | warning | More conductors on a connection point than its part says it takes |
 //! | [`FerruleUse`](ProblemKind::FerruleUse) | warning | A ferrule missing where the part asks for one, or fitted where the part forbids it |
+//! | [`PeBlock`](ProblemKind::PeBlock) | error | A protective earth terminal ordered as the blue feed-through block 3044089 (`blue_pe`) |
 //! | [`PinNames`](ProblemKind::PinNames) | info | Pins of a device, or terminals of its part, named differently from the usual names of its class (coil `A1 A2`, motor `U1 V1 W1`, brake `BD1 BD2`) |
 //! | [`PowerConverterVoltage`](ProblemKind::PowerConverterVoltage) | info | A power supply or transformer with no output voltage typed on the device or stated by its part |
 //! | [`TransformerTap`](ProblemKind::TransformerTap) | warning | A single-phase transformer supplied more than 5 % from the rating of its primary tap, or on two taps |
@@ -132,6 +133,7 @@ pub mod calc;
 pub mod calc_basis;
 mod calc_checks;
 pub use calc_checks::motor_loads;
+mod blue_pe;
 pub mod calc_plan;
 pub mod calc_view;
 mod checks;
@@ -160,6 +162,7 @@ mod source_interlock;
 mod starter_coordination;
 mod transformer_regulation;
 mod transformer_taps;
+pub use blue_pe::use_pe_block;
 pub use pin_names::{PIN_TEMPLATES_PROPERTY, PinFix, part_terminal_fix, pin_fix};
 pub mod assembly;
 pub mod loop_budget;
@@ -387,6 +390,8 @@ pub enum ProblemKind {
     /// differently from the pin template of its class (coil `A1 A2`, motor
     /// `U1 V1 W1`, brake `BD1 BD2`; novo-symbols `pin_template`).
     PinNames,
+    /// A protective earth terminal made of the blue feed-through block.
+    PeBlock,
     /// The plant data does not fit the drawing: a part not made for the
     /// voltage, frequency or phases of its network, a network that is not
     /// defined, a device in a hazardous zone without an Ex marking, a part
@@ -507,7 +512,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 96] = [
+    pub const ALL: [ProblemKind; 97] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -595,6 +600,7 @@ impl ProblemKind {
         ProblemKind::PointOccupied,
         ProblemKind::FerruleUse,
         ProblemKind::PinNames,
+        ProblemKind::PeBlock,
         ProblemKind::PlantData,
         ProblemKind::PowerConverterVoltage,
         ProblemKind::TransformerTap,
@@ -621,7 +627,8 @@ impl ProblemKind {
             | ProblemKind::DeviceTooDeep
             | ProblemKind::SafetyLevelNotMet
             | ProblemKind::PlateTooBig
-            | ProblemKind::PartRange => Severity::Error,
+            | ProblemKind::PartRange
+            | ProblemKind::PeBlock => Severity::Error,
             ProblemKind::UnconnectedPin
             | ProblemKind::LoneInterruption
             | ProblemKind::NoMainFunction
@@ -806,6 +813,7 @@ impl ProblemKind {
             ProblemKind::PointOccupied => "Terminal point full",
             ProblemKind::FerruleUse => "Ferrule at terminal",
             ProblemKind::PinNames => "Pin names",
+            ProblemKind::PeBlock => "PE terminal block",
         }
     }
 
@@ -908,6 +916,7 @@ impl ProblemKind {
             ProblemKind::PointOccupied => "check.point_occupied",
             ProblemKind::FerruleUse => "check.ferrule_use",
             ProblemKind::PinNames => "check.pin_names",
+            ProblemKind::PeBlock => "check.pe_block",
         }
     }
 }
@@ -1094,6 +1103,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     house_rules::displayed_tags(&cx, &mut problems);
     house_rules::structure_codes(&cx, &mut problems);
     conn_points::run(&cx, &mut problems);
+    blue_pe::problems(&cx, &mut problems);
     pin_names::pin_names(&cx, &mut problems);
     converter_voltage::run(&cx, &mut problems);
     transformer_taps::run(&cx, netlist, &mut problems);

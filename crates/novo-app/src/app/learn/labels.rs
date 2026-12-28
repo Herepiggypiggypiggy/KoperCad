@@ -134,7 +134,15 @@ pub(crate) const ANCHOR_LABELS: &[(&str, &str)] = &[
         "electrical.control_method",
         "Control circuit insulation fault method",
     ),
+    (
+        "electrical.earth_electrode_ohm",
+        "Earth electrode RA, TT (\u{3a9})",
+    ),
     ("electrical.earthing", "Earthing system"),
+    (
+        "electrical.it_first_fault_ma",
+        "First-fault current, IT (mA)",
+    ),
     ("electrical.zone", "Hazardous zone on site"),
     ("emc.check.apply", "Apply"),
     ("emc.check.preview", "Preview"),

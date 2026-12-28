@@ -229,16 +229,35 @@ impl NovoApp {
             });
         });
         let mut chosen = None;
+        let mut listed = Vec::new();
         for (id, title, count) in &rows {
             ui.horizontal(|ui| {
                 let row = ui.selectable_label(*id == selected, title);
                 if row.clicked() {
                     chosen = Some(id.clone());
                 }
+                if ui.is_rect_visible(row.rect)
+                    && let Some((command, _)) =
+                        REPORT_COMMANDS.iter().find(|(_, r)| *r == id.as_str())
+                {
+                    listed.push((*command, row.rect, title.as_str()));
+                }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.weak(count.map_or("-".to_owned(), |n| n.to_string()));
                 });
             });
+        }
+        // A row is its report's command: a lesson pointing at the command rings the row,
+        // not the menu button the command is filed under (PC2-282).
+        for (command, rect, title) in listed {
+            let id = format!("cmd.{command}");
+            // Only a report with a menu row has a name a lesson can point at.
+            if crate::app::learn::labels::menu_anchors()
+                .iter()
+                .any(|m| m.id == id)
+            {
+                self.anchor(&id, rect, title);
+            }
         }
         if let Some(id) = chosen {
             self.pick_report(&id);
@@ -909,7 +928,23 @@ impl NovoApp {
         if stacked {
             // Several tables under one another share the page's scroll bar: a
             // scroll area in each cut the later tables down to a row or two.
-            draw_rows(ui, 0..order.len());
+            // Only the rows in view are laid out; the others keep their room.
+            let spacing = ui.spacing().item_spacing.y;
+            let step = ROW_HEIGHT + spacing;
+            let shown = visible_rows(
+                ui.cursor().top(),
+                ui.clip_rect().y_range(),
+                step,
+                order.len(),
+            );
+            let room = |ui: &mut egui::Ui, rows: usize| {
+                if rows > 0 {
+                    ui.allocate_space(egui::vec2(0.0, rows as f32 * step - spacing));
+                }
+            };
+            room(ui, shown.start);
+            draw_rows(ui, shown.clone());
+            room(ui, order.len() - shown.end);
         } else {
             area.show_rows(ui, ROW_HEIGHT, order.len(), draw_rows);
         }
@@ -1426,6 +1461,19 @@ mod tests {
     }
 
     #[test]
+    fn only_the_rows_in_view_are_laid_out() {
+        let view = egui::Rangef::new(100.0, 700.0);
+        // A table that starts at the top of the view: the first screenful.
+        assert_eq!(visible_rows(100.0, view, 20.0, 600), 0..34);
+        // Scrolled half way down a long table.
+        assert_eq!(visible_rows(-5900.0, view, 20.0, 600), 296..334);
+        // A table below the view, and one above it: nothing but the spare rows.
+        assert_eq!(visible_rows(5000.0, view, 20.0, 600), 0..4);
+        assert_eq!(visible_rows(-50_000.0, view, 20.0, 600), 596..600);
+        assert_eq!(visible_rows(100.0, view, 20.0, 3), 0..3);
+    }
+
+    #[test]
     fn numbers_sort_by_value_and_empty_last() {
         assert_eq!(compare_cells(&Cell::Int(2), &Cell::Int(10)), Ordering::Less);
         assert_eq!(
@@ -1808,6 +1856,16 @@ fn cell_minimums(ui: &egui::Ui, section: &Section, keep: &[usize], mins: &mut [f
 /// scrolls sideways instead of cutting cells. A saved report's weights are
 /// character counts of its longest text (`fit_content`): those get room for
 /// the text plus padding; other wide reports keep their own, tighter, scale.
+/// The rows of a table starting at `top`, `step` apart, that reach into
+/// `view`, with a few spare on both sides.
+fn visible_rows(top: f32, view: egui::Rangef, step: f32, len: usize) -> std::ops::Range<usize> {
+    const SPARE: f32 = 4.0;
+    let index = |y: f32| ((y - top) / step).clamp(0.0, len as f32);
+    let first = (index(view.min) - SPARE).max(0.0).floor() as usize;
+    let last = (index(view.max) + SPARE).min(len as f32).ceil() as usize;
+    first..last.max(first)
+}
+
 fn wide_minimums(mins: &mut [f32], weights: &[f64], fit_content: bool) {
     let (per_weight, padding, widest) = if fit_content {
         (SAVED_PX_PER_CHAR, 12.0, SAVED_MAX_COLUMN)

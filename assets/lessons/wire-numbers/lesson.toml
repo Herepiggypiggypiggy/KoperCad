@@ -201,7 +201,7 @@ demo = [
 # number another net uses; the test types `number wire 1` first and sees the toast); toast
 # "Wire number 100 is fixed: numbering runs leave it alone".
 point = { at = { wire = ["-X1:4", "-B1:+"] } }
-expect = { command = "wires.set_number" }
+expect = { wire_field = { at = "-B1:+", name = "number", equals = "100" } }
 solve = [ { select = "-X1:4~-B1:+" }, { command = "wires.set_number", arg = "100" } ]
 
 [[step]]

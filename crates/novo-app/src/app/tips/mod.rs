@@ -74,6 +74,8 @@ pub(super) const TIP_COMMANDS: &[&str] = &[
     "cabinet.rails",
     "view.command_palette",
     "edit.undo",
+    "edit.rotate",
+    "edit.escape",
 ];
 
 type TipKeys = std::sync::Arc<std::collections::BTreeMap<&'static str, String>>;
