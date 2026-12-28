@@ -73,7 +73,7 @@ check_layout
 note step 8 choose
 expect "Choose the breaker"
 shot 08-choose-card
-click_text "16 A: above the load and under the cable"
+click_text "10 A: between the load and the cable"
 wait 8
 wait 12
 shot 08-choose-after

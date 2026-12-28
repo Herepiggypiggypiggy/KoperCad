@@ -26,5 +26,5 @@ shot end-shown
 click_text "Next"
 wait 20
 expect "Shown, not solved"
-expect "jumper wire"
+expect "The top wire of the holding contact"
 check_layout

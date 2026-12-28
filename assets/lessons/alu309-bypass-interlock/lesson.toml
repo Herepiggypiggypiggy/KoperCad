@@ -126,17 +126,17 @@ id = "clean"
 title = "Nothing about the interlock"
 title_nl = "Niets over de vergrendeling"
 text = """
-Open Problems at the bottom. The list has the loose ends of a macro that has no parts yet, such as -F1: 1, 3, 5 not connected and -K1: A2 not connected. None of its lines is about an interlock: the drawing holds both break contacts.
+Open the list with the Problems button at the bottom, the diamond with a count. It has the loose ends of a macro that has no parts yet, such as -F1: 1, 3, 5 not connected and -K1: A2 not connected. None of its lines is about an interlock: the drawing holds both break contacts.
 """
 text_nl = """
-Open Problems onderaan. De lijst bevat de losse einden van een macro die nog geen onderdelen heeft, zoals -F1: 1, 3, 5 not connected en -K1: A2 not connected. Geen enkele regel gaat over een vergrendeling: de tekening bevat beide verbreekcontacten.
+Open de lijst met de knop Problems onderaan, de ruit met een getal. Die bevat de losse einden van een macro die nog geen onderdelen heeft, zoals -F1: 1, 3, 5 not connected en -K1: A2 not connected. Geen enkele regel gaat over een vergrendeling: de tekening bevat beide verbreekcontacten.
 """
 how = [
-  "Press Problems in the bar at the bottom.",
+  "Press the Problems button, the diamond with a count, in the bar at the bottom.",
   "Read the list at the left.",
 ]
 how_nl = [
-  "Druk op Problems in de balk onderaan.",
+  "Druk in de balk onderaan op de knop Problems, de ruit met een getal.",
   "Lees de lijst links.",
 ]
 manual = "A looking step: the learner reads the drawing or the Problems list, which have no check for this yet."
@@ -167,17 +167,17 @@ id = "message"
 title = "Read what the check says"
 title_nl = "Lees wat de controle zegt"
 text = """
-Problems now has a line that starts -K2 and -K3 feed the same load from different supplies and are not interlocked in the drawing. It names the coil circuit of -K2 that holds no break contact of -K3, and says what happens if both close: the supplies are joined through them.
+The list now has a line that starts -K2 and -K3 feed the same load from different supplies and are not interlocked in the drawing. It names the coil circuit of -K2 that holds no break contact of -K3, and says what happens if both close: the supplies are joined through them.
 """
 text_nl = """
-Problems heeft nu een regel die begint met -K2 and -K3 feed the same load from different supplies and are not interlocked in the drawing. Hij noemt de spoelkring van -K2 die geen verbreekcontact van -K3 heeft en zegt wat er gebeurt als beide sluiten: de voedingen worden via hen verbonden.
+De lijst heeft nu een regel die begint met -K2 and -K3 feed the same load from different supplies and are not interlocked in the drawing. Hij noemt de spoelkring van -K2 die geen verbreekcontact van -K3 heeft en zegt wat er gebeurt als beide sluiten: de voedingen worden via hen verbonden.
 """
 how = [
-  "Open Problems again if the list has closed, and find the line about -K2 and -K3.",
+  "Press Problems again if the list has closed, and find the line about -K2 and -K3.",
   "Press Undo to bring the contact back if you want to keep the circuit.",
 ]
 how_nl = [
-  "Open Problems opnieuw als de lijst dicht is en zoek de regel over -K2 en -K3.",
+  "Druk weer op Problems als de lijst dicht is en zoek de regel over -K2 en -K3.",
   "Druk op Undo om het contact terug te halen als je het schema wilt houden.",
 ]
 manual = "A looking step: the learner reads the drawing or the Problems list, which have no check for this yet."
@@ -187,8 +187,8 @@ id = "done"
 title = "A drawing check is not a proof"
 title_nl = "Een tekeningcontrole is geen bewijs"
 text = """
-The check reads the drawing. It does not see a mechanical interlock on the contactors or an interlock in a program; for those the message says to state mechanical_interlock on the device, and then it stays quiet. A stated interlock is your claim, and the real one still has to be tested on the machine.
+The check reads the drawing. It does not see a mechanical interlock on the contactors or an interlock in a program; for a mechanical one, tick Mechanical interlock in the Inspector of either contactor, and the check stays quiet. A stated interlock is your claim, and the real one still has to be tested on the machine.
 """
 text_nl = """
-De controle leest de tekening. Hij ziet geen mechanische vergrendeling op de contactoren en geen vergrendeling in een programma; daarvoor zegt de melding dat je mechanical_interlock bij het apparaat moet opgeven, waarna hij zwijgt. Een opgegeven vergrendeling is jouw bewering, en de echte moet nog op de machine worden beproefd.
+De controle leest de tekening. Hij ziet geen mechanische vergrendeling op de contactoren en geen vergrendeling in een programma; voor een mechanische vink je in de Inspector van een van beide magneetschakelaars Mechanical interlock aan, waarna de controle zwijgt. Een opgegeven vergrendeling is jouw bewering, en de echte moet nog op de machine worden beproefd.
 """
