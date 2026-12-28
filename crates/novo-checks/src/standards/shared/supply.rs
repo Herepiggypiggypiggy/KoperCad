@@ -267,6 +267,14 @@ pub(in crate::standards) fn colours(
             }
         }
     }
+    // Two nets can carry one name (L3 before and after a breaker): their lines then name the
+    // wires, or they read as the same line twice (PC2-325).
+    let mut shared_names = BTreeMap::new();
+    for &(rule, net, colour) in wrong.keys() {
+        *shared_names
+            .entry((rule, net_label(e, net), colour.name()))
+            .or_insert(0) += 1;
+    }
     for ((rule, net, colour), wires) in wrong {
         let circuit = e.nets.circuit(net);
         let label = net_label(e, net);
@@ -292,11 +300,21 @@ pub(in crate::standards) fn colours(
             Circuit::Control => "control",
             Circuit::Unknown => "",
         };
+        let numbers: Vec<String> = wires
+            .iter()
+            .filter_map(|w| project.wire(*w)?.number.clone())
+            .collect();
+        let which =
+            if shared_names[&(rule, label.clone(), colour.name())] > 1 && !numbers.is_empty() {
+                format!(" (wire {})", numbers.join(", "))
+            } else {
+                String::new()
+            };
         s.fail(
             rule,
             wires.iter().map(|w| AnyId::Wire(*w)).collect(),
             format!(
-                "{} on {what} net {label} {} {}, which should be {wanted}",
+                "{} on {what} net {label} {} {}, which should be {wanted}{which}",
                 plural(wires.len(), "wire", "wires"),
                 if wires.len() == 1 { "is" } else { "are" },
                 colour.name()

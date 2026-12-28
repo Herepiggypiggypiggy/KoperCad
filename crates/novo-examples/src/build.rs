@@ -18,7 +18,9 @@ use novo_layout::sizing::{EnclosureCatalog, SizingRequest, recommend};
 use novo_layout::sizing_model::sizing_devices;
 
 use crate::gallery::blocks::{self as b, Pots};
-use crate::gallery::kit::{End, Kit, Parts, add_page, enclosure, fill_sections, style_strip, tag};
+use crate::gallery::kit::{
+    End, Kit, Parts, add_page, enclosure, fill_sections, size_strip, style_strip, tag,
+};
 
 /// Why a spec did not build.
 #[derive(Debug)]
@@ -308,6 +310,8 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                     mm2,
                     location,
                     field,
+                    release_page,
+                    release_x,
                     ..
                 } => b::dol_feeder(
                     &mut kit,
@@ -323,6 +327,9 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                         kw: *kw,
                         cable_m: *cable_m,
                         mm2: mm2.unwrap_or(1.5),
+                        release: release_page
+                            .as_deref()
+                            .map(|p| (pages[p], release_x.unwrap_or(*x))),
                     },
                 )?,
             }
@@ -661,7 +668,20 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         }
     }
     for s in &ex.strips {
-        style_strip(kit.tx, &mut parts, strips[s.tag.as_str()], s.blocks)?;
+        style_strip(
+            kit.tx,
+            &mut parts,
+            strips[s.tag.as_str()],
+            s.blocks,
+            s.conductor_mm2,
+        )?;
+    }
+    for block in &spec.drawing.blocks {
+        if let Block::Supply { strip, mm2, .. } = block
+            && let Some(s) = ex.strips.iter().find(|s| s.tag == *strip)
+        {
+            size_supply_strip(kit.tx, &mut parts, strips[strip.as_str()], s.blocks, *mm2)?;
+        }
     }
     let cables: Vec<_> = kit
         .tx
@@ -690,6 +710,37 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
 }
 
 /// The wire end `id:pin` (`#0` for the pin by position) or a junction `id`.
+/// The supply strip takes the supply cable, so its blocks follow the cable's cross-section. A
+/// cable no block of the ladder holds leaves the strip as it is, for the checks to report.
+fn size_supply_strip(
+    tx: &mut Tx<'_>,
+    parts: &mut Parts,
+    strip: novo_core::DeviceId,
+    blocks: usize,
+    mm2: f64,
+) -> ModelResult<()> {
+    let Some(size) = novo_parts::pick_terminal(mm2, None).filter(|s| s.nominal_mm2 > 2.5) else {
+        return Ok(());
+    };
+    size_strip(tx, strip, blocks, size.width_mm)?;
+    tx.set_property(strip, "max_ambient_c", Some(novo_core::Value::Float(110.0)))?;
+    for kind in [
+        novo_core::TerminalKind::Feedthrough,
+        novo_core::TerminalKind::Neutral,
+        novo_core::TerminalKind::ProtectiveEarth,
+    ] {
+        let order = size.order_number(kind).expect("a plain block");
+        let part = parts.catalog_part(tx, "Phoenix Contact", order)?;
+        tx.update::<novo_core::Device>(strip, |d| {
+            d.properties.insert(
+                novo_terminals::strip_part_key(kind),
+                novo_core::Value::Int(i64::try_from(part.0).expect("small id")),
+            );
+        })?;
+    }
+    Ok(())
+}
+
 fn wire_end<'a>(refs: &BTreeMap<&str, Ref>, text: &'a str) -> End<'a> {
     let (id, pin) = split_end(text);
     match (&refs[id], pin) {
@@ -786,7 +837,7 @@ fn sections(spec: &Spec) -> Vec<Section<'_>> {
         auto_entries: s.auto_entries && s.entries.is_empty(),
         entries: &s.entries,
         busbar_a: s.busbar_a,
-        size: None,
+        size: Some(s.size.as_str()).filter(|n| !n.is_empty()),
         allow_small: false,
         restore: false,
         standalone: s.standalone,
@@ -901,16 +952,32 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
 
 /// The sections are planned one after the other, with a little slack on the duct fill for the
 /// wires still to come. With the whole line-up in place no duct may be over its limit: one that
-/// is gets the next duct depth that holds its wires (depth costs no plate area).
-fn deepen_overfull_ducts(tx: &mut Tx<'_>) -> ModelResult<()> {
+/// is gets the next duct depth that holds its wires (depth costs no plate area). A trunk that is
+/// already at the deepest duct is widened instead, into the free edge of the plate beside it.
+pub(crate) fn deepen_overfull_ducts(tx: &mut Tx<'_>) -> ModelResult<()> {
     const STEP_MM: f64 = 20.0;
     const DEEPEST_MM: f64 = 100.0;
+    const WIDTHS_MM: [f64; 3] = [80.0, 100.0, 120.0];
     let routed = novo_routing::model::route_project(tx.project());
-    for (_, plan) in routed.plans {
+    for (cab, plan) in routed.plans {
+        let margin = load(tx.project(), cab).map_or(0.0, |l| l.plate.margin);
         for fill in plan.fill.into_iter().filter(|f| f.ratio > 1.0) {
             tx.update::<novo_core::Rail>(novo_core::RailId::from(fill.duct), |duct| {
-                duct.height =
+                let height =
                     ((duct.height * fill.ratio / STEP_MM).ceil() * STEP_MM).min(DEEPEST_MM);
+                let short = duct.height * fill.ratio / height;
+                duct.height = height;
+                let wider = WIDTHS_MM
+                    .into_iter()
+                    .find(|w| *w >= duct.width * short && *w > duct.width);
+                if let Some(width) = wider.filter(|w| {
+                    short > 1.0
+                        && duct.vertical
+                        && duct.x - (w - duct.width) / 2.0 - w / 2.0 >= margin
+                }) {
+                    duct.x -= (width - duct.width) / 2.0;
+                    duct.width = width;
+                }
             })?;
         }
     }

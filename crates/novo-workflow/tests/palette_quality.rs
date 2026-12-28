@@ -1174,3 +1174,31 @@ fn declined_terminal_finds_the_terminal_restore_first() {
         &rows[..rows.len().min(3)]
     );
 }
+
+#[test]
+fn the_first_words_of_a_lesson_title_lead_a_greyed_echo_of_the_words() {
+    // "Find and fix problems" read as Find and replace with "and fix problems" (PC2-327).
+    let (palette, keymap) = (Palette::default(), Keymap::workflow());
+    let lessons = [LessonEntry {
+        id: "design-checks".to_owned(),
+        title: "Find and fix problems before anyone else does".to_owned(),
+        detail: String::new(),
+        words: String::new(),
+    }];
+    let library = Library::builtin().unwrap();
+    let sources = Sources {
+        project: None,
+        library: Some(&library),
+        keymap: &keymap,
+        context: Context::default(),
+        lessons: &lessons,
+        macros: &[],
+        addons: &[],
+    };
+    let rows = palette.search("Find and fix problems", &sources);
+    assert_eq!(
+        rows[0].target,
+        Target::Lesson("design-checks".into()),
+        "{rows:?}"
+    );
+}
