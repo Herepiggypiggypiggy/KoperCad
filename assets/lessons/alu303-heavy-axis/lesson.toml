@@ -45,7 +45,7 @@ how_nl = [
   "Open het menu Check en kies {ui:cmd.check.safety}, of druk op {key:view.command_palette} en typ Safety functions.",
 ]
 point = { ui = "cmd.check.safety" }
-expect = { command = "check.safety" }
+expect = { all = [ { command = "check.safety" }, { showing = "safety.window" } ] }
 solve = [ { command = "check.safety" } ]
 hints = [
   "The Check menu is in the top bar, under the KoperCAD button.",
@@ -175,10 +175,10 @@ id = "ramp"
 title = "A ramp the drive can keep"
 title_nl = "Een helling die de aandrijving haalt"
 text = """
-Set Ramp s to 3 and read again: Run-down: 4.84 s, travel 726 mm, and the red line is gone. The drive now follows a ramp it can keep, and stops sooner than torque off.
+Set Ramp s to 3 and read again: Run-down: 4.84 s, travel 726 mm, and the red line about the SS1 time is gone. The drive now follows a ramp it can keep, and stops sooner than torque off.
 """
 text_nl = """
-Zet Ramp s op 3 en lees opnieuw: Run-down: 4.84 s, travel 726 mm, en de rode regel is weg. De aandrijving volgt nu een helling die hij haalt en staat eerder stil dan bij koppel uit.
+Zet Ramp s op 3 en lees opnieuw: Run-down: 4.84 s, travel 726 mm, en de rode regel over de SS1-tijd is weg. De aandrijving volgt nu een helling die hij haalt en staat eerder stil dan bij koppel uit.
 """
 how = [
   "Set Ramp s to 3 and press Enter.",

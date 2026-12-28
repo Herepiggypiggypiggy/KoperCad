@@ -295,6 +295,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "inspector.ex_marking",
     "inspector.load_profile",
     "inspector.part",
+    "inspector.part_change",
     "inspector.power_factor",
     "inspector.rated_current",
     "inspector.standby_w",
@@ -1579,6 +1580,9 @@ impl NovoApp {
                 }
             }
         }
+        if self.wb.engineering.safety.is_some() {
+            facts.showing.insert("safety.window".into());
+        }
         facts.enclosure_depth = self.learn_enclosure_depth(project);
         facts.faults = self.wb.live.defects.fault_names();
         facts.fault_count = self.wb.live.defects.count();
@@ -1746,6 +1750,15 @@ impl NovoApp {
         }
         self.learn.log_step = Some(now);
         self.wb.live.measure.clear_taken();
+        // A step that asks for a reading asks for it to be taken now: leads left on from an
+        // earlier step would tick it before the learner did anything (B7-624, 633).
+        if self.learn.run.as_ref().is_some_and(|r| {
+            r.step()
+                .and_then(|s| s.expect.as_ref())
+                .is_some_and(novo_learn::Check::has_measured)
+        }) {
+            self.wb.live.measure.clear_probes();
+        }
         self.learn.log_marked.clear();
         self.learn.log_row = None;
         if show.is_some() {
@@ -2877,6 +2890,13 @@ impl NovoApp {
                 if last.is_none_or(|e| e.lesson.id != id) {
                     continue;
                 }
+                // "Course finished" only when every lesson of it is done (B7-492).
+                let sum = learn
+                    .catalog
+                    .course_summary(&learn.progress, course, drafts);
+                if sum.done < sum.total {
+                    return (None, None);
+                }
                 let done = learn.say_with("course_done", &[("title", course.title(learn.lang))]);
                 let next = programme.courses[i + 1..].iter().find_map(|c| {
                     let first = learn.catalog.path_lessons(path_of(c)?, drafts).next()?;
@@ -2887,6 +2907,30 @@ impl NovoApp {
             }
         }
         (None, None)
+    }
+
+    /// The lesson of its course to do after this one: the first not done that comes later in
+    /// the first programme course holding the lesson (B7-502). `None` when nothing is left.
+    pub(in crate::app) fn learn_next_in_course(&self, id: &str) -> Option<String> {
+        let learn = &self.learn;
+        let drafts = learn.show_drafts;
+        let lessons = learn
+            .catalog
+            .programmes
+            .iter()
+            .flat_map(|p| p.courses.iter())
+            .find_map(|course| {
+                let wanted = course.path.as_deref()?;
+                let path = learn.catalog.paths.iter().find(|p| p.id == wanted)?;
+                let lessons: Vec<_> = learn.catalog.path_lessons(path, drafts).collect();
+                lessons.iter().any(|e| e.lesson.id == id).then_some(lessons)
+            })?;
+        lessons
+            .iter()
+            .skip_while(|e| e.lesson.id != id)
+            .skip(1)
+            .find(|e| learn.progress.standing(&e.lesson) != novo_learn::Standing::Completed)
+            .map(|e| e.lesson.id.clone())
     }
 
     /// Back, Skip and Next, from the card or the commands.
@@ -2943,6 +2987,8 @@ impl NovoApp {
         let last = run.index() + 1 >= run.progress().1;
         if last && run.can_advance() {
             run.advance();
+            // The Done card is showing, so the lesson is done: record it (B7-494).
+            self.learn.record();
         }
         let title = self.learn.say_with(
             "finished_project",
