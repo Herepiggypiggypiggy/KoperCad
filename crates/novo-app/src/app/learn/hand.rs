@@ -45,6 +45,10 @@ struct Click {
     modifiers: egui::Modifiers,
 }
 
+fn plain_enter(op: &SolveOp) -> bool {
+    matches!(op, SolveOp::Key(k) if k.key == "Enter" && k.hold.is_none())
+}
+
 /// Whether this operation is done through the input a person gives.
 fn through_input(op: &SolveOp) -> bool {
     match op {
@@ -100,14 +104,22 @@ impl Hand {
 
     /// A hand for a step that needs the pointer and nothing it cannot do yet.
     pub(in crate::app) fn for_step(ops: &[SolveOp], here: (String, String)) -> Option<Hand> {
-        ops.iter().any(through_input).then(|| Hand {
-            ops: ops.iter().cloned().collect(),
-            here,
-            frames: 0,
-            stage: Stage::Aim,
-            settle: 0,
-            opened: Vec::new(),
-        })
+        // Enter on the name field needs no hand: the card carries it out at once.
+        let field_enter = |i: usize| {
+            plain_enter(&ops[i])
+                && i > 0
+                && matches!(&ops[i - 1], SolveOp::Command(c) if c.command == "tool.place")
+        };
+        (0..ops.len())
+            .any(|i| through_input(&ops[i]) && !field_enter(i))
+            .then(|| Hand {
+                ops: ops.iter().cloned().collect(),
+                here,
+                frames: 0,
+                stage: Stage::Aim,
+                settle: 0,
+                opened: Vec::new(),
+            })
     }
 }
 
@@ -153,6 +165,13 @@ fn control_target(
 }
 
 impl NovoApp {
+    /// Whether the hand does `op` through input now. Enter on the open name field stays
+    /// with the card: it takes the name the step's command put there.
+    fn hand_types(&self, op: &SolveOp) -> bool {
+        let enters_field = plain_enter(op) && self.wb.field.is_open();
+        through_input(op) && !enters_field
+    }
+
     /// Where the live view drew the button this operation works.
     fn hand_target(&self, ctx: &egui::Context, op: &SolveOp) -> Option<egui::Pos2> {
         if !self.wb.live.on {
@@ -203,7 +222,7 @@ impl NovoApp {
             self.learn.hand = Some(hand);
             return;
         }
-        let Some(op) = hand.ops.front().filter(|op| through_input(op)).cloned() else {
+        let Some(op) = hand.ops.front().filter(|op| self.hand_types(op)).cloned() else {
             self.learn.hand = Some(hand);
             return;
         };
@@ -304,7 +323,7 @@ impl NovoApp {
                     self.learn.pressed_do_it = Some(std::time::Instant::now());
                     return;
                 }
-                Some(op) if !through_input(op) => {
+                Some(op) if !self.hand_types(op) => {
                     let op = op.clone();
                     let skip = matches!(&op, SolveOp::Key(k) if k.key == "Escape");
                     if !skip && !matches!(self.solve_op(ctx, &op), Some(Ok(()))) {
