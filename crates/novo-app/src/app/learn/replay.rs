@@ -448,7 +448,7 @@ impl Drive {
                 .unwrap_or_default();
             for skipped in passed {
                 // Ticked and moved on before anything was done on it.
-                if !matches!(skipped.expect, None | Some(Check::Gate(_))) {
+                if !matches!(skipped.expect, None | Some(Check::Gate(_) | Check::CoilOff(_))) {
                     HELD_ON_OPEN.with(|h| h.borrow_mut().push(format!("{id}/{}", skipped.id)));
                 }
                 let outcome = if skipped.expect.is_some() {
@@ -479,9 +479,10 @@ impl Drive {
             let lesson_id = id_of_run(&self.app);
             let before = self.pointer_misses(&lesson_id, &step);
             let synthetic = SYNTHETIC_CLICKS.with(std::cell::Cell::get);
-            // A gate step asks whether something still holds, so it may open ticked. Any other
-            // step that does has nothing for the learner to do.
-            if !matches!(step.expect, Some(Check::Gate(_)))
+            // A gate step asks whether something still holds, and `coil_off` that an output is
+            // off, which it may be already; both may open ticked. Any other step that does has
+            // nothing for the learner to do.
+            if !matches!(step.expect, Some(Check::Gate(_) | Check::CoilOff(_)))
                 && self
                     .app
                     .learn
