@@ -43,11 +43,7 @@ fn each_plc_fault_lesson_plants_its_fault_on_every_channel_of_the_card_its_story
     let project = doc.project();
     for (id, text, output, kind) in LESSONS {
         let lesson = Lesson::parse(text).unwrap();
-        let planted: Vec<_> = lesson
-            .steps
-            .iter()
-            .flat_map(|s| s.plant.iter())
-            .collect();
+        let planted: Vec<_> = lesson.steps.iter().flat_map(|s| s.plant.iter()).collect();
         assert_eq!(planted.len(), 1, "{id}: one planted fault");
         let spec = planted[0];
         assert_eq!(spec.defect, kind, "{id}");
@@ -63,7 +59,11 @@ fn each_plc_fault_lesson_plants_its_fault_on_every_channel_of_the_card_its_story
         let mut set = DefectSet::new();
         set.inject(defect);
         let prepared = set.prepare(project);
-        assert!(prepared.problems.is_empty(), "{id}: {:?}", prepared.problems);
+        assert!(
+            prepared.problems.is_empty(),
+            "{id}: {:?}",
+            prepared.problems
+        );
         let f = prepared.faults();
         let hit: &BTreeSet<SymbolId> = match kind {
             "plc_output_dead" => &f.plc_out_dead,
@@ -85,7 +85,10 @@ fn each_plc_fault_lesson_plants_its_fault_on_every_channel_of_the_card_its_story
             .map(|s| s.id)
             .collect();
         assert!(all.len() > 1, "{id}: {at} has several channels");
-        assert_eq!(hit, &all, "{id}: every channel of {at} fails, as the lesson says");
+        assert_eq!(
+            hit, &all,
+            "{id}: every channel of {at} fails, as the lesson says"
+        );
         if id == "tin-fault-plc-output-stuck-on" {
             assert!(
                 text.to_lowercase().contains("all six outputs") && all.len() == 6,
