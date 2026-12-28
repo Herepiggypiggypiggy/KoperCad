@@ -232,8 +232,8 @@ pub fn rate_parts(
 }
 
 /// The wires of `page` between the main circuits of two different `power` devices, with every
-/// wire of a branch: what one junction joins is one conductor and takes one section. Coils and
-/// auxiliary contacts of those devices are control circuit and do not count.
+/// wire of a branch: what one junction joins is one conductor and takes one section. Coils,
+/// auxiliary contacts, sensors and control terminals of those devices do not count.
 fn power_wires(
     project: &novo_core::Project,
     page: novo_core::PageId,
@@ -242,7 +242,13 @@ fn power_wires(
     let main_circuit = |e: Endpoint| match e {
         Endpoint::Pin { symbol, .. } => project
             .symbol(symbol)
-            .filter(|s| !s.symbol.0.contains("/coils/") && !s.symbol.0.contains("/contacts/"))
+            .filter(|s| {
+                let key = &s.symbol.0;
+                // A converter's control terminals are drawn one by one; so are sensors.
+                !["/coils/", "/contacts/", "/sensors/", "/connectivity/"]
+                    .iter()
+                    .any(|part| key.contains(part))
+            })
             .and_then(|s| s.device())
             .filter(|d| power.contains(d)),
         _ => None,

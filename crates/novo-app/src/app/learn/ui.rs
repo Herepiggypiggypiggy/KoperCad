@@ -772,27 +772,31 @@ impl NovoApp {
                     let feedback_top = ui.cursor().min.y;
                     let right = chosen == predict.answer;
                     let ui_palette = crate::theme::ui_palette();
-                    ui.label(
-                        egui::RichText::new(if right {
-                            &card.words.predict_right
-                        } else {
-                            &card.words.predict_wrong
-                        })
-                        .strong()
-                        .color(if right {
-                            ui_palette.success
-                        } else {
-                            ui_palette.warning
-                        }),
-                    );
+                    // "Choose again" sits beside the verdict: under a long explanation it was
+                    // out of sight on a small screen, and the question looked locked.
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(
+                            egui::RichText::new(if right {
+                                &card.words.predict_right
+                            } else {
+                                &card.words.predict_wrong
+                            })
+                            .strong()
+                            .color(if right {
+                                ui_palette.success
+                            } else {
+                                ui_palette.warning
+                            }),
+                        );
+                        if !right && ui.small_button(&card.words.predict_again).clicked() {
+                            action = Some(CardAction::PredictAgain);
+                        }
+                    });
                     if let Some(note) = &predict.wrong {
                         self.markup(ui, note);
                         ui.add_space(3.0);
                     }
                     self.markup(ui, &predict.why);
-                    if !right && ui.small_button(&card.words.predict_again).clicked() {
-                        action = Some(CardAction::PredictAgain);
-                    }
                     // The answer shows its explanation and "Choose again" below the options: a
                     // squeezed card (Live beside it) cut them mid-sentence. Once per answer the
                     // card scrolls to the whole feedback, or to its start when all of it and
