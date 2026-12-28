@@ -36,6 +36,11 @@ fn is_click_only(why: &str) -> bool {
         || why.contains("opens a window; no script clicks")
 }
 
+thread_local! {
+    static DO_IT_FOR_ME: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static DIFM_STOPS: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
 fn id_of_run(app: &crate::app::NovoApp) -> String {
     app.learn
         .run
@@ -493,6 +498,58 @@ impl Drive {
             }
             // The searches the step asks for, with the project as it is now.
             self.check_searches(&lesson_id, &step);
+            // "Do it for me" instead of playing the step, where the card offers it.
+            if DO_IT_FOR_ME.with(std::cell::Cell::get)
+                && step.expect.is_some()
+                && !step.solve.is_empty()
+                && step.manual.is_none()
+                && let Some(run) = self.app.learn.run.as_ref()
+                && run.step().is_some_and(|s| s.id == step.id)
+                && run.phase() != Phase::Ticked
+            {
+                let ctx = self.ctx.clone();
+                self.app.learn_skip(&ctx);
+                self.frame();
+                self.frame();
+                // The pointer's steps take a while.
+                for _ in 0..600 {
+                    if !self.app.learn_hand_busy() {
+                        break;
+                    }
+                    self.frame();
+                }
+                self.frame();
+                self.frame();
+                let done = self
+                    .app
+                    .learn
+                    .run
+                    .as_ref()
+                    .is_some_and(|r| r.is_done(&step.id));
+                if done {
+                    // Ticked a frame later: move on as the card does.
+                    if let Some(run) = self.app.learn.run.as_mut()
+                        && run.step().is_some_and(|s| s.id == step.id)
+                    {
+                        run.advance();
+                    }
+                    out.push((step.id.clone(), Outcome::Reading));
+                    continue;
+                }
+                assert!(
+                    self.app
+                        .learn
+                        .run
+                        .as_ref()
+                        .and_then(|r| r.step())
+                        .is_some_and(|s| s.id == step.id),
+                    "{id}/{}: \"Do it for me\" moved on without doing the step",
+                    step.id
+                );
+                // Stopped at the step: play it the other way, so the steps after it are judged.
+                DIFM_STOPS.with(|m| m.borrow_mut().push(format!("{id}/{}", step.id)));
+                self.app.learn.stuck_on = None;
+            }
             let outcome = match self.replay_step(&step) {
                 Outcome::Failed(why) => Outcome::Failed(with_drift(why, &step.id, &drifts)),
                 other => other,
@@ -978,6 +1035,74 @@ fn replay_alone_shard(shard: usize) {
 /// into exactly one shard. The names share one prefix, so `every_shipped_lesson_replays_alone`
 /// still selects all of them.
 const SHARDS: usize = 8;
+
+/// The steps "Do it for me" is known to stop at, unable to do them. The list may only get shorter:
+/// a new one fails, and so does a line whose step is now done.
+const KNOWN_STOPS: &str = include_str!("../../../../../assets/lessons/do-it-for-me-stops.txt");
+
+/// Presses "Do it for me" on every step that offers it, each lesson on a fresh app.
+fn do_it_for_me_shard(shard: usize) {
+    DO_IT_FOR_ME.with(|f| f.set(true));
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    d.app.learn.reload();
+    let entries = &d.app.learn.catalog.entries;
+    let all: Vec<String> = entries.iter().map(|e| e.lesson.id.clone()).collect();
+    let ids = shard_of(&all, shard);
+    for line in KNOWN_STOPS.lines() {
+        let id = line.split_once('/').map_or(line, |(id, _)| id);
+        assert!(all.iter().any(|i| i == id), "`{line}` names no lesson");
+    }
+    let mut skipped = std::collections::BTreeSet::new();
+    for id in &ids {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.learn.reload();
+        d.app.learn.use_progress_file(dir.path().join("learn.json"));
+        d.app.learn.advance_after = std::time::Duration::ZERO;
+        d.replay_lesson(id);
+        skipped.extend(DIFM_STOPS.with(|m| m.take()));
+    }
+    let known: std::collections::BTreeSet<String> = KNOWN_STOPS
+        .lines()
+        .filter(|l| {
+            l.split_once('/')
+                .is_some_and(|(id, _)| ids.iter().any(|i| i == id))
+        })
+        .map(str::to_owned)
+        .collect();
+    let new: Vec<_> = skipped.difference(&known).cloned().collect();
+    let done: Vec<_> = known.difference(&skipped).cloned().collect();
+    assert!(
+        new.is_empty() && done.is_empty(),
+        "\"Do it for me\" now stops at these steps (make the button do them):\n{}\n\
+         and now does these (take them out of assets/lessons/do-it-for-me-stops.txt):\n{}",
+        new.join("\n"),
+        done.join("\n")
+    );
+}
+
+macro_rules! do_it_for_me_shards {
+    ($($name:ident = $n:literal),+ $(,)?) => {
+        $(
+            #[test]
+            fn $name() {
+                do_it_for_me_shard($n);
+            }
+        )+
+    };
+}
+
+do_it_for_me_shards! {
+    do_it_for_me_does_every_step_it_is_offered_on_shard_0 = 0,
+    do_it_for_me_does_every_step_it_is_offered_on_shard_1 = 1,
+    do_it_for_me_does_every_step_it_is_offered_on_shard_2 = 2,
+    do_it_for_me_does_every_step_it_is_offered_on_shard_3 = 3,
+    do_it_for_me_does_every_step_it_is_offered_on_shard_4 = 4,
+    do_it_for_me_does_every_step_it_is_offered_on_shard_5 = 5,
+    do_it_for_me_does_every_step_it_is_offered_on_shard_6 = 6,
+    do_it_for_me_does_every_step_it_is_offered_on_shard_7 = 7,
+}
 
 /// The macro folders of two drives, and of two replays by one drive, are different folders that
 /// go away afterwards: a macro an earlier run left behind could make a lesson's save fail.

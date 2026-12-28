@@ -27,15 +27,15 @@ page = "Pump drives"
 id = "power"
 title = "Read the motor's power"
 title_nl = "Lees het vermogen van de motor"
-text = "Every calculation starts from what the load takes. Select the pump motor **-M1** and find its power in the Inspector: it is stated in kW."
-text_nl = "Elke berekening begint bij wat de belasting neemt. Selecteer de pompmotor **-M1** en zoek zijn vermogen in de Inspector: het staat in kW."
+text = "Every calculation starts from what the load takes. Select the pump motor **-M1** and find its power in the Inspector: its description says 2.2 kW."
+text_nl = "Elke berekening begint bij wat de belasting neemt. Selecteer de pompmotor **-M1** en zoek zijn vermogen in de Inspector: de omschrijving zegt 2,2 kW."
 how = [
   "Click the symbol of **-M1**.",
-  "Read the power in the Inspector.",
+  "Read the power in the description in the Inspector.",
 ]
 how_nl = [
   "Klik op het symbool van **-M1**.",
-  "Lees het vermogen in de Inspector.",
+  "Lees het vermogen in de omschrijving in de Inspector.",
 ]
 hints = ["The motor is the circle with an M at the bottom of the left drive column. Click inside the circle, not on a pin, or you start a wire."]
 hints_nl = ["De motor is de cirkel met een M onderaan de linker aandrijfkolom. Klik in de cirkel, niet op een pen, anders begin je een draad."]
@@ -81,13 +81,13 @@ solve = [ { select = "-Q1" }, { set_property = { device = "-Q1", name = "rated_c
 id = "wire"
 title = "State the circuit behind it"
 title_nl = "Geef de groep erachter op"
-text = "Click the wire from pin 2 of **-Q1** down to **-K1**. In the wire panel enter Length m 25, Cross-section 1.5 and Load current A 4.7, each followed by Enter. The load is the number you just worked out."
-text_nl = "Klik op de draad van pen 2 van **-Q1** naar **-K1**. Vul in het draadpaneel Length m 25, Cross-section 1.5 en Load current A 4.7 in, elk gevolgd door Enter. De belasting is het getal dat je net uitrekende."
+text = "Click the wire from pin 2 of **-Q1** down to **-K1**. In the wire panel enter Length m 25, Section mm² 1.5 and Load current A 4.7, each followed by Enter. The load is the number you just worked out."
+text_nl = "Klik op de draad van pen 2 van **-Q1** naar **-K1**. Vul in het draadpaneel Length m 25, Section mm² 1.5 en Load current A 4.7 in, elk gevolgd door Enter. De belasting is het getal dat je net uitrekende."
 how = [
-  "Click the wire, then fill Length m, Cross-section and Load current A.",
+  "Click the wire, then fill Length m, Section mm² and Load current A.",
 ]
 how_nl = [
-  "Klik op de draad en vul Length m, Cross-section en Load current A in.",
+  "Klik op de draad en vul Length m, Section mm² en Load current A in.",
 ]
 hints = ["Click on the line itself, not on a pin. The wire panel opens beside the drawing."]
 hints_nl = ["Klik op de lijn zelf, niet op een pen. Het draadpaneel opent naast de tekening."]
@@ -128,18 +128,26 @@ manual = "a reading step: the learner reads the Overload row"
 id = "bigger"
 title = "A bigger motor"
 title_nl = "Een grotere motor"
-text = "Now the pump is replaced by a 4 kW motor: the same formula gives about 8.5 A. Close Calculations with Esc, select the same wire, type 8.5 in Load current A and press Enter. Then read Overload again."
-text_nl = "Nu wordt de pomp vervangen door een motor van 4 kW: dezelfde formule geeft ongeveer 8,5 A. Sluit Calculations met Esc, selecteer dezelfde draad, typ 8.5 bij Load current A en druk op Enter. Lees dan Overload opnieuw."
+text = "Now the pump is replaced by a 4 kW motor: the same formula gives about 8.5 A. Close Calculations with Esc, select the same wire, type 8.5 in Load current A and press Enter."
+text_nl = "Nu wordt de pomp vervangen door een motor van 4 kW: dezelfde formule geeft ongeveer 8,5 A. Sluit Calculations met Esc, selecteer dezelfde draad, typ 8.5 bij Load current A en druk op Enter."
 how = [
   "Press Esc, click the wire, type 8.5 in Load current A and press Enter.",
 ]
 how_nl = [
   "Druk op Esc, klik op de draad, typ 8.5 bij Load current A en druk op Enter.",
 ]
-hints = ["The Circuits tab updates by itself; the Overload verdict turns to Fail, because 8.5 A is more than the 5 A the breaker is set to."]
-hints_nl = ["Het tabblad Circuits werkt zichzelf bij; het oordeel Overload wordt Fail, want 8,5 A is meer dan de 5 A waarop de automaat staat."]
+hints = ["Press Esc first: typing goes into the drawing while another panel has the keyboard."]
+hints_nl = ["Druk eerst op Esc: typen gaat naar de tekening zolang een ander paneel het toetsenbord heeft."]
 expect = { wire_field = { at = "-Q1:2", name = "load", equals = 8.5 } }
 solve = [ { key = "Escape" }, { set_wire = { at = "-Q1:2", load = 8.5 } } ]
+
+[[step]]
+id = "read-fail"
+title = "See it fail"
+title_nl = "Zie het misgaan"
+text = "Open Check > Calculations again if it is closed, and read -Q1 on the Circuits tab. Overload now fails: the load (Ib 8.5 A) is more than the 5 A the breaker is set to."
+text_nl = "Open Check > Calculations weer als het dicht is, en lees -Q1 op het tabblad Circuits. Overload faalt nu: de belasting (Ib 8,5 A) is meer dan de 5 A waarop de automaat staat."
+manual = "a reading step: the learner reads the failing Overload row"
 
 [[step]]
 id = "choose"
