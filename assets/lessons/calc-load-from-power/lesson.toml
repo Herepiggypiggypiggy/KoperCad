@@ -174,10 +174,10 @@ title_nl = "Plaats een schakelaar die zover gaat"
 text = "A bigger number typed on the same device does not make it a bigger device. Give -Q1 the part that sets from 7 to 10 A, the 3RV2011-1JA10."
 text_nl = "Een groter getal op hetzelfde apparaat typen maakt het geen groter apparaat. Geef -Q1 het onderdeel dat van 7 tot 10 A instelbaar is, de 3RV2011-1JA10."
 how = [
-  "Press Esc, click **-Q1**, then in the Inspector under **Part** press **Change...**, type **3RV2011-1JA10** and click that row.",
+  "Press Esc, click **-Q1**, then in the Inspector under **Part** press {ui:inspector.part_change}, type **3RV2011-1JA10** and click that row.",
 ]
 how_nl = [
-  "Druk op Esc, klik op **-Q1**, druk in de Inspector onder **Part** op **Change...**, typ **3RV2011-1JA10** en klik op die regel.",
+  "Druk op Esc, klik op **-Q1**, druk in de Inspector onder **Part** op {ui:inspector.part_change}, typ **3RV2011-1JA10** en klik op die regel.",
 ]
 hints = ["Part is near the top of the Inspector. The list searches as you type."]
 hints_nl = ["Part staat bovenin de Inspector. De lijst zoekt terwijl je typt."]
