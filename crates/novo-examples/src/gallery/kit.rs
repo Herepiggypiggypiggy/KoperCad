@@ -444,10 +444,21 @@ impl<'a, 't> Kit<'a, 't> {
         if instance.pins.len() == 1 && instance.properties.contains_key(novo_plc::card::CHANNEL) {
             return 0;
         }
+        // A channel with two terminals carries them as `3.1` and `3.2`; the wiring names them
+        // by the library's "1" and "2".
+        let by_library = || {
+            instance
+                .properties
+                .contains_key(novo_plc::card::CHANNEL)
+                .then(|| name.parse::<usize>().ok()?.checked_sub(1))
+                .flatten()
+                .filter(|&i| i < instance.pins.len())
+        };
         let index = instance
             .pins
             .iter()
             .position(|p| p.name == name)
+            .or_else(by_library)
             .unwrap_or_else(|| {
                 let names: Vec<_> = instance.pins.iter().map(|p| p.name.as_str()).collect();
                 panic!("{:?} has no pin {name}; it has {names:?}", instance.symbol)
