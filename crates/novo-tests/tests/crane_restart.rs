@@ -887,3 +887,40 @@ fn a_held_pendant_button_feeds_the_brakes_behind_the_rectifiers() {
     }
     assert_eq!(fed, brakes.iter().cloned().collect(), "{name}");
 }
+
+/// Each of the default crane's motors turns one way on one pendant button and the other way on
+/// its partner (PW-B-182: the motor-side names M_HST01_U1, V1, W1 state no phase).
+#[test]
+fn the_default_cranes_motors_turn_both_ways() {
+    let (name, doc) = default_crane();
+    let project = doc.project();
+    let plant = Plant::of(project);
+    let motors: BTreeSet<String> = project
+        .symbols()
+        .filter(|s| novo_sim::is_motor(s))
+        .filter_map(|s| Some(project.device(s.device()?)?.tag.to_string()))
+        .collect();
+    let mut turned = BTreeSet::new();
+    for button in &plant.buttons {
+        for motor in &motors {
+            for is in [MotorIs::Forward, MotorIs::Reverse] {
+                let mut steps = plant.switch_on();
+                steps.push(hold(button));
+                steps.push(Action::Expect {
+                    check: Check::Motor {
+                        device: motor.clone(),
+                        is,
+                    },
+                });
+                if failures(project, &steps).is_empty() {
+                    turned.insert((motor.clone(), matches!(is, MotorIs::Forward)));
+                }
+            }
+        }
+    }
+    let both: BTreeSet<(String, bool)> = motors
+        .iter()
+        .flat_map(|m| [(m.clone(), true), (m.clone(), false)])
+        .collect();
+    assert_eq!(turned, both, "{name}");
+}

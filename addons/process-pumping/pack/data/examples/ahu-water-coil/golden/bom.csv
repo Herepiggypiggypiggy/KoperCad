@@ -26,12 +26,13 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 24,1,Generic,TIMER-ON-24VDC,TIMER-ON-24VDC,"Time relay, on-delay 0.5 to 30 s, 24 V DC, 1 changeover",,"=""=AH+CAB-K97"""
 25,1,Generic,VALVE-24V,VALVE-24V,"Valve 24 V DC, open/close, closed by its spring",,"=""=AH+FLD-Y3"""
 26,2,Generic,VFD-1.5KW-400V,VFD-1.5KW-400V,"Frequency drive 1.5 kW, 400 V, built-in EMC filter (planning value, to be checked)",,"=""=AH+CAB-U11, =AH+CAB-U12"""
-27,35,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"'=AH+CAB-X0:L1, =AH+CAB-X0:L2, =AH+CAB-X0:L3, =AH+CAB-X1:11U, =AH+CAB-X1:11V, =AH+CAB-X1:11W, =AH+CAB-X1:12U, =AH+CAB-X1:12V, =AH+CAB-X1:12W, =AH+CAB-X2:1A, =AH+CAB-X2:1B, =AH+CAB-X2:2A, =AH+CAB-X2:2B, =AH+CAB-X2:3A, =AH+CAB-X2:3B, =AH+CAB-X2:4A, =AH+CAB-X2:4B, =AH+CAB-X2:5A, =AH+CAB-X2:5B, =AH+CAB-X2:6A, =AH+CAB-X2:6B, =AH+CAB-X2:7A, =AH+CAB-X2:7B, =AH+CAB-X2:8A, =AH+CAB-X2:8B, =AH+CAB-X2:20A, =AH+CAB-X2:20B, =AH+CAB-X2:Y1P, =AH+CAB-X2:Y1Y, =AH+CAB-X2:Y1Z, =AH+CAB-X2:Y2P, =AH+CAB-X2:Y2Y, =AH+CAB-X2:Y2Z, =AH+CAB-X2:Y3P, =AH+CAB-X2:Y3Z"
-28,1,Phoenix Contact,3044089,"UT 2,5 BU","Feed-through terminal block 2.5 mm², blue, for neutral conductors, screw connection",,"=""=AH+CAB-X0:N"""
-29,5,Phoenix Contact,3044092,"UT 2,5-PE","Protective conductor terminal block 2.5 mm², green-yellow",,"=""=AH+CAB-X0:PE, =AH+CAB-X1:11PE, =AH+CAB-X1:11SH, =AH+CAB-X1:12PE, =AH+CAB-X1:12SH"""
-30,1,Pilz,777313,PNOZ X3P,"Safety relay PNOZ X3P, 3 NO safety contacts + 1 NC auxiliary, supply 24 to 230 V AC/DC",,"=""=AH+CAB-K60"""
-31,2,Siemens,3RT2016-1BB41,3RT2016,"Contactor S00, 3 pole, AC-3 9 A / 4 kW at 400 V, coil 24 V DC, 1 NO",,"=""=AH+CAB-K61, =AH+CAB-K62"""
-32,2,Siemens,3SU1100-0AB40-1BA0,3SU1100,"Push button 22 mm, green, momentary, 1 NO",,"=""=AH+CAB-S60, =AH+CAB-S61"""
+27,32,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"'=AH+CAB-X1:11U, =AH+CAB-X1:11V, =AH+CAB-X1:11W, =AH+CAB-X1:12U, =AH+CAB-X1:12V, =AH+CAB-X1:12W, =AH+CAB-X2:1A, =AH+CAB-X2:1B, =AH+CAB-X2:2A, =AH+CAB-X2:2B, =AH+CAB-X2:3A, =AH+CAB-X2:3B, =AH+CAB-X2:4A, =AH+CAB-X2:4B, =AH+CAB-X2:5A, =AH+CAB-X2:5B, =AH+CAB-X2:6A, =AH+CAB-X2:6B, =AH+CAB-X2:7A, =AH+CAB-X2:7B, =AH+CAB-X2:8A, =AH+CAB-X2:8B, =AH+CAB-X2:20A, =AH+CAB-X2:20B, =AH+CAB-X2:Y1P, =AH+CAB-X2:Y1Y, =AH+CAB-X2:Y1Z, =AH+CAB-X2:Y2P, =AH+CAB-X2:Y2Y, =AH+CAB-X2:Y2Z, =AH+CAB-X2:Y3P, =AH+CAB-X2:Y3Z"
+28,4,Phoenix Contact,3044092,"UT 2,5-PE","Protective conductor terminal block 2.5 mm², green-yellow",,"=""=AH+CAB-X1:11PE, =AH+CAB-X1:11SH, =AH+CAB-X1:12PE, =AH+CAB-X1:12SH"""
+29,4,Phoenix Contact,3044160,UT 10,"Feed-through terminal block 10 mm², grey, screw connection",,"=""=AH+CAB-X0:L1, =AH+CAB-X0:L2, =AH+CAB-X0:L3, =AH+CAB-X0:N"""
+30,1,Phoenix Contact,3044173,UT 10-PE,"Protective conductor terminal block 10 mm², green-yellow",,"=""=AH+CAB-X0:PE"""
+31,1,Pilz,777313,PNOZ X3P,"Safety relay PNOZ X3P, 3 NO safety contacts + 1 NC auxiliary, supply 24 to 230 V AC/DC",,"=""=AH+CAB-K60"""
+32,2,Siemens,3RT2016-1BB41,3RT2016,"Contactor S00, 3 pole, AC-3 9 A / 4 kW at 400 V, coil 24 V DC, 1 NO",,"=""=AH+CAB-K61, =AH+CAB-K62"""
+33,2,Siemens,3SU1100-0AB40-1BA0,3SU1100,"Push button 22 mm, green, momentary, 1 NO",,"=""=AH+CAB-S60, =AH+CAB-S61"""
 
 Cable entries
 Cabinet,Qty,Article,Description,Source,Used by

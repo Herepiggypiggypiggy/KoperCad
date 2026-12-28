@@ -15,6 +15,8 @@ pub(crate) struct Scenario {
     pub(crate) env: Vec<(String, String)>,
     /// `@auto_next`: the runner clicks the lesson card's Next after a tick.
     pub(crate) auto_next: bool,
+    /// `@partial_lesson <why>`: a lesson walk that is meant to stop before the Done card.
+    pub(crate) partial_lesson: bool,
     pub(crate) steps: Vec<StepLine>,
 }
 
@@ -109,7 +111,7 @@ pub(crate) fn valid_size(s: &str) -> bool {
     })
 }
 
-/// Header lines `@title`, `@area`, `@sizes`, `@slow`, `@env`, `@auto_next`; every other non-blank, non-`#`
+/// Header lines `@title`, `@area`, `@sizes`, `@slow`, `@env`, `@auto_next`, `@partial_lesson`; every other non-blank, non-`#`
 /// line is one step: a verb followed by words (quotes group words).
 pub(crate) fn parse_scenario(file: &str, text: &str) -> Result<Scenario, String> {
     let mut s = Scenario {
@@ -120,6 +122,7 @@ pub(crate) fn parse_scenario(file: &str, text: &str) -> Result<Scenario, String>
         slow: false,
         env: Vec::new(),
         auto_next: false,
+        partial_lesson: false,
         steps: Vec::new(),
     };
     for (i, raw) in text.lines().enumerate() {
@@ -144,6 +147,10 @@ pub(crate) fn parse_scenario(file: &str, text: &str) -> Result<Scenario, String>
                 }
                 "slow" => s.slow = true,
                 "auto_next" => s.auto_next = true,
+                "partial_lesson" if rest.is_empty() => {
+                    return Err(format!("line {}: @partial_lesson wants a reason", i + 1));
+                }
+                "partial_lesson" => s.partial_lesson = true,
                 "env" => {
                     let (name, value) = rest
                         .split_once('=')
@@ -290,5 +297,37 @@ mod auto_next_tests {
                 .unwrap()
                 .auto_next
         );
+    }
+}
+
+impl Scenario {
+    /// A walk through a lesson by real input: it has to end on the lesson's Done card.
+    pub(crate) fn must_finish_its_lesson(&self) -> bool {
+        !self.partial_lesson
+            && self.file.contains("-lesson-")
+            && self.title.contains("by real input")
+    }
+}
+
+#[cfg(test)]
+mod lesson_walk_tests {
+    use super::parse_scenario;
+
+    #[test]
+    fn a_lesson_walk_by_real_input_must_finish_unless_it_says_why_not() {
+        let walk = "@title Lesson walk by real input: Tiny (tiny)\nwait 4";
+        let must =
+            |file: &str, text: &str| parse_scenario(file, text).unwrap().must_finish_its_lesson();
+        assert!(must("1-lesson-tiny.qa", walk));
+        assert!(!must("1-tiny.qa", walk));
+        assert!(!must(
+            "1-lesson-tiny.qa",
+            "@title A lesson card shot\nwait 4"
+        ));
+        assert!(!must(
+            "1-lesson-tiny.qa",
+            &format!("@partial_lesson only step 1 matters\n{walk}")
+        ));
+        assert!(parse_scenario("a.qa", "@partial_lesson\nwait 4").is_err());
     }
 }
