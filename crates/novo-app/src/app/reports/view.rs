@@ -571,9 +571,12 @@ impl NovoApp {
                 .show(ui, |ui| {
                     let mut jump = None;
                     for (section, order) in output.sections.iter().zip(&orders) {
-                        if let Some(source) =
+                        // Keyed by the report: sections of two reports may share a key, and a
+                        // table's sideways place belongs to its own report.
+                        let cell = ui.push_id(id.as_str(), |ui| {
                             self.section_table(ui, section, order, &lit, output.sections.len() > 1)
-                        {
+                        });
+                        if let Some(source) = cell.inner {
                             jump = Some(source);
                         }
                         ui.add_space(12.0);
