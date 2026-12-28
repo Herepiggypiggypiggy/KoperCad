@@ -501,60 +501,6 @@ fn cables_tab(
         .filter(|c| overview.iter().any(|r| r.cable == *c))
         .unwrap_or(overview[0].cable);
     egui::ScrollArea::both().auto_shrink(false).show(ui, |ui| {
-<<<<<<< HEAD
-        ui.columns(2, |cols| {
-            proposals_section(
-                &mut cols[0],
-                project,
-                proposals,
-                declined,
-                &mut edit.ui,
-                actions,
-            );
-            let list = egui::Grid::new("cables")
-                .striped(true)
-                .num_columns(5)
-                .spacing([20.0, 4.0])
-                .show(&mut cols[0], |ui| {
-                    for head in ["Cable", "Type", "From", "To", "Cores"] {
-                        ui.small(head);
-                    }
-                    ui.end_row();
-                    for row in overview {
-                        let label = ui.selectable_label(row.cable == shown, &row.tag);
-                        actions.push(DrawerAction::NoteRow(
-                            "cable.list",
-                            row.tag.clone(),
-                            label.rect,
-                        ));
-                        if label.clicked() {
-                            actions.push(DrawerAction::ShowCable(row.cable));
-                        }
-                        ui.label(&row.type_name);
-                        ui.label(or_unnamed(&row.from));
-                        ui.label(or_unnamed(&row.to));
-                        ui.label(format!("{} of {}", row.used, row.cores));
-                        ui.end_row();
-                    }
-                });
-            actions.push(DrawerAction::NoteList(
-                "cable.list",
-                list.response.rect,
-                "Cable list",
-            ));
-            if let Some(screen) = novo_cables::cable_screen(project, shown) {
-                let ui = &mut cols[1];
-                ui.horizontal(|ui| {
-                    ui.strong(&screen.tag);
-                    ui.weak(&screen.type_name);
-                });
-                let mut changes = Vec::new();
-                header_controls(ui, project, shown, edit, &mut changes);
-                cable_controls(ui, project, shown, edit, candidates, flags, &mut changes);
-                let wires = candidate_wires(project, shown);
-                let record = project.cable(shown);
-                egui::Grid::new("cable_cores")
-=======
         // Side by side at their real widths: two equal columns let a long type
         // name draw the list over the picked cable (PW-C-037).
         let half = ui.available_width() / 2.0;
@@ -563,7 +509,6 @@ fn cables_tab(
                 ui.set_max_width(half);
                 proposals_section(ui, project, proposals, declined, &mut edit.ui, actions);
                 let list = egui::Grid::new("cables")
->>>>>>> origin/main
                     .striped(true)
                     .num_columns(5)
                     .spacing([20.0, 4.0])
@@ -572,7 +517,7 @@ fn cables_tab(
                             ui.small(head);
                         }
                         ui.end_row();
-                        for row in &overview {
+                        for row in overview {
                             let label = ui.selectable_label(row.cable == shown, &row.tag);
                             actions.push(DrawerAction::NoteRow(
                                 "cable.list",
