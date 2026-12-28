@@ -282,6 +282,11 @@ fn gate(project: &novo_core::Project, kind: &str, declared: &[String]) -> BTreeM
                 .or_default() += 1;
         }
     }
+    // Parts drawn on top of each other are wired where their pins touch, without a word.
+    let touching = novo_examples::overlap::touch_joins(project).len();
+    if touching > 0 {
+        *per.entry("gate/touch-join/Fail".to_owned()).or_default() += touching;
+    }
     for p in novo_checks::check(project) {
         let sev = format!("{:?}", p.severity);
         if sev == "Info" {

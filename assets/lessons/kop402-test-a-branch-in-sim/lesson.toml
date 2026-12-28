@@ -277,8 +277,8 @@ id = "report-back"
 title = "What the test proved"
 title_nl = "Wat de proef bewees"
 text = """
-A match proves little and a mismatch proves a lot. Two guesses fell on one measurement each and the third survived all of them. It stays a candidate, not yet a diagnosis: the next lesson shows what else gives the same picture.
+A match proves little and a mismatch proves a lot. Two guesses fell on one measurement each and the third survived all of them. It stays a candidate, not yet a diagnosis: the last lesson of this course shows what to do when several causes give the same picture.
 """
 text_nl = """
-Een overeenkomst bewijst weinig en een afwijking veel. Twee vermoedens vielen elk op een meting en het derde overleefde ze allemaal. Het blijft een kandidaat, nog geen diagnose: de volgende les toont wat nog meer hetzelfde beeld geeft.
+Een overeenkomst bewijst weinig en een afwijking veel. Twee vermoedens vielen elk op een meting en het derde overleefde ze allemaal. Het blijft een kandidaat, nog geen diagnose: de laatste les van deze cursus laat zien wat je doet als meer oorzaken hetzelfde beeld geven.
 """
