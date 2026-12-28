@@ -644,8 +644,12 @@ fn random_combinations_generate_draw_and_stay_inside_the_ratchet() {
     run_matrix("random", &s.random(seed, n));
 }
 
-#[test]
-fn exhaustive_pairs_generate_draw_and_stay_inside_the_ratchet() {
+/// The pair matrix runs as this many tests, so that none of them is too long for a slower machine.
+const PAIR_PARTS: usize = 4;
+
+/// Every `PAIR_PARTS`th combination, starting at `part`: the parts together are the whole set.
+/// The ratchet is per combination, so checking them apart checks the same thing.
+fn pairs_part(part: usize) {
     let s = Space::new();
     let kinds: Vec<&str> = if full() {
         KINDS.to_vec()
@@ -654,8 +658,33 @@ fn exhaustive_pairs_generate_draw_and_stay_inside_the_ratchet() {
         // covered over a week of runs and the nightly run covers all of them.
         vec![KINDS[number("CRANE_MATRIX_SEED", 1) as usize % KINDS.len()]]
     };
-    let combos: Vec<Combo> = kinds.iter().flat_map(|k| s.pairs(k)).collect();
-    run_matrix("pairs", &combos);
+    let combos: Vec<Combo> = kinds
+        .iter()
+        .flat_map(|k| s.pairs(k))
+        .skip(part)
+        .step_by(PAIR_PARTS)
+        .collect();
+    run_matrix(&format!("pairs {}/{PAIR_PARTS}", part + 1), &combos);
+}
+
+#[test]
+fn exhaustive_pairs_part_1_generates_draws_and_stays_inside_the_ratchet() {
+    pairs_part(0);
+}
+
+#[test]
+fn exhaustive_pairs_part_2_generates_draws_and_stays_inside_the_ratchet() {
+    pairs_part(1);
+}
+
+#[test]
+fn exhaustive_pairs_part_3_generates_draws_and_stays_inside_the_ratchet() {
+    pairs_part(2);
+}
+
+#[test]
+fn exhaustive_pairs_part_4_generates_draws_and_stays_inside_the_ratchet() {
+    pairs_part(3);
 }
 
 /// Named combinations whose design report and page list are kept as golden files.
