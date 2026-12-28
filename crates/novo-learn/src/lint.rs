@@ -846,7 +846,7 @@ fn lint_solve(cx: &Cx<'_>, sink: &mut Sink<'_>, step: &Step) {
                     }
                 }
             }
-            SolveOp::Select(s) if s.select.contains('~') => {
+            SolveOp::Select(s) if s.select.contains('~') || s.select.starts_with("feed:") => {
                 for pin in s.select.split('~') {
                     if project.is_some_and(|p| pins_named(p, pin.trim()).is_empty()) {
                         sink.warn(

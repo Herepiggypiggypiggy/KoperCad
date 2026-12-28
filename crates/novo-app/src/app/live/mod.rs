@@ -1548,10 +1548,10 @@ fn live_status(supply: bool, badges: bool) -> &'static str {
             "Live potentials: no supply is defined yet. Place a feed or add the supply circuit from the Live card"
         }
         (true, true) => {
-            "Live potentials: the plant is at rest, break contacts closed. Click a pole badge to switch the device, hold a pushbutton to press it"
+            "Live potentials: the plant starts at rest, break contacts closed. Click a pole badge to switch the device, hold a pushbutton to press it"
         }
         (true, false) => {
-            "Live potentials: the plant is at rest. This page has no switched contacts; use Why? to ask about a wire or a device"
+            "Live potentials: the plant starts at rest. This page has no switched contacts; use Why? to ask about a wire or a device"
         }
     }
 }
@@ -1908,10 +1908,11 @@ impl NovoApp {
     pub(super) fn live_step_back(&mut self) {
         self.wb.live.escape();
         if !self.wb.live.on {
-            self.message(
-                Level::Info,
-                "Live view off. Press Shift+L to switch it on again",
-            );
+            let text = match self.wb.keymap.shortcut_text("sim.live") {
+                Some(key) => format!("Live view off. Press {key} to switch it on again"),
+                None => "Live view off".to_owned(),
+            };
+            self.message(Level::Info, text);
         }
     }
 

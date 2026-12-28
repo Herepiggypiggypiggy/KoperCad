@@ -161,7 +161,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `filter_plant.time`: {ui:filter_plant.time} shows **10×**
 - `handover.anyway`: {ui:handover.anyway} shows **Hand over anyway**
 - `handover.fix`: {ui:handover.fix} shows **Fix these first**
-- `heat.advice.add`: {ui:heat.advice.add} shows **Add button of the best option**
+- `heat.advice.add`: {ui:heat.advice.add} shows **Add the best pair**
 - `heat.chips`: {ui:heat.chips} shows **Heat chips**
 - `heat.cooler_layout`: {ui:heat.cooler_layout} shows **Suggest a cooler layout**
 - `heat.cooling_advice`: {ui:heat.cooling_advice} shows **Cooling advice button**

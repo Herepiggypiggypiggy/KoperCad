@@ -599,6 +599,9 @@ const CONTENT_SIZED: &[&str] = &["live_card"];
 
 /// Header and padding around the body of a docked pane.
 const FORM_CHROME: f32 = HEADER + 1.0 + 12.0;
+/// The solid scroll bar a docked form with a wide row shows along its bottom edge: counted in what
+/// a form asks for (Export EPLAN cut its Export and Cancel buttons in half without it).
+const FORM_BAR: f32 = 12.0;
 
 fn wanted_id(name: &str) -> egui::Id {
     egui::Id::new(("dock_wanted", name))
@@ -634,7 +637,10 @@ fn clipped_need(ctx: &egui::Context, name: &str) -> f32 {
 
 /// The most a docked form (a `modal:` pane such as Macros) asks the other panes to leave it:
 /// its action rows (list, Export, Place) must be reachable, the rest scrolls inside the pane.
-const FORM_NEED_CAP: f32 = 200.0;
+const FORM_NEED_CAP: f32 = 240.0;
+
+/// The least the Live card asks for beside other panes: its Reset row and an operate row.
+const LIVE_NEED_MIN: f32 = 200.0;
 
 /// The room the Defects card asks for: its injector with the choices open below the heading.
 const DEFECTS_NEED_CAP: f32 = 260.0;
@@ -716,7 +722,7 @@ fn stated_need(ctx: &egui::Context, name: &str) -> f32 {
     } else {
         0.0
     };
-    wanted(ctx, name).map_or(0.0, |w| (w.y + FORM_CHROME).max(usable).min(cap))
+    wanted(ctx, name).map_or(0.0, |w| (w.y + FORM_CHROME + FORM_BAR).max(usable).min(cap))
 }
 
 fn sized_id(slot: Slot) -> egui::Id {
@@ -1781,6 +1787,15 @@ pub(super) fn show_docked<R>(
                 .filter(|_| !order.is_empty())
         });
         let (mut raw, mut needs) = (raw, needs);
+        // The Live card scrolls its operate rows inside, so what it measures is what it was given.
+        // With no lesson card pinned it asks for room for its Reset row and an operate row, beside
+        // the Inspector and the Defects card (sim.defects).
+        if !order.iter().any(|n| is_pinned(n))
+            && let Some(live) = order.iter().position(|n| n == LIVE_CLOSE_PANE)
+            && needs[live] > 0.0
+        {
+            needs[live] = needs[live].max(LIVE_NEED_MIN);
+        }
         if order.iter().any(|n| is_pinned(n)) {
             for (k, n) in order.iter().enumerate() {
                 if (is_form(n) && keep == Some(k)) || by_hand == Some(k) || asked_room(ctx, n) {
@@ -1811,7 +1826,13 @@ pub(super) fn show_docked<R>(
             && order.iter().any(|n| n == "defects_card")
             && let Some(live) = order.iter().position(|n| n == "live_card")
         {
-            needs[live] = needs[live].min(PANE_MIN_HEIGHT);
+            // With no lesson card pinned, Live keeps room for its Reset row (sim.defects).
+            let floor = if order.iter().any(|n| is_pinned(n)) {
+                PANE_MIN_HEIGHT
+            } else {
+                LIVE_NEED_MIN
+            };
+            needs[live] = needs[live].min(floor);
         }
         let (items, auto) = pin_rule_keep(
             slot_area.height(),

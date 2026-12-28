@@ -1782,3 +1782,40 @@ kind = "junction"
 page = "1"
 id = "jt3"
 at = [56.0, 92.0]
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "stop1"
+symbol = "iec/modules/drive_vfd_control_rdy"
+pins = ["V24", "STO_A", "STO_B", "DI_FWD", "DI_BWD", "DI_UP", "DI_DWN", "DI_STEP2", "DI_EXTFLT", "BRAKE_C", "BRAKE_NO", "RDY_C", "RDY_NO"]
+at = [48.0, 128.0]
+tag = "=CRN+CAB-U11"
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "stoka"
+symbol = "iec/contacts/no"
+at = [80.0, 64.0]
+tag = "=CRN+CAB-K17"
+
+[[element]]
+kind = "symbol"
+page = "7"
+id = "stokb"
+symbol = "iec/contacts/no"
+at = [120.0, 64.0]
+tag = "=CRN+CAB-K18"
+
+[[element]]
+kind = "text"
+page = "7"
+text = "Safe torque off, two channels: a contact of -K17 feeds input STO_A and a contact of -K18 feeds input STO_B of the drive, from the drive 24 V.\nThe emergency stop drops the safety relay, both contacts open and the drives make no torque. A drawing of the wiring; no performance level or SIL is evaluated."
+at = [24.0, 272.0]
+
+[[element]]
+kind = "junction"
+page = "7"
+id = "stojv"
+at = [80.0, 52.0]
