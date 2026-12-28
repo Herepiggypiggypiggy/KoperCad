@@ -63,9 +63,39 @@ key Enter
 wait 10
 click_anchor live.measure
 wait 10
+try scroll_text "Red lead A" 600
+wait 4
+click_anchor live.measure.proving
+wait 8
+try scroll_text "Red lead A" 600
+wait 4
+click_anchor live.supply
+wait 8
+try scroll_text "Measure" -600
+wait 4
+try scroll_text "Red lead A" 600
+wait 4
+click_anchor live.measure.voltage
+wait 8
+try scroll_text "Resistance" -150
+wait 4
+try click_text "Clear leads" Button
+wait 6
+click_pin -F1:1
+wait 8
+click_pin -M1:PE
+wait 8
+try scroll_text "Red lead A" 600
+wait 4
+click_anchor live.measure.proving
+wait 8
+try scroll_text "Red lead A" 600
+wait 4
 click_anchor live.measure.resistance
 wait 8
 try scroll_text "Measure" -600
+wait 4
+try scroll_text "Resistance" -150
 wait 4
 try click_text "Clear leads" Button
 wait 6
@@ -192,6 +222,12 @@ wait 12
 note step 10 run
 expect "Run the pump again"
 shot 10-run-card
+try click_text "Supply on" Button
+wait 12
+try click_text "Measure"
+wait 8
+try click_text "Supply on" Button
+wait 12
 # Which cards are folded depends on the window height: at 1920x1080 the Defects card is already
 # open and Repair is on it, and a click on its title would fold it. Step 11 checks the repair.
 try click_text "Repair" Button
