@@ -9,8 +9,8 @@ version = 2
 status = "early"
 title = "Does the breaker act before the cable suffers?"
 title_nl = "Spreekt de automaat aan voordat de kabel lijdt?"
-summary = "Draw a motor breaker's trip curve next to the damage curve of the cable behind it, and turn its rated current up to see the verdict go from OK to Check to Fails."
-summary_nl = "Teken de uitschakelkromme van een motorautomaat naast de beschadigingskromme van de kabel erachter en draai zijn nominale stroom omhoog om het oordeel van OK via Check naar Fails te zien gaan."
+summary = "Draw a motor breaker's trip curve next to the damage curve of the cable behind it, and make the cable thinner to see the verdict go from OK to Check to Fails."
+summary_nl = "Teken de uitschakelkromme van een motorautomaat naast de beschadigingskromme van de kabel erachter en maak de kabel dunner om het oordeel van OK via Check naar Fails te zien gaan."
 track = "outputs"
 paths = [{ id = "tin-208", order = 30 }]
 order = 330
@@ -108,43 +108,48 @@ Het oordeel onder AGAINST CABLE AND MOTOR zegt OK: de automaat schakelt uit voor
 manual = "reading step: the verdict line is drawn by the window and has no anchor"
 
 [[step]]
-id = "rated-10"
-title = "Suppose a bigger breaker is fitted"
-title_nl = "Stel dat er een grotere automaat zit"
-text = "Type 10 in the Rated current box of -Q1 and press Enter. The curve moves right and the verdict turns to Check: at 77 A the slowest trip is later than the cable allows, 5.0 s. This part cannot be set above 5 A, so 10 stands for a different, bigger breaker. Outside a lesson the design checks report it as a setting outside the range."
-text_nl = "Typ 10 in het vak Rated current van -Q1 en druk op Enter. De kromme schuift naar rechts en het oordeel wordt Check: bij 77 A is de langzaamste uitschakeling later dan de kabel toelaat, 5,0 s. Dit onderdeel kan niet boven 5 A worden ingesteld, dus 10 staat voor een andere, grotere automaat. Buiten een les melden de ontwerpcontroles het als een instelling buiten het bereik."
-how = ["-Q1 is still selected behind the window: click the Rated current box in the Inspector, type 10 and press Enter."]
-how_nl = ["-Q1 is nog geselecteerd achter het venster: klik op het vak Rated current in de Inspector, typ 10 en druk op Enter."]
-hints = ["The Protection window stays open and redraws by itself."]
-hints_nl = ["Het venster Protection blijft open en tekent zichzelf opnieuw."]
-expect = { field = { device = "-Q1", name = "rated_current_a", equals = 10 } }
-manual = "typed into an Inspector box; no script types into a box"
+id = "thin"
+title = "Suppose the cable is thinner"
+title_nl = "Stel dat de kabel dunner is"
+text = "The breaker stays at 5 A; now change the cable. Click wire 19, the motor cable leaving -U1, and type 0.75 in its Section mm² box. The verdict turns to Check: at 39 A the slowest trip is later than the cable allows, 5.0 s."
+text_nl = "De automaat blijft op 5 A; verander nu de kabel. Klik op draad 19, de motorkabel die -U1 verlaat, en typ 0,75 in het vak Section mm². Het oordeel wordt Check: bij 39 A is de langzaamste uitschakeling later dan de kabel toelaat, 5,0 s."
+how = [
+  "Press Home to fit the whole page in the drawing, then click wire 19 below -U1. The Inspector says Wire 19.",
+  "If the Inspector is folded, click its header to open it. Scroll the Inspector up to the Section mm² box, click it, type 0.75 and press Enter.",
+  "If the Protection window is folded now, click its header to read the verdict.",
+]
+how_nl = [
+  "Druk op Home om de hele pagina in de tekening te passen en klik dan op draad 19 onder -U1. De Inspector zegt Wire 19.",
+  "Is de Inspector ingeklapt, klik dan op zijn kop om hem te openen. Scrol de Inspector omhoog tot het vak Section mm², klik erop, typ 0,75 en druk op Enter.",
+  "Is het venster Protection nu ingeklapt, klik dan op zijn kop om het oordeel te lezen.",
+]
+hints = ["Wire numbers are printed beside the wires."]
+hints_nl = ["Draadnummers staan naast de draden gedrukt."]
+manual = "typed into the wire panel; the panel has no anchor and no check yet"
 
 [[step]]
-id = "rated-16"
-title = "Bigger still"
-title_nl = "Nog groter"
-text = "Type 16 in the Rated current box and press Enter. The verdict turns to Fails: the device is too slow at 77 A, the cable is damaged after 5.0 s."
-text_nl = "Typ 16 in het vak Rated current en druk op Enter. Het oordeel wordt Fails: het apparaat is te traag bij 77 A, de kabel raakt na 5,0 s beschadigd."
-how = ["Click the Rated current box of -Q1, type 16 and press Enter."]
-how_nl = ["Klik op het vak Rated current van -Q1, typ 16 en druk op Enter."]
-hints = ["-Q1 must still be selected: click it in the drawing if the Inspector shows something else."]
-hints_nl = ["-Q1 moet nog geselecteerd zijn: klik hem aan in de tekening als de Inspector iets anders toont."]
-expect = { field = { device = "-Q1", name = "rated_current_a", equals = 16 } }
-manual = "typed into an Inspector box; no script types into a box"
+id = "thinner"
+title = "Thinner still"
+title_nl = "Nog dunner"
+text = "Type 0.5 in the Section mm² box. The verdict turns to Fails: the breaker is too slow at 26 A, the cable is damaged after 5.0 s. A setting that suits the motor does not protect every cable."
+text_nl = "Typ 0,5 in het vak Section mm². Het oordeel wordt Fails: de automaat is te traag bij 26 A, de kabel raakt na 5,0 s beschadigd. Een instelling die bij de motor past, beschermt niet elke kabel."
+how = ["Click the Section mm² box of wire 19 (open the Inspector first if it is folded), type 0.5 and press Enter."]
+how_nl = ["Klik op het vak Section mm² van draad 19 (open eerst de Inspector als die ingeklapt is), typ 0,5 en druk op Enter."]
+hints = ["The Inspector must show Wire 19: click the wire again if it shows a device."]
+hints_nl = ["De Inspector moet Wire 19 tonen: klik de draad opnieuw aan als er een apparaat staat."]
+manual = "typed into the wire panel; the panel has no anchor and no check yet"
 
 [[step]]
-id = "rated-back"
-title = "Put the right one back"
-title_nl = "Zet de juiste terug"
-text = "Type 5 in the Rated current box and press Enter. The verdict is OK again. A breaker is chosen for the load and for the cable behind it: a bigger one does not protect the same wire."
-text_nl = "Typ 5 in het vak Rated current en druk op Enter. Het oordeel is weer OK. Een automaat kies je op de belasting en op de kabel erachter: een grotere beschermt dezelfde draad niet."
-how = ["Click the Rated current box of -Q1, type 5 and press Enter."]
-how_nl = ["Klik op het vak Rated current van -Q1, typ 5 en druk op Enter."]
-hints = ["It is the same box as before."]
-hints_nl = ["Het is hetzelfde vak als eerder."]
-expect = { field = { device = "-Q1", name = "rated_current_a", equals = 5 } }
-manual = "typed into an Inspector box; no script types into a box"
+id = "back"
+title = "Put the cable back"
+title_nl = "Zet de kabel terug"
+text = "Type 1.5 in the Section mm² box. The verdict is OK again. The breaker is chosen for the load, and the cable behind it has to survive until that breaker acts."
+text_nl = "Typ 1,5 in het vak Section mm². Het oordeel is weer OK. De automaat kies je op de belasting, en de kabel erachter moet het uithouden tot die automaat ingrijpt."
+how = ["Click the Section mm² box of wire 19 (open the Inspector first if it is folded), type 1.5 and press Enter."]
+how_nl = ["Klik op het vak Section mm² van draad 19 (open eerst de Inspector als die ingeklapt is), typ 1,5 en druk op Enter."]
+hints = ["The Inspector must show Wire 19: click the wire again if it shows a device."]
+hints_nl = ["De Inspector moet Wire 19 tonen: klik de draad opnieuw aan als er een apparaat staat."]
+manual = "typed into the wire panel; the panel has no anchor and no check yet"
 
 [[step]]
 id = "done"

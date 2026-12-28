@@ -33,7 +33,7 @@ wait 4
 scroll 1180 600 -300 line
 wait 6
 shot 03-inputs-open
-click 1233 571
+click 1233 587
 text "5"
 key Enter
 wait 14

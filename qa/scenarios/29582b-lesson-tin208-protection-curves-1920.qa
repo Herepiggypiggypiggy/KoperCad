@@ -23,7 +23,7 @@ wait 10
 scroll 1750 800 -300
 wait 8
 shot 03-inspector
-click 1787 567
+click 1787 584
 key ctrl+a
 text "5"
 key Enter
@@ -44,34 +44,45 @@ shot 06-cable
 wait 120
 click_text "Next"
 wait 4
-note step 7 rated 10: a bigger breaker, the verdict turns to Check
-shot 07-rated-10-card
-click 1787 541
+note step 7 thinner cable: wire 19 to 0.75 gives Check
+click 433 720
+wait 10
+scroll 1750 500 900
+wait 8
+shot 07-wire-picked
+click 1610 590
 key ctrl+a
-text "10"
+text "0.75"
 key Enter
 wait 20
-expect "MPCB class 10 @ 10"
-expect "Check"
-shot 07-rated-10-typed
-shot 08-rated-16-card
-click 1787 541
+expect_not "OK"
+shot 07-thin-typed
+click_text "Next"
+wait 8
+note step 8 thinner still: Fails
+click 1610 563
 key ctrl+a
-text "16"
+text "0.5"
 key Enter
 wait 20
-expect "MPCB class 10 @ 16"
-# The lesson card says "Fails" too, so also need the verdict rows: two labels that read just "Fails".
 expect "Fails"
 move_text "Fails" #2
-shot 08-rated-16-typed
-click 1787 557
+shot 08-thinner-typed
+click_text "Next"
+wait 8
+note step 9 back to 1.5: OK
+click 1610 547
 key ctrl+a
-text "5"
+text "1.5"
 key Enter
 wait 20
-expect "MPCB class 10 @ 5"
+expect "OK"
 expect_not "Fails"
-shot 09-rated-back-typed
+shot 09-back-typed
+click_text "Next"
+wait 8
 expect "What you can do now"
 shot 10-done
+click_text "Next"
+wait 20
+expect "All lessons"

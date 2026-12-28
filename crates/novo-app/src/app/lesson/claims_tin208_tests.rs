@@ -153,20 +153,25 @@ fn the_protection_lesson_quotes_the_cable_damage_verdicts() {
             .collect::<Vec<_>>()
             .join("\n")
     };
-    for (a, want) in [
-        (5.0, "clears before the cable is damaged"),
-        (10.0, "not guaranteed"),
-        (16.0, "too slow at 77 A: the cable is damaged after 5.0 s"),
+    dev(&mut doc, "-Q1", "rated_current_a", Value::Float(5.0));
+    let id = doc
+        .project()
+        .all::<Wire>()
+        .find(|w| w.number.as_deref() == Some("19"))
+        .unwrap()
+        .id;
+    for (mm2, want) in [
+        (1.5, "clears before the cable is damaged from 77 A to 545 A"),
+        (0.75, "At 39 A the slowest trip"),
+        (0.5, "too slow at 26 A: the cable is damaged after 5.0 s"),
     ] {
-        dev(&mut doc, "-Q1", "rated_current_a", Value::Float(a));
+        doc.transact("s", |tx| {
+            tx.update::<Wire>(id, |w| w.cross_section_mm2 = Some(mm2))
+        })
+        .unwrap();
         let t = verdicts(&doc);
-        println!("{a}: {t}");
-        assert!(t.contains(want), "{a} A: {t}");
-        // Outside lessons the design checks report a setting the part cannot be set to.
-        let outside = novo_checks::check(doc.project())
-            .iter()
-            .any(|p| p.kind == novo_checks::ProblemKind::SettingOutsideRange);
-        assert_eq!(outside, a > 5.0, "{a} A");
+        println!("{mm2}: {t}");
+        assert!(t.contains(want), "{mm2} mm2: {t}");
     }
 }
 
