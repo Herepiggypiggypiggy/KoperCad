@@ -63,7 +63,7 @@ fn pane_of_check(check: &Check) -> Option<&'static str> {
         Check::Command(c) if c == "check.safety" => Some(SAFETY),
         // A step that works until the safety gate is met is worked in the Safety functions window.
         Check::Gate(g) if g == "safety" => Some(SAFETY),
-        Check::Lit(_) | Check::PoleClosed(_) | Check::CoilOn(_) => Some(LIVE),
+        Check::Lit(_) | Check::PoleClosed(_) | Check::CoilOn(_) | Check::CoilOff(_) => Some(LIVE),
         // Putting a fault in is done on the Defects card, though what it then does shows live.
         Check::Fault(_) | Check::FaultsLeft(_) => Some(DEFECTS),
         Check::Signal(s) if s.starts_with("walkthrough_") => Some(DEFECTS),

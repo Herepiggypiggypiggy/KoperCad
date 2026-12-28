@@ -149,6 +149,10 @@ pub enum Check {
     /// unlike `clicked`, a click that switches it off does not tick it.
     Showing(String),
     CoilOn(String),
+    /// The live view is on and this coil is not pulled in. Unlike `not coil_on`, which counts
+    /// only after the coil was seen on, this holds at once: for a step that says "make sure it
+    /// is off" when it may be off already.
+    CoilOff(String),
     /// The device with this tag runs its program (cog) in the live view. A program that came with
     /// the project runs once the person has allowed it, also when that was in an earlier session.
     CogRuns(String),
@@ -505,6 +509,14 @@ impl Check {
                 .live_coils
                 .iter()
                 .any(|have| tag_matches_text(have, tag)),
+            Check::CoilOff(tag) => {
+                cx.facts.live
+                    && !cx
+                        .facts
+                        .live_coils
+                        .iter()
+                        .any(|have| tag_matches_text(have, tag))
+            }
             Check::CogRuns(tag) => cx
                 .facts
                 .live_cogs
@@ -628,6 +640,7 @@ impl Check {
             Check::Live(on) => *on,
             Check::CogRuns(_)
             | Check::CoilOn(_)
+            | Check::CoilOff(_)
             | Check::Lit(_)
             | Check::PoleClosed(_)
             | Check::Fault(_)
@@ -671,6 +684,7 @@ impl Check {
             | Check::WiringMode(_)
             | Check::Live(_)
             | Check::CoilOn(_)
+            | Check::CoilOff(_)
             | Check::Lit(_)
             | Check::PoleClosed(_)
             | Check::Fault(_)
@@ -1670,6 +1684,9 @@ mod tests {
         assert!(yes("{ live = true }", &[]));
         assert!(yes("{ coil_on = \"-K1\" }", &[]));
         assert!(!yes("{ coil_on = \"-K2\" }", &[]));
+        assert!(yes("{ coil_off = \"-K2\" }", &[]));
+        assert!(!yes("{ coil_off = \"-K1\" }", &[]));
+        assert!(!check("{ coil_off = \"-K2\" }").has_negation());
         assert!(yes("{ cog_runs = \"-A1\" }", &[]));
         assert!(!yes("{ cog_runs = \"-A2\" }", &[]));
         assert!(yes("{ lit = \"-K1:A1\" }", &[]));

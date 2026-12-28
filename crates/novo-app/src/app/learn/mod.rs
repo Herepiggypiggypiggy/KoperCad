@@ -619,6 +619,9 @@ pub(crate) struct LearnState {
     pub(in crate::app) labels: BTreeMap<String, String>,
     /// The step whose target was last revealed: lesson and step id.
     revealed: Option<(String, String)>,
+    /// The open step points at the Generated pages of the Project rules, which scroll: the
+    /// pane brings them into view once.
+    pub(in crate::app) rules_reveal: bool,
     /// The wire a new number was last refused on in the open step.
     pub(in crate::app) refused_wire: Option<novo_core::WireId>,
     /// The (step, control) the pointer last scrolled into view.
@@ -744,6 +747,7 @@ impl LearnState {
             seen: BTreeMap::new(),
             labels: BTreeMap::new(),
             revealed: None,
+            rules_reveal: false,
             refused_wire: None,
             scrolled_to: None,
             scroll_next: None,
@@ -1967,6 +1971,10 @@ impl NovoApp {
             return;
         };
         let step_target = target.clone();
+        self.learn.rules_reveal = step_target
+            .ui
+            .as_ref()
+            .is_some_and(|ui| ui.ids().contains(&"rules.page_kind"));
         // The heat panel scrolls: a button the step points at comes into view. Set before the
         // hidden-target return: the button often only appears after a run, and the reveal
         // waits for it.

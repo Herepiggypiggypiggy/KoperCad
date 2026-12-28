@@ -289,6 +289,7 @@ impl NovoApp {
             .unwrap_or_else(|| stored_templates.clone());
         let mine = self.control_flags("project_rules");
         let mut page_kind_rect = None;
+        let reveal_page_kinds = std::mem::take(&mut self.learn.rules_reveal);
         let mut flag_asked = None;
         let mut save_templates = false;
         let (mut load_shared, mut save_shared) = (false, false);
@@ -371,6 +372,9 @@ impl NovoApp {
                     for (id, title) in &kinds {
                         let mut wanted = rules.wants_generated(id);
                         let row = ui.checkbox(&mut wanted, title.as_str());
+                        if reveal_page_kinds && page_kind_rect.is_none() {
+                            row.scroll_to_me(Some(egui::Align::TOP));
+                        }
                         page_kind_rect.get_or_insert(row.rect);
                         if row.changed() {
                             if wanted {
