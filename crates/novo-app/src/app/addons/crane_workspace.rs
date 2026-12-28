@@ -229,7 +229,7 @@ pub(super) fn draw(
     let mut done = None;
     let mut run = |ui: &mut egui::Ui| body(ctx, ui, window, &mut done);
     let modal = super::super::panel::modal_fill(ctx, "addon_wizard", title, size, &mut run);
-    (!modal.should_close(), done)
+    (!modal.should_close_keeping_clicks_outside(), done)
 }
 
 fn body(
@@ -256,6 +256,7 @@ fn body(
     let to_check = match &preview {
         Ok(p) => {
             p.problems.len()
+                + p.checks.len()
                 + p.items
                     .iter()
                     .filter(|i| dot_of(i.basis) == Dot::Check)
@@ -820,7 +821,24 @@ fn problems_strip(
             for t in p.problems.iter().take(3) {
                 ui.label(egui::RichText::new(t).color(pal.warning));
             }
-            let flagged = to_check.saturating_sub(p.problems.len());
+            if !p.checks.is_empty() {
+                // The generated project fails its own design checks: say so, with the first few.
+                ui.label(
+                    egui::RichText::new(format!(
+                        "The generated project has {} design check warning{}: {}{}",
+                        p.checks.len(),
+                        if p.checks.len() == 1 { "" } else { "s" },
+                        p.checks[0],
+                        if p.checks.len() > 1 {
+                            " and more, see Check > Problems after creating"
+                        } else {
+                            ""
+                        }
+                    ))
+                    .color(pal.warning),
+                );
+            }
+            let flagged = to_check.saturating_sub(p.problems.len() + p.checks.len());
             if flagged > 0 {
                 ui.label(
                     egui::RichText::new(format!(

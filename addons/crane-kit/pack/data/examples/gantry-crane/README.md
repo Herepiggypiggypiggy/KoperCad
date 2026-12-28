@@ -62,3 +62,7 @@ channels of the travel drives (energised means torque allowed), and the phase fa
 "Safe torque off", the drives make no torque at once and the brakes close, so the axes run out on the brakes alone. The same press also
 drops the main contactor, so the drives running at that moment report the lost mains as a trip too. The discrepancy time is 0.5 s,
 estimated (`trav_sto_discrepancy_s`), no norm value. A behavioural model, no performance level or SIL is evaluated.
+
+Safe torque off wiring (page 9): a contact of `-K17` feeds input STO_A and a contact of `-K18` feeds input
+STO_B of the three travel drives, from the drive 24 V. The inputs of several drives are looped through from one
+contact per channel.

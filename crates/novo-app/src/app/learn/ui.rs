@@ -315,6 +315,9 @@ impl NovoApp {
         }
         self.learn.card_pos = Some(card_rect.center());
         self.learn.card_rect = card_rect;
+        if card_rect.is_positive() {
+            crate::app::panel::note_lesson_card(ctx, card_rect);
+        }
         crate::card_press::note(ctx, card_rect);
         // The inspector and the other right-hand panels keep above the card
         // while it sits in its corner.
@@ -1093,6 +1096,7 @@ impl NovoApp {
         // Every ring first, so a note can keep clear of all of them and of the notes before it.
         let mut on_sheet: Vec<egui::Rect> = Vec::new();
         let covers = sheet_covers(ctx);
+        let popups = open_popups(ctx);
         let step_id = step.id.clone();
         // A pointed control that is scrolled out of its panel is brought into view, once per
         // step and control: after that the person's own scrolling stays.
@@ -1110,6 +1114,11 @@ impl NovoApp {
                 // A menu or the search field lies over the sheet: a ring under it would draw
                 // across its rows (B7-30, R2B41-1).
                 if sheet && covers.iter().any(|c| c.intersects(rect.expand(12.0))) {
+                    return None;
+                }
+                // An open list lies over part of a window: a ring round the window would draw
+                // across its entries (AS-4).
+                if !sheet && popups.iter().any(|p| list_over_ring(*p, rect)) {
                     return None;
                 }
                 if t.ui.is_none() {
@@ -1510,6 +1519,27 @@ fn sheet_covers(ctx: &egui::Context) -> Vec<egui::Rect> {
             })
         })
         .collect()
+}
+
+/// The lists and menus that are open, as screen rectangles.
+fn open_popups(ctx: &egui::Context) -> Vec<egui::Rect> {
+    if !egui::Popup::is_any_open(ctx) {
+        return Vec::new();
+    }
+    ctx.memory(|m| {
+        m.areas()
+            .visible_layer_ids()
+            .into_iter()
+            .filter(|layer| layer.order == egui::Order::Foreground)
+            .filter_map(|layer| m.area_rect(layer.id))
+            .collect()
+    })
+}
+
+/// Whether `list` sticks out of the ringed control, so the ring would cross it. A list wholly
+/// inside the ring is not crossed, and a ringed entry of a list keeps its ring.
+fn list_over_ring(list: egui::Rect, ringed: egui::Rect) -> bool {
+    list.intersects(ringed) && !ringed.contains_rect(list) && !list.contains_rect(ringed)
 }
 
 /// Whether a note rectangle lies where the tooltip of a pointer at `pointer` would open (below and
@@ -1998,6 +2028,29 @@ mod window_clip_tests {
         }
         let area: f32 = free.iter().map(|r| r.area()).sum();
         assert_eq!(area, 800.0 * 600.0 - (60_000.0 + 60_000.0 - 10_000.0));
+    }
+}
+
+#[cfg(test)]
+mod list_over_ring_tests {
+    use super::list_over_ring;
+    use eframe::egui::{Rect, pos2, vec2};
+
+    #[test]
+    fn a_window_ring_steps_aside_for_an_open_list_that_crosses_it() {
+        let drawer = Rect::from_min_size(pos2(0.0, 470.0), vec2(1036.0, 236.0));
+        // The shield-end list opens upwards, out of the drawer.
+        let list = Rect::from_min_size(pos2(664.0, 430.0), vec2(150.0, 245.0));
+        assert!(list_over_ring(list, drawer));
+        // A list wholly inside the window, a ringed entry of a list and a menu clear of a
+        // ringed button all keep their ring.
+        let inside = Rect::from_min_size(pos2(664.0, 500.0), vec2(150.0, 100.0));
+        assert!(!list_over_ring(inside, drawer));
+        let entry = Rect::from_min_size(pos2(670.0, 440.0), vec2(130.0, 20.0));
+        assert!(!list_over_ring(list, entry));
+        let button = Rect::from_min_size(pos2(100.0, 10.0), vec2(60.0, 24.0));
+        let menu = Rect::from_min_size(pos2(100.0, 40.0), vec2(200.0, 300.0));
+        assert!(!list_over_ring(menu, button));
     }
 }
 

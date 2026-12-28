@@ -300,3 +300,36 @@ fn the_motor_current_is_the_load_of_the_devices_that_feed_it() {
     }
     assert!(!loads.contains_key(&h.s0), "{loads:?}");
 }
+
+/// Six bunched circuits (k2 = 0.57), method C, PVC, three loaded conductors,
+/// 30 °C: 1.5 mm² carries 17.5 × 0.57 = 9.98 A. Behind a 16 A breaker that is
+/// too little, but the overload relay set to 9 A on the way to the motor is
+/// the overload protection (IEC 60364-4-43 §433.2.2), and 9 ≤ 9.98.
+#[test]
+fn a_relay_on_the_way_to_the_motor_is_what_the_cable_is_compared_with() {
+    let mut doc = Document::default();
+    let ms = novo_tests::motor_starter(&mut doc).unwrap();
+    let wires: Vec<WireId> = doc.project().wires().map(|w| w.id).collect();
+    set(&mut doc, &wires, "grouped_circuits", Value::Int(6));
+    doc.transact("Numbers", |tx| {
+        for w in &wires {
+            tx.update::<Wire>(*w, |w| w.cross_section_mm2 = Some(1.5))?;
+        }
+        tx.set_property(ms.m1, "rated_current_a", Some(9.0.into()))?;
+        tx.set_property(ms.f1, "rated_current_a", Some(16.0.into()))
+    })
+    .unwrap();
+    let motor = ms.motor_wires[0];
+    // Without a setting on the relay the breaker is what protects.
+    let bare = sizes(&doc).get(motor).expect("sized").clone();
+    assert_eq!(bare.design_a, 16.0);
+    assert_eq!(bare.verdict, Verdict::Undersized);
+
+    doc.transact("Relay", |tx| {
+        tx.set_property(ms.f2, "rated_current_a", Some(9.0.into()))
+    })
+    .unwrap();
+    let guarded = sizes(&doc).get(motor).expect("sized").clone();
+    assert_eq!(guarded.design_a, 9.0);
+    assert_eq!(guarded.verdict, Verdict::Adequate);
+}
