@@ -172,8 +172,17 @@ Alleen het deel **binnen** de kast wordt getekend. Vanaf het ingangspunt naar bu
 id = "fill"
 title = "An over-full duct is visible from across the panel"
 title_nl = "Een overvol kanaal is zichtbaar van over het paneel"
-text = "Each duct body takes the colour of its fill tone, the same tones as the route screen on the plate. The colour is a cue only: the tooltip and the route screen carry the numbers. This example has no red duct. In a project that has one, move a wire or widen that duct until the red turns green."
-text_nl = "Elk kanaal neemt de kleur van zijn vultoon aan, dezelfde tonen als het routescherm op de plaat. De kleur is slechts een aanwijzing: de tooltip en het routescherm hebben de getallen. Dit voorbeeld heeft geen rood kanaal. Heeft een project er wel een, verplaats dan een draad of verbreed dat kanaal tot het rood groen wordt."
+text = "The duct bodies stay grey until you switch duct fill on. Then each takes the colour of its fill tone, the same tones as the route screen on the plate. The colour is a cue only: the tooltip and the route screen carry the numbers. This example has no red duct. In a project that has one, move a wire or widen that duct until the red turns green."
+text_nl = "De kanalen blijven grijs tot je de kanaalvulling aanzet. Dan neemt elk kanaal de kleur van zijn vultoon aan, dezelfde tonen als het routescherm op de plaat. De kleur is slechts een aanwijzing: de tooltip en het routescherm hebben de getallen. Dit voorbeeld heeft geen rood kanaal. Heeft een project er wel een, verplaats dan een draad of verbreed dat kanaal tot het rood groen wordt."
+how = [
+  "Press {key:view.command_palette}, type **duct fill** and choose {ui:cmd.view.3d_duct_fill}.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **duct fill** en kies {ui:cmd.view.3d_duct_fill}.",
+]
+point = { ui = "cmd.view.3d_duct_fill" }
+expect = { command = "view.3d_duct_fill" }
+solve = [ { command = "view.3d_duct_fill" } ]
 
 [[step]]
 id = "section"
