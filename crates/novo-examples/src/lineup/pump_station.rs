@@ -875,13 +875,17 @@ fn controller_page(s: &mut Draft, total: usize, pins: &mut Pins) {
             &[(x, y), (px, y)],
         );
     }
-    let n0 = s.feed_dir(page, "0V", (BOX_X - 72.0, 216.0), false, true);
+    // With a fourth relay the row reaches further left, past the usual place of this 0 V.
+    let zero_x = if total > 3 { 96.0 } else { BOX_X - 72.0 };
+    let n0 = s.feed_dir(page, "0V", (zero_x, 216.0), false, true);
     w(
         s,
         &format!("{ctrl}:A2"),
         &format!("{n0}:1"),
-        &[(BOX_X, 188.0), (BOX_X - 72.0, 188.0)],
+        &[(BOX_X, 188.0), (zero_x, 188.0)],
     );
+    // A fourth relay stands beside the title block, so the row of relays sits higher then.
+    let coil_y = if total > 3 { 216.0 } else { 232.0 };
     for i in 0..total {
         let cx = 176.0 + 32.0 * i as f64;
         let px = BOX_X + STEP * (i + 1) as f64;
@@ -889,7 +893,7 @@ fn controller_page(s: &mut Draft, total: usize, pins: &mut Pins) {
         let coil = s.sym(
             page,
             "iec/coils/relay",
-            (cx, 232.0),
+            (cx, coil_y),
             s.tag(&format!("K{}", 94 + i)),
         );
         w(
@@ -898,7 +902,7 @@ fn controller_page(s: &mut Draft, total: usize, pins: &mut Pins) {
             &format!("{coil}:A1"),
             &[(px, y), (cx, y)],
         );
-        let z = s.feed_dir(page, "0V", (cx, 256.0), false, true);
+        let z = s.feed_dir(page, "0V", (cx, coil_y + 24.0), false, true);
         w(s, &format!("{coil}:A2"), &format!("{z}:1"), &[]);
     }
 }

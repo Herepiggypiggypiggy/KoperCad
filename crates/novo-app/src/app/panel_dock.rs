@@ -645,6 +645,9 @@ const FORM_NEED_CAP_UNDER_LESSON: f32 = 360.0;
 /// The height the form or Inspector just opened beside the pinned lesson card gets: enough for
 /// the part a step sends the person to. The card keeps [`PINNED_MIN`] and scrolls the rest.
 const OPENED_NEED: f32 = 360.0;
+/// What a form the person just opened by a command (no lesson) may ask for beside the Inspector:
+/// export options, PLC cards and the like have a button row below a long body.
+const JUST_OPENED_NEED: f32 = 480.0;
 
 /// The pane name of the add-on kit wizard (`modal:` plus the id it is drawn with).
 const WIZARD_PANE: &str = "modal:addon_wizard";
@@ -693,8 +696,10 @@ fn stated_need(ctx: &egui::Context, name: &str) -> f32 {
     let just_opened = last_opened(ctx).as_deref() == Some(name);
     let cap = if newest_under_lesson {
         FORM_NEED_CAP_UNDER_LESSON
-    } else if wizard || just_opened {
+    } else if wizard {
         OPENED_NEED
+    } else if just_opened {
+        JUST_OPENED_NEED
     } else {
         FORM_NEED_CAP
     };

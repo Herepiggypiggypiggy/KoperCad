@@ -58,10 +58,10 @@ id = "contents-after"
 title = "Open the contents"
 title_nl = "Open de inhoud"
 text = """
-The register now says the issue of every page. Issued and Locked show A.
+The register now says the issue of every page. Issued and Locked show A; scroll the list sideways if they are off the right edge.
 """
 text_nl = """
-Het register zegt nu bij welke uitgave elke pagina hoort. Issued en Locked tonen A.
+Het register zegt nu bij welke uitgave elke pagina hoort. Issued en Locked tonen A; schuif de lijst opzij als ze rechts buiten beeld staan.
 """
 how = [
   "Press {key:view.command_palette}, type **contents** and press Enter.",
