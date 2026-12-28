@@ -34,6 +34,7 @@ mod net_trust;
 mod packaging_tests;
 mod place_palette;
 mod settings;
+pub mod splash;
 pub mod startup;
 pub mod supplier_browser;
 mod theme;
@@ -224,6 +225,17 @@ pub fn run() -> eframe::Result {
     };
     // The first argument names eframe's settings folder; move the old one first.
     migrate::migrate_roaming_data();
+    splash::progress(splash::GRAPHICS);
+    let mut options = options;
+    // A window that is to open maximized is made without it and maximized
+    // once it is on screen: see `display::maximize_later`.
+    options.window_builder = Some(Box::new(|mut viewport: egui::ViewportBuilder| {
+        if viewport.maximized == Some(true) {
+            viewport.maximized = None;
+            display::maximize_later();
+        }
+        viewport
+    }));
     startup::stage("opening the window and the graphics device");
     eframe::run_native(
         DATA_DIR_NAME,
@@ -253,11 +265,17 @@ pub fn run() -> eframe::Result {
                 "kopercad-start-tracking",
                 std::sync::Arc::new(move |ui: &mut egui::Ui| {
                     let n = frames.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+                    if n == 1 {
+                        // Acted on right after the first frame puts the window
+                        // on screen, so it is not seen unmaximized.
+                        display::maximize_now(ui.ctx());
+                    }
                     if n < startup::FRAMES_FOR_DONE {
                         // An idle window would otherwise stop after one frame.
                         ui.ctx().request_repaint();
                     } else if n == startup::FRAMES_FOR_DONE {
                         startup::first_frames_done();
+                        splash::finish();
                     }
                 }),
             );
@@ -265,6 +283,7 @@ pub fn run() -> eframe::Result {
                 control::install(&cc.egui_ctx, port);
             }
             startup::stage(startup::STAGE_PIPELINES);
+            splash::progress(splash::PIPELINES);
             let canvas: Box<dyn CanvasView> = match cc.wgpu_render_state.as_ref() {
                 Some(rs) => {
                     let info = rs.adapter.get_info();
@@ -283,6 +302,7 @@ pub fn run() -> eframe::Result {
                 }
             };
             startup::stage("setting up the first screen");
+            splash::progress(splash::LOADING);
             let mut backend = match data_dir() {
                 Some(dir) => StorageBackend::with_untitled_dir(dir.join("untitled")),
                 None => StorageBackend::default(),
@@ -300,6 +320,7 @@ pub fn run() -> eframe::Result {
             diag::startup_done();
             // From here the driver draws the first frames.
             startup::stage(startup::STAGE_FRAMES);
+            splash::progress(splash::FIRST_SCREEN);
             Ok(Box::new(app))
         }),
     )

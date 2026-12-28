@@ -282,6 +282,11 @@ fn gate(project: &novo_core::Project, kind: &str, declared: &[String]) -> BTreeM
                 .or_default() += 1;
         }
     }
+    // Parts drawn on top of each other are wired where their pins touch, without a word.
+    let touching = novo_examples::overlap::touch_joins(project).len();
+    if touching > 0 {
+        *per.entry("gate/touch-join/Fail".to_owned()).or_default() += touching;
+    }
     for p in novo_checks::check(project) {
         let sev = format!("{:?}", p.severity);
         if sev == "Info" {
@@ -717,6 +722,43 @@ fn golden_design_reports_and_page_lists_do_not_change_unannounced() {
         }
     }
     assert!(diffs.is_empty(), "{}", diffs.join("\n"));
+}
+
+/// Three or more bridge motors with brakes fed from the cabinet used to draw the two-speed power
+/// page so full that the rails of one motor ended on the net of another (a short), with diagonal
+/// wires and wire points outside the frame. The rectifiers now stand on a page of their own.
+#[test]
+fn three_cabinet_brakes_draw_without_a_short() {
+    let space = Space::new();
+    let kit = Kit::load();
+    for (kind, id) in [
+        ("tandem", "003"),
+        ("slewing", "014"),
+        ("safety_plc", "010"),
+        ("safety_plc", "022"),
+    ] {
+        let combo = space
+            .pairs(kind)
+            .into_iter()
+            .find(|c| c.id.ends_with(id))
+            .expect("pair");
+        assert_eq!(combo.answers["motors_bridge_count"], json!(3));
+        let o = exercise(&space, &kit, &combo);
+        assert!(o.hard.is_empty(), "{}: {:?}", combo.id, o.hard);
+        for bad in [
+            "PotentialConflict/Error",
+            "gate/diagonal-wire/Fail",
+            "gate/outside-frame/Fail",
+        ] {
+            assert_eq!(
+                o.findings.get(bad).copied().unwrap_or(0),
+                0,
+                "{}: {bad}: {:?}",
+                combo.id,
+                o.findings
+            );
+        }
+    }
 }
 
 /// A finding of the design checks (not the lane P gate) that is a problem to the person: a
