@@ -311,6 +311,10 @@ const ROW_COST: f64 = 150.0;
 const TRAVEL_COST_PER_MM: f64 = 0.02;
 /// Slides tried for a device, mm.
 const SLIDES: [f64; 4] = [120.0, 300.0, 600.0, 1000.0];
+/// From this width on, the space between two neighbours of a run reads as a hole.
+const HOLE_MM: f64 = 12.0;
+/// From this many equally wide neighbours on, a run reads as one block.
+const ROW_MIN: usize = 6;
 
 struct Search<'a> {
     plate: &'a Plate,
@@ -658,12 +662,9 @@ fn best_move(
         {
             continue;
         }
-        // Slides along the rail. Breakers and motor protectors (-Q) are read as one run in the
-        // order of their numbers, so none of them is slid away from the others (PW-A-087).
-        let in_run = specs.iter().any(|s| s.id == id && s.kind == "Q")
-            && specs.iter().filter(|s| s.kind == "Q").count() > 1;
+        // Slides along the rail.
         let pad = tw.pad.get(&id).copied().unwrap_or(0.0);
-        for step in SLIDES.into_iter().filter(|_| !in_run) {
+        for step in SLIDES {
             let mut next = tw.clone();
             next.pad.insert(id, pad + step);
             consider(next, vec![id]);
@@ -693,11 +694,14 @@ fn best_move(
     moves.truncate(search.budget.saturating_sub(search.tried));
     search.tried += moves.len();
     let mut best: Option<Move> = None;
+    // Breakers and motor protectors (-Q) are read as one run in the order of their numbers, so
+    // no move may leave one more hole in it (PW-A-087).
+    let holes = run_holes(plan, specs);
     for ((tweaks, touched), found) in moves.iter().zip(try_all(search, &moves)) {
         let Some((c, score, plan, why)) = found else {
             continue;
         };
-        if c < best.as_ref().map_or(cost * 0.995, |b| b.cost) {
+        if c < best.as_ref().map_or(cost * 0.995, |b| b.cost) && run_holes(&plan, specs) <= holes {
             best = Some(Move {
                 cost: c,
                 score,
@@ -709,6 +713,25 @@ fn best_move(
         }
     }
     best
+}
+
+/// Holes in the -Q run: neighbours by number that sit on one rail with room left between them.
+fn run_holes(plan: &Plan, specs: &[Spec]) -> usize {
+    let mut run: Vec<&Spec> = specs.iter().filter(|s| s.kind == "Q").collect();
+    run.sort_by(|a, b| a.sort_key.cmp(&b.sort_key));
+    let at: HashMap<u64, (u64, f64)> = plan
+        .placements
+        .iter()
+        .map(|p| (p.id, (p.rail, p.x)))
+        .collect();
+    run.chunk_by(|a, b| a.size.width == b.size.width)
+        .filter(|row| row.len() >= ROW_MIN)
+        .flat_map(|row| row.windows(2))
+        .filter(|w| match (at.get(&w[0].id), at.get(&w[1].id)) {
+            (Some(a), Some(b)) => a.0 == b.0 && b.1 - a.1 - w[0].size.width >= HOLE_MM,
+            _ => false,
+        })
+        .count()
 }
 
 type Tried = Option<(f64, f64, Plan, Explanation)>;
