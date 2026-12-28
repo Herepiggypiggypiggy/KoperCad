@@ -515,13 +515,14 @@ fn real_project_verification_report() {
     if !path.is_file() {
         return;
     }
+    let base = Project::new("x");
     let (plan, _, _) = novo_interop::eplan::crane::plan_crane(
-        &Project::new("x"),
+        &base,
         &path,
         &novo_interop::eplan::pxf::PxfOptions::default(),
     )
     .unwrap();
-    let mut doc = Document::new(Project::new("x"));
+    let mut doc = Document::new(base);
     plan.apply(&mut doc).unwrap();
     let (md, json) = report(&plan, doc.project());
     let dir = out_dir();
@@ -548,13 +549,14 @@ fn problem_kind_keys_used_by_the_report_exist() {
 fn the_report_runs_on_the_synthetic_crane_fixture() {
     let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../novo-interop/tests/fixtures/crane/output");
+    let base = Project::new("x");
     let (plan, _, _) = novo_interop::eplan::crane::plan_crane(
-        &Project::new("x"),
+        &base,
         &fixture,
         &novo_interop::eplan::pxf::PxfOptions::default(),
     )
     .unwrap();
-    let mut doc = Document::new(Project::new("x"));
+    let mut doc = Document::new(base);
     plan.apply(&mut doc).unwrap();
     let pts = points(&plan, doc.project());
     assert_eq!(pts.len(), plan.drawn_pins().count());

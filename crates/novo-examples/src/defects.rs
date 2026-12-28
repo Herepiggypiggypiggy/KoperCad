@@ -468,10 +468,13 @@ impl Defect {
 
 /// Scores findings against the planted defects. A finding counts for the first unfound defect
 /// whose subject it names (and whose kind it gives, if it gives one), and failing that for the
-/// first that lists it under `also`; anything else is false.
+/// first that lists it under `also`. A further object of a defect already found (not named
+/// before) is let through: it neither counts nor costs. Anything else is false.
 pub fn grade(defects: &Defects, findings: &Findings) -> Grade {
     let mut found: Vec<&Defect> = Vec::new();
     let mut false_findings = Vec::new();
+    // The objects that counted or were let through, to tell a repeat from a knock-on.
+    let mut named: Vec<String> = Vec::new();
     for (i, f) in findings.findings.iter().enumerate() {
         let kind = f.kind.as_deref().map(DefectKind::parse);
         let open = |d: &&Defect| {
@@ -494,10 +497,22 @@ pub fn grade(defects: &Defects, findings: &Findings) -> Grade {
                     .filter(open)
                     .find(|d| d.accepts(&f.subject))
             });
+        let subject = norm(&f.subject);
+        // Another object of a defect already found (the cable and the fuse that protects it)
+        // is the same right answer seen from elsewhere: it neither counts nor costs.
+        let knock_on = !named.contains(&subject)
+            && found
+                .iter()
+                .any(|d| d.accepts(&f.subject) && kind.is_none_or(|k| k == Some(d.kind)));
         match hit {
             Some(d) => found.push(d),
-            None => false_findings.push(i + 1),
+            None if knock_on => {}
+            None => {
+                false_findings.push(i + 1);
+                continue;
+            }
         }
+        named.push(subject);
     }
     Grade {
         found: found.iter().map(|d| d.id.clone()).collect(),

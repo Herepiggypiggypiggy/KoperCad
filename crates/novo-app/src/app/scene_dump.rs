@@ -77,6 +77,23 @@ impl NovoApp {
         }))
     }
 
+    /// How far the open lesson is, so a QA walk can fail when it stops short of the Done card.
+    fn lesson_json(&self) -> Option<Value> {
+        let run = self.learn.run.as_ref()?;
+        let id = &run.lesson().id;
+        let total = run.lesson().steps.len();
+        let done = run.phase() == novo_learn::Phase::Finished;
+        let summary = if done {
+            format!(
+                "lesson {id} finished: {total} steps, {} skipped",
+                run.skipped().len()
+            )
+        } else {
+            format!("lesson {id} stopped at step {} of {total}", run.index() + 1)
+        };
+        Some(json!({"finished": done, "summary": summary}))
+    }
+
     pub(crate) fn scene_json(&self, ctx: &eframe::egui::Context) -> Value {
         let Some(doc) = self.document() else {
             let mut d = json!({"project": null, "workspace": format!("{:?}", self.workspace)});
@@ -384,6 +401,25 @@ impl NovoApp {
                 })
                 .collect()
         });
+        // Each wire on the page that runs from pin to pin, with its drawn route, for `click_wire`.
+        let page_wires: Vec<Value> = page.map_or_else(Vec::new, |id| {
+            let pin = |e: &novo_core::Endpoint| match e {
+                novo_core::Endpoint::Pin { symbol, pin } => {
+                    p.pin_designation(novo_core::PinRef::new(*symbol, *pin))
+                }
+                _ => None,
+            };
+            p.wires()
+                .filter(|w| w.page == id)
+                .filter_map(|w| {
+                    let points = novo_editor::geometry::wire_points(p, w.id)?;
+                    Some(json!({
+                        "pins": [pin(&w.from)?, pin(&w.to)?],
+                        "points_mm": points.iter().map(|q| [q.x, q.y]).collect::<Vec<_>>(),
+                    }))
+                })
+                .collect()
+        });
         let wire_potentials: Vec<String> = page.map_or_else(Vec::new, |id| {
             let netlist = p.netlist();
             p.wires()
@@ -498,6 +534,7 @@ impl NovoApp {
             "junctions": junctions,
             "wire_bends": wire_bends,
             "wire_potentials": wire_potentials,
+            "page_wires": page_wires,
             "live_coils": self.wb.live.energized_tags(p),
             "workspace": format!("{:?}", self.workspace),
             "project": novo_py::info_json(p, self.backend.file().as_deref()),
@@ -673,6 +710,9 @@ impl NovoApp {
         }
         if let Some(v) = self.learn_space_json() {
             dump["learn_space"] = v;
+        }
+        if let Some(v) = self.lesson_json() {
+            dump["lesson"] = v;
         }
         if !anchors.is_empty() {
             dump["learn_anchors"] = serde_json::Value::Object(anchors);

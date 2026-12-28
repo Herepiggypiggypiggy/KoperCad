@@ -15,6 +15,7 @@ mod converter_input;
 mod crane_text_conflicts;
 mod custom_device;
 mod drawing_walk_fixes;
+mod duct_grouping;
 mod duct_overlap;
 mod e2e_motor_starter;
 mod emc_field_fixture;
