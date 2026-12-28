@@ -52,8 +52,8 @@ solve = [ { command = "check.standards" } ]
 id = "tick"
 title = "Tick the standard you build to"
 title_nl = "Vink de norm aan waarvoor je bouwt"
-text = "A machine for Europe is judged against IEC 60204-1. Ticking it adds its rules to the Issues list and to the count in the top bar, so the same findings follow you while you draw."
-text_nl = "Een machine voor Europa wordt beoordeeld volgens IEC 60204-1. Aanvinken voegt de regels toe aan de lijst met problemen en aan het getal in de bovenbalk, zodat dezelfde bevindingen je volgen terwijl je tekent."
+text = "A machine for Europe is judged against IEC 60204-1. Ticking it adds its rules to the Issues list and to the count in the top bar, so the same findings follow you while you draw. This lesson keeps the design checks quiet, so here the findings show only in the report below."
+text_nl = "Een machine voor Europa wordt beoordeeld volgens IEC 60204-1. Aanvinken voegt de regels toe aan de lijst met problemen en aan het getal in de bovenbalk, zodat dezelfde bevindingen je volgen terwijl je tekent. Deze les houdt de ontwerpcontroles stil, dus hier staan de bevindingen alleen in het rapport eronder."
 how = [
   "Tick {ui:standards.iec60204} under **Check against**.",
   "The report below fills with one block per rule.",

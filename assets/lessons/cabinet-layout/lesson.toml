@@ -117,12 +117,12 @@ how_nl = ["Sleep -K1 uit de lijst naar een plek een paar millimeter naast -F1.",
 title = "Make a mistake on purpose"
 title_nl = "Maak met opzet een fout"
 text = """
-Drag **-K1** from the list to right beside **-F1**, only a few millimetres apart: closer than their clearance. The step ticks once the warning appears. If the boxes stay plain, click **-K1** and press the **arrow key** toward **-F1** once (one 5 mm grid step).
-KoperCAD lets you do it, and marks both boxes with an orange outline and a yellow warning triangle with a count. (A drop right on top of another device is refused with the reason, and nothing changes.)
+Drag **-K1** from the list to right beside **-F1**, only a few millimetres apart: closer than their clearance. The step ticks when the warning appears. If the boxes stay plain, click **-K1** and press the **arrow key** toward **-F1** once.
+Both boxes get an orange outline and a warning triangle. (A drop on top of a device is refused.) The top right may count one warning more: no duct serves the wires yet. {ui:cabinet.place_all} adds the ducts.
 """
 text_nl = """
-Sleep **-K1** uit de lijst vlak naast **-F1**, met maar enkele millimeters ertussen: minder dan hun vrije ruimte. De stap is klaar zodra de waarschuwing verschijnt. Blijven de kaders gewoon, klik op **-K1** en druk een keer op de **pijltoets** richting **-F1** (een rasterstap van 5 mm).
-KoperCAD laat het toe en geeft beide kaders een oranje rand en een gele waarschuwingsdriehoek met een getal. (Direct op een ander component neerzetten wordt geweigerd met de reden, en er verandert niets.)
+Sleep **-K1** uit de lijst vlak naast **-F1**, met maar enkele millimeters ertussen: minder dan hun vrije ruimte. De stap is klaar bij de waarschuwing. Blijven de kaders gewoon, klik op **-K1** en druk een keer op de **pijltoets** richting **-F1**.
+Beide kaders krijgen een oranje rand en een waarschuwingsdriehoek. (Bovenop een component neerzetten wordt geweigerd.) Rechtsboven kan er een waarschuwing meer staan: nog geen kanaal voor de draden. {ui:cabinet.place_all} voegt kanalen toe.
 """
 point = { ui = "cabinet.canvas" }
 expect = { signal = "cabinet_spacing_warned" }

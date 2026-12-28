@@ -1,0 +1,30 @@
+@title PLC program: the Training plants window runs a batch mixer that weighs two ingredients and heats the batch
+@area Simulate
+@env KOPERCAD_MENU_NAMES=1
+# Start recipe 1 at 10x: tank A fills the vessel to 60 kg, then B to 100 kg, the heater runs.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Simulate PLC program
+wait 8
+key Enter
+wait 30
+click_text "Training plants…"
+wait 20
+click_text "Batch mixer"
+wait 10
+click_text "▶ Run plant"
+wait 10
+click_text "10×"
+hold_text "Start"
+wait_s 0.5
+release
+wait_s 3.0
+shot filling
+wait_s 6.0
+shot heating
+expect "Vessel:"
+check_layout
