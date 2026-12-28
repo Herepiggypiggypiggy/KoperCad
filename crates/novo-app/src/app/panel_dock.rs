@@ -645,6 +645,9 @@ const FORM_NEED_CAP_UNDER_LESSON: f32 = 360.0;
 /// The height the form or Inspector just opened beside the pinned lesson card gets: enough for
 /// the part a step sends the person to. The card keeps [`PINNED_MIN`] and scrolls the rest.
 const OPENED_NEED: f32 = 360.0;
+/// What a form the person just opened by a command (no lesson) may ask for beside the Inspector:
+/// export options, PLC cards and the like have a button row below a long body.
+const JUST_OPENED_NEED: f32 = 480.0;
 
 /// The pane name of the add-on kit wizard (`modal:` plus the id it is drawn with).
 const WIZARD_PANE: &str = "modal:addon_wizard";
@@ -693,8 +696,10 @@ fn stated_need(ctx: &egui::Context, name: &str) -> f32 {
     let just_opened = last_opened(ctx).as_deref() == Some(name);
     let cap = if newest_under_lesson {
         FORM_NEED_CAP_UNDER_LESSON
-    } else if wizard || just_opened {
+    } else if wizard {
         OPENED_NEED
+    } else if just_opened {
+        JUST_OPENED_NEED
     } else {
         FORM_NEED_CAP
     };
@@ -1099,6 +1104,8 @@ const PINNED_MIN: f32 = 300.0;
 /// The height a form keeps when a lesson step works in it.
 const FORM_USABLE: f32 = 180.0;
 const PINNED_SHARE: f32 = 0.6;
+/// The least a lesson card shrinks to when its text needs less than [`PINNED_MIN`].
+const PINNED_FLOOR: f32 = 240.0;
 /// The most of a slot the pinned pane reserves for its content.
 const PINNED_WANT_SHARE: f32 = 0.75;
 
@@ -1184,7 +1191,7 @@ pub(super) fn take_live_close(ctx: &egui::Context) -> bool {
 }
 
 /// What the pane a lesson step works in wants when it states no need (Defects: Faulty device, Repair).
-const KEEP_PANE_WANT: f32 = 330.0;
+const KEEP_PANE_WANT: f32 = 270.0;
 
 /// [`pin_rule`] that spares the pane at index `keep` (the one just opened) when it folds panes.
 #[allow(clippy::too_many_arguments)]
@@ -1210,13 +1217,24 @@ fn pin_rule_keep(
     // The pinned pane keeps its minimum, and what its content needs (up to three quarters
     // of the slot): a card with three answer options must not be cut at the bottom by the
     // pane beside it.
-    let least = PINNED_MIN.min(total * PINNED_SHARE);
+    let mut least = PINNED_MIN.min(total * PINNED_SHARE);
+    // A card whose text is shorter than its minimum does not hold the blank rest back from the
+    // panes beside it (Compare revisions showed five rows under a half-empty card, B7-94).
+    if pin_want > 0.0 {
+        least = least.min(pin_want.max(PINNED_FLOOR));
+    }
     let folded_now = items.iter().filter(|(_, f, _)| *f).count() as f32;
     // The panes beside it need their content too (a Live card with its Why? answer, a PLC
     // program with its Run button): the card yields what it wanted above its minimum to
     // them, so their controls stay on screen instead of below the fold.
     let need_of = |i: usize| {
-        let need = needs.get(i).copied().unwrap_or(0.0);
+        let mut need = needs.get(i).copied().unwrap_or(0.0);
+        // The pane the step works in needs no more than its controls for the step (Defects: the
+        // Faulty device field and Repair); the rest of its content scrolls and the card keeps its
+        // How lines in view.
+        if focused && !card_first && keep == Some(i) {
+            need = need.min(KEEP_PANE_WANT);
+        }
         if need > 0.0 {
             need.min(items[i].0).max(PANE_MIN_HEIGHT)
         } else {
@@ -1378,6 +1396,18 @@ fn pin_rule_keep(
             let more = (items[i].0 - out[i].0).min(spare);
             // The pane the learner just opened (a card asked for by command) takes it too.
             if (need_of(i) > 0.0 || keep == Some(i)) && more > 0.0 {
+                out[i].0 += more;
+                spare -= more;
+            }
+        }
+        // What is still spare goes to any open pane that asked for more (a list, the Inspector),
+        // instead of standing empty under the card.
+        for &i in &open {
+            if spare <= 0.0 {
+                break;
+            }
+            let more = (items[i].0 - out[i].0).min(spare);
+            if more > 0.0 {
                 out[i].0 += more;
                 spare -= more;
             }

@@ -23,6 +23,9 @@ pub(crate) struct Walk {
     pub real: usize,
     /// One line per step or op the walk cannot do by real input.
     pub gaps: Vec<String>,
+    /// How lines that ask for more than the walk does: the walk clicks what the solve ops say,
+    /// so a hold or "a few more times" in the words is not walked.
+    pub unwalked: Vec<String>,
 }
 
 /// What the walk knows between steps: a tool armed by an earlier step stays armed.
@@ -123,6 +126,10 @@ fn op_lines(
                     "key ctrl+k\nwait 4\ntext {}\nwait 6\nkey Enter\nwait 6",
                     quote(&format!("{verb} {arg}"))
                 );
+                // An empty value leaves the prompt open: the learner presses its Set button.
+                if c.command == "wires.set_number" && arg.is_empty() {
+                    let _ = writeln!(out, "click_text \"Set\" Button\nwait 8");
+                }
                 return Ok(());
             } else if let Some(key) = key_of(&c.command) {
                 let _ = writeln!(out, "key {key}");
@@ -213,8 +220,10 @@ fn op_lines(
             }
         }
         SolveOp::Select(s) => {
-            if s.select.contains('~') {
-                return Err(format!("selecting the wire {}", s.select));
+            if let Some((a, b)) = s.select.split_once('~') {
+                let shift = if s.add { " shift" } else { "" };
+                let _ = writeln!(out, "click_wire {} {}{shift}\nwait 8", a.trim(), b.trim());
+                return Ok(());
             }
             let target = if s.select.contains(':') {
                 "click_pin"
@@ -280,6 +289,16 @@ fn op_lines(
             st.selected = false;
             let _ = writeln!(out, "text {}\nwait 6", quote(&t.type_text));
         }
+        // A typed box of the window: click it by its anchor, replace what it holds, press Enter.
+        SolveOp::SetProjectField(f) if typed_project_field(&f.set_project_field.name) => {
+            let a = &f.set_project_field;
+            let anchor = a.name.replacen("plant.", "electrical.", 1);
+            let _ = writeln!(
+                out,
+                "click_anchor {anchor}\nwait 8\nkey ctrl+a\ntext {}\nwait 4\nkey Enter\nwait 8",
+                quote(a.value.trim())
+            );
+        }
         // The window's own drop-down: open it by its anchor, then click the entry by its text.
         SolveOp::SetProjectField(f)
             if !f.set_project_field.value.trim().is_empty()
@@ -287,9 +306,15 @@ fn op_lines(
         {
             let a = &f.set_project_field;
             let anchor = a.name.replacen("plant.", "electrical.", 1);
+            // "IT" is also part of other labels on the screen: name the list entry's role.
+            let role = if a.value.trim() == "IT" {
+                " Button"
+            } else {
+                ""
+            };
             let _ = writeln!(
                 out,
-                "click_anchor {anchor}\nwait 8\nclick_text {}\nwait 10",
+                "click_anchor {anchor}\nwait 8\nclick_text {}{role}\nwait 10",
                 quote(a.value.trim())
             );
         }
@@ -532,6 +557,14 @@ fn op_name(op: &SolveOp) -> &'static str {
     }
 }
 
+/// The project fields that are typed into a box of the Electrical inputs window.
+fn typed_project_field(name: &str) -> bool {
+    matches!(
+        name,
+        "plant.earth_electrode_ohm" | "plant.it_first_fault_ma"
+    )
+}
+
 /// The scenario text for a lesson, with what it could not do by real input.
 pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
     let mut text = String::new();
@@ -681,10 +714,46 @@ pub(crate) fn walk(lesson: &Lesson, library: &Library) -> Walk {
     if text.contains("click_anchor defects.inject") {
         text = text.replacen("@area Learn\n", "@area Learn\n@sizes 1920x1080\n", 1);
     }
-    Walk { text, real, gaps }
+    Walk {
+        unwalked: unwalked_how(lesson),
+        text,
+        real,
+        gaps,
+    }
 }
 
 /// Whether the step's instructions end with Esc closing a window or sheet it opened.
+fn unwalked_how(lesson: &Lesson) -> Vec<String> {
+    let mut found = Vec::new();
+    for (n, step) in lesson.steps.iter().enumerate() {
+        // A live push on a pushbutton is already walked as a hold, and a latch is Shift+click.
+        let holds = step.solve.iter().any(|op| match op {
+            SolveOp::Key(k) => k.hold.is_some(),
+            SolveOp::LivePole(p) => p.live_pole.device.trim_start_matches('-').starts_with('S'),
+            _ => false,
+        });
+        for line in &step.how {
+            // Holding Shift or Ctrl while clicking is in the solve ops as an added selection.
+            let low = line.to_lowercase().replace("**", "");
+            let low = ["hold shift", "hold ctrl", "not hold", "no need to hold"]
+                .iter()
+                .fold(low, |l, p| l.replace(p, ""));
+            let hold = !holds
+                && low
+                    .split(|c: char| !c.is_alphanumeric())
+                    .any(|w| w == "hold" || w == "holding");
+            let repeat = ["more times", "a few times", "again and again"]
+                .iter()
+                .any(|p| low.contains(p));
+            if hold || repeat {
+                let what = if hold { "hold" } else { "repeat" };
+                found.push(format!("step {} {}: {what}: {line}", n + 1, step.id));
+            }
+        }
+    }
+    found
+}
+
 fn closes_with_escape(step: &Step) -> bool {
     step.how.iter().any(|l| {
         l.contains("(Esc)") || l.contains("{key:edit.escape}") && l.to_lowercase().contains("close")
@@ -803,6 +872,16 @@ mod tests {
         }
         assert!(w.text.contains("drag_pin -F1:2 -S1:13"), "{}", w.text);
         assert!(w.text.contains("click_device -S1"), "{}", w.text);
+    }
+
+    #[test]
+    fn a_wire_is_picked_by_a_click_on_it() {
+        let l = lesson(
+            "[[step]]\nid = \"a\"\ntitle = \"Pick\"\ntext = \"x\"\nexpect = { tool = \"select\" }\nsolve = [ { select = \"-F1:2~-K1:1\" } ]\n",
+        );
+        let w = walk(&l, Library::shared(novo_symbols::Pack::Iec));
+        assert!(w.text.contains("click_wire -F1:2 -K1:1\n"), "{}", w.text);
+        assert!(w.gaps.is_empty(), "{:?}", w.gaps);
     }
 
     #[test]
@@ -959,5 +1038,14 @@ mod tests {
             "{:?}",
             w.gaps
         );
+    }
+
+    #[test]
+    fn a_how_line_that_asks_for_a_hold_or_repeats_is_reported() {
+        let l = lesson(
+            "[[step]]\nid = \"a\"\ntitle = \"Go\"\ntext = \"x\"\nhow = [\"Hold the button.\", \"Hold **Shift** and click it.\", \"Click Next a few more times.\", \"Click the household tab.\"]\nsolve = [ { command = \"view.fit\" } ]\nexpect = { command = \"view.fit\" }\n",
+        );
+        let w = walk(&l, Library::shared(novo_symbols::Pack::Iec));
+        assert_eq!(w.unwalked.len(), 2, "{:?}", w.unwalked);
     }
 }

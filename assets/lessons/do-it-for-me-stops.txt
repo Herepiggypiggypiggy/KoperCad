@@ -160,6 +160,7 @@ commissioning/fail
 commissioning/next-open
 commissioning/pass
 commissioning/punch
+conveyor-line/estop
 conveyor-line/forward
 conveyor-line/mixer-start
 conveyor-line/standards

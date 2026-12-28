@@ -3033,13 +3033,15 @@ impl NovoApp {
                 // who clicked Why? sees it without scrolling by hand (KOP-408 step 4).
                 let seen = egui::Id::new("live_why_seen");
                 let key = (a.title.clone(), a.lines.len());
-                if ui.data(|d| d.get_temp::<(String, usize)>(seen)).as_ref() != Some(&key) {
+                let mut fresh =
+                    ui.data(|d| d.get_temp::<(String, usize)>(seen)).as_ref() != Some(&key);
+                if fresh {
                     title.scroll_to_me(Some(egui::Align::Min));
                     ui.data_mut(|d| d.insert_temp(seen, key));
                 }
                 for line in &a.lines {
                     if let Some(symbol) = line.symbol {
-                        if ui
+                        let named = ui
                             .add(
                                 egui::Label::new(
                                     egui::RichText::new(&line.text)
@@ -3049,9 +3051,16 @@ impl NovoApp {
                                 .wrap()
                                 .sense(egui::Sense::click()),
                             )
-                            .on_hover_text("Ask why about this one")
-                            .clicked()
-                        {
+                            .on_hover_text("Ask why about this one");
+                        // In a card only a few lines tall the title alone would push the
+                        // first named contact out of sight: that line is the answer.
+                        if std::mem::take(&mut fresh) {
+                            // No width, at the left edge: only the height scrolls.
+                            let mut rect = named.rect;
+                            rect.set_width(0.0);
+                            ui.scroll_to_rect(rect, Some(egui::Align::Max));
+                        }
+                        if named.clicked() {
                             follow = Some(symbol);
                         }
                     } else {
