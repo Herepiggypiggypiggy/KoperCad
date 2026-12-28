@@ -81,6 +81,9 @@ click_anchor defects.repair_device
 wait 6
 wait 20
 shot 07-repaired
+# Unfold the lesson card again.
+click 1061 72
+wait 10
 note step 8 prove
 expect "Prove the repair"
 click_text "Defects and walk-throughs"

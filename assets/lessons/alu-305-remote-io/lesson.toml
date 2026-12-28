@@ -236,8 +236,8 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can read what a multicore cable carries, put a remote node and station in a project, read its address range in the I/O list and name the risk of a cut cable. Next: the analog ground loop in the lesson after this one.
+You can read what a multicore cable carries, put a remote node and station in a project, read its address range in the I/O list and name the risk of a cut cable.
 """
 text_nl = """
-Je kunt lezen wat een meeraderige kabel voert, een decentraal station en een station in een project zetten, zijn adresbereik in de I/O-lijst lezen en het risico van een doorgesneden kabel benoemen. Hierna: de analoge aardlus in de volgende les.
+Je kunt lezen wat een meeraderige kabel voert, een decentraal station en een station in een project zetten, zijn adresbereik in de I/O-lijst lezen en het risico van een doorgesneden kabel benoemen.
 """

@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 tick
 expect "Tick the standard"
 shot 03-tick-card
@@ -35,6 +37,8 @@ wait 10
 wait_s 4
 shot 03-tick-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 pill
 expect "Open the problem list"
 shot 04-pill-card
@@ -43,9 +47,14 @@ wait 10
 wait_s 2
 shot 04-pill-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 read
-expect "Read a finding"
+expect "Open a finding"
 shot 05-read-card
+# The step asks for a click on the first finding before Next.
+click_text "can be reached from the supply"
+wait 6
 wait_s 2
 shot 05-read-after
 check_layout
@@ -59,6 +68,8 @@ wait 6
 wait 12
 shot 06-undo-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 done
 expect "What you can do now"
 shot 07-done-card
