@@ -1817,7 +1817,7 @@ leaves_down = true
 
 [[element]]
 kind = "interruption"
-page = "7"
+page = "8"
 id = "n1"
 name = "QC_IN"
 at = [30.0, 24.0]
@@ -1825,7 +1825,7 @@ leaves_down = true
 
 [[element]]
 kind = "symbol"
-page = "7"
+page = "8"
 id = "n2"
 symbol = "iec/contacts/no"
 tag = "=CRN+CAB-K9"
@@ -1833,7 +1833,7 @@ at = [30.0, 40.0]
 
 [[element]]
 kind = "symbol"
-page = "7"
+page = "8"
 id = "n3"
 symbol = "iec/contacts/no"
 tag = "=CRN+CAB-K8"
@@ -1841,20 +1841,20 @@ at = [30.0, 64.0]
 
 [[element]]
 kind = "interruption"
-page = "7"
+page = "8"
 id = "n4"
 name = "QC_OUT"
 at = [30.0, 88.0]
 
 [[element]]
 kind = "junction"
-page = "7"
+page = "8"
 id = "j0"
 at = [30.0, 32.0]
 
 [[element]]
 kind = "symbol"
-page = "7"
+page = "8"
 id = "n10"
 symbol = "iec/contacts/nc"
 tag = "=CRN+CAB-Q11"
@@ -1862,7 +1862,7 @@ at = [70.0, 40.0]
 
 [[element]]
 kind = "symbol"
-page = "7"
+page = "8"
 id = "n11"
 symbol = "iec/contacts/nc"
 tag = "=CRN+CAB-Q21"
@@ -1870,7 +1870,7 @@ at = [70.0, 64.0]
 
 [[element]]
 kind = "symbol"
-page = "7"
+page = "8"
 id = "n12"
 symbol = "iec/contacts/nc"
 tag = "=CRN+CAB-Q22"
@@ -1878,13 +1878,13 @@ at = [70.0, 88.0]
 
 [[element]]
 kind = "junction"
-page = "7"
+page = "8"
 id = "j1"
 at = [70.0, 112.0]
 
 [[element]]
 kind = "symbol"
-page = "7"
+page = "8"
 id = "n20"
 symbol = "iec/contacts/nc"
 tag = "=CRN+CAB-K8"
@@ -1892,7 +1892,7 @@ at = [70.0, 120.0]
 
 [[element]]
 kind = "symbol"
-page = "7"
+page = "8"
 id = "n21"
 symbol = "iec/contacts/no"
 tag = "=CRN+CAB-K9"
@@ -1900,13 +1900,13 @@ at = [90.0, 120.0]
 
 [[element]]
 kind = "junction"
-page = "7"
+page = "8"
 id = "j2"
 at = [70.0, 144.0]
 
 [[element]]
 kind = "symbol"
-page = "7"
+page = "8"
 id = "n22"
 symbol = "iec/coils/relay"
 tag = "=CRN+CAB-K9"
@@ -1914,7 +1914,7 @@ at = [70.0, 152.0]
 
 [[element]]
 kind = "feed"
-page = "7"
+page = "8"
 id = "n23"
 potential = "0V48"
 at = [70.0, 184.0]
@@ -1922,7 +1922,7 @@ down = true
 
 [[element]]
 kind = "interruption"
-page = "7"
+page = "8"
 id = "n30"
 name = "QC_KEY"
 at = [150.0, 24.0]
@@ -1930,7 +1930,7 @@ leaves_down = true
 
 [[element]]
 kind = "symbol"
-page = "7"
+page = "8"
 id = "n31"
 symbol = "iec/coils/relay"
 tag = "=CRN+CAB-K8"
@@ -1938,7 +1938,7 @@ at = [150.0, 40.0]
 
 [[element]]
 kind = "feed"
-page = "7"
+page = "8"
 id = "n32"
 potential = "0V48"
 at = [150.0, 72.0]

@@ -452,12 +452,12 @@ title = "Crane 2: Anti-collision, backward stops"
 structure = "=CRN+CAB2"
 
 [[page]]
-name = "15"
+name = "17"
 title = "Crane 1: Control on: nothing starts again by itself"
 structure = "=CRN+CAB1"
 
 [[page]]
-name = "16"
+name = "18"
 title = "Crane 2: Control on: nothing starts again by itself"
 structure = "=CRN+CAB2"
 

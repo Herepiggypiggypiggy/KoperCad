@@ -4393,7 +4393,7 @@ leaves_down = true
 
 [[element]]
 kind = "interruption"
-page = "15"
+page = "17"
 id = "c1_n1"
 name = "C1.QC_IN"
 at = [30.0, 24.0]
@@ -4401,7 +4401,7 @@ leaves_down = true
 
 [[element]]
 kind = "symbol"
-page = "15"
+page = "17"
 id = "c1_n2"
 symbol = "iec/contacts/no"
 tag = "=CRN+CAB1-K9"
@@ -4409,7 +4409,7 @@ at = [30.0, 40.0]
 
 [[element]]
 kind = "symbol"
-page = "15"
+page = "17"
 id = "c1_n3"
 symbol = "iec/contacts/no"
 tag = "=CRN+CAB1-K8"
@@ -4417,20 +4417,20 @@ at = [30.0, 64.0]
 
 [[element]]
 kind = "interruption"
-page = "15"
+page = "17"
 id = "c1_n4"
 name = "C1.QC_OUT"
 at = [30.0, 88.0]
 
 [[element]]
 kind = "junction"
-page = "15"
+page = "17"
 id = "c1_j0"
 at = [30.0, 32.0]
 
 [[element]]
 kind = "symbol"
-page = "15"
+page = "17"
 id = "c1_n10"
 symbol = "iec/contacts/nc"
 tag = "=CRN+CAB1-Q11"
@@ -4438,7 +4438,7 @@ at = [70.0, 40.0]
 
 [[element]]
 kind = "symbol"
-page = "15"
+page = "17"
 id = "c1_n11"
 symbol = "iec/contacts/nc"
 tag = "=CRN+CAB1-Q21"
@@ -4446,7 +4446,7 @@ at = [70.0, 64.0]
 
 [[element]]
 kind = "symbol"
-page = "15"
+page = "17"
 id = "c1_n12"
 symbol = "iec/contacts/nc"
 tag = "=CRN+CAB1-Q22"
@@ -4454,13 +4454,13 @@ at = [70.0, 88.0]
 
 [[element]]
 kind = "junction"
-page = "15"
+page = "17"
 id = "c1_j1"
 at = [70.0, 112.0]
 
 [[element]]
 kind = "symbol"
-page = "15"
+page = "17"
 id = "c1_n20"
 symbol = "iec/contacts/nc"
 tag = "=CRN+CAB1-K8"
@@ -4468,7 +4468,7 @@ at = [70.0, 120.0]
 
 [[element]]
 kind = "symbol"
-page = "15"
+page = "17"
 id = "c1_n21"
 symbol = "iec/contacts/no"
 tag = "=CRN+CAB1-K9"
@@ -4476,13 +4476,13 @@ at = [90.0, 120.0]
 
 [[element]]
 kind = "junction"
-page = "15"
+page = "17"
 id = "c1_j2"
 at = [70.0, 144.0]
 
 [[element]]
 kind = "symbol"
-page = "15"
+page = "17"
 id = "c1_n22"
 symbol = "iec/coils/relay"
 tag = "=CRN+CAB1-K9"
@@ -4490,7 +4490,7 @@ at = [70.0, 152.0]
 
 [[element]]
 kind = "feed"
-page = "15"
+page = "17"
 id = "c1_n23"
 potential = "C1.0V48"
 at = [70.0, 184.0]
@@ -4498,7 +4498,7 @@ down = true
 
 [[element]]
 kind = "interruption"
-page = "15"
+page = "17"
 id = "c1_n30"
 name = "C1.QC_KEY"
 at = [150.0, 24.0]
@@ -4506,7 +4506,7 @@ leaves_down = true
 
 [[element]]
 kind = "symbol"
-page = "15"
+page = "17"
 id = "c1_n31"
 symbol = "iec/coils/relay"
 tag = "=CRN+CAB1-K8"
@@ -4514,7 +4514,7 @@ at = [150.0, 40.0]
 
 [[element]]
 kind = "feed"
-page = "15"
+page = "17"
 id = "c1_n32"
 potential = "C1.0V48"
 at = [150.0, 72.0]
@@ -4551,7 +4551,7 @@ leaves_down = true
 
 [[element]]
 kind = "interruption"
-page = "16"
+page = "18"
 id = "c2_n1"
 name = "C2.QC_IN"
 at = [30.0, 24.0]
@@ -4559,7 +4559,7 @@ leaves_down = true
 
 [[element]]
 kind = "symbol"
-page = "16"
+page = "18"
 id = "c2_n2"
 symbol = "iec/contacts/no"
 tag = "=CRN+CAB2-K9"
@@ -4567,7 +4567,7 @@ at = [30.0, 40.0]
 
 [[element]]
 kind = "symbol"
-page = "16"
+page = "18"
 id = "c2_n3"
 symbol = "iec/contacts/no"
 tag = "=CRN+CAB2-K8"
@@ -4575,20 +4575,20 @@ at = [30.0, 64.0]
 
 [[element]]
 kind = "interruption"
-page = "16"
+page = "18"
 id = "c2_n4"
 name = "C2.QC_OUT"
 at = [30.0, 88.0]
 
 [[element]]
 kind = "junction"
-page = "16"
+page = "18"
 id = "c2_j0"
 at = [30.0, 32.0]
 
 [[element]]
 kind = "symbol"
-page = "16"
+page = "18"
 id = "c2_n10"
 symbol = "iec/contacts/nc"
 tag = "=CRN+CAB2-Q11"
@@ -4596,7 +4596,7 @@ at = [70.0, 40.0]
 
 [[element]]
 kind = "symbol"
-page = "16"
+page = "18"
 id = "c2_n11"
 symbol = "iec/contacts/nc"
 tag = "=CRN+CAB2-Q21"
@@ -4604,7 +4604,7 @@ at = [70.0, 64.0]
 
 [[element]]
 kind = "symbol"
-page = "16"
+page = "18"
 id = "c2_n12"
 symbol = "iec/contacts/nc"
 tag = "=CRN+CAB2-Q22"
@@ -4612,13 +4612,13 @@ at = [70.0, 88.0]
 
 [[element]]
 kind = "junction"
-page = "16"
+page = "18"
 id = "c2_j1"
 at = [70.0, 112.0]
 
 [[element]]
 kind = "symbol"
-page = "16"
+page = "18"
 id = "c2_n20"
 symbol = "iec/contacts/nc"
 tag = "=CRN+CAB2-K8"
@@ -4626,7 +4626,7 @@ at = [70.0, 120.0]
 
 [[element]]
 kind = "symbol"
-page = "16"
+page = "18"
 id = "c2_n21"
 symbol = "iec/contacts/no"
 tag = "=CRN+CAB2-K9"
@@ -4634,13 +4634,13 @@ at = [90.0, 120.0]
 
 [[element]]
 kind = "junction"
-page = "16"
+page = "18"
 id = "c2_j2"
 at = [70.0, 144.0]
 
 [[element]]
 kind = "symbol"
-page = "16"
+page = "18"
 id = "c2_n22"
 symbol = "iec/coils/relay"
 tag = "=CRN+CAB2-K9"
@@ -4648,7 +4648,7 @@ at = [70.0, 152.0]
 
 [[element]]
 kind = "feed"
-page = "16"
+page = "18"
 id = "c2_n23"
 potential = "C2.0V48"
 at = [70.0, 184.0]
@@ -4656,7 +4656,7 @@ down = true
 
 [[element]]
 kind = "interruption"
-page = "16"
+page = "18"
 id = "c2_n30"
 name = "C2.QC_KEY"
 at = [150.0, 24.0]
@@ -4664,7 +4664,7 @@ leaves_down = true
 
 [[element]]
 kind = "symbol"
-page = "16"
+page = "18"
 id = "c2_n31"
 symbol = "iec/coils/relay"
 tag = "=CRN+CAB2-K8"
@@ -4672,7 +4672,7 @@ at = [150.0, 40.0]
 
 [[element]]
 kind = "feed"
-page = "16"
+page = "18"
 id = "c2_n32"
 potential = "C2.0V48"
 at = [150.0, 72.0]
