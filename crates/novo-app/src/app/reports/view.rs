@@ -61,7 +61,7 @@ pub(crate) struct ReportsView {
     /// Put the cursor row in view on the next frame.
     reveal: bool,
     /// The object the clicked row describes, for the status bar.
-    picked: Option<AnyId>,
+    pub(in crate::app) picked: Option<AnyId>,
     /// Name of the report template the PDF button prints through; `None`
     /// is the plain report layout.
     pub(in crate::app) template: Option<String>,
@@ -564,9 +564,9 @@ impl NovoApp {
             None
         } else {
             egui::ScrollArea::both()
-                // Each report keeps its own place: a scroll in one hid the first columns of
-                // the next.
-                .id_salt(("report_page", id.as_str()))
+                // Each report keeps its own place: scrolling the device list sideways must
+                // not open the wire list at its far end (PC2-283).
+                .id_salt(("report_rows", &id))
                 .auto_shrink(false)
                 .show(ui, |ui| {
                     let mut jump = None;

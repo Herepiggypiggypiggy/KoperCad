@@ -1248,6 +1248,45 @@ pub(super) fn hide_split_poles(
     }
 }
 
+/// What the card and a hovered wire say while a metering lesson keeps the live colours off.
+pub(super) const COLOURS_OFF: &str =
+    "Live colours are off in this lesson: a plain wire is not proven dead. Meter it.";
+
+/// Puts the contacts of `devices` in `shown` where a healthy plant with the same coils in
+/// would have them, so a hidden fault in one of them is not drawn.
+fn draw_as_commanded(
+    project: &Project,
+    shown: &mut PoleState,
+    devices: &[&str],
+    hand: &PoleState,
+    forced: &BTreeSet<SymbolId>,
+    energized: &BTreeSet<SymbolId>,
+    clock: &Clock,
+) {
+    let devices: BTreeSet<_> = devices
+        .iter()
+        .filter_map(|tag| novo_sim::inject::device_by_text(project, tag).ok())
+        .collect();
+    if devices.is_empty() {
+        return;
+    }
+    let healthy = settle_timed(
+        project,
+        &project.netlist(),
+        hand,
+        forced,
+        energized,
+        &mut clock.clone(),
+    );
+    for symbol in project.symbols() {
+        if symbol.device().is_some_and(|d| devices.contains(&d)) {
+            for group in 0..symbol.pass_through.len() {
+                shown.set(symbol.id, group, healthy.poles.is_closed(symbol.id, group));
+            }
+        }
+    }
+}
+
 /// `settled` with the contacts of hand buttons and switches put as the person left them, so
 /// that a defect in one of them is not drawn. Breakers keep what they did, except one of
 /// `burnt` (a hidden contact that does not close): its handle stands as it was left.
@@ -1599,6 +1638,8 @@ struct Snap {
     timing: Option<f64>,
     wires: Vec<LitWire>,
     legend: Legend,
+    /// Live colours are off (a metering lesson with a hidden fault).
+    blind: bool,
     badges: Vec<PoleBadge>,
     driven: BTreeSet<SymbolId>,
     energized: BTreeSet<SymbolId>,
@@ -1987,8 +2028,15 @@ impl NovoApp {
             .run
             .as_ref()
             .is_some_and(|r| r.lesson().kind == novo_learn::Kind::Selfcheck);
+        // A metering lesson keeps the live colours off until its planted fault is repaired.
+        let colours_off = self
+            .learn
+            .run
+            .as_ref()
+            .is_some_and(|r| r.lesson().hide_live_colours);
         let live = &mut self.wb.live;
-        let why_target = live.why;
+        let blind = colours_off && live.defects.any_masked();
+        let why_target = if blind { None } else { live.why };
         let hide_flow_marks = live.hide_flow;
         // The symbols a controller held at the end of the last frame (they are not for clicking).
         let controller_driven = live.ctl.driven().clone();
@@ -2000,17 +2048,32 @@ impl NovoApp {
         let solved = live.solved.as_ref().expect("solved above");
         let timing = solved.settled.timing.then_some(solved.settled.remaining);
         let wires = lit_wires(project, page, solved);
-        let legend = legend(&wires, project, page, solved);
+        let legend = if blind {
+            Legend::default()
+        } else {
+            legend(&wires, project, page, solved)
+        };
         // A hidden fault must not show on the handle: the dot of a burnt button contact is
         // drawn as its button stands (B5-11).
         let mut badges = if live.defects.any_masked() {
-            let shown = handle_poles(
+            let mut shown = handle_poles(
                 project,
                 page,
                 &live.poles,
                 &solved.settled.poles,
                 &live.defects.hidden_open_contacts(),
             );
+            if blind {
+                draw_as_commanded(
+                    project,
+                    &mut shown,
+                    &live.defects.hidden_contacts(),
+                    &live.poles,
+                    &live.forced,
+                    &solved.settled.energized,
+                    &live.clock,
+                );
+            }
             pole_badges(project, page, &shown)
         } else {
             pole_badges(project, page, &solved.settled.poles)
@@ -2170,7 +2233,7 @@ impl NovoApp {
                 .filter(|s| analysis.load(*s).is_none_or(|f| f.current > 1e-6))
                 .chain(energized.iter().copied())
                 .collect();
-        let flow = if hide_flow_marks {
+        let flow = if hide_flow_marks || blind {
             BTreeSet::new()
         } else {
             flow::flow_nets(
@@ -2187,6 +2250,7 @@ impl NovoApp {
             .map(|b| (b.symbol, symbol_name(project, b.symbol)))
             .collect();
         Some(Snap {
+            blind,
             page,
             viewport,
             dt,
@@ -2302,6 +2366,7 @@ impl NovoApp {
         let dead_wire = crate::theme::potentials().dead;
         let looks = wires
             .iter()
+            .filter(|_| !snap.blind)
             .map(|wire| {
                 let (color, width) = match &wire.live {
                     Live::Dead => (novo_theme::canvas::to_color32(dead_wire), 2.5),
@@ -2408,7 +2473,12 @@ impl NovoApp {
                     .net
                     .map(|net| super::sim::reading_text(analysis.net(net)));
                 let on_path = wire.net.is_some_and(|net| flow.contains(&net));
-                let text = wire_tip(&wire.live, colors, reading, on_path);
+                // With the colours off a reading would give the fault away too.
+                let text = if snap.blind {
+                    COLOURS_OFF.to_string()
+                } else {
+                    wire_tip(&wire.live, colors, reading, on_path)
+                };
                 egui::Area::new(egui::Id::new("live_wire_tip"))
                     .order(egui::Order::Tooltip)
                     .interactable(false)
@@ -2741,6 +2811,16 @@ impl NovoApp {
         snap: &Snap,
         hands: &mut Hands,
     ) -> CardOut {
+        let reveal_reset = self
+            .learn
+            .run
+            .as_ref()
+            .and_then(|r| r.step())
+            .is_some_and(|s| {
+                s.solve.iter().any(|op| {
+                    matches!(op, novo_learn::lesson::SolveOp::UiClick(u) if u.ui_click == "live.reset")
+                })
+            });
         let Some(doc) = self.backend.document() else {
             return CardOut::default();
         };
@@ -2893,6 +2973,9 @@ impl NovoApp {
                     });
                     ui.add_space(2.0);
                 }
+                if snap.blind {
+                    ui.add(egui::Label::new(egui::RichText::new(COLOURS_OFF).weak()).wrap());
+                }
                 if badges.is_empty() {
                     // What the plant does is still worth reading on a page that only has
                     // lamps and coils (walk, batch 25: a lesson sends the reader there).
@@ -2940,6 +3023,15 @@ impl NovoApp {
                             .small_button("Reset")
                             .on_hover_text("Back to the plant at rest");
                         reset_rect = Some(reset.rect);
+                        // A lesson step asks for Reset: the card may have been scrolled down
+                        // to a Why? answer, so bring the button back once (PC2-229).
+                        let seen = egui::Id::new("live_reset_revealed");
+                        if reveal_reset
+                            && !ui.ctx().data(|d| d.get_temp::<bool>(seen).unwrap_or(false))
+                        {
+                            ui.scroll_to_rect(reset.rect, Some(egui::Align::Center));
+                        }
+                        ui.ctx().data_mut(|d| d.insert_temp(seen, reveal_reset));
                         if reset.clicked() {
                             open_all = true;
                         }
@@ -3453,7 +3545,11 @@ impl NovoApp {
 
     /// A click on a coil badge picks the coil; on a PLC output badge it also switches the output.
     pub(super) fn live_coil_clicked(&mut self, coil: SymbolId, output: bool) {
-        self.live_select(coil);
+        // As for a pole badge: in a lesson a selection opens the Inspector over the lamp the
+        // step says to watch, so only a step that asks for one gets it (PC2-293).
+        if self.learn.run.is_none() || self.learn_asks_to_select() {
+            self.live_select(coil);
+        }
         self.learn_event(novo_learn::Event::Clicked(
             if output { "live.output" } else { "live.coil" }.to_owned(),
         ));
@@ -3619,6 +3715,7 @@ fn symbol_name(project: &Project, symbol: SymbolId) -> String {
 
 #[cfg(test)]
 mod tests {
+    mod blind;
     mod broken;
     mod changeover;
     mod dock_resize;

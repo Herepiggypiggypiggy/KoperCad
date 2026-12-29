@@ -187,6 +187,20 @@ pub struct Lineup {
     pub plan: Vec<FeederPlan>,
     /// Reserved feeder places of a one-enclosure lineup, drawn as blank modules.
     pub spares: usize,
+    /// Feeders a controller elsewhere starts or reads.
+    pub remote: Vec<RemoteFeeder>,
+}
+
+/// The signals between one feeder and a controller, each named for the continuation points
+/// that carry it to the controller's pages.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct RemoteFeeder {
+    /// The feeder's name.
+    pub feeder: String,
+    /// The controller's run command: an interface relay starts the feeder on Auto.
+    pub run: Option<String>,
+    /// The contactor's feedback contact to the controller.
+    pub feedback: Option<String>,
 }
 
 /// One enclosure of a lineup.
@@ -346,6 +360,7 @@ fn group(count: usize, name: &str, kind: FeederKind, cable_length_m: f64) -> Fee
 /// The production hall MCC: 21 feeders, 125 A incomer, 25 kA.
 pub fn hall() -> Lineup {
     Lineup {
+        remote: Vec::new(),
         id: "production-hall-mcc".into(),
         name: "Production hall MCC (example)".into(),
         description: "Production hall motor control centre in four enclosures (an incoming section and three feeder sections): 125 A incoming switch, 24 V DC control, 21 motor \
@@ -437,6 +452,7 @@ fn feeders_section(location: &str, title: &str, groups: Vec<FeederGroup>) -> Sec
 /// The process site: ten enclosures, 51 motors (24 on drives), PLC section, 400 A incomer, 50 kA.
 pub fn process_site() -> Lineup {
     Lineup {
+        remote: Vec::new(),
         id: "process-site".into(),
         name: "Process site (example)".into(),
         description: r#"A whole process site in one cabinet lineup: an incoming section with the 400 A main switch and the 24 V supply, and seven feeder sections of eight motors (four in each blower hall) and a ninth section of three 11 kW compressors on star-delta starters, 51 motors in all, and a PLC section (CPU, 16 running-feedback inputs, 8 field inputs, 8 outputs, 4 analog inputs) and a safety relay section (one two-channel emergency stop chain per plant area, a manual reset and two redundant contactors that drop the area's control supply) (raw water and process pumps and blowers on frequency drives with screened motor cables, mixers, conveyors and fans direct-on-line). Each section is its own enclosure (+CAB1 to +CAB11), sized from its parts, heat-checked and given its own cable entries and busbar; one emergency stop per bay of three feeders drops the control circuits of that bay. Maker parts are from the starter catalogue; parts marked generic have planning values only. The 400 V / 50 kA supply, ratings and cable lengths are planning values to replace with your own. Illustration, not a safety design."#
@@ -1352,6 +1368,7 @@ fn control_column(
     zone: &str,
     s0_pins: (&str, &str),
     pot: &str,
+    auto: bool,
 ) {
     let rel = format!("K{n}8");
     s.release_relay(s.tag(&rel), n);
@@ -1398,22 +1415,48 @@ fn control_column(
         (xr, 72.0),
         s.tag(&format!("S{n}2")),
     );
+    // With a controller, the selector's break contact keeps the hold contact out on Auto, so
+    // the controller's relay both starts and stops the motor.
+    let below = if auto { 24.0 } else { 0.0 };
+    let hand = auto.then(|| {
+        s.sym(
+            page,
+            "iec/contacts/nc",
+            (xr + 16.0, 72.0),
+            s.tag(&format!("S{n}3")),
+        )
+    });
     let hold = s.sym(
         page,
         "iec/contacts/no",
-        (xr + 16.0, 72.0),
+        (xr + 16.0, 72.0 + below),
         s.tag(&format!("K{n}")),
     );
-    let j4 = s.junction(page, (xr, 96.0));
+    let plc = auto.then(|| {
+        let on = s.sym(
+            page,
+            "iec/contacts/no",
+            (xr + 36.0, 72.0),
+            s.tag(&format!("S{n}3")),
+        );
+        let relay = s.sym(
+            page,
+            "iec/contacts/no",
+            (xr + 36.0, 96.0),
+            s.tag(&format!("K{n}9")),
+        );
+        (on, relay)
+    });
+    let j4 = s.junction(page, (xr, 96.0 + below));
     let coil = s.sym(
         page,
         "iec/coils/contactor",
-        (xr, 112.0),
+        (xr, 112.0 + below),
         s.tag(&format!("K{n}")),
     );
-    let f0 = s.feed_dir(page, "0V", (xr, 132.0), false, true);
+    let f0 = s.feed_dir(page, "0V", (xr, 132.0 + below), false, true);
 
-    let xl = x0 + 84.0;
+    let xl = x0 + if auto { 104.0 } else { 84.0 };
     let l24 = s.feed(page, "+24V", (xl, 24.0), false);
     let lk = s.sym(page, "iec/contacts/no", (xl, 40.0), s.tag(&format!("K{n}")));
     let lamp = s.sym(
@@ -1440,9 +1483,27 @@ fn control_column(
     w(s, format!("{f24b}:1"), format!("{rrun}:23"), &[]);
     w(s, format!("{rrun}:24"), j3.clone(), &[]);
     w(s, j3.clone(), format!("{start}:13"), &[]);
-    w(s, j3, format!("{hold}:13"), &[(xr + 16.0, 64.0)]);
-    w(s, format!("{start}:14"), j4.clone(), &[]);
-    w(s, format!("{hold}:14"), j4.clone(), &[(xr + 16.0, 96.0)]);
+    match (hand, plc) {
+        (Some(hand), Some((on, relay))) => {
+            let j5 = s.junction(page, (xr + 16.0, 64.0));
+            let j6 = s.junction(page, (xr + 16.0, 120.0));
+            w(s, j3, j5.clone(), &[]);
+            w(s, j5.clone(), format!("{hand}:11"), &[]);
+            w(s, format!("{hand}:12"), format!("{hold}:13"), &[]);
+            w(s, format!("{hold}:14"), j6.clone(), &[]);
+            w(s, j5, format!("{on}:23"), &[(xr + 36.0, 64.0)]);
+            w(s, format!("{on}:24"), format!("{relay}:13"), &[]);
+            w(s, format!("{relay}:14"), j6.clone(), &[(xr + 36.0, 120.0)]);
+            w(s, j6, j4.clone(), &[]);
+            w(s, format!("{start}:14"), j4.clone(), &[]);
+        }
+        // The wire order of a feeder with local control only is part of the shipped examples.
+        _ => {
+            w(s, j3, format!("{hold}:13"), &[(xr + 16.0, 64.0)]);
+            w(s, format!("{start}:14"), j4.clone(), &[]);
+            w(s, format!("{hold}:14"), j4.clone(), &[(xr + 16.0, 96.0)]);
+        }
+    }
     w(s, j4, format!("{coil}:A1"), &[]);
     w(s, format!("{coil}:A2"), format!("{f0}:1"), &[]);
     w(s, format!("{l24}:1"), format!("{lk}:23"), &[]);
@@ -1601,7 +1662,15 @@ fn power_feeder(
 }
 
 /// The control column of feeder `n`, the `j`-th on its control page.
-fn control_feeder(s: &mut Draft, page: &str, j: usize, n: usize, zone: &str, pot: &str) {
+fn control_feeder(
+    s: &mut Draft,
+    page: &str,
+    j: usize,
+    n: usize,
+    zone: &str,
+    pot: &str,
+    auto: bool,
+) {
     let pins = if j == 0 {
         ("11".to_owned(), "12".to_owned())
     } else {
@@ -1616,7 +1685,68 @@ fn control_feeder(s: &mut Draft, page: &str, j: usize, n: usize, zone: &str, pot
         zone,
         (&pins.0, &pins.1),
         pot,
+        auto,
     );
+}
+
+/// The signals between the feeders and their controller, three feeders to a page: the run
+/// command comes in to an interface relay, the contactor's contact goes back as feedback.
+fn controller_pages(s: &mut Draft, title: &str, list: &[(usize, &RemoteFeeder)]) {
+    const HAND_AUTO: &str = "SEL-22MM-HAND-AUTO";
+    if list.iter().any(|(_, r)| r.run.is_some()) && s.articles.iter().all(|a| a.id != HAND_AUTO) {
+        s.article(
+            HAND_AUTO,
+            "Selector switch 22 mm, 2 position, 1 make and 1 break contact",
+            (40.0, 60.0, 60.0),
+            0.0,
+            &[],
+        );
+    }
+    for (pi, chunk) in list.chunks(3).enumerate() {
+        let page = s.page(&format!("{title}: {}", pi + 1));
+        for (j, (n, r)) in chunk.iter().enumerate() {
+            let x = 40.0 + 120.0 * j as f64;
+            let w = |s: &mut Draft, a: String, b: String| s.wire(&page, &a, &b, 0.75, &[], None);
+            if let Some(run) = &r.run {
+                let from = station::link(s, &page, (x, 32.0), run, true);
+                let tag = s.tag(&format!("K{n}9"));
+                let coil = s.sym(&page, "iec/coils/relay", (x, 72.0), tag.clone());
+                let zero = s.feed_dir(&page, "0V", (x, 112.0), false, true);
+                w(s, format!("{from}:1"), format!("{coil}:A1"));
+                w(s, format!("{coil}:A2"), format!("{zero}:1"));
+                // The relay is the article of the release relay, listed with every feeder.
+                s.device(
+                    tag,
+                    format!("{} run command relay", r.feeder),
+                    Part::Article("RELAY-4CO-24VDC".into()),
+                );
+                s.device(
+                    s.tag(&format!("S{n}3")),
+                    format!("{} hand or auto", r.feeder),
+                    Part::Article(HAND_AUTO.into()),
+                );
+            }
+            if let Some(feedback) = &r.feedback {
+                let from = s.feed(&page, "+24V", (x + 48.0, 32.0), false);
+                let contact = s.sym(
+                    &page,
+                    "iec/contacts/no",
+                    (x + 48.0, 72.0),
+                    s.tag(&format!("K{n}")),
+                );
+                let to = station::link(s, &page, (x + 48.0, 112.0), feedback, false);
+                w(s, format!("{from}:1"), format!("{contact}:33"));
+                w(s, format!("{contact}:34"), format!("{to}:1"));
+            }
+        }
+        if chunk.iter().any(|(_, r)| r.run.is_some()) {
+            s.text(
+                &page,
+                "Auto: the controller starts and stops the motor. Its program must drop the run command after a stop.",
+                (40.0, 140.0),
+            );
+        }
+    }
 }
 
 struct Feeder {
@@ -1627,6 +1757,18 @@ struct Feeder {
 }
 
 impl Lineup {
+    /// A section numbers its feeders, a group of one included (`Pump 1` for the group `Pump`).
+    fn remote_of(&self, feeder: &str) -> Option<&RemoteFeeder> {
+        self.remote.iter().find(|r| r.feeder == feeder).or_else(|| {
+            let group = feeder.strip_suffix(" 1")?;
+            self.remote.iter().find(|r| r.feeder == group)
+        })
+    }
+
+    fn runs(&self, feeder: &str) -> bool {
+        self.remote_of(feeder).is_some_and(|r| r.run.is_some())
+    }
+
     fn sectioned(&self) -> bool {
         !self.sections.is_empty()
     }
@@ -1974,10 +2116,17 @@ impl Lineup {
                 format!("Emergency stop bay {bay}"),
                 Part::Article("ESTOP-22MM-2NC".into()),
             );
-            for j in 0..chunk.len() {
-                control_feeder(s, &page, j, first + j + 11, &zone, "+24V");
+            for (j, f) in chunk.iter().enumerate() {
+                let auto = self.runs(&f.name);
+                control_feeder(s, &page, j, first + j + 11, &zone, "+24V", auto);
             }
         }
+        let remote: Vec<(usize, &RemoteFeeder)> = feeders
+            .iter()
+            .enumerate()
+            .filter_map(|(i, f)| Some((i + 11, self.remote_of(&f.name)?)))
+            .collect();
+        controller_pages(s, "Controller signals", &remote);
         spare_places(s, self.spares, feeders.len() + 11);
         Ok(())
     }
@@ -2126,10 +2275,17 @@ impl Lineup {
                     } else if mine[k].kind.starter == Starter::Reversing {
                         reversing::control(s, &page, 40.0, n + k, &zone, &pot);
                     } else {
-                        control_feeder(s, &page, j, n + k, &zone, &pot);
+                        let auto = self.runs(&mine[k].name);
+                        control_feeder(s, &page, j, n + k, &zone, &pot, auto);
                     }
                 }
             }
+            let remote: Vec<(usize, &RemoteFeeder)> = mine
+                .iter()
+                .enumerate()
+                .filter_map(|(k, f)| Some((n + k, self.remote_of(&f.name)?)))
+                .collect();
+            controller_pages(s, &format!("{}: controller signals", sec.title), &remote);
             spare_places(s, sec.spares, n);
             n += mine.len();
         }
