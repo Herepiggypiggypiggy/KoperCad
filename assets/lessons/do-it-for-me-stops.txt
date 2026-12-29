@@ -436,6 +436,7 @@ tin207-estop-circuit/standard
 wire-it/back
 wire-it/run
 wire-it/show-all
+wire-it/step-duct
 wire-it/step-on
 wire-numbers/preview
 wire-numbers/renumber
