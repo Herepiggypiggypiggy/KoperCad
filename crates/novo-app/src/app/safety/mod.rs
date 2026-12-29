@@ -591,7 +591,9 @@ fn body(ui: &mut egui::Ui, win: &mut SafetyWindow, copy: &mut Option<String>) {
     if docked {
         content(ui);
     } else {
-        egui::ScrollArea::vertical().max_width(room).show(ui, content);
+        egui::ScrollArea::vertical()
+            .max_width(room)
+            .show(ui, content);
     }
 }
 
