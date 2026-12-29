@@ -117,10 +117,12 @@ Het is één groepsbewerking, één undo-stap, en de kastcontroles melden wat de
 how = [
   "Select two devices with Shift+click.",
   "Press {key:view.command_palette}, type **align** and pick one of the Align rows.",
+  "If one device lands inside the other with a red cross, that is the Cabinet check at work: press {key:edit.undo} to put it back.",
 ]
 how_nl = [
   "Selecteer twee apparaten met Shift+klik.",
   "Druk op {key:view.command_palette}, typ **align** en kies een van de Align-rijen.",
+  "Komt het ene apparaat in het andere te staan met een rood kruis, dan is dat de kastcontrole aan het werk: druk op {key:edit.undo} om het terug te zetten.",
 ]
 manual = "needs a selection made with the pointer in the 3D view"
 
