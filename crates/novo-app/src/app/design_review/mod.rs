@@ -403,6 +403,14 @@ impl NovoApp {
     /// picked on the drawing by one of its cores (walk KOP-401: the defect is cable W1).
     fn selected_review_subject(&self) -> Option<String> {
         let project = self.backend.document()?.project();
+        // On the cabinet the choice is the device picked there, never a leftover on a page.
+        if self.workspace() == Workspace::Cabinet {
+            let [id] = self.cabinet_selected()[..] else {
+                return None;
+            };
+            let device = project.devices().find(|d| d.id.raw() == id)?;
+            return Some(device.tag.to_string());
+        }
         // In Reports the row clicked last is what the person sees selected; the
         // drawing's selection follows only when the drawing is shown (B7-715).
         if self.workspace() == Workspace::Reports && self.reports_view.picked.is_some() {

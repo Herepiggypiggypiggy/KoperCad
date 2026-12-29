@@ -84,6 +84,24 @@ type InputValue = (String, bool);
 
 /// The numbers a device states for the calculations: property key, label,
 /// unit and what a typical entry looks like. `trip_curve` is a letter.
+/// A calculation note as a person reads it: property keys such as `load_inertia_kgm2` become the
+/// names the Inspector gives those fields (PC2-262).
+pub(super) fn with_field_names(note: &str) -> String {
+    note.split_inclusive(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+        .map(|piece| {
+            let word = piece.trim_end_matches(|c: char| !(c.is_ascii_alphanumeric() || c == '_'));
+            let name = word
+                .contains('_')
+                .then(|| DEVICE_INPUTS.iter().find(|(key, ..)| *key == word))
+                .flatten();
+            match name {
+                Some((_, label, ..)) => format!("{label}{}", &piece[word.len()..]),
+                None => piece.to_owned(),
+            }
+        })
+        .collect()
+}
+
 pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 59] = [
     ("rated_current_a", "Rated current", "A", "16"),
     ("loop_supply_v", "Loop supply voltage", "V", "24"),
@@ -2505,9 +2523,9 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
                     }
                     select_whole_value(ui, &field, &text);
                     field.on_hover_text(if *from_part {
-                        format!("{key}: from the part. Type to override on this device.")
+                        format!("{label}: from the part. Type to override on this device.")
                     } else {
-                        (*key).to_owned()
+                        (*label).to_owned()
                     })
                 });
                 if r.has_focus() {
@@ -3165,6 +3183,23 @@ mod plant_row_tests {
             assert!(input_applies("leakage_ma", letter, false), "{letter}");
         }
         assert!(!input_applies("leakage_ma", "S", false));
+    }
+}
+
+#[cfg(test)]
+mod field_name_tests {
+    #[test]
+    fn a_note_names_fields_as_the_inspector_does() {
+        assert_eq!(
+            super::with_field_names(
+                "load inertia not stated (load_inertia_kgm2): taken (estimate)"
+            ),
+            "load inertia not stated (Load inertia): taken (estimate)"
+        );
+        assert_eq!(
+            super::with_field_names("some_other_key, ok"),
+            "some_other_key, ok"
+        );
     }
 }
 

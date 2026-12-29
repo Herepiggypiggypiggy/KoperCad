@@ -564,9 +564,9 @@ impl NovoApp {
             None
         } else {
             egui::ScrollArea::both()
-                // Each report keeps its own place: a scroll in one hid the first columns of
-                // the next.
-                .id_salt(("report_page", id.as_str()))
+                // Each report keeps its own place: scrolling the device list sideways must
+                // not open the wire list at its far end (PC2-283).
+                .id_salt(("report_rows", &id))
                 .auto_shrink(false)
                 .show(ui, |ui| {
                     let mut jump = None;
