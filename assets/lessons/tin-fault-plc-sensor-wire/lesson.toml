@@ -2,7 +2,7 @@
 # Base: the spec-built PLC cabinet (examples/plc-cabinet).
 format = 1
 id = "tin-fault-plc-sensor-wire"
-version = 1
+version = 2
 status = "early"
 kind = "challenge"
 title = "Fault: the flow switch never reaches the PLC"
@@ -20,6 +20,7 @@ topics = ["simulation", "live", "troubleshooting", "fault-finding", "plc"]
 needs = ["live-view"]
 next = ["tin-fault-plc-input-dead"]
 project = "@example:plc-cabinet"
+hide_live_colours = true
 page = "Digital inputs: machine"
 
 [[step]]

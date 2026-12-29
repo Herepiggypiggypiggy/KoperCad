@@ -20,6 +20,7 @@ topics = ["simulation", "live", "troubleshooting", "fault-finding", "earth fault
 needs = ["live-view"]
 next = ["tin-fault-two-coil-and-pole"]
 project = "@example"
+hide_live_colours = true
 page = "Control circuit"
 
 [[step]]

@@ -355,11 +355,21 @@ in the documentation.",
                 ui.separator();
                 ui.add_space(12.0);
                 let view_before = win.view;
-                let (_, tab_rects) = widgets::segmented_with_rects(
-                    ui,
-                    &mut win.view,
-                    &["Functions and calculator", "Safe distance and stop"],
-                );
+                // Wrapping row: a docked window about 300 px wide is narrower than both tabs
+                // side by side, and a row that runs on makes the whole window scroll sideways.
+                let mut tab_rects = Vec::new();
+                ui.horizontal_wrapped(|ui| {
+                    for (i, label) in ["Functions and calculator", "Safe distance and stop"]
+                        .into_iter()
+                        .enumerate()
+                    {
+                        let response = widgets::segment(ui, label, win.view == i);
+                        tab_rects.push((response.rect, response.clicked()));
+                        if response.clicked() {
+                            win.view = i;
+                        }
+                    }
+                });
                 if win.view != view_before {
                     tab_clicked = Some(["safety.tab.functions", "safety.tab.distance"][win.view.min(1)]);
                 }
