@@ -65,6 +65,8 @@ fn the_work_cards_say_what_the_work_cards_lesson_quotes() {
         "Template, scale 1:2, NOT true size",
         // Device card of a device on a rail.
         "Nothing to drill: the rail holds it",
+        // Device card of a device screwed to the plate (-S0).
+        "Top left corner of the device: 10 mm from the left edge, 10 mm from the top edge",
         // Duct card: the planning rule for the fixings.
         "Top left corner: 20 mm from the left edge, 10 mm from the top edge",
         "Fixing (a planning rule, not a datasheet",

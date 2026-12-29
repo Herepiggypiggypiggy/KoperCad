@@ -1966,8 +1966,9 @@ fn walk_card(
         end(ui, "FROM", &step.from, &step.ferrule_from);
         end(ui, "TO  ", &step.to, &step.ferrule_to);
         let mut facts = Vec::new();
-        if let Some(mm) = step.length_mm {
-            facts.push(format!("cut length {mm:.0} mm"));
+        if let Some(mm) = step.cut_mm {
+            let tilde = if step.cut_estimated { "~" } else { "" };
+            facts.push(format!("cut length {tilde}{mm:.0} mm"));
         }
         if let Some(s) = step.cross_section_mm2 {
             facts.push(format!("{s} mm\u{b2}"));
