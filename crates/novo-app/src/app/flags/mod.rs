@@ -209,7 +209,10 @@ pub(super) fn emc_title(rule: &str) -> &'static str {
 pub(super) fn is_unchecked(kind: ProblemKind) -> bool {
     matches!(
         kind,
-        ProblemKind::DepthUnknown | ProblemKind::GuessedWire | ProblemKind::UnsizedDuct
+        ProblemKind::DepthUnknown
+            | ProblemKind::GuessedWire
+            | ProblemKind::UnsizedDuct
+            | ProblemKind::NotChecked
     )
 }
 
