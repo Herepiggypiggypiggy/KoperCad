@@ -397,3 +397,31 @@ fn a_motor_cable_without_a_length_is_not_passed_on_the_panel_wire() {
     let (got, text) = status(&sheet(&doc), "Voltage drop");
     assert_eq!(got, Status::Pass, "{text}");
 }
+
+#[test]
+fn wires_of_one_number_are_listed_once() {
+    let (mut doc, ms) = starter();
+    let fed = feed(&mut doc, &ms, 6.0, 5.0);
+    let others: Vec<WireId> = doc
+        .project()
+        .wires()
+        .map(|w| w.id)
+        .filter(|w| *w != fed)
+        .collect();
+    doc.transact("One number", |tx| {
+        for wire in &others {
+            tx.update::<Wire>(*wire, |w| {
+                w.number = Some("17".into());
+                w.cross_section_mm2 = Some(2.5);
+            })?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    for c in sheet(&doc).circuits {
+        let mut lines = c.unchecked.clone();
+        lines.sort();
+        lines.dedup();
+        assert_eq!(lines.len(), c.unchecked.len(), "{:?}", c.unchecked);
+    }
+}
