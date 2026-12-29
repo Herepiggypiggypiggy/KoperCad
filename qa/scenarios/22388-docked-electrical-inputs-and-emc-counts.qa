@@ -1,0 +1,21 @@
+@title Docked Electrical inputs rows fit the column; the EMC check says what it counts (PC2-240, PC2-237)
+@area Check
+@sizes 1366x768 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text "Electrical inputs"
+wait 6
+key Enter
+wait 20
+shot 01-electrical
+check_layout
+key ctrl+k
+wait 4
+text "EMC check"
+wait 6
+key Enter
+wait 20
+expect "Counted over every wire in the project."
+shot 02-emc

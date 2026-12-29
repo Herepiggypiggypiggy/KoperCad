@@ -523,12 +523,12 @@ fn the_view_3d_lesson_quotes_the_rail_and_the_depths_towards_the_door() {
 #[test]
 fn the_simulate_3d_lesson_quotes_the_panel_and_the_chip_words() {
     use crate::app::heat::status::SimStatus;
-    use crate::app::view3d::heat_view::phase_line;
-    // "Simulating: the picture improves as each level finishes."
-    assert_eq!(
-        phase_line(true, false, false).0,
-        "Simulating: the picture improves as each level finishes."
-    );
+    // "Preliminary: no verdict until the result has settled."
+    let view = include_str!("../view3d/heat_view.rs");
+    assert!(view.contains("\"Preliminary: \""));
+    assert!(view.contains("\"no verdict until the result has settled.\""));
+    // "With Auto ticked ... a new run starts by itself."
+    assert!(include_str!("../heat/live.rs").contains(".checkbox(&mut auto, \"Auto\")"));
     // "Heat: out of date, simulate again"
     assert_eq!(
         SimStatus::OutOfDate.text(),
@@ -608,20 +608,21 @@ fn circuit_protects_cable_quotes_the_overload_row_of_the_pump_breaker() {
         })
         .unwrap();
     };
-    // Steps "rated", "length", "load", "read": 6.3 A, 25 m, 5 A.
-    set(&mut doc, 6.3, 5.0);
+    // Steps "rated", "length", "load", "read": set to 5 A, 25 m, 4.7 A.
+    set(&mut doc, 5.0, 4.7);
     let (status, text) = overload(&doc).expect("judged now");
     assert_eq!(status, "Pass");
-    assert!(text.contains("Ib 5 A ≤ In 6.3 A ≤ Iz 16.8 A"), "{text}");
-    // Steps "predict" and "bigger": a 9 A load on the 6.3 A breaker.
-    set(&mut doc, 6.3, 9.0);
+    assert!(text.contains("Ib 4.7 A ≤ In 5 A ≤ Iz 16.8 A"), "{text}");
+    // Steps "predict" and "bigger": a 9 A load on the breaker set to 5 A.
+    set(&mut doc, 5.0, 9.0);
     let (status, text) = overload(&doc).unwrap();
     assert_eq!(status, "Fail");
     assert!(
-        text.contains("the load draws 9 A but the device is rated 6.3 A"),
+        text.contains("the load draws 9 A but the device is rated 5 A"),
         "{text}"
     );
-    // Step "fix": a 10 A breaker.
+    // Steps "part" and "fix": the 7 to 10 A part, set to 10 A.
+    super::claims_calc_tests::fit(&mut doc, q1, "3RV2011-1JA10");
     set(&mut doc, 10.0, 9.0);
     let (status, text) = overload(&doc).unwrap();
     assert_eq!(status, "Pass");

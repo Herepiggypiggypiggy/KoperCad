@@ -1,0 +1,18 @@
+@title Issues: rows for the poles of one fuse say which wire they mean
+@area Learn
+@sizes 1366x768 1920x1080
+# Ledger B7-703: three identical thin-wire rows with nothing to tell them apart.
+fresh
+click_text "Learn…"
+wait 15
+click_text "All lessons"
+wait 15
+click_text "Design review"
+wait 10
+click_text "Open flawed project"
+wait 40
+click_anchor issue.pill
+wait 20
+expect "(wire "
+shot issue-rows
+check_layout
