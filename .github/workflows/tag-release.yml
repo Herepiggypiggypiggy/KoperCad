@@ -2,7 +2,8 @@ name: Tag a release
 
 # Started by hand only (Actions > Tag a release > Run workflow). Creates the
 # tag on a commit of main and starts the Windows installer workflow on that
-# tag, whose release job then makes the release (a draft for -rc tags).
+# tag, whose release job then makes the release (a draft for -rc tags, unless
+# "publish" is ticked).
 # Needed because tags pushed with the workflow token do not start workflows,
 # and some automation sessions cannot push tags.
 on:
@@ -14,6 +15,10 @@ on:
       sha:
         description: "Full 40 character commit sha on main to tag"
         required: true
+      publish:
+        description: "Publish a -rc tag as a public pre-release instead of a draft"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -26,6 +31,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ inputs.tag }}
       SHA: ${{ inputs.sha }}
+      PUBLISH: ${{ inputs.publish }}
     steps:
       - name: Check the inputs
         run: |
@@ -42,4 +48,4 @@ jobs:
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$SHA"
       - name: Build the installer and make the release from the tag
-        run: gh workflow run package-windows.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG"
+        run: gh workflow run package-windows.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG" -f "publish=$PUBLISH"

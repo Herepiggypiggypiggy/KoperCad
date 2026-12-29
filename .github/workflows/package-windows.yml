@@ -11,6 +11,11 @@ on:
       - "assets/branding/**"
       - ".github/workflows/package-windows.yml"
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "On a -rc tag: publish the pre-release instead of leaving a draft"
+        type: boolean
+        default: false
 
 # A newer push to the same pull request supersedes the running check, so
 # stale runs stop holding runners (and the experimental build's publish job
@@ -530,6 +535,7 @@ jobs:
           TAG: ${{ github.ref_name }}
           ADDON_SIGNED: ${{ needs.controllers-addon.outputs.signed }}
           SCHEMA: ${{ needs.verify-release-files.outputs.schema }}
+          PUBLISH: ${{ inputs.publish }}
         run: |
           set -euo pipefail
           cd release
@@ -539,8 +545,12 @@ jobs:
           # The add-on package is built on Linux; list it in the same checksum file.
           sha256sum controllers-*.kcaddon >> SHA256SUMS
           sha256sum -c SHA256SUMS
-          flags=(--prerelease)
-          case "$TAG" in *-rc*) flags+=(--draft) ;; esac
+          # A final version is a normal release, so `releases/latest` and update tools find it. A
+          # release candidate is a pre-release, and a draft unless this run was started with `publish`.
+          case "$TAG" in
+            *-rc*) flags=(--prerelease); [ "$PUBLISH" = true ] || flags+=(--draft) ;;
+            *) flags=(--latest) ;;
+          esac
           if [ -f RELEASE-NOTES.md ]; then
             cp RELEASE-NOTES.md notes.md
           else
@@ -570,6 +580,7 @@ jobs:
           # `gh release view` does not find draft releases by tag, so look in the list.
           if gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName --jq '.[].tagName' | grep -qx "$TAG"; then
             gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber KoperCAD-*-setup.exe KoperCAD-*-portable.zip controllers-*.kcaddon SHA256SUMS BUILD_INFO.txt
+            if [ "$PUBLISH" = true ]; then gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false; fi
           else
             gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag "${flags[@]}" \
               --title "KoperCAD ${TAG#v}" --notes-file notes.md \
