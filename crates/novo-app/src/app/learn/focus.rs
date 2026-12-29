@@ -29,6 +29,14 @@ fn pane_of_anchor(id: &str) -> Option<&'static str> {
         Some(MEASURE)
     } else if id == "live" || id.starts_with("live.") {
         Some(LIVE)
+    } else if id.starts_with("filter_plant.") {
+        Some("window:Filter plant")
+    } else if id.starts_with("air_unit.") {
+        Some("window:Air unit")
+    } else if id.starts_with("pump_pit.") {
+        Some("window:Pump pit")
+    } else if id == "cabinet.rails" {
+        Some("window:Rails and ducts")
     } else if id.starts_with("plc.") {
         Some(PLC)
     } else if id.starts_with("options.") || id.starts_with("variants.") {
@@ -68,6 +76,8 @@ fn pane_of_check(check: &Check) -> Option<&'static str> {
         Check::Gate(g) if g == "safety" => Some(SAFETY),
         // Reading with the meter, and isolating for it, are done on the Measure card.
         Check::Measured(_) | Check::ProvedDead(_) | Check::SupplyOff(_) => Some(MEASURE),
+        // The list it opens came folded to its title under the card (PC2-270).
+        Check::Command(c) if c == "cabinet.rails" => Some("window:Rails and ducts"),
         Check::Lit(_) | Check::PoleClosed(_) | Check::CoilOn(_) => Some(LIVE),
         // Putting a fault in is done on the Defects card, though what it then does shows live.
         Check::Fault(_) | Check::FaultsLeft(_) => Some(DEFECTS),

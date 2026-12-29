@@ -998,6 +998,11 @@ impl SchematicView {
         changes
     }
 
+    /// Whether the right-click menu of the drawing is showing.
+    pub fn menu_open(&self) -> bool {
+        self.menu.is_some()
+    }
+
     fn popup_open(&self) -> bool {
         self.insert.is_some() || self.rename.is_some() || self.menu.is_some()
     }

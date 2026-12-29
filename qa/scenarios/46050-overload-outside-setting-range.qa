@@ -1,0 +1,49 @@
+@title Calculations: the overload check fails on a current the breaker cannot be set to
+@area Checks
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# CHW-43: -Q1 is a 3.5 to 5 A motor protection breaker. With 10 A typed on it, Overload showed Pass.
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Design review
+wait 6
+key Enter
+wait 10
+click_text "Motor starter (example)"
+wait 4
+click_text "Pump station (example)"
+wait 4
+click_text "Open flawed project"
+wait 60
+click_text "2 warnings"
+wait 6
+key Escape
+wait 6
+key ctrl+k
+wait 4
+text "-Q1"
+wait 6
+key Enter
+wait 20
+click 1351 72
+wait 8
+scroll 1180 500 -350
+wait 8
+scroll 1180 500 80
+wait 8
+click_anchor inspector.rated_current
+key ctrl+a
+text "10"
+key Enter
+wait 15
+key ctrl+k
+wait 6
+text Calculations
+wait 6
+key Enter
+wait 30
+expect "outside the 3.5 to 5 A this part can be set to"
+shot calculations
+check_layout

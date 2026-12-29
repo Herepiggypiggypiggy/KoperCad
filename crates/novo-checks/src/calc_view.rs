@@ -13,7 +13,7 @@
 //! The ampacity tables are planning values until the user loads their
 //! licensed copy ([`TableSet::disclosure`] says which are in use).
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use novo_core::{
     AnyId, DeviceId, Endpoint, Netlist, PotentialKind, Project, SymbolInstance, SymbolRole, WireId,
@@ -230,6 +230,34 @@ pub(crate) fn calc_sheet_with(
             tables,
         ));
     }
+    // The motors behind a drive, and the tag of the drive.
+    let mut driven: BTreeMap<DeviceId, String> = BTreeMap::new();
+    for symbol in project
+        .symbols()
+        .filter(|s| crate::calc_checks::is_frequency_converter(s))
+    {
+        let SymbolRole::Device { device, .. } = symbol.role else {
+            continue;
+        };
+        if !done.insert(device) {
+            continue;
+        }
+        if let Some(found) = crate::calc_drive::drive_circuit(
+            &cx,
+            netlist,
+            network.as_ref(),
+            device,
+            voltage,
+            drop_limit,
+            tables,
+        ) {
+            let tag = project.device(device).map(|d| d.tag.to_string());
+            for motor in found.motors {
+                driven.insert(motor, tag.clone().unwrap_or_default());
+            }
+            circuits.push(found.entry);
+        }
+    }
     circuits.sort_by(|a, b| a.tag.cmp(&b.tag));
     pass_backed_up(project, netlist, &mut circuits);
 
@@ -243,6 +271,7 @@ pub(crate) fn calc_sheet_with(
         voltage,
         starters,
         tables,
+        &driven,
     );
     let panel = panel_entry(&cx, netlist);
 
@@ -610,7 +639,22 @@ fn circuit_entry(
             drop_limit_percent: drop_limit,
             notes,
         };
-        let report = evaluate(network, network.root(), &design, tables);
+        let mut report = evaluate(network, network.root(), &design, tables);
+        // A current the part cannot be set to is not a protection setting:
+        // the overload check cannot pass on it.
+        let unsettable = crate::checks::outside_setting_range(project, device);
+        let section_would_help = report.has_failure();
+        if let Some((stated, min, max)) = unsettable {
+            for r in report.rows.iter_mut().filter(|r| r.title == "Overload") {
+                r.status = crate::calc::circuit::Status::Fail;
+                r.text = format!(
+                    "the stated {} A is outside the {} to {} A this part can be set to: choose a part whose range holds it",
+                    crate::calc::num(stated),
+                    crate::calc::num(min),
+                    crate::calc::num(max)
+                );
+            }
+        }
         let failures = report.failures().count();
         if report
             .rows
@@ -623,8 +667,8 @@ fn circuit_entry(
                 crate::calc::num(section)
             ));
         }
-        let smallest = report
-            .has_failure()
+        // A thicker cable does not put a current inside the part's range.
+        let smallest = section_would_help
             .then(|| smallest_passing_section(network, network.root(), &design, tables))
             .map(|r| r.map(|(s, _)| s));
         let candidate = CircuitEntry {
@@ -695,6 +739,7 @@ fn motor_starters(
     voltage: f64,
     choice: StarterChoice,
     tables: &TableSet,
+    driven: &BTreeMap<DeviceId, String>,
 ) -> Vec<StarterEntry> {
     let project = cx.project;
     let catalog = Catalog::generic();
@@ -714,6 +759,23 @@ fn motor_starters(
             .device(device)
             .map(|d| d.tag.to_string())
             .unwrap_or_default();
+        // A drive starts its motor: a fuse, contactor and overload relay
+        // have no place behind it.
+        if let Some(drive) = driven.get(&device) {
+            out.push(StarterEntry {
+                motor: device,
+                tag,
+                missing: Vec::new(),
+                notes: vec![format!(
+                    "fed by the drive {drive}: no starter is proposed (the starting methods compare what would apply without it); its cable is judged under Circuits"
+                )],
+                result: None,
+                // The comparison of methods stays: it is how one sees what the
+                // drive saves over starting the motor without it.
+                starting: crate::motor_start::motor_start(cx, study, device),
+            });
+            continue;
+        }
         let mut missing = Vec::new();
         let mut notes = Vec::new();
         let current = project

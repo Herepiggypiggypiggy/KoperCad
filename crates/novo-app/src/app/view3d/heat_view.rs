@@ -198,6 +198,19 @@ pub(in crate::app) fn show(
                         if let Some(sol) = state.solution() {
                             jump = verdict_line(ui, &sol.snapshot, tag_of, stale, state.running());
                             let running = state.running();
+                            // An opening larger than its wall is cut down for
+                            // the run: said here, not behind the "?".
+                            for m in sol
+                                .messages
+                                .iter()
+                                .filter(|m| m.starts_with(crate::app::heat::settings::MISFIT))
+                            {
+                                ui.label(
+                                    egui::RichText::new(m)
+                                        .small()
+                                        .color(crate::theme::ui_palette().warning),
+                                );
+                            }
                             crate::app::heat::cooling::show(
                                 ui,
                                 &sol,
