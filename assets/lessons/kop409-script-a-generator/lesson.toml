@@ -245,7 +245,7 @@ options = [
 ]
 options_nl = [
   "Niets: de bouw weigert en schrijft geen bestand",
-  "Twee waarschuwingen over niet aangesloten punten, en check geeft 1 terug",
+  "Twee waarschuwingen over losse punten, check geeft 1",
   "De lamp wordt zonder draad getekend en check zegt No issues",
 ]
 answer = 1

@@ -68,7 +68,7 @@ expect = { predicted = true }
 solve = [ { choose = 1 } ]
 [step.predict]
 options = ["The badges are filled: something in the program commands every single output", "The badges are empty, but the wires are live and the loads are on", "The badges are empty and the loads are off"]
-options_nl = ["De bolletjes zijn gevuld: iets in het programma stuurt elke uitgang aan", "De bolletjes zijn leeg, maar de draden staan onder spanning en de belastingen zijn aan", "De bolletjes zijn leeg en de belastingen zijn uit"]
+options_nl = ["De bolletjes zijn gevuld: iets in het programma stuurt elke uitgang aan", "De bolletjes zijn leeg, maar de draden en belastingen staan aan", "De bolletjes zijn leeg en de belastingen zijn uit"]
 answer = 1
 why = "Nothing commands these outputs, yet they drive their pins. That splits the problem: the program is not the cause."
 why_nl = "Niets stuurt deze uitgangen aan, toch drijven ze hun pennen. Zo valt het probleem uiteen: het programma is niet de oorzaak."
