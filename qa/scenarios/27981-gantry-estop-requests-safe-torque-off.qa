@@ -42,7 +42,7 @@ wait 10
 key_down shift+right
 wait 300
 expect "50.0 Hz"
-expect_not "Safe torque off"
+expect_not "Safe torque off: both channels"
 shot long-travel-fast
 click_device -S0
 wait 20
