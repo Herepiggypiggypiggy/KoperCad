@@ -1321,13 +1321,17 @@ impl PageScene {
             }
             let mut placed = 0;
             for want in self.pin_labels[&id].clone() {
-                let alt = want.alt.as_deref().cloned();
-                let mut first = want;
-                first.alt = None;
+                // The places the name asks for, each naming the next.
+                let mut spots = Vec::new();
+                let mut next = Some(want);
+                while let Some(mut spot) = next {
+                    next = spot.alt.take().map(|a| *a);
+                    spots.push(spot);
+                }
+                let first = spots[0].clone();
+                let alt = spots.get(1).cloned();
                 // Beside the lead, else on its other side, else slid along the lead, so a
                 // crowded pin still shows its name (a printed drawing has no hover).
-                let mut spots = vec![first.clone()];
-                spots.extend(alt.clone());
                 for shift in [1.6_f32, 3.2] {
                     spots.extend(self.slid_along_lead(id, &first, shift));
                     spots.extend(
