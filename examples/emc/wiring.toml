@@ -48,6 +48,7 @@ page = "1"
 from = "jd1"
 to = "fd1:1"
 via = [[96.0, 116.0]]
+mm2 = 4.0
 
 [[wire]]
 page = "1"
@@ -80,6 +81,7 @@ page = "1"
 from = "jd2"
 to = "fd2:1"
 via = [[104.0, 120.0]]
+mm2 = 4.0
 
 [[wire]]
 page = "1"
@@ -112,6 +114,7 @@ page = "1"
 from = "jd3"
 to = "fd3:1"
 via = [[112.0, 124.0]]
+mm2 = 4.0
 
 [[wire]]
 page = "1"
