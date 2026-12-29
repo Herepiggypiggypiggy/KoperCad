@@ -352,12 +352,12 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `standards.save_pdf`: {ui:standards.save_pdf} shows **Save report as PDF**
 - `standards.ul508a`: {ui:standards.ul508a} shows **UL 508A**
 - `start.learn`: {ui:start.learn} shows **Learn**
-- `switcher.cabinet`: {ui:switcher.cabinet} shows **Cabinet chip**
-- `switcher.commissioning`: {ui:switcher.commissioning} shows **Commissioning chip**
-- `switcher.learn`: {ui:switcher.learn} shows **Learn chip**
-- `switcher.reports`: {ui:switcher.reports} shows **Reports chip**
-- `switcher.schematic`: {ui:switcher.schematic} shows **Schematic chip**
-- `switcher.view3d`: {ui:switcher.view3d} shows **3D chip**
+- `switcher.cabinet`: {ui:switcher.cabinet} shows **Cabinet**
+- `switcher.commissioning`: {ui:switcher.commissioning} shows **Commissioning**
+- `switcher.learn`: {ui:switcher.learn} shows **Learn**
+- `switcher.reports`: {ui:switcher.reports} shows **Reports**
+- `switcher.schematic`: {ui:switcher.schematic} shows **Schematic**
+- `switcher.view3d`: {ui:switcher.view3d} shows **3D**
 - `terminal.renumber_apply`: {ui:terminal.renumber_apply} shows **Renumber button**
 - `terminal.renumber_window`: {ui:terminal.renumber_window} shows **Renumber terminals window**
 - `variants.name`: {ui:variants.name} shows **Name of this choice**
