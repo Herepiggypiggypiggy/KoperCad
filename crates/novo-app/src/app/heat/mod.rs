@@ -1618,7 +1618,12 @@ pub(super) fn start_run(
                 layout_key: layout_key(input),
                 ambient: input.ambient,
                 plate: [plate.x, plate.y, plate.w, plate.h],
-                messages: bridge.report.messages_with_enclosure(),
+                messages: state
+                    .settings
+                    .misfits(&bridge.scenario.enclosure)
+                    .into_iter()
+                    .chain(bridge.report.messages_with_enclosure())
+                    .collect(),
                 enclosure: Some(bridge.scenario.enclosure.clone()),
                 duct_loss_w: crate::app::heat::cooling::duct_loss_w(&bridge.scenario),
                 wire_notes: wires.notes.clone(),
@@ -1744,7 +1749,12 @@ pub(super) fn paint_over(
     }
     if delta.is_none() && numbers {
         paint_peaks(&painter, cache, input, &to_screen, &badges);
-    } else if delta.is_none() && pictured && matches!(cache.source, Source::Synthetic) {
+    } else if delta.is_none()
+        && pictured
+        && matches!(cache.source, Source::Synthetic)
+        // Saved temperatures are on screen: no guess that asks to simulate.
+        && state.saved.is_none()
+    {
         paint_likely_hottest(&painter, cache, input, &to_screen);
     }
     // Over the hot-spot cards, so a card never hides the ring and the jet arrow.
@@ -2848,6 +2858,8 @@ fn legend(ctx: &egui::Context, rect: Rect, cache: &Cache, input: &Input, stale: 
                 for m in &sol.messages {
                     if is_enclosure_line(m) {
                         super::window_help::add(ctx, m.clone());
+                    } else if m.starts_with(settings::MISFIT) {
+                        warns.push((0, m.clone(), String::new()));
                     } else {
                         warns.push((3, m.clone(), String::new()));
                     }

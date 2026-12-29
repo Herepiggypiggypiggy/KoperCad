@@ -1,0 +1,19 @@
+@title Live view: a hold-to-run button latched with Shift+click says it is latched (B7-1097)
+@area Schematic
+key ctrl+k
+wait 4
+text live view
+wait 6
+click_text "The live view"
+wait 40
+key shift+l
+wait 20
+click_badge -S2 shift
+wait 90
+expect "latched"
+shot 01-latched-tooltip
+click_badge -S2 shift
+wait 90
+expect_not "latched"
+shot 02-released
+check_layout

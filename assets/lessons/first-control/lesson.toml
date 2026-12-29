@@ -88,10 +88,10 @@ id = "place-coil"
 title = "Place the coil"
 title_nl = "Plaats de spoel"
 text = """
-The coil of the contactor sits at the bottom. It becomes -K1. The first match, Relay coil, is the one to take.
+The coil of the contactor sits at the bottom. It becomes -K1. The picker also lists a Contactor coil; take the first match, Relay coil, which is what this lesson expects.
 """
 text_nl = """
-De spoel van de contactor staat onderaan. Hij wordt -K1. De eerste treffer, Relay coil, is de goede.
+De spoel van de contactor staat onderaan. Hij wordt -K1. De lijst toont ook een Contactor coil; neem de eerste treffer, Relay coil, want die verwacht deze les.
 """
 how = [
   "Tap {key:tool.place}, type **coil**, press Enter, click on the ring then press {key:edit.escape} before you click elsewhere.",

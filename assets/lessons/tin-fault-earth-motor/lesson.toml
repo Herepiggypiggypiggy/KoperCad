@@ -2,7 +2,7 @@
 # the resistance to earth of the three phases; the winding adds ohms on the healthy ones. Base: the Gate 1 motor starter.
 format = 1
 id = "tin-fault-earth-motor"
-version = 1
+version = 2
 status = "early"
 kind = "challenge"
 title = "Fault: start trips the overload relay"
@@ -20,6 +20,7 @@ topics = ["simulation", "live", "troubleshooting", "fault-finding", "earth fault
 needs = ["live-view"]
 next = ["tin-fault-two-coil-and-pole"]
 project = "@example"
+hide_live_colours = true
 page = "Control circuit"
 
 [[step]]
