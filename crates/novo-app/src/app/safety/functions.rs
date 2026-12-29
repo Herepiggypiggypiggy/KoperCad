@@ -1136,9 +1136,10 @@ fn parts_ui(
             // Two lines in a narrow pane: who and on what basis, then the numbers. A wrapping row
             // lost the typing in the value box, and one long row ran off the edge (B7-271).
             let narrow = ui.max_rect().width() < 640.0;
-            // Wrapping, with the two groups kept whole: name, device and basis plus Remove are
-            // about 440 px, wider than a docked pane.
-            ui.horizontal_wrapped(|ui| {
+            // In a narrow pane the row wraps, with the groups kept whole (name, device and basis
+            // plus Remove are about 440 px). Wide, it stays a plain row: the value box is in it,
+            // and a wrapping row loses the typing there.
+            let first_row = |ui: &mut egui::Ui| {
                 changed |= ui
                     .add(egui::TextEdit::singleline(&mut p.name).desired_width(110.0))
                     .changed();
@@ -1185,7 +1186,12 @@ fn parts_ui(
                 } else {
                     changed |= part_numbers(ui, p, i, &mut value_anchor, Some(&mut remove), true);
                 }
-            });
+            };
+            if narrow {
+                ui.horizontal_wrapped(first_row);
+            } else {
+                ui.horizontal(first_row);
+            }
             if narrow {
                 // Short lines: the whole of it was wider than a docked pane (about 440 px).
                 ui.horizontal(|ui| {
