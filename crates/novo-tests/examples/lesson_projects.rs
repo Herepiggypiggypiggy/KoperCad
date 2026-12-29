@@ -339,7 +339,7 @@ fn revisions_start(_: &mut Document, _: &MotorStarter) -> Result<()> {
 /// breaker was renamed, then revision B was issued.
 fn revisions_end(doc: &mut Document, s: &MotorStarter) -> Result<()> {
     doc.transact("Lesson A", |tx| {
-        tx.issue_revision("A", "2026-10-01", "TV", "First issue")?;
+        tx.issue_revision("A", "2026-10-01", "AB", "First issue")?;
         Ok(())
     })?;
     doc.transact("Lesson end", |tx| {
@@ -347,7 +347,7 @@ fn revisions_end(doc: &mut Document, s: &MotorStarter) -> Result<()> {
         tx.update::<Device>(s.f3, |d| {
             d.description = "Control circuit breaker 2 A".into()
         })?;
-        tx.issue_revision("B", "2026-10-15", "TV", "Larger pump motor")?;
+        tx.issue_revision("B", "2026-10-15", "AB", "Larger pump motor")?;
         Ok(())
     })?;
     Ok(())

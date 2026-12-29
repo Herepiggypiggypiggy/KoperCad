@@ -9,19 +9,25 @@
 //! and the auxiliary contacts of one contactor), so a contactor whose contacts sit on another
 //! page is not reported.
 //!
+//! A fail-safe PLC output counts as a safety output too: a digital output channel symbol
+//! (`iec/plc/digital_output`, one pin: the signal) whose device or part is marked fail-safe
+//! (property `failsafe`, or `plc.safe` on a safety module). Without that mark the app cannot tell
+//! a fail-safe output from an ordinary one, so an unmarked output is never judged; relay outputs
+//! (two pins, a contact) are not followed, as their common pin joins other circuits.
+//!
 //! Not reported: a safety output that goes to a drive's own safe-torque-off input (that pin is
 //! not a coil, so no coil is found), and a coil with at least one connected contact, whatever it
 //! switches: whether that contact is in the right circuit is the reader's to judge.
 //!
-//! Not seen: fail-safe PLC outputs (their pins carry power as well as the signal, so which pin is
-//! the output is not known from the drawing alone), and contacts that are connected only to each
-//! other.
+//! Not seen: contacts that are connected only to each other.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use novo_core::{AnyId, DeviceId, Endpoint, NetId, Netlist, Project, SymbolInstance};
 
-use crate::safety_link::{PinGroup, coils_from, is_relay, net_of_pin, pin_group, tag_of};
+use crate::safety_link::{
+    FAILSAFE, PinGroup, coils_from, is_flag, is_relay, key_name, net_of_pin, pin_group, tag_of,
+};
 use crate::standards::symbols::{Class, class_of};
 use crate::{Context, Problem, ProblemKind};
 
@@ -68,14 +74,31 @@ pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             }
         }
     }
-    // Per coil device, the relays that drive it.
-    let mut driven: BTreeMap<DeviceId, BTreeSet<DeviceId>> = BTreeMap::new();
+    // Fail-safe PLC output channels: the signal pin of a marked digital output.
+    let mut plc: BTreeMap<DeviceId, BTreeSet<NetId>> = BTreeMap::new();
+    for s in project.symbols().filter(|s| {
+        class_of(s) == Class::PlcIo && key_name(s).contains("digital_output") && s.pins.len() == 1
+    }) {
+        let Some(device) = s.device() else { continue };
+        if (is_flag(project, device, FAILSAFE) || is_flag(project, device, novo_plc::card::SAFE))
+            && let Some(net) = net_of_pin(netlist, s, 0)
+        {
+            plc.entry(device).or_default().insert(net);
+        }
+    }
+    // Per coil device, the safety relays and fail-safe outputs that drive it.
+    let mut driven: BTreeMap<DeviceId, BTreeSet<(DeviceId, bool)>> = BTreeMap::new();
     for (relay, nets) in &by_relay {
         for coil in coils_from(project, netlist, *relay, nets, DEPTH) {
             // A relay never judges itself (a cascaded relay's own coil).
             if coil != *relay {
-                driven.entry(coil).or_default().insert(*relay);
+                driven.entry(coil).or_default().insert((*relay, false));
             }
+        }
+    }
+    for (output, nets) in &plc {
+        for coil in coils_from(project, netlist, *output, nets, DEPTH) {
+            driven.entry(coil).or_default().insert((*output, true));
         }
     }
     for (coil, relays) in driven {
@@ -83,7 +106,20 @@ pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             continue;
         }
         let tag = tag_of(project, coil);
-        let relay_tags: Vec<String> = relays.iter().map(|r| tag_of(project, *r)).collect();
+        let drivers: Vec<String> = relays
+            .iter()
+            .map(|(d, plc)| {
+                format!(
+                    "{} {}",
+                    if *plc {
+                        "the fail-safe output"
+                    } else {
+                        "the safety relay"
+                    },
+                    tag_of(project, *d)
+                )
+            })
+            .collect();
         let at: Vec<AnyId> = project
             .symbols_of_device(coil)
             .iter()
@@ -94,8 +130,8 @@ pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             ProblemKind::DeadSafetyOutput,
             at,
             format!(
-                "{tag} is switched by the safety relay {} but none of its contacts is connected in any circuit, so the stop switches nothing through it. Draw its contacts into the power or control circuit it is meant to open.",
-                relay_tags.join(" and ")
+                "{tag} is switched by {} but none of its contacts is connected in any circuit, so the stop switches nothing through it. Draw its contacts into the power or control circuit it is meant to open.",
+                drivers.join(" and ")
             ),
         ));
     }

@@ -16,12 +16,16 @@
 
 use std::fmt;
 
+pub mod addition;
+pub mod charging;
 pub mod check;
 mod draw;
+pub mod inspection;
+pub mod kept;
 mod rules;
 
 pub use check::{BoardConfig, report as check_report};
-pub use draw::{spec, spec_texts};
+pub use draw::{spec, spec_addition, spec_texts};
 pub use rules::{
     CABLE_SECTIONS, Class, STANDARD_RATINGS_A, cable_current, class_of, internal_mm2, kinds,
     standard_rating,
@@ -131,6 +135,10 @@ pub struct BoardInput {
     pub spare_share: f64,
     /// The installation is a dwelling (every lighting circuit gets a 30 mA device).
     pub dwelling: bool,
+    /// Loop impedance of the supply at the board (Ze), ohm. A planning value until measured.
+    pub ze_ohm: f64,
+    /// Earth electrode resistance (RA) for a TT supply, ohm. A planning value until measured.
+    pub electrode_ohm: f64,
 }
 
 /// One row of the room list: a circuit, or several identical ones.
@@ -338,6 +346,17 @@ pub fn plan(rows: &[CircuitRow], input: &BoardInput) -> Result<Plan, BoardError>
             ));
         }
     }
+    let feed_in_w: f64 = circuits
+        .iter()
+        .filter(|c| rules::is_generation(c))
+        .map(|c| c.power_w)
+        .sum();
+    if feed_in_w > 0.0 {
+        notes.push(format!(
+            "The inverters can feed in up to {:.1} kW. Their current is not counted as demand. Whether the network accepts that feed-in, and the voltage rise it causes, depend on the network operator's rules, which the program does not hold (estimate).",
+            feed_in_w / 1000.0
+        ));
+    }
     if input.short_circuit_ka > PLANNING_ICU_KA {
         notes.push(format!(
             "The prospective short-circuit current of {:.1} kA is above the {PLANNING_ICU_KA:.0} kA planning rating of the breakers: choose devices with a higher rating or check the back-up protection with maker data (NEN 1010 434.5.1).",
@@ -402,6 +421,8 @@ pub mod presets {
                 rcd_policy: RcdPolicy::Group,
                 spare_share: 0.2,
                 dwelling: true,
+                ze_ohm: 0.35,
+                electrode_ohm: 30.0,
             },
             vec![
                 row("Lighting living and kitchen", "lighting", 700.0, 1, 18.0),
@@ -431,6 +452,8 @@ pub mod presets {
                 rcd_policy: RcdPolicy::Mixed,
                 spare_share: 0.4,
                 dwelling: true,
+                ze_ohm: 0.35,
+                electrode_ohm: 30.0,
             },
             vec![
                 row("Lighting ground floor", "lighting", 800.0, 1, 24.0),

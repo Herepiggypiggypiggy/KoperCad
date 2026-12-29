@@ -93,6 +93,10 @@ shot 09-window-moved
 click_device -Q10
 wait 8
 shot 09-q10-picked
+# The Inspector is short beside the card at 1366x768: scroll to the Breaking capacity box, as a learner does.
+scroll 1100 600 -240 line
+wait 6
+shot 09-q10-scrolled
 click_text "6" TextInput #2
 key ctrl+a
 text "10"
