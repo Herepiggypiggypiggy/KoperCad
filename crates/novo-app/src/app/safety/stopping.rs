@@ -260,7 +260,14 @@ fn num(
     v: &mut f64,
     range: std::ops::RangeInclusive<f64>,
 ) -> egui::Rect {
-    ui.horizontal_wrapped(|ui| {
+    // A pair is a group that does not wrap by itself: start a new line when it would not fit.
+    let text = ui.painter().layout_no_wrap(
+        label.to_owned(),
+        egui::TextStyle::Body.resolve(ui.style()),
+        ui.visuals().text_color(),
+    );
+    super::functions::wrap_before(ui, text.size().x + 135.0);
+    ui.horizontal(|ui| {
         ui.label(label);
         ui.add(NumberField::new(v).range(range).decimals(4)).rect
     })
@@ -308,7 +315,9 @@ pub(super) fn section(
                 drive_stop.response.rect,
                 "Drive stop",
             ));
-            // Short fixed rows: nothing wraps, so no label is parted from its field.
+            // Each label and field is kept together and the row wraps between pairs (see `num`):
+            // a row of three pairs clipped on the right in a docked pane ("Friction Nm",
+            // "Brake delay s", "Output ms").
             ui.horizontal_wrapped(|ui| {
                 num(ui, "Inertia kg m2", &mut s.axis.inertia_kg_m2, 1e-6..=1e5);
                 num(ui, "Speed rad/s", &mut s.axis.speed_rad_s, 0.0..=1e4);
@@ -357,8 +366,8 @@ pub(super) fn section(
                     if widgets::segmented(ui, &mut l, &["No lock", "Spring lock", "Power lock"]) {
                         s.lock = [Lock::None, Lock::SpringLocked, Lock::PowerLocked][l];
                     }
-                    num(ui, "Unlock delay s", &mut s.unlock_delay_s, 0.0..=600.0);
                 });
+                num(ui, "Unlock delay s", &mut s.unlock_delay_s, 0.0..=600.0);
                 ui.horizontal_wrapped(|ui| {
                     ui.checkbox(&mut s.standstill, "Standstill release");
                     ui.checkbox(&mut s.defeat_easy, "Easy to defeat");
