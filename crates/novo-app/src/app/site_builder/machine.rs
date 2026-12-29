@@ -110,7 +110,7 @@ pub(in crate::app) fn build(
             // names `preset_rows` keeps only that many of its circuits (a sub-board).
             let (rows, input) = crate::app::addons::content::board_answers(&get);
             let (input, rows) = if rows.is_empty() {
-                let (preset_input, mut preset_rows) =
+                let (mut preset_input, mut preset_rows) =
                     if input.phases == novo_examples::board::Phases::Three {
                         novo_examples::board::presets::house_ev()
                     } else {
@@ -122,6 +122,8 @@ pub(in crate::app) fn build(
                 {
                     preset_rows.truncate(n.max(1));
                 }
+                // The fault current is the site's, not the preset's: breakers are chosen for it.
+                preset_input.short_circuit_ka = input.short_circuit_ka;
                 (preset_input, preset_rows)
             } else {
                 (input, rows)
