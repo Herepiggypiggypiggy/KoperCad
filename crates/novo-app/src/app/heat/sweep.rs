@@ -759,12 +759,20 @@ fn headline(s: &Sweep) -> String {
         return "Nothing to fix: every device has room to spare.".into();
     }
     match s.winner() {
-        Some(w) => format!(
-            "Best of {} tries: {}. It gains {} K of margin in the model.",
-            s.tried,
-            w.candidate.pairing.label().to_lowercase(),
-            gain_text(&s.before, &w.reading, w.gain_k)
-        ),
+        Some(w) => {
+            let gain = gain_text(&s.before, &w.reading, w.gain_k);
+            // A thin margin is said here too: the option's own warning can be below the fold.
+            let left = thin_margin(&w.reading).and(w.reading.worst_margin_k);
+            let gains = match left {
+                Some(m) => format!("It gains {gain} K, leaving only {m:+.1} K: check it in 3D."),
+                None => format!("It gains {gain} K of margin in the model."),
+            };
+            format!(
+                "Best of {} tries: {}. {gains}",
+                s.tried,
+                w.candidate.pairing.label().to_lowercase()
+            )
+        }
         None => format!(
             "No position or size wins {SIGNIFICANT_K:.0} K or more in the model ({} tries).",
             s.tried
