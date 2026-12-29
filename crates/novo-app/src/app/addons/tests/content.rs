@@ -1778,5 +1778,8 @@ fn a_configured_crane_fills_the_crane_fields_of_the_project_information() {
     assert_eq!(info_text(&d, "crane.span_m").as_deref(), Some("15"));
     assert_eq!(info_text(&d, "crane.lift_m").as_deref(), Some("10.5"));
     let duty = info_text(&d, "crane.duty_class").unwrap_or_default();
-    assert!(duty.starts_with('A') && duty.ends_with("(estimate)"), "{duty}");
+    assert!(
+        duty.starts_with('A') && duty.ends_with("(estimate)"),
+        "{duty}"
+    );
 }
