@@ -928,6 +928,18 @@ impl LiveView {
         }
     }
 
+    /// The pushbutton is away from rest without being held down: it was latched by Shift+click.
+    pub(super) fn latched(&self, project: &Project, symbol: SymbolId) -> bool {
+        if self.held.is_some() {
+            return false;
+        }
+        let rest = novo_sim::rest_state(project);
+        together(project, symbol).into_iter().any(|member| {
+            (0..project.symbol(member).map_or(0, |s| s.pass_through.len()))
+                .any(|g| self.poles.is_closed(member, g) != rest.is_closed(member, g))
+        })
+    }
+
     /// The pushbutton comes back up and its poles with it.
     pub(super) fn release(&mut self, project: &Project) {
         if let Some((symbol, before)) = self.held.take() {
@@ -988,6 +1000,7 @@ fn operate_rows(
     ui: &mut egui::Ui,
     operators: &[Operator],
     tripped: &BTreeSet<SymbolId>,
+    latched: &BTreeSet<SymbolId>,
     pressed: &mut Option<(SymbolId, usize)>,
     clicked: &mut Option<(SymbolId, usize, bool)>,
 ) {
@@ -1027,7 +1040,11 @@ fn operate_rows(
                     ui.weak(if tripped.contains(&op.symbol) {
                         "tripped"
                     } else {
-                        op.state
+                        if latched.contains(&op.symbol) {
+                            "latched"
+                        } else {
+                            op.state
+                        }
                     });
                 }
                 button
@@ -2652,7 +2669,11 @@ impl NovoApp {
                         )
                     } else if is_momentary(project, badge.symbol) {
                         // Short: a wide tooltip lay over the next contact (R2B53-4).
-                        format!("{name} · hold to press")
+                        if self.wb.live.latched(project, badge.symbol) {
+                            format!("{name} · latched, Shift+click to release")
+                        } else {
+                            format!("{name} · hold to press")
+                        }
                     } else {
                         format!(
                             "{name} · {state} · click to {} every pole, Shift+click for this pole only",
@@ -2895,6 +2916,12 @@ impl NovoApp {
             .filter(|o| self.wb.live.tripped_guard(project, o.symbol).is_some())
             .map(|o| o.symbol)
             .collect();
+        // Held down by Shift+click: a plain press does not let it up, so the card says so.
+        let latched: BTreeSet<SymbolId> = operators
+            .iter()
+            .filter(|o| o.momentary && self.wb.live.latched(project, o.symbol))
+            .map(|o| o.symbol)
+            .collect();
         let mut go_to: Option<PageId> = None;
         let mut place_feed = false;
         let mut add_supply = false;
@@ -3085,6 +3112,7 @@ impl NovoApp {
                             ui,
                             &operators,
                             &tripped,
+                            &latched,
                             &mut hands.pressed,
                             &mut hands.clicked,
                         );
@@ -4080,6 +4108,13 @@ mod tests {
         assert!(live.poles.is_closed(push, 0));
         live.release(project);
         assert!(!live.poles.is_closed(push, 0));
+        assert!(!live.latched(project, push));
+        // Latched down by Shift+click, and still so after a plain press (B7-1097).
+        live.flip_together(project, push, 0);
+        assert!(live.latched(project, push));
+        live.press(project, push, 0);
+        live.release(project);
+        assert!(live.latched(project, push));
     }
 
     #[test]
