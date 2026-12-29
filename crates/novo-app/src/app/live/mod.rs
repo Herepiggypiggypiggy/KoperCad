@@ -928,6 +928,18 @@ impl LiveView {
         }
     }
 
+    /// The pushbutton is away from rest without being held down: it was latched by Shift+click.
+    pub(super) fn latched(&self, project: &Project, symbol: SymbolId) -> bool {
+        if self.held.is_some() {
+            return false;
+        }
+        let rest = novo_sim::rest_state(project);
+        together(project, symbol).into_iter().any(|member| {
+            (0..project.symbol(member).map_or(0, |s| s.pass_through.len()))
+                .any(|g| self.poles.is_closed(member, g) != rest.is_closed(member, g))
+        })
+    }
+
     /// The pushbutton comes back up and its poles with it.
     pub(super) fn release(&mut self, project: &Project) {
         if let Some((symbol, before)) = self.held.take() {
@@ -988,6 +1000,7 @@ fn operate_rows(
     ui: &mut egui::Ui,
     operators: &[Operator],
     tripped: &BTreeSet<SymbolId>,
+    latched: &BTreeSet<SymbolId>,
     pressed: &mut Option<(SymbolId, usize)>,
     clicked: &mut Option<(SymbolId, usize, bool)>,
 ) {
@@ -1027,7 +1040,11 @@ fn operate_rows(
                     ui.weak(if tripped.contains(&op.symbol) {
                         "tripped"
                     } else {
-                        op.state
+                        if latched.contains(&op.symbol) {
+                            "latched"
+                        } else {
+                            op.state
+                        }
                     });
                 }
                 button
@@ -2652,7 +2669,11 @@ impl NovoApp {
                         )
                     } else if is_momentary(project, badge.symbol) {
                         // Short: a wide tooltip lay over the next contact (R2B53-4).
-                        format!("{name} · hold to press")
+                        if self.wb.live.latched(project, badge.symbol) {
+                            format!("{name} · latched, Shift+click to release")
+                        } else {
+                            format!("{name} · hold to press")
+                        }
                     } else {
                         format!(
                             "{name} · {state} · click to {} every pole, Shift+click for this pole only",
@@ -2811,6 +2832,16 @@ impl NovoApp {
         snap: &Snap,
         hands: &mut Hands,
     ) -> CardOut {
+        let reveal_reset = self
+            .learn
+            .run
+            .as_ref()
+            .and_then(|r| r.step())
+            .is_some_and(|s| {
+                s.solve.iter().any(|op| {
+                    matches!(op, novo_learn::lesson::SolveOp::UiClick(u) if u.ui_click == "live.reset")
+                })
+            });
         let Some(doc) = self.backend.document() else {
             return CardOut::default();
         };
@@ -2883,6 +2914,12 @@ impl NovoApp {
             .iter()
             .filter(|o| !(masked && o.kind == "fuse"))
             .filter(|o| self.wb.live.tripped_guard(project, o.symbol).is_some())
+            .map(|o| o.symbol)
+            .collect();
+        // Held down by Shift+click: a plain press does not let it up, so the card says so.
+        let latched: BTreeSet<SymbolId> = operators
+            .iter()
+            .filter(|o| o.momentary && self.wb.live.latched(project, o.symbol))
             .map(|o| o.symbol)
             .collect();
         let mut go_to: Option<PageId> = None;
@@ -3013,6 +3050,15 @@ impl NovoApp {
                             .small_button("Reset")
                             .on_hover_text("Back to the plant at rest");
                         reset_rect = Some(reset.rect);
+                        // A lesson step asks for Reset: the card may have been scrolled down
+                        // to a Why? answer, so bring the button back once (PC2-229).
+                        let seen = egui::Id::new("live_reset_revealed");
+                        if reveal_reset
+                            && !ui.ctx().data(|d| d.get_temp::<bool>(seen).unwrap_or(false))
+                        {
+                            ui.scroll_to_rect(reset.rect, Some(egui::Align::Center));
+                        }
+                        ui.ctx().data_mut(|d| d.insert_temp(seen, reveal_reset));
                         if reset.clicked() {
                             open_all = true;
                         }
@@ -3066,6 +3112,7 @@ impl NovoApp {
                             ui,
                             &operators,
                             &tripped,
+                            &latched,
                             &mut hands.pressed,
                             &mut hands.clicked,
                         );
@@ -3526,7 +3573,11 @@ impl NovoApp {
 
     /// A click on a coil badge picks the coil; on a PLC output badge it also switches the output.
     pub(super) fn live_coil_clicked(&mut self, coil: SymbolId, output: bool) {
-        self.live_select(coil);
+        // As for a pole badge: in a lesson a selection opens the Inspector over the lamp the
+        // step says to watch, so only a step that asks for one gets it (PC2-293).
+        if self.learn.run.is_none() || self.learn_asks_to_select() {
+            self.live_select(coil);
+        }
         self.learn_event(novo_learn::Event::Clicked(
             if output { "live.output" } else { "live.coil" }.to_owned(),
         ));
@@ -4057,6 +4108,13 @@ mod tests {
         assert!(live.poles.is_closed(push, 0));
         live.release(project);
         assert!(!live.poles.is_closed(push, 0));
+        assert!(!live.latched(project, push));
+        // Latched down by Shift+click, and still so after a plain press (B7-1097).
+        live.flip_together(project, push, 0);
+        assert!(live.latched(project, push));
+        live.press(project, push, 0);
+        live.release(project);
+        assert!(live.latched(project, push));
     }
 
     #[test]

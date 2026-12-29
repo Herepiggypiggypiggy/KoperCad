@@ -36,7 +36,7 @@ fn the_change_report_has_a_table_per_kind_of_change() {
         &mut session,
         IndexRule::Letters,
         "2026-10-15",
-        "TV",
+        "AB",
         "First",
     )
     .unwrap()

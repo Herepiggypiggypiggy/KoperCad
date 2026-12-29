@@ -1380,6 +1380,8 @@ pub(super) struct Kept {
 pub(super) fn kept_in(project: &novo_core::Project, set: &AddonSet) -> Vec<Kept> {
     let data = &project.info().addon_data;
     data.addons()
+        // The lesson's own mark is not an add-on's data.
+        .filter(|id| *id != crate::app::learn::LESSON_MARK)
         .map(|id| Kept {
             id: id.to_owned(),
             installed: set.get(id).map(|e| e.display_name().to_owned()),
