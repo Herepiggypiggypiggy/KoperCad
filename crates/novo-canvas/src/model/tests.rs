@@ -3554,3 +3554,54 @@ fn the_pin_numbers_of_every_pole_stand_in_line() {
         }
     }
 }
+
+/// A box whose edge is at the pin and whose own print fills the place just above: the number has
+/// no room below the pin and none right above it.
+struct BoxUnderPin;
+
+impl SymbolArt for BoxUnderPin {
+    fn artwork(&self, _: &SymbolInstance) -> Option<Vec<Primitive>> {
+        let stroke = crate::Stroke::default();
+        let across = |y| Shape::line(Vec2::new(-4.0, y), Vec2::new(4.0, y));
+        // Lines all the way down the box, and one of print above the pin.
+        let lines = [-1.5, 0.0, 1.5, 3.0, 4.5, 6.0].map(across);
+        Some(
+            lines
+                .into_iter()
+                .map(|l| Primitive::stroked(l, stroke))
+                .collect(),
+        )
+    }
+}
+
+#[test]
+fn a_top_pin_with_no_room_below_keeps_its_number_further_up() {
+    let mut doc = Document::default();
+    let page = doc.transact("page", |tx| tx.add_page("1")).unwrap().0;
+    let sym = doc
+        .transact("sym", |tx| {
+            let d = tx.add_device(DeviceTag::parse("-A1")?, "x")?;
+            tx.place_symbol(
+                page,
+                "iec/box",
+                MPlacement::at(Point::new(100.0, 100.0)),
+                vec![Pin::new("21", 0.0, 0.0).with_direction(novo_core::Direction::Up)],
+                SymbolRole::Device {
+                    device: d,
+                    main: true,
+                },
+            )
+        })
+        .unwrap()
+        .0;
+    let mut ps = PageScene::new(doc.project(), page, &BoxUnderPin);
+    let style = ModelStyle {
+        pin_numbers: true,
+        ..ModelStyle::default()
+    };
+    ps.set_style(style, doc.project(), &BoxUnderPin);
+    let item = ps.scene().get(item_id(sym)).unwrap();
+    let number = item.labels.iter().find(|l| l.text == "21");
+    let number = number.unwrap_or_else(|| panic!("number lost: {:?}", item.labels));
+    assert!(number.pos.y < 100.0 - 0.6 - 1e-3, "{:?}", number.pos);
+}

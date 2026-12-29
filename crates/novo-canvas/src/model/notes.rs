@@ -1328,16 +1328,13 @@ impl PageScene {
                     next = spot.alt.take().map(|a| *a);
                     spots.push(spot);
                 }
-                let first = spots[0].clone();
-                let alt = spots.get(1).cloned();
-                // Beside the lead, else on its other side, else slid along the lead, so a
-                // crowded pin still shows its name (a printed drawing has no hover).
+                // Then the same places slid along the lead: a box symbol with its pins on its edge
+                // has room only above, further out.
+                let asked = spots.clone();
                 for shift in [1.6_f32, 3.2] {
-                    spots.extend(self.slid_along_lead(id, &first, shift));
-                    spots.extend(
-                        alt.as_ref()
-                            .and_then(|a| self.slid_along_lead(id, a, shift)),
-                    );
+                    for spot in &asked {
+                        spots.extend(self.slid_along_lead(id, spot, shift));
+                    }
                 }
                 for cand in spots {
                     let obstacles = crate::note_place::Obstacles {
