@@ -2811,6 +2811,16 @@ impl NovoApp {
         snap: &Snap,
         hands: &mut Hands,
     ) -> CardOut {
+        let reveal_reset = self
+            .learn
+            .run
+            .as_ref()
+            .and_then(|r| r.step())
+            .is_some_and(|s| {
+                s.solve.iter().any(|op| {
+                    matches!(op, novo_learn::lesson::SolveOp::UiClick(u) if u.ui_click == "live.reset")
+                })
+            });
         let Some(doc) = self.backend.document() else {
             return CardOut::default();
         };
@@ -3013,6 +3023,15 @@ impl NovoApp {
                             .small_button("Reset")
                             .on_hover_text("Back to the plant at rest");
                         reset_rect = Some(reset.rect);
+                        // A lesson step asks for Reset: the card may have been scrolled down
+                        // to a Why? answer, so bring the button back once (PC2-229).
+                        let seen = egui::Id::new("live_reset_revealed");
+                        if reveal_reset
+                            && !ui.ctx().data(|d| d.get_temp::<bool>(seen).unwrap_or(false))
+                        {
+                            ui.scroll_to_rect(reset.rect, Some(egui::Align::Center));
+                        }
+                        ui.ctx().data_mut(|d| d.insert_temp(seen, reveal_reset));
                         if reset.clicked() {
                             open_all = true;
                         }
@@ -3526,7 +3545,11 @@ impl NovoApp {
 
     /// A click on a coil badge picks the coil; on a PLC output badge it also switches the output.
     pub(super) fn live_coil_clicked(&mut self, coil: SymbolId, output: bool) {
-        self.live_select(coil);
+        // As for a pole badge: in a lesson a selection opens the Inspector over the lamp the
+        // step says to watch, so only a step that asks for one gets it (PC2-293).
+        if self.learn.run.is_none() || self.learn_asks_to_select() {
+            self.live_select(coil);
+        }
         self.learn_event(novo_learn::Event::Clicked(
             if output { "live.output" } else { "live.coil" }.to_owned(),
         ));
