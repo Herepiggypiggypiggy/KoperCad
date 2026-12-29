@@ -2395,6 +2395,14 @@ fn taps_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<Inspecto
     }
 }
 
+/// The line under Rated current when the value cannot be set on the part.
+fn outside_range(rated: &str, min: Option<&str>, max: Option<&str>) -> Option<String> {
+    let number = |s: &str| s.trim().replace(',', ".").parse::<f64>().ok();
+    let (value, low, high) = (number(rated)?, number(min?)?, number(max?)?);
+    (low <= high && (value < low - 1e-9 || value > high + 1e-9))
+        .then(|| format!("Outside the setting range of {low} to {high} A"))
+}
+
 fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<InspectorAction>) {
     let letter = DeviceTag::parse(&info.tag)
         .map(|t| t.letter_code().to_owned())
@@ -2508,6 +2516,18 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
                         ui.data_mut(|d| d.insert_temp(refused_id, (shown.clone(), text.clone())));
                     } else {
                         ui.data_mut(|d| d.remove::<(String, String)>(refused_id));
+                    }
+                }
+                if *key == "rated_current_a" {
+                    let shown_of = |wanted: &str| {
+                        rows.iter()
+                            .find(|((k, ..), _)| *k == wanted)
+                            .map(|(_, (v, _))| v.as_str())
+                    };
+                    if let Some(warning) =
+                        outside_range(shown, shown_of("setting_min_a"), shown_of("setting_max_a"))
+                    {
+                        ui.colored_label(ui.visuals().error_fg_color, warning);
                     }
                 }
             }
@@ -3181,5 +3201,22 @@ mod floated_card_tests {
             let room = d.app.canvas.schematic().unwrap().canvas.card_room;
             assert_eq!(room == [0.0, 0.0], floated, "floated {floated}: {room:?}");
         }
+    }
+}
+
+#[cfg(test)]
+mod setting_range_tests {
+    use super::outside_range;
+
+    #[test]
+    fn a_setting_outside_the_part_range_is_named() {
+        let range = (Some("3.5"), Some("5"));
+        assert_eq!(
+            outside_range("10", range.0, range.1).as_deref(),
+            Some("Outside the setting range of 3.5 to 5 A")
+        );
+        assert_eq!(outside_range("4,5", range.0, range.1), None);
+        assert_eq!(outside_range("5", range.0, range.1), None);
+        assert_eq!(outside_range("10", None, range.1), None);
     }
 }

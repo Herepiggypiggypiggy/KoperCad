@@ -873,6 +873,9 @@ fn every_machine_type_that_is_drawn_gets_its_own_design() {
     assert_eq!(
         ids,
         [
+            "building.board-1ph",
+            "building.board-3ph",
+            "building.subboard",
             "conveyor.belt",
             "conveyor.heavy-roller",
             "crane.overhead",
@@ -887,7 +890,7 @@ fn every_machine_type_that_is_drawn_gets_its_own_design() {
             assert_ne!(x, y, "{a} and {b} are drawn the same");
         }
     }
-    let roller = &drawn[1].1.join("\n");
+    let roller = &drawn[4].1.join("\n");
     assert!(roller.contains("Roller conveyor for drum-200l"), "{roller}");
     assert!(roller.contains("1.5 kW"), "no 1.5 kW motor: {roller}");
 }
