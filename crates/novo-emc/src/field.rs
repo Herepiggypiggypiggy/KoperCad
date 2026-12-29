@@ -861,7 +861,12 @@ fn device_field(
                 "{} sits in a field of about {} from the currents drawn ({} at {} Hz); the planning value is {}. A model of the stated currents on the routed wires, not a measurement.",
                 d.tag,
                 fmt_ut(best),
-                top.map_or_else(String::new, |t| format!("mostly {}", name_of(input, t.0))),
+                top.map_or_else(String::new, |t| {
+                    // A run's name is often a bare wire number, which read as a current (PC2-254).
+                    let name = name_of(input, t.0);
+                    let word = if name.starts_with("wire ") { "" } else { "wire " };
+                    format!("mostly {word}{name}")
+                }),
                 fp.hz,
                 fmt_ut(fp.limit_ut),
             ),

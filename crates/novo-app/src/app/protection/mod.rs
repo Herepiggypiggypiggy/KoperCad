@@ -1195,7 +1195,13 @@ fn limiter_credit(
                                         .hint_text(hint)
                                         .desired_width(width),
                                 )
-                                .on_hover_text(key);
+                                // The field's name as the Inspector has it, not its key (B7-382).
+                                .on_hover_text(
+                                    crate::app::inspector::DEVICE_INPUTS
+                                        .iter()
+                                        .find(|(k, ..)| *k == key)
+                                        .map_or(key, |(_, label, ..)| *label),
+                                );
                             if response.lost_focus() && buffer.trim() != shown.trim() {
                                 pending.push(Edit::Device(row.id, key, buffer.clone()));
                             }
