@@ -924,3 +924,19 @@ fn a_click_on_a_coil_driven_contact_selects_it_in_the_live_view() {
     );
     assert!(lv.d.app.learn.run.as_ref().unwrap().is_done("find"));
 }
+
+#[test]
+fn a_type_it_here_note_waits_for_its_field() {
+    let mut lv = Lv::start("tin-214-drive-or-throttle");
+    skip_to(&mut lv, "profile");
+    lv.frames(5);
+    let step = lv.d.app.learn.run.as_ref().unwrap().step().unwrap();
+    let (note, select) = (step.note[0].target.clone(), step.solve[0].clone());
+    assert!(
+        !lv.d.app.note_has_its_control(&note),
+        "a note for a field that is not drawn yet stood on the search button"
+    );
+    lv.d.replay_op(&select).unwrap();
+    lv.frames(5);
+    assert!(lv.d.app.note_has_its_control(&note));
+}
