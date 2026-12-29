@@ -8,6 +8,7 @@
 //! checked by the generator gate (lane P).
 
 use std::collections::BTreeMap;
+use std::ops::Range;
 use std::path::Path;
 
 use novo_checks::ProblemKind;
@@ -145,9 +146,9 @@ fn combo(drive: &str, bits: u32) -> Value {
     })
 }
 
-fn sweep(drive: &str) {
+fn sweep(drive: &str, combinations: Range<u32>) {
     let mut bad: BTreeMap<String, Vec<u32>> = BTreeMap::new();
-    for bits in 0..64u32 {
+    for bits in combinations {
         for line in problems(combo(drive, bits)) {
             bad.entry(line).or_default().push(bits);
         }
@@ -160,18 +161,33 @@ fn sweep(drive: &str) {
 }
 
 #[test]
-fn every_cut_off_combination_with_a_one_speed_bridge_is_clean() {
-    sweep("1speed");
+fn every_cut_off_combination_with_a_one_speed_bridge_is_clean_first_half() {
+    sweep("1speed", 0..32);
 }
 
 #[test]
-fn every_cut_off_combination_with_a_two_speed_bridge_is_clean() {
-    sweep("2speed");
+fn every_cut_off_combination_with_a_one_speed_bridge_is_clean_second_half() {
+    sweep("1speed", 32..64);
 }
 
 #[test]
-fn every_cut_off_combination_with_a_frequency_drive_bridge_is_clean() {
-    sweep("vfd");
+fn every_cut_off_combination_with_a_two_speed_bridge_is_clean_first_half() {
+    sweep("2speed", 0..32);
+}
+
+#[test]
+fn every_cut_off_combination_with_a_two_speed_bridge_is_clean_second_half() {
+    sweep("2speed", 32..64);
+}
+
+#[test]
+fn every_cut_off_combination_with_a_frequency_drive_bridge_is_clean_first_half() {
+    sweep("vfd", 0..32);
+}
+
+#[test]
+fn every_cut_off_combination_with_a_frequency_drive_bridge_is_clean_second_half() {
+    sweep("vfd", 32..64);
 }
 
 /// Prints the problems of one combination (`SHOW='{"drive.bridge.kind":"1speed"}' cargo test ... show`).

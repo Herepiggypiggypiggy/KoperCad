@@ -86,8 +86,8 @@ id = "done"
 title = "Inputs that fail the right way"
 title_nl = "Ingangen die de goede kant op falen"
 text = """
-You can choose normally closed or open for each input by looking at what a broken wire reads, and say when that is still not enough. Safety functions need more than this: they use two channels and a certified controller, as the next lessons show.
+You can choose normally closed or open for each input by looking at what a broken wire reads, and say when that is still not enough. Safety functions need more than this: they use two channels and a certified controller, as the safety PLC lesson shows.
 """
 text_nl = """
-Je kunt per ingang normaal gesloten of open kiezen door te kijken wat een gebroken draad leest en zeggen wanneer dat nog niet genoeg is. Veiligheidsfuncties vragen meer dan dit: ze gebruiken twee kanalen en een gecertificeerde besturing, zoals de volgende lessen laten zien.
+Je kunt per ingang normaal gesloten of open kiezen door te kijken wat een gebroken draad leest en zeggen wanneer dat nog niet genoeg is. Veiligheidsfuncties vragen meer dan dit: ze gebruiken twee kanalen en een gecertificeerde besturing, zoals de les over de veiligheids-PLC laat zien.
 """

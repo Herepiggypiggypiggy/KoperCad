@@ -91,12 +91,16 @@ try scroll_text "Defects and walk-throughs" 800
 wait 4
 try scroll_text "Defects and walk-throughs" -120
 wait 6
+# Fold Live potentials so the Defects card has room for its field.
+click_text "Live potentials"
+wait 8
+shot 08-field
 click_anchor defects.guess
 wait 6
 text "-K1"
 wait 6
 wait 6
-click_text "Repair this device"
+click_anchor defects.repair_device
 wait 20
 shot 08-repaired
 note step 9 start again: the repair left the plant at rest
