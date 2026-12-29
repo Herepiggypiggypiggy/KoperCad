@@ -763,7 +763,11 @@ fn devices_tab(
                             }
                         }
                         None => {
-                            ui.label(&row.tag).on_hover_text("Not drawn yet");
+                            // In line with the drawn rows, whose tags are buttons (PW-C-052).
+                            ui.horizontal(|ui| {
+                                ui.add_space(ui.spacing().button_padding.x);
+                                ui.label(&row.tag).on_hover_text("Not drawn yet");
+                            });
                         }
                     }
                     ui.label(&row.description);
