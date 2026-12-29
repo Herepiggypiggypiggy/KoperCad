@@ -102,6 +102,7 @@
 //! | [`DeviceTooDeep`](ProblemKind::DeviceTooDeep) | error | A device deeper than the room between plate and door |
 //! | [`DoorGapTight`](ProblemKind::DoorGapTight) | warning | A device that leaves less than the minimum gap to the door |
 //! | [`DepthUnknown`](ProblemKind::DepthUnknown) | info | A placed device without a depth, so the door was not checked |
+//! | [`NotChecked`](ProblemKind::NotChecked) | info | A protective device that a check could not judge, with what to fill in |
 //! | [`PlateTooBig`](ProblemKind::PlateTooBig) | error | A plate larger than the inside of its enclosure |
 //! | [`MachiningData`](ProblemKind::MachiningData) | warning (error off the plate) | A hole or cut-out of a part that lies off the plate, has an absurd size or cannot be read |
 //! | [`SafetyLevelNotMet`](ProblemKind::SafetyLevelNotMet) | error | A safety function whose achieved performance level is below the required one (ISO 13849-1 calculation aid) |
@@ -134,6 +135,7 @@ pub mod calc;
 pub mod calc_basis;
 mod calc_checks;
 pub use calc_checks::motor_loads;
+mod block_fit;
 pub use calc_checks::sections_for_rating;
 mod blue_pe;
 pub mod calc_plan;
@@ -165,6 +167,7 @@ mod source_interlock;
 mod starter_coordination;
 mod transformer_regulation;
 mod transformer_taps;
+pub use block_fit::use_larger_blocks;
 pub use blue_pe::use_pe_block;
 pub use pin_names::{PIN_TEMPLATES_PROPERTY, PinFix, part_terminal_fix, pin_fix};
 pub mod assembly;
@@ -180,6 +183,7 @@ pub mod safety_spec;
 pub mod single_line;
 pub mod standards;
 pub mod terminal_range;
+pub use terminal_range::{BlockNeed, undersized_blocks};
 pub mod validation;
 mod waiver;
 pub mod wire_conductors;
@@ -496,6 +500,9 @@ pub enum ProblemKind {
     /// A placed device whose depth is not known (no `depth_mm` on the
     /// device or its parts), so the door could not be checked for it.
     DepthUnknown,
+    /// A protective device that a check could not judge: the message names
+    /// what was not checked and the detail what to fill in.
+    NotChecked,
     /// A mounting plate wider or higher than the inside of its enclosure.
     PlateTooBig,
     /// A hole or cut-out that lies off its plate, has an absurd size or
@@ -519,7 +526,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 98] = [
+    pub const ALL: [ProblemKind; 99] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -566,6 +573,7 @@ impl ProblemKind {
         ProblemKind::DeviceTooDeep,
         ProblemKind::DoorGapTight,
         ProblemKind::DepthUnknown,
+        ProblemKind::NotChecked,
         ProblemKind::PlateTooBig,
         ProblemKind::MachiningData,
         ProblemKind::SafetyLevelNotMet,
@@ -715,6 +723,7 @@ impl ProblemKind {
             | ProblemKind::UnsizedDuct
             | ProblemKind::GuessedWire
             | ProblemKind::DepthUnknown
+            | ProblemKind::NotChecked
             | ProblemKind::PlugPins
             | ProblemKind::PinNames
             | ProblemKind::PowerConverterVoltage
@@ -782,6 +791,7 @@ impl ProblemKind {
             ProblemKind::DeviceTooDeep => "Device too deep",
             ProblemKind::DoorGapTight => "Door gap tight",
             ProblemKind::DepthUnknown => "Depth unknown",
+            ProblemKind::NotChecked => "Not checked",
             ProblemKind::PlateTooBig => "Plate too big",
             ProblemKind::MachiningData => "Hole or cut-out data",
             ProblemKind::SafetyLevelNotMet => "Safety level not met",
@@ -886,6 +896,7 @@ impl ProblemKind {
             ProblemKind::DeviceTooDeep => "check.device_too_deep",
             ProblemKind::DoorGapTight => "check.door_gap_tight",
             ProblemKind::DepthUnknown => "check.depth_unknown",
+            ProblemKind::NotChecked => "check.not_checked",
             ProblemKind::PlateTooBig => "check.plate_too_big",
             ProblemKind::MachiningData => "check.machining_data",
             ProblemKind::SafetyLevelNotMet => "check.safety_level",
@@ -996,12 +1007,16 @@ pub struct Summary {
     pub errors: usize,
     pub warnings: usize,
     pub infos: usize,
+    /// How many "not checked" lines are among the infos: with any, the
+    /// project is not said to be free of issues.
+    pub not_checked: usize,
 }
 
 impl Summary {
     pub fn of(problems: &[Problem]) -> Summary {
         let mut summary = Summary::default();
         for problem in problems {
+            summary.not_checked += usize::from(problem.kind == ProblemKind::NotChecked);
             match problem.severity {
                 Severity::Error => summary.errors += 1,
                 Severity::Warning => summary.warnings += 1,
@@ -1023,6 +1038,7 @@ impl Summary {
         let count =
             |n: usize, one: &str, many: &str| format!("{n} {}", if n == 1 { one } else { many });
         match (self.errors, self.warnings) {
+            (0, 0) if self.not_checked > 0 => "No issues found, not all checked".to_owned(),
             (0, 0) => "No issues".to_owned(),
             (e, 0) => count(e, "error", "errors"),
             (0, w) => count(w, "warning", "warnings"),
@@ -1406,6 +1422,7 @@ mod tests {
     #[test]
     fn pill_text_follows_counts() {
         let s = |errors, warnings, infos| Summary {
+            not_checked: 0,
             errors,
             warnings,
             infos,
