@@ -43,6 +43,13 @@ fn open_at(d: &mut Drive, lesson: &str, until: &str) {
         d.app.learn_skip(&ctx);
         d.frame();
         d.frame();
+        // A step the button does with the pointer takes frames.
+        for _ in 0..600 {
+            if !d.app.learn_hand_busy() {
+                break;
+            }
+            d.frame();
+        }
     }
     assert_eq!(step(d), until, "{lesson} never reached `{until}`");
 }
