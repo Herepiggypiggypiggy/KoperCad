@@ -1,1 +1,1 @@
-Warning check.unprotected_load: =HST+FLD-Y1 is fed from =HST+FLD-G2:+ with no fuse or circuit breaker in front of it; the drawing does not say what supplies it or whether that limits its own current
+

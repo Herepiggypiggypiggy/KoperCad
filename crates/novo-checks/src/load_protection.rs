@@ -11,7 +11,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use novo_core::{
-    AnyId, DeviceId, Endpoint, NetId, Netlist, PotentialId, PotentialKind, Project, SymbolId,
+    AnyId, DeviceId, Endpoint, NetId, Netlist, PotentialId, PotentialKind, SymbolId,
     SymbolInstance, SymbolRole, TerminalKind,
 };
 
@@ -39,29 +39,8 @@ fn is_load(symbol: &SymbolInstance) -> bool {
     ) || symbol.symbol.0.contains("socket")
 }
 
-/// A rectifier taken off a motor's own terminals (a brake rectifier): it passes
-/// no more than the motor feeder lets through, so the feeder's protection
-/// covers what it feeds.
-fn on_motor_terminals(project: &Project, netlist: &Netlist, supply: &SymbolInstance) -> bool {
-    (0..supply.pins.len())
-        .filter_map(|pin| netlist.net_of(Endpoint::pin(supply.id, u16::try_from(pin).ok()?)))
-        .any(|net| {
-            netlist
-                .net(net)
-                .endpoints
-                .iter()
-                .filter_map(|end| end.as_pin())
-                .filter_map(|pin| project.symbol(pin.symbol))
-                .any(|s| class_of(s) == Class::Motor && s.pins.iter().any(|p| p.name == "U1"))
-                && netlist.net(net).potentials.is_empty()
-        })
-}
-
 pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     let project = cx.project;
-    let limited = |device: DeviceId| {
-        device_property(project, device, CURRENT_LIMITED).and_then(as_bool) == Some(true)
-    };
     // The power supplies on each direct current potential, and the nets of
     // their outputs (drawn without a potential of their own).
     let mut supplies: BTreeMap<PotentialId, Vec<DeviceId>> = BTreeMap::new();
@@ -72,9 +51,6 @@ pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             continue;
         };
         if !symbol.symbol.0.contains("supplies/power_supply") {
-            continue;
-        }
-        if on_motor_terminals(project, netlist, symbol) {
             continue;
         }
         for (pin, info) in symbol.pins.iter().enumerate() {
@@ -93,6 +69,10 @@ pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             }
         }
     }
+
+    let limited = |device: DeviceId| {
+        device_property(project, device, CURRENT_LIMITED).and_then(as_bool) == Some(true)
+    };
 
     // One start per supply: each live potential, and each output with none.
     struct Source {
@@ -184,9 +164,6 @@ pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
             })
         })
         .collect();
-    // What a self-limiting supply reaches without passing a protective device
-    // is covered by it.
-    let covered = nets.reach(&limited_nets, protects);
     let mut reported: BTreeSet<AnyId> = BTreeSet::new();
     // One warning per supply, so that the potentials of one supply and the
     // loads on it do not fill the list.
@@ -212,12 +189,44 @@ pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                         .map(|&pin| netlist.net_of(Endpoint::pin(s.id, pin)));
                     let line = ends.next().flatten();
                     let load = ends.next().flatten();
+                    // The branch may run on through a contactor before it
+                    // is given its name.
                     line.is_some_and(|n| fed.contains(n))
-                        && load.is_some_and(|n| source.nets.contains(&n))
+                        && load.is_some_and(|n| nets.reach(&[n], protects).any(&source.nets))
                 })
             })
         })
         .collect();
+    // A rectifier is no supply of its own: where no unprotected source reaches
+    // its AC inputs (a brake rectifier behind the motor or brake breaker), what
+    // it feeds is covered by that protection.
+    for symbol in project.symbols() {
+        if !symbol.symbol.0.ends_with("bridge_rectifier") {
+            continue;
+        }
+        let pins = |wanted: fn(&str) -> bool| -> Vec<NetId> {
+            symbol
+                .pins
+                .iter()
+                .enumerate()
+                .filter(|(_, p)| wanted(&p.name))
+                .filter_map(|(pin, _)| {
+                    netlist.net_of(Endpoint::pin(symbol.id, u16::try_from(pin).ok()?))
+                })
+                .collect()
+        };
+        let fed = nets.reach(&pins(|name| name.starts_with('~')), protects);
+        let exposed = sources
+            .iter()
+            .zip(&behind)
+            .any(|(source, behind)| !behind && fed.any(&source.nets));
+        if !exposed {
+            limited_nets.extend(pins(|name| name == "+"));
+        }
+    }
+    // What a self-limiting supply reaches without passing a protective device
+    // is covered by it.
+    let covered = nets.reach(&limited_nets, protects);
     for (source, behind) in sources.iter().zip(behind) {
         if behind || covered.any(&source.nets) || source.nets.iter().any(|n| driven.contains(n)) {
             continue;

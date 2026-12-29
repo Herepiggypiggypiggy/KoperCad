@@ -130,3 +130,50 @@ fn a_supply_that_does_not_say_it_limits_its_current_is_named_in_the_warning() {
     );
     assert!(found(&circuit(PotentialKind::DcPositive, false, true, true)).is_empty());
 }
+
+#[test]
+fn a_name_given_behind_a_breaker_and_a_contact_is_no_supply_of_its_own() {
+    let mut doc = circuit(PotentialKind::Line, true, false, false);
+    doc.transact("Name the branch behind a contact", |tx| {
+        let lamp = tx
+            .project()
+            .symbols()
+            .find(|s| s.symbol.0.contains("lamp"))
+            .expect("the lamp")
+            .id;
+        let page = tx.project().symbol(lamp).expect("the lamp").page;
+        let k = tx.add_device(DeviceTag::product("K1"), "Contactor")?;
+        let k = place(
+            tx,
+            page,
+            "iec/contacts/no",
+            80.0,
+            &["13", "14"],
+            SymbolRole::Device {
+                device: k,
+                main: true,
+            },
+        )?;
+        let behind = tx.add_potential("1L1", PotentialKind::Line)?;
+        let name = place(
+            tx,
+            page,
+            "iec/connectivity/potential_feed",
+            90.0,
+            &["1"],
+            SymbolRole::PotentialFeed { potential: behind },
+        )?;
+        let breaker = tx
+            .project()
+            .symbols()
+            .find(|s| s.symbol.0.contains("mcb"))
+            .expect("the breaker")
+            .id;
+        tx.connect(Endpoint::pin(breaker, 1), Endpoint::pin(k, 0))?;
+        tx.connect(Endpoint::pin(k, 1), Endpoint::pin(name, 0))?;
+        Ok(())
+    })
+    .expect("the branch builds");
+    let got = found(&doc);
+    assert!(got.is_empty(), "{got:?}");
+}

@@ -161,7 +161,7 @@ at = [200.0, 232.0]
 kind = "junction"
 page = "1"
 id = "jf"
-at = [200.0, 76.0]
+at = [200.0, 80.0]
 
 [[element]]
 kind = "symbol"
