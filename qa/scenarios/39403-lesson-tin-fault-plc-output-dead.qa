@@ -14,8 +14,6 @@ key shift+l
 wait 6
 wait 12
 shot 01-live-after
-try click_text "Next"
-wait 12
 check_layout
 wait_s 2
 try click_text "Next"
@@ -55,8 +53,6 @@ click_pin -K21:A2
 wait 8
 wait 12
 shot 04-coil-after
-try click_text "Next"
-wait 12
 check_layout
 wait_s 2
 try click_text "Next"
@@ -105,8 +101,6 @@ click_anchor defects.repair_device
 wait 10
 wait 12
 shot 07-repair-after
-try click_text "Next"
-wait 12
 check_layout
 wait_s 2
 try click_text "Next"
@@ -120,8 +114,6 @@ click_badge -A3 output
 wait 8
 wait 12
 shot 08-off-after
-try click_text "Next"
-wait 12
 check_layout
 wait_s 2
 try click_text "Next"
@@ -133,8 +125,6 @@ click_badge -A3 output
 wait 8
 wait 12
 shot 09-verify-after
-try click_text "Next"
-wait 12
 check_layout
 wait_s 2
 try click_text "Next"
