@@ -381,6 +381,14 @@ impl NovoApp {
             "file.import_controller" if !self.addon_enabled(super::addons::CONTROLLERS_ADDON) => {
                 return Some(super::addons::CONTROLLERS_NEEDED);
             }
+            "export.plc_csv"
+            | "export.plc_plcopen"
+            | "export.plc_tia"
+            | "export.plc_studio5000"
+                if self.has_no_plc_cards() =>
+            {
+                return Some("The project has no PLC cards. Add one: Ctrl+K, add card DI16 DQ8");
+            }
             "proposal.accept" if self.page_proposals().is_empty() => {
                 return Some("No proposal on this page");
             }
@@ -396,6 +404,12 @@ impl NovoApp {
             Some(action) if !self.is_enabled(action) => Some("Not available now"),
             _ => None,
         }
+    }
+
+    fn has_no_plc_cards(&self) -> bool {
+        self.backend
+            .document()
+            .is_some_and(|doc| super::plc::has_no_cards(doc.project()))
     }
 
     /// `text` and, in brackets, the command's key when it has one.
