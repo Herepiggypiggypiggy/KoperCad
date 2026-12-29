@@ -92,7 +92,7 @@ demo = [
   { press = "edit.escape" },
 ]
 point = { at = { page = "1", x = 100, y = 60 } }
-expect = { device = { symbol = "iec/protection/mcb_1p" } }
+expect = { all = [ { device = { symbol = "iec/protection/mcb_1p" } }, { tool = "select" } ] }
 solve = [ { place = { symbol = "iec/protection/mcb_1p", page = "1", x = 100, y = 60 } } ]
 
 [[step]]
@@ -125,7 +125,7 @@ demo = [
   { press = "edit.escape" },
 ]
 point = { at = { page = "1", x = 100, y = 92 } }
-expect = { all = [
+expect = { all = [ { tool = "select" },
   { device = { symbol = "iec/operators/pushbutton_no" } },
   { count = { kind = "wire", page = "1", at_least = 1 } },
 ] }
@@ -161,7 +161,7 @@ demo = [
   { press = "edit.escape" },
 ]
 point = { at = { page = "1", x = 100, y = 124 } }
-expect = { all = [
+expect = { all = [ { tool = "select" },
   { device = { symbol = "iec/coils/relay" } },
   { count = { kind = "wire", page = "1", at_least = 2 } },
 ] }
@@ -251,7 +251,7 @@ demo = [
   { press = "edit.escape" },
 ]
 point = { at = { page = "1", x = 160, y = 92 } }
-expect = { device = { symbol = "iec/operators/pushbutton_no", at_least = 2 } }
+expect = { all = [ { device = { symbol = "iec/operators/pushbutton_no", at_least = 2 } }, { tool = "select" } ] }
 solve = [ { place = { symbol = "iec/operators/pushbutton_no", page = "1", x = 160, y = 92 } } ]
 
 [[step]]

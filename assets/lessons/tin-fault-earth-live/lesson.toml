@@ -20,6 +20,7 @@ topics = ["simulation", "live", "troubleshooting", "fault-finding", "short circu
 needs = ["live-view"]
 next = ["tin-fault-earth-motor"]
 project = "@example"
+hide_live_colours = true
 page = "Control circuit"
 
 [[step]]
@@ -257,7 +258,7 @@ how = ["Hold the badge of **-S0** and let go."]
 how_nl = ["Houd de badge van **-S0** ingedrukt en laat los."]
 hints = ["Stop only opens while you hold it."]
 hints_nl = ["Stop opent alleen zolang je hem ingedrukt houdt."]
-expect = { not = { coil_on = "-K1" } }
+expect = { all = [ { not = { coil_on = "-K1" } }, { pole_closed = "-S0" } ] }
 solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } }, { live_pole = { device = "-S0" } } ]
 
 [[step]]

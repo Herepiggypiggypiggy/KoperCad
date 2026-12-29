@@ -19,6 +19,7 @@ topics = ["simulation", "live", "troubleshooting", "fault-finding", "measure"]
 needs = ["live-view"]
 next = ["tin-selfcheck-faults"]
 project = "@example"
+hide_live_colours = true
 page = "Control circuit"
 
 [[step]]

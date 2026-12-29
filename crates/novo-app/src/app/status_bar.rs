@@ -511,8 +511,18 @@ impl NovoApp {
         // Not while a fault lesson keeps its fault hidden: the chip would give it away.
         // Also with the live view off: Shift+L leaves your own defects in, and nothing else
         // on screen then says so.
+        // A protective device that tripped on a fault is not a second injected defect.
+        let tripped: Vec<_> = self
+            .wb
+            .live
+            .protect
+            .bench
+            .tripped_tags()
+            .iter()
+            .map(|tag| super::protect_live::trip_defect(tag))
+            .collect();
         if !self.wb.live.defects.any_masked()
-            && let Some((count, first)) = self.wb.live.defects.summary()
+            && let Some((count, first)) = self.wb.live.defects.summary_without(&tripped)
         {
             // A lesson's hidden fault is not "injected" by the learner: the chip must not give
             // away that someone planted it.

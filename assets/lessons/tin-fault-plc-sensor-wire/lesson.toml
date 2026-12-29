@@ -20,6 +20,7 @@ topics = ["simulation", "live", "troubleshooting", "fault-finding", "plc"]
 needs = ["live-view"]
 next = ["tin-fault-plc-input-dead"]
 project = "@example:plc-cabinet"
+hide_live_colours = true
 page = "Digital inputs: machine"
 
 [[step]]

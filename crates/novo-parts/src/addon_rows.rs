@@ -23,6 +23,7 @@
 //! so the user's own edits still win and a removed add-on leaves no row behind.
 
 use std::sync::RwLock;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde::Deserialize;
 
@@ -115,12 +116,19 @@ pub fn parse_parts_file(text: &str) -> Result<Vec<CatalogPart>, PartsFileError> 
 }
 
 static ADDON_PARTS: RwLock<Vec<CatalogPart>> = RwLock::new(Vec::new());
+static GENERATION: AtomicU64 = AtomicU64::new(0);
+
+/// Differs after every [`set_addon_parts`].
+pub(crate) fn generation() -> u64 {
+    GENERATION.load(Ordering::Acquire)
+}
 
 /// Replaces the rows add-ons bring. The app calls this whenever the add-on set changes, with
 /// the rows of the running add-ons only.
 pub fn set_addon_parts(rows: Vec<CatalogPart>) {
     if let Ok(mut held) = ADDON_PARTS.write() {
         *held = rows;
+        GENERATION.fetch_add(1, Ordering::Release);
     }
 }
 

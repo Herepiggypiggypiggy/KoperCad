@@ -23,7 +23,7 @@ wait 10
 scroll 1750 800 -300
 wait 8
 shot 03-inspector
-click 1787 567
+click_anchor inspector.rated_current
 key ctrl+a
 text "10"
 key Enter
@@ -45,7 +45,7 @@ wait 120
 click_text "Next"
 wait 4
 shot 07-rated-16-card
-click 1787 541
+click_anchor inspector.rated_current
 key ctrl+a
 text "16"
 key Enter
@@ -55,7 +55,7 @@ expect "MPCB class 10 @ 16"
 expect "Fails"
 move_text "Fails" #2
 shot 07-rated-16-typed
-click 1787 557
+click_anchor inspector.rated_current
 key ctrl+a
 text "6"
 key Enter
@@ -65,3 +65,7 @@ expect_not "Fails"
 shot 08-rated-6-typed
 expect "What you can do now"
 shot 09-done
+# The last card finishes the lesson only when Next is pressed.
+try click_text "Next"
+wait 12
+expect "Done"
