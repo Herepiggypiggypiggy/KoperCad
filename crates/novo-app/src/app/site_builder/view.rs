@@ -1191,16 +1191,15 @@ fn board_fields(
             let choices: Vec<(f64, String)> = [2.5, 4.0, 6.0, 10.0, 16.0, 25.0, 35.0, 50.0, 70.0]
                 .map(|s: f64| (s, s.to_string()))
                 .to_vec();
-            egui::ComboBox::from_id_salt("site_feeder_mm2")
-                .width(64.0)
-                .selected_text(section.to_string())
-                .show_ui(ui, |ui| {
-                    for (value, label) in choices {
-                        if ui.selectable_value(&mut section, value, label).changed() {
-                            set = Some((board_feed::SECTION, section));
-                        }
-                    }
-                });
+            if novo_theme::kit::dropdown_of_sized(
+                ui,
+                "site_feeder_mm2",
+                &mut section,
+                &choices,
+                64.0,
+            ) {
+                set = Some((board_feed::SECTION, section));
+            }
             ui.end_row();
         });
     let Some((key, value)) = set else {
