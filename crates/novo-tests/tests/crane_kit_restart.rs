@@ -164,18 +164,10 @@ fn every_cause_and_every_motion_keep_the_crane_stopped_until_the_key_is_pressed_
                 format!("{cab}-S1"),
                 format!("{cab}-A1"),
             );
-            // A breaker that protects a motor or the control transformer. The brake supply breaker and the
-            // phase monitoring relay are not here: their trip is not a stop of the main contactor by design
-            // (a lost brake supply closes the brake; phase failure is covered by the loss of the supply).
+            // The breakers of this crane: its motors, the control transformer and the brake supply.
             let own = |suffix: &str| -> Vec<String> {
                 tags.iter()
                     .filter(|t| t.starts_with(cab) && t.contains(suffix))
-                    .filter(|t| {
-                        project
-                            .devices()
-                            .find(|d| d.tag.to_string() == **t)
-                            .is_some_and(|d| !d.description.contains("Brake supply"))
-                    })
                     .cloned()
                     .collect()
             };

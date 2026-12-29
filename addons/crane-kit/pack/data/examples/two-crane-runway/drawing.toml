@@ -4411,10 +4411,18 @@ tag = "=CRN+CAB1-Q22"
 at = [70.0, 88.0]
 
 [[element]]
+kind = "symbol"
+page = "17"
+id = "c1_n19"
+symbol = "iec/contacts/nc"
+tag = "=CRN+CAB1-Q12"
+at = [70.0, 112.0]
+
+[[element]]
 kind = "junction"
 page = "17"
 id = "c1_j1"
-at = [70.0, 112.0]
+at = [70.0, 136.0]
 
 [[element]]
 kind = "symbol"
@@ -4422,7 +4430,7 @@ page = "17"
 id = "c1_n20"
 symbol = "iec/contacts/nc"
 tag = "=CRN+CAB1-K8"
-at = [70.0, 120.0]
+at = [70.0, 144.0]
 
 [[element]]
 kind = "symbol"
@@ -4430,13 +4438,13 @@ page = "17"
 id = "c1_n21"
 symbol = "iec/contacts/no"
 tag = "=CRN+CAB1-K9"
-at = [90.0, 120.0]
+at = [90.0, 144.0]
 
 [[element]]
 kind = "junction"
 page = "17"
 id = "c1_j2"
-at = [70.0, 144.0]
+at = [70.0, 168.0]
 
 [[element]]
 kind = "symbol"
@@ -4444,14 +4452,14 @@ page = "17"
 id = "c1_n22"
 symbol = "iec/coils/relay"
 tag = "=CRN+CAB1-K9"
-at = [70.0, 152.0]
+at = [70.0, 176.0]
 
 [[element]]
 kind = "feed"
 page = "17"
 id = "c1_n23"
 potential = "C1.0V48"
-at = [70.0, 184.0]
+at = [70.0, 208.0]
 down = true
 
 [[element]]
@@ -4569,10 +4577,18 @@ tag = "=CRN+CAB2-Q22"
 at = [70.0, 88.0]
 
 [[element]]
+kind = "symbol"
+page = "18"
+id = "c2_n19"
+symbol = "iec/contacts/nc"
+tag = "=CRN+CAB2-Q12"
+at = [70.0, 112.0]
+
+[[element]]
 kind = "junction"
 page = "18"
 id = "c2_j1"
-at = [70.0, 112.0]
+at = [70.0, 136.0]
 
 [[element]]
 kind = "symbol"
@@ -4580,7 +4596,7 @@ page = "18"
 id = "c2_n20"
 symbol = "iec/contacts/nc"
 tag = "=CRN+CAB2-K8"
-at = [70.0, 120.0]
+at = [70.0, 144.0]
 
 [[element]]
 kind = "symbol"
@@ -4588,13 +4604,13 @@ page = "18"
 id = "c2_n21"
 symbol = "iec/contacts/no"
 tag = "=CRN+CAB2-K9"
-at = [90.0, 120.0]
+at = [90.0, 144.0]
 
 [[element]]
 kind = "junction"
 page = "18"
 id = "c2_j2"
-at = [70.0, 144.0]
+at = [70.0, 168.0]
 
 [[element]]
 kind = "symbol"
@@ -4602,14 +4618,14 @@ page = "18"
 id = "c2_n22"
 symbol = "iec/coils/relay"
 tag = "=CRN+CAB2-K9"
-at = [70.0, 152.0]
+at = [70.0, 176.0]
 
 [[element]]
 kind = "feed"
 page = "18"
 id = "c2_n23"
 potential = "C2.0V48"
-at = [70.0, 184.0]
+at = [70.0, 208.0]
 down = true
 
 [[element]]

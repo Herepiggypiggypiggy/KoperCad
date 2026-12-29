@@ -2608,10 +2608,18 @@ tag = "=GNT+CAB-Q41"
 at = [70.0, 136.0]
 
 [[element]]
+kind = "symbol"
+page = "10"
+id = "n19"
+symbol = "iec/contacts/nc"
+tag = "=GNT+CAB-Q12"
+at = [70.0, 160.0]
+
+[[element]]
 kind = "junction"
 page = "10"
 id = "j1"
-at = [70.0, 160.0]
+at = [70.0, 184.0]
 
 [[element]]
 kind = "symbol"
@@ -2619,7 +2627,7 @@ page = "10"
 id = "n20"
 symbol = "iec/contacts/nc"
 tag = "=GNT+CAB-K8"
-at = [70.0, 168.0]
+at = [70.0, 192.0]
 
 [[element]]
 kind = "symbol"
@@ -2627,13 +2635,13 @@ page = "10"
 id = "n21"
 symbol = "iec/contacts/no"
 tag = "=GNT+CAB-K9"
-at = [90.0, 168.0]
+at = [90.0, 192.0]
 
 [[element]]
 kind = "junction"
 page = "10"
 id = "j2"
-at = [70.0, 192.0]
+at = [70.0, 216.0]
 
 [[element]]
 kind = "symbol"
@@ -2641,14 +2649,14 @@ page = "10"
 id = "n22"
 symbol = "iec/coils/relay"
 tag = "=GNT+CAB-K9"
-at = [70.0, 200.0]
+at = [70.0, 224.0]
 
 [[element]]
 kind = "feed"
 page = "10"
 id = "n23"
 potential = "0V48"
-at = [70.0, 232.0]
+at = [70.0, 256.0]
 down = true
 
 [[element]]
