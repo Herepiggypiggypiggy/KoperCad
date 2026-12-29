@@ -1,4 +1,5 @@
 Info check.not_checked: 9 devices not checked for cable rating: no installation method on the wires
+Info check.not_checked: 9 devices not checked for earth fault: fault loop unknown
 Info check.unplaced_device: =APT+FLD-E1 is not placed on a mounting plate
 Info check.unplaced_device: =APT+FLD-E2 is not placed on a mounting plate
 Info check.unplaced_device: =APT+FLD-E3 is not placed on a mounting plate
