@@ -1,7 +1,7 @@
 {
   "format": 1,
   "name": "Radio: reset, main on, hoist up, slew both ways, end limit, emergency stops, phase failure",
-  "description": "The radio closes the emergency-stop chain and main contacts: the main contactor pulls in. Hoist up pulls in the drawn relays and contactors, the slew answers its own receiver outputs in both directions, the end limit drops the fast step only, and releasing the emergency-stop chain drops everything. The phase monitoring relay (a cog) and the two-channel safety relay (a cog) behave as in the crane cabinet.",
+  "description": "The radio closes the emergency-stop chain and main contacts: the main contactor pulls in. Hoist up pulls in the drawn relays and contactors, the slew answers its own receiver outputs in both directions, the end limit stops its direction at both steps, and releasing the emergency-stop chain drops everything. The phase monitoring relay (a cog) and the two-channel safety relay (a cog) behave as in the crane cabinet.",
   "tail": 0.5,
   "steps": [
     {
@@ -224,7 +224,7 @@
         "device": "-K25",
         "on": false
       },
-      "note": "the end limit drops the fast step"
+      "note": "the end limit drops the fast relay too"
     },
     {
       "t": 7.5,
@@ -232,9 +232,9 @@
       "check": {
         "what": "coil",
         "device": "-K23",
-        "on": true
+        "on": false
       },
-      "note": "the slow step is still allowed past the limit"
+      "note": "the end limit stops the slew clockwise at every step"
     },
     {
       "t": 8.0,

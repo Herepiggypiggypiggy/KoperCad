@@ -240,6 +240,14 @@ const REGROUPED: &[(&str, MenuPlace)] = &[
 /// Commands that are a key or a pointer gesture and have no menu row.
 const PALETTE_ONLY: &[(&str, &str)] = &[
     (
+        "plc.workbench",
+        "the Start centre PLC card, a button in the PLC overview and Ctrl+K; the Draw menu is at its row ceiling",
+    ),
+    (
+        "sim.training_plant",
+        "a button in the PLC window and a step of the PLC workbench; the Simulate menu is at its row ceiling",
+    ),
+    (
         "part.numbers_show",
         "the Inspector Part row switch, Preferences > Part numbers on the drawing and the command field; the menus are at their row ceiling",
     ),
@@ -299,6 +307,42 @@ const PALETTE_ONLY: &[(&str, &str)] = &[
     (
         "view.ui_kit_gallery",
         "a design reference for the controls, opened from the command field",
+    ),
+    (
+        "view.theme_toggle",
+        "the same choice is in Preferences; the View menu is full",
+    ),
+    (
+        "view.reduce_motion",
+        "the same choice is in Preferences; the View menu is full",
+    ),
+    (
+        "view.density_next",
+        "the same choice is in Preferences; the View menu is full",
+    ),
+    (
+        "view.frame_time",
+        "a measuring aid for a slow computer, opened from the command field",
+    ),
+    (
+        "view.drawing_text_next",
+        "the same choice is in Preferences; the View menu is full",
+    ),
+    (
+        "view.high_contrast",
+        "the same choice is in Preferences; the View menu is full",
+    ),
+    (
+        "view.interface_larger",
+        "the same choice is in Preferences; the View menu is full",
+    ),
+    (
+        "view.interface_smaller",
+        "the same choice is in Preferences; the View menu is full",
+    ),
+    (
+        "view.interface_reset",
+        "the same choice is in Preferences; the View menu is full",
     ),
     ("edit.escape", "Esc"),
     (

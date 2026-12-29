@@ -18,7 +18,9 @@ use novo_layout::sizing::{EnclosureCatalog, SizingRequest, recommend};
 use novo_layout::sizing_model::sizing_devices;
 
 use crate::gallery::blocks::{self as b, Pots};
-use crate::gallery::kit::{End, Kit, Parts, add_page, enclosure, fill_sections, style_strip, tag};
+use crate::gallery::kit::{
+    End, Kit, Parts, add_page, enclosure, fill_sections, size_strip, style_strip, tag,
+};
 
 /// Why a spec did not build.
 #[derive(Debug)]
@@ -93,6 +95,10 @@ pub fn build_spec(doc: &mut Document, spec: &Spec) -> Result<Built, BuildError> 
                 tx.delete_page(page)?;
             }
             draw(tx, spec)?;
+            novo_terminals::face_cabinet(tx)?;
+            // Channels that show their address get it now that every card has its start.
+            let library = novo_symbols::Library::shared(novo_symbols::Pack::Iec);
+            novo_plc::sync_address_texts(tx, library)?;
             if spec.example.reports {
                 // Feed-through terminals on an earthed net become protective-earth terminals, as the editor does.
                 novo_terminals::mark_earthed(tx)?;
@@ -252,6 +258,9 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         .first()
         .map(|p| pages[p.name.as_str()])
         .expect("validated: at least a page is needed");
+    // Terminals that name their own block: (strip, terminal name, order number).
+    let mut own_blocks: Vec<(novo_core::DeviceId, String, String)> = Vec::new();
+    let mut supply_blocks: Vec<(novo_core::DeviceId, String, String)> = Vec::new();
     let mut kit = Kit::new(tx, first);
     kit.detours = ex.route_detours;
     // `split_fanouts` marks the specs the crane generator writes.
@@ -286,15 +295,22 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                     strip,
                     mm2,
                     location,
+                    protection_a,
                     ..
-                } => b::supply_page(
-                    &mut kit,
-                    &p,
-                    &at(location),
-                    &ex.plant,
-                    strips[strip.as_str()],
-                    *mm2,
-                )?,
+                } => {
+                    let made = b::supply_page(
+                        &mut kit,
+                        &p,
+                        &at(location),
+                        &ex.plant,
+                        strips[strip.as_str()],
+                        *mm2,
+                        *protection_a,
+                    )?;
+                    for (name, order) in made {
+                        supply_blocks.push((strips[strip.as_str()], name, order));
+                    }
+                }
                 Block::Dol {
                     strip,
                     n,
@@ -305,6 +321,8 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                     mm2,
                     location,
                     field,
+                    release_page,
+                    release_x,
                     ..
                 } => b::dol_feeder(
                     &mut kit,
@@ -320,6 +338,9 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                         kw: *kw,
                         cable_m: *cable_m,
                         mm2: mm2.unwrap_or(1.5),
+                        release: release_page
+                            .as_deref()
+                            .map(|p| (pages[p], release_x.unwrap_or(*x))),
                     },
                 )?,
             }
@@ -444,13 +465,19 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                     name,
                     symbol,
                     at,
+                    part,
                     ..
-                } => Ref::Symbol(kit.term(
-                    strips[strip.as_str()],
-                    name,
-                    &format!("iec/terminals/{symbol}"),
-                    (at[0], at[1]),
-                )),
+                } => {
+                    if let Some(order) = part {
+                        own_blocks.push((strips[strip.as_str()], name.clone(), order.clone()));
+                    }
+                    Ref::Symbol(kit.term(
+                        strips[strip.as_str()],
+                        name,
+                        &format!("iec/terminals/{symbol}"),
+                        (at[0], at[1]),
+                    ))
+                }
                 Element::Text { .. } => unreachable!("a text is drawn above"),
                 Element::Junction { at, .. } => Ref::Junction(kit.junction((at[0], at[1]))),
                 Element::Interruption {
@@ -466,6 +493,7 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                     at,
                     rotation,
                     signal,
+                    labelled,
                     ..
                 } => {
                     let placed = crate::gallery::plc::place_card_channel(
@@ -478,11 +506,15 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                         *rotation,
                     )?;
                     if !signal.is_empty() {
-                        kit.tx.set_property(
-                            placed,
-                            novo_plc::card::SIGNAL,
-                            Some(novo_core::Value::from(signal.as_str())),
-                        )?;
+                        if *labelled {
+                            label_channel(kit.tx, pages[page.name.as_str()], placed, signal)?;
+                        } else {
+                            kit.tx.set_property(
+                                placed,
+                                novo_plc::card::SIGNAL,
+                                Some(novo_core::Value::from(signal.as_str())),
+                            )?;
+                        }
                     }
                     Ref::Symbol(placed)
                 }
@@ -584,6 +616,18 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
             Ok(part)
         };
     for d in &spec.devices.devices {
+        // A reserved place has no symbol to create it: the device is added here, so it takes room
+        // in the cabinet and shows in the lists.
+        if d.text_props.get("reserved").is_some_and(|v| v == "yes")
+            && kit
+                .tx
+                .project()
+                .devices_by_tag(&crate::gallery::kit::tag(&d.tag))
+                .is_empty()
+        {
+            kit.tx
+                .add_device(crate::gallery::kit::tag(&d.tag), d.description.clone())?;
+        }
         let id = kit.device(&d.tag);
         if !d.description.is_empty() {
             kit.describe(&d.tag, &d.description);
@@ -641,7 +685,36 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         }
     }
     for s in &ex.strips {
-        style_strip(kit.tx, &mut parts, strips[s.tag.as_str()], s.blocks)?;
+        style_strip(
+            kit.tx,
+            &mut parts,
+            strips[s.tag.as_str()],
+            s.blocks,
+            s.conductor_mm2,
+            !s.direct,
+        )?;
+    }
+    for block in &spec.drawing.blocks {
+        if let Block::Supply { strip, mm2, .. } = block
+            && let Some(s) = ex.strips.iter().find(|s| s.tag == *strip)
+            && !s.direct
+        {
+            size_supply_strip(kit.tx, &mut parts, strips[strip.as_str()], s.blocks, *mm2)?;
+        }
+    }
+    for (strip, name, order) in supply_blocks.iter().chain(&own_blocks) {
+        let part = parts.catalog_part(kit.tx, "Phoenix Contact", order)?;
+        let found = kit
+            .tx
+            .project()
+            .terminals_of_strip(*strip)
+            .into_iter()
+            .find(|t| t.name == *name)
+            .map(|t| t.id);
+        if let Some(id) = found {
+            kit.tx
+                .update::<novo_core::Terminal>(id, |t| t.part = Some(part))?;
+        }
     }
     let cables: Vec<_> = kit
         .tx
@@ -670,6 +743,37 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
 }
 
 /// The wire end `id:pin` (`#0` for the pin by position) or a junction `id`.
+/// The supply strip takes the supply cable, so its blocks follow the cable's cross-section. A
+/// cable no block of the ladder holds leaves the strip as it is, for the checks to report.
+fn size_supply_strip(
+    tx: &mut Tx<'_>,
+    parts: &mut Parts,
+    strip: novo_core::DeviceId,
+    blocks: usize,
+    mm2: f64,
+) -> ModelResult<()> {
+    let Some(size) = novo_parts::pick_terminal(mm2, None).filter(|s| s.nominal_mm2 > 2.5) else {
+        return Ok(());
+    };
+    size_strip(tx, strip, blocks, size.width_mm)?;
+    tx.set_property(strip, "max_ambient_c", Some(novo_core::Value::Float(110.0)))?;
+    for kind in [
+        novo_core::TerminalKind::Feedthrough,
+        novo_core::TerminalKind::Neutral,
+        novo_core::TerminalKind::ProtectiveEarth,
+    ] {
+        let order = size.order_number(kind).expect("a plain block");
+        let part = parts.catalog_part(tx, "Phoenix Contact", order)?;
+        tx.update::<novo_core::Device>(strip, |d| {
+            d.properties.insert(
+                novo_terminals::strip_part_key(kind),
+                novo_core::Value::Int(i64::try_from(part.0).expect("small id")),
+            );
+        })?;
+    }
+    Ok(())
+}
+
 fn wire_end<'a>(refs: &BTreeMap<&str, Ref>, text: &'a str) -> End<'a> {
     let (id, pin) = split_end(text);
     match (&refs[id], pin) {
@@ -725,6 +829,7 @@ impl SectionBuilt {
 }
 
 /// The settings one section is derived with.
+#[derive(Clone)]
 struct Section<'a> {
     location: &'a str,
     description: &'a str,
@@ -735,6 +840,8 @@ struct Section<'a> {
     /// An own choice of standard size (by name), and whether a too small one is kept.
     size: Option<&'a str>,
     allow_small: bool,
+    /// Put the section back in the box it was built in once: no refusal for a duct that is over.
+    restore: bool,
     standalone: bool,
 }
 
@@ -749,6 +856,7 @@ fn sections(spec: &Spec) -> Vec<Section<'_>> {
         busbar_a: None,
         size: Some(spec.cabinet.size.as_str()).filter(|n| !n.is_empty()),
         allow_small: spec.cabinet.allow_small,
+        restore: false,
         standalone: false,
     };
     let more = spec.cabinet.sections.iter().map(|s| Section {
@@ -762,8 +870,9 @@ fn sections(spec: &Spec) -> Vec<Section<'_>> {
         auto_entries: s.auto_entries && s.entries.is_empty(),
         entries: &s.entries,
         busbar_a: s.busbar_a,
-        size: None,
+        size: Some(s.size.as_str()).filter(|n| !n.is_empty()),
         allow_small: false,
+        restore: false,
         standalone: s.standalone,
     });
     std::iter::once(first).chain(more).collect()
@@ -804,6 +913,66 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
     deepen_overfull_ducts(tx)?;
     state_supply(tx, spec)?;
     state_extras(tx, spec)?;
+    // While a section was planned the sections after it were not placed yet, and a duct could be
+    // let through up to a small slack over its limit. With every section placed and bolted in their row the limit is exact:
+    // a section whose duct is over it goes into the next larger standard box (wider ducts), as many
+    // steps as it takes. Only sections whose size was not chosen by hand.
+    let mut catalog = EnclosureCatalog::new();
+    catalog.add_starter();
+    let mut by_plate: Vec<_> = catalog.items.iter().collect();
+    by_plate.sort_by(|a, b| {
+        (a.plate_width * a.plate_height).total_cmp(&(b.plate_width * b.plate_height))
+    });
+    for i in 0..all.len() {
+        if all[i].size.is_some() {
+            continue;
+        }
+        for _ in 0..4 {
+            let over = crate::gallery::ducts_overfull(tx.project(), ids[i]);
+            if !over {
+                break;
+            }
+            let Some(now) = by_plate.iter().position(|s| s.name == built[i].enclosure) else {
+                break;
+            };
+            let Some(next) = by_plate[now + 1..].iter().find(|s| {
+                s.plate_width * s.plate_height
+                    > by_plate[now].plate_width * by_plate[now].plate_height
+            }) else {
+                break;
+            };
+            // The entries were placed on the old plate: they are proposed again on the new one.
+            let stale: Vec<String> = tx
+                .project()
+                .get::<novo_core::Structure>(ids[i])
+                .map(|st| {
+                    st.properties
+                        .keys()
+                        .filter(|k| k.starts_with(novo_layout::entries::ENTRY_PREFIX))
+                        .cloned()
+                        .collect()
+                })
+                .unwrap_or_default();
+            for key in stale {
+                tx.set_property(ids[i], &key, None)?;
+            }
+            let previous = built[i].enclosure.clone();
+            let mut again = all[i].clone();
+            again.size = Some(next.name.as_str());
+            match finish_section(tx, spec, &again, ids[i]) {
+                Ok(bigger) => built[i] = bigger,
+                // The next box does not route clean either: the section stays in the box that did
+                // (its duct warning stays), it is not refused after it was built once.
+                Err(_) => {
+                    let mut old = all[i].clone();
+                    old.size = Some(previous.as_str());
+                    old.restore = true;
+                    built[i] = finish_section(tx, spec, &old, ids[i])?;
+                    break;
+                }
+            }
+        }
+    }
     if !spec.example.safety_functions.is_empty() {
         novo_checks::standards::set_info_property(
             tx,
@@ -816,16 +985,32 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
 
 /// The sections are planned one after the other, with a little slack on the duct fill for the
 /// wires still to come. With the whole line-up in place no duct may be over its limit: one that
-/// is gets the next duct depth that holds its wires (depth costs no plate area).
-fn deepen_overfull_ducts(tx: &mut Tx<'_>) -> ModelResult<()> {
+/// is gets the next duct depth that holds its wires (depth costs no plate area). A trunk that is
+/// already at the deepest duct is widened instead, into the free edge of the plate beside it.
+pub(crate) fn deepen_overfull_ducts(tx: &mut Tx<'_>) -> ModelResult<()> {
     const STEP_MM: f64 = 20.0;
     const DEEPEST_MM: f64 = 100.0;
+    const WIDTHS_MM: [f64; 3] = [80.0, 100.0, 120.0];
     let routed = novo_routing::model::route_project(tx.project());
-    for (_, plan) in routed.plans {
+    for (cab, plan) in routed.plans {
+        let margin = load(tx.project(), cab).map_or(0.0, |l| l.plate.margin);
         for fill in plan.fill.into_iter().filter(|f| f.ratio > 1.0) {
             tx.update::<novo_core::Rail>(novo_core::RailId::from(fill.duct), |duct| {
-                duct.height =
+                let height =
                     ((duct.height * fill.ratio / STEP_MM).ceil() * STEP_MM).min(DEEPEST_MM);
+                let short = duct.height * fill.ratio / height;
+                duct.height = height;
+                let wider = WIDTHS_MM
+                    .into_iter()
+                    .find(|w| *w >= duct.width * short && *w > duct.width);
+                if let Some(width) = wider.filter(|w| {
+                    short > 1.0
+                        && duct.vertical
+                        && duct.x - (w - duct.width) / 2.0 - w / 2.0 >= margin
+                }) {
+                    duct.x -= (width - duct.width) / 2.0;
+                    duct.width = width;
+                }
             })?;
         }
     }
@@ -879,10 +1064,16 @@ fn finish_section(
     if let Some(amps) = sec.busbar_a {
         add_busbar(tx, cab, amps)?;
     }
-    crate::gallery::plan_cabinet_choice(tx, cab, &request, sec.size)?;
+    // The size the plan took. It is not always the recommendation above: the planner goes up a
+    // size when the smaller box does not wire or cool.
+    let taken =
+        crate::gallery::plan_cabinet_choice(tx, cab, &request, sec.size, spec.cabinet.ducted_only)?;
     let left_out = unplaced(tx, cab);
     let kept_small = sec.size.is_some() && sec.allow_small && left_out != 0;
-    if !kept_small && (left_out != 0 || !crate::gallery::routes_clean_for(tx.project(), cab)) {
+    if !kept_small
+        && !sec.restore
+        && (left_out != 0 || !crate::gallery::routes_clean_while_planning(tx.project(), cab))
+    {
         return Err(novo_core::ModelError::Refused {
             what: "Enclosure".into(),
             reason: format!(
@@ -893,17 +1084,18 @@ fn finish_section(
     }
     if sec.auto_entries {
         add_entries(tx, cab)?;
+        // A generated section's door is as wide as the box the planner chose, and the door needs
+        // that much room in front to open: the front room follows the box (rounded up to 50 mm)
+        // instead of leaving a door swing warning on a freshly generated section.
+        if let Some(mut e) = load(tx.project(), cab).and_then(|l| l.enclosure)
+            && let Some(swing) = e.swing()
+            && e.front_clearance.is_none_or(|c| c < swing.front)
+        {
+            e.front_clearance = Some((swing.front / 50.0).ceil() * 50.0);
+            novo_layout::model::set_enclosure(tx, cab, &e)?;
+        }
     }
-    let used = load(tx.project(), cab)
-        .and_then(|l| l.enclosure)
-        .and_then(|e| {
-            catalog
-                .items
-                .iter()
-                .find(|s| (s.width, s.height, s.depth) == (e.width, e.height, e.depth))
-                .map(|s| s.name.clone())
-        })
-        .unwrap_or_else(|| size.name.clone());
+    let used = taken.unwrap_or_else(|| size.name.clone());
     let sizes: Vec<_> = catalog.items.iter().collect();
     if let Some(c) = sizes.iter().find(|s| s.name == used) {
         // The entries sit on the plate that was planned, not on the catalog's nominal plate of
@@ -932,6 +1124,43 @@ fn finish_section(
         devices: device_count,
         unplaced: if kept_small { left_out } else { 0 },
     })
+}
+
+/// Puts a channel's signal name and address beside its box, on the side that has no wire.
+fn label_channel(
+    tx: &mut Tx<'_>,
+    page: novo_core::PageId,
+    channel: novo_core::SymbolId,
+    signal: &str,
+) -> ModelResult<()> {
+    use novo_core::{Point, Rotation, TextAnchor, TextContent, TextPlacement, Value};
+    use novo_plc::card::{ADDRESS_TEXT, SIGNAL};
+    tx.set_property(channel, SIGNAL, Some(Value::from(signal)))?;
+    tx.set_property(channel, ADDRESS_TEXT, Some(Value::from(String::new())))?;
+    // A box whose terminal points up hangs below it, so the words go under the box.
+    let below = tx
+        .project()
+        .symbol(channel)
+        .and_then(|s| s.pins.first())
+        .is_some_and(|p| p.offset.y <= 0.0);
+    let (first, step, anchor) = if below {
+        (12.5, 3.5, TextAnchor::TopCenter)
+    } else {
+        (-2.5, -3.5, TextAnchor::BottomCenter)
+    };
+    for (n, key) in [ADDRESS_TEXT, SIGNAL].into_iter().enumerate() {
+        tx.add_text(
+            page,
+            TextContent::Property { key: key.into() },
+            TextPlacement {
+                offset: Point::new(0.0, first + step * n as f64),
+                rotation: Rotation::R0,
+                anchor,
+            },
+            Some(channel.into()),
+        )?;
+    }
+    Ok(())
 }
 
 /// The wiring opening between the plate and the door, where devices stand on the door (pilot
@@ -1266,7 +1495,7 @@ fn one(size: &novo_layout::sizing::EnclosureSize) -> EnclosureCatalog {
 }
 
 /// How many devices of the cabinet the planner left without a place.
-fn unplaced(tx: &Tx<'_>, cab: novo_core::StructureId) -> usize {
+pub(crate) fn unplaced(tx: &Tx<'_>, cab: novo_core::StructureId) -> usize {
     let project = tx.project();
     let Some(layout) = load(project, cab) else {
         return usize::MAX;

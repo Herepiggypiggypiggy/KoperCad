@@ -594,11 +594,6 @@ impl NovoApp {
         } else {
             [560.0, 640.0]
         };
-        if in_lesson {
-            // Under the top bar: the ring of a later step points at its Commissioning button
-            // (PC2-15), which the window covered when it opened at the top of the screen.
-            super::panel::keep_below_bar(ctx);
-        }
         let mut dialog = super::panel::dialog(ctx, "Bench output", size);
         if in_lesson {
             dialog = dialog.floating();
@@ -610,7 +605,10 @@ impl NovoApp {
                 // A docked pane scrolls both ways, which gives the content an
                 // endless width: wrap the button rows at the visible width so
                 // every control stays reachable.
-                let visible = ui.clip_rect().right() - ui.cursor().left();
+                // The vertical scroll bar takes its room out of that width: without
+                // this the "63 %" at the right lost its sign (B7-513).
+                let bar = ui.spacing().scroll.allocated_width() + 4.0;
+                let visible = ui.clip_rect().right() - ui.cursor().left() - bar;
                 ui.set_max_width(visible.max(200.0));
                 if let Some(ready) = meter {
                     super::autopilot::meter(ui, ready);
@@ -1337,6 +1335,9 @@ fn ferrule_tab(
             "Ferrule sizes invalid",
             "Each size must be listed once, above zero, with a contact length above zero and an overall length (if set) at least as long as the contact length",
         );
+    }
+    if valid && state.standard.sizes.iter().any(|s| s.mm2 == 0.0) {
+        ui.weak("The new size has no mm² yet: type one, or remove the row with x");
     }
     ui.add_space(8.0);
     novo_theme::widgets::section_label(ui, "To crimp");

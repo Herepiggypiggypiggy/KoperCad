@@ -556,20 +556,31 @@ impl Palette {
                 }
             }
         }
-        // A lesson typed by its whole title also leads a greyed command that only
-        // echoes the typed words as its argument ("Wire list: and Bill of
-        // Materials"): Enter on that row does nothing.
-        if !asks_for_lesson(query)
-            && best_enabled.is_none()
-            && let Some(lesson) = rows
-                .iter()
-                .filter(|r| r.kind == Kind::Lesson && names(query, &r.label))
-                .map(|r| r.score)
-                .max()
-        {
+        // A lesson typed by its whole title also leads a command that only takes the
+        // typed words as its argument ("Parts: from a price list"), greyed or not.
+        // The first words of a title lead only a greyed one ("Wire list: and Bill of
+        // Materials", "Find and replace" for "Find and fix problems", PC2-327):
+        // Enter on that row does nothing.
+        if !asks_for_lesson(query) {
+            let lesson = |typed: fn(&str, &str) -> bool| {
+                rows.iter()
+                    .filter(|r| r.kind == Kind::Lesson && typed(query, &r.label))
+                    .map(|r| r.score)
+                    .max()
+            };
+            let whole = lesson(names);
+            let opening = lesson(opens_title).filter(|_| best_enabled.is_none());
             for row in &mut rows {
-                if row.disabled.is_some() && matches!(row.target, Target::Run { .. }) {
-                    row.score = row.score.min(lesson - 1);
+                if !matches!(row.target, Target::Run { .. }) {
+                    continue;
+                }
+                if let Some(score) = whole {
+                    row.score = row.score.min(score - 1);
+                }
+                if let Some(score) = opening
+                    && row.disabled.is_some()
+                {
+                    row.score = row.score.min(score - 1);
                 }
             }
         }
@@ -817,7 +828,22 @@ fn child_rows(
 fn project_rows(project: &Project, query: &str, rows: &mut Vec<Row>) {
     for (n, hit) in project.search(query).into_iter().enumerate() {
         let order = i32::try_from(n).unwrap_or(i32::MAX / 2);
-        let base = match hit.quality {
+        // A page is named by its title as much as by its number: the search reads
+        // "1 Motor 1", which alone would rank a typed title below ready-made circuits.
+        let by_title = match hit.id {
+            AnyId::Page(p) => project.page(p).and_then(|page| {
+                let (title, typed) = (page.title.to_lowercase(), query.trim().to_lowercase());
+                if title == typed {
+                    Some(Match::Exact)
+                } else if title.starts_with(&typed) {
+                    Some(Match::Prefix)
+                } else {
+                    None
+                }
+            }),
+            _ => None,
+        };
+        let base = match by_title.unwrap_or(hit.quality) {
             Match::Exact => EXACT - order * 1_000,
             Match::Prefix => 2_000 - order,
             Match::Contains => 800 - order,
@@ -945,6 +971,13 @@ fn plain_words(text: &str) -> String {
 fn names(query: &str, label: &str) -> bool {
     let q = plain_words(query);
     !q.is_empty() && q == plain_words(label)
+}
+
+/// The query is the whole of `label`, or at least its first three words.
+fn opens_title(query: &str, label: &str) -> bool {
+    let q = plain_words(query);
+    names(query, label)
+        || (q.split_whitespace().count() >= 3 && plain_words(label).starts_with(&format!("{q} ")))
 }
 
 fn lesson_rows(query: &str, lessons: &[LessonEntry], rows: &mut Vec<Row>) {
@@ -1530,12 +1563,25 @@ fn command_rows(
     // command that only lists it as a keyword ranks below all of those: the
     // word the user typed names the command that says it on its face
     // (`handover` is the handover package, not the commissioning report).
+    // One word only: a phrase such as `bulk edit` is also what people call
+    // commands that have other labels.
     let label_owns_word = query.chars().count() >= 3
-        && COMMANDS.iter().any(|info| {
-            info.label
-                .split(|c: char| !c.is_alphanumeric())
-                .any(|w| w.eq_ignore_ascii_case(query))
+        && !query.contains(char::is_whitespace)
+        && COMMANDS.iter().any(|info| has_words(info.label, query));
+    let only_label_with_phrase = if query.contains(char::is_whitespace) {
+        // Nearly the whole label: at most one word more, the verb of `Add
+        // filter fan` but not `Protective devices in the live view`.
+        let words = query.split_whitespace().count();
+        let mut named = COMMANDS.iter().filter(|info| {
+            has_words(info.label, query) && info.label.split_whitespace().count() <= words + 1
         });
+        match (named.next(), named.next()) {
+            (Some(info), None) => Some(info.id),
+            _ => None,
+        }
+    } else {
+        None
+    };
     // A query that is the start of a command's whole label names that
     // command: `import parts from a table` is the table importer, not the
     // `import parts` verb run on `from a table`.
@@ -1586,11 +1632,7 @@ fn command_rows(
         // The label itself counts for more than a keyword or a Dutch
         // word: `ro` lists Rotate before the commands with a keyword
         // like `route`.
-        let whole_word = query.len() >= 3
-            && info
-                .label
-                .split(|c: char| !c.is_alphanumeric())
-                .any(|w| w.eq_ignore_ascii_case(query));
+        let whole_word = query.len() >= 3 && has_words(info.label, query);
         // A label that begins with the typed word leads one that has it later
         // (`new` is New project before What's new).
         let starts = query.len() >= 3 && info.label.to_lowercase().starts_with(&lower_query);
@@ -1613,6 +1655,13 @@ fn command_rows(
             .max(fuzzy::best_score(query, direct))
             .max(by_label)
             .max(by_hint);
+        // A phrase that one label alone says leads the commands that only list
+        // it as a keyword (`filter fan` is Add filter fan).
+        let score = if only_label_with_phrase == Some(info.id) && whole_word {
+            score.map(|s| s.max(EXACT + 1))
+        } else {
+            score
+        };
         // A label that only begins with a longer word (`Pages and devices on
         // this net` for `page`) ranks below the commands that have the typed
         // word itself in their label (New page, Rename page).
@@ -1632,6 +1681,19 @@ fn command_rows(
             rows.push(row);
         }
     }
+}
+
+/// Whether `label` contains the words of `query`, whole and in that order
+/// (`filter fan` is in "Add filter fan", not in "Cooling advice").
+fn has_words(label: &str, query: &str) -> bool {
+    let split = |s: &str| {
+        s.split(|c: char| !c.is_alphanumeric())
+            .filter(|w| !w.is_empty())
+            .map(str::to_lowercase)
+            .collect::<Vec<_>>()
+    };
+    let (label, query) = (split(label), split(query));
+    !query.is_empty() && label.windows(query.len()).any(|w| w == query)
 }
 
 fn run_row(info: &'static CommandInfo, sources: &Sources<'_>, argument: &str, score: i32) -> Row {

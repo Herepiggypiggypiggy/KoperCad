@@ -27,6 +27,7 @@
 //! measurements.
 
 use std::collections::{HashMap, HashSet};
+use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
 use crate::plan::Plan;
 use crate::rules::{Explanation, RuleSet, Spec, Zone, plan_around};
@@ -165,6 +166,9 @@ pub(crate) struct Tweaks {
     /// (an extra pass of the planner when the plain rows leave devices off the plate): 0 never,
     /// 1 when both groups are in one zone, 2 across zones too.
     pub join: u8,
+    /// A head and the devices that name it (`layout.group`) may be split over two rows: only
+    /// when keeping them together would leave a device off the plate.
+    pub split_groups: bool,
 }
 
 /// Whether the device has a known limit close to the ambient.
@@ -366,6 +370,39 @@ impl Search<'_> {
 /// The heat-aware plan, or `None` when heat awareness is off or nothing gives
 /// off enough heat to matter (the caller then plans by the rules alone).
 pub(crate) fn optimise(
+    plate: &Plate,
+    specs: &[Spec],
+    rules: &RuleSet,
+    first: u64,
+    top: f64,
+    blocked: &[Rect],
+) -> Option<(Plan, Explanation)> {
+    // The search is a function of these inputs alone and takes a good part of a second, and
+    // sizing a cabinet asks for the same plate again and again: keep the answers.
+    let key = format!("{plate:?}|{specs:?}|{rules:?}|{first}|{top:?}|{blocked:?}");
+    if let Some(found) = cache().get(&key) {
+        return found.clone();
+    }
+    let found = search_for(plate, specs, rules, first, top, blocked);
+    let mut kept = cache();
+    if kept.len() >= CACHE_ENTRIES {
+        kept.clear();
+    }
+    kept.insert(key, found.clone());
+    found
+}
+
+/// Answers of [`optimise`] that are kept, by everything they were computed from.
+const CACHE_ENTRIES: usize = 1024;
+
+type Answers = HashMap<String, Option<(Plan, Explanation)>>;
+
+fn cache() -> MutexGuard<'static, Answers> {
+    static CACHE: LazyLock<Mutex<Answers>> = LazyLock::new(Mutex::default);
+    CACHE.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+fn search_for(
     plate: &Plate,
     specs: &[Spec],
     rules: &RuleSet,

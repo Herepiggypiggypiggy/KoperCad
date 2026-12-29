@@ -833,8 +833,12 @@ pub(in crate::app) fn panel(
                 }
             }
             ui.separator();
-            if ui.button("Close EMC view").clicked() {
+            let button = ui.button("Close EMC view");
+            if button.clicked() {
                 close = true;
+                // Closing it here is the same act as the EMC button: a lesson step that asks
+                // to switch the view off hears it (PC2-278).
+                state.marks.push(("cabinet.emc", button.rect, "EMC", true));
             }
                 });
         });
@@ -1022,8 +1026,13 @@ fn card(ui: &mut egui::Ui, h: &Hotspot, pic: &Picture, tag_of: &dyn Fn(u64) -> S
             Level::Estimate => "Estimate",
             Level::Field => "Field model",
         };
-        ui.label(egui::RichText::new(lvl).small().strong().color(pal.accent))
-            .on_hover_text(tip);
+        ui.label(
+            egui::RichText::new(format!("Level: {lvl}"))
+                .small()
+                .strong()
+                .color(pal.accent),
+        )
+        .on_hover_text(tip);
         ui.label(
             egui::RichText::new(if h.rule.is_empty() {
                 h.kind.name().to_string()
@@ -1049,12 +1058,15 @@ fn card(ui: &mut egui::Ui, h: &Hotspot, pic: &Picture, tag_of: &dyn Fn(u64) -> S
         );
     }
     ui.label(&h.why);
+    // A long value wraps inside the card; it ran past the edge and gave the
+    // panel a sideways scroll bar (B7-519).
     egui::Grid::new(("emc_numbers", h.id))
         .num_columns(2)
+        .max_col_width(ui.available_width() * 0.55)
         .show(ui, |ui| {
             for (name, value) in &h.numbers {
                 ui.label(egui::RichText::new(name).color(pal.text_secondary));
-                ui.label(value);
+                ui.add(egui::Label::new(value).wrap());
                 ui.end_row();
             }
         });

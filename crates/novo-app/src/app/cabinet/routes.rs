@@ -329,7 +329,8 @@ fn route_lines(
                     &tables,
                     &std::collections::BTreeMap::new(),
                 );
-                let grouping = novo_checks::wire_size::grouping_from_ducts(&diagram, routed);
+                let grouping =
+                    novo_checks::wire_size::grouping_from_ducts(project, &diagram, routed);
                 novo_checks::wire_size::size_from(project, &diagram, &tables, &grouping)
             });
             sizes.get(w.id)?.drawn_mm2().map(|(mm2, _)| mm2)
@@ -837,6 +838,18 @@ fn fits(area: egui::Rect, label: &str) -> bool {
     area.width() >= 6.0 * label.chars().count() as f32 + 6.0 && area.height() >= 14.0
 }
 
+/// The text drawn for a duct: the longest form that fits inside it. A duct too narrow for any
+/// (a vertical one at fit zoom) still says its fill, on a plate that hangs over its sides, as long
+/// as it is long enough to say which duct that is (PC2-295).
+fn duct_label(area: egui::Rect, d: &DuctFill) -> Option<String> {
+    let mut labels = duct_labels(d);
+    if let Some(i) = labels.iter().position(|l| fits(area, l)) {
+        return Some(labels.swap_remove(i));
+    }
+    let short = labels.pop()?;
+    (area.width().max(area.height()) >= 6.0 * short.chars().count() as f32 + 6.0).then_some(short)
+}
+
 /// Where the label of a duct goes: in the middle, or further along the duct where it covers fewer
 /// wires (`lines`) and no label already placed (`taken`).
 fn label_place(
@@ -1321,7 +1334,7 @@ pub(in crate::app) fn draw(
                 egui::StrokeKind::Inside,
             );
         }
-        if let Some(label) = duct_labels(d).into_iter().find(|l| fits(area, l)) {
+        if let Some(label) = duct_label(area, d) {
             labels.push((area, label, c));
         }
     }
@@ -1467,6 +1480,23 @@ mod tests {
     use novo_core::{
         DeviceTag, Direction, MountingPlate, Pin, PinRef, Placement, Point, SymbolRole, Value,
     };
+
+    /// PC2-295: a vertical duct narrower than its label still says its fill.
+    #[test]
+    fn a_narrow_duct_still_says_its_fill() {
+        let d = DuctFill {
+            rail: 1,
+            wires: 4,
+            ratio: Some(0.11),
+            rect: (0.0, 0.0, 25.0, 300.0),
+        };
+        let narrow = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(12.0, 300.0));
+        assert_eq!(duct_label(narrow, &d).as_deref(), Some("11%"));
+        let wide = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(300.0, 20.0));
+        assert_eq!(duct_label(wide, &d).as_deref(), Some("11% · 4 wires"));
+        let speck = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(10.0, 12.0));
+        assert_eq!(duct_label(speck, &d), None);
+    }
 
     /// R2B30-3: a trunk's label moves along the duct, off the wires that cross it and off the
     /// label of the duct beside it, and stays in the duct.

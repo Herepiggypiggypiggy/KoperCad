@@ -385,7 +385,7 @@ fn keep_drillable(
 }
 
 /// The duct fixing holes, ducts top to bottom then left to right.
-fn duct_holes(layout: &CabinetLayout, problems: &mut Vec<String>) -> Vec<HoleRow> {
+fn duct_holes(layout: &CabinetLayout) -> Vec<HoleRow> {
     let mut ducts: Vec<_> = layout.ducts.iter().collect();
     ducts.sort_by(|a, b| {
         a.y.total_cmp(&b.y)
@@ -394,13 +394,6 @@ fn duct_holes(layout: &CabinetLayout, problems: &mut Vec<String>) -> Vec<HoleRow
     });
     let mut out = Vec::new();
     for (i, d) in ducts.iter().enumerate() {
-        if !rail_length_is_sane(d.length) {
-            problems.push(format!(
-                "{}: a length of {} mm is not a duct's, so it has no holes",
-                crate::marks::duct_name(i + 1),
-                d.length
-            ));
-        }
         for at in duct_fixings(d.length) {
             let (x, y) = if d.vertical {
                 (d.x, d.y + at)
@@ -558,11 +551,10 @@ pub fn drill_table(layout: &CabinetLayout, features: &[DeviceFeatures]) -> Drill
             c.no = n + 1;
         }
     }
-    let duct_holes = duct_holes(layout, &mut problems);
     DrillTable {
         holes,
         cutouts,
-        duct_holes,
+        duct_holes: duct_holes(layout),
         problems,
     }
 }

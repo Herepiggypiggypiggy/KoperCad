@@ -255,6 +255,9 @@ pub(crate) fn run(command: Lesson, out: &mut dyn Write) -> Result<i32, Failure> 
             for g in &walk.gaps {
                 writeln!(out, "  not by real input: {g}").map_err(write_error)?;
             }
+            for g in &walk.unwalked {
+                writeln!(out, "  HOW LINE NOT WALKED: {g}").map_err(write_error)?;
+            }
             Ok(exit::OK)
         }
         Lesson::Drift { id, dir } => drift(id.as_deref(), &dir, out),
@@ -488,7 +491,9 @@ fn quality(
     };
     let mut bad = 0;
     for f in &found {
-        let new = !allowed.contains(&novo_learn::quality::key(f));
+        // A warning is printed and never fails the check.
+        let new = f.severity == novo_learn::Severity::Error
+            && !allowed.contains(&novo_learn::quality::key(f));
         bad += usize::from(new);
         writeln!(out, "{}{f}", if new { "" } else { "(allowed) " }).map_err(write_error)?;
     }

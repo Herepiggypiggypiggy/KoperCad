@@ -67,10 +67,10 @@ id = "floating"
 title = "The 0 V of this supply floats"
 title_nl = "De 0 V van deze voeding zweeft"
 text = """
-In the drawing no wire joins **-G1:L-** to **-G1:PE**: the 24 V output is floating. A two-wire loop on a floating supply touches earth nowhere, or in one place, so it cannot form a ground loop. Tying 0 V to earth is common practice and a choice: then every other earth on a loop starts to matter.
+In the drawing no wire joins **-G1:L-** to **-G1:PE** (L- is the 0 V terminal): the 24 V output is floating. A two-wire loop on a floating supply touches earth nowhere, or in one place, so it cannot form a ground loop. Tying 0 V to earth is common practice and a choice: then every other earth on a loop starts to matter.
 """
 text_nl = """
-In de tekening verbindt geen draad **-G1:L-** met **-G1:PE**: de 24 V-uitgang zweeft. Een tweedraadslus op een zwevende voeding raakt nergens aarde, of op één plek, en kan dus geen aardlus vormen. 0 V aan aarde leggen is gebruikelijk en een keuze: dan gaat elke andere aarde op een lus meetellen.
+In de tekening verbindt geen draad **-G1:L-** met **-G1:PE** (L- is de 0 V-klem): de 24 V-uitgang zweeft. Een tweedraadslus op een zwevende voeding raakt nergens aarde, of op één plek, en kan dus geen aardlus vormen. 0 V aan aarde leggen is gebruikelijk en een keuze: dan gaat elke andere aarde op een lus meetellen.
 """
 
 [[step]]
@@ -192,14 +192,6 @@ Planned step: place a signal isolator between the terminal **-X3:B7-** and the c
 text_nl = """
 Geplande stap: plaats een signaalscheider tussen klem **-X3:B7-** en kanaal **AI 1** en laat de lusbeoordeling zeggen dat de lus nu gescheiden is en wat de scheider uit het budget neemt. Het programma heeft nog geen scheider in de bibliotheek en nog geen lusbeoordeling.
 """
-how = [
-  "Place the isolator between the terminal and the channel.",
-  "Open the loop check and confirm that the loop is isolated.",
-]
-how_nl = [
-  "Plaats de scheider tussen de klem en het kanaal.",
-  "Open de lusbeoordeling en bevestig dat de lus gescheiden is.",
-]
 manual = "GAP: waits on lane B1-B3 (control builds): a signal isolator part and symbol, and an analog loop check that reports earthing and isolation per loop."
 # GAP: the final shape of the step is a `place` of the isolator symbol (ring per placed part, W3), two wires, and
 #      `expect` = the loop check reports the loop isolated. Neither the symbol key nor the check exists yet.

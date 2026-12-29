@@ -257,3 +257,171 @@ fn what_the_other_checks_say_about_the_sized_crane() {
         }
     }
 }
+
+/// A two-speed motor's nameplate reads "18.5 / 4.7 kW" (PW-B-130): the slow power is rounded to one
+/// decimal, not printed as a long fraction.
+#[test]
+fn the_two_speed_motor_text_rounds_the_slow_power() {
+    let inputs = CraneInputs {
+        capacity_kg: 20_000.0,
+        ..CraneInputs::default()
+    };
+    let options = CraneOptions {
+        hoist_units: 2,
+        hoist_drive: Drive::TwoSpeed,
+        travel_drive: Drive::TwoSpeed,
+    };
+    let (doc, _) = sized(&inputs, options);
+    for d in doc.project().devices() {
+        if d.description.starts_with("Hoist motor") || d.description.starts_with("Travel motor") {
+            for part in d.description.split(['/', ' ']) {
+                if let Ok(x) = part.parse::<f64>() {
+                    let text = format!("{x}");
+                    let decimals = text.split('.').nth(1).map_or(0, str::len);
+                    assert!(decimals <= 1, "{}", d.description);
+                }
+            }
+            assert!(!d.description.contains("0000"), "{}", d.description);
+        }
+    }
+}
+
+/// PW-B-212: a limit switch stands on the crane, so no list may put it in the cabinet.
+#[test]
+fn the_limit_switches_of_a_generated_crane_are_in_the_field() {
+    let (doc, _) = sized(&CraneInputs::default(), CraneOptions::default());
+    let project = doc.project();
+    let switches: Vec<_> = project
+        .devices()
+        .filter(|d| {
+            project
+                .symbols_of_device(d.id)
+                .iter()
+                .any(|s| s.symbol.0.contains("/position_"))
+        })
+        .collect();
+    assert!(!switches.is_empty(), "the crane draws limit switches");
+    for device in switches {
+        assert_eq!(
+            novo_layout::site::site_of(project, device).0,
+            novo_layout::site::Site::Field,
+            "{}",
+            device.tag
+        );
+    }
+}
+
+/// Walk row PW-B-188: what the configurator draws passes its own checks, up to the largest
+/// cranes it sizes.
+#[test]
+fn a_sized_crane_has_no_errors_on_its_own_output() {
+    let mut bad = Vec::new();
+    for (capacity_kg, falls, units) in [
+        (1_000.0, 2, 1),
+        (5_000.0, 4, 1),
+        (10_000.0, 4, 1),
+        (20_000.0, 6, 2),
+        (50_000.0, 8, 1),
+        (50_000.0, 8, 3),
+        (50_000.0, 8, 4),
+        (200_000.0, 16, 3),
+    ] {
+        for (hoist, travel) in [
+            (Drive::Frequency, Drive::Frequency),
+            (Drive::Frequency, Drive::TwoSpeed),
+            (Drive::TwoSpeed, Drive::Frequency),
+            (Drive::TwoSpeed, Drive::TwoSpeed),
+        ] {
+            let inputs = CraneInputs {
+                capacity_kg,
+                falls,
+                spectrum: 4,
+                ..CraneInputs::default()
+            };
+            let options = CraneOptions {
+                hoist_units: units,
+                hoist_drive: hoist,
+                travel_drive: travel,
+            };
+            let (mut doc, _) = sized(&inputs, options);
+            // The app completes the calculation inputs of every generated project.
+            novo_examples::calc_inputs::complete(&mut doc).unwrap();
+            let errors: std::collections::BTreeMap<String, usize> =
+                novo_checks::check(doc.project())
+                    .into_iter()
+                    .filter(|p| p.severity == novo_checks::Severity::Error)
+                    .fold(Default::default(), |mut all, p| {
+                        *all.entry(p.message).or_default() += 1;
+                        all
+                    });
+            if !errors.is_empty() {
+                bad.push(format!("{capacity_kg} kg, {units} units, hoist {hoist:?}, travel {travel:?}: {errors:#?}"));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// PW-B-213: a wire on a contact, a coil, a sensor or a converter's control terminal is control
+/// wiring, and no motor cable or feeder size reaches it.
+#[test]
+fn control_wires_of_a_sized_crane_stay_small() {
+    let mut bad = Vec::new();
+    for (capacity_kg, falls, units) in [
+        (1_000.0, 2, 1),
+        (5_000.0, 4, 1),
+        (20_000.0, 6, 2),
+        (50_000.0, 8, 4),
+        (200_000.0, 16, 3),
+    ] {
+        for (hoist, travel) in [
+            (Drive::Frequency, Drive::Frequency),
+            (Drive::Frequency, Drive::TwoSpeed),
+            (Drive::TwoSpeed, Drive::Frequency),
+            (Drive::TwoSpeed, Drive::TwoSpeed),
+        ] {
+            let inputs = CraneInputs {
+                capacity_kg,
+                falls,
+                spectrum: 4,
+                ..CraneInputs::default()
+            };
+            let options = CraneOptions {
+                hoist_units: units,
+                hoist_drive: hoist,
+                travel_drive: travel,
+            };
+            let (mut doc, _) = sized(&inputs, options);
+            novo_examples::calc_inputs::complete(&mut doc).unwrap();
+            let project = doc.project();
+            let control = |e: novo_core::Endpoint| match e {
+                novo_core::Endpoint::Pin { symbol, pin } => {
+                    let s = project.symbol(symbol).unwrap();
+                    let key = &s.symbol.0;
+                    let name = &s.pins[usize::from(pin)].name;
+                    key.contains("/contacts/")
+                        || key.contains("/coils/")
+                        || key.contains("/sensors/")
+                        || (key.ends_with("/device_pin") && !name.starts_with('P'))
+                }
+                _ => false,
+            };
+            for w in project.wires() {
+                if (control(w.from) || control(w.to))
+                    && w.cross_section_mm2.is_some_and(|a| a > 2.5)
+                {
+                    bad.push(format!(
+                        "{capacity_kg} kg, hoist {hoist:?}, travel {travel:?}: {:?} mm2",
+                        w.cross_section_mm2
+                    ));
+                }
+            }
+        }
+    }
+    assert!(
+        bad.is_empty(),
+        "{} thick control wires, first:\n{}",
+        bad.len(),
+        bad[..bad.len().min(12)].join("\n")
+    );
+}

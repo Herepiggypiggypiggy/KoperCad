@@ -27,6 +27,7 @@ pub(in crate::app) mod assembly_heat;
 pub(in crate::app) mod busbar;
 pub(in crate::app) mod energy;
 pub(in crate::app) mod mechanical;
+pub(in crate::app) mod power_quality;
 
 #[cfg(test)]
 mod window_tests;
@@ -41,6 +42,7 @@ pub(super) struct CalcWindow {
     only_issues: bool,
     /// Inputs of the Mechanical tab.
     mech: mechanical::MechState,
+    power: power_quality::PowerState,
     /// The sheet for a project revision and starter choice.
     cache: Option<(u64, StarterChoice, CalcSheet)>,
     impedance: super::calc_busbar::BusbarState,
@@ -86,7 +88,7 @@ impl CalcWindow {
     }
 }
 
-const TABS: [&str; 8] = [
+const TABS: [&str; 9] = [
     "Circuits",
     "Motor starters",
     "Panel SCCR",
@@ -95,6 +97,7 @@ const TABS: [&str; 8] = [
     "Busbar heat",
     "Assembly heat",
     "Energy",
+    "Power quality",
 ];
 
 /// The warning every calculation view carries.
@@ -335,11 +338,27 @@ impl NovoApp {
                         "Every number here is a model: copper at its working temperature, built-in ampacity tables and planning reactances. Numbers tagged (planning value) are not read from the licensed standards; load your licensed tables (Load licensed tables...) to replace them for this window; the Issues list still uses the built-in ones. The Electrical inputs button sets the supply, limits and loads these rows use.",
                     );
                     header(ui, &sheet, &mut to_inputs, &mut copy);
-                    tables_action = tables_row(ui, win.tables.is_some(), win.table_error.as_deref());
+                    let docked = super::panel::is_docked(ui.ctx(), "Calculations");
+                    if docked {
+                        // Short pane under a card: the table loader folds away (the planning-value
+                        // warning stays), W29630-a.
+                        egui::CollapsingHeader::new("Table sources")
+                            .id_salt("calc_table_sources")
+                            .show(ui, |ui| {
+                                tables_action = tables_row(
+                                    ui,
+                                    win.tables.is_some(),
+                                    win.table_error.as_deref(),
+                                );
+                            });
+                    } else {
+                        tables_action =
+                            tables_row(ui, win.tables.is_some(), win.table_error.as_deref());
+                    }
                     ui.separator();
                     tab_rects = novo_theme::widgets::tabs_with_rects(ui, &mut win.tab, &TABS).1;
                     ui.add_space(4.0);
-                    egui::ScrollArea::vertical().show(ui, |ui| match win.tab {
+                    let mut tab_body = |ui: &mut egui::Ui| match win.tab {
                         0 => circuits(ui, &sheet, &mut win.only_issues, &mut go),
                         1 => starters(ui, &sheet, &mut win.choice, &mut simulate),
                         2 => panel(ui, &sheet),
@@ -355,13 +374,30 @@ impl NovoApp {
                             energy_edits =
                                 energy::tab(ui, project, &mut win.energy, &mut copy);
                         }
+                        8 => power_quality::tab(
+                            ui,
+                            &mut win.power,
+                            sheet.panel.available_ka,
+                            &mut copy,
+                        ),
                         _ => busbar::tab(
                             ui,
                             &mut win.busbar,
                             &mut win.busbar_cache,
                             &mut copy,
                         ),
-                    });
+                    };
+                    // Docked, the pane scrolls the whole window. A scroll area of its own inside that
+                    // one was left a strip a few rows high in a small window.
+                    if docked {
+                        // A tab just chosen starts at its rows, not at the header above them.
+                        if win.tab != tab_before {
+                            ui.scroll_to_cursor(Some(egui::Align::TOP));
+                        }
+                        tab_body(ui);
+                    } else {
+                        egui::ScrollArea::vertical().show(ui, tab_body);
+                    }
                 });
         }
         for (i, (rect, (id, label))) in tab_rects
@@ -375,6 +411,7 @@ impl NovoApp {
                 ("calc.tab.busbar_heat", "Busbar heat tab"),
                 ("calc.tab.assembly_heat", "Assembly heat tab"),
                 ("calc.tab.energy", "Energy tab"),
+                ("calc.tab.power_quality", "Power quality tab"),
             ])
             .enumerate()
         {
@@ -516,7 +553,17 @@ fn header(ui: &mut egui::Ui, sheet: &CalcSheet, to_inputs: &mut bool, copy: &mut
     if sheet.planning_values {
         ui.colored_label(crate::theme::ui_palette().warning, PLANNING_NOTE);
     }
-    ui.weak(&sheet.tables);
+    // Where the card is short (docked under a lesson), the table sources fold away so the
+    // circuit rows stay on screen (B7-277). The planning-value warning above stays.
+    if ui.clip_rect().height() < 420.0 {
+        egui::CollapsingHeader::new("Tables used")
+            .id_salt("calc_tables_used")
+            .show(ui, |ui| {
+                ui.weak(&sheet.tables);
+            });
+    } else {
+        ui.weak(&sheet.tables);
+    }
     for m in &sheet.missing {
         ui.colored_label(crate::theme::ui_palette().warning, format!("Missing: {m}"));
     }
@@ -536,7 +583,7 @@ fn circuits(
         );
         return;
     }
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.label(circuits_line(sheet));
         ui.checkbox(only_issues, "Only circuits with a problem or missing input");
     });
@@ -618,7 +665,7 @@ fn circuit_body(ui: &mut egui::Ui, entry: &CircuitEntry, go: &mut Option<Vec<Any
         }
         match (entry.smallest_section_mm2, entry.section_mm2) {
             (Some(Some(s)), Some(now)) => {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.colored_label(
                         crate::theme::ui_palette().warning,
                         format!(
@@ -631,7 +678,8 @@ fn circuit_body(ui: &mut egui::Ui, entry: &CircuitEntry, go: &mut Option<Vec<Any
                 });
             }
             (Some(None), _) => {
-                ui.colored_label(
+                crate::app::dialog_ui::wrapped_line(
+                    ui,
                     crate::theme::ui_palette().error,
                     "No listed section passes: change the device, the length or the installation.",
                 );

@@ -174,9 +174,20 @@ fn the_instructions_say_cut_and_drill_by_hand() {
     let wire = c
         .steps
         .iter()
-        .find(|s| s.phase == BuildPhase::Wires)
+        .find(|s| s.phase == BuildPhase::Wires && !s.title.starts_with("Connect "))
         .unwrap();
     assert!(wire.title.starts_with("Cut "), "{}", wire.title);
+    // A core is laid with its cable: no cut length for it (B7-637).
+    let cores: Vec<_> = c
+        .steps
+        .iter()
+        .filter(|s| s.phase == BuildPhase::Wires && s.title.starts_with("Connect "))
+        .collect();
+    assert!(!cores.is_empty(), "the starter has cable cores");
+    for core in cores {
+        assert!(core.title.contains(" from cable "), "{}", core.title);
+        assert!(!core.title.contains(" mm"), "{}", core.title);
+    }
 }
 
 #[test]

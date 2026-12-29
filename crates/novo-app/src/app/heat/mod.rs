@@ -1744,7 +1744,12 @@ pub(super) fn paint_over(
     }
     if delta.is_none() && numbers {
         paint_peaks(&painter, cache, input, &to_screen, &badges);
-    } else if delta.is_none() && pictured && matches!(cache.source, Source::Synthetic) {
+    } else if delta.is_none()
+        && pictured
+        && matches!(cache.source, Source::Synthetic)
+        // Saved temperatures are on screen: no guess that asks to simulate.
+        && state.saved.is_none()
+    {
         paint_likely_hottest(&painter, cache, input, &to_screen);
     }
     // Over the hot-spot cards, so a card never hides the ring and the jet arrow.
