@@ -98,8 +98,8 @@ id = "cable"
 title = "The cable's damage curve"
 title_nl = "De beschadigingskromme van de kabel"
 text = """
-The dashed orange line is the damage curve of the 1.5 mm² motor cable behind -Q1: how long that cable takes at each current before it is damaged, from a heating formula.
-The verdict under AGAINST CABLE AND MOTOR says OK: the breaker clears before the cable is damaged, from 77 A to 545 A. Above that the energy the breaker lets through decides, which this chart does not judge. Hover the verdict for the sentence.
+The dashed orange line is the damage curve of the 1.5 mm² motor cable behind -Q1: how long it takes at each current before it is damaged.
+The verdict under AGAINST CABLE AND MOTOR says OK: the breaker clears before the cable is damaged, from 77 A to 545 A. Above that the energy let through decides, which this chart does not judge. Hover the verdict for the sentence.
 """
 text_nl = """
 De gestippelde oranje lijn is de beschadigingskromme van de 1,5 mm² motorkabel achter -Q1: hoe lang die kabel bij elke stroom duurt voordat hij beschadigd raakt, uit een verwarmingsformule.
@@ -125,7 +125,9 @@ how_nl = [
 ]
 hints = ["Wire numbers are printed beside the wires."]
 hints_nl = ["Draadnummers staan naast de draden gedrukt."]
-manual = "typed into the wire panel; the panel has no anchor and no check yet"
+expect = { wire_field = { at = "-U1:U", name = "section", equals = 0.75 } }
+pause = true
+solve = [ { key = "Escape" }, { set_wire = { at = "-U1:U", section = 0.75 } } ]
 
 [[step]]
 id = "thinner"
@@ -137,7 +139,9 @@ how = ["Click the Section mm² box of wire 19 (open the Inspector first if it is
 how_nl = ["Klik op het vak Section mm² van draad 19 (open eerst de Inspector als die ingeklapt is), typ 0,5 en druk op Enter."]
 hints = ["The Inspector must show Wire 19: click the wire again if it shows a device."]
 hints_nl = ["De Inspector moet Wire 19 tonen: klik de draad opnieuw aan als er een apparaat staat."]
-manual = "typed into the wire panel; the panel has no anchor and no check yet"
+expect = { wire_field = { at = "-U1:U", name = "section", equals = 0.5 } }
+pause = true
+solve = [ { key = "Escape" }, { set_wire = { at = "-U1:U", section = 0.5 } } ]
 
 [[step]]
 id = "back"
@@ -149,7 +153,9 @@ how = ["Click the Section mm² box of wire 19 (open the Inspector first if it is
 how_nl = ["Klik op het vak Section mm² van draad 19 (open eerst de Inspector als die ingeklapt is), typ 1,5 en druk op Enter."]
 hints = ["The Inspector must show Wire 19: click the wire again if it shows a device."]
 hints_nl = ["De Inspector moet Wire 19 tonen: klik de draad opnieuw aan als er een apparaat staat."]
-manual = "typed into the wire panel; the panel has no anchor and no check yet"
+expect = { wire_field = { at = "-U1:U", name = "section", equals = 1.5 } }
+pause = true
+solve = [ { key = "Escape" }, { set_wire = { at = "-U1:U", section = 1.5 } } ]
 
 [[step]]
 id = "done"
