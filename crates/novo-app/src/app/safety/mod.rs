@@ -496,7 +496,10 @@ fn segment<T: Copy + PartialEq>(ui: &mut egui::Ui, value: &mut T, options: &[(T,
 }
 
 fn body(ui: &mut egui::Ui, win: &mut SafetyWindow, copy: &mut Option<String>) {
-    egui::ScrollArea::vertical().show(ui, |ui| {
+    // The bar is drawn beside the content; leaving room for it keeps this area from being a
+    // fraction of a point wider than the pane, which showed a sideways scrollbar for nothing.
+    let room = (ui.available_width() - ui.spacing().scroll.allocated_width() - 2.0).max(100.0);
+    egui::ScrollArea::vertical().max_width(room).show(ui, |ui| {
         widgets::section_label(ui, "Required performance level (risk graph, annex A)");
         ui.horizontal_wrapped(|ui| {
             ui.label("Severity");
@@ -597,6 +600,9 @@ fn parts(ui: &mut egui::Ui, id: (&str, usize), list: &mut Vec<PartInput>, nop: f
                     (PartBasis::B10d, "B10d (cycles)"),
                 ],
             );
+            // The field is a group of its own that does not wrap by itself: without this it ran
+            // past the pane when the row was nearly full, and the window scrolled sideways.
+            functions::wrap_before(ui, 130.0);
             ui.add(
                 novo_theme::kit::NumberField::new(&mut p.value)
                     .range(0.001..=1.0e9)

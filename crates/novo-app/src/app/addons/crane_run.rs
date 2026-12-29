@@ -833,7 +833,12 @@ mod tests {
 
     #[test]
     fn the_default_answers_make_the_shipped_default_crane() {
-        let t = &jobs("single", &[])[0].texts;
+        // The nameplate currents the shipped example was made with (its design report).
+        let shipped_currents = [
+            ("motors_crab_current_fast_a", json!(12.0)),
+            ("motors_hoist_current_fast_a", json!(12.0)),
+        ];
+        let t = &jobs("single", &shipped_currents)[0].texts;
         let shipped = |f: &str| read(&format!("examples/default-crane/{f}"));
         assert!(t.devices == shipped("devices.toml"), "devices differ");
         // Page 20 and the wires of the example differ by two terminals of strip T4 (the
