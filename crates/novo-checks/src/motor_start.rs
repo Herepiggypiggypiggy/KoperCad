@@ -78,6 +78,8 @@ pub struct StartEntry {
     pub compared: Vec<Outcome>,
     /// The simplest method that passes every limit.
     pub recommended: Option<Method>,
+    /// A drive starts this motor: the other methods are only compared.
+    pub drive_fed: bool,
     pub limits: Limits,
     /// What was estimated or left out, one line each.
     pub notes: Vec<String>,
@@ -571,6 +573,7 @@ pub(crate) fn motor_start(
         chosen: chosen_outcome,
         compared,
         recommended,
+        drive_fed: drive.is_some(),
         limits,
         notes,
         branches,
