@@ -72,6 +72,7 @@ const DATA_GAPS: &[ProblemKind] = &[
     ProblemKind::UnsizedDuct,
     ProblemKind::DepthUnknown,
     ProblemKind::UnplacedDevice,
+    ProblemKind::NotChecked,
 ];
 
 /// Every family. The last one takes whatever no other family names, so no
@@ -102,6 +103,7 @@ pub static FAMILIES: &[Family] = &[
         title: "Protection",
         what: "Devices can break the available short-circuit current, wires survive the let-through energy of their protective device, an earth fault disconnects in time, and a motor starter's relay, contactor and fuse suit the motor.",
         kinds: &[
+            ProblemKind::NotChecked,
             ProblemKind::ShortCircuit,
             ProblemKind::ThermalWithstand,
             ProblemKind::DisconnectionTime,
@@ -417,7 +419,7 @@ fn examined(project: &Project, id: &str) -> usize {
         "wire-sizing" | "colours" => project.wires().count(),
         "protection" => project
             .devices()
-            .filter(|d| project.rated_current_a(d.id).is_some())
+            .filter(|d| crate::calc_checks::rating_a(project, d.id).is_some())
             .count(),
         "safety-functions" => safety_fn::functions(project).len(),
         "heat" => project.devices().count(),
@@ -472,7 +474,7 @@ fn missing(project: &Project, id: &str, heat: Option<&HeatFact>) -> Vec<String> 
             if project.devices().count() > 0
                 && project
                     .devices()
-                    .all(|d| project.rated_current_a(d.id).is_none())
+                    .all(|d| crate::calc_checks::rating_a(project, d.id).is_none())
             {
                 out.push("No device states a rated current, so no protective device was examined".to_owned());
             }

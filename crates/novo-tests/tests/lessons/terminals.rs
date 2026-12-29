@@ -894,7 +894,12 @@ fn interruption_points_steps_hold_on_the_finished_project() {
     assert!(index.issues().is_empty(), "{:?}", index.issues());
 
     // The pair is one net: no lone interruption point, no open pin.
-    assert!(novo_checks::check(&finished).is_empty());
-    let start_problems = novo_checks::check(&start);
-    assert_eq!(start_problems.len(), 2, "two open pins in the start");
+    let found = |p: &Project| {
+        novo_checks::check(p)
+            .into_iter()
+            .filter(|pr| pr.kind != novo_checks::ProblemKind::NotChecked)
+            .collect::<Vec<_>>()
+    };
+    assert!(found(&finished).is_empty());
+    assert_eq!(found(&start).len(), 2, "two open pins in the start");
 }
