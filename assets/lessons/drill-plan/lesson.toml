@@ -126,7 +126,7 @@ id = "basis"
 title = "Where each number comes from"
 title_nl = "Waar elk getal vandaan komt"
 text = """
-The Basis column says where a number comes from. Most rows say **planning rule**: rail and duct holes are KoperCAD defaults, not a maker's data. A cut-out row says **project opening**, because its size comes from your project. The Tools table lists each drill and saw the plan needs, such as a 4 mm pilot and a 40 mm hole saw.
+The Basis column says where a number comes from. Most rows say **planning rule**: rail and duct holes are KoperCAD defaults, not a maker's data. A cut-out row says **project opening**: its size comes from your project. The Tools table lists each drill and saw, such as a 4 mm pilot and a 40 mm hole saw.
 A maker's or typed hole pattern says so instead, and the maker's instructions win.
 """
 text_nl = """
