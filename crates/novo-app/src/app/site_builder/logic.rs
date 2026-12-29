@@ -22,6 +22,7 @@ use novo_site::standin::{catalog::core_descriptors, site_model::snapshot_of};
 use novo_workflow::append::append_project;
 
 use super::machine;
+use super::replace;
 
 /// One machine type the palette offers.
 #[derive(Debug, Clone, PartialEq)]
@@ -357,8 +358,30 @@ pub(in crate::app) fn all_findings(
 ) -> Vec<Finding> {
     let mut out = findings(site, plan);
     out.extend(link_findings(site, ratings));
+    out.extend(open_signal_findings(site, plan, ratings));
     out.sort_by(|a, b| b.severity.cmp(&a.severity).then(a.code.cmp(b.code)));
     out
+}
+
+/// PLC signals Generate draws without connecting them to the machine they are meant for.
+fn open_signal_findings(site: &Site, plan: &PlanData, ratings: &Ratings) -> Vec<Finding> {
+    super::plc_pages::plan(site, plan, ratings)
+        .open
+        .into_iter()
+        .map(|(signal, output)| {
+            let what = if output {
+                "the PLC cabinet draws its relay, but the contact is not wired into the machine's circuit, so the PLC does not start it"
+            } else {
+                "the PLC input is not wired to the machine's contactor, so the PLC does not read it"
+            };
+            Finding {
+                code: "SB-06",
+                severity: novo_site::model::Severity::Warning,
+                message: format!("{signal}: {what} as drawn; wire it by hand"),
+                basis: "Generate does not yet wire into a machine's own drawing",
+            }
+        })
+        .collect()
 }
 
 /// A single-phase AC load taken between one phase and neutral of a three-phase source (230 V
@@ -498,7 +521,7 @@ pub(in crate::app) fn desired(site: &Site) -> (Vec<Desired>, BTreeMap<String, Pa
                 Owner::Instance(i.id),
                 PROJECT_KEY,
                 "machines",
-                g,
+                &machine::answers(g, &machine::wizard(site, i)),
             ));
         }
     }
@@ -652,7 +675,7 @@ fn wrap(text: &str, width: usize) -> Vec<String> {
 const GENERATED_TEXT: &str = "site.text";
 
 /// Draws `lines` in two columns, small enough that all of them fit the sheet.
-fn write_lines(tx: &mut Tx<'_>, page: PageId, lines: &[String]) -> CoreResult<()> {
+pub(super) fn write_lines(tx: &mut Tx<'_>, page: PageId, lines: &[String]) -> CoreResult<()> {
     let (width, height) = tx
         .project()
         .page(page)
@@ -706,6 +729,9 @@ pub(in crate::app) struct PageGen {
     pub pages: BTreeMap<String, PageText>,
     /// What each new machine's generator built, and the structure it goes under.
     pub projects: Built,
+    /// Drawings of the site as a whole (switchboard, PLC cabinet) by their mark's name, with
+    /// the function tag they go under.
+    pub cabinets: BTreeMap<&'static str, (Document, &'static str)>,
 }
 
 /// One machine whose project Generate has to draw.
@@ -722,27 +748,26 @@ pub(in crate::app) type Built = BTreeMap<InstanceId, (Document, DeviceTag)>;
 
 /// The machines `plan` creates drawings for, with all that drawing them needs, so it can be done
 /// away from the site (on a worker thread).
-pub(in crate::app) fn machine_work(site: &Site, plan: &Plan) -> Vec<MachineWork> {
+pub(in crate::app) fn machine_work(
+    site: &Site,
+    plan: &Plan,
+    redrawn: &[(Owner, String)],
+) -> Vec<MachineWork> {
     plan.entries
         .iter()
         .filter_map(|e| {
-            let (Owner::Instance(id), PROJECT_KEY, Action::Create) =
-                (e.key.0, e.key.1.as_str(), e.action)
-            else {
+            let (Owner::Instance(id), PROJECT_KEY) = (e.key.0, e.key.1.as_str()) else {
                 return None;
             };
+            if e.action != Action::Create && !redrawn.contains(&e.key) {
+                return None;
+            }
             let inst = site.instances.get(&id)?;
-            // Breakers are picked for the fault current of the site's supply.
-            let mut wizard = inst.wizard.clone();
-            wizard.insert(
-                "short_circuit_ka".into(),
-                site.supply.short_circuit_ka.value.to_string(),
-            );
             Some(MachineWork {
                 id,
                 name: inst.name.clone(),
                 generator: inst.wizard.get("generator")?.clone(),
-                wizard,
+                wizard: machine::wizard(site, inst),
                 structure: machine::structure(site, inst),
             })
         })
@@ -771,7 +796,7 @@ pub(in crate::app) fn draw(
 /// that fails leaves the project untouched.
 #[cfg(test)]
 pub(in crate::app) fn build_projects(site: &Site, plan: &Plan) -> Result<Built, String> {
-    draw(&machine_work(site, plan), |_, _| true)
+    draw(&machine_work(site, plan, &[]), |_, _| true)
 }
 
 impl PageGen {
@@ -784,17 +809,49 @@ impl PageGen {
     }
 }
 
+/// Puts `doc` under `structure`, taking the place of the drawings stamped for `d` when they
+/// are untouched. The first page it added stands for the drawings.
+fn append_stamped(
+    tx: &mut Tx<'_>,
+    d: &Desired,
+    doc: &Document,
+    structure: &DeviceTag,
+) -> CoreResult<Option<AnyId>> {
+    if let Some(old) = replace::untouched(tx.project(), d.owner, &d.key) {
+        replace::remove(tx, &old)?;
+    }
+    let done = append_project(tx, doc.project(), structure)?;
+    replace::stamp(tx, d.owner, &d.key, &done.ids)?;
+    Ok(done
+        .ids
+        .iter()
+        .find(|i| matches!(i, AnyId::Page(_)))
+        .copied())
+}
+
 impl Generator for PageGen {
     fn create(&mut self, tx: &mut Tx<'_>, d: &Desired) -> CoreResult<AnyId> {
+        if d.owner == Owner::Site
+            && let Some((doc, function)) = self.cabinets.get(d.key.as_str())
+        {
+            let structure = DeviceTag {
+                function: Some((*function).to_owned())
+                    .filter(|f| !f.is_empty())
+                    .into_iter()
+                    .collect(),
+                location: Vec::new(),
+                product: Vec::new(),
+            };
+            if let Some(page) = append_stamped(tx, d, doc, &structure)? {
+                return Ok(page);
+            }
+        }
         if d.key == PROJECT_KEY
             && let Owner::Instance(id) = d.owner
             && let Some((doc, structure)) = self.projects.get(&id)
+            && let Some(page) = append_stamped(tx, d, doc, structure)?
         {
-            let done = append_project(tx, doc.project(), structure)?;
-            // The first page it added stands for the machine's drawings.
-            if let Some(page) = done.ids.iter().find(|i| matches!(i, AnyId::Page(_))) {
-                return Ok(*page);
-            }
+            return Ok(page);
         }
         let page = self.find(d);
         let p = tx.add_page(page.name)?;
@@ -803,7 +860,8 @@ impl Generator for PageGen {
         Ok(p.into())
     }
     fn update(&mut self, tx: &mut Tx<'_>, id: AnyId, d: &Desired) -> CoreResult<()> {
-        if d.key == PROJECT_KEY {
+        // Generated drawings are the user's once made.
+        if d.key == PROJECT_KEY || self.cabinets.contains_key(d.key.as_str()) {
             return Ok(());
         }
         let page = self.find(d);
