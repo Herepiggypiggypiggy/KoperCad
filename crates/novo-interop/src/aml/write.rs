@@ -617,13 +617,17 @@ fn add_devices(
     report.moved("devices", devices);
 }
 
-/// The designation of a wire end on a device or a terminal (`-K1:A1`,
-/// `-X1:3`); `None` for any other end.
+/// The designation of a wire end on a device, a terminal, an interruption point
+/// or a supply point (`-K1:A1`, `-X1:3`, `~L1`); `None` for any other end.
 pub(super) fn end_label(project: &Project, end: Endpoint) -> Option<String> {
     let Endpoint::Pin { symbol, pin } = end else {
         return None;
     };
-    match project.symbol(symbol)?.role {
+    match &project.symbol(symbol)?.role {
+        SymbolRole::Interruption { name } => Some(format!("~{name}")),
+        SymbolRole::PotentialFeed { potential } => {
+            Some(format!("~{}", project.potential(*potential)?.name))
+        }
         SymbolRole::Device { .. } | SymbolRole::Terminal { .. } => {
             project.pin_designation(novo_core::PinRef::new(symbol, pin))
         }

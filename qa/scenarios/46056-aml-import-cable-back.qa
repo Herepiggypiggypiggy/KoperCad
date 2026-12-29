@@ -27,7 +27,7 @@ wait 4
 key Enter
 wait 20
 shot deleted
-answer_dialog ~/Documents/KoperCAD/Example - motor starter.aml
+answer_dialog "~/Documents/KoperCAD/Motor starter (example).aml"
 key ctrl+k
 wait 4
 text Import AutomationML
