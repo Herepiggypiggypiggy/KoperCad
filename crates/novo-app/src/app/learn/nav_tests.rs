@@ -177,9 +177,24 @@ fn a_capstone_on_a_clean_project_passes_and_records_its_gates() {
     lv.frames(3);
     let lesson = lv.d.app.learn.run.as_ref().expect("the capstone runs");
     assert_eq!(lesson.lesson().kind, novo_learn::Kind::Capstone);
-    // The capstone starts on a blank page; a drawn project that passes the design
-    // checks takes its place, as the learner's own drawing would.
+    // Another project that passes the design checks does not count for the learner (CHW-16).
     lv.d.app.open_live_demo_example();
+    lv.frames(8);
+    assert!(!lv.d.app.learn_on_own_project());
+    assert!(
+        lv.d.app
+            .learn
+            .progress()
+            .grades
+            .get("lead-capstone")
+            .is_none_or(|r| r.met.is_empty())
+    );
+    // The capstone starts on a blank page. Stand in for the drawing the learner would make
+    // there: the same content, taken as the lesson's own project.
+    lv.d.app.learn_keep_through_open(true);
+    lv.d.app.open_live_demo_example();
+    lv.d.app.learn_keep_through_open(false);
+    lv.d.app.learn_mark_project();
     lv.frames(8);
     // The order is a reading step: Next goes on to the drawing, and the run is recorded.
     lv.d.app.learn_move(crate::app::learn::Move::Next);
