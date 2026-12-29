@@ -61,6 +61,7 @@ mod order;
 mod place;
 mod rules;
 mod screen;
+mod sides;
 pub mod strings;
 mod strip;
 mod style;
@@ -90,6 +91,7 @@ pub use rules::{
     LEGACY_JOIN_LINK_KEY, LEGACY_SAME_NAME_KEY, migrate_legacy_rules, rules, set_rules,
 };
 pub use screen::{Screen, ScreenRow, screen};
+pub use sides::{face_cabinet, facing_field};
 pub use strings::{kind_label, rule_sentence, wire_description};
 pub use strip::{
     BlockInfo, Build, LevelPinNames, MAX_NAME_CHARS, PhysicalBlock, RenameChange, RenameProblem,

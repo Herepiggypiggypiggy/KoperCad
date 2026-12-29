@@ -49,7 +49,7 @@ fn a_locked_page_refuses_edits_until_unlocked() {
         &mut f.session,
         "A".into(),
         "2026-10-21",
-        "TV",
+        "AB",
         "First",
         "",
     )
@@ -109,7 +109,7 @@ fn issuing_the_next_revision_over_locked_pages_is_allowed() {
             &mut f.session,
             index.into(),
             "2026-10-21",
-            "TV",
+            "AB",
             "",
             "",
         )
@@ -131,7 +131,7 @@ fn restoring_a_page_brings_back_the_issued_drawing_and_is_one_undo_step() {
         &mut f.session,
         IndexRule::Letters,
         "2026-10-21",
-        "TV",
+        "AB",
         "",
     )
     .unwrap();
@@ -183,7 +183,7 @@ fn restoring_the_project_keeps_the_revision_history_and_works_on_locked_pages() 
         &mut f.session,
         "A".into(),
         "2026-10-21",
-        "TV",
+        "AB",
         "",
         "",
     )
@@ -206,7 +206,7 @@ fn restoring_the_project_keeps_the_revision_history_and_works_on_locked_pages() 
         &mut f.session,
         IndexRule::Letters,
         "2026-10-22",
-        "TV",
+        "AB",
         "",
     )
     .unwrap();
@@ -235,7 +235,7 @@ fn restoring_the_project_brings_back_a_deleted_device() {
         &mut f.session,
         IndexRule::Letters,
         "2026-10-21",
-        "TV",
+        "AB",
         "",
     )
     .unwrap();
@@ -256,7 +256,7 @@ fn a_preview_counts_what_a_restore_would_do_and_changes_nothing() {
         &mut f.session,
         IndexRule::Letters,
         "2026-10-21",
-        "TV",
+        "AB",
         "",
     )
     .unwrap();

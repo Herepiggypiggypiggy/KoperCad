@@ -2,7 +2,7 @@
 # step opens (`plant`). Base: the Gate 1 motor starter. The readings are what the Measure card shows.
 format = 1
 id = "tin-fault-earth-coil"
-version = 1
+version = 2
 status = "early"
 kind = "challenge"
 title = "Fault: start trips the control breaker"
@@ -20,6 +20,7 @@ topics = ["simulation", "live", "troubleshooting", "fault-finding", "earth fault
 needs = ["live-view"]
 next = ["tin-fault-earth-live"]
 project = "@example"
+hide_live_colours = true
 page = "Control circuit"
 
 [[step]]

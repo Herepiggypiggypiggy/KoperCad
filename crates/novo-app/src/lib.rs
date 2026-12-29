@@ -265,8 +265,9 @@ pub fn run() -> eframe::Result {
                 "kopercad-start-tracking",
                 std::sync::Arc::new(move |ui: &mut egui::Ui| {
                     let n = frames.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
-                    if n == 2 {
-                        // The first frame put the window on screen.
+                    if n == 1 {
+                        // Acted on right after the first frame puts the window
+                        // on screen, so it is not seen unmaximized.
                         display::maximize_now(ui.ctx());
                     }
                     if n < startup::FRAMES_FOR_DONE {
