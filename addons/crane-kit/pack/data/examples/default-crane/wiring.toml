@@ -768,37 +768,37 @@ mm2 = 2.5
 page = "8"
 from = "p8_Q1:2"
 to = "p8_Qf:1"
-mm2 = 2.5
+mm2 = 4.0
 
 [[wire]]
 page = "8"
 from = "p8_Q1:2"
 to = "p8_Qb:1"
-mm2 = 2.5
+mm2 = 4.0
 
 [[wire]]
 page = "8"
 from = "p8_Q1:4"
 to = "p8_Qf:3"
-mm2 = 2.5
+mm2 = 4.0
 
 [[wire]]
 page = "8"
 from = "p8_Q1:4"
 to = "p8_Qb:3"
-mm2 = 2.5
+mm2 = 4.0
 
 [[wire]]
 page = "8"
 from = "p8_Q1:6"
 to = "p8_Qf:5"
-mm2 = 2.5
+mm2 = 4.0
 
 [[wire]]
 page = "8"
 from = "p8_Q1:6"
 to = "p8_Qb:5"
-mm2 = 2.5
+mm2 = 4.0
 
 [[wire]]
 page = "8"
