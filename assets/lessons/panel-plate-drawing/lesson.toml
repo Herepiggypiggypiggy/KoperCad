@@ -136,8 +136,8 @@ Het deurblad heeft **Cut-outs** met maat, X, Y en het component.
 
 [[step]]
 id = "turn-t1"
-how = ["Click -T1 and press {key:edit.rotate}.", "Press {key:view.command_palette}, type plate and run Export plate drawing.", "The message says Replaced."]
-how_nl = ["Klik op -T1 en druk op {key:edit.rotate}.", "Druk op {key:view.command_palette}, typ plate en voer Export plate drawing uit.", "De melding zegt Replaced."]
+how = ["Click -T1 and press {key:edit.rotate}.", "Press {key:view.command_palette}, type plate drawing and run Export plate drawing.", "The message says Replaced."]
+how_nl = ["Klik op -T1 en druk op {key:edit.rotate}.", "Druk op {key:view.command_palette}, typ plate drawing en voer Export plate drawing uit.", "De melding zegt Replaced."]
 title = "Turn the transformer and export again"
 title_nl = "Draai de transformator en exporteer opnieuw"
 text = """

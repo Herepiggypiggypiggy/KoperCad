@@ -28,7 +28,7 @@ fn the_next_index() {
     doc.execute(Command::IssueRevision {
         index: "A".into(),
         date: "2026-10-15".into(),
-        author: "TV".into(),
+        author: "AB".into(),
         description: "First issue".into(),
         note: String::new(),
     })
@@ -39,7 +39,7 @@ fn the_next_index() {
         doc.execute(Command::IssueRevision {
             index: index.into(),
             date: "2026-10-16".into(),
-            author: "TV".into(),
+            author: "AB".into(),
             description: String::new(),
             note: String::new(),
         })
@@ -136,7 +136,7 @@ fn each_page_shows_the_last_revision_that_changed_it() {
             .execute(Command::IssueRevision {
                 index: index.into(),
                 date: "2026-10-15".into(),
-                author: "TV".into(),
+                author: "AB".into(),
                 description: String::new(),
                 note: String::new(),
             })
