@@ -20,18 +20,6 @@ name = "L3"
 kind = "line"
 
 [[potential]]
-name = "1L1"
-kind = "line"
-
-[[potential]]
-name = "1L2"
-kind = "line"
-
-[[potential]]
-name = "1L3"
-kind = "line"
-
-[[potential]]
 name = "PE"
 kind = "protective_earth"
 

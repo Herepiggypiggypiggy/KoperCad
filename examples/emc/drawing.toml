@@ -58,12 +58,11 @@ id = "jd1"
 at = [40.0, 116.0]
 
 [[element]]
-kind = "feed"
+kind = "interruption"
 page = "1"
 id = "fd1"
-potential = "1L1"
+name = "1L1"
 at = [96.0, 144.0]
-down = true
 
 [[element]]
 kind = "junction"
@@ -72,12 +71,11 @@ id = "jd2"
 at = [48.0, 120.0]
 
 [[element]]
-kind = "feed"
+kind = "interruption"
 page = "1"
 id = "fd2"
-potential = "1L2"
+name = "1L2"
 at = [104.0, 144.0]
-down = true
 
 [[element]]
 kind = "junction"
@@ -86,12 +84,11 @@ id = "jd3"
 at = [56.0, 124.0]
 
 [[element]]
-kind = "feed"
+kind = "interruption"
 page = "1"
 id = "fd3"
-potential = "1L3"
+name = "1L3"
 at = [112.0, 144.0]
-down = true
 
 [[element]]
 kind = "terminal"
@@ -267,25 +264,28 @@ id = "j84"
 at = [40.0, 152.0]
 
 [[element]]
-kind = "feed"
+kind = "interruption"
 page = "3"
 id = "s104"
-potential = "1L1"
+name = "1L1"
 at = [40.0, 20.0]
+leaves_down = true
 
 [[element]]
-kind = "feed"
+kind = "interruption"
 page = "3"
 id = "s105"
-potential = "1L2"
+name = "1L2"
 at = [48.0, 20.0]
+leaves_down = true
 
 [[element]]
-kind = "feed"
+kind = "interruption"
 page = "3"
 id = "s106"
-potential = "1L3"
+name = "1L3"
 at = [56.0, 20.0]
+leaves_down = true
 
 [[element]]
 kind = "symbol"
