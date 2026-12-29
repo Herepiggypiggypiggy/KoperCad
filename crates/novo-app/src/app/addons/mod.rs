@@ -1550,12 +1550,19 @@ fn list_ui(
                 let name = entry.display_name().to_owned();
                 let response = widgets::row(ui, selected, |ui| {
                     ui.label(egui::RichText::new(icons::ADDON_ICON).color(p.text_secondary));
-                    ui.label(egui::RichText::new(&name).color(p.text_primary));
-                    ui.label(egui::RichText::new(entry.active.to_string()).color(p.text_tertiary));
+                    // From the right first, so a long name is cut short and the version
+                    // never runs under the status.
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         ui.label(
                             egui::RichText::new(format!("{glyph} {pill}")).color(tone.color(p)),
                         );
+                        ui.label(
+                            egui::RichText::new(entry.active.to_string()).color(p.text_tertiary),
+                        );
+                        ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                            let text = egui::RichText::new(&name).color(p.text_primary);
+                            ui.add(egui::Label::new(text).truncate());
+                        });
                     });
                 });
                 if response.clicked() {
