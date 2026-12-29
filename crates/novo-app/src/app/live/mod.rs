@@ -3102,6 +3102,10 @@ impl NovoApp {
                 if check.changed() {
                     toggle_flow = true;
                 }
+            } else {
+                // The docked card is anchored at its foot: keep the line's room, or every
+                // button above jumps when the circuit switches on (CHW-39).
+                ui.allocate_space(egui::vec2(1.0, ui.spacing().interact_size.y));
             }
             order.ui(ui);
             egui::CollapsingHeader::new("Details")
