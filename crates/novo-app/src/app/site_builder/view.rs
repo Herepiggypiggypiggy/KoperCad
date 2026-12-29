@@ -355,6 +355,9 @@ fn preview_banner(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
                         win.preview = None;
                     }
                 });
+                if let Some(why) = logic::blocked_reason(&win.findings) {
+                    ui.colored_label(p.error, why);
+                }
             });
     }
 }

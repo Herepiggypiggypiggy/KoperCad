@@ -2,10 +2,10 @@ schema = 1
 
 [module]
 id = "building.lighting-power"
-version = "0.1.0"
+version = "0.3.0"
 name = "Lighting and small power section"
 kit = "building-kit"
-kit_version = "0.1.0"
+kit_version = "0.3.0"
 domain = "building"
 generator = "generate.circuit"
 
