@@ -9,6 +9,7 @@
 //! Nothing here edits a lesson file or the person's drawing: a lesson opens
 //! its own sample project as an untitled project and only reads it.
 
+mod celebrate;
 pub(in crate::app) mod demo;
 pub(in crate::app) mod gates;
 #[cfg(test)]
@@ -560,6 +561,8 @@ pub(crate) struct LearnState {
     pub(in crate::app) window_drawn: bool,
     pub(in crate::app) show_drafts: bool,
     pub(in crate::app) confirm_restart: bool,
+    /// The panel that checks off the lesson just finished.
+    cheer: Option<celebrate::Cheer>,
     /// The step whose hints are being shown and how many are open.
     pub(in crate::app) hints_for: String,
     pub(in crate::app) hints_shown: usize,
@@ -688,6 +691,7 @@ impl LearnState {
         let mut state = LearnState {
             project_name: None,
             flyout_cleared: None,
+            cheer: None,
             card_rect: egui::Rect::NOTHING,
             rename_open: false,
             where_open: false,
@@ -1726,10 +1730,14 @@ impl NovoApp {
             }
             _ => {}
         }
-        if !was_finished && run.phase() == Phase::Finished {
+        let just_finished = !was_finished && run.phase() == Phase::Finished;
+        if just_finished {
             self.learn_leave_tool();
         }
         self.learn.run = Some(run);
+        if just_finished {
+            self.learn_cheer();
+        }
         if changed {
             self.learn.record();
         }
@@ -3076,6 +3084,7 @@ impl NovoApp {
                 .is_some_and(|r| r.phase() == Phase::Finished)
             {
                 self.learn_leave_tool();
+                self.learn_cheer();
             }
             self.learn.record();
         }
