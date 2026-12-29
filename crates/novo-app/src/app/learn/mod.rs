@@ -2876,6 +2876,11 @@ impl NovoApp {
             .unwrap_or_default();
         let mut applied = false;
         for op in &ops {
+            // Escape only closes whatever is open for the next click; the edits here need no click.
+            if matches!(op, novo_learn::lesson::SolveOp::Key(k) if k.key == "Escape" && k.hold.is_none())
+            {
+                continue;
+            }
             match self.solve_op(ctx, op) {
                 Some(Ok(())) => {
                     applied = true;

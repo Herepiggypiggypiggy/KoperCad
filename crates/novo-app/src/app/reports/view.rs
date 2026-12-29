@@ -61,7 +61,7 @@ pub(crate) struct ReportsView {
     /// Put the cursor row in view on the next frame.
     reveal: bool,
     /// The object the clicked row describes, for the status bar.
-    picked: Option<AnyId>,
+    pub(in crate::app) picked: Option<AnyId>,
     /// Name of the report template the PDF button prints through; `None`
     /// is the plain report layout.
     pub(in crate::app) template: Option<String>,

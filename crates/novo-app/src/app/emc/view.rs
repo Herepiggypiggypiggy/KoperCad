@@ -1068,12 +1068,15 @@ fn card(ui: &mut egui::Ui, h: &Hotspot, pic: &Picture, tag_of: &dyn Fn(u64) -> S
         );
     }
     ui.label(&h.why);
+    // A long value wraps inside the card; it ran past the edge and gave the
+    // panel a sideways scroll bar (B7-519).
     egui::Grid::new(("emc_numbers", h.id))
         .num_columns(2)
+        .max_col_width(ui.available_width() * 0.55)
         .show(ui, |ui| {
             for (name, value) in &h.numbers {
                 ui.label(egui::RichText::new(name).color(pal.text_secondary));
-                ui.label(value);
+                ui.add(egui::Label::new(value).wrap());
                 ui.end_row();
             }
         });
