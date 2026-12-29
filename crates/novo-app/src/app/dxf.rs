@@ -135,7 +135,10 @@ impl NovoApp {
         let verb = if replaced { "Replaced" } else { "Exported" };
         let shown = match (scope, written.as_slice()) {
             (DxfScope::CurrentPage, [one]) => one.display().to_string(),
-            _ => format!("{} pages to {}", written.len(), target.display()),
+            _ => {
+                let into = if replaced { "in" } else { "to" };
+                format!("{} pages {into} {}", written.len(), target.display())
+            }
         };
         match written.last() {
             Some(last) => {
@@ -192,9 +195,25 @@ impl NovoApp {
                 return false;
             }
         };
+        // A page KoperCAD exported goes back where it was drawn, at full size.
+        let own = import.own_edges.and_then(|(left, top)| {
+            let (_, height) = self
+                .backend
+                .document()?
+                .project()
+                .page(page)?
+                .format
+                .size_mm();
+            Some((left, height - top))
+        });
         let summary = format!(
-            "{}. Placed at the page corner; View > Layers moves and scales it",
-            import.summary(&name)
+            "{}. {}; View > Layers moves and scales it",
+            import.summary(&name),
+            if own.is_some() {
+                "Placed where it was drawn"
+            } else {
+                "Placed at the page corner"
+            }
         );
         let report =
             (!import.skipped.is_empty() || !import.warnings.is_empty()).then(|| DxfReport {
@@ -211,10 +230,16 @@ impl NovoApp {
             .backend
             .document()
             .and_then(|d| d.project().page(page))
-            .and_then(novo_checks::plan::scale_of);
+            .and_then(novo_checks::plan::scale_of)
+            .filter(|_| own.is_none());
         let mut commands: Vec<Command> = import
             .properties
             .into_iter()
+            .map(|(key, value)| match own {
+                Some((x, _)) if key == bg::KEY_DX => (key, Value::Float(x)),
+                Some((_, y)) if key == bg::KEY_DY => (key, Value::Float(y)),
+                _ => (key, value),
+            })
             .map(|(key, value)| Command::SetProperty {
                 target: page.into(),
                 key: key.to_string(),
@@ -252,8 +277,9 @@ impl NovoApp {
         let mut close = false;
         let modal = super::panel::modal(ctx, "dxf_report", "DXF background", [420.0, 0.0], |ui| {
             ui.label(format!(
-                "{} shapes imported from {}",
-                report.shapes, report.name
+                "{} imported from {}",
+                novo_interop::underlay::shape_count(report.shapes),
+                report.name
             ));
             if !report.skipped.is_empty() {
                 ui.add_space(6.0);
@@ -295,6 +321,10 @@ impl NovoApp {
         let Some(page) = self.current_page else {
             return;
         };
+        if !self.has_background() {
+            self.message(Level::Info, "This page has no DXF background".to_owned());
+            return;
+        }
         let show = !self.background_shown();
         self.run_background(Command::SetProperty {
             target: page.into(),
@@ -307,6 +337,10 @@ impl NovoApp {
         let Some(page) = self.current_page else {
             return;
         };
+        if !self.has_background() {
+            self.message(Level::Info, "This page has no DXF background".to_owned());
+            return;
+        }
         let keys = [
             bg::KEY_DXF,
             bg::KEY_HEIGHT,

@@ -3,7 +3,7 @@
 //! standards checks (ISO 13850 4.4.2, 4.4.6) have a visible place to read
 //! them from.
 
-use novo_core::{AnyId, DeviceId, DeviceTag, Document, Pin, Placement, Point, SymbolRole};
+use novo_core::{AnyId, DeviceId, DeviceTag, Document, Pin, Placement, Point, SymbolRole, Value};
 use novo_parts::{PropertySheet, RowKey, RowValue};
 
 fn device_with_symbol(doc: &mut Document, tag: &str, key: &str) -> DeviceId {
@@ -72,4 +72,35 @@ fn operating_devices_show_station_and_emergency_stops_also_the_label_symbol() {
     // A selection with a fuse among the operating devices adds neither row.
     let sheet = PropertySheet::build(doc.project(), &[AnyId::from(estop), AnyId::from(fuse)]);
     assert!(!has(&sheet, "station"));
+}
+
+#[test]
+fn a_basis_note_is_not_a_field_and_a_typed_value_drops_it() {
+    let mut doc = Document::default();
+    let fuse = device_with_symbol(&mut doc, "=A1+CAB-F1", "iec/protection/mcb_1p");
+    doc.transact("values", |tx| {
+        tx.set_property(fuse, "rated_current_a", Some(Value::from(6.0)))?;
+        tx.set_property(
+            fuse,
+            "rated_current_a_basis",
+            Some(Value::from("estimated")),
+        )?;
+        Ok(())
+    })
+    .unwrap();
+
+    let sheet = PropertySheet::build(doc.project(), &[AnyId::from(fuse)]);
+    assert!(has(&sheet, "rated_current_a"));
+    assert!(!has(&sheet, "rated_current_a_basis"));
+
+    let command = sheet
+        .edit(
+            doc.project(),
+            &RowKey::Property("rated_current_a".into()),
+            "10",
+        )
+        .expect("editable");
+    doc.execute(command.expect("a change")).unwrap();
+    let properties = &doc.project().device(fuse).unwrap().properties;
+    assert!(!properties.contains_key("rated_current_a_basis"));
 }

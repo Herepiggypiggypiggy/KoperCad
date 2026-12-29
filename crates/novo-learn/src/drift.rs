@@ -138,7 +138,14 @@ pub fn references(lesson: &Lesson) -> Vec<Reference> {
                 }
                 SolveOp::SetSafety(_) => {}
                 SolveOp::Rename(r) => {
-                    add("rename", Kind::Device, &r.rename.target);
+                    // `-X1:7` is one terminal of a strip, not a device.
+                    match r.rename.target.rsplit_once(':') {
+                        Some((strip, _)) => {
+                            add("rename", Kind::Pin, &r.rename.target);
+                            new_names.push(format!("{strip}:{}", r.rename.to));
+                        }
+                        None => add("rename", Kind::Device, &r.rename.target),
+                    }
                     new_names.push(r.rename.to.clone());
                 }
                 SolveOp::Options(o) => {

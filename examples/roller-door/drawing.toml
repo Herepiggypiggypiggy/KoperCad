@@ -394,12 +394,17 @@ tag = "=DOR+CAB-H1"
 
 # Release relays: -K4 (up) and -K5 (down) come in only while their button is up, and only then
 # can a press start the motor. A button kept pressed or stuck starts nothing when power returns.
+# Door stop drops them too, so letting go of Stop with Up or Down held starts nothing.
 [[rung]]
 page = "5"
 from = "+24V.TOP.R"
 from_interruption = true
 x = 40.0
 to = "0V"
+[[rung.item]]
+kind = "series"
+symbol = "iec/contacts/nc"
+tag = "=DOR+CAB-S3"
 [[rung.item]]
 kind = "series"
 symbol = "iec/contacts/nc"
@@ -421,6 +426,10 @@ from = "+24V.BOT.R"
 from_interruption = true
 x = 140.0
 to = "0V"
+[[rung.item]]
+kind = "series"
+symbol = "iec/contacts/nc"
+tag = "=DOR+CAB-S3"
 [[rung.item]]
 kind = "series"
 symbol = "iec/contacts/nc"

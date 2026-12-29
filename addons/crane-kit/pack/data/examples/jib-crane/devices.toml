@@ -406,7 +406,7 @@ mounting_site = "plate"
 
 [[device]]
 tag = "=CRN+CAB-S11"
-description = "Hoist upper limit (drops the fast step)"
+description = "Hoist upper limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 
@@ -415,7 +415,7 @@ mounting_site = "plate"
 
 [[device]]
 tag = "=CRN+CAB-S12"
-description = "Hoist lower limit (drops the fast step)"
+description = "Hoist lower limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 
@@ -436,13 +436,13 @@ article = "RELAY-2CO-48VAC"
 
 [[device]]
 tag = "=CRN+FLD-S21"
-description = "Slew clockwise end limit (drops the fast step)"
+description = "Slew clockwise end limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 
 [[device]]
 tag = "=CRN+FLD-S22"
-description = "Slew counter-clockwise end limit (drops the fast step)"
+description = "Slew counter-clockwise end limit (stops this direction)"
 article = "LIMIT-ROT-1NC"
 
 

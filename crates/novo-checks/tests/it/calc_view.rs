@@ -288,6 +288,26 @@ fn calculations_and_the_protection_window_give_one_panel_rating() {
     assert_eq!(study.sccr("Gate 1").panel_sccr_ka, 10.0);
 }
 
+/// B7-418: the sheet names what is missing in words, not by the property name.
+#[test]
+fn a_wire_without_a_length_is_listed_in_words() {
+    let (mut doc, ms) = starter();
+    feed(&mut doc, &ms, 6.0, 5.0);
+    let bare = after(&doc, ms.k1_main);
+    doc.transact("Bare", |tx| {
+        tx.update::<Wire>(bare, |w| w.cross_section_mm2 = Some(2.5))?;
+        tx.set_property(bare, "length_m", None)
+    })
+    .unwrap();
+    let s = sheet(&doc);
+    let listed: Vec<&String> = s.circuits.iter().flat_map(|c| &c.unchecked).collect();
+    assert!(
+        listed.iter().any(|u| u.ends_with(": no length")),
+        "{listed:?}"
+    );
+    assert!(!listed.iter().any(|u| u.contains("length_m")), "{listed:?}");
+}
+
 /// The wire on a device's load side.
 fn after(doc: &Document, symbol: SymbolId) -> WireId {
     doc.project()
@@ -376,4 +396,32 @@ fn a_motor_cable_without_a_length_is_not_passed_on_the_panel_wire() {
     .unwrap();
     let (got, text) = status(&sheet(&doc), "Voltage drop");
     assert_eq!(got, Status::Pass, "{text}");
+}
+
+#[test]
+fn wires_of_one_number_are_listed_once() {
+    let (mut doc, ms) = starter();
+    let fed = feed(&mut doc, &ms, 6.0, 5.0);
+    let others: Vec<WireId> = doc
+        .project()
+        .wires()
+        .map(|w| w.id)
+        .filter(|w| *w != fed)
+        .collect();
+    doc.transact("One number", |tx| {
+        for wire in &others {
+            tx.update::<Wire>(*wire, |w| {
+                w.number = Some("17".into());
+                w.cross_section_mm2 = Some(2.5);
+            })?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    for c in sheet(&doc).circuits {
+        let mut lines = c.unchecked.clone();
+        lines.sort();
+        lines.dedup();
+        assert_eq!(lines.len(), c.unchecked.len(), "{:?}", c.unchecked);
+    }
 }

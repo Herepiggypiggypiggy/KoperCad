@@ -1,0 +1,33 @@
+@title Building kit: a board whose demand is above its main fuse says so in Check > Issues
+@area Add-ons
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# Building kit: Issues carries the Incoming supply finding (PW-B-077) for a board drawn with more load than the main fuse takes.
+# Fails on main, where such a board shows No issues.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/building-kit-0.3.0.kcaddon
+key ctrl+k
+wait 6
+text Distribution board wizard
+wait 8
+key Enter
+wait 10
+expect "Room and load list"
+click_text "Paste rows"
+wait 4
+click 1000 250
+text Heaters;appliance;3000;20;10;no
+key Enter
+wait 2
+click_text "Add pasted rows"
+wait 4
+click_text "Create board"
+wait 30
+expect_scene "=BRD"
+shot board
+click_text "warning"
+wait 10
+expect "estimated demand of"
+expect "incoming switch or main fuse"
+shot issues
