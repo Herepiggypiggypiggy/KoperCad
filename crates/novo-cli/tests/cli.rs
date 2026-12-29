@@ -400,13 +400,17 @@ fn bad_input_and_usage_have_their_own_codes() {
 }
 
 #[test]
-fn a_file_open_for_editing_is_reported() {
+fn a_file_open_for_editing_can_still_be_read() {
     let dir = tempfile::tempdir().unwrap();
     let path = project(dir.path(), false);
+    let alone = novo(&["info", s(&path)]);
+    let checked = novo(&["check", s(&path)]);
     let open = ScriptProject::open(&path).unwrap();
     let run = novo(&["info", s(&path)]);
-    assert_eq!(run.code, exit::READ);
-    assert!(run.err.contains("already open"), "{}", run.err);
+    assert_eq!(run.code, exit::OK, "{}", run.err);
+    assert_eq!(run.out, alone.out);
+    let run = novo(&["check", s(&path)]);
+    assert_eq!((run.code, run.out), (checked.code, checked.out));
     open.close().unwrap();
 }
 
