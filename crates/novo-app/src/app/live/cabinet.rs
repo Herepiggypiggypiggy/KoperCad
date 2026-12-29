@@ -442,6 +442,11 @@ impl NovoApp {
             .solved_parts()
             .map_or_else(|| live.poles.clone(), |(_, poles)| poles);
         let operators = live.cabinet.operators(project, &poles);
+        let latched: BTreeSet<SymbolId> = operators
+            .iter()
+            .filter(|o| o.momentary && live.latched(project, o.symbol))
+            .map(|o| o.symbol)
+            .collect();
         let tripped: BTreeSet<SymbolId> = operators
             .iter()
             .filter(|o| live.tripped_guard(project, o.symbol).is_some())
@@ -498,7 +503,14 @@ impl NovoApp {
                     .auto_shrink([false, true])
                     .id_salt("live_operate")
                     .show(ui, |ui| {
-                        operate_rows(ui, &operators, &tripped, &mut pressed, &mut clicked);
+                        operate_rows(
+                            ui,
+                            &operators,
+                            &tripped,
+                            &latched,
+                            &mut pressed,
+                            &mut clicked,
+                        );
                     });
             }
             ui.add_space(4.0);
