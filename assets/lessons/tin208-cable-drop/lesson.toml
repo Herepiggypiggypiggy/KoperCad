@@ -133,8 +133,8 @@ id = "read-drop"
 title = "Read the voltage drop"
 title_nl = "Lees de spanningsval"
 text = """
-The Voltage drop row says 0.71 % (2.86 V) over 40 m at 5 A, against a limit of 5 %. The Overload row reads Ib 5 A ≤ In 5 A ≤ Iz 16.8 A: the load, the breaker and what the cable carries. On its own this 2.5 mm² wire would carry 24 A. Wire 17 shares a wiring duct with two other circuits, so KoperCAD takes 0.70 of that. It counts them from the wire routes in the cabinet.
-These rest on planning values for copper, and the window says so.
+The Voltage drop row says 0.71 % (2.86 V) over 40 m at 5 A, against a limit of 5 %. The Overload row reads Ib 5 A ≤ In 5 A ≤ Iz 16.8 A: the load, the breaker and what the cable carries. On its own this 2.5 mm² wire would carry 24 A. Wire 17 shares a wiring duct with two other circuits, so KoperCAD takes 0.70 of that.
+These are planning values for copper, as the window says.
 """
 text_nl = """
 De rij Voltage drop meldt 0,71 % (2,86 V) over 40 m bij 5 A, tegen een grens van 5 %. De rij Overload meldt Ib 5 A ≤ In 5 A ≤ Iz 16,8 A: de belasting, de automaat en wat de kabel draagt. Alleen zou deze draad van 2,5 mm² 24 A dragen. Draad 17 deelt een draadgoot met twee andere groepen, dus KoperCAD neemt daar 0,70 van. Het telt ze uit de draadroutes in de kast.

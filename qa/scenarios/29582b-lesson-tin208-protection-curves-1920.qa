@@ -50,7 +50,7 @@ wait 10
 shot 07-wire-picked
 scroll 1750 580 1000 line
 wait 4
-scroll 1750 580 -3 line
+scroll 1750 580 -90
 wait 6
 click_anchor wire.section
 key ctrl+a
@@ -65,7 +65,7 @@ wait 8
 note step 8 thinner still: Fails
 scroll 1750 580 1000 line
 wait 4
-scroll 1750 580 -3 line
+scroll 1750 580 -90
 wait 6
 click_anchor wire.section
 key ctrl+a
@@ -80,7 +80,7 @@ wait 8
 note step 9 back to 1.5: OK
 scroll 1750 580 1000 line
 wait 4
-scroll 1750 580 -3 line
+scroll 1750 580 -90
 wait 6
 click_anchor wire.section
 key ctrl+a

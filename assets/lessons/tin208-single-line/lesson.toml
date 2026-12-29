@@ -100,7 +100,7 @@ id = "fall"
 title = "Compare the two branches"
 title_nl = "Vergelijk de twee takken"
 text = """
-On the pump 1 branch -K1 and -U1 show Ik ≤ 1.15 kA: 30 m of 2.5 mm² copper limits the fault, and the figure stays a ceiling. -Q1 still shows ≤ 10 kA, because the cable before it has no length. Lower still, -M1 shows ≤ 0.52 kA, because its cable -W1 adds 22 m of 1.5 mm². On the pump 2 branch -Q2, -K2 and -U2 still show ≤ 10 kA, and only -M2, behind the 28 m of -W2, shows less: ≤ 0.75 kA. The motor breakers have a breaking capacity of 100 kA, so both pass; a weak one would be outlined.
+On pump 1, -K1 and -U1 show Ik ≤ 1.15 kA: 30 m of 2.5 mm² copper limits the fault. -Q1 still shows ≤ 10 kA, as the cable before it has no length. -M1 shows ≤ 0.52 kA: its cable -W1 adds 22 m of 1.5 mm². On pump 2, -Q2, -K2 and -U2 still show ≤ 10 kA and only -M2, behind 28 m of -W2, shows ≤ 0.75 kA. The motor breakers can break 100 kA, so both pass; a weak one would be outlined.
 """
 text_nl = """
 Op de tak van pomp 1 tonen -K1 en -U1 Ik ≤ 1,15 kA: 30 m koper van 2,5 mm² begrenst de fout, en het getal blijft een plafond. -Q1 toont nog ≤ 10 kA, omdat de kabel ervoor geen lengte heeft. Nog lager: -M1 toont ≤ 0,52 kA, omdat zijn kabel -W1 er 22 m van 1,5 mm² aan toevoegt. Op de tak van pomp 2 tonen -Q2, -K2 en -U2 nog ≤ 10 kA, en alleen -M2, achter de 28 m van -W2, toont minder: ≤ 0,75 kA. De motorautomaten hebben een schakelvermogen van 100 kA, dus beide slagen; een zwakke zou omlijnd zijn.
