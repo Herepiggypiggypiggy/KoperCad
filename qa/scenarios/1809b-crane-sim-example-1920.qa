@@ -48,7 +48,7 @@ click_text "Main / start" Button
 wait 10
 expect "Signals (2 of 15 high)"
 hold_text "Hoist Up" @0.42
-wait 500
+wait 200
 expect "fine"
 expect "brake open"
 shot hoist-fine-rising

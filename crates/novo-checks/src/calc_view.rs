@@ -692,7 +692,10 @@ fn circuit_entry(
     if method_missing {
         missing.push("installation method on the wire (method C is assumed)".to_owned());
     }
-    let unchecked = std::mem::take(&mut entry.unchecked);
+    // Wires of one potential share a number: one line says it (B7-713, PC2-178).
+    let mut unchecked = std::mem::take(&mut entry.unchecked);
+    let mut seen = std::collections::HashSet::new();
+    unchecked.retain(|line| seen.insert(line.clone()));
     let mut out = best.map_or(entry, |(_, _, e)| e);
     out.judged_wires = judged;
     out.unchecked = unchecked;

@@ -121,9 +121,6 @@ wait 12
 note step 10 service
 expect "Wait for the lamp"
 shot 10-service-card
-# the plant window is folded by now: open it from its title bar
-click_text "Filter plant"
-wait 8
 # at 1366x768 the button is below the fold of the small window: scroll it up
 scroll 1200 550 -600
 wait 8
@@ -136,9 +133,6 @@ wait 12
 note step 11 wash
 expect "The filter gets dirty"
 shot 11-wash-card
-# and it has folded again after the step changed
-click_text "Filter plant"
-wait 8
 # at 1366x768 the button is below the fold of the small window: scroll it up
 scroll 1200 550 -600
 wait 8
@@ -170,8 +164,6 @@ wait 12
 note step 14 lamp
 expect "The lamp breaks"
 shot 14-lamp-card
-click_text "Filter plant"
-wait 8
 # at 1366x768 the button is below the fold of the small window: scroll it up
 scroll 1200 550 -600
 wait 8

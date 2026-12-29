@@ -637,11 +637,21 @@ impl PageScene {
                     .colored(self.style.sheet_text_color),
             );
             if !value.is_empty() {
+                // A long text is set smaller and then cut, never past the block (PC2-288).
+                let room = size.x - 24.0 - 1.2;
+                let needed = crate::text::advance(false) * 3.0 * value.chars().count() as f32;
+                let height = if needed > room {
+                    (3.0 * room / needed * 0.98).max(2.0)
+                } else {
+                    3.0
+                };
+                let value = fit_text(&value, room, height, false);
                 item.labels.push(
-                    Label::new(Vec2::new(min.x + 24.0, y), value, 3.0)
+                    Label::new(Vec2::new(min.x + 24.0, y), value, height)
                         .anchored(Anchor::CenterLeft)
                         .in_row(TITLE_ROW)
-                        .colored(self.style.sheet_text_color),
+                        .colored(self.style.sheet_text_color)
+                        .fitted_to(room),
                 );
             }
         }
