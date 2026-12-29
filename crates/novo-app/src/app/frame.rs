@@ -129,7 +129,9 @@ impl NovoApp {
                     || matches!(*id, "help.manual" | "help.context")
                     || *id == "view.3d"
                     // Live shows on the plate and the 3D view too.
-                    || (cabinet && *id == "sim.live")
+                    // Live goes to the schematic from anywhere: a lesson step says
+                    // "press Shift+L" whatever workspace the last lesson left (PC2-175).
+                    || *id == "sim.live"
                     || *id == "view.commissioning"
                     || id.starts_with("layout.")
                     || *id == "view.3d_door"
@@ -426,6 +428,7 @@ impl NovoApp {
         self.renumber_dialog(&ctx);
         self.plc_card_dialog(&ctx);
         self.plc_overview_window(&ctx);
+        self.plc_workbench_window(&ctx);
         // While a meter is out a click on a pin is a lead, not the start of a wire.
         if let Some(view) = self.canvas.schematic() {
             view.probing = self.wb.live.on && self.wb.live.measure.on;

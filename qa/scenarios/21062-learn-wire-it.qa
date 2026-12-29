@@ -31,22 +31,38 @@ shot 06-run
 check_layout
 click_text "Run, next wire"
 wait 30
+click_text "Next" Button #2
+wait 20
+expect "Step on past the earth wires"
 shot 07-step-on
 check_layout
 click_text "Next"
 wait 30
-shot 07b-back
+click_text "Next" Button #2
+wait 20
+expect "A wire in the ducts"
+shot 07b-step-duct
 check_layout
+click_text "Next"
+wait 30
+expect "Wire 4 of 31"
+shot 07c-wire-4
+check_layout
+click_text "Next" Button #2
+wait 20
+expect "Go back one wire"
 click_text "Previous"
 wait 30
-shot 08-progress
+shot 08-back
 check_layout
-try click_text "Next" Button #2
+click_text "Next" Button #2
 wait 20
+expect "Wires with no picture"
 shot 09-no-picture
 check_layout
-try click_text "Next" Button #2
+click_text "Next" Button #2
 wait 20
+expect "Take the list to the bench"
 shot 10-print
 check_layout
 answer_dialog "~/Documents/KoperCAD/lesson wire-it list.pdf"
@@ -56,6 +72,9 @@ shot 11-printed
 check_layout
 expect_file "~/Documents/KoperCAD/lesson wire-it list.pdf" 2000
 keep_file "~/Documents/KoperCAD/lesson wire-it list.pdf"
+click_text "Next" Button #2
+wait 20
+expect "Show the whole cabinet"
 click_text "Show all"
 wait 30
 shot 12-done

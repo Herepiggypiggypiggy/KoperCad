@@ -54,8 +54,8 @@ Het **handboorplan** is een afvinklijst voor een werkplaats die met de hand afte
 id = "write"
 title = "Write the plan"
 title_nl = "Schrijf het plan"
-text = "KoperCAD writes an A4 PDF in your KoperCAD folder in Documents, one sheet for the plate and one for every other surface that has work."
-text_nl = "KoperCAD schrijft een A4-pdf in je KoperCAD-map in Documenten, een blad voor de plaat en een voor elk ander vlak waar werk op zit."
+text = "KoperCAD writes an A4 PDF in your KoperCAD folder in Documents, a check-off list for the plate and one for every other surface that has work; a long list runs on to a second page."
+text_nl = "KoperCAD schrijft een A4-pdf in je KoperCAD-map in Documenten, een aftekenlijst voor de plaat en een voor elk ander vlak waar werk op zit; een lange lijst loopt door op een tweede pagina."
 how = [
   "Press {key:view.command_palette}, type drilling plan and choose {ui:cmd.export.drill_plan}.",
 ]
@@ -126,11 +126,11 @@ id = "basis"
 title = "Where each number comes from"
 title_nl = "Waar elk getal vandaan komt"
 text = """
-The Basis column says where a number comes from. Here every row says **planning rule**: rail and duct holes are KoperCAD defaults, not a maker's data.
+The Basis column says where a number comes from. Most rows say **planning rule**: rail and duct holes are KoperCAD defaults, not a maker's data. A cut-out row says **project opening**, because its size comes from your project. The Tools table lists each drill and saw the plan needs, such as a 4 mm pilot and a 40 mm hole saw.
 A maker's or typed hole pattern says so instead, and the maker's instructions win.
 """
 text_nl = """
-De kolom Basis zegt waar een getal vandaan komt. Hier zegt elke rij **planning rule**: rail- en kanaalgaten zijn standaardwaarden van KoperCAD, geen gegevens van een fabrikant.
+De kolom Basis zegt waar een getal vandaan komt. De meeste rijen zeggen **planning rule**: rail- en kanaalgaten zijn standaardwaarden van KoperCAD, geen gegevens van een fabrikant. Een uitsnijding zegt **project opening**, omdat de maat uit je project komt. De tabel Tools noemt elke boor en zaag die het plan nodig heeft, zoals een pilootboor van 4 mm en een gatzaag van 40 mm.
 Een gatenpatroon van een fabrikant of zelf getypt zegt dat, en de voorschriften van de fabrikant gaan voor.
 """
 

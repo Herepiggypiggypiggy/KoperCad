@@ -35,7 +35,11 @@ impl Plant {
 
     /// The window title and the heading of the count choice.
     pub fn window_title(self) -> &'static str {
-        self.project_name()
+        match self {
+            // Short enough for a docked pane's header (PW-C-057).
+            Plant::ControlCentre => "New MCC project",
+            Plant::PumpStation => self.project_name(),
+        }
     }
 
     pub fn count_label(self) -> &'static str {
@@ -412,12 +416,12 @@ fn start_stop(
     let top = to.2.y - 56.0;
     let stop = sheet.kit.put(
         "iec/operators/pushbutton_nc",
-        (x, top),
+        (x, top + 6.0),
         &format!("{cabinet}-S{}", number * 2 - 1),
     );
     let start = sheet.kit.put(
         "iec/operators/pushbutton_no",
-        (x, top + 24.0),
+        (x, top + 26.0),
         &format!("{cabinet}-S{}", number * 2),
     );
     let hold_names = if number == 1 {
@@ -427,22 +431,24 @@ fn start_stop(
     };
     let hold = sheet.kit.put_child(
         "iec/contacts/no",
-        (x + 12.0, top + 24.0),
+        (x + 12.0, top + 26.0),
         &format!("{cabinet}{k}"),
         &hold_names,
     );
     // The start release relay: it comes in only while the start button is up, and the control rung
-    // runs through its make contact. A trip or a lost supply drops it, so a button kept pressed or
-    // stuck starts nothing.
+    // runs through its make contact. A trip, a lost supply or the stop button (its second contact)
+    // drops it, so a button kept pressed or stuck starts nothing.
     let ready = format!("{cabinet}-K{}", number + 2);
-    let release_x = to.2.x + 56.0 + 40.0 * f64::from(number - 1);
+    // Reversing: clear of the other direction's holding contact.
+    let aside = if entry == "21" { 68.0 } else { 56.0 };
+    let release_x = to.2.x + aside + 40.0 * f64::from(number - 1);
     let coil = sheet
         .kit
-        .put("iec/coils/relay", (release_x, top + 40.0), &ready);
+        .put("iec/coils/relay", (release_x, top + 56.0), &ready);
     let run_names = ["13".to_owned(), "14".to_owned()];
     let run = sheet
         .kit
-        .put_child("iec/contacts/no", (x, top - 12.0), &ready, &run_names);
+        .put_child("iec/contacts/no", (x, top - 14.0), &ready, &run_names);
     let ip = sheet.kit.ip(control, (x, top - 16.0), true);
     sheet.kit.wire((ip, "1"), (run, &run_names[0]));
     sheet.kit.wire((run, &run_names[1]), (stop, "11"));
@@ -454,17 +460,24 @@ fn start_stop(
         &breaker,
         &aux_names,
     );
+    let stopping_names = ["21".to_owned(), "22".to_owned()];
+    let stopping = sheet.kit.put_child(
+        "iec/contacts/nc",
+        (release_x, top + 8.0),
+        &format!("{cabinet}-S{}", number * 2 - 1),
+        &stopping_names,
+    );
     let released_names = ["21".to_owned(), "22".to_owned()];
     let released = sheet.kit.put_child(
         "iec/contacts/nc",
-        (release_x, top + 12.0),
+        (release_x, top + 32.0),
         &format!("{cabinet}-S{}", number * 2),
         &released_names,
     );
     let own_names = ["23".to_owned(), "24".to_owned()];
     let own = sheet.kit.put_child(
         "iec/contacts/no",
-        (release_x + 20.0, top + 12.0),
+        (release_x + 20.0, top + 32.0),
         &ready,
         &own_names,
     );
@@ -472,11 +485,16 @@ fn start_stop(
     sheet
         .kit
         .wire_via((ip, "1"), (aux, &aux_names[0]), &[(release_x, top - 16.0)]);
-    let fork = sheet.kit.junction((release_x, top + 8.0));
-    let join = sheet.kit.junction((release_x, top + 32.0));
+    let fork = sheet.kit.junction((release_x, top + 28.0));
+    let join = sheet.kit.junction((release_x, top + 50.0));
     sheet
         .kit
-        .link(End::Pin((aux, &aux_names[1])), End::Junction(fork), &[]);
+        .wire((aux, &aux_names[1]), (stopping, &stopping_names[0]));
+    sheet.kit.link(
+        End::Pin((stopping, &stopping_names[1])),
+        End::Junction(fork),
+        &[],
+    );
     sheet.kit.link(
         End::Junction(fork),
         End::Pin((released, &released_names[0])),
@@ -485,7 +503,7 @@ fn start_stop(
     sheet.kit.link(
         End::Junction(fork),
         End::Pin((own, &own_names[0])),
-        &[(release_x + 20.0, top + 8.0)],
+        &[(release_x + 20.0, top + 28.0)],
     );
     sheet.kit.link(
         End::Pin((released, &released_names[1])),
@@ -495,13 +513,13 @@ fn start_stop(
     sheet.kit.link(
         End::Pin((own, &own_names[1])),
         End::Junction(join),
-        &[(release_x + 20.0, top + 32.0)],
+        &[(release_x + 20.0, top + 50.0)],
     );
     sheet
         .kit
         .link(End::Junction(join), End::Pin((coil, "A1")), &[]);
     // The holding contact stands beside the start button, joined to it above and below.
-    let (above, below) = (top + 20.0, top + 48.0);
+    let (above, below) = (top + 24.0, top + 46.0);
     let fork = sheet.kit.junction((x, above));
     let join = sheet.kit.junction((x, below));
     sheet
@@ -611,7 +629,10 @@ pub fn build_plant_template_on(
                     } else {
                         FEEDER_DOL
                     };
-                    circuits.place(tx, page, circuit)?;
+                    // The reversing coils sit higher than the direct-on-line one, and the rungs
+                    // above them (release relay, stop, start) need the room below the frame.
+                    let top = if options.extra { 40.0 } else { 20.0 };
+                    circuits.place_at(tx, page, circuit, Point::new(20.0, top))?;
                     feeders.push(page);
                 }
             }

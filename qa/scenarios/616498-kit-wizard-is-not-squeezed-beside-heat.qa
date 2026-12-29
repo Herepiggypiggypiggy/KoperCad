@@ -5,7 +5,7 @@
 # PW-B-076: at 1366x768 with 3D and Heat docked on the right, the wizard from Ctrl+K was squeezed to a strip of about 190 px (only Add row, a cut paste box and Create). It now asks for the room of a pane the person just opened.
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/building-kit-0.2.0.kcaddon
+install_addon qa/fixtures/addons/building-kit-0.3.0.kcaddon
 click_text 3D #1
 wait 30
 click_text Heat #1

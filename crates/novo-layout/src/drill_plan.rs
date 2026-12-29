@@ -813,7 +813,12 @@ impl DrillPlan {
                 f.ensure(ROW * 4.0);
                 f.row(
                     &[(0.0, CONTENT_W)],
-                    &[format!("{} - {} steps", g.heading, g.steps.len())],
+                    &[format!(
+                        "{} - {} step{}",
+                        g.heading,
+                        g.steps.len(),
+                        if g.steps.len() == 1 { "" } else { "s" }
+                    )],
                     true,
                     false,
                 );

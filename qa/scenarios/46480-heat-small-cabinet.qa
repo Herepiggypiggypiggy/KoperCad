@@ -1,0 +1,37 @@
+@title Heat on a small cabinet: cooling advice finishes, and an opening wider than its wall is named
+@area 3D
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# A 292 x 392 x 192 mm cabinet (inside) with a hot transformer and a 400 mm grille stored on its 292 mm roof. Cooling advice used to stop the program here; the run now says what does not fit, with both sizes.
+open qa/fixtures/cabinet-cooling-small.novo
+wait 20
+click_text 3D #1
+wait 30
+click_text Heat #1
+wait 20
+# Opening Heat on a small cabinet starts an automatic run, which greys out the Quality row: stop it first.
+try click_text Cancel
+wait 10
+try click_text Auto #1
+wait 40
+try click_text Cancel
+wait 30
+try click_text Cancel
+wait 20
+click_text "Settings for the next run"
+wait 10
+click_text Quick
+wait 10
+click_text Simulate #2
+wait_s 90
+expect "Does not fit: the grille on the top is 400 x 100 mm"
+shot misfit-line
+check_layout
+try click_text Setup
+wait 10
+shot before-advice
+click_text "Cooling advice"
+wait_s 90
+expect "Tightest margin"
+shot advice
+check_layout

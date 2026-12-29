@@ -57,8 +57,8 @@ solve = [ { command = "export.print_preview" } ]
 id = "plot-sets"
 title = "A plot set is a named way to print"
 title_nl = "Een plotset is een benoemde manier van printen"
-text = "A **plot set** keeps a choice of pages with its own paper and scale: for example “A3 full set” and “A4 control circuit only”. Sets are kept with the project, and **Save every plot set** writes one PDF per set. The handover package writes each of them too."
-text_nl = "Een **plotset** bewaart een keuze van pagina's met eigen papier en schaal: bijvoorbeeld “A3 volledige set” en “A4 alleen sturing”. Sets worden met het project bewaard en **Save every plot set** schrijft een pdf per set. Het overdrachtspakket schrijft ze ook allemaal."
+text = "A **plot set** keeps a choice of pages with its own paper and scale: for example “A3 full set” and “A4 control circuit only”. Sets are saved on this computer for this project file, not inside it, and **Save every plot set** writes one PDF per set. The handover package writes each of them too."
+text_nl = "Een **plotset** bewaart een keuze van pagina's met eigen papier en schaal: bijvoorbeeld “A3 volledige set” en “A4 alleen sturing”. Sets worden op deze computer bij dit projectbestand bewaard, niet erin, en **Save every plot set** schrijft een pdf per set. Het overdrachtspakket schrijft ze ook allemaal."
 
 [[step]]
 id = "scale"
