@@ -142,6 +142,8 @@ fn no_generator_wires_parts_that_overlap() {
             rcd_policy: RcdPolicy::Group,
             spare_share: 0.2,
             dwelling: true,
+            ze_ohm: 0.35,
+            electrode_ohm: 30.0,
         };
         let rows: Vec<CircuitRow> = [
             ("Lighting", "lighting", 600.0),
@@ -169,6 +171,7 @@ fn no_generator_wires_parts_that_overlap() {
         kind,
         count: 10,
         node: String::new(),
+        link: None,
     };
     let station = PlcStation {
         groups: vec![

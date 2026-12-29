@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "board-documents"
+name = "Board documents"
+description = "Circuit schedule, schedule per room, group devices and user card of the open board as one Excel workbook."
+verb = "Board documents"
+wizard = "board-documents"
+keywords = ["board", "documents", "schedule", "circuit", "room", "user card", "label", "excel", "distribution"]

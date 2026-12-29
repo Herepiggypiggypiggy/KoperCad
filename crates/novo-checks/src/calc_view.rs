@@ -13,7 +13,7 @@
 //! The ampacity tables are planning values until the user loads their
 //! licensed copy ([`TableSet::disclosure`] says which are in use).
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use novo_core::{
     AnyId, DeviceId, Endpoint, Netlist, PotentialKind, Project, SymbolInstance, SymbolRole, WireId,
@@ -230,6 +230,34 @@ pub(crate) fn calc_sheet_with(
             tables,
         ));
     }
+    // The motors behind a drive, and the tag of the drive.
+    let mut driven: BTreeMap<DeviceId, String> = BTreeMap::new();
+    for symbol in project
+        .symbols()
+        .filter(|s| crate::calc_checks::is_frequency_converter(s))
+    {
+        let SymbolRole::Device { device, .. } = symbol.role else {
+            continue;
+        };
+        if !done.insert(device) {
+            continue;
+        }
+        if let Some(found) = crate::calc_drive::drive_circuit(
+            &cx,
+            netlist,
+            network.as_ref(),
+            device,
+            voltage,
+            drop_limit,
+            tables,
+        ) {
+            let tag = project.device(device).map(|d| d.tag.to_string());
+            for motor in found.motors {
+                driven.insert(motor, tag.clone().unwrap_or_default());
+            }
+            circuits.push(found.entry);
+        }
+    }
     circuits.sort_by(|a, b| a.tag.cmp(&b.tag));
     pass_backed_up(project, netlist, &mut circuits);
 
@@ -243,6 +271,7 @@ pub(crate) fn calc_sheet_with(
         voltage,
         starters,
         tables,
+        &driven,
     );
     let panel = panel_entry(&cx, netlist);
 
@@ -670,7 +699,10 @@ fn circuit_entry(
     if method_missing {
         missing.push("installation method on the wire (method C is assumed)".to_owned());
     }
-    let unchecked = std::mem::take(&mut entry.unchecked);
+    // Wires of one potential share a number: one line says it (B7-713, PC2-178).
+    let mut unchecked = std::mem::take(&mut entry.unchecked);
+    let mut seen = std::collections::HashSet::new();
+    unchecked.retain(|line| seen.insert(line.clone()));
     let mut out = best.map_or(entry, |(_, _, e)| e);
     out.judged_wires = judged;
     out.unchecked = unchecked;
@@ -692,6 +724,7 @@ fn motor_starters(
     voltage: f64,
     choice: StarterChoice,
     tables: &TableSet,
+    driven: &BTreeMap<DeviceId, String>,
 ) -> Vec<StarterEntry> {
     let project = cx.project;
     let catalog = Catalog::generic();
@@ -711,6 +744,23 @@ fn motor_starters(
             .device(device)
             .map(|d| d.tag.to_string())
             .unwrap_or_default();
+        // A drive starts its motor: a fuse, contactor and overload relay
+        // have no place behind it.
+        if let Some(drive) = driven.get(&device) {
+            out.push(StarterEntry {
+                motor: device,
+                tag,
+                missing: Vec::new(),
+                notes: vec![format!(
+                    "fed by the drive {drive}: no starter is proposed (the starting methods compare what would apply without it); its cable is judged under Circuits"
+                )],
+                result: None,
+                // The comparison of methods stays: it is how one sees what the
+                // drive saves over starting the motor without it.
+                starting: crate::motor_start::motor_start(cx, study, device),
+            });
+            continue;
+        }
         let mut missing = Vec::new();
         let mut notes = Vec::new();
         let current = crate::calc_checks::rating_a(project, device)

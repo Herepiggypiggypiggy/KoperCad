@@ -21,7 +21,7 @@
 //! | [`DuplicateTerminal`](ProblemKind::DuplicateTerminal) | warning | Two terminals with one name on a strip while the same-name rule is off |
 //! | [`ZeroLengthWire`](ProblemKind::ZeroLengthWire) | warning | A wire of zero length that is not two touching pins |
 //! | [`WrongTerminalBlock`](ProblemKind::WrongTerminalBlock) | warning | A PE terminal built with a block the catalog does not mark PE, or another terminal built with a block it does |
-//! | [`SettingOutsideRange`](ProblemKind::SettingOutsideRange) | warning | A rated current stated on an adjustable protective device that is outside the range its part can be set to |
+//! | [`SettingOutsideRange`](ProblemKind::SettingOutsideRange) | error | A rated current stated on an adjustable protective device that is outside the range its part can be set to |
 //! | [`UndersizedWire`](ProblemKind::UndersizedWire) | warning | A wire on an overcurrent protective device that carries less than the device's rated current, or one that cannot carry its motor's current whatever the device is set to |
 //! | [`CableCore`](ProblemKind::CableCore) | warning, error for green-yellow misuse | A cable core used against its marking or the cable's limits (novo-cables' checks) |
 //! | [`TerminalUse`](ProblemKind::TerminalUse) | warning, error for a wrong potential or a one-sided fuse terminal | A terminal used against its kind (novo-terminals' checks) |
@@ -62,7 +62,7 @@
 //! | [`ContactPosition`](ProblemKind::ContactPosition) | warning | A contact position beyond the contacts the device has |
 //! | [`ContactDrawnTwice`](ProblemKind::ContactDrawnTwice) | warning | One physical contact drawn more than once |
 //! | [`VoltageClassMix`](ProblemKind::VoltageClassMix) | warning | Extra-low and low voltage under one function code |
-//! | [`ConductorContinuity`](ProblemKind::ConductorContinuity) | warning | A PE or N terminal that does not reach its conductor |
+//! | [`ConductorContinuity`](ProblemKind::ConductorContinuity) | warning | A PE or N terminal that does not reach its conductor, or a motor PE connection that reaches no protective earth except over a cable screen |
 //! | [`MotorPhases`](ProblemKind::MotorPhases) | warning | A motor whose windings cannot get three different phases |
 //! | [`CoilSupply`](ProblemKind::CoilSupply) | warning | A coil not fed between a control voltage and its return |
 //! | [`PlugPinOneSided`](ProblemKind::PlugPinOneSided) | warning | A plug pin wired on one half only |
@@ -134,6 +134,7 @@
 pub mod calc;
 pub mod calc_basis;
 mod calc_checks;
+mod calc_drive;
 pub use calc_checks::motor_loads;
 pub use calc_checks::sections_for_rating;
 mod blue_pe;
@@ -640,7 +641,8 @@ impl ProblemKind {
             | ProblemKind::DeviceTooDeep
             | ProblemKind::SafetyLevelNotMet
             | ProblemKind::PlateTooBig
-            | ProblemKind::PeBlock => Severity::Error,
+            | ProblemKind::PeBlock
+            | ProblemKind::SettingOutsideRange => Severity::Error,
             ProblemKind::UnconnectedPin
             | ProblemKind::LoneInterruption
             | ProblemKind::NoMainFunction
@@ -648,7 +650,6 @@ impl ProblemKind {
             | ProblemKind::DuplicateTerminal
             | ProblemKind::ZeroLengthWire
             | ProblemKind::UndersizedWire
-            | ProblemKind::SettingOutsideRange
             | ProblemKind::WrongTerminalBlock
             | ProblemKind::CableCore
             | ProblemKind::TerminalUse
@@ -1118,6 +1119,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     house_rules::voltage_classes(&cx, netlist, &mut problems);
     house_rules::conductor_continuity(&cx, netlist, &mut problems);
     house_rules::motor_phases(&cx, netlist, &mut problems);
+    house_rules::motor_earth(&cx, netlist, &mut problems);
     house_rules::coil_supply(&cx, netlist, &mut problems);
     more_rules::relay_size(&cx, &mut problems);
     more_rules::coil_on_power_feed(&cx, &mut problems);

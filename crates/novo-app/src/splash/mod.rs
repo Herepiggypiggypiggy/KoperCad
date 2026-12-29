@@ -10,6 +10,7 @@
 //! every failure just means there is no loading screen.
 
 mod art;
+mod place;
 mod window;
 
 use std::io::Write;
@@ -18,6 +19,9 @@ use std::sync::Mutex;
 
 /// Starts the program as the loading screen only.
 const SPLASH_FLAG: &str = "--splash";
+
+/// Where the main window was left, for the loading screen to sit over.
+const OVER_FLAG: &str = "--over=";
 
 /// `KOPERCAD_SPLASH=0` starts without the loading screen.
 const SPLASH_ENV: &str = "KOPERCAD_SPLASH";
@@ -115,6 +119,9 @@ pub fn show() {
     command.arg(SPLASH_FLAG);
     if crate::gpu::safe_graphics() {
         command.arg(crate::SAFE_GRAPHICS_FLAG);
+    }
+    if let Some(saved) = place::saved_window() {
+        command.arg(format!("{OVER_FLAG}{}", saved.argument()));
     }
     command
         .stdin(Stdio::piped())

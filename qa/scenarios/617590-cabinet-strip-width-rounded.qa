@@ -1,0 +1,26 @@
+@title Cabinet table gives a terminal strip's width to 0.1 mm, not with floating point digits
+@area Cabinet
+@sizes 1366x768 1920x1080
+# The conveyor line example's strip X1 (12 blocks) read "66.80000000000001 x 47.5".
+@env KOPERCAD_MENU_NAMES=1
+fresh
+wait 10
+open_starter_example
+wait 20
+click_text File #1
+wait 6
+click_text "Templates and examples..."
+wait 10
+text conveyor line
+wait 8
+click_text "Open conveyor line example"
+wait 10
+click_text "Open" Button #1
+wait 60
+click_text Cabinet #1
+wait 30
+click_text Table
+wait 20
+expect "66.8 x 47.5"
+expect_not "0000000"
+shot table

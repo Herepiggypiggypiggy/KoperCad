@@ -96,7 +96,7 @@ fn reading_time(text: &str) -> Duration {
 pub(super) const TOAST_INFO: Duration = Duration::from_secs(5);
 /// How long a result stays on the status bar while a lesson runs: the learner reads the card
 /// first, and a step may ask what the message said.
-pub(super) const LESSON_INFO: Duration = Duration::from_secs(30);
+pub(super) const LESSON_INFO: Duration = Duration::from_secs(600);
 /// How long the toast for a written file stays up.
 pub(super) const TOAST_FILE: Duration = Duration::from_secs(12);
 /// A toast that waits for a click (longer than any session).

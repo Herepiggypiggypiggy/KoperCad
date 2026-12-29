@@ -60,6 +60,12 @@ pub fn parse_profile(text: &str) -> Result<Vec<Step>, String> {
         if part.is_empty() {
             continue;
         }
+        if part.matches('@').count() > 1 {
+            return Err(format!(
+                "\"{part}\" holds more than one step: put a comma between the steps, \
+                 as in 4000@100, 2000@60"
+            ));
+        }
         let (h, l) = part.split_once('@').ok_or_else(|| {
             format!("\"{part}\" is not a step: write hours@percent, for example 4000@100")
         })?;
@@ -345,6 +351,8 @@ mod tests {
         assert!(parse_profile("9000@100").is_err());
         assert!(parse_profile("100@200").is_err());
         assert!(parse_profile("a@50").is_err());
+        let why = parse_profile("1000@100 2000@70").unwrap_err();
+        assert!(why.contains("put a comma between the steps"), "{why}");
     }
 
     #[test]
