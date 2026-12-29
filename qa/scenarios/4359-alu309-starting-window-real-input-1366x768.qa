@@ -33,11 +33,11 @@ key Escape
 wait 8
 key ctrl+k
 wait 4
-text "Pump drives"
+text "Power: feeder 12"
 wait 6
 key Enter
 wait 12
-click_sheet 48 240
+click_device "=VNT+FLD-M12"
 wait 12
 shot 04-motor-selected
 check_layout
