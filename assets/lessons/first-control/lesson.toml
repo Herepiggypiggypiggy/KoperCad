@@ -38,7 +38,7 @@ how_nl = [
 ]
 point = { at = { page = "1", x = 80, y = 40 } }
 note = [ { at = { page = "1", x = 80, y = 40 }, text = "Breaker", text_nl = "Automaat" } ]
-expect = { device = { symbol = "iec/protection/mcb_1p" } }
+expect = { all = [ { device = { symbol = "iec/protection/mcb_1p" } }, { tool = "select" } ] }
 solve = [ { place = { symbol = "iec/protection/mcb_1p", page = "1", x = 80, y = 40 } } ]
 
 [[step]]
@@ -59,7 +59,7 @@ how_nl = [
 ]
 point = { at = { page = "1", x = 80, y = 72 } }
 note = [ { at = { page = "1", x = 80, y = 72 }, text = "Stop", text_nl = "Stop" } ]
-expect = { device = { symbol = "iec/operators/pushbutton_nc" } }
+expect = { all = [ { device = { symbol = "iec/operators/pushbutton_nc" } }, { tool = "select" } ] }
 solve = [ { place = { symbol = "iec/operators/pushbutton_nc", page = "1", x = 80, y = 72 } } ]
 
 [[step]]
@@ -80,7 +80,7 @@ how_nl = [
 ]
 point = { at = { page = "1", x = 80, y = 104 } }
 note = [ { at = { page = "1", x = 80, y = 104 }, text = "Start", text_nl = "Start" } ]
-expect = { device = { symbol = "iec/operators/pushbutton_no" } }
+expect = { all = [ { device = { symbol = "iec/operators/pushbutton_no" } }, { tool = "select" } ] }
 solve = [ { place = { symbol = "iec/operators/pushbutton_no", page = "1", x = 80, y = 104 } } ]
 
 [[step]]
@@ -88,10 +88,10 @@ id = "place-coil"
 title = "Place the coil"
 title_nl = "Plaats de spoel"
 text = """
-The coil of the contactor sits at the bottom. It becomes -K1. The first match, Relay coil, is the one to take.
+The coil of the contactor sits at the bottom. It becomes -K1. The picker also lists a Contactor coil; take the first match, Relay coil, which is what this lesson expects.
 """
 text_nl = """
-De spoel van de contactor staat onderaan. Hij wordt -K1. De eerste treffer, Relay coil, is de goede.
+De spoel van de contactor staat onderaan. Hij wordt -K1. De lijst toont ook een Contactor coil; neem de eerste treffer, Relay coil, want die verwacht deze les.
 """
 how = [
   "Tap {key:tool.place}, type **coil**, press Enter, click on the ring then press {key:edit.escape} before you click elsewhere.",
@@ -101,7 +101,7 @@ how_nl = [
 ]
 point = { at = { page = "1", x = 80, y = 136 } }
 note = [ { at = { page = "1", x = 80, y = 136 }, text = "Coil", text_nl = "Spoel" } ]
-expect = { device = { tag = "-K1", symbol = "iec/coils/relay" } }
+expect = { all = [ { device = { tag = "-K1", symbol = "iec/coils/relay" } }, { tool = "select" } ] }
 solve = [ { place = { symbol = "iec/coils/relay", page = "1", x = 80, y = 136 } } ]
 
 [[step]]

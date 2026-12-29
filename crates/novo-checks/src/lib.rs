@@ -21,7 +21,7 @@
 //! | [`DuplicateTerminal`](ProblemKind::DuplicateTerminal) | warning | Two terminals with one name on a strip while the same-name rule is off |
 //! | [`ZeroLengthWire`](ProblemKind::ZeroLengthWire) | warning | A wire of zero length that is not two touching pins |
 //! | [`WrongTerminalBlock`](ProblemKind::WrongTerminalBlock) | warning | A PE terminal built with a block the catalog does not mark PE, or another terminal built with a block it does |
-//! | [`SettingOutsideRange`](ProblemKind::SettingOutsideRange) | warning | A rated current stated on an adjustable protective device that is outside the range its part can be set to |
+//! | [`SettingOutsideRange`](ProblemKind::SettingOutsideRange) | error | A rated current stated on an adjustable protective device that is outside the range its part can be set to |
 //! | [`UndersizedWire`](ProblemKind::UndersizedWire) | warning | A wire on an overcurrent protective device that carries less than the device's rated current, or one that cannot carry its motor's current whatever the device is set to |
 //! | [`CableCore`](ProblemKind::CableCore) | warning, error for green-yellow misuse | A cable core used against its marking or the cable's limits (novo-cables' checks) |
 //! | [`TerminalUse`](ProblemKind::TerminalUse) | warning, error for a wrong potential or a one-sided fuse terminal | A terminal used against its kind (novo-terminals' checks) |
@@ -62,7 +62,7 @@
 //! | [`ContactPosition`](ProblemKind::ContactPosition) | warning | A contact position beyond the contacts the device has |
 //! | [`ContactDrawnTwice`](ProblemKind::ContactDrawnTwice) | warning | One physical contact drawn more than once |
 //! | [`VoltageClassMix`](ProblemKind::VoltageClassMix) | warning | Extra-low and low voltage under one function code |
-//! | [`ConductorContinuity`](ProblemKind::ConductorContinuity) | warning | A PE or N terminal that does not reach its conductor |
+//! | [`ConductorContinuity`](ProblemKind::ConductorContinuity) | warning | A PE or N terminal that does not reach its conductor, or a motor PE connection that reaches no protective earth except over a cable screen |
 //! | [`MotorPhases`](ProblemKind::MotorPhases) | warning | A motor whose windings cannot get three different phases |
 //! | [`CoilSupply`](ProblemKind::CoilSupply) | warning | A coil not fed between a control voltage and its return |
 //! | [`PlugPinOneSided`](ProblemKind::PlugPinOneSided) | warning | A plug pin wired on one half only |
@@ -82,6 +82,7 @@
 //! | [`PinNames`](ProblemKind::PinNames) | info | Pins of a device, or terminals of its part, named differently from the usual names of its class (coil `A1 A2`, motor `U1 V1 W1`, brake `BD1 BD2`) |
 //! | [`PowerConverterVoltage`](ProblemKind::PowerConverterVoltage) | info | A power supply or transformer with no output voltage typed on the device or stated by its part |
 //! | [`TransformerTap`](ProblemKind::TransformerTap) | warning | A single-phase transformer supplied more than 5 % from the rating of its primary tap, or on two taps |
+//! | [`DeadSafetyOutput`](ProblemKind::DeadSafetyOutput) | warning | A contactor or relay driven by a safety relay with no contact connected in any circuit: the stop switches nothing through it (`safety_dead_output`) |
 //! | [`SourceInterlock`](ProblemKind::SourceInterlock) | warning | Two contactors that feed one load from different supplies (a bypass beside a drive output, a reversing pair) where the coil circuit of one does not hold a break contact of the other; a stated `mechanical_interlock` silences it (`source_interlock`) |
 //! | [`IncomingSupply`](ProblemKind::IncomingSupply) | warning, error above the rating, info where a figure is missing | The incoming switch or main fuse against the estimated demand (rated current) and the supply's fault current (short-circuit rating); a missing figure is said to be not known (`incoming_supply`) |
 //! | [`StarterCoordination`](ProblemKind::StarterCoordination) | warning | A motor starter whose maker-stated coordination type is below the type the project needs (default 2), or is tested only up to a current below the fault current at the starter; nothing is said when the maker states nothing |
@@ -158,6 +159,7 @@ mod pin_names;
 pub mod plan;
 pub mod plant;
 pub mod potential_look;
+mod safety_dead_output;
 pub mod sizing_mismatch;
 mod source_interlock;
 mod starter_coordination;
@@ -430,6 +432,9 @@ pub enum ProblemKind {
     /// forward and reverse) without a break contact of each in the other's coil circuit or a
     /// stated mechanical interlock (`source_interlock`).
     SourceInterlock,
+    /// A contactor or relay that a safety relay drives but none of whose contacts is connected
+    /// in any circuit: the stop switches nothing through it (`safety_dead_output`).
+    DeadSafetyOutput,
     /// A device drawn in the schematic but not placed on any mounting plate,
     /// in a project where the cabinet layout has been started.
     UnplacedDevice,
@@ -514,7 +519,7 @@ pub enum ProblemKind {
 
 impl ProblemKind {
     /// Every kind, in the order the table in the crate docs lists them.
-    pub const ALL: [ProblemKind; 97] = [
+    pub const ALL: [ProblemKind; 98] = [
         ProblemKind::DuplicateTag,
         ProblemKind::TooManyContacts,
         ProblemKind::PotentialConflict,
@@ -611,6 +616,7 @@ impl ProblemKind {
         ProblemKind::MotorStart,
         ProblemKind::StarterCoordination,
         ProblemKind::SourceInterlock,
+        ProblemKind::DeadSafetyOutput,
         ProblemKind::IncomingSupply,
     ];
 
@@ -629,7 +635,8 @@ impl ProblemKind {
             | ProblemKind::DeviceTooDeep
             | ProblemKind::SafetyLevelNotMet
             | ProblemKind::PlateTooBig
-            | ProblemKind::PeBlock => Severity::Error,
+            | ProblemKind::PeBlock
+            | ProblemKind::SettingOutsideRange => Severity::Error,
             ProblemKind::UnconnectedPin
             | ProblemKind::LoneInterruption
             | ProblemKind::NoMainFunction
@@ -637,7 +644,6 @@ impl ProblemKind {
             | ProblemKind::DuplicateTerminal
             | ProblemKind::ZeroLengthWire
             | ProblemKind::UndersizedWire
-            | ProblemKind::SettingOutsideRange
             | ProblemKind::WrongTerminalBlock
             | ProblemKind::CableCore
             | ProblemKind::TerminalUse
@@ -701,6 +707,7 @@ impl ProblemKind {
             | ProblemKind::MotorStart
             | ProblemKind::StarterCoordination
             | ProblemKind::SourceInterlock
+            | ProblemKind::DeadSafetyOutput
             | ProblemKind::IncomingSupply
             | ProblemKind::Plc => Severity::Warning,
             ProblemKind::MissingPart
@@ -750,6 +757,7 @@ impl ProblemKind {
             ProblemKind::MotorStart => "Motor start",
             ProblemKind::StarterCoordination => "Starter coordination",
             ProblemKind::SourceInterlock => "Source interlock",
+            ProblemKind::DeadSafetyOutput => "Safety output does nothing",
             ProblemKind::IncomingSupply => "Incoming supply",
             ProblemKind::ProtectiveConductor => "Protective conductor",
             ProblemKind::ResidualCurrent => "Residual current protection",
@@ -853,6 +861,7 @@ impl ProblemKind {
             ProblemKind::MotorStart => "check.motor_start",
             ProblemKind::StarterCoordination => "check.starter_coordination",
             ProblemKind::SourceInterlock => "check.source_interlock",
+            ProblemKind::DeadSafetyOutput => "check.dead_safety_output",
             ProblemKind::IncomingSupply => "check.incoming_supply",
             ProblemKind::ProtectiveConductor => "check.protective_conductor",
             ProblemKind::ResidualCurrent => "check.residual_current",
@@ -1066,6 +1075,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     checks::potential_conflicts(&cx, netlist, &mut problems);
     net_shorts::run(&cx, netlist, &mut problems);
     source_interlock::run(&cx, netlist, &mut problems);
+    safety_dead_output::run(&cx, netlist, &mut problems);
     checks::zero_length_wires(&cx, &mut problems);
     checks::missing_parts(&cx, &mut problems);
     checks::undersized_wires(&cx, netlist, &mut problems);
@@ -1095,6 +1105,7 @@ pub fn check_with(project: &Project, netlist: &Netlist) -> Vec<Problem> {
     house_rules::voltage_classes(&cx, netlist, &mut problems);
     house_rules::conductor_continuity(&cx, netlist, &mut problems);
     house_rules::motor_phases(&cx, netlist, &mut problems);
+    house_rules::motor_earth(&cx, netlist, &mut problems);
     house_rules::coil_supply(&cx, netlist, &mut problems);
     more_rules::relay_size(&cx, &mut problems);
     more_rules::coil_on_power_feed(&cx, &mut problems);

@@ -760,7 +760,18 @@ fn layout_steps(
             Phase::Wires => {
                 let job = mine[wire_at];
                 wire_at += 1;
-                wire_step(st, cx.enclosure, job, &device_numbers, &mut seen_wires)
+                let cable = job
+                    .cable
+                    .and_then(|id| cx.project.cable(id))
+                    .map(|c| c.tag.to_string());
+                wire_step(
+                    st,
+                    cx.enclosure,
+                    job,
+                    &device_numbers,
+                    &mut seen_wires,
+                    cable,
+                )
             }
             Phase::Labels => st.push(
                 BuildPhase::Labels,
@@ -837,6 +848,7 @@ fn wire_step(
     job: &WireCutJob,
     device_numbers: &[usize],
     seen_wires: &mut BTreeMap<u64, u64>,
+    cable: Option<String>,
 ) -> usize {
     let here = |designation: &str| {
         !enclosure.tag.location.is_empty()
@@ -871,8 +883,14 @@ fn wire_step(
             job.cross_section_mm2.map_or("?".to_owned(), mm)
         ));
     }
-    let estimate = novo_reports::is_estimate(&job.basis);
+    // A cable's core is cut and laid with its cable, not from the wire reels (B7-637).
+    let estimate = cable.is_none() && novo_reports::is_estimate(&job.basis);
     let mut caution = Vec::new();
+    if let Some(cable) = &cable {
+        caution.push(format!(
+            "A core of cable {cable}: it is laid with the cable, do not cut it as a panel wire."
+        ));
+    }
     if estimate {
         caution.push(format!(
             "The length is an estimate (basis: {}). Cut long and trim at the terminal.",
@@ -896,18 +914,22 @@ fn wire_step(
         } else {
             job.number.clone()
         },
-        format!(
-            "Cut {} mm and run the {} wire {}",
-            mm(job.cut_mm),
-            circuit_name(circuit_rank(job)),
-            if job.number.is_empty() {
-                String::new()
-            } else {
-                job.number.clone()
-            }
-        )
-        .trim_end()
-        .to_owned(),
+        match &cable {
+            Some(cable) => format!(
+                "Connect the {} wire {} from cable {cable}",
+                circuit_name(circuit_rank(job)),
+                job.number,
+            )
+            .replace("  ", " "),
+            None => format!(
+                "Cut {} mm and run the {} wire {}",
+                mm(job.cut_mm),
+                circuit_name(circuit_rank(job)),
+                job.number,
+            )
+            .trim_end()
+            .to_owned(),
+        },
         details,
         (!caution.is_empty()).then(|| caution.join(" ")),
         device_numbers.to_vec(),

@@ -74,9 +74,15 @@ fn shipped_projects_have_no_eplan_style_problems() {
             // `@example:pump-station`, which already has both under =PMP and is silent only
             // because its L1 carries no stated voltage. The phase the learner types, L3, carries
             // 400 V, so the same correct arrangement is now seen.
-            let expected = problem.kind == ProblemKind::VoltageClassMix
+            // The feeder macro lesson ends with the placed feeder F4 not yet connected to
+            // the board (its supply and earth are still open), so its motor is truly not
+            // earthed there.
+            let expected = (problem.kind == ProblemKind::VoltageClassMix
                 && problem.message.ends_with("under =PMP")
-                && file.ends_with("alu-308-redundant-24v-ups/finished.json");
+                && file.ends_with("alu-308-redundant-24v-ups/finished.json"))
+                || (problem.kind == ProblemKind::ConductorContinuity
+                    && problem.message.starts_with("=MCC+F4-M2:")
+                    && file.ends_with("alu-322-feeder-macro/finished.json"));
             if watched.contains(&problem.kind) && !expected {
                 bad.push(format!("{}: {}", file.display(), problem.message));
             }

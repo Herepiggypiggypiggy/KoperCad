@@ -13,7 +13,7 @@ fn entry(id: &str) -> Entry {
 fn palette_offers_the_core_stand_ins() {
     let (p, problems) = palette(None);
     assert!(problems.is_empty());
-    assert_eq!(p.len(), 7);
+    assert_eq!(p.len(), 9);
     assert!(p.iter().all(|e| e.kit == "core" && e.snapshot.stub));
 }
 
@@ -635,7 +635,7 @@ fn every_walkthrough_step_finds_its_machine() {
 fn each_template_makes_rooms_that_do_not_overlap_and_only_on_an_empty_site() {
     for t in super::template::TEMPLATES {
         let mut site = Site::new("T");
-        super::template::apply(&mut site, t).unwrap();
+        super::template::apply(&mut site, t, &example_palette()).unwrap();
         assert_eq!(site.areas.len(), t.rooms.len(), "{}", t.name);
         for (i, (_, _, _, a)) in t.rooms.iter().enumerate() {
             for (_, _, _, b) in &t.rooms[i + 1..] {
@@ -648,7 +648,7 @@ fn each_template_makes_rooms_that_do_not_overlap_and_only_on_an_empty_site() {
             println!("TPL {} {:?} {}", f.code, f.severity, f.message);
             assert!(f.severity != novo_site::model::Severity::Error);
         }
-        assert!(super::template::apply(&mut site, t).is_err());
+        assert!(super::template::apply(&mut site, t, &example_palette()).is_err());
     }
 }
 
@@ -766,6 +766,55 @@ fn a_generator_appended_to_a_project_checks_as_it_does_on_its_own() {
     }
 }
 
+#[test]
+fn an_industry_template_is_a_working_site_with_every_motor_fed_controlled_and_stopped() {
+    use novo_site::model::{LinkKind, Severity};
+    let palette = example_palette();
+    let industries: Vec<_> = super::template::TEMPLATES
+        .iter()
+        .filter(|t| !t.machines.is_empty())
+        .collect();
+    assert_eq!(industries.len(), 5);
+    let ratings = super::logic::ratings(None);
+    for t in industries {
+        let mut site = Site::new("T");
+        super::template::apply(&mut site, t, &palette).unwrap();
+        let plan = super::example::routes(&site);
+        for f in findings(&site, &plan) {
+            assert!(f.severity != Severity::Error, "{}: {}", t.name, f.message);
+        }
+        // The builder's own link checks run on the same site and must pass too.
+        let bad: Vec<_> = all_findings(&site, &plan, &ratings)
+            .into_iter()
+            .filter(|f| f.severity == Severity::Error)
+            .map(|f| f.message)
+            .collect();
+        assert_eq!(bad, Vec::<String>::new(), "{}", t.name);
+        let balance = novo_site::report::load::load_balance(&site, &ratings);
+        assert!(balance.unfed.is_empty(), "{}: {:?}", t.name, balance.unfed);
+        assert!(balance.notes.is_empty(), "{}: {:?}", t.name, balance.notes);
+        assert!(
+            site.links.values().any(|l| l.kind == LinkKind::Process),
+            "{}",
+            t.name
+        );
+        let stopped = site
+            .safety
+            .functions
+            .values()
+            .next()
+            .unwrap()
+            .actuations
+            .len();
+        assert_eq!(
+            stopped,
+            site.instances.values().filter(|i| i.needs_estop).count(),
+            "{}",
+            t.name
+        );
+    }
+}
+
 /// Every kit machine Generate draws, with what its drawings hold.
 fn designs() -> Vec<(String, Vec<String>)> {
     use novo_core::TextContent;
@@ -824,6 +873,9 @@ fn every_machine_type_that_is_drawn_gets_its_own_design() {
     assert_eq!(
         ids,
         [
+            "building.board-1ph",
+            "building.board-3ph",
+            "building.subboard",
             "conveyor.belt",
             "conveyor.heavy-roller",
             "crane.overhead",
@@ -838,7 +890,7 @@ fn every_machine_type_that_is_drawn_gets_its_own_design() {
             assert_ne!(x, y, "{a} and {b} are drawn the same");
         }
     }
-    let roller = &drawn[1].1.join("\n");
+    let roller = &drawn[4].1.join("\n");
     assert!(roller.contains("Roller conveyor for drum-200l"), "{roller}");
     assert!(roller.contains("1.5 kW"), "no 1.5 kW motor: {roller}");
 }

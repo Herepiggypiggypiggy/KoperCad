@@ -116,9 +116,11 @@ text_nl = """
 Een reparatie is klaar als de machine zijn werk doet. Start de motor, laat los, en hij moet blijven draaien.
 """
 how = [
+  "If the Live card is folded, click its title to open it.",
   "Press and hold **Hold to press** beside **-S1**, then let go.",
 ]
 how_nl = [
+  "Is de kaart Live ingeklapt, klik dan op zijn titel om hem te openen.",
   "Houd **Hold to press** naast **-S1** ingedrukt en laat dan los.",
 ]
 expect = { all = [ { faults_left = 0 }, { coil_on = "-K1" }, { not = { pole_closed = "-S1" } } ] }
@@ -140,7 +142,7 @@ how = [
 how_nl = [
   "Open {ui:menu.Check} en kies {ui:cmd.check.problems}.",
 ]
-expect = { gate = "checks" }
+expect = { all = [ { command = "check.problems" }, { gate = "checks" } ] }
 pause = true
 solve = [ { command = "check.problems" } ]
 
