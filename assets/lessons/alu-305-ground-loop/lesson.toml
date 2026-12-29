@@ -67,10 +67,10 @@ id = "floating"
 title = "The 0 V of this supply floats"
 title_nl = "De 0 V van deze voeding zweeft"
 text = """
-In the drawing no wire joins **-G1:L-** to **-G1:PE**: the 24 V output is floating. A two-wire loop on a floating supply touches earth nowhere, or in one place, so it cannot form a ground loop. Tying 0 V to earth is common practice and a choice: then every other earth on a loop starts to matter.
+In the drawing no wire joins **-G1:L-** to **-G1:PE** (L- is the 0 V terminal): the 24 V output is floating. A two-wire loop on a floating supply touches earth nowhere, or in one place, so it cannot form a ground loop. Tying 0 V to earth is common practice and a choice: then every other earth on a loop starts to matter.
 """
 text_nl = """
-In de tekening verbindt geen draad **-G1:L-** met **-G1:PE**: de 24 V-uitgang zweeft. Een tweedraadslus op een zwevende voeding raakt nergens aarde, of op één plek, en kan dus geen aardlus vormen. 0 V aan aarde leggen is gebruikelijk en een keuze: dan gaat elke andere aarde op een lus meetellen.
+In de tekening verbindt geen draad **-G1:L-** met **-G1:PE** (L- is de 0 V-klem): de 24 V-uitgang zweeft. Een tweedraadslus op een zwevende voeding raakt nergens aarde, of op één plek, en kan dus geen aardlus vormen. 0 V aan aarde leggen is gebruikelijk en een keuze: dan gaat elke andere aarde op een lus meetellen.
 """
 
 [[step]]

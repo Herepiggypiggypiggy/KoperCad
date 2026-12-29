@@ -78,6 +78,7 @@
 mod assembly;
 pub mod autopilot;
 pub(crate) mod bench;
+pub mod board_docs;
 mod bom;
 mod checklist;
 pub mod commissioning;

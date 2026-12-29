@@ -433,7 +433,7 @@ pub fn propose(project: &Project) -> Vec<Proposal> {
     out
 }
 
-fn is_flag(project: &Project, device: DeviceId, key: &str) -> bool {
+pub(crate) fn is_flag(project: &Project, device: DeviceId, key: &str) -> bool {
     let truthy = |v: &novo_core::Value| match v {
         novo_core::Value::Bool(b) => *b,
         novo_core::Value::Int(i) => *i != 0,

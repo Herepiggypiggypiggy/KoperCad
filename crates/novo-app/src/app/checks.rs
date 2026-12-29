@@ -615,11 +615,13 @@ impl NovoApp {
                             self.wb.queued.push("parts.auto_assign");
                             ui.close();
                         }
-                        if p.kind == novo_checks::ProblemKind::PinNames
-                            && let Some(fix) = self
-                                .backend
-                                .document()
-                                .and_then(|d| novo_checks::pin_fix(d.project(), p))
+                        if matches!(
+                            p.kind,
+                            novo_checks::ProblemKind::PinNames | novo_checks::ProblemKind::Plc
+                        ) && let Some(fix) = self
+                            .backend
+                            .document()
+                            .and_then(|d| novo_checks::pin_fix(d.project(), p))
                             && {
                                 let button = ui.button(fix.label.as_str());
                                 match &fix.note {
@@ -981,6 +983,9 @@ impl NovoApp {
             return;
         };
         match self.execute(fix.command) {
+            Some(Ok(_)) if problem.kind == novo_checks::ProblemKind::Plc => {
+                self.message(Level::Info, "Each channel is on its own terminal");
+            }
             Some(Ok(_)) => self.message(Level::Info, "Renamed to the usual pin names"),
             Some(Err(e)) => self.message(Level::Error, format!("Could not rename: {e}")),
             None => {}

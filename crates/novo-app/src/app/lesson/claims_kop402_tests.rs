@@ -5,6 +5,7 @@
 
 use std::collections::BTreeSet;
 
+use eframe::egui;
 use novo_core::{Endpoint, PinRef};
 use novo_learn::lesson::SolveOp;
 
@@ -75,13 +76,36 @@ impl Rig {
     fn hold(&mut self, tag: &str) {
         let symbol = self.symbol_of(tag);
         let project = self.d.app.backend.document().unwrap().project().clone();
+        let before = self.d.app.learn_facts().live_closed.clone();
         self.d.app.wb.live.press(&project, symbol, 0);
+        // A button springs back on the first frame without the mouse down, so keep it down.
+        self.mouse(true);
         self.settle();
+        assert_ne!(
+            self.d.app.learn_facts().live_closed,
+            before,
+            "{tag} stays in while the mouse is down"
+        );
+    }
+
+    /// The primary mouse button goes down or up, on an empty corner of the window.
+    fn mouse(&mut self, pressed: bool) {
+        let pos = egui::pos2(1590.0, 890.0);
+        self.d.frame_with(vec![
+            egui::Event::PointerMoved(pos),
+            egui::Event::PointerButton {
+                pos,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            },
+        ]);
     }
 
     fn release(&mut self) {
         let project = self.d.app.backend.document().unwrap().project().clone();
         self.d.app.wb.live.release(&project);
+        self.mouse(false);
         self.settle();
     }
 
@@ -168,6 +192,11 @@ fn the_wires_the_lessons_number_are_the_u_phase_wires_of_the_starter() {
         ends("4").contains("-F2:2"),
         "wire 4 starts at -F2:2: {:?}",
         ends("4")
+    );
+    assert!(
+        ends("18").contains("-F2:96") && ends("18").contains("-K1:A1"),
+        "wire 18 runs from -F2:96 to the coil: {:?}",
+        ends("18")
     );
 }
 
@@ -333,7 +362,7 @@ fn a_tripped_overload_relay_leaves_start_doing_nothing_and_the_defect_does_not_s
 }
 
 #[test]
-fn an_open_coil_a_loose_terminal_and_a_tripped_relay_leave_the_same_picture() {
+fn an_open_coil_and_a_loose_terminal_light_wire_18_and_a_tripped_relay_does_not() {
     // kop402-what-would-change-the-conclusion.
     let picture = |defect: &str| {
         let mut rig = Rig::new(&[]);
@@ -345,16 +374,24 @@ fn an_open_coil_a_loose_terminal_and_a_tripped_relay_leave_the_same_picture() {
     let loose = picture(OPEN_AT_A1);
     let tripped = picture(TRIPPED);
     assert!(!coil_open.0);
+    // The broken pin itself is the only difference: the wire into it is lit in both.
+    let mut wires = coil_open.1.clone();
+    wires.remove("-K1:A1");
     assert_eq!(
-        coil_open, loose,
+        (coil_open.0, wires),
+        loose,
         "a loose terminal at the coil looks like an open coil"
     );
-    assert_eq!(coil_open, tripped, "and so does a tripped overload relay");
     assert!(
-        has(&coil_open.1, &["-S1:13"]),
-        "voltage reaches the start button"
+        has(&coil_open.1, &["-S1:14", "-F2:95", "-F2:96", "-K1:A1"]),
+        "voltage gets through -F2 to the coil: {:?}",
+        coil_open.1
     );
-    assert!(none(&coil_open.1, &["-K1:A1"]), "and not the coil");
+    assert!(
+        has(&tripped.1, &["-S1:14", "-F2:95"]) && none(&tripped.1, &["-F2:96", "-K1:A1"]),
+        "a tripped relay stops it at -F2: {:?}",
+        tripped.1
+    );
     // A stop button that is open is not the same picture: the start button has no voltage then.
     let stop_open = picture(STOP_OPEN);
     assert_ne!(coil_open, stop_open);

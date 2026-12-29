@@ -26,6 +26,7 @@ use eframe::egui;
 use novo_core::{AnyId, PageId, PinRef, Project};
 use novo_editor::Tool;
 use novo_editor::tool::WiringMode;
+use novo_learn::lesson::SolveOp;
 use novo_learn::{
     Catalog, Entry, Event, Facts, Files, Lang, Phase, Progress, ProjectRef, Registry, Run,
     Severity, UiStrings, lint,
@@ -295,6 +296,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "inspector.ex_marking",
     "inspector.load_profile",
     "inspector.part",
+    "inspector.part_change",
     "inspector.power_factor",
     "inspector.rated_current",
     "inspector.standby_w",
@@ -581,6 +583,9 @@ pub(crate) struct LearnState {
     /// Another project took the lesson's unrepaired faults away. No step ticks until the
     /// lesson's own drawing is back and they are planted again: an empty plant is no repair.
     faults_dropped: bool,
+    /// A lesson was continued from a kept drawing: the live view and the faults the learner
+    /// made are not part of a drawing, so the earlier steps put them back (PC2-182).
+    restore_live: bool,
     /// The id of the lesson log the log pane shows (`show_log` of a step, or the learner's
     /// own reopening), and the rows marked in it as `log/row`.
     pub(in crate::app) log_open: Option<String>,
@@ -604,6 +609,8 @@ pub(crate) struct LearnState {
     coming: Option<BTreeSet<String>>,
     /// Controls registered so far this frame, and last frame.
     pub(in crate::app) anchors: BTreeMap<String, egui::Rect>,
+    /// Where anchored controls lie that are scrolled out of their pane: no ring there.
+    pub(in crate::app) scrolled_away: Vec<egui::Rect>,
     seen: BTreeMap<String, egui::Rect>,
     /// Rows of lists and entries of their menus, by list anchor and text,
     /// registered this frame and last frame (`list_row` in a `solve`).
@@ -722,6 +729,7 @@ impl LearnState {
             planted_any: false,
             faults_were_active: false,
             faults_dropped: false,
+            restore_live: false,
             log_open: None,
             log_marked: BTreeSet::new(),
             log_row: None,
@@ -733,6 +741,7 @@ impl LearnState {
             my_work: None,
             coming: None,
             anchors: BTreeMap::new(),
+            scrolled_away: Vec::new(),
             rows: BTreeMap::new(),
             rows_seen: BTreeMap::new(),
             seen: BTreeMap::new(),
@@ -1579,6 +1588,9 @@ impl NovoApp {
                 }
             }
         }
+        if self.wb.engineering.safety.is_some() {
+            facts.showing.insert("safety.window".into());
+        }
         facts.enclosure_depth = self.learn_enclosure_depth(project);
         facts.faults = self.wb.live.defects.fault_names();
         facts.fault_count = self.wb.live.defects.count();
@@ -1746,6 +1758,15 @@ impl NovoApp {
         }
         self.learn.log_step = Some(now);
         self.wb.live.measure.clear_taken();
+        // A step that asks for a reading asks for it to be taken now: leads left on from an
+        // earlier step would tick it before the learner did anything (B7-624, 633).
+        if self.learn.run.as_ref().is_some_and(|r| {
+            r.step()
+                .and_then(|s| s.expect.as_ref())
+                .is_some_and(novo_learn::Check::has_measured)
+        }) {
+            self.wb.live.measure.clear_probes();
+        }
         self.learn.log_marked.clear();
         self.learn.log_row = None;
         if show.is_some() {
@@ -1767,6 +1788,26 @@ impl NovoApp {
                     .as_ref()
                     .is_some_and(novo_learn::Check::asks_to_select)
             })
+    }
+
+    /// The live view, fault and repair moves of the steps before `index`, in order. The
+    /// switching on of the live view is the first of them when any step did it.
+    fn learn_live_history(&self, index: usize) -> Vec<SolveOp> {
+        let Some(run) = &self.learn.run else {
+            return Vec::new();
+        };
+        run.lesson()
+            .steps
+            .iter()
+            .take(index)
+            .flat_map(|s| s.solve.iter())
+            .filter(|op| match op {
+                SolveOp::Command(c) => c.command == "sim.live",
+                SolveOp::Fault(_) | SolveOp::Repair(_) => true,
+                _ => false,
+            })
+            .cloned()
+            .collect()
     }
 
     /// Puts the `plant` faults of the steps that opened into the live circuit, in order,
@@ -1793,6 +1834,15 @@ impl NovoApp {
             return;
         };
         let (faults, mess) = faults;
+        // What the steps done before the break did to the plant rather than the drawing.
+        let restore = if std::mem::take(&mut self.learn.restore_live) {
+            self.learn_live_history(index)
+        } else {
+            Vec::new()
+        };
+        if !restore.is_empty() && !self.wb.live.on {
+            self.toggle_live();
+        }
         self.learn.planted = Some((id, index + 1));
         for spec in &mess {
             if let Err(why) = self.learn_untidy(spec) {
@@ -1807,6 +1857,21 @@ impl NovoApp {
             match planted {
                 Ok(()) => self.learn.planted_any = true,
                 Err(why) => self.message(Level::Warning, format!("Lesson fault: {why}")),
+            }
+        }
+        for op in &restore {
+            match op {
+                SolveOp::Fault(f) => {
+                    if let Some(project) = self.document().map(|d| d.project().clone())
+                        && self.wb.live.defects.plant(&project, &f.fault).is_ok()
+                    {
+                        self.learn.planted_any = true;
+                    }
+                }
+                SolveOp::Repair(r) => {
+                    self.wb.live.defects.repair_named(&r.repair);
+                }
+                _ => {}
             }
         }
         // The last defect repaired: the circuit it sat in comes to rest, so a verify step sees
@@ -2355,6 +2420,9 @@ impl NovoApp {
         // A lesson starts with heat off, so that no panel opens and no run starts by itself
         // (B7-78). Elsewhere the choice stays with the person.
         self.cabinet.heat.on = false;
+        // The findings of the plant before are not about this one (PC2-287). A lesson that
+        // wants the review opens it again.
+        self.wb.engineering.design_review = None;
         self.learn.opening = true;
         let saved = self.learn_saved_drawing(&entry.lesson);
         self.learn.resuming = saved.is_some();
@@ -2465,7 +2533,7 @@ impl NovoApp {
         // window state goes in one of these groups and is covered; the test
         // `a_lesson_starts_with_every_window_group_closed` lists them.
         self.reset_workspace_for_lesson();
-        if entry.lesson.page.is_none() && self.workspace() != Workspace::Schematic {
+        if self.workspace() != Workspace::Schematic {
             self.switch_workspace(Workspace::Schematic);
         }
         // A lesson begins with nothing picked and no rules panel left open by the lesson before
@@ -2500,6 +2568,7 @@ impl NovoApp {
         });
         self.learn.away = false;
         self.learn.faults_dropped = false;
+        self.learn.restore_live = resuming;
         self.learn.kept = None;
         self.show_lesson_page();
         // The drawing kept for "Back to my work" belonged to the lesson before.
@@ -2807,6 +2876,11 @@ impl NovoApp {
             .unwrap_or_default();
         let mut applied = false;
         for op in &ops {
+            // Escape only closes whatever is open for the next click; the edits here need no click.
+            if matches!(op, novo_learn::lesson::SolveOp::Key(k) if k.key == "Escape" && k.hold.is_none())
+            {
+                continue;
+            }
             match self.solve_op(ctx, op) {
                 Some(Ok(())) => {
                     applied = true;
