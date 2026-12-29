@@ -6,7 +6,15 @@ impl NovoApp {
     /// Mark (project menu), Schematic | Cabinet, breadcrumb, then "Search
     /// or run" and the saved state on the right.
     pub(super) fn top_bar(&mut self, ui: &mut egui::Ui, picked: &mut Vec<Action>) {
-        let fit = menu_bar::TopBarFit::at(self.bar_width());
+        let mut fit = menu_bar::TopBarFit::at(self.bar_width());
+        // With the menu words in the bar, a laptop has no room for every workspace name
+        // too: Search lay over the Pages button (walk PW-B-202).
+        if self.menu_names_shown()
+            && self.bar_width() < 1500.0
+            && fit.segment_names == super::workspace::SegmentNames::All
+        {
+            fit.segment_names = super::workspace::SegmentNames::Current;
+        }
         let focus = self.menu_key_pressed(ui.ctx());
         // The Help button asks for the menu at the Help area.
         let help_asked = match self.wb.shell.app_menu.open_at.take() {

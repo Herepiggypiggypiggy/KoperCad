@@ -62,7 +62,11 @@ impl BoundFunctions {
                     self.reveal_tries = 60;
                 } else {
                     self.reveal_tries += 1;
-                    ui.scroll_to_rect(*rect, Some(egui::Align::Center));
+                    // Vertical only: centring on the sideways axis too left the window
+                    // scrolled to the right with its left labels and checkboxes off screen.
+                    let clip = ui.clip_rect();
+                    let target = egui::Rect::from_x_y_ranges(clip.x_range(), rect.y_range());
+                    ui.scroll_to_rect(target, Some(egui::Align::Center));
                     ui.ctx().request_repaint();
                 }
             }
