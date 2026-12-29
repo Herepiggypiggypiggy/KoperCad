@@ -85,8 +85,8 @@ fn polish(tx: &mut Tx<'_>, starter: &MotorStarter) -> Result<()> {
             lessons: the generated pages, the wire list and bill of materials, and the PDF \
             export. The parts are illustrative catalogue entries, not a verified parts list."
             .into();
-        i.properties.insert("drawn_by".into(), "TV".into());
-        i.properties.insert("checked_by".into(), "JV".into());
+        i.properties.insert("drawn_by".into(), "AB".into());
+        i.properties.insert("checked_by".into(), "CD".into());
     })?;
     // Both pages belong to the cabinet, so a new device gets `=A1+CAB-...`.
     for page in [starter.main_page, starter.control_page] {
@@ -404,7 +404,7 @@ pub fn pdf_export_start() -> Project {
 pub fn pdf_export_finished() -> Project {
     let mut doc = Document::new(pdf_export_start());
     doc.transact("Issue revision A", |tx| {
-        tx.issue_revision("A", "2026-10-15", "TV", "First issue")
+        tx.issue_revision("A", "2026-10-15", "AB", "First issue")
     })
     .expect("issue");
     doc.into_project()
@@ -584,7 +584,7 @@ fn pdf_export_start_and_finish_as_the_lesson_says() {
     );
     assert!(text.contains("Go to page 1"), "and back");
     assert!(
-        text.contains("TV / JV"),
+        text.contains("AB / CD"),
         "drawn / checked in the title block"
     );
     // Opening an issued project must not add generated pages: they exist.

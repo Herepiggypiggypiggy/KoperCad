@@ -698,6 +698,7 @@ give some of its rows another section"
         }
         return Ok(FromRows {
             lineup: Lineup {
+                remote: Vec::new(),
                 id: supply.id.clone(),
                 name: supply.name.clone(),
                 description: format!(
@@ -764,6 +765,7 @@ only, not a verified design.",
     }
     Ok(FromRows {
         lineup: Lineup {
+            remote: Vec::new(),
             id: supply.id.clone(),
             name: supply.name.clone(),
             description: format!(

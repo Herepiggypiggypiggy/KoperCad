@@ -37,6 +37,11 @@ fn channel_symbol(kind: ChannelType) -> &'static str {
     }
 }
 
+/// Whether the project has no PLC card to write a PLC file from.
+pub(super) fn has_no_cards(project: &novo_core::Project) -> bool {
+    cards(project).is_empty()
+}
+
 impl NovoApp {
     /// `add card DI16 DQ8`: a PLC card with that layout, the next free `-A`
     /// tag on the page and the next free addresses of the station. `@RIO1` names the

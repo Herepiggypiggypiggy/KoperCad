@@ -126,12 +126,12 @@ id = "basis"
 title = "Where each number comes from"
 title_nl = "Waar elk getal vandaan komt"
 text = """
-The Basis column says where a number comes from. Here every row says **planning rule**: rail and duct holes are KoperCAD defaults, not a maker's data.
-A maker's or typed hole pattern says so instead, and the maker's instructions win.
+The Basis column says where a number comes from. Most rows say **planning rule**: rail and duct holes are KoperCAD defaults, not a maker's data. A cut-out row says **project opening**, because its size comes from your project. The Tools table lists each drill and saw the plan needs, like a 4 mm pilot and a 40 mm hole saw.
+A maker's or typed pattern says so; the maker's instructions win.
 """
 text_nl = """
-De kolom Basis zegt waar een getal vandaan komt. Hier zegt elke rij **planning rule**: rail- en kanaalgaten zijn standaardwaarden van KoperCAD, geen gegevens van een fabrikant.
-Een gatenpatroon van een fabrikant of zelf getypt zegt dat, en de voorschriften van de fabrikant gaan voor.
+De kolom Basis zegt waar een getal vandaan komt. De meeste rijen zeggen **planning rule**: rail- en kanaalgaten zijn KoperCAD-standaarden, geen fabrikantgegevens. Een uitsnijding zegt **project opening**, omdat de maat uit je project komt. De tabel Tools noemt elke boor en zaag die het plan nodig heeft, zoals een pilootboor 4 mm en een gatzaag 40 mm.
+Een patroon van fabrikant of van jou zegt dat; de fabrikant gaat voor.
 """
 
 [[step]]

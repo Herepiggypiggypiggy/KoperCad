@@ -17,6 +17,8 @@ fn input(phases: Phases, policy: RcdPolicy, earthing: Earthing) -> BoardInput {
         rcd_policy: policy,
         spare_share: 0.2,
         dwelling: true,
+        ze_ohm: 0.35,
+        electrode_ohm: 30.0,
     }
 }
 
@@ -545,5 +547,47 @@ fn the_two_example_boards_have_no_incoming_supply_finding() {
             .filter(|p| p.kind == novo_checks::ProblemKind::IncomingSupply)
             .collect();
         assert!(got.is_empty(), "{}: {got:?}", inp.id);
+    }
+}
+
+/// The program's earth-fault study (disconnection times and the residual current rules) on the
+/// drawn boards: every circuit passes and the RCD rules find nothing, for both TN presets
+/// (a TT supply is not asserted: the study does not see a group RCD through the potential feeds the circuit sheets hang from, so it asks for an RCD in front: finding KQ-11). Ze and RA are planning values, so this proves the drawing carries
+/// what the study needs, not that a real supply is fine.
+#[test]
+fn the_earth_fault_study_passes_on_the_boards() {
+    use novo_checks::calc::circuit::Status;
+    use novo_checks::protection::earth_fault::{rcd_findings, study};
+    use novo_examples::board::presets;
+    let (a, a_rows) = presets::apartment();
+    let (h, h_rows) = presets::house_ev();
+    for (inp, rows) in [(a, a_rows), (h, h_rows)] {
+        let texts = spec_texts(&plan(&rows, &inp).unwrap()).unwrap();
+        let mut doc = Document::default();
+        novo_examples::build::build_spec(&mut doc, &texts.parse().unwrap()).unwrap();
+        let project = doc.project();
+        let st = study(project, &project.netlist());
+        assert!(!st.is_empty(), "{}", inp.id);
+        for c in &st {
+            assert_eq!(
+                c.status,
+                Status::Pass,
+                "{} {}: {} (rcds {:?})",
+                inp.id,
+                c.tag,
+                c.text,
+                c.rcds
+                    .iter()
+                    .map(|r| (r.tag.clone(), r.idn_ma))
+                    .collect::<Vec<_>>()
+            );
+        }
+        let findings = rcd_findings(project, &st);
+        assert!(
+            findings.iter().all(|f| !f.error),
+            "{}: {:?}",
+            inp.id,
+            findings.iter().map(|f| &f.text).collect::<Vec<_>>()
+        );
     }
 }

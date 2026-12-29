@@ -38,7 +38,7 @@ id = "tree"
 title = "Pages sit in groups and cabinets"
 title_nl = "Pagina's staan in groepen en kasten"
 text = """
-The pages list is a tree: a **cabinet** (+CAB, a place) with a **group** (=A1, a function) inside it, and the pages in the group. The **...** menu above the list has three entries: **Expand all**, **Collapse all** and **Page groups first** (then **Locations first**), which flips the nesting.
+The pages list is a tree: a location (**+CAB**, a place) with a **group** (=A1, a function) inside it, and the pages in the group. The **...** menu above the list has three entries: **Expand all**, **Collapse all** and **Page groups first** (then **Locations first**), which flips the nesting.
 A group or cabinet with no page yet still shows as a row, so a new one is never invisible.
 """
 text_nl = """

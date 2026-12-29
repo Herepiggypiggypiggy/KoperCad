@@ -553,7 +553,7 @@ fn the_contents_list_shows_the_issued_revision_and_the_lock() {
     doc.execute(novo_core::Command::IssueRevision {
         index: "A".into(),
         date: "2026-10-21".into(),
-        author: "TV".into(),
+        author: "AB".into(),
         description: "first".into(),
         note: String::new(),
     })
