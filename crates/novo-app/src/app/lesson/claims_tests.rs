@@ -523,12 +523,12 @@ fn the_view_3d_lesson_quotes_the_rail_and_the_depths_towards_the_door() {
 #[test]
 fn the_simulate_3d_lesson_quotes_the_panel_and_the_chip_words() {
     use crate::app::heat::status::SimStatus;
-    use crate::app::view3d::heat_view::phase_line;
-    // "Simulating: the picture improves as each level finishes."
-    assert_eq!(
-        phase_line(true, false, false).0,
-        "Simulating: the picture improves as each level finishes."
-    );
+    // "Preliminary: no verdict until the result has settled."
+    let view = include_str!("../view3d/heat_view.rs");
+    assert!(view.contains("\"Preliminary: \""));
+    assert!(view.contains("\"no verdict until the result has settled.\""));
+    // "With Auto ticked ... a new run starts by itself."
+    assert!(include_str!("../heat/live.rs").contains(".checkbox(&mut auto, \"Auto\")"));
     // "Heat: out of date, simulate again"
     assert_eq!(
         SimStatus::OutOfDate.text(),

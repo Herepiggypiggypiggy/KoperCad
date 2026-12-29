@@ -183,3 +183,32 @@ fn use_selection_names_a_clicked_terminal_by_its_strip() {
     d.select(symbol);
     assert_eq!(d.app.selected_review_subject(), Some(tag));
 }
+
+#[test]
+fn use_selection_takes_the_row_clicked_in_a_report() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run_command(&ctx, "help.design_review", None);
+    d.frame();
+    let mut win = d.app.wb.engineering.design_review.take().expect("window");
+    d.app.open_flawed_project(&mut win);
+    d.frame();
+    // An older selection on the drawing must not win over the row.
+    let project = d.doc().project().clone();
+    let mut devices = project
+        .symbols()
+        .filter_map(|s| Some((s.id, s.page, s.device()?)));
+    let (older, page, older_device) = devices.next().expect("a device");
+    let (_, _, other) = devices
+        .find(|(_, _, device)| *device != older_device)
+        .expect("a second device");
+    let tag = project.device(other).unwrap().tag.to_string();
+    d.app.show_page(page);
+    d.frame();
+    d.select(older);
+    d.app.show_report("devices");
+    d.frame();
+    d.app.reports_view.picked = Some(novo_core::AnyId::Device(other));
+    assert_eq!(d.app.selected_review_subject(), Some(tag));
+}
