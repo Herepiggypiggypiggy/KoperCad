@@ -84,6 +84,17 @@ pub fn run_on_m(speed_m_s: f64, rules: &ZoneRules) -> f64 {
     speed_m_s * rules.react_s + speed_m_s * speed_m_s / (2.0 * rules.stop_decel_m_s2)
 }
 
+/// The name a belt is shown under: its own name, or "Belt N" (its place in the flow, from 1) when
+/// the name was left empty, so a report line never reads as empty.
+pub fn shown_name(belts: &[BeltInfo], k: usize) -> String {
+    let name = belts[k].name.trim();
+    if name.is_empty() {
+        format!("Belt {}", k + 1)
+    } else {
+        name.to_owned()
+    }
+}
+
 /// Plan the zones of a line. Belts are in flow order, discharge end last.
 pub fn plan(belts: &[BeltInfo], rules: &ZoneRules) -> Result<Plan, String> {
     if belts.is_empty() {
@@ -138,7 +149,7 @@ pub fn plan(belts: &[BeltInfo], rules: &ZoneRules) -> Result<Plan, String> {
                 belt: k,
                 text: format!(
                     "{} runs on {:.2} m after the stop at {:.2} m/s, above the {:.2} m planning limit (estimate); slow the belt or fit a brake",
-                    b.name, s, b.speed_m_s, rules.max_run_on_m
+                    shown_name(belts, k), s, b.speed_m_s, rules.max_run_on_m
                 ),
             });
         }
@@ -147,7 +158,10 @@ pub fn plan(belts: &[BeltInfo], rules: &ZoneRules) -> Result<Plan, String> {
             if zone.cords == 0 {
                 findings.push(Finding {
                     belt: k,
-                    text: format!("{} is accessible but its zone has no pull cord", b.name),
+                    text: format!(
+                        "{} is accessible but its zone has no pull cord",
+                        shown_name(belts, k)
+                    ),
                 });
             }
         }
@@ -162,7 +176,7 @@ pub fn report(belts: &[BeltInfo], rules: &ZoneRules) -> Result<String, String> {
     for z in &p.zones {
         let names = |idx: &[usize]| {
             idx.iter()
-                .map(|k| belts[*k].name.as_str())
+                .map(|k| shown_name(belts, *k))
                 .collect::<Vec<_>>()
                 .join(", ")
         };
@@ -175,10 +189,10 @@ pub fn report(belts: &[BeltInfo], rules: &ZoneRules) -> Result<String, String> {
         ));
     }
     out.push_str("\nRun-on after a stop\n");
-    for b in belts {
+    for (k, b) in belts.iter().enumerate() {
         out.push_str(&format!(
             "  {}: {:.2} m at {:.2} m/s\n",
-            b.name,
+            shown_name(belts, k),
             run_on_m(b.speed_m_s, rules),
             b.speed_m_s
         ));
@@ -207,6 +221,16 @@ mod tests {
             speed_m_s: v,
             accessible,
         }
+    }
+
+    #[test]
+    fn a_belt_without_a_name_is_shown_as_its_place_in_the_line_never_as_empty() {
+        let belts = vec![belt("", 5.0, 0.5, true), belt("  ", 5.0, 0.5, true)];
+        let text = report(&belts, &ZoneRules::default()).unwrap();
+        assert!(text.contains("Zone 1: Belt 1, Belt 2"), "{text}");
+        assert!(text.contains("a stop here stops: Belt 1, Belt 2"), "{text}");
+        assert!(!text.contains(": \n"), "{text}");
+        assert!(text.contains("  Belt 2: "), "{text}");
     }
 
     #[test]
