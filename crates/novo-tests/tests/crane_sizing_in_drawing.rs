@@ -425,3 +425,33 @@ fn control_wires_of_a_sized_crane_stay_small() {
         bad[..bad.len().min(12)].join("\n")
     );
 }
+
+/// PW-B-265: the wire list of a configured crane has a section for every wire, and the program's
+/// own sizing finds none of them too thin.
+#[test]
+fn every_wire_of_a_sized_crane_has_a_section_that_carries_it() {
+    let tables = novo_checks::calc::tables::TableSet::builtin();
+    for (capacity_kg, hoist_units) in [(1_000.0, 1), (5_000.0, 1), (50_000.0, 2)] {
+        let inputs = CraneInputs {
+            capacity_kg,
+            ..CraneInputs::default()
+        };
+        let options = CraneOptions {
+            hoist_units,
+            ..CraneOptions::default()
+        };
+        let (doc, _) = sized(&inputs, options);
+        let project = doc.project();
+        let bare = project
+            .wires()
+            .filter(|w| w.cross_section_mm2.is_none())
+            .count();
+        assert_eq!(bare, 0, "{capacity_kg} kg: of {}", project.wires().count());
+        let sizes = novo_checks::wire_size::size_wires(project, &project.netlist(), &tables);
+        let thin: Vec<String> = sizes
+            .undersized()
+            .map(|w| format!("{:?} needs {:?}", w.stated_mm2, w.required_mm2))
+            .collect();
+        assert!(thin.is_empty(), "{capacity_kg} kg: {thin:?}");
+    }
+}

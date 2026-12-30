@@ -27,6 +27,9 @@ pub(in crate::app) struct Hand {
     settle: u32,
     /// Controls pressed to unfold the current operation's target, each only once.
     opened: Vec<String>,
+    /// Clicks still to follow this one: a fuse is pulled by a double-click, a single one only
+    /// picks it.
+    again: bool,
 }
 
 #[derive(Clone)]
@@ -64,6 +67,7 @@ impl Hand {
             stage: Stage::Aim,
             settle: 0,
             opened: Vec::new(),
+            again: false,
         })
     }
 }
@@ -127,6 +131,18 @@ impl NovoApp {
         ctx.memory(|m| m.area_rect(id)).map(|r| r.center())
     }
 
+    /// Whether the live view works this pole only on a double-click.
+    fn hand_needs_two_clicks(&self, op: &SolveOp) -> bool {
+        let SolveOp::LivePole(l) = op else {
+            return false;
+        };
+        let Some(project) = self.document().map(|d| d.project()) else {
+            return false;
+        };
+        self.solve_symbols(&l.live_pole.device)
+            .is_ok_and(|s| s.iter().any(|&s| crate::app::live::is_fuse(project, s)))
+    }
+
     /// The pointer's part of "Do it for me", added to the frame's input.
     pub(in crate::app) fn hand_input(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
         // A button left down when the hand was taken away is let go.
@@ -166,6 +182,7 @@ impl NovoApp {
                         egui::Modifiers::NONE
                     };
                     raw.events.push(egui::Event::PointerMoved(pos));
+                    hand.again = opener.is_none() && self.hand_needs_two_clicks(op);
                     hand.stage = Stage::Press(pos, modifiers, opener);
                     hand.frames = 0;
                 } else {
@@ -184,20 +201,28 @@ impl NovoApp {
             }
             Stage::Release(pos, modifiers, ref opener) => {
                 hand.frames += 1;
-                if hand.frames >= HOLD {
+                // Both clicks of a double-click are short, or egui does not pair them.
+                let two = hand.again || (opener.is_none() && self.hand_needs_two_clicks(op));
+                let held = if two { 1 } else { HOLD };
+                if hand.frames >= held {
                     raw.events.push(button(pos, false, modifiers));
                     raw.events
                         .push(egui::Event::ModifiersChanged(egui::Modifiers::NONE));
-                    match opener {
-                        Some(id) => hand.opened.push(id.clone()),
-                        None => {
-                            hand.ops.pop_front();
-                            hand.opened.clear();
-                        }
-                    }
-                    hand.stage = Stage::Aim;
                     hand.frames = 0;
-                    hand.settle = SETTLE;
+                    if hand.again {
+                        hand.again = false;
+                        hand.stage = Stage::Press(pos, modifiers, None);
+                    } else {
+                        match opener {
+                            Some(id) => hand.opened.push(id.clone()),
+                            None => {
+                                hand.ops.pop_front();
+                                hand.opened.clear();
+                            }
+                        }
+                        hand.stage = Stage::Aim;
+                        hand.settle = SETTLE;
+                    }
                 }
             }
         }
