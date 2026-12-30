@@ -722,16 +722,24 @@ fn switch_on_says_why_a_breaker_tripped_by_a_lesson_stays_off() {
     let (_dir, mut d) = drive();
     open_at(&mut d, "mcc-one-trips", "guess");
     let project = d.app.backend.document().unwrap().project();
-    let breaker = project
-        .symbols()
-        .find(|s| {
-            s.pass_through.len() == 3
-                && s.device()
-                    .and_then(|id| project.device(id))
-                    .is_some_and(|x| x.tag.to_string().ends_with("-Q1"))
-        })
-        .expect("a pole of -Q1")
-        .id;
+    let pole = |tag: &str| {
+        project
+            .symbols()
+            .find(|s| {
+                s.pass_through.len() == 3
+                    && s.device()
+                        .and_then(|id| project.device(id))
+                        .is_some_and(|x| x.tag.to_string().ends_with(tag))
+            })
+            .expect("a pole of the breaker")
+            .id
+    };
+    let (breaker, other) = (pole("-Q1"), pole("-Q2"));
+    // -Q1's trip is not -Q2's: the healthy breaker goes off and on again and is not refused.
+    for _ in 0..2 {
+        d.app.live_pole_clicked(other, 0, true);
+        assert_eq!(d.app.wb.live.refused_text(), None);
+    }
     d.app.live_pole_clicked(breaker, 0, true);
     let said = d.app.wb.live.refused_text();
     assert!(

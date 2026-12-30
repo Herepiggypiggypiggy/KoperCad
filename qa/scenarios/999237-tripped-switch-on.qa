@@ -55,10 +55,9 @@ wait 6
 key Enter
 wait 30
 shot 01-power-page
-click_text "Switch off"
-wait 20
-shot 02-first-click
+# -Q1's row is the first and the only one offering "Switch on"; -Q2 and -Q3 are still on.
 click_text "Switch on"
 wait 20
-shot 03-second-click
-expect "does not stay on"
+shot 02-refused
+expect "CAB-Q1 does not stay on"
+expect_not "CAB-Q2"
