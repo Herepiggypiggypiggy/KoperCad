@@ -1606,7 +1606,8 @@ fn upstream_of_motors<'a>(
                 .collect();
             transformed |= !line_side.is_empty();
             // The star-point contactor is outside the motor's path but switches the same
-            // start: sized as the others, which is above what it carries.
+            // start: sized as the others, on the motor's current. It carries less, so
+            // the figure is on the safe side.
             let ends: BTreeSet<NetId> = line_side
                 .iter()
                 .filter_map(|n| star_ends.get(n))

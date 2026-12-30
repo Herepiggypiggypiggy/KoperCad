@@ -452,7 +452,14 @@ fn autotransformer_starter() -> Result<MacroFile> {
             let f2s = s.put("iec/protection/overload_relay", 40.0, 208.0, f2, true)?;
             let m1s = s.put("iec/motors/motor_3ph", 40.0, 248.0, m1, true)?;
             let k5m = s.put("iec/contactors/main_3p", 120.0, 192.0, k5, false)?;
-            s.pe_entry(64.0, 40.0, (m1s, 3))?;
+            // The protective conductor keeps left of the transformer: straight down, the motor's
+            // column would run over the winding end 3U.
+            let pe = s.put_plain("iec/terminals/terminal_pe", 24.0, 40.0)?;
+            s.wire_via(
+                Endpoint::pin(pe, 1),
+                Endpoint::pin(m1s, 3),
+                &[(24.0, 240.0), (64.0, 240.0)],
+            )?;
             let x = |p: u16| 40.0 + 8.0 * f64::from(p);
             for p in 0..3u16 {
                 let i = usize::from(p);

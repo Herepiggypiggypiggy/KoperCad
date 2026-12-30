@@ -1,0 +1,29 @@
+@title Library: the autotransformer starter with its star-point contactor
+@area Schematic
+@sizes 1920x1080
+# PW-A-111: the starter had no star-point contactor and its wires must not lie on each other.
+click_text "New project"
+wait 20
+try key ctrl+k
+wait 3
+text place macro
+wait 5
+key Enter
+wait 10
+click 1778 103
+key ctrl+a
+text autotransformer
+wait 5
+click_text "Autotransformer starter" Label
+wait 10
+click_text Place Button
+wait 20
+click 800 420
+wait 20
+key Escape
+wait 10
+key ctrl+0
+wait 15
+shot placed
+expect_scene "iec/transformers/autotransformer_3ph_star"
+check_layout
