@@ -47,6 +47,8 @@ pub(crate) struct IssueState {
     pub(in crate::app) row_width: f32,
     /// F8 position in the problem list.
     pub(in crate::app) at: Option<usize>,
+    /// The chips, grouping, page and search F8's position belongs to.
+    pub(in crate::app) walked: Option<Walked>,
     /// The text the last jump to a problem said, and the symbol it selected.
     /// While both still stand the status bar shows that text, not the
     /// selection's cross references.
@@ -62,6 +64,14 @@ pub(crate) struct IssueState {
     pub(in crate::app) waiver_date: String,
     pub(in crate::app) waiver_measure: String,
 }
+
+/// What narrows and orders the list: chips, grouping, "This page" and search.
+pub(in crate::app) type Walked = (
+    [bool; 3],
+    crate::app::problem_groups::GroupBy,
+    Option<novo_core::PageId>,
+    String,
+);
 
 impl Default for IssueState {
     fn default() -> Self {
@@ -88,6 +98,7 @@ impl Default for IssueState {
             row_heights: std::collections::HashMap::new(),
             row_width: 0.0,
             at: None,
+            walked: None,
             jumped: None,
             flash: None,
             waiving: None,

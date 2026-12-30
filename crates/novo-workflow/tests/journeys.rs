@@ -1144,3 +1144,26 @@ fn settings_and_parts_that_share_a_place_each_keep_their_row() {
     let found = labels("K1");
     assert!(found.iter().any(|l| l.ends_with("K1")), "{found:?}");
 }
+
+#[test]
+fn a_makers_name_does_not_put_their_part_above_a_symbol() {
+    let mut doc = Document::default();
+    let gate = motor_starter(&mut doc).unwrap();
+    let library = Library::builtin().unwrap();
+    let keymap = Keymap::workflow();
+    let palette = Palette::default();
+    let first = |doc: &Document| {
+        let src = sources(doc.project(), &library, &keymap);
+        palette.search("contact", &src)[0].label.clone()
+    };
+    let before = first(&doc);
+    doc.transact("part", |tx| {
+        let part = tx.add_part("Phoenix Contact", "3044076")?;
+        tx.assign_part(gate.k1, part)
+    })
+    .unwrap();
+    assert_eq!(first(&doc), before);
+    let src = sources(doc.project(), &library, &keymap);
+    let rows = palette.search("phoenix contact", &src);
+    assert!(rows.iter().any(|r| r.label == "Phoenix Contact 3044076"));
+}

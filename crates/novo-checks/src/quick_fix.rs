@@ -1,6 +1,6 @@
 //! One-click repairs for the problems that have only one sensible answer.
 
-use novo_core::{AnyId, Command, DeviceId, Project};
+use novo_core::{AnyId, Command, DeviceId, Project, SymbolRole};
 
 use crate::{PinFix, Problem, ProblemKind, pin_fix};
 
@@ -57,6 +57,18 @@ fn retag(project: &Project, problem: &Problem) -> Option<PinFix> {
         {
             devices.push(d);
         }
+    }
+    // A contact drawn under its coil's tag wants linking to the coil, not a number of
+    // its own: that takes a person.
+    let loose_contact = |d: &DeviceId| {
+        let symbols = project.symbols_of_device(*d);
+        !symbols.is_empty()
+            && symbols
+                .iter()
+                .all(|s| matches!(s.role, SymbolRole::Device { main: false, .. }))
+    };
+    if devices.len() > 1 && devices.iter().any(loose_contact) {
+        return None;
     }
     let mut commands = Vec::new();
     let mut names = Vec::new();

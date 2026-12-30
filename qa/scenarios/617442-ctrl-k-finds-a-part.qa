@@ -1,0 +1,12 @@
+@title Ctrl+K finds a part by its order number and names the devices
+@area Problems
+@sizes 1366x768 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text 3RU2116
+wait 6
+expect "3RU2116"
+shot part-found
+check_layout

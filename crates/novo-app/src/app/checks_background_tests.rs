@@ -467,3 +467,100 @@ fn a_short_list_has_no_grouping_box_and_no_groups() {
     );
     assert!(rows.iter().all(|r| r.0.is_empty()));
 }
+
+/// The severity F8 lands on with only one severity switch on, on the starter example.
+#[test]
+fn f8_lands_only_on_a_severity_that_is_switched_on() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    d.frame();
+    add_symbols(&mut d, 3);
+    let page = d.app.current_page().expect("a page");
+    d.app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("loose", |tx| {
+            let k = tx.add_device(novo_core::DeviceTag::product("Z9"), "")?;
+            tx.place_symbol(
+                page,
+                "iec/coils/coil",
+                novo_core::Placement::at(novo_core::Point::new(200.0, 60.0)),
+                vec![
+                    novo_core::Pin::new("A1", 0.0, 0.0),
+                    novo_core::Pin::new("A2", 0.0, 10.0),
+                ],
+                novo_core::SymbolRole::Device {
+                    device: k,
+                    main: true,
+                },
+            )
+        })
+        .unwrap();
+    d.frame();
+    let mut tried = 0;
+    for (n, severity) in [
+        novo_checks::Severity::Error,
+        novo_checks::Severity::Warning,
+        novo_checks::Severity::Info,
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        d.app.wb.issue_ui.filter = [n == 0, n == 1, n == 2];
+        d.app.wb.issue_ui.flash = None;
+        let any = d.app.listed_problems().0 > 0;
+        d.app.run_command(&ctx, "check.next_problem", None);
+        d.frame();
+        if let Some((at, ..)) = d.app.wb.issue_ui.flash {
+            assert_eq!(d.app.shown_problems()[at].severity, severity);
+            tried += 1;
+        } else {
+            assert!(!any || d.app.listed_problems().1.iter().all(|r| r.2.page.is_none()));
+        }
+    }
+    assert!(tried >= 2, "{tried}");
+}
+
+#[test]
+fn f8_starts_again_when_this_page_changes_what_is_listed() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    add_symbols(&mut d, 2);
+    let second = d
+        .app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("page", |tx| tx.add_page("2"))
+        .unwrap()
+        .0;
+    d.app.show_page(second);
+    d.frame();
+    add_symbols(&mut d, 2);
+    d.app.run_command(&ctx, "check.next_problem", None);
+    d.frame();
+    let shown = d.app.current_page();
+    d.app.wb.issue_ui.this_page = true;
+    let first = d.app.listed_problems().1[0].1;
+    d.app.run_command(&ctx, "check.next_problem", None);
+    d.frame();
+    assert_eq!(d.app.wb.issue_ui.flash.expect("went").0, first);
+    assert_eq!(d.app.shown_problems()[first].page, shown);
+}
+
+#[test]
+fn show_these_opens_the_list_wide_enough_to_show_them() {
+    let (_dir, mut d) = list_with(6);
+    d.app.wb.issue_ui.filter = [true, false, false];
+    d.app.wb.issue_ui.this_page = true;
+    d.app.show_these("connected".into());
+    assert_eq!(d.app.wb.issue_ui.filter, [true; 3]);
+    assert!(!d.app.wb.issue_ui.this_page);
+    assert!(!d.app.listed_problems().1.is_empty());
+}

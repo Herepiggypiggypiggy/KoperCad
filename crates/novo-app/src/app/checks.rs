@@ -860,8 +860,17 @@ impl NovoApp {
                 }
             });
         if let Some(words) = search {
-            self.wb.issue_ui.search = words;
+            self.show_these(words);
         }
+    }
+
+    /// Searches the list for what a Project health line counts.
+    pub(super) fn show_these(&mut self, words: String) {
+        // Nothing else may hide them: every severity, every page, the whole project.
+        self.wb.issue_ui.filter = [true; 3];
+        self.wb.issue_ui.this_page = false;
+        self.wb.issue_ui.plate_only = None;
+        self.wb.issue_ui.search = words;
     }
 
     /// The search field and the grouping of the Problems list.
@@ -1393,6 +1402,14 @@ impl NovoApp {
             .filter(|(_, _, p)| jumpable(p))
             .map(|(_, i, _)| i)
             .collect();
+        // Another list than the last step walked starts again.
+        let ui = &self.wb.issue_ui;
+        let page = self.current_page().filter(|_| ui.this_page);
+        let walked = (ui.filter, ui.group, page, ui.search.clone());
+        if self.wb.issue_ui.walked.as_ref() != Some(&walked) {
+            self.wb.issue_ui.walked = Some(walked);
+            self.wb.issue_ui.at = None;
+        }
         let n = order.len();
         if n == 0 {
             self.message(

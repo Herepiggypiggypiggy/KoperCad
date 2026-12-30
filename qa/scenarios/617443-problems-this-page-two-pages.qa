@@ -1,0 +1,12 @@
+@title This page drops the other page's problems
+@area Problems
+@sizes 1366x768 1920x1080
+open qa/fixtures/cooling-tower-shorts.novo
+wait 30
+click_anchor issue.pill
+wait 10
+shot all-pages
+click_text "This page"
+wait 10
+shot this-page
+check_layout

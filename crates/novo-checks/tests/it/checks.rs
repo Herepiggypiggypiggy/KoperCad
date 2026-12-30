@@ -874,3 +874,24 @@ fn a_strip_whose_cable_lands_on_its_device_says_so() {
     // And it is no "terminals have no part" line.
     assert!(!missing[0].message.contains("have no part"));
 }
+
+#[test]
+fn a_loose_contact_under_its_coils_tag_is_not_offered_a_new_number() {
+    let (project, ()) = build(|tx| {
+        let page = tx.add_page("1")?;
+        for (main, x) in [(true, 40.0), (false, 80.0)] {
+            let k = tx.add_device(tag("-K1"), "")?;
+            tx.place_symbol(
+                page,
+                "iec/contacts/no",
+                Placement::at(Point::new(x, 40.0)),
+                vec![Pin::new("13", 0.0, 0.0), Pin::new("14", 0.0, 10.0)],
+                SymbolRole::Device { device: k, main },
+            )?;
+        }
+        Ok(())
+    });
+    let problems = check(&project);
+    let problem = of_kind(&problems, ProblemKind::DuplicateTag)[0];
+    assert!(quick_fix(&project, problem).is_none());
+}

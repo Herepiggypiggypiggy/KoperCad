@@ -861,6 +861,10 @@ fn part_rows(project: &Project, query: &str, rows: &mut Vec<Row>) {
         let Some(first) = devices.first() else {
             continue;
         };
+        // Typed words that only name the maker (`contact` in Phoenix Contact) do not
+        // ask for this part: it goes below the symbols and commands they may name.
+        let maker = part.manufacturer.to_lowercase();
+        let maker_only = words.iter().all(|w| maker.contains(w.as_str()));
         let tags: Vec<String> = devices.iter().take(8).map(|d| d.tag.to_string()).collect();
         let more = devices.len().saturating_sub(tags.len());
         let more = if more > 0 {
@@ -877,7 +881,7 @@ fn part_rows(project: &Project, query: &str, rows: &mut Vec<Row>) {
             completion: None,
             shortcut: None,
             disabled: None,
-            score: 700,
+            score: if maker_only { 250 } else { 700 },
         });
     }
 }
