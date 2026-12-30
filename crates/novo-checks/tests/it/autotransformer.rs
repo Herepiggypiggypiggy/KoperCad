@@ -1,6 +1,8 @@
 //! PW-A-032: behind an autotransformer every contactor carries the motor's current.
 
-use novo_core::{BlockDefinitionId, Document, Point, Project, Record};
+use novo_core::{
+    BlockDefinitionId, Document, Endpoint, Pin, Placement, Point, Project, Record, SymbolRole,
+};
 use novo_parts::starter_macros;
 
 fn number(v: &novo_core::Value) -> Option<f64> {
@@ -130,4 +132,181 @@ fn a_37_kw_starter_is_offered_no_undersized_contactor() {
     let proposals =
         novo_parts::propose_parts_for(&catalog, doc.project(), Some(&[k1, k2, k3, k5]), &loads);
     assert!(proposals.is_empty(), "{proposals:?}");
+}
+
+/// From the power alone, the figure a part is sized with is the figure the check uses.
+#[test]
+fn sizing_and_checking_use_one_estimate() {
+    let (mut doc, [motor, _, k1, k2, k3, _]) = starter();
+    doc.transact("Motor", |tx| {
+        tx.set_property(motor, "power_kw", Some(37.0.into()))
+    })
+    .unwrap();
+    let sized = novo_checks::motor_loads(doc.project())[&k1];
+    for (rating, complaints) in [(sized, 0), (sized - 0.1, 3)] {
+        doc.transact("Ratings", |tx| {
+            for k in [k1, k2, k3] {
+                tx.set_property(k, "ac3_current_a", Some(rating.into()))?;
+            }
+            Ok(())
+        })
+        .unwrap();
+        let said = contactor_findings(&doc);
+        assert_eq!(said.len(), complaints, "{rating}: {said:#?}");
+    }
+}
+
+/// With a stated current, a contactor in the running path is an error like the
+/// first one; the transformer contactor says why it is held to that current.
+#[test]
+fn severity_and_wording_follow_the_contactor() {
+    let (mut doc, [motor, _, k1, k2, k3, _]) = starter();
+    doc.transact("Ratings", |tx| {
+        tx.set_property(motor, "power_kw", Some(37.0.into()))?;
+        tx.set_property(motor, "rated_current_a", Some(70.0.into()))?;
+        for k in [k1, k2, k3] {
+            tx.set_property(k, "ac3_current_a", Some(40.0.into()))?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    let problems: Vec<_> = novo_checks::check(doc.project())
+        .into_iter()
+        .filter(|p| p.message.contains("AC-3"))
+        .collect();
+    assert_eq!(problems.len(), 3, "{problems:#?}");
+    let errors = problems
+        .iter()
+        .filter(|p| p.severity == novo_checks::Severity::Error)
+        .count();
+    assert_eq!(errors, 2, "{problems:#?}");
+    let starting: Vec<_> = problems
+        .iter()
+        .filter(|p| p.message.contains("only while starting"))
+        .collect();
+    assert_eq!(starting.len(), 1, "{problems:#?}");
+    assert!(starting[0].message.contains("-K2"), "{starting:#?}");
+}
+
+/// A transformer that only matches a voltage carries its own current on the
+/// line side: a contactor there is not judged on the motor's.
+#[test]
+fn a_supply_autotransformer_passes_no_motor_current_on() {
+    let mut doc = Document::new(Project::new(""));
+    let mut ids = None;
+    doc.transact("Draw", |tx| {
+        let page = tx.add_page("1")?;
+        let k = tx.add_device("-K9".parse().unwrap(), "")?;
+        let t = tx.add_device("-T9".parse().unwrap(), "")?;
+        let m = tx.add_device("-M9".parse().unwrap(), "")?;
+        let mut put = |key: &str, y: f64, names: &[&str], device| {
+            let pins = names
+                .iter()
+                .enumerate()
+                .map(|(i, n)| Pin::new(*n, i as f64 * 8.0, 0.0))
+                .collect();
+            tx.place_symbol(
+                page,
+                key,
+                Placement::at(Point::new(40.0, y)),
+                pins,
+                SymbolRole::Device { device, main: true },
+            )
+        };
+        let km = put(
+            "iec/contactors/main_3p",
+            40.0,
+            &["1", "2", "3", "4", "5", "6"],
+            k,
+        )?;
+        let tr = put(
+            "iec/transformers/autotransformer_3ph_star",
+            80.0,
+            &["1U", "1V", "1W", "2U", "2V", "2W"],
+            t,
+        )?;
+        let mo = put("iec/motors/motor_3ph", 160.0, &["U1", "V1", "W1"], m)?;
+        for p in 0..3u16 {
+            tx.connect(Endpoint::pin(km, 2 * p + 1), Endpoint::pin(tr, p))?;
+            tx.connect(Endpoint::pin(tr, 3 + p), Endpoint::pin(mo, p))?;
+        }
+        tx.set_property(m, "rated_current_a", Some(60.0.into()))?;
+        tx.set_property(k, "ac3_current_a", Some(40.0.into()))?;
+        ids = Some(k);
+        Ok(())
+    })
+    .unwrap();
+    let said = contactor_findings(&doc);
+    assert!(said.is_empty(), "{said:#?}");
+    assert!(
+        !novo_checks::motor_loads(doc.project()).contains_key(&ids.unwrap()),
+        "the line-side contactor is not sized on the motor"
+    );
+}
+
+fn contactor_findings(doc: &Document) -> Vec<String> {
+    novo_checks::check(doc.project())
+        .into_iter()
+        .map(|p| p.message)
+        .filter(|m| m.contains("AC-3"))
+        .collect()
+}
+
+/// The Devices drawer proposes from the suggestion list: for an 11 kW motor no
+/// contactor or overload relay there is smaller than what the check then wants.
+#[test]
+fn the_suggestions_for_a_loaded_contactor_carry_its_current() {
+    let (mut doc, [motor, _, k1, k2, k3, _]) = starter();
+    doc.transact("Motor", |tx| {
+        tx.set_property(motor, "power_kw", Some(11.0.into()))
+    })
+    .unwrap();
+    let loads = novo_checks::motor_loads(doc.project());
+    let catalog = novo_parts::Catalog::starter();
+    for k in [k1, k2, k3] {
+        let hits =
+            novo_parts::suggestions_for_device_loaded(&catalog, doc.project(), k, "", 8, &loads);
+        assert!(!hits.is_empty());
+        for hit in &hits {
+            if let Some(a) = hit.part.data.get("ac3_current_a").and_then(number) {
+                assert!(a >= loads[&k], "{} {a}", hit.part.order_number);
+            }
+        }
+        let first = hits[0].part.data.get("ac3_current_a").and_then(number);
+        assert_eq!(first, Some(25.0), "{}", hits[0].part.order_number);
+    }
+}
+
+/// No fuse for the overload relay and no isolation transformer for the
+/// autotransformer: where nothing of the right kind fits, nothing is proposed.
+#[test]
+fn nothing_of_another_kind_stands_in_for_a_part_that_does_not_fit() {
+    let (mut doc, [motor, t1, ..]) = starter();
+    doc.transact("Motor", |tx| {
+        tx.set_property(motor, "power_kw", Some(11.0.into()))
+    })
+    .unwrap();
+    let loads = novo_checks::motor_loads(doc.project());
+    let catalog = novo_parts::Catalog::starter();
+    let f2 = doc
+        .project()
+        .devices()
+        .find(|d| d.tag.to_string().ends_with("-F2"))
+        .unwrap()
+        .id;
+    let relay =
+        novo_parts::suggestions_for_device_loaded(&catalog, doc.project(), f2, "", 8, &loads);
+    assert!(
+        relay
+            .iter()
+            .all(|h| !h.part.description.to_lowercase().contains("fuse")),
+        "{:?}",
+        relay
+            .iter()
+            .map(|h| &h.part.order_number)
+            .collect::<Vec<_>>()
+    );
+    let transformer =
+        novo_parts::suggestions_for_device_loaded(&catalog, doc.project(), t1, "", 8, &loads);
+    assert!(transformer.is_empty(), "{}", transformer.len());
 }

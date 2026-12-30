@@ -548,19 +548,18 @@ pub fn suggestions_for_device_loaded<'c>(
         return Vec::new();
     };
     let need = DeviceNeed::of(project, device);
-    let sized;
-    let device = match loads.get(&device.id).filter(|_| {
-        crate::rating::is_rated(need.role) && crate::rating::demand(device, need.role).is_none()
-    }) {
-        Some(&amps) => {
+    // A device that states no current of its own is sized for the motor behind it.
+    let sized = loads
+        .get(&device.id)
+        .filter(|_| {
+            crate::rating::is_rated(need.role) && crate::rating::demand(device, need.role).is_none()
+        })
+        .map(|&amps| {
             let mut copy = device.clone();
             copy.properties
                 .insert("current_a".into(), novo_core::Value::Float(amps));
-            sized = copy;
-            &sized
-        }
-        None => device,
-    };
+            copy
+        });
     let code = match device.kind {
         DeviceKind::TerminalStrip => "X",
         _ => device.tag.letter_code(),
@@ -583,6 +582,24 @@ pub fn suggestions_for_device_loaded<'c>(
             .collect();
     }
     if !searching {
+        // An autotransformer is not an isolation or control transformer.
+        if is_autotransformer(project, device.id) {
+            hits.retain(|h| names_autotransformer(&h.part.description));
+        }
+        // A part too small for the motor is not a suggestion (a search still finds it), and
+        // neither is a part of another kind standing in for it: an overload relay that is too
+        // small does not turn into a fuse.
+        if let Some(sized) = &sized {
+            let right_kind = |h: &Suggestion<'_>| h.fit.reasons.iter().any(|r| r == "kind: right");
+            let kinds_differ = hits.iter().any(right_kind);
+            hits.retain(|h| {
+                (!kinds_differ || right_kind(h))
+                    && !matches!(
+                        crate::rating::sizing(h.part, sized, need.role),
+                        Sizing::TooSmall(_)
+                    )
+            });
+        }
         // Stable: equal matches keep the catalog's order.
         hits.sort_by_key(|h| (std::cmp::Reverse(h.fit.percent), is_high_current(h.part)));
     }
@@ -796,6 +813,14 @@ pub(crate) fn sized_for(part: &CatalogPart, device: &Device) -> bool {
     })
 }
 
+/// Whether a device is drawn as an autotransformer.
+fn is_autotransformer(project: &Project, device: DeviceId) -> bool {
+    project
+        .symbols_of_device(device)
+        .iter()
+        .any(|s| s.symbol.0.contains("/transformers/autotransformer"))
+}
+
 /// Whether a part's description says it is an autotransformer, in the languages the
 /// interchange table knows.
 fn names_autotransformer(description: &str) -> bool {
@@ -852,10 +877,7 @@ pub fn propose_parts_for<'c>(
             });
             let to_size = with_load.as_ref().unwrap_or(device);
             // An autotransformer is not an isolation or control transformer.
-            let tapped = project
-                .symbols_of_device(device.id)
-                .iter()
-                .any(|s| s.symbol.0.contains("/transformers/autotransformer"));
+            let tapped = is_autotransformer(project, device.id);
             let mut candidates: Vec<PartCandidate> = catalog
                 .suggest(code, "", usize::MAX)
                 .into_iter()
