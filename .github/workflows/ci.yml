@@ -425,7 +425,8 @@ jobs:
     needs: [lint, test]
     if: >-
       !cancelled() && github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name == github.repository
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.action != 'labeled' || github.event.label.name == 'hosted-tests' || github.event.label.name == 'full-ci')
     runs-on: ubuntu-latest
     permissions:
       statuses: write
@@ -433,7 +434,8 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.pull_request.head.sha }}
-          STATE: ${{ needs.lint.result == 'success' && needs.test.result == 'success' && 'success' || 'failure' }}
+          # Tests not started yet (no label `hosted-tests`) is pending, never success.
+          STATE: ${{ needs.lint.result == 'success' && (needs.test.result == 'success' && 'success' || needs.test.result == 'skipped' && 'pending') || 'failure' }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: >
           gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f context=tests -f state="$STATE" -f target_url="$RUN"
