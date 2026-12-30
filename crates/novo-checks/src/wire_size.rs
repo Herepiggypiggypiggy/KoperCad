@@ -48,8 +48,27 @@ use crate::calc_checks::{
     AMBIENT_C, GROUPED_CIRCUITS, installation_method_text, number, overload_behind,
     stated_setting_a, wire_insulation, wire_number,
 };
-use crate::single_line::{Origin, SingleLine, single_line_with};
+use crate::single_line::{Kind, Origin, SingleLine, single_line_with};
 use crate::standards::keys;
+
+/// The air temperature taken for a wire inside a cabinet when neither the
+/// wire nor the project states one: the upper ambient of IEC 60204-1 §4.4.3.
+pub const CABINET_AMBIENT_C: f64 = 40.0;
+
+/// The air temperature a proposed section is chosen for: the wire's (or its
+/// cable's) `ambient_c`, else the project's machine ambient, else for a wire
+/// inside the cabinet [`CABINET_AMBIENT_C`] and for a cable core 30 °C. The
+/// flag is true when the value is assumed.
+pub fn proposal_ambient_c(project: &Project, wire: &Wire) -> (f64, bool) {
+    let stated = wire_number(project, wire, AMBIENT_C)
+        .or_else(|| number(&project.info().properties, keys::AMBIENT_C))
+        .filter(|a| a.is_finite());
+    match stated {
+        Some(a) => (a, false),
+        None if project.core_of_wire(wire.id).is_some() => (30.0, true),
+        None => (CABINET_AMBIENT_C, true),
+    }
+}
 
 /// What the sizing says about a wire.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -204,6 +223,22 @@ pub fn size_wires(project: &Project, netlist: &Netlist, tables: &TableSet) -> Wi
     size_from(project, &diagram, tables, &grouping)
 }
 
+/// [`size_wires`] for a drawing KoperCAD is making: an unstated wire inside
+/// the cabinet is sized for [`CABINET_AMBIENT_C`], the air it will see.
+pub fn size_wires_for_drawing(
+    project: &Project,
+    netlist: &Netlist,
+    tables: &TableSet,
+) -> WireSizes {
+    let diagram = plain(project, netlist, tables);
+    let grouping = grouping_from_ducts(
+        project,
+        &diagram,
+        &novo_routing::model::route_project(project),
+    );
+    size_from_at(project, &diagram, tables, &grouping, CABINET_AMBIENT_C)
+}
+
 /// The circuits counted with each wire that lies in a duct: the one count
 /// every check, table and diagram rates a wire with when the wire states
 /// none.
@@ -226,7 +261,8 @@ fn plain(project: &Project, netlist: &Netlist, tables: &TableSet) -> SingleLine 
 }
 
 /// Circuits lying side by side in a duct: for every wire of a run, the largest
-/// number of runs (circuits) present at one cross-section of a duct the wire
+/// number of circuits (see [`circuit_of`]) present at one cross-section of a
+/// duct the wire
 /// passes through. Runs that use the same duct at different places along it
 /// are not counted together. A wire whose place in a duct is not known counts
 /// over the whole duct. The three wires of one three-phase run are one
@@ -250,7 +286,17 @@ pub fn grouping_from_ducts(
             .current_a
             .value
             .filter(|_| !matches!(link.current_a.origin, Origin::Assumed | Origin::Proposed));
-        loads.insert(node.id, (stated_load, link.iz_a.value));
+        let circuit = circuit_of(diagram, node.id);
+        // A circuit is as loaded as its heaviest run; one run with no stated
+        // load leaves it counted.
+        let iz = link.iz_a.value;
+        loads
+            .entry(circuit)
+            .and_modify(|(load, rated): &mut (Option<f64>, Option<f64>)| {
+                *load = load.zip(stated_load).map(|(a, b)| a.max(b));
+                *rated = rated.zip(iz).map(|(a, b)| a.min(b));
+            })
+            .or_insert((stated_load, iz));
         for seg in &link.segments {
             let Some(route) = routed.routes.get(&seg.wire.raw()) else {
                 continue;
@@ -260,11 +306,11 @@ pub fn grouping_from_ducts(
                 run_spans
                     .entry(*d)
                     .or_default()
-                    .entry(node.id)
+                    .entry(circuit)
                     .or_default()
                     .extend(&spans);
                 wire_spans.entry(seg.wire).or_default().insert(*d, spans);
-                runs_of.entry(seg.wire).or_default().insert(node.id);
+                runs_of.entry(seg.wire).or_default().insert(circuit);
             }
         }
     }
@@ -338,6 +384,38 @@ fn spans_in_duct(project: &Project, duct: u64, points: &[novo_routing::Point]) -
     if spans.is_empty() { whole } else { spans }
 }
 
+/// The circuit a box belongs to: its own or nearest protective device above
+/// it. The cable to a breaker, the contactors behind it and the motor cable
+/// are one loaded circuit in a duct, however many runs the diagram draws.
+fn circuit_of(diagram: &SingleLine, node: usize) -> usize {
+    let mut at = node;
+    loop {
+        let here = &diagram.nodes[at];
+        match here.parent {
+            _ if here.kind.is_protective() => return at,
+            // Nothing protective on the way up: each run counts by itself.
+            None => return node,
+            Some(parent) => at = parent,
+        }
+    }
+}
+
+/// Whether the protective device `tag` has a setting range.
+fn adjustable(
+    project: &Project,
+    diagram: &SingleLine,
+    devices: &BTreeMap<&str, novo_core::DeviceId>,
+    tag: &str,
+) -> bool {
+    let ranged = devices.get(tag).is_some_and(|d| {
+        crate::calc_checks::device_number(project, *d, crate::calc_checks::SETTING_MAX_A).is_some()
+    });
+    ranged
+        || diagram.nodes.iter().any(|n| {
+            n.tag == tag && matches!(n.kind, Kind::MotorProtection | Kind::MotorCircuitProtector)
+        })
+}
+
 /// What a wire end belongs to: its device (a terminal's strip counts as one
 /// device), else the symbol itself.
 fn owner(project: &Project, symbol: SymbolId) -> (u8, u64) {
@@ -397,6 +475,16 @@ pub fn size_from(
     tables: &TableSet,
     grouping: &BTreeMap<WireId, u32>,
 ) -> WireSizes {
+    size_from_at(project, diagram, tables, grouping, 30.0)
+}
+
+fn size_from_at(
+    project: &Project,
+    diagram: &SingleLine,
+    tables: &TableSet,
+    grouping: &BTreeMap<WireId, u32>,
+    cabinet_ambient: f64,
+) -> WireSizes {
     let props = &project.info().properties;
     let project_ambient = number(props, keys::AMBIENT_C).filter(|a| a.is_finite());
     let project_method = match props.get(keys::DEFAULT_INSTALLATION_METHOD) {
@@ -431,9 +519,9 @@ pub fn size_from(
         .collect();
     for node in &diagram.nodes {
         let Some(link) = &node.link else { continue };
-        let Some(load) = link.current_a.value.filter(|a| *a > 0.0) else {
-            continue;
-        };
+        // A circuit of a board states no load: the cable then has to carry
+        // what its protective device lets through (IEC 60364-4-43).
+        let stated_load = link.current_a.value.filter(|a| *a > 0.0);
         let loaded = if link.three_phase {
             Loaded::Three
         } else {
@@ -449,12 +537,18 @@ pub fn size_from(
         let set = link.protected_by.as_ref().and_then(|(tag, _)| {
             devices
                 .get(tag.as_str())
-                .and_then(|d| stated_setting_a(project, *d, Some(load)))
+                .and_then(|d| stated_setting_a(project, *d, stated_load))
         });
         let protector = link
             .protected_by
             .clone()
             .map(|(tag, n)| (tag, set.map_or(n, |s| s.min(n))));
+        // An adjustable breaker with no usable setting is judged at the top of
+        // its range, the cautious value, and the message says so.
+        let range_top = set.is_none()
+            && protector
+                .as_ref()
+                .is_some_and(|(tag, _)| adjustable(project, diagram, &devices, tag));
         // The diagram follows one conductor of a run; the other phases lie
         // between the same two symbols and carry the same current.
         // Each member keeps the drawn wire it stands beside: the other phases
@@ -493,14 +587,25 @@ pub fn size_from(
             // protection (IEC 60364-4-43 §433.1, §433.2.2), so the breaker or
             // fuse above it does not have to be covered by the cable.
             let (relay, share) = behind.get(&wire_id).copied().unwrap_or((None, 1.0));
-            let load = load * share;
-            let above = protector.as_ref().map(|(_, n)| n * share);
+            let above = protector
+                .as_ref()
+                .map(|(_, n)| n * share)
+                .filter(|a| *a > 0.0);
             let guard = match (above, relay) {
                 (Some(a), Some(r)) => Some(a.min(r)),
                 (a, r) => a.or(r),
             };
+            let Some(load) = stated_load.map(|l| l * share).or(guard) else {
+                continue;
+            };
             let design = guard.map_or(load, |n| load.max(n));
             let mut assumed: Vec<&'static str> = Vec::new();
+            if stated_load.is_none() {
+                assumed.push("no load stated: the protective device's current");
+            }
+            if range_top && guard == above {
+                assumed.push("top of the setting range (no setting stated)");
+            }
             let (method, from_wire) = match installation_method_text(project, wire)
                 .as_deref()
                 .and_then(Method::parse)
@@ -517,6 +622,10 @@ pub fn size_from(
             let insulation = wire_insulation(project, wire);
             let ambient = match wire_number(project, wire, AMBIENT_C).or(project_ambient) {
                 Some(a) => a,
+                None if cabinet_ambient > 30.0 && project.core_of_wire(wire.id).is_none() => {
+                    assumed.push("40 °C ambient");
+                    cabinet_ambient
+                }
                 None => {
                     assumed.push("30 °C ambient");
                     30.0
@@ -552,7 +661,11 @@ pub fn size_from(
             let for_current = smallest_for_current(
                 tables, design, insulation, method, loaded, ambient, circuits,
             );
-            let for_drop = match (link.length_m.value, diagram.drop_limit_percent) {
+            // A voltage drop at the breaker's rating would be a guess.
+            let for_drop = match (
+                link.length_m.value.filter(|_| stated_load.is_some()),
+                diagram.drop_limit_percent,
+            ) {
                 (Some(l), limit) if l > 0.0 && limit > 0.0 => {
                     tables.sections().iter().copied().find(|s| {
                         let mut r = Run::new(l, *s, load, supply, voltage);
@@ -611,27 +724,37 @@ pub fn size_from(
                 (Some(s), Some(r)) if s + 1e-9 < r => {
                     match governs {
                         Governs::Current => reasons.push(format!(
-                            "{} mm² carries {} A here, {} A needed ({} A load{})",
+                            "{} mm² carries {} A here, {} A needed ({}{})",
                             crate::single_line::fmt(s),
                             iz.map_or("?".to_owned(), crate::single_line::fmt),
                             crate::single_line::fmt(design),
-                            crate::single_line::fmt(load),
+                            stated_load.map_or_else(
+                                || "no load stated".to_owned(),
+                                |_| format!("{} A load", crate::single_line::fmt(load))
+                            ),
+                            // What set the current, when that is not the load.
                             match &protector {
-                                _ if relay.is_some_and(|r| guard == Some(r) && r > load) => {
+                                _ if relay.is_some_and(|r| guard == Some(r))
+                                    && (stated_load.is_none() || design > load) =>
+                                {
                                     format!(
                                         ", {} A set on the overload relay",
                                         crate::single_line::fmt(design)
                                     )
                                 }
-                                Some((tag, n)) if *n * share > load => format!(
-                                    ", {} A {} {tag}",
-                                    crate::single_line::fmt(*n * share),
+                                Some((tag, n)) if stated_load.is_none() || *n * share > load => {
+                                    let amps = crate::single_line::fmt(*n * share);
                                     if set.is_some() {
-                                        "set on"
+                                        format!(", {amps} A set on {tag}")
+                                    } else if range_top {
+                                        format!(
+                                            ", {amps} A top of the setting range of {tag}, \
+                                             no setting stated"
+                                        )
                                     } else {
-                                        "protective device"
+                                        format!(", {amps} A protective device {tag}")
                                     }
-                                ),
+                                }
                                 _ => String::new(),
                             }
                         )),
@@ -656,7 +779,11 @@ pub fn size_from(
             let candidate = WireSize {
                 wire: wire_id,
                 load_a: load,
-                load_origin: link.current_a.origin,
+                load_origin: if stated_load.is_some() {
+                    link.current_a.origin
+                } else {
+                    Origin::Assumed
+                },
                 protector: protector.clone(),
                 design_a: design,
                 method,

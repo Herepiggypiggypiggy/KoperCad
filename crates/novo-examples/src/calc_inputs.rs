@@ -13,7 +13,7 @@ use novo_checks::calc_plan::{BASIS_SUFFIX, Target, plan_inputs};
 use std::collections::BTreeMap;
 
 use novo_checks::sections_for_rating;
-use novo_checks::wire_size::{Verdict, size_wires};
+use novo_checks::wire_size::{Verdict, size_wires_for_drawing};
 use novo_core::WireId;
 use novo_core::{Cable, CableCore, CableId, ChangeSet, Document, Value, Wire};
 use novo_emc::project::NOT_A_WIRE_CURRENT;
@@ -120,7 +120,7 @@ fn size_to_count(doc: &mut Document) -> Result<ChangeSet, String> {
             let project = doc.project();
             let netlist = project.netlist();
             let tables = TableSet::builtin();
-            let sizes = size_wires(project, &netlist, &tables);
+            let sizes = size_wires_for_drawing(project, &netlist, &tables);
             let mut raise: BTreeMap<WireId, f64> = sizes
                 .undersized()
                 .filter_map(|s| Some((s.wire, s.required_mm2?)))

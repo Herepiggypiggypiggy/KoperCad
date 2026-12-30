@@ -297,6 +297,9 @@ tag = "=GNT+CAB-Q11"
 description = "Hoist motor protection"
 catalog = ["Siemens", "3RV2011-1KA10"]
 
+[device.props]
+setting_a = 12.0
+
 
 [[device]]
 tag = "=GNT+CAB-K11"

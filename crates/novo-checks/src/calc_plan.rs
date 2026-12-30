@@ -273,7 +273,21 @@ pub fn plan_inputs(project: &Project, netlist: &Netlist, ratings: bool) -> Vec<P
                 .iter()
                 .find(|(r, _)| *r + 1e-9 >= rating)
                 .map(|(_, mm2)| *mm2);
-            let needed = sizes.get(wire.id).and_then(|s| s.required_mm2);
+            // Drawn for the air the wire will see, which may be warmer than
+            // the 30 °C the wire list judges an unstated wire at.
+            let (ambient, _) = crate::wire_size::proposal_ambient_c(project, wire);
+            let needed = sizes.get(wire.id).and_then(|s| {
+                let warm = crate::wire_size::smallest_for_current(
+                    &crate::calc::tables::TableSet::builtin(),
+                    s.design_a,
+                    s.insulation,
+                    s.method,
+                    s.loaded,
+                    ambient,
+                    s.grouped_circuits,
+                );
+                s.required_mm2.map(|r| warm.map_or(r, |w| w.max(r)))
+            });
             let Some(mm2) = [for_device, needed].into_iter().flatten().reduce(f64::max) else {
                 continue;
             };

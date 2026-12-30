@@ -307,7 +307,36 @@ pub fn plan(project: &Project, tables: &TableSet, jobs: &[WireCutJob]) -> Autopi
             .filter_map(|w| needs.get(*w))
             .filter_map(|n| n.required_mm2.map(|s| (s, n.design_a)))
             .max_by(|a, c| a.0.total_cmp(&c.0));
-        let sized = size_wire(b, length, is_estimate(&job.basis), tables, supply_v, limit);
+        // Never chosen for cooler air than the wire will see.
+        let (ambient_c, assumed) = project.wire(*first).map_or((b.ambient_c, false), |w| {
+            novo_checks::wire_size::proposal_ambient_c(project, w)
+        });
+        let mut at_ambient = b.clone();
+        at_ambient.ambient_c = ambient_c;
+        let mut sized = size_wire(
+            &at_ambient,
+            length,
+            is_estimate(&job.basis),
+            tables,
+            supply_v,
+            limit,
+        );
+        if let Ok(s) = &mut sized {
+            if assumed {
+                s.reason.push_str(&format!(
+                    "; {} °C assumed, no temperature stated",
+                    fmt(ambient_c)
+                ));
+            }
+            let judged = wires
+                .iter()
+                .filter_map(|w| needs.get(*w))
+                .any(|n| n.for_short_circuit_mm2.is_some());
+            if b.protecting.is_some() && !judged {
+                s.reason
+                    .push_str("; short circuit not judged, no let-through energy stated");
+            }
+        }
         let sized = match (sized, needed) {
             (Ok(mut s), Some((section, amps))) if section > s.section + 1e-9 => {
                 s.section = section;
@@ -764,7 +793,11 @@ fn size_wire(
     }
     let mut at = ladder
         .iter()
-        .position(|(_, iz0, _)| *iz0 * derating + 1e-9 >= current)
+        // A planning cap is already a limit for a warm panel: only bunching
+        // lowers it further.
+        .position(|(_, iz0, table)| {
+            *iz0 * if *table { derating } else { grouping } + 1e-9 >= current
+        })
         .ok_or_else(|| {
             format!(
                 "{} A is more than the largest listed section carries; size it by hand",
@@ -844,7 +877,7 @@ fn size_wire(
     } else {
         reason.push_str(&format!(
             "{} A (a low planning cap, below the first table row)",
-            fmt(iz0 * derating)
+            fmt(iz0 * grouping)
         ));
     }
     reason.push_str(&format!(", enough for {} A; {drop_note}", fmt(current)));

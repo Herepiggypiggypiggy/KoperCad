@@ -1,0 +1,18 @@
+@title Autopilot: a run with no stated load is sized for its protective device, at 40 °C
+@area Reports
+# Where: Search (Ctrl+K) > Autopilot. A section proposed for a wire with no stated load now follows the
+# rating of the fuse or breaker in front of it, and the reason says the temperature it assumed.
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text autopilot
+wait 8
+key Enter
+wait 30
+shot autopilot-open
+click_text "Not behind a protective device  ·  16 changes"
+wait 8
+expect "°C assumed, no temperature stated"
+shot autopilot-reason
+check_layout
