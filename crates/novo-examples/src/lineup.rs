@@ -1898,10 +1898,13 @@ impl Lineup {
         let sectioned = self.sectioned();
         self.generate_with(|s| {
             if sectioned {
-                self.draw_sections(s)
+                self.draw_sections(s)?;
             } else {
-                self.draw_single(s)
+                self.draw_single(s)?;
             }
+            // Operator buttons and emergency stops are reached without opening the cabinet.
+            field::every_cabinet_pilot_on_the_door(s);
+            Ok(())
         })
     }
 
