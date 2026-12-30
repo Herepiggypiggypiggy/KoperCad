@@ -15,7 +15,8 @@ use novo_symbols::Pack;
 use serde::{Deserialize, Serialize};
 
 use super::{circuit_of, points, rooms, scale_of, switching};
-use crate::protection::{earth_fault, rcd};
+use crate::protection::earth_fault::{self, Supply};
+use crate::protection::rcd;
 
 /// Page property holding the baths and showers, as JSON text.
 pub const KEY_WET: &str = "plan.wet";
@@ -163,12 +164,17 @@ pub fn problems(project: &Project) -> Vec<(String, Vec<SymbolId>)> {
             Some(c) if c.protected_by_rcd(BATHROOM_RCD_MA) => continue,
             Some(_) => "feeds a bathroom without an RCD of 30 mA or less",
             None if own => continue,
-            // SELV and PELV circuits need no RCD (701.415.1).
-            None if earth_fault::feeds_extra_low(project, &netlist, circuit.device) => continue,
-            None => {
-                "feeds a bathroom and the RCD check could not run (it needs a rated current \
-                 and wires on the breaker): check that it has an RCD of 30 mA or less"
-            }
+            None => match earth_fault::supply_of(project, &netlist, circuit.device) {
+                // SELV and PELV circuits need no RCD (701.415.1).
+                Supply::ExtraLow => continue,
+                Supply::HighDirect => {
+                    "feeds a bathroom with direct current above 120 V: check its protection"
+                }
+                Supply::Other => {
+                    "feeds a bathroom and the RCD check could not run (it needs a rated \
+                     current and wires on the breaker): check that it has an RCD of 30 mA or less"
+                }
+            },
         };
         out.push((
             format!(

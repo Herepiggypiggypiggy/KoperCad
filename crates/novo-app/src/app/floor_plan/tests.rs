@@ -656,4 +656,25 @@ fn an_extra_low_voltage_circuit_is_not_sent_looking_for_an_rcd() {
     })
     .unwrap();
     assert_eq!(about_f1(&d), 0);
+    // 220 V DC is no SELV or PELV.
+    let doc = d.app.backend.document_mut().unwrap();
+    doc.transact("220 V", |tx| {
+        let ids: Vec<_> = tx.project().potentials().map(|p| p.id).collect();
+        for id in ids {
+            tx.update::<novo_core::Potential>(id, |p| {
+                if p.kind == PotentialKind::DcPositive {
+                    p.voltage = Some(220.0);
+                }
+            })?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    let notes = wet::problems(d.doc().project());
+    assert!(
+        notes
+            .iter()
+            .any(|p| p.0.starts_with("F1: ") && p.0.contains("direct current above 120 V")),
+        "{notes:?}"
+    );
 }

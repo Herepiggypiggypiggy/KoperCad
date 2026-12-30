@@ -289,14 +289,46 @@ fn switches_extra_low(project: &Project, netlist: &Netlist, symbols: &[&SymbolIn
     })
 }
 
-/// [`switches_extra_low`] by device, for checks that need to know why the
-/// study left a circuit out.
-pub(crate) fn feeds_extra_low(project: &Project, netlist: &Netlist, device: DeviceId) -> bool {
+/// The voltage a device's circuit carries, for checks that need to know why
+/// the study left it out.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Supply {
+    /// At most 120 V DC or 50 V AC: what SELV and PELV allow.
+    ExtraLow,
+    /// Direct current above that.
+    HighDirect,
+    Other,
+}
+
+/// [`Supply`] of a device. A stated voltage above the limit on any pin wins
+/// over the kind, as L- of a direct current system often states none.
+pub(crate) fn supply_of(project: &Project, netlist: &Netlist, device: DeviceId) -> Supply {
     let symbols: Vec<_> = project
         .symbols()
         .filter(|s| device_of(s) == Some(device))
         .collect();
-    switches_extra_low(project, netlist, &symbols)
+    if !switches_extra_low(project, netlist, &symbols) {
+        return Supply::Other;
+    }
+    let high = symbols.iter().filter(|s| protective(s)).any(|s| {
+        (0..s.pins.len())
+            .filter_map(|p| u16::try_from(p).ok())
+            .filter_map(|p| netlist.potential_of(Endpoint::pin(s.id, p)))
+            .filter_map(|p| project.potential(p))
+            .any(|p| {
+                let direct = matches!(
+                    p.kind,
+                    PotentialKind::DcPositive | PotentialKind::DcNegative
+                );
+                p.voltage
+                    .is_some_and(|v| v.abs() > if direct { 120.0 } else { 50.0 })
+            })
+    });
+    if high {
+        Supply::HighDirect
+    } else {
+        Supply::ExtraLow
+    }
 }
 
 /// A symbol that protects its circuit against overcurrent.
