@@ -548,19 +548,18 @@ pub fn suggestions_for_device_loaded<'c>(
         return Vec::new();
     };
     let need = DeviceNeed::of(project, device);
-    let sized;
-    let device = match loads.get(&device.id).filter(|_| {
-        crate::rating::is_rated(need.role) && crate::rating::demand(device, need.role).is_none()
-    }) {
-        Some(&amps) => {
+    // A device that states no current of its own is sized for the motor behind it.
+    let sized = loads
+        .get(&device.id)
+        .filter(|_| {
+            crate::rating::is_rated(need.role) && crate::rating::demand(device, need.role).is_none()
+        })
+        .map(|&amps| {
             let mut copy = device.clone();
             copy.properties
                 .insert("current_a".into(), novo_core::Value::Float(amps));
-            sized = copy;
-            &sized
-        }
-        None => device,
-    };
+            copy
+        });
     let code = match device.kind {
         DeviceKind::TerminalStrip => "X",
         _ => device.tag.letter_code(),
@@ -583,8 +582,31 @@ pub fn suggestions_for_device_loaded<'c>(
             .collect();
     }
     if !searching {
-        // Stable: equal matches keep the catalog's order.
-        hits.sort_by_key(|h| (std::cmp::Reverse(h.fit.percent), is_high_current(h.part)));
+        // A part too small for the motor is not a suggestion (a search still finds it).
+        if let Some(sized) = &sized {
+            hits.retain(|h| {
+                !matches!(
+                    crate::rating::sizing(h.part, sized, need.role),
+                    Sizing::TooSmall(_)
+                )
+            });
+        }
+        // Stable: equal matches keep the catalog's order. Behind a motor the smallest part
+        // that carries it comes first.
+        hits.sort_by_key(|h| {
+            let carries = sized
+                .as_ref()
+                .map(|_| match crate::rating::limit(h.part, need.role) {
+                    Some(crate::rating::Limit::Upto(a)) => (a * 100.0) as u64,
+                    Some(crate::rating::Limit::Range(_, max)) => (max * 100.0) as u64,
+                    None => u64::MAX,
+                });
+            (
+                std::cmp::Reverse(h.fit.percent),
+                is_high_current(h.part),
+                carries,
+            )
+        });
     }
     hits.truncate(limit);
     hits

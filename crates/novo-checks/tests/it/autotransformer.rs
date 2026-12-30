@@ -251,3 +251,28 @@ fn contactor_findings(doc: &Document) -> Vec<String> {
         .filter(|m| m.contains("AC-3"))
         .collect()
 }
+
+/// The Devices drawer proposes from the suggestion list: for an 11 kW motor no
+/// contactor or overload relay there is smaller than what the check then wants.
+#[test]
+fn the_suggestions_for_a_loaded_contactor_carry_its_current() {
+    let (mut doc, [motor, _, k1, k2, k3]) = starter();
+    doc.transact("Motor", |tx| {
+        tx.set_property(motor, "power_kw", Some(11.0.into()))
+    })
+    .unwrap();
+    let loads = novo_checks::motor_loads(doc.project());
+    let catalog = novo_parts::Catalog::starter();
+    for k in [k1, k2, k3] {
+        let hits =
+            novo_parts::suggestions_for_device_loaded(&catalog, doc.project(), k, "", 8, &loads);
+        assert!(!hits.is_empty());
+        for hit in &hits {
+            if let Some(a) = hit.part.data.get("ac3_current_a").and_then(number) {
+                assert!(a >= loads[&k], "{} {a}", hit.part.order_number);
+            }
+        }
+        let first = hits[0].part.data.get("ac3_current_a").and_then(number);
+        assert_eq!(first, Some(25.0), "{}", hits[0].part.order_number);
+    }
+}

@@ -1,0 +1,34 @@
+@title Autotransformer starter: parts are assigned to its contactors and Issues agrees with them
+@area Schematic
+@sizes 1366x768
+# PW-A-032: sizing and checking must use one current.
+click_text "New project"
+wait 20
+try key ctrl+k
+wait 3
+text place macro
+wait 5
+key Enter
+wait 10
+click 1205 103
+key ctrl+a
+text autotransformer
+wait 5
+click_text "Autotransformer starter" Label
+wait 10
+shot 01-parameters
+click 1154 193
+wait 3
+key ctrl+a
+text 11
+key Enter
+wait 5
+click_text Place Button
+wait 20
+click 560 300
+wait 20
+key Escape
+wait 10
+click_text "Choose parts"
+wait 20
+shot 02-choose-parts
