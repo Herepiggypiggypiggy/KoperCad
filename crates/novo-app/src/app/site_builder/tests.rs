@@ -1953,3 +1953,72 @@ fn a_building_board_takes_the_sites_fault_current_and_refuses_what_its_breakers_
         }
     }
 }
+
+#[test]
+fn a_pump_station_and_a_conveyor_drawn_by_their_generator_get_the_plc_contacts() {
+    let palette = example_palette();
+    let ratings = super::logic::ratings(None);
+    // The palette's modules are the kits', which `ratings(None)` does not know.
+    let mut ratings = ratings;
+    for d in kit_descriptors() {
+        ratings.insert(d.module.id.to_string(), d);
+    }
+    let mut site = Site::new("T");
+    super::example::pumping_line(&mut site, &palette).unwrap();
+    let routes = super::example::routes(&site);
+    let signals = super::plc_pages::plan(&site, &routes, &ratings);
+    let linked = super::plc_pages::with_links(&site, &signals);
+
+    let points = |doc: &novo_core::Document| -> Vec<String> {
+        let mut v: Vec<String> = doc
+            .project()
+            .symbols()
+            .filter_map(|x| match &x.role {
+                novo_core::SymbolRole::Interruption { name } if name.starts_with("PLC.") => {
+                    Some(name.clone())
+                }
+                _ => None,
+            })
+            .collect();
+        v.sort();
+        v
+    };
+    let plc = super::plc_pages::build(&site, &signals).unwrap();
+    let mut drawn = Vec::new();
+    for inst in linked
+        .instances
+        .values()
+        .filter(|i| super::machine::takes_plc(i))
+    {
+        let wizard = super::machine::wizard(&linked, inst);
+        let doc = super::machine::build(&inst.wizard["generator"], &wizard).unwrap();
+        let tag = super::feeders::tag_of(inst);
+        let mut wired: Vec<String> = signals
+            .groups
+            .iter()
+            .filter_map(|g| g.link.clone())
+            .filter(|l| l.starts_with(&format!("PLC.{tag}.")))
+            .collect();
+        wired.sort();
+        assert_eq!(points(&doc), wired, "{}", inst.name);
+        for name in points(&doc) {
+            assert!(points(&plc).contains(&name), "{name}");
+        }
+        let errors: Vec<String> = novo_checks::check(doc.project())
+            .into_iter()
+            .filter(|p| p.severity == novo_checks::Severity::Error)
+            .map(|p| p.message)
+            .collect();
+        assert_eq!(errors, Vec::<String>::new(), "{}", inst.name);
+        drawn.push(tag);
+    }
+    assert!(!drawn.is_empty());
+    for tag in &drawn {
+        assert!(
+            !signals.open.iter().any(|(s, _)| s.contains(tag.as_str())),
+            "{tag}: {:?}",
+            signals.open
+        );
+    }
+    println!("drawn {drawn:?} open {:?}", signals.open);
+}

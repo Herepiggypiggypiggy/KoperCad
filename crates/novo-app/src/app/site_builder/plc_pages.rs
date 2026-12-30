@@ -51,7 +51,7 @@ pub(super) fn plan(site: &Site, plan: &PlanData, ratings: &Ratings) -> Signals {
                 (Channel::DigitalIn, "run_fb") => "FB",
                 _ => return None,
             };
-            super::feeders::feeds(ratings, site, inst)
+            (super::feeders::feeds(ratings, site, inst) || super::machine::takes_plc(inst))
                 .then(|| super::feeders::link_name(inst, what))
         });
         // A relay whose contact goes nowhere, or a feedback drawn as a stand-in sensor.
@@ -88,6 +88,27 @@ pub(super) fn plan(site: &Site, plan: &PlanData, ratings: &Ratings) -> Signals {
             "{} PLC signal(s) do not reach their machine's own circuit: marked NOT WIRED on the PLC pages",
             out.open.len()
         ));
+    }
+    out
+}
+
+/// The site with, on each machine whose own drawings take the PLC, the names of the points that
+/// join them: the machine's generator draws them.
+pub(super) fn with_links(site: &Site, s: &Signals) -> Site {
+    let mut out = site.clone();
+    for inst in out.instances.values_mut() {
+        if !super::machine::takes_plc(inst) {
+            continue;
+        }
+        for (key, what) in [
+            (super::machine::PLC_RUN, "RUN"),
+            (super::machine::PLC_FB, "FB"),
+        ] {
+            let name = super::feeders::link_name(inst, what);
+            if s.groups.iter().any(|g| g.link.as_ref() == Some(&name)) {
+                inst.wizard.insert(key.to_owned(), name);
+            }
+        }
     }
     out
 }
