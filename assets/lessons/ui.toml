@@ -678,6 +678,10 @@ text_nl = "Niveaus"
 text = "completed on {date}"
 text_nl = "afgerond op {date}"
 
+[progress_outside_levels]
+text = "Not part of a level"
+text_nl = "Niet bij een niveau"
+
 [progress_topics]
 text = "Topics"
 text_nl = "Onderwerpen"

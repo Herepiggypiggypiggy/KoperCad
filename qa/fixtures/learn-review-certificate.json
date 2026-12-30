@@ -1,0 +1,26 @@
+{
+ "format": 1,
+ "lessons": {
+  "cooling-selection": {
+   "version": 1,
+   "done": [
+    "why",
+    "open-cabinet",
+    "heat-on",
+    "proposal",
+    "add",
+    "after",
+    "done"
+   ],
+   "completed": "2026-12-20"
+  }
+ },
+ "missed": [
+  {
+   "lesson": "predict-the-starter",
+   "step": "guess-hold",
+   "due": "2020-01-01"
+  }
+ ],
+ "certificate_name": "Test Learner"
+}
