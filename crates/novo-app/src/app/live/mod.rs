@@ -3711,7 +3711,12 @@ impl NovoApp {
             self.learn_event(novo_learn::Event::Clicked("live.pole".to_owned()));
         }
         if let Some(doc) = self.backend.document() {
-            self.wb.live.press(doc.project(), symbol, group);
+            // A button latched by Shift+click is already down: a plain press changes nothing.
+            // It used to open the poles while the mouse was down, so a motor's release step
+            // ticked while the motor ran on (B7-1097).
+            if !self.wb.live.latched(doc.project(), symbol) {
+                self.wb.live.press(doc.project(), symbol, group);
+            }
         }
     }
 
@@ -3752,7 +3757,7 @@ impl NovoApp {
         let text = if self.wb.live.defects.any_masked() {
             format!("{name} does not stay on")
         } else {
-            format!("{name} has tripped. Repair it under In the plant now, then it stays on")
+            format!("{name} has tripped. Reset it under In the plant now, then it stays on")
         };
         self.wb.live.refused = Some(Refused { id, tag, text });
         true
