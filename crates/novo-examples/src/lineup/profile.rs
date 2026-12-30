@@ -119,10 +119,16 @@ pub fn profile(i: &ProfileInput) -> Result<ProfileResult, LineupError> {
         .collect();
     let peak = hourly.iter().copied().fold(0.0, f64::max);
     let energy: f64 = hourly.iter().sum();
-    let load_factor = energy / 24.0 / peak;
+    // Nothing running (a share of 0) has no peak and no load factor to divide by.
+    let load_factor = if peak > 0.0 {
+        energy / 24.0 / peak
+    } else {
+        0.0
+    };
     let peak_a = peak * 1000.0 / (3f64.sqrt() * i.volts * i.pf);
-    // The diversity in the lineup check is on the connected shaft power.
-    let implied = peak / i.connected_kw;
+    // The diversity in the lineup check is on the connected shaft power; the profile is electrical
+    // power, so the motor efficiency comes off first.
+    let implied = peak * i.efficiency / i.connected_kw;
     let verdict = if implied > i.design_diversity * 1.1 {
         format!(
             "this profile peaks at {:.0} % of the connected load, above the diversity of {:.0} % the lineup was sized with: the incomer and the busbar may be too small",

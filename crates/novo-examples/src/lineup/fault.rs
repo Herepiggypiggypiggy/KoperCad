@@ -1,6 +1,8 @@
-//! Short circuit at the motor end of every feeder of a lineup: the prospective current there from
-//! the supply and the motor cable, compared with the breaking capacity of the motor protection,
-//! and the smallest current compared with what the magnetic release needs to trip.
+//! Short circuit at the motor end of every feeder of a lineup. The breaker sits at the bus end of
+//! the cable and has to clear a fault at its own terminals, so the breaking capacity is compared
+//! with the current at the bus. The magnetic release is compared with the smallest current, an
+//! earth fault at the motor end (phase conductor and a protective conductor of the same section
+//! in the loop).
 //!
 //! Design aid, estimate. The supply is taken as a pure reactance from its short-circuit current at
 //! the bus (voltage factor 1), the cable by its resistance and a reactance per metre; the
@@ -48,9 +50,11 @@ pub const MOTOR_X: f64 = 4.5;
 #[derive(Debug, Clone, PartialEq)]
 pub struct FeederResult {
     pub name: String,
-    /// Largest three-phase current at the motor end, kA.
+    /// Largest three-phase current at the motor end, kA (information: the breaker itself sees the
+    /// bus current).
     pub ik_max_ka: f64,
-    /// Smallest current at the motor end, kA.
+    /// Smallest current at the motor end, kA: an earth fault through the phase conductor and a
+    /// protective conductor of the same section, at the supply minimum.
     pub ik_min_ka: f64,
     pub breaking_ok: bool,
     /// Smallest current against what the release needs; `None` without a setting.
@@ -106,12 +110,15 @@ pub fn check_faults(i: &FaultInput) -> Result<FaultResult, LineupError> {
         let r_hot = RHO_HOT * f.cable_m / f.cable_mm2;
         let xc = X_CABLE * f.cable_m;
         let ik_max = current_ka(i.volts, r_cold, xs_max + xc);
-        let ik_min = current_ka(i.volts, r_hot, xs_min + xc);
+        // Earth fault: phase to PE through the cable, so the loop has twice the cable's resistance
+        // and (planning) the supply and cable reactance once more; the voltage is phase to earth.
+        let ik_min = i.volts / 3f64.sqrt() / (2.0 * r_hot).hypot(xs_min + 2.0 * xc) / 1000.0;
         out.push(FeederResult {
             name: f.name.clone(),
             ik_max_ka: ik_max,
             ik_min_ka: ik_min,
-            breaking_ok: ik_max <= i.breaking_ka,
+            // The breaker clears a fault at its own terminals, where the bus current is.
+            breaking_ok: i.ik_bus_ka <= i.breaking_ka,
             release_ok: f
                 .setting_max_a
                 .map(|a| ik_min * 1000.0 >= RELEASE_X * a * 1.25),
@@ -122,13 +129,13 @@ pub fn check_faults(i: &FaultInput) -> Result<FaultResult, LineupError> {
     let mut notes = Vec::new();
     if out.iter().any(|f| !f.breaking_ok) {
         notes.push(format!(
-            "At least one motor end sees more than the {:.0} kA breaking capacity: back-up protection, a higher rated breaker or a longer cable",
+            "The bus current is above the {:.0} kA breaking capacity of the motor protection, which has to clear a fault at its own terminals: back-up protection or a breaker with a higher breaking capacity (a longer cable does not help)",
             i.breaking_ka
         ));
     }
     if out.iter().any(|f| f.release_ok == Some(false)) {
         notes.push(
-            "At least one feeder is too long for its magnetic release to trip at the smallest fault current: a larger cable or a lower setting".into(),
+            "At least one feeder is too long for its magnetic release to trip at the smallest fault current (an earth fault at the motor): a larger cable or a lower setting".into(),
         );
     }
     Ok(FaultResult {
@@ -163,15 +170,15 @@ pub fn report_text(i: &FaultInput, r: &FaultResult) -> String {
         };
         let _ = writeln!(
             out,
-            "{}: {:.0} m of {:.1} mm2, max {:.2} kA ({}), min {:.2} kA ({})",
+            "{}: {:.0} m of {:.1} mm2, three-phase {:.2} kA at the motor end ({}), earth fault {:.2} kA ({})",
             f.name,
             c.cable_m,
             c.cable_mm2,
             f.ik_max_ka,
             if f.breaking_ok {
-                "within breaking capacity"
+                "bus current within breaking capacity"
             } else {
-                "ABOVE breaking capacity"
+                "bus current ABOVE breaking capacity"
             },
             f.ik_min_ka,
             release
@@ -180,7 +187,7 @@ pub fn report_text(i: &FaultInput, r: &FaultResult) -> String {
     for n in &r.notes {
         let _ = writeln!(out, "\nAttention: {n}");
     }
-    out.push_str("\nThe supply is a pure reactance, the cable has resistance and 0.08 mohm per metre of reactance, the magnetic release trips at 13 times the largest setting with a quarter margin, running motors add 4.5 times their rated current: all planning values. A network calculation and the maker's breaker data decide.\n");
+    out.push_str("\nThe supply is a pure reactance, the cable has resistance and 0.08 mohm per metre of reactance, the earth-fault loop is the phase conductor and a protective conductor of the same section, the magnetic release trips at 13 times the largest setting with a quarter margin, running motors add 4.5 times their rated current: all planning values. A network calculation and the maker's breaker data decide.\n");
     out
 }
 
@@ -196,9 +203,23 @@ pub fn mm2_of_article(article: &str) -> Option<f64> {
 }
 
 /// The largest value of a setting range such as `3.5-5 A`.
-pub fn setting_max_a(range: &str) -> Option<f64> {
-    let (_, hi) = range.split_once('-')?;
-    hi.trim().trim_end_matches('A').trim().parse().ok()
+pub fn setting_max_a(text: &str) -> Option<f64> {
+    // The number at the start of a piece of text: "10 A" is 10.
+    fn first_number(s: &str) -> Option<f64> {
+        let s = s.trim_start();
+        let end = s
+            .find(|c: char| !(c.is_ascii_digit() || c == '.'))
+            .unwrap_or(s.len());
+        s[..end].parse().ok().filter(|v: &f64| *v > 0.0)
+    }
+    // "7-10 A, set 8.5 A" is a range with its set point: the range's largest value counts.
+    // "7.6 A (motor current)" is one value; "set 8.5 A" alone is the set point.
+    let head = text.split(',').next()?.trim();
+    let head = head.strip_prefix("set ").unwrap_or(head);
+    match head.split_once('-') {
+        Some((_, hi)) => first_number(hi),
+        None => first_number(head),
+    }
 }
 
 #[cfg(test)]
@@ -269,6 +290,33 @@ mod tests {
     }
 
     #[test]
+    fn the_breaker_clears_a_fault_at_its_own_terminals_so_a_long_cable_does_not_help() {
+        // A 25 kA breaker on a 50 kA bus is above its breaking capacity however long the cable.
+        let mut i = input(vec![feeder("Far", 2.5, 150.0)]);
+        i.ik_bus_ka = 50.0;
+        i.breaking_ka = 25.0;
+        let r = check_faults(&i).unwrap();
+        assert!(!r.feeders[0].breaking_ok);
+        assert!(
+            r.notes[0].contains("a longer cable does not help"),
+            "{:?}",
+            r.notes
+        );
+        // The same bus current within a 50 kA breaker is fine.
+        i.breaking_ka = 50.0;
+        assert!(check_faults(&i).unwrap().feeders[0].breaking_ok);
+    }
+
+    #[test]
+    fn the_smallest_current_is_an_earth_fault_about_half_the_three_phase_one() {
+        // 80 m of 4 mm2 hot: R = 0.45 ohm; three-phase about 513 A, the earth-fault loop (phase plus
+        // an equal PE) 0.9 ohm: about 256 A at phase voltage.
+        let r = check_faults(&input(vec![feeder("Motor", 4.0, 80.0)])).unwrap();
+        let min = r.feeders[0].ik_min_ka * 1000.0;
+        assert!((min - 256.0).abs() < 4.0, "{min}");
+    }
+
+    #[test]
     fn articles_and_ranges_are_read() {
         assert_eq!(mm2_of_article("CABLE-4G2.5"), Some(2.5));
         assert_eq!(mm2_of_article("CABLE-7G1.5"), Some(1.5));
@@ -277,6 +325,10 @@ mod tests {
         assert_eq!(setting_max_a("3.5-5 A"), Some(5.0));
         assert_eq!(setting_max_a("14-20 A"), Some(20.0));
         assert_eq!(setting_max_a(""), None);
+        // What the lineup documents write: a range with its set point, a motor current, a set point.
+        assert_eq!(setting_max_a("7-10 A, set 8.5 A"), Some(10.0));
+        assert_eq!(setting_max_a("7.6 A (motor current)"), Some(7.6));
+        assert_eq!(setting_max_a("set 8.5 A"), Some(8.5));
     }
 
     #[test]

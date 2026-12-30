@@ -140,7 +140,7 @@ pub struct BusbarReport {
     pub peak_ka: f64,
     /// Largest force on the middle phase over one span, N.
     pub force_n: f64,
-    /// Force on one support, N.
+    /// Force on a middle support of a continuous bar, N (an end support takes half).
     pub support_n: f64,
     pub bending_mpa: f64,
     pub bending_limit_mpa: f64,
@@ -167,10 +167,13 @@ const MU0_OVER_2PI: f64 = 2.0e-7;
 const THREE_PHASE: f64 = 0.866;
 
 fn section_modulus_mm3(i: &BusbarInput) -> f64 {
+    // On edge (the default) the bars stand on their thin side and the broad side faces the next
+    // phase, so the force bends the bar about its weak axis (w t^2 / 6); flat, the thin edge faces
+    // the next phase and the strong axis resists (t w^2 / 6).
     let one = if i.on_edge {
-        i.thickness_mm * i.width_mm * i.width_mm / 6.0
-    } else {
         i.width_mm * i.thickness_mm * i.thickness_mm / 6.0
+    } else {
+        i.thickness_mm * i.width_mm * i.width_mm / 6.0
     };
     one * i.bars_per_phase as f64
 }
@@ -224,7 +227,8 @@ pub fn check(i: &BusbarInput) -> Result<BusbarReport, LineupError> {
     let m = i.material;
     let area = i.width_mm * i.thickness_mm * i.bars_per_phase as f64;
     let n = peak_factor(i.ik_ka);
-    let ip = n * i.ik_ka * 2f64.sqrt() * 1000.0; // A
+    // Table 7's n is already the ratio of the peak to the rms value: no second factor of sqrt 2.
+    let ip = n * i.ik_ka * 1000.0; // A
     let span = i.support_spacing_mm / 1000.0;
     let a = i.phase_spacing_mm / 1000.0;
     let force = THREE_PHASE * MU0_OVER_2PI * ip * ip * span / a;
@@ -280,7 +284,8 @@ pub fn check(i: &BusbarInput) -> Result<BusbarReport, LineupError> {
         peak_factor: n,
         peak_ka: ip / 1000.0,
         force_n: force,
-        support_n: force / 2.0,
+        // A middle support of a continuous bar takes a whole span of the force, an end support half.
+        support_n: force,
         bending_mpa: bending,
         bending_limit_mpa: limit,
         mech_limit_ka: mech_limit,
@@ -365,14 +370,14 @@ pub fn report_text(i: &BusbarInput, r: &BusbarReport) -> String {
         i.ik_ka, i.duration_s, r.peak_factor, r.peak_ka
     ));
     out.push_str(&format!(
-        "Force on the middle phase over one span {:.0} N, on one support {:.0} N\n",
+        "Force on the middle phase over one span {:.0} N, on a middle support {:.0} N (an end support takes half)\n",
         r.force_n, r.support_n
     ));
     for (text, ok) in &r.verdicts {
         out.push_str(&format!("{}: {text}\n", if *ok { "OK" } else { "ABOVE" }));
     }
     out.push_str(
-        "\nThe force is the force between parallel conductors with a planning factor of 0.866 for the middle phase, the stress is that of a bar on two supports. The supports, the bolts and the busbar system as a whole are verified with the maker's data.\n",
+        "\nThe force is the force between parallel conductors with a planning factor of 0.866 for the middle phase, the stress is that of a bar on two supports. The force between the bars of one phase is not counted. The supports, the bolts and the busbar system as a whole are verified with the maker's data.\n",
     );
     out
 }
@@ -384,17 +389,44 @@ mod tests {
     #[test]
     fn force_matches_the_textbook_value() {
         // Two conductors, 50 kA peak, 0.5 m span, 0.1 m apart: 2e-7 * 50000^2 * 0.5 / 0.1 = 2500 N
-        // (before the 0.866 planning factor). 25 kA rms with n = 2.0 is 70.7 kA peak.
+        // (before the 0.866 planning factor). 20 kA rms with n = 2.0 is 40 kA peak (n is peak over rms).
         let i = BusbarInput {
             ik_ka: 20.0,
             ..BusbarInput::default()
         };
         let r = check(&i).unwrap();
-        let ip = 2.0 * 20.0 * 2f64.sqrt() * 1000.0;
+        let ip = 2.0 * 20.0 * 1000.0;
         assert!((r.peak_ka * 1000.0 - ip).abs() < 1.0, "{}", r.peak_ka);
         let by_hand = 0.866 * 2.0e-7 * ip * ip * 0.5 / 0.1;
         assert!((r.force_n - by_hand).abs() < 1.0, "{}", r.force_n);
-        assert!((by_hand - 0.866 * 3200.0).abs() < 1.0);
+        assert!((by_hand - 0.866 * 2.0e-7 * 40000.0f64.powi(2) * 5.0).abs() < 1.0);
+    }
+
+    #[test]
+    fn the_peak_of_25_ka_is_52_5_ka_and_a_60_by_10_bar_on_edge_bends_about_its_weak_axis() {
+        let r = check(&BusbarInput {
+            ik_ka: 25.0,
+            width_mm: 60.0,
+            thickness_mm: 10.0,
+            bars_per_phase: 1,
+            on_edge: true,
+            ..BusbarInput::default()
+        })
+        .unwrap();
+        assert!((r.peak_ka - 52.5).abs() < 1e-9, "{}", r.peak_ka);
+        let flat = check(&BusbarInput {
+            ik_ka: 25.0,
+            width_mm: 60.0,
+            thickness_mm: 10.0,
+            bars_per_phase: 1,
+            on_edge: false,
+            ..BusbarInput::default()
+        })
+        .unwrap();
+        // w t^2 / 6 = 1000 mm3 against t w^2 / 6 = 6000 mm3: six times the stress.
+        assert!((r.bending_mpa / flat.bending_mpa - 6.0).abs() < 1e-9);
+        // The middle support takes a whole span of the force.
+        assert!((r.support_n - r.force_n).abs() < 1e-9);
     }
 
     #[test]

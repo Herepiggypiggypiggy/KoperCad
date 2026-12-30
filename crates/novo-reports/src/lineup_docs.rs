@@ -208,7 +208,7 @@ pub fn feeders(project: &Project) -> Vec<Feeder> {
             .to_owned();
         let cable = cable_of(&plant, n);
         let motor_current_a = part_of(motor)
-            .and_then(|p| p.properties.get("motor_current_a"))
+            .and_then(|p| p.properties.get("rated_current_a"))
             .and_then(num);
         let mut loss_w: Option<f64> = None;
         for code in [

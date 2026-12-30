@@ -1925,6 +1925,12 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
             return;
         };
         let feeders = lineup_docs::feeders(doc.project());
+        // Feeders whose motor power is unknown are left out of the plan, and the report says so.
+        let left_out: Vec<String> = feeders
+            .iter()
+            .filter(|f| f.motor_kw.is_none())
+            .map(|f| format!("{} ({})", f.name, f.breaker_tag))
+            .collect();
         let motors: Vec<Motor> = feeders
             .iter()
             .filter_map(|f| {
@@ -1968,7 +1974,14 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
         match plan(&input) {
             Ok(p) => {
                 self.wb.addons.sizing_title = Some("Motor starting");
-                self.wb.addons.sizing_report = Some(report_text(&input, &p));
+                let mut text = report_text(&input, &p);
+                if !left_out.is_empty() {
+                    text.push_str(&format!(
+                        "\nNot in the plan, no motor power on their part: {}\n",
+                        left_out.join(", ")
+                    ));
+                }
+                self.wb.addons.sizing_report = Some(text);
             }
             Err(e) => self.message(Level::Info, &e.0),
         }
@@ -2036,7 +2049,19 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
             self.message(Level::Info, "The fault check needs an open lineup project.");
             return;
         };
-        let feeders: Vec<FeederFault> = novo_reports::lineup_docs::feeders(doc.project())
+        let all = novo_reports::lineup_docs::feeders(doc.project());
+        // Feeders without a motor power, cable section or cable length cannot be checked; the
+        // report names them instead of leaving them out silently.
+        let left_out: Vec<String> = all
+            .iter()
+            .filter(|f| {
+                f.motor_kw.is_none()
+                    || f.cable_m.is_none()
+                    || (f.cable_mm2.is_none() && mm2_of_article(&f.cable_article).is_none())
+            })
+            .map(|f| format!("{} ({})", f.name, f.breaker_tag))
+            .collect();
+        let feeders: Vec<FeederFault> = all
             .iter()
             .filter_map(|f| {
                 Some(FeederFault {
@@ -2076,7 +2101,14 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
         match check_faults(&input) {
             Ok(r) => {
                 self.wb.addons.sizing_title = Some("Fault check");
-                self.wb.addons.sizing_report = Some(report_text(&input, &r));
+                let mut text = report_text(&input, &r);
+                if !left_out.is_empty() {
+                    text.push_str(&format!(
+                        "\nNot checked, data missing (motor power, cable section or length): {}\n",
+                        left_out.join(", ")
+                    ));
+                }
+                self.wb.addons.sizing_report = Some(text);
             }
             Err(e) => self.message(Level::Info, &e.0),
         }

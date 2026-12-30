@@ -235,9 +235,10 @@ pub fn simulate(i: &TransferInput) -> Result<TransferResult, LineupError> {
             None
         };
         if let (Some(w), None) = (want, switching_to) {
-            // A bus that is dead already needs no dead time; a live one opens first.
+            // A bus that went dead keeps the dead time from the moment it went dead (motors that run
+            // down still carry voltage); a live one opens first.
             let wait = if load == Load::Dead {
-                0.0
+                (dead_from.unwrap_or(t) + i.dead_time_s - t).max(0.0)
             } else {
                 dead_from = Some(t);
                 log.push(Entry {
@@ -266,7 +267,11 @@ pub fn simulate(i: &TransferInput) -> Result<TransferResult, LineupError> {
                 }
                 log.push(Entry {
                     t,
-                    text: format!("Closes the device of {}: load on {}", w.text(), w.text()),
+                    text: format!(
+                        "The device of the other supply is open; closes the device of {}: load on {}",
+                        w.text(),
+                        w.text()
+                    ),
                 });
                 if w == Load::OnSource1 && i.second == Second::Generator {
                     gen_stop_at = Some(t + i.gen_cooldown_s);
@@ -296,6 +301,12 @@ pub fn simulate(i: &TransferInput) -> Result<TransferResult, LineupError> {
     }
     if let Some(d0) = dead_from {
         dead.push((d0, i.horizon_s));
+    }
+    if gen_running_since.is_some_and(|t0| t0 > i.horizon_s) {
+        log.push(Entry {
+            t: i.horizon_s,
+            text: "The simulated time ends before the generator takes over: lengthen it".into(),
+        });
     }
     Ok(TransferResult {
         device_a,
@@ -415,6 +426,35 @@ mod tests {
         assert!((b - a - 13.0).abs() < 0.5, "interruption {}", b - a);
         assert!(r.log.iter().any(|e| e.text.contains("generator start")));
         assert!(r.log.iter().any(|e| e.text.contains("Generator stopped")));
+    }
+
+    #[test]
+    fn the_dead_time_is_kept_after_a_loss_even_without_a_loss_delay() {
+        let r = simulate(&TransferInput {
+            loss_delay_s: 0.0,
+            dead_time_s: 2.0,
+            ..feeder()
+        })
+        .unwrap();
+        let (a, b) = r.dead[0];
+        assert!(b - a >= 2.0 - 0.11, "interruption {}", b - a);
+    }
+
+    #[test]
+    fn a_horizon_that_ends_before_the_generator_takes_over_is_said() {
+        let r = simulate(&TransferInput {
+            horizon_s: 20.0,
+            events: vec![(10.0, 1, false)],
+            ..TransferInput::default()
+        })
+        .unwrap();
+        assert!(
+            r.log
+                .iter()
+                .any(|e| e.text.contains("ends before the generator")),
+            "{:?}",
+            r.log
+        );
     }
 
     #[test]

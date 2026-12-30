@@ -114,8 +114,7 @@ pub fn size(i: &PfcInput) -> Result<PfcResult, LineupError> {
     let steps = (q / step).ceil() as usize;
     let installed = step * steps as f64;
     let q_load = i.p_kw * tan_of(i.pf_now);
-    let pf_reached =
-        (i.p_kw / (i.p_kw.powi(2) + (q_load - installed).max(0.0).powi(2)).sqrt()).min(1.0);
+    let pf_reached = i.p_kw / (i.p_kw.powi(2) + (q_load - installed).powi(2)).sqrt();
     let resonance = (i.ssc_mva * 1000.0 / installed).sqrt();
     let mut reasons = Vec::new();
     if i.nonlinear >= 0.2 {
@@ -124,10 +123,22 @@ pub fn size(i: &PfcInput) -> Result<PfcResult, LineupError> {
             i.nonlinear * 100.0
         ));
     }
-    if (3.5..=7.5).contains(&resonance) {
-        reasons.push(format!(
-            "the bank resonates with the supply near the {resonance:.1}th harmonic, close to the 5th and 7th that drives produce"
-        ));
+    // The steps switch in and out with the load: the bank resonates at the order of every step
+    // count, not only of the full bank.
+    let near: Vec<(usize, f64)> = (1..=steps)
+        .map(|k| (k, (i.ssc_mva * 1000.0 / (step * k as f64)).sqrt()))
+        .filter(|(_, h)| (3.5..=7.5).contains(h))
+        .collect();
+    if let Some((k, h)) = near.first() {
+        reasons.push(if *k == steps {
+            format!(
+                "the bank resonates with the supply near the {h:.1}th harmonic, close to the 5th and 7th that drives produce"
+            )
+        } else {
+            format!(
+                "with {k} of the {steps} steps switched in the bank resonates with the supply near the {h:.1}th harmonic, close to the 5th and 7th that drives produce"
+            )
+        });
     }
     let bank = if reasons.is_empty() {
         Bank::Plain
@@ -143,6 +154,11 @@ pub fn size(i: &PfcInput) -> Result<PfcResult, LineupError> {
         notes.push(format!(
             "the steps overshoot the need by {:.0} %: a smaller step gives a closer fit",
             (installed / q - 1.0) * 100.0
+        ));
+    }
+    if installed > q_load {
+        notes.push(format!(
+            "the bank ({installed:.0} kvar) is larger than the load's reactive power ({q_load:.0} kvar): at this load the power factor is leading ({pf_reached:.3}); the steps switch out with the load"
         ));
     }
     if ct_a.is_none() {
@@ -169,11 +185,17 @@ pub fn size(i: &PfcInput) -> Result<PfcResult, LineupError> {
     })
 }
 
-/// Voltage distortion at the bank from the harmonic currents of the non-linear share (estimate:
-/// current distortion of the non-linear part taken as 35 %, the load at the transformer's side).
+/// Harmonic currents of the non-linear part as a share of its fundamental current, by order
+/// (planning values for a six-pulse drive without a choke; they add up to about 35 %).
+const HARMONICS: [(f64, f64); 4] = [(5.0, 0.30), (7.0, 0.15), (11.0, 0.08), (13.0, 0.05)];
+
+/// Voltage distortion at the bank from the harmonic currents of the non-linear share (estimate).
+/// The voltage of a harmonic is its current times the supply reactance at that order (the
+/// fundamental reactance times the order): the sum of the squares over the orders, in percent.
 pub fn thdv_estimate_pct(i: &PfcInput) -> f64 {
     let load_mva = i.p_kw / i.pf_now / 1000.0;
-    35.0 * i.nonlinear * load_mva / i.ssc_mva
+    let sum: f64 = HARMONICS.iter().map(|(h, ih)| (h * ih).powi(2)).sum();
+    100.0 * i.nonlinear * load_mva / i.ssc_mva * sum.sqrt()
 }
 
 /// The report as plain text.
@@ -267,6 +289,34 @@ mod tests {
         .unwrap();
         assert_eq!(weak.bank, Bank::Detuned);
         assert!(weak.reasons[0].contains("resonates"));
+    }
+
+    #[test]
+    fn a_half_switched_bank_can_resonate_though_the_full_bank_does_not() {
+        let i = PfcInput {
+            p_kw: 400.0,
+            pf_now: 0.72,
+            pf_target: 0.96,
+            ssc_mva: 2.0,
+            nonlinear: 0.05,
+            ..PfcInput::default()
+        };
+        let r = size(&i).unwrap();
+        // Full bank: sqrt(2000 / 300) = 2.6, outside the window; 3 of 6 steps: 3.65, inside.
+        assert!(r.resonance_order < 3.5, "{}", r.resonance_order);
+        assert_eq!(r.bank, Bank::Detuned, "{:?}", r.reasons);
+        assert!(
+            r.reasons.iter().any(|x| x.contains("steps switched in")),
+            "{:?}",
+            r.reasons
+        );
+    }
+
+    #[test]
+    fn voltage_distortion_counts_the_harmonic_order() {
+        // 0.3846 MVA load, 20 % non-linear, 15 MVA supply: 20 * 0.3846 / 15 * 2.13 = 1.09 %.
+        let thd = thdv_estimate_pct(&PfcInput::default());
+        assert!((thd - 1.09).abs() < 0.05, "{thd}");
     }
 
     #[test]

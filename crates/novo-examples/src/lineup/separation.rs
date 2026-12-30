@@ -73,7 +73,7 @@ impl Form {
                 "busbars are separated from the units, the units from each other; the terminals are not separated from the busbars"
             }
             Form::F3b => {
-                "busbars are separated from the units, the units from each other, and the terminals from the busbars; the terminals of one unit are not separated from that unit's own space"
+                "busbars are separated from the units, the units from each other, and the terminals from the busbars and from the units; the terminals of one unit are not separated from those of the other units"
             }
             Form::F4a => {
                 "as 3, with the terminals of each unit separated from those of the other units, in the unit's own space"
@@ -243,7 +243,12 @@ pub fn check(i: &SeparationInput) -> Vec<Finding> {
     }
     if i.mounting == Mounting::Fixed && i.form.number() == 4 {
         add(
-            "Fixed units in form 4: every unit needs its own cable compartment; the section gets wider and the cable entries count per unit".into(),
+            if i.form.letter_b() {
+                "Fixed units in form 4b: every unit needs its own cable compartment apart from the unit; the section gets wider and the cable entries count per unit"
+            } else {
+                "Fixed units in form 4a: the terminals of every unit sit in that unit's own space, apart from those of the other units; the section gets wider and the cable entries count per unit"
+            }
+            .into(),
             false,
         );
     }
