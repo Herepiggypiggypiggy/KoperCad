@@ -704,6 +704,19 @@ fn only_what_the_project_states_is_read_as_one_conductor() {
             None
         ),
         case!(
+            "a statement that runs into a circle",
+            &[
+                ("A", Line, "a", "B"),
+                ("B", Line, "b", "C"),
+                ("C", Line, "x", "B")
+            ],
+            TWO,
+            NONE,
+            NONE,
+            "m",
+            None
+        ),
+        case!(
             "names that continue each other",
             &[("A", Line, "a", "B"), ("B", Line, "b", "A")],
             TWO,
