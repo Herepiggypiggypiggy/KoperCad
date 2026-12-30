@@ -759,7 +759,13 @@ impl CanvasView {
     /// Fills the available space with the canvas.
     pub fn show(&mut self, ui: &mut egui::Ui, scene: &Scene) -> CanvasOutput {
         let size = ui.available_size();
-        let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click_and_drag());
+        let (_, rect) = ui.allocate_space(size);
+        // The identity comes from this canvas, not from its place among the
+        // widgets: a panel that closes during a drag (the Inspector, when the
+        // drag clears the selection) would else make it a new widget, which
+        // never hears that the drag ended.
+        let id = egui::Id::new(("novo_canvas", self.id));
+        let response = ui.interact(rect, id, egui::Sense::click_and_drag());
         self.show_in_rect(ui, rect, response, scene)
     }
 
