@@ -693,7 +693,8 @@ fn the_skill_chips_go_to_the_next_line() {
             .learn
             .catalog
             .practised_topics(lv.d.app.learn.progress(), false);
-    assert!(skills.len() > 20);
+    // More than one screen's worth: none may be left out without saying so.
+    assert!(skills.len() >= 60, "{}", skills.len());
     for (name, _) in &skills {
         assert!(!["lead", "lea-105"].contains(&name.as_str()), "{name}");
     }
@@ -701,7 +702,7 @@ fn the_skill_chips_go_to_the_next_line() {
     click(&mut lv, "my progress");
     lv.frames(2);
     let widgets = lv.widgets();
-    for (name, n) in skills.iter().take(40) {
+    for (name, n) in &skills {
         let chip = match n {
             1 => name.clone(),
             n => format!("{name} \u{d7}{n}"),
