@@ -15,11 +15,12 @@ expect "Conveyor safety zones"
 shot ctrl-k-row
 key Enter
 wait 10
-expect "Accessible"
+expect "Cord span"
 shot form
 check_layout
 click_text "Add row"
 wait 4
+expect "Accessible"
 click_text "Write the zone plan"
 wait 15
 expect "Run-on after a stop"
