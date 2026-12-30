@@ -167,6 +167,14 @@ pub(crate) fn tab(
     Some(jump)
 }
 
+/// The width of the detail beside a list, and how far it may be dragged. A docked window is
+/// too narrow for the usual width, which left the list showing "..." for every part name.
+fn detail_width(room: f32, usual: f32, least: f32) -> (f32, std::ops::RangeInclusive<f32>) {
+    let most = (room * 0.6).max(80.0);
+    let least = least.min(room * 0.35).max(80.0);
+    (usual.min(room * 0.4).max(least), least..=most.max(least))
+}
+
 /// The Duplicates view: groups of parts that look like one article, and
 /// the values they disagree on. Returns the part to open in the list.
 fn duplicates_ui(ui: &mut egui::Ui, state: &mut QualityTab, catalog: &Catalog) -> Option<PartKey> {
@@ -202,9 +210,10 @@ fn duplicates_ui(ui: &mut egui::Ui, state: &mut QualityTab, catalog: &Catalog) -
             .clicked();
     });
     ui.separator();
+    let (width, range) = detail_width(ui.available_width(), 340.0, 260.0);
     egui::Panel::right("parts_duplicates_detail")
-        .default_size(340.0)
-        .size_range(260.0..=ui.available_width() * 0.7)
+        .default_size(width)
+        .size_range(range)
         .resizable(true)
         .show(ui, |ui| {
             let Some(group) = picked.and_then(|i| groups.get(i)) else {
@@ -313,12 +322,10 @@ fn review_ui(
                 "Review is a record, not a gate: nothing else in KoperCAD reads it yet.",
             );
         }
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            refresh = ui
-                .small_button("Refresh")
-                .on_hover_text("Build the queue again after editing parts")
-                .clicked();
-        });
+        refresh = ui
+            .small_button("Refresh")
+            .on_hover_text("Build the queue again after editing parts")
+            .clicked();
     });
     if let Some(e) = &blocked {
         let flag = crate::app::parts::flags::RowFlag::new(
@@ -370,9 +377,10 @@ fn review_ui(
     }
     ui.separator();
 
+    let (width, range) = detail_width(ui.available_width(), 320.0, 260.0);
     egui::Panel::right("parts_review_detail")
-        .default_size(320.0)
-        .size_range(260.0..=ui.available_width() * 0.7)
+        .default_size(width)
+        .size_range(range)
         .resizable(true)
         .show(ui, |ui| {
             let Some(item) = picked
@@ -668,18 +676,18 @@ fn quality_ui(ui: &mut egui::Ui, state: &mut QualityTab, catalog: &Catalog) -> O
             }
             ui.weak(format!("of {} parts", report.len()));
         }
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if ui
-                .small_button("Export missing data")
-                .on_hover_text("Saves a CSV of every part with a gap and what is missing")
-                .clicked()
-            {
-                export = true;
-            }
-            if ui.small_button("Refresh").clicked() {
-                refresh = true;
-            }
-        });
+        // In the line's own flow: laid out from the right they were drawn over the counts
+        // once the line wrapped (CHW-98).
+        if ui.small_button("Refresh").clicked() {
+            refresh = true;
+        }
+        if ui
+            .small_button("Export missing data")
+            .on_hover_text("Saves a CSV of every part with a gap and what is missing")
+            .clicked()
+        {
+            export = true;
+        }
     });
     let chips = ui.horizontal_wrapped(|ui| {
         ui.weak("Gaps:");
@@ -722,9 +730,10 @@ fn quality_ui(ui: &mut egui::Ui, state: &mut QualityTab, catalog: &Catalog) -> O
     let detail = picked
         .as_ref()
         .and_then(|k| report.rows.iter().find(|r| &r.key == k));
+    let (width, range) = detail_width(ui.available_width(), 300.0, 240.0);
     egui::Panel::right("parts_quality_detail")
-        .default_size(300.0)
-        .size_range(240.0..=ui.available_width() * 0.7)
+        .default_size(width)
+        .size_range(range)
         .resizable(true)
         .show(ui, |ui| match detail {
             Some(row) => {

@@ -1,0 +1,24 @@
+@title Design review asks before Open flawed project drops filed findings (B7-1233)
+@area Learn
+@sizes 1366x768
+click_text "Learn…"
+wait 15
+click_text "All lessons"
+wait 15
+click_text "Design review"
+wait 10
+click_text "Open flawed project"
+wait 20
+click_text "" TextInput
+text "-X1"
+wait 2
+click_text "Add finding"
+wait 5
+click_text "Open flawed project"
+wait 8
+expect "drops your 1 filed finding"
+shot asked
+check_layout
+click_text "Keep them"
+wait 5
+shot kept

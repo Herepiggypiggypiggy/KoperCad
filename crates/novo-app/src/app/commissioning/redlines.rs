@@ -168,8 +168,15 @@ pub(in crate::app) fn redlines_tab(
                         ui.label(egui::RichText::new(icons::CIRCLE).color(color));
                     }
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        // An Undo in the editor takes the change out of the drawing; the
+                        // record must not go on saying it is in.
+                        let state = if r.state == RedlineState::Applied && !drawn(project, r) {
+                            "Not in drawing"
+                        } else {
+                            r.state.label()
+                        };
                         ui.label(
-                            egui::RichText::new(r.state.label())
+                            egui::RichText::new(state)
                                 .size(12.0)
                                 .color(p.text_secondary),
                         );
@@ -201,6 +208,24 @@ pub(in crate::app) fn redlines_tab(
             }
         });
     action
+}
+
+/// Whether the drawing shows the change of `r`. A remark has nothing to show.
+fn drawn(project: &Project, r: &Redline) -> bool {
+    match (&r.change, r.target) {
+        (Change::WireNumber(n), Target::Wire(w)) => project
+            .wire(w)
+            .is_some_and(|w| w.number.as_deref().unwrap_or("") == n.trim()),
+        (Change::DeviceTag(t), Target::Device(d)) => project.device(d).is_some_and(|d| {
+            t.trim()
+                .parse()
+                .is_ok_and(|t: novo_core::DeviceTag| d.tag == t)
+        }),
+        (Change::TerminalName(n), Target::Terminal(t)) => {
+            project.terminal(t).is_some_and(|t| t.name == n.trim())
+        }
+        _ => true,
+    }
 }
 
 fn add_redline(mode: &mut CommissioningMode, info: &TargetInfo) {
@@ -308,5 +333,42 @@ impl NovoApp {
         if issue && applied + notes.len() > 0 {
             self.open_issue_revision(Some(&description));
         }
+    }
+}
+
+#[cfg(test)]
+mod drawn_tests {
+    use super::*;
+    use crate::app::gate1_tests::Drive;
+
+    #[test]
+    fn an_applied_redline_that_was_undone_is_not_in_the_drawing() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.open_example();
+        d.frame();
+        let wire = d.doc().project().wires().next().expect("a wire").id;
+        let redline = Redline {
+            id: 0,
+            target: Target::Wire(wire),
+            label: "wire".into(),
+            change: Change::WireNumber("RL77".into()),
+            note: String::new(),
+            by: "tv".into(),
+            at: "2026-10-17T08:00:00Z".into(),
+            state: RedlineState::Applied,
+        };
+        assert!(!drawn(d.doc().project(), &redline));
+        d.app.execute(Command::SetWireNumber {
+            wire,
+            number: Some("RL77".into()),
+        });
+        assert!(drawn(d.doc().project(), &redline));
+        d.app.take_back_the_edit();
+        assert!(!drawn(d.doc().project(), &redline));
+        assert!(
+            !d.doc().can_redo(),
+            "a refused edit must not wait on the Redo button"
+        );
     }
 }

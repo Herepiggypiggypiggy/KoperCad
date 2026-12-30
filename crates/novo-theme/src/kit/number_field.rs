@@ -163,12 +163,11 @@ impl Widget for NumberField<'_> {
         // not only a click on the digits (the scenarios 614391 and 614392 click the unit side).
         // Also while it is being typed in: a second or third click beside the digits left the
         // caret at the end, and typing appended (ledger row B7-47, "20.05").
-        let on_frame_only = ui.input(|i| {
-            i.pointer.primary_released()
-                && i.pointer
-                    .interact_pos()
-                    .is_some_and(|pos| response.rect.contains(pos))
-        }) && !drag.contains_pointer()
+        // `rect_contains_pointer` and not the bare position: a list lying over the field takes
+        // its own clicks, and picking an entry put the cursor in the field behind (B7-1107).
+        let on_frame_only = ui.input(|i| i.pointer.primary_released())
+            && ui.rect_contains_pointer(response.rect)
+            && !drag.contains_pointer()
             && !drag.dragged()
             && !drag.drag_stopped();
         if on_frame_only && ui.is_enabled() {
@@ -389,6 +388,45 @@ mod tests {
         );
         frame(vec![], &mut field, &mut model);
         assert_eq!(model, 75.0);
+    }
+
+    /// Picking from a list that lies over a field must not start typing in the field.
+    #[test]
+    fn a_click_on_something_lying_over_the_field_leaves_the_field_alone() {
+        let ctx = egui::Context::default();
+        crate::apply_with(&ctx, crate::ThemeChoice::Dark, crate::Density::ALL[0]);
+        let mut v = 6.0;
+        let mut field = egui::Rect::NOTHING;
+        let mut frame = |events: Vec<egui::Event>, field: &mut egui::Rect| {
+            let input = egui::RawInput {
+                events,
+                ..Default::default()
+            };
+            let mut out = ctx.run_ui(input, |ui| {
+                *field = ui.add(NumberField::new(&mut v).unit("kW")).rect;
+                egui::Area::new(egui::Id::new("list"))
+                    .order(egui::Order::Foreground)
+                    .fixed_pos(field.min)
+                    .show(ui.ctx(), |ui| {
+                        let _ = ui.add_sized(field.size(), egui::Button::new("Star-delta"));
+                    });
+            });
+            out.textures_delta.clear();
+        };
+        frame(vec![], &mut field);
+        frame(vec![], &mut field);
+        let pos = egui::pos2(field.right() - 6.0, field.center().y);
+        let button = |pressed| egui::Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        frame(vec![egui::Event::PointerMoved(pos)], &mut field);
+        frame(vec![button(true)], &mut field);
+        frame(vec![button(false)], &mut field);
+        frame(vec![], &mut field);
+        assert_eq!(ctx.memory(|m| m.focused()), None);
     }
 
     #[test]
