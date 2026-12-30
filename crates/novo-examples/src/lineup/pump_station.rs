@@ -7,6 +7,7 @@
 //! [`crate::pumping`] and every number is labelled formula or estimate. Illustrative: not a verified
 //! design; pipe drawing, water hammer and pump curve fitting are not covered.
 
+use super::field::{MotorControl, Pins, estop_page, motor_column};
 use super::{
     Draft, Feeder, FeederRow, Lineup, LineupError, Part, SpecTexts, SupplyInput, lineup_from_rows,
     power_feeder, zone_tag,
@@ -15,6 +16,7 @@ use crate::pumping::{
     Basis,
     duty::{Scheme, wet_well_volume_m3},
     hydraulics::{self, Fluid, System},
+    pit::{self, PitSpec},
     sizing::pick_motor,
 };
 
@@ -151,6 +153,41 @@ pub struct PumpStation {
     pub report: PumpStationReport,
 }
 
+/// Height between the start and the stop float of the pit the live view fills, m, and the distances
+/// of the other levels. Planning values: the sizing gives a volume, not a shape.
+const START_ABOVE_STOP_M: f64 = 1.0;
+const STOP_M: f64 = 0.5;
+
+/// Four decimals: the property is text a person can read.
+fn rounded(v: f64) -> f64 {
+    (v * 1e4).round() / 1e4
+}
+
+/// The pit the live view fills: the volume between start and stop is the sized one.
+fn pit_spec(input: &PumpStationInput, report: &PumpStationReport) -> PitSpec {
+    let s = &input.system;
+    let start_m = STOP_M + START_ABOVE_STOP_M;
+    PitSpec {
+        area_m2: rounded(report.wet_well_m3 / START_ABOVE_STOP_M),
+        height_m: start_m + 0.8,
+        inlet_m: 0.2,
+        dry_m: 0.3,
+        stop_m: STOP_M,
+        start_m,
+        high_m: start_m + 0.3,
+        pump_flow_m3h: rounded(report.flow_per_pump_m3h),
+        pump_head_m: rounded(report.head_m),
+        efficiency: input.efficiency,
+        static_head_m: s.static_head_m,
+        pipe_length_m: s.length_m,
+        pipe_diameter_mm: s.diameter_mm,
+        pipe_roughness_mm: s.roughness_mm,
+        pipe_minor_k: s.minor_k,
+        temp_c: s.temp_c,
+        seed_oil: s.fluid == Fluid::SeedOil,
+    }
+}
+
 /// Sizes the pumps and draws the station; refuses in plain words what it cannot draw.
 pub fn pump_station(input: &PumpStationInput) -> Result<PumpStation, LineupError> {
     let report = size(input)?;
@@ -173,7 +210,17 @@ pub fn pump_station(input: &PumpStationInput) -> Result<PumpStation, LineupError
         short_circuit_ka: input.short_circuit_ka,
         diversity: input.scheme.duty as f64 / total as f64,
     };
-    let mut lineup = lineup_from_rows(&[row], &supply)?.lineup;
+    let from = lineup_from_rows(&[row], &supply)?;
+    let mut lineup = from.lineup;
+    // A station is one enclosure. A larger demand comes back split into sections, which the
+    // station drawing has no pages for.
+    if lineup.groups.is_empty() {
+        return Err(LineupError(format!(
+            "{total} pumps of {} kW ask about {:.0} A, more than the incoming switch of one \
+             cabinet carries (125 A). Use fewer or smaller pumps, or draw the station as two.",
+            report.motor_kw, from.demand_a_estimate
+        )));
+    }
     let (kind, sensing) = match input.control {
         Control::Level => (
             "Pump station",
@@ -211,7 +258,14 @@ pub fn pump_station(input: &PumpStationInput) -> Result<PumpStation, LineupError
             "direct-on-line"
         },
     );
-    let texts = lineup.generate_with(|s| draw(s, &lineup, input.scheme, input.control))?;
+    let texts = lineup.generate_with(|s| {
+        draw(s, &lineup, input.scheme, input.control)?;
+        if input.control == Control::Level {
+            let pit = pit_spec(input, &report);
+            s.properties.push((pit::PIT_KEY.into(), pit.to_toml()));
+        }
+        Ok(())
+    })?;
     Ok(PumpStation {
         lineup,
         texts,
@@ -266,11 +320,22 @@ fn size(i: &PumpStationInput) -> Result<PumpStationReport, LineupError> {
         .motor_kw
         .filter(|kw| *kw <= 37.0)
         .ok_or_else(|| {
-            LineupError(format!(
-                "a pump needs about {:.1} kW at the shaft; the planning model draws motors up to \
-                 37 kW. Use more duty pumps or a lower head.",
-                shaft
-            ))
+            // In a pipe that is too small nearly all of the head is friction: more pumps or a
+            // lower static head would not help there.
+            let friction = s.loss_m(i.flow_m3h);
+            LineupError(if friction > 0.5 * head {
+                format!(
+                    "a pump would need about {shaft:.1} kW at the shaft, because the pipe is too \
+                     small for this flow: {friction:.0} of the {head:.0} m of head are friction, \
+                     with water at {:.1} m/s. Use a larger pipe.",
+                    s.velocity(i.flow_m3h)
+                )
+            } else {
+                format!(
+                    "a pump needs about {shaft:.1} kW at the shaft; the planning model draws \
+                     motors up to 37 kW. Use more duty pumps or a lower head."
+                )
+            })
         })?
         .max(0.37);
     let velocity = s.velocity(i.flow_m3h);
@@ -360,37 +425,6 @@ fn size(i: &PumpStationInput) -> Result<PumpStationReport, LineupError> {
     })
 }
 
-/// Counts the contacts of a tag so every contact of a relay gets its own pin numbers.
-#[derive(Default)]
-struct Pins(Vec<(String, usize)>);
-
-impl Pins {
-    fn next(&mut self, tag: &str) -> usize {
-        match self.0.iter_mut().find(|(t, _)| t == tag) {
-            Some((_, n)) => {
-                *n += 1;
-                *n
-            }
-            None => {
-                self.0.push((tag.to_owned(), 1));
-                1
-            }
-        }
-    }
-
-    /// A make contact: `13`/`14`, then `23`/`24`.
-    fn no(&mut self, tag: &str) -> (String, String) {
-        let n = self.next(tag);
-        (format!("{n}3"), format!("{n}4"))
-    }
-
-    /// A break contact: `11`/`12`, then `21`/`22`.
-    fn nc(&mut self, tag: &str) -> (String, String) {
-        let n = self.next(tag);
-        (format!("{n}1"), format!("{n}2"))
-    }
-}
-
 fn draw(
     s: &mut Draft,
     lineup: &Lineup,
@@ -455,6 +489,7 @@ fn draw(
     for g in &lineup.groups {
         for i in 0..g.count {
             feeders.push(Feeder {
+                plan: None,
                 name: format!("{} {}", g.name, i + 1),
                 kind: g.kind.clone(),
                 length_m: g.cable_length_m,
@@ -470,7 +505,15 @@ fn draw(
             first + chunk.len()
         ));
         for (j, f) in chunk.iter().enumerate() {
-            power_feeder(s, &page, 40.0 + 110.0 * j as f64, first + j + 11, &x1, f)?;
+            power_feeder(
+                s,
+                &page,
+                40.0 + 110.0 * j as f64,
+                first + j + 11,
+                &x1,
+                f,
+                None,
+            )?;
         }
     }
 
@@ -487,6 +530,16 @@ fn draw(
     let mut pins = Pins::default();
     level_page(s, lineup.groups[0].cable_length_m, control, &mut pins);
     controller_page(s, total, &mut pins);
+    let stops: Vec<String> = (0..total.div_ceil(3)).map(|ci| zone_tag(ci + 1)).collect();
+    let motors: Vec<usize> = (0..total).map(|i| i + 11).collect();
+    estop_page(
+        s,
+        &stops,
+        &motors,
+        Some("K90"),
+        "CTRL-RELAY-4NO-24VDC",
+        &mut pins,
+    );
     for (ci, chunk) in (0..total).collect::<Vec<_>>().chunks(3).enumerate() {
         let page = s.page(&format!(
             "Control: pumps {} to {}",
@@ -500,7 +553,17 @@ fn draw(
             Part::Article("ESTOP-22MM-2NC".into()),
         );
         for (j, &i) in chunk.iter().enumerate() {
-            pump_column(s, &page, 40.0 + 110.0 * j as f64, i, j, &zone, &mut pins);
+            motor_column(
+                s,
+                &page,
+                &MotorControl {
+                    n: i + 11,
+                    j,
+                    release: None,
+                    call: Some(&format!("K{}", 94 + i)),
+                },
+                &mut pins,
+            );
         }
     }
 
@@ -558,6 +621,9 @@ fn draw(
         let code = d.tag.rsplit('-').next().unwrap_or("");
         if code.starts_with('H') || code.starts_with('S') {
             d.text_props.push(("mounting_site", "door"));
+        }
+        if control == Control::Level && code.starts_with('M') {
+            d.text_props.push((pit::PUMP_KEY, "pit"));
         }
     }
     s.device_with(
@@ -660,7 +726,17 @@ fn sensor_loop(
             "PRESSURE-SWITCH-G",
         ),
     };
-    s.device(tag, what, Part::Article(article.into()));
+    let float = match n {
+        1 => pit::Float::Dry,
+        2 => pit::Float::Start,
+        3 => pit::Float::Stop,
+        _ => pit::Float::High,
+    };
+    let props: &[(&str, &str)] = match control {
+        Control::Level => &[(pit::FLOAT_KEY, float.key())],
+        Control::Pressure { .. } => &[],
+    };
+    s.device_with(tag, what, Part::Article(article.into()), props);
     (format!("{a}:1"), format!("{b}:2"))
 }
 
@@ -808,13 +884,17 @@ fn controller_page(s: &mut Draft, total: usize, pins: &mut Pins) {
             &[(x, y), (px, y)],
         );
     }
-    let n0 = s.feed_dir(page, "0V", (BOX_X - 72.0, 216.0), false, true);
+    // With a fourth relay the row reaches further left, past the usual place of this 0 V.
+    let zero_x = if total > 3 { 96.0 } else { BOX_X - 72.0 };
+    let n0 = s.feed_dir(page, "0V", (zero_x, 216.0), false, true);
     w(
         s,
         &format!("{ctrl}:A2"),
         &format!("{n0}:1"),
-        &[(BOX_X, 188.0), (BOX_X - 72.0, 188.0)],
+        &[(BOX_X, 188.0), (zero_x, 188.0)],
     );
+    // A fourth relay stands beside the title block, so the row of relays sits higher then.
+    let coil_y = if total > 3 { 216.0 } else { 232.0 };
     for i in 0..total {
         let cx = 176.0 + 32.0 * i as f64;
         let px = BOX_X + STEP * (i + 1) as f64;
@@ -822,7 +902,7 @@ fn controller_page(s: &mut Draft, total: usize, pins: &mut Pins) {
         let coil = s.sym(
             page,
             "iec/coils/relay",
-            (cx, 232.0),
+            (cx, coil_y),
             s.tag(&format!("K{}", 94 + i)),
         );
         w(
@@ -831,93 +911,9 @@ fn controller_page(s: &mut Draft, total: usize, pins: &mut Pins) {
             &format!("{coil}:A1"),
             &[(px, y), (cx, y)],
         );
-        let z = s.feed_dir(page, "0V", (cx, 256.0), false, true);
+        let z = s.feed_dir(page, "0V", (cx, coil_y + 24.0), false, true);
         w(s, &format!("{coil}:A2"), &format!("{z}:1"), &[]);
     }
-}
-
-/// Control of pump `i`, the `j`-th on its page: emergency stop and dry-run relay, then hand or
-/// automatic (the controller's call relay), the trip contact and the contactor coil.
-fn pump_column(
-    s: &mut Draft,
-    page: &str,
-    x0: f64,
-    i: usize,
-    j: usize,
-    zone: &str,
-    pins: &mut Pins,
-) {
-    let n = i + 11;
-    let w =
-        |s: &mut Draft, a: &str, b: &str, via: &[(f64, f64)]| s.wire(page, a, b, 0.75, via, None);
-    let f24 = s.feed(page, "+24V", (x0, 24.0), false);
-    let (e1, e2) = pins.nc(zone);
-    let estop = if j == 0 {
-        "iec/operators/emergency_stop"
-    } else {
-        "iec/contacts/nc"
-    };
-    let s0 = s.sym(page, estop, (x0, 40.0), s.tag(zone));
-    let (d1, d2) = pins.no("K90");
-    let dry = s.sym(page, "iec/contacts/no", (x0, 64.0), s.tag("K90"));
-    let j1 = s.junction(page, (x0, 88.0));
-    let hand = s.sym(
-        page,
-        "iec/operators/selector_no",
-        (x0, 104.0),
-        s.tag(&format!("S{n}1")),
-    );
-    let auto = s.sym(
-        page,
-        "iec/operators/selector_no",
-        (x0 + 24.0, 96.0),
-        s.tag(&format!("S{n}2")),
-    );
-    let call_tag = format!("K{}", 94 + i);
-    let (c1, c2) = pins.no(&call_tag);
-    let call = s.sym(
-        page,
-        "iec/contacts/no",
-        (x0 + 24.0, 120.0),
-        s.tag(&call_tag),
-    );
-    let j2 = s.junction(page, (x0, 144.0));
-    let trip = format!("Q{n}");
-    let (q1, q2) = pins.nc(&trip);
-    let qa = s.sym(page, "iec/contacts/nc", (x0, 160.0), s.tag(&trip));
-    let coil = s.sym(
-        page,
-        "iec/coils/contactor",
-        (x0, 184.0),
-        s.tag(&format!("K{n}")),
-    );
-    let z = s.feed_dir(page, "0V", (x0, 208.0), false, true);
-    w(s, &format!("{f24}:1"), &format!("{s0}:{e1}"), &[]);
-    w(s, &format!("{s0}:{e2}"), &format!("{dry}:{d1}"), &[]);
-    w(s, &format!("{dry}:{d2}"), &j1, &[]);
-    w(s, &j1, &format!("{hand}:13"), &[]);
-    w(s, &j1, &format!("{auto}:13"), &[(x0 + 24.0, 88.0)]);
-    w(s, &format!("{auto}:14"), &format!("{call}:{c1}"), &[]);
-    w(s, &format!("{hand}:14"), &j2, &[]);
-    w(s, &format!("{call}:{c2}"), &j2, &[(x0 + 24.0, 144.0)]);
-    w(s, &j2, &format!("{qa}:{q1}"), &[]);
-    w(s, &format!("{qa}:{q2}"), &format!("{coil}:A1"), &[]);
-    w(s, &format!("{coil}:A2"), &format!("{z}:1"), &[]);
-
-    let l24 = s.feed(page, "+24V", (x0 + 56.0, 24.0), false);
-    let ktag = format!("K{n}");
-    let (l1, l2) = pins.no(&ktag);
-    let lk = s.sym(page, "iec/contacts/no", (x0 + 56.0, 48.0), s.tag(&ktag));
-    let lamp = s.sym(
-        page,
-        "iec/signalling/lamp_green",
-        (x0 + 56.0, 80.0),
-        s.tag(&format!("H{n}")),
-    );
-    let l0 = s.feed_dir(page, "0V", (x0 + 56.0, 112.0), false, true);
-    w(s, &format!("{l24}:1"), &format!("{lk}:{l1}"), &[]);
-    w(s, &format!("{lk}:{l2}"), &format!("{lamp}:X1"), &[]);
-    w(s, &format!("{lamp}:X2"), &format!("{l0}:1"), &[]);
 }
 
 /// The controller's terminals: which input senses what and which relay each output drives.

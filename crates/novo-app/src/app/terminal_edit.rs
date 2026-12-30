@@ -155,7 +155,13 @@ impl NovoApp {
             return;
         }
         self.wb.terminal_edit.seen_terminals = now.clone();
-        if now.is_empty() || !self.is_open() {
+        // With the meter out a click on a terminal is a lead: a drawer rising over the drawing
+        // would hide the next pin to measure.
+        let metering = self.wb.live.on && self.wb.live.measure.on;
+        // A right-click opens its menu at the terminal: a drawer rising under it would move the
+        // drawing away from the menu (PW-C-067).
+        let menu = self.canvas.schematic_ref().is_some_and(|v| v.menu_open());
+        if now.is_empty() || !self.is_open() || metering || menu {
             return;
         }
         self.wb.drawer = Some(super::workbench::Drawer::Terminals);
@@ -625,11 +631,10 @@ impl NovoApp {
                 EditWindow::Style => ("Strip style", "terminal_style"),
                 EditWindow::StripTag(..) => ("Rename strip", "terminal_strip_tag"),
             };
-            // The title holds the whole strip tag: the window is as wide as it needs
-            // so the tag is never cut ("Renumber termi...1+CAB-X0").
-            let full = format!("{title} {tag}");
-            let width = (full.chars().count() as f32 * 8.5 + 90.0).clamp(420.0, 640.0);
-            let shown = super::panel::dialog(ctx, full, [width, 0.0])
+            // The strip tag is the first line inside: in the title of a docked pane it was
+            // cut in the middle ("Renumber termi...1+CAB-X0", PW-C-057).
+            let width = ((title.len() + tag.len()) as f32 * 8.5 + 90.0).clamp(420.0, 640.0);
+            let shown = super::panel::dialog(ctx, title, [width, 0.0])
                 .id(super::panel::keep_id(ctx, egui::Id::new(id)))
                 .scroll([false, true])
                 .open(super::panel::esc(ctx, &mut keep))
@@ -639,6 +644,7 @@ impl NovoApp {
                         "Every change here is previewed first, applies to this strip only and is \
 one undo step.",
                     );
+                    ui.label(egui::RichText::new(&tag).strong());
                     match &mut window {
                         EditWindow::Rename { find, replace } => {
                             ui.horizontal_wrapped(|ui| {
@@ -714,14 +720,9 @@ one undo step.",
                                 .filter(|(_, old, new)| old != new)
                                 .collect();
                             if rows.is_empty() {
-                                let any_number = project.terminals_of_strip(strip).iter().any(|t| {
-                                    !t.name.is_empty() && t.name.chars().all(|c| c.is_ascii_digit())
-                                });
-                                ui.weak(if any_number {
-                                    "The numbers already run 1, 2, 3 ..."
-                                } else {
-                                    "No terminal on this strip has a number yet. Type a number on a terminal first; Renumber then closes any gaps."
-                                });
+                                let terminals = project.terminals_of_strip(strip);
+                                let names = terminals.iter().map(|t| t.name.as_str());
+                                ui.weak(nothing_to_renumber(names));
                             }
                             for (_, old, new) in &rows {
                                 ui.label(format!("{old}  ->  {new}"));
@@ -907,11 +908,17 @@ one undo step.",
                                     if !keys.iter().any(|k| *k == style.symbol.0) {
                                         ui.weak(style.symbol.0.clone());
                                     }
+                                    // Names, not symbol keys ("iec/terminals/terminal_pe", PW-C-058).
+                                    let names: Vec<String> = KINDS
+                                        .iter()
+                                        .map(|k| format!("{} symbol", novo_terminals::kind_label(*k)))
+                                        .collect();
+                                    let names: Vec<&str> = names.iter().map(String::as_str).collect();
                                     if novo_theme::kit::dropdown(
                                         ui,
                                         ("strip_style", kind as u8),
                                         &mut at,
-                                        &keys,
+                                        &names,
                                     ) {
                                         apply = Some(Apply::Style(
                                             kind,
@@ -1061,19 +1068,25 @@ pub(super) fn strip_toolbar(
     out: &mut Vec<ToolbarAction>,
     spots: &mut Vec<(String, egui::Rect, bool, String)>,
 ) {
-    // One row that scrolls sideways instead of wrapping: at 1366x768 the
-    // wrapped buttons took two rows of a drawer that only holds a few
-    // (hardware test TCN-04).
+    // One row instead of wrapping: at 1366x768 the wrapped buttons took two
+    // rows of a drawer that only holds a few (hardware test TCN-04). Buttons
+    // that do not fit go into the last menu (PW-C-057); the sideways scroll
+    // is left for a pane narrower than the picker itself.
+    let right = ui.max_rect().left() + ui.available_width();
     egui::ScrollArea::horizontal()
         .id_salt("terminal_toolbar")
         .auto_shrink([false, true])
         .show(ui, |ui| {
-            ui.horizontal(|ui| strip_toolbar_row(ui, project, strip, edit, declined, out, spots));
+            ui.horizontal(|ui| {
+                strip_toolbar_row(ui, right, project, strip, edit, declined, out, spots)
+            });
         });
 }
 
+#[allow(clippy::too_many_arguments)]
 fn strip_toolbar_row(
     ui: &mut egui::Ui,
+    right: f32,
     project: &novo_core::Project,
     strip: Option<DeviceId>,
     edit: &mut TerminalEdit,
@@ -1123,20 +1136,46 @@ fn strip_toolbar_row(
             r
         }
         .on_hover_text("How many spare terminals Add spares adds");
-        for id in EDIT_COMMANDS {
-            // Level and jumper number live in the row menu and the Draw
-            // menu: the toolbar is already a full row.
-            if matches!(
-                id,
-                "terminal.restore_declined"
-                    | "terminal.set_level"
-                    | "terminal.set_block"
-                    | "terminal.set_jumper"
-            ) || TOOLBAR_MORE.contains(&id)
-            {
-                continue;
-            }
-            let label = novo_workflow::commands::get(id).map_or(id, |c| c.label);
+        // Level and jumper number live in the row menu and the Draw menu: the
+        // toolbar is already a full row.
+        let buttons: Vec<(&'static str, &str)> = EDIT_COMMANDS
+            .into_iter()
+            .filter(|id| {
+                !matches!(
+                    *id,
+                    "terminal.restore_declined"
+                        | "terminal.set_level"
+                        | "terminal.set_block"
+                        | "terminal.set_jumper"
+                ) && !TOOLBAR_MORE.contains(id)
+            })
+            .map(|id| (id, novo_workflow::commands::get(id).map_or(id, |c| c.label)))
+            .collect();
+        let font = egui::TextStyle::Button.resolve(ui.style());
+        let pad = 2.0 * ui.spacing().button_padding.x + ui.spacing().item_spacing.x;
+        let width = |ui: &egui::Ui, text: &str| {
+            let galley = ui.painter().layout_no_wrap(
+                text.to_owned(),
+                font.clone(),
+                egui::Color32::PLACEHOLDER,
+            );
+            galley.size().x + pad
+        };
+        // Room the menus after the buttons need.
+        let mut tail = width(ui, "Order and style");
+        if !declined.is_empty() {
+            tail += width(ui, &format!("Declined ({})", declined.len()));
+        }
+        let room = right - ui.cursor().left() - tail;
+        let mut used = 0.0;
+        let shown = buttons
+            .iter()
+            .take_while(|(_, label)| {
+                used += width(ui, label);
+                used <= room
+            })
+            .count();
+        for &(id, label) in &buttons[..shown] {
             let response = ui.small_button(label);
             // Lessons point at the button by its command (`cmd.<id>`).
             spots.push((
@@ -1151,7 +1190,22 @@ fn strip_toolbar_row(
         }
         // Order and style sit behind one button so the row fits a 1366-wide
         // window without scrolling sideways.
-        ui.menu_button("Order and style", |ui| {
+        let hidden = &buttons[shown..];
+        let title = if hidden.is_empty() {
+            "Order and style"
+        } else {
+            "More"
+        };
+        let menu = ui.menu_button(title, |ui| {
+            for &(id, label) in hidden {
+                if ui.button(label).clicked() {
+                    out.push(ToolbarAction::Command(id));
+                    ui.close();
+                }
+            }
+            if !hidden.is_empty() {
+                ui.separator();
+            }
             for id in TOOLBAR_MORE {
                 let label = novo_workflow::commands::get(id).map_or(id, |c| c.label);
                 if ui.button(label).clicked() {
@@ -1160,6 +1214,15 @@ fn strip_toolbar_row(
                 }
             }
         });
+        // A lesson that points at a hidden button rings the menu that holds it.
+        for &(id, label) in hidden {
+            spots.push((
+                format!("cmd.{id}"),
+                menu.response.rect,
+                false,
+                label.to_owned(),
+            ));
+        }
         if !declined.is_empty() {
             ui.menu_button(format!("Declined ({})", declined.len()), |ui| {
                 if ui.button("Restore all").clicked() {
@@ -1186,6 +1249,22 @@ pub(super) fn row_menu(ui: &mut egui::Ui, out: &mut Vec<ToolbarAction>) {
             out.push(ToolbarAction::Command(id));
             ui.close();
         }
+    }
+}
+
+/// Why the Renumber window has nothing to change. Renumber closes the gaps in
+/// plain numbers only; names such as `1PE` or `11U` stay as they are.
+fn nothing_to_renumber<'a>(names: impl Iterator<Item = &'a str> + Clone) -> &'static str {
+    let plain = |n: &str| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit());
+    if names.clone().any(plain) {
+        "The numbers already run 1, 2, 3 ..."
+    } else if names
+        .into_iter()
+        .any(|n| n.chars().any(|c| c.is_ascii_digit()))
+    {
+        "The terminal names here are not plain numbers (such as 1PE or 11U), so Renumber leaves them as they are."
+    } else {
+        "No terminal on this strip has a number yet. Type a number on a terminal first; Renumber then closes any gaps."
     }
 }
 
@@ -1718,5 +1797,14 @@ mod tests {
             super::jumper_groups(d.app.backend.document().unwrap().project(), x1),
             Vec::<(u32, Vec<String>)>::new()
         );
+    }
+
+    #[test]
+    fn the_renumber_window_says_why_nothing_changes() {
+        let say = |names: &[&str]| super::nothing_to_renumber(names.iter().copied());
+        assert!(say(&["1", "2", "PE"]).starts_with("The numbers already run"));
+        assert!(say(&["1PE", "N"]).contains("not plain numbers"));
+        assert!(say(&["L1x", "PE"]).contains("not plain numbers"));
+        assert!(say(&["N", "PE"]).starts_with("No terminal"));
     }
 }

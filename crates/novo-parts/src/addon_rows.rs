@@ -23,10 +23,12 @@
 //! so the user's own edits still win and a removed add-on leaves no row behind.
 
 use std::sync::RwLock;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde::Deserialize;
 
 use crate::catalog::{Catalog, CatalogPart};
+use crate::pins::CONNECTION_SOURCE_KEY;
 use crate::schema::DataSource;
 
 /// The newest `format` this reader understands.
@@ -101,7 +103,14 @@ pub fn parse_parts_file(text: &str) -> Result<Vec<CatalogPart>, PartsFileError> 
                 )));
             }
         }
-        if let Some(stray) = part.sources.keys().find(|k| !part.data.contains_key(*k)) {
+        if part.dimensions.is_none() && part.dimensions_source != DataSource::Unknown {
+            return Err(row("dimensions_source is given, but no dimensions".into()));
+        }
+        // The connection data of the terminals has one source mark of its own.
+        let terminals = !part.terminals.is_empty();
+        if let Some(stray) = part.sources.keys().find(|k| {
+            !(part.data.contains_key(*k) || terminals && k.as_str() == CONNECTION_SOURCE_KEY)
+        }) {
             return Err(row(format!(
                 "a source is given for {stray}, which has no value"
             )));
@@ -112,12 +121,19 @@ pub fn parse_parts_file(text: &str) -> Result<Vec<CatalogPart>, PartsFileError> 
 }
 
 static ADDON_PARTS: RwLock<Vec<CatalogPart>> = RwLock::new(Vec::new());
+static GENERATION: AtomicU64 = AtomicU64::new(0);
+
+/// Differs after every [`set_addon_parts`].
+pub(crate) fn generation() -> u64 {
+    GENERATION.load(Ordering::Acquire)
+}
 
 /// Replaces the rows add-ons bring. The app calls this whenever the add-on set changes, with
 /// the rows of the running add-ons only.
 pub fn set_addon_parts(rows: Vec<CatalogPart>) {
     if let Ok(mut held) = ADDON_PARTS.write() {
         *held = rows;
+        GENERATION.fetch_add(1, Ordering::Release);
     }
 }
 
@@ -156,6 +172,37 @@ sources = { rated_current_a = "maker_datasheet", poles = "typed" }
 dimensions = { width_mm = 45, height_mm = 80, depth_mm = 90 }
 provenance = { source = "authored", licence_note = "test" }
 "#;
+
+    #[test]
+    fn a_size_says_where_it_came_from_and_no_mark_is_unknown() {
+        let rows = parse_parts_file(GOOD).unwrap();
+        assert_eq!(rows[0].dimensions_source, DataSource::Unknown);
+        let marked = GOOD.replace(
+            "provenance =",
+            "dimensions_source = \"estimated\"\nprovenance =",
+        );
+        let rows = parse_parts_file(&marked).unwrap();
+        assert_eq!(rows[0].dimensions_source, DataSource::Estimated);
+        let no_size = marked.replace(
+            "dimensions = { width_mm = 45, height_mm = 80, depth_mm = 90 }\n",
+            "",
+        );
+        assert!(parse_parts_file(&no_size).is_err());
+    }
+
+    #[test]
+    fn terminals_may_say_where_their_connection_data_came_from() {
+        let text = GOOD.replace(
+            r#"poles = "typed" }"#,
+            r#"poles = "typed", connection_data = "maker_datasheet" }"#,
+        );
+        assert!(
+            parse_parts_file(&text).is_err(),
+            "no terminals, so nothing to mark"
+        );
+        let text = format!("{text}[[part.terminals]]\nname = \"1\"\nwire_mm2 = [0.14, 4.0]\n");
+        assert!(parse_parts_file(&text).is_ok());
+    }
 
     #[test]
     fn a_good_file_reads() {

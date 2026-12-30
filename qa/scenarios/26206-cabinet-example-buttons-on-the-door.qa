@@ -1,0 +1,28 @@
+@title Examples: the buttons and lamps are on the cabinet door, not on the mounting plate
+@area Cabinet
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Where it lives: Cabinet, the Surface picker (View > Cabinet > Cabinet surfaces), Door.
+fresh
+wait 10
+open_starter_example
+wait 30
+click_text "Cabinet"
+wait 30
+shot a-plate
+check_layout
+key ctrl+k
+wait 6
+text Cabinet surfaces
+wait 8
+key Enter
+wait 10
+click_text "Door"
+wait 30
+shot b-door
+check_blank b-door
+check_layout
+click_text "3D"
+wait 40
+shot c-3d
+check_blank c-3d

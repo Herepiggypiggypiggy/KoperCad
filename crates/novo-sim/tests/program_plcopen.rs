@@ -1,0 +1,170 @@
+//! PLCopen XML in and out of the interpreter.
+
+use novo_sim::program::{Address, Program, Runtime, plcopen};
+
+fn a(t: &str) -> Address {
+    Address::parse(t).unwrap()
+}
+
+const ST_PROJECT: &str = r#"<?xml version="1.0" encoding="utf-8"?>
+<project xmlns="http://www.plcopen.org/xml/tc6_0201">
+  <fileHeader companyName="x" productName="y" productVersion="1" creationDateTime="2020-01-01T00:00:00"/>
+  <types>
+    <pous>
+      <pou name="Pulse" pouType="functionBlock">
+        <interface>
+          <inputVars><variable name="go"><type><BOOL/></type></variable></inputVars>
+          <outputVars><variable name="q"><type><BOOL/></type></variable></outputVars>
+        </interface>
+        <body><ST><xhtml xmlns="http://www.w3.org/1999/xhtml">q := go AND 1 &lt; 2;</xhtml></ST></body>
+      </pou>
+      <pou name="Main" pouType="program">
+        <interface>
+          <localVars>
+            <variable name="start" address="%IX0.0"><type><BOOL/></type></variable>
+            <variable name="lamp" address="%QX0.0"><type><BOOL/></type></variable>
+            <variable name="limit"><type><INT/></type><initialValue><simpleValue value="7"/></initialValue></variable>
+            <variable name="p"><type><derived name="Pulse"/></type></variable>
+          </localVars>
+        </interface>
+        <body><ST><xhtml xmlns="http://www.w3.org/1999/xhtml">
+p(go := start);
+lamp := p.q AND limit = 7;
+</xhtml></ST></body>
+      </pou>
+    </pous>
+  </types>
+</project>"#;
+
+#[test]
+fn st_units_import_and_the_program_runs_with_its_block() {
+    let imp = plcopen::read(ST_PROJECT).unwrap();
+    assert!(imp.skipped.is_empty(), "{:?}", imp.skipped);
+    assert_eq!(imp.pous.len(), 2);
+    let src = imp.program_source(None).unwrap();
+    let mut r = Runtime::new(Program::parse(&src).unwrap_or_else(|e| panic!("{e}\n{src}")));
+    r.set_input_bool(a("%IX0.0"), true);
+    r.scan(10_000).unwrap();
+    assert!(r.output_bool(a("%QX0.0")));
+}
+
+const LD_PROJECT: &str = r#"<project xmlns="http://www.plcopen.org/xml/tc6_0201">
+  <types><pous>
+    <pou name="Seal" pouType="program">
+      <interface><localVars>
+        <variable name="start" address="%IX0.0"><type><BOOL/></type></variable>
+        <variable name="stop" address="%IX0.1"><type><BOOL/></type></variable>
+        <variable name="run" address="%QX0.0"><type><BOOL/></type></variable>
+      </localVars></interface>
+      <body><LD>
+        <leftPowerRail localId="1"><connectionPointOut/></leftPowerRail>
+        <contact localId="2" variable="start"><connectionPointIn><connection refLocalId="1"/></connectionPointIn></contact>
+        <contact localId="3" variable="run"><connectionPointIn><connection refLocalId="1"/></connectionPointIn></contact>
+        <contact localId="4" variable="stop" negated="true">
+          <connectionPointIn><connection refLocalId="2"/><connection refLocalId="3"/></connectionPointIn>
+        </contact>
+        <coil localId="5" variable="run"><connectionPointIn><connection refLocalId="4"/></connectionPointIn></coil>
+      </LD></body>
+    </pou>
+  </pous></types>
+</project>"#;
+
+#[test]
+fn a_ladder_body_becomes_a_working_seal_in() {
+    let imp = plcopen::read(LD_PROJECT).unwrap();
+    assert!(imp.skipped.is_empty(), "{:?}", imp.skipped);
+    let src = imp.program_source(Some("seal")).unwrap();
+    let mut r = Runtime::new(Program::parse(&src).unwrap_or_else(|e| panic!("{e}\n{src}")));
+    r.set_input_bool(a("%IX0.0"), true);
+    r.scan(10_000).unwrap();
+    r.set_input_bool(a("%IX0.0"), false);
+    r.scan(10_000).unwrap();
+    assert!(
+        r.output_bool(a("%QX0.0")),
+        "held by its own contact:\n{src}"
+    );
+    r.set_input_bool(a("%IX0.1"), true);
+    r.scan(10_000).unwrap();
+    assert!(!r.output_bool(a("%QX0.0")));
+}
+
+#[test]
+fn what_cannot_be_read_is_listed_with_the_reason_not_dropped() {
+    let xml = r#"<project><types><pous>
+      <pou name="G" pouType="program"><interface/><body><FBD/></body></pou>
+      <pou name="E" pouType="program"><interface/><body><LD>
+        <leftPowerRail localId="1"/>
+        <contact localId="2" variable="a" edge="rising"><connectionPointIn><connection refLocalId="1"/></connectionPointIn></contact>
+        <coil localId="3" variable="y"><connectionPointIn><connection refLocalId="2"/></connectionPointIn></coil>
+      </LD></body></pou>
+      <pou name="S" pouType="program"><interface><localVars><variable name="t"><type><string/></type></variable></localVars></interface><body><ST><xhtml>x:=1;</xhtml></ST></body></pou>
+      <pou name="Ok" pouType="program"><interface/><body><ST><xhtml>;</xhtml></ST></body></pou>
+    </pous></types></project>"#;
+    let imp = plcopen::read(xml).unwrap();
+    assert_eq!(imp.pous.len(), 1);
+    assert_eq!(imp.skipped.len(), 3);
+    assert!(
+        imp.skipped[0].contains("FBD body is not read yet"),
+        "{:?}",
+        imp.skipped
+    );
+    assert!(imp.skipped[1].contains("edge contact"), "{:?}", imp.skipped);
+    assert!(imp.skipped[2].contains("STRING"), "{:?}", imp.skipped);
+}
+
+#[test]
+fn damaged_files_are_refused_with_a_line() {
+    for (xml, needle) in [
+        ("", "no XML element"),
+        ("<project><types>", "never closed"),
+        ("<project></types>", "closes"),
+        ("<foo/>", "not a PLCopen"),
+        ("<project><types/></project>", "no `<pous>`"),
+        ("<project a=b/>", "needs quotes"),
+    ] {
+        let e = plcopen::read(xml).expect_err(xml).to_string();
+        assert!(e.contains(needle), "{xml:?}: {e}");
+    }
+    let deep = format!("{}{}", "<a>".repeat(200), "</a>".repeat(200));
+    assert!(
+        plcopen::read(&deep)
+            .unwrap_err()
+            .to_string()
+            .contains("deeper")
+    );
+}
+
+#[test]
+fn entities_and_cdata_in_the_body_are_read() {
+    let xml = r#"<project><types><pous><pou name="C" pouType="program"><interface>
+      <localVars><variable name="a" address="%IX0.0"><type><BOOL/></type></variable><variable name="y" address="%QX0.0"><type><BOOL/></type></variable></localVars></interface>
+      <body><ST><xhtml><![CDATA[y := a AND 1 < 2;]]></xhtml></ST></body></pou></pous></types></project>"#;
+    let imp = plcopen::read(xml).unwrap();
+    assert!(imp.pous[0].source.contains("y := a AND 1 < 2;"));
+    Program::parse(&imp.pous[0].source).unwrap();
+}
+
+#[test]
+fn a_program_written_and_read_back_runs_the_same() {
+    let src = "PROGRAM Motor\nVAR\n    start AT %IX0.0 : BOOL;\n    stop AT %IX0.1 : BOOL;\n    run AT %QX0.0 : BOOL;\n    limit : INT := 7;\nEND_VAR\nrun := (start OR run) AND NOT stop AND limit = 7;\nEND_PROGRAM\n";
+    let xml = plcopen::write(src).unwrap();
+    assert!(xml.contains("pouType=\"program\""));
+    assert!(xml.contains("address=\"%IX0.0\""));
+    let back = plcopen::read(&xml).unwrap();
+    assert!(back.skipped.is_empty(), "{:?}", back.skipped);
+    let text = back.program_source(None).unwrap();
+    let mut r = Runtime::new(Program::parse(&text).unwrap_or_else(|e| panic!("{e}\n{text}")));
+    r.set_input_bool(a("%IX0.0"), true);
+    r.scan(10_000).unwrap();
+    r.set_input_bool(a("%IX0.0"), false);
+    r.scan(10_000).unwrap();
+    assert!(r.output_bool(a("%QX0.0")));
+}
+
+#[test]
+fn writing_refuses_what_it_cannot_carry() {
+    let e = plcopen::write(
+        "PROGRAM P\nVAR\n  a AT %IX0.0 : BOOL;\nEND_VAR\nRUNG \"r\"\n  [a];\nEND_PROGRAM\n",
+    );
+    assert!(e.is_err());
+}

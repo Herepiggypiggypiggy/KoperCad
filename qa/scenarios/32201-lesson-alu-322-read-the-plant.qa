@@ -41,6 +41,8 @@ wait 10
 wait 12
 shot 04-open-link-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 open-pumps
 expect "Find a page by typing its name"
 shot 05-open-pumps-card
@@ -55,6 +57,8 @@ wait 10
 wait 12
 shot 05-open-pumps-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 next-page
 expect "Step to the neighbour"
 shot 06-next-page-card
@@ -63,6 +67,8 @@ wait 6
 wait 12
 shot 06-next-page-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 see-section
 expect "Open the section on its plate"
 shot 07-see-section-card
@@ -71,6 +77,8 @@ wait 10
 wait 12
 shot 07-see-section-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 back-to-schematic
 expect "Return to the drawing"
 shot 08-back-to-schematic-card
@@ -79,6 +87,8 @@ wait 10
 wait 12
 shot 08-back-to-schematic-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 done
 expect "What you can do now"
 shot 09-done-card

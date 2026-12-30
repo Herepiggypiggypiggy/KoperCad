@@ -96,8 +96,18 @@ fn nothing_is_missing_for_the_standard_reports() {
             output.report
         );
     }
-    // "My reports" is only generated for a project that has saved reports.
-    assert_eq!(standard_reports().len() - 1, motor_reports().len());
+    // "My reports" is only generated for a project that has saved reports, and the design report
+    // and commissioning checklist for one a generator made.
+    assert_eq!(standard_reports().len() - 3, motor_reports().len());
+    for word in [
+        "Commissioning checklist",
+        "Check",
+        "Done",
+        "By and date",
+        "Remarks",
+    ] {
+        assert!(tr.knows(word), "checklist word {word}");
+    }
     for title in FIXED_SECTION_TITLES {
         assert!(tr.knows(title), "section title {title}");
     }
@@ -524,7 +534,7 @@ fn only_real_fixed_texts_match_the_checklist_patterns() {
     let tr = nl();
     let mut s = Section::new("s", "", vec![Column::new("c", "Description", 20.0)]);
     for text in [
-        "R1 DIN rail",
+        "Rail 1: DIN rail",
         "Heavy duty DIN rail",
         "R2 at 20",
         "Panel at door",
@@ -549,7 +559,7 @@ fn only_real_fixed_texts_match_the_checklist_patterns() {
     assert_eq!(
         rows,
         [
-            "R1 DIN-rail",
+            "Rail 1: DIN-rail",
             // A part description that only ends like the pattern is data.
             "Heavy duty DIN rail",
             "R2 op 20",

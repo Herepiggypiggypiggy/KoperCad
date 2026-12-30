@@ -1,0 +1,8 @@
+format = 1
+
+[template]
+id = "ventilation-unit-configurator"
+name = "Ventilation unit configurator"
+description = "Enter air flow, pressure and heating; an air handling unit is drawn with fans, dampers, frost and fire release, filter alarms and a sized cabinet (estimate)."
+wizard = "configure-ventilation-unit"
+keywords = ["ventilation", "air handling unit", "fan", "hvac", "heater", "configurator"]

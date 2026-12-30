@@ -5,7 +5,7 @@
 # The configurator's "Kind of station" choice draws pressure switches instead of floats.
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/process-pumping-0.1.0.kcaddon
+install_addon qa/fixtures/addons/process-pumping-0.2.0.kcaddon
 click_text File #1
 wait 6
 click_text "Templates and examples..."

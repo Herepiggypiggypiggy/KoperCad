@@ -1,0 +1,207 @@
+{
+  "format": 1,
+  "name": "Service, backwash and rinse",
+  "description": "The plant waits for the UV lamp, goes into service, washes a dirty filter for three minutes, rinses it and returns to service.",
+  "tail": 0.5,
+  "steps": [
+    {
+      "t": 0.0,
+      "do": "operate",
+      "device": "=WT+CAB-S60",
+      "operated": true,
+      "note": "reset the emergency stop"
+    },
+    {
+      "t": 0.1,
+      "do": "operate",
+      "device": "=WT+CAB-S60",
+      "operated": false
+    },
+    {
+      "t": 0.2,
+      "do": "operate",
+      "device": "=WT+CAB-S61",
+      "operated": true,
+      "note": "start"
+    },
+    {
+      "t": 0.3,
+      "do": "operate",
+      "device": "=WT+CAB-S61",
+      "operated": false
+    },
+    {
+      "t": 1.0,
+      "do": "operate",
+      "device": "=WT+CAB-S112",
+      "operated": true,
+      "note": "backwash pump on automatic"
+    },
+    {
+      "t": 1.0,
+      "do": "operate",
+      "device": "=WT+CAB-S122",
+      "operated": true,
+      "note": "dosing pump 1 on automatic"
+    },
+    {
+      "t": 1.0,
+      "do": "operate",
+      "device": "=WT+CAB-S132",
+      "operated": true,
+      "note": "dosing pump 2 on automatic"
+    },
+    {
+      "t": 1.0,
+      "do": "operate",
+      "device": "=WT+FLD-B1",
+      "operated": true,
+      "note": "raw water pressure"
+    },
+    {
+      "t": 1.0,
+      "do": "operate",
+      "device": "=WT+FLD-B4",
+      "operated": true,
+      "note": "dosing tank filled"
+    },
+    {
+      "t": 1.2,
+      "do": "operate",
+      "device": "=WT+CAB-S90",
+      "operated": true,
+      "note": "plant switched on"
+    },
+    {
+      "t": 2.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=WT+CAB-K14",
+        "on": true
+      },
+      "note": "the UV lamp warms up"
+    },
+    {
+      "t": 2.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=WT+CAB-K81",
+        "on": false
+      },
+      "note": "no water before the lamp is ready"
+    },
+    {
+      "t": 11.0,
+      "do": "operate",
+      "device": "=WT+FLD-B3",
+      "operated": true,
+      "note": "UV lamp ready"
+    },
+    {
+      "t": 12.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=WT+CAB-K81",
+        "on": true
+      },
+      "note": "service"
+    },
+    {
+      "t": 12.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=WT+CAB-K12",
+        "on": true
+      },
+      "note": "dosing"
+    },
+    {
+      "t": 13.0,
+      "do": "operate",
+      "device": "=WT+FLD-B2",
+      "operated": true,
+      "note": "the filter is dirty"
+    },
+    {
+      "t": 20.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=WT+CAB-K81",
+        "on": false
+      },
+      "note": "settling: all valves closed"
+    },
+    {
+      "t": 25.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=WT+CAB-K82",
+        "on": true
+      },
+      "note": "backwash"
+    },
+    {
+      "t": 25.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=WT+CAB-K11",
+        "on": true
+      },
+      "note": "backwash pump"
+    },
+    {
+      "t": 101.0,
+      "do": "operate",
+      "device": "=WT+FLD-B2",
+      "operated": false,
+      "note": "the filter is clean"
+    },
+    {
+      "t": 206.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=WT+CAB-K83",
+        "on": true
+      },
+      "note": "rinse to the drain"
+    },
+    {
+      "t": 206.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=WT+CAB-K11",
+        "on": false
+      },
+      "note": "backwash pump off"
+    },
+    {
+      "t": 331.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=WT+CAB-K81",
+        "on": true
+      },
+      "note": "service again"
+    },
+    {
+      "t": 331.0,
+      "do": "expect",
+      "check": {
+        "what": "coil",
+        "device": "=WT+CAB-K87",
+        "on": false
+      },
+      "note": "no fault"
+    }
+  ]
+}

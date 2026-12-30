@@ -116,9 +116,9 @@ fn the_pump_kit_loads_fit_on_a_100_a_feeder() {
     let refs: Vec<&Port> = loads.iter().collect();
     let g = connect_group(&[&src], &refs);
     assert_ne!(g.verdict, Verdict::Mismatch, "{g:?}");
-    // 16 + 27 + 8.4 + 10 = 61.4 A: above 80 % of a 63 A feeder, which is only a warning
+    // 16 + 27 + 11.2 + 10 = 64.2 A: above 80 % of an 80 A feeder, which is only a warning
     if let PortSpec::Power(s) = &mut src.spec {
-        s.rated_current_a = 63.0;
+        s.rated_current_a = 80.0;
     }
     let g = connect_group(&[&src], &refs);
     assert!(g.has(Code::HighUtilisation), "{g:?}");

@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-reports-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 open-toc
 expect "Open the table of contents"
 shot 03-open-toc-card
@@ -39,6 +41,8 @@ wait 6
 wait 12
 shot 03-open-toc-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 read-toc
 expect "Which pages are yours"
 shot 04-read-toc-card
@@ -59,6 +63,8 @@ wait 6
 wait 12
 shot 05-open-devices-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 open-wires
 expect "Open the wire list"
 shot 06-open-wires-card
@@ -71,6 +77,8 @@ wait 6
 wait 12
 shot 06-open-wires-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 add-page
 expect "Change the drawing"
 shot 07-add-page-card
@@ -83,6 +91,8 @@ wait 6
 wait 12
 shot 07-add-page-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 toc-again
 expect "Open the contents again"
 shot 08-toc-again-card
@@ -101,6 +111,8 @@ wait 6
 wait 12
 shot 08-toc-again-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 done
 expect "What you can do now"
 shot 09-done-card

@@ -60,12 +60,12 @@ rules! {
     IEC_SUPPLY_DISCONNECT = "iec60204.supply-disconnect", Iec60204, "5.3",
         "Supply disconnecting device", Error,
         "Every incoming supply is switched through a disconnecting device that isolates it, before any power load can be reached.",
-        "A supply feed (Line potential) and the devices between it and the loads. A circuit breaker counts when its part or device states `isolating = true`.",
+        "A supply feed (Line potential) and the devices between it and the loads. A circuit breaker counts when its part or device states the property “isolating” as true.",
         None;
     IEC_DISCONNECT_LOCKABLE = "iec60204.disconnect-lockable", Iec60204, "5.3.3",
         "Disconnecting device lockable in OFF", Warning,
         "The supply disconnecting device can be locked in the OFF position.",
-        "The device or part property `lockable` (true/false) on the disconnecting device.",
+        "The property “lockable” (true or false) on the disconnecting device or its part.",
         None;
     IEC_PE_CONNECTION = "iec60204.pe-connection", Iec60204, "8.2",
         "Protective bonding of motors", Error,
@@ -80,8 +80,8 @@ rules! {
     IEC_CONDUCTOR_AMPACITY = "iec60204.conductor-ampacity", Iec60204, "12.4",
         "Conductor current-carrying capacity", Error,
         "A conductor can carry the current of the device that protects it, and a motor's conductors its full-load current, for the installation method, ambient temperature and grouping.",
-        "Cross-sections on wires, rated currents of protective devices, motor `flc_a`, and the installation method (`installation_method` on the wire or cable, or `machine.installation_method` on the project).",
-        Some("Ampacities are the IEC 60364-5-52 table values for copper, PVC or XLPE, methods B1, B2 and C, entered without the licensed text (see the basis table); ambient defaults to 40 degrees C (`machine.ambient_c`).");
+        "Cross-sections on wires, rated currents of protective devices, motor full-load currents, and the installation method (set on the wire or cable, or for the whole project under “Wires with no installation method” in the Standards check).",
+        Some("Ampacities are the IEC 60364-5-52 table values for copper, PVC or XLPE, methods B1, B2 and C, entered without the licensed text (see the basis table); ambient defaults to 40 degrees C (“Ambient” in the Standards check).");
     IEC_PE_COLOUR = "iec60204.pe-colour", Iec60204, "13.2.2",
         "Protective conductor identification", Error,
         "A protective conductor is green-yellow, and green-yellow is used for nothing else.",
@@ -96,12 +96,12 @@ rules! {
         "Conductor colours by circuit", Warning,
         "Power circuits are black, ac control circuits red, dc control circuits blue; circuits that stay live with the supply off are orange.",
         "Wire colours and which circuit each wire is in (power or control, from the devices on its net).",
-        Some("Colour choices as the edition names them; the table can be overridden per project with `standards.iec60204.colour.*`.");
+        Some("Colour choices as the edition names them; a project can override the table.");
     IEC_CONTROL_VOLTAGE = "iec60204.control-voltage", Iec60204, "9.1.2",
         "Control circuit voltage", Warning,
         "Control circuit voltage is preferably no higher than 230 V ac at 50 Hz, 277 V ac at 60 Hz and 220 V dc.",
-        "The voltage on the potentials of control circuits, and `machine.frequency_hz` (50 Hz when not stated).",
-        Some("Preferred limits of the 2018 edition: 230 V ac at 50 Hz, 277 V ac at 60 Hz, 220 V dc; override with `standards.iec60204.max_control_ac_v` and `max_control_dc_v`.");
+        "The voltage on the potentials of control circuits, and “Frequency” in Check > Electrical inputs (50 Hz when not stated).",
+        Some("Preferred limits of the 2018 edition: 230 V ac at 50 Hz, 277 V ac at 60 Hz, 220 V dc; a project can change both under “Limits of the standard” in the Standards check, with a reason.");
     IEC_CONTROL_SUPPLY = "iec60204.control-supply", Iec60204, "9.1.1",
         "Control circuit supply", Warning,
         "AC control circuits are fed from their own source (a control transformer), not straight from the power supply potentials.",
@@ -120,12 +120,12 @@ rules! {
     IEC_MOTOR_OVERLOAD = "iec60204.motor-overload", Iec60204, "7.3.1",
         "Motor overload protection", Error,
         "Every motor above 0.5 kW is protected against overheating: an overload relay, a motor protection breaker, a drive, or a thermal sensor in the motor.",
-        "A supply feed, the devices between it and each motor, or the motor property `thermal_protection = true`; a motor stating `power_kw` of 0.5 or less is exempt.",
+        "A supply feed, the devices between it and each motor, or the motor property “thermal protection”; a motor stating a power of 0.5 kW or less is exempt.",
         None;
     IEC_ESTOP_PRESENT = "iec60204.estop-present", Iec60204, "9.2.3.4.2",
         "Emergency stop device present", Error,
         "The machine has an emergency stop device, unless the project states that none is required.",
-        "An emergency stop or pull-cord symbol, or the project property `machine.estop_required = false`.",
+        "An emergency stop or pull-cord symbol, or “Emergency stop required: no” in Check > Electrical inputs.",
         None;
     IEC_ESTOP_CONTACT = "iec60204.estop-contact", Iec60204, "10.7.2",
         "Emergency stop has a break contact", Error,
@@ -135,27 +135,27 @@ rules! {
     IEC_ESTOP_COLOUR = "iec60204.estop-colour", Iec60204, "10.2.1",
         "Emergency stop colours", Warning,
         "The actuator is red on a yellow background.",
-        "The device or part properties `actuator_colour` and `background_colour`.",
+        "The properties “actuator colour” and “background colour” of the device or its part.",
         None;
     IEC_STOP_CATEGORY = "iec60204.stop-category", Iec60204, "9.2.3.4.2",
         "Emergency stop category", Error,
         "An emergency stop works as stop category 0 or 1, never 2.",
-        "The device or part property `stop_category` (0, 1 or 2).",
+        "The property “stop category” (0, 1 or 2) of the device or its part.",
         None;
     IEC_ESTOP_RESET = "iec60204.estop-reset", Iec60204, "9.2.3.4.2",
         "Emergency stop latches and resets by hand", Error,
         "An emergency stop device stays stopped until it is reset by hand, and resetting it alone does not restart the machine (ISO 13850).",
-        "The device or part properties `latching` (true or false) and, when it has one, `reset` (manual or auto).",
+        "The properties “latching” (true or false) and, when it has a reset, “reset” (manual or auto) of the device or its part.",
         None;
     IEC_ESTOP_STATION = "iec60204.estop-station", Iec60204, "9.2.3.4.2",
         "Emergency stop at every operating station", Error,
         "Every operator station, pendant or control desk with operating devices has an emergency stop device, unless the risk assessment leaves it out (ISO 13850, 2006 edition, 4.4.2).",
-        "The device or part property `station` on operating devices, and the project property `machine.estop_stations_exempt` for stations left out.",
+        "“Station” in the Inspector of operating devices, and “Stations without emergency stop” in Check > Electrical inputs.",
         None;
     IEC_ESTOP_LABEL = "iec60204.estop-label", Iec60204, "9.2.3.4.2",
         "Emergency stop label symbol", Warning,
         "The label of an emergency stop device carries the symbol IEC 60417-5638 (ISO 13850, 2006 edition, 4.4.6).",
-        "The device or part property `label_symbol`.",
+        "“Label symbol” in the Inspector.",
         None;
     IEC_ESTOP_PRIORITY = "iec60204.estop-priority", Iec60204, "9.2.3.4.2",
         "Emergency stop is not bypassed", Error,
@@ -170,23 +170,23 @@ rules! {
     IEC_PUSHBUTTON_COLOUR = "iec60204.pushbutton-colour", Iec60204, "10.2.1",
         "Push-button colours", Warning,
         "A push-button's colour fits its function: start/on green, stop/off red, reset blue, with black, grey and white for neutral use.",
-        "The device property `function` and the device or part property `actuator_colour`.",
+        "The properties “function” and “actuator colour” of the device or its part.",
         None;
     IEC_INDICATOR_COLOUR = "iec60204.indicator-colour", Iec60204, "10.3.2",
         "Indicator light colours", Warning,
         "A pilot lamp's colour fits what it says: red for danger, yellow for abnormal, green for normal, blue for action required, white for neutral.",
-        "The device property `function` on the lamp, and its symbol (`lamp_red` ...) or `lens_colour`.",
+        "The property “function” of the lamp, and its coloured lamp symbol or the property “lens colour”.",
         None;
     IEC_NAMEPLATE = "iec60204.nameplate", Iec60204, "16.4",
         "Equipment marking data", Warning,
         "The data the equipment nameplate carries is stated: the supplier, and the rated voltage, phases, frequency and full-load current. Type, serial number and main document number are entered too and shown on the cover pages.",
-        "The project properties `machine.rated_voltage_v`, `machine.phases`, `machine.frequency_hz`, `machine.full_load_current_a`, and the supplier (`machine.supplier`, Project settings > Project information).",
+        "Rated supply voltage, phases, frequency and full-load current in Check > Electrical inputs, and the supplier in Project settings > Project information.",
         None;
 
     IEC_INSTALLATION_DATA = "iec60204.installation-data", Iec60204, "17.2",
         "Installation information", Warning,
         "The documentation states what the installer needs about each incoming supply: its available short-circuit current and the system type (TN-S, TN-C-S, TN-C, TT or IT), next to the voltage, phases, frequency and full-load current of the equipment marking.",
-        "The project properties `supply.short_circuit_ka` and `plant.earthing`, both in Check > Electrical inputs.",
+        "“Short-circuit current Ik (max)” and “Earthing system” in Check > Electrical inputs.",
         None;
     IEC_MAIN_DOCUMENT = "iec60204.main-document", Iec60204, "17.2",
         "Main document", Warning,
@@ -202,17 +202,17 @@ rules! {
     IEC_PHASE_SEQUENCE = "iec60204.phase-sequence", Iec60204, "7.8",
         "Phase sequence protection", Warning,
         "Where a wrong phase sequence of the supply can be dangerous or damage the machine, a phase sequence protection is fitted.",
-        "The project properties `machine.phases` (3) and `machine.phase_sequence_risk` (true/false, from the risk assessment), and a device or part with `phase_sequence_monitor = true`.",
+        "“Phases” (3) and “Wrong phase sequence is a risk” in Check > Electrical inputs, and a device or part with the property “phase sequence monitor”.",
         None;
     IEC_EARTH_FAULT = "iec60204.earth-fault-protection", Iec60204, "7.7",
         "Earth-fault protection", Warning,
         "Where additional earth-fault protection is wanted it is present, and it is a type B residual-current device when drives can put a dc component into the fault current.",
-        "The project property `machine.earth_fault_protection` (true/false); residual-current devices drawn (symbol or device property `earth_fault_protection = true`) and their `rcd_type` (AC, A, F, B).",
+        "“Earth-fault protection wanted” in Check > Electrical inputs; residual-current devices drawn (by symbol, or the property “earth fault protection”) and their “rcd type” (AC, A, F, B).",
         None;
     IEC_CONTROL_INSULATION_FAULT = "iec60204.control-insulation-fault", Iec60204, "9.4.3.1",
         "Insulation faults in control circuits", Warning,
         "Control circuits are arranged so that an insulation fault cannot cause unintended starting, a dangerous movement or a machine that cannot be stopped: one of the four methods a) to d) is chosen, and the marks of that method are present.",
-        "The project property `machine.control_insulation_method` (a, b, c or d); for a) the 0 V, L- or neutral potential of the control devices connected to protective earth, for b) a device or part with `insulation_monitor = true` and the common conductor not on protective earth, for c) a transformer pin named CT, MID or CENTRE on protective earth.",
+        "“Control circuit insulation fault method” in Check > Electrical inputs (a, b, c or d); for a) the 0 V, L- or neutral potential of the control devices connected to protective earth, for b) a device or part with the property “insulation monitor” and the common conductor not on protective earth, for c) a transformer pin named CT, MID or CENTRE on protective earth.",
         None;
     IEC_SUPPLY_MARKING = "iec60204.supply-terminal-marking", Iec60204, "5.1",
         "Incoming supply terminal marking", Warning,
@@ -233,23 +233,23 @@ rules! {
         "Smallest conductor cross-section", Error,
         "No copper conductor is smaller than the smallest section for its use: main and control circuits, single conductors and cable cores, inside and outside enclosures each have a floor.",
         "Cross-sections on wires (or cable cores), the circuit each wire is in (main or control, from the devices on its net) and the location tag of the devices at its ends (both ends at one location means inside an enclosure).",
-        Some("Floors used, mm²: inside an enclosure 0.75 main and 0.2 control; outside 1.0 main (solid conductors need 1.5, not told apart here) and 1.0 control; cores of a multicore cable 0.75 main and 0.2 control. Copper only; aluminium needs 16 mm². Override with `standards.iec60204.min_mm2_power_inside`, `_power_outside`, `_power_multicore`, `_control_inside`, `_control_outside` and `_control_multicore`.");
+        Some("Floors used, mm²: inside an enclosure 0.75 main and 0.2 control; outside 1.0 main (solid conductors need 1.5, not told apart here) and 1.0 control; cores of a multicore cable 0.75 main and 0.2 control. Copper only; aluminium needs 16 mm². A project can change each floor under “Limits of the standard” in the Standards check, with a reason.");
     IEC_VOLTAGE_DROP = "iec60204.voltage-drop", Iec60204, "12.5",
         "Voltage drop in the machine wiring", Error,
         "In the main circuits, the voltage drop from the supply to each load stays within 5 % of the nominal voltage in normal operation; this machine limit is used instead of the building limit.",
         "Lengths, cross-sections and load currents of the power wires in the single-line model; the supply voltage.",
-        Some("Limit 5 % of the nominal voltage, as read in the 2018 edition; override with `standards.iec60204.max_drop_pct`. The calculation counts the running current: starting is not covered for main circuits, and control circuits are judged against the devices' own minimum voltage, not by this rule.");
+        Some("Limit 5 % of the nominal voltage, as read in the 2018 edition; a project can change it under “Limits of the standard” in the Standards check, with a reason. The calculation counts the running current: starting is not covered for main circuits, and control circuits are judged against the devices' own minimum voltage, not by this rule.");
 
     // ----- NFPA 79 -------------------------------------------------------
     NFPA_SUPPLY_DISCONNECT = "nfpa79.supply-disconnect", Nfpa79, "5.3",
         "Supply disconnecting means", Error,
         "Every incoming supply is switched through a disconnecting means before any power load can be reached.",
-        "A supply feed (Line potential) and the devices between it and the loads. A circuit breaker counts when its part or device states `isolating = true`.",
+        "A supply feed (Line potential) and the devices between it and the loads. A circuit breaker counts when its part or device states the property “isolating” as true.",
         None;
     NFPA_DISCONNECT_LOCKABLE = "nfpa79.disconnect-lockable", Nfpa79, "5.3.3",
         "Disconnecting means lockable in OFF", Warning,
         "The disconnecting means can be locked in the OFF position.",
-        "The device or part property `lockable` (true/false) on the disconnecting means.",
+        "The property “lockable” (true or false) on the disconnecting means or its part.",
         None;
     NFPA_PE_CONNECTION = "nfpa79.pe-connection", Nfpa79, "8.2",
         "Equipment grounding of motors", Error,
@@ -275,17 +275,17 @@ rules! {
         "Conductor colours by circuit", Warning,
         "Ungrounded power conductors are black (dc power blue), ac control red, dc control blue; interlock circuits fed from another source are yellow.",
         "Wire colours and which circuit each wire is in.",
-        Some("Colour choices as understood for the edition; override per project with `standards.nfpa79.colour.*`.");
+        Some("Colour choices as understood for the edition; a project can override the table.");
     NFPA_CONDUCTOR_AMPACITY = "nfpa79.conductor-ampacity", Nfpa79, "12.5",
         "Conductor ampacity", Error,
         "A conductor can carry the current of the device that protects it, and a motor's conductors 125 % of its full-load current.",
-        "Cross-sections on wires, rated currents of protective devices, motor `flc_a`.",
-        Some("Ampacities are the usual copper table values at 60 °C terminations (75 °C with `standards.nfpa79.terminal_temp_c = 75`); confirm them in your copy.");
+        "Cross-sections on wires, rated currents of protective devices, motor full-load currents.",
+        Some("Ampacities are the usual copper table values at 60 °C terminations (75 °C terminations can be chosen under “Limits of the standard”); confirm them in your copy.");
     NFPA_CONTROL_VOLTAGE = "nfpa79.control-voltage", Nfpa79, "9.1.1",
         "Control circuit voltage", Error,
         "AC control circuit voltage stays below the limit.",
         "The voltage on the potentials of control circuits.",
-        Some("Limit: 120 V ac as understood for the edition; override with `standards.nfpa79.max_control_ac_v`.");
+        Some("Limit: 120 V ac as understood for the edition; a project can change it under “Limits of the standard” in the Standards check, with a reason.");
     NFPA_CONTROL_PROTECTION = "nfpa79.control-protection", Nfpa79, "7.2",
         "Control circuit overcurrent protection", Warning,
         "Control circuits are protected against overcurrent between the source and the control devices.",
@@ -299,17 +299,17 @@ rules! {
     NFPA_MOTOR_OVERLOAD = "nfpa79.motor-overload", Nfpa79, "7.3",
         "Motor overload protection", Error,
         "Every motor is protected against overload.",
-        "A supply feed, the devices between it and each motor, or the motor property `thermal_protection = true`.",
+        "A supply feed, the devices between it and each motor, or the motor property “thermal protection”.",
         None;
     NFPA_MOTOR_BRANCH_SIZE = "nfpa79.motor-branch-size", Nfpa79, "7.2",
         "Motor branch-circuit protective device size", Error,
         "A motor's branch protective device is no larger than its type allows as a percentage of the motor's full-load current.",
-        "Motor `flc_a`, and the protective device's rated current and its `protection_kind`.",
+        "The motor's full-load current, and the protective device's rated current and its “protection kind”.",
         Some("Percentages (300 % non-time-delay fuse, 175 % time-delay fuse, 250 % inverse-time breaker, 800 % instantaneous-trip breaker) follow the usual NEC 430.52 values; confirm them in your copy.");
     NFPA_ESTOP_PRESENT = "nfpa79.estop-present", Nfpa79, "9.2.5.4",
         "Emergency stop device present", Error,
         "The machine has an emergency stop device, unless the project states that none is required.",
-        "An emergency stop or pull-cord symbol, or the project property `machine.estop_required = false`.",
+        "An emergency stop or pull-cord symbol, or “Emergency stop required: no” in Check > Electrical inputs.",
         None;
     NFPA_ESTOP_CONTACT = "nfpa79.estop-contact", Nfpa79, "10.7",
         "Emergency stop has a break contact", Error,
@@ -319,65 +319,65 @@ rules! {
     NFPA_ESTOP_COLOUR = "nfpa79.estop-colour", Nfpa79, "10.7",
         "Emergency stop colours", Warning,
         "The actuator is red on a yellow background.",
-        "The device or part properties `actuator_colour` and `background_colour`.",
+        "The properties “actuator colour” and “background colour” of the device or its part.",
         None;
     NFPA_STOP_CATEGORY = "nfpa79.stop-category", Nfpa79, "9.2.2",
         "Emergency stop category", Error,
         "An emergency stop works as stop category 0 or 1, never 2.",
-        "The device or part property `stop_category`.",
+        "The property “stop category” of the device or its part.",
         None;
     NFPA_PUSHBUTTON_COLOUR = "nfpa79.pushbutton-colour", Nfpa79, "10.2",
         "Push-button colours", Warning,
         "A push-button's colour fits its function.",
-        "The device property `function` and the device or part property `actuator_colour`.",
+        "The properties “function” and “actuator colour” of the device or its part.",
         None;
     NFPA_INDICATOR_COLOUR = "nfpa79.indicator-colour", Nfpa79, "10.3",
         "Indicator light colours", Warning,
         "A pilot lamp's colour fits what it says.",
-        "The device property `function` on the lamp, and its symbol or `lens_colour`.",
+        "The property “function” of the lamp, and its symbol or the property “lens colour”.",
         None;
     NFPA_SCCR = "nfpa79.sccr", Nfpa79, "7.2.10",
         "Short-circuit current rating", Error,
         "The short-circuit current rating of the control panel is determined and is not below the available fault current at the supply.",
-        "The project property `supply.short_circuit_ka` and the ratings of the power components (see UL 508A).",
+        "“Short-circuit current Ik (max)” in Check > Electrical inputs and the ratings of the power components (see UL 508A).",
         None;
     NFPA_NAMEPLATE = "nfpa79.nameplate", Nfpa79, "16.5",
         "Machine nameplate data", Warning,
         "The machine nameplate data is stated: supply voltage, phases, frequency, full-load current and short-circuit current rating.",
-        "The project properties `machine.rated_voltage_v`, `machine.phases`, `machine.frequency_hz`, `machine.full_load_current_a`, `panel.sccr_ka`.",
+        "Rated supply voltage, phases, frequency, full-load current and “Panel SCCR (marked)” in Check > Electrical inputs.",
         None;
 
     // ----- UL 508A -------------------------------------------------------
     UL_SCCR_COMPONENTS = "ul508a.sccr-components", Ul508a, "SB",
         "Component short-circuit ratings known", Warning,
         "Every power-circuit component has a short-circuit rating: marked on the part, or taken from the unmarked-component table of your copy.",
-        "Device or part property `sccr_ka` (or `breaking_capacity_ka` for protective devices), or a default entered under `standards.ul508a.default_sccr_ka.<type>`.",
+        "The property “sccr ka” of the device or part (for protective devices the breaking capacity counts), or a default the project enters for that type.",
         Some("Unmarked-component defaults are not built in: enter the values from your own copy of UL 508A Supplement SB.");
     UL_SCCR_ADEQUATE = "ul508a.sccr-adequate", Ul508a, "SB",
         "Panel short-circuit rating covers the available fault current", Error,
         "The panel's short-circuit current rating, the lowest rating in the power circuit after any current-limiting protection, is at least the available fault current.",
-        "`supply.short_circuit_ka` and the ratings of all power-circuit components.",
+        "“Short-circuit current Ik (max)” in Check > Electrical inputs and the ratings of all power-circuit components.",
         Some("The calculation is the simplified Supplement SB method (lowest rating, raised by an upstream current-limiting device whose let-through is within the component's rating); combination ratings and transformer secondaries are not modelled.");
     UL_SCCR_MARKING = "ul508a.sccr-marking", Ul508a, "SB",
         "Marked short-circuit rating matches the calculation", Warning,
-        "The rating marked on the panel (`panel.sccr_ka`) is stated and does not exceed the calculated rating.",
-        "The project property `panel.sccr_ka`.",
+        "The rating marked on the panel (“Panel SCCR (marked)”) is stated and does not exceed the calculated rating.",
+        "“Panel SCCR (marked)” in Check > Electrical inputs.",
         None;
     UL_MOTOR_BRANCH_SIZE = "ul508a.motor-branch-size", Ul508a, "31",
         "Motor branch-circuit protective device size", Error,
         "A motor's branch protective device is no larger than its type allows as a percentage of the motor's full-load current.",
-        "Motor `flc_a`, and the protective device's rated current and its `protection_kind`.",
+        "The motor's full-load current, and the protective device's rated current and its “protection kind”.",
         Some("Percentages as for NFPA 79 (usual NEC 430.52 values); confirm them in your copy.");
     UL_OVERLOAD_SETTING = "ul508a.overload-setting", Ul508a, "30",
         "Motor overload setting", Error,
         "An overload relay is set no higher than 125 % of the motor's full-load current (115 % for motors without a 1.15 service factor or 40 °C rise marking).",
-        "Motor `flc_a`, motor `service_factor`, and the overload device's `setting_a`.",
+        "The motor's full-load current and “service factor”, and the overload device's “setting a”.",
         Some("Percentages follow the usual NEC 430.32 values; confirm them in your copy.");
     UL_CONDUCTOR_AMPACITY = "ul508a.conductor-ampacity", Ul508a, "28",
         "Conductor ampacity", Error,
         "A conductor can carry the current of the device that protects it, and a motor's conductors 125 % of its full-load current.",
-        "Cross-sections on wires, rated currents of protective devices, motor `flc_a`.",
-        Some("Ampacities are the usual copper table values at 60 °C terminations (75 °C with `standards.ul508a.terminal_temp_c = 75`); confirm them in your copy.");
+        "Cross-sections on wires, rated currents of protective devices, motor full-load currents.",
+        Some("Ampacities are the usual copper table values at 60 °C terminations (75 °C terminations can be chosen under “Limits of the standard”); confirm them in your copy.");
     UL_GROUND_SIZE = "ul508a.ground-size", Ul508a, "29",
         "Bonding conductor size", Error,
         "A motor's grounding conductor is sized for the rating of the overcurrent device that protects its branch.",
@@ -386,7 +386,7 @@ rules! {
     UL_NAMEPLATE = "ul508a.nameplate", Ul508a, "Marking",
         "Panel nameplate data", Warning,
         "The panel nameplate data is stated: supply voltage, phases, frequency, full-load current and short-circuit current rating.",
-        "The project properties `machine.rated_voltage_v`, `machine.phases`, `machine.frequency_hz`, `machine.full_load_current_a`, `panel.sccr_ka`.",
+        "Rated supply voltage, phases, frequency, full-load current and “Panel SCCR (marked)” in Check > Electrical inputs.",
         None;
 }
 

@@ -4,7 +4,7 @@
 # The gaps are KoperCAD planning values from practice, not values of a standard: the text says so.
 format = 1
 id = "alu-311-class-gaps"
-version = 1
+version = 2
 status = "ready"
 title = "How far apart must two kinds of wire run?"
 title_nl = "Hoe ver uit elkaar moeten twee soorten draad lopen?"
@@ -45,10 +45,10 @@ The EMC panel opens beside the plate and draws every wire in the colour of its c
 text_nl = """
 Het EMC-paneel opent naast de plaat en tekent elke draad in de kleur van zijn klasse. Het paneel zegt meteen dat het een indicatief model is: een ontwerphulp, nooit een conformiteitsresultaat.
 """
-how = ["Click {ui:cabinet.emc} in the bar of the Cabinet."]
-how_nl = ["Klik op {ui:cabinet.emc} in de balk van de kast."]
+how = ["Click {ui:cabinet.emc} in the bar of the Cabinet. When the window is narrow it is under the more button of that bar."]
+how_nl = ["Klik op {ui:cabinet.emc} in de balk van de kast. Is het venster smal, dan staat hij onder de knop meer van die balk."]
 point = { ui = "cabinet.emc" }
-expect = { any = [ { clicked = "cabinet.emc" }, { command = "cabinet.emc" } ] }
+expect = { showing = "cabinet.emc" }
 solve = [ { command = "cabinet.emc" } ]
 
 [[step]]
@@ -56,10 +56,10 @@ id = "read-classes"
 title = "A class comes from what the wire connects"
 title_nl = "Een klasse volgt uit waar de draad op aansluit"
 text = """
-Open the Legend section at the bottom of the EMC panel. It lists the classes this plate holds, with the wires in each. The program reads the class from the pins: a drive output is motor output, a supply is mains power, a PLC analog input is analog and sensor.
+Open the Legend section next to the EMC panel; opening it may fold the EMC panel, and a click on its heading opens it again. It lists the classes this plate holds, with the wires in each. The program reads the class from the pins: a drive output is motor output, a supply is mains power, a PLC analog input is analog and sensor.
 """
 text_nl = """
-Open de sectie Legend onderaan het EMC-paneel. De legenda toont de klassen op deze plaat, met het aantal draden per klasse. Het programma leest de klasse uit de pennen: een aandrijvinguitgang is motoruitgang, een voeding is netvoeding, een analoge PLC-ingang is analoog en sensor.
+Open de sectie Legend bij het EMC-paneel; het EMC-paneel kan dan dichtklappen en een klik op de kop opent het weer. De legenda toont de klassen op deze plaat, met het aantal draden per klasse. Het programma leest de klasse uit de pennen: een aandrijvinguitgang is motoruitgang, een voeding is netvoeding, een analoge PLC-ingang is analoog en sensor.
 """
 
 [[step]]
@@ -67,15 +67,15 @@ id = "keep-clear"
 title = "Switch on the keep-clear bands"
 title_nl = "Zet de keep-clear-banden aan"
 text = """
-Each noisy run gets a soft band round it. A wire of a quieter class inside the band runs closer than its class pair needs.
+Each noisy run gets a keep-clear band, drawn as the stepped outline of its edge, well away from the run. A wire of a quieter class inside the band runs closer than its class pair needs.
 """
 text_nl = """
-Elke storende lijn krijgt een zachte band om zich heen. Een draad van een rustigere klasse binnen de band loopt dichterbij dan zijn klassenpaar nodig heeft.
+Elke storende lijn krijgt een keep-clear-band, getekend als de getrapte omtrek van zijn rand, een eind van de lijn af. Een draad van een rustigere klasse binnen de band loopt dichterbij dan zijn klassenpaar nodig heeft.
 """
 how = ["Click {ui:emc.plate.keepclear} in the panel."]
 how_nl = ["Klik op {ui:emc.plate.keepclear} in het paneel."]
 point = { ui = "emc.plate.keepclear" }
-expect = { clicked = "emc.plate.keepclear" }
+expect = { showing = "emc.plate.keepclear" }
 solve = [ { ui_click = "emc.plate.keepclear" } ]
 
 [[step]]
@@ -110,8 +110,8 @@ The EMC check lists every finding with its rule, its level and the numbers behin
 text_nl = """
 De EMC-controle toont elke bevinding met zijn regel, zijn niveau en de cijfers erachter. De eerste bevindingen gaan over draden die een kanaal delen.
 """
-how = ["Press {key:view.command_palette}, type **emc check** and choose {ui:cmd.check.emc}."]
-how_nl = ["Druk op {key:view.command_palette}, typ **emc check** en kies {ui:cmd.check.emc}."]
+how = ["Press {key:view.command_palette}, type **emc check** and choose {ui:cmd.check.emc}.", "If the EMC check card is folded to its title, click the title to open it."]
+how_nl = ["Druk op {key:view.command_palette}, typ **emc check** en kies {ui:cmd.check.emc}.", "Is de kaart EMC check tot zijn titel dichtgevouwen, klik dan op de titel om hem te openen."]
 point = { ui = "cmd.check.emc" }
 expect = { command = "check.emc" }
 solve = [ { command = "check.emc" } ]
@@ -121,10 +121,10 @@ id = "read-finding"
 title = "Read the first finding"
 title_nl = "Lees de eerste bevinding"
 text = """
-Rule EMC-01 says an analog and sensor wire runs in the same duct as a motor output wire for 736 mm, and that these classes need 300 mm. The card gives the parallel length and the planning gap as an index, and an induced voltage as an estimate.
+Rule EMC-01 says an analog and sensor wire runs in the same duct as a motor output wire for 662 mm, and that these classes need 300 mm. The card gives the parallel length and the planning gap as an index, and an induced voltage as an estimate.
 """
 text_nl = """
-Regel EMC-01 zegt dat een analoge en sensordraad in hetzelfde kanaal loopt als een motoruitgangsdraad over 736 mm, en dat deze klassen 300 mm nodig hebben. De kaart geeft de parallelle lengte en de planningsafstand als index, en een geïnduceerde spanning als schatting.
+Regel EMC-01 zegt dat een analoge en sensordraad in hetzelfde kanaal loopt als een motoruitgangsdraad over 662 mm, en dat deze klassen 300 mm nodig hebben. De kaart geeft de parallelle lengte en de planningsafstand als index, en een geïnduceerde spanning als schatting.
 """
 
 [[step]]

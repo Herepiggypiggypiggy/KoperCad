@@ -18,6 +18,7 @@ use super::super::state::Leaving;
 use super::super::template::crane::{CraneOptions, Drive};
 use super::super::template::plants::{Plant, PlantOptions};
 use super::super::{Level, NovoApp};
+use super::process_units::{ventilation_input, water_treatment_input};
 
 impl super::AddonsState {
     /// Ctrl K rows for the templates of running add-ons.
@@ -309,16 +310,29 @@ impl NovoApp {
                 self.new_crane_configured(options, &inputs);
             }
             "generate.crane_duty_check" => self.run_crane_duty_check(&get),
+            "generate.crane_cable_run" => self.run_crane_cable_run(&get),
+            "generate.crane_brake_cycle" => self.run_crane_brake_cycle(&get),
+            "generate.crane_inspection_book" => self.run_crane_inspection_book(&get),
+            "generate.crane_load_spectrum" => self.run_crane_load_spectrum(&get),
+            "generate.crane_runway_clearance" => self.run_crane_runway_clearance(&get),
+            "generate.crane_anti_collision" => self.run_crane_anti_collision(&get),
             "generate.crane_handover" => self.run_crane_handover(&get),
             "generate.conveyor_plan" => self.run_conveyor_plan(&get),
             "generate.conveyor_zones" => self.run_conveyor_zones(&get),
             "generate.packaging_cell" => self.run_packaging_cell(&get),
             "generate.pump_station" => self.run_pump_station(&get),
+            "generate.ventilation_unit" => {
+                self.new_ventilation_unit(&ventilation_input(&get));
+            }
+            "generate.water_treatment" => {
+                self.new_water_treatment(&water_treatment_input(&get));
+            }
             "generate.mcc_lineup" => self.run_mcc_lineup(&get),
             "generate.mcc_lineup_check" => self.run_mcc_lineup_check(&get),
             "generate.mcc_lineup_import" => self.run_mcc_lineup_import(&get),
             "generate.board_from_room_list" => self.run_board_from_room_list(&get),
             "generate.board_check" => self.run_board_check(&get),
+            "generate.board_add_circuit" => self.run_board_add_circuit(&get),
             "generate.conveyor_line" => self.run_conveyor_line(&get),
             "generate.conveyor_section" => {
                 let (row, input) = conveyor_section_input(&get);
@@ -326,8 +340,15 @@ impl NovoApp {
             }
             "generate.plc_station" => self.run_plc_station(&get),
             "generate.plc_analog_loops" => self.run_plc_analog_loops(&get),
+            "generate.plc_instruments" => self.run_plc_instruments(&get),
             "generate.plc_power_check" => self.run_plc_power_check(&get),
+            "generate.mcc_lineup_rebalance" => self.run_mcc_lineup_rebalance(),
+            "generate.plc_bus_check" => self.run_plc_bus_check(&get),
             "generate.mcc_lineup_documents" => self.run_mcc_lineup_documents(),
+            "generate.board_documents" => self.run_board_documents(),
+            "generate.board_inspection" => self.run_board_inspection(&get),
+            "generate.board_charging_points" => self.run_board_charging(&get),
+            "generate.pump_station_documents" => self.run_pump_station_documents(),
             "generate.plant_project" => {
                 let plant = if get("plant").as_str() == Some("control_centre") {
                     Plant::ControlCentre
@@ -391,46 +412,258 @@ impl NovoApp {
     /// through `novo_examples::board`. A list the planner cannot draw is refused with the reason
     /// in plain words, and nothing is created.
     fn run_board_from_room_list(&mut self, get: &dyn Fn(&str) -> Value) {
-        use novo_examples::board::{BoardInput, CircuitRow, Earthing, Phases, RcdPolicy};
-        let text = |row: &Value, key: &str| {
-            row.get(key)
-                .and_then(Value::as_str)
-                .unwrap_or("")
-                .to_owned()
+        let (rows, input) = board_answers(get);
+        self.new_board(&rows, &input);
+    }
+
+    /// The Building kit's circuit wizard: adds circuits to the open board in place, as one undo
+    /// step. The old circuits, positions and the user's own edits stay; the new circuits go on a
+    /// new sheet, on the least loaded phase, with their own device or in a group device that has
+    /// room (with the reason), and into the free room of the cabinet. Refused, with the reason,
+    /// when the main fuse cannot carry the new total or the enclosure is full.
+    /// The Building kit's charging points: the points share what the main fuse leaves after the
+    /// other circuits (static load balancing), and are added to the open board in place.
+    fn run_board_charging(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::board::{charging::plan_charging, kept};
+        let Some(doc) = self.backend.document() else {
+            self.message(Level::Info, "Charging points need an open board project.");
+            return;
         };
-        let rows: Vec<CircuitRow> = get("rooms")
+        let props = &doc.project().info().properties;
+        let text = |key: &str| match props.get(&format!("board.{key}")) {
+            Some(novo_core::Value::Text(t)) => Some(t.clone()),
+            _ => None,
+        };
+        let Some((input, rows)) = kept::from_pairs(text) else {
+            self.message(
+                Level::Info,
+                "The open project is not a board from the board wizard (it keeps no room list). \
+Create the board with the board wizard of the Building kit first.",
+            );
+            return;
+        };
+        let number = |key: &str| get(key).as_f64().unwrap_or(0.0);
+        match plan_charging(
+            &rows,
+            &input,
+            number("points").max(0.0) as usize,
+            number("kw"),
+            number("length_m"),
+        ) {
+            Ok(c) => self.add_circuits_in_place(c.rows, false, &c.notes),
+            Err(e) => self.message(
+                Level::Warning,
+                format!("The charging points could not be planned: {e}"),
+            ),
+        }
+    }
+
+    fn run_board_add_circuit(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::board::CircuitRow;
+        let number = |row: &Value, key: &str| row.get(key).and_then(Value::as_f64).unwrap_or(0.0);
+        let added: Vec<CircuitRow> = get("added")
             .as_array()
             .map(|rows| {
                 rows.iter()
                     .map(|r| CircuitRow {
-                        name: text(r, "name"),
-                        kind: text(r, "kind"),
-                        power_w: r.get("power_w").and_then(Value::as_f64).unwrap_or(0.0),
-                        count: r
-                            .get("count")
-                            .and_then(Value::as_f64)
-                            .unwrap_or(1.0)
-                            .max(0.0) as usize,
-                        length_m: r.get("length_m").and_then(Value::as_f64).unwrap_or(0.0),
+                        name: r
+                            .get("name")
+                            .and_then(Value::as_str)
+                            .unwrap_or("")
+                            .to_owned(),
+                        kind: r
+                            .get("kind")
+                            .and_then(Value::as_str)
+                            .unwrap_or("")
+                            .to_owned(),
+                        power_w: number(r, "power_w"),
+                        count: number(r, "count").max(1.0) as usize,
+                        length_m: number(r, "length_m"),
                         spare: r.get("spare").and_then(Value::as_bool).unwrap_or(false),
                     })
                     .collect()
             })
             .unwrap_or_default();
-        let word = |key: &str| get(key).as_str().unwrap_or("").to_owned();
-        let input = BoardInput {
-            id: "distribution-board".into(),
-            name: "Distribution board (configured)".into(),
-            plant: "=BRD".into(),
-            phases: Phases::parse(&word("phases")).unwrap_or(Phases::One),
-            earthing: Earthing::parse(&word("earthing")).unwrap_or(Earthing::TnCs),
-            main_a: get("main_a").as_f64().unwrap_or(35.0),
-            short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(6.0),
-            rcd_policy: RcdPolicy::parse(&word("rcd_policy")).unwrap_or(RcdPolicy::Group),
-            spare_share: get("spare_share").as_f64().unwrap_or(0.25),
-            dwelling: get("dwelling").as_bool().unwrap_or(true),
+        if added.is_empty() {
+            self.message(Level::Info, "Add at least one circuit row.");
+            return;
+        }
+        let wants_group = get("join").as_str() == Some("group");
+        self.add_circuits_in_place(added, wants_group, &[]);
+    }
+
+    fn add_circuits_in_place(
+        &mut self,
+        added: Vec<novo_examples::board::CircuitRow>,
+        wants_group: bool,
+        intro: &[String],
+    ) {
+        use novo_examples::board::addition::{plan_addition, used_circuit_number};
+        use novo_examples::board::kept;
+        let Some(doc) = self.backend.document() else {
+            self.message(Level::Info, "Adding a circuit needs an open board project.");
+            return;
         };
-        self.new_board(&rows, &input);
+        let props = &doc.project().info().properties;
+        let text = |key: &str| match props.get(&format!("board.{key}")) {
+            Some(novo_core::Value::Text(t)) => Some(t.clone()),
+            _ => None,
+        };
+        let Some((input, rows)) = kept::from_pairs(text) else {
+            self.message(
+                Level::Info,
+                "The open project is not a board from the board wizard (it keeps no room list). \
+Create the board with the board wizard of the Building kit first.",
+            );
+            return;
+        };
+        let used = used_circuit_number(doc.project());
+        let first = match plan_addition(&rows, &input, &added, &[], used) {
+            Ok(add) => add,
+            Err(e) => {
+                self.message(Level::Error, format!("The circuit could not be added: {e}"));
+                return;
+            }
+        };
+        // Level 2: with "join a group", every new circuit goes to the group with the most room.
+        let mut add = first.clone();
+        if wants_group && !first.offers.is_empty() {
+            let count = first.plan.circuits.len() - first.first_new;
+            let mut join: Vec<Option<usize>> = vec![None; count];
+            for offer in &first.offers {
+                let room = |g: usize| first.plan.groups[g].in_a - first.plan.groups[g].sum_ib_a;
+                let better = join[offer.circuit].is_none_or(|g| room(offer.group) > room(g));
+                if better {
+                    join[offer.circuit] = Some(offer.group);
+                }
+            }
+            if let Ok(joined) = plan_addition(&rows, &input, &added, &join, used) {
+                add = joined;
+            }
+        }
+        if !add.main_ok {
+            self.message(Level::Warning, add.notes.join(" "));
+            return;
+        }
+        let page = novo_examples::board::addition::next_page_number(doc.project());
+        let spec = match novo_examples::board::spec_addition(&add.plan, add.first_new, page) {
+            Ok(spec) => spec,
+            Err(e) => {
+                self.message(Level::Error, format!("The circuit could not be drawn: {e}"));
+                return;
+            }
+        };
+        let problems = novo_examples::spec_validate::validate(&spec);
+        if !problems.is_empty() {
+            let why: Vec<String> = problems.iter().map(ToString::to_string).collect();
+            self.message(
+                Level::Error,
+                format!("The circuit could not be drawn: {}", why.join("; ")),
+            );
+            return;
+        }
+        let mut all_rows = rows.clone();
+        all_rows.extend(added.iter().cloned());
+        let mut keep: Vec<(String, String)> = novo_examples::board::BoardConfig::of(&add.plan)
+            .to_pairs()
+            .into_iter()
+            .map(|(k, v)| (format!("config.{k}"), v))
+            .collect();
+        keep.extend(kept::to_pairs(&input, &all_rows));
+        // The group devices a new circuit joined list their circuits by name.
+        let group_names: Vec<(String, String)> = add.plan.circuits[add.first_new..]
+            .iter()
+            .filter_map(|c| c.group)
+            .map(|g| {
+                let group = &add.plan.groups[g];
+                let names: Vec<&str> = group
+                    .circuits
+                    .iter()
+                    .map(|&i| add.plan.circuits[i].name.as_str())
+                    .collect();
+                (
+                    format!("{}{}-F{}", input.plant, "+CAB", 100 + group.n),
+                    format!("Group {} RCD: {}", group.n, names.join(", ")),
+                )
+            })
+            .collect();
+        let ok = self.edit_project("Add circuit", |tx| {
+            novo_examples::build::append_into(tx, &spec)?;
+            for (tag, description) in &group_names {
+                let id = novo_core::DeviceTag::parse(tag)
+                    .ok()
+                    .and_then(|t| tx.project().devices_by_tag(&t).first().copied());
+                if let Some(id) = id {
+                    tx.update::<novo_core::Device>(id, |d| d.description = description.clone())?;
+                }
+            }
+            for (key, value) in &keep {
+                novo_checks::standards::set_info_property(
+                    tx,
+                    &format!("board.{key}"),
+                    Some(value.clone().into()),
+                )?;
+            }
+            // The fingerprint of the drawing as it is now (see the redraw that keeps positions).
+            let fingerprint = novo_examples::board::kept::drawing_fingerprint(tx.project());
+            novo_checks::standards::set_info_property(
+                tx,
+                "board.drawing_fingerprint",
+                Some(fingerprint.into()),
+            )
+        });
+        if !ok {
+            return;
+        }
+        let mut told = Vec::new();
+        for c in &add.plan.circuits[add.first_new..] {
+            let how = match (c.group, &c.own_rcd) {
+                (Some(g), _) => format!("in group {}", add.plan.groups[g].n),
+                (None, Some(_)) => "with its own residual current device".to_owned(),
+                (None, None) => "without a residual current device (none required)".to_owned(),
+            };
+            let phase = if c.three_phase {
+                "three phases".to_owned()
+            } else {
+                format!("phase L{}", c.phase)
+            };
+            told.push(format!(
+                "{}: {} A {} on {phase}, {how}, cable {} mm\u{b2}",
+                c.name, c.in_a, c.curve, c.mm2
+            ));
+        }
+        if !wants_group {
+            for offer in &first.offers {
+                self.message(
+                    Level::Info,
+                    format!(
+                        "It could join a group instead: {}. Undo (Ctrl+Z) and choose \"Join a group with room\" to do that.",
+                        offer.reason
+                    ),
+                );
+            }
+        }
+        let new_page = self.backend.document().and_then(|d| {
+            d.project()
+                .pages()
+                .find(|p| p.name == page.to_string())
+                .map(|p| p.id)
+        });
+        if let Some(id) = new_page {
+            self.current_page = Some(id);
+        }
+        for line in intro {
+            self.message(Level::Info, line.clone());
+        }
+        self.message(
+            Level::Info,
+            format!(
+                "Added to the open board (one undo step, nothing else moved): {}. Estimated demand {:.0} A of the {:.0} A main fuse (estimate). The sheet is called {page}.",
+                told.join("; "),
+                add.plan.demand_a,
+                input.main_a
+            ),
+        );
     }
 
     /// The Building kit's board check of the open board project, from the answers the wizard kept
@@ -441,6 +674,7 @@ impl NovoApp {
             self.message(Level::Info, "The board check needs an open board project.");
             return;
         };
+        let drawing = novo_examples::board::check::drawing_report(doc.project());
         let props = &doc.project().info().properties;
         let text = |key: &str| match props.get(&format!("board.config.{key}")) {
             Some(novo_core::Value::Text(t)) => Some(t.clone()),
@@ -448,20 +682,23 @@ impl NovoApp {
             Some(novo_core::Value::Int(v)) => Some(v.to_string()),
             _ => None,
         };
-        let Some(config) = BoardConfig::from_pairs(text) else {
-            self.message(
-                Level::Info,
-                "The open project is not a configured board (it keeps no board.config answers). \
-Create the board with the board wizard of the Building kit.",
-            );
-            return;
-        };
         let diversity = get("diversity").as_f64().filter(|d| *d > 0.0 && *d <= 1.0);
-        let report = config.report(diversity);
+        let report = match BoardConfig::from_pairs(text) {
+            Some(config) => format!("{}\n\n{drawing}", config.report(diversity)),
+            None => format!(
+                "This project keeps no board.config answers (it was not made by the board wizard), so the demand, phase and short-circuit lines are skipped.\n\n{drawing}"
+            ),
+        };
         let kept = report.clone();
+        // Keeping the report is not an edit of the user's: a board without changes of its own
+        // stays that way, so adding a circuit later is still allowed.
+        let untouched = self.backend.document().is_some_and(|d| !d.can_undo());
         self.edit_project("Board check", |tx| {
             novo_checks::standards::set_info_property(tx, "board.check.report", Some(kept.into()))
         });
+        if untouched && let Some(doc) = self.backend.document_mut() {
+            doc.clear_history();
+        }
         self.wb.addons.sizing_title = Some("Board check");
         self.wb.addons.sizing_report = Some(report);
     }
@@ -532,8 +769,8 @@ Create the board with the board wizard of the Building kit.",
                 name: row
                     .get("name")
                     .and_then(Value::as_str)
-                    .filter(|n| !n.trim().is_empty())
-                    .unwrap_or("Signal")
+                    .unwrap_or("")
+                    .trim()
                     .to_owned(),
                 kind,
                 count: row
@@ -547,6 +784,7 @@ Create the board with the board wizard of the Building kit.",
                     .unwrap_or("")
                     .trim()
                     .to_owned(),
+                link: None,
             });
         }
         let station = PlcStation {
@@ -589,7 +827,7 @@ Create the board with the board wizard of the Building kit.",
     /// The PLC kit's analog loop wizard: the loop table becomes a drawn project through
     /// `novo_examples::analog::AnalogProject`, and its budget is shown and kept with the project.
     fn run_plc_analog_loops(&mut self, get: &dyn Fn(&str) -> Value) {
-        use novo_examples::analog::{AnalogCard, AnalogProject, Isolator, LoopSpec, Setup};
+        use novo_examples::analog::{AnalogProject, LoopSpec};
         let number = |v: &Value| {
             v.as_f64()
                 .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
@@ -634,45 +872,162 @@ Create the board with the board wizard of the Building kit.",
                 },
             });
         }
-        let defaults = Setup::default();
         let project = AnalogProject {
             short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(10.0),
-            setup: Setup {
-                card: get("card")
-                    .as_str()
-                    .and_then(AnalogCard::from_word)
-                    .unwrap_or(defaults.card),
-                isolator: get("isolator")
-                    .as_str()
-                    .and_then(Isolator::from_word)
-                    .unwrap_or(defaults.isolator),
-                supply_v: get("supply_v").as_f64().unwrap_or(defaults.supply_v),
-                tolerance_pct: get("tolerance_pct")
-                    .as_f64()
-                    .unwrap_or(defaults.tolerance_pct),
-                ambient_c: get("ambient_c").as_f64().unwrap_or(defaults.ambient_c),
-                tx_min_v: get("tx_min_v").as_f64().unwrap_or(defaults.tx_min_v),
-                loop_max_ma: get("loop_max_ma").as_f64().unwrap_or(defaults.loop_max_ma),
-                wire_break_ma: get("wire_break_ma")
-                    .as_f64()
-                    .unwrap_or(defaults.wire_break_ma),
-                sensor_error_k: get("sensor_error_k")
-                    .as_f64()
-                    .unwrap_or(defaults.sensor_error_k),
-                rtd_mismatch_pct: get("rtd_mismatch_pct")
-                    .as_f64()
-                    .unwrap_or(defaults.rtd_mismatch_pct),
-                tc_reference: match get("tc_reference").as_str() {
-                    Some("external") => novo_examples::analog::TcReference::ExternalRtd,
-                    _ => defaults.tc_reference,
-                },
-                shield_both_ends: get("shield").as_str() == Some("both_ends"),
-                ..defaults
-            },
+            setup: analog_setup(get),
             loops,
             ..AnalogProject::default()
         };
         self.new_plc_analog_loops(&project);
+    }
+
+    /// The PLC kit's instrument list: list pages, a data sheet per instrument and the loop
+    /// diagrams, with the loop budgets and a CSV of the list in the window.
+    fn run_plc_instruments(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::analog::{Instrument, InstrumentList, LoopSpec, Measured};
+        let number = |v: &Value| {
+            v.as_f64()
+                .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
+        };
+        let parts = get("parts");
+        let mut instruments = Vec::new();
+        for (i, row) in get("instruments")
+            .as_array()
+            .into_iter()
+            .flatten()
+            .enumerate()
+        {
+            let text = |k: &str| row.get(k).and_then(Value::as_str).unwrap_or("").trim();
+            let given = |k: &str| row.get(k).and_then(number);
+            let pick = |k: &str, d: &'static str| match text(k) {
+                "" => d,
+                w => w,
+            };
+            let tag = match text("tag") {
+                "" => format!("B{}", i + 1),
+                t => t.to_owned(),
+            };
+            let measured = Measured::from_word(pick("measured", "other"));
+            let words = LoopSpec::words(pick("signal", "ma"), pick("wiring", "2"));
+            let (Some(measured), Some((signal, wiring))) = (measured, words) else {
+                self.message(
+                    Level::Error,
+                    format!(
+                        "The instruments could not be drawn: {tag} has a measured value, signal or wire count that is not known"
+                    ),
+                );
+                return;
+            };
+            let part = parts
+                .as_array()
+                .into_iter()
+                .flatten()
+                .find(|p| p.get("tag").and_then(Value::as_str).map(str::trim) == Some(&tag));
+            let part_text = |k: &str| {
+                part.and_then(|p| p.get(k))
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .trim()
+                    .to_owned()
+            };
+            let part_figure = |k: &str| {
+                part.and_then(|p| p.get(k))
+                    .and_then(number)
+                    .filter(|v| *v > 0.0)
+            };
+            instruments.push(Instrument {
+                spec: LoopSpec {
+                    name: String::new(),
+                    signal,
+                    wiring,
+                    isolated: row
+                        .get("isolated")
+                        .and_then(Value::as_bool)
+                        .unwrap_or(false),
+                    length_m: given("length_m").unwrap_or(50.0),
+                    mm2: given("mm2").unwrap_or(0.75),
+                    low: given("low").unwrap_or(0.0),
+                    high: given("high").unwrap_or(100.0),
+                    unit: pick("unit", "%").to_owned(),
+                },
+                service: text("service").to_owned(),
+                measured,
+                maker: part_text("maker"),
+                model: part_text("model"),
+                source: part_text("source"),
+                // A blank or zero cell is no figure.
+                accuracy_pct: part_figure("accuracy_pct"),
+                tx_min_v: part_figure("tx_min_v"),
+                tag,
+            });
+        }
+        for p in parts.as_array().into_iter().flatten() {
+            let tag = p.get("tag").and_then(Value::as_str).unwrap_or("").trim();
+            if !tag.is_empty() && !instruments.iter().any(|i| i.tag == tag) {
+                self.message(
+                    Level::Warning,
+                    format!("Parts: no instrument is tagged {tag}, so that row is not used"),
+                );
+            }
+        }
+        let list = InstrumentList {
+            short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(10.0),
+            setup: analog_setup(get),
+            instruments,
+            ..InstrumentList::default()
+        };
+        self.new_plc_instruments(&list);
+    }
+
+    /// The PLC kit's fieldbus line check of a device list: segments, addresses and limits. It
+    /// needs no project; with one open the report is also kept as `plc.bus.report`.
+    fn run_plc_bus_check(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_examples::lineup::{BusDevice, BusKind, BusLine};
+        let word = get("bus");
+        let Some(kind) = BusKind::from_word(word.as_str().unwrap_or("profinet")) else {
+            self.message(Level::Error, format!("{word} is not a bus"));
+            return;
+        };
+        let devices = get("devices")
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|row| BusDevice {
+                name: row
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .filter(|n| !n.trim().is_empty())
+                    .unwrap_or("Device")
+                    .to_owned(),
+                cable_m: row.get("cable_m").and_then(Value::as_f64).unwrap_or(0.0),
+            })
+            .collect();
+        let line = BusLine {
+            kind,
+            baud_kbit: get("baud_kbit")
+                .as_str()
+                .and_then(|b| b.parse().ok())
+                .unwrap_or(19.2),
+            devices,
+        };
+        let report = match line.plan() {
+            Ok(plan) => plan.report(&line),
+            Err(e) => {
+                // The wizard stays open with the typed rows and says why (PW-B-034).
+                let why = format!("The bus line does not work: {e}");
+                self.wb.addons.refusal = Some(why.clone());
+                self.message(Level::Error, why);
+                return;
+            }
+        };
+        if self.backend.document().is_some() {
+            let kept = report.clone();
+            self.edit_project("Bus line check", |tx| {
+                novo_checks::standards::set_info_property(tx, "plc.bus.report", Some(kept.into()))
+            });
+        }
+        self.wb.addons.sizing_title = Some("Bus line check");
+        self.wb.addons.sizing_report = Some(report);
     }
 
     /// The template of an add-on that was asked for (a card, Ctrl K) and the wizard window.
@@ -718,11 +1073,26 @@ Create the board with the board wizard of the Building kit.",
         };
         let (open, params) = super::wizard_window::draw(ctx, &mut window);
         if let Some(params) = params {
-            let generator = window.wizard.generator.clone();
-            self.run_generator(&generator, &params, &window.template_name);
+            self.submit_wizard(window, &params);
             return;
         }
         if open {
+            self.wb.addons.wizard = Some(window);
+        }
+    }
+
+    /// Runs the wizard's generator. A wizard whose answers are refused stays open with every
+    /// answer as typed, says why and marks the rows the reason names.
+    pub(super) fn submit_wizard(
+        &mut self,
+        mut window: super::wizard_window::WizardWindow,
+        params: &BTreeMap<String, Value>,
+    ) {
+        let generator = window.wizard.generator.clone();
+        self.wb.addons.refusal = None;
+        self.run_generator(&generator, params, &window.template_name);
+        if let Some(why) = self.wb.addons.refusal.take() {
+            window.refused = Some(why);
             self.wb.addons.wizard = Some(window);
         }
     }
@@ -806,6 +1176,65 @@ Create the board with the board wizard of the Building kit.",
         }
         entries.len()
     }
+}
+
+/// The board wizard's answers: the room list and the supply, from the values `get` gives.
+pub(in crate::app) fn board_answers(
+    get: &dyn Fn(&str) -> Value,
+) -> (
+    Vec<novo_examples::board::CircuitRow>,
+    novo_examples::board::BoardInput,
+) {
+    use novo_examples::board::{BoardInput, CircuitRow, Earthing, Phases, RcdPolicy};
+    let text = |row: &Value, key: &str| {
+        row.get(key)
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_owned()
+    };
+    let rows: Vec<CircuitRow> = get("rooms")
+        .as_array()
+        .map(|rows| {
+            rows.iter()
+                .map(|r| CircuitRow {
+                    name: text(r, "name"),
+                    kind: text(r, "kind"),
+                    power_w: r.get("power_w").and_then(Value::as_f64).unwrap_or(0.0),
+                    count: r
+                        .get("count")
+                        .and_then(Value::as_f64)
+                        .unwrap_or(1.0)
+                        .max(0.0) as usize,
+                    length_m: r.get("length_m").and_then(Value::as_f64).unwrap_or(0.0),
+                    spare: r.get("spare").and_then(Value::as_bool).unwrap_or(false),
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let word = |key: &str| get(key).as_str().unwrap_or("").to_owned();
+    let input = BoardInput {
+        id: "distribution-board".into(),
+        name: "Distribution board (configured)".into(),
+        plant: "=BRD".into(),
+        phases: Phases::parse(&{
+            // A site module names its phases as a number, the wizard as a word.
+            let p = get("phases");
+            p.as_str()
+                .map(str::to_owned)
+                .or_else(|| p.as_i64().map(|n| n.to_string()))
+                .unwrap_or_default()
+        })
+        .unwrap_or(Phases::One),
+        earthing: Earthing::parse(&word("earthing")).unwrap_or(Earthing::TnCs),
+        main_a: get("main_a").as_f64().unwrap_or(35.0),
+        short_circuit_ka: get("short_circuit_ka").as_f64().unwrap_or(6.0),
+        rcd_policy: RcdPolicy::parse(&word("rcd_policy")).unwrap_or(RcdPolicy::Group),
+        spare_share: get("spare_share").as_f64().unwrap_or(0.25),
+        dwelling: get("dwelling").as_bool().unwrap_or(true),
+        ze_ohm: get("ze_ohm").as_f64().unwrap_or(0.35),
+        electrode_ohm: get("electrode_ohm").as_f64().unwrap_or(30.0),
+    };
+    (rows, input)
 }
 
 /// A generator's parameter: what the answers set, else its default.
@@ -1107,6 +1536,56 @@ fn table_cell(
     }
 }
 
+/// Where the reason a wizard was refused is kept while the window is drawn.
+pub(super) fn refusal_id() -> egui::Id {
+    egui::Id::new("wizard_refusal")
+}
+
+/// Whether `why` names `row`: by its first text cell, or by its number when it has none.
+pub(super) fn row_is_named(
+    why: &str,
+    columns: &[novo_addons::kit_content::wizard::ColumnDecl],
+    n: usize,
+    row: &Value,
+) -> bool {
+    use novo_addons::kit_content::wizard::ColumnType;
+    let name = columns
+        .iter()
+        .find(|c| c.kind == ColumnType::Text)
+        .and_then(|c| row.get(&c.id))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
+    // a row left without a name is called by its number, such as "Loop 3" or "B3"
+    let fallbacks = [
+        format!("Loop {}", n + 1),
+        format!("B{}", n + 1),
+        format!("row {}", n + 1),
+    ];
+    let names: Vec<&str> = match name {
+        Some(name) => vec![name],
+        None => fallbacks.iter().map(String::as_str).collect(),
+    };
+    let free = |c: Option<char>| !c.is_some_and(char::is_alphanumeric);
+    names.iter().any(|name| {
+        why.match_indices(name).any(|(at, found)| {
+            free(why[..at].chars().next_back()) && free(why[at + found.len()..].chars().next())
+        })
+    })
+}
+
+fn bad_row_mark(
+    ui: &mut egui::Ui,
+    columns: &[novo_addons::kit_content::wizard::ColumnDecl],
+    n: usize,
+    row: &Value,
+) {
+    let why: Option<String> = ui.data(|d| d.get_temp(refusal_id()));
+    if why.is_some_and(|why| row_is_named(&why, columns, n, row)) {
+        ui.colored_label(crate::theme::ui_palette().error, "Check this row");
+    }
+}
+
 fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
     let mut rows = value.as_array().cloned().unwrap_or_default();
     let max = f.max_rows.unwrap_or(32);
@@ -1122,6 +1601,7 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
                     if widgets::ghost_button(ui, "Remove").clicked() {
                         remove = Some(n);
                     }
+                    bad_row_mark(ui, &f.columns, n, row);
                 });
                 // Cells go left to right and start a new line when the next one would pass the panel edge
                 // (a wrapped layout decides per widget, so it cut cells off).
@@ -1169,6 +1649,7 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
                 if widgets::ghost_button(ui, "Remove").clicked() {
                     remove = Some(n);
                 }
+                bad_row_mark(ui, &f.columns, n, row);
                 ui.end_row();
             }
         });
@@ -1183,23 +1664,28 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
     });
     // Paste rows: a spreadsheet copy or CSV text, one line per row, checked like typed rows.
     let id = egui::Id::new(("wizard_paste", &f.id));
-    egui::CollapsingHeader::new("Paste rows")
+    egui::CollapsingHeader::new(format!("Paste rows (the table takes at most {max})"))
         .id_salt(id)
         .show(ui, |ui| {
             let mut text: String = ui.data_mut(|d| d.get_temp(id).unwrap_or_default());
             let mut problem: String =
                 ui.data_mut(|d| d.get_temp(id.with("why")).unwrap_or_default());
-            if ui
-                .add(
-                    egui::TextEdit::multiline(&mut text)
+            // A long list scrolls inside its box, so the button and the page stay in reach
+            // (PW-B-012, PW-B-039).
+            egui::ScrollArea::vertical()
+                .id_salt(id.with("box"))
+                .max_height(96.0)
+                .show(ui, |ui| {
+                    let edit = egui::TextEdit::multiline(&mut text)
                         .desired_rows(3)
-                        .desired_width(f32::INFINITY),
-                )
-                .changed()
-            {
-                problem.clear();
-            }
-            if widgets::ghost_button(ui, "Add pasted rows").clicked() {
+                        .desired_width(f32::INFINITY)
+                        .hint_text("Paste rows from a spreadsheet, one line per row");
+                    if ui.add(edit).changed() {
+                        problem.clear();
+                    }
+                });
+            let pressed = widgets::ghost_button(ui, "Add pasted rows").clicked();
+            if pressed {
                 match novo_addons::kit_content::wizard::parse_rows(&f.columns, &text) {
                     Ok(new) if rows.len() + new.len() > max => {
                         problem = format!("at most {max} rows");
@@ -1213,7 +1699,12 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
                 }
             }
             if !problem.is_empty() {
-                ui.label(egui::RichText::new(&problem).small());
+                let pal = crate::theme::ui_palette();
+                let why = ui.label(egui::RichText::new(&problem).small().color(pal.error));
+                // After a long paste the reason is below the fold: bring it into view.
+                if pressed {
+                    why.scroll_to_me(Some(egui::Align::Max));
+                }
             }
             ui.data_mut(|d| {
                 d.insert_temp(id, text);
@@ -1267,7 +1758,26 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
         use novo_drive::sizing::crane_config::CraneInputs;
         use novo_drive::sizing::duty_check::{DutyInputs, check_duty_default};
         let num = |key: &str| get(key).as_f64().unwrap_or(0.0);
-        let from_project = get("from_project").as_bool().unwrap_or(true);
+        let typed = || CraneInputs {
+            capacity_kg: num("capacity_kg"),
+            hoist_height_m: num("hoist_height_m"),
+            hoist_speed_m_min: num("hoist_speed_m_min"),
+            falls: get("falls")
+                .as_str()
+                .and_then(|f| f.parse().ok())
+                .unwrap_or(4),
+            spectrum: match get("spectrum").as_str() {
+                Some("light") => 1,
+                Some("heavy") => 3,
+                Some("very_heavy") => 4,
+                _ => 2,
+            },
+            lifts_per_hour: num("lifts_per_hour"),
+            hours_per_day: num("hours_per_day"),
+            years: num("years"),
+            ..CraneInputs::default()
+        };
+        let mut from_project = get("from_project").as_bool().unwrap_or(true);
         let (crane, motor_kw) = if from_project {
             let Some(doc) = self.backend.document() else {
                 self.message(Level::Info, "The duty check needs an open crane project.");
@@ -1279,36 +1789,22 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
                 Some(novo_core::Value::Int(v)) => Some(*v as f64),
                 _ => None,
             };
-            let Some(inputs) = CraneInputs::from_pairs(number) else {
-                self.message(
-                    Level::Info,
-                    "The open project is not a configured crane (it keeps no crane.config answers). \
-Type the answers instead, or create the crane with the Crane kit configurator.",
-                );
-                return;
-            };
-            (inputs, number("hoist_motor_kw"))
+            match CraneInputs::from_pairs(number) {
+                Some(inputs) => (inputs, number("hoist_motor_kw")),
+                None => {
+                    // A crane drawn by the project wizard keeps no mechanical answers: the typed
+                    // ones are used, and the report is not kept in the project.
+                    self.message(
+                        Level::Info,
+                        "The open project keeps no crane answers (only a crane made by the \
+configurator does), so the answers typed in this window were used.",
+                    );
+                    from_project = false;
+                    (typed(), Some(num("motor_kw")).filter(|k| *k > 0.0))
+                }
+            }
         } else {
-            let inputs = CraneInputs {
-                capacity_kg: num("capacity_kg"),
-                hoist_height_m: num("hoist_height_m"),
-                hoist_speed_m_min: num("hoist_speed_m_min"),
-                falls: get("falls")
-                    .as_str()
-                    .and_then(|f| f.parse().ok())
-                    .unwrap_or(4),
-                spectrum: match get("spectrum").as_str() {
-                    Some("light") => 1,
-                    Some("heavy") => 3,
-                    Some("very_heavy") => 4,
-                    _ => 2,
-                },
-                lifts_per_hour: num("lifts_per_hour"),
-                hours_per_day: num("hours_per_day"),
-                years: num("years"),
-                ..CraneInputs::default()
-            };
-            (inputs, Some(num("motor_kw")).filter(|k| *k > 0.0))
+            (typed(), Some(num("motor_kw")).filter(|k| *k > 0.0))
         };
         let motor_kw = if from_project {
             // The typed motor, when given, overrides the one the configurator sized.
@@ -1458,6 +1954,164 @@ Type the answers instead, or create the crane with the Crane kit configurator.",
         }
     }
 
+    /// The crane kit's cable reel and festoon check: cable length and voltage drop of one run, from
+    /// the typed answers. Shows the report; keeps nothing in a project.
+    fn run_crane_cable_run(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::cable_run::{CableRunInputs, Carrier, check_cable_run_default};
+        use novo_drive::sizing::drive_design::RuleSet;
+        let num = |key: &str| get(key).as_f64().unwrap_or(0.0);
+        let inputs = CableRunInputs {
+            carrier: if get("carrier").as_str() == Some("reel") {
+                Carrier::Reel
+            } else {
+                Carrier::Festoon
+            },
+            travel_m: num("travel_m"),
+            fixed_m: num("fixed_m"),
+            current_a: num("current_a"),
+            starting_a: num("starting_a"),
+            section_mm2: num("section_mm2"),
+        };
+        match check_cable_run_default(&inputs) {
+            Ok(check) => {
+                self.wb.addons.sizing_title = Some("Cable reel and festoon check");
+                self.wb.addons.sizing_report = Some(check.report(&inputs, &RuleSet::default()));
+            }
+            Err(e) => self.message(Level::Error, format!("The cable check could not run: {e}")),
+        }
+    }
+
+    /// The crane kit's brake heat check over a working cycle, from the typed answers.
+    fn run_crane_brake_cycle(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::brake_cycle::{BrakeCycleInputs, check_brake_cycle};
+        let num = |key: &str| get(key).as_f64().unwrap_or(0.0);
+        let inputs = BrakeCycleInputs {
+            load_kg: num("load_kg"),
+            speed_m_s: num("speed_m_s"),
+            rotor_inertia_kg_m2: num("rotor_inertia_kg_m2"),
+            shaft_rpm: num("shaft_rpm"),
+            stop_distance_m: num("stop_distance_m"),
+            lowering_share: num("lowering_share"),
+            stops_per_hour: num("stops_per_hour"),
+            brake_mass_kg: num("brake_mass_kg"),
+            rating_w: num("rating_w"),
+        };
+        match check_brake_cycle(&inputs) {
+            Ok(check) => {
+                self.wb.addons.sizing_title = Some("Brake heat check");
+                self.wb.addons.sizing_report = Some(check.report(&inputs));
+            }
+            Err(e) => self.message(Level::Error, format!("The brake check could not run: {e}")),
+        }
+    }
+
+    /// The crane kit's inspection book, from the typed rows. Shows the report; keeps nothing.
+    fn run_crane_inspection_book(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::inspection_book::{Entry, inspection_book, report};
+        let text = |row: &Value, key: &str| {
+            row.get(key)
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .trim()
+                .to_owned()
+        };
+        let number = |row: &Value, key: &str| row.get(key).and_then(Value::as_f64);
+        let entries: Vec<Entry> = get("rows")
+            .as_array()
+            .map(|rows| {
+                rows.iter()
+                    .filter(|r| !text(r, "part").is_empty())
+                    .map(|r| Entry {
+                        part: text(r, "part"),
+                        interval_days: number(r, "interval").unwrap_or(0.0),
+                        days_since: number(r, "since"),
+                        note: text(r, "note"),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        let lines = inspection_book(&entries, get("warn_days").as_f64().unwrap_or(30.0));
+        self.wb.addons.sizing_title = Some("Inspection book");
+        self.wb.addons.sizing_report = Some(report(&lines));
+    }
+
+    /// The crane kit's load spectrum sheet, from the typed lifts. Shows the report; keeps nothing.
+    fn run_crane_load_spectrum(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::load_spectrum::{Lift, load_spectrum};
+        let lifts: Vec<Lift> = get("rows")
+            .as_array()
+            .map(|rows| {
+                rows.iter()
+                    .map(|r| Lift {
+                        load_kg: r.get("load").and_then(Value::as_f64).unwrap_or(0.0),
+                        count: r.get("count").and_then(Value::as_f64).unwrap_or(0.0),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        match load_spectrum(get("rated_kg").as_f64().unwrap_or(0.0), &lifts) {
+            Ok(sheet) => {
+                self.wb.addons.sizing_title = Some("Load spectrum sheet");
+                self.wb.addons.sizing_report = Some(sheet.report());
+            }
+            Err(novo_drive::InputError::Inconsistent {
+                what: "no lifts are listed",
+            }) => self.message(
+                Level::Info,
+                "Add at least one lift (a load and how many times) to show the sheet.",
+            ),
+            Err(e) => self.message(
+                Level::Error,
+                format!("The load spectrum sheet could not be made: {e}"),
+            ),
+        }
+    }
+
+    /// The crane kit's runway end clearance check, from the typed answers.
+    fn run_crane_runway_clearance(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::runway_clearance::{ClearanceInputs, check_clearance};
+        let num = |key: &str| get(key).as_f64().unwrap_or(0.0);
+        let inputs = ClearanceInputs {
+            speed_m_s: num("speed_m_s"),
+            delay_s: num("delay_s"),
+            deceleration_m_s2: num("deceleration_m_s2"),
+            limit_to_stop_m: num("limit_to_stop_m"),
+            buffer_stroke_m: num("buffer_stroke_m"),
+        };
+        match check_clearance(&inputs) {
+            Ok(check) => {
+                self.wb.addons.sizing_title = Some("Runway end clearance");
+                self.wb.addons.sizing_report = Some(check.report(&inputs));
+            }
+            Err(e) => self.message(
+                Level::Error,
+                format!("The clearance check could not run: {e}"),
+            ),
+        }
+    }
+
+    /// The crane kit's anti-collision distance check of two cranes, from the typed answers.
+    fn run_crane_anti_collision(&mut self, get: &dyn Fn(&str) -> Value) {
+        use novo_drive::sizing::anti_collision::{CraneApproach, check_anti_collision};
+        let num = |key: &str| get(key).as_f64().unwrap_or(0.0);
+        let crane = |n: u8| CraneApproach {
+            speed_m_s: num(&format!("speed{n}_m_s")),
+            delay_s: num(&format!("delay{n}_s")),
+            deceleration_m_s2: num(&format!("decel{n}_m_s2")),
+        };
+        let gap = num("sensor_distance_m");
+        match check_anti_collision(&crane(1), &crane(2), gap) {
+            Ok(check) => {
+                self.wb.addons.sizing_title = Some("Anti-collision distance");
+                self.wb.addons.sizing_report = Some(check.report(gap));
+            }
+            Err(e) => self.message(
+                Level::Error,
+                format!("The distance check could not run: {e}"),
+            ),
+        }
+    }
+
     /// The crane kit's handover documents (data sheet, test and inspection checklist, class
     /// table) of the open crane project, from the answers the configurator keeps. Shows them and
     /// keeps the text as the property `crane.handover.report`.
@@ -1521,17 +2175,27 @@ pub(in crate::app) fn conveyor_section_input(
 ) {
     let num = |key: &str, d: f64| get(key).as_f64().unwrap_or(d);
     let text = |key: &str, d: &str| get(key).as_str().unwrap_or(d).to_owned();
+    let item = text("item", "bottle-1l");
+    // Drums, IBC totes and pallets ride on rollers and weigh far more per metre than bottles.
+    let heavy = ["drum", "ibc", "pallet"]
+        .iter()
+        .any(|h| item.starts_with(h));
     let row = novo_examples::lineup::BeltRow {
-        // The item only names the belt; the sizing follows the load per metre.
-        name: format!("Belt for {}", text("item", "bottle-1l")),
+        // The item names the conveyor and sets the usual load per metre.
+        name: if heavy {
+            format!("Roller conveyor for {item}")
+        } else {
+            format!("Belt for {item}")
+        },
         length_m: num("length_m", 6.0),
         width_mm: num("width_mm", 500.0),
         speed_m_s: num("speed_m_s", 0.5),
-        load_kg_per_m: num("load_kg_m", 15.0),
+        load_kg_per_m: num("load_kg_m", if heavy { 400.0 } else { 15.0 }),
         incline_deg: num("incline_deg", 0.0),
         support: text("support", "rollers"),
         drive: text("drive", "auto"),
-        motor_kw: 0.0,
+        // The heavy roller module is planned with a 1.5 kW gear motor.
+        motor_kw: num("motor_kw", if heavy { 1.5 } else { 0.0 }),
         sensor: get("sensor").as_bool().unwrap_or(false),
         cable_m: 12.0,
     };
@@ -1539,8 +2203,39 @@ pub(in crate::app) fn conveyor_section_input(
         id: "conveyor-section".into(),
         name: "Conveyor section".into(),
         plant: "=CNV".into(),
-        short_circuit_ka: 10.0,
+        short_circuit_ka: num("short_circuit_ka", 10.0),
         start_delay_s: 3.0,
     };
     (row, input)
+}
+
+/// The settings the analog loop and instrument list wizards share.
+fn analog_setup(get: &dyn Fn(&str) -> Value) -> novo_examples::analog::Setup {
+    use novo_examples::analog::{AnalogCard, Isolator, Setup, TcReference};
+    let defaults = Setup::default();
+    let number = |k: &str, d: f64| get(k).as_f64().unwrap_or(d);
+    Setup {
+        card: get("card")
+            .as_str()
+            .and_then(AnalogCard::from_word)
+            .unwrap_or(defaults.card),
+        isolator: get("isolator")
+            .as_str()
+            .and_then(Isolator::from_word)
+            .unwrap_or(defaults.isolator),
+        supply_v: number("supply_v", defaults.supply_v),
+        tolerance_pct: number("tolerance_pct", defaults.tolerance_pct),
+        ambient_c: number("ambient_c", defaults.ambient_c),
+        tx_min_v: number("tx_min_v", defaults.tx_min_v),
+        loop_max_ma: number("loop_max_ma", defaults.loop_max_ma),
+        wire_break_ma: number("wire_break_ma", defaults.wire_break_ma),
+        sensor_error_k: number("sensor_error_k", defaults.sensor_error_k),
+        rtd_mismatch_pct: number("rtd_mismatch_pct", defaults.rtd_mismatch_pct),
+        tc_reference: match get("tc_reference").as_str() {
+            Some("external") => TcReference::ExternalRtd,
+            _ => defaults.tc_reference,
+        },
+        shield_both_ends: get("shield").as_str() == Some("both_ends"),
+        ..defaults
+    }
 }

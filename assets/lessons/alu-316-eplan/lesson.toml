@@ -115,21 +115,21 @@ solve = [ { command = "file.import_eplan" } ]
 
 [[step]]
 id = "read-preview"
-title = "Read the summary and the lists"
-title_nl = "Lees de samenvatting en de lijsten"
+title = "Read the summary and what is left out"
+title_nl = "Lees de samenvatting en wat overgeslagen wordt"
 text = """
-The summary counts what would be added. Under it, Not carried over names what the file holds that KoperCAD does not take, and Guessed, not exact marks what was inferred.
+The summary counts what would be added. The lines below the buttons say what is left out and why, for example what already exists. What KoperCAD cannot take or had to infer is listed there too.
 """
 text_nl = """
-De samenvatting telt wat toegevoegd zou worden. Daaronder noemt Not carried over wat het bestand bevat dat KoperCAD niet overneemt en Guessed, not exact markeert wat afgeleid is.
+De samenvatting telt wat toegevoegd zou worden. De regels onder de knoppen zeggen wat overgeslagen wordt en waarom, bijvoorbeeld wat al bestaat. Wat KoperCAD niet overneemt of moest afleiden staat er ook.
 """
 how = [
   "Read the summary line at the top of the window.",
-  "Read **Not carried over** and **Guessed, not exact**, then press {ui:build_order.next}.",
+  "Read the lines below **Import** and **Cancel**, then press {ui:build_order.next}.",
 ]
 how_nl = [
   "Lees de samenvattingsregel bovenaan het venster.",
-  "Lees **Not carried over** en **Guessed, not exact** en druk dan op {ui:build_order.next}.",
+  "Lees de regels onder **Import** en **Cancel** en druk dan op {ui:build_order.next}.",
 ]
 manual = "A looking step: the preview of the import is read, not clicked."
 

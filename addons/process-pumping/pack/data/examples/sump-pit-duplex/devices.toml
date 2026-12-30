@@ -26,7 +26,7 @@ rated_current_a = 63.0
 
 [[article]]
 id = "MCB-2P-C6"
-description = "Miniature circuit breaker 2 pole, C 6 A, 6 kA"
+description = "Miniature circuit breaker 2 pole, C 6 A, 10 kA"
 size = [36.0, 90.0, 70.0]
 loss_w = 3.0
 generic = true
@@ -295,6 +295,8 @@ article = "CONT-3P-9A-24VDC"
 tag = "=PS+FLD-M11"
 description = "Pump 1"
 article = "MOTOR-3KW-4P-IE3"
+[device.text_props]
+"process.pump" = "pit"
 
 [[device]]
 tag = "=PS+CAB-Q12"
@@ -310,26 +312,94 @@ article = "CONT-3P-9A-24VDC"
 tag = "=PS+FLD-M12"
 description = "Pump 2"
 article = "MOTOR-3KW-4P-IE3"
+[device.text_props]
+"process.pump" = "pit"
 
 [[device]]
 tag = "=PS+FLD-B1"
 description = "Low level: dry-run float"
 article = "FLOAT-NO-10M"
+[device.text_props]
+"process.float" = "dry"
 
 [[device]]
 tag = "=PS+FLD-B3"
 description = "Stop level float"
 article = "FLOAT-NO-10M"
+[device.text_props]
+"process.float" = "stop"
 
 [[device]]
 tag = "=PS+FLD-B2"
 description = "Start level float"
 article = "FLOAT-NO-10M"
+[device.text_props]
+"process.float" = "start"
 
 [[device]]
 tag = "=PS+FLD-B4"
 description = "High level float"
 article = "FLOAT-NO-10M"
+[device.text_props]
+"process.float" = "high"
+
+[[device]]
+tag = "=PS+CAB-H60"
+description = "Emergency stop to be reset"
+catalog = ["Generic", "GEN-LAMP-22-A"]
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=PS+CAB-K60"
+description = "Emergency stop relay"
+catalog = ["Pilz", "777313"]
+[device.text_props]
+"sim.cog" = "safety-relay-2ch.cog.toml"
+
+[[device]]
+tag = "=PS+CAB-K63"
+description = "Start button let go"
+article = "CTRL-RELAY-4NO-24VDC"
+
+[[device]]
+tag = "=PS+CAB-K64"
+description = "Start button let go, hand"
+article = "CTRL-RELAY-4NO-24VDC"
+
+[[device]]
+tag = "=PS+CAB-K65"
+description = "Station started"
+article = "CTRL-RELAY-4NO-24VDC"
+
+[[device]]
+tag = "=PS+CAB-K66"
+description = "Hand running enabled"
+article = "CTRL-RELAY-4NO-24VDC"
+
+[[device]]
+tag = "=PS+CAB-S60"
+description = "Emergency stop reset"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=PS+CAB-S61"
+description = "Start"
+catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
+
+[[device]]
+tag = "=PS+CAB-K61"
+description = "Safety contactor A"
+catalog = ["Siemens", "3RT2016-1BB41"]
+
+[[device]]
+tag = "=PS+CAB-K62"
+description = "Safety contactor B"
+catalog = ["Siemens", "3RT2016-1BB41"]
 
 [[device]]
 tag = "=PS+CAB-S01"

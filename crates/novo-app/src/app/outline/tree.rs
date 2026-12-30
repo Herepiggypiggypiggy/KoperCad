@@ -456,7 +456,7 @@ impl Default for Naming {
     }
 }
 
-/// `(prefix, number, width)` of a name: `BAY1G2` is `("BAY1G", 2, 1)`, a
+/// `(prefix, number, width)` of a name: `1X2` is `("1X", 2, 1)`, a
 /// name without digits counts as number 1 (`CAB` is the first `CAB`).
 fn split_number(name: &str) -> (String, u64, usize) {
     let digits = name.chars().rev().take_while(char::is_ascii_digit).count();
@@ -1271,7 +1271,7 @@ pub struct CabinetSpec {
 /// its first page. Returns the page when one was made.
 pub fn add_cabinet(tx: &mut Tx<'_>, spec: &CabinetSpec) -> Result<Option<PageId>> {
     let tag = cabinet_tag(std::slice::from_ref(&spec.name));
-    let id = match tx.project().structure_by_tag(&tag).map(|s| s.id) {
+    let id = match novo_layout::model::panel_structure(tx.project(), &tag).map(|s| s.id) {
         Some(id) => id,
         None => tx.add_structure(tag, "", true)?,
     };
@@ -1429,8 +1429,8 @@ mod tests {
     fn names_continue_the_pattern_of_the_project() {
         assert_eq!(next_name(&[], "A"), "A1");
         assert_eq!(next_name(&names(&["A1", "A2"]), "G"), "A3");
-        assert_eq!(next_name(&names(&["20D41"]), "A"), "20D42");
-        assert_eq!(next_name(&names(&["BAY1G1", "BAY1G2"]), "A"), "BAY1G3");
+        assert_eq!(next_name(&names(&["1X1"]), "A"), "1X2");
+        assert_eq!(next_name(&names(&["CAB1", "CAB2"]), "A"), "CAB3");
         // A name without a number is the first of its kind.
         assert_eq!(next_name(&names(&["CAB"]), "A"), "CAB2");
         // The widest habit wins: 01, 02 -> 03.

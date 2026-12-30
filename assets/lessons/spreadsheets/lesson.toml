@@ -166,5 +166,5 @@ solve = [ { command = "edit.undo" } ]
 id = "done"
 title = "Bulk edits without fear"
 title_nl = "Bulkwijzigingen zonder zorgen"
-text = "Export, edit, preview, apply, undo if needed. Next: revisions."
-text_nl = "Exporteren, wijzigen, bekijken, doorvoeren, zo nodig ongedaan maken. Hierna: revisies."
+text = "Export, edit, preview, apply, undo if needed. Next: DXF hand over and tracing a floor plan."
+text_nl = "Exporteren, wijzigen, bekijken, doorvoeren, zo nodig ongedaan maken. Hierna: DXF overdragen en een plattegrond overtrekken."

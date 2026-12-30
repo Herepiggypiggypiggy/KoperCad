@@ -1,0 +1,72 @@
+format = 1
+id = "iec/controllers/filter_backwash"
+name = "Filter backwash controller"
+description = "Programmable relay that runs a water filter through service, settling, backwash and rinse: A1/A2 supply, EN run, DF dirty filter, MB manual backwash, UV lamp ready, TK dosing tank not empty, TP backwash pump tripped, RS reset; outputs V1 service valve, V2 backwash valve, V3 rinse valve, PB backwash pump, PD dosing pumps, LU UV lamp, FA fault. Drawing symbol; its program is a simulation aid. Manufacturer-neutral block symbol: the box and pin layout are not defined by IEC 60617."
+standard = "IEC 60617"
+category = "controllers"
+function = "controller.filter"
+keywords = ["filter", "backwash", "water treatment", "controller"]
+aliases = ["filterctrl"]
+
+connections = [
+  { id = "A1", at = [0, 0], dir = "up" },
+  { id = "EN", at = [12, 0], dir = "up" },
+  { id = "DF", at = [24, 0], dir = "up" },
+  { id = "MB", at = [36, 0], dir = "up", optional = true },
+  { id = "UV", at = [48, 0], dir = "up", optional = true },
+  { id = "TK", at = [60, 0], dir = "up", optional = true },
+  { id = "TP", at = [72, 0], dir = "up", optional = true },
+  { id = "RS", at = [84, 0], dir = "up", optional = true },
+  { id = "A2", at = [0, 32], dir = "down" },
+  { id = "V1", at = [12, 32], dir = "down" },
+  { id = "V2", at = [24, 32], dir = "down" },
+  { id = "V3", at = [36, 32], dir = "down", optional = true },
+  { id = "PB", at = [48, 32], dir = "down" },
+  { id = "PD", at = [60, 32], dir = "down", optional = true },
+  { id = "LU", at = [72, 32], dir = "down", optional = true },
+  { id = "FA", at = [84, 32], dir = "down", optional = true },
+]
+
+anchors = [
+  { role = "tag", at = [-6, 16], align = "right" },
+]
+
+graphics = [
+  { kind = "line", from = [0, 0], to = [0, 4] },
+  { kind = "text", at = [0, 8], text = "A1", size = 2.0 },
+  { kind = "line", from = [12, 0], to = [12, 4] },
+  { kind = "text", at = [12, 8], text = "EN", size = 2.0 },
+  { kind = "line", from = [24, 0], to = [24, 4] },
+  { kind = "text", at = [24, 8], text = "DF", size = 2.0 },
+  { kind = "line", from = [36, 0], to = [36, 4] },
+  { kind = "text", at = [36, 8], text = "MB", size = 2.0 },
+  { kind = "line", from = [48, 0], to = [48, 4] },
+  { kind = "text", at = [48, 8], text = "UV", size = 2.0 },
+  { kind = "line", from = [60, 0], to = [60, 4] },
+  { kind = "text", at = [60, 8], text = "TK", size = 2.0 },
+  { kind = "line", from = [72, 0], to = [72, 4] },
+  { kind = "text", at = [72, 8], text = "TP", size = 2.0 },
+  { kind = "line", from = [84, 0], to = [84, 4] },
+  { kind = "text", at = [84, 8], text = "RS", size = 2.0 },
+  { kind = "line", from = [0, 28], to = [0, 32] },
+  { kind = "text", at = [0, 25], text = "A2", size = 2.0 },
+  { kind = "line", from = [12, 28], to = [12, 32] },
+  { kind = "text", at = [12, 25], text = "V1", size = 2.0 },
+  { kind = "line", from = [24, 28], to = [24, 32] },
+  { kind = "text", at = [24, 25], text = "V2", size = 2.0 },
+  { kind = "line", from = [36, 28], to = [36, 32] },
+  { kind = "text", at = [36, 25], text = "V3", size = 2.0 },
+  { kind = "line", from = [48, 28], to = [48, 32] },
+  { kind = "text", at = [48, 25], text = "PB", size = 2.0 },
+  { kind = "line", from = [60, 28], to = [60, 32] },
+  { kind = "text", at = [60, 25], text = "PD", size = 2.0 },
+  { kind = "line", from = [72, 28], to = [72, 32] },
+  { kind = "text", at = [72, 25], text = "LU", size = 2.0 },
+  { kind = "line", from = [84, 28], to = [84, 32] },
+  { kind = "text", at = [84, 25], text = "FA", size = 2.0 },
+  { kind = "rect", at = [-6, 4], size = [96, 24] },
+  { kind = "text", at = [42, 17], text = "FILTER BACKWASH", size = 2.6 },
+]
+
+[behavior]
+kind = "none"

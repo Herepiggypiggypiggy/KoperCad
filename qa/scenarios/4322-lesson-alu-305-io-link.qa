@@ -32,6 +32,8 @@ wait 10
 wait 12
 shot 02-open-page-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 select-b1
 expect "Select the first sensor"
 shot 03-select-b1-card
@@ -40,6 +42,8 @@ wait 6
 wait 12
 shot 03-select-b1-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 ports
 expect "Three sensors, how many master ports?"
 shot 04-ports-card

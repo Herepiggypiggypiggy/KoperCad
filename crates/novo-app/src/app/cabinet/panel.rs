@@ -162,6 +162,9 @@ pub(in crate::app) fn show(
                     }
                 });
             }
+            if novo_parts::loss_unconfirmed(project, device) {
+                ui.weak("Loss figure not confirmed: no second reader has checked it.");
+            }
             ui.horizontal(|ui| {
                 let mut estimated = data.loss_estimated;
                 let r = ui

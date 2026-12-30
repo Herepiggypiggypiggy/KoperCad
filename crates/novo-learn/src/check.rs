@@ -9,7 +9,7 @@
 
 use std::collections::BTreeSet;
 
-use novo_core::{DeviceTag, Netlist, PinRef, PotentialKind, Project, Value};
+use novo_core::{DeviceTag, Netlist, PinRef, PotentialKind, Project, SymbolRole, Value};
 use serde::Deserialize;
 
 /// Something the person did, reported by the application.
@@ -38,6 +38,10 @@ pub struct Facts {
     pub page_title: Option<String>,
     /// Tags of the selected devices.
     pub selection: Vec<String>,
+    /// The wires picked on the drawing: selected whole, or by a click on one of their runs.
+    pub picked_wires: Vec<novo_core::WireId>,
+    /// The wire whose new number was refused in the open step, when one was.
+    pub refused_wire: Option<novo_core::WireId>,
     /// View zoom, 1.0 at fit.
     pub zoom: f64,
     /// Ids of design checks that currently report something.
@@ -46,14 +50,20 @@ pub struct Facts {
     pub wiring_mode: String,
     /// Whether the live view is on.
     pub live: bool,
+    /// Ids of the view layers on screen (see [`Check::Showing`]).
+    pub showing: BTreeSet<String>,
     /// Tags of the devices whose coil is energized in the live view.
     pub live_coils: BTreeSet<String>,
+    /// Tags of the devices whose program (cog) runs in the live view.
+    pub live_cogs: BTreeSet<String>,
     /// Pin designations (`-K1:A1`) that carry voltage in the live view.
     pub live_pins: BTreeSet<String>,
     /// Tags of the devices with a pole closed in the live view.
     pub live_closed: BTreeSet<String>,
     /// The learner has answered the open step's prediction question.
     pub predicted: bool,
+    /// That answer is the right one.
+    pub predicted_right: bool,
     /// The names (device tags, pins, wire numbers, supplies) the faults in the live circuit
     /// sit on (`FaultSpec::names`).
     pub faults: BTreeSet<String>,
@@ -126,10 +136,22 @@ pub enum Check {
     Page(String),
     Selected(String),
     SelectedCount(usize),
+    /// The wire between these two pins is picked on the drawing. For a step that names one wire:
+    /// a card or a command that works on any wire must not tick it (walk PC2-277).
+    PickedWire(WireCheck),
+    /// A wire number was refused, in this step, on the wire between these two pins. The signal
+    /// alone would keep a refusal on another wire and tick on a later click.
+    RefusedWire(WireCheck),
     ZoomAtLeast(f64),
     WiringMode(String),
     Live(bool),
+    /// This view layer is on screen now (`cabinet.emc`). For a step that asks to switch a layer on:
+    /// unlike `clicked`, a click that switches it off does not tick it.
+    Showing(String),
     CoilOn(String),
+    /// The device with this tag runs its program (cog) in the live view. A program that came with
+    /// the project runs once the person has allowed it, also when that was in an earlier session.
+    CogRuns(String),
     /// A fault sits on this device, pin, wire number or supply; `"*"` is any fault.
     Fault(String),
     /// Exactly this many faults still sit in the live circuit (`0`: all repaired).
@@ -139,6 +161,9 @@ pub enum Check {
     Tripped(String),
     /// The open step's prediction question has an answer (`predict`).
     Predicted(bool),
+    /// The open step's prediction question is answered with its right option. For a question
+    /// that finds a fault: a wrong name must not let the learner go on to repair it.
+    PredictedRight(bool),
     /// The cabinet's stored enclosure has this inside depth in mm. For a step
     /// whose button is greyed out once its work is done (Apply): the state
     /// ticks the step when the click can no longer happen.
@@ -461,12 +486,16 @@ impl Check {
                 cx.facts.selection.len() == 1 && tag_matches_text(&cx.facts.selection[0], tag)
             }
             Check::SelectedCount(n) => cx.facts.selection.len() == *n,
+            Check::PickedWire(w) => wire_among(cx.project, &cx.facts.picked_wires, w),
+            Check::RefusedWire(w) => wire_among(cx.project, cx.facts.refused_wire.as_slice(), w),
             Check::ZoomAtLeast(z) => cx.facts.zoom >= *z,
             Check::WiringMode(mode) => cx.facts.wiring_mode == *mode,
             Check::Variant(name) => variant_saved(cx.project, name),
             Check::OptionDefined(name) => option_defined(cx.project, name),
             Check::Live(on) => cx.facts.live == *on,
+            Check::Showing(id) => cx.facts.showing.contains(id),
             Check::Predicted(want) => cx.facts.predicted == *want,
+            Check::PredictedRight(want) => cx.facts.predicted_right == *want,
             Check::EnclosureDepth(mm) => cx
                 .facts
                 .enclosure_depth
@@ -474,6 +503,11 @@ impl Check {
             Check::CoilOn(tag) => cx
                 .facts
                 .live_coils
+                .iter()
+                .any(|have| tag_matches_text(have, tag)),
+            Check::CogRuns(tag) => cx
+                .facts
+                .live_cogs
                 .iter()
                 .any(|have| tag_matches_text(have, tag)),
             Check::Fault(name) => {
@@ -497,11 +531,13 @@ impl Check {
                         .any(|have| have == tag || tag_matches_text(have, tag))
                 }
             }
-            Check::PoleClosed(tag) => cx
-                .facts
-                .live_closed
-                .iter()
-                .any(|have| tag_matches_text(have, tag)),
+            Check::PoleClosed(tag) => cx.facts.live_closed.iter().any(|have| {
+                if tag.contains(':') {
+                    same_pin(have, tag)
+                } else {
+                    tag_matches_text(have, tag)
+                }
+            }),
             Check::PotentialKind(p) => potential_kind_holds(cx, p),
             Check::Lit(pin) => cx.facts.live_pins.iter().any(|have| same_pin(have, pin)),
             Check::Potential(p) => potential_holds(cx, p),
@@ -558,11 +594,57 @@ impl Check {
         }
     }
 
+    /// True when selecting a device is part of what ticks the step.
+    pub fn asks_to_select(&self) -> bool {
+        match self {
+            Check::Selected(_) => true,
+            Check::All(v) | Check::Any(v) => v.iter().any(Check::asks_to_select),
+            _ => false,
+        }
+    }
+
+    /// The coils this check waits to see pulled in (not the ones it wants dropped).
+    pub fn coils_wanted_on<'a>(&'a self, out: &mut Vec<&'a str>) {
+        match self {
+            Check::CoilOn(tag) => out.push(tag),
+            Check::All(v) | Check::Any(v) => v.iter().for_each(|c| c.coils_wanted_on(out)),
+            _ => {}
+        }
+    }
+
+    /// Whether the check asks for a meter reading somewhere in it.
+    pub fn has_measured(&self) -> bool {
+        match self {
+            Check::Measured(_) => true,
+            Check::All(v) | Check::Any(v) => v.iter().any(Check::has_measured),
+            Check::Not(c) => c.has_measured(),
+            _ => false,
+        }
+    }
+
     /// Whether the check holds because something is absent (it has a `not`).
     pub fn has_negation(&self) -> bool {
         match self {
             Check::Not(_) => true,
             Check::All(v) | Check::Any(v) => v.iter().any(Check::has_negation),
+            _ => false,
+        }
+    }
+
+    /// Whether the check reads the live view or a fault put into it. None of that is kept
+    /// with the drawing, so a lesson resumed later has lost it.
+    pub fn reads_live_state(&self) -> bool {
+        match self {
+            Check::Live(on) => *on,
+            Check::CogRuns(_)
+            | Check::CoilOn(_)
+            | Check::Lit(_)
+            | Check::PoleClosed(_)
+            | Check::Fault(_)
+            | Check::FaultsLeft(_)
+            | Check::Tripped(_) => true,
+            Check::All(v) | Check::Any(v) => v.iter().any(Check::reads_live_state),
+            Check::Not(c) => c.reads_live_state(),
             _ => false,
         }
     }
@@ -575,9 +657,38 @@ impl Check {
             | Check::Clicked(_)
             | Check::Opened(_)
             | Check::Signal(_)
-            | Check::Predicted(_) => true,
+            | Check::RefusedWire(_)
+            | Check::Predicted(_)
+            | Check::PredictedRight(_) => true,
             Check::All(v) | Check::Any(v) => v.iter().any(Check::reads_events),
             Check::Not(c) => c.reads_events(),
+            _ => false,
+        }
+    }
+
+    /// Whether the check reads something that passes by itself (a held button, a lit lamp, the
+    /// selection, the open page). Such a tick stays: the card waits for Next, and the person must
+    /// not find the step open again by the time they press it. Checks on the drawing do reopen
+    /// when the work is undone.
+    pub fn is_momentary(&self) -> bool {
+        match self {
+            Check::Tool(_)
+            | Check::Page(_)
+            | Check::Selected(_)
+            | Check::SelectedCount(_)
+            | Check::PickedWire(_)
+            | Check::ZoomAtLeast(_)
+            | Check::WiringMode(_)
+            | Check::Live(_)
+            | Check::CoilOn(_)
+            | Check::Lit(_)
+            | Check::PoleClosed(_)
+            | Check::Fault(_)
+            | Check::FaultsLeft(_)
+            | Check::Tripped(_)
+            | Check::LogOpen(_) => true,
+            Check::All(v) | Check::Any(v) => v.iter().any(Check::is_momentary),
+            Check::Not(c) => c.is_momentary(),
             _ => false,
         }
     }
@@ -734,6 +845,9 @@ pub fn pins_named(project: &Project, text: &str) -> Vec<PinRef> {
     let Some((tag, pin)) = text.rsplit_once(':') else {
         return Vec::new();
     };
+    if tag == "feed" {
+        return feed_pins(project, pin);
+    }
     let mut found = Vec::new();
     for symbol in project.symbols() {
         for index in 0..symbol.pins.len() {
@@ -753,6 +867,19 @@ pub fn pins_named(project: &Project, text: &str) -> Vec<PinRef> {
         }
     }
     found
+}
+
+/// The pins of every potential feed that supplies `name` (written `feed:+24V`):
+/// a feed has no device tag to name it by.
+fn feed_pins(project: &Project, name: &str) -> Vec<PinRef> {
+    project
+        .symbols()
+        .filter(|symbol| {
+            matches!(&symbol.role, SymbolRole::PotentialFeed { potential }
+                if project.potential(*potential).is_some_and(|p| p.name == name))
+        })
+        .map(|symbol| PinRef::new(symbol.id, 0))
+        .collect()
 }
 
 fn measured_args(m: &MeasuredCheck) -> crate::lesson::MeasureArgs {
@@ -931,6 +1058,9 @@ pub fn wire_field_text(wire: &novo_core::Wire, name: &str) -> Option<String> {
         "method" => property("installation_method"),
         "insulation" => property("insulation"),
         "grouped" => property("grouped_circuits"),
+        "emc_class" => property("emc.class"),
+        "number" => wire.number.clone(),
+        "number_locked" => property("wirenum.locked"),
         _ => None,
     }
 }
@@ -995,6 +1125,20 @@ fn project_field_holds(project: &Project, check: &ProjectFieldCheck) -> bool {
             .equals
             .as_ref()
             .is_none_or(|want| have.as_deref().is_some_and(|h| same_value(h, want)))
+}
+
+/// One of `wires` runs from one of the two pins to the other.
+fn wire_among(project: &Project, wires: &[novo_core::WireId], check: &WireCheck) -> bool {
+    let (from, to) = (
+        pins_named(project, &check.from),
+        pins_named(project, &check.to),
+    );
+    wires.iter().any(|id| {
+        project.wire(*id).is_some_and(|w| {
+            from.iter().any(|f| project.wires_at(*f).any(|x| x == w.id))
+                && to.iter().any(|t| project.wires_at(*t).any(|x| x == w.id))
+        })
+    })
 }
 
 fn wire_field_holds(project: &Project, check: &WireFieldCheck) -> bool {
@@ -1222,7 +1366,11 @@ fn field_holds(project: &Project, check: &FieldCheck) -> bool {
     };
     let text = match check.name.as_str() {
         "description" => Some(device.description.clone()).filter(|d| !d.is_empty()),
-        "part" => device.parts.first().map(|_| String::from("part")),
+        "part" => device
+            .parts
+            .first()
+            .and_then(|p| project.part(*p))
+            .map(|p| p.order_number.clone()),
         name => device.properties.get(name).map(|v| match v {
             Value::Bool(b) => b.to_string(),
             Value::Int(i) => i.to_string(),
@@ -1521,6 +1669,7 @@ mod tests {
             wiring_mode: "lines".into(),
             live: true,
             live_coils: ["=A1+CAB-K1".to_owned()].into(),
+            live_cogs: ["=A1+CAB-A1".to_owned()].into(),
             live_pins: ["=A1+CAB-K1:A1".to_owned()].into(),
             ..Facts::default()
         };
@@ -1551,6 +1700,8 @@ mod tests {
         assert!(yes("{ live = true }", &[]));
         assert!(yes("{ coil_on = \"-K1\" }", &[]));
         assert!(!yes("{ coil_on = \"-K2\" }", &[]));
+        assert!(yes("{ cog_runs = \"-A1\" }", &[]));
+        assert!(!yes("{ cog_runs = \"-A2\" }", &[]));
         assert!(yes("{ lit = \"-K1:A1\" }", &[]));
         assert!(!yes("{ lit = \"-K1:A2\" }", &[]));
         assert!(yes("{ lit = \"-K1\" }", &[]), "a bare tag means any pin");
@@ -1567,6 +1718,14 @@ mod tests {
         assert!(yes("{ not = { command = \"x\" } }", &[]));
         assert!(check("{ signal = \"s\" }").reads_events());
         assert!(!check("{ live = true }").reads_events());
+        let shown = Facts {
+            showing: ["cabinet.emc".to_owned()].into(),
+            ..Facts::default()
+        };
+        let layer = check("{ showing = \"cabinet.emc\" }");
+        assert!(holds(&layer, &doc, &shown, &[]));
+        assert!(!yes("{ showing = \"cabinet.emc\" }", &[]));
+        assert!(!layer.reads_events());
     }
 
     #[test]
@@ -1695,6 +1854,24 @@ mod tests {
     }
 
     #[test]
+    fn a_feed_is_named_by_the_potential_it_supplies() {
+        let doc = starter();
+        let feed = doc
+            .project()
+            .symbols()
+            .find_map(|s| match &s.role {
+                novo_core::SymbolRole::PotentialFeed { potential } => {
+                    Some((s.id, doc.project().potential(*potential)?.name.clone()))
+                }
+                _ => None,
+            })
+            .expect("the starter has a potential feed");
+        let named = pins_named(doc.project(), &format!("feed:{}", feed.1));
+        assert!(named.iter().any(|p| p.symbol == feed.0 && p.pin == 0));
+        assert!(pins_named(doc.project(), "feed:no-such-potential").is_empty());
+    }
+
+    #[test]
     fn feeds_potential_kinds_and_closed_poles() {
         let doc = starter();
         let mut facts = Facts::default();
@@ -1702,6 +1879,11 @@ mod tests {
         let yes = |text: &str, facts: &Facts| holds(&check(text), &doc, facts, &[]);
         assert!(yes("{ pole_closed = \"-K1\" }", &facts));
         assert!(!yes("{ pole_closed = \"-F1\" }", &facts));
+        // One pole of a button by its pin: the other pole being closed does not count.
+        facts.live_closed.insert("=A1+CAB-S2".into());
+        facts.live_closed.insert("=A1+CAB-S2:11".into());
+        assert!(yes("{ pole_closed = \"-S2:11\" }", &facts));
+        assert!(!yes("{ pole_closed = \"-S2:13\" }", &facts));
         // Feed symbols plus pins that define a potential.
         let feeds: usize = doc
             .project()
@@ -1915,5 +2097,14 @@ mod tests {
         assert!(!holds(&marked, &doc, &facts, &[]));
         facts.log_marked.insert("faults/r2".into());
         assert!(holds(&marked, &doc, &facts, &[]));
+    }
+
+    #[test]
+    fn a_step_that_takes_either_of_two_devices_asks_to_select() {
+        let one = |t: &str| Check::Selected(t.to_owned());
+        assert!(one("-S1").asks_to_select());
+        assert!(Check::Any(vec![one("-S1"), one("-S0")]).asks_to_select());
+        assert!(!Check::Not(Box::new(one("-S1"))).asks_to_select());
+        assert!(!Check::SelectedCount(1).asks_to_select());
     }
 }

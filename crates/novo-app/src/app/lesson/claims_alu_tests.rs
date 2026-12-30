@@ -157,3 +157,46 @@ fn the_alu_lessons_grade_the_gates_the_tests_measure() {
         assert_eq!(lesson.grade, gates, "{}", lesson.id);
     }
 }
+
+/// A function that lost its input or its output is not a safety function, however good the
+/// rest rates: the safety and checks gates shut and the problem says which part is gone.
+#[test]
+fn a_graded_safety_function_without_its_input_or_output_does_not_pass() {
+    for (id, stop, contactors) in [
+        (
+            "hoist-basic",
+            "=HST+CAB-S0",
+            &["=HST+CAB-K1", "=HST+CAB-K2"][..],
+        ),
+        (
+            "conveyor-line",
+            "=CNV+CAB-S0",
+            &["=CNV+CAB-K1", "=CNV+CAB-K2", "=CNV+CAB-K3"][..],
+        ),
+    ] {
+        for (gone, named) in [
+            (Role::Sensor, "no input (sensor) block"),
+            (Role::Actuator, "no output (actuator) block"),
+        ] {
+            let mut doc = build(id);
+            do_the_work(&mut doc, stop, contactors);
+            let mut f = novo_checks::safety::functions(doc.project()).remove(0);
+            f.blocks.retain(|b| b.role != gone);
+            doc.transact("remove a part", |tx| {
+                novo_checks::standards::set_info_property(
+                    tx,
+                    novo_checks::safety::FUNCTIONS_KEY,
+                    encode(&[f]),
+                )
+            })
+            .expect("the block comes out");
+            let after = gates(doc.project());
+            assert!(!after["safety"], "{id} without {gone:?}: safety stays open");
+            assert!(!after["checks"], "{id} without {gone:?}: checks report it");
+            let told = novo_checks::check(doc.project())
+                .iter()
+                .any(|p| p.message.contains(named));
+            assert!(told, "{id} without {gone:?}: a problem names the part");
+        }
+    }
+}

@@ -23,6 +23,8 @@ wait 6
 wait 12
 shot 02-select-page-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 tidy
 expect "Tidy the wires"
 shot 03-tidy-card
@@ -35,6 +37,8 @@ wait 6
 wait 12
 shot 03-tidy-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 snap
 expect "Snap the parts to the grid"
 shot 04-snap-card
@@ -47,6 +51,8 @@ wait 6
 wait 12
 shot 04-snap-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 habit
 expect "Make it a habit"
 shot 05-habit-card

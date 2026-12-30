@@ -1,0 +1,22 @@
+@title Commissioning: the By box starts empty, a quick click keeps the menu, the name stays
+@area Commissioning
+# B7 batch 27: the box was prefilled with the login name, and a quick click in it shut the menu.
+open_starter_example
+wait 20
+click_text Commissioning #1
+wait 20
+expect "Your name"
+click_anchor commissioning.who
+wait 10
+click_anchor commissioning.who_name
+wait 10
+text tv
+wait 10
+expect "Report"
+shot name-typed
+check_layout
+key Escape
+wait 6
+expect "By tv"
+shot by-tv
+check_layout

@@ -10,7 +10,7 @@
 [addon]
 id = "building-kit"
 name = "Building and installation kit"
-version = "0.2.0"
+version = "0.3.0"
 publisher = "KoperVonk"
 description = "Distribution boards and installation circuits: a board wizard that draws a complete board from your room list, a board check, two example houses, and machine modules for the Factory builder."
 requires_app = ">=0.1.0"

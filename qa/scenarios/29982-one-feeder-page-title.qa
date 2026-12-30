@@ -1,0 +1,17 @@
+@title Ventilation example: a page with one feeder is named for the one feeder
+@area Schematic
+@sizes 1366x768 1920x1080
+# The page tree read "Power: feeders 11 to 11" (PW-C-083).
+key ctrl+k
+text Open example: ventilation
+wait 5
+key Enter
+wait 60
+key ctrl+k
+text Power: feeder
+wait 10
+expect "Power: feeder 11"
+expect "Power: feeder 12"
+expect_not "11 to 11"
+expect_not "12 to 12"
+shot feeder-titles

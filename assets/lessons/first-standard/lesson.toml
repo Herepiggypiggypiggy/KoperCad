@@ -2,8 +2,8 @@ format = 1
 id = "first-standard"
 version = 1
 status = "ready"
-title = "Check a drawing against a standard"
-title_nl = "Controleer een tekening aan een norm"
+title = "Tick a standard and see what changes"
+title_nl = "Vink een norm aan en zie wat er verandert"
 summary = "Tick the standard a project is built to, read how the problem count and the list change, then undo it again."
 summary_nl = "Vink de norm aan waaraan een project gebouwd is, lees hoe het aantal problemen en de lijst veranderen en maak hem dan ongedaan."
 track = "start"
@@ -54,10 +54,10 @@ id = "tick"
 title = "Tick the standard"
 title_nl = "Vink de norm aan"
 text = """
-Nothing is checked until you tick a standard. Tick **IEC 60204-1**, the one for the electrical equipment of machines.
+Nothing is checked until you tick a standard. Tick {ui:standards.iec60204}, the one for the electrical equipment of machines.
 """
 text_nl = """
-Er wordt niets gecontroleerd tot je een norm aanvinkt. Vink **IEC 60204-1** aan, die voor de elektrische uitrusting van machines.
+Er wordt niets gecontroleerd tot je een norm aanvinkt. Vink {ui:standards.iec60204} aan, die voor de elektrische uitrusting van machines.
 """
 how = [
   "Tick {ui:standards.iec60204} under Check against.",
@@ -82,10 +82,10 @@ text_nl = """
 Elke bevinding van de norm komt bij de problemen van het project, dus de knop in de bovenbalk telt hem mee. Open de lijst om ze te lezen.
 """
 how = [
-  "Click the pill {ui:issue.pill} at the top right.",
+  "Click the pill at the top right. It shows how many errors and warnings there are.",
 ]
 how_nl = [
-  "Klik op de knop {ui:issue.pill} rechtsboven.",
+  "Klik op de knop rechtsboven. Die toont het aantal fouten en waarschuwingen.",
 ]
 point = { ui = "issue.pill" }
 expect = { opened = "issues.list" }
@@ -93,8 +93,8 @@ solve = [ { ui_click = "issue.pill" } ]
 
 [[step]]
 id = "read"
-title = "Read a finding"
-title_nl = "Lees een bevinding"
+title = "Open a finding"
+title_nl = "Open een bevinding"
 text = """
 Each finding ends with the name of the standard it came from. Click one to see where on the drawing it applies.
 """
@@ -102,13 +102,14 @@ text_nl = """
 Elke bevinding eindigt met de naam van de norm waar hij vandaan komt. Klik op er een om te zien waar op de tekening hij geldt.
 """
 how = [
-  "Read the first finding in the list, click it, then press {ui:build_order.next}.",
+  "Click the first finding in the list, then press {ui:build_order.next}.",
 ]
 how_nl = [
-  "Lees de eerste bevinding in de lijst, klik erop en druk dan op {ui:build_order.next}.",
+  "Klik op de eerste bevinding in de lijst en druk dan op {ui:build_order.next}.",
 ]
 point = { ui = "issues.list" }
-manual = "A looking step: the learner reads a finding and clicks it, then presses Next."
+expect = { signal = "finding_opened" }
+manual = "A finding row has no anchor, so the learner clicks it."
 
 [[step]]
 id = "undo"

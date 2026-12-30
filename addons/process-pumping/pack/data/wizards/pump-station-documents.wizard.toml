@@ -1,0 +1,8 @@
+format = 1
+
+[wizard]
+id = "pump-station-documents"
+title = "Pump documents"
+generator = "generate.pump_station_documents"
+submit = "Write the documents"
+help = "Writes one Excel workbook of the open station next to the project: the pump schedule, the instrument list and, for a configured station, the duty point. It reads the drawing, so it follows later edits."

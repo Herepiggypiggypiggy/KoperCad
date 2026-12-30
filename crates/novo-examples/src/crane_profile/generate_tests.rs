@@ -60,9 +60,9 @@ fn single_crane_pages_are_numbered_tagged_and_paired() {
     assert_eq!(
         order,
         vec![
+            ("=WSUP", "supply-main"),
             ("=QPND", "pendant-main"),
             ("=V1HST", "hoist-power"),
-            ("=WSUP", "supply-main"),
             ("=WTRV", "bridge-power"),
             ("=WTRV", "bridge-motor"),
             ("=WTRV", "bridge-motor"),
@@ -89,9 +89,9 @@ fn single_crane_pages_are_numbered_tagged_and_paired() {
     );
     // Wires, terminals and cables are carried with placeholders filled.
     assert_eq!(power.wires[0].from, "rail:MB1");
-    assert_eq!(pages[2].terminals[0].strip, "-T1");
-    assert_eq!(pages[2].cables[0].class, "S");
-    assert_eq!(pages[0].explain, "Operator pendant of crane 1.");
+    assert_eq!(pages[0].terminals[0].strip, "-T1");
+    assert_eq!(pages[0].cables[0].class, "S");
+    assert_eq!(pages[1].explain, "Operator pendant of crane 1.");
     // MB1 pairs, MC1 stays alone.
     assert_eq!(report.unpaired.len(), 1);
     assert_eq!(report.unpaired[0].0, "=WSUP+A1-MC1");

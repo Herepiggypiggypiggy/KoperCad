@@ -19,7 +19,7 @@ hold_text "Hold to press" #2
 wait 2
 shot held-early
 expect_one "pressed"
-expect "=A1+CAB-K1 pulled in"
+expect "-K1 pulled in"
 expect_scene "live coil on =A1+CAB-K1"
 wait 40
 shot held-later

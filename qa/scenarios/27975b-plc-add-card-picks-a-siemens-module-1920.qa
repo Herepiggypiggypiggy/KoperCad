@@ -4,7 +4,7 @@
 # Siemens library (PLC kit T4). Fails on main: the dialog has no Module list.
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/plc-kit-0.3.0.kcaddon
+install_addon qa/fixtures/addons/plc-kit-0.4.0.kcaddon
 key ctrl+k
 wait 6
 text add plc card

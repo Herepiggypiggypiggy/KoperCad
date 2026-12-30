@@ -31,6 +31,8 @@ wait 6
 wait 12
 shot 02-place-relay-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 place-door
 expect "Place the door switch"
 shot 03-place-door-card
@@ -47,6 +49,8 @@ wait 6
 wait 12
 shot 03-place-door-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 channel-1-out
 expect "Channel 1: out to the door"
 shot 04-channel-1-out-card
@@ -65,6 +69,8 @@ wait 6
 wait 12
 shot 04-channel-1-out-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 channel-1-back
 expect "Channel 1: back to the relay"
 shot 05-channel-1-back-card
@@ -83,6 +89,8 @@ wait 6
 wait 12
 shot 05-channel-1-back-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 channel-2-out
 expect "Channel 2: out to the door"
 shot 06-channel-2-out-card
@@ -101,6 +109,8 @@ wait 6
 wait 12
 shot 06-channel-2-out-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 channel-2-back
 expect "Channel 2: back to the relay"
 shot 07-channel-2-back-card
@@ -119,6 +129,8 @@ wait 6
 wait 12
 shot 07-channel-2-back-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 predict-one-channel
 expect "Predict: one contact welds shut"
 shot 08-predict-one-channel-card

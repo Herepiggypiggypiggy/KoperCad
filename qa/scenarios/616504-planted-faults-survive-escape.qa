@@ -1,0 +1,44 @@
+@title Planted faults survive Escape and Shift+L in the Aluminium fault self-check, 1366x768
+@area Learn
+@sizes 1366x768 1920x1080
+# R2B72-5: stray keys left the live view, which repaired the hidden faults and solved the lesson.
+key ctrl+k
+wait 4
+text "Aluminium self-check: two faults"
+wait 6
+key Enter
+wait_s 40
+note step 1 live
+expect "Live view on"
+shot 01-live-card
+key shift+l
+wait 12
+shot 02-live-after
+check_layout
+note step 2 report
+expect "The report"
+shot 03-report
+check_layout
+# Escape leaves the live view (twice: the first may only clear a selection), Shift+L brings it back.
+key Escape
+wait 6
+key Escape
+wait 6
+key shift+l
+wait 12
+click_text "Next"
+wait 60
+click_text "Next"
+wait 60
+click_text "Next"
+wait 12
+expect "Repair the first fault"
+key ctrl+k
+wait 4
+text "defects"
+wait 6
+key Enter
+wait_s 5
+expect_not "No defects: the plant is as drawn."
+shot 01-still-faulted
+check_layout

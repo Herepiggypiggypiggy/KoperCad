@@ -90,3 +90,22 @@ fn a_pasted_sheet_may_leave_out_the_remote_node_column() {
     assert_eq!(rows[1]["node"], json!("Infeed"));
     assert!(parse_rows(&table.columns, "Limit;di_no").is_err());
 }
+
+#[test]
+fn the_bus_check_wizard_and_card_are_accepted() {
+    let w = Wizard::parse(&kit("wizards/check-plc-bus.wizard.toml"), GENERATORS).unwrap();
+    assert_eq!(w.generator, "generate.plc_bus_check");
+    for p in generator(&w.generator).unwrap().params {
+        assert!(w.fields.iter().any(|f| f.param == p.name), "{}", p.name);
+    }
+    let t = Template::parse(&kit("templates/plc-bus-check.template.toml"), GENERATORS).unwrap();
+    assert_eq!(t.wizard.as_deref(), Some("check-plc-bus"));
+    // every bus and rate the form offers is one the planner knows
+    for f in &w.fields {
+        if f.param == "bus" {
+            for o in &f.options {
+                assert!(novo_examples::lineup::BusKind::from_word(&o.value).is_some());
+            }
+        }
+    }
+}

@@ -1,0 +1,28 @@
+@title PLC program: the Training plants window runs a sorting conveyor in 3D on the virtual PLC
+@area Simulate
+@env KOPERCAD_MENU_NAMES=1
+# Lane 2 of the PLC kit: pick a plant, press Run, press Start, products ride the belt and the long ones are pushed off.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Simulate PLC program
+wait 8
+key Enter
+wait 30
+click_text "Training plants…"
+wait 20
+expect "Training plant"
+expect "Sorting conveyor"
+click_text "▶ Run plant"
+wait 10
+hold_text "Start"
+wait_s 0.3
+release
+wait_s 12
+shot belt-running
+expect "Passed"
+expect "Pushed off"
+check_layout

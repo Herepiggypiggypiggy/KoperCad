@@ -77,7 +77,7 @@ how_nl = [
 ]
 pause = true
 expect = { predicted = true }
-solve = [ { choose = 2 } ]
+solve = [ { live_pole = { device = "-S0" } }, { choose = 2 } ]
 [step.predict]
 options = ["Never drops out, because stop does nothing at all", "Drops out and stays out, because stop cuts the circuit for good", "Drops out while held, pulls in again when released"]
 options_nl = ["Valt nooit af, want stop doet helemaal niets", "Valt af en blijft af, want stop onderbreekt het circuit voorgoed", "Valt af zolang je vasthoudt, trekt weer aan als je loslaat"]
@@ -139,15 +139,15 @@ how_nl = [
 ]
 hints = [
   "Which device can feed the coil without anyone pressing it? Look next to the holding contact.",
-  "In the Live potentials section the word pressed appears next to a button while it conducts. Look at both buttons with nobody holding them.",
+  "The card writes pressed only while you hold a button, so a welded contact does not show there. Hold stop and let go: the coil comes back although nobody pressed start.",
   "The start button -S1 conducts all the time. Choose -S1.",
 ]
 hints_nl = [
   "Welk apparaat kan de spoel voeden zonder dat iemand het bedient? Kijk naast het houdcontact.",
-  "In de sectie Live potentials verschijnt het woord pressed naast een knop zolang hij geleidt. Kijk naar beide knoppen terwijl niemand ze indrukt.",
+  "De kaart schrijft pressed alleen zolang je een knop ingedrukt houdt, dus een vastgelast contact zie je daar niet. Houd stop ingedrukt en laat los: de spoel komt terug hoewel niemand op start drukte.",
   "De startknop -S1 geleidt de hele tijd. Kies -S1.",
 ]
-expect = { predicted = true }
+expect = { predicted_right = true }
 pause = true
 solve = [ { choose = 3 } ]
 [step.predict]
@@ -164,8 +164,8 @@ options_nl = [
   "De startknop -S1",
 ]
 answer = 3
-why = "The start button -S1 is where the fault is. The Inspector may show a longer name such as =A1+CAB-F2: the tag is the short part."
-why_nl = "De fout zit bij de startknop -S1. De Inspector kan een langere naam tonen, zoals =A1+CAB-F2: de tag is het korte deel."
+why = "The start button -S1 is where the fault is. The Inspector may show a longer name such as =A1+CAB-S1: the tag is the short part."
+why_nl = "De fout zit bij de startknop -S1. De Inspector kan een langere naam tonen, zoals =A1+CAB-S1: de tag is het korte deel."
 
 [[step]]
 id = "repair"
@@ -208,10 +208,12 @@ text_nl = """
 """
 how = [
   "Open the Control circuit page: from the page list in the project tree, or with the command search.",
+  "If -K1 is still pulled in, stop it first: press and hold Hold to press next to -S0, then let go.",
   "In the Live potentials section press and hold Hold to press next to -S1, then let go.",
 ]
 how_nl = [
   "Open de pagina Control circuit.",
+  "Is -K1 nog aangetrokken, stop het dan eerst: houd de knop Hold to press naast -S0 ingedrukt en laat los.",
   "Houd in de sectie Live potentials de knop Hold to press naast -S1 ingedrukt en laat dan los.",
 ]
 hints = [
@@ -220,8 +222,9 @@ hints = [
 hints_nl = [
   "Een drukknop reageert op een ingedrukt gehouden knop. Een snelle klik selecteert hem alleen.",
 ]
-expect = { all = [ { coil_on = "-K1" } ] }
-solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
+# Holding in from before is no proof: the negation makes the step wait until -K1 has been seen off.
+expect = { all = [ { coil_on = "-K1" }, { not = { fault = "*" } } ] }
+solve = [ { page = "Control circuit" }, { live_pole = { device = "-S0" } }, { live_pole = { device = "-S1" } } ]
 
 [[step]]
 id = "verify-stop"
@@ -255,8 +258,8 @@ id = "report-back"
 title = "Write the fault report"
 title_nl = "Schrijf het storingsrapport"
 text = """
-A good fault report has four lines: what the operator saw, what kind of fault it is, which device, and what was done. Write it for this one: which device, and why a fault like this goes unseen until someone tries to stop the machine.
+A good fault report has four lines: what the operator saw, what kind of fault it is, which device, and what was done. Write it on paper for this one: which device, and why a fault like this goes unseen until someone tries to stop the machine.
 """
 text_nl = """
-Een goed storingsrapport heeft vier regels: wat de bediener zag, wat voor fout het is, welk apparaat en wat er is gedaan. Schrijf het voor deze fout: welk apparaat, en waarom zo'n fout onopgemerkt blijft tot iemand de machine wil stoppen.
+Een goed storingsrapport heeft vier regels: wat de bediener zag, wat voor fout het is, welk apparaat en wat er is gedaan. Schrijf het op papier voor deze fout: welk apparaat, en waarom zo'n fout onopgemerkt blijft tot iemand de machine wil stoppen.
 """

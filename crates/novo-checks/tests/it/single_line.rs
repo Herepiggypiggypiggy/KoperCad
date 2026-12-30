@@ -341,7 +341,7 @@ fn the_supply_states_where_its_fault_level_comes_from() {
     assert!(
         sl.missing
             .iter()
-            .any(|m| m.contains("supply.short_circuit_ka"))
+            .any(|m| m.contains("short-circuit current"))
     );
 }
 

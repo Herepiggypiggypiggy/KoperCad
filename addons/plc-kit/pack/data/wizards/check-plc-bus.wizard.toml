@@ -1,0 +1,58 @@
+format = 1
+
+[wizard]
+id = "check-plc-bus"
+title = "Bus line check"
+generator = "generate.plc_bus_check"
+submit = "Check the line"
+help = "Takes the devices of a fieldbus line in cable order and says the segments, repeaters and addresses, and which cable limit is broken. Planning limits (estimate); the maker's manual decides."
+
+[[field]]
+id = "devices"
+label = "Devices"
+kind = "table"
+param = "devices"
+min_rows = 1
+max_rows = 126
+section = "Line"
+help = "In cable order. The length is the cable from the device before it (the first: from the controller; IO-Link: from its master port). Paste: name, length in m."
+columns = [
+  { id = "name", label = "Name", kind = "text" },
+  { id = "cable_m", label = "Cable", kind = "number", unit = "m", min = 0.1, max = 2000, default = 10 },
+]
+
+[[field]]
+id = "bus"
+label = "Bus"
+kind = "choice"
+param = "bus"
+default = "profinet"
+section = "Line"
+options = [
+  { value = "profinet", label = "PROFINET" },
+  { value = "ethercat", label = "EtherCAT" },
+  { value = "modbus_rtu", label = "Modbus RTU" },
+  { value = "profibus_dp", label = "PROFIBUS DP" },
+  { value = "io_link", label = "IO-Link" },
+]
+
+[[field]]
+id = "baud"
+label = "Baud rate (Modbus RTU and PROFIBUS)"
+kind = "choice"
+param = "baud_kbit"
+default = "19.2"
+section = "Line"
+options = [
+  { value = "9.6", label = "9.6 k" },
+  { value = "19.2", label = "19.2 k" },
+  { value = "38.4", label = "38.4 k" },
+  { value = "57.6", label = "57.6 k" },
+  { value = "93.75", label = "93.75 k" },
+  { value = "115.2", label = "115.2 k" },
+  { value = "187.5", label = "187.5 k" },
+  { value = "500", label = "500 k" },
+  { value = "1500", label = "1.5 M" },
+  { value = "6000", label = "6 M" },
+  { value = "12000", label = "12 M" },
+]

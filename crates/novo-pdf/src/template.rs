@@ -196,14 +196,7 @@ fn table_page<'a>(
                     text(&mut m, (c_no, ty), 3.2, HAlign::Left, true, *name);
                 }
                 TableRow::Hole(h, step) => {
-                    text(
-                        &mut m,
-                        (c_no, ty),
-                        3.0,
-                        HAlign::Left,
-                        true,
-                        format!("{}", h.no),
-                    );
+                    text(&mut m, (c_no, ty), 3.0, HAlign::Left, true, h.label());
                     text(&mut m, (c_dia, ty), 3.0, HAlign::Left, false, mm(h.dia));
                     text(&mut m, (c_x, ty), 3.0, HAlign::Right, false, mm(h.x));
                     text(&mut m, (c_y, ty), 3.0, HAlign::Right, false, mm(h.y));
