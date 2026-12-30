@@ -284,16 +284,24 @@ pub fn layout(marks: &Marks, scene: &Scene, view: &Viewport) -> Vec<Placed> {
     out
 }
 
-/// The proposal outline nearest to `cursor` (screen points), whose text is
-/// shown as the hint; the first one when there is no cursor.
-pub fn nearest_proposal(placed: &[Placed], cursor: Option<Vec2>) -> Option<&Placed> {
+/// The proposal outline nearest to `cursor` (screen points) among those with a
+/// text, which is shown as the hint; the first one when there is no cursor. A
+/// proposal without text never takes the hint, however near the pointer is: the
+/// app gives text to the highlighted one only, and its note has to follow Tab
+/// wherever the pointer rests (CHW-55).
+pub fn nearest_proposal<'a>(
+    placed: &'a [Placed],
+    cursor: Option<Vec2>,
+    marks: &Marks,
+) -> Option<&'a Placed> {
     let proposals = placed.iter().filter(|p| {
         matches!(
             p,
             Placed::Outline {
                 kind: MarkKind::Proposal,
+                mark,
                 ..
-            }
+            } if marks.list.get(*mark).is_some_and(|m| !m.text.is_empty())
         )
     });
     match cursor {
@@ -513,7 +521,8 @@ mod tests {
         let placed = layout(&marks, &s, &v);
         assert_eq!(placed.len(), 3);
         let cursor = v.world_to_screen(Vec2::new(22.0, 2.0));
-        let Some(Placed::Outline { mark, rect, .. }) = nearest_proposal(&placed, Some(cursor))
+        let Some(Placed::Outline { mark, rect, .. }) =
+            nearest_proposal(&placed, Some(cursor), &marks)
         else {
             panic!()
         };
@@ -521,6 +530,31 @@ mod tests {
         // The outline stands off the object by the gap.
         let b = s.item_bounds(ItemId(3)).unwrap();
         assert!((v.world_to_screen(b.min).x - rect.min.x - OUTLINE_GAP).abs() < 1e-3);
+    }
+
+    #[test]
+    fn the_hint_stays_on_the_texted_proposal_wherever_the_pointer_is() {
+        let s = scene(3, 10.0);
+        let marks = Marks {
+            list: (1..=3)
+                .map(|i| {
+                    Mark::on(MarkKind::Proposal, ItemId(i)).with_text(if i == 1 {
+                        "the highlighted one"
+                    } else {
+                        ""
+                    })
+                })
+                .collect(),
+            ..Default::default()
+        };
+        let v = view(4.0);
+        let placed = layout(&marks, &s, &v);
+        let cursor = v.world_to_screen(Vec2::new(22.0, 2.0));
+        let Some(Placed::Outline { mark, .. }) = nearest_proposal(&placed, Some(cursor), &marks)
+        else {
+            panic!()
+        };
+        assert_eq!(*mark, 0);
     }
 
     #[test]
