@@ -73,6 +73,7 @@ pub fn from_pairs(get: impl Fn(&str) -> Option<String>) -> Option<(BoardInput, V
         dwelling: get("input.dwelling")?.trim() == "true",
         ze_ohm: num("ze_ohm")?,
         electrode_ohm: num("electrode_ohm")?,
+        breaker_parts: Vec::new(),
     };
     let mut rows = Vec::new();
     for line in get("rows")?.lines().filter(|l| !l.trim().is_empty()) {

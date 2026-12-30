@@ -89,7 +89,7 @@ max = 25
 step = 0.5
 default = 6
 section = "Supply"
-help = "Prospective value at the board. Above 6 kA no board is drawn: the parts library holds no modular breaker that breaks more."
+help = "Prospective value at the board. Up to 6 kA with the planning breakers; up to 10 kA with an RCBO on every circuit when the maker-parts add-on is installed (part values not confirmed). Above that no board is drawn."
 
 [[field]]
 id = "ze"

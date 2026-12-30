@@ -15,3 +15,7 @@ so the check says nothing about them. Over the 39 shipped examples it flagged ap
 and house-board-ev (38.7 A on 35 A); the presets now ship 63 A and 40 A and their goldens and the kit fixture
 were refreshed.
 - 2026-12-24: kit 0.3.0: earth-fault inputs on the boards, board check reads the drawing, circuit wizard, board generator into-site, manifest and fixture 0.3.0.
+
+## 12-30 Chint breakers in the board
+Board reads breaker parts from the add-on parts (`board_breaker_parts` in app/addons/content.rs) into `BoardInput.breaker_parts`. Above the 6 kA planning class `choose_breakers` picks per circuit the smallest-icu part of the right current, poles, curve and RCBO rating that covers the fault level; boards with group or main RCD stay refused (the library's 10 kA is a conditional sccr, not a breaking capacity), as do 20 kA and a three-phase RCBO board (no 4-pole RCBO row). The refusal names the weakest device and says what to change. `novo_examples::board::max_fault_ka` gives the limit for the Factory builder. Without the maker-parts add-on nothing above 6 kA is drawn. All part values are `not_confirmed`; the board notes say so.
+Follow-ups: second reader for the Chint values; read the maker's back-up table so group-RCD boards can follow; PW-B-274 (charging_points_on_a_small_one_phase_board test fails on main: 10 mm2 wires on 2.5 mm2 terminal blocks, also fails without this change).

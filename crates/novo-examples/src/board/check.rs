@@ -19,6 +19,8 @@ pub struct BoardConfig {
     pub unprotected: usize,
     pub groups: usize,
     pub spare_ways: usize,
+    /// Breaking capacity the board was drawn with, kA.
+    pub icu_ka: f64,
 }
 
 impl BoardConfig {
@@ -38,6 +40,7 @@ impl BoardConfig {
                 .count(),
             groups: plan.groups.len(),
             spare_ways: plan.spare_ways,
+            icu_ka: plan.icu_ka,
         }
     }
 
@@ -58,6 +61,7 @@ impl BoardConfig {
             ("unprotected".into(), self.unprotected.to_string()),
             ("groups".into(), self.groups.to_string()),
             ("spare_ways".into(), self.spare_ways.to_string()),
+            ("icu_ka".into(), format!("{}", self.icu_ka)),
         ]
     }
 
@@ -78,6 +82,7 @@ impl BoardConfig {
             unprotected: count("unprotected")?,
             groups: count("groups")?,
             spare_ways: count("spare_ways")?,
+            icu_ka: num("icu_ka").unwrap_or(PLANNING_ICU_KA),
         })
     }
 
@@ -119,9 +124,11 @@ pub fn report(cfg: &BoardConfig, diversity: Option<f64>) -> String {
         ));
     }
     out.push_str(&format!(
-        "Short circuit: {:.1} kA at the board against a {PLANNING_ICU_KA:.0} kA planning rating of the breakers: {} (NEN 1010 434.5.1, verified rule; the planning rating is an estimate).\n",
+        "Short circuit: {:.1} kA at the board against a {:.0} kA rating of the breakers ({}): {} (NEN 1010 434.5.1, verified rule; the rating is an estimate).\n",
         cfg.short_circuit_ka,
-        if cfg.short_circuit_ka <= PLANNING_ICU_KA { "within it" } else { "ABOVE it, choose devices with a higher rating or check back-up with maker data" }
+        cfg.icu_ka,
+        if cfg.icu_ka > PLANNING_ICU_KA { "parts library, values not confirmed" } else { "planning class" },
+        if cfg.short_circuit_ka <= cfg.icu_ka { "within it" } else { "ABOVE it, choose devices with a higher rating or check back-up with maker data" }
     ));
     out.push_str(&format!(
         "30 mA protection (NEN 1010 411.3.3 and 411.3.4, verified rule): {} group device(s); {} circuit(s) that need one and have none.\n",
