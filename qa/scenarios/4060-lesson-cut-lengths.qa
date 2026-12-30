@@ -1,7 +1,8 @@
 @title Lesson walk by real input: Where cut lengths come from (cut-lengths)
 @area Learn
+@sizes 1366x768
 @auto_next
-# Started from the output of `kopercad-cli lesson qa cut-lengths`, then edited by hand (waits). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+# Started from the output of `kopercad-cli lesson qa cut-lengths`, then edited by hand (waits). Every step is done by clicking, dragging and keys. -K1 is dragged by screen position, so 1920x1080 has its own file (4060b).
 key ctrl+k
 wait 4
 text "Where cut lengths come from"
@@ -79,9 +80,7 @@ check_layout
 note step 8 move-k1
 expect "Move -K1"
 shot 08-move-k1-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-wait_s 1
-try click_text "Do it for me"
+drag 462 328 532 328 12
 wait 25
 shot 08-move-k1-after
 check_layout
@@ -111,12 +110,17 @@ wait 12
 note step 11 export-cut
 expect "Export the wire cut file"
 shot 11-export-cut-card
-note NOT BY REAL INPUT: see the summary of `lesson qa`
-wait_s 1
-try click_text "Skip step"
+key ctrl+2
+wait 10
+click_text "Route all"
+wait 20
+click_text "Export wire cut"
 wait 25
 shot 11-export-cut-after
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 12 done
 expect "Lengths that follow the layout"
 shot 12-done-card
