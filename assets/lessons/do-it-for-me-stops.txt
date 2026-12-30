@@ -217,7 +217,6 @@ kop408-documentation-that-survives-the-author/note
 kop409-cogs-device-model/select
 kop409-macros-as-products/save
 live-view/current-paths
-measure-dead/off
 placing-parts/hold-wheel
 plc-io/renumber
 protection-and-single-line/rating

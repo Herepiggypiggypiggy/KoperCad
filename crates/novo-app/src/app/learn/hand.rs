@@ -26,6 +26,9 @@ pub(in crate::app) struct Hand {
     settle: u32,
     /// Where the control was last frame: it is pressed once it holds still.
     seen: Option<egui::Pos2>,
+    /// Clicks still to follow this one: a fuse is pulled by a double-click, a single one only
+    /// picks it.
+    again: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -73,6 +76,7 @@ impl Hand {
             stage: Stage::Aim,
             settle: 0,
             seen: None,
+            again: false,
         })
     }
 }
@@ -124,6 +128,18 @@ impl NovoApp {
         ctx.memory(|m| m.area_rect(id)).map(|r| (r.center(), true))
     }
 
+    /// Whether the live view works this pole only on a double-click.
+    fn hand_needs_two_clicks(&self, op: &SolveOp) -> bool {
+        let SolveOp::LivePole(l) = op else {
+            return false;
+        };
+        let Some(project) = self.document().map(|d| d.project()) else {
+            return false;
+        };
+        self.solve_symbols(&l.live_pole.device)
+            .is_ok_and(|s| s.iter().any(|&s| crate::app::live::is_fuse(project, s)))
+    }
+
     /// The pointer's part of "Do it for me", added to the frame's input.
     pub(in crate::app) fn hand_input(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
         // A button left down when the hand was taken away is let go.
@@ -163,6 +179,7 @@ impl NovoApp {
                         egui::Modifiers::NONE
                     };
                     raw.events.push(egui::Event::PointerMoved(pos));
+                    hand.again = self.hand_needs_two_clicks(op);
                     hand.stage = Stage::Press(pos, modifiers, last);
                     hand.frames = 0;
                 } else {
@@ -181,23 +198,27 @@ impl NovoApp {
             }
             Stage::Release(pos, modifiers, last) => {
                 hand.frames += 1;
-                // A push button is held; an ordinary control is clicked, not long-pressed.
-                let hold = if matches!(op, SolveOp::UiClick(_)) {
-                    1
-                } else {
-                    HOLD
-                };
-                if hand.frames >= hold {
+                // A push button is held; an ordinary control is clicked, not long-pressed, and
+                // both clicks of a double-click are short, or egui does not pair them.
+                let short = matches!(op, SolveOp::UiClick(_))
+                    || hand.again
+                    || self.hand_needs_two_clicks(op);
+                if hand.frames >= if short { 1 } else { HOLD } {
                     raw.events.push(button(pos, false, modifiers));
                     raw.events
                         .push(egui::Event::ModifiersChanged(egui::Modifiers::NONE));
-                    if last {
-                        hand.ops.pop_front();
-                    }
-                    hand.seen = None;
-                    hand.stage = Stage::Aim;
                     hand.frames = 0;
-                    hand.settle = SETTLE;
+                    if hand.again {
+                        hand.again = false;
+                        hand.stage = Stage::Press(pos, modifiers, last);
+                    } else {
+                        if last {
+                            hand.ops.pop_front();
+                        }
+                        hand.seen = None;
+                        hand.stage = Stage::Aim;
+                        hand.settle = SETTLE;
+                    }
                 }
             }
         }
