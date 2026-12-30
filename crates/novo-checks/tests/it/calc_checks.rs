@@ -535,6 +535,11 @@ fn cables_in_parallel_share_the_current_in_the_voltage_drop() {
     .unwrap();
     // One cable carrying 32 A over 100 m drops twice the 16 A of the test above.
     assert_eq!(of_kind(&doc, ProblemKind::VoltageDrop).len(), 1);
+    assert!(
+        !of_kind(&doc, ProblemKind::VoltageDrop)[0]
+            .message
+            .contains("in parallel")
+    );
     // Two cables carry 16 A each: the drop of one 16 A cable, which is the finding of that test.
     doc.transact("Two cables", |tx| {
         tx.set_property(ms.motor_wires[0], "parallel", Some(Value::Int(2)))
@@ -581,6 +586,11 @@ fn cables_in_parallel_share_the_current_and_derate_each_other() {
     };
     // 1.5 mm² method C carries 17.5 A: far below a 30 A fuse.
     assert_eq!(on_wire(&doc).len(), 1);
+    assert!(
+        !on_wire(&doc)[0].message.contains("in parallel"),
+        "{}",
+        on_wire(&doc)[0].message
+    );
     // Two cables take 15 A each of the fuse, which one would carry (17.5 A) alone; but lying together
     // each is rated 0.8 times that, 14 A: the check says so and says why.
     doc.transact("Two cables", |tx| {
@@ -600,4 +610,36 @@ fn cables_in_parallel_share_the_current_and_derate_each_other() {
     })
     .unwrap();
     assert!(on_wire(&doc).is_empty(), "{:#?}", on_wire(&doc));
+}
+
+#[test]
+fn the_section_a_run_needs_is_found_per_cable_for_cables_in_parallel() {
+    let (mut doc, ms) = starter();
+    let wire = doc
+        .project()
+        .wires_at(Endpoint::pin(ms.f1_sym, 1))
+        .next()
+        .expect("wire on the fuse's load side");
+    doc.transact("Numbers", |tx| {
+        for id in [ms.l1, ms.l2, ms.l3] {
+            tx.update::<Potential>(id, |p| p.voltage = Some(400.0))?;
+        }
+        tx.update::<Wire>(wire, |w| w.cross_section_mm2 = Some(1.5))?;
+        tx.set_property(ms.f1, "rated_current_a", Some(30.0.into()))
+    })
+    .unwrap();
+    let needed = |doc: &Document| {
+        novo_checks::sections_for_rating(doc.project(), &doc.project().netlist())
+            .into_iter()
+            .find(|(w, _)| *w == wire)
+            .map(|(_, s)| s)
+    };
+    // One cable behind a 30 A device, method C, one circuit: 4 mm2 (32 A).
+    assert_eq!(needed(&doc), Some(4.0));
+    // Two cables take 15 A each and derate each other to 0.8: 2.5 mm2 (24 A x 0.8 = 19 A).
+    doc.transact("Two cables", |tx| {
+        tx.set_property(wire, "parallel", Some(Value::Int(2)))
+    })
+    .unwrap();
+    assert_eq!(needed(&doc), Some(2.5));
 }

@@ -112,16 +112,18 @@ pub fn supply_page(
     let f = kit.feed_pe(p.pe, (104.0, 24.0));
     supply_wires.push(supply_wire(kit, (f, "1"), (tb[4], "1"), mm2, trunk));
     let fnn_down = kit.feed_down(p.n, (88.0, 68.0));
-    supply_wire(kit, (tb[3], "2"), (fnn_down, "1"), mm2, trunk);
+    let n_behind = supply_wire(kit, (tb[3], "2"), (fnn_down, "1"), mm2, trunk);
     let fpe_down = kit.feed_down(p.pe, (104.0, 68.0));
-    supply_wire(kit, (tb[4], "2"), (fpe_down, "1"), mm2, trunk);
+    let pe_behind = supply_wire(kit, (tb[4], "2"), (fpe_down, "1"), mm2, trunk);
     let q0 = kit.put(
         "iec/switches/switch_disconnector_3p",
         (40.0, 78.0),
         &format!("{cab}-Q0"),
     );
-    // The phase wires of the supply run: before the terminals, X0 to Q0 and behind Q0.
-    let mut phase_wires: Vec<novo_core::WireId> = supply_wires.iter().take(3).copied().collect();
+    // Every conductor of the supply run: the phases and N and PE before the terminals, X0 to Q0 and behind
+    // Q0 (N and PE end at the terminals). Each is cut, crimped and counted once per cable.
+    let mut phase_wires: Vec<novo_core::WireId> = supply_wires.clone();
+    phase_wires.extend([n_behind, pe_behind]);
     for (i, t) in tb.iter().take(3).enumerate() {
         let pole = ["1", "3", "5"][i];
         let corners: &[(f64, f64)] = match i {
@@ -182,8 +184,8 @@ pub fn supply_page(
     )?;
     if parallel > 1 {
         // The run is 12 m long, each of the cables; the fault-current calculation reads `parallel` on the
-        // phase wires (before X0, X0 to Q0 and behind Q0: the phase impedance is divided by it; the
-        // voltage drop and the cable rating still take one cable) and the bill of materials multiplies the length
+        // wires (the phase impedance is divided by it, the protective conductor is not; the voltage drop and
+        // the cable rating judge one cable with its share of the current) and the bill of materials multiplies the length
         // by it on the cable.
         let n = f64::from(parallel);
         kit.tx.update::<novo_core::Cable>(supply, |c| {

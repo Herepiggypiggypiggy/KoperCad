@@ -192,13 +192,36 @@ pub struct CableRun {
     /// Whether the cable states its length (Length (m) in its properties);
     /// otherwise `length_mm` is an estimate from the longest core.
     pub stated: bool,
+    /// How many equal cables run side by side as one (`parallel` on the cable): `length_mm` is the length
+    /// of each.
+    pub count: u32,
 }
 
 impl CableRun {
-    /// Metres to buy, rounded up to 0.1 m (as in the bench cut list and the
-    /// wire production workbook).
+    /// Metres to buy in all, rounded up to 0.1 m (as in the bench cut list and the wire production
+    /// workbook): the length of every cable of a run in parallel, so the bill of materials and the
+    /// lists say the same.
     pub fn metres(&self) -> f64 {
+        (self.length_mm * f64::from(self.count.max(1)) / 1000.0 * 10.0).ceil() / 10.0
+    }
+
+    /// The length of one cable, rounded up to 0.1 m.
+    pub fn metres_each(&self) -> f64 {
         (self.length_mm / 1000.0 * 10.0).ceil() / 10.0
+    }
+
+    /// `36 m`, or `3 x 12 m = 36 m` for a run of cables in parallel.
+    pub fn metres_text(&self) -> String {
+        if self.count > 1 {
+            format!(
+                "{} x {} m = {} m",
+                self.count,
+                crate::bench::number_text(self.metres_each()),
+                crate::bench::number_text(self.metres())
+            )
+        } else {
+            format!("{} m", crate::bench::number_text(self.metres()))
+        }
     }
 
     /// `stated` or `estimated`, for the Length basis column.
@@ -226,6 +249,7 @@ pub fn cable_runs(project: &Project, jobs: &[WireCutJob]) -> Vec<CableRun> {
             cores: 0,
             length_mm: stated.unwrap_or(0.0),
             stated: stated.is_some(),
+            count: novo_core::parallel_count(&cable.properties),
         });
         // Distinct cores; a connection with no core index counts as one.
         let seen = cores.entry(id).or_default();

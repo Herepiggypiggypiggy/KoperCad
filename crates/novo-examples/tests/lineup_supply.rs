@@ -59,8 +59,8 @@ fn a_630_a_supply_carries_three_cables_in_the_cable_list_and_the_bill() {
         .filter(|w| w.properties.contains_key("parallel"))
         .count();
     assert_eq!(
-        wires, 9,
-        "three phases before X0, from X0 to Q0 and behind Q0"
+        wires, 13,
+        "all five conductors before X0, three phases from X0 to Q0, three behind Q0, N and PE behind X0"
     );
     use novo_reports::Report;
     // Both cable reports say three cables, not one of 36 m.
@@ -193,7 +193,7 @@ fn a_400_a_supply_stays_one_cable() {
 /// failed on the wall entry for the trunking (hole above the limit). The largest size, 4000 A, is
 /// reached with a diversity of 1.0 (about 39 drives of 37 kW and more; the wizard takes 0.1 to 1),
 /// at the default 0.7 it would need 56, above the 48 feeders the generator takes in sections of three.
-fn ladder_step(target_a: u32, drives: usize, diversity: f64) {
+fn ladder_step(target_a: u32, drives: usize, diversity: f64, sections_built: Option<usize>) {
     // Drive feeders of 37 kW: about 1.26 A per kW at 0.7 diversity.
     let b = lineup_from_rows(
         &[FeederRow {
@@ -211,7 +211,14 @@ fn ladder_step(target_a: u32, drives: usize, diversity: f64) {
         "{target_a}: {:?}",
         b.lineup.incomer
     );
-    let spec = b.lineup.build_spec().unwrap();
+    // The size is planned for all the feeders (asserted above); the project that is built can keep fewer
+    // sections: the supply page, the incomer and the wall entry of the trunking are the same, and the
+    // build of 44 drives alone takes about 20 minutes in a debug build.
+    let mut lineup = b.lineup.clone();
+    if let Some(n) = sections_built {
+        lineup.sections.truncate(n);
+    }
+    let spec = lineup.build_spec().unwrap();
     let mut doc = Document::default();
     novo_examples::build::build_spec(&mut doc, &spec)
         .unwrap_or_else(|e| panic!("{} A does not build: {e:?}", b.lineup.incomer.rated_a));
@@ -238,14 +245,39 @@ fn the_ladder_builds_as_whole_projects_with_a_clean_supply() {
         (2500, 40),
         (3200, 48),
     ] {
-        ladder_step(target_a, drives, 0.7);
+        ladder_step(target_a, drives, 0.7, None);
     }
 }
 
-/// The largest size (about 20 minutes in a debug build, so a test of its own that runs beside the others).
+/// The largest size: planned for 44 drives, built with its incomer and the first section only (the whole
+/// build is about 20 minutes in a debug build, over the limit of a test).
 #[test]
-fn the_4000_a_size_builds_as_a_whole_project() {
-    ladder_step(4000, 44, 1.0);
+fn the_4000_a_size_builds_with_a_clean_supply() {
+    ladder_step(4000, 44, 1.0, Some(1));
+}
+
+/// N and PE of the supply run are cut and crimped once per cable too, not once: every wire of the 150 mm2
+/// run is cut three times, the length of the cable is bought three times, in every list.
+#[test]
+fn every_conductor_of_the_parallel_run_is_counted_three_times() {
+    let (_, doc) = built(40);
+    let jobs = novo_reports::wire_cut_jobs(doc.project());
+    let run: Vec<_> = jobs
+        .iter()
+        .filter(|j| j.cross_section_mm2 == Some(150.0))
+        .collect();
+    assert!(run.len() >= 8, "{} wires of 150 mm2", run.len());
+    for j in &run {
+        assert_eq!(j.pieces, 3, "wire {} {:?}", j.number, j.end_a.designation);
+    }
+    // The cable is bought three times too: 3 x 12 m in the cable tables, as the bill says.
+    let runs = novo_reports::cable_runs(doc.project(), &jobs);
+    let w0 = runs
+        .iter()
+        .find(|r| r.tag.ends_with("-W0"))
+        .expect("the supply cable run");
+    assert_eq!((w0.count, w0.metres()), (3, 36.0), "{w0:?}");
+    assert_eq!(w0.metres_text(), "3 x 12 m = 36 m");
 }
 
 /// The wire list and the wire production count the wires of the supply run in parallel: the shop
@@ -345,6 +377,27 @@ fn trunking_is_no_wire_to_cut() {
         "{}",
         novo_cables::type_label(doc.project(), cable)
     );
+    // The trunking wires have no conductor section: the control wiring's default does not reach them.
+    let trunk: Vec<_> = doc
+        .project()
+        .wires()
+        .filter(|w| {
+            matches!(
+                w.properties.get("trunking"),
+                Some(novo_core::Value::Bool(true))
+            )
+        })
+        .collect();
+    assert!(trunk.len() >= 13, "{} trunking wires", trunk.len());
+    assert!(
+        trunk.iter().all(|w| w.cross_section_mm2.is_none()),
+        "a trunking wire got a section"
+    );
+    // And the cable label does not count cores of busbar trunking.
+    let labels = novo_reports::Labels.generate(doc.project());
+    let text = format!("{:?}", labels.section("cables").expect("cable labels").rows);
+    assert!(text.contains("busbar trunking"), "{text}");
+    assert!(!text.contains("5 cores"), "{text}");
 }
 
 /// The count is read the same way whether it is a float (a generator) or a whole number (typed in

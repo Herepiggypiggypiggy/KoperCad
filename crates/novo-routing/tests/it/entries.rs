@@ -133,3 +133,22 @@ fn without_named_entries_nothing_changes() {
     assert!(r.entry_names.is_empty() && r.entry_assignments.is_empty());
     assert!(!r.entry_legs.contains_key(&wires[0].raw()));
 }
+
+#[test]
+fn cables_in_parallel_need_the_opening_for_the_bundle() {
+    let (mut p, _, _) = project();
+    let cable = p.cables().next().expect("the cable").id;
+    let near = novo_routing::Point { x: 0.0, y: 0.0 };
+    let one = novo_routing::entry::cable_need(&p, cable, near).unwrap();
+    let od = one.od_mm.expect("an estimated diameter");
+    // One cable is its own diameter, not rounded up to a whole millimetre.
+    assert!(od.fract() > 1e-6, "{od}");
+    for (n, factor) in [(2, 2.0), (3, 2.155), (4, 2.414), (7, 3.0)] {
+        p.transact("parallel", |tx| {
+            tx.set_property(cable, "parallel", Some(Value::Int(n)))
+        })
+        .unwrap();
+        let need = novo_routing::entry::cable_need(&p, cable, near).unwrap();
+        assert_eq!(need.od_mm, Some((od * factor).ceil()), "{n} cables");
+    }
+}

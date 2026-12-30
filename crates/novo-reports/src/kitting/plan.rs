@@ -835,7 +835,16 @@ fn cable_picks(project: &Project, jobs: &[WireCutJob], picks: &mut Vec<PickLine>
             qty: run.metres(),
             unit: "m",
             from: "Cable drum".into(),
-            for_: format!("{} cores, length {}", run.cores, run.basis()),
+            for_: format!(
+                "{} cores, length {}{}",
+                run.cores,
+                run.basis(),
+                if run.count > 1 {
+                    format!(", {}", run.metres_text())
+                } else {
+                    String::new()
+                }
+            ),
             basis: if run.stated {
                 Basis::Model
             } else {

@@ -984,9 +984,13 @@ fn cut_tab(
     ));
     for run in &cache.cables {
         ui.label(format!(
-            "Cable {}: {:.1} m to buy{}; {} cut from it",
+            "Cable {}: {} to buy{}; {} cut from it",
             run.tag,
-            run.metres(),
+            if run.count > 1 {
+                run.metres_text()
+            } else {
+                format!("{:.1} m", run.metres())
+            },
             if run.stated {
                 ""
             } else {

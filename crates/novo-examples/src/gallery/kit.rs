@@ -1028,7 +1028,14 @@ pub fn fill_sections(tx: &mut Tx<'_>, mm2: f64) -> ModelResult<()> {
     let bare: Vec<WireId> = tx
         .project()
         .wires()
-        .filter(|w| w.cross_section_mm2.is_none())
+        // Busbar trunking has no conductor section to state.
+        .filter(|w| {
+            w.cross_section_mm2.is_none()
+                && !matches!(
+                    w.properties.get("trunking"),
+                    Some(novo_core::Value::Bool(true))
+                )
+        })
         .map(|w| w.id)
         .collect();
     for id in bare {
