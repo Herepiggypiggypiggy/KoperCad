@@ -893,16 +893,15 @@ impl NovoApp {
                     .desired_width((ui.available_width() - 130.0).max(90.0)),
             );
             self.problem_search_keys(ui, &search);
-            egui::ComboBox::from_id_salt("issues_group")
-                .selected_text(format!(
-                    "By {}",
-                    self.wb.issue_ui.group.label().to_lowercase()
-                ))
-                .show_ui(ui, |ui| {
-                    for by in problem_groups::GroupBy::ALL {
-                        ui.selectable_value(&mut self.wb.issue_ui.group, by, by.label());
-                    }
-                });
+            let groups = problem_groups::GroupBy::ALL
+                .map(|by| (by, format!("By {}", by.label().to_lowercase())));
+            novo_theme::kit::dropdown_of_sized(
+                ui,
+                "issues_group",
+                &mut self.wb.issue_ui.group,
+                &groups,
+                120.0,
+            );
             ui.checkbox(&mut self.wb.issue_ui.this_page, "This page")
                 .on_hover_text("Only the problems of the page on screen");
             let shown_for = std::time::Duration::from_secs(3);
@@ -934,6 +933,7 @@ impl NovoApp {
             && !self.wb.issue_ui.search.trim().is_empty()
         {
             search.request_focus();
+            self.learn_command("check.next_problem");
             self.step_problem(true);
         }
     }
