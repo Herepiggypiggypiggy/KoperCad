@@ -13,6 +13,8 @@ use crate::app::NovoApp;
 const HOLD: u32 = 8;
 /// Frames between two operations, for the plant to solve and the screen to follow.
 const SETTLE: u32 = 6;
+/// Controls pressed to open what a folded control is under, before giving up.
+const OPENINGS: u32 = 4;
 /// Frames to wait for a control to appear before giving up.
 const PATIENCE: u32 = 90;
 
@@ -26,6 +28,8 @@ pub(in crate::app) struct Hand {
     settle: u32,
     /// Where the control was last frame: it is pressed once it holds still.
     seen: Option<egui::Pos2>,
+    /// Folded-away openings pressed for the current operation.
+    opened: u32,
 }
 
 #[derive(Clone, Copy)]
@@ -37,26 +41,17 @@ enum Stage {
     Release(egui::Pos2, egui::Modifiers, bool),
 }
 
-/// The controls "Do it for me" presses: the ones a step's check waits to see pressed.
-const PRESSED: [&str; 4] = [
-    "cabinet.placement",
-    "languages.other",
-    "occurrences.row",
-    "rules.page_kind",
-];
-
 /// Whether this operation needs the pointer.
 fn pointed(op: &SolveOp) -> bool {
-    match op {
-        SolveOp::UiClick(u) => PRESSED.contains(&u.ui_click.as_str()),
-        _ => matches!(op, SolveOp::LivePole(_) | SolveOp::LiveCoil(_)),
-    }
+    matches!(
+        op,
+        SolveOp::LivePole(_) | SolveOp::LiveCoil(_) | SolveOp::UiClick(_)
+    )
 }
 
 /// Whether "Do it for me" has a way to do this operation.
 fn can_do(op: &SolveOp) -> bool {
     match op {
-        SolveOp::UiClick(_) => pointed(op),
         SolveOp::ListRow(_) | SolveOp::TypeText(_) => false,
         SolveOp::Key(k) => (k.key == "Enter" || k.key == "Escape") && k.hold.is_none(),
         _ => true,
@@ -73,6 +68,7 @@ impl Hand {
             stage: Stage::Aim,
             settle: 0,
             seen: None,
+            opened: 0,
         })
     }
 }
@@ -93,7 +89,9 @@ impl NovoApp {
         if let SolveOp::UiClick(u) = op {
             let mut id = u.ui_click.clone();
             loop {
-                if let Some(rect) = self.learn_drawn(&id) {
+                // Only a control that is on screen: a learner cannot press one that is not.
+                let on_screen = |r: &egui::Rect| ctx.content_rect().contains(r.center());
+                if let Some(rect) = self.learn_drawn(&id).filter(on_screen) {
                     return Some((rect.center(), id == u.ui_click));
                 }
                 id = crate::app::learn::labels::anchor_fallback(&id)?;
@@ -193,6 +191,13 @@ impl NovoApp {
                         .push(egui::Event::ModifiersChanged(egui::Modifiers::NONE));
                     if last {
                         hand.ops.pop_front();
+                        hand.opened = 0;
+                    } else {
+                        hand.opened += 1;
+                        // The control never showed: the card says it could not.
+                        if hand.opened >= OPENINGS {
+                            return;
+                        }
                     }
                     hand.seen = None;
                     hand.stage = Stage::Aim;

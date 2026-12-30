@@ -1,0 +1,22 @@
+@title "Do it for me" presses a tab, as the learner would, and the step ticks
+@area Learn
+@sizes 1366x768 1920x1080
+# The Kitting lesson: its "Open the Kitting tab" step is done by a click on the tab, which "Do it for me" used to leave to the learner.
+key ctrl+k
+wait 4
+text Kitting: what to take
+wait 6
+click_text "Kitting: what to take from the shelf and what to buy"
+wait 40
+try click_text "Next"
+wait 20
+click_text "Do it for me"
+wait 60
+shot 01-bench-open
+check_layout
+expect "Open the Kitting tab"
+click_text "Do it for me"
+wait 60
+shot 02-kitting-tab
+check_layout
+expect "Read the headline"
