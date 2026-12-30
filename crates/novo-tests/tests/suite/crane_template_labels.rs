@@ -26,10 +26,7 @@ fn faults(options: CraneOptions) -> BTreeSet<String> {
         let (ps, boxes, lines) = collect(project, page.id, art, &|_| Vec::new(), Some(&xref));
         for b in &boxes {
             let r = b.label.bounds();
-            // A motion page's phase names are shared by every motion, so their reference list is
-            // longer than the space left of them: the canvas would have to wrap it.
-            let listed = b.label.text.contains('/') && !page.title.starts_with("Main");
-            if !listed && (r.min.x < FRAME.0 || r.max.x > FRAME.1) {
+            if r.min.x < FRAME.0 || r.max.x > FRAME.1 {
                 let at = b.owner.and_then(|o| match o {
                     novo_core::AnyId::Symbol(s) => project
                         .symbol(s)
@@ -45,7 +42,9 @@ fn faults(options: CraneOptions) -> BTreeSet<String> {
         let sheet = ps.scene().sheet().map(|s| (s.rect.min, s.rect.max));
         for c in conflicts(page.id, &boxes, &lines, sheet) {
             let text = &c.text.label.text;
-            if text.starts_with("CRANE-") {
+            let arrow = matches!(c.text.owner, Some(novo_core::AnyId::Symbol(s))
+                if project.symbol(s).is_some_and(|s| matches!(s.role, novo_core::SymbolRole::Interruption { .. })));
+            if arrow || text.starts_with("CRANE-") {
                 out.insert(format!("{}: {text} {}", page.title, c.cause()));
             }
         }
