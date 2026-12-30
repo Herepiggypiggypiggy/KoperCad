@@ -21,7 +21,7 @@ const ROUND_SECONDS: f64 = 1.0;
 
 /// One action and what it switched.
 struct Event {
-    /// Seconds after the first action listed.
+    /// Bench seconds after the first action listed (paused time does not count).
     at: f64,
     /// `(round, symbol, what to say)`.
     steps: Vec<(usize, SymbolId, String)>,
@@ -35,7 +35,7 @@ pub(in crate::app) struct SwitchHistory {
     /// The round of the newest action shown while stepping through it.
     stepping: Option<usize>,
     /// When the first action was listed.
-    since: Option<std::time::Instant>,
+    since: Option<f64>,
 }
 
 impl SwitchHistory {
@@ -49,6 +49,7 @@ impl SwitchHistory {
     pub(super) fn push(
         &mut self,
         project: &Project,
+        now: f64,
         steps: &[SwitchStep],
         why: &dyn Fn(&SwitchStep) -> Option<String>,
     ) {
@@ -65,11 +66,7 @@ impl SwitchHistory {
                 (s.round, s.symbol, text)
             })
             .collect();
-        let at = self
-            .since
-            .get_or_insert_with(std::time::Instant::now)
-            .elapsed()
-            .as_secs_f64();
+        let at = now - *self.since.get_or_insert(now);
         self.events.push_front(Event { at, steps });
         self.events.truncate(KEEP);
         self.playing = None;
@@ -411,6 +408,29 @@ mod tests {
             })
             .unwrap_or_else(|| panic!("no action pulls in -K1: {actions:?}"));
         assert!(press[0].starts_with("1. -S1"), "{press:?}");
+        // Paused, then left alone: the time in the timeline stands still.
+        d.app.wb.live.pace.rate = super::super::pace::Rate::Paused;
+        let stamps = |text: &str| -> Vec<String> {
+            text.lines()
+                .filter(|l| l.starts_with('+'))
+                .map(str::to_owned)
+                .collect()
+        };
+        for wait in [0, 600] {
+            std::thread::sleep(std::time::Duration::from_millis(wait));
+            let op = serde_json::from_str(r#"{"live_pole": {"device": "-S1"}}"#).unwrap();
+            d.replay_op(&op).unwrap();
+            for _ in 0..3 {
+                d.frame();
+            }
+        }
+        let after = stamps(&d.app.wb.live.order.timeline());
+        assert!(after.len() >= stamps(&text).len() + 2, "{after:?}");
+        assert_eq!(
+            after[after.len() - 2],
+            after[after.len() - 1],
+            "two paused actions carry one time: {after:?}"
+        );
         d.app.wb.live.leave();
         assert!(d.app.wb.live.order.all().is_empty(), "gone with the view");
     }

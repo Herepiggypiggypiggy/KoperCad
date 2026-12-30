@@ -49,16 +49,32 @@ impl Rate {
 
 #[derive(Debug, Clone, Copy, Default)]
 pub(in crate::app) struct Pace {
-    rate: Rate,
+    pub(super) rate: Rate,
     /// "Step" was pressed: the next frame moves a paused bench on.
     step: bool,
     /// Bench seconds the last frame moved.
     last: f64,
     /// Bench seconds since the live view came on.
     clock: f64,
+    /// Time of day on the bench: it also runs between frames, when nothing repaints, and stands
+    /// still while paused. What the switching timeline is stamped with.
+    stamp: f64,
+    /// Egui time of the last [`Self::tick`].
+    seen: Option<f64>,
 }
 
 impl Pace {
+    /// Moves the stamp on to egui time `now`, at the rate set now.
+    pub(in crate::app) fn tick(&mut self, now: f64) {
+        if let Some(seen) = self.seen.replace(now) {
+            self.stamp += (now - seen).max(0.0) * self.rate.factor();
+        }
+    }
+
+    pub(in crate::app) fn stamp(&self) -> f64 {
+        self.stamp
+    }
+
     /// Bench seconds for a frame that took `raw` seconds. A second view asking in the same frame
     /// passes zero and changes nothing.
     pub(in crate::app) fn apply(&mut self, raw: f64) -> f64 {
@@ -67,6 +83,7 @@ impl Pace {
         }
         self.last = if self.rate == Rate::Paused {
             if std::mem::take(&mut self.step) {
+                self.stamp += STEP_S;
                 STEP_S
             } else {
                 0.0
@@ -157,5 +174,19 @@ mod tests {
             ..Pace::default()
         };
         assert!(slow.wanted(false));
+    }
+
+    #[test]
+    fn the_stamp_follows_the_rate_also_across_idle_time() {
+        let mut p = Pace::default();
+        p.tick(1.0);
+        p.tick(11.0);
+        assert_eq!(p.stamp(), 10.0, "real time, with no frame in between");
+        p.rate = Rate::Paused;
+        p.tick(30.0);
+        assert_eq!(p.stamp(), 10.0, "paused");
+        p.rate = Rate::Tenth;
+        p.tick(40.0);
+        assert_eq!(p.stamp(), 11.0, "slow motion");
     }
 }

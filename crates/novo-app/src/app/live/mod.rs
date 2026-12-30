@@ -667,11 +667,12 @@ impl LiveView {
                 &mut clock,
             ),
         };
-        self.order.push(project, &steps, &|step| {
-            tell_why
-                .then(|| order_card::reason(project, &solved.netlist, &solved.settled, step))
-                .flatten()
-        });
+        self.order
+            .push(project, self.pace.stamp(), &steps, &|step| {
+                tell_why
+                    .then(|| order_card::reason(project, &solved.netlist, &solved.settled, step))
+                    .flatten()
+            });
     }
 
     /// One step of the hoist run (`hoist_run`): the circuit settles over `dt` seconds and the
@@ -2059,6 +2060,7 @@ impl NovoApp {
             ctx.cumulative_frame_nr(),
             f64::from(ctx.input(|i| i.stable_dt)),
         );
+        live.pace.tick(ctx.input(|i| i.time));
         let dt = live.pace.apply(dt);
         // A hoist run steps the circuit itself, in small fixed ticks; the frame only reads it.
         let running = super::hoist_run::advance(
