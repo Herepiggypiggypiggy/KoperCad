@@ -263,9 +263,40 @@ pub(in crate::app) fn link_by_hand(
     a: PortRef,
     b: PortRef,
 ) -> Result<LinkId, String> {
+    refuse_two_ends_alike(site, ratings, &a, &b)?;
     let id = link(site, a.clone(), b.clone())?;
     novo_site::report::autowire::stop_linked(site, ratings, &a, &b);
     Ok(id)
+}
+
+/// A safety or interlock signal goes from an output to an input: two inputs cannot drive each
+/// other, nor two outputs. A port whose descriptor is not at hand is left to the model.
+fn refuse_two_ends_alike(
+    site: &Site,
+    ratings: &Ratings,
+    a: &PortRef,
+    b: &PortRef,
+) -> Result<(), String> {
+    let end = |r: &PortRef| {
+        let (inst, port) = site.port(r).ok()?;
+        if !matches!(port.kind, PortKind::Safety | PortKind::Interlock) {
+            return None;
+        }
+        let d = ratings.get(&inst.snapshot.module_id)?;
+        let direction = d.ports.iter().find(|p| p.id.as_str() == port.id)?.direction;
+        Some((format!("{} {}", inst.name, port.shown()), direction))
+    };
+    let (Some((a, da)), Some((b, db))) = (end(a), end(b)) else {
+        return Ok(());
+    };
+    let word = match (da, db) {
+        (Direction::In, Direction::In) => "inputs",
+        (Direction::Out, Direction::Out) => "outputs",
+        _ => return Ok(()),
+    };
+    Err(format!(
+        "{a} and {b} are both {word}: link an output to an input"
+    ))
 }
 
 /// Removes a link, and with a stop link the machine's place under the stop function.

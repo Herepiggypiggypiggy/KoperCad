@@ -1949,3 +1949,49 @@ fn a_building_board_takes_the_sites_fault_current_and_refuses_what_its_breakers_
         }
     }
 }
+
+/// PW-B-313: an e-stop's trip input linked to a machine's e-stop input said "Linked".
+#[test]
+fn two_safety_inputs_are_not_linked_to_each_other() {
+    let palette = example_palette();
+    let pick = |id: &str| palette.iter().find(|e| e.snapshot.module_id == id).unwrap();
+    let ratings = novo_site::report::ratings_of(
+        novo_site::standin::catalog::core_descriptors()
+            .into_iter()
+            .chain(kit_descriptors()),
+    );
+    let mut site = Site::new("T");
+    let stop = place(&mut site, pick("core.e-stop"), 0.0, 0.0, 100.0).unwrap();
+    let filler = place(
+        &mut site,
+        pick("packaging.filler-water"),
+        6000.0,
+        0.0,
+        100.0,
+    )
+    .unwrap();
+    let input = site.instances[&filler]
+        .snapshot
+        .ports
+        .iter()
+        .find(|p| p.kind == novo_site::model::PortKind::Safety)
+        .unwrap()
+        .id
+        .clone();
+    let refused = super::logic::link_by_hand(
+        &mut site,
+        &ratings,
+        PortRef::new(stop, "trip"),
+        PortRef::new(filler, &input),
+    )
+    .unwrap_err();
+    assert!(refused.contains("both inputs"), "{refused}");
+    assert!(site.links.is_empty());
+    super::logic::link_by_hand(
+        &mut site,
+        &ratings,
+        PortRef::new(stop, "chain"),
+        PortRef::new(filler, &input),
+    )
+    .unwrap();
+}

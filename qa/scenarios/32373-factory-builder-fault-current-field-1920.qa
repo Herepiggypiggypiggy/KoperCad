@@ -22,6 +22,15 @@ wait 10
 expect "Fault current at the main switchboard"
 expect "Assumed: a typical value"
 shot assumed
+# The default 25 m feeder is within the breakers; a 10 m one is not.
+click 1362 595
+click 1362 595
+wait 5
+key Ctrl+A
+text 10
+key Enter
+wait 10
+expect "10.0 m"
 click_text "Generate…"
 wait 10
 expect "Cannot generate yet"

@@ -16,8 +16,10 @@ use novo_site::plan::route::route_all;
 /// The name of the site's fault current field, as it is shown and as refusals point to it.
 pub(super) const SUPPLY_FIELD: &str = "Fault current at the main switchboard";
 
-/// The feeder length taken when the site has no routed connection into the board.
-pub(super) const DEFAULT_FEEDER_M: f64 = 10.0;
+/// The feeder length taken when the site has no routed connection into the board: a board in
+/// another room or on another floor than the main switchboard. An assumption, shown as one and
+/// changed on the board; a board that is really closer is judged on its real length.
+pub(super) const DEFAULT_FEEDER_M: f64 = 25.0;
 /// The user's answers, kept with the machine.
 pub(super) const LENGTH: &str = "feeder_m";
 pub(super) const SECTION: &str = "feeder_mm2";
@@ -157,7 +159,7 @@ pub(super) fn findings(site: &Site, plan: &PlanData) -> Vec<Finding> {
                 code: "SB-07",
                 severity: Severity::Error,
                 message: format!(
-                    "{}: {}, above the {PLANNING_ICU_KA:.0} kA its breakers break. Put your supply's real value in {SUPPLY_FIELD} (right panel). A longer or thinner feeder that is really there also lowers it (select the board)",
+                    "{}: {}, above the {PLANNING_ICU_KA:.0} kA its breakers break. Put your supply's real value in {SUPPLY_FIELD} (right panel). A longer or thinner feeder that is really there also lowers it (select the board). Otherwise use breakers that break more, or a back-up device whose combination their maker documents",
                     i.name,
                     f.basis()
                 ),
@@ -225,10 +227,8 @@ mod tests {
     #[test]
     fn a_short_feeder_is_refused_with_the_figure_and_what_helps() {
         let (mut site, id) = board_site("3");
-        for length in [None, Some("1")] {
-            if let Some(m) = length {
-                set(&mut site, id, LENGTH, m);
-            }
+        for length in ["10", "1"] {
+            set(&mut site, id, LENGTH, length);
             let found = findings(&site, &PlanData::default());
             assert_eq!(found.len(), 1);
             let message = &found[0].message;
@@ -238,10 +238,24 @@ mod tests {
             assert!(super::super::machine::build(&wizard["generator"], &wizard).is_err());
         }
         let f = feed(&site, &BTreeMap::new());
+        assert!(!f.refused(), "{}", f.basis());
         assert_eq!(
             (f.length_from, f.length_m),
             (From::Assumed, DEFAULT_FEEDER_M)
         );
+    }
+
+    /// PW-B-273: the site as it starts, with one board on it, generates.
+    #[test]
+    fn the_default_site_draws_a_board_with_one_phase_and_with_three() {
+        for phases in ["1", "3"] {
+            let (site, id) = board_site(phases);
+            let found = findings(&site, &PlanData::default());
+            assert!(found.is_empty(), "{phases} phases: {}", found[0].message);
+            let wizard = super::super::machine::wizard(&site, &site.instances[&id]);
+            super::super::machine::build(&wizard["generator"], &wizard)
+                .unwrap_or_else(|e| panic!("{phases} phases: {e}"));
+        }
     }
 
     #[test]
@@ -268,7 +282,8 @@ mod tests {
 
     #[test]
     fn a_refusal_names_the_supply_field_and_the_real_value_clears_it() {
-        let (mut site, _) = board_site("3");
+        let (mut site, id) = board_site("3");
+        set(&mut site, id, LENGTH, "10");
         let found = findings(&site, &PlanData::default());
         assert_eq!(found.len(), 1);
         assert!(
