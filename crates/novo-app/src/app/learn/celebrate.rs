@@ -1,7 +1,9 @@
 //! The moment a lesson is finished: a panel over the drawing draws the check on the lesson,
 //! fills the course's wire on to the next one and counts the course up. It is the course page's
-//! tree in small. It blocks nothing: it goes by itself, on a click on it or on Esc, and the
-//! finished card stays as it is. With Reduce motion it shows the end picture at once.
+//! tree in small, and a menu: every lesson on it opens with a click or with the arrows and
+//! Enter. It stays until it is closed (its cross, Esc, or a press anywhere else, which also
+//! does what was pressed), and the finished card stays as it is. With Reduce motion it shows
+//! the end picture at once.
 
 use eframe::egui;
 use novo_learn::{Entry, Phase, Standing};
@@ -19,9 +21,6 @@ const CHECK_AT: f64 = 0.35;
 const WIRE_AT: f64 = 0.95;
 const NEXT_AT: f64 = 1.45;
 const SETTLED: f64 = 2.1;
-/// How long the panel stays, and how long it takes to go.
-const STAY: f64 = 7.0;
-const FADE: f64 = 0.35;
 
 /// The celebration of one finished lesson.
 pub(in crate::app) struct Cheer {
@@ -32,8 +31,9 @@ pub(in crate::app) struct Cheer {
 
 struct Shown {
     started: f64,
-    until: f64,
     tree: Tree,
+    /// Where the panel was last drawn.
+    rect: Option<egui::Rect>,
 }
 
 /// What the panel draws, read once when it opens.
@@ -42,8 +42,10 @@ struct Tree {
     /// The course's code and title; empty for a lesson in no course or path.
     code: String,
     title: String,
-    /// The titles on screen, each with whether it is done.
-    rows: Vec<(String, bool)>,
+    /// The lessons on screen.
+    rows: Vec<Row>,
+    /// The first lesson of the course after this one and its button, once this course is done.
+    next_course: Option<(String, String)>,
     /// The finished lesson and the next one to do, as rows.
     at: usize,
     next: Option<usize>,
@@ -51,6 +53,20 @@ struct Tree {
     hidden_below: usize,
     done: usize,
     total: usize,
+}
+
+struct Row {
+    id: String,
+    title: String,
+    done: bool,
+}
+
+/// What a frame of the panel was asked to do.
+#[derive(Default)]
+struct Asked {
+    open: Option<String>,
+    close: bool,
+    rect: Option<egui::Rect>,
 }
 
 /// The rows of a course of `n` lessons to show around lesson `at`: two above it where there
@@ -110,7 +126,12 @@ impl NovoApp {
                 metal: metal(""),
                 code: String::new(),
                 title: String::new(),
-                rows: vec![(lesson.title(lang).to_owned(), true)],
+                rows: vec![Row {
+                    id: id.to_owned(),
+                    title: lesson.title(lang).to_owned(),
+                    done: true,
+                }],
+                next_course: None,
                 at: 0,
                 next: None,
                 hidden_above: 0,
@@ -130,8 +151,13 @@ impl NovoApp {
             title: title.to_owned(),
             rows: lessons[shown.clone()]
                 .iter()
-                .map(|e| (e.lesson.title(lang).to_owned(), done(e)))
+                .map(|e| Row {
+                    id: e.lesson.id.clone(),
+                    title: e.lesson.title(lang).to_owned(),
+                    done: done(e),
+                })
                 .collect(),
+            next_course: self.learn_course_end(id).1,
             at: at - shown.start,
             next,
             hidden_above: shown.start,
@@ -182,46 +208,45 @@ impl NovoApp {
             return;
         }
         let now = ctx.input(|i| i.time);
-        if cheer.shown.is_none() {
+        let fresh = cheer.shown.is_none();
+        if fresh {
             let Some(tree) = self.cheer_tree(&cheer.lesson) else {
                 return;
             };
             cheer.shown = Some(Shown {
                 started: now,
-                until: now + STAY,
                 tree,
+                rect: None,
             });
         }
         let Some(shown) = cheer.shown.as_mut() else {
             return;
         };
-        if now >= shown.until {
+        // A press elsewhere puts it away and does what was pressed; so does a window that
+        // opens over it (the command palette, a question).
+        let elsewhere = shown.rect.is_some_and(|rect| {
+            ctx.input(|i| {
+                i.pointer.any_pressed()
+                    && i.pointer.interact_pos().is_some_and(|p| !rect.contains(p))
+            })
+        });
+        if elsewhere || (!fresh && self.modal_open()) {
             return;
         }
         let calm = self.settings.reduce_motion || crate::control::still_pictures();
         let t = if calm { SETTLED } else { now - shown.started };
-        let fade = if calm {
-            1.0
-        } else {
-            part(t, 0.0, 0.25).min(((shown.until - now) / FADE).clamp(0.0, 1.0) as f32)
-        };
-        let response = self.paint_cheer(ctx, canvas, &shown.tree, t, fade);
-        if response.clicked() {
+        let fade = if calm { 1.0 } else { part(t, 0.0, 0.25) };
+        let asked = self.paint_cheer(ctx, canvas, &shown.tree, t, fade, fresh);
+        if let Some(id) = asked.open {
+            self.start_lesson(&id);
             return;
         }
-        // The pointer on it keeps it there.
-        if response.hovered() {
-            shown.until = shown.until.max(now + 2.0);
+        if asked.close {
+            return;
         }
+        shown.rect = asked.rect;
         if !calm && t < SETTLED {
             ctx.request_repaint();
-        } else {
-            let wait = if calm {
-                shown.until - now
-            } else {
-                shown.until - FADE - now
-            };
-            ctx.request_repaint_after(std::time::Duration::from_secs_f64(wait.max(0.0)));
         }
         self.learn.cheer = Some(cheer);
     }
@@ -233,7 +258,8 @@ impl NovoApp {
         tree: &Tree,
         t: f64,
         fade: f32,
-    ) -> egui::Response {
+        fresh_panel: bool,
+    ) -> Asked {
         let learn = &self.learn;
         let m = &tree.metal;
         let finished = tree.total > 0 && tree.done == tree.total && !tree.title.is_empty();
@@ -253,7 +279,8 @@ impl NovoApp {
         let above = u8::from(tree.hidden_above > 0) as f32;
         let below = u8::from(tree.hidden_below > 0) as f32;
         let tree_h = ROW * tree.rows.len() as f32 + 20.0 * (above + below);
-        let height = 92.0 + tree_h + 58.0;
+        let course_h = if tree.next_course.is_some() { ROW } else { 0.0 };
+        let height = 92.0 + tree_h + course_h + 58.0;
         // It rises a little as it appears.
         let at = canvas.center() + egui::vec2(0.0, 14.0 * (1.0 - part(t, 0.0, 0.3)));
         egui::Area::new(egui::Id::new("lesson_cheer"))
@@ -263,14 +290,18 @@ impl NovoApp {
             .show(ctx, |ui| {
                 ui.set_opacity(fade);
                 let (rect, response) =
-                    ui.allocate_exact_size(egui::vec2(WIDTH, height), egui::Sense::click());
+                    ui.allocate_exact_size(egui::vec2(WIDTH, height), egui::Sense::hover());
                 response.widget_info(|| {
                     egui::WidgetInfo::labeled(
-                        egui::WidgetType::Button,
+                        egui::WidgetType::Label,
                         true,
                         format!("{heading}: {count}"),
                     )
                 });
+                let mut asked = Asked {
+                    rect: Some(rect),
+                    ..Asked::default()
+                };
                 let painter = ui.painter_at(rect.expand(24.0));
                 painter.rect(
                     rect,
@@ -293,6 +324,69 @@ impl NovoApp {
                 line(rect.top() + 20.0, &heading, 24.0, m.ink);
                 let course = format!("{} {}", tree.code, tree.title);
                 line(rect.top() + 54.0, course.trim(), 13.0, m.accent_light);
+                let cross = egui::Rect::from_center_size(
+                    egui::pos2(rect.right() - 26.0, rect.top() + 26.0),
+                    egui::vec2(28.0, 28.0),
+                );
+                let close = ui.interact(cross, ui.id().with("close"), egui::Sense::click());
+                let name = learn.say("cheer_close");
+                close.widget_info(|| {
+                    egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &name)
+                });
+                if close.hovered() || close.has_focus() {
+                    painter.rect_filled(cross, 6.0, m.dim);
+                }
+                for (a, b) in [
+                    (egui::vec2(-5.0, -5.0), egui::vec2(5.0, 5.0)),
+                    (egui::vec2(-5.0, 5.0), egui::vec2(5.0, -5.0)),
+                ] {
+                    painter.line_segment(
+                        [cross.center() + a, cross.center() + b],
+                        egui::Stroke::new(2.0, m.text),
+                    );
+                }
+                asked.close = close.on_hover_text(name).clicked();
+                // One lesson of the menu: its whole row is the button. The word on the right
+                // says what a click does; it stays on the lesson to do next.
+                let choice = |ui: &mut egui::Ui,
+                              row: egui::Rect,
+                              id: &str,
+                              verb: &str,
+                              title: &str,
+                              marked: bool| {
+                    let response =
+                        ui.interact(row, ui.id().with(("row", id)), egui::Sense::click());
+                    let name = format!("{verb}: {title}");
+                    response.widget_info(|| {
+                        egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &name)
+                    });
+                    let lit = response.hovered() || response.has_focus();
+                    if lit {
+                        painter.rect(
+                            row,
+                            egui::CornerRadius::same(6),
+                            m.accent.gamma_multiply(0.14),
+                            egui::Stroke::new(if response.has_focus() { 2.0 } else { 1.0 }, m.edge),
+                            egui::StrokeKind::Inside,
+                        );
+                    }
+                    if lit || marked {
+                        painter.text(
+                            egui::pos2(row.right() - 10.0, row.center().y),
+                            egui::Align2::RIGHT_CENTER,
+                            format!("{verb} {}", novo_theme::icons::ARROW_RIGHT),
+                            egui::FontId::proportional(13.0),
+                            m.accent_light,
+                        );
+                    }
+                    response.on_hover_cursor(egui::CursorIcon::PointingHand)
+                };
+                let row_rect = |y: f32| {
+                    egui::Rect::from_min_max(
+                        egui::pos2(rect.left() + 14.0, y - ROW / 2.0 + 2.0),
+                        egui::pos2(rect.right() - 14.0, y + ROW / 2.0 - 2.0),
+                    )
+                };
 
                 let x = left + NODE_R + 2.0;
                 let mut top = rect.top() + 86.0;
@@ -321,14 +415,40 @@ impl NovoApp {
                     let f = part(t, WIRE_AT, 0.5);
                     wire(y(tree.at), egui::lerp(y(tree.at)..=y(next), f), m.accent);
                 }
-                for (k, (title, done)) in tree.rows.iter().enumerate() {
+                for (k, row) in tree.rows.iter().enumerate() {
+                    let (title, done) = (&row.title, row.done);
                     let c = egui::pos2(x, y(k));
                     let fresh = k == tree.at;
                     let next = tree.next == Some(k) && t >= NEXT_AT;
+                    let verb = learn.say(if done {
+                        "cheer_again"
+                    } else if tree.next == Some(k) {
+                        "cheer_start"
+                    } else {
+                        "cheer_open"
+                    });
+                    let response = choice(
+                        ui,
+                        row_rect(c.y),
+                        &row.id,
+                        &verb,
+                        title,
+                        tree.next == Some(k),
+                    );
+                    // Enter goes on to the next lesson, unless something is being typed.
+                    if fresh_panel && tree.next == Some(k) && !ui.ctx().text_edit_focused() {
+                        response.request_focus();
+                    }
+                    if response.clicked() {
+                        asked.open = Some(row.id.clone());
+                    }
+                    // The title makes room for the word where there is one.
+                    let worded = tree.next == Some(k) || response.hovered() || response.has_focus();
+                    let end = rect.right() - if worded { 90.0 } else { 20.0 };
                     let pop = if fresh { part(t, CHECK_AT, 0.3) } else { 1.0 };
                     let dot = if fresh && pop < 1.0 {
                         Dot::Current
-                    } else if *done {
+                    } else if done {
                         Dot::Done
                     } else if next {
                         Dot::Current
@@ -339,7 +459,7 @@ impl NovoApp {
                     if fresh && pop > 0.0 && pop < 1.0 {
                         painter.circle_filled(c, NODE_R * pop, m.accent);
                     }
-                    if *done {
+                    if done {
                         let f = if fresh {
                             part(t, CHECK_AT + 0.15, 0.4)
                         } else {
@@ -370,7 +490,7 @@ impl NovoApp {
                         egui::pos2(x + NODE_R + 16.0, c.y),
                         title,
                         ink,
-                        rect,
+                        end,
                     );
                 }
                 if tree.hidden_below > 0 {
@@ -382,6 +502,25 @@ impl NovoApp {
                         12.0,
                         m.text,
                     );
+                }
+
+                if let Some((id, label)) = &tree.next_course {
+                    let at = rect.bottom() - 58.0 - ROW / 2.0;
+                    let verb = learn.say("cheer_start");
+                    let response = choice(ui, row_rect(at), id, &verb, label, true);
+                    line_at(
+                        &painter,
+                        egui::pos2(left, at),
+                        label,
+                        m.ink,
+                        rect.right() - 90.0,
+                    );
+                    if fresh_panel && tree.next.is_none() && !ui.ctx().text_edit_focused() {
+                        response.request_focus();
+                    }
+                    if response.clicked() {
+                        asked.open = Some(id.clone());
+                    }
                 }
 
                 let foot = rect.bottom() - 46.0;
@@ -404,26 +543,20 @@ impl NovoApp {
                 let mut full = bar;
                 full.set_width(bar.width() * (now / total).clamp(0.0, 1.0));
                 painter.rect_filled(full, 3.0, m.accent);
-                response
+                asked
             })
             .inner
     }
 }
 
 /// A lesson's title on its row, cut at the panel's edge.
-fn line_at(
-    painter: &egui::Painter,
-    at: egui::Pos2,
-    text: &str,
-    color: egui::Color32,
-    panel: egui::Rect,
-) {
+fn line_at(painter: &egui::Painter, at: egui::Pos2, text: &str, color: egui::Color32, end: f32) {
     let mut job = egui::text::LayoutJob::simple_singleline(
         text.to_owned(),
         egui::FontId::proportional(15.0),
         color,
     );
-    job.wrap = egui::text::TextWrapping::truncate_at_width(panel.right() - 20.0 - at.x);
+    job.wrap = egui::text::TextWrapping::truncate_at_width(end - at.x);
     let galley = painter.layout_job(job);
     painter.galley(at - egui::vec2(0.0, galley.size().y / 2.0), galley, color);
 }
