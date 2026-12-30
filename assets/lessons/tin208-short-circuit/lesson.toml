@@ -97,7 +97,8 @@ how_nl = [
 hints = ["Wire numbers are printed beside the wires."]
 hints_nl = ["Draadnummers staan naast de draden gedrukt."]
 point = { at = { device = "-Q10", pin = "2" } }
-manual = "a picked wire has no check: the wire panel has no anchor yet"
+expect = { picked_wire = { from = "-Q10:2", to = "-G1:L" } }
+solve = [ { select = "-Q10:2~-G1:L", pick = true } ]
 
 [[step]]
 id = "length"
@@ -149,11 +150,11 @@ title_nl = "Neem een automaat die 10 kA kan onderbreken"
 text = "The fault level of the supply is a fact of the site, given by the network operator. You change the device. Type 10 in the Breaking capacity box of -Q10 and press Enter: the row passes."
 text_nl = "Het foutniveau van de voeding is een gegeven van de locatie, door de netbeheerder opgegeven. Jij verandert het apparaat. Typ 10 in het vak Breaking capacity van -Q10 en druk op Enter: de rij slaagt."
 how = [
-  "If the window covers the Inspector (at 1366 x 768 it does), fold it with the arrow left of its title. Then click -Q10 in the drawing and click the Breaking capacity box.",
+  "If the window covers the Inspector (at 1366 x 768 it does), fold it with the arrow left of its title. Then click -Q10 in the drawing, scroll the Inspector down to Calculation inputs and click the Breaking capacity box.",
   "Type 10 and press Enter.",
 ]
 how_nl = [
-  "Dekt het venster de Inspector af (op 1366 x 768 wel), vouw het dan in met de pijl links van zijn titel. Klik dan -Q10 aan in de tekening en klik op het vak Breaking capacity.",
+  "Dekt het venster de Inspector af (op 1366 x 768 wel), vouw het dan in met de pijl links van zijn titel. Klik dan -Q10 aan in de tekening, scroll de Inspector omlaag naar Calculation inputs en klik op het vak Breaking capacity.",
   "Typ 10 en druk op Enter.",
 ]
 hints = ["Unfold the window with the same arrow: it updates by itself while folded."]

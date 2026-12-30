@@ -1,0 +1,122 @@
+format = 1
+id = "mcc-one-trips"
+version = 1
+status = "ready"
+title = "One motor trips, the others run on"
+title_nl = "Een motor valt af, de andere draaien door"
+summary = "Run two feeders of the motor control centre, let one motor protection breaker trip, find it and reset it."
+summary_nl = "Laat twee velden van de motorbesturingskast draaien, laat een motorbeveiligingsschakelaar uitvallen, vind hem en reset hem."
+explain = "Each feeder has its own motor protection breaker, and its contact sits in that feeder's control circuit. A trip stops that motor only, and it stays stopped after the reset until someone presses start."
+explain_nl = "Elk veld heeft een eigen motorbeveiligingsschakelaar, en het contact zit in de stuurstroomkring van dat veld. Een uitval stopt alleen die motor, en hij blijft na het resetten stil tot iemand op start drukt."
+track = "start"
+paths = [{ id = "plants", order = 25 }]
+next = ["water-bays"]
+order = 98
+level = "beginner"
+minutes = 8
+topics = ["motor protection", "trip", "fault finding", "live"]
+needs = ["mcc-feeders"]
+project = "@example:motor-control-centre"
+page = "Control: direct-on-line feeders"
+
+[[step]]
+id = "live-on"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = "This page controls the direct-on-line feeders: feed pump with -K1 and -Q1, cooling fan with -K2 and -Q2. Switch the live view on."
+text_nl = "Deze pagina bestuurt de directe velden: voedingspomp met -K1 en -Q1, koelventilator met -K2 en -Q2. Zet de live-weergave aan."
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+hints = ["At rest nothing runs."]
+hints_nl = ["In rust draait niets."]
+
+[[step]]
+id = "start-pump"
+title = "Start the pump"
+title_nl = "Start de pomp"
+text = "Start the feed pump with -S12."
+text_nl = "Start de voedingspomp met -S12."
+how = ["Press and hold the round badge of **-S12**, then let go.", "Do the same with **-S22**."]
+how_nl = ["Houd de ronde knop van **-S12** ingedrukt en laat los.", "Doe hetzelfde met **-S22**."]
+expect = { all = [ { coil_on = "-K1" }, { not = { pole_closed = "-S12" } } ] }
+solve = [ { live_pole = { device = "-S12" } } ]
+hints = ["-S12 is the start button in the first column."]
+hints_nl = ["-S12 is de startknop in de eerste kolom."]
+
+[[step]]
+id = "start-fan"
+title = "Start the fan"
+title_nl = "Start de ventilator"
+text = "Start the cooling fan with -S22. Both motors run."
+text_nl = "Start de koelventilator met -S22. Beide motoren draaien."
+how = ["Press and hold the round badge of **-S22**, then let go."]
+how_nl = ["Houd de ronde knop van **-S22** ingedrukt en laat los."]
+expect = { all = [ { coil_on = "-K2" }, { coil_on = "-K1" }, { not = { pole_closed = "-S22" } } ] }
+solve = [ { live_pole = { device = "-S22" } } ]
+hints = ["-S22 is the start button in the second column."]
+hints_nl = ["-S22 is de startknop in de tweede kolom."]
+
+[[step]]
+id = "trip"
+title = "The pump's breaker trips"
+title_nl = "De schakelaar van de pomp valt uit"
+text = "The feed pump draws too much for too long and its motor protection breaker -Q1 trips. Watch both coils."
+text_nl = "De voedingspomp neemt te lang te veel stroom en zijn motorbeveiliging -Q1 valt uit. Kijk naar beide spoelen."
+how = ["Look at **-K1** and **-K2**.", "Press {ui:build_order.next} when you have seen it."]
+how_nl = ["Kijk naar **-K1** en **-K2**.", "Druk op {ui:build_order.next} als je het gezien hebt."]
+plant = [ { defect = "tripped", device = "-Q1" } ]
+manual = "A reading step: the breaker trips on entering the step and the learner watches the coil drop."
+pause = true
+
+[[step]]
+id = "guess"
+title = "Guess: press start again"
+title_nl = "Raad: druk weer op start"
+text = "-K1 has dropped while -K2 stays in. You press -S12 now, with -Q1 still tripped. What happens?"
+text_nl = "-K1 is afgevallen terwijl -K2 aan blijft. Je drukt nu op -S12, met -Q1 nog uitgevallen. Wat gebeurt er?"
+how = ["Pick the answer you expect."]
+how_nl = ["Kies het antwoord dat je verwacht."]
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["The pump starts for a moment", "Nothing: the trip contact is open", "The fan stops along with the pump"]
+options_nl = ["De pomp start even", "Niets: het uitvalcontact is open", "De ventilator stopt samen met de pomp"]
+answer = 1
+why = "The auxiliary contact of -Q1 in the control circuit is open while it is tripped, so the coil has no path."
+why_nl = "Het hulpcontact van -Q1 in de stuurstroomkring is open zolang hij uitgevallen is, dus de spoel heeft geen weg."
+
+[[step]]
+id = "reset"
+title = "Reset the breaker"
+title_nl = "Reset de schakelaar"
+text = "Find the cause first on a real machine. Here the Defects card does the reset."
+text_nl = "Zoek op een echte machine eerst de oorzaak. Hier doet de kaart Defects de reset."
+how = ["The menus are under the KoperCAD button at the top left. Open the menu {ui:menu.Simulate}, then choose {ui:cmd.sim.defects} from it. The card Defects opens.", "Under **In the plant now**, click the {ui:defects.guess} field, type **-Q1**, then press {ui:defects.repair_device}. If you cannot see them, press the card's float button at the top right first."]
+how_nl = ["De menu's staan onder de knop KoperCAD linksboven. Open het menu {ui:menu.Simulate} en kies daarin {ui:cmd.sim.defects}. De kaart Defects opent.", "Klik onder **In the plant now** op het veld {ui:defects.guess}, typ **-Q1** en druk op {ui:defects.repair_device}. Zie je ze niet, druk dan eerst op de zweefknop rechtsboven op de kaart."]
+expect = { not = { fault = "*" } }
+solve = [ { command = "sim.defects" }, { repair = "*" } ]
+hints = ["The breaker that tripped is -Q1."]
+hints_nl = ["De uitgevallen schakelaar is -Q1."]
+
+[[step]]
+id = "restart"
+title = "Start it again"
+title_nl = "Start hem opnieuw"
+text = "This card's reset puts the whole simulated plant back at rest, so both motors stand now. On a real machine the fan would have run on. Start the pump with -S12, then the fan with -S22."
+text_nl = "De reset van deze kaart zet de hele gesimuleerde installatie terug in rust, dus beide motoren staan stil. Op een echte machine liep de ventilator door. Start de pomp met -S12 en dan de ventilator met -S22."
+how = ["Press and hold the round badge of **-S12**, then let go."]
+how_nl = ["Houd de ronde knop van **-S12** ingedrukt en laat los."]
+expect = { all = [ { coil_on = "-K1" }, { coil_on = "-K2" }, { not = { pole_closed = "-S12" } }, { not = { pole_closed = "-S22" } } ] }
+solve = [ { page = "4" }, { live_pole = { device = "-S12" } }, { live_pole = { device = "-S22" } } ]
+hints = ["Press start again."]
+hints_nl = ["Druk opnieuw op start."]
+
+[[step]]
+id = "done"
+title = "What you can do now"
+title_nl = "Wat je nu kunt"
+text = "You can say which motor a tripped protection breaker stops, find it and bring the feeder back. The fan ran on while the pump was tripped."
+text_nl = "Je weet welke motor een uitgevallen motorbeveiliging stopt, vindt hem en zet het veld weer aan. De ventilator draaide door terwijl de pomp was uitgevallen."
+pause = true

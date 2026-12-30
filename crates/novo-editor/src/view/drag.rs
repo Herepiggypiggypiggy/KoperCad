@@ -139,6 +139,22 @@ impl SchematicView {
                 self.wire_part = None;
             }
         } else if idle && response.clicked_by(egui::PointerButton::Primary) {
+            // Ctrl or Shift gathers wires (CHW-181): the run picked before joins the
+            // selection as its whole wire, and the click adds or takes out the next one.
+            let held = response.ctx.input(novo_canvas::selection::click_modifiers);
+            let op = SelectOp::from_modifiers(held.shift, held.command);
+            if op != SelectOp::Replace {
+                if let Some(part) = self.wire_part.take() {
+                    self.canvas
+                        .selection
+                        .apply([item_id(part.wire)], SelectOp::Add);
+                }
+                if let Some(part) = under.filter(|_| out.clicked_hit.is_none()) {
+                    let id = item_id(part.wire);
+                    let op = op.for_click(self.canvas.selection.contains(id));
+                    self.canvas.selection.apply([id], op);
+                }
+            }
             // In the middle of a wire too short to show past the symbols' reach, the
             // wire wins over the symbol that was picked from beside it (B7-226).
             let short = out
@@ -150,11 +166,8 @@ impl SchematicView {
                 self.canvas.selection.clear();
                 self.wire_part = short;
             } else {
-                self.wire_part = if out.clicked_hit.is_none() {
-                    under
-                } else {
-                    None
-                };
+                self.wire_part =
+                    under.filter(|_| out.clicked_hit.is_none() && op == SelectOp::Replace);
             }
         }
         // Anything selected on its own takes over from a wire part.

@@ -76,6 +76,8 @@ impl Kind {
 }
 
 /// Smallest opening, mm.
+/// Starts the line of [`HeatSettings::misfits`].
+pub(in crate::app) const MISFIT: &str = "Does not fit:";
 pub(in crate::app) const MIN_SIZE_MM: f64 = 20.0;
 /// A fan opening thinner than this on one side is flagged, mm. The smallest
 /// common cabinet fans have a cut-out of about 38 mm, so under 30 is a slip.
@@ -615,6 +617,37 @@ impl HeatSettings {
         self.editing = false;
     }
 
+    /// One problem line for every opening that is larger than its wall (the
+    /// cabinet was made smaller, or the size typed is too big): the run cuts
+    /// it down to what fits, and must say so.
+    pub(in crate::app) fn misfits(&self, e: &Enclosure) -> Vec<String> {
+        self.vents
+            .iter()
+            .filter_map(|v| {
+                let v = v.finite();
+                let (along, across) = VentSpec::wall_len(v.wall, e);
+                if v.width_mm <= along + 0.5 && v.height_mm <= across + 0.5 {
+                    return None;
+                }
+                let wall = v.wall.label().to_lowercase();
+                let fan = if v.kind.is_fan() {
+                    " with the fan's full airflow; a fan of that size cannot be mounted there"
+                } else {
+                    ""
+                };
+                Some(format!(
+                    "{MISFIT} the {} on the {wall} is {:.0} x {:.0} mm and the {wall} is \
+                     {along:.0} x {across:.0} mm inside. Only {:.0} x {:.0} mm is counted{fan}.",
+                    v.kind.label().to_lowercase(),
+                    v.width_mm,
+                    v.height_mm,
+                    v.width_mm.min(along),
+                    v.height_mm.min(across),
+                ))
+            })
+            .collect()
+    }
+
     /// Pairs of openings that cover the same part of a wall: their flow would
     /// be counted twice.
     pub(in crate::app) fn overlapping(&self, e: &Enclosure) -> Vec<(usize, usize)> {
@@ -920,6 +953,26 @@ mod tests {
         let f = v.footprint(&enclosure());
         assert_eq!((f.lo[0], f.hi[0]), (0.0, 796.0));
         assert_eq!((f.lo[2], f.hi[2]), (0.0, 296.0));
+    }
+
+    #[test]
+    fn an_opening_bigger_than_its_wall_is_reported_with_both_sizes() {
+        let e = enclosure();
+        let mut s = HeatSettings::default();
+        let mut v = VentSpec::new(Wall::Top);
+        v.width_mm = 900.0;
+        v.height_mm = 100.0;
+        s.vents = vec![v, VentSpec::new(Wall::Door)];
+        let lines = s.misfits(&e);
+        assert_eq!(lines.len(), 1, "{lines:?}");
+        assert!(lines[0].starts_with(MISFIT), "{}", lines[0]);
+        assert!(
+            lines[0].contains("900 x 100 mm") && lines[0].contains("796 x 296 mm"),
+            "{}",
+            lines[0]
+        );
+        s.vents = vec![VentSpec::new(Wall::Door)];
+        assert!(s.misfits(&e).is_empty());
     }
 
     #[test]

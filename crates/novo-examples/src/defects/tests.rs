@@ -336,3 +336,24 @@ fn a_thinned_cable_reads_thin_on_its_wires() {
         }
     }
 }
+
+/// B7-756: the pump station's missing motor earth is a design check finding,
+/// although the motor cable screen still joins the motor to earth.
+#[test]
+fn every_motor_earth_defect_is_a_design_problem() {
+    let lost = |project: &Project| {
+        novo_checks::check(project)
+            .into_iter()
+            .filter(|p| p.message.contains("does not reach protective earth"))
+            .map(|p| p.message)
+            .collect::<Vec<_>>()
+    };
+    let clean = built("pump-station");
+    assert_eq!(lost(clean.project()), Vec::<String>::new());
+    let mut flawed = built("pump-station");
+    let defects = embedded("pump-station").expect("embedded");
+    plant(&mut flawed, &defects).expect("applies");
+    let found = lost(flawed.project());
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].contains("-M1"), "{found:?}");
+}
