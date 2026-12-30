@@ -7,17 +7,18 @@ tags = ["travel", "bridge", "trolley", "vfd", "frequency converter", "inverter",
 notes = """The converter's control terminals are drawn as device pins of -T1 with generic names (+24, FWD, REV, SP2, RA, RC): rename them to your drive's terminals. \
 S1 and S2 command forward and reverse, S3 selects the fast step; B2 and B3 are the end limits, B4 and B5 take the drive back to slow speed before the end; B1 is the motor thermal contact. \
 When the converter releases the brake (relay RA to RC), K2 feeds the rectifier V1 and the spring brake Y1 lifts. \
-You connect: L1 L2 L3, PE, brake supply above K2, 48 V above RA, 0 V below K2, K1 coil from your emergency stop chain."""
+You connect: L1 L2 L3, PE, brake supply above Q2, 48 V above RA, 0 V below K2, K1 coil from your emergency stop chain."""
 
 parameter = [
   { name = "power", default = 2.2, description = "Motor power in kW" },
 ]
 
-open = ["q1s.1,3,5", "pe1.1", "k2m.1,3", "dpra.1", "k2c.A2", "k1c.A1,A2"]
+open = ["q1s.1,3,5", "pe1.1", "q2s.1,3", "dpra.1", "k2c.A2", "k1c.A1,A2"]
 
 device = [
   { id = "q1", tag = "-Q1", description = "Drive input breaker", mount = { kind = "din", size = [54, 90, 70], at = [15, 55], rail = "r1" } },
   { id = "k1", tag = "-K1", description = "Line contactor", mount = { kind = "din", size = [45, 77, 86], at = [75, 61.5], rail = "r1" } },
+  { id = "q2", tag = "-Q2", description = "Brake supply breaker", mount = { kind = "din", size = [36, 90, 70], at = [175, 55], rail = "r1" } },
   { id = "k2", tag = "-K2", description = "Brake supply contactor", mount = { kind = "din", size = [45, 77, 86], at = [125, 61.5], rail = "r1" } },
   { id = "t1", tag = "-T1", description = "Frequency converter {power} kW", props = { power_kw = "{power}" }, mount = { kind = "plate", size = [105, 143, 150], at = [15, 150] } },
   { id = "m1", tag = "-M1", description = "Travel motor {power} kW", props = { power_kw = "{power}" }, mount = { kind = "field", place = "on the travel unit" } },
@@ -41,9 +42,10 @@ symbol = [
   { id = "m1s", key = "iec/motors/motor_3ph", at = [40, 152], device = "m1" },
   { id = "pe1", key = "iec/terminals/terminal_pe", at = [76, 56] },
   # Brake: contactor, rectifier, brake coil
-  { id = "k2m", key = "iec/contactors/main_2p", at = [100, 40], device = "k2", main = false },
-  { id = "v1s", key = "iec/passive/bridge_rectifier", at = [100, 72], device = "v1" },
-  { id = "y1s", key = "iec/coils/brake", at = [100, 116], device = "y1" },
+  { id = "q2s", key = "iec/protection/mcb_2p", at = [100, 40], device = "q2" },
+  { id = "k2m", key = "iec/contactors/main_2p", at = [100, 64], device = "k2", main = false },
+  { id = "v1s", key = "iec/passive/bridge_rectifier", at = [100, 96], device = "v1" },
+  { id = "y1s", key = "iec/coils/brake", at = [100, 140], device = "y1" },
   # Drive control terminals (device pins of the converter)
   { id = "dp24", key = "iec/connectivity/device_pin", at = [150, 24], rotate = 180, device = "t1", main = false, numbers = ["+24"] },
   { id = "b1s", key = "iec/sensors/temperature_nc", at = [150, 40], device = "b1" },
@@ -74,12 +76,13 @@ chain = [
   { path = "t1s.U,V,W > m1s.U1,V1,W1" },
   { path = "t1s.PE2 > m1s.PE" },
   { path = "pe1.2 > t1s.PE" },
+  { path = "q2s.2,4 > k2m.1,3" },
   { path = "k2m.2,4 > v1s.~1,~2" },
   { path = "v1s.+ > y1s.A1" },
 ]
 
 wire = [
-  { from = "v1s.-", to = "y1s.A2", via = [[108, 140], [100, 140]] },
+  { from = "v1s.-", to = "y1s.A2", via = [[108, 164], [100, 164]] },
   { from = "dp24.1", to = "b1s.21" },
   { from = "b1s.22", to = "bus" },
   { from = "bus", to = "s1s.13" }, { from = "s1s.14", to = "b2s.21" }, { from = "b2s.22", to = "dpf.1" },
