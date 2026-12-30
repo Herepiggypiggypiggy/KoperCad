@@ -435,6 +435,35 @@ mod tests {
         ] {
             kept.push(put(roaming, kept_ours));
         }
+        // Folders cleaned one level deep: a file in a folder of the person's below them stays,
+        // whatever it is called.
+        for (folder, name) in [
+            ("KoperCAD/logs", "kopercad.log"),
+            ("KoperCAD/dwg", "plan.dxf"),
+            ("KoperCAD/downloads", "catalogue-1.kcaddon"),
+            ("KoperCAD/cache/start-preview", "a.kcprev"),
+            ("KoperCAD/cache/meshes", "a.kmsh"),
+        ] {
+            kept.push(put(local, &format!("{folder}/mine/{name}")));
+        }
+        for (folder, name) in [
+            ("KoperCAD/lesson-drawings", "a.json"),
+            ("KoperCAD/lesson-files", "3RT2016-1AP01-practice.stp"),
+            ("KoperCAD/etim", "etim-model.json"),
+            ("KoperCAD/templates", "bom.kdt.json"),
+            ("KoperCAD/crane-configurations", "a.json"),
+            ("KoperCAD/controllers", "a.controller.toml"),
+        ] {
+            kept.push(put(roaming, &format!("{folder}/mine/{name}")));
+        }
+        // Names that match only half of what KoperCAD writes.
+        for kept_ours in [
+            "KoperCAD/logs/other.log",
+            "KoperCAD/logs/notes.txt",
+            "KoperCAD/downloads/mine.kcaddon",
+        ] {
+            kept.push(put(local, kept_ours));
+        }
         kept
     }
 
@@ -471,15 +500,29 @@ mod tests {
             "[addon]\nid = \"demo\"\nname = \"Demo\"\nversion = \"1.0.0\"\n\
              publisher = \"Test\"\ndescription = \"Demo\"\nrequires_app = \">=0.1.0\"\n\
              api_version = 3\nlicense = \"MIT\"\npermissions = []\n\n\
-             [files]\n\"data/a.toml\" = \"{hash}\"\n"
+             [files]\n\"data/a.toml\" = \"{hash}\"\n\"icons/i.png\" = \"{hash}\"\n"
         );
         assert!(Manifest::parse(manifest.as_bytes()).is_ok());
         let listed = put(&version, "data/a.toml");
+        put(&version, "icons/i.png");
         let unknown = put(&version, "data/mine.txt");
         let project = put(&version, "examples/mine.kopercad");
         fs::write(version.join("manifest.toml"), manifest).unwrap();
         assert_eq!(remove(&local, &roaming, false), 0);
         assert!(!listed.exists() && unknown.is_file() && project.is_file());
+        assert!(!version.join("icons").exists(), "an emptied folder goes");
+    }
+
+    #[test]
+    fn an_empty_folder_goes_only_when_files_are_really_removed() {
+        let dir = tempfile::tempdir().unwrap();
+        let (local, roaming) = (dir.path().join("Local"), dir.path().join("Roaming"));
+        let empty = roaming.join("KoperCAD/templates");
+        fs::create_dir_all(&empty).unwrap();
+        assert_eq!(remove(&local, &roaming, true), 0);
+        assert!(empty.is_dir(), "a dry run");
+        assert_eq!(remove(&local, &roaming, false), 0);
+        assert!(!empty.exists());
     }
 
     #[cfg(unix)]
