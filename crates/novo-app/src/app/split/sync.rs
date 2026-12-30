@@ -372,3 +372,155 @@ fn show_in_model(pick: &Seen, cabinet: u64, model: &mut View3dMode) {
     };
     model.select_without_telling(items, cabinet);
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn held(devices: &[u64], wires: &[u64]) -> Held {
+        Held {
+            devices: devices.iter().copied().map(DeviceId::from).collect(),
+            wires: wires.iter().copied().collect(),
+        }
+    }
+
+    fn pick(devices: &[u64], wires: &[u64]) -> Seen {
+        Seen {
+            devices: held(devices, &[]).devices,
+            wires: wires.to_vec(),
+            ..Seen::default()
+        }
+    }
+
+    fn after(mut pick: Seen, before: Held, now: Held, additive: bool, one_wire: bool) -> Seen {
+        pick.take(&before, &now, additive, one_wire);
+        pick
+    }
+
+    fn assert_pick(pick: &Seen, devices: &[u64], wires: &[u64]) {
+        assert_eq!(pick.devices, held(devices, &[]).devices);
+        assert_eq!(pick.wires, wires);
+    }
+
+    #[test]
+    fn a_plain_pick_replaces_everything() {
+        for one_wire in [false, true] {
+            let now = after(
+                pick(&[1], &[7]),
+                held(&[1], &[7]),
+                held(&[], &[8]),
+                false,
+                one_wire,
+            );
+            assert_pick(&now, &[], &[8]);
+        }
+    }
+
+    /// A device picked beside the plate's wire (door, list) lets that wire go; a drawing
+    /// or 3D view that still holds its wire picked both.
+    #[test]
+    fn a_plain_device_pick_drops_only_the_plates_old_wire() {
+        let plate = after(
+            pick(&[], &[7]),
+            held(&[], &[7]),
+            held(&[1], &[7]),
+            false,
+            true,
+        );
+        assert_pick(&plate, &[1], &[]);
+        let drawing = after(
+            pick(&[], &[7]),
+            held(&[], &[7]),
+            held(&[1], &[7]),
+            false,
+            false,
+        );
+        assert_pick(&drawing, &[1], &[7]);
+        // The wire alone, picked again with the same devices, stays.
+        let again = after(
+            pick(&[1], &[7, 8]),
+            held(&[1], &[8]),
+            held(&[1], &[8]),
+            false,
+            true,
+        );
+        assert_pick(&again, &[1], &[8]);
+        // Devices unchanged and another wire: that wire is the pick.
+        let other = after(
+            pick(&[1], &[7]),
+            held(&[1], &[7]),
+            held(&[1], &[8]),
+            false,
+            true,
+        );
+        assert_pick(&other, &[1], &[8]);
+    }
+
+    #[test]
+    fn adding_keeps_what_the_pane_cannot_show() {
+        let now = after(
+            pick(&[1, 2], &[7, 9]),
+            held(&[1], &[7]),
+            held(&[1, 3], &[7, 8]),
+            true,
+            false,
+        );
+        assert_pick(&now, &[1, 2, 3], &[7, 9, 8]);
+    }
+
+    #[test]
+    fn adding_takes_out_what_the_pane_let_go() {
+        let now = after(
+            pick(&[1, 2], &[7, 9]),
+            held(&[1, 2], &[7]),
+            held(&[2], &[]),
+            true,
+            false,
+        );
+        assert_pick(&now, &[2], &[9]);
+    }
+
+    #[test]
+    fn the_plates_one_wire_making_way_is_not_taken_out() {
+        let replaced = after(
+            pick(&[], &[7]),
+            held(&[], &[7]),
+            held(&[], &[8]),
+            true,
+            true,
+        );
+        assert_pick(&replaced, &[], &[7, 8]);
+        let let_go = after(pick(&[], &[7]), held(&[], &[7]), held(&[], &[]), true, true);
+        assert_pick(&let_go, &[], &[]);
+        // In a drawing a wire that left was taken out, whatever joined.
+        let swapped = after(
+            pick(&[], &[7]),
+            held(&[], &[7]),
+            held(&[], &[8]),
+            true,
+            false,
+        );
+        assert_pick(&swapped, &[], &[8]);
+    }
+
+    /// A wire picked again is the newest; a run between cabinet sections is never the
+    /// plate's.
+    #[test]
+    fn the_newest_wire_is_the_last_one_the_project_can_have() {
+        let again = after(
+            pick(&[], &[7, 8]),
+            held(&[], &[]),
+            held(&[], &[7]),
+            true,
+            false,
+        );
+        assert_pick(&again, &[], &[8, 7]);
+        assert_eq!(again.newest_wire(), Some(7));
+        assert_eq!(pick(&[], &[7, BETWEEN_SECTIONS]).newest_wire(), Some(7));
+        assert_eq!(
+            pick(&[], &[BETWEEN_SECTIONS - 1]).newest_wire(),
+            Some((1 << 50) - 1)
+        );
+        assert_eq!(pick(&[], &[BETWEEN_SECTIONS + 3]).newest_wire(), None);
+    }
+}

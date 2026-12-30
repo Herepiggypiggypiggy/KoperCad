@@ -1689,6 +1689,51 @@ mod tests {
         (p, cab)
     }
 
+    /// What a followed wire lights: its own run, else the runs of the wires joined to it
+    /// at a junction, else nothing; with a true word for each.
+    #[test]
+    fn a_followed_wire_lights_its_own_run_or_its_connections() {
+        let (mut p, cab) = cabinet(Some((40.0, 60.0)));
+        let mut o = overlay(&p, cab);
+        let own = o.routes[0].wire;
+        assert_eq!(lit(&p, &o, None), (vec![], None));
+        assert_eq!(lit(&p, &o, Some(own)), (vec![own], None));
+
+        let page = p.wires().next().unwrap().page;
+        let pin = p.wires().next().unwrap().from.as_pin().unwrap();
+        let ((first, middle, far, apart), _) = p
+            .transact("junctions", |tx| {
+                let a = tx.add_junction(page, Point::new(10.0, 10.0))?;
+                let b = tx.add_junction(page, Point::new(20.0, 10.0))?;
+                let c = tx.add_junction(page, Point::new(30.0, 10.0))?;
+                let d = tx.add_junction(page, Point::new(40.0, 10.0))?;
+                let e = tx.add_junction(page, Point::new(50.0, 10.0))?;
+                let first = tx.connect_on(page, pin, Endpoint::junction(a))?;
+                let middle = tx.connect_on(page, Endpoint::junction(a), Endpoint::junction(b))?;
+                let far = tx.connect_on(page, Endpoint::junction(b), Endpoint::junction(c))?;
+                let apart = tx.connect_on(page, Endpoint::junction(d), Endpoint::junction(e))?;
+                Ok((first.raw(), middle.raw(), far.raw(), apart.raw()))
+            })
+            .unwrap();
+        assert_eq!(connection(&p, middle), BTreeSet::from([first, middle, far]));
+        assert_eq!(connection(&p, apart), BTreeSet::from([apart]));
+        let (runs, note) = lit(&p, &o, Some(middle));
+        assert_eq!(runs, Vec::<u64>::new());
+        assert_eq!(note.unwrap(), "The picked wire has no run on this plate");
+
+        // The run is that of a wire two junctions away.
+        o.routes[0].wire = far;
+        let (runs, note) = lit(&p, &o, Some(first));
+        assert_eq!(runs, [far]);
+        assert!(note.unwrap().contains("no run of its own on this plate"));
+
+        o.routes[0].free_air = true;
+        o.routes[0].length_mm = 170.0;
+        let (runs, note) = lit(&p, &o, Some(far));
+        assert_eq!(runs, [far]);
+        assert!(note.unwrap().contains("170 mm through free air"));
+    }
+
     #[test]
     fn a_wire_through_a_duct_is_a_route_and_a_fill() {
         let (p, cab) = cabinet(Some((40.0, 60.0)));
