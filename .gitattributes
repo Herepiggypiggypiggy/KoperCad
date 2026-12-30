@@ -56,3 +56,10 @@ crates/novo-examples/src/lineup/** text eol=lf
 crates/novo-tests/tests/crane_golden/** text eol=lf
 crates/novo-sim/tests/cog_data/** text eol=lf
 crates/novo-site/tests/data/** text eol=lf
+
+# Kit example files and goldens are compared byte for byte with what the
+# generators write (kit_examples_are_what_the_generator_writes and friends);
+# a CRLF checkout on Windows failed them in the nightly run.
+addons/*/pack/data/**/*.toml text eol=lf
+addons/*/pack/data/**/*.txt text eol=lf
+addons/*/pack/data/**/*.csv text eol=lf
