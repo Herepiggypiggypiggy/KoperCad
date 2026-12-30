@@ -248,4 +248,10 @@ fn charging_points_on_a_small_one_phase_board_leave_no_cabinet_error() {
         .map(|p| p.message)
         .collect();
     assert!(errors.is_empty(), "{errors:#?}");
+    let warnings: Vec<String> = novo_checks::check(doc.project())
+        .into_iter()
+        .filter(|p| p.severity == novo_checks::Severity::Warning)
+        .map(|p| p.message)
+        .collect();
+    assert!(warnings.is_empty(), "{warnings:#?}");
 }

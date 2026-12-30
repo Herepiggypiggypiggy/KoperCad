@@ -15,3 +15,6 @@ so the check says nothing about them. Over the 39 shipped examples it flagged ap
 and house-board-ev (38.7 A on 35 A); the presets now ship 63 A and 40 A and their goldens and the kit fixture
 were refreshed.
 - 2026-12-24: kit 0.3.0: earth-fault inputs on the boards, board check reads the drawing, circuit wizard, board generator into-site, manifest and fixture 0.3.0.
+
+## 12-30 PW-B-274
+Charging points / add circuit: `place_new_devices` now calls `add_entries` (existing entries keep their cables, a new gland per cable that fits none), and `shift_strips_after_growth` keeps each part's own side clearance when it moves a strip. Test `charging_points_on_a_small_one_phase_board_leave_no_cabinet_error` now also asserts no warnings.

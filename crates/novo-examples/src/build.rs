@@ -290,6 +290,9 @@ fn place_new_devices(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         });
     }
     novo_layout::model::apply_plan(tx, cab, &plan)?;
+    // The new cables get a way out of the enclosure: entries that exist keep their cables, a new
+    // gland is proposed for each cable that fits none (PW-B-274).
+    add_entries(tx, cab)?;
     if !crate::gallery::routes_clean_for(tx.project(), cab) {
         return Err(novo_core::ModelError::Refused {
             what: "Circuit".into(),
@@ -320,16 +323,39 @@ fn shift_strips_after_growth(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> Mo
             .or_default()
             .push((p.x, p.y, p.rotated, p.device.raw(), w));
     }
+    // The side clearance each strip asks for (its part's own clearances), so the moved strip keeps
+    // it from the one before (PW-B-274).
+    let needs: BTreeMap<u64, (f64, f64)> = load(tx.project(), cab)
+        .map(|l| {
+            l.placements
+                .iter()
+                .map(|q| {
+                    (
+                        q.id,
+                        (
+                            q.need(novo_layout::Side::Left),
+                            q.need(novo_layout::Side::Right),
+                        ),
+                    )
+                })
+                .collect()
+        })
+        .unwrap_or_default();
     for strips in per_rail.values_mut() {
         strips.sort_by(|a, b| a.0.total_cmp(&b.0));
         let mut end = f64::MIN;
+        let mut right_need = 0.0_f64;
         for (x, y, rotated, device, w) in strips.iter() {
-            if *x < end - 1e-6 {
-                novo_layout::model::place_device(tx, cab, *device, end, *y, *rotated)?;
-                end += w;
+            let (left, right) = needs.get(device).copied().unwrap_or((0.0, 0.0));
+            let gap = right_need.max(left);
+            if *x < end + gap - 1e-6 {
+                let at = end + gap;
+                novo_layout::model::place_device(tx, cab, *device, at, *y, *rotated)?;
+                end = at + w;
             } else {
                 end = x + w;
             }
+            right_need = right;
         }
     }
     Ok(())
