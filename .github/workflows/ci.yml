@@ -154,6 +154,9 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
+      # Hosted runners are shared by every run (20 at a time) and have no priority. A pull request queues its shards
+      # in two waves, so lint and the small status jobs do not wait behind all eight of each run before them.
+      max-parallel: ${{ github.event_name == 'pull_request' && 4 || 8 }}
       matrix:
         shard: ${{ fromJSON(needs.changes.outputs.single == 'true' && '[1]' || '[1, 2, 3, 4, 5, 6, 7, 8]') }}
     steps:
