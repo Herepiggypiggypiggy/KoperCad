@@ -65,6 +65,7 @@ pub(crate) struct TestUser {
     #[arg(skip)]
     macro_seed: Option<PathBuf>,
     /// A learning progress file (`learn.json`) every launch starts with.
+    #[arg(skip)]
     learn_seed: Option<PathBuf>,
 }
 

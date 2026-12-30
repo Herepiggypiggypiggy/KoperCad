@@ -542,6 +542,12 @@ fn a_finished_course_gives_a_certificate_pdf() {
         .path_lessons(path, false)
         .map(|e| e.lesson.id.clone())
         .collect();
+    // Skipping through a course earns nothing.
+    for id in &ids {
+        lv.d.app.learn.skip_through_for_test(id);
+    }
+    lv.frames(2);
+    assert_eq!(count(&names(&mut lv), "certificate (pdf)"), 0);
     for id in &ids {
         lv.d.app.learn.complete_for_test(id);
     }

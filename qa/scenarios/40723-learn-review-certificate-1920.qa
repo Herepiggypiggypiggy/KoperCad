@@ -11,12 +11,16 @@ text learning paths
 wait 6
 key Enter
 wait 30
-click_text "Review 1 questions you got wrong"
+shot 00-home
+expect "My progress"
+check_layout
+click_text "Review 1 question you got wrong"
 wait 20
 shot 01-review-page
 expect "Review"
 check_layout
-click_text "It stays pulled in"
+# A wrong answer this time.
+click_text "It never pulls in"
 wait 20
 shot 02-review-answered
 check_layout

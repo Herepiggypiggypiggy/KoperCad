@@ -4,11 +4,11 @@
 //! self-check lessons. Progress is computed from the lessons; the only thing
 //! stored on top is the completion record, local like the rest.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::Deserialize;
 
-use crate::catalog::{Catalog, TrackSummary};
+use crate::catalog::{Catalog, Entry, TrackSummary};
 use crate::lesson::{Lang, Status};
 use crate::progress::{Progress, Standing};
 
@@ -217,6 +217,23 @@ impl Catalog {
             rows.push((None, rest.into_values().collect()));
         }
         rows
+    }
+
+    /// The lessons a level's certificate asks for: its courses, capstone and self-checks, each
+    /// once, without drafts.
+    pub fn level_lessons<'a>(&'a self, programme: &'a Programme) -> Vec<&'a Entry> {
+        let mut seen = BTreeSet::new();
+        programme
+            .courses
+            .iter()
+            .filter_map(|c| c.path.as_deref())
+            .filter_map(|id| self.paths.iter().find(|p| p.id == id))
+            .flat_map(|p| p.lessons.iter())
+            .chain(programme.capstone.iter())
+            .chain(programme.selfcheck.iter())
+            .filter(|id| seen.insert(id.as_str()))
+            .filter_map(|id| self.visible(false).find(|e| &e.lesson.id == id))
+            .collect()
     }
 
     /// Where a person stands in a programme.

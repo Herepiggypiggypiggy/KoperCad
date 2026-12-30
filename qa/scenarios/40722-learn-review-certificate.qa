@@ -11,7 +11,10 @@ text learning paths
 wait 6
 key Enter
 wait 30
-click_text "Review 1 questions you got wrong"
+shot 00-home
+expect "My progress"
+check_layout
+click_text "Review 1 question you got wrong"
 wait 20
 shot 01-review-page
 expect "Review"

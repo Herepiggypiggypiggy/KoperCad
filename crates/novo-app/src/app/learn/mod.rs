@@ -919,6 +919,17 @@ impl LearnState {
     /// Marks a lesson completed, as the last step's Next does.
     #[cfg(test)]
     pub(in crate::app) fn complete_for_test(&mut self, lesson: &str) {
+        self.skip_through_for_test(lesson);
+        // As if every step was done, not skipped.
+        if let Some(done) = self.progress.lessons.get_mut(lesson) {
+            done.skipped.clear();
+            done.unskipped = Some(true);
+        }
+    }
+
+    /// Skips through every step of a lesson.
+    #[cfg(test)]
+    pub(in crate::app) fn skip_through_for_test(&mut self, lesson: &str) {
         let lesson = self.catalog.get(lesson).expect("lesson").lesson.clone();
         let mut run = self.progress.run_for(lesson);
         while run.skip() {}
