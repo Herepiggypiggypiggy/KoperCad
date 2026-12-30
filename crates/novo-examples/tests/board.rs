@@ -591,3 +591,32 @@ fn the_earth_fault_study_passes_on_the_boards() {
         );
     }
 }
+
+/// PW-B-239: a three-phase TT board with a solar inverter passes its own earth fault study.
+#[test]
+fn a_three_phase_tt_board_with_a_solar_inverter_passes_the_earth_fault_study() {
+    use novo_checks::calc::circuit::Status;
+    use novo_checks::protection::earth_fault::{rcd_findings, study};
+    for policy in [RcdPolicy::Group, RcdPolicy::Rcbo, RcdPolicy::Mixed] {
+        let mut rows = house();
+        rows.push(row("Solar inverter", "pv", 4000.0, 1, 12.0));
+        let inp = input(Phases::Three, policy, Earthing::Tt);
+        let texts = spec_texts(&plan(&rows, &inp).unwrap()).unwrap();
+        let mut doc = Document::default();
+        novo_examples::build::build_spec(&mut doc, &texts.parse().unwrap()).unwrap();
+        let project = doc.project();
+        let st = study(project, &project.netlist());
+        let bad: Vec<_> = st
+            .iter()
+            .filter(|c| c.status != Status::Pass)
+            .map(|c| format!("{} {:?}: {}", c.tag, c.status, c.text))
+            .collect();
+        assert!(bad.is_empty(), "{policy:?}: {bad:?}");
+        let findings = rcd_findings(project, &st);
+        assert!(
+            findings.iter().all(|f| !f.error),
+            "{policy:?}: {:?}",
+            findings.iter().map(|f| &f.text).collect::<Vec<_>>()
+        );
+    }
+}
