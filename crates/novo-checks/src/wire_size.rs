@@ -48,7 +48,7 @@ use crate::calc_checks::{
     AMBIENT_C, GROUPED_CIRCUITS, installation_method_text, number, overload_behind,
     stated_setting_a, wire_insulation, wire_number,
 };
-use crate::single_line::{Origin, SingleLine, single_line_with};
+use crate::single_line::{Kind, Origin, SingleLine, single_line_with};
 use crate::standards::keys;
 
 /// What the sizing says about a wire.
@@ -225,8 +225,32 @@ fn plain(project: &Project, netlist: &Netlist, tables: &TableSet) -> SingleLine 
     single_line_with(project, netlist, tables, &BTreeMap::new(), &BTreeMap::new())
 }
 
+/// The circuit a run into `node` belongs to: the protective device (or
+/// transformer, power supply) that feeds it. Contactors, overload relays,
+/// drives and loads further along are the same circuit. The run into the
+/// first such device is its own.
+fn circuit_of(diagram: &SingleLine, node: usize) -> usize {
+    let mut up = diagram.nodes.get(node).and_then(|n| n.parent);
+    while let Some(n) = up.and_then(|id| diagram.nodes.get(id)) {
+        if matches!(
+            n.kind,
+            Kind::Breaker
+                | Kind::Fuse
+                | Kind::FuseSwitch
+                | Kind::MotorProtection
+                | Kind::MotorCircuitProtector
+                | Kind::Transformer
+                | Kind::PowerSupply
+        ) {
+            return n.id;
+        }
+        up = n.parent;
+    }
+    node
+}
+
 /// Circuits lying side by side in a duct: for every wire of a run, the largest
-/// number of runs (circuits) present at one cross-section of a duct the wire
+/// number of circuits present at one cross-section of a duct the wire
 /// passes through. Runs that use the same duct at different places along it
 /// are not counted together. A wire whose place in a duct is not known counts
 /// over the whole duct. The three wires of one three-phase run are one
@@ -295,12 +319,20 @@ pub fn grouping_from_ducts(
                         matches!(loads.get(id), Some((Some(load), Some(iz)))
                             if *load <= 0.3 * iz * k)
                     };
-                    let own_light = runs_of
-                        .get(&wire)
-                        .is_some_and(|r| r.iter().any(|id| here.contains(id) && light(id)));
+                    let mut circuits: BTreeSet<usize> = here
+                        .iter()
+                        .filter(|id| !light(id))
+                        .map(|id| circuit_of(diagram, *id))
+                        .collect();
                     // The wire's own circuit is always one of them.
-                    let n = here.iter().filter(|id| !light(id)).count() + usize::from(own_light);
-                    most = most.max(n);
+                    if let Some(own) = runs_of.get(&wire) {
+                        circuits.extend(
+                            own.iter()
+                                .filter(|id| here.contains(id))
+                                .map(|id| circuit_of(diagram, *id)),
+                        );
+                    }
+                    most = most.max(circuits.len());
                 }
             }
             (most > 1).then_some((wire, most as u32))
