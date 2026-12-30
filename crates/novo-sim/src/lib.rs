@@ -332,8 +332,8 @@ fn through_closed_poles(
     }
 }
 
-/// The nets on which a drawing names the run input of the drive `symbol` (`U1:DI1` for a drive
-/// tagged `-U1`).
+/// The nets on which a drawing names the run inputs of the drive `symbol` (`U1:DI1`, `U1:FWD`
+/// or `U1:REV` for a drive tagged `-U1`).
 fn run_command_nets(
     project: &Project,
     netlist: &Netlist,
@@ -345,16 +345,47 @@ fn run_command_nets(
     else {
         return Vec::new();
     };
-    let name = format!("{tag}:DI1");
-    project
+    // The run input, or either direction input on a drive drawn with two.
+    let names = ["DI1", "FWD", "REV"].map(|input| format!("{tag}:{input}"));
+    // A terminal labelled for the input (`U2.FWD`) names it too: two drives on one command share
+    // the potential's name, so only the terminal says the second drive has it.
+    let labels = ["DI1", "FWD", "REV"].map(|input| format!(":{tag}.{input}"));
+    let net = |s: &novo_core::SymbolInstance| {
+        netlist.net_of(Endpoint::pin(s.id, 0)).map(|n| n.0 as usize)
+    };
+    // The signal a feed carries, by name.
+    let signal = |s: &novo_core::SymbolInstance| match &s.role {
+        novo_core::SymbolRole::PotentialFeed { potential } => {
+            project.potential(*potential).map(|p| (p.kind, &p.name))
+        }
+        _ => None,
+    };
+    let mut nets: std::collections::BTreeSet<usize> = project
         .symbols()
         .filter(|s| {
-            matches!(&s.role, novo_core::SymbolRole::PotentialFeed { potential }
-                if project.potential(*potential).is_some_and(|p| p.name == name))
+            signal(s).is_some_and(|(_, name)| names.contains(name))
+                || project
+                    .pin_designation(novo_core::PinRef::new(s.id, 0))
+                    .is_some_and(|d| labels.iter().any(|l| d.ends_with(l)))
         })
-        .filter_map(|s| netlist.net_of(Endpoint::pin(s.id, 0)))
-        .map(|n| n.0 as usize)
-        .collect()
+        .filter_map(net)
+        .collect();
+    // A second drive on the same command shows the signal of the first at its terminal: the
+    // contacts that feed it are wherever that signal is drawn.
+    let shared: std::collections::BTreeSet<&String> = project
+        .symbols()
+        .filter(|s| net(s).is_some_and(|n| nets.contains(&n)))
+        .filter_map(signal)
+        .filter(|(kind, _)| *kind == novo_core::PotentialKind::Signal)
+        .map(|(_, name)| name)
+        .collect();
+    nets.extend(
+        project
+            .symbols()
+            .filter(|s| signal(s).is_some_and(|(_, name)| shared.contains(name)))
+            .filter_map(net),
+    );
+    nets.into_iter().collect()
 }
 
 /// The converters and transformers with a wired input. A device whose input pins are not wired

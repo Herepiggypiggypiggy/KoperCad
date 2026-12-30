@@ -287,3 +287,63 @@ fn a_transformer_drawn_as_coils_never_pulls_in() {
     let (_, _, coil) = behind("iec/transformers/transformer_1ph_coil", false);
     assert!(!coil);
 }
+
+/// A powered drive `-U1` with a motor, its run input named `U1:<input>` on a wire that does or
+/// does not reach 24 V through a contact: does the drive have its run command?
+fn commanded(input: &str, closed: bool) -> bool {
+    let mut doc = Document::default();
+    let ((motor, contact), _) = doc
+        .transact("Draw", |tx| {
+            let page = tx.add_page("1")?;
+            let device = tx.add_device(novo_core::DeviceTag::product("U1"), "")?;
+            let pins = ["L1", "L2", "L3", "U", "V", "W"]
+                .iter()
+                .enumerate()
+                .map(|(i, n)| Pin::new(*n, i as f64 * 8.0, 0.0))
+                .collect();
+            let drive = tx.place_symbol(
+                page,
+                "iec/drives/frequency_converter",
+                Placement::at(Point::new(0.0, 0.0)),
+                pins,
+                SymbolRole::Device { device, main: true },
+            )?;
+            let motor = put(tx, page, "iec/motors/motor_3ph", 100.0, U);
+            for (i, name) in ["L1", "L2", "L3"].iter().enumerate() {
+                let p = tx.add_potential(*name, Line)?;
+                let f = feed(tx, page, i as f64 * 8.0, p);
+                tx.connect(Endpoint::pin(f, 1), Endpoint::pin(drive, i as u16))?;
+                tx.connect(
+                    Endpoint::pin(drive, 3 + i as u16),
+                    Endpoint::pin(motor, i as u16),
+                )?;
+            }
+            let signal = tx.add_potential(format!("U1:{input}"), PotentialKind::Signal)?;
+            let run = feed(tx, page, 40.0, signal);
+            let p = tx.add_potential("+24V", DcPositive)?;
+            let supply = feed(tx, page, 48.0, p);
+            let contact = put(tx, page, "iec/contacts/no", 60.0, &["13", "14"]);
+            tx.update::<novo_core::SymbolInstance>(contact, |s| s.pass_through = vec![vec![0, 1]])?;
+            tx.connect(Endpoint::pin(supply, 0), Endpoint::pin(contact, 0))?;
+            tx.connect(Endpoint::pin(contact, 1), Endpoint::pin(run, 0))?;
+            Ok((motor, contact))
+        })
+        .unwrap();
+    let project = doc.project();
+    let netlist = project.netlist();
+    let none = BTreeSet::new();
+    let mut poles = PoleState::all_open();
+    poles.set(contact, 0, closed);
+    let settled = settle(project, &netlist, &poles, &none, &none);
+    !device_states(project, &netlist, &settled)
+        .idle
+        .contains(&motor)
+}
+
+#[test]
+fn a_drive_with_direction_inputs_waits_for_one_of_them() {
+    for input in ["DI1", "FWD", "REV"] {
+        assert!(!commanded(input, false), "{input} open");
+        assert!(commanded(input, true), "{input} closed");
+    }
+}
