@@ -4,6 +4,8 @@
 //! self-check lessons. Progress is computed from the lessons; the only thing
 //! stored on top is the completion record, local like the rest.
 
+use std::collections::BTreeMap;
+
 use serde::Deserialize;
 
 use crate::catalog::{Catalog, TrackSummary};
@@ -180,6 +182,41 @@ impl Catalog {
             Some(path) => self.path_summary(progress, path, show_drafts),
             None => TrackSummary::default(),
         }
+    }
+
+    /// The level rows of the progress page: whether each lesson is completed, per programme
+    /// (courses, capstone and self-checks), then the lessons in no programme. Each lesson is in
+    /// exactly one row, the first that holds it, so the rows add up to the number of lessons.
+    pub fn level_rows<'a>(
+        &'a self,
+        progress: &Progress,
+        show_drafts: bool,
+    ) -> Vec<(Option<&'a Programme>, Vec<bool>)> {
+        let mut rest: BTreeMap<&str, bool> = self
+            .visible(show_drafts)
+            .map(|e| {
+                let done = progress.standing(&e.lesson) == Standing::Completed;
+                (e.lesson.id.as_str(), done)
+            })
+            .collect();
+        let mut rows = Vec::new();
+        for programme in &self.programmes {
+            let lessons = programme
+                .courses
+                .iter()
+                .filter_map(|c| c.path.as_deref())
+                .filter_map(|id| self.paths.iter().find(|p| p.id == id))
+                .flat_map(|p| p.lessons.iter())
+                .chain(programme.capstone.iter())
+                .chain(programme.selfcheck.iter())
+                .filter_map(|id| rest.remove(id.as_str()))
+                .collect();
+            rows.push((Some(programme), lessons));
+        }
+        if !rest.is_empty() {
+            rows.push((None, rest.into_values().collect()));
+        }
+        rows
     }
 
     /// Where a person stands in a programme.
