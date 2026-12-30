@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 use novo_core::{Project, Structure};
 use novo_layout::entries::Size;
 use novo_layout::entry_project as ep;
-use novo_layout::model::load;
+use novo_layout::model::{keys, load};
 use novo_layout::openings::OpeningShape;
 use novo_layout::spec::{EnclosureSpec, PartKind};
 
@@ -99,15 +99,28 @@ fn section(project: &Project, cabinet: &Structure) -> Section {
                 format!("{} x {} x {} mm", mm(e.width), mm(e.height), mm(e.depth)),
                 "",
             );
-            row("Door", e.door.map_or("none", |_| "with door").into(), "");
+            // A cabinet taken from the list says nothing about its door or its setback: that is
+            // "not set", not "no door".
+            row("Door", e.door.map_or("not set", |_| "with door").into(), "");
+            let setback = spec.plate_setback.is_some()
+                || cabinet.properties.contains_key(keys::PLATE_SETBACK);
             row(
                 "Plate setback from the back",
-                format!("{:.0} mm", e.plate_setback),
+                if setback {
+                    format!("{} mm", mm(e.plate_setback))
+                } else {
+                    "not set".into()
+                },
                 "",
             );
         }
+        // With an outside size above, what is missing is the inside.
         None => row(
-            "Enclosure size",
+            if spec.width.is_some() {
+                "Inside size, width x height x depth"
+            } else {
+                "Enclosure size"
+            },
             "not set".into(),
             "Cabinet > Size enclosure",
         ),
@@ -129,7 +142,7 @@ fn section(project: &Project, cabinet: &Structure) -> Section {
             );
         }
     }
-    let (list, _) = ep::read(project, cabinet.id);
+    let (list, unread) = ep::read(project, cabinet.id);
     let mut holes: BTreeMap<(&'static str, String), usize> = BTreeMap::new();
     for e in &list {
         let size = match e.size {
@@ -143,6 +156,10 @@ fn section(project: &Project, cabinet: &Structure) -> Section {
     }
     if !list.is_empty() {
         row("Hole positions", "see the cable entry schedule".into(), "");
+    }
+    // An entry that cannot be read is a hole the supplier would not get: say so.
+    for problem in unread {
+        row("Entry not readable", problem, "");
     }
     for o in layout.iter().flat_map(|l| &l.openings) {
         let shape = match o.shape {
@@ -276,5 +293,56 @@ mod tests {
             );
         }
         assert_eq!(find("Holes, roof").as_deref(), Some("1 x hole 22.5 mm"));
+    }
+
+    /// A cabinet taken from the list: its outside size is on the sheet, what it does not say
+    /// about the door is "not set", and an entry that cannot be read is named.
+    #[test]
+    fn a_listed_cabinet_says_what_is_not_set_and_what_cannot_be_read() {
+        use novo_layout::spec::{Field, Source};
+        let mut project = Project::new("t");
+        let cab = project
+            .transact("cabinet", |tx| {
+                let cab = tx.add_structure("+CAB1".parse()?, "", true)?;
+                let field = |v| Some(Field::new(v, Source::Typed));
+                let spec = EnclosureSpec {
+                    article: "AE 1".into(),
+                    width: field(300.0),
+                    height: field(400.0),
+                    depth: field(200.0),
+                    wall: field(1.5),
+                    plate_setback: field(10.5),
+                    ..EnclosureSpec::default()
+                };
+                tx.update::<Structure>(cab, |s| {
+                    s.plate = Some(MountingPlate {
+                        width: 250.0,
+                        height: 350.0,
+                        margin: 0.0,
+                    });
+                    spec.write(&mut s.properties);
+                })?;
+                tx.set_property(
+                    cab,
+                    novo_layout::entries::key("X1"),
+                    Some(Value::Text("nowhere at all".into())),
+                )?;
+                Ok(cab)
+            })
+            .unwrap()
+            .0;
+        assert!(load(&project, cab).and_then(|l| l.enclosure).is_some());
+        let rows = EnclosureSheet.generate(&project).sections[0].text_rows();
+        let find = |item: &str| rows.iter().find(|r| r[0] == item).map(|r| r[1].clone());
+        assert_eq!(
+            find("Outside size, width x height x depth").as_deref(),
+            Some("300 x 400 x 200 mm")
+        );
+        assert_eq!(find("Door").as_deref(), Some("not set"));
+        assert_eq!(
+            find("Plate setback from the back").as_deref(),
+            Some("10.5 mm")
+        );
+        assert!(find("Entry not readable").is_some_and(|t| t.contains("x1")));
     }
 }

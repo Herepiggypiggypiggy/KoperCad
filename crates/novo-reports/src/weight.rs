@@ -181,8 +181,6 @@ fn build_items(layout: &CabinetLayout) -> Vec<Item> {
     items
 }
 
-/// `estimated`: some of the weight is a guess, so no number of people is promised for a load
-/// light enough to carry by hand.
 /// What the sheet knows it leaves out of the total.
 fn not_weighed(cabinet: &Structure, layout: Option<&CabinetLayout>) -> Vec<&'static str> {
     let mut out = Vec::new();

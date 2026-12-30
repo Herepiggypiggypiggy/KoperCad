@@ -9,7 +9,7 @@
 use std::collections::BTreeMap;
 
 use novo_core::{Project, Structure};
-use novo_layout::entries::{self, CableNeed, Entry, Size, Source};
+use novo_layout::entries::{self, CableNeed, Entry, Side, Size, Source};
 use novo_layout::entry_project as ep;
 
 use crate::order::tag_cmp;
@@ -115,6 +115,7 @@ fn section(
             Column::new("wall", "Wall", 7.0),
             Column::new("x_mm", "X mm", 6.0).right(),
             Column::new("y_mm", "Y mm", 6.0).right(),
+            Column::new("depth_mm", "From back mm", 8.0).right(),
             Column::new("size", "Gland or hole", 12.0),
             Column::new("cable", "Cable", 10.0),
             Column::new("od_mm", "Cable mm", 8.0).right(),
@@ -141,8 +142,9 @@ fn section(
                 vec![
                     Cell::Text(e.name.clone()),
                     Cell::Text(e.side.key().into()),
-                    Cell::Number(e.x.round()),
-                    Cell::Number(e.y.round()),
+                    tenth(e.x),
+                    tenth(e.y),
+                    depth_cell(e),
                     Cell::Text(size.clone()),
                     Cell::text(cable),
                     od,
@@ -203,6 +205,7 @@ fn section(
                 Cell::Empty,
                 Cell::Empty,
                 Cell::Empty,
+                Cell::Empty,
                 Cell::Text(n.tag.clone()),
                 diameter(Some(n)),
                 Cell::Text(notes.join("; ")),
@@ -212,11 +215,24 @@ fn section(
     }
     // An entry that cannot be read is on no drawing: say so rather than leave it out.
     for problem in unread {
-        let mut cells = vec![Cell::Empty; 7];
+        let mut cells = vec![Cell::Empty; 8];
         cells.push(Cell::Text(problem));
         s.push(cells, vec![]);
     }
     Some(s)
+}
+
+fn tenth(mm: f64) -> Cell {
+    Cell::Number((mm * 10.0).round() / 10.0)
+}
+
+/// Where a hole sits between the back wall and the door, for the walls that have a depth.
+fn depth_cell(e: &Entry) -> Cell {
+    match (e.side, e.depth_mm) {
+        (Side::Bottom | Side::Top, _) => Cell::Empty,
+        (_, Some(d)) => tenth(d),
+        (_, None) => Cell::Text("mid depth".into()),
+    }
 }
 
 fn size_text(e: &Entry) -> String {
@@ -251,10 +267,35 @@ mod tests {
         let rows = out.sections[0].text_rows();
         assert_eq!(rows.len(), 1, "{rows:?}");
         assert_eq!(rows[0][0], "b1");
-        assert_eq!(rows[0][4], "M20");
-        assert_eq!(rows[0][7], "spare");
+        assert_eq!(rows[0][5], "M20");
+        assert_eq!(rows[0][8], "spare");
         let glands = out.sections.last().unwrap();
         assert_eq!(glands.key, "glands");
         assert_eq!(glands.text_rows(), vec![vec!["M20", "0", "1"]]);
+    }
+
+    /// A hole in a wall with a depth says how far from the back wall it is, to a tenth.
+    #[test]
+    fn the_schedule_gives_the_place_of_a_hole_to_a_tenth_and_its_depth() {
+        let mut project = Project::new("t");
+        project
+            .transact("cabinet", |tx| {
+                let id = tx.add_structure("+CAB1".parse()?, "", true)?;
+                tx.set_property(
+                    id,
+                    entries::key("R1"),
+                    Some(Value::Text("roof 700.5 0 hole 22.5 depth 120.5".into())),
+                )?;
+                tx.set_property(
+                    id,
+                    entries::key("R2"),
+                    Some(Value::Text("roof 100 0 hole 22.5".into())),
+                )?;
+                Ok(())
+            })
+            .unwrap();
+        let rows = EntrySchedule.generate(&project).sections[0].text_rows();
+        assert_eq!(rows[0][2..5], ["700.5", "0", "120.5"]);
+        assert_eq!(rows[1][4], "mid depth");
     }
 }

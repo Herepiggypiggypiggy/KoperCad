@@ -405,6 +405,8 @@ pub const FIXED_CELL_TEXTS: &[&str] = &[
     "none",
     "Enclosure size",
     "not set",
+    "mid depth",
+    "Entry not readable",
     "Plate setback from the back",
 ];
 
