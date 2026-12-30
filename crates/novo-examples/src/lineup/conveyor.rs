@@ -847,6 +847,16 @@ Sizes and ratings are planning values (estimate), not a verified design.",
             Part::Catalog(cat("start")?),
         );
         s.device(
+            s.tag("K6"),
+            "Emergency stop relay, channel 1".into(),
+            Part::Article("RELAY-1CO-24VDC".into()),
+        );
+        s.device(
+            s.tag("K7"),
+            "Emergency stop relay, channel 2".into(),
+            Part::Article("RELAY-1CO-24VDC".into()),
+        );
+        s.device(
             s.tag("K8"),
             "Start release relay".into(),
             Part::Article("RELAY-4CO-24VDC".into()),
@@ -872,22 +882,30 @@ Sizes and ratings are planning values (estimate), not a verified design.",
         // only be started through K8, so a Start that is held or stuck during an emergency stop
         // reset, a breaker switched back on or the return of the supply starts nothing; the
         // button has to be released first.
+        //
+        // The emergency stop has two break contacts and uses both: each one feeds its own relay
+        // (K6 and K7), and the release path runs through a make contact of each. A welded or open
+        // contact in one channel cannot hold the line running; the stop is two-channel. These are
+        // two plain relays, not a certified safety relay: the planning aid says so.
         let f24 = s.feed(p, "+24V", (30.0, 24.0), false);
-        let s0 = s.sym(p, "iec/operators/emergency_stop", (30.0, 40.0), s.tag("S0"));
-        let s1 = s.sym(p, "iec/operators/pushbutton_nc", (30.0, 64.0), s.tag("S1"));
+        let (e1, e2) = pins.no("K6");
+        let k6c = s.sym(p, "iec/contacts/no", (30.0, 40.0), s.tag("K6"));
+        let (e3, e4) = pins.no("K7");
+        let k7c = s.sym(p, "iec/contacts/no", (30.0, 64.0), s.tag("K7"));
+        let s1 = s.sym(p, "iec/operators/pushbutton_nc", (30.0, 88.0), s.tag("S1"));
         let (k91, k92) = pins.no("K9");
-        let trip = s.sym(p, "iec/contacts/no", (30.0, 88.0), s.tag("K9"));
-        let j1 = s.junction(p, (30.0, 112.0));
+        let trip = s.sym(p, "iec/contacts/no", (30.0, 112.0), s.tag("K9"));
+        let j1 = s.junction(p, (30.0, 136.0));
         let (s2o1, s2o2) = pins.no("S2");
         let s2 = s.sym(p, "iec/operators/pushbutton_no", (80.0, 72.0), s.tag("S2"));
         // The second half of the same 1 make + 1 break Start button.
         let (s2n1, s2n2) = pins.nc("S2");
-        let s2nc = s.sym(p, "iec/contacts/nc", (30.0, 120.0), s.tag("S2"));
+        let s2nc = s.sym(p, "iec/contacts/nc", (30.0, 144.0), s.tag("S2"));
         let (r1, r2) = pins.no("K8");
-        let rhold = s.sym(p, "iec/contacts/no", (46.0, 120.0), s.tag("K8"));
-        let j2 = s.junction(p, (30.0, 144.0));
-        let rcoil = s.sym(p, "iec/coils/relay", (30.0, 160.0), s.tag("K8"));
-        let rf0 = s.feed_dir(p, "0V", (30.0, 180.0), false, true);
+        let rhold = s.sym(p, "iec/contacts/no", (46.0, 168.0), s.tag("K8"));
+        let j2 = s.junction(p, (30.0, 168.0));
+        let rcoil = s.sym(p, "iec/coils/relay", (30.0, 184.0), s.tag("K8"));
+        let rf0 = s.feed_dir(p, "0V", (30.0, 204.0), false, true);
         // Run rung: K8 in, then Start (make) or the run relay's own contact, to the run relay.
         let f24b = s.feed(p, "+24V", (80.0, 24.0), false);
         let (r3, r4) = pins.no("K8");
@@ -901,15 +919,38 @@ Sizes and ratings are planning values (estimate), not a verified design.",
         let lk = s.sym(p, "iec/contacts/no", (130.0, 40.0), s.tag("K10"));
         let lamp = s.sym(p, "iec/signalling/lamp_green", (130.0, 64.0), s.tag("H1"));
         let l0 = s.feed_dir(p, "0V", (130.0, 84.0), false, true);
+        // The two channels of the emergency stop, one relay each.
+        let (c11, c12) = pins.nc("S0");
+        let ca = s.feed(p, "+24V", (180.0, 24.0), false);
+        let s0 = s.sym(
+            p,
+            "iec/operators/emergency_stop",
+            (180.0, 40.0),
+            s.tag("S0"),
+        );
+        let ka = s.sym(p, "iec/coils/relay", (180.0, 64.0), s.tag("K6"));
+        let ca0 = s.feed_dir(p, "0V", (180.0, 84.0), false, true);
+        let (c21, c22) = pins.nc("S0");
+        let cb = s.feed(p, "+24V", (230.0, 24.0), false);
+        let s0b = s.sym(p, "iec/contacts/nc", (230.0, 40.0), s.tag("S0"));
+        let kb = s.sym(p, "iec/coils/relay", (230.0, 64.0), s.tag("K7"));
+        let cb0 = s.feed_dir(p, "0V", (230.0, 84.0), false, true);
         let w = |s: &mut Draft, a: String, b: String, via: &[(f64, f64)]| {
             s.wire(p, &a, &b, 0.75, via, None)
         };
-        w(s, format!("{f24}:1"), format!("{s0}:11"), &[]);
-        w(s, format!("{s0}:12"), format!("{s1}:11"), &[]);
+        w(s, format!("{ca}:1"), format!("{s0}:{c11}"), &[]);
+        w(s, format!("{s0}:{c12}"), format!("{ka}:A1"), &[]);
+        w(s, format!("{ka}:A2"), format!("{ca0}:1"), &[]);
+        w(s, format!("{cb}:1"), format!("{s0b}:{c21}"), &[]);
+        w(s, format!("{s0b}:{c22}"), format!("{kb}:A1"), &[]);
+        w(s, format!("{kb}:A2"), format!("{cb0}:1"), &[]);
+        w(s, format!("{f24}:1"), format!("{k6c}:{e1}"), &[]);
+        w(s, format!("{k6c}:{e2}"), format!("{k7c}:{e3}"), &[]);
+        w(s, format!("{k7c}:{e4}"), format!("{s1}:11"), &[]);
         w(s, format!("{s1}:12"), format!("{trip}:{k91}"), &[]);
         w(s, format!("{trip}:{k92}"), j1.clone(), &[]);
         w(s, j1.clone(), format!("{s2nc}:{s2n1}"), &[]);
-        w(s, j1, format!("{rhold}:{r1}"), &[(46.0, 112.0)]);
+        w(s, j1, format!("{rhold}:{r1}"), &[(46.0, 136.0)]);
         w(s, format!("{s2nc}:{s2n2}"), j2.clone(), &[]);
         w(s, format!("{rhold}:{r2}"), j2.clone(), &[(46.0, 144.0)]);
         w(s, j2, format!("{rcoil}:A1"), &[]);

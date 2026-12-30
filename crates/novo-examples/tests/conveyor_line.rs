@@ -239,6 +239,69 @@ fn a_downhill_belt_says_it_needs_a_brake_and_the_lamp_stays_on_the_plate() {
 /// emergency stop drops everything. This catches a change in the simulation of breaker or
 /// contactor contacts that would leave a generated line unable to start.
 #[test]
+fn the_emergency_stop_works_on_two_channels_that_both_drop() {
+    use novo_sim::walkthrough::{Action, Check, Step, Verdict, Walkthrough, run};
+    let mut rows = vec![row("Infeed"), row("Discharge")];
+    for r in &mut rows {
+        r.sensor = false;
+    }
+    let got = conveyor_from_rows(&rows, &input()).unwrap();
+    let spec = got.line.build_spec().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let coil = |t: f64, device: &str, on: bool, note: &str| Step {
+        t,
+        action: Action::Expect {
+            check: Check::Coil {
+                device: device.into(),
+                on,
+            },
+        },
+        note: note.into(),
+    };
+    let (k6, k7) = ("=CNV+CAB-K6", "=CNV+CAB-K7");
+    let w = Walkthrough {
+        format: 1,
+        name: "two channel emergency stop".into(),
+        description: String::new(),
+        tail: 0.5,
+        steps: vec![
+            coil(
+                0.5,
+                k6,
+                true,
+                "channel 1 relay is in while the button is released",
+            ),
+            coil(
+                0.5,
+                k7,
+                true,
+                "channel 2 relay is in while the button is released",
+            ),
+            Step {
+                t: 1.0,
+                action: Action::Operate {
+                    device: "=CNV+CAB-S0".into(),
+                    pin: None,
+                    operated: true,
+                },
+                note: String::new(),
+            },
+            coil(2.0, k6, false, "pressing the button drops channel 1"),
+            coil(2.0, k7, false, "pressing the button drops channel 2"),
+        ],
+    };
+    let report = run(doc.project(), &w);
+    let failed: Vec<String> = report
+        .steps
+        .iter()
+        .filter(|s| s.verdict == Verdict::Fail)
+        .map(|s| format!("t={} {}: {}", s.t, s.note, s.detail))
+        .collect();
+    assert!(failed.is_empty(), "{}", failed.join("\n"));
+}
+
+#[test]
 fn a_generated_line_starts_in_sequence_and_the_emergency_stop_drops_it() {
     use novo_sim::walkthrough::{Action, Check, Step, Verdict, Walkthrough, run};
     let mut rows = vec![row("Infeed"), row("Discharge")];
@@ -334,10 +397,12 @@ fn kit_examples() -> Vec<(&'static str, &'static str, Vec<BeltRow>, f64)> {
         (
             "conveyor-incline-feed",
             "Inclined feed with a drive (example)",
-            vec![
-                belt("Pick belt", 5.0, 600.0, 0.4, 20.0, 0.0, 0.0, false),
-                belt("Incline", 12.0, 600.0, 0.4, 20.0, 10.0, 0.0, true),
-            ],
+            vec![belt("Pick belt", 5.0, 600.0, 0.4, 20.0, 0.0, 0.0, false), {
+                // The example is named "with a drive": the inclined belt runs on a frequency drive.
+                let mut incline = belt("Incline", 12.0, 600.0, 0.4, 20.0, 10.0, 0.0, true);
+                incline.drive = "drive".into();
+                incline
+            }],
             5.0,
         ),
         (

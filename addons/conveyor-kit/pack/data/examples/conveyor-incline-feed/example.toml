@@ -72,7 +72,7 @@ blocks = 5
 
 [[strip]]
 tag = "=CNV+CAB-X1"
-blocks = 8
+blocks = 9
 
 [[strip]]
 tag = "=CNV+CAB-X2"
