@@ -361,11 +361,15 @@ jobs:
             dist/RELEASE-NOTES.md
           if-no-files-found: error
 
-  # Installs over a running copy, to record what an update does. A job of its own because setup can
-  # wait for ever on a copy that will not close, and a step timeout does not end that wait (it is on a
-  # process tree). A job timeout does. Nothing depends on this job, so it never holds up a release.
+  # Installs over a running copy, to record what an update does. It hangs: setup waits and the step
+  # timeout does not end it. The cause is not known yet. Until that is fixed it runs as a job of its own
+  # that nothing depends on, so it cannot hold up a build or a release; the job timeout ends it and it
+  # shows as not passed. Once fixed it goes back to blocking (drop continue-on-error, and make the
+  # release job need it).
   update-over-running-copy:
     needs: installer
+    # Never "skipped": without an installer the download fails and says so.
+    if: ${{ !cancelled() }}
     runs-on: windows-latest
     timeout-minutes: 12
     continue-on-error: true
