@@ -48,7 +48,6 @@ min = 1
 max = 40
 step = 1
 default = 8
-integer = true
 section = "Section"
 help = "Feeder units in one section."
 
@@ -61,7 +60,6 @@ min = 1
 max = 40
 step = 1
 default = 1
-integer = true
 section = "Section"
 help = "Sections of the lineup."
 

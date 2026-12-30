@@ -286,7 +286,8 @@ fn the_hall_feeders_give_the_fault_check_its_cables() {
             .map(|f| (&f.cable_article, f.cable_mm2))
             .collect::<Vec<_>>()
     );
-    assert_eq!(f[0].cable_mm2, Some(1.5));
+    // The cable is sized to the feeder's current by the lineup plan (4 mm2 for the first feeder).
+    assert_eq!(f[0].cable_mm2, Some(4.0));
     assert_eq!(setting_max_a(&f[0].setting), Some(5.0));
 }
 
