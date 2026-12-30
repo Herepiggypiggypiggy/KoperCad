@@ -294,3 +294,26 @@ fn a_shelf_of_thousands_of_equal_offcuts_does_not_drown_the_search() {
         .count();
     assert_eq!(used + p.unused_held.len(), held.len());
 }
+
+/// 10,000 pieces, on the stack a test thread gets: the search recurses once per piece, so a
+/// large project must not reach it.
+#[test]
+fn ten_thousand_pieces_are_planned_on_a_small_stack() {
+    let planned = std::thread::Builder::new()
+        .stack_size(256 * 1024)
+        .spawn(|| {
+            let material = Material::new(&[2000.0], 2.0, 100.0);
+            let demands: Vec<Demand> = (0..10_000)
+                .map(|id| Demand {
+                    id,
+                    length: 100.0 + (id % 37) as f64,
+                })
+                .collect();
+            let plan = plan(&material, &demands, &[]);
+            let cut: usize = plan.bins.iter().map(|b| b.cuts.len()).sum();
+            assert_eq!(cut, 10_000);
+            assert!(plan.budget_hit, "not claimed to be the cheapest");
+        })
+        .expect("thread");
+    planned.join().expect("no stack overflow");
+}

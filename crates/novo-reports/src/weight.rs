@@ -4,11 +4,14 @@
 //! (`weight_kg` on the device, else on its part) is used as it is. Everything else is a
 //! **planning value**, worked out from sizes and marked `estimate`: the shell and the plate as
 //! steel sheet, rails and ducts per metre, wire as copper plus insulation, and a device without a
-//! stated weight by the volume it takes. The lifting advice uses this program's own thresholds, not
-//! a standard. Weigh the cabinet before it is lifted over people.
+//! stated weight by the volume it takes. What is not weighed at all is listed. Because a sheet
+//! with guesses in it must not promise who can carry the cabinet, the lifting line only ever says
+//! to weigh it, or to use a lifting device when the figure is already heavy. No eye bolt load is
+//! given for the same reason. Weigh the cabinet before it is lifted over people.
 
 use novo_core::{AnyId, Device, Project, Structure, Value};
 use novo_layout::model::{candidates, device_depth, device_size, load};
+use novo_layout::spec::EnclosureSpec;
 use novo_layout::state::CabinetLayout;
 
 use crate::order::tag_cmp;
@@ -35,11 +38,8 @@ const ASSUMED_MM2: f64 = 1.5;
 /// A device without a stated weight: kg per litre of the box it takes.
 const DEVICE_KG_L: f64 = 0.9;
 const ASSUMED_DEPTH_MM: f64 = 70.0;
-/// Our own lifting thresholds, kg.
-const ONE_PERSON_KG: f64 = 20.0;
-const TWO_PEOPLE_KG: f64 = 40.0;
-/// How far the total can be off, as a share of its estimated part.
-const ESTIMATE_SPREAD: f64 = 0.3;
+/// Our own threshold, kg: above it the sheet says to use a lifting device.
+const HEAVY_KG: f64 = 40.0;
 
 /// The weight and lifting sheet (`weight`).
 pub struct WeightSheet;
@@ -80,15 +80,20 @@ fn number(v: &Value) -> Option<f64> {
     .filter(|x| x.is_finite() && *x > 0.0)
 }
 
-fn stated_weight(project: &Project, device: &Device) -> Option<f64> {
-    let own = device.properties.get("weight_kg").and_then(number);
-    own.or_else(|| {
-        device
-            .parts
-            .iter()
-            .filter_map(|p| project.part(*p))
-            .find_map(|p| p.properties.get("weight_kg").and_then(number))
-    })
+/// The weight of a device and whether the project states all of it: its own `weight_kg`, else
+/// the sum over its parts. When a part has none, the sum is only a lower figure.
+fn stated_weight(project: &Project, device: &Device) -> (f64, bool) {
+    if let Some(kg) = device.properties.get("weight_kg").and_then(number) {
+        return (kg, true);
+    }
+    let parts: Vec<Option<f64>> = device
+        .parts
+        .iter()
+        .filter_map(|p| project.part(*p))
+        .map(|p| p.properties.get("weight_kg").and_then(number))
+        .collect();
+    let sum = parts.iter().flatten().sum();
+    (sum, !parts.is_empty() && parts.iter().all(Option::is_some))
 }
 
 fn device_items(
@@ -105,15 +110,12 @@ fn device_items(
         .into_iter()
         .map(|d| {
             let size = device_size(project, d);
-            let (kg, stated) = match stated_weight(project, d) {
-                Some(kg) => (kg, true),
-                None => {
-                    let depth = device_depth(project, d).unwrap_or(ASSUMED_DEPTH_MM);
-                    (
-                        size.width * size.height * depth / 1.0e6 * DEVICE_KG_L,
-                        false,
-                    )
-                }
+            let (known, stated) = stated_weight(project, d);
+            let kg = if stated {
+                known
+            } else {
+                let depth = device_depth(project, d).unwrap_or(ASSUMED_DEPTH_MM);
+                (size.width * size.height * depth / 1.0e6 * DEVICE_KG_L).max(known)
             };
             let at = layout.and_then(|l| {
                 l.placements
@@ -181,15 +183,30 @@ fn build_items(layout: &CabinetLayout) -> Vec<Item> {
 
 /// `estimated`: some of the weight is a guess, so no number of people is promised for a load
 /// light enough to carry by hand.
-fn lift_advice(kg: f64, estimated: bool) -> &'static str {
-    if estimated && kg <= TWO_PEOPLE_KG {
+/// What the sheet knows it leaves out of the total.
+fn not_weighed(cabinet: &Structure, layout: Option<&CabinetLayout>) -> Vec<&'static str> {
+    let mut out = Vec::new();
+    if layout.and_then(|l| l.enclosure).is_none() {
+        out.push("enclosure shell and door: no enclosure size");
+    }
+    if layout.is_none() {
+        out.push("mounting plate: none set");
+    }
+    if layout.is_some_and(|l| !l.busbars.is_empty()) {
+        out.push("busbars");
+    }
+    if !EnclosureSpec::read(&cabinet.properties).parts.is_empty() {
+        out.push("rails and ducts fitted at the factory");
+    }
+    out.push("frame, side panels, plinth, outside cables");
+    out
+}
+
+fn lift_advice(kg: f64) -> &'static str {
+    if kg <= HEAVY_KG {
         "Weigh it first, then decide how to carry it."
-    } else if kg <= ONE_PERSON_KG {
-        "One person can carry it."
-    } else if kg <= TWO_PEOPLE_KG {
-        "Two people, or a trolley."
     } else {
-        "Use a lifting device on the enclosure's eye bolts or a pallet truck."
+        "Use a lifting device; weigh it first."
     }
 }
 
@@ -209,7 +226,15 @@ impl Report for WeightSheet {
     fn dependencies(&self) -> Dependencies {
         use novo_core::EntityKind::*;
         Dependencies::on(&[
-            Device, Part, Structure, Rail, Wire, Terminal, Cable, Potential,
+            Device,
+            Part,
+            Structure,
+            Rail,
+            Wire,
+            Terminal,
+            Cable,
+            Potential,
+            CabinetPlacement,
         ])
     }
 
@@ -282,7 +307,6 @@ fn section(cabinet: &Structure, layout: Option<&CabinetLayout>, items: &[Item]) 
     }
     let total: f64 = items.iter().map(|i| i.kg).sum();
     let estimated: f64 = items.iter().filter(|i| !i.stated).map(|i| i.kg).sum();
-    let spread = estimated * ESTIMATE_SPREAD;
     let tenth = |kg: f64| (kg * 10.0).round() / 10.0;
     let mut line = |name: &str, quantity: String, kg: Option<f64>, basis: &str| {
         s.push(
@@ -297,7 +321,11 @@ fn section(cabinet: &Structure, layout: Option<&CabinetLayout>, items: &[Item]) 
     };
     line(
         "Total",
-        format!("{:.0} to {:.0} kg", total - spread, total + spread),
+        if estimated > 0.0 {
+            "estimate, can be more".into()
+        } else {
+            "of what is listed".into()
+        },
         Some(total),
         if estimated > 0.0 {
             "estimate"
@@ -305,25 +333,7 @@ fn section(cabinet: &Structure, layout: Option<&CabinetLayout>, items: &[Item]) 
             "stated"
         },
     );
-    // The heavy end of the range decides how it is carried.
-    line(
-        "Lifting",
-        lift_advice(total + spread, estimated > 0.0).into(),
-        None,
-        "own rule",
-    );
-    if total + spread > TWO_PEOPLE_KG {
-        // Two eye bolts, slings at 60 degrees to the horizontal.
-        let per_bolt = (total + spread) / (2.0 * 60f64.to_radians().sin());
-        line(
-            "Load per eye bolt",
-            "two bolts, slings at 60°".into(),
-            Some(per_bolt),
-            "estimate",
-        );
-    }
     if estimated > 0.0 {
-        // The advice above rests on these, so the sheet says so itself.
         line(
             "Estimated part",
             format!("{estimated:.0} of {total:.0} kg is estimated"),
@@ -331,6 +341,10 @@ fn section(cabinet: &Structure, layout: Option<&CabinetLayout>, items: &[Item]) 
             "estimate",
         );
     }
+    for what in not_weighed(cabinet, layout) {
+        line("Not weighed", what.into(), None, "own rule");
+    }
+    line("Lifting", lift_advice(total).into(), None, "own rule");
     line(
         "Before lifting",
         "weigh it before lifting over people".into(),
@@ -420,7 +434,6 @@ mod tests {
         assert_eq!(total[2], "56.4");
         assert_eq!(total[3], "estimate");
         assert!(row(&rows, "Lifting")[1].contains("lifting device"));
-        assert!(rows.iter().any(|r| r[0] == "Load per eye bolt"));
         assert!(row(&rows, "Estimated part")[1].ends_with("kg is estimated"));
         assert!(row(&rows, "Before lifting")[1].contains("weigh it"));
     }
@@ -434,11 +447,33 @@ mod tests {
     }
 
     #[test]
-    fn a_guessed_weight_never_says_one_person_can_carry_it() {
-        assert!(lift_advice(5.0, true).starts_with("Weigh it first"));
-        assert!(lift_advice(30.0, true).starts_with("Weigh it first"));
-        assert_eq!(lift_advice(5.0, false), "One person can carry it.");
-        assert!(lift_advice(50.0, true).contains("lifting device"));
+    fn the_sheet_never_says_who_can_carry_it() {
+        for kg in [1.0, 20.0, 40.0] {
+            assert!(lift_advice(kg).starts_with("Weigh it first"), "{kg}");
+        }
+        assert!(lift_advice(41.0).contains("lifting device"));
+        let rows = rows(&project(Some(1.0)));
+        assert!(rows.iter().all(|r| !r[1].contains("person")));
+        assert!(rows.iter().all(|r| r[0] != "Load per eye bolt"));
+        assert!(rows.iter().any(|r| r[0] == "Not weighed"));
+    }
+
+    #[test]
+    fn a_cabinet_without_a_plate_says_what_is_not_weighed() {
+        let mut project = Project::new("t");
+        project
+            .transact("cabinet", |tx| {
+                tx.add_structure("+CAB1".parse()?, "", true)?;
+                let device = tx.add_device("+CAB1-K1".parse()?, "")?;
+                tx.set_property(device, "weight_kg", Some(Value::Float(5.0)))?;
+                Ok(())
+            })
+            .unwrap();
+        let rows = rows(&project);
+        let missing: Vec<_> = rows.iter().filter(|r| r[0] == "Not weighed").collect();
+        assert!(missing.iter().any(|r| r[1].contains("no enclosure size")));
+        assert!(missing.iter().any(|r| r[1].contains("mounting plate")));
+        assert!(row(&rows, "Lifting")[1].starts_with("Weigh it first"));
     }
 
     #[test]

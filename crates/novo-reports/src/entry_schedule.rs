@@ -38,7 +38,16 @@ impl Report for EntrySchedule {
 
     fn dependencies(&self) -> Dependencies {
         use novo_core::EntityKind::*;
-        Dependencies::on(&[Device, Part, Structure, Wire, Terminal, Cable, Potential])
+        Dependencies::on(&[
+            Device,
+            Part,
+            Structure,
+            Wire,
+            Terminal,
+            Cable,
+            Potential,
+            CabinetPlacement,
+        ])
     }
 
     fn generate(&self, project: &Project) -> ReportOutput {
@@ -86,14 +95,14 @@ fn section(
     cabinet: &Structure,
     order: &mut BTreeMap<String, (i64, i64)>,
 ) -> Option<Section> {
-    let (list, _) = ep::read(project, cabinet.id);
+    let (list, unread) = ep::read(project, cabinet.id);
     let needs: Vec<CableNeed> = ep::leaving(project, cabinet.id)
         .into_iter()
         .filter_map(|(id, (x, y))| {
             novo_routing::entry::cable_need(project, id, novo_routing::Point::new(x, y))
         })
         .collect();
-    if list.is_empty() && needs.is_empty() {
+    if list.is_empty() && needs.is_empty() && unread.is_empty() {
         return None;
     }
     let assignment = entries::assign(&list, &needs);
@@ -163,6 +172,11 @@ fn section(
             notes.extend(note_of(&a.cable));
             push(&a.cable, diameter(n), notes);
         }
+        // A cable the designer wrote in this entry that is not wired out yet still takes it.
+        for cable in e.cables.iter().filter(|c| need_of(c).is_none()) {
+            used = true;
+            push(cable, Cell::Empty, vec!["not wired yet".to_owned()]);
+        }
         let count = order.entry(size.clone()).or_default();
         if used {
             count.0 += 1;
@@ -196,13 +210,19 @@ fn section(
             vec![],
         );
     }
+    // An entry that cannot be read is on no drawing: say so rather than leave it out.
+    for problem in unread {
+        let mut cells = vec![Cell::Empty; 7];
+        cells.push(Cell::Text(problem));
+        s.push(cells, vec![]);
+    }
     Some(s)
 }
 
 fn size_text(e: &Entry) -> String {
     match e.size {
         Size::Gland(g) => g.name.to_owned(),
-        Size::Hole { dia_mm } => format!("hole {dia_mm:.0} mm"),
+        Size::Hole { dia_mm } => format!("hole {} mm", crate::enclosure_sheet::mm(dia_mm)),
     }
 }
 

@@ -192,23 +192,37 @@ impl NovoApp {
                 .any(|s| s.key != "none" && !s.rows.is_empty())
         })
         .collect();
+        let has = |id: &str| extra.iter().any(|r| r.report == id);
+        let (entries, weight) = (has(EntrySchedule::ID), has(WeightSheet::ID));
         let strips_line = parts
             .iter_mut()
             .find(|p| p.what == STRIPS_LINE)
             .filter(|_| !extra.is_empty());
         let named = strips_line.is_some();
         if let Some(line) = strips_line {
-            line.what = "Terminal strips, cable entries, weight";
+            line.what = match (entries, weight) {
+                (true, true) => "Terminal strips, cable entries, weight",
+                (true, false) => "Terminal strips and cable entries",
+                _ => "Terminal strips and weight",
+            };
+            if weight {
+                line.basis = "Drawing and layout; weights estimated";
+            }
         }
         for (i, report) in extra.into_iter().enumerate() {
             parts.push(Part {
-                what: if i == 0 && !named {
-                    "Cable entries and weight"
-                } else {
-                    ""
+                what: match (i == 0 && !named, entries, weight) {
+                    (false, ..) => "",
+                    (true, true, true) => "Cable entries and weight",
+                    (true, true, false) => "Cable entries",
+                    _ => "Weight and lifting",
                 },
                 print: "A4, any printer",
-                basis: "Cabinet layout; see notes",
+                basis: if weight {
+                    "Cabinet layout; weights estimated"
+                } else {
+                    "Cabinet layout; see notes"
+                },
                 report,
             });
         }

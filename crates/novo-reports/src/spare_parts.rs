@@ -7,7 +7,7 @@
 
 use std::collections::BTreeMap;
 
-use novo_core::{AnyId, Device, Part, PartId, Project};
+use novo_core::{AnyId, Device, DeviceKind, Part, PartId, Project};
 
 use crate::report::{Dependencies, Report};
 use crate::table::{Cell, Column, ReportOutput, Section};
@@ -27,6 +27,7 @@ enum Kind {
     Lamp,
     Control,
     Supply,
+    Plc,
 }
 
 impl Kind {
@@ -38,6 +39,7 @@ impl Kind {
             Kind::Lamp => "Lamp",
             Kind::Control => "Switch or button",
             Kind::Supply => "Power supply",
+            Kind::Plc => "PLC module",
         }
     }
 
@@ -48,7 +50,7 @@ impl Kind {
             Kind::Fuse => share(5).max(3),
             Kind::Lamp => share(5).max(2),
             Kind::Protection | Kind::Switching | Kind::Control => share(10),
-            Kind::Supply => 1,
+            Kind::Supply | Kind::Plc => 1,
         }
     }
 }
@@ -77,13 +79,24 @@ fn kind_of(device: &Device, part: &Part) -> Option<Kind> {
     if text.contains("fuse holder") {
         return None;
     }
+    if device.kind == DeviceKind::Plc {
+        return Some(Kind::Plc);
+    }
     let letter = device.tag.product.last()?.chars().next()?;
     Some(match letter.to_ascii_uppercase() {
         'F' => Kind::Protection,
         'K' => Kind::Switching,
         // Q covers breakers, main switches and contactors alike, so the part says which.
         'Q' => q_kind(&text),
-        'P' | 'H' => Kind::Lamp,
+        // P is also the letter of meters and panels, H of horns: only a lamp is a lamp.
+        'P' | 'H'
+            if ["lamp", "indicator", "light", "beacon"]
+                .iter()
+                .any(|w| text.contains(w)) =>
+        {
+            Kind::Lamp
+        }
+        'T' if text.contains("power supply") => Kind::Supply,
         'S' => Kind::Control,
         'G' => Kind::Supply,
         _ => return None,

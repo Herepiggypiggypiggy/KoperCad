@@ -78,10 +78,10 @@ fn the_packet_has_a_cover_then_the_parts_and_the_cover_names_the_right_pages() {
         "{cover}"
     );
     // The sheets for wiring the cables in and moving the cabinet are in, on one-page cover.
-    assert!(
-        cover.contains("cable entries, weight") || cover.contains("Cable entries and weight"),
-        "{cover}"
-    );
+    // Only the sheets that are there are named: no cable entry and no terminal strip here.
+    assert!(cover.contains("Weight and lifting"), "{cover}");
+    assert!(!cover.contains("cable entries"), "{cover}");
+    assert!(cover.contains("weights estimated"), "{cover}");
     assert!(
         pages
             .iter()

@@ -13,4 +13,5 @@ expect "Mounting plate (steel sheet)"
 expect "Total"
 expect "Weigh it first, then decide how to carry it."
 expect "Before lifting"
+expect "Not weighed"
 check_layout

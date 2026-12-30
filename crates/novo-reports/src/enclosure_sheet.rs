@@ -18,6 +18,12 @@ use crate::order::tag_cmp;
 use crate::report::{Dependencies, Report};
 use crate::table::{Cell, Column, ReportOutput, Section};
 
+/// A length to a tenth of a millimetre, without a trailing `.0`: a supplier drills what is
+/// printed, so 22.5 must not become 22.
+pub(crate) fn mm(v: f64) -> String {
+    novo_util::fmt::trim_decimals(v, 1)
+}
+
 /// The enclosure order sheet (`enclosure`).
 pub struct EnclosureSheet;
 
@@ -79,11 +85,18 @@ fn section(project: &Project, cabinet: &Structure) -> Section {
     if !spec.ip.is_empty() {
         row("Degree of protection (IP)", spec.ip.clone(), "");
     }
+    if let (Some(w), Some(h), Some(d)) = (&spec.width, &spec.height, &spec.depth) {
+        row(
+            "Outside size, width x height x depth",
+            format!("{} x {} x {} mm", mm(w.value), mm(h.value), mm(d.value)),
+            "",
+        );
+    }
     match layout.as_ref().and_then(|l| l.enclosure) {
         Some(e) => {
             row(
-                "Enclosure, width x height x depth",
-                format!("{:.0} x {:.0} x {:.0} mm", e.width, e.height, e.depth),
+                "Inside size, width x height x depth",
+                format!("{} x {} x {} mm", mm(e.width), mm(e.height), mm(e.depth)),
                 "",
             );
             row("Door", e.door.map_or("none", |_| "with door").into(), "");
@@ -102,7 +115,7 @@ fn section(project: &Project, cabinet: &Structure) -> Section {
     if let Some(p) = cabinet.plate {
         row(
             "Mounting plate",
-            format!("{:.0} x {:.0} mm", p.width, p.height),
+            format!("{} x {} mm", mm(p.width), mm(p.height)),
             "",
         );
     }
@@ -120,22 +133,25 @@ fn section(project: &Project, cabinet: &Structure) -> Section {
     let mut holes: BTreeMap<(&'static str, String), usize> = BTreeMap::new();
     for e in &list {
         let size = match e.size {
-            Size::Gland(g) => format!("gland {}", g.name),
-            Size::Hole { dia_mm } => format!("hole {dia_mm:.0} mm"),
+            Size::Gland(g) => format!("gland {} (hole {} mm)", g.name, mm(g.hole_mm)),
+            Size::Hole { dia_mm } => format!("hole {} mm", mm(dia_mm)),
         };
         *holes.entry((e.side.key(), size)).or_default() += 1;
     }
     for ((wall, size), n) in holes {
         row(&format!("Holes, {wall}"), format!("{n} x {size}"), "");
     }
+    if !list.is_empty() {
+        row("Hole positions", "see the cable entry schedule".into(), "");
+    }
     for o in layout.iter().flat_map(|l| &l.openings) {
         let shape = match o.shape {
-            OpeningShape::Round { dia } => format!("round {dia:.0} mm"),
-            OpeningShape::Rect { w, h } => format!("{w:.0} x {h:.0} mm"),
+            OpeningShape::Round { dia } => format!("round {} mm", mm(dia)),
+            OpeningShape::Rect { w, h } => format!("{} x {} mm", mm(w), mm(h)),
         };
         row(
             &format!("Opening {}", o.name),
-            format!("{shape} at {:.0}, {:.0}", o.x, o.y),
+            format!("{shape} at {}, {}", mm(o.x), mm(o.y)),
             &o.surface,
         );
     }
@@ -190,7 +206,75 @@ mod tests {
         let rows = EnclosureSheet.generate(&project).sections[0].text_rows();
         let find = |item: &str| rows.iter().find(|r| r[0] == item).map(|r| r[1].clone());
         assert_eq!(find("Mounting plate").as_deref(), Some("500 x 600 mm"));
-        assert_eq!(find("Holes, bottom").as_deref(), Some("2 x gland M20"));
+        assert_eq!(
+            find("Holes, bottom").as_deref(),
+            Some("2 x gland M20 (hole 20.5 mm)")
+        );
         assert_eq!(find("Enclosure size").as_deref(), Some("not set"));
+    }
+
+    /// What goes to the supplier is what the design says.
+    #[test]
+    fn the_sizes_on_the_sheet_are_the_sizes_of_the_design() {
+        use novo_layout::enclosure::Enclosure;
+        use novo_layout::model::set_enclosure;
+        let mut project = Project::new("t");
+        let cab = project
+            .transact("cabinet", |tx| {
+                let cab = tx.add_structure("+CAB1".parse()?, "", true)?;
+                tx.update::<Structure>(cab, |s| {
+                    s.plate = Some(MountingPlate {
+                        width: 250.0,
+                        height: 350.0,
+                        margin: 0.0,
+                    });
+                })?;
+                set_enclosure(
+                    tx,
+                    cab,
+                    &Enclosure {
+                        width: 292.0,
+                        height: 392.0,
+                        depth: 192.0,
+                        plate_setback: 0.0,
+                        door: None,
+                        front_clearance: None,
+                        hinge_side_clearance: None,
+                    },
+                )?;
+                tx.set_property(
+                    cab,
+                    novo_layout::entries::key("R1"),
+                    Some(Value::Text("roof 100 0 hole 22.5".into())),
+                )?;
+                Ok(cab)
+            })
+            .unwrap()
+            .0;
+        let spec = EnclosureSpec::read(&project.get::<Structure>(cab).unwrap().properties);
+        let inside = load(&project, cab).and_then(|l| l.enclosure).unwrap();
+        let rows = EnclosureSheet.generate(&project).sections[0].text_rows();
+        let find = |item: &str| rows.iter().find(|r| r[0] == item).map(|r| r[1].clone());
+        assert_eq!(
+            find("Inside size, width x height x depth"),
+            Some(format!(
+                "{} x {} x {} mm",
+                mm(inside.width),
+                mm(inside.height),
+                mm(inside.depth)
+            ))
+        );
+        if let (Some(w), Some(h), Some(d)) = (spec.width, spec.height, spec.depth) {
+            assert_eq!(
+                find("Outside size, width x height x depth"),
+                Some(format!(
+                    "{} x {} x {} mm",
+                    mm(w.value),
+                    mm(h.value),
+                    mm(d.value)
+                ))
+            );
+        }
+        assert_eq!(find("Holes, roof").as_deref(), Some("1 x hole 22.5 mm"));
     }
 }

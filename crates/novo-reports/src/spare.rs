@@ -38,7 +38,16 @@ impl Report for SpareCapacity {
     fn dependencies(&self) -> Dependencies {
         use novo_core::EntityKind::*;
         Dependencies::on(&[
-            Device, Part, Structure, Rail, Wire, Terminal, Cable, Potential, Symbol,
+            Device,
+            Part,
+            Structure,
+            Rail,
+            Wire,
+            Terminal,
+            Cable,
+            Potential,
+            Symbol,
+            CabinetPlacement,
         ])
     }
 
@@ -86,7 +95,7 @@ impl Report for SpareCapacity {
                 let note = if taken > r.length { "does not fit" } else { "" };
                 row(
                     &mut s,
-                    &format!("Rail R{}", i + 1),
+                    &novo_layout::marks::rail_name(i + 1),
                     r.length,
                     taken,
                     "mm",
@@ -224,7 +233,7 @@ mod tests {
             })
             .unwrap();
         let rows = SpareCapacity.generate(&project).sections[0].text_rows();
-        assert_eq!(rows[0][0], "Rail R1");
+        assert_eq!(rows[0][0], "Rail 1");
         assert_eq!(rows[0][1], "400 mm");
         assert_eq!(rows[0][4], "100");
     }
