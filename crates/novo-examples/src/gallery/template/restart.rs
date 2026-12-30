@@ -28,6 +28,9 @@ const BUTTON: &str = "iec/operators/pushbutton_nc";
 /// The columns of the chains on a motion page, mm from the left.
 const ZERO_X: f64 = 392.0;
 const TRIP_X: f64 = 404.0;
+/// The left chain ends at least this low: below the circuits, so the point it goes to is
+/// written to its left instead of past the frame.
+const ZERO_END_Y: f64 = 188.0;
 
 fn tag_of(tx: &Tx<'_>, symbol: SymbolId) -> Option<String> {
     let project = tx.project();
@@ -69,8 +72,29 @@ fn next_names(tx: &Tx<'_>, device: &str, make: bool) -> [String; 2] {
 }
 
 /// One column of break contacts from the interruption point `from` down to `to`.
-fn column(kit: &mut Kit<'_, '_>, x: f64, from: &str, to: &str, items: &[(String, String)]) {
+///
+/// The two chains stand side by side at the right of the page, so the point each comes from is
+/// written to the left, clear of the frame, and the left chain's (`lower` mm) stands below.
+/// The chain ends at `floor` or lower, so the right chain's end can stand below the left one's;
+/// returns where it ended.
+fn column(
+    kit: &mut Kit<'_, '_>,
+    x: f64,
+    lower: f64,
+    floor: f64,
+    from: &str,
+    to: &str,
+    items: &[(String, String)],
+) -> f64 {
     let mut col = kit.rung_from_interruption(from, x);
+    if let End::Idx(point, _) = col.last {
+        kit.tx
+            .update::<SymbolInstance>(point, |s| {
+                s.placement.mirrored = true;
+                s.placement.origin.y += lower;
+            })
+            .expect("chain point");
+    }
     for (key, device) in items {
         let names = next_names(kit.tx(), device, key.ends_with("contacts/no"));
         let s = kit.put_child(key, (x, col.y), device, &names);
@@ -78,8 +102,10 @@ fn column(kit: &mut Kit<'_, '_>, x: f64, from: &str, to: &str, items: &[(String,
         col.last = End::Idx(s, 1);
         col.y += 24.0;
     }
-    let end = kit.ip(to, (x, col.y - 2.0), false);
+    let at = (col.y - 2.0).max(floor);
+    let end = kit.ip(to, (x, at), false);
     kit.link(col.last, End::Idx(end, 0), &[]);
+    at
 }
 
 /// Symbol key and device tag of each contact a chain takes.
@@ -135,17 +161,28 @@ pub(super) fn add(kit: &mut Kit<'_, '_>, main: PageId, motions: &[PageId]) -> Mo
             }
         };
         let to = |chain: &str| format!("CRANE-{chain}-{}", i + 1);
+        let mut zero_end = 0.0;
         if !zero.is_empty() {
-            column(
+            zero_end = column(
                 kit,
                 ZERO_X,
+                12.0,
+                ZERO_END_Y,
                 &from("ZERO", "CRANE-ZERO-0"),
                 &to("ZERO"),
                 &zero,
             );
         }
         if !trip.is_empty() {
-            column(kit, TRIP_X, &from("TRIP", CONTROL), &to("TRIP"), &trip);
+            column(
+                kit,
+                TRIP_X,
+                0.0,
+                zero_end + 12.0,
+                &from("TRIP", CONTROL),
+                &to("TRIP"),
+                &trip,
+            );
         }
     }
     kit.on(main);

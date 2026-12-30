@@ -182,17 +182,17 @@ fn connect_supply(
     sheet.phase(&mains, 1, "-F1", "fuse_2p", "3")?;
     sheet.earth(&mains, "", "terminal_pe", "1")?;
     // Aside: the breaker under the supply's other pole is where the name would go.
-    sheet.take_aside(RETURN, "-G1", "power_supply_dc", "L-", 20.0)?;
-    sheet.take_down(CONTROL, "-F3", "mcb_1p", "2")?;
+    sheet.take_aside(RETURN, "-G1", "power_supply_dc", "L-", 20.0, 0)?;
+    sheet.take_down(CONTROL, "-F3", "mcb_1p", "2", 0)?;
     if let Some(page) = levels {
         kit.on(page);
         let mut sheet = Sheet {
             kit: &mut kit,
             page,
         };
-        sheet.bring_down(CONTROL, "", "mcb_1p", "1")?;
+        sheet.bring_down(CONTROL, "", "mcb_1p", "1", 0)?;
         for relay in ["-K1", "-K2"] {
-            sheet.take_down(RETURN, relay, "coils/relay", "A2")?;
+            sheet.take_down(RETURN, relay, "coils/relay", "A2", 0)?;
         }
     }
     for (index, &page) in feeders.iter().enumerate() {
@@ -218,8 +218,8 @@ fn connect_supply(
                     drive_fault_lamp(&mut sheet, index, zero)?;
                 }
                 if options.extra {
-                    sheet.bring_down(CONTROL, "", "mcb_1p", "1")?;
-                    sheet.take_down(RETURN, "", "coils/relay", "A2")?;
+                    sheet.bring_down(CONTROL, "", "mcb_1p", "1", 0)?;
+                    sheet.take_down(RETURN, "", "coils/relay", "A2", 0)?;
                 }
             }
             Plant::ControlCentre => {

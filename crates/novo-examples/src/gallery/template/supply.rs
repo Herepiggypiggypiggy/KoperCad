@@ -145,16 +145,19 @@ impl Page<'_, '_, '_> {
         Ok(())
     }
 
-    /// Brings the node `node` to a pin from above.
+    /// Brings the node `node` to a pin from above. `row` lifts the point by [`NAME_ROW`] per
+    /// step: of points side by side, the left ones stand higher so their names stay clear.
     pub(super) fn bring_down(
         &mut self,
         node: &str,
         device: &str,
         symbol: &str,
         name: &str,
+        row: u8,
     ) -> ModelResult<()> {
         let to = self.pin(device, symbol, name)?;
-        let ip = self.kit.ip(node, (to.2.x, to.2.y - 12.0), true);
+        let y = to.2.y - 12.0 - f64::from(row) * NAME_ROW;
+        let ip = self.kit.ip(node, (to.2.x, y), true);
         self.join((ip, "1"), &to);
         Ok(())
     }
@@ -168,27 +171,34 @@ impl Page<'_, '_, '_> {
         symbol: &str,
         name: &str,
         aside: f64,
+        row: u8,
     ) -> ModelResult<()> {
         let to = self.pin(device, symbol, name)?;
-        let ip = self.kit.ip(node, (to.2.x + aside, to.2.y + 12.0), false);
+        let y = to.2.y + 12.0 + f64::from(row) * NAME_ROW;
+        let ip = self.kit.ip(node, (to.2.x + aside, y), false);
         self.join((ip, "1"), &to);
         Ok(())
     }
 
-    /// Takes a pin down to the node `node`.
+    /// Takes a pin down to the node `node`; `row` as in [`Self::bring_down`], downwards.
     pub(super) fn take_down(
         &mut self,
         node: &str,
         device: &str,
         symbol: &str,
         name: &str,
+        row: u8,
     ) -> ModelResult<()> {
         let to = self.pin(device, symbol, name)?;
-        let ip = self.kit.ip(node, (to.2.x, to.2.y + 12.0), false);
+        let y = to.2.y + 12.0 + f64::from(row) * NAME_ROW;
+        let ip = self.kit.ip(node, (to.2.x, y), false);
         self.join((ip, "1"), &to);
         Ok(())
     }
 }
+
+/// Between two rows of interruption points, in mm: the name and the cross reference under it.
+const NAME_ROW: f64 = 8.0;
 
 /// Gives every connection of `node` a name of its own, `node-1`, `node-2` and on, so that each
 /// name joins two interruption points: a name shared by more is a branch, which tools that pair
