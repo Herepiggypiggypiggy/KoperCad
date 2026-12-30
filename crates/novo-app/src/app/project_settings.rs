@@ -7,6 +7,10 @@ use novo_symbols::Pack;
 
 use super::NovoApp;
 
+/// What the NFPA symbol set is called where it is offered. We hold no copy of
+/// NFPA 79 or ANSI Y32.2, so it is not presented as either (CHW-202).
+pub(super) const NFPA_LABEL: &str = "NFPA-style (not verified)";
+
 impl NovoApp {
     /// The project's drawing standard; IEC when the project does not say.
     pub(super) fn standard(&self) -> Pack {
@@ -230,18 +234,13 @@ impl NovoApp {
                     let (changed, segments) = novo_theme::widgets::segmented_with_rects(
                         ui,
                         &mut index,
-                        &["IEC 60617", "NFPA 79 / ANSI Y32.2"],
+                        &["IEC 60617", NFPA_LABEL],
                     );
                     if changed {
                         pack = if index == 1 { Pack::Nfpa } else { Pack::Iec };
                     }
                     if let Some((rect, clicked)) = segments.get(1) {
-                        marks.push((
-                            "settings.standard.nfpa",
-                            *rect,
-                            "NFPA 79 / ANSI Y32.2",
-                            *clicked,
-                        ));
+                        marks.push(("settings.standard.nfpa", *rect, NFPA_LABEL, *clicked));
                     }
                     ui.add_space(8.0);
                     flag_asked = super::flags::shell::flag_row(ui, &mine);
@@ -400,7 +399,10 @@ fn switch_section(
     if plan.rekey.is_empty() && plan.without_counterpart.is_empty() {
         return false;
     }
-    let name = plan.pack.standard();
+    let name = match plan.pack {
+        Pack::Nfpa => NFPA_LABEL,
+        Pack::Iec => plan.pack.standard(),
+    };
     super::dialog_ui::section(ui, "Placed symbols", false);
     let mut pressed = false;
     if !plan.rekey.is_empty() {

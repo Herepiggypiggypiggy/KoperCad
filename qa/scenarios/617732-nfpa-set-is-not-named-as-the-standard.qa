@@ -1,0 +1,19 @@
+@title The NFPA symbol set is offered as NFPA-style, not as the standard (CHW-202)
+@area Settings
+@sizes 1366x768
+open_starter_example
+wait 30
+key ctrl+k
+wait 4
+text Drawing standard
+wait 6
+key Enter
+wait 30
+expect "NFPA-style (not verified)"
+expect_not "NFPA 79"
+shot settings
+check_layout
+click_text "NFPA-style (not verified)"
+wait 30
+shot switched
+check_layout
