@@ -149,6 +149,15 @@ impl NovoApp {
                         earned.extend(certificate(title, catalog.level_lessons(programme)));
                     }
                 }
+                // Said also beside certificates: someone who did every lesson there is would
+                // otherwise not know why a course or level has none.
+                let unwritten = catalog
+                    .programmes
+                    .iter()
+                    .any(|p| !catalog.level_written(p));
+                if unwritten {
+                    ui.weak(self.learn.say("certificate_unwritten"));
+                }
                 if earned.is_empty() {
                     ui.weak(self.learn.say("certificate_none"));
                 } else {
@@ -197,11 +206,14 @@ impl NovoApp {
                             1 => name.clone(),
                             n => format!("{name} \u{d7}{n}"),
                         };
-                        egui::Frame::new()
-                            .stroke(egui::Stroke::new(1.0, m.edge))
-                            .corner_radius(8)
-                            .inner_margin(egui::Margin::symmetric(8, 2))
-                            .show(ui, |ui| ui.label(egui::RichText::new(chip).color(m.text)));
+                        // One widget each, so a chip that does not fit goes to the next line.
+                        ui.add(
+                            egui::Button::new(egui::RichText::new(chip).color(m.text))
+                                .sense(egui::Sense::hover())
+                                .fill(egui::Color32::TRANSPARENT)
+                                .stroke(egui::Stroke::new(1.0, m.edge))
+                                .corner_radius(8),
+                        );
                     }
                 });
 

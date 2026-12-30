@@ -3052,10 +3052,6 @@ impl NovoApp {
         self.learn.hints_shown = (self.learn.hints_shown + 1).min(total);
     }
 
-    /// The card's Skip: does the step for the learner when its `solve` is
-    /// something the editor can carry out, so the steps after it still find
-    /// their parts, then moves on. A step that cannot be done for them is
-    /// skipped as before.
     /// "Do it for me" did something: the card says so, and the run does not count for a
     /// certificate.
     fn learn_mark_helped(&mut self) {
@@ -3065,6 +3061,10 @@ impl NovoApp {
         }
     }
 
+    /// The card's Skip: does the step for the learner when its `solve` is
+    /// something the editor can carry out, so the steps after it still find
+    /// their parts, then moves on. A step that cannot be done for them is
+    /// skipped as before.
     pub(in crate::app) fn learn_skip(&mut self, ctx: &egui::Context) {
         if self.learn.hand.is_some() {
             return;
@@ -3446,7 +3446,12 @@ impl NovoApp {
             return;
         }
         match id {
-            "help.learn" => match argument.map(str::trim).filter(|a| !a.is_empty()) {
+            "help.learn" => match {
+                // My progress and Review would stay on top of what is asked for.
+                self.learn.review_open = false;
+                self.learn.progress_open = false;
+                argument.map(str::trim).filter(|a| !a.is_empty())
+            } {
                 Some(words) => match self.learn_best_match(words) {
                     Some(lesson) => self.start_lesson(&lesson),
                     None => {

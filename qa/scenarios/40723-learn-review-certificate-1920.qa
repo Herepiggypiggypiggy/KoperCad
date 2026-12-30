@@ -1,7 +1,7 @@
 @title Learn: a question comes back for review and a finished course gives a certificate, 1920x1080
 @sizes 1920x1080
 @area Learn
-# The progress file is seeded: one finished course (TIN-209) and one question due for review.
+# The progress file is seeded: all of Lead and the course TIN-209 finished, one question due.
 learn_progress qa/fixtures/learn-review-certificate.json
 open_starter_example
 wait 20

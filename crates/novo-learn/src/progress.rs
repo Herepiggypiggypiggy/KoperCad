@@ -43,7 +43,7 @@ pub struct LessonProgress {
     pub completed: Option<String>,
     /// "Do it for me" did part of the latest run.
     pub helped: bool,
-    /// Whether it was ever completed, in this version, without a skipped step or "Do it for
+    /// Whether it was ever completed, in this version, with no skipped step and no "Do it for
     /// me". A record from before this was kept has none.
     pub unskipped: Option<bool>,
 }
@@ -247,7 +247,8 @@ impl Progress {
         }
     }
 
-    /// Completed, and at least once without a skipped step: what a certificate counts.
+    /// Completed, and at least once with no skipped step and no "Do it for me": what a
+    /// certificate counts.
     pub fn completed_unskipped(&self, lesson: &crate::lesson::Lesson) -> bool {
         self.standing(lesson) == Standing::Completed
             && self
@@ -419,7 +420,7 @@ text = "t"
 
     #[test]
     fn a_certificate_counts_only_a_run_with_no_skip_and_no_help() {
-        // Two steps the person only reads, so Next finishes them without a skip.
+        // One step the person only reads, so Next finishes it without a skip.
         let reading = LESSON.split("[[step]]").next().unwrap().to_owned()
             + "[[step]]\nid = \"a\"\ntitle = \"A\"\ntext = \"t\"\n";
         let lesson = Arc::new(Lesson::parse(&reading).unwrap());
