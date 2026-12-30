@@ -216,3 +216,23 @@ fn a_quiz_step_has_no_skip_button() {
     assert!(widgets.iter().any(|w| w.0.starts_with("Next")));
     assert!(!widgets.iter().any(|w| w.0.contains("Skip step")));
 }
+
+/// "Do it for me" on a step it cannot do stays there and says so; only the next press, on what is
+/// then "Skip step", moves on.
+#[test]
+fn do_it_for_me_never_skips_a_step_in_silence() {
+    let known = include_str!("../../../../../assets/lessons/do-it-for-me-stops.txt");
+    let (lesson, step) = known.lines().next().unwrap().split_once('/').unwrap();
+    let mut lv = Lv::start(lesson);
+    while lv.step() != step {
+        lv.d.app.learn_move(crate::app::learn::Move::Skip);
+    }
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.learn_skip(&ctx);
+    lv.frames(3);
+    assert_eq!(lv.step(), step, "the card stays on the step");
+    let has = |lv: &mut Lv, text: &str| lv.widgets().iter().any(|w| w.0.contains(text));
+    assert!(has(&mut lv, "Skip step") && !has(&mut lv, "Do it for me"));
+    lv.d.app.learn_skip(&ctx);
+    assert_ne!(lv.step(), step);
+}

@@ -639,7 +639,22 @@ fn circuit_entry(
             drop_limit_percent: drop_limit,
             notes,
         };
-        let report = evaluate(network, network.root(), &design, tables);
+        let mut report = evaluate(network, network.root(), &design, tables);
+        // A current the part cannot be set to is not a protection setting:
+        // the overload check cannot pass on it.
+        let unsettable = crate::checks::outside_setting_range(project, device);
+        let section_would_help = report.has_failure();
+        if let Some((stated, min, max)) = unsettable {
+            for r in report.rows.iter_mut().filter(|r| r.title == "Overload") {
+                r.status = crate::calc::circuit::Status::Fail;
+                r.text = format!(
+                    "the stated {} A is outside the {} to {} A this part can be set to: choose a part whose range holds it",
+                    crate::calc::num(stated),
+                    crate::calc::num(min),
+                    crate::calc::num(max)
+                );
+            }
+        }
         let failures = report.failures().count();
         if report
             .rows
@@ -652,8 +667,8 @@ fn circuit_entry(
                 crate::calc::num(section)
             ));
         }
-        let smallest = report
-            .has_failure()
+        // A thicker cable does not put a current inside the part's range.
+        let smallest = section_would_help
             .then(|| smallest_passing_section(network, network.root(), &design, tables))
             .map(|r| r.map(|(s, _)| s));
         let candidate = CircuitEntry {
@@ -763,8 +778,7 @@ fn motor_starters(
         }
         let mut missing = Vec::new();
         let mut notes = Vec::new();
-        let current = project
-            .rated_current_a(device)
+        let current = crate::calc_checks::rating_a(project, device)
             .or_else(|| device_number(project, device, keys::FLC_A))
             .filter(|a| *a > 0.0);
         let power = device_number(project, device, "power_kw").filter(|p| *p > 0.0);

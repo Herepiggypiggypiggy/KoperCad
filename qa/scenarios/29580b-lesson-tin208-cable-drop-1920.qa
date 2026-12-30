@@ -26,11 +26,11 @@ wait 4
 scroll 1740 850 -300 line
 wait 6
 shot 03-inputs-open
-click 1785 571
+click_anchor inspector.rated_current
 key ctrl+a
-text "10"
+text "5"
 key Enter
-wait 12
+wait 14
 shot 03-rated-typed
 try click_text "Next"
 wait 12

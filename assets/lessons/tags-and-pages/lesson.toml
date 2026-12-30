@@ -149,5 +149,5 @@ solve = [ { command = "edit.renumber" } ]
 id = "done"
 title = "Names you can trust"
 title_nl = "Namen die je kunt vertrouwen"
-text = "File first, place second, renumber at the end. Rename a single device with F2 when you need a special name; the program keeps every list and reference pointing at it. The next lesson, **IEC or NFPA-style symbols: the symbol set of a project**, shows how a project picks its symbol set."
-text_nl = "Eerst ordenen, dan plaatsen, aan het eind hernummeren. Hernoem één apparaat met F2 als je een bijzondere naam nodig hebt; het programma houdt elke lijst en verwijzing erop gericht. De volgende les, **IEC- of NFPA-stijl symbolen: de symboolset van een project**, laat zien hoe een project zijn symboolset kiest."
+text = "File first, place second, renumber at the end. Rename a single device with F2 when you need a special name; the program keeps every list and reference pointing at it. The lesson **IEC or NFPA-style symbols: the symbol set of a project**, shows how a project picks its symbol set."
+text_nl = "Eerst ordenen, dan plaatsen, aan het eind hernummeren. Hernoem één apparaat met F2 als je een bijzondere naam nodig hebt; het programma houdt elke lijst en verwijzing erop gericht. De les **IEC- of NFPA-stijl symbolen: de symboolset van een project**, laat zien hoe een project zijn symboolset kiest."

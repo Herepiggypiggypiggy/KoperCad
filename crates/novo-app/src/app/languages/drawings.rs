@@ -107,7 +107,7 @@ pub(super) fn section(
                             .on_hover_text(typed);
                         let id = egui::Id::new(("drawing_language_row", typed));
                         let buffer = buffers.entry(format!("drawing:{typed}")).or_default();
-                        if !ui.memory(|m| m.has_focus(id)) {
+                        if !crate::app::inspector::still_typing(ui.ctx(), id) {
                             buffer.clone_from(text);
                         }
                         let response = ui.add(

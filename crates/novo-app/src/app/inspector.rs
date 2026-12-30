@@ -1009,7 +1009,9 @@ impl NovoApp {
         let tag_id = egui::Id::new("inspector_tag");
         let description_id = egui::Id::new("inspector_description");
         let state = &mut self.wb.inspector;
-        if state.device != Some(device) {
+        // Another device: every box is filled afresh, whatever was in it.
+        let fresh = state.device != Some(device);
+        if fresh {
             // Clicking a part opens the Inspector in full, even if it was folded to its header.
             super::panel_dock::set_folded(ctx, "inspector", false);
             *state = InspectorState {
@@ -1019,18 +1021,17 @@ impl NovoApp {
                 ..InspectorState::default()
             };
         }
-        let focused = ctx.memory(|m| m.focused());
-        if focused != Some(tag_id) {
+        if fresh || !still_typing(ctx, tag_id) {
             state.tag.clone_from(&info.tag);
         }
-        if focused != Some(description_id) {
+        if fresh || !still_typing(ctx, description_id) {
             state.description.clone_from(&info.description);
         }
-        if focused != Some(egui::Id::new("inspector_delay")) {
+        if fresh || !still_typing(ctx, egui::Id::new("inspector_delay")) {
             state.delay = info.delay.map(|d| d.to_string()).unwrap_or_default();
         }
 
-        if focused != Some(egui::Id::new("inspector_mate")) {
+        if fresh || !still_typing(ctx, egui::Id::new("inspector_mate")) {
             state.mate = info.mate.clone().unwrap_or_default();
         }
     }
@@ -2096,6 +2097,14 @@ pub(super) fn lost_focus_once(ui: &egui::Ui, response: &egui::Response) -> bool 
     !repeats_last_loss(last, now)
 }
 
+/// Whether the box `id` still holds what was typed in it: it has the focus, or has only just lost
+/// it. A click in another box moves the focus before this one has handed its text over, so a box
+/// that refills itself from the saved value whenever it is not focused throws the entry away
+/// (CHW-89). Ask this before refilling.
+pub(super) fn still_typing(ctx: &egui::Context, id: egui::Id) -> bool {
+    ctx.memory(|m| m.has_focus(id)) || ctx.read_response(id).is_some_and(|r| r.lost_focus())
+}
+
 /// Enter, or leaving the field after a change, commits it.
 pub(super) fn committed(ui: &egui::Ui, response: &egui::Response) -> bool {
     lost_focus_once(ui, response) && !ui.input(|i| i.key_pressed(egui::Key::Escape))
@@ -2283,9 +2292,10 @@ fn spec_section(
         for k in section.keys {
             let shown = value_of(k.key);
             let id = egui::Id::new(("inspector_mech", k.key));
-            let focused = ui.memory(|m| m.has_focus(id));
-            let mut text = if focused {
-                ui.data(|d| d.get_temp::<String>(id))
+            // Kept per device: what was typed for one is never written to another.
+            let typed = id.with(info.device);
+            let mut text = if still_typing(ui.ctx(), id) {
+                ui.data(|d| d.get_temp::<String>(typed))
                     .unwrap_or_else(|| shown.clone())
             } else {
                 shown.clone()
@@ -2311,10 +2321,10 @@ fn spec_section(
             });
             select_whole_value(ui, &r, &text);
             if r.has_focus() {
-                ui.data_mut(|d| d.insert_temp(id, text.clone()));
+                ui.data_mut(|d| d.insert_temp(typed, text.clone()));
             }
             if lost_focus_once(ui, &r) {
-                ui.data_mut(|d| d.remove::<String>(id));
+                ui.data_mut(|d| d.remove::<String>(typed));
                 if text.trim() != shown.trim() {
                     actions.push(InspectorAction::SetMech(k.key, text.clone()));
                 }
@@ -2367,9 +2377,9 @@ fn operator_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<Insp
         |ui| {
             for (key, label, shown, hint) in rows {
                 let id = egui::Id::new(("inspector_operator", key));
-                let focused = ui.memory(|m| m.has_focus(id));
-                let mut text = if focused {
-                    ui.data(|d| d.get_temp::<String>(id))
+                let typed = id.with(info.device);
+                let mut text = if still_typing(ui.ctx(), id) {
+                    ui.data(|d| d.get_temp::<String>(typed))
                         .unwrap_or_else(|| shown.to_owned())
                 } else {
                     shown.to_owned()
@@ -2389,10 +2399,10 @@ fn operator_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<Insp
                     })
                 });
                 if r.has_focus() {
-                    ui.data_mut(|d| d.insert_temp(id, text.clone()));
+                    ui.data_mut(|d| d.insert_temp(typed, text.clone()));
                 }
                 if lost_focus_once(ui, &r) {
-                    ui.data_mut(|d| d.remove::<String>(id));
+                    ui.data_mut(|d| d.remove::<String>(typed));
                     if text.trim() != shown.trim() {
                         actions.push(InspectorAction::SetOperator(key, text.clone()));
                     }
@@ -2471,12 +2481,12 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
         |ui| {
             for ((key, label, unit, hint), (shown, from_part)) in rows.iter().copied() {
                 let id = egui::Id::new(("inspector_input", *key));
-                let focused = ui.memory(|m| m.has_focus(id));
+                let typed = id.with(info.device);
                 // A refused entry stays in the box to be corrected, not wiped (PC2-297), until
                 // the value behind it changes.
                 let refused_id = egui::Id::new(("inspector_refused", info.device, *key));
-                let mut text = if focused {
-                    ui.data(|d| d.get_temp::<String>(id))
+                let mut text = if still_typing(ui.ctx(), id) {
+                    ui.data(|d| d.get_temp::<String>(typed))
                 } else {
                     None
                 }
@@ -2519,10 +2529,10 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
                     })
                 });
                 if r.has_focus() {
-                    ui.data_mut(|d| d.insert_temp(id, text.clone()));
+                    ui.data_mut(|d| d.insert_temp(typed, text.clone()));
                 }
                 if lost_focus_once(ui, &r) {
-                    ui.data_mut(|d| d.remove::<String>(id));
+                    ui.data_mut(|d| d.remove::<String>(typed));
                     let changed = text.trim() != shown.trim();
                     if changed {
                         actions.push(InspectorAction::SetInput(key, text.clone()));
