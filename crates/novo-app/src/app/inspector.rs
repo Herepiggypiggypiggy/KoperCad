@@ -252,7 +252,8 @@ fn shown_input(properties: &novo_core::Properties, key: &str, motor: bool) -> Op
         "power_w" => properties
             .get(key)
             .cloned()
-            .or_else(|| number("power_kw").map(|kw| Value::Float(kw * 1000.0))),
+            // To the milliwatt, so 16.1 kW does not show as 16100.000000000002.
+            .or_else(|| number("power_kw").map(|kw| Value::Float((kw * 1e6).round() / 1e3))),
         _ => properties.get(key).cloned(),
     }
 }

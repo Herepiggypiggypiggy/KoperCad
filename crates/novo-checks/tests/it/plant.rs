@@ -248,3 +248,57 @@ fn a_doubtful_motor_power_is_named() {
         assert!(said(key, value).is_empty(), "{key} {value}");
     }
 }
+
+#[test]
+fn a_remote_load_takes_the_watts_its_part_states() {
+    let (mut doc, ms) = starter();
+    doc.transact("Heater", |tx| {
+        tx.set_property(ms.m1, "power_kw", None)?;
+        tx.set_property(ms.m1, "rated_current_a", None)?;
+        tx.set_property(ms.m1, "distance_m", Some(100.0.into()))?;
+        let part = tx.add_part("Acme", "HEATER-1500")?;
+        tx.update::<Part>(part, |p| {
+            p.properties.insert("power_w".into(), 1500.0.into());
+        })?;
+        tx.assign_part(ms.m1, part)
+    })
+    .unwrap();
+    assert!(
+        !plant_msgs(&doc)
+            .iter()
+            .any(|m| m.contains("no current or power")),
+        "{:#?}",
+        plant_msgs(&doc)
+    );
+    let runs = novo_checks::plant::remote_runs(doc.project());
+    let run = runs.iter().find(|r| r.device == ms.m1).unwrap();
+    assert!(run.current_a.is_some(), "{run:?}");
+}
+
+#[test]
+fn a_typed_full_load_current_goes_before_the_parts_rating() {
+    let (mut doc, ms) = starter();
+    doc.transact("Current", |tx| {
+        tx.set_property(ms.m1, "rated_current_a", None)?;
+        tx.set_property(ms.m1, "flc_a", Some(28.0.into()))?;
+        tx.set_property(ms.f2, "setting_min_a", Some(4.0.into()))?;
+        tx.set_property(ms.f2, "setting_max_a", Some(6.0.into()))?;
+        tx.set_property(ms.m1, "distance_m", Some(100.0.into()))?;
+        let part = tx.add_part("Acme", "MOTOR-4A5")?;
+        tx.update::<Part>(part, |p| {
+            p.properties.insert("rated_current_a".into(), 4.5.into());
+        })?;
+        tx.assign_part(ms.m1, part)
+    })
+    .unwrap();
+    let runs = novo_checks::plant::remote_runs(doc.project());
+    let run = runs.iter().find(|r| r.device == ms.m1).unwrap();
+    assert_eq!(run.current_a, Some((28.0, "full-load current")), "{run:?}");
+    assert!(
+        of_kind(&doc, ProblemKind::MotorStarter)
+            .iter()
+            .any(|p| p.message.contains("28 A")),
+        "{:#?}",
+        of_kind(&doc, ProblemKind::MotorStarter)
+    );
+}

@@ -325,8 +325,6 @@ fn supplied_at(
     )
 }
 
-/// The checks of the plant data: networks, parts against their supply,
-/// frequency, hazardous areas, protection class and missing load data.
 /// Why a motor's stated power deserves a second look. `power_w` is the watts field of
 /// earlier versions: below 1 kW it may have been typed as kW. Above 1000 kW the value was
 /// most likely typed in watts.
@@ -341,6 +339,8 @@ fn doubtful_power(props: &novo_core::Properties) -> Option<String> {
     (kw > 1000.0).then(|| format!("power is {kw} kW; check the unit, Power is in kW"))
 }
 
+/// The checks of the plant data: networks, parts against their supply,
+/// frequency, hazardous areas, protection class and missing load data.
 pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     let project = cx.project;
     let props = &project.info().properties;
@@ -520,7 +520,7 @@ pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                 Severity::Info,
                 at(),
                 format!(
-                    "{tag}: no current or power is stated, so its cable cannot be sized or its voltage drop calculated; state flc_a, rated_current_a or power_kw"
+                    "{tag}: no current or power is stated, so its cable cannot be sized or its voltage drop calculated; type its Full-load current, Rated current or Power in the Inspector"
                 ),
             ));
         }
@@ -595,12 +595,7 @@ pub fn remote_runs(project: &Project) -> Vec<RemoteRun> {
         let current = wire
             .and_then(|w| number(&w.properties, LOAD_CURRENT_A))
             .map(|a| (a, "load_current_a on the wire"))
-            .or_else(|| {
-                device_number(project, device.id, "flc_a").map(|a| (a, "full-load current"))
-            })
-            .or_else(|| {
-                crate::calc_checks::rating_a(project, device.id).map(|a| (a, "rated current"))
-            })
+            .or_else(|| crate::calc_checks::load_current(project, device.id))
             .or_else(|| {
                 device_number(project, device.id, "power_kw").map(|kw| {
                     let w = kw * 1000.0;

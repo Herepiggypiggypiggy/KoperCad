@@ -185,10 +185,20 @@ pub(crate) fn device_number(project: &Project, device: DeviceId, key: &str) -> O
 pub(crate) fn stored_number(project: &Project, device: DeviceId, key: &str) -> Option<f64> {
     let device = project.device(device)?;
     if key == "power_kw" {
-        let typed = |k: &str| number(&device.properties, k);
-        if typed("power_w").is_some_and(|w| w > 0.0) {
-            return novo_util::power::stated_kw(typed);
-        }
+        // Either field, on the device first, then on its parts.
+        let own = novo_util::power::stated_kw(|k| number(&device.properties, k));
+        let part = || {
+            device
+                .parts
+                .iter()
+                .filter_map(|p| project.part(*p))
+                .find_map(|p| novo_util::power::stated_kw(|k| number(&p.properties, k)))
+        };
+        return if is_estimate(&device.properties, key) {
+            part().or(own)
+        } else {
+            own.or_else(part)
+        };
     }
     let part = || {
         device
@@ -1620,11 +1630,35 @@ pub fn motor_loads(project: &Project) -> BTreeMap<DeviceId, f64> {
 }
 
 fn stated_current(project: &Project, motor: DeviceId) -> Option<f64> {
-    crate::calc_checks::rating_a(project, motor)
-        .or_else(|| device_number(project, motor, "rated_current_a"))
-        // The Inspector's Full-load current states the same thing on a motor.
-        .or_else(|| device_number(project, motor, "flc_a"))
-        .filter(|a| *a > 0.0)
+    load_current(project, motor).map(|(a, _)| a)
+}
+
+/// The current a load states, and what it is. A value typed on the device (its
+/// Full-load current, else its Rated current) goes before what its part states.
+pub(crate) fn load_current(project: &Project, device: DeviceId) -> Option<(f64, &'static str)> {
+    let keys = [
+        ("flc_a", "full-load current"),
+        (RATED_CURRENT_A, "rated current"),
+    ];
+    let own = project.device(device).and_then(|d| {
+        keys.iter()
+            .filter(|(k, _)| !is_estimate(&d.properties, k))
+            .find_map(|(k, what)| {
+                number(&d.properties, k)
+                    .filter(|a| *a > 0.0)
+                    .map(|a| (a, *what))
+            })
+    });
+    own.or_else(|| {
+        rating_a(project, device)
+            .map(|a| (a, "rated current"))
+            .filter(|(a, _)| *a > 0.0)
+    })
+    .or_else(|| {
+        device_number(project, device, "flc_a")
+            .filter(|a| *a > 0.0)
+            .map(|a| (a, "full-load current"))
+    })
 }
 
 /// Checks each motor with a rated current against the relay, contactor and
