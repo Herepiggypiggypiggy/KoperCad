@@ -1231,9 +1231,11 @@ impl NovoApp {
         );
         let shown = crate::app::panel::dialog(ctx, "Parts", window_size(ctx))
             .open(crate::app::panel::esc(ctx, &mut open))
-            // The list and the detail pane scroll on their own; an outer
-            // scroll area would give them no height to fill.
-            .scroll([false, false])
+            // Floating, the list and the detail pane scroll on their own; an outer
+            // scroll area would give them no height to fill. Docked, the heights are fixed
+            // (see `docked_heights`) and the pane scrolls as a whole: without that the pane
+            // under a lesson card cut the table and the detail with no way to reach them.
+            .scroll([false, crate::app::panel::is_docked(ctx, "Parts")])
             .show(ctx, |ui| parts_ui(ui, win, dragging, &mut actions));
         let looks = (
             win.quality.shows_price_gap() && !looked.0,
@@ -2019,9 +2021,23 @@ fn parts_ui(
         });
         if win.selected.is_some() {
             ui.separator();
-            ui.allocate_ui(egui::vec2(width, detail_height), |ui| {
+            let detail = ui.allocate_ui(egui::vec2(width, detail_height), |ui| {
                 detail_ui(ui, win, actions)
             });
+            // A new pick brings its detail to the top of the pane: under a lesson card the pane
+            // is short, and the detail sat below the table, out of view until scrolled to.
+            let seen = egui::Id::new("parts_detail_seen");
+            let now = win.selected.clone();
+            let before: Option<Option<PartKey>> = ui.ctx().data(|d| d.get_temp(seen));
+            if before.as_ref() != Some(&now) {
+                if before.is_some() {
+                    ui.scroll_to_rect(detail.response.rect, Some(egui::Align::TOP));
+                }
+                ui.ctx().data_mut(|d| d.insert_temp(seen, now));
+            }
+        } else {
+            let seen = egui::Id::new("parts_detail_seen");
+            ui.ctx().data_mut(|d| d.insert_temp(seen, None::<PartKey>));
         }
         return;
     }
