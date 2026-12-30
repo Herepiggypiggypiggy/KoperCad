@@ -340,7 +340,7 @@ mod tests {
         crate::apply_with(&ctx, crate::ThemeChoice::Dark, crate::Density::ALL[0]);
         let mut model = 50.0;
         let mut field = egui::Rect::NOTHING;
-        let mut frame = |events: Vec<egui::Event>, field: &mut egui::Rect, model: &mut f64| {
+        let frame = |events: Vec<egui::Event>, field: &mut egui::Rect, model: &mut f64| {
             let input = egui::RawInput {
                 events,
                 ..Default::default()
