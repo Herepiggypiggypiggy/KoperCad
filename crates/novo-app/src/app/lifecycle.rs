@@ -223,6 +223,15 @@ impl NovoApp {
         if !view.iter().all(|v| v.is_finite()) {
             return;
         }
+        // A bottom drawer makes the canvas shorter, so its centre is not where
+        // the page should be when it reopens without the drawer (PW-C-013).
+        let same_page = self
+            .settings
+            .saved_view(&path)
+            .is_some_and(|saved| saved.page == index);
+        if self.wb.drawer.is_some() && same_page {
+            return;
+        }
         self.settings.remember_view(crate::settings::SavedView {
             path,
             page: index,
@@ -531,6 +540,10 @@ impl NovoApp {
         self.wb.issue_ui.problems = None;
         self.wb.issue_ui.waived = None;
         self.wb.drawer = None;
+        // A part search keeps its matches by the device's id and tag, which another project
+        // can share.
+        self.wb.inspector.close_picker();
+        self.wb.cable_edit.picker.close();
         self.wb.plc.renumber = None;
         self.wb.recovered = None;
         self.wb.field.close();

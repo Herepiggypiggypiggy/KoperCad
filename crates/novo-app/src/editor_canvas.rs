@@ -61,6 +61,10 @@ impl CanvasView for EditorCanvas {
         self.view.set_style(theme::model_style());
     }
 
+    fn set_text_floor(&mut self, px: f32) {
+        self.view.canvas.min_text_px = px;
+    }
+
     fn document_replaced(&mut self) {
         self.view.document_replaced();
         // Nothing the editor did to the old project may reach the new one.

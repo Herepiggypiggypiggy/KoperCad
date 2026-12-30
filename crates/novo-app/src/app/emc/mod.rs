@@ -173,8 +173,10 @@ fn field_section(
     let Some(field) = &cached.report.field else {
         return;
     };
+    // A header never wraps, so only the section's name goes in it: a long one widened the
+    // docked pane and cut every line below it off at the right edge (walk PC2-21 re-check).
     let summary = if field.currents.is_empty() {
-        "Magnetic field estimate: no wire has a current yet".to_owned()
+        "No wire has a current yet".to_owned()
     } else {
         let worst = field
             .devices
@@ -183,12 +185,13 @@ fn field_section(
             .map(|d| format!(", {} sits in about {:.1} \u{b5}T", d.tag, d.b_ut))
             .unwrap_or_default();
         format!(
-            "Magnetic field estimate: {} wire{} with a current{worst}",
+            "{} wire{} with a current{worst}",
             field.currents.len(),
             if field.currents.len() == 1 { "" } else { "s" }
         )
     };
-    egui::CollapsingHeader::new(egui::RichText::new(summary).strong())
+    ui.label(summary);
+    egui::CollapsingHeader::new(egui::RichText::new("Magnetic field estimate").strong())
         .id_salt("emc_field_section")
         .default_open(false)
         .show(ui, |ui| {
@@ -293,6 +296,26 @@ fn findings_line(v: &emc::Preview) -> String {
     )
 }
 
+/// The line of the preview banner on the plate. It names every rule the fix clears: naming only
+/// the first left out the one a lesson was about (PC2-256).
+fn banner_line(p: &emc::Preview) -> String {
+    let cleared: std::collections::BTreeSet<&str> = p.cleared.iter().map(|(r, _)| *r).collect();
+    let tail = if cleared.is_empty() {
+        p.eased
+            .first()
+            .map_or_else(String::new, |e| format!("; eases {}", e.rule))
+    } else {
+        format!(
+            "; clears {}",
+            cleared.into_iter().collect::<Vec<_>>().join(", ")
+        )
+    };
+    format!(
+        "Findings {} before, {} after{tail}",
+        p.findings_before, p.findings_after
+    )
+}
+
 /// Whether the plate and 3D views draw the change of this fix: the bonding
 /// and shield layers, which `emc_show_whatif` switches on for it.
 fn drawn_on_plate(fix: &Fix) -> bool {
@@ -328,6 +351,7 @@ pub(in crate::app) fn preview_card(
                 // button (walk PC2-21: 63 findings before, 67 after, plain Apply).
                 let worse = v.findings_after > v.findings_before;
                 if worse {
+                    ui.end_row();
                     crate::app::flags::shell::inline_flag(
                         ui,
                         false,
@@ -338,6 +362,9 @@ pub(in crate::app) fn preview_card(
                         ),
                         "The findings it brings are listed below. Apply anyway still takes one undo step.",
                     );
+                }
+                if worse {
+                    ui.end_row();
                 }
                 let button = ui
                     .button(if worse {
@@ -522,6 +549,7 @@ impl NovoApp {
         let mut show_view: Option<Workspace> = None;
         // Lesson anchors of the window: the first Preview, Apply and "On the plate".
         let mut first_preview: Option<(egui::Rect, bool)> = None;
+        let mut switch_rect: Option<(egui::Rect, bool)> = None;
         let mut apply_rect: Option<egui::Rect> = None;
         let mut plate_mark: Option<(egui::Rect, bool)> = None;
         let shown = self
@@ -534,6 +562,8 @@ impl NovoApp {
         let reveal = self.emc.reveal;
         let revealed = egui::Id::new("emc_check_revealed");
         let scroll_preview = reveal == Some("emc.check.preview")
+            && ctx.data(|d| d.get_temp::<Option<&'static str>>(revealed)) != Some(reveal);
+        let scroll_switch = reveal == Some("emc.check.switch")
             && ctx.data(|d| d.get_temp::<Option<&'static str>>(revealed)) != Some(reveal);
         let mut set_current: Option<(u64, Option<f64>)> = None;
         let mut set_setting: Option<(&'static str, Option<novo_core::Value>)> = None;
@@ -562,6 +592,8 @@ impl NovoApp {
                                     ui.label(format!("{} {n}", class.label()));
                                 }
                             });
+                            // The cabinet Legend counts the wires of one plate (walk PC2-237).
+                            ui.weak("Counted over every wire in the project.");
                             crate::app::dialog_ui::explained(ui, "Wire classes", "Each class is read from the drawing (drive outputs, safety and analog devices, potentials); set `emc.class` on a wire or cable to override it.");
                         }
                         ui.add_space(6.0);
@@ -570,10 +602,13 @@ impl NovoApp {
                     });
                     novo_theme::kit::sim_section(ui, "emc", novo_theme::kit::SimSection::Run, true, |ui| {
                         let mut on = enabled;
-                        if novo_theme::kit::switch(ui, &mut on, "Run the EMC rules with the design checks")
-                            .on_hover_text("Findings join the Issues list and the count in the top bar, and the standards report gets an EMC section")
-                            .changed()
-                        {
+                        let switch = novo_theme::kit::switch(ui, &mut on, "Run the EMC rules with the design checks")
+                            .on_hover_text("Findings join the Issues list and the count in the top bar, and the standards report gets an EMC section");
+                        switch_rect = Some((switch.rect, switch.clicked()));
+                        if scroll_switch {
+                            switch.scroll_to_me(Some(egui::Align::Center));
+                        }
+                        if switch.changed() {
                             turn = Some(on);
                         }
                         if !enabled {
@@ -585,7 +620,7 @@ impl NovoApp {
                         if let Some(done) = &self.emc.done {
                             ui.colored_label(p.success, done);
                         }
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             if ui
                                 .button("Save EMC record (PDF)")
                                 .on_hover_text("The findings with what to do at the bench, the rules in the check, the assumptions and what is not checked, next to the project file (Documents\\KoperCAD until the project is saved). The PDF replaces an earlier record of yours; the Excel file never replaces one (a numbered name is used)")
@@ -725,8 +760,11 @@ impl NovoApp {
             });
         self.emc.open = open;
         self.emc.only_rule = only_rule;
-        if first_preview.is_some() {
+        if first_preview.is_some() || (scroll_switch && switch_rect.is_some()) {
             ctx.data_mut(|d| d.insert_temp(revealed, reveal));
+        }
+        if let Some((rect, clicked)) = switch_rect {
+            self.anchor_clicked("emc.check.switch", rect, "EMC rules switch", clicked);
         }
         if let Some((rect, clicked)) = first_preview {
             self.anchor_clicked("emc.check.preview", rect, "Preview", clicked);
@@ -799,18 +837,7 @@ impl NovoApp {
             id: WHATIF_IDS.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
             revision,
             project: std::sync::Arc::new(copy.clone()),
-            summary: format!(
-                "Findings {} before, {} after{}",
-                p.findings_before,
-                p.findings_after,
-                match p.cleared.first() {
-                    Some((rule, _)) => format!("; clears {rule}"),
-                    None => match p.eased.first() {
-                        Some(e) => format!("; eases {}", e.rule),
-                        None => String::new(),
-                    },
-                }
-            ),
+            summary: banner_line(p),
             after: true,
         });
         let result = result.map(|(p, _)| p);
@@ -1017,6 +1044,19 @@ mod findings_line_tests {
                 .collect(),
             scores: Vec::new(),
         }
+    }
+
+    /// PC2-256: the banner names each cleared rule once.
+    #[test]
+    fn the_banner_names_every_cleared_rule() {
+        let mut p = preview(0);
+        p.cleared = ["EMC-04", "EMC-02", "EMC-02"]
+            .map(|r| (r, String::new()))
+            .to_vec();
+        assert_eq!(
+            banner_line(&p),
+            "Findings 5 before, 5 after; clears EMC-02, EMC-04"
+        );
     }
 
     #[test]

@@ -91,6 +91,24 @@ pub(crate) struct Ctx<'a> {
 }
 
 impl Ctx<'_> {
+    pub(crate) fn expect_lesson_finished(&mut self) {
+        let saw = match self.srv.send(json!({"cmd": "scene"})) {
+            Ok(r) if r["scene"]["lesson"]["finished"] == true => return,
+            Ok(r) => r["scene"]["lesson"]["summary"]
+                .as_str()
+                .unwrap_or("no lesson is open")
+                .to_owned(),
+            Err(e) => e,
+        };
+        self.add(
+            "S3",
+            "expect",
+            format!("the walk did not finish its lesson: {saw}"),
+            "the lesson is on its Done card",
+            saw,
+        );
+    }
+
     pub(crate) fn add(
         &mut self,
         severity: &'static str,
@@ -540,6 +558,24 @@ impl Ctx<'_> {
         self.step(&out)
     }
 
+    /// `click_wire -F1:2 -K1:1 [shift]`: a click on the wire drawn between two pins, in the middle
+    /// of its longest run, as a person picks a wire.
+    fn step_wire(&mut self, words: &[String]) -> Result<(), String> {
+        let (Some(a), Some(b)) = (words.get(1), words.get(2)) else {
+            return Err("click_wire needs the two pins of a wire".into());
+        };
+        let r = self.srv.send(json!({"cmd": "scene"}))?;
+        let [x, y] = wire_click_point(&r["scene"]["page_wires"], a, b)
+            .ok_or_else(|| format!("no wire between {a} and {b} on the open page"))?;
+        let mut out = vec![
+            "click_sheet".to_owned(),
+            format!("{x:.2}"),
+            format!("{y:.2}"),
+        ];
+        out.extend(words.iter().skip(3).cloned());
+        self.step(&out)
+    }
+
     /// `click_pin`, `drag_pin`, `click_device` and `click_tag`: the sheet steps with a name for the point.
     fn step_by_name(&mut self, words: &[String]) -> Result<(), String> {
         let name = words
@@ -637,6 +673,9 @@ impl Ctx<'_> {
             "click_pin" | "drag_pin" | "click_device" | "hold_device" | "click_tag"
         ) {
             return self.step_by_name(words);
+        }
+        if words[0] == "click_wire" {
+            return self.step_wire(words);
         }
         // `click_device3d -U1 [ctrl|shift]`, `drag_device3d -U1 DX DY [STEPS]`: a click or a drag
         // on a device in the 3D view, found by its tag where the view draws it now (the scene
@@ -918,9 +957,8 @@ impl Ctx<'_> {
             }
             "install_addon" => {
                 // `install_addon FILE`: Ctrl+K > Add-ons > Install from file..., trusting the file
-                // and installing it, then the manager is closed (its close button sits at a fixed
-                // place per window size). The setup step of scenarios whose project comes from an
-                // add-on, such as the crane kit's examples.
+                // and installing it, then the manager is closed with Escape. The setup step of
+                // scenarios whose project comes from an add-on, such as the crane kit's examples.
                 let file = self.resolve(need(1, "a .kcaddon file")?)?;
                 let w = |s: &[&str]| s.iter().map(|x| (*x).to_owned()).collect::<Vec<_>>();
                 self.step(&w(&["key", "ctrl+k"]))?;
@@ -936,14 +974,9 @@ impl Ctx<'_> {
                 self.step(&w(&["wait", "4"]))?;
                 self.step(&w(&["click_text", "Install", "Button"]))?;
                 self.step(&w(&["wait", "12"]))?;
+                // Escape closes the manager. No click after it: at the window's old close
+                // button that click landed on the Commissioning tab.
                 self.step(&w(&["key", "Escape"]))?;
-                self.step(&w(&["wait", "4"]))?;
-                let x = if self.size.starts_with("1920") {
-                    "1338"
-                } else {
-                    "966"
-                };
-                self.step(&w(&["click", x, "50"]))?;
                 self.step(&w(&["wait", "4"]))
             }
             "import_table" => {
@@ -1898,10 +1931,21 @@ pub(crate) fn app_home_path(rest: &str) -> Result<PathBuf, String> {
     if !plain {
         return Err(format!("`~/{rest}` leaves the app's home folder"));
     }
-    Ok(std::env::temp_dir()
+    let home = std::env::temp_dir()
         .join(format!("kopercad-test-user-{}", std::process::id()))
-        .join("home")
-        .join(rest))
+        .join("home");
+    Ok(in_home(&home, rest, cfg!(windows)))
+}
+
+/// Where the app under test keeps `rest` of the home folder. On Windows the
+/// app's Documents is the test profile's (`profile/documents`): Windows does
+/// not take Documents from the variables that move the home folder elsewhere.
+fn in_home(home: &Path, rest: &str, windows: bool) -> PathBuf {
+    let rest = Path::new(rest);
+    match rest.strip_prefix("Documents") {
+        Ok(below) if windows => home.join("profile").join("documents").join(below),
+        _ => home.join(rest),
+    }
 }
 
 /// The files a path names: the file itself, or every file matching it when a
@@ -1972,6 +2016,55 @@ fn is_modifier(word: &str) -> bool {
     matches!(word, "right" | "double" | "ctrl" | "shift")
 }
 
+/// Where to click the wire between pins `a` and `b` (in either order): the middle of the longest
+/// straight run of its drawn route. `wires` is the scene dump's `page_wires`.
+fn wire_click_point(wires: &Value, a: &str, b: &str) -> Option<[f64; 2]> {
+    let is = |name: Option<&str>, want: &str| {
+        let (Some((tag, pin)), Some((want_tag, want_pin))) =
+            (name.and_then(|n| n.rsplit_once(':')), want.rsplit_once(':'))
+        else {
+            return false;
+        };
+        pin == want_pin && (tag == want_tag || tag.ends_with(want_tag))
+    };
+    let wire = wires.as_array()?.iter().find(|w| {
+        let (from, to) = (w["pins"][0].as_str(), w["pins"][1].as_str());
+        (is(from, a) && is(to, b)) || (is(from, b) && is(to, a))
+    })?;
+    let points: Vec<[f64; 2]> = wire["points_mm"]
+        .as_array()?
+        .iter()
+        .filter_map(|p| Some([p[0].as_f64()?, p[1].as_f64()?]))
+        .collect();
+    let length = |r: &[[f64; 2]]| (r[0][0] - r[1][0]).hypot(r[0][1] - r[1][1]);
+    points
+        .windows(2)
+        .max_by(|x, y| length(x).total_cmp(&length(y)))
+        .map(|r| [(r[0][0] + r[1][0]) / 2.0, (r[0][1] + r[1][1]) / 2.0])
+}
+
+#[cfg(test)]
+mod wire_tests {
+    use super::wire_click_point;
+    use serde_json::json;
+
+    #[test]
+    fn a_wire_is_clicked_in_the_middle_of_its_longest_run() {
+        let wires = json!([
+            {"pins": ["-F1:2", "-K1:1"], "points_mm": [[10.0, 0.0], [10.0, 8.0], [50.0, 8.0]]},
+        ]);
+        assert_eq!(
+            wire_click_point(&wires, "-F1:2", "-K1:1"),
+            Some([30.0, 8.0])
+        );
+        assert_eq!(
+            wire_click_point(&wires, "-K1:1", "-F1:2"),
+            Some([30.0, 8.0])
+        );
+        assert_eq!(wire_click_point(&wires, "-F1:2", "-K1:3"), None);
+    }
+}
+
 #[cfg(test)]
 mod card_next_tests {
     use super::{Value, card_next_to_press, json};
@@ -1984,5 +2077,24 @@ mod card_next_tests {
         assert_eq!(card_next_to_press(&tick(600), true), None);
         assert_eq!(card_next_to_press(&tick(2100), true), Some((10.0, 20.0)));
         assert_eq!(card_next_to_press(&Value::Null, false), None);
+    }
+}
+
+#[cfg(test)]
+mod home_tests {
+    use super::*;
+
+    /// Scenarios 10, 11, 56, 26271 and 26272 looked for exports in a folder the
+    /// app on Windows does not write to.
+    #[test]
+    fn documents_is_the_profiles_on_windows() {
+        let home = Path::new("home");
+        let pdf = "Documents/KoperCAD/a.pdf";
+        assert_eq!(
+            in_home(home, pdf, true),
+            home.join("profile/documents/KoperCAD/a.pdf")
+        );
+        assert_eq!(in_home(home, pdf, false), home.join(pdf));
+        assert_eq!(in_home(home, "AppData/x", true), home.join("AppData/x"));
     }
 }

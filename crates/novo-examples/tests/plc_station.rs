@@ -11,6 +11,7 @@ fn group(name: &str, kind: SignalKind, count: usize) -> SignalGroup {
         kind,
         count,
         node: String::new(),
+        link: None,
     }
 }
 
@@ -108,6 +109,14 @@ fn bad_input_is_refused_in_plain_words() {
         ..PlcStation::default()
     };
     assert!(st.generate().unwrap_err().0.contains("split"));
+    let st = PlcStation {
+        groups: vec![
+            group("In", SignalKind::DiNo, 1),
+            group("  ", SignalKind::DiNo, 1),
+        ],
+        ..PlcStation::default()
+    };
+    assert_eq!(st.generate().unwrap_err().0, "row 2 has no name");
 }
 
 #[test]
@@ -209,7 +218,74 @@ fn a_long_run_takes_a_thicker_cable_and_too_long_is_refused() {
 }
 
 #[test]
+fn an_opening_contact_is_a_float_switch_only_when_the_signal_says_so() {
+    let st = PlcStation {
+        groups: vec![
+            group("Guard contact", SignalKind::DiNc, 2),
+            group("High level float", SignalKind::DiNc, 1),
+        ],
+        ..PlcStation::default()
+    };
+    let spec = st.build_spec().unwrap();
+    assert_eq!(validate(&spec), vec![]);
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let orders: Vec<String> = doc
+        .project()
+        .devices()
+        .flat_map(|d| d.parts.iter())
+        .filter_map(|&id| doc.project().part(id))
+        .map(|p| p.order_number.clone())
+        .collect();
+    let count = |o: &str| orders.iter().filter(|n| *n == o).count();
+    assert_eq!((count("SWITCH-NC-1"), count("FLOAT-NC-10M")), (2, 1));
+}
 
+#[test]
+fn every_wired_channel_shows_its_name_and_address_and_analog_outputs_keep_their_name() {
+    let st = PlcStation {
+        groups: vec![
+            group("Start", SignalKind::DiNo, 1),
+            group("Pump", SignalKind::DqValve, 1),
+            group("Speed", SignalKind::AoTerminals, 2),
+        ],
+        ..PlcStation::default()
+    };
+    let spec = st.build_spec().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let project = doc.project();
+    let library = novo_symbols::Library::shared(novo_symbols::Pack::Iec);
+    let rows = novo_plc::PlcIndex::build(project, library).io_rows(project);
+    let names: Vec<&str> = rows
+        .iter()
+        .filter(|r| !r.spare)
+        .map(|r| r.signal.as_str())
+        .collect();
+    assert_eq!(names, ["Start", "Pump", "Speed 1", "Speed 2"]);
+    let shown = project
+        .symbols()
+        .filter(|s| {
+            matches!(
+                s.properties.get(novo_plc::card::ADDRESS_TEXT),
+                Some(novo_core::Value::Text(t)) if t.starts_with('%')
+            )
+        })
+        .count();
+    assert_eq!(shown, 4);
+    let open = project
+        .texts()
+        .filter(|t| {
+            matches!(&t.content, novo_core::TextContent::Literal { text } if text.starts_with("Field side left open"))
+        })
+        .count();
+    assert_eq!(
+        open, 1,
+        "the analog output page says its field side is open"
+    );
+}
+
+#[test]
 fn the_budget_check_agrees_with_the_supply_the_generator_chose() {
     let mut st = with_nodes();
     st.groups
@@ -318,4 +394,25 @@ fn sensors_and_valves_are_in_the_field_on_their_own_cables() {
             c.tag
         );
     }
+}
+
+#[test]
+fn the_supply_terminals_take_the_supply_cable() {
+    let spec = with_nodes().build_spec().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let project = doc.project();
+    let key = novo_terminals::strip_part_key(novo_core::TerminalKind::Feedthrough);
+    let x0 = project
+        .devices()
+        .find(|d| d.tag.to_string().ends_with("+CAB-X0"))
+        .expect("the supply strip");
+    let order = match x0.properties.get(&key) {
+        Some(novo_core::Value::Int(part)) => project
+            .parts()
+            .find(|p| i64::try_from(p.id.0).ok() == Some(*part))
+            .map(|p| p.order_number.clone()),
+        _ => None,
+    };
+    assert_eq!(order.as_deref(), Some("3044160"), "UT 10 for 10 mm2");
 }

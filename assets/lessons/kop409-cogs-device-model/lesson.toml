@@ -246,16 +246,20 @@ id = "live"
 title = "Run it live"
 title_nl = "Laat hem live draaien"
 text = """
-Start the live view. The Result part of the Cogs window now shows -K13 Cog: slow-pickup with in %IX0.0 (the coil) and out %QX0.0 (the contact). The program runs once per frame, so the output lags the coil by the delay you set.
+Start the live view. The Result part of the Cogs window now shows -K13 Cog: slow-pickup with in %IX0.0 (the coil) and out %QX0.0 (the contact). The program runs once per frame, so the output lags the coil by the delay you set. Nothing feeds the coil yet: the sensor **-B1** on page Photoelectric sensors does, so close it yourself and watch the Result part.
 """
 text_nl = """
-Start de live-weergave. Het deel Result van het venster Cogs toont nu -K13 Cog: slow-pickup met in %IX0.0 (de spoel) en out %QX0.0 (het contact). Het programma draait één keer per beeld, dus de uitgang loopt de spoel achterna met de vertraging die je instelde.
+Start de live-weergave. Het deel Result van het venster Cogs toont nu -K13 Cog: slow-pickup met in %IX0.0 (de spoel) en out %QX0.0 (het contact). Het programma draait één keer per beeld, dus de uitgang loopt de spoel achterna met de vertraging die je instelde. Niets voedt de spoel tot de sensor -B1 sluit, dus sluit hem zelf op de pagina Photoelectric sensors en kijk naar het deel Result.
 """
 how = [
   "Press {key:sim.live}, or press Run live in the Cogs window.",
+  "Press {key:view.command_palette}, type Photoelectric sensors and press Enter, then click the sensor -B1. It closes and feeds the coil of -K13.",
+  "Watch Result in the Cogs window: in goes to 1 at once, out follows after the 2 seconds you set.",
 ]
 how_nl = [
   "Druk op {key:sim.live}, of druk op Run live in het venster Cogs.",
+  "Druk op {key:view.command_palette}, typ Photoelectric sensors en druk op Enter, klik dan op de sensor -B1. Hij sluit en voedt de spoel van -K13.",
+  "Kijk naar Result in het venster Cogs: in gaat meteen naar 1, out volgt na de 2 seconden die je instelde.",
 ]
 expect = { live = true }
 solve = [ { command = "sim.live" } ]

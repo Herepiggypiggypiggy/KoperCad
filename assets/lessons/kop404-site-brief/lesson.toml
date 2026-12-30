@@ -42,11 +42,11 @@ text_nl = """
 De paginalijst groepeert de fabriek per locatie: +CAB1 neemt de binnenkomende voeding en +CAB2 tot +CAB7 nemen elk een procesdeel. Open de pagina Raw water pumps 1 onder +CAB2.
 """
 how = [
-  "Open the Pages list with {ui:outline.toggle} if it is not open yet.",
+  "If the Pages list is not open yet, press {ui:outline.toggle} to open it.",
   "Click the page Raw water pumps 1 under +CAB2.",
 ]
 how_nl = [
-  "Open de paginalijst met {ui:outline.toggle} als hij nog niet open is.",
+  "Staat de paginalijst nog niet open, druk dan op {ui:outline.toggle}.",
   "Klik op de pagina Raw water pumps 1 onder +CAB2.",
 ]
 point = { ui = "outline.pages" }
@@ -78,10 +78,10 @@ id = "supply-figure"
 title = "550 A from a 250 A switch?"
 title_nl = "550 A uit een schakelaar van 250 A?"
 text = """
-The top box shows Ib 550.2 A, and the main switch -Q0 is a 250 A switch. The note under the diagram says that figure sums every load below it with no diversity. What does that tell you?
+The top box shows Ib 550.2 A, and the main switch -Q0 is a 250 A switch (the 250 A is in its part name on page 1; the diagram box shows no rating for it). The note under the diagram says that figure sums every load below it with no diversity. What does that tell you?
 """
 text_nl = """
-Het bovenste vak toont Ib 550.2 A en de hoofdschakelaar -Q0 is een schakelaar van 250 A. De noot onder het schema zegt dat dit getal alle belastingen eronder optelt zonder gelijktijdigheid. Wat zegt dat?
+Het bovenste vak toont Ib 550.2 A en de hoofdschakelaar -Q0 is een schakelaar van 250 A (die 250 A staat in de onderdeelnaam op pagina 1; het vak in het schema toont geen waarde voor hem). De noot onder het schema zegt dat dit getal alle belastingen eronder optelt zonder gelijktijdigheid. Wat zegt dat?
 """
 expect = { predicted = true }
 pause = true

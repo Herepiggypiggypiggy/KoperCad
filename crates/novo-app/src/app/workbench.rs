@@ -62,6 +62,9 @@ pub(crate) struct Workbench {
     /// The macro windows: the browser, Save as macro, Place macro and the parameter editor.
     pub(super) macro_windows: MacroWindows,
     pub(super) field: CommandField,
+    /// A pick that may open a file window: it runs one frame later, when the
+    /// closed command field is off the screen.
+    pub(super) pending_pick: Option<novo_workflow::palette::Target>,
     pub(super) keymap: Keymap,
     pub(super) xref: LiveXref,
     /// The symbol library as canvas art, for the inspector's symbol
@@ -183,6 +186,7 @@ impl Default for Workbench {
             revisions: Default::default(),
             macro_windows: Default::default(),
             field: CommandField::default(),
+            pending_pick: None,
             keymap: Keymap::workflow(),
             xref: LiveXref::default(),
             preview_art: None,

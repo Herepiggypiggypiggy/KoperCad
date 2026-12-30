@@ -107,10 +107,10 @@ id = "add-examples"
 title = "Load the relay as a program"
 title_nl = "Laad het relais als programma"
 text = """
-The command Cogs: device behaviour opened a window titled Cogs. In it, press {ui:cogs.add_examples}. The list then holds safety-relay-2ch, the two-channel safety relay as a program. A real relay has such a program inside, fixed in the factory. Here it is a model you can read.
+The command Cogs: device behaviour opened a window titled Cogs. In it, press {ui:cogs.add_examples}. The list then holds safety-relay-2ch, the two-channel safety relay as a program. A real relay has such a program inside, fixed in the factory. Here it is a model: the list shows its name, and Open folder shows its file, which any text editor opens.
 """
 text_nl = """
-De opdracht Cogs: device behaviour opende een venster met de titel Cogs. Druk daarin op {ui:cogs.add_examples}. De lijst bevat dan safety-relay-2ch, het tweekanaals veiligheidsrelais als programma. Een echt relais heeft zo'n programma in zich, in de fabriek vastgelegd. Hier is het een model dat je kunt lezen.
+De opdracht Cogs: device behaviour opende een venster met de titel Cogs. Druk daarin op {ui:cogs.add_examples}. De lijst bevat dan safety-relay-2ch, het tweekanaals veiligheidsrelais als programma. Een echt relais heeft zo'n programma in zich, in de fabriek vastgelegd. Hier is het een model: de lijst toont de naam en Open folder toont het bestand, dat elke teksteditor opent.
 """
 how = ["Press {ui:cogs.add_examples}."]
 how_nl = ["Druk op {ui:cogs.add_examples}."]

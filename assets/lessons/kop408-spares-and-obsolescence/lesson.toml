@@ -73,10 +73,10 @@ how_nl = [
   "Druk op {key:view.command_palette}, typ terminals en kies de klemmenlade.",
 ]
 hints = [
-  "The drawer is also under the View menu.",
+  "The bar at the bottom of the schematic also has a button for it.",
 ]
 hints_nl = [
-  "De lade staat ook onder het menu View.",
+  "De balk onder het schema heeft er ook een knop voor.",
 ]
 expect = { command = "view.terminals_drawer" }
 solve = [ { command = "view.terminals_drawer" } ]
@@ -205,10 +205,10 @@ how_nl = [
   "Klik op een rij om de details te openen, sluit daarna het venster met het kruisje en druk op Next.",
 ]
 hints = [
-  "Click a row and read the Classification section of its details.",
+  "Click a row and read the Classification section of its details. A part only has that section when the maker's data gives it a class, lifecycle, replacement or alternatives: if the row you clicked shows none, try another row.",
 ]
 hints_nl = [
-  "Klik op een rij en lees het onderdeel Classification in de details.",
+  "Klik op een rij en lees het onderdeel Classification in de details. Een onderdeel heeft dat onderdeel alleen als de gegevens van de maker een klasse, levenscyclus, vervanger of alternatieven geven: toont de rij die je koos niets, probeer dan een andere rij.",
 ]
 manual = "a looking step: the Parts library opens as a window over the card, so the learner closes it and presses Next"
 

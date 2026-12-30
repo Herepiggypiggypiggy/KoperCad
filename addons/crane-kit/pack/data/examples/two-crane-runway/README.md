@@ -26,3 +26,7 @@ for a drive that was running); the other crane is not affected once its own safe
 Limits: illustration only. Ratings, cable lengths, the 400 V / 10 kA supply and the reliability values of the unit (MTTFd 30 years) and the relays (B10d 1 000 000) are planning values, the heat figures are estimates, the stop distance and the zone distances belong to your crane's braking distance and are set on the unit (not in this model), and the protection settings are not a verified design. A model of the wiring, not a safety function, and not a certification of any lifting equipment. The enclosures are derived from the parts.
 
 The spec is written by `addons/crane-kit/tools/gen_two_crane_runway.py` from the crane-cabinet folder (clone per crane plus the anti-collision page); edit the generated files by hand from here on or change the script and write them again.
+
+Safe torque off wiring (pages 15 and 16): a contact of `-K17` feeds input STO_A and a contact of `-K18` feeds input
+STO_B of the travel drives of each crane, from the drive 24 V. The inputs of several drives are looped through from one
+contact per channel.

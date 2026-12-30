@@ -17,7 +17,7 @@
       "supply.voltage_v": 400.0
     }
   },
-  "next_id": 354,
+  "next_id": 356,
   "parts": [
     {
       "id": 292,
@@ -303,7 +303,7 @@
     {
       "id": 307,
       "manufacturer": "Phoenix Contact",
-      "order_number": "3044089",
+      "order_number": "3044092",
       "type_number": "UT 2,5-PE",
       "description": "Protective conductor terminal block 2.5 mm², green-yellow",
       "properties": {
@@ -343,6 +343,46 @@
       "type_number": "CABLE-2X0.75",
       "description": "Sensor cable 2x0.75 mm²",
       "properties": {}
+    },
+    {
+      "id": 354,
+      "manufacturer": "Phoenix Contact",
+      "order_number": "3044160",
+      "type_number": "UT 10",
+      "description": "Feed-through terminal block 10 mm², grey, screw connection",
+      "properties": {
+        "colour": "grey",
+        "connections": 2,
+        "cross_section_mm2": 10,
+        "depth_mm": 45.0,
+        "height_mm": 50.0,
+        "letter_codes": "X",
+        "max_ambient_c": 60.0,
+        "mounting": "DIN rail 35 mm",
+        "power_loss_source": "estimated",
+        "power_loss_w": 1.2,
+        "width_mm": 10.2
+      }
+    },
+    {
+      "id": 355,
+      "manufacturer": "Phoenix Contact",
+      "order_number": "3044173",
+      "type_number": "UT 10-PE",
+      "description": "Protective conductor terminal block 10 mm², green-yellow",
+      "properties": {
+        "colour": "green-yellow",
+        "connections": 2,
+        "cross_section_mm2": 10,
+        "depth_mm": 45.0,
+        "height_mm": 50.0,
+        "letter_codes": "X",
+        "max_ambient_c": 60.0,
+        "mounting": "DIN rail 35 mm",
+        "power_loss_source": "estimated",
+        "power_loss_w": 0.0,
+        "width_mm": 10.2
+      }
     }
   ],
   "potentials": [
@@ -1145,7 +1185,7 @@
         "terminal_part.feedthrough": 306,
         "terminal_part.neutral": 306,
         "terminal_part.protective_earth": 307,
-        "width_mm": 30.4
+        "width_mm": 55.4
       }
     },
     {
@@ -1446,6 +1486,7 @@
       "level": 1,
       "order": 0,
       "jumper": null,
+      "part": 354,
       "properties": {}
     },
     {
@@ -1456,6 +1497,7 @@
       "level": 1,
       "order": 0,
       "jumper": null,
+      "part": 354,
       "properties": {}
     },
     {
@@ -1466,6 +1508,7 @@
       "level": 1,
       "order": 0,
       "jumper": null,
+      "part": 354,
       "properties": {}
     },
     {
@@ -1476,6 +1519,7 @@
       "level": 1,
       "order": 0,
       "jumper": null,
+      "part": 354,
       "properties": {}
     },
     {
@@ -1486,6 +1530,7 @@
       "level": 1,
       "order": 0,
       "jumper": null,
+      "part": 355,
       "properties": {}
     },
     {
@@ -8428,7 +8473,7 @@
       "structure": 311,
       "x": 50.0,
       "y": 866.25,
-      "length": 155.0,
+      "length": 180.0,
       "kind": "din_rail",
       "properties": {}
     },
@@ -8687,20 +8732,20 @@
       "id": 340,
       "device": 20,
       "structure": 311,
-      "x": 100.4,
+      "x": 125.4,
       "y": 842.5,
       "rail": 316,
-      "rail_offset": 50.400000000000006,
+      "rail_offset": 75.4,
       "properties": {}
     },
     {
       "id": 341,
       "device": 21,
       "structure": 311,
-      "x": 166.8,
+      "x": 191.8,
       "y": 842.5,
       "rail": 316,
-      "rail_offset": 116.80000000000001,
+      "rail_offset": 141.8,
       "properties": {}
     },
     {

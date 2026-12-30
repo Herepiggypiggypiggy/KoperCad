@@ -724,6 +724,9 @@ impl NovoApp {
                         }
                     });
                 }
+            } else {
+                // Nothing picked: no preview left over from an earlier pick.
+                win.shown = None;
             }
         }
         let mut open = true;
@@ -804,8 +807,14 @@ impl NovoApp {
                 egui::ScrollArea::vertical()
                     .id_salt("place_details")
                     .auto_shrink([false, true])
-                    .max_height((ui.available_height() - 80.0).max(80.0))
+                    .max_height((ui.available_height() - 80.0).max(220.0))
+                    // Docked in a short pane this showed nothing of the picked macro's
+                    // boxes (B7-403, PC2-290): it keeps a height and the pane scrolls.
+                    .min_scrolled_height(220.0)
                     .show(ui, |ui| match &win.shown {
+                        None if win.selected.is_some() && !can_place => {
+                            ui.weak("Open a drawing page to place this macro");
+                        }
                         None if win.selected.is_some() => {
                             ui.weak("Could not read this macro");
                         }
@@ -1484,10 +1493,15 @@ impl NovoApp {
                 // A card from an earlier placement is out of date: one at a time.
                 self.retire_parts_card();
                 match self.devices_without_part_note() {
-                    Some(note) => self.raise_action(
-                        format!("{text} · {note}"),
-                        crate::app::MessageAction::ChooseParts,
-                    ),
+                    // The status line skips a message with a button, so it gets its own:
+                    // without it "Click on the sheet to place" stayed up (MAC-STATUS).
+                    Some(note) => {
+                        self.message(Level::Info, text.clone());
+                        self.raise_action(
+                            format!("{text} · {note}"),
+                            crate::app::MessageAction::ChooseParts,
+                        );
+                    }
                     None => self.message(Level::Info, text),
                 }
                 self.wb.macro_windows.place.open = false;

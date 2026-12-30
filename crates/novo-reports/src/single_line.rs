@@ -27,7 +27,9 @@ use std::collections::BTreeMap;
 
 use novo_checks::calc::circuit::Status;
 use novo_checks::calc::tables::TableSet;
-use novo_checks::single_line::{Figure, Kind, Link, Node, Origin, SingleLine, fmt, single_line};
+use novo_checks::single_line::{
+    Figure, Kind, Link, Node, Origin, SingleLine, fmt, single_line_diagram,
+};
 use novo_core::{AnyId, EntityKind, Project, WireId};
 
 use crate::autopilot::Change;
@@ -76,7 +78,7 @@ impl SingleLineDiagram {
 pub fn build(project: &Project) -> SingleLine {
     let tables = TableSet::builtin();
     let netlist = project.netlist();
-    let plain = single_line(project, &netlist, &tables, &BTreeMap::new());
+    let plain = single_line_diagram(project, &netlist, &tables, &BTreeMap::new());
     let lacks_section = plain.nodes.iter().any(|n| {
         n.link
             .as_ref()
@@ -98,7 +100,7 @@ pub fn build(project: &Project) -> SingleLine {
     if proposed.is_empty() {
         return plain;
     }
-    single_line(project, &netlist, &tables, &proposed)
+    single_line_diagram(project, &netlist, &tables, &proposed)
 }
 
 /// What one sheet draws.
@@ -692,6 +694,7 @@ impl Canvas {
                 self.rect(cx, cy, 9.0, 8.0);
                 self.line((cx - 4.5, cy + 4.0), (cx + 4.5, cy - 4.0), false);
             }
+            Kind::Load => self.rect(cx, cy, 9.0, 8.0),
             Kind::Transformer => {
                 self.circle(cx, cy - 2.2, 3.0);
                 self.circle(cx, cy + 2.2, 3.0);
@@ -768,9 +771,10 @@ fn draw_box(c: &mut Canvas, sl: &SingleLine, node: &Node, cx: f64, y: f64, conti
             Some(k) => format!("Ik max {} kA", fmt(k)),
             None => "Ik max n/a".to_owned(),
         };
+        // Below the name, which takes two lines for a long project.
         c.text(
             x + pad,
-            y + 0.6 + 2.0 * line_h,
+            y + 0.6 + below * line_h,
             tw,
             line_h,
             &ik,
@@ -780,7 +784,7 @@ fn draw_box(c: &mut Canvas, sl: &SingleLine, node: &Node, cx: f64, y: f64, conti
         );
         c.text(
             x + pad,
-            y + 0.6 + 3.0 * line_h,
+            y + 0.6 + (below + 1.0) * line_h,
             tw,
             line_h,
             &current_line(node),
@@ -844,10 +848,9 @@ fn link_lines(link: &Link) -> Vec<String> {
     } else {
         format!("{cable} {section}")
     });
-    let length = link
-        .length_m
-        .value
-        .map_or("no length".to_owned(), |l| format!("{} m", fmt(l)));
+    let length = link.length_m.value.map_or("no length".to_owned(), |l| {
+        format!("{} m{}", fmt(l), mark(link.length_m.origin))
+    });
     out.push(match link.iz_a.value {
         Some(iz) => format!("{length}  Iz {} A{}", fmt(iz), mark(link.iz_a.origin)),
         None => length,

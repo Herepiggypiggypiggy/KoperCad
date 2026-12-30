@@ -147,7 +147,7 @@ fn every_kind_feed_unit_panel_and_crane_count_adds_no_open_pin_and_no_overlap() 
                         // One page set per crane: feed, reel (not for the fixed connection), grab control.
                         let want = match kind {
                             "fixed" => 1,
-                            "grab" => 3,
+                            "grab" => 4,
                             _ => 2,
                         } * cranes;
                         if ext_pages(&out).len() != want {

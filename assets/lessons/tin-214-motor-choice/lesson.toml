@@ -41,6 +41,7 @@ how_nl = [
   "Klap in de Inspector Calculation inputs uit als het ingeklapt is en typ dan 4000@100 in de rij Load profile van de Inspector en druk op Enter.",
 ]
 point = { at = { device = "-M1" } }
+note = [ { ui = "inspector.load_profile", text = "Type it here", text_nl = "Typ het hier" } ]
 expect = { field = { device = "-M1", name = "load_profile", equals = "4000@100" } }
 solve = [ { select = "-M1" }, { set_property = { device = "-M1", name = "load_profile", value = "4000@100" } } ]
 
@@ -57,6 +58,7 @@ how_nl = [
   "Klik op de motor -M2 en typ dan 4000@100 in de rij Load profile en druk op Enter.",
 ]
 point = { at = { device = "-M2" } }
+note = [ { ui = "inspector.load_profile", text = "Type it here", text_nl = "Typ het hier" } ]
 expect = { field = { device = "-M2", name = "load_profile", equals = "4000@100" } }
 solve = [ { select = "-M2" }, { set_property = { device = "-M2", name = "load_profile", value = "4000@100" } } ]
 
@@ -73,6 +75,7 @@ how_nl = [
   "Typ met -M2 geselecteerd 91 in de rij Efficiency at the plate load van de Inspector en druk op Enter.",
 ]
 point = { at = { device = "-M2" } }
+note = [ { ui = "inspector.efficiency_pct", text = "Type it here", text_nl = "Typ het hier" } ]
 expect = { field = { device = "-M2", name = "efficiency_pct", equals = "91" } }
 solve = [ { select = "-M2" }, { set_property = { device = "-M2", name = "efficiency_pct", value = "91" } } ]
 
@@ -110,10 +113,10 @@ why_nl = "2,2 kW gedeeld door 0,91 is 2,42 kW, maal 4000 uur is ongeveer 9 670 k
 
 [[step]]
 id = "open-calc"
-title = "Open the Calculations window"
-title_nl = "Open het venster Berekeningen"
-text = "The energy figures sit in the Calculations window, on their own tab."
-text_nl = "De energiecijfers staan in het venster Berekeningen, op een eigen tabblad."
+title = "Open the Calculations pane"
+title_nl = "Open het paneel Berekeningen"
+text = "The energy figures sit in the Calculations pane, on their own tab."
+text_nl = "De energiecijfers staan in het paneel Berekeningen, op een eigen tabblad."
 how = [
   "In the KoperCAD menu, open {ui:menu.Check} and choose {ui:cmd.check.calculations}.",
 ]
@@ -144,8 +147,8 @@ solve = [ { ui_click = "calc.tab.energy" } ]
 id = "read-gap"
 title = "Read the two rows"
 title_nl = "Lees de twee rijen"
-text = "Compare the rows in the Energy tab: -M1 about 10 150 kWh with the tilde in front of its efficiency, -M2 about 9 670 kWh with 91.0 % and no tilde. The better motor is worth about 480 kWh a year. Multiply by your price per kWh and by the years it runs to see what it may cost extra. Press Next."
-text_nl = "Vergelijk de rijen in het tabblad Energy: -M1 ongeveer 10 150 kWh met de tilde voor zijn rendement, -M2 ongeveer 9 670 kWh met 91,0 % en zonder tilde. De betere motor is ongeveer 480 kWh per jaar waard. Vermenigvuldig met je prijs per kWh en met de jaren dat hij draait om te zien wat hij extra mag kosten. Druk op Volgende."
+text = "Compare the rows in the Energy tab: -M1 about 10 150 kWh with the tilde in front of its efficiency, -M2 about 9 670 kWh with 91.0 % and no tilde. The better motor is worth about 480 kWh a year. Multiply by your price per kWh and by the years it runs to see what it may cost extra. Press Next. If you closed the Calculations window, open it again and click its Energy tab."
+text_nl = "Vergelijk de rijen in het tabblad Energy: -M1 ongeveer 10 150 kWh met de tilde voor zijn rendement, -M2 ongeveer 9 670 kWh met 91,0 % en zonder tilde. De betere motor is ongeveer 480 kWh per jaar waard. Vermenigvuldig met je prijs per kWh en met de jaren dat hij draait om te zien wat hij extra mag kosten. Druk op Volgende. Heb je het venster Calculations gesloten, open het dan weer en klik op het tabblad Energy."
 
 [[step]]
 id = "predict-light"
@@ -192,6 +195,7 @@ how_nl = [
   "Typ met -M2 geselecteerd 2000@100, 2000@50 in de rij Load profile en druk op Enter.",
 ]
 point = { at = { device = "-M2" } }
+note = [ { ui = "inspector.load_profile", text = "Type it here", text_nl = "Typ het hier" } ]
 expect = { field = { device = "-M2", name = "load_profile", equals = "2000@100, 2000@50" } }
 solve = [ { select = "-M2" }, { set_property = { device = "-M2", name = "load_profile", value = "2000@100, 2000@50" } } ]
 
