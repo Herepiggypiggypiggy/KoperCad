@@ -269,6 +269,45 @@ fn surface_of(layout: &CabinetLayout, name: &str) -> Option<Surface> {
         .then(|| Surface::Named(name.to_owned()))
 }
 
+/// Why the place of a hole on its wall cannot be given.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum NoPlace {
+    /// No enclosure size is set: there is no wall to measure on.
+    NoEnclosure,
+    /// The entry names a gland plate nobody defined.
+    NoSuchPlate(String),
+    /// The entry lies outside the gland plate it names.
+    OutsidePlate(String),
+}
+
+/// Where the hole of an entry is on its wall, `(wall, u, v)` in that surface's frame (floor and
+/// roof `u` from the left, `v` from the back wall; side walls `u` from the back wall, `v` from the
+/// top). A hole in a gland plate is the plate's place plus the hole's place on the plate, the
+/// same sum [`drill_rows`] drills: the plate's sheet measures from the plate's top left.
+pub fn hole_place(layout: &CabinetLayout, e: &Entry) -> Result<(&'static str, f64, f64), NoPlace> {
+    let Some(name) = &e.plate else {
+        return on_wall(layout, e.side, e.x, e.y, e.depth_mm).ok_or(NoPlace::NoEnclosure);
+    };
+    let p = layout
+        .entry_plates
+        .iter()
+        .find(|p| &p.name == name)
+        .ok_or_else(|| NoPlace::NoSuchPlate(name.clone()))?;
+    let (lx, ly) = (e.x - p.x, e.y - p.y);
+    if lx < 0.0 || ly < 0.0 || lx > p.w || ly > p.h {
+        return Err(NoPlace::OutsidePlate(name.clone()));
+    }
+    let (wall, u, v) = on_wall(
+        layout,
+        p.side,
+        p.x + p.w / 2.0,
+        p.y + p.h / 2.0,
+        p.depth_mm.map(|d| d + p.h / 2.0),
+    )
+    .ok_or(NoPlace::NoEnclosure)?;
+    Ok((wall, u - p.w / 2.0 + lx, v - p.h / 2.0 + ly))
+}
+
 /// What the entries add to the drill table: the entry holes as round cut-outs on their wall (on
 /// the gland plate's own sheet when the entry names one), the gland plates as rectangular
 /// cut-outs of their wall, and a sentence for everything that cannot be drilled. The source of

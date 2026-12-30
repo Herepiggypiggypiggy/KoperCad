@@ -867,3 +867,65 @@ fn workshop_sheet_headings_are_translated() {
     }
     assert!(headings >= 5, "only {headings} headings were checked");
 }
+
+/// The workshop sheets of a cabinet with entries, two notes in one cell and an opening: no English
+/// word of the program is left in the Dutch output.
+#[test]
+fn the_dutch_workshop_sheets_have_no_english_words() {
+    let mut doc = Document::default();
+    let h = motor_starter(&mut doc).expect("fixture");
+    doc.transact("Cabinet", |tx| {
+        let cab = tx.add_structure(DeviceTag::parse("+CAB")?, "Cabinet", true)?;
+        let plate = MountingPlate {
+            width: 800.0,
+            height: 600.0,
+            margin: 10.0,
+        };
+        tx.set_plate(cab, Some(plate))?;
+        tx.place_device(h.k1, cab, Point::new(100.0, 100.0), false, None)?;
+        for (key, text) in [
+            ("entry.a", "bottom 100 600 M20"),
+            ("entry.b", "bottom 100 600 M20"),
+            ("entry.c", "left 0 200 hole 22.5"),
+            ("entry.d", "roof 300 0 M25 plate gone"),
+            ("opening.o", "door round 22 100 200"),
+        ] {
+            tx.set_property(cab, key, Some(Value::Text(text.into())))?;
+        }
+        Ok(())
+    })
+    .expect("layout");
+    let ours = [
+        novo_reports::weight::WeightSheet.generate(doc.project()),
+        novo_reports::entry_schedule::EntrySchedule.generate(doc.project()),
+        novo_reports::spare::SpareCapacity.generate(doc.project()),
+        novo_reports::build_progress::BuildProgress.generate(doc.project()),
+        novo_reports::spare_parts::SpareParts.generate(doc.project()),
+        novo_reports::enclosure_sheet::EnclosureSheet.generate(doc.project()),
+    ];
+    let english = [
+        "the", "from", "hole", "holes", "spare", "left", "bottom", "roof", "not", "with", "wiring",
+        "opening", "size", "free", "entry", "measured", "weigh", "lifting", "round", "door",
+        "cabinet", "gland", "supply", "power", "earth", "signals", "people", "under", "load",
+    ];
+    let tr = nl();
+    for output in &ours {
+        let dutch = translate_output(output, &tr);
+        let mut texts = vec![dutch.title.clone()];
+        for section in &dutch.sections {
+            texts.push(section.title.clone());
+            texts.extend(section.columns.iter().map(|c| c.header.clone()));
+            for row in section.text_rows() {
+                texts.extend(row);
+            }
+        }
+        for text in &texts {
+            let found = text
+                .split(|c: char| !c.is_alphabetic())
+                .find(|w| english.contains(&w.to_lowercase().as_str()));
+            assert!(found.is_none(), "{}: {text:?}", output.report);
+        }
+        let gone = missing(&tr, &strings_of_output(output));
+        assert!(gone.is_empty(), "{}: {gone:?}", output.report);
+    }
+}

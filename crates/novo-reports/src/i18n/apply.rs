@@ -378,7 +378,19 @@ pub const FIXED_CELL_TEXTS: &[&str] = &[
     "Devices' centre of weight",
     "Estimated part",
     "Before lifting",
-    "weigh it before lifting over people",
+    "keep people out from under the load",
+    "on the door",
+    "on the left wall",
+    "on the right wall",
+    "on the roof",
+    "on the floor",
+    "on the mounting plate",
+    "Wiring: Protective earth",
+    "Wiring: Power",
+    "Wiring: 24 V supply",
+    "Wiring: Signals",
+    "a check failed",
+    "Cabinet > Size enclosure",
     "Weigh it first, then decide how to carry it.",
     "own rule",
     "stated",
@@ -415,6 +427,24 @@ pub const FIXED_CELL_TEXTS: &[&str] = &[
 pub const FIXED_CELL_PATTERNS: &[&str] = &[
     "{n} wires, {m} m",
     "{x} mm from left, {y} mm from top",
+    "{x} mm from left, {y} mm from top to the centre",
+    "{x} mm from left, {y} mm from back to the centre",
+    "{x} mm from back, {y} mm from top to the centre",
+    "on gland plate {name}",
+    "Routine verification: unit {unit}",
+    "Opening {name}",
+    "hole {d} mm",
+    "{n} x hole {d} mm",
+    "gland {name} (hole {d} mm)",
+    "{n} x gland {name} (hole {d} mm)",
+    "round {d} mm",
+    "gland plate {name} is not defined",
+    "outside gland plate {name}",
+    "same place as entry {name}",
+    "{tag} is listed in more than one entry",
+    "{tag} has no outside diameter (no part and no cores): no entry can be proposed",
+    "{tag} (outside diameter {od} mm) fits no free entry",
+    "{tag} (outside diameter {od} mm, estimated) fits no free entry",
     "{e} of {t} kg is estimated",
     "{name}: not rated yet",
     "{id}: An answer is off its scale",
@@ -552,6 +582,21 @@ pub fn is_translatable(text: &str) -> bool {
     false
 }
 
+/// The walls a `wall` column names. Only that column is translated: "left" elsewhere is project
+/// data.
+const WALL_WORDS: &[&str] = &["bottom", "top", "left", "right", "roof", "floor"];
+
+fn is_wall_word(column: Option<&String>, text: &str) -> bool {
+    column.is_some_and(|c| c == "wall") && WALL_WORDS.contains(&text)
+}
+
+/// A note or value made of several phrases joined by "; ".
+fn is_joined(column: Option<&String>, text: &str) -> bool {
+    column.is_some_and(|c| c == "note" || c == "value")
+        && text.contains("; ")
+        && !FIXED_CELL_TEXTS.contains(&text)
+}
+
 fn section(tr: &Translator, s: &Section) -> Section {
     let mut out = s.clone();
     if is_fixed_title(&s.title) {
@@ -560,13 +605,28 @@ fn section(tr: &Translator, s: &Section) -> Section {
     for c in &mut out.columns {
         c.header = tr.tr(&c.header).into_owned();
     }
+    // Notes and values can put several fixed phrases in one cell, joined by "; ".
+    let keys: Vec<String> = out.columns.iter().map(|c| c.key.clone()).collect();
     for row in &mut out.rows {
-        for cell in &mut row.cells {
+        for (i, cell) in row.cells.iter_mut().enumerate() {
             if let Cell::Text(text) = cell {
                 if text == "No" {
                     // The answer, not the column header `No` (a number).
                     *text = tr.translate("No (answer)").unwrap_or_else(|| text.clone());
-                } else if is_fixed_cell(text) {
+                } else if is_joined(keys.get(i), text) {
+                    // Each part on its own: a pattern must not swallow the part before it.
+                    let parts: Vec<String> = text
+                        .split("; ")
+                        .map(|p| {
+                            if is_fixed_cell(p) {
+                                tr.tr(p).into_owned()
+                            } else {
+                                p.to_owned()
+                            }
+                        })
+                        .collect();
+                    *text = parts.join("; ");
+                } else if is_fixed_cell(text) || is_wall_word(keys.get(i), text) {
                     *text = tr.tr(text).into_owned();
                 }
             }
@@ -692,11 +752,19 @@ pub fn strings_of_output(output: &ReportOutput) -> Vec<String> {
         for c in &s.columns {
             push(&mut out, &c.header);
         }
-        for cell in s.rows.iter().flat_map(|r| &r.cells) {
-            if let Cell::Text(text) = cell {
+        for row in &s.rows {
+            for (i, cell) in row.cells.iter().enumerate() {
+                let Cell::Text(text) = cell else {
+                    continue;
+                };
+                let column = s.columns.get(i).map(|c| &c.key);
                 if text == "No" {
                     push(&mut out, "No (answer)");
-                } else if is_fixed_cell(text) {
+                } else if is_joined(column, text) {
+                    for part in text.split("; ").filter(|p| is_fixed_cell(p)) {
+                        push(&mut out, part);
+                    }
+                } else if is_fixed_cell(text) || is_wall_word(column, text) {
                     push(&mut out, text);
                 }
             }

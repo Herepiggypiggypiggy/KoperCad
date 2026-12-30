@@ -9,9 +9,9 @@
 use std::collections::BTreeMap;
 
 use novo_core::{Project, Structure};
-use novo_layout::entries::{self, CableNeed, Entry, Side, Size, Source};
+use novo_layout::entries::{self, CableNeed, Entry, Size, Source};
 use novo_layout::entry_project as ep;
-use novo_layout::entry_work::on_wall;
+use novo_layout::entry_work::{NoPlace, hole_place};
 use novo_layout::model::load;
 use novo_layout::state::CabinetLayout;
 
@@ -141,13 +141,29 @@ fn section(
     // The places are those of the drilling plan, on the wall itself; without an enclosure size
     // there is only the plate to measure from, and the note says so.
     let layout = load(project, cabinet.id);
-    for e in &list {
+    let places: Vec<_> = list.iter().map(|e| place(layout.as_ref(), e)).collect();
+    for (i, e) in list.iter().enumerate() {
         let size = size_text(e);
-        let (place, on_plate) = place(layout.as_ref(), e);
-        let mut push = |cable: &str, od: Cell, mut notes: Vec<String>| {
-            if on_plate {
-                notes.push("measured on the mounting plate".to_owned());
+        let (place, mut place_notes) = places[i].clone();
+        // Two entries on one wall must never read as two holes where there is room for one.
+        let wall = |w: &Entry| {
+            layout
+                .as_ref()
+                .and_then(|l| hole_place(l, w).ok())
+                .map(|p| p.0)
+        };
+        for (j, other) in list.iter().enumerate() {
+            if i != j
+                && places[j].0 == place
+                && place != [Cell::Empty, Cell::Empty, Cell::Empty]
+                && wall(e) == wall(other)
+                && (wall(e).is_some() || e.side == other.side)
+            {
+                place_notes.push(format!("same place as entry {}", other.name));
             }
+        }
+        let mut push = |cable: &str, od: Cell, mut notes: Vec<String>| {
+            notes.extend(place_notes.iter().cloned());
             s.push(
                 vec![
                     Cell::Text(e.name.clone()),
@@ -237,21 +253,40 @@ fn tenth(mm: f64) -> Cell {
 }
 
 /// The hole's distance from the left wall, from the top and from the back wall (those that apply
-/// to its wall), and whether only the plate could be measured from.
-fn place(layout: Option<&CabinetLayout>, e: &Entry) -> ([Cell; 3], bool) {
-    let side_wall = matches!(e.side, Side::Left | Side::Right);
-    match layout.and_then(|l| on_wall(l, e.side, e.x, e.y, e.depth_mm)) {
-        Some((_, u, v)) if side_wall => ([Cell::Empty, tenth(v), tenth(u)], false),
-        Some((_, u, v)) => ([tenth(u), Cell::Empty, tenth(v)], false),
-        None => (
-            [
-                tenth(e.x),
-                tenth(e.y),
-                e.depth_mm.map_or(Cell::Empty, tenth),
-            ],
-            true,
-        ),
+/// to its wall), and what the reader has to know about them.
+fn place(layout: Option<&CabinetLayout>, e: &Entry) -> ([Cell; 3], Vec<String>) {
+    let mut notes = Vec::new();
+    if let Some(name) = &e.plate {
+        notes.push(format!("on gland plate {name}"));
     }
+    let empty = [Cell::Empty, Cell::Empty, Cell::Empty];
+    // On the mounting plate's own millimetres, the only thing there is without a wall.
+    let on_plate = || {
+        [
+            tenth(e.x),
+            tenth(e.y),
+            e.depth_mm.map_or(Cell::Empty, tenth),
+        ]
+    };
+    let cells = match layout.map(|l| hole_place(l, e)) {
+        Some(Ok((wall, u, v))) if wall == "left" || wall == "right" => {
+            [Cell::Empty, tenth(v), tenth(u)]
+        }
+        Some(Ok((_, u, v))) => [tenth(u), Cell::Empty, tenth(v)],
+        Some(Err(NoPlace::NoSuchPlate(name))) => {
+            notes = vec![format!("gland plate {name} is not defined")];
+            empty
+        }
+        Some(Err(NoPlace::OutsidePlate(name))) => {
+            notes = vec![format!("outside gland plate {name}")];
+            empty
+        }
+        Some(Err(NoPlace::NoEnclosure)) | None => {
+            notes.push("measured on the mounting plate".to_owned());
+            on_plate()
+        }
+    };
+    (cells, notes)
 }
 
 fn size_text(e: &Entry) -> String {
@@ -362,5 +397,122 @@ mod tests {
         let rows = EntrySchedule.generate(&project).sections[0].text_rows();
         assert_eq!(rows[0][2..5], ["250", "", "120"]);
         assert_eq!(rows[1][2..5], ["", "650", "150"]);
+    }
+
+    /// Every kind of hole, two rows each, against places worked out by hand. The cabinet is
+    /// 1000 x 1400 x 300 inside and the plate 900 x 1300, so the plate starts 50 mm from the
+    /// left wall and 50 mm below the top.
+    #[test]
+    fn every_kind_of_hole_is_where_a_hand_calculation_puts_it() {
+        use novo_core::MountingPlate;
+        use novo_layout::enclosure::Enclosure;
+        use novo_layout::model::set_enclosure;
+        // (entry, from left, from top, from back)
+        let cases: [(&str, &str, [&str; 3]); 14] = [
+            ("b1", "bottom 200 1300 M20 depth 120", ["250", "", "120"]),
+            ("b2", "bottom 200 1300 M20 depth 180", ["250", "", "180"]),
+            ("f1", "floor 400 0 M20 depth 100", ["450", "", "100"]),
+            ("f2", "floor 400 0 M20 depth 200", ["450", "", "200"]),
+            ("t1", "top 600 0 M20", ["650", "", "150"]),
+            ("o1", "roof 700 0 M20 depth 100", ["750", "", "100"]),
+            ("l1", "left 0 600 M20", ["", "650", "150"]),
+            ("l2", "left 0 700 M20", ["", "750", "150"]),
+            ("r1", "right 900 600 M20 depth 80", ["", "650", "80"]),
+            ("r2", "right 900 600 M20 depth 140", ["", "650", "140"]),
+            // Gland plate "bottom 180 770 120 60": its back edge is 150 - 30 = 120 from the back.
+            ("g1", "bottom 200 780 M20 plate gp", ["250", "", "130"]),
+            ("g2", "bottom 200 820 M20 plate gp", ["250", "", "170"]),
+            // Gland plate "left 0 400 100 200": centre 150 deep and 50+400+100 = 550 down.
+            ("s1", "left 20 450 M20 plate gl", ["", "500", "120"]),
+            ("s2", "left 60 450 M20 plate gl", ["", "500", "160"]),
+        ];
+        let mut project = Project::new("t");
+        project
+            .transact("cabinet", |tx| {
+                let id = tx.add_structure("+CAB1".parse()?, "", true)?;
+                tx.update::<Structure>(id, |s| {
+                    s.plate = Some(MountingPlate {
+                        width: 900.0,
+                        height: 1300.0,
+                        margin: 0.0,
+                    });
+                })?;
+                set_enclosure(
+                    tx,
+                    id,
+                    &Enclosure {
+                        width: 1000.0,
+                        height: 1400.0,
+                        depth: 300.0,
+                        plate_setback: 0.0,
+                        door: None,
+                        front_clearance: None,
+                        hinge_side_clearance: None,
+                    },
+                )?;
+                for (name, text) in [
+                    ("gp", "bottom 180 770 120 60"),
+                    ("gl", "left 0 400 100 200"),
+                ] {
+                    tx.set_property(
+                        id,
+                        format!("entryplate.{name}"),
+                        Some(Value::Text(text.into())),
+                    )?;
+                }
+                for (name, text, _) in cases {
+                    tx.set_property(id, entries::key(name), Some(Value::Text(text.into())))?;
+                }
+                Ok(())
+            })
+            .unwrap();
+        let out = EntrySchedule.generate(&project);
+        let rows = out.sections[0].text_rows();
+        let mut seen = std::collections::BTreeSet::new();
+        for (name, _, place) in cases {
+            let row = rows.iter().find(|r| r[0] == name).expect(name);
+            assert_eq!(row[2..5], place, "{name}");
+            let wall = match row[1].as_str() {
+                "bottom" => "floor",
+                "top" => "roof",
+                w => w,
+            };
+            assert!(
+                seen.insert((wall.to_owned(), place)),
+                "{name} prints a taken place"
+            );
+        }
+    }
+
+    /// Two entries that are one place are said to be, and a gland plate nobody defined gives no
+    /// made-up figures; the notes read in Dutch part by part.
+    #[test]
+    fn notes_say_what_is_wrong_and_translate_part_by_part() {
+        let mut project = Project::new("t");
+        project
+            .transact("cabinet", |tx| {
+                let id = tx.add_structure("+CAB1".parse()?, "", true)?;
+                for (name, text) in [
+                    ("a1", "bottom 100 600 M20"),
+                    ("a2", "bottom 100 600 M20"),
+                    ("b1", "bottom 300 600 M20 plate none"),
+                ] {
+                    tx.set_property(id, entries::key(name), Some(Value::Text(text.into())))?;
+                }
+                Ok(())
+            })
+            .unwrap();
+        let out = EntrySchedule.generate(&project);
+        let rows = out.sections[0].text_rows();
+        assert_eq!(
+            rows[0][8],
+            "spare; measured on the mounting plate; same place as entry a2"
+        );
+        let nl = crate::i18n::Translator::new("nl", &crate::i18n::ProjectTable::default());
+        let dutch = crate::i18n::translate_output(&out, &nl).sections[0].text_rows();
+        assert_eq!(
+            dutch[0][8],
+            "reserve; gemeten op de montageplaat; zelfde plaats als invoer a2"
+        );
     }
 }

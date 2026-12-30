@@ -21,4 +21,5 @@ click_text "Build progress"
 wait 40
 shot build-progress-ticked
 expect "Kitting: pick list"
+expect "33"
 check_layout

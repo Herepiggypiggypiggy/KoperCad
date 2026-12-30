@@ -166,10 +166,25 @@ fn section(project: &Project, cabinet: &Structure) -> Section {
             OpeningShape::Round { dia } => format!("round {} mm", mm(dia)),
             OpeningShape::Rect { w, h } => format!("{} x {} mm", mm(w), mm(h)),
         };
+        // The opening's centre in its surface's own frame: the edges that frame starts from.
+        let (x, y) = (mm(o.x), mm(o.y));
+        let place = match o.surface.as_str() {
+            "floor" | "roof" => format!("{x} mm from left, {y} mm from back to the centre"),
+            "left" | "right" => format!("{x} mm from back, {y} mm from top to the centre"),
+            _ => format!("{x} mm from left, {y} mm from top to the centre"),
+        };
         row(
             &format!("Opening {}", o.name),
-            format!("{shape} at {}, {}", mm(o.x), mm(o.y)),
-            &o.surface,
+            format!("{shape}; {place}"),
+            match o.surface.as_str() {
+                "door" => "on the door",
+                "left" => "on the left wall",
+                "right" => "on the right wall",
+                "roof" => "on the roof",
+                "floor" => "on the floor",
+                "plate" => "on the mounting plate",
+                other => other,
+            },
         );
     }
     // A Note column with nothing in it is left out.
@@ -344,5 +359,45 @@ mod tests {
             Some("10.5 mm")
         );
         assert!(find("Entry not readable").is_some_and(|t| t.contains("x1")));
+    }
+
+    /// An opening says from which edges its centre is measured, for each kind of surface.
+    #[test]
+    fn an_opening_names_the_edges_it_is_measured_from() {
+        let mut project = Project::new("t");
+        project
+            .transact("cabinet", |tx| {
+                let cab = tx.add_structure("+CAB1".parse()?, "", true)?;
+                tx.update::<Structure>(cab, |s| {
+                    s.plate = Some(MountingPlate {
+                        width: 500.0,
+                        height: 600.0,
+                        margin: 0.0,
+                    });
+                })?;
+                for (name, text) in [
+                    ("a", "door round 22 100 200"),
+                    ("b", "floor round 22 100 200"),
+                    ("c", "left round 22 100 200"),
+                ] {
+                    tx.set_property(
+                        cab,
+                        novo_layout::openings::key(name),
+                        Some(Value::Text(text.into())),
+                    )?;
+                }
+                Ok(())
+            })
+            .unwrap();
+        let rows = EnclosureSheet.generate(&project).sections[0].text_rows();
+        let find = |item: &str| rows.iter().find(|r| r[0] == item).map(|r| r[1].clone());
+        for (item, place) in [
+            ("Opening a", "from left, 200 mm from top to the centre"),
+            ("Opening b", "from left, 200 mm from back"),
+            ("Opening c", "from back, 200 mm from top"),
+        ] {
+            let value = find(item).unwrap();
+            assert!(value.contains(place), "{item}: {value}");
+        }
     }
 }

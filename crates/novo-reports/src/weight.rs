@@ -7,7 +7,7 @@
 //! stated weight by the volume it takes. What is not weighed at all is listed. Because a sheet
 //! with guesses in it must not promise who can carry the cabinet, the lifting line only ever says
 //! to weigh it, or to use a lifting device when the figure is already heavy. No eye bolt load is
-//! given for the same reason. Weigh the cabinet before it is lifted over people.
+//! given for the same reason. Keep people out from under a lifted load.
 
 use novo_core::{AnyId, Device, Project, Structure, Value};
 use novo_layout::model::{candidates, device_depth, device_size, load};
@@ -345,7 +345,7 @@ fn section(cabinet: &Structure, layout: Option<&CabinetLayout>, items: &[Item]) 
     line("Lifting", lift_advice(total).into(), None, "own rule");
     line(
         "Before lifting",
-        "weigh it before lifting over people".into(),
+        "keep people out from under the load".into(),
         None,
         "own rule",
     );
@@ -433,7 +433,7 @@ mod tests {
         assert_eq!(total[3], "estimate");
         assert!(row(&rows, "Lifting")[1].contains("lifting device"));
         assert!(row(&rows, "Estimated part")[1].ends_with("kg is estimated"));
-        assert!(row(&rows, "Before lifting")[1].contains("weigh it"));
+        assert!(row(&rows, "Before lifting")[1].contains("from under the load"));
     }
 
     #[test]
