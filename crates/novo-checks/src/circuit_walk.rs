@@ -46,7 +46,7 @@ fn device_of(symbol: &SymbolInstance) -> Option<DeviceId> {
 }
 
 /// A fuse or breaker: the circuit ends at its line pins.
-fn breaks_short_circuits(symbol: &SymbolInstance) -> bool {
+pub(crate) fn breaks_short_circuits(symbol: &SymbolInstance) -> bool {
     protects_against_overload(symbol) && !overload_relay(symbol)
 }
 
@@ -88,8 +88,7 @@ fn load_current(project: &Project, device: DeviceId, kind: Load) -> Option<f64> 
         // only a stated full-load current counts.
         Load::Coil => None,
         Load::Other => stated(keys::FLC_A),
-        Load::Motor => project
-            .rated_current_a(device)
+        Load::Motor => crate::calc_checks::rating_a(project, device)
             .filter(|a| *a > 0.0)
             .or_else(|| stated(keys::FLC_A))
             .or_else(|| {

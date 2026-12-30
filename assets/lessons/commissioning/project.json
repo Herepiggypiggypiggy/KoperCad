@@ -168,8 +168,8 @@
         "landscape": true,
         "columns": 10
       },
-      "properties": {},
-      "structure": "=A1+CAB"
+      "structure": "=A1+CAB",
+      "properties": {}
     }
   ],
   "devices": [

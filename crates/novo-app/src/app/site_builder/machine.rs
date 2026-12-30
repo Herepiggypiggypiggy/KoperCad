@@ -36,15 +36,20 @@ pub(in crate::app) fn draws(inst: &Instance) -> bool {
 }
 
 const FAULT_CURRENT: &str = "short_circuit_ka";
+const FAULT_BASIS: &str = "short_circuit_basis";
 
 /// The machine's answers as its generator gets them: the user's, and the fault current of the
 /// site's supply, which breakers are picked for.
 pub(in crate::app) fn wizard(site: &Site, inst: &Instance) -> BTreeMap<String, String> {
     let mut all = inst.wizard.clone();
-    all.insert(
-        FAULT_CURRENT.to_owned(),
-        site.supply.short_circuit_ka.value.to_string(),
-    );
+    let mut ka = site.supply.short_circuit_ka.value;
+    // A board is judged at the board, behind its feeder cable.
+    if super::board_feed::is_board(inst) {
+        let feed = super::board_feed::feed(site, &inst.wizard);
+        ka = feed.ik_ka;
+        all.insert(FAULT_BASIS.to_owned(), feed.basis());
+    }
+    all.insert(FAULT_CURRENT.to_owned(), format!("{ka:.2}"));
     all
 }
 
@@ -57,7 +62,7 @@ fn values(
     wizard
         .iter()
         // Every generator is told the site's fault current, though none asks the user for it.
-        .filter(|(k, _)| spec.param(k).is_some() || *k == FAULT_CURRENT)
+        .filter(|(k, _)| spec.param(k).is_some() || *k == FAULT_CURRENT || *k == FAULT_BASIS)
         .map(|(k, v)| {
             let value = match serde_json::from_str::<serde_json::Value>(v) {
                 Ok(n) if n.is_number() || n.is_boolean() || n.is_array() => n,
@@ -110,7 +115,7 @@ pub(in crate::app) fn build(
             // names `preset_rows` keeps only that many of its circuits (a sub-board).
             let (rows, input) = crate::app::addons::content::board_answers(&get);
             let (input, rows) = if rows.is_empty() {
-                let (preset_input, mut preset_rows) =
+                let (mut preset_input, mut preset_rows) =
                     if input.phases == novo_examples::board::Phases::Three {
                         novo_examples::board::presets::house_ev()
                     } else {
@@ -122,19 +127,14 @@ pub(in crate::app) fn build(
                 {
                     preset_rows.truncate(n.max(1));
                 }
+                // The fault current is the site's, not the preset's: breakers are chosen for it.
+                preset_input.short_circuit_ka = input.short_circuit_ka;
                 (preset_input, preset_rows)
             } else {
                 (input, rows)
             };
             novo_examples::board::build_clean(&rows, &input)
-                .map(|mut built| {
-                    // Appended to a site project the cables get new tags, so an entry that names
-                    // its cables would match none of them: the entries stay, free for any cable.
-                    for entry in &mut built.spec.cabinet.entries {
-                        entry.cables.clear();
-                    }
-                    built.spec
-                })
+                .map(|built| built.spec)
                 .map_err(|e| e.to_string())
         }
         _ => return template(id, doc, &get),

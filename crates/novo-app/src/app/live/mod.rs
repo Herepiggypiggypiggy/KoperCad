@@ -1665,6 +1665,8 @@ struct Snap {
     colors: BTreeMap<PotentialId, (String, egui::Color32)>,
     states: novo_sim::DeviceStates,
     poles: PoleState,
+    /// `poles` as the dots show them: what the contact blades are drawn from.
+    drawn: PoleState,
     story: Option<String>,
     supply: bool,
     live_flags: Vec<novo_flags::Flag>,
@@ -2123,6 +2125,11 @@ impl NovoApp {
         told.waiting.retain(|m| states.waiting.contains(m));
         told.assumed.retain(|m| states.assumed.contains(m));
         let poles = solved.settled.poles.clone();
+        // The blades are drawn as their dots show them, so a hidden fault stays hidden.
+        let mut drawn = poles.clone();
+        for badge in &badges {
+            drawn.set(badge.symbol, badge.group, badge.closed);
+        }
         // A lesson that keeps a fault hidden also keeps its cause out of this line (R-04).
         let story = novo_sim::explain::story_hiding(
             project,
@@ -2282,6 +2289,7 @@ impl NovoApp {
             colors,
             states,
             poles,
+            drawn,
             story,
             supply,
             live_flags,
@@ -2308,7 +2316,7 @@ impl NovoApp {
         let dt = snap.dt;
         let energized = &snap.energized;
         let states = &snap.states;
-        let poles = &snap.poles;
+        let poles = &snap.drawn;
         let timers = &snap.timers;
         let to_screen = to_screen_fn(viewport, canvas);
         // Devices: lamps glow, motors turn, coils pull in.
@@ -3222,6 +3230,10 @@ impl NovoApp {
                 if check.changed() {
                     toggle_flow = true;
                 }
+            } else {
+                // The docked card is anchored at its foot: keep the line's room, or every
+                // button above jumps when the circuit switches on (CHW-39).
+                ui.allocate_space(egui::vec2(1.0, ui.spacing().interact_size.y));
             }
             order.ui(ui);
             egui::CollapsingHeader::new("Details")
@@ -3600,7 +3612,12 @@ impl NovoApp {
             self.learn_event(novo_learn::Event::Clicked("live.pole".to_owned()));
         }
         if let Some(doc) = self.backend.document() {
-            self.wb.live.press(doc.project(), symbol, group);
+            // A button latched by Shift+click is already down: a plain press changes nothing.
+            // It used to open the poles while the mouse was down, so a motor's release step
+            // ticked while the motor ran on (B7-1097).
+            if !self.wb.live.latched(doc.project(), symbol) {
+                self.wb.live.press(doc.project(), symbol, group);
+            }
         }
     }
 
@@ -3641,7 +3658,7 @@ impl NovoApp {
         let text = if self.wb.live.defects.any_masked() {
             format!("{name} does not stay on")
         } else {
-            format!("{name} has tripped. Repair it under In the plant now, then it stays on")
+            format!("{name} has tripped. Reset it under In the plant now, then it stays on")
         };
         self.wb.live.refused = Some(Refused { id, tag, text });
         true

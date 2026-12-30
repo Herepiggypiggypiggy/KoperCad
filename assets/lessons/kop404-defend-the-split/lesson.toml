@@ -45,10 +45,10 @@ id = "challenge"
 title = "A reviewer wants three cabinets merged"
 title_nl = "Een beoordelaar wil drie kasten samenvoegen"
 text = """
-A reviewer says: put +CAB5 (conveyors), +CAB6 (fans) and +CAB7 (utilities) into one cabinet and save two enclosures. Size enclosure gives Plate needed 1408, 1559 and 1529 cm2, gaps, ducts and free space included. Each has a plate of 450 x 550 mm, which is 2475 cm2. What do you answer?
+A reviewer says: put +CAB5 (conveyors), +CAB6 (fans) and +CAB7 (utilities) into one cabinet and save two enclosures. Size enclosure gives Plate needed 1408, 1580 and 1568 cm2, gaps, ducts and free space included. Each has a plate of 450 x 550 mm, which is 2475 cm2. What do you answer?
 """
 text_nl = """
-Een beoordelaar zegt: zet +CAB5 (transporteurs), +CAB6 (ventilatoren) en +CAB7 (hulpsystemen) in één kast en bespaar twee kasten. Size enclosure geeft Plate needed 1408, 1559 en 1529 cm2, met ruimte, kanalen en vrije ruimte. Elk heeft een plaat van 450 x 550 mm, dat is 2475 cm2. Wat antwoord je?
+Een beoordelaar zegt: zet +CAB5 (transporteurs), +CAB6 (ventilatoren) en +CAB7 (hulpsystemen) in één kast en bespaar twee kasten. Size enclosure geeft Plate needed 1408, 1580 en 1568 cm2, met ruimte, kanalen en vrije ruimte. Elk heeft een plaat van 450 x 550 mm, dat is 2475 cm2. Wat antwoord je?
 """
 expect = { predicted = true }
 pause = true
@@ -57,8 +57,8 @@ solve = [ { choose = 2 } ]
 options = ["Agree: each plate has room to spare, so there is space and the two extra enclosures can go", "Refuse: a feeder cabinet is never merged with another one after the split, whatever the numbers say", "Add the three areas first: together they need more plate than one of these cabinets has"]
 options_nl = ["Akkoord: elke plaat heeft ruimte over, dus er is plaats en de twee extra kasten kunnen weg", "Weigeren: een groepenkast wordt na de splitsing nooit met een andere samengevoegd, wat de getallen ook zeggen", "Tel eerst de drie oppervlakken op: samen vragen ze meer plaat dan een van deze kasten heeft"]
 answer = 2
-why = "1408 plus 1559 plus 1529 is 4496 cm2, more than the 2475 cm2 of one plate, before any thought of heat. Not even two of them fit (1408 plus 1559 is 2967 cm2)."
-why_nl = "1408 plus 1559 plus 1529 is 4496 cm2, meer dan de 2475 cm2 van één plaat, nog zonder aan warmte te denken. Zelfs twee ervan passen niet (1408 plus 1559 is 2967 cm2)."
+why = "1408 plus 1580 plus 1568 is 4556 cm2, more than the 2475 cm2 of one plate, before any thought of heat. Not even two of them fit (1408 plus 1580 is 2988 cm2)."
+why_nl = "1408 plus 1580 plus 1568 is 4556 cm2, meer dan de 2475 cm2 van één plaat, nog zonder aan warmte te denken. Zelfs twee ervan passen niet (1408 plus 1580 is 2988 cm2)."
 
 [[step]]
 id = "plate"

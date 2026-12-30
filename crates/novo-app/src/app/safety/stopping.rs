@@ -51,6 +51,8 @@ pub(in crate::app) struct StopInputs {
     /// Take the stop time from the last drive simulation run.
     use_sim: bool,
     measured: Option<Measured>,
+    /// The hoist and stop type the run was made for; a later change makes the run stale.
+    measured_key: Option<[f64; 6]>,
     inside: bool,
     restart: bool,
     two_channels: bool,
@@ -114,6 +116,7 @@ impl Default for StopInputs {
             hoist: HoistInput::default(),
             use_sim: false,
             measured: None,
+            measured_key: None,
             inside: false,
             restart: false,
             two_channels: true,
@@ -159,7 +162,15 @@ impl StopInputs {
         for f in &run.findings {
             out.push((false, f.clone()));
         }
-        let stop = match (&self.measured, self.use_sim) {
+        let stale = self.measured.is_some() && self.live().is_none();
+        if stale && self.use_sim {
+            out.push((
+                false,
+                "The drive simulation is out of date: the hoist or the stop type changed since the last run. Press Run again; the distance below uses the model."
+                    .to_owned(),
+            ));
+        }
+        let stop = match (self.live(), self.use_sim) {
             (Some(m), true) => {
                 out.push((
                     !m.runaway,
@@ -193,17 +204,27 @@ impl StopInputs {
         };
         if let Some(d) = distance::safe_distance(&times, detection) {
             let margin = distance::distance_margin_mm(&d, self.installed_mm);
+            // A distance from a model that is out of date, or that cannot hold the load, must not
+            // be shown as spare room (ledger CHW-190).
+            let doubt = if stale && self.use_sim {
+                Some("the drive simulation is out of date, press Run")
+            } else if self.live().is_some_and(|m| m.runaway) {
+                Some("the drive simulation says the load runs away")
+            } else {
+                None
+            };
             out.push((
-                margin >= 0.0,
+                margin >= 0.0 && doubt.is_none(),
                 format!(
-                    "{}; installed {:.0} mm: {}",
+                    "{}; installed {:.0} mm: {}{}",
                     d.formula,
                     self.installed_mm,
                     if margin >= 0.0 {
                         format!("{margin:.0} mm to spare")
                     } else {
                         format!("{:.0} mm too close", -margin)
-                    }
+                    },
+                    doubt.map_or(String::new(), |why| format!(" (not valid: {why})")),
                 ),
             ));
             out.extend(d.warnings.into_iter().map(|w| (true, w)));
@@ -260,7 +281,14 @@ fn num(
     v: &mut f64,
     range: std::ops::RangeInclusive<f64>,
 ) -> egui::Rect {
-    ui.horizontal_wrapped(|ui| {
+    // A pair is a group that does not wrap by itself: start a new line when it would not fit.
+    let text = ui.painter().layout_no_wrap(
+        label.to_owned(),
+        egui::TextStyle::Body.resolve(ui.style()),
+        ui.visuals().text_color(),
+    );
+    super::functions::wrap_before(ui, text.size().x + 135.0);
+    ui.horizontal(|ui| {
         ui.label(label);
         ui.add(NumberField::new(v).range(range).decimals(4)).rect
     })
@@ -268,6 +296,28 @@ fn num(
 }
 
 impl StopInputs {
+    /// The inputs the drive simulation runs on, to tell a run that is still current.
+    fn run_key(&self) -> [f64; 6] {
+        [
+            self.hoist.mass_kg,
+            self.hoist.speed_rpm,
+            f64::from(u8::from(self.hoist.lowering)),
+            self.hoist.brake_nm,
+            self.hoist.brake_delay_s,
+            f64::from(u8::from(self.function == Function::Sto)),
+        ]
+    }
+
+    /// The last run while it still matches the hoist and the stop type. A run kept from a
+    /// project saved before the key existed has none and is taken as current.
+    fn live(&self) -> Option<&Measured> {
+        match (&self.measured, self.measured_key) {
+            (Some(m), Some(k)) if k == self.run_key() => Some(m),
+            (Some(m), None) => Some(m),
+            _ => None,
+        }
+    }
+
     /// Whether the Wear % input reads `percent`.
     pub(super) fn wear_is(&self, percent: f64) -> bool {
         (self.wear_percent - percent).abs() < 0.001
@@ -282,120 +332,113 @@ pub(super) fn section(
 ) {
     widgets::section_label(ui, "Safe distance and safe stop (estimate)");
     // After a run the inputs fold, so Run and the result stay in view in a docked window.
-    let fold = if s.measured.is_some() {
-        "safe_stop_ran"
-    } else {
-        "safe_stop"
-    };
-    novo_theme::kit::sim_section(
-        ui,
-        fold,
-        novo_theme::kit::SimSection::Setup,
-        s.measured.is_none(),
-        |ui| {
-            let drive_stop = ui.horizontal_wrapped(|ui| {
-                ui.label("Drive stop");
-                let mut i = usize::from(s.function == Function::Ss1);
-                if widgets::segmented(ui, &mut i, &["STO", "SS1"]) {
-                    s.function = if i == 1 { Function::Ss1 } else { Function::Sto };
-                }
-                if s.function == Function::Ss1 {
-                    num(ui, "Ramp s", &mut s.ramp_s, 0.05..=60.0);
-                }
-            });
-            anchors.push((
-                "safety.stop.function",
-                drive_stop.response.rect,
-                "Drive stop",
-            ));
-            // Short fixed rows: nothing wraps, so no label is parted from its field.
-            ui.horizontal_wrapped(|ui| {
-                num(ui, "Inertia kg m2", &mut s.axis.inertia_kg_m2, 1e-6..=1e5);
-                num(ui, "Speed rad/s", &mut s.axis.speed_rad_s, 0.0..=1e4);
-                num(ui, "Friction Nm", &mut s.axis.friction_nm, 0.0..=1e5);
-            });
-            ui.horizontal_wrapped(|ui| {
-                num(ui, "Load assist Nm", &mut s.axis.assist_nm, -1e5..=1e5);
-                num(ui, "Brake Nm", &mut s.axis.brake_nm, 0.0..=1e5);
-                num(ui, "Brake delay s", &mut s.axis.brake_delay_s, 0.0..=10.0);
-            });
-            ui.horizontal_wrapped(|ui| {
-                num(ui, "Drive brake Nm", &mut s.axis.drive_brake_nm, 0.0..=1e5);
-                num(ui, "mm per rad", &mut s.axis.mm_per_rad, 0.0..=1e4);
-            });
-            ui.horizontal_wrapped(|ui| {
-                let mut i = usize::from(s.device == Device::Guard);
-                if widgets::segmented(ui, &mut i, &["Light curtain", "Guard door"]) {
-                    s.device = if i == 1 {
-                        Device::Guard
-                    } else {
-                        Device::Curtain
-                    };
-                }
-                if s.device == Device::Curtain {
-                    num(ui, "Detection mm", &mut s.capability_mm, 1.0..=500.0);
-                }
-                num(ui, "Installed mm", &mut s.installed_mm, 0.0..=20_000.0);
-            });
-            ui.horizontal_wrapped(|ui| {
-                num(ui, "Sensor ms", &mut s.sensor_ms, 0.0..=5000.0);
-                num(ui, "Logic ms", &mut s.logic_ms, 0.0..=5000.0);
-                num(ui, "Output ms", &mut s.output_ms, 0.0..=5000.0);
-                s.wear_rect = Some(num(ui, "Wear %", &mut s.wear_percent, 0.0..=200.0));
-            });
-            if s.device == Device::Guard {
-                ui.horizontal_wrapped(|ui| {
-                    let mut i = s.coding as usize;
-                    if widgets::segmented(ui, &mut i, &["Low", "Medium", "High"]) {
-                        s.coding = [Coding::Low, Coding::Medium, Coding::High][i];
-                    }
-                    let mut l = match s.lock {
-                        Lock::None => 0,
-                        Lock::SpringLocked => 1,
-                        Lock::PowerLocked => 2,
-                    };
-                    if widgets::segmented(ui, &mut l, &["No lock", "Spring lock", "Power lock"]) {
-                        s.lock = [Lock::None, Lock::SpringLocked, Lock::PowerLocked][l];
-                    }
-                    num(ui, "Unlock delay s", &mut s.unlock_delay_s, 0.0..=600.0);
-                });
-                ui.horizontal_wrapped(|ui| {
-                    ui.checkbox(&mut s.standstill, "Standstill release");
-                    ui.checkbox(&mut s.defeat_easy, "Easy to defeat");
-                    ui.checkbox(&mut s.inside, "Person can stay inside");
-                });
-                ui.horizontal_wrapped(|ui| {
-                    ui.checkbox(&mut s.restart, "Close restarts");
-                    ui.label("In series");
-                    novo_theme::kit::integer_field(ui, &mut s.series, "", 1..=64);
-                });
+    let live = s.live().is_some();
+    let fold = if live { "safe_stop_ran" } else { "safe_stop" };
+    novo_theme::kit::sim_section(ui, fold, novo_theme::kit::SimSection::Setup, !live, |ui| {
+        let drive_stop = ui.horizontal_wrapped(|ui| {
+            ui.label("Drive stop");
+            let mut i = usize::from(s.function == Function::Ss1);
+            if widgets::segmented(ui, &mut i, &["STO", "SS1"]) {
+                s.function = if i == 1 { Function::Ss1 } else { Function::Sto };
             }
+            if s.function == Function::Ss1 {
+                num(ui, "Ramp s", &mut s.ramp_s, 0.05..=60.0);
+            }
+        });
+        anchors.push((
+            "safety.stop.function",
+            drive_stop.response.rect,
+            "Drive stop",
+        ));
+        // Each label and field is kept together and the row wraps between pairs (see `num`):
+        // a row of three pairs clipped on the right in a docked pane ("Friction Nm",
+        // "Brake delay s", "Output ms").
+        ui.horizontal_wrapped(|ui| {
+            num(ui, "Inertia kg m2", &mut s.axis.inertia_kg_m2, 1e-6..=1e5);
+            num(ui, "Speed rad/s", &mut s.axis.speed_rad_s, 0.0..=1e4);
+            num(ui, "Friction Nm", &mut s.axis.friction_nm, 0.0..=1e5);
+        });
+        ui.horizontal_wrapped(|ui| {
+            num(ui, "Load assist Nm", &mut s.axis.assist_nm, -1e5..=1e5);
+            num(ui, "Brake Nm", &mut s.axis.brake_nm, 0.0..=1e5);
+            num(ui, "Brake delay s", &mut s.axis.brake_delay_s, 0.0..=10.0);
+        });
+        ui.horizontal_wrapped(|ui| {
+            num(ui, "Drive brake Nm", &mut s.axis.drive_brake_nm, 0.0..=1e5);
+            num(ui, "mm per rad", &mut s.axis.mm_per_rad, 0.0..=1e4);
+        });
+        ui.horizontal_wrapped(|ui| {
+            let mut i = usize::from(s.device == Device::Guard);
+            if widgets::segmented(ui, &mut i, &["Light curtain", "Guard door"]) {
+                s.device = if i == 1 {
+                    Device::Guard
+                } else {
+                    Device::Curtain
+                };
+            }
+            if s.device == Device::Curtain {
+                num(ui, "Detection mm", &mut s.capability_mm, 1.0..=500.0);
+            }
+            num(ui, "Installed mm", &mut s.installed_mm, 0.0..=20_000.0);
+        });
+        ui.horizontal_wrapped(|ui| {
+            num(ui, "Sensor ms", &mut s.sensor_ms, 0.0..=5000.0);
+            num(ui, "Logic ms", &mut s.logic_ms, 0.0..=5000.0);
+            num(ui, "Output ms", &mut s.output_ms, 0.0..=5000.0);
+            s.wear_rect = Some(num(ui, "Wear %", &mut s.wear_percent, 0.0..=200.0));
+        });
+        if s.device == Device::Guard {
             ui.horizontal_wrapped(|ui| {
-                ui.checkbox(&mut s.two_channels, "Two channels");
-                ui.checkbox(&mut s.feedback, "STO feedback");
-                ui.checkbox(&mut s.gravity, "Load moves when off");
+                let mut i = s.coding as usize;
+                if widgets::segmented(ui, &mut i, &["Low", "Medium", "High"]) {
+                    s.coding = [Coding::Low, Coding::Medium, Coding::High][i];
+                }
+                let mut l = match s.lock {
+                    Lock::None => 0,
+                    Lock::SpringLocked => 1,
+                    Lock::PowerLocked => 2,
+                };
+                if widgets::segmented(ui, &mut l, &["No lock", "Spring lock", "Power lock"]) {
+                    s.lock = [Lock::None, Lock::SpringLocked, Lock::PowerLocked][l];
+                }
+            });
+            num(ui, "Unlock delay s", &mut s.unlock_delay_s, 0.0..=600.0);
+            ui.horizontal_wrapped(|ui| {
+                ui.checkbox(&mut s.standstill, "Standstill release");
+                ui.checkbox(&mut s.defeat_easy, "Easy to defeat");
+                ui.checkbox(&mut s.inside, "Person can stay inside");
             });
             ui.horizontal_wrapped(|ui| {
-                ui.checkbox(&mut s.brake_on_safety, "Brake on safety function");
-                ui.checkbox(&mut s.high, "PL d or better");
+                ui.checkbox(&mut s.restart, "Close restarts");
+                ui.label("In series");
+                novo_theme::kit::integer_field(ui, &mut s.series, "", 1..=64);
             });
-            ui.weak("Drive simulation (crane hoist)");
-            ui.horizontal_wrapped(|ui| {
-                num(ui, "Load kg", &mut s.hoist.mass_kg, 1.0..=1e6);
-                num(ui, "Speed rpm", &mut s.hoist.speed_rpm, 1.0..=1400.0);
-                num(ui, "Hoist brake Nm", &mut s.hoist.brake_nm, 0.0..=1e6);
-            });
-            ui.horizontal_wrapped(|ui| {
-                num(
-                    ui,
-                    "Hoist brake delay s",
-                    &mut s.hoist.brake_delay_s,
-                    0.0..=10.0,
-                );
-                ui.checkbox(&mut s.hoist.lowering, "Lowering");
-            });
-        },
-    );
+        }
+        ui.horizontal_wrapped(|ui| {
+            ui.checkbox(&mut s.two_channels, "Two channels");
+            ui.checkbox(&mut s.feedback, "STO feedback");
+            ui.checkbox(&mut s.gravity, "Load moves when off");
+        });
+        ui.horizontal_wrapped(|ui| {
+            ui.checkbox(&mut s.brake_on_safety, "Brake on safety function");
+            ui.checkbox(&mut s.high, "PL d or better");
+        });
+        ui.weak("Drive simulation (crane hoist)");
+        ui.horizontal_wrapped(|ui| {
+            num(ui, "Load kg", &mut s.hoist.mass_kg, 1.0..=1e6);
+            num(ui, "Speed rpm", &mut s.hoist.speed_rpm, 1.0..=1400.0);
+            num(ui, "Hoist brake Nm", &mut s.hoist.brake_nm, 0.0..=1e6);
+        });
+        ui.horizontal_wrapped(|ui| {
+            num(
+                ui,
+                "Hoist brake delay s",
+                &mut s.hoist.brake_delay_s,
+                0.0..=10.0,
+            );
+            ui.checkbox(&mut s.hoist.lowering, "Lowering");
+        });
+    });
     novo_theme::kit::sim_section(ui, fold, novo_theme::kit::SimSection::Run, true, |ui| {
         let out =
             novo_theme::kit::sim_run_bar(ui, "Run", None, None, novo_theme::kit::SimRunState::Idle);
@@ -409,6 +452,7 @@ pub(super) fn section(
                 sto: s.function == Function::Sto,
             });
             s.use_sim = s.measured.is_some();
+            s.measured_key = s.measured.is_some().then(|| s.run_key());
         }
     });
     novo_theme::kit::sim_section(ui, fold, novo_theme::kit::SimSection::Result, true, |ui| {
@@ -431,10 +475,16 @@ pub(super) fn section(
         }
     });
     novo_theme::kit::sim_section(ui, fold, novo_theme::kit::SimSection::Display, true, |ui| {
-        ui.add_enabled_ui(s.measured.is_some(), |ui| {
+        let (live, stale) = (
+            s.live().is_some(),
+            s.measured.is_some() && s.live().is_none(),
+        );
+        ui.add_enabled_ui(live, |ui| {
             novo_theme::kit::switch(ui, &mut s.use_sim, "Use for the distance");
         });
-        if s.measured.is_none() {
+        if stale {
+            ui.weak("The hoist or the stop type changed since the last run: press Run again.");
+        } else if !live {
             ui.weak("Needs a drive simulation run first: press Run above.");
         }
     });
@@ -517,6 +567,7 @@ struct Stored {
     hoist_delay: f64,
     use_sim: bool,
     measured: Option<(f64, f64, bool)>,
+    measured_key: Option<Vec<f64>>,
 }
 
 impl Default for Stored {
@@ -599,6 +650,7 @@ impl StopInputs {
                 .measured
                 .as_ref()
                 .map(|m| (m.stop_s, m.travel_mm, m.runaway)),
+            measured_key: self.measured_key.map(|k| k.to_vec()),
         }
     }
 
@@ -665,6 +717,11 @@ impl StopInputs {
                     runaway: r,
                 })
             }),
+            measured_key: s
+                .measured_key
+                .as_ref()
+                .and_then(|k| <[f64; 6]>::try_from(k.as_slice()).ok())
+                .filter(|k| k.iter().all(|v| v.is_finite())),
             inside: on("inside"),
             restart: on("restart"),
             two_channels: on("two_channels"),
@@ -773,5 +830,92 @@ mod store_tests {
                 .iter()
                 .any(|(_, l)| l.starts_with("Drive simulation"))
         );
+    }
+
+    #[test]
+    fn a_drive_simulation_run_goes_stale_when_the_hoist_or_stop_type_changes() {
+        // Ledger B7-1224: changing the load after a Run kept the old stop time, in green.
+        let mut s = StopInputs::default();
+        s.measured = Some(Measured {
+            stop_s: 0.2,
+            travel_mm: 44.0,
+            runaway: false,
+        });
+        s.measured_key = Some(s.run_key());
+        s.use_sim = true;
+        let used = |s: &StopInputs| {
+            s.lines()
+                .iter()
+                .any(|(_, l)| l.starts_with("Drive simulation: stop"))
+        };
+        assert!(used(&s), "a run that still matches is used");
+        s.hoist.mass_kg = 8000.0;
+        assert!(!used(&s), "a heavier load makes the run stale");
+        assert!(
+            s.lines()
+                .iter()
+                .any(|(ok, l)| !ok && l.starts_with("The drive simulation is out of date")),
+            "{:?}",
+            s.lines()
+        );
+        s.hoist.mass_kg = StopInputs::default().hoist.mass_kg;
+        assert!(
+            used(&s),
+            "putting the load back makes the run current again"
+        );
+        s.function = if s.function == Function::Sto {
+            Function::Ss1
+        } else {
+            Function::Sto
+        };
+        assert!(!used(&s), "the other stop type makes the run stale");
+        let back = StopInputs::from_stored(&s.to_stored());
+        assert_eq!(back.measured_key, s.measured_key);
+    }
+
+    #[test]
+    fn the_distance_is_not_green_while_the_drive_simulation_is_out_of_date_or_runs_away() {
+        // Ledger CHW-190: at 8000 kg the run says the load runs away, yet the line below it
+        // kept saying "292 mm to spare" in green.
+        let mut s = StopInputs::default();
+        s.hoist.mass_kg = 8000.0;
+        s.measured = stopping_sim::measure(&stopping_sim::HoistRun {
+            mass_kg: s.hoist.mass_kg,
+            speed_rpm: s.hoist.speed_rpm,
+            lowering: s.hoist.lowering,
+            brake_nm: s.hoist.brake_nm,
+            brake_delay_s: s.hoist.brake_delay_s,
+            sto: s.function == Function::Sto,
+        });
+        s.measured_key = Some(s.run_key());
+        let run = s.measured.clone().expect("a run");
+        assert!(run.runaway, "8000 kg on the 400 Nm brake runs away");
+        let dist = |s: &StopInputs| {
+            s.lines()
+                .into_iter()
+                .find(|(_, l)| l.starts_with("S = "))
+                .expect("a distance line")
+        };
+        // Run says runaway, the model does not use it: the model distance is not shown green.
+        s.use_sim = false;
+        s.installed_mm = 100_000.0;
+        let (ok, line) = dist(&s);
+        assert!(
+            !ok && line.contains("not valid") && line.contains("runs away"),
+            "{line}"
+        );
+        // Stale: the load is changed after the run and the run is in use.
+        s.use_sim = true;
+        s.measured = Some(Measured {
+            runaway: false,
+            ..run
+        });
+        s.hoist.mass_kg = 100.0;
+        let (ok, line) = dist(&s);
+        assert!(!ok && line.contains("out of date"), "{line}");
+        // Current and no runaway: green again.
+        s.hoist.mass_kg = 8000.0;
+        let (ok, line) = dist(&s);
+        assert!(ok && !line.contains("not valid"), "{line}");
     }
 }

@@ -155,11 +155,11 @@ id = "back"
 title = "Go back one wire"
 title_nl = "Ga een draad terug"
 text = """
-A wire that is run says **run** beside its number and offers **Not run yet** to take the mark off again. Going back changes nothing by itself.
+A wire that is run says **run** beside its number and offers **Not run yet** to take the mark off again. No wire is marked run yet: press Mark run on one to see it say run. Going back changes nothing by itself.
 The strip also counts the wires run and the metres of wire still to cut. The slider jumps to any wire, and {ui:wire_it.next_open} goes to the first wire still open.
 """
 text_nl = """
-Een draad die getrokken is zegt **run** naast zijn nummer en biedt **Not run yet** om de markering weer weg te halen. Teruggaan verandert zelf niets.
+Een draad die getrokken is zegt **run** naast zijn nummer en biedt **Not run yet** om de markering weer weg te halen. Nog geen draad is als getrokken gemarkeerd: druk op Mark run bij een draad om hem run te zien zeggen. Teruggaan verandert zelf niets.
 De strook telt ook de getrokken draden en de meters draad die nog geknipt moeten worden. De schuif springt naar elke draad, en {ui:wire_it.next_open} gaat naar de eerste draad die nog open is.
 """
 how = [

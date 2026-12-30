@@ -8,8 +8,8 @@ version = 1
 status = "ready"
 title = "Limits of the heat and flow result"
 title_nl = "Grenzen van het warmte- en stromingsresultaat"
-summary = "Compare the quick preview with the 3D result, and learn from the solver's own accuracy note which differences from the 2D engine to expect and which input errors no solver can fix."
-summary_nl = "Vergelijk het snelle voorbeeld met het 3D-resultaat en leer uit de eigen nauwkeurigheidsnotitie van de solver welke verschillen met de 2D-engine je mag verwachten en welke invoerfouten geen solver herstelt."
+summary = "Learn which differences between the heat engines to expect and which input errors no solver can fix, then open the sample cabinet and read the quick preview, the 3D run and the solver's own accuracy statement."
+summary_nl = "Leer welke verschillen tussen de warmte-engines je mag verwachten en welke invoerfouten geen solver herstelt, open dan de voorbeeldkast en lees het snelle voorbeeld, de 3D-run en de eigen nauwkeurigheidsverklaring van de solver."
 track = "koper"
 paths = [{ id = "kop-406", order = 30 }]
 order = 62
@@ -37,10 +37,10 @@ id = "mesh"
 title = "Finer grid, higher temperature?"
 title_nl = "Fijner raster, hogere temperatuur?"
 text = """
-In the sealed 50 W reference case the grid goes from 1500 to 20000 cells. What happens to the device housing temperature rise above the air around it?
+The first three questions use the sealed 50 W reference case of the validation notes, a case you do not open here; afterwards you open the sample cabinet to see the same limits in the program. In that reference case the grid goes from 1500 to 20000 cells. What happens to the device housing temperature rise above the air around it?
 """
 text_nl = """
-In de gesloten referentiekast van 50 W gaat het raster van 1500 naar 20000 cellen. Wat gebeurt er met de temperatuurstijging van de behuizing boven de omgeving?
+De eerste drie vragen gebruiken de gesloten referentiekast van 50 W uit de validatienotities, een geval dat je hier niet opent; daarna open je de voorbeeldkast om dezelfde grenzen in het programma te zien. In die referentiekast gaat het raster van 1500 naar 20000 cellen. Wat gebeurt er met de temperatuurstijging van de behuizing boven de omgeving?
 """
 how = ["Pick the answer that fits, then read why."]
 how_nl = ["Kies het antwoord dat past en lees waarom."]
@@ -172,8 +172,8 @@ solve = [ { command = "view.cabinet" } ]
 id = "heat"
 title = "Switch the heat view on"
 title_nl = "Zet de warmteweergave aan"
-text = "The Heat panel opens and starts a 3D run by itself, quick first and then finer. Its Setup section lists the enclosure's wall, paint and material."
-text_nl = "Het Heat-paneel opent en start zelf een 3D-run, eerst snel en daarna fijner. De sectie Setup toont de wand, de verf en het materiaal van de kast."
+text = "The Heat panel opens and starts a 3D run by itself, quick first and then finer. The first picture is the 3D run in its rough stage, while the quick preview you saw before it came from the part losses alone. The Setup section further down the panel lists the enclosure's wall, paint and material under Shell."
+text_nl = "Het Heat-paneel opent en start zelf een 3D-run, eerst snel en daarna fijner. Het eerste beeld is de 3D-run in zijn grove fase, terwijl het snelle voorbeeld daarvoor alleen uit de verliezen van de onderdelen kwam. De sectie Setup verderop in het paneel toont de wand, de verf en het materiaal van de kast onder Shell."
 how = [
   "Press {key:heat.toggle}.",
 ]
@@ -189,13 +189,19 @@ id = "assumed"
 title = "What does assumed mean?"
 title_nl = "Wat betekent assumed?"
 text = """
-Open Setup in the Heat panel. Each shell value carries a word: assumed, catalogue, typed by you or measured. What does assumed mean?
+Open Setup in the Heat panel and scroll down to Shell, below Vents and fans, Door seal, Cable glands and Fans inside. Each shell value carries a word: assumed, catalogue, typed by you or measured. What does assumed mean?
 """
 text_nl = """
-Open Setup in het Heat-paneel. Elke waarde van de kast draagt een woord: assumed, catalogue, typed by you of measured. Wat betekent assumed?
+Open Setup in het Heat-paneel en scroll naar beneden tot Shell, onder Vents and fans, Door seal, Cable glands en Fans inside. Elke waarde van de kast draagt een woord: assumed, catalogue, typed by you of measured. Wat betekent assumed?
 """
-how = ["Pick the answer, then read why."]
-how_nl = ["Kies het antwoord en lees waarom."]
+how = [
+  "In the Heat pane press the arrow before Setup. The pane scrolls: on a small window fold the Learn card first or press the expand button in the title bar of the Heat pane.",
+  "Pick the answer, then read why.",
+]
+how_nl = [
+  "Druk in het Heat-paneel op het pijltje voor Setup. Het paneel scrolt: vouw in een klein venster eerst de Learn-kaart in of druk op de uitklapknop in de titelbalk van het Heat-paneel.",
+  "Kies het antwoord en lees waarom.",
+]
 expect = { predicted = true }
 pause = true
 solve = [ { choose = 1 } ]
@@ -222,6 +228,58 @@ wrong_nl = [
   "Er is niets gemeten: het programma noemt een waarde alleen gemeten als jij dat zegt.",
   "",
   "Voor deze waarde wordt geen fabrikantcatalogus gelezen; het is de standaardwaarde van de kast.",
+]
+
+[[step]]
+id = "note"
+title = "Read the accuracy statement"
+title_nl = "Lees de nauwkeurigheidsverklaring"
+text = """
+The solver states its own accuracy. Press the question mark next to the word Heat and read the end of the text: it gives a headline and lists the limits once a run has finished. What does it say about the result of the sample cabinet?
+"""
+text_nl = """
+De solver vermeldt zijn eigen nauwkeurigheid. Druk op het vraagteken naast het woord Heat en lees het einde van de tekst: er staan een kop en de grenzen zodra een run klaar is. Wat zegt hij over het resultaat van de voorbeeldkast?
+"""
+how = [
+  "Press the question mark next to the word Heat and read the last lines of the text.",
+  "Pick the answer that matches, then read why.",
+]
+how_nl = [
+  "Druk op het vraagteken naast het woord Heat en lees de laatste regels van de tekst.",
+  "Kies het antwoord dat past en lees waarom.",
+]
+hints = [
+  "The limits are listed once a run has finished; before that the text says they appear after a run.",
+]
+hints_nl = [
+  "De grenzen staan er zodra een run klaar is; daarvoor staat er dat ze na een run verschijnen.",
+]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 1 } ]
+[step.predict]
+options = [
+  "Checked against benchmarks of a real cabinet, so it can be trusted",
+  "Not validated: treat it as a model, not a measurement",
+  "Exact to within a degree for any cabinet you can draw",
+]
+options_nl = [
+  "Getoetst aan benchmarks van een echte kast, dus te vertrouwen",
+  "Not validated: behandel het als een model, niet als een meting",
+  "Tot op een graad nauwkeurig voor elke kast die je tekent",
+]
+answer = 1
+why = "The cabinet result is a model that has not been validated against measurements of a real cabinet, and the statement says so before it lists its limits. A stable result is not a correct one."
+why_nl = "Het kastresultaat is een model dat niet aan metingen van een echte kast is getoetst, en de verklaring zegt dat voordat hij zijn grenzen noemt. Een stabiel resultaat is nog geen juist resultaat."
+wrong = [
+  "That sentence appears for the flow core's reference cases, not for a whole cabinet.",
+  "",
+  "No such promise is made: the statement lists limits instead.",
+]
+wrong_nl = [
+  "Die zin staat bij de referentiegevallen van de stromingskern, niet bij een hele kast.",
+  "",
+  "Zo'n belofte wordt niet gedaan: de verklaring noemt juist grenzen.",
 ]
 
 [[step]]

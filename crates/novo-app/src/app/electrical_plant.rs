@@ -94,9 +94,9 @@ fn number_field(
             _ => String::new(),
         };
         let id = egui::Id::new(key);
-        let focused = ui.memory(|m| m.has_focus(id));
+        let typing = super::inspector::still_typing(ui.ctx(), id);
         let buffer = buffers.entry(key).or_default();
-        if !focused {
+        if !typing {
             buffer.clone_from(&shown);
         }
         let r = ui.add(
@@ -192,9 +192,9 @@ pub(super) fn plant_section(
         ui.label("Protection class of field devices");
         let shown = current(project, plant::IP_MIN);
         let id = egui::Id::new("plant_ip_min");
-        let focused = ui.memory(|m| m.has_focus(id));
+        let typing = super::inspector::still_typing(ui.ctx(), id);
         let buffer = buffers.entry(plant::IP_MIN).or_default();
-        if !focused {
+        if !typing {
             buffer.clone_from(&shown);
         }
         let r = ui.add(
@@ -213,9 +213,9 @@ pub(super) fn plant_section(
     ui.label("Voltage networks");
     let shown = current(project, plant::NETWORKS);
     let id = egui::Id::new("plant_networks");
-    let focused = ui.memory(|m| m.has_focus(id));
+    let typing = super::inspector::still_typing(ui.ctx(), id);
     let buffer = buffers.entry(plant::NETWORKS).or_default();
-    if !focused {
+    if !typing {
         buffer.clone_from(&shown);
     }
     let r = ui.add(
