@@ -61,3 +61,10 @@ wait 20
 shot example-ahu-electric-heater
 expect "Incoming supply"
 check_layout
+key PageDown
+wait 12
+shot example-electric-heater-control
+key PageDown
+wait 12
+shot example-electric-heater-power
+check_layout

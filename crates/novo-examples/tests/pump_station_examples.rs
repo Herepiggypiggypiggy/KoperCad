@@ -136,3 +136,33 @@ fn kit_example_files_match_the_generator() {
         }
     }
 }
+
+/// PW-B-283: the three-phase heater had no PE pin, so the earth core of its cable ended on a
+/// bare mark beside the heater and the wire list had no line to it.
+#[test]
+fn every_three_phase_heater_has_its_earth_core_on_it() {
+    let mut heaters = 0;
+    for (id, _, texts) in all() {
+        for element in texts.drawing.split("[[element]]") {
+            if !element.contains("symbol = \"iec/passive/heater_3ph\"") {
+                continue;
+            }
+            let sym = element
+                .lines()
+                .find_map(|l| l.strip_prefix("id = "))
+                .expect("element id")
+                .trim_matches('"');
+            assert!(
+                texts.wiring.contains(&format!("\"{sym}:PE\"")),
+                "{id}: no wire ends on {sym}:PE"
+            );
+            heaters += 1;
+        }
+        // PW-B-284: the two stages share one part, so its name must fit both.
+        assert!(
+            !texts.devices.contains("Heater stage 1 4.5 kW"),
+            "{id}: the shared heater part is named after stage 1"
+        );
+    }
+    assert_eq!(heaters, 2, "the electric heater example has two stages");
+}
