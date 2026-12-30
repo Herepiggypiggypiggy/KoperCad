@@ -1,8 +1,8 @@
-@title PLC kit I/O wizard with Beckhoff and a remote node: EtherCAT coupler, its own page, internal bus current reported
+@title PLC kit I/O wizard with WAGO and a remote node: fieldbus coupler and its own page
 @area Add-ons
 @sizes 1366x768
 @env KOPERCAD_MENU_NAMES=1
-# PLC kit family pick: fails on main, which offers no Beckhoff family.
+# PLC kit family pick: fails on main, which offers no maker family.
 open_starter_example
 wait 20
 install_addon qa/fixtures/addons/plc-kit-0.4.0.kcaddon
@@ -14,7 +14,7 @@ key Enter
 wait 10
 click_text "Planning values"
 wait 4
-click_text "Beckhoff EtherCAT"
+click_text "WAGO 750/753 (partial library)"
 wait 4
 click_text "Paste rows"
 wait 4
@@ -27,7 +27,7 @@ click_text "Add pasted rows"
 wait 4
 click_text "Create PLC cabinet"
 wait 40
-expect_scene "EK1100"
+expect_scene "750-342"
 expect_scene "=PLC"
 shot cabinet
 check_layout

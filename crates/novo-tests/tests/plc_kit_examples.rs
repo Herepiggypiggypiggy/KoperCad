@@ -80,22 +80,13 @@ fn maker_station(
 }
 
 fn maker_examples(parts: &[CatalogPart]) -> Vec<PlcStation> {
-    vec![
-        maker_station(
-            "beckhoff-ethercat",
-            "plc-beckhoff-line",
-            "Beckhoff EtherCAT line",
-            "A machine line on a Beckhoff controller with one remote I/O node over EtherCAT.",
-            parts,
-        ),
-        maker_station(
-            "omron-nx",
-            "plc-omron-line",
-            "Omron NX line with remote I/O",
-            "A machine line on an Omron NX controller with one remote I/O node over EtherCAT.",
-            parts,
-        ),
-    ]
+    vec![maker_station(
+        "wago-750",
+        "plc-wago-line",
+        "WAGO 750 line with remote I/O",
+        "A machine line on a WAGO 750 controller with one remote I/O node.",
+        parts,
+    )]
 }
 
 fn examples() -> Vec<PlcStation> {

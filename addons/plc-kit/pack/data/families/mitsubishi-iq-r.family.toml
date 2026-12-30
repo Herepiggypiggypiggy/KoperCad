@@ -10,14 +10,3 @@ tag_format = "csv"
 bus = "none"
 
 [limits]
-
-[station]
-cpu = "R04CPU"
-rack_cards_max = 8
-cards = [
-  "RX40C7",
-  "RY41NT2P",
-  "R60AD4",
-  "R60DA4",
-]
-source = "KoperCAD planning value (estimated), not read from a maker document"

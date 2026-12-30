@@ -38,6 +38,8 @@ pub(in crate::app) struct WizardWindow {
     /// The standard profiles of the running add-ons (value = profile id), for the pick of the
     /// query `standard-profile`.
     pub(super) profiles: Vec<OptionDecl>,
+    /// The PLC families whose modules the part library has, after "Planning values".
+    pub(super) families: Vec<OptionDecl>,
     /// Set for the Crane project wizard: it is drawn as a workspace, not as steps.
     pub(super) workspace: Option<super::crane_workspace::Workspace>,
 }
@@ -46,6 +48,7 @@ pub(in crate::app) struct WizardWindow {
 pub(super) struct Lookup<'a> {
     pub parts: &'a [CatalogPart],
     pub profiles: &'a [OptionDecl],
+    pub families: &'a [OptionDecl],
 }
 
 impl WizardWindow {
@@ -55,6 +58,7 @@ impl WizardWindow {
         wizard: Wizard,
         parts: Vec<CatalogPart>,
         profiles: Vec<OptionDecl>,
+        families: Vec<OptionDecl>,
         kept: &BTreeMap<String, Value>,
     ) -> WizardWindow {
         let mut w = WizardWindow {
@@ -72,11 +76,13 @@ impl WizardWindow {
             notes: Vec::new(),
             parts,
             profiles,
+            families,
             workspace: None,
         };
         let picks = CataloguePicks(Lookup {
             parts: &w.parts,
             profiles: &w.profiles,
+            families: &w.families,
         });
         w.wizard.reconcile(&mut w.answers, GENERATORS, &picks);
         if !kept.is_empty() {
@@ -90,6 +96,7 @@ impl WizardWindow {
         CataloguePicks(Lookup {
             parts: &self.parts,
             profiles: &self.profiles,
+            families: &self.families,
         })
     }
 
@@ -152,6 +159,7 @@ impl WizardWindow {
         let picks = CataloguePicks(Lookup {
             parts: &self.parts,
             profiles: &self.profiles,
+            families: &self.families,
         });
         let ctx = Ctx {
             generators: GENERATORS,
@@ -174,6 +182,7 @@ impl WizardWindow {
         let picks = CataloguePicks(Lookup {
             parts: &self.parts,
             profiles: &self.profiles,
+            families: &self.families,
         });
         let changed = self.wizard.reconcile(&mut self.answers, GENERATORS, &picks);
         self.notes = changed
@@ -188,6 +197,7 @@ impl WizardWindow {
         let picks = CataloguePicks(Lookup {
             parts: &self.parts,
             profiles: &self.profiles,
+            families: &self.families,
         });
         let ctx = Ctx {
             generators: GENERATORS,
@@ -209,6 +219,7 @@ impl WizardWindow {
         let picks = CataloguePicks(Lookup {
             parts: &self.parts,
             profiles: &self.profiles,
+            families: &self.families,
         });
         let ctx = Ctx {
             generators: GENERATORS,
@@ -226,6 +237,7 @@ impl WizardWindow {
         let picks = CataloguePicks(Lookup {
             parts: &self.parts,
             profiles: &self.profiles,
+            families: &self.families,
         });
         let ctx = Ctx {
             generators: GENERATORS,
@@ -245,12 +257,16 @@ impl WizardWindow {
 }
 
 /// `pick` options from the running add-ons. Query `standard-profile`: the installed profiles.
+/// Query `plc-family`: the PLC families that can be built from the part library.
 /// Any other query: parts whose function (or a keyword) is the query, narrowed by the attributes
 /// the field filters on; the value is `maker:order number`.
 pub(super) struct CataloguePicks<'a>(pub Lookup<'a>);
 
 impl PickProvider for CataloguePicks<'_> {
     fn pick(&self, query: &str, filters: &BTreeMap<String, Value>) -> Option<Vec<OptionDecl>> {
+        if query == "plc-family" {
+            return Some(self.0.families.to_vec());
+        }
         if query == "standard-profile" {
             return Some(self.0.profiles.to_vec());
         }

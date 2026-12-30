@@ -2160,14 +2160,9 @@ pub const GENERATORS: &[GeneratorSpec] = &[
         params: &[
             ParamSpec {
                 name: "family",
-                kind: ParamKind::Choice {
-                    values: &[
-                        "generic",
-                        "beckhoff-ethercat",
-                        "wago-750",
-                        "omron-nx",
-                        "mitsubishi-iq-r",
-                    ],
+                // a family id, or "generic": the wizard offers only what the part library can build
+                kind: ParamKind::Text {
+                    max_len: 40,
                     default: "generic",
                 },
             },
@@ -2626,14 +2621,8 @@ pub const GENERATORS: &[GeneratorSpec] = &[
             },
             ParamSpec {
                 name: "family",
-                kind: ParamKind::Choice {
-                    values: &[
-                        "generic",
-                        "beckhoff-ethercat",
-                        "wago-750",
-                        "omron-nx",
-                        "mitsubishi-iq-r",
-                    ],
+                kind: ParamKind::Text {
+                    max_len: 40,
                     default: "generic",
                 },
             },

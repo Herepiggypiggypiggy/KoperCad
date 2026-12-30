@@ -120,6 +120,7 @@ impl NovoApp {
                     found.wizard,
                     parts,
                     profiles,
+                    self.plc_family_options(),
                     &kept,
                 );
                 if workspace {
@@ -794,12 +795,10 @@ Create the board with the board wizard of the Building kit first.",
             None | Some("") | Some("generic") => None,
             Some(id) => match self.station_family(id) {
                 Ok(f) => Some(f),
+                // the part library no longer has them: draw the planning station and say so
                 Err(e) => {
-                    self.message(
-                        Level::Error,
-                        format!("The PLC cabinet could not be made: {e}"),
-                    );
-                    return;
+                    self.message(Level::Warning, format!("Drawn with planning values: {e}"));
+                    None
                 }
             },
         };
@@ -822,18 +821,57 @@ Create the board with the board wizard of the Building kit first.",
         self.new_plc_station(&station);
     }
 
-    /// The modules of an installed PLC family, from its profile and the add-on parts.
-    fn station_family(&self, id: &str) -> Result<novo_examples::lineup::StationFamily, String> {
-        let profile = self
-            .wb
+    /// The installed family profiles that have a module list for the I/O wizard.
+    fn plc_families(&self) -> Vec<novo_plc::family::FamilyProfile> {
+        self.wb
             .addons
             .content
             .kit_texts("plc-family")
             .into_iter()
             .filter_map(|t| novo_plc::family::parse_family(t).ok())
+            .filter(|p| p.station.is_some())
+            .collect()
+    }
+
+    /// The parts a station may be built from: the built-in, add-on and the user's own.
+    fn station_parts() -> Vec<novo_parts::CatalogPart> {
+        match novo_parts::Catalog::load_default() {
+            Ok(c) => c.parts().to_vec(),
+            Err(_) => novo_parts::addon_parts(),
+        }
+    }
+
+    /// The "PLC family" choices: planning values, then each family the part library can build.
+    pub(super) fn plc_family_options(&self) -> Vec<OptionDecl> {
+        let parts = Self::station_parts();
+        let option = |value: String, label: String| OptionDecl {
+            value,
+            label,
+            when: None,
+        };
+        let mut out = vec![option("generic".into(), "Planning values".into())];
+        let mut makers: Vec<OptionDecl> = self
+            .plc_families()
+            .iter()
+            .filter_map(|p| {
+                novo_examples::lineup::StationFamily::from_profile(p, &parts)
+                    .ok()
+                    .map(|f| option(f.id, f.name))
+            })
+            .collect();
+        makers.sort_by(|a, b| a.label.cmp(&b.label));
+        out.extend(makers);
+        out
+    }
+
+    /// The modules of an installed PLC family, from its profile and the part library.
+    fn station_family(&self, id: &str) -> Result<novo_examples::lineup::StationFamily, String> {
+        let profile = self
+            .plc_families()
+            .into_iter()
             .find(|p| p.id == id)
             .ok_or_else(|| format!("no installed add-on has the family {id}"))?;
-        novo_examples::lineup::StationFamily::from_profile(&profile, &novo_parts::addon_parts())
+        novo_examples::lineup::StationFamily::from_profile(&profile, &Self::station_parts())
     }
 
     /// The PLC kit's 24 V budget of the open project, from its PLC cards and drawn channels.

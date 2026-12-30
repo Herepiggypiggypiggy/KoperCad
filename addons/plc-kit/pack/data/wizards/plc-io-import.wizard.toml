@@ -17,7 +17,8 @@ section = "File"
 [[field]]
 id = "family"
 label = "PLC family"
-kind = "choice"
+kind = "pick"
+source = { query = "plc-family" }
 param = "family"
 default = "generic"
 section = "Cabinet"

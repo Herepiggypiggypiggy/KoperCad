@@ -39,6 +39,8 @@ Today it carries:
   The WAGO heights and depths have had no independent check.
 - **Omron rows** that no second reader has checked say "not confirmed" in their source note
   (`not_confirmed = true` in the row).
+- **Maker stations:** the PLC I/O wizard lists a family only when your part library has every module its profile names.
+  WAGO 750 ships with rows; for Siemens, Schneider and Beckhoff, import your own maker data.
 - **Family profiles** (kind `plc-family`): Siemens and Schneider limits are our own planning values, marked estimated.
 - **Machine modules** (kind `machine-module`, file `*.module.toml`, schema in
   `docs/design/site-modules.md`). Content threads add files under `pack/data/` and never edit `pack/manifest.toml`:

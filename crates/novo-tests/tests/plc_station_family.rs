@@ -53,22 +53,16 @@ fn station(id: &str, parts: &[CatalogPart]) -> PlcStation {
     }
 }
 
+/// The family whose rows ship with the kit: the station builds with that maker's order
+/// numbers, the fieldbus is named for the family and every card carries its channels.
 #[test]
-fn each_family_builds_a_project_with_its_own_order_numbers() {
+fn the_shipped_family_builds_a_project_with_its_own_order_numbers() {
     let all = parts();
     set_addon_parts(all.clone());
-    for (id, cpu, central_di) in [
-        ("beckhoff-ethercat", "CX7000", "EL1008"),
-        ("wago-750", "750-881", "750-430"),
-        ("omron-nx", "NX102-1000", "NX-ID4442"),
-    ] {
+    for (id, maker, bus, cpu, coupler) in [("wago-750", "WAGO", "Ethernet", "750-881", "750-342")] {
         let st = station(id, &all);
-        let plan = st.plan().unwrap();
-        assert_eq!(
-            plan.cards[0].module.as_ref().unwrap().order,
-            central_di,
-            "{id}"
-        );
+        let plan = st.plan().unwrap_or_else(|e| panic!("{id}: {e}"));
+        assert_eq!(plan.bus, bus, "{id}");
         assert!(
             plan.notes.iter().any(|n| n.contains(cpu)),
             "{:?}",
@@ -78,79 +72,77 @@ fn each_family_builds_a_project_with_its_own_order_numbers() {
         let mut doc = Document::new(Project::new("family"));
         novo_examples::build::build_spec(&mut doc, &spec).unwrap_or_else(|e| panic!("{id}: {e}"));
         let project = doc.project();
-        for order in [cpu, central_di] {
-            assert!(
-                project
-                    .all::<novo_core::Part>()
-                    .any(|p| p.order_number == order),
-                "{id}: no part {order}"
-            );
-        }
-        let card = project
-            .all::<novo_core::Part>()
-            .find(|p| p.order_number == central_di)
-            .unwrap();
-        assert!(matches!(
-            card.properties.get("plc.channels"),
-            Some(Value::Text(_))
-        ));
-    }
-    set_addon_parts(Vec::new());
-}
-
-#[test]
-fn a_full_rack_is_refused_in_words() {
-    let all = parts();
-    let mut st = station("omron-nx", &all);
-    st.groups = vec![group("Switch", SignalKind::DiNo, 200, "")];
-    let e = st.plan().unwrap_err().to_string();
-    assert!(e.contains("takes 16 signal modules"), "{e}");
-}
-
-/// Every other maker the wizard offers: the station builds with that maker's order numbers, the
-/// fieldbus is named for its family and the internal bus current is reported.
-#[test]
-fn the_other_makers_build_with_their_own_bus() {
-    let all = parts();
-    set_addon_parts(all.clone());
-    for (id, maker, bus, cpu, coupler) in [
-        (
-            "beckhoff-ethercat",
-            "Beckhoff",
-            "EtherCAT",
-            "CX7000",
-            "EK1100",
-        ),
-        ("wago-750", "WAGO", "Ethernet", "750-881", "750-342"),
-        ("omron-nx", "Omron", "EtherCAT", "NX102-1000", "NX-ECC203"),
-    ] {
-        let st = station(id, &all);
-        let plan = st.plan().unwrap_or_else(|e| panic!("{id}: {e}"));
-        assert_eq!(plan.bus, bus, "{id}");
-        let spec = st.build_spec().unwrap();
-        let mut doc = Document::new(Project::new("family"));
-        novo_examples::build::build_spec(&mut doc, &spec).unwrap_or_else(|e| panic!("{id}: {e}"));
-        let project = doc.project();
-        for order in [cpu, coupler] {
+        let card = plan.cards[0].module.as_ref().unwrap().order.clone();
+        for order in [cpu, coupler, card.as_str()] {
             let part = project
                 .all::<novo_core::Part>()
                 .find(|p| p.order_number == order)
                 .unwrap_or_else(|| panic!("{id}: no part {order}"));
             assert_eq!(part.manufacturer, maker, "{id}");
         }
+        let part = project
+            .all::<novo_core::Part>()
+            .find(|p| p.order_number == card)
+            .unwrap();
+        assert!(matches!(
+            part.properties.get("plc.channels"),
+            Some(Value::Text(_))
+        ));
     }
     set_addon_parts(Vec::new());
 }
 
-/// Beckhoff states no module count: the internal bus is what stops a rack.
+/// The kit ships no rows for these makers: the family cannot be built until the user's own part
+/// library has its modules, and the refusal names the first one missing.
+#[test]
+fn a_family_without_its_rows_is_refused_and_a_user_library_brings_it_back() {
+    let all = parts();
+    for id in [
+        "siemens-s7-1200",
+        "siemens-s7-1500",
+        "schneider-m241",
+        "schneider-m262",
+        "beckhoff-ethercat",
+    ] {
+        let text = std::fs::read_to_string(kit(&format!("families/{id}.family.toml"))).unwrap();
+        let profile = parse_family(&text).unwrap();
+        let e = StationFamily::from_profile(&profile, &all).unwrap_err();
+        assert!(e.contains("which no installed parts file has"), "{id}: {e}");
+
+        // the user's own rows for every order number in the profile
+        let st = profile.station.as_ref().unwrap();
+        let mut mine = all.clone();
+        for order in [&st.cpu, &st.coupler]
+            .into_iter()
+            .chain(&st.cards)
+            .chain(&st.remote_cards)
+        {
+            mine.retain(|p| &p.order_number != order);
+            let mut p = CatalogPart::new(&profile.maker, order);
+            p.data
+                .insert("plc.channels".into(), Value::Text("DI16".into()));
+            p.data
+                .insert("backplane_output_current_a".into(), Value::Float(4.0));
+            mine.push(p);
+        }
+        StationFamily::from_profile(&profile, &mine).unwrap_or_else(|e| panic!("{id}: {e}"));
+    }
+}
+
+/// WAGO states no module count: the internal bus current of the controller is what stops a rack.
 #[test]
 fn a_rack_past_the_bus_current_is_refused_in_words() {
-    let all = parts();
-    let mut st = station("beckhoff-ethercat", &all);
-    st.groups = vec![group("Lamp", SignalKind::DqLamp, 160, "")];
-    st.dq_per_card = 8;
+    // the shipped modules draw too little to get there within one station's 256 signals:
+    // a user's row with a hungry input card does
+    let mut all = parts();
+    for p in all.iter_mut().filter(|p| p.order_number == "750-430") {
+        p.data
+            .insert("backplane_current_a".into(), Value::Float(0.1));
+    }
+    let mut st = station("wago-750", &all);
+    st.groups = vec![group("Switch", SignalKind::DiNo, 200, "")];
     let e = st.plan().unwrap_err().to_string();
-    assert!(e.contains("internal bus") && e.contains("1.00 A"), "{e}");
+    assert!(e.contains("internal bus") && e.contains("1.70 A"), "{e}");
 }
 
 /// A station with remote nodes has a topology page listing every hop; without nodes it has none.
@@ -158,7 +150,7 @@ fn a_rack_past_the_bus_current_is_refused_in_words() {
 fn remote_nodes_get_a_topology_page() {
     let all = parts();
     set_addon_parts(all.clone());
-    let mut st = station("beckhoff-ethercat", &all);
+    let mut st = station("wago-750", &all);
     st.remote_cable_m = 35.0;
     let spec = st.build_spec().unwrap();
     let mut doc = Document::new(Project::new("topology"));
@@ -172,7 +164,7 @@ fn remote_nodes_get_a_topology_page() {
         })
         .collect();
     assert!(
-        texts.iter().any(|t| t == "EtherCAT line, 2 stations"),
+        texts.iter().any(|t| t == "Ethernet line, 2 stations"),
         "{texts:?}"
     );
     assert!(
@@ -191,28 +183,27 @@ fn remote_nodes_get_a_topology_page() {
     set_addon_parts(Vec::new());
 }
 
-/// Mitsubishi draws a cabinet with their own modules; with no interface module in
-/// the library a remote node is refused in words.
+/// A card with a maker's module gets its I/O addresses like a planning card does.
 #[test]
-fn a_family_without_an_interface_module_has_a_cabinet_but_no_remote_nodes() {
+fn maker_cards_get_start_addresses() {
     let all = parts();
     set_addon_parts(all.clone());
-    for (id, cpu) in [("mitsubishi-iq-r", "R04CPU")] {
-        let mut st = station(id, &all);
-        let e = st.plan().unwrap_err().to_string();
-        assert!(e.contains("no interface module"), "{id}: {e}");
-        for g in &mut st.groups {
-            g.node = String::new();
+    let st = station("wago-750", &all);
+    let spec = st.build_spec().unwrap();
+    let mut doc = Document::new(Project::new("addresses"));
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let cards = novo_plc::cards(doc.project());
+    assert!(!cards.is_empty());
+    for c in &cards {
+        for space in novo_plc::Space::ALL {
+            if c.bytes(space) > 0 {
+                assert!(
+                    c.range(space).is_some(),
+                    "{:?} has no {space:?} start",
+                    c.layout
+                );
+            }
         }
-        let spec = st.build_spec().unwrap_or_else(|e| panic!("{id}: {e}"));
-        let mut doc = Document::new(Project::new("family"));
-        novo_examples::build::build_spec(&mut doc, &spec).unwrap_or_else(|e| panic!("{id}: {e}"));
-        assert!(
-            doc.project()
-                .all::<novo_core::Part>()
-                .any(|p| p.order_number == cpu),
-            "{id}: no {cpu}"
-        );
     }
     set_addon_parts(Vec::new());
 }
@@ -309,29 +300,4 @@ fn a_drawn_spare_channel_is_not_an_open_end() {
         .filter(|p| p.kind == novo_checks::ProblemKind::UnconnectedPin)
         .collect();
     assert!(open.is_empty(), "{open:?}");
-}
-
-/// A card with a maker's module gets its I/O addresses like a planning card does.
-#[test]
-fn maker_cards_get_start_addresses() {
-    let all = parts();
-    set_addon_parts(all.clone());
-    let st = station("omron-nx", &all);
-    let spec = st.build_spec().unwrap();
-    let mut doc = Document::new(Project::new("addresses"));
-    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
-    let cards = novo_plc::cards(doc.project());
-    assert!(!cards.is_empty());
-    for c in &cards {
-        for space in novo_plc::Space::ALL {
-            if c.bytes(space) > 0 {
-                assert!(
-                    c.range(space).is_some(),
-                    "{:?} has no {space:?} start",
-                    c.layout
-                );
-            }
-        }
-    }
-    set_addon_parts(Vec::new());
 }

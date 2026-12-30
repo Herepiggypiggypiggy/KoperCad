@@ -17,19 +17,24 @@ backplane_current_a = 1.5
 backplane_current_a = "KoperCAD planning value (estimated), not read from a maker document"
 
 [station]
-cpu = "CX7000"
+cpu = "CX5120"
 coupler = "EK1100"
-remote_cards_max = 8
 cards = [
   "EL1008",
+  "EL1809",
   "EL2008",
-  "EL3064",
-  "EL4134",
+  "EL2809",
+  "EL3054",
+  "EL4002",
+  "EL4004",
 ]
 remote_cards = [
   "EL1008",
+  "EL1809",
   "EL2008",
-  "EL3064",
-  "EL4134",
+  "EL2809",
+  "EL3054",
+  "EL4002",
+  "EL4004",
 ]
-source = "KoperCAD planning value (estimated), not read from a maker document"
+source = "Module list: order numbers only, offered when your library has them. Counts are KoperCAD planning values (estimated)."

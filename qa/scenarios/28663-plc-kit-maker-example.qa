@@ -1,4 +1,4 @@
-@title PLC kit: the Omron NX line example opens with the maker's modules
+@title PLC kit: the WAGO 750 line example opens with the maker's modules
 @area Add-ons
 @sizes 1366x768
 @env KOPERCAD_MENU_NAMES=1
@@ -8,7 +8,7 @@ wait 20
 install_addon qa/fixtures/addons/plc-kit-0.4.0.kcaddon
 key ctrl+k
 wait 6
-text Open example: Omron NX line
+text Open example: WAGO 750 line
 wait 8
 key Enter
 wait 30
