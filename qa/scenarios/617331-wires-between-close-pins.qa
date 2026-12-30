@@ -24,9 +24,26 @@ click_sheet 152 128
 wait 8
 key Escape
 wait 8
+# Leave the placing tool on an empty spot first: a drag right after placing is not finished on
+# release (its own ledger row).
+click_sheet 300 60
+wait 6
+key Escape
+wait 8
 drag_pin -T1:L+ -T2:+IN1 10
 wait 10
 drag_pin -T1:L- -T2:-IN1 10
 wait 30
 shot 01-wired
 check_layout
+# Two wires, each from its own output to the matching input.
+click_text Reports
+wait 10
+click_text "Wire list"
+wait 10
+expect "2 connections"
+expect "-T1:L+"
+expect "-T1:L-"
+expect "-T2:+IN1"
+expect "-T2:-IN1"
+shot wire-list

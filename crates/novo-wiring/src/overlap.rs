@@ -291,6 +291,7 @@ pub fn plan_route(
     // the usual route, turn once at a pin's level or cross over halfway between the two.
     let index = SegmentIndex::new(project, page);
     let boxes = device_boxes(project, page, a, b);
+    let own = own_boxes(project, page, a, b);
     let clear = |bends: &Vec<Point>| {
         let mut pts = vec![a];
         pts.extend_from_slice(bends);
@@ -313,6 +314,10 @@ pub fn plan_route(
                 && clear(bends)
                 && !through_pin(a, bends, b, &foreign)
                 && !on_body(a, bends, b, &boxes)
+                // A cross-over must not pass through the wire's own two symbols.
+                && !bends
+                    .windows(2)
+                    .any(|leg| own.iter().any(|bx| segment_hits_box(leg[0], leg[1], *bx)))
         })
         .min_by_key(|bends| route_cost(a, bends, b))
         .map_or(routed, Ok)
@@ -654,6 +659,32 @@ fn device_boxes(project: &Project, page: PageId, a: Point, b: Point) -> Vec<(Poi
         out.push((
             Point::new(min(|p| p.x) - BODY_MARGIN, min(|p| p.y) - BODY_MARGIN),
             Point::new(max(|p| p.x) + BODY_MARGIN, max(|p| p.y) + BODY_MARGIN),
+        ));
+    }
+    out
+}
+
+/// The pin boxes of the symbols the wire's own two ends are on.
+fn own_boxes(project: &Project, page: PageId, a: Point, b: Point) -> Vec<(Point, Point)> {
+    let mut out = Vec::new();
+    for id in project.page_contents(page).symbols {
+        let Some(s) = project.symbol(id) else {
+            continue;
+        };
+        let pins: Vec<Point> = (0..s.pins.len())
+            .filter_map(|i| s.pin_position(i as u16))
+            .collect();
+        if !pins
+            .iter()
+            .any(|p| p.approx_eq(a, EPS) || p.approx_eq(b, EPS))
+        {
+            continue;
+        }
+        let min = |f: fn(&Point) -> f64| pins.iter().map(f).fold(f64::INFINITY, f64::min);
+        let max = |f: fn(&Point) -> f64| pins.iter().map(f).fold(f64::NEG_INFINITY, f64::max);
+        out.push((
+            Point::new(min(|p| p.x), min(|p| p.y)),
+            Point::new(max(|p| p.x), max(|p| p.y)),
         ));
     }
     out

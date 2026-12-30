@@ -23,6 +23,7 @@ fn wires_between_close_pins_pass_over_no_other_pin() {
                 let i = symbol.pins.iter().position(|q| q.name == name).unwrap() as u16;
                 (Endpoint::pin(s, i), symbol.pin_position(i).unwrap())
             };
+            let mut drawn: Vec<Vec<Point>> = Vec::new();
             for from in order {
                 let to = if from == "L+" { "+IN1" } else { "-IN1" };
                 let (a, pa) = pin(tx.project(), supply, from);
@@ -35,6 +36,20 @@ fn wires_between_close_pins_pass_over_no_other_pin() {
                     Target::Endpoint(b, pb),
                 )?;
                 let points = geometry::wire_points(tx.project(), wire).unwrap();
+                for other in &drawn {
+                    for leg in points.windows(2) {
+                        for run in other.windows(2) {
+                            assert!(
+                                novo_wiring::overlap::segment_overlap(
+                                    leg[0], leg[1], run[0], run[1]
+                                )
+                                .is_none(),
+                                "the two wires share a run, drawn {order:?}: {points:?} {other:?}"
+                            );
+                        }
+                    }
+                }
+                drawn.push(points.clone());
                 for (s, name) in [
                     (supply, "L+"),
                     (supply, "L-"),
