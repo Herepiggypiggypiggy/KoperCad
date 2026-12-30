@@ -394,6 +394,7 @@ impl NovoApp {
             });
         }
         if change_options {
+            self.learn_command("project.options");
             self.open_options();
         }
         let narrow = ui.available_width() < ONE_ROW_WIDTH;
@@ -576,6 +577,9 @@ impl NovoApp {
             self.set_plc_address_style(style);
         }
         if let Some(format) = export {
+            if id == "bom" {
+                self.learn_command("export.bom");
+            }
             self.export_report(&id, format);
         }
         if add_page {
@@ -739,7 +743,8 @@ impl NovoApp {
         let all: Vec<usize> = (0..section.columns.len()).collect();
         // Every column stays: a table too wide for the window scrolls
         // sideways instead of hiding Colour or Torque.
-        let keep = all.clone();
+        let mut keep = all.clone();
+        uses_first(section, &mut keep);
         let layout = self.table_layout(ui, section, &keep);
         // Stacked tables leave the sideways scroll to the page's own bar, which
         // stays in view; a lone table scrolls itself.
@@ -1694,6 +1699,19 @@ mod tests {
             "one page is not larger than all of them"
         );
         let _ = pages;
+    }
+}
+
+/// The parts list says which devices use each article: on screen that column
+/// follows the quantity, so it is in view without scrolling at 1366 wide
+/// (walk batch 33). Exports keep their own order.
+fn uses_first(section: &Section, keep: &mut Vec<usize>) {
+    let at = |keep: &[usize], id: &str| keep.iter().position(|&i| section.columns[i].key == id);
+    if let (Some(used), Some(quantity)) = (at(keep, "used_by"), at(keep, "quantity"))
+        && used > quantity + 1
+    {
+        let column = keep.remove(used);
+        keep.insert(quantity + 1, column);
     }
 }
 

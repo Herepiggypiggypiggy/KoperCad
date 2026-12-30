@@ -1,7 +1,7 @@
-# ALU-306 lesson 5 (DRAFT). GAP: no safety CPU or safe I/O card in the PLC model
-# (novo-plc has standard cards only), no safety program window, no F-signature or
-# "safe" channel mark in the I/O list. Stays draft until a safety card kind and a
-# safety flag on channels exist. Rules: PIPELINE.md W1 to W36.
+# ALU-306 lesson 5 (DRAFT). Fail-safe cards are now in the PLC kit add-on. Still missing for a
+# hands-on version: lesson anchors and signals in the PLC card window, a fail-safe mark on the kit
+# cards and in the I/O list, and a lesson project that needs the add-on. Stays draft until then.
+# Rules: PIPELINE.md W1 to W36.
 format = 1
 id = "alu-306-safety-plc"
 version = 1
@@ -39,6 +39,15 @@ A safe input reads two channels or one with its own test pulse, and a safe outpu
 text_nl = """
 Een veilige ingang leest twee kanalen of een met een eigen testpuls en een veilige uitgang schakelt zichzelf uit als zijn test faalt. De I/O-lijst moet tonen welke kanalen veilig zijn, zodat niemand een standaardsensor op een veilige ingang zet en denkt dat het veilig is.
 """
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 1 } ]
+[step.predict]
+options = ["It is fine, since a sensor stays a sensor", "It is unsafe: its fault can go unseen", "The standard PLC takes over the safety job"]
+options_nl = ["Het mag: een sensor is een sensor", "Het is niet veilig: een fout erin kan ongezien blijven", "De standaard PLC neemt de veiligheid over"]
+answer = 1
+why = "A safe input only protects what it can test. A single sensor with no test can fail closed and nothing notices."
+why_nl = "Een veilige ingang beschermt alleen wat hij kan testen. Een enkele sensor zonder test kan gesloten blijven hangen en niets merkt het."
 
 [[step]]
 id = "change"
@@ -50,14 +59,23 @@ Changing the safety program means a new check of the logic, a new test of every 
 text_nl = """
 Het veiligheidsprogramma wijzigen betekent een nieuwe controle van de logica, een nieuwe test van elke functie die het raakt, een nieuwe handtekening van het programma en een bewijs wie het goedkeurde. Houd het veiligheidsprogramma daarom klein.
 """
+pause = true
+expect = { predicted = true }
+solve = [ { choose = 2 } ]
+[step.predict]
+options = ["Only the changed line of logic is tested", "Nothing at all, if the change is very small", "Every function it touches is retested"]
+options_nl = ["Alleen de gewijzigde regel wordt getest", "Niets, als het een kleine wijziging is", "Elke functie die het raakt wordt opnieuw getest"]
+answer = 2
+why = "The check follows the effect of the change, not its size, and ends with a new program signature and an approval."
+why_nl = "De controle volgt het effect van de wijziging, niet de omvang, en eindigt met een nieuwe programmahandtekening en een goedkeuring."
 
 [[step]]
 id = "done"
 title = "A split you can defend"
 title_nl = "Een scheiding die je kunt verdedigen"
 text = """
-You can say what the safety controller does that the standard PLC does not, why safe channels are marked, and why a change costs a validation. Drawing and listing safe channels waits for a safety card kind in the program.
+You can say what the safety controller does that the standard PLC does not, why safe channels are marked, and why a change costs a validation. The PLC kit add-on holds fail-safe cards, such as the Siemens F-DI and F-DQ modules. Placing one and wiring a safe channel is not part of this lesson yet.
 """
 text_nl = """
-Je kunt zeggen wat de veiligheidsbesturing doet wat de standaard PLC niet doet, waarom veilige kanalen gemarkeerd zijn en waarom een wijziging een validatie kost. Veilige kanalen tekenen en opsommen wacht op een veiligheidskaart in het programma.
+Je kunt zeggen wat de veiligheidsbesturing doet wat de standaard PLC niet doet, waarom veilige kanalen gemarkeerd zijn en waarom een wijziging een validatie kost. De PLC-kit-uitbreiding bevat veiligheidskaarten, zoals de F-DI- en F-DQ-modules van Siemens. Er een plaatsen en een veilig kanaal bedraden zit nog niet in deze les.
 """

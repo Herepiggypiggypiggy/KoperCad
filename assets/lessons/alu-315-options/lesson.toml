@@ -33,18 +33,18 @@ id = "open-options"
 title = "Open Project options and variants"
 title_nl = "Open Projectopties en varianten"
 text = """
-Options live in one window. Nothing in it changes the drawing until you tie a page or a device to an option.
+Options live in one pane. Nothing in it changes the drawing until you tie a page or a device to an option.
 """
 text_nl = """
-Opties staan in één venster. Niets daarin verandert de tekening totdat je een pagina of een apparaat aan een optie koppelt.
+Opties staan in één paneel. Niets daarin verandert de tekening totdat je een pagina of een apparaat aan een optie koppelt.
 """
 how = [
   "Press {key:view.command_palette} and type **options**.",
-  "Pick {ui:cmd.project.options} and press Enter. The window **Project options and variants** opens.",
+  "Pick {ui:cmd.project.options} and press Enter. The pane **Project options and variants** opens.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette} en typ **options**.",
-  "Kies {ui:cmd.project.options} en druk op Enter. Het venster **Project options and variants** opent.",
+  "Kies {ui:cmd.project.options} en druk op Enter. Het paneel **Project options and variants** opent.",
 ]
 point = { ui = "palette.button" }
 expect = { command = "project.options" }
@@ -61,12 +61,12 @@ text_nl = """
 Een ja/nee-optie is de eenvoudigste soort. Hij begint uit. Zijn korte naam, ernaast getoond, gebruiken condities later.
 """
 how = [
-  "In the window open **Add an option**.",
+  "In the pane open **Add an option**.",
   "Type **Screw compressor** in the **Name** box and leave **Kind** on **Yes or no**.",
   "Press **Add option**. The option appears in the list with a switch that is off.",
 ]
 how_nl = [
-  "Open in het venster **Add an option**.",
+  "Open in het paneel **Add an option**.",
   "Typ **Screw compressor** in het vak **Name** en laat **Kind** op **Yes or no** staan.",
   "Druk op **Add option**. De optie verschijnt in de lijst met een schakelaar die uit staat.",
 ]
@@ -125,11 +125,11 @@ text_nl = """
 Vanaf nu staat pagina 3 alleen in de documenten zolang Screw compressor aan staat.
 """
 how = [
-  "Open {ui:cmd.project.options} again if its window closed. If Tie the selection is not in sight, press Float this window in its title bar. There press {ui:options.tie_first}: the button Screw compressor.",
+  "Open {ui:cmd.project.options} again if its pane closed. If Tie the selection is not in sight, press Float this window in its title bar. There press {ui:options.tie_first}: the button Screw compressor.",
   "The message at the bottom says that page 3 now appears only with the option.",
 ]
 how_nl = [
-  "Open {ui:cmd.project.options} opnieuw als het venster dicht is. Zie je Tie the selection niet, druk dan op Float this window in de titelbalk. Druk daar op {ui:options.tie_first}: de knop Screw compressor.",
+  "Open {ui:cmd.project.options} opnieuw als het paneel dicht is. Zie je Tie the selection niet, druk dan op Float this window in de titelbalk. Druk daar op {ui:options.tie_first}: de knop Screw compressor.",
   "De melding onderaan zegt dat pagina 3 nu alleen met de optie verschijnt.",
 ]
 point = { ui = "options.tie_first" }
@@ -168,10 +168,10 @@ text_nl = """
 Dezelfde knop, andere pagina.
 """
 how = [
-  "Open {ui:cmd.project.options} again if its window closed, then press the button Screw compressor under Tie the selection.",
+  "Open {ui:cmd.project.options} again if its pane closed, then press the button Screw compressor under Tie the selection.",
 ]
 how_nl = [
-  "Open {ui:cmd.project.options} opnieuw als het venster dicht is en druk op de knop Screw compressor onder Tie the selection.",
+  "Open {ui:cmd.project.options} opnieuw als het paneel dicht is en druk op de knop Screw compressor onder Tie the selection.",
 ]
 point = { ui = "options.tie_first" }
 expect = { signal = "option_tied" }

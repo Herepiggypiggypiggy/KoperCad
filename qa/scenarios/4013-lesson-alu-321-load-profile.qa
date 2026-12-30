@@ -45,7 +45,7 @@ wait 25
 shot 04-type-profile-after
 check_layout
 note step 5 open-calc
-expect "Open the Calculations window"
+expect "Open Calculations"
 shot 05-open-calc-card
 key ctrl+k
 wait 4
@@ -56,6 +56,8 @@ wait 6
 wait 12
 shot 05-open-calc-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 energy-tab
 expect "Open the Energy tab"
 shot 06-energy-tab-card
@@ -64,13 +66,14 @@ wait 10
 wait 12
 shot 06-energy-tab-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 read-result
 expect "Read the row of -M1"
 shot 07-read-result-card
 wait 12
 shot 07-read-result-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 8 done

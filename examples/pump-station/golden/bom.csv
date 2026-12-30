@@ -9,7 +9,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 7,2,Generic,GEN-LAMP-22-R,Pilot lamp 22 red,"Pilot lamp 22 mm, red, LED, 24 V AC/DC (generic)",,"=""=PMP+CAB-H11, =PMP+CAB-H21"""
 8,1,Generic,GEN-MS-3P-25A,Main switch 25 A,"Main switch (switch-disconnector), 3 pole, 25 A, lockable handle for the door (generic)",,"=""=PMP+CAB-Q0"""
 9,2,Generic,GEN-VFD-2K2,VFD 2.2 kW,"Frequency converter 2.2 kW, 3 x 400 V AC input, 5.8 A output, IP20 (generic)",,"=""=PMP+CAB-U1, =PMP+CAB-U2"""
-10,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 6 kA",,"=""=PMP+CAB-Q10"""
+10,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 10 kA",,"=""=PMP+CAB-Q10"""
 11,1,Generic,PT-0-10BAR-420MA,PT-0-10BAR-420MA,"Pressure transmitter 0 to 10 bar, 4 to 20 mA, 2 wire",,"=""=PMP+FLD-B1"""
 12,2,Generic,SELECTOR-22MM-2POS,SELECTOR-22MM-2POS,"Selector switch 22 mm, 2 position, 1 NO",,"=""=PMP+CAB-S11, =PMP+CAB-S21"""
 13,1,Phoenix Contact,2904601,QUINT4-PS/1AC/24DC/5,"Power supply 1 phase, 24 V DC, 5 A",,"=""=PMP+CAB-G1"""

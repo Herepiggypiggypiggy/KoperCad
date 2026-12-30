@@ -1,0 +1,17 @@
+@title Edit macro parameters shows a parameter's whole name in the docked pane
+@area Layout
+@sizes 1366x768 1920x1080
+# PC2-163: five columns in the docked pane squeezed the name box and cut "power" to "powe".
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text "Edit macro parameters"
+wait 6
+key Enter
+wait 12
+shot editor
+expect "Name"
+expect "Description"
+expect "Remove"
+check_layout

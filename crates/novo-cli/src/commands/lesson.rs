@@ -300,16 +300,26 @@ fn base_project(
 ) -> Result<novo_core::Project, String> {
     use novo_core::{Document, Project};
     let from_spec = |id: &str| -> Result<Project, String> {
+        let tight = id == novo_examples::gallery::TIGHT_DOOR_ID;
+        let id = if tight { "motor-starter" } else { id };
         let spec = novo_examples::registry()
             .into_iter()
             .find(|s| s.id == id)
             .ok_or_else(|| format!("no shipped example `{id}`"))?;
         let mut doc = Document::new(Project::new(""));
         (spec.build)(&mut doc)?;
+        if tight {
+            novo_examples::gallery::crowd_the_door(&mut doc).map_err(|e| format!("{e:?}"))?;
+        }
         Ok(doc.project().clone())
     };
     match reference {
         ProjectRef::Example => from_spec("motor-starter"),
+        ProjectRef::Gallery(id) if id == "roller-door-terminals" => {
+            let mut project = from_spec("roller-door")?;
+            novo_examples::terminal_sample::add_to(&mut project).map_err(|e| e.to_string())?;
+            Ok(project)
+        }
         ProjectRef::Gallery(id) => from_spec(id),
         // The app opens a blank lesson on one empty page named "1".
         ProjectRef::Blank => {
@@ -394,6 +404,9 @@ fn kit_example(dir: &Path, id: &str) -> Result<novo_core::Project, String> {
     Ok(doc.project().clone())
 }
 
+/// Stack of each thread that builds a shipped example: the usual size of a main thread.
+const BUILD_STACK: usize = 8 * 1024 * 1024;
+
 /// The quality checks of every lesson in `dir` against the ratchet file.
 fn quality(
     dir: &Path,
@@ -410,15 +423,41 @@ fn quality(
         )
     })?;
     // The shipped examples lessons start from, built from their specs, so the checks read what is
-    // drawn (a push button holds, an emergency stop is clicked).
-    for entry in &cat.entries {
-        if let Some(ProjectRef::Gallery(id)) = &entry.project
-            && let Ok(project) = base_project(&ProjectRef::Gallery(id.clone()), &files)
-                .or_else(|_| kit_example(dir, id))
-        {
-            files.insert(format!("@example:{id}"), project.to_json());
-        }
-    }
+    // drawn (a push button holds, an emergency stop is clicked). Many lessons share an example,
+    // so each is built once, side by side.
+    let ids: std::collections::BTreeSet<&String> = cat
+        .entries
+        .iter()
+        .filter_map(|e| match &e.project {
+            Some(ProjectRef::Gallery(id)) => Some(id),
+            _ => None,
+        })
+        .collect();
+    let built: Vec<(String, String)> = std::thread::scope(|scope| {
+        let running: Vec<_> = ids
+            .iter()
+            .map(|&id| {
+                let files = &files;
+                // Building a shipped example recurses deeper than the 2 MiB a new thread gets
+                // by default, so give it what the main thread has.
+                let build = move || {
+                    let project = base_project(&ProjectRef::Gallery(id.clone()), files)
+                        .or_else(|_| kit_example(dir, id))
+                        .ok()?;
+                    Some((format!("@example:{id}"), project.to_json()))
+                };
+                std::thread::Builder::new()
+                    .stack_size(BUILD_STACK)
+                    .spawn_scoped(scope, build)
+                    .expect("start a thread to build an example")
+            })
+            .collect();
+        running
+            .into_iter()
+            .filter_map(|t| t.join().unwrap_or_else(|p| std::panic::resume_unwind(p)))
+            .collect()
+    });
+    files.extend(built);
     let example = example_project();
     let mut found = novo_learn::quality::quality(&cat, &files, example.as_ref());
     if let Some(id) = only {

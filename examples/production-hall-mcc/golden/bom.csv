@@ -11,7 +11,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 9,1,Generic,GEN-PSU-24V20A,PSU 24 V 20 A,"Power supply 1 phase 230 V AC, 24 V DC, 20 A (generic)",,"=""=PHM+CAB-G1"""
 10,6,Generic,GEN-VFD-2K2,VFD 2.2 kW,"Frequency converter 2.2 kW, 3 x 400 V AC input, 5.8 A output, IP20 (generic)",,"=""=PHM+CAB-U22, =PHM+CAB-U23, =PHM+CAB-U24, =PHM+CAB-U25, =PHM+CAB-U26, =PHM+CAB-U27"""
 11,4,Generic,GEN-VFD-7K5,VFD 7.5 kW,"Frequency converter 7.5 kW, 3 x 400 V AC input, 16.5 A output, IP20 (generic)",,"=""=PHM+CAB-U28, =PHM+CAB-U29, =PHM+CAB-U30, =PHM+CAB-U31"""
-12,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 6 kA",,"=""=PHM+CAB-Q10"""
+12,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 25 kA",,"=""=PHM+CAB-Q10"""
 13,4,Generic,MPCB-20-25A,MPCB-20-25A,"Motor protection circuit breaker, 20 to 25 A",,"=""=PHM+CAB-Q28, =PHM+CAB-Q29, =PHM+CAB-Q30, =PHM+CAB-Q31"""
 14,1,Generic,SD-3P-125A,SD-3P-125A,"Switch-disconnector 3 pole, 125 A, lockable handle",,"=""=PHM+CAB-Q0"""
 15,11,Lapp,1119304,"ÖLFLEX CLASSIC 110 4G1,5","Control and power cable 4G1.5 mm², grey PVC jacket",370,"=""=PHM-W11, =PHM-W12, =PHM-W13, =PHM-W14, =PHM-W15, =PHM-W16, =PHM-W17, =PHM-W18, =PHM-W19, =PHM-W20, =PHM-W21"""

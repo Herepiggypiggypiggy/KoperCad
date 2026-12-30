@@ -205,6 +205,21 @@ fn an_empty_tank_stops_dosing_and_a_tripped_pump_ends_the_backwash() {
 }
 
 #[test]
+fn a_pump_that_trips_while_filtering_is_reported_at_once() {
+    let (_, doc) = plant(2, true);
+    let mut steps = in_service();
+    steps.extend([
+        op(12.0, "=WT+CAB-Q11", true),
+        coil(13.0, FAULT, true, "pump fault without a wash"),
+        coil(13.0, SERVICE, true, "the water still flows"),
+        op(14.0, DIRTY, true),
+        coil(30.0, WASH, false, "no backwash with a tripped pump"),
+        coil(30.0, SERVICE, true, "still in service"),
+    ]);
+    walk(&doc, steps);
+}
+
+#[test]
 fn without_uv_and_dosing_the_filter_runs_at_once() {
     let (_, doc) = plant(0, false);
     walk(

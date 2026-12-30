@@ -5,7 +5,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 3,3,Generic,CONT-3P-25A-24VDC,CONT-3P-25A-24VDC,"Contactor 3 pole, AC-3 25 A / 11 kW at 400 V, coil 24 V DC",,"=""=MCC+CAB-K4, =MCC+CAB-K5, =MCC+CAB-K6"""
 4,1,Generic,ESTOP-22MM-2NC,ESTOP-22MM-2NC,"Emergency stop mushroom 22 mm, twist release, 2 NC",,"=""=MCC+CAB-S0"""
 5,4,Generic,LAMP-22MM-GN-24V,LAMP-22MM-GN-24V,"Pilot light 22 mm, green, LED, 24 V",,"=""=MCC+CAB-H1, =MCC+CAB-H2, =MCC+CAB-H3, =MCC+CAB-H4"""
-6,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 6 kA",,"=""=MCC+CAB-Q10"""
+6,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 10 kA",,"=""=MCC+CAB-Q10"""
 7,2,Generic,MOTOR-4KW-4P-IE3,MOTOR-4KW-4P-IE3,"Three phase induction motor 4 kW, 4 pole, IE3, 400 V",,"=""=MCC+FLD-M1, =MCC+FLD-M3"""
 8,1,Generic,MOTOR-11KW-4P-IE3,MOTOR-11KW-4P-IE3,"Three phase induction motor 11 kW, 4 pole, IE3, 400/690 V, 6 terminals",,"=""=MCC+FLD-M4"""
 9,1,Generic,MPCB-20-25A,MPCB-20-25A,"Motor protection circuit breaker, 20 to 25 A",,"=""=MCC+CAB-Q4"""

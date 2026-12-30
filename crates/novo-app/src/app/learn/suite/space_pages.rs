@@ -1177,6 +1177,25 @@ impl NovoApp {
                         }
                         return;
                     }
+                    // Drafts are hidden, so their words found nothing (walk B7-69).
+                    let drafts = if words.is_empty() || self.learn.show_drafts {
+                        0
+                    } else {
+                        self.learn.show_drafts = true;
+                        let n = self.suite_matches(&Section::Home, &words).len();
+                        self.learn.show_drafts = false;
+                        n
+                    };
+                    if drafts > 0 {
+                        let line = self
+                            .learn
+                            .say_with("no_match_drafts", &[("n", &drafts.to_string())]);
+                        ui.weak(line);
+                        if ui.button(self.learn.say("show_drafts")).clicked() {
+                            self.learn.show_drafts = true;
+                        }
+                        return;
+                    }
                     ui.weak(self.learn.say(if words.is_empty() {
                         "no_level"
                     } else {

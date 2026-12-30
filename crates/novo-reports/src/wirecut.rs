@@ -562,23 +562,21 @@ fn produce(project: &Project, standard: &FerruleStandard) -> (Vec<WireCutJob>, P
     (jobs, plans)
 }
 
-/// The short name of every duct of the project: `D1`, `D2`, ... in the order
-/// the ducts were added (by id), so the name does not change when the wires are
-/// routed again. The wire production report, the bench sheets and the Cabinet
+/// The name of every duct of the project, as the plate and the window name it ("Duct 4",
+/// counted per enclosure, B7-44). The wire production report, the bench sheets and the Cabinet
 /// view all print this name.
 pub fn duct_names(project: &Project) -> BTreeMap<u64, String> {
-    let mut ids: Vec<u64> = project
+    let ducts: std::collections::BTreeSet<u64> = project
         .all::<Rail>()
         .filter(|r| r.kind == novo_core::RailKind::Duct)
         .map(|r| r.id.raw())
         .collect();
-    ids.sort_unstable();
-    let mut names: BTreeMap<u64, String> = ids
-        .into_iter()
-        .enumerate()
-        .map(|(i, id)| (id, format!("D{}", i + 1)))
+    let mut names: BTreeMap<u64, String> = project
+        .structures()
+        .flat_map(|s| novo_layout::marks::structure_names(project, s.id))
+        .filter(|(id, _)| ducts.contains(id))
         .collect();
-    // Ducts fitted at delivery (the enclosure's spec): `F1`, `F2`, ... in
+    // Ducts fitted at delivery (the enclosure's spec): "Factory duct 1", ... in
     // enclosure order, then the order of the spec's parts.
     let mut n = 0;
     for (structure, count) in spec_ducts(project) {
@@ -586,7 +584,7 @@ pub fn duct_names(project: &Project) -> BTreeMap<u64, String> {
             n += 1;
             names.insert(
                 novo_routing::model::spec_duct_id(structure, i),
-                format!("F{n}"),
+                format!("Factory duct {n}"),
             );
         }
     }

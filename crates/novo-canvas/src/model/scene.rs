@@ -29,6 +29,7 @@ pub struct PageScene {
     pub(super) inner_frame: Option<crate::Aabb>,
     /// Symbols that draw their device's part number (the label after the tag).
     pub(super) part_slots: HashMap<SymbolId, NoteSlot>,
+    /// The device each drawn symbol belongs to: a part number must read as its own device's.
     /// Part labels drawn on two lines because one line found no free place.
     pub(super) part_wrapped: std::collections::HashSet<SymbolId>,
     /// The pin names of each symbol, in the scene's coordinates: not in the item until
@@ -45,9 +46,9 @@ pub struct PageScene {
     strip_heads: HashMap<SymbolId, String>,
     /// The label index of each drawn strip tag, before any cross-reference notes.
     pub(super) strip_tag_slots: HashMap<SymbolId, usize>,
-    /// The strip names that stand above their row, with the height they ask for (page y); see
-    /// `settle_strip_names`.
-    pub(super) strips_above: HashMap<SymbolId, f32>,
+    /// The strip names that stand above their row: where the name ends when it stands left of its
+    /// terminal, and where it starts when it stands right of it; see `settle_strip_names`.
+    pub(super) strips_above: HashMap<SymbolId, crate::Aabb>,
     /// Terminals of a crowded row that put their name on a second level
     /// (see [`terminal_levels`]): the shift along the symbol's own y axis.
     pub(super) name_levels: HashMap<SymbolId, super::notes::NameSpot>,
@@ -66,6 +67,11 @@ pub struct PageScene {
     pub(super) wire_cables: HashMap<WireId, novo_core::CableId>,
     /// A background drawing; see [`Self::set_underlay`].
     pub(super) underlay: Option<Underlay>,
+    /// The language the texts are shown in, and the project's own title block.
+    pub(super) language: Option<DrawingLanguage>,
+    pub(super) title: Option<novo_symbols::title_block::TitleBlock>,
+    /// Where the revision table stands, if the sheet shows one.
+    pub(super) table_spot: Option<super::sheet::TableSpot>,
     pub style: ModelStyle,
 }
 
@@ -104,6 +110,7 @@ impl PageScene {
             pin_leads: HashMap::new(),
             sheet: None,
             revisions: None,
+            table_spot: None,
             strip_heads: HashMap::new(),
             strip_tag_slots: HashMap::new(),
             strips_above: HashMap::new(),
@@ -114,6 +121,8 @@ impl PageScene {
             wire_cables: HashMap::new(),
             number_slots: HashMap::new(),
             underlay: None,
+            language: None,
+            title: None,
             style: ModelStyle::default(),
         };
         s.rebuild(project, art);
@@ -135,6 +144,56 @@ impl PageScene {
             .count()
     }
 
+    /// The part numbers that stand nearer to another device than to their own, with the symbol of
+    /// the other one. A reader takes such a number for the neighbour's and orders the wrong part.
+    pub fn parts_astray(&self) -> Vec<(SymbolId, String, SymbolId)> {
+        let mut out: Vec<(SymbolId, String, SymbolId)> = self
+            .part_slots
+            .iter()
+            .filter_map(|(id, slot)| {
+                let item = self.scene.get(item_id(AnyId::Symbol(*id)))?;
+                let label = item.labels.get(slot.labels)?;
+                if label.text.is_empty() {
+                    return None;
+                }
+                let (own, other) = self.nearest_devices(*id, item, &label.bounds());
+                let (gap, symbol) = other?;
+                (gap <= own).then(|| (*id, label.text.clone(), symbol))
+            })
+            .collect();
+        out.sort();
+        out
+    }
+
+    /// Of the texts of a view, planned by [`crate::label_plan::layout`], the part numbers that
+    /// stand nearer to another device than to their own: enlarged to stay readable, a text can
+    /// stand elsewhere than on paper.
+    pub fn parts_astray_in(
+        &self,
+        view: &crate::Viewport,
+        drawn: &[crate::label_plan::DrawnLabel],
+    ) -> Vec<(SymbolId, String, SymbolId)> {
+        let mut out = Vec::new();
+        for d in drawn {
+            let Some(AnyId::Symbol(id)) = self.model_id(d.item) else {
+                continue;
+            };
+            let part = self.part_slots.get(&id).map(|slot| slot.labels);
+            let Some(item) = self.scene.get(d.item).filter(|_| part == Some(d.label)) else {
+                continue;
+            };
+            let at = crate::Aabb::from_corners(
+                view.screen_to_world(d.bounds.min),
+                view.screen_to_world(d.bounds.max),
+            );
+            let (own, other) = self.nearest_devices(id, item, &at);
+            if let Some((_, symbol)) = other.filter(|(gap, _)| *gap <= own) {
+                out.push((id, item.labels[d.label].text.clone(), symbol));
+            }
+        }
+        out
+    }
+
     /// Changes the colours and sizes and redraws every item.
     pub fn set_style(&mut self, style: ModelStyle, project: &Project, art: &dyn SymbolArt) {
         self.style = style;
@@ -143,6 +202,11 @@ impl PageScene {
 
     pub fn page(&self) -> PageId {
         self.page
+    }
+
+    /// The drawing alone, for a picture that is not edited.
+    pub fn into_scene(self) -> Scene {
+        self.scene
     }
 
     pub fn scene(&self) -> &Scene {
@@ -181,6 +245,8 @@ impl PageScene {
         self.pin_leads.clear();
         self.strip_tag_slots.clear();
         self.strips_above.clear();
+        self.language = DrawingLanguage::of_project(project);
+        self.title = title_template(project);
         self.frame(project);
         self.draw_underlay();
         self.strip_heads = strip_heads(project, self.page);
@@ -206,6 +272,7 @@ impl PageScene {
         self.place_part_labels(None);
         self.refresh_notes(None);
         self.place_pin_names(None);
+        self.settle_revision_table(project);
     }
 
     /// Updates the scene after an edit. Returns whether anything changed.
@@ -218,6 +285,14 @@ impl PageScene {
             self.wire_ends.clear();
             self.text_hosts.clear();
             return changed;
+        }
+        if changes.info {
+            // Another language touches every text of the page.
+            if DrawingLanguage::of_project(project) != self.language {
+                self.rebuild(project, art);
+                return true;
+            }
+            self.title = title_template(project);
         }
         let mut dirty: BTreeSet<AnyId> = BTreeSet::new();
         let mut frame_dirty = changes.info;
@@ -442,6 +517,7 @@ impl PageScene {
         touched.extend(parts);
         self.refresh_notes(Some(&touched));
         self.place_pin_names(Some(&touched));
+        self.settle_revision_table(project);
         self.scene.revision() != rev
     }
 
@@ -638,7 +714,10 @@ impl PageScene {
             } else if crowded && !b.is_empty() {
                 // Another strip's terminals stand just left: its names
                 // would run into this one, so the name goes above.
-                self.strips_above.insert(id, b.min.y - 1.0);
+                // It ends left of the terminal or, where a wire runs there, starts right of it.
+                let ends = Vec2::new(x - 1.0, b.min.y - 1.0);
+                let starts = Vec2::new(b.center().x + 1.0, b.min.y - 1.0);
+                self.strips_above.insert(id, crate::Aabb::new(ends, starts));
                 Label::new(Vec2::new(x - 1.0, b.min.y - 1.0), strip.clone(), h)
                     .anchored(Anchor::BottomRight)
             } else {
@@ -651,6 +730,13 @@ impl PageScene {
             .primitives
             .iter()
             .fold(crate::Aabb::EMPTY, |b, p| b.union(&p.shape.bounds()));
+        if let SymbolRole::Device { device, .. } = &sym.role {
+            item.owner = Some(crate::owner::Owner {
+                device: item_id(AnyId::Device(*device)),
+                ink: item.primitives.len(),
+                tagged: tag_slot.is_some() && !ink.is_empty(),
+            });
+        }
         // A cross reference wins; a transformer otherwise shows its part and
         // rating under the tag.
         if let Some(tag) = tag.as_ref()

@@ -5,7 +5,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 3,1,Generic,CABLE-5G2.5,CABLE-5G2.5,Power cable 5G2.5 mm²,12,"=""=DOR-W0"""
 4,1,Generic,LAMP-22MM-GN-24V,LAMP-22MM-GN-24V,"Pilot light 22 mm, green, LED, 24 V",,"=""=DOR+CAB-H1"""
 5,3,Generic,LIMIT-1NC-ROLLER,LIMIT-1NC-ROLLER,"Position switch, roller lever, 1 NC",,"=""=DOR+FLD-B1, =DOR+FLD-B2, =DOR+FLD-B3"""
-6,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 6 kA",,"=""=DOR+CAB-Q10"""
+6,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 10 kA",,"=""=DOR+CAB-Q10"""
 7,1,Generic,MOTOR-0.75KW-4P-IE3,MOTOR-0.75KW-4P-IE3,"Three phase induction motor 0.75 kW, 4 pole, IE3",,"=""=DOR+FLD-M1"""
 8,1,Generic,MPCB-1.6-2.5A,MPCB-1.6-2.5A,"Motor protection circuit breaker, 1.6 to 2.5 A, with trip contact",,"=""=DOR+CAB-Q1"""
 9,1,Generic,PSU-24V-5A,PSU-24V-5A,"Power supply 24 V DC, 5 A, 230 V AC input, DIN rail",,"=""=DOR+CAB-G1"""

@@ -640,6 +640,7 @@ impl NovoApp {
                 Act::ResolveShown => self.resolve_shown(),
                 Act::NewNote => {
                     notes_reset_inline(&mut self.wb.notes);
+                    self.learn_command("notes.add");
                     self.begin_note();
                 }
                 Act::Compose => self.send_compose(),

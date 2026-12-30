@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Edit in 3D, follow a wire through the ducts (editing-in-3d)
 @area Learn
+@auto_next
 key ctrl+k
 wait 4
 text "Edit in 3D, follow a wire through the ducts"

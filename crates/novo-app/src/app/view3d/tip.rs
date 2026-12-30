@@ -87,9 +87,15 @@ pub(in crate::app) fn tip(
 
 /// Where the device is drawn in the schematic, and how to jump there.
 fn schematic_line(project: &Project, device: DeviceId) -> String {
+    // A terminal strip is drawn by its terminals, not by a symbol of its own.
+    let terminals = project
+        .terminals_of_strip(device)
+        .into_iter()
+        .flat_map(|t| project.symbols_of_terminal(t.id));
     let mut pages: Vec<String> = project
         .symbols_of_device(device)
-        .iter()
+        .into_iter()
+        .chain(terminals)
         .filter_map(|s| project.get::<Page>(s.page))
         .map(|p| {
             if p.title.is_empty() {
@@ -219,6 +225,33 @@ mod tests {
         )
         .unwrap();
         assert!(old.lines.join("\n").contains("out of date"), "{old:?}");
+    }
+
+    /// Product walk: the tip said a drawn terminal strip was not drawn.
+    #[test]
+    fn a_terminal_strip_is_drawn_where_its_terminals_are() {
+        use novo_core::{Placement, Point, SymbolRole};
+        let mut project = Project::new("tip strip");
+        let strip = project
+            .transact("Draw", |tx| {
+                let strip = tx.add_terminal_strip(DeviceTag::parse("=A1+CAB-X1").unwrap())?;
+                let terminal = tx.add_terminal(strip, "1")?;
+                let page = tx.add_page("3")?;
+                tx.place_symbol(
+                    page,
+                    "iec/terminals/terminal",
+                    Placement::at(Point::new(10.0, 100.0)),
+                    Vec::new(),
+                    SymbolRole::Terminal {
+                        terminals: vec![terminal],
+                    },
+                )?;
+                Ok(strip)
+            })
+            .unwrap()
+            .0;
+        let text = tip(&project, strip, None, false).unwrap().lines.join("\n");
+        assert!(text.contains("Schematic: page 3"), "{text}");
     }
 
     #[test]

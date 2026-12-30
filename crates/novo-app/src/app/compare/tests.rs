@@ -124,6 +124,16 @@ fn compare_draws_a_side_read_only_with_the_changes_outlined() {
         marks.iter().any(|m| m.text.starts_with("changed")),
         "the moved symbol is outlined on the drawing"
     );
+    // Laid over each other the moved breaker is there twice, once in each colour, and what did
+    // not change (the sheet) once.
+    d.app.wb.revisions.compare.as_mut().unwrap().show_overlay();
+    d.frame();
+    d.frame();
+    let win = d.app.wb.revisions.compare.as_ref().unwrap();
+    let count = win.overlay_count().unwrap();
+    assert!(count.old > 0 && count.new > 0, "{count:?}");
+    assert_eq!(count.old, count.new, "{count:?}");
+    assert!(count.same > 0, "{count:?}");
     // Drawing is read only: the project is untouched by it.
     assert!(d.app.backend.document().unwrap().project().revision() > 0);
 }

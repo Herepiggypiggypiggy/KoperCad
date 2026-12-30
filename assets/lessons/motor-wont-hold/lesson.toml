@@ -87,14 +87,14 @@ text_nl = """
 **Doel:** een starter die aanhoudt, moet ook loslaten. Houd stop (**-S1**) ingedrukt: de contactor valt af en blijft af als stop terugveert.
 """
 hints = [
-  "Press and hold the badge on the stop button -S1 and watch the coil.",
+  "If -K1 is not pulled in, press start (-S2) first. Then press and hold the badge on the stop button -S1 and watch the coil.",
 ]
 hints_nl = [
-  "Houd de muisknop ingedrukt op de knop van stop -S1 en kijk naar de spoel.",
+  "Is -K1 niet aangetrokken, druk dan eerst op start (-S2). Houd daarna de muisknop ingedrukt op de knop van stop -S1 en kijk naar de spoel.",
 ]
 point = { at = { device = "-S1" } }
 expect = { all = [ { wire = { from = "-K1:13", to = "-S2:13" } }, { wire = { from = "-K1:14", to = "-S2:14" } }, { not = { coil_on = "-K1" } } ] }
-solve = [ { live_pole = { device = "-S1" } } ]
+solve = [ { live_pole = { device = "-S2" } }, { live_pole = { device = "-S1" } } ]
 
 [[step]]
 id = "fixed-reading"

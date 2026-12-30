@@ -1,0 +1,196 @@
+@title Lesson walk by real input: Fault: start trips the control breaker (tin-fault-earth-coil)
+@area Learn
+# Started from `kopercad-cli lesson qa tin-fault-earth-coil`, hand-finished (page switches, card unfolding, resets); not regenerated. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
+key ctrl+k
+wait 4
+text "Fault: start trips the control breaker"
+wait 6
+key Enter
+wait 40
+note step 1 live
+expect "Switch the live view on"
+shot 01-live-card
+key shift+l
+wait 6
+wait 12
+shot 01-live-after
+check_layout
+note step 2 report
+expect "The report"
+shot 02-report-card
+wait 12
+shot 02-report-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+note step 3 try
+expect "See it happen"
+shot 03-try-card
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 10
+hold_device -S1
+wait 12
+wait 12
+shot 03-try-after
+check_layout
+note step 4 kind
+expect "What kind of fault is it?"
+shot 04-kind-card
+click_text "A conductor touches earth" Button
+wait 8
+wait 12
+shot 04-kind-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+note step 5 meter-after
+expect "Meter the coil side"
+shot 05-meter-after-card
+click_anchor live.measure
+wait 10
+click_anchor live.measure.resistance
+wait 8
+try scroll_text "Measure" -600
+wait 4
+try click_text "Clear leads" Button
+wait 6
+click_pin -K1:A1
+wait 8
+key ctrl+k
+wait 4
+text "Main circuit"
+wait 6
+key Enter
+wait 14
+click_pin -M1:PE
+wait 8
+wait 12
+shot 05-meter-after-after
+check_layout
+note step 6 meter-before
+expect "Meter the other side of start"
+shot 06-meter-before-card
+click_anchor live.measure.resistance
+wait 8
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 14
+try scroll_text "Measure" -600
+wait 4
+try click_text "Clear leads" Button
+wait 6
+click_pin -S1:13
+wait 8
+key ctrl+k
+wait 4
+text "Main circuit"
+wait 6
+key Enter
+wait 14
+click_pin -M1:PE
+wait 8
+wait 12
+shot 06-meter-before-after
+check_layout
+note step 7 find
+expect "Name the device"
+shot 07-find-card
+click_text "The contactor -K1" Button
+wait 8
+wait 12
+shot 07-find-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+note step 8 repair
+expect "Repair it"
+shot 08-repair-card
+key ctrl+k
+wait 4
+text "Defects and walk-throughs"
+wait 6
+key Enter
+wait 6
+try scroll_text "Defects and walk-throughs" 800
+wait 4
+try scroll_text "Defects and walk-throughs" -120
+wait 6
+click_anchor defects.guess
+wait 8
+key ctrl+a
+text "-K1"
+wait 8
+click_anchor defects.repair_device
+wait 10
+wait 12
+shot 08-repair-after
+check_layout
+note step 9 prove
+expect "Prove the repair"
+shot 09-prove-card
+try click_anchor live.measure.card
+wait 8
+try ensure_visible "Voltage" "Measure"
+wait 8
+click_anchor live.measure.resistance
+wait 8
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 14
+try scroll_text "Measure" -600
+wait 4
+try click_text "Clear leads" Button
+wait 6
+click_pin -K1:A1
+wait 8
+key ctrl+k
+wait 4
+text "Main circuit"
+wait 6
+key Enter
+wait 14
+click_pin -M1:PE
+wait 8
+wait 12
+shot 09-prove-after
+check_layout
+note step 10 run
+expect "Run the pump again"
+shot 10-run-card
+click_text "Repair" Button
+wait 12
+key ctrl+k
+wait 4
+text "Control circuit"
+wait 6
+key Enter
+wait 10
+hold_device -S1
+wait 12
+wait 12
+shot 10-run-after
+check_layout
+note step 11 report-back
+expect "Write the report"
+shot 11-report-back-card
+wait 12
+shot 11-report-back-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

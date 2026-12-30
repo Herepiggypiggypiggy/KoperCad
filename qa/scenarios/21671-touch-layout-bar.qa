@@ -1,0 +1,37 @@
+@title Touch layout: the bar with undo, fit and select more, on the drawing and the cabinet
+@area Schematic
+@sizes 1366x768 1920x1080
+# Where the user finds it: View > Touch layout (or the command field), then the bar over the drawing.
+open_starter_example
+wait 30
+expect_not "Select more"
+key ctrl+k
+wait 10
+text Touch layout
+wait 10
+key enter
+wait 20
+shot touch-on
+expect "Select more"
+expect "Fit"
+check_layout
+click_text "Select more"
+wait 10
+shot select-more-on
+click_text "Cabinet"
+wait 40
+shot cabinet-bar
+expect "Fit"
+expect "Select more"
+check_layout
+click_text "Schematic"
+wait 30
+key ctrl+k
+wait 10
+text Touch layout
+wait 10
+key enter
+wait 20
+shot touch-off
+expect_not "Select more"
+check_layout

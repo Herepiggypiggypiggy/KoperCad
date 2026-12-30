@@ -16,7 +16,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 14,1,Generic,GEN-LAMP-22-R,Pilot lamp 22 red,"Pilot lamp 22 mm, red, LED, 24 V AC/DC (generic)",,"=""=WT+CAB-H90"""
 15,1,Generic,GEN-PSU-24V20A,PSU 24 V 20 A,"Power supply 1 phase 230 V AC, 24 V DC, 20 A (generic)",,"=""=WT+CAB-G1"""
 16,1,Generic,LOAD-0.5KW-2P,LOAD-0.5KW-2P,"UV reactor 0.5 kW (planning value, to be checked)",,"=""=WT+FLD-E14"""
-17,2,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 6 kA",,"=""=WT+CAB-Q10, =WT+CAB-Q14"""
+17,2,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 10 kA",,"=""=WT+CAB-Q10, =WT+CAB-Q14"""
 18,2,Generic,MOTOR-0.37KW-4P-IE3,MOTOR-0.37KW-4P-IE3,"Three phase induction motor 0.37 kW, 4 pole, IE3, 400 V (planning value, to be checked)",,"=""=WT+FLD-M12, =WT+FLD-M13"""
 19,1,Generic,MOTOR-5.5KW-4P-IE3,MOTOR-5.5KW-4P-IE3,"Three phase induction motor 5.5 kW, 4 pole, IE3, 400 V (planning value, to be checked)",,"=""=WT+FLD-M11"""
 20,2,Generic,MPCB-1.6A,MPCB-1.6A,"Motor protection circuit breaker, up to 1.6 A (planning value, to be checked)",,"=""=WT+CAB-Q12, =WT+CAB-Q13"""

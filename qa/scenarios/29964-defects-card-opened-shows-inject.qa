@@ -1,0 +1,25 @@
+@title Defects card opened by hand in a fault lesson shows the whole inject form at 1366x768
+@sizes 1366x768 1920x1080
+@area Learn
+@env KOPERCAD_MENU_NAMES=1
+# Walk rows B5-99 and AL-11: the card got about four rows under the Live card.
+fresh
+wait 30
+key ctrl+k
+wait 4
+text Test a branch in the simulator
+wait 6
+key Enter
+wait 90
+key shift+l
+wait 90
+key ctrl+k
+wait 4
+text Defects and walk
+wait 6
+key Enter
+wait 40
+expect "Inject a defect"
+expect "Inject defect"
+expect "A test only counts if it matches"
+shot 01-defects-open

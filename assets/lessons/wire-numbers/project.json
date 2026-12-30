@@ -74,7 +74,7 @@
         "core_cross_section_mm2": 1.5,
         "cores": "BN,BK,GY,GNYE",
         "letter_codes": "W",
-        "outer_diameter_mm": 7.6
+        "outer_diameter_mm": 8.0
       }
     }
   ],

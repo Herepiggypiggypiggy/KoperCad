@@ -369,7 +369,7 @@ pub(in crate::app) fn enclosure(
     project
         .structures()
         .filter(has_plate)
-        .find(|s| Some(&s.tag) == preferred)
+        .find(|s| preferred.is_some_and(|p| s.tag.location == p.location))
         .or_else(|| project.structures().find(has_plate))
         .map(|s| s.id)
 }
@@ -410,6 +410,7 @@ impl NovoApp {
     /// selection goes out of the picture, or alone stays in it, or everything
     /// comes back. The project is untouched.
     pub(super) fn view3d_visibility(&mut self, id: &str) {
+        const NOTHING_TO_HIDE: &str = "Select something in the 3D view first";
         let mode = &mut self.view3d;
         match id {
             "view.3d_show_all" => {
@@ -426,6 +427,10 @@ impl NovoApp {
                     .copied()
                     .filter(|i| novo_view3d::hide::is_part(i.kind))
                     .collect();
+                if parts.is_empty() {
+                    self.message(super::Level::Info, NOTHING_TO_HIDE.to_owned());
+                    return;
+                }
                 mode.controls.hidden.extend(parts);
                 mode.view.state.selection.clear();
             }
@@ -440,6 +445,8 @@ impl NovoApp {
                     let out = novo_view3d::hide::all_but(scene, &keep);
                     mode.controls.hidden.extend(out);
                     mode.pending = Some(Pending::Fit);
+                } else {
+                    self.message(super::Level::Info, NOTHING_TO_HIDE.to_owned());
                 }
             }
         }
@@ -493,7 +500,7 @@ impl NovoApp {
                 d.project()
                     .structures()
                     .find(|s| s.enclosure && *s.tag.to_string() == *tag)
-                    .map(|s| s.tag.clone())
+                    .map(|s| novo_layout::model::panel_of(&s.tag))
             })
         {
             self.cabinet.location = Some(found);

@@ -24,6 +24,8 @@ wait 6
 wait 12
 shot 01-live-on-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 service
 expect "The service switch"
 shot 02-service-card
@@ -32,6 +34,8 @@ wait 12
 wait 12
 shot 02-service-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 to-release
 expect "Go to the release page"
 shot 03-to-release-card
@@ -46,6 +50,8 @@ wait 10
 wait 12
 shot 03-to-release-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 fire
 expect "The fire damper is open"
 shot 04-fire-card
@@ -54,6 +60,8 @@ wait 8
 wait 12
 shot 04-fire-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 frost
 expect "No frost at the water coil"
 shot 05-frost-card
@@ -62,6 +70,8 @@ wait 8
 wait 12
 shot 05-frost-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 on
 expect "Switch the unit on"
 shot 06-on-card
@@ -70,6 +80,8 @@ wait 12
 wait 12
 shot 06-on-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 reset
 expect "Press the reset"
 shot 07-reset-card
@@ -78,6 +90,8 @@ wait 12
 wait 12
 shot 07-reset-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 to-dampers
 expect "Go to the dampers"
 shot 08-to-dampers-card
@@ -86,6 +100,8 @@ wait 10
 wait 12
 shot 08-to-dampers-after
 check_layout
+try click_text "Next"
+wait 12
 note step 9 damper-1
 expect "The first damper is open"
 shot 09-damper-1-card
@@ -94,6 +110,8 @@ wait 8
 wait 12
 shot 09-damper-1-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 damper-2
 expect "The second damper starts the fan"
 shot 10-damper-2-card
@@ -102,6 +120,8 @@ wait 8
 wait 12
 shot 10-damper-2-after
 check_layout
+try click_text "Next"
+wait 12
 note step 11 predict
 expect "A frosty night"
 shot 11-predict-card

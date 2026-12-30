@@ -1,0 +1,165 @@
+@title Lesson walk by real input: Fault: the flow switch never reaches the PLC (tin-fault-plc-sensor-wire)
+@area Learn
+@sizes 1366x768
+# Hand-written from the generated walk: the Measure pane is opened by its folded header and an empty click precedes the badge after the repair. Never uses "Do it for me".
+key ctrl+k
+wait 4
+text "Fault: the flow switch never reaches the PLC"
+wait 6
+key Enter
+wait 40
+note step 1 live
+expect "Switch the live view on"
+shot 01-live-card
+key shift+l
+wait 6
+wait 12
+shot 01-live-after
+check_layout
+note step 2 report
+expect "The report"
+shot 02-report-card
+wait 12
+shot 02-report-after
+check_layout
+wait_s 2
+try ensure_visible "Next" "Learn"
+wait 4
+try click_text "Next"
+wait 12
+note step 3 try
+expect "Let the water flow"
+shot 03-try-card
+click_badge -B3
+wait 8
+wait 12
+shot 03-try-after
+check_layout
+note step 4 look
+expect "Look at the input"
+shot 04-look-card
+click_text "The dot is empty, although the switch is closed" Button
+wait 8
+wait 12
+shot 04-look-after
+check_layout
+wait_s 2
+try ensure_visible "Next" "Learn"
+wait 4
+try click_text "Next"
+wait 12
+note step 5 contact
+expect "Test the switch itself"
+shot 05-contact-card
+click_anchor live.measure
+wait 10
+click_anchor live.measure.resistance
+wait 8
+click_pin -B3:13
+wait 8
+click_pin -B3:14
+wait 8
+wait 12
+shot 05-contact-after
+check_layout
+note step 6 wire
+expect "Test the wire to the terminal"
+shot 06-wire-card
+click_anchor live.measure.resistance
+wait 8
+click_pin -B3:14
+wait 8
+click_pin -X1:B3.2
+wait 8
+wait 12
+shot 06-wire-after
+check_layout
+note step 7 kind
+expect "What kind of fault is it?"
+shot 07-kind-card
+click_text "A wire is broken or loose between switch and terminal" Button
+wait 8
+wait 12
+shot 07-kind-after
+check_layout
+wait_s 2
+try ensure_visible "Next" "Learn"
+wait 4
+try click_text "Next"
+wait 12
+note step 8 find
+expect "Name the device with the fault"
+shot 08-find-card
+click_text "The flow switch -B3" Button
+wait 8
+wait 12
+shot 08-find-after
+check_layout
+wait_s 2
+try ensure_visible "Next" "Learn"
+wait 4
+try click_text "Next"
+wait 12
+note step 9 repair
+# Measuring opened the terminal drawer: close it so the Defects card has room.
+click 1330 487
+wait 6
+expect "Repair it"
+shot 09-repair-card
+key ctrl+k
+wait 4
+text "Defects and walk-throughs"
+wait 6
+key Enter
+wait 6
+try scroll_text "Defects and walk-throughs" 800
+wait 4
+try scroll_text "Defects and walk-throughs" -120
+wait 6
+click_anchor defects.guess
+wait 8
+key ctrl+a
+text "-B3"
+wait 8
+click_anchor defects.repair_device
+wait 10
+wait 12
+shot 09-repair-after
+check_layout
+note step 10 verify
+expect "Prove the repair"
+shot 10-verify-card
+click_text "Measure"
+wait 8
+click_anchor live.measure.resistance
+wait 8
+click_pin -B3:14
+wait 8
+click_pin -X1:B3.2
+wait 8
+wait 12
+shot 10-verify-after
+check_layout
+note step 11 water
+expect "Let the water flow again"
+shot 11-water-card
+click 700 420
+wait 8
+click_badge -B3
+wait 8
+wait 12
+shot 11-water-after
+check_layout
+note step 12 done
+expect "Write the fault report"
+shot 12-done-card
+wait 12
+shot 12-done-after
+check_layout
+wait_s 2
+try ensure_visible "Next" "Learn"
+wait 4
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

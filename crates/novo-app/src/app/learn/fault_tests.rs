@@ -401,6 +401,51 @@ fn hidden_faults_survive_the_live_view_being_turned_off_and_on() {
     assert_eq!(step(&d), "first");
 }
 
+/// PC2-62: in the self-check a welded contactor pole is drawn like its siblings, not marked.
+#[test]
+fn a_self_check_does_not_mark_the_welded_pole() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "alu-selfcheck-faults", "first");
+    let k3 = d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .symbols()
+        .find(|s| {
+            let project = d.app.backend.document().unwrap().project();
+            s.pass_through.len() == 3
+                && s.device()
+                    .and_then(|id| project.device(id))
+                    .is_some_and(|dev| dev.tag.to_string().ends_with("-K3"))
+        })
+        .expect("the main poles of K3")
+        .clone();
+    let project = d.app.backend.document().unwrap().project().clone();
+    let solved = d.app.wb.live.solved(&project, 0.0);
+    let mut badges = crate::app::live::pole_badges(&project, k3.page, &solved.settled.poles);
+    let of_k3 = |badges: &[crate::app::live::PoleBadge]| -> Vec<(bool, bool)> {
+        badges
+            .iter()
+            .filter(|b| b.symbol == k3.id)
+            .map(|b| (b.closed, b.mixed))
+            .collect()
+    };
+    assert!(
+        of_k3(&badges).iter().any(|b| b.1),
+        "the weld splits the poles"
+    );
+    crate::app::live::hide_split_poles(
+        &project,
+        &mut badges,
+        &solved.settled.driven,
+        &solved.settled.energized,
+    );
+    let badges = of_k3(&badges);
+    assert_eq!(badges, [(false, false); 3]);
+}
+
 /// Another project dropping the faults is not a repair: the step stays open.
 #[test]
 fn faults_dropped_for_another_project_tick_no_repair_step() {
@@ -423,6 +468,49 @@ fn faults_dropped_for_another_project_tick_no_repair_step() {
     let run = d.app.learn.run.as_ref().unwrap();
     assert_eq!(run.phase(), novo_learn::Phase::Active);
     assert_eq!(step(&d), "second");
+}
+
+/// A conductor the person breaks is marked on the drawing; a lesson's hidden one is not.
+#[test]
+fn only_your_own_broken_conductor_is_marked_on_the_drawing() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "alu-305-analog-loop", "break");
+    let ctx = d.ctx.clone();
+    d.app
+        .solve_op(
+            &ctx,
+            &op(r#"{"fault": {"defect": "conductor_open", "at": "-B6:+"}}"#),
+        )
+        .unwrap()
+        .unwrap();
+    d.frame();
+    assert_eq!(d.app.wb.live.defects.count(), 1);
+    assert!(d.app.wb.live.defects.visible_breaks().is_empty(), "planted");
+    d.app.wb.live.defects.repair_all();
+    d.app
+        .wb
+        .live
+        .defects
+        .inject(novo_sim::inject::Defect::ConductorOpen {
+            at: "-B6:+".to_owned(),
+        });
+    assert_eq!(d.app.wb.live.defects.visible_breaks(), ["-B6:+"]);
+}
+
+/// A hidden earth fault trips the breaker without the message saying why (B7-80).
+#[test]
+fn a_trip_from_a_hidden_fault_does_not_name_its_cause() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "alu-323-earth-fault", "try");
+    for _ in 0..30 {
+        d.frame();
+    }
+    let said: Vec<&str> = d.app.messages.iter().map(|m| m.text.as_str()).collect();
+    assert!(said.iter().any(|t| t.ends_with("tripped")), "{said:?}");
+    assert!(
+        !said.iter().any(|t| t.contains("short circuit")),
+        "{said:?}"
+    );
 }
 
 /// No way of putting the live view away repairs a lesson's fault, in any fault lesson
@@ -492,5 +580,64 @@ fn closing_the_live_view_repairs_no_lesson_fault() {
         settle(&mut d);
         assert_eq!(d.app.wb.live.defects.count(), faults, "{id}");
         assert_eq!(step(&d), at, "{id}: a step ticked by itself");
+    }
+}
+
+fn pulled_in(d: &mut Drive, tag: &str) -> bool {
+    d.app
+        .learn_facts()
+        .live_coils
+        .iter()
+        .any(|t| t.ends_with(tag))
+}
+
+/// Skips forward (from wherever the lesson is) until `until` is the open step.
+fn skip_to(d: &mut Drive, until: &str) {
+    let ctx = d.ctx.clone();
+    for _ in 0..12 {
+        if step(d) == until {
+            return;
+        }
+        d.app.learn_skip(&ctx);
+        d.frame();
+        d.frame();
+    }
+    assert_eq!(step(d), until);
+}
+
+/// A repair rests the lines the proof depends on: a line still sealed in from the try before
+/// the repair pulled the proof's coil in by itself, and "Prove the repair" ticked without a
+/// press.
+#[test]
+fn a_proof_after_repair_waits_for_the_learner_to_start_the_line() {
+    for (lesson, button, prove, proof) in [
+        ("alu-323-belt-two-waits", "-S2", "prove", "-K2"),
+        ("alu-323-belt-one-held", "-S2", "prove", "-K1"),
+        ("tin-fault-wont-stop", "-S1", "verify", "-K1"),
+    ] {
+        let (_dir, mut d) = drive();
+        open_at(&mut d, lesson, "try");
+        // Start, and let go: what seals in stays in.
+        press(&mut d, button);
+        press(&mut d, button);
+        skip_to(&mut d, "repair");
+        let ctx = d.ctx.clone();
+        d.app
+            .solve_op(&ctx, &op(r#"{"repair": "*"}"#))
+            .unwrap()
+            .unwrap();
+        for _ in 0..6 {
+            d.frame();
+        }
+        // Time passes: a line left sealed in would run its timers out and pull the proof in.
+        for _ in 0..4 {
+            let project = d.app.backend.document().unwrap().project();
+            d.app.wb.live.solved(project, 120.0);
+        }
+        assert_eq!(step(&d), prove, "{lesson}");
+        assert!(
+            !pulled_in(&mut d, proof),
+            "{lesson}: {proof} came in by itself"
+        );
     }
 }

@@ -1,0 +1,3 @@
+# PR stack, merge order
+1. claude/project-thread-v8uyta: work the controls on the plate and door (base main, draft).
+Later features stack on it as claude/project-thread-v8uyta-2, -3, ...

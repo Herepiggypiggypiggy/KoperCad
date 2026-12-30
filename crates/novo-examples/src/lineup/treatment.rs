@@ -834,6 +834,10 @@ IF reset THEN
     wash_fault := FALSE;
     pump_fault := FALSE;
 END_IF;
+(* A tripped backwash pump is reported whenever it trips, not only during a wash. *)
+IF pump_trip THEN
+    pump_fault := TRUE;
+END_IF;
 
 t_uv(IN := state = 1 AND NOT {uv_ready}, PT := T#{UV_WARM_UP_S}s);
 t_dirty(IN := state = 2 AND filter_dirty, PT := T#{DIRTY_S}s);

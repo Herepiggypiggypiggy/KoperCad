@@ -1,7 +1,8 @@
 //! Planning values for the calculation inputs a drawing leaves open.
 //!
 //! The Calculations sheet cannot size a circuit while its wire lengths, device ratings, breaking
-//! capacity or trip curve are missing. A shipped example is meant to be a complete, readable
+//! capacity or trip curve are missing. A breaking capacity is never planned: it is a property of
+//! the part bought, so an assumed one would pass a breaker nobody has checked. A shipped example is meant to be a complete, readable
 //! calculation, so its builder asks [`plan_inputs`] for the missing values and states them on the
 //! drawing. Every planned value is an ESTIMATE, never a maker's figure: the caller stores it with
 //! a `<key>_basis = "estimated"` property next to it so the project says what it assumed. Values
@@ -13,8 +14,8 @@ use novo_core::{DeviceId, Netlist, Project, SymbolRole, Value, WireId};
 
 use crate::calc_basis::wire_basis;
 use crate::calc_checks::{
-    BREAKING_CAPACITY_KA, LENGTH_M, TRIP_CURVE, TRIP_FACTOR, device_number, device_text,
-    protected_wires, supply_max_ka, supply_source, wire_length, wire_section,
+    LENGTH_M, TRIP_CURVE, TRIP_FACTOR, device_number, device_text, protected_wires, supply_source,
+    wire_length, wire_section,
 };
 use crate::checks::{ampacity, protects_against_overload};
 
@@ -48,7 +49,6 @@ const DEVICE_RATINGS_A: [f64; 20] = [
     2.0, 4.0, 6.0, 10.0, 16.0, 20.0, 25.0, 32.0, 40.0, 50.0, 63.0, 80.0, 100.0, 125.0, 160.0,
     200.0, 250.0, 315.0, 400.0, 630.0,
 ];
-const BREAKING_KA: [f64; 8] = [6.0, 10.0, 15.0, 25.0, 36.0, 50.0, 70.0, 100.0];
 
 fn at_least(list: &[f64], x: f64) -> Option<f64> {
     list.iter().copied().find(|v| *v + 1e-9 >= x)
@@ -89,7 +89,6 @@ pub fn plan_inputs(project: &Project, netlist: &Netlist, ratings: bool) -> Vec<P
         });
     }
     let basis = wire_basis(project, netlist);
-    let supply_ka = supply_max_ka(project).unwrap_or(ESTIMATED_SUPPLY_KA);
     // Largest rated protective device whose protected wires include the wire, A.
     let mut largest: std::collections::BTreeMap<WireId, f64> = Default::default();
     let mut done: BTreeSet<DeviceId> = BTreeSet::new();
@@ -198,17 +197,6 @@ pub fn plan_inputs(project: &Project, netlist: &Netlist, ratings: bool) -> Vec<P
                 let e = largest.entry(*w).or_insert(0.0);
                 *e = e.max(a);
             }
-        }
-        if !is_relay
-            && device_number(project, device, BREAKING_CAPACITY_KA).is_none()
-            && let Some(ka) = at_least(&BREAKING_KA, supply_ka)
-        {
-            out.push(Planned {
-                target: Target::Device(device),
-                key: BREAKING_CAPACITY_KA,
-                value: Value::Float(ka),
-                why: format!("standard breaking capacity above the {supply_ka:.1} kA supply"),
-            });
         }
         let stated_curve = device_text(project, device, TRIP_CURVE).is_some()
             || device_number(project, device, TRIP_FACTOR).is_some();

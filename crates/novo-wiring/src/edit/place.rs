@@ -316,7 +316,7 @@ pub fn feed_onto_pin(
         }
     }
     let Some((_, q, pin_dir)) = best else {
-        return placement;
+        return feed_onto_wire(project, page, c, placement);
     };
     // The feed's wire leaves it the same way as the wire leaves the pin: its arrow would lie on
     // the device (under a coil, L8-08). Unless the user turned it, it goes on the other side.
@@ -341,6 +341,91 @@ pub fn feed_onto_pin(
             placement.origin.x + q.x - own.x,
             placement.origin.y + q.y - own.y,
         ),
+        ..placement
+    }
+}
+
+/// The symbol to place for `symbol` dropped at `placement`: a one-ended terminal dropped in
+/// the middle of a wire that runs along it is its feed-through form. One-ended, both halves of
+/// the wire ended on the same side of the terminal: it looked in series, the strip read "end
+/// (internal side)" and the field cable had nowhere to land (PW-A-034). Anything else, and a
+/// one-ended terminal at the end of a wire or across it, stays as picked.
+pub fn through_form<'a>(
+    project: &Project,
+    catalog: &'a crate::catalog::Catalog,
+    page: PageId,
+    symbol: &'a Symbol,
+    placement: Placement,
+) -> &'a Symbol {
+    if symbol.connections.len() != 1 || !symbol.id.contains("/terminals/terminal") {
+        return symbol;
+    }
+    let Some(through) = catalog.get(&symbol.id.replacen("_end", "", 1)) else {
+        return symbol;
+    };
+    let c = &symbol.connections[0];
+    let at = placement.apply(Point::new(c.at[0], c.at[1]));
+    let axis = placement.apply_direction(direction(c.dir)).vector();
+    let inside = wires_through(project, page, at)
+        .into_iter()
+        .any(|(w, seg)| {
+            let Some(points) = wire_points(project, w) else {
+                return false;
+            };
+            let (a, b) = (points[seg], points[seg + 1]);
+            let along = ((b.x - a.x) * axis.y - (b.y - a.y) * axis.x).abs() < EPS;
+            along && !at.approx_eq(points[0], EPS) && !at.approx_eq(points[points.len() - 1], EPS)
+        });
+    if inside && through.connections.len() == 2 {
+        through
+    } else {
+        symbol
+    }
+}
+
+/// With no free pin in reach: a feed clicked on (or beside) a wire that runs across its own
+/// connection direction is moved so its pin lies on that wire, and placing it then taps the
+/// wire. Left at the click, the pin hung 8 mm past the wire: the feed looked connected and was
+/// not (PW-A-036). A wire along the connection direction needs no move.
+fn feed_onto_wire(
+    project: &Project,
+    page: PageId,
+    c: &novo_symbols::Connection,
+    placement: Placement,
+) -> Placement {
+    let own = placement.apply(Point::new(c.at[0], c.at[1]));
+    let axis = placement.apply_direction(direction(c.dir)).vector();
+    let at = placement.origin;
+    let mut best: Option<(f64, Point)> = None;
+    for &w in &project.page_contents(page).wires {
+        let Some(points) = wire_points(project, w) else {
+            continue;
+        };
+        for seg in points.windows(2) {
+            let (a, b) = (seg[0], seg[1]);
+            let (dx, dy) = (b.x - a.x, b.y - a.y);
+            if (dx * axis.x + dy * axis.y).abs() > EPS || dx.hypot(dy) < EPS {
+                continue;
+            }
+            // The point of the segment beside the feed's pin, and how far the click is from it.
+            let t =
+                (((own.x - a.x) * dx + (own.y - a.y) * dy) / (dx * dx + dy * dy)).clamp(0.0, 1.0);
+            let foot = Point::new(a.x + t * dx, a.y + t * dy);
+            // Already on a wire: leave the feed where it was put.
+            if foot.approx_eq(own, 1e-3) {
+                return placement;
+            }
+            let d = (foot.x - at.x).hypot(foot.y - at.y);
+            if d <= FEED_REACH_MM && best.is_none_or(|(b, _)| d < b) {
+                best = Some((d, foot));
+            }
+        }
+    }
+    let Some((_, foot)) = best else {
+        return placement;
+    };
+    Placement {
+        origin: Point::new(at.x + foot.x - own.x, at.y + foot.y - own.y),
         ..placement
     }
 }

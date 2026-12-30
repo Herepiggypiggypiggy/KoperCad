@@ -390,7 +390,7 @@ fn show(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study, rows: &[L
                     .unit("kA"),
             )
             .on_hover_text(
-                "Saved in the project as supply.short_circuit_ka when you let go (one undo step). Zero clears it. Also in Check > Electrical inputs.",
+                "Saved with the project when you let go (one undo step). Zero clears it. Also in Check > Electrical inputs.",
             );
         state
             .marks
@@ -925,7 +925,7 @@ fn selectivity_tab(ui: &mut egui::Ui, state: &mut ProtectionState, study: &Study
         None => {
             ui.colored_label(
                 crate::theme::ui_palette().warning,
-                "No fault current at the supply. Type one above or set supply.short_circuit_ka on the project; until then only the curves can be compared.",
+                "No fault current at the supply. Type one above or enter “Short-circuit current Ik (max)” in Check > Electrical inputs; until then only the curves can be compared.",
             );
         }
     }

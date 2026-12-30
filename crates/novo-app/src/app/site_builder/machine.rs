@@ -25,6 +25,16 @@ pub(in crate::app) fn runnable(id: &str) -> bool {
     generators::generator(id).is_some_and(|g| g.into_site)
 }
 
+/// Machine types a generator would draw as something else: the crane generator makes an
+/// overhead crane, whatever the type asked for.
+const NO_DESIGN: [&str; 3] = ["crane.gantry", "crane.jib", "crane.monorail"];
+
+/// Whether Generate draws this machine's own design.
+pub(in crate::app) fn draws(inst: &Instance) -> bool {
+    !NO_DESIGN.contains(&inst.snapshot.module_id.as_str())
+        && inst.wizard.get("generator").is_some_and(|g| runnable(g))
+}
+
 /// The machine's answers to the generator's questions, typed as the questions are; a question
 /// it does not answer takes the generator's default.
 fn values(

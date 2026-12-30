@@ -230,6 +230,7 @@ impl NovoApp {
                 });
             });
         if done {
+            self.learn_command("wires.set_number");
             self.set_wire_number(Some(&text));
         } else if open {
             self.wb.engineering.number_prompt = Some(text);
@@ -482,6 +483,11 @@ not touch can show them, and a numbering of one scope does not clear the rest.",
                 }
                 win.shown = Some(shown);
             });
+        if window.is_some() {
+            for name in lesson_signals(&win) {
+                self.learn_signal(name);
+            }
+        }
         if let Some(window) = window {
             super::cabinet::bar::note_rect(
                 ctx,
@@ -566,6 +572,26 @@ not touch can show them, and a numbering of one scope does not clear the rest.",
     }
 }
 
+/// What the open window shows, for the lesson steps that ask the learner to
+/// set it up: a step ticks on the state asked for, not on any click.
+fn lesson_signals(win: &NumberingWindow) -> impl Iterator<Item = &'static str> {
+    let by_page = win.scheme.kind == SchemeKind::ByPage;
+    [
+        (win.settings_open, "wire_numbering_scheme_open"),
+        (
+            by_page && win.mode == Mode::Renumber,
+            "wire_numbering_by_page_all",
+        ),
+        (
+            by_page && win.scope == ScopeChoice::ThisPage,
+            "wire_numbering_by_page_this",
+        ),
+        (win.tab == Tab::Preview, "wire_numbers_preview"),
+    ]
+    .into_iter()
+    .filter_map(|(on, name)| on.then_some(name))
+}
+
 /// The most characters of the sample line shown; the rest is in the tooltip.
 const SAMPLE_CHARS: usize = 22;
 
@@ -595,16 +621,28 @@ fn scheme_ui(ui: &mut egui::Ui, scheme: &mut Scheme) {
         ui.add(egui::TextEdit::singleline(&mut scheme.prefix).desired_width(48.0));
         ui.label("Separator");
         ui.add(egui::TextEdit::singleline(&mut scheme.separator).desired_width(32.0));
+    });
+    // Its own row: in a docked column the last box was cut off (PC2-113).
+    ui.horizontal_wrapped(|ui| {
         ui.label("Start");
         novo_theme::kit::integer_field_sized(ui, &mut scheme.start, "", 0..=99_999, Some(48.0));
         ui.label("Step");
         novo_theme::kit::integer_field_sized(ui, &mut scheme.step, "", 1..=1000, Some(48.0));
+    });
+    ui.horizontal_wrapped(|ui| {
         ui.label("Digits");
         novo_theme::kit::integer_field_sized(ui, &mut scheme.digits, "", 1..=8, Some(48.0));
     });
     ui.horizontal_wrapped(|ui| {
-        ui.checkbox(&mut scheme.bare_potentials, "PE and N keep their name")
-            .on_hover_text("PE, N and PEN wires are numbered PE, N, PEN on every net");
+        // Only By potential names wires after what they carry; elsewhere the box does
+        // nothing, so it is greyed out (PC2-120).
+        let by_potential = scheme.kind == SchemeKind::ByPotential;
+        ui.add_enabled(
+            by_potential,
+            egui::Checkbox::new(&mut scheme.bare_potentials, "PE and N keep their name"),
+        )
+        .on_hover_text("PE, N and PEN wires are numbered PE, N, PEN on every net")
+        .on_disabled_hover_text("Only the By potential scheme numbers wires by name");
         ui.checkbox(&mut scheme.reuse_gaps, "Reuse freed numbers")
             .on_hover_text("A deleted wire's number may go to a new wire");
     });

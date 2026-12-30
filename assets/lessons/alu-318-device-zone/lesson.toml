@@ -1,5 +1,5 @@
-# ALU-318 Hazardous areas, lesson 2 (draft). Waits on the app: Inspector rows `zone` and a part field `ex_marking`
-# (SPEC.md A1, A2). The `field` checks below already work on the property; the anchors do not exist yet.
+# ALU-318 Hazardous areas, lesson 2 (draft). The Inspector rows `zone` and `ex_marking` (SPEC.md A1, A2) exist;
+# the lesson stays a draft until a walker has done it by hand.
 # Norm-free: it only records a zone and a marking text and reads the program's own check message.
 format = 1
 id = "alu-318-device-zone"
@@ -7,8 +7,8 @@ version = 1
 status = "draft"
 title = "Hazardous areas: zone and marking on the devices"
 title_nl = "Explosiegevaarlijke gebieden: zone en markering op de apparaten"
-summary = "Say which devices of the pump station stand in the zone, then see the program ask for the marking text of each part."
-summary_nl = "Geef aan welke apparaten van het pompstation in de zone staan en zie hoe het programma om de markeringstekst van elk onderdeel vraagt."
+summary = "Say which devices of the pump station stand in the zone, then see the program ask for a marking text where there is none."
+summary_nl = "Geef aan welke apparaten van het pompstation in de zone staan en zie hoe het programma om een markeringstekst vraagt waar die ontbreekt."
 track = "outputs"
 paths = [{ id = "alu-318", order = 20 }]
 order = 3181
@@ -57,14 +57,14 @@ title_nl = "Zet -M1 in zone 1"
 text = "The row sits in the Inspector next to the other plant facts of the device, such as its network and its distance from the supply."
 text_nl = "De rij staat in de Inspector bij de andere installatiegegevens van het apparaat, zoals zijn netwerk en afstand tot de voeding."
 how = [
-  "In the Inspector, set the zone row to 1 and press Enter.",
+  "In the Inspector, set the Hazardous zone row to 1 and press Enter.",
 ]
 how_nl = [
-  "Zet in de Inspector the zone row op 1 en druk op Enter.",
+  "Zet in de Inspector de rij Hazardous zone op 1 en druk op Enter.",
 ]
-point = { at = { device = "-M1" } }
+point = { ui = "inspector.zone" }
 expect = { field = { device = "-M1", name = "zone", equals = "1" } }
-manual = "Needs the Inspector row zone (GAP A1, SPEC.md); until then the lesson stays a draft"
+solve = [ { set_property = { device = "-M1", name = "zone", value = "1" } } ]
 
 [[step]]
 id = "zone-b2"
@@ -74,15 +74,15 @@ text = "The float switch hangs in the same wet well. Page 3 shows it. Select it 
 text_nl = "De vlotterschakelaar hangt in dezelfde natte put. Pagina 3 toont hem. Selecteer hem en zet zijn zone."
 how = [
   "Press {key:nav.next_page} until page 3 shows.",
-  "Select -B2, then set the zone row to 1.",
+  "Select -B2, then set the Hazardous zone row to 1.",
 ]
 how_nl = [
   "Druk op {key:nav.next_page} tot pagina 3 verschijnt.",
-  "Selecteer -B2 en zet the zone row op 1.",
+  "Selecteer -B2 en zet de rij Hazardous zone op 1.",
 ]
-point = { at = { device = "-B2" } }
+point = { ui = "inspector.zone" }
 expect = { field = { device = "-B2", name = "zone", equals = "1" } }
-manual = "Needs the Inspector row zone (GAP A1, SPEC.md)"
+solve = [ { select = "-B2" }, { set_property = { device = "-B2", name = "zone", value = "1" } } ]
 
 [[step]]
 id = "marking-warning"
@@ -101,29 +101,31 @@ manual = "A looking step: the line is found in the issue list"
 
 [[step]]
 id = "marking-text"
-title = "Store the marking of the part"
-title_nl = "Bewaar de markering van het onderdeel"
-text = "The marking is text from the part's plate or certificate. The program stores it on the part as it is written, and only checks that it exists."
-text_nl = "De markering is tekst van het plaatje of certificaat van het onderdeel. Het programma bewaart hem op het onderdeel zoals hij er staat en controleert alleen dat hij er is."
+title = "Type the marking of -M1"
+title_nl = "Typ de markering van -M1"
+text = "The marking is text from the plate or certificate. The program keeps it as written and only checks that it exists. If the part of a device states a marking, the row already shows it."
+text_nl = "De markering is tekst van het plaatje of certificaat. Het programma bewaart hem zoals hij er staat en controleert alleen dat hij er is. Als het onderdeel van een apparaat een markering noemt, staat die al in de rij."
 how = [
-  "Open the part of -M1 in {ui:cmd.parts.table}.",
-  "Type the marking from the plate in the column ex_marking.",
+  "Press {key:nav.prev_page} until the page with -M1 shows, and select -M1.",
+  "In the Inspector, type II 2G Ex eb IIC T3 in the Ex marking row and press Enter. This is a practice text: on a real job, copy the plate.",
 ]
 how_nl = [
-  "Open het onderdeel van -M1 in {ui:cmd.parts.table}.",
-  "Typ de markering van het plaatje in de kolom ex_marking.",
+  "Druk op {key:nav.prev_page} tot de pagina met -M1 verschijnt en selecteer -M1.",
+  "Typ in de Inspector II 2G Ex eb IIC T3 in de rij Ex marking en druk op Enter. Dit is een oefentekst: neem in een echt project het plaatje over.",
 ]
-manual = "Needs the part field ex_marking in the Parts table (GAP A2, SPEC.md)"
+point = { ui = "inspector.ex_marking" }
+expect = { field = { device = "-M1", name = "ex_marking", is_set = true } }
+solve = [ { page = "Pump drives" }, { select = "-M1" }, { set_property = { device = "-M1", name = "ex_marking", value = "II 2G Ex eb IIC T3" } } ]
 
 [[step]]
 id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can put a zone on a device, store the marking text of its part and read the program's note when one is missing.
+You can put a zone on a device, type its marking text and read the program's note when one is missing.
 What the marking means, and whether it suits the zone, is not checked: that waits for the explosion protection standards, which this course does not hold yet.
 """
 text_nl = """
-Je kunt een zone op een apparaat zetten, de markeringstekst van zijn onderdeel bewaren en de melding van het programma lezen als hij ontbreekt.
+Je kunt een zone op een apparaat zetten, zijn markeringstekst invullen en de melding van het programma lezen als hij ontbreekt.
 Wat de markering betekent en of hij bij de zone past wordt niet gecontroleerd: dat wacht op de normen voor explosiebeveiliging, die deze cursus nog niet heeft.
 """

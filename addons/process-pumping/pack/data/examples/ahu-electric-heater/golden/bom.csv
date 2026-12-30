@@ -19,7 +19,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 17,3,Generic,GEN-LAMP-22-R,Pilot lamp 22 red,"Pilot lamp 22 mm, red, LED, 24 V AC/DC (generic)",,"=""=AH+CAB-H90, =AH+CAB-H91, =AH+CAB-H92"""
 18,1,Generic,GEN-PSU-24V20A,PSU 24 V 20 A,"Power supply 1 phase 230 V AC, 24 V DC, 20 A (generic)",,"=""=AH+CAB-G1"""
 19,2,Generic,LOAD-4.5KW-3P,LOAD-4.5KW-3P,"Heater stage 1 4.5 kW (planning value, to be checked)",,"=""=AH+FLD-E13, =AH+FLD-E14"""
-20,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 6 kA",,"=""=AH+CAB-Q10"""
+20,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 10 kA",,"=""=AH+CAB-Q10"""
 21,2,Generic,MCB-3P-C10,MCB-3P-C10,"Miniature circuit breaker 3 pole, C 10 A (planning value, to be checked)",,"=""=AH+CAB-Q13, =AH+CAB-Q14"""
 22,2,Generic,MOTOR-1.5KW-4P-IE3,MOTOR-1.5KW-4P-IE3,"Three phase induction motor 1.5 kW, 4 pole, IE3, 400 V (planning value, to be checked)",,"=""=AH+FLD-M11, =AH+FLD-M12"""
 23,2,Generic,MPCB-4A,MPCB-4A,"Motor protection circuit breaker, up to 4 A (planning value, to be checked)",,"=""=AH+CAB-Q11, =AH+CAB-Q12"""

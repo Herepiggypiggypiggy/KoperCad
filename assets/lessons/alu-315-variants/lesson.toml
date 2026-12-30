@@ -136,7 +136,7 @@ how_nl = [
   "Klik op de knop **-S21** op zijn handgreep, houd dan **Shift** ingedrukt en klik op **-S22** op zijn handgreep en op de lamp **-H2** op zijn cirkel. Klik op het symbool, niet op de draad erdoorheen, anders begint Shift een draad.",
 ]
 point = { at = { device = "-S21" } }
-expect = { selected_count = 3 }
+expect = { all = [ { selected_count = 3 }, { not = { selected_count = 1 } } ] }
 solve = [ { page = "4" }, { select = "-S21" }, { select = "-S22", add = true }, { select = "-H2", add = true } ]
 
 [[step]]

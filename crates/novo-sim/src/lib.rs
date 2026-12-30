@@ -31,11 +31,13 @@ mod loads;
 pub mod machine;
 pub mod measure;
 pub mod network;
+pub mod order;
 mod outlet;
 pub mod pins;
 mod plc;
 pub mod program;
 pub mod protection;
+mod pull_in;
 pub mod recorder;
 pub mod scenario;
 pub mod study;
@@ -52,7 +54,7 @@ pub use coupling::{
 };
 pub use devices::{
     DeviceStates, Direction, MotorRun, TimerKind, TimerProgress, device_states, is_lamp, is_motor,
-    lamp_color, timer_progress,
+    lamp_color, phase_number, timer_progress,
 };
 pub use plc::{inputs_seen, is_plc_input, is_plc_output, output_drives};
 
@@ -179,6 +181,17 @@ pub fn solve_with(
     drives: &[(Endpoint, PotentialId)],
     defects: &Defects,
 ) -> Solution {
+    settle_supplies(project, netlist, state, drives, defects).0
+}
+
+/// [`solve_with`], with which supply names behind a switch or power supply stand.
+fn settle_supplies(
+    project: &Project,
+    netlist: &Netlist,
+    state: &PoleState,
+    drives: &[(Endpoint, PotentialId)],
+    defects: &Defects,
+) -> (Solution, outlet::Outlets, Vec<bool>) {
     // A converter or transformer whose input is wired gives its output only while the input
     // carries something, and a supply named again behind a switch is fed through that switch
     // (see [`outlet`]): solve, see which of them are fed, solve again until it settles (a
@@ -209,7 +222,7 @@ pub fn solve_with(
             project, netlist, state, drives, defects, &gates, &active, &outlets, &fed,
         );
     }
-    solution
+    (solution, outlets, fed)
 }
 
 /// A source device whose output exists only while its input is live: the nets of its wired
@@ -219,6 +232,8 @@ struct Gate {
     inputs: Vec<usize>,
     /// The nets of its output pins, to which a drawing may give a supply's name.
     outputs: Vec<usize>,
+    /// A frequency drive (see [`motors_waiting`]).
+    drive: bool,
 }
 
 /// The converters and transformers with a wired input. A device whose input pins are not wired
@@ -266,6 +281,7 @@ fn converter_gates(project: &Project, netlist: &Netlist) -> Vec<Gate> {
             .collect();
         if !inputs.is_empty() {
             out.push(Gate {
+                drive: def.function.as_str() == "converter.vfd",
                 symbol: symbol.id,
                 inputs,
                 outputs,
@@ -273,6 +289,77 @@ fn converter_gates(project: &Project, netlist: &Netlist) -> Vec<Gate> {
         }
     }
     out
+}
+
+/// The motors on a powered frequency drive whose holding brake is shut: a braked drive releases
+/// its brake when it has its enable and run command, so until then the motor stands. A brake
+/// belongs to the motors drawn on its page. A drive without a brake runs on its supply, which
+/// the pump and fan drawings switch with a contactor as the run command.
+pub(crate) fn motors_waiting(
+    project: &Project,
+    netlist: &Netlist,
+    settled: &Settled,
+) -> (
+    std::collections::BTreeSet<novo_core::SymbolId>,
+    std::collections::BTreeSet<novo_core::SymbolId>,
+) {
+    let mut reached: std::collections::BTreeSet<usize> = converter_gates(project, netlist)
+        .into_iter()
+        .filter(|g| {
+            g.drive
+                && g.inputs
+                    .iter()
+                    .all(|&n| !matches!(settled.solution.nets[n], Live::Dead))
+        })
+        .flat_map(|g| g.outputs)
+        .collect();
+    if reached.is_empty() {
+        return Default::default();
+    }
+    // Through terminals, contactors and isolators to the motor.
+    let net = |symbol, pin| {
+        netlist
+            .net_of(Endpoint::pin(symbol, pin))
+            .map(|n| n.0 as usize)
+    };
+    loop {
+        let before = reached.len();
+        for symbol in project.symbols() {
+            for (g, group) in symbol.pass_through.iter().enumerate() {
+                let nets: Vec<usize> = group.iter().filter_map(|&p| net(symbol.id, p)).collect();
+                if settled.poles.is_closed(symbol.id, g) && nets.iter().any(|n| reached.contains(n))
+                {
+                    reached.extend(nets);
+                }
+            }
+        }
+        if reached.len() == before {
+            break;
+        }
+    }
+    let shut: std::collections::BTreeSet<novo_core::PageId> = project
+        .symbols()
+        .filter(|s| {
+            novo_symbols::Pack::path_of(&s.symbol.0) == "coils/brake"
+                && !settled.energized.contains(&s.id)
+        })
+        .map(|s| s.page)
+        .collect();
+    let (waiting, assumed): (Vec<_>, Vec<_>) = project
+        .symbols()
+        .filter(|s| is_motor(s))
+        .filter(|s| {
+            s.pins.iter().enumerate().any(|(i, p)| {
+                !p.name.to_ascii_uppercase().starts_with("PE")
+                    && u16::try_from(i)
+                        .ok()
+                        .and_then(|i| net(s.id, i))
+                        .is_some_and(|n| reached.contains(&n))
+            })
+        })
+        .partition(|s| shut.contains(&s.page));
+    let ids = |list: Vec<&novo_core::SymbolInstance>| list.into_iter().map(|s| s.id).collect();
+    (ids(waiting), ids(assumed))
 }
 
 #[allow(clippy::too_many_arguments)]

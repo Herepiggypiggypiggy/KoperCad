@@ -1,0 +1,93 @@
+@title Lesson walk by real input: Find a part and import it in one click (parts-library)
+@area Learn
+@auto_next
+# Hand-finished from `kopercad-cli lesson qa parts-library`: -K1 is selected and given its part with the Inspector's Choose button.
+key ctrl+k
+wait 4
+text "Find a part and import it in one click"
+wait 6
+key Enter
+wait 40
+note step 1 see-gap
+expect "Open the list of what is missing"
+shot 01-see-gap-card
+key ctrl+k
+wait 4
+text "Problems"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 01-see-gap-after
+check_layout
+note step 2 open-parts
+expect "Open the Parts library"
+shot 02-open-parts-card
+key ctrl+k
+wait 4
+text "Parts"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-parts-after
+check_layout
+note step 3 search
+expect "Search by order number"
+shot 03-search-card
+wait 12
+shot 03-search-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+note step 4 one-click-import
+expect "Import with one click"
+shot 04-one-click-import-card
+wait 12
+shot 04-one-click-import-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 confirm
+expect "Check what was found"
+shot 05-confirm-card
+wait 12
+shot 05-confirm-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 not-yet
+expect "Put a part on the contactor"
+shot 06-not-yet-card
+key Escape
+wait 10
+click_device -K1
+wait 10
+click_text "Choose..."
+wait 15
+text "3RT2016-1AP01"
+wait 10
+click_text "Siemens 3RT2016-1AP01"
+wait 15
+shot 06-not-yet-after
+check_layout
+note step 7 drop-in
+expect "Or drop a file on the window"
+shot 07-drop-in-card
+wait 12
+shot 07-drop-in-after
+check_layout
+wait_s 2
+try click_text "Next"
+wait 12
+note step 8 done
+expect "Parts in your library"
+shot 08-done-card
+wait 12
+shot 08-done-after
+check_layout
+try click_text "Next"
+wait 12
+shot 99-finished
+check_layout

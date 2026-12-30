@@ -96,7 +96,7 @@ impl MachinePanel {
         let (incomer, sized) = self.sized()?;
         let cur = format!("{}+CAB", self.plant);
         let mut s = Draft::new(self.plant.clone(), cur);
-        articles(&mut s, &incomer);
+        articles(&mut s, &incomer, self.short_circuit_ka);
 
         let x0 = s.strip(0);
         if let Some(row) = s.strips.iter_mut().find(|(t, _)| *t == x0) {
@@ -548,7 +548,7 @@ Sizes and ratings are planning values (estimate), not a verified design.",
     }
 }
 
-fn articles(s: &mut Draft, incomer: &Incomer) {
+fn articles(s: &mut Draft, incomer: &Incomer, supply_ka: f64) {
     let ambient = ("max_ambient_c", 60.0);
     s.article(
         incomer.article,
@@ -597,7 +597,7 @@ fn articles(s: &mut Draft, incomer: &Incomer) {
     }
     s.article(
         "MCB-2P-C6",
-        "Miniature circuit breaker 2 pole, C 6 A, 6 kA",
+        &super::control_breaker(supply_ka),
         (36.0, 90.0, 70.0),
         3.0,
         &[ambient, ("poles", 2.0), ("rated_current_a", 6.0)],

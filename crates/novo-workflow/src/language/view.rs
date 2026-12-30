@@ -14,6 +14,11 @@ pub(super) const ENTRIES: &[Aliases] = &[
     ),
     nl("view.fit", &[], &["passend zoomen", "inhoud tonen"]),
     nl("view.fit_sheet", &[], &["hele blad tonen", "heel blad"]),
+    nl(
+        "view.zoom_selection",
+        &[],
+        &["selectie tonen", "inzoomen op selectie"],
+    ),
     nl("view.schematic", &[], &["schema"]),
     nl("view.cabinet", &[], &["kast", "kastindeling"]),
     nl(
@@ -156,6 +161,7 @@ pub(super) const ENTRIES: &[Aliases] = &[
         &["overzicht vastzetten", "paginaoverzicht"],
     ),
     nl("view.full_screen", &[], &["volledig scherm"]),
+    nl("view.touch_layout", &[], &["aanraakscherm", "tablet"]),
     nl("view.cabinet_table", &[], &["kast als tabel", "tabel"]),
     nl(
         "heat.toggle",

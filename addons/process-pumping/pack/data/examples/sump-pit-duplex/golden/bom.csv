@@ -10,7 +10,7 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 8,2,Generic,GEN-LAMP-22-G,Pilot lamp 22 green,"Pilot lamp 22 mm, green, LED, 24 V AC/DC (generic)",,"=""=PS+CAB-H11, =PS+CAB-H12"""
 9,1,Generic,GEN-LAMP-22-R,Pilot lamp 22 red,"Pilot lamp 22 mm, red, LED, 24 V AC/DC (generic)",,"=""=PS+CAB-H90"""
 10,1,Generic,GEN-PSU-24V20A,PSU 24 V 20 A,"Power supply 1 phase 230 V AC, 24 V DC, 20 A (generic)",,"=""=PS+CAB-G1"""
-11,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 6 kA",,"=""=PS+CAB-Q10"""
+11,1,Generic,MCB-2P-C6,MCB-2P-C6,"Miniature circuit breaker 2 pole, C 6 A, 10 kA",,"=""=PS+CAB-Q10"""
 12,2,Generic,MOTOR-3KW-4P-IE3,MOTOR-3KW-4P-IE3,"Three phase induction motor 3 kW, 4 pole, IE3, 400 V (planning value, to be checked)",,"=""=PS+FLD-M11, =PS+FLD-M12"""
 13,2,Generic,MPCB-10A,MPCB-10A,"Motor protection circuit breaker, up to 10 A (planning value, to be checked)",,"=""=PS+CAB-Q11, =PS+CAB-Q12"""
 14,1,Generic,PUMP-CTRL-24VDC,PUMP-CTRL-24VDC,"Pump alternation controller, 24 V DC, programmable",,"=""=PS+CAB-A1"""

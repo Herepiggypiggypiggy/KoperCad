@@ -615,6 +615,12 @@ fn best_move(
     let mut moves: Vec<(Tweaks, Vec<u64>)> = Vec::new();
     let mut consider = |next: Tweaks, touched: Vec<u64>| moves.push((next, touched));
     for (id, _) in picked {
+        // Modules of a rack (controller, interface and I/O cards) plug into their neighbour:
+        // they stay side by side in the order of their numbers. A lone controller is not a rack.
+        if specs.iter().any(|s| s.id == id && s.rack) && specs.iter().filter(|s| s.rack).count() > 1
+        {
+            continue;
+        }
         // Slides along the rail.
         let pad = tw.pad.get(&id).copied().unwrap_or(0.0);
         for step in SLIDES {
@@ -710,6 +716,7 @@ mod tests {
             loss_w: Some(loss),
             limit_c: limit,
             surface: None,
+            rack: false,
         }
     }
 
@@ -899,5 +906,31 @@ mod tests {
                 .heat
                 .is_some()
         );
+    }
+
+    #[test]
+    fn rack_modules_stay_side_by_side_in_their_order() {
+        let mut specs: Vec<Spec> = (1..=6)
+            .map(|n| {
+                let loss = if n % 2 == 0 { 25.0 } else { 0.5 };
+                let limit = (n % 3 == 0).then_some(40.0);
+                let mut s = spec(n, "A", 35.0, 100.0, loss, limit);
+                s.sort_key = format!("A{n:06}");
+                s.rack = true;
+                s
+            })
+            .collect();
+        specs.push(spec(20, "G", 90.0, 120.0, 60.0, None));
+        let rules = RuleSet::default();
+        let plate = Plate {
+            width: 600.0,
+            height: 800.0,
+            margin: 20.0,
+        };
+        let (plan, _) = crate::rules::place_all_explained(&plate, &specs, &rules, 1, 0.0);
+        let mut modules: Vec<_> = plan.placements.iter().filter(|p| p.id <= 6).collect();
+        modules.sort_by(|a, b| a.y.total_cmp(&b.y).then(a.x.total_cmp(&b.x)));
+        let order: Vec<u64> = modules.iter().map(|p| p.id).collect();
+        assert_eq!(order, [1, 2, 3, 4, 5, 6]);
     }
 }

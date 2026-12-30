@@ -172,11 +172,11 @@ pub struct PageContents {
     pub wires: Vec<WireId>,
 }
 
-/// A panel: every page with the same location (`+BAY1G1`), whatever page
-/// group (`=20D41`) it is filed under. Those pages are one cabinet layout.
+/// A panel: every page with the same location (`+CAB1`), whatever page
+/// group (`=PUMP1`) it is filed under. Those pages are one cabinet layout.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Panel {
-    /// The location levels only, e.g. `+BAY1G1`.
+    /// The location levels only, e.g. `+CAB1`.
     pub location: DeviceTag,
     /// The page groups holding pages of the panel, in order; the empty
     /// tag stands for pages in no group.
@@ -194,7 +194,7 @@ pub const CONTENTS_GENERATOR: &str = "toc";
 /// set, ahead of the drawn pages.
 pub const FRONT_GENERATOR: &str = "front";
 
-/// The generator id of the contents list of one panel: `toc@+BAY1G1`. The
+/// The generator id of the contents list of one panel: `toc@+CAB1`. The
 /// part after the `@` is the panel's location levels, so the list follows
 /// the panel when it is renamed ([`Tx::rename_level`](crate::Tx::rename_level)).
 pub fn panel_contents_generator(location: &[String]) -> String {
@@ -206,7 +206,7 @@ pub fn panel_contents_generator(location: &[String]) -> String {
 }
 
 /// The panel (location levels only) a generator id lists, for
-/// `toc@+BAY1G1`; `None` for the project's contents list and for any other
+/// `toc@+CAB1`; `None` for the project's contents list and for any other
 /// generator.
 pub fn contents_scope(generator: &str) -> Option<DeviceTag> {
     let scope = generator
@@ -1531,7 +1531,7 @@ impl Project {
             .collect()
     }
 
-    /// The page groups (`=20D41`): the function levels of drawn pages and
+    /// The page groups (`=PUMP1`): the function levels of drawn pages and
     /// of structure nodes, in natural order unless [`PAGE_GROUP_ORDER`]
     /// says otherwise. Pages in no group are not listed.
     pub fn page_groups(&self) -> Vec<DeviceTag> {
@@ -1555,7 +1555,7 @@ impl Project {
     /// The panels (locations) of the project, in natural order. A panel
     /// exists once a page or a structure node has its location, so pages
     /// in different page groups under the same location share one panel:
-    /// `=20D41+BAY1G1` and `=21D21+BAY1G1` are the same cabinet layout.
+    /// `=PUMP1+CAB1` and `=PUMP2+CAB1` are the same cabinet layout.
     pub fn panels(&self) -> Vec<Panel> {
         let mut locations: Vec<DeviceTag> = self
             .pages

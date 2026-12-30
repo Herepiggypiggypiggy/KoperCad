@@ -1,0 +1,25 @@
+@title Heat before a run shows colours and the likely hottest device, with no temperatures
+@area Cabinet
+@sizes 1366x768 1920x1080
+# The preview showed 226 °C on a drive that the 3D run put at 106 °C. It now ranks the devices only:
+# no badges, contours or degree scale until Simulate. The card is painted text (see the picture preview-no-degrees).
+open qa/fixtures/cabinet-cooling-advice.novo
+wait 20
+click_text Cabinet #1
+wait 30
+key shift+h
+# Opening Heat starts an automatic run, which replaces the preview: stop it before it lands.
+click_text Auto #1
+click_text Cancel
+wait 40
+try click_text Cancel
+wait 20
+click_text Temperature
+wait 20
+click_text Setup
+wait 20
+wait 60
+expect "Preview, not a solver result"
+expect "Cooler to hotter"
+shot preview-no-degrees
+check_layout

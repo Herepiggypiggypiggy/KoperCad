@@ -90,6 +90,7 @@ impl eframe::App for NovoApp {
         }
         motion::publish_reduce(ui.ctx(), self.settings.reduce_motion);
         self.show(ui);
+        self.open_clicked_links(&ctx);
         if crate::control::scene_wanted() {
             crate::control::publish_scene(self.scene_json(&ctx));
         }

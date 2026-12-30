@@ -36,7 +36,7 @@ pub(in crate::standards) fn estop(
                 s.fail(
                     present,
                     e.anchor(),
-                    "No emergency stop device is drawn. Add one, or state `machine.estop_required = false` after the risk assessment".to_owned(),
+                    "No emergency stop device is drawn. Add one, or, after the risk assessment, choose “no” for “Emergency stop required” in Check > Electrical inputs".to_owned(),
                 );
             }
         }
@@ -103,14 +103,14 @@ pub(in crate::standards) fn estop(
         s.unknown(
             colour,
             colour_unknown,
-            "Emergency stop devices without `actuator_colour` and `background_colour` on the device or its part".to_owned(),
+            "Emergency stop devices without the properties “actuator colour” and “background colour” on the device or its part".to_owned(),
         );
     }
     if !category_unknown.is_empty() {
         s.unknown(
             category,
             category_unknown,
-            "Emergency stop devices without a `stop_category` (0 or 1) on the device or its part"
+            "Emergency stop devices without the property “stop category” (0 or 1) on the device or its part"
                 .to_owned(),
         );
     }
@@ -176,7 +176,7 @@ pub(in crate::standards) fn pushbutton_colours(e: &Env<'_>, s: &mut Sink, id: &'
         s.unknown(
             id,
             gaps,
-            "Push-buttons without a `function` (start, stop, reset, ...) or an `actuator_colour` on the device or its part".to_owned(),
+            "Push-buttons without the property “function” (start, stop, reset, ...) or “actuator colour” on the device or its part".to_owned(),
         );
     }
     for (function, at) in odd {
@@ -248,7 +248,7 @@ pub(in crate::standards) fn indicator_colours(e: &Env<'_>, s: &mut Sink, id: &'s
         s.unknown(
             id,
             gaps,
-            "Lamps without a `function` or a colour (a coloured lamp symbol, or `lens_colour`)"
+            "Lamps without the property “function” or a colour (a coloured lamp symbol, or the property “lens colour”)"
                 .to_owned(),
         );
     }

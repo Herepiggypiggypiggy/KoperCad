@@ -14,6 +14,7 @@
 
 pub mod belt;
 
+use super::field::{self, Pins};
 use super::{
     Block, CabinetIntent, CableRow, Catalog, Draft, Lineup, LineupError, Part, SpecTexts, Starter,
     cat, hall, power_column,
@@ -154,16 +155,15 @@ pub fn conveyor_from_rows(rows: &[BeltRow], input: &LineInput) -> Result<FromBel
                 r.support
             ))
         })?;
-        let sizing = belt::size(&BeltLoad {
+        let load = BeltLoad {
             length_m: r.length_m,
             width_mm: r.width_mm,
             speed_m_s: r.speed_m_s,
             load_kg_per_m: r.load_kg_per_m,
             incline_deg: r.incline_deg,
             support,
-        })
-        .map_err(|e| LineupError(format!("{at}: {e}")))?;
-        let (motor_kw, given) = if r.motor_kw > 0.0 {
+        };
+        let (motor_kw, given, sizing) = if r.motor_kw > 0.0 {
             if motor_current_a(r.motor_kw).is_none() {
                 let sizes: Vec<String> = belt::MOTORS.iter().map(|(k, _)| kw_text(*k)).collect();
                 return Err(LineupError(format!(
@@ -172,9 +172,25 @@ pub fn conveyor_from_rows(rows: &[BeltRow], input: &LineInput) -> Result<FromBel
                     sizes.join(", ")
                 )));
             }
-            (r.motor_kw, true)
+            // The typed size is used, but only when it can carry the belt.
+            let need = belt::demand(&load).map_err(|e| LineupError(format!("{at}: {e}")))?;
+            if r.motor_kw + 1e-9 < need.required_kw {
+                let largest = belt::MOTORS[belt::MOTORS.len() - 1].0;
+                let advice = if r.motor_kw >= largest {
+                    "Split the belt into sections or lighten it"
+                } else {
+                    "Type a larger motor, leave the motor empty, or lighten the belt"
+                };
+                return Err(LineupError(format!(
+                    "{at}: a {} kW motor is too small: this belt needs about {:.1} kW to run and start (estimate). {advice}",
+                    kw_text(r.motor_kw),
+                    need.required_kw
+                )));
+            }
+            (r.motor_kw, true, need)
         } else {
-            (sizing.motor_kw, false)
+            let z = belt::size(&load).map_err(|e| LineupError(format!("{at}: {e}")))?;
+            (z.motor_kw, false, z)
         };
         let starter = match r.drive.trim() {
             "dol" => Starter::Dol,
@@ -206,8 +222,8 @@ pub fn conveyor_from_rows(rows: &[BeltRow], input: &LineInput) -> Result<FromBel
         };
         notes.push(if given {
             format!(
-                "{at}: {motor_kw} kW motor as typed, {starts}. The sizing would have chosen {} kW (estimate).",
-                sizing.motor_kw
+                "{at}: {motor_kw} kW motor as typed, {starts}. The belt needs about {:.1} kW (estimate).",
+                sizing.required_kw
             )
         } else {
             format!(
@@ -396,7 +412,7 @@ fn articles(s: &mut Draft, line: &ConveyorLine, incomer: &Incomer) {
     );
     s.article(
         "MCB-2P-C6",
-        "Miniature circuit breaker 2 pole, C 6 A, 6 kA",
+        "Miniature circuit breaker 2 pole, C 6 A, 10 kA",
         (36.0, 90.0, 70.0),
         3.0,
         &[ambient, ("poles", 2.0), ("rated_current_a", 6.0)],
@@ -615,6 +631,8 @@ impl ConveyorLine {
         self.power_pages(&mut s)?;
         self.sensor_pages(&mut s);
         self.control_pages(&mut s)?;
+        // Stop, start, emergency stop and the run lamp are door devices, not plate devices.
+        field::pilots_on_the_door(&mut s);
 
         let shell = Lineup {
             id: self.id.clone(),
@@ -786,6 +804,7 @@ Sizes and ratings are planning values (estimate), not a verified design.",
     /// Stop, start and line run on the first control page, the belt sequence on the next ones.
     fn control_pages(&self, s: &mut Draft) -> Result<(), LineupError> {
         let n_belts = self.belts.len();
+        let mut pins = Pins::default();
         let page = s.page("Control: stop, start and line run");
         let p = page.as_str();
         s.device(
@@ -800,6 +819,16 @@ Sizes and ratings are planning values (estimate), not a verified design.",
             Part::Catalog(cat("start")?),
         );
         s.device(
+            s.tag("K8"),
+            "Start release relay".into(),
+            Part::Article("RELAY-4CO-24VDC".into()),
+        );
+        s.device(
+            s.tag("K9"),
+            "Motor protection healthy relay".into(),
+            Part::Article("RELAY-1CO-24VDC".into()),
+        );
+        s.device(
             s.tag("K10"),
             "Line run relay".into(),
             Part::Article("RELAY-4CO-24VDC".into()),
@@ -810,34 +839,117 @@ Sizes and ratings are planning values (estimate), not a verified design.",
             Part::Article("LAMP-22MM-GN-24V".into()),
         );
 
+        // Start release relay K8: it comes in only while the stop circuit is healthy (emergency
+        // stop, stop, every motor breaker on) AND the Start button is up. The run relay K10 can
+        // only be started through K8, so a Start that is held or stuck during an emergency stop
+        // reset, a breaker switched back on or the return of the supply starts nothing; the
+        // button has to be released first.
         let f24 = s.feed(p, "+24V", (30.0, 24.0), false);
         let s0 = s.sym(p, "iec/operators/emergency_stop", (30.0, 40.0), s.tag("S0"));
         let s1 = s.sym(p, "iec/operators/pushbutton_nc", (30.0, 64.0), s.tag("S1"));
-        let j1 = s.junction(p, (30.0, 88.0));
-        let s2 = s.sym(p, "iec/operators/pushbutton_no", (30.0, 96.0), s.tag("S2"));
-        let hold = s.sym(p, "iec/contacts/no", (46.0, 96.0), s.tag("K10"));
-        let j2 = s.junction(p, (30.0, 120.0));
-        let coil = s.sym(p, "iec/coils/relay", (30.0, 136.0), s.tag("K10"));
-        let f0 = s.feed_dir(p, "0V", (30.0, 156.0), false, true);
-        let l24 = s.feed(p, "+24V", (80.0, 24.0), false);
-        let lk = s.sym(p, "iec/contacts/no", (80.0, 40.0), s.tag("K10"));
-        let lamp = s.sym(p, "iec/signalling/lamp_green", (80.0, 64.0), s.tag("H1"));
-        let l0 = s.feed_dir(p, "0V", (80.0, 84.0), false, true);
+        let (k91, k92) = pins.no("K9");
+        let trip = s.sym(p, "iec/contacts/no", (30.0, 88.0), s.tag("K9"));
+        let j1 = s.junction(p, (30.0, 112.0));
+        let (s2o1, s2o2) = pins.no("S2");
+        let s2 = s.sym(p, "iec/operators/pushbutton_no", (80.0, 72.0), s.tag("S2"));
+        // The second half of the same 1 make + 1 break Start button.
+        let (s2n1, s2n2) = pins.nc("S2");
+        let s2nc = s.sym(p, "iec/contacts/nc", (30.0, 120.0), s.tag("S2"));
+        let (r1, r2) = pins.no("K8");
+        let rhold = s.sym(p, "iec/contacts/no", (46.0, 120.0), s.tag("K8"));
+        let j2 = s.junction(p, (30.0, 144.0));
+        let rcoil = s.sym(p, "iec/coils/relay", (30.0, 160.0), s.tag("K8"));
+        let rf0 = s.feed_dir(p, "0V", (30.0, 180.0), false, true);
+        // Run rung: K8 in, then Start (make) or the run relay's own contact, to the run relay.
+        let f24b = s.feed(p, "+24V", (80.0, 24.0), false);
+        let (r3, r4) = pins.no("K8");
+        let rrun = s.sym(p, "iec/contacts/no", (80.0, 40.0), s.tag("K8"));
+        let j3 = s.junction(p, (80.0, 64.0));
+        let hold = s.sym(p, "iec/contacts/no", (96.0, 72.0), s.tag("K10"));
+        let j4 = s.junction(p, (80.0, 96.0));
+        let coil = s.sym(p, "iec/coils/relay", (80.0, 112.0), s.tag("K10"));
+        let f0 = s.feed_dir(p, "0V", (80.0, 132.0), false, true);
+        let l24 = s.feed(p, "+24V", (130.0, 24.0), false);
+        let lk = s.sym(p, "iec/contacts/no", (130.0, 40.0), s.tag("K10"));
+        let lamp = s.sym(p, "iec/signalling/lamp_green", (130.0, 64.0), s.tag("H1"));
+        let l0 = s.feed_dir(p, "0V", (130.0, 84.0), false, true);
         let w = |s: &mut Draft, a: String, b: String, via: &[(f64, f64)]| {
             s.wire(p, &a, &b, 0.75, via, None)
         };
         w(s, format!("{f24}:1"), format!("{s0}:11"), &[]);
         w(s, format!("{s0}:12"), format!("{s1}:11"), &[]);
-        w(s, format!("{s1}:12"), j1.clone(), &[]);
-        w(s, j1.clone(), format!("{s2}:13"), &[]);
-        w(s, j1, format!("{hold}:13"), &[(46.0, 88.0)]);
-        w(s, format!("{s2}:14"), j2.clone(), &[]);
-        w(s, format!("{hold}:14"), j2.clone(), &[(46.0, 120.0)]);
-        w(s, j2, format!("{coil}:A1"), &[]);
+        w(s, format!("{s1}:12"), format!("{trip}:{k91}"), &[]);
+        w(s, format!("{trip}:{k92}"), j1.clone(), &[]);
+        w(s, j1.clone(), format!("{s2nc}:{s2n1}"), &[]);
+        w(s, j1, format!("{rhold}:{r1}"), &[(46.0, 112.0)]);
+        w(s, format!("{s2nc}:{s2n2}"), j2.clone(), &[]);
+        w(s, format!("{rhold}:{r2}"), j2.clone(), &[(46.0, 144.0)]);
+        w(s, j2, format!("{rcoil}:A1"), &[]);
+        w(s, format!("{rcoil}:A2"), format!("{rf0}:1"), &[]);
+        w(s, format!("{f24b}:1"), format!("{rrun}:{r3}"), &[]);
+        w(s, format!("{rrun}:{r4}"), j3.clone(), &[]);
+        w(s, j3.clone(), format!("{s2}:{s2o1}"), &[]);
+        w(s, j3, format!("{hold}:13"), &[(96.0, 64.0)]);
+        w(s, format!("{s2}:{s2o2}"), j4.clone(), &[]);
+        w(s, format!("{hold}:14"), j4.clone(), &[(96.0, 96.0)]);
+        w(s, j4, format!("{coil}:A1"), &[]);
         w(s, format!("{coil}:A2"), format!("{f0}:1"), &[]);
         w(s, format!("{l24}:1"), format!("{lk}:23"), &[]);
         w(s, format!("{lk}:24"), format!("{lamp}:X1"), &[]);
         w(s, format!("{lamp}:X2"), format!("{l0}:1"), &[]);
+
+        // The 11-12 contacts of every motor protection breaker in series feed relay K9: it is
+        // energised while every breaker is on and drops when one trips or is switched off. Six
+        // contacts to a column, the second column runs upwards to the coil.
+        let page = s.page("Control: motor protection");
+        let p = page.as_str();
+        let per_col = 6usize;
+        let q_at = |i: usize| {
+            let col = i / per_col;
+            let row = if col % 2 == 1 {
+                per_col - 1 - i % per_col
+            } else {
+                i % per_col
+            };
+            (30.0 + 36.0 * col as f64, 40.0 + 24.0 * row as f64)
+        };
+        let mut prev: Option<String> = None;
+        let feed = s.feed(p, "+24V", (30.0, 24.0), false);
+        for i in 0..n_belts {
+            let qtag = format!("Q{}", tag_no(i + 1));
+            let (a, b2) = pins.nc(&qtag);
+            let q = s.sym(p, "iec/contacts/nc", q_at(i), s.tag(&qtag));
+            let up = (i / per_col) % 2 == 1;
+            let (enter, exit) = if up {
+                (b2.clone(), a.clone())
+            } else {
+                (a.clone(), b2.clone())
+            };
+            match &prev {
+                None => s.wire(
+                    p,
+                    &format!("{feed}:1"),
+                    &format!("{q}:{enter}"),
+                    0.75,
+                    &[],
+                    None,
+                ),
+                Some(from) => s.wire(p, from, &format!("{q}:{enter}"), 0.75, &[], None),
+            }
+            prev = Some(format!("{q}:{exit}"));
+        }
+        // The coil sits under the last contact of a single column, beside the second column's last.
+        let coil_at = if n_belts <= per_col {
+            (30.0, 40.0 + 24.0 * n_belts as f64)
+        } else {
+            (30.0 + 36.0 * 2.0, q_at(n_belts - 1).1)
+        };
+        let k9 = s.sym(p, "iec/coils/relay", coil_at, s.tag("K9"));
+        let k9z = s.feed_dir(p, "0V", (coil_at.0, coil_at.1 + 20.0), false, true);
+        if let Some(last) = prev {
+            s.wire(p, &last, &format!("{k9}:A1"), 0.75, &[], None);
+        }
+        s.wire(p, &format!("{k9}:A2"), &format!("{k9z}:1"), 0.75, &[], None);
 
         // The belts, discharge belt last in the table and first in the sequence.
         for (ci, chunk) in self.belts.chunks(PER_PAGE).enumerate() {
@@ -897,6 +1009,14 @@ Sizes and ratings are planning values (estimate), not a verified design.",
                     from = format!("{full}:12");
                     y += 24.0;
                 }
+                // The motor protection breaker's trip contact opens this belt's coil path, so a
+                // trip drops the contactor and (through the belt-ahead gates) the belts upstream.
+                let trip = format!("Q{}", tag_no(n));
+                let (q1, q2) = pins.nc(&trip);
+                let qa = s.sym(p, "iec/contacts/nc", (xc, y), s.tag(&trip));
+                w(s, from, format!("{qa}:{q1}"));
+                from = format!("{qa}:{q2}");
+                y += 24.0;
                 let kc = s.sym(
                     p,
                     "iec/coils/contactor",

@@ -181,17 +181,17 @@ fn a_missing_generator_is_said_in_words_and_listed_as_a_finding() {
     let a = place(&mut site, &e, 1000.0, 1000.0, 100.0).unwrap();
     e.generator = Some("generate.crane_project".into());
     let b = place(&mut site, &e, 6000.0, 1000.0, 100.0).unwrap();
-    let missing = generator_note(&site.instances[&a]).unwrap();
-    assert!(missing.contains("not in this program version"), "{missing}");
-    let known = generator_note(&site.instances[&b]).unwrap();
-    assert!(known.contains("does not run it yet"), "{known}");
+    for id in [a, b] {
+        let note = generator_note(&site.instances[&id]).unwrap();
+        assert!(note.starts_with("No schematics are drawn"), "{note}");
+    }
     let f = findings(&site, &Default::default());
     assert_eq!(f.iter().filter(|f| f.code == "SB-01").count(), 2);
     let (_, pages) = desired(&site);
     assert!(
         pages
             .values()
-            .any(|p| p.lines.join(" ").contains("placeholder page"))
+            .any(|p| p.lines.join(" ").contains("only a summary page"))
     );
 }
 
@@ -405,8 +405,16 @@ fn generate_draws_the_machines_and_links_on_the_pages() {
             .pages()
             .any(|p| p.title == "Machines and links of the site")
     );
-    assert!(first.iter().any(|t| t.contains("Infeed belt.discharge to")));
-    assert!(first.iter().any(|t| t.starts_with("run_cmd to ")));
+    assert!(
+        first
+            .iter()
+            .any(|t| t.contains("Infeed belt, Discharge to ")),
+        "{first:?}"
+    );
+    assert!(
+        first.iter().any(|t| t.starts_with("Run command to ")),
+        "{first:?}"
+    );
     // A renamed machine is rewritten, not doubled.
     let id = *site.instances.keys().next().unwrap();
     site.instance_mut(id).unwrap().name = "Renamed".into();
@@ -961,6 +969,128 @@ fn an_emergency_stop_on_the_site_gives_the_switchboard_a_safety_section() {
         doc.project().devices().count()
     };
     assert!(count(&safe) > count(&plain));
+}
+
+/// Every kit machine Generate draws, with what its drawings hold.
+fn designs() -> Vec<(String, Vec<String>)> {
+    use novo_core::TextContent;
+    use novo_site::interface::ModuleDescriptor;
+    let mut out = Vec::new();
+    let mut texts: Vec<String> = Vec::new();
+    let addons = concat!(env!("CARGO_MANIFEST_DIR"), "/../../addons");
+    for kit in std::fs::read_dir(addons).unwrap() {
+        let modules = kit.unwrap().path().join("pack/data/modules");
+        let Ok(dir) = std::fs::read_dir(modules) else {
+            continue;
+        };
+        for f in dir {
+            let path = f.unwrap().path();
+            if path.to_string_lossy().ends_with(".module.toml") {
+                texts.push(std::fs::read_to_string(path).unwrap());
+            }
+        }
+    }
+    for text in texts {
+        let entry = entry_of(&ModuleDescriptor::from_toml(&text).unwrap());
+        let mut site = Site::new("T");
+        let id = place(&mut site, &entry, 1000.0, 1000.0, 100.0).unwrap();
+        let inst = &site.instances[&id];
+        if !super::machine::draws(inst) {
+            continue;
+        }
+        let generator = &inst.wizard["generator"];
+        let doc = super::machine::build(generator, &inst.wizard)
+            .unwrap_or_else(|e| panic!("{}: {e}", entry.name));
+        let project = doc.project();
+        let mut drawn: Vec<String> = project
+            .texts()
+            .filter_map(|t| match &t.content {
+                TextContent::Literal { text } => Some(text.clone()),
+                _ => None,
+            })
+            .chain(project.pages().map(|p| p.title.clone()))
+            .chain(
+                project
+                    .devices()
+                    .map(|d| format!("{} {} {:?}", d.tag, d.description, d.properties)),
+            )
+            .collect();
+        drawn.sort();
+        out.push((inst.snapshot.module_id.clone(), drawn));
+    }
+    out.sort();
+    out
+}
+
+#[test]
+fn every_machine_type_that_is_drawn_gets_its_own_design() {
+    let drawn = designs();
+    let ids: Vec<&str> = drawn.iter().map(|(id, _)| id.as_str()).collect();
+    assert_eq!(
+        ids,
+        [
+            "conveyor.belt",
+            "conveyor.heavy-roller",
+            "crane.overhead",
+            "pump-station.booster",
+            "pump-station.duplex",
+            "ventilation.unit",
+            "water-treatment.unit",
+        ]
+    );
+    for (n, (a, x)) in drawn.iter().enumerate() {
+        for (b, y) in &drawn[n + 1..] {
+            assert_ne!(x, y, "{a} and {b} are drawn the same");
+        }
+    }
+    let roller = &drawn[1].1.join("\n");
+    assert!(roller.contains("Roller conveyor for drum-200l"), "{roller}");
+    assert!(roller.contains("1.5 kW"), "no 1.5 kW motor: {roller}");
+}
+
+#[test]
+fn a_crane_type_without_a_design_says_so() {
+    for id in ["crane.gantry", "crane.jib", "crane.monorail"] {
+        let mut site = Site::new("T");
+        let mut e = palette(None).0[0].clone();
+        e.generator = Some("generate.crane_configured".into());
+        e.snapshot.module_id = id.into();
+        let i = place(&mut site, &e, 1000.0, 1000.0, 100.0).unwrap();
+        let note = generator_note(&site.instances[&i]).unwrap();
+        assert!(note.starts_with("There is no design"), "{note}");
+        assert!(
+            !desired(&site)
+                .0
+                .iter()
+                .any(|d| d.key == super::logic::PROJECT_KEY)
+        );
+    }
+}
+
+#[test]
+fn a_machine_saved_without_its_answers_gets_them_back() {
+    let entries = example_palette();
+    let roller = entries
+        .iter()
+        .find(|e| e.snapshot.module_id == "conveyor.heavy-roller")
+        .unwrap();
+    let mut site = Site::new("T");
+    let id = place(&mut site, roller, 1000.0, 1000.0, 100.0).unwrap();
+    site.instance_mut(id)
+        .unwrap()
+        .wizard
+        .retain(|k, _| k == "generator");
+    fill_answers(&mut site, &entries);
+    assert_eq!(site.instances[&id].wizard["item"], "drum-200l");
+}
+
+#[test]
+fn only_the_untouched_first_page_of_a_new_project_counts_as_blank() {
+    let mut doc = novo_core::Document::default();
+    let page = doc.transact("page", |tx| tx.add_page("1")).unwrap().0;
+    assert_eq!(super::lone_blank_page(doc.project()), Some(page));
+    doc.transact("page", |tx| tx.add_page("2")).unwrap();
+    assert_eq!(super::lone_blank_page(doc.project()), None);
 }
 
 #[test]

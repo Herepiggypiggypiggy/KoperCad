@@ -1,0 +1,312 @@
+# TIN-211 motor fault: the wire into the input of fuse F1 pole 5 is open, upstream of the contactor. Base: the Gate 1 motor starter.
+format = 1
+id = "tin-fault-motor-upstream"
+version = 1
+status = "ready"
+kind = "challenge"
+title = "Fault: the phase is lost before the contactor"
+title_nl = "Fout: de fase is al voor de contactor weg"
+explain = "The wire from the supply terminal to the input of fuse -F1 pole 5 was open, like a loose wire end in the fuse holder. Everything after it, contactor, relay and motor, was healthy. Walking upstream found it: the fuse output was dead because its input was already dead, and the supply terminal -X0:L3 still had voltage. No voltage across a fuse does not tell you the fuse is healthy or blown until you know its input is live."
+explain_nl = "De draad van de voedingsklem naar de ingang van zekering -F1 pool 5 was onderbroken, zoals een los draadeinde in de zekeringhouder. Alles erna, contactor, relais en motor, was gezond. Stroomopwaarts meten vond het: de uitgang van de zekering was dood omdat de ingang al dood was, en op voedingsklem -X0:L3 stond nog spanning. Geen spanning over een zekering zegt pas iets over de zekering als je weet dat de ingang onder spanning staat."
+summary = "The motor hums and the fault is upstream of it. Walk from the motor side to the supply with the meter, find where the phase is lost, repair it and prove it."
+summary_nl = "De motor bromt en de fout zit ervoor. Loop met de meter van de motorkant naar de voeding, zoek waar de fase verloren gaat, herstel het en bewijs het."
+track = "fault-finding"
+paths = [{ id = "tin-motor-faults", order = 63 }]
+order = 142
+level = "intermediate"
+minutes = 11
+topics = ["simulation", "live", "troubleshooting", "fault-finding", "motor", "measure", "fuses"]
+needs = ["live-view"]
+project = "@example"
+page = "Control circuit"
+next = ["tin-fault-motor-overload"]
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = """
+This fault is somewhere before the motor. You find it by reading the voltage, one step back towards the supply each time.
+"""
+text_nl = """
+Deze fout zit ergens voor de motor. Je vindt hem door de spanning te meten, telkens een stap terug naar de voeding.
+"""
+how = [
+  "Press {key:sim.live}.",
+]
+how_nl = [
+  "Druk op {key:sim.live}.",
+]
+hints = [
+  "The live view is switched on from the Simulate menu or with its key.",
+]
+hints_nl = [
+  "De live-weergave zet je aan via het menu Simulate of met de sneltoets.",
+]
+expect = { live = true }
+solve = [{ command = "sim.live" }]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = """
+The operator says: the pump hums when it starts and does not move water. Somebody has already ordered a new motor. Do not agree yet. Press Next to start looking.
+"""
+text_nl = """
+De bediener zegt: de pomp bromt bij het starten en verplaatst geen water. Iemand heeft al een nieuwe motor besteld. Stem daar nog niet mee in. Druk op Volgende om te gaan zoeken.
+"""
+plant = [{ defect = "conductor_open", at = "-F1:5" }]
+
+[[step]]
+id = "start"
+title = "Start the pump"
+title_nl = "Start de pomp"
+text = """
+Start the pump, so the contactor is in while you measure.
+"""
+text_nl = """
+Start de pomp, zodat de contactor in is terwijl je meet.
+"""
+how = [
+  "On the page Control circuit, hold the mouse button on the round badge of the start button **-S1** for a moment and let go.",
+]
+how_nl = [
+  "Houd op de pagina Control circuit de muisknop even ingedrukt op de ronde knop van de startknop **-S1** en laat los.",
+]
+hints = [
+  "A push button reacts to a held press. A quick click only selects it.",
+]
+hints_nl = [
+  "Een drukknop reageert op een ingedrukt gehouden knop. Een snelle klik selecteert hem alleen.",
+]
+expect = { all = [{ coil_on = "-K1" }, { not = { pole_closed = "-S1" } }] }
+solve = [{ live_pole = { device = "-S1" } }]
+
+[[step]]
+id = "main"
+title = "Go to the main circuit"
+title_nl = "Ga naar het hoofdcircuit"
+text = """
+The power circuit is on the Main circuit page. The Live potentials card there says that -M1 does not run normally.
+"""
+text_nl = """
+Het hoofdcircuit staat op de pagina Main circuit. De kaart Live potentials meldt daar dat -M1 niet normaal draait.
+"""
+how = [
+  "Press {key:view.command_palette}, type **Main circuit** and press Enter.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **Main circuit** en druk op Enter.",
+]
+hints = [
+  "The pages are listed in the command search by their names.",
+]
+hints_nl = [
+  "De pagina's staan op naam in de opdrachtzoeker.",
+]
+expect = { page = "Main circuit" }
+solve = [{ page = "Main circuit" }]
+
+[[step]]
+id = "relay"
+title = "Is it the motor?"
+title_nl = "Ligt het aan de motor?"
+text = """
+Read what reaches the motor cable: between the outputs **2** and **6** of the overload relay -F2.
+"""
+text_nl = """
+Meet wat de motorkabel bereikt: tussen de uitgangen **2** en **6** van het overstroomrelais -F2.
+"""
+how = [
+  "In the Live potentials card press {ui:live.measure}. The Measure card opens on {ui:live.measure.voltage}. If that card folds up, click its header.",
+  "Click pin **2** of -F2, then pin **6**, the pins just below the relay.",
+]
+how_nl = [
+  "Druk in de kaart Live potentials op {ui:live.measure}. De kaart Measure opent op {ui:live.measure.voltage}. Klapt die kaart dicht, klik dan op zijn kop.",
+  "Klik op pin **2** van -F2 en dan op pin **6**, de pennen vlak onder het relais.",
+]
+hints = [
+  "A healthy supply gives 400 V between any two phases.",
+]
+hints_nl = [
+  "Een gezonde voeding geeft 400 V tussen twee fasen.",
+]
+expect = { measured = { kind = "voltage", between = ["-F2:2", "-F2:6"], at_least = 150, at_most = 250 } }
+solve = [{ measure = { kind = "voltage", between = ["-F2:2", "-F2:6"] } }]
+
+[[step]]
+id = "fuse-in"
+title = "Look at the input of the fuses"
+title_nl = "Kijk naar de ingang van de zekeringen"
+text = """
+The motor is not the cause: the phase is already short of voltage at the relay. Read the input side of the fuses -F1: between pin **1** and pin **5**.
+"""
+text_nl = """
+De motor is niet de oorzaak: bij het relais ontbreekt de fase al. Meet de ingangskant van de zekeringen -F1: tussen pin **1** en pin **5**.
+"""
+how = [
+  "Click pin **1** of -F1, then pin **5**, the pins just above the fuses.",
+]
+how_nl = [
+  "Klik op pin **1** van -F1 en dan op pin **5**, de pennen vlak boven de zekeringen.",
+]
+hints = [
+  "Above the fuse badges are the inputs 1, 3 and 5.",
+]
+hints_nl = [
+  "Boven de ronde knoppen van de zekeringen zitten de ingangen 1, 3 en 5.",
+]
+expect = { measured = { kind = "voltage", between = ["-F1:1", "-F1:5"], at_least = 150, at_most = 250 } }
+solve = [{ measure = { kind = "voltage", between = ["-F1:1", "-F1:5"] } }]
+
+[[step]]
+id = "across"
+title = "Across the fuse"
+title_nl = "Over de zekering"
+text = """
+A common quick test is to read across the suspected fuse, from its input **5** to its output **6**. Do it and see what it says here.
+"""
+text_nl = """
+Een veelgebruikte snelle test is meten over de verdachte zekering, van de ingang **5** naar de uitgang **6**. Doe dat en kijk wat het hier zegt.
+"""
+how = [
+  "Click pin **5** of -F1, then pin **6**, above and below the third fuse.",
+]
+how_nl = [
+  "Klik op pin **5** van -F1 en dan op pin **6**, boven en onder de derde zekering.",
+]
+hints = [
+  "Pin 6 is the output of the third fuse.",
+]
+hints_nl = [
+  "Pin 6 is de uitgang van de derde zekering.",
+]
+expect = { measured = { kind = "voltage", between = ["-F1:5", "-F1:6"], at_most = 5 } }
+solve = [{ measure = { kind = "voltage", between = ["-F1:5", "-F1:6"] } }]
+
+[[step]]
+id = "supply"
+title = "Read the supply terminal"
+title_nl = "Meet de voedingsklem"
+text = """
+Both sides of the fuse sit at the same voltage, so the fuse says nothing about where the phase was lost. Go one step further up: read from pin **1** of -F1 to terminal **L3** of the supply strip -X0.
+"""
+text_nl = """
+Beide kanten van de zekering staan op dezelfde spanning, dus de zekering zegt niets over waar de fase verloren ging. Ga nog een stap omhoog: meet van pin **1** van -F1 naar klem **L3** van de voedingsstrook -X0.
+"""
+how = [
+  "Click pin **1** of -F1, then pin **L3** of -X0. If a list opens at the bottom of the window, press its Close button.",
+]
+how_nl = [
+  "Klik op pin **1** van -F1 en dan op pin **L3** van -X0. Opent er onderaan het venster een lijst, druk dan op de knop Close.",
+]
+hints = [
+  "-X0 is the terminal strip at the top, with the pins L1, L2, L3.",
+]
+hints_nl = [
+  "-X0 is de klemmenstrook bovenaan, met de pennen L1, L2 en L3.",
+]
+expect = { measured = { kind = "voltage", between = ["-F1:1", "-X0:L3"], at_least = 390 } }
+solve = [{ measure = { kind = "voltage", between = ["-F1:1", "-X0:L3"] } }]
+
+[[step]]
+id = "where"
+title = "Where is it lost?"
+title_nl = "Waar gaat het verloren?"
+text = """
+The terminal -X0:L3 has voltage and the fuse input -F1:5 does not. Decide where the fault is.
+"""
+text_nl = """
+Op klem -X0:L3 staat spanning en op zekeringingang -F1:5 niet. Bepaal waar de fout zit.
+"""
+how = [
+  "Pick the option that fits the readings.",
+]
+how_nl = [
+  "Kies de optie die bij de metingen past.",
+]
+expect = { predicted = true }
+pause = true
+solve = [{ choose = 0 }]
+[step.predict]
+options = [
+  "In the wire from -X0 to fuse -F1",
+  "In the fuse -F1, which has blown open",
+  "In the incoming supply, before strip -X0",
+]
+options_nl = [
+  "In de draad van -X0 naar zekering -F1",
+  "In de zekering -F1, die is doorgebrand",
+  "In de voeding, al voor de strook -X0",
+]
+answer = 0
+why = "The supply reaches -X0:L3 and does not reach the fuse input, so the break is between them. A blown fuse would leave its input live, and a supply missing before the terminal would leave -X0:L3 dead too."
+why_nl = "De voeding komt tot -X0:L3 en niet tot de ingang van de zekering, dus de onderbreking zit ertussen. Een doorgebrande zekering laat zijn ingang onder spanning, en een voeding die al voor de klem ontbreekt zou -X0:L3 ook dood laten."
+
+[[step]]
+id = "repair"
+title = "Repair it"
+title_nl = "Herstel het"
+text = """
+**Goal:** repair the fault. It is hidden, so the Defects card shows no row for it: you repair it by naming the device it sits on.
+"""
+text_nl = """
+**Doel:** herstel de fout. Hij is verborgen, dus de kaart Defects toont er geen rij voor: je herstelt hem door het apparaat te noemen waarop hij zit.
+"""
+how = [
+  "Press {key:view.command_palette}, type **defects** and press Enter.",
+  "Click the field {ui:defects.guess}, type **-F1** and press {ui:defects.repair_device}. If you cannot see them, first press the card's float button at its top right.",
+]
+how_nl = [
+  "Druk op {key:view.command_palette}, typ **defects** en druk op Enter.",
+  "Klik op het veld {ui:defects.guess}, typ **-F1** en druk op {ui:defects.repair_device}. Zie je ze niet, druk dan eerst op de zweefknop rechtsboven op de kaart.",
+]
+hints = [
+  "A hidden fault has no row: type the tag of the device in the field Faulty device.",
+  "The loose wire end is at the fuse holder. Type -F1.",
+]
+hints_nl = [
+  "Een verborgen fout heeft geen rij: typ de tag van het apparaat in het veld Faulty device.",
+  "Het losse draadeinde zit bij de zekeringhouder. Typ -F1.",
+]
+expect = { not = { fault = "*" } }
+solve = [{ command = "sim.defects" }, { repair = "-F1" }]
+
+[[step]]
+id = "prove"
+title = "Prove the repair"
+title_nl = "Bewijs het herstel"
+text = """
+Repairing stops the pump, so prove it the way the operator would: start it again and read the fuse input again. A healthy pair reads 400 V.
+"""
+text_nl = """
+Het herstel stopt de pomp, dus bewijs het zoals de bediener dat doet: start hem opnieuw en meet de ingang van de zekeringen opnieuw. Een gezond paar geeft 400 V.
+"""
+how = [
+  "Open the page Control circuit and hold the mouse button on the round badge of **-S1** for a moment.",
+  "Open the page Main circuit, then in the Measure card click pin **1** of -F1 and then pin **5**. If the card folds up, click its header.",
+]
+how_nl = [
+  "Open de pagina Control circuit en houd de muisknop even ingedrukt op de ronde knop van **-S1**.",
+  "Open de pagina Main circuit en klik in de kaart Measure op pin **1** van -F1 en dan op pin **5**. Klapt die kaart dicht, klik dan op zijn kop.",
+]
+hints = [
+  "If the reading does not come, click the two pins once more.",
+]
+hints_nl = [
+  "Verschijnt er geen waarde, klik dan de twee pennen nog eens aan.",
+]
+expect = { all = [{ measured = { kind = "voltage", between = ["-F1:1", "-F1:5"], at_least = 390 } }, { coil_on = "-K1" }] }
+solve = [{ page = "Control circuit" }, { live_pole = { device = "-S1" } }, { page = "Main circuit" }, { measure = { kind = "voltage", between = ["-F1:1", "-F1:5"] } }]
+
+[[step]]
+id = "report-back"
+title = "Write the fault report"
+title_nl = "Schrijf het storingsrapport"
+text = """
+You can now walk a lost phase back to its source instead of replacing parts. Write it down: the readings at the relay, the fuse input and -X0, the loose wire at -F1:5, the repair, and that the new motor can be cancelled.
+"""
+text_nl = """
+Je kunt nu een verloren fase terug tot aan de bron volgen in plaats van onderdelen te vervangen. Schrijf op: de metingen bij het relais, de zekeringingang en -X0, de losse draad bij -F1:5, het herstel en dat de nieuwe motor geannuleerd kan worden.
+"""

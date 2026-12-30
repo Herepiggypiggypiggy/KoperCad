@@ -18,6 +18,7 @@ use novo_commissioning::{
 use novo_core::{Project, WireId};
 use novo_theme::{Palette, icons, space, widgets};
 
+use super::file_name;
 use super::flags::job;
 use super::{CommissioningMode, now};
 use crate::app::cabinet::bar::note_ctx;
@@ -280,6 +281,17 @@ fn test_tab_body(
     } else {
         ui.label(egui::RichText::new("Every wire of the drawing is tested").color(p.success));
     }
+    // Above the list so it stays in view on a low screen.
+    let w = ui.button("Write test sheet PDF");
+    note_ctx(
+        ui.ctx(),
+        "commissioning.test_pdf",
+        "Write test sheet PDF",
+        &w,
+    );
+    if w.clicked() {
+        action = Some(TestAction::WritePdf);
+    }
     ui.add_space(space::S);
 
     // Expected values.
@@ -479,16 +491,6 @@ fn test_tab_body(
         mode.test.last.clear();
         mode.select_test_wire(project, w);
     }
-    let w = ui.button("Write test sheet PDF");
-    note_ctx(
-        ui.ctx(),
-        "commissioning.test_pdf",
-        "Write test sheet PDF",
-        &w,
-    );
-    if w.clicked() {
-        action = Some(TestAction::WritePdf);
-    }
     action
 }
 
@@ -534,7 +536,7 @@ impl NovoApp {
             Ok(()) => {
                 self.job_ok(job::TEST_SHEET);
                 let verb = if replaced { "Replaced" } else { "Exported" };
-                self.message_file(format!("{verb} {}", path.display()), path);
+                self.message_file(format!("{verb} {}", file_name(path)), path);
                 Some(path.to_owned())
             }
             Err(e) => {

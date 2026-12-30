@@ -14,5 +14,8 @@ pub(crate) struct ProjectWindows {
     pub(in crate::app) pin_templates_text: Option<String>,
     /// The New pump station / motor control centre window.
     pub(in crate::app) plant_new: Option<crate::app::template::plants::PlantOptions>,
+    /// The Title block window, while it is open.
+    pub(in crate::app) title_block: Option<crate::app::title_block::TitleBlockWindow>,
+    /// The Languages window, while it is open.
     pub(in crate::app) languages: Option<crate::app::languages::LanguagesWindow>,
 }

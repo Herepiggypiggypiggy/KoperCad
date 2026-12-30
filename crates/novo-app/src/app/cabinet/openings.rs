@@ -15,7 +15,7 @@ pub(in crate::app) fn draw(
     rect: egui::Rect,
     view: &Viewport,
     openings: &[Opening],
-    surface: &str,
+    (surface, devices): (&str, &[novo_layout::Rect]),
     palette: &novo_theme::Palette,
     pointer: Option<egui::Pos2>,
 ) -> Option<String> {
@@ -76,9 +76,44 @@ pub(in crate::app) fn draw(
         }
         if let Some(exit) = &o.exit
             && exit.surface == surface
+            && !behind(o.shape, (exit.x, exit.y), devices)
         {
             shape_at(o.shape, exit.x, exit.y, o.keep, &o.name);
         }
     }
     hovered
+}
+
+/// Where the loom of a pass-through lands is behind the face of this surface:
+/// under a device mounted there it is out of sight, not drawn over it.
+fn behind(shape: OpeningShape, at: (f64, f64), devices: &[novo_layout::Rect]) -> bool {
+    let (w, h) = match shape {
+        OpeningShape::Round { dia } => (dia, dia),
+        OpeningShape::Rect { w, h } => (w, h),
+    };
+    let hole = novo_layout::Rect {
+        x: at.0 - w / 2.0,
+        y: at.1 - h / 2.0,
+        w,
+        h,
+    };
+    devices.iter().any(|d| d.overlaps(&hole))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_loom_landing_under_a_door_lamp_is_not_drawn_over_it() {
+        let lamp = novo_layout::Rect {
+            x: 100.0,
+            y: 100.0,
+            w: 30.0,
+            h: 30.0,
+        };
+        let hole = OpeningShape::Round { dia: 40.0 };
+        assert!(behind(hole, (115.0, 115.0), &[lamp]));
+        assert!(!behind(hole, (115.0, 400.0), &[lamp]));
+    }
 }

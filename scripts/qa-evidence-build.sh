@@ -13,6 +13,7 @@
 #   4. writes <out-root>/pr<N>-<sha8>/ (default /mnt/project-files/qa) with HEAD.txt (full sha), BASE.txt (merge
 #      base), README.md, gate.md, report.md, summary.md, selected.list, timings.tsv, at most 20 loose key pictures
 #      and the rest in shots.tar.gz (the mount has a 50,000 entry limit); never results.json, logs or app.log;
+#      With --force the folder is replaced, but the test results in it (local-ci*, rerun-note.md, walks-*) stay;
 #   5. runs scripts/qa-evidence-check.sh on the folder and exits with its result.
 # No clean-main run and no comparison any more: a pull request shows CI plus its own scenarios; the full gate runs
 # every night on main (docs/testing/selective-gate.md). A pull request that adds or changes no scenario gets a
@@ -29,7 +30,7 @@ while [ $# -gt 0 ]; do
     --base) base_ref=$2; shift 2 ;;
     --force) force=1; shift ;;
     --repack) repack=$2; shift 2 ;;
-    -h|--help) sed -n '2,23p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,24p' "$0"; exit 0 ;;
     -*) echo "qa-evidence-build: unknown option $1" >&2; exit 2 ;;
     *) pr=$1; shift ;;
   esac
@@ -98,7 +99,11 @@ if [ "$golden" = 1 ]; then
 fi
 
 # 2. The folder.
+# Test results of this same head stay: the folder name holds the sha, and a rebuild with --force used to delete them.
+mkdir -p "$scratch/keep"
+for f in "$dest"/local-ci* "$dest"/rerun-note.md "$dest"/walks-*; do [ ! -f "$f" ] || cp -p "$f" "$scratch/keep/"; done
 rm -rf "$dest"; mkdir -p "$dest"
+cp -p "$scratch/keep/." "$dest/" -r
 echo "$head" > "$dest/HEAD.txt"; echo "$base" > "$dest/BASE.txt"
 if [ "$n" -gt 0 ]; then
   for f in gate.md report.md summary.md selected.list timings.tsv; do [ -f "$scratch/out/head/$f" ] && cp "$scratch/out/head/$f" "$dest/$f"; done

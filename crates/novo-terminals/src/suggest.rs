@@ -23,8 +23,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use novo_core::{
-    DeviceId, DeviceKind, DeviceTag, Endpoint, Point, Project, Result, SymbolRole, Tx, Value,
-    WireId,
+    DeviceId, DeviceKind, DeviceTag, Endpoint, PageId, Point, Project, Result, SymbolRole, Tx,
+    Value, WireId,
 };
 
 /// The proposal name of a declined terminal suggestion in a core
@@ -46,7 +46,7 @@ use crate::strings;
 pub struct Suggestion {
     pub wire: WireId,
     /// Where on the wire the terminal would go: the middle of its longest
-    /// straight stretch.
+    /// straight stretch, or in line with the terminals beside it.
     pub at: Point,
     /// Tag of the strip it would go on: the cabinet side's location plus
     /// `-X1`, or an existing strip there.
@@ -232,7 +232,8 @@ fn strip_tag(
     }
 }
 
-fn midpoint_of_longest_stretch(project: &Project, wire: WireId) -> Option<Point> {
+/// The ends of the longest straight stretch of a wire.
+fn longest_stretch(project: &Project, wire: WireId) -> Option<(Point, Point)> {
     let w = project.wire(wire)?;
     let mut points = vec![project.endpoint_position(w.from)?];
     points.extend(&w.route);
@@ -240,7 +241,87 @@ fn midpoint_of_longest_stretch(project: &Project, wire: WireId) -> Option<Point>
     points
         .windows(2)
         .max_by(|a, b| a[0].distance(a[1]).total_cmp(&b[0].distance(b[1])))
-        .map(|s| Point::new((s[0].x + s[1].x) / 2.0, (s[0].y + s[1].y) / 2.0))
+        .map(|s| (s[0], s[1]))
+}
+
+fn middle((a, b): (Point, Point)) -> Point {
+    Point::new((a.x + b.x) / 2.0, (a.y + b.y) / 2.0)
+}
+
+/// Terminals on wires at most this far apart (mm) stand in one row.
+const ROW_GAP: f64 = 20.0;
+
+/// The room a terminal keeps from the ends of its stretch when it moves into a row (mm).
+const ROW_ENDS: f64 = 8.0;
+
+/// Puts terminals on wires that run side by side in one straight row: where a terminal of a
+/// neighbour already stands, else at the height most of them reach. A terminal whose stretch does not
+/// reach that far stays at the middle of its own.
+fn align_rows(project: &Project, suggestions: &mut [Suggestion]) {
+    // Per page and direction: (across the wires, along them, the stretch, suggestion).
+    type Entry = (f64, f64, (f64, f64), Option<usize>);
+    let mut lines: BTreeMap<(PageId, bool), Vec<Entry>> = BTreeMap::new();
+    for (i, s) in suggestions.iter().enumerate() {
+        let (Some(w), Some((a, b))) = (project.wire(s.wire), longest_stretch(project, s.wire))
+        else {
+            continue;
+        };
+        if a.x == b.x {
+            let ends = (a.y.min(b.y), a.y.max(b.y));
+            let entry = (s.at.x, s.at.y, ends, Some(i));
+            lines.entry((w.page, false)).or_default().push(entry);
+        } else if a.y == b.y {
+            let ends = (a.x.min(b.x), a.x.max(b.x));
+            let entry = (s.at.y, s.at.x, ends, Some(i));
+            lines.entry((w.page, true)).or_default().push(entry);
+        }
+    }
+    for symbol in project.symbols() {
+        if !matches!(symbol.role, SymbolRole::Terminal { .. }) || symbol.pins.len() != 2 {
+            continue;
+        }
+        let ends: Vec<Point> = (0..2)
+            .filter_map(|pin| project.endpoint_position(Endpoint::pin(symbol.id, pin)))
+            .collect();
+        let [a, b] = ends[..] else { continue };
+        let at = middle((a, b));
+        let horizontal = (a.x - b.x).abs() > (a.y - b.y).abs();
+        let entry = match horizontal {
+            true => (at.y, at.x, (at.x, at.x), None),
+            false => (at.x, at.y, (at.y, at.y), None),
+        };
+        if let Some(line) = lines.get_mut(&(symbol.page, horizontal)) {
+            line.push(entry);
+        }
+    }
+    for ((_, horizontal), mut line) in lines {
+        line.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.3.cmp(&b.3)));
+        // The neighbours whose stretches overlap: a row further down the page is another row.
+        let beside =
+            |a: &Entry, b: &Entry| b.0 - a.0 <= ROW_GAP && a.2.0.max(b.2.0) <= a.2.1.min(b.2.1);
+        for row in line.chunk_by(beside) {
+            let reaches = |e: &Entry, level: f64| {
+                e.3.is_some() && (e.2.0 + ROW_ENDS..=e.2.1 - ROW_ENDS).contains(&level)
+            };
+            // Of the terminals' own heights the one most of the others reach; the first on a tie.
+            let level = row.iter().find(|e| e.3.is_none()).map(|e| e.1).or_else(|| {
+                let count = |l: f64| row.iter().filter(|e| reaches(e, l)).count();
+                row.iter()
+                    .map(|e| (count(e.1), e.1))
+                    .max_by(|a, b| a.0.cmp(&b.0).then(b.1.total_cmp(&a.1)))
+                    .map(|(_, l)| l)
+            });
+            let Some(level) = level else { continue };
+            for e in row.iter().filter(|e| reaches(e, level)) {
+                if let (across, _, _, Some(i)) = e {
+                    suggestions[*i].at = match horizontal {
+                        true => Point::new(level, *across),
+                        false => Point::new(*across, level),
+                    };
+                }
+            }
+        }
+    }
 }
 
 /// Wires that cross a location boundary with no terminal on them and no
@@ -326,7 +407,7 @@ pub fn suggest_terminals_with(project: &Project, grouping: Grouping) -> Vec<Sugg
         } else {
             (da, db, w.from, pa)
         };
-        let Some(at) = midpoint_of_longest_stretch(project, w.id) else {
+        let Some(at) = longest_stretch(project, w.id).map(middle) else {
             continue;
         };
         let class = class_of_wire(project, &netlist, w);
@@ -372,12 +453,14 @@ pub fn suggest_terminals_with(project: &Project, grouping: Grouping) -> Vec<Sugg
         .filter(|(connection, _)| !declined.contains(connection))
         .map(|(_, (_, i))| i)
         .collect();
-    found
+    let mut kept: Vec<Suggestion> = found
         .iter()
         .enumerate()
         .filter(|(i, _)| keep.contains(i))
         .map(|(_, (.., s))| s.clone())
-        .collect()
+        .collect();
+    align_rows(project, &mut kept);
+    kept
 }
 
 /// Page index, on a horizontal wire, then the main and the cross axis.
