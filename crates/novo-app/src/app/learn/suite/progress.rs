@@ -149,6 +149,25 @@ impl NovoApp {
                         earned.extend(certificate(title, catalog.level_lessons(programme)));
                     }
                 }
+                // The courses of the add-ons stand in no level; the same rule holds for them.
+                for path in self
+                    .learn
+                    .pack_reports
+                    .iter()
+                    .filter_map(|r| r.course.as_deref())
+                    .filter_map(|id| catalog.paths.iter().find(|p| p.id == id))
+                    .filter(|p| {
+                        !catalog
+                            .programmes
+                            .iter()
+                            .any(|g| g.courses.iter().any(|c| c.path.as_deref() == Some(&p.id)))
+                    })
+                {
+                    if catalog.path_written(path) {
+                        let lessons = catalog.path_lessons(path, false).collect();
+                        earned.extend(certificate(path.title(lang).to_owned(), lessons));
+                    }
+                }
                 if earned.is_empty() {
                     ui.weak(self.learn.say("certificate_none"));
                 } else {

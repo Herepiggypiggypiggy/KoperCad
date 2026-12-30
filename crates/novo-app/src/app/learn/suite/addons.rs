@@ -375,7 +375,26 @@ fn card_words(
         job.wrap.max_rows = 3;
         painter.layout_job(job)
     };
-    let narrow = width < NARROW;
+    // A name is never broken inside a word: where the longest one does not fit beside the
+    // drawing it takes a smaller size, and where that is not enough the drawing goes above.
+    let widest = |size: f32| {
+        card.name
+            .split_whitespace()
+            .map(|w| {
+                painter
+                    .layout_no_wrap(w.to_owned(), egui::FontId::proportional(size), m.ink)
+                    .size()
+                    .x
+            })
+            .fold(0.0, f32::max)
+    };
+    let beside_art = width - 16.0 - (art_h * 0.5).min(width * 0.3).clamp(52.0, 104.0) - 28.0;
+    let narrow = width < NARROW || widest(17.0) > beside_art;
+    let name_size = if !narrow && widest(20.0) <= beside_art {
+        20.0
+    } else {
+        17.0
+    };
     let size = if narrow {
         40.0
     } else {
@@ -391,7 +410,7 @@ fn card_words(
         egui::pos2(art.right() + 14.0, 34.0)
     };
     let text_w = width - at.x - 14.0;
-    let name = wrapped(&card.name, if narrow { 17.0 } else { 20.0 }, m.ink, text_w);
+    let name = wrapped(&card.name, name_size, m.ink, text_w);
     let kind_at = egui::pos2(at.x, at.y + name.size().y + 4.0);
     let kind = wrapped(kind, 12.5, m.text, text_w);
     let content = art.bottom().max(kind_at.y + kind.size().y);
@@ -543,6 +562,45 @@ mod tests {
             assert!(top >= 0.0, "{view}: {top}");
         }
         assert!(first_screen(340.0, card_height(340.0)).0 > 340.0);
+    }
+
+    #[test]
+    fn a_long_dutch_name_is_never_broken_inside_a_word() {
+        let ctx = egui::Context::default();
+        novo_theme::apply(&ctx);
+        let names = ["MCC en schakelmateriaal", "Transportbanden en verpakking"];
+        // The first frame takes the fonts in.
+        for _ in 0..2 {
+            let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
+                for name in names {
+                    for width in (184..=330).step_by(4) {
+                        let card = Card {
+                            id: "mcc-kit".to_owned(),
+                            name: name.to_owned(),
+                            state: State::NotInstalled,
+                        };
+                        let words = card_words(
+                            ui,
+                            (width as f32, 155.0),
+                            &card,
+                            "Cursus",
+                            "Nog niet",
+                            None,
+                        );
+                        let rows: Vec<String> =
+                            words.name.1.rows.iter().map(|r| r.text()).collect();
+                        let whole: Vec<&str> =
+                            rows.iter().flat_map(|r| r.split_whitespace()).collect();
+                        assert_eq!(
+                            whole,
+                            name.split_whitespace().collect::<Vec<_>>(),
+                            "{width}: {rows:?}"
+                        );
+                    }
+                }
+            });
+            output.textures_delta.clear();
+        }
     }
 
     #[test]

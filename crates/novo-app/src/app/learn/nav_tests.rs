@@ -599,6 +599,38 @@ fn a_finished_course_gives_a_certificate_pdf() {
 }
 
 #[test]
+fn a_finished_add_on_course_gives_a_certificate_too() {
+    let mut lv = Lv::start("placing-parts");
+    let learn = &mut lv.d.app.learn;
+    // A course that stands in no level, as an add-on's pack brings it.
+    let id = learn
+        .catalog
+        .paths
+        .iter()
+        .find_map(|p| p.lessons.first().cloned())
+        .expect("a path with lessons");
+    let mut path = learn.catalog.paths[0].clone();
+    path.id = "test-kit".to_owned();
+    path.title = "Test kit course".to_owned();
+    path.lessons = vec![id.clone()];
+    learn.catalog.paths.push(path);
+    learn.pack_reports.push(novo_learn::PackReport {
+        addon_id: "test-kit".to_owned(),
+        course: Some("test-kit".to_owned()),
+        ..Default::default()
+    });
+    open_window(&mut lv, None, None);
+    click(&mut lv, "my progress");
+    lv.d.app.learn.skip_through_for_test(&id);
+    lv.frames(2);
+    assert!(!painted(&mut lv).contains("Test kit course"));
+    lv.d.app.learn.complete_for_test(&id);
+    lv.frames(2);
+    let shown = painted(&mut lv);
+    assert!(shown.contains("Test kit course"), "{shown}");
+}
+
+#[test]
 fn a_search_for_a_goal_reaches_into_the_steps() {
     use crate::app::learn::suite::{Section, search_words};
     let lv = Lv::start("placing-parts");

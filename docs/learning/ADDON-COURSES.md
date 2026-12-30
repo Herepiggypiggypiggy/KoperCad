@@ -37,9 +37,9 @@ Rules:
 - Each lesson is walked by hand by someone other than its writer.
 - A kit with no `paths.toml` shows "Course in preparation" on its card.
 
-The card's element, colour and name are in the program (`novo_theme::metals::addon`,
-`addon_name_<id>` in `assets/lessons/ui.toml`). A new kit is added there and in `KITS`
-(`crates/novo-app/src/app/learn/suite/addons.rs`).
+The card's colour, drawing and name are in the program (`novo_theme::metals::addon`,
+`novo_theme::addon_art`, `addon_name_<id>` in `assets/lessons/ui.toml`). A new kit is added
+there and in `KITS` (`crates/novo-app/src/app/learn/suite/addons.rs`).
 
 ## Pilot: Process and pumping
 

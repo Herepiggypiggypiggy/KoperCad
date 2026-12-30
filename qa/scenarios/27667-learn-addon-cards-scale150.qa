@@ -1,6 +1,6 @@
 @title Learn home at interface scale 150%: add-on cards keep their words apart
 @area Learn
-@sizes 1366x768
+@sizes 1366x768 1920x1080
 # Guard: at this scale a card is under 200 wide and the level tiles used to start above the page.
 open_starter_example
 wait 20
