@@ -1,0 +1,37 @@
+@title Crane kit: signal points of the default crane stand clear of the wires
+@area Add-ons
+@env KOPERCAD_MENU_NAMES=1
+# PW-B-106: points stacked in one column let wires run through each other and through the signal names.
+# The default crane's pages with such points, opened from the kit, one picture each.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Open example: default crane
+wait 8
+key Enter
+wait 60
+expect "Incoming supply and main switch"
+key PageDown
+key PageDown
+key PageDown
+wait 10
+expect "E-stop chain, safety relay"
+shot page-4-estop
+key PageDown
+wait 10
+shot page-5-control-on
+key PageDown
+key PageDown
+wait 10
+shot page-6-operator-interface
+key PageDown
+key PageDown
+key PageDown
+key PageDown
+key PageDown
+key PageDown
+wait 10
+shot page-13-crab-control
+check_layout
