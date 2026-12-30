@@ -977,6 +977,10 @@ fn monitor(ui: &mut egui::Ui, looped: &mut ClosedLoop, cpu: &mut CpuUi, text: &s
                 .runtime_mut()
                 .write_text(&cpu.watch_pick, &cpu.watch_value)
                 .err();
+            if cpu.watch_note.is_none() {
+                // Written: the table now shows the value, the field is free for the next one.
+                cpu.watch_value.clear();
+            }
         }
     });
     if let Some(note) = &cpu.watch_note {
@@ -988,7 +992,7 @@ fn monitor(ui: &mut egui::Ui, looped: &mut ClosedLoop, cpu: &mut CpuUi, text: &s
             std::slice::from_ref(note),
         );
     } else {
-        ui.weak("Write TRUE, 12, 2.5 or T#2s by type. A written value stays until the program writes it again. It is not part of a recording, so a replay of this run can differ.");
+        ui.weak("Write TRUE, 12, 2.5 or T#2s by type. A written value stays until the program writes it again; an input at a drawn address is read from the field again on the next scan. It is not part of a recording, so a replay of this run can differ.");
     }
     let goto = why_block(ui, looped.bench.runtime(), cpu, text);
     let needle = cpu.watch_filter.trim().to_lowercase();

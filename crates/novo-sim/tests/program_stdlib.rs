@@ -315,3 +315,25 @@ fn the_starter_detects_a_welded_contactor_and_an_overload() {
     scans(&mut r, 2);
     assert!(flag(&r, "flt"));
 }
+
+#[test]
+fn pid_with_a_negative_kp_does_not_wind_up_either() {
+    // Cooling: a negative kp, so a positive pv above sp drives the output up.
+    let mut r = rt(&["PID"], PID_PROGRAM);
+    set(&mut r, "kp", Value::Real(-2.0));
+    set(&mut r, "ti", Value::Real(1.0));
+    set(&mut r, "sp", Value::Real(0.0));
+    set(&mut r, "pv", Value::Real(60.0));
+    for _ in 0..500 {
+        r.scan(100_000).unwrap();
+    }
+    assert_eq!(real(&r, "out"), 100.0, "raw 120 sits at the top limit");
+    // The process comes back: with no windup the output leaves the limit at once.
+    set(&mut r, "pv", Value::Real(40.0));
+    r.scan(100_000).unwrap();
+    assert!(
+        (real(&r, "out") - 88.0).abs() < 0.5,
+        "80 from kp plus this scan's 8 of integral: {}",
+        real(&r, "out")
+    );
+}

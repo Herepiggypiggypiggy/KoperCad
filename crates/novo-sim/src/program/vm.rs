@@ -73,6 +73,14 @@ pub struct Adopted {
     pub removed: Vec<String>,
     /// Same name, different type: not carried over.
     pub retyped: Vec<String>,
+    /// Constants whose declared value changed: the new value is used.
+    pub constants: Vec<String>,
+    /// Outputs of the old program that the new text no longer has: they are off now.
+    pub outputs_off: Vec<String>,
+    /// The contacts that detect an edge (`R_TRIG`-like ladder contacts) cannot be matched to the old
+    /// ones, because their number or order changed: they start with no memory, so an input that is
+    /// already on can give one edge.
+    pub edge_memory_reset: bool,
 }
 
 impl Adopted {
@@ -99,6 +107,18 @@ impl Adopted {
                 "; type changed, restarted: {}",
                 list(&self.retyped)
             ));
+        }
+        if !self.constants.is_empty() {
+            s.push_str(&format!("; constant changed: {}", list(&self.constants)));
+        }
+        if !self.outputs_off.is_empty() {
+            s.push_str(&format!(
+                "; output gone, now off: {}",
+                list(&self.outputs_off)
+            ));
+        }
+        if self.edge_memory_reset {
+            s.push_str("; edge contacts restarted, one held input can give one edge");
         }
         s
     }
@@ -202,15 +222,33 @@ impl Runtime {
             .map(|(i, d)| (d.name.as_str(), i))
             .collect();
         let mut used = vec![false; old.cells.len()];
+        // Compiler-made variables (edge memory) are numbered `__1`, `__2`, ...: they belong to the
+        // same contact only while the whole list of them is unchanged.
+        let hidden_types = |r: &Runtime| -> Vec<VarType> {
+            r.program
+                .vars
+                .iter()
+                .filter(|d| d.hidden)
+                .map(|d| d.ty.clone())
+                .collect()
+        };
+        let same_hidden = hidden_types(self) == hidden_types(old);
+        if !same_hidden && !hidden_types(self).is_empty() {
+            report.edge_memory_reset = true;
+        }
         for (i, decl) in self.program.vars.iter().enumerate() {
             if decl.hidden {
-                if let Some(&j) = by_name.get(decl.name.as_str()) {
+                if same_hidden && let Some(&j) = by_name.get(decl.name.as_str()) {
                     used[j] = true;
-                    if let (Some(Cell::Val(t1, _)), Some(Cell::Val(t2, v))) =
-                        (self.cells.get(i), old.cells.get(j))
-                        && t1 == t2
-                    {
-                        self.cells[i] = Cell::Val(*t2, *v);
+                    match (self.cells.get(i), old.cells.get(j)) {
+                        (Some(Cell::Val(t1, _)), Some(Cell::Val(t2, v))) if t1 == t2 => {
+                            self.cells[i] = Cell::Val(*t2, *v);
+                        }
+                        // An edge contact is a hidden block (R_TRIG, F_TRIG): its last input.
+                        (Some(Cell::Block(b1)), Some(Cell::Block(b2))) if b1.kind == b2.kind => {
+                            self.cells[i] = Cell::Block(b2.clone());
+                        }
+                        _ => {}
                     }
                 }
                 continue;
@@ -220,6 +258,15 @@ impl Runtime {
                 continue;
             };
             used[j] = true;
+            if decl.constant {
+                // A constant is part of the text: the new value counts.
+                if let (Cell::Val(_, new), Cell::Val(_, was)) = (&self.cells[i], &old.cells[j])
+                    && new != was
+                {
+                    report.constants.push(decl.name.clone());
+                }
+                continue;
+            }
             match (&self.cells[i], &old.cells[j]) {
                 (Cell::Val(t1, _), Cell::Val(t2, v)) if t1 == t2 => {
                     self.cells[i] = Cell::Val(*t2, *v);
@@ -238,8 +285,22 @@ impl Runtime {
             }
         }
         self.inputs = old.inputs.clone();
-        self.outputs = old.outputs.clone();
-        self.memory = old.memory.clone();
+        // An output or marker the new text no longer has is off: nothing writes it any more, so
+        // keeping its image could leave a contactor on until the next restart.
+        for a in old.outputs.keys() {
+            if self.program.addresses.contains(a) {
+                if let Some(v) = old.outputs.get(a) {
+                    self.outputs.insert(*a, *v);
+                }
+            } else {
+                report.outputs_off.push(a.to_string());
+            }
+        }
+        for (a, v) in old.memory.iter() {
+            if self.program.addresses.contains(a) {
+                self.memory.insert(*a, *v);
+            }
+        }
         self.now_us = old.now_us;
         self.scans = old.scans;
         self.loop_limit = old.loop_limit;

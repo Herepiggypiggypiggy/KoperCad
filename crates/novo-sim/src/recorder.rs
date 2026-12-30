@@ -345,6 +345,15 @@ impl Recorder {
             return;
         }
         let t = self.now;
+        // A switch row whose variable is not sampled any more (the CPU stopped, or the variable
+        // was unticked) goes low instead of staying drawn on for as long as the recorder runs.
+        for (name, row) in &mut self.program {
+            if let ProgramRow::Digital(c) = row
+                && !values.iter().any(|(n, _)| n == name)
+            {
+                c.set(t, Level::Low);
+            }
+        }
         for (name, v) in values {
             match v {
                 ProgramValue::Bool(on) => {

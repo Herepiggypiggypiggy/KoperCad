@@ -339,3 +339,27 @@ fn program_variables_are_recorded_on_the_circuit_clock_and_shown_with_it() {
     let csv = to_csv(&diagram);
     assert!(csv.contains("run_cmd") && csv.contains("speed"), "{csv}");
 }
+
+#[test]
+fn a_program_switch_row_goes_low_when_the_program_stops_sampling_it() {
+    use novo_sim::recorder::ProgramValue;
+    let mut b = Bench::new(star_delta());
+    for _ in 0..10 {
+        b.frame();
+        b.recorder
+            .sample_program(&[("run_cmd".to_owned(), ProgramValue::Bool(true))]);
+    }
+    // The CPU stops: nothing is sampled any more, the row must not stay drawn on.
+    for _ in 0..10 {
+        b.frame();
+        b.recorder.sample_program(&[]);
+    }
+    let (diagram, _) = b.recorder.diagram_with(|_| true, |_| true, |_| true);
+    let row = diagram.channel("run_cmd").expect("the switch row");
+    assert_eq!(
+        row.edges.last().map(|e| e.1),
+        Some(Level::Low),
+        "after Stop the row ends low: {:?}",
+        row.edges
+    );
+}

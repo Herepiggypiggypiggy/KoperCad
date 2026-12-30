@@ -95,3 +95,76 @@ fn a_snapshot_of_another_program_is_refused() {
     c.online_change(Program::parse(V2).unwrap());
     assert!(!c.restore_state(&snap), "the program changed since");
 }
+
+fn out_on(c: &Controller, address: &str) -> bool {
+    use novo_sim::program::Address;
+    c.runtime().output_bool(Address::parse(address).unwrap())
+}
+
+#[test]
+fn an_output_the_new_text_no_longer_has_goes_off() {
+    let v1 = "PROGRAM P\nVAR run AT %QX0.0 : BOOL; lamp AT %QX0.1 : BOOL; END_VAR\nrun := TRUE;\nlamp := TRUE;\nEND_PROGRAM";
+    let v2 = "PROGRAM P\nVAR run AT %QX0.0 : BOOL; END_VAR\nrun := TRUE;\nEND_PROGRAM";
+    let mut c = ctrl(v1);
+    c.scan(&IoImage::new());
+    assert!(out_on(&c, "%QX0.0") && out_on(&c, "%QX0.1"));
+    let r = c.online_change(Program::parse(v2).unwrap());
+    c.scan(&IoImage::new());
+    assert!(
+        out_on(&c, "%QX0.0"),
+        "the output that is still there keeps running"
+    );
+    assert!(
+        !out_on(&c, "%QX0.1"),
+        "a contactor whose line was deleted must not stay on"
+    );
+    assert_eq!(r.outputs_off, ["%QX0.1"]);
+    assert!(
+        r.summary().contains("output gone, now off: %QX0.1"),
+        "{}",
+        r.summary()
+    );
+}
+
+#[test]
+fn a_changed_constant_uses_the_new_value_and_is_listed() {
+    let v1 = "PROGRAM P\nVAR CONSTANT limit : INT := 5; END_VAR\nVAR out : INT; END_VAR\nout := limit;\nEND_PROGRAM";
+    let v2 = "PROGRAM P\nVAR CONSTANT limit : INT := 9; END_VAR\nVAR out : INT; END_VAR\nout := limit;\nEND_PROGRAM";
+    let mut c = ctrl(v1);
+    c.scan(&IoImage::new());
+    assert_eq!(num(&c, "out"), 5.0);
+    let r = c.online_change(Program::parse(v2).unwrap());
+    c.scan(&IoImage::new());
+    assert_eq!(num(&c, "out"), 9.0, "the constant is part of the text");
+    assert_eq!(r.constants, ["limit"]);
+}
+
+#[test]
+fn an_edge_contact_keeps_its_memory_when_the_contacts_are_the_same_and_the_reset_is_listed_when_not()
+ {
+    let ladder = |extra: &str| {
+        format!(
+            "PROGRAM P\nVAR start AT %IX0.0 : BOOL; other AT %IX0.1 : BOOL; hits : INT; pulse : BOOL; END_VAR\nRUNG \"edge\"\n  {{ [P start] }} -- (pulse);\n{extra}\nEND_PROGRAM"
+        )
+    };
+    let v1 = ladder("");
+    let mut c = ctrl(&v1);
+    let mut io = IoImage::new();
+    io.insert("%IX0.0".into(), novo_sim::program::IoValue::Bool(true));
+    c.scan(&io);
+    c.scan(&io);
+    // Same contacts: start is held, so no new edge after the change.
+    let r = c.online_change(Program::parse(&ladder("(* a comment *)")).unwrap());
+    assert!(!r.edge_memory_reset, "{}", r.summary());
+    c.scan(&io);
+    assert_eq!(num(&c, "pulse"), 0.0, "the held input gave no false edge");
+    // A second edge contact before the first moves the numbering: listed, not silent.
+    let v3 = "PROGRAM P\nVAR start AT %IX0.0 : BOOL; other AT %IX0.1 : BOOL; pulse : BOOL; p2 : BOOL; END_VAR\nRUNG \"a\"\n  { [P other] } -- (p2);\nRUNG \"edge\"\n  { [P start] } -- (pulse);\nEND_PROGRAM";
+    let r = c.online_change(Program::parse(v3).unwrap());
+    assert!(r.edge_memory_reset);
+    assert!(
+        r.summary().contains("edge contacts restarted"),
+        "{}",
+        r.summary()
+    );
+}

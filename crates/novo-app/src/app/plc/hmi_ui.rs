@@ -46,7 +46,8 @@ pub(super) struct HmiUi {
     toggled: BTreeSet<String>,
     /// What the operator typed into each setpoint, by target variable, and the writes waiting for
     /// the next scan.
-    edits: BTreeMap<String, f64>,
+    /// The number shown, and whether the operator is typing in the field right now.
+    edits: BTreeMap<String, (f64, bool)>,
     pending: Vec<(String, f64)>,
 }
 
@@ -98,6 +99,9 @@ impl HmiUi {
         }
     }
 }
+
+/// Typed setpoint values and whether the field is being edited.
+type Edits = BTreeMap<String, (f64, bool)>;
 
 fn class_color(class: AlarmClass) -> egui::Color32 {
     let p = crate::theme::ui_palette();
@@ -181,7 +185,7 @@ fn panel_view(
     panel: &novo_sim::program::alarms::Panel,
     ctrl: &Controller,
     (down, toggled): (&mut BTreeSet<String>, &mut BTreeSet<String>),
-    (edits, pending): (&mut BTreeMap<String, f64>, &mut Vec<(String, f64)>),
+    (edits, pending): (&mut Edits, &mut Vec<(String, f64)>),
 ) {
     let p = crate::theme::ui_palette();
     ui.add_space(4.0);
@@ -226,18 +230,25 @@ fn panel_view(
                     hi,
                     unit,
                 } => {
-                    let value = edits
-                        .entry(target.clone())
-                        .or_insert_with(|| ctrl.read(&Signal::parse(target)).unwrap_or(*lo));
+                    // The field shows what the program holds now (a watch-table write, a snapshot
+                    // or the program itself may have changed it) until the operator starts typing.
+                    let live = ctrl.read(&Signal::parse(target)).unwrap_or(*lo);
+                    let entry = edits.entry(target.clone()).or_insert((live, false));
+                    if !entry.1 {
+                        entry.0 = live;
+                    }
                     ui.label(label);
                     let r = ui.add(
-                        novo_theme::kit::NumberField::new(value)
+                        novo_theme::kit::NumberField::new(&mut entry.0)
                             .unit(unit)
                             .range(*lo..=*hi)
                             .width(70.0),
                     );
                     if novo_theme::kit::number_committed(ui, &r) {
-                        pending.push((target.clone(), *value));
+                        pending.push((target.clone(), entry.0));
+                        entry.1 = false;
+                    } else {
+                        entry.1 = r.has_focus() || r.dragged();
                     }
                     ui.add_space(8.0);
                 }

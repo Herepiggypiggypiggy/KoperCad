@@ -251,3 +251,49 @@ fn a_block_with_a_ladder_body_is_refused_with_its_name() {
         "a ladder body in a block is not written"
     );
 }
+
+#[test]
+fn comments_behind_declarations_do_not_end_up_in_names_or_types() {
+    let src = "PROGRAM Motor\nVAR\n    start AT %IX0.0 : BOOL; (* S1 start, NO *)\n    stop_ok\tAT\t%IX0.1 : BOOL; // NC stop\n    run AT %QX0.0 : BOOL;\nEND_VAR\nrun := start OR run;\nEND_PROGRAM\n";
+    let xml = plcopen::write(src).unwrap();
+    assert!(xml.contains("name=\"start\""), "{xml}");
+    assert!(xml.contains("name=\"stop_ok\""), "{xml}");
+    assert!(
+        xml.contains("address=\"%IX0.1\""),
+        "a tab before AT keeps the address: {xml}"
+    );
+    assert!(
+        !xml.contains("S1 start") && !xml.contains("NC stop"),
+        "{xml}"
+    );
+    let back = plcopen::read(&xml).unwrap();
+    let text = back.program_source(None).unwrap();
+    Program::parse(&text).unwrap_or_else(|e| panic!("{e}\n{text}"));
+}
+
+#[test]
+fn comments_in_fields_enum_items_and_a_return_type_are_dropped() {
+    let src = "TYPE Tank : STRUCT\n    level : INT; (* mm *)\n    limit : INT := 50; // max\nEND_STRUCT END_TYPE\nTYPE Mode : (idle, (* waiting *) filling, done); END_TYPE\nFUNCTION F : INT (* note *)\nVAR_INPUT a : INT; END_VAR\nF := a;\nEND_FUNCTION\nPROGRAM P\nVAR t : Tank; END_VAR\nt.level := F(a := 1);\nEND_PROGRAM\n";
+    let xml = plcopen::write(src).unwrap_or_else(|e| panic!("{e}"));
+    assert!(
+        xml.contains("name=\"level\"") && xml.contains("name=\"limit\""),
+        "{xml}"
+    );
+    assert!(xml.contains("<value name=\"filling\"/>"), "{xml}");
+    assert!(xml.contains("<returnType><INT/></returnType>"), "{xml}");
+    assert!(
+        !xml.contains("mm") && !xml.contains("waiting") && !xml.contains("note"),
+        "{xml}"
+    );
+}
+
+#[test]
+fn an_indented_or_crlf_il_body_is_refused_and_an_st_line_starting_with_sfc_is_not() {
+    let il = "PROGRAM P\r\nVAR a : BOOL; END_VAR\r\n  IL\r\n  LD a\r\n  ST a\r\nEND_PROGRAM\r\n";
+    assert!(
+        plcopen::write(il).is_err(),
+        "IL with CRLF and an indent is not Structured Text"
+    );
+    let st = "PROGRAM P\nVAR sfcReady : BOOL; END_VAR\nsfcReady := TRUE;\nEND_PROGRAM\n";
+    plcopen::write(st).unwrap_or_else(|e| panic!("an ST line may start with sfc: {e}"));
+}

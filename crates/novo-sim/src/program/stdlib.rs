@@ -156,7 +156,8 @@ pub const PID: LibBlock = LibBlock {
     source: "\
 (* PID, positional form: out = kp * (err + integral(err) / ti + td * d err / dt), limited to
    [out_min, out_max]. ti = 0 turns the integral off, td = 0 the derivative. The integral stops
-   while the output sits at a limit and the error pushes it further (anti-windup). In manual the
+   while the output sits at a limit and the integral would push it further (anti-windup; the test
+   is on the change of the integral, so a negative kp for cooling works the same). In manual the
    output follows man_out and the integral is set so that the change back to automatic is smooth. *)
 FUNCTION_BLOCK PID
 VAR_INPUT
@@ -187,12 +188,12 @@ ELSIF dt > 0.0 THEN
     END_IF;
     raw := kp * err + cand + kp * deriv;
     IF raw > out_max THEN
-        IF err < 0.0 THEN
+        IF cand < integ THEN
             integ := cand;
         END_IF;
         out := out_max;
     ELSIF raw < out_min THEN
-        IF err > 0.0 THEN
+        IF cand > integ THEN
             integ := cand;
         END_IF;
         out := out_min;

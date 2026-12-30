@@ -95,36 +95,125 @@ fn operands(rt: &Runtime, text: &str) -> Vec<(String, String)> {
     seen
 }
 
+/// Index in `line` of every statement that assigns `target`: `target := ...` at the start of the
+/// line or after `;`, `THEN`, `ELSE`, `DO`, `OF` or a case label's `:` (several statements on a line).
+fn st_assignments(line: &str, target: &str) -> Vec<usize> {
+    let b = line.as_bytes();
+    let lower = line.to_ascii_lowercase();
+    let mut found = Vec::new();
+    let mut from = 0;
+    while let Some(p) = lower[from..].find(":=") {
+        let at = from + p;
+        from = at + 2;
+        // The identifier just before `:=` (blanks allowed between).
+        let mut end = at;
+        while end > 0 && b[end - 1] == b' ' {
+            end -= 1;
+        }
+        let mut start = end;
+        while start > 0
+            && (b[start - 1].is_ascii_alphanumeric()
+                || b[start - 1] == b'_'
+                || b[start - 1] == b'.')
+        {
+            start -= 1;
+        }
+        if start == end || lower[start..end] != *target {
+            continue;
+        }
+        // What stands before it: nothing, `;`, a label `:` or one of the words that open a statement.
+        let before = lower[..start].trim_end();
+        let opens = before.is_empty()
+            || before.ends_with(';')
+            || before.ends_with(':')
+            || ["then", "else", "do", "of"].iter().any(|w| {
+                before.ends_with(w)
+                    && !before[..before.len() - w.len()]
+                        .ends_with(|c: char| c.is_ascii_alphanumeric() || c == '_')
+            });
+        if opens {
+            found.push(start);
+        }
+    }
+    found
+}
+
+/// Where in a ladder rung line the coil of `target` starts: `(name)`, `( name )`, `(S name)`,
+/// `(R name)`, `(/name)`. Only after the last `--` of the line, so a function call such as
+/// `y := NOT (x);` in Structured Text is not taken for a coil.
+fn ladder_coil(line: &str, target: &str) -> Option<usize> {
+    let lower = line.to_ascii_lowercase();
+    let last_dash = lower.rfind("--")?;
+    let mut from = last_dash;
+    while let Some(p) = lower[from..].find('(') {
+        let open = from + p;
+        let rest = &lower[open + 1..];
+        let close = rest.find(')')?;
+        let inner = rest[..close].trim();
+        let inner = inner
+            .strip_prefix("s ")
+            .or_else(|| inner.strip_prefix("r "))
+            .or_else(|| inner.strip_prefix('/'))
+            .unwrap_or(inner)
+            .trim();
+        if inner == target {
+            return Some(open);
+        }
+        from = open + 1;
+    }
+    None
+}
+
+/// Instruction List stores of `target`: `ST name`, `STN name`, `S name`, `R name`.
+fn il_store(line: &str, target: &str) -> bool {
+    let t = line.trim().to_ascii_lowercase();
+    let t = t.trim_end_matches(';').trim();
+    ["st ", "stn ", "s ", "r "]
+        .iter()
+        .any(|op| t.strip_prefix(op).is_some_and(|rest| rest.trim() == target))
+}
+
 /// The statements of `source` that write `name`, with the value of each operand in `rt` now.
 /// Empty when the program text has none.
 pub fn why(source: &str, rt: &Runtime, name: &str) -> Vec<WhyLine> {
     let lines: Vec<String> = source.lines().map(strip).collect();
     let target = name.to_ascii_lowercase();
     let mut out = Vec::new();
+    let mut in_var = false;
     let mut i = 0;
     while i < lines.len() {
         let t = lines[i].trim();
-        let lower = t.to_ascii_lowercase();
-        // Structured Text: `name := ...;`, possibly over several lines.
-        if let Some(rest) = lower.strip_prefix(&target)
-            && rest.trim_start().starts_with(":=")
-            && !t.contains("VAR")
-        {
-            let mut text = t.to_owned();
+        let upper = t.to_ascii_uppercase();
+        // Declarations are not statements: skip a VAR ... END_VAR section.
+        let opens_var = upper == "VAR"
+            || [
+                "VAR ",
+                "VAR_INPUT",
+                "VAR_OUTPUT",
+                "VAR_IN_OUT",
+                "VAR_GLOBAL",
+            ]
+            .iter()
+            .any(|k| upper.starts_with(k));
+        if opens_var || in_var {
+            in_var = !upper.contains("END_VAR");
+            i += 1;
+            continue;
+        }
+        if let Some(start) = st_assignments(t, &target).first().copied() {
+            let mut text = t[start..].to_owned();
             let first = i;
             while !text.contains(';') && i + 1 < lines.len() {
                 i += 1;
                 text.push(' ');
                 text.push_str(lines[i].trim());
             }
-            let rhs = text
-                .split_once(":=")
-                .map_or("", |p| p.1)
-                .trim_end_matches(';');
+            let stmt = text.split(';').next().unwrap_or("").to_owned();
+            let rhs = stmt.split_once(":=").map_or("", |p| p.1).to_owned();
             out.push(WhyLine {
                 line: first as u32 + 1,
-                operands: operands(rt, rhs),
-                text: text.trim_end_matches(';').to_owned(),
+                operands: operands(rt, &rhs),
+                text: stmt.trim().to_owned(),
             });
         } else if let Some(coil) = ladder_coil(t, &target) {
             out.push(WhyLine {
@@ -132,24 +221,31 @@ pub fn why(source: &str, rt: &Runtime, name: &str) -> Vec<WhyLine> {
                 operands: operands(rt, &t[..coil]),
                 text: t.to_owned(),
             });
+        } else if il_store(t, &target) {
+            // The instructions since the previous store or blank line produce the stored value.
+            let mut from = i;
+            while from > 0 {
+                let prev = lines[from - 1].trim();
+                let up = prev.to_ascii_uppercase();
+                if prev.is_empty()
+                    || up == "IL"
+                    || up.starts_with("ST ")
+                    || up.starts_with("STN ")
+                    || up.starts_with("RUNG")
+                    || up.starts_with("END_")
+                {
+                    break;
+                }
+                from -= 1;
+            }
+            let chain: Vec<&str> = lines[from..=i].iter().map(|l| l.trim()).collect();
+            out.push(WhyLine {
+                line: i as u32 + 1,
+                operands: operands(rt, &chain[..chain.len() - 1].join(" ")),
+                text: chain.join("; ").trim_end_matches(';').to_owned(),
+            });
         }
         i += 1;
     }
     out
-}
-
-/// Where in a ladder line the coil of `target` starts: `(name)`, `(S name)`, `(R name)`, `(/name)`.
-fn ladder_coil(line: &str, target: &str) -> Option<usize> {
-    let lower = line.to_ascii_lowercase();
-    for form in [
-        format!("({target})"),
-        format!("(s {target})"),
-        format!("(r {target})"),
-        format!("(/{target})"),
-    ] {
-        if let Some(p) = lower.find(&form) {
-            return Some(p);
-        }
-    }
-    None
 }

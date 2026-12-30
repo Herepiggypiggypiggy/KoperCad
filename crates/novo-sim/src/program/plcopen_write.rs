@@ -70,6 +70,54 @@ fn masked(s: &str) -> String {
     String::from_utf8(out).unwrap_or_default()
 }
 
+/// The text without its comments (`(* .. *)` and `//`), string literals kept. A comment behind a
+/// declaration must not become the start of the next declaration's name.
+fn strip_comments(s: &str) -> String {
+    let b = s.as_bytes();
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'(' && b.get(i + 1) == Some(&b'*') {
+            let mut j = i + 2;
+            while j + 1 < b.len() && !(b[j] == b'*' && b[j + 1] == b')') {
+                j += 1;
+            }
+            i = (j + 2).min(b.len());
+            out.push(b' ');
+        } else if b[i] == b'/' && b.get(i + 1) == Some(&b'/') {
+            while i < b.len() && b[i] != b'\n' {
+                i += 1;
+            }
+        } else if b[i] == b'\'' {
+            let start = i;
+            i += 1;
+            while i < b.len() && b[i] != b'\'' && b[i] != b'\n' {
+                if b[i] == b'$' {
+                    i += 1;
+                }
+                i += 1;
+            }
+            i = (i + 1).min(b.len());
+            out.extend_from_slice(&b[start..i]);
+        } else {
+            out.push(b[i]);
+            i += 1;
+        }
+    }
+    String::from_utf8(out).unwrap_or_default()
+}
+
+/// Where ` AT ` stands in `head` (any blank, also a tab, on both sides), if it does.
+fn find_at(head_masked_upper: &str) -> Option<usize> {
+    let b = head_masked_upper.as_bytes();
+    (1..b.len().saturating_sub(2)).find(|&i| {
+        b[i].is_ascii_whitespace()
+            && b[i + 1] == b'A'
+            && b[i + 2] == b'T'
+            && b.get(i + 3).is_some_and(|c| c.is_ascii_whitespace())
+    })
+}
+
 fn words(masked: &str) -> Vec<Word> {
     let b = masked.as_bytes();
     let mut out = Vec::new();
@@ -165,7 +213,9 @@ fn statements<'a>(text: &'a str, m: &str) -> Vec<&'a str> {
 fn parse_decls(source: &str, text: &str) -> Result<Vec<Decl>, ParseError> {
     let m = masked(text);
     let mut out = Vec::new();
-    for st in statements(text, &m) {
+    for st_raw in statements(text, &m) {
+        let st_clean = strip_comments(st_raw);
+        let st = st_clean.as_str();
         let sm = masked(st);
         if sm.trim().is_empty() {
             continue;
@@ -176,7 +226,7 @@ fn parse_decls(source: &str, text: &str) -> Result<Vec<Decl>, ParseError> {
             .map(|(i, _)| i);
         let Some(colon) = colon else {
             return Err(xml_err(
-                line_of(source, source.find(st.trim()).unwrap_or(0)),
+                line_of(source, source.find(st_raw.trim()).unwrap_or(0)),
                 format!("cannot read the declaration `{}`", st.trim()),
             ));
         };
@@ -191,7 +241,7 @@ fn parse_decls(source: &str, text: &str) -> Result<Vec<Decl>, ParseError> {
             None => (tail.trim().to_owned(), None),
         };
         // `a, b AT %IX0.0` : names and an optional address.
-        let (names_part, address) = match masked(head).to_ascii_uppercase().find(" AT ") {
+        let (names_part, address) = match find_at(&masked(head).to_ascii_uppercase()) {
             Some(p) => (&head[..p], Some(head[p + 4..].trim().to_owned())),
             None => (head, None),
         };
@@ -296,7 +346,7 @@ fn data_type_xml(source: &str, u: &Unit) -> Result<String, ParseError> {
     } else if let Some(open) = am.find('(') {
         let close = am.rfind(')').unwrap_or(am.len());
         x.push_str("<enum><values>");
-        for item in after[open + 1..close].split(',') {
+        for item in strip_comments(&after[open + 1..close]).split(',') {
             let item = item.trim();
             if item.is_empty() {
                 continue;
@@ -347,7 +397,8 @@ fn pou_xml(source: &str, u: &Unit) -> Result<String, ParseError> {
         // `FUNCTION name : type`
         let after = &text[body_from..];
         let line_end = after.find('\n').unwrap_or(after.len());
-        let head = after[..line_end].trim();
+        let head_clean = strip_comments(&after[..line_end]);
+        let head = head_clean.trim();
         if let Some(t) = head.strip_prefix(':') {
             return_type = Some(t.trim().trim_end_matches(';').trim().to_owned());
             body_from += line_end;
@@ -400,14 +451,13 @@ fn pou_xml(source: &str, u: &Unit) -> Result<String, ParseError> {
     }
     let close_at = ws.last().map_or(text.len(), |w| w.start);
     let body = text[body_from.min(close_at)..close_at].trim_matches('\n');
-    let body_upper = format!("\n{}", masked(body).to_ascii_uppercase());
-    if ["\nSFC", "\nFBD", "\nIL\n", "\nRUNG"]
-        .iter()
-        .any(|k| body_upper.contains(k))
-        || body_upper
-            .lines()
-            .any(|l| l.trim_start().starts_with("RUNG ") || l.trim_start().starts_with("IL\n"))
-    {
+    let body_upper = masked(body).to_ascii_uppercase();
+    // A body of another language starts a line with its own word: `IL`, `SFC`, `FBD` or `RUNG ...`
+    // (indented or with CRLF line ends too), never an ST statement that begins with such letters.
+    if body_upper.lines().any(|l| {
+        let t = l.trim();
+        matches!(t, "IL" | "SFC" | "FBD") || t == "RUNG" || t.starts_with("RUNG ")
+    }) {
         return Err(xml_err(
             line_of(source, u.start),
             format!(

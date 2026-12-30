@@ -57,3 +57,46 @@ fn several_writers_all_show_and_literals_and_text_are_not_variables() {
     // Text in quotes is skipped.
     assert!(why(src, &r, "s")[0].operands.is_empty());
 }
+
+#[test]
+fn a_statement_after_then_on_one_line_and_a_name_in_a_var_word_are_found() {
+    let src = "PROGRAM P\nVAR stop AT %IX0.0 : BOOL; run AT %QX0.0 : BOOL; VAR1 : BOOL; END_VAR\nIF stop THEN run := FALSE; END_IF;\nrun := VAR1;\nEND_PROGRAM";
+    let r = rt(src, 1);
+    let w = why(src, &r, "run");
+    assert_eq!(w.len(), 2, "{w:?}");
+    assert_eq!((w[0].line, w[0].text.as_str()), (3, "run := FALSE"));
+    assert_eq!(
+        w[1].text, "run := VAR1",
+        "VAR1 is a name, not a declaration"
+    );
+    assert!(
+        why(src, &r, "stop").is_empty(),
+        "a declaration is not a writer"
+    );
+}
+
+#[test]
+fn a_function_call_with_the_name_inside_is_not_a_writer_of_it() {
+    let src = "PROGRAM P\nVAR x : BOOL; y : BOOL; z : BOOL; END_VAR\ny := NOT (x);\nz := NOT ( x );\nEND_PROGRAM";
+    let r = rt(src, 1);
+    assert!(why(src, &r, "x").is_empty(), "NOT (x) reads x");
+    assert_eq!(why(src, &r, "y").len(), 1);
+    let ladder = "PROGRAM P\nVAR a AT %IX0.0 : BOOL; q AT %QX0.0 : BOOL; END_VAR\nRUNG \"r\"\n  { [a] } -- ( q );\nEND_PROGRAM";
+    let r = rt(ladder, 1);
+    assert_eq!(
+        why(ladder, &r, "q").len(),
+        1,
+        "a coil with blanks inside is found"
+    );
+}
+
+#[test]
+fn instruction_list_stores_are_writers_too() {
+    let src = "PROGRAM P\nVAR a : INT := 2; b : INT := 3; sum : INT; END_VAR\nIL\n  LD a\n  ADD b\n  ST sum\nEND_IL\nEND_PROGRAM";
+    let r = rt(src, 1);
+    let w = why(src, &r, "sum");
+    assert_eq!(w.len(), 1, "{w:?}");
+    assert_eq!(w[0].line, 6);
+    let names: Vec<&str> = w[0].operands.iter().map(|o| o.0.as_str()).collect();
+    assert_eq!(names, ["a", "b"], "the instructions in front of the store");
+}
