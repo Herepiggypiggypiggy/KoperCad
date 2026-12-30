@@ -1,0 +1,22 @@
+name: Installer hang diagnosis
+on:
+  push:
+    branches: ["claude/installer-hang-diag"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diag:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: KoperCAD-windows-installer
+          path: dist
+          run-id: "52759387097"
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Update over a running copy, watched
+        shell: pwsh
+        run: diag/watch.ps1
