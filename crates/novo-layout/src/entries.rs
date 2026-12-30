@@ -118,6 +118,9 @@ pub fn gland_for(od_mm: f64) -> Option<GlandSize> {
         .copied()
 }
 
+/// The largest cable outside diameter any gland of the table clamps, mm; a bigger run gets a hole.
+pub const MAX_GLAND_OD_MM: f64 = 60.0;
+
 /// What an entry is: a gland of the table or a plain hole.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Size {

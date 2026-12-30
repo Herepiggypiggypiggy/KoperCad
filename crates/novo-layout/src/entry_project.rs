@@ -286,11 +286,17 @@ pub fn propose_entries(
     let mut names = existing.clone();
     let mut out = Vec::new();
     for (i, c) in rest.into_iter().enumerate() {
-        let size = c
-            .od_mm
-            .and_then(entries::gland_for)
-            .map(Size::Gland)
-            .unwrap_or(Size::Gland(gland("M25").unwrap_or(entries::GLANDS[0])));
+        // Above the largest gland (a run of busbar trunking, a very large cable) the wall gets a
+        // plain hole 10 mm wider than the run.
+        let size = match c.od_mm {
+            Some(od) if od > entries::MAX_GLAND_OD_MM => Size::Hole {
+                dia_mm: (od + 10.0).ceil(),
+            },
+            od => od
+                .and_then(entries::gland_for)
+                .map(Size::Gland)
+                .unwrap_or(Size::Gland(gland("M25").unwrap_or(entries::GLANDS[0]))),
+        };
         let name = next_name(&names);
         let x = if count == 1 {
             plate.width / 2.0

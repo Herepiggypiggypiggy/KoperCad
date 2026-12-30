@@ -38,6 +38,16 @@ pub const TERM: &str = "iec/terminals/terminal";
 pub const TERM_PE: &str = "iec/terminals/terminal_pe";
 pub const TERM_N: &str = "iec/terminals/terminal_n";
 
+/// What the supply cable is: the cross-section of one cable, the rating of the
+/// switch behind it and how many cables run in parallel (1 for one; 0 for busbar trunking, whose
+/// run has no cable cores).
+#[derive(Debug, Clone, Copy)]
+pub struct SupplyRun {
+    pub mm2: f64,
+    pub protection_a: Option<f64>,
+    pub parallel: u32,
+}
+
 /// Page "Incoming supply and 24 V": the supply terminals `X0`, the main
 /// switch `Q0`, the control supply breaker `Q10` and the 24 V power supply
 /// `G1`, in `cab` (`=DOR+CAB`). The supply cable is `{plant}-W0`, `mm2` big.
@@ -47,9 +57,13 @@ pub fn supply_page(
     cab: &str,
     plant: &str,
     x0: novo_core::DeviceId,
-    mm2: f64,
-    protection_a: Option<f64>,
+    run: SupplyRun,
 ) -> ModelResult<Vec<(String, String)>> {
+    let SupplyRun {
+        mm2,
+        protection_a,
+        parallel,
+    } = run;
     let mut supply_wires = Vec::new();
     let mut tb = Vec::new();
     for (i, (name, key)) in [
@@ -120,14 +134,26 @@ pub fn supply_page(
     let f0 = kit.feed_down(p.p0, (128.0, 160.0));
     kit.wire((g1, "L+"), (f24, "1"));
     kit.wire((g1, "L-"), (f0, "1"));
-    kit.cable(
+    let supply = kit.cable(
         &format!("{plant}-W0"),
         &["PE", "N", "L3", "L2", "L1"],
         &supply_wires.iter().rev().copied().collect::<Vec<_>>(),
         mm2,
-        12.0,
-        "Incoming supply cable",
+        12.0 * f64::from(parallel.max(1)),
+        &match parallel {
+            0 => "Incoming supply: busbar trunking".to_owned(),
+            1 => "Incoming supply cable".to_owned(),
+            n => format!("Incoming supply: {n} cables in parallel, drawn as one"),
+        },
     )?;
+    if parallel == 0 {
+        // Trunking has no cores to size and no cable to put in a gland.
+        kit.tx.update::<novo_core::Cable>(supply, |c| {
+            for core in &mut c.cores {
+                core.cross_section_mm2 = None;
+            }
+        })?;
+    }
     // With the switch rating known, the terminals are the block that holds the cable and the
     // current; a cable no block holds lands on the switch (the strip is marked `direct`).
     let mut blocks = Vec::new();

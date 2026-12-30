@@ -420,11 +420,38 @@ pub(super) const MAIN_SWITCH_A: [u32; 10] =
     [400, 630, 800, 1000, 1250, 1600, 2000, 2500, 3200, 4000];
 
 /// Cables 5G150 mm2 in parallel above the 400 A switch (planning values, not read from an
-/// installation standard: about 300 A per cable, to be checked); one is drawn, the note says how
-/// many the switch needs.
+/// installation standard: about 300 A per cable, to be checked). The page draws one line for all
+/// of them; the cable's length, the cable list and the bill of materials carry the real count.
 pub(super) fn parallel_cables(rated_a: u32) -> u32 {
     rated_a.div_ceil(300).max(2)
 }
+
+/// Most cables in parallel the planning ladder uses; a switch that needs more is fed by busbar
+/// trunking (a planning choice: many parallel cables are not a sensible supply).
+pub(super) const MAX_PARALLEL_CABLES: u32 = 4;
+
+/// The supply run of a main switch above 400 A: the planning article and the cross-section the
+/// drawn line stands for. Cables 5G150 in parallel up to `MAX_PARALLEL_CABLES`, busbar trunking
+/// above (its equivalent copper, 2 A per mm2, is only for the checks that compare a section).
+const TRUNKING: [(u32, &str); 6] = [
+    (1250, "BUSDUCT-1250A"),
+    (1600, "BUSDUCT-1600A"),
+    (2000, "BUSDUCT-2000A"),
+    (2500, "BUSDUCT-2500A"),
+    (3200, "BUSDUCT-3200A"),
+    (4000, "BUSDUCT-4000A"),
+];
+const SWITCHES: [(u32, &str); 9] = [
+    (630, "SD-3P-630A"),
+    (800, "SD-3P-800A"),
+    (1000, "SD-3P-1000A"),
+    (1250, "SD-3P-1250A"),
+    (1600, "SD-3P-1600A"),
+    (2000, "SD-3P-2000A"),
+    (2500, "SD-3P-2500A"),
+    (3200, "SD-3P-3200A"),
+    (4000, "SD-3P-4000A"),
+];
 
 /// The main switch and supply cable of a lineup with sections for an estimated demand in A and a
 /// supply short-circuit current in kA; `None` above the largest planning size. A 400 A incomer
@@ -447,8 +474,18 @@ pub(super) fn main_incomer_at(demand_a: f64, short_circuit_ka: f64) -> Option<In
             cable: "CABLE-5G120",
         });
     }
+    let article = SWITCHES.iter().find(|(a, _)| *a == rated_a)?.1;
+    if parallel_cables(rated_a) > MAX_PARALLEL_CABLES {
+        let cable = TRUNKING.iter().find(|(a, _)| *a == rated_a)?.1;
+        return Some(Incomer {
+            article,
+            rated_a,
+            supply_mm2: f64::from(rated_a) / 2.0,
+            cable,
+        });
+    }
     Some(Incomer {
-        article: Box::leak(format!("SD-3P-{rated_a}A").into_boxed_str()),
+        article,
         rated_a,
         supply_mm2: 150.0,
         cable: "CABLE-5G150",
@@ -640,7 +677,7 @@ pub fn lineup_from_rows(rows: &[FeederRow], supply: &SupplyInput) -> Result<From
     if spares > 0 {
         notes.push(format!(
             "{spares} spare feeder place(s) are drawn as blank modules (no wires) in {}, and the cabinet is sized with them",
-            if sectioned { "the first section" } else { "the enclosure" }
+            if sectioned { "their sections (as listed, or spread by load when the sections are automatic)" } else { "the enclosure" }
         ));
     }
     let demand = kw_total * 1.8 * supply.diversity;
@@ -715,8 +752,10 @@ give some of its rows another section"
             sections.len(),
             if sections.len() == 1 { "section" } else { "sections" },
             main.rated_a,
-            if main.rated_a > 400 {
-                format!("; the supply is {} cables 5G150 mm2 in parallel (planning), one is drawn", parallel_cables(main.rated_a))
+            if main.rated_a > 400 && main.cable.starts_with("BUSDUCT") {
+                format!("; the supply is busbar trunking {} A (planning: more than {MAX_PARALLEL_CABLES} cables in parallel are not a sensible supply)", main.rated_a)
+            } else if main.rated_a > 400 {
+                format!("; the supply is {} cables 5G150 mm2 in parallel (planning), drawn as one line; the cable list and the bill of materials carry all {}", parallel_cables(main.rated_a), parallel_cables(main.rated_a))
             } else {
                 String::new()
             }
@@ -833,4 +872,40 @@ Illustration only, not a verified design.",
         notes,
         config,
     })
+}
+
+#[cfg(test)]
+mod supply_run_tests {
+    use super::*;
+
+    #[test]
+    fn the_whole_ladder_has_a_real_supply() {
+        for rated in MAIN_SWITCH_A {
+            let demand = 0.8 * f64::from(rated);
+            let m = main_incomer_at(demand, 10.0).expect("every planning size has an incomer");
+            assert_eq!(m.rated_a, rated);
+            if rated <= 400 {
+                assert_eq!(m.parallel(), 1);
+                continue;
+            }
+            if parallel_cables(rated) > MAX_PARALLEL_CABLES {
+                // Busbar trunking of the rating itself, never one 150 mm2 cable.
+                assert_eq!(m.cable, format!("BUSDUCT-{rated}A"));
+                assert_eq!(m.parallel(), 1);
+            } else {
+                assert_eq!(m.cable, "CABLE-5G150");
+                assert_eq!(m.parallel(), parallel_cables(rated));
+                // The cables carry the current at about 300 A each.
+                assert!(f64::from(m.parallel()) * 300.0 >= f64::from(rated));
+            }
+        }
+    }
+
+    #[test]
+    fn a_4000_a_switch_is_trunking_and_a_500_a_demand_is_three_cables() {
+        let big = main_incomer_at(3200.0, 10.0).unwrap();
+        assert_eq!((big.rated_a, big.cable), (4000, "BUSDUCT-4000A"));
+        let mid = main_incomer_at(500.0, 10.0).unwrap();
+        assert_eq!((mid.rated_a, mid.parallel()), (630, 3));
+    }
 }

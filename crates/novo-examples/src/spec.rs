@@ -488,6 +488,11 @@ pub enum Block {
         /// not the strip's standard block.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         protection_a: Option<f64>,
+        /// How many cables run in parallel to carry the supply (the page draws one line for all of
+        /// them: `mm2` is the cross-section of one cable, the cable's length and description
+        /// state the count). Absent for a single cable.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        parallel: Option<u32>,
     },
     /// A direct-on-line motor feeder in a column of a page: motor protection breaker `Q{n}`,
     /// contactor `K{n}`, motor terminals `{n}U..{n}PE` on `strip`, the motor `M{n}` in the field and
