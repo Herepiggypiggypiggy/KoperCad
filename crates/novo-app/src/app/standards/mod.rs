@@ -11,6 +11,7 @@ use novo_core::Value;
 use super::NovoApp;
 use report::StandardsFormat;
 
+mod limits;
 pub(in crate::app) mod report;
 
 impl NovoApp {
@@ -50,6 +51,7 @@ impl NovoApp {
         // Controls a lesson points at: registered after the window, when the
         // project is no longer borrowed.
         let mut marks: Vec<(&'static str, egui::Rect, &'static str, bool)> = Vec::new();
+        let mut limit_edits = Vec::new();
         let mut open = true;
         super::panel::dialog(ctx, "Standards check", [640.0, 1000.0])
             .open(super::panel::esc(ctx, &mut open))
@@ -95,7 +97,7 @@ read the clauses in your own licensed copy.",
                 novo_theme::widgets::section_label(ui, "Assumptions");
                 // Wrapped: a row of fixed-width widgets wider than the pane would
                 // stretch the pane's body and every line below it with it.
-                ui.horizontal_wrapped(|ui| {
+                let assumptions = ui.horizontal_wrapped(|ui| {
                     ui.label("Wires with no installation method:");
                     let choices = [
                         (String::new(), "not stated"),
@@ -116,6 +118,12 @@ read the clauses in your own licensed copy.",
                     );
                     ambient_done = novo_theme::kit::number_committed(ui, &r);
                 });
+                marks.push((
+                    "standards.assumptions",
+                    assumptions.response.rect,
+                    "Assumptions",
+                    false,
+                ));
                 ui.horizontal_wrapped(|ui| {
                     let inputs = ui
                         .button("Electrical inputs...")
@@ -161,6 +169,16 @@ read the clauses in your own licensed copy.",
                 let wrap_at = (ui.available_width() - 14.0).max(120.0);
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     ui.set_max_width(wrap_at);
+                    let (edits, limit_marks) = limits::section(ui, project, &selected);
+                    limit_edits = edits;
+                    for (id, rect) in limit_marks {
+                        let label = match id {
+                            "standards.limit_value" => "New value",
+                            "standards.limit_reason" => "Reason",
+                            _ => "Limits of the standard",
+                        };
+                        marks.push((id, rect, label, false));
+                    }
                     for (bold, text) in &lines {
                         if *bold {
                             ui.add_space(4.0);
@@ -190,6 +208,9 @@ read the clauses in your own licensed copy.",
                 )
             });
         }
+        for edit in &limit_edits {
+            self.apply_limit_edit(edit);
+        }
         if ambient_done {
             ctx.data_mut(|d| d.remove::<f64>(ambient_id));
         } else if (new_ambient - ambient).abs() > 1e-9 {
@@ -204,6 +225,7 @@ read the clauses in your own licensed copy.",
             self.toggle_electrical_open();
         }
         if to_calc && self.wb.engineering.calculations.is_none() {
+            self.learn_command("check.calculations");
             self.toggle_calculations();
         }
         if let Some(format) = save {

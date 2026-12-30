@@ -303,7 +303,7 @@
       "placement": {
         "origin": {
           "x": 40.0,
-          "y": 12.0
+          "y": 16.0
         },
         "rotation": "0",
         "mirrored": false
@@ -332,7 +332,7 @@
       "placement": {
         "origin": {
           "x": 48.0,
-          "y": 12.0
+          "y": 16.0
         },
         "rotation": "0",
         "mirrored": false
@@ -361,7 +361,7 @@
       "placement": {
         "origin": {
           "x": 56.0,
-          "y": 12.0
+          "y": 16.0
         },
         "rotation": "0",
         "mirrored": false
@@ -390,7 +390,7 @@
       "placement": {
         "origin": {
           "x": 64.0,
-          "y": 12.0
+          "y": 16.0
         },
         "rotation": "0",
         "mirrored": false
@@ -419,7 +419,7 @@
       "placement": {
         "origin": {
           "x": 112.0,
-          "y": 12.0
+          "y": 16.0
         },
         "rotation": "0",
         "mirrored": false
@@ -448,7 +448,7 @@
       "placement": {
         "origin": {
           "x": 120.0,
-          "y": 12.0
+          "y": 16.0
         },
         "rotation": "0",
         "mirrored": false
@@ -477,7 +477,7 @@
       "placement": {
         "origin": {
           "x": 136.0,
-          "y": 12.0
+          "y": 16.0
         },
         "rotation": "0",
         "mirrored": false
@@ -506,7 +506,7 @@
       "placement": {
         "origin": {
           "x": 144.0,
-          "y": 12.0
+          "y": 16.0
         },
         "rotation": "0",
         "mirrored": false
@@ -1372,8 +1372,8 @@
       },
       "placement": {
         "offset": {
-          "x": 28.0,
-          "y": 4.0
+          "x": 14.0,
+          "y": 14.0
         },
         "rotation": "0",
         "anchor": "top_left"
@@ -1390,7 +1390,7 @@
       },
       "placement": {
         "offset": {
-          "x": 28.0,
+          "x": 14.0,
           "y": 128.0
         },
         "rotation": "0",

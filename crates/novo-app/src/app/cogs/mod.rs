@@ -299,6 +299,15 @@ impl CogsLive {
             .collect()
     }
 
+    /// Puts the outputs the device models have now into `faults` (see [`CogBench::overlay`]).
+    pub(crate) fn overlay(
+        &self,
+        faults: &mut novo_sim::Faults,
+        settled: Option<(&novo_core::Netlist, &novo_sim::Settled)>,
+    ) {
+        self.bench.overlay(faults, settled);
+    }
+
     pub(crate) fn bench_mut(&mut self) -> &mut CogBench {
         &mut self.bench
     }
@@ -401,15 +410,21 @@ impl NovoApp {
         };
         let (mut written, mut kept) = (0, 0);
         let mut names: Vec<String> = Vec::new();
+        let mut already: Vec<String> = Vec::new();
         for c in self.wb.addons.cogs.clone() {
-            if !names.contains(&c.addon_name) {
-                names.push(c.addon_name.clone());
-            }
             if folder.join(&c.file).exists() {
+                if !already.contains(&c.addon_name) {
+                    already.push(c.addon_name.clone());
+                }
                 kept += 1;
             } else if let Ok(cog) = Cog::from_texts(&c.file, &c.toml, &c.st) {
                 match write_cog(&folder, &cog) {
-                    Ok(()) => written += 1,
+                    Ok(()) => {
+                        written += 1;
+                        if !names.contains(&c.addon_name) {
+                            names.push(c.addon_name.clone());
+                        }
+                    }
                     Err(e) => {
                         self.wb.live.cogs.note = clean(&format!("{}: {e}", c.file));
                         return;
@@ -417,15 +432,7 @@ impl NovoApp {
                 }
             }
         }
-        let noun = if written == 1 { "cog" } else { "cogs" };
-        self.wb.live.cogs.note = if kept == 0 {
-            format!("{written} {noun} added from {}", names.join(", "))
-        } else {
-            format!(
-                "{written} {noun} added from {}, {kept} already there",
-                names.join(", ")
-            )
-        };
+        self.wb.live.cogs.note = added_note(written, kept, &names, &already);
         self.wb.live.cogs.reload();
     }
 
@@ -552,6 +559,10 @@ impl NovoApp {
         let mut do_folder = false;
         let mut do_live = false;
         let mut assign: Option<Option<String>> = None;
+        // The Use buttons, for a lesson that names a cog by its row.
+        let mut use_rows: Vec<(String, egui::Rect)> = Vec::new();
+        // At 1366x768 the list shows three rows: it is scrolled, once, to the cog the lesson names.
+        let wanted_cog = self.learn_wanted_row("cogs.list");
         let mut allow: Option<String> = None;
         let mut hide_variables = self.wb.live.cogs.hide_variables;
         let cogs = &self.wb.live.cogs;
@@ -656,13 +667,19 @@ impl NovoApp {
                                         ui.label(cog_title(file));
                                         match result {
                                             Ok(_) => {
-                                                if ui
-                                                    .add_enabled(
-                                                        selected.is_some(),
-                                                        egui::Button::new("Use"),
-                                                    )
-                                                    .clicked()
+                                                let use_it = ui.add_enabled(
+                                                    selected.is_some(),
+                                                    egui::Button::new("Use"),
+                                                );
+                                                use_rows.push((cog_title(file).to_owned(), use_it.rect));
+                                                let seen = egui::Id::new(("cogs_scrolled_to", file));
+                                                if wanted_cog.as_deref() == Some(cog_title(file))
+                                                    && !ui.data(|d| d.get_temp(seen).unwrap_or(false))
                                                 {
+                                                    use_it.scroll_to_me(Some(egui::Align::Center));
+                                                    ui.data_mut(|d| d.insert_temp(seen, true));
+                                                }
+                                                if use_it.clicked() {
                                                     assign = Some(Some(file.clone()));
                                                 }
                                             }
@@ -711,6 +728,9 @@ impl NovoApp {
         for (id, rect, label) in marks {
             self.anchor(id, rect, label);
         }
+        for (cog, rect) in use_rows {
+            self.learn_row("cogs.list", &cog, rect);
+        }
         if do_examples {
             self.learn_event(novo_learn::Event::Clicked("cogs.add_examples".to_owned()));
             self.cogs_add_examples();
@@ -730,6 +750,9 @@ impl NovoApp {
         }
         if let (Some(change), Some(device)) = (assign, selected) {
             self.assign_cog(device, change.as_deref());
+            if change.is_some() {
+                self.learn_signal("cog_assigned");
+            }
         }
     }
 }
@@ -798,5 +821,47 @@ fn monitor(
         });
 }
 
+/// What "Add from add-ons" did. Only an add-on that brought a new cog is named as its source.
+fn added_note(written: usize, kept: usize, names: &[String], already: &[String]) -> String {
+    let noun = |n: usize| if n == 1 { "cog" } else { "cogs" };
+    match (written, kept) {
+        (0, 0) => "No running add-on brings a cog".to_owned(),
+        (0, _) => format!(
+            "Nothing new: {kept} {} from {} already there",
+            noun(kept),
+            already.join(", ")
+        ),
+        (_, 0) => format!(
+            "{written} {} added from {}",
+            noun(written),
+            names.join(", ")
+        ),
+        _ => format!(
+            "{written} {} added from {}, {kept} already there",
+            noun(written),
+            names.join(", ")
+        ),
+    }
+}
+
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod added_note_tests {
+    use super::added_note;
+
+    #[test]
+    fn only_add_ons_that_brought_a_new_cog_are_named() {
+        let new = ["Slow pickup kit".to_owned()];
+        let old = ["Crane kit".to_owned()];
+        assert_eq!(
+            added_note(1, 2, &new, &old),
+            "1 cog added from Slow pickup kit, 2 already there"
+        );
+        assert_eq!(
+            added_note(0, 2, &[], &old),
+            "Nothing new: 2 cogs from Crane kit already there"
+        );
+    }
+}

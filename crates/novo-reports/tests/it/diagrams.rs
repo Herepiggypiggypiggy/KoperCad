@@ -308,7 +308,7 @@ fn the_contents_list_names_what_each_sheet_shows() {
     let last = toc.sections[0].text_rows().pop().expect("rows");
     assert_eq!(last[0], "30");
     assert_eq!(last[1], "Terminals · =A1+CAB-X1");
-    assert_eq!(last[4], "Generated: terminals");
+    assert_eq!(last[4], "Generated");
 }
 
 #[test]
@@ -401,16 +401,17 @@ fn a_replaced_project_is_not_served_stale_output() {
     let bom = reports.get(a.project(), "bom").expect("bom").clone();
     assert!(!bom.sections[0].rows.is_empty());
 
-    // Another project at the same revision, opened without `clear()`.
+    // Another project edited as often, opened without `clear()`.
     let mut b = Project::new("Other");
-    for _ in 0..a.project().revision() {
+    for _ in 0..a.project().edit_count() {
         b.transact("Device", |tx| {
             let n = tx.project().devices().count() + 1;
             tx.add_device(DeviceTag::parse(&format!("-K{n}"))?, "")
         })
         .expect("device");
     }
-    assert_eq!(b.revision(), a.project().revision());
+    assert_eq!(b.edit_count(), a.project().edit_count());
+    assert_ne!(b.revision(), a.project().revision());
     assert!(!reports.is_current(&b, "bom"));
     let other = reports.get(&b, "bom").expect("bom");
     assert!(other.sections[0].rows.is_empty());
@@ -442,7 +443,7 @@ fn oversized_cells_are_cut_to_excels_limit() {
 fn the_contents_list_splits_group_and_panel_and_lists_panels() {
     use novo_core::{Command, DeviceTag};
     let mut doc = starter();
-    for (name, structure) in [("5", "=20D41+K1"), ("6", "=21D21+K1")] {
+    for (name, structure) in [("5", "=PUMP1+K1"), ("6", "=PUMP2+K1")] {
         doc.execute(Command::AddPage {
             name: name.into(),
             title: String::new(),
@@ -460,11 +461,11 @@ fn the_contents_list_splits_group_and_panel_and_lists_panels() {
     let row = |name: &str| rows.iter().find(|r| r[0] == name).unwrap().clone();
     assert_eq!(
         (row("5")[2].as_str(), row("5")[3].as_str()),
-        ("=20D41", "+K1")
+        ("=PUMP1", "+K1")
     );
     // One panel, two groups, two pages.
     let panels = toc.sections[1].text_rows();
-    assert_eq!(panels, [["+K1", "=20D41, =21D21", "2"]]);
+    assert_eq!(panels, [["+K1", "=PUMP1, =PUMP2", "2"]]);
 }
 
 #[test]
@@ -552,7 +553,7 @@ fn the_contents_list_shows_the_issued_revision_and_the_lock() {
     doc.execute(novo_core::Command::IssueRevision {
         index: "A".into(),
         date: "2026-10-21".into(),
-        author: "TV".into(),
+        author: "AB".into(),
         description: "first".into(),
         note: String::new(),
     })

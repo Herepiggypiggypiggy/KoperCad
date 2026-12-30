@@ -8,7 +8,7 @@
 //! `coupling`: `iec/signalling/lamp...` and `iec/motors/motor_...`.
 
 use crate::coupling::TimerMode;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use novo_core::{
     Endpoint, Netlist, PotentialId, PotentialKind, Project, SymbolId, SymbolInstance, Value,
@@ -41,6 +41,14 @@ pub enum Direction {
 pub struct DeviceStates {
     pub lamps: BTreeMap<SymbolId, bool>,
     pub motors: BTreeMap<SymbolId, MotorRun>,
+    /// Motors on a powered frequency drive that stand because their brake is shut.
+    pub waiting: BTreeSet<SymbolId>,
+    /// Motors on a powered frequency drive without a shut brake and without a drawn run input:
+    /// they run because the drive is taken to have its run command.
+    pub assumed: BTreeSet<SymbolId>,
+    /// Motors on a powered frequency drive that stand because its drawn run input (`U1:DI1`)
+    /// is not fed.
+    pub idle: BTreeSet<SymbolId>,
 }
 
 /// Whether a symbol is an indicator lamp.
@@ -92,6 +100,10 @@ pub fn device_states(project: &Project, netlist: &Netlist, settled: &Settled) ->
             out.motors.insert(symbol.id, run);
         }
     }
+    [out.waiting, out.assumed, out.idle] = crate::motors_waiting(project, netlist, settled);
+    for motor in out.waiting.iter().chain(&out.idle) {
+        out.motors.insert(*motor, MotorRun::Stopped);
+    }
     out
 }
 
@@ -100,16 +112,25 @@ fn differ(a: &Live, b: &Live) -> bool {
     matches!((a.potential(), b.potential()), (Some(a), Some(b)) if a != b)
 }
 
-/// Trailing digit of a potential's name (`L2` is 2), for phase order.
+/// The phase a potential's name states: the digit after a line `L` (`L2`, and `L2.3` on the
+/// third stage of a board, are both 2), else the last digit in the name.
+pub fn phase_number(name: &str) -> Option<u32> {
+    let chars: Vec<char> = name.chars().collect();
+    let after_l = chars.windows(2).enumerate().find_map(|(i, w)| {
+        // Not the L of a longer word (`PL1`).
+        let alone = i == 0 || !chars[i - 1].is_alphabetic();
+        (w[0] == 'L' && alone).then(|| w[1].to_digit(10)).flatten()
+    });
+    after_l.or_else(|| chars.iter().rev().find_map(|c| c.to_digit(10)))
+}
+
+/// The phase of a potential, for phase order.
 fn phase_digit(project: &Project, id: PotentialId) -> Option<i64> {
     let name = &project.potential(id)?.name;
     if name.contains(':') {
         return None;
     }
-    name.chars()
-        .rev()
-        .find_map(|c| c.to_digit(10))
-        .map(i64::from)
+    phase_number(name).map(i64::from)
 }
 
 fn motor_run(
@@ -135,6 +156,7 @@ fn motor_run(
         return MotorRun::Fault;
     }
     let potential = |pin: u16| live_of(pin).potential();
+    let supply = |pin: u16| lines_behind(project, netlist, settled, Endpoint::pin(symbol.id, pin));
 
     if name.starts_with("motor_3ph") {
         // Dahlander: each group of three is a speed. The 6-terminal motor
@@ -150,11 +172,16 @@ fn motor_run(
         let mut result = MotorRun::Stopped;
         let mut fed = 0;
         for (speed, set) in sets.iter().enumerate() {
-            let run = three_phase(project, set, &potential, speed as u8);
+            let run = three_phase(project, set, &potential, &supply, speed as u8);
             if run != MotorRun::Stopped {
                 fed += 1;
                 result = run;
             }
+        }
+        // Two separate windings (the crane's two-speed motor): the second terminal set alone
+        // turns it too.
+        if result == MotorRun::Stopped && name == "motor_3ph_6t_spare" && windings.len() >= 6 {
+            result = three_phase(project, &windings[3..6], &potential, &supply, 0);
         }
         return if fed > 1 { MotorRun::Fault } else { result };
     }
@@ -185,12 +212,74 @@ fn motor_run(
     }
 }
 
+/// The numbered lines that reach `from` through closed poles and the potentials' names, each
+/// by its name without the number (`MC3` is line 3 of `MC`), the nearest first.
+fn lines_behind(
+    project: &Project,
+    netlist: &Netlist,
+    settled: &Settled,
+    from: Endpoint,
+) -> BTreeMap<String, i64> {
+    let mut lines = BTreeMap::new();
+    let mut seen = BTreeSet::new();
+    let mut named = BTreeSet::new();
+    let mut queue: std::collections::VecDeque<_> = netlist.net_of(from).into_iter().collect();
+    while let Some(id) = queue.pop_front() {
+        if !seen.insert(id) {
+            continue;
+        }
+        let net = &netlist.nets()[id.0 as usize];
+        for name in net
+            .defined
+            .iter()
+            .filter_map(|&p| Some(&project.potential(p)?.name))
+        {
+            let stem = name.trim_end_matches(|c: char| c.is_ascii_digit() || c == '.');
+            if let Some(number) = phase_number(name) {
+                lines
+                    .entry(stem.to_owned())
+                    .or_insert_with(|| i64::from(number));
+            }
+        }
+        // The same name drawn elsewhere (a motor feed and the contactor's outlet) is one wire.
+        // Each name's nets are looked up once.
+        let new: Vec<_> = net.defined.iter().filter(|&&p| named.insert(p)).collect();
+        if !new.is_empty() {
+            queue.extend(
+                netlist
+                    .nets()
+                    .iter()
+                    .filter(|other| other.defined.iter().any(|p| new.contains(&p)))
+                    .map(|other| other.id),
+            );
+        }
+        for &end in &net.endpoints {
+            let Endpoint::Pin { symbol, pin } = end else {
+                continue;
+            };
+            let Some(pole) = project.symbol(symbol) else {
+                continue;
+            };
+            for (group, pins) in pole.pass_through.iter().enumerate() {
+                if pins.contains(&pin) && settled.poles.is_closed(symbol, group) {
+                    queue.extend(
+                        pins.iter()
+                            .filter_map(|&p| netlist.net_of(Endpoint::pin(symbol, p))),
+                    );
+                }
+            }
+        }
+    }
+    lines
+}
+
 /// Three winding pins fed from `potential`: three different potentials run
 /// the motor in the direction of their sequence, two hum.
 fn three_phase(
     project: &Project,
     set: &[u16],
     potential: &dyn Fn(u16) -> Option<PotentialId>,
+    supply: &dyn Fn(u16) -> BTreeMap<String, i64>,
     speed: u8,
 ) -> MotorRun {
     let fed: Vec<Option<PotentialId>> = set.iter().map(|&p| potential(p)).collect();
@@ -205,7 +294,20 @@ fn three_phase(
                 phase_digit(project, id)
                     .unwrap_or_else(|| distinct.iter().position(|&d| d == id).unwrap_or(0) as i64)
             };
-            let r: Vec<i64> = fed.iter().flatten().map(|&p| rank(p)).collect();
+            let mut r: Vec<i64> = fed.iter().flatten().map(|&p| rank(p)).collect();
+            // Motor-side names (M_HST01_U1, V1, W1) state no phase: follow each pin back to
+            // lines that number all three.
+            let different = |r: &[i64]| r.iter().map(|n| n.rem_euclid(3)).collect::<BTreeSet<_>>();
+            if different(&r).len() < 3 {
+                let behind: Vec<BTreeMap<String, i64>> = set.iter().map(|&p| supply(p)).collect();
+                let traced = behind[0].keys().find_map(|stem| {
+                    let r: Vec<i64> = behind.iter().filter_map(|b| b.get(stem).copied()).collect();
+                    (r.len() == 3 && different(&r).len() == 3).then_some(r)
+                });
+                if let Some(traced) = traced {
+                    r = traced;
+                }
+            }
             let step = |a: i64, b: i64| (b - a).rem_euclid(3);
             let direction = if step(r[0], r[1]) == 1 && step(r[1], r[2]) == 1 {
                 Direction::Forward
@@ -296,4 +398,24 @@ pub fn timer_progress(project: &Project, clock: &Clock) -> BTreeMap<SymbolId, Ti
         }
     }
     out
+}
+
+#[cfg(test)]
+mod phase_tests {
+    use super::phase_number;
+
+    #[test]
+    fn the_digit_after_the_l_is_the_phase() {
+        for (name, phase) in [
+            ("L2", 2),
+            ("L1.0", 1),
+            ("L3.2", 3),
+            ("Q1.L2", 2),
+            ("PL1.3", 3),
+            ("T12", 2),
+        ] {
+            assert_eq!(phase_number(name), Some(phase), "{name}");
+        }
+        assert_eq!(phase_number("L"), None);
+    }
 }

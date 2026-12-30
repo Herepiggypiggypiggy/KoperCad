@@ -1,0 +1,31 @@
+@title Crane drive hoist example: the Controller says the drive's brake relay needs Drive run, and the button starts it
+@area Sim
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Kit walk PW-B-085: with Live and the controller, hoist up turned the motor while brake contactor K16 stayed open,
+# because only Drive run closes the drive's relay contact -U11 13-14.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Open example: overhead crane with drive
+wait 8
+key Enter
+wait 60
+key ctrl+k
+wait 6
+text Hoist: drive, motor and brake
+wait 8
+key Enter
+wait 15
+key shift+l
+wait 40
+click_text "Controller…"
+wait 30
+shot 01-controller
+expect "works only in Drive run"
+click_text "Start drive run"
+wait 40
+shot 02-drive-run
+expect_not "works only in Drive run"

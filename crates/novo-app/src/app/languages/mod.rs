@@ -1,5 +1,6 @@
 //! "Languages" (File menu, `project.languages`): the language reports,
-//! generated pages and PDFs print in, and the project's translation table.
+//! generated pages and PDFs print in, a second language for what is typed in
+//! the drawings ([`drawings`]), and the project's translation table.
 //!
 //! The app's menus stay English on purpose; only what is printed changes.
 //! The language and the table are project properties (`i18n.language`,
@@ -22,6 +23,8 @@ use novo_theme::widgets;
 
 use super::{Level, NovoApp};
 
+mod drawings;
+
 /// Where a text's translation comes from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Source {
@@ -39,6 +42,8 @@ pub(super) struct Row {
 
 #[derive(Default)]
 pub(super) struct LanguagesWindow {
+    /// 0 the reports, 1 the drawings.
+    half: usize,
     only_missing: bool,
     buffers: BTreeMap<String, String>,
     new_code: String,
@@ -102,6 +107,15 @@ pub(super) fn missing_as_text(rows: &[Row]) -> String {
         .map(|r| format!("{}\t", r.english))
         .collect::<Vec<_>>()
         .join("\n")
+}
+
+/// A language code: two or three letters, with optional hyphenated parts ("de", "pt-br").
+fn is_language_code(code: &str) -> bool {
+    let mut parts = code.split('-');
+    let first = parts.next().unwrap_or_default();
+    (2..=3).contains(&first.len())
+        && first.chars().all(|c| c.is_ascii_alphabetic())
+        && parts.all(|p| (2..=4).contains(&p.len()) && p.chars().all(|c| c.is_ascii_alphanumeric()))
 }
 
 impl NovoApp {
@@ -261,18 +275,41 @@ impl NovoApp {
         let mut copy: Option<String> = None;
         let mut save_file = false;
         let mut load_file = false;
+        let mut drawing_ask = None;
         let mut open = true;
         super::panel::dialog(ctx, "Languages", [620.0, 560.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 super::window_help::note(
                     ui,
-                    "The language of reports, generated pages and PDFs. The menus and \
+                    "The language of reports, generated pages and PDFs, and under Drawings a \
+                     second language for what is typed in the drawings. The menus and \
                      commands stay English. English prints the texts as the program writes \
                      them; a text without a translation prints in English. A project can \
                      carry its own translations.",
                 );
                 ui.add_space(4.0);
+                widgets::segmented(ui, &mut win.half, &["Reports", "Drawings"]);
+                ui.add_space(4.0);
+                if win.half == 1 {
+                    drawing_ask = drawings::section(
+                        ui,
+                        &project,
+                        &table,
+                        &list,
+                        &mut win.only_missing,
+                        &mut win.buffers,
+                    );
+                    if let Some(error) = &win.error {
+                        super::flags::shell::inline_flag(
+                            ui,
+                            true,
+                            false,
+                            "Text not accepted",
+                            error,
+                        );
+                    }
+                } else {
                 widgets::section_label(ui, "Report language");
                 ui.horizontal_wrapped(|ui| {
                     for l in &list {
@@ -363,10 +400,11 @@ impl NovoApp {
                                         }
                                         ui.add(egui::Label::new(&r.english).truncate());
                                         let id = egui::Id::new(("language_row", &r.english));
-                                        let focused = ui.memory(|m| m.has_focus(id));
+                                        let typing =
+                                            crate::app::inspector::still_typing(ui.ctx(), id);
                                         let buffer =
                                             win.buffers.entry(r.english.clone()).or_default();
-                                        if !focused {
+                                        if !typing {
                                             buffer.clone_from(&r.text);
                                         }
                                         let response = ui.add(
@@ -383,8 +421,11 @@ impl NovoApp {
                                 });
                         });
                 }
+                }
                 ui.separator();
                 widgets::section_label(ui, "Add a language");
+                let code = win.new_code.trim().to_lowercase();
+                let code_ok = is_language_code(&code) && !list.iter().any(|l| l.code == code);
                 ui.horizontal(|ui| {
                     ui.add(
                         egui::TextEdit::singleline(&mut win.new_code)
@@ -396,24 +437,10 @@ impl NovoApp {
                             .hint_text("name, e.g. Deutsch")
                             .desired_width(140.0),
                     );
-                    let code_ok = !win.new_code.trim().is_empty()
-                        && !list.iter().any(|l| l.code == win.new_code.trim());
                     let add = ui
                         .add_enabled_ui(code_ok, |ui| widgets::primary_button(ui, "Add"))
                         .inner
-                        .on_disabled_hover_text("Type a code that is not in the list yet");
-                    if !code_ok {
-                        let why = if win.new_code.trim().is_empty() {
-                            "Type a new language code to add it."
-                        } else {
-                            "That code is already in the list."
-                        };
-                        ui.label(
-                            egui::RichText::new(why)
-                                .size(12.0)
-                                .color(crate::theme::ui_palette().text_secondary),
-                        );
-                    }
+                        .on_disabled_hover_text("Type a code that is not in the list yet, like de");
                     if add.clicked() {
                         add_language = Some((
                             win.new_code.trim().to_lowercase(),
@@ -421,6 +448,21 @@ impl NovoApp {
                         ));
                     }
                 });
+                // On its own line: beside the button it was cut off in a narrow pane.
+                if !code_ok {
+                    let why = if code.is_empty() {
+                        "Type a new language code to add it."
+                    } else if !is_language_code(&code) {
+                        "A code is letters and hyphens, like de or pt-br."
+                    } else {
+                        "That code is already in the list."
+                    };
+                    ui.label(
+                        egui::RichText::new(why)
+                            .size(12.0)
+                            .color(crate::theme::ui_palette().text_secondary),
+                    );
+                }
                 ui.horizontal(|ui| {
                     if !translator.is_english()
                         && widgets::ghost_button(ui, "Save language file...").clicked()
@@ -433,10 +475,17 @@ impl NovoApp {
                 });
                 super::dialog_ui::hint(
                     ui,
-                    "Texts with no translation print in English, so nothing is left blank. \
-                     CSV and Excel exports of a report use the same language for their headers.",
+                    if win.half == 1 {
+                        "A text with no translation shows as it was typed."
+                    } else {
+                        "Texts with no translation print in English, so nothing is left blank. \
+                         CSV and Excel exports of a report use the same language for their headers."
+                    },
                 );
             });
+        if let Some(ask) = drawing_ask {
+            win.error = self.drawing_language_ask(ask, &table);
+        }
         if let Some(code) = pick {
             self.set_report_language(&code);
         }
@@ -466,7 +515,11 @@ impl NovoApp {
             let mut table = table.clone();
             let _ = table.put_language(i18n::Catalog::new(&code, &name));
             self.set_translation_table("Add language", &table);
-            self.set_report_language(&code);
+            if win.half == 1 {
+                self.set_drawing_language(Some(&code));
+            } else {
+                self.set_report_language(&code);
+            }
             win.new_code.clear();
             win.new_name.clear();
         }
@@ -500,3 +553,18 @@ impl NovoApp {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod code_tests {
+    use super::is_language_code;
+
+    #[test]
+    fn only_codes_are_accepted() {
+        for ok in ["de", "nl", "pt-br", "zh-hans", "fil", "es-419"] {
+            assert!(is_language_code(ok), "{ok}");
+        }
+        for bad in ["", "d", "../??", "de de", "-", "de-", "german", "1a"] {
+            assert!(!is_language_code(bad), "{bad:?}");
+        }
+    }
+}

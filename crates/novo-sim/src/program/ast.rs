@@ -55,6 +55,13 @@ pub enum Func {
     Shr,
     Rol,
     Ror,
+    /// Text: `LEN`, `CONCAT`, `LEFT`, `RIGHT`, `MID`, `FIND`.
+    Len,
+    Concat,
+    Left,
+    Right,
+    Mid,
+    Find,
     /// `INT_TO_REAL` and friends: convert to the type.
     To(DataType),
 }
@@ -86,6 +93,12 @@ impl Func {
             "SHR" => (Func::Shr, 2, 2),
             "ROL" => (Func::Rol, 2, 2),
             "ROR" => (Func::Ror, 2, 2),
+            "LEN" => (Func::Len, 1, 1),
+            "CONCAT" => (Func::Concat, 2, 8),
+            "LEFT" => (Func::Left, 2, 2),
+            "RIGHT" => (Func::Right, 2, 2),
+            "MID" => (Func::Mid, 3, 3),
+            "FIND" => (Func::Find, 2, 2),
             _ => {
                 // X_TO_Y, or TO_Y
                 let target = upper

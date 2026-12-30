@@ -107,3 +107,21 @@ fn another_lesson_and_restart_start_from_a_fresh_example() {
         "restart kept the rename"
     );
 }
+
+/// Walk B7-267: the live view of the drawing being left stops while the next
+/// lesson's example builds, instead of running beside the build.
+#[test]
+fn the_live_view_stops_while_the_next_example_builds() {
+    let mut lv = started_on_the_worker("tin201-clean-schematic");
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "sim.live", None);
+    lv.frames(2);
+    assert!(lv.d.app.wb.live.on);
+    crate::app::example::FORCE_BACKGROUND.with(|f| f.set(true));
+    lv.d.app.start_lesson_now("safety-two-channel-estop");
+    let building = lv.d.app.example_job.is_some();
+    let live = lv.d.app.wb.live.on;
+    crate::app::example::FORCE_BACKGROUND.with(|f| f.set(false));
+    assert!(building, "the example should build on the worker");
+    assert!(!live, "the live view kept running during the build");
+}

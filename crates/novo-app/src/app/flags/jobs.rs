@@ -33,6 +33,8 @@ pub(in crate::app) fn retry_command(job: &str) -> Option<&'static str> {
     Some(match job {
         "export.pdf" => "export.pdf",
         "export.dxf" => "export.dxf_page",
+        "export.svg" => "export.svg_page",
+        "export.png" => "export.png_page",
         "import.dxf" => "file.import_dxf_background",
         "export.step" => "export.step",
         "export.glb" => "export.glb",

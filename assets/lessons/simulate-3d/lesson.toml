@@ -45,10 +45,10 @@ solve = [ { command = "view.3d" } ]
 id = "heat-panel"
 title = "Open the Heat panel"
 title_nl = "Open het Heat-paneel"
-text = "Click {ui:view3d.heat} in the bar of the 3D view. The Heat panel opens at the right."
-text_nl = "Klik op {ui:view3d.heat} in de balk van de 3D-weergave. Het Heat-paneel opent rechts."
-how = ["Click Heat in the bar of the 3D view."]
-how_nl = ["Klik op Heat in de balk van de 3D-weergave."]
+text = "Click the thermometer button on the left tool bar (its tooltip says Show or hide heat). The Heat panel opens at the right."
+text_nl = "Klik op de knop met de thermometer in de linker werkbalk (de tooltip zegt Show or hide heat). Het Heat-paneel opent rechts."
+how = ["Click the thermometer button on the left tool bar of the 3D view."]
+how_nl = ["Klik op de knop met de thermometer in de linker werkbalk van de 3D-weergave."]
 point = { ui = "view3d.heat" }
 expect = { clicked = "view3d.heat" }
 solve = [ { ui_click = "view3d.heat" } ]
@@ -72,12 +72,14 @@ id = "simulate"
 title = "The run starts by itself"
 title_nl = "De run start vanzelf"
 text = """
-With automatic runs on, the panel starts the run as soon as it opens. It says "Simulating: the picture improves as each level finishes." and shows **Cancel** with what it is doing. Wait for the result; **Simulate** comes back when a run has finished or been cancelled.
-While it runs you can still edit the Vents and fans list: a change marks the running result out of date, and with automatic runs on it restarts.
+With automatic runs on, the run starts when the panel opens and shows **Cancel** with what it is doing. A first result reads "Preliminary: no verdict until the result has settled." Wait until **Simulate** comes back.
+Thorough can take ten minutes: for a quick answer press Cancel, choose Quick and press Simulate.
+A change to the Vents and fans list restarts the run.
 """
 text_nl = """
-Met automatisch rekenen aan start het paneel de run zodra het opent. Het zegt "Simulating: the picture improves as each level finishes." en toont **Cancel** met waar het mee bezig is. Wacht op het resultaat; **Simulate** komt terug als een run klaar of geannuleerd is.
-Terwijl het draait kun je de lijst Vents and fans nog bewerken: een wijziging markeert het lopende resultaat als verouderd en met automatisch rekenen aan start de run opnieuw.
+Met automatisch rekenen aan start de run zodra het paneel opent, en toont **Cancel** met waar het mee bezig is. Een eerste resultaat meldt "Preliminary: no verdict until the result has settled." Wacht tot **Simulate** terugkomt.
+Thorough kan tien minuten duren: wil je snel antwoord, klik op Cancel, kies Quick en klik op Simulate.
+Een wijziging in de lijst Vents and fans start de run opnieuw.
 """
 point = { ui = "view3d.heat" }
 
@@ -100,12 +102,12 @@ id = "labels"
 title = "See the heat on each device"
 title_nl = "Zie de warmte op elk component"
 text = """
-Every device carries a label with its temperature and the margin to its limit, for example "2 K under limit". The Heat panel beside the 3D view turns layers on: Slice, Shell, Airflow, Cloud, Heat flow, Arrows, Devices, Labels, Probe, Hot spots and Scale.
-Turn on **Airflow** to follow the air, and **Hot spots** to see where it is warmest. **Cloud** shows warm air as see-through layers on its own scale; its two sliders set how visible it is (hover them to see which is which).
+Each device label shows its temperature and margin, for example "2 K under limit". The bars above the 3D view turn layers on: Devices, Labels, Slice, Shell, Air flow (Arrows is a choice in that menu), Cloud, Heat flow, Probe, Hot spots and Scale.
+Pick an Air flow choice to follow the air, and **Hot spots** to see where it is warmest. **Cloud** shows warm air as see-through layers on its own scale; hover its two sliders to see what they set.
 """
 text_nl = """
-Elk component draagt een label met zijn temperatuur en de marge tot zijn grens, bijvoorbeeld "2 K under limit". Het Heat-paneel naast de 3D-weergave schakelt lagen in: Slice, Shell, Airflow, Cloud, Heat flow, Arrows, Devices, Labels, Probe, Hot spots en Scale.
-Zet **Airflow** aan om de lucht te volgen en **Hot spots** om te zien waar het het warmst is. **Cloud** toont warme lucht als doorzichtige lagen op een eigen schaal; de twee schuifjes bepalen hoe zichtbaar (beweeg erover).
+Elk label toont temperatuur en marge, bijvoorbeeld "2 K under limit". De balken boven de 3D-weergave schakelen lagen in: Devices, Labels, Slice, Shell, Air flow (Arrows is een keuze in dat menu), Cloud, Heat flow, Probe, Hot spots en Scale.
+Kies bij Air flow een weergave om de lucht te volgen en **Hot spots** om te zien waar het het warmst is. **Cloud** toont warme lucht als doorzichtige lagen op een eigen schaal; beweeg over de twee schuifjes om te zien wat ze doen.
 """
 point = { ui = "workspace.view3d" }
 
@@ -114,10 +116,12 @@ id = "stale"
 title = "When the result is out of date"
 title_nl = "Wanneer het resultaat verouderd is"
 text = """
-Move a device, or change the vents and fans, and the panel status says "Heat: out of date, simulate again" in the warning colour. The old picture stays until you run again, so do not trust it for the new layout.
+Move a device, or change the vents and fans, and the result no longer fits the cabinet. With Auto ticked, at the top of the panel with the run buttons, a new run starts by itself.
+With Auto off, the panel status says "Heat: out of date, simulate again" in the warning colour. The old picture stays until you press Simulate, so do not trust it for the new layout.
 """
 text_nl = """
-Verplaats een component of verander de roosters en ventilatoren, en de status van het paneel zegt in de waarschuwingskleur "Heat: out of date, simulate again". Het oude beeld blijft staan tot je opnieuw draait, vertrouw het dus niet voor de nieuwe indeling.
+Verplaats een component of verander de roosters en ventilatoren, en het resultaat past niet meer bij de kast. Met Auto aangevinkt, bovenin het paneel bij de knoppen voor de run, start er vanzelf een nieuwe run.
+Met Auto uit zegt de status van het paneel in de waarschuwingskleur "Heat: out of date, simulate again". Het oude beeld blijft staan tot je op Simulate klikt, vertrouw het dus niet voor de nieuwe indeling.
 """
 point = { ui = "view3d.heat" }
 

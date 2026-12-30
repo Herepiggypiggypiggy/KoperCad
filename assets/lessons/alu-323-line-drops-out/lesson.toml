@@ -52,8 +52,8 @@ title = "Try it yourself"
 title_nl = "Probeer het zelf"
 text = "**Goal:** see it with your own eyes. Hold Line start, watch the run relay **-K10**, then let go."
 text_nl = "**Doel:** zie het zelf. Houd Line start ingedrukt, kijk naar het looprelais **-K10** en laat dan los."
-how = ["Open page 4 (PageDown).", "In the drawing press the start button -S2 and keep the mouse button down for a moment, then let go."]
-how_nl = ["Open pagina 4 (PageDown).", "Druk in de tekening op de startknop -S2, houd de muisknop even ingedrukt en laat los."]
+how = ["The lesson opens on page 4. If you left it, press Go to page 4 in the Live potentials card.", "In the drawing press the start button -S2 at its contacts 13-14 (second column), keep the mouse button down for a moment, then let go."]
+how_nl = ["De les opent op pagina 4. Ging je eraf, druk dan op Go to page 4 in de kaart Live potentials.", "Druk in de tekening op de startknop -S2 bij de contacten 13-14 (tweede kolom), houd de muisknop even ingedrukt en laat los."]
 expect = { coil_on = "-K10" }
 solve = [ { live_pole = { device = "-S2" } } ]
 
@@ -70,7 +70,7 @@ pause = true
 solve = [ { choose = 0 } ]
 [step.predict]
 options = ["The contact -K10 13-14 across the start button", "The stop button -S1 in series with the start line", "The emergency stop -S0 at the top of the rung", "The contact -K14 in series with the start button"]
-options_nl = ["Het contact -K10 13-14 parallel aan de startknop", "De stopknop -S1 in serie met de startknop", "De noodstop -S0 bovenaan in de stroomweg", "Het contact -K14 in serie met de startknop"]
+options_nl = ["Contact -K10 13-14 over de startknop", "De stopknop -S1 in serie met de startknop", "De noodstop -S0 bovenaan in de stroomweg", "Het contact -K14 in serie met de startknop"]
 answer = 0
 why = "The hold contact is the only path that is parallel to -S2. The other contacts are in series: had one of them been open, -K10 would not have pulled in at all."
 why_nl = "Het houdcontact is het enige pad parallel aan -S2. De andere contacten staan in serie: was een daarvan open, dan was -K10 helemaal niet aangetrokken."
@@ -104,7 +104,7 @@ text = "Press and release Line start once. **-K10** must stay in after you let g
 text_nl = "Druk Line start een keer in en laat los. **-K10** moet aangetrokken blijven."
 how = ["Hold the start button -S2 for a moment, let go, and watch -K10 stay pulled in."]
 how_nl = ["Houd de startknop -S2 even ingedrukt, laat los en zie dat -K10 aangetrokken blijft."]
-expect = { all = [ { coil_on = "-K10" }, { not = { pole_closed = "-S2" } } ] }
+expect = { all = [ { coil_on = "-K10" }, { not = { pole_closed = "-S2:13" } } ] }
 solve = [ { live_pole = { device = "-S2" } } ]
 
 [[step]]

@@ -66,12 +66,12 @@ id = "summary-line"
 title = "Read the summary"
 title_nl = "Lees de samenvatting"
 text = """
-Below the folded {ui:cabinet.wire_rules} header the panel says "15 wires routed, 10 more in the project, fullest duct 11%". If a wire had no duct to run in, it would say how many are "in free air".
-The amber line "15 wires have no size: duct fill assumes 3 mm" means the wires carry no cross-section yet, so KoperCAD counts each as a 3 mm wire.
+Below the {ui:cabinet.wire_rules} header the panel says "15 wires routed, 10 more in the project, fullest duct 11%". If a wire had no duct to run in, it would say how many are "in free air".
+The grey-white line "15 wires no size" (hover over it for the whole sentence) means the wires carry no cross-section yet, so KoperCAD counts each as a 3 mm wire.
 """
 text_nl = """
 Onder de ingeklapte kop {ui:cabinet.wire_rules} staat "15 wires routed, 10 more in the project, fullest duct 11%". Had een draad geen kanaal om in te lopen, dan stond er hoeveel er "in free air" lopen.
-De oranje regel "15 wires have no size: duct fill assumes 3 mm" betekent dat de draden nog geen doorsnede hebben, dus KoperCAD rekent elke draad als 3 mm.
+De grijswitte regel "15 wires no size" (wijs hem aan voor de hele zin) betekent dat de draden nog geen doorsnede hebben, dus KoperCAD rekent elke draad als 3 mm.
 """
 point = { ui = "cabinet.routes_panel" }
 
@@ -109,37 +109,41 @@ point = { ui = "cabinet.canvas" }
 
 [[step]]
 id = "move-device"
-how = ["Drag -K1 about 100 mm to the right and let go.", "Watch the lengths of its wires change.", "Press {key:edit.undo}."]
-how_nl = ["Sleep -K1 ongeveer 100 mm naar rechts en laat los.", "Zie de lengtes van de draden veranderen.", "Druk op {key:edit.undo}."]
+how = ["Drag -K1 to the right and let go.", "Watch the lengths of its wires change.", "Press {key:edit.undo}."]
+how_nl = ["Sleep -K1 naar rechts en laat los.", "Zie de lengtes van de draden veranderen.", "Druk op {key:edit.undo}."]
 title = "Move a device, the wires follow"
 title_nl = "Verplaats een component, de draden volgen"
 text = """
-Drag **-K1** about 100 mm to the right and let go. The lines and the table update at once: the lengths of the wires at **-K1** change.
+Drag **-K1** to the right and let go. The lines and the table update at once: the lengths of the wires at **-K1** change.
 Nothing was edited by hand; routes are worked out from the plate again after every change. Then press {key:edit.undo}.
 """
 text_nl = """
-Sleep **-K1** ongeveer 100 mm naar rechts en laat los. De lijnen en de tabel worden direct bijgewerkt: de lengtes van de draden bij **-K1** veranderen.
+Sleep **-K1** naar rechts en laat los. De lijnen en de tabel worden direct bijgewerkt: de lengtes van de draden bij **-K1** veranderen.
 Er is niets met de hand aangepast; routes worden na elke wijziging opnieuw uit de plaat berekend. Druk daarna op {key:edit.undo}.
 """
 point = { ui = "cabinet.canvas" }
-expect = { signal = "cabinet_dropped" }
-solve = [ { cabinet_place = { device = "-K1", x = 155, y = 210 } } ]
+expect = { all = [ { signal = "cabinet_moved_far" }, { command = "edit.undo" } ] }
+solve = [ { cabinet_place = { device = "-K1", x = 155, y = 210 } }, { command = "edit.undo" } ]
 
 [[step]]
 id = "wire-rules"
 title = "Change a wire rule"
 title_nl = "Verander een draadregel"
 text = """
-In the Routes panel open **Wire rules**. Set **Service loop per end** from 50 mm to 100 mm.
+In the Routes panel, find **Wire rules** (open it if it is folded). Set **Service loop per end** from 50 mm to 100 mm.
 Every length in the table grows by 100 mm (966 becomes 1066), because each wire has two ends.
 The rules are kept in the project, so the wire list and the cut files use the same numbers. Press the reset arrow now to put it back to 50 mm, so later lessons start from the default.
 """
 text_nl = """
-Open in het paneel Routes **Wire rules**. Zet **Service loop per end** van 50 mm op 100 mm.
+Zoek in het paneel Routes **Wire rules** (open het als het ingeklapt is). Zet **Service loop per end** van 50 mm op 100 mm.
 Elke lengte in de tabel wordt 100 mm langer (966 wordt 1066), want elke draad heeft twee uiteinden.
 De regels worden in het project bewaard, dus de draadlijst en de zaagbestanden gebruiken dezelfde getallen. Druk nu op de reset-pijl om hem terug op 50 mm te zetten, zodat latere lessen met de standaardwaarde beginnen.
 """
 point = { ui = "cabinet.wire_rules" }
+how = [ "Open Wire rules and set Service loop per end to 100 mm.", "Press the reset arrow beside it to go back to 50 mm. Then {ui:build_order.next} lights up." ]
+how_nl = [ "Open Wire rules en zet Service loop per end op 100 mm.", "Druk op de resetpijl ernaast om terug te gaan naar 50 mm. Dan licht {ui:build_order.next} op." ]
+expect = { signal = "wire_rule_restored" }
+manual = "No replay op sets a wire rule, so you change it and press the reset arrow yourself"
 
 [[step]]
 id = "free-air"

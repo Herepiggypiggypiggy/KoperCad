@@ -200,6 +200,7 @@ impl NovoApp {
             Err(e @ novo_core::ModelError::Refused { .. }) => {
                 self.message(Level::Warning, e.to_string());
                 self.learn_command_failed("wires.set_number");
+                self.learn.refused_wire = Some(wire);
                 self.learn_signal("wire_number_refused");
             }
             Err(e) => {
@@ -216,20 +217,29 @@ impl NovoApp {
         };
         let mut open = true;
         let mut done = false;
+        let mut cancel = false;
         super::panel::dialog(ctx, "Set wire number", [320.0, 130.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 ui.label("Number for the selected wire's net (empty clears it):");
                 let edit = ui.add(egui::TextEdit::singleline(&mut text).desired_width(200.0));
-                if !edit.has_focus() && !done {
+                // Read the keys before asking for focus again: a request in the same frame hides
+                // that the field was just left, so Enter and Escape would do nothing.
+                let left = edit.lost_focus();
+                let enter = left && ui.input(|i| i.key_pressed(egui::Key::Enter));
+                cancel = left && ui.input(|i| i.key_pressed(egui::Key::Escape));
+                if !edit.has_focus() && !left && ui.memory(|m| m.focused().is_none()) {
                     edit.request_focus();
                 }
-                let enter = edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                 ui.horizontal(|ui| {
                     done = ui.button("Set").clicked() || enter;
                 });
             });
+        if cancel {
+            return;
+        }
         if done {
+            self.learn_command("wires.set_number");
             self.set_wire_number(Some(&text));
         } else if open {
             self.wb.engineering.number_prompt = Some(text);
@@ -482,6 +492,11 @@ not touch can show them, and a numbering of one scope does not clear the rest.",
                 }
                 win.shown = Some(shown);
             });
+        if window.is_some() {
+            for name in lesson_signals(&win) {
+                self.learn_signal(name);
+            }
+        }
         if let Some(window) = window {
             super::cabinet::bar::note_rect(
                 ctx,
@@ -566,6 +581,26 @@ not touch can show them, and a numbering of one scope does not clear the rest.",
     }
 }
 
+/// What the open window shows, for the lesson steps that ask the learner to
+/// set it up: a step ticks on the state asked for, not on any click.
+fn lesson_signals(win: &NumberingWindow) -> impl Iterator<Item = &'static str> {
+    let by_page = win.scheme.kind == SchemeKind::ByPage;
+    [
+        (win.settings_open, "wire_numbering_scheme_open"),
+        (
+            by_page && win.mode == Mode::Renumber,
+            "wire_numbering_by_page_all",
+        ),
+        (
+            by_page && win.scope == ScopeChoice::ThisPage,
+            "wire_numbering_by_page_this",
+        ),
+        (win.tab == Tab::Preview, "wire_numbers_preview"),
+    ]
+    .into_iter()
+    .filter_map(|(on, name)| on.then_some(name))
+}
+
 /// The most characters of the sample line shown; the rest is in the tooltip.
 const SAMPLE_CHARS: usize = 22;
 
@@ -595,16 +630,28 @@ fn scheme_ui(ui: &mut egui::Ui, scheme: &mut Scheme) {
         ui.add(egui::TextEdit::singleline(&mut scheme.prefix).desired_width(48.0));
         ui.label("Separator");
         ui.add(egui::TextEdit::singleline(&mut scheme.separator).desired_width(32.0));
+    });
+    // Its own row: in a docked column the last box was cut off (PC2-113).
+    ui.horizontal_wrapped(|ui| {
         ui.label("Start");
         novo_theme::kit::integer_field_sized(ui, &mut scheme.start, "", 0..=99_999, Some(48.0));
         ui.label("Step");
         novo_theme::kit::integer_field_sized(ui, &mut scheme.step, "", 1..=1000, Some(48.0));
+    });
+    ui.horizontal_wrapped(|ui| {
         ui.label("Digits");
         novo_theme::kit::integer_field_sized(ui, &mut scheme.digits, "", 1..=8, Some(48.0));
     });
     ui.horizontal_wrapped(|ui| {
-        ui.checkbox(&mut scheme.bare_potentials, "PE and N keep their name")
-            .on_hover_text("PE, N and PEN wires are numbered PE, N, PEN on every net");
+        // Only By potential names wires after what they carry; elsewhere the box does
+        // nothing, so it is greyed out (PC2-120).
+        let by_potential = scheme.kind == SchemeKind::ByPotential;
+        ui.add_enabled(
+            by_potential,
+            egui::Checkbox::new(&mut scheme.bare_potentials, "PE and N keep their name"),
+        )
+        .on_hover_text("PE, N and PEN wires are numbered PE, N, PEN on every net")
+        .on_disabled_hover_text("Only the By potential scheme numbers wires by name");
         ui.checkbox(&mut scheme.reuse_gaps, "Reuse freed numbers")
             .on_hover_text("A deleted wire's number may go to a new wire");
     });
@@ -728,11 +775,10 @@ fn numbers_ui(
                         }
                         let enter = r.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                         if r.lost_focus() || enter {
-                            let same = g.old.first().is_some_and(|o| o == text.trim());
-                            if (enter
-                                || r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)))
-                                && !same
-                            {
+                            // Enter, Tab or a click elsewhere takes the number; Esc does not.
+                            let escaped = ui.input(|i| i.key_pressed(egui::Key::Escape));
+                            let before = g.old.first().map_or("", String::as_str);
+                            if !escaped && text.trim() != before {
                                 *edit = Some(RowEdit::Type(first, text.clone()));
                             }
                             win.editing = None;
@@ -793,7 +839,9 @@ fn preview_ui(ui: &mut egui::Ui, plan: &Plan, reveal: &mut Option<WireId>) {
         .num_columns(4)
         .striped(true)
         .show(ui, |ui| {
-            for g in plan.changed_groups() {
+            // A typed number is listed first: the preview has to show that it stays (B7-225).
+            let typed = plan.groups.iter().filter(|g| g.reason == Reason::Locked);
+            for g in typed.chain(plan.changed_groups()) {
                 let first = g.wires.first().copied();
                 if ui.link(&g.at).clicked() {
                     *reveal = first;

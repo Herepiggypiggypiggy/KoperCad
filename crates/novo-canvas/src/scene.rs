@@ -135,6 +135,8 @@ pub struct Item {
     /// Small markers that keep their size on screen at every zoom (wire
     /// corners, pin dots), painted by the view over the drawing.
     pub handles: Vec<Handle>,
+    /// The device it draws, for the texts that name its part.
+    pub owner: Option<crate::owner::Owner>,
 }
 
 /// A marker with a fixed size in screen points, centred on a world point.
@@ -191,6 +193,7 @@ impl Item {
             click_select: true,
             body_pick: false,
             handles: Vec::new(),
+            owner: None,
         }
     }
 

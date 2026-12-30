@@ -12,6 +12,7 @@
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
+use novo_canvas::Vec2;
 use pdf_writer::types::{CidFontType, FontFlags, SystemInfo, UnicodeCmap};
 use pdf_writer::{Finish, Name, Pdf, Rect, Ref, Str};
 use subsetter::GlyphRemapper;
@@ -199,6 +200,73 @@ impl Slot {
     }
 }
 
+/// One letter of a line that is drawn as a picture.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Placed {
+    face: usize,
+    glyph: GlyphId,
+    /// From the start of the line, in units of the font size.
+    pub x: f32,
+}
+
+/// Collects the outline of a letter as lines.
+struct Pen {
+    em: f32,
+    lines: Vec<Vec<Vec2>>,
+}
+
+impl Pen {
+    /// Lines for one curve: enough for a letter of a page at 300 dots per inch.
+    const STEPS: usize = 6;
+
+    fn curve(&mut self, at: impl Fn(f32) -> Vec2) {
+        if let Some(line) = self.lines.last_mut() {
+            line.extend((1..=Self::STEPS).map(|i| at(i as f32 / Self::STEPS as f32)));
+        }
+    }
+
+    fn last(&self) -> Vec2 {
+        self.lines
+            .last()
+            .and_then(|l| l.last())
+            .copied()
+            .unwrap_or(Vec2::ZERO)
+    }
+}
+
+impl ttf_parser::OutlineBuilder for Pen {
+    fn move_to(&mut self, x: f32, y: f32) {
+        self.lines.push(vec![Vec2::new(x, y) / self.em]);
+    }
+
+    fn line_to(&mut self, x: f32, y: f32) {
+        let to = Vec2::new(x, y) / self.em;
+        if let Some(line) = self.lines.last_mut() {
+            line.push(to);
+        }
+    }
+
+    fn quad_to(&mut self, x1: f32, y1: f32, x: f32, y: f32) {
+        let (a, b, c) = (
+            self.last(),
+            Vec2::new(x1, y1) / self.em,
+            Vec2::new(x, y) / self.em,
+        );
+        self.curve(|t| a.lerp(b, t).lerp(b.lerp(c, t), t));
+    }
+
+    fn curve_to(&mut self, x1: f32, y1: f32, x2: f32, y2: f32, x: f32, y: f32) {
+        let a = self.last();
+        let [b, c, d] = [(x1, y1), (x2, y2), (x, y)].map(|(x, y)| Vec2::new(x, y) / self.em);
+        self.curve(|t| {
+            let (ab, bc, cd) = (a.lerp(b, t), b.lerp(c, t), c.lerp(d, t));
+            ab.lerp(bc, t).lerp(bc.lerp(cd, t), t)
+        });
+    }
+
+    fn close(&mut self) {}
+}
+
 /// The glyphs an export uses, numbered in order of first use: Inter first,
 /// then the font pack's fonts for lines Inter cannot carry.
 pub struct Inter {
@@ -311,6 +379,56 @@ impl Inter {
             }
         }
         (runs, width / 1000.0)
+    }
+
+    /// The line as letters with their places, for a picture instead of a PDF, and its width in
+    /// units of the font size. The order, the fonts and the marks are those of
+    /// [`Inter::encode_runs`].
+    pub fn place(&self, line: &str) -> (Vec<Placed>, f32) {
+        let shown = display_order(line, |c| self.face_of(c).is_some());
+        let mut out: Vec<Placed> = Vec::new();
+        let mut face = 0;
+        let mut pen = 0.0;
+        // The last letter: its font and the middle of its outline.
+        let mut base: Option<(usize, f32)> = None;
+        for c in shown.chars().filter(|c| !is_sequence_mark(*c)) {
+            let c = if c == '\t' { ' ' } else { c };
+            if !c.is_whitespace() {
+                face = self.face_of(c).unwrap_or(face);
+            }
+            let slot = &self.slots[face];
+            let glyph = slot.face.glyph_index(c).unwrap_or(GlyphId(0));
+            let em = |units: f32| slot.per_mille(units) / 1000.0;
+            let middle = slot
+                .face
+                .glyph_bounding_box(glyph)
+                .map(|r| em(f32::from(r.x_min) + f32::from(r.x_max)) / 2.0);
+            let over = match (is_mark(c), base, middle) {
+                (true, Some((f, at)), Some(middle)) if f == face => Some(at - middle),
+                _ => None,
+            };
+            out.push(Placed {
+                face,
+                glyph,
+                x: over.unwrap_or(pen),
+            });
+            if over.is_none() {
+                base = middle.map(|m| (face, pen + m)).filter(|_| !is_mark(c));
+                pen += em(f32::from(slot.face.glyph_hor_advance(glyph).unwrap_or(0)));
+            }
+        }
+        (out, pen)
+    }
+
+    /// The outlines of a letter, y up, in units of the font size, curves cut into short lines.
+    pub fn contours(&self, placed: &Placed) -> Vec<Vec<Vec2>> {
+        let slot = &self.slots[placed.face.min(self.slots.len() - 1)];
+        let mut pen = Pen {
+            em: f32::from(slot.face.units_per_em()),
+            lines: Vec::new(),
+        };
+        slot.face.outline_glyph(placed.glyph, &mut pen);
+        pen.lines
     }
 
     /// Writes face `face` (Type 0 at `font`, with its CID font, descriptor,

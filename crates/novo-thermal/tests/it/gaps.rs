@@ -299,3 +299,63 @@ fn a_clogged_filter_on_the_only_vents_heats_the_device() {
     assert!(t(&open) <= t(&new) + 1e-6);
     assert!(t(&new) < t(&old), "{} vs {}", t(&new), t(&old));
 }
+
+/// PC2-251: ticking a leaking door seal on a cabinet with a filter fan made the run show the
+/// exhaust fan moving 0 m3/h. A leak is a small extra path: the fan keeps most of its flow.
+#[test]
+fn a_leaking_door_does_not_stop_an_exhaust_fan() {
+    let e = enclosure();
+    let p = Params::default();
+    let grille = Vent {
+        opening: Opening {
+            placement: Placement::Bottom { x_mm: 400.0 },
+            width_mm: 200.0,
+            height_mm: 200.0,
+        },
+        free_area_fraction: 0.6,
+    };
+    let fan = Fan {
+        opening: Opening {
+            placement: Placement::Top { x_mm: 400.0 },
+            width_mm: 150.0,
+            height_mm: 150.0,
+        },
+        mode: FanMode::Exhaust,
+        free_flow_m3h: 250.0,
+        max_pressure_pa: 100.0,
+    };
+    let run = |leaks: Vec<Vent>| {
+        let mut sc = scenario(vec![device(1, 150.0, 400.0, 200.0, 200.0, 150.0)]);
+        sc.vents = vec![grille.clone()];
+        sc.vents.extend(leaks);
+        sc.fans = vec![fan.clone()];
+        let r = quick(sc);
+        r.openings
+            .iter()
+            .find(|o| o.is_fan)
+            .expect("the fan is listed")
+            .flow_m3h
+    };
+    let tight = run(vec![]);
+    let leaky = run(leak_vents(
+        &e,
+        &Seal {
+            ip: IpClass::Ip54,
+            glands: 4,
+        },
+        &p,
+    ));
+    assert!(
+        tight.abs() > 20.0,
+        "the fan moves air without a leak: {tight}"
+    );
+    assert!(
+        leaky.abs() > 0.5 * tight.abs(),
+        "a leak must not stop the fan: {tight} m3/h without, {leaky} m3/h with"
+    );
+    assert_eq!(
+        leaky.signum(),
+        tight.signum(),
+        "the fan keeps its direction"
+    );
+}

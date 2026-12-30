@@ -30,7 +30,7 @@ title = "The brief"
 title_nl = "De opdracht"
 text = """
 The conveyor line is drawn, laid out in its cabinet and passes its design checks. It has an emergency stop button, but no safety function, and its circuits lack the values the calculations need.
-Make it a design you can hand over. The engine grades five gates and lists the open ones. There are no hints, and Skip cannot finish this lesson.
+Make it a design you can hand over. The engine grades five gates and lists the open ones. There is no Hint button, and Skip cannot finish this lesson.
 """
 text_nl = """
 De transportlijn is getekend, ingedeeld in zijn kast en haalt de ontwerpcontroles. Hij heeft een noodstopknop, maar geen veiligheidsfunctie, en de groepen missen de waarden die de berekeningen nodig hebben.
@@ -41,8 +41,8 @@ Maak er een ontwerp van dat je kunt overdragen. De engine beoordeelt vijf poorte
 id = "open-safety"
 title = "Open the safety functions"
 title_nl = "Open de veiligheidsfuncties"
-text = "Start from New safety function. It adds a sensor, a logic and an actuator block. Bind the stop button and the three belt contactors by tag and enter their B10d from the data sheet. This circuit has no logic unit and one channel: remove the logic block, set the other two to category 1 and put their DCavg and CCF score at 0 and state stop category 0."
-text_nl = "Begin met New safety function. Dat voegt een sensor-, een logica- en een actuatorblok toe. Koppel de stopknop en de drie bandcontactoren op tag en voer hun B10d uit het gegevensblad in. Deze schakeling heeft geen logica-eenheid en een kanaal: verwijder het logicablok, zet de andere twee op categorie 1 en zet hun DCavg en CCF-score op 0 en geef stopcategorie 0 aan."
+text = "Start from New safety function. It adds a sensor, a logic and an actuator block. You fill them in at the next step."
+text_nl = "Begin met New safety function. Dat voegt een sensor-, een logica- en een actuatorblok toe. Je vult ze in de volgende stap."
 how = [
   "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
 ]
@@ -65,6 +65,16 @@ text_nl = """
 Jij beoordeelt het risico van deze machine en voert de betrouwbaarheidsgegevens van de gekozen onderdelen in. De poort is gehaald als elke functie haar vereiste niveau bereikt.
 Een poort leest alleen de getallen. Antwoorden die je kiest om hem groen te krijgen halen de poort en zakken voor een review, dus bewaar je redenering voor het technisch dossier.
 """
+how = [
+  "Bind the stop button and the three belt contactors by tag and enter a B10d for each. The parts here carry none: take it from the maker's data sheet, or assume one and record it as assumed.",
+  "There is no logic unit and one channel: remove the logic block, set the other two to category 1 with DCavg and CCF score 0, and state stop category 0.",
+  "Cycle s is how often the function operates, 600 s (every 10 minutes) by default, for the stop button too. Set your machine's real figure.",
+]
+how_nl = [
+  "Koppel de stopknop en de drie bandcontactoren op tag en voer voor elk een B10d in. De onderdelen hier hebben er geen: neem die uit het gegevensblad van de fabrikant, of neem er een aan en noteer dat.",
+  "Er is geen logica-eenheid en een kanaal: verwijder het logicablok, zet de andere twee op categorie 1 met DCavg en CCF-score 0 en geef stopcategorie 0 aan.",
+  "Cycle s is hoe vaak de functie werkt, standaard 600 s (elke 10 minuten), ook voor de stopknop. Vul de echte waarde van je machine in.",
+]
 expect = { gate = "safety" }
 manual = "graded by the engine on the learner's own project"
 
@@ -90,12 +100,14 @@ title = "Every circuit gets its inputs"
 title_nl = "Elke groep krijgt haar invoer"
 text = """
 The gate is met when the supply and the circuits exist, no circuit lacks an input and none fails. If a circuit fails, change the cable, the device or the length until it passes.
-Never type a value you do not believe: the sheet is only as good as what you give it.
+Never type a value you do not believe: the sheet is only as good as what you give it. Every wire of every circuit needs its length, not only the first: the Calculations window counts those still missing as wires not checked.
 """
 text_nl = """
 De poort is gehaald als de voeding en de groepen bestaan, geen groep invoer mist en geen groep faalt. Faalt een groep, pas dan de kabel, het apparaat of de lengte aan tot ze slaagt.
-Typ nooit een waarde die je niet gelooft: het blad is zo goed als wat je erin zet.
+Typ nooit een waarde die je niet gelooft: het blad is zo goed als wat je erin zet. Elke draad van elke groep heeft zijn lengte nodig, niet alleen de eerste: het venster Calculations telt wat nog ontbreekt als wires not checked.
 """
+how = ["To give all the wires of a page a length at once, go to the page and press {key:edit.select_all}. In the Inspector, under **Add a property to all**, type **length_m** as the name and a length in metres that you can defend as the value, then press the {ui:inspector.add_property}. Do this on each page with power wires."]
+how_nl = ["Wil je alle draden van een pagina in een keer een lengte geven, ga dan naar die pagina en druk op {key:edit.select_all}. Typ in de Inspector onder **Add a property to all** als naam **length_m** en als waarde een lengte in meters die je kunt verdedigen, en druk op de {ui:inspector.add_property}. Doe dit op elke pagina met vermogensdraden."]
 expect = { gate = "calcs" }
 manual = "graded by the engine on the learner's own project"
 
@@ -127,11 +139,11 @@ title = "The heat stays inside its limits"
 title_nl = "De warmte blijft binnen de grenzen"
 text = """
 Every device with a temperature limit has to stay inside it in the steady estimate. More devices mean more losses.
-Heat is an estimate, as everywhere in the program: a small margin is a reason to look closer, not proof.
+Heat is an estimate, as everywhere in the program: a small margin is a reason to look closer, not proof. The gate works this estimate out by itself, so the step can tick before you run the simulation: run it anyway and read the margins.
 """
 text_nl = """
 Elk apparaat met een temperatuurgrens moet er in de stationaire schatting binnen blijven. Meer apparaten betekent meer verlies.
-Warmte is een schatting, zoals overal in het programma: een kleine marge is een reden om beter te kijken, geen bewijs.
+Warmte is een schatting, zoals overal in het programma: een kleine marge is een reden om beter te kijken, geen bewijs. De poort berekent deze schatting zelf, dus de stap kan al afgevinkt zijn voordat je simuleert: simuleer toch en lees de marges.
 """
 how = [
   "Press {key:view.command_palette}, type heat and choose {ui:cmd.heat.simulate}.",

@@ -359,8 +359,47 @@ fn tag_for(
     }
 }
 
+/// The number and letters of a terminal name such as `11U` or `11PE`: a
+/// motor circuit's terminals, which share the number.
+fn circuit_name(name: &str) -> Option<(u32, &str)> {
+    match split_code(name) {
+        ("", Some(n), suffix) if !suffix.is_empty() => Some((n, suffix)),
+        _ => None,
+    }
+}
+
+/// The number a pasted group of circuit terminals takes on `strip`: its own
+/// when all its names are free there, else the next one above every circuit
+/// on the strip. Keeping a taken name would wire the copy in parallel with the
+/// original, because equal names on a strip are joined.
+fn circuit_number(
+    tx: &Tx<'_>,
+    group: &[Terminal],
+    original: &Terminal,
+    strip: DeviceId,
+    number: u32,
+) -> u32 {
+    let siblings = tx.project().terminals_of_strip(strip);
+    let taken = group
+        .iter()
+        .filter(|t| t.strip == original.strip)
+        .filter(|t| circuit_name(&t.name).is_some_and(|(n, _)| n == number))
+        .any(|t| siblings.iter().any(|s| s.name == t.name));
+    if !taken {
+        return number;
+    }
+    let highest = siblings
+        .iter()
+        .filter_map(|t| circuit_name(&t.name))
+        .map(|(n, _)| n)
+        .max();
+    highest.map_or(number, |n| n + 1)
+}
+
 /// A new terminal on `strip`: the next number, the same name when it is
-/// free (or not a number), per `mode`.
+/// free (or not a number), per `mode`. `circuits` remembers the number each
+/// pasted circuit took, so its terminals stay together.
+#[allow(clippy::too_many_arguments)]
 fn paste_terminal(
     tx: &mut Tx<'_>,
     original: &Terminal,
@@ -368,7 +407,18 @@ fn paste_terminal(
     mode: TagMode,
     part: Option<PartId>,
     feed: Option<PotentialId>,
+    group: &[Terminal],
+    circuits: &mut BTreeMap<(DeviceId, u32), u32>,
 ) -> Result<TerminalId> {
+    let circuit = match (mode, circuit_name(&original.name)) {
+        (TagMode::Keep, _) | (_, None) => None,
+        (_, Some((number, suffix))) => {
+            let new = *circuits
+                .entry((strip, number))
+                .or_insert_with(|| circuit_number(tx, group, original, strip, number));
+            Some(format!("{new}{suffix}"))
+        }
+    };
     let siblings = tx.project().terminals_of_strip(strip);
     let numeric = |name: &str| matches!(split_code(name), ("", Some(_), ""));
     let next = || {
@@ -381,6 +431,7 @@ fn paste_terminal(
             .to_string()
     };
     let name = match mode {
+        _ if circuit.is_some() => circuit.unwrap_or_default(),
         TagMode::Keep => original.name.clone(),
         TagMode::NextFree if numeric(&original.name) => next(),
         TagMode::KeepIfFree
@@ -415,10 +466,25 @@ pub fn paste(
     mode: TagMode,
     source: &str,
 ) -> Result<Pasted> {
-    let mut out = Pasted::default();
     let target = tx.project().page(page).map(|p| p.structure.clone());
     // Another structure than the source page's: the tags number in it.
     let structure = target.filter(|t| !t.same_structure(&clip.structure));
+    paste_on(tx, clip, &|_| page, structure, offset, mode, source)
+}
+
+/// [`paste`] of a clip taken from several pages: `page_of` says where what was drawn on a page
+/// goes. A device drawn on more than one of them stays one device. `structure` is the structure
+/// the copies are numbered in, or `None` to keep that of each device.
+pub(crate) fn paste_on(
+    tx: &mut Tx<'_>,
+    clip: &Clip,
+    page_of: &dyn Fn(PageId) -> PageId,
+    structure: Option<DeviceTag>,
+    offset: Point,
+    mode: TagMode,
+    source: &str,
+) -> Result<Pasted> {
+    let mut out = Pasted::default();
 
     // Potentials and parts the target may lack.
     let mut potentials: BTreeMap<PotentialId, PotentialId> = BTreeMap::new();
@@ -522,6 +588,7 @@ pub fn paste(
         strips.insert(strip.id, id);
     }
 
+    let mut circuits = BTreeMap::new();
     for original in &clip.symbols {
         let role = match &original.role {
             SymbolRole::Device { device, main } => SymbolRole::Device {
@@ -548,7 +615,16 @@ pub fn paste(
                     let feed = terminal
                         .feed
                         .map(|f| potentials.get(&f).copied().unwrap_or(f));
-                    let copy = paste_terminal(tx, terminal, strip, mode, part, feed)?;
+                    let copy = paste_terminal(
+                        tx,
+                        terminal,
+                        strip,
+                        mode,
+                        part,
+                        feed,
+                        &clip.terminals,
+                        &mut circuits,
+                    )?;
                     out.copied.terminals.insert(t, copy);
                     copies.push(copy);
                 }
@@ -565,6 +641,7 @@ pub fn paste(
         }
         let mut placement = original.placement;
         placement.origin = placement.origin + offset;
+        let page = page_of(original.page);
         let new = tx.insert(|id| SymbolInstance {
             id,
             page,
@@ -578,6 +655,7 @@ pub fn paste(
 
     for original in &clip.junctions {
         let position = original.position + offset;
+        let page = page_of(original.page);
         let new = tx.insert(|id| Junction { id, page, position })?;
         out.copied.junctions.insert(original.id, new);
     }
@@ -589,6 +667,7 @@ pub fn paste(
         ) else {
             continue;
         };
+        let page = page_of(original.page);
         let route = original.route.iter().map(|&p| p + offset).collect();
         let potential = original
             .potential
@@ -608,6 +687,7 @@ pub fn paste(
 
     // Attached texts follow their objects; free texts move by the offset.
     for text in &clip.texts {
+        let page = page_of(text.page);
         match text.attached_to {
             Some(owner) => {
                 let copy = match owner {

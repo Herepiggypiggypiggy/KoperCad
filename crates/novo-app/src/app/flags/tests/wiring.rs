@@ -224,6 +224,14 @@ fn a_refused_wire_panel_edit_flags_its_field_and_clears_when_it_takes() {
     );
     let anchor = Anchor::Control("wire_panel.wire_length".to_owned());
     assert_eq!(d.app.wb.flags.store.at(&anchor, false).len(), 1);
+    // The reason is written under the field, not only behind the triangle.
+    let fields =
+        crate::app::flags::wiring::Fields::of(&d.app.wb.flags.store, &d.app.wb.wire_panel.errors);
+    assert_eq!(
+        fields.refusal("wire_length").as_deref(),
+        Some("Not changed: Length must be a number")
+    );
+    assert_eq!(fields.refusal("wire_load"), None);
     // The same refusal again renews, not stacks.
     d.app.wire_field_flag(
         "wire_length",

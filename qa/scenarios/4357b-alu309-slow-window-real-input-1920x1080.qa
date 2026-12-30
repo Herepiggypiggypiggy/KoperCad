@@ -1,6 +1,7 @@
 @title ALU-309 slow speed: type a 20 V boost and read the 5 and 10 Hz rows (1920x1080, real input)
 @area Learn
 @sizes 1920x1080
+@auto_next
 # The generated walk of the lesson closes the window after the open step and does fields by Do it for me; this walk keeps the window open and types and scrolls like a learner.
 key ctrl+k
 wait 4

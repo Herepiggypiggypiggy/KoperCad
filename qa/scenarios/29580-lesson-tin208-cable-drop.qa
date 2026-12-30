@@ -1,6 +1,7 @@
 @title Lesson walk by real input: Does the cable behind the breaker hold up? (tin208-cable-drop)
 @area Learn
 @sizes 1366x768
+@auto_next
 # Real input only: clicks, typing and Next on reading steps. No "Do it for me".
 # Every scroll of the Inspector first goes to one end (+1000) so the box positions repeat.
 key ctrl+k
@@ -19,7 +20,7 @@ expect "Pick the pump 1 breaker"
 click_device -Q1
 wait 8
 shot 02-pick-q1
-note step 3 rated: scroll the Inspector, type 10
+note step 3 rated: scroll the Inspector, type 5
 scroll 1180 600 1000 line
 wait 4
 scroll 1180 600 -300 line
@@ -32,8 +33,9 @@ wait 4
 scroll 1180 600 -300 line
 wait 6
 shot 03-inputs-open
-click 1233 571
-text "10"
+click_anchor inspector.rated_current
+key ctrl+a
+text "5"
 key Enter
 wait 14
 shot 03-rated-typed
@@ -85,15 +87,18 @@ wait 60
 click_text "Next"
 wait 40
 shot 08-after-next
-note step 9 long run 400 m (window stays; the Inspector is behind it, so fold the window)
-click 50 49
+note step 9 long run 400 m
+# Take wire 17 again; at this size the Inspector is folded behind Calculations.
+click 185 380
 wait 4
-scroll 1180 600 1000 line
-wait 4
-scroll 1180 600 -300 line
+click 862 413
 wait 6
 shot 09-long-card
-click 1155 605
+scroll 1100 560 1000 line
+wait 4
+scroll 1100 560 -300 line
+wait 6
+click_anchor wire.length
 key ctrl+a
 text "400"
 key Enter
@@ -101,21 +106,26 @@ wait 120
 shot 09-long-typed
 click_text "Next"
 wait 4
+try click_text "Next"
+wait 12
 note step 10 section 4
-scroll 1180 600 1000 line
+scroll 1100 560 1000 line
 wait 6
-shot 10-inspector-top
-click 1175 591
+click_anchor wire.section
 key ctrl+a
 text "4"
 key Enter
-wait 5
+wait 120
 shot 10-section-typed
-click 50 49
-wait 5
+# Unfold Calculations again to read the new drop.
+click 862 688
+wait 12
+click_text "=PMP+CAB-Q1"
+wait 12
 expect "4.47 / 5 %"
 shot 10-calc-after-section
-click_text "Next"
-wait 4
 expect "What you can do now"
 shot 11-done
+try click_text "Next"
+wait 12
+expect "Done"

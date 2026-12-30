@@ -75,7 +75,7 @@ how_nl = [
 hints = ["Two variables have no address: run and d. They live only in the program, like a relay that exists only in software."]
 hints_nl = ["Twee variabelen hebben geen adres: run en d. Ze bestaan alleen in het programma, als een relais dat alleen in software bestaat."]
 point = { ui = "plc.text" }
-expect = { clicked = "plc.text" }
+expect = { signal = "plc_program_typed" }
 solve = [ { ui_click = "plc.text" }, { type_text = "PROGRAM Delay VAR start AT %IX0.0 : BOOL; stop_ok AT %IX0.1 : BOOL; lamp AT %QX0.4 : BOOL; conveyor AT %QX0.0 : BOOL; run : BOOL; d : TON; END_VAR run := (start OR run) AND stop_ok; lamp := run; d(IN := run, PT := T#3s); conveyor := d.Q;" } ]
 
 [[step]]
@@ -160,7 +160,7 @@ how = [
 how_nl = [
   "Kijk op de live-kaart naar **-K21 pulled in**.",
 ]
-point = { at = { device = "-K21" } }
+point = { ui = "live.card" }
 manual = "The contactor comes on after three seconds of real time, which a reader may already have waited out; the step is a reading step and the stop step after it checks the result."
 
 [[step]]

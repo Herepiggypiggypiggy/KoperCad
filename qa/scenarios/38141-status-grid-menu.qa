@@ -1,0 +1,20 @@
+@title The grid on the status bar opens a menu of spacings
+@area Shell
+fresh
+wait 30
+click_text "New project"
+wait 40
+click_text "Grid 4 mm"
+wait 20
+shot 01-menu
+expect "Grid and snap off"
+click_text "8 mm"
+wait 30
+expect "Grid 8 mm"
+click_text "Grid 8 mm" Button
+wait 20
+click_text "Grid and snap off"
+wait 30
+shot 02-off
+expect "Grid off"
+check_layout

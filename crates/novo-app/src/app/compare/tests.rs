@@ -24,7 +24,7 @@ fn compare_lists_what_changed_between_two_revisions_and_now() {
     let a = d
         .app
         .backend
-        .issue_revision(None, "2026-10-15", "TV", "First")
+        .issue_revision(None, "2026-10-15", "AB", "First")
         .unwrap();
     d.app.changed_outside_canvas(&a.changes);
     d.app
@@ -38,7 +38,7 @@ fn compare_lists_what_changed_between_two_revisions_and_now() {
     let b = d
         .app
         .backend
-        .issue_revision(None, "2026-10-16", "TV", "Second")
+        .issue_revision(None, "2026-10-16", "AB", "Second")
         .unwrap();
     d.app.changed_outside_canvas(&b.changes);
     d.frame();
@@ -94,7 +94,7 @@ fn compare_draws_a_side_read_only_with_the_changes_outlined() {
     let a = d
         .app
         .backend
-        .issue_revision(None, "2026-10-15", "TV", "First")
+        .issue_revision(None, "2026-10-15", "AB", "First")
         .unwrap();
     d.app.changed_outside_canvas(&a.changes);
     d.app
@@ -124,6 +124,16 @@ fn compare_draws_a_side_read_only_with_the_changes_outlined() {
         marks.iter().any(|m| m.text.starts_with("changed")),
         "the moved symbol is outlined on the drawing"
     );
+    // Laid over each other the moved breaker is there twice, once in each colour, and what did
+    // not change (the sheet) once.
+    d.app.wb.revisions.compare.as_mut().unwrap().show_overlay();
+    d.frame();
+    d.frame();
+    let win = d.app.wb.revisions.compare.as_ref().unwrap();
+    let count = win.overlay_count().unwrap();
+    assert!(count.old > 0 && count.new > 0, "{count:?}");
+    assert_eq!(count.old, count.new, "{count:?}");
+    assert!(count.same > 0, "{count:?}");
     // Drawing is read only: the project is untouched by it.
     assert!(d.app.backend.document().unwrap().project().revision() > 0);
 }
@@ -140,7 +150,7 @@ fn another_project_closes_the_compare_window() {
     let a = d
         .app
         .backend
-        .issue_revision(None, "2026-10-15", "TV", "First")
+        .issue_revision(None, "2026-10-15", "AB", "First")
         .unwrap();
     d.app.changed_outside_canvas(&a.changes);
     d.app.run_command(&ctx, "revision.compare", None);
@@ -176,4 +186,37 @@ fn the_filter_shows_only_the_generated_sheets_it_names() {
     assert_eq!(names(""), ["Parts list 1", "Wire list 1"]);
     assert_eq!(names(" WIRE "), ["Wire list 1"]);
     assert!(names("cable").is_empty());
+}
+
+/// PC2-346: a changed property was listed by its key.
+#[test]
+fn a_changed_property_is_called_what_the_inspector_calls_it() {
+    let field = |name: &str| novo_revisions::FieldChange {
+        name: name.to_owned(),
+        old: None,
+        new: Some("6.5".to_owned()),
+        note: None,
+    };
+    let side = novo_revisions::Side::Now;
+    let mut comparison = novo_revisions::Comparison {
+        from: side,
+        to: side,
+        rows: Vec::new(),
+        sheets: Vec::new(),
+        info: vec![
+            field("properties.flc_a"),
+            field("properties.wire_colour"),
+            field("description"),
+        ],
+    };
+    super::name_fields(&mut comparison);
+    let lines: Vec<String> = comparison.info.iter().map(super::field_line).collect();
+    assert_eq!(
+        lines,
+        [
+            "Full-load current: (none) → 6.5",
+            "Wire colour: (none) → 6.5",
+            "description: (none) → 6.5",
+        ]
+    );
 }

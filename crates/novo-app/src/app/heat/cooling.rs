@@ -351,6 +351,17 @@ pub(in crate::app) fn show(
                 }
                 ui.label(egui::RichText::new(selection.sentence()).strong().color(colour));
             });
+            // Devices can all be within their limits while a fan is still proposed: say what
+            // it is for (walk PC2-06).
+            if !n.natural_ok() && selection.proposal().is_some() {
+                ui.label(small(
+                    &format!(
+                        "For holding the inside air at {:.0} °C (set below); the device verdict is judged separately.",
+                        basis.target_c
+                    ),
+                    pal.text_secondary,
+                ));
+            }
             if running {
                 ui.label(small("Preliminary", pal.warning));
                 crate::app::window_help::add(ui.ctx(), "Preliminary: the run is still going, so this can change.");

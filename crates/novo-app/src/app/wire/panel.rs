@@ -342,6 +342,7 @@ fn termination_row(
         }
         fields.mark(ui, id);
     });
+    fields.why(ui, id);
 }
 
 /// Whether leaving a field commits: only when its text really changed, so
@@ -387,6 +388,7 @@ fn text_row(
         }
         fields.mark(ui, id);
     });
+    fields.why(ui, id);
 }
 
 impl NovoApp {
@@ -423,7 +425,9 @@ impl NovoApp {
             self.wire_fields_clear();
         }
         let panel = &mut self.wb.wire_panel;
-        if panel.wire != Some(first) {
+        // Another wire: every box is filled afresh, whatever was in it.
+        let fresh = panel.wire != Some(first);
+        if fresh {
             *panel = WirePanel {
                 wire: Some(first),
                 ..WirePanel::default()
@@ -434,7 +438,6 @@ impl NovoApp {
             .document()
             .is_some_and(|d| novo_numbering::is_locked(d.project(), first));
         let panel = &mut self.wb.wire_panel;
-        let focused = ctx.memory(|m| m.focused());
         for (id, field, value) in [
             ("wire_number", &mut panel.number, &shown.number),
             ("wire_colour", &mut panel.colour, &shown.colour),
@@ -446,7 +449,7 @@ impl NovoApp {
             ("wire_size_a", &mut panel.size_a, &term_size(&shown.term_a)),
             ("wire_size_b", &mut panel.size_b, &term_size(&shown.term_b)),
         ] {
-            if focused != Some(egui::Id::new(id)) {
+            if fresh || !crate::app::inspector::still_typing(ctx, egui::Id::new(id)) {
                 field.clone_from(value);
             }
         }
@@ -564,8 +567,14 @@ route. A change applies to everything selected and is one undo step.",
         (panel.length, panel.load) = (length, load);
         (panel.sleeve, panel.size_a, panel.size_b) = (sleeve, size_a, size_b);
         match number_edit {
-            Some(Some(text)) => self.set_wire_number(Some(&text)),
-            Some(None) => self.unlock_wire_number(),
+            Some(Some(text)) => {
+                self.learn_command("wires.set_number");
+                self.set_wire_number(Some(&text));
+            }
+            Some(None) => {
+                self.learn_command("wires.unlock_number");
+                self.unlock_wire_number();
+            }
             None => {}
         }
         for edit in edits {

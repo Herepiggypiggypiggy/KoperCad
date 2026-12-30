@@ -48,3 +48,7 @@ the starter catalogue has no maker data for them yet.
 Limits: illustration only. Ratings, cable lengths and the 400 V / 10 kA supply are planning values,
 the heat figures are estimates and the protection settings are not a verified design. A model of the
 wiring, not a safety function. The enclosure is derived from the parts.
+
+Safe torque off wiring (page 7): a contact of `-K17` feeds input STO_A and a contact of `-K18` feeds input
+STO_B of the hoist drive, from the drive 24 V. The inputs of several drives are looped through from one
+contact per channel.

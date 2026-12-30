@@ -1,0 +1,11 @@
+@title Select all: the Inspector says how many of each kind are selected, not only the wires
+@area Windows
+@sizes 1366x768 1920x1080
+open_starter_example
+wait 30
+key ctrl+a
+wait 40
+expect "devices, 8 terminals, 21 wires"
+expect "objects"
+shot mixed-selection
+check_layout

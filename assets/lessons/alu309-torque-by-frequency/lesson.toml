@@ -20,8 +20,8 @@ project = "@example:pump-station"
 
 [[step]]
 id = "intro"
-title = "A drive changes the speed, not the torque"
-title_nl = "Een aandrijving verandert de snelheid, niet het koppel"
+title = "A drive changes the speed, and above 50 Hz the torque"
+title_nl = "Een regelaar verandert het toerental, en boven 50 Hz het koppel"
 text = """
 A frequency drive sets the speed of a motor by setting the frequency it feeds. The voltage has to follow the frequency, or the motor flux collapses. What torque is left at each speed? The pump motor of the pump station shows it.
 """
@@ -123,10 +123,12 @@ Zoek de rij van 50 Hz: 400 V, nominaal koppel bij 1419 rpm en 4,6 A, gebied cons
 """
 how = [
   "Scroll the window down to the table under Result.",
+  "If Region is cut off on the right, press the expand button at the top right of the window.",
   "Compare the columns Volts, Breakdown N·m, Flux and Region in the rows 50 Hz and 60 Hz.",
 ]
 how_nl = [
   "Scroll het venster omlaag naar de tabel onder Result.",
+  "Is Region rechts afgesneden, druk op de uitbreidknop rechtsboven in het venster.",
   "Vergelijk de kolommen Volts, Breakdown N·m, Flux en Region in de rijen 50 Hz en 60 Hz.",
 ]
 manual = "A looking step: the learner reads a table or a line of a window whose cells have no lesson anchor and no check yet."
@@ -142,8 +144,8 @@ id = "done"
 title = "What you can say now"
 title_nl = "Wat je nu kunt zeggen"
 text = """
-Up to the rated frequency a drive keeps the flux, and so the torque, constant by raising the voltage with the frequency. Above it the voltage is at its limit and the torque falls: the motor weakens its own field. Next: what a pump actually needs from it.
+Up to the rated frequency a drive raises the voltage with the frequency to hold the flux, and so the torque, up; at very low speed the flux still falls short, as the table shows. Above it the voltage is at its limit and the torque falls: the motor weakens its own field. Next: what a pump actually needs from it.
 """
 text_nl = """
-Tot de nominale frequentie houdt een regelaar de flux, en dus het koppel, constant door de spanning met de frequentie te laten stijgen. Erboven zit de spanning aan zijn grens en daalt het koppel: de motor verzwakt zijn eigen veld. Straks: wat een pomp er werkelijk van vraagt.
+Tot de nominale frequentie verhoogt een regelaar de spanning met de frequentie om de flux, en dus het koppel, op peil te houden; heel langzaam schiet de flux toch tekort, zoals de tabel toont. Erboven zit de spanning aan zijn grens en daalt het koppel: de motor verzwakt zijn eigen veld. Straks: wat een pomp er werkelijk van vraagt.
 """

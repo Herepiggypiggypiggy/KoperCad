@@ -187,6 +187,9 @@ delete the line, never add one. `--strict` ignores the list.
 | `[ticks]` | make a step that says look, read, find or browse tick on what was found, or be a reading step | `expect` is a bare command, click, open or signal on such a step |
 | `[done]` | have a real `summary` and `summary_nl` (shown on the done card, 20+ characters, not a placeholder) and end on a reading step of 40+ characters (graded capstones and self-checks are exempt) | a summary of `?`, or the last step has an `expect` |
 | `[answer]` | make the right option of a question no longer than the other options (it may not be the longest of three or more), and in a lesson with three or more questions not always the same position (`[answer-order]`) | a learner who never read the lesson picks the longest option; every answer is option 1 |
+| `[switch]` | tick a step that switches a layer chip on with `showing`, not `clicked` | the click that switches a chip off ticks the step too |
+| `[find]` | tick the question that names the faulty device with `expect = { predicted_right = true }` | a wrong device ticks the step and the learner goes on to repair the wrong one |
+| `[unticked]` (warning) | give a step whose instruction is an action an `expect` | Next is lit before the learner has done anything |
 
 The static rules cannot see the running program. These need the app and are listed in the lesson
 pipeline thread's follow-up work: tick honesty on entry (a step whose check already holds when it
@@ -274,7 +277,7 @@ tests pass.
 (`qa/scenarios/<number>-lesson-<id>.qa`, number unique, `@sizes` both) walking every step by real input:
 click chip steps by text, never use "Do it for me" (it is Skip), a screenshot after each action step,
 `check_layout` at the end. Learn the traps in `docs/design/lesson-plan.md` and the QA notes in
-`qa/README.md` (card region eats clicks, a ticked step auto-advances so a following Next skips one). Generate and
+`qa/README.md` (card region eats clicks, every step waits for Next, ticked or not). Generate and
 run the scenarios for the five lessons of the Lead start track as proof. Done when a generated scenario
 passes at 1366x768 and 1920x1080 and shows each step's result.
 
@@ -359,7 +362,7 @@ lesson thread are added here by the Lead lesson thread; ask it, do not edit in p
 | W31 | Ring points are measured on the accepting spot, not the pin drawing: walk the lesson with real clicks on the ring centre and keep the ring and the note on the same coordinates (one ring per spot). | first-supply PE ring was 14 px under the spot that accepts PE |
 | W32 | A hidden fault stays hidden everywhere: status chip, hover text and card titles say "Defects card", never "fault in the plant" or the fault name, while a lesson masks the plant. | the first-fault status chip read FAULT IN THE PLANT |
 | W33 | An English line never ends in a lone key chip followed by a period: end with words ("press {key:edit.escape} to put it down."), so the period cannot wrap onto its own line. | first-parts showed a stray "." after the Esc chip |
-| W34 | Words a beginner has not met are replaced or explained at first use: say "circuit", not "branch", "break contact" or "pole"; name a card button only when the step uses it. The first lesson says that a step moves on by itself when done and a looking step has a Next button. | first-live branch, break contact, Details, Why? and Controller |
+| W34 | Words a beginner has not met are replaced or explained at first use: say "circuit", not "branch", "break contact" or "pole"; name a card button only when the step uses it. The first lesson says that a step gets a tick when done and that Next moves on; no step moves on by itself. | first-live branch, break contact, Details, Why? and Controller |
 | W35 | When the Inspector or a card shows a longer name than the lesson (=A1+CAB-K1 against -K1), say once that the tag is the short part. | L4 and L7 text said -K1, the Inspector said =A1+CAB-K1 |
 | W36 | Every button on every card state does something visible when pressed. A button that sets a flag (Restart lesson asks "are you sure?") must have the thing that reads the flag drawn in the same state; the finished card has no question, so Restart restarts at once. Check: scenario 28113 finishes a lesson and presses Restart lesson. | Restart lesson on the finished Lead capstone did nothing: the confirm question is only drawn on an unfinished card |
 | W37 | Anything in a lesson that should come from a norm comes only from a norm we hold a readable copy of (project rule: norm content comes only from a norm we hold, otherwise it is left out). Lessons may still be written: where we do not hold the norm, that content is left out, never filled from other sources or from memory. A lesson that cites a standard, clause, table or limit names its source in its `HANDOFF.md`, and the source is a copy the project can read (summaries in `handoff/norms/`). Check: the writer lists every norm-derived statement with its source before asking for a build. | Limits, colours, marking letters, clause numbers, safety levels: use the held summary or omit |
