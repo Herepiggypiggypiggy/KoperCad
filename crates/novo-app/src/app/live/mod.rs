@@ -1665,6 +1665,8 @@ struct Snap {
     colors: BTreeMap<PotentialId, (String, egui::Color32)>,
     states: novo_sim::DeviceStates,
     poles: PoleState,
+    /// The contacts as they are drawn: a hidden fault does not move its blade.
+    blades: PoleState,
     story: Option<String>,
     supply: bool,
     live_flags: Vec<novo_flags::Flag>,
@@ -2072,7 +2074,7 @@ impl NovoApp {
         };
         // A hidden fault must not show on the handle: the dot of a burnt button contact is
         // drawn as its button stands (B5-11).
-        let mut badges = if live.defects.any_masked() {
+        let (mut badges, blades) = if live.defects.any_masked() {
             let mut shown = handle_poles(
                 project,
                 page,
@@ -2091,9 +2093,10 @@ impl NovoApp {
                     &live.clock,
                 );
             }
-            pole_badges(project, page, &shown)
+            // The blades are drawn from the same states as the dots (B7-662).
+            (pole_badges(project, page, &shown), Some(shown))
         } else {
-            pole_badges(project, page, &solved.settled.poles)
+            (pole_badges(project, page, &solved.settled.poles), None)
         };
         let mut driven = solved.settled.driven.clone();
         driven.extend(controller_driven);
@@ -2123,6 +2126,7 @@ impl NovoApp {
         told.waiting.retain(|m| states.waiting.contains(m));
         told.assumed.retain(|m| states.assumed.contains(m));
         let poles = solved.settled.poles.clone();
+        let blades = blades.unwrap_or_else(|| poles.clone());
         // A lesson that keeps a fault hidden also keeps its cause out of this line (R-04).
         let story = novo_sim::explain::story_hiding(
             project,
@@ -2282,6 +2286,7 @@ impl NovoApp {
             colors,
             states,
             poles,
+            blades,
             story,
             supply,
             live_flags,
@@ -2308,7 +2313,7 @@ impl NovoApp {
         let dt = snap.dt;
         let energized = &snap.energized;
         let states = &snap.states;
-        let poles = &snap.poles;
+        let poles = &snap.blades;
         let timers = &snap.timers;
         let to_screen = to_screen_fn(viewport, canvas);
         // Devices: lamps glow, motors turn, coils pull in.
