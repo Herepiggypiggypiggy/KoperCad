@@ -592,6 +592,26 @@ fn the_earth_fault_study_passes_on_the_boards() {
     }
 }
 
+/// PW-B-269: breakers are chosen for the fault current at the board. The parts library holds no
+/// modular breaker above 6 kA, so a higher figure refuses with the reason; it is never lowered.
+#[test]
+fn a_board_is_planned_at_6_ka_and_refused_at_10_and_20() {
+    for ka in [6.0, 10.0, 20.0] {
+        let mut inp = input(Phases::Three, RcdPolicy::Group, Earthing::TnS);
+        inp.short_circuit_ka = ka;
+        let got = plan(&house(), &inp);
+        if ka <= 6.0 {
+            assert!(got.is_ok(), "{ka} kA: {:?}", got.err());
+        } else {
+            let e = got.unwrap_err().to_string();
+            assert!(
+                e.contains(&format!("{ka:.1} kA")) && e.contains("parts library"),
+                "{ka} kA: {e}"
+            );
+        }
+    }
+}
+
 /// PW-B-239: a three-phase TT board with a solar inverter passes its own earth fault study.
 #[test]
 fn a_three_phase_tt_board_with_a_solar_inverter_passes_the_earth_fault_study() {

@@ -125,11 +125,11 @@ text_nl = """
 Vanaf nu staat pagina 3 alleen in de documenten zolang Screw compressor aan staat.
 """
 how = [
-  "Open {ui:cmd.project.options} again if its pane closed. If Tie the selection is not in sight, press Float this window in its title bar. There press {ui:options.tie_first}: the button Screw compressor.",
+  "Open {ui:cmd.project.options} again if its pane closed. If Tie the selection is not in sight, press Float this window in its title bar. There press the button Screw compressor, {ui:options.tie_first}.",
   "The message at the bottom says that page 3 now appears only with the option.",
 ]
 how_nl = [
-  "Open {ui:cmd.project.options} opnieuw als het paneel dicht is. Zie je Tie the selection niet, druk dan op Float this window in de titelbalk. Druk daar op {ui:options.tie_first}: de knop Screw compressor.",
+  "Open {ui:cmd.project.options} opnieuw als het paneel dicht is. Zie je Tie the selection niet, druk dan op Float this window in de titelbalk. Druk daar op de knop Screw compressor, {ui:options.tie_first}.",
   "De melding onderaan zegt dat pagina 3 nu alleen met de optie verschijnt.",
 ]
 point = { ui = "options.tie_first" }

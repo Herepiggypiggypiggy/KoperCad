@@ -185,12 +185,12 @@ how_nl = [
   "De kaart toont geen rij voor een verborgen fout. Zoek in de Defects-kaart het veld Faulty device, typ de tag van het apparaat dat je vond (bijvoorbeeld -K1) en druk eronder op Repair this device. Eén herstelling van dat apparaat dekt alle drie de vastgelaste polen, en de kaart toont ze daarna als hersteld.",
 ]
 hints = [
-  "The card lists every fault that is in the circuit right now.",
-  "The weld sits on three poles of the same contactor: name it once for each pole.",
+  "A hidden fault has no row on the card: type the tag of the device in Faulty device.",
+  "One repair of that contactor covers all three welded poles.",
 ]
 hints_nl = [
-  "De kaart toont elke fout die nu in het schema zit.",
-  "De las zit op drie polen van dezelfde contactor: noem hem voor elke pool een keer.",
+  "Een verborgen fout heeft geen rij op de kaart: typ de tag van het apparaat bij Faulty device.",
+  "Een herstelling van die contactor dekt alle drie de vastgelaste polen.",
 ]
 expect = { not = { fault = "*" } }
 solve = [ { command = "sim.defects" }, { repair = "*" } ]

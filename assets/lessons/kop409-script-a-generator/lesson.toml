@@ -49,9 +49,11 @@ how_nl = [
   "kopercad-cli example new my-feeder",
 ]
 hints = [
+  "On Windows kopercad-cli.exe sits in the folder KoperCAD is installed in, by default %LOCALAPPDATA%\\Programs\\KoperCAD, or in the portable zip. The installer does not put it on the PATH: open the terminal in that folder, or type the full path in front of the command.",
   "Run it in an empty scratch folder; it never overwrites an existing example.",
 ]
 hints_nl = [
+  "Op Windows staat kopercad-cli.exe in de map waarin KoperCAD is geïnstalleerd, standaard %LOCALAPPDATA%\\Programs\\KoperCAD, of in de draagbare zip. Het installatieprogramma zet hem niet in het PATH: open de terminal in die map, of typ het volledige pad voor het commando.",
   "Voer het uit in een lege werkmap; het overschrijft nooit een bestaand voorbeeld.",
 ]
 manual = "a terminal command; the program has no terminal"

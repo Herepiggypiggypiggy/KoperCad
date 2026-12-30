@@ -224,6 +224,9 @@ impl NovoApp {
             d.insert_temp(egui::Id::new("learn_folds_calc_inputs"), fold);
             d.insert_temp(egui::Id::new("learn_inputs_target"), wanted);
         });
+        if self.learn.window {
+            self.learn.cheer = None;
+        }
         if !self.learn.card_on() || self.learn.window {
             crate::app::panel::reserve_bottom_right(ctx, 0.0);
             crate::app::panel::reserve_bottom_left(ctx, None);
@@ -232,6 +235,7 @@ impl NovoApp {
         self.pointer(ctx, canvas);
         self.learn_demo_overlay(ctx, canvas);
         self.lesson_log_pane(ctx, canvas);
+        self.learn_draw_cheer(ctx, canvas);
         let Some(mut card) = self.card() else {
             return;
         };
@@ -505,7 +509,7 @@ impl NovoApp {
         };
         let step = run.step();
         let stuck = run.phase() != Phase::Ticked && self.learn_here() == self.learn.stuck_on;
-        let stuck = stuck && self.learn.stuck_on.is_some();
+        let stuck = stuck && self.learn.stuck_on.is_some() && self.learn.hand.is_none();
         Some(Card {
             header,
             counter,

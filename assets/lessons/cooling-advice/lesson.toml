@@ -129,10 +129,10 @@ id = "check"
 title = "Check it in 3D"
 title_nl = "Controleer het in 3D"
 text = """
-The footer says it: a model estimate, not validated against measurements, and the 2D slice does not see the depth of the cabinet. Open the 3D view, where the openings are drawn on the walls, and let the run finish (press **Simulate** if none runs) to check the pair.
-Take it out again with the Undo of the Vents and fans list.
+The footer says it: a model estimate, and the 2D slice does not see the cabinet depth. Open the 3D view, where the openings are drawn on the walls, and let the run finish (press **Simulate** if none runs) to check the pair.
+If the 3D run shows a device over its limit that the advice did not, trust the 3D run. Undo the pair to take it out.
 """
 text_nl = """
-De voettekst zegt het: een modelschatting, niet gevalideerd met metingen, en de 2D-doorsnede ziet de diepte van de kast niet. Open de 3D-weergave, waar de openingen op de wanden getekend staan, en laat de run aflopen (druk op **Simulate** als er geen loopt) om het paar te controleren.
-Haal het weer weg met de Undo van de lijst Vents and fans.
+De voettekst zegt het: een modelschatting, en de 2D-doorsnede ziet de diepte van de kast niet. Open de 3D-weergave, waar de openingen op de wanden getekend staan, en laat de run aflopen (druk op **Simulate** als er geen loopt) om het paar te controleren.
+Toont de 3D-run een toestel boven zijn limiet dat het advies niet zag, vertrouw dan de 3D-run. Maak het paar ongedaan om het weg te halen.
 """
