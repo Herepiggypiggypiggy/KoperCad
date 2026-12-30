@@ -53,7 +53,15 @@ fn check(what: &str, spec: &Spec) {
         .collect();
     assert_eq!(errors, Vec::<String>::new(), "{what}");
     let p = doc.project();
-    assert_eq!(touch_joins(p).len(), 0, "{what}: {:?}", touch_joins(p).iter().map(ToString::to_string).collect::<Vec<_>>());
+    assert_eq!(
+        touch_joins(p).len(),
+        0,
+        "{what}: {:?}",
+        touch_joins(p)
+            .iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+    );
     let inside = |a: Point| {
         a.x >= 10.0 && a.y >= 10.0 && a.x <= 410.0 && a.y <= 285.0 && (a.x <= 270.0 || a.y <= 250.0)
     };

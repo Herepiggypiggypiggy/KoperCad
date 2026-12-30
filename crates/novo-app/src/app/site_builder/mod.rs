@@ -12,6 +12,7 @@
 //! generator; until then its page is a placeholder that says so.
 
 mod autowire;
+mod board_feed;
 mod causes;
 mod commissioning;
 mod compare;
@@ -173,6 +174,8 @@ impl SiteBuilder {
         self.findings = logic::all_findings(&self.site, &self.plan, &self.ratings);
         self.findings
             .extend(logic::missing_kit_findings(&self.site, &self.palette));
+        self.findings
+            .extend(board_feed::findings(&self.site, &self.plan));
         self.findings
             .sort_by(|a, b| b.severity.cmp(&a.severity).then(a.code.cmp(b.code)));
     }
@@ -427,7 +430,8 @@ impl NovoApp {
             signals,
             ..
         } = wanted(win);
-        let linked = plc_pages::with_links(&win.site, &signals);
+        let linked =
+            plc_pages::with_links(&board_feed::with_routed(&win.site, &win.plan), &signals);
         let scope = logic::scope(&win.site);
         let Some(project) = self.backend.document().map(|d| d.project().clone()) else {
             return;
@@ -665,7 +669,10 @@ struct Wanted {
 
 fn wanted(win: &SiteBuilder) -> Wanted {
     let signals = plc_pages::plan(&win.site, &win.plan, &win.ratings);
-    let (mut want, pages) = logic::desired(&plc_pages::with_links(&win.site, &signals));
+    let (mut want, pages) = logic::desired(&plc_pages::with_links(
+        &board_feed::with_routed(&win.site, &win.plan),
+        &signals,
+    ));
     // The drawings of the site as a whole are redrawn when the fault current changes, too.
     let ka = win.site.supply.short_circuit_ka.value;
     let mut feeders = feeders::plan(&win.site, &win.ratings);

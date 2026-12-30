@@ -4,7 +4,7 @@ use eframe::egui::{self, Align2, Color32, FontId, Pos2, Rect, Sense, Stroke, Vec
 use novo_site::model::{AreaKind, LinkKind, PortKind, PortRef, Severity};
 use novo_theme::kit;
 
-use super::{Acts, Sel, SiteBuilder, logic, start, walkthrough};
+use super::{Acts, Sel, SiteBuilder, board_feed, logic, start, walkthrough};
 use crate::theme::ui_palette;
 
 const GRID_MM: f64 = 100.0;
@@ -378,6 +378,9 @@ fn preview_banner(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
                         win.preview = None;
                     }
                 });
+                if let Some(why) = logic::blocked_reason(&win.findings) {
+                    ui.colored_label(p.error, why);
+                }
             });
     }
 }
@@ -844,7 +847,7 @@ fn interact(
                 win.armed = None;
                 win.notice = Some("Click the port to link it to".into());
             }
-            Some(first) => match logic::link(&mut win.site, first, r) {
+            Some(first) => match logic::link_by_hand(&mut win.site, &win.ratings, first, r) {
                 Ok(id) => {
                     win.sel = Sel::Link(id);
                     win.notice = Some("Linked".into());
@@ -889,7 +892,7 @@ fn interact(
 fn delete_selected(win: &mut SiteBuilder) {
     let res = match win.sel {
         Sel::Instance(id) => win.site.remove_instance(id),
-        Sel::Link(id) => win.site.remove_link(id),
+        Sel::Link(id) => logic::unlink(&mut win.site, &win.ratings, id),
         Sel::Area(id) => win.site.remove_area(id),
         Sel::None => return,
     };
@@ -910,6 +913,7 @@ fn inspector(ui: &mut egui::Ui, win: &mut SiteBuilder) {
         .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
         .show(ui, |ui| {
             walkthrough_panel(ui, win);
+            supply_panel(ui, win);
             ui.label(egui::RichText::new("Selection").strong());
             match win.sel {
                 Sel::Instance(id) => instance_panel(ui, win, id),
@@ -957,6 +961,36 @@ fn inspector(ui: &mut egui::Ui, win: &mut SiteBuilder) {
             ui.separator();
             findings_panel(ui, win);
         });
+}
+
+/// The fault current of the site's supply, which breakers and building boards are judged by.
+fn supply_panel(ui: &mut egui::Ui, win: &mut SiteBuilder) {
+    let p = ui_palette();
+    let now = win.site.supply.short_circuit_ka;
+    let mut ka = now.value;
+    ui.label(egui::RichText::new(board_feed::SUPPLY_FIELD).strong());
+    ui.horizontal(|ui| {
+        let drag = egui::DragValue::new(&mut ka)
+            .range(0.5..=100.0)
+            .speed(0.1)
+            .suffix(" kA");
+        if ui.add(drag).changed() {
+            win.site.supply.short_circuit_ka = novo_site::model::Quantity::entered(ka);
+            win.changed();
+        }
+        ui.small_button("?").on_hover_text(
+            "The largest short-circuit current the supply can deliver at the main switchboard. \
+             Ask the grid operator for it, or work it out from the supply transformer's rating \
+             and impedance voltage.",
+        );
+    });
+    if now.basis == novo_site::model::Basis::Typical {
+        ui.colored_label(
+            p.text_tertiary,
+            "Assumed: a typical value, not your site's. Enter the real one.",
+        );
+    }
+    ui.add_space(8.0);
 }
 
 /// The walkthrough of a shipped example: offered when the site is one, read step by step.
@@ -1082,6 +1116,7 @@ fn instance_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model
             changed = false;
         }
     });
+    changed |= board_fields(ui, win, id);
     if let Ok(i) = win.site.instance(id) {
         ui.add_space(4.0);
         ui.colored_label(p.text_tertiary, "Ports");
@@ -1145,6 +1180,67 @@ fn area_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model::Ar
     if changed {
         win.changed();
     }
+}
+
+/// The fault current at a selected board, with the feeder it is worked out from. Returns whether
+/// the user changed the feeder.
+fn board_fields(
+    ui: &mut egui::Ui,
+    win: &mut SiteBuilder,
+    id: novo_site::model::InstanceId,
+) -> bool {
+    let fed = board_feed::with_routed(&win.site, &win.plan);
+    let Some(inst) = fed.instances.get(&id).filter(|i| board_feed::is_board(i)) else {
+        return false;
+    };
+    let p = ui_palette();
+    let feed = board_feed::feed(&fed, &inst.wizard);
+    let mut length = feed.length_m;
+    let mut section = feed.section_mm2;
+    ui.label(egui::RichText::new("Fault current at this board").strong());
+    ui.colored_label(
+        if feed.refused() {
+            p.error
+        } else {
+            p.text_secondary
+        },
+        feed.basis(),
+    );
+    let mut set = None;
+    egui::Grid::new("site_board_feed")
+        .num_columns(2)
+        .show(ui, |ui| {
+            ui.label("Feeder length (m)");
+            let drag = egui::DragValue::new(&mut length)
+                .range(1.0..=1000.0)
+                .speed(0.5);
+            if ui.add(drag).changed() {
+                set = Some((board_feed::LENGTH, length));
+            }
+            ui.end_row();
+            ui.label("Feeder section (mm2)");
+            let choices: Vec<(f64, String)> = [2.5, 4.0, 6.0, 10.0, 16.0, 25.0, 35.0, 50.0, 70.0]
+                .map(|s: f64| (s, s.to_string()))
+                .to_vec();
+            if novo_theme::kit::dropdown_of_sized(
+                ui,
+                "site_feeder_mm2",
+                &mut section,
+                &choices,
+                64.0,
+            ) {
+                set = Some((board_feed::SECTION, section));
+            }
+            ui.end_row();
+        });
+    let Some((key, value)) = set else {
+        return false;
+    };
+    let Ok(i) = win.site.instance_mut(id) else {
+        return false;
+    };
+    i.wizard.insert(key.to_owned(), value.to_string());
+    true
 }
 
 fn link_panel(ui: &mut egui::Ui, win: &mut SiteBuilder, id: novo_site::model::LinkId) {
