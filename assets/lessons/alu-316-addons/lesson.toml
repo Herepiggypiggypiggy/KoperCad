@@ -94,10 +94,10 @@ id = "inspect"
 title = "Inspect a file without installing it"
 title_nl = "Bekijk een bestand zonder het te installeren"
 text = """
-The command line can read a package and say what installing it would do, and change nothing. It also checks the signature: the exit code is 0 only for a signed file.
+The command line can read a package and say what installing it would do, and change nothing. It also says whether the file is signed, but exits 0 either way; only addons verify exits 1 for an unsigned file.
 """
 text_nl = """
-De opdrachtregel kan een pakket lezen en zeggen wat installeren zou doen, en verandert niets. Hij controleert ook de handtekening: de afsluitcode is alleen 0 voor een ondertekend bestand.
+De opdrachtregel kan een pakket lezen en zeggen wat installeren zou doen, en verandert niets. Hij zegt ook of het bestand ondertekend is, maar geeft altijd code 0; alleen addons verify geeft 1 bij een niet ondertekend bestand.
 """
 how = [
   "Open a terminal in the folder of the program.",
