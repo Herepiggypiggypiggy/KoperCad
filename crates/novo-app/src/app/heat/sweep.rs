@@ -676,6 +676,9 @@ fn option(ui: &mut egui::Ui, found: &Found, o: &Outcome, stale: bool, ask: &mut 
         before.max_air_c,
         o.reading.max_air_c
     ));
+    if let Some(line) = thin_margin(&o.reading) {
+        ui.label(egui::RichText::new(line).small().color(pal.warning));
+    }
     for piece in [&o.candidate.inlet, &o.candidate.outlet] {
         let products = products_for(&found.fans, piece);
         if let (false, Some(flow)) = (products.is_empty(), piece.fan_flow_m3h) {
@@ -756,12 +759,20 @@ fn headline(s: &Sweep) -> String {
         return "Nothing to fix: every device has room to spare.".into();
     }
     match s.winner() {
-        Some(w) => format!(
-            "Best of {} tries: {}. It gains {} K of margin in the model.",
-            s.tried,
-            w.candidate.pairing.label().to_lowercase(),
-            gain_text(&s.before, &w.reading, w.gain_k)
-        ),
+        Some(w) => {
+            let gain = gain_text(&s.before, &w.reading, w.gain_k);
+            // A thin margin is said here too: the option's own warning can be below the fold.
+            let left = thin_margin(&w.reading).and(w.reading.worst_margin_k);
+            let gains = match left {
+                Some(m) => format!("It gains {gain} K, leaving only {m:+.1} K: check it in 3D."),
+                None => format!("It gains {gain} K of margin in the model."),
+            };
+            format!(
+                "Best of {} tries: {}. {gains}",
+                s.tried,
+                w.candidate.pairing.label().to_lowercase()
+            )
+        }
         None => format!(
             "No position or size wins {SIGNIFICANT_K:.0} K or more in the model ({} tries).",
             s.tried
@@ -798,6 +809,21 @@ fn over_text(n: usize) -> String {
         1 => "1 device over".into(),
         n => format!("{n} devices over"),
     }
+}
+
+/// Below this margin a "no device over" of the 2D model is not to be relied
+/// on: the 3D run of the same openings can differ by a few kelvin.
+const THIN_MARGIN_K: f64 = 5.0;
+
+/// The warning under an option that keeps every limit, but only just.
+fn thin_margin(after: &novo_thermal::sweep::Reading) -> Option<String> {
+    let m = after.worst_margin_k.filter(|m| *m < THIN_MARGIN_K)?;
+    (after.over == 0).then(|| {
+        format!(
+            "Only {m:+.1} K to spare in this 2D estimate: the 3D run can come out over the \
+             limit. Add the pair, then press Simulate to check."
+        )
+    })
 }
 
 fn flow_text(d: &Delivered) -> String {

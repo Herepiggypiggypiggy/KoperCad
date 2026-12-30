@@ -468,6 +468,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "standards.save_pdf",
     "standards.ul508a",
     "start.learn",
+    "status.page_locked",
     "switcher.cabinet",
     "switcher.commissioning",
     "switcher.learn",

@@ -2435,7 +2435,8 @@ impl NovoApp {
                         &self.cabinet.view.viewport,
                         overlay,
                         self.cabinet.picked_wire,
-                        live.then_some(&self.wb.live.cabinet.parts),
+                        (live && !self.wb.live.cabinet.parts.colours_off)
+                            .then_some(&self.wb.live.cabinet.parts),
                         self.cabinet.routes,
                         out.response.hover_pos(),
                     );
