@@ -342,6 +342,7 @@ const FIELDS: &[FieldSpec] = &[
 
 /// Fields that are internal, structural or drawn rather than typed.
 const HIDDEN: &[&str] = &[
+    "cable.auto_type",
     "record",
     "id",
     "properties",

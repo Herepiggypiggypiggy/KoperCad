@@ -5,7 +5,7 @@
 //! the row's right-click menu.
 
 use novo_core::{
-    CabinetPlacement, CabinetPlacementId, Device, DeviceId, PartId, Rail, Result, Terminal,
+    CabinetPlacement, CabinetPlacementId, Device, DeviceId, PartId, Rail, RailId, Result, Terminal,
     TerminalKind, Tx, Value,
 };
 use novo_parts::{Catalog, PE_STUD, pick_terminal};
@@ -32,8 +32,8 @@ fn part(tx: &mut Tx<'_>, catalog: &Catalog, maker: &str, order: &str) -> Result<
 }
 
 /// Moves whatever stands after `strip` on its rail by `delta`, so the wider
-/// strip does not lie over its neighbour. A rail that is now too short is left
-/// for the layout checks to say.
+/// strip does not lie over its neighbour, and lengthens the rail if the plate
+/// has the room. A rail that cannot grow is left for the layout checks to say.
 fn make_room(tx: &mut Tx<'_>, strip: DeviceId, delta: f64) -> Result<()> {
     let project = tx.project();
     let Some((rail, from)) = project
@@ -56,6 +56,43 @@ fn make_room(tx: &mut Tx<'_>, strip: DeviceId, delta: f64) -> Result<()> {
             p.x += delta;
             p.rail_offset = p.rail_offset.map(|o| o + delta);
         })?;
+    }
+    lengthen(tx, rail)
+}
+
+/// Grows a level rail to its devices plus the end allowance, as far as the
+/// plate margin and an upright duct to the right of it allow.
+fn lengthen(tx: &mut Tx<'_>, rail: RailId) -> Result<()> {
+    let project = tx.project();
+    let Some(cab) = project.get::<Rail>(rail).map(|r| r.structure) else {
+        return Ok(());
+    };
+    let Some(layout) = novo_layout::model::load(project, cab) else {
+        return Ok(());
+    };
+    let Some(level) = layout.rails.iter().find(|r| r.id == rail.raw()) else {
+        return Ok(());
+    };
+    let used = layout
+        .placements
+        .iter()
+        .filter(|p| p.rail == Some(level.id))
+        .map(|p| p.footprint().right())
+        .fold(level.x, f64::max);
+    let need = used + novo_layout::stock::RAIL_END_MM - level.x;
+    if need <= level.length + 1e-9 {
+        return Ok(());
+    }
+    let room = layout
+        .ducts
+        .iter()
+        .filter(|d| d.vertical)
+        .map(|d| d.footprint())
+        .filter(|f| f.x > level.x && f.y < level.y && f.bottom() > level.y)
+        .map(|f| f.x)
+        .fold(layout.plate.usable().right(), f64::min);
+    if level.x + need <= room + 1e-9 {
+        tx.update::<Rail>(rail, |r| r.length = need)?;
     }
     Ok(())
 }

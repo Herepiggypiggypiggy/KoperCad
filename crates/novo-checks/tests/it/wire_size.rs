@@ -301,6 +301,121 @@ fn the_motor_current_is_the_load_of_the_devices_that_feed_it() {
     assert!(!loads.contains_key(&h.s0), "{loads:?}");
 }
 
+/// PW-A-100: a circuit of a distribution board states no load, but its
+/// breaker is known, so the cable still has to carry the breaker's rating.
+#[test]
+fn a_run_with_no_stated_load_is_sized_for_its_protective_device() {
+    let (mut doc, b) = board();
+    doc.transact("No load", |tx| {
+        tx.set_property(b.m1, "rated_current_a", None)?;
+        tx.set_property(b.m1, "power_kw", None)
+    })
+    .unwrap();
+    let s = sizes(&doc);
+    for w in b.wires["m1"] {
+        let r = s.get(w).expect("sized");
+        assert_eq!(r.design_a, 16.0);
+        assert_eq!(r.load_origin, Origin::Assumed);
+        assert!(r.is_estimate());
+        assert!(r.assumed.iter().any(|a| a.starts_with("no load stated")));
+        assert!(r.for_drop_mm2.is_none(), "no drop without a load");
+        assert!(r.required_mm2.is_some());
+    }
+}
+
+/// PW-A-100: the grouping factor counts circuits in a duct. A breaker, the
+/// cable to it and the cable from it to its motor are one circuit, not three.
+#[test]
+fn the_runs_behind_one_protective_device_are_one_circuit_in_a_duct() {
+    use novo_checks::wire_size::grouping_from_ducts;
+    use novo_routing::model::Routed;
+    use novo_routing::{Kind, Route};
+    let (doc, b) = board();
+    let p = doc.project();
+    let diagram = novo_checks::single_line::single_line(
+        p,
+        &p.netlist(),
+        &TableSet::builtin(),
+        &BTreeMap::new(),
+    );
+    let ducted = |runs: &[&str]| {
+        let routes = runs
+            .iter()
+            .flat_map(|r| b.wires[*r])
+            .map(|w| {
+                let route = Route {
+                    job: w.raw(),
+                    kind: Kind::Ducted,
+                    points: Vec::new(),
+                    points3: Vec::new(),
+                    ducts: vec![1],
+                    rails: Vec::new(),
+                    blocked: false,
+                    detour_mm: 0.0,
+                    rise_mm: 0.0,
+                    bends: 0,
+                    length_mm: 1.0,
+                };
+                (w.raw(), route)
+            })
+            .collect();
+        grouping_from_ducts(
+            p,
+            &diagram,
+            &Routed {
+                routes,
+                ..Routed::default()
+            },
+        )
+    };
+    assert_eq!(ducted(&["q2", "m1"]).get(&b.wires["m1"][0]), None);
+    assert_eq!(ducted(&["q2", "m1", "q3"]).get(&b.wires["m1"][0]), Some(&2));
+}
+
+/// PW-A-100: a motor breaker with no load stated is judged at the current it
+/// is set to, and at the top of its range while no setting is stated.
+#[test]
+fn a_motor_breaker_is_judged_at_its_setting_else_the_top_of_its_range() {
+    let (mut doc, b) = board();
+    let symbols: Vec<_> = doc
+        .project()
+        .symbols_of_device(b.q2)
+        .iter()
+        .map(|s| s.id)
+        .collect();
+    doc.transact("Motor breaker, no load", |tx| {
+        for s in &symbols {
+            tx.update::<SymbolInstance>(*s, |s| {
+                s.symbol = "iec/protection/motor_protection_breaker".into()
+            })?;
+        }
+        for w in b.wires["m1"] {
+            tx.update::<Wire>(w, |w| w.cross_section_mm2 = Some(1.5))?;
+        }
+        tx.set_property(b.m1, "rated_current_a", None)?;
+        tx.set_property(b.q2, "rated_current_a", Some(25.0.into()))
+    })
+    .unwrap();
+    let r = sizes(&doc).get(b.wires["m1"][0]).unwrap().clone();
+    assert_eq!(r.design_a, 25.0);
+    assert_eq!(r.verdict, Verdict::Undersized);
+    assert!(
+        r.reasons[0].contains("top of the setting range of =A1+CAB-Q2, no setting stated"),
+        "{:?}",
+        r.reasons
+    );
+
+    doc.transact("Set", |tx| {
+        tx.set_property(b.q2, "setting_min_a", Some(10.0.into()))?;
+        tx.set_property(b.q2, "setting_max_a", Some(25.0.into()))?;
+        tx.set_property(b.q2, "setting_a", Some(12.0.into()))
+    })
+    .unwrap();
+    let r = sizes(&doc).get(b.wires["m1"][0]).unwrap().clone();
+    assert_eq!(r.design_a, 12.0);
+    assert_eq!(r.verdict, Verdict::Adequate);
+}
+
 /// Six bunched circuits (k2 = 0.57), method C, PVC, three loaded conductors,
 /// 30 °C: 1.5 mm² carries 17.5 × 0.57 = 9.98 A. Behind a 16 A breaker that is
 /// too little, but the overload relay set to 9 A on the way to the motor is

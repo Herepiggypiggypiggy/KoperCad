@@ -29,6 +29,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use novo_cables::{AUTO_TYPE_KEY, CableType, standard_cross_section};
 use novo_checks::calc::cable::{Loaded, Method};
 use novo_checks::calc::drop::{Run, Supply};
 use novo_checks::calc::pe::min_pe_section;
@@ -37,7 +38,10 @@ use novo_checks::calc_basis::{
     Circuit, WireBasis, drop_limit_percent, supply_voltage_v, wire_basis,
 };
 use novo_checks::feeding::drop_basis;
-use novo_core::{DeviceId, PotentialKind, Project, Result, SymbolRole, Tx, Wire, WireId};
+use novo_checks::wire_size::WireSizes;
+use novo_core::{
+    Cable, CableId, DeviceId, PotentialKind, Project, Result, SymbolRole, Tx, Value, Wire, WireId,
+};
 
 use crate::wire_defaults::unset_wires;
 use crate::wire_rules::{ColourClass, WireRules};
@@ -180,6 +184,7 @@ impl Autopilot {
             });
         }
         let mut counts = (0, 0, 0, 0, 0);
+        let mut sized: BTreeSet<WireId> = BTreeSet::new();
         for p in &self.proposals {
             if accepted.is_some_and(|set| !set.contains(&p.id)) {
                 continue;
@@ -187,7 +192,8 @@ impl Autopilot {
             for wire in &p.wires {
                 match &p.change {
                     Change::Size(s) => {
-                        tx.update::<Wire>(*wire, |w| w.cross_section_mm2 = Some(*s))?
+                        tx.update::<Wire>(*wire, |w| w.cross_section_mm2 = Some(*s))?;
+                        sized.insert(*wire);
                     }
                     Change::Colour(c) => tx.update::<Wire>(*wire, |w| w.color = Some(c.clone()))?,
                     Change::Number(n) => {
@@ -212,6 +218,9 @@ impl Autopilot {
                 Change::EntryPoint { .. } => counts.4 += 1,
             }
         }
+        // A drawn cable grows with the wires on it: its cores are what the
+        // lists show and what gets ordered.
+        grow_cables(tx, &sized)?;
         // Cables last: their type follows the sizes just written.
         let wanted: Vec<BTreeSet<WireId>> = self
             .proposals
@@ -229,6 +238,145 @@ impl Autopilot {
         }
         Ok(counts)
     }
+}
+
+/// A cable too small for its wires.
+struct Outgrown {
+    /// Its wires that state no size of their own.
+    wires: Vec<WireId>,
+    /// Whether its type is still the one KoperCAD gave it. A type set by hand,
+    /// and any cable saved before this was recorded, may be the user's choice.
+    automatic: bool,
+}
+
+/// Cables with no part whose cores are smaller than what a wire on them
+/// needs, with the wires on them that state no size of their own. A cable
+/// drawn before the sizes were in took the smallest type, which is not a
+/// size anybody chose.
+fn outgrown_cables(project: &Project, needs: &WireSizes) -> BTreeMap<CableId, Outgrown> {
+    project
+        .cables()
+        .filter(|c| c.part.is_none())
+        .filter_map(|cable| {
+            let section = CableType::of_cable(cable).cross_section_mm2;
+            let wires: Vec<WireId> = cable.cores.iter().filter_map(|c| c.wire).collect();
+            let short = wires
+                .iter()
+                .filter_map(|w| needs.get(*w)?.required_mm2)
+                .any(|need| need > section + 1e-9);
+            let unstated: Vec<WireId> = wires
+                .into_iter()
+                .filter(|w| {
+                    project
+                        .wire(*w)
+                        .is_some_and(|w| w.cross_section_mm2.is_none())
+                })
+                .collect();
+            let automatic = cable.properties.get(AUTO_TYPE_KEY)
+                == Some(&Value::Text(CableType::of_cable(cable).name()));
+            (short && !unstated.is_empty()).then_some((
+                cable.id,
+                Outgrown {
+                    wires: unstated,
+                    automatic,
+                },
+            ))
+        })
+        .collect()
+}
+
+/// The conductors of one cable are one size: every size row of an outgrown
+/// cable takes the largest of them.
+fn one_section_per_cable(
+    project: &Project,
+    grown: &BTreeMap<CableId, Outgrown>,
+    proposals: &mut [Proposal],
+    left_to_you: &mut Vec<String>,
+) {
+    for (&cable, outgrown) in grown {
+        let wires = &outgrown.wires;
+        let largest = proposals
+            .iter()
+            .filter_map(|p| match p.change {
+                Change::Size(s) if p.wires.iter().any(|w| wires.contains(w)) => Some(s),
+                _ => None,
+            })
+            .fold(0.0, f64::max);
+        let Some(cable) = project.cable(cable) else {
+            continue;
+        };
+        let was = CableType::of_cable(cable);
+        let mut becomes = was.clone();
+        becomes.cross_section_mm2 = standard_cross_section(largest);
+        if !outgrown.automatic {
+            left_to_you.push(format!(
+                "cable {} is {}, too small for its current. It may be a type you chose, so it changes to {} only if you tick its rows",
+                cable.tag,
+                was.name(),
+                becomes.name()
+            ));
+        }
+        for p in proposals.iter_mut() {
+            if let Change::Size(s) = &mut p.change
+                && p.wires.iter().any(|w| wires.contains(w))
+            {
+                *s = becomes.cross_section_mm2;
+                if !outgrown.automatic {
+                    p.basis = Basis::Assumed;
+                }
+                p.reason.push_str(&format!(
+                    "; cable {} ({}) becomes {}",
+                    cable.tag,
+                    was.name(),
+                    becomes.name()
+                ));
+            }
+        }
+    }
+}
+
+/// Enlarges the cores of the cables (with no part) that carry `sized` wires
+/// now larger than them.
+fn grow_cables(tx: &mut Tx<'_>, sized: &BTreeSet<WireId>) -> Result<()> {
+    let project = tx.project();
+    let grown: Vec<(CableId, f64)> = project
+        .cables()
+        .filter(|c| c.part.is_none())
+        .filter_map(|cable| {
+            let now = cable
+                .cores
+                .iter()
+                .filter_map(|c| c.wire)
+                .filter(|w| sized.contains(w))
+                .filter_map(|w| project.wire(w)?.cross_section_mm2)
+                .fold(0.0, f64::max);
+            (now > CableType::of_cable(cable).cross_section_mm2 + 1e-9)
+                .then(|| (cable.id, standard_cross_section(now)))
+        })
+        .collect();
+    for (cable, section) in grown {
+        let marked = tx.project().cable(cable).is_some_and(|c| {
+            c.properties.get(AUTO_TYPE_KEY) == Some(&Value::Text(CableType::of_cable(c).name()))
+        });
+        tx.update::<Cable>(cable, |c| {
+            let was = CableType::of_cable(c).name();
+            for core in c.cores.iter_mut().filter(|core| !core.shield) {
+                core.cross_section_mm2 = Some(section);
+            }
+            // A description typed by hand stays.
+            if c.description == was {
+                c.description = CableType::of_cable(c).name();
+            }
+        })?;
+        if marked {
+            let name = tx
+                .project()
+                .cable(cable)
+                .map(|c| CableType::of_cable(c).name());
+            tx.set_property(cable, AUTO_TYPE_KEY, name.map(Value::Text))?;
+        }
+    }
+    Ok(())
 }
 
 /// `1.5`, `16`: at most two decimals.
@@ -253,7 +401,9 @@ pub fn plan(project: &Project, tables: &TableSet, jobs: &[WireCutJob]) -> Autopi
     // smaller protective setting, so a proposal never goes below it.
     let needs = novo_checks::wire_size::size_wires(project, &netlist, tables);
     let unset = unset_wires(project);
-    let no_size: BTreeSet<WireId> = unset.no_size.iter().copied().collect();
+    let mut no_size: BTreeSet<WireId> = unset.no_size.iter().copied().collect();
+    let grown = outgrown_cables(project, &needs);
+    no_size.extend(grown.values().flat_map(|g| &g.wires).copied());
     let no_colour: BTreeSet<WireId> = unset.no_colour.iter().copied().collect();
     let limit = drop_limit_percent(project);
     let rules = WireRules::of(project);
@@ -281,6 +431,7 @@ pub fn plan(project: &Project, tables: &TableSet, jobs: &[WireCutJob]) -> Autopi
             .cross_section_mm2
             .zip(job.wires.first().and_then(|w| basis.get(w)))
             && !follows(b.kind)
+            && !job.wires.iter().any(|w| no_size.contains(w))
         {
             lines.push(Line::new(project, job, s, is_control(b), false));
         }
@@ -307,7 +458,36 @@ pub fn plan(project: &Project, tables: &TableSet, jobs: &[WireCutJob]) -> Autopi
             .filter_map(|w| needs.get(*w))
             .filter_map(|n| n.required_mm2.map(|s| (s, n.design_a)))
             .max_by(|a, c| a.0.total_cmp(&c.0));
-        let sized = size_wire(b, length, is_estimate(&job.basis), tables, supply_v, limit);
+        // Never chosen for cooler air than the wire will see.
+        let (ambient_c, assumed) = project.wire(*first).map_or((b.ambient_c, false), |w| {
+            novo_checks::wire_size::proposal_ambient_c(project, w)
+        });
+        let mut at_ambient = b.clone();
+        at_ambient.ambient_c = ambient_c;
+        let mut sized = size_wire(
+            &at_ambient,
+            length,
+            is_estimate(&job.basis),
+            tables,
+            supply_v,
+            limit,
+        );
+        if let Ok(s) = &mut sized {
+            if assumed {
+                s.reason.push_str(&format!(
+                    "; {} °C assumed, no temperature stated",
+                    fmt(ambient_c)
+                ));
+            }
+            let judged = wires
+                .iter()
+                .filter_map(|w| needs.get(*w))
+                .any(|n| n.for_short_circuit_mm2.is_some());
+            if b.protecting.is_some() && !judged {
+                s.reason
+                    .push_str("; short circuit not judged, no let-through energy stated");
+            }
+        }
         let sized = match (sized, needed) {
             (Ok(mut s), Some((section, amps))) if section > s.section + 1e-9 => {
                 s.section = section;
@@ -408,6 +588,8 @@ pub fn plan(project: &Project, tables: &TableSet, jobs: &[WireCutJob]) -> Autopi
             basis: basis_kind,
         });
     }
+
+    one_section_per_cable(project, &grown, &mut out.proposals, &mut out.left_to_you);
 
     for job in jobs {
         let wires: Vec<WireId> = job
@@ -514,6 +696,21 @@ pub fn plan(project: &Project, tables: &TableSet, jobs: &[WireCutJob]) -> Autopi
             reason: "supply leads come in from outside and the plate has no entry point: the bottom middle of the plate is where glands usually are. Move it to where yours is".to_owned(),
             basis: Basis::Assumed,
         });
+    }
+    for cable in project.cables().filter(|c| c.part.is_some()) {
+        let short = cable.cores.iter().any(|core| {
+            core.wire
+                .and_then(|w| needs.get(w))
+                .and_then(|n| n.required_mm2)
+                .zip(core.cross_section_mm2)
+                .is_some_and(|(need, have)| need > have + 1e-9)
+        });
+        if short {
+            out.left_to_you.push(format!(
+                "cable {} is too small for its current and has a part assigned, so it is not changed: choose a larger cable",
+                cable.tag
+            ));
+        }
     }
     for c in novo_cables::propose::propose_cables(project) {
         let name = c.cable_type.name();
@@ -764,7 +961,11 @@ fn size_wire(
     }
     let mut at = ladder
         .iter()
-        .position(|(_, iz0, _)| *iz0 * derating + 1e-9 >= current)
+        // A planning cap is already a limit for a warm panel: only bunching
+        // lowers it further.
+        .position(|(_, iz0, table)| {
+            *iz0 * if *table { derating } else { grouping } + 1e-9 >= current
+        })
         .ok_or_else(|| {
             format!(
                 "{} A is more than the largest listed section carries; size it by hand",
@@ -844,7 +1045,7 @@ fn size_wire(
     } else {
         reason.push_str(&format!(
             "{} A (a low planning cap, below the first table row)",
-            fmt(iz0 * derating)
+            fmt(iz0 * grouping)
         ));
     }
     reason.push_str(&format!(", enough for {} A; {drop_note}", fmt(current)));

@@ -15,6 +15,10 @@ use crate::propose::{assign, conductor};
 
 /// Cable property listing the cores marked spare, by name: `3,5`.
 pub const SPARE_KEY: &str = "cable.spare";
+
+/// The type KoperCAD gave a cable from its wires, not one the user chose.
+/// Gone once the type is set by hand.
+pub const AUTO_TYPE_KEY: &str = "cable.auto_type";
 /// Prefix of the cable property recording where a shield core is
 /// connected: `cable.shield.SH = "pe"` or `"terminal:42"`.
 pub const SHIELD_KEY_PREFIX: &str = "cable.shield.";
@@ -320,6 +324,7 @@ pub fn retype_cable(tx: &mut Tx<'_>, cable: CableId, cable_type: &CableType) -> 
             tx.set_property(cable, shield_key(&core_name), recorded)?;
         }
     }
+    tx.set_property(cable, AUTO_TYPE_KEY, None)?;
     tx.update::<Cable>(cable, |c| {
         c.cores = built;
         c.part = None;

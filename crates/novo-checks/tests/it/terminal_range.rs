@@ -190,3 +190,61 @@ fn the_repair_puts_a_block_that_holds_it_on_every_terminal_at_once() {
         "{block:?}"
     );
 }
+
+#[test]
+fn the_repair_lengthens_a_rail_the_wider_blocks_would_outgrow() {
+    let mut doc = board_with_block("3044076", 10.0, 32.0);
+    let (cab, rail) = {
+        let (ids, _) = doc
+            .transact("Cabinet", |tx| {
+                let strip = tx.project().terminals().next().expect("terminal").strip;
+                tx.set_property(strip, "width_mm", Some(Value::Float(3.0 * 5.2)))?;
+                tx.set_property(strip, "height_mm", Some(Value::Float(45.0)))?;
+                tx.set_property(strip, "depth_mm", Some(Value::Float(47.0)))?;
+                let cab = tx.add_structure(DeviceTag::parse("+C1")?, "Cabinet", true)?;
+                novo_layout::model::set_plate(
+                    tx,
+                    cab,
+                    MountingPlate {
+                        width: 400.0,
+                        height: 300.0,
+                        margin: 10.0,
+                    },
+                )?;
+                let rail = tx.add_rail(cab, 40.0, 150.0, 36.0, RailKind::DinRail)?;
+                // Placed once to learn how tall the strip is drawn, then on the rail.
+                novo_layout::model::place_device(tx, cab, strip.raw(), 100.0, 40.0, false)?;
+                let height = novo_layout::model::load(tx.project(), cab)
+                    .expect("plate")
+                    .placements[0]
+                    .size
+                    .height;
+                novo_layout::model::place_device(
+                    tx,
+                    cab,
+                    strip.raw(),
+                    50.0,
+                    150.0 - height / 2.0,
+                    false,
+                )?;
+                Ok((cab, rail))
+            })
+            .unwrap();
+        ids
+    };
+    let tight = |doc: &Document| {
+        let l = novo_layout::model::load(doc.project(), cab).unwrap();
+        novo_layout::stock::tight_rails(&l.rails, &l.placements)
+    };
+    assert!(tight(&doc).is_empty(), "{:?}", tight(&doc));
+    let mounted = doc
+        .project()
+        .all::<CabinetPlacement>()
+        .all(|p| p.rail == Some(rail));
+    assert!(mounted, "the strip stands on the rail");
+    let before = doc.project().get::<Rail>(rail).unwrap().length;
+    doc.transact("Larger blocks", novo_checks::use_larger_blocks)
+        .unwrap();
+    assert!(doc.project().get::<Rail>(rail).unwrap().length > before);
+    assert!(tight(&doc).is_empty(), "{:?}", tight(&doc));
+}
