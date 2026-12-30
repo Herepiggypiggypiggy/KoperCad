@@ -96,7 +96,10 @@ pub fn plan(machines: &[Machine], target: &Target) -> Result<Plan, String> {
             ));
         }
         if m.mttr_min < 0.0 {
-            return Err(format!("{} has a negative repair time", shown_name(machines, k)));
+            return Err(format!(
+                "{} has a negative repair time",
+                shown_name(machines, k)
+            ));
         }
     }
     if !(target.items_per_min > 0.0 && target.pitch_mm > 0.0) {
@@ -171,7 +174,9 @@ pub fn report(machines: &[Machine], target: &Target) -> Result<String, String> {
     let mut out = String::from("Packaging cell plan\n\n");
     out.push_str(&format!(
         "Target {:.1} items per minute. The row delivers {:.1}, limited by {}.\n",
-        target.items_per_min, p.rate_per_min, shown_name(machines, p.limiting)
+        target.items_per_min,
+        p.rate_per_min,
+        shown_name(machines, p.limiting)
     ));
     out.push_str(&format!(
         "Without buffer belts every stop stops the row: efficiency {:.1} %, {:.1} items per minute.\n\nMachines\n",
