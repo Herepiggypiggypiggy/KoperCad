@@ -189,10 +189,10 @@ title_nl = "Laat -M2 de helft van zijn uren op halve belasting draaien"
 text = "Pumps rarely run flat out all year. Change the profile of -M2 to 2000 hours at full load and 2000 hours at 50 %. Separate the two lines with a comma."
 text_nl = "Pompen draaien zelden het hele jaar op volle kracht. Verander het profiel van -M2 in 2000 uur op vollast en 2000 uur op 50 %. Scheid de twee regels met een komma."
 how = [
-  "With -M2 selected, type 2000@100, 2000@50 in the Load profile row and press Enter.",
+  "With -M2 selected, unfold Calculation inputs if it is folded, type 2000@100, 2000@50 in the Load profile row and press Enter.",
 ]
 how_nl = [
-  "Typ met -M2 geselecteerd 2000@100, 2000@50 in de rij Load profile en druk op Enter.",
+  "Klap met -M2 geselecteerd Calculation inputs uit als het is ingeklapt, typ 2000@100, 2000@50 in de rij Load profile en druk op Enter.",
 ]
 point = { at = { device = "-M2" } }
 note = [ { ui = "inspector.load_profile", text = "Type it here", text_nl = "Typ het hier" } ]

@@ -108,10 +108,10 @@ id = "predict-ai"
 title = "Predict an analog address"
 title_nl = "Voorspel een analoog adres"
 text = """
-An analog channel is not one bit but a whole number of 16 bits, two bytes, and the letter becomes W for word. The input card **-A2** used bytes 0 and 1. The first analog channel of **-A4** is at **%IW2**. Which address has its second channel? Work it out before you look: close the I/O list first.
+An analog channel is not one bit but a whole number of 16 bits, two bytes, and the letter becomes W for word. The input card **-A2** used bytes 0 and 1. The first analog channel of **-A4** is at **%IW2**. Which address has its second channel? Click {ui:switcher.schematic} at the top to leave the I/O list, then work it out before you look.
 """
 text_nl = """
-Een analoog kanaal is niet één bit maar een heel getal van 16 bits, twee bytes, en de letter wordt W van word. De ingangskaart **-A2** gebruikte byte 0 en 1. Het eerste analoge kanaal van **-A4** zit op **%IW2**. Welk adres heeft zijn tweede kanaal? Reken het uit voor je kijkt: sluit eerst de I/O-lijst.
+Een analoog kanaal is niet één bit maar een heel getal van 16 bits, twee bytes, en de letter wordt W van word. De ingangskaart **-A2** gebruikte byte 0 en 1. Het eerste analoge kanaal van **-A4** zit op **%IW2**. Welk adres heeft zijn tweede kanaal? Klik bovenin op {ui:switcher.schematic} om de I/O-lijst te verlaten en reken het dan uit voor je kijkt.
 """
 how = [
   "Pick the answer you think is right. The card says why afterwards.",
@@ -160,10 +160,10 @@ id = "style"
 title = "The same channel, written another way"
 title_nl = "Hetzelfde kanaal, anders geschreven"
 text = """
-Programming tools write addresses differently. The I/O list has an **Addresses** menu next to its title; choosing Siemens shows **%I1.0** where IEC 61131 shows **%IX1.0**. Only the text changes, no channel moves. Try it, then set it back.
+Programming tools write addresses differently. Open the I/O list again if you left it: it has an **Addresses** menu next to its title; choosing Siemens shows **%I1.0** where IEC 61131 shows **%IX1.0**. Only the text changes, no channel moves. Try it, then set it back.
 """
 text_nl = """
-Programmeertools schrijven adressen verschillend. De I/O-lijst heeft naast zijn titel een menu **Addresses**; kies je Siemens, dan staat er **%I1.0** waar IEC 61131 **%IX1.0** toont. Alleen de tekst verandert, er verschuift geen kanaal. Probeer het en zet het terug.
+Programmeertools schrijven adressen verschillend. Open de I/O-lijst weer als je haar hebt verlaten: die heeft naast zijn titel een menu **Addresses**; kies je Siemens, dan staat er **%I1.0** waar IEC 61131 **%IX1.0** toont. Alleen de tekst verandert, er verschuift geen kanaal. Probeer het en zet het terug.
 """
 how = [
   "In the I/O list open the **Addresses** menu and pick Siemens.",

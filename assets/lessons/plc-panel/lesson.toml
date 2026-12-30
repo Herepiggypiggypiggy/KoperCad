@@ -76,8 +76,8 @@ solve = [ { cabinet = "accept" } ]
 
 [[step]]
 id = "heat-on"
-how = ["Click Heat in the View group, or press {key:heat.toggle}; in a narrow window Heat sits under More.", "A temperature legend appears in the corner."]
-how_nl = ["Klik op Heat in de groep View, of druk op {key:heat.toggle}; in een smal venster zit Heat onder More.", "In de hoek verschijnt een temperatuurlegenda."]
+how = ["Click Heat in the Cabinet bar (it may be under More), or press {key:heat.toggle}.", "A temperature legend appears in the corner."]
+how_nl = ["Klik op Heat in de Cabinet-balk (soms onder More), of druk op {key:heat.toggle}.", "In de hoek verschijnt een temperatuurlegenda."]
 title = "Turn on the heat map"
 title_nl = "Zet de warmtekaart aan"
 text = """
