@@ -1,5 +1,6 @@
 @title PLC program window: Profile lines lists the lines that run most
 @area Simulation
+@sizes 1366x768
 # Scan cycle section: tick Profile lines; the lines of the tank filler's IL loop run most.
 fresh
 wait 10

@@ -27,6 +27,10 @@ scroll 1100 650 -150
 scroll 1700 860 -400
 wait 10
 click_text "Take snapshot"
+wait 10
+shot 00-taken
+wait 120
+shot 00b-ran-on
 wait 20
 click_text "Go back to it"
 wait 20

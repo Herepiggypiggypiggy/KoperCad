@@ -1,6 +1,6 @@
 //! "From I/O list" in the test bench: cases written from the drawn PLC channels. The cases only
 //! assert what holds for any sound program, so they are a starting point the user extends:
-//! every output is off after a cold start, and every digital input can be switched on and off
+//! every output is off after a cold start, and every digital input switched on and off runs without a fault
 //! without a runtime fault.
 
 use novo_plc::{ChannelType, IoRow};
@@ -53,7 +53,7 @@ pub(super) fn script(rows: &[IoRow]) -> Result<String, String> {
     }
     for (addr, label) in inputs.iter().take(MAX_INPUT_CASES) {
         out.push_str(&format!(
-            "TEST \"{label} can be switched on and off\"\n    SET {addr} = TRUE\n    RUN 50 ms\n    SET {addr} = FALSE\n    RUN 50 ms\nEND_TEST\n"
+            "TEST \"{label} switched on and off runs without a fault\"\n    SET {addr} = TRUE\n    RUN 50 ms\n    SET {addr} = FALSE\n    RUN 50 ms\nEND_TEST\n"
         ));
     }
     if inputs.len() > MAX_INPUT_CASES {
@@ -102,7 +102,7 @@ mod tests {
         let text = script(&rows).unwrap();
         assert!(text.contains("EXPECT %QX0.0 = FALSE"));
         assert!(text.contains("EXPECT %QW2 = 0"));
-        assert!(text.contains("TEST \"Start can be switched on and off\""));
+        assert!(text.contains("TEST \"Start switched on and off runs without a fault\""));
         assert!(!text.contains("%IX0.1"));
         let suite = Suite::parse(&text).unwrap();
         assert_eq!(suite.cases.len(), 2);

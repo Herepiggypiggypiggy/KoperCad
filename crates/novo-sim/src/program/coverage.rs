@@ -140,6 +140,9 @@ impl CoverageReport {
     /// One line for a report: `lines 12/14 (86 %), branches 5/8 (63 %), ladder power 6/10 (60 %)`.
     pub fn summary(&self) -> String {
         let part = |name: &str, v: (usize, usize)| {
+            if v.1 == 0 {
+                return format!("{name} none in the program");
+            }
             format!("{name} {}/{} ({:.0} %)", v.0, v.1, Self::percent(v))
         };
         let mut s = format!(

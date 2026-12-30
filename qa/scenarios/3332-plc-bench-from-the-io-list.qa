@@ -30,7 +30,7 @@ click_text "From I/O list"
 wait 10
 click_text "Run tests"
 wait 20
-expect "can be switched on and off"
+expect "runs without a fault"
 expect "every output is off after a cold start"
 shot 01-bench
 check_layout

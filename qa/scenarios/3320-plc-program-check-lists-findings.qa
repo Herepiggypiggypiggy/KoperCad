@@ -21,8 +21,6 @@ click_anchor plc.run
 wait 40
 click_text "Close"
 wait 30
-click 1803 72
-wait 30
 scroll 1100 600 -1500
 wait 10
 click_text "Program check"

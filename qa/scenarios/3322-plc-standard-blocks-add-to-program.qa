@@ -17,7 +17,7 @@ click_text "PLC program…"
 wait 30
 click_anchor plc.run
 wait 40
-click_text "Live potentials"
+click_text "Close"
 wait 10
 scroll 1100 600 -1500
 wait 10

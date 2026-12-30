@@ -474,8 +474,10 @@ mod tests {
 
     #[test]
     fn a_switch_that_was_on_is_released_when_the_panel_text_changes() {
-        let mut ui = HmiUi::default();
-        ui.script = "PANEL \"P\"\n    SWITCH \"Start\" -> %IX0.0\n".into();
+        let mut ui = HmiUi {
+            script: "PANEL \"P\"\n    SWITCH \"Start\" -> %IX0.0\n".into(),
+            ..HmiUi::default()
+        };
         let _ = ui.config();
         ui.toggled.insert("%IX0.0".into());
         let mut held = BTreeMap::new();

@@ -117,6 +117,17 @@ fn ladder_programs_and_the_shipped_examples_check_without_errors() {
         "{}",
         novo_sim::program::check::to_text(&f)
     );
+    // Every standard block reads and checks too.
+    use novo_sim::program::stdlib::ALL;
+    for b in ALL {
+        let prog = format!("{}\nPROGRAM P\nEND_PROGRAM", b.source);
+        let p = Program::parse(&prog).unwrap_or_else(|e| panic!("{}: {e}", b.name));
+        assert!(
+            check(&p).iter().all(|f| f.level < Level::Error),
+            "{}",
+            b.name
+        );
+    }
 }
 
 #[test]

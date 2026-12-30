@@ -1,5 +1,6 @@
 @title PLC program window: the cross-reference lists each variable with its lines and its channel in the drawing
 @area Simulation
+@sizes 1366x768
 # The Mixing line program runs on the I/O list of the PLC cabinet; the cross-reference shows each variable with its card, pin and page.
 fresh
 wait 10

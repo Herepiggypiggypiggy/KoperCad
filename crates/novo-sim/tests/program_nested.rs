@@ -111,7 +111,9 @@ fn the_program_check_and_the_watch_table_cope_with_nested_names() {
     );
     let p = Program::parse(&src).unwrap();
     let findings = novo_sim::program::check::check(&p);
-    let _ = novo_sim::program::check::to_text(&findings);
+    // Nothing here is wrong: no finding at all, and the report says so.
+    assert!(findings.is_empty(), "{findings:?}");
+    assert_eq!(novo_sim::program::check::to_text(&findings), "No findings.");
     let rt = Runtime::new(p);
     assert!(rt.watch().iter().any(|w| w.name == "segs[2].b.x"));
 }

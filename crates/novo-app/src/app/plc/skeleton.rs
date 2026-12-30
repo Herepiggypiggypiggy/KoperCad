@@ -179,14 +179,8 @@ mod tests {
             text.contains("start_button_2 AT %IX0.1 : BOOL;"),
             "same signal twice"
         );
-        assert!(
-            text.contains("out_0") || text.contains("0 AT %QX0.0"),
-            "{text}"
-        );
-        assert!(
-            text.contains("in_0_4_level AT %IW64 : INT;") || text.contains("level"),
-            "{text}"
-        );
+        assert!(text.contains("out_0_0 AT %QX0.0 : BOOL;"), "{text}");
+        assert!(text.contains("in_0_4_level AT %IW64 : INT;"), "{text}");
         assert!(!text.contains("%IX0.2"), "a spare is not declared");
         assert!(!text.contains("No address"));
         // The result is a program the interpreter reads.
