@@ -5,7 +5,9 @@ open_starter_example
 wait 30
 key shift+/
 wait 20
-click_text "Filter" TextInput
 text cable
 wait 10
 shot sheet
+move 1085 293
+wait 60
+shot hover

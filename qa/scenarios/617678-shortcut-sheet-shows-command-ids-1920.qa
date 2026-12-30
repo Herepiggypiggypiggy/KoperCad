@@ -1,0 +1,13 @@
+@title The shortcut sheet shows the command id keymap.txt takes (CHW-58), 1920
+@area Help
+@sizes 1920x1080
+open_starter_example
+wait 30
+key shift+/
+wait 20
+text cable
+wait 10
+shot sheet
+move 1640 293
+wait 60
+shot hover
