@@ -24,24 +24,40 @@ pub(in crate::app) struct Hand {
     frames: u32,
     stage: Stage,
     settle: u32,
+    /// Where the control was last frame: it is pressed once it holds still.
+    seen: Option<egui::Pos2>,
 }
 
 #[derive(Clone, Copy)]
 enum Stage {
     Aim,
-    Press(egui::Pos2, egui::Modifiers),
-    Release(egui::Pos2, egui::Modifiers),
+    /// Where, with which keys held, and whether this press finishes the operation
+    /// (or only opens what the control is folded under).
+    Press(egui::Pos2, egui::Modifiers, bool),
+    Release(egui::Pos2, egui::Modifiers, bool),
 }
+
+/// The controls "Do it for me" presses: the ones a step's check waits to see pressed.
+const PRESSED: [&str; 4] = [
+    "cabinet.placement",
+    "languages.other",
+    "occurrences.row",
+    "rules.page_kind",
+];
 
 /// Whether this operation needs the pointer.
 fn pointed(op: &SolveOp) -> bool {
-    matches!(op, SolveOp::LivePole(_) | SolveOp::LiveCoil(_))
+    match op {
+        SolveOp::UiClick(u) => PRESSED.contains(&u.ui_click.as_str()),
+        _ => matches!(op, SolveOp::LivePole(_) | SolveOp::LiveCoil(_)),
+    }
 }
 
 /// Whether "Do it for me" has a way to do this operation.
 fn can_do(op: &SolveOp) -> bool {
     match op {
-        SolveOp::UiClick(_) | SolveOp::ListRow(_) | SolveOp::TypeText(_) => false,
+        SolveOp::UiClick(_) => pointed(op),
+        SolveOp::ListRow(_) | SolveOp::TypeText(_) => false,
         SolveOp::Key(k) => (k.key == "Enter" || k.key == "Escape") && k.hold.is_none(),
         _ => true,
     }
@@ -56,6 +72,7 @@ impl Hand {
             frames: 0,
             stage: Stage::Aim,
             settle: 0,
+            seen: None,
         })
     }
 }
@@ -70,8 +87,18 @@ fn button(pos: egui::Pos2, pressed: bool, modifiers: egui::Modifiers) -> egui::E
 }
 
 impl NovoApp {
-    /// Where the live view drew the button this operation works.
-    fn hand_target(&self, ctx: &egui::Context, op: &SolveOp) -> Option<egui::Pos2> {
+    /// Where to press for this operation, and whether that press finishes it: a
+    /// control folded away is reached through the one that opens it, as a learner does.
+    fn hand_target(&self, ctx: &egui::Context, op: &SolveOp) -> Option<(egui::Pos2, bool)> {
+        if let SolveOp::UiClick(u) = op {
+            let mut id = u.ui_click.clone();
+            loop {
+                if let Some(rect) = self.learn_drawn(&id) {
+                    return Some((rect.center(), id == u.ui_click));
+                }
+                id = crate::app::learn::labels::anchor_fallback(&id)?;
+            }
+        }
         if !self.wb.live.on {
             return None;
         }
@@ -94,7 +121,7 @@ impl NovoApp {
             }
             _ => return None,
         };
-        ctx.memory(|m| m.area_rect(id)).map(|r| r.center())
+        ctx.memory(|m| m.area_rect(id)).map(|r| (r.center(), true))
     }
 
     /// The pointer's part of "Do it for me", added to the frame's input.
@@ -107,7 +134,7 @@ impl NovoApp {
             return;
         };
         if self.learn_here().as_ref() != Some(&hand.here) {
-            if let Stage::Release(pos, modifiers) = hand.stage {
+            if let Stage::Release(pos, modifiers, _) = hand.stage {
                 raw.events.push(button(pos, false, modifiers));
             }
             return;
@@ -124,7 +151,11 @@ impl NovoApp {
         };
         match hand.stage {
             Stage::Aim => {
-                if let Some(pos) = self.hand_target(ctx, op) {
+                let target = self.hand_target(ctx, op);
+                // A card that scrolls into view moves for a few frames.
+                let still = target.is_some_and(|(pos, _)| hand.seen == Some(pos));
+                hand.seen = target.map(|(pos, _)| pos);
+                if let Some((pos, last)) = target.filter(|_| still) {
                     let shift = matches!(op, SolveOp::LivePole(l) if l.live_pole.shift);
                     let modifiers = if shift {
                         egui::Modifiers::SHIFT
@@ -132,7 +163,7 @@ impl NovoApp {
                         egui::Modifiers::NONE
                     };
                     raw.events.push(egui::Event::PointerMoved(pos));
-                    hand.stage = Stage::Press(pos, modifiers);
+                    hand.stage = Stage::Press(pos, modifiers, last);
                     hand.frames = 0;
                 } else {
                     hand.frames += 1;
@@ -142,19 +173,28 @@ impl NovoApp {
                     }
                 }
             }
-            Stage::Press(pos, modifiers) => {
+            Stage::Press(pos, modifiers, last) => {
                 raw.events.push(egui::Event::ModifiersChanged(modifiers));
                 raw.events.push(button(pos, true, modifiers));
-                hand.stage = Stage::Release(pos, modifiers);
+                hand.stage = Stage::Release(pos, modifiers, last);
                 hand.frames = 0;
             }
-            Stage::Release(pos, modifiers) => {
+            Stage::Release(pos, modifiers, last) => {
                 hand.frames += 1;
-                if hand.frames >= HOLD {
+                // A push button is held; an ordinary control is clicked, not long-pressed.
+                let hold = if matches!(op, SolveOp::UiClick(_)) {
+                    1
+                } else {
+                    HOLD
+                };
+                if hand.frames >= hold {
                     raw.events.push(button(pos, false, modifiers));
                     raw.events
                         .push(egui::Event::ModifiersChanged(egui::Modifiers::NONE));
-                    hand.ops.pop_front();
+                    if last {
+                        hand.ops.pop_front();
+                    }
+                    hand.seen = None;
                     hand.stage = Stage::Aim;
                     hand.frames = 0;
                     hand.settle = SETTLE;

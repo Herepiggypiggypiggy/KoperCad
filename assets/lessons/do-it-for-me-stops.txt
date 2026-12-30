@@ -255,7 +255,6 @@ tin-214-standby/energy-tab
 tin-214-where-the-kwh-go/energy-tab
 tin-doc-handover-set/write
 tin-doc-review-notes/add
-tin-fault-earth-coil/run
 tin-fault-potentials/verify
 tin201-page-structure/rename
 tin206-first-program/load-example
