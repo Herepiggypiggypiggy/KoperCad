@@ -226,8 +226,10 @@ fn pick(d: &mut Drive, how: How, what: What, pane: In, wire: u64, device: u64, s
                     };
                     let id = DeviceId::from(device);
                     selection.apply([novo_canvas::cabinet::box_item(id.raw())], op);
-                    // A click off the run lets the plate's run go.
-                    d.app.cabinet.picked_wire = None;
+                    // A plain click off the run lets the plate's run go.
+                    if how == How::Click {
+                        d.app.cabinet.picked_wire = None;
+                    }
                 }
             }
         }
@@ -581,4 +583,134 @@ fn a_real_ctrl_click_on_the_door_adds_the_device_beside_the_wire() {
     assert_eq!(plate(&d.app), ([device].into(), Some(followed)));
     assert_eq!(model(&d.app).1, [followed].into());
     assert_eq!(d.app.current_page, here, "adding never turns the page");
+}
+
+/// Ctrl or Shift on the bare plate or door adds nothing and takes nothing out.
+#[test]
+fn a_ctrl_click_on_bare_plate_or_door_keeps_the_wire() {
+    for door in [true, false] {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let (followed, _, _) = door_beside(&mut d);
+        if !door {
+            d.app.cabinet.pick_surface(None);
+            frames(&mut d);
+        }
+        let canvas = d.app.cabinet.plate_rect.filter(|_| door);
+        let canvas = canvas.or(d.app.cabinet.canvas_rect).unwrap();
+        let at = canvas.left_bottom() + egui::vec2(20.0, -20.0);
+        for held in [egui::Modifiers::COMMAND, egui::Modifiers::SHIFT] {
+            let button = |pressed| egui::Event::PointerButton {
+                pos: at,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: held,
+            };
+            d.frame_held(held, vec![egui::Event::PointerMoved(at)]);
+            d.frame_held(held, vec![button(true)]);
+            d.frame_held(held, vec![button(false)]);
+            d.frame_held(egui::Modifiers::NONE, Vec::new());
+            frames(&mut d);
+            assert_eq!(plate(&d.app).1, Some(followed), "door {door}");
+            assert_eq!(model(&d.app).1, [followed].into(), "door {door}");
+        }
+    }
+}
+
+/// A run between two sections of a line-up exists in 3D only: it stays picked.
+#[test]
+fn a_run_between_cabinet_sections_stays_picked_in_3d() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    frames(&mut d);
+    d.app.open_in_split(Workspace::View3d, None, Zone::Right);
+    frames(&mut d);
+    let between = (1u64 << 50) + 3;
+    d.app
+        .view3d
+        .view
+        .state
+        .selection
+        .insert(SceneId::new(ItemKind::Wire, between));
+    frames(&mut d);
+    assert_eq!(model(&d.app), holds(&[], &[between]));
+    assert_eq!(plate(&d.app).1, None);
+}
+
+/// A wire with no run of its own lights the runs of its connection, and one with
+/// no duct path says so.
+#[test]
+fn every_followed_wire_gets_a_true_word_on_the_plate() {
+    use crate::app::cabinet::routes::{OverlayCache, lit};
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    frames(&mut d);
+    d.app.open_in_split(Workspace::Cabinet, None, Zone::Right);
+    frames(&mut d);
+    let project = d.app.backend.document().unwrap().project();
+    let panel = d.app.cabinet.location.as_ref().unwrap();
+    let enclosure = novo_layout::model::panel_enclosure(project, panel)
+        .unwrap()
+        .id;
+    let mut cache = OverlayCache::default();
+    let overlay = cache.get(project, enclosure);
+    let has_own = |w: u64| overlay.routes.iter().any(|r| r.wire == w);
+    let at_junction =
+        |end: novo_core::Endpoint| matches!(end, novo_core::Endpoint::Junction { .. });
+    let mut joined = [0, 0];
+    for w in project.wires() {
+        let id = w.id.raw();
+        let ends = usize::from(at_junction(w.from)) + usize::from(at_junction(w.to));
+        if ends == 0 || has_own(id) {
+            continue;
+        }
+        let (runs, note) = lit(project, overlay, Some(id));
+        if !runs.is_empty() {
+            joined[ends - 1] += 1;
+            assert!(note.unwrap().contains("runs of its connection"));
+        }
+    }
+    assert!(joined[0] > 0, "a wire from a pin to a junction: {joined:?}");
+    // The starter's plate has a duct path for every run: take one away from one.
+    let mut cut = overlay.clone();
+    cut.routes[0].free_air = true;
+    let free = cut.routes[0].wire;
+    let (runs, note) = lit(project, &cut, Some(free));
+    assert_eq!(runs, [free]);
+    assert!(note.unwrap().contains("through free air"));
+    // A wire between two junctions has no pin of its own: its neighbour's run stands for it.
+    let pins: Vec<_> = project
+        .wires()
+        .filter_map(|w| w.from.as_pin())
+        .take(2)
+        .collect();
+    let page = project.symbol(pins[0].symbol).unwrap().page;
+    let mut joined_up = project.clone();
+    let ((middle, end), _) = joined_up
+        .transact("junctions", |tx| {
+            let a = tx.add_junction(page, novo_core::Point::new(10.0, 10.0))?;
+            let b = tx.add_junction(page, novo_core::Point::new(20.0, 10.0))?;
+            tx.connect_on(page, novo_core::Endpoint::junction(a), pins[0])?;
+            let middle = tx.connect_on(
+                page,
+                novo_core::Endpoint::junction(a),
+                novo_core::Endpoint::junction(b),
+            )?;
+            let end = tx.connect_on(page, novo_core::Endpoint::junction(b), pins[0])?;
+            Ok((middle, end))
+        })
+        .unwrap();
+    let mut one = overlay.clone();
+    one.routes.truncate(1);
+    one.routes[0].wire = end.raw();
+    let (runs, note) = lit(&joined_up, &one, Some(middle.raw()));
+    assert_eq!(runs, [end.raw()]);
+    assert!(note.unwrap().contains("runs of its connection"));
+    let ducted = overlay.routes.iter().find(|r| !r.free_air).unwrap().wire;
+    assert_eq!(lit(project, overlay, Some(ducted)), (vec![ducted], None));
+    println!("joined at one or two junctions: {joined:?}");
 }

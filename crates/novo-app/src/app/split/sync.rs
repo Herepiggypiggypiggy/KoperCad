@@ -29,6 +29,10 @@ use crate::app::workspace::Workspace;
 use crate::canvas::CanvasView;
 use novo_xref::Place;
 
+/// Ids from here up are the runs between the sections of a cabinet line-up,
+/// which the 3D view makes itself: the project has no such wire.
+const BETWEEN_SECTIONS: u64 = 1 << 50;
+
 /// Devices and wires, as one pane holds them.
 #[derive(Default, Clone, PartialEq)]
 struct Held {
@@ -46,8 +50,14 @@ pub(super) struct Seen {
 }
 
 impl Seen {
+    /// The newest picked wire of the drawings: a run between the sections of a
+    /// cabinet line-up exists in 3D only.
     fn newest_wire(&self) -> Option<u64> {
-        self.wires.last().copied()
+        self.wires
+            .iter()
+            .rev()
+            .copied()
+            .find(|w| *w < BETWEEN_SECTIONS)
     }
 
     /// `pane` went from `before` to `now`.
@@ -65,11 +75,9 @@ impl Seen {
         for device in before.devices.difference(&now.devices) {
             self.devices.remove(device);
         }
-        // The plate has room for one wire: the one it held making way for another,
-        // or for a device, is not a wire taken out.
-        let made_way = one_wire
-            && (now.devices != before.devices
-                || now.wires.difference(&before.wires).next().is_some());
+        // The plate has room for one wire: the one it held making way for another
+        // is not a wire taken out.
+        let made_way = one_wire && now.wires.difference(&before.wires).next().is_some();
         if !made_way {
             self.wires
                 .retain(|w| now.wires.contains(w) || !before.wires.contains(w));
@@ -201,7 +209,7 @@ impl NovoApp {
         let pick = &mut self.split.sync;
         pick.devices.retain(|d| project.get::<Device>(*d).is_some());
         pick.wires
-            .retain(|w| project.wire(WireId::from(*w)).is_some());
+            .retain(|w| *w >= BETWEEN_SECTIONS || project.wire(WireId::from(*w)).is_some());
 
         show_in_drawing(project, pick, self.current_page, self.canvas.as_mut());
         show_on_plate(project, pick, &mut self.cabinet);

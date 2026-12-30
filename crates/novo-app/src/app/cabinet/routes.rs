@@ -9,7 +9,9 @@ use novo_theme::kit::DragUi as _;
 use crate::app::cabinet::Ask;
 use crate::app::live::cabinet::{LiveParts, WireState};
 use novo_canvas::Viewport;
-use novo_core::{Project, Rail, RailKind, StructureId};
+use std::collections::BTreeSet;
+
+use novo_core::{Endpoint, Project, Rail, RailKind, StructureId, SymbolRole};
 use novo_routing::model::route_project;
 use novo_routing::{Kind, WireRules, project_rules};
 use novo_theme::tokens;
@@ -1299,47 +1301,113 @@ fn rules_section(ui: &mut egui::Ui, rules: &WireRules) -> Option<Ask> {
     ask
 }
 
+/// The wires of `picked`'s connection: joined to it at a junction, or on the
+/// same potential feed.
+fn connection(project: &Project, picked: u64) -> BTreeSet<u64> {
+    let ends = |w: &novo_core::Wire| {
+        [w.from, w.to].into_iter().filter_map(|end| match end {
+            Endpoint::Junction { junction } => Some((Some(junction), None)),
+            _ => match &project.symbol(end.as_pin()?.symbol)?.role {
+                SymbolRole::PotentialFeed { potential } => Some((None, Some(*potential))),
+                _ => None,
+            },
+        })
+    };
+    let mut wires = BTreeSet::from([picked]);
+    let mut joints: BTreeSet<_> = project
+        .wires()
+        .filter(|w| w.id.raw() == picked)
+        .flat_map(ends)
+        .collect();
+    loop {
+        let before = wires.len();
+        for wire in project.wires() {
+            if !wires.contains(&wire.id.raw()) && ends(wire).any(|e| joints.contains(&e)) {
+                wires.insert(wire.id.raw());
+                joints.extend(ends(wire));
+            }
+        }
+        if wires.len() == before {
+            return wires;
+        }
+    }
+}
+
+/// What to light for a followed wire: the wires whose runs stand for it, and
+/// what to say when that is not simply its own run.
+pub(in crate::app) fn lit(
+    project: &Project,
+    overlay: &Overlay,
+    picked: Option<u64>,
+) -> (Vec<u64>, Option<String>) {
+    let Some(id) = picked else {
+        return (Vec::new(), None);
+    };
+    if let Some(r) = overlay.routes.iter().find(|r| r.wire == id) {
+        let note = r.free_air.then(|| {
+            format!(
+                "No duct reaches both ends of the picked wire: {:.0} mm through free air",
+                r.length_mm
+            )
+        });
+        return (vec![id], note);
+    }
+    let joined = connection(project, id);
+    let runs: Vec<u64> = overlay
+        .routes
+        .iter()
+        .map(|r| r.wire)
+        .filter(|w| joined.contains(w))
+        .collect();
+    let note = if runs.is_empty() {
+        "The picked wire has no run on this plate"
+    } else {
+        "The picked wire has no run of its own: the runs of its connection are lit"
+    };
+    (runs, Some(note.to_owned()))
+}
+
 /// The wire followed from another view of a split, lit in the accent colour over everything
-/// else. A wire with no run on this plate (it leaves for the field) says so instead.
+/// else. A run with no duct path is marked at its two ends only.
 pub(in crate::app) fn light(
     painter: &egui::Painter,
     rect: egui::Rect,
     view: &Viewport,
+    project: &Project,
     overlay: &Overlay,
     picked: Option<u64>,
 ) {
-    let Some(id) = picked else {
-        return;
-    };
     let accent = crate::theme::ui_palette().accent;
-    let Some(r) = overlay.routes.iter().find(|r| r.wire == id && !r.free_air) else {
+    let (wires, note) = lit(project, overlay, picked);
+    if let Some(note) = note {
         painter.text(
             rect.center_top() + egui::vec2(0.0, 6.0),
             egui::Align2::CENTER_TOP,
-            "The picked wire has no run on this plate",
+            note,
             egui::FontId::proportional(tokens::FONT_SMALL),
             accent,
         );
-        return;
-    };
-    let points: Vec<egui::Pos2> = r
-        .lane_points
-        .iter()
-        .map(|&(x, y)| {
-            let s = view.world_to_screen(novo_canvas::vec2(x, y));
-            egui::pos2(rect.min.x + s.x, rect.min.y + s.y)
-        })
-        .collect();
-    painter.add(egui::Shape::line(
-        points.clone(),
-        egui::Stroke::new(11.0, accent.gamma_multiply(0.45)),
-    ));
-    painter.add(egui::Shape::line(
-        points.clone(),
-        egui::Stroke::new(4.0, accent),
-    ));
-    for end in [points.first(), points.last()].into_iter().flatten() {
-        painter.circle_filled(*end, 5.0, accent);
+    }
+    for r in overlay.routes.iter().filter(|r| wires.contains(&r.wire)) {
+        let points: Vec<egui::Pos2> = r
+            .lane_points
+            .iter()
+            .map(|&(x, y)| {
+                let s = view.world_to_screen(novo_canvas::vec2(x, y));
+                egui::pos2(rect.min.x + s.x, rect.min.y + s.y)
+            })
+            .collect();
+        for end in [points.first(), points.last()].into_iter().flatten() {
+            painter.circle_filled(*end, 5.0, accent);
+        }
+        if r.free_air {
+            continue;
+        }
+        painter.add(egui::Shape::line(
+            points.clone(),
+            egui::Stroke::new(11.0, accent.gamma_multiply(0.45)),
+        ));
+        painter.add(egui::Shape::line(points, egui::Stroke::new(4.0, accent)));
     }
 }
 

@@ -2444,7 +2444,11 @@ impl NovoApp {
                             &self.cabinet.view.viewport,
                             overlay,
                         )
-                        .filter(|w| Some(*w) == self.cabinet.picked_wire)
+                        .filter(|w| {
+                            cabinet_routes::lit(project, overlay, self.cabinet.picked_wire)
+                                .0
+                                .contains(w)
+                        })
                     } else {
                         cabinet_routes::draw(
                             &ui.painter_at(rect),
@@ -2463,6 +2467,7 @@ impl NovoApp {
                             &ui.painter_at(rect),
                             rect,
                             &self.cabinet.view.viewport,
+                            project,
                             overlay,
                             self.cabinet.picked_wire,
                         );
@@ -2501,13 +2506,14 @@ impl NovoApp {
                             n(Basis::None)
                         );
                     }
-                    if clicked {
+                    // Ctrl or Shift on bare plate adds nothing and takes nothing out.
+                    if clicked && (under.is_some() || !adding(ui)) {
                         // A click on a wire picks it; a second click on it, or on bare
                         // plate, lets go.
                         self.cabinet.picked_wire =
                             under.filter(|w| Some(*w) != self.cabinet.picked_wire);
                     }
-                } else if on_surface && out.response.clicked() {
+                } else if on_surface && out.response.clicked() && !adding(ui) {
                     // No run is drawn over a door or wall: a click there is off the wire.
                     self.cabinet.picked_wire = None;
                 }
@@ -4919,6 +4925,14 @@ impl NovoApp {
 /// location (a motor outside any cabinet) is not a second cabinet.
 fn offers_all_panels(project: &Project, needs_next_cabinet: bool) -> bool {
     needs_next_cabinet || project.structures().filter(|s| s.enclosure).count() > 1
+}
+
+/// Ctrl or Shift is held: a click adds to the pick.
+fn adding(ui: &egui::Ui) -> bool {
+    ui.input(|i| {
+        let held = novo_canvas::selection::click_modifiers(i);
+        held.shift || held.command
+    })
 }
 
 #[cfg(test)]
