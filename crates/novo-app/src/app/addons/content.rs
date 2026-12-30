@@ -781,6 +781,7 @@ Create the board with the board wizard of the Building kit first.",
                     .unwrap_or("")
                     .trim()
                     .to_owned(),
+                link: None,
             });
         }
         let station = PlcStation {

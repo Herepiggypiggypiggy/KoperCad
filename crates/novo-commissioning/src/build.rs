@@ -30,7 +30,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use novo_core::{DeviceTag, Project, Structure, WireId};
 use novo_layout::assembly::{Phase, WireJob, steps};
 use novo_layout::drill::Surface;
-use novo_reports::WireCutJob;
+use novo_reports::{WireClass, WireCutJob, wire_class};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -407,9 +407,10 @@ fn mm(v: f64) -> String {
     novo_layout::drill::mm(v)
 }
 
-/// The usual practice, not a reading of the schematic: green-yellow is
-/// protective earth, 2.5 mm² and up is power, the rest is control.
-fn circuit_rank(job: &WireCutJob) -> u8 {
+/// Protective earth is what the wire-it sheet calls earth (its potential or an
+/// end on a PE pin) or a green-yellow colour. The rest follows usual practice,
+/// not a reading of the schematic: 2.5 mm² and up is power, else control.
+fn circuit_rank(project: &Project, job: &WireCutJob) -> u8 {
     let colour = job.colour.to_lowercase();
     // Whole words, so "grey pearl" is not earth.
     let words: Vec<&str> = colour
@@ -417,7 +418,10 @@ fn circuit_rank(job: &WireCutJob) -> u8 {
         .filter(|w| !w.is_empty())
         .collect();
     let has = |w: &str| words.contains(&w);
-    let earth = has("gnye") || has("pe") || (has("green") && has("yellow"));
+    let earth = has("gnye")
+        || has("pe")
+        || (has("green") && has("yellow"))
+        || wire_class(project, job) == WireClass::Earth;
     if earth {
         2
     } else if job.cross_section_mm2.is_some_and(|s| s >= 2.5) {
@@ -515,7 +519,7 @@ fn cabinet(project: &Project, enclosure: &Structure, jobs: &[WireCutJob]) -> Opt
         .iter()
         .filter(|j| here(&j.end_a.designation) || here(&j.end_b.designation))
         .collect();
-    mine.sort_by_key(|j| circuit_rank(j));
+    mine.sort_by_key(|j| circuit_rank(project, j));
     let wire_jobs: Vec<WireJob> = mine
         .iter()
         .map(|j| WireJob {
@@ -766,7 +770,7 @@ fn layout_steps(
                     .map(|c| c.tag.to_string());
                 wire_step(
                     st,
-                    cx.enclosure,
+                    (cx.project, cx.enclosure),
                     job,
                     &device_numbers,
                     &mut seen_wires,
@@ -844,7 +848,7 @@ fn device_step(
 /// A wire: its two ends, colour and cross-section, and the cautions.
 fn wire_step(
     st: &mut Steps,
-    enclosure: &Structure,
+    (project, enclosure): (&Project, &Structure),
     job: &WireCutJob,
     device_numbers: &[usize],
     seen_wires: &mut BTreeMap<u64, u64>,
@@ -917,14 +921,14 @@ fn wire_step(
         match &cable {
             Some(cable) => format!(
                 "Connect the {} wire {} from cable {cable}",
-                circuit_name(circuit_rank(job)),
+                circuit_name(circuit_rank(project, job)),
                 job.number,
             )
             .replace("  ", " "),
             None => format!(
                 "Cut {} mm and run the {} wire {}",
                 mm(job.cut_mm),
-                circuit_name(circuit_rank(job)),
+                circuit_name(circuit_rank(project, job)),
                 job.number,
             )
             .trim_end()

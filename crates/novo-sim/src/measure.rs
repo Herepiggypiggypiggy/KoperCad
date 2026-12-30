@@ -358,11 +358,12 @@ pub fn resistance_with(
         return open_reading(note);
     };
     let ohms = solution.between(ra + 1, rb + 1).re.abs();
+    if ohms >= OPEN_OHMS {
+        // An open reading is not an estimate: no winding carried it.
+        return open_reading(note);
+    }
     if estimated {
         note.push_str(" This reading passes a winding, so it is an estimate.");
-    }
-    if ohms >= OPEN_OHMS {
-        return open_reading(note);
     }
     // A meter does not show the nanoohms of an ideal contact.
     let ohms = if ohms < 0.005 { 0.0 } else { ohms };
@@ -661,5 +662,56 @@ mod tests {
         let netlist = Netlist::build(doc.project());
         let (ohms, _) = network::winding_ohms(doc.project(), &netlist, symbol).unwrap();
         assert!((ohms - 192.0).abs() < 1.0, "{ohms}");
+    }
+
+    /// B7-522: an open reading across two separate coils said it "passes a winding, so it is an
+    /// estimate"; only a reading that really goes through a winding is one.
+    #[test]
+    fn an_open_reading_is_not_called_an_estimate() {
+        use novo_core::{DeviceTag, Document, Page, Pin, Placement, Point, SymbolRole};
+        let mut doc = Document::default();
+        let ((k1, k2), _) = doc
+            .transact("set up", |tx| {
+                let page = tx.add_page("1")?;
+                tx.update::<Page>(page, |p| p.structure = "+CAB".parse().unwrap())?;
+                let mut coil = |tag: &str, x: f64| {
+                    let k = tx.add_device(DeviceTag::parse(tag).unwrap(), "")?;
+                    tx.place_symbol(
+                        page,
+                        "iec/coils/coil",
+                        Placement::at(Point::new(x, 40.0)),
+                        vec![Pin::new("A1", 0.0, 0.0), Pin::new("A2", 0.0, 10.0)],
+                        SymbolRole::Device {
+                            device: k,
+                            main: true,
+                        },
+                    )
+                };
+                Ok((coil("-K1", 40.0)?, coil("-K2", 80.0)?))
+            })
+            .unwrap();
+        let project = doc.project();
+        let netlist = Netlist::build(project);
+        let (poles, faults) = (PoleState::default(), crate::Faults::default());
+        let read = |a: (SymbolId, u16), b: (SymbolId, u16)| {
+            resistance_with(
+                project,
+                &netlist,
+                &poles,
+                &faults,
+                probe(a.0, a.1),
+                probe(b.0, b.1),
+            )
+        };
+        let open = read((k1, 0), (k2, 0));
+        assert!(open.open, "{open:?}");
+        assert!(!open.note.contains("passes a winding"), "{}", open.note);
+        let through = read((k1, 0), (k1, 1));
+        assert!(!through.open, "{through:?}");
+        assert!(
+            through.note.contains("passes a winding"),
+            "{}",
+            through.note
+        );
     }
 }

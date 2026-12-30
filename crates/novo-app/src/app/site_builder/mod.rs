@@ -21,11 +21,14 @@ mod drawing;
 mod energy;
 mod example;
 mod faults;
+mod feeders;
 mod generate_job;
 mod import;
 mod io;
 mod logic;
 mod machine;
+mod plc_pages;
+mod replace;
 mod report;
 mod start;
 mod template;
@@ -35,6 +38,7 @@ mod walk;
 mod walkthrough;
 
 use eframe::egui;
+use novo_site::model::regen::{Desired, Owner};
 use novo_site::model::{AreaId, Finding, InstanceId, LinkId, PortRef, Severity, Site, store};
 use novo_site::plan::PlanData;
 
@@ -56,6 +60,15 @@ pub(in crate::app) enum Sel {
 pub(in crate::app) struct Preview {
     pub counts: Vec<(String, usize)>,
     pub conflicts: Vec<String>,
+    /// Motor feeders the switchboard drawings will have (0 when none are made).
+    pub board_feeders: usize,
+    /// The switchboard has a safety relay section.
+    pub board_safety: bool,
+    /// Signals the PLC cabinet drawings will have (0 when none are made).
+    pub plc_signals: usize,
+    /// Drawings Generate will draw again because their answers changed.
+    pub redrawn: Vec<String>,
+    pub notes: Vec<String>,
     /// What the open project already holds, when this is the first Generate into it.
     pub into: Option<String>,
 }
@@ -397,6 +410,7 @@ impl NovoApp {
     /// Preview or apply Generate. Applying first writes the site, because the regeneration
     /// engine reads the site from the project.
     fn site_generate(&mut self, win: &mut SiteBuilder, apply: bool) {
+        use novo_site::model::regen::Action;
         if win.errors() > 0 && apply {
             win.notice =
                 Some("Fix the errors first: the site cannot be generated with them".into());
@@ -407,17 +421,30 @@ impl NovoApp {
             return;
         }
         win.dirty = false;
-        let (want, _) = logic::desired(&win.site);
+        let Wanted {
+            want,
+            feeders,
+            signals,
+            ..
+        } = wanted(win);
         let scope = logic::scope(&win.site);
         let Some(project) = self.backend.document().map(|d| d.project().clone()) else {
             return;
         };
+        let redraws = redraws(&project, &win.site, &want);
         let plan = match store::plan(&project, &want, &scope) {
             Ok(p) => p,
             Err(why) => {
                 win.notice = Some(why);
                 return;
             }
+        };
+        let making = |key: &str| {
+            redraws.has(Owner::Site, key)
+                || plan
+                    .entries
+                    .iter()
+                    .any(|e| e.key.0 == Owner::Site && e.key.1 == key && e.action == Action::Create)
         };
         if !apply {
             let first = store::load(&project)
@@ -432,6 +459,19 @@ impl NovoApp {
                 )
             });
             win.preview = Some(Preview {
+                board_feeders: if making(feeders::KEY) {
+                    feeders.rows.len()
+                } else {
+                    0
+                },
+                board_safety: feeders.safety,
+                plc_signals: if making(plc_pages::KEY) {
+                    signals.groups.len()
+                } else {
+                    0
+                },
+                notes: [feeders.notes, signals.notes, redraws.kept].concat(),
+                redrawn: redraws.drawn.into_iter().map(|(what, _)| what).collect(),
                 into,
                 counts: plan
                     .counts()
@@ -445,7 +485,7 @@ impl NovoApp {
             });
             return;
         }
-        let work = logic::machine_work(&win.site, &plan);
+        let work = logic::machine_work(&win.site, &plan, &redraws.keys());
         if !work.is_empty() && super::example::background_wanted() {
             match generate_job::GenerateJob::start(work) {
                 Ok(job) => {
@@ -503,8 +543,13 @@ impl NovoApp {
     /// Writes the drawn machines and the summary pages into the project, as one edit. The plan is
     /// made again here, from the project as it is now.
     fn site_apply(&mut self, win: &mut SiteBuilder, projects: logic::Built) {
-        use novo_site::model::regen::Accept;
-        let (want, pages) = logic::desired(&win.site);
+        use novo_site::model::regen::{Accept, Action};
+        let Wanted {
+            want,
+            pages,
+            feeders,
+            signals,
+        } = wanted(win);
         let scope = logic::scope(&win.site);
         let Some(project) = self.backend.document().map(|d| d.project().clone()) else {
             return;
@@ -516,6 +561,54 @@ impl NovoApp {
             );
             return;
         }
+        let redraws = redraws(&project, &win.site, &want);
+        let before = match store::plan(&project, &want, &scope) {
+            Ok(p) => p,
+            Err(why) => {
+                win.notice = Some(why);
+                return;
+            }
+        };
+        let making = |key: &str| {
+            redraws.has(Owner::Site, key)
+                || before
+                    .entries
+                    .iter()
+                    .any(|e| e.key.0 == Owner::Site && e.key.1 == key && e.action == Action::Create)
+        };
+        let mut cabinets = std::collections::BTreeMap::new();
+        if making(feeders::KEY) {
+            match feeders::build(&win.site, &feeders) {
+                Ok(doc) => cabinets.insert(feeders::KEY, (doc, "SB")),
+                Err(why) => {
+                    win.notice = Some(format!("Switchboard: {why}"));
+                    return;
+                }
+            };
+        }
+        if making(plc_pages::KEY) {
+            match plc_pages::build(&win.site, &signals) {
+                // The station's own plant tag is `=PLC`: it needs no function above it.
+                Ok(doc) => cabinets.insert(plc_pages::KEY, (doc, "")),
+                Err(why) => {
+                    win.notice = Some(format!("PLC cabinet: {why}"));
+                    return;
+                }
+            };
+        }
+        // Everything is drawn: forget the marks of the drawings being replaced, so the plan
+        // creates them again.
+        if !redraws.drawn.is_empty() {
+            for key in redraws.keys() {
+                win.site.ownership.remove(&key);
+            }
+            if !self.store_site(&win.site) {
+                return;
+            }
+        }
+        let Some(project) = self.backend.document().map(|d| d.project().clone()) else {
+            return;
+        };
         let plan = match store::plan(&project, &want, &scope) {
             Ok(p) => p,
             Err(why) => {
@@ -526,7 +619,11 @@ impl NovoApp {
         let accept = Accept::all(&plan);
         // The empty page a new project starts with would print as an empty sheet.
         let blank = lone_blank_page(&project);
-        let mut generator = logic::PageGen { pages, projects };
+        let mut generator = logic::PageGen {
+            pages,
+            projects,
+            cabinets,
+        };
         let Some(doc) = self.backend.document_mut() else {
             return;
         };
@@ -554,6 +651,96 @@ impl NovoApp {
             Err(e) => win.notice = Some(e.to_string()),
         }
     }
+}
+
+/// What Generate wants in the project: the summary pages, and the drawings of the site as a
+/// whole.
+struct Wanted {
+    want: Vec<Desired>,
+    pages: std::collections::BTreeMap<String, logic::PageText>,
+    feeders: feeders::Feeders,
+    signals: plc_pages::Signals,
+}
+
+fn wanted(win: &SiteBuilder) -> Wanted {
+    let (mut want, pages) = logic::desired(&win.site);
+    // The drawings of the site as a whole are redrawn when the fault current changes, too.
+    let ka = win.site.supply.short_circuit_ka.value;
+    let mut feeders = feeders::plan(&win.site, &win.ratings);
+    let signals = plc_pages::plan(&win.site, &win.plan, &win.ratings);
+    feeders.connect(&signals.groups);
+    if !feeders.rows.is_empty() {
+        want.push(Desired::new(
+            Owner::Site,
+            feeders::KEY,
+            "machines",
+            &format!("{}\n{ka}", feeders::hash_text(&feeders)),
+        ));
+    }
+    if !signals.groups.is_empty() {
+        want.push(Desired::new(
+            Owner::Site,
+            plc_pages::KEY,
+            "machines",
+            &format!("{}\n{ka}", plc_pages::hash_text(&signals)),
+        ));
+    }
+    Wanted {
+        want,
+        pages,
+        feeders,
+        signals,
+    }
+}
+
+/// Drawings whose answers changed: redrawn when the user has not worked on them, else kept.
+#[derive(Default)]
+struct Redraws {
+    drawn: Vec<(String, (Owner, String))>,
+    kept: Vec<String>,
+}
+
+impl Redraws {
+    fn has(&self, owner: Owner, key: &str) -> bool {
+        self.drawn.iter().any(|(_, (o, k))| *o == owner && k == key)
+    }
+
+    fn keys(&self) -> Vec<(Owner, String)> {
+        self.drawn.iter().map(|(_, k)| k.clone()).collect()
+    }
+}
+
+fn redraws(project: &novo_core::Project, site: &Site, want: &[Desired]) -> Redraws {
+    let mut out = Redraws::default();
+    let Ok(Some(stored)) = store::load(project) else {
+        return out;
+    };
+    for d in want.iter().filter(|d| replace::drawing(&d.key)) {
+        let key = (d.owner, d.key.clone());
+        let changed = stored
+            .ownership
+            .get(&key)
+            .is_some_and(|m| m.content_hash != d.content_hash);
+        if !changed {
+            continue;
+        }
+        let what = match d.owner {
+            Owner::Instance(id) => site
+                .instances
+                .get(&id)
+                .map_or_else(|| "A machine".to_owned(), |i| i.name.clone()),
+            _ if d.key == feeders::KEY => "The switchboard".to_owned(),
+            _ => "The PLC cabinet".to_owned(),
+        };
+        if replace::untouched(project, d.owner, &d.key).is_some() {
+            out.drawn.push((what, key));
+        } else {
+            out.kept.push(format!(
+                "{what}: its drawings were worked on by hand and are kept as they are"
+            ));
+        }
+    }
+    out
 }
 
 /// The page of a project that holds one page with nothing drawn on it.

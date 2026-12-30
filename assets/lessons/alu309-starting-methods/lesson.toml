@@ -16,7 +16,7 @@ minutes = 11
 topics = ["motor", "starting", "soft starter", "drive", "star-delta"]
 needs = []
 next = ["alu309-torque-by-frequency"]
-project = "@example:pump-station"
+project = "@example:ventilation-unit"
 
 [[step]]
 id = "intro"
@@ -86,10 +86,10 @@ id = "guess"
 title = "Predict: the gentlest start"
 title_nl = "Voorspel: de zachtste start"
 text = """
-The block of the first pump motor has a table headed Starting (estimate), with the columns Line current and Torque. Which method pulls the least current from the line at start?
+The block of the extract fan motor has a table headed Starting (estimate), with the columns Line current and Torque. Which method pulls the least current from the line at start?
 """
 text_nl = """
-Het blok van de eerste pompmotor heeft een tabel met kop Starting (estimate), met de kolommen Line current en Torque. Welke methode trekt bij de start de minste stroom uit het net?
+Het blok van de motor van de afzuigventilator heeft een tabel met kop Starting (estimate), met de kolommen Line current en Torque. Welke methode trekt bij de start de minste stroom uit het net?
 """
 expect = { predicted = true }
 pause = true
@@ -122,19 +122,19 @@ text_nl = """
 Direct on line trekt 6,4x de nominale stroom (29,09 A) en geeft 229 % koppel. Star-delta trekt 2,2x met 79 % koppel, de softstarter 3,0x met 51 %, de regelaar 1,1x met 150 %. Minder stroom kost altijd iets: koppel, tijd of geld voor de apparatuur.
 """
 how = [
-  "Read the columns Method, Line current and Torque for the first motor, =PMP+FLD-M1.",
+  "Read the columns Method, Line current and Torque for the extract fan motor, =VNT+FLD-M12.",
   "A small arrow before a method shows which one the motor is set to.",
 ]
 how_nl = [
-  "Lees de kolommen Method, Line current en Torque voor de eerste motor, =PMP+FLD-M1.",
+  "Lees de kolommen Method, Line current en Torque voor de afzuigmotor, =VNT+FLD-M12.",
   "Een pijltje voor een methode toont welke de motor gebruikt.",
 ]
 manual = "A looking step: the learner reads a table or a line of a window whose cells have no lesson anchor and no check yet."
 hints = [
-  "Each motor has its own block; the first is =PMP+FLD-M1. Click a block header to fold or open it.",
+  "Each motor has its own block; look for =VNT+FLD-M12, the second one. Click a block header to fold or open it.",
 ]
 hints_nl = [
-  "Elke motor heeft een eigen blok; het eerste is =PMP+FLD-M1. Klik op een blokkop om het in of uit te klappen.",
+  "Elke motor heeft een eigen blok; zoek =VNT+FLD-M12, het tweede. Klik op een blokkop om het in of uit te klappen.",
 ]
 
 [[step]]
@@ -148,18 +148,18 @@ text_nl = """
 De tabel vergelijkt; de motor zelf draagt de methode waarmee hij is gebouwd. Sluit het paneel Calculations, ga naar de motor en stel de methode daar in.
 """
 how = [
-  "Press {key:edit.escape} to close the Calculations pane, then press {key:view.command_palette}, type Pump drives and press Enter.",
-  "Click the round motor on the left, =PMP+FLD-M1. The Inspector opens.",
+  "Press {key:edit.escape} to close the Calculations pane, then press {key:view.command_palette}, type Power: feeder 12 and press Enter.",
+  "Click the motor symbol =VNT+FLD-M12. The Inspector opens.",
   "Scroll the Inspector to Starting method, click its field, type star-delta and press Enter.",
 ]
 how_nl = [
-  "Druk op {key:edit.escape} om het paneel Calculations te sluiten, druk dan op {key:view.command_palette}, typ Pump drives en druk op Enter.",
-  "Klik op de ronde motor links, =PMP+FLD-M1. De Inspector opent.",
+  "Druk op {key:edit.escape} om het paneel Calculations te sluiten, druk dan op {key:view.command_palette}, typ Power: feeder 12 en druk op Enter.",
+  "Klik op het motorsymbool =VNT+FLD-M12. De Inspector opent.",
   "Scroll de Inspector naar Starting method, klik op het veld, typ star-delta en druk op Enter.",
 ]
 point = { ui = "inspector.start_method" }
-expect = { field = { device = "=PMP+FLD-M1", name = "start_method", equals = "star-delta" } }
-solve = [ { set_property = { device = "=PMP+FLD-M1", name = "start_method", value = "star-delta" } } ]
+expect = { field = { device = "=VNT+FLD-M12", name = "start_method", equals = "star-delta" } }
+solve = [ { set_property = { device = "=VNT+FLD-M12", name = "start_method", value = "star-delta" } } ]
 hints = [
   "Starting method sits among the calculation inputs of the Inspector, below Voltage network.",
   "The field takes one of dol, star-delta, soft or drive.",
@@ -174,25 +174,25 @@ id = "again"
 title = "Look at the table again"
 title_nl = "Kijk weer naar de tabel"
 text = """
-Open the calculations again and the Motor starters tab. The arrow now stands before the Star-delta row of =PMP+FLD-M1: the motor is judged with that method, and the row still reads 2.2x and 79 % torque.
+Open the calculations again and the Motor starters tab. The arrow now stands before the Star-delta row of =VNT+FLD-M12: the motor is judged with that method, and the row still reads 2.2x and 79 % torque. The supply fan =VNT+FLD-M11 is fed by a drive, so the drive starts it and none of these methods applies; the table still lists it, which is why this lesson uses the extract fan.
 """
 text_nl = """
-Open de berekeningen opnieuw en het tabblad Motor starters. Het pijltje staat nu voor de rij Star-delta van =PMP+FLD-M1: de motor wordt met die methode beoordeeld, en de rij toont nog steeds 2,2x en 79 % koppel.
+Open de berekeningen opnieuw en het tabblad Motor starters. Het pijltje staat nu voor de rij Star-delta van =VNT+FLD-M12: de motor wordt met die methode beoordeeld, en de rij toont nog steeds 2,2x en 79 % koppel. De toevoerventilator =VNT+FLD-M11 wordt door een regelaar gevoed, dus de regelaar start hem en geen van deze methoden geldt; de tabel toont hem toch, daarom gebruikt deze les de afzuigventilator.
 """
 how = [
   "Press {key:view.command_palette}, type Calculations and press Enter, then click the {ui:calc.tab.starters}.",
-  "Find the arrow in the first block, =PMP+FLD-M1.",
+  "Find the arrow in the block of =VNT+FLD-M12.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ Calculations en druk op Enter, klik dan op het {ui:calc.tab.starters}.",
-  "Zoek het pijltje in het eerste blok, =PMP+FLD-M1.",
+  "Zoek het pijltje in het blok van =VNT+FLD-M12.",
 ]
 manual = "A looking step: the learner reads a table or a line of a window whose cells have no lesson anchor and no check yet."
 hints = [
-  "The first block is the first motor; click its header to fold or open it.",
+  "The motor =VNT+FLD-M12 is the second block; click its header to fold or open it.",
 ]
 hints_nl = [
-  "Het eerste blok is de eerste motor; klik op de kop om het in of uit te klappen.",
+  "De motor =VNT+FLD-M12 is het tweede blok; klik op de kop om het in of uit te klappen.",
 ]
 
 [[step]]

@@ -32,10 +32,10 @@ id = "live"
 title = "Switch the live view on"
 title_nl = "Zet de live-weergave aan"
 text = """
-A hoist has no self-holding contact: the buttons are **hold-to-run**, so the load only moves while you hold the button. Switch the live view on. In the live view, **Shift+click** keeps a button down until you click it again.
+A hoist has no self-holding contact: the buttons are **hold-to-run**, so the load only moves while you hold the button. Switch the live view on. In the live view, **Shift+click** keeps a button down until you Shift+click it again; a plain click only presses it for as long as you hold the mouse button.
 """
 text_nl = """
-Een lier heeft geen houdcontact: de knoppen zijn **houd-om-te-lopen**, dus de last beweegt alleen zolang je de knop vasthoudt. Zet de live-weergave aan. In de live-weergave houdt **Shift+klik** een knop ingedrukt tot je er weer op klikt.
+Een lier heeft geen houdcontact: de knoppen zijn **houd-om-te-lopen**, dus de last beweegt alleen zolang je de knop vasthoudt. Zet de live-weergave aan. In de live-weergave houdt **Shift+klik** een knop ingedrukt tot je er weer met Shift op klikt; een gewone klik drukt hem alleen in zolang je de muisknop vasthoudt.
 """
 how = [
   "Press {key:sim.live}.",
@@ -78,13 +78,15 @@ id = "release"
 title = "Let go: the brake sets"
 title_nl = "Loslaten: de rem valt in"
 text = """
-**Goal:** let go of up (click **-S2** again). The contactor drops out and so does the brake coil: the brake sets and holds the load.
+**Goal:** let go of up (Shift+click **-S2** again; a plain click does not release it). The contactor drops out and so does the brake coil: the brake sets and holds the load.
 """
 text_nl = """
-**Doel:** laat omhoog los (klik nogmaals op **-S2**). De contactor valt af en de remspoel ook: de rem valt in en houdt de last vast.
+**Doel:** laat omhoog los (Shift+klik nogmaals op **-S2**; een gewone klik laat hem niet los). De contactor valt af en de remspoel ook: de rem valt in en houdt de last vast.
 """
 point = { at = { device = "-S2" } }
-expect = { all = [ { not = { coil_on = "-K1" } }, { not = { coil_on = "-Y1" } }, { not = { pole_closed = "-S2" } } ] }
+hints = ["Hold Shift and click the badge on -S2 once more. The step is done when -K1 and the brake -Y1 are both off and -S2 shows open."]
+hints_nl = ["Houd Shift ingedrukt en klik nog een keer op de knop van -S2. De stap is klaar als -K1 en de rem -Y1 allebei uit zijn en -S2 open staat."]
+expect = { all = [ { not = { coil_on = "-K1" } }, { not = { coil_on = "-K2" } }, { not = { coil_on = "-Y1" } }, { not = { pole_closed = "-S2" } }, { not = { pole_closed = "-S3" } } ] }
 solve = [ { live_pole = { device = "-S2", shift = true } } ]
 
 [[step]]
