@@ -62,12 +62,13 @@ impl Drive {
 
     /// A frame in a window of this size.
     pub(super) fn frame_sized(&mut self, size: egui::Vec2, events: Vec<egui::Event>) {
-        let input = egui::RawInput {
+        let mut input = egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, size)),
             events,
             ..Default::default()
         };
         let app = &mut self.app;
+        app.hand_input(&self.ctx, &mut input);
         let mut output = self.ctx.run_ui(input, |ui| app.show(ui));
         output.textures_delta.clear();
     }
