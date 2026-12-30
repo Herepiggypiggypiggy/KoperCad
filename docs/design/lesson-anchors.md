@@ -189,6 +189,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `issue.pill`: {ui:issue.pill} shows **Issues**
 - `issues.list`: {ui:issues.list} shows **Issues list**
 - `issues.restore`: {ui:issues.restore} shows **Restore**
+- `issues.search`: {ui:issues.search} shows **Search problems**
 - `issues.waive`: {ui:issues.waive} shows **Waive**
 - `issues.waive_author`: {ui:issues.waive_author} shows **By box**
 - `issues.waive_date`: {ui:issues.waive_date} shows **Waiver date**

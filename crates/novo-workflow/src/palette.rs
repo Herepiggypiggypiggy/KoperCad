@@ -889,6 +889,12 @@ const fn setting(name: &'static str, section: &'static str, words: &'static str)
     }
 }
 
+/// Name and section of every setting the palette lists, so the app can test
+/// them against Preferences.
+pub fn preference_settings() -> impl Iterator<Item = (&'static str, &'static str)> {
+    SETTINGS.iter().map(|s| (s.name, s.section))
+}
+
 const SETTINGS: &[Setting] = &[
     setting(
         "Auto connections",

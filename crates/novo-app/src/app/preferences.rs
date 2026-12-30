@@ -511,3 +511,28 @@ mod stack_tests {
         assert!(!d.app.sizing.panel_open);
     }
 }
+
+#[cfg(test)]
+mod palette_settings_tests {
+    /// The palette keeps its own list of settings: a label renamed or moved here would
+    /// otherwise leave Ctrl+K opening the wrong place without a word.
+    #[test]
+    fn every_setting_the_palette_lists_is_in_its_section_here() {
+        let source = include_str!("preferences.rs");
+        let drawn = &source[..source.find("mod palette_settings_tests").unwrap()];
+        for (name, section) in novo_workflow::palette::preference_settings() {
+            let title = format!("\"{section}\"");
+            let start = drawn
+                .match_indices("section_at(")
+                .find(|(i, _)| drawn[*i..].lines().take(4).any(|l| l.contains(&title)))
+                .unwrap_or_else(|| panic!("no section {section}"))
+                .0;
+            let body = &drawn[start + 1..];
+            let body = &body[..body.find("section_at(").unwrap_or(body.len())];
+            assert!(
+                body.contains(&format!("\"{name}\"")),
+                "{name} is not under {section} in Preferences"
+            );
+        }
+    }
+}

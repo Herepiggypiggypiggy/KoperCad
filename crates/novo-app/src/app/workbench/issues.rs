@@ -39,6 +39,8 @@ pub(crate) struct IssueState {
     pub(in crate::app) this_page: bool,
     pub(in crate::app) group: crate::app::problem_groups::GroupBy,
     pub(in crate::app) folded: std::collections::HashSet<String>,
+    /// A problem whose folded group opens at the next draw of the list.
+    pub(in crate::app) unfold: Option<usize>,
     /// Heights the Issues rows measured, by message, and the list width they
     /// were measured at: rows out of view take their height from here.
     pub(in crate::app) row_heights: std::collections::HashMap<String, f32>,
@@ -82,6 +84,7 @@ impl Default for IssueState {
             this_page: false,
             group: Default::default(),
             folded: Default::default(),
+            unfold: None,
             row_heights: std::collections::HashMap::new(),
             row_width: 0.0,
             at: None,

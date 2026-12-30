@@ -340,3 +340,34 @@ fn enter_in_the_problem_search_walks_the_matches() {
     d.frame();
     assert_eq!(d.app.wb.issue_ui.at, Some(1), "and on to the next");
 }
+
+#[test]
+fn f8_opens_the_folded_group_it_lands_in() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    add_symbols(&mut d, 6);
+    d.app.run_command(&ctx, "check.problems", None);
+    d.app.wb.issue_ui.group = super::problem_groups::GroupBy::Kind;
+    let keys: Vec<String> = d
+        .app
+        .shown_problems()
+        .iter()
+        .map(|p| format!("Kind:{}", p.kind.label()))
+        .collect();
+    d.app.wb.issue_ui.folded.extend(keys.iter().cloned());
+    for _ in 0..3 {
+        d.frame();
+    }
+    d.app.run_command(&ctx, "check.next_problem", None);
+    for _ in 0..3 {
+        d.frame();
+    }
+    let at = d.app.wb.issue_ui.flash.expect("went to a problem").0;
+    assert!(
+        !d.app.wb.issue_ui.folded.contains(&keys[at]),
+        "the row F8 went to is shown"
+    );
+}

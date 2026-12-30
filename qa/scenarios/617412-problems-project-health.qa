@@ -6,22 +6,22 @@ wait 20
 key q
 text contactor
 key Return
-click 560 200
+click_sheet 100 60
 wait 6
 key q
 text contactor
 key Return
-click 640 200
+click_sheet 140 60
 wait 6
 key q
 text contactor
 key Return
-click 720 200
+click_sheet 180 60
 wait 6
 key q
 text contactor
 key Return
-click 800 200
+click_sheet 220 60
 wait 6
 key q
 text contactor

@@ -307,6 +307,7 @@ pub(crate) const ANCHORS: &[&str] = &[
     "issue.pill",
     "issues.list",
     "issues.restore",
+    "issues.search",
     "issues.waive",
     "issues.waive_author",
     "issues.waive_date",

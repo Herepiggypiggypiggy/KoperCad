@@ -531,6 +531,14 @@ impl NovoApp {
                 let cull = problems.len() > ISSUE_CULL_FROM;
                 let flashed = self.wb.issue_ui.flash.map(|f| f.0);
                 let flash_at = flashed.and_then(|f| problems.iter().position(|(i, _)| *i == f));
+                // F8 or "Show in list" went to a row of a folded group: open the group.
+                if let Some(to) = self.wb.issue_ui.unfold.take()
+                    && let Some(n) = problems.iter().position(|(i, _)| *i == to)
+                    && !headings[n].is_empty()
+                {
+                    let key = format!("{}:{}", self.wb.issue_ui.group.label(), headings[n]);
+                    self.wb.issue_ui.folded.remove(&key);
+                }
                 for (n, (i, p)) in problems.iter().enumerate() {
                     let heading = &headings[n];
                     if !heading.is_empty() {
@@ -892,6 +900,7 @@ impl NovoApp {
                     .hint_text("Search")
                     .desired_width((ui.available_width() - 130.0).max(90.0)),
             );
+            self.anchor("issues.search", search.rect, "Search problems");
             self.problem_search_keys(ui, &search);
             let groups = problem_groups::GroupBy::ALL
                 .map(|by| (by, format!("By {}", by.label().to_lowercase())));
@@ -1340,6 +1349,7 @@ impl NovoApp {
             .document()
             .map_or(0, |doc| doc.project().revision());
         self.wb.issue_ui.flash = Some((index, std::time::Instant::now(), revision, false));
+        self.wb.issue_ui.unfold = Some(index);
     }
 
     pub(super) fn go_problem(&mut self, index: usize) {
@@ -1352,6 +1362,7 @@ impl NovoApp {
             .document()
             .map_or(0, |doc| doc.project().revision());
         self.wb.issue_ui.flash = Some((index, std::time::Instant::now(), revision, false));
+        self.wb.issue_ui.unfold = Some(index);
         let Some(page) = problem.page else {
             // A problem of a mounting plate has no page: go to the plate.
             if let Some(draft) = super::flags::draft(&problem) {
