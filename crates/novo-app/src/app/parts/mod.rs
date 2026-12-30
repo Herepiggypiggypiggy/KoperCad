@@ -86,6 +86,9 @@ pub(crate) struct PartsWindow {
     /// Scroll the selected row into view on the next frame (set when the
     /// arrow keys move the selection).
     reveal: bool,
+    /// The part a click just picked: docked, its detail is scrolled into view once it shows.
+    /// Arrow keys in the search box change the pick without this, so they never move the pane.
+    jump_to: Option<PartKey>,
     catalog: Catalog,
     library: Option<LocalLibrary>,
     sources: SourceTable,
@@ -255,6 +258,7 @@ impl PartsWindow {
             maker: None,
             selected: None,
             reveal: false,
+            jump_to: None,
             catalog,
             library,
             sources,
@@ -2024,23 +2028,16 @@ fn parts_ui(
             let detail = ui.allocate_ui(egui::vec2(width, detail_height), |ui| {
                 detail_ui(ui, win, actions)
             });
-            // A new pick brings its detail to the top of the pane: under a lesson card the pane
-            // is short, and the detail sat below the table, out of view until scrolled to.
-            let seen = egui::Id::new("parts_detail_seen");
-            let now = win.selected.clone();
-            let before: Option<Option<PartKey>> = ui.ctx().data(|d| d.get_temp(seen));
-            if before.as_ref() != Some(&now) {
-                if before.is_some() {
-                    ui.scroll_to_rect(detail.response.rect, Some(egui::Align::TOP));
-                }
-                ui.ctx().data_mut(|d| d.insert_temp(seen, now));
+            // A click on a part brings its detail to the top of the pane: under a lesson card the
+            // pane is short and the detail sat below the table, out of view until scrolled to.
+            if win.jump_to.is_some() && win.jump_to == win.selected {
+                ui.scroll_to_rect(detail.response.rect, Some(egui::Align::TOP));
+                win.jump_to = None;
             }
-        } else {
-            let seen = egui::Id::new("parts_detail_seen");
-            ui.ctx().data_mut(|d| d.insert_temp(seen, None::<PartKey>));
         }
         return;
     }
+    win.jump_to = None;
     let detail_width = (ui.available_width() * 0.38).clamp(DETAIL_MIN, DETAIL_MAX);
     egui::Panel::right("parts_detail")
         .default_size(detail_width)
@@ -2134,6 +2131,7 @@ fn list_ui(
             };
             let response = table_row(ui, &columns, &widths, &cells, state, ("part_row", key));
             if response.clicked() {
+                win.jump_to = Some(key.clone());
                 actions.push(PartsAction::Select(key.clone()));
             }
         }

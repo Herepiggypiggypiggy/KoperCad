@@ -46,8 +46,28 @@ wait 12
 note step 4 one-click-import
 expect "Get the file for the part"
 shot 04-one-click-import-card
-click_text "3RT2016-1BB"
+# Find the part the way step 3 says: by its order number in the search box.
+# The palette command toggles the window: closed, then open again with the search box focused.
+key ctrl+k
+wait 4
+text "Parts"
+wait 6
+key Enter
+wait 10
+key ctrl+k
+wait 4
+text "Parts"
+wait 6
+key Enter
+wait 10
+text "1AP01"
+wait 6
+click_text "3RT2016-1AP01"
 wait 10
 shot picked
-expect "Use practice file"
+# The button itself, not the lesson card's sentence that names it.
+expect_enabled "Use practice file"
+click_text "Use practice file"
+wait 20
+shot practice-used
 check_layout
