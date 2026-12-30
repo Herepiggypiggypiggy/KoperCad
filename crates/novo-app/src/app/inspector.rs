@@ -519,6 +519,9 @@ pub(super) struct InspectorState {
     pub(super) device: Option<DeviceId>,
     tag: String,
     description: String,
+    /// What the two boxes above were last filled with: only a box that differs from it was
+    /// typed in, whatever changed the project in the meantime.
+    filled: (String, String),
     delay: String,
     mate: String,
     /// Why the tag just typed was not taken, under the field until the next edit.
@@ -1023,9 +1026,11 @@ impl NovoApp {
         }
         if fresh || !still_typing(ctx, tag_id) {
             state.tag.clone_from(&info.tag);
+            state.filled.0.clone_from(&info.tag);
         }
         if fresh || !still_typing(ctx, description_id) {
             state.description.clone_from(&info.description);
+            state.filled.1.clone_from(&info.description);
         }
         if fresh || !still_typing(ctx, egui::Id::new("inspector_delay")) {
             state.delay = info.delay.map(|d| d.to_string()).unwrap_or_default();
@@ -1310,11 +1315,15 @@ to see where it is drawn, its part and its properties.",
         }
     }
 
-    /// Commits the tag and description being edited for `device`, if they
-    /// differ from the model: the fields only differ while they are edited.
+    /// Commits the tag and description typed for `device`, if any. A box that still holds
+    /// what it was filled with is not written back: the value may have been changed
+    /// elsewhere since, as in Edit > Properties of the selection.
     fn commit_inspector_edit(&mut self, device: DeviceId) {
         let InspectorState {
-            tag, description, ..
+            tag,
+            description,
+            filled,
+            ..
         } = std::mem::take(&mut self.wb.inspector);
         let Some(old) = self
             .backend
@@ -1324,13 +1333,13 @@ to see where it is drawn, its part and its properties.",
         else {
             return;
         };
-        if tag != old.0 {
+        if tag != filled.0 && tag != old.0 {
             let result = self.with_editor(|editor, doc| editor.rename(doc, device, &tag));
             if let Some(Err(reason)) = result {
                 self.refuse_titled(Level::Warning, "Could not rename", reason);
             }
         }
-        if description != old.1 {
+        if description != filled.1 && description != old.1 {
             self.describe(device, description);
         }
     }

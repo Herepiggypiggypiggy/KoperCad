@@ -41,10 +41,10 @@ id = "live"
 title = "Switch the live view on"
 title_nl = "Zet de live-weergave aan"
 text = """
-The roller door has a reversing starter. The live view shows which way the motor turns with a small arrow on the motor symbol.
+The roller door has a reversing starter. The live view shows which way the motor turns with spinning spokes on the motor symbol (an arrow with Reduce motion on).
 """
 text_nl = """
-De rolpoort heeft een omkeerstarter. De live-weergave toont met een pijltje op het motorsymbool welke kant de motor op draait.
+De rolpoort heeft een omkeerstarter. De live-weergave toont met draaiende spaken op het motorsymbool welke kant de motor op draait (met Reduce motion een pijltje).
 """
 how = ["Press {key:sim.live}."]
 how_nl = ["Druk op {key:sim.live}."]
@@ -58,10 +58,10 @@ id = "up"
 title = "Press up"
 title_nl = "Druk op op"
 text = """
-**Goal:** press up (**-S1**) and let go. The contactor **-K1** pulls in and the motor **-M1** turns forward. The motor is on page 2, where its arrow points right; on the button page the Live card only says that it runs.
+**Goal:** press up (**-S1**) and let go. The contactor **-K1** pulls in and the motor **-M1** turns forward. The motor is on page 2, where it turns there; on the button page the Live card only says that it runs.
 """
 text_nl = """
-**Doel:** druk op op (**-S1**) en laat los. De contactor **-K1** trekt aan en de motor **-M1** draait vooruit. De motor staat op pagina 2, waar het pijltje naar rechts wijst; op de knoppenpagina zegt de Live-kaart alleen dat hij draait.
+**Doel:** druk op op (**-S1**) en laat los. De contactor **-K1** trekt aan en de motor **-M1** draait vooruit. De motor staat op pagina 2, waar je hem ziet draaien; op de knoppenpagina zegt de Live-kaart alleen dat hij draait.
 """
 how = ["In the drawing click the up button symbol -S1 and keep the mouse button down for a moment (a quick click only closes it for an instant), then let go."]
 how_nl = ["Klik in de tekening op het symbool van de opknop -S1 en houd de muisknop even ingedrukt (een snelle klik sluit hem maar kort), laat dan los."]
@@ -216,7 +216,7 @@ text_nl = """
 how = [
   "Hold the stop button (**-S3**) for a moment.",
   "In the list In the plant now, press Repair next to the defect.",
-  "Hold the up button (**-S1**) for a moment: the Live card says that -M1 runs. Its arrow, on page 2, shows the direction.",
+  "Hold the up button (**-S1**) for a moment: the Live card says that -M1 runs. Its spokes (or arrow), on page 2, show the direction.",
 ]
 how_nl = [
   "Houd de stopknop (**-S3**) even ingedrukt.",

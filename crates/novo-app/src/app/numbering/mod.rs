@@ -775,11 +775,10 @@ fn numbers_ui(
                         }
                         let enter = r.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                         if r.lost_focus() || enter {
-                            let same = g.old.first().is_some_and(|o| o == text.trim());
-                            if (enter
-                                || r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)))
-                                && !same
-                            {
+                            // Enter, Tab or a click elsewhere takes the number; Esc does not.
+                            let escaped = ui.input(|i| i.key_pressed(egui::Key::Escape));
+                            let before = g.old.first().map_or("", String::as_str);
+                            if !escaped && text.trim() != before {
                                 *edit = Some(RowEdit::Type(first, text.clone()));
                             }
                             win.editing = None;
