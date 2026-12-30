@@ -50,7 +50,16 @@ pub fn rate_parts(
     options: CraneOptions,
     powers: &MotorPowers,
 ) -> ModelResult<Vec<PartRow>> {
-    let rules = RuleSet::default();
+    let mut rules = RuleSet::default();
+    // The planning table stops at 63 A; the large hoists of this drawing need the rows above it.
+    rules.wire_by_breaker.extend([
+        (80.0, 35.0),
+        (100.0, 35.0),
+        (125.0, 50.0),
+        (160.0, 70.0),
+        (200.0, 95.0),
+        (250.0, 120.0),
+    ]);
     let mut cat = Catalogue::from_ladders(&rules);
     // A drive of each standard motor size, rated for the typical IE3 current of that size: a
     // planning ladder, not a maker's row. Above the largest size no drive is chosen.
