@@ -25,6 +25,8 @@ shot setup-open
 click_text "Lowering"
 wait 10
 expect "out of date"
+# the distance line below it is not shown as spare room either (ledger CHW-190)
+expect "not valid"
 expect_not "Drive simulation: stop"
 shot stale
 check_layout
