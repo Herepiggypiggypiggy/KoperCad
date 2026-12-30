@@ -1,0 +1,42 @@
+@title A cable deleted after an AutomationML export comes back on its wires
+@area Reports
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# The lesson's round trip: export, delete -W0, import. The cable came back with
+# every core unconnected and its bar gone (CHW-125).
+open_starter_example
+wait 20
+key ctrl+k
+wait 4
+text Export the plant as AutomationML
+wait 4
+key Enter
+wait 20
+expect_file "~/Documents/KoperCAD/*.aml" 3000
+keep_file "~/Documents/KoperCAD/*.aml"
+key ctrl+k
+wait 4
+text delete cable
+wait 4
+key Enter
+wait 20
+key ctrl+k
+wait 4
+text delete cable
+wait 4
+key Enter
+wait 20
+shot deleted
+answer_dialog "~/Documents/KoperCAD/Motor starter (example).aml"
+key ctrl+k
+wait 4
+text Import AutomationML
+wait 6
+key Enter
+wait 20
+expect "New: =A1-W0."
+shot preview
+click_text Import #1 Button
+wait 30
+shot imported
+check_layout
