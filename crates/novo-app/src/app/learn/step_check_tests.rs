@@ -108,15 +108,20 @@ fn jumping_to_the_next_problem_with_none_does_not_report_the_command() {
     let ctx = lv.d.ctx.clone();
     lv.d.app.run_command(&ctx, "check.next_problem", None);
     lv.frames(3);
-    assert_eq!(lv.last(), "No problems on the drawing");
-    let seen =
-        lv.d.app
-            .learn
-            .run
-            .as_ref()
-            .unwrap()
-            .has_seen(&novo_learn::Event::Command("check.next_problem".to_owned()));
-    assert!(!seen, "a jump with nothing to jump to was reported");
+    assert_eq!(lv.last(), crate::app::checks::CHECKS_OFF);
+    lv.d.app.run_command(&ctx, "check.previous_problem", None);
+    lv.frames(3);
+    assert_eq!(lv.last(), crate::app::checks::CHECKS_OFF);
+    for id in ["check.next_problem", "check.previous_problem"] {
+        let seen =
+            lv.d.app
+                .learn
+                .run
+                .as_ref()
+                .unwrap()
+                .has_seen(&novo_learn::Event::Command(id.to_owned()));
+        assert!(!seen, "{id}: a jump with nothing to jump to was reported");
+    }
 }
 
 #[test]

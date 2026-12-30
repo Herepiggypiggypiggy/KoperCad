@@ -1,0 +1,20 @@
+@title The Issues list turns a lesson's quiet checks on
+@area Learn
+@sizes 1366x768
+@env KOPERCAD_MENU_NAMES=1
+# CHW-221: the list says nothing was checked and offers the button that checks.
+key ctrl+k
+wait 4
+text Test every wire: continuity and insulation records
+wait 6
+key Enter
+wait 40
+click_text "Checks off"
+wait 10
+expect "Turn checks on"
+click_text "Turn checks on" Button
+wait 30
+expect_not "Turn checks on"
+expect_not "Checks off"
+shot checks-on
+check_layout

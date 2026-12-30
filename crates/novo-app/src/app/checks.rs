@@ -1109,12 +1109,20 @@ impl NovoApp {
         let order = jump_order(self.shown_problems());
         let n = order.len();
         if n == 0 {
-            self.message(Level::Info, "No problems on the drawing");
+            // With the checks off nothing was looked at, so "No problems" would be a claim.
+            self.message(
+                Level::Info,
+                if self.learn.quiet_checks() {
+                    CHECKS_OFF
+                } else {
+                    "No problems on the drawing"
+                },
+            );
             // Nothing to jump to: a lesson step that waits for the jump must not tick (F23-2).
             self.learn_command_failed(if forward {
                 "check.next_problem"
             } else {
-                "check.prev_problem"
+                "check.previous_problem"
             });
             return;
         }

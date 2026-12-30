@@ -24,3 +24,9 @@ wait 30
 expect_not "Turn checks on"
 shot closed
 check_layout
+# The row was about the next project: a new one is checked.
+key ctrl+n
+wait 30
+expect_not "Checks off"
+shot next-project
+check_layout
