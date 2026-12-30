@@ -72,10 +72,10 @@ pub fn overhangs(plates: &[EntryPlate], entries: &[Entry]) -> Vec<String> {
     out
 }
 
-/// Straight room a cable of `od_mm` needs behind its entry before it has turned: the bend radius
-/// to its centre line.
+/// Straight room a cable of `od_mm` needs behind its entry before it has turned: the inside bend
+/// radius and the cable itself, to its outer side.
 pub fn bend_room_mm(od_mm: f64, factor: f64) -> f64 {
-    factor * od_mm + od_mm / 2.0
+    factor * od_mm + od_mm
 }
 
 /// What the entries tab says about room: a line per gland plate, then every problem.

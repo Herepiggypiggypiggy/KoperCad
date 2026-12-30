@@ -3,28 +3,34 @@
 
 use eframe::egui;
 use novo_core::StructureId;
+use novo_layout::rules::RuleSet;
 use novo_reports::{LayoutOption, apply_layout_option, layout_options};
 
 use crate::app::{Level, NovoApp};
 
-/// The open comparison: the cabinet it was made for and its rows.
+/// The open comparison: the cabinet, project state and Place rules it was made for, and its
+/// rows.
 pub(in crate::app) struct Comparison {
     pub(in crate::app) structure: StructureId,
+    pub(in crate::app) revision: u64,
+    pub(in crate::app) rules: RuleSet,
     pub(in crate::app) rows: Vec<LayoutOption>,
 }
 
-const COLUMNS: [&str; 7] = [
+const COLUMNS: [&str; 9] = [
     "Layout",
     "Placed",
     "No place",
     "Wire (m)",
     "Free below (mm)",
     "Wire problems",
+    "Plate problems",
+    "Power and signal apart",
     "Heat margin (K)",
 ];
 
 /// The figures of one row, in the order of [`COLUMNS`] after the name.
-fn cells(o: &LayoutOption) -> [String; 6] {
+fn cells(o: &LayoutOption) -> [String; 8] {
     let margin = match o.tightest_margin_k {
         Some(k) if o.over_limit > 0 => format!("{k:.1}, {} over limit", o.over_limit),
         Some(k) => format!("{k:.1}"),
@@ -36,6 +42,13 @@ fn cells(o: &LayoutOption) -> [String; 6] {
         format!("{:.1}", o.wire_mm / 1000.0),
         format!("{:.0}", o.free_below_mm),
         o.wire_problems.to_string(),
+        o.layout_problems.to_string(),
+        if o.separation_relaxed {
+            "given up"
+        } else {
+            "kept"
+        }
+        .to_owned(),
         margin,
     ]
 }
@@ -58,11 +71,23 @@ impl NovoApp {
             );
             return;
         };
+        self.compare_cabinet_layouts(structure);
+    }
+
+    fn compare_cabinet_layouts(&mut self, structure: StructureId) {
+        self.cabinet.rules.ensure_loaded();
+        let rules = self.cabinet.rules.rules.clone();
         let Some(doc) = self.backend.document() else {
             return;
         };
-        let rows = layout_options(doc.project(), structure);
-        self.cabinet.layouts = Some(Comparison { structure, rows });
+        let project = doc.project();
+        let rows = layout_options(project, structure, &rules);
+        self.cabinet.layouts = Some(Comparison {
+            structure,
+            revision: project.revision(),
+            rules,
+            rows,
+        });
     }
 
     /// Applies the layout called `key` to the compared cabinet and closes the comparison.
@@ -73,11 +98,19 @@ impl NovoApp {
         self.cabinet.preview = None;
         self.cabinet.view.selection.clear();
         let structure = found.structure;
-        self.cabinet_edit("Use compared layout", |tx| {
-            apply_layout_option(tx, structure, key)?;
-            super::hinge_loops::add_loop_if_needed(tx, structure);
+        let rules = found.rules;
+        let mut looped = false;
+        let done = self.cabinet_edit("Use compared layout", |tx| {
+            apply_layout_option(tx, structure, key, &rules)?;
+            looped = super::hinge_loops::add_loop_if_needed(tx, structure);
             Ok(())
         });
+        if done && looped {
+            self.message(
+                Level::Info,
+                "Added a hinge loop so the wires reach the door. Move or split it under Cable entries.",
+            );
+        }
     }
 
     pub(in crate::app) fn show_cabinet_layouts(&mut self, ctx: &egui::Context) {
@@ -94,17 +127,27 @@ impl NovoApp {
         {
             self.cabinet.layouts = None;
         }
+        // Figures of an older project or older rules would no longer be true.
+        let now = self.backend.document().map(|d| d.project().revision());
+        let stale = self
+            .cabinet
+            .layouts
+            .as_ref()
+            .is_some_and(|c| Some(c.revision) != now || c.rules != self.cabinet.rules.rules);
+        if stale && let Some(structure) = self.cabinet.layouts.as_ref().map(|c| c.structure) {
+            self.compare_cabinet_layouts(structure);
+        }
         let Some(found) = &self.cabinet.layouts else {
             return;
         };
         let mut open = true;
         let mut chosen = None;
-        crate::app::panel::dialog(ctx, "Compare layouts", [760.0, 0.0])
+        crate::app::panel::dialog(ctx, "Compare layouts", [900.0, 0.0])
             .open(crate::app::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 crate::app::window_help::add(
                     ui.ctx(),
-                    "Each row places every device again with its own rules. Nothing changes until you choose one.",
+                    "Each row places every device again with its own rules. Nothing changes until you choose one. Use replaces the rails and ducts of the plate, also those you placed by hand; Undo brings them back.",
                 );
                 egui::Grid::new("cabinet.layouts.grid")
                     .striped(true)

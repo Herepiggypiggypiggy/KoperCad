@@ -1,6 +1,8 @@
 //! Busbar supports: how far apart the supports of every busbar in every cabinet may stand at the
-//! supply's short-circuit current, how many that makes and what each one has to hold. A model
-//! (`novo_checks::calc::mechanical`, simple beam, three-phase fault), not a type test.
+//! supply's short-circuit current, how many that makes and what they have to hold. A model
+//! (`novo_checks::calc::mechanical`, three-phase fault), not a type test. The longest spacing is
+//! that of a simple beam, which is on the safe side; the forces are those of one straight bar on
+//! equally spaced rigid supports, where an inner support takes far more than an end support.
 
 use novo_checks::calc::mechanical::{ALUMINIUM, BusbarInput, COPPER, check_busbar};
 use novo_core::{AnyId, Project, Rail, RailKind, StructureId, Value};
@@ -12,16 +14,63 @@ use crate::table::{Cell, Column, ReportOutput, Section};
 const SHORT_CIRCUIT_KA: &str = "supply.short_circuit_ka";
 /// Busbar property: `copper` (default) or `aluminium`.
 const MATERIAL: &str = "busbar.material";
+/// Busbar property: number of bars in the set (phases, N), 3 when not given.
+const BARS: &str = "busbar.bars";
+/// Busbar property: distance between the centre lines of the phases of the set, mm.
+const PHASE_SPACING: &str = "busbar.phase_spacing_mm";
 /// R/X of the fault path assumed for the peak factor. A small value gives a high peak.
 const R_OVER_X: f64 = 0.1;
 
 /// One table per cabinet with busbars. The bar is assumed to bend about its weaker side, which
-/// gives the shorter span; the phase spacing is the distance to the nearest busbar beside it.
+/// gives the shorter span. A busbar object stands for a set of bars, so their phase spacing is
+/// given on the busbar; only a single bar takes the distance to the busbar beside it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct BusbarSupports;
 
 impl BusbarSupports {
     pub const ID: &'static str = "busbar_supports";
+}
+
+fn positive(r: &Rail, key: &str) -> Option<f64> {
+    match r.properties.get(key) {
+        Some(Value::Float(f)) if f.is_finite() && *f > 0.0 => Some(*f),
+        Some(Value::Int(i)) if *i > 0 => Some(*i as f64),
+        _ => None,
+    }
+}
+
+/// Distance between the phases at this busbar, mm: the figure given on it, or for a single bar
+/// the distance to the busbar beside it.
+fn spacing_of(bar: &Rail, all: &[&Rail]) -> Option<f64> {
+    positive(bar, PHASE_SPACING).or_else(|| {
+        let single = positive(bar, BARS).is_some_and(|n| n.round() <= 1.0);
+        single.then(|| phase_spacing(bar, all)).flatten()
+    })
+}
+
+/// Force on an end support and on the most loaded inner support of one straight bar on `spans`
+/// equal spans under an even load, as multiples of load per length times span. From the
+/// three-moment equation: m(i-1) + 4 m(i) + m(i+1) = -1/2, with no moment at the two ends.
+fn reaction_factors(spans: usize) -> (f64, Option<f64>) {
+    if spans < 2 {
+        return (0.5, None);
+    }
+    let unknowns = spans - 1;
+    let (mut up, mut rhs) = (vec![0.0; unknowns], vec![0.0; unknowns]);
+    for i in 0..unknowns {
+        let pivot = 4.0 - if i == 0 { 0.0 } else { up[i - 1] };
+        up[i] = 1.0 / pivot;
+        rhs[i] = (-0.5 - if i == 0 { 0.0 } else { rhs[i - 1] }) / pivot;
+    }
+    let mut moment = vec![0.0; spans + 1];
+    for i in (0..unknowns).rev() {
+        moment[i + 1] = rhs[i] - up[i] * moment[i + 2];
+    }
+    let end = 0.5 + moment[1];
+    let inner = (1..spans)
+        .map(|i| 1.0 + moment[i - 1] - 2.0 * moment[i] + moment[i + 1])
+        .max_by(f64::total_cmp);
+    (end, inner)
 }
 
 /// Distance between centre lines to the nearest busbar running the same way and alongside, mm.
@@ -43,13 +92,15 @@ fn phase_spacing(bar: &Rail, all: &[&Rail]) -> Option<f64> {
         .min_by(f64::total_cmp)
 }
 
-/// Supports for one bar: how many, how far apart, and the force on the most loaded one.
+/// Supports for one bar: how many, how far apart, and the forces on them.
 #[derive(Debug, Clone, PartialEq)]
 pub struct SupportPlan {
     pub count: u32,
     pub span_mm: f64,
     pub peak_ka: f64,
-    pub force_n: f64,
+    pub end_force_n: f64,
+    /// On the most loaded inner support; `None` when there are only the two end supports.
+    pub inner_force_n: Option<f64>,
     pub resonance_risk: bool,
 }
 
@@ -63,8 +114,8 @@ pub fn support_plan(bar: &Rail, ik_ka: f64, spacing_mm: f64) -> Option<SupportPl
         r_over_x: R_OVER_X,
         spacing_mm,
         span_mm: bar.length,
-        depth_mm: bar.height,
-        breadth_mm: bar.width,
+        depth_mm: bar.width.min(bar.height),
+        breadth_mm: bar.width.max(bar.height),
         material: if aluminium { ALUMINIUM } else { COPPER },
         ..BusbarInput::typical()
     };
@@ -76,11 +127,15 @@ pub fn support_plan(bar: &Rail, ik_ka: f64, spacing_mm: f64) -> Option<SupportPl
     let spans = (bar.length / longest).ceil().max(1.0);
     input.span_mm = bar.length / spans;
     let found = check_busbar(&input).ok()?;
+    // For a simple span (`typical`) it gives the force on one support: half the load on a span.
+    let load = 2.0 * found.support_force_n;
+    let (end, inner) = reaction_factors(spans as usize);
     Some(SupportPlan {
         count: spans as u32 + 1,
         span_mm: input.span_mm,
         peak_ka: found.peak_a / 1000.0,
-        force_n: found.support_force_n,
+        end_force_n: end * load,
+        inner_force_n: inner.map(|k| k * load),
         resonance_risk: found.resonance_risk,
     })
 }
@@ -120,7 +175,8 @@ impl Report for BusbarSupports {
                 .all::<Rail>()
                 .filter(|r| r.structure == id && r.kind == RailKind::Busbar)
                 .collect();
-            bars.sort_by(|a, b| a.y.total_cmp(&b.y).then(a.x.total_cmp(&b.x)));
+            // The same order, and so the same names, as in the cabinet's heat check.
+            bars.sort_by_key(|r| r.id.raw());
             let mut section = Section::new(
                 &format!("busbars-{}", id.raw()),
                 &format!("{tag} busbar supports (model, not a type test)"),
@@ -132,18 +188,19 @@ impl Report for BusbarSupports {
                     Column::new("peak", "Peak current kA", 12.0).right(),
                     Column::new("count", "Supports", 9.0).right(),
                     Column::new("span", "Support spacing mm", 14.0).right(),
-                    Column::new("force", "Force per support N", 14.0).right(),
+                    Column::new("end_force", "Force on an end support N", 16.0).right(),
+                    Column::new("inner_force", "Force on an inner support N", 16.0).right(),
                     Column::new("note", "Note", 30.0),
                 ],
             );
             for (n, bar) in bars.iter().enumerate() {
-                let spacing = phase_spacing(bar, &bars);
+                let spacing = spacing_of(bar, &bars);
                 let plan = ik
                     .zip(spacing)
                     .and_then(|(ik, spacing)| support_plan(bar, ik, spacing));
                 let note = match (ik, spacing, &plan) {
                     (None, ..) => "no short-circuit current given for the supply",
-                    (_, None, _) => "no busbar runs beside it",
+                    (_, None, _) => "give the phase spacing on the busbar card",
                     (.., None) => "the bar size is not set",
                     (.., Some(p)) if p.resonance_risk => "resonance risk at this spacing",
                     _ => "",
@@ -159,7 +216,11 @@ impl Report for BusbarSupports {
                         Cell::number_or_text(of(|p| format!("{:.1}", p.peak_ka))),
                         Cell::number_or_text(of(|p| p.count.to_string())),
                         Cell::number_or_text(of(|p| format!("{:.0}", p.span_mm))),
-                        Cell::number_or_text(of(|p| format!("{:.0}", p.force_n))),
+                        Cell::number_or_text(of(|p| format!("{:.0}", p.end_force_n))),
+                        Cell::number_or_text(of(|p| {
+                            p.inner_force_n
+                                .map_or_else(|| "-".to_owned(), |f| format!("{f:.0}"))
+                        })),
                         Cell::text(note),
                     ],
                     vec![AnyId::Rail(bar.id)],
@@ -174,6 +235,27 @@ impl Report for BusbarSupports {
             title: self.title(),
             revision: project.revision(),
             sections,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::reaction_factors;
+
+    /// Reactions of a continuous beam on equal spans under an even load, as multiples of w l.
+    #[test]
+    fn the_reactions_are_those_of_a_continuous_beam() {
+        let close = |a: f64, b: f64| assert!((a - b).abs() < 1e-12, "{a} is not {b}");
+        assert_eq!(reaction_factors(1), (0.5, None));
+        for (spans, end, inner) in [
+            (2, 3.0 / 8.0, 5.0 / 4.0),
+            (3, 2.0 / 5.0, 11.0 / 10.0),
+            (4, 11.0 / 28.0, 8.0 / 7.0),
+        ] {
+            let found = reaction_factors(spans);
+            close(found.0, end);
+            close(found.1.unwrap(), inner);
         }
     }
 }

@@ -140,7 +140,7 @@ fn without_a_door_a_button_stays_unplaced_unless_mounted_says_plate() {
             .problems
             .iter()
             .any(|x| x.starts_with("1 pilot device")
-                && x.contains("belong on the door and stays unplaced")),
+                && x.contains("belongs on the door and stays unplaced")),
         "{:?}",
         split.problems
     );

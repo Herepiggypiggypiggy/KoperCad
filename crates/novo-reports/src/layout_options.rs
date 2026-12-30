@@ -2,9 +2,15 @@
 //! with its own rule set on a copy of the project and is then measured with the same routing and
 //! heat models the cabinet uses. Nothing is changed until one is applied.
 
+use std::collections::BTreeSet;
+
 use novo_core::{Command, ModelError, Project, RailId, Result, StructureId, Tx};
-use novo_layout::model::{apply_plan, load, place_other_surfaces, unplace_device};
+use novo_layout::check::{Problem, check_surfaces};
+use novo_layout::model::{
+    apply_plan, candidates, ducts, load, place_other_surfaces, unplace_device,
+};
 use novo_layout::rules::RuleSet;
+use novo_layout::state::CabinetLayout;
 
 /// One way to lay out the plate, with what it costs and gives.
 #[derive(Debug, Clone, PartialEq)]
@@ -15,7 +21,8 @@ pub struct LayoutOption {
     pub what: &'static str,
     /// Devices on the plate or the door.
     pub placed: usize,
-    /// Devices this layout found no place for.
+    /// Devices of the cabinet that are on no surface after this layout, buttons and lamps
+    /// without a door included.
     pub unplaced: usize,
     /// Power and signal ducts had to come closer than the rule asks.
     pub separation_relaxed: bool,
@@ -25,6 +32,9 @@ pub struct LayoutOption {
     pub wire_mm: f64,
     /// Wires with no duct path or drawn across a device.
     pub wire_problems: usize,
+    /// What is wrong with the plate itself: devices over an opening, off the plate, too close,
+    /// and every broken Place rule.
+    pub layout_problems: usize,
     /// Smallest temperature margin of any device, K (heat model estimate); `None` when no
     /// device has a loss or a limit to judge.
     pub tightest_margin_k: Option<f64>,
@@ -38,7 +48,7 @@ const VARIANTS: [Variant; 4] = [
     (
         "standard",
         "Standard",
-        "The standard rules, as Place all uses them.",
+        "Your Place rules, as Place all uses them.",
         |_| {},
     ),
     (
@@ -64,16 +74,17 @@ const VARIANTS: [Variant; 4] = [
     ),
 ];
 
-fn rules_of(key: &str) -> Option<RuleSet> {
+/// The person's Place rules with the change of the layout called `key`.
+fn rules_of(key: &str, base: &RuleSet) -> Option<RuleSet> {
     let (.., change) = VARIANTS.iter().find(|v| v.0 == key)?;
-    let mut rules = RuleSet::standard();
+    let mut rules = base.clone();
     change(&mut rules);
     Some(rules)
 }
 
 /// Takes the cabinet's rails, ducts and placements off and places everything again by `rules`.
-/// Returns how many devices found no place and whether the separation was relaxed.
-fn rebuild(tx: &mut Tx<'_>, cab: StructureId, rules: &RuleSet) -> Result<(usize, bool)> {
+/// Returns whether the separation of power and signal ducts was relaxed.
+fn rebuild(tx: &mut Tx<'_>, cab: StructureId, rules: &RuleSet) -> Result<bool> {
     let layout = load(tx.project(), cab)
         .ok_or_else(|| ModelError::Format("that enclosure has no mounting plate".into()))?;
     for p in &layout.placements {
@@ -95,39 +106,47 @@ fn rebuild(tx: &mut Tx<'_>, cab: StructureId, rules: &RuleSet) -> Result<(usize,
     let (plan, why) = novo_layout::autoplan::plan(tx.project(), cab, &layout, rules);
     apply_plan(tx, cab, &plan)?;
     place_other_surfaces(tx, cab)?;
-    Ok((plan.unplaced.len(), why.separation_relaxed))
+    Ok(why.separation_relaxed)
 }
 
 /// Applies the layout called `key` to the project, as one edit inside `tx`.
-pub fn apply_layout_option(tx: &mut Tx<'_>, cab: StructureId, key: &str) -> Result<()> {
+pub fn apply_layout_option(
+    tx: &mut Tx<'_>,
+    cab: StructureId,
+    key: &str,
+    base: &RuleSet,
+) -> Result<()> {
     let rules =
-        rules_of(key).ok_or_else(|| ModelError::Format(format!("no layout called {key}")))?;
+        rules_of(key, base).ok_or_else(|| ModelError::Format(format!("no layout called {key}")))?;
     rebuild(tx, cab, &rules).map(|_| ())
 }
 
 /// Every layout of the cabinet, standard first. Empty when the enclosure has no plate.
-pub fn layout_options(project: &Project, cab: StructureId) -> Vec<LayoutOption> {
+pub fn layout_options(project: &Project, cab: StructureId, base: &RuleSet) -> Vec<LayoutOption> {
     VARIANTS
         .iter()
         .filter_map(|&(key, name, what, _)| {
-            let rules = rules_of(key)?;
+            let rules = rules_of(key, base)?;
             let mut copy = project.clone();
-            let ((unplaced, separation_relaxed), _) = copy
+            let (separation_relaxed, _) = copy
                 .transact("Compare layouts", |tx| rebuild(tx, cab, &rules))
                 .ok()?;
             Some(measure(
                 &copy,
                 cab,
+                // Judged by the person's own rules, as the plate is after "Use".
+                base,
                 LayoutOption {
                     key,
                     name,
                     what,
                     placed: 0,
-                    unplaced,
+                    unplaced: 0,
                     separation_relaxed,
                     free_below_mm: 0.0,
                     wire_mm: 0.0,
                     wire_problems: 0,
+                    layout_problems: 0,
                     tightest_margin_k: None,
                     over_limit: 0,
                 },
@@ -136,9 +155,16 @@ pub fn layout_options(project: &Project, cab: StructureId) -> Vec<LayoutOption> 
         .collect()
 }
 
-fn measure(project: &Project, cab: StructureId, mut out: LayoutOption) -> LayoutOption {
+fn measure(
+    project: &Project,
+    cab: StructureId,
+    rules: &RuleSet,
+    mut out: LayoutOption,
+) -> LayoutOption {
     if let Some(layout) = load(project, cab) {
         out.placed = layout.placements.len();
+        out.unplaced = layout.unplaced(&candidates(project, cab)).len();
+        out.layout_problems = layout_problems(project, cab, &layout, rules);
         let lowest = layout
             .on_plate()
             .iter()
@@ -171,6 +197,42 @@ fn measure(project: &Project, cab: StructureId, mut out: LayoutOption) -> Layout
     }
     heat(project, cab, &mut out);
     out
+}
+
+/// What the top bar would count on the plate after this layout: the layout's own faults and the
+/// broken Place rules, a gap between two devices once.
+fn layout_problems(
+    project: &Project,
+    cab: StructureId,
+    layout: &CabinetLayout,
+    rules: &RuleSet,
+) -> usize {
+    let report = layout.report();
+    let specs = novo_layout::rules::model::specs(project, cab);
+    let broken = check_surfaces(layout, &ducts(project, cab), &specs, rules);
+    let mut gaps: BTreeSet<(u64, u64)> = report
+        .too_close
+        .iter()
+        .map(|&(a, b, _)| (a.min(b), a.max(b)))
+        .collect();
+    let other_rules = broken
+        .iter()
+        .filter(|v| match v.problem {
+            Problem::Clearance {
+                device, neighbour, ..
+            } => gaps.insert((device.min(neighbour), device.max(neighbour))),
+            _ => true,
+        })
+        .count();
+    report.collisions.len()
+        + report.outside.len()
+        + report.too_close.len()
+        + report.rail_overflows.len()
+        + report.opening_conflicts.len()
+        + report.duct_overlaps.len()
+        + report.busbar_hits.len()
+        + layout.opening_problems.len()
+        + other_rules
 }
 
 fn heat(project: &Project, cab: StructureId, out: &mut LayoutOption) {

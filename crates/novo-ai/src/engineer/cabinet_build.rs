@@ -614,14 +614,14 @@ fn door_devices(
     let Some(enclosure) = layout.enclosure.as_ref() else {
         // The window's note says "Cabinet, Door"; Claude needs the tool to call instead.
         let wanting = out.problems.iter().find_map(|p| {
-            p.contains("belong on the door")
+            p.contains("on the door and")
                 .then(|| p.split_whitespace().next()?.parse::<usize>().ok())
                 .flatten()
         });
         notes.extend(
             out.problems
                 .iter()
-                .filter(|p| !p.contains("belong on the door"))
+                .filter(|p| !p.contains("on the door and"))
                 .cloned(),
         );
         if let Some(n) = wanting {

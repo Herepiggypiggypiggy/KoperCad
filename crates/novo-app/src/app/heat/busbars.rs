@@ -14,6 +14,8 @@ use novo_thermal::busbar::{Bar, Material};
 pub(in crate::app) const MATERIAL: &str = "busbar.material";
 /// Number of bars that carry the same current (three phases, N), default 3.
 pub(in crate::app) const BARS: &str = "busbar.bars";
+/// Distance between the centre lines of the phases, mm; used for the support forces.
+pub(in crate::app) const PHASE_SPACING: &str = "busbar.phase_spacing_mm";
 /// Design current of the busbar at the verified load, A; 0 or missing is "not stated".
 pub(in crate::app) const CURRENT_A: &str = "busbar.current_a";
 /// Displacement factor k3 of annex K for this bar size, read from the licensed table.
@@ -46,6 +48,11 @@ pub(in crate::app) fn material_of(r: &Rail) -> Material {
 /// Bars that carry the same current, 1 to 4.
 pub(in crate::app) fn bars_of(r: &Rail) -> u32 {
     number(r, BARS).map_or(3, |n| n.round().clamp(1.0, 4.0) as u32)
+}
+
+/// Distance between the phases in mm, `None` while not stated.
+pub(in crate::app) fn phase_spacing_of(r: &Rail) -> Option<f64> {
+    number(r, PHASE_SPACING)
 }
 
 /// Design current in A, `None` while not stated.

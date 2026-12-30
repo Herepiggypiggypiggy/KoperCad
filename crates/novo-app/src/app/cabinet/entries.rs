@@ -74,7 +74,7 @@ impl EntriesView {
             .properties
             .get(entry_space::BEND_FACTOR_KEY)
         {
-            Some(novo_core::Value::Float(v)) if *v > 0.0 => *v,
+            Some(novo_core::Value::Float(v)) if v.is_finite() && *v > 0.0 => *v,
             Some(novo_core::Value::Int(v)) if *v > 0 => *v as f64,
             _ => entry_space::BEND_FACTOR,
         };

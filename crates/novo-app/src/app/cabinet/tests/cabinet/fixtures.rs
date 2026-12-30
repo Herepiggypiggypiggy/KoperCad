@@ -252,3 +252,36 @@ fn write_operator_inside_fixture() {
     let _ = std::fs::remove_file(&path);
     backend.save(&path).unwrap();
 }
+
+/// The busbar fixture with what the busbar supports report needs (phase spacing and the supply's
+/// short-circuit current) and two push buttons for a door the enclosure does not have. Rewrite:
+/// `cargo test -p novo-app write_busbar_supports_fixture -- --ignored`.
+#[test]
+#[ignore = "writes qa/fixtures/cabinet-busbar-supports.novo"]
+fn write_busbar_supports_fixture() {
+    use crate::backend::ProjectBackend;
+    let mut backend = crate::backend::StorageBackend::default();
+    backend.new_project("Cabinet busbar supports (QA)").unwrap();
+    let doc = backend.document_mut().unwrap();
+    build_busbar_fixture(doc);
+    let bar = doc
+        .project()
+        .all::<novo_core::Rail>()
+        .find(|r| r.kind == novo_core::RailKind::Busbar)
+        .map(|r| r.id)
+        .unwrap();
+    doc.transact("Support figures", |tx| {
+        for n in 1..=2 {
+            tx.add_device(DeviceTag::parse(&format!("-S{n}")).unwrap(), "")?;
+        }
+        tx.set_property(bar, "busbar.phase_spacing_mm", Some(Value::Float(80.0)))?;
+        tx.set_info(|info| {
+            info.properties
+                .insert("supply.short_circuit_ka".into(), 25.0.into());
+        })
+    })
+    .unwrap();
+    let path = plate_follow_fixture_path("cabinet-busbar-supports.novo");
+    let _ = std::fs::remove_file(&path);
+    backend.save(&path).unwrap();
+}

@@ -70,11 +70,11 @@ fn layout_with_device(bottom_of_device: f64) -> (CabinetLayout, Vec<CableNeed>, 
 
 #[test]
 fn a_device_close_behind_the_gland_leaves_too_little_room_to_bend() {
-    assert_eq!(bend_room_mm(10.0, 6.0), 65.0);
+    assert_eq!(bend_room_mm(10.0, 6.0), 70.0);
     let (layout, needs, assignment) = layout_with_device(560.0);
     let found = bend_problems(&layout, &needs, &assignment, 6.0);
     assert_eq!(found.len(), 1, "{found:?}");
-    assert!(found[0].starts_with("Cable W1 at entry e1: 40 mm to bend in, 65 mm needed"));
+    assert!(found[0].starts_with("Cable W1 at entry e1: 40 mm to bend in, 70 mm needed"));
     let (layout, needs, assignment) = layout_with_device(500.0);
     assert!(bend_problems(&layout, &needs, &assignment, 6.0).is_empty());
 }

@@ -56,14 +56,15 @@ fn without_a_fault_current_nothing_is_guessed() {
     let (p, _) = cabinet();
     let rows = cells(&p);
     assert_eq!(rows.len(), 3);
-    assert_eq!(rows[0][3], "80");
+    assert_eq!(rows[0][3], "unknown", "a set of bars has its own spacing");
     assert_eq!(rows[0][5], "unknown");
-    assert!(rows[0][8].contains("no short-circuit current"));
+    assert!(rows[0][9].contains("no short-circuit current"));
 }
 
 #[test]
 fn a_higher_fault_current_needs_supports_closer_together() {
     let (mut p, _) = cabinet();
+    with_spacing(&mut p, 80.0);
     let count = |p: &mut Project, ka: f64| {
         let mut doc = Document::new(p.clone());
         doc.transact("supply", |tx| {
@@ -80,4 +81,61 @@ fn a_higher_fault_current_needs_supports_closer_together() {
     let low = count(&mut p, 10.0);
     let high = count(&mut p, 50.0);
     assert!(low >= 2 && high > low, "{low} then {high}");
+}
+
+/// Puts the property `key` on every busbar.
+fn on_every_bar(p: &mut Project, key: &str, value: novo_core::Value) {
+    let bars: Vec<novo_core::RailId> = p.all::<novo_core::Rail>().map(|r| r.id).collect();
+    p.transact("bar data", |tx| {
+        for rail in &bars {
+            tx.set_property(*rail, key, Some(value.clone()))?;
+        }
+        Ok(())
+    })
+    .expect("set");
+}
+
+fn with_spacing(p: &mut Project, mm: f64) {
+    on_every_bar(p, "busbar.phase_spacing_mm", mm.into());
+}
+
+fn at_fifty_ka() -> Project {
+    let (mut p, _) = cabinet();
+    p.transact("supply", |tx| {
+        tx.set_info(|info| {
+            info.properties
+                .insert("supply.short_circuit_ka".into(), 50.0.into());
+        })?;
+        Ok(())
+    })
+    .expect("set");
+    p
+}
+
+#[test]
+fn without_a_phase_spacing_a_set_of_bars_is_not_judged() {
+    let p = at_fifty_ka();
+    let row = &cells(&p)[0];
+    assert_eq!(row[5], "unknown");
+    assert!(row[9].contains("phase spacing"), "{row:?}");
+}
+
+#[test]
+fn a_single_bar_takes_the_distance_to_the_bar_beside_it() {
+    let mut p = at_fifty_ka();
+    on_every_bar(&mut p, "busbar.bars", novo_core::Value::Int(1));
+    assert_eq!(cells(&p)[0][3], "80");
+}
+
+#[test]
+fn an_inner_support_carries_about_three_times_an_end_support() {
+    let mut p = at_fifty_ka();
+    with_spacing(&mut p, 80.0);
+    let row = &cells(&p)[0];
+    let count: f64 = row[5].parse().expect("count");
+    assert!(count >= 3.0, "{row:?}");
+    let end: f64 = row[7].parse().expect("end force");
+    let inner: f64 = row[8].parse().expect("inner force");
+    // Two to eight spans: between 2.7 and 3.4 times, and never less than a simple span gives.
+    assert!(inner > 2.7 * end && inner < 3.4 * end, "{row:?}");
 }

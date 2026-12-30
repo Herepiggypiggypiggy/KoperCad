@@ -1,5 +1,5 @@
 //! Door wiring: what every wiring opening between a mounting plate and another surface carries,
-//! how thick that bundle is and what protective hose it needs. The wires come from the routing;
+//! and how thick that bundle is. The wires come from the routing;
 //! the bundle size is an estimate from their cross-sections.
 
 use std::collections::BTreeMap;
@@ -109,8 +109,14 @@ impl Report for DoorWiring {
                 ],
             );
             for ((_, name), l) in all.iter().filter(|((c, _), _)| *c == id) {
+                // Wires without a size add nothing, so the figure is then a lower limit.
                 let bundle = if l.area_mm2 > 0.0 {
-                    format!("{:.0}", bundle_diameter_mm(l.area_mm2).ceil())
+                    let mm = bundle_diameter_mm(l.area_mm2).ceil();
+                    if l.unsized_wires > 0 {
+                        format!("at least {mm:.0}")
+                    } else {
+                        format!("{mm:.0}")
+                    }
                 } else {
                     "unknown".to_owned()
                 };

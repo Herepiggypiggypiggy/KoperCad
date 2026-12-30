@@ -34,10 +34,11 @@ pub fn surface_split(
         let n = elsewhere.len();
         if n > 0 && rules.standard {
             problems.push(format!(
-                "{n} pilot {} (push buttons, lamps, meters) belong on the door and {} unplaced: \
+                "{n} pilot {} (push buttons, lamps, meters) {} on the door and {} unplaced: \
                  the enclosure has no inside size and door yet (Cabinet, Door). \
                  Set Mounted to plate to put one on the plate anyway",
                 if n == 1 { "device" } else { "devices" },
+                if n == 1 { "belongs" } else { "belong" },
                 if n == 1 { "stays" } else { "stay" },
             ));
         } else if n > 0 {

@@ -1,0 +1,17 @@
+@title Cable entries: what the gland plate takes and the room to bend behind it
+@area Cabinet
+@sizes 1366x768 1920x1080
+# qa/fixtures/cabinet-cable-entries.novo has a gland plate with two M25 glands and entries near it.
+open qa/fixtures/cabinet-cable-entries.novo
+wait 20
+click_text Cabinet #1
+wait 20
+key ctrl+k
+wait 4
+text Cable entries
+wait 6
+key Enter
+wait 30
+expect "Gland plate"
+shot gland-plate
+check_layout

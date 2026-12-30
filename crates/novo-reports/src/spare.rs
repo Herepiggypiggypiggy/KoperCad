@@ -87,7 +87,15 @@ impl Report for SpareSpace {
                     Column::new("free", "Free % of limit", 14.0).right(),
                 ],
             );
-            for d in &layout.ducts {
+            let name_of = |duct: u64| {
+                names
+                    .get(&duct)
+                    .cloned()
+                    .unwrap_or_else(|| "duct ?".to_owned())
+            };
+            let mut in_order: Vec<_> = layout.ducts.iter().collect();
+            in_order.sort_by(|a, b| novo_core::natural_cmp(&name_of(a.id), &name_of(b.id)));
+            for d in in_order {
                 let fill = fills
                     .iter()
                     .find(|(s, f)| *s == id && f.duct == d.id)
@@ -105,12 +113,7 @@ impl Report for SpareSpace {
                 );
                 ducts.push(
                     vec![
-                        Cell::text(
-                            names
-                                .get(&d.id)
-                                .cloned()
-                                .unwrap_or_else(|| "duct ?".to_owned()),
-                        ),
+                        Cell::text(name_of(d.id)),
                         Cell::number_or_text(format!("{:.0}", d.length)),
                         Cell::number_or_text(filled),
                         Cell::number_or_text(free),
