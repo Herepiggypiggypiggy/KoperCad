@@ -218,3 +218,12 @@ fn every_drives_own_24v_is_stated_on_the_drive() {
         assert_eq!(stated, drawn, "{id}");
     }
 }
+
+/// What a user types in the inspector's "Add property" box is the key that Live view reads.
+#[test]
+fn own_supply_can_be_typed_in_the_inspector() {
+    assert_eq!(
+        novo_parts::property_key("Own supply").as_deref(),
+        Some(novo_sim::OWN_SUPPLY_KEY)
+    );
+}

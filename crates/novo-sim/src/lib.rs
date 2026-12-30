@@ -203,9 +203,9 @@ struct DriveSupply {
 }
 
 /// Device property of a frequency drive: the supplies it makes itself (its own 24 V), as
-/// potential names separated by commas. Stated in the project data; a supply's name alone says
+/// potential names separated by commas. A user adds it in the inspector as "Own supply"; a supply's name alone says
 /// nothing about who feeds it.
-pub const OWN_SUPPLY_KEY: &str = "sim.own_supply";
+pub const OWN_SUPPLY_KEY: &str = "own_supply";
 
 impl Wiring {
     pub(crate) fn of(project: &Project, netlist: &Netlist) -> Self {
