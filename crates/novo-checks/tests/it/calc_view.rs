@@ -397,3 +397,49 @@ fn a_motor_cable_without_a_length_is_not_passed_on_the_panel_wire() {
     let (got, text) = status(&sheet(&doc), "Voltage drop");
     assert_eq!(got, Status::Pass, "{text}");
 }
+
+#[test]
+fn a_current_the_part_cannot_be_set_to_does_not_pass_overload() {
+    let (mut doc, ms) = starter();
+    feed(&mut doc, &ms, 2.5, 20.0);
+    doc.transact("Range", |tx| {
+        tx.set_property(ms.f1, "setting_min_a", Some(3.5.into()))?;
+        tx.set_property(ms.f1, "setting_max_a", Some(5.0.into()))
+    })
+    .unwrap();
+    let s = sheet(&doc);
+    let c = s.circuits.iter().find(|c| c.device == ms.f1).unwrap();
+    let report = c.report.as_ref().unwrap();
+    let overload = report.rows.iter().find(|r| r.title == "Overload").unwrap();
+    assert_eq!(overload.status, Status::Fail, "{}", overload.text);
+    assert!(overload.text.contains("3.5 to 5 A"), "{}", overload.text);
+    assert_eq!(c.smallest_section_mm2, None);
+}
+
+#[test]
+fn wires_of_one_number_are_listed_once() {
+    let (mut doc, ms) = starter();
+    let fed = feed(&mut doc, &ms, 6.0, 5.0);
+    let others: Vec<WireId> = doc
+        .project()
+        .wires()
+        .map(|w| w.id)
+        .filter(|w| *w != fed)
+        .collect();
+    doc.transact("One number", |tx| {
+        for wire in &others {
+            tx.update::<Wire>(*wire, |w| {
+                w.number = Some("17".into());
+                w.cross_section_mm2 = Some(2.5);
+            })?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    for c in sheet(&doc).circuits {
+        let mut lines = c.unchecked.clone();
+        lines.sort();
+        lines.dedup();
+        assert_eq!(lines.len(), c.unchecked.len(), "{:?}", c.unchecked);
+    }
+}

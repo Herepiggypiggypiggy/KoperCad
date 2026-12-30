@@ -381,6 +381,14 @@ impl NovoApp {
             "file.import_controller" if !self.addon_enabled(super::addons::CONTROLLERS_ADDON) => {
                 return Some(super::addons::CONTROLLERS_NEEDED);
             }
+            "export.plc_csv"
+            | "export.plc_plcopen"
+            | "export.plc_tia"
+            | "export.plc_studio5000"
+                if self.has_no_plc_cards() =>
+            {
+                return Some("The project has no PLC cards. Add one: Ctrl+K, add card DI16 DQ8");
+            }
             "proposal.accept" if self.page_proposals().is_empty() => {
                 return Some("No proposal on this page");
             }
@@ -396,6 +404,12 @@ impl NovoApp {
             Some(action) if !self.is_enabled(action) => Some("Not available now"),
             _ => None,
         }
+    }
+
+    fn has_no_plc_cards(&self) -> bool {
+        self.backend
+            .document()
+            .is_some_and(|doc| super::plc::has_no_cards(doc.project()))
     }
 
     /// `text` and, in brackets, the command's key when it has one.
@@ -528,6 +542,27 @@ mod width_tests {
                 d.app.top_bar_gap >= 0.0,
                 "the top bar overlaps by {} at {width}",
                 -d.app.top_bar_gap
+            );
+        }
+    }
+
+    /// PW-B-202: with the menu words switched on, Search lay over the Pages button on a
+    /// laptop screen. The room left must also hold the longer issue counts.
+    #[test]
+    fn with_menu_words_a_laptop_keeps_room_for_the_issue_counts() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, Action::OpenStarterExample);
+        d.app.settings.menu_names = Some(true);
+        d.app.settings.outline_pinned = Some(false);
+        for width in [1366.0, 1440.0] {
+            frame_at(&mut d, width);
+            frame_at(&mut d, width);
+            assert!(
+                d.app.top_bar_gap >= 80.0,
+                "{} points left of Search at {width}",
+                d.app.top_bar_gap
             );
         }
     }

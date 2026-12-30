@@ -300,9 +300,11 @@ fn the_generator_lesson_spec_builds_and_the_gate_speaks() {
     assert!(novo_checks::Summary::of(&clean).is_clean(), "{clean:?}");
 
     let broken = build_feeder(&WIRES[..2]);
-    let problems = novo_reports::issues::open(&broken);
+    let mut problems = novo_reports::issues::open(&broken);
     let summary = novo_checks::Summary::of(&problems);
     assert!(!summary.is_clean());
+    // The breaker of this small spec has no rating, which is said as an info.
+    problems.retain(|p| p.kind != novo_checks::ProblemKind::NotChecked);
     assert_eq!(problems.len(), 2, "{problems:?}");
     assert!(problems.iter().all(|p| p.message.contains("not connected")));
 }

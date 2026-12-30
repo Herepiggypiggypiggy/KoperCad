@@ -484,8 +484,16 @@ fn register(ctx: &egui::Context, slot: Slot, name: &str) {
     });
 }
 
-/// The long reports: a lesson asks the learner to read a finding in them.
-const LONG_REPORTS: &[&str] = &["window:Standards check", "window:Design review"];
+/// The long reports and the plant windows: a lesson asks the learner to read a finding in them
+/// or to work their buttons.
+const LONG_REPORTS: &[&str] = &[
+    "window:Standards check",
+    "window:Design review",
+    "window:Filter plant",
+    "window:Air unit",
+    "window:Pump pit",
+    "window:Rails and ducts",
+];
 
 /// Under a docked lesson card there is room for one long report or for the other panes, not
 /// both: a report that docks there folds the panes docked before it (the Live, Defects and
@@ -2078,7 +2086,15 @@ pub(super) fn show_docked<R>(
                                 ui.set_max_width(wrap_at);
                                 add(ui)
                             });
-                            used = Some(out.content_size);
+                            // The solid bar beside a scrolling body takes its width from the content:
+                            // a pane that asks for room for content this wide must ask for the bar too,
+                            // or the content overshoots by the bar and scrolls sideways for nothing.
+                            let bar = if out.content_size.y > out.inner_rect.height() + 0.5 {
+                                ui.spacing().scroll.allocated_width()
+                            } else {
+                                0.0
+                            };
+                            used = Some(egui::vec2(out.content_size.x + bar, out.content_size.y));
                             Some(out.inner)
                         } else {
                             ui.set_clip_rect(body);

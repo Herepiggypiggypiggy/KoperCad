@@ -700,9 +700,33 @@ fn contact_poles(
     }
 }
 
-/// The PLC output (`output`) or input channel symbols at the pin `tag:pin`.
+/// The PLC output (`output`) or input channel symbols at the pin `tag:pin`, or, when `at` names
+/// only the card (`-A3`), every channel of that card: a card that fails as a whole (its supply
+/// or its common is gone) takes all its channels with it.
 fn channels_of(project: &Project, at: &str, output: bool) -> Result<Vec<SymbolId>, String> {
     let mut found: Vec<SymbolId> = Vec::new();
+    if !at.contains(':') {
+        let device = device_by_text(project, at.trim()).map_err(problem)?;
+        for s in project.symbols_of_device(device) {
+            let right = if output {
+                crate::is_plc_output(s)
+            } else {
+                crate::is_plc_input(s)
+            };
+            if right && !found.contains(&s.id) {
+                found.push(s.id);
+            }
+        }
+        return if found.is_empty() {
+            Err(format!(
+                "{} has no PLC {} channels",
+                at.trim(),
+                if output { "output" } else { "input" }
+            ))
+        } else {
+            Ok(found)
+        };
+    }
     for end in pin_endpoints(project, at)? {
         let Some(s) = end.as_pin().and_then(|p| project.symbol(p.symbol)) else {
             continue;

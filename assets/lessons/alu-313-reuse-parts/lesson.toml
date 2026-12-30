@@ -118,8 +118,8 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can turn a surveyed drawing into one with parts: let the catalog propose, accept what is sure, and keep a list of what still needs a decision. Next: cut over.
+You can turn a surveyed drawing into one with parts: let the catalog propose, accept what is sure, and keep a list of what still needs a decision. Next: change the drawing and compare.
 """
 text_nl = """
-Je kunt een opgenomen tekening omzetten naar een tekening met onderdelen: laat de catalogus voorstellen, accepteer wat zeker is en houd een lijst bij van wat nog een besluit nodig heeft. Hierna: de overschakeling.
+Je kunt een opgenomen tekening omzetten naar een tekening met onderdelen: laat de catalogus voorstellen, accepteer wat zeker is en houd een lijst bij van wat nog een besluit nodig heeft. Hierna: wijzig de tekening en vergelijk.
 """
