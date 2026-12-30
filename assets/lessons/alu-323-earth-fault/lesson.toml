@@ -162,7 +162,7 @@ hints = [
   "There is one fault. If no fault sits on the device you chose, the card says so.",
 ]
 hints_nl = [
-  "De kaart toont geen rij voor een verborgen fout. Het apparaat is waar de aardkleur begint: de startknop -S1.",
+  "De kaart toont geen rij voor een verborgen fout. Het apparaat is de startknop -S1.",
   "Er is een fout. Zit er geen fout op het gekozen apparaat, dan zegt de kaart dat.",
 ]
 expect = { not = { fault = "*" } }

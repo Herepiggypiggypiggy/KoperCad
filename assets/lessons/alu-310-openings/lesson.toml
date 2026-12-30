@@ -114,9 +114,9 @@ id = "trust"
 title = "What to take from this"
 title_nl = "Wat je hieruit meeneemt"
 text = """
-The list sets where air may travel; a Simulate run then shows where it does. After a run, which can take many minutes, a badge on the result says it is not validated against measurements, so use it to compare layouts and to find dead corners.
+The list sets where air may travel; a Simulate run then shows where it does. After the run, a badge on the result says it is not validated against measurements, so use it to compare layouts and to find dead corners.
 """
 text_nl = """
-De lijst bepaalt waar lucht mag gaan; een run met Simulate laat zien waar hij werkelijk gaat. Na een run, die vele minuten kan duren, zegt een badge op het resultaat dat die niet met metingen is gevalideerd, gebruik hem dus om indelingen te vergelijken en dode hoeken te vinden.
+De lijst bepaalt waar lucht mag gaan; een run met Simulate laat zien waar hij werkelijk gaat. Na de run zegt een badge op het resultaat dat die niet met metingen is gevalideerd, gebruik hem dus om indelingen te vergelijken en dode hoeken te vinden.
 """
 point = { ui = "heat.simulate" }
