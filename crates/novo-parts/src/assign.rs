@@ -138,20 +138,63 @@ pub fn assign_part(
     })
 }
 
-/// The devices whose part list holds the part with this key.
-pub fn devices_using(project: &Project, key: &PartKey) -> Vec<DeviceId> {
-    let Some(id) = find_project_part(project, key) else {
-        return Vec::new();
-    };
-    project
-        .devices()
-        .filter(|d| d.parts.contains(&id))
-        .map(|d| d.id)
-        .collect()
+/// How much of the project carries the part with one key.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Users {
+    pub devices: usize,
+    pub cables: usize,
+    pub terminals: usize,
+    /// Strip styles that name it (a style can stand with no terminal of its kind yet).
+    pub styles: usize,
 }
 
-/// Puts `part` where the part with `old` is on every device that has it, as one undo step. The
-/// devices keep their other parts. `None` when no device has `old`.
+impl Users {
+    pub fn any(self) -> bool {
+        self != Users::default()
+    }
+
+    /// "2 devices and 6 terminals", or `None` when nothing carries the part.
+    pub fn words(self) -> Option<String> {
+        let mut said: Vec<String> = [
+            (self.devices, "device"),
+            (self.cables, "cable"),
+            (self.terminals, "terminal"),
+        ]
+        .into_iter()
+        .filter(|(n, _)| *n > 0)
+        .map(|(n, what)| count(n, what))
+        .collect();
+        if said.is_empty() && self.styles > 0 {
+            said.push(count(self.styles, "strip style"));
+        }
+        let last = said.pop()?;
+        Some(if said.is_empty() {
+            last
+        } else {
+            format!("{} and {last}", said.join(", "))
+        })
+    }
+}
+
+/// What carries the part with this key.
+pub fn users_of(project: &Project, key: &PartKey) -> Users {
+    let Some(id) = find_project_part(project, key) else {
+        return Users::default();
+    };
+    Users {
+        devices: project.devices().filter(|d| d.parts.contains(&id)).count(),
+        cables: project.cables().filter(|c| c.part == Some(id)).count(),
+        terminals: project
+            .terminals()
+            .filter(|t| novo_terminals::terminal_part(project, t.id) == Some(id))
+            .count(),
+        styles: strip_styles(project).iter().filter(|s| s.2 == id).count(),
+    }
+}
+
+/// Puts `part` where the part with `old` is, as one undo step: on every device, cable and
+/// terminal that has it and in every strip style that names it. Devices keep their other
+/// parts. `None` when nothing has `old`.
 pub fn swap_part(project: &Project, old: &PartKey, part: &CatalogPart) -> Option<Command> {
     let old_id = find_project_part(project, old)?;
     let mut commands = Vec::new();
@@ -159,21 +202,42 @@ pub fn swap_part(project: &Project, old: &PartKey, part: &CatalogPart) -> Option
     if new_id == old_id {
         return None;
     }
-    let mut changed = 0;
-    for device in project.devices().filter(|d| d.parts.contains(&old_id)) {
+    let added = commands.len();
+    let styles = strip_styles(project);
+    let as_value = i64::try_from(new_id.raw()).unwrap_or(i64::MAX);
+    for device in project.devices() {
         let mut next = device.clone();
         for id in &mut next.parts {
             if *id == old_id {
                 *id = new_id;
             }
         }
-        commands.push(Command::Replace {
-            record: Record::Device(next),
-        });
-        changed += 1;
+        for (_, kind, _) in styles.iter().filter(|s| s.0 == device.id && s.2 == old_id) {
+            next.properties
+                .insert(novo_terminals::strip_part_key(*kind), Value::Int(as_value));
+        }
+        if next != *device {
+            commands.push(Command::Replace {
+                record: Record::Device(next),
+            });
+        }
     }
-    (changed > 0).then(|| Command::Batch {
-        label: format!("Replace a part on {}", count(changed, "device")),
+    for cable in project.cables().filter(|c| c.part == Some(old_id)) {
+        let mut next = cable.clone();
+        next.part = Some(new_id);
+        commands.push(Command::Replace {
+            record: Record::Cable(next),
+        });
+    }
+    for terminal in project.terminals().filter(|t| t.part == Some(old_id)) {
+        let mut next = terminal.clone();
+        next.part = Some(new_id);
+        commands.push(Command::Replace {
+            record: Record::Terminal(next),
+        });
+    }
+    (commands.len() > added).then(|| Command::Batch {
+        label: "Replace a part".to_owned(),
         commands,
     })
 }
@@ -411,17 +475,23 @@ const fn _every_kind_listed(kind: TerminalKind) {
     }
 }
 
-/// Parts the terminal strip styles use (novo-terminals keeps them as
-/// properties, which the project's references do not see).
-fn style_parts(project: &Project) -> Vec<PartId> {
-    let strips = project
+/// Each strip style that names a part: the strip, the terminal kind and the part.
+pub(crate) fn strip_styles(project: &Project) -> Vec<(DeviceId, TerminalKind, PartId)> {
+    project
         .devices()
         .filter(|d| d.kind == DeviceKind::TerminalStrip)
         .flat_map(|d| {
-            TERMINAL_KINDS
-                .iter()
-                .filter_map(move |&k| novo_terminals::strip_style(project, d.id, k).part)
-        });
+            TERMINAL_KINDS.iter().filter_map(move |&k| {
+                Some((d.id, k, novo_terminals::strip_style(project, d.id, k).part?))
+            })
+        })
+        .collect()
+}
+
+/// Parts the terminal strip styles use (novo-terminals keeps them as
+/// properties, which the project's references do not see).
+fn style_parts(project: &Project) -> Vec<PartId> {
+    let strips = strip_styles(project).into_iter().map(|s| s.2);
     let terminals = project
         .terminals()
         .filter_map(|t| novo_terminals::style_of(project, t.id).and_then(|s| s.part));

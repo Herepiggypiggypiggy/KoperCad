@@ -22,3 +22,40 @@ wait 30
 shot 02-exported
 expect "purchase list"
 check_layout
+click_text "Stock the shop buys and holds"
+wait 10
+scroll_text "Saw plan" -900
+wait 10
+# From the first planning value, Tab to the supplier box (the hints cannot be clicked by text).
+click_text "2000"
+wait 6
+key Tab
+wait 3
+key Tab
+wait 3
+key Tab
+wait 3
+key Tab
+wait 3
+key Tab
+wait 3
+key Tab
+wait 3
+key Tab
+wait 3
+key Tab
+wait 3
+key Tab
+wait 3
+key Tab
+wait 3
+wait 6
+text "DIN rail 2000 mm bar = Rexel"
+wait 10
+scroll_text "Planning values" 900
+wait 10
+click_text "Export purchase lists (CSV)" Button
+wait 30
+shot 03-with-supplier
+expect "purchase list for Rexel"
+check_layout

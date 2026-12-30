@@ -1,6 +1,9 @@
-//! Where each part of the project is used: the devices and cables that carry it.
+//! Where each part of the project is used: the devices and cables that carry it, the
+//! terminals built with it and the terminal strip styles that name it.
 
-use novo_core::{CableId, DeviceId, PartId, Project, natural_cmp};
+use novo_core::{CableId, DeviceId, PartId, Project, TerminalId, natural_cmp};
+
+use crate::assign::strip_styles;
 
 /// One part of the project and what carries it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -13,16 +16,29 @@ pub struct PartUse {
     pub devices: Vec<(DeviceId, String)>,
     /// The cables of this type, in tag order.
     pub cables: Vec<(CableId, String)>,
+    /// The terminals built with it, their own or by their strip's style, as `-X1:3`.
+    pub terminals: Vec<(TerminalId, String)>,
+    /// Strips whose style names it while no terminal of that strip is built with it.
+    pub strips: Vec<(DeviceId, String)>,
 }
 
 impl PartUse {
     pub fn count(&self) -> usize {
-        self.devices.len() + self.cables.len()
+        self.devices.len() + self.cables.len() + self.terminals.len() + self.strips.len()
     }
 }
 
 /// Every part of the project, by maker and order number; a part nothing carries is listed too.
 pub fn where_used(project: &Project) -> Vec<PartUse> {
+    let styles = strip_styles(project);
+    let built: Vec<_> = project
+        .terminals()
+        .filter_map(|t| {
+            let part = novo_terminals::terminal_part(project, t.id)?;
+            let strip = project.device(t.strip)?;
+            Some((part, t.strip, t.id, format!("{}:{}", strip.tag, t.name)))
+        })
+        .collect();
     let mut parts: Vec<PartUse> = project
         .parts()
         .map(|p| {
@@ -38,6 +54,21 @@ pub fn where_used(project: &Project) -> Vec<PartUse> {
                 .map(|c| (c.id, c.tag.to_string()))
                 .collect();
             cables.sort_by(|a, b| natural_cmp(&a.1, &b.1));
+            let mut terminals: Vec<(TerminalId, String)> = built
+                .iter()
+                .filter(|(part, ..)| *part == p.id)
+                .map(|(_, _, id, name)| (*id, name.clone()))
+                .collect();
+            terminals.sort_by(|a, b| natural_cmp(&a.1, &b.1));
+            let mut strips: Vec<(DeviceId, String)> = styles
+                .iter()
+                .filter(|(strip, _, part)| {
+                    *part == p.id && !built.iter().any(|b| b.0 == p.id && b.1 == *strip)
+                })
+                .filter_map(|(strip, ..)| Some((*strip, project.device(*strip)?.tag.to_string())))
+                .collect();
+            strips.sort_by(|a, b| natural_cmp(&a.1, &b.1));
+            strips.dedup();
             PartUse {
                 id: p.id,
                 manufacturer: p.manufacturer.clone(),
@@ -45,6 +76,8 @@ pub fn where_used(project: &Project) -> Vec<PartUse> {
                 description: p.description.clone(),
                 devices,
                 cables,
+                terminals,
+                strips,
             }
         })
         .collect();

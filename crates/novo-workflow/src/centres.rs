@@ -531,7 +531,7 @@ pub fn describe(id: &str) -> &'static str {
         "parts.table" => "Every device as a row to edit or paste from Excel.",
         "parts.compare" => "Puts up to four parts side by side and marks what differs.",
         "parts.alternatives" => "Finds what can stand in for a part you cannot get.",
-        "parts.where_used" => "Lists every part and the devices that carry it.",
+        "parts.where_used" => "Lists every part and the devices and terminals that carry it.",
         "wires.number" => "Gives every wire without a number the next free one.",
         "wires.renumber" => "Numbers all wires again, from the scheme and the locks.",
         "wires.check_numbers" => "Lists wires that share a number or break the scheme.",

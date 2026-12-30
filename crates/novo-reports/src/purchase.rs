@@ -82,7 +82,7 @@ impl PurchaseList {
                 cell(&l.order_number),
                 cell(&l.item),
                 cell(&l.maker),
-                l.quantity,
+                novo_util::fmt::trim_decimals(l.quantity, 3),
                 l.unit,
                 cell(&currency),
             ));

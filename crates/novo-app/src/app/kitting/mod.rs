@@ -493,7 +493,7 @@ impl NovoApp {
             };
             let what = format!("purchase list for {}", list.supplier);
             written.extend(self.bench_write(
-                "export.kitting",
+                "export.purchase",
                 &path,
                 list.to_csv().as_bytes(),
                 &what,

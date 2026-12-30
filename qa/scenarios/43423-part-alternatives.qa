@@ -14,6 +14,6 @@ wait 12
 click_text "Choose Schneider Electric" Button
 wait 12
 shot 02-stand-ins
-expect "States the same values"
+expect "Same values where they decide the job"
 expect "3RU2116-1JB0"
 check_layout

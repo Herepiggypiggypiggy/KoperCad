@@ -1,11 +1,11 @@
 //! Alternatives for a part that is out of stock or no longer made: what can stand in, what
-//! differs, and one button that puts it on every device that had the old part.
+//! differs, and one button that puts it everywhere the project has the old part.
 //!
 //! Where the user finds it: Edit > Part tools > Alternatives for a part, or Ctrl+K
 //! "alternatives". With a device selected, its part is already chosen when it opens.
 
 use eframe::egui;
-use novo_parts::{Catalog, CatalogPart, PartKey, devices_using, stand_ins, swap_part};
+use novo_parts::{Catalog, CatalogPart, PartKey, Users, stand_ins, swap_part, users_of};
 
 use super::{Level, NovoApp};
 
@@ -66,8 +66,8 @@ impl NovoApp {
             return;
         };
         let users = match (&win.part, self.backend.document()) {
-            (Some(key), Some(doc)) => devices_using(doc.project(), key).len(),
-            _ => 0,
+            (Some(key), Some(doc)) => users_of(doc.project(), key),
+            _ => Users::default(),
         };
         let mut swap = None;
         let modal = super::panel::modal_fill(
@@ -108,7 +108,7 @@ impl NovoApp {
     }
 }
 
-fn body(ui: &mut egui::Ui, win: &mut PartsAlternatives, users: usize, swap: &mut Option<Swap>) {
+fn body(ui: &mut egui::Ui, win: &mut PartsAlternatives, users: Users, swap: &mut Option<Swap>) {
     super::window_help::add(
         ui.ctx(),
         "Choose the part you cannot get. Parts matched by their data are suggestions: check the maker's data sheet before you order.",
@@ -145,10 +145,9 @@ fn body(ui: &mut egui::Ui, win: &mut PartsAlternatives, users: usize, swap: &mut
             "{} {}  {}",
             original.manufacturer, original.order_number, original.description
         ));
-        ui.weak(match users {
-            0 => "No device in this project has it.".to_owned(),
-            1 => "1 device in this project has it.".to_owned(),
-            n => format!("{n} devices in this project have it."),
+        ui.weak(match users.words() {
+            None => "Nothing in this project has it.".to_owned(),
+            Some(what) => format!("In this project: {what}."),
         });
         ui.add_space(6.0);
         let old = PartKey::new(&original.manufacturer, &original.order_number);
@@ -169,7 +168,7 @@ fn body(ui: &mut egui::Ui, win: &mut PartsAlternatives, users: usize, swap: &mut
                     for note in &s.notes {
                         ui.label(note);
                     }
-                    if users > 0
+                    if users.any()
                         && ui
                             .button(format!("Use {} instead", s.part.order_number))
                             .clicked()
@@ -206,5 +205,44 @@ mod tests {
         d.app.run_command(&ctx, "parts.alternatives", None);
         assert!(d.app.wb.parts_alternatives.is_some(), "the window opens");
         d.frame();
+    }
+
+    #[test]
+    fn use_instead_replaces_the_part_in_one_undo_step() {
+        use novo_parts::{AssignMode, Catalog, PartKey, assign_part, users_of};
+
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        let ctx = d.ctx.clone();
+        d.app.run(&ctx, crate::actions::Action::NewProject);
+        d.frame();
+        d.app.run_command(&ctx, "parts.alternatives", None);
+        let catalog = Catalog::starter();
+        let old = PartKey::new("Schneider Electric", "LRD14");
+        let new = PartKey::new("Siemens", "3RU2116-1JB0");
+        let part = catalog.get(&old).expect("in the starter catalog").clone();
+        let doc = d.app.backend.document_mut().unwrap();
+        let device = doc
+            .transact("add", |tx| tx.add_device("-F2".parse().unwrap(), ""))
+            .unwrap()
+            .0;
+        let command = assign_part(doc.project(), &[device], &part, AssignMode::Replace).unwrap();
+        doc.execute(command).unwrap();
+
+        let mut window = d.app.wb.parts_alternatives.take().unwrap();
+        window.catalog = catalog;
+        d.app.swap_parts(
+            &window,
+            super::Swap {
+                old: old.clone(),
+                new: new.clone(),
+            },
+        );
+        let doc = d.app.backend.document().unwrap();
+        assert_eq!(users_of(doc.project(), &new).devices, 1);
+        assert!(!users_of(doc.project(), &old).any());
+        d.app.run_command(&ctx, "edit.undo", None);
+        let doc = d.app.backend.document().unwrap();
+        assert_eq!(users_of(doc.project(), &old).devices, 1);
     }
 }

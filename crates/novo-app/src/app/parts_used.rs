@@ -101,6 +101,8 @@ fn matches(part: &PartUse, filter: &str) -> bool {
         .iter()
         .map(|d| &d.1)
         .chain(part.cables.iter().map(|c| &c.1))
+        .chain(part.terminals.iter().map(|t| &t.1))
+        .chain(part.strips.iter().map(|s| &s.1))
     {
         text.push(' ');
         text.push_str(tag);
@@ -114,7 +116,7 @@ fn matches(part: &PartUse, filter: &str) -> bool {
 fn body(ui: &mut egui::Ui, win: &mut PartsUsed, parts: &[PartUse], ask: &mut Option<Ask>) {
     super::window_help::add(
         ui.ctx(),
-        "Every part the project uses, with the devices and cables that carry it. Choose a tag to go to it on the drawing.",
+        "Every part the project uses, with the devices, cables and terminals that carry it. Choose a tag to go to it on the drawing.",
     );
     if parts.is_empty() {
         ui.label("No device in this project has a part yet.");
@@ -161,6 +163,12 @@ fn body(ui: &mut egui::Ui, win: &mut PartsUsed, parts: &[PartUse], ask: &mut Opt
                     for (_, tag) in &part.cables {
                         ui.label(format!("cable {tag}"));
                     }
+                    for (_, name) in &part.terminals {
+                        ui.label(name);
+                    }
+                    for (_, tag) in &part.strips {
+                        ui.label(format!("strip style of {tag}"));
+                    }
                     if ui
                         .button(format!("Alternatives to {}", part.order_number))
                         .clicked()
@@ -203,6 +211,8 @@ mod tests {
             description: String::new(),
             devices: Vec::new(),
             cables: Vec::new(),
+            terminals: Vec::new(),
+            strips: Vec::new(),
         };
         let mut catalog = Catalog::default();
         catalog.upsert(part);

@@ -129,7 +129,7 @@ impl CostEstimate {
                 cell(&l.maker),
                 cell(&l.order_number),
                 cell(&l.description),
-                l.quantity,
+                novo_util::fmt::trim_decimals(l.quantity, 3),
                 l.unit,
                 cell(&currency),
             ));

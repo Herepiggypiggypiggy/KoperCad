@@ -41,7 +41,7 @@ impl Why {
         match self {
             Why::Successor => "Named as the replacement",
             Why::Listed => "Listed as an alternative",
-            Why::SameData => "States the same values",
+            Why::SameData => "Same values where they decide the job",
         }
     }
 }
