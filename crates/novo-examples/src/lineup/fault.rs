@@ -1,7 +1,7 @@
 //! Short circuit at the motor end of every feeder of a lineup. The breaker sits at the bus end of
 //! the cable and has to clear a fault at its own terminals, so the breaking capacity is compared
 //! with the current at the bus. The magnetic release is compared with the smallest current, an
-//! earth fault at the motor end (phase conductor and a protective conductor of the same section
+//! earth fault at the motor end (phase conductor and a protective conductor of the section `pe_mm2`
 //! in the loop).
 //!
 //! Design aid, estimate. The supply is taken as a pure reactance from its short-circuit current at
@@ -54,7 +54,7 @@ pub struct FeederResult {
     /// bus current).
     pub ik_max_ka: f64,
     /// Smallest current at the motor end, kA: an earth fault through the phase conductor and a
-    /// protective conductor of the same section, at the supply minimum.
+    /// protective conductor of the section `pe_mm2` gives, at the supply minimum.
     pub ik_min_ka: f64,
     pub breaking_ok: bool,
     /// Smallest current against what the release needs; `None` without a setting.
@@ -98,6 +98,17 @@ fn current_ka(volts: f64, r: f64, x: f64) -> f64 {
     volts / (3f64.sqrt() * r.hypot(x)) / 1000.0
 }
 
+/// Section of the protective conductor of a motor cable for a phase section, mm2 (planning rule).
+pub fn pe_mm2(phase_mm2: f64) -> f64 {
+    if phase_mm2 <= 16.0 {
+        phase_mm2
+    } else if phase_mm2 <= 35.0 {
+        16.0
+    } else {
+        phase_mm2 / 2.0
+    }
+}
+
 /// The check.
 pub fn check_faults(i: &FaultInput) -> Result<FaultResult, LineupError> {
     check(i)?;
@@ -110,9 +121,13 @@ pub fn check_faults(i: &FaultInput) -> Result<FaultResult, LineupError> {
         let r_hot = RHO_HOT * f.cable_m / f.cable_mm2;
         let xc = X_CABLE * f.cable_m;
         let ik_max = current_ka(i.volts, r_cold, xs_max + xc);
-        // Earth fault: phase to PE through the cable, so the loop has twice the cable's resistance
-        // and (planning) the supply and cable reactance once more; the voltage is phase to earth.
-        let ik_min = i.volts / 3f64.sqrt() / (2.0 * r_hot).hypot(xs_min + 2.0 * xc) / 1000.0;
+        // Earth fault: phase to PE through the cable. The protective conductor is as big as the phase
+        // conductor up to 16 mm2, 16 mm2 up to 35 mm2 and half the phase section above (the usual
+        // reduced conductor of a power cable; a planning rule, the cable's data decides), so the loop
+        // resistance is the phase's plus the protective conductor's; the reactance counts twice
+        // (planning); the voltage is phase to earth.
+        let r_pe = RHO_HOT * f.cable_m / pe_mm2(f.cable_mm2);
+        let ik_min = i.volts / 3f64.sqrt() / (r_hot + r_pe).hypot(xs_min + 2.0 * xc) / 1000.0;
         out.push(FeederResult {
             name: f.name.clone(),
             ik_max_ka: ik_max,
@@ -124,7 +139,11 @@ pub fn check_faults(i: &FaultInput) -> Result<FaultResult, LineupError> {
                 .map(|a| ik_min * 1000.0 >= RELEASE_X * a * 1.25),
         });
     }
-    let running_a: f64 = i.feeders.iter().map(|f| f.kw * 1.8).sum();
+    let running_a: f64 = i
+        .feeders
+        .iter()
+        .map(|f| f.kw * super::starting::amps_per_kw(i.volts))
+        .sum();
     let bus_with_motors = i.ik_bus_ka + MOTOR_X * running_a / 1000.0;
     let mut notes = Vec::new();
     if out.iter().any(|f| !f.breaking_ok) {
@@ -187,7 +206,7 @@ pub fn report_text(i: &FaultInput, r: &FaultResult) -> String {
     for n in &r.notes {
         let _ = writeln!(out, "\nAttention: {n}");
     }
-    out.push_str("\nThe supply is a pure reactance, the cable has resistance and 0.08 mohm per metre of reactance, the earth-fault loop is the phase conductor and a protective conductor of the same section, the magnetic release trips at 13 times the largest setting with a quarter margin, running motors add 4.5 times their rated current: all planning values. A network calculation and the maker's breaker data decide.\n");
+    out.push_str("\nThe supply is a pure reactance, the cable has resistance and 0.08 mohm per metre of reactance, the earth-fault loop is the phase conductor and a protective conductor of the same section up to 16 mm2, 16 mm2 up to 35 mm2 and half the phase section above, the magnetic release trips at 13 times the largest setting with a quarter margin, running motors add 4.5 times their rated current: all planning values. A network calculation and the maker's breaker data decide.\n");
     out
 }
 
@@ -244,6 +263,23 @@ mod tests {
             min_supply: 0.6,
             feeders,
         }
+    }
+
+    #[test]
+    fn the_running_motors_add_more_current_at_a_lower_voltage() {
+        let f = feeder("Pump", 2.5, 10.0);
+        let mut low = input(vec![f.clone()]);
+        low.volts = 230.0;
+        let a = check_faults(&low).unwrap().bus_with_motors_ka - low.ik_bus_ka;
+        let b = check_faults(&input(vec![f.clone()]))
+            .unwrap()
+            .bus_with_motors_ka
+            - 25.0;
+        assert!((a / b - 400.0 / 230.0).abs() < 1e-9, "{a} {b}");
+        let mut high = input(vec![f]);
+        high.volts = 690.0;
+        let c = check_faults(&high).unwrap().bus_with_motors_ka - high.ik_bus_ka;
+        assert!((c / b - 400.0 / 690.0).abs() < 1e-9, "{c} {b}");
     }
 
     #[test]
@@ -305,6 +341,27 @@ mod tests {
         // The same bus current within a 50 kA breaker is fine.
         i.breaking_ka = 50.0;
         assert!(check_faults(&i).unwrap().feeders[0].breaking_ok);
+    }
+
+    #[test]
+    fn a_reduced_protective_conductor_lowers_the_earth_fault_current() {
+        assert_eq!(pe_mm2(10.0), 10.0);
+        assert_eq!(pe_mm2(25.0), 16.0);
+        assert_eq!(pe_mm2(70.0), 35.0);
+        // 100 m of 70 mm2 against 100 m of 35 mm2 phase with a full-size PE of 35 mm2: the same loop
+        // resistance (the 70 mm2 cable has the 35 mm2 PE), so the same current to within the phase part.
+        let big = check_faults(&input(vec![feeder("Big", 70.0, 100.0)])).unwrap();
+        let r = RHO_HOT * 100.0;
+        let loop_r = r / 70.0 + r / 35.0;
+        let full = RHO_HOT * 100.0 * 2.0 / 70.0;
+        assert!(loop_r > full);
+        let xs = 400.0 / (3f64.sqrt() * 25.0 * 1000.0) / 0.6;
+        let expect = 400.0 / 3f64.sqrt() / loop_r.hypot(xs + 2.0 * X_CABLE * 100.0) / 1000.0;
+        assert!(
+            (big.feeders[0].ik_min_ka - expect).abs() < 1e-9,
+            "{}",
+            big.feeders[0].ik_min_ka
+        );
     }
 
     #[test]

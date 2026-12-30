@@ -360,23 +360,36 @@ pub fn report_text(i: &TransferInput, r: &TransferResult) -> String {
     if i.dead_time_s < 0.5 {
         out.push_str("Attention: a dead time under 0.5 s can close the second device onto motors that still carry voltage (estimate, our planning rule); motor feeders may need a longer dead time or a residual-voltage check.\n");
     }
-    // The changeover after the last event needs the loss delay, the generator start and the dead time.
-    if let Some(last) = i.events.iter().map(|e| e.0).reduce(f64::max) {
-        let need = last
-            + i.loss_delay_s
-            + if i.second == Second::Generator {
-                i.gen_start_s
+    // Every event starts a changeover that needs its own time: after a loss the loss delay, the
+    // generator start and the dead time; after a return, when it is automatic, the return delay and
+    // the dead time.
+    let need = i
+        .events
+        .iter()
+        .map(|(t, _, up)| {
+            t + if *up {
+                if i.on_return == Return::Auto {
+                    i.return_delay_s + i.dead_time_s
+                } else {
+                    0.0
+                }
             } else {
-                0.0
+                i.loss_delay_s
+                    + if i.second == Second::Generator {
+                        i.gen_start_s
+                    } else {
+                        0.0
+                    }
+                    + i.dead_time_s
             }
-            + i.dead_time_s;
-        if need > i.horizon_s {
-            let _ = writeln!(
-                out,
-                "Attention: the simulated time ({:.0} s) ends before the changeover after the last event can finish (about {need:.0} s: event, loss delay, generator start and dead time); lengthen it.",
-                i.horizon_s
-            );
-        }
+        })
+        .reduce(f64::max);
+    if let Some(need) = need.filter(|n| *n > i.horizon_s) {
+        let _ = writeln!(
+            out,
+            "Attention: the simulated time ({:.0} s) ends before the changeover after the last event can finish (about {need:.0} s: the event, the loss or return delay, the generator start and the dead time); lengthen it.",
+            i.horizon_s
+        );
     }
     out.push_str("\nThe timers and the dead-time rule are planning values. Ratings, interlock and transfer times of the switching devices come from the maker's data.\n");
     out
@@ -501,6 +514,24 @@ mod tests {
         };
         let r = simulate(&long).unwrap();
         assert!(!report_text(&long, &r).contains("ends before the changeover"));
+    }
+
+    #[test]
+    fn a_horizon_shorter_than_the_return_delay_is_said_too() {
+        let i = TransferInput {
+            events: vec![(10.0, 1, false), (50.0, 1, true)],
+            return_delay_s: 60.0,
+            horizon_s: 100.0,
+            ..TransferInput::default()
+        };
+        let r = simulate(&i).unwrap();
+        assert!(report_text(&i, &r).contains("ends before the changeover"));
+        let by_hand = TransferInput {
+            on_return: Return::Manual,
+            ..i
+        };
+        let r = simulate(&by_hand).unwrap();
+        assert!(!report_text(&by_hand, &r).contains("ends before the changeover"));
     }
 
     #[test]

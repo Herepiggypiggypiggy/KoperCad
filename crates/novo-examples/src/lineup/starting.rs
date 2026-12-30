@@ -33,9 +33,10 @@ impl StartKind {
         match self {
             StartKind::DirectOnLine => 6.5,
             StartKind::StarDelta => 2.2,
-            // an adjustable current limit, planning value 2 times (a maker's limit setting decides)
-            StartKind::SoftStarter => 2.0,
-            StartKind::Drive => 1.2,
+            // the same limit as the motor start calculation (Check > Calculations)
+            StartKind::SoftStarter => novo_checks::calc::start::Method::DEFAULT_SOFT_LIMIT,
+            // the same line current as the motor start calculation
+            StartKind::Drive => novo_checks::calc::start::Method::DEFAULT_DRIVE_LINE,
         }
     }
 }
@@ -61,6 +62,12 @@ pub struct StartInput {
 
 /// Rated current per kW at 400 V (planning value, the same as the lineup check uses).
 pub const AMPS_PER_KW: f64 = 1.8;
+
+/// Rated current per kW at the line voltage `volts`: the 400 V value scaled by the voltage (the same
+/// power at a lower voltage takes more current).
+pub fn amps_per_kw(volts: f64) -> f64 {
+    AMPS_PER_KW * 400.0 / volts
+}
 
 /// Voltage dip in percent when a load of `s_kva` starts on a supply of `ssc_kva`.
 pub fn dip_pct(s_kva: f64, ssc_kva: f64) -> f64 {
@@ -112,7 +119,7 @@ fn check(i: &StartInput) -> Result<(), LineupError> {
 }
 
 fn s_start_kva(m: &Motor, kind: StartKind, volts: f64) -> f64 {
-    let i = m.kw * AMPS_PER_KW * kind.ratio();
+    let i = m.kw * amps_per_kw(volts) * kind.ratio();
     3f64.sqrt() * volts * i / 1000.0
 }
 
@@ -135,9 +142,10 @@ pub fn plan(i: &StartInput) -> Result<StartPlan, LineupError> {
         let suggestion = if ok {
             None
         } else {
+            // the mildest remedy that is enough: the smallest cut of the starting current first
             [
-                StartKind::StarDelta,
                 StartKind::SoftStarter,
+                StartKind::StarDelta,
                 StartKind::Drive,
             ]
             .into_iter()
@@ -149,7 +157,7 @@ pub fn plan(i: &StartInput) -> Result<StartPlan, LineupError> {
             start: m.start,
             at_s: t,
             accel_s: acc,
-            i_start_a: m.kw * AMPS_PER_KW * m.start.ratio(),
+            i_start_a: m.kw * amps_per_kw(i.volts) * m.start.ratio(),
             dip_pct: dip,
             ok,
             suggestion,
@@ -248,16 +256,58 @@ mod tests {
     }
 
     #[test]
-    fn a_soft_starter_is_suggested_where_star_delta_dips_too_far() {
+    fn the_mildest_remedy_that_is_enough_is_suggested() {
         let m = dol("Mill", 30.0);
         let ssc = 3f64.sqrt() * 400.0 * 25.0;
         let soft_dip = dip_pct(s_start_kva(&m, StartKind::SoftStarter, 400.0), ssc);
         let sd_dip = dip_pct(s_start_kva(&m, StartKind::StarDelta, 400.0), ssc);
-        assert!(soft_dip + 0.03 < sd_dip, "{soft_dip} {sd_dip}");
+        let drive_dip = dip_pct(s_start_kva(&m, StartKind::Drive, 400.0), ssc);
+        assert!(drive_dip < sd_dip && sd_dip < soft_dip);
         let mut i = input(vec![m]);
+        // the soft starter is enough
         i.limit_pct = soft_dip + 0.01;
-        let p = plan(&i).unwrap();
-        assert_eq!(p.steps[0].suggestion, Some(StartKind::SoftStarter));
+        assert_eq!(
+            plan(&i).unwrap().steps[0].suggestion,
+            Some(StartKind::SoftStarter)
+        );
+        // only star-delta is enough
+        i.limit_pct = sd_dip + 0.01;
+        assert_eq!(
+            plan(&i).unwrap().steps[0].suggestion,
+            Some(StartKind::StarDelta)
+        );
+        // only the drive is enough
+        i.limit_pct = drive_dip + 0.01;
+        assert_eq!(
+            plan(&i).unwrap().steps[0].suggestion,
+            Some(StartKind::Drive)
+        );
+    }
+
+    #[test]
+    fn the_start_ratios_are_the_ones_of_the_motor_start_calculation() {
+        use novo_checks::calc::start::Method;
+        assert_eq!(StartKind::SoftStarter.ratio(), Method::DEFAULT_SOFT_LIMIT);
+        assert_eq!(StartKind::Drive.ratio(), Method::DEFAULT_DRIVE_LINE);
+    }
+
+    #[test]
+    fn the_current_per_kw_follows_the_line_voltage() {
+        assert!((amps_per_kw(400.0) - 1.8).abs() < 1e-9);
+        assert!((amps_per_kw(230.0) - 1.8 * 400.0 / 230.0).abs() < 1e-9);
+        assert!((amps_per_kw(690.0) - 1.8 * 400.0 / 690.0).abs() < 1e-9);
+        // the apparent power of a start does not depend on the voltage a motor of the same power runs at
+        let m = dol("Pump", 15.0);
+        let s400 = s_start_kva(&m, StartKind::DirectOnLine, 400.0);
+        assert!((s_start_kva(&m, StartKind::DirectOnLine, 230.0) - s400).abs() < 1e-9);
+        assert!((s_start_kva(&m, StartKind::DirectOnLine, 690.0) - s400).abs() < 1e-9);
+        // and the start current in the plan is the larger one at the lower voltage
+        let mut low = input(vec![m.clone()]);
+        low.volts = 230.0;
+        let hi = input(vec![m]);
+        let a = plan(&low).unwrap().steps[0].i_start_a;
+        let b = plan(&hi).unwrap().steps[0].i_start_a;
+        assert!((a / b - 400.0 / 230.0).abs() < 1e-9, "{a} {b}");
     }
 
     #[test]
@@ -296,9 +346,10 @@ mod tests {
         let p = plan(&i).unwrap();
         let s = &p.steps[0];
         assert!(!s.ok);
-        assert_eq!(s.suggestion, Some(StartKind::StarDelta));
+        // the mildest remedy that is enough: a soft starter at the calculation's current limit
+        assert_eq!(s.suggestion, Some(StartKind::SoftStarter));
         let t = report_text(&i, &p);
-        assert!(t.contains("ABOVE") && t.contains("star-delta") && t.contains("planning values"));
+        assert!(t.contains("ABOVE") && t.contains("soft starter") && t.contains("planning values"));
     }
 
     #[test]
