@@ -184,7 +184,7 @@ fn a_type_that_may_be_the_users_choice_changes_only_when_ticked() {
 #[test]
 fn a_wire_size_the_user_stated_is_kept_and_warned_about() {
     let (mut doc, m) = drawn(37.0, None);
-    let wires = m.motor_wires.clone();
+    let wires = m.motor_wires;
     doc.transact("chosen", |tx| {
         for wire in &wires {
             tx.update::<Wire>(*wire, |w| w.cross_section_mm2 = Some(4.0))?;
