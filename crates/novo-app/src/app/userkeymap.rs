@@ -241,7 +241,10 @@ mod tests {
         let made = std::fs::read_to_string(&path).unwrap();
         assert_eq!(made, new_file_text());
         assert!(made.contains("#   tool.cable "));
-        assert!(made.lines().all(|l| l.starts_with('#')), "every line is a comment");
+        assert!(
+            made.lines().all(|l| l.starts_with('#')),
+            "every line is a comment"
+        );
         let (map, notes) = load(&path);
         assert!(notes.is_empty(), "{notes:?}");
         assert_eq!(map.bindings(), Keymap::workflow().bindings());
