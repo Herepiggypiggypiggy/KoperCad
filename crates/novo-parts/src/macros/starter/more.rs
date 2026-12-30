@@ -750,8 +750,8 @@ fn pump_float() -> Result<MacroFile> {
 }
 
 /// Three-phase heater on a contactor behind a control thermostat and a
-/// safety limit thermostat. Open points: L1 L2 L3, the control supply, N
-/// below the coil.
+/// safety limit thermostat. Open points: L1 L2 L3 and PE above the breaker,
+/// the control supply, N below the coil.
 fn heater_thermostat() -> Result<MacroFile> {
     capture(
         "Heater with thermostat",
@@ -780,6 +780,7 @@ fn heater_thermostat() -> Result<MacroFile> {
             for p in 0..3u16 {
                 s.wire((k1m, 2 * p + 1), (e1s, p))?;
             }
+            s.pe_entry(64.0, 40.0, (e1s, 3))?;
             let f2s = s.put("iec/protection/mcb_1p", 100.0, 40.0, f2, true)?;
             let t1 = s.put("iec/sensors/temperature_no", 100.0, 72.0, b1, true)?;
             let t2 = s.put("iec/sensors/temperature_nc", 100.0, 96.0, b2, true)?;
