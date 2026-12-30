@@ -11,9 +11,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 6, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 30, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -25,9 +25,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 6, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 100, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -39,9 +39,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 6, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 300, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -53,9 +53,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 10, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 30, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -67,9 +67,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 10, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 100, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -81,9 +81,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 10, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 300, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -95,9 +95,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 13, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 30, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -109,9 +109,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 13, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 100, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -123,9 +123,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 13, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 300, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -137,9 +137,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 16, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 30, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -151,9 +151,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 16, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 100, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -165,9 +165,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 16, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 300, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -179,9 +179,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 20, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 30, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -193,9 +193,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 20, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 100, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -207,9 +207,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 20, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 300, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -221,9 +221,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 25, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 30, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -235,9 +235,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 25, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 100, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -249,9 +249,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 25, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 300, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -263,9 +263,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 32, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 30, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -277,9 +277,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 32, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 100, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -291,9 +291,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 32, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 300, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -305,9 +305,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 40, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 30, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -319,9 +319,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 40, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 100, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -333,9 +333,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 40, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 300, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -347,9 +347,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 6, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 30, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -361,9 +361,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 6, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 100, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -375,9 +375,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 6, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 300, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -389,9 +389,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 10, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 30, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -403,9 +403,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 10, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 100, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -417,9 +417,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 10, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 300, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -431,9 +431,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 13, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 30, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -445,9 +445,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 13, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 100, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -459,9 +459,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 13, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 300, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -473,9 +473,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 16, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 30, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -487,9 +487,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 16, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 100, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -501,9 +501,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 16, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 300, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -515,9 +515,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 20, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 30, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -529,9 +529,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 20, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 100, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -543,9 +543,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 20, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 300, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -557,9 +557,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 25, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 30, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -571,9 +571,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 25, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 100, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -585,9 +585,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 25, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 300, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -599,9 +599,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 32, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 30, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -613,9 +613,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 32, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 100, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -627,9 +627,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 32, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 300, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -641,9 +641,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 40, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 30, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -655,9 +655,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 40, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 100, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -669,9 +669,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 40, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 300, rcd_type = "A", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -683,9 +683,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 6, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 30, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -697,9 +697,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 6, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 100, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -711,9 +711,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 6, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 300, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -725,9 +725,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 10, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 30, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -739,9 +739,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 10, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 100, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -753,9 +753,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 10, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 300, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -767,9 +767,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 13, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 30, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -781,9 +781,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 13, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 100, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -795,9 +795,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 13, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 300, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -809,9 +809,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 16, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 30, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -823,9 +823,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 16, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 100, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -837,9 +837,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 16, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 300, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -851,9 +851,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 20, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 30, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -865,9 +865,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 20, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 100, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -879,9 +879,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 20, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 300, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -893,9 +893,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 25, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 30, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -907,9 +907,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 25, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 100, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -921,9 +921,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 25, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 300, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -935,9 +935,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 32, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 30, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -949,9 +949,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 32, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 100, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -963,9 +963,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 32, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 300, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -977,9 +977,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 40, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 30, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -991,9 +991,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 40, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 100, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -1005,9 +1005,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 40, poles = 2, trip_curve = "B", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 300, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -1019,9 +1019,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 6, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 30, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -1033,9 +1033,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 6, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 100, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -1047,9 +1047,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 6, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 300, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -1061,9 +1061,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 10, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 30, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -1075,9 +1075,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 10, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 100, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -1089,9 +1089,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 10, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 300, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -1103,9 +1103,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 13, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 30, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -1117,9 +1117,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 13, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 100, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
@@ -1131,9 +1131,9 @@ keywords = ["rcbo", "rcd", "breaker", "chint", "nb1l", "10ka"]
 data = { rated_current_a = 13, poles = 2, trip_curve = "C", breaking_capacity_ka = 10, breaking_capacity_icu_ka = 10, rcd_ma = 300, rcd_type = "AC", rated_voltage = "230 V AC", breaking_capacity_at = "230 V AC", standard = "IEC/EN 61009-1" }
 sources = { rated_current_a = "maker_datasheet", poles = "maker_datasheet", trip_curve = "maker_datasheet", breaking_capacity_ka = "maker_datasheet", breaking_capacity_icu_ka = "maker_datasheet", rcd_ma = "maker_datasheet", rcd_type = "maker_datasheet", rated_voltage = "maker_datasheet", breaking_capacity_at = "maker_datasheet", standard = "maker_datasheet" }
 dimensions = { width_mm = 36, height_mm = 86, depth_mm = 77 }
-dimensions_source = "maker_datasheet"
+dimensions_source = "estimated"
 not_confirmed = true
-provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm from the dimension drawing of the two-module type in the same catalogue. No second reader has checked these values: not confirmed." }
+provenance = { source = "authored", licence_note = "Order code, rating, curve, sensitivity, leakage type, 10 kA and IEC/EN 61009-1 read from the Chint catalogue: https://www.chintglobal.com/content/dam/chint/global/product-center/low-voltage/iec/final-power-distribution/rcbo/nb1l/catalog/NB1L-RCBO-Catalog.pdf . Width 36 mm, height 86 mm and depth 77 mm are estimated: the drawing they come from in the same catalogue does not say which device it shows. No second reader has checked these values: not confirmed." }
 
 [[part]]
 manufacturer = "Chint"
