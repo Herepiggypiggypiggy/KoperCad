@@ -78,6 +78,8 @@ pub struct StartEntry {
     pub compared: Vec<Outcome>,
     /// The simplest method that passes every limit.
     pub recommended: Option<Method>,
+    /// A drive starts this motor: the other methods are only compared.
+    pub drive_fed: bool,
     pub limits: Limits,
     /// What was estimated or left out, one line each.
     pub notes: Vec<String>,
@@ -171,6 +173,7 @@ pub(crate) fn motor_start(
     cx: &Context<'_>,
     study: Option<&Study>,
     device: DeviceId,
+    drive: Option<&str>,
 ) -> Option<StartEntry> {
     let project: &Project = cx.project;
     let props = &project.info().properties;
@@ -311,7 +314,11 @@ pub(crate) fn motor_start(
     };
 
     let method_text = device_text(project, device, START_METHOD);
-    let mut chosen = match method_text.as_deref().and_then(Method::parse) {
+    let stated = method_text.as_deref().and_then(Method::parse);
+    let drive_method = Method::Drive {
+        line_x_in: Method::DEFAULT_DRIVE_LINE,
+    };
+    let mut chosen = match drive.map_or(stated, |_| Some(drive_method)) {
         Some(m) => m,
         None => {
             notes.push(match method_text {
@@ -323,6 +330,11 @@ pub(crate) fn motor_start(
             Method::Dol
         }
     };
+    if let Some(drive) = drive {
+        notes.push(format!(
+            "fed by the drive {drive}, which starts it: the other methods are shown for comparison only"
+        ));
+    }
     let param = |key: &str| device_number(project, device, key).filter(|v| *v > 0.0);
     chosen = match chosen {
         Method::Autotransformer { tap } => Method::Autotransformer {
@@ -549,12 +561,18 @@ pub(crate) fn motor_start(
     if branches.iter().any(|b| !b.ok) {
         chosen_outcome.faults.push(start::Fault::Branch);
     }
+    // Behind a drive there is nothing else to recommend.
+    let recommended = match drive {
+        Some(_) => chosen_outcome.ok().then_some(chosen),
+        None => recommended,
+    };
     Some(StartEntry {
         motor: device,
         tag,
         chosen: chosen_outcome,
         compared,
         recommended,
+        drive_fed: drive.is_some(),
         limits,
         notes,
         branches,

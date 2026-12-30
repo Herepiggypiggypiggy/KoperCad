@@ -43,7 +43,10 @@ pub struct OpenSet {
 
 impl OpenSet {
     /// Resolve `patches` on `mesh`. A boundary face already claimed by an
-    /// earlier patch is not given to a later one.
+    /// earlier patch is not given to a later one. The smallest patches claim
+    /// first (ties in scenario order): a door seal's leak patch spans a whole
+    /// wall and must not take the faces that a fan or grille on that wall is
+    /// meant to have (PC2-251: the exhaust fan read 0 m3/h with Leaks ticked).
     pub fn resolve(mesh: &Mesh, patches: &[OpenPatch]) -> OpenSet {
         let mut afrac: [Vec<f64>; 3] = std::array::from_fn(|c| vec![1.0; mesh.len(c)]);
         let mut patch_of: [Vec<usize>; 3] = std::array::from_fn(|c| vec![usize::MAX; mesh.len(c)]);
@@ -63,7 +66,11 @@ impl OpenSet {
         }
         let mut faces = Vec::new();
         let mut patch_area = vec![0.0; patches.len()];
-        for (p, patch) in patches.iter().enumerate() {
+        let mut order: Vec<usize> = (0..patches.len()).collect();
+        let rect = |q: &OpenPatch| (q.hi[0] - q.lo[0]) * (q.hi[1] - q.lo[1]);
+        order.sort_by(|&x, &y| rect(&patches[x]).total_cmp(&rect(&patches[y])));
+        for p in order {
+            let patch = &patches[p];
             let face = patch.face as usize;
             let (a, upper) = (face / 2, face % 2 == 1);
             let (b, c) = other_axes(a);

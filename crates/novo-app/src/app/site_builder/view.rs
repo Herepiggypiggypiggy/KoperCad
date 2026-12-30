@@ -847,7 +847,7 @@ fn interact(
                 win.armed = None;
                 win.notice = Some("Click the port to link it to".into());
             }
-            Some(first) => match logic::link(&mut win.site, first, r) {
+            Some(first) => match logic::link_by_hand(&mut win.site, &win.ratings, first, r) {
                 Ok(id) => {
                     win.sel = Sel::Link(id);
                     win.notice = Some("Linked".into());
@@ -892,7 +892,7 @@ fn interact(
 fn delete_selected(win: &mut SiteBuilder) {
     let res = match win.sel {
         Sel::Instance(id) => win.site.remove_instance(id),
-        Sel::Link(id) => win.site.remove_link(id),
+        Sel::Link(id) => logic::unlink(&mut win.site, &win.ratings, id),
         Sel::Area(id) => win.site.remove_area(id),
         Sel::None => return,
     };
