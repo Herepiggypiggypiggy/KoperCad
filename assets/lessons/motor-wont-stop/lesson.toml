@@ -13,7 +13,7 @@ explain_nl = "De bovenste draad van het houdcontact van **-K1** ging naar pen 11
 summary = "The pump keeps running when you press stop. Find out why and repair the drawing."
 summary_nl = "De pomp blijft draaien als je op stop drukt. Zoek uit waarom en herstel de tekening."
 track = "circuits"
-paths = [{ id = "first-hour", order = 100 }]
+paths = [{ id = "first-hour", order = 100 }, { id = "fault-finding", order = 80 }]
 order = 45
 level = "intermediate"
 minutes = 5

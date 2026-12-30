@@ -11,7 +11,7 @@ explain_nl = "Het verbreekcontact 95-96 van het overstroomrelais -F2 geleidde ni
 summary = "Start does nothing and resetting the overload relay changes nothing. Check the contacts and the coil with the supply off, find the broken one and repair it."
 summary_nl = "Start doet niets en het overstroomrelais resetten helpt niet. Controleer contacten en spoel spanningsloos, zoek de kapotte en herstel hem."
 track = "fault-finding"
-paths = [{ id = "tin-supply-faults", order = 121 }]
+paths = [{ id = "tin-supply-faults", order = 121 }, { id = "tin-211", order = 261 }]
 order = 122
 level = "intermediate"
 minutes = 12

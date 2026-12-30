@@ -11,7 +11,7 @@ title_nl = "Lees een gegevensblad voor je bedraadt"
 summary = "Find the figure that applies to your case on a terminal's data sheet: conductor range with and without a ferrule, torque and strip length. Then fix the wire that breaks it."
 summary_nl = "Vind op het gegevensblad van een klem het cijfer dat bij jouw geval hoort: aansluitbereik met en zonder adereindhuls, aanhaalmoment en striplengte. Herstel daarna de draad die het overtreedt."
 track = "cabinet"
-paths = [{ id = "workshop-practice", order = 10 }]
+paths = [{ id = "workshop-practice", order = 10 }, { id = "tin-203", order = 80 }]
 next = ["measure-dead"]
 order = 327
 level = "intermediate"

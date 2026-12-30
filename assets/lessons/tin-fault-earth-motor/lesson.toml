@@ -12,7 +12,7 @@ explain_nl = "Motorfase V1 raakte de beschermingsaarde. Bij start ging die fase 
 summary = "Start trips the overload relay. Read the resistance from each motor phase to earth, find the phase that touches it, repair it and prove it."
 summary_nl = "Start schakelt het thermisch relais uit. Meet de weerstand van elke motorfase naar aarde, vind de fase die aarde raakt, herstel hem en bewijs het."
 track = "fault-finding"
-paths = [{ id = "tin-earth-faults", order = 30 }]
+paths = [{ id = "tin-earth-faults", order = 30 }, { id = "tin-211", order = 91 }]
 order = 132
 level = "intermediate"
 minutes = 18

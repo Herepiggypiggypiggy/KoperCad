@@ -5,7 +5,7 @@ status = "early"
 title = "Tidy a terminal strip"
 summary = "Rename and renumber terminals with a preview, join duplicates, add spares, see where a terminal's kind and level are set, and bring back a proposal you declined."
 track = "terminals"
-paths = [{ id = "draftsperson", order = 30 }]
+paths = [{ id = "draftsperson", order = 30 }, { id = "lea-104", order = 40 }]
 order = 15
 level = "intermediate"
 minutes = 8

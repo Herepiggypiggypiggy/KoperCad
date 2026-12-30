@@ -12,7 +12,7 @@ explain_nl = "De spoelgeleider raakte de stuurvoeding L, voorbij de automaat en 
 summary = "The pump runs without a start command and stop does nothing. Use the breaker and the meter to find where the coil gets its voltage, repair it and prove it."
 summary_nl = "De pomp draait zonder startcommando en stop doet niets. Gebruik de automaat en de meter om te vinden waar de spoel zijn spanning vandaan haalt, herstel het en bewijs het."
 track = "fault-finding"
-paths = [{ id = "tin-earth-faults", order = 20 }]
+paths = [{ id = "tin-earth-faults", order = 20 }, { id = "tin-211", order = 81 }]
 order = 131
 level = "intermediate"
 minutes = 15

@@ -11,7 +11,7 @@ explain_nl = "De zekeringen -F1 van het hoofdcircuit waren doorgebrand. De stuur
 summary = "The contactor pulls in but the pump does not turn. Measure the fuses on both sides, find the dead side and prove the repair."
 summary_nl = "De contactor trekt aan maar de pomp draait niet. Meet aan beide kanten van de zekeringen, zoek de dode kant en bewijs het herstel."
 track = "fault-finding"
-paths = [{ id = "tin-supply-faults", order = 81 }]
+paths = [{ id = "tin-supply-faults", order = 81 }, { id = "tin-211", order = 231 }]
 order = 114
 level = "intermediate"
 minutes = 12

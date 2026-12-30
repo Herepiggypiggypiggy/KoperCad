@@ -10,6 +10,7 @@ explain = "A timer holds a belt back after the line starts. Pressing line start 
 explain_nl = "Een timer houdt een band tegen nadat de lijn start. Door op lijnstart te drukken en de vertragingen te zien zie je hoe een volgorde uit timers is opgebouwd in plaats van uit meer knoppen."
 track = "start"
 paths = [{ id = "lea-106-live", order = 30 }]
+next = ["live-view"]
 order = 19
 level = "beginner"
 minutes = 8

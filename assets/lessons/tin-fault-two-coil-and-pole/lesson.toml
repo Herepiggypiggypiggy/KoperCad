@@ -12,7 +12,7 @@ explain_nl = "Eerst was de geleider bij -F2:96 onderbroken, dus de spoel kreeg n
 summary = "The pump will not start. You repair what you find, and the motor still does not run right. Use the meter to find both faults and prove the whole function."
 summary_nl = "De pomp start niet. Je herstelt wat je vindt en de motor loopt nog steeds niet goed. Vind met de meter beide fouten en bewijs de hele functie."
 track = "fault-finding"
-paths = [{ id = "tin-earth-faults", order = 40 }]
+paths = [{ id = "tin-earth-faults", order = 40 }, { id = "tin-211", order = 101 }]
 order = 133
 level = "intermediate"
 minutes = 20

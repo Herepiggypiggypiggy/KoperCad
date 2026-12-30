@@ -11,7 +11,7 @@ explain_nl = "Het vergrendelcontact van de omlaag-contactor, pennen 11 en 12 van
 summary = "Door up does nothing. Check the continuity of each contact in the up path, find the open one, repair it and prove the door goes up."
 summary_nl = "Deur omhoog doet niets. Controleer de doorgang van elk contact in het omhoog-pad, zoek het open contact, herstel en bewijs dat de deur omhoog gaat."
 track = "fault-finding"
-paths = [{ id = "tin-supply-faults", order = 101 }]
+paths = [{ id = "tin-supply-faults", order = 101 }, { id = "tin-211", order = 251 }]
 order = 118
 level = "intermediate"
 minutes = 12

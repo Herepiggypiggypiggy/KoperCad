@@ -12,7 +12,7 @@ explain_nl = "De draad van de startknop naar de spoel **-K1** (aan de bovenkant)
 summary = "You press start and nothing happens. Follow the power and repair the break."
 summary_nl = "Je drukt op start en er gebeurt niets. Volg de spanning en herstel de onderbreking."
 track = "circuits"
-paths = [{ id = "first-hour", order = 80 }]
+paths = [{ id = "first-hour", order = 80 }, { id = "fault-finding", order = 60 }]
 order = 41
 level = "intermediate"
 minutes = 4

@@ -12,7 +12,7 @@ explain_nl = "De digitale uitgangskaart -A3 stuurde zijn pennen niet aan. Het co
 summary = "The output is commanded on but the contactor does not pull in. Test the load and the wiring before you blame the output card."
 summary_nl = "De uitgang is aangestuurd maar de contactor trekt niet aan. Test eerst de belasting en de bedrading voor je de uitgangskaart de schuld geeft."
 track = "fault-finding"
-paths = [{ id = "tin-plc-faults", order = 101 }]
+paths = [{ id = "tin-plc-faults", order = 101 }, { id = "tin-211", order = 201 }]
 order = 114
 level = "intermediate"
 minutes = 10

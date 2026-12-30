@@ -11,7 +11,7 @@ title_nl = "Kabels en schermen"
 summary = "Turn the wires that leave the cabinet into cables, read their cores, and learn what else a cable can carry."
 summary_nl = "Maak van de draden die de kast verlaten kabels, lees de aders en leer wat een kabel nog meer kan dragen."
 track = "terminals"
-paths = [{ id = "draftsperson", order = 60 }]
+paths = [{ id = "draftsperson", order = 60 }, { id = "lea-104", order = 60 }]
 order = 40
 level = "intermediate"
 minutes = 8

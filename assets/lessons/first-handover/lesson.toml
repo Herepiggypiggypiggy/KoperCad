@@ -15,7 +15,7 @@ level = "beginner"
 minutes = 10
 topics = ["handover", "export", "customer", "lea-105"]
 needs = []
-next = []
+next = ["design-checks"]
 project = "@example:motor-starter-tight-door"
 show_problems = true
 

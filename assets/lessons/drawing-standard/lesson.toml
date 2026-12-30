@@ -26,7 +26,7 @@ title_nl = "IEC- of NFPA-stijl symbolen: de symboolset van een project"
 summary = "Switch a project to the other symbol set and see the same circuit drawn with different symbols. Only the look changes."
 summary_nl = "Zet een project om naar de andere symboolset en zie hetzelfde schema met andere symbolen getekend. Alleen het uiterlijk verandert."
 track = "start"
-paths = [{ id = "draftsperson", order = 110 }]
+paths = [{ id = "draftsperson", order = 110 }, { id = "tin-213", order = 40 }]
 order = 50
 level = "beginner"
 minutes = 6

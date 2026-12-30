@@ -5,7 +5,7 @@ status = "early"
 title = "Save a circuit once, place it anywhere"
 summary = "Turn a motor starter into a macro, place it on another page and share it as a file."
 track = "circuits"
-paths = [{ id = "draftsperson", order = 120 }]
+paths = [{ id = "draftsperson", order = 120 }, { id = "alu-315", order = 70 }]
 order = 40
 level = "intermediate"
 minutes = 8

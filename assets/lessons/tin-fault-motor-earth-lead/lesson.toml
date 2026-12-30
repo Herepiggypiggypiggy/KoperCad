@@ -11,7 +11,7 @@ explain_nl = "De beschermingsleiding naar -M1:PE was onderbroken. De pomp liep p
 summary = "The pump works and nobody complained. Test the protective conductor to the motor, find the break, repair it and prove it."
 summary_nl = "De pomp werkt en niemand klaagt. Test de beschermingsleiding naar de motor, zoek de onderbreking, herstel hem en bewijs het."
 track = "fault-finding"
-paths = [{ id = "tin-motor-faults", order = 66 }]
+paths = [{ id = "tin-motor-faults", order = 66 }, { id = "tin-211", order = 161 }]
 order = 145
 level = "intermediate"
 minutes = 9
