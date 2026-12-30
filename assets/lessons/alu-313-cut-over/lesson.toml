@@ -176,10 +176,10 @@ id = "handover"
 title = "Open the handover check"
 title_nl = "Open de overdrachtscontrole"
 text = """
-Before the package goes out, the handover window lists what is still open, here a warning about the cabinet door. Fix it first or hand over anyway, knowing it is on the contents page.
+Before the package goes out, the program looks for open errors, warnings and review notes. If there are any, a window lists them so you can fix them or hand over anyway. With none, as here, it writes the package at once.
 """
 text_nl = """
-Voordat het pakket de deur uit gaat, toont het overdrachtsvenster wat nog openstaat, hier een waarschuwing over de kastdeur. Los het eerst op of draag toch over, wetend dat het op de inhoudspagina staat.
+Voordat het pakket de deur uit gaat, zoekt het programma open fouten, waarschuwingen en reviewnotities. Zijn die er, dan toont een venster ze en kies je: eerst oplossen of toch overdragen. Zonder, zoals hier, schrijft het meteen.
 """
 how = [
   "Press {key:view.command_palette}, type **handover** and press Enter.",
