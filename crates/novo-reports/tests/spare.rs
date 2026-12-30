@@ -41,3 +41,40 @@ fn a_rail_lists_what_its_devices_leave_free() {
     // 500 long, nothing on it, 10 mm kept at each end.
     assert_eq!(row[2..], ["500", "0", "480", "96"]);
 }
+
+/// Each duct reports its own fill, not that of another duct in the same cabinet.
+#[test]
+fn every_duct_has_its_own_fill() {
+    let mut p = Project::new("t");
+    p.transact("starter", |tx| {
+        novo_tests::motor_starter_in(tx)?;
+        let cab = tx.add_structure(DeviceTag::parse("+CAB")?, "Cabinet", true)?;
+        tx.set_plate(
+            cab,
+            Some(MountingPlate {
+                width: 600.0,
+                height: 800.0,
+                margin: 10.0,
+            }),
+        )?;
+        novo_reports::apply_layout_option(
+            tx,
+            cab,
+            "standard",
+            &novo_layout::rules::RuleSet::standard(),
+        )
+    })
+    .unwrap();
+    let out = SpareSpace.generate(&p);
+    let ducts = out
+        .sections
+        .iter()
+        .find(|s| s.title.contains("wiring ducts"))
+        .expect("ducts");
+    let filled: std::collections::BTreeSet<String> = ducts
+        .text_rows()
+        .into_iter()
+        .map(|r| r[2].clone())
+        .collect();
+    assert!(filled.len() > 1, "{:?}", ducts.text_rows());
+}

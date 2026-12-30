@@ -32,6 +32,7 @@ fn every_layout_places_the_starter_and_applying_one_gives_what_was_measured() {
     for o in &options {
         assert!(o.placed > 0, "{o:?}");
         assert!(o.wire_mm > 0.0, "{o:?}");
+        assert_eq!(o.wire_problems, 0, "{o:?}");
         assert!(o.free_below_mm < 780.0, "{o:?}");
     }
     // Applying twice gives the same layout: the old rails go first.

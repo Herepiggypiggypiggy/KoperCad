@@ -22,3 +22,36 @@ fn a_piece_longer_than_a_bar_is_said() {
     let (bars, long) = cut_plan(&[2400.0, 300.0], 2000.0, 3.0);
     assert_eq!((bars, long), (vec![vec![1]], vec![0]));
 }
+
+/// A rail as long as the stock bar leaves nothing, not a negative length for the saw cut.
+#[test]
+fn a_rail_of_a_whole_bar_leaves_zero() {
+    use novo_core::{Command, DeviceTag, Project, RailKind};
+    use novo_reports::{Report, StockBars};
+    let mut p = Project::new("t");
+    p.transact("rail", |tx| {
+        let cab = tx.add_structure(DeviceTag::parse("+CAB")?, "Cabinet", true)?;
+        tx.set_plate(
+            cab,
+            Some(novo_core::MountingPlate {
+                width: 2500.0,
+                height: 800.0,
+                margin: 0.0,
+            }),
+        )?;
+        tx.execute(Command::AddRail {
+            structure: cab,
+            x: 0.0,
+            y: 0.0,
+            length: 2000.0,
+            kind: RailKind::DinRail,
+            vertical: false,
+            width: 0.0,
+            height: 0.0,
+        })?;
+        Ok(())
+    })
+    .unwrap();
+    let row = &StockBars.generate(&p).sections[0].text_rows()[0];
+    assert_eq!(row[3..], ["2000", "0"]);
+}

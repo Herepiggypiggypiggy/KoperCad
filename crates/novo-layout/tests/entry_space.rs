@@ -77,4 +77,7 @@ fn a_device_close_behind_the_gland_leaves_too_little_room_to_bend() {
     assert!(found[0].starts_with("Cable W1 at entry e1: 40 mm to bend in, 70 mm needed"));
     let (layout, needs, assignment) = layout_with_device(500.0);
     assert!(bend_problems(&layout, &needs, &assignment, 6.0).is_empty());
+    // Exactly the room it needs is enough.
+    let (layout, needs, assignment) = layout_with_device(530.0);
+    assert!(bend_problems(&layout, &needs, &assignment, 6.0).is_empty());
 }
