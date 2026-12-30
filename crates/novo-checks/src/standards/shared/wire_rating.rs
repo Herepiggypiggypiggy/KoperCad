@@ -312,7 +312,7 @@ pub(in crate::standards) fn ampacity_rule(
         s.unknown(
             id,
             unrated,
-            "Protective devices without a rated current and motors without a full-load current (property “flc a”): their conductors cannot be checked".to_owned(),
+            "Protective devices without a rated current and motors without a Full-load current (in the Inspector): their conductors cannot be checked".to_owned(),
         );
     }
     for (why, mut at) in reasons {

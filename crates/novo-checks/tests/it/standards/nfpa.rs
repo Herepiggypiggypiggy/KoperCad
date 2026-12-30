@@ -164,7 +164,7 @@ fn motor_branch_size_needs_the_motors_full_load_current() {
     assert_unknown(
         &g,
         &id("motor-branch-size"),
-        "state the motor's full-load current",
+        "state the motor's Full-load current",
     );
 }
 

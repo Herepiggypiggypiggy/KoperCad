@@ -26,6 +26,10 @@ impl NovoApp {
                 }
             });
         }
+        // A menu left open would sit beside the field and take its Enter (B7-143).
+        if is_open && !was_open {
+            egui::Popup::close_all(ctx);
+        }
         ctx.data_mut(|d| d.insert_temp(flag, is_open));
         if !is_open {
             return;
