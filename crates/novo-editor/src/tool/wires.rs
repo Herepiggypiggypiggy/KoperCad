@@ -409,6 +409,7 @@ impl Editor {
                         LineKind::Wall => "Click two or more corners of the wall, then Enter",
                         LineKind::Room => "Click the corners of the room, then Enter",
                         LineKind::Tray => "Click two opposite corners of the bath",
+                        LineKind::OpenShower => "Click where the water comes out",
                         LineKind::Calibrate => "Click both ends of the length you know",
                         LineKind::MoveCorner => "Click the corner, then where it goes",
                         _ => "Click two or more corners of the route, then Enter",

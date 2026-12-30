@@ -163,6 +163,8 @@ pub fn problems(project: &Project) -> Vec<(String, Vec<SymbolId>)> {
             Some(c) if c.protected_by_rcd(BATHROOM_RCD_MA) => continue,
             Some(_) => "feeds a bathroom without an RCD of 30 mA or less",
             None if own => continue,
+            // SELV and PELV circuits need no RCD (701.415.1).
+            None if earth_fault::feeds_extra_low(project, &netlist, circuit.device) => continue,
             None => {
                 "feeds a bathroom and the RCD check could not run (it needs a rated current \
                  and wires on the breaker): check that it has an RCD of 30 mA or less"

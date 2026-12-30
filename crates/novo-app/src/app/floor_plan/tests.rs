@@ -606,3 +606,42 @@ fn the_materials_list_tells_apart_rooms_and_names_unsized_cable() {
     assert!(loose.is_some_and(|l| l.quantity > 0.0), "{rows:?}");
     assert!(!rows.iter().any(|l| l.item.contains("mm²")), "{rows:?}");
 }
+
+#[test]
+fn an_extra_low_voltage_circuit_is_not_sent_looking_for_an_rcd() {
+    use novo_checks::plan::wet;
+    use novo_core::{PotentialKind, Wire};
+    let (_dir, mut d) = drive();
+    d.app.add_example_floor_plan();
+    d.frame();
+    let at = Point::new;
+    d.app.add_tray(&[at(16.0, 100.0), at(50.0, 120.0)]);
+    d.frame();
+    let breaker = plan::circuits(d.doc().project())[0].device;
+    let about_f1 = |d: &Drive| {
+        wet::problems(d.doc().project())
+            .into_iter()
+            .filter(|p| p.0.starts_with("F1: "))
+            .count()
+    };
+    assert_eq!(about_f1(&d), 1);
+    // The same circuit fed with 24 V DC.
+    let doc = d.app.backend.document_mut().unwrap();
+    doc.transact("24 V", |tx| {
+        let v24 = tx.add_potential("24V", PotentialKind::DcPositive)?;
+        let project = tx.project();
+        let wires: Vec<_> = project
+            .symbols_of_device(breaker)
+            .into_iter()
+            .flat_map(|s| (0..s.pins.len() as u16).map(move |p| novo_core::Endpoint::pin(s.id, p)))
+            .flat_map(|end| project.wires_at(end).collect::<Vec<_>>())
+            .collect();
+        assert!(!wires.is_empty());
+        for wire in wires {
+            tx.update::<Wire>(wire, |w| w.potential = Some(v24))?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    assert_eq!(about_f1(&d), 0);
+}

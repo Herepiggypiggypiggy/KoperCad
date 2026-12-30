@@ -16,7 +16,7 @@ wait 30
 expect "Breaker"
 shot floor-plan-example
 check_layout
-click_sheet 24 96
+click_sheet 28 96
 wait 10
 expect "Fed by"
 shot floor-plan-point-names-breaker

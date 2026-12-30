@@ -22,7 +22,7 @@ const CIRCUITS: [Circuit; 3] = [
         "Sockets living room",
         (16.0, 2.5),
         &[
-            ("socket_double_earthed", 24.0, 96.0),
+            ("socket_double_earthed", 28.0, 96.0),
             ("socket_double_earthed", 52.0, 96.0),
             ("socket_double_earthed", 80.0, 96.0),
         ],
