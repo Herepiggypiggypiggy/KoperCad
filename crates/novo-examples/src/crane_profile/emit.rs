@@ -1701,8 +1701,11 @@ pub fn emit(
             .iter()
             .filter(|r| !(below.contains_key(**r) && !not_below.contains(**r)))
             .count();
-        let ip_column =
-            ips.len() >= 3 && top_rails <= 2 && ips.iter().all(|n| !st.ip_under.contains_key(*n));
+        // Past five points the column grows taller than the room above the devices and their wires
+        // double back through each other: those spread over the top in rows.
+        let ip_column = (3..=5).contains(&ips.len())
+            && top_rails <= 2
+            && ips.iter().all(|n| !st.ip_under.contains_key(*n));
         let ip_name = |n: &String| {
             ipnames
                 .get(&(page.number, n.clone()))

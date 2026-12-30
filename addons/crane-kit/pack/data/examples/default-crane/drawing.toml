@@ -392,47 +392,47 @@ page = "4"
 id = "p4_ip_QC_SAFETY"
 name = "=WCTL+A1P1-QC_SAFETY"
 at = [136.0, 40.0]
-leaves_down = false
+leaves_down = true
 
 [[element]]
 kind = "interruption"
 page = "4"
 id = "p4_ip_ES_A_FROM_SAFETY"
 name = "=WCTL+A1P1-ES_A_FROM_SAFETY"
-at = [136.0, 50.0]
-leaves_down = false
+at = [172.0, 50.0]
+leaves_down = true
 
 [[element]]
 kind = "interruption"
 page = "4"
 id = "p4_ip_ES_A_TO_SAFETY"
 name = "=WCTL+A1P1-ES_A_TO_SAFETY"
-at = [136.0, 60.0]
-leaves_down = false
+at = [208.0, 60.0]
+leaves_down = true
 
 [[element]]
 kind = "interruption"
 page = "4"
 id = "p4_ip_ES_B_FROM_SAFETY"
 name = "=WCTL+A1P1-ES_B_FROM_SAFETY"
-at = [136.0, 70.0]
-leaves_down = false
+at = [244.0, 40.0]
+leaves_down = true
 
 [[element]]
 kind = "interruption"
 page = "4"
 id = "p4_ip_ES_B_TO_SAFETY"
 name = "=WCTL+A1P1-ES_B_TO_SAFETY"
-at = [136.0, 80.0]
-leaves_down = false
+at = [280.0, 50.0]
+leaves_down = true
 
 [[element]]
 kind = "interruption"
 page = "4"
 id = "p4_ip_QC_ON"
 name = "=WCTL+A1P1-QC_ON"
-at = [136.0, 90.0]
-leaves_down = false
+at = [316.0, 60.0]
+leaves_down = true
 
 [[element]]
 kind = "terminal"
