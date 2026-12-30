@@ -544,9 +544,10 @@ fn draw_card_body(
         ui.add_space(4.0);
         ui.add(
             egui::Label::new(
-                "A virtual radio or pendant presses the contacts of a receiver drawn in the \
-                 schematic. Add a controller, place a receiver (type rx6 in the command field) \
-                 and bind its pins.",
+                "To keep a button of the schematic held, Shift+click its badge or its button on \
+                 the Live card. A virtual radio or pendant presses the contacts of a receiver \
+                 drawn in the schematic. Add a controller, place a receiver (type rx6 in the \
+                 command field) and bind its pins.",
             )
             .wrap(),
         );

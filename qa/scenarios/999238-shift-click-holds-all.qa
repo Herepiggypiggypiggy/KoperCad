@@ -1,0 +1,24 @@
+@title Live view: Shift+click on one contact keeps the whole button held (PW-B-308, PW-B-309)
+@area Live
+open qa/fixtures/hoist-two-speed.novo
+wait 20
+key shift+l
+wait 30
+shot 01-live
+click_badge -S1 shift
+wait 90
+expect "latched"
+shot 02-latched
+click_badge -S1 shift
+wait 90
+expect_not "latched"
+shot 03-released
+key ctrl+k
+wait 4
+text controller panel
+wait 6
+key Enter
+wait 30
+expect "Shift+click"
+shot 04-controller
+check_layout
