@@ -1,0 +1,28 @@
+@title EMC check: a long findings list narrows to one rule (1920)
+@area Check
+@sizes 1920x1080
+# PC2-104: dozens of findings with no way to pick out the one that matters.
+click_text "Learn…"
+wait 15
+click_text "All lessons"
+wait 15
+click_text "Design review"
+wait 10
+click_text "Motor starter (example)"
+wait 8
+click_text "Pump station (example)"
+wait 5
+click_text "Open flawed project"
+wait 40
+key ctrl+k
+wait 4
+text EMC check
+wait 6
+key Enter
+wait 20
+shot findings
+check_layout
+click_text "EMC-11 (1)"
+wait 8
+shot one-rule
+check_layout

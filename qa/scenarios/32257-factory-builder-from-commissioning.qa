@@ -1,0 +1,24 @@
+@title Factory builder: Simulate > Site opens the builder from the Commissioning view too
+@area Schematic
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# PW-B-147: the menu entry did nothing in Commissioning, and the window only appeared after switching to Schematic.
+open crates/novo-tests/tests/golden/v0.1-motor-starter.novo
+wait 30
+key ctrl+k
+wait 6
+text Commissioning
+wait 8
+key Enter
+wait 20
+shot commissioning
+click_text Simulate
+wait 5
+click_text Site
+wait 5
+click_text "Factory builder"
+wait 30
+expect "Factory builder"
+expect "Machines"
+shot factory-builder-from-commissioning
+check_layout

@@ -40,8 +40,8 @@ mod tab_fit;
 mod tooltip;
 
 pub use dropdown::{
-    SEARCH_FROM, dropdown, dropdown_entry_rects, dropdown_of, dropdown_of_sized, dropdown_order,
-    dropdown_sized,
+    SEARCH_FROM, dropdown, dropdown_clipped, dropdown_entry_rects, dropdown_of, dropdown_of_sized,
+    dropdown_order, dropdown_sized,
 };
 pub use header::panel_header;
 pub use menu::{MAX_ROWS, MenuRow, context_menu, menu, overflow_start};

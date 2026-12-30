@@ -16,3 +16,6 @@ Info check.missing_part: =PMP+CAB-M2 has no part
 Info check.missing_part: =PMP+CAB-Q1 has no part
 Info check.missing_part: =PMP+CAB-Q2 has no part
 Info check.missing_part: =PMP+CAB-T1 has no part
+Info check.not_checked: 2 devices not checked for earth fault: wires without length or cross-section
+Info check.not_checked: 6 devices not checked for breaking capacity: not stated
+Info check.not_checked: 6 devices not checked for cable rating: no installation method on the wires

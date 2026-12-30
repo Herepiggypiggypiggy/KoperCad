@@ -1,17 +1,15 @@
 # ALU-308 Power quality and supply: redundant 24 V and the UPS.
 # Base: the pump station, page 1 (24 V from one supply -G1). Source: advanced-power-circuits-knowledge.md sections 4 and 9
 # (own words). Estimate, not a certification.
-# Works today: the symbols iec/supplies/power_supply_dc ("psu") and iec/supplies/redundancy_module ("red24") and the UPS symbols
-# (iec/sources/ups_1ph, ups_3ph, ups_dc, alias "ups") can be placed. GAP (control lane, 24 V budget and redundancy): no check
-# counts the units against the load (N+1), no check demands an OK signal per supply or an output breaker at 120 % of the unit
-# rating, and the live view does not model a supply that fails. Needed to flip to "ready": those checks (Check findings with a
-# location) plus a fault kind for a failed supply in FAULT_KINDS so a step can kill one in the live view; wiring of the module
-# is a drag and has no solve (manual).
+# The learner builds the redundant supply: a second breaker on L3 feeding a second unit, the old rail taken off -G1, the
+# decoupling module between both supplies and the +24V/0V arrows. Not modelled yet (the lesson says so and nothing here
+# depends on it): no check counts the units against the load (N+1), no check demands an OK signal per supply or an output
+# breaker at 120 % of the unit rating, and the live view cannot fail a supply.
 
 format = 1
 id = "alu-308-redundant-24v-ups"
-version = 1
-status = "draft"
+version = 2
+status = "ready"
 title = "Redundant 24 V and the UPS"
 title_nl = "Redundante 24 V en de UPS"
 summary = "Turn one 24 V supply into a redundant one with a decoupling module, size N+1 from the load, and see a UPS as a load upstream and a source downstream."
@@ -20,7 +18,7 @@ track = "machines"
 paths = [{ id = "power-quality", order = 50 }]
 order = 440
 level = "advanced"
-minutes = 25
+minutes = 30
 topics = ["24 V", "redundancy", "ups", "power supply"]
 needs = []
 next = ["alu-308-generator-supply"]
@@ -69,7 +67,7 @@ how = [
 how_nl = [
   "Kies wat de gezonde voeding ziet.",
 ]
-predict = { options = ["The healthy supply carries on alone", "The short drags the whole rail down", "Nothing, the supplies are identical"], options_nl = ["De gezonde voeding draait alleen door", "De kortsluiting trekt de hele rail omlaag", "Niets, de voedingen zijn identiek"], answer = 1, why = "A shorted output is a short on the shared rail. Joining outputs is not redundancy by itself. A decoupling module puts a diode or MOSFET in each path, so a failing supply is cut off and the other keeps the rail up.", why_nl = "Een kortgesloten uitgang is een kortsluiting op de gedeelde rail. Uitgangen koppelen is op zichzelf geen redundantie. Een ontkoppelmodule zet een diode of MOSFET in elk pad, zodat een falende voeding wordt losgekoppeld en de andere de rail houdt." }
+predict = { options = ["The healthy supply carries on alone", "The short drags the whole rail down", "Nothing, the supplies are identical"], options_nl = ["De gezonde voeding draait alleen door", "De kortsluiting trekt de rail omlaag", "Niets, de voedingen zijn identiek"], answer = 1, why = "A shorted output is a short on the shared rail. Joining outputs is not redundancy by itself. A decoupling module puts a diode or MOSFET in each path, so a failing supply is cut off and the other keeps the rail up.", why_nl = "Een kortgesloten uitgang is een kortsluiting op de gedeelde rail. Uitgangen koppelen is op zichzelf geen redundantie. Een ontkoppelmodule zet een diode of MOSFET in elk pad, zodat een falende voeding wordt losgekoppeld en de andere de rail houdt." }
 expect = { predicted = true }
 solve = [ { choose = 1 } ]
 
@@ -95,14 +93,66 @@ expect = { device = { symbol = "iec/supplies/power_supply_dc", at_least = 2 } }
 solve = [ { place = { symbol = "iec/supplies/power_supply_dc", page = "1", x = 168, y = 116 } } ]
 
 [[step]]
+id = "feed-psu"
+title = "Give it mains of its own"
+title_nl = "Geef hem een eigen voeding"
+text = """
+A second supply on the same breaker still dies with it. Feed **-T1** through a breaker of its own, from another phase: L3 and N, with its own PE.
+"""
+text_nl = """
+Een tweede voeding op dezelfde automaat valt ook mee uit. Voed **-T1** via een eigen automaat, van een andere fase: L3 en N, met eigen PE.
+"""
+how = [
+  "Tap {key:tool.place}, type **mcb 2p**, press Enter, click on ring 1 and press {key:edit.escape}.",
+  "Tap {key:tool.place}, type **feed**, press Enter, click on ring 2 and press {key:edit.escape}. The arrow gets a new name of its own.",
+  "Click the new arrow. In the Inspector (if it is folded under this card, click its title to open it) click the Potential field, select all with {key:edit.select_all}, type **L3** and press Enter.",
+  "KoperCAD joins pins that face each other, so **-F1** is already wired to the arrow and to **L** and **N** of **-T1**.",
+  "Drag from pin 3 of **-F1** to the N line just above pin 3 of **-Q10**. Then drag from **PE** of **-T1** to the PE line under the PE circle beside **-G1**.",
+]
+how_nl = [
+  "Tik op {key:tool.place}, typ **mcb 2p**, druk op Enter, klik op ring 1 en druk op {key:edit.escape}.",
+  "Tik op {key:tool.place}, typ **feed**, druk op Enter, klik op ring 2 en druk op {key:edit.escape}. De pijl krijgt een eigen nieuwe naam.",
+  "Klik op de nieuwe pijl. Klik in de Inspector (staat hij dichtgeklapt onder deze kaart, klik dan op zijn titel) op het veld Potential, selecteer alles met {key:edit.select_all}, typ **L3** en druk op Enter.",
+  "KoperCAD verbindt pinnen die tegenover elkaar staan, dus **-F1** zit al aan de pijl en aan **L** en **N** van **-T1**.",
+  "Sleep van pin 3 van **-F1** naar de N-lijn net boven pin 3 van **-Q10**. Sleep dan van **PE** van **-T1** naar de PE-lijn onder de PE-cirkel naast **-G1**.",
+]
+note = [ { at = { page = "1", x = 168, y = 88 }, text = "Breaker", text_nl = "Automaat" }, { at = { page = "1", x = 168, y = 72 }, text = "Feed", text_nl = "Voeding L3" } ]
+expect = { all = [ { potential = { wire = "-F1:1", is = "L3" } }, { wire = { from = "-F1:2", to = "-T1:L" } }, { wire = { from = "-F1:4", to = "-T1:N" } }, { potential = { wire = "-F1:3", is = "N" } }, { potential = { wire = "-T1:PE", is = "PE" } } ] }
+solve = [ { place = { symbol = "iec/protection/mcb_2p", page = "1", x = 168, y = 88 } }, { place = { symbol = "iec/connectivity/potential_feed", page = "1", x = 168, y = 72 } }, { set_potential = { feed_at = [168.0, 72.0], page = "1", chip = "L3" } }, { tee = { from = "-F1:3", onto = "-Q10:3", at = [128.0, 80.0] } }, { tee = { from = "-T1:PE", onto = "-G1:PE", at = [136.0, 116.0] } } ]
+
+[[step]]
+id = "unhook"
+title = "Take the rail off -G1"
+title_nl = "Haal de rail van -G1 af"
+text = """
+In a redundant circuit only the module feeds the 24 V rail, so the rail has to come off **-G1**. Delete its two wires and move the **+24V** and **0V** arrows down to make room.
+"""
+text_nl = """
+In een redundante schakeling voedt alleen de module de 24 V-rail, dus de rail moet van **-G1** af. Verwijder de twee draden en schuif de pijlen **+24V** en **0V** omlaag om ruimte te maken.
+"""
+how = [
+  "Click the wire under **L+** of **-G1** and press {key:edit.delete}. Do the same with the wire under **L-**.",
+  "Drag the **+24V** arrow down to ring 1, then the **0V** arrow to ring 2.",
+  "Press **Home** if the rings are below the view.",
+]
+how_nl = [
+  "Klik op de draad onder **L+** van **-G1** en druk op {key:edit.delete}. Doe hetzelfde met de draad onder **L-**.",
+  "Sleep de pijl **+24V** omlaag naar ring 1, en dan de pijl **0V** naar ring 2.",
+  "Druk op **Home** als de ringen onder het beeld vallen.",
+]
+note = [ { at = { page = "1", x = 128, y = 200 }, text = "+24V feed", text_nl = "Voeding +24V" }, { at = { page = "1", x = 136, y = 200 }, text = "0V feed", text_nl = "Voeding 0V" } ]
+expect = { all = [ { not = { potential = { wire = "-G1:L+", is = "+24V" } } }, { not = { potential = { wire = "-G1:L-", is = "0V" } } }, { not = { potential = { wire = "-G1:L-", is = "+24V" } } } ] }
+solve = [ { select = "feed:+24V" }, { command = "edit.delete" }, { select = "feed:0V" }, { command = "edit.delete" }, { place = { symbol = "iec/connectivity/potential_feed", page = "1", x = 128, y = 200, turns = 2 } }, { set_potential = { feed_at = [128.0, 200.0], page = "1", chip = "+24V" } }, { select = "-G1:L-~feed:+24V" }, { command = "edit.delete" }, { place = { symbol = "iec/connectivity/potential_feed", page = "1", x = 136, y = 200, turns = 2 } }, { set_potential = { feed_at = [136.0, 200.0], page = "1", chip = "0V" } } ]
+
+[[step]]
 id = "place-module"
 title = "Place the decoupling module"
 title_nl = "Plaats de ontkoppelmodule"
 text = """
-The redundancy module joins two 24 V inputs into one output and keeps one failing supply away from the other. Put it below the second supply, at the ring.
+The redundancy module joins two 24 V inputs into one output and keeps a failing supply away from the other. Put it at the ring, between **-G1** and the two arrows. KoperCAD joins the pins that face each other: **-G1** to **+IN1** and **-IN1**, and **+OUT** and **-OUT** to the arrows.
 """
 text_nl = """
-De redundantiemodule voegt twee 24 V-ingangen samen tot één uitgang en houdt een falerende voeding weg van de andere. Zet hem onder de tweede voeding, bij de ring.
+De redundantiemodule voegt twee 24 V-ingangen samen tot één uitgang en houdt een falende voeding weg van de andere. Zet hem bij de ring, tussen **-G1** en de twee pijlen. KoperCAD verbindt de pinnen die tegenover elkaar staan: **-G1** met **+IN1** en **-IN1**, en **+OUT** en **-OUT** met de pijlen.
 """
 how = [
   "Tap {key:tool.place}, type **red24**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
@@ -110,30 +160,31 @@ how = [
 how_nl = [
   "Tik op {key:tool.place}, typ **red24**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
 ]
-point = { at = { page = "1", x = 152, y = 156 } }
-note = [ { at = { page = "1", x = 152, y = 156 }, text = "Decoupling module", text_nl = "Ontkoppelmodule" } ]
-expect = { device = { symbol = "iec/supplies/redundancy_module" } }
-solve = [ { place = { symbol = "iec/supplies/redundancy_module", page = "1", x = 152, y = 156 } } ]
+point = { at = { page = "1", x = 120, y = 160 } }
+note = [ { at = { page = "1", x = 120, y = 160 }, text = "Decoupling module", text_nl = "Ontkoppelmodule" } ]
+expect = { all = [ { wire = { from = "-G1:L+", to = "-T2:+IN1" } }, { wire = { from = "-G1:L-", to = "-T2:-IN1" } }, { potential = { wire = "-T2:+OUT", is = "+24V" } }, { potential = { wire = "-T2:-OUT", is = "0V" } } ] }
+solve = [ { place = { symbol = "iec/supplies/redundancy_module", page = "1", x = 120, y = 160 } } ]
 
 [[step]]
-id = "wire-module"
-title = "Wire both supplies into the module"
-title_nl = "Bedraad beide voedingen in de module"
+id = "wire-in"
+title = "The second supply on its own inputs"
+title_nl = "De tweede voeding op eigen ingangen"
 text = """
-Each supply goes to its own pair of inputs, +IN1 and -IN1 for the first, +IN2 and -IN2 for the second. The output pair then feeds the 24 V rail. Never join the two supply outputs outside the module.
+**-G1** already sits on **+IN1** and **-IN1**. Bring **-T1** to **+IN2** and **-IN2**, and keep the two pairs apart: the module can only separate supplies that arrive separately. From then on either one may fail and the **+24V** rail stays up, as long as one alone can carry the load.
 """
 text_nl = """
-Elke voeding gaat naar zijn eigen paar ingangen, +IN1 en -IN1 voor de eerste, +IN2 en -IN2 voor de tweede. Het uitgangspaar voedt dan de 24 V-rail. Verbind de twee voedingsuitgangen nooit buiten de module.
+**-G1** zit al op **+IN1** en **-IN1**. Breng **-T1** naar **+IN2** en **-IN2** en houd de paren gescheiden: de module kan alleen voedingen scheiden die apart binnenkomen. Daarna mag een van beide uitvallen en blijft de **+24V**-rail onder spanning, zolang één alleen de belasting kan dragen.
 """
 how = [
-  "The new supply is wired already: its pins line up with +IN2 and -IN2.",
-  "Drag a wire from L+ of -G1 to +IN1, and one from L- of -G1 to -IN1.",
+  "Press **Home** to see the whole page.",
+  "Drag from **L+** of **-T1** to **+IN2**, and from **L-** of **-T1** to **-IN2**.",
 ]
 how_nl = [
-  "De nieuwe voeding is al bedraad: de pinnen staan recht boven +IN2 en -IN2.",
-  "Sleep een draad van L+ van -G1 naar +IN1 en een van L- van -G1 naar -IN1.",
+  "Druk op **Home** om de hele pagina te zien.",
+  "Sleep van **L+** van **-T1** naar **+IN2** en van **L-** van **-T1** naar **-IN2**.",
 ]
-manual = "four wire drags whose tags are assigned when the parts are placed; no script wires them yet"
+expect = { all = [ { wire = { from = "-T1:L+", to = "-T2:+IN2" } }, { wire = { from = "-T1:L-", to = "-T2:-IN2" } }, { not = { wire = { from = "-G1:L+", to = "-T1:L+" } } } ] }
+solve = [ { wire = ["-T1:L+", "-T2:+IN2"] }, { wire = ["-T1:L-", "-T2:-IN2"] } ]
 
 [[step]]
 id = "sizing"
@@ -212,8 +263,8 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can design a redundant 24 V supply with a decoupling module, count N+1 from the load, protect each output and name the UPS's two roles. KoperCAD does not yet count the units or fail a supply in the live view; you check that by hand.
+You know what a redundant 24 V supply needs: a decoupling module that alone feeds the rail, mains for each supply, N+1 units counted from the load and, with three or more, an output breaker each. KoperCAD does not yet count the units or fail a supply in the live view; you check that by hand.
 """
 text_nl = """
-Je kunt een redundante 24 V-voeding ontwerpen met een ontkoppelmodule, N+1 tellen uit de belasting, elke uitgang beveiligen en de twee rollen van een UPS benoemen. KoperCAD telt de eenheden nog niet en laat in de live-weergave nog geen voeding uitvallen; dat controleer je zelf.
+Je weet wat een redundante 24 V-voeding nodig heeft: een ontkoppelmodule die als enige de rail voedt, netspanning voor elke voeding, N+1 eenheden geteld uit de belasting en, bij drie of meer, per uitgang een beveiliging. KoperCAD telt de eenheden nog niet en laat in de live-weergave geen voeding uitvallen; dat controleer je zelf.
 """

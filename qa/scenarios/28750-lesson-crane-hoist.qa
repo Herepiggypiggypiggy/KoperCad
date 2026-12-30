@@ -15,6 +15,8 @@ wait 6
 wait 12
 shot 01-live-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 up
 expect "Goal: lift with the brake released"
 shot 02-up-card
@@ -25,6 +27,8 @@ wait 8
 wait 12
 shot 02-up-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 release
 expect "Let go: the brake sets"
 shot 03-release-card
@@ -33,6 +37,8 @@ wait 8
 wait 12
 shot 03-release-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 down
 expect "Down releases the brake too"
 shot 04-down-card
@@ -41,6 +47,8 @@ wait 8
 wait 12
 shot 04-down-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 limit
 expect "The lower end limit"
 shot 05-limit-card
@@ -49,6 +57,8 @@ wait 8
 wait 12
 shot 05-limit-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 estop-reset
 expect "The limit clears"
 shot 06-estop-reset-card
@@ -57,6 +67,8 @@ wait 8
 wait 12
 shot 06-estop-reset-after
 check_layout
+try click_text "Next"
+wait 12
 note step 7 estop
 expect "The emergency stop"
 shot 07-estop-card
@@ -65,13 +77,14 @@ wait 8
 wait 12
 shot 07-estop-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 limits
 expect "What this drawing does not cover"
 shot 08-limits-card
 wait 12
 shot 08-limits-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

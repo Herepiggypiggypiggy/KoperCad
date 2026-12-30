@@ -68,6 +68,10 @@ text_nl = "Repareer het"
 text = "Do it for me"
 text_nl = "Doe het voor mij"
 
+[do_it_stuck]
+text = "I can't do this step for you. Do it by hand as written above, or press Skip step."
+text_nl = "Ik kan deze stap niet voor je doen. Doe hem met de hand zoals hierboven staat, of druk op Stap overslaan."
+
 [skip_step]
 text = "Skip step"
 text_nl = "Stap overslaan"
@@ -115,6 +119,22 @@ text_nl = "Alle lessen"
 [done]
 text = "Done"
 text_nl = "Klaar"
+
+[cheer_title]
+text = "Lesson complete"
+text_nl = "Les afgerond"
+
+[cheer_count]
+text = "{done} of {total} lessons done"
+text_nl = "{done} van {total} lessen afgerond"
+
+[cheer_above]
+text = "{n} more above"
+text_nl = "nog {n} hierboven"
+
+[cheer_below]
+text = "{n} more below"
+text_nl = "nog {n} hieronder"
 
 [course_done]
 text = "Course finished: {title}."
@@ -208,9 +228,17 @@ text_nl = "Terug naar mijn werk"
 text = "Finished: {title}"
 text_nl = "Af: {title}"
 
+[continue_named]
+text = "Continue: {lesson}"
+text_nl = "Doorgaan: {lesson}"
+
 [continue_line]
 text = "Continue: {lesson} (step {n} of {total})"
 text_nl = "Doorgaan: {lesson} (stap {n} van {total})"
+
+[held_on_open]
+text = "This was already so when the step opened. Read it, then press Next."
+text_nl = "Dit was al zo toen de stap openging. Lees het en druk dan op Volgende."
 
 [lesson_resumed]
 text = "Your drawing from last time is open. Restart lesson on the card starts again from a fresh example."
@@ -223,6 +251,10 @@ text_nl = "Les: {title}"
 [no_match]
 text = "No lesson matches. Try fewer words."
 text_nl = "Geen les gevonden. Probeer minder woorden."
+
+[no_match_drafts]
+text = "Only draft lessons match ({n}). They are not finished yet."
+text_nl = "Alleen conceptlessen gevonden ({n}). Die zijn nog niet af."
 
 [early_access]
 text = "Early access"

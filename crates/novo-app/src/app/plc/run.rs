@@ -139,6 +139,8 @@ const MIXING_LINE: &str = include_str!("../../../../../examples/plc-cabinet/plc/
 #[derive(Default)]
 pub(crate) struct PlcRun {
     pub(in crate::app) window: bool,
+    /// The control a lesson step that just opened points at: scrolled into view once.
+    pub(in crate::app) reveal: Option<String>,
     text: String,
     path: Option<PathBuf>,
     /// The parse error of the last Run, with its place.
@@ -197,6 +199,17 @@ fn io_map(project: &Project, index: &PlcIndex) -> (IoMap, Vec<String>) {
         );
     }
     (map, notes)
+}
+
+/// The height of the program box in a window that shows `visible` points: a share of it, and
+/// never less than the usual size. A running program leaves more room for what it does.
+fn program_height(visible: f32, running: bool) -> f32 {
+    let (least, share) = if running {
+        (120.0, 0.25)
+    } else {
+        (260.0, 0.45)
+    };
+    (visible * share).max(least)
 }
 
 impl PlcRun {
@@ -324,6 +337,11 @@ impl NovoApp {
     pub(in crate::app) fn open_plc_program(&mut self) {
         if !self.wb.live.on {
             self.toggle_live();
+            // The live view came on by itself: say why, and why something may be pulled in.
+            self.message(
+                Level::Info,
+                "Live view switched on for the PLC program. The program drives its outputs, so a relay can pull in before you press anything.",
+            );
         }
         self.wb.live.plc.window = true;
     }
@@ -444,12 +462,13 @@ impl NovoApp {
         let mut open = true;
         let mut action = None::<PlcAction>;
         // Where the controls a lesson points at were drawn this frame.
+        let mut typed = false;
         let mut spots: Vec<(&str, egui::Rect, &str, bool)> = Vec::new();
         let plc = &mut self.wb.live.plc;
         crate::app::panel::dialog(ctx, "PLC program", [600.0, 700.0])
             .open(crate::app::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     if ui.button("Open…").clicked() {
                         action = Some(PlcAction::Open);
                     }
@@ -510,9 +529,9 @@ impl NovoApp {
                         );
                     }
                 });
-                ui.horizontal(|ui| {
-                    // "Training plants…" lives on the Run row: the file row is already as wide as the
-                    // docked window at 1366 px, and a wrapped row would push the program box down.
+                ui.horizontal_wrapped(|ui| {
+                    // "Training plants…" lives on the Run row. The row wraps: at 1350 px the scans
+                    // counter and the last button were cut off (walk row B7-255).
                     let plants_label = if plc.running { "Plants…" } else { "Training plants…" };
                     if plc.running {
                         if widgets::primary_button(ui, "■ Stop").clicked() {
@@ -538,11 +557,17 @@ impl NovoApp {
                         plc.plant.open = true;
                     }
                     if let Some(l) = plc.looped.as_ref().filter(|_| plc.running) {
-                        ui.weak(format!(
-                            "{} scans · {} outputs on",
+                        let on = l.bench.outputs_on().len();
+                        let count = format!(
+                            "{} scans · {on} {} on",
                             l.bench.runtime().scans(),
-                            l.bench.outputs_on().len()
-                        ));
+                            if on == 1 { "output" } else { "outputs" }
+                        );
+                        // On one line: in a narrow window "on" wrapped under the rest.
+                        ui.add(
+                            egui::Label::new(egui::RichText::new(count).weak())
+                                .wrap_mode(egui::TextWrapMode::Extend),
+                        );
                     }
                 });
                 if let Some(e) = &plc.error {
@@ -568,18 +593,25 @@ impl NovoApp {
                     };
                     note_row(ui, Severity::Yellow, false, n, &[fix.to_owned()]);
                 }
+                // The program box grows with the window: an enlarged window is for reading
+                // the program.
+                let text_height = program_height(ui.clip_rect().height(), plc.running);
+                let row_height = ui.text_style_height(&egui::TextStyle::Monospace);
                 egui::ScrollArea::vertical()
                     .id_salt("plc_text")
-                    .max_height(if plc.running { 120.0 } else { 260.0 })
+                    .max_height(text_height)
                     .show(ui, |ui| {
                         let editor = ui.add(
                             egui::TextEdit::multiline(&mut plc.text)
                                 .code_editor()
-                                .desired_rows(12)
+                                .desired_rows(((text_height / row_height) as usize).max(12))
                                 .desired_width(f32::INFINITY)
                                 .hint_text("Structured Text or ladder; press Example to see both"),
                         );
                         spots.push(("plc.text", editor.rect, "Program text", editor.clicked()));
+                        // A lesson's "write the program" step is done when what was
+                        // typed reads as a program, not when the box was clicked.
+                        typed = editor.changed() && Program::parse(&plc.text).is_ok();
                     });
                 if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
                     super::bench_ui::sequence(ui, looped.bench.runtime());
@@ -596,9 +628,23 @@ impl NovoApp {
                 if let Some(looped) = plc.looped.as_mut().filter(|_| plc.running) {
                     monitor(ui, looped);
                 }
+                if let Some(spot) = plc
+                    .reveal
+                    .as_deref()
+                    .and_then(|want| spots.iter().find(|s| s.0 == want))
+                {
+                    ui.scroll_to_rect(spot.1, Some(egui::Align::Center));
+                    plc.reveal = None;
+                }
+                // A control scrolled out of the window gets no ring: it would lie on
+                // whatever is drawn in its place (PC2-291).
+                spots.retain(|s| s.3 || ui.is_rect_visible(s.1));
             });
         if !open {
             self.wb.live.plc.window = false;
+        }
+        if typed {
+            self.learn_signal("plc_program_typed");
         }
         for (id, rect, label, clicked) in spots {
             self.anchor_clicked(id, rect, label, clicked);
@@ -1074,5 +1120,18 @@ mod tests {
         plc.run(p.doc.project(), &FromKey);
         assert!(plc.is_running());
         assert_eq!(plc.notes.len(), 2, "{:?}", plc.notes);
+    }
+}
+
+#[cfg(test)]
+mod height_tests {
+    use super::program_height;
+
+    #[test]
+    fn the_program_box_grows_with_the_window_and_keeps_its_usual_size() {
+        assert_eq!(program_height(400.0, false), 260.0);
+        assert_eq!(program_height(400.0, true), 120.0);
+        assert!((program_height(1000.0, false) - 450.0).abs() < 1e-3);
+        assert!((program_height(1000.0, true) - 250.0).abs() < 1e-3);
     }
 }

@@ -106,16 +106,16 @@ text_nl = """
 Het venster bouwt het project met fouten en beoordeelt je bevindingen. Er verandert niets aan de tekening.
 """
 how = [
-  "Press Design review at the bottom of the Learn window, or press {key:view.command_palette} and type design review.",
+  "Press {key:view.command_palette}, type **design review** and press Enter.",
 ]
 how_nl = [
-  "Druk onderaan het Learn-venster op Design review, of druk op {key:view.command_palette} en typ design review.",
+  "Druk op {key:view.command_palette}, typ **design review** en druk op Enter.",
 ]
 hints = [
-  "The button sits in the footer of the Learn window, beside Reload.",
+  "Without a lesson open, the same button sits under All lessons.",
 ]
 hints_nl = [
-  "De knop staat in de voet van het Learn-venster, naast Reload.",
+  "Zonder open les staat dezelfde knop onder All lessons.",
 ]
 expect = { command = "help.design_review" }
 solve = [ { command = "help.design_review" } ]
@@ -280,11 +280,11 @@ text_nl = """
 Zet na de tweede poging van de junior de lijst met gemiste aan: ze voegt de zin toe die zegt wat er was geplant. Gebruik haar om het ene te bespreken dat de junior nog niet ziet.
 """
 how = [
-  "Open the Design review window again with Design review in the Learn footer.",
+  "Open the Design review window again: press {key:view.command_palette} and type design review.",
   "Tick Show what I missed and press Grade again.",
 ]
 how_nl = [
-  "Open het venster Design review opnieuw met Design review in de voet van het Learn-venster.",
+  "Open het venster Design review opnieuw: druk op {key:view.command_palette} en typ design review.",
   "Zet Show what I missed aan en druk opnieuw op Grade.",
 ]
 hints = [

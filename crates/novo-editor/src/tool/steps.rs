@@ -94,6 +94,14 @@ impl Editor {
         true
     }
 
+    /// The pointer is not over the drawing: with the Select tool nothing is
+    /// under it, so a pin it passed last no longer counts as hovered.
+    pub fn pointer_left(&mut self) {
+        if matches!(self.tool, Tool::Select) {
+            self.target = None;
+        }
+    }
+
     /// Another page was opened (or the document replaced): everything that
     /// refers to the old page's objects goes. The tool is left (a move in
     /// hand, a wire in progress, a placement and its proposals), and the

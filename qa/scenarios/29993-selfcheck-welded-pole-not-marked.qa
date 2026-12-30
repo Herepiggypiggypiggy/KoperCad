@@ -1,0 +1,17 @@
+@title Live view: the unhinted fault self-check does not mark the welded contactor pole
+@area Learn
+@sizes 1366x768 1920x1080
+# PC2-62: all three K3 dots got an amber ring, which gave the welded pole away.
+key ctrl+k
+wait 4
+text "Aluminium self-check: two faults"
+wait 6
+key Enter
+wait_s 40
+expect "Live view on"
+key shift+l
+wait 30
+key PageDown
+wait 20
+shot a-live
+check_layout

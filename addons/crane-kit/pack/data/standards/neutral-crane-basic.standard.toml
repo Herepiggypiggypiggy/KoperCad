@@ -526,6 +526,20 @@ y_mm = 244
 [[frame.guide]]
 role = "function-text"
 y_mm = 270
+# Rows of a control sheet: conditions above the coil they switch.
+[[frame.guide]]
+role = "control-enable"
+y_mm = 104
+[[frame.guide]]
+role = "control-condition"
+y_mm = 150
+[[frame.guide]]
+role = "control-load"
+y_mm = 204
+# The foot row of a sheet without cables: high enough that its wiring stays above the text.
+[[frame.guide]]
+role = "foot-row"
+y_mm = 212
 [frame.project_data]
 customer_name = "{customer}"
 address = "--"

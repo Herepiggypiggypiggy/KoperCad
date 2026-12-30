@@ -13,7 +13,7 @@ level = "beginner"
 minutes = 5
 topics = ["cables", "cores", "cable diagram", "lead"]
 needs = ["first-strip"]
-next = ["motor-starter"]
+next = ["first-checks"]
 project = "@example"
 page = "Main circuit"
 
@@ -49,10 +49,10 @@ text_nl = """
 KoperCAD toont elke kabel in een tabel onder het blad, met elk van zijn aders.
 """
 how = [
-  "Press {key:view.cables_drawer}, or click the Cables tab at the bottom of the window.",
+  "Click the drawing once, then press {key:view.cables_drawer}. Or click the Cables icon in the bar at the bottom; point at an icon to see its name.",
 ]
 how_nl = [
-  "Druk op {key:view.cables_drawer}, of klik onderin op het tabblad Cables.",
+  "Klik eerst op de tekening en druk op {key:view.cables_drawer}. Of klik op het icoon Cables in de balk onderin; wijs een icoon aan om de naam te zien.",
 ]
 expect = { command = "view.cables_drawer" }
 solve = [ { command = "view.cables_drawer" } ]
@@ -62,23 +62,24 @@ id = "read"
 title = "Read the cores"
 title_nl = "Lees de aders"
 text = """
-Each core has a colour and says what it carries. Find the core that carries PE, the earth, and see what colour it is.
+Each core has a colour code, such as BK for black.
 """
 text_nl = """
-Elke ader heeft een kleur en zegt wat hij voert. Zoek de ader die PE voert, de aarde, en kijk welke kleur hij heeft.
+Elke ader heeft een kleurcode, zoals BK voor zwart.
 """
-how = [
-  "Click the cable **=A1-W1** in the list.",
-  "Scroll the right half of the drawer down to its cores and find the one marked PE.",
-  "Press {ui:build_order.next} when you know its colour.",
-]
-how_nl = [
-  "Klik op de kabel **=A1-W1** in de lijst.",
-  "Scroll de rechterhelft van de lade omlaag naar zijn aders en zoek die met PE.",
-  "Druk op {ui:build_order.next} als je zijn kleur weet.",
-]
+how = ["Click **=A1-W1** in the list.", "Find the core with potential PE (scroll down if needed) and pick its colour."]
+how_nl = ["Klik op **=A1-W1** in de lijst.", "Zoek de ader met potentiaal PE (scroll zo nodig omlaag) en kies zijn kleur."]
+expect = { predicted = true }
 pause = true
-manual = "A reading step: the learner reads the cable table by eye; nothing persists to check."
+solve = [ { choose = 1 } ]
+hints = ["The PE core is the last row, with the code GNYE."]
+hints_nl = ["De PE-ader is de laatste rij, met de code GNYE."]
+[step.predict]
+options = ["Blue, like neutral", "Green and yellow", "Black, like phase"]
+options_nl = ["Blauw, als nul", "Groen en geel", "Zwart, als fase"]
+answer = 1
+why = "GNYE is green and yellow, the earth core."
+why_nl = "GNYE is groen en geel, de aardader."
 
 [[step]]
 id = "done"

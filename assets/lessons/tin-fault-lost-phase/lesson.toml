@@ -77,7 +77,7 @@ how_nl = [
 ]
 pause = true
 expect = { predicted = true }
-solve = [ { choose = 1 } ]
+solve = [ { live_pole = { device = "-S1" } }, { choose = 1 } ]
 [step.predict]
 options = ["U1 dead: no phase before the fuses, so nothing after them is live either", "V1 dead: phase present on the -K1 input, none on its output side", "V1 live but weak: the voltage is low on all three terminals"]
 options_nl = ["U1 dood: geen fase voor de zekeringen, dus erna is ook niets onder spanning", "V1 dood: fase aanwezig op de ingang van -K1, geen op de uitgangskant", "V1 onder spanning maar zwak: de spanning is laag op alle drie de klemmen"]
@@ -135,7 +135,7 @@ hints_nl = [
   "Volg de dode fase omhoog vanaf de motorklem tot de spanning terug is.",
   "De spanning staat op de ingangspen van de contactorpool en is weg op zijn uitgangspen: de contactor -K1.",
 ]
-expect = { predicted = true }
+expect = { predicted_right = true }
 pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
@@ -152,8 +152,8 @@ options_nl = [
   "Het overstroomrelais -F2",
 ]
 answer = 2
-why = "The contactor -K1 is where the fault is. The Inspector may show a longer name such as =A1+CAB-F2: the tag is the short part."
-why_nl = "De fout zit bij de contactor -K1. De Inspector kan een langere naam tonen, zoals =A1+CAB-F2: de tag is het korte deel."
+why = "The contactor -K1 is where the fault is. The Inspector may show a longer name such as =A1+CAB-K1: the tag is the short part."
+why_nl = "De fout zit bij de contactor -K1. De Inspector kan een langere naam tonen, zoals =A1+CAB-K1: de tag is het korte deel."
 
 [[step]]
 id = "repair"
@@ -216,8 +216,8 @@ id = "report-back"
 title = "Write the fault report"
 title_nl = "Schrijf het storingsrapport"
 text = """
-A good fault report has four lines: what the operator saw, what kind of fault it is, which device, and what was done. Write it for this one: which pole of which device, and why a motor that hums on two phases is stopped at once instead of left running.
+A good fault report has four lines: what the operator saw, what kind of fault it is, which device, and what was done. Write it on paper for this one: which pole of which device, and why a motor that hums on two phases is stopped at once instead of left running.
 """
 text_nl = """
-Een goed storingsrapport heeft vier regels: wat de bediener zag, wat voor fout het is, welk apparaat en wat er is gedaan. Schrijf het voor deze fout: welke pool van welk apparaat, en waarom een motor die op twee fasen bromt meteen wordt gestopt in plaats van doorgelaten.
+Een goed storingsrapport heeft vier regels: wat de bediener zag, wat voor fout het is, welk apparaat en wat er is gedaan. Schrijf het op papier voor deze fout: welke pool van welk apparaat, en waarom een motor die op twee fasen bromt meteen wordt gestopt in plaats van doorgelaten.
 """

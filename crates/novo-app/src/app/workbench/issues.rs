@@ -20,6 +20,8 @@ pub(crate) struct IssueState {
     /// The outline was asked for (rail button, shortcut) in this frame: the
     /// same click is not a click "elsewhere" for the flyout that was open.
     pub(in crate::app) outline_asked: bool,
+    /// The waive form just opened: put the cursor in its reason box.
+    pub(in crate::app) waive_focus: bool,
     /// Where the failed-jobs triangle was drawn last frame (lane T12).
     pub(in crate::app) job_pill_rect: eframe::egui::Rect,
     /// The outline's Issues filter chips: errors, warnings, infos shown.
@@ -33,6 +35,10 @@ pub(crate) struct IssueState {
     pub(in crate::app) row_width: f32,
     /// F8 position in the problem list.
     pub(in crate::app) at: Option<usize>,
+    /// The text the last jump to a problem said, and the symbol it selected.
+    /// While both still stand the status bar shows that text, not the
+    /// selection's cross references.
+    pub(in crate::app) jumped: Option<(String, novo_core::SymbolId)>,
     /// The problem row just chosen: its index in the list, when it was
     /// chosen, the project revision, and whether the list scrolled to it.
     pub(in crate::app) flash: Option<(usize, std::time::Instant, u64, bool)>,
@@ -56,12 +62,14 @@ impl Default for IssueState {
             last_total: None,
             pill_rect: eframe::egui::Rect::NOTHING,
             outline_asked: false,
+            waive_focus: false,
             job_pill_rect: eframe::egui::Rect::NOTHING,
             filter: [true; 3],
             plate_only: None,
             row_heights: std::collections::HashMap::new(),
             row_width: 0.0,
             at: None,
+            jumped: None,
             flash: None,
             waiving: None,
             waiver_author: String::new(),

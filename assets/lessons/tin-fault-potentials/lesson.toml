@@ -70,10 +70,10 @@ text_nl = """
 De live-weergave kan zeggen waarom een draad of een apparaat onder spanning staat of dood is. Zet de vraag aan.
 """
 how = [
-  "Open the Simulate menu and choose the Why is it lit or dead question.",
+  "Open the Simulate menu and choose Why is this lit or dead?",
 ]
 how_nl = [
-  "Open het menu Simulate en kies de vraag Why is it lit or dead.",
+  "Open het menu Simulate en kies Why is this lit or dead?",
 ]
 hints = [
   "You can also search for the question with the command search.",
@@ -107,8 +107,8 @@ solve = [ { select = "-K1" }, { choose = 1 } ]
 options = ["The fuse -F3 has blown, so the whole control circuit is dead", "The overload relay has tripped", "Its coil is off: no voltage reaches the coil at all"]
 options_nl = ["De zekering -F3 is doorgebrand, dus het hele stuurcircuit is dood", "Het overstroomrelais is uitgeschakeld", "De spoel is uit: er komt helemaal geen spanning bij de spoel"]
 answer = 2
-why = "The answer for -K1 says its coil is off: the coil gets no voltage. That tells you the fault is before the coil, so next you look for where the voltage stops. It does not say which device caused it. A blown -F3 or a tripped overload relay are possible causes, but the answer names neither, and guessing one now would skip the search."
-why_nl = "Het antwoord voor -K1 zegt dat zijn spoel uit is: de spoel krijgt geen spanning. Dat zegt dat de fout voor de spoel zit, dus je zoekt daarna waar de spanning ophoudt. Het zegt niet welk toestel de oorzaak is. Een doorgebrande -F3 of een uitgeschakeld overstroomrelais zijn mogelijke oorzaken, maar het antwoord noemt geen van beide, en nu een gok doen slaat het zoeken over."
+why = "The answer for -K1 says its coil is off: the coil gets no voltage. That tells you the fault is before the coil, so next you look for where the voltage stops. It also names the open contact -S0 that cuts the coil off. Take that as a lead, not as proof: a blown -F3 or a tripped overload relay would also leave the coil dead, so check on the wires where the voltage really stops."
+why_nl = "Het antwoord voor -K1 zegt dat zijn spoel uit is: de spoel krijgt geen spanning. Dat zegt dat de fout voor de spoel zit, dus je zoekt daarna waar de spanning ophoudt. Het noemt ook het open contact -S0 dat de spoel afsnijdt. Neem dat als aanwijzing, niet als bewijs: een doorgebrande -F3 of een uitgeschakeld overstroomrelais laat de spoel ook dood, dus controleer op de draden waar de spanning echt ophoudt."
 
 [[step]]
 id = "where"

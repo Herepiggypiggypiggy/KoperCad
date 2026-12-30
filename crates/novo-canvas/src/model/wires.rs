@@ -240,8 +240,12 @@ impl PageScene {
             } else {
                 (Vec2::new(gap, 0.0), Anchor::CenterLeft)
             };
-            item.labels
-                .push(Label::new(p + off, name, self.style.tag_height).anchored(anchor));
+            item.labels.push(
+                Label::new(p + off, name, self.style.tag_height)
+                    .anchored(anchor)
+                    // The default label colour is black, unreadable on the dark sheet (PW-B-069).
+                    .colored(self.style.tag_color),
+            );
         }
         self.put(id.into(), item);
     }
@@ -518,7 +522,7 @@ impl PageScene {
         if let Some(n) = w.number.as_deref().filter(|n| !n.is_empty()) {
             // On the wires of a cable the number steps back along the wire, so the tag (which
             // slides the other way) leaves a gap to every number beside it (L4-03).
-            let back = if cable.is_some() { -1.5 } else { 0.0 };
+            let back = if cable.is_some() { -3.0 } else { 0.0 };
             let label = Label::new(Vec2::ZERO, n, self.style.wire_number_height)
                 .secondary()
                 .colored(self.style.wire.color);
@@ -556,12 +560,22 @@ impl PageScene {
             // (L4-03). Kept inside the run.
             let len = s0.distance(s1);
             let text_len = tag.chars().count() as f32 * self.style.wire_number_height * 0.6;
-            // The last millimetre stays free: a terminal prints its name there.
+            // The end stays free: a terminal prints its name there, and its letters reach
+            // back to the wire's end (PW-C-003).
             let slide = (text_len * 0.5 + 1.5)
-                .min((len - text_len) * 0.5 - 1.0)
+                .min((len - text_len) * 0.5 - 2.5)
                 .max(0.0);
             let vertical = (s1 - s0).y.abs() > (s1 - s0).x.abs();
-            let label = if vertical {
+            let label = if vertical && len < text_len + 1.0 {
+                // Too short to carry the tag along it: level, left of the cores and clear of
+                // this wire's number (PW-A-040).
+                Label::new(
+                    mid + Vec2::new(-4.0, 0.0),
+                    tag,
+                    self.style.wire_number_height,
+                )
+                .anchored(Anchor::CenterRight)
+            } else if vertical {
                 Label::new(
                     mid + Vec2::new(1.2, slide),
                     tag,

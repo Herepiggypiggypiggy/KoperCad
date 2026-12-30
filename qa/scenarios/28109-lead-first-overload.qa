@@ -1,5 +1,6 @@
 @title Lesson walk: first-overload
 @area Learn
+@auto_next
 @sizes 1366x768
 @env KOPERCAD_MENU_NAMES=1
 fresh
@@ -21,6 +22,8 @@ click_sheet 40 136
 wait 20
 shot 03-running
 check_layout
+# The start step waits for Next before the overload trips.
+click_text "Next"
 wait 20
 shot 04-tripped
 check_layout
@@ -47,12 +50,9 @@ click_text "Defects and walk-throughs"
 wait 20
 shot 09-defects
 check_layout
-click 1351 597
-wait 20
-shot 09a-floated
-click 889 351
+# The card is found by its field, not by fixed positions, which go stale as cards change.
+click_anchor defects.guess
 wait 10
-shot 09b-list
 text -F2
 wait 10
 shot 09c-chosen
@@ -61,9 +61,8 @@ wait 20
 
 shot 10-repaired
 check_layout
-click_text "Live potentials"
-wait 10
-hold_text "Hold to press" #2
+# The Live card opens again by itself after the repair.
+hold_badge -S1
 wait 60
 release
 wait 20

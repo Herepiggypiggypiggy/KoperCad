@@ -2,7 +2,7 @@
 # to the coil -K1:A1 is missing (wire 47 of cross-references/finished.json).
 format = 1
 id = "coil-wont-pull-in"
-version = 1
+version = 2
 status = "early"
 kind = "challenge"
 title = "The contactor never pulls in"

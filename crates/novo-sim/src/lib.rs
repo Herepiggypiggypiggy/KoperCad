@@ -37,7 +37,9 @@ pub mod pins;
 mod plc;
 pub mod program;
 pub mod protection;
+mod pull_in;
 pub mod recorder;
+pub mod recorder_measure;
 pub mod scenario;
 pub mod study;
 pub mod timing;
@@ -53,7 +55,7 @@ pub use coupling::{
 };
 pub use devices::{
     DeviceStates, Direction, MotorRun, TimerKind, TimerProgress, device_states, is_lamp, is_motor,
-    lamp_color, timer_progress,
+    lamp_color, phase_number, timer_progress,
 };
 pub use plc::{inputs_seen, is_plc_input, is_plc_output, output_drives};
 
@@ -180,16 +182,56 @@ pub fn solve_with(
     drives: &[(Endpoint, PotentialId)],
     defects: &Defects,
 ) -> Solution {
+    let wiring = Wiring::of(project, netlist);
+    settle_supplies(project, netlist, state, drives, defects, &wiring).0
+}
+
+/// What the drawing alone decides about its supplies, whatever is switched: the converters and
+/// the outlets. A run that solves one drawing many times finds it once.
+#[derive(Debug)]
+pub(crate) struct Wiring {
+    gates: Vec<Gate>,
+    outlets: outlet::Outlets,
+}
+
+impl Wiring {
+    pub(crate) fn of(project: &Project, netlist: &Netlist) -> Self {
+        let gates = converter_gates(project, netlist);
+        let outlets = outlet::find(project, netlist, &gates);
+        Self { gates, outlets }
+    }
+}
+
+/// [`solve_with`] for a caller that already has the drawing's [`Wiring`].
+pub(crate) fn solve_wired(
+    project: &Project,
+    netlist: &Netlist,
+    state: &PoleState,
+    drives: &[(Endpoint, PotentialId)],
+    defects: &Defects,
+    wiring: &Wiring,
+) -> Solution {
+    settle_supplies(project, netlist, state, drives, defects, wiring).0
+}
+
+/// [`solve_with`], with which supply names behind a switch or power supply stand.
+fn settle_supplies(
+    project: &Project,
+    netlist: &Netlist,
+    state: &PoleState,
+    drives: &[(Endpoint, PotentialId)],
+    defects: &Defects,
+    wiring: &Wiring,
+) -> (Solution, Vec<bool>) {
     // A converter or transformer whose input is wired gives its output only while the input
     // carries something, and a supply named again behind a switch is fed through that switch
     // (see [`outlet`]): solve, see which of them are fed, solve again until it settles (a
     // converter can feed the input of the next one). Without either this is one pass.
-    let gates = converter_gates(project, netlist);
-    let outlets = outlet::find(project, netlist, &gates);
+    let Wiring { gates, outlets } = wiring;
     let mut active: std::collections::BTreeSet<novo_core::SymbolId> = Default::default();
     let mut fed = outlets.fed(state, None);
     let mut solution = solve_pass(
-        project, netlist, state, drives, defects, &gates, &active, &outlets, &fed,
+        project, netlist, state, drives, defects, gates, &active, outlets, &fed,
     );
     for _ in 0..gates.len() + outlets.len() {
         let next: std::collections::BTreeSet<novo_core::SymbolId> = gates
@@ -198,6 +240,7 @@ pub fn solve_with(
                 g.inputs
                     .iter()
                     .all(|&n| !matches!(solution.nets[n], Live::Dead))
+                    && g.commanded(project, netlist, state, drives, &solution)
             })
             .map(|g| g.symbol)
             .collect();
@@ -207,19 +250,111 @@ pub fn solve_with(
         }
         (active, fed) = (next, next_fed);
         solution = solve_pass(
-            project, netlist, state, drives, defects, &gates, &active, &outlets, &fed,
+            project, netlist, state, drives, defects, gates, &active, outlets, &fed,
         );
     }
-    solution
+    (solution, fed)
 }
 
 /// A source device whose output exists only while its input is live: the nets of its wired
 /// input pins.
+#[derive(Clone, Debug)]
 struct Gate {
     symbol: novo_core::SymbolId,
     inputs: Vec<usize>,
     /// The nets of its output pins, to which a drawing may give a supply's name.
     outputs: Vec<usize>,
+    /// A frequency drive (see [`motors_waiting`]).
+    drive: bool,
+    /// The nets of a drawn run command: the drive's `U1:DI1`, fed through contacts. Empty
+    /// when the drawing draws none; the drive then runs on its supply alone.
+    command: Vec<usize>,
+}
+
+impl Gate {
+    /// Whether the drive has its run command: a DC supply (or a driven output) reaches the
+    /// drawn input through closed contacts.
+    fn commanded(
+        &self,
+        project: &Project,
+        netlist: &Netlist,
+        state: &PoleState,
+        drives: &[(Endpoint, PotentialId)],
+        solution: &Solution,
+    ) -> bool {
+        if self.command.is_empty() {
+            return true;
+        }
+        let mut reached: std::collections::BTreeSet<usize> = self.command.iter().copied().collect();
+        through_closed_poles(project, netlist, state, &mut reached);
+        let dc = |p: PotentialId| {
+            project
+                .potential(p)
+                .is_some_and(|p| p.kind == novo_core::PotentialKind::DcPositive)
+        };
+        reached
+            .iter()
+            .any(|&n| solution.nets[n].potential().is_some_and(dc))
+            || drives.iter().any(|&(pin, p)| {
+                dc(p)
+                    && netlist
+                        .net_of(pin)
+                        .is_some_and(|n| reached.contains(&(n.0 as usize)))
+            })
+    }
+}
+
+/// Grows `reached` over every closed pole that touches it.
+fn through_closed_poles(
+    project: &Project,
+    netlist: &Netlist,
+    state: &PoleState,
+    reached: &mut std::collections::BTreeSet<usize>,
+) {
+    let net = |symbol, pin| {
+        netlist
+            .net_of(Endpoint::pin(symbol, pin))
+            .map(|n| n.0 as usize)
+    };
+    loop {
+        let before = reached.len();
+        for symbol in project.symbols() {
+            for (g, group) in symbol.pass_through.iter().enumerate() {
+                let nets: Vec<usize> = group.iter().filter_map(|&p| net(symbol.id, p)).collect();
+                if state.is_closed(symbol.id, g) && nets.iter().any(|n| reached.contains(n)) {
+                    reached.extend(nets);
+                }
+            }
+        }
+        if reached.len() == before {
+            break;
+        }
+    }
+}
+
+/// The nets on which a drawing names the run input of the drive `symbol` (`U1:DI1` for a drive
+/// tagged `-U1`).
+fn run_command_nets(
+    project: &Project,
+    netlist: &Netlist,
+    symbol: novo_core::SymbolId,
+) -> Vec<usize> {
+    let Some(tag) = project
+        .pin_designation(novo_core::PinRef::new(symbol, 0))
+        .and_then(|d| Some(d.rsplit_once(':')?.0.rsplit_once('-')?.1.to_owned()))
+    else {
+        return Vec::new();
+    };
+    let name = format!("{tag}:DI1");
+    project
+        .symbols()
+        .filter(|s| {
+            matches!(&s.role, novo_core::SymbolRole::PotentialFeed { potential }
+                if project.potential(*potential).is_some_and(|p| p.name == name))
+        })
+        .filter_map(|s| netlist.net_of(Endpoint::pin(s.id, 0)))
+        .map(|n| n.0 as usize)
+        .collect()
 }
 
 /// The converters and transformers with a wired input. A device whose input pins are not wired
@@ -235,12 +370,17 @@ fn converter_gates(project: &Project, netlist: &Netlist) -> Vec<Gate> {
             continue;
         };
         let b = &def.behavior;
-        if !matches!(b.kind.as_str(), "converter" | "transformer")
-            || b.params.get("carries").and_then(|v| v.as_bool()) == Some(true)
+        // A brake rectifier module is a plain box to the drawing, but a converter here: a
+        // drawing names its DC side as a supply, which must die with its AC feed.
+        let ports = if symbol.symbol.0.contains("/modules/brake_rectifier") {
+            vec![vec!["AC1", "AC2"], vec!["DC1", "DC2"]]
+        } else if matches!(b.kind.as_str(), "converter" | "transformer")
+            && b.params.get("carries").and_then(|v| v.as_bool()) != Some(true)
         {
+            b.ports()
+        } else {
             continue;
-        }
-        let ports = b.ports();
+        };
         let [input, output] = &ports[..] else {
             continue;
         };
@@ -266,7 +406,14 @@ fn converter_gates(project: &Project, netlist: &Netlist) -> Vec<Gate> {
             })
             .collect();
         if !inputs.is_empty() {
+            let drive = def.function.as_str() == "converter.vfd";
             out.push(Gate {
+                command: if drive {
+                    run_command_nets(project, netlist, symbol.id)
+                } else {
+                    Vec::new()
+                },
+                drive,
                 symbol: symbol.id,
                 inputs,
                 outputs,
@@ -274,6 +421,79 @@ fn converter_gates(project: &Project, netlist: &Netlist) -> Vec<Gate> {
         }
     }
     out
+}
+
+/// The motors on a powered frequency drive whose holding brake is shut: a braked drive releases
+/// its brake when it has its enable and run command, so until then the motor stands. A brake
+/// belongs to the motors drawn on its page. A drive without a brake runs on its supply, which
+/// the pump and fan drawings switch with a contactor as the run command. A drive whose run input
+/// is drawn (`U1:DI1`) and not fed gives no output: its motors are the third set.
+pub(crate) fn motors_waiting(
+    project: &Project,
+    netlist: &Netlist,
+    settled: &Settled,
+) -> [std::collections::BTreeSet<novo_core::SymbolId>; 3] {
+    let powered: Vec<Gate> = converter_gates(project, netlist)
+        .into_iter()
+        .filter(|g| {
+            g.drive
+                && g.inputs
+                    .iter()
+                    .all(|&n| !matches!(settled.solution.nets[n], Live::Dead))
+        })
+        .collect();
+    if powered.is_empty() {
+        return Default::default();
+    }
+    let (on, off): (Vec<Gate>, Vec<Gate>) = powered
+        .into_iter()
+        .partition(|g| g.commanded(project, netlist, &settled.poles, &[], &settled.solution));
+    let net = |symbol, pin| {
+        netlist
+            .net_of(Endpoint::pin(symbol, pin))
+            .map(|n| n.0 as usize)
+    };
+    // Through terminals, contactors and isolators to the motor.
+    let motors = |gates: Vec<Gate>| {
+        let mut reached: std::collections::BTreeSet<usize> =
+            gates.into_iter().flat_map(|g| g.outputs).collect();
+        through_closed_poles(project, netlist, &settled.poles, &mut reached);
+        project
+            .symbols()
+            .filter(|s| is_motor(s))
+            .filter(|s| {
+                s.pins.iter().enumerate().any(|(i, p)| {
+                    !p.name.to_ascii_uppercase().starts_with("PE")
+                        && u16::try_from(i)
+                            .ok()
+                            .and_then(|i| net(s.id, i))
+                            .is_some_and(|n| reached.contains(&n))
+                })
+            })
+            .collect::<Vec<_>>()
+    };
+    let idle = motors(off).into_iter().map(|s| s.id).collect();
+    let shut: std::collections::BTreeSet<novo_core::PageId> = project
+        .symbols()
+        .filter(|s| {
+            novo_symbols::Pack::path_of(&s.symbol.0) == "coils/brake"
+                && !settled.energized.contains(&s.id)
+        })
+        .map(|s| s.page)
+        .collect();
+    // Only a drive with no run input drawn is taken to have its run command.
+    let undrawn = on
+        .iter()
+        .filter(|g| g.command.is_empty())
+        .cloned()
+        .collect();
+    let drawn = on.into_iter().filter(|g| !g.command.is_empty()).collect();
+    let (mut waiting, assumed): (Vec<_>, Vec<_>) = motors(undrawn)
+        .into_iter()
+        .partition(|s| shut.contains(&s.page));
+    waiting.extend(motors(drawn).into_iter().filter(|s| shut.contains(&s.page)));
+    let ids = |list: Vec<&novo_core::SymbolInstance>| list.into_iter().map(|s| s.id).collect();
+    [ids(waiting), ids(assumed), idle]
 }
 
 #[allow(clippy::too_many_arguments)]

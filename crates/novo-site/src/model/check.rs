@@ -53,10 +53,17 @@ pub fn validate(site: &Site) -> Vec<Finding> {
             push(
                 "SITE-04",
                 Severity::Info,
-                format!(
-                    "{} is a placeholder for {} (not installed)",
-                    i.name, i.snapshot.kit_id
-                ),
+                if i.snapshot.kit_id == "core" {
+                    format!(
+                        "{} is a simple stand-in machine, not a maker's product",
+                        i.name
+                    )
+                } else {
+                    format!(
+                        "{} is a stand-in until the {} add-on is installed",
+                        i.name, i.snapshot.kit_id
+                    )
+                },
             );
         }
     }
@@ -109,13 +116,17 @@ pub fn validate(site: &Site) -> Vec<Finding> {
                     push(
                         "SITE-08",
                         Severity::Info,
-                        format!("{}.{} takes its supply from the site's mains", i.name, p.id),
+                        format!(
+                            "{}: {} takes its supply from the site's mains",
+                            i.name,
+                            p.shown()
+                        ),
                     );
                 } else {
                     push(
                         "SITE-08",
                         Severity::Warning,
-                        format!("{}.{} has no feeder", i.name, p.id),
+                        format!("{}: {} has no feeder", i.name, p.shown()),
                     );
                 }
             }

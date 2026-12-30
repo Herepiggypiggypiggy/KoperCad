@@ -70,6 +70,8 @@ pub struct PageScene {
     /// The language the texts are shown in, and the project's own title block.
     pub(super) language: Option<DrawingLanguage>,
     pub(super) title: Option<novo_symbols::title_block::TitleBlock>,
+    /// Where the revision table stands, if the sheet shows one.
+    pub(super) table_spot: Option<super::sheet::TableSpot>,
     pub style: ModelStyle,
 }
 
@@ -108,6 +110,7 @@ impl PageScene {
             pin_leads: HashMap::new(),
             sheet: None,
             revisions: None,
+            table_spot: None,
             strip_heads: HashMap::new(),
             strip_tag_slots: HashMap::new(),
             strips_above: HashMap::new(),
@@ -269,6 +272,7 @@ impl PageScene {
         self.place_part_labels(None);
         self.refresh_notes(None);
         self.place_pin_names(None);
+        self.settle_revision_table(project);
     }
 
     /// Updates the scene after an edit. Returns whether anything changed.
@@ -513,6 +517,7 @@ impl PageScene {
         touched.extend(parts);
         self.refresh_notes(Some(&touched));
         self.place_pin_names(Some(&touched));
+        self.settle_revision_table(project);
         self.scene.revision() != rev
     }
 
@@ -577,19 +582,25 @@ impl PageScene {
             // Pin numbers are placed like pin names: beside the lead, else on its other side,
             // else not at all, so a wire drawn along the pin never runs through one (RW-53).
             let named: Vec<Label> = item.labels.iter().chain(&pins).cloned().collect();
-            pins.extend(pin_number_labels(sym, &named, &self.style));
+            pins.extend(pin_number_labels(
+                sym,
+                &named,
+                &leads_of(sym, art),
+                &self.style,
+            ));
         }
         if pins.is_empty() {
             self.pin_labels.remove(&id);
             self.pin_leads.remove(&id);
         } else {
             self.pin_labels.insert(id, pins);
+            let directions = leads_of(sym, art);
             let leads = (0..sym.pins.len() as u16)
                 .filter_map(|i| {
                     let at = sym.pin_position(i)?;
                     let vertical = matches!(
-                        sym.pin_direction(i),
-                        Some(novo_core::Direction::Up | novo_core::Direction::Down) | None
+                        directions[usize::from(i)],
+                        novo_core::Direction::Up | novo_core::Direction::Down
                     );
                     Some((Vec2::new(at.x as f32, at.y as f32), vertical))
                 })
@@ -849,13 +860,52 @@ pub(super) fn plan_circuit(sym: &SymbolInstance) -> Option<novo_core::DeviceId> 
     }
 }
 
+/// The way a wire leaves each pin of `sym` on the page: what the pin stores, else what the library
+/// draws, else the side of the pins' own extent it stands on, with the top and bottom rows first
+/// (the poles of a device share a row, whichever pole the symbol's origin is at).
+fn leads_of(sym: &SymbolInstance, art: &dyn SymbolArt) -> Vec<novo_core::Direction> {
+    use novo_core::Direction;
+    let at: Vec<_> = (0..sym.pins.len() as u16)
+        .map(|i| sym.pin_position(i).unwrap_or(sym.placement.origin))
+        .collect();
+    let low = |f: fn(&novo_core::Point) -> f64| at.iter().map(f).fold(f64::INFINITY, f64::min);
+    let high = |f: fn(&novo_core::Point) -> f64| at.iter().map(f).fold(f64::NEG_INFINITY, f64::max);
+    let (top, bottom) = (low(|p| p.y), high(|p| p.y));
+    let middle = (low(|p| p.x) + high(|p| p.x)) * 0.5;
+    (0..sym.pins.len() as u16)
+        .zip(&at)
+        .map(|(i, p)| {
+            sym.pin_direction(i)
+                .or_else(|| {
+                    art.lead_direction(sym, i)
+                        .map(|d| sym.placement.apply_direction(d))
+                })
+                .unwrap_or(if top < bottom && p.y <= top {
+                    Direction::Up
+                } else if top < bottom && p.y >= bottom {
+                    Direction::Down
+                } else if p.x < middle {
+                    Direction::Left
+                } else if p.x > middle {
+                    Direction::Right
+                } else if p.y < sym.placement.origin.y {
+                    Direction::Up
+                } else {
+                    Direction::Down
+                })
+        })
+        .collect()
+}
+
 /// The pin numbers of a device symbol (13, 14, A1, A2...), a small secondary
 /// label beside each pin on the side its wire does not take, so panel builders
-/// can wire from the drawing (F15-2). Pins whose number the symbol's own art
+/// can wire from the drawing (F15-2). A pin at the top or the bottom has its number just below
+/// it, so the numbers of the poles of a device stand in two straight rows. Pins whose number the symbol's own art
 /// already prints, unnamed pins and the symbols that are not devices get none.
 fn pin_number_labels(
     sym: &SymbolInstance,
     drawn: &[Label],
+    directions: &[novo_core::Direction],
     style: &super::ModelStyle,
 ) -> Vec<Label> {
     use novo_core::Direction;
@@ -881,50 +931,41 @@ fn pin_number_labels(
         let Some(at_pt) = sym.pin_position(i as u16) else {
             continue;
         };
-        // A pin without a stored exit direction leaves away from the symbol's origin.
-        let direction = sym.pin_direction(i as u16).unwrap_or_else(|| {
-            let (dx, dy) = (
-                at_pt.x - sym.placement.origin.x,
-                at_pt.y - sym.placement.origin.y,
-            );
-            match (dx.abs() > dy.abs(), dx < 0.0, dy < 0.0) {
-                (true, true, _) => Direction::Left,
-                (true, false, _) => Direction::Right,
-                (false, _, true) => Direction::Up,
-                _ => Direction::Down,
-            }
-        });
         let at = at_pt;
         let at = Vec2::new(at.x as f32, at.y as f32);
         let h = style.pin_number_height;
-        let ((pos, anchor), (pos2, anchor2)) = match direction {
-            Direction::Up => (
-                (at + Vec2::new(1.2, -0.6), Anchor::BottomLeft),
-                (at + Vec2::new(-1.2, -0.6), Anchor::BottomRight),
-            ),
-            Direction::Down => (
-                (at + Vec2::new(1.2, 0.6), Anchor::TopLeft),
-                (at + Vec2::new(-1.2, 0.6), Anchor::TopRight),
-            ),
-            Direction::Left => (
-                (at + Vec2::new(-0.8, -0.8), Anchor::BottomRight),
-                (at + Vec2::new(-0.8, 0.8), Anchor::TopRight),
-            ),
-            Direction::Right => (
-                (at + Vec2::new(0.8, -0.8), Anchor::BottomLeft),
-                (at + Vec2::new(0.8, 0.8), Anchor::TopLeft),
-            ),
+        let below = [
+            (Vec2::new(1.2, 0.6), Anchor::TopLeft),
+            (Vec2::new(-1.2, 0.6), Anchor::TopRight),
+        ];
+        let above = [
+            (Vec2::new(1.2, -0.6), Anchor::BottomLeft),
+            (Vec2::new(-1.2, -0.6), Anchor::BottomRight),
+        ];
+        // The places to try, best first. A top pin whose number finds no room below it (a box
+        // that starts at the pin) has it above.
+        let spots = match directions[i] {
+            Direction::Up => [below, above].concat(),
+            Direction::Down => below.to_vec(),
+            Direction::Left => vec![
+                (Vec2::new(-0.8, -0.8), Anchor::BottomRight),
+                (Vec2::new(-0.8, 0.8), Anchor::TopRight),
+            ],
+            Direction::Right => vec![
+                (Vec2::new(0.8, -0.8), Anchor::BottomLeft),
+                (Vec2::new(0.8, 0.8), Anchor::TopLeft),
+            ],
         };
-        let make = |pos, anchor| {
-            Label::new(pos, name, h)
+        let chain = spots.into_iter().rev().fold(None, |next, (off, anchor)| {
+            let mut label = Label::new(at + off, name, h)
                 .anchored(anchor)
                 .colored(style.pin_number_color)
                 .secondary()
-                .inside()
-        };
-        let mut label = make(pos, anchor);
-        label.alt = Some(Box::new(make(pos2, anchor2)));
-        out.push(label);
+                .inside();
+            label.alt = next;
+            Some(Box::new(label))
+        });
+        out.extend(chain.map(|c| *c));
     }
     out
 }

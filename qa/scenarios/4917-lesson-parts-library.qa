@@ -1,5 +1,7 @@
 @title Lesson walk by real input: Find a part and import it in one click (parts-library)
 @area Learn
+@sizes 1366x768
+@auto_next
 # Hand-finished from `kopercad-cli lesson qa parts-library`: -K1 is selected and given its part with the Inspector's Choose button.
 key ctrl+k
 wait 4
@@ -34,6 +36,11 @@ check_layout
 note step 3 search
 expect "Search by order number"
 shot 03-search-card
+click 1321 436
+wait 12
+text "3RT2016-1AP01"
+wait 12
+click_text "3RT2016-1AP01" #2
 wait 12
 shot 03-search-after
 check_layout
@@ -41,8 +48,11 @@ wait_s 2
 try click_text "Next"
 wait 12
 note step 4 one-click-import
-expect "Import with one click"
+expect "Get the file for the part"
 shot 04-one-click-import-card
+shot 04-before-press
+click_text "Use practice file"
+wait_s 3
 wait 12
 shot 04-one-click-import-after
 check_layout
@@ -51,7 +61,21 @@ wait 12
 note step 5 confirm
 expect "Check what was found"
 shot 05-confirm-card
+expect "Done"
+click 58 704
 wait 12
+shot 05-done
+scroll 730 600 -2000
+wait 12
+shot 05-scrolled
+click_text "Remove from library"
+wait 12
+scroll 730 600 -2000
+wait 12
+click_text "Remove"
+wait 12
+expect "Not imported"
+shot 05-removed
 shot 05-confirm-after
 check_layout
 try click_text "Next"

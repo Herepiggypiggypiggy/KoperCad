@@ -33,10 +33,14 @@ wait 8
 shot 03-by-menu
 check_layout
 expect "Type your name"
+# A plain click in the name box keeps the menu open.
+click_anchor commissioning.who_name
+wait 4
 text Tester
 shot 04-name-typed
 key Escape
 wait 6
+expect "By Tester"
 shot 04-name
 check_layout
 click_text "Next"

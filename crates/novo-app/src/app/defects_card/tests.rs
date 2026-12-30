@@ -579,3 +579,22 @@ fn replacing_a_device_clears_every_welded_pole_at_once() {
     assert_eq!(d.hidden_counts(), (0, 1));
     assert!(d.summary().is_none());
 }
+
+/// PC2-60: a defect injected into a running plant is compared against a healthy plant that
+/// was started too, so the sealed-in contactor is not listed as a difference.
+#[test]
+fn a_fault_in_a_running_plant_is_compared_with_a_running_healthy_plant() {
+    let (doc, mut live) = starter();
+    start(&mut live, &doc);
+    assert!(matches!(motor(&mut live, &doc), MotorRun::Running { .. }));
+    live.defects.inject(DefectKind::PhaseLost.build("", "L2"));
+    for _ in 0..3 {
+        live.solved(doc.project(), 0.05);
+    }
+    let differences = &live.defects.differences;
+    assert!(!differences.is_empty(), "the motor lost a phase");
+    assert!(
+        !differences.iter().any(|d| d.contains("coil")),
+        "{differences:?}"
+    );
+}
