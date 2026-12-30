@@ -1646,7 +1646,14 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
         for (n, row) in rows.iter_mut().enumerate() {
             egui::Frame::group(ui.style()).show(ui, |ui| {
                 ui.horizontal(|ui| {
-                    row_handle(ui, &f.id, n, &format!("Row {}", n + 1), has_section, &mut dropped);
+                    row_handle(
+                        ui,
+                        &f.id,
+                        n,
+                        &format!("Row {}", n + 1),
+                        has_section,
+                        &mut dropped,
+                    );
                     if widgets::ghost_button(ui, "Remove").clicked() {
                         remove = Some(n);
                     }
@@ -1693,7 +1700,14 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
             }
             ui.end_row();
             for (n, row) in rows.iter_mut().enumerate() {
-                row_handle(ui, &f.id, n, &format!("{}", n + 1), has_section, &mut dropped);
+                row_handle(
+                    ui,
+                    &f.id,
+                    n,
+                    &format!("{}", n + 1),
+                    has_section,
+                    &mut dropped,
+                );
                 for c in &f.columns {
                     table_cell(ui, f, c, n, row, 120.0);
                 }
