@@ -98,6 +98,14 @@ pub enum Issue {
         drawn: ChannelType,
         stored: ChannelType,
     },
+    /// Two channels of one card are drawn on the same terminal, so two signals land on one
+    /// screw.
+    SharedTerminal {
+        card: DeviceId,
+        terminal: String,
+        channels: Vec<(ChannelType, u16)>,
+        symbols: Vec<SymbolId>,
+    },
     /// A card with neither a part layout nor its own `plc.channels`.
     NoLayout { card: DeviceId },
     /// A card whose `plc.channels` text does not parse.
@@ -132,7 +140,9 @@ impl Issue {
             Issue::Overlap { cards, .. } | Issue::SharedSlot { cards, .. } => {
                 cards.iter().map(|&c| c.into()).collect()
             }
-            Issue::DrawnTwice { symbols, .. } => symbols.iter().map(|&s| s.into()).collect(),
+            Issue::DrawnTwice { symbols, .. } | Issue::SharedTerminal { symbols, .. } => {
+                symbols.iter().map(|&s| s.into()).collect()
+            }
             Issue::NoSuchChannel { symbol, .. }
             | Issue::Unnumbered { symbol, .. }
             | Issue::TypeMismatch { symbol, .. }
@@ -199,6 +209,22 @@ impl Issue {
                 "A {drawn} symbol of {} is set to a {stored} channel",
                 tag(card)
             ),
+            Issue::SharedTerminal {
+                card,
+                terminal,
+                channels,
+                ..
+            } => {
+                let names: Vec<String> = channels
+                    .iter()
+                    .map(|(kind, number)| format!("{kind} {number}"))
+                    .collect();
+                format!(
+                    "{} are all on terminal {terminal} of {}",
+                    names.join(", "),
+                    tag(card)
+                )
+            }
             Issue::NoLayout { card } => format!(
                 "{} has no channels: assign a part or set its channels",
                 tag(card)
@@ -603,6 +629,31 @@ impl PlcIndex {
                 });
             }
         }
+        let mut terminals: BTreeMap<(DeviceId, &str), Vec<Drawing>> = BTreeMap::new();
+        for ch in &self.channels {
+            let (Some(number), Some(symbol)) = (ch.number, project.symbol(ch.symbol)) else {
+                continue;
+            };
+            for pin in &symbol.pins {
+                terminals
+                    .entry((ch.card, pin.name.as_str()))
+                    .or_default()
+                    .push((ch.kind, number, ch.symbol));
+            }
+        }
+        for ((card, terminal), mut on) in terminals {
+            on.sort();
+            let mut channels: Vec<(ChannelType, u16)> = on.iter().map(|c| (c.0, c.1)).collect();
+            channels.dedup();
+            if channels.len() > 1 {
+                issues.push(Issue::SharedTerminal {
+                    card,
+                    terminal: terminal.to_owned(),
+                    channels,
+                    symbols: on.iter().map(|c| c.2).collect(),
+                });
+            }
+        }
         for ch in &self.channels {
             let Some(symbol) = project.symbol(ch.symbol) else {
                 continue;
@@ -625,6 +676,9 @@ impl PlcIndex {
         issues
     }
 }
+
+/// A channel drawn on a terminal: its type, number and symbol.
+type Drawing = (ChannelType, u16, SymbolId);
 
 /// The stored form of a channel: `"DI 3"`.
 pub fn channel_key(kind: ChannelType, number: u16) -> String {

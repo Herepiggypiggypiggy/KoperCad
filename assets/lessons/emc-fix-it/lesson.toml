@@ -24,10 +24,10 @@ id = "why"
 title = "Look before you change"
 title_nl = "Kijk voordat je verandert"
 text = """
-Where the program can repair a finding, the repair is a **preview**: it is worked out on a copy of the project, so you see what it clears before anything changes. The motor cable of the drive has no shield. Rule EMC-04 says so.
+Where the program can repair a finding, the repair is a **preview**: it is worked out on a copy of the project, so you see what it clears before anything changes. The motor cable of the drive has no shield. Rule EMC-04 says so. The drawing may also show pale proposed terminals with a key hint; this lesson does not use them.
 """
 text_nl = """
-Waar het programma een bevinding kan repareren, is de reparatie een **voorbeeld**: het wordt uitgerekend op een kopie van het project, dus je ziet wat het oplost voordat er iets verandert. De motorkabel van de aandrijving heeft geen scherm. Regel EMC-04 zegt dat.
+Waar het programma een bevinding kan repareren, is de reparatie een **voorbeeld**: het wordt uitgerekend op een kopie van het project, dus je ziet wat het oplost voordat er iets verandert. De motorkabel van de aandrijving heeft geen scherm. Regel EMC-04 zegt dat. De tekening kan ook vage voorgestelde klemmen met een toetshint tonen; deze les gebruikt ze niet.
 """
 
 [[step]]

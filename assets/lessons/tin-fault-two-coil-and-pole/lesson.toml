@@ -2,7 +2,7 @@
 # -K1 does not close (the motor loses a phase). The first hides the second. Base: the Gate 1 motor starter.
 format = 1
 id = "tin-fault-two-coil-and-pole"
-version = 1
+version = 2
 status = "early"
 kind = "challenge"
 title = "Two faults: the dead coil hides the lost pole"
@@ -20,6 +20,7 @@ topics = ["simulation", "live", "troubleshooting", "fault-finding", "masked faul
 needs = ["live-view"]
 next = ["tin-fault-two-stop"]
 project = "@example"
+hide_live_colours = true
 page = "Control circuit"
 
 [[step]]
@@ -46,7 +47,7 @@ how_nl = [ "Houd de ronde badge van **-S1** in de tekening ingedrukt en laat los
 hints = [ "Start only closes while you hold it." ]
 hints_nl = [ "Start sluit alleen zolang je hem ingedrukt houdt." ]
 plant = [ { defect = "conductor_open", at = "-F2:96" }, { defect = "contact_stuck_open", device = "-K1", pin = "5" } ]
-expect = { all = [ { pole_closed = "-S1" }, { not = { coil_on = "-K1" } } ] }
+expect = { all = [ { not = { pole_closed = "-S1" } }, { not = { coil_on = "-K1" } } ] }
 solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } } ]
 
 [[step]]
@@ -125,8 +126,8 @@ title = "Meter a closed pole"
 title_nl = "Meet een gesloten pool"
 text = "The coil is in, yet the motor does not run normally. A closed pole has no voltage across it. Check pole 1: **-K1:1** to **-K1:2**."
 text_nl = "De spoel is aangetrokken, toch draait de motor niet normaal. Over een gesloten pool staat geen spanning. Controleer pool 1: **-K1:1** naar **-K1:2**."
-how = [ "Open the Main circuit page. Click the Measure card title if the card is folded.", "Choose {ui:live.measure.voltage}, click pin **1** and pin **2** of **-K1**." ]
-how_nl = [ "Open de pagina Main circuit. Klik op de titel van de kaart Measure als die dichtgevouwen is.", "Kies {ui:live.measure.voltage} en klik op pen **1** en pen **2** van **-K1**." ]
+how = [ "Open the Main circuit page from the page list or with the command search. Click the Measure card title if the card is folded.", "Choose {ui:live.measure.voltage}, click pin **1** and pin **2** of **-K1**." ]
+how_nl = [ "Open de pagina Main circuit via de paginalijst of met de opdrachtzoeker. Klik op de titel van de kaart Measure als die dichtgevouwen is.", "Kies {ui:live.measure.voltage} en klik op pen **1** en pen **2** van **-K1**." ]
 hints = ["A meter reading takes two pin clicks: red lead first, then black."]
 hints_nl = ["Een meting is twee keer op een pen klikken: eerst rood, dan zwart."]
 expect = { measured = { kind = "voltage", between = ["-K1:1", "-K1:2"], at_most = 5 } }
@@ -164,8 +165,8 @@ title = "Prove the whole function"
 title_nl = "Bewijs de hele functie"
 text = "With the last repair the plant is at rest. Start again, then read **-K1:5** to **-K1:6**: a closed pole has no voltage across it."
 text_nl = "Met de laatste reparatie staat de installatie in rust. Start opnieuw en meet dan **-K1:5** naar **-K1:6**: over een gesloten pool staat geen spanning."
-how = [ "On the Control circuit page hold the badge of **-S1**, then let go.", "Read the voltage from pin **5** to pin **6** of **-K1**. The leads are still there from before; if not, click both pins on the Main circuit page." ]
-how_nl = [ "Houd op de pagina Control circuit de badge van **-S1** ingedrukt en laat los.", "Meet de spanning van pen **5** naar pen **6** van **-K1**. De meetpennen zitten daar nog; zo niet, klik beide pennen aan op de pagina Main circuit." ]
+how = [ "On the Control circuit page hold the badge of **-S1**, then let go.", "Open the Main circuit page from the page list or with the command search and read the voltage from pin **5** to pin **6** of **-K1**. The leads are still there from before; if not, click both pins on the Main circuit page." ]
+how_nl = [ "Houd op de pagina Control circuit de badge van **-S1** ingedrukt en laat los.", "Open de pagina Main circuit via de paginalijst of met de opdrachtzoeker en meet de spanning van pen **5** naar pen **6** van **-K1**. De meetpennen zitten daar nog; zo niet, klik beide pennen aan op de pagina Main circuit." ]
 hints = ["Use the same two pins as before. The order of the two does not matter."]
 hints_nl = ["Gebruik dezelfde twee pennen als eerder. De volgorde maakt niet uit."]
 expect = { all = [ { coil_on = "-K1" }, { measured = { kind = "voltage", between = ["-K1:5", "-K1:6"], at_most = 5 } } ] }
@@ -173,7 +174,7 @@ solve = [ { page = "Control circuit" }, { live_pole = { device = "-S1" } }, { pa
 
 [[step]]
 id = "report-back"
-title = "Write the report"
-title_nl = "Schrijf het rapport"
-text = "Note two faults: an open conductor at -F2:96, then pole 5-6 of -K1; both repaired and the motor terminals fed. You now know to run the whole function after every repair."
-text_nl = "Noteer twee fouten: een onderbroken geleider bij -F2:96, daarna pool 5-6 van -K1; beide hersteld en de motorklemmen onder spanning. Je weet nu dat je na elke reparatie de hele functie uitvoert."
+title = "The fault report"
+title_nl = "Het storingsrapport"
+text = "Note two faults: an open conductor at -F2:96, then pole 5-6 of -K1; both repaired and the motor terminals fed. You now know to run the whole function after every repair. Put it on paper or in your own notes: the program has no box for it, and Next finishes the lesson."
+text_nl = "Noteer twee fouten: een onderbroken geleider bij -F2:96, daarna pool 5-6 van -K1; beide hersteld en de motorklemmen onder spanning. Je weet nu dat je na elke reparatie de hele functie uitvoert. Zet het op papier of in je eigen aantekeningen: het programma heeft er geen vak voor en met Volgende sluit je de les af."

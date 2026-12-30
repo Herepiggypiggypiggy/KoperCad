@@ -44,7 +44,7 @@ check_layout
 try click_text "Next"
 wait 12
 note step 4 one-click-import
-expect "Import with one click"
+expect "Get the file for the part"
 shot 04-one-click-import-card
 wait 12
 shot 04-one-click-import-after
@@ -66,6 +66,7 @@ note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 06-not-yet-after
 check_layout
 note step 7 drop-in

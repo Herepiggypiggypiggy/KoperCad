@@ -120,9 +120,6 @@ wait 12
 note step 10 service
 expect "Wait for the lamp"
 shot 10-service-card
-# the plant window is folded by now: open it from its title bar
-click_text "Filter plant"
-wait 8
 click_text "10×" Button
 wait 200
 shot 10-service-after
@@ -132,9 +129,6 @@ wait 12
 note step 11 wash
 expect "The filter gets dirty"
 shot 11-wash-card
-# and it has folded again after the step changed
-click_text "Filter plant"
-wait 8
 click_text "Nearly dirty filter" Button
 # the wash takes a while; Next stays grey until the step has ticked
 wait_s 45
@@ -163,8 +157,6 @@ wait 12
 note step 14 lamp
 expect "The lamp breaks"
 shot 14-lamp-card
-click_text "Filter plant"
-wait 8
 click_text "UV lamp works" CheckBox
 wait 40
 shot 14-lamp-after

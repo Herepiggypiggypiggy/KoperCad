@@ -769,6 +769,48 @@ fn the_panels_close_button_ticks_switch_the_emc_view_off() {
     lv.ticked("leave");
 }
 
+/// A refusal on another wire, then a click on the asked one, is not the refusal the step asks
+/// for.
+#[test]
+fn a_wire_number_refused_on_another_wire_does_not_tick() {
+    let mut lv = Lv::start("tin213-wire-number-locks");
+    for op in lesson_solve(&lv, "type-number") {
+        skip_to(&mut lv, "type-number");
+        lv.d.replay_op(&op).unwrap();
+        lv.frames(2);
+    }
+    skip_to(&mut lv, "refuse");
+    let pick = |lv: &mut Lv, wire: &str| {
+        let op = serde_json::from_value(serde_json::json!({ "select": wire })).unwrap();
+        lv.d.replay_op(&op).unwrap();
+        lv.frames(2);
+    };
+    let number = |lv: &mut Lv| {
+        let ctx = lv.d.ctx.clone();
+        lv.d.app.run_command(&ctx, "wires.set_number", Some("105"));
+        lv.frames(3);
+    };
+    pick(&mut lv, "-F1:4~-K1:3");
+    number(&mut lv);
+    lv.not_yet("refuse");
+    pick(&mut lv, "-K1:2~-F2:1");
+    lv.frames(3);
+    lv.not_yet("refuse");
+    number(&mut lv);
+    lv.ticked("refuse");
+}
+
+fn lesson_solve(lv: &Lv, id: &str) -> Vec<novo_learn::lesson::SolveOp> {
+    let run = lv.d.app.learn.run.as_ref().unwrap();
+    run.lesson()
+        .steps
+        .iter()
+        .find(|s| s.id == id)
+        .unwrap()
+        .solve
+        .clone()
+}
+
 /// PC2-165: the do-steps of the report designer lesson wait for the action.
 #[test]
 fn the_report_designer_steps_tick_on_what_they_ask_for() {
@@ -831,4 +873,70 @@ fn the_report_designer_steps_tick_on_what_they_ask_for() {
         click(&mut lv, button);
         lv.ticked(step);
     }
+}
+
+/// PC2-282: in the Reports workspace the step pointed at the menu button, not at the row.
+#[test]
+fn a_report_command_is_pointed_at_on_its_row_in_the_list() {
+    let mut lv = Lv::start("first-generated-pages");
+    skip_to(&mut lv, "read-toc");
+    // What the step before did: the Reports workspace with the contents open.
+    let ctx = lv.d.ctx.clone();
+    lv.d.app.run_command(&ctx, "report.toc", None);
+    lv.frames(3);
+    // The Reports list is the left column; the menu button the ring used to sit on is at the
+    // very top of the window.
+    let ring = lv.d.app.learn_anchor("cmd.report.toc").expect("an anchor");
+    assert!(
+        ring.left() < 300.0 && ring.top() > 50.0,
+        "{ring:?} is not on the list row"
+    );
+}
+
+/// R2B55-2: in the live view a click on a contact that follows its coil selects it.
+#[test]
+fn a_click_on_a_coil_driven_contact_selects_it_in_the_live_view() {
+    let mut lv = Lv::start("ctl-stop-wins");
+    skip_to(&mut lv, "find");
+    let ctx = lv.d.ctx.clone();
+    if !lv.d.app.wb.live.on {
+        lv.d.app.run_command(&ctx, "sim.live", None);
+    }
+    lv.d.app.canvas.zoom_to_sheet();
+    lv.frames(5);
+    let (contact, origin) = {
+        let p = lv.project();
+        p.symbols()
+            .find(|s| {
+                format!("{:?}", s.symbol).contains("iec/contacts/no")
+                    && novo_editor::edit::device_of(p, novo_core::AnyId::Symbol(s.id))
+                        .and_then(|d| p.device(d))
+                        .is_some_and(|d| novo_learn::check::tag_matches(&d.tag, "-K1"))
+            })
+            .map(|s| (s.id, s.placement.origin))
+            .expect("the seal-in contact of -K1")
+    };
+    lv.click_world(origin.x, origin.y + 8.0);
+    lv.frames(3);
+    assert_eq!(
+        lv.d.app.selection(),
+        vec![novo_core::AnyId::Symbol(contact)]
+    );
+    assert!(lv.d.app.learn.run.as_ref().unwrap().is_done("find"));
+}
+
+#[test]
+fn a_type_it_here_note_waits_for_its_field() {
+    let mut lv = Lv::start("tin-214-drive-or-throttle");
+    skip_to(&mut lv, "profile");
+    lv.frames(5);
+    let step = lv.d.app.learn.run.as_ref().unwrap().step().unwrap();
+    let (note, select) = (step.note[0].target.clone(), step.solve[0].clone());
+    assert!(
+        !lv.d.app.note_has_its_control(&note),
+        "a note for a field that is not drawn yet stood on the search button"
+    );
+    lv.d.replay_op(&select).unwrap();
+    lv.frames(5);
+    assert!(lv.d.app.note_has_its_control(&note));
 }

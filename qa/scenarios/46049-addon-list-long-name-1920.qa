@@ -1,0 +1,18 @@
+@title (1920) Add-ons list: the version stays clear of the On mark
+@area Add-ons
+@sizes 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# B7-838: in the list the version ran under the status mark. The version now has its own place before it,
+# and a name too long for the row is cut short instead.
+open_starter_example
+wait 20
+install_addon qa/fixtures/addons/plc-kit-makers-0.3.0.kcaddon
+install_addon qa/fixtures/addons/crane-kit-0.1.0.kcaddon
+key ctrl+k
+wait 6
+text Add-ons
+wait 6
+key Enter
+wait 15
+shot list
+check_layout

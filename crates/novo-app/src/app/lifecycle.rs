@@ -540,6 +540,10 @@ impl NovoApp {
         self.wb.issue_ui.problems = None;
         self.wb.issue_ui.waived = None;
         self.wb.drawer = None;
+        // A part search keeps its matches by the device's id and tag, which another project
+        // can share.
+        self.wb.inspector.close_picker();
+        self.wb.cable_edit.picker.close();
         self.wb.plc.renumber = None;
         self.wb.recovered = None;
         self.wb.field.close();

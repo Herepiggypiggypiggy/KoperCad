@@ -30,3 +30,8 @@ offered at the next start. **Save your project first.** A portable copy in anoth
 If company policy blocks PowerShell, the installer falls back to the old behaviour (a locked
 `kopercad.exe`: close KoperCAD by hand). The script was built by CI but has not run on real Windows
 hardware: report problems with Help > Copy problem report.
+
+## Startup loading screen
+
+- KoperCAD opens with a loading screen: the logo, an animated cabinet and a loading bar that follows the steps of the start. It closes when the main window is drawn. `KOPERCAD_SPLASH=0` turns it off.
+- **Windows: the flicker while starting a maximized window is fixed in code, not yet tried on Windows.** The window was maximized while still hidden, which Windows shows and hides again; it is now maximized once it is on screen.

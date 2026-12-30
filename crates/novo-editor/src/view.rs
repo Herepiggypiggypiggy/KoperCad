@@ -998,6 +998,11 @@ impl SchematicView {
         changes
     }
 
+    /// Whether the right-click menu of the drawing is showing.
+    pub fn menu_open(&self) -> bool {
+        self.menu.is_some()
+    }
+
     fn popup_open(&self) -> bool {
         self.insert.is_some() || self.rename.is_some() || self.menu.is_some()
     }
@@ -1515,6 +1520,19 @@ impl SchematicView {
             .is_some_and(|id| id != response.id);
         let keyboard =
             !focus_elsewhere && !self.popup_open() && (response.has_focus() || response.hovered());
+        // Esc leaves the wire tool also from the lesson card: a click there takes the pointer and
+        // the focus off the drawing, and the card itself says "Press Esc to leave the wire tool".
+        if !keyboard
+            && !focus_elsewhere
+            && !self.yield_escape
+            && !self.popup_open()
+            && !egui::Popup::is_any_open(&ctx)
+            && !ctx.text_edit_focused()
+            && self.editor.wire_step().is_some()
+            && ctx.input_mut(|i| input::consume_plain_key(i, Key::Escape))
+        {
+            self.canvas.escape_with(Some(&mut Ladder(&mut self.editor)));
+        }
         if keyboard {
             self.handle_keys(&ctx, document, page, &out, rect);
         }

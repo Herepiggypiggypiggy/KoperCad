@@ -168,7 +168,7 @@ Copy-Item $built (Join-Path $next 'kopercad.exe')
 # The GNU target links the WebView2 loader dynamically (the MSVC build links it
 # statically), so kopercad.exe will not start without this DLL beside it.
 $loader = Get-ChildItem -Path (Join-Path $env:CARGO_TARGET_DIR "$Target\release\build") -Recurse -Filter WebView2Loader.dll -ErrorAction SilentlyContinue |
-    Where-Object { $_.FullName -match 'webview2-com-sys-[^\\]+\\out\\x64\\' } | Select-Object -First 1
+    Where-Object { $_.FullName -match 'webview2-com-sys[-\\][^\\]+\\out\\x64\\' } | Select-Object -First 1
 if (-not $loader) { throw 'The build finished but WebView2Loader.dll was not found; kopercad.exe would not start.' }
 Copy-Item $loader.FullName (Join-Path $next 'WebView2Loader.dll')
 Set-Content -Path (Join-Path $next 'BUILD_INFO.txt') -Value "KoperCAD local build $stamp`nSource: $Ref at $commit`nBuilt on this PC with the GNU toolchain."

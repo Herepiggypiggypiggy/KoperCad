@@ -120,10 +120,10 @@ title_nl = "Open de kast"
 text = "The sample project has a cabinet with devices on a plate. Open it, so the heat view has something to work on."
 text_nl = "Het voorbeeldproject heeft een kast met apparaten op een plaat. Open hem, zodat de warmteweergave iets heeft om op te werken."
 how = [
-  "Click the {ui:switcher.cabinet} in the top bar.",
+  "Switch to {ui:switcher.cabinet} in the top bar.",
 ]
 how_nl = [
-  "Klik op {ui:switcher.cabinet} in de bovenbalk.",
+  "Schakel in de bovenbalk over naar {ui:switcher.cabinet}.",
 ]
 point = { ui = "switcher.cabinet" }
 expect = { command = "view.cabinet" }
@@ -150,10 +150,10 @@ id = "tag"
 title = "What does Model estimate tell you?"
 title_nl = "Wat zegt Model estimate?"
 text = """
-The small tag Model estimate sits under the verdict about the hottest device. What does it tell the reader?
+The small tag Model estimate sits under the verdict about the hottest device; scroll down in the Heat panel if you do not see it. What does it tell the reader?
 """
 text_nl = """
-Het kleine label Model estimate staat onder de oordeelregel over het heetste apparaat. Wat zegt het de lezer?
+Het kleine label Model estimate staat onder de oordeelregel over het heetste apparaat; scrol omlaag in het Heat-paneel als je het niet ziet. Wat zegt het de lezer?
 """
 how = ["Pick the answer, then read why."]
 how_nl = ["Kies het antwoord en lees waarom."]

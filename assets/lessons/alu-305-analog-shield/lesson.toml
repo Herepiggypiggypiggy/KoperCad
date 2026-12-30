@@ -67,10 +67,10 @@ id = "findings"
 title = "Three kinds of finding on one cable"
 title_nl = "Drie soorten bevindingen op één kabel"
 text = """
-**EMC-14**: an analog wire leaves the cabinet without a shield. **EMC-02**: it runs parallel to power wires at 50 mm, where the planning distance is 200 mm. **EMC-01**: it shares a duct with them. The first is about the cable, the other two about where it runs. Close the window with Esc when you have seen them.
+**EMC-14**: an analog wire leaves the cabinet without a shield. **EMC-02**: it runs parallel to power wires at 50 mm, where the planning distance is 200 mm. **EMC-01**: it shares a duct with them. The first is about the cable, the other two about where it runs. The buttons above the list show one rule at a time, such as EMC-14 (1). Close the window with Esc when you have seen them.
 """
 text_nl = """
-**EMC-14**: een analoge draad verlaat de kast zonder scherm. **EMC-02**: hij loopt parallel aan vermogensdraden op 50 mm, waar de planningsafstand 200 mm is. **EMC-01**: hij deelt een kanaal met ze. De eerste gaat over de kabel, de andere twee over waar hij loopt. Sluit het venster met Esc als je ze gezien hebt.
+**EMC-14**: een analoge draad verlaat de kast zonder scherm. **EMC-02**: hij loopt parallel aan vermogensdraden op 50 mm, waar de planningsafstand 200 mm is. **EMC-01**: hij deelt een kanaal met ze. De eerste gaat over de kabel, de andere twee over waar hij loopt. De knoppen boven de lijst tonen één regel tegelijk, zoals EMC-14 (1). Sluit het venster met Esc als je ze gezien hebt.
 """
 point = { ui = "cmd.check.emc" }
 
@@ -137,10 +137,10 @@ id = "add-shield"
 title = "Add the shield core"
 title_nl = "Voeg de schermader toe"
 text = """
-In the Shield row of **=PLC-W4** press {ui:cable.add_shield}. The cable gets a fifth core, **SH**, that carries the screen. One undo step undoes it.
+In the Shield row of **=PLC-W4** press the {ui:cable.add_shield}. The cable gets a fifth core, **SH**, that carries the screen. The cable list still counts four cores, because the screen carries no signal. One undo step undoes it.
 """
 text_nl = """
-Druk in de rij Shield van **=PLC-W4** op {ui:cable.add_shield}. De kabel krijgt een vijfde ader, **SH**, die het scherm voert. Eén undo-stap maakt het ongedaan.
+Druk in de rij Shield van **=PLC-W4** op de {ui:cable.add_shield}. De kabel krijgt een vijfde ader, **SH**, die het scherm voert. De kabellijst telt nog steeds vier aders, omdat het scherm geen signaal voert. Eén undo-stap maakt het ongedaan.
 """
 how = [
   "Click **=PLC-W4** in the {ui:cable.list}.",
@@ -221,9 +221,11 @@ Open de EMC-controle nog eens. De bevinding **EMC-14** voor de analoge draad is 
 """
 how = [
   "Press {key:view.command_palette}, type emc check and press Enter.",
+  "Scroll the window to the row of rule buttons: **EMC-14** is no longer one of them.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ emc check en druk op Enter.",
+  "Scrol het venster naar de rij regelknoppen: **EMC-14** staat er niet meer bij.",
 ]
 point = { ui = "cmd.check.emc" }
 expect = { command = "check.emc" }

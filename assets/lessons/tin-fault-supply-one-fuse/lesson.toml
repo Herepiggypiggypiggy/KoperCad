@@ -64,10 +64,10 @@ how = ["Press and hold the round badge of **-S1** in the drawing, then let go."]
 how_nl = ["Houd de ronde knop van **-S1** in de tekening ingedrukt en laat los."]
 pause = true
 expect = { predicted = true }
-solve = [ { choose = 0 } ]
+solve = [ { live_pole = { device = "-S1" } }, { choose = 0 } ]
 [step.predict]
 options = ["Yes, it pulls in and holds, so the control side works", "No, nothing moves at all, so the control side is dead", "It chatters in and out, so the coil voltage is low"]
-options_nl = ["Ja, hij trekt aan en houdt vast, dus de stuurkant werkt", "Nee, er beweegt niets, dus de stuurkant is dood", "Hij rammelt, dus de spoelspanning is te laag"]
+options_nl = ["Ja, hij trekt aan en blijft vast, dus de stuurkant werkt", "Nee, er beweegt niets, dus de stuurkant is dood", "Hij rammelt aan en uit, dus de spoelspanning is te laag"]
 answer = 0
 why = "The control circuit works: the coil pulls in and holds. The power side is where to look. Press stop (**-S0**) before you go on."
 why_nl = "De stuurkring werkt: de spoel trekt aan en houdt vast. Zoek dus aan de vermogenskant. Druk op stop (**-S0**) voor je verder gaat."
@@ -88,7 +88,7 @@ hints = ["Click the small pin ends of the device, not the middle of its symbol. 
 hints_nl = ["Klik op de kleine peneinden van het apparaat, niet op het midden van het symbool. De meting verschijnt op de kaart Measure."]
 point = { ui = "live.measure" }
 expect = { measured = { kind = "voltage", between = ["-F1:1", "-F1:2"], at_most = 1.0 } }
-solve = [ { page = "Main circuit" }, { measure = { kind = "voltage", between = ["-F1:1", "-F1:2"] } } ]
+solve = [ { live_pole = { device = "-S0" } }, { page = "Main circuit" }, { measure = { kind = "voltage", between = ["-F1:1", "-F1:2"] } } ]
 
 [[step]]
 id = "l2"

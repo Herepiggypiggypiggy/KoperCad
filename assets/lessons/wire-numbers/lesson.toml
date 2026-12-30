@@ -33,11 +33,11 @@ title = "Names and numbers of wires"
 title_nl = "Namen en nummers van draden"
 text = """
 A wire has two names. Its {tip:potential} (L1, +24 V) comes from the net. Its {tip:wire-number} is what the wire list and the labels print.
-The pump station has two motor wires numbered by hand (1 and 2) and the rest unnumbered. At the end every wire has one number and no number is used on two different nets.
+The pump station has two motor wires numbered by hand (1 and 2) and the rest unnumbered. At the end every wire has one number and no number is used on two different nets. The drawing leaves out the fuse or breaker a real motor circuit needs.
 """
 text_nl = """
 Een draad heeft twee namen. Zijn {tip:potential} (L1, +24 V) komt van het net. Zijn {tip:wire-number} staat in de draadlijst en op de labels.
-Het pompstation heeft twee motordraden met de hand genummerd (1 en 2) en de rest zonder nummer. Aan het eind heeft elke draad een nummer en staat geen nummer op twee verschillende netten.
+Het pompstation heeft twee motordraden met de hand genummerd (1 en 2) en de rest zonder nummer. Aan het eind heeft elke draad een nummer en staat geen nummer op twee verschillende netten. De tekening laat de zekering of automaat weg die een echte motorkring nodig heeft.
 """
 pause = true
 
@@ -114,10 +114,10 @@ id = "preview"
 title = "Preview what numbering would do"
 title_nl = "Bekijk wat nummeren zou doen"
 text = """
-The Wire numbering window shows the scheme (Sequential: 1, 2, 3...) and a preview of every change before anything is written. It would number the seven nets that have none, and keep 1 and 2. Had two nets carried the same number, the preview would show the later one changing. Close the window; nothing changed yet.
+The Wire numbering window shows the scheme (Sequential: 1, 2, 3...) and a preview of every change before anything is written. It would number the seven nets that have none, the PE net too, and keep 1 and 2. Two nets with the same number would show the later one changing. Close the window; nothing changed yet.
 """
 text_nl = """
-Het venster Wire numbering toont het schema (Sequential: 1, 2, 3...) en een voorvertoning van elke wijziging voordat er iets wordt geschreven. Het nummert de zeven netten zonder nummer en houdt 1 en 2. Hadden twee netten hetzelfde nummer gehad, dan toont de voorvertoning dat het latere nummer verandert. Sluit het venster; er is nog niets veranderd.
+Het venster Wire numbering toont het schema (Sequential: 1, 2, 3...) en een voorvertoning van elke wijziging voordat er iets wordt geschreven. Het nummert de zeven netten zonder nummer, ook het PE-net, en houdt 1 en 2. Twee netten met hetzelfde nummer laten het latere nummer veranderen. Sluit het venster; er is nog niets veranderd.
 """
 how = [
   "Press {key:view.command_palette}, type **wire numbering** and press Enter",
