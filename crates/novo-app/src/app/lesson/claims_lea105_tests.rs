@@ -67,14 +67,14 @@ fn pdf_text(path: &Path) -> String {
 }
 
 #[test]
-fn the_starter_reports_one_warning_and_eight_infos_as_first_checks_says() {
+fn the_starter_reports_one_warning_and_seven_infos_as_first_checks_says() {
     let (_dir, mut d) = example_with_checks();
     let problems = d.app.shown_problems().to_vec();
     let summary = novo_checks::Summary::of(&problems);
     assert_eq!(
         (summary.errors, summary.warnings, summary.infos),
-        (0, 1, 8),
-        "0 errors, 1 warning, 8 infos"
+        (0, 1, 7),
+        "0 errors, 1 warning, 7 infos"
     );
     let messages: Vec<&str> = problems.iter().map(|p| p.message.as_str()).collect();
     assert!(
@@ -92,7 +92,7 @@ fn the_starter_reports_one_warning_and_eight_infos_as_first_checks_says() {
         .iter()
         .filter(|m| m.contains(" not checked for "))
         .count();
-    assert_eq!(open, 5, "{messages:?}");
+    assert_eq!(open, 4, "{messages:?}");
 }
 
 #[test]
