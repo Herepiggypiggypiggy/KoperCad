@@ -63,7 +63,7 @@ text_nl = """
 De pagina wordt gekopieerd met alles erop: apparaten, draden en teksten. De nieuwe apparaten krijgen nieuwe tags, dus niets botst.
 """
 how = [
-  "Open the Navigator with {ui:outline.toggle}, or use it if it is already open and right-click the page you are on.",
+  "Open the Navigator with the {ui:outline.toggle}, or use it if it is already open and right-click the page you are on.",
   "Choose {ui:cmd.page.duplicate}. The copy opens right after the original.",
 ]
 how_nl = [

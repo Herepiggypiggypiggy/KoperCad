@@ -106,10 +106,10 @@ id = "predict-limit"
 title = "Predict the limit of two channels without diagnostics"
 title_nl = "Voorspel de grens van twee kanalen zonder diagnose"
 text = """
-Give the Sensor two channels (category 3) but keep its diagnostic coverage at 0. The program then assumes a safe-failure fraction of 50 percent. With one fault tolerated, what is the highest SIL the architecture allows?
+Suppose the Sensor has two channels (category 3) but its diagnostic coverage stays at 0. The program then assumes a safe-failure fraction of 50 percent. With one fault tolerated, what is the highest SIL the architecture allows?
 """
 text_nl = """
-Geef de Sensor twee kanalen (categorie 3) maar houd zijn diagnosedekking op 0. Het programma neemt dan een veilige-uitvalfractie van 50 procent aan. Met één fout toegestaan, wat is het hoogste SIL dat de architectuur toelaat?
+Stel dat de Sensor twee kanalen heeft (categorie 3) maar zijn diagnosedekking op 0 blijft. Het programma neemt dan een veilige-uitvalfractie van 50 procent aan. Met één fout toegestaan, wat is het hoogste SIL dat de architectuur toelaat?
 """
 predict = { options = ["SIL 3", "SIL 2", "SIL 1"], options_nl = ["SIL 3", "SIL 2", "SIL 1"], answer = 2, why = "IEC 62061 table 5: with one fault tolerated and a safe-failure fraction below 60 percent the claim stops at SIL 1. Diagnostics are what lift it.", why_nl = "IEC 62061 tabel 5: met één fout toegestaan en een veilige-uitvalfractie onder 60 procent stopt de claim op SIL 1. Diagnose tilt hem omhoog." }
 expect = { predicted = true }

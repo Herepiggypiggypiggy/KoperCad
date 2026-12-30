@@ -41,7 +41,7 @@ Kijk naar de paginatitels in de paginalijst: Raw water pumps, Process pumps and 
 """
 how = [
   "Switch to the Schematic workspace if you are in another one.",
-  "Open the Pages list with {ui:outline.toggle} if it is not open yet.",
+  "Open the Pages list with the {ui:outline.toggle} if it is not open yet.",
 ]
 how_nl = [
   "Ga naar de Schematic-werkruimte als je in een andere zit.",

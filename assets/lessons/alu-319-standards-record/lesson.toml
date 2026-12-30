@@ -124,7 +124,7 @@ text_nl = """
 Regels die niet geëvalueerd zijn missen meestal een machinegegeven. Electrical inputs bevat ze, en elke waarde die je typt is één undo-stap.
 """
 how = [
-  "Press {ui:standards.inputs}.",
+  "Press the {ui:standards.inputs}.",
 ]
 how_nl = [
   "Druk op {ui:standards.inputs}.",

@@ -80,11 +80,11 @@ title = "Read what the program asks next"
 title_nl = "Lees wat het programma daarna vraagt"
 text = """
 Open the issue list from the pill in the top bar. It now holds a note: "The plant has zone 1 but no device says it sits in one". Find it, then press Next.
-Other lines that say "wrong zone" are about where parts sit on the mounting plate. They have nothing to do with explosive atmosphere.
+A line that says "wrong zone" is about where a part sits on the mounting plate. It has nothing to do with explosive atmosphere.
 """
 text_nl = """
 Open de lijst met problemen via de knop in de bovenbalk. Daar staat nu een melding: "The plant has zone 1 but no device says it sits in one". Zoek hem en druk dan op Volgende.
-Andere regels die "wrong zone" zeggen gaan over waar onderdelen op de montageplaat zitten. Ze hebben niets met explosiegevaar te maken.
+Een regel die "wrong zone" zegt gaat over waar een onderdeel op de montageplaat zit. Die heeft niets met explosiegevaar te maken.
 """
 point = { ui = "issue.pill" }
 manual = "A looking step: the line is found in the issue list, no state to check"

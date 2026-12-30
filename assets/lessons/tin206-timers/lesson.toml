@@ -65,7 +65,7 @@ text_nl = """
 Klik in het tekstvak en typ het programma uit de regel bij hoe. Het bevat de zelfhouding die je kent, de lamp **%QX0.4** meteen aan, en een timer **d**: de band **%QX0.0** neemt de timeruitgang **d.Q**, die drie seconden na run aangaat.
 """
 how = [
-  "Click {ui:plc.text}.",
+  "Click the {ui:plc.text}.",
   "Type: **PROGRAM Delay VAR start AT %IX0.0 : BOOL; stop_ok AT %IX0.1 : BOOL; lamp AT %QX0.4 : BOOL; conveyor AT %QX0.0 : BOOL; run : BOOL; d : TON; END_VAR run := (start OR run) AND stop_ok; lamp := run; d(IN := run, PT := T#3s); conveyor := d.Q;**",
 ]
 how_nl = [

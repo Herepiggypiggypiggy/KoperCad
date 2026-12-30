@@ -52,7 +52,7 @@ solve = [ { command = "view.commissioning" } ]
 id = "tab"
 title = "Open the Test tab"
 title_nl = "Open het tabblad Test"
-text = "Click {ui:commissioning.test}, the last of the four tabs (Checks, Punch, Redlines, Test)."
+text = "Click the {ui:commissioning.test}, the last of the four tabs (Checks, Punch, Redlines, Test)."
 text_nl = "Klik op {ui:commissioning.test}, het laatste van de vier tabbladen (Checks, Punch, Redlines, Test)."
 how = ["Click Test in the tab row of the Commissioning panel."]
 how_nl = ["Klik op Test in de tabbladenrij van het Commissioning-paneel."]
@@ -95,7 +95,7 @@ id = "record"
 title = "Record it"
 title_nl = "Leg het vast"
 text = """
-Press {ui:commissioning.test_record} (or Enter in a box). The line under the form says "Recorded" and the next wire nobody has measured is selected for you, so a whole panel goes in one pass.
+Press the {ui:commissioning.test_record} (or Enter in a box). The line under the form says "Recorded" and the next wire nobody has measured is selected for you, so a whole panel goes in one pass.
 """
 text_nl = """
 Druk op {ui:commissioning.test_record} (of Enter in een vak). De regel onder het formulier zegt "Recorded" en de volgende draad die niemand mat wordt voor je geselecteerd, zodat een hele kast in één ronde gaat.

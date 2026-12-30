@@ -126,7 +126,7 @@ id = "apply"
 title = "Apply the moves"
 title_nl = "Pas de verplaatsingen toe"
 text = """
-Click {ui:heat.layout.apply}. The devices move on their rails as one undo step and the window closes; the status bar says how many moved.
+Click the {ui:heat.layout.apply}. The devices move on their rails as one undo step and the window closes; the status bar says how many moved.
 Work cards you printed before are out of date, and the next print marks the changed ones.
 """
 text_nl = """

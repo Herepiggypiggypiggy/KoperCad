@@ -319,16 +319,16 @@ id = "inject-earth"
 title = "Put the earth fault in"
 title_nl = "Zet de aardfout erin"
 text = """
-**Goal:** put an earth fault on the start button. In the injector choose Earth fault, pick the device **-S1** and the pin **13**, and press Inject defect. A live wire now touches the protective earth, and the start no longer works.
+**Goal:** put an earth fault on the start button. In the injector choose Earth fault at a pin, pick the device **-S1** and the pin **13**, and press Inject defect. A live wire now touches the protective earth, and the start no longer works.
 """
 text_nl = """
-**Doel:** zet een aardfout op de startknop. Kies in de injector Earth fault, kies het apparaat **-S1** en de pin **13** en druk op Inject defect. Een spanningvoerende draad raakt nu de beschermingsaarde en de start werkt niet meer.
+**Doel:** zet een aardfout op de startknop. Kies in de injector Earth fault at a pin, kies het apparaat **-S1** en de pin **13** en druk op Inject defect. Een spanningvoerende draad raakt nu de beschermingsaarde en de start werkt niet meer.
 """
 how = [
-  "Choose the kind Earth fault, the device **-S1** and the pin **13**, then press Inject defect.",
+  "Choose the kind Earth fault at a pin, the device **-S1** and the pin **13**, then press Inject defect.",
 ]
 how_nl = [
-  "Kies het soort Earth fault, het apparaat **-S1** en de pin **13** en druk op Inject defect.",
+  "Kies het soort Earth fault at a pin, het apparaat **-S1** en de pin **13** en druk op Inject defect.",
 ]
 hints = [
   "The earth fault sits on a pin: choose device -S1, then pin 13.",

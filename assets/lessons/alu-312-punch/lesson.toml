@@ -58,7 +58,7 @@ It lists the open items first. A new project has none until a check fails or you
 text_nl = """
 Het toont eerst de open punten. Een nieuw project heeft er geen tot een controle faalt of je er een toevoegt.
 """
-how = ["Click {ui:commissioning.punch} in the tab row."]
+how = ["Click the {ui:commissioning.punch} in the tab row."]
 how_nl = ["Klik op {ui:commissioning.punch} in de tabbladenrij."]
 point = { ui = "commissioning.punch" }
 expect = { clicked = "commissioning.punch" }
@@ -74,7 +74,7 @@ Type a title for something found that is not drawn, pick a severity in the menu 
 text_nl = """
 Typ een titel voor iets wat je vond en niet getekend is, kies een ernst in het menu naast Add en druk op Add. Het punt begint als Open, aangemaakt door jou met de tijd.
 """
-how = ["Click {ui:commissioning.punch_title} and type a title.", "Pick a severity in the menu.", "Click {ui:commissioning.punch_add}."]
+how = ["Click the {ui:commissioning.punch_title} and type a title.", "Pick a severity in the menu.", "Click the {ui:commissioning.punch_add}."]
 how_nl = ["Klik op {ui:commissioning.punch_title} en typ een titel.", "Kies een ernst in het menu.", "Klik op {ui:commissioning.punch_add}."]
 point = { ui = "commissioning.punch_add" }
 expect = { clicked = "commissioning.punch_add" }
@@ -145,7 +145,7 @@ Type the name of the person verifying, draw a signature in the pad with the mous
 text_nl = """
 Typ de naam van degene die controleert, teken een handtekening in het vlak met de muis of een vinger en druk op Sign and verify. Het punt sluit en de naam, de tijd en de tekening blijven erbij. Clear begint de handtekening opnieuw.
 """
-how = ["Type a name in {ui:commissioning.sign_name}.", "Draw a signature in the pad.", "Click {ui:commissioning.sign}."]
+how = ["Type a name in {ui:commissioning.sign_name}.", "Draw a signature in the pad.", "Click the {ui:commissioning.sign}."]
 how_nl = ["Typ een naam in {ui:commissioning.sign_name}.", "Teken een handtekening in het vlak.", "Klik op {ui:commissioning.sign}."]
 point = { ui = "commissioning.sign" }
 expect = { clicked = "commissioning.sign" }

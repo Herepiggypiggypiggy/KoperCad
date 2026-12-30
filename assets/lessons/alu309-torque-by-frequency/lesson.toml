@@ -62,10 +62,10 @@ id = "nameplate"
 title = "Read the motor line"
 title_nl = "Lees de motorregel"
 text = """
-Under the window title one line describes the motor: 4 poles, 400 V, 50 Hz, rated 14.8 N·m at 1419 rpm, rated current 4.6 A. These are typical values for a 2.2 kW motor, not a plate, and the window says it is an estimate.
+Under Result one line describes the motor: 4 poles, 400 V, 50 Hz, rated 14.8 N·m at 1419 rpm, rated current 4.6 A. These are typical values for a 2.2 kW motor, not a plate, and the window says it is an estimate.
 """
 text_nl = """
-Onder de venstertitel beschrijft een regel de motor: 4 polen, 400 V, 50 Hz, nominaal 14,8 N·m bij 1419 rpm, nominale stroom 4,6 A. Dit zijn typische waarden voor een motor van 2,2 kW, geen typeplaatje, en het venster zegt dat het een schatting is.
+Onder Result beschrijft een regel de motor: 4 polen, 400 V, 50 Hz, nominaal 14,8 N·m bij 1419 rpm, nominale stroom 4,6 A. Dit zijn typische waarden voor een motor van 2,2 kW, geen typeplaatje, en het venster zegt dat het een schatting is.
 """
 how = [
   "Read the line above the table: poles, volts, hertz, rated torque, rated current.",

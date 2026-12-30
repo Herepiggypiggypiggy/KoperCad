@@ -64,7 +64,7 @@ text_nl = """
 Klik in het tekstvak en typ de regel hieronder. Hij noemt twee variabelen met hun adressen, **start** op ingang 0 en **run** op uitgang 0, en zegt dat run is wat start is. Staat er al tekst in het vak, druk dan eerst op {key:edit.select_all}.
 """
 how = [
-  "Click {ui:plc.text}.",
+  "Click the {ui:plc.text}.",
   "Type: **PROGRAM Jog VAR**",
   "Press Enter, then type: **start AT %IX0.0 : BOOL;**",
   "Press Enter, then type: **run AT %QX0.0 : BOOL;**",

@@ -107,10 +107,10 @@ id = "contents"
 title = "Read the contents page first"
 title_nl = "Lees eerst de inhoudspagina"
 text = """
-The contents page is written last, so it describes what really happened: each file and what it is, what is exact and what is estimated, and every file left out with its reason, for example commissioning has not started or no assembly data entered.
+The contents page is written last, so it describes what really happened: each file and what it is, what is exact and what is estimated, and every file left out with its reason, for example commissioning has not started or no assembly data entered. Open folder in the message shows the files.
 """
 text_nl = """
-De inhoudspagina wordt als laatste geschreven en beschrijft dus wat echt gebeurde: elk bestand en wat het is, wat exact is en wat geschat, en elk weggelaten bestand met zijn reden, bijvoorbeeld inbedrijfstelling niet gestart of geen assemblagegegevens ingevuld.
+De inhoudspagina wordt als laatste geschreven en beschrijft dus wat echt gebeurde: elk bestand en wat het is, wat exact is en wat geschat, en elk weggelaten bestand met zijn reden, bijvoorbeeld inbedrijfstelling niet gestart of geen assemblagegegevens ingevuld. Open folder in de melding toont de bestanden.
 """
 point = { ui = "cmd.export.handover" }
 

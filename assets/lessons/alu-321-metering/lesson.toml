@@ -150,8 +150,8 @@ manual = "A looking step: the tag is read off the new symbol, which the engine n
 id = "open-parts"
 title = "Open the parts list"
 title_nl = "Open de stuklijst"
-text = "The parts list counts every device, so a meter that is drawn is a meter that is ordered. Open it. The next step reads it."
-text_nl = "De stuklijst telt elk apparaat, dus een meter die getekend is wordt ook besteld. Open hem. De volgende stap leest hem."
+text = "The parts list counts every device, so a drawn meter shows up there, without a part until you give it one. Open it. The next step reads it."
+text_nl = "De stuklijst telt elk apparaat, dus een getekende meter staat erin, zonder onderdeel tot je er een toewijst. Open hem. De volgende stap leest hem."
 how = [
   "Open {ui:menu.Reports} and choose Bill of materials.",
 ]
@@ -188,9 +188,9 @@ title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
 You can choose metering points by the question each answers, draw an energy meter and see it in the parts list.
-A meter that shows its reading in the live view, a metering plan per page and a monitoring signal list are specified for the app lane. Efficiency classes and the standards behind the meters themselves (IEC 62053, 61557-12) are not taught here yet.
+A meter that shows its reading in the live view, a metering plan per page and a monitoring signal list are planned and not built yet. Efficiency classes and the standards behind the meters themselves (IEC 62053, 61557-12) are not taught here yet.
 """
 text_nl = """
 Je kunt meetpunten kiezen naar de vraag die elk beantwoordt, een energiemeter tekenen en hem in de stuklijst zien.
-Een meter die zijn meting in de live-weergave toont, een meetplan per pagina en een lijst met bewakingssignalen zijn gespecificeerd voor de app-lane. Rendementsklassen en de normen achter de meters zelf (IEC 62053, 61557-12) komen hier nog niet aan bod.
+Een meter die zijn meting in de live-weergave toont, een meetplan per pagina en een lijst met bewakingssignalen zijn gepland en nog niet gebouwd. Rendementsklassen en de normen achter de meters zelf (IEC 62053, 61557-12) komen hier nog niet aan bod.
 """

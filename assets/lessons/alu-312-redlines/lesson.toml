@@ -57,7 +57,7 @@ A redline belongs to one wire, terminal or device, picked on the Checks tab. Nex
 text_nl = """
 Een redline hoort bij één draad, klem of component, gekozen op het tabblad Checks. Next open kiest de eerste open draad voor je; klik op een andere rij van de lijst om dat te wijzigen.
 """
-how = ["Click {ui:commissioning.next_open}."]
+how = ["Click the {ui:commissioning.next_open}."]
 how_nl = ["Klik op {ui:commissioning.next_open}."]
 point = { ui = "commissioning.next_open" }
 expect = { clicked = "commissioning.next_open" }
@@ -73,7 +73,7 @@ The tab names the picked object and offers what you can note about it: a plain n
 text_nl = """
 Het tabblad noemt het gekozen object en biedt aan wat je erover kunt noteren: een gewone notitie, of bij een draad een nieuw nummer, bij een component een nieuwe tag, bij een klem een nieuwe aanduiding.
 """
-how = ["Click {ui:commissioning.redlines} in the tab row."]
+how = ["Click the {ui:commissioning.redlines} in the tab row."]
 how_nl = ["Klik op {ui:commissioning.redlines} in de tabbladenrij."]
 point = { ui = "commissioning.redlines" }
 expect = { clicked = "commissioning.redlines" }
@@ -105,7 +105,7 @@ Type the number the wire has on the machine and press Add redline. It stays Open
 text_nl = """
 Typ het nummer dat de draad op de machine heeft en druk op Add redline. Het blijft Open en verschijnt in de lijst eronder met een gele driehoek: de machine wijkt af van de tekening.
 """
-how = ["Click the Number on the machine box and type a number.", "Click {ui:commissioning.redline_add}."]
+how = ["Click the Number on the machine box and type a number.", "Click the {ui:commissioning.redline_add}."]
 how_nl = ["Klik op het vak Number on the machine en typ een nummer.", "Klik op {ui:commissioning.redline_add}."]
 point = { ui = "commissioning.redline_add" }
 expect = { clicked = "commissioning.redline_add" }
@@ -128,12 +128,12 @@ id = "apply"
 title = "Apply it to the drawing"
 title_nl = "Pas het toe op de tekening"
 text = """
-At the desk, Apply to drawing makes every open change in one undo step. One that cannot be made, for example a tag that does not parse, is named in a message and stays Open. Apply and issue revision does the same and then opens the revision dialog with a line per change.
+At the desk, Apply to drawing makes every open change in one undo step (to undo it, go to Schematic first: Undo is grey here). One that cannot be made, for example a tag that does not parse, is named in a message and stays Open. Apply and issue revision does the same and then opens the revision dialog with a line per change.
 """
 text_nl = """
-Aan het bureau maakt Apply to drawing elke open wijziging in één ongedaan-maakstap. Een wijziging die niet kan, bijvoorbeeld een tag die niet te lezen is, wordt in een melding genoemd en blijft Open. Apply and issue revision doet hetzelfde en opent daarna het revisiedialoog met een regel per wijziging.
+Aan het bureau maakt Apply to drawing elke open wijziging in één ongedaan-maakstap (terugdraaien doe je in Schematic: Undo is hier grijs). Een wijziging die niet kan, bijvoorbeeld een tag die niet te lezen is, wordt in een melding genoemd en blijft Open. Apply and issue revision doet hetzelfde en opent daarna het revisiedialoog met een regel per wijziging.
 """
-how = ["Click {ui:commissioning.redline_apply}."]
+how = ["Click the {ui:commissioning.redline_apply}."]
 how_nl = ["Klik op {ui:commissioning.redline_apply}."]
 point = { ui = "commissioning.redline_apply" }
 expect = { clicked = "commissioning.redline_apply" }

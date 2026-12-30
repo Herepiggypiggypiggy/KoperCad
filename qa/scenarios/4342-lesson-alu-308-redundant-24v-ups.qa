@@ -108,7 +108,7 @@ wait 12
 note step 9 output-fuse
 expect "Protect each supply output"
 shot 09-output-fuse-card
-click_text "24 A, about 120 percent" Button
+click_text "25 A, about 125 percent" Button
 wait 8
 wait 12
 shot 09-output-fuse-after

@@ -54,10 +54,10 @@ id = "accepts"
 title = "Read the Accepts column"
 title_nl = "Lees de kolom Accepts"
 text = """
-Accepts shows the wire range and torque a part states; hover a cell for who gave it. These are Phoenix Contact UT 2,5 blocks (maker's sheets): article 3044076, and the blue 3044089 on the neutral row N.
+Accepts shows the wire range and torque a part states; hover a cell for who gave it. These are Phoenix Contact UT 2,5 blocks (maker's sheets): article 3044076, the blue 3044089 on the neutral row N and the green-yellow 3044092 on row PE.
 """
 text_nl = """
-Accepts toont bereik en moment van het onderdeel; houd de muis erop voor de bron. Dit zijn Phoenix Contact UT 2,5-klemmen (bladen van de fabrikant): artikel 3044076, en de blauwe 3044089 op nulregel N.
+Accepts toont bereik en moment van het onderdeel; houd de muis erop voor de bron. Dit zijn Phoenix Contact UT 2,5-klemmen (bladen van de fabrikant): artikel 3044076, de blauwe 3044089 op nulregel N en de groengele 3044092 op regel PE.
 """
 how = ["Read the Accepts cell of row N, then pick."]
 how_nl = ["Lees de cel Accepts van regel N en kies."]

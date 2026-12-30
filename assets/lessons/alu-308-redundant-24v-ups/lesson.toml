@@ -133,12 +133,12 @@ In een redundante schakeling voedt alleen de module de 24 V-rail, dus de rail mo
 how = [
   "Click the wire under **L+** of **-G1** and press {key:edit.delete}. Do the same with the wire under **L-**.",
   "Drag the **+24V** arrow down to ring 1, then the **0V** arrow to ring 2.",
-  "Press **Home** if the rings are below the view.",
+  "Scroll the view if the rings are below it.",
 ]
 how_nl = [
   "Klik op de draad onder **L+** van **-G1** en druk op {key:edit.delete}. Doe hetzelfde met de draad onder **L-**.",
   "Sleep de pijl **+24V** omlaag naar ring 1, en dan de pijl **0V** naar ring 2.",
-  "Druk op **Home** als de ringen onder het beeld vallen.",
+  "Verschuif het beeld als de ringen eronder vallen.",
 ]
 note = [ { at = { page = "1", x = 128, y = 200 }, text = "+24V feed", text_nl = "Voeding +24V" }, { at = { page = "1", x = 136, y = 200 }, text = "0V feed", text_nl = "Voeding 0V" } ]
 expect = { all = [ { not = { potential = { wire = "-G1:L+", is = "+24V" } } }, { not = { potential = { wire = "-G1:L-", is = "0V" } } }, { not = { potential = { wire = "-G1:L-", is = "+24V" } } } ] }
@@ -217,12 +217,12 @@ text_nl = """
 Bij drie of meer parallelle voedingen krijgt elke uitgang een eigen automaat, zodat gezonde eenheden een defecte niet voeden tot hij doorbrandt. Welke waarde bij een voeding van 20 A?
 """
 how = [
-  "Pick the rating that is about 120 percent of the unit.",
+  "Pick the standard rating a little above the unit rating.",
 ]
 how_nl = [
-  "Kies de waarde die ongeveer 120 procent van de eenheid is.",
+  "Kies de standaardwaarde iets boven de nominale waarde van de eenheid.",
 ]
-predict = { options = ["16 A, below the unit rating", "24 A, about 120 percent", "63 A, so it never trips"], options_nl = ["16 A, onder de nominale waarde", "24 A, ongeveer 120 procent", "63 A, zodat hij nooit afschakelt"], answer = 1, why = "About 120 percent of 20 A is 24 A: the unit can deliver its rating, and a fault drawn from the others still trips. Below the rating the breaker trips in normal use; far above it never protects.", why_nl = "Ongeveer 120 procent van 20 A is 24 A: de eenheid kan zijn nominale stroom leveren en een fout die uit de andere wordt gevoed schakelt toch af. Eronder schakelt de automaat in normaal gebruik uit; ver erboven beschermt hij nooit." }
+predict = { options = ["16 A, below the unit rating", "25 A, about 125 percent", "63 A, so it never trips"], options_nl = ["16 A, onder de nominale waarde", "25 A, ongeveer 125 procent", "63 A, zodat hij nooit afschakelt"], answer = 1, why = "About 120 percent of 20 A is 24 A, so the next standard size is 25 A: the unit can deliver its rating, and a fault drawn from the others still trips. Below the rating the breaker trips in normal use; far above it never protects.", why_nl = "Ongeveer 120 procent van 20 A is 24 A, dus de volgende standaardwaarde is 25 A: de eenheid kan zijn nominale stroom leveren en een fout die uit de andere wordt gevoed schakelt toch af. Eronder schakelt de automaat in normaal gebruik uit; ver erboven beschermt hij nooit." }
 expect = { predicted = true }
 solve = [ { choose = 1 } ]
 

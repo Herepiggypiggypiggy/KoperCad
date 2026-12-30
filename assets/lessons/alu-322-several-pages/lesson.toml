@@ -40,7 +40,7 @@ text_nl = """
 Het menu Nieuw staat bovenaan de Navigator. Het maakt een pagina, een paginagroep of een kast naast wat je open hebt.
 """
 how = [
-  "Open the Navigator with {ui:outline.toggle}, or use it if it is already open.",
+  "Open the Navigator with the {ui:outline.toggle}, or use it if it is already open.",
   "Click {ui:outline.new} at the top of the list.",
 ]
 how_nl = [

@@ -100,7 +100,7 @@ id = "go"
 title = "Try the fixes"
 title_nl = "Probeer de oplossingen"
 text = """
-Click {ui:heat.whatif.go}. The window says "About a minute": the model runs the cabinet as it is, then each fix, then the fixes together. A spinner shows the stage and the runs so far.
+Click the {ui:heat.whatif.go}. The window says "About a minute": the model runs the cabinet as it is, then each fix, then the fixes together. A spinner shows the stage and the runs so far.
 **Stop and keep what was found** ends it early with what is ready. Wait for the list.
 """
 text_nl = """

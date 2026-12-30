@@ -56,7 +56,7 @@ Under Print which labels each kind has a box with its count: Wire flags, Cut pie
 text_nl = """
 Onder Print which labels heeft elke soort een vakje met zijn aantal: Wire flags, Cut pieces, Terminals, Devices, Enclosures, Cables. Vink alleen aan wat je vandaag plakt.
 """
-how = ["Click {ui:bench.tab.labels}."]
+how = ["Click the {ui:bench.tab.labels}."]
 how_nl = ["Klik op {ui:bench.tab.labels}."]
 point = { ui = "bench.tab.labels" }
 expect = { signal = "bench_labels" }
