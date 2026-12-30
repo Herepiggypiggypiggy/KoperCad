@@ -473,7 +473,17 @@ impl NovoApp {
                 } else {
                     0
                 },
-                notes: [feeders.notes, signals.notes, redraws.kept].concat(),
+                notes: [
+                    feeders.notes,
+                    signals.notes,
+                    redraws.kept,
+                    board_feed::findings(&win.site, &win.plan)
+                        .into_iter()
+                        .filter(|f| f.severity == Severity::Warning)
+                        .map(|f| f.message)
+                        .collect(),
+                ]
+                .concat(),
                 redrawn: redraws.drawn.into_iter().map(|(what, _)| what).collect(),
                 into,
                 counts: plan

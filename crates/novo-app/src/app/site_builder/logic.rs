@@ -565,7 +565,8 @@ pub(in crate::app) fn desired(site: &Site) -> (Vec<Desired>, BTreeMap<String, Pa
     ));
     pages.insert(key, overview);
     for i in site.instances.values() {
-        let page = machine_page(site, i);
+        let mut page = machine_page(site, i);
+        page.lines.extend(super::board_feed::page_lines(site, i));
         let key = "machine-page".to_string();
         want.push(Desired::new(
             Owner::Instance(i.id),

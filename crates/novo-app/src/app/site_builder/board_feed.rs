@@ -147,13 +147,74 @@ pub(super) fn with_routed(site: &Site, plan: &PlanData) -> Site {
     out
 }
 
-/// One error for each board whose fault current its breakers cannot break.
+/// The feeder length below which a board whose length is only assumed would be refused.
+/// `None` when the length is known, or when not even the shortest feeder would be too short.
+fn too_weak_below_m(site: &Site, answers: &BTreeMap<String, String>) -> Option<f64> {
+    let now = feed(site, answers);
+    if now.length_from != From::Assumed || now.refused() {
+        return None;
+    }
+    let refused_at = |m: f64| {
+        let mut with = answers.clone();
+        with.insert(LENGTH.to_owned(), m.to_string());
+        feed(site, &with).refused()
+    };
+    if !refused_at(1.0) {
+        return None;
+    }
+    let (mut low, mut high) = (1.0, DEFAULT_FEEDER_M);
+    for _ in 0..20 {
+        let mid = f64::midpoint(low, high);
+        if refused_at(mid) {
+            low = mid;
+        } else {
+            high = mid;
+        }
+    }
+    Some((high * 10.0).ceil() / 10.0)
+}
+
+fn assumed_warning(site: &Site, inst: &Instance) -> Option<String> {
+    let below = too_weak_below_m(site, &inst.wizard)?;
+    Some(format!(
+        "{}: the feeder length of {DEFAULT_FEEDER_M:.0} m is assumed. Closer than {below:.1} m to the main switchboard its {PLANNING_ICU_KA:.0} kA breakers are too weak: enter the real length (select the board)",
+        inst.name
+    ))
+}
+
+/// What a board's summary page says of the fault current its breakers were chosen for.
+pub(super) fn page_lines(site: &Site, inst: &Instance) -> Vec<String> {
+    if !is_board(inst) {
+        return Vec::new();
+    }
+    let mut lines = vec![format!(
+        "Fault current: {}.",
+        feed(site, &inst.wizard).basis()
+    )];
+    if let Some(below) = too_weak_below_m(site, &inst.wizard) {
+        lines.push(format!(
+            "Check the feeder length: closer than {below:.1} m these breakers are too weak."
+        ));
+    }
+    lines
+}
+
+/// One error for each board whose fault current its breakers cannot break, and one warning for
+/// each that is only within it because of an assumed feeder length.
 pub(super) fn findings(site: &Site, plan: &PlanData) -> Vec<Finding> {
     let site = with_routed(site, plan);
     site.instances
         .values()
         .filter(|i| is_board(i))
         .filter_map(|i| {
+            if let Some(message) = assumed_warning(&site, i) {
+                return Some(Finding {
+                    code: "SB-07",
+                    severity: Severity::Warning,
+                    message,
+                    basis: "NEN 1010 434.5.1; the feeder length is an assumption",
+                });
+            }
             let f = feed(&site, &i.wizard);
             // Only an assumed supply figure can be replaced by the real one.
             let supply = if site.supply.short_circuit_ka.basis.is_assumed() {
@@ -165,7 +226,7 @@ pub(super) fn findings(site: &Site, plan: &PlanData) -> Vec<Finding> {
                 code: "SB-07",
                 severity: Severity::Error,
                 message: format!(
-                    "{}: {}, above the {PLANNING_ICU_KA:.0} kA its breakers break. {supply} A longer or thinner feeder that is really there also lowers it (select the board). Otherwise use breakers that break more, or a back-up device whose combination their maker documents",
+                    "{}: {}, above the {PLANNING_ICU_KA:.0} kA its breakers break. {supply} A longer or thinner feeder that is really there also lowers it (select the board). Otherwise use breakers that break more, or a back-up device whose combination their maker documents (this program cannot draw a board with those yet)",
                     i.name,
                     f.basis()
                 ),
@@ -257,7 +318,14 @@ mod tests {
         for phases in ["1", "3"] {
             let (site, id) = board_site(phases);
             let found = findings(&site, &PlanData::default());
-            assert!(found.is_empty(), "{phases} phases: {}", found[0].message);
+            // No error, but the assumed length is pointed out.
+            assert_eq!(found.len(), 1, "{phases} phases");
+            assert_eq!(found[0].severity, Severity::Warning);
+            assert!(
+                found[0].message.contains("is assumed"),
+                "{}",
+                found[0].message
+            );
             let wizard = super::super::machine::wizard(&site, &site.instances[&id]);
             super::super::machine::build(&wizard["generator"], &wizard)
                 .unwrap_or_else(|e| panic!("{phases} phases: {e}"));
@@ -278,6 +346,25 @@ mod tests {
             "{message}"
         );
         assert!(message.contains("longer or thinner feeder"), "{message}");
+    }
+
+    #[test]
+    fn the_warning_and_the_summary_page_give_the_length_that_is_too_short() {
+        for phases in ["1", "3"] {
+            let (mut site, id) = board_site(phases);
+            let below = too_weak_below_m(&site, &site.instances[&id].wizard).unwrap();
+            let lines = page_lines(&site, &site.instances[&id]);
+            assert!(lines[0].contains("assumed"), "{lines:?}");
+            assert!(lines[1].contains(&format!("{below:.1} m")), "{lines:?}");
+            set(&mut site, id, LENGTH, &format!("{below:.1}"));
+            assert!(!feed(&site, &site.instances[&id].wizard).refused());
+            set(&mut site, id, LENGTH, &format!("{:.1}", below - 0.2));
+            assert!(feed(&site, &site.instances[&id].wizard).refused());
+            // A known length is stated without a warning.
+            set(&mut site, id, LENGTH, "60");
+            assert_eq!(page_lines(&site, &site.instances[&id]).len(), 1);
+            assert!(findings(&site, &PlanData::default()).is_empty());
+        }
     }
 
     #[test]
