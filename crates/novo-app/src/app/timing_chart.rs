@@ -97,7 +97,66 @@ pub(super) fn draw(
         );
         tick += step;
     }
+    let trace_row = |tr: &novo_sim::trace::Trace, y: f32| {
+        let mut w = novo_sim::trace::Trace::new(tr.name.clone(), tr.unit.clone());
+        if let Some(v) = tr.value_at(t0) {
+            w.push(t0, v);
+        }
+        for (&t, &v) in tr.t.iter().zip(&tr.v) {
+            if t > t0 && t < t1 {
+                w.push(t, v);
+            }
+        }
+        if let Some(v) = tr.value_at(t1) {
+            w.push(t1, v);
+        }
+        let w = w.decimate((plot_w as usize).max(16) * 2);
+        let (mut lo_v, mut hi_v) = (w.min().unwrap_or(0.0), w.max().unwrap_or(1.0));
+        // A trace that starts from nothing is read from zero.
+        lo_v = lo_v.min(0.0);
+        if hi_v - lo_v < 1e-12 {
+            hi_v = lo_v + 1.0;
+        }
+        painter.text(
+            egui::pos2(plot_left - 8.0, y + 2.0),
+            egui::Align2::RIGHT_TOP,
+            &tr.name,
+            font.clone(),
+            palette.text_primary,
+        );
+        painter.text(
+            egui::pos2(plot_left - 8.0, y + 16.0),
+            egui::Align2::RIGHT_TOP,
+            format!("peak {hi_v:.1} {}", tr.unit),
+            font.clone(),
+            palette.text_tertiary,
+        );
+        let plot =
+            egui::Rect::from_min_size(egui::pos2(plot_left, y), egui::vec2(plot_w, ANALOG_H));
+        painter.rect_stroke(
+            plot,
+            0.0,
+            egui::Stroke::new(1.0, palette.border_subtle),
+            egui::StrokeKind::Inside,
+        );
+        let pts: Vec<egui::Pos2> =
+            w.t.iter()
+                .zip(&w.v)
+                .map(|(&t, &v)| {
+                    egui::pos2(
+                        x(t),
+                        y + ANALOG_H - ((v - lo_v) / (hi_v - lo_v)) as f32 * ANALOG_H,
+                    )
+                })
+                .collect();
+        painter.add(egui::Shape::line(pts, egui::Stroke::new(1.2, palette.info)));
+    };
     let mut y = rect.top() + AXIS_H;
+    let lead = d.lead.min(d.analog.len());
+    for tr in &d.analog[..lead] {
+        trace_row(tr, y);
+        y += ANALOG_H + GAP;
+    }
     for (group, channels) in &groups {
         painter.text(
             egui::pos2(rect.left() + 6.0, y),
@@ -162,59 +221,8 @@ pub(super) fn draw(
             y += ROW_H + GAP;
         }
     }
-    for tr in &d.analog {
-        let mut w = novo_sim::trace::Trace::new(tr.name.clone(), tr.unit.clone());
-        if let Some(v) = tr.value_at(t0) {
-            w.push(t0, v);
-        }
-        for (&t, &v) in tr.t.iter().zip(&tr.v) {
-            if t > t0 && t < t1 {
-                w.push(t, v);
-            }
-        }
-        if let Some(v) = tr.value_at(t1) {
-            w.push(t1, v);
-        }
-        let w = w.decimate((plot_w as usize).max(16) * 2);
-        let (mut lo_v, mut hi_v) = (w.min().unwrap_or(0.0), w.max().unwrap_or(1.0));
-        // A trace that starts from nothing is read from zero.
-        lo_v = lo_v.min(0.0);
-        if hi_v - lo_v < 1e-12 {
-            hi_v = lo_v + 1.0;
-        }
-        painter.text(
-            egui::pos2(plot_left - 8.0, y + 2.0),
-            egui::Align2::RIGHT_TOP,
-            &tr.name,
-            font.clone(),
-            palette.text_primary,
-        );
-        painter.text(
-            egui::pos2(plot_left - 8.0, y + 16.0),
-            egui::Align2::RIGHT_TOP,
-            format!("peak {hi_v:.1} {}", tr.unit),
-            font.clone(),
-            palette.text_tertiary,
-        );
-        let plot =
-            egui::Rect::from_min_size(egui::pos2(plot_left, y), egui::vec2(plot_w, ANALOG_H));
-        painter.rect_stroke(
-            plot,
-            0.0,
-            egui::Stroke::new(1.0, palette.border_subtle),
-            egui::StrokeKind::Inside,
-        );
-        let pts: Vec<egui::Pos2> =
-            w.t.iter()
-                .zip(&w.v)
-                .map(|(&t, &v)| {
-                    egui::pos2(
-                        x(t),
-                        y + ANALOG_H - ((v - lo_v) / (hi_v - lo_v)) as f32 * ANALOG_H,
-                    )
-                })
-                .collect();
-        painter.add(egui::Shape::line(pts, egui::Stroke::new(1.2, palette.info)));
+    for tr in &d.analog[lead..] {
+        trace_row(tr, y);
         y += ANALOG_H + GAP;
     }
     let vertical = |t: f64, stroke: egui::Stroke, label: &str| {

@@ -126,6 +126,10 @@ it brings its sizes along.",
         self.trend.push(self.plant.time_s, self.plant.drop_kpa);
     }
 
+    fn values(&self) -> Vec<(&'static str, &'static str, f64)> {
+        vec![("filter pressure drop", "kPa", self.plant.drop_kpa)]
+    }
+
     fn picture(&self, ui: &mut egui::Ui) {
         picture::plant(ui, self);
         picture::trend(ui, self);

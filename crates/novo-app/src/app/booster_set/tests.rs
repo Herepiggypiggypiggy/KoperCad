@@ -131,3 +131,28 @@ fn without_water_at_the_inlet_the_drawing_stops_the_pumps() {
     minutes(&mut d, 3);
     assert!(bound(&mut d).set.pressure_bar > 2.0);
 }
+
+#[test]
+fn the_recorder_draws_the_pressure_beside_the_contacts() {
+    let (_dir, mut d) = set();
+    d.app.wb.live.recorder.open = true;
+    for _ in 0..120 {
+        d.frame();
+    }
+    let mut diagram = d.app.wb.live.recorder.rec.diagram(|_| true, |_| false).0;
+    d.app
+        .wb
+        .live
+        .recorder
+        .rec
+        .add_values(&mut diagram, |_| true);
+    let pressure = diagram
+        .analog
+        .iter()
+        .find(|t| t.name == "pressure")
+        .expect("the pressure");
+    assert_eq!(pressure.unit, "bar");
+    assert!(pressure.v.len() > 1);
+    assert!(novo_sim::recorder::to_csv(&diagram).starts_with("time_s,"));
+    assert!(novo_sim::recorder::to_csv(&diagram).contains("pressure (bar)"));
+}
