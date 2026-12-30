@@ -1504,6 +1504,8 @@ struct Upstream<'a> {
     /// Behind an autotransformer every contactor carries the motor's current (line, transformer
     /// and run contactor), not only the first one met. Empty for every other starter.
     contactors: Vec<DeviceId>,
+    /// Those of `contactors` that only join the winding ends into a star for the start.
+    star: BTreeSet<DeviceId>,
 }
 
 fn upstream_of_motors<'a>(
@@ -1592,6 +1594,7 @@ fn upstream_of_motors<'a>(
         let mut frontier = nets_of(motor, None);
         let mut visited: BTreeSet<SymbolId> = BTreeSet::new();
         let mut contactors: Vec<DeviceId> = Vec::new();
+        let mut star: BTreeSet<DeviceId> = BTreeSet::new();
         let mut transformed = false;
         for _ in 0..4 {
             let mut next = Vec::new();
@@ -1618,6 +1621,7 @@ fn upstream_of_motors<'a>(
                         && nets_of(symbol, None).iter().any(|n| ends.contains(n))
                     {
                         contactors.push(device);
+                        star.insert(device);
                     }
                 }
             }
@@ -1652,6 +1656,7 @@ fn upstream_of_motors<'a>(
             motor: device,
             found,
             contactors,
+            star,
         });
     }
     out
@@ -1701,6 +1706,7 @@ fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
         motor: device,
         found,
         contactors,
+        star,
     } in upstream_of_motors(project, netlist, true)
     {
         let drive = project
@@ -1863,17 +1869,29 @@ fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                     .device(*d)
                     .map(|x| x.tag.to_string())
                     .unwrap_or_default();
+                let what = if star.contains(d) {
+                    "star-point contactor"
+                } else {
+                    "contactor"
+                };
+                // The star-point contactor carries current only during the start, but is
+                // chosen at the motor's current like the others.
+                let why = if star.contains(d) {
+                    "below the size it is chosen at, though it carries current only while starting"
+                } else {
+                    "below the motor's current"
+                };
+                let from = if estimate.is_some() {
+                    " (estimated from its power)"
+                } else {
+                    ""
+                };
                 findings.push(Finding::warning(
                     Rule::MotorStarter,
                     format!(
-                        "contactor {name} of the autotransformer starter is rated {} A AC-3, below the motor's {} A{}",
+                        "{what} {name} of the autotransformer starter is rated {} A AC-3, {why}: {} A{from}",
                         crate::calc::num(ac3),
                         crate::calc::num(current),
-                        if estimate.is_some() {
-                            " (estimated from its power)"
-                        } else {
-                            ""
-                        }
                     ),
                 ));
                 chain.push(*d);
