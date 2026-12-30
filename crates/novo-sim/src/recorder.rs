@@ -171,9 +171,11 @@ impl Recorder {
         self.trigger.as_ref()
     }
 
-    /// Arms (or with `None` removes) the trigger.
+    /// Arms (or with `None` removes) the trigger. The marks of the trigger
+    /// before it go, so the chart and the count are about this one only.
     pub fn set_trigger(&mut self, trigger: Option<Trigger>) {
         self.trigger = trigger;
+        self.marks.clear();
         self.watch.reset();
         self.fired = None;
     }

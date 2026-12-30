@@ -484,7 +484,8 @@ fn toolbar(ui: &mut egui::Ui, state: &mut RecorderLive, out: &mut Out) {
             ui.label("Changes are stamped to one screen frame and contacts switch at once: no bounce or operate time is modelled. Motor current is the modelled running current, without the starting surge.");
         });
         ui.separator();
-        ui.weak(state.status());
+        // Kept in one piece: it moves to the next line rather than break.
+        ui.add(egui::Label::new(egui::RichText::new(state.status()).weak()).extend());
     });
     // The measurement has its own line, so its numbers stay together.
     if let Some(measured) = state.measured() {
