@@ -1,16 +1,17 @@
-# Started detached, so it holds none of the step's handles. Records what is running while the update
-# step runs, and after four minutes ends what KoperCAD's tests started.
-param($Out)
+# Detached: snapshots every process, then ends ours one kind at a time and notes it.
+param($Dir)
+$out = "$Dir\watch.txt"
 function Snap($label) {
-    "===== $label $(Get-Date -Format HH:mm:ss)" | Add-Content $Out
-    $all = Get-CimInstance Win32_Process
-    $all | Where-Object { $_.Name -match 'kopercad|setup|unins|_iu|powershell|pwsh|cmd|conhost|reg\.exe' -or $_.Name -like '*.tmp' } | ForEach-Object {
+    "===== $label $(Get-Date -Format HH:mm:ss)" | Add-Content $out
+    Get-CimInstance Win32_Process | ForEach-Object {
         $h = Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue
-        $owner = (Invoke-CimMethod -InputObject $_ -MethodName GetOwner -ErrorAction SilentlyContinue).User
-        "$($_.ProcessId) parent=$($_.ParentProcessId) user=$owner $($_.Name) window='$($h.MainWindowTitle)' $($_.CommandLine)" } | Add-Content $Out
+        "$($_.ProcessId) parent=$($_.ParentProcessId) $($_.Name) window='$($h.MainWindowTitle)' $($_.CommandLine)" } | Add-Content $out
 }
-Start-Sleep -Seconds 60; Snap 'after 60 s'
-Start-Sleep -Seconds 120; Snap 'after 180 s'
-Start-Sleep -Seconds 60
-Get-Process | Where-Object { $_.Name -match '^kopercad|KoperCAD-.*setup' -or $_.Name -like '*.tmp' } | Stop-Process -Force -ErrorAction SilentlyContinue
-Start-Sleep -Seconds 10; Snap 'after ending kopercad and setup'
+Start-Sleep -Seconds 100; Snap 'after 100 s'
+Start-Sleep -Seconds 100; Snap 'after 200 s'
+foreach ($pattern in '^kopercad', 'KoperCAD-.*setup|\.tmp$', '^WerFault') {
+    $found = Get-CimInstance Win32_Process | Where-Object { $_.Name -match $pattern }
+    "===== ending $pattern : $($found.Name -join ', ') $(Get-Date -Format HH:mm:ss)" | Add-Content $out
+    $found | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+    Start-Sleep -Seconds 20; Snap "after ending $pattern"
+}
