@@ -116,11 +116,11 @@ pub fn problems(project: &Project) -> Vec<(String, Vec<SymbolId>)> {
                 path.starts_with("installation/socket") || path == "installation/data_outlet";
             let what = match (socket, switching::kind(point), zone) {
                 (true, _, 1) => Some(
-                    "no socket outlet in zone 1, only SELV or PELV up to 25 V AC with its \
-                     source outside the zone (NEN 1010 701.512.102)",
+                    "no socket outlet in zone 1, only SELV or PELV up to 25 V AC or 60 V DC with \
+                     its source outside the zone (NEN 1010 701.512.102)",
                 ),
                 (true, _, _) => Some(
-                    "no socket outlet in zone 2, unless it is a shaver socket or SELV \
+                    "no socket outlet in zone 2, unless it is a shaver socket, SELV or PELV \
                      (NEN 1010 701.512.102)",
                 ),
                 (_, Some(switching::Kind::Light), 1) => Some(

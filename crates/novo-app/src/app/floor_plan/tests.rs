@@ -447,7 +447,7 @@ fn a_bath_marks_what_may_not_stand_around_it() {
     d.app.add_example_floor_plan();
     d.frame();
     let at = Point::new;
-    // Around the double socket at (24, 96) in the living room.
+    // Around the double socket at (28, 96) in the living room.
     d.app.add_tray(&[at(16.0, 100.0), at(50.0, 120.0)]);
     d.frame();
     let texts = |d: &Drive| -> Vec<String> {
@@ -460,13 +460,23 @@ fn a_bath_marks_what_may_not_stand_around_it() {
     assert!(
         notes
             .iter()
-            .any(|t| t.starts_with("XS1: zone 2, no socket outlet")),
+            .any(|t| t.starts_with("XS1: zone 2, no socket outlet") && t.contains("PELV")),
         "{notes:?}"
     );
     assert!(
         notes
             .iter()
             .any(|t| t.starts_with("F1: feeds a bathroom without an RCD")),
+        "{notes:?}"
+    );
+    // A bath over the socket itself puts it in zone 1.
+    d.app.add_tray(&[at(16.0, 80.0), at(50.0, 110.0)]);
+    d.frame();
+    let notes = texts(&d);
+    assert!(
+        notes
+            .iter()
+            .any(|t| t.starts_with("XS1: zone 1") && t.contains("PELV") && t.contains("60 V DC")),
         "{notes:?}"
     );
     // Mounted above the zones it is no longer marked.
@@ -477,7 +487,9 @@ fn a_bath_marks_what_may_not_stand_around_it() {
     d.frame();
     let notes = texts(&d);
     assert!(
-        !notes.iter().any(|t| t.contains("zone 2, no socket")),
+        !notes
+            .iter()
+            .any(|t| t.contains("no socket outlet in zone") && t.starts_with("XS1")),
         "{notes:?}"
     );
 }
