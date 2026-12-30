@@ -44,7 +44,7 @@ check_layout
 try click_text "Next"
 wait 12
 note step 4 predict-spares
-expect "Predict: how many spares"
+expect "Predict: two more sensors"
 shot 04-predict-spares-card
 click_text "Plan spares on every card from the start, about one in five." Button
 wait 8

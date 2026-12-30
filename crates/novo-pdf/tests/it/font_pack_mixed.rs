@@ -4,6 +4,7 @@
 //!
 //! Set `KOPERCAD_PDF_OUT` to a folder to also keep the PDF (for pdftotext and pdftoppm).
 
+use crate::own_process::in_own_process;
 use novo_core::{Document, Page};
 use novo_pdf::{PdfOptions, export_pdf};
 use novo_tests::motor_starter;
@@ -15,6 +16,12 @@ const TITLE: &str = "Motor \u{26A1} 电机 5 kW";
 
 #[test]
 fn a_mixed_line_is_drawn_in_runs_on_one_baseline() {
+    if !in_own_process(
+        module_path!(),
+        "a_mixed_line_is_drawn_in_runs_on_one_baseline",
+    ) {
+        return;
+    }
     novo_pdf::set_fallback_fonts(vec![SYMBOLS.to_vec(), CJK.to_vec()]);
     let mut doc = Document::default();
     let ms = motor_starter(&mut doc).expect("fixture builds");
