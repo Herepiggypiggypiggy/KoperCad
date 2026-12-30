@@ -120,10 +120,10 @@ title_nl = "Open de kast"
 text = "The sample project has a cabinet with devices on a plate. Open it, so the heat view has something to work on."
 text_nl = "Het voorbeeldproject heeft een kast met apparaten op een plaat. Open hem, zodat de warmteweergave iets heeft om op te werken."
 how = [
-  "Click the {ui:switcher.cabinet} in the top bar.",
+  "Switch to {ui:switcher.cabinet} in the top bar.",
 ]
 how_nl = [
-  "Klik op {ui:switcher.cabinet} in de bovenbalk.",
+  "Schakel in de bovenbalk over naar {ui:switcher.cabinet}.",
 ]
 point = { ui = "switcher.cabinet" }
 expect = { command = "view.cabinet" }

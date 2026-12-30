@@ -33,6 +33,8 @@ impl NovoApp {
         self.update_title(&ctx);
 
         let mut picked: Vec<Action> = Vec::new();
+        // Esc with the finished lesson's panel up closes the panel and nothing else.
+        self.learn_cheer_escape(&ctx);
         self.escape_popups(&ctx);
         self.space_pan(&ctx);
         self.space_released(&ctx);
