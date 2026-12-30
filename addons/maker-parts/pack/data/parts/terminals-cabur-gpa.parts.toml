@@ -1,0 +1,106 @@
+# Cabur GPA screw terminals for large supply cables (150 and 240 mm2). Read from the maker's catalogue.
+format = 1
+
+[[part]]
+manufacturer = "Cabur"
+order_number = "GA200"
+type_number = "GPA.150"
+description = "Feed-through terminal block GPA.150, screw, 150 mm2, beige"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "cabur", "gpa", "high current", "screw"]
+data = { rated_cross_section_mm2 = 150, rated_current_a = 309, rated_voltage_v = 1000 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 31.0, height_mm = 108.0, depth_mm = 99.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Cabur industrial connectivity catalogue, page 72 (rating to IEC EN 60947-7-1): https://www.cabur.it/wp-content/uploads/2022/12/CABUR-soluzioni-connessione-industriale-EN.pdf The cable range stored is the flexible one, 50 to 150 mm2; rigid cables go from 50 to 185 mm2. Depth is the height on a TH35-7.5 rail. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [50.0, 150.0]
+torque_nm = [10.0, 15.0]
+strip_mm = 35.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [50.0, 150.0]
+torque_nm = [10.0, 15.0]
+strip_mm = 35.0
+
+[[part]]
+manufacturer = "Cabur"
+order_number = "GA200GR"
+type_number = "GPA.150/GR"
+description = "Feed-through terminal block GPA.150/GR, screw, 150 mm2, grey"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "cabur", "gpa", "high current", "screw"]
+data = { rated_cross_section_mm2 = 150, rated_current_a = 309, rated_voltage_v = 1000 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 31.0, height_mm = 108.0, depth_mm = 99.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Cabur industrial connectivity catalogue, page 72 (rating to IEC EN 60947-7-1): https://www.cabur.it/wp-content/uploads/2022/12/CABUR-soluzioni-connessione-industriale-EN.pdf The cable range stored is the flexible one, 50 to 150 mm2; rigid cables go from 50 to 185 mm2. Depth is the height on a TH35-7.5 rail. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [50.0, 150.0]
+torque_nm = [10.0, 15.0]
+strip_mm = 35.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [50.0, 150.0]
+torque_nm = [10.0, 15.0]
+strip_mm = 35.0
+
+[[part]]
+manufacturer = "Cabur"
+order_number = "GA300"
+type_number = "GPA.240"
+description = "Feed-through terminal block GPA.240, screw, 240 mm2, beige"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "cabur", "gpa", "high current", "screw"]
+data = { rated_cross_section_mm2 = 240, rated_current_a = 415, rated_voltage_v = 1000 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 37.0, height_mm = 119.0, depth_mm = 120.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Cabur industrial connectivity catalogue, page 73 (rating to IEC EN 60947-7-1): https://www.cabur.it/wp-content/uploads/2022/12/CABUR-soluzioni-connessione-industriale-EN.pdf The cable range stored is the flexible one, 95 to 240 mm2; rigid cables go from 50 to 300 mm2. Depth is the height on a TH35-7.5 rail. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [95.0, 240.0]
+torque_nm = [14.0, 21.0]
+strip_mm = 40.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [95.0, 240.0]
+torque_nm = [14.0, 21.0]
+strip_mm = 40.0
+
+[[part]]
+manufacturer = "Cabur"
+order_number = "GA300GR"
+type_number = "GPA.240/GR"
+description = "Feed-through terminal block GPA.240/GR, screw, 240 mm2, grey"
+letter_codes = ["X"]
+keywords = ["terminal", "feed-through", "cabur", "gpa", "high current", "screw"]
+data = { rated_cross_section_mm2 = 240, rated_current_a = 415, rated_voltage_v = 1000 }
+sources = { rated_cross_section_mm2 = "maker_datasheet", rated_current_a = "maker_datasheet", rated_voltage_v = "maker_datasheet", connection_data = "maker_datasheet" }
+dimensions = { width_mm = 37.0, height_mm = 119.0, depth_mm = 120.0 }
+dimensions_source = "maker_datasheet"
+not_confirmed = true
+provenance = { source = "authored", licence_note = "Values read from the Cabur industrial connectivity catalogue, page 73 (rating to IEC EN 60947-7-1): https://www.cabur.it/wp-content/uploads/2022/12/CABUR-soluzioni-connessione-industriale-EN.pdf The cable range stored is the flexible one, 95 to 240 mm2; rigid cables go from 50 to 300 mm2. Depth is the height on a TH35-7.5 rail. No second reader has checked these values: not confirmed." }
+
+[[part.terminals]]
+name = "1"
+wire_mm2 = [95.0, 240.0]
+torque_nm = [14.0, 21.0]
+strip_mm = 40.0
+
+[[part.terminals]]
+name = "2"
+wire_mm2 = [95.0, 240.0]
+torque_nm = [14.0, 21.0]
+strip_mm = 40.0
