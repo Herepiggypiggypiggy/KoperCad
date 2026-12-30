@@ -3454,13 +3454,13 @@ impl NovoApp {
             self.message(Level::Info, "No lesson is open. Start one from Learn.");
             return;
         }
+        // My progress and Review would stay on top of what is asked for.
+        if id == "help.learn" {
+            self.learn.review_open = false;
+            self.learn.progress_open = false;
+        }
         match id {
-            "help.learn" => match {
-                // My progress and Review would stay on top of what is asked for.
-                self.learn.review_open = false;
-                self.learn.progress_open = false;
-                argument.map(str::trim).filter(|a| !a.is_empty())
-            } {
+            "help.learn" => match argument.map(str::trim).filter(|a| !a.is_empty()) {
                 Some(words) => match self.learn_best_match(words) {
                     Some(lesson) => self.start_lesson(&lesson),
                     None => {

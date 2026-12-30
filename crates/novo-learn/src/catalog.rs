@@ -896,7 +896,15 @@ mod tests {
             },
         );
         let topics = catalog.practised_topics(&progress, false);
-        assert_eq!(topics.len(), e.lesson.topics.len());
+        // Level names and course codes are not skills.
+        let skills = e.lesson.topics.iter().filter(|t| !catalog.is_filing(t));
+        assert_eq!(topics.len(), skills.count());
         assert!(topics.iter().all(|(_, n)| *n == 1));
+        for filing in ["lead", "Tin", "lea-105", "alu305"] {
+            assert!(catalog.is_filing(filing), "{filing}");
+        }
+        for skill in ["live", "cables", "fault-finding", "tin plating", "kop-x"] {
+            assert!(!catalog.is_filing(skill), "{skill}");
+        }
     }
 }

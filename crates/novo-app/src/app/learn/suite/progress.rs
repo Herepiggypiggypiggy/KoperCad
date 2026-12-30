@@ -115,7 +115,7 @@ impl NovoApp {
 
                 heading(ui, "progress_certificates");
                 // A certificate says "completed all of them", so it counts what is shipped (no
-                // drafts) and only lessons done without a skipped step.
+                // drafts) and only lessons done without a skipped step or "Do it for me".
                 let certificate = |title: String, lessons: Vec<&Entry>| {
                     let all = !lessons.is_empty()
                         && lessons
