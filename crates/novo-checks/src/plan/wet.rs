@@ -167,8 +167,9 @@ pub fn problems(project: &Project) -> Vec<(String, Vec<SymbolId>)> {
             None => match earth_fault::supply_of(project, &netlist, circuit.device) {
                 // SELV and PELV circuits need no RCD (701.415.1).
                 Supply::ExtraLow => continue,
-                Supply::HighDirect => {
-                    "feeds a bathroom with direct current above 120 V: check its protection"
+                Supply::AboveExtraLow => {
+                    "feeds a bathroom above extra-low voltage (over 50 V AC or 120 V DC) and the \
+                     RCD check does not cover it: check its protection"
                 }
                 Supply::Other => {
                     "feeds a bathroom and the RCD check could not run (it needs a rated \

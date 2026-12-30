@@ -295,8 +295,8 @@ fn switches_extra_low(project: &Project, netlist: &Netlist, symbols: &[&SymbolIn
 pub(crate) enum Supply {
     /// At most 120 V DC or 50 V AC: what SELV and PELV allow.
     ExtraLow,
-    /// Direct current above that.
-    HighDirect,
+    /// An extra-low side, but more than that on another.
+    AboveExtraLow,
     Other,
 }
 
@@ -325,7 +325,7 @@ pub(crate) fn supply_of(project: &Project, netlist: &Netlist, device: DeviceId) 
             })
     });
     if high {
-        Supply::HighDirect
+        Supply::AboveExtraLow
     } else {
         Supply::ExtraLow
     }

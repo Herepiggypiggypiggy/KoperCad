@@ -674,7 +674,61 @@ fn an_extra_low_voltage_circuit_is_not_sent_looking_for_an_rcd() {
     assert!(
         notes
             .iter()
-            .any(|p| p.0.starts_with("F1: ") && p.0.contains("direct current above 120 V")),
+            .any(|p| p.0.starts_with("F1: ") && p.0.contains("120 V DC")),
         "{notes:?}"
     );
+}
+
+#[test]
+fn the_example_stands_where_it_was_drawn() {
+    use novo_checks::plan::{rooms, switching};
+    let (_dir, mut d) = drive();
+    d.app.add_example_floor_plan();
+    d.frame();
+    let project = d.doc().project();
+    let areas: Vec<(String, f64)> = rooms::summaries(project)
+        .into_iter()
+        .map(|r| (r.name, r.area_m2))
+        .collect();
+    let named = |n: &str, a: f64| (n.to_owned(), a);
+    assert_eq!(
+        areas,
+        [
+            named("Living room", 42.0),
+            named("Kitchen", 12.0),
+            named("Hall", 16.0)
+        ]
+    );
+    let page = d.app.current_page.unwrap();
+    let outlines: Vec<Vec<(f64, f64)>> = rooms::rooms(project.page(page).unwrap())
+        .into_iter()
+        .map(|r| r.points)
+        .collect();
+    assert_eq!(
+        outlines[2],
+        [(134.0, 74.0), (214.0, 74.0), (214.0, 154.0), (134.0, 154.0)]
+    );
+    let mut points: Vec<(i64, i64, String)> = plan::points(project, Some(page))
+        .into_iter()
+        .map(|s| {
+            let at = s.placement.origin;
+            let letter = switching::group_of(s).unwrap_or("").to_owned();
+            (at.x as i64, at.y as i64, letter)
+        })
+        .collect();
+    points.sort();
+    let want = [
+        (28, 96, ""),
+        (48, 56, "a"),
+        (52, 96, ""),
+        (68, 44, "a"),
+        (80, 96, ""),
+        (104, 60, "b"),
+        (120, 36, "b"),
+        (120, 76, "b"),
+        (196, 36, ""),
+        (196, 60, ""),
+    ]
+    .map(|(x, y, l)| (x, y, l.to_owned()));
+    assert_eq!(points, want);
 }

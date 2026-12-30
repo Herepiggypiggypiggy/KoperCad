@@ -82,8 +82,7 @@ pub fn list(project: &Project) -> Vec<Line> {
             unit: "pieces",
         })
         .collect();
-    let mut runs = route::runs(project);
-    runs.retain(|_, r| r.drawn_m > 0.0);
+    let runs = route::runs(project);
     out.extend(
         cable::to_order(project, &runs)
             .into_iter()
