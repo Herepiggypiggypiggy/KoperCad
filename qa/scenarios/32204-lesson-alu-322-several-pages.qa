@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Lay out a new plant in one form (alu-322-several-pages)
 @area Learn
+@auto_next
 # Hand-finished from `kopercad-cli lesson qa alu-322-several-pages` (the menu entry is clicked by its full label). "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4

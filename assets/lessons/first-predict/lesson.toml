@@ -92,8 +92,8 @@ solve = [ { choose = 0 } ]
 options = ["It drops out", "It stays in, the holding contact keeps it", "It drops out for a moment and pulls in again"]
 options_nl = ["Hij valt af", "Hij blijft aan, het houdcontact houdt hem vast", "Hij valt even af en trekt weer aan"]
 answer = 0
-why = "The holding contact only passes what **-F3** supplies. With **-F3** open there is no voltage anywhere in the circuit, so the coil has nothing to hold."
-why_nl = "Het houdcontact laat alleen door wat **-F3** levert. Met **-F3** open staat er nergens spanning in het circuit, dus de spoel heeft niets om vast te houden."
+why = "The holding contact only passes what **-F3** supplies. With **-F3** open there is no voltage below it in the control circuit, so the coil has nothing to hold."
+why_nl = "Het houdcontact laat alleen door wat **-F3** levert. Met **-F3** open staat er onder de automaat geen spanning meer in het stuurcircuit, dus de spoel heeft niets om vast te houden."
 
 [[step]]
 id = "see-drop"
@@ -166,9 +166,9 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can say what a change will do, test it, and tell why a starter does not restart after a power cut. Predicting first is how you will find faults: next you will meet a starter that does not behave, and look for the reason.
+You can say what a change will do, test it, and tell why a starter does not restart after a power cut. Predicting first is how you find faults: next comes a starter that does not behave. The live view is still on; press {key:sim.live} to leave it.
 """
 text_nl = """
-Je kunt zeggen wat een wijziging gaat doen, het testen en uitleggen waarom een starter na een stroomuitval niet herstart. Eerst voorspellen is hoe je storingen vindt: straks krijg je een starter die niet doet wat hij moet, en zoek je de reden.
+Je kunt zeggen wat een wijziging gaat doen, het testen en uitleggen waarom een starter na een stroomuitval niet herstart. Eerst voorspellen is hoe je storingen vindt: straks komt een starter die niet doet wat hij moet. De live-weergave staat nog aan; druk op {key:sim.live} om eruit te gaan.
 """
 pause = true

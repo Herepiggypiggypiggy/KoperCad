@@ -32,8 +32,8 @@ Elke lijst, elk label en elke kruisverwijzing vindt een apparaat via zijn naam. 
 id = "select-k1"
 title = "Select the contactor"
 title_nl = "Selecteer de contactor"
-text = "In this project the full name is =A1+CAB-K1. =A1 is the function, +CAB is the cabinet and -K1 is the device. The Inspector shows all three; in text and on the drawing the short tag -K1 is enough."
-text_nl = "In dit project is de volledige naam =A1+CAB-K1. =A1 is de functie, +CAB is de kast en -K1 is het apparaat. De inspecteur toont alle drie; in tekst en op de tekening is de korte tag -K1 genoeg."
+text = "In this project the full name is =A1+CAB-K1. =A1 is the function, +CAB is the cabinet and -K1 is the device. The Inspector shows the whole name in one name field; in text and on the drawing the short tag -K1 is enough."
+text_nl = "In dit project is de volledige naam =A1+CAB-K1. =A1 is de functie, +CAB is de kast en -K1 is het apparaat. De inspecteur toont de hele naam in één naamveld; in tekst en op de tekening is de korte tag -K1 genoeg."
 how = [
   "Click the contactor contacts **-K1**.",
 ]

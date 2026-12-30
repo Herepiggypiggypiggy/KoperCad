@@ -23,10 +23,10 @@ id = "intro"
 title = "A review is not drawing"
 title_nl = "Een review is niet tekenen"
 text = """
-Someone else made this project. You hunt for what is wrong and file each finding: where it is and what kind of fault. The program holds a hidden list and scores you against it.
+You will review a project someone else made; step 3 opens it. You hunt for what is wrong and file each finding: where it is and what kind of fault. The program holds a hidden list and scores you against it.
 """
 text_nl = """
-Iemand anders maakte dit project. Jij zoekt wat er mis is en dient elke bevinding in: waar het zit en wat voor fout. Het programma heeft een verborgen lijst en beoordeelt je daartegen.
+Je beoordeelt straks een project van iemand anders; stap 3 opent het. Jij zoekt wat er mis is en dient elke bevinding in: waar het zit en wat voor fout. Het programma heeft een verborgen lijst en beoordeelt je daartegen.
 """
 
 [[step]]
@@ -40,16 +40,16 @@ text_nl = """
 De review heeft een eigen venster. Het bouwt een project met fouten voor je en beoordeelt je bevindingen; er verandert niets aan de tekening.
 """
 how = [
-  "Press Design review at the bottom of the Learn window, or type design review in the command field.",
+  "Press {key:view.command_palette}, type **design review** and press Enter.",
 ]
 how_nl = [
-  "Druk onderaan het Learn-venster op Design review, of typ design review in het opdrachtveld.",
+  "Druk op {key:view.command_palette}, typ **design review** en druk op Enter.",
 ]
 hints = [
-  "The button sits in the footer of the Learn window, under the lesson list.",
+  "Outside a lesson, the Learn window also has a Design review button under the lesson list.",
 ]
 hints_nl = [
-  "De knop staat in de voet van het Learn-venster, onder de lessenlijst.",
+  "Buiten een les heeft het Learn-venster ook een knop Design review onder de lessenlijst.",
 ]
 expect = { command = "help.design_review" }
 solve = [ { command = "help.design_review" } ]
@@ -105,10 +105,12 @@ Dien één bevinding in waar je zeker van bent. Noem het apparaat, kies de soort
 """
 how = [
   "Click the device, then press {ui:review.use_selection}.",
+  "Type a few words in What is wrong, for example what the fault is.",
   "Pick a kind and press {ui:review.add}.",
 ]
 how_nl = [
   "Klik het apparaat aan en druk op {ui:review.use_selection}.",
+  "Typ een paar woorden in What is wrong, bijvoorbeeld wat de fout is.",
   "Kies een soort en druk op {ui:review.add}.",
 ]
 hints = [

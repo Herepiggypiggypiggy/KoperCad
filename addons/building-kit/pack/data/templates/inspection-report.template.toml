@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "inspection-report"
+name = "Inspection report"
+description = "Measured insulation, loop impedance and residual current trip per way next to the calculated values, as one Excel workbook."
+verb = "Inspection report"
+wizard = "inspection-report"
+keywords = ["inspection", "report", "measure", "measured", "insulation", "loop impedance", "rcd", "trip", "test", "board"]

@@ -26,6 +26,9 @@ pub(crate) struct Verdict {
     /// The device that decides it: id and tag.
     pub device: Option<(u64, String)>,
     pub tail: String,
+    /// False when the run ended without converging: the verdict is a
+    /// reading, not a result to rely on.
+    pub firm: bool,
 }
 
 impl Verdict {
@@ -49,6 +52,26 @@ fn plural(n: usize) -> String {
 /// The verdict for a result; `None` when the result has no device data at
 /// all (a stub or synthetic field).
 pub(crate) fn verdict(snap: &CfdSnapshot, tag_of: &dyn Fn(u64) -> String) -> Option<Verdict> {
+    let mut v = judged(snap, tag_of)?;
+    // A run that stopped without converging is not a firm result: the same
+    // cabinet can read a few kelvin differently on the next run. The sentence
+    // says so in its first words, wherever it is shown or saved.
+    if !snap.progress.converged {
+        v.firm = false;
+        // "Not final: Fine" says both in one breath (walk PC2-02): a good result that has
+        // not converged only names the hottest device so far.
+        v.lead = match v.tone {
+            Tone::Fine => format!("{NOT_FINAL}hottest so far "),
+            _ => format!("{NOT_FINAL}{}", v.lead),
+        };
+    }
+    Some(v)
+}
+
+/// Lead of a verdict from a run that had not converged.
+pub(crate) const NOT_FINAL: &str = "Not converged, not final: ";
+
+fn judged(snap: &CfdSnapshot, tag_of: &dyn Fn(u64) -> String) -> Option<Verdict> {
     if snap.devices.is_empty() {
         return None;
     }
@@ -56,6 +79,7 @@ pub(crate) fn verdict(snap: &CfdSnapshot, tag_of: &dyn Fn(u64) -> String) -> Opt
     let Some(first) = rows.first() else {
         return Some(Verdict {
             tone: Tone::Unknown,
+            firm: true,
             lead: String::from(
                 "No device in this result gives off heat, so there is nothing to judge.",
             ),
@@ -92,6 +116,7 @@ pub(crate) fn verdict(snap: &CfdSnapshot, tag_of: &dyn Fn(u64) -> String) -> Opt
             };
             Verdict {
                 tone: Tone::TooHot,
+                firm: true,
                 lead: String::from("Too hot: "),
                 device,
                 tail: format!(
@@ -102,12 +127,14 @@ pub(crate) fn verdict(snap: &CfdSnapshot, tag_of: &dyn Fn(u64) -> String) -> Opt
         }
         Status::Marginal => Verdict {
             tone: Tone::Tight,
+            firm: true,
             lead: String::from("Tight: "),
             device,
             tail: marginal_tail(first, &no_limit_note),
         },
         Status::Ok => Verdict {
             tone: Tone::Fine,
+            firm: true,
             lead: String::from("Fine. Hottest "),
             device,
             tail: {
@@ -124,6 +151,7 @@ pub(crate) fn verdict(snap: &CfdSnapshot, tag_of: &dyn Fn(u64) -> String) -> Opt
         },
         Status::NoLimit => Verdict {
             tone: Tone::Unknown,
+            firm: true,
             lead: String::from("No limits are known, so this cannot be judged. Hottest "),
             device,
             tail: format!(" {:.0} °C.", first.surface_c),
@@ -315,5 +343,34 @@ mod tests {
         let mut d = dev(1, 30.0, Status::Ok, Some(50.0), Some(50.0));
         d.loss_w = 0.0;
         assert_eq!(with(vec![d]).unwrap().tone, Tone::Unknown);
+    }
+
+    #[test]
+    fn a_good_result_that_did_not_converge_is_not_called_fine() {
+        let mut s = snapshot();
+        s.devices = vec![dev(1, 40.0, Status::Ok, Some(20.0), Some(15.0))];
+        s.progress.converged = false;
+        let text = verdict(&s, &tag).unwrap().text();
+        assert!(text.starts_with(NOT_FINAL), "{text}");
+        assert!(!text.contains("Fine"), "{text}");
+        assert!(text.contains("hottest so far -F1"), "{text}");
+    }
+
+    #[test]
+    fn a_run_that_did_not_converge_is_never_a_firm_verdict() {
+        let mut s = snapshot();
+        s.devices = vec![dev(1, 87.0, Status::Over, Some(-1.0), Some(-3.0))];
+        s.progress.converged = false;
+        let v = verdict(&s, &tag).unwrap();
+        assert!(!v.firm);
+        assert!(v.text().starts_with(NOT_FINAL), "{}", v.text());
+        assert!(
+            v.text().contains("Too hot: -F1"),
+            "the finding is still said"
+        );
+        s.progress.converged = true;
+        let v = verdict(&s, &tag).unwrap();
+        assert!(v.firm);
+        assert!(!v.text().contains("Not converged"));
     }
 }

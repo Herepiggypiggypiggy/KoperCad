@@ -1,0 +1,38 @@
+@title Wide windows (Wire numbering, Safety functions, Calculations) dock beside the Learn card while a lesson runs
+@area Learn
+@sizes 1366x768 1920x1080
+key ctrl+k
+wait 4
+text "Wire Numbers and the Wire List"
+wait 6
+key Enter
+wait 40
+# Batch 26: Safety functions and Calculations opened floating over the card.
+key ctrl+k
+wait 4
+text "wire numbering"
+wait 6
+key Enter
+wait 20
+shot 1-wire-numbering
+expect "Restart lesson"
+key Escape
+wait 6
+key ctrl+k
+wait 4
+text "safety functions"
+wait 6
+key Enter
+wait 20
+shot 2-safety
+expect "Restart lesson"
+key Escape
+wait 6
+key ctrl+k
+wait 4
+text "calculations"
+wait 6
+key Enter
+wait 20
+shot 3-calculations
+expect "Restart lesson"

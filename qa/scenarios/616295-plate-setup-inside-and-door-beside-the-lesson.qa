@@ -1,5 +1,6 @@
 @title Cabinet: at 1366 the Inside and door section shows in the Inspector beside the lesson card (R2B32-4)
 @area Cabinet
+@auto_next
 key ctrl+k
 wait 4
 text "Will the door close?"

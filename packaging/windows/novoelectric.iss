@@ -209,7 +209,7 @@ begin
                 'This deletes your settings, parts catalog, macros, templates, report designs, ' +
                 'logs, and the recovery copies of unsaved work.' + #13#10 +
                 'Your saved project files are never deleted.' + #13#10 + #13#10 +
-                'Choose No to keep everything for a later reinstall.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
+                'The preselected button keeps everything for a later reinstall.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
       begin
         DelTree(Local, True, True, True);
         DelTree(Roaming, True, True, True);

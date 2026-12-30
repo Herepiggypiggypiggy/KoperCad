@@ -1,0 +1,3 @@
+tests = [
+  "crates/novo-app/src/app/lesson/claims_tin_motor_tests.rs::the_overload_lessons_clamp_the_currents_they_quote",
+]

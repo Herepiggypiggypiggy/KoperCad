@@ -1,5 +1,6 @@
 @title Predict-then-see lesson: question, answer, result
 @area Learn
+@auto_next
 key ctrl+k
 wait 4
 text predict the starter
@@ -18,6 +19,12 @@ shot wrong-guess
 expect "Not quite."
 expect "holding contact"
 check_layout
+click_text Next
+wait 30
+# The second guess, about the lamp, comes before the lesson asks you to press start.
+expect "Predict: the green lamp"
+click_text "Yes, it lights while the contactor is pulled in"
+wait 10
 click_text Next
 wait 30
 shot see-step

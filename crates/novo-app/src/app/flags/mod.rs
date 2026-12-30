@@ -27,6 +27,9 @@ use super::NovoApp;
 pub(super) const FIX_ASSIGN_PARTS: &str = "parts.auto_assign";
 /// The command id of the "usual pin names" fix.
 pub(super) const FIX_PIN_NAMES: &str = "pin_names.fix";
+pub(super) const FIX_PE_BLOCK: &str = "pe_block.fix";
+/// The command id of "use larger terminal blocks".
+pub(super) const FIX_LARGER_BLOCKS: &str = "terminal_blocks.fix";
 /// The command id of "convert the one-pole contacts to a 3-pole device".
 pub(super) const FIX_POWER_CONTACTS: &str = "power_contacts.convert";
 /// The command id of "convert the one-pole contacts to a 3-pole overload relay".
@@ -128,7 +131,9 @@ pub(super) fn title(kind: ProblemKind) -> &'static str {
 pub(super) fn source_of(kind: ProblemKind, key: &str) -> Source {
     match kind {
         ProblemKind::Emc => Source::Emc,
-        ProblemKind::SafetyLevelNotMet | ProblemKind::SafetyBinding => Source::Safety,
+        ProblemKind::SafetyLevelNotMet
+        | ProblemKind::SafetyBinding
+        | ProblemKind::DeadSafetyOutput => Source::Safety,
         ProblemKind::CableRating
         | ProblemKind::ShortCircuit
         | ProblemKind::DisconnectionTime
@@ -206,7 +211,10 @@ pub(super) fn emc_title(rule: &str) -> &'static str {
 pub(super) fn is_unchecked(kind: ProblemKind) -> bool {
     matches!(
         kind,
-        ProblemKind::DepthUnknown | ProblemKind::GuessedWire | ProblemKind::UnsizedDuct
+        ProblemKind::DepthUnknown
+            | ProblemKind::GuessedWire
+            | ProblemKind::UnsizedDuct
+            | ProblemKind::NotChecked
     )
 }
 
@@ -269,6 +277,10 @@ pub(super) fn draft(p: &Problem) -> Option<FlagDraft> {
     match p.kind {
         ProblemKind::MissingPart => actions.push(Action::Fix(FIX_ASSIGN_PARTS.into())),
         ProblemKind::PinNames => actions.push(Action::Fix(FIX_PIN_NAMES.into())),
+        ProblemKind::PeBlock => actions.push(Action::Fix(FIX_PE_BLOCK.into())),
+        ProblemKind::WireRange if super::checks::is_small_block(p) => {
+            actions.push(Action::Fix(FIX_LARGER_BLOCKS.into()));
+        }
         ProblemKind::Emc => actions.push(Action::Fix(FIX_EMC_PREVIEW.into())),
         ProblemKind::CoilOnPowerFeed if p.message.contains("one-pole contact") => {
             actions.push(Action::Fix(FIX_POWER_CONTACTS.into()));
@@ -551,6 +563,10 @@ impl NovoApp {
                                 Action::Locate => "Locate",
                                 Action::Fix(c) if c == FIX_ASSIGN_PARTS => "Assign parts",
                                 Action::Fix(c) if c == FIX_PIN_NAMES => "Use the usual pin names",
+                                Action::Fix(c) if c == FIX_PE_BLOCK => "Use the PE block 3044092",
+                                Action::Fix(c) if c == FIX_LARGER_BLOCKS => {
+                                    super::checks::LARGER_BLOCKS
+                                }
                                 Action::Fix(c) if c == FIX_POWER_CONTACTS => "Convert to 3-pole",
                                 Action::Fix(c) if c == FIX_OVERLOAD => "Convert to overload",
                                 Action::Fix(c) if c == FIX_EMC_PREVIEW && emc_fix.is_some() => {
@@ -669,6 +685,8 @@ impl NovoApp {
                     self.fix_pin_names(i);
                 }
             }
+            Action::Fix(cmd) if cmd == FIX_PE_BLOCK => self.use_pe_block(),
+            Action::Fix(cmd) if cmd == FIX_LARGER_BLOCKS => self.use_larger_blocks(),
             Action::Fix(cmd) if cmd == FIX_POWER_CONTACTS => {
                 if let Some(i) = index {
                     self.convert_power_contacts(i, false);
@@ -693,6 +711,7 @@ impl NovoApp {
             Action::Waive => {
                 if let Some(i) = index {
                     self.wb.issue_ui.waiving = Some((i, String::new()));
+                    self.wb.issue_ui.waive_focus = true;
                     self.show_issues(false);
                 }
             }
@@ -729,7 +748,7 @@ impl NovoApp {
                 project
                     .structures()
                     .find(|s| s.id == id)
-                    .map(|s| s.tag.clone())
+                    .map(|s| novo_layout::model::panel_of(&s.tag))
             });
         let items: Vec<_> = devices
             .iter()
@@ -761,7 +780,7 @@ impl NovoApp {
     pub(super) fn layout_counts(&self) -> (usize, usize) {
         let mut red = 0;
         let mut yellow = 0;
-        for f in self.wb.flags.store.list(false) {
+        for f in self.wb.flags.store.iter(false) {
             if f.source == Source::Layout {
                 match f.severity {
                     novo_flags::Severity::Red => red += 1,

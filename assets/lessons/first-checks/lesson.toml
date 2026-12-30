@@ -1,9 +1,9 @@
-# LEA-105 lesson 1: the design checks. Base: the shipped motor starter (@example), which reports 1 warning
-# (the cabinet door needs more room) and 3 infos (no part on =A1-W0, 21 wires without a cross-section,
-# no part on the N terminals). The numbers are checked by claims_lea105_tests.rs. No norm is quoted.
+# LEA-105 lesson 1: the design checks. Base: the motor starter with less room at its door (@example:motor-starter-tight-door), which reports 1 warning
+# (the cabinet door needs more room) and 8 infos (no part on =A1-W0, 20 wires without a cross-section,
+# no part on the N terminals, and five "not checked" lines, one for each cause). The numbers are checked by claims_lea105_tests.rs. No norm is quoted.
 format = 1
 id = "first-checks"
-version = 1
+version = 2
 status = "ready"
 title = "Read the checks and answer a note"
 title_nl = "Lees de controles en beantwoord een notitie"
@@ -17,7 +17,7 @@ minutes = 12
 topics = ["checks", "problems", "waive", "lea-105"]
 needs = []
 next = ["first-generated-pages"]
-project = "@example"
+project = "@example:motor-starter-tight-door"
 show_problems = true
 
 [[step]]
@@ -42,8 +42,8 @@ The list names each problem in words, so you do not have to guess what the count
 text_nl = """
 De lijst noemt elk probleem in woorden, dus je hoeft niet te raden wat de teller bedoelt.
 """
-how = ["Click the count at the top right, {ui:issue.pill}."]
-how_nl = ["Klik op de teller rechtsboven, {ui:issue.pill}."]
+how = ["Click the count at the top right, the one that reads 1 warning."]
+how_nl = ["Klik op de teller rechtsboven, waar 1 warning staat."]
 point = { ui = "issue.pill" }
 expect = { any = [ { clicked = "issue.pill" }, { command = "check.problems" } ] }
 solve = [ { command = "check.problems" } ]
@@ -53,10 +53,10 @@ id = "read-list"
 title = "Three kinds of problem"
 title_nl = "Drie soorten problemen"
 text = """
-An error is wrong. A warning needs your attention. An info is a note, such as a part that is missing. This drawing has 0 errors, 1 warning and 3 infos, and the count at the top right adds up only the errors and warnings.
+An error is wrong. A warning needs your attention. An info is a note, such as a part that is missing or a check that could not be done. This drawing has 0 errors, 1 warning and 8 infos, and the count at the top right adds up only the errors and warnings.
 """
 text_nl = """
-Een fout is fout. Een waarschuwing vraagt je aandacht. Een info is een notitie, bijvoorbeeld een onderdeel dat ontbreekt. Deze tekening heeft 0 fouten, 1 waarschuwing en 3 infos, en de teller rechtsboven telt alleen de fouten en waarschuwingen op.
+Een fout is fout. Een waarschuwing vraagt je aandacht. Een info is een notitie, bijvoorbeeld een onderdeel dat ontbreekt of een controle die niet gedaan kon worden. Deze tekening heeft 0 fouten, 1 waarschuwing en 8 infos, en de teller rechtsboven telt alleen de fouten en waarschuwingen op.
 """
 point = { ui = "issues.list" }
 
@@ -72,11 +72,11 @@ Met een toets door de problemen lopen gaat sneller dan ze zoeken in de tekening.
 """
 how = [
   "Press {key:check.next_problem}. The view jumps to a problem and the status bar says which one.",
-  "Press {key:check.previous_problem} to go back one.",
+  "Press {key:check.previous_problem} to go back one. If the view moved to the cabinet, click {ui:switcher.schematic} at the top to return.",
 ]
 how_nl = [
   "Druk op {key:check.next_problem}. Het beeld springt naar een probleem en de statusbalk zegt welk.",
-  "Druk op {key:check.previous_problem} om er een terug te gaan.",
+  "Druk op {key:check.previous_problem} om er een terug te gaan. Is het beeld naar de kast gegaan, klik dan bovenaan op {ui:switcher.schematic} om terug te keren.",
 ]
 point = { ui = "issues.list" }
 expect = { command = "check.next_problem" }
@@ -87,10 +87,10 @@ id = "warning"
 title = "What the warning is about"
 title_nl = "Waar de waarschuwing over gaat"
 text = """
-The warning is about the cabinet, not about the schematic: the door of +CAB needs 42 mm more room in front when it is open. It is settled in the Cabinet workspace. You leave it here and say so when you hand the project over.
+The warning is about the cabinet, not about the schematic: the door of +CAB needs 42 mm more room in front when it is open. It is settled in the Cabinet workspace. Leave it as it is in this lesson, and mention it when you hand the project over.
 """
 text_nl = """
-De waarschuwing gaat over de kast, niet over het schema: de deur van +CAB heeft 42 mm meer ruimte aan de voorkant nodig als hij openstaat. Dat los je op in de Cabinet-werkruimte. Je laat het hier staan en zegt het bij de overdracht van het project.
+De waarschuwing gaat over de kast, niet over het schema: de deur van +CAB heeft 42 mm meer ruimte aan de voorkant nodig als hij openstaat. Dat los je op in de Cabinet-werkruimte. Laat het in deze les zoals het is en noem het bij de overdracht van het project.
 """
 point = { ui = "issues.list" }
 
@@ -99,26 +99,26 @@ id = "waive"
 title = "Answer a note on purpose"
 title_nl = "Beantwoord een notitie met opzet"
 text = """
-Some notes are known and meant. To waive one says: I know, this is fine, and here is why. Take the note about the 21 wires without a cross-section, because the sizes are chosen later.
+Some notes are known and meant. To waive one says: I know, this is fine, and here is why. Take the note about the 20 wires without a cross-section, because the sizes are chosen later.
 """
 text_nl = """
-Sommige notities zijn bekend en bedoeld. Negeren zegt: ik weet het, dit is goed, en dit is waarom. Neem de notitie over de 21 draden zonder doorsnede, want de doorsneden kies je later.
+Sommige notities zijn bekend en bedoeld. Negeren zegt: ik weet het, dit is goed, en dit is waarom. Neem de notitie over de 20 draden zonder doorsnede, want de doorsneden kies je later.
 """
 how = [
   "If the list has closed, click the count at the top right to open it again.",
-  "Right-click the note that starts with 21 wires, and choose Waive with a reason.",
-  "Click the reason box, type Sizes follow later and press {ui:issues.waive}.",
+  "Right-click the note that starts with 20 wires, and choose Waive with a reason.",
+  "Click the reason box, type Sizes follow later and press {ui:issues.waive}. Only the reason is required: By, Date and Compensating measure may stay empty.",
 ]
 how_nl = [
   "Is de lijst dicht, klik dan op de teller rechtsboven om hem weer te openen.",
-  "Klik met de rechtermuisknop op de notitie die begint met 21 wires en kies Waive with a reason.",
-  "Klik in het redenvak, typ Sizes follow later en druk op {ui:issues.waive}.",
+  "Klik met de rechtermuisknop op de notitie die begint met 20 wires en kies Waive with a reason.",
+  "Klik in het redenvak, typ Sizes follow later en druk op {ui:issues.waive}. Alleen de reden is verplicht: By, Date en Compensating measure mogen leeg blijven.",
 ]
 point = { ui = "issues.list" }
 expect = { signal = "problem_waived" }
 solve = [
   { command = "check.problems" },
-  { list_row = { list = "issues.list", row = "21 wires", right = true, choose = "Waive with a reason…" } },
+  { list_row = { list = "issues.list", row = "20 wires", right = true, choose = "Waive with a reason…" } },
   { ui_click = "issues.waive_reason" },
   { type_text = "Sizes follow later" },
   { ui_click = "issues.waive" },
@@ -148,11 +148,11 @@ Een beslissing die je met opzet nam, neem je even makkelijk terug.
 """
 how = [
   "Open the list if it is closed, then open Waived at the bottom of it.",
-  "Press the small {ui:issues.restore} button next to the note. It returns under the infos.",
+  "Press the small {ui:issues.restore} button below the note. The note goes back into the list.",
 ]
 how_nl = [
   "Open de lijst als hij dicht is en open dan Waived onderaan.",
-  "Druk op de kleine knop {ui:issues.restore} naast de notitie. Hij staat weer onder de infos.",
+  "Druk op de kleine knop {ui:issues.restore} onder de notitie. De notitie staat weer in de lijst.",
 ]
 point = { ui = "issues.restore" }
 expect = { signal = "waiver_restored" }

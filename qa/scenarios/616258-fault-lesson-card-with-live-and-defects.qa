@@ -1,6 +1,7 @@
 @title Fault lesson at 1366: with Live and Defects docked beside the card its text, predict options and Repair stay on screen
 @area Learn
 @sizes 1366x768
+@auto_next
 key ctrl+k
 wait 4
 text start does nothing
@@ -39,8 +40,10 @@ click_text "Hint (1 / 3)"
 wait 10
 shot find-hint
 check_layout
-try click_text "Do it for me"
+click_tag -K1 8
 wait 40
+try click_text "Next"
+wait 20
 shot repair
 expect "Repair it"
 check_layout

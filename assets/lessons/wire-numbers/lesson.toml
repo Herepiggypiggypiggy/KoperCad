@@ -33,11 +33,11 @@ title = "Names and numbers of wires"
 title_nl = "Namen en nummers van draden"
 text = """
 A wire has two names. Its {tip:potential} (L1, +24 V) comes from the net. Its {tip:wire-number} is what the wire list and the labels print.
-The pump station has two motor wires numbered by hand (1 and 2) and the rest unnumbered. At the end every wire has one number and no number is used on two different nets.
+The pump station has two motor wires numbered by hand (1 and 2) and the rest unnumbered. At the end every wire has one number and no number is used on two different nets. The drawing leaves out the fuse or breaker a real motor circuit needs.
 """
 text_nl = """
 Een draad heeft twee namen. Zijn {tip:potential} (L1, +24 V) komt van het net. Zijn {tip:wire-number} staat in de draadlijst en op de labels.
-Het pompstation heeft twee motordraden met de hand genummerd (1 en 2) en de rest zonder nummer. Aan het eind heeft elke draad een nummer en staat geen nummer op twee verschillende netten.
+Het pompstation heeft twee motordraden met de hand genummerd (1 en 2) en de rest zonder nummer. Aan het eind heeft elke draad een nummer en staat geen nummer op twee verschillende netten. De tekening laat de zekering of automaat weg die een echte motorkring nodig heeft.
 """
 pause = true
 
@@ -114,10 +114,10 @@ id = "preview"
 title = "Preview what numbering would do"
 title_nl = "Bekijk wat nummeren zou doen"
 text = """
-The Wire numbering window shows the scheme (Sequential: 1, 2, 3...) and a preview of every change before anything is written. It would number the seven nets that have none, and keep 1 and 2. Had two nets carried the same number, the preview would show the later one changing. Close the window; nothing changed yet.
+The Wire numbering window shows the scheme (Sequential: 1, 2, 3...) and a preview of every change before anything is written. It would number the seven nets that have none, the PE net too, and keep 1 and 2. Two nets with the same number would show the later one changing. Close the window; nothing changed yet.
 """
 text_nl = """
-Het venster Wire numbering toont het schema (Sequential: 1, 2, 3...) en een voorvertoning van elke wijziging voordat er iets wordt geschreven. Het nummert de zeven netten zonder nummer en houdt 1 en 2. Hadden twee netten hetzelfde nummer gehad, dan toont de voorvertoning dat het latere nummer verandert. Sluit het venster; er is nog niets veranderd.
+Het venster Wire numbering toont het schema (Sequential: 1, 2, 3...) en een voorvertoning van elke wijziging voordat er iets wordt geschreven. Het nummert de zeven netten zonder nummer, ook het PE-net, en houdt 1 en 2. Twee netten met hetzelfde nummer laten het latere nummer veranderen. Sluit het venster; er is nog niets veranderd.
 """
 how = [
   "Press {key:view.command_palette}, type **wire numbering** and press Enter",
@@ -180,6 +180,7 @@ Click the wire from terminal 4 to the transmitter **-B1** (the device this wire 
 text_nl = """
 Klik op de draad van klem 4 naar de zender **-B1** (het apparaat waar deze draad op eindigt, met de tag -B1) om hem te selecteren en voer dan **number wire 100** uit in het opdrachtveld. Het hele net krijgt 100 en nummerrondes laten het voortaan met rust. Een nummer dat een ander net al gebruikt, zoals 1, wordt geweigerd: de melding zegt "Wire number: 1 is already used on another net" en er verandert niets.
 """
+pause = true
 how = [
   "Click the vertical wire between terminal 4 and the transmitter -B1; it turns selected",
   "Press {key:view.command_palette}, type **number wire 100** and press Enter",
@@ -200,7 +201,7 @@ demo = [
 # number another net uses; the test types `number wire 1` first and sees the toast); toast
 # "Wire number 100 is fixed: numbering runs leave it alone".
 point = { at = { wire = ["-X1:4", "-B1:+"] } }
-expect = { command = "wires.set_number" }
+expect = { wire_field = { at = "-B1:+", name = "number", equals = "100" } }
 solve = [ { select = "-X1:4~-B1:+" }, { command = "wires.set_number", arg = "100" } ]
 
 [[step]]
@@ -216,12 +217,12 @@ Renumber wires opent het venster in de stand Renumber: het nummert alle draden o
 how = [
   "Press {key:view.command_palette}, type **renumber wires** and press Enter",
   "In the window, check that **Project** is chosen next to Wires",
-  "Click **Renumber**, then close the pane with the **X** in its header or {key:edit.escape}",
+  "Click **Renumber**",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **renumber wires** en druk op Enter",
   "Controleer in het venster dat naast Wires **Project** gekozen is",
-  "Klik op **Renumber** en sluit het paneel met het **X** in de kop of {key:edit.escape}",
+  "Klik op **Renumber**",
 ]
 demo = [
   { press = "view.command_palette" },
@@ -232,7 +233,7 @@ demo = [
 # wire selected it still opens on "Project" in Renumber mode (open_numbering, SC-01).
 # Test: the click on Renumber applies one undo step; 5 renumbered (4 land on their own number), the typed net keeps 100.
 point = { ui = "palette.button" }
-expect = { all = [ { command = "wires.renumber" }, { signal = "wire_numbers_project" }, { signal = "wire_numbers_applied" } ] }
+expect = { all = [{ command = "wires.renumber" }, { signal = "wire_numbers_project" }, { signal = "wire_numbers_applied" }] }
 pause = true
 solve = [ { select = "" }, { command = "wires.renumber" }, { ui_click = "numbering.apply" } ]
 
@@ -246,6 +247,7 @@ Open the wire list again. Every row has a number now, 100 on the level loop and 
 text_nl = """
 Open de draadlijst opnieuw. Elke rij heeft nu een nummer, 100 op de niveaulus en geen nummer dubbel op verschillende netten.
 """
+pause = true
 how = [
   "Press {key:view.command_palette}, type **wire list** and press Enter",
 ]

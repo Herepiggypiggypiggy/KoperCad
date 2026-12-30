@@ -21,12 +21,15 @@ use std::path::PathBuf;
 use eframe::egui;
 use novo_core::{AnyId, Netlist, Project, SymbolRole};
 use novo_sim::fault::FaultKind;
+use novo_sim::inject::Defect;
 use novo_sim::protection::Band;
 use novo_sim::scenario::{EventKind, ScenarioResult};
 use novo_sim::study::{FaultWhat, Prepared, Study};
 use novo_sim::timing::format_time;
 
 use super::{Level, NovoApp};
+
+mod from_drawing;
 
 /// Which band of the curves the run uses.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -183,9 +186,12 @@ impl NovoApp {
                 });
             });
         match note {
-            Some(Note::Done(job, text)) => {
+            Some(Note::Done(job, text, file)) => {
                 self.job_ok(job);
-                self.message(Level::Info, text);
+                match file {
+                    Some(file) => self.message_file(text, &file),
+                    None => self.message(Level::Info, text),
+                }
             }
             Some(Note::Failed(job, title, text)) => {
                 self.job_fail(job, title, Level::Error, text);
@@ -200,7 +206,8 @@ impl NovoApp {
 
 /// What a button in the window did: the job, and its words.
 enum Note {
-    Done(&'static str, String),
+    /// The job, the message, and the file it wrote (the message offers its folder).
+    Done(&'static str, String, Option<std::path::PathBuf>),
     Failed(&'static str, &'static str, String),
 }
 
@@ -314,7 +321,11 @@ fn header(ui: &mut egui::Ui, win: &mut FaultsWindow, note: &mut Option<Note>) {
                 match super::pdf::write_replacing(path, win.study.to_json().as_bytes()) {
                     Ok(()) => {
                         win.example = false;
-                        Note::Done("faults.save", format!("Saved {}", path.display()))
+                        Note::Done(
+                            "faults.save",
+                            format!("Saved {}", path.display()),
+                            Some(path.clone()),
+                        )
                     }
                     Err(e) => Note::Failed(
                         "faults.save",
@@ -389,7 +400,7 @@ fn project_faults(ui: &mut egui::Ui, win: &mut FaultsWindow, note: &mut Option<N
         if let Some(path) = &win.path {
             *note = Some(
                 match super::pdf::write_replacing(path, win.study.to_json().as_bytes()) {
-                    Ok(()) => Note::Done("faults.save", format!("Removed fault {id}")),
+                    Ok(()) => Note::Done("faults.save", format!("Removed fault {id}"), None),
                     Err(e) => Note::Failed(
                         "faults.save",
                         "Study not saved",
@@ -426,7 +437,11 @@ fn export(
         _ => result.timing.to_vcd(),
     };
     match super::pdf::write_replacing(&path, text.as_bytes()) {
-        Ok(()) => Note::Done("faults.export", format!("Exported {}", path.display())),
+        Ok(()) => Note::Done(
+            "faults.export",
+            format!("Exported {}", path.display()),
+            Some(path.clone()),
+        ),
         Err(e) => Note::Failed(
             "faults.export",
             "Not exported",
@@ -670,11 +685,28 @@ pub(crate) struct AddFault {
     at_s: f64,
 }
 
-/// Adds a fault to the study file at `path` (made if missing). Returns the
-/// new fault's id.
+/// Whether a library symbol is a protective device the fault study runs.
+fn is_switchgear(path: &str) -> bool {
+    path.rsplit_once("/protection/").is_some_and(|(_, name)| {
+        [
+            "fuse",
+            "mcb",
+            "rcd",
+            "rcbo",
+            "mv_breaker",
+            "motor_",
+            "overload",
+        ]
+        .iter()
+        .any(|kind| name.starts_with(kind))
+    })
+}
+
+/// Adds a fault to the study file at `path` (made from `first` if missing).
+/// Returns the new fault's id.
 pub(super) fn store_fault(
     path: &std::path::Path,
-    name: &str,
+    first: impl FnOnce() -> Study,
     target: &str,
     what: FaultWhat,
     fault_ohm: f64,
@@ -684,7 +716,7 @@ pub(super) fn store_fault(
         let text = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
         Study::from_json(&text)?
     } else {
-        Study::empty(name)
+        first()
     };
     let id = study.add_fault(target, what, fault_ohm, at_s)?;
     super::pdf::write_replacing(path, study.to_json().as_bytes()).map_err(|e| e.to_string())?;
@@ -706,10 +738,19 @@ impl NovoApp {
             );
             return;
         }
+        // A sensor or a contactor cannot short three phases: offer what its contacts can do.
+        let choice = if self
+            .contact_defect(&targets[0], &FaultWhat::DeviceOpens)
+            .is_some()
+        {
+            FaultChoice::DeviceOpens
+        } else {
+            FaultChoice::Short(FaultKind::ThreePhase)
+        };
         self.wb.sim_windows.add_fault = Some(AddFault {
             targets,
             target: 0,
-            choice: FaultChoice::Short(FaultKind::ThreePhase),
+            choice,
             fault_ohm: 0.0,
             at_s: 0.1,
         });
@@ -721,13 +762,18 @@ impl NovoApp {
         };
         let mut open = true;
         let mut add = false;
+        let live = self
+            .contact_defect(&win.targets[win.target], &win.choice.what())
+            .is_some();
         super::panel::dialog(ctx, "Add fault", [380.0, 0.0])
             .id(super::panel::keep_id(ctx, egui::Id::new("add_fault")))
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
                 super::window_help::add(
                     ctx,
-                    "Adds a fault to this project's fault list; Simulate > Fault scenarios runs it.",
+                    "Adds a fault to this project's fault list; Simulate > Fault scenarios runs it. \
+                     A stuck contact of a switch, sensor or contactor acts in the live view straight \
+                     away instead; repair it on the Defects card.",
                 );
                 egui::Grid::new("add_fault_form")
                     .num_columns(2)
@@ -756,12 +802,17 @@ impl NovoApp {
                             .unit("ohm in the fault itself"),
                     );
                 }
-                ui.add(
-                    novo_theme::kit::NumberField::new(&mut win.at_s)
-                        .range(0.0..=3600.0)
-                        .step(0.01)
-                        .unit("s after the start"),
-                );
+                if live {
+                    // A stuck contact acts at once: there is no time in a study to set.
+                    ui.weak("Acts in the live view at once.");
+                } else {
+                    ui.add(
+                        novo_theme::kit::NumberField::new(&mut win.at_s)
+                            .range(0.0..=3600.0)
+                            .step(0.01)
+                            .unit("s after the start"),
+                    );
+                }
                 if ui
                     .add_enabled(
                         !win.targets[win.target].trim().is_empty(),
@@ -782,6 +833,51 @@ impl NovoApp {
         }
     }
 
+    /// The live defect for a stuck contact of `target`, when the fault study cannot run it:
+    /// the study only opens and closes its own protective devices.
+    fn contact_defect(&self, target: &str, what: &FaultWhat) -> Option<Defect> {
+        if !matches!(what, FaultWhat::DeviceOpens | FaultWhat::DeviceCloses) {
+            return None;
+        }
+        let file = self.backend.file().filter(|_| !self.backend.is_untitled());
+        let in_study = file
+            .and_then(|f| std::fs::read_to_string(f.with_extension("faults.json")).ok())
+            .and_then(|text| Study::from_json(&text).ok())
+            .is_some_and(|study| study.protects(target));
+        if in_study {
+            return None;
+        }
+        let project = self.backend.document()?.project();
+        let device = project.devices().find(|d| d.tag.to_string() == target)?;
+        let symbols = project.symbols_of_device(device.id);
+        // A breaker or a fuse belongs to the study whether or not one is saved yet: the
+        // first fault builds it from the drawing.
+        if symbols.iter().any(|s| is_switchgear(&s.symbol.0)) {
+            return None;
+        }
+        let contacts: Vec<_> = symbols
+            .into_iter()
+            .filter(|s| !s.pass_through.is_empty())
+            .collect();
+        let first = contacts.first()?;
+        let device = target.to_owned();
+        Some(if *what == FaultWhat::DeviceOpens {
+            Defect::ContactStuckOpen { device, pin: None }
+        } else {
+            // Without a pin only make contacts weld: a device with break contacts only (a
+            // level switch wired closed) names its pole.
+            let rest = novo_sim::rest_state(project);
+            let only_breaks = contacts
+                .iter()
+                .all(|s| (0..s.pass_through.len()).all(|g| rest.is_closed(s.id, g)));
+            Defect::ContactWelded {
+                device,
+                pin: only_breaks.then(|| first.pins[0].name.clone()),
+                mirror: false,
+            }
+        })
+    }
+
     /// Stores a fault next to the project and shows the window on it.
     pub(super) fn add_fault_stored(
         &mut self,
@@ -790,6 +886,18 @@ impl NovoApp {
         fault_ohm: f64,
         at_s: f64,
     ) {
+        if let Some(defect) = self.contact_defect(target, &what) {
+            if !self.wb.live.on {
+                self.toggle_live();
+            }
+            let label = defect.label();
+            self.wb.live.defects.inject(defect);
+            self.message(
+                Level::Info,
+                format!("{label} is in the live view now. Repair it on the Defects card."),
+            );
+            return;
+        }
         let file = self.backend.file().filter(|_| !self.backend.is_untitled());
         let Some(path) = file.map(|f| f.with_extension("faults.json")) else {
             self.message(
@@ -804,13 +912,28 @@ impl NovoApp {
             .and_then(|n| n.strip_suffix(".faults.json"))
             .unwrap_or("Project")
             .to_owned();
-        match store_fault(&path, &name, target, what, fault_ohm, at_s) {
+        let drawn = (!path.exists())
+            .then(|| self.backend.document())
+            .flatten()
+            .and_then(|doc| {
+                let project = doc.project();
+                from_drawing::study_from_project(project, &project.netlist(), &name)
+            });
+        let (drawn, notes) = drawn.map_or((None, Vec::new()), |(s, n)| (Some(s), n));
+        let first = || drawn.unwrap_or_else(|| Study::empty(&name));
+        match store_fault(&path, first, target, what, fault_ohm, at_s) {
             Ok(id) => {
                 self.job_ok("faults.store");
                 self.message(
                     Level::Info,
                     format!("Added fault {id} at {target} (Simulate > Fault scenarios)"),
                 );
+                if !notes.is_empty() {
+                    self.message(
+                        Level::Info,
+                        format!("Study built from the drawing; {}", notes.join("; ")),
+                    );
+                }
                 self.wb.sim_windows.faults = None;
                 self.open_faults(Some(&id));
             }

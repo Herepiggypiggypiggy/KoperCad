@@ -100,10 +100,10 @@ text_nl = """
 De nieuwe tag staat op elke pagina waar de motor getekend is.
 """
 how = [
-  "Press {key:edit.rename}, type **-M10** and press Enter.",
+  "Press {key:edit.rename}. The box already holds the old tag: press {key:edit.select_all}, type **-M10** and press Enter.",
 ]
 how_nl = [
-  "Druk op {key:edit.rename}, typ **-M10** en druk op Enter.",
+  "Druk op {key:edit.rename}. Het vak bevat de oude tag al: druk op {key:edit.select_all}, typ **-M10** en druk op Enter.",
 ]
 point = { at = { device = "-M1" } }
 hints = ["With the motor selected, the rename box opens on the key in the How list."]
@@ -176,10 +176,10 @@ id = "handover"
 title = "Open the handover check"
 title_nl = "Open de overdrachtscontrole"
 text = """
-Before the package goes out, the handover window lists what is still open, here a warning about the cabinet door. Fix it first or hand over anyway, knowing it is on the contents page.
+Handover runs the design checks first. With no open error or warning and no review notes, as here, it writes the package at once and says which files it left out. Otherwise a window lists what is still open: fix it first or hand over anyway.
 """
 text_nl = """
-Voordat het pakket de deur uit gaat, toont het overdrachtsvenster wat nog openstaat, hier een waarschuwing over de kastdeur. Los het eerst op of draag toch over, wetend dat het op de inhoudspagina staat.
+Bij de overdracht draaien eerst de ontwerpcontroles. Zonder open fout of waarschuwing en zonder reviewnotities, zoals hier, wordt het pakket direct geschreven en meldt het welke bestanden zijn weggelaten. Anders toont een venster wat nog openstaat: los het eerst op of draag toch over.
 """
 how = [
   "Press {key:view.command_palette}, type **handover** and press Enter.",

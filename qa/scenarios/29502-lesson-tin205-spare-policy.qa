@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-list-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 count
 expect "Which spares can take a digital input?"
 shot 03-count-card
@@ -35,7 +37,6 @@ wait 8
 wait 12
 shot 03-count-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 4 predict-need
@@ -60,6 +61,8 @@ wait 6
 wait 12
 shot 05-add-card-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 predict-address
 expect "Where does the new card start?"
 shot 06-predict-address-card
@@ -68,7 +71,6 @@ wait 8
 wait 12
 shot 06-predict-address-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 7 see-list
@@ -83,13 +85,14 @@ wait 6
 wait 12
 shot 07-see-list-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 done
 expect "What you can do now"
 shot 08-done-card
 wait 12
 shot 08-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished
