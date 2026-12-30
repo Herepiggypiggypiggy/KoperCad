@@ -1,0 +1,24 @@
+@title Calculations: a failing circuit says which check decided the suggested size (1920)
+@area Windows
+@sizes 1920x1080
+open_starter_example
+wait 20
+key ctrl+k
+text electrical inputs
+key enter
+wait 15
+expect "Standby generator"
+click 1712 810
+wait 5
+key ctrl+a
+text 0.1
+wait 5
+scroll 1600 500 -2000
+wait 10
+click_text "Open the calculations"
+wait 25
+expect "Decided by"
+scroll 400 500 -360
+wait 8
+shot decided-by
+check_layout

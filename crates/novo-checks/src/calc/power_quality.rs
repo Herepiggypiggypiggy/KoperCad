@@ -5,6 +5,8 @@
 //! readable copy of one). The burden, bank current, resonance order and detuning order are plain physics. The
 //! drive distortion figures and the breaker setting factors are typical values from makers' application
 //! guides, and every result built on them is an estimate that a measurement and the maker's data replace.
+//! The one rule taken from a standard is the neutral with third harmonics: NEN 1010 (IEC 60364-5-52) table
+//! 52.E.1, tested against the worked example of 52.E.2.
 
 use std::collections::BTreeSet;
 
@@ -62,6 +64,47 @@ impl FrontEnd {
             FrontEnd::ActiveFrontEnd => (1.0, 5.0),
         }
     }
+}
+
+/// What NEN 1010 table 52.E.1 says about a four- or five-core cable whose
+/// neutral carries third harmonics.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Neutral {
+    /// Neutral current, A: three times the third-harmonic current of a phase.
+    pub neutral_a: f64,
+    /// Whether the cable is sized on the neutral current.
+    pub sized_on_neutral: bool,
+    /// The reduction factor of the table.
+    pub factor: f64,
+    /// The current the cable's ordinary three-loaded-conductor rating must
+    /// reach, A.
+    pub required_rating_a: f64,
+}
+
+/// `phase_a` is the design current of a phase, `third_pct` the share of the
+/// third harmonic in it. `None` for values that are not positive numbers or a
+/// share above 100 %.
+pub fn neutral(phase_a: f64, third_pct: f64) -> Option<Neutral> {
+    if !(phase_a.is_finite() && phase_a > 0.0 && (0.0..=100.0).contains(&third_pct)) {
+        return None;
+    }
+    let neutral_a = 3.0 * phase_a * third_pct / 100.0;
+    let (sized_on_neutral, factor) = if third_pct <= 15.0 {
+        (false, 1.0)
+    } else if third_pct <= 33.0 {
+        (false, 0.86)
+    } else if third_pct <= 45.0 {
+        (true, 0.86)
+    } else {
+        (true, 1.0)
+    };
+    let carried = if sized_on_neutral { neutral_a } else { phase_a };
+    Some(Neutral {
+        neutral_a,
+        sized_on_neutral,
+        factor,
+        required_rating_a: carried / factor,
+    })
 }
 
 /// Device or part key: the input current of a drive, A, from its data sheet.
@@ -317,6 +360,22 @@ pub fn bank(b: &Bank) -> Option<BankResult> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The worked example of NEN 1010 52.E.2: a 39 A load.
+    #[test]
+    fn neutral_rule_gives_the_standards_worked_example() {
+        for (share, wanted) in [(20.0, 45.3), (40.0, 54.4), (50.0, 58.5)] {
+            let n = neutral(39.0, share).unwrap();
+            assert!(
+                (n.required_rating_a - wanted).abs() < 0.1,
+                "{share} %: {}",
+                n.required_rating_a
+            );
+        }
+        assert_eq!(neutral(39.0, 15.0).unwrap().required_rating_a, 39.0);
+        assert!(neutral(39.0, 101.0).is_none());
+        assert!(neutral(0.0, 20.0).is_none());
+    }
 
     fn near(a: f64, b: f64, tol: f64) {
         assert!((a - b).abs() <= tol, "{a} against {b}");
