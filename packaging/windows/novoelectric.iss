@@ -210,7 +210,7 @@ begin
   { usUninstall: the tool is still installed. }
   if (CurUninstallStep = usUninstall) and (not UninstallSilent) and HasUserData then
     if MsgBox('Also remove KoperCAD data from this PC?' + #13#10 + #13#10 +
-              'Removed: your settings and key bindings, parts catalog, macros, report designs, ' +
+              'Removed: your settings and key bindings, parts catalog, ETIM model, macros, report designs, ' +
               'custom devices, controller profiles, crane configurations, enclosure and cooling ' +
               'lists, placing rules, pin templates, lesson progress, installed add-ons, the saved ' +
               'AI key, supplier sign-ins, logs and caches.' + #13#10 + #13#10 +

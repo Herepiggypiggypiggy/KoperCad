@@ -149,7 +149,7 @@ impl Sweep {
             return;
         }
         self.matching(&root.join("logs"), false, &is_log);
-        self.named(&root.join("ai"), &["api-key"]);
+        self.named(&root.join("ai"), &["api-key", "usage.json"]);
         self.prune(&root.join("ai"));
         self.matching(&root.join("dwg"), false, &|n| ends(n, &[".dxf"]));
 
@@ -335,6 +335,7 @@ mod tests {
         "KoperCAD/logs/kopercad.1.log",
         "KoperCAD/logs/crash-20260101.txt",
         "KoperCAD/ai/api-key",
+        "KoperCAD/ai/usage.json",
         "KoperCAD/dwg/plan.dxf",
         "KoperCAD/cache/start-preview/a.kcprev",
         "KoperCAD/cache/meshes/a.kmsh",
