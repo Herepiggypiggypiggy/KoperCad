@@ -121,19 +121,23 @@ begin
   Result := Exec('powershell.exe', Cmd, '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0);
 end;
 
-{ True when the installed file cannot be renamed, which is what a running copy looks like to
-  Windows. The rename is undone at once. }
+{ True when the installed file cannot be opened for writing with no one else holding it, which is
+  what a running copy looks like to Windows. (A running exe can still be renamed, so a rename says
+  nothing about it.) Nothing is written. }
 function FileIsLocked(Name: String): Boolean;
 var
   Path: String;
+  Stream: TFileStream;
 begin
   Path := ExpandConstant('{app}\') + Name;
   Result := False;
   if FileExists(Path) then
-    if RenameFile(Path, Path + '.lockcheck') then
-      RenameFile(Path + '.lockcheck', Path)
-    else
+    try
+      Stream := TFileStream.Create(Path, fmOpenReadWrite or fmShareExclusive);
+      Stream.Free;
+    except
       Result := True;
+    end;
 end;
 
 { KoperCAD or the command-line tool (kopercad-cli.exe, started from a terminal or a script) is
@@ -150,8 +154,17 @@ end;
 function AskUserToCloseApp(CloseWorked, Silent: Boolean): String;
 var
   Text, Why: String;
+  Tries: Integer;
 begin
   Result := '';
+  { Windows can hold the exe a moment after its process has gone (seen in 1 of 30 updates on a hosted
+    runner), so give it up to ten seconds before calling it locked. }
+  Tries := 0;
+  while AppIsLocked and (Tries < 20) do
+  begin
+    Sleep(500);
+    Tries := Tries + 1;
+  end;
   if CloseWorked then
     Why := 'the installer could not close it'
   else
