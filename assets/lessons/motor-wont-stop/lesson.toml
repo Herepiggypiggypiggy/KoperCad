@@ -3,7 +3,7 @@
 # cross-references/finished.json with wire 45 moved. Goal checks use the live view.
 format = 1
 id = "motor-wont-stop"
-version = 1
+version = 2
 status = "early"
 kind = "challenge"
 title = "The motor will not stop"

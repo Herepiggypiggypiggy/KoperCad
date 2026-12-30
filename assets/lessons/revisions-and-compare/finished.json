@@ -222,6 +222,7 @@
         "landscape": true,
         "columns": 10
       },
+      "structure": "=A1+CAB",
       "frozen": {
         "revision": "B",
         "name": "2",
@@ -260,8 +261,7 @@
           ]
         ]
       },
-      "properties": {},
-      "structure": "=A1+CAB"
+      "properties": {}
     }
   ],
   "devices": [
