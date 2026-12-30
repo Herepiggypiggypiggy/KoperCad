@@ -486,6 +486,7 @@ fn the_drives_of_a_project_give_the_harmonic_source_current() {
             ("T1", "input_current_a", Some(20.0)),
             ("T2", "power_kw", Some(5.5)),
             ("T3", "power_kw", None),
+            ("T4", "rated_power_kw", Some(2.2)),
         ]
         .into_iter()
         .enumerate()
@@ -506,8 +507,9 @@ fn the_drives_of_a_project_give_the_harmonic_source_current() {
     })
     .unwrap();
     let found = project_drives(doc.project(), 400.0);
-    // 5.5 kW / (√3 · 400 · 0.95) = 8.36 A on top of the stated 20 A.
-    assert!((found.input_a - 28.36).abs() < 0.01, "{found:?}");
-    assert_eq!(found.drives.len(), 2);
+    // 5.5 kW and a 2.2 kW rating, each over (√3 · 400 · 0.95): 8.36 and
+    // 3.34 A on top of the stated 20 A.
+    assert!((found.input_a - 31.70).abs() < 0.01, "{found:?}");
+    assert_eq!(found.drives.len(), 3);
     assert_eq!(found.unknown.len(), 1);
 }

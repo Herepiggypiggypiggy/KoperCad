@@ -146,7 +146,8 @@ pub fn project_drives(project: &Project, line_voltage: f64) -> ProjectDrives {
             .unwrap_or_default();
         let stated = |key| device_number(project, device, key).filter(|v| *v > 0.0);
         let current = stated(INPUT_CURRENT_A).map(|a| (a, false)).or_else(|| {
-            let kw = stated("power_kw")?;
+            // Without a power of its own, the drive at its full rating.
+            let kw = stated("power_kw").or_else(|| stated("rated_power_kw"))?;
             (line_voltage > 0.0).then(|| {
                 let a = kw * 1000.0 / (3.0_f64.sqrt() * line_voltage * DRIVE_PF_EFFICIENCY);
                 (a, true)
