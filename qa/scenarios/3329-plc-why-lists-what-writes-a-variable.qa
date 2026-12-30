@@ -1,0 +1,36 @@
+@title PLC program window: Why? lists the statements that write a variable and what they read
+@area Simulation
+# In the Variables list, Why? on valve shows the assignment and the values it reads.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: PLC cabinet
+wait 8
+key Enter
+wait 40
+key shift+l
+wait 40
+click_text "PLC program…"
+wait 30
+click_text "Language"
+wait 10
+click_anchor plc.run
+wait 40
+click_text "Live potentials"
+wait 30
+scroll 1100 600 -900
+scroll 1700 600 -900
+wait 10
+scroll 1100 600 -900
+scroll 1700 600 -900
+wait 10
+click_text "Why?" "Button" "#2"
+wait 20
+expect "Why is"
+expect "reads"
+expect "valve := "
+shot 01-why
+check_layout

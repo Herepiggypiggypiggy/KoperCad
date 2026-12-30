@@ -97,7 +97,7 @@ fn what_cannot_be_read_is_listed_with_the_reason_not_dropped() {
         <contact localId="2" variable="a" edge="rising"><connectionPointIn><connection refLocalId="1"/></connectionPointIn></contact>
         <coil localId="3" variable="y"><connectionPointIn><connection refLocalId="2"/></connectionPointIn></coil>
       </LD></body></pou>
-      <pou name="S" pouType="program"><interface><localVars><variable name="t"><type><string/></type></variable></localVars></interface><body><ST><xhtml>x:=1;</xhtml></ST></body></pou>
+      <pou name="S" pouType="program"><interface><localVars><variable name="t"><type><wstring/></type></variable></localVars></interface><body><ST><xhtml>x:=1;</xhtml></ST></body></pou>
       <pou name="Ok" pouType="program"><interface/><body><ST><xhtml>;</xhtml></ST></body></pou>
     </pous></types></project>"#;
     let imp = plcopen::read(xml).unwrap();
@@ -109,7 +109,7 @@ fn what_cannot_be_read_is_listed_with_the_reason_not_dropped() {
         imp.skipped
     );
     assert!(imp.skipped[1].contains("edge contact"), "{:?}", imp.skipped);
-    assert!(imp.skipped[2].contains("STRING"), "{:?}", imp.skipped);
+    assert!(imp.skipped[2].contains("WSTRING"), "{:?}", imp.skipped);
 }
 
 #[test]
@@ -167,4 +167,87 @@ fn writing_refuses_what_it_cannot_carry() {
         "PROGRAM P\nVAR\n  a AT %IX0.0 : BOOL;\nEND_VAR\nRUNG \"r\"\n  [a];\nEND_PROGRAM\n",
     );
     assert!(e.is_err());
+}
+
+const FULL: &str = "\
+(* a program with types, a block with VAR_IN_OUT and a function *)
+TYPE Mode : (idle, filling := 5, done); END_TYPE
+TYPE Tank : STRUCT
+    level : INT;
+    limit : INT := 50;
+    mark : ARRAY [1..2] OF INT;
+END_STRUCT END_TYPE
+
+FUNCTION_BLOCK Filler
+VAR_INPUT step : INT := 5; END_VAR
+VAR_IN_OUT level : INT; END_VAR
+VAR_OUTPUT busy : BOOL; END_VAR
+level := level + step;
+busy := TRUE; (* VAR is not a section here; END_VAR neither *)
+END_FUNCTION_BLOCK
+
+FUNCTION Twice : INT
+VAR_INPUT x : INT; END_VAR
+Twice := x * 2;
+END_FUNCTION
+
+PROGRAM Filling
+VAR
+    start AT %IX0.0 : BOOL;
+    valve AT %QX0.0 : BOOL;
+    mode : Mode;
+    tank : Tank;
+    fill : Filler;
+    msg : STRING;
+    hist : ARRAY [0..2] OF INT;
+END_VAR
+VAR CONSTANT cap : INT := 100; END_VAR
+msg := 'Ready; (* not a comment *)';
+IF start THEN
+    fill(step := 5, level := tank.level);
+    hist[1] := Twice(tank.level);
+END_IF;
+valve := tank.level >= tank.limit AND tank.level < cap;
+END_PROGRAM
+";
+
+#[test]
+fn blocks_functions_types_strings_and_in_outs_survive_a_round_trip() {
+    let xml = plcopen::write(FULL).unwrap_or_else(|e| panic!("{e}"));
+    assert!(xml.contains("pouType=\"functionBlock\""), "{xml}");
+    assert!(xml.contains("pouType=\"function\""));
+    assert!(xml.contains("<inOutVars>"));
+    assert!(xml.contains("<string/>"));
+    assert!(xml.contains("<struct>") && xml.contains("<enum>"));
+    assert!(xml.contains("<returnType><INT/></returnType>"));
+    assert!(xml.contains("constant=\"true\""));
+    let back = plcopen::read(&xml).unwrap();
+    assert!(back.skipped.is_empty(), "{:?}", back.skipped);
+    assert_eq!(back.types.len(), 2);
+    assert_eq!(back.pous.len(), 3);
+    let text = back.program_source(Some("Filling")).unwrap();
+    let mut r = Runtime::new(Program::parse(&text).unwrap_or_else(|e| panic!("{e}\n{text}")));
+    r.set_input_bool(a("%IX0.0"), true);
+    for _ in 0..10 {
+        r.scan(10_000).unwrap();
+    }
+    assert!(r.output_bool(a("%QX0.0")), "level reached 50: {text}");
+    assert_eq!(r.value_of("tank.level").unwrap().as_int(), 50);
+    assert_eq!(r.value_of("hist[1]").unwrap().as_int(), 100);
+}
+
+#[test]
+fn a_comment_or_text_that_looks_like_a_section_does_not_confuse_the_writer() {
+    let xml = plcopen::write(FULL).unwrap();
+    // The string literal with a comment mark stays in the body, escaped, untouched.
+    assert!(xml.contains("Ready; (* not a comment *)"));
+}
+
+#[test]
+fn a_block_with_a_ladder_body_is_refused_with_its_name() {
+    let src = "FUNCTION_BLOCK B\nVAR_INPUT a : BOOL; END_VAR\nVAR_OUTPUT q : BOOL; END_VAR\nRUNG \"r\"\n  [a] ( q );\nEND_FUNCTION_BLOCK\nPROGRAM P\nVAR b : B; END_VAR\nb(a := TRUE);\nEND_PROGRAM\n";
+    assert!(
+        plcopen::write(src).is_err(),
+        "a ladder body in a block is not written"
+    );
 }

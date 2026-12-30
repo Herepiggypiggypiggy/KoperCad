@@ -21,6 +21,7 @@ mod ast;
 mod bench;
 mod blocks;
 pub mod bus;
+pub mod check;
 mod controller;
 mod coverage;
 mod lexer;
@@ -28,9 +29,12 @@ mod model;
 mod ops;
 mod parser;
 pub mod plcopen;
+mod plcopen_write;
+pub mod stdlib;
 mod testbench;
 mod value;
 mod vm;
+pub mod why;
 
 pub use address::{Address, Size, Space};
 pub use ast::{VarClass, VarDecl, VarType};
@@ -39,11 +43,11 @@ pub use blocks::FbKind;
 pub use controller::{
     Breakpoint, Cmp, Condition, Controller, Divergence, Event, Fault, Force, IoImage, IoValue,
     Mode, Pause, Reaction, Recording, Replay, Restart, Sample, ScanConfig, ScanReport, ScanStats,
-    Signal, Trend,
+    Signal, Snapshot, Trend,
 };
 pub use coverage::{Branch, Coverage, CoverageReport, CoverageTargets};
 pub use lexer::ParseError;
 pub use model::{Element, ElementKind, Program, Rung, SfcChart, SfcStep, SfcTransition};
 pub use testbench::{CaseResult, Failure, Suite, SuiteReport, TestCase};
 pub use value::{DataType, Value, format_time};
-pub use vm::{Runtime, RuntimeError, Watch};
+pub use vm::{Adopted, Reading, Runtime, RuntimeError, Watch};

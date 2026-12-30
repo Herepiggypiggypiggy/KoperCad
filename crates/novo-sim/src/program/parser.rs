@@ -85,6 +85,7 @@ pub fn parse(source: &str) -> Res<Program> {
         in_out: false,
         in_outs: BTreeSet::new(),
         struct_vars: BTreeSet::new(),
+        struct_arrays: BTreeSet::new(),
         bodies: Vec::new(),
         funcs: HashMap::new(),
         compiling: Vec::new(),
@@ -134,6 +135,8 @@ struct Parser<'a> {
     in_outs: BTreeSet<String>,
     /// Variables of a structure type, by key; their fields are in `members`.
     struct_vars: BTreeSet<String>,
+    /// Arrays of structures, by key; each field is an array of its own under `key.field`.
+    struct_arrays: BTreeSet<String>,
     bodies: Vec<Vec<Stmt>>,
     /// Compiled functions by lower-case name: body, input slots by lower-case name, result slot.
     funcs: HashMap<String, Compiled>,
@@ -169,8 +172,25 @@ fn target_as_expr(t: &Target) -> Option<Expr> {
 #[derive(Clone)]
 struct StructField {
     name: String,
+    kind: FieldKind,
+}
+
+/// What a field holds: an elementary value, a structure defined earlier (nested), or an array of
+/// an elementary type.
+#[derive(Clone)]
+enum FieldKind {
+    Elem(DataType, Value),
+    Struct(String),
+    Array { lo: i64, len: usize, ty: DataType },
+}
+
+/// One elementary variable (or a row of them) a structure flattens to: the dotted path inside the
+/// structure, its type, initial value and, for an array field, its bounds.
+struct Leaf {
+    path: String,
     ty: DataType,
     init: Value,
+    array: Option<(i64, usize)>,
 }
 
 /// Deepest nesting the parser accepts, and most operators in one
@@ -558,6 +578,7 @@ impl Parser<'_> {
             || self.insts.contains_key(&self.key(name))
             || self.arrays.contains_key(&self.key(name))
             || self.struct_vars.contains(&self.key(name))
+            || self.struct_arrays.contains(&self.key(name))
         {
             return Err(ParseError::new(
                 line,
@@ -652,23 +673,55 @@ impl Parser<'_> {
             }
             self.expect(&Tok::Colon)?;
             let t = self.ident("a field type")?;
-            let Some(ty) = DataType::parse(&t) else {
-                return self.err(format!(
-                    "a field holds an elementary type (BOOL, INT, REAL, ...), not `{t}`"
-                ));
+            let kind = if t.eq_ignore_ascii_case("ARRAY") {
+                self.expect(&Tok::LBracket)?;
+                let lo = self.case_int()?;
+                self.expect(&Tok::DotDot)?;
+                let hi = self.case_int()?;
+                self.expect(&Tok::RBracket)?;
+                self.expect_kw("OF")?;
+                let et = self.ident("an element type")?;
+                let Some(ty) = DataType::parse(&et) else {
+                    return self.err(format!(
+                        "an array field holds an elementary type (BOOL, INT, REAL, ...), not `{et}`"
+                    ));
+                };
+                let count = i128::from(hi) - i128::from(lo) + 1;
+                if count < 1 || count > MAX_ARRAY as i128 {
+                    return self.err(format!(
+                        "an array has 1 to {MAX_ARRAY} elements, [{lo}..{hi}] has {count}"
+                    ));
+                }
+                FieldKind::Array {
+                    lo,
+                    len: count as usize,
+                    ty,
+                }
+            } else if self.structs.contains_key(&t.to_ascii_lowercase()) {
+                FieldKind::Struct(t.to_ascii_lowercase())
+            } else {
+                let Some(ty) = DataType::parse(&t) else {
+                    return self.err(format!(
+                        "a field holds an elementary type (BOOL, INT, REAL, ...), an array of one or a structure defined above, not `{t}`"
+                    ));
+                };
+                let mut init = ty.zero();
+                if self.accept(&Tok::Assign) {
+                    let e = self.expr()?;
+                    let v = self.fold(&e)?;
+                    init = ops::store(ty, v).or_else(|m| self.err(m))?;
+                }
+                FieldKind::Elem(ty, init)
             };
-            let mut init = ty.zero();
-            if self.accept(&Tok::Assign) {
-                let e = self.expr()?;
-                let v = self.fold(&e)?;
-                init = ops::store(ty, v).or_else(|m| self.err(m))?;
-            }
             self.expect(&Tok::Semi)?;
             for n in names {
                 if fields.iter().any(|f| f.name.eq_ignore_ascii_case(&n)) {
                     return self.err(format!("field `{n}` is declared twice in `{name}`"));
                 }
-                fields.push(StructField { name: n, ty, init });
+                fields.push(StructField {
+                    name: n,
+                    kind: kind.clone(),
+                });
             }
         }
         self.advance();
@@ -680,6 +733,12 @@ impl Parser<'_> {
         }
         if fields.len() > MAX_ARRAY {
             return self.err(format!("`{name}` has more than {MAX_ARRAY} fields"));
+        }
+        let mut leaves = Vec::new();
+        self.flatten(&fields, "", &mut leaves);
+        let total: usize = leaves.iter().map(|l| l.array.map_or(1, |a| a.1)).sum();
+        if total > MAX_ARRAY {
+            return self.err(format!("`{name}` holds more than {MAX_ARRAY} values"));
         }
         let lower = name.to_ascii_lowercase();
         if DataType::parse(&name).is_some()
@@ -756,28 +815,90 @@ impl Parser<'_> {
                 .err("a structure cannot sit at an address; place its fields in the program");
         }
         self.expect(&Tok::Semi)?;
+        let mut leaves = Vec::new();
+        self.flatten(fields, "", &mut leaves);
         for (l, c, name) in names {
             self.check_new_name(&name, l, c)?;
             self.struct_vars.insert(self.key(&name));
-            for f in fields {
-                let slot = self.vars.len();
-                self.members
-                    .insert(self.key(&format!("{name}.{}", f.name)), (slot, class));
-                self.vars.push(VarDecl {
-                    name: format!("{}{name}.{}", self.prefix, f.name),
-                    ty: VarType::Elem(f.ty),
-                    class,
-                    address: None,
-                    init: f.init,
-                    block_init: Vec::new(),
-                    constant,
-                    retain,
-                    hidden: false,
-                    line,
-                });
+            for f in &leaves {
+                match f.array {
+                    None => {
+                        let slot = self.vars.len();
+                        self.members
+                            .insert(self.key(&format!("{name}.{}", f.path)), (slot, class));
+                        self.vars.push(VarDecl {
+                            name: format!("{}{name}.{}", self.prefix, f.path),
+                            ty: VarType::Elem(f.ty),
+                            class,
+                            address: None,
+                            init: f.init,
+                            block_init: Vec::new(),
+                            constant,
+                            retain,
+                            hidden: false,
+                            line,
+                        });
+                    }
+                    Some((lo, len)) => {
+                        let base = self.vars.len();
+                        for i in 0..len {
+                            self.vars.push(VarDecl {
+                                name: format!(
+                                    "{}{name}.{}[{}]",
+                                    self.prefix,
+                                    f.path,
+                                    lo + i as i64
+                                ),
+                                ty: VarType::Elem(f.ty),
+                                class,
+                                address: None,
+                                init: f.ty.zero(),
+                                block_init: Vec::new(),
+                                constant,
+                                retain,
+                                hidden: false,
+                                line,
+                            });
+                        }
+                        self.arrays.insert(
+                            self.key(&format!("{name}.{}", f.path)),
+                            ArrayInfo { base, lo, len },
+                        );
+                    }
+                }
             }
         }
         Ok(())
+    }
+
+    /// The elementary variables a list of fields comes to, nested structures included.
+    fn flatten(&self, fields: &[StructField], prefix: &str, out: &mut Vec<Leaf>) {
+        for f in fields {
+            let path = if prefix.is_empty() {
+                f.name.clone()
+            } else {
+                format!("{prefix}.{}", f.name)
+            };
+            match &f.kind {
+                FieldKind::Elem(ty, init) => out.push(Leaf {
+                    path,
+                    ty: *ty,
+                    init: *init,
+                    array: None,
+                }),
+                FieldKind::Array { lo, len, ty } => out.push(Leaf {
+                    path,
+                    ty: *ty,
+                    init: ty.zero(),
+                    array: Some((*lo, *len)),
+                }),
+                FieldKind::Struct(t) => {
+                    if let Some(inner) = self.structs.get(t) {
+                        self.flatten(inner, &path, out);
+                    }
+                }
+            }
+        }
     }
 
     /// Reads a user block's declarations and body with `prefix` in front of its variable names.
@@ -897,10 +1018,15 @@ impl Parser<'_> {
         self.expect(&Tok::RBracket)?;
         self.expect_kw("OF")?;
         let type_name = self.ident("an element type")?;
-        let Some(t) = DataType::parse(&type_name) else {
-            return self.err(format!(
-                "an array holds an elementary type (BOOL, INT, REAL, ...), not `{type_name}`"
-            ));
+        let struct_fields = self.structs.get(&type_name.to_ascii_lowercase()).cloned();
+        let t = match DataType::parse(&type_name) {
+            Some(t) => t,
+            None if struct_fields.is_some() => DataType::Int,
+            None => {
+                return self.err(format!(
+                    "an array holds an elementary type (BOOL, INT, REAL, ...) or a structure, not `{type_name}`"
+                ));
+            }
         };
         // i128 so that bounds at the ends of the i64 range cannot overflow.
         let count = i128::from(hi) - i128::from(lo) + 1;
@@ -911,6 +1037,44 @@ impl Parser<'_> {
         }
         self.expect(&Tok::Semi)?;
         let len = count as usize;
+        if let Some(fields) = struct_fields {
+            let mut leaves = Vec::new();
+            self.flatten(&fields, "", &mut leaves);
+            if leaves.iter().any(|l| l.array.is_some()) {
+                return self.err("an array of structures cannot hold an array field");
+            }
+            if leaves.len() * len > MAX_ARRAY {
+                return self.err(format!(
+                    "an array of structures holds at most {MAX_ARRAY} values in all"
+                ));
+            }
+            for (l, c, name) in names {
+                self.check_new_name(&name, l, c)?;
+                self.struct_arrays.insert(self.key(&name));
+                for f in &leaves {
+                    let base = self.vars.len();
+                    for i in 0..len {
+                        self.vars.push(VarDecl {
+                            name: format!("{}{name}[{}].{}", self.prefix, lo + i as i64, f.path),
+                            ty: VarType::Elem(f.ty),
+                            class,
+                            address: None,
+                            init: f.init,
+                            block_init: Vec::new(),
+                            constant,
+                            retain,
+                            hidden: false,
+                            line,
+                        });
+                    }
+                    self.arrays.insert(
+                        self.key(&format!("{name}.{}", f.path)),
+                        ArrayInfo { base, lo, len },
+                    );
+                }
+            }
+            return Ok(());
+        }
         for (l, c, name) in names {
             self.check_new_name(&name, l, c)?;
             let base = self.vars.len();
@@ -948,6 +1112,26 @@ impl Parser<'_> {
         path
     }
 
+    /// `[i].field.path` after the name of an array of structures: the array of that field and the
+    /// index expression.
+    fn struct_array_field(&mut self, name: &str) -> Res<(ArrayInfo, Box<Expr>)> {
+        self.expect(&Tok::LBracket)?;
+        let saved = std::mem::replace(&mut self.no_gt, false);
+        let e = self.expr()?;
+        self.no_gt = saved;
+        self.expect(&Tok::RBracket)?;
+        self.expect(&Tok::Dot)?;
+        let mut path = format!("{name}.{}", self.ident("a field name")?);
+        while self.accept(&Tok::Dot) {
+            path.push('.');
+            path.push_str(&self.ident("a field name")?);
+        }
+        match self.arrays.get(&self.key(&path)).copied() {
+            Some(a) => Ok((a, Box::new(e))),
+            None => self.err(format!("`{path}` is not a field of the structure array")),
+        }
+    }
+
     /// `[index]` after an array name.
     fn index_of(&mut self, a: ArrayInfo) -> Res<(usize, i64, usize, Box<Expr>)> {
         self.expect(&Tok::LBracket)?;
@@ -974,6 +1158,15 @@ impl Parser<'_> {
         let start = self.pos;
         let path = self.dotted(name);
         let key = self.key(&path);
+        if self.struct_arrays.contains(&key) && *self.tok() == Tok::LBracket {
+            let (a, index) = self.struct_array_field(&path)?;
+            return Ok(Some(Expr::Index {
+                base: a.base,
+                lo: a.lo,
+                len: a.len,
+                index,
+            }));
+        }
         if let Some(&a) = self.arrays.get(&key)
             && *self.tok() == Tok::LBracket
         {
@@ -997,6 +1190,18 @@ impl Parser<'_> {
         let start = self.pos;
         let path = self.dotted(name);
         let key = self.key(&path);
+        if self.struct_arrays.contains(&key) && *self.tok() == Tok::LBracket {
+            let (a, index) = self.struct_array_field(&path)?;
+            if self.vars[a.base].constant {
+                return self.err(format!("`{name}` is a constant"));
+            }
+            return Ok(Some(Target::Index {
+                base: a.base,
+                lo: a.lo,
+                len: a.len,
+                index,
+            }));
+        }
         if let Some(&a) = self.arrays.get(&key)
             && *self.tok() == Tok::LBracket
         {

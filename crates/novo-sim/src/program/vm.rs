@@ -54,6 +54,56 @@ pub struct Watch {
     pub address: Option<Address>,
 }
 
+/// One variable's value for a recorder, see [`Runtime::readings`].
+#[derive(Debug, Clone, PartialEq)]
+pub struct Reading {
+    pub name: String,
+    pub value: Value,
+    pub addressed: bool,
+}
+
+/// What an online change did to the state, see [`Runtime::adopt`].
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Adopted {
+    /// Variables and block instances whose value or state carried over.
+    pub kept: usize,
+    /// In the new program only: they start from their initial value.
+    pub added: Vec<String>,
+    /// In the old program only: their value is gone.
+    pub removed: Vec<String>,
+    /// Same name, different type: not carried over.
+    pub retyped: Vec<String>,
+}
+
+impl Adopted {
+    /// One line for the window.
+    pub fn summary(&self) -> String {
+        let list = |v: &[String]| {
+            let shown: Vec<&str> = v.iter().take(4).map(String::as_str).collect();
+            let more = v.len().saturating_sub(4);
+            if more > 0 {
+                format!("{} and {more} more", shown.join(", "))
+            } else {
+                shown.join(", ")
+            }
+        };
+        let mut s = format!("{} variable(s) kept", self.kept);
+        if !self.added.is_empty() {
+            s.push_str(&format!("; new: {}", list(&self.added)));
+        }
+        if !self.removed.is_empty() {
+            s.push_str(&format!("; removed: {}", list(&self.removed)));
+        }
+        if !self.retyped.is_empty() {
+            s.push_str(&format!(
+                "; type changed, restarted: {}",
+                list(&self.retyped)
+            ));
+        }
+        s
+    }
+}
+
 /// A program with its state: variables, block instances, the I/O image and
 /// the clock.
 #[derive(Debug, Clone)]
@@ -71,6 +121,8 @@ pub struct Runtime {
     scan_budget: u64,
     /// What the runs executed, when a test bench asked for it.
     cover: Option<Box<Coverage>>,
+    /// How often each source line ran, when a profile was asked for.
+    profile: Option<BTreeMap<u32, u64>>,
 }
 
 fn fresh_cells(program: &Program) -> Vec<Cell> {
@@ -127,12 +179,103 @@ impl Runtime {
             loop_limit: LOOP_LIMIT,
             scan_budget: SCAN_BUDGET,
             cover: None,
+            profile: None,
         }
+    }
+
+    /// Both run the same loaded program (not merely the same text).
+    pub fn same_program(&self, other: &Runtime) -> bool {
+        Arc::ptr_eq(&self.program, &other.program)
+    }
+
+    /// Takes over the state of `old`, the runtime of the program this one replaces (an online
+    /// change): every variable and block instance of the same name and type keeps its value, the
+    /// I/O image, the clock, the scan count and the watchdog limits carry over. Ladder power-flow
+    /// probes start clear. What could not be carried is listed in the answer.
+    pub fn adopt(&mut self, old: &Runtime) -> Adopted {
+        let mut report = Adopted::default();
+        let by_name: BTreeMap<&str, usize> = old
+            .program
+            .vars
+            .iter()
+            .enumerate()
+            .map(|(i, d)| (d.name.as_str(), i))
+            .collect();
+        let mut used = vec![false; old.cells.len()];
+        for (i, decl) in self.program.vars.iter().enumerate() {
+            if decl.hidden {
+                if let Some(&j) = by_name.get(decl.name.as_str()) {
+                    used[j] = true;
+                    if let (Some(Cell::Val(t1, _)), Some(Cell::Val(t2, v))) =
+                        (self.cells.get(i), old.cells.get(j))
+                        && t1 == t2
+                    {
+                        self.cells[i] = Cell::Val(*t2, *v);
+                    }
+                }
+                continue;
+            }
+            let Some(&j) = by_name.get(decl.name.as_str()) else {
+                report.added.push(decl.name.clone());
+                continue;
+            };
+            used[j] = true;
+            match (&self.cells[i], &old.cells[j]) {
+                (Cell::Val(t1, _), Cell::Val(t2, v)) if t1 == t2 => {
+                    self.cells[i] = Cell::Val(*t2, *v);
+                    report.kept += 1;
+                }
+                (Cell::Block(b1), Cell::Block(b2)) if b1.kind == b2.kind => {
+                    self.cells[i] = Cell::Block(b2.clone());
+                    report.kept += 1;
+                }
+                _ => report.retyped.push(decl.name.clone()),
+            }
+        }
+        for (j, decl) in old.program.vars.iter().enumerate() {
+            if !used[j] && !decl.hidden {
+                report.removed.push(decl.name.clone());
+            }
+        }
+        self.inputs = old.inputs.clone();
+        self.outputs = old.outputs.clone();
+        self.memory = old.memory.clone();
+        self.now_us = old.now_us;
+        self.scans = old.scans;
+        self.loop_limit = old.loop_limit;
+        self.scan_budget = old.scan_budget;
+        report
     }
 
     /// Starts recording [`Coverage`] (from nothing); [`Runtime::coverage`] reads it.
     pub fn record_coverage(&mut self) {
         self.cover = Some(Box::default());
+    }
+
+    /// Starts counting how often each source line runs (from nothing).
+    pub fn record_profile(&mut self) {
+        self.profile = Some(BTreeMap::new());
+    }
+
+    /// Stops counting and forgets the counts.
+    pub fn stop_profile(&mut self) {
+        self.profile = None;
+    }
+
+    pub fn profiling(&self) -> bool {
+        self.profile.is_some()
+    }
+
+    /// The lines that ran most since [`Runtime::record_profile`], as `(line, times)`, most first;
+    /// equal counts in line order.
+    pub fn profile_top(&self, n: usize) -> Vec<(u32, u64)> {
+        let Some(p) = &self.profile else {
+            return Vec::new();
+        };
+        let mut v: Vec<(u32, u64)> = p.iter().map(|(l, c)| (*l, *c)).collect();
+        v.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+        v.truncate(n);
+        v
     }
 
     /// What has run since [`Runtime::record_coverage`].
@@ -330,6 +473,65 @@ impl Runtime {
         }
     }
 
+    /// Writes a variable from text typed in a watch table: TRUE, FALSE, a number, a time such as
+    /// `T#1m30s` or, for a STRING, the text itself. The reason comes back when it does not fit.
+    pub fn write_text(&mut self, name: &str, text: &str) -> Result<(), String> {
+        let slot = self
+            .program
+            .slot(name)
+            .ok_or_else(|| format!("no variable `{name}`"))?;
+        let ty = match self.cells.get(slot) {
+            Some(Cell::Val(t, _)) => *t,
+            _ => return Err(format!("`{name}` is a block instance, not a value")),
+        };
+        let t = text.trim();
+        let value = match ty {
+            DataType::Str => Value::Str(super::value::Str::new(text)),
+            DataType::Bool => match t.to_ascii_uppercase().as_str() {
+                "TRUE" | "1" | "ON" => Value::Bool(true),
+                "FALSE" | "0" | "OFF" => Value::Bool(false),
+                _ => return Err(format!("`{t}` is not TRUE or FALSE")),
+            },
+            DataType::Time => Value::Time(
+                parse_time(t).ok_or_else(|| format!("`{t}` is not a time such as T#2s"))?,
+            ),
+            t2 if t2.is_real() => Value::Real(
+                t.parse::<f64>()
+                    .map_err(|_| format!("`{t}` is not a number"))?,
+            ),
+            _ => Value::Int(
+                t.parse::<i64>()
+                    .map_err(|_| format!("`{t}` is not a whole number"))?,
+            ),
+        };
+        if self.set(name, value) {
+            Ok(())
+        } else {
+            Err(format!("`{t}` does not fit {}", ty.name()))
+        }
+    }
+
+    /// Every number or switch variable the author declared, for a recorder: elementary values
+    /// only (no text, time or block instance), each with whether it sits at a direct address.
+    pub fn readings(&self) -> Vec<Reading> {
+        self.program
+            .vars
+            .iter()
+            .zip(&self.cells)
+            .filter(|(d, _)| !d.hidden)
+            .filter_map(|(d, cell)| match cell {
+                Cell::Val(_, v @ (Value::Bool(_) | Value::Int(_) | Value::Real(_))) => {
+                    Some(Reading {
+                        name: d.name.clone(),
+                        value: *v,
+                        addressed: d.address.is_some(),
+                    })
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
     /// Every variable the author declared, for a watch table: its name, its
     /// type and its value as text (a block shows all its parameters).
     pub fn watch(&self) -> Vec<Watch> {
@@ -463,6 +665,9 @@ impl Runtime {
         let line = s.line;
         if let Some(c) = &mut self.cover {
             c.lines.insert(line);
+        }
+        if let Some(p) = &mut self.profile {
+            *p.entry(line).or_insert(0) += 1;
         }
         match &s.kind {
             StmtKind::Assign(target, e) => {
@@ -745,4 +950,57 @@ impl Runtime {
             }
         })
     }
+}
+
+/// `T#1m30s`, `T#250ms`, `TIME#2h`, `-T#5s`: microseconds.
+fn parse_time(text: &str) -> Option<i64> {
+    let upper = text.trim().to_ascii_lowercase();
+    let (negative, rest) = match upper.strip_prefix('-') {
+        Some(r) => (true, r),
+        None => (false, upper.as_str()),
+    };
+    let rest = rest
+        .strip_prefix("time#")
+        .or_else(|| rest.strip_prefix("t#"))?;
+    let mut total = 0f64;
+    let mut any = false;
+    let mut chars = rest.chars().peekable();
+    while chars.peek().is_some() {
+        let mut num = String::new();
+        while let Some(&c) = chars.peek() {
+            if c.is_ascii_digit() || c == '.' {
+                num.push(c);
+                chars.next();
+            } else {
+                break;
+            }
+        }
+        let mut unit = String::new();
+        while let Some(&c) = chars.peek() {
+            if c.is_ascii_alphabetic() {
+                unit.push(c);
+                chars.next();
+            } else {
+                break;
+            }
+        }
+        if chars.peek() == Some(&'_') {
+            chars.next();
+        }
+        let scale = match unit.as_str() {
+            "d" => 86_400_000_000.0,
+            "h" => 3_600_000_000.0,
+            "m" => 60_000_000.0,
+            "s" => 1_000_000.0,
+            "ms" => 1_000.0,
+            "us" => 1.0,
+            _ => return None,
+        };
+        total += num.parse::<f64>().ok()? * scale;
+        any = true;
+    }
+    any.then(|| {
+        let us = total.round() as i64;
+        if negative { -us } else { us }
+    })
 }

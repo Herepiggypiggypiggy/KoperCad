@@ -24,7 +24,20 @@ pub(super) struct CpuUi {
     break_text: String,
     break_note: Option<String>,
     trend_text: String,
+    /// The watch table: a filter, the variable picked for writing, the text typed for it and the
+    /// answer of the last write.
+    pub(super) watch_filter: String,
+    pub(super) watch_pick: String,
+    pub(super) watch_value: String,
+    pub(super) watch_note: Option<String>,
+    /// Put the cursor in the value field on the next frame (a name was just clicked).
+    pub(super) watch_focus: bool,
+    /// The variable the "Why?" answer is open for.
+    pub(super) why_name: Option<String>,
     last_recording: Option<Recording>,
+    /// Saved states of the program, newest last, with the controller time they were taken at.
+    snapshots: Vec<novo_sim::program::Snapshot>,
+    snapshot_note: Option<String>,
     replay_note: Option<String>,
 }
 
@@ -161,7 +174,7 @@ pub(super) fn strip(ui: &mut egui::Ui, bench: &mut Bench, st: &mut CpuUi) {
 }
 
 /// The sections under the strip.
-pub(super) fn sections(ui: &mut egui::Ui, bench: &mut Bench, st: &mut CpuUi) {
+pub(super) fn sections(ui: &mut egui::Ui, bench: &mut Bench, st: &mut CpuUi, text: &str) {
     let scans = bench.controller().stats().scans;
     widgets::collapsing_section(
         ui,
@@ -170,7 +183,7 @@ pub(super) fn sections(ui: &mut egui::Ui, bench: &mut Bench, st: &mut CpuUi) {
         &format!("{scans} scans"),
         false,
         |ui| {
-            scan_cycle(ui, bench);
+            scan_cycle(ui, bench, text);
         },
     );
     let forced = bench.controller().forces().len();
@@ -217,7 +230,7 @@ fn ms(us: i64) -> String {
     }
 }
 
-fn scan_cycle(ui: &mut egui::Ui, bench: &mut Bench) {
+fn scan_cycle(ui: &mut egui::Ui, bench: &mut Bench, text: &str) {
     let p = crate::theme::ui_palette();
     ui.weak("Times are a model, not a measurement: statements run times a cost per statement, plus a fixed cost for the I/O image (estimate).");
     if let Some(r) = bench.last_report().cloned() {
@@ -294,6 +307,7 @@ fn scan_cycle(ui: &mut egui::Ui, bench: &mut Bench) {
     if config != before {
         bench.controller_mut().set_config(config);
     }
+    hot_lines(ui, bench, text);
     let reactions: Vec<_> = bench.controller().reactions().cloned().collect();
     if !reactions.is_empty() {
         ui.add_space(4.0);
@@ -395,6 +409,9 @@ fn trend(ui: &mut egui::Ui, bench: &mut Bench, st: &mut CpuUi) {
         }
         if ui.button("Clear").clicked() {
             bench.controller_mut().trend_mut().clear();
+        }
+        if !bench.controller().trend().channels.is_empty() && ui.button("Copy CSV").clicked() {
+            ui.ctx().copy_text(bench.controller().trend().to_csv());
         }
         let mut remove_all = false;
         if !bench.controller().trend().channels.is_empty() && ui.button("Remove all").clicked() {
@@ -541,6 +558,92 @@ fn record(ui: &mut egui::Ui, bench: &mut Bench, st: &mut CpuUi) {
     if let Some(n) = &st.replay_note {
         ui.label(n);
     }
+    snapshots(ui, bench, st);
+}
+
+/// Saved states: take one, go back to it later (up to five are kept).
+fn snapshots(ui: &mut egui::Ui, bench: &mut Bench, st: &mut CpuUi) {
+    ui.add_space(4.0);
+    ui.weak("A snapshot keeps every variable, timer and block as they are now. Going back to it does not touch forces, the trend or the CPU mode, and a program changed since is refused.");
+    ui.horizontal_wrapped(|ui| {
+        if ui.button("Take snapshot").clicked() {
+            if st.snapshots.len() >= 5 {
+                st.snapshots.remove(0);
+            }
+            st.snapshots.push(bench.controller().snapshot_state());
+            st.snapshot_note = None;
+        }
+        if !st.snapshots.is_empty() && ui.button("Delete all").clicked() {
+            st.snapshots.clear();
+        }
+    });
+    let mut restore = None;
+    for (i, snap) in st.snapshots.iter().enumerate() {
+        ui.horizontal(|ui| {
+            ui.label(format!(
+                "Snapshot {} at {:.2} s, scan {}",
+                i + 1,
+                snap.time_us() as f64 / 1e6,
+                snap.scans()
+            ));
+            if ui.small_button("Go back to it").clicked() {
+                restore = Some(i);
+            }
+        });
+    }
+    if let Some(i) = restore {
+        st.snapshot_note = Some(if bench.controller_mut().restore_state(&st.snapshots[i]) {
+            format!("Back at snapshot {}", i + 1)
+        } else {
+            "The program has changed since this snapshot, it cannot be restored".to_owned()
+        });
+    }
+    if let Some(n) = &st.snapshot_note {
+        ui.label(n);
+    }
+}
+
+/// Which lines of the program run most often: where the statements of a scan go.
+fn hot_lines(ui: &mut egui::Ui, bench: &mut Bench, text: &str) {
+    ui.add_space(4.0);
+    let mut on = bench.runtime().profiling();
+    if ui
+        .checkbox(&mut on, "Profile lines (count how often each line runs)")
+        .changed()
+    {
+        if on {
+            bench.controller_mut().runtime_mut().record_profile();
+        } else {
+            bench.controller_mut().runtime_mut().stop_profile();
+        }
+    }
+    if !on {
+        return;
+    }
+    let top = bench.runtime().profile_top(6);
+    if top.is_empty() {
+        ui.weak("Counting; nothing has run yet.");
+        return;
+    }
+    let total: u64 = top.iter().map(|t| t.1).sum();
+    let lines: Vec<&str> = text.lines().collect();
+    for (line, hits) in top {
+        let src = lines
+            .get(line as usize - 1)
+            .map_or("", |l| l.trim())
+            .chars()
+            .take(48)
+            .collect::<String>();
+        ui.horizontal_wrapped(|ui| {
+            ui.monospace(format!("line {line:>3}"));
+            ui.label(format!(
+                "{hits} runs ({:.0} % of the listed)",
+                hits as f64 * 100.0 / total.max(1) as f64
+            ));
+            ui.weak(src);
+        });
+    }
+    ui.weak("Counts since the box was ticked. Each statement costs the same in the model, so a line that runs often is where the scan time goes (estimate).");
 }
 
 /// A whole-number field with its unit outside the text (the UI kit's number field).

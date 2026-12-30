@@ -1,0 +1,27 @@
+@title PLC program window: Apply changes replaces the running program and keeps its values
+@area Simulation
+# Run the Language example, then press Apply changes: the CPU keeps running, nothing restarts.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: PLC cabinet
+wait 8
+key Enter
+wait 40
+key shift+l
+wait 40
+click_text "PLC program…"
+wait 30
+click_text "Language"
+wait 10
+click_anchor plc.run
+wait 40
+click_text "Apply changes"
+wait 20
+expect "variable(s) kept"
+expect "Changes applied"
+shot 01-applied
+check_layout

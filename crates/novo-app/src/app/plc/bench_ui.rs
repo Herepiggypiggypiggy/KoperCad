@@ -42,9 +42,27 @@ pub(super) struct BenchUi {
     script: String,
     /// The last run: the report, or why the script or the program could not run.
     outcome: Option<Result<SuiteReport, String>>,
+    /// The "From I/O list" button was pressed; the window fills the script from the drawing.
+    from_io: bool,
 }
 
 impl BenchUi {
+    /// True once after the "From I/O list" button was pressed.
+    pub(super) fn take_from_io(&mut self) -> bool {
+        std::mem::take(&mut self.from_io)
+    }
+
+    /// Put a generated script in place of the user's (they pressed the button).
+    pub(super) fn set_script(&mut self, script: String) {
+        self.script = script;
+        self.outcome = None;
+    }
+
+    /// Show why no script could be made.
+    pub(super) fn set_note(&mut self, note: String) {
+        self.outcome = Some(Err(note));
+    }
+
     /// A new program starts a new bench run; the script is the user's and stays.
     pub(super) fn clear_results(&mut self) {
         self.outcome = None;
@@ -83,6 +101,15 @@ pub(super) fn test_bench(ui: &mut egui::Ui, program_text: &str, st: &mut BenchUi
             {
                 st.script = EXAMPLE_SCRIPT.to_owned();
                 st.outcome = None;
+            }
+            if ui
+                .button("From I/O list")
+                .on_hover_text(
+                    "Writes cases for the open cabinet: every output is off at start, every input can be switched without a fault",
+                )
+                .clicked()
+            {
+                st.from_io = true;
             }
             if let Some(Ok(report)) = &st.outcome
                 && ui
