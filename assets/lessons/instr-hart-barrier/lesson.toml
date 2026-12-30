@@ -1,4 +1,4 @@
-# Instrumentation, lesson 3: HART and a zener barrier. HART limits from the SITRANS P320 data sheet; the barrier is a neutral one with estimated figures.
+# Instrumentation, lesson 3: HART and a zener barrier. The HART limits and the barrier are our own estimated figures.
 # Claims: crates/novo-app/src/app/lesson/claims_instruments_tests.rs
 format = 1
 id = "instr-hart-barrier"
@@ -25,10 +25,10 @@ id = "intro"
 title = "One loop, two extra needs"
 title_nl = "Eén lus, twee extra eisen"
 text = """
-A HART transmitter talks over the same 4 to 20 mA loop. The Siemens SITRANS P320 data sheet asks for 230 to 1100 Ω of loop resistance for it. In a hazardous area a zener barrier sits in the loop as well.
+A HART transmitter talks over the same 4 to 20 mA loop. It needs some loop resistance: here we take 250 to 1000 Ω (estimate; the data sheet of your transmitter decides). In a hazardous area a zener barrier sits in the loop as well.
 """
 text_nl = """
-Een HART-zender praat over dezelfde 4-20 mA-lus. Het gegevensblad van de Siemens SITRANS P320 vraagt daarvoor 230 tot 1100 Ω lusweerstand. In een explosiegevaarlijke ruimte zit er ook een zenerbarrière in de lus.
+Een HART-zender praat over dezelfde 4-20 mA-lus. Het heeft lusweerstand nodig: hier nemen we 250 tot 1000 Ω (schatting; het gegevensblad van je zender beslist). In een explosiegevaarlijke ruimte zit er ook een zenerbarrière in de lus.
 """
 point = { at = { device = "-B6" } }
 
@@ -51,8 +51,8 @@ solve = [ { choose = 0 } ]
 options = ["A 250 Ω resistor in the loop", "A thicker cable for the whole loop", "A higher card range", "A 10 µF capacitor"]
 options_nl = ["Een weerstand van 250 Ω in de lus", "Een dikkere kabel voor de hele lus", "Een groter kaartbereik", "Een condensator van 10 µF"]
 answer = 0
-why = "The HART signal needs a resistance to show up across. About 70 Ω plus 250 Ω is above 230 Ω."
-why_nl = "Het HART-signaal heeft een weerstand nodig om over te verschijnen. Ongeveer 70 Ω plus 250 Ω ligt boven 230 Ω."
+why = "The HART signal needs a resistance to show up across. About 70 Ω plus 250 Ω is above 250 Ω."
+why_nl = "Het HART-signaal heeft een weerstand nodig om over te verschijnen. Ongeveer 70 Ω plus 250 Ω ligt boven 250 Ω."
 
 [[step]]
 id = "cost"

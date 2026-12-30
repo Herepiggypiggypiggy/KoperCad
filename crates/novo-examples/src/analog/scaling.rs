@@ -1,11 +1,10 @@
 //! Scaling and range checks: the chain from the process value over the signal and the input card's
 //! raw count to the value the program computes.
 //!
-//! The raw value limits are read from the Siemens S7-1500 AI manual (A5E36649087-AB, the current and
-//! voltage measuring ranges). The planning card takes the same limits, as an estimate. The advice on
-//! turndown and operating point is rule of thumb, and says so.
+//! The raw value limits follow the S7-style convention (estimate), the same one the plant models
+//! use. The advice on turndown and operating point is rule of thumb, and says so.
 
-use super::{AnalogCard, Level, SIEMENS_AI_MANUAL, Signal};
+use super::{Level, Signal};
 
 /// Raw count at the top of the nominal range.
 const NOMINAL: f64 = 27648.0;
@@ -82,13 +81,7 @@ pub fn counts(signal_kind: Signal, signal: f64) -> i64 {
 /// The chain of one instrument from its range `low..high`.
 ///
 /// `None` for a temperature sensor, which the card turns into a temperature itself.
-pub fn chain(
-    signal: Signal,
-    card: AnalogCard,
-    (low, high): (f64, f64),
-    unit: &str,
-    s: &Scaling,
-) -> Option<Chain> {
+pub fn chain(signal: Signal, (low, high): (f64, f64), unit: &str, s: &Scaling) -> Option<Chain> {
     signal_at(signal, 0.0)?;
     let span = high - low;
     let (plc_low, plc_high) = (s.plc_low.unwrap_or(low), s.plc_high.unwrap_or(high));
@@ -109,13 +102,8 @@ pub fn chain(
         .collect();
     let mut lines = Vec::new();
     let mut checks = Vec::new();
-    let from = if card == AnalogCard::Generic {
-        "estimate, the Siemens manual's limits".to_owned()
-    } else {
-        format!("manual {SIEMENS_AI_MANUAL}")
-    };
     lines.push(format!(
-        "raw value 0 to {NOMINAL} over the range; one count = {:.5} {unit} ({from})",
+        "raw value 0 to {NOMINAL} over the range; one count = {:.5} {unit} (S7-style convention, estimate)",
         span / NOMINAL
     ));
     let at = |c: f64| low + span * c / NOMINAL;

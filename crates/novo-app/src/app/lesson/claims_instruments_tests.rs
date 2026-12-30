@@ -82,8 +82,8 @@ fn calibration_lesson_quotes_the_limits_the_zero_shift_and_the_hysteresis() {
 
 #[test]
 fn hart_and_barrier_lesson_quotes_the_loop_figures() {
-    assert_eq!(HART_MIN_OHM, 230.0);
-    says(HART, "230 to 1100 Ω");
+    assert_eq!(HART_MIN_OHM, 250.0);
+    says(HART, "250 to 1000 Ω");
     assert_eq!(HART_RESISTOR_OHM * 0.022, 5.5);
     says(HART, "5.5 V");
     let barrier = BarrierLoop {

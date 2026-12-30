@@ -3,11 +3,10 @@
 
 use super::{Level, LoopResult, LoopSpec, Setup, Wiring};
 
-/// The loop resistance HART communication needs, read from the Siemens SITRANS P320/P420 data
-/// sheet (230 to 1100 ohm). Another transmitter may state other limits.
-pub const HART_MIN_OHM: f64 = 230.0;
-pub const HART_MAX_OHM: f64 = 1100.0;
-pub const HART_SOURCE: &str = "https://cache.industry.siemens.com/dl/files/052/109765052/att_1159019/v1/sitransp_p320_p420_fi01_en.pdf";
+/// The loop resistance HART communication needs. Our own estimate, not read from a data sheet or a
+/// standard: check the transmitter's.
+pub const HART_MIN_OHM: f64 = 250.0;
+pub const HART_MAX_OHM: f64 = 1000.0;
 /// The resistor usually added when the loop has too little.
 pub const HART_RESISTOR_OHM: f64 = 250.0;
 
@@ -23,7 +22,7 @@ pub(super) fn check(l: &LoopSpec, s: &Setup, r: &mut LoopResult) {
     }
     let ohm = r.burden_ohm;
     r.lines.push(format!(
-        "HART: {ohm:.0} ohm in the loop, needs {HART_MIN_OHM:.0} to {HART_MAX_OHM:.0} ohm ({HART_SOURCE})"
+        "HART: {ohm:.0} ohm in the loop, needs {HART_MIN_OHM:.0} to {HART_MAX_OHM:.0} ohm (estimate, check your transmitter's data sheet)"
     ));
     if ohm > HART_MAX_OHM {
         r.checks.push((

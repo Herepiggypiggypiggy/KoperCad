@@ -159,7 +159,7 @@ fn counts_follow_the_manual_ranges() {
 }
 
 fn checked(s: Scaling) -> Vec<(Level, String)> {
-    chain(Signal::Current, AnalogCard::Generic, (0.0, 100.0), "C", &s)
+    chain(Signal::Current, (0.0, 100.0), "C", &s)
         .unwrap()
         .checks
 }
@@ -199,16 +199,7 @@ fn sensor_limits_operating_point_and_alarms_are_checked() {
 #[test]
 fn a_temperature_sensor_has_no_program_scaling() {
     let s = Scaling::default();
-    assert!(
-        chain(
-            Signal::Rtd(Rtd::Pt100),
-            AnalogCard::Generic,
-            (0.0, 100.0),
-            "C",
-            &s
-        )
-        .is_none()
-    );
+    assert!(chain(Signal::Rtd(Rtd::Pt100), (0.0, 100.0), "C", &s).is_none());
 }
 
 fn calibration() -> Calibration {
@@ -287,7 +278,7 @@ fn the_supply_summary_adds_the_draw_and_finds_the_lowest_supply() {
     assert!(l.report().unwrap().contains("Loops draw 0.052 A"));
 }
 
-/// Planning card 250 ohm + 3 m panel: already above 230 ohm. The Siemens card's 67 ohm is not,
+/// Planning card 250 ohm + 3 m panel: already above 250 ohm. The Siemens card's 67 ohm is not,
 /// and 250 ohm more at 22 mA costs 5.5 V.
 #[test]
 fn hart_needs_enough_loop_resistance() {

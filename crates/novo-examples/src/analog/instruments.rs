@@ -108,10 +108,9 @@ impl Instrument {
     }
 
     /// The signal chain to the program's value; `None` for a temperature sensor.
-    pub fn chain(&self, setup: &Setup) -> Option<Chain> {
+    pub fn chain(&self) -> Option<Chain> {
         chain(
             self.spec.signal,
-            setup.card,
             (self.spec.low, self.spec.high),
             &self.spec.unit,
             &self.scaling,
@@ -256,7 +255,7 @@ impl InstrumentList {
         let chains = self
             .instruments
             .iter()
-            .filter(|i| i.chain(&self.setup).is_some())
+            .filter(|i| i.chain().is_some())
             .count();
         self.instruments.len().div_ceil(ROWS)
             + 2 * self.instruments.len()
@@ -274,7 +273,7 @@ impl InstrumentList {
         ];
         self.instruments
             .iter()
-            .filter_map(|i| Some((i, i.chain(&self.setup)?)))
+            .filter_map(|i| Some((i, i.chain()?)))
             .map(|(i, c)| {
                 let unit = &i.spec.unit;
                 let volts = i.spec.signal == Signal::Voltage;
@@ -544,7 +543,7 @@ impl InstrumentList {
         }
         out.push_str("\nScaling and range checks:\n");
         for i in &self.instruments {
-            match i.chain(&self.setup) {
+            match i.chain() {
                 Some(c) => {
                     for (level, text) in &c.checks {
                         out.push_str(&format!("{} [{}] {text}\n", i.tag, verdict(*level)));

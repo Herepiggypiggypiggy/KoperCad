@@ -27,7 +27,7 @@ pub use barrier::{
 };
 pub use calibration::{Assessment, Calibration, Expected, POINTS, Reading, Row};
 pub use draw::{AnalogProject, TextPage};
-pub use hart::{HART_MAX_OHM, HART_MIN_OHM, HART_RESISTOR_OHM, HART_SOURCE};
+pub use hart::{HART_MAX_OHM, HART_MIN_OHM, HART_RESISTOR_OHM};
 pub use index::{
     Finding, INDEX_KEY, IndexBox, IndexEntry, IndexSetpoint, IndexSignal, InstrumentIndex,
 };
