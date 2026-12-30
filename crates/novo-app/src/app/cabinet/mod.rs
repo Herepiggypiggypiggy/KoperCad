@@ -2381,6 +2381,13 @@ impl NovoApp {
                 let fitted_view = self.cabinet.fit_state.is_some_and(|(_, zoom, centre)| {
                     same_view((before.2, before.1), (centre, zoom))
                 });
+                // What was picked before this frame's click, for a click on a run.
+                let held = (
+                    self.cabinet.view.selection.ids().to_vec(),
+                    self.cabinet.rails.selected,
+                );
+                // Set by a click on a wire's run in a split: whether it adds.
+                let mut run_click = None;
                 let out = ui
                     .push_id("cabinet_plate_canvas", |ui| {
                         self.cabinet.view.show(ui, self.cabinet.scene.scene())
@@ -2505,6 +2512,11 @@ impl NovoApp {
                             n(Basis::Pins),
                             n(Basis::None)
                         );
+                    }
+                    // In a split the pick is shared, so one click picks one thing: a click
+                    // on a run takes the run, not also the device or duct under it.
+                    if clicked && under.is_some() && self.split.active() {
+                        run_click = Some(adding(ui));
                     }
                     // Ctrl or Shift on bare plate adds nothing and takes nothing out.
                     if clicked && (under.is_some() || !adding(ui)) {
@@ -3295,6 +3307,19 @@ impl NovoApp {
                         {
                             edit_ask = Some(self::rails::RailAsk::Resize(d.id, edit));
                         }
+                    }
+                    // After the canvas and the ducts have had the click.
+                    if let Some(adds) = run_click {
+                        let (devices, duct) = if adds {
+                            (held.0, held.1)
+                        } else {
+                            (Vec::new(), None)
+                        };
+                        self.cabinet
+                            .view
+                            .selection
+                            .apply(devices, novo_canvas::selection::SelectOp::Replace);
+                        self.cabinet.rails.selected = duct;
                     }
                     if let (Some(d), Some(at)) = (self.cabinet.drag.as_mut(), out.cursor_raw) {
                         let at = layout.snapped_clear(

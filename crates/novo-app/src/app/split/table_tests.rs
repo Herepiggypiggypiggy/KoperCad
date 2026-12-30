@@ -720,3 +720,104 @@ fn every_followed_wire_gets_a_true_word_on_the_plate() {
     assert_eq!(lit(project, overlay, Some(ducted)), (vec![ducted], None));
     println!("joined at one or two junctions: {joined:?}");
 }
+
+/// A real click on every stretch of the runs: whatever lies under it, a click
+/// picks the run alone, or what is under it alone.
+#[test]
+fn one_click_on_the_plate_picks_one_thing() {
+    use crate::app::cabinet::routes::OverlayCache;
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    frames(&mut d);
+    d.app.open_in_split(Workspace::Cabinet, None, Zone::Right);
+    frames(&mut d);
+    d.app.cabinet.routes = true;
+    frames(&mut d);
+    let project = d.app.backend.document().unwrap().project();
+    let panel = d.app.cabinet.location.as_ref().unwrap();
+    let enclosure = novo_layout::model::panel_enclosure(project, panel)
+        .unwrap()
+        .id;
+    let stored = novo_layout::model::load(project, enclosure).unwrap();
+    let mut cache = OverlayCache::default();
+    let mut spots = Vec::new();
+    for route in cache.get(project, enclosure).routes.iter() {
+        for pair in route.lane_points.windows(2) {
+            for t in [0.2, 0.5, 0.8] {
+                spots.push(novo_canvas::vec2(
+                    pair[0].0 + (pair[1].0 - pair[0].0) * t,
+                    pair[0].1 + (pair[1].1 - pair[0].1) * t,
+                ));
+            }
+        }
+    }
+    let devices: Vec<_> = stored.placements.iter().map(|p| p.footprint()).collect();
+    let over_device = |at: (f64, f64)| {
+        devices
+            .iter()
+            .any(|f| at.0 > f.x && at.0 < f.right() && at.1 > f.y && at.1 < f.bottom())
+    };
+    // Runs over a device, and runs elsewhere (in the ducts).
+    let mut picked = [0, 0];
+    let mut on_a_device = Vec::new();
+    for spot in spots {
+        d.app.cabinet.view.selection.clear();
+        d.app.cabinet.rails.selected = None;
+        d.app.cabinet.picked_wire = None;
+        frames(&mut d);
+        let canvas = d.app.cabinet.canvas_rect.unwrap();
+        let at = d.app.cabinet.view.viewport.world_to_screen(spot);
+        click_at(
+            &mut d,
+            egui::pos2(canvas.left() + at.x, canvas.top() + at.y),
+        );
+        if d.app.cabinet.picked_wire.is_some() {
+            let over = over_device((spot.x.into(), spot.y.into()));
+            picked[usize::from(!over)] += 1;
+            if over {
+                on_a_device.push(spot);
+            }
+            assert_eq!(plate(&d.app).0, BTreeSet::new(), "a device at {spot:?}");
+            assert_eq!(d.app.cabinet.rails.selected, None, "a duct at {spot:?}");
+            assert_eq!(model(&d.app).0, BTreeSet::new(), "3D at {spot:?}");
+        }
+    }
+    assert!(
+        picked[0] > 0 && picked[1] > 0,
+        "over and off devices: {picked:?}"
+    );
+
+    // Ctrl on a run over a device adds the wire and not the device under it.
+    let held = egui::Modifiers::COMMAND;
+    let mut added = 0;
+    for spot in on_a_device {
+        d.app.cabinet.picked_wire = None;
+        d.app.cabinet.view.selection.clear();
+        frames(&mut d);
+        let canvas = d.app.cabinet.canvas_rect.unwrap();
+        let at = d.app.cabinet.view.viewport.world_to_screen(spot);
+        let at = egui::pos2(canvas.left() + at.x, canvas.top() + at.y);
+        let button = |pressed| egui::Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: held,
+        };
+        // The keys go down first, then the pointer's own frames, as `click_at` has them.
+        d.frame_with(vec![
+            egui::Event::ModifiersChanged(held),
+            egui::Event::PointerMoved(at),
+        ]);
+        d.frame_with(vec![button(true)]);
+        d.frame_with(vec![button(false)]);
+        d.frame_with(vec![egui::Event::ModifiersChanged(egui::Modifiers::NONE)]);
+        frames(&mut d);
+        if plate(&d.app).1.is_some() {
+            added += 1;
+            assert_eq!(plate(&d.app).0, BTreeSet::new(), "a device at {spot:?}");
+        }
+    }
+    assert!(added > 0, "no Ctrl+click reached a run");
+}
