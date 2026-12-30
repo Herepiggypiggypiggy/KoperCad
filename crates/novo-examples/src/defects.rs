@@ -289,12 +289,30 @@ fn apply(doc: &mut Document, edit: &Edit) -> Result<(), DefectError> {
             for core in c.cores.iter_mut().filter(|core| !core.shield) {
                 core.cross_section_mm2 = Some(*mm2);
             }
+            // A core's wire states its own size: the wire list shows it, and the app raises a
+            // core that is thinner than its wire when it opens the project. Thin both.
+            let wires: Vec<_> = c
+                .cores
+                .iter()
+                .filter(|core| !core.shield)
+                .filter_map(|core| core.wire.and_then(|w| doc.project().wire(w)).cloned())
+                .collect();
             run(
                 doc,
                 Command::Replace {
                     record: Record::Cable(c),
                 },
-            )
+            )?;
+            for mut w in wires {
+                w.cross_section_mm2 = Some(*mm2);
+                run(
+                    doc,
+                    Command::Replace {
+                        record: Record::Wire(w),
+                    },
+                )?;
+            }
+            Ok(())
         }
         Edit::RemoveWire { from, to } => {
             let id = wire_between(doc.project(), from, to)?;
@@ -370,14 +388,28 @@ fn apply(doc: &mut Document, edit: &Edit) -> Result<(), DefectError> {
     }
 }
 
+/// Project property that marks a project with planted defects; [`crate::calc_inputs`] leaves
+/// such a project's sizes alone.
+pub const PLANTED_PROPERTY: &str = "review_defects_planted";
+
 /// Plants every defect of the file into a project built from the clean example. Stops at the
 /// first edit that does not apply, so a defects file that drifted from its example fails loudly.
 pub fn plant(doc: &mut Document, defects: &Defects) -> Result<(), DefectError> {
+    // The planning values come first, so that no later completion undoes a fault. A build of the
+    // shipped examples already ends with them; an add-on example's build does not.
+    crate::calc_inputs::complete(doc).map_err(DefectError)?;
     for d in &defects.defects {
         for e in &d.edits {
             apply(doc, e).map_err(|x| DefectError(format!("defect {}: {x}", d.id)))?;
         }
     }
+    doc.transact("Mark the planted project", |tx| {
+        tx.set_info(|info| {
+            info.properties
+                .insert(PLANTED_PROPERTY.to_owned(), Value::Bool(true));
+        })
+    })
+    .map_err(|e| DefectError(e.to_string()))?;
     Ok(())
 }
 
@@ -468,10 +500,13 @@ impl Defect {
 
 /// Scores findings against the planted defects. A finding counts for the first unfound defect
 /// whose subject it names (and whose kind it gives, if it gives one), and failing that for the
-/// first that lists it under `also`; anything else is false.
+/// first that lists it under `also`. A further object of a defect already found (not named
+/// before) is let through: it neither counts nor costs. Anything else is false.
 pub fn grade(defects: &Defects, findings: &Findings) -> Grade {
     let mut found: Vec<&Defect> = Vec::new();
     let mut false_findings = Vec::new();
+    // The objects that counted or were let through, to tell a repeat from a knock-on.
+    let mut named: Vec<String> = Vec::new();
     for (i, f) in findings.findings.iter().enumerate() {
         let kind = f.kind.as_deref().map(DefectKind::parse);
         let open = |d: &&Defect| {
@@ -494,10 +529,22 @@ pub fn grade(defects: &Defects, findings: &Findings) -> Grade {
                     .filter(open)
                     .find(|d| d.accepts(&f.subject))
             });
+        let subject = norm(&f.subject);
+        // Another object of a defect already found (the cable and the fuse that protects it)
+        // is the same right answer seen from elsewhere: it neither counts nor costs.
+        let knock_on = !named.contains(&subject)
+            && found
+                .iter()
+                .any(|d| d.accepts(&f.subject) && kind.is_none_or(|k| k == Some(d.kind)));
         match hit {
             Some(d) => found.push(d),
-            None => false_findings.push(i + 1),
+            None if knock_on => {}
+            None => {
+                false_findings.push(i + 1);
+                continue;
+            }
         }
+        named.push(subject);
     }
     Grade {
         found: found.iter().map(|d| d.id.clone()).collect(),

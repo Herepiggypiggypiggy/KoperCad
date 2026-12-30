@@ -163,10 +163,10 @@ id = "to-plc"
 title = "Send the button to the PLC"
 title_nl = "Stuur de knop naar de PLC"
 text = """
-With the new button selected, the command **to plc** takes the next free input channel of a card, draws it to the right and wires it. That channel was a spare.
+With the new button selected, the command **to plc** takes the next free input channel of a card, draws it to the right and wires it straight to the card. That channel was a spare. The other buttons come in through terminals; on a real panel this one would too, and you would add them.
 """
 text_nl = """
-Met de nieuwe knop geselecteerd neemt de opdracht **to plc** het volgende vrije ingangskanaal van een kaart, tekent het rechts en verbindt het. Dat kanaal was een reserve.
+Met de nieuwe knop geselecteerd neemt de opdracht **to plc** het volgende vrije ingangskanaal van een kaart, tekent het rechts en verbindt het rechtstreeks met de kaart. Dat kanaal was een reserve. De andere knoppen komen via klemmen binnen; op een echt paneel deze ook, en die voeg je dan toe.
 """
 how = [
   "The new button is still selected. If not, click it.",
@@ -283,8 +283,8 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can read the spare share of each card, say why a stop signal is wired as a break contact, use a spare channel with one command and see the list follow. Name signals after the device designation plus a role, with no hyphen in a program variable. Next: move a section to a remote station.
+You can read the spare share of each card, say why a stop signal is wired as a break contact, use a spare channel with one command and see the list follow. Name signals after the device designation plus a role, with no hyphen in a program variable. Next: the PROFINET network.
 """
 text_nl = """
-Je kunt het reserveaandeel van elke kaart lezen, zeggen waarom een stopsignaal als verbreekcontact is aangesloten, een reservekanaal met één opdracht gebruiken en de lijst zien meebewegen. Noem signalen naar de apparaatcode plus een rol, zonder koppelteken in een programmavariabele. Hierna: verplaats een deel naar een decentraal station.
+Je kunt het reserveaandeel van elke kaart lezen, zeggen waarom een stopsignaal als verbreekcontact is aangesloten, een reservekanaal met één opdracht gebruiken en de lijst zien meebewegen. Noem signalen naar de apparaatcode plus een rol, zonder koppelteken in een programmavariabele. Hierna: het PROFINET-netwerk.
 """

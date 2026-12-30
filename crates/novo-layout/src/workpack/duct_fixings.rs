@@ -40,7 +40,7 @@ mod tests {
 
     #[test]
     fn an_absurd_duct_length_has_no_fixings() {
-        for length in [4_294_967_296.0, f64::INFINITY, f64::NAN, -1.0] {
+        for length in [4_294_967_296.0, 9.2e18, f64::INFINITY, f64::NAN, -1.0] {
             assert!(duct_fixings(length).is_empty(), "{length}");
         }
         assert_eq!(duct_fixings(450.0).len(), 3);

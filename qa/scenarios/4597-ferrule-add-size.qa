@@ -1,0 +1,22 @@
+@title Adding a ferrule size keeps the "To crimp" list
+@area Reports
+@env KOPERCAD_MENU_NAMES=1
+# PC2-14: "Add size" adds a row at 0 mm2; the list must stay and say what the row needs.
+open_starter_example
+wait 20
+click_text Reports
+wait 5
+click_text "Bench output..."
+wait 20
+click_text Ferrules
+wait 8
+scroll 1100 450 -3000
+wait 8
+click_text "Add size"
+wait 8
+scroll 1100 450 -3000
+wait 8
+expect "The new size has no mm² yet"
+expect "To crimp"
+shot ferrule-add-size
+check_layout

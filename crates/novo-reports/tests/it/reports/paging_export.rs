@@ -24,7 +24,13 @@ fn tags_sort_naturally() {
 fn reports_are_deterministic() {
     let (a, _) = starter();
     let (b, _) = starter();
-    assert_eq!(generate_all(a.project()), generate_all(b.project()));
+    // Two projects never share a revision; everything else of their reports is the same.
+    let contents = |p| {
+        let mut all = generate_all(p);
+        all.iter_mut().for_each(|o| o.revision = 0);
+        all
+    };
+    assert_eq!(contents(a.project()), contents(b.project()));
     // Same bytes for the same project: exports can be compared and cached.
     let outputs = generate_all(a.project());
     let refs: Vec<&ReportOutput> = outputs.iter().collect();

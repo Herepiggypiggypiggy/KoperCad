@@ -15,8 +15,6 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `assistant.window`: {ui:assistant.window} shows **Ask Claude**
 - `autopilot.accept_all`: {ui:autopilot.accept_all} shows **Accept all button**
 - `autopilot.window`: {ui:autopilot.window} shows **Autopilot**
-- `bench.kitting_shopping`: {ui:bench.kitting_shopping} shows **Shopping list header**
-- `bench.kitting_stock`: {ui:bench.kitting_stock} shows **Stock settings header**
 - `bench.tab.cut`: {ui:bench.tab.cut} shows **Cut list tab**
 - `bench.tab.ferrules`: {ui:bench.tab.ferrules} shows **Ferrules tab**
 - `bench.tab.kitting`: {ui:bench.tab.kitting} shows **Kitting tab**
@@ -51,6 +49,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `cabinet.plate_width`: {ui:cabinet.plate_width} shows **Plate width**
 - `cabinet.problems`: {ui:cabinet.problems} shows **Problems**
 - `cabinet.rails`: {ui:cabinet.rails} shows **Rails**
+- `cabinet.rails.row`: {ui:cabinet.rails.row} shows **Rail or duct row**
 - `cabinet.routes`: {ui:cabinet.routes} shows **Route all**
 - `cabinet.routes_panel`: {ui:cabinet.routes_panel} shows **Routes panel**
 - `cabinet.rules`: {ui:cabinet.rules} shows **Rules**
@@ -68,6 +67,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `calc.tab.circuits`: {ui:calc.tab.circuits} shows **Circuits tab**
 - `calc.tab.energy`: {ui:calc.tab.energy} shows **Energy tab**
 - `calc.tab.mechanical`: {ui:calc.tab.mechanical} shows **Mechanical tab**
+- `calc.tab.power_quality`: {ui:calc.tab.power_quality} shows **Power quality tab**
 - `calc.tab.sccr`: {ui:calc.tab.sccr} shows **Panel SCCR tab**
 - `calc.tab.starters`: {ui:calc.tab.starters} shows **Motor starters tab**
 - `cogs.add_examples`: {ui:cogs.add_examples} shows **Add examples**
@@ -134,7 +134,9 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `drawer.terminals.tab`: {ui:drawer.terminals.tab} shows **Terminals tab**
 - `electrical.building_function`: {ui:electrical.building_function} shows **Building use (turns on RCD rules)**
 - `electrical.control_method`: {ui:electrical.control_method} shows **Control circuit insulation fault method**
+- `electrical.earth_electrode_ohm`: {ui:electrical.earth_electrode_ohm} shows **Earth electrode RA, TT (Ω)**
 - `electrical.earthing`: {ui:electrical.earthing} shows **Earthing system**
+- `electrical.it_first_fault_ma`: {ui:electrical.it_first_fault_ma} shows **First-fault current, IT (mA)**
 - `electrical.zone`: {ui:electrical.zone} shows **Hazardous zone on site**
 - `emc.check.apply`: {ui:emc.check.apply} shows **Apply**
 - `emc.check.preview`: {ui:emc.check.preview} shows **Preview**
@@ -160,7 +162,7 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `filter_plant.time`: {ui:filter_plant.time} shows **10×**
 - `handover.anyway`: {ui:handover.anyway} shows **Hand over anyway**
 - `handover.fix`: {ui:handover.fix} shows **Fix these first**
-- `heat.advice.add`: {ui:heat.advice.add} shows **Add button of the best option**
+- `heat.advice.add`: {ui:heat.advice.add} shows **Add the best pair**
 - `heat.chips`: {ui:heat.chips} shows **Heat chips**
 - `heat.cooler_layout`: {ui:heat.cooler_layout} shows **Suggest a cooler layout**
 - `heat.cooling_advice`: {ui:heat.cooling_advice} shows **Cooling advice button**
@@ -174,9 +176,14 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `help.button`: {ui:help.button} shows **Help button**
 - `inspector.add_property`: {ui:inspector.add_property} shows **Add button**
 - `inspector.description`: {ui:inspector.description} shows **Description field**
+- `inspector.efficiency_pct`: {ui:inspector.efficiency_pct} shows **Efficiency field**
 - `inspector.ex_marking`: {ui:inspector.ex_marking} shows **Ex marking field**
+- `inspector.load_profile`: {ui:inspector.load_profile} shows **Load profile field**
 - `inspector.part`: {ui:inspector.part} shows **Choose...**
+- `inspector.part_change`: {ui:inspector.part_change} shows **Change...**
+- `inspector.power_factor`: {ui:inspector.power_factor} shows **Power factor field**
 - `inspector.rated_current`: {ui:inspector.rated_current} shows **Rated current field**
+- `inspector.standby_w`: {ui:inspector.standby_w} shows **Standby power field**
 - `inspector.start_method`: {ui:inspector.start_method} shows **Starting method field**
 - `inspector.zone`: {ui:inspector.zone} shows **Hazardous zone field**
 - `issue.pill`: {ui:issue.pill} shows **Issues**
@@ -189,6 +196,8 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `issues.waive_reason`: {ui:issues.waive_reason} shows **Why this is acceptable**
 - `job.pill`: {ui:job.pill} shows **Failed jobs**
 - `kitting.export`: {ui:kitting.export} shows **Export kitting list (PDF) button**
+- `kitting.shopping`: {ui:kitting.shopping} shows **Shopping list**
+- `kitting.stock`: {ui:kitting.stock} shows **Stock the shop buys and holds**
 - `live.card`: {ui:live.card} shows **Live potentials**
 - `live.coil`: {ui:live.coil} shows **Coil badge**
 - `live.controller`: {ui:live.controller} shows **Controller card**
@@ -343,12 +352,13 @@ A control a lesson may point at (`point = { ui = "id" }`, `{ui:id}` in text, `cl
 - `standards.save_pdf`: {ui:standards.save_pdf} shows **Save report as PDF**
 - `standards.ul508a`: {ui:standards.ul508a} shows **UL 508A**
 - `start.learn`: {ui:start.learn} shows **Learn**
-- `switcher.cabinet`: {ui:switcher.cabinet} shows **Cabinet chip**
-- `switcher.commissioning`: {ui:switcher.commissioning} shows **Commissioning chip**
-- `switcher.learn`: {ui:switcher.learn} shows **Learn chip**
-- `switcher.reports`: {ui:switcher.reports} shows **Reports chip**
-- `switcher.schematic`: {ui:switcher.schematic} shows **Schematic chip**
-- `switcher.view3d`: {ui:switcher.view3d} shows **3D chip**
+- `status.page_locked`: {ui:status.page_locked} shows **Page locked**
+- `switcher.cabinet`: {ui:switcher.cabinet} shows **Cabinet**
+- `switcher.commissioning`: {ui:switcher.commissioning} shows **Commissioning**
+- `switcher.learn`: {ui:switcher.learn} shows **Learn**
+- `switcher.reports`: {ui:switcher.reports} shows **Reports**
+- `switcher.schematic`: {ui:switcher.schematic} shows **Schematic**
+- `switcher.view3d`: {ui:switcher.view3d} shows **3D**
 - `terminal.renumber_apply`: {ui:terminal.renumber_apply} shows **Renumber button**
 - `terminal.renumber_window`: {ui:terminal.renumber_window} shows **Renumber terminals window**
 - `variants.name`: {ui:variants.name} shows **Name of this choice**
@@ -391,6 +401,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `build_step_done`
 - `cabinet_device_picked`
 - `cabinet_dropped`
+- `cabinet_moved_far`
 - `cabinet_plan_accepted`
 - `cabinet_removed`
 - `cabinet_rotated`
@@ -412,6 +423,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `macro_parameters_saved`
 - `macro_placed`
 - `macro_saved`
+- `note_added`
 - `option_tied`
 - `outline_rename_started`
 - `outline_renamed`

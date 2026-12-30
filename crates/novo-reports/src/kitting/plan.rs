@@ -145,6 +145,8 @@ pub struct SawPlan {
     pub key: String,
     pub name: String,
     pub plan: cutting::Plan,
+    /// Bars to buy with nothing on hand: `(length, count)`.
+    pub unstocked: Vec<(f64, usize)>,
     pub bars: Vec<SawBar>,
     pub pieces: usize,
 }
@@ -394,6 +396,11 @@ fn saw_plans(
             held.rails.clone()
         };
         let plan = cutting::plan(&material, &demands, &held_here);
+        let unstocked = if held_here.is_empty() {
+            plan.bought.clone()
+        } else {
+            cutting::plan(&material, &demands, &[]).bought
+        };
         let bars = plan
             .bins
             .iter()
@@ -419,6 +426,7 @@ fn saw_plans(
             key,
             name,
             plan,
+            unstocked,
             bars,
             pieces: pieces.len(),
         });
@@ -629,16 +637,31 @@ fn prepare_picks(saw: &[SawPlan], picks: &mut Vec<PickLine>, shopping: &mut Vec<
             }
         }
         new_by_len.sort_by(|a, b| a.0.total_cmp(&b.0));
-        for (len, n, bars) in new_by_len {
-            picks.push(bar_pick(&s.name, len, n, &bars));
+        for (len, n, bars) in &new_by_len {
+            picks.push(bar_pick(&s.name, *len, *n, bars));
+        }
+        // Need is what the job takes with an empty shelf, so what is held shows
+        // as taken off it (PC2-353).
+        let count = |of: &[(f64, usize)], len: f64| {
+            of.iter()
+                .find(|(l, _)| (l - len).abs() < 1e-6)
+                .map_or(0, |(_, n)| *n)
+        };
+        let bought: Vec<(f64, usize)> = new_by_len.iter().map(|(l, n, _)| (*l, *n)).collect();
+        let mut lengths: Vec<f64> = bought.iter().chain(&s.unstocked).map(|(l, _)| *l).collect();
+        lengths.sort_by(f64::total_cmp);
+        lengths.dedup_by(|a, b| (*a - *b).abs() < 1e-6);
+        for len in lengths {
+            let buy = count(&bought, len);
+            let need = count(&s.unstocked, len).max(buy);
             shopping.push(ShopLine {
                 shop: Shop::Stock,
                 item: format!("{} {} mm bar", s.name, num(len)),
                 order_number: String::new(),
-                need: n as f64,
+                need: need as f64,
                 unit: "bars",
-                have: 0.0,
-                buy: n as f64,
+                have: (need - buy) as f64,
+                buy: buy as f64,
                 note: if s.plan.budget_hit {
                     "search stopped early, a bar fewer may be possible".into()
                 } else {

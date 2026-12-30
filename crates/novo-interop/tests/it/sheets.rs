@@ -74,7 +74,7 @@ fn export_has_every_table_with_ids() {
     assert_eq!(k1.cells[tag_col], Cell::text("=A1+CAB-K1"));
     // The motor's power is a property column.
     assert!(devices.column("properties.power_kw").is_some());
-    assert_eq!(book.meta.revision, Some(doc.project().revision()));
+    assert_eq!(book.meta.revision, Some(doc.project().edit_count()));
 }
 
 #[test]

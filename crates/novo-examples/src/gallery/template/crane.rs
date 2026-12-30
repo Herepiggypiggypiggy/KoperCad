@@ -340,6 +340,27 @@ pub fn build_crane_template_sized(
                     .insert(novo_core::PAGE_ORDER.into(), Value::Int(0));
             })?;
         }
+        // The limit switches stand on the crane, not on a cabinet plate.
+        let switches: Vec<_> = {
+            let project = tx.project();
+            project
+                .devices()
+                .filter(|d| {
+                    project
+                        .symbols_of_device(d.id)
+                        .iter()
+                        .any(|s| s.symbol.0.contains("/position_"))
+                })
+                .map(|d| d.id)
+                .collect()
+        };
+        for id in switches {
+            tx.set_property(
+                id,
+                novo_layout::site::SITE_KEY,
+                Some(Value::Text("field".into())),
+            )?;
+        }
         tx.set_info(|info| {
             info.name = CRANE_TEMPLATE_NAME.into();
             info.description = DESCRIPTION.into();
@@ -580,5 +601,61 @@ impl Circuits {
         // The circuit's wires carry numbers from the project's scheme, like wires drawn by hand.
         novo_numbering::number_new_wires(tx)?;
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod title_block {
+    use super::*;
+
+    /// The standard title block of an A3 sheet in mm, left and top edge (140 by 36 inside a 10 mm
+    /// frame margin).
+    const LEFT: f64 = 270.0;
+    const TOP: f64 = 251.0;
+
+    /// Every symbol origin and wire end or bend of every page that lies under the title block.
+    fn under(options: CraneOptions) -> Vec<String> {
+        let mut doc = Document::default();
+        build_crane_template_on(&mut doc, "2026-01-02", options).unwrap();
+        let project = doc.project();
+        let page = |id| project.page(id).map_or(String::new(), |p| p.title.clone());
+        let mut out = Vec::new();
+        for s in project.symbols() {
+            let at = s.placement.origin;
+            if at.x >= LEFT && at.y >= TOP {
+                out.push(format!(
+                    "{}: symbol {} at {},{}",
+                    page(s.page),
+                    s.symbol.0,
+                    at.x,
+                    at.y
+                ));
+            }
+        }
+        for w in project.wires() {
+            let ends = [w.from, w.to].map(|e| project.endpoint_position(e));
+            for at in ends.into_iter().flatten().chain(w.route.iter().copied()) {
+                if at.x >= LEFT && at.y >= TOP {
+                    out.push(format!("{}: wire at {},{}", page(w.page), at.x, at.y));
+                }
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn no_crane_template_page_is_drawn_under_the_title_block() {
+        let mut found = BTreeSet::new();
+        for hoist_drive in [Drive::TwoSpeed, Drive::Frequency] {
+            for travel_drive in [Drive::TwoSpeed, Drive::Frequency] {
+                let options = CraneOptions {
+                    hoist_units: 1,
+                    hoist_drive,
+                    travel_drive,
+                };
+                found.extend(under(options));
+            }
+        }
+        assert_eq!(found, BTreeSet::new());
     }
 }

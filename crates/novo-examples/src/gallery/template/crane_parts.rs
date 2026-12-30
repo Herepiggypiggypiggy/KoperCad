@@ -13,6 +13,12 @@ use novo_drive::sizing::drive_design::{
 
 use super::crane::{CraneOptions, Drive, MotorPowers};
 
+/// The standard breaker ratings a motor feeder steps through, A.
+const BREAKER_RATINGS_A: [f64; 16] = [
+    6.0, 10.0, 16.0, 20.0, 25.0, 32.0, 40.0, 50.0, 63.0, 80.0, 100.0, 125.0, 160.0, 200.0, 250.0,
+    315.0,
+];
+
 /// One part the design rates: device tag, property and the value (`None`: no part covers it).
 pub type PartRow = (String, &'static str, Option<f64>);
 
@@ -114,8 +120,16 @@ pub fn rate_parts(
         };
         let number = |key: &str| design.get(key).and_then(|i| i.number);
         let setting = number("protection_setting_a").or_else(|| number("feed_breaker_setting_a"));
+        // The breaker is the first standard size that carries its setting, and the wire behind
+        // it is chosen for that size.
+        let rating = setting.and_then(|s| BREAKER_RATINGS_A.iter().copied().find(|a| *a >= s));
         let contactor = number("contactor").or_else(|| number("line_contactor"));
-        let wire = number("wire_mm2");
+        let wire = rating
+            .and_then(|a| rules.wire_by_breaker.iter().find(|(up_to, _)| a <= *up_to))
+            .map(|(_, mm2)| *mm2)
+            .into_iter()
+            .chain(number("wire_mm2"))
+            .reduce(f64::max);
         let page = doc
             .project()
             .pages()
@@ -136,11 +150,20 @@ pub fn rate_parts(
                 })
                 .collect()
         };
+        // The motors are the devices drawn as one; a "motor thermal contact" is not, and a motor
+        // current on it would be read as the current of the control wire it sits on.
+        let motors: std::collections::BTreeSet<novo_core::DeviceId> = doc
+            .project()
+            .symbols()
+            .filter(|s| s.page == page && s.symbol.0.contains("/motors/"))
+            .filter_map(|s| s.device())
+            .collect();
         let mut writes: Vec<(novo_core::DeviceId, String, &'static str, Option<f64>)> = Vec::new();
         for (id, tag, description) in &on_page {
             let d = description.to_lowercase();
             if d.contains("breaker") && !d.contains("control") {
                 writes.push((*id, tag.clone(), "setting_max_a", setting));
+                writes.push((*id, tag.clone(), "rated_current_a", rating));
             } else if d.contains("contactor") && !d.contains("brake") && !d.contains("speed") {
                 writes.push((*id, tag.clone(), "ac3_current_a", contactor));
             } else if d.contains("slow speed contactor") {
@@ -152,7 +175,7 @@ pub fn rate_parts(
                 ));
             } else if d.contains("fast speed contactor") {
                 writes.push((*id, tag.clone(), "ac3_current_a", contactor));
-            } else if d.contains("motor") && !d.contains("breaker") {
+            } else if motors.contains(id) {
                 writes.push((
                     *id,
                     tag.clone(),
@@ -168,26 +191,12 @@ pub fn rate_parts(
                 let d = d.to_lowercase();
                 (d.contains("breaker") && !d.contains("control"))
                     || (d.contains("contactor") && !d.contains("brake"))
-                    || (d.contains("motor") && !d.contains("breaker"))
                     || d.contains("frequency converter")
             })
             .map(|(id, _, _)| *id)
+            .chain(motors.iter().copied())
             .collect();
-        let wires: Vec<novo_core::WireId> = {
-            let project = doc.project();
-            let device_of = |e: Endpoint| match e {
-                Endpoint::Pin { symbol, .. } => project.symbol(symbol).and_then(|s| s.device()),
-                _ => None,
-            };
-            project
-                .wires()
-                .filter(|w| {
-                    matches!((device_of(w.from), device_of(w.to)),
-                        (Some(a), Some(b)) if a != b && power.contains(&a) && power.contains(&b))
-                })
-                .map(|w| w.id)
-                .collect()
-        };
+        let wires = power_wires(doc.project(), page, &power);
         doc.transact("Rate crane parts", |tx| {
             if let Some(mm2) = wire {
                 for id in &wires {
@@ -204,15 +213,119 @@ pub fn rate_parts(
             Ok(())
         })?;
         for (_, tag, prop, value) in writes {
-            rows.push((tag, prop, value));
+            // The list calls a "rated_current_a" the motor's current; a breaker's own rating is
+            // judged by the cable and motor checks instead.
+            let of_breaker = prop == "rated_current_a"
+                && on_page.iter().any(|(_, t, d)| {
+                    let d = d.to_lowercase();
+                    *t == tag && d.contains("breaker") && !d.contains("control")
+                });
+            if !of_breaker {
+                rows.push((tag, prop, value));
+            }
         }
-        if let Some(first) = on_page.iter().find(|(_, _, d)| {
-            d.to_lowercase().contains("motor") && !d.to_lowercase().contains("breaker")
-        }) {
+        if let Some(first) = on_page.iter().find(|(id, _, _)| motors.contains(id)) {
             rows.push((first.1.clone(), "wire_mm2", wire));
         }
     }
+    section_every_wire(doc)?;
     Ok(rows)
+}
+
+/// Gives the wires no motion rated (the supply, control and protective wiring) a section of
+/// 1.5 mm², then thickens every wire the sizing finds too thin. A thicker wire can show that the
+/// one before it on the same run is too thin as well, so this goes on until none is.
+fn section_every_wire(doc: &mut Document) -> ModelResult<()> {
+    use novo_checks::wire_size::Verdict;
+    const CONTROL_MM2: f64 = 1.5;
+    let bare: Vec<(novo_core::WireId, f64)> = doc
+        .project()
+        .wires()
+        .filter(|w| w.cross_section_mm2.is_none())
+        .map(|w| (w.id, CONTROL_MM2))
+        .collect();
+    set_sections(doc, &bare)?;
+    let tables = novo_checks::calc::tables::TableSet::builtin();
+    // A run is a few wires long: far fewer rounds than this are ever needed.
+    for _ in 0..8 {
+        let project = doc.project();
+        let sizes = novo_checks::wire_size::size_wires(project, &project.netlist(), &tables);
+        let thicker: Vec<(novo_core::WireId, f64)> = sizes
+            .undersized()
+            .filter_map(|s| Some((s.wire, s.required_mm2?)))
+            .chain(
+                sizes
+                    .conductors
+                    .iter()
+                    .filter(|(_, c)| c.verdict == Verdict::Undersized)
+                    .map(|(id, c)| (*id, c.required_mm2)),
+            )
+            .collect();
+        if thicker.is_empty() {
+            break;
+        }
+        set_sections(doc, &thicker)?;
+    }
+    Ok(())
+}
+
+fn set_sections(doc: &mut Document, sections: &[(novo_core::WireId, f64)]) -> ModelResult<()> {
+    doc.transact("Crane wire sections", |tx| {
+        for (id, mm2) in sections {
+            tx.update::<novo_core::Wire>(*id, |w| w.cross_section_mm2 = Some(*mm2))?;
+        }
+        Ok(())
+    })?;
+    Ok(())
+}
+
+/// The wires of `page` between the main circuits of two different `power` devices, with every
+/// wire of a branch: what one junction joins is one conductor and takes one section. Coils,
+/// auxiliary contacts, sensors and control terminals of those devices do not count.
+fn power_wires(
+    project: &novo_core::Project,
+    page: novo_core::PageId,
+    power: &std::collections::BTreeSet<novo_core::DeviceId>,
+) -> Vec<novo_core::WireId> {
+    let main_circuit = |e: Endpoint| match e {
+        Endpoint::Pin { symbol, .. } => project
+            .symbol(symbol)
+            .filter(|s| {
+                let key = &s.symbol.0;
+                // A converter's control terminals are drawn one by one; so are sensors.
+                !["/coils/", "/contacts/", "/sensors/", "/connectivity/"]
+                    .iter()
+                    .any(|part| key.contains(part))
+            })
+            .and_then(|s| s.device())
+            .filter(|d| power.contains(d)),
+        _ => None,
+    };
+    let mut left: Vec<&novo_core::Wire> = project.wires().filter(|w| w.page == page).collect();
+    let mut wires = Vec::new();
+    while let Some(first) = left.pop() {
+        let mut branch = vec![first];
+        let mut done = 0;
+        while done < branch.len() {
+            let ends = [branch[done].from, branch[done].to];
+            done += 1;
+            let (joined, rest): (Vec<_>, Vec<_>) = left.into_iter().partition(|w| {
+                ends.iter()
+                    .any(|e| matches!(e, Endpoint::Junction { .. }) && (w.from == *e || w.to == *e))
+            });
+            branch.extend(joined);
+            left = rest;
+        }
+        let devices: std::collections::BTreeSet<_> = branch
+            .iter()
+            .flat_map(|w| [main_circuit(w.from), main_circuit(w.to)])
+            .flatten()
+            .collect();
+        if devices.len() > 1 {
+            wires.extend(branch.iter().map(|w| w.id));
+        }
+    }
+    wires
 }
 
 /// The project property text of the rows: `tag|property|value;...`, `none` for no part.
