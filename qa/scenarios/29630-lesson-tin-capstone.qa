@@ -152,23 +152,27 @@ wait 4
 click 1062 688
 wait 6
 shot q1-inspector-unfolded
-click_text "Calculation inputs"
-wait 4
-scroll 1180 600 600 line
-wait 2
-scroll 1180 600 -250 line
-wait 4
+# The Inspector is three rows tall under the Learn card: float it, and fold Relations, so that
+# Calculation inputs is on the pane.
+click 1321 477
+wait 8
+click_text "RELATIONS"
+wait 6
+try click_text "Calculation inputs"
+wait 6
 shot q1-inspector
-click_text "" TextInput #1
+click 900 400
 text 10
 key Enter
 wait 4
-click_text "" TextInput #1
+click 889 427
 text C
 key Enter
 wait 4
 shot q1-entered
 check_layout
+click 990 128
+wait 6
 click_text "=DOR+CAB-Q1 ·" Button
 wait 4
 key Escape
@@ -204,23 +208,24 @@ scroll 1180 600 600 line
 wait 2
 scroll 1180 600 -250 line
 wait 4
-click_text "Calculation inputs"
-wait 4
-scroll 1180 600 600 line
-wait 2
-scroll 1180 600 -250 line
-wait 4
+# The Inspector is three rows tall under the Learn card: float it, and fold Relations, so that
+# Calculation inputs is on the pane.
+click 1321 477
+wait 8
+# Calculation inputs stays open from -Q1.
 shot q10-inspector
-click_text "" TextInput #1
+click 900 400
 text 10
 key Enter
 wait 4
-click_text "" TextInput #1
+click 889 427
 text C
 key Enter
 wait 4
 shot q10-entered
 check_layout
+click 990 128
+wait 6
 click_text "=DOR+CAB-Q10 ·" Button
 wait 4
 key Escape

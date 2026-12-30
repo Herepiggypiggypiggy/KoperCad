@@ -636,7 +636,9 @@ fn card(
         {
             *picked = Some(index);
         }
-        if c.solves {
+        if let Some(m) = thin_left(c) {
+            ui.colored_label(pal.warning, format!("only {m:+.1} K to spare"));
+        } else if c.solves {
             ui.colored_label(pal.success, "clears every limit");
         } else if c.clear {
             ui.colored_label(pal.success, format!("gains {:.1} K", c.gain_k));
@@ -1000,12 +1002,15 @@ pub(in crate::app) fn headline(wi: &WhatIf) -> String {
     }
     let best = &wi.choices[0];
     if best.solves {
-        let thin = best.reading.worst_margin_k.is_some_and(|m| m < 2.0);
-        format!(
-            "{} ranks first: it clears every limit in the model and is the easiest fix that does{}.",
-            best.fix.title(),
-            if thin { ", with a thin margin" } else { "" }
-        )
+        let title = best.fix.title();
+        match thin_left(best) {
+            Some(m) => format!(
+                "{title} ranks first: the easiest fix that clears every limit, by only {m:+.1} K: check in 3D."
+            ),
+            None => format!(
+                "{title} ranks first: it clears every limit in the model and is the easiest fix that does."
+            ),
+        }
     } else if wi.baseline.over == 0 {
         format!(
             "The cabinet holds its limits; {} widens the margin the most.",
@@ -1018,6 +1023,18 @@ pub(in crate::app) fn headline(wi: &WhatIf) -> String {
             best.gain_k
         )
     }
+}
+
+/// Below this margin a "clears every limit" of the 2D model is not to be relied on: the 3D run
+/// of the same cabinet can differ by a few kelvin.
+const THIN_MARGIN_K: f64 = 5.0;
+
+/// The margin of a fix that clears every limit, but by so little that the 3D run of the same
+/// cabinet can still put a device over.
+fn thin_left(c: &Choice) -> Option<f64> {
+    c.reading
+        .worst_margin_k
+        .filter(|m| c.solves && *m < THIN_MARGIN_K)
 }
 
 fn margin_text(m: Option<f64>) -> String {
