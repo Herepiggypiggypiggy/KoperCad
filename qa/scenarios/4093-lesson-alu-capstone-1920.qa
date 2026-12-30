@@ -1,6 +1,7 @@
 @title Lesson walk by real input: Aluminium capstone (alu-capstone), every graded step by clicks and typing, 1920x1080
 @area Learn
 @sizes 1920x1080
+@auto_next
 # Hand-written (no generated marker): the five gates are measured by the engine on the learner's own project and
 # Skip never completes them, so this walk does the work: the safety function (stop button S0, contactors K1-K3,
 # logic block removed, category 1), then length, breaking capacity and trip curve for the four circuits, and

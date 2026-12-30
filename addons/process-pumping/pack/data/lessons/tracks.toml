@@ -2,5 +2,5 @@
 id = "process-pumping"
 title = "Pumps and air (Process and pumping kit)"
 title_nl = "Pompen en lucht (Proces- en pompenkit)"
-summary = "Run the pump station and air handling examples that come with the Process and pumping kit."
-summary_nl = "Laat de voorbeelden met pompen en luchtbehandeling uit de Proces- en pompenkit draaien."
+summary = "Run the pump station, air handling and water treatment examples that come with the Process and pumping kit."
+summary_nl = "Laat de voorbeelden met pompen, luchtbehandeling en waterbehandeling uit de Proces- en pompenkit draaien."

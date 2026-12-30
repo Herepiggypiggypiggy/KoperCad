@@ -113,12 +113,7 @@ pub(in crate::app) fn paint(
             0.0
         };
         let size = galley.size() + egui::vec2(12.0 + lead, 6.0);
-        let mut chip = egui::Rect::from_center_size(at, size);
-        // Labels of devices that lie close together step down instead of
-        // covering each other.
-        while placed.iter().any(|p| p.intersects(chip)) && chip.max.y < rect.max.y {
-            chip = chip.translate(egui::vec2(0.0, size.y + 2.0));
-        }
+        let chip = free_spot(egui::Rect::from_center_size(at, size), &placed, rect);
         placed.push(chip);
         painter.rect(
             chip,
@@ -147,6 +142,18 @@ pub(in crate::app) fn paint(
         );
     }
     note_chips(ui.ctx(), placed);
+}
+
+/// Where a label goes: labels of devices that lie close together step down
+/// instead of covering each other, and step up where the view ends below.
+fn free_spot(chip: egui::Rect, placed: &[egui::Rect], view: egui::Rect) -> egui::Rect {
+    let step = egui::vec2(0.0, chip.height() + 2.0);
+    let free = |c: egui::Rect| !placed.iter().any(|p| p.intersects(c));
+    let down = std::iter::successors(Some(chip), |c| Some(c.translate(step)))
+        .take_while(|c| *c == chip || c.max.y <= view.max.y);
+    let up = std::iter::successors(Some(chip.translate(-step)), |c| Some(c.translate(-step)))
+        .take_while(|c| c.min.y >= view.min.y);
+    down.chain(up).find(|c| free(*c)).unwrap_or(chip)
 }
 
 fn chips_id() -> egui::Id {
@@ -202,6 +209,20 @@ mod tests {
 
     fn tag(id: u64) -> String {
         format!("-F{id}")
+    }
+
+    #[test]
+    fn labels_at_the_foot_of_the_view_step_up_instead_of_covering_each_other() {
+        let view = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400.0, 300.0));
+        let chip = egui::Rect::from_min_size(egui::pos2(10.0, 275.0), egui::vec2(100.0, 20.0));
+        let mut placed: Vec<egui::Rect> = Vec::new();
+        for _ in 0..4 {
+            let spot = free_spot(chip, &placed, view);
+            assert!(placed.iter().all(|p| !p.intersects(spot)), "{spot:?}");
+            assert!(view.contains_rect(spot), "{spot:?}");
+            placed.push(spot);
+        }
+        assert_eq!(placed[1].min.y, 253.0);
     }
 
     #[test]

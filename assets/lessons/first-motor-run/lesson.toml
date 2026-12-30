@@ -135,7 +135,7 @@ how_nl = [
   "Toont de kaart **-Q1** niet, scroll dan de kaart, of druk op {key:view.fit} en klik op de ronde stip op **-Q1** in de tekening.",
   "Kijk naar de motor, de spoel **-K1** en de lamp **-H1**.",
 ]
-expect = { all = [ { not = { lit = "-M1:U1" } }, { not = { coil_on = "-K1" } } ] }
+expect = { all = [ { not = { pole_closed = "-Q1" } }, { not = { lit = "-M1:U1" } }, { not = { coil_on = "-K1" } } ] }
 solve = [ { command = "view.fit" }, { live_pole = { device = "-Q1" } } ]
 hints = ["The button beside -Q1 on the card; click it once, do not hold."]
 hints_nl = ["De knop naast -Q1 op de kaart; klik één keer, houd niet vast."]
@@ -145,10 +145,10 @@ id = "read-after"
 title = "All three are off"
 title_nl = "Alle drie zijn uit"
 text = """
-The coil let go, the lamp is out and the motor is still. They stopped together here, but only because the breaker feeds both the motor and the control circuit. In another drawing they can differ, and then a lamp wired to the contactor tells you about the contactor, not about the motor.
+The coil let go, the lamp is out and the motor is still. They stopped together here, but only because the contactor the coil drives is the one that switches the motor. In another drawing they can differ, and then a lamp wired to the contactor tells you about the contactor, not about the motor.
 """
 text_nl = """
-De spoel liet los, de lamp is uit en de motor staat stil. Ze stopten hier samen, maar alleen omdat de automaat zowel de motor als het stuurcircuit voedt. In een andere tekening kunnen ze verschillen, en dan vertelt een lamp op de contactor iets over de contactor en niet over de motor.
+De spoel liet los, de lamp is uit en de motor staat stil. Ze stopten hier samen, maar alleen omdat de contactor die de spoel bedient de motor schakelt. In een andere tekening kunnen ze verschillen, en dan vertelt een lamp op de contactor iets over de contactor en niet over de motor.
 """
 how = [
   "Read the line on the card again: it no longer names a coil, a lamp or a running motor.",

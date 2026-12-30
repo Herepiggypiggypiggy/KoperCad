@@ -6,9 +6,8 @@
 
 use novo_core::Document;
 
-/// Findings still open per example; every other example has none. On both the cable's tag touches
-/// the terminal name L1 beside it, without covering it.
-const OPEN: &[(&str, usize)] = &[("emc", 1), ("motor-starter", 1)];
+/// Findings still open per example; every other example has none.
+const OPEN: &[(&str, usize)] = &[];
 
 fn check(ids: &[&str]) {
     let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");

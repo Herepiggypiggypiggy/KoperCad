@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Catch a fault that comes and goes (alu-323-intermittent)
 @area Learn
+@auto_next
 # Started from `kopercad-cli lesson qa alu-323-intermittent`. Every step by real clicks and presses (record, inject, repair, keep, run); positions in the Defects card are for 1366x768. Hand-finished; not regenerated.
 @sizes 1366x768
 key ctrl+k

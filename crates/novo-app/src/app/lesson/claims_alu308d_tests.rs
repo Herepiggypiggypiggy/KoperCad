@@ -101,3 +101,45 @@ fn the_generator_lesson_quotes_a_short_circuit_that_stays_below_the_pickup() {
     let (held, pickup) = (3.0_f64, 10.0_f64); // times rated current
     assert!(held < pickup);
 }
+
+#[test]
+fn the_earthing_lesson_quotes_what_the_program_flags_for_it() {
+    use novo_checks::protection::earth_fault::{EARTH_ELECTRODE_OHM, IT_FIRST_FAULT_MA};
+    use novo_core::{Document, Project, Value};
+    let spec = novo_examples::registry()
+        .into_iter()
+        .find(|s| s.id == "pump-station")
+        .expect("the example");
+    let mut doc = Document::new(Project::new(""));
+    (spec.build)(&mut doc).expect("builds");
+    let mut lines = |ohm: &str| {
+        doc.transact("it", |tx| {
+            for (key, value) in [
+                (novo_checks::plant::EARTHING, "IT"),
+                (EARTH_ELECTRODE_OHM, ohm),
+                (IT_FIRST_FAULT_MA, "70"),
+            ] {
+                let value = Some(Value::Text(value.to_owned()));
+                novo_checks::standards::set_info_property(tx, key, value)?;
+            }
+            Ok(())
+        })
+        .expect("stated");
+        novo_checks::check(doc.project())
+            .into_iter()
+            .filter(|p| {
+                p.message
+                    .contains("does not meet the earth fault rules (estimate)")
+            })
+            .filter(|p| {
+                p.detail
+                    .as_deref()
+                    .is_some_and(|d| d.contains("IT system, first fault"))
+            })
+            .map(|p| p.message)
+            .collect::<Vec<_>>()
+    };
+    // "A line for breaker -Q10" at 1000 ohm; a better electrode cures it.
+    assert!(lines("1000").iter().any(|m| m.contains("-Q10")));
+    assert!(lines("100").is_empty());
+}

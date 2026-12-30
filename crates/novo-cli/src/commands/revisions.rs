@@ -5,9 +5,8 @@ use std::path::PathBuf;
 use novo_core::Project;
 use novo_py::{comparison_json, group_name, kind_name, page_label, revisions_json};
 use novo_revisions::{Comparison, FieldChange, Side, group_of};
-use novo_storage::ProjectFile;
 
-use crate::commands::{print, read, read_failure};
+use crate::commands::{open_reading, print, read, read_failure};
 use crate::{Failure, exit};
 
 /// One field as `name: old -> new`, with the plain-words note after it.
@@ -58,7 +57,7 @@ pub(crate) fn comparison_text(
 /// `revisions list`.
 pub(crate) fn list(file: PathBuf, json: bool, out: &mut dyn Write) -> Result<i32, Failure> {
     let project = read(&file)?;
-    let file_ = ProjectFile::read_only(&file).map_err(|e| read_failure(&file, &e))?;
+    let file_ = open_reading(&file)?;
     let kept = file_.snapshot_revisions().unwrap_or_default();
     let rows: Vec<_> = project
         .revisions()
@@ -94,7 +93,7 @@ pub(crate) fn diff(
     json: bool,
     out: &mut dyn Write,
 ) -> Result<i32, Failure> {
-    let file_ = ProjectFile::read_only(&file).map_err(|e| read_failure(&file, &e))?;
+    let file_ = open_reading(&file)?;
     let project = file_.load().map_err(|e| read_failure(&file, &e))?;
     let side = |name: &str| -> Result<Side, Failure> {
         if name.eq_ignore_ascii_case("now") {

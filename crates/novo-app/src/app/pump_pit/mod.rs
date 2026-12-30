@@ -187,6 +187,7 @@ impl NovoApp {
             return;
         };
         let live_on = self.wb.live.on;
+        let waits = process_sim::waits_for_start(&self.wb.live, doc.project());
         let clock = &mut self.wb.sim_windows.process;
         let state = &mut self.wb.sim_windows.pump_pit;
         state.sync(doc.project());
@@ -200,6 +201,9 @@ impl NovoApp {
 the float switches of the drawing. The pump curve is a planning curve through the design point, the \
 pit's shape is a planning value, and motors reach full speed at once: an estimate, not a measurement.",
                 );
+            if waits {
+                process_sim::start_note(ui);
+            }
                 let running = state.running && live_on;
                 let bound = match state.bound.as_mut() {
                     Some(Ok(b)) => b,
@@ -255,7 +259,7 @@ pit's shape is a planning value, and motors reach full speed at once: an estimat
             self.wb.sim_windows.pump_pit.running = false;
         }
         if self.wb.sim_windows.pump_pit.running && live_on {
-            ctx.request_repaint_after(super::motion::FRAME);
+            ctx.request_repaint_after(super::motion::frame_spacing(ctx));
         }
     }
 }

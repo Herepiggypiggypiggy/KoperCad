@@ -1,0 +1,10 @@
+Info check.not_checked: 9 devices not checked for cable rating: no installation method on the wires
+Info check.unplaced_device: =APT+FLD-E1 is not placed on a mounting plate
+Info check.unplaced_device: =APT+FLD-E2 is not placed on a mounting plate
+Info check.unplaced_device: =APT+FLD-E3 is not placed on a mounting plate
+Info check.unplaced_device: =APT+FLD-E4 is not placed on a mounting plate
+Info check.unplaced_device: =APT+FLD-E5 is not placed on a mounting plate
+Info check.unplaced_device: =APT+FLD-E6 is not placed on a mounting plate
+Info check.unplaced_device: =APT+FLD-E7 is not placed on a mounting plate
+Info check.unplaced_device: =APT+FLD-E8 is not placed on a mounting plate
+Info check.unplaced_device: =APT+FLD-E9 is not placed on a mounting plate

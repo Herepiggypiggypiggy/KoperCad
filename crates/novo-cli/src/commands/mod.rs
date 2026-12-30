@@ -5,7 +5,7 @@ use std::io::Write;
 use std::path::Path;
 
 use novo_core::Project;
-use novo_storage::ProjectFile;
+use novo_storage::{ProjectFile, StorageError};
 
 use crate::{Failure, exit};
 
@@ -33,7 +33,25 @@ pub(crate) fn read_text(path: &Path) -> std::io::Result<String> {
 }
 
 pub(crate) fn read(path: &Path) -> Result<Project, Failure> {
-    ProjectFile::read(path).map_err(|e| read_failure(path, &e))
+    open_reading(path)?
+        .load()
+        .map_err(|e| read_failure(path, &e))
+}
+
+/// The project file, open for reading. One that is open in the app is read as
+/// it was last saved, with a note on standard error.
+pub(crate) fn open_reading(path: &Path) -> Result<ProjectFile, Failure> {
+    match ProjectFile::read_only(path) {
+        Err(StorageError::Locked(_)) => {
+            let file = ProjectFile::read_held(path).map_err(|e| read_failure(path, &e))?;
+            eprintln!(
+                "kopercad-cli: note: {} is open in another window; this is its last saved state.",
+                path.display()
+            );
+            Ok(file)
+        }
+        other => other.map_err(|e| read_failure(path, &e)),
+    }
 }
 
 /// The project as outputs read it: with the machine's current choice of options applied, the

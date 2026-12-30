@@ -171,3 +171,33 @@ fn the_walkthrough_card_opens_docked() {
         "the Fast keys card is a docked pane"
     );
 }
+
+/// Product walk PW-C-001: Enter (or Tab) is taken by the key commands before
+/// the card looks at the input, so the Proposals step never ticked.
+#[test]
+fn accepting_a_proposal_with_enter_ticks_the_proposals_step() {
+    let (_dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::TryFastKeys);
+    d.frame();
+    for y in [60.0, 100.0] {
+        assert!(
+            d.app
+                .type_command(&ctx, novo_workflow::palette::Mode::Place, "coil")
+        );
+        d.click(novo_core::Point::new(200.0, y));
+    }
+    let view = d.app.canvas.schematic_ref().expect("the editor canvas");
+    assert!(
+        !view.editor.proposals().is_empty(),
+        "two coils face each other"
+    );
+    assert!(!d.app.settings().onboarding.is_ticked("proposal"));
+    // Enter is a canvas key: the pointer is on the drawing, as a person's is.
+    let over = eframe::egui::pos2(700.0, 450.0);
+    d.frame_with(vec![eframe::egui::Event::PointerMoved(over)]);
+    d.key(eframe::egui::Key::Enter, eframe::egui::Modifiers::NONE);
+    let view = d.app.canvas.schematic_ref().expect("the editor canvas");
+    assert!(view.editor.proposals().is_empty(), "Enter took the wire");
+    assert!(d.app.settings().onboarding.is_ticked("proposal"));
+}

@@ -1,0 +1,68 @@
+@title (1920x1080) Selecting a device in a lesson does not rezoom the drawing while the Inspector is docked
+@area Canvas
+@sizes 1920x1080
+# PC2-68, the walker's steps (alu-315-variants 1-4): the docked Inspector still made the drawing give up
+# room for a floating card, so it zoomed out on the click and the next click landed beside its symbol.
+fresh
+wait 10
+key ctrl+k
+wait 4
+text "Name the choices: variants and the PDF of one machine"
+wait 6
+key Enter
+wait 40
+note step 1 intro
+expect "Sell the motor control centre with or without the fan"
+shot 01-intro-card
+wait 12
+shot 01-intro-after
+try click_text "Next"
+wait 12
+note step 2 open-options
+expect "Open Project options and variants"
+shot 02-open-options-card
+key ctrl+k
+wait 4
+text "Project options and variants"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 02-open-options-after
+note step 3 add-option
+expect "Add the option Cooling fan"
+shot 03-add-option-card
+click_text "Add an option" #2
+wait 10
+shot 03-add-option-form
+click 1640 775
+wait 4
+text "Cooling fan"
+wait 4
+click_text "Add option" Button
+wait 25
+shot 03-add-option-after
+note step 4 select-power-part
+expect "Select the fan's power part on page 2"
+shot 04-select-power-part-card
+key ctrl+k
+wait 4
+text "2"
+wait 6
+key Enter
+wait 10
+key Home
+wait 6
+shot 04-fit-view
+expect "Zoom 104%"
+click_device -K2
+wait 6
+shot k2-selected
+expect "Zoom 104%"
+click_device -M2 shift
+wait 6
+click_device -Q2 shift
+wait 6
+wait 12
+expect "3 selected"
+shot 04-select-power-part-after

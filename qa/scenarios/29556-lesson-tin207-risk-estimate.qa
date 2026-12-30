@@ -27,13 +27,14 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 limits
 expect "State the limits first"
 shot 03-limits-card
 wait 12
 shot 03-limits-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 4 hazard

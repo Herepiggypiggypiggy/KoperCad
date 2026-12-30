@@ -22,8 +22,10 @@ pub(crate) struct SingleLineView {
     pub(super) schedule: bool,
     /// The sheet shown, 0-based.
     pub(super) sheet: usize,
-    /// Zoom factor on top of 100 %; 0 fits the drawing to the width.
+    /// Zoom factor on top of 100 %; 0 is the automatic size ([`auto_scale`]).
     zoom: f32,
+    /// Fit was pressed: the whole sheet, however small that gets.
+    whole: bool,
     /// The sheets at a project revision.
     cache: Option<(u64, Vec<PageLayout>)>,
 }
@@ -141,6 +143,7 @@ impl NovoApp {
                     .clicked()
                 {
                     view.zoom = 0.0;
+                    view.whole = true;
                 }
                 if ui.small_button("+").on_hover_text("Zoom in").clicked() {
                     view.zoom = (if view.zoom == 0.0 { 1.0 } else { view.zoom } * 1.25).min(4.0);
@@ -175,26 +178,41 @@ impl NovoApp {
             );
             return true;
         };
-        let zoom = view.zoom;
+        let (zoom, whole) = (view.zoom, view.whole);
         egui::ScrollArea::both().auto_shrink(false).show(ui, |ui| {
-            paint(ui, layout, zoom);
+            paint(ui, layout, zoom, whole);
         });
         true
     }
 }
 
-/// Paints one sheet. The page margins are cropped; `zoom` 0 fits the whole sheet.
-fn paint(ui: &mut egui::Ui, layout: &PageLayout, zoom: f32) {
+/// The size a sheet opens at, px per mm: the whole sheet, unless a low pane
+/// would make it too small to read; then as wide as the pane allows (up to
+/// 100 %) and scrolled.
+fn auto_scale(fit_width: f32, fit_height: f32) -> f32 {
+    fit_width
+        .min(fit_height)
+        .max(fit_width.min(PX_PER_MM))
+        .clamp(1.2, 6.0)
+}
+
+/// Paints one sheet. The page margins are cropped.
+fn paint(ui: &mut egui::Ui, layout: &PageLayout, zoom: f32, whole: bool) {
     let palette = crate::theme::ui_palette();
     let Some((x0, y0, x1, y1)) = content_box(layout) else {
         return;
     };
     let pad = 4.0;
     let (x0, y0, x1, y1) = (x0 - pad, y0 - pad, x1 + pad, y1 + pad);
-    let fit = (ui.available_width() / (x1 - x0) as f32)
-        .min(ui.available_height() / (y1 - y0) as f32)
-        .clamp(1.2, 6.0);
-    let scale = if zoom == 0.0 { fit } else { PX_PER_MM * zoom };
+    let fit_width = ui.available_width() / (x1 - x0) as f32;
+    let fit_height = ui.available_height() / (y1 - y0) as f32;
+    let scale = if zoom != 0.0 {
+        PX_PER_MM * zoom
+    } else if whole {
+        fit_width.min(fit_height).clamp(1.2, 6.0)
+    } else {
+        auto_scale(fit_width, fit_height)
+    };
     let size = egui::vec2((x1 - x0) as f32 * scale, (y1 - y0) as f32 * scale);
     let (rect, _) = ui.allocate_exact_size(size, egui::Sense::hover());
     let painter = ui.painter_at(rect);

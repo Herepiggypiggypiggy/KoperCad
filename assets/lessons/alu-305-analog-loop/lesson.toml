@@ -123,12 +123,12 @@ Onderbreek hem nu. Een gebroken draad of een losse klem onderbreekt precies dit 
 how = [
   "Open {ui:menu.Simulate} and choose {ui:cmd.sim.defects}.",
   "Choose the kind **Conductor broken at a pin**, device **-B6**, pin **+**.",
-  "Press the Inject defect button. The **+** pin of **-B6** goes dark.",
+  "Press the Inject defect button. A red triangle marks the **+** pin of **-B6** and the pin goes dark. The wire to it stays red: it still has 24 V from the terminal, right up to the break.",
 ]
 how_nl = [
   "Open {ui:menu.Simulate} en kies {ui:cmd.sim.defects}.",
   "Kies de soort **Conductor broken at a pin**, onderdeel **-B6**, pen **+**.",
-  "Druk op de knop Inject defect. De pen **+** van **-B6** wordt donker.",
+  "Druk op de knop Inject defect. Een rode driehoek markeert pen **+** van **-B6** en de pen wordt donker. De draad ernaartoe blijft rood: hij heeft nog 24 V van de klem, tot aan de breuk.",
 ]
 hints = [
   "The card lists the defect under In the plant now when it is in.",
@@ -275,18 +275,18 @@ id = "state-loop"
 title = "Let the program add it up"
 title_nl = "Laat het programma het optellen"
 text = """
-KoperCAD can do this sum when the transmitter states its loop. Select **=PLC+FLD-B6** and fill the four loop rows under Calculation inputs in the Inspector: 20 V, 12 V, 20 mA and 550 Ω (card input and display). Then open the Problems list: "Loop of =PLC+FLD-B6" reports 550.8 Ω against 400 Ω, your sum plus 0.8 Ω of wire the drawing states. Wires without a length are listed as unproven.
+KoperCAD can do this sum when the transmitter states its loop. Select **=PLC+FLD-B6** and fill the four loop rows under Calculation inputs in the Inspector: 20 V, 12 V, 20 mA and 550 Ω (card input and display). The step is done when all four are in. The Problems list then reports 550.8 Ω against 400 Ω: your sum plus 0.8 Ω of wire.
 """
 text_nl = """
-KoperCAD kan deze som maken als de zender zijn lus opgeeft. Selecteer **=PLC+FLD-B6** en vul de vier lusrijen onder Calculation inputs in de Inspector: 20 V, 12 V, 20 mA en 550 Ω (kaartingang en display). Open dan de lijst met problemen: "Loop of =PLC+FLD-B6" meldt 550,8 Ω tegen 400 Ω, jouw som plus 0,8 Ω draad die de tekening opgeeft. Draden zonder lengte staan als onbewezen vermeld.
+KoperCAD kan deze som maken als de zender zijn lus opgeeft. Selecteer **=PLC+FLD-B6** en vul de vier lusrijen onder Calculation inputs in de Inspector: 20 V, 12 V, 20 mA en 550 Ω (kaartingang en display). Met alle vier is de stap klaar. De lijst met problemen meldt dan 550,8 Ω tegen 400 Ω: jouw som plus 0,8 Ω draad.
 """
 how = [
-  "Click the transmitter. In the Inspector open Calculation inputs (scroll down to it).",
+  "Click the transmitter. In the Inspector scroll down to Calculation inputs and click its heading to unfold it.",
   "Fill Loop supply voltage 20, Minimum terminal voltage 12, Largest loop current 20 and Other loop resistance 550, pressing Enter after each.",
   "Open {ui:menu.Check}, choose {ui:cmd.check.problems}, read the line about the loop, then press {ui:build_order.next}.",
 ]
 how_nl = [
-  "Klik op de zender. Open in de Inspector Calculation inputs (scrol ernaartoe).",
+  "Klik op de zender. Scrol in de Inspector naar Calculation inputs en klik op de kop om het uit te vouwen.",
   "Vul Loop supply voltage 20, Minimum terminal voltage 12, Largest loop current 20 en Other loop resistance 550 in, met Enter na elk.",
   "Open {ui:menu.Check}, kies {ui:cmd.check.problems}, lees de regel over de lus en druk dan op {ui:build_order.next}.",
 ]

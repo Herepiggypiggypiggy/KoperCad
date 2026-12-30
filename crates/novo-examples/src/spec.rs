@@ -139,6 +139,14 @@ pub struct PageSpec {
 pub struct StripSpec {
     pub tag: String,
     pub blocks: usize,
+    /// No terminal block holds the cable of this strip: it lands on the device, so the strip gets
+    /// no block part (the Problems list then says so, rather than a block that is too small).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub direct: bool,
+    /// The largest conductor landing on the strip; above 2.5 mm² it picks bigger blocks
+    /// than the usual UT 2,5.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub conductor_mm2: Option<f64>,
 }
 
 /// `devices.toml`.
@@ -177,6 +185,12 @@ pub struct CardSpec {
     pub station: String,
     #[serde(default)]
     pub slot: Option<u16>,
+    /// First input and output byte, for a card whose addresses do not follow the other cards of
+    /// its station (a remote node shares the CPU's address space).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start_input: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start_output: Option<u32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -336,6 +350,10 @@ pub enum Element {
         #[serde(default = "default_terminal")]
         symbol: String,
         at: [f64; 2],
+        /// Order number of the Phoenix Contact block this terminal is made of, where it differs
+        /// from the strip's (a larger cable needs a larger block).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        part: Option<String>,
     },
     Junction {
         page: String,
@@ -377,6 +395,13 @@ pub enum Element {
         at: [f64; 2],
         #[serde(default)]
         rotation: u16,
+        /// The signal text of the channel (the I/O list's name for it); empty takes the name of
+        /// what is wired to it.
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        signal: String,
+        /// The page shows the signal's name with the channel's address beside the box.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        labelled: bool,
     },
 }
 
@@ -458,6 +483,11 @@ pub enum Block {
         /// The section (`+CAB2`) the supply sits in; the example's own cabinet when absent.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         location: Option<String>,
+        /// Rating in A of the main switch behind the terminals. When given, the supply terminals
+        /// are the block that holds the cable and this current (`novo_parts::pick_terminal`),
+        /// not the strip's standard block.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        protection_a: Option<f64>,
     },
     /// A direct-on-line motor feeder in a column of a page: motor protection breaker `Q{n}`,
     /// contactor `K{n}`, motor terminals `{n}U..{n}PE` on `strip`, the motor `M{n}` in the field and
@@ -483,6 +513,14 @@ pub enum Block {
         /// The field location of the motor (`+FLD`); defaults to `+FLD`.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         field: Option<String>,
+        /// Page for the feeder's start release relay `K{n}8`: with it the feeder has a start button
+        /// `S{100+n}` and takes it only after the button has been up, so a button kept pressed or
+        /// stuck starts nothing after a trip or a lost supply.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        release_page: Option<String>,
+        /// Left edge of the release relay's column on that page, mm.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        release_x: Option<f64>,
     },
 }
 
@@ -583,6 +621,9 @@ pub struct CabinetFile {
     /// do not fit stay unplaced and the build reports it, instead of refusing.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub allow_small: bool,
+    /// Prefer a size in which every wire runs in the ducts (a cabinet written by a generator).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub ducted_only: bool,
     /// The sections after the first (`+CAB2`, `+CAB3`, ...) of a cabinet that is several bays
     /// bolted together. Each is its own enclosure, sized and placed on its own parts; the first
     /// section is the example's `cabinet` and takes the settings above.
@@ -615,6 +656,10 @@ pub struct SectionSpec {
     /// Sections that name one share the bar: it is the inter-section busbar.
     #[serde(default)]
     pub busbar_a: Option<f64>,
+    /// The section's enclosure chosen by name from the standard sizes; empty means the smallest
+    /// size that fits.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub size: String,
 }
 
 /// One cable entry of the enclosure. Its position is a share along the wall, so it follows the
@@ -695,6 +740,7 @@ impl Default for CabinetFile {
             entries: Vec::new(),
             size: String::new(),
             allow_small: false,
+            ducted_only: false,
             sections: Vec::new(),
         }
     }
