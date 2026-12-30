@@ -1,8 +1,8 @@
-@title Kit lesson walked by hand: Test the station before it is built (1920)
+@title Kit lesson walked by real input: Test the station before it is built (1920)
 @area Learn
 @sizes 1920x1080
 @env KOPERCAD_MENU_NAMES=1
-# Every step as its text says, never "Do it for me". The kit and its lesson pack come from the fixture.
+# Steps from `kopercad-cli lesson qa` on the kit lesson; never "Do it for me". The kit and its lesson pack come from the fixture.
 fresh
 wait 10
 open_starter_example
@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 01-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 run
 expect "Try them all"
 shot 02-run-card
@@ -35,6 +37,8 @@ wait 10
 wait 12
 shot 02-run-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 predict
 expect "What has been proven?"
 shot 03-predict-card
@@ -43,18 +47,20 @@ wait 8
 wait 12
 shot 03-predict-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 4 cut
 expect "Take a wire away"
 shot 04-cut-card
-click_sheet 312 70
-wait 10
-key Delete
-wait 20
+click_wire -K92:24 -H90:X1
+wait 8
+key delete
+wait 6
+wait 12
 shot 04-cut-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 again
 expect "Try them again"
 shot 05-again-card
@@ -63,17 +69,16 @@ wait 10
 wait 12
 shot 05-again-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 which
 expect "Which test fails?"
 shot 06-which-card
-wait 600
-shot 05b-results
 click_text "More water than one pump can take" Button
 wait 8
 wait 12
 shot 06-which-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 note step 7 undo
@@ -84,13 +89,14 @@ wait 6
 wait 12
 shot 07-undo-after
 check_layout
+try click_text "Next"
+wait 12
 note step 8 done
 expect "What you can do now"
 shot 08-done-card
 wait 12
 shot 08-done-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

@@ -29,6 +29,15 @@ key PageDown
 wait 15
 key f
 wait 10
+# main: Reset, then Start, before any pump may run; the selectors are on the next page.
+hold_device -S60
+wait 10
+hold_device -S61
+wait 10
+key PageDown
+wait 10
+key f
+wait 10
 click_badge -S112
 wait 10
 click_badge -S122
@@ -40,8 +49,8 @@ click_text "Site"
 wait 6
 click_text "Alarms"
 wait 20
-expect "Nothing came yet"
-click_text "What sets them off (3)"
+expect "Emergency stop to be reset"
+click_text "What sets them off (4)"
 wait 10
 expect "Pump 1 motor protection"
 expect "High level alarm"

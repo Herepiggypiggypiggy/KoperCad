@@ -29,6 +29,15 @@ key PageDown
 wait 10
 key f
 wait 10
+# main: Reset, then Start, before any pump may run; the selectors are on the next page.
+hold_device -S60
+wait 10
+hold_device -S61
+wait 10
+key PageDown
+wait 10
+key f
+wait 10
 click_badge -S112
 wait 10
 click_badge -S122

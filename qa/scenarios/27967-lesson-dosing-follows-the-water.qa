@@ -1,8 +1,8 @@
-@title Kit lesson walked by hand: Dosing that follows the water
+@title Kit lesson walked by real input: Dosing that follows the water
 @area Learn
 @sizes 1366x768
 @env KOPERCAD_MENU_NAMES=1
-# Every step as its text says, never "Do it for me". The kit and its lesson pack come from the fixture.
+# Steps from `kopercad-cli lesson qa` on the kit lesson; never "Do it for me". The kit and its lesson pack come from the fixture.
 fresh
 wait 10
 open_starter_example
@@ -23,11 +23,13 @@ wait 6
 wait 12
 shot 01-live-on-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 auto
 expect "Both pumps on automatic"
 shot 02-auto-card
 key Home
-wait 12
+wait 6
 click_badge -S112
 wait 12
 click_badge -S122
@@ -35,6 +37,8 @@ wait 12
 wait 12
 shot 02-auto-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 open
 expect "Let the water run"
 shot 03-open-card
@@ -44,61 +48,180 @@ text "Dosing: contact tank"
 wait 6
 key Enter
 wait 6
-wait 10
+wait 2
 wait 12
 shot 03-open-after
 check_layout
-note step 4 predict
+try click_text "Next"
+wait 12
+note step 4 estop-page
+expect "Go to the emergency stop"
+shot 04-estop-page-card
+key ctrl+k
+wait 4
+text "Emergency stop, reset and start"
+wait 6
+key Enter
+wait 10
+wait 12
+shot 04-estop-page-after
+check_layout
+try click_text "Next"
+wait 12
+note step 5 reset-estop
+expect "Reset the emergency stop"
+shot 05-reset-estop-card
+hold_device -S60
+wait 12
+wait 12
+shot 05-reset-estop-after
+check_layout
+try click_text "Next"
+wait 12
+note step 6 start
+expect "Give the start"
+shot 06-start-card
+hold_device -S61
+wait 12
+wait 12
+shot 06-start-after
+check_layout
+try click_text "Next"
+wait 12
+note step 7 back
+expect "Back to the pumps"
+shot 07-back-card
+key ctrl+k
+wait 4
+text "Control: dosing pumps"
+wait 6
+key Enter
+wait 10
+wait 10
+wait 12
+shot 07-back-after
+check_layout
+try click_text "Next"
+wait 12
+note step 8 predict
 expect "Twice the water"
-shot 04-predict-card
+shot 08-predict-card
 click_text "It runs twice as fast" Button
 wait 8
 wait 12
-shot 04-predict-after
+shot 08-predict-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
-note step 5 contact
+note step 9 contact
 expect "The water needs time"
-shot 05-contact-card
+shot 09-contact-card
+scroll 1180 600 -200
+wait 8
+click 1028 688
+wait 8
+scroll 1180 600 -200
+wait 8
 click_anchor dosing.flush
 wait 10
 wait 4
 wait 12
-shot 05-contact-after
+shot 09-contact-after
 check_layout
-note step 6 arrive
+try click_text "Next"
+wait 12
+note step 10 arrive
 expect "The dose arrives"
-shot 06-arrive-card
+shot 10-arrive-card
+click 1028 688
+wait 8
 click_anchor dosing.time
 wait 10
-wait_text "a tray that catches" 300
-shot 06-arrive-after
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 12
+shot 10-arrive-after
 check_layout
-note step 7 leak
+try click_text "Next"
+wait 12
+note step 11 leak
 expect "The tank leaks"
-shot 07-leak-card
+shot 11-leak-card
+click 1028 688
+wait 8
 click_anchor dosing.leak
 wait 10
-wait_text "Repair it" 300
-shot 07-leak-after
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 600
+wait 4
+wait 12
+shot 11-leak-after
 check_layout
-note step 8 repair
+try click_text "Next"
+wait 12
+note step 12 repair
 expect "Repair it"
-shot 08-repair-card
+shot 12-repair-card
+click 1028 688
+wait 8
 click_anchor dosing.fill
 wait 10
-wait_text "What you can do now" 300
-shot 08-repair-after
-check_layout
-note step 9 done
-expect "What you can do now"
-shot 09-done-card
+wait 6
 wait 12
-shot 09-done-after
+shot 12-repair-after
 check_layout
-wait_s 2
+try click_text "Next"
+wait 12
+note step 13 done
+expect "What you can do now"
+shot 13-done-card
+wait 12
+shot 13-done-after
+check_layout
 try click_text "Next"
 wait 12
 shot 99-finished

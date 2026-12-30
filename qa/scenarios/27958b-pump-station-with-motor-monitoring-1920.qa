@@ -47,6 +47,8 @@ click_text "Site"
 wait 6
 click_text "Pump pit: water level"
 wait 30
+scroll 700 480 -900
+wait 6
 click_text "Faults"
 wait 10
 click_text "Break something for me"
