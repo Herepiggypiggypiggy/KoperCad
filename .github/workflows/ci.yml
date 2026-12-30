@@ -5,7 +5,7 @@ name: CI
 #   nextest for those same crates (scripts/ci/scope.sh); a lesson-only PR runs just the lesson tests. The
 #   novo-cfd physics shards run when novo-cfd itself changed, the add-on jobs when add-on parts changed.
 # - A PUSH TO MAIN runs lint and the whole workspace on Linux (three shards).
-# - The NIGHTLY run (and "Run workflow" by hand, on any branch) runs everything: Windows clippy and tests, the
+# - The NIGHTLY run (and "Run workflow" by hand, on any branch) runs everything: the Linux test shards, Windows clippy and tests, the
 #   novo-cfd shards, the add-on jobs. A red nightly opens an issue (job "tracker row"). Performance is
 #   perf.yml, also nightly.
 # - Label `full-ci` on a pull request runs the nightly set on its branch (full-ci.yml starts this workflow by hand).
@@ -54,7 +54,7 @@ jobs:
   # trivial mistake does not wait for the test shards.
   lint:
     name: lint
-    # The nightly run only checks Windows, novo-cfd and the add-ons; Linux was checked on every push.
+    # Not on the nightly run: the pull request linted the change. The nightly does run the Linux test shards.
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -135,8 +135,12 @@ jobs:
     # A lesson-only or docs-only pull request, or one that leaves out novo-app, needs one shard (scope.sh `single`);
     # the other two used to start, check out and end at once, and each still waited for a runner in a queue that
     # holds a runner per job. They are not started now.
-    needs: changes
-    if: github.event_name != 'schedule'
+    needs: [changes, gate]
+    # The nightly runs the shards too: a push run waits for runners and the next merge replaces it while it
+    # waits, so on a busy day no push run finishes. `gate` is skipped on a pull request.
+    if: >-
+      !cancelled() && needs.changes.result == 'success' &&
+      (github.event_name != 'schedule' || needs.gate.outputs.run == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
