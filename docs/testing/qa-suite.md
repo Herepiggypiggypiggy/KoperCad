@@ -89,6 +89,7 @@ Every scenario starts a fresh app with an empty profile at the run's window size
 | `open FILE` | restart the app with this project (fresh profile); paths are relative to the repository root |
 | `user_catalog FILE` | restart with this parts catalog file (`parts.json` format) as the user catalog in the profile, so parts with terminals or other data the starter set lacks are there; every later launch of the scenario has it too |
 | `fresh` | restart with no project |
+| `learn_progress FILE` | restart with this `learn.json` (lessons done, questions waiting for review) in the profile; every later launch of the scenario has it too |
 | `supplier_list FILE` | restart with this `suppliers.json` in the profile's browser folder, so the supplier list (or its problem) is there from the start; every later launch of the scenario has it too |
 | `macro_library FOLDER` | restart with the `.kcmacro` files of this folder in the user's macro library, so broken or newer macros are there from the start; every later launch of the scenario has them too |
 | `library DIR` | restart with this parts library (a folder holding `records.json` and the files it names) copied into the profile, so maker models and other library files are there from the start; every later launch of the scenario has it too |

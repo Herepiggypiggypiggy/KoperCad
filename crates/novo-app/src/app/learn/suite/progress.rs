@@ -1,7 +1,10 @@
 //! The progress page: completed lessons per level and per topic, and the
 //! skills of the completed lessons. Read from the progress file only.
 
+use std::collections::BTreeMap;
+
 use eframe::egui;
+use novo_learn::Standing;
 use novo_theme::metals::Metal;
 
 use super::Section;
@@ -61,21 +64,56 @@ impl NovoApp {
                 );
 
                 heading(ui, "progress_levels");
-                for programme in &catalog.programmes {
-                    let standing = catalog.programme_standing(progress, programme, drafts);
-                    let done: usize = standing.courses.iter().map(|c| c.done).sum();
-                    let total: usize = standing.courses.iter().map(|c| c.total).sum();
+                // Each lesson counts in one row, so the rows add up to the total above.
+                let mut rest: BTreeMap<&str, bool> = catalog
+                    .visible(drafts)
+                    .map(|e| {
+                        let done = progress.standing(&e.lesson) == Standing::Completed;
+                        (e.lesson.id.as_str(), done)
+                    })
+                    .collect();
+                let row = |ui: &mut egui::Ui, title: &str, lessons: &[bool], date: Option<&str>| {
+                    let done = lessons.iter().filter(|d| **d).count();
                     ui.horizontal(|ui| {
-                        ui.label(egui::RichText::new(programme.title(lang)).color(m.text));
-                        bar(ui, done, total);
-                        ui.weak(format!("{done}/{total}"));
-                        if let Some(date) = progress.programmes.get(&programme.id) {
+                        ui.label(egui::RichText::new(title).color(m.text));
+                        bar(ui, done, lessons.len());
+                        ui.weak(format!("{done}/{}", lessons.len()));
+                        if let Some(date) = date {
                             ui.weak(
                                 self.learn
                                     .say_with("progress_level_done", &[("date", date)]),
                             );
                         }
                     });
+                };
+                for programme in &catalog.programmes {
+                    let courses = programme
+                        .courses
+                        .iter()
+                        .filter_map(|c| c.path.as_deref())
+                        .filter_map(|id| catalog.paths.iter().find(|p| p.id == id))
+                        .flat_map(|p| p.lessons.iter());
+                    let lessons: Vec<bool> = courses
+                        .chain(programme.capstone.iter())
+                        .chain(programme.selfcheck.iter())
+                        .filter_map(|id| rest.remove(id.as_str()))
+                        .collect();
+                    let date = progress.programmes.get(&programme.id);
+                    row(
+                        ui,
+                        programme.title(lang),
+                        &lessons,
+                        date.map(String::as_str),
+                    );
+                }
+                if !rest.is_empty() {
+                    let lessons: Vec<bool> = rest.into_values().collect();
+                    row(
+                        ui,
+                        &self.learn.say("progress_outside_levels"),
+                        &lessons,
+                        None,
+                    );
                 }
 
                 heading(ui, "progress_certificates");
@@ -120,7 +158,11 @@ impl NovoApp {
                 } else {
                     ui.horizontal(|ui| {
                         ui.label(self.learn.say("certificate_name"));
-                        ui.add(egui::TextEdit::singleline(&mut name).desired_width(width * 0.4));
+                        ui.add(
+                            egui::TextEdit::singleline(&mut name)
+                                .char_limit(80)
+                                .desired_width(width * 0.4),
+                        );
                     });
                     for certificate in earned {
                         ui.horizontal(|ui| {

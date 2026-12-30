@@ -181,6 +181,7 @@ pub(crate) const KNOWN_VERBS: &[&str] = &[
     "user_catalog",
     "supplier_list",
     "macro_library",
+    "learn_progress",
     "shot",
     "wait",
     "wait_s",

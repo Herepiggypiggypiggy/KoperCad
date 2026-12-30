@@ -208,7 +208,6 @@ impl Progress {
         }
     }
 
-    /// Keeps the grading of a capstone or self-check.
     /// The learner's note on a step.
     pub fn note(&self, lesson: &str, step: &str) -> Option<&str> {
         self.notes.get(lesson)?.get(step).map(String::as_str)
@@ -227,6 +226,7 @@ impl Progress {
         }
     }
 
+    /// Keeps the grading of a capstone or self-check.
     pub fn record_grade(&mut self, lesson_id: &str, record: crate::grade::GradeRecord) {
         self.grades.insert(lesson_id.to_owned(), record);
     }
