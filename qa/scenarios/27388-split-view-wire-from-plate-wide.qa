@@ -1,0 +1,17 @@
+@title Split view: a wire picked on the plate is picked in the drawing, wide window
+@area Workspaces
+@sizes 1920x1080
+open_starter_example
+wait 20
+hold_text "Cabinet" #1
+move 900 400
+move 900 120
+mouse_up 900 120
+wait 30
+click_text "Route all"
+wait 30
+click 976 291
+wait 20
+expect "Routes"
+shot wire-on-plate-and-drawing
+check_layout

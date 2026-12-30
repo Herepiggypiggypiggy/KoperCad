@@ -268,10 +268,11 @@ fn flow_scale_cached(cache: &mut Option<(u64, f32)>, sol: &crate::app::heat::run
 
 impl View3dMode {
     /// Sets the selection from outside the view (split view), so the view does
-    /// not report it back as a click of its own.
-    pub(in crate::app) fn select_without_telling(&mut self, items: BTreeSet<ItemId>) {
+    /// not report it back as a click of its own. `cabinet` is the Cabinet's selection
+    /// revision the items already take account of, so the next frame keeps them.
+    pub(in crate::app) fn select_without_telling(&mut self, items: BTreeSet<ItemId>, cabinet: u64) {
         self.view.state.selection = items;
-        self.synced.1 = self.view.state.selection.clone();
+        self.synced = (cabinet, self.view.state.selection.clone());
     }
 
     #[cfg(test)]

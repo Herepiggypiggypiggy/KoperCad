@@ -6,6 +6,7 @@ use std::collections::BTreeSet;
 use novo_canvas::SelectOp;
 use novo_canvas::model::item_id;
 use novo_core::{AnyId, WireId};
+use novo_editor::view::SchematicView;
 use novo_view3d::{ItemId as SceneId, ItemKind};
 
 use super::ViewState;
@@ -18,6 +19,9 @@ pub(super) struct SeenWire {
     drawing: Option<u64>,
     plate: Option<u64>,
     model: Option<u64>,
+    /// A wire the drawing turned to another page for: it can be selected only once
+    /// that page is drawn, a frame later.
+    pending: Option<u64>,
 }
 
 impl NovoApp {
@@ -42,6 +46,12 @@ impl NovoApp {
     }
 
     pub(super) fn sync_split_wire(&mut self) {
+        if let Some(wire) = self.split.wire.pending.take()
+            && self.cabinet.picked_wire == Some(wire)
+        {
+            self.pick_wire_in_drawings(Some(wire));
+            self.split.wire.drawing = self.drawing_wire();
+        }
         let drawing = self.drawing_wire();
         let plate = self.cabinet.picked_wire;
         let model = self.model_wire();
@@ -74,20 +84,33 @@ impl NovoApp {
         }
     }
 
+    /// A 3D view that already has the wire keeps all it has picked (it may be the one that
+    /// picked it). The others get it beside the devices picked on the plate.
     fn pick_wire_in_models(&mut self, wire: Option<u64>) {
         let item = wire.map(|w| SceneId::new(ItemKind::Wire, w));
+        let cabinet = self.cabinet.view.selection.revision();
+        let devices: BTreeSet<SceneId> = self
+            .cabinet
+            .view
+            .selection
+            .ids()
+            .iter()
+            .filter_map(|i| novo_canvas::cabinet::box_of(*i))
+            .map(|d| SceneId::new(ItemKind::Device, d))
+            .collect();
         let set = |mode: &mut crate::app::view3d::View3dMode| {
-            if let Some(item) = item {
-                mode.select_without_telling(BTreeSet::from([item]));
-            } else if mode
-                .view
-                .state
-                .selection
-                .iter()
-                .any(|i| i.kind == ItemKind::Wire)
-            {
-                mode.select_without_telling(BTreeSet::new());
-            }
+            let now = &mode.view.state.selection;
+            let items = match item {
+                Some(item) if now.contains(&item) => now.clone(),
+                Some(item) => {
+                    let mut items = devices.clone();
+                    items.insert(item);
+                    items
+                }
+                None if now.iter().any(|i| i.kind == ItemKind::Wire) => devices.clone(),
+                None => return,
+            };
+            mode.select_without_telling(items, cabinet);
         };
         set(&mut self.view3d);
         for pane in &mut self.split.panes {
@@ -107,33 +130,35 @@ impl NovoApp {
             let project = self.backend.document()?.project();
             project.wire(WireId::from(w)).map(|w| w.page)
         });
-        let items: Vec<_> = wire
-            .map(|w| item_id(AnyId::Wire(WireId::from(w))))
-            .into_iter()
-            .collect();
+        let item = wire.map(|w| item_id(AnyId::Wire(WireId::from(w))));
         if page.is_some() && page != self.current_page {
             self.current_page = page;
             self.wb.sheet_windows.sheet = 0;
+            self.split.wire.pending = wire;
         }
         if let Some(view) = self.canvas.schematic() {
-            view.pick_wire_part(None);
-            view.canvas.selection.clear();
-            view.canvas
-                .selection
-                .apply(items.iter().copied(), SelectOp::Replace);
+            replace_wires(view, item);
         }
         for pane in &mut self.split.panes {
             if let Some(ViewState::Schematic { canvas, page: own }) = &mut pane.own
                 && let Some(view) = canvas.schematic()
             {
-                view.pick_wire_part(None);
-                view.canvas.selection.clear();
-                if page.is_none() || *own == page {
-                    view.canvas
-                        .selection
-                        .apply(items.iter().copied(), SelectOp::Replace);
-                }
+                replace_wires(view, item.filter(|_| page.is_none() || *own == page));
             }
         }
     }
+}
+
+/// Swaps the selected wires of a drawing for `wire`. Devices picked with them stay.
+fn replace_wires(view: &mut SchematicView, wire: Option<novo_canvas::ItemId>) {
+    let mut items: Vec<_> = view
+        .selection()
+        .into_iter()
+        .filter(|id| !matches!(id, AnyId::Wire(_)))
+        .map(item_id)
+        .collect();
+    items.extend(wire);
+    view.pick_wire_part(None);
+    view.canvas.selection.clear();
+    view.canvas.selection.apply(items, SelectOp::Replace);
 }

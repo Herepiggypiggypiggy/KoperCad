@@ -321,3 +321,153 @@ fn a_view_dragged_by_finger_lands_where_it_lifts() {
         [Workspace::Schematic, Workspace::Cabinet]
     );
 }
+
+/// The starter example with a second pane of `other`, and one wire and one device
+/// symbol of the page in view.
+fn wire_split(other: Workspace) -> (tempfile::TempDir, Drive, u64, novo_core::SymbolId) {
+    let (dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    frames(&mut d);
+    d.app.open_in_split(other, None, Zone::Right);
+    frames(&mut d);
+    d.app.focus_pane(0);
+    frames(&mut d);
+    let page = d.app.current_page;
+    let project = d.app.backend.document().unwrap().project();
+    let wire = project.wires().find(|w| Some(w.page) == page).unwrap().id;
+    let symbol = project
+        .symbols()
+        .find(|s| Some(s.page) == page && s.device().is_some())
+        .unwrap()
+        .id;
+    (dir, d, wire.raw(), symbol)
+}
+
+fn select_in_drawing(d: &mut Drive, items: Vec<novo_core::AnyId>) {
+    let view = d.app.canvas.schematic().unwrap();
+    view.canvas.selection.clear();
+    view.canvas.selection.apply(
+        items.into_iter().map(novo_canvas::model::item_id),
+        novo_canvas::SelectOp::Replace,
+    );
+    frames(d);
+    frames(d);
+}
+
+fn model_items(d: &Drive) -> (Vec<u64>, usize) {
+    let selection = &d.app.view3d.view.state.selection;
+    let wires = selection
+        .iter()
+        .filter(|i| i.kind == novo_view3d::ItemKind::Wire)
+        .map(|i| i.raw)
+        .collect();
+    let devices = selection
+        .iter()
+        .filter(|i| i.kind == novo_view3d::ItemKind::Device)
+        .count();
+    (wires, devices)
+}
+
+#[test]
+fn a_wire_clicked_after_a_device_stays_picked_beside_3d() {
+    let (_dir, mut d, wire, symbol) = wire_split(Workspace::View3d);
+    select_in_drawing(&mut d, vec![novo_core::AnyId::Symbol(symbol)]);
+    assert_eq!(model_items(&d).1, 1);
+    // A click on a wire: the selection empties and one run is picked.
+    let view = d.app.canvas.schematic().unwrap();
+    view.canvas.selection.clear();
+    view.pick_wire_part(Some(novo_canvas::model::WirePart {
+        wire: novo_core::WireId::from(wire),
+        kind: novo_canvas::model::WirePartKind::Segment(0),
+    }));
+    for _ in 0..4 {
+        frames(&mut d);
+    }
+    assert_eq!(model_items(&d).0, [wire]);
+    assert_eq!(d.app.cabinet.picked_wire, Some(wire));
+}
+
+#[test]
+fn a_device_and_a_wire_selected_in_the_drawing_both_reach_3d() {
+    let (_dir, mut d, wire, symbol) = wire_split(Workspace::View3d);
+    let items = vec![
+        novo_core::AnyId::Symbol(symbol),
+        novo_core::AnyId::Wire(novo_core::WireId::from(wire)),
+    ];
+    select_in_drawing(&mut d, items);
+    assert_eq!(model_items(&d), (vec![wire], 1));
+    assert_eq!(d.app.selection().len(), 2);
+}
+
+#[test]
+fn a_wire_picked_on_the_plate_is_picked_in_the_drawing() {
+    let (_dir, mut d, wire, _) = wire_split(Workspace::Cabinet);
+    // The click on the plate focuses that pane.
+    d.app.focus_pane(1);
+    frames(&mut d);
+    d.app.cabinet.picked_wire = Some(wire);
+    frames(&mut d);
+    frames(&mut d);
+    let id = novo_core::AnyId::Wire(novo_core::WireId::from(wire));
+    assert_eq!(d.app.selection(), [id]);
+    d.app.cabinet.picked_wire = None;
+    frames(&mut d);
+    frames(&mut d);
+    assert!(d.app.selection().is_empty());
+}
+
+#[test]
+fn wires_and_devices_picked_in_3d_stay_picked_and_reach_the_drawing() {
+    let (_dir, mut d, wire, symbol) = wire_split(Workspace::View3d);
+    select_in_drawing(&mut d, vec![novo_core::AnyId::Symbol(symbol)]);
+    let other = d
+        .app
+        .backend
+        .document()
+        .unwrap()
+        .project()
+        .wires()
+        .map(|w| w.id.raw())
+        .find(|w| *w != wire)
+        .unwrap();
+    // As a click in 3D does: the view's own selection grows.
+    for w in [wire, other] {
+        d.app
+            .view3d
+            .view
+            .state
+            .selection
+            .insert(novo_view3d::ItemId::new(novo_view3d::ItemKind::Wire, w));
+    }
+    for _ in 0..4 {
+        frames(&mut d);
+    }
+    let (wires, devices) = model_items(&d);
+    assert_eq!((wires.len(), devices), (2, 1));
+    assert!(d.app.cabinet.picked_wire.is_some());
+    assert!(
+        d.app
+            .selection()
+            .iter()
+            .any(|i| matches!(i, novo_core::AnyId::Wire(_))),
+        "the drawing has the wire"
+    );
+}
+
+#[test]
+fn a_wire_of_another_page_picked_on_the_plate_is_selected_there() {
+    let (_dir, mut d, _, _) = wire_split(Workspace::Cabinet);
+    d.app.focus_pane(1);
+    frames(&mut d);
+    let page = d.app.current_page;
+    let project = d.app.backend.document().unwrap().project();
+    let wire = project.wires().find(|w| Some(w.page) != page).unwrap().id;
+    d.app.cabinet.picked_wire = Some(wire.raw());
+    for _ in 0..4 {
+        frames(&mut d);
+    }
+    assert_ne!(d.app.current_page, page);
+    assert_eq!(d.app.cabinet.picked_wire, Some(wire.raw()));
+    assert_eq!(d.app.selection(), [novo_core::AnyId::Wire(wire)]);
+}
