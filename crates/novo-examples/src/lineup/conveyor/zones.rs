@@ -85,13 +85,24 @@ pub fn run_on_m(speed_m_s: f64, rules: &ZoneRules) -> f64 {
 }
 
 /// The name a belt is shown under: its own name, or "Belt N" (its place in the flow, from 1) when
-/// the name was left empty, so a report line never reads as empty.
+/// the name was left empty, so a report line never reads as empty. When two belts would be shown
+/// under the same name (two unnamed ones cannot clash, but a belt really called "Belt 2" can, and
+/// so can two belts given the same name), each of them gets " (row N)" so a zone line always says
+/// which belt it means.
 pub fn shown_name(belts: &[BeltInfo], k: usize) -> String {
-    let name = belts[k].name.trim();
-    if name.is_empty() {
-        format!("Belt {}", k + 1)
+    let base = |i: usize| {
+        let name = belts[i].name.trim();
+        if name.is_empty() {
+            format!("Belt {}", i + 1)
+        } else {
+            name.to_owned()
+        }
+    };
+    let mine = base(k);
+    if (0..belts.len()).filter(|i| base(*i) == mine).count() > 1 {
+        format!("{mine} (row {})", k + 1)
     } else {
-        name.to_owned()
+        mine
     }
 }
 
@@ -231,6 +242,20 @@ mod tests {
         assert!(text.contains("a stop here stops: Belt 1, Belt 2"), "{text}");
         assert!(!text.contains(": \n"), "{text}");
         assert!(text.contains("  Belt 2: "), "{text}");
+    }
+
+    #[test]
+    fn two_belts_that_would_share_a_shown_name_say_which_row_each_is() {
+        // Row 1 is really called "Belt 2"; row 2 is unnamed and would also show as "Belt 2".
+        let belts = vec![belt("Belt 2", 5.0, 0.5, true), belt("", 5.0, 0.5, true)];
+        let text = report(&belts, &ZoneRules::default()).unwrap();
+        assert!(text.contains("Belt 2 (row 1), Belt 2 (row 2)"), "{text}");
+        let same = vec![
+            belt("Infeed", 5.0, 0.5, true),
+            belt("Infeed", 5.0, 0.5, true),
+        ];
+        let text = report(&same, &ZoneRules::default()).unwrap();
+        assert!(text.contains("Infeed (row 1), Infeed (row 2)"), "{text}");
     }
 
     #[test]
