@@ -89,8 +89,8 @@ pub(in crate::app) struct Preview<'a> {
 /// State of the wizard and its window.
 #[derive(Default)]
 pub(in crate::app) struct Wizard {
-    /// Devices over their limit in the 3D run whose labels the view shows.
-    pub(in crate::app) run_over: Option<usize>,
+    /// What the current 3D run says about the devices over their limit.
+    pub(in crate::app) run_over: Option<ThreeD>,
     requested: bool,
     open: bool,
     /// The run starts on the next frame.
@@ -584,7 +584,7 @@ fn results(
         over_text(wi.baseline.over),
         wi.baseline.max_air_c
     ));
-    if let Some(note) = run_note(w.run_over, wi.baseline.over) {
+    if let Some(note) = run_note(w.run_over, wi.baseline.over, wi.conditions, stale) {
         ui.colored_label(pal.warning, note);
     }
     if let Some(i) = hottest(&wi.baseline) {
@@ -1049,12 +1049,44 @@ fn margin_text(m: Option<f64>) -> String {
     }
 }
 
-/// Why the 3D labels beside the window count differently (B7-1102).
-pub(in crate::app) fn run_note(run: Option<usize>, estimate: usize) -> Option<String> {
-    let run = run.filter(|n| *n != estimate)?;
+/// The current 3D run as the note needs it.
+#[derive(Clone, Copy)]
+pub(in crate::app) struct ThreeD {
+    pub over: usize,
+    /// Temperature outside it was made for. It always takes the full loss.
+    pub ambient_c: f64,
+    /// False for a run that was stopped or has not converged.
+    pub finished: bool,
+}
+
+/// Why the 3D run counts differently from this list (B7-1102). Not for a list
+/// that is out of date: that one shows the cabinet as it was.
+pub(in crate::app) fn run_note(
+    run: Option<ThreeD>,
+    estimate: usize,
+    list: Conditions,
+    stale: bool,
+) -> Option<String> {
+    let run = run.filter(|r| r.over != estimate && !stale)?;
+    let so_far = if run.finished {
+        ""
+    } else {
+        " so far (it has not finished)"
+    };
+    let same_day = (list.ambient_c - run.ambient_c).abs() < 0.05 && (list.duty - 1.0).abs() < 1e-6;
+    let why = if same_day {
+        "This list is ranked by the simpler 2D estimate, so check a fix with Simulate.".to_owned()
+    } else {
+        format!(
+            "It was made for {:.0} °C outside at full loss; this list is for {:.0} °C at duty {:.0} %.",
+            run.ambient_c,
+            list.ambient_c,
+            100.0 * list.duty
+        )
+    };
     Some(format!(
-        "The 3D labels come from the 3D run, which has {}. This list is ranked by the simpler 2D estimate, so check a fix with Simulate.",
-        over_text(run)
+        "The 3D run has {}{so_far}. {why}",
+        over_text(run.over)
     ))
 }
 

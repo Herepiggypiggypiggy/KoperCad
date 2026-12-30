@@ -53,6 +53,7 @@ note step 8 ranked
 click 1038 431
 wait 20
 wait_s 90
-expect "which has 5 devices over"
+expect "3D run has 5 devices over"
+expect "it has not finished"
 shot ranked
 check_layout
