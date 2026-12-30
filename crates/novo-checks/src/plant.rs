@@ -490,7 +490,7 @@ pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
         if matches!(letter, "M" | "E" | "R")
             && device_distance_m(project, device.id).is_some()
             && crate::calc_checks::rating_a(project, device.id).is_none()
-            && ["flc_a", "load_current_a", "power_w", "power_kw"]
+            && ["flc_a", "load_current_a", "power_kw"]
                 .iter()
                 .all(|k| device_number(project, device.id, k).is_none())
         {
@@ -498,7 +498,7 @@ pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                 Severity::Info,
                 at(),
                 format!(
-                    "{tag}: no current or power is stated, so its cable cannot be sized or its voltage drop calculated; state flc_a, rated_current_a or power_w"
+                    "{tag}: no current or power is stated, so its cable cannot be sized or its voltage drop calculated; state flc_a, rated_current_a or power_kw"
                 ),
             ));
         }
@@ -580,7 +580,8 @@ pub fn remote_runs(project: &Project) -> Vec<RemoteRun> {
                 crate::calc_checks::rating_a(project, device.id).map(|a| (a, "rated current"))
             })
             .or_else(|| {
-                device_number(project, device.id, "power_w").map(|w| {
+                device_number(project, device.id, "power_kw").map(|kw| {
+                    let w = kw * 1000.0;
                     let amps = match supply {
                         Supply::TwoWire => w / volts,
                         Supply::ThreePhase => w / (3f64.sqrt() * volts * 0.85),

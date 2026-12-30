@@ -78,6 +78,7 @@ fn a_motor_400_m_away_on_the_drive_network_drops_voltage_and_says_so() {
 fn a_remote_run_without_a_section_or_current_names_what_is_missing() {
     let (mut doc, ms) = starter();
     doc.transact("Plant", |tx| {
+        tx.set_property(ms.m1, "power_kw", None)?;
         tx.set_property(ms.m1, "distance_m", Some(400.0.into()))
     })
     .unwrap();

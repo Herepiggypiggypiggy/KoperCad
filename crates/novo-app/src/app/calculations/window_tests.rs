@@ -700,7 +700,7 @@ fn a_device_states_its_distance_and_network_in_the_calculation_inputs() {
         .iter()
         .map(|i| i.0)
         .collect();
-    for key in ["flc_a", "power_w", "distance_m", "network"] {
+    for key in ["flc_a", "power_kw", "distance_m", "network"] {
         assert!(keys.contains(&key), "{key}");
     }
 }
@@ -1312,4 +1312,45 @@ fn the_other_safety_number_fields_typed_digit_by_digit_are_kept_whole() {
             _ => assert_eq!(ccf, 80, "{anchor}"),
         }
     }
+}
+
+/// PW-B-322: the power typed in the Inspector is the one the checks read.
+#[test]
+fn a_motor_power_typed_in_the_inspector_is_checked() {
+    let (_dir, mut d, ms) = open();
+    let said = |d: &Drive| {
+        novo_checks::check(d.app.backend.document().unwrap().project())
+            .into_iter()
+            .map(|p| p.message)
+            .collect::<std::collections::BTreeSet<_>>()
+    };
+    d.app.set_device_input(ms.f2, "setting_min_a", "4");
+    d.app.set_device_input(ms.f2, "setting_max_a", "6");
+    d.frame();
+    let before = said(&d);
+
+    d.app.set_device_input(ms.m1, "power_kw", "15");
+    d.frame();
+    let typed: Vec<String> = said(&d).difference(&before).cloned().collect();
+    assert!(typed.iter().any(|m| m.contains("-F2")), "{typed:#?}");
+
+    // A project saved with the older field reads the same, and typing replaces it.
+    let doc = d.app.backend.document_mut().unwrap();
+    doc.transact("Older field", |tx| {
+        tx.set_property(ms.m1, "power_kw", Some(2.2.into()))?;
+        tx.set_property(ms.m1, "power_w", Some(15000.0.into()))
+    })
+    .unwrap();
+    let older: Vec<String> = said(&d).difference(&before).cloned().collect();
+    assert_eq!(older, typed);
+    d.app.set_device_input(ms.m1, "power_kw", "2.2");
+    assert_eq!(said(&d), before);
+    let project = d.app.backend.document().unwrap().project();
+    assert!(
+        !project
+            .device(ms.m1)
+            .unwrap()
+            .properties
+            .contains_key("power_w")
+    );
 }

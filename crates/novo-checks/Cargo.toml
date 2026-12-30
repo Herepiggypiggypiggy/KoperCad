@@ -17,6 +17,7 @@ novo-safety.workspace = true
 novo-sim.workspace = true
 novo-symbols.workspace = true
 novo-terminals.workspace = true
+novo-util.workspace = true
 novo-wiring.workspace = true
 serde.workspace = true
 serde_json.workspace = true

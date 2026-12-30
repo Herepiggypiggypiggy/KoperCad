@@ -196,10 +196,7 @@ pub fn energy_sheet(project: &Project) -> EnergySheet {
         if !d.tag.letter_code().starts_with('M') {
             continue;
         }
-        let Some(kw) = device_number(project, d.id, "power_kw")
-            .or_else(|| device_number(project, d.id, "power_w").map(|w| w / 1000.0))
-            .filter(|k| *k > 0.0)
-        else {
+        let Some(kw) = device_number(project, d.id, "power_kw").filter(|k| *k > 0.0) else {
             continue;
         };
         let stated_eta = device_number(project, d.id, EFFICIENCY_PCT)

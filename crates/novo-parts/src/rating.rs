@@ -80,6 +80,12 @@ fn number(value: &Value) -> Option<f64> {
 }
 
 fn first_number(device: &Device, keys: &[&str]) -> Option<f64> {
+    if keys.contains(&"power_kw") {
+        let typed = |key: &str| device.properties.get(key).and_then(number);
+        if typed("power_w").is_some_and(|w| w > 0.0) {
+            return novo_util::power::stated_kw(typed);
+        }
+    }
     keys.iter()
         .find_map(|k| device.properties.get(*k).and_then(number))
         .filter(|v| *v > 0.0)
@@ -371,7 +377,7 @@ fn load_check(part: &CatalogPart, device: &Device, role: Option<Role>) -> Sizing
         return Sizing::Unchecked(String::new());
     }
     let stated_voltage = first_number(device, &["voltage_v", "rated_voltage_v"]);
-    let stated_power = first_number(device, &["power_kw", "rated_power_kw", "power_w"]);
+    let stated_power = first_number(device, &["power_kw", "rated_power_kw"]);
     let stated_current = first_number(device, &["current_a", "load_current_a", "flc_a"]);
     if stated_voltage.is_none() && stated_power.is_none() && stated_current.is_none() {
         return Sizing::Unchecked("the device states no voltage or size, not checked".to_owned());

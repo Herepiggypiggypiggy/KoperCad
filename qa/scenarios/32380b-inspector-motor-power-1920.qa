@@ -1,0 +1,21 @@
+@title Motor starter example: a motor power typed in the Inspector is checked (1920)
+@area Checks
+@sizes 1920x1080
+# PW-B-322: the Inspector wrote power_w while the checks read power_kw, so a typed power was ignored.
+open_starter_example
+wait 30
+click_device -M1
+wait 10
+expect "Power"
+shot inspector
+click 1776 475
+wait 5
+key ctrl+a
+text 15
+key Tab
+wait 20
+click_text Problems Button
+wait 20
+shot problems
+expect "27.99 A"
+check_layout

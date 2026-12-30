@@ -184,6 +184,12 @@ pub(crate) fn device_number(project: &Project, device: DeviceId, key: &str) -> O
 /// missing.
 pub(crate) fn stored_number(project: &Project, device: DeviceId, key: &str) -> Option<f64> {
     let device = project.device(device)?;
+    if key == "power_kw" {
+        let typed = |k: &str| number(&device.properties, k);
+        if typed("power_w").is_some_and(|w| w > 0.0) {
+            return novo_util::power::stated_kw(typed);
+        }
+    }
     let part = || {
         device
             .parts
@@ -951,7 +957,7 @@ fn not_checked(
             motor,
             "overload and starter coordination",
             "no current or power",
-            "Enter Rated current or power_kw on the motor, or choose a part that states it."
+            "Enter Rated current or Power on the motor, or choose a part that states it."
                 .to_owned(),
         );
     }

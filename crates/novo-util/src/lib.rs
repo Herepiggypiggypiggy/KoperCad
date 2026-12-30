@@ -8,5 +8,6 @@
 pub mod complex;
 pub mod csv;
 pub mod fmt;
+pub mod power;
 pub mod slug;
 pub mod vec3;

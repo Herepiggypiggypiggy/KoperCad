@@ -179,7 +179,8 @@ pub fn device_power_kw(project: &Project, device: &Device) -> Option<f64> {
             .iter()
             .find_map(|k| props.get(*k).and_then(read))
     };
-    find(&device.properties)
+    novo_util::power::stated_kw(|k| device.properties.get(k).and_then(read))
+        .or_else(|| find(&device.properties))
         .or_else(|| {
             device.parts.iter().find_map(|p| {
                 project

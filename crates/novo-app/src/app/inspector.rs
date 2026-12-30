@@ -127,7 +127,7 @@ pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 59] = [
     ("setting_max_a", "Relay setting max", "A", "10"),
     ("ac3_current_a", "AC-3 current", "A", "25"),
     ("flc_a", "Full-load current", "A", "40"),
-    ("power_w", "Power", "W", "1500"),
+    ("power_kw", "Power", "kW", "1.5"),
     // Energy (Check > Calculations > Energy reads them), near the top so they are easy to find.
     ("efficiency_pct", "Efficiency at the plate load", "%", "91"),
     (
@@ -229,6 +229,23 @@ pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 59] = [
     ("leakage_ma", "Earth leakage in normal use", "mA", "1.5"),
 ];
 
+/// The device's own value of an input. Power saved as `power_w` by earlier versions shows in kW,
+/// as the checks read it.
+fn shown_input(properties: &novo_core::Properties, key: &str) -> Option<Value> {
+    if key == "power_kw" {
+        let watts = properties.get("power_w").and_then(|v| match v {
+            Value::Int(i) => Some(*i as f64),
+            Value::Float(f) => Some(*f),
+            Value::Text(t) => t.trim().replace(',', ".").parse().ok(),
+            Value::Bool(_) => None,
+        });
+        if let Some(w) = watts.filter(|w| *w > 0.0) {
+            return Some(Value::Float(w / 1000.0));
+        }
+    }
+    properties.get(key).cloned()
+}
+
 /// The settings that only an electronic trip unit has: shown once the
 /// device states `trip_unit`, or when one of them already holds a value.
 const ELECTRONIC_KEYS: [&str; 6] = ["setting_a", "tr_s", "isd", "tsd_s", "ii", "icw_ka"];
@@ -280,7 +297,7 @@ pub(super) fn input_applies(key: &str, letter: &str, protective: bool) -> bool {
         | "trip_unit"
         | "ac3_current_a"
         | "flc_a"
-        | "power_w"
+        | "power_kw"
             if control =>
         {
             false
@@ -695,8 +712,8 @@ pub(super) fn device_info(
     let part_props = d.parts.first().and_then(|&p| project.part(p));
     let calc_inputs = DEVICE_INPUTS
         .iter()
-        .map(|(key, ..)| match d.properties.get(*key) {
-            Some(v) => (value_text(v), false),
+        .map(|(key, ..)| match shown_input(&d.properties, key) {
+            Some(v) => (value_text(&v), false),
             None => part_props
                 .and_then(|p| p.properties.get(*key))
                 .map_or((String::new(), false), |v| (value_text(v), true)),
@@ -1203,6 +1220,10 @@ to see where it is drawn, its part and its properties.",
         match doc.transact(label, |tx| {
             // A value the user sets (or clears) is no longer the planner's estimate.
             tx.set_property(device, format!("{key}_basis"), None)?;
+            // One power value: the older field goes when this one is written.
+            if key == "power_kw" {
+                tx.set_property(device, "power_w", None)?;
+            }
             tx.set_property(device, key, value)
         }) {
             Ok(((), changes)) => self.changed_outside_canvas(&changes),
@@ -2809,7 +2830,7 @@ mod tests {
         for key in protective {
             assert!(!input_applies(key, "M", false), "{key} on a motor");
         }
-        assert!(input_applies("power_w", "M", false) && input_applies("flc_a", "M", false));
+        assert!(input_applies("power_kw", "M", false) && input_applies("flc_a", "M", false));
         // An overload relay drawn with a K tag is still a protective device.
         for key in protective {
             assert!(input_applies(key, "K", true), "{key} on a K-tagged relay");
@@ -2823,13 +2844,13 @@ mod tests {
         // A push button has none of them, nor the motor numbers (L8-11).
         for key in protective
             .iter()
-            .chain(&["sccr_ka", "ac3_current_a", "flc_a", "power_w"])
+            .chain(&["sccr_ka", "ac3_current_a", "flc_a", "power_kw"])
         {
             assert!(!input_applies(key, "S", false), "{key} on a push button");
         }
         assert!(input_applies("rated_current_a", "S", false));
         assert!(input_applies("rated_current_a", "H", false));
-        assert!(input_applies("power_w", "H", false));
+        assert!(input_applies("power_kw", "H", false));
         assert!(!input_applies("ac3_current_a", "H", false) && !input_applies("flc_a", "H", false));
         for code in ["K", "KM", "QF", "M"] {
             assert!(input_applies("rated_current_a", code, false));
