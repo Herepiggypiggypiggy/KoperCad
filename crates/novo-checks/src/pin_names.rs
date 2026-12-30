@@ -151,6 +151,60 @@ pub struct PinFix {
     pub note: Option<String>,
 }
 
+/// The repair for two PLC channels drawn on one terminal: every marked channel gets the terminal
+/// of its own channel number. Wires stay where they are. `None` for any other PLC problem.
+fn terminal_fix(project: &Project, problem: &Problem) -> Option<PinFix> {
+    let channels: Vec<_> = problem
+        .at
+        .iter()
+        .filter_map(|id| match id {
+            AnyId::Symbol(s) => project.symbol(*s),
+            _ => None,
+        })
+        .filter_map(|symbol| {
+            let channel = match symbol.properties.get(novo_plc::card::CHANNEL)? {
+                Value::Text(t) => novo_plc::index::parse_channel(t)?,
+                _ => return None,
+            };
+            Some((symbol, channel))
+        })
+        .collect();
+    let clash = channels.iter().enumerate().any(|(i, (a, channel))| {
+        channels[i + 1..].iter().any(|(b, other)| {
+            channel != other
+                && a.pins
+                    .iter()
+                    .any(|p| b.pins.iter().any(|q| q.name == p.name))
+        })
+    });
+    if !clash {
+        return None;
+    }
+    let mut commands = Vec::new();
+    for (symbol, (kind, number)) in channels {
+        let device = project.device(symbol.device()?)?;
+        let layout = novo_plc::Card::read(project, device)?.channels();
+        let mut next = symbol.clone();
+        for (i, pin) in next.pins.iter_mut().enumerate() {
+            pin.name = (i + 1).to_string();
+        }
+        novo_plc::card::name_terminals(&layout, kind, number, &mut next.pins);
+        if next.pins != symbol.pins {
+            commands.push(Command::Replace {
+                record: Record::Symbol(next),
+            });
+        }
+    }
+    (!commands.is_empty()).then(|| PinFix {
+        label: "Put each channel on its own terminal".into(),
+        note: None,
+        command: Command::Batch {
+            label: "Put each PLC channel on its own terminal".into(),
+            commands,
+        },
+    })
+}
+
 /// The repair for a pin-names problem, when the right names are clear:
 /// renames the pins of the marked symbols to the usual names of their class,
 /// or, when the pins are fine and the assigned part's terminals are not,
@@ -161,6 +215,9 @@ pub struct PinFix {
 /// A part is shared by every device that uses it, so renaming its terminals
 /// renames them for all of them.
 pub fn pin_fix(project: &Project, problem: &Problem) -> Option<PinFix> {
+    if problem.kind == ProblemKind::Plc {
+        return terminal_fix(project, problem);
+    }
     if problem.kind != ProblemKind::PinNames {
         return None;
     }

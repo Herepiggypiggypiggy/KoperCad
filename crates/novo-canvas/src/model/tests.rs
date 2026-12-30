@@ -2979,10 +2979,13 @@ fn a_contact_table_blocked_below_stays_against_its_device() {
         .map(Label::bounds)
         .fold(crate::Aabb::EMPTY, |b, l| b.union(&l));
     assert_ne!(moved_box.min, home_box.min, "the table moved off the wire");
-    // The coil sits at (100, 100), pins at y 95 and 105: the table's right edge is at the symbol's
-    // left side and its top at the symbol's bottom, within a few millimetres.
+    // The coil sits at (100, 100), pins at y 95 and 105: the table is beside the symbol, on either
+    // side, with its top at the symbol's bottom, within a few millimetres.
+    let beside = (moved_box.max.x - 100.0)
+        .abs()
+        .min((moved_box.min.x - 100.0).abs());
     assert!(
-        (moved_box.max.x - 100.0).abs() < 8.0 && (moved_box.min.y - 105.0).abs() < 8.0,
+        beside < 8.0 && (moved_box.min.y - 105.0).abs() < 8.0,
         "table at {moved_box:?} is not against the symbol"
     );
 }
@@ -3377,6 +3380,72 @@ fn a_part_number_stands_nearer_to_its_own_device() {
     }
 }
 
+/// A contact table of three contacts under the coil `k1`.
+fn mirror(k1: SymbolId) -> SymbolNote {
+    let row = |pins| NoteRow::new(NoteGlyph::NormallyOpen, pins, "1.2");
+    SymbolNote {
+        symbol: k1,
+        lines: Vec::new(),
+        warning: false,
+        anchor: NoteAnchor::Below,
+        rows: vec![row("1-2"), row("3-4"), row("5-6")],
+        density: NoteDensity::Full,
+        fade: NoteFade::Clear,
+    }
+}
+
+/// The lines and texts the contact table of `k1` added to its item.
+fn table_boxes(ps: &PageScene, k1: SymbolId) -> Vec<crate::Aabb> {
+    let slot = &ps.note_slots[&k1];
+    let item = ps.scene().get(item_id(k1)).unwrap();
+    item.primitives[slot.primitives..]
+        .iter()
+        .map(|p| p.shape.bounds())
+        .collect()
+}
+
+#[test]
+fn a_contact_table_keeps_off_the_way_of_an_open_coil_pin() {
+    let (doc, page, k1, _s1, _w) = doc();
+    let mut ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+    ps.set_notes(doc.project(), [mirror(k1)], &PlaceholderArt);
+    // Where the wire of the open pin A2 will run.
+    let way = crate::Aabb::new(Vec2::new(99.5, 105.5), Vec2::new(100.5, 111.0));
+    assert!(table_boxes(&ps, k1).iter().all(|b| !b.intersects(&way)));
+}
+
+#[test]
+fn a_contact_table_with_no_room_at_full_size_is_drawn_compact_between_the_wires() {
+    let (mut doc, page, k1, _s1, _w) = doc();
+    // Lines across the page every 12 mm: a compact table fits between two, a full one does not.
+    doc.transact("lines", |tx| {
+        let d = tx.add_device(DeviceTag::parse("-X9")?, "Terminal")?;
+        for i in 0..16 {
+            let y = 22.0 + 12.0 * f64::from(i);
+            let mut place = |x: f64| {
+                tx.place_symbol(
+                    page,
+                    "iec/no",
+                    MPlacement::at(Point::new(x, y)),
+                    vec![Pin::new("1", -5.0, 0.0), Pin::new("2", 5.0, 0.0)],
+                    SymbolRole::Device {
+                        device: d,
+                        main: false,
+                    },
+                )
+            };
+            let (left, right) = (place(10.0)?, place(190.0)?);
+            tx.connect(Endpoint::pin(left, 1), Endpoint::pin(right, 0))?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    let mut ps = PageScene::new(doc.project(), page, &PlaceholderArt);
+    ps.set_notes(doc.project(), [mirror(k1)], &PlaceholderArt);
+    let slot = &ps.note_slots[&k1];
+    assert!(!slot.crossed, "the table lies on a wire");
+}
+
 /// PW-A-040: on a wire shorter than the tag, the tag ran along it through the terminals.
 #[test]
 fn a_cable_tag_on_a_short_upright_wire_stands_level_beside_it() {
@@ -3493,4 +3562,128 @@ fn an_open_shower_is_drawn_as_the_circle_of_zone_1() {
         assert!(near(*b, point(i + 1)), "{i}: {b:?}");
     }
     assert_eq!(labels, [("shower, zone 1".to_owned(), at, 2.5)]);
+}
+
+/// Draws nothing, so only the pin numbers are on the page.
+struct NoArt;
+
+impl SymbolArt for NoArt {
+    fn artwork(&self, _: &SymbolInstance) -> Option<Vec<Primitive>> {
+        Some(Vec::new())
+    }
+}
+
+/// The numbers of a multi-pole device stand in two straight rows, each just below its pin, whether
+/// its pins store a direction or not (the shipped examples' do not: 3 and 5 stood above the pin,
+/// next to the wire numbers).
+#[test]
+fn the_pin_numbers_of_every_pole_stand_in_line() {
+    use novo_core::Direction;
+    for stored in [false, true] {
+        let mut doc = Document::default();
+        let page = doc.transact("page", |tx| tx.add_page("1")).unwrap().0;
+        let pins: Vec<Pin> = (0..6)
+            .map(|i| {
+                let (x, y) = (f64::from(i / 2) * 8.0, f64::from(i % 2) * 16.0);
+                let pin = Pin::new((i + 1).to_string(), x, y);
+                match (stored, i % 2) {
+                    (false, _) => pin,
+                    (true, 0) => pin.with_direction(Direction::Up),
+                    (true, _) => pin.with_direction(Direction::Down),
+                }
+            })
+            .collect();
+        let sym = doc
+            .transact("sym", |tx| {
+                let d = tx.add_device(DeviceTag::parse("-F1")?, "x")?;
+                tx.place_symbol(
+                    page,
+                    "iec/protection/fuse_3p",
+                    MPlacement::at(Point::new(40.0, 64.0)),
+                    pins,
+                    SymbolRole::Device {
+                        device: d,
+                        main: true,
+                    },
+                )
+            })
+            .unwrap()
+            .0;
+        let mut ps = PageScene::new(doc.project(), page, &NoArt);
+        let style = ModelStyle {
+            pin_numbers: true,
+            ..ModelStyle::default()
+        };
+        ps.set_style(style, doc.project(), &NoArt);
+        let item = ps.scene().get(item_id(sym)).unwrap();
+        for i in 0..6_u16 {
+            let name = (i + 1).to_string();
+            let label = item
+                .labels
+                .iter()
+                .find(|l| l.text == name)
+                .unwrap_or_else(|| panic!("pin {name} (stored {stored}) not in {:?}", item.labels));
+            let pin = Vec2::new(
+                40.0 + f32::from(i / 2) * 8.0,
+                64.0 + f32::from(i % 2) * 16.0,
+            );
+            let off = label.pos - pin;
+            assert!(
+                (off - Vec2::new(1.2, 0.6)).length() < 1e-3 && label.anchor == Anchor::TopLeft,
+                "pin {name} (stored {stored}): {off:?} {:?}",
+                label.anchor
+            );
+        }
+    }
+}
+
+/// A box whose edge is at the pin and whose own print fills the place just above: the number has
+/// no room below the pin and none right above it.
+struct BoxUnderPin;
+
+impl SymbolArt for BoxUnderPin {
+    fn artwork(&self, _: &SymbolInstance) -> Option<Vec<Primitive>> {
+        let stroke = crate::Stroke::default();
+        let across = |y| Shape::line(Vec2::new(-4.0, y), Vec2::new(4.0, y));
+        // Lines all the way down the box, and one of print above the pin.
+        let lines = [-1.5, 0.0, 1.5, 3.0, 4.5, 6.0].map(across);
+        Some(
+            lines
+                .into_iter()
+                .map(|l| Primitive::stroked(l, stroke))
+                .collect(),
+        )
+    }
+}
+
+#[test]
+fn a_top_pin_with_no_room_below_keeps_its_number_further_up() {
+    let mut doc = Document::default();
+    let page = doc.transact("page", |tx| tx.add_page("1")).unwrap().0;
+    let sym = doc
+        .transact("sym", |tx| {
+            let d = tx.add_device(DeviceTag::parse("-A1")?, "x")?;
+            tx.place_symbol(
+                page,
+                "iec/box",
+                MPlacement::at(Point::new(100.0, 100.0)),
+                vec![Pin::new("21", 0.0, 0.0).with_direction(novo_core::Direction::Up)],
+                SymbolRole::Device {
+                    device: d,
+                    main: true,
+                },
+            )
+        })
+        .unwrap()
+        .0;
+    let mut ps = PageScene::new(doc.project(), page, &BoxUnderPin);
+    let style = ModelStyle {
+        pin_numbers: true,
+        ..ModelStyle::default()
+    };
+    ps.set_style(style, doc.project(), &BoxUnderPin);
+    let item = ps.scene().get(item_id(sym)).unwrap();
+    let number = item.labels.iter().find(|l| l.text == "21");
+    let number = number.unwrap_or_else(|| panic!("number lost: {:?}", item.labels));
+    assert!(number.pos.y < 100.0 - 0.6 - 1e-3, "{:?}", number.pos);
 }

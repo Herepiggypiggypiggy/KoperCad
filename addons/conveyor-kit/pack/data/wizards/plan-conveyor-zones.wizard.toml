@@ -1,0 +1,89 @@
+format = 1
+
+[wizard]
+id = "plan-conveyor-zones"
+title = "Conveyor safety zones"
+generator = "generate.conveyor_zones"
+submit = "Write the zone plan"
+help = "Cuts a line into safety zones: which belts a stop in each zone stops (the zone and everything upstream), how many pull cords it needs and how far each belt runs on after the stop. Planning values (estimate), not a risk assessment or a certification."
+
+[[field]]
+id = "belts"
+label = "Belts"
+kind = "table"
+param = "belts"
+min_rows = 1
+max_rows = 12
+section = "Belts"
+help = "One row per belt, infeed first and discharge last. Accessible: a person can reach the belt; a belt behind fixed guards needs no pull cord."
+columns = [
+  { id = "name", label = "Name", kind = "text" },
+  { id = "length_m", label = "Length", kind = "number", unit = "m", min = 0.5, max = 200, default = 6 },
+  { id = "speed_m_s", label = "Speed", kind = "number", unit = "m/s", min = 0.05, max = 3, default = 0.5 },
+  { id = "accessible", label = "Accessible", kind = "toggle", default = true },
+]
+
+[[field]]
+id = "cord_span_m"
+label = "Cord span"
+kind = "number"
+param = "cord_span_m"
+unit = "m"
+min = 5
+max = 100
+step = 1
+default = 25
+section = "Rules"
+help = "Longest stretch of accessible belt one pull cord covers (planning value)."
+
+[[field]]
+id = "max_belts_per_zone"
+label = "Belts per zone"
+kind = "number"
+param = "max_belts_per_zone"
+unit = ""
+min = 1
+max = 12
+step = 1
+default = 3
+section = "Rules"
+help = "Most belts in one zone."
+
+[[field]]
+id = "react_s"
+label = "Reaction time"
+kind = "number"
+param = "react_s"
+unit = "s"
+min = 0.01
+max = 1
+step = 0.01
+default = 0.1
+section = "Rules"
+help = "Stop detection and contactor time (planning value)."
+
+[[field]]
+id = "stop_decel_m_s2"
+label = "Stopping deceleration"
+kind = "number"
+param = "stop_decel_m_s2"
+unit = "m/s2"
+min = 0.2
+max = 10
+step = 0.1
+default = 2
+section = "Rules"
+help = "How fast the belt stops by friction or brake (planning value)."
+
+[[field]]
+id = "max_run_on_m"
+label = "Run-on limit"
+kind = "number"
+param = "max_run_on_m"
+unit = "m"
+min = 0.05
+max = 2
+step = 0.05
+default = 0.3
+section = "Rules"
+help = "A run-on distance above this is flagged (planning value)."

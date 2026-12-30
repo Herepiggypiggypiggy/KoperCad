@@ -1,0 +1,19 @@
+@title Bench output: the readiness percent is not cut at the right edge
+@area Cabinet
+@sizes 1366x768 1920x1080
+# Ledger B7-513: the scroll bar covered the percent sign.
+fresh
+click_text "Open example"
+wait 20
+click_text "Open motor starter example"
+wait 10
+click_text "Open"
+wait 30
+key escape
+key ctrl+k
+text "bench output"
+key enter
+wait 30
+expect "Wires ready to build"
+shot bench-percent
+check_layout

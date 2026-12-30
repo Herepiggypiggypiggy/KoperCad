@@ -1,0 +1,19 @@
+@title Navigator: a page in no group shows the filing banner, "Not now" answers it
+@area Navigator
+@sizes 1366x768 1920x1080
+# The page "Motor start" has no group or cabinet, but its contactor is tagged =A1+CAB-K1, so the Navigator offers to file it.
+open qa/fixtures/unfiled-page.novo
+wait 30
+click_text Pages
+wait 6
+expect "1 page is in no group or cabinet"
+expect "File them"
+expect "Not now"
+shot banner
+click_text "Not now" Button
+wait 10
+expect_not "in no group or cabinet"
+expect "Motor start"
+expect_not "+CAB"
+shot answered
+check_layout

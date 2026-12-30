@@ -11,16 +11,21 @@ key Enter
 wait 40
 try click_text "Next"
 wait 20
+wait_s 1
 try click_text "Do it for me"
 wait 30
+wait_s 1
 try click_text "Do it for me"
 wait 30
+wait_s 1
 try click_text "Do it for me"
 wait 30
+wait_s 1
 try click_text "Do it for me"
 wait 30
 try click_text "Next"
 wait 20
+wait_s 1
 try click_text "Do it for me"
 wait 30
 expect "2 selected"

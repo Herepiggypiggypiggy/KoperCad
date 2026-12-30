@@ -28,7 +28,7 @@ pub use demo::{Demo, DemoOp};
 pub use grade::{GATES, Grade, GradeRecord, grade};
 pub use lesson::{Kind, Lang, Lesson, LessonError, Status, Step, Target};
 pub use lint::{Finding, Registry, Report, Severity, lint};
-pub use markup::{Span, parse_markup};
+pub use markup::{Span, glue, parse_markup};
 pub use pack::{Pack, PackReport};
 pub use programme::{Course, Programme, ProgrammeStanding};
 pub use progress::{Progress, Standing};

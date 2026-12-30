@@ -169,6 +169,11 @@ pub struct Lesson {
     /// to a learner as if they were theirs.
     #[serde(default)]
     pub show_problems: bool,
+    /// A lesson that teaches metering: while its planted fault is unrepaired the live view
+    /// shows no wire colours and draws contacts as their coils command, so the drawing does not
+    /// give the answer away. Lessons that teach reading the colours leave this off.
+    #[serde(default)]
+    pub hide_live_colours: bool,
     /// For a capstone or a self-check: the engine gates the project is graded
     /// by ([`crate::grade::GATES`]).
     #[serde(default)]
@@ -942,8 +947,10 @@ pub struct SetProjectFieldArgs {
 
 /// The project properties a `set_project_field` op and a `project_field` check may name.
 /// `machine.phase_sequence_risk` is a statement: `yes` or `no`.
-pub const PROJECT_FIELDS: [&str; 5] = [
+pub const PROJECT_FIELDS: [&str; 7] = [
     "plant.earthing",
+    "plant.earth_electrode_ohm",
+    "plant.it_first_fault_ma",
     "plant.zone",
     "plant.ip_min",
     "machine.phase_sequence_risk",
@@ -955,7 +962,7 @@ pub const PROJECT_FIELDS: [&str; 5] = [
 pub const READ_ONLY_PROJECT_FIELDS: [&str; 1] = ["supply.diversity_factor"];
 
 /// The wire panel fields a `set_wire` op and a `wire_field` check may name.
-pub const WIRE_FIELDS: [&str; 7] = [
+pub const WIRE_FIELDS: [&str; 9] = [
     "length",
     "section",
     "load",
@@ -964,6 +971,9 @@ pub const WIRE_FIELDS: [&str; 7] = [
     "grouped",
     // Set in the Show net classes card, not in the wire panel: a check reads it, `set_wire` cannot.
     "emc_class",
+    // Set with the wire number commands: a check reads them, `set_wire` cannot.
+    "number",
+    "number_locked",
 ];
 
 /// A TOML string or number, read as the text a field shows (`value = 16` is `"16"`).

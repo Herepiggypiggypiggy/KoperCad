@@ -302,7 +302,7 @@ fn the_contents_list_reuses_the_cached_reports() {
     let rows = toc.sections[0].text_rows();
     let counted: Vec<&str> = rows
         .iter()
-        .filter(|r| r[4] == "Generated: counted")
+        .filter(|r| r[4] == "Generated" && !r[1].starts_with("Table of contents"))
         .map(|r| r[0].as_str())
         .collect();
     assert!(counted.len() >= 4, "{counted:?}");
@@ -316,7 +316,7 @@ fn the_contents_list_reuses_the_cached_reports() {
         o.sections[0]
             .text_rows()
             .into_iter()
-            .filter(|r| r[4] != "Generated: counted")
+            .filter(|r| r[4] != "Generated" || r[1].starts_with("Table of contents"))
             .collect()
     };
     assert_eq!(without(&toc), without(&standalone));
@@ -350,4 +350,22 @@ fn a_long_contents_list_reflows_onto_lettered_sheets() {
     let output = reports.get(doc.project(), "toc").expect("toc");
     let rows = output.sections[0].text_rows();
     assert_eq!(rows.iter().filter(|r| r[0] == "299").count(), 1);
+}
+
+#[test]
+fn the_cover_counts_wires_as_the_wire_list_lists_them() {
+    let mut doc = Document::default();
+    motor_starter(&mut doc).expect("fixture");
+    let mut reports = LiveReports::standard();
+    let listed = reports.get(doc.project(), "wires").expect("wires").sections[0]
+        .text_rows()
+        .len();
+    let front = reports.get(doc.project(), "front").expect("front").clone();
+    let cover = front
+        .sections
+        .iter()
+        .flat_map(|s| s.text_rows())
+        .find(|r| r[0] == "Wires")
+        .expect("a Wires row on the cover");
+    assert_eq!(cover[1], listed.to_string());
 }

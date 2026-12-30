@@ -112,16 +112,16 @@ solve = [ { cabinet_rotate = "-F1" } ]
 
 [[step]]
 id = "overlap"
-how = ["Drag -K1 from the list to a spot a few millimetres beside -F1.", "Let go; both boxes get an orange outline and a warning count."]
-how_nl = ["Sleep -K1 uit de lijst naar een plek een paar millimeter naast -F1.", "Laat los; beide kaders krijgen een oranje rand en een waarschuwingsteller."]
+how = ["Drag -K1 from the list to a spot about 5 mm beside -F1.", "Let go; both boxes get an orange outline and a warning count."]
+how_nl = ["Sleep -K1 uit de lijst naar een plek ongeveer 5 mm naast -F1.", "Laat los; beide kaders krijgen een oranje rand en een waarschuwingsteller."]
 title = "Make a mistake on purpose"
 title_nl = "Maak met opzet een fout"
 text = """
-Drag **-K1** from the list to right beside **-F1**, only a few millimetres apart: closer than their clearance. The step ticks when the warning appears. If the boxes stay plain, click **-K1** and press the **arrow key** toward **-F1** once.
+Drag **-K1** from the list to right beside **-F1**, about 5 mm apart: closer than their clearance. The step ticks when the warning appears. If the boxes stay plain, click **-K1** and press the **arrow key** toward **-F1** once.
 Both boxes get an orange outline and a warning triangle. (A drop on top of a device is refused.) The top right may count one warning more: no duct serves the wires yet. {ui:cabinet.place_all} adds the ducts.
 """
 text_nl = """
-Sleep **-K1** uit de lijst vlak naast **-F1**, met maar enkele millimeters ertussen: minder dan hun vrije ruimte. De stap is klaar bij de waarschuwing. Blijven de kaders gewoon, klik op **-K1** en druk een keer op de **pijltoets** richting **-F1**.
+Sleep **-K1** uit de lijst vlak naast **-F1**, ongeveer 5 mm ertussen: minder dan hun vrije ruimte. De stap is klaar bij de waarschuwing. Blijven de kaders gewoon, klik op **-K1** en druk een keer op de **pijltoets** richting **-F1**.
 Beide kaders krijgen een oranje rand en een waarschuwingsdriehoek. (Bovenop een component neerzetten wordt geweigerd.) Rechtsboven kan er een waarschuwing meer staan: nog geen kanaal voor de draden. {ui:cabinet.place_all} voegt kanalen toe.
 """
 point = { ui = "cabinet.canvas" }
@@ -136,11 +136,11 @@ title = "Read what is wrong"
 title_nl = "Lees wat er mis is"
 text = """
 Hold the pointer over a box with the orange outline: the tooltip says what is wrong in words, for example "Devices too close".
-The strip under the bar now shows a warning count; click it for a list of "device: problem" rows, and click a row to select that device.
+The strip under the bar now shows a warning count; click it and a small list opens with a sentence saying what is wrong.
 """
 text_nl = """
 Houd de aanwijzer boven een kader met de oranje rand: de tooltip zegt in woorden wat er mis is, bijvoorbeeld "Devices too close".
-De strook onder de balk toont nu een aantal waarschuwingen; klik erop voor een lijst met regels "component: probleem" en klik een regel om dat component te selecteren.
+De strook onder de balk toont nu een aantal waarschuwingen; klik erop en er opent een kleine lijst met een zin die zegt wat er mis is.
 """
 point = { ui = "cabinet.problems" }
 
@@ -241,11 +241,11 @@ id = "read-rule"
 title = "Read the rule line"
 title_nl = "Lees de regelregel"
 text = """
-Click one device and look in the inspector under **Placement** (unfold it if it is closed). The rule is written as a short code-like line, such as "K zone=middle rail=own class=signal".
+Click one device and look in the inspector under **Placement** (unfold it if it is closed; at 1366 x 768 scroll the inspector down). The rule is a short code-like line that starts with a device letter, such as "A K zone=middle rail=own class=signal".
 Read it as: a K device goes in the middle zone, on a rail of its own, and counts as a signal device.
 """
 text_nl = """
-Klik één component aan en kijk in de inspector onder **Placement** (klap het open als het dicht is). De regel staat als korte codeachtige regel, zoals "K zone=middle rail=own class=signal".
+Klik één component aan en kijk in de inspector onder **Placement** (klap het open als het dicht is; op 1366 x 768 scrol je de inspector omlaag). De regel is een korte codeachtige regel die met een letter begint, zoals "A K zone=middle rail=own class=signal".
 Lees het zo: een K-component komt in de middelste zone, op een eigen rail, en telt als signaalcomponent.
 """
 point = { ui = "cabinet.canvas" }

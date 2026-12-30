@@ -110,35 +110,6 @@ pub(in crate::app) fn crane_jobs(
         RunError::Kit(m) => CraneRunError::Failed(format!("the kit files do not read: {m}")),
         other => CraneRunError::Failed(other.to_string()),
     })?;
-    // Drawing a spec stops the program at a tag that is not a tag. Draw each project once on a
-    // scratch document first, so the person gets the message instead.
-    for p in &out.projects {
-        let spec = p
-            .texts
-            .parse()
-            .map_err(|e| CraneRunError::Failed(format!("{}: {e}", p.name)))?;
-        let drawn = std::panic::catch_unwind(|| {
-            let mut doc = crate::backend::new_document(&p.name).map_err(|e| e.to_string())?;
-            novo_examples::build::build_spec(&mut doc, &spec)
-                .map(|_| ())
-                .map_err(|e| e.to_string())
-        });
-        match drawn {
-            Ok(Ok(())) => {}
-            Ok(Err(why)) => return Err(CraneRunError::Failed(format!("{}: {why}", p.name))),
-            Err(panic) => {
-                let why = panic
-                    .downcast_ref::<String>()
-                    .map(String::as_str)
-                    .or_else(|| panic.downcast_ref::<&str>().copied())
-                    .unwrap_or("it could not be drawn");
-                return Err(CraneRunError::Failed(format!(
-                    "{}: the generated pages cannot be drawn: {why}",
-                    p.name
-                )));
-            }
-        }
-    }
     Ok(out
         .projects
         .into_iter()
@@ -189,6 +160,9 @@ pub(in crate::app) struct Preview {
     pub problems: Vec<String>,
     /// Wires and pins the symbol map could not draw.
     pub undrawn: Vec<String>,
+    /// Warnings and errors the design checks give the generated project itself (contactors
+    /// without coils, pins that touch without a wire, supplies joined through two contactors).
+    pub checks: Vec<String>,
     /// How many projects the answers make (one per crane when packaged that way).
     pub projects: usize,
     /// The spec texts of each project: the live preview draws a page from them on demand.
@@ -242,8 +216,52 @@ pub(in crate::app) fn crane_preview(
         }
         preview.problems.extend(p.project.problems.iter().cloned());
         preview.undrawn.extend(p.undrawn.iter().cloned());
+        let declared: Vec<String> = p
+            .project
+            .report
+            .interface
+            .iter()
+            .map(|(n, _)| n.rsplit('-').next().unwrap_or(n).to_owned())
+            .collect();
+        preview.checks.extend(project_checks(&p.texts, declared));
     }
     Ok(preview)
+}
+
+/// The warnings and errors of the design checks on a generated project, one text each. The
+/// interruption points the design report lists as leaving the project on purpose are not counted.
+fn project_checks(
+    texts: &novo_examples::lineup::SpecTexts,
+    mut declared: Vec<String>,
+) -> Vec<String> {
+    let Ok(spec) = texts.parse() else {
+        return Vec::new();
+    };
+    let Ok(mut doc) = crate::backend::new_document("Crane checks") else {
+        return Vec::new();
+    };
+    if novo_examples::build::build_spec(&mut doc, &spec).is_err() {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    for p in novo_checks::check(doc.project()) {
+        if format!("{:?}", p.severity) == "Info" {
+            continue;
+        }
+        if let Some(name) = p
+            .message
+            .strip_prefix("Interruption point ")
+            .and_then(|m| m.split(" has no partner").next())
+        {
+            let short = name.rsplit('-').next().unwrap_or(name);
+            if let Some(i) = declared.iter().position(|d| d == short) {
+                declared.remove(i);
+                continue;
+            }
+        }
+        out.push(p.message);
+    }
+    out
 }
 
 /// One part alternative offered for a device of the preview.
@@ -313,6 +331,7 @@ pub(in crate::app) fn render_page_set(
         // Parts: every device with a symbol on a page, with the catalogue's best fits.
         let catalog = novo_parts::Catalog::load_default().ok();
         let name_of: BTreeMap<_, _> = pages.iter().map(|p| (p.id, p.name.clone())).collect();
+        let loads = novo_checks::motor_loads(project);
         for device in project.devices() {
             if device.kind == novo_core::DeviceKind::TerminalStrip {
                 continue;
@@ -325,7 +344,7 @@ pub(in crate::app) fn render_page_set(
             let alternatives: Vec<PartAlt> = catalog
                 .as_ref()
                 .map(|c| {
-                    novo_parts::suggestions_for_device(c, project, device.id, "", 6)
+                    novo_parts::suggestions_for_device_loaded(c, project, device.id, "", 6, &loads)
                         .into_iter()
                         .map(|s| PartAlt {
                             manufacturer: s.part.manufacturer.clone(),
@@ -434,14 +453,19 @@ impl NovoApp {
         let own = !spec.cabinet.size.is_empty();
         let fit: std::sync::Arc<std::sync::Mutex<Option<(bool, String)>>> = Default::default();
         let fit_out = fit.clone();
+        // Short circuits the checks find in what was drawn (a potential defined twice on one net),
+        // said in plain words with their page when the project opens.
+        let shorts: std::sync::Arc<std::sync::Mutex<Vec<String>>> = Default::default();
+        let shorts_out = shorts.clone();
         let picks = job.part_picks.clone();
-        self.open_built(
+        let notes = job.notes.clone();
+        self.open_built_then(
             &job.name,
             move |doc| {
-                let built = novo_examples::build::build_spec(doc, &spec).map_err(|e| {
+                let built = draw_spec(doc, &spec).map_err(|reason| {
                     novo_core::ModelError::Refused {
                         what: "Crane project".into(),
-                        reason: e.to_string(),
+                        reason,
                     }
                 })?;
                 let mut changes = built.changes;
@@ -451,6 +475,10 @@ impl NovoApp {
                     if let Ok(mut slot) = fit_out.lock() {
                         *slot = Some((first.unplaced != 0, line));
                     }
+                }
+                qa_short_circuit(doc)?;
+                if let Ok(mut slot) = shorts_out.lock() {
+                    *slot = short_circuits(doc.project());
                 }
                 let ((), more) = doc.transact("Crane answers", |tx| {
                     for (key, text) in &kept {
@@ -464,30 +492,124 @@ impl NovoApp {
             },
             "New crane project from your answers. Your answers and the design report are kept in the project (properties crane.std.*), so the wizard starts from them when you open it again.",
             false,
+            move |app| {
+                let fit = fit.lock().ok().and_then(|mut f| f.take());
+                if let Some((too_small, line)) = fit {
+                    app.message(
+                        if too_small {
+                            Level::Warning
+                        } else {
+                            Level::Info
+                        },
+                        format!("Control cabinet. {line}"),
+                    );
+                }
+                let shorts = shorts.lock().map(|s| s.clone()).unwrap_or_default();
+                if let Some(first) = shorts.first() {
+                    let text = format!(
+                        "The generated project has {} short circuit{}: {first} Check these pages before you use the project.",
+                        shorts.len(),
+                        if shorts.len() == 1 { "" } else { "s" },
+                    );
+                    // The wizard window stays open over the new project and hides the message
+                    // line, so the window says it too, in red.
+                    if let Some(window) = app.wb.addons.wizard.as_mut() {
+                        window.refused = Some(text.clone());
+                    }
+                    app.message(Level::Error, text);
+                }
+                if let Some(first) = notes.first() {
+                    app.message(
+                        Level::Info,
+                        format!(
+                            "{} wire or pin{} the symbol map could not draw yet; first: {first}",
+                            notes.len(),
+                            if notes.len() == 1 { "" } else { "s" },
+                        ),
+                    );
+                }
+            },
         );
-        let fit = fit.lock().ok().and_then(|mut f| f.take());
-        if let Some((too_small, line)) = fit {
-            self.message(
-                if too_small {
-                    Level::Warning
-                } else {
-                    Level::Info
-                },
-                format!("Control cabinet. {line}"),
-            );
-        }
-        if !job.notes.is_empty() {
-            self.message(
-                Level::Info,
-                format!(
-                    "{} wire or pin{} the symbol map could not draw yet; first: {}",
-                    job.notes.len(),
-                    if job.notes.len() == 1 { "" } else { "s" },
-                    job.notes[0]
-                ),
-            );
-        }
     }
+}
+
+/// The short circuits in a drawn project, one sentence each with the page: two potentials defined
+/// on one net.
+fn short_circuits(project: &novo_core::Project) -> Vec<String> {
+    novo_checks::check(project)
+        .into_iter()
+        .filter(|p| p.kind == novo_checks::ProblemKind::PotentialConflict)
+        .map(|p| {
+            let page = p
+                .page
+                .and_then(|id| project.page(id))
+                .map(|pg| {
+                    format!(
+                        " on page {}",
+                        format!("{} {}", pg.name, pg.title).trim_end()
+                    )
+                })
+                .unwrap_or_default();
+            format!("{}{page}.", p.message.trim_end_matches('.'))
+        })
+        .collect()
+}
+
+/// Test hook: with `KOPERCAD_QA_SHORT_IN_CRANE` set, the drawn project gets two potentials on one
+/// net, so a scenario can show the message a short circuit makes without a crane that has one. A
+/// real crane never has it: the variable is only set by a QA scenario.
+fn qa_short_circuit(doc: &mut novo_core::Document) -> Result<(), novo_core::ModelError> {
+    use novo_core::{DeviceTag, Endpoint, Pin, Placement, Point, PotentialKind, SymbolRole};
+    if std::env::var_os("KOPERCAD_QA_SHORT_IN_CRANE").is_none() {
+        return Ok(());
+    }
+    doc.transact("QA short circuit", |tx| {
+        let page = tx.add_page("QA1")?;
+        let a = tx.add_potential("QA_TEST_A", PotentialKind::Line)?;
+        let b = tx.add_potential("QA_TEST_B", PotentialKind::Line)?;
+        let mut feeds = Vec::new();
+        for (x, potential) in [(0.0, a), (16.0, b)] {
+            feeds.push(tx.place_symbol(
+                page,
+                "iec/connectivity/potential_feed",
+                Placement::at(Point::new(x, 0.0)),
+                vec![Pin::new("1", 0.0, 8.0)],
+                SymbolRole::PotentialFeed { potential },
+            )?);
+        }
+        let device = tx.add_device(DeviceTag::parse("-QA1").unwrap(), "")?;
+        let t = tx.place_symbol(
+            page,
+            "iec/drives/frequency_converter",
+            Placement::at(Point::new(0.0, 40.0)),
+            vec![Pin::new("PE", 0.0, 0.0)],
+            SymbolRole::Device { device, main: true },
+        )?;
+        for f in feeds {
+            tx.connect(Endpoint::pin(f, 0), Endpoint::pin(t, 0))?;
+        }
+        Ok(())
+    })
+    .map(|_| ())
+}
+
+/// Draws a generated spec. The builder stops the program at a tag that is not a tag, so that is
+/// caught here and said instead.
+fn draw_spec(
+    doc: &mut novo_core::Document,
+    spec: &novo_examples::spec::Spec,
+) -> Result<novo_examples::build::Built, String> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        novo_examples::build::build_spec(doc, spec).map_err(|e| e.to_string())
+    }))
+    .unwrap_or_else(|panic| {
+        Err(panic
+            .downcast_ref::<String>()
+            .map(String::as_str)
+            .or_else(|| panic.downcast_ref::<&str>().copied())
+            .unwrap_or("it could not be drawn")
+            .to_owned())
+    })
 }
 
 #[cfg(test)]
@@ -623,6 +745,37 @@ mod tests {
         }
     }
 
+    /// PW-B-217: the review said "No problems" for a project that had ten design warnings.
+    #[test]
+    fn the_preview_lists_the_design_checks_of_the_generated_project() {
+        let options = [
+            ("controller_kind", json!("radio")),
+            ("lighting_kind", json!("floodlight_400")),
+            ("plc_sensors", json!(true)),
+            ("plc_bypass_travel", json!(true)),
+            ("display_load", json!(true)),
+            ("aux_crane_kind", json!("zone_lights")),
+            ("aux_crab_kind", json!("motor_rev")),
+        ];
+        let p = crane_preview(&kit_content(), &params("single", &options)).unwrap();
+        assert!(
+            p.checks.is_empty(),
+            "the options give no warnings: {:?}",
+            p.checks
+        );
+        // A device left with open pins is named.
+        let mut t = jobs("single", &options)[0].texts.clone();
+        assert!(project_checks(&t, Vec::new()).is_empty());
+        t.drawing.push_str(
+            "\n[[element]]\nkind = \"symbol\"\npage = \"1\"\nid = \"zz1\"\nsymbol = \"iec/switches/switch_disconnector_3p\"\nat = [300.0, 300.0]\ntag = \"=CRN+CAB-Q999\"\n",
+        );
+        let found = project_checks(&t, Vec::new());
+        assert!(
+            found.iter().any(|m| m.contains("not connected")),
+            "{found:?}"
+        );
+    }
+
     #[test]
     fn a_part_picked_in_the_preview_is_assigned_to_the_created_device() {
         let job = jobs("single", &[]).remove(0);
@@ -680,7 +833,12 @@ mod tests {
 
     #[test]
     fn the_default_answers_make_the_shipped_default_crane() {
-        let t = &jobs("single", &[])[0].texts;
+        // The nameplate currents the shipped example was made with (its design report).
+        let shipped_currents = [
+            ("motors_crab_current_fast_a", json!(12.0)),
+            ("motors_hoist_current_fast_a", json!(12.0)),
+        ];
+        let t = &jobs("single", &shipped_currents)[0].texts;
         let shipped = |f: &str| read(&format!("examples/default-crane/{f}"));
         assert!(t.devices == shipped("devices.toml"), "devices differ");
         // Page 20 and the wires of the example differ by two terminals of strip T4 (the
@@ -853,5 +1011,52 @@ mod tests {
             ],
         );
         opens(&addon[0]);
+    }
+
+    /// Two potentials defined on one net come out as one plain sentence with the page; a project
+    /// without a short says nothing.
+    #[test]
+    fn a_short_circuit_in_a_generated_project_is_said_with_its_page() {
+        use novo_core::{
+            DeviceTag, Endpoint, Pin, Placement, Point, PotentialKind, Project, SymbolRole,
+        };
+        let mut project = Project::default();
+        assert!(short_circuits(&project).is_empty());
+        project
+            .transact("short", |tx| {
+                let page = tx.add_page("62")?;
+                let l1 = tx.add_potential("BRK_TRV01_1", PotentialKind::Line)?;
+                let l2 = tx.add_potential("M_TRV02_U2", PotentialKind::Line)?;
+                let mut feeds = Vec::new();
+                for (x, potential) in [(0.0, l1), (16.0, l2)] {
+                    feeds.push(tx.place_symbol(
+                        page,
+                        "iec/connectivity/potential_feed",
+                        Placement::at(Point::new(x, 0.0)),
+                        vec![Pin::new("1", 0.0, 8.0)],
+                        SymbolRole::PotentialFeed { potential },
+                    )?);
+                }
+                let device = tx.add_device(DeviceTag::parse("-T1").unwrap(), "")?;
+                let t1 = tx.place_symbol(
+                    page,
+                    "iec/drives/frequency_converter",
+                    Placement::at(Point::new(0.0, 40.0)),
+                    vec![Pin::new("PE", 0.0, 0.0)],
+                    SymbolRole::Device { device, main: true },
+                )?;
+                for f in feeds {
+                    tx.connect(Endpoint::pin(f, 0), Endpoint::pin(t1, 0))?;
+                }
+                Ok(())
+            })
+            .unwrap();
+        let found = short_circuits(&project);
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(
+            found[0].contains("are defined on one net: a short"),
+            "{found:?}"
+        );
+        assert!(found[0].contains("on page 62"), "{found:?}");
     }
 }
