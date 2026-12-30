@@ -48,7 +48,7 @@ use crate::calc_checks::{
     AMBIENT_C, GROUPED_CIRCUITS, installation_method_text, number, overload_behind,
     stated_setting_a, wire_insulation, wire_number,
 };
-use crate::single_line::{Kind, Origin, SingleLine, single_line_with};
+use crate::single_line::{Origin, SingleLine, single_line_with};
 use crate::standards::keys;
 
 /// What the sizing says about a wire.
@@ -225,28 +225,21 @@ fn plain(project: &Project, netlist: &Netlist, tables: &TableSet) -> SingleLine 
     single_line_with(project, netlist, tables, &BTreeMap::new(), &BTreeMap::new())
 }
 
-/// The circuit a run into `node` belongs to: the protective device (or
-/// transformer, power supply) that feeds it. Contactors, overload relays,
-/// drives and loads further along are the same circuit. The run into the
-/// first such device is its own.
-fn circuit_of(diagram: &SingleLine, node: usize) -> usize {
-    let mut up = diagram.nodes.get(node).and_then(|n| n.parent);
-    while let Some(n) = up.and_then(|id| diagram.nodes.get(id)) {
-        if matches!(
-            n.kind,
-            Kind::Breaker
-                | Kind::Fuse
-                | Kind::FuseSwitch
-                | Kind::MotorProtection
-                | Kind::MotorCircuitProtector
-                | Kind::Transformer
-                | Kind::PowerSupply
-        ) {
-            return n.id;
+/// The circuit a run into `node` belongs to, named by its first box.
+/// Devices in series with nothing branching off between them (fuse,
+/// contactor, overload relay, motor) are one circuit; every branch off a box
+/// that feeds more than one is a circuit of its own, also when all the
+/// branches share one protective device further up. `links` gives a box's
+/// parent and the number of boxes it feeds.
+fn circuit_head(links: impl Fn(usize) -> (Option<usize>, usize), node: usize) -> usize {
+    let mut head = node;
+    while let Some(up) = links(head).0 {
+        if links(up).1 != 1 {
+            break;
         }
-        up = n.parent;
+        head = up;
     }
-    node
+    head
 }
 
 /// Circuits lying side by side in a duct: for every wire of a run, the largest
@@ -319,17 +312,23 @@ pub fn grouping_from_ducts(
                         matches!(loads.get(id), Some((Some(load), Some(iz)))
                             if *load <= 0.3 * iz * k)
                     };
+                    let links = |id: usize| {
+                        diagram
+                            .nodes
+                            .get(id)
+                            .map_or((None, 0), |n| (n.parent, n.children.len()))
+                    };
                     let mut circuits: BTreeSet<usize> = here
                         .iter()
                         .filter(|id| !light(id))
-                        .map(|id| circuit_of(diagram, *id))
+                        .map(|id| circuit_head(links, *id))
                         .collect();
                     // The wire's own circuit is always one of them.
                     if let Some(own) = runs_of.get(&wire) {
                         circuits.extend(
                             own.iter()
                                 .filter(|id| here.contains(id))
-                                .map(|id| circuit_of(diagram, *id)),
+                                .map(|id| circuit_head(links, *id)),
                         );
                     }
                     most = most.max(circuits.len());
@@ -869,5 +868,36 @@ mod tests {
     #[test]
     fn the_smallest_section_is_the_floor() {
         assert_eq!(pick(1.0, Pvc, C, Three, 30.0, 1), Some(1.5));
+    }
+}
+
+#[cfg(test)]
+mod circuit_tests {
+    use super::circuit_head;
+    use std::collections::BTreeSet;
+
+    /// Supply 0 feeds main breaker 1, which feeds three breakers 2, 5 and 6;
+    /// breaker 2 feeds contactor 3 and motor 4.
+    fn count(boxes: &[usize]) -> usize {
+        let parent = [None, Some(0), Some(1), Some(2), Some(3), Some(1), Some(1)];
+        let links = |id: usize| {
+            let feeds = parent.iter().filter(|p| **p == Some(id)).count();
+            (parent[id], feeds)
+        };
+        boxes
+            .iter()
+            .map(|b| circuit_head(links, *b))
+            .collect::<BTreeSet<_>>()
+            .len()
+    }
+
+    #[test]
+    fn a_series_branch_is_one_circuit_and_sibling_branches_are_one_each() {
+        assert_eq!(count(&[2, 3, 4]), 1);
+        // A duct with the feeds into the three sibling breakers: three.
+        assert_eq!(count(&[2, 5, 6]), 3);
+        assert_eq!(count(&[2, 3, 4, 5, 6]), 3);
+        // The incomer beside them is a further conductor set.
+        assert_eq!(count(&[1, 2, 5, 6]), 4);
     }
 }
