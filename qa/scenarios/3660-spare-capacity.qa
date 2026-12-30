@@ -9,5 +9,5 @@ wait 40
 click_text "Spare capacity"
 wait 40
 shot spare-capacity
-expect "Rail R1"
+expect "Rail 1"
 check_layout
