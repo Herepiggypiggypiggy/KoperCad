@@ -6,7 +6,6 @@ $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') {
     throw 'This test removes KoperCAD data. It only runs on a GitHub-hosted runner.'
 }
-Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 
 $bases = [ordered]@{
     'Local\KoperCAD'        = Join-Path $env:LOCALAPPDATA 'KoperCAD'
@@ -55,36 +54,32 @@ function Listing { @(foreach ($base in $bases.Keys) { if (Test-Path $bases[$base
 $before = Listing
 
 # The uninstaller asks "are you sure", then the data question, then says it is done. It runs as a
-# copy of itself in the temp folder, so its windows are found by their text, not by process id.
-Start-Process (Join-Path $dir 'unins000.exe') -ArgumentList '/NORESTART', "/LOG=$env:RUNNER_TEMP\uninstall-yes.log" | Out-Null
-$tree = [System.Windows.Automation.TreeScope]
-$all = [System.Windows.Automation.Condition]::TrueCondition
+# copy of itself in the temp folder (_unins.tmp). Its log names each question and the answer given;
+# the button is pressed by sending the dialog the same message a click sends.
+Add-Type -Namespace Win32 -Name Dialog -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(System.IntPtr window, uint message, System.IntPtr w, System.IntPtr l);'
+$log = "$env:RUNNER_TEMP\uninstall-yes.log"
+Start-Process (Join-Path $dir 'unins000.exe') -ArgumentList '/NORESTART', "/LOG=$log" | Out-Null
 $asked = $false
 $done = $false
 $deadline = (Get-Date).AddMinutes(3)
 while (-not $done -and (Get-Date) -lt $deadline) {
-    Start-Sleep -Milliseconds 700
-    $ids = @(Get-Process | Where-Object { $_.ProcessName -like '*unins*' -or $_.ProcessName -like '_iu*' } | ForEach-Object Id)
-    if ($ids.Count -eq 0) { $done = $asked; continue }
-    foreach ($w in [System.Windows.Automation.AutomationElement]::RootElement.FindAll($tree::Children, $all)) {
-        try {
-            if ($ids -notcontains $w.Current.ProcessId) { continue }
-            $parts = @($w.FindAll($tree::Descendants, $all))
-            $text = ($parts | ForEach-Object { $_.Current.Name }) -join ' | '
-            $buttons = @($parts | Where-Object { $_.Current.ControlType -eq [System.Windows.Automation.ControlType]::Button })
-            $press = $buttons | Where-Object { $_.Current.Name -in 'Yes', '&Yes' } | Select-Object -First 1
-            if (-not $press) { $press = $buttons | Where-Object { $_.Current.Name -eq 'OK' } | Select-Object -First 1 }
-            if (-not $press) { continue }
-            Write-Host "window: $text"
-            if ($text -match 'could not be removed') { throw "FAIL: $text" }
-            if ($text -match 'Also remove KoperCAD data') { $asked = $true }
-            $press.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
-            Start-Sleep -Seconds 1
-        }
-        catch [System.Windows.Automation.ElementNotAvailableException] { }
+    Start-Sleep -Milliseconds 1000
+    $text = "$(Get-Content $log -Raw -ErrorAction SilentlyContinue)"
+    if ($text -match 'could not be removed') { throw "FAIL: $text" }
+    if ($text -match 'Also remove KoperCAD data') { $asked = $true }
+    $procs = @(Get-Process | Where-Object { $_.ProcessName -like '*unins*' -or $_.ProcessName -like '_iu*' })
+    if ($procs.Count -eq 0) { $done = $asked; continue }
+    $boxes = [regex]::Matches($text, 'Message box \(([^)]*)\):')
+    if ($boxes.Count -le [regex]::Matches($text, 'User chose ').Count) { continue }
+    # IDYES is 6, IDOK is 1; 0x466 presses a task dialog button, 0x111 a plain message box button.
+    $id = if ($boxes[$boxes.Count - 1].Groups[1].Value -match 'Yes') { 6 } else { 1 }
+    foreach ($p in $procs | Where-Object { $_.MainWindowHandle -ne [System.IntPtr]::Zero }) {
+        Write-Host "pressing $id on '$($p.MainWindowTitle)' (question $($boxes.Count))"
+        [Win32.Dialog]::PostMessage($p.MainWindowHandle, 0x466, [System.IntPtr]$id, [System.IntPtr]::Zero) | Out-Null
+        [Win32.Dialog]::PostMessage($p.MainWindowHandle, 0x111, [System.IntPtr]$id, [System.IntPtr]::Zero) | Out-Null
     }
 }
-Get-Content "$env:RUNNER_TEMP\uninstall-yes.log" -ErrorAction SilentlyContinue | Select-Object -Last 15
+Get-Content $log -ErrorAction SilentlyContinue | Select-Object -Last 30
 if (-not $asked) { Get-Process | Where-Object { $_.MainWindowTitle } | Format-Table Id, ProcessName, MainWindowTitle | Out-String | Write-Host; throw 'the data question never appeared' }
 if (-not $done) { throw 'the uninstaller did not finish' }
 Start-Sleep -Seconds 3
