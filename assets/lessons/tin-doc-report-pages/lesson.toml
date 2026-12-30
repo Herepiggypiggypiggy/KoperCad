@@ -54,10 +54,10 @@ id = "add"
 title = "Add it as a page"
 title_nl = "Voeg het toe als pagina"
 text = """
-**Goal:** add the report to the drawing set as a page.
+**Goal:** add the report to the drawing set as a page. The example already carries its parts list in the set, so the command adds no second copy: look for it in the pages list under Contents and reports.
 """
 text_nl = """
-**Doel:** voeg het rapport toe aan de tekeningenset als pagina.
+**Doel:** voeg het rapport toe aan de tekeningenset als pagina. Het voorbeeld heeft zijn onderdelenlijst al in de set, dus het commando voegt geen tweede exemplaar toe: zoek hem in de paginalijst onder Contents and reports.
 """
 how = [
   "Open the {ui:menu.Reports} menu and choose {ui:cmd.report.add_page}.",

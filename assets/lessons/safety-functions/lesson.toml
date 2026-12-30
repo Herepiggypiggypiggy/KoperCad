@@ -61,11 +61,11 @@ Dat oordeel over de machine geef jij. KoperCAD doet alleen het opzoeken; het kan
 """
 how = [
   "Under **Project safety functions**, find Severity, Exposure and Avoidance.",
-  "Change Avoidance from P2 to P1 and watch the required level drop. Undo it again.",
+  "Set Avoidance to the other choice, P2, and watch the required level rise (it starts at P1, so that is already the low one). Then set it back to P1.",
 ]
 how_nl = [
   "Zoek onder **Project safety functions** Severity, Exposure en Avoidance.",
-  "Zet Avoidance van P2 op P1 en zie het vereiste niveau dalen. Maak het ongedaan.",
+  "Zet Avoidance op de andere keuze, P2, en zie het vereiste niveau stijgen (hij staat op P1, dus dat is al de lage). Zet hem daarna terug op P1.",
 ]
 
 [[step]]
