@@ -277,6 +277,13 @@ fn draw(s: &mut Draft, lineup: &Lineup, input: &DosingStationInput) -> Result<()
     s.mains_v = Some(400.0);
     let count = 1 + usize::from(input.standby);
     s.article(
+        "CTRL-RELAY-4NO-24VDC",
+        "Control relay 24 V DC coil, up to 4 make contacts",
+        (36.0, 85.0, 75.0),
+        3.0,
+        &[("max_ambient_c", 60.0)],
+    );
+    s.article(
         "ESTOP-22MM-4NC",
         "Emergency stop mushroom 22 mm, twist release, 4 break contacts",
         (40.0, 60.0, 80.0),
