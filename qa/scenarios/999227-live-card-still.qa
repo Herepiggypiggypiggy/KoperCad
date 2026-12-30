@@ -1,0 +1,48 @@
+@title Live card: the buttons stay put when the circuit switches on (CHW-39)
+@area Schematic
+@sizes 1366x768 1920x1080
+key ctrl+k
+wait 4
+text "Predict the starter, then see"
+wait 6
+key Enter
+wait 40
+note step 1 live
+expect "Switch the live view on"
+shot 01-live-card
+key shift+l
+wait 6
+wait 12
+shot 01-live-after
+check_layout
+try click_text "Next"
+wait 12
+note step 2 guess-hold
+expect "Predict: let go of start"
+shot 02-guess-hold-card
+click_text "It stays pulled in" Button
+wait 8
+wait 12
+shot 02-guess-hold-after
+check_layout
+try click_text "Next"
+wait 12
+note step 3 guess-lamp
+expect "Predict: the green lamp"
+shot 03-guess-lamp-card
+click_text "Yes, it lights while the contactor is pulled in" Button
+wait 8
+wait 12
+shot 03-guess-lamp-after
+check_layout
+try click_text "Next"
+wait 12
+note step 4 see-hold
+expect_not "Current paths"
+shot 01-rest
+hold_device -S2
+wait 30
+shot 02-after-start
+hold_device -S1
+wait 30
+shot 03-after-stop
