@@ -56,7 +56,22 @@ $before = Listing
 # The uninstaller asks "are you sure", then the data question, then says it is done. It runs as a
 # copy of itself in the temp folder (_unins.tmp). Its log names each question and the answer given;
 # the button is pressed by sending the dialog the same message a click sends.
-Add-Type -Namespace Win32 -Name Dialog -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(System.IntPtr window, uint message, System.IntPtr w, System.IntPtr l);'
+Add-Type -Namespace Win32 -Name Dialog -MemberDefinition @'
+[DllImport("user32.dll")] public static extern bool PostMessage(System.IntPtr window, uint message, System.IntPtr w, System.IntPtr l);
+[DllImport("user32.dll")] public static extern System.IntPtr FindWindowEx(System.IntPtr parent, System.IntPtr after, System.IntPtr cls, System.IntPtr title);
+[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(System.IntPtr window, out uint process);
+[DllImport("user32.dll")] public static extern bool IsWindowVisible(System.IntPtr window);
+'@
+# Every visible top-level window of the uninstaller: the question is its own window, above the
+# progress form, so the process's main window is not enough.
+function Windows-Of($ids) {
+    $w = [System.IntPtr]::Zero
+    while (($w = [Win32.Dialog]::FindWindowEx([System.IntPtr]::Zero, $w, [System.IntPtr]::Zero, [System.IntPtr]::Zero)) -ne [System.IntPtr]::Zero) {
+        $owner = [uint32]0
+        [Win32.Dialog]::GetWindowThreadProcessId($w, [ref]$owner) | Out-Null
+        if ($ids -contains [int]$owner -and [Win32.Dialog]::IsWindowVisible($w)) { $w }
+    }
+}
 $log = "$env:RUNNER_TEMP\uninstall-yes.log"
 Start-Process (Join-Path $dir 'unins000.exe') -ArgumentList '/NORESTART', "/LOG=$log" | Out-Null
 $asked = $false
@@ -73,10 +88,10 @@ while (-not $done -and (Get-Date) -lt $deadline) {
     if ($boxes.Count -le [regex]::Matches($text, 'User chose ').Count) { continue }
     # IDYES is 6, IDOK is 1; 0x466 presses a task dialog button, 0x111 a plain message box button.
     $id = if ($boxes[$boxes.Count - 1].Groups[1].Value -match 'Yes') { 6 } else { 1 }
-    foreach ($p in $procs | Where-Object { $_.MainWindowHandle -ne [System.IntPtr]::Zero }) {
-        Write-Host "pressing $id on '$($p.MainWindowTitle)' (question $($boxes.Count))"
-        [Win32.Dialog]::PostMessage($p.MainWindowHandle, 0x466, [System.IntPtr]$id, [System.IntPtr]::Zero) | Out-Null
-        [Win32.Dialog]::PostMessage($p.MainWindowHandle, 0x111, [System.IntPtr]$id, [System.IntPtr]::Zero) | Out-Null
+    foreach ($w in @(Windows-Of @($procs | ForEach-Object Id))) {
+        Write-Host "pressing $id on window $w (question $($boxes.Count))"
+        [Win32.Dialog]::PostMessage($w, 0x466, [System.IntPtr]$id, [System.IntPtr]::Zero) | Out-Null
+        [Win32.Dialog]::PostMessage($w, 0x111, [System.IntPtr]$id, [System.IntPtr]::Zero) | Out-Null
     }
 }
 Get-Content $log -ErrorAction SilentlyContinue | Select-Object -Last 30
