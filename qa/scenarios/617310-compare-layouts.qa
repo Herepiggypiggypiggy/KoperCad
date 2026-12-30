@@ -13,7 +13,7 @@ expect "Room to work"
 expect "Wire (m)"
 shot compare
 check_layout
-click_text "Use #4"
+click_text "Use" #4
 wait 40
 shot used
 check_layout
