@@ -84,6 +84,8 @@ while (-not $done -and (Get-Date) -lt $deadline) {
     if ($text -match 'Also remove KoperCAD data') { $asked = $true }
     $procs = @(Get-Process | Where-Object { $_.ProcessName -like '*unins*' -or $_.ProcessName -like '_iu*' })
     if ($procs.Count -eq 0) { $done = $asked; continue }
+    # The data is removed before this last notice; the notice itself needs no answer.
+    if ($asked -and $text -match 'successfully removed') { $procs | Stop-Process -Force -ErrorAction SilentlyContinue; $done = $true; continue }
     $boxes = [regex]::Matches($text, 'Message box \(([^)]*)\):')
     if ($boxes.Count -le [regex]::Matches($text, 'User chose ').Count) { continue }
     # IDYES is 6, IDOK is 1; 0x466 presses a task dialog button, 0x111 a plain message box button.
