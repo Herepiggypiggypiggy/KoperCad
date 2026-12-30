@@ -183,3 +183,39 @@ fn escape_clears_the_filter_then_closes_the_docked_sheet() {
     lv.key(egui::Key::Escape, egui::Modifiers::NONE);
     assert!(!lv.d.app.wb.shell.shortcuts.open);
 }
+
+/// A command that does not run yet has its name greyed out, not just a note
+/// beside it. No command is in that state today, so the row is made here.
+#[test]
+fn the_name_of_a_command_that_comes_later_is_greyed() {
+    use eframe::egui;
+    let row = |unavailable| super::Row {
+        command: Some("edit.rotate"),
+        label: "Turn the part",
+        keys: Vec::new(),
+        scope: None,
+        unavailable,
+        note: None,
+    };
+    let greyed = |row: &super::Row| {
+        let ctx = egui::Context::default();
+        ctx.enable_accesskit();
+        let mut update = None;
+        for _ in 0..3 {
+            let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+                super::row_ui(ui, row);
+            });
+            out.textures_delta.clear();
+            update = out.platform_output.accesskit_update.or(update);
+        }
+        update
+            .expect("accesskit")
+            .nodes
+            .iter()
+            .find(|(_, n)| n.value() == Some(row.label) || n.label() == Some(row.label))
+            .map(|(_, n)| n.is_disabled())
+            .expect("the name is drawn")
+    };
+    assert!(greyed(&row(Some("Comes later"))));
+    assert!(!greyed(&row(None)));
+}
