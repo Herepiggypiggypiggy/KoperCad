@@ -61,6 +61,12 @@ impl NovoApp {
         self.learn.window = true;
     }
 
+    /// Help > Learning paths: the topic itself, whatever page was open.
+    pub(in crate::app) fn learn_open_topic(&mut self, id: String) {
+        self.go(Section::Topic(id));
+        self.learn.window = true;
+    }
+
     fn go(&mut self, section: Section) {
         self.learn.all_lessons = false;
         self.learn.review_open = false;
@@ -196,6 +202,18 @@ fn header_of(l: &novo_learn::Lesson, lang: novo_learn::lesson::Lang) -> String {
         l.topics.join(" ")
     )
     .to_lowercase()
+}
+
+/// What was typed, as lower case words without the punctuation around them, so "how do i
+/// wire?" asks the same as without the question mark.
+pub(in crate::app) fn search_words(query: &str) -> Vec<String> {
+    query
+        .to_lowercase()
+        .split_whitespace()
+        .map(|w| w.trim_matches(|c: char| "?!.,;:\"'()".contains(c)))
+        .filter(|w| !w.is_empty())
+        .map(str::to_owned)
+        .collect()
 }
 
 /// The words that say what the person is after: "how do I size a cable" is "size cable". A search

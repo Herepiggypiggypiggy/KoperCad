@@ -285,8 +285,7 @@ impl NovoApp {
             ui.menu_button(label, |ui| {
                 for (id, text) in rows {
                     if ui.button(text).clicked() {
-                        self.learn.only_track = Some(id);
-                        self.learn.window = true;
+                        self.learn_open_topic(id);
                         ui.close();
                     }
                 }

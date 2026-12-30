@@ -236,6 +236,31 @@ impl Catalog {
             .collect()
     }
 
+    /// Whether every lesson a course lists is written: a certificate never stands for a course
+    /// with planned lessons still to come. Retired lessons are left out.
+    pub fn course_written(&self, course: &Course) -> bool {
+        course
+            .path
+            .as_deref()
+            .and_then(|id| self.paths.iter().find(|p| p.id == id))
+            .is_some_and(|p| !p.lessons.is_empty() && p.lessons.iter().all(|id| self.written(id)))
+    }
+
+    /// Whether all courses, the capstone and the self-checks of a level are written.
+    pub fn level_written(&self, programme: &Programme) -> bool {
+        programme.courses.iter().all(|c| self.course_written(c))
+            && programme
+                .capstone
+                .iter()
+                .chain(&programme.selfcheck)
+                .all(|id| self.written(id))
+    }
+
+    fn written(&self, id: &str) -> bool {
+        self.get(id)
+            .is_some_and(|e| e.lesson.status != Status::Draft)
+    }
+
     /// Where a person stands in a programme.
     pub fn programme_standing(
         &self,
