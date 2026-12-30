@@ -1690,6 +1690,7 @@ fn a_refused_wizard_stays_open_and_names_the_bad_rows() {
         wizard,
         Vec::new(),
         Vec::new(),
+        Vec::new(),
         &Default::default(),
     );
     let mut params = std::collections::BTreeMap::new();

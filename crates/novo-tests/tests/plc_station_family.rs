@@ -112,8 +112,8 @@ fn a_family_without_its_rows_is_refused_and_a_user_library_brings_it_back() {
         // the user's own rows for every order number in the profile
         let st = profile.station.as_ref().unwrap();
         let mut mine = all.clone();
-        for order in [&st.cpu, &st.coupler]
-            .into_iter()
+        for order in std::iter::once(&st.cpu)
+            .chain(&st.coupler)
             .chain(&st.cards)
             .chain(&st.remote_cards)
         {
