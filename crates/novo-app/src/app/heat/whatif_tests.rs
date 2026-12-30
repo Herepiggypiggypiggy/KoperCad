@@ -11,7 +11,7 @@ use novo_layout::model::set_enclosure;
 use novo_thermal::whatif::{self, Fix};
 
 use crate::app::heat::HeatState;
-use crate::app::heat::whatif::{Ask, Found, Wizard};
+use crate::app::heat::whatif::{Ask, Found, Wizard, run_note};
 
 /// A 150 W drive with a 40 °C limit on the lowest of three rails, a cool
 /// device above it, and the right of the rails free.
@@ -829,4 +829,12 @@ fn write_the_layout_fixture() {
         .join("../../qa/fixtures/cabinet-whatif-layout.novo");
     let _ = std::fs::remove_file(&path);
     novo_storage::ProjectFile::create(&path, &p).unwrap();
+}
+
+#[test]
+fn a_3d_run_that_counts_differently_is_said() {
+    assert_eq!(run_note(None, 1), None);
+    assert_eq!(run_note(Some(1), 1), None);
+    let note = run_note(Some(5), 1).unwrap();
+    assert!(note.contains("has 5 devices over"), "{note}");
 }

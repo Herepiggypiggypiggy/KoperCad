@@ -1719,6 +1719,14 @@ impl NovoApp {
                 let at = heat_view::whatif_pos(view_rect);
                 let room = heat_view::whatif_room(view_rect);
                 heat.whatif.left_out = any_left_out;
+                heat.whatif.run_over = heat.solution().map(|sol| {
+                    let devices = sol.snapshot.devices.iter();
+                    // By the margin, as the labels word it: an unfinished run
+                    // marks a device over its limit as only marginal.
+                    devices
+                        .filter(|d| d.loss_w > 0.0 && d.margin_k.is_some_and(|m| m < 0.0))
+                        .count()
+                });
                 heat.whatif.show(ui.ctx(), 2, now_key, ambient, at, room);
             }
         }

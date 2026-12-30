@@ -89,6 +89,8 @@ pub(in crate::app) struct Preview<'a> {
 /// State of the wizard and its window.
 #[derive(Default)]
 pub(in crate::app) struct Wizard {
+    /// Devices over their limit in the 3D run whose labels the view shows.
+    pub(in crate::app) run_over: Option<usize>,
     requested: bool,
     open: bool,
     /// The run starts on the next frame.
@@ -577,11 +579,14 @@ fn results(
     let wi = &found.what_if;
     ui.label(RichText::new(headline(wi)).strong());
     ui.label(format!(
-        "Now: {} · {} · hottest air {:.0} °C",
+        "Now, 2D estimate: {} · {} · hottest air {:.0} °C",
         margin_text(wi.baseline.worst_margin_k),
         over_text(wi.baseline.over),
         wi.baseline.max_air_c
     ));
+    if let Some(note) = run_note(w.run_over, wi.baseline.over) {
+        ui.colored_label(pal.warning, note);
+    }
     if let Some(i) = hottest(&wi.baseline) {
         ui.label(
             RichText::new(format!(
@@ -1042,6 +1047,15 @@ fn margin_text(m: Option<f64>) -> String {
         Some(m) => format!("{m:+.1} K"),
         None => "no limits set".into(),
     }
+}
+
+/// Why the 3D labels beside the window count differently (B7-1102).
+pub(in crate::app) fn run_note(run: Option<usize>, estimate: usize) -> Option<String> {
+    let run = run.filter(|n| *n != estimate)?;
+    Some(format!(
+        "The 3D labels come from the 3D run, which has {}. This list is ranked by the simpler 2D estimate, so check a fix with Simulate.",
+        over_text(run)
+    ))
 }
 
 fn over_text(n: usize) -> String {
