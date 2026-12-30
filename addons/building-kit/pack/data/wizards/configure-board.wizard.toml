@@ -89,7 +89,7 @@ max = 25
 step = 0.5
 default = 6
 section = "Supply"
-help = "Prospective value at the board. Above 6 kA the planning breakers are too small and the notes say so."
+help = "Prospective value at the board. Above 6 kA no board is drawn: the parts library holds no modular breaker that breaks more."
 
 [[field]]
 id = "ze"
