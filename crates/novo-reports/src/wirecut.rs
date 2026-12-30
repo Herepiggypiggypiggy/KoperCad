@@ -509,7 +509,7 @@ fn produce(project: &Project, standard: &FerruleStandard) -> (Vec<WireCutJob>, P
                         .or_else(|| crate::wire_defaults::core_colour(project, w.id))
                 })),
                 length_mm: length.mm,
-                cut_mm: length.mm + 2.0 * cut_list.end_allowance_mm(section),
+                cut_mm: cut_list.cut_mm(length.mm, section),
                 basis: length.basis.text().to_owned(),
                 end_a: end(
                     project,

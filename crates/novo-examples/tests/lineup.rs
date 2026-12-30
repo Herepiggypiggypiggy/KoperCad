@@ -851,6 +851,32 @@ fn a_configured_soft_starter_feeder_disconnects_in_time() {
     assert!(late.is_empty(), "{late:?}");
 }
 
+#[test]
+fn every_button_lamp_and_stop_of_a_lineup_is_on_the_door() {
+    for l in [lineup::hall(), lineup::process_site(), flat_hall()] {
+        let spec = l.build_spec().unwrap();
+        let mut doc = Document::default();
+        novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+        let mut seen = 0;
+        for d in doc.project().devices() {
+            let tag = d.tag.to_string();
+            let Some((cabinet, code)) = tag.rsplit_once('-') else {
+                continue;
+            };
+            if !cabinet.contains("+CAB") || !(code.starts_with('H') || code.starts_with('S')) {
+                continue;
+            }
+            seen += 1;
+            assert_eq!(
+                d.properties.get("mounting_site").map(|v| v.to_string()),
+                Some("door".to_owned()),
+                "{tag}"
+            );
+        }
+        assert!(seen > 0, "{}", l.id);
+    }
+}
+
 /// Walk A PW-A-092: the three phases of a motor circuit lie in the same ducts,
 /// so they count the same circuits and need the same section for them.
 #[test]

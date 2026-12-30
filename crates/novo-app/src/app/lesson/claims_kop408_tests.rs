@@ -238,3 +238,42 @@ fn quiet_lessons_do_not_send_the_learner_to_an_empty_issues_list() {
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
+
+/// kop408-design-for-fault-finding: the wire list repeats a number on the pieces of one net (both
+/// sides of a terminal), and the numbering check still finds nothing wrong, so the lesson says one
+/// number per net and does not call a shared number a trap.
+#[test]
+fn the_fault_finding_lesson_says_one_number_per_net_not_per_wire() {
+    let lesson =
+        include_str!("../../../../../assets/lessons/kop408-design-for-fault-finding/lesson.toml");
+    assert!(lesson.contains("Every net has one number"));
+    assert!(!lesson.contains("Every wire has one number"));
+    assert!(lesson.contains("two different nets that share one"));
+
+    let (_dir, d) = starter();
+    let project = d.app.backend.document().unwrap().project();
+    let mut count: std::collections::BTreeMap<String, usize> = Default::default();
+    for w in project.wires() {
+        if let Some(n) = w.number.clone().filter(|n| !n.is_empty()) {
+            *count.entry(n).or_default() += 1;
+        }
+    }
+    let repeated: Vec<&String> = count
+        .iter()
+        .filter(|(_, c)| **c > 1)
+        .map(|(n, _)| n)
+        .collect();
+    assert!(
+        repeated.len() >= 4,
+        "several numbers sit on more than one wire: {count:?}"
+    );
+    let scheme = novo_numbering::Scheme::load(project);
+    let conflicts = novo_numbering::check(project, &scheme);
+    assert!(
+        conflicts.iter().all(|c| !matches!(
+            c.kind,
+            novo_numbering::ConflictKind::Duplicate | novo_numbering::ConflictKind::Split
+        )),
+        "{conflicts:?}"
+    );
+}

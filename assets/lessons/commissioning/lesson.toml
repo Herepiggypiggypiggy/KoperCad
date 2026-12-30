@@ -38,16 +38,16 @@ De inbedrijfstelmodus maakt van de tekening een afvinklijst. De controles, hun r
 
 [[step]]
 id = "open"
-how = ["Click Commissioning in the switcher at the top, or press {key:view.commissioning}."]
-how_nl = ["Klik bovenin op Commissioning in de schakelaar of druk op {key:view.commissioning}."]
+how = ["Click {ui:switcher.commissioning} in the switcher at the top, or press {key:view.commissioning}."]
+how_nl = ["Klik bovenin op {ui:switcher.commissioning} in de schakelaar of druk op {key:view.commissioning}."]
 title = "Open Commissioning"
 title_nl = "Open Inbedrijfstelling"
 text = """
-Click **Commissioning** in the switcher at the top, or press {key:view.commissioning}. The schematic stays on screen, read-only, and the outline on the left becomes the commissioning tab with four sub-tabs, **Checks**, **Punch**, **Redlines** and **Test**,
+Click {ui:switcher.commissioning} in the switcher at the top, or press {key:view.commissioning}. The schematic stays on screen, read-only, and the outline on the left becomes the commissioning tab with four sub-tabs, **Checks**, **Punch**, **Redlines** and **Test**,
 two progress bars, **Project** and **This page**, and a list of the wires, terminals and devices on the page that have checks.
 """
 text_nl = """
-Klik bovenin op **Commissioning** in de schakelaar, of druk op {key:view.commissioning}. Het schema blijft zichtbaar, alleen-lezen, en het overzicht links wordt het tabblad inbedrijfstelling met vier subtabbladen, **Checks**, **Punch**, **Redlines** en **Test**,
+Klik bovenin op {ui:switcher.commissioning} in de schakelaar, of druk op {key:view.commissioning}. Het schema blijft zichtbaar, alleen-lezen, en het overzicht links wordt het tabblad inbedrijfstelling met vier subtabbladen, **Checks**, **Punch**, **Redlines** en **Test**,
 twee voortgangsbalken, **Project** en **This page**, en een lijst van de draden, klemmen en componenten op de pagina die controles hebben.
 """
 point = { ui = "switcher.commissioning" }

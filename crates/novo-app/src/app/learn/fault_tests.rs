@@ -43,6 +43,13 @@ fn open_at(d: &mut Drive, lesson: &str, until: &str) {
         d.app.learn_skip(&ctx);
         d.frame();
         d.frame();
+        // A step the button does with the pointer takes frames.
+        for _ in 0..600 {
+            if !d.app.learn_hand_busy() {
+                break;
+            }
+            d.frame();
+        }
     }
     assert_eq!(step(d), until, "{lesson} never reached `{until}`");
 }
@@ -599,6 +606,13 @@ fn skip_to(d: &mut Drive, until: &str) {
             return;
         }
         d.app.learn_skip(&ctx);
+        // A step the button does with the pointer takes frames.
+        for _ in 0..600 {
+            if !d.app.learn_hand_busy() {
+                break;
+            }
+            d.frame();
+        }
         d.frame();
         d.frame();
     }
@@ -640,4 +654,63 @@ fn a_proof_after_repair_waits_for_the_learner_to_start_the_line() {
             "{lesson}: {proof} came in by itself"
         );
     }
+}
+
+/// PC2-182: a fault lesson continued after a restart has its live view and the fault the
+/// learner made back, not only its drawing.
+#[test]
+fn continuing_after_a_restart_brings_back_live_and_the_learners_fault() {
+    const LESSON: &str = "alu-323-wrong-phase-order";
+    let (dir, mut d) = drive();
+    open_at(&mut d, LESSON, "meter");
+    for _ in 0..4 {
+        d.frame();
+    }
+    let mut again = Drive::new(&dir.path().join("untitled2"));
+    again.app.learn.reload();
+    again
+        .app
+        .learn
+        .use_progress_file(dir.path().join("learn.json"));
+    again.app.start_lesson(LESSON);
+    for _ in 0..4 {
+        again.frame();
+    }
+    assert_eq!(step(&again), "meter");
+    assert!(again.app.wb.live.on, "live view");
+    assert_eq!(again.app.wb.live.defects.count(), 1, "the swapped phases");
+}
+
+/// PC2-260: a lesson with a page of its own does not open in the workspace the lesson before
+/// left, such as Commissioning.
+#[test]
+fn a_lesson_with_its_own_page_opens_on_the_schematic() {
+    use crate::app::workspace::Workspace;
+    let (_dir, mut d) = drive();
+    d.app.start_lesson("alu-323-wrong-phase-order");
+    d.frame();
+    d.app.switch_workspace(Workspace::Commissioning);
+    d.frame();
+    assert_eq!(d.app.workspace(), Workspace::Commissioning);
+    d.app.start_lesson("alu-313-reuse-parts");
+    d.frame();
+    d.frame();
+    assert_eq!(d.app.workspace(), Workspace::Schematic);
+}
+
+/// A single click on a fuse's badge only picks it, so the button has to double-click to pull it.
+#[test]
+fn do_it_for_me_pulls_a_fuse() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "measure-dead", "off");
+    // One press only: a second press of a button that could not do the step moves on anyway.
+    let ctx = d.ctx.clone();
+    d.app.learn_skip(&ctx);
+    for _ in 0..600 {
+        d.frame();
+        if step(&d) != "off" {
+            break;
+        }
+    }
+    assert_eq!(step(&d), "test-tester", "the fuses of -F1 are still in");
 }

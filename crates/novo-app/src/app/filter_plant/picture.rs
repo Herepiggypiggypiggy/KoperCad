@@ -200,8 +200,9 @@ pub(super) fn plant(ui: &mut egui::Ui, b: &Bound) {
             "UV off"
         };
         say(
-            pos2(lamp.center().x, lamp.top() - 2.0),
-            Align2::CENTER_BOTTOM,
+            // The lamp sits at the right edge: centred, "UV warms up" lost its last letter.
+            pos2(lamp.right(), lamp.top() - 2.0),
+            Align2::RIGHT_BOTTOM,
             words.to_owned(),
             ink,
         );

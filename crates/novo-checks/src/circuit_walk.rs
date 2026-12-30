@@ -46,7 +46,7 @@ fn device_of(symbol: &SymbolInstance) -> Option<DeviceId> {
 }
 
 /// A fuse or breaker: the circuit ends at its line pins.
-fn breaks_short_circuits(symbol: &SymbolInstance) -> bool {
+pub(crate) fn breaks_short_circuits(symbol: &SymbolInstance) -> bool {
     protects_against_overload(symbol) && !overload_relay(symbol)
 }
 
@@ -88,8 +88,7 @@ fn load_current(project: &Project, device: DeviceId, kind: Load) -> Option<f64> 
         // only a stated full-load current counts.
         Load::Coil => None,
         Load::Other => stated(keys::FLC_A),
-        Load::Motor => project
-            .rated_current_a(device)
+        Load::Motor => crate::calc_checks::rating_a(project, device)
             .filter(|a| *a > 0.0)
             .or_else(|| stated(keys::FLC_A))
             .or_else(|| {
@@ -115,6 +114,41 @@ pub(crate) fn conductors(
     device: DeviceId,
     symbols: &[&SymbolInstance],
 ) -> Vec<Conductor> {
+    walk(project, netlist, piece, device, symbols, None)
+}
+
+/// The conductors on the output side of a frequency converter: the walk starts
+/// at its motor terminals `U V W` and takes none of its supply wiring.
+pub(crate) fn drive_output_conductors(
+    project: &Project,
+    netlist: &Netlist,
+    piece: &HashMap<Endpoint, usize>,
+    device: DeviceId,
+    symbols: &[&SymbolInstance],
+) -> Vec<Conductor> {
+    fn output(s: &SymbolInstance) -> Vec<u16> {
+        (0u16..)
+            .zip(&s.pins)
+            .filter(|(_, p)| matches!(p.name.trim(), "U" | "V" | "W"))
+            .map(|(i, _)| i)
+            .collect()
+    }
+    walk(project, netlist, piece, device, symbols, Some(output))
+}
+
+/// The pins of a symbol to start a walk at.
+type StartPins = fn(&SymbolInstance) -> Vec<u16>;
+
+/// `from`: the pins to start at; `None` starts at the load side of a protective
+/// device and takes every wire that lands on it.
+fn walk(
+    project: &Project,
+    netlist: &Netlist,
+    piece: &HashMap<Endpoint, usize>,
+    device: DeviceId,
+    symbols: &[&SymbolInstance],
+    from: Option<StartPins>,
+) -> Vec<Conductor> {
     // The piece each net was first jumped from: a jump from a second piece
     // reaches what is left, further ones add nothing (a big net would
     // otherwise cost the square of its size).
@@ -136,9 +170,12 @@ pub(crate) fn conductors(
                 break;
             };
             // The wire landing on any pin of the device is its own.
-            wires.extend(project.wires_at(Endpoint::pin(s.id, index)));
+            if from.is_none() {
+                wires.extend(project.wires_at(Endpoint::pin(s.id, index)));
+            }
         }
-        for pin in load_pins(s) {
+        let start = from.map_or_else(|| load_pins(s).collect(), |f| f(s));
+        for pin in start {
             let e = Endpoint::pin(s.id, pin);
             best.insert(e, (0, 0));
             queue.push(Reverse(((0, 0), e)));

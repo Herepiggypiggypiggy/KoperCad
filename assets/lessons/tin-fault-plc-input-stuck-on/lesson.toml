@@ -49,7 +49,7 @@ The operator says: the conveyor counts parts when the belt is empty. Nothing is 
 text_nl = """
 De bediener zegt: de transportband telt producten terwijl de band leeg is. Er staat niets voor de naderingssensoren. In het schema zit een fout en je hoort niet waar.
 """
-plant = [ { defect = "plc_input_stuck_on", at = "-A2:1" } ]
+plant = [ { defect = "plc_input_stuck_on", at = "-A2" } ]
 
 [[step]]
 id = "look"

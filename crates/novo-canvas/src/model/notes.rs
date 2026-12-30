@@ -1321,19 +1321,20 @@ impl PageScene {
             }
             let mut placed = 0;
             for want in self.pin_labels[&id].clone() {
-                let alt = want.alt.as_deref().cloned();
-                let mut first = want;
-                first.alt = None;
-                // Beside the lead, else on its other side, else slid along the lead, so a
-                // crowded pin still shows its name (a printed drawing has no hover).
-                let mut spots = vec![first.clone()];
-                spots.extend(alt.clone());
+                // The places the name asks for, each naming the next.
+                let mut spots = Vec::new();
+                let mut next = Some(want);
+                while let Some(mut spot) = next {
+                    next = spot.alt.take().map(|a| *a);
+                    spots.push(spot);
+                }
+                // Then the same places slid along the lead: a box symbol with its pins on its edge
+                // has room only above, further out.
+                let asked = spots.clone();
                 for shift in [1.6_f32, 3.2] {
-                    spots.extend(self.slid_along_lead(id, &first, shift));
-                    spots.extend(
-                        alt.as_ref()
-                            .and_then(|a| self.slid_along_lead(id, a, shift)),
-                    );
+                    for spot in &asked {
+                        spots.extend(self.slid_along_lead(id, spot, shift));
+                    }
                 }
                 for cand in spots {
                     let obstacles = crate::note_place::Obstacles {

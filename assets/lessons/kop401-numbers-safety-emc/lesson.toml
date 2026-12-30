@@ -178,11 +178,11 @@ Het filter van een regelaar en het scherm van zijn motorkabel hebben een laagohm
 """
 how = [
   "Click drive -U1, then click Inspector to open it. Under All properties, at the bottom, read emc.bonded.",
-  "Do the same for drive -U2.",
+  "Do the same for drive -U2. It has no emc.bonded line at all: nobody has stated it, which is not the same as a yes. Count it as unknown, not as good.",
 ]
 how_nl = [
   "Klik op regelaar -U1 en klik dan op Inspector om die te openen. Lees onderaan, onder All properties, emc.bonded.",
-  "Doe hetzelfde voor regelaar -U2.",
+  "Doe hetzelfde voor regelaar -U2. Die heeft helemaal geen regel emc.bonded: niemand heeft het vastgelegd, en dat is niet hetzelfde als ja. Tel hem als onbekend, niet als goed.",
 ]
 manual = "a looking step: the learner reads a list, nothing a script can tick"
 

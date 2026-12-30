@@ -104,11 +104,11 @@ text_nl = """
 Dien de kabel in waarvan het scherm aan de motorkant niet is aangesloten, met de soort EMC.
 """
 how = [
-  "Click the device, then press {ui:review.use_selection}.",
+  "Click the cable, then press {ui:review.use_selection}.",
   "Pick a kind and press {ui:review.add}.",
 ]
 how_nl = [
-  "Klik het apparaat aan en druk op {ui:review.use_selection}.",
+  "Klik de kabel aan en druk op {ui:review.use_selection}.",
   "Kies een soort en druk op {ui:review.add}.",
 ]
 hints = [
@@ -195,11 +195,11 @@ text_nl = """
 Dien de kabel van de afzuigventilator in, die te dun is voor wat hij voedt, met de soort Calculation.
 """
 how = [
-  "Click the device, then press {ui:review.use_selection}.",
+  "Click the cable, then press {ui:review.use_selection}.",
   "Pick a kind and press {ui:review.add}.",
 ]
 how_nl = [
-  "Klik het apparaat aan en druk op {ui:review.use_selection}.",
+  "Klik de kabel aan en druk op {ui:review.use_selection}.",
   "Kies een soort en druk op {ui:review.add}.",
 ]
 hints = [

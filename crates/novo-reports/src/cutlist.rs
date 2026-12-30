@@ -77,6 +77,12 @@ impl CutList {
             _ => self.ferrule_mm,
         }
     }
+
+    /// The length to cut: the routed length plus the termination allowance at
+    /// both ends. Every document that says "cut" goes through here.
+    pub(crate) fn cut_mm(&self, route_mm: f64, cross_section_mm2: Option<f64>) -> f64 {
+        route_mm + 2.0 * self.end_allowance_mm(cross_section_mm2)
+    }
 }
 
 /// The summary's title with the number of wires listed: every wire the
@@ -86,7 +92,7 @@ pub(crate) const CUT_LIST_COUNT_TITLE: &str =
 
 /// The largest cross-section named in a wire-list cell: a number, or a text
 /// of several (`0.75, 1.5`) when a daisy chain mixes wires.
-fn cross_section(cell: &Cell) -> Option<f64> {
+pub(crate) fn cross_section(cell: &Cell) -> Option<f64> {
     match cell {
         Cell::Number(v) => Some(*v),
         Cell::Int(v) => Some(*v as f64),
@@ -232,7 +238,7 @@ impl Report for CutList {
             );
             let mut total = 0.0;
             for w in group {
-                let cut = w.length + allowance(w);
+                let cut = this.cut_mm(w.length, w.section);
                 // A core is cut from the cable, which is bought once.
                 if w.cable.is_empty() {
                     total += cut;
