@@ -21,15 +21,16 @@ click 420 330
 wait 10
 expect "1 machine"
 expect "Fault current at this board"
-expect "assumed: no routed connection"
+expect "feeder length not entered"
 shot board
-# The site as it starts generates.
+# The site as it starts generates; the board is left undrawn until its feeder is known.
 click_text "Generate…"
 wait 10
+expect "its circuits are not drawn"
 shot default-preview
 click_text "Cancel"
 wait 10
-# The default 25 m feeder is within the breakers; a 10 m one is not.
+# A short entered feeder is refused.
 click 1362 595
 click 1362 595
 wait 5

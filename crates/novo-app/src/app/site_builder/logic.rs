@@ -575,7 +575,9 @@ pub(in crate::app) fn desired(site: &Site) -> (Vec<Desired>, BTreeMap<String, Pa
             &page.hash_text(),
         ));
         pages.insert(format!("{}:{}", i.id, key), page);
-        if let Some(g) = i.wizard.get("generator").filter(|_| machine::draws(i)) {
+        if let Some(g) = i.wizard.get("generator").filter(|_| machine::draws(i))
+            && !super::board_feed::undrawn(site, i)
+        {
             want.push(Desired::new(
                 Owner::Instance(i.id),
                 PROJECT_KEY,

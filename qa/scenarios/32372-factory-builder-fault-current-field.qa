@@ -22,7 +22,7 @@ wait 10
 expect "Fault current at the main switchboard"
 expect "Assumed: a typical value"
 shot assumed
-# The default 25 m feeder is within the breakers; a 10 m one is not.
+# A short entered feeder is refused.
 click 958 591
 click 958 591
 wait 5
