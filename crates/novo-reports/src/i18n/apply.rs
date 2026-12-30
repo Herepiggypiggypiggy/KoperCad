@@ -347,6 +347,9 @@ pub const FIXED_CELL_TEXTS: &[&str] = &[
     "Load per eye bolt",
     "two bolts, slings at 60\u{b0}",
     "Devices' centre of weight",
+    "Estimated part",
+    "Before lifting",
+    "weigh it before lifting over people",
     "One person can carry it.",
     "Two people, or a trolley.",
     "Use a lifting device on the enclosure's eye bolts or a pallet truck.",
@@ -370,7 +373,6 @@ pub const FIXED_CELL_TEXTS: &[&str] = &[
     "Kitting: pick list",
     "a check failed",
     "Series",
-    "Protection",
     "Article",
     "with door",
     "none",
@@ -383,6 +385,7 @@ pub const FIXED_CELL_TEXTS: &[&str] = &[
 /// Fixed cell texts with project numbers or names filled in, as `{name}`
 /// patterns.
 pub const FIXED_CELL_PATTERNS: &[&str] = &[
+    "{e} of {t} kg is estimated",
     "{name}: not rated yet",
     "{id}: An answer is off its scale",
     "{id}: No measure listed",

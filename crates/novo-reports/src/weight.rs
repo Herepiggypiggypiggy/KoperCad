@@ -318,22 +318,32 @@ fn section(cabinet: &Structure, layout: Option<&CabinetLayout>, items: &[Item]) 
             "estimate",
         );
     }
+    if estimated > 0.0 {
+        // The advice above rests on these, so the sheet says so itself.
+        line(
+            "Estimated part",
+            format!("{estimated:.0} of {total:.0} kg is estimated"),
+            None,
+            "estimate",
+        );
+    }
+    line(
+        "Before lifting",
+        "weigh it before lifting over people".into(),
+        None,
+        "own rule",
+    );
     let on_plate: Vec<_> = items
         .iter()
         .filter_map(|i| i.at.map(|at| (i.kg, at)))
         .collect();
     let mass: f64 = on_plate.iter().map(|(kg, _)| kg).sum();
-    if let Some(l) = layout
-        && mass > 0.0
-    {
+    if layout.is_some() && mass > 0.0 {
         let x = on_plate.iter().map(|(kg, at)| kg * at.0).sum::<f64>() / mass;
         let y = on_plate.iter().map(|(kg, at)| kg * at.1).sum::<f64>() / mass;
         line(
             "Devices' centre of weight",
-            format!(
-                "{x:.0} mm from the left, {y:.0} mm from the top of a {:.0} x {:.0} plate",
-                l.plate.width, l.plate.height
-            ),
+            format!("{x:.0} mm from left, {y:.0} mm from top"),
             None,
             "estimate",
         );
@@ -407,6 +417,8 @@ mod tests {
         assert_eq!(total[3], "estimate");
         assert!(row(&rows, "Lifting")[1].contains("lifting device"));
         assert!(rows.iter().any(|r| r[0] == "Load per eye bolt"));
+        assert!(row(&rows, "Estimated part")[1].ends_with("kg is estimated"));
+        assert!(row(&rows, "Before lifting")[1].contains("weigh it"));
     }
 
     #[test]

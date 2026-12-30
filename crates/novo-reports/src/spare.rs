@@ -110,14 +110,7 @@ impl Report for SpareCapacity {
                 for f in ducts {
                     let name = names.get(&f.duct).map(String::as_str).unwrap_or("?");
                     let note = if f.ratio > 1.0 { "overfull" } else { "" };
-                    row(
-                        &mut s,
-                        &format!("Duct {name}"),
-                        f.capacity_mm2,
-                        f.used_mm2,
-                        "mm²",
-                        note,
-                    );
+                    row(&mut s, name, f.capacity_mm2, f.used_mm2, "mm²", note);
                 }
             }
 

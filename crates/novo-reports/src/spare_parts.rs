@@ -53,6 +53,20 @@ impl Kind {
     }
 }
 
+/// The class of a part under a Q tag, from its lower-case description.
+fn q_kind(text: &str) -> Kind {
+    let has = |words: &[&str]| words.iter().any(|w| text.contains(w));
+    if has(&["contactor"]) {
+        Kind::Switching
+    } else if has(&["breaker", "protect", "residual current", "overload"]) {
+        Kind::Protection
+    } else if has(&["switch", "disconnector", "isolator"]) {
+        Kind::Control
+    } else {
+        Kind::Switching
+    }
+}
+
 /// The class of a device's part, `None` for what is not worth a spare.
 fn kind_of(device: &Device, part: &Part) -> Option<Kind> {
     let text = part.description.to_lowercase();
@@ -66,7 +80,9 @@ fn kind_of(device: &Device, part: &Part) -> Option<Kind> {
     let letter = device.tag.product.last()?.chars().next()?;
     Some(match letter.to_ascii_uppercase() {
         'F' => Kind::Protection,
-        'K' | 'Q' => Kind::Switching,
+        'K' => Kind::Switching,
+        // Q covers breakers, main switches and contactors alike, so the part says which.
+        'Q' => q_kind(&text),
         'P' | 'H' => Kind::Lamp,
         'S' => Kind::Control,
         'G' => Kind::Supply,
@@ -158,5 +174,12 @@ mod tests {
         assert_eq!(Kind::Switching.stock(1), 1);
         assert_eq!(Kind::Switching.stock(21), 3);
         assert_eq!(Kind::Supply.stock(4), 1);
+    }
+
+    #[test]
+    fn a_q_tag_is_classed_by_what_the_part_is() {
+        assert_eq!(q_kind("contactor s00, 3 pole"), Kind::Switching);
+        assert_eq!(q_kind("motor protective circuit breaker"), Kind::Protection);
+        assert_eq!(q_kind("main switch, 3 pole, 63 a"), Kind::Control);
     }
 }

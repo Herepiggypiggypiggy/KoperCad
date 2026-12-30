@@ -64,24 +64,9 @@ impl Report for EnclosureSheet {
 
 fn section(project: &Project, cabinet: &Structure) -> Section {
     let tag = cabinet.tag.to_string();
-    let mut s = Section::new(
-        &tag,
-        &format!("{tag}  Enclosure order sheet"),
-        vec![
-            Column::new("item", "Item", 28.0),
-            Column::new("value", "Value", 32.0),
-            Column::new("note", "Note", 30.0),
-        ],
-    );
+    let mut rows: Vec<(String, String, String)> = Vec::new();
     let mut row = |item: &str, value: String, note: &str| {
-        s.push(
-            vec![
-                Cell::Text(item.to_owned()),
-                Cell::text(value),
-                Cell::text(note),
-            ],
-            vec![],
-        );
+        rows.push((item.to_owned(), value, note.to_owned()));
     };
     let layout = load(project, cabinet.id);
     let spec = EnclosureSpec::read(&cabinet.properties);
@@ -92,7 +77,7 @@ fn section(project: &Project, cabinet: &Structure) -> Section {
         row("Series", spec.series.clone(), "");
     }
     if !spec.ip.is_empty() {
-        row("Protection", spec.ip.clone(), "");
+        row("Degree of protection (IP)", spec.ip.clone(), "");
     }
     match layout.as_ref().and_then(|l| l.enclosure) {
         Some(e) => {
@@ -153,6 +138,23 @@ fn section(project: &Project, cabinet: &Structure) -> Section {
             format!("{shape} at {:.0}, {:.0}", o.x, o.y),
             &o.surface,
         );
+    }
+    // A Note column with nothing in it is left out.
+    let noted = rows.iter().any(|(_, _, note)| !note.is_empty());
+    let mut columns = vec![
+        Column::new("item", "Item", 28.0),
+        Column::new("value", "Value", 32.0),
+    ];
+    if noted {
+        columns.push(Column::new("note", "Note", 30.0));
+    }
+    let mut s = Section::new(&tag, &format!("{tag}  Enclosure order sheet"), columns);
+    for (item, value, note) in rows {
+        let mut cells = vec![Cell::Text(item), Cell::text(value)];
+        if noted {
+            cells.push(Cell::text(note));
+        }
+        s.push(cells, vec![]);
     }
     s
 }
