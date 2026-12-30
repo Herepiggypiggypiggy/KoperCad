@@ -663,7 +663,7 @@
       "note": "both main contactors in again"
     },
     {
-      "t": 27.4,
+      "t": 33.1,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -673,7 +673,7 @@
       "note": "the main key is still held: the main contactor stays out"
     },
     {
-      "t": 28.3,
+      "t": 33.5,
       "do": "operate",
       "device": "-A1",
       "pin": "M1",
@@ -681,7 +681,7 @@
       "note": "main key released on the radio"
     },
     {
-      "t": 28.7,
+      "t": 33.9,
       "do": "operate",
       "device": "-A1",
       "pin": "M1",
@@ -689,7 +689,7 @@
       "note": "main key pressed again"
     },
     {
-      "t": 31.4,
+      "t": 37.1,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -699,7 +699,7 @@
       "note": "the main key is still held: the main contactor stays out"
     },
     {
-      "t": 32.8,
+      "t": 37.6,
       "do": "operate",
       "device": "-A1",
       "pin": "M1",
@@ -707,7 +707,7 @@
       "note": "main key released on the radio"
     },
     {
-      "t": 33.2,
+      "t": 38.2,
       "do": "operate",
       "device": "-A1",
       "pin": "M1",
@@ -715,7 +715,7 @@
       "note": "main key pressed again"
     },
     {
-      "t": 38.4,
+      "t": 44.1,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -725,7 +725,7 @@
       "note": "the main key is still held: the main contactor stays out"
     },
     {
-      "t": 39.1,
+      "t": 44.5,
       "do": "operate",
       "device": "-A1",
       "pin": "M1",
@@ -733,7 +733,7 @@
       "note": "main key released on the radio"
     },
     {
-      "t": 39.5,
+      "t": 44.9,
       "do": "operate",
       "device": "-A1",
       "pin": "M1",
