@@ -421,7 +421,8 @@ pub(super) const MAIN_SWITCH_A: [u32; 10] =
 
 /// Cables 5G150 mm2 in parallel above the 400 A switch (planning values, not read from an
 /// installation standard: about 300 A per cable, to be checked). The page draws one line for all
-/// of them; the cable's length, the cable list and the bill of materials carry the real count.
+/// of them; the property `parallel` on the cable and its phase wires carries the real count (the cable
+/// list, the bill of materials and the calculations read it); the length stays that of one run.
 pub(super) fn parallel_cables(rated_a: u32) -> u32 {
     rated_a.div_ceil(300).max(2)
 }

@@ -263,14 +263,7 @@ fn estimated_od_mm(cores: usize, section_mm2: Option<f64>, shielded: bool) -> Op
     if cores <= 1 {
         return Some(d);
     }
-    let bundle = match cores {
-        2 => 2.0,
-        3 => 2.155,
-        4 => 2.414,
-        5 => 2.701,
-        6 | 7 => 3.0,
-        n => (n as f64 / 0.6).sqrt(),
-    };
+    let bundle = bundle_factor(cores);
     // Screened signal cables (LiYCY type) have a thinner sheath than power cables.
     let sheath = if shielded {
         0.2 + 0.12 * d
@@ -278,6 +271,28 @@ fn estimated_od_mm(cores: usize, section_mm2: Option<f64>, shielded: bool) -> Op
         0.3 + 0.4 * d
     };
     Some(d * bundle + 2.0 * sheath)
+}
+
+/// The diameter of the circle around `n` equal round bodies, as a multiple of one body (round packing up
+/// to seven, about 60% area packing beyond).
+fn bundle_factor(n: usize) -> f64 {
+    match n {
+        0 | 1 => 1.0,
+        2 => 2.0,
+        3 => 2.155,
+        4 => 2.414,
+        5 => 2.701,
+        6 | 7 => 3.0,
+        n => (n as f64 / 0.6).sqrt(),
+    }
+}
+
+/// How many equal cables run side by side as one (the property `parallel`, 1 when absent).
+fn parallel_count(props: &novo_core::Properties) -> usize {
+    match props.get("parallel") {
+        Some(Value::Float(p)) if *p >= 1.0 => p.round() as usize,
+        _ => 1,
+    }
 }
 
 /// The named entries of an enclosure (`entry.<name>` properties) and what could not be read.
@@ -324,6 +339,12 @@ pub fn cable_need(project: &Project, cable: novo_core::CableId, near: Point) -> 
             shielded,
         )
     });
+    // Cables in parallel pass the wall together in one opening: the circle around the bundle of equal
+    // cables (the same packing figures as for the cores of one cable).
+    let od = match (od, parallel_count(&c.properties)) {
+        (Some(od), n) if n > 1 => Some((od * bundle_factor(n)).ceil()),
+        (od, _) => od,
+    };
     Some(CableNeed {
         tag: c.tag.to_string(),
         od_mm: od,

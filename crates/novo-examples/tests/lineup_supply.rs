@@ -58,7 +58,10 @@ fn a_630_a_supply_carries_three_cables_in_the_cable_list_and_the_bill() {
         .wires()
         .filter(|w| w.properties.contains_key("parallel"))
         .count();
-    assert_eq!(wires, 3);
+    assert_eq!(
+        wires, 9,
+        "three phases before X0, from X0 to Q0 and behind Q0"
+    );
     use novo_reports::Report;
     // Both cable reports say three cables, not one of 36 m.
     for out in [
@@ -101,12 +104,26 @@ fn a_630_a_supply_carries_three_cables_in_the_cable_list_and_the_bill() {
         .unwrap_or_else(|| panic!("no 5G150 line in the bill: {csv}"));
     assert!(line.contains("36"), "the bill carries 36 m: {line}");
     assert_eq!(cable.length_m, Some(12.0));
+    // The three cables pass the wall in one opening that holds the circle around them: 2.155 times one
+    // cable (54.6 mm for the 5G150), so at least 117.7 mm, not the 105 mm of the square-root rule.
+    let tag = cable.tag.to_string();
+    let hole = doc
+        .project()
+        .structures()
+        .flat_map(|s| novo_routing::entry::entries(doc.project(), s.id).0)
+        .find(|e| e.cables.contains(&tag))
+        .map(|e| e.size.hole_mm())
+        .expect("the supply cable has an entry");
+    assert!(
+        hole >= 117.7,
+        "the bundle needs 117.7 mm, the hole is {hole}"
+    );
     assert!(
         cable.description.contains("3 cables in parallel"),
         "{}",
         cable.description
     );
-    // One cable's cross-section is on the cores; the count is in the length and the description.
+    // One cable's cross-section is on the cores; the count is in the `parallel` property and the description.
     assert!(
         cable
             .cores
@@ -172,7 +189,8 @@ fn a_400_a_supply_stays_one_cable() {
     assert_eq!(cable.length_m, Some(12.0));
 }
 
-/// Every size of the planning ladder builds as a whole project: a switch of 2000 A or more once
+/// Every reachable size of the planning ladder (4000 A needs 56 drives of 37 kW, above the 48 feeders
+/// the generator takes) builds as a whole project: a switch of 2000 A or more once
 /// failed on the wall entry for the trunking (hole above the limit).
 #[test]
 fn the_ladder_builds_as_whole_projects_with_a_clean_supply() {

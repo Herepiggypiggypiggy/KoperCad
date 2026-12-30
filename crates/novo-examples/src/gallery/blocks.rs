@@ -110,6 +110,8 @@ pub fn supply_page(
         (40.0, 78.0),
         &format!("{cab}-Q0"),
     );
+    // The phase wires of the supply run: before the terminals, X0 to Q0 and behind Q0.
+    let mut phase_wires: Vec<novo_core::WireId> = supply_wires.iter().take(3).copied().collect();
     for (i, t) in tb.iter().take(3).enumerate() {
         let pole = ["1", "3", "5"][i];
         let corners: &[(f64, f64)] = match i {
@@ -121,12 +123,13 @@ pub fn supply_page(
         if !trunk {
             kit.set_mm2(w, mm2);
         }
+        phase_wires.push(w);
     }
     kit.describe(&format!("{cab}-Q0"), "Main switch");
     for (i, pot) in [p.l1, p.l2, p.l3].into_iter().enumerate() {
         let pin = ["2", "4", "6"][i];
         let f = kit.feed_down(pot, (40.0 + 8.0 * i as f64, 106.0));
-        supply_wire(kit, (q0, pin), (f, "1"), mm2, trunk);
+        phase_wires.push(supply_wire(kit, (q0, pin), (f, "1"), mm2, trunk));
     }
     let fl = kit.feed(p.l1, (120.0, 68.0));
     let fnn = kit.feed(p.n, (128.0, 68.0));
@@ -166,15 +169,15 @@ pub fn supply_page(
         },
     )?;
     if parallel > 1 {
-        // The run is 12 m long, each of the cables; the calculations read `parallel` on the wires
-        // (the phase impedance is divided by it) and the bill of materials multiplies the length
+        // The run is 12 m long, each of the cables; the calculations read `parallel` on the phase wires
+        // (before X0, X0 to Q0 and behind Q0: the phase impedance is divided by it) and the bill of materials multiplies the length
         // by it on the cable.
         let n = f64::from(parallel);
         kit.tx.update::<novo_core::Cable>(supply, |c| {
             c.properties
                 .insert("parallel".into(), novo_core::Value::Float(n));
         })?;
-        for w in supply_wires.iter().take(3) {
+        for w in &phase_wires {
             kit.tx.update::<novo_core::Wire>(*w, |w| {
                 w.properties
                     .insert("parallel".into(), novo_core::Value::Float(n));
