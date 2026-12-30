@@ -727,8 +727,8 @@ text = "Certificates"
 text_nl = "Certificaten"
 
 [certificate_none]
-text = "Complete every lesson of a course, without skipping a step, to get its certificate."
-text_nl = "Rond elke les van een cursus af, zonder een stap over te slaan, om het certificaat te krijgen."
+text = "Complete every lesson of a course yourself, without skipping a step or using Do it for me, to get its certificate."
+text_nl = "Rond elke les van een cursus zelf af, zonder een stap over te slaan of Doe het voor mij te gebruiken, om het certificaat te krijgen."
 
 [certificate_name]
 text = "Name on certificate"
@@ -758,6 +758,10 @@ text_nl = "Hierbij wordt verklaard dat"
 text = "completed all {n} lessons of"
 text_nl = "alle {n} lessen heeft afgerond van"
 
+[certificate_completed_one]
+text = "completed the lesson of"
+text_nl = "de les heeft afgerond van"
+
 [certificate_more]
 text = "and {n} more"
 text_nl = "en nog {n}"
@@ -767,8 +771,8 @@ text = "Issued {date}"
 text_nl = "Uitgegeven op {date}"
 
 [certificate_note]
-text = "A record of practice in KoperCAD's built-in lessons. It is not a trade or safety qualification."
-text_nl = "Een verslag van oefening in de ingebouwde lessen van KoperCAD. Het is geen vakdiploma of veiligheidscertificaat."
+text = "A record of completed lessons in KoperCAD. It is not an accredited qualification."
+text_nl = "Een verslag van afgeronde lessen in KoperCAD. Het is geen erkend diploma of certificaat."
 
 [found_in_steps]
 text = "No lesson is named that. These teach it in their steps."

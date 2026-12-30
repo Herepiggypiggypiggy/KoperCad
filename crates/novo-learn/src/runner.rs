@@ -33,6 +33,8 @@ pub struct Run {
     phase: Phase,
     done: Vec<String>,
     skipped: Vec<String>,
+    /// "Do it for me" did something in this run.
+    helped: bool,
     events: BTreeSet<Event>,
     /// A step whose check holds only by something being absent (`not coil_on`) ticks only after
     /// the thing was seen present since the step opened: the person made the change.
@@ -56,6 +58,7 @@ impl Run {
             phase: Phase::Active,
             done: Vec::new(),
             skipped: Vec::new(),
+            helped: false,
             events: BTreeSet::new(),
             armed: false,
             revisit: false,
@@ -106,6 +109,7 @@ impl Run {
             phase,
             done,
             skipped,
+            helped: false,
             events: BTreeSet::new(),
             armed: false,
             revisit: false,
@@ -140,6 +144,15 @@ impl Run {
 
     pub fn skipped(&self) -> &[String] {
         &self.skipped
+    }
+
+    /// Whether "Do it for me" did part of this run.
+    pub fn helped(&self) -> bool {
+        self.helped
+    }
+
+    pub fn mark_helped(&mut self) {
+        self.helped = true;
     }
 
     /// Whether this step ticked or was skipped, for the card's list.
@@ -290,6 +303,7 @@ impl Run {
     pub fn restart(&mut self) {
         self.done.clear();
         self.skipped.clear();
+        self.helped = false;
         self.open(0);
     }
 

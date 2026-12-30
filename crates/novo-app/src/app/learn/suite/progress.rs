@@ -87,13 +87,17 @@ impl NovoApp {
                         });
                         bar(ui, done, lessons.len());
                         ui.weak(format!("{done}/{}", lessons.len()));
-                        if let Some(date) = date {
+                    });
+                    // Under the bar, on its own line.
+                    if let Some(date) = date {
+                        ui.horizontal(|ui| {
+                            named(ui, &mut |_| {});
                             ui.weak(
                                 self.learn
                                     .say_with("progress_level_done", &[("date", date)]),
                             );
-                        }
-                    });
+                        });
+                    }
                 };
                 // Each lesson counts in one row, so the rows add up to the total above.
                 for (programme, lessons) in catalog.level_rows(progress, drafts) {
@@ -136,10 +140,14 @@ impl NovoApp {
                             .map(|p| catalog.path_lessons(p, false).collect())
                             .unwrap_or_default();
                         let title = format!("{} {}", course.code, course.title(lang));
-                        earned.extend(certificate(title, lessons));
+                        if catalog.course_written(course) {
+                            earned.extend(certificate(title, lessons));
+                        }
                     }
                     let title = programme.title(lang).to_owned();
-                    earned.extend(certificate(title, catalog.level_lessons(programme)));
+                    if catalog.level_written(programme) {
+                        earned.extend(certificate(title, catalog.level_lessons(programme)));
+                    }
                 }
                 if earned.is_empty() {
                     ui.weak(self.learn.say("certificate_none"));

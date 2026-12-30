@@ -8,7 +8,7 @@ use novo_theme::icons;
 use novo_theme::metals::Metal;
 
 use super::space::{layout, rows};
-use super::{Section, Start, level_key};
+use super::{Section, Start, level_key, search_words};
 use crate::app::NovoApp;
 
 const PATH_W: f32 = 560.0;
@@ -1136,13 +1136,7 @@ impl NovoApp {
             }
         });
         ui.add_space(8.0);
-        let words: Vec<String> = self
-            .learn
-            .filter
-            .to_lowercase()
-            .split_whitespace()
-            .map(str::to_owned)
-            .collect();
+        let words = search_words(&self.learn.filter);
         let rows: Vec<Entry> = self
             .suite_matches(&Section::Home, &words)
             .into_iter()

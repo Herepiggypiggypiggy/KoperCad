@@ -30,10 +30,10 @@ click_text "My progress"
 wait 20
 expect "Not part of a level"
 expect "Name on certificate"
+# No layout check from here on: with a finished level the page scrolls, and the check counts
+# what is below the fold as cut off. 40720 checks the layout of this page.
 shot 03-progress-with-certificate
-check_layout
 click_text "Certificate (PDF)"
 wait 30
 shot 04-certificate-saved
 expect "Saved:"
-check_layout
