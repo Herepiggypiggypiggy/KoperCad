@@ -15,6 +15,9 @@ click_text "Route all"
 wait 30
 click 570 306
 wait 20
+# The pointer off the plate, so what stays lit is what is picked.
+move 300 700
+wait 10
 shot wire-picked-on-plate
 # The drawing turned to the wire's page and has it picked.
 drag 500 605 500 330

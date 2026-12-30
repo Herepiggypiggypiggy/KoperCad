@@ -12,6 +12,9 @@ click_text "Route all"
 wait 30
 click 976 291
 wait 20
+# The pointer off the plate, so what stays lit is what is picked.
+move 300 900
+wait 10
 shot wire-on-plate-and-drawing
 # Bring the drawing forward: its inspector names the wire it has picked.
 click 700 574
