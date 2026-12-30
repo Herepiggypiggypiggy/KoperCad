@@ -791,10 +791,13 @@ fn one_click_on_the_plate_picks_one_thing() {
 
     // Ctrl on a run over a device adds the wire and not the device under it.
     let held = egui::Modifiers::COMMAND;
+    // And the duct that was selected stays.
+    let duct = ducts_along(project_of(&d), enclosure)[0].id.raw();
     let mut added = 0;
     for spot in on_a_device {
         d.app.cabinet.picked_wire = None;
         d.app.cabinet.view.selection.clear();
+        d.app.cabinet.rails.selected = Some(duct);
         frames(&mut d);
         let canvas = d.app.cabinet.canvas_rect.unwrap();
         let at = d.app.cabinet.view.viewport.world_to_screen(spot);
@@ -817,7 +820,185 @@ fn one_click_on_the_plate_picks_one_thing() {
         if plate(&d.app).1.is_some() {
             added += 1;
             assert_eq!(plate(&d.app).0, BTreeSet::new(), "a device at {spot:?}");
+            assert_eq!(d.app.cabinet.rails.selected, Some(duct), "at {spot:?}");
         }
     }
     assert!(added > 0, "no Ctrl+click reached a run");
+}
+
+fn project_of(d: &Drive) -> &novo_core::Project {
+    d.app.backend.document().unwrap().project()
+}
+
+/// The level wire ducts of an enclosure.
+fn ducts_along(project: &novo_core::Project, at: novo_core::StructureId) -> Vec<&novo_core::Rail> {
+    project
+        .all::<novo_core::Rail>()
+        .filter(|r| r.structure == at && r.kind == novo_core::RailKind::Duct && !r.vertical)
+        .collect()
+}
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Tool {
+    Trim,
+    Entries,
+    Menu,
+}
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum On {
+    Wire,
+    Device,
+    Duct,
+}
+
+/// What is picked on the plate: devices, the duct or rail, and the wire.
+fn plate_pick(app: &NovoApp) -> (BTreeSet<u64>, Option<u64>, Option<u64>) {
+    (plate(app).0, app.cabinet.rails.selected, plate(app).1)
+}
+
+/// One real click on the plate of a split with the routes drawn, on a run, a
+/// device or a duct, with and without a tool. Without it the click picks what
+/// it is on; with it nothing picked changes.
+fn tool_row(tool: Tool, on: On) {
+    use crate::app::cabinet::menu::{Face, PlateMenu, Target};
+    use crate::app::cabinet::routes::OverlayCache;
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    frames(&mut d);
+    d.app.open_in_split(Workspace::Cabinet, None, Zone::Right);
+    frames(&mut d);
+    d.app.cabinet.routes = true;
+    frames(&mut d);
+    let project = d.app.backend.document().unwrap().project();
+    let panel = d.app.cabinet.location.as_ref().unwrap();
+    let enclosure = novo_layout::model::panel_enclosure(project, panel)
+        .unwrap()
+        .id;
+    let stored = novo_layout::model::load(project, enclosure).unwrap();
+    let mut cache = OverlayCache::default();
+    let overlay = cache.get(project, enclosure).clone();
+    let inside = |f: &novo_layout::Rect, x: f64, y: f64| {
+        x > f.x && x < f.right() && y > f.y && y < f.bottom()
+    };
+    let ducts = ducts_along(project, enclosure);
+    let duct = ducts[0].id.raw();
+    // How far a point is from the nearest run.
+    let off_runs = |x: f64, y: f64| {
+        overlay
+            .routes
+            .iter()
+            .flat_map(|r| r.lane_points.windows(2))
+            .map(|w| {
+                let (a, b) = (egui::pos2(w[0].0, w[0].1), egui::pos2(w[1].0, w[1].1));
+                let p = egui::pos2(x as f32, y as f32);
+                let along = b - a;
+                let t = ((p - a).dot(along) / along.length_sq().max(1e-6)).clamp(0.0, 1.0);
+                p.distance(a + along * t)
+            })
+            .fold(f32::MAX, f32::min)
+    };
+    // Points of a grid over the plate: the one of the wanted kind furthest from
+    // any run, or for a run, one in a duct and off every device.
+    let spots: Vec<(f64, f64)> = (0..200)
+        .flat_map(|i| (0..200).map(move |j| (f64::from(i) * 3.0, f64::from(j) * 3.0)))
+        .collect();
+    let on_device = |x: f64, y: f64| {
+        stored
+            .placements
+            .iter()
+            .any(|p| inside(&p.footprint(), x, y))
+    };
+    let on_duct = |x: f64, y: f64| {
+        ducts[0].x < x && x < ducts[0].x + ducts[0].length && (y - ducts[0].y).abs() < 8.0
+    };
+    let spot = match on {
+        On::Wire => spots
+            .iter()
+            .copied()
+            .find(|&(x, y)| off_runs(x, y) < 1.0 && on_duct(x, y) && !on_device(x, y)),
+        On::Device => spots
+            .iter()
+            .copied()
+            .filter(|&(x, y)| on_device(x, y))
+            .max_by(|a, b| off_runs(a.0, a.1).total_cmp(&off_runs(b.0, b.1))),
+        On::Duct => spots
+            .iter()
+            .copied()
+            .filter(|&(x, y)| on_duct(x, y) && !on_device(x, y))
+            .max_by(|a, b| off_runs(a.0, a.1).total_cmp(&off_runs(b.0, b.1))),
+    }
+    .expect("a spot of that kind");
+    if on != On::Wire {
+        assert!(off_runs(spot.0, spot.1) > 6.0, "{on:?} spot is on a run");
+    }
+
+    // The click with no tool, then with it, from the same start.
+    for with_tool in [false, true] {
+        d.app.cabinet.view.selection.clear();
+        d.app.cabinet.picked_wire = None;
+        d.app.cabinet.rails.selected = (on != On::Duct).then_some(duct);
+        d.app.cabinet.rails.trim = with_tool && tool == Tool::Trim;
+        d.app.cabinet.entries_open = with_tool && tool == Tool::Entries;
+        frames(&mut d);
+        if with_tool && tool == Tool::Trim && on == On::Duct {
+            d.app.cabinet.rails.selected = Some(duct);
+            frames(&mut d);
+        }
+        if with_tool && tool == Tool::Menu {
+            d.app.cabinet.menu = Some(PlateMenu::new(
+                Face::Plate,
+                Target::Plate,
+                egui::pos2(1.0, 1.0),
+            ));
+        }
+        let before = plate_pick(&d.app);
+        let length = |d: &Drive| ducts_along(project_of(d), enclosure)[0].length;
+        let uncut = length(&d);
+        let canvas = d.app.cabinet.canvas_rect.unwrap();
+        let at = d
+            .app
+            .cabinet
+            .view
+            .viewport
+            .world_to_screen(novo_canvas::vec2(spot.0 as f32, spot.1 as f32));
+        click_at(
+            &mut d,
+            egui::pos2(canvas.left() + at.x, canvas.top() + at.y),
+        );
+        let after = plate_pick(&d.app);
+        if with_tool {
+            assert_eq!(after, before, "{tool:?} on {on:?} changed the pick");
+            // On the duct the tool still works: it cuts, and stays ready to cut again.
+            if tool == Tool::Trim && on != On::Device {
+                assert!(length(&d) < uncut, "the duct was not cut");
+                assert!(d.app.cabinet.rails.trim);
+            }
+        } else {
+            assert_ne!(after, before, "the {on:?} click reaches the plate");
+        }
+    }
+}
+
+macro_rules! tool_rows {
+    ($($name:ident: $tool:ident $on:ident;)*) => {$(
+        #[test]
+        fn $name() {
+            tool_row(Tool::$tool, On::$on);
+        }
+    )*};
+}
+
+tool_rows! {
+    trim_takes_a_click_on_a_wire: Trim Wire;
+    trim_takes_a_click_on_a_device: Trim Device;
+    trim_takes_a_click_on_a_duct: Trim Duct;
+    cable_entries_take_a_click_on_a_wire: Entries Wire;
+    cable_entries_take_a_click_on_a_device: Entries Device;
+    cable_entries_take_a_click_on_a_duct: Entries Duct;
+    an_open_menu_takes_a_click_on_a_wire: Menu Wire;
+    an_open_menu_takes_a_click_on_a_device: Menu Device;
+    an_open_menu_takes_a_click_on_a_duct: Menu Duct;
 }
