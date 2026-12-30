@@ -134,10 +134,10 @@ id = "honest"
 title = "Hand over with the open problems listed"
 title_nl = "Draag over met de open problemen erbij"
 text = """
-Press {ui:handover.anyway}. The package lists the open problems on its contents page, so the stranger starts from what is known to be wrong, not from a clean-looking folder.
+Press {ui:handover.anyway}. The contents page of the package counts the open problems in its Design checks row and points to the Design checks page of the drawing set, where they are listed, so the stranger starts from what is known to be wrong, not from a clean-looking folder.
 """
 text_nl = """
-Druk op {ui:handover.anyway}. Het pakket noemt de open problemen op de inhoudspagina, zodat de vreemde begint bij wat bekend mis is, niet bij een schoon ogende map.
+Druk op {ui:handover.anyway}. De inhoudspagina van het pakket telt de open problemen in de rij Design checks en wijst naar de pagina Design checks van de tekeningenset, waar ze staan, zodat de vreemde begint bij wat bekend mis is, niet bij een schoon ogende map.
 """
 how = [
   "In the question that opens, tick the box that starts with Include and names your review note, so the note goes into the package.",
@@ -178,8 +178,8 @@ options_nl = [
   "De draadlijst: die heeft de meeste rijen en toont dus elk deel van de opdracht dat echt geleverd is",
 ]
 answer = 0
-why = "The contents file is written last, so it describes what really happened, including the files that were left out and the open problems. It is the map to the rest."
-why_nl = "Het inhoudsbestand wordt als laatste geschreven en beschrijft dus wat er echt gebeurde, inclusief de weggelaten bestanden en de open problemen. Het is de plattegrond van de rest."
+why = "The contents file is written last, so it describes what really happened, including the files that were left out and how many problems were open. It is the map to the rest."
+why_nl = "Het inhoudsbestand wordt als laatste geschreven en beschrijft dus wat er echt gebeurde, inclusief de weggelaten bestanden en hoeveel problemen er open stonden. Het is de plattegrond van de rest."
 
 [[step]]
 id = "done"
