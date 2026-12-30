@@ -14,7 +14,7 @@ wait 10
 shot add-menu
 click_text "Wired pendant, 3 motions, 2-step"
 wait 20
-scroll 1100 500 -1500
+scroll 1100 500 -600
 wait 10
 shot two-controllers
 expect "This controller"
