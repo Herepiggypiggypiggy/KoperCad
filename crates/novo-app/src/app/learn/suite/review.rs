@@ -53,9 +53,12 @@ impl NovoApp {
         if due == 0 {
             return;
         }
-        let label = self
-            .learn
-            .say_with("review_due", &[("n", &due.to_string())]);
+        let key = if due == 1 {
+            "review_due_one"
+        } else {
+            "review_due"
+        };
+        let label = self.learn.say_with(key, &[("n", &due.to_string())]);
         if ui.button(label).clicked() {
             self.learn.review_open = true;
             self.learn.review_answer = None;
@@ -79,6 +82,9 @@ impl NovoApp {
                 return;
             };
             let left = self.due_questions().len();
+            let left = self
+                .learn
+                .say_with("review_left", &[("n", &left.to_string())]);
             ui.label(
                 egui::RichText::new(format!("{}  ·  {left}", q.lesson_title))
                     .small()
@@ -87,6 +93,10 @@ impl NovoApp {
             ui.add_space(10.0);
             ui.label(egui::RichText::new(&q.step_title).strong().color(m.text));
             self.markup(ui, &q.text);
+            // Many questions look at the lesson's drawing, which this page does not have.
+            if ui.link(self.learn.say("review_open_lesson")).clicked() {
+                self.start_lesson(&q.lesson);
+            }
             ui.add_space(8.0);
             let chosen = answered.as_ref().map(|a| a.2);
             for (i, option) in q.options.iter().enumerate() {

@@ -51,3 +51,11 @@ wait 15
 shot 03-search-by-goal
 expect_not "Try fewer words"
 check_layout
+# A word only the steps use.
+key ctrl+a
+wait 4
+text "winding"
+wait 15
+shot 04-found-in-steps
+expect "No lesson is named that"
+check_layout
