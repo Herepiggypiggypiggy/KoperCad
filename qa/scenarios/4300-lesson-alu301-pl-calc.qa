@@ -8,7 +8,7 @@ wait 6
 key Enter
 wait 40
 note step 1 intro
-expect "A function that falls short"
+expect "A function and a higher risk"
 shot 01-intro-card
 wait 12
 shot 01-intro-after

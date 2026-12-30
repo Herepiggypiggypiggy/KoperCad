@@ -120,11 +120,13 @@ Soms is een probleem bedoeld. Het **negeren** (waive) zegt: ik weet het, dit is 
 Het negeren blijft met je reden in het project staan, zodat een collega het later kan lezen.
 """
 how = [
+  "If the Issues list is closed, open it from the pill in the top bar.",
   "In the {ui:issues.list}, the note about **-S1** reads **has no part**. Do not left-click it: that jumps to the symbol.",
   "Right-click that note and choose **Waive with a reason...**.",
   "Type **Quote still open** and press {ui:issues.waive}. The note leaves the list. The form also has By, Date and Compensating measure fields; only the reason is required, so the others may stay as they are.",
 ]
 how_nl = [
+  "Is de lijst Issues dicht, open die dan via de knop in de bovenbalk.",
   "In de {ui:issues.list} staat bij de notitie over **-S1** **has no part**. Klik er niet met links op: dat springt naar het symbool.",
   "Klik met de rechtermuisknop op die notitie en kies **Waive with a reason...**.",
   "Typ **Quote still open** en druk op {ui:issues.waive}. De notitie verdwijnt uit de lijst. Het formulier heeft ook de velden By, Date en Compensating measure; alleen de reden is verplicht, dus de rest mag blijven staan.",

@@ -99,11 +99,11 @@ how_nl = ["Klik bovenin op {ui:switcher.view3d} in de schakelaar.", "De kast ver
 title = "Open it in 3D"
 title_nl = "Open het in 3D"
 text = """
-Click {ui:switcher.view3d} in the switcher. The drive is the tallest and deepest part, the strips are low, and the breakers show their poles. Drag to orbit and check that nothing in the back stands behind something taller.
+Click {ui:switcher.view3d} in the switcher. The drive is the tallest and deepest part, the strips are low, and the breakers show their poles. Drag with the right mouse button to orbit and check that nothing in the back stands behind something taller.
 The shapes are typical for each family, not the maker's drawing; the sizes are those of the parts.
 """
 text_nl = """
-Klik op {ui:switcher.view3d} in de schakelaar. De omvormer is het hoogste en diepste artikel, de strips zijn laag en de automaten tonen hun polen. Sleep om te draaien en controleer dat niets achterin achter iets hogers staat.
+Klik op {ui:switcher.view3d} in de schakelaar. De omvormer is het hoogste en diepste artikel, de strips zijn laag en de automaten tonen hun polen. Sleep met de rechtermuisknop om te draaien en controleer dat niets achterin achter iets hogers staat.
 De vormen zijn gangbaar per familie, niet de tekening van de maker; de maten zijn die van de artikelen.
 """
 point = { ui = "workspace.view3d" }

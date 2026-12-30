@@ -69,12 +69,12 @@ title = "Read the screen"
 title_nl = "Lees het plan"
 text = """
 Each row is one terminal block. Left of it the cabinet side with the device pin and its wire number, right of it the field side with the cable and core.
-The thick bar beside **5** and **6** is the jumper.
+The bracket beside **5** and **6** is the jumper.
 You can check what lands where without opening a single schematic page.
 """
 text_nl = """
 Elke rij is één klemmenblok. Links de kastzijde met het aansluitpunt en het draadnummer, rechts de veldzijde met kabel en ader.
-De dikke streep naast **5** en **6** is de brug.
+De haak naast **5** en **6** is de brug.
 Zo controleer je wat waar aankomt zonder één schema te openen.
 """
 pause = true

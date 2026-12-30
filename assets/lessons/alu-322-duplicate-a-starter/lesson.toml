@@ -81,10 +81,10 @@ id = "read-new-tag"
 title = "Select the new breaker"
 title_nl = "Selecteer de nieuwe automaat"
 text = """
-The copy is in the same section, so its devices took the next free numbers. The first starter keeps its tags.
+The copy is in the same section, so its devices took the next free numbers. The first starter keeps its tags. The wires of the copy carry no numbers yet.
 """
 text_nl = """
-De kopie zit in dezelfde sectie, dus haar apparaten namen de volgende vrije nummers. De eerste starter houdt zijn tags.
+De kopie zit in dezelfde sectie, dus haar apparaten namen de volgende vrije nummers. De eerste starter houdt zijn tags. De draden van de kopie hebben nog geen nummers.
 """
 how = [
   "Click the breaker on the new page.",
