@@ -1,0 +1,24 @@
+@title Split view: a wire joined at a junction says which runs are lit
+@area Workspaces
+@sizes 1366x768
+open_starter_example
+wait 20
+key PageDown
+wait 20
+hold_text "Cabinet" #1
+move 1200 400
+move 1340 400
+mouse_up 1340 400
+wait 30
+hold_text "3D" #1
+move 1200 400
+move 1340 400
+mouse_up 1340 400
+wait 30
+# Focus the drawing, then click the piece of wire 16 below the junction: it has no run of its own.
+click 200 300
+wait 10
+click 126 389
+wait 20
+expect "no run of its own on this plate"
+shot junction-wire

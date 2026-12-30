@@ -1362,15 +1362,31 @@ pub(in crate::app) fn lit(
     let note = if runs.is_empty() {
         "The picked wire has no run on this plate"
     } else {
-        "The picked wire has no run of its own: the runs of its connection are lit"
+        "The picked wire has no run of its own on this plate: the runs of its connection here are lit"
     };
     (runs, Some(note.to_owned()))
+}
+
+/// A line over the top of the plate, wrapped inside it: with three views side
+/// by side the plate is narrower than a sentence.
+fn say(ui: &mut egui::Ui, rect: egui::Rect, note: String) {
+    let at = egui::Rect::from_min_max(
+        rect.left_top() + egui::vec2(8.0, 6.0),
+        rect.right_bottom() - egui::vec2(8.0, 0.0),
+    );
+    let layout = egui::Layout::top_down(egui::Align::Center);
+    let mut top = ui.new_child(egui::UiBuilder::new().max_rect(at).layout(layout));
+    top.set_clip_rect(rect.intersect(ui.clip_rect()));
+    let text = egui::RichText::new(note)
+        .size(tokens::FONT_SMALL)
+        .color(crate::theme::ui_palette().accent);
+    top.add(egui::Label::new(text).wrap().selectable(false));
 }
 
 /// The wire followed from another view of a split, lit in the accent colour over everything
 /// else. A run with no duct path is marked at its two ends only.
 pub(in crate::app) fn light(
-    painter: &egui::Painter,
+    ui: &mut egui::Ui,
     rect: egui::Rect,
     view: &Viewport,
     project: &Project,
@@ -1380,14 +1396,9 @@ pub(in crate::app) fn light(
     let accent = crate::theme::ui_palette().accent;
     let (wires, note) = lit(project, overlay, picked);
     if let Some(note) = note {
-        painter.text(
-            rect.center_top() + egui::vec2(0.0, 6.0),
-            egui::Align2::CENTER_TOP,
-            note,
-            egui::FontId::proportional(tokens::FONT_SMALL),
-            accent,
-        );
+        say(ui, rect, note);
     }
+    let painter = ui.painter_at(rect);
     for r in overlay.routes.iter().filter(|r| wires.contains(&r.wire)) {
         let points: Vec<egui::Pos2> = r
             .lane_points

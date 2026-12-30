@@ -2464,7 +2464,7 @@ impl NovoApp {
                     };
                     if followed && !live {
                         cabinet_routes::light(
-                            &ui.painter_at(rect),
+                            ui,
                             rect,
                             &self.cabinet.view.viewport,
                             project,

@@ -14,4 +14,4 @@
 6. PLC program as a view.
 7. A view on a second monitor (egui viewport).
 
-2026-12-30: #3606 fixed and synced. Cause of the unlit wire: a click on a wire picks one run and selects nothing, so read `selection_or_picked_wire`, not `selection`. Scenarios 27385 (1366) and 27386 (1920).
+2026-12-30: #3606 fixed and synced. Cause of the unlit wire: a click on a wire picks one run and selects nothing, so the split reads the picked run as well as the selection (`drawing_ids` in `split/sync.rs`, the one place that decides what the panes share). Followed-wire cases: `split/table_tests.rs`. Scenarios 27385 to 27392.

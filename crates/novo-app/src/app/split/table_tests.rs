@@ -671,7 +671,10 @@ fn every_followed_wire_gets_a_true_word_on_the_plate() {
         let (runs, note) = lit(project, overlay, Some(id));
         if !runs.is_empty() {
             joined[ends - 1] += 1;
-            assert!(note.unwrap().contains("runs of its connection"));
+            assert!(
+                note.unwrap()
+                    .contains("on this plate: the runs of its connection")
+            );
         }
     }
     assert!(joined[0] > 0, "a wire from a pin to a junction: {joined:?}");
@@ -709,7 +712,10 @@ fn every_followed_wire_gets_a_true_word_on_the_plate() {
     one.routes[0].wire = end.raw();
     let (runs, note) = lit(&joined_up, &one, Some(middle.raw()));
     assert_eq!(runs, [end.raw()]);
-    assert!(note.unwrap().contains("runs of its connection"));
+    assert!(
+        note.unwrap()
+            .contains("on this plate: the runs of its connection")
+    );
     let ducted = overlay.routes.iter().find(|r| !r.free_air).unwrap().wire;
     assert_eq!(lit(project, overlay, Some(ducted)), (vec![ducted], None));
     println!("joined at one or two junctions: {joined:?}");
