@@ -64,10 +64,10 @@ id = "export"
 title = "Export the set"
 title_nl = "Exporteer de set"
 text = """
-One command writes every drawn page as one vector PDF, with a bookmark for each page and links on the cross references.
+One command writes every page, drawn and written (contents and lists), as one vector PDF, with a bookmark for each page and links on the cross references.
 """
 text_nl = """
-Eén opdracht schrijft elke getekende pagina als één vector-pdf, met een bladwijzer per pagina en koppelingen op de verwijzingen.
+Eén opdracht schrijft elke pagina, getekend en geschreven (inhoud en lijsten), als één vector-pdf, met een bladwijzer per pagina en koppelingen op de verwijzingen.
 """
 how = ["Press {key:view.command_palette}, type export pdf and press Enter."]
 how_nl = ["Druk op {key:view.command_palette}, typ export pdf en druk op Enter."]

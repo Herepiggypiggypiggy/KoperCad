@@ -219,10 +219,10 @@ id = "live"
 title = "Switch it on"
 title_nl = "Zet hem aan"
 text = """
-Same as before: the live view, then start.
+Now run it: the live view shows the drawing as a working circuit.
 """
 text_nl = """
-Net als eerder: de live-weergave en dan start.
+Nu laten werken: de live-weergave toont de tekening als een werkende schakeling.
 """
 how = [
   "Press {key:sim.live} to switch it on.",
@@ -240,10 +240,10 @@ id = "prove"
 title = "Press start and let go"
 title_nl = "Druk op start en laat los"
 text = """
-If your contact is wired right, the coil stays on after you let go of start. If it drops out, one of the two dots is missing.
+If your contact is wired right, the coil stays on after you let go of start. If it drops out, one of the two dots is missing. Then hold stop, -S1: the coil drops out.
 """
 text_nl = """
-Als je contact goed is aangesloten, blijft de spoel aan nadat je start loslaat. Valt hij af, dan ontbreekt een van de twee punten.
+Als je contact goed is aangesloten, blijft de spoel aan nadat je start loslaat. Valt hij af, dan ontbreekt een van de twee punten. Houd daarna stop, -S1, in: de spoel valt af.
 """
 how = [
   "Press and hold the mouse button on the round badge of the start button **-S2**; a quick click only selects it, and a push button springs back when you let go.",

@@ -24,10 +24,10 @@ id = "live-on"
 title = "Switch the live view on"
 title_nl = "Zet de live-weergave aan"
 text = """
-This example starter has what the circuit you drew does not: overload relay -F2, the motor's protection. Watch it work. Start with the live view.
+This example starter has what the circuit you drew does not: overload relay -F2, the motor's protection. Here -S1 is the start button, not stop as in your drawing. Start with the live view.
 """
 text_nl = """
-Deze voorbeeldstarter heeft wat je eigen schema nog niet heeft: thermisch relais -F2, de beveiliging van de motor. Kijk hoe het werkt. Begin met de live-weergave.
+Deze voorbeeldstarter heeft wat je eigen schema nog niet heeft: thermisch relais -F2, de beveiliging van de motor. Hier is -S1 de startknop, niet de stop zoals in je tekening. Begin met de live-weergave.
 """
 how = [
   "Press {key:sim.live} if the live view is not on yet.",

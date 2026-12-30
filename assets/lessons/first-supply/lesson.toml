@@ -65,10 +65,10 @@ text_nl = """
 Dan de contactor, die de motor schakelt. Pennen die naar elkaar wijzen worden voor je bedraad, drie polen tegelijk.
 """
 how = [
-  "Tap {key:tool.place}, type **km3**, press Enter, click on the ring and press {key:edit.escape} to put it down. The contactor's main contacts.",
+  "Tap {key:tool.place}, type **km3**, press Enter, click on the ring and press {key:edit.escape} to put it down.",
 ]
 how_nl = [
-  "Tik op {key:tool.place}, typ **km3**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten. De hoofdcontacten van de contactor.",
+  "Tik op {key:tool.place}, typ **km3**, druk op Enter, klik op de ring en druk op {key:edit.escape} om hem los te laten.",
 ]
 point = { at = { page = "1", x = 80, y = 84 } }
 note = [ { at = { page = "1", x = 80, y = 84 }, text = "Contactor", text_nl = "Contactor" } ]

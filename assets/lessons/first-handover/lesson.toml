@@ -68,10 +68,10 @@ id = "folder"
 title = "What the folder holds"
 title_nl = "Wat de map bevat"
 text = """
-The folder holds the drawing set, the revisions, the parts list, the wire list, the terminal plan, the cable schedule, the safety pages, an Excel with the lists and a Workshop folder. A file with nothing to say is left out: here the commissioning record, the review notes and the assembly documents.
+The folder holds the drawing set, the revisions, the parts list, the wire list, the terminal plan, the cable schedule, the safety pages, an Excel with the lists and a Workshop folder. A file with nothing to say is left out, and the contents file says which and why.
 """
 text_nl = """
-Het bevat de tekeningenset, de revisies, de stuklijst, de draadlijst, het klemmenplan, het kabelschema, de veiligheidspagina's, een Excel met de lijsten en een map Workshop. Een bestand zonder inhoud blijft weg: hier het inbedrijfstellingsrapport, de reviewnotities en de montagedocumenten.
+Het bevat de tekeningenset, de revisies, de stuklijst, de draadlijst, het klemmenplan, het kabelschema, de veiligheidspagina's, een Excel met de lijsten en een map Workshop. Een bestand zonder inhoud blijft weg, en het inhoudsbestand zegt welk en waarom.
 """
 
 [[step]]
@@ -79,10 +79,10 @@ id = "contents-first"
 title = "Read the contents first"
 title_nl = "Lees eerst de inhoud"
 text = """
-The contents file is written last, so it describes what really happened. It names what each file is and why a file was left out. It marks the lists as exact and the wire lengths as estimates, says the parts list is incomplete, and notes the 1 warning you handed over.
+Open folder in the message shows it. The contents file is written last, so it describes what really happened. It names what each file is and why a file was left out. It marks the lists as exact and the wire lengths as estimates, says the parts list is incomplete, and notes the 1 warning you handed over.
 """
 text_nl = """
-Het inhoudsbestand wordt als laatste geschreven, dus het beschrijft wat echt gebeurd is. Het noemt wat elk bestand is en waarom een bestand ontbreekt. Het markeert de lijsten als exact en de draadlengtes als schatting, zegt dat de stuklijst onvolledig is en noteert de 1 waarschuwing die je hebt overgedragen.
+Open folder in de melding toont de map. Het inhoudsbestand wordt als laatste geschreven, dus het beschrijft wat echt gebeurd is. Het noemt wat elk bestand is en waarom een bestand ontbreekt. Het markeert de lijsten als exact en de draadlengtes als schatting, zegt dat de stuklijst onvolledig is en noteert de 1 waarschuwing die je hebt overgedragen.
 """
 
 [[step]]

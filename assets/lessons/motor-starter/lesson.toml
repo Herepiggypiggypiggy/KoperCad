@@ -133,10 +133,10 @@ id = "fuse"
 title = "Place the control breaker"
 title_nl = "Plaats de stuurstroomautomaat"
 text = """
-The control circuit has its own small breaker, so a fault in the control wiring trips it and not the motor breaker.
+The control circuit has its own small breaker, so a control fault trips it, not the motor breaker. Until the next parts go in, it shows straight from L1 to N.
 """
 text_nl = """
-Het stuurcircuit heeft een eigen kleine automaat, zodat een fout in de stuurbedrading hem laat vallen en niet de motorbeveiliging.
+Het stuurcircuit heeft een eigen kleine automaat, zodat een stuurfout hem laat vallen, niet de motorbeveiliging. Tot de volgende delen er zijn, staat hij zo tussen L1 en N.
 """
 how = [
   "Tap {key:tool.place}, type **mcb** and press Enter.",

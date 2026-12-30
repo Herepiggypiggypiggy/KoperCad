@@ -26,10 +26,10 @@ id = "intro"
 title = "Two pages, one machine"
 title_nl = "Twee pagina's, één machine"
 text = """
-A motor starter is two drawings. This page, **Main circuit**, is the power side: supply, fuses -F1, contactor -K1, overload -F2 and motor -M1, top to bottom (the motor is lower down; scroll or zoom out to see it). The next page, **Control circuit**, decides when the contactor pulls in.
+A motor starter is two drawings. This page, **Main circuit**, is the power side: supply, fuses -F1, contactor -K1, overload -F2 and motor -M1, top to bottom (scroll down for the motor); -X terminals are where field cables land. The next page, **Control circuit**, decides when the contactor pulls in.
 """
 text_nl = """
-Een motorstarter is twee tekeningen. Deze pagina, **Main circuit**, is de vermogenskant: voeding, zekeringen -F1, contactor -K1, overbelasting -F2 en motor -M1, van boven naar beneden (de motor staat lager; scrol of zoom uit om hem te zien). De volgende pagina, **Control circuit**, bepaalt wanneer de contactor aantrekt.
+Een motorstarter is twee tekeningen. Deze pagina, **Main circuit**, is de vermogenskant: voeding, zekeringen -F1, contactor -K1, overbelasting -F2 en motor -M1, van boven naar beneden (scrol voor de motor); -X-klemmen zijn voor veldkabels. De volgende pagina, **Control circuit**, bepaalt wanneer de contactor aantrekt.
 """
 point = { area = { page = "Main circuit", x = 30, y = 38, w = 40, h = 110 } }
 pause = true
@@ -62,10 +62,10 @@ id = "to-coil"
 title = "Jump to its coil"
 title_nl = "Spring naar zijn spoel"
 text = """
-No searching: one key takes you to the next part of the same device and selects it.
+There, stop breaks the circuit, start makes it, a K1 contact holds it on and F2's contact drops it on overload. One key jumps to a device's next part.
 """
 text_nl = """
-Niet zoeken: één toets brengt je naar het volgende deel van hetzelfde apparaat en selecteert het.
+Daar verbreekt stop, sluit start, houdt een K1-contact vast en laat F2 bij overbelasting los. Eén toets springt naar het volgende deel van een apparaat.
 """
 how = [
   "With **-K1** selected, press {key:nav.partner} to jump.",

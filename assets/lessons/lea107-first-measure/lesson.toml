@@ -88,10 +88,10 @@ id = "open"
 title = "Open the window that records a stop"
 title_nl = "Open het venster dat een stop vastlegt"
 text = """
-A stop that protects people is a **safety function**: a sensor, a piece of logic and an actuator that must work together. KoperCAD records each one in a window. Open it.
+A stop that protects people is a **safety function**: a sensor, a piece of logic and an actuator that must work together. KoperCAD records each one in a window full of expert words: look only for its list of functions and New safety function.
 """
 text_nl = """
-Een stop die mensen beschermt is een **veiligheidsfunctie**: een sensor, wat logica en een actuator die samen moeten werken. KoperCAD legt ze elk vast in een venster. Open het.
+Een stop die mensen beschermt is een **veiligheidsfunctie**: een sensor, wat logica en een actuator die samen moeten werken. KoperCAD legt ze vast in een venster vol vaktaal: zoek alleen de lijst met functies en New safety function.
 """
 how = [
   "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
@@ -109,5 +109,5 @@ solve = [ { command = "check.safety" } ]
 id = "done"
 title = "What you can say now"
 title_nl = "Wat je nu kunt zeggen"
-text = "You can name a hazard, say that design comes before guards and an emergency stop only comes on top, and have opened the window that records a stop as a safety function. Next: why such a stop uses two channels."
-text_nl = "Je kunt een gevaar benoemen, zeggen dat ontwerp voor afschermingen komt en een noodstop er alleen bovenop komt, en hebt het venster geopend dat een stop als veiligheidsfunctie vastlegt. Hierna: waarom zo'n stop twee kanalen heeft."
+text = "You can name a hazard, say that design comes before guards and an emergency stop only comes on top, and have opened the window that records a stop as a safety function."
+text_nl = "Je kunt een gevaar benoemen, zeggen dat ontwerp voor afschermingen komt en een noodstop er alleen bovenop komt, en hebt het venster geopend dat een stop als veiligheidsfunctie vastlegt."

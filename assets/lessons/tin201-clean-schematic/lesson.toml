@@ -52,11 +52,11 @@ text = "Parts that sit a fraction off the grid never line up with their neighbou
 text_nl = "Onderdelen die een fractie naast het raster staan, komen nooit in lijn met hun buren. Naar raster schuiven zet elk geselecteerd symbool op het dichtstbijzijnde rasterpunt, en de draden buigen mee: de afwijking is maar een millimeter, dus zoom in om de kleine knikjes te zien."
 how = [
   "Open the command field, type snap and choose {ui:cmd.edit.snap_to_grid}.",
-  "The two nudged parts jump onto the grid and a toast says how many symbols were snapped.",
+  "The two nudged parts jump onto the grid and the status line says how many symbols were snapped.",
 ]
 how_nl = [
   "Open het opdrachtveld, typ snap en kies {ui:cmd.edit.snap_to_grid}.",
-  "De twee verschoven onderdelen springen op het raster en een melding zegt hoeveel symbolen zijn verschoven.",
+  "De twee verschoven onderdelen springen op het raster en de statusregel zegt hoeveel symbolen zijn verschoven.",
 ]
 point = { ui = "cmd.edit.snap_to_grid" }
 expect = { command = "edit.snap_to_grid" }
@@ -66,8 +66,8 @@ solve = [ { command = "edit.snap_to_grid" } ]
 id = "tidy"
 title = "Tidy the wires"
 title_nl = "Ruim de draden op"
-text = "Tidy routes sends every selected wire along a fresh route of horizontal and vertical runs, and joins wire ends that sit on the same spot. It is one undo step. The small bends that snapping left at the two parts straighten, and the toast says how many wires were routed again."
-text_nl = "Routes opruimen legt elke geselecteerde draad opnieuw langs horizontale en verticale stukken en verbindt draadeinden die op dezelfde plek zitten. Het is één undo-stap. De kleine knikken die het schuiven achterliet bij de twee onderdelen worden recht, en de melding zegt hoeveel draden opnieuw zijn gelegd."
+text = "Tidy routes sends every selected wire along a fresh route of horizontal and vertical runs, and joins wire ends that sit on the same spot. It is one undo step. The small bends that snapping left at the two parts straighten, and the status line says how many wires were routed again."
+text_nl = "Routes opruimen legt elke geselecteerde draad opnieuw langs horizontale en verticale stukken en verbindt draadeinden die op dezelfde plek zitten. Het is één undo-stap. De kleine knikken die het schuiven achterliet bij de twee onderdelen worden recht, en de statusregel zegt hoeveel draden opnieuw zijn gelegd."
 how = [
   "Open the command field, type tidy and choose {ui:cmd.draw.tidy}.",
 ]
