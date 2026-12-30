@@ -984,7 +984,7 @@ fn supply_panel(ui: &mut egui::Ui, win: &mut SiteBuilder) {
              and impedance voltage.",
         );
     });
-    if now.basis == novo_site::model::Basis::Typical {
+    if now.basis.is_assumed() {
         ui.colored_label(
             p.text_tertiary,
             "Assumed: a typical value, not your site's. Enter the real one.",
