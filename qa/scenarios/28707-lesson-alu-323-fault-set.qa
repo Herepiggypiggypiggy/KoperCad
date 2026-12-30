@@ -153,6 +153,18 @@ wait 90
 note step 15 repair-earth
 expect "Repair the defect"
 shot 15-repair-earth-card
+# The How list sits under the fold of the squeezed card: scroll it into view.
+scroll_text "Repair the defect" -200
+wait 12
+shot 15-repair-earth-how
+scroll_text "Repair the defect" 200
+wait 8
+# The rows under In the plant now: the one of the tripped breaker says Reset.
+scroll_text "Defects and walk-throughs" -130
+wait 12
+shot 15-repair-earth-rows
+scroll_text "Defects and walk-throughs" 130
+wait 8
 note NOT BY REAL INPUT: the injector and the Repair rows of the Defects card sit below the fold of the squeezed card at 1366 and the replay defect is masked there
 try click_text "Do it for me"
 wait 25
