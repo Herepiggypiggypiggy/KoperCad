@@ -564,3 +564,64 @@ fn show_these_opens_the_list_wide_enough_to_show_them() {
     assert!(!d.app.wb.issue_ui.this_page);
     assert!(!d.app.listed_problems().1.is_empty());
 }
+
+#[test]
+fn a_tag_used_on_three_pages_is_on_each_of_them_under_this_page() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::NewProject);
+    d.frame();
+    let first = d.app.current_page().expect("a page");
+    let pages = d
+        .app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("three pages", |tx| {
+            let pages = [first, tx.add_page("2")?, tx.add_page("3")?];
+            for page in pages {
+                let k = tx.add_device(novo_core::DeviceTag::product("K1"), "")?;
+                tx.place_symbol(
+                    page,
+                    "iec/coils/coil",
+                    novo_core::Placement::at(novo_core::Point::new(40.0, 40.0)),
+                    vec![
+                        novo_core::Pin::new("A1", 0.0, 0.0),
+                        novo_core::Pin::new("A2", 0.0, 10.0),
+                    ],
+                    novo_core::SymbolRole::Device {
+                        device: k,
+                        main: true,
+                    },
+                )?;
+            }
+            Ok(pages)
+        })
+        .unwrap()
+        .0;
+    d.frame();
+    d.app.wb.issue_ui.this_page = true;
+    d.app.wb.issue_ui.search = "used by".into();
+    for (n, page) in pages.into_iter().enumerate() {
+        d.app.show_page(page);
+        d.frame();
+        let (_, rows) = d.app.listed_problems();
+        assert_eq!(rows.len(), 1, "page {}", n + 1);
+        assert!(
+            d.app.problem_table().contains(&format!("\tPage {}", n + 1)),
+            "{}",
+            d.app.problem_table()
+        );
+        d.app.run_command(&ctx, "check.next_problem", None);
+        d.frame();
+        assert!(d.app.wb.issue_ui.flash.is_some(), "page {}", n + 1);
+        assert_eq!(d.app.current_page(), Some(page), "F8 stays on the page");
+    }
+    d.app.wb.issue_ui.group = super::problem_groups::GroupBy::Page;
+    let headings: Vec<String> = d.app.listed_problems().1.into_iter().map(|r| r.0).collect();
+    assert!(
+        headings.iter().all(|h| h.starts_with("Page 3")),
+        "{headings:?}"
+    );
+}

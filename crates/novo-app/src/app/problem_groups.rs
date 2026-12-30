@@ -50,9 +50,24 @@ pub(in crate::app) fn has_words(text: &str, query: &str) -> bool {
         .all(|word| text.contains(word))
 }
 
-/// Whether the problem is on the page shown. With no page, none is.
-pub(in crate::app) fn on_page(problem: &Problem, page: Option<PageId>) -> bool {
-    page.is_some() && problem.page == page
+/// Whether the problem stands on `page`: one of its objects is drawn there, as its
+/// triangles say. A tag used on three pages is on all three. With no page, none is.
+pub(in crate::app) fn on_page(project: &Project, problem: &Problem, page: Option<PageId>) -> bool {
+    let Some(page) = page else {
+        return false;
+    };
+    if problem.page == Some(page) {
+        return true;
+    }
+    // Information draws no triangle; ask as if it did.
+    let mut marked = problem.clone();
+    if marked.severity == Severity::Info {
+        marked.severity = Severity::Warning;
+    }
+    crate::app::flags::draft(&marked).is_some_and(|draft| {
+        let flag = novo_flags::Flag::from_draft(draft);
+        !crate::app::flags::edit::mark_targets(project, &flag, page).is_empty()
+    })
 }
 
 fn rank(severity: Severity) -> usize {
@@ -192,11 +207,11 @@ mod tests {
 
     #[test]
     fn this_page_keeps_only_the_problems_of_the_page_shown() {
+        let project = Project::default();
         let p = problem(ProblemKind::OpenWire, Severity::Warning, 3, "open");
-        assert!(on_page(&p, p.page));
-        assert!(!on_page(&p, None));
-        let other = problem(ProblemKind::OpenWire, Severity::Warning, 4, "open");
-        assert!(!on_page(&p, other.page));
+        assert!(on_page(&project, &p, p.page));
+        assert!(!on_page(&project, &p, None));
+        assert!(!on_page(&project, &p, Some(PageId(4))));
     }
 
     #[test]

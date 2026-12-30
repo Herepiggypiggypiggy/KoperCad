@@ -937,6 +937,11 @@ impl NovoApp {
             || self.wb.issue_ui.this_page
     }
 
+    /// The page "This page" narrows the list to, when it is ticked.
+    fn this_page(&self) -> Option<PageId> {
+        self.current_page().filter(|_| self.wb.issue_ui.this_page)
+    }
+
     /// The problems as the list shows them (chips, search, This page, grouping and its
     /// order), each with its heading, and how many the chips let through. F8 walks these.
     pub(super) fn listed_problems(&mut self) -> (usize, Vec<(String, usize, Problem)>) {
@@ -946,9 +951,13 @@ impl NovoApp {
         let all = rows.len();
         let search = self.wb.issue_ui.search.clone();
         rows.retain(|(_, p)| problem_groups::matches(p, &search));
-        if self.wb.issue_ui.this_page {
-            let page = self.current_page();
-            rows.retain(|(_, p)| problem_groups::on_page(p, page));
+        if let Some(page) = self.this_page() {
+            match self.backend.document().map(|d| d.project()) {
+                Some(project) => {
+                    rows.retain(|(_, p)| problem_groups::on_page(project, p, Some(page)));
+                }
+                None => rows.clear(),
+            }
         }
         // With no grouping box there are no groups.
         let grouped = self.list_has_tools(all + self.cabinet_rows_behind_the_chips());
@@ -1013,6 +1022,7 @@ impl NovoApp {
                 (word, flag_text(f))
             })
             .collect();
+        let here = self.this_page();
         let Some(project) = self.backend.document().map(|d| d.project()) else {
             return String::new();
         };
@@ -1020,7 +1030,7 @@ impl NovoApp {
             (
                 severity_word(p.severity),
                 p.message.as_str(),
-                problem_groups::page_heading(project, p.page),
+                problem_groups::page_heading(project, here.or(p.page)),
             )
         });
         let cabinet = flags
@@ -1040,6 +1050,8 @@ impl NovoApp {
         } else {
             problem_groups::GroupBy::Severity
         };
+        // Under "This page" a problem of several pages is listed as this page's.
+        let here = self.this_page();
         let Some(project) = self.backend.document().map(|d| d.project()) else {
             return rows
                 .into_iter()
@@ -1048,7 +1060,7 @@ impl NovoApp {
         };
         let pages: Vec<PageId> = project.pages_in_order().iter().map(|p| p.id).collect();
         problem_groups::arrange(rows, by, &pages, |p| match by {
-            problem_groups::GroupBy::Page => problem_groups::page_heading(project, p.page),
+            problem_groups::GroupBy::Page => problem_groups::page_heading(project, here.or(p.page)),
             _ => p.kind.label().to_owned(),
         })
     }
@@ -1454,9 +1466,17 @@ impl NovoApp {
     }
 
     pub(super) fn go_problem(&mut self, index: usize) {
-        let Some(problem) = self.shown_problems().get(index).cloned() else {
+        let Some(mut problem) = self.shown_problems().get(index).cloned() else {
             return;
         };
+        // Under "This page" the jump stays here, at the problem's object on this page.
+        if let Some(here) = self.this_page()
+            && problem.page != Some(here)
+            && let Some(project) = self.backend.document().map(|d| d.project())
+            && problem_groups::on_page(project, &problem, Some(here))
+        {
+            stand_on(project, &mut problem, here);
+        }
         self.message(Level::Info, problem.message.clone());
         let revision = self
             .backend
@@ -1512,6 +1532,24 @@ impl NovoApp {
             self.wb.jump.items = Some((page, here));
         }
     }
+}
+
+/// `problem` as it stands on `page`: its first object drawn there comes first.
+fn stand_on(project: &Project, problem: &mut Problem, page: PageId) {
+    let here = problem.at.iter().find_map(|id| {
+        let symbols = match *id {
+            AnyId::Symbol(s) => project.symbol(s).into_iter().collect(),
+            AnyId::Device(d) => project.symbols_of_device(d),
+            AnyId::Terminal(t) => project.symbols_of_terminal(t),
+            _ => Vec::new(),
+        };
+        symbols.into_iter().find(|s| s.page == page).map(|s| s.id)
+    });
+    if let Some(symbol) = here {
+        problem.at.retain(|id| *id != AnyId::Symbol(symbol));
+        problem.at.insert(0, AnyId::Symbol(symbol));
+    }
+    problem.page = Some(page);
 }
 
 /// F8 can go there: a page of the drawing, or a spot on a mounting plate.
