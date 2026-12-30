@@ -12,6 +12,10 @@ click_text "Route all"
 wait 30
 click 976 291
 wait 20
-expect "Routes"
 shot wire-on-plate-and-drawing
+# Bring the drawing forward: its inspector names the wire it has picked.
+click 700 574
+wait 20
+expect "Wire 6"
+shot wire-in-drawing
 check_layout

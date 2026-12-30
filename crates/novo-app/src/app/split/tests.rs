@@ -331,8 +331,7 @@ fn wire_split(other: Workspace) -> (tempfile::TempDir, Drive, u64, novo_core::Sy
     frames(&mut d);
     d.app.open_in_split(other, None, Zone::Right);
     frames(&mut d);
-    d.app.focus_pane(0);
-    frames(&mut d);
+    focus(&mut d, Workspace::Schematic);
     let page = d.app.current_page;
     let project = d.app.backend.document().unwrap().project();
     let wire = project.wires().find(|w| Some(w.page) == page).unwrap().id;
@@ -404,8 +403,7 @@ fn a_device_and_a_wire_selected_in_the_drawing_both_reach_3d() {
 fn a_wire_picked_on_the_plate_is_picked_in_the_drawing() {
     let (_dir, mut d, wire, _) = wire_split(Workspace::Cabinet);
     // The click on the plate focuses that pane.
-    d.app.focus_pane(1);
-    frames(&mut d);
+    focus(&mut d, Workspace::Cabinet);
     d.app.cabinet.picked_wire = Some(wire);
     frames(&mut d);
     frames(&mut d);
@@ -458,8 +456,7 @@ fn wires_and_devices_picked_in_3d_stay_picked_and_reach_the_drawing() {
 #[test]
 fn a_wire_of_another_page_picked_on_the_plate_is_selected_there() {
     let (_dir, mut d, _, _) = wire_split(Workspace::Cabinet);
-    d.app.focus_pane(1);
-    frames(&mut d);
+    focus(&mut d, Workspace::Cabinet);
     let page = d.app.current_page;
     let project = d.app.backend.document().unwrap().project();
     let wire = project.wires().find(|w| Some(w.page) != page).unwrap().id;
@@ -470,4 +467,155 @@ fn a_wire_of_another_page_picked_on_the_plate_is_selected_there() {
     assert_ne!(d.app.current_page, page);
     assert_eq!(d.app.cabinet.picked_wire, Some(wire.raw()));
     assert_eq!(d.app.selection(), [novo_core::AnyId::Wire(wire)]);
+}
+
+fn focus(d: &mut Drive, kind: Workspace) {
+    let id = d
+        .app
+        .split
+        .panes
+        .iter()
+        .find(|p| p.kind == kind)
+        .unwrap()
+        .id;
+    d.app.focus_pane(id);
+    frames(d);
+}
+
+fn other_wire(d: &Drive, wire: u64) -> u64 {
+    let page = d.app.current_page;
+    let project = d.app.backend.document().unwrap().project();
+    project
+        .wires()
+        .find(|w| Some(w.page) == page && w.id.raw() != wire)
+        .unwrap()
+        .id
+        .raw()
+}
+
+/// A device and a wire picked together, then another wire clicked: that one wins.
+#[test]
+fn a_wire_clicked_in_3d_wins_over_a_device_and_wire_picked_before() {
+    let (_dir, mut d, wire, symbol) = wire_split(Workspace::View3d);
+    let next = other_wire(&d, wire);
+    let items = vec![
+        novo_core::AnyId::Symbol(symbol),
+        novo_core::AnyId::Wire(novo_core::WireId::from(wire)),
+    ];
+    select_in_drawing(&mut d, items);
+    focus(&mut d, Workspace::View3d);
+    // A click in 3D replaces the view's selection.
+    let item = novo_view3d::ItemId::new(novo_view3d::ItemKind::Wire, next);
+    d.app.view3d.view.state.selection = [item].into_iter().collect();
+    for _ in 0..4 {
+        frames(&mut d);
+    }
+    assert_eq!(model_items(&d).0, [next]);
+    assert_eq!(d.app.cabinet.picked_wire, Some(next));
+}
+
+#[test]
+fn a_run_clicked_on_the_plate_wins_over_a_device_and_wire_picked_before() {
+    let (_dir, mut d, wire, symbol) = wire_split(Workspace::Cabinet);
+    let next = other_wire(&d, wire);
+    let items = vec![
+        novo_core::AnyId::Symbol(symbol),
+        novo_core::AnyId::Wire(novo_core::WireId::from(wire)),
+    ];
+    select_in_drawing(&mut d, items);
+    focus(&mut d, Workspace::Cabinet);
+    // A click on a run also lets the plate's device selection go.
+    d.app.cabinet.view.selection.clear();
+    d.app.cabinet.picked_wire = Some(next);
+    for _ in 0..4 {
+        frames(&mut d);
+    }
+    assert_eq!(d.app.cabinet.picked_wire, Some(next));
+    let id = novo_core::AnyId::Wire(novo_core::WireId::from(next));
+    assert_eq!(d.app.selection(), [id]);
+}
+
+#[test]
+fn the_plates_run_is_not_drawn_over_the_door() {
+    let (_dir, mut d, _, _) = wire_split(Workspace::Cabinet);
+    // A wire with a run on the plate.
+    let wire = {
+        let project = d.app.backend.document().unwrap().project();
+        let panel = d.app.cabinet.location.as_ref().unwrap();
+        let plate = novo_layout::model::panel_enclosure(project, panel)
+            .unwrap()
+            .id;
+        let mut cache = crate::app::cabinet::routes::OverlayCache::default();
+        let overlay = cache.get(project, plate);
+        overlay.routes.iter().find(|r| !r.free_air).unwrap().wire
+    };
+    d.app.cabinet.pick_surface(Some("door".to_owned()));
+    frames(&mut d);
+    d.app.cabinet.wires_seen = Default::default();
+    d.app.cabinet.picked_wire = Some(wire);
+    frames(&mut d);
+    frames(&mut d);
+    assert_eq!(d.app.cabinet.surface.as_deref(), Some("door"));
+    assert!(d.app.cabinet.wires_seen.2.is_none(), "no run over the door");
+    d.app.cabinet.pick_surface(None);
+    frames(&mut d);
+    frames(&mut d);
+    assert_eq!(d.app.cabinet.picked_wire, Some(wire), "still picked");
+    assert!(d.app.cabinet.wires_seen.2.is_some(), "the plate shows it");
+}
+
+/// The wire selected in each drawing pane, the focused one first.
+fn drawing_wires(d: &mut Drive) -> Vec<Vec<novo_core::AnyId>> {
+    let mut seen = vec![d.app.selection()];
+    for pane in &mut d.app.split.panes {
+        if let Some(super::ViewState::Schematic { canvas, .. }) = &mut pane.own {
+            seen.push(
+                canvas
+                    .schematic()
+                    .map(|v| v.selection())
+                    .unwrap_or_default(),
+            );
+        }
+    }
+    seen
+}
+
+#[test]
+fn a_wire_picked_in_one_drawing_shows_in_the_other_and_stays_when_it_is_pressed() {
+    let (_dir, mut d, wire, _) = wire_split(Workspace::Cabinet);
+    d.app
+        .open_in_split(Workspace::Schematic, None, Zone::Bottom);
+    frames(&mut d);
+    let id = novo_core::AnyId::Wire(novo_core::WireId::from(wire));
+    select_in_drawing(&mut d, vec![id]);
+    assert_eq!(drawing_wires(&mut d), [vec![id], vec![id]]);
+    // Pressing in the other drawing, on a page that does not have the wire.
+    let second = {
+        let project = d.app.backend.document().unwrap().project();
+        project
+            .wires()
+            .map(|w| w.page)
+            .find(|p| Some(*p) != d.app.current_page)
+            .unwrap()
+    };
+    for pane in &mut d.app.split.panes {
+        if let Some(super::ViewState::Schematic { page, .. }) = &mut pane.own {
+            *page = Some(second);
+        }
+    }
+    frames(&mut d);
+    let unfocused = d
+        .app
+        .split
+        .panes
+        .iter()
+        .find(|p| matches!(p.own, Some(super::ViewState::Schematic { .. })))
+        .unwrap()
+        .id;
+    d.app.focus_pane(unfocused);
+    for _ in 0..4 {
+        frames(&mut d);
+    }
+    assert_eq!(d.app.current_page, Some(second));
+    assert_eq!(d.app.cabinet.picked_wire, Some(wire));
 }

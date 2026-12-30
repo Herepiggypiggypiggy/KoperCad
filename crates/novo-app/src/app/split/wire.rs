@@ -22,6 +22,8 @@ pub(super) struct SeenWire {
     /// A wire the drawing turned to another page for: it can be selected only once
     /// that page is drawn, a frame later.
     pending: Option<u64>,
+    /// The focused pane then: another drawing comes to the front with its own selection.
+    focus: super::PaneId,
 }
 
 impl NovoApp {
@@ -49,25 +51,30 @@ impl NovoApp {
         if let Some(wire) = self.split.wire.pending.take()
             && self.cabinet.picked_wire == Some(wire)
         {
-            self.pick_wire_in_drawings(Some(wire));
+            self.pick_wire_in_drawings(Some(wire), true);
             self.split.wire.drawing = self.drawing_wire();
         }
         let drawing = self.drawing_wire();
         let plate = self.cabinet.picked_wire;
         let model = self.model_wire();
+        let focus_moved = self.split.focus != self.split.wire.focus;
+        self.split.wire.focus = self.split.focus;
         let seen = &self.split.wire;
-        let picked = if drawing != seen.drawing {
-            drawing
-        } else if plate != seen.plate {
-            plate
-        } else if model != seen.model {
-            model
-        } else {
+        // A drawing just brought to the front that has no wire picked lets nothing go.
+        let drawing_changed = drawing != seen.drawing && !(focus_moved && drawing.is_none());
+        let changed = [
+            drawing_changed.then_some(drawing),
+            (plate != seen.plate).then_some(plate),
+            (model != seen.model).then_some(model),
+        ];
+        // The wire just clicked wins over a side that only lost its own: a click on the
+        // plate or in 3D empties the device selection, which clears the drawing.
+        let newest = changed.iter().flatten().find(|w| w.is_some()).copied();
+        let Some(picked) = newest.or_else(|| changed.into_iter().flatten().next()) else {
+            self.split.wire.drawing = drawing;
             return;
         };
-        if drawing != picked {
-            self.pick_wire_in_drawings(picked);
-        }
+        self.pick_wire_in_drawings(picked, drawing != picked);
         self.pick_wire_on_plates(picked);
         self.pick_wire_in_models(picked);
         self.split.wire.drawing = self.drawing_wire();
@@ -120,9 +127,9 @@ impl NovoApp {
         }
     }
 
-    /// Selects the wire in the drawings. A drawing pane that is not on the
-    /// wire's page turns to it when it is the app's own.
-    fn pick_wire_in_drawings(&mut self, wire: Option<u64>) {
+    /// Selects the wire in the drawings. The app's drawing (`front`, not when it is where
+    /// the wire was picked) turns to the wire's page; the others stay on theirs.
+    fn pick_wire_in_drawings(&mut self, wire: Option<u64>, front: bool) {
         if !self.split.shows(Workspace::Schematic) {
             return;
         }
@@ -131,12 +138,12 @@ impl NovoApp {
             project.wire(WireId::from(w)).map(|w| w.page)
         });
         let item = wire.map(|w| item_id(AnyId::Wire(WireId::from(w))));
-        if page.is_some() && page != self.current_page {
+        if front && page.is_some() && page != self.current_page {
             self.current_page = page;
             self.wb.sheet_windows.sheet = 0;
             self.split.wire.pending = wire;
         }
-        if let Some(view) = self.canvas.schematic() {
+        if front && let Some(view) = self.canvas.schematic() {
             replace_wires(view, item);
         }
         for pane in &mut self.split.panes {

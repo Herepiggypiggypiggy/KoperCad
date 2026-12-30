@@ -13,4 +13,9 @@ click 853 390
 wait 30
 expect "Unpick"
 shot wire-from-3d
+# Bring the drawing forward: its inspector names the wire it has picked.
+click 300 71
+wait 20
+expect "Wire 16"
+shot wire-in-drawing
 check_layout

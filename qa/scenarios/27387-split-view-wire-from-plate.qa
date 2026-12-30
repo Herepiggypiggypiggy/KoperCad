@@ -13,12 +13,15 @@ drag 700 405 700 640
 wait 20
 click_text "Route all"
 wait 30
-click 545 440
+click 570 306
 wait 20
 shot wire-picked-on-plate
 # The drawing turned to the wire's page and has it picked.
 drag 500 605 500 330
 wait 20
-expect "Routes"
+# Bring the drawing forward: its inspector names the wire it has picked.
+click 400 346
+wait 20
+expect "Wire 6"
 shot wire-in-drawing
 check_layout
