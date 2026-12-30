@@ -1688,7 +1688,7 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
             let order = f
                 .columns
                 .iter()
-                .map(|c| c.label.as_str())
+                .map(column_label)
                 .collect::<Vec<_>>()
                 .join("; ");
             ui.label(

@@ -2,7 +2,7 @@
 @area Add-ons
 @sizes 1920x1080
 @env KOPERCAD_MENU_NAMES=1
-# PW-A-060: the Paste rows box did not say the column order. The conveyor configurator's belt table has a Belt column first.
+# PW-A-060: the Paste rows box did not say the column order or the units. The conveyor configurator's belt table starts with Name, Length [m], Width [mm].
 # Fails on main, which prints no column line under the box.
 open_starter_example
 wait 20
@@ -15,6 +15,6 @@ key Enter
 wait 10
 click_text "Paste rows"
 wait 4
-expect "Columns in this order"
+expect "Length [m]; Width [mm]; Speed [m/s]"
 shot paste-box
 check_layout

@@ -1201,8 +1201,8 @@ pub fn new_row(columns: &[ColumnDecl]) -> Value {
 }
 
 /// Rows from pasted text: one row per line, cells separated by tabs (a spreadsheet copy), or by
-/// semicolons or commas when the line has no tab. A first line that spells the column labels is
-/// skipped. A choice cell is matched by option value or label (case does not matter); a toggle
+/// semicolons or commas when the line has no tab. A first line that spells the column labels (with
+/// or without their units in brackets, as the table shows them) is skipped. A choice cell is matched by option value or label (case does not matter); a toggle
 /// takes yes/no, true/false, on/off, 1/0 or x. Every row is checked like a typed one, and the
 /// first bad cell is named with its line number.
 pub fn parse_rows(columns: &[ColumnDecl], text: &str) -> Result<Vec<Value>, String> {
@@ -1221,10 +1221,12 @@ pub fn parse_rows(columns: &[ColumnDecl], text: &str) -> Result<Vec<Value>, Stri
         };
         let cells: Vec<&str> = line.split(sep).map(str::trim).collect();
         if std::mem::take(&mut first)
-            && cells
-                .iter()
-                .zip(columns)
-                .all(|(c, d)| c.eq_ignore_ascii_case(&d.label) || c.eq_ignore_ascii_case(&d.id))
+            && cells.iter().zip(columns).all(|(c, d)| {
+                c.eq_ignore_ascii_case(&d.label)
+                    || c.eq_ignore_ascii_case(&d.id)
+                    || (!d.unit.is_empty()
+                        && c.eq_ignore_ascii_case(&format!("{} [{}]", d.label, d.unit)))
+            })
             && cells.len() == columns.len()
         {
             continue;
@@ -1637,6 +1639,26 @@ columns = [
         // the generator reads the toggle as a switch: a text column cannot stand in for it
         let wrong = FEEDER_WIZARD.replace(r#"kind = "toggle""#, r#"kind = "text""#);
         assert!(Wizard::parse(&wrong, LINEUP).is_err());
+    }
+
+    #[test]
+    fn a_first_line_with_the_units_in_brackets_is_a_header_too() {
+        let with_unit = FEEDER_WIZARD.replace(
+            r#"{ id = "count", label = "Count", kind = "number","#,
+            r#"{ id = "count", label = "Count", kind = "number", unit = "pcs","#,
+        );
+        let w = Wizard::parse(&with_unit, LINEUP).unwrap();
+        let cols = &w.fields[0].columns;
+        // the line the Paste rows box shows, and the bare names, both skip as a header
+        for head in [
+            "Name;Count [pcs];Starter;Heater",
+            "Name;Count;Starter;Heater",
+        ] {
+            let rows = parse_rows(cols, &format!("{head}\nPump;2;dol;no")).unwrap();
+            assert_eq!(rows.len(), 1, "{head}");
+        }
+        // a first line that is a real row is still a row
+        assert_eq!(parse_rows(cols, "Pump;2;dol;no").unwrap().len(), 1);
     }
 
     #[test]
