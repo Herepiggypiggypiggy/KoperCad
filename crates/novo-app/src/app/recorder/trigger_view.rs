@@ -7,7 +7,7 @@ use novo_sim::recorder::{Condition, Edge, SignalKey, SignalKind, Trigger};
 use novo_sim::timing::TimingDiagram;
 use novo_theme::kit::NumberField;
 
-use super::picker::signal_picker;
+use super::picker::{name_of, signal_picker};
 use super::{RecorderLive, View};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -73,14 +73,17 @@ impl Form {
                 seconds: self.seconds,
             },
             Kind::State => {
-                let states: Vec<_> = self
+                // A row left empty is not dropped silently: the rest alone is another trigger.
+                let states = self
                     .states
                     .iter()
-                    .filter_map(|&(key, on)| key.map(|k| (k, on)))
-                    .collect();
-                if states.is_empty() {
-                    return Err("Choose at least one signal.");
-                }
+                    .map(|&(key, on)| key.map(|k| (k, on)))
+                    .collect::<Option<Vec<_>>>()
+                    .ok_or(if self.states.len() > 1 {
+                        "Choose a signal on every row, or remove the row."
+                    } else {
+                        "Choose a signal."
+                    })?;
                 Condition::State(states)
             }
             Kind::Current => Condition::Current {
@@ -96,6 +99,62 @@ impl Form {
             stop: self.stop,
         })
     }
+}
+
+/// A number with at most two decimals and no trailing zeros.
+fn number(v: f64) -> String {
+    let text = format!("{v:.2}");
+    text.trim_end_matches('0').trim_end_matches('.').to_owned()
+}
+
+/// One line about an armed trigger; `diagram` and `keys` hold every row.
+pub(super) fn describe(trigger: &Trigger, diagram: &TimingDiagram, keys: &[SignalKey]) -> String {
+    let name = |key| name_of(diagram, keys, key).unwrap_or_else(|| "a removed signal".to_owned());
+    let on_off = |on: bool| if on { "on" } else { "off" };
+    let mut line = match &trigger.condition {
+        Condition::Edge { signal, edge } => {
+            let edge = match edge {
+                Edge::Rise => "turns on",
+                Edge::Fall => "turns off",
+                Edge::Either => "changes",
+            };
+            format!("{} {edge}", name(*signal))
+        }
+        Condition::Pulse {
+            signal,
+            on,
+            longer,
+            seconds,
+        } => format!(
+            "{} stays {} {} than {} s",
+            name(*signal),
+            on_off(*on),
+            if *longer { "longer" } else { "shorter" },
+            number(*seconds)
+        ),
+        Condition::State(wanted) => wanted
+            .iter()
+            .map(|&(key, on)| format!("{} is {}", name(key), on_off(on)))
+            .collect::<Vec<_>>()
+            .join(" and "),
+        Condition::Current { motor, above, amps } => {
+            let motor = SignalKey {
+                kind: SignalKind::Motor,
+                symbol: *motor,
+            };
+            let way = if *above { "rises above" } else { "falls below" };
+            format!("{} current {way} {} A", name(motor), number(*amps))
+        }
+    };
+    if trigger.count > 1 {
+        line += &format!(", {} occurrences per firing", trigger.count);
+    }
+    if trigger.stop {
+        line += &format!(", stop {} s later", number(trigger.after));
+    } else {
+        line += ", mark and go on";
+    }
+    line
 }
 
 /// A button that names the current choice and moves to the other one.
@@ -228,13 +287,13 @@ pub(super) fn show(
         }
     }
     ui.horizontal(|ui| {
-        ui.label("Fire on every");
+        ui.label("Occurrences per firing");
         ui.add(
             NumberField::new(&mut form.count)
                 .step(1.0)
                 .range(1.0..=1000.0),
         );
-        ui.label("occurrence, then");
+        ui.label("then");
         flip(ui, &mut form.stop, "stop recording", "mark it and go on");
         if form.stop {
             ui.label("after");
@@ -284,6 +343,11 @@ mod tests {
         form.kind = Kind::State;
         assert!(form.trigger().is_err());
         form.states[1] = (Some(key), false);
+        assert_eq!(
+            form.trigger(),
+            Err("Choose a signal on every row, or remove the row.")
+        );
+        form.states.remove(0);
         assert_eq!(
             form.trigger().expect("complete").condition,
             Condition::State(vec![(key, false)])

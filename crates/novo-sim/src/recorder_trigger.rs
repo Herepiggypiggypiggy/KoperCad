@@ -60,6 +60,8 @@ impl Trigger {
 pub(crate) struct Watch {
     /// Whether the signal was on, or the condition true, one sample ago.
     was: Option<bool>,
+    /// The signal's level one sample ago, for a change trigger.
+    level: Option<Level>,
     /// When the pulse being timed began; `None` when its start was not seen.
     since: Option<f64>,
     /// The pulse being timed has already fired.
@@ -84,16 +86,17 @@ impl Watch {
         let on = |key| level(key).map(|l| l != Level::Low);
         let event = match &trigger.condition {
             Condition::Edge { signal, edge } => {
-                let now = on(*signal);
-                let event = match (self.was, now) {
+                // Levels, not on and off: a running motor that loses a phase changes.
+                let now = level(*signal);
+                let event = match (self.level, now) {
                     (Some(a), Some(b)) if a != b => match edge {
-                        Edge::Rise => b,
-                        Edge::Fall => !b,
+                        Edge::Rise => a == Level::Low,
+                        Edge::Fall => b == Level::Low,
                         Edge::Either => true,
                     },
                     _ => false,
                 };
-                self.was = now;
+                self.level = now;
                 event
             }
             Condition::Pulse {
@@ -231,6 +234,27 @@ mod tests {
             ),
             [2, 7, 9]
         );
+    }
+
+    #[test]
+    fn a_change_trigger_sees_a_running_motor_go_to_alarm() {
+        let levels = [
+            Level::Low,
+            Level::High,
+            Level::Alarm,
+            Level::Alarm,
+            Level::Low,
+        ];
+        let fired = |edge| {
+            let t = Trigger::on_edge(key(1), edge, 0.0);
+            let mut watch = Watch::default();
+            (0..levels.len())
+                .filter(|&i| watch.step(&t, i as f64, |_| Some(levels[i]), |_| None))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(fired(Edge::Either), [1, 2, 4]);
+        assert_eq!(fired(Edge::Rise), [1]);
+        assert_eq!(fired(Edge::Fall), [4]);
     }
 
     #[test]

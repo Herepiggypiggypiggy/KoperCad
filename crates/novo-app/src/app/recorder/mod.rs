@@ -299,18 +299,26 @@ fn body(
         ui.weak("Nothing to record: the drawing has no contacts, coils, lamps or motors.");
         return;
     }
+    // A trigger names rows the filters may hide: it is chosen from all of them.
+    let (all, all_keys) = state.rec.diagram(|_| true, |_| false);
+    if let Some(trigger) = state.rec.trigger() {
+        ui.weak(format!(
+            "Armed: {}",
+            trigger_view::describe(trigger, &all, &all_keys)
+        ));
+    }
+    if state.view == View::Trigger {
+        trigger_view::show(ui, state, &all, &all_keys);
+        return;
+    }
     if diagram.channels.is_empty() && diagram.analog.is_empty() {
         ui.weak("No row matches: change the filter or the Rows menu.");
         return;
     }
     match state.view {
-        View::Chart => {}
+        View::Chart | View::Trigger => {}
         View::Measure => {
             measure_view::show(ui, state, &diagram, &keys);
-            return;
-        }
-        View::Trigger => {
-            trigger_view::show(ui, state, &diagram, &keys);
             return;
         }
     }

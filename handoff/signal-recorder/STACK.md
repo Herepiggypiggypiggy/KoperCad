@@ -5,7 +5,7 @@ Stack, in merge order (bottom first):
 1. PR 3598: Measure view, delays. MERGED.
 2. PR 3611, `claude/project-thread-wkaezk-rec-2-triggers` (base main): pulse, combination, current, Nth occurrence; stop or mark. In review.
 
-Scenarios 21137 to 21141 pass at both sizes.
+Scenarios 21137 to 21142 pass at both sizes.
 
 Remaining, in order (each one PR, stacked on the one before):
 
