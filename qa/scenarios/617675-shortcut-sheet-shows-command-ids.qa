@@ -1,0 +1,11 @@
+@title The shortcut sheet shows the command id keymap.txt takes (CHW-58)
+@area Help
+@sizes 1366x768
+open_starter_example
+wait 30
+key shift+/
+wait 20
+click_text "Filter" TextInput
+text cable
+wait 10
+shot sheet

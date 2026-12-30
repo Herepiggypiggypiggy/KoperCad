@@ -255,6 +255,11 @@ impl NovoApp {
     }
 }
 
+/// What pointing at a command's name says: the word `keymap.txt` takes for it.
+fn id_hint(id: &str) -> String {
+    format!("In keymap.txt: {id}")
+}
+
 /// Draws one row; returns the command when it was clicked.
 fn row_ui(ui: &mut egui::Ui, row: &Row) -> Option<&'static str> {
     let mut clicked = None;
@@ -286,14 +291,18 @@ fn row_ui(ui: &mut egui::Ui, row: &Row) -> Option<&'static str> {
             ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Truncate);
             match (row.command, row.unavailable) {
                 (Some(id), None) if row.note.is_none() => {
-                    if ui.link(row.label).clicked() {
+                    if ui.link(row.label).on_hover_text(id_hint(id)).clicked() {
                         clicked = Some(id);
                     }
                 }
-                (Some(_), Some(_)) => {
-                    ui.add_enabled(false, egui::Label::new(row.label));
+                (Some(id), Some(_)) => {
+                    ui.add_enabled(false, egui::Label::new(row.label))
+                        .on_disabled_hover_text(id_hint(id));
                 }
-                _ => {
+                (Some(id), None) => {
+                    ui.label(row.label).on_hover_text(id_hint(id));
+                }
+                (None, _) => {
                     ui.label(row.label);
                 }
             }
