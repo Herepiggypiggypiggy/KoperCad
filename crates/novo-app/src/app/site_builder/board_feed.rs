@@ -15,6 +15,8 @@ use novo_site::plan::route::route_all;
 
 /// The name of the site's fault current field, as it is shown and as refusals point to it.
 pub(super) const SUPPLY_FIELD: &str = "Fault current at the main switchboard";
+/// The field is only on screen in Design; the refusal also shows in Check and Deliver.
+const SUPPLY_WHERE: &str = "(step Design, right panel)";
 
 /// The feeder length taken when the site has no routed connection into the board.
 pub(super) const DEFAULT_FEEDER_M: f64 = 10.0;
@@ -155,7 +157,7 @@ pub(super) fn findings(site: &Site, plan: &PlanData) -> Vec<Finding> {
             let f = feed(&site, &i.wizard);
             // Only an assumed supply figure can be replaced by the real one.
             let supply = if site.supply.short_circuit_ka.basis.is_assumed() {
-                format!("Put your supply's real value in {SUPPLY_FIELD} (right panel).")
+                format!("Put your supply's real value in {SUPPLY_FIELD} {SUPPLY_WHERE}.")
             } else {
                 "Its breakers are too weak for the supply you entered.".to_owned()
             };
@@ -163,7 +165,7 @@ pub(super) fn findings(site: &Site, plan: &PlanData) -> Vec<Finding> {
                 code: "SB-07",
                 severity: Severity::Error,
                 message: format!(
-                    "{}: {}, above the {PLANNING_ICU_KA:.0} kA its breakers break. {supply} A longer or thinner feeder that is really there also lowers it (select the board)",
+                    "{}: {}, above the {PLANNING_ICU_KA:.0} kA its breakers break. {supply} A longer or thinner feeder that is really there also lowers it (select the board in step Design)",
                     i.name,
                     f.basis()
                 ),
@@ -294,6 +296,11 @@ mod tests {
         assert_eq!(found.len(), 1);
         assert!(
             found[0].message.contains(SUPPLY_FIELD),
+            "{}",
+            found[0].message
+        );
+        assert!(
+            found[0].message.contains("step Design, right panel"),
             "{}",
             found[0].message
         );
