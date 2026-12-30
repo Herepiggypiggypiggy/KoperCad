@@ -98,7 +98,7 @@ wait 4
 wait 6
 click_text "Repair this device" Button
 wait 14
-click_text "Repair" Button
+click_text "Reset" Button
 wait 14
 shot 07-repair-after
 check_layout

@@ -194,7 +194,7 @@ click_text "x60" Button
 wait_s 25
 try click_text "Defects and walk-throughs"
 wait 12
-click_text "Repair" Button
+click_text "Reset" Button
 wait 20
 key ctrl+k
 wait 4

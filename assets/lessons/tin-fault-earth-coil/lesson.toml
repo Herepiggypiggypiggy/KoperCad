@@ -212,11 +212,11 @@ text_nl = """
 De automaat **-F3** staat nog uit. Reset hem, houd dan start even ingedrukt en laat los: **-K1** moet aangetrokken blijven.
 """
 how = [
-  "Reset it: in the Defects card press Repair next to Tripped -F3.",
+  "Reset it: in the Defects card press Reset next to Tripped -F3.",
   "On the Control circuit page hold the badge of **-S1**, then let go.",
 ]
 how_nl = [
-  "Reset hem: druk op de kaart Defects op Repair naast Tripped -F3.",
+  "Reset hem: druk op de kaart Defects op Reset naast Tripped -F3.",
   "Houd op de pagina Control circuit de badge van **-S1** ingedrukt en laat los.",
 ]
 hints = ["A push button reacts to a held press; a quick click does nothing."]

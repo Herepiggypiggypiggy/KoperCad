@@ -184,7 +184,7 @@ wait 12
 note step 10 run
 expect "Run the pump again"
 shot 10-run-card
-click_text "Repair" Button
+click_text "Reset" Button
 wait 12
 key ctrl+k
 wait 4
