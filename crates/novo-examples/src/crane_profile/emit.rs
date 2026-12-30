@@ -2232,8 +2232,9 @@ mod tests {
         }
         super::spread_feed_terminals(&mut terms, &feeds, &mut below, 24.0, 400.0);
         let xs: Vec<f64> = terms.values().map(|t| t.2).collect();
-        assert_eq!(xs, [352.0, 376.0, 400.0]);
-        assert_eq!(below["M_CRB01_V1"], (376.0, 228.0));
+        // 20 mm apart: wide enough for the names, close enough for one strip tag.
+        assert_eq!(xs, [360.0, 380.0, 400.0]);
+        assert_eq!(below["M_CRB01_V1"], (380.0, 228.0));
     }
 
     use super::*;
