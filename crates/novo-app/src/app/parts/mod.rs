@@ -2013,14 +2013,16 @@ fn parts_ui(
             ui.separator();
             // A new status (the import started, finished or failed) is brought into view once:
             // the pane may be scrolled down to a part's detail while the status sits above it.
-            let key = win.import.as_ref().map(|i| {
+            let key = {
                 use std::hash::{Hash, Hasher};
                 let mut h = std::collections::hash_map::DefaultHasher::new();
-                std::mem::discriminant(&i.phase).hash(&mut h);
-                i.label.hash(&mut h);
                 dragging.hash(&mut h);
-                h.finish()
-            });
+                win.import.as_ref().map(|i| {
+                    std::mem::discriminant(&i.phase).hash(&mut h);
+                    i.label.hash(&mut h);
+                });
+                (dragging || win.import.is_some()).then(|| h.finish())
+            };
             let id = egui::Id::new("parts_status_seen");
             if ui.data(|d| d.get_temp::<Option<u64>>(id)) != Some(key) {
                 ui.data_mut(|d| d.insert_temp(id, key));
@@ -2028,6 +2030,13 @@ fn parts_ui(
                     ui.scroll_to_rect(shown.response.rect, Some(egui::Align::TOP));
                 }
             }
+            // For the QA scene dump: is the status inside the part of the pane that is in view?
+            let place = if ui.clip_rect().contains_rect(shown.response.rect) {
+                "parts status inside pane"
+            } else {
+                "parts status outside pane"
+            };
+            ui.data_mut(|d| d.insert_temp(egui::Id::new("parts_status_place"), place.to_owned()));
         } else {
             egui::Panel::bottom("parts_status")
                 .resizable(false)

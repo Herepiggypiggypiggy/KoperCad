@@ -714,6 +714,12 @@ impl NovoApp {
         if let Some(v) = self.lesson_json() {
             dump["lesson"] = v;
         }
+        if let Some(v) =
+            ctx.data(|d| d.get_temp::<String>(eframe::egui::Id::new("parts_status_place")))
+        {
+            // For `expect_scene`: where the docked Parts import line lies in its pane.
+            dump["parts_status"] = serde_json::Value::String(v);
+        }
         if !anchors.is_empty() {
             dump["learn_anchors"] = serde_json::Value::Object(anchors);
         }

@@ -70,5 +70,6 @@ expect_enabled "Use practice file"
 click_text "Use practice file"
 wait 20
 expect "Imported Siemens 3RT2016-1AP01"
+expect_scene "parts status inside pane"
 shot practice-used
 check_layout
