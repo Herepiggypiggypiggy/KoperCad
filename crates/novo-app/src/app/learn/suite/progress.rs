@@ -87,13 +87,17 @@ impl NovoApp {
                         });
                         bar(ui, done, lessons.len());
                         ui.weak(format!("{done}/{}", lessons.len()));
-                        if let Some(date) = date {
+                    });
+                    // Under the bar, on its own line.
+                    if let Some(date) = date {
+                        ui.horizontal(|ui| {
+                            named(ui, &mut |_| {});
                             ui.weak(
                                 self.learn
                                     .say_with("progress_level_done", &[("date", date)]),
                             );
-                        }
-                    });
+                        });
+                    }
                 };
                 // Each lesson counts in one row, so the rows add up to the total above.
                 for (programme, lessons) in catalog.level_rows(progress, drafts) {
