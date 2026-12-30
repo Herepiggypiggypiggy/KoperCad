@@ -913,6 +913,7 @@ fn inspector(ui: &mut egui::Ui, win: &mut SiteBuilder) {
         .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
         .show(ui, |ui| {
             walkthrough_panel(ui, win);
+            supply_panel(ui, win);
             ui.label(egui::RichText::new("Selection").strong());
             match win.sel {
                 Sel::Instance(id) => instance_panel(ui, win, id),
@@ -960,6 +961,36 @@ fn inspector(ui: &mut egui::Ui, win: &mut SiteBuilder) {
             ui.separator();
             findings_panel(ui, win);
         });
+}
+
+/// The fault current of the site's supply, which breakers and building boards are judged by.
+fn supply_panel(ui: &mut egui::Ui, win: &mut SiteBuilder) {
+    let p = ui_palette();
+    let now = win.site.supply.short_circuit_ka;
+    let mut ka = now.value;
+    ui.label(egui::RichText::new(board_feed::SUPPLY_FIELD).strong());
+    ui.horizontal(|ui| {
+        let drag = egui::DragValue::new(&mut ka)
+            .range(0.5..=100.0)
+            .speed(0.1)
+            .suffix(" kA");
+        if ui.add(drag).changed() {
+            win.site.supply.short_circuit_ka = novo_site::model::Quantity::entered(ka);
+            win.changed();
+        }
+        ui.small_button("?").on_hover_text(
+            "The largest short-circuit current the supply can deliver at the main switchboard. \
+             Ask the grid operator for it, or work it out from the supply transformer's rating \
+             and impedance voltage.",
+        );
+    });
+    if now.basis == novo_site::model::Basis::Typical {
+        ui.colored_label(
+            p.text_tertiary,
+            "Assumed: a typical value, not your site's. Enter the real one.",
+        );
+    }
+    ui.add_space(8.0);
 }
 
 /// The walkthrough of a shipped example: offered when the site is one, read step by step.

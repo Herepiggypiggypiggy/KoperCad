@@ -13,6 +13,9 @@ use novo_site::model::{Finding, Instance, InstanceId, LinkKind, Severity, Site};
 use novo_site::plan::PlanData;
 use novo_site::plan::route::route_all;
 
+/// The name of the site's fault current field, as it is shown and as refusals point to it.
+pub(super) const SUPPLY_FIELD: &str = "Fault current at the main switchboard";
+
 /// The feeder length taken when the site has no routed connection into the board.
 pub(super) const DEFAULT_FEEDER_M: f64 = 10.0;
 /// The user's answers, kept with the machine.
@@ -154,7 +157,7 @@ pub(super) fn findings(site: &Site, plan: &PlanData) -> Vec<Finding> {
                 code: "SB-07",
                 severity: Severity::Error,
                 message: format!(
-                    "{}: {}, above the {PLANNING_ICU_KA:.0} kA its breakers break. A longer or thinner feeder that is really there lowers it (select the board), or breakers with a higher rating once the parts library has them",
+                    "{}: {}, above the {PLANNING_ICU_KA:.0} kA its breakers break. Put your supply's real value in {SUPPLY_FIELD} (right panel). A longer or thinner feeder that is really there also lowers it (select the board)",
                     i.name,
                     f.basis()
                 ),
@@ -261,5 +264,19 @@ mod tests {
         assert_eq!(f.length_from, From::Routed);
         assert!(f.length_m > 15.0, "{}", f.length_m);
         assert!(f.basis().contains("routed on the site plan"));
+    }
+
+    #[test]
+    fn a_refusal_names_the_supply_field_and_the_real_value_clears_it() {
+        let (mut site, _) = board_site("3");
+        let found = findings(&site, &PlanData::default());
+        assert_eq!(found.len(), 1);
+        assert!(
+            found[0].message.contains(SUPPLY_FIELD),
+            "{}",
+            found[0].message
+        );
+        site.supply.short_circuit_ka = novo_site::model::Quantity::entered(6.0);
+        assert!(findings(&site, &PlanData::default()).is_empty());
     }
 }
