@@ -289,3 +289,59 @@ fn maker_data_on_the_parts_reaches_the_map_and_a_bad_entry_is_shown() {
         d.app.protection.parts_rows == 0 || d.app.protection.project_notes[0].contains("broken")
     );
 }
+
+/// Height of the device list above the chart in a narrow pane with `devices` devices listed.
+fn narrow_curves_height(
+    ctx: &eframe::egui::Context,
+    state: &mut super::ProtectionState,
+    study: &super::Study,
+    devices: usize,
+) -> f32 {
+    let mut study = study.clone();
+    let first = study.devices[0].clone();
+    study.devices.resize(devices, first);
+    let mut height = 0.0;
+    let input = eframe::egui::RawInput {
+        screen_rect: Some(eframe::egui::Rect::from_min_size(
+            eframe::egui::Pos2::ZERO,
+            eframe::egui::vec2(1000.0, 900.0),
+        )),
+        ..Default::default()
+    };
+    let _ = ctx.run_ui(input, |ui| {
+        eframe::egui::CentralPanel::default().show(ui, |ui| {
+            ui.allocate_ui(eframe::egui::vec2(400.0, 850.0), |ui| {
+                let top = ui.cursor().top();
+                assert!(ui.available_width() < 560.0, "the pane is narrow");
+                super::curves_tab(ui, state, &study);
+                height = ui
+                    .data(|d| {
+                        d.get_temp::<eframe::egui::Rect>(eframe::egui::Id::new(
+                            "protection_chart_rect",
+                        ))
+                    })
+                    .map_or(f32::NAN, |r| r.top() - top);
+            });
+        });
+    });
+    height
+}
+
+#[test]
+fn the_device_list_above_the_chart_stops_at_its_height_limit() {
+    let (_dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    d.frame();
+    d.app.run(&ctx, Action::Protection);
+    d.frame();
+    let (_, study) = d.app.protection.study.clone().expect("study");
+    // A pane this narrow stacks the list over the chart; the list scrolls instead of
+    // growing, so a longer list does not push the chart down.
+    let some = narrow_curves_height(&d.ctx, &mut d.app.protection, &study, 20);
+    let many = narrow_curves_height(&d.ctx, &mut d.app.protection, &study, 60);
+    assert!(
+        (some - many).abs() < 1.0,
+        "the list grew: {some} px with 20 devices, {many} px with 60"
+    );
+}

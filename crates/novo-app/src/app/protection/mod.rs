@@ -668,6 +668,8 @@ fn plot(
         ui.available_height().max(170.0),
     );
     let (outer, response) = ui.allocate_exact_size(size, egui::Sense::hover());
+    #[cfg(test)]
+    ui.data_mut(|d| d.insert_temp(egui::Id::new("protection_chart_rect"), outer));
     // Says which layout drew the chart: a screen reader hears it, and the scenarios tell the
     // narrow layout from the wide one by it.
     response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Other, true, layout));
