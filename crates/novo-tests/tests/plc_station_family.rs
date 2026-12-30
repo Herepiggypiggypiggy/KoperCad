@@ -92,40 +92,42 @@ fn the_shipped_family_builds_a_project_with_its_own_order_numbers() {
     set_addon_parts(Vec::new());
 }
 
-/// The kit ships no rows for these makers: the family cannot be built until the user's own part
-/// library has its modules, and the refusal names the first one missing.
+/// The S7-1500 list names only modules the catalogue already holds, so it builds with the kit
+/// alone for the signals it has modules for.
 #[test]
-fn a_family_without_its_rows_is_refused_and_a_user_library_brings_it_back() {
+fn the_s7_1500_list_builds_from_rows_the_kit_already_ships() {
+    let all = parts();
+    set_addon_parts(all.clone());
+    let st = PlcStation {
+        family: Some(family("siemens-s7-1500", &all)),
+        di_per_card: 16,
+        groups: vec![
+            group("Limit switch", SignalKind::DiNo, 12, ""),
+            group("Valve", SignalKind::DqValve, 6, ""),
+            group("Pressure", SignalKind::AiTransmitter, 3, ""),
+            group("Lamp", SignalKind::DqLamp, 2, "Hopper"),
+        ],
+        ..PlcStation::default()
+    };
+    let spec = st.build_spec().unwrap();
+    let mut doc = Document::new(Project::new("family"));
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    set_addon_parts(Vec::new());
+}
+
+/// These profiles name no modules: the wizard does not offer them as a maker family.
+#[test]
+fn a_family_without_a_module_list_is_refused_in_words() {
     let all = parts();
     for id in [
         "siemens-s7-1200",
-        "siemens-s7-1500",
         "schneider-m241",
         "schneider-m262",
         "beckhoff-ethercat",
     ] {
         let text = std::fs::read_to_string(kit(&format!("families/{id}.family.toml"))).unwrap();
-        let profile = parse_family(&text).unwrap();
-        let e = StationFamily::from_profile(&profile, &all).unwrap_err();
-        assert!(e.contains("which no installed parts file has"), "{id}: {e}");
-
-        // the user's own rows for every order number in the profile
-        let st = profile.station.as_ref().unwrap();
-        let mut mine = all.clone();
-        for order in std::iter::once(&st.cpu)
-            .chain(&st.coupler)
-            .chain(&st.cards)
-            .chain(&st.remote_cards)
-        {
-            mine.retain(|p| &p.order_number != order);
-            let mut p = CatalogPart::new(&profile.maker, order);
-            p.data
-                .insert("plc.channels".into(), Value::Text("DI16".into()));
-            p.data
-                .insert("backplane_output_current_a".into(), Value::Float(4.0));
-            mine.push(p);
-        }
-        StationFamily::from_profile(&profile, &mine).unwrap_or_else(|e| panic!("{id}: {e}"));
+        let e = StationFamily::from_profile(&parse_family(&text).unwrap(), &all).unwrap_err();
+        assert!(e.contains("has no module list"), "{id}: {e}");
     }
 }
 
