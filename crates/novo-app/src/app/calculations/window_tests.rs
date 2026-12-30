@@ -1345,6 +1345,11 @@ fn a_motor_power_typed_in_the_inspector_is_checked() {
     assert_eq!(older, typed);
     d.app.set_device_input(ms.m1, "power_kw", "2.2");
     assert_eq!(said(&d), before);
+    // A full-load current typed on the motor is checked the same way.
+    d.app.set_device_input(ms.m1, "flc_a", "28");
+    d.frame();
+    let amps: Vec<String> = said(&d).difference(&before).cloned().collect();
+    assert!(amps.iter().any(|m| m.contains("-F2")), "{amps:#?}");
     let project = d.app.backend.document().unwrap().project();
     assert!(
         !project

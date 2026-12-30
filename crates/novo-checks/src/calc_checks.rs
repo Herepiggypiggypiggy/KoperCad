@@ -1622,6 +1622,8 @@ pub fn motor_loads(project: &Project) -> BTreeMap<DeviceId, f64> {
 fn stated_current(project: &Project, motor: DeviceId) -> Option<f64> {
     crate::calc_checks::rating_a(project, motor)
         .or_else(|| device_number(project, motor, "rated_current_a"))
+        // The Inspector's Full-load current states the same thing on a motor.
+        .or_else(|| device_number(project, motor, "flc_a"))
         .filter(|a| *a > 0.0)
 }
 
