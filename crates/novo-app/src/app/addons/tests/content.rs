@@ -1087,7 +1087,13 @@ fn raising_the_main_fuse_in_the_add_form_lets_the_circuit_in() {
     assert!(
         doc.can_undo(),
         "added with the raised fuse: {:?}",
-        d.app.messages().iter().rev().take(3).map(|m| &m.text).collect::<Vec<_>>()
+        d.app
+            .messages()
+            .iter()
+            .rev()
+            .take(3)
+            .map(|m| &m.text)
+            .collect::<Vec<_>>()
     );
     let main = doc.project().info().properties.get("board.main_a");
     assert_eq!(main, Some(&novo_core::Value::Float(63.0)));
