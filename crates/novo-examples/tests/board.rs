@@ -609,6 +609,8 @@ fn a_board_is_planned_at_6_ka_and_refused_at_10_and_20() {
                 "{ka} kA: {e}"
             );
         }
+    }
+}
 
 /// PW-B-239: a three-phase TT board with a solar inverter passes its own earth fault study.
 #[test]
