@@ -1479,7 +1479,7 @@ pub(in crate::app) fn draw(
 }
 
 /// The id of the wire under the pointer, nearest line within a few pixels.
-fn hit(
+pub(in crate::app) fn hit(
     pointer: Option<egui::Pos2>,
     rect: egui::Rect,
     view: &Viewport,

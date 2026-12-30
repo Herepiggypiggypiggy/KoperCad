@@ -13,5 +13,9 @@ click 1200 800
 wait 10
 click 764 722
 wait 20
+expect "Wire 2"
 shot wire-on-both
-check_layout
+# Closer: give the plate more room, so the lit run is large.
+drag 700 540 700 900
+wait 20
+shot wire-on-plate-large

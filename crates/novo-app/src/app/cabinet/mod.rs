@@ -2431,17 +2431,29 @@ impl NovoApp {
                 {
                     let overlay = self.cabinet.routes_cache.get(project, s);
                     let rect = out.response.rect;
-                    let under = cabinet_routes::draw(
-                        &ui.painter_at(rect),
-                        rect,
-                        &self.cabinet.view.viewport,
-                        overlay,
-                        self.cabinet.picked_wire,
-                        (live && !self.wb.live.cabinet.parts.colours_off)
-                            .then_some(&self.wb.live.cabinet.parts),
-                        self.cabinet.routes,
-                        out.response.hover_pos(),
-                    );
+                    // A wire followed from another view is shown on its own, so it stands out:
+                    // the other runs are the routes panel's.
+                    let under = if followed && !live && !self.cabinet.routes {
+                        cabinet_routes::hit(
+                            out.response.hover_pos(),
+                            rect,
+                            &self.cabinet.view.viewport,
+                            overlay,
+                        )
+                        .filter(|w| Some(*w) == self.cabinet.picked_wire)
+                    } else {
+                        cabinet_routes::draw(
+                            &ui.painter_at(rect),
+                            rect,
+                            &self.cabinet.view.viewport,
+                            overlay,
+                            self.cabinet.picked_wire,
+                            (live && !self.wb.live.cabinet.parts.colours_off)
+                                .then_some(&self.wb.live.cabinet.parts),
+                            self.cabinet.routes,
+                            out.response.hover_pos(),
+                        )
+                    };
                     if followed && !live {
                         cabinet_routes::light(
                             &ui.painter_at(rect),
