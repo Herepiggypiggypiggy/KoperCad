@@ -167,7 +167,17 @@ impl NovoApp {
         };
         match hand.stage {
             Stage::Aim => {
-                let target = self.hand_target(ctx, op);
+                if let SolveOp::UiClick(u) = op {
+                    let wanted = u.ui_click.clone();
+                    ctx.data_mut(|d| d.insert_temp(crate::app::cabinet::bar::hand_wants(), wanted));
+                }
+                // Nothing is pressed while a list is still scrolling to the control.
+                let moving = crate::app::cabinet::bar::hand_wants().with("moving");
+                let frame = ctx.cumulative_frame_nr();
+                let target = self.hand_target(ctx, op).filter(|_| {
+                    ctx.data(|d| d.get_temp::<u64>(moving))
+                        .is_none_or(|at| frame.saturating_sub(at) > 1)
+                });
                 // A card that scrolls into view moves for a few frames.
                 let still = target.is_some_and(|(pos, _)| hand.seen == Some(pos));
                 hand.seen = target.map(|(pos, _)| pos);
@@ -205,6 +215,7 @@ impl NovoApp {
                     || self.hand_needs_two_clicks(op);
                 if hand.frames >= if short { 1 } else { HOLD } {
                     raw.events.push(button(pos, false, modifiers));
+                    ctx.data_mut(|d| d.remove::<String>(crate::app::cabinet::bar::hand_wants()));
                     raw.events
                         .push(egui::Event::ModifiersChanged(egui::Modifiers::NONE));
                     hand.frames = 0;

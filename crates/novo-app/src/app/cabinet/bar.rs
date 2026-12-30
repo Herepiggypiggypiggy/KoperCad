@@ -249,9 +249,21 @@ pub(in crate::app) fn note_rect_in(
     rect: egui::Rect,
     clicked: bool,
 ) {
+    // "Do it for me" is about to press it: bring it into view first, as a learner would.
+    let wanted = ui.data(|d| d.get_temp::<String>(hand_wants()));
+    if wanted.as_deref() == Some(id) && !ui.clip_rect().contains_rect(rect) {
+        ui.scroll_to_rect(rect, Some(egui::Align::Center));
+        let frame = ui.ctx().cumulative_frame_nr();
+        ui.data_mut(|d| d.insert_temp(hand_wants().with("moving"), frame));
+    }
     let seen = rect.intersect(ui.clip_rect());
     let rect = if seen.is_positive() { seen } else { rect };
     note_rect(ui.ctx(), id, label, rect, clicked);
+}
+
+/// The temporary memory that names the control "Do it for me" wants on screen.
+pub(in crate::app) fn hand_wants() -> egui::Id {
+    egui::Id::new("learn_hand_wants")
 }
 
 /// [`note_rect`] for a response, with its click.
