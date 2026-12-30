@@ -436,10 +436,11 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha }}
           # Tests not started yet (no label `hosted-tests`) is pending, never success.
           STATE: ${{ needs.lint.result == 'success' && (needs.test.result == 'success' && 'success' || needs.test.result == 'skipped' && 'pending') || 'failure' }}
+          DESCRIPTION: ${{ needs.test.result == 'skipped' && 'lint ran; test shards wait for the label hosted-tests' || 'lint and the test shards have run' }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: >
           gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f context=tests -f state="$STATE" -f target_url="$RUN"
-          -f description="lint and the test shards: $STATE"
+          -f description="$DESCRIPTION"
 
   gate:
     if: github.event_name != 'pull_request'

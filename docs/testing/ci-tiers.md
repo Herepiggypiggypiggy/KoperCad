@@ -11,8 +11,8 @@ request now runs what it can break; the rest runs every night on main.
 | Nightly (02:17 UTC, skipped when main has not moved since the last green run) and "Run workflow" | by hand on any branch | everything: Windows clippy and tests, `novo-cfd`, the add-on jobs. Performance (`perf.yml`, budgets and soak, 03:43 UTC), the full QA gate (`restructure-gate.yml`, 03:00), full QA (`full-qa.yml`, 22:00 the evening before, so its 4 to 5 hours on eight runners end before the nightly runs) and the crane option matrix (`crane-matrix.yml`, 03:29, `docs/testing/crane-option-matrix.md`) are nightly too. |
 | `full-ci` label | a reviewer or owner adds it to a pull request | `full-ci.yml` starts `ci.yml` by hand on the branch: the nightly set, shown as checks on the pull request. The ordinary pull request run also runs the whole Linux workspace while the label is on. Use it for a change that reaches wide (a shared crate, Cargo.toml, a build or packaging change), or when a reviewer is unsure. |
 
-Hosted tests on a pull request start when the label `hosted-tests` is added, after both strict reviewers approve the
-head. A merge needs every `test (workspace N/8)` job green on that exact head; a skipped test job does not count. A new
+Hosted tests on a pull request start when the label `hosted-tests` is added. The merge lead adds it: for program code
+once both strict reviewers pass that head, for a lesson or text pull request once its own reviewer passes it. A merge needs every `test (workspace N/8)` job green on that exact head; a skipped test job does not count. A new
 push takes the label off (`hosted-tests-label.yml`), so the new head needs approval and the label again. Lint runs on
 every push. Pushes to main and the nightly run keep the full set.
 
