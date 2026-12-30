@@ -2017,10 +2017,10 @@ fn parts_ui(
                 use std::hash::{Hash, Hasher};
                 let mut h = std::collections::hash_map::DefaultHasher::new();
                 dragging.hash(&mut h);
-                win.import.as_ref().map(|i| {
+                if let Some(i) = win.import.as_ref() {
                     std::mem::discriminant(&i.phase).hash(&mut h);
                     i.label.hash(&mut h);
-                });
+                }
                 (dragging || win.import.is_some()).then(|| h.finish())
             };
             let id = egui::Id::new("parts_status_seen");
