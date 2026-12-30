@@ -1060,7 +1060,7 @@ fn raising_the_main_fuse_in_the_add_form_lets_the_circuit_in() {
     let mut added = std::collections::BTreeMap::new();
     added.insert(
         "added".to_owned(),
-        json!([room("Workshop", "appliance", 9000.0, 3)]),
+        json!([room("Workshop", "appliance", 3500.0, 1)]),
     );
     let before = d.app.messages().len();
     d.app
@@ -1079,7 +1079,7 @@ fn raising_the_main_fuse_in_the_add_form_lets_the_circuit_in() {
             .map(|m| &m.text)
             .collect::<Vec<_>>()
     );
-    added.insert("main_a".to_owned(), json!(125));
+    added.insert("main_a".to_owned(), json!(63));
     d.app
         .run_generator("generate.board_add_circuit", &added, "Add circuit");
     d.frame();
@@ -1090,7 +1090,7 @@ fn raising_the_main_fuse_in_the_add_form_lets_the_circuit_in() {
         d.app.messages().iter().rev().take(3).map(|m| &m.text).collect::<Vec<_>>()
     );
     let main = doc.project().info().properties.get("board.main_a");
-    assert_eq!(main, Some(&novo_core::Value::Float(125.0)));
+    assert_eq!(main, Some(&novo_core::Value::Float(63.0)));
 }
 
 #[test]
