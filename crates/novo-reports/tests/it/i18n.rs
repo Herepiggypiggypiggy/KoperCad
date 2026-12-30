@@ -824,3 +824,46 @@ fn nothing_is_missing_for_the_workshop_lists_of_a_cabinet() {
         "the weight sheet's own words are translated"
     );
 }
+
+#[test]
+fn workshop_sheet_headings_are_translated() {
+    let mut doc = Document::default();
+    let h = motor_starter(&mut doc).expect("fixture");
+    doc.transact("Cabinet", |tx| {
+        let cab = tx.add_structure(DeviceTag::parse("+CAB")?, "Cabinet", true)?;
+        let plate = MountingPlate {
+            width: 800.0,
+            height: 600.0,
+            margin: 10.0,
+        };
+        tx.set_plate(cab, Some(plate))?;
+        tx.place_device(h.k1, cab, Point::new(100.0, 100.0), false, None)?;
+        Ok(())
+    })
+    .expect("layout");
+    let ours = [
+        novo_reports::weight::WeightSheet.generate(doc.project()),
+        novo_reports::entry_schedule::EntrySchedule.generate(doc.project()),
+        novo_reports::spare::SpareCapacity.generate(doc.project()),
+        novo_reports::build_progress::BuildProgress.generate(doc.project()),
+        novo_reports::spare_parts::SpareParts.generate(doc.project()),
+        novo_reports::enclosure_sheet::EnclosureSheet.generate(doc.project()),
+    ];
+    let tr = nl();
+    let mut headings = 0;
+    for output in &ours {
+        for (en, nl) in output
+            .sections
+            .iter()
+            .zip(&translate_output(output, &tr).sections)
+        {
+            assert_ne!(
+                en.title, nl.title,
+                "{}: heading stays English",
+                output.report
+            );
+            headings += 1;
+        }
+    }
+    assert!(headings >= 5, "only {headings} headings were checked");
+}

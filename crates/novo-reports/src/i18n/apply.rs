@@ -49,6 +49,8 @@ pub const FIXED_SECTION_TITLES: &[&str] = &[
     "Safety requirements, levels and times",
     "Validation plan and records",
     "Glands and holes in all cabinets",
+    "Build progress",
+    "Recommended spare parts",
 ];
 
 /// Section titles that are fixed text with project numbers filled in, as
@@ -61,6 +63,10 @@ pub const FIXED_SECTION_TITLE_PATTERNS: &[&str] = &[
     "Wires to cut · {n} (device pin to device pin, plus supply and PE leads)",
     "Wire labels · {n} (one per wire end: two for each wire to cut; in wire list order, not by number)",
     "Routine verification (clause 11), unit {unit}",
+    "{tag}  Weight and lifting",
+    "{tag}  Cable entry schedule",
+    "{tag}  Spare capacity",
+    "{tag}  Enclosure order sheet",
 ];
 
 fn matches_pattern(pattern: &str, text: &str) -> bool {
