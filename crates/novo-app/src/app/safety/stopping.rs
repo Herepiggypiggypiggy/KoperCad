@@ -204,17 +204,27 @@ impl StopInputs {
         };
         if let Some(d) = distance::safe_distance(&times, detection) {
             let margin = distance::distance_margin_mm(&d, self.installed_mm);
+            // A distance from a model that is out of date, or that cannot hold the load, must not
+            // be shown as spare room (ledger CHW-190).
+            let doubt = if stale && self.use_sim {
+                Some("the drive simulation is out of date, press Run")
+            } else if self.live().is_some_and(|m| m.runaway) {
+                Some("the drive simulation says the load runs away")
+            } else {
+                None
+            };
             out.push((
-                margin >= 0.0,
+                margin >= 0.0 && doubt.is_none(),
                 format!(
-                    "{}; installed {:.0} mm: {}",
+                    "{}; installed {:.0} mm: {}{}",
                     d.formula,
                     self.installed_mm,
                     if margin >= 0.0 {
                         format!("{margin:.0} mm to spare")
                     } else {
                         format!("{:.0} mm too close", -margin)
-                    }
+                    },
+                    doubt.map_or(String::new(), |why| format!(" (not valid: {why})")),
                 ),
             ));
             out.extend(d.warnings.into_iter().map(|w| (true, w)));
@@ -861,5 +871,51 @@ mod store_tests {
         assert!(!used(&s), "the other stop type makes the run stale");
         let back = StopInputs::from_stored(&s.to_stored());
         assert_eq!(back.measured_key, s.measured_key);
+    }
+
+    #[test]
+    fn the_distance_is_not_green_while_the_drive_simulation_is_out_of_date_or_runs_away() {
+        // Ledger CHW-190: at 8000 kg the run says the load runs away, yet the line below it
+        // kept saying "292 mm to spare" in green.
+        let mut s = StopInputs::default();
+        s.hoist.mass_kg = 8000.0;
+        s.measured = stopping_sim::measure(&stopping_sim::HoistRun {
+            mass_kg: s.hoist.mass_kg,
+            speed_rpm: s.hoist.speed_rpm,
+            lowering: s.hoist.lowering,
+            brake_nm: s.hoist.brake_nm,
+            brake_delay_s: s.hoist.brake_delay_s,
+            sto: s.function == Function::Sto,
+        });
+        s.measured_key = Some(s.run_key());
+        let run = s.measured.clone().expect("a run");
+        assert!(run.runaway, "8000 kg on the 400 Nm brake runs away");
+        let dist = |s: &StopInputs| {
+            s.lines()
+                .into_iter()
+                .find(|(_, l)| l.starts_with("S = "))
+                .expect("a distance line")
+        };
+        // Run says runaway, the model does not use it: the model distance is not shown green.
+        s.use_sim = false;
+        s.installed_mm = 100_000.0;
+        let (ok, line) = dist(&s);
+        assert!(
+            !ok && line.contains("not valid") && line.contains("runs away"),
+            "{line}"
+        );
+        // Stale: the load is changed after the run and the run is in use.
+        s.use_sim = true;
+        s.measured = Some(Measured {
+            runaway: false,
+            ..run
+        });
+        s.hoist.mass_kg = 100.0;
+        let (ok, line) = dist(&s);
+        assert!(!ok && line.contains("out of date"), "{line}");
+        // Current and no runaway: green again.
+        s.hoist.mass_kg = 8000.0;
+        let (ok, line) = dist(&s);
+        assert!(ok && !line.contains("not valid"), "{line}");
     }
 }
