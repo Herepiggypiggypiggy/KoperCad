@@ -107,11 +107,11 @@ id = "align"
 title = "Align and spread"
 title_nl = "Uitlijnen en verdelen"
 text = """
-Select two or more devices and an **Align strip** appears at the bottom: line them up on their left, right, top or bottom edge or on a shared centre line, or **spread** them so the free space between neighbours is equal.
+Select two or more devices and an **Align strip** appears in the right-hand pane: line them up on their left, right, top or bottom edge or on a shared centre line, or **spread** them so the free space between neighbours is equal.
 It is one group edit, one undo step, and the Cabinet checks flag whatever the new positions break.
 """
 text_nl = """
-Selecteer twee of meer apparaten en onderaan verschijnt een **uitlijnstrook**: lijn ze uit op hun linker-, rechter-, boven- of onderrand of op een gedeelde middenlijn, of **verdeel** ze zodat de vrije ruimte tussen buren gelijk is.
+Selecteer twee of meer apparaten en in het rechterpaneel verschijnt een **uitlijnstrook**: lijn ze uit op hun linker-, rechter-, boven- of onderrand of op een gedeelde middenlijn, of **verdeel** ze zodat de vrije ruimte tussen buren gelijk is.
 Het is één groepsbewerking, één undo-stap, en de kastcontroles melden wat de nieuwe posities breken.
 """
 how = [

@@ -96,10 +96,10 @@ text_nl = """
 Open het enkelpolig schema. Het bovenste vak toont nu de som maal jouw factor, Ib 220.08 A ×0.4, onder de 250 A van de hoofdschakelaar. De marge is ongeveer 30 A en is alleen zo goed als de factor.
 """
 how = [
-  "Open {ui:menu.Reports}, then More reports, and choose {ui:cmd.report.singleline}.",
+  "Press {key:view.command_palette}, type single line and choose {ui:cmd.report.singleline}.",
 ]
 how_nl = [
-  "Open {ui:menu.Reports}, dan More reports, en kies {ui:cmd.report.singleline}.",
+  "Druk op {key:view.command_palette}, typ single line en kies {ui:cmd.report.singleline}.",
 ]
 point = { ui = "cmd.report.singleline" }
 expect = { command = "report.singleline" }

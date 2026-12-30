@@ -77,10 +77,10 @@ id = "read-names"
 title = "Layer one: the names"
 title_nl = "Laag een: de namen"
 text = """
-Each input and output has a name that says what it means, with its address beside it and the device tag in a comment. Find the line for stop_ok at the top of the program: it is true while the stop button is not pressed, a choice the next lesson explains.
+Each input and output has a name that says what it means, with its address beside it and the device tag in a comment. Find the line for stop_ok at the top of the program: it is true while the stop button is not pressed.
 """
 text_nl = """
-Elke ingang en uitgang heeft een naam die zegt wat hij betekent, met het adres ernaast en de apparaattag in een opmerking. Zoek bovenaan het programma de regel voor stop_ok: hij is waar zolang de stopknop niet is ingedrukt, een keuze die de volgende les uitlegt.
+Elke ingang en uitgang heeft een naam die zegt wat hij betekent, met het adres ernaast en de apparaattag in een opmerking. Zoek bovenaan het programma de regel voor stop_ok: hij is waar zolang de stopknop niet is ingedrukt.
 """
 
 [[step]]

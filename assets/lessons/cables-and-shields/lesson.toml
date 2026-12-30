@@ -71,11 +71,11 @@ title = "Read the proposals"
 title_nl = "Lees de voorstellen"
 text = """
 A wire that leaves one {tip:location} for another is proposed as part of a cable. Here that gives two proposals: one for the motor (four wires) and one for the level transmitter (two wires).
-Proposals are only counted in the drawer; nothing is drawn on the page for them.
+Proposals are listed in the drawer with Accept and Decline; nothing is drawn on the page for them.
 """
 text_nl = """
 Een draad die van de ene {tip:location} naar de andere gaat, wordt voorgesteld als onderdeel van een kabel. Hier zijn dat twee voorstellen: een voor de motor (vier draden) en een voor de niveauzender (twee draden).
-Voorstellen worden alleen in de lade geteld; op de pagina wordt er niets voor getekend.
+Voorstellen staan in de lade met Accept en Decline; op de pagina wordt er niets voor getekend.
 """
 # verified: drawers.rs:51 counts novo_cables::propose_cables (2 here: test read_the_proposals);
 # the empty-state text is drawers.rs:185-190.

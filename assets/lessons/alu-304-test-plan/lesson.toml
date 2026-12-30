@@ -86,8 +86,8 @@ title = "Open the trigger test"
 title_nl = "Open de triggertest"
 text = "The first test operates the trigger on a running machine. Open it: it lists what you do, one step each, and what must happen."
 text_nl = "De eerste test bedient de trigger op een draaiende machine. Open hem: hij geeft wat je doet, stap voor stap, en wat er moet gebeuren."
-how = ["Click {ui:safety.test.trigger}. If it is already open, that counts: leave it open."]
-how_nl = ["Klik op {ui:safety.test.trigger}. Staat hij al open, dan telt dat: laat hem open."]
+how = ["Click the first test row, the one that operates the trigger. If it is already open, that counts: leave it open."]
+how_nl = ["Klik op de eerste testrij, die de trigger bedient. Staat hij al open, dan telt dat: laat hem open."]
 point = { ui = "safety.test.trigger" }
 expect = { clicked = "safety.test.trigger" }
 solve = [ { ui_click = "safety.test.trigger" } ]

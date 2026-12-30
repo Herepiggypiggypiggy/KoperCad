@@ -42,11 +42,11 @@ text_nl = """
 De voorvertoning is getekend met dezelfde plaatsing als de pdf-schrijver gebruikt, dus wat je ziet wordt geschreven.
 """
 how = [
-  "Open the {ui:menu.File} menu and choose {ui:cmd.export.print_preview}.",
+  "Open the {ui:menu.File} menu and choose {ui:cmd.export.print_preview} in that menu",
   "Change the paper or the scale on the left and watch the sheet in the middle.",
 ]
 how_nl = [
-  "Open het menu {ui:menu.File} en kies {ui:cmd.export.print_preview}.",
+  "Open het menu {ui:menu.File} en kies {ui:cmd.export.print_preview} in dat menu",
   "Verander papier of schaal links en kijk naar het vel in het midden.",
 ]
 point = { ui = "cmd.export.print_preview" }

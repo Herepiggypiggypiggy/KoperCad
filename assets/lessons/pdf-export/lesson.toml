@@ -178,11 +178,11 @@ title_nl = "Controleer de koppelingen"
 # contact elsewhere; interruption points link to their partner (novo-pdf
 # lib.rs). The contact images under a coil are not separate links yet.
 text = """
-On page 1 click the three-pole contactor symbol **-K1**: the PDF jumps to its coil (the round box) on page 2.
+On sheet 1 (PDF page 3, after the table of contents) click the three-pole contactor symbol **-K1**: the PDF jumps to its coil (the round box) on sheet 2.
 Click the coil there to come back. A reader can follow a circuit across pages without searching.
 """
 text_nl = """
-Klik op pagina 1 op het driepolige contactorsymbool **-K1**: de PDF springt naar de spoel (het ronde vak) op pagina 2.
+Klik op blad 1 (PDF-pagina 3, na de inhoudsopgave) op het driepolige contactorsymbool **-K1**: de PDF springt naar de spoel (het ronde vak) op blad 2.
 Klik daar op de spoel om terug te gaan. Een lezer volgt zo een stroomkring over pagina's zonder te zoeken.
 """
 
@@ -213,10 +213,10 @@ title_nl = "Maar een deel van de pagina's, en de volgende uitgifte"
 # FILE -o OUT --page 1 --page 2`. Owner: the outputs thread (WS-09) with the
 # app shell (an export dialog).
 text = """
-The app cannot export only some pages yet; for a few pages use the command line: **kopercad-cli export pdf --page 1**.
+The app cannot export only some pages yet; for a few pages use the command line, **kopercad-cli export pdf**, with the project file, **--page 1** and **-o** with the file to write.
 Change something and export again: that page gets a dot until you issue **B**. Compare with the result of this lesson: pages 1 and 2 are frozen at A and the written lists are not.
 """
 text_nl = """
-De app kan nog niet alleen een deel van de pagina's exporteren; gebruik daarvoor de opdrachtregel: **kopercad-cli export pdf --page 1**.
+De app kan nog niet alleen een deel van de pagina's exporteren; gebruik daarvoor de opdrachtregel, **kopercad-cli export pdf**, met het projectbestand, **--page 1** en **-o** met het te schrijven bestand.
 Wijzig iets en exporteer opnieuw: die pagina krijgt een stip tot je **B** uitgeeft. Vergelijk met het resultaat van deze les: pagina 1 en 2 staan vast op A en de geschreven lijsten niet.
 """

@@ -107,10 +107,10 @@ id = "open-window"
 title = "Open the safety window"
 title_nl = "Open het veiligheidsvenster"
 text = """
-The safety window holds an estimate of the safe distance. Open it. It covers part of the drawing: drag it by its title bar if you need the sheet.
+The safety window holds an estimate of the safe distance. Open it. It opens beside the drawing.
 """
 text_nl = """
-Het veiligheidsvenster bevat een schatting van de veilige afstand. Open het. Het bedekt een deel van de tekening: sleep het aan zijn titelbalk als je het blad nodig hebt.
+Het veiligheidsvenster bevat een schatting van de veilige afstand. Open het. Het opent naast de tekening.
 """
 how = [
   "Open {ui:menu.Check} and choose {ui:cmd.check.safety}.",
@@ -164,8 +164,8 @@ Scroll down the window to Result on the second tab: its second line ends in mm t
 text_nl = """
 Scrol in het venster omlaag naar Result op het tweede tabblad: de tweede regel eindigt op mm to spare of mm too close. Laat de kraanrijen (Friction, Brake, Load en meer) met rust.
 """
-how = ["Switch to the second tab, {ui:safety.tab.distance}.", "Change {ui:safety.wear} to 50. The last result line changes with it."]
-how_nl = ["Ga naar het tweede tabblad, {ui:safety.tab.distance}.", "Zet {ui:safety.wear} op 50. De laatste resultaatregel verandert mee."]
+how = ["Switch to the second tab, {ui:safety.tab.distance}.", "Change {ui:safety.wear} to 50. The second Result line changes with it."]
+how_nl = ["Ga naar het tweede tabblad, {ui:safety.tab.distance}.", "Zet {ui:safety.wear} op 50. De tweede regel onder Result verandert mee."]
 expect = { signal = "safety_wear_50" }
 point = { ui = "safety.wear" }
 solve = [ { ui_click = "safety.tab.distance" }, { ui_click = "safety.wear" }, { key = "ctrl+a" }, { type_text = "50" }, { key = "Enter" } ]

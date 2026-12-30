@@ -83,11 +83,11 @@ text_nl = """
 **Doel:** breng zelf een fout aan: de spoel van **-K1** wordt onderbroken, alsof de wikkeling is doorgebrand.
 """
 how = [
-  "In the form at the foot of the card pick Coil open (never operates).",
+  "In the form at the top of the card pick Coil open (never operates).",
   "Choose the device -K1 and press Inject defect.",
 ]
 how_nl = [
-  "Kies in het formulier onderaan de kaart Coil open (never operates).",
+  "Kies in het formulier bovenaan de kaart Coil open (never operates).",
   "Kies het apparaat -K1 en druk op Inject defect.",
 ]
 hints = [

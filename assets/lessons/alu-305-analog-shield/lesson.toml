@@ -67,10 +67,10 @@ id = "findings"
 title = "Three kinds of finding on one cable"
 title_nl = "Drie soorten bevindingen op één kabel"
 text = """
-**EMC-14**: an analog wire leaves the cabinet without a shield. **EMC-02**: it runs parallel to power wires at 50 mm, where the planning distance is 200 mm. **EMC-01**: it shares a duct with them. The first is about the cable, the other two about where it runs. The buttons above the list show one rule at a time, such as EMC-14 (1). Close the window with Esc when you have seen them.
+**EMC-14**: an analog wire leaves the cabinet without a shield. **EMC-02**: it runs parallel to power wires at 50 mm, where the planning distance is 200 mm. **EMC-01**: it shares a duct with them. Other rules list findings too. The buttons above the list show one rule at a time, such as EMC-14 (1). Then close it with Esc.
 """
 text_nl = """
-**EMC-14**: een analoge draad verlaat de kast zonder scherm. **EMC-02**: hij loopt parallel aan vermogensdraden op 50 mm, waar de planningsafstand 200 mm is. **EMC-01**: hij deelt een kanaal met ze. De eerste gaat over de kabel, de andere twee over waar hij loopt. De knoppen boven de lijst tonen één regel tegelijk, zoals EMC-14 (1). Sluit het venster met Esc als je ze gezien hebt.
+**EMC-14**: een analoge draad verlaat de kast zonder scherm. **EMC-02**: hij loopt parallel aan vermogensdraden op 50 mm, waar de planningsafstand 200 mm is. **EMC-01**: hij deelt een kanaal met ze. Ook andere regels geven bevindingen. De knoppen boven de lijst tonen één regel tegelijk, zoals EMC-14 (1). Sluit dan met Esc.
 """
 point = { ui = "cmd.check.emc" }
 
@@ -247,8 +247,8 @@ id = "done"
 title = "What you can do now"
 title_nl = "Wat je nu kunt"
 text = """
-You can name the three findings an unshielded analog cable gets, give the cable a shield and connect it at the cabinet end, and say why one-end and both-end screens both exist. A pigtail or a painted plate can still spoil it: the plate lessons cover that. Next: the ground loop.
+You can name the three findings an unshielded analog cable gets, give the cable a shield and connect it at the cabinet end, and say why one-end and both-end screens both exist. A pigtail or a painted plate can still spoil it: the plate lessons cover that.
 """
 text_nl = """
-Je kunt de drie bevindingen noemen die een ongeschermde analoge kabel krijgt, de kabel een scherm geven en aan het kastuiteinde aansluiten, en zeggen waarom schermen met één en met twee uiteinden beide bestaan. Een staartje of een geverfde plaat kan het nog bederven: de plaatlessen behandelen dat. Hierna: de aardlus.
+Je kunt de drie bevindingen noemen die een ongeschermde analoge kabel krijgt, de kabel een scherm geven en aan het kastuiteinde aansluiten, en zeggen waarom schermen met één en met twee uiteinden beide bestaan. Een staartje of een geverfde plaat kan het nog bederven: de plaatlessen behandelen dat.
 """
