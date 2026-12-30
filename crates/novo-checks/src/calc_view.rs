@@ -66,6 +66,7 @@ pub fn clause(title: &str) -> &'static str {
         "Short-circuit (maximum)" | "Short-circuit (minimum)" => "IEC 60364-4-43 §434.5.2",
         "Disconnection" => "IEC 60364-4-41 §411.4.4",
         "Protective conductor" => "IEC 60364-5-54 §543.1.2",
+        "Cable current" => "IEC 60364-4-43 §433.1",
         _ => "",
     }
 }

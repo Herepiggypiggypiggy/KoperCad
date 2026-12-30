@@ -383,7 +383,7 @@ pub(in crate::app) fn tab(
     show(ui, neutral_lines(s.phase_a, s.third_pct));
     crate::app::window_help::add(
         ui.ctx(),
-        "NEN 1010 (IEC 60364-5-52) table 52.E.1: four- and five-core cables, balanced load.",
+        "NEN 1010 (IEC 60364-5-52) table 52.E.1: four- and five-core cables, balanced load, the neutral of the same section as the phases.",
     );
 
     ui.add_space(10.0);

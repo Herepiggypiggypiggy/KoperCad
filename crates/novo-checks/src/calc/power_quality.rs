@@ -10,7 +10,7 @@
 
 use std::collections::BTreeSet;
 
-use novo_core::{Project, SymbolRole};
+use novo_core::{DeviceId, Endpoint, Netlist, PotentialKind, Project, SymbolRole};
 
 use crate::calc_checks::device_number;
 
@@ -126,13 +126,57 @@ pub struct ProjectDrives {
 }
 
 fn is_drive(symbol: &str) -> bool {
-    symbol == "iec/drives/frequency_converter" || symbol.starts_with("iec/modules/drive_vfd")
+    // Either symbol set: match below the pack's name.
+    symbol.split_once('/').is_some_and(|(_, name)| {
+        name == "drives/frequency_converter" || name.starts_with("modules/drive_vfd")
+    })
+}
+
+/// Motor efficiency assumed for a drive's input current, by the motor's power.
+fn motor_efficiency(kw: f64) -> f64 {
+    if kw <= 5.5 {
+        0.85
+    } else if kw <= 22.0 {
+        0.90
+    } else {
+        0.93
+    }
+}
+
+/// Whether the drive is fed from one line and the neutral.
+fn single_phase(project: &Project, netlist: &Netlist, device: DeviceId) -> bool {
+    let mut lines = BTreeSet::new();
+    let mut neutral = false;
+    for symbol in project.symbols_of_device(device) {
+        for (index, pin) in symbol.pins.iter().enumerate() {
+            if !pin.name.starts_with(['L', 'N']) {
+                continue;
+            }
+            let Some(potential) = u16::try_from(index)
+                .ok()
+                .and_then(|i| netlist.net_of(Endpoint::pin(symbol.id, i)))
+                .and_then(|n| netlist.net(n).potential())
+                .and_then(|p| project.potential(p))
+            else {
+                continue;
+            };
+            match potential.kind {
+                PotentialKind::Line => {
+                    lines.insert(potential.id);
+                }
+                PotentialKind::Neutral => neutral = true,
+                _ => {}
+            }
+        }
+    }
+    neutral && lines.len() == 1
 }
 
 /// `line_voltage` is the supply the drives hang on, V.
 pub fn project_drives(project: &Project, line_voltage: f64) -> ProjectDrives {
     let mut seen = BTreeSet::new();
     let mut out = ProjectDrives::default();
+    let netlist = project.netlist();
     for symbol in project.symbols().filter(|s| is_drive(&s.symbol.0)) {
         let SymbolRole::Device { device, .. } = symbol.role else {
             continue;
@@ -149,7 +193,14 @@ pub fn project_drives(project: &Project, line_voltage: f64) -> ProjectDrives {
             // Without a power of its own, the drive at its full rating.
             let kw = stated("power_kw").or_else(|| stated("rated_power_kw"))?;
             (line_voltage > 0.0).then(|| {
-                let a = kw * 1000.0 / (3.0_f64.sqrt() * line_voltage * DRIVE_PF_EFFICIENCY);
+                // The power is the motor's shaft power: its losses come on top.
+                let watts = kw * 1000.0 / motor_efficiency(kw);
+                let volts = if single_phase(project, &netlist, device) {
+                    line_voltage / 3.0_f64.sqrt()
+                } else {
+                    3.0_f64.sqrt() * line_voltage
+                };
+                let a = watts / (volts * DRIVE_PF_EFFICIENCY);
                 (a, true)
             })
         });

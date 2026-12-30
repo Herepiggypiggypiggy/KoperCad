@@ -507,9 +507,23 @@ fn the_drives_of_a_project_give_the_harmonic_source_current() {
     })
     .unwrap();
     let found = project_drives(doc.project(), 400.0);
-    // 5.5 kW and a 2.2 kW rating, each over (√3 · 400 · 0.95): 8.36 and
-    // 3.34 A on top of the stated 20 A.
-    assert!((found.input_a - 31.70).abs() < 0.01, "{found:?}");
+    // 5.5 kW and a 2.2 kW rating are shaft power: each over an efficiency of
+    // 0.85 and (√3 · 400 · 0.95), 9.83 and 3.93 A on top of the stated 20 A.
+    assert!((found.input_a - 33.77).abs() < 0.01, "{found:?}");
     assert_eq!(found.drives.len(), 3);
     assert_eq!(found.unknown.len(), 1);
+}
+
+#[test]
+fn the_report_names_what_was_not_checked() {
+    let (mut doc, ms) = starter();
+    feed(&mut doc, &ms, 2.5, 20.0);
+    let mut s = sheet(&doc);
+    s.circuits[0].unchecked = vec!["wire 14: cross-section not stated".to_owned()];
+    let text = novo_checks::calc_report::calculation_report(&s);
+    assert!(
+        text.contains("- Not checked: wire 14: cross-section not stated"),
+        "{text}"
+    );
+    assert!(text.contains("is not passing"), "{text}");
 }

@@ -132,8 +132,10 @@ fn generator_trip(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                 .and_then(|n| netlist.net(n).potential())
                 .and_then(|p| project.potential(p))
                 .is_some_and(|p| {
+                    // A potential that states no voltage is judged on the supply's, as the
+                    // calculation sheet does.
                     p.kind == PotentialKind::Line
-                        && p.voltage.is_some_and(|v| {
+                        && p.voltage.is_none_or(|v| {
                             (v - voltage).abs() < 1.0 || (v - voltage / 3.0_f64.sqrt()).abs() < 2.0
                         })
                 })

@@ -4,6 +4,7 @@
 
 use std::fmt::Write;
 
+use crate::calc::Insulation;
 use crate::calc::circuit::{CircuitDesign, CircuitReport, Status};
 use crate::calc::drop::Supply;
 use crate::calc::network::FaultLevels;
@@ -25,6 +26,9 @@ pub fn formula(title: &str) -> &'static str {
         "Short-circuit (minimum)" => "clearing time at Ik min <= k² S² / Ik min²",
         "Disconnection" => "clearing time at the earth fault current Ik1 min <= time required",
         "Protective conductor" => "S PE >= √(I²t) / k",
+        "Cable current" => {
+            "Ib <= Iz, and Ib <= In <= Iz with In the drive's output current; where In is not stated or above Iz, the motor protection set in the drive must be at most Iz"
+        }
         _ => "",
     }
 }
@@ -66,7 +70,12 @@ fn circuit(out: &mut String, c: &CircuitEntry) {
     let _ = writeln!(out, "\n## Circuit {}{wire}\n", c.tag);
     match (&c.design, &c.report) {
         (Some(design), Some(report)) => {
-            inputs(out, design);
+            // A drive output without a stated rating is judged on its load; say so.
+            let rating_stated = !c
+                .missing
+                .iter()
+                .any(|m| m.starts_with("output current of the drive"));
+            inputs(out, design, report, rating_stated);
             faults(out, report);
             results(out, report);
         }
@@ -75,9 +84,18 @@ fn circuit(out: &mut String, c: &CircuitEntry) {
     for m in &c.missing {
         let _ = writeln!(out, "- Missing: {m}");
     }
+    if !c.unchecked.is_empty() {
+        let _ = writeln!(
+            out,
+            "\n**This circuit is not passing: these conductors were not checked.**\n"
+        );
+        for line in &c.unchecked {
+            let _ = writeln!(out, "- Not checked: {line}");
+        }
+    }
 }
 
-fn inputs(out: &mut String, d: &CircuitDesign) {
+fn inputs(out: &mut String, d: &CircuitDesign, report: &CircuitReport, rating_stated: bool) {
     let cable = &d.cable;
     let mut line = |name: &str, value: String| {
         let _ = writeln!(out, "| {name} | {value} |");
@@ -91,7 +109,12 @@ fn inputs(out: &mut String, d: &CircuitDesign) {
         Supply::TwoWire => "two wires",
     };
     line("Voltage U", format!("{} V, {supply}", num(d.voltage)));
-    line("Device rating In", format!("{} A", num(d.device.rated_a)));
+    let rating = if rating_stated {
+        format!("{} A", num(d.device.rated_a))
+    } else {
+        "not stated".to_owned()
+    };
+    line("Device rating In", rating);
     if let Some(a) = d.overload_setting_a {
         line("Overload relay setting", format!("{} A", num(a)));
     }
@@ -112,14 +135,29 @@ fn inputs(out: &mut String, d: &CircuitDesign) {
     if let Some(pe) = cable.pe_mm2 {
         line("Protective conductor S PE", format!("{} mm²", num(pe)));
     }
-    line("Insulation", format!("{:?}", cable.insulation));
-    line("Installation method", format!("{:?}", cable.method));
+    let insulation = match cable.insulation {
+        Insulation::Pvc => "PVC, 70 °C",
+        Insulation::Xlpe => "XLPE or EPR, 90 °C",
+    };
+    line("Insulation", insulation.to_owned());
+    line("Installation method", cable.method.label().to_owned());
     line(
         "Ambient temperature",
         format!("{} °C", num(cable.ambient_c)),
     );
     line("Grouped circuits", cable.grouped_circuits.to_string());
     line("Length L", format!("{} m", num(cable.length_m)));
+    if cable.parallel > 1 {
+        line("Cables in parallel", cable.parallel.to_string());
+    }
+    if let Some((base, ambient, grouping)) = report.iz_factors {
+        line("Table rating of one cable", format!("{} A", num(base)));
+        line("Ambient factor", num(ambient));
+        line("Grouping factor", num(grouping));
+    }
+    if let Some(iz) = report.iz_a {
+        line("Cable rating Iz", format!("{} A", num(iz)));
+    }
 }
 
 fn faults(out: &mut String, report: &CircuitReport) {

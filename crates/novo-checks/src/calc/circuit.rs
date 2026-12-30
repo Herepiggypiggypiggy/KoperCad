@@ -156,6 +156,9 @@ pub struct CircuitReport {
     pub tables: String,
     /// The cable's rating `Iz`, A, when it could be read.
     pub iz_a: Option<f64>,
+    /// The table rating of one cable and the ambient and grouping factors
+    /// `Iz` was made from.
+    pub iz_factors: Option<(f64, f64, f64)>,
 }
 
 impl CircuitReport {
@@ -317,7 +320,19 @@ pub fn evaluate(
         ));
     }
 
+    let iz_factors = {
+        let cable = &design.cable;
+        let loaded = match design.supply {
+            Supply::ThreePhase => Loaded::Three,
+            Supply::TwoWire => Loaded::Two,
+        };
+        tables
+            .ampacity(cable.section_mm2, cable.insulation, cable.method, loaded)
+            .zip(tables.ambient_factor(cable.ambient_c, cable.insulation))
+            .map(|(base, k)| (base, k, tables.grouping_factor(cable.grouped_circuits)))
+    };
     CircuitReport {
+        iz_factors,
         name: design.name.clone(),
         rows,
         at_device,

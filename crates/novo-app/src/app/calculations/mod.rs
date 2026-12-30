@@ -229,6 +229,9 @@ pub(super) fn sheet_text(sheet: &CalcSheet) -> String {
     }
     for c in &sheet.circuits {
         out.push('\n');
+        for line in &c.unchecked {
+            let _ = writeln!(out, "{}: not checked: {line}", c.tag);
+        }
         match &c.report {
             Some(r) => {
                 let _ = write!(out, "{}", r.to_text());
@@ -1138,6 +1141,7 @@ mod tests {
             text: String::new(),
         };
         checked.report = Some(novo_checks::calc::circuit::CircuitReport {
+            iz_factors: None,
             name: String::new(),
             rows: vec![row],
             at_device: None,
