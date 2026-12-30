@@ -19,7 +19,7 @@
 
 pub mod check;
 pub mod edit;
-mod ends;
+pub mod ends;
 pub mod kind;
 pub mod propose;
 pub mod screen;
