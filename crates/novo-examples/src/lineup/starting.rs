@@ -33,7 +33,8 @@ impl StartKind {
         match self {
             StartKind::DirectOnLine => 6.5,
             StartKind::StarDelta => 2.2,
-            StartKind::SoftStarter => 3.0,
+            // an adjustable current limit, planning value 2 times (a maker's limit setting decides)
+            StartKind::SoftStarter => 2.0,
             StartKind::Drive => 1.2,
         }
     }
@@ -244,6 +245,19 @@ mod tests {
             kw,
             start: StartKind::DirectOnLine,
         }
+    }
+
+    #[test]
+    fn a_soft_starter_is_suggested_where_star_delta_dips_too_far() {
+        let m = dol("Mill", 30.0);
+        let ssc = 3f64.sqrt() * 400.0 * 25.0;
+        let soft_dip = dip_pct(s_start_kva(&m, StartKind::SoftStarter, 400.0), ssc);
+        let sd_dip = dip_pct(s_start_kva(&m, StartKind::StarDelta, 400.0), ssc);
+        assert!(soft_dip + 0.03 < sd_dip, "{soft_dip} {sd_dip}");
+        let mut i = input(vec![m]);
+        i.limit_pct = soft_dip + 0.01;
+        let p = plan(&i).unwrap();
+        assert_eq!(p.steps[0].suggestion, Some(StartKind::SoftStarter));
     }
 
     #[test]

@@ -100,6 +100,15 @@ fn check(i: &MdbInput) -> Result<(), LineupError> {
 
 /// Parses `400, 250 160` into currents.
 pub fn parse_outgoing(text: &str) -> Result<Vec<f64>, LineupError> {
+    // `12,5` could be twelve and five or twelve and a half: say so instead of guessing.
+    let b = text.as_bytes();
+    for k in 1..b.len().saturating_sub(1) {
+        if b[k] == b',' && b[k - 1].is_ascii_digit() && b[k + 1].is_ascii_digit() {
+            return Err(LineupError(
+                "a comma between digits is unclear (12,5 could be two currents): separate the currents with a space or ';' and write decimals with a point".into(),
+            ));
+        }
+    }
     text.split(|c: char| c == ',' || c == ';' || c.is_whitespace())
         .filter(|t| !t.is_empty())
         .map(|t| {
@@ -244,6 +253,16 @@ pub fn report_text(i: &MdbInput, r: &MdbResult) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_decimal_comma_is_refused_not_split() {
+        assert!(parse_outgoing("12,5").is_err());
+        assert_eq!(
+            parse_outgoing("400, 250 160").unwrap(),
+            vec![400.0, 250.0, 160.0]
+        );
+        assert_eq!(parse_outgoing("12.5;16").unwrap(), vec![12.5, 16.0]);
+    }
 
     #[test]
     fn a_feeder_above_the_largest_frame_is_refused() {

@@ -360,6 +360,24 @@ pub fn report_text(i: &TransferInput, r: &TransferResult) -> String {
     if i.dead_time_s < 0.5 {
         out.push_str("Attention: a dead time under 0.5 s can close the second device onto motors that still carry voltage (estimate, our planning rule); motor feeders may need a longer dead time or a residual-voltage check.\n");
     }
+    // The changeover after the last event needs the loss delay, the generator start and the dead time.
+    if let Some(last) = i.events.iter().map(|e| e.0).reduce(f64::max) {
+        let need = last
+            + i.loss_delay_s
+            + if i.second == Second::Generator {
+                i.gen_start_s
+            } else {
+                0.0
+            }
+            + i.dead_time_s;
+        if need > i.horizon_s {
+            let _ = writeln!(
+                out,
+                "Attention: the simulated time ({:.0} s) ends before the changeover after the last event can finish (about {need:.0} s: event, loss delay, generator start and dead time); lengthen it.",
+                i.horizon_s
+            );
+        }
+    }
     out.push_str("\nThe timers and the dead-time rule are planning values. Ratings, interlock and transfer times of the switching devices come from the maker's data.\n");
     out
 }
@@ -466,6 +484,23 @@ mod tests {
         .unwrap();
         // Supply 1 is the load's source, so the load drops with it, but no transfer happens.
         assert!(!r.log.iter().any(|e| e.text.contains("load on supply 2")));
+    }
+
+    #[test]
+    fn a_horizon_shorter_than_the_changeover_is_said_in_the_report() {
+        let i = TransferInput {
+            events: vec![(10.0, 1, false)],
+            horizon_s: 20.0,
+            ..TransferInput::default()
+        };
+        let r = simulate(&i).unwrap();
+        assert!(report_text(&i, &r).contains("ends before the changeover"));
+        let long = TransferInput {
+            horizon_s: 100.0,
+            ..i
+        };
+        let r = simulate(&long).unwrap();
+        assert!(!report_text(&long, &r).contains("ends before the changeover"));
     }
 
     #[test]

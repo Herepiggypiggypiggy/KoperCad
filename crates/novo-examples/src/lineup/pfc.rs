@@ -104,7 +104,7 @@ fn check(i: &PfcInput) -> Result<(), LineupError> {
 pub fn size(i: &PfcInput) -> Result<PfcResult, LineupError> {
     check(i)?;
     let q = i.p_kw * (tan_of(i.pf_now) - tan_of(i.pf_target));
-    // The largest step that is not more than a fifth of the need, at least 6.25 kvar, gives the
+    // The largest step that is not more than a quarter of the need, at least 6.25 kvar, gives the
     // finest control with a small step count.
     let step = STEP_KVAR
         .into_iter()
