@@ -74,6 +74,7 @@ pub(crate) const SIGNALS: &[&str] = &[
     "device_rename_started",
     "dol_starter_placed",
     "finding_opened",
+    "kitting_stock_saved",
     "labels_exported_csv",
     "live_button_let_go",
     "live_reset",
@@ -502,6 +503,8 @@ pub(in crate::app) type Settle = std::rc::Rc<dyn Fn(&mut NovoApp)>;
 /// How long a ticked step stays on a card that a question covers, before the
 /// lesson moves on by itself: long enough to see the tick.
 const COVERED_ADVANCE: Duration = Duration::from_millis(1500);
+/// How long after the tick a menu may open and still count as part of the action.
+const MENU_WITH_TICK: Duration = Duration::from_millis(500);
 /// How long after "Do it for me" a tick still counts as its own doing.
 const DO_IT_TICK: Duration = Duration::from_millis(1500);
 
@@ -636,6 +639,8 @@ pub(crate) struct LearnState {
     /// The last jump of the drawing, kept while the panes around it may still be opening.
     jump: Option<Jump>,
     ticked_at: Option<Instant>,
+    /// Since when a menu or list has been open over a ticked card.
+    popup_since: Option<Instant>,
     /// The step whose tick `ticked_at` times: it belongs to that step only and means nothing
     /// once another step is open.
     ticked_index: usize,
@@ -768,6 +773,7 @@ impl LearnState {
             scroll_next: None,
             jump: None,
             ticked_at: None,
+            popup_since: None,
             ticked_index: 0,
             keep_save_prompt: false,
             card_press: None,
@@ -1741,8 +1747,20 @@ impl NovoApp {
                 // closes the question the next step wants answered.
                 // An open menu counts too: a press on Next would close it, and the next
                 // step may be about an entry in it.
-                let covered =
-                    ctx.memory(|m| m.top_modal_layer().is_some()) || egui::Popup::is_any_open(ctx);
+                // A list the person opens after the tick is them looking at it (CHW-171):
+                // only a menu that came with the tick covers the card.
+                let popup = egui::Popup::is_any_open(ctx);
+                if !popup {
+                    self.learn.popup_since = None;
+                } else if self.learn.popup_since.is_none() {
+                    self.learn.popup_since = Some(Instant::now());
+                }
+                let with_tick = self
+                    .learn
+                    .popup_since
+                    .zip(self.learn.ticked_at)
+                    .is_some_and(|(open, tick)| open <= tick + MENU_WITH_TICK);
+                let covered = ctx.memory(|m| m.top_modal_layer().is_some()) || (popup && with_tick);
                 #[cfg(test)]
                 let wait = Some(match covered {
                     true => self.learn.advance_after.min(COVERED_ADVANCE),

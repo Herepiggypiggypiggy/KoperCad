@@ -719,6 +719,10 @@ impl NovoApp {
                 self.export_kitting();
             }
             Some(Act::SaveKitting(settings)) => {
+                // The lesson's step: something on hand was typed in and kept (B7-879).
+                if !settings.on_hand.trim().is_empty() {
+                    self.learn_signal("kitting_stock_saved");
+                }
                 self.cabinet_edit("Kitting settings", move |tx| {
                     novo_reports::KitSettings::store(tx, &settings)
                 });

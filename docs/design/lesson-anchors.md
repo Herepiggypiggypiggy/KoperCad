@@ -416,6 +416,7 @@ For `expect = { signal = "name" }`; raised where a key does not pass through a c
 - `device_rename_started`
 - `dol_starter_placed`
 - `finding_opened`
+- `kitting_stock_saved`
 - `labels_exported_csv`
 - `live_button_let_go`
 - `live_reset`
