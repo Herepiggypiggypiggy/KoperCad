@@ -106,6 +106,7 @@ impl Widget for NumberField<'_> {
             .stroke(Stroke::new(1.0, outline))
             .corner_radius(radius::CONTROL)
             .inner_margin(Margin::symmetric(space::M as i8, 0));
+        let given = *self.value;
         let inner = frame.show(ui, |ui| {
             ui.set_width(self.width);
             ui.set_min_height(height - 2.0);
@@ -124,13 +125,30 @@ impl Widget for NumberField<'_> {
                     w.bg_stroke = Stroke::NONE;
                 }
                 ui.style_mut().override_text_style = Some(egui::TextStyle::Monospace);
+                // Many callers build the number from the model every frame and save it when
+                // the field is done with. Until then what was typed or dragged is kept here,
+                // or the model's old number would overwrite it (PW-C-151).
+                let held = ui.next_auto_id().with("held");
+                let waiting = ui.data(|d| d.get_temp::<(f64, f64)>(held));
+                if let Some((was, typed)) = waiting
+                    && was == given
+                {
+                    *self.value = typed;
+                }
                 let drag = ui.add(
-                    DragValue::new(self.value)
+                    DragValue::new(&mut *self.value)
                         .range(self.range.clone())
                         .clamp_existing_to_range(false)
                         .speed(self.step)
                         .max_decimals(self.decimals),
                 );
+                if drag.has_focus() || drag.dragged() {
+                    // The first number stays what the caller handed in when the edit began.
+                    let was = waiting.map_or(given, |(was, _)| was);
+                    ui.data_mut(|d| d.insert_temp(held, (was, *self.value)));
+                } else {
+                    ui.data_mut(|d| d.remove::<(f64, f64)>(held));
+                }
                 if !self.unit.is_empty() {
                     ui.label(RichText::new(self.unit).color(p.text_secondary));
                 }
@@ -312,6 +330,65 @@ mod tests {
             assert!(!integer_field(ui, &mut margin, "mm", 0..=40).changed());
         });
         assert_eq!((percent, margin), (100, 10));
+    }
+
+    /// The floor plan and frame boxes build their number from the model every frame and save it
+    /// only when the field is done with. What was typed has to survive until then (PW-C-151).
+    #[test]
+    fn a_number_saved_on_leaving_keeps_what_was_typed() {
+        let ctx = egui::Context::default();
+        crate::apply_with(&ctx, crate::ThemeChoice::Dark, crate::Density::ALL[0]);
+        let mut model = 50.0;
+        let mut field = egui::Rect::NOTHING;
+        let mut frame = |events: Vec<egui::Event>, field: &mut egui::Rect, model: &mut f64| {
+            let input = egui::RawInput {
+                events,
+                ..Default::default()
+            };
+            let mut out = ctx.run_ui(input, |ui| {
+                let mut value = *model;
+                let r = ui.add(NumberField::new(&mut value).decimals(0));
+                *field = r.rect;
+                if number_committed(ui, &r) && value != *model {
+                    *model = value;
+                }
+            });
+            out.textures_delta.clear();
+        };
+        frame(vec![], &mut field, &mut model);
+        frame(vec![], &mut field, &mut model);
+        let pos = field.center();
+        let button = |pressed| egui::Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        frame(vec![egui::Event::PointerMoved(pos)], &mut field, &mut model);
+        frame(vec![button(true)], &mut field, &mut model);
+        frame(vec![button(false)], &mut field, &mut model);
+        frame(vec![], &mut field, &mut model);
+        for typed in ["7", "5"] {
+            frame(
+                vec![egui::Event::Text(typed.to_owned())],
+                &mut field,
+                &mut model,
+            );
+            frame(vec![], &mut field, &mut model);
+        }
+        frame(
+            vec![egui::Event::Key {
+                key: egui::Key::Enter,
+                physical_key: None,
+                pressed: true,
+                repeat: false,
+                modifiers: egui::Modifiers::NONE,
+            }],
+            &mut field,
+            &mut model,
+        );
+        frame(vec![], &mut field, &mut model);
+        assert_eq!(model, 75.0);
     }
 
     #[test]
