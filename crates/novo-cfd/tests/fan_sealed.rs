@@ -72,3 +72,65 @@ fn a_fan_with_no_way_out_moves_no_air_and_the_run_completes() {
     assert!(snap.notes.iter().any(|n| n == Scenario::FANS_STALLED_NOTE));
     assert!(snap.devices[0].surface_c.is_finite());
 }
+
+/// PC2-251: with the door seal's leaks added (wall-sized patches listed before the fan) the
+/// exhaust fan kept no faces of its own and read 0 m3/h. The leak is a small extra path: the
+/// fan keeps most of its flow.
+#[test]
+fn an_exhaust_fan_keeps_its_flow_when_the_door_seal_leaks() {
+    use novo_thermal::gaps::{IpClass, Seal, leak_vents};
+    let base = |leaks: Vec<Vent>| {
+        let mut s = scenario(vec![Vent {
+            opening: Opening {
+                placement: Placement::Bottom { x_mm: 300.0 },
+                width_mm: 200.0,
+                height_mm: 100.0,
+            },
+            free_area_fraction: 0.6,
+        }]);
+        s.vents.extend(leaks);
+        s.fans = vec![Fan {
+            opening: Opening {
+                placement: Placement::Top { x_mm: 300.0 },
+                width_mm: 150.0,
+                height_mm: 150.0,
+            },
+            mode: FanMode::Exhaust,
+            free_flow_m3h: 250.0,
+            max_pressure_pa: 100.0,
+        }];
+        s
+    };
+    let fan_flow = |s: &Scenario| {
+        let snap = CabinetSolver::default()
+            .solve(s, Fidelity::Coarse, &Control::new(), &mut |_| {})
+            .expect("solves");
+        // The fan is the last patch: vents first, then fans.
+        let o = snap.opening_flows.last().expect("the fan patch").clone();
+        o.m3h
+    };
+    let tight = fan_flow(&base(vec![]));
+    let s = base(vec![]);
+    let leaks = leak_vents(
+        &s.enclosure,
+        &Seal {
+            ip: IpClass::Ip54,
+            glands: 4,
+        },
+        &s.params,
+    );
+    let leaky = fan_flow(&base(leaks));
+    assert!(
+        tight.abs() > 20.0,
+        "the fan moves air without a leak: {tight}"
+    );
+    assert!(
+        leaky.abs() > 0.5 * tight.abs(),
+        "a leak must not stop the fan: {tight} m3/h without, {leaky} m3/h with"
+    );
+    assert_eq!(
+        leaky.signum(),
+        tight.signum(),
+        "the fan keeps its direction"
+    );
+}

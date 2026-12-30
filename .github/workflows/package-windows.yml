@@ -299,8 +299,17 @@ jobs:
             Get-ChildItem "$dest\data" -Recurse -Filter *.log -ErrorAction SilentlyContinue | Remove-Item -Force
             $cmd = Start-Process cmd.exe -ArgumentList "/c", "`"$dest\$cmdFile`"" -WorkingDirectory $dest -PassThru
             $app = $null
-            for ($i = 0; $i -lt 30 -and -not $app; $i++) { Start-Sleep -Seconds 1; $app = Get-Process kopercad -ErrorAction SilentlyContinue | Select-Object -First 1 }
+            # The program starts a second kopercad.exe (--splash) for the loading screen, which closes itself
+            # when the main window is up. Follow the program, not the loading screen.
+            for ($i = 0; $i -lt 30 -and -not $app; $i++) {
+              Start-Sleep -Seconds 1
+              $all = @(Get-CimInstance Win32_Process -Filter "Name='kopercad.exe'")
+              $main = $all | Where-Object { $_.CommandLine -notmatch '--splash' } | Select-Object -First 1
+              if ($main) { $app = Get-Process -Id $main.ProcessId -ErrorAction SilentlyContinue }
+            }
             if (-not $app) { throw "$label did not start kopercad.exe" }
+            $null = $app.Handle  # keeps the exit code readable after the process ends
+            $all | ForEach-Object { Write-Host "[$label] process $($_.ProcessId): $($_.CommandLine)" }
             Start-Sleep -Seconds 10
             if ($app.HasExited) { throw "${label}: kopercad.exe exited at startup with code $($app.ExitCode)" }
             Stop-Process -Id $app.Id -Force
@@ -336,48 +345,6 @@ jobs:
             "- run-safe-graphics.cmd really selects the software adapter on the runner (log line 'asks for the software renderer')"
           ) | Add-Content $env:GITHUB_STEP_SUMMARY
 
-      - name: Update over a running copy (information only)
-        shell: pwsh
-        continue-on-error: true
-        # Setup can wait for ever on a copy that will not close; runs sat 38 and 73 minutes here and the
-        # step timeout did not end them (the wait was on a process tree). Every wait below is bounded and
-        # kills what is left, so this step ends in minutes whatever setup does.
-        timeout-minutes: 6
-        run: |
-          # Install, start the program, then install the same setup over it
-          # silently, as an update does. Inno's CloseApplications should close
-          # the running copy. Whether a window with unsaved work can refuse
-          # to close is a question for a real desktop. Recorded, not gating yet.
-          function Wait-Bounded($proc, [int]$seconds, $what) {
-            if (-not $proc.WaitForExit($seconds * 1000)) {
-              Get-Process -Name kopercad, 'KoperCAD-*-setup', unins000 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-              try { $proc.Kill() } catch { }
-              throw "$what did not finish in $seconds s; killed it"
-            }
-          }
-          $setup = (Get-ChildItem dist\KoperCAD-*-setup.exe)[0].FullName
-          $dir = Join-Path $env:RUNNER_TEMP "KC update"
-          Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
-          $p = Start-Process $setup -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=`"$dir`"", "/TASKS=", "/LOG=$env:RUNNER_TEMP\upd1.log" -PassThru
-          Wait-Bounded $p 120 'the first install'
-          if ($p.ExitCode -ne 0) { throw "first install exited with $($p.ExitCode)" }
-          $app = Start-Process "$dir\kopercad.exe" -WorkingDirectory $dir -PassThru
-          Start-Sleep -Seconds 8
-          if ($app.HasExited) { throw "the installed copy did not stay running" }
-          try {
-            $p = Start-Process $setup -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=`"$dir`"", "/TASKS=", "/LOG=$env:RUNNER_TEMP\upd2.log" -PassThru
-            Wait-Bounded $p 150 'the update'
-            Get-Content "$env:RUNNER_TEMP\upd2.log" -ErrorAction SilentlyContinue | Select-String -Pattern 'clos|Restart|in use|running|Replac' | Select-Object -Last 15
-            $line = "- update over a running copy: setup exit code $($p.ExitCode), old process still running afterwards: $(-not $app.HasExited)"
-            $line | Add-Content $env:GITHUB_STEP_SUMMARY
-            $line
-            if ($p.ExitCode -ne 0) { throw "the update over a running copy exited with $($p.ExitCode)" }
-            if (-not $app.HasExited) { throw "the update left the old copy running" }
-          }
-          finally {
-            Get-Process kopercad -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-          }
-
       - uses: actions/upload-artifact@v4
         with:
           name: KoperCAD-windows-installer
@@ -393,6 +360,66 @@ jobs:
             dist/BUILD_INFO.txt
             dist/RELEASE-NOTES.md
           if-no-files-found: error
+
+  # Installs over a running copy, to record what an update does. It hangs: setup waits and the step
+  # timeout does not end it. The cause is not known yet. Until that is fixed it runs as a job of its own
+  # that nothing depends on, so it cannot hold up a build or a release; the job timeout ends it and it
+  # shows as not passed. Once fixed it goes back to blocking (drop continue-on-error, and make the
+  # release job need it).
+  update-over-running-copy:
+    needs: installer
+    # Never "skipped": without an installer the download fails and says so.
+    if: ${{ !cancelled() }}
+    runs-on: windows-latest
+    timeout-minutes: 12
+    continue-on-error: true
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: KoperCAD-windows-installer
+          path: dist
+      - name: Update over a running copy (information only)
+        shell: pwsh
+        # Every wait below is bounded and kills what is left.
+        timeout-minutes: 6
+        run: |
+          # Install, start the program, then install the same setup over it
+          # silently, as an update does. Inno's CloseApplications should close
+          # the running copy. Whether a window with unsaved work can refuse
+          # to close is a question for a real desktop. Recorded, not gating yet.
+          function Wait-Bounded($proc, [int]$seconds, $what) {
+            if (-not $proc.WaitForExit($seconds * 1000)) {
+              Get-Process -Name kopercad, 'KoperCAD-*-setup', unins000 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+              try { $proc.Kill() } catch { }
+              throw "$what did not finish in $seconds s; killed it"
+            }
+          }
+          function Note($text) { Write-Host "$(Get-Date -Format HH:mm:ss) $text" }
+          $setup = (Get-ChildItem dist\KoperCAD-*-setup.exe)[0].FullName
+          $dir = Join-Path $env:RUNNER_TEMP "KC update"
+          Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
+          Note 'first install'
+          $p = Start-Process $setup -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=`"$dir`"", "/TASKS=", "/LOG=$env:RUNNER_TEMP\upd1.log" -PassThru
+          Wait-Bounded $p 120 'the first install'
+          if ($p.ExitCode -ne 0) { throw "first install exited with $($p.ExitCode)" }
+          Note 'start the installed copy'
+          $app = Start-Process "$dir\kopercad.exe" -WorkingDirectory $dir -PassThru
+          Start-Sleep -Seconds 8
+          if ($app.HasExited) { throw "the installed copy did not stay running" }
+          Note 'install over the running copy'
+          try {
+            $p = Start-Process $setup -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=`"$dir`"", "/TASKS=", "/LOG=$env:RUNNER_TEMP\upd2.log" -PassThru
+            Wait-Bounded $p 150 'the update'
+            Get-Content "$env:RUNNER_TEMP\upd2.log" -ErrorAction SilentlyContinue | Select-String -Pattern 'clos|Restart|in use|running|Replac' | Select-Object -Last 15
+            $line = "- update over a running copy: setup exit code $($p.ExitCode), old process still running afterwards: $(-not $app.HasExited)"
+            $line | Add-Content $env:GITHUB_STEP_SUMMARY
+            $line
+            if ($p.ExitCode -ne 0) { throw "the update over a running copy exited with $($p.ExitCode)" }
+            if (-not $app.HasExited) { throw "the update left the old copy running" }
+          }
+          finally {
+            Get-Process kopercad -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          }
 
   # The Controllers add-on package (lane C3), built on Linux with the same script CI uses and
   # attached to the release next to the installer. File > Import > Controller profile is offered
