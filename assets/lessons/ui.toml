@@ -68,6 +68,10 @@ text_nl = "Repareer het"
 text = "Do it for me"
 text_nl = "Doe het voor mij"
 
+[do_it_stuck]
+text = "I can't do this step for you. Do it by hand as written above, or press Skip step."
+text_nl = "Ik kan deze stap niet voor je doen. Doe hem met de hand zoals hierboven staat, of druk op Stap overslaan."
+
 [skip_step]
 text = "Skip step"
 text_nl = "Stap overslaan"

@@ -43,6 +43,13 @@ fn open_at(d: &mut Drive, lesson: &str, until: &str) {
         d.app.learn_skip(&ctx);
         d.frame();
         d.frame();
+        // A step the button does with the pointer takes frames.
+        for _ in 0..600 {
+            if !d.app.learn_hand_busy() {
+                break;
+            }
+            d.frame();
+        }
     }
     assert_eq!(step(d), until, "{lesson} never reached `{until}`");
 }
@@ -599,6 +606,13 @@ fn skip_to(d: &mut Drive, until: &str) {
             return;
         }
         d.app.learn_skip(&ctx);
+        // A step the button does with the pointer takes frames.
+        for _ in 0..600 {
+            if !d.app.learn_hand_busy() {
+                break;
+            }
+            d.frame();
+        }
         d.frame();
         d.frame();
     }
@@ -682,4 +696,21 @@ fn a_lesson_with_its_own_page_opens_on_the_schematic() {
     d.frame();
     d.frame();
     assert_eq!(d.app.workspace(), Workspace::Schematic);
+}
+
+/// A single click on a fuse's badge only picks it, so the button has to double-click to pull it.
+#[test]
+fn do_it_for_me_pulls_a_fuse() {
+    let (_dir, mut d) = drive();
+    open_at(&mut d, "measure-dead", "off");
+    // One press only: a second press of a button that could not do the step moves on anyway.
+    let ctx = d.ctx.clone();
+    d.app.learn_skip(&ctx);
+    for _ in 0..600 {
+        d.frame();
+        if step(&d) != "off" {
+            break;
+        }
+    }
+    assert_eq!(step(&d), "test-tester", "the fuses of -F1 are still in");
 }

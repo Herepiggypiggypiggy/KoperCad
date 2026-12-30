@@ -928,6 +928,18 @@ impl LiveView {
         }
     }
 
+    /// The pushbutton is away from rest without being held down: it was latched by Shift+click.
+    pub(super) fn latched(&self, project: &Project, symbol: SymbolId) -> bool {
+        if self.held.is_some() {
+            return false;
+        }
+        let rest = novo_sim::rest_state(project);
+        together(project, symbol).into_iter().any(|member| {
+            (0..project.symbol(member).map_or(0, |s| s.pass_through.len()))
+                .any(|g| self.poles.is_closed(member, g) != rest.is_closed(member, g))
+        })
+    }
+
     /// The pushbutton comes back up and its poles with it.
     pub(super) fn release(&mut self, project: &Project) {
         if let Some((symbol, before)) = self.held.take() {
@@ -988,6 +1000,7 @@ fn operate_rows(
     ui: &mut egui::Ui,
     operators: &[Operator],
     tripped: &BTreeSet<SymbolId>,
+    latched: &BTreeSet<SymbolId>,
     pressed: &mut Option<(SymbolId, usize)>,
     clicked: &mut Option<(SymbolId, usize, bool)>,
 ) {
@@ -1027,7 +1040,11 @@ fn operate_rows(
                     ui.weak(if tripped.contains(&op.symbol) {
                         "tripped"
                     } else {
-                        op.state
+                        if latched.contains(&op.symbol) {
+                            "latched"
+                        } else {
+                            op.state
+                        }
                     });
                 }
                 button
@@ -1648,6 +1665,8 @@ struct Snap {
     colors: BTreeMap<PotentialId, (String, egui::Color32)>,
     states: novo_sim::DeviceStates,
     poles: PoleState,
+    /// `poles` as the dots show them: what the contact blades are drawn from.
+    drawn: PoleState,
     story: Option<String>,
     supply: bool,
     live_flags: Vec<novo_flags::Flag>,
@@ -2106,6 +2125,11 @@ impl NovoApp {
         told.waiting.retain(|m| states.waiting.contains(m));
         told.assumed.retain(|m| states.assumed.contains(m));
         let poles = solved.settled.poles.clone();
+        // The blades are drawn as their dots show them, so a hidden fault stays hidden.
+        let mut drawn = poles.clone();
+        for badge in &badges {
+            drawn.set(badge.symbol, badge.group, badge.closed);
+        }
         // A lesson that keeps a fault hidden also keeps its cause out of this line (R-04).
         let story = novo_sim::explain::story_hiding(
             project,
@@ -2265,6 +2289,7 @@ impl NovoApp {
             colors,
             states,
             poles,
+            drawn,
             story,
             supply,
             live_flags,
@@ -2291,7 +2316,7 @@ impl NovoApp {
         let dt = snap.dt;
         let energized = &snap.energized;
         let states = &snap.states;
-        let poles = &snap.poles;
+        let poles = &snap.drawn;
         let timers = &snap.timers;
         let to_screen = to_screen_fn(viewport, canvas);
         // Devices: lamps glow, motors turn, coils pull in.
@@ -2652,7 +2677,11 @@ impl NovoApp {
                         )
                     } else if is_momentary(project, badge.symbol) {
                         // Short: a wide tooltip lay over the next contact (R2B53-4).
-                        format!("{name} · hold to press")
+                        if self.wb.live.latched(project, badge.symbol) {
+                            format!("{name} · latched, Shift+click to release")
+                        } else {
+                            format!("{name} · hold to press")
+                        }
                     } else {
                         format!(
                             "{name} · {state} · click to {} every pole, Shift+click for this pole only",
@@ -2895,6 +2924,12 @@ impl NovoApp {
             .filter(|o| self.wb.live.tripped_guard(project, o.symbol).is_some())
             .map(|o| o.symbol)
             .collect();
+        // Held down by Shift+click: a plain press does not let it up, so the card says so.
+        let latched: BTreeSet<SymbolId> = operators
+            .iter()
+            .filter(|o| o.momentary && self.wb.live.latched(project, o.symbol))
+            .map(|o| o.symbol)
+            .collect();
         let mut go_to: Option<PageId> = None;
         let mut place_feed = false;
         let mut add_supply = false;
@@ -3085,6 +3120,7 @@ impl NovoApp {
                             ui,
                             &operators,
                             &tripped,
+                            &latched,
                             &mut hands.pressed,
                             &mut hands.clicked,
                         );
@@ -3194,6 +3230,10 @@ impl NovoApp {
                 if check.changed() {
                     toggle_flow = true;
                 }
+            } else {
+                // The docked card is anchored at its foot: keep the line's room, or every
+                // button above jumps when the circuit switches on (CHW-39).
+                ui.allocate_space(egui::vec2(1.0, ui.spacing().interact_size.y));
             }
             order.ui(ui);
             egui::CollapsingHeader::new("Details")
@@ -4080,6 +4120,13 @@ mod tests {
         assert!(live.poles.is_closed(push, 0));
         live.release(project);
         assert!(!live.poles.is_closed(push, 0));
+        assert!(!live.latched(project, push));
+        // Latched down by Shift+click, and still so after a plain press (B7-1097).
+        live.flip_together(project, push, 0);
+        assert!(live.latched(project, push));
+        live.press(project, push, 0);
+        live.release(project);
+        assert!(live.latched(project, push));
     }
 
     #[test]

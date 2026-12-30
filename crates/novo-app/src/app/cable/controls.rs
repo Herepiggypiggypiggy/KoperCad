@@ -125,7 +125,7 @@ pub(in crate::app) fn cable_controls(
         edit.picker = PartPicker::default();
     }
     let length_id = egui::Id::new(("cable_length", cable.raw()));
-    if ui.ctx().memory(|m| m.focused()) != Some(length_id) {
+    if !crate::app::inspector::still_typing(ui.ctx(), length_id) {
         edit.length = record.length_m.map(|l| l.to_string()).unwrap_or_default();
     }
 

@@ -345,7 +345,9 @@ pub fn circuit(
         Rcd30::Sockets | Rcd30::Charger | Rcd30::Practice => true,
         Rcd30::LightingDwelling => input.dwelling,
         Rcd30::No => false,
-    };
+    } // A TT supply disconnects an earth fault through the electrode only with a residual
+    // current device, so every circuit has one (NEN 1010 411.5, summary held): PW-B-239.
+    || input.earthing == Earthing::Tt;
     if class.generation {
         notes.push(format!(
             "{name}: planned for the inverter's AC power of {:.1} kW. The residual current device type and the feed-in conditions depend on the inverter's data sheet and on the network operator's rules, which the program does not hold: choose them there (estimate).",
