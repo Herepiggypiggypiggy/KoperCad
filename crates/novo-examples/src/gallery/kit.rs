@@ -215,9 +215,42 @@ impl<'a, 't> Kit<'a, 't> {
     /// A terminal of `strip` named `name`. `key` is the terminal symbol
     /// (`iec/terminals/terminal`, `terminal_pe`, `terminal_n`).
     pub fn term(&mut self, strip: DeviceId, name: &str, key: &str, at: (f64, f64)) -> SymbolId {
+        self.term_placed(strip, name, key, at, false)
+    }
+
+    /// A terminal drawn upside down, pin 2 on top: `at` is the lower pin, pin 1. It is flipped
+    /// top to bottom, so its name stays at the left.
+    pub fn term_turned(
+        &mut self,
+        strip: DeviceId,
+        name: &str,
+        key: &str,
+        at: (f64, f64),
+    ) -> SymbolId {
+        self.term_placed(strip, name, key, at, true)
+    }
+
+    fn term_placed(
+        &mut self,
+        strip: DeviceId,
+        name: &str,
+        key: &str,
+        at: (f64, f64),
+        turned: bool,
+    ) -> SymbolId {
         let mut options = PlaceOptions::new();
         options.strip = Some(strip);
-        let symbol = self.place_with(key, at, &options);
+        let placement = Placement {
+            origin: Point::new(at.0, at.1),
+            rotation: if turned { Rotation::R180 } else { Rotation::R0 },
+            mirrored: turned,
+        };
+        let definition = self
+            .catalog
+            .get(key)
+            .unwrap_or_else(|| panic!("{key} is not in the symbol library"));
+        let symbol = place(self.tx, self.page, definition, placement, &options)
+            .unwrap_or_else(|e| panic!("placing {key} at {at:?}: {e}"));
         let terminals = match self.tx.project().get::<SymbolInstance>(symbol) {
             Some(SymbolInstance {
                 role: SymbolRole::Terminal { terminals },

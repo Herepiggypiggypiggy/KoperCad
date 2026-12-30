@@ -1106,12 +1106,12 @@ cable = "=CRN+A1-WP01"
 [[wire]]
 page = "10"
 from = "p10_Xt_T8_1:1"
-to = "p10_rail_PTC_CRB01:#0"
+to = "p10_rail_PTC_CRB01_dn:#0"
 
 [[wire]]
 page = "10"
 from = "p10_Xt_T8_2:1"
-to = "p10_rail_PTC_CRB02:#0"
+to = "p10_rail_PTC_CRB02_dn:#0"
 
 [[wire]]
 page = "11"
@@ -1732,12 +1732,12 @@ cable = "=CRN+A1-WP02"
 [[wire]]
 page = "17"
 from = "p17_Xt_T8_3:1"
-to = "p17_rail_PTC_HST01:#0"
+to = "p17_rail_PTC_HST01_dn:#0"
 
 [[wire]]
 page = "17"
 from = "p17_Xt_T8_4:1"
-to = "p17_rail_PTC_HST02:#0"
+to = "p17_rail_PTC_HST02_dn:#0"
 
 [[wire]]
 page = "18"
@@ -2520,12 +2520,12 @@ cable = "=CRN+A1-WP03"
 [[wire]]
 page = "24"
 from = "p24_Xt_T8_5:1"
-to = "p24_rail_PTC_TRV01:#0"
+to = "p24_rail_PTC_TRV01_dn:#0"
 
 [[wire]]
 page = "24"
 from = "p24_Xt_T8_6:1"
-to = "p24_rail_PTC_TRV02:#0"
+to = "p24_rail_PTC_TRV02_dn:#0"
 
 [[wire]]
 page = "25"
@@ -2606,12 +2606,12 @@ cable = "=CRN+A1-WP04"
 [[wire]]
 page = "25"
 from = "p25_Xt_T8_7:1"
-to = "p25_rail_PTC_TRV02:#0"
+to = "p25_rail_PTC_TRV02_dn:#0"
 
 [[wire]]
 page = "25"
 from = "p25_Xt_T8_8:1"
-to = "p25_rail_PTC_TRV03:#0"
+to = "p25_rail_PTC_TRV03_dn:#0"
 
 [[wire]]
 page = "26"
