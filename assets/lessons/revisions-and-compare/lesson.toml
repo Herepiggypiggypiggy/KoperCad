@@ -22,22 +22,40 @@ summary_nl = "Bevries de tekening als revisie A, wijzig hem, vergelijk en geef r
 id = "issue-a"
 title = "Issue revision A"
 title_nl = "Geef revisie A uit"
-text = "Issuing a revision saves a copy of the drawing and locks the page numbers, so a reference such as 2.1 keeps pointing at the same place afterwards. The copy is what you compare with later."
-text_nl = "Een revisie uitgeven bewaart een kopie van de tekening en legt de paginanummers vast, zodat een verwijzing zoals 2.1 daarna naar dezelfde plek blijft wijzen. Die kopie gebruik je later om mee te vergelijken."
+text = "Issuing a revision saves a copy of the drawing and locks the pages, so a reference such as 2.1 keeps pointing at the same place afterwards. The copy is what you compare with later. A locked page refuses edits until you unlock it."
+text_nl = "Een revisie uitgeven bewaart een kopie van de tekening en vergrendelt de pagina's, zodat een verwijzing zoals 2.1 daarna naar dezelfde plek blijft wijzen. Die kopie gebruik je later om mee te vergelijken. Een vergrendelde pagina weigert wijzigingen tot je hem ontgrendelt."
 how = [
   "Press {key:view.command_palette}, type **issue** and press Enter. The **Issue revision A** window opens.",
-  "Type **First issue** under **What changed**. Check **Index** (A), **Date** and **By** (your initials).",
+  "Type **First issue** under **What changed**. Check **Index** (A), **Date** and **By** (your initials). Leave **Lock the released pages** ticked.",
   "Press **Issue A** (or Enter).",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **issue** en druk op Enter. Het venster **Issue revision A** opent.",
-  "Typ **First issue** bij **What changed**. Controleer **Index** (A), **Date** en **By** (je initialen).",
+  "Typ **First issue** bij **What changed**. Controleer **Index** (A), **Date** en **By** (je initialen). Laat **Lock the released pages** aangevinkt.",
   "Druk op **Issue A** (of Enter).",
 ]
 point = { ui = "palette.button" }
 expect = { revisions = 1 }
 solve = [ { issue_revision = { description = "First issue" } } ]
 demo = [ { type = "First issue" }, { key = "Enter" } ]
+
+[[step]]
+id = "unlock"
+title = "Unlock the page you will change"
+title_nl = "Ontgrendel de pagina die je gaat wijzigen"
+text = "The issue locked page Main circuit, so an edit would be refused with \"it is locked with revision A; unlock it to edit\". In real work you unlock only the page you are about to change."
+text_nl = "De uitgifte heeft pagina Main circuit vergrendeld, dus een wijziging zou worden geweigerd met \"it is locked with revision A; unlock it to edit\". In echt werk ontgrendel je alleen de pagina die je gaat wijzigen."
+how = [
+  "Look at the bar at the bottom of the window: it shows {ui:status.page_locked} with the revision index (A).",
+  "Click {ui:status.page_locked}. The message says the page is unlocked, and the pill disappears.",
+]
+how_nl = [
+  "Kijk naar de balk onderin het venster: daar staat {ui:status.page_locked} met de revisieletter (A).",
+  "Klik op {ui:status.page_locked}. De melding zegt dat de pagina ontgrendeld is en het label verdwijnt.",
+]
+point = { ui = "status.page_locked" }
+expect = { not = { page_locked = "Main circuit" } }
+solve = [ { command = "revision.unlock_page" } ]
 
 [[step]]
 id = "change-motor"

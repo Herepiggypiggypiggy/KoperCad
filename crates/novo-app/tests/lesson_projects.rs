@@ -337,7 +337,7 @@ fn starter_power(d: &mut Draw<'_, '_>, devices: bool) {
 enum Lamp {
     /// None drawn.
     No,
-    /// The lamp and its feeds, but not the contact between them.
+    /// The lamp wired behind -F1, without the contact in its wire.
     WithoutContact,
     /// The lamp fed through its own contact of -K1.
     Lit,
@@ -359,7 +359,7 @@ fn starter_control(d: &mut Draw<'_, '_>, parts: bool, lamp: Lamp) {
     d.describe(s1, "Stop button");
     d.describe(s2, "Start button");
     d.wire((l1, "1"), &[], (f1, "1"));
-    d.wire((f1, "2"), &[], (s1, "11"));
+    let fused = d.wire((f1, "2"), &[], (s1, "11"));
     let above = d.wire((s1, "12"), &[], (s2, "13"));
     let below = d.wire((s2, "14"), &[], (k1, "A1"));
     d.wire((k1, "A2"), &[], (n, "1"));
@@ -369,16 +369,18 @@ fn starter_control(d: &mut Draw<'_, '_>, parts: bool, lamp: Lamp) {
     d.tee((hold, "13"), &[(96.0, 96.0)], above, (80.0, 96.0));
     d.tee((hold, "14"), &[(96.0, 128.0)], below, (80.0, 128.0));
     if lamp != Lamp::No {
-        let lf = d.line_feed("L1", 120.0, 84.0);
         let h1 = d.symbol("iec/signalling/lamp_green", 120.0, 136.0);
         let nl = d.neutral(120.0, 168.0);
         d.describe(h1, "Motor running");
         d.wire((h1, "X2"), &[], (nl, "1"));
+        // The lamp takes its supply behind -F1, so the breaker protects it.
         if lamp == Lamp::Lit {
             // The second contact of -K1 takes the next position, 23 and 24.
             let k1b = d.of("iec/contacts/no", 120.0, 104.0, "-K1");
-            d.wire((lf, "1"), &[], (k1b, "23"));
+            d.tee((k1b, "23"), &[(120.0, 64.0)], fused, (80.0, 64.0));
             d.wire((k1b, "24"), &[], (h1, "X1"));
+        } else {
+            d.tee((h1, "X1"), &[(120.0, 64.0)], fused, (80.0, 64.0));
         }
     }
 }
@@ -558,7 +560,7 @@ fn every_start_state_lacks_the_work_of_its_lesson() {
     let wires = |d: &Document| d.project().wires().count();
     let dead = motor_starter(true, Lamp::WithoutContact, "x");
     let lit = motor_starter(true, Lamp::Lit, "y");
-    assert_eq!(wires(&lit) - wires(&dead), 2);
+    assert_eq!(wires(&lit) - wires(&dead), 1);
 }
 
 #[test]
@@ -985,11 +987,11 @@ fn building_the_starter_by_keys_draws_the_finished_starter() {
 }
 
 #[test]
-fn the_lamp_contact_placed_between_its_feed_and_lamp_wires_itself() {
+fn the_lamp_contact_placed_on_the_lamp_wire_wires_itself() {
     let mut r = Replay::open(&motor_starter(true, Lamp::WithoutContact, "x"));
     r.show("2");
-    // Q, `no K1`, Enter, click between the feed and the lamp: both pins face
-    // a partner, so both wires are drawn with the drop.
+    // Q, `no K1`, Enter, click on the lamp's wire: the wire opens and the
+    // contact sits in it.
     r.place("iec/contacts/no", Some("-K1"), 120.0, 104.0);
     let placed = r
         .project()

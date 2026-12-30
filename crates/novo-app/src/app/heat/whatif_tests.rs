@@ -627,6 +627,24 @@ fn headline_and_direction_words() {
 }
 
 #[test]
+fn a_fix_that_only_just_clears_says_to_check_it_in_3d() {
+    let (mut w, _, _) = answered();
+    let mut found = w.found.clone().expect("an answer");
+    let best = &mut found.what_if.choices[0];
+    best.solves = true;
+    best.reading.worst_margin_k = Some(2.6);
+    best.reading.over = 0;
+    let head = crate::app::heat::whatif::headline(&found.what_if);
+    assert!(head.contains("by only +2.6 K: check in 3D"), "{head}");
+    w.set_found_for_test(found.clone());
+    let text = render(&mut w, 7, None);
+    assert!(text.contains("only +2.6 K to spare"), "{text}");
+    found.what_if.choices[0].reading.worst_margin_k = Some(9.0);
+    let head = crate::app::heat::whatif::headline(&found.what_if);
+    assert!(!head.contains("check in 3D"), "{head}");
+}
+
+#[test]
 fn heat_state_command_requests_the_wizard() {
     let mut s = HeatState::new();
     s.command("heat.cooling_whatif");
