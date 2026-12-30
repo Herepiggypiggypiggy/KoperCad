@@ -90,6 +90,11 @@ fn check(i: &MdbInput) -> Result<(), LineupError> {
     if !(0.1..=1.0).contains(&i.diversity) {
         return err("the diversity is between 0.1 and 1");
     }
+    if let Some(a) = i.outgoing_a.iter().find(|a| **a > 4000.0) {
+        return Err(LineupError(format!(
+            "a feeder of {a:.0} A is above the largest planning breaker frame (4000 A); split it into two feeders"
+        )));
+    }
     Ok(())
 }
 
@@ -239,6 +244,16 @@ pub fn report_text(i: &MdbInput, r: &MdbResult) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_feeder_above_the_largest_frame_is_refused() {
+        let i = MdbInput {
+            outgoing_a: vec![5000.0, 400.0],
+            ..MdbInput::default()
+        };
+        let e = size(&i).unwrap_err();
+        assert!(e.0.contains("5000 A") && e.0.contains("4000 A"), "{}", e.0);
+    }
 
     #[test]
     fn thousand_kva_board() {

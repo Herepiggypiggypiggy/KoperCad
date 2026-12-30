@@ -80,6 +80,8 @@ pub struct Feeder {
     /// Power loss of the parts of the feeder (protection, contactors, drive or soft starter),
     /// W, summed over the parts that state one; `None` when none does.
     pub loss_w: Option<f64>,
+    /// How many parts of the feeder state no power loss (the sum then leaves them out).
+    pub loss_missing_parts: usize,
 }
 
 /// The number of a product level such as `Q12`: the letter and the digits after it.
@@ -211,6 +213,7 @@ pub fn feeders(project: &Project) -> Vec<Feeder> {
             .and_then(|p| p.properties.get("rated_current_a"))
             .and_then(num);
         let mut loss_w: Option<f64> = None;
+        let mut loss_missing = 0usize;
         for code in [
             format!("Q{n}"),
             format!("K{n}"),
@@ -219,11 +222,16 @@ pub fn feeders(project: &Project) -> Vec<Feeder> {
             format!("U{n}"),
         ] {
             let d = get(code);
+            if d.is_none() {
+                continue;
+            }
             if let Some(w) = part_of(d)
                 .and_then(|p| p.properties.get("power_loss_w"))
                 .and_then(num)
             {
                 *loss_w.get_or_insert(0.0) += w;
+            } else {
+                loss_missing += 1;
             }
         }
         out.push(Feeder {
@@ -249,6 +257,7 @@ pub fn feeders(project: &Project) -> Vec<Feeder> {
             cable_mm2: cable.and_then(|c| c.cores.iter().find_map(|k| k.cross_section_mm2)),
             motor_current_a,
             loss_w,
+            loss_missing_parts: loss_missing,
         });
     }
     out.sort_by(|a, b| {
@@ -544,14 +553,18 @@ pub fn unit_data_sheets(feeders: &[Feeder]) -> ReportOutput {
         ));
         rows.push(("Cable length", kw_cell(f.cable_m), "m", "project"));
         rows.push((
-            "Power loss of the unit",
+            "Power loss of the parts that state one",
             kw_cell(f.loss_w),
             "W",
-            if f.loss_w.is_some() { "part" } else { "" },
+            match (f.loss_w.is_some(), f.loss_missing_parts) {
+                (false, _) => "",
+                (true, 0) => "part",
+                (true, _) => "part, incomplete",
+            },
         ));
         if let Some(kw) = f.motor_kw {
             rows.push((
-                "Withdrawable module",
+                "Module size if the unit is withdrawable",
                 Cell::text(module_for_kw(kw)),
                 "",
                 "estimate",

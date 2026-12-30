@@ -2610,6 +2610,14 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                 },
             },
             ParamSpec {
+                name: "volts",
+                kind: ParamKind::Number {
+                    min: 100.0,
+                    max: 1000.0,
+                    default: 400.0,
+                },
+            },
+            ParamSpec {
                 name: "limit_pct",
                 kind: ParamKind::Number {
                     min: 1.0,
@@ -2694,6 +2702,14 @@ pub const GENERATORS: &[GeneratorSpec] = &[
                     min: 1.0,
                     max: 150.0,
                     default: 25.0,
+                },
+            },
+            ParamSpec {
+                name: "volts",
+                kind: ParamKind::Number {
+                    min: 100.0,
+                    max: 1000.0,
+                    default: 400.0,
                 },
             },
             ParamSpec {

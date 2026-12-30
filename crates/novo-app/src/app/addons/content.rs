@@ -1554,23 +1554,31 @@ fn table_cell(
     }
 }
 
-/// The handle of a table row: drag it onto another row to move the row there (and into that
-/// row's section). Records the move in `dropped`.
+/// The handle of a table row (a grip and the row number): drag it onto the handle of another row of the
+/// same table to move the row there (and, when the table has sections, into that row's section).
+/// Records the move in `dropped`. A handle of another table is not a target.
 fn row_handle(
     ui: &mut egui::Ui,
     field: &str,
     n: usize,
     label: &str,
+    has_section: bool,
     dropped: &mut Option<(usize, usize)>,
 ) {
-    let out = ui.dnd_drag_source(egui::Id::new(("wizard_row", field, n)), n, |ui| {
-        ui.label(egui::RichText::new(label).strong());
+    let payload = (field.to_owned(), n);
+    let out = ui.dnd_drag_source(egui::Id::new(("wizard_row", field, n)), payload, |ui| {
+        ui.label(egui::RichText::new(format!("\u{2261} {label}")).strong());
     });
-    let response = out.response.on_hover_text(
-        "Drag onto another row to move this row there; the row joins that row's section",
-    );
-    if let Some(from) = response.dnd_release_payload::<usize>() {
-        *dropped = Some((*from, n));
+    let hint = if has_section {
+        "Drag onto the number of another row to move this row there; the row joins that row's section"
+    } else {
+        "Drag onto the number of another row to move this row there"
+    };
+    let response = out.response.on_hover_text(hint);
+    if let Some(from) = response.dnd_release_payload::<(String, usize)>()
+        && from.0 == field
+    {
+        *dropped = Some((from.1, n));
     }
 }
 
@@ -1630,6 +1638,7 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
     let mut remove = None;
     // A row dragged onto another one: (from, to).
     let mut dropped: Option<(usize, usize)> = None;
+    let has_section = f.columns.iter().any(|c| c.id == "section");
     // A table that is wider than the panel stacks each row as a small card instead of scrolling sideways.
     ui.set_min_width(440.0);
     let stacked = ui.available_width() < f.columns.len() as f32 * 105.0 + 90.0;
@@ -1637,7 +1646,7 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
         for (n, row) in rows.iter_mut().enumerate() {
             egui::Frame::group(ui.style()).show(ui, |ui| {
                 ui.horizontal(|ui| {
-                    row_handle(ui, &f.id, n, &format!("Row {}", n + 1), &mut dropped);
+                    row_handle(ui, &f.id, n, &format!("Row {}", n + 1), has_section, &mut dropped);
                     if widgets::ghost_button(ui, "Remove").clicked() {
                         remove = Some(n);
                     }
@@ -1684,7 +1693,7 @@ fn table_field(ui: &mut egui::Ui, f: &FieldDecl, value: &mut Value) {
             }
             ui.end_row();
             for (n, row) in rows.iter_mut().enumerate() {
-                row_handle(ui, &f.id, n, &format!("{}", n + 1), &mut dropped);
+                row_handle(ui, &f.id, n, &format!("{}", n + 1), has_section, &mut dropped);
                 for c in &f.columns {
                     table_cell(ui, f, c, n, row, 120.0);
                 }
@@ -1966,7 +1975,7 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
         };
         let input = StartInput {
             motors,
-            volts: 400.0,
+            volts: get("volts").as_f64().unwrap_or(400.0),
             ik_ka,
             limit_pct: get("limit_pct").as_f64().unwrap_or(10.0),
             pause_s: get("pause_s").as_f64().unwrap_or(2.0),
@@ -2092,7 +2101,7 @@ Create the lineup with the MCC lineup configurator of the MCC kit.",
             return;
         };
         let input = FaultInput {
-            volts: 400.0,
+            volts: get("volts").as_f64().unwrap_or(400.0),
             ik_bus_ka,
             breaking_ka: get("breaking_ka").as_f64().unwrap_or(25.0),
             min_supply: get("min_supply").as_f64().unwrap_or(0.6),

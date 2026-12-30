@@ -228,8 +228,14 @@ fn unit_data_sheets_give_each_unit_its_facts_with_their_basis() {
     assert_eq!(item("Setting range")[3], "3.5-5 A");
     assert_eq!(item("Cable length")[3], "30");
     // The module size is our planning step and says so.
-    assert_eq!(item("Withdrawable module")[3], "Quarter module");
-    assert_eq!(item("Withdrawable module")[5], "estimate");
+    assert_eq!(
+        item("Module size if the unit is withdrawable")[3],
+        "Quarter module"
+    );
+    assert_eq!(
+        item("Module size if the unit is withdrawable")[5],
+        "estimate"
+    );
     // A blank fact is left out rather than guessed.
     assert!(mine.iter().all(|c| !c[3].is_empty()));
     assert_eq!(lineup_docs::module_for_kw(7.5), "Quarter module");

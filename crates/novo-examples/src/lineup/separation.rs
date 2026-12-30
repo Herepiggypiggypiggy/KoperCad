@@ -229,6 +229,12 @@ pub fn check(i: &SeparationInput) -> Vec<Finding> {
             true,
         );
     }
+    if i.work_on_live_section && i.form == Form::F3b {
+        add(
+            "Form 3b separates the terminals from the busbars and from the units, but not the terminals of one unit from those of the others: cable work beside live terminals of another unit needs care; form 4 separates them".into(),
+            true,
+        );
+    }
     if i.mounting == Mounting::Withdrawable && i.form.number() == 1 {
         add(
             "Withdrawable units in form 1: with a unit out the busbars are open to the space; at least form 2 is meant for a withdrawable section".into(),
@@ -270,16 +276,20 @@ pub fn check(i: &SeparationInput) -> Vec<Finding> {
     v
 }
 
-/// Extra width of the lineup against form 1, mm (estimate).
-pub fn extra_width_mm(i: &SeparationInput) -> f64 {
-    let per_section = i.form.extra_width_mm();
+/// Extra width of one section against form 1, mm (estimate): the form's step plus, for fixed units in
+/// form 4, a cable compartment beside each unit.
+pub fn extra_width_per_section_mm(i: &SeparationInput) -> f64 {
     let per_unit = if i.mounting == Mounting::Fixed && i.form.number() == 4 {
-        // a cable compartment beside each unit, spread over the section width
         i.units as f64 * 10.0
     } else {
         0.0
     };
-    (per_section + per_unit) * i.sections as f64
+    i.form.extra_width_mm() + per_unit
+}
+
+/// Extra width of the lineup against form 1, mm (estimate).
+pub fn extra_width_mm(i: &SeparationInput) -> f64 {
+    extra_width_per_section_mm(i) * i.sections as f64
 }
 
 /// The report as plain text.
@@ -304,7 +314,7 @@ pub fn report_text(i: &SeparationInput) -> String {
         out,
         "Extra width against form 1 about {:.0} mm in total (estimate, per section {:.0} mm)",
         extra_width_mm(i),
-        i.form.extra_width_mm()
+        extra_width_per_section_mm(i)
     );
     match i.form.kit_article() {
         Some(a) => {
@@ -422,6 +432,8 @@ mod tests {
         };
         assert_eq!(extra_width_mm(&drawer), 600.0);
         assert_eq!(extra_width_mm(&fixed), 760.0);
+        assert_eq!(extra_width_per_section_mm(&fixed), 380.0);
+        assert!(report_text(&fixed).contains("per section 380 mm"));
     }
 
     #[test]

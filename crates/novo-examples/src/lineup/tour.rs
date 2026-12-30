@@ -1,7 +1,7 @@
 //! The camera tour of a lineup in 3D: an overview and one stop in front of each section, from the
 //! section extents the 3D scene builder gives (world millimetres, x along the lineup, y up, z out
-//! of the front). Pure planning; the 3D view plays the stops (camera eased from one to the next,
-//! the stop's door open and the others shut).
+//! of the front). Pure planning: the stops are positions for the 3D camera; the 3D view does not play
+//! them by itself yet.
 
 use std::fmt::Write as _;
 
@@ -101,7 +101,7 @@ pub fn report_text(stops: &[Stop], name: &str) -> String {
         }
         out.push('\n');
     }
-    out.push_str("The camera positions are computed from the section sizes of the 3D scene; the 3D view plays them from one stop to the next.\n");
+    out.push_str("The camera positions are computed from the section sizes of the 3D scene; the 3D view does not play them by itself yet: set the camera to each position in turn.\n");
     out
 }
 
