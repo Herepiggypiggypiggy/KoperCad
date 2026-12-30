@@ -14,7 +14,7 @@ wait 10
 click 1321 72
 wait 10
 shot list
-click_text "Turn" #6
+click_text "Turn" #7
 wait 10
 expect "A duct cannot lie over"
 shot refused

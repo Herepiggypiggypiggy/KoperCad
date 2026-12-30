@@ -67,14 +67,14 @@ fn pdf_text(path: &Path) -> String {
 }
 
 #[test]
-fn the_starter_reports_one_warning_and_three_infos_as_first_checks_says() {
+fn the_starter_reports_one_warning_and_eight_infos_as_first_checks_says() {
     let (_dir, mut d) = example_with_checks();
     let problems = d.app.shown_problems().to_vec();
     let summary = novo_checks::Summary::of(&problems);
     assert_eq!(
         (summary.errors, summary.warnings, summary.infos),
-        (0, 1, 3),
-        "0 errors, 1 warning, 3 infos"
+        (0, 1, 8),
+        "0 errors, 1 warning, 8 infos"
     );
     let messages: Vec<&str> = problems.iter().map(|p| p.message.as_str()).collect();
     assert!(
@@ -88,26 +88,29 @@ fn the_starter_reports_one_warning_and_three_infos_as_first_checks_says() {
         "the note the lesson waives starts with 20 wires: {messages:?}"
     );
     assert!(messages.iter().any(|m| m.contains("=A1-W0 has no part")));
+    let open = messages
+        .iter()
+        .filter(|m| m.contains(" not checked for "))
+        .count();
+    assert_eq!(open, 5, "{messages:?}");
 }
 
 #[test]
-fn the_contents_lists_twelve_pages_and_thirteen_after_a_new_page() {
+fn the_contents_lists_ten_pages_and_eleven_after_a_new_page() {
     let (_dir, mut d) = example_with_checks();
     let toc = report(&d, "toc");
     let rows = texts(&toc);
     let pages: Vec<&str> = rows.iter().map(|r| r[0].as_str()).collect();
     assert_eq!(
         pages,
-        [
-            "0", "1", "2", "10a", "10b", "20", "30", "40a", "40b", "50a", "50b", "50c"
-        ],
-        "12 pages: 1 and 2 drawn, the rest written"
+        ["0", "1", "2", "10a", "10b", "20", "30", "40a", "40b", "50"],
+        "10 pages: 1 and 2 drawn, the rest written"
     );
     let ctx = d.ctx.clone();
     d.app.run_command(&ctx, "page.new", None);
     d.frame();
     let rows = texts(&report(&d, "toc"));
-    assert_eq!(rows.len(), 13, "13 pages after adding one");
+    assert_eq!(rows.len(), 11, "11 pages after adding one");
     assert!(
         rows.iter().any(|r| r[0] == "1a"),
         "the new page is 1a: {rows:?}"
@@ -145,13 +148,19 @@ fn the_bill_of_materials_has_seven_terminal_blocks_and_the_supply_cable_without_
         .filter(|s| s.title.to_lowercase().contains("without parts"))
         .flat_map(|s| s.rows.iter())
         .collect();
-    assert_eq!(without.len(), 1, "one device without a part");
+    assert_eq!(
+        without.len(),
+        2,
+        "the strip's N terminals and the supply cable"
+    );
     let cell = |c: &Cell| match c {
         Cell::Text(t) => t.clone(),
         _ => String::new(),
     };
-    assert_eq!(cell(&without[0].cells[0]), "=A1-W0");
-    assert_eq!(cell(&without[0].cells[1]), "Supply cable 4G4");
+    assert_eq!(cell(&without[0].cells[0]), "=A1+CAB-X0");
+    assert_eq!(cell(&without[0].cells[1]), "Terminals N have no part");
+    assert_eq!(cell(&without[1].cells[0]), "=A1-W0");
+    assert_eq!(cell(&without[1].cells[1]), "Supply cable 4G4");
 }
 
 #[test]
@@ -209,4 +218,26 @@ fn the_drawing_pdf_ends_with_a_design_checks_page_naming_the_warning() {
     let text = pdf_text(&path);
     assert!(text.contains("Design checks"), "no Design checks page");
     assert!(text.contains("door"), "the door warning is not on it");
+}
+
+/// Lessons that walk the learner through the handover question need an open error or warning
+/// in their starting project, or the package is written at once and no question appears (B7-413).
+#[test]
+fn every_lesson_that_waits_for_the_handover_question_starts_with_an_open_problem() {
+    for id in ["first-handover", "handover-package", "tin-doc-handover-set"] {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.learn.use_progress_file(dir.path().join("learn.json"));
+        d.app.start_lesson(id);
+        for _ in 0..3 {
+            d.frame();
+        }
+        assert!(
+            d.app
+                .problems()
+                .iter()
+                .any(|p| p.severity != novo_checks::Severity::Info),
+            "{id}: nothing is open, so the handover asks no question"
+        );
+    }
 }

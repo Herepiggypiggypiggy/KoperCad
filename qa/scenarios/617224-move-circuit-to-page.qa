@@ -1,0 +1,22 @@
+@title Move to page: a device and what is wired to it go to another page (1366x768)
+@area Schematic
+@sizes 1366x768
+open_starter_example
+wait 20
+click_device -K1 right
+wait 10
+click_text "More"
+wait 10
+click_text "Move to page…"
+wait 12
+expect "The whole circuit"
+shot 01-whole-circuit
+check_layout
+click_text "The whole circuit"
+wait 10
+shot 02-device
+check_layout
+click_text "Move" Button
+wait 15
+shot 03-moved
+check_layout

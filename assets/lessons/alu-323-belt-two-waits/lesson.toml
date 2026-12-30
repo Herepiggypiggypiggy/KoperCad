@@ -1,0 +1,118 @@
+# ALU-323 fault finding on the conveyor line 2: the timed contact of the first delay is stuck open, so belt 2 never starts and belt 1 behind it neither.
+format = 1
+id = "alu-323-belt-two-waits"
+version = 1
+status = "early"
+kind = "lesson"
+
+title = "Belt 2 never starts"
+title_nl = "Band 2 start nooit"
+
+summary = "The discharge belt runs, the other two belts never start. Follow the start sequence to the point where it stops."
+summary_nl = "De afvoerband draait, de andere twee banden starten nooit. Volg de startvolgorde tot waar hij stopt."
+
+explain = "A sequence is a chain: each step starts the next after a delay. When a chain stops, the fault is at the first link that does not do its job, and everything after it is only a consequence."
+explain_nl = "Een volgorde is een ketting: elke stap start de volgende na een vertraging. Stopt de ketting, dan zit de fout in de eerste schakel die zijn werk niet doet, en alles erna is alleen gevolg."
+
+track = "fault-finding"
+paths = [{ id = "alu-323", order = 90 }]
+order = 172
+level = "advanced"
+minutes = 12
+topics = ["troubleshooting", "fault-finding", "live", "sequence"]
+needs = ["alu-323-line-drops-out"]
+next = ["alu-323-belt-one-held"]
+
+project = "@example:conveyor-line"
+page = "Control: stop, start and belt sequence"
+
+[[step]]
+id = "live"
+title = "Switch the live view on"
+title_nl = "Zet de live-weergave aan"
+text = "The live view lets you press the buttons of the conveyor line like an operator, without changing the drawing."
+text_nl = "Met de live-weergave druk je op de knoppen van de transportlijn zoals een bediener, zonder de tekening te veranderen."
+how = ["Press {key:sim.live}."]
+how_nl = ["Druk op {key:sim.live}."]
+expect = { live = true }
+solve = [ { command = "sim.live" } ]
+
+[[step]]
+id = "report"
+title = "The report"
+title_nl = "De melding"
+text = "The operator says: the discharge belt starts, but the transfer and infeed belts never do, however long I wait."
+text_nl = "De bediener zegt: de afvoerband start, maar de tussen- en aanvoerband nooit, hoe lang ik ook wacht."
+plant = [ { defect = "contact_stuck_open", device = "-K11", pin = "17" } ]
+manual = "a reading step: the fault is planted when it opens and nothing is checked"
+
+[[step]]
+id = "try"
+title = "Try it yourself"
+title_nl = "Probeer het zelf"
+text = "**Goal:** start the line and wait longer than the delays."
+text_nl = "**Doel:** start de lijn en wacht langer dan de vertragingen."
+how = ["Open page 4 (PageDown).", "Click the start button -S2 and hold it a moment, then wait about ten seconds and watch which coils pull in."]
+how_nl = ["Open pagina 4 (PageDown).", "Klik op de startknop -S2 en houd hem even vast, wacht dan ongeveer tien seconden en kijk welke spoelen aantrekken."]
+expect = { coil_on = "-K3" }
+solve = [ { live_pole = { device = "-S2" } } ]
+
+[[step]]
+id = "suspect"
+title = "Where does the chain stop?"
+title_nl = "Waar stopt de ketting?"
+text = "-K3 is in and the timer -K11 is running, but -K2 stays off. What is the first link that fails?"
+text_nl = "-K3 is aan en de timer -K11 loopt, maar -K2 blijft uit. Welke schakel faalt het eerst?"
+how = ["Pick the option that fits what you saw."]
+how_nl = ["Kies de optie die past bij wat je zag."]
+expect = { predicted = true }
+pause = true
+solve = [ { choose = 0 } ]
+[step.predict]
+options = ["The timed contact 17-18 of -K11 before the coil of -K2", "The contactor -K1 of the infeed belt, last in the chain", "The run relay -K10 that feeds the whole line", "The contactor -K3 that drives the discharge belt"]
+options_nl = ["Het vertraagde contact 17-18 van -K11 voor de spoel van -K2", "De contactor -K1 van de aanvoerband, laatste in de ketting", "Het looprelais -K10 dat de hele lijn voedt", "De contactor -K3 die de afvoerband aandrijft"]
+answer = 0
+why = "-K10 and -K3 are in and -K11 has its supply. The next link is the timed contact of -K11, and then the coil of -K2. -K1 only waits for them."
+why_nl = "-K10 en -K3 zijn aan en -K11 heeft voeding. De volgende schakel is het vertraagde contact van -K11 en dan de spoel van -K2. -K1 wacht alleen op hen."
+
+[[step]]
+id = "trace"
+title = "Follow the colours"
+title_nl = "Volg de kleuren"
+text = "Follow the rung of **-K2** from +24V downwards. A closed contact is drawn filled, an open one as an empty ring."
+text_nl = "Volg de stroomweg van **-K2** vanaf +24V naar beneden. Een gesloten contact is gevuld getekend, een open contact als lege ring."
+how = ["On page 4, well after the delay, look at the timer coil -K11 (filled means it has done its work) and then at its contact -K11 17-18 in the -K2 rung.", "Compare it with a closed contact such as -K3 13-14, and compare the wire above and below it."]
+how_nl = ["Kijk op pagina 4, ruim na de vertraging, naar de spoel van tijdrelais -K11 (gevuld betekent dat hij zijn werk heeft gedaan) en dan naar zijn contact -K11 17-18 in de stroomweg van -K2.", "Vergelijk het met een gesloten contact zoals -K3 13-14 en vergelijk de draad erboven en eronder."]
+manual = "a reading step: looking at the colours of the drawing has no check"
+
+[[step]]
+id = "repair"
+title = "Repair the faulty device"
+title_nl = "Herstel het defecte apparaat"
+text = "**Goal:** name the device that does not do its job. The Defects card repairs the device whose tag you type and refuses one that works."
+text_nl = "**Doel:** noem het apparaat dat zijn werk niet doet. De Defects-kaart herstelt het apparaat waarvan je de tag typt en weigert een werkend apparaat."
+how = ["Press {key:view.command_palette}, type **defects** and choose Defects and walk-throughs.", "In the field Faulty device type the tag as the drawing writes it and press Repair this device."]
+how_nl = ["Druk op {key:view.command_palette}, typ **defects** en kies Defects and walk-throughs.", "Typ in het veld Faulty device de tag zoals de tekening hem schrijft en druk op Repair this device."]
+expect = { faults_left = 0 }
+solve = [ { command = "sim.defects" }, { repair = "*" } ]
+
+[[step]]
+id = "prove"
+title = "Prove the repair"
+title_nl = "Bewijs de reparatie"
+text = "Start the line again and wait. **-K2** must now pull in after its delay."
+text_nl = "Start de lijn opnieuw en wacht. **-K2** moet nu na zijn vertraging aantrekken."
+how = ["Hold the start button -S2 for a moment, then wait until -K2 pulls in."]
+how_nl = ["Houd de startknop -S2 even ingedrukt en wacht tot -K2 aantrekt."]
+expect = { coil_on = "-K2" }
+manual = "needs real time: the belt pulls in after its timer delay and the replay does not wait"
+
+[[step]]
+id = "report-back"
+title = "Write the fault report"
+title_nl = "Schrijf het storingsrapport"
+text = "Note three lines for your own report (KoperCAD does not store them): what the operator saw, what you saw on the drawing, and which part you replaced."
+text_nl = "Noteer drie regels voor je eigen rapport (KoperCAD bewaart ze niet): wat de bediener zag, wat jij in de tekening zag en welk onderdeel je verving."
+how = ["When you have your three lines, press {ui:build_order.next}."]
+how_nl = ["Heb je je drie regels, druk dan op {ui:build_order.next}."]
+manual = "a closing step: the report is written outside the program"

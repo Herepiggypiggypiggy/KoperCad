@@ -13,7 +13,7 @@ rated_current_a = 400.0
 
 [[article]]
 id = "MCB-2P-C6"
-description = "Miniature circuit breaker 2 pole, C 6 A, 6 kA"
+description = "Miniature circuit breaker 2 pole, C 6 A, 50 kA"
 size = [36.0, 90.0, 70.0]
 loss_w = 3.0
 generic = true
@@ -116,6 +116,17 @@ size = [0.0, 0.0, 0.0]
 loss_w = 0.0
 generic = true
 reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[[article]]
+id = "RELAY-4CO-24VDC"
+description = "Interface relay 4 changeover, 24 V DC coil"
+size = [27.0, 78.0, 70.0]
+loss_w = 1.0
+generic = true
+reason = "no maker part chosen; planning values only (the starter catalogue holds no article of this rating)"
+
+[article.props]
+max_ambient_c = 60.0
 
 [[article]]
 id = "PLC-CPU-24VDC"
@@ -508,14 +519,54 @@ description = "Emergency stop bay 1"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB2-K118"
+description = "Feeder 11 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB2-K128"
+description = "Feeder 12 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB2-K138"
+description = "Feeder 13 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB2-S02"
 description = "Emergency stop bay 2"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB2-K148"
+description = "Feeder 14 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB2-K158"
+description = "Feeder 15 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB2-K168"
+description = "Feeder 16 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB2-S03"
 description = "Emergency stop bay 3"
 article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PRS+CAB2-K178"
+description = "Feeder 17 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB2-K188"
+description = "Feeder 18 start release relay"
+article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB3-Q19"
@@ -803,14 +854,54 @@ description = "Emergency stop bay 4"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB3-K198"
+description = "Feeder 19 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB3-K208"
+description = "Feeder 20 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB3-K218"
+description = "Feeder 21 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB3-S05"
 description = "Emergency stop bay 5"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB3-K228"
+description = "Feeder 22 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB3-K238"
+description = "Feeder 23 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB3-K248"
+description = "Feeder 24 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB3-S06"
 description = "Emergency stop bay 6"
 article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PRS+CAB3-K258"
+description = "Feeder 25 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB3-K268"
+description = "Feeder 26 start release relay"
+article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB4-Q27"
@@ -958,9 +1049,29 @@ description = "Emergency stop bay 7"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB4-K278"
+description = "Feeder 27 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB4-K288"
+description = "Feeder 28 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB4-K298"
+description = "Feeder 29 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB4-S08"
 description = "Emergency stop bay 8"
 article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PRS+CAB4-K308"
+description = "Feeder 30 start release relay"
+article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB5-Q31"
@@ -1108,9 +1219,29 @@ description = "Emergency stop bay 9"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB5-K318"
+description = "Feeder 31 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB5-K328"
+description = "Feeder 32 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB5-K338"
+description = "Feeder 33 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB5-S10"
 description = "Emergency stop bay 10"
 article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PRS+CAB5-K348"
+description = "Feeder 34 start release relay"
+article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB6-Q35"
@@ -1358,14 +1489,54 @@ description = "Emergency stop bay 11"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB6-K358"
+description = "Feeder 35 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB6-K368"
+description = "Feeder 36 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB6-K378"
+description = "Feeder 37 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB6-S12"
 description = "Emergency stop bay 12"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB6-K388"
+description = "Feeder 38 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB6-K398"
+description = "Feeder 39 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB6-K408"
+description = "Feeder 40 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB6-S13"
 description = "Emergency stop bay 13"
 article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PRS+CAB6-K418"
+description = "Feeder 41 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB6-K428"
+description = "Feeder 42 start release relay"
+article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB7-Q43"
@@ -1613,14 +1784,54 @@ description = "Emergency stop bay 14"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB7-K438"
+description = "Feeder 43 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB7-K448"
+description = "Feeder 44 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB7-K458"
+description = "Feeder 45 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB7-S15"
 description = "Emergency stop bay 15"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB7-K468"
+description = "Feeder 46 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB7-K478"
+description = "Feeder 47 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB7-K488"
+description = "Feeder 48 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB7-S16"
 description = "Emergency stop bay 16"
 article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PRS+CAB7-K498"
+description = "Feeder 49 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB7-K508"
+description = "Feeder 50 start release relay"
+article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB8-Q51"
@@ -1868,14 +2079,54 @@ description = "Emergency stop bay 17"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB8-K518"
+description = "Feeder 51 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB8-K528"
+description = "Feeder 52 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB8-K538"
+description = "Feeder 53 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB8-S18"
 description = "Emergency stop bay 18"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB8-K548"
+description = "Feeder 54 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB8-K558"
+description = "Feeder 55 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB8-K568"
+description = "Feeder 56 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB8-S19"
 description = "Emergency stop bay 19"
 article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PRS+CAB8-K578"
+description = "Feeder 57 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
+tag = "=PRS+CAB8-K588"
+description = "Feeder 58 start release relay"
+article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB9-Q59"
@@ -2018,14 +2269,29 @@ description = "Emergency stop bay 20"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB9-K598"
+description = "Feeder 59 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB9-S21"
 description = "Emergency stop bay 21"
 article = "ESTOP-22MM-2NC"
 
 [[device]]
+tag = "=PRS+CAB9-K608"
+description = "Feeder 60 start release relay"
+article = "RELAY-4CO-24VDC"
+
+[[device]]
 tag = "=PRS+CAB9-S22"
 description = "Emergency stop bay 22"
 article = "ESTOP-22MM-2NC"
+
+[[device]]
+tag = "=PRS+CAB9-K618"
+description = "Feeder 61 start release relay"
+article = "RELAY-4CO-24VDC"
 
 [[device]]
 tag = "=PRS+CAB10-Q101"

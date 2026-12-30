@@ -370,6 +370,14 @@ fn place_every_panel_says_when_it_used_guessed_sizes() {
         d.app.cabinet.location.as_ref().unwrap().to_string(),
         "+CAB2"
     );
+    // Undo takes the placing back, and the banner with it.
+    d.app.undo_redo(false);
+    d.frame();
+    assert!(d.app.cabinet.result.is_none());
+    d.app.undo_redo(true);
+    d.app
+        .cabinet_ask(Ask::PlaceEveryPanel, Some(cab), None, &[]);
+    d.frame();
     // The banner belongs to the project it was raised on.
     d.app.run(&ctx, Action::NewProject);
     d.app.answer_save_changes(&ctx, Some(false));

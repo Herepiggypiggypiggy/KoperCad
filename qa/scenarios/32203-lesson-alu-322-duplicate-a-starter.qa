@@ -23,6 +23,8 @@ wait 6
 wait 12
 shot 02-select-k1-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 duplicate
 expect "Duplicate the page"
 shot 03-duplicate-card
@@ -35,6 +37,8 @@ wait 6
 wait 12
 shot 03-duplicate-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 read-new-tag
 expect "Select the new breaker"
 shot 04-read-new-tag-card
@@ -43,6 +47,8 @@ wait 6
 wait 12
 shot 04-read-new-tag-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 undo
 expect "Take the copy back"
 shot 05-undo-card
@@ -51,6 +57,8 @@ wait 6
 wait 12
 shot 05-undo-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 done
 expect "What you can do now"
 shot 06-done-card

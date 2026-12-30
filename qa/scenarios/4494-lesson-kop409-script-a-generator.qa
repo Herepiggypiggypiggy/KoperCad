@@ -5,7 +5,6 @@ key ctrl+k
 wait 4
 text "Generate a drawing from data and gate it"
 wait 6
-key Down
 key Enter
 wait 40
 note step 1 intro
@@ -14,6 +13,7 @@ shot 01-intro-card
 wait 12
 shot 01-intro-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 2 skeleton
@@ -22,6 +22,7 @@ shot 02-skeleton-card
 wait 12
 shot 02-skeleton-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 3 potentials
@@ -30,6 +31,7 @@ shot 03-potentials-card
 wait 12
 shot 03-potentials-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 4 devices
@@ -38,6 +40,7 @@ shot 04-devices-card
 wait 12
 shot 04-devices-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 5 drawing
@@ -46,6 +49,7 @@ shot 05-drawing-card
 wait 12
 shot 05-drawing-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 6 wiring
@@ -54,6 +58,7 @@ shot 06-wiring-card
 wait 12
 shot 06-wiring-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 7 build
@@ -62,6 +67,7 @@ shot 07-build-card
 wait 12
 shot 07-build-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 8 gate
@@ -70,6 +76,7 @@ shot 08-gate-card
 wait 12
 shot 08-gate-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 9 fail
@@ -80,6 +87,7 @@ wait 8
 wait 12
 shot 09-fail-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 note step 10 done
@@ -88,6 +96,7 @@ shot 10-done-card
 wait 12
 shot 10-done-after
 check_layout
+wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

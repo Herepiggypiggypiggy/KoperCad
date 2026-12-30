@@ -105,10 +105,10 @@ how_nl = [
 ]
 manual = "A looking step: the learner reads a table or a line of a window whose cells have no lesson anchor and no check yet."
 hints = [
-  "The table is below the chart. Press Run if the window says Out of date.",
+  "The table is under Result, above the chart. Press Run if the window says Out of date.",
 ]
 hints_nl = [
-  "De tabel staat onder de grafiek. Druk op Run als het venster Out of date zegt.",
+  "De tabel staat onder Result, boven de grafiek. Druk op Run als het venster Out of date zegt.",
 ]
 
 [[step]]
@@ -131,10 +131,10 @@ how_nl = [
 ]
 manual = "The fields of this window have no lesson anchor and no check yet: the learner types the value and reads the table."
 hints = [
-  "The boost field is on the second line of Setup, left of Hz top.",
+  "The boost field is under Setup, marked V boost.",
 ]
 hints_nl = [
-  "Het boostveld staat op de tweede regel van Setup, links van Hz top.",
+  "Het boostveld staat onder Setup, met V boost erbij.",
 ]
 
 [[step]]

@@ -27,6 +27,8 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 plan
 expect "Open the validation plan"
 shot 03-plan-card
@@ -35,6 +37,8 @@ wait 10
 wait 12
 shot 03-plan-after
 check_layout
+try click_text "Next"
+wait 12
 note step 4 run
 expect "Run the pre-tests"
 shot 04-run-card
@@ -43,6 +47,8 @@ wait 10
 wait 12
 shot 04-run-after
 check_layout
+try click_text "Next"
+wait 12
 note step 5 weld
 expect "Open the test of a welded contactor"
 shot 05-weld-card
@@ -51,6 +57,8 @@ wait 10
 wait 12
 shot 05-weld-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 category
 expect "Why orange and not red?"
 shot 06-category-card

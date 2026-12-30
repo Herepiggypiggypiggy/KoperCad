@@ -31,13 +31,11 @@ De contactor **-K1** en het thermisch relais **-F2** hebben nog geen onderdeel, 
 """
 how = [
   "Open the **Check** menu and click **Problems**, or press {key:view.command_palette}, type **problems** and press Enter.",
-  "In the list, click the **infos** filter.",
-  "Two rows read **has no part**: one for -K1 and one for -F2.",
+  "Two rows in the list read **has no part**: one for -K1 and one for -F2.",
 ]
 how_nl = [
   "Open het menu **Check** en klik op **Problems**, of druk op {key:view.command_palette}, typ **problems** en druk op Enter.",
-  "Klik in de lijst op het filter **infos**.",
-  "Twee regels zeggen **has no part**: één voor -K1 en één voor -F2.",
+  "Twee regels in de lijst zeggen **has no part**: één voor -K1 en één voor -F2.",
 ]
 point = { ui = "palette.button" }
 expect = { command = "check.problems" }
@@ -70,38 +68,36 @@ text_nl = "Het bestelnummer staat op het apparaat en op de factuur, dus zo vind 
 how = [
   "Type **3RT2016-1AP01** in the search box at the top.",
   "One row remains: a Siemens contactor. Click it to see its details on the right.",
+  "Window small and no details? Press the full-size button (four corners) at the top of the Parts panel.",
 ]
 how_nl = [
   "Typ **3RT2016-1AP01** in het zoekveld bovenaan.",
   "Er blijft één regel over: een Siemens contactor. Klik erop om rechts de details te zien.",
+  "Klein venster en geen details? Druk op de knop voor volledig formaat (vier hoeken) bovenaan het paneel Parts.",
 ]
 demo = [ { type = "3RT2016-1AP01" } ]
 
 [[step]]
 id = "one-click-import"
-title = "Import with one click"
-title_nl = "Importeer met één klik"
+title = "Get the file for the part"
+title_nl = "Haal het bestand voor het onderdeel"
 text = """
-A part you do not have yet shows a small **Import** button. This saves you hunting for the manufacturer's file yourself. It needs an internet connection, so you can read this step and do it later.
+An **Import** button opens the maker's page, so you need not hunt for the file. Siemens asks for a free account there. Without an account or internet, use the practice file: a plain box we made, not Siemens data.
 """
 text_nl = """
-Een onderdeel dat je nog niet hebt, toont een kleine knop **Import**. Zo hoef je het bestand van de fabrikant niet zelf te zoeken. Hiervoor heb je internet nodig; je kunt deze stap dus lezen en later doen.
+De knop **Import** opent de pagina van de fabrikant, dus je hoeft het bestand niet te zoeken. Siemens vraagt daar een gratis account. Zonder account of internet gebruik je het oefenbestand: een doos die wij maakten, geen data van Siemens.
 """
 how = [
-  "Find a row without a green **In library** label.",
-  "Click its small **Import** button.",
-  "For most makers your web browser opens the part page. Save the file they offer.",
-  "KoperCAD finds the file in your Downloads folder by itself, if its name contains the order number.",
-  "If no page opens, or the file has another name, save it yourself and drop it on the Parts window, or pick it with the Choose file button.",
-  "Nothing arrives? The strip stops waiting after ten minutes and says so. Its stop button ends it sooner.",
+  "With the Siemens row selected, press Use practice file on the right. The row already says **In library**? Then skip this step.",
+  "Or, with internet and a Siemens account: press **Import**, sign in on the page that opens and save the file. KoperCAD finds it in your Downloads folder if its name has the order number.",
+  "If the file has another name, pick it with the Choose file button or drop it on the Parts window.",
+  "A wait for a download stops by itself after ten minutes; Stop ends it sooner.",
 ]
 how_nl = [
-  "Zoek een regel zonder groen label **In library**.",
-  "Klik op de kleine knop **Import**.",
-  "Bij de meeste fabrikanten opent je webbrowser de pagina van het onderdeel. Bewaar het bestand dat ze aanbieden.",
-  "KoperCAD vindt het bestand zelf in je map Downloads, als de naam het bestelnummer bevat.",
-  "Opent er geen pagina, of heeft het bestand een andere naam, bewaar het dan zelf en sleep het op het venster Parts, of kies het met de knop Choose file.",
-  "Komt er niets binnen? De strook stopt na tien minuten met wachten en zegt dat. De stopknop beëindigt het eerder.",
+  "Selecteer de Siemens-regel en druk rechts op Use practice file. Staat er al **In library**? Sla deze stap dan over.",
+  "Of, met internet en een Siemens-account: druk op **Import**, log in op de pagina en bewaar het bestand. KoperCAD vindt het in je map Downloads als de naam het bestelnummer heeft.",
+  "Heeft het bestand een andere naam, kies het dan met de knop Choose file of sleep het op het venster Parts.",
+  "Wachten op een download stopt vanzelf na tien minuten; Stop beëindigt het eerder.",
 ]
 
 [[step]]
@@ -115,24 +111,41 @@ how = [
   "If it asks **Import it?**, press **Import it**, or **Not this one** if the file is wrong.",
   "Otherwise the file is taken in by itself and the strip shows **Done**: press it.",
   "The row now says **In library**.",
+  "Used the practice file? Scroll the details down, press Remove from library and confirm with Remove, so no pretend model stays in your library.",
 ]
 how_nl = [
   "Lees de strook onder de lijst.",
   "Vraagt ze **Import it?**, druk dan op **Import it**, of op **Not this one** als het bestand niet klopt.",
   "Anders wordt het bestand vanzelf binnengehaald en toont de strook **Done**: druk daarop.",
   "De regel zegt nu **In library**.",
+  "Oefenbestand gebruikt? Scrol de details omlaag, druk op Remove from library en bevestig met Remove, zodat er geen nepmodel in je bibliotheek blijft.",
 ]
 
 [[step]]
 id = "not-yet"
-title = "Putting the part on a device"
-title_nl = "Het onderdeel op een apparaat zetten"
+title = "Put a part on the contactor"
+title_nl = "Zet een onderdeel op de contactor"
 text = """
-In a finished project each device carries its part, so the bill of materials is complete. Choosing a library part for a device from the inspector is not in the program yet; this lesson gets that step as soon as it is.
+Each device in a finished project carries its part, so the bill of materials is complete. The built-in catalog is enough for this, without internet or an imported file.
 """
 text_nl = """
-In een afgerond project draagt elk apparaat zijn onderdeel, zodat de stuklijst compleet is. Een bibliotheekonderdeel voor een apparaat kiezen in de inspector kan nog niet; deze les krijgt die stap zodra het kan.
+In een afgerond project draagt elk apparaat zijn onderdeel, zodat de stuklijst compleet is. De ingebouwde catalogus is hiervoor genoeg, zonder internet of binnengehaald bestand.
 """
+how = [
+  "Close the Parts window.",
+  "Click the contactor **-K1** on the drawing.",
+  "In the Inspector, under **Part**, press {ui:inspector.part}, type **3RT2016-1AP01** and click that row.",
+]
+how_nl = [
+  "Sluit het venster Parts.",
+  "Klik op de tekening op de contactor **-K1**.",
+  "Druk in de Inspector onder **Part** op {ui:inspector.part}, typ **3RT2016-1AP01** en klik op die regel.",
+]
+point = { at = { device = "-K1" } }
+expect = { field = { device = "-K1", name = "part", is_set = true } }
+solve = [ { assign_part = { device = "-K1", manufacturer = "Siemens", order_number = "3RT2016-1AP01" } } ]
+hints = ["The Parts window has its own button, Use for selected device, that does the same."]
+hints_nl = ["Het venster Parts heeft een eigen knop, Use for selected device, die hetzelfde doet."]
 
 [[step]]
 id = "drop-in"
@@ -142,12 +155,12 @@ text = "A file you already downloaded, such as a ZIP from the maker, can be drop
 text_nl = "Een bestand dat je al hebt gedownload, zoals een ZIP van de fabrikant, kun je direct op het venster Parts slepen. Selecteer eerst het onderdeel waar het bij hoort, zodat KoperCAD weet waar het heen moet."
 how = [
   "Click the part in the list that the file belongs to.",
-  "Drag the file from your folder and drop it on the Parts window.",
+  "Drag the file from your folder and drop it on the Parts window. No file of your own? Go on: you already saw the result.",
   "The strip under the list shows the result.",
 ]
 how_nl = [
   "Klik in de lijst op het onderdeel waar het bestand bij hoort.",
-  "Sleep het bestand uit je map en laat het los op het venster Parts.",
+  "Sleep het bestand uit je map en laat het los op het venster Parts. Geen eigen bestand? Ga door: je zag het resultaat al.",
   "De strook onder de lijst toont het resultaat.",
 ]
 
@@ -155,5 +168,5 @@ how_nl = [
 id = "done"
 title = "Parts in your library"
 title_nl = "Onderdelen in je bibliotheek"
-text = "Next time you need a part, search first and import second. Next: spreadsheets, to change many devices at once."
-text_nl = "Heb je een onderdeel nodig, zoek dan eerst en importeer daarna. Hierna: spreadsheets, om veel apparaten tegelijk te wijzigen."
+text = "Next time you need a part, search first: the built-in catalog works offline, and Import fetches what it lacks. -K1 now has its part; -F2 is yours to do the same way."
+text_nl = "Zoek een onderdeel eerst: de ingebouwde catalogus werkt offline en Import haalt wat ontbreekt. -K1 heeft nu zijn onderdeel; -F2 doe je op dezelfde manier."

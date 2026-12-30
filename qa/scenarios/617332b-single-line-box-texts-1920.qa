@@ -1,0 +1,18 @@
+@title Single-line diagram of the site cabinet: box texts read in full (1920x1080)
+@area Reports
+@sizes 1920x1080
+fresh
+key ctrl+k
+wait 6
+text "site cabinet"
+wait 8
+key Enter
+wait 60
+key ctrl+k
+wait 6
+text "single line"
+wait 8
+key Enter
+wait 30
+shot 01-single-line
+check_layout

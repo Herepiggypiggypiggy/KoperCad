@@ -19,6 +19,7 @@ minutes = 40
 next = ["koper-thesis"]
 topics = ["self-check", "design-review", "koper"]
 project = "@example:ventilation-unit"
+show_problems = true
 
 [[step]]
 id = "brief"

@@ -633,14 +633,24 @@ impl Network {
                 Point::new(entry.x + s * off, entry.y)
             }
         };
-        let (mut path, blocked) = self.stub_path_to(a, e, own, round);
+        let through_end = (run.openings == Openings::Anywhere)
+            .then(|| through_end(a, entry, run))
+            .flatten();
+        let (mut path, blocked) = self.stub_path_to(a, e, through_end, own, round);
         if e != entry {
             path.push(entry);
         }
         (path, blocked)
     }
 
-    fn stub_path_to(&self, a: &Anchor, e: Point, own: &[usize], round: bool) -> (Vec<Point>, bool) {
+    fn stub_path_to(
+        &self,
+        a: &Anchor,
+        e: Point,
+        preferred: Option<Vec<Point>>,
+        own: &[usize],
+        round: bool,
+    ) -> (Vec<Point>, bool) {
         let first = stub(a, e);
         // Leaving along the device edge is the last resort: only when no way out across the edge
         // is clear (a neighbour stands right against the terminal).
@@ -648,7 +658,9 @@ impl Network {
             Facing::Up | Facing::Down => vec![a.pos, Point::new(e.x, a.pos.y), e],
             _ => vec![a.pos, Point::new(a.pos.x, e.y), e],
         };
-        let mut candidates = vec![first.clone()];
+        // The preferred way comes first, so it wins a tie in length.
+        let mut candidates: Vec<Vec<Point>> = preferred.into_iter().collect();
+        candidates.push(first.clone());
         if a.facing == Facing::Any {
             candidates.push(along.clone());
         }
@@ -1091,6 +1103,43 @@ impl PartialOrd for State {
     fn partial_cmp(&self, o: &Self) -> Option<Ordering> {
         Some(self.cmp(o))
     }
+}
+
+/// The way into a duct through its open end, for a terminal beyond that end that faces along the
+/// duct: out of the terminal, over to the duct's centre line, then straight in. It is as long as
+/// turning at the duct end itself, but that drops the wire in at the duct's very corner, and the
+/// lanes of the wires sharing the turn then spread onto open plate.
+fn through_end(a: &Anchor, entry: Point, run: &Run) -> Option<Vec<Point>> {
+    let along = |p: Point| match run.orient {
+        Orient::H => p.x,
+        Orient::V => p.y,
+    };
+    let faces_along = match run.orient {
+        Orient::H => matches!(a.facing, Facing::Left | Facing::Right | Facing::Any),
+        Orient::V => matches!(a.facing, Facing::Up | Facing::Down | Facing::Any),
+    };
+    let (t, at) = (along(entry), along(a.pos));
+    let side = if (t - run.hi).abs() < EPS && at > run.hi {
+        1.0
+    } else if (t - run.lo).abs() < EPS && at < run.lo {
+        -1.0
+    } else {
+        return None;
+    };
+    // The step out of the terminal must still be beyond the end, and go the way it faces.
+    let turn = at - side * LEAVE_MM;
+    let backwards = matches!(
+        (a.facing, side > 0.0),
+        (Facing::Right | Facing::Down, true) | (Facing::Left | Facing::Up, false)
+    );
+    if !faces_along || backwards || (turn - t) * side < EPS {
+        return None;
+    }
+    let (out, over) = match run.orient {
+        Orient::H => (Point::new(turn, a.pos.y), Point::new(turn, entry.y)),
+        Orient::V => (Point::new(a.pos.x, turn), Point::new(entry.x, turn)),
+    };
+    Some(vec![a.pos, out, over, entry])
 }
 
 /// Points from an anchor to a duct entry: one leg along the facing axis,

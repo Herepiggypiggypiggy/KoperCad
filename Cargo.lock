@@ -3061,6 +3061,7 @@ dependencies = [
  "sha2",
  "tao",
  "tempfile",
+ "toml",
  "ureq",
  "webpki-root-certs",
  "winresource",
@@ -3239,6 +3240,7 @@ name = "novo-examples"
 version = "0.1.0"
 dependencies = [
  "glam",
+ "novo-cables",
  "novo-checks",
  "novo-controller",
  "novo-core",
@@ -3257,6 +3259,7 @@ dependencies = [
  "novo-symbols",
  "novo-terminals",
  "novo-thermal",
+ "novo-util",
  "novo-wiring",
  "serde",
  "serde_json",
@@ -3510,6 +3513,7 @@ name = "novo-site"
 version = "0.1.0"
 dependencies = [
  "novo-addons",
+ "novo-checks",
  "novo-core",
  "serde",
  "serde_json",
@@ -3554,6 +3558,7 @@ name = "novo-tests"
 version = "0.1.0"
 dependencies = [
  "egui",
+ "lopdf",
  "novo-addons",
  "novo-app",
  "novo-cables",
@@ -3563,6 +3568,7 @@ dependencies = [
  "novo-cli",
  "novo-controller",
  "novo-core",
+ "novo-drive",
  "novo-editor",
  "novo-emc",
  "novo-examples",
@@ -3585,6 +3591,7 @@ dependencies = [
  "novo-theme",
  "novo-thermal",
  "novo-view3d",
+ "novo-wiring",
  "novo-workflow",
  "novo-xref",
  "rusqlite",

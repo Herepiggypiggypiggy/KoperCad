@@ -15,6 +15,9 @@
 //! | Many records | [`table`](crate::table) |
 //! | Right-click actions | [`menu`] / [`context_menu`] |
 //! | A panel's top line | [`panel_header`] |
+//! | A tooltip with a key and a picture | [`Tooltip`] |
+//! | The steps of a suite window | [`step_bar`] |
+//! | A starting point to pick, with a picture | [`PresetCard`] in a [`card_grid`] |
 //! | A section of a simulation panel | [`sim_section`] |
 //! | The Run section of a simulation panel | [`sim_run_bar`] |
 //!
@@ -27,15 +30,18 @@ mod header;
 mod menu;
 mod number_field;
 mod pill;
+mod preset_card;
 mod property_row;
 mod sim_run;
 mod sim_section;
+mod step_bar;
 mod switch;
 mod tab_fit;
+mod tooltip;
 
 pub use dropdown::{
-    SEARCH_FROM, dropdown, dropdown_entry_rects, dropdown_of, dropdown_of_sized, dropdown_order,
-    dropdown_sized,
+    SEARCH_FROM, dropdown, dropdown_clipped, dropdown_entry_rects, dropdown_of, dropdown_of_sized,
+    dropdown_order, dropdown_sized,
 };
 pub use header::panel_header;
 pub use menu::{MAX_ROWS, MenuRow, context_menu, menu, overflow_start};
@@ -44,11 +50,14 @@ pub use number_field::{
     number_message,
 };
 pub use pill::{Provenance, provenance_pill};
+pub use preset_card::{CARD_SIZE, PICTURE_HEIGHT, PresetCard, card_columns, card_grid};
 pub use property_row::{LABEL_WIDTH, PropertyRow};
 pub use sim_run::{SimQuality, SimRunOut, SimRunState, sim_run_bar};
 pub use sim_section::{SimSection, sim_section};
+pub use step_bar::{SUITE_STEPS, step_bar};
 pub use switch::switch;
 pub use tab_fit::{TabFit, tab_fit};
+pub use tooltip::{MAX_WIDTH, PICTURE, Picture, Tooltip, pictures};
 
 /// Runs `add` in a fresh headless frame in the given theme; used by the
 /// component tests.

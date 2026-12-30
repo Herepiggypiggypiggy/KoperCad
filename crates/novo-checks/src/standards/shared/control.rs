@@ -95,10 +95,7 @@ pub(in crate::standards) fn control_voltage(
         s.unknown(
             id,
             no_limit,
-            format!(
-                "No dc control voltage limit is built in for this standard; set `standards.{}.max_control_dc_v` from your copy",
-                set.id()
-            ),
+            "No dc control voltage limit is built in for this standard, so the dc circuits are not judged; compare them with your own copy".to_owned(),
         );
     }
     if !ambiguous.is_empty() {

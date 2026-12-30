@@ -169,10 +169,14 @@ fn selector_relay_sheet_for_every_way_to_select_a_hoist_unit() {
             v.extend(extra.iter().cloned());
             let label = format!("{pairing} / {name}");
             let p = generate(with(&v)).unwrap_or_else(|e| panic!("{label}: {e}"));
-            // Known: the two pendant cable cores PB.SEL1 and PB.SEL2 to strip -T4 are not drawn
+            // Known: the two cable cores from the pendant selector to strip -T4 are not drawn
             // (drawn they are two diagonals, pin and terminal columns differ); the selection
             // page itself is complete.
-            let undrawn: Vec<_> = p.undrawn.iter().filter(|t| !t.contains("PB.SEL")).collect();
+            let undrawn: Vec<_> = p
+                .undrawn
+                .iter()
+                .filter(|t| !(t.contains("SS.") && t.contains("term:-T4/spare")))
+                .collect();
             assert!(undrawn.is_empty(), "{label}: {undrawn:?}");
             assert!(open_ends(&p).is_empty(), "{label}: {:?}", open_ends(&p));
             let relay = p
@@ -325,5 +329,62 @@ fn the_wizard_lists_the_steel_stock_sizes() {
     assert_eq!(offered.len(), 12, "{offered:?}");
     for o in offered {
         assert!(stock.contains(&format!("Steel {o}")), "{o}");
+    }
+}
+
+/// The control supplies of a configured crane sit behind distribution blocks: the live view must
+/// show them with the main switch on and not with it off. The safety relay has no behaviour of its
+/// own yet (#4266), so its release contacts are closed by hand before `CO` is read.
+#[test]
+fn the_control_supplies_of_configured_cranes_follow_the_main_switch() {
+    for kind in ["single", "two_cranes", "tandem", "slewing", "safety_plc"] {
+        let run = generate(with(&[("crane.kind", json!(kind))]))
+            .unwrap_or_else(|e| panic!("{kind}: {e}"));
+        let spec = run.texts.parse().unwrap();
+        let mut base = novo_core::Project::new("x");
+        base.transact("n", |tx| tx.add_page("1")).unwrap();
+        let mut doc = novo_core::Document::new(base);
+        novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+        let p = doc.project().clone();
+        let netlist = p.netlist();
+        let of = |key: &'static str| {
+            p.symbols()
+                .filter(move |s| s.symbol.0.contains(key))
+                .map(|s| s.id)
+        };
+        assert!(of("/switches/main_switch").next().is_some(), "{kind}");
+        for on in [true, false] {
+            let mut poles = novo_sim::rest_state(&p);
+            for s in of("/switches/main_switch") {
+                poles.set_all(&p, s, on);
+            }
+            for s in of("/modules/safety_relay") {
+                poles.set_all(&p, s, true);
+            }
+            let settled = novo_sim::settle(
+                &p,
+                &netlist,
+                &poles,
+                &Default::default(),
+                &Default::default(),
+            );
+            for name in ["CC", "CE", "CO"] {
+                let nets: Vec<_> = netlist
+                    .nets()
+                    .iter()
+                    .filter(|n| {
+                        n.defined
+                            .iter()
+                            .any(|&d| p.potential(d).is_some_and(|x| x.name == name))
+                    })
+                    .collect();
+                assert!(!nets.is_empty(), "{kind}: the drawing names {name}");
+                let live = nets
+                    .iter()
+                    .filter(|n| !matches!(settled.solution.net(n.id), novo_sim::Live::Dead))
+                    .count();
+                assert_eq!(live > 0, on, "{kind}: {name}, main switch on = {on}");
+            }
+        }
     }
 }

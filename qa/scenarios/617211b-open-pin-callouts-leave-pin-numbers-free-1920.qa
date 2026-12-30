@@ -1,0 +1,31 @@
+@title Design checks step 4: ring and number of a callout leave the pin number, the pin end and the triangle free (1920x1080)
+@area Learn
+@sizes 1920x1080
+# R2B71-3 and R2B71-4: the round "1" lay on pin number 2 of -F3, so the triangle at the open pin read as standing at pin 1.
+key ctrl+k
+wait 4
+text "Find and fix problems before anyone else does"
+wait 6
+key Enter
+wait 40
+expect "Meet the issue pill"
+try click_text "Next"
+wait 12
+expect "Open the list"
+key ctrl+k
+wait 4
+text "Problems"
+wait 6
+key Enter
+wait 18
+expect "Jump to the first problem"
+key f8
+wait 60
+expect "Fix the open pin"
+shot 01-both-pins
+check_layout
+drag_pin -F3:2 -S0:11 12
+wait 20
+expect "Watch the pill drop"
+shot 02-wire-drawn
+check_layout

@@ -132,7 +132,7 @@ basis = "default"
 
 # ---------------------------------------------------------------- external device (cable reel, socket box)
 [external_device]
-wire_size_by_breaker = [[10,1.5],[16,2.5],[25,4],[32,6]]   # [breaker A up to and incl., mm2]
+wire_size_by_breaker = [[10,1.5],[16,2.5],[25,4],[32,6],[40,10],[50,16],[63,25]]   # [breaker or summed setting A up to and incl., mm2]
 cabinet_breaker_one_step_above_socket_box_breaker_for_32a_reel = true
 basis = "default"          # example values, adjustable
 

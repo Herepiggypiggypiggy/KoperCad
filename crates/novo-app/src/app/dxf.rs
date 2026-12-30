@@ -34,31 +34,34 @@ impl NovoApp {
     /// Exports to the default place (see the module notes); returns the
     /// files written.
     pub(super) fn export_dxf(&mut self, scope: DxfScope) -> Vec<PathBuf> {
-        let Some(name) = self.project_name() else {
+        if self.project_name().is_none() {
+            return Vec::new();
+        }
+        let Some((dir, stem)) = self.export_place() else {
+            self.job_fail(
+                "export.dxf",
+                "DXF export failed",
+                Level::Error,
+                "Could not find the Documents folder",
+            );
             return Vec::new();
         };
+        self.export_dxf_to(scope, &dir, &stem)
+    }
+
+    /// The folder and the first part of the name of a drawing file: those of the project file, or
+    /// the Documents folder and the project name when it has none yet.
+    pub(super) fn export_place(&self) -> Option<(PathBuf, String)> {
+        let name = self.project_name()?;
         let file = self.backend.file().filter(|_| !self.backend.is_untitled());
-        let (dir, stem) = match &file {
-            Some(file) => (
+        match &file {
+            Some(file) => Some((
                 file.parent().map(Path::to_path_buf).unwrap_or_default(),
                 file.file_stem()
-                    .map(|s| s.to_string_lossy().into_owned())
-                    .unwrap_or_else(|| name.clone()),
-            ),
-            None => match projects_dir() {
-                Some(dir) => (dir, name.clone()),
-                None => {
-                    self.job_fail(
-                        "export.dxf",
-                        "DXF export failed",
-                        Level::Error,
-                        "Could not find the Documents folder",
-                    );
-                    return Vec::new();
-                }
-            },
-        };
-        self.export_dxf_to(scope, &dir, &stem)
+                    .map_or(name, |s| s.to_string_lossy().into_owned()),
+            )),
+            None => Some((projects_dir()?, name)),
+        }
     }
 
     /// Exports into `dir` (a folder `<stem> DXF` inside it for all pages).
@@ -115,7 +118,7 @@ impl NovoApp {
         let mut written = Vec::new();
         let mut replaced = false;
         for (file, text) in jobs {
-            let path = replaceable_path(&target.join(file));
+            let path = replaceable_path(&target.join(file), novo_interop::dxf::is_written_by_us);
             replaced |= path.exists();
             if let Err(e) = write_replacing(&path, text.as_bytes()) {
                 self.job_fail_at(
@@ -132,7 +135,10 @@ impl NovoApp {
         let verb = if replaced { "Replaced" } else { "Exported" };
         let shown = match (scope, written.as_slice()) {
             (DxfScope::CurrentPage, [one]) => one.display().to_string(),
-            _ => format!("{} pages to {}", written.len(), target.display()),
+            _ => {
+                let into = if replaced { "in" } else { "to" };
+                format!("{} pages {into} {}", written.len(), target.display())
+            }
         };
         match written.last() {
             Some(last) => {
@@ -146,6 +152,12 @@ impl NovoApp {
         }
         written
     }
+}
+
+/// Whether a drawing's left edge and top (y up) are those of one drawn on a
+/// sheet of `size`: a plate drawing runs down from y = 0, off the sheet.
+fn on_sheet((left, top): (f64, f64), (width, height): (f64, f64)) -> bool {
+    (-1.0..width).contains(&left) && (1.0..=height + 1.0).contains(&top)
 }
 
 impl NovoApp {
@@ -189,9 +201,26 @@ impl NovoApp {
                 return false;
             }
         };
+        // A page KoperCAD exported goes back where it was drawn, at full size. Its
+        // other drawings (a plate) have their own origin and go to the corner.
+        let own = import.own_edges.and_then(|(left, top)| {
+            let size = self
+                .backend
+                .document()?
+                .project()
+                .page(page)?
+                .format
+                .size_mm();
+            on_sheet((left, top), size).then_some((left, size.1 - top))
+        });
         let summary = format!(
-            "{}. Placed at the page corner; View > Layers moves and scales it",
-            import.summary(&name)
+            "{}. {}; View > Layers moves and scales it",
+            import.summary(&name),
+            if own.is_some() {
+                "Placed where it was drawn"
+            } else {
+                "Placed at the page corner"
+            }
         );
         let report =
             (!import.skipped.is_empty() || !import.warnings.is_empty()).then(|| DxfReport {
@@ -208,10 +237,16 @@ impl NovoApp {
             .backend
             .document()
             .and_then(|d| d.project().page(page))
-            .and_then(novo_checks::plan::scale_of);
+            .and_then(novo_checks::plan::scale_of)
+            .filter(|_| own.is_none());
         let mut commands: Vec<Command> = import
             .properties
             .into_iter()
+            .map(|(key, value)| match own {
+                Some((x, _)) if key == bg::KEY_DX => (key, Value::Float(x)),
+                Some((_, y)) if key == bg::KEY_DY => (key, Value::Float(y)),
+                _ => (key, value),
+            })
             .map(|(key, value)| Command::SetProperty {
                 target: page.into(),
                 key: key.to_string(),
@@ -249,8 +284,9 @@ impl NovoApp {
         let mut close = false;
         let modal = super::panel::modal(ctx, "dxf_report", "DXF background", [420.0, 0.0], |ui| {
             ui.label(format!(
-                "{} shapes imported from {}",
-                report.shapes, report.name
+                "{} imported from {}",
+                novo_interop::underlay::shape_count(report.shapes),
+                report.name
             ));
             if !report.skipped.is_empty() {
                 ui.add_space(6.0);
@@ -292,6 +328,10 @@ impl NovoApp {
         let Some(page) = self.current_page else {
             return;
         };
+        if !self.has_background() {
+            self.message(Level::Info, "This page has no DXF background".to_owned());
+            return;
+        }
         let show = !self.background_shown();
         self.run_background(Command::SetProperty {
             target: page.into(),
@@ -304,6 +344,10 @@ impl NovoApp {
         let Some(page) = self.current_page else {
             return;
         };
+        if !self.has_background() {
+            self.message(Level::Info, "This page has no DXF background".to_owned());
+            return;
+        }
         let keys = [
             bg::KEY_DXF,
             bg::KEY_HEIGHT,
@@ -369,8 +413,12 @@ fn safe(stem: &str) -> String {
 }
 
 /// `path` when it is free or ours to replace, else the first free or ours
-/// of `<stem> 2.dxf`, `<stem> 3.dxf`...
-fn replaceable_path(path: &Path) -> PathBuf {
+/// of `<stem> 2.dxf`, `<stem> 3.dxf`... `ours` tells from its content whether KoperCAD wrote a file.
+pub(super) fn replaceable_path(path: &Path, ours: impl Fn(&[u8]) -> bool) -> PathBuf {
+    let extension = path
+        .extension()
+        .map(|e| e.to_string_lossy().into_owned())
+        .unwrap_or_default();
     let stem = path
         .file_stem()
         .map(|s| s.to_string_lossy().into_owned())
@@ -380,10 +428,9 @@ fn replaceable_path(path: &Path) -> PathBuf {
         let candidate = if n == 1 {
             path.to_owned()
         } else {
-            path.with_file_name(format!("{stem} {n}.dxf"))
+            path.with_file_name(format!("{stem} {n}.{extension}"))
         };
-        let ours = std::fs::read(&candidate).is_ok_and(|b| novo_interop::dxf::is_written_by_us(&b));
-        if !candidate.exists() || ours {
+        if !candidate.exists() || std::fs::read(&candidate).is_ok_and(|b| ours(&b)) {
             return candidate;
         }
         n += 1;
@@ -392,7 +439,7 @@ fn replaceable_path(path: &Path) -> PathBuf {
 
 /// Writes `bytes` to a temporary file beside `path`, then renames it over
 /// `path`; the temporary file is removed when anything fails.
-fn write_replacing(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+pub(super) fn write_replacing(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;
     }
@@ -414,18 +461,37 @@ mod tests {
     fn only_our_own_dxf_files_are_replaced() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("Plant - 1.dxf");
-        assert_eq!(replaceable_path(&path), path, "free");
+        assert_eq!(
+            replaceable_path(&path, novo_interop::dxf::is_written_by_us),
+            path,
+            "free"
+        );
 
         let ours = novo_interop::dxf::write_dxf(&novo_interop::dxf::Drawing::default());
         std::fs::write(&path, ours).unwrap();
-        assert_eq!(replaceable_path(&path), path, "ours");
+        assert_eq!(
+            replaceable_path(&path, novo_interop::dxf::is_written_by_us),
+            path,
+            "ours"
+        );
 
         std::fs::write(&path, "0\r\nSECTION\r\n").unwrap();
         assert_eq!(
-            replaceable_path(&path),
+            replaceable_path(&path, novo_interop::dxf::is_written_by_us),
             dir.path().join("Plant - 1 2.dxf"),
             "the user's own file stays"
         );
+    }
+
+    #[test]
+    fn only_a_drawing_from_a_sheet_goes_back_where_it_was() {
+        let a3 = (420.0, 297.0);
+        assert!(on_sheet((20.0, 267.0), a3));
+        // A plate drawing: origin at its top-left corner, everything below it.
+        assert!(!on_sheet((0.0, 0.0), a3));
+        assert!(!on_sheet((-40.0, 0.0), a3));
+        // From a bigger sheet than this one.
+        assert!(!on_sheet((20.0, 500.0), a3));
     }
 
     #[test]

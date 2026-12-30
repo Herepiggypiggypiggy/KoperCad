@@ -1,0 +1,30 @@
+@title PLC program window: a sequence written as a chart shows its steps with the active one lit
+@area Simulation
+# The Sequence example runs on the CPU: the chart lists its steps and transitions, the initial step is active.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Open example: PLC cabinet
+wait 8
+key Enter
+wait 40
+key shift+l
+wait 40
+click_text "PLC program…"
+wait 30
+click_anchor plc.sequence
+wait 10
+click_anchor plc.run
+wait 40
+click_text "Live potentials"
+wait 10
+expect "idle"
+expect "fill"
+expect "when start"
+expect "when full"
+expect "wait_T.ET"
+shot 01-sequence
+check_layout

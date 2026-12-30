@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Edit in 3D, follow a wire through the ducts (editing-in-3d)
 @area Learn
+@auto_next
 key ctrl+k
 wait 4
 text "Edit in 3D, follow a wire through the ducts"
@@ -116,6 +117,13 @@ wait 12
 note step 10 fill
 expect "An over-full duct is visible from across the panel"
 shot 10-fill-card
+key ctrl+k
+wait 4
+text "duct fill"
+wait 6
+shot 10-fill-palette
+key Enter
+wait 6
 wait 12
 shot 10-fill-after
 check_layout

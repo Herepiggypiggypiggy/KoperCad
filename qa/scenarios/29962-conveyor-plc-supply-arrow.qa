@@ -1,0 +1,19 @@
+@title Conveyor lesson: the PLC input card is fed from a +24 V arrow above it
+@area Lessons
+# PC2-139: the +24 V arrow touched -A1 and its wire looped back to L+.
+fresh
+wait 10
+key ctrl+k
+wait 6
+text A whole machine: the conveyor line
+wait 8
+key Enter
+wait 80
+expect "The machine on four pages"
+key PageDown
+key PageDown
+key PageDown
+wait 20
+shot plc-inputs
+check_blank plc-inputs
+check_layout

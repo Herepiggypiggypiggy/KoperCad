@@ -1,6 +1,7 @@
 @title Lesson walk by real input: Read the checks and answer a note (first-checks)
 @area Learn
 @sizes 1920x1080
+@auto_next
 # Written from `kopercad-cli lesson qa first-checks`, then edited by hand: the waive and restore steps are done by real clicks and typing (no "Do it for me").
 key ctrl+k
 wait 4
@@ -51,6 +52,9 @@ wait 12
 note step 6 waive
 expect "Answer a note on purpose"
 shot 06-waive-card
+# The first jump went to the warning, in the Cabinet, so the list is opened again from the count.
+click_anchor issue.pill
+wait 10
 shot 06-list-open
 click 120 240 right
 wait 8

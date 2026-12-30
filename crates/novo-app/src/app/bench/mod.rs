@@ -605,7 +605,11 @@ impl NovoApp {
                 // A docked pane scrolls both ways, which gives the content an
                 // endless width: wrap the button rows at the visible width so
                 // every control stays reachable.
-                ui.set_max_width(ui.clip_rect().width().max(200.0));
+                // The vertical scroll bar takes its room out of that width: without
+                // this the "63 %" at the right lost its sign (B7-513).
+                let bar = ui.spacing().scroll.allocated_width() + 4.0;
+                let visible = ui.clip_rect().right() - ui.cursor().left() - bar;
+                ui.set_max_width(visible.max(200.0));
                 if let Some(ready) = meter {
                     super::autopilot::meter(ui, ready);
                     ui.add_space(6.0);
@@ -684,13 +688,16 @@ impl NovoApp {
         match action {
             Some(Act::Run(command)) => self.run_command(ctx, command, None),
             Some(Act::ExportWorkshop) => {
+                self.learn_command("export.workshop");
                 self.export_workshop();
             }
             Some(Act::PreviewWorkshop) => self.open_print_preview_workshop(),
             Some(Act::ExportScaleCheck) => {
+                self.learn_command("export.scale_check");
                 self.export_scale_check();
             }
             Some(Act::ExportPacket) => {
+                self.learn_command("export.bench_packet");
                 self.export_bench_packet();
             }
             Some(Act::ExportCut) => {
@@ -1112,6 +1119,14 @@ fn defaults_row(
 /// The wires to cut, in the order of the printed list (size and colour
 /// groups, longest first), so they can be checked before printing.
 fn cut_table(ui: &mut egui::Ui, jobs: &[WireCutJob]) {
+    // The columns are narrow: a prefix that most ends share is said once above, or From and
+    // To read as the same "=A1+C..." (PW-C-091).
+    let shared = shared_prefix(jobs);
+    if let Some(prefix) = &shared {
+        ui.weak(format!(
+            "From and To are in {prefix} unless they say otherwise."
+        ));
+    }
     let col = |header: &str, align| TableColumn {
         header: header.into(),
         align,
@@ -1122,6 +1137,7 @@ fn cut_table(ui: &mut egui::Ui, jobs: &[WireCutJob]) {
         col("Colour", TableAlign::Left),
         col("From", TableAlign::Left),
         col("To", TableAlign::Left),
+        col("Strip mm", TableAlign::Right),
         col("Cut mm", TableAlign::Right),
         col("Basis", TableAlign::Left),
         col("Bundle", TableAlign::Left),
@@ -1130,7 +1146,7 @@ fn cut_table(ui: &mut egui::Ui, jobs: &[WireCutJob]) {
     let bar = ui.spacing().scroll.allocated_width() + 4.0;
     let widths = column_widths_min(
         ui.available_width() - bar,
-        &[1.4, 0.8, 1.2, 3.0, 3.0, 1.4, 1.6, 1.1, 1.3],
+        &[1.4, 0.8, 1.2, 3.0, 3.0, 1.2, 1.4, 1.6, 1.1, 1.3],
         &header_min_widths(ui, &columns),
     );
     table_header(ui, &columns, &widths, None);
@@ -1141,13 +1157,21 @@ fn cut_table(ui: &mut egui::Ui, jobs: &[WireCutJob]) {
         .show_rows(ui, ROW_HEIGHT + 1.0, jobs.len(), |ui, range| {
             for i in range {
                 let j = &jobs[i];
-                let texts = cut_row_texts(j);
+                let mut texts = cut_row_texts(j).to_vec();
+                texts.insert(5, strip_text(j));
+                if let Some(prefix) = &shared {
+                    for end in [3, 4] {
+                        if let Some(short) = without_prefix(&texts[end], prefix) {
+                            texts[end] = short;
+                        }
+                    }
+                }
                 let cells: Vec<TableCell<'_>> = texts
                     .iter()
                     .enumerate()
                     .map(|(c, text)| TableCell {
                         text,
-                        numeric: c == 1 || c == 5,
+                        numeric: matches!(c, 1 | 5 | 6),
                     })
                     .collect();
                 let state = if is_estimate(&j.basis) {
@@ -1158,6 +1182,41 @@ fn cut_table(ui: &mut egui::Ui, jobs: &[WireCutJob]) {
                 table_row(ui, &columns, &widths, &cells, state, ("bench_cut", i));
             }
         });
+}
+
+/// The plant and location (`=A1+CAB`) that more than half of the wire ends share.
+fn shared_prefix(jobs: &[WireCutJob]) -> Option<String> {
+    let mut count: std::collections::BTreeMap<String, usize> = Default::default();
+    let mut ends = 0;
+    for j in jobs {
+        let texts = cut_row_texts(j);
+        for text in [&texts[3], &texts[4]] {
+            ends += 1;
+            if let Some((prefix, _)) = text.split_once('-')
+                && prefix.starts_with(['=', '+'])
+            {
+                *count.entry(prefix.to_owned()).or_default() += 1;
+            }
+        }
+    }
+    count
+        .into_iter()
+        .max_by_key(|(_, n)| *n)
+        .filter(|(_, n)| *n * 2 > ends)
+        .map(|(prefix, _)| prefix)
+}
+
+/// `=A1+CAB-F1:2` without `=A1+CAB`: `-F1:2`. `None` when it is somewhere else.
+fn without_prefix(end: &str, prefix: &str) -> Option<String> {
+    end.strip_prefix(prefix)
+        .filter(|rest| rest.starts_with('-'))
+        .map(str::to_owned)
+}
+
+/// What to strip at each end, `end A / end B` in millimetres (R2B36-2).
+fn strip_text(j: &WireCutJob) -> String {
+    let mm = |v: Option<f64>| v.map_or_else(|| "-".to_owned(), |v| format!("{v}"));
+    format!("{} / {}", mm(j.end_a.strip_mm), mm(j.end_b.strip_mm))
 }
 
 /// The nine cells of one cut-list row: wire, mm², colour, from, to, cut
@@ -1222,7 +1281,11 @@ fn ferrule_tab(
                         .decimals(2)
                         .width(64.0),
                 );
-                ui.add(egui::TextEdit::singleline(&mut size.colour).desired_width(90.0));
+                ui.add(
+                    egui::TextEdit::singleline(&mut size.colour)
+                        .desired_width(90.0)
+                        .min_size(egui::vec2(72.0, 0.0)),
+                );
                 ui.add(
                     novo_theme::kit::NumberField::new(&mut size.length_mm)
                         .step(0.5)
@@ -1316,6 +1379,9 @@ fn ferrule_tab(
             "Ferrule sizes invalid",
             "Each size must be listed once, above zero, with a contact length above zero and an overall length (if set) at least as long as the contact length",
         );
+    }
+    if valid && state.standard.sizes.iter().any(|s| s.mm2 == 0.0) {
+        ui.weak("The new size has no mm² yet: type one, or remove the row with x");
     }
     ui.add_space(8.0);
     novo_theme::widgets::section_label(ui, "To crimp");
@@ -1665,4 +1731,12 @@ fn explain(ui: &mut egui::Ui, label: &str, text: &str) {
 mod tests {
     mod bench;
     mod packet;
+
+    #[test]
+    fn a_tag_loses_only_the_shared_place() {
+        let short = super::without_prefix("=A1+CAB-F1:2", "=A1+CAB");
+        assert_eq!(short.as_deref(), Some("-F1:2"));
+        assert_eq!(super::without_prefix("=A1+CAB2-F1:2", "=A1+CAB"), None);
+        assert_eq!(super::without_prefix("=A1+FLD-M1:U1", "=A1+CAB"), None);
+    }
 }

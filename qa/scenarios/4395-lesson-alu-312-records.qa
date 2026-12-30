@@ -23,10 +23,13 @@ wait 6
 wait 12
 shot 02-open-after
 check_layout
+try click_text "Next"
+wait 12
 note step 3 report
 expect "Write the commissioning report"
 shot 03-report-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Skip step"
 wait 25
 shot 03-report-after
@@ -51,6 +54,8 @@ wait 6
 wait 12
 shot 05-assembly-after
 check_layout
+try click_text "Next"
+wait 12
 note step 6 routine
 expect "The routine tab, per unit"
 shot 06-routine-card

@@ -3,7 +3,7 @@
 
 use std::ops::Range;
 
-use novo_core::{Device, DeviceId, DeviceKind, Project, Properties, Value};
+use novo_core::{Device, DeviceId, DeviceKind, Pin, Project, Properties, Value};
 
 use crate::address::{Address, AddressStyle};
 use crate::layout::{CardLayout, ChannelType, LayoutError, Space};
@@ -28,6 +28,10 @@ pub const CHANNEL: &str = "plc.channel";
 /// On a channel symbol drawn for a channel that carries no signal: the page
 /// shows the whole card, the index still counts the channel as a spare.
 pub const SPARE: &str = "plc.spare";
+
+/// Set on a card that is a safety module (fail-safe inputs or outputs); its channels are safety
+/// channels wherever they are listed.
+pub const SAFE: &str = "plc.safe";
 /// On a channel symbol the import drew: the channel's address as a text for
 /// the page. It is a stored copy: [`sync_address_texts`](crate::index::sync_address_texts)
 /// brings it back to the address the cards give, and the app runs that after
@@ -72,12 +76,26 @@ pub struct Card {
     /// Station name; empty for the project's unnamed station.
     pub station: String,
     pub slot: Option<u16>,
+    /// Marked as a safety card ([`SAFE`]).
+    pub safe: bool,
     /// The card's channels. `Err` when the layout text is wrong, which the
     /// design checks report; an empty layout when it has none.
     pub layout: Result<CardLayout, LayoutError>,
     pub layout_source: LayoutSource,
     /// Stored start byte per space (`[input, output]`), if allocated.
     pub start: [Option<u32>; 2],
+}
+
+/// Whether a card is a safety card: its own [`SAFE`] mark, or else its part's.
+pub fn is_safe(project: &Project, device: &Device) -> bool {
+    match device.properties.get(SAFE) {
+        Some(value) => matches!(value, Value::Bool(true)),
+        None => device.parts.iter().any(|&id| {
+            project
+                .part(id)
+                .is_some_and(|p| matches!(p.properties.get(SAFE), Some(Value::Bool(true))))
+        }),
+    }
 }
 
 impl Card {
@@ -106,6 +124,7 @@ impl Card {
             device: device.id,
             station: text(props, STATION).unwrap_or_default(),
             slot: int(props, SLOT).and_then(|n| u16::try_from(n).ok()),
+            safe: is_safe(project, device),
             layout,
             layout_source,
             start: Space::ALL
@@ -153,6 +172,35 @@ impl Card {
             return Some(Address::of(&channel, start, self.slot));
         }
         self.address(kind, number)
+    }
+}
+
+/// Gives the pins of a channel symbol the card's own terminals: the library symbol calls its
+/// terminal "1" whichever channel it draws, so without this every channel of a card sits on
+/// terminal 1. Channels count through the card in layout order, so `DI 0` is terminal 1 and the
+/// first output of a `DI16 DQ8` card is 17; a symbol with two terminals gets `3.1` and `3.2`.
+/// Pins that already carry other names (a card's own terminal numbers) are left alone.
+pub fn name_terminals(layout: &CardLayout, kind: ChannelType, number: u16, pins: &mut [Pin]) {
+    let library_names = pins
+        .iter()
+        .enumerate()
+        .all(|(i, pin)| pin.name == (i + 1).to_string());
+    if !library_names {
+        return;
+    }
+    let terminal = layout
+        .channels()
+        .iter()
+        .position(|c| c.kind == kind && c.number == number)
+        .unwrap_or(usize::from(number))
+        + 1;
+    match pins {
+        [pin] => pin.name = terminal.to_string(),
+        pins => {
+            for (i, pin) in pins.iter_mut().enumerate() {
+                pin.name = format!("{terminal}.{}", i + 1);
+            }
+        }
     }
 }
 

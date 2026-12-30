@@ -15,20 +15,26 @@ wait 6
 wait 12
 shot 01-open-cabinet-after
 check_layout
+try click_text "Next"
+wait 12
 note step 2 select-t1
 expect "A device that is screwed on"
 shot 02-select-t1-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 02-select-t1-after
 check_layout
 note step 3 select-s0
 expect "A device that goes through the door"
 shot 03-select-s0-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 03-select-s0-after
 check_layout
 note step 4 rail-holes
@@ -73,8 +79,10 @@ note step 8 turn-t1
 expect "Turn the transformer and export again"
 shot 08-turn-t1-card
 note NOT BY REAL INPUT: see the summary of `lesson qa`
+wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 08-turn-t1-after
 check_layout
 note step 9 turn-back
@@ -85,6 +93,8 @@ wait 6
 wait 12
 shot 09-turn-back-after
 check_layout
+try click_text "Next"
+wait 12
 note step 10 done
 expect "From layout to workshop"
 shot 10-done-card
