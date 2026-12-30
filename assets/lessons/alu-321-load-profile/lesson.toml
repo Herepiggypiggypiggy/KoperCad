@@ -157,5 +157,5 @@ The Energy tab takes a profile per motor and adds up the year; it is a planning 
 """
 text_nl = """
 Je kunt een jaar optellen uit een profiel en uitleggen waarom dimensioneren en energie andere getallen gebruiken.
-Het tabblad Energy neemt een profiel per motor en telt het jaar op; het is een planningsmodel, geen meting. Hierna: wat een frequentieregelaar met zo'n profiel doet.
+Het tabblad Energy neemt een profiel per motor en telt het jaar op; het is een planningsmodel, geen meting.
 """

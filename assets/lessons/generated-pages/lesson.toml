@@ -109,7 +109,7 @@ text_nl = """
 Plaats een groene signaallamp rechts van de spoel, zodat je de lijsten kunt zien reageren. Een nieuw apparaat krijgt een eigen naam, zoals -P1: zijn **tag**.
 """
 how = ["Press {key:tool.place}", "Type **lamp green** and press Enter", "Click the empty spot right of the coil, then press {key:edit.escape}"]
-how_nl = ["Druk op {key:tool.place}", "Typ **lamp green** en druk op Enter", "Klik op de lege plek rechts van de spoel"]
+how_nl = ["Druk op {key:tool.place}", "Typ **lamp green** en druk op Enter", "Klik op de lege plek rechts van de spoel en druk dan op {key:edit.escape}"]
 demo = [ { press = "tool.place" }, { type = "lamp green" }, { key = "Enter" }, { move = { at = { page = "Control circuit", x = 104, y = 168 } } }, { click = true } ]
 point = { area = { page = "Control circuit", x = 96, y = 164, w = 16, h = 24 } }
 note = [
