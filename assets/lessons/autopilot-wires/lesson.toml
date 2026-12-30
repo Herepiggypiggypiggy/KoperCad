@@ -73,8 +73,8 @@ point = { ui = "autopilot.window" }
 id = "groups"
 title = "Grouped by protective device"
 title_nl = "Gegroepeerd per beveiliging"
-text = "Rows are grouped under the device that protects them, like **-F2 (5 A)**, so you can accept one circuit at a time. A wire with no breaker or fuse in front of it is in the group Not behind a protective device: its size comes from the rated devices on the circuit and it is ticked like the rest, so read those rows. **left to you** counts what it never decides; its ? names them."
-text_nl = "Rijen staan gegroepeerd onder de beveiliging die ze beschermt, zoals **-F2 (5 A)**, zodat je een groep tegelijk kunt accepteren. Een draad zonder automaat of zekering ervoor staat in de groep Not behind a protective device: de maat komt van de componenten in de kring en hij staat aangevinkt zoals de rest, dus lees die rijen. **left to you** telt wat het nooit beslist; het ? noemt ze."
+text = "Rows are grouped under the device that protects them, like **-F2 (5 A)**, so you can accept one circuit at a time. A wire with no breaker or fuse in front of it is in the group Not behind a protective device: its size comes from the rated devices on the circuit and it is ticked like the rest, so read those rows. **left to you** counts what it never decides; names: ? in the Autopilot title bar."
+text_nl = "Rijen staan gegroepeerd onder de beveiliging die ze beschermt, zoals **-F2 (5 A)**, zodat je een groep tegelijk kunt accepteren. Een draad zonder automaat of zekering ervoor staat in de groep Not behind a protective device: de maat komt van de componenten in de kring en hij staat aangevinkt zoals de rest, dus lees die rijen. **left to you** telt wat het nooit beslist; de namen staan onder het ? in de titelbalk van Autopilot."
 
 [[step]]
 id = "rules"
