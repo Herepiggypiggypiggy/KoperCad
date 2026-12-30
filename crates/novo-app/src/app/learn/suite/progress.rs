@@ -10,9 +10,6 @@ use super::certificate::Certificate;
 use crate::app::NovoApp;
 use crate::app::learn::today;
 
-/// The skills shown: the most practised ones.
-const SKILLS: usize = 40;
-
 impl NovoApp {
     pub(super) fn space_progress(&mut self, ui: &mut egui::Ui, m: &Metal) {
         let lang = self.learn.lang;
@@ -198,7 +195,8 @@ impl NovoApp {
                     ui.weak(self.learn.say("progress_no_skills"));
                 }
                 ui.horizontal_wrapped(|ui| {
-                    for (name, n) in skills.iter().take(SKILLS) {
+                    // All of them, most practised first: the page scrolls.
+                    for (name, n) in &skills {
                         let chip = match n {
                             1 => name.clone(),
                             n => format!("{name} \u{d7}{n}"),
