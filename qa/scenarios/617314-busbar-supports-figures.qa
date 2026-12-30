@@ -23,7 +23,7 @@ text Busbar supports
 wait 6
 key Enter
 wait 40
-expect "Force on an inner support"
+expect "Inner support force N"
 expect_not "unknown"
 shot busbar-figures
 check_layout

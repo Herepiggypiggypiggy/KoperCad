@@ -56,8 +56,8 @@ fn without_a_fault_current_nothing_is_guessed() {
     let (p, _) = cabinet();
     let rows = cells(&p);
     assert_eq!(rows.len(), 3);
-    assert_eq!(rows[0][3], "unknown", "a set of bars has its own spacing");
-    assert_eq!(rows[0][5], "unknown");
+    assert_eq!(rows[0][7], "unknown", "a set of bars has its own spacing");
+    assert_eq!(rows[0][1], "unknown");
     assert!(rows[0][9].contains("no short-circuit current"));
 }
 
@@ -76,7 +76,7 @@ fn a_higher_fault_current_needs_supports_closer_together() {
         })
         .expect("set");
         *p = doc.project().clone();
-        cells(p)[0][5].parse::<u32>().expect("a number of supports")
+        cells(p)[0][1].parse::<u32>().expect("a number of supports")
     };
     let low = count(&mut p, 10.0);
     let high = count(&mut p, 50.0);
@@ -116,7 +116,7 @@ fn at_fifty_ka() -> Project {
 fn without_a_phase_spacing_a_set_of_bars_is_not_judged() {
     let p = at_fifty_ka();
     let row = &cells(&p)[0];
-    assert_eq!(row[5], "unknown");
+    assert_eq!(row[1], "unknown");
     assert!(row[9].contains("phase spacing"), "{row:?}");
 }
 
@@ -124,7 +124,7 @@ fn without_a_phase_spacing_a_set_of_bars_is_not_judged() {
 fn a_single_bar_takes_the_distance_to_the_bar_beside_it() {
     let mut p = at_fifty_ka();
     on_every_bar(&mut p, "busbar.bars", novo_core::Value::Int(1));
-    assert_eq!(cells(&p)[0][3], "80");
+    assert_eq!(cells(&p)[0][7], "80");
 }
 
 #[test]
@@ -132,10 +132,25 @@ fn an_inner_support_carries_about_three_times_an_end_support() {
     let mut p = at_fifty_ka();
     with_spacing(&mut p, 80.0);
     let row = &cells(&p)[0];
-    let count: f64 = row[5].parse().expect("count");
+    let count: f64 = row[1].parse().expect("count");
     assert!(count >= 3.0, "{row:?}");
-    let end: f64 = row[7].parse().expect("end force");
-    let inner: f64 = row[8].parse().expect("inner force");
+    let end: f64 = row[3].parse().expect("end force");
+    let inner: f64 = row[4].parse().expect("inner force");
     // Two to eight spans: between 2.7 and 3.4 times, and never less than a simple span gives.
     assert!(inner > 2.7 * end && inner < 3.4 * end, "{row:?}");
+}
+
+#[test]
+fn a_phase_spacing_that_makes_the_bars_touch_is_refused() {
+    for mm in [5.0, 10.0] {
+        let mut p = at_fifty_ka();
+        with_spacing(&mut p, mm);
+        let row = &cells(&p)[0];
+        assert_eq!(row[1], "unknown", "{row:?}");
+        assert_eq!(row[4], "unknown", "{row:?}");
+        assert!(
+            row[9].contains("not larger than the bar is thick"),
+            "{row:?}"
+        );
+    }
 }

@@ -94,6 +94,7 @@ pub const FIXED_CELL_TEXTS: &[&str] = &[
     "unknown",
     "no short-circuit current given for the supply",
     "give the phase spacing on the busbar card",
+    "the phase spacing is not larger than the bar is thick",
     "the bar size is not set",
     "resonance risk at this spacing",
     "Met",

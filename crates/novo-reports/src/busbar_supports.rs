@@ -181,26 +181,29 @@ impl Report for BusbarSupports {
                 &format!("busbars-{}", id.raw()),
                 &format!("{tag} busbar supports (model, not a type test)"),
                 vec![
-                    Column::new("bar", "Bar", 8.0),
-                    Column::new("size", "Size mm", 10.0),
-                    Column::new("length", "Length mm", 10.0).right(),
-                    Column::new("spacing", "Phase spacing mm", 14.0).right(),
-                    Column::new("peak", "Peak current kA", 12.0).right(),
-                    Column::new("count", "Supports", 9.0).right(),
-                    Column::new("span", "Support spacing mm", 14.0).right(),
-                    Column::new("end_force", "Force on an end support N", 16.0).right(),
-                    Column::new("inner_force", "Force on an inner support N", 16.0).right(),
+                    Column::new("bar", "Bar", 5.0),
+                    Column::new("count", "Supports", 8.0).right(),
+                    Column::new("span", "Support spacing mm", 13.0).right(),
+                    Column::new("end_force", "End support force N", 13.0).right(),
+                    Column::new("inner_force", "Inner support force N", 13.0).right(),
+                    Column::new("size", "Size mm", 8.0),
+                    Column::new("length", "Length mm", 9.0).right(),
+                    Column::new("spacing", "Phase spacing mm", 12.0).right(),
+                    Column::new("peak", "Peak current kA", 11.0).right(),
                     Column::new("note", "Note", 30.0),
                 ],
             );
             for (n, bar) in bars.iter().enumerate() {
                 let spacing = spacing_of(bar, &bars);
+                // Centre lines closer than the bar is thick would put one bar inside the next.
+                let touching = spacing.is_some_and(|s| s <= bar.width.min(bar.height));
                 let plan = ik
-                    .zip(spacing)
+                    .zip(spacing.filter(|_| !touching))
                     .and_then(|(ik, spacing)| support_plan(bar, ik, spacing));
                 let note = match (ik, spacing, &plan) {
                     (None, ..) => "no short-circuit current given for the supply",
                     (_, None, _) => "give the phase spacing on the busbar card",
+                    _ if touching => "the phase spacing is not larger than the bar is thick",
                     (.., None) => "the bar size is not set",
                     (.., Some(p)) if p.resonance_risk => "resonance risk at this spacing",
                     _ => "",
@@ -210,10 +213,6 @@ impl Report for BusbarSupports {
                 section.push(
                     vec![
                         Cell::text(format!("B{}", n + 1)),
-                        Cell::text(format!("{:.0} x {:.0}", bar.width, bar.height)),
-                        Cell::number_or_text(format!("{:.0}", bar.length)),
-                        Cell::number_or_text(spacing.map_or_else(unknown, |s| format!("{s:.0}"))),
-                        Cell::number_or_text(of(|p| format!("{:.1}", p.peak_ka))),
                         Cell::number_or_text(of(|p| p.count.to_string())),
                         Cell::number_or_text(of(|p| format!("{:.0}", p.span_mm))),
                         Cell::number_or_text(of(|p| format!("{:.0}", p.end_force_n))),
@@ -221,6 +220,10 @@ impl Report for BusbarSupports {
                             p.inner_force_n
                                 .map_or_else(|| "-".to_owned(), |f| format!("{f:.0}"))
                         })),
+                        Cell::text(format!("{:.0} x {:.0}", bar.width, bar.height)),
+                        Cell::number_or_text(format!("{:.0}", bar.length)),
+                        Cell::number_or_text(spacing.map_or_else(unknown, |s| format!("{s:.0}"))),
+                        Cell::number_or_text(of(|p| format!("{:.1}", p.peak_ka))),
                         Cell::text(note),
                     ],
                     vec![AnyId::Rail(bar.id)],
