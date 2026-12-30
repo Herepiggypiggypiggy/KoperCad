@@ -108,10 +108,10 @@ De resultaatregel leest **Achieved PLc (PFHd … /h) against required …: met**
 Is het niveau niet gehaald, dan verschijnt de functie ook als probleem in de lijst met problemen en in het normrapport, zodat het je volgt terwijl je tekent. Deze les houdt de ontwerpcontroles stil, dus hier zie je het niet in de lijst met problemen.
 """
 how = [
-  "Read the result line under the blocks.",
+  "Read the result line at the very top of the window, above the blocks.",
 ]
 how_nl = [
-  "Lees de resultaatregel onder de blokken.",
+  "Lees de resultaatregel helemaal bovenaan het venster, boven de blokken.",
 ]
 
 [[step]]
