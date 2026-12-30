@@ -842,10 +842,16 @@ pub fn propose_parts_for<'c>(
                 copy
             });
             let to_size = with_load.as_ref().unwrap_or(device);
+            // An autotransformer is not an isolation or control transformer.
+            let tapped = project
+                .symbols_of_device(device.id)
+                .iter()
+                .any(|s| s.symbol.0.contains("/transformers/autotransformer"));
             let mut candidates: Vec<PartCandidate> = catalog
                 .suggest(code, "", usize::MAX)
                 .into_iter()
                 .filter(|p| sized_for(p, device))
+                .filter(|p| !tapped || p.description.to_lowercase().contains("autotransformer"))
                 .filter_map(|part| {
                     // Read once per part for the whole batch: a catalog of
                     // tens of thousands of parts meets hundreds of devices.

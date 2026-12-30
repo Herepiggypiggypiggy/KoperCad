@@ -935,6 +935,7 @@ fn not_checked(
     for Upstream {
         motor,
         found: upstream,
+        ..
     } in upstream_of_motors(project, netlist, true)
     {
         if upstream.is_empty()
@@ -1500,6 +1501,9 @@ fn is_motor_protection_breaker(symbol: &SymbolInstance) -> bool {
 struct Upstream<'a> {
     motor: DeviceId,
     found: BTreeMap<Role, &'a SymbolInstance>,
+    /// Behind an autotransformer every contactor carries the motor's current (line, transformer
+    /// and run contactor), not only the first one met. Empty for every other starter.
+    contactors: Vec<DeviceId>,
 }
 
 fn upstream_of_motors<'a>(
@@ -1543,6 +1547,28 @@ fn upstream_of_motors<'a>(
         nets
     };
 
+    // Tap-side net -> line-side nets, so the walk goes on through an autotransformer.
+    let mut through: HashMap<NetId, Vec<NetId>> = HashMap::new();
+    for symbol in project
+        .symbols()
+        .filter(|s| s.symbol.0.contains("/transformers/autotransformer"))
+    {
+        let side = |mark: char| -> Vec<NetId> {
+            symbol
+                .pins
+                .iter()
+                .enumerate()
+                .filter(|(_, pin)| pin.name.starts_with(mark))
+                .filter_map(|(i, _)| {
+                    netlist.net_of(Endpoint::pin(symbol.id, u16::try_from(i).ok()?))
+                })
+                .collect()
+        };
+        for tap in side('2') {
+            through.entry(tap).or_default().extend(side('1'));
+        }
+    }
+
     let mut seen: BTreeSet<DeviceId> = BTreeSet::new();
     let mut out = Vec::new();
     for motor in project
@@ -1560,8 +1586,18 @@ fn upstream_of_motors<'a>(
         let mut found: BTreeMap<Role, &SymbolInstance> = BTreeMap::new();
         let mut frontier = nets_of(motor, None);
         let mut visited: BTreeSet<SymbolId> = BTreeSet::new();
+        let mut contactors: Vec<DeviceId> = Vec::new();
+        let mut transformed = false;
         for _ in 0..4 {
             let mut next = Vec::new();
+            let line_side: Vec<NetId> = frontier
+                .iter()
+                .filter_map(|net| through.get(net))
+                .flatten()
+                .copied()
+                .collect();
+            transformed |= !line_side.is_empty();
+            frontier.extend(line_side);
             for net in &frontier {
                 for symbol in feeders.get(net).into_iter().flatten() {
                     if !visited.insert(symbol.id) {
@@ -1569,6 +1605,12 @@ fn upstream_of_motors<'a>(
                     }
                     if let Some(role) = role_of(symbol) {
                         found.entry(role).or_insert(symbol);
+                        if let (Role::Contactor, &SymbolRole::Device { device, .. }) =
+                            (role, &symbol.role)
+                            && !contactors.contains(&device)
+                        {
+                            contactors.push(device);
+                        }
                         // A motor protection breaker is relay and fuse in one.
                         next.extend(nets_of(symbol, Some(true)));
                     }
@@ -1579,9 +1621,13 @@ fn upstream_of_motors<'a>(
             }
             frontier = next;
         }
+        if !transformed {
+            contactors.clear();
+        }
         out.push(Upstream {
             motor: device,
             found,
+            contactors,
         });
     }
     out
@@ -1603,11 +1649,13 @@ pub fn motor_loads(project: &Project) -> BTreeMap<DeviceId, f64> {
         let Some(current) = current else {
             continue;
         };
-        for symbol in feeder.found.values() {
-            if let SymbolRole::Device { device, .. } = symbol.role {
-                let load = loads.entry(device).or_insert(current);
-                *load = load.max(current);
-            }
+        let first = feeder.found.values().filter_map(|s| match s.role {
+            SymbolRole::Device { device, .. } => Some(device),
+            _ => None,
+        });
+        for device in first.chain(feeder.contactors.iter().copied()) {
+            let load = loads.entry(device).or_insert(current);
+            *load = load.max(current);
         }
     }
     loads
@@ -1628,6 +1676,7 @@ fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     for Upstream {
         motor: device,
         found,
+        contactors,
     } in upstream_of_motors(project, netlist, true)
     {
         let drive = project
@@ -1773,6 +1822,38 @@ fn motor_starters(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                     }
                 ),
             ));
+        }
+        // An autotransformer starter has further contactors in the motor's current path. An
+        // estimated current gets a margin before it speaks.
+        let judged = if estimate.is_some() {
+            None
+        } else {
+            contactor_device
+        };
+        let margin = if estimate.is_some() { 0.85 } else { 1.0 };
+        for d in contactors.iter().filter(|d| Some(**d) != judged) {
+            if let Some(ac3) = device_number(project, *d, AC3_CURRENT_A)
+                && ac3 + 1e-9 < current * margin
+            {
+                let name = project
+                    .device(*d)
+                    .map(|x| x.tag.to_string())
+                    .unwrap_or_default();
+                findings.push(Finding::warning(
+                    Rule::MotorStarter,
+                    format!(
+                        "contactor {name} is rated {} A AC-3 but carries the motor's {} A{}",
+                        crate::calc::num(ac3),
+                        crate::calc::num(current),
+                        if estimate.is_some() {
+                            " (estimated from its power)"
+                        } else {
+                            ""
+                        }
+                    ),
+                ));
+                chain.push(*d);
+            }
         }
         for mut finding in findings {
             finding.message = format!("{tag}: {}", finding.message);
