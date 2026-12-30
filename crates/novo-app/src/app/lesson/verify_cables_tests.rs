@@ -67,12 +67,13 @@ impl Lv {
     }
     /// Every labelled widget of the last frame with its rectangle, from the accessibility tree.
     pub fn widgets(&mut self) -> Vec<(String, egui::Rect)> {
+        self.widgets_sized(egui::vec2(1600.0, 900.0))
+    }
+    /// The same in a window of this size.
+    pub fn widgets_sized(&mut self, size: egui::Vec2) -> Vec<(String, egui::Rect)> {
         self.d.ctx.enable_accesskit();
         let input = egui::RawInput {
-            screen_rect: Some(egui::Rect::from_min_size(
-                egui::Pos2::ZERO,
-                egui::vec2(1600.0, 900.0),
-            )),
+            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, size)),
             ..Default::default()
         };
         let app = &mut self.d.app;

@@ -248,7 +248,7 @@ impl NovoApp {
             .map(|p| p.id.clone())
     }
 
-    fn space_metal(&self, page: &Page) -> Metal {
+    pub(super) fn space_metal(&self, page: &Page) -> Metal {
         match page {
             Page::Level(id) => metals::metal(id),
             Page::Course(path) => self
@@ -1121,3 +1121,6 @@ fn painter_text_next(ui: &egui::Ui, rect: egui::Rect, next: Option<&str>, top: &
         top.text,
     );
 }
+
+#[cfg(test)]
+mod golden_tests;

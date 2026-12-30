@@ -15,6 +15,8 @@ mod density;
 pub mod drawn;
 pub mod emc;
 pub mod fonts;
+#[cfg(test)]
+mod golden_tests;
 pub mod heat;
 pub mod icons;
 pub mod kit;

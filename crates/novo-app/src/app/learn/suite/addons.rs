@@ -532,6 +532,9 @@ fn paint_card(ui: &egui::Ui, rect: egui::Rect, card: &Card, words: CardWords, ho
 }
 
 #[cfg(test)]
+mod golden_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
