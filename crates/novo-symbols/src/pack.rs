@@ -5,6 +5,9 @@
 //! designations and differ only in artwork (see `docs/design/symbol-packs.md`).
 
 /// A drawing standard shipped with the program.
+/// The one name of the NFPA symbol set.
+pub const NFPA_LABEL: &str = "NFPA-style (not verified)";
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Pack {
     /// IEC 60617, the default.
@@ -35,6 +38,15 @@ impl Pack {
         match self {
             Pack::Iec => "IEC 60617",
             Pack::Nfpa => "NFPA 79 / ANSI Y32.2",
+        }
+    }
+
+    /// The pack's name as people read it, on screen and on paper. The NFPA
+    /// set has not been checked against the standard, so it is not named as it.
+    pub fn label(self) -> &'static str {
+        match self {
+            Pack::Iec => "IEC 60617",
+            Pack::Nfpa => NFPA_LABEL,
         }
     }
 

@@ -9,7 +9,7 @@ use super::NovoApp;
 
 /// What the NFPA symbol set is called where it is offered. We hold no copy of
 /// NFPA 79 or ANSI Y32.2, so it is not presented as either (CHW-202).
-pub(crate) const NFPA_LABEL: &str = "NFPA-style (not verified)";
+pub(crate) use novo_symbols::NFPA_LABEL;
 
 /// The same in running text and on buttons.
 fn short_name(pack: Pack) -> &'static str {
@@ -28,12 +28,12 @@ impl NovoApp {
             .unwrap_or(Pack::Iec)
     }
 
-    /// " · NFPA" for a project that is not IEC, else nothing: IEC is the
+    /// " · NFPA-style" for a project that is not IEC, else nothing: IEC is the
     /// default and needs no label.
     pub(super) fn standard_suffix(&self) -> String {
         match self.standard() {
             Pack::Iec => String::new(),
-            pack => format!(" \u{b7} {}", pack.id().to_uppercase()),
+            pack => format!(" \u{b7} {}", short_name(pack)),
         }
     }
 

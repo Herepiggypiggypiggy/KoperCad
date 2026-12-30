@@ -1,0 +1,27 @@
+@title The General information sheet does not print the NFPA set as the standard (CHW-202)
+@area Reports
+@sizes 1920x1080
+# The sheet goes to the customer: it names the set as the settings window does.
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text project settings
+wait 8
+key Enter
+wait 20
+click_text "Drawing standard"
+wait 10
+click_text "Open"
+wait 15
+click_text "NFPA-style (not verified)"
+wait 10
+click_text "Done"
+wait 10
+click_text "Reports" Button
+wait 20
+click_text "Front matter"
+wait 20
+expect "NFPA-style (not verified)"
+shot general-sheet
+check_layout
