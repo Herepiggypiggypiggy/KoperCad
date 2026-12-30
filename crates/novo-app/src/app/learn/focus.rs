@@ -14,6 +14,9 @@ const CALCULATIONS: &str = "window:Calculations";
 const SAFETY: &str = "window:Safety functions";
 const ELECTRICAL: &str = "window:Electrical inputs";
 const COOLING_WHATIF: &str = "window:Cooling what-if";
+const PLACE_MACRO: &str = "window:Place macro";
+const MACROS: &str = "window:Macros";
+const ASK_CLAUDE: &str = "window:Ask Claude";
 /// The Heat panel (`cabinet_heat_panel` in the Cabinet, `view3d_heat_panel` in 3D): the stack
 /// matches either.
 pub(in crate::app) const HEAT: &str = "heat_panel";
@@ -23,6 +26,14 @@ fn pane_of_anchor(id: &str) -> Option<&'static str> {
         Some(DEFECTS)
     } else if id == "live" || id.starts_with("live.") {
         Some(LIVE)
+    } else if id.starts_with("filter_plant.") {
+        Some("window:Filter plant")
+    } else if id.starts_with("air_unit.") {
+        Some("window:Air unit")
+    } else if id.starts_with("pump_pit.") {
+        Some("window:Pump pit")
+    } else if id == "cabinet.rails" {
+        Some("window:Rails and ducts")
     } else if id.starts_with("plc.") {
         Some(PLC)
     } else if id.starts_with("options.") || id.starts_with("variants.") {
@@ -33,6 +44,12 @@ fn pane_of_anchor(id: &str) -> Option<&'static str> {
         Some(SAFETY)
     } else if id.starts_with("electrical.") {
         Some(ELECTRICAL)
+    } else if id == "assistant.window" {
+        Some(ASK_CLAUDE)
+    } else if id == "macro.place" || id == "macros.place_search" {
+        Some(PLACE_MACRO)
+    } else if id == "macros.window" || id.starts_with("macros.") {
+        Some(MACROS)
     } else if id.starts_with("heat.whatif.") {
         Some(COOLING_WHATIF)
     } else if id.starts_with("heat.") {
@@ -47,7 +64,15 @@ fn pane_of_check(check: &Check) -> Option<&'static str> {
         Check::Clicked(id) => pane_of_anchor(id),
         Check::Signal(s) if s.starts_with("plc_") => Some(PLC),
         Check::Signal(s) if s.starts_with("live_") => Some(LIVE),
+        // Placing a saved macro is done in the Place macro window (its Takes line and Place button).
+        Check::Signal(s) if s == "dol_starter_placed" => Some(PLACE_MACRO),
         Check::Command(c) if c == "sim.plc_program" => Some(PLC),
+        // The step that opens the Safety functions window is worked in it: its Achieved PL stays in view.
+        Check::Command(c) if c == "check.safety" => Some(SAFETY),
+        // A step that works until the safety gate is met is worked in the Safety functions window.
+        Check::Gate(g) if g == "safety" => Some(SAFETY),
+        // The list it opens came folded to its title under the card (PC2-270).
+        Check::Command(c) if c == "cabinet.rails" => Some("window:Rails and ducts"),
         Check::Lit(_) | Check::PoleClosed(_) | Check::CoilOn(_) => Some(LIVE),
         // Putting a fault in is done on the Defects card, though what it then does shows live.
         Check::Fault(_) | Check::FaultsLeft(_) => Some(DEFECTS),
@@ -61,6 +86,9 @@ fn pane_of_check(check: &Check) -> Option<&'static str> {
                 .copied()
         }
         Check::Not(inner) => pane_of_check(inner),
+        // A device value is typed in the Inspector: it must not be a folded header under
+        // another pane (PC2-298). Dotted names (PLC I/O, cogs) are set in their own windows.
+        Check::Field(f) if !f.name.contains('.') => Some("inspector"),
         _ => None,
     }
 }
@@ -104,6 +132,9 @@ mod tests {
         assert_eq!(pane_of_anchor("live.current_paths"), Some(LIVE));
         assert_eq!(pane_of_anchor("calc.tab.energy"), Some(CALCULATIONS));
         assert_eq!(pane_of_anchor("safety.duty.cycle"), Some(SAFETY));
+        assert_eq!(pane_of_anchor("macro.place"), Some(PLACE_MACRO));
+        assert_eq!(pane_of_anchor("assistant.window"), Some(ASK_CLAUDE));
+        assert_eq!(pane_of_anchor("macros.export"), Some(MACROS));
         assert_eq!(pane_of_anchor("heat.whatif.go"), Some(COOLING_WHATIF));
         assert_eq!(pane_of_anchor("heat.cooling_whatif"), Some(HEAT));
         let elsewhere = "inspector.tag";
@@ -118,6 +149,16 @@ mod tests {
             Some(PLC)
         );
         assert_eq!(pane_of_check(&Check::Page("x".into())), None);
+        let field = |name: &str| {
+            Check::Field(novo_learn::check::FieldCheck {
+                device: "-M1".into(),
+                name: name.into(),
+                is_set: None,
+                equals: None,
+            })
+        };
+        assert_eq!(pane_of_check(&field("power_factor")), Some("inspector"));
+        assert_eq!(pane_of_check(&field("plc.start.i")), None);
         let inject = Check::All(vec![
             Check::Not(Box::new(Check::CoilOn("-K1".into()))),
             Check::Fault("-K1".into()),

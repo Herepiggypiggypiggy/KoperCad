@@ -38,6 +38,14 @@ text "Add review note"
 wait 6
 key Enter
 wait 6
+text ""
+wait 6
+text ""
+wait 6
+text "No spare terminals: the motor cable has none free."
+wait 6
+key ctrl+Enter
+wait 6
 wait 12
 shot 03-note-after
 check_layout
@@ -50,6 +58,7 @@ note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 04-issue-after
 check_layout
 note step 5 handover

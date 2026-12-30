@@ -1,0 +1,25 @@
+@title Speed and reading: drawing text step, terminals and cables drawers, reports
+@area Schematic
+@sizes 1366x768 1920x1080
+@env KOPERCAD_MENU_NAMES=1
+# Where the user finds it: Ctrl+K "smallest text on the drawing"; Terminals and Cables in the tool bar; Reports.
+open_starter_example
+wait 30
+key ctrl+k
+wait 10
+text Smallest text on the drawing
+wait 10
+key enter
+wait 20
+shot text-step
+check_layout
+click_text "Terminals" Button
+wait 30
+shot terminals-drawer
+check_layout
+click_text "Terminals" Button
+wait 10
+click_text "Reports"
+wait 40
+shot reports
+check_layout

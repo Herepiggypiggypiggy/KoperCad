@@ -45,18 +45,18 @@ id = "card"
 title = "Read the card and the badges"
 title_nl = "Lees de kaart en de knoppen"
 text = """
-The card lists the potentials that carry power. Right now the plant is at rest: the breakers are on, the stop button is closed and the start button is open, so nothing runs. An empty round badge is an open switch; a green one is closed.
+The folded details part of the card lists the potentials that carry power. Right now the plant is at rest: the breakers are on, the stop button is closed and the start button is open, so nothing runs. An empty round badge is an open switch; a green one is closed.
 """
 text_nl = """
-De kaart toont de potentialen die spanning voeren. Nu is de installatie in rust: de automaten staan aan, de stopknop is gesloten en de startknop is open, dus niets draait. Een lege ronde knop is een open schakelaar; een groene is gesloten.
+Het ingeklapte detaildeel van de kaart toont de potentialen die spanning voeren. Nu is de installatie in rust: de automaten staan aan, de stopknop is gesloten en de startknop is open, dus niets draait. Een lege ronde knop is een open schakelaar; een groene is gesloten.
 """
 how = [
   "Look at the card. It lists no running load.",
-  "Point at a badge. The tooltip says whether the switch is open or closed and what a click does.",
+  "Point at a badge. The tooltip names the switch and what a click does; a push button reads \"hold to press\". The badge itself shows open or closed.",
 ]
 how_nl = [
   "Kijk naar de kaart. Er staat geen draaiende last op.",
-  "Wijs een knop aan. De tip zegt of de schakelaar open of gesloten is en wat een klik doet.",
+  "Wijs een knop aan. De tip noemt de schakelaar en wat een klik doet; een drukknop zegt \"hold to press\". De knop zelf toont open of gesloten.",
 ]
 pause = true
 
@@ -205,10 +205,10 @@ id = "current-paths"
 title = "Switch the current paths off and on"
 title_nl = "Zet de stroompaden uit en aan"
 text = """
-Thin dashes now run along the wires that lie on a route to a device that is drawing current: the supply, the closed contacts and the coil or the motor. They show **where**, not how much and not which way. Switch them off and on again to see the difference.
+Bold dashes now run along the wires that lie on a route to a device that is drawing current: the supply, the closed contacts and the coil or the motor. They show **where**, not how much and not which way. Switch them off and on again to see the difference.
 """
 text_nl = """
-Dunne streepjes lopen nu langs de draden die op een route liggen naar een apparaat dat stroom trekt: de voeding, de gesloten contacten en de spoel of de motor. Ze tonen **waar**, niet hoeveel en niet in welke richting. Zet ze uit en weer aan om het verschil te zien.
+Dikke streepjes lopen nu langs de draden die op een route liggen naar een apparaat dat stroom trekt: de voeding, de gesloten contacten en de spoel of de motor. Ze tonen **waar**, niet hoeveel en niet in welke richting. Zet ze uit en weer aan om het verschil te zien.
 """
 how = [
   "Untick {ui:live.current_paths} in the Live card. The dashes along the wires go.",

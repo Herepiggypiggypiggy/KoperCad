@@ -27,7 +27,7 @@ fn compare_lists_what_changed_between_two_revisions_and_now() {
     let a = d
         .app
         .backend
-        .issue_revision(None, "2026-10-15", "TV", "First")
+        .issue_revision(None, "2026-10-15", "AB", "First")
         .unwrap();
     d.app.changed_outside_canvas(&a.changes);
     d.app
@@ -41,7 +41,7 @@ fn compare_lists_what_changed_between_two_revisions_and_now() {
     let b = d
         .app
         .backend
-        .issue_revision(None, "2026-10-16", "TV", "Second")
+        .issue_revision(None, "2026-10-16", "AB", "Second")
         .unwrap();
     d.app.changed_outside_canvas(&b.changes);
     d.frame();
@@ -97,7 +97,7 @@ fn compare_draws_a_side_read_only_with_the_changes_outlined() {
     let a = d
         .app
         .backend
-        .issue_revision(None, "2026-10-15", "TV", "First")
+        .issue_revision(None, "2026-10-15", "AB", "First")
         .unwrap();
     d.app.changed_outside_canvas(&a.changes);
     d.app
@@ -153,7 +153,7 @@ fn another_project_closes_the_compare_window() {
     let a = d
         .app
         .backend
-        .issue_revision(None, "2026-10-15", "TV", "First")
+        .issue_revision(None, "2026-10-15", "AB", "First")
         .unwrap();
     d.app.changed_outside_canvas(&a.changes);
     d.app.run_command(&ctx, "revision.compare", None);
@@ -239,4 +239,37 @@ fn a_project_of_its_own_is_refused() {
     other.frame();
     other.app.compare_with_file(&file);
     assert!(other.app.wb.revisions.compare.is_none());
+}
+
+/// PC2-346: a changed property was listed by its key.
+#[test]
+fn a_changed_property_is_called_what_the_inspector_calls_it() {
+    let field = |name: &str| novo_revisions::FieldChange {
+        name: name.to_owned(),
+        old: None,
+        new: Some("6.5".to_owned()),
+        note: None,
+    };
+    let side = novo_revisions::Side::Now;
+    let mut comparison = novo_revisions::Comparison {
+        from: side,
+        to: side,
+        rows: Vec::new(),
+        sheets: Vec::new(),
+        info: vec![
+            field("properties.flc_a"),
+            field("properties.wire_colour"),
+            field("description"),
+        ],
+    };
+    super::name_fields(&mut comparison);
+    let lines: Vec<String> = comparison.info.iter().map(super::field_line).collect();
+    assert_eq!(
+        lines,
+        [
+            "Full-load current: (none) → 6.5",
+            "Wire colour: (none) → 6.5",
+            "description: (none) → 6.5",
+        ]
+    );
 }

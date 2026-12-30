@@ -157,6 +157,13 @@ fn a_held_offcut_serves_a_rail_and_saves_a_bar() {
         .find(|b| matches!(b.source, Source::Held(_)))
         .unwrap();
     assert_eq!(held.cuts[0].label, "+CAB Rail 3");
+    // PC2-353: the shopping list shows the held offcut as taken off the need.
+    let line = plan
+        .shopping
+        .iter()
+        .find(|l| l.item.starts_with("DIN rail"))
+        .unwrap();
+    assert_eq!((line.need, line.have, line.buy), (2.0, 1.0, 1.0));
     let out = Kitting.generate(doc.project());
     let pick = row_with(&out, "pick-prepare", "offcut");
     assert_eq!(pick[4], "Offcut bin");

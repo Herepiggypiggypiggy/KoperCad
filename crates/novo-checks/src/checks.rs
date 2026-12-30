@@ -538,10 +538,14 @@ pub(crate) fn missing_parts(cx: &Context<'_>, out: &mut Vec<Problem>) {
     let project = cx.project;
     for device in project.devices() {
         if device.kind == DeviceKind::TerminalStrip {
+            // A strip whose cable lands on a device directly has no blocks to name.
+            let direct = device
+                .properties
+                .contains_key(novo_terminals::DIRECT_CONNECTION);
             let bare: Vec<String> = project
                 .terminals_of_strip(device.id)
                 .iter()
-                .filter(|t| novo_terminals::terminal_part(project, t.id).is_none())
+                .filter(|t| !direct && novo_terminals::terminal_part(project, t.id).is_none())
                 .map(|t| t.name.clone())
                 .collect();
             if !bare.is_empty() {
@@ -667,7 +671,7 @@ pub(crate) fn undersized_wires(cx: &Context<'_>, netlist: &Netlist, out: &mut Ve
         let SymbolRole::Device { device, .. } = symbol.role else {
             continue;
         };
-        let Some(rated) = project.rated_current_a(device).filter(|a| *a > 0.0) else {
+        let Some(rated) = crate::calc_checks::rating_a(project, device).filter(|a| *a > 0.0) else {
             continue;
         };
         for (index, pin) in symbol.pins.iter().enumerate() {
@@ -705,7 +709,7 @@ pub(crate) fn undersized_wires(cx: &Context<'_>, netlist: &Netlist, out: &mut Ve
         let Some(d) = project.device(device) else {
             continue;
         };
-        let rated = project.rated_current_a(device).unwrap_or_default();
+        let rated = crate::calc_checks::rating_a(project, device).unwrap_or_default();
         let thinnest = thinnest.unwrap_or_default();
         let carries = ampacity(thinnest).unwrap_or_default();
         let count = wires.len();
@@ -795,30 +799,36 @@ fn undersized_for_load(
     }
 }
 
+/// The stated rated current of an adjustable device and the range its part
+/// can be set to, when the one does not fit the other. KoperCAD's own
+/// planning values are not judged, only stated ones.
+pub(crate) fn outside_setting_range(
+    project: &novo_core::Project,
+    device: DeviceId,
+) -> Option<(f64, f64, f64)> {
+    let estimate = format!("rated_current_a{}", crate::calc_plan::BASIS_SUFFIX);
+    let stored = project.device(device)?;
+    if !stored.properties.contains_key("rated_current_a")
+        || stored.properties.contains_key(estimate.as_str())
+    {
+        return None;
+    }
+    let stated = project.rated_current_a(device)?;
+    let range = |key| crate::calc_checks::device_number(project, device, key);
+    let min = range(crate::calc_checks::SETTING_MIN_A)?;
+    let max = range(crate::calc_checks::SETTING_MAX_A)?;
+    (min <= max && !(min - EPS..=max + EPS).contains(&stated)).then_some((stated, min, max))
+}
+
 /// A rated current stated on a device itself that lies outside the range its
 /// part can be set to. Only devices whose part (or own fields) give both
 /// ends of the range are judged.
 pub(crate) fn settings_outside_range(cx: &Context<'_>, out: &mut Vec<Problem>) {
     let project = cx.project;
-    let estimate = format!("rated_current_a{}", crate::calc_plan::BASIS_SUFFIX);
     for device in project.devices() {
-        // KoperCAD's own planning values are not judged, only stated ones.
-        let Some(stated) = (device.properties.contains_key("rated_current_a")
-            && !device.properties.contains_key(estimate.as_str()))
-        .then(|| project.rated_current_a(device.id))
-        .flatten() else {
+        let Some((stated, min, max)) = outside_setting_range(project, device.id) else {
             continue;
         };
-        let range = |key| crate::calc_checks::device_number(project, device.id, key);
-        let (Some(min), Some(max)) = (
-            range(crate::calc_checks::SETTING_MIN_A),
-            range(crate::calc_checks::SETTING_MAX_A),
-        ) else {
-            continue;
-        };
-        if min > max || (min - EPS..=max + EPS).contains(&stated) {
-            continue;
-        }
         let at: Vec<AnyId> = project
             .symbols_of_device(device.id)
             .iter()

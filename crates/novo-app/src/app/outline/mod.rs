@@ -350,6 +350,46 @@ fn level_text(levels: &[String]) -> String {
     levels.join("")
 }
 
+/// The title, cut in the middle when it is too long and ends in a number: "Raw water.. 2".
+/// Cutting the end left two pumps looking the same (B7-394).
+fn title_keeping_number(
+    painter: &egui::Painter,
+    pos: egui::Pos2,
+    title: &str,
+    font: egui::FontId,
+    colour: egui::Color32,
+    room: f32,
+) {
+    let ellipsis = novo_theme::widgets::paint_text_ellipsis;
+    let width = |text: &str| {
+        painter
+            .layout_no_wrap(text.to_owned(), font.clone(), colour)
+            .size()
+            .x
+    };
+    let split = title
+        .rsplit_once(' ')
+        .filter(|(_, n)| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()));
+    match split {
+        Some((head, number)) if width(title) > room => {
+            let number = format!(" {number}");
+            let taken = width(&number);
+            let head = ellipsis(painter, pos, head, font.clone(), colour, room - taken);
+            ellipsis(
+                painter,
+                egui::pos2(head.right(), pos.y),
+                &number,
+                font.clone(),
+                colour,
+                taken,
+            );
+        }
+        _ => {
+            ellipsis(painter, pos, title, font.clone(), colour, room);
+        }
+    }
+}
+
 impl NovoApp {
     /// For the visual test user: what the Contents row of the Pages list says and how many
     /// sheets it lists, as one token (`contents row says 8 pages, lists 8 sheets`), so a scenario
@@ -1401,7 +1441,19 @@ impl NovoApp {
             .and_then(|d| d.project().page(*page))
             .is_some_and(|p| p.locked.is_some()));
         // Room for the padlock, so a long title ends before it.
-        let right_w = if right.is_empty() { 0.0 } else { 56.0 } + if locked { 18.0 } else { 0.0 };
+        // As wide as the text there is: a wide "=SITE+CAB2" ran into the title.
+        let right_text_w = if right.is_empty() {
+            0.0
+        } else {
+            let font = egui::FontId::proportional(tokens::FONT_SMALL);
+            let colour = crate::theme::ui_palette().text_tertiary;
+            ui.painter()
+                .layout_no_wrap(right.clone(), font, colour)
+                .size()
+                .x
+                + 8.0
+        };
+        let right_w = right_text_w + if locked { 18.0 } else { 0.0 };
         let right_edge = rect.right() - 8.0;
         if !right.is_empty() {
             painter.text(
@@ -1442,7 +1494,7 @@ impl NovoApp {
                 (weak.as_str(), label_color)
             };
             let start = number.right() + 8.0;
-            ellipsis(
+            title_keeping_number(
                 &painter,
                 egui::pos2(start, mid),
                 title,
@@ -1661,9 +1713,11 @@ impl NovoApp {
         };
         let drag = (*drag).clone();
         let stroke = ui.visuals().selection.stroke;
+        // Not `pointer_latest_pos`: a lifting finger takes it away in the
+        // frame that drops.
         let lower = ui
             .ctx()
-            .pointer_latest_pos()
+            .pointer_interact_pos()
             .is_some_and(|p| p.y > resp.rect.center().y);
         let project = self.backend.document().map(|d| d.project());
         let plan =
@@ -2080,18 +2134,32 @@ impl NovoApp {
         else {
             return;
         };
-        if let Some(order) = super::pages::order_after_step(&siblings, page, down) {
-            self.learn_command(if down {
-                "page.move_down"
-            } else {
-                "page.move_up"
-            });
-            self.reorder_pages(order);
-            self.ol.reveal = Some(Reveal::Page {
-                page,
-                rename: false,
-            });
-        }
+        let Some(order) = super::pages::order_after_step(&siblings, page, down) else {
+            self.say_page_at_end(down);
+            return;
+        };
+        self.learn_command(if down {
+            "page.move_down"
+        } else {
+            "page.move_up"
+        });
+        self.reorder_pages(order);
+        self.ol.reveal = Some(Reveal::Page {
+            page,
+            rename: false,
+        });
+        self.say_page_moved(down);
+    }
+
+    // The page list may be closed, so a move answers on the status bar.
+    fn say_page_moved(&mut self, down: bool) {
+        let way = if down { "down" } else { "up" };
+        self.message(Level::Info, format!("Moved {way} in the page list"));
+    }
+
+    fn say_page_at_end(&mut self, down: bool) {
+        let end = if down { "last" } else { "first" };
+        self.message(Level::Info, format!("Already the {end} page in its group"));
     }
 
     /// Moves a block of pages one place among their siblings, as one step.
@@ -2124,6 +2192,7 @@ impl NovoApp {
         // over to the nearest page outside it.
         let neighbour = neighbour.copied().filter(|n| !pages.contains(n));
         let Some(neighbour) = neighbour else {
+            self.say_page_at_end(down);
             return;
         };
         if let Some(order) = super::pages::order_after_group_drop(&siblings, pages, neighbour, down)
@@ -2138,6 +2207,7 @@ impl NovoApp {
                 page: first,
                 rename: false,
             });
+            self.say_page_moved(down);
         }
     }
 

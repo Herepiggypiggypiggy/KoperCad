@@ -30,19 +30,19 @@ Een technisch dossier is de set documenten die laat zien hoe een machine is ontw
 
 [[step]]
 id = "export-centre"
-title = "Open the Export centre"
-title_nl = "Open het Exportcentrum"
+title = "Open the Export window"
+title_nl = "Open het venster Export"
 text = """
-Every output has a tile in the Export centre. The Reports section holds the package for the customer, the lists and the records.
+Every output has a tile in the Export window. The Reports section holds the package for the customer, the lists and the records.
 """
 text_nl = """
-Elke uitvoer heeft een tegel in het Exportcentrum. De sectie Reports bevat het pakket voor de klant, de lijsten en de administratie.
+Elke uitvoer heeft een tegel in het venster Export. De sectie Reports bevat het pakket voor de klant, de lijsten en de administratie.
 """
 how = [
-  "Press {key:view.command_palette}, type **export centre** and press Enter.",
+  "Press {key:view.command_palette}, type **export** and press Enter.",
 ]
 how_nl = [
-  "Druk op {key:view.command_palette}, typ **export centre** en druk op Enter.",
+  "Druk op {key:view.command_palette}, typ **export** en druk op Enter.",
 ]
 point = { ui = "cmd.file.export_centre" }
 expect = { command = "file.export_centre" }
@@ -59,11 +59,11 @@ text_nl = """
 Het commando controleert eerst het ontwerp. Staan er problemen open, dan vraagt het dat, in plaats van een map te schrijven die de klant als af zou lezen. Staat er niets open, dan schrijft het de map meteen.
 """
 how = [
-  "Click the tile {ui:cmd.export.handover} and press the button at the bottom right.",
+  "Under Reports, scroll to the tile {ui:cmd.export.handover}, click it and press the button at the bottom right.",
   "Or press {key:view.command_palette}, type **handover** and press Enter.",
 ]
 how_nl = [
-  "Klik op de tegel {ui:cmd.export.handover} en druk op de knop rechtsonder.",
+  "Scroll onder Reports naar de tegel {ui:cmd.export.handover}, klik erop en druk op de knop rechtsonder.",
   "Of druk op {key:view.command_palette}, typ **handover** en druk op Enter.",
 ]
 point = { ui = "cmd.export.handover" }
@@ -89,10 +89,10 @@ id = "contents-first"
 title = "Open the contents first"
 title_nl = "Open eerst de inhoud"
 text = """
-The contents file is written last, so it describes what really happened: each document and its kind, what was left out and why, and which numbers are exact and which are estimates.
+The contents file is written last, so it describes what really happened: each document and its kind, what was left out and why, and which numbers are exact and which are estimates. To read it, open the folder that was written and open 0 Contents.pdf.
 """
 text_nl = """
-Het inhoudsbestand wordt als laatste geschreven en beschrijft dus wat er echt gebeurd is: elk document en zijn soort, wat is weggelaten en waarom, en welke getallen exact zijn en welke geschat.
+Het inhoudsbestand wordt als laatste geschreven en beschrijft dus wat er echt gebeurd is: elk document en zijn soort, wat is weggelaten en waarom, en welke getallen exact zijn en welke geschat. Lees het door de geschreven map te openen en daarin 0 Contents.pdf.
 """
 
 [[step]]
@@ -107,11 +107,11 @@ Rapporten, gegenereerde pagina's en pdf's printen in de projecttaal. Teksten zon
 """
 how = [
   "Press {key:view.command_palette}, type **languages** and press Enter.",
-  "Pick a language and see which texts are still missing.",
+  "Pick a language and see whether any texts are still missing. There may be none.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette}, typ **languages** en druk op Enter.",
-  "Kies een taal en zie welke teksten nog ontbreken.",
+  "Kies een taal en zie of er nog teksten ontbreken. Dat kan ook niets zijn.",
 ]
 point = { ui = "cmd.project.languages" }
 expect = { command = "project.languages" }
