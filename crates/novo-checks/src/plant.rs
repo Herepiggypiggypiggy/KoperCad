@@ -335,7 +335,7 @@ fn doubtful_power(props: &novo_core::Properties) -> Option<String> {
     let old_watts = number(props, "power_w").filter(|w| *w > 0.0 && *w < 1000.0);
     if let Some(w) = old_watts {
         return Some(format!(
-            "power saved as {w} W by an earlier version is read as {kw} kW; check it and type it again in Power (kW)"
+            "power stored as {w} W (the old watts field) is read as {kw} kW; check it and type it again in Power (kW)"
         ));
     }
     (kw > 1000.0).then(|| format!("power is {kw} kW; check the unit, Power is in kW"))

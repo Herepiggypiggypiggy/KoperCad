@@ -2,9 +2,8 @@
 
 /// The power in kW from what a device states, looked up by property key.
 ///
-/// `power_w` is what the Inspector wrote before its Power field was in kW. It is
-/// only ever typed by a person, so where a device holds both it is the entry
-/// that was meant, and it wins over `power_kw`.
+/// A person types `power_w` (the Inspector on loads other than motors, and on motors in
+/// earlier versions) or a tool writes it; where a device holds both it wins over `power_kw`.
 pub fn stated_kw(stated: impl Fn(&str) -> Option<f64>) -> Option<f64> {
     let positive = |key| stated(key).filter(|v| v.is_finite() && *v > 0.0);
     positive("power_w")

@@ -1359,3 +1359,61 @@ fn a_motor_power_typed_in_the_inspector_is_checked() {
             .contains_key("power_w")
     );
 }
+
+/// PW-B-322: a lamp keeps its power in watts, which is what the simulation reads.
+#[test]
+fn a_lamp_power_typed_in_the_inspector_reaches_the_simulation() {
+    use novo_core::{DeviceTag, Endpoint, Pin, Placement, Point, SymbolRole};
+    let (_dir, mut d, _) = open();
+    let (h1, lamp) = d
+        .app
+        .backend
+        .document_mut()
+        .unwrap()
+        .transact("Lamp", |tx| {
+            let page = tx.add_page("99")?;
+            let (_, supply) = tx.add_potential_system(
+                "24 V lamp",
+                novo_core::PotentialSet::Dc { voltage: 24.0 },
+                None,
+                "",
+            )?;
+            let h1 = tx.add_device(DeviceTag::parse("=A1-H9").unwrap(), "Lamp")?;
+            let role = SymbolRole::Device {
+                device: h1,
+                main: true,
+            };
+            let pins = vec![Pin::new("X1", 0.0, 0.0), Pin::new("X2", 0.0, 8.0)];
+            let lamp = tx.place_symbol(
+                page,
+                "iec/signalling/lamp",
+                Placement::at(Point::new(80.0, 80.0)),
+                pins,
+                role,
+            )?;
+            for (i, &potential) in supply.iter().take(2).enumerate() {
+                let feed = tx.place_symbol(
+                    page,
+                    "t/feed",
+                    Placement::at(Point::new(40.0, 80.0 + 8.0 * i as f64)),
+                    vec![Pin::new("1", 0.0, 0.0)],
+                    SymbolRole::PotentialFeed { potential },
+                )?;
+                tx.connect(Endpoint::pin(feed, 0), Endpoint::pin(lamp, i as u16))?;
+            }
+            Ok((h1, lamp))
+        })
+        .unwrap()
+        .0;
+    let drawn = |d: &Drive| {
+        let project = d.app.backend.document().unwrap().project();
+        let netlist = novo_core::Netlist::build(project);
+        novo_sim::network::analyse(project, &netlist, &novo_sim::PoleState::all_open())
+            .load(lamp)
+            .map(|l| l.power_w)
+    };
+    d.app.set_device_input(h1, "power_w", "4.8");
+    d.frame();
+    let watts = drawn(&d).expect("the lamp is simulated");
+    assert!((watts - 4.8).abs() < 0.01, "{watts}");
+}
