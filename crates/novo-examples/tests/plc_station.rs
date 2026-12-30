@@ -11,6 +11,7 @@ fn group(name: &str, kind: SignalKind, count: usize) -> SignalGroup {
         kind,
         count,
         node: String::new(),
+        link: None,
     }
 }
 
@@ -108,6 +109,14 @@ fn bad_input_is_refused_in_plain_words() {
         ..PlcStation::default()
     };
     assert!(st.generate().unwrap_err().0.contains("split"));
+    let st = PlcStation {
+        groups: vec![
+            group("In", SignalKind::DiNo, 1),
+            group("  ", SignalKind::DiNo, 1),
+        ],
+        ..PlcStation::default()
+    };
+    assert_eq!(st.generate().unwrap_err().0, "row 2 has no name");
 }
 
 #[test]
@@ -264,6 +273,16 @@ fn every_wired_channel_shows_its_name_and_address_and_analog_outputs_keep_their_
         })
         .count();
     assert_eq!(shown, 4);
+    let open = project
+        .texts()
+        .filter(|t| {
+            matches!(&t.content, novo_core::TextContent::Literal { text } if text.starts_with("Field side left open"))
+        })
+        .count();
+    assert_eq!(
+        open, 1,
+        "the analog output page says its field side is open"
+    );
 }
 
 #[test]
@@ -375,4 +394,25 @@ fn sensors_and_valves_are_in_the_field_on_their_own_cables() {
             c.tag
         );
     }
+}
+
+#[test]
+fn the_supply_terminals_take_the_supply_cable() {
+    let spec = with_nodes().build_spec().unwrap();
+    let mut doc = Document::default();
+    novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+    let project = doc.project();
+    let key = novo_terminals::strip_part_key(novo_core::TerminalKind::Feedthrough);
+    let x0 = project
+        .devices()
+        .find(|d| d.tag.to_string().ends_with("+CAB-X0"))
+        .expect("the supply strip");
+    let order = match x0.properties.get(&key) {
+        Some(novo_core::Value::Int(part)) => project
+            .parts()
+            .find(|p| i64::try_from(p.id.0).ok() == Some(*part))
+            .map(|p| p.order_number.clone()),
+        _ => None,
+    };
+    assert_eq!(order.as_deref(), Some("3044160"), "UT 10 for 10 mm2");
 }

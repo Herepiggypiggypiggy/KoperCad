@@ -18,7 +18,7 @@ fn the_issue_revision_window_proposes_everything_and_issues_in_one_step() {
     assert_eq!(draft.description, "Motor M3 added", "text after the verb");
     assert_eq!(draft.date.len(), 10);
     let mut draft = draft;
-    draft.author = "TV".into();
+    draft.author = "AB".into();
     d.app.submit_issue(draft);
     d.frame();
     assert!(
@@ -26,7 +26,7 @@ fn the_issue_revision_window_proposes_everything_and_issues_in_one_step() {
         "the window closes: {:?}",
         d.app.wb.revisions.issue
     );
-    assert_eq!(d.app.settings.initials, "TV", "the initials are remembered");
+    assert_eq!(d.app.settings.initials, "AB", "the initials are remembered");
     let project = d.app.backend.document().unwrap().project();
     let latest = project.latest_revision().unwrap();
     assert_eq!(
@@ -35,7 +35,7 @@ fn the_issue_revision_window_proposes_everything_and_issues_in_one_step() {
             latest.author.as_str(),
             latest.description.as_str()
         ),
-        ("A", "TV", "Motor M3 added")
+        ("A", "AB", "Motor M3 added")
     );
     assert!(
         project
@@ -103,7 +103,7 @@ fn the_title_block_prints_the_set_revision_after_an_issue() {
         .execute(novo_core::Command::IssueRevision {
             index: "A".into(),
             date: "2026-10-15".into(),
-            author: "TV".into(),
+            author: "AB".into(),
             description: String::new(),
             note: String::new(),
         })
@@ -135,7 +135,7 @@ fn changes_mode_marks_added_changed_and_removed_objects_since_a_revision() {
     let issued = d
         .app
         .backend
-        .issue_revision(None, "2026-10-15", "TV", "First");
+        .issue_revision(None, "2026-10-15", "AB", "First");
     d.app.changed_outside_canvas(&issued.unwrap().changes);
     let added = d.place("mcb3", 160.0, 48.0);
     d.app

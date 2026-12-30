@@ -1,7 +1,7 @@
 # TIN-211 fault scenario: the fault is planted in the live circuit (`plant`) and found with the Measure tool. Base: the motor starter example.
 format = 1
 id = "tin-fault-ctl-overload-contact"
-version = 1
+version = 2
 status = "early"
 kind = "challenge"
 title = "Fault: the relay has not tripped, yet no start"
@@ -19,6 +19,7 @@ topics = ["simulation", "live", "troubleshooting", "fault-finding", "measure"]
 needs = ["live-view"]
 next = ["tin-selfcheck-faults"]
 project = "@example"
+hide_live_colours = true
 page = "Control circuit"
 
 [[step]]
@@ -126,7 +127,7 @@ expect = { predicted_right = true }
 solve = [ { choose = 2 } ]
 [step.predict]
 options = ["The start button -S1", "The contactor -K1", "The relay -F2"]
-options_nl = ["De startknop -S1", "De contactor -K1", "Het overstroomrelais -F2"]
+options_nl = ["De startknop -S1", "De contactor -K1", "Het relais -F2"]
 answer = 2
 why = "The open reading was on the contact of -F2."
 why_nl = "De open meting zat op het contact van -F2."

@@ -2,13 +2,13 @@
 # step opens (`plant`). Base: the Gate 1 motor starter. The readings are what the Measure card shows.
 format = 1
 id = "tin-fault-earth-coil"
-version = 1
+version = 2
 status = "early"
 kind = "challenge"
 title = "Fault: start trips the control breaker"
 title_nl = "Fout: start schakelt de stuurautomaat uit"
-explain = "The conductor from start to the coil (-S1:14, -K1:14, -K1:A1) touched protective earth. At rest nothing showed, because that conductor carries no voltage until start is pressed. With the supply isolated, the meter read 1 ohm from -K1:A1 to PE and open from -S1:13 to PE, so the fault sits after the start contact, not before it."
-explain_nl = "De geleider van start naar de spoel (-S1:14, -K1:14, -K1:A1) raakte de beschermingsaarde. In rust was niets te zien, omdat die geleider pas spanning krijgt als je op start drukt. Met de voeding afgeschakeld mat de meter 1 ohm van -K1:A1 naar PE en open van -S1:13 naar PE, dus de fout zit na het startcontact en niet ervoor."
+explain = "The wiring from start to the coil (-S1:14, -K1:14, then through the overload contact -F2 95-96 to -K1:A1) touched protective earth at the coil terminal. At rest nothing showed, because that conductor carries no voltage until start is pressed. With the supply isolated, the meter read 1 ohm from -K1:A1 to PE and open from -S1:13 to PE, so the fault sits after the start contact, not before it."
+explain_nl = "De bedrading van start naar de spoel (-S1:14, -K1:14, dan via het overbelastingscontact -F2 95-96 naar -K1:A1) raakte de beschermingsaarde bij de spoelklem. In rust was niets te zien, omdat die geleider pas spanning krijgt als je op start drukt. Met de voeding afgeschakeld mat de meter 1 ohm van -K1:A1 naar PE en open van -S1:13 naar PE, dus de fout zit na het startcontact en niet ervoor."
 summary = "Pressing start trips the control breaker. Use the meter with the supply isolated to find which side of the start contact touches earth, repair it and prove it."
 summary_nl = "Op start drukken schakelt de stuurautomaat uit. Gebruik de meter met de voeding afgeschakeld om te vinden welke kant van het startcontact aarde raakt, herstel het en bewijs het."
 track = "fault-finding"
@@ -20,6 +20,7 @@ topics = ["simulation", "live", "troubleshooting", "fault-finding", "earth fault
 needs = ["live-view"]
 next = ["tin-fault-earth-live"]
 project = "@example"
+hide_live_colours = true
 page = "Control circuit"
 
 [[step]]
@@ -139,10 +140,10 @@ id = "find"
 title = "Name the device"
 title_nl = "Noem het apparaat"
 text = """
-The earth is after the start contact: **-S1:14**, **-K1:14** and **-K1:A1** are one conductor, and the meter reads them alike. Use the report: where was the work done?
+The earth is after the start contact: **-S1:14**, **-K1:14** and **-K1:A1** are joined through the closed overload contact **-F2** (95-96), so the meter reads them alike and cannot say which wire the earth is on. Use the report: where was the work done?
 """
 text_nl = """
-De aardsluiting zit na het startcontact: **-S1:14**, **-K1:14** en **-K1:A1** zijn een geleider en de meter leest ze gelijk. Gebruik de melding: waar is gewerkt?
+De aardsluiting zit na het startcontact: **-S1:14**, **-K1:14** en **-K1:A1** zijn verbonden via het gesloten overbelastingscontact **-F2** (95-96), dus de meter leest ze gelijk en kan niet zeggen op welke draad de aarde zit. Gebruik de melding: waar is gewerkt?
 """
 how = ["Pick the device whose terminal was worked on."]
 how_nl = ["Kies het apparaat aan wiens klem gewerkt is."]
@@ -153,8 +154,8 @@ solve = [ { choose = 1 } ]
 options = ["The breaker -F3", "The contactor -K1", "The stop button -S0", "The motor -M1"]
 options_nl = ["De automaat -F3", "De contactor -K1", "De stopknop -S0", "De motor -M1"]
 answer = 1
-why = "The meter narrows the fault to one conductor, and the report names the terminals worked on: the coil of -K1. On a real job you would confirm it by lifting one end of the conductor at a time."
-why_nl = "De meter beperkt de fout tot een geleider en de melding noemt de klemmen waaraan gewerkt is: de spoel van -K1. In het echt bevestig je dat door steeds een uiteinde van de geleider los te nemen."
+why = "The meter narrows the fault to the coil side of the start contact, and the report names the terminals worked on: the coil of -K1. On a real job you would confirm it by lifting one end of a conductor at a time."
+why_nl = "De meter beperkt de fout tot de spoelkant van het startcontact en de melding noemt de klemmen waaraan gewerkt is: de spoel van -K1. In het echt bevestig je dat door steeds een uiteinde van een geleider los te nemen."
 
 [[step]]
 id = "repair"
@@ -225,11 +226,11 @@ solve = [ { command = "sim.defects" }, { repair = "*" }, { page = "Control circu
 
 [[step]]
 id = "report-back"
-title = "Write the report"
-title_nl = "Schrijf het rapport"
+title = "The fault report"
+title_nl = "Het storingsrapport"
 text = """
-Write four lines for your own file: start tripped -F3; an earth fault on the coil conductor; -K1; terminals repaired, meter reads OL, pump runs and holds. You can now split a short to earth with the meter at an open contact.
+Write four lines for your own file: start tripped -F3; an earth fault on the coil conductor; -K1; terminals repaired, meter reads OL, pump runs and holds. You can now split a short to earth with the meter at an open contact. Put it on paper or in your own notes: the program has no box for it, and Next finishes the lesson.
 """
 text_nl = """
-Noteer vier regels voor je eigen dossier: start schakelde -F3 uit; aardsluiting op de spoelgeleider; -K1; klemmen hersteld, meter leest OL, pomp draait en houdt. Je kunt nu een aardsluiting met de meter splitsen bij een open contact.
+Noteer vier regels voor je eigen dossier: start schakelde -F3 uit; aardsluiting op de spoelgeleider; -K1; klemmen hersteld, meter leest OL, pomp draait en houdt. Je kunt nu een aardsluiting met de meter splitsen bij een open contact. Zet het op papier of in je eigen aantekeningen: het programma heeft er geen vak voor en met Volgende sluit je de les af.
 """

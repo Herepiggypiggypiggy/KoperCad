@@ -441,6 +441,35 @@ enum End {
     Unsupported,
 }
 
+/// The motion a page belongs to, as its design names it.
+fn motion_of(page: &Page) -> Option<&'static str> {
+    ["bridge", "crab", "hoist"]
+        .into_iter()
+        .find(|m| page.module.contains(m))
+}
+
+/// The current a motion's motor breaker is set to, for the breaker that protects the whole motion:
+/// the figure its design decided. A page with a second motor breaker (main and fine-lift motor) is
+/// left unstated, because the design does not give each breaker its own figure.
+fn motor_setting(project: &CraneProject, page: &Page, device: &Device) -> Option<f64> {
+    if device.slot != "breaker.mpcb" || !["Q1", "Qd", "Qh"].contains(&device.id.as_str()) {
+        return None;
+    }
+    if page.devices.iter().any(|d| d.id == "Q2") {
+        return None;
+    }
+    let motion = motion_of(page)?;
+    let decision = &project
+        .decisions
+        .iter()
+        .find(|d| d.crane == page.crane && d.motion == motion)?
+        .decision;
+    decision
+        .get("protection_setting_a")
+        .or_else(|| decision.get("feed_breaker_setting_a"))?
+        .number
+}
+
 /// The section of a motion's power wire, from the wire size its design derived from the protection
 /// setting (our estimate): the wire has a power pin of a breaker, contactor, drive, main switch or
 /// motor at one end and a power pin or a terminal, rail or interruption at the other. Control wires
@@ -1028,16 +1057,16 @@ pub fn emit(
     let mut devices = String::new();
     let mut articles = String::new();
     let mut slots: BTreeSet<String> = BTreeSet::new();
+    let mut panels: BTreeSet<String> = BTreeSet::new();
     let mut drawing = String::new();
     let mut wiring = String::new();
     let _ = writeln!(
         example,
-        "schema = 1\nid = {}\nname = {}\ndescription = {}\nplant = {}\ncabinet = {}\nsupply_v = {:?}\nshort_circuit_ka = 10.0\ndefault_mm2 = 1.5\nreports = true\nsplit_fanouts = true\nroute_detours = true\n",
+        "schema = 1\nid = {}\nname = {}\ndescription = {}\nplant = {}\ncabinet = @CABINET@\nsupply_v = {:?}\nshort_circuit_ka = 10.0\ndefault_mm2 = 1.5\nreports = true\nsplit_fanouts = true\nroute_detours = true\n",
         q(&info.id),
         q(&info.name),
         q(&info.description),
         q(&info.plant),
-        q(&info.cabinet),
         info.supply_v
     );
     // What the cover sheets can be filled with from the answers: the rest is the engineer's.
@@ -1141,23 +1170,40 @@ pub fn emit(
                 };
                 slots.insert(kind.clone());
                 let article = format!("article = {}\n", q(&format!("GEN-{kind}")));
+                let location = location_of(&tag);
+                if is_panel(location) {
+                    panels.insert(location.to_owned());
+                }
                 let connector = if entry.connector {
                     "connector = true\n"
                 } else {
                     ""
                 };
                 // A junction or distribution block only passes the neutral on.
-                let carrier = if d.symbol == "junction_block"
+                let carrier = d.symbol == "junction_block"
                     || d.symbol == "junction_column"
-                    || d.slot == "distribution.block"
-                {
-                    "text_props = { \"crane.neutral\" = \"carrier\" }\n"
+                    || d.slot == "distribution.block";
+                // What is not in a panel, or is wired to one from the machine, never stands on a
+                // plate.
+                let field = !is_panel(location) || is_field_slot(kind);
+                let mut text_props = Vec::new();
+                if carrier {
+                    text_props.push("\"crane.neutral\" = \"carrier\"".to_owned());
+                }
+                if field {
+                    text_props.push(format!("{} = \"field\"", novo_layout::site::SITE_KEY));
+                }
+                let text_props = if text_props.is_empty() {
+                    String::new()
                 } else {
-                    ""
+                    format!("text_props = {{ {} }}\n", text_props.join(", "))
                 };
+                let props = motor_setting(project, page, d)
+                    .map(|a| format!("props = {{ setting_a = {a:?} }}\n"))
+                    .unwrap_or_default();
                 let _ = writeln!(
                     devices,
-                    "[[device]]\ntag = {}\ndescription = {}\n{article}{connector}{carrier}",
+                    "[[device]]\ntag = {}\ndescription = {}\n{article}{connector}{text_props}{props}",
                     q(&tag),
                     q(&d.note)
                 );
@@ -1329,8 +1375,14 @@ pub fn emit(
             let cable_tag = w.cable.as_deref().and_then(|key| {
                 let class = key.split(':').next().unwrap_or_default();
                 let of_class: Vec<_> = page_cables.iter().filter(|c| c.class == class).collect();
-                let c = of_class
-                    .get((w.cable_n.max(1) - 1) as usize)
+                // Several cables of one class on a page (two motors of one hoist): a wire that
+                // names the terminal device of one of them (`M:Xm2`) is a core of that cable.
+                let by_device = key
+                    .split_once(':')
+                    .filter(|_| w.cable_n == 0)
+                    .and_then(|(_, dev)| of_class.iter().find(|c| c.from == dev));
+                let c = by_device
+                    .or_else(|| of_class.get((w.cable_n.max(1) - 1) as usize))
                     .or(of_class.last())?;
                 (!c.name.is_empty()).then(|| {
                     (
@@ -1651,48 +1703,56 @@ pub fn emit(
             .count();
         let ip_column =
             ips.len() >= 3 && top_rails <= 2 && ips.iter().all(|n| !st.ip_under.contains_key(*n));
+        let ip_name = |n: &String| {
+            ipnames
+                .get(&(page.number, n.clone()))
+                .cloned()
+                .unwrap_or_else(|| format!("{}{}-{n}", page.function, page.location))
+        };
+        // A name written to the right of its point must end inside the frame.
+        let edge = profile.frame.origin_mm
+            + f64::from(profile.frame.ruler_columns) * profile.frame.column_width_mm
+            - 12.0;
         for (i, n) in ips.iter().copied().enumerate() {
+            let under = st
+                .ip_under
+                .get(n)
+                .filter(|r| !(below.contains_key(*r) && !not_below.contains(*r)))
+                .and_then(|r| rails.iter().position(|x| *x == r));
+            // A point in the row of its own takes its wire straight down: its pin is below and
+            // its name to the right. Points in a column or under a feed keep the pin on top.
+            let down = !ip_column && under.is_none();
+            let x = if ip_column {
+                profile.frame.origin_mm + IP_COLUMN_MM
+            } else if let Some(at) = under {
+                profile.frame.origin_mm + at as f64 * pitch + 2.0
+            } else {
+                let slot = profile.frame.origin_mm + (i + st.rails.len()) as f64 * pitch + 4.0;
+                let name = ip_name(n).chars().count() as f64 * 1.6 + 5.0;
+                slot.min(edge - name - 8.0 * (ips.len() - 1 - i) as f64)
+                    .max(profile.frame.origin_mm + 4.0)
+            };
+            // Neighbouring names are longer than the pitch, so they step down in three rows.
+            let step = if ip_column { i } else { i % 3 };
             let _ = writeln!(
                 drawing,
-                "[[element]]\nkind = \"interruption\"\npage = {}\nid = {}\nname = {}\nat = [{:?}, {:?}]\n",
+                "[[element]]\nkind = \"interruption\"\npage = {}\nid = {}\nname = {}\nat = [{x:?}, {:?}]\nleaves_down = {down}\n",
                 q(&pg),
                 q(&format!("p{}_ip_{n}", page.number)),
-                q(&ipnames
-                    .get(&(page.number, n.clone()))
-                    .cloned()
-                    .unwrap_or_else(|| format!("{}{}-{n}", page.function, page.location))),
-                if ip_column {
-                    profile.frame.origin_mm + IP_COLUMN_MM
-                } else {
-                    st.ip_under
-                        .get(n)
-                        .and_then(|r| rails.iter().position(|x| *x == r))
-                        .filter(|_| {
-                            st.ip_under
-                                .get(n)
-                                .is_some_and(|r| !(below.contains_key(r) && !not_below.contains(r)))
-                        })
-                        .map_or_else(
-                            || profile.frame.origin_mm + (i + st.rails.len()) as f64 * pitch + 4.0,
-                            |at| profile.frame.origin_mm + at as f64 * pitch + 2.0,
-                        )
-                },
-                // Neighbouring names are longer than the pitch, so they step down in three rows.
-                if ip_column {
-                    top + 16.0 + 10.0 * i as f64
-                } else {
-                    top + 16.0 + 10.0 * (i % 3) as f64
-                }
+                q(&ip_name(n)),
+                top + 16.0 + 10.0 * step as f64
             );
         }
         line_up_terminals(&mut st, sheet_right);
         for (id, (strip, name, x, y)) in &st.term_elems {
+            // A strip stands on the plate of the crane's main panel.
             let tag = format!(
-                "{}{}{strip}",
+                "{}{}P1{strip}",
                 info.plant,
                 crane_location(page.crane, profile)
             );
             *strip_blocks.entry(tag.clone()).or_insert(0usize) += 1;
+            panels.insert(location_of(&tag).to_owned());
             term_keys.insert(id.clone(), format!("{tag}:{name}"));
             let _ = writeln!(
                 drawing,
@@ -1745,7 +1805,7 @@ pub fn emit(
         let _ = writeln!(
             example,
             "[[page]]\nname = \"OP\"\ntitle = \"Open points\"\nstructure = {}\n{}\n",
-            q(&format!("{}{}", info.plant, info.cabinet)),
+            q(&format!("{}@OPEN_POINTS@", info.plant)),
             page_facts(profile)
         );
         let _ = writeln!(
@@ -1791,7 +1851,24 @@ pub fn emit(
             q(&format!("{descr}; length to be confirmed"))
         );
     }
-    let cabinet = "free_space = 0.2\nduct_allowance = 0.2\nauto_entries = false\n".to_owned();
+    // The example's cabinet is the first panel; every further panel is its own enclosure.
+    let panels = panel_order(&panels);
+    let main = panels.first().unwrap_or(&info.cabinet);
+    example = example
+        .replacen("@CABINET@", &q(main), 1)
+        .replace("@OPEN_POINTS@", main);
+    // The room in front is a planning assumption: a wide door (the biggest stock sizes) swings
+    // through more than the default 800 mm.
+    let mut cabinet =
+        "free_space = 0.2\nduct_allowance = 0.2\nauto_entries = false\nfront_clearance_mm = 1600.0\nducted_only = true\n"
+            .to_owned();
+    for location in panels.iter().skip(1) {
+        let _ = writeln!(
+            cabinet,
+            "\n[[section]]\nlocation = {}\nstandalone = true",
+            q(location)
+        );
+    }
     out.texts = Some(SpecTexts {
         example,
         devices,
@@ -1932,6 +2009,42 @@ fn end_text(e: &End, page: &Page) -> Option<String> {
 
 fn crane_location(crane: u32, profile: &StandardProfile) -> String {
     super::naming::location(crane, 0, profile).unwrap_or_default()
+}
+
+/// The location (`+A1P1`) of a full tag (`=WSUP+A1P1-Q01b`).
+fn location_of(tag: &str) -> &str {
+    let from = tag.find('+').unwrap_or(tag.len());
+    let rest = &tag[from..];
+    &rest[..rest.find('-').unwrap_or(rest.len())]
+}
+
+/// Whether a location is a control panel (`+A1P1`, `+A1H1P1`) and not an operator box (`+A1OP1`),
+/// a hoist unit or the crane itself.
+fn is_panel(location: &str) -> bool {
+    let head = location.trim_end_matches(|c: char| c.is_ascii_digit());
+    head.len() < location.len() && head.ends_with('P') && !head.ends_with("OP")
+}
+
+/// Part slots that are machine parts wired to the panel, whatever location the drawing gives them.
+fn is_field_slot(slot: &str) -> bool {
+    [
+        "limit.",
+        "motor",
+        "brake",
+        "ptc_chain",
+        "horn",
+        "plug.",
+        "blackbox_",
+    ]
+    .iter()
+    .any(|p| slot.starts_with(p))
+}
+
+/// The crane's main panel first, then crab cabinets and further panels.
+fn panel_order(panels: &BTreeSet<String>) -> Vec<String> {
+    let mut all: Vec<String> = panels.iter().cloned().collect();
+    all.sort_by_key(|l| (l.contains('H'), l.clone()));
+    all
 }
 
 /// The terminal rows of one page with their allocated numbers, in page order.

@@ -51,7 +51,7 @@ pub struct Proposal {
     pub notes: Vec<String>,
 }
 
-fn key_name(symbol: &SymbolInstance) -> &str {
+pub(crate) fn key_name(symbol: &SymbolInstance) -> &str {
     symbol.symbol.0.rsplit('/').next().unwrap_or_default()
 }
 
@@ -61,13 +61,13 @@ fn is_break(symbol: &SymbolInstance) -> bool {
     name == "nc" || name.starts_with("nc_") || is_break_contact(&symbol.symbol.0) == Some(true)
 }
 
-fn is_relay(symbol: &SymbolInstance) -> bool {
+pub(crate) fn is_relay(symbol: &SymbolInstance) -> bool {
     let mut parts = symbol.symbol.0.rsplit('/');
     let name = parts.next().unwrap_or_default();
     parts.next() == Some("safety") && name.starts_with("relay")
 }
 
-fn tag_of(project: &Project, id: DeviceId) -> String {
+pub(crate) fn tag_of(project: &Project, id: DeviceId) -> String {
     project
         .device(id)
         .map(|d| d.tag.to_string())
@@ -75,7 +75,7 @@ fn tag_of(project: &Project, id: DeviceId) -> String {
 }
 
 /// Pin names grouped by what they are for.
-fn pin_group(name: &str) -> PinGroup {
+pub(crate) fn pin_group(name: &str) -> PinGroup {
     let n = name.to_ascii_uppercase();
     match n.as_str() {
         "S34" | "S33" | "S35" => PinGroup::Reset,
@@ -88,7 +88,7 @@ fn pin_group(name: &str) -> PinGroup {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum PinGroup {
+pub(crate) enum PinGroup {
     Channel(u8),
     Output,
     Reset,
@@ -96,7 +96,7 @@ enum PinGroup {
 }
 
 /// The other devices with a pin on `net`, apart from `own`.
-fn devices_on(
+pub(crate) fn devices_on(
     project: &Project,
     netlist: &Netlist,
     net: NetId,
@@ -115,7 +115,11 @@ fn devices_on(
         .collect()
 }
 
-fn net_of_pin(netlist: &Netlist, symbol: &SymbolInstance, index: usize) -> Option<NetId> {
+pub(crate) fn net_of_pin(
+    netlist: &Netlist,
+    symbol: &SymbolInstance,
+    index: usize,
+) -> Option<NetId> {
     netlist.net_of(Endpoint::pin(symbol.id, u16::try_from(index).ok()?))
 }
 
@@ -128,7 +132,7 @@ fn is_sensor(class: Class, symbol: &SymbolInstance) -> bool {
 
 /// Devices reached from `start` nets over series two-pin contacts, fuses and
 /// terminals, breadth first, up to `depth` hops; the coil devices found.
-fn coils_from(
+pub(crate) fn coils_from(
     project: &Project,
     netlist: &Netlist,
     relay: DeviceId,
@@ -345,7 +349,7 @@ pub fn propose(project: &Project) -> Vec<Proposal> {
                         Class::Fuse | Class::FuseSwitch | Class::Breaker
                     ) {
                         found = true;
-                        guards.extend(project.rated_current_a(device));
+                        guards.extend(crate::calc_checks::rating_a(project, device));
                     }
                 }
             }
@@ -429,7 +433,7 @@ pub fn propose(project: &Project) -> Vec<Proposal> {
     out
 }
 
-fn is_flag(project: &Project, device: DeviceId, key: &str) -> bool {
+pub(crate) fn is_flag(project: &Project, device: DeviceId, key: &str) -> bool {
     let truthy = |v: &novo_core::Value| match v {
         novo_core::Value::Bool(b) => *b,
         novo_core::Value::Int(i) => *i != 0,

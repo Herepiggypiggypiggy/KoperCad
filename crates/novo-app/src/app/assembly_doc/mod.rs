@@ -417,10 +417,13 @@ fn record_form(
         .spacing([10.0, 4.0])
         .show(ui, |ui| {
             ui.label("Name");
-            ui.add_sized([250.0, 22.0], egui::TextEdit::singleline(&mut form.by))
-                .widget_info(|| {
-                    egui::WidgetInfo::labeled(egui::WidgetType::TextEdit, true, "Record name")
-                });
+            ui.add_sized(
+                [field_w(ui), 22.0],
+                egui::TextEdit::singleline(&mut form.by),
+            )
+            .widget_info(|| {
+                egui::WidgetInfo::labeled(egui::WidgetType::TextEdit, true, "Record name")
+            });
             ui.end_row();
             ui.label("Date");
             ui.add_sized([120.0, 22.0], egui::TextEdit::singleline(&mut form.date));
@@ -428,7 +431,7 @@ fn record_form(
             if design {
                 ui.label("Reference");
                 ui.add_sized(
-                    [250.0, 22.0],
+                    [field_w(ui), 22.0],
                     egui::TextEdit::singleline(&mut form.reference),
                 )
                 .widget_info(|| {
@@ -444,10 +447,13 @@ fn record_form(
                 ui.end_row();
             }
             ui.label("Note");
-            ui.add_sized([250.0, 22.0], egui::TextEdit::singleline(&mut form.note))
-                .widget_info(|| {
-                    egui::WidgetInfo::labeled(egui::WidgetType::TextEdit, true, "Record note")
-                });
+            ui.add_sized(
+                [field_w(ui), 22.0],
+                egui::TextEdit::singleline(&mut form.note),
+            )
+            .widget_info(|| {
+                egui::WidgetInfo::labeled(egui::WidgetType::TextEdit, true, "Record note")
+            });
             ui.end_row();
         });
     ui.horizontal(|ui| {
@@ -472,87 +478,133 @@ fn record_form(
     win.form = Some(form);
 }
 
+/// A record field: 250 wide, less in a narrow pane (the label column stands beside it).
+fn field_w(ui: &egui::Ui) -> f32 {
+    (ui.clip_rect().width() - 110.0).clamp(120.0, 250.0)
+}
+
 const LIST_W: f32 = 450.0;
 const FORM_W: f32 = 370.0;
+
+/// Narrower than the two columns side by side (a docked pane): the picked item opens under its
+/// own row instead, so what it asks and its buttons stay where the person is looking.
+fn narrow(ui: &egui::Ui) -> bool {
+    ui.available_width() < LIST_W + FORM_W
+}
 
 fn design(ui: &mut egui::Ui, win: &mut AssemblyDocWindow, a: &Analysis, edits: &mut Vec<Edit>) {
     ui.label(novo_checks::assembly::verification::summary(&a.design));
     ui.add_space(4.0);
+    if narrow(ui) {
+        design_list(ui, win, a, edits, true);
+        if win.design_sel.is_none() {
+            ui.label("Pick an item to record it");
+        }
+        return;
+    }
     ui.horizontal_top(|ui| {
         ui.vertical(|ui| {
             ui.set_width(LIST_W);
-            for r in &a.design {
-                let selected = win.design_sel == Some(r.item.id);
-                let row = widgets::row(ui, selected, |ui| {
-                    ui.label(format!("{}  {}", r.item.clause, r.item.title));
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        ui.colored_label(status_color(r.status), r.status.label());
-                    });
-                });
-                if r.item.id == "temperature" {
-                    win.marks.push((
-                        "assembly.design.temperature",
-                        row.rect,
-                        "Temperature rise item",
-                        row.clicked(),
-                    ));
-                }
-                if row.clicked() {
-                    win.design_sel = Some(r.item.id);
-                }
-                if let Some(e) = &r.evidence {
-                    ui.colored_label(
-                        color(e.severity),
-                        format!("calculated (estimate): {}", e.text),
-                    );
-                }
-                if !r.gaps.is_empty() {
-                    ui.colored_label(
-                        crate::theme::ui_palette().warning,
-                        format!("record lacks {}", r.gaps.join(", ")),
-                    );
-                }
-            }
+            design_list(ui, win, a, edits, false);
         });
         ui.separator();
         ui.vertical(|ui| {
             ui.set_width(FORM_W);
-            let Some(id) = win.design_sel else {
+            if win.design_sel.is_none() {
                 ui.label("Pick an item to record it");
                 return;
-            };
-            let Some(row) = a.design.iter().find(|r| r.item.id == id) else {
-                return;
-            };
-            widgets::section_label(ui, &format!("{}  {}", row.item.clause, row.item.title));
-            ui.label(row.item.asks);
-            if id == "temperature" {
-                let b = ui.button("Calculate heat rise and keep");
-                b.widget_info(|| {
-                    egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "Calculate heat rise")
-                });
-                win.marks.push((
-                    "assembly.heat.keep",
-                    b.rect,
-                    "Calculate heat rise and keep",
-                    b.clicked(),
-                ));
-                if b.clicked() {
-                    edits.push(Edit::HeatCalc);
-                }
             }
-            let tag = (true, String::new(), id);
-            if win.form_for.as_ref() != Some(&tag) {
-                win.form = Some(
-                    row.record
-                        .as_ref()
-                        .map_or_else(|| Form::blank(&win.last_by), Form::from),
-                );
-                win.form_for = Some(tag);
-            }
-            record_form(ui, win, true, format!("{DESIGN_PREFIX}{id}"), edits);
+            design_detail(ui, win, a, edits);
         });
     });
+}
+
+fn design_list(
+    ui: &mut egui::Ui,
+    win: &mut AssemblyDocWindow,
+    a: &Analysis,
+    edits: &mut Vec<Edit>,
+    inline: bool,
+) {
+    for r in &a.design {
+        let selected = win.design_sel == Some(r.item.id);
+        let row = widgets::row(ui, selected, |ui| {
+            ui.label(format!("{}  {}", r.item.clause, r.item.title));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.colored_label(status_color(r.status), r.status.label());
+            });
+        });
+        if r.item.id == "temperature" {
+            win.marks.push((
+                "assembly.design.temperature",
+                row.rect,
+                "Temperature rise item",
+                row.clicked(),
+            ));
+        }
+        if row.clicked() {
+            win.design_sel = Some(r.item.id);
+        }
+        if let Some(e) = &r.evidence {
+            ui.colored_label(
+                color(e.severity),
+                format!("calculated (estimate): {}", e.text),
+            );
+        }
+        if !r.gaps.is_empty() {
+            ui.colored_label(
+                crate::theme::ui_palette().warning,
+                format!("record lacks {}", r.gaps.join(", ")),
+            );
+        }
+        if inline && win.design_sel == Some(r.item.id) {
+            ui.indent(("assembly_detail", r.item.id), |ui| {
+                design_detail(ui, win, a, edits);
+            });
+        }
+    }
+}
+
+/// What the picked design item asks, and its record.
+fn design_detail(
+    ui: &mut egui::Ui,
+    win: &mut AssemblyDocWindow,
+    a: &Analysis,
+    edits: &mut Vec<Edit>,
+) {
+    let Some(id) = win.design_sel else {
+        return;
+    };
+    let Some(row) = a.design.iter().find(|r| r.item.id == id) else {
+        return;
+    };
+    widgets::section_label(ui, &format!("{}  {}", row.item.clause, row.item.title));
+    ui.label(row.item.asks);
+    if id == "temperature" {
+        let b = ui.button("Calculate heat rise and keep");
+        b.widget_info(|| {
+            egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "Calculate heat rise")
+        });
+        win.marks.push((
+            "assembly.heat.keep",
+            b.rect,
+            "Calculate heat rise and keep",
+            b.clicked(),
+        ));
+        if b.clicked() {
+            edits.push(Edit::HeatCalc);
+        }
+    }
+    let tag = (true, String::new(), id);
+    if win.form_for.as_ref() != Some(&tag) {
+        win.form = Some(
+            row.record
+                .as_ref()
+                .map_or_else(|| Form::blank(&win.last_by), Form::from),
+        );
+        win.form_for = Some(tag);
+    }
+    record_form(ui, win, true, format!("{DESIGN_PREFIX}{id}"), edits);
 }
 
 fn routine_tab(
@@ -590,55 +642,92 @@ fn routine_tab(
     }
     ui.add_space(4.0);
     let unit = win.unit.trim().to_owned();
+    if narrow(ui) {
+        routine_list(ui, win, &rows, &unit, edits, true);
+        if win.routine_sel.is_none() {
+            ui.label("Pick an item to record it");
+        }
+        return;
+    }
     ui.horizontal_top(|ui| {
         ui.vertical(|ui| {
             ui.set_width(LIST_W);
-            for (item, rec) in &rows {
-                let selected = win.routine_sel == Some(item.id);
-                let p = crate::theme::ui_palette();
-                let (txt, col) = match rec {
-                    None => ("Open".to_owned(), p.warning),
-                    Some(r) if r.result == Outcome::Fail => ("Failed".to_owned(), p.error),
-                    Some(r) if !r.gaps(false).is_empty() => (
-                        format!("Incomplete: {}", r.gaps(false).join(", ")),
-                        p.warning,
-                    ),
-                    Some(r) => (r.result.label().to_owned(), p.success),
-                };
-                let row = widgets::row(ui, selected, |ui| {
-                    ui.label(format!("{}  {}", item.clause, item.title));
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        ui.colored_label(col, txt);
-                    });
-                });
-                if row.clicked() {
-                    win.routine_sel = Some(item.id);
-                }
-            }
+            routine_list(ui, win, &rows, &unit, edits, false);
         });
         ui.separator();
         ui.vertical(|ui| {
             ui.set_width(FORM_W);
-            let Some(id) = win.routine_sel else {
+            if win.routine_sel.is_none() {
                 ui.label("Pick an item to record it");
                 return;
-            };
-            let Some((item, rec)) = rows.iter().find(|(i, _)| i.id == id) else {
-                return;
-            };
-            widgets::section_label(ui, &format!("{}  {}", item.clause, item.title));
-            ui.label(item.checks);
-            let tag = (false, unit.clone(), id);
-            if win.form_for.as_ref() != Some(&tag) {
-                win.form = Some(
-                    rec.as_ref()
-                        .map_or_else(|| Form::blank(&win.last_by), Form::from),
-                );
-                win.form_for = Some(tag);
             }
-            record_form(ui, win, false, store::routine_key(&unit, id), edits);
+            routine_detail(ui, win, &rows, &unit, edits);
         });
     });
+}
+
+fn routine_list(
+    ui: &mut egui::Ui,
+    win: &mut AssemblyDocWindow,
+    rows: &[(&'static routine::Item, Option<Record>)],
+    unit: &str,
+    edits: &mut Vec<Edit>,
+    inline: bool,
+) {
+    for (item, rec) in rows {
+        let selected = win.routine_sel == Some(item.id);
+        let p = crate::theme::ui_palette();
+        let (txt, col) = match rec {
+            None => ("Open".to_owned(), p.warning),
+            Some(r) if r.result == Outcome::Fail => ("Failed".to_owned(), p.error),
+            Some(r) if !r.gaps(false).is_empty() => (
+                format!("Incomplete: {}", r.gaps(false).join(", ")),
+                p.warning,
+            ),
+            Some(r) => (r.result.label().to_owned(), p.success),
+        };
+        let row = widgets::row(ui, selected, |ui| {
+            ui.label(format!("{}  {}", item.clause, item.title));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.colored_label(col, txt);
+            });
+        });
+        if row.clicked() {
+            win.routine_sel = Some(item.id);
+        }
+        if inline && win.routine_sel == Some(item.id) {
+            ui.indent(("assembly_routine_detail", item.id), |ui| {
+                routine_detail(ui, win, rows, unit, edits);
+            });
+        }
+    }
+}
+
+/// What the picked routine item checks, and its record for the unit.
+fn routine_detail(
+    ui: &mut egui::Ui,
+    win: &mut AssemblyDocWindow,
+    rows: &[(&'static routine::Item, Option<Record>)],
+    unit: &str,
+    edits: &mut Vec<Edit>,
+) {
+    let Some(id) = win.routine_sel else {
+        return;
+    };
+    let Some((item, rec)) = rows.iter().find(|(i, _)| i.id == id) else {
+        return;
+    };
+    widgets::section_label(ui, &format!("{}  {}", item.clause, item.title));
+    ui.label(item.checks);
+    let tag = (false, unit.to_owned(), id);
+    if win.form_for.as_ref() != Some(&tag) {
+        win.form = Some(
+            rec.as_ref()
+                .map_or_else(|| Form::blank(&win.last_by), Form::from),
+        );
+        win.form_for = Some(tag);
+    }
+    record_form(ui, win, false, store::routine_key(unit, id), edits);
 }
 
 fn devices(ui: &mut egui::Ui, a: &Analysis) {
@@ -721,7 +810,10 @@ fn devices(ui: &mut egui::Ui, a: &Analysis) {
         ui.colored_label(color(f.severity), format!("{}: {}", f.tag, f.message));
     }
     if a.loss_w > 0.0 {
-        ui.label(format!("Device losses stated: {} W", a.loss_w));
+        ui.label(format!(
+            "Device losses stated: {} W",
+            novo_util::fmt::trim_decimals(a.loss_w, 1)
+        ));
         if a.loss_unconfirmed > 0 {
             ui.weak(format!(
                 "{} of these figures are not confirmed: no second reader has checked them.",

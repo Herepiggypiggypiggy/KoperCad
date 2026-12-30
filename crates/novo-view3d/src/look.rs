@@ -80,6 +80,9 @@ pub const MARK_WARNING: Rgb = [0xD6, 0xA5, 0x5C];
 pub const MARK_MUTED: Rgb = [0x98, 0x96, 0x91];
 /// Copy of `SUCCESS`: a gap that keeps the clearance the parts ask for.
 pub const MARK_OK: Rgb = [0x7F, 0xB0, 0x86];
+/// What a build order step adds. The card says "shown in blue": the pale hover tint left a
+/// grey duct looking grey (FW-62).
+pub const BUILD_ADDED: Rgb = [0x2F, 0x7D, 0xE1];
 
 fn rgb3(c: crate::palette::Rgba) -> Rgb {
     [c[0], c[1], c[2]]
@@ -200,9 +203,9 @@ impl Look {
                 edge: rgb3(c.hover),
             },
             related: Highlight {
-                tint: rgb3(c.hover),
-                tint_amount: 0.15,
-                edge: rgb3(c.hover),
+                tint: BUILD_ADDED,
+                tint_amount: 0.75,
+                edge: BUILD_ADDED,
             },
             overlay: Overlay {
                 chip: c.label_chip,

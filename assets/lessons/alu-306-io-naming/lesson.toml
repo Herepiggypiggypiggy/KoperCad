@@ -35,10 +35,10 @@ id = "overview"
 title = "Open the PLC overview"
 title_nl = "Open het PLC-overzicht"
 text = """
-The overview lists the cards of the cabinet and what sits on each channel. This cabinet has a 16-channel input card, an 8-channel output card and an analog card.
+The overview lists the cards of the cabinet and which channels are drawn. This cabinet has a 16-channel input card, an 8-channel output card and an analog card.
 """
 text_nl = """
-Het overzicht toont de kaarten van de kast en wat op elk kanaal zit. Deze kast heeft een invoerkaart met 16 kanalen, een uitvoerkaart met 8 kanalen en een analoge kaart.
+Het overzicht toont de kaarten van de kast en welke kanalen getekend zijn. Deze kast heeft een invoerkaart met 16 kanalen, een uitvoerkaart met 8 kanalen en een analoge kaart.
 """
 how = [
   "Press {key:view.command_palette}, type plc overview and choose {ui:cmd.plc.overview}.",
@@ -74,8 +74,8 @@ solve = [ { command = "report.io" } ]
 
 [[step]]
 id = "predict-spares"
-title = "Predict: how many spares"
-title_nl = "Voorspel: hoeveel reserve"
+title = "Predict: two more sensors"
+title_nl = "Voorspel: twee sensoren erbij"
 text = """
 A card is full today. In a year the machine gets two more sensors. What is the cheapest way to cope?
 """

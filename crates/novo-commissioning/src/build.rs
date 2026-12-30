@@ -30,7 +30,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use novo_core::{DeviceTag, Project, Structure, WireId};
 use novo_layout::assembly::{Phase, WireJob, steps};
 use novo_layout::drill::Surface;
-use novo_reports::WireCutJob;
+use novo_reports::{WireClass, WireCutJob, on_main_circuit, wire_class};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -407,9 +407,11 @@ fn mm(v: f64) -> String {
     novo_layout::drill::mm(v)
 }
 
-/// The usual practice, not a reading of the schematic: green-yellow is
-/// protective earth, 2.5 mm² and up is power, the rest is control.
-fn circuit_rank(job: &WireCutJob) -> u8 {
+/// Protective earth is what the wire-it sheet calls earth (its potential or an
+/// end on a PE pin) or a green-yellow colour. The rest follows usual practice,
+/// not a reading of the schematic: 2.5 mm² and up is power, and so is a thinner
+/// wire on a motor or on a device's three main poles; else control.
+fn circuit_rank(project: &Project, job: &WireCutJob) -> u8 {
     let colour = job.colour.to_lowercase();
     // Whole words, so "grey pearl" is not earth.
     let words: Vec<&str> = colour
@@ -417,10 +419,13 @@ fn circuit_rank(job: &WireCutJob) -> u8 {
         .filter(|w| !w.is_empty())
         .collect();
     let has = |w: &str| words.contains(&w);
-    let earth = has("gnye") || has("pe") || (has("green") && has("yellow"));
+    let earth = has("gnye")
+        || has("pe")
+        || (has("green") && has("yellow"))
+        || wire_class(project, job) == WireClass::Earth;
     if earth {
         2
-    } else if job.cross_section_mm2.is_some_and(|s| s >= 2.5) {
+    } else if job.cross_section_mm2.is_some_and(|s| s >= 2.5) || on_main_circuit(project, job) {
         0
     } else {
         1
@@ -430,7 +435,7 @@ fn circuit_rank(job: &WireCutJob) -> u8 {
 fn circuit_name(rank: u8) -> &'static str {
     match rank {
         0 => "power",
-        2 => "earth",
+        2 => "green-yellow earth",
         _ => "control",
     }
 }
@@ -515,7 +520,7 @@ fn cabinet(project: &Project, enclosure: &Structure, jobs: &[WireCutJob]) -> Opt
         .iter()
         .filter(|j| here(&j.end_a.designation) || here(&j.end_b.designation))
         .collect();
-    mine.sort_by_key(|j| circuit_rank(j));
+    mine.sort_by_key(|j| circuit_rank(project, j));
     let wire_jobs: Vec<WireJob> = mine
         .iter()
         .map(|j| WireJob {
@@ -760,7 +765,18 @@ fn layout_steps(
             Phase::Wires => {
                 let job = mine[wire_at];
                 wire_at += 1;
-                wire_step(st, cx.enclosure, job, &device_numbers, &mut seen_wires)
+                let cable = job
+                    .cable
+                    .and_then(|id| cx.project.cable(id))
+                    .map(|c| c.tag.to_string());
+                wire_step(
+                    st,
+                    (cx.project, cx.enclosure),
+                    job,
+                    &device_numbers,
+                    &mut seen_wires,
+                    cable,
+                )
             }
             Phase::Labels => st.push(
                 BuildPhase::Labels,
@@ -833,10 +849,11 @@ fn device_step(
 /// A wire: its two ends, colour and cross-section, and the cautions.
 fn wire_step(
     st: &mut Steps,
-    enclosure: &Structure,
+    (project, enclosure): (&Project, &Structure),
     job: &WireCutJob,
     device_numbers: &[usize],
     seen_wires: &mut BTreeMap<u64, u64>,
+    cable: Option<String>,
 ) -> usize {
     let here = |designation: &str| {
         !enclosure.tag.location.is_empty()
@@ -871,8 +888,14 @@ fn wire_step(
             job.cross_section_mm2.map_or("?".to_owned(), mm)
         ));
     }
-    let estimate = novo_reports::is_estimate(&job.basis);
+    // A cable's core is cut and laid with its cable, not from the wire reels (B7-637).
+    let estimate = cable.is_none() && novo_reports::is_estimate(&job.basis);
     let mut caution = Vec::new();
+    if let Some(cable) = &cable {
+        caution.push(format!(
+            "A core of cable {cable}: it is laid with the cable, do not cut it as a panel wire."
+        ));
+    }
     if estimate {
         caution.push(format!(
             "The length is an estimate (basis: {}). Cut long and trim at the terminal.",
@@ -896,18 +919,22 @@ fn wire_step(
         } else {
             job.number.clone()
         },
-        format!(
-            "Cut {} mm and run the {} wire {}",
-            mm(job.cut_mm),
-            circuit_name(circuit_rank(job)),
-            if job.number.is_empty() {
-                String::new()
-            } else {
-                job.number.clone()
-            }
-        )
-        .trim_end()
-        .to_owned(),
+        match &cable {
+            Some(cable) => format!(
+                "Connect the {} wire {} from cable {cable}",
+                circuit_name(circuit_rank(project, job)),
+                job.number,
+            )
+            .replace("  ", " "),
+            None => format!(
+                "Cut {} mm and run the {} wire {}",
+                mm(job.cut_mm),
+                circuit_name(circuit_rank(project, job)),
+                job.number,
+            )
+            .trim_end()
+            .to_owned(),
+        },
         details,
         (!caution.is_empty()).then(|| caution.join(" ")),
         device_numbers.to_vec(),
