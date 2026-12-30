@@ -13,14 +13,20 @@
 //!   compared with them. They are plain data that a caller can replace. No norm text is copied.
 //! - A calculation aid, not a lifting-equipment design approval and not a certification.
 
+pub mod anti_collision;
+pub mod brake_cycle;
 pub mod brake_stop;
+pub mod cable_run;
 pub mod class_tables;
 pub mod crane_config;
 pub mod drive_design;
 pub mod duty_check;
 pub mod handover;
+pub mod inspection_book;
+pub mod load_spectrum;
 pub mod rope_wheel;
 pub mod rules_file;
+pub mod runway_clearance;
 pub mod travel;
 
 /// Whether a table or coefficient has been checked against the licensed standard.

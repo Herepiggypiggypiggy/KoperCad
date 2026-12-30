@@ -1,5 +1,6 @@
 @title Lesson walk by real input: Heat and air in 3D: the Simulate run (simulate-3d)
 @area Learn
+@auto_next
 # Hand-patched from `kopercad-cli lesson qa simulate-3d`: steps real input cannot do are marked and skipped. "Do it for me" is Skip: only steps marked NOT BY REAL INPUT use it.
 key ctrl+k
 wait 4

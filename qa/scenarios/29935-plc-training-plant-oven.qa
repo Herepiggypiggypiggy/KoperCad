@@ -1,0 +1,28 @@
+@title PLC program: the Training plants window runs an oven with a thermostat, the heater glows and the temperature column rises
+@area Simulate
+@env KOPERCAD_MENU_NAMES=1
+# Run the oven at 10x so it warms up within the scenario, then open the door.
+fresh
+wait 10
+open_starter_example
+wait 20
+key ctrl+k
+wait 6
+text Simulate PLC program
+wait 8
+key Enter
+wait 30
+click_text "Training plants…"
+wait 20
+click_text "Oven"
+wait 10
+click_text "▶ Run plant"
+wait 10
+click_text "10×"
+wait_s 6.0
+shot heating
+click_text "Door open"
+wait_s 3.0
+shot door-open
+expect "Temperature:"
+check_layout

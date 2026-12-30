@@ -36,6 +36,7 @@ mod place;
 mod poles;
 mod snap;
 mod strips;
+mod swap;
 mod transform;
 
 use self::connect::is_free;
@@ -58,6 +59,7 @@ use self::strips::next_interruption_name;
 use self::strips::strip_exists;
 use self::strips::strip_for;
 pub use self::strips::*;
+pub use self::swap::*;
 use self::transform::check_kept;
 pub use self::transform::*;
 

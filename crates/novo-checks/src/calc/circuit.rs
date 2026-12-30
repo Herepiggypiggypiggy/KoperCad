@@ -348,8 +348,42 @@ fn overload(rows: &mut Vec<Row>, design: &CircuitDesign, tables: &TableSet) -> O
     let iz = circuit
         .rating_with(tables)
         .map(|z| z * f64::from(cable.parallel.max(1)));
+    // Thinner than the table goes: it carries less than the smallest listed
+    // section, so a device or load above that fails for certain.
+    let smallest = tables.sections()[0];
+    let bound = (iz.is_none() && cable.section_mm2 < smallest)
+        .then(|| {
+            Circuit {
+                section_mm2: smallest,
+                ..circuit
+            }
+            .rating_with(tables)
+            .map(|z| z * f64::from(cable.parallel.max(1)))
+        })
+        .flatten()
+        .filter(|z| {
+            let inn = design.overload_setting_a.unwrap_or(design.device.rated_a);
+            !within(design.load_current_a, *z) || !within(inn, *z)
+        });
+    if let Some(z) = bound {
+        let inn = design.overload_setting_a.unwrap_or(design.device.rated_a);
+        rows.push(row(
+            Rule::CableRating,
+            "Overload",
+            Status::Fail,
+            Some(inn),
+            Some(z),
+            "A",
+            format!(
+                "{} mm² carries less than the {} A of {} mm², the smallest section in the table, but the device is rated {} A and the load draws {} A",
+                num(cable.section_mm2), num(z), num(smallest), num(inn), num(design.load_current_a)
+            ),
+        ));
+        return None;
+    }
     match iz {
         None => rows.push(unknown(
+
             Rule::CableRating,
             "Overload",
             &format!(

@@ -1,0 +1,28 @@
+@title A card opened by command during a lesson opens with its room: Protective devices shows its Time and Tolerance rows at 1366x768
+@area Learn
+# Fault lessons thread: the card arrived folded or cut under the Defects card; the other panes fold to their headers now.
+@sizes 1366x768
+key ctrl+k
+wait 4
+text "A leak to earth and a trip with no reason"
+wait 6
+key Enter
+wait 40
+key shift+l
+wait 20
+key ctrl+k
+wait 4
+text "defects"
+wait 6
+key Enter
+wait 20
+shot 1-defects
+key ctrl+k
+wait 4
+text "protective devices"
+wait 6
+key Enter
+wait 20
+shot 2-protect
+expect "Tolerance"
+expect "Restart lesson"

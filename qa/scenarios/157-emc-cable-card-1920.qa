@@ -21,7 +21,7 @@ wait 20
 click_sheet 40 94
 wait 12
 expect "Cable =A1+CAB-W2"
-expect "holds or it does not"
+expect "checked on the drawing"
 shot cable-card
 check_layout
 click 1640 72

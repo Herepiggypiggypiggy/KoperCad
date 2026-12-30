@@ -369,8 +369,17 @@ fn trim(v: f64) -> String {
     }
 }
 
-fn class_of(project: &Project, job: &WireCutJob) -> WireClass {
+/// Which pass a connection belongs to, by the rules of the wire-it sheet.
+pub fn wire_class(project: &Project, job: &WireCutJob) -> WireClass {
     use novo_checks::standards::Colour;
+    // A conductor on a pin marked PE is protective earth, even where the
+    // drawing states no colour and names no potential.
+    if [&job.end_a, &job.end_b]
+        .iter()
+        .any(|end| is_earth_pin(&end.designation))
+    {
+        return WireClass::Earth;
+    }
     let net = project.netlist();
     let potential = job
         .wires
@@ -386,6 +395,18 @@ fn class_of(project: &Project, job: &WireCutJob) -> WireClass {
         Colour::parse(&job.colour) == Some(Colour::GreenYellow),
         job.cross_section_mm2,
     )
+}
+
+/// Whether a designation such as `-X0:PE` or `-G1:PE2` ends on an earth pin.
+fn is_earth_pin(designation: &str) -> bool {
+    designation
+        .rsplit_once(':')
+        .and_then(|(_, pin)| {
+            pin.to_ascii_uppercase()
+                .strip_prefix("PE")
+                .map(str::to_owned)
+        })
+        .is_some_and(|rest| rest.chars().all(|c| c.is_ascii_digit()))
 }
 
 /// The pass of a wire from what the drawing says about it: the potential of
@@ -450,7 +471,7 @@ fn build(project: &Project) -> WireItPlan {
     let jobs = wire_cut_jobs(project);
     let capacity = duct_capacities_mm2(project);
     let names = duct_names(project);
-    let classes: Vec<WireClass> = jobs.iter().map(|j| class_of(project, j)).collect();
+    let classes: Vec<WireClass> = jobs.iter().map(|j| wire_class(project, j)).collect();
 
     // The shortest wire of each (class, track): tracks run shortest first.
     let mut shortest: BTreeMap<(WireClass, Option<u32>, u8), f64> = BTreeMap::new();
@@ -608,5 +629,18 @@ mod tests {
         assert_eq!(trim(10.0), "10");
         assert_eq!(trim(0.75), "0.75");
         assert_eq!(trim(2.504), "2.5");
+    }
+}
+
+#[cfg(test)]
+mod earth_pin_tests {
+    #[test]
+    fn only_a_pe_pin_is_an_earth_pin() {
+        for yes in ["=DOR+CAB-G1:PE", "-X0:pe", "-U1:PE2"] {
+            assert!(super::is_earth_pin(yes), "{yes}");
+        }
+        for no in ["-K1:13", "-X0:PEN1", "-PE1:1", "-B1:PERMIT"] {
+            assert!(!super::is_earth_pin(no), "{no}");
+        }
     }
 }

@@ -422,8 +422,9 @@ pub fn check(site: &Site) -> Vec<Finding> {
                         "SAF-01",
                         Severity::Error,
                         format!(
-                            "{n}: {}.{} is not a safety or signal-out port",
-                            i.name, p.id
+                            "{n}: {}, {} is not a safety or signal-out port",
+                            i.name,
+                            p.shown()
                         ),
                     ));
                 }

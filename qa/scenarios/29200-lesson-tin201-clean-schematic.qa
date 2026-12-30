@@ -23,21 +23,11 @@ wait 6
 wait 12
 shot 02-select-page-after
 check_layout
-note step 3 tidy
-expect "Tidy the wires"
-shot 03-tidy-card
-key ctrl+k
-wait 4
-text "Tidy routes"
-wait 6
-key Enter
-wait 6
+try click_text "Next"
 wait 12
-shot 03-tidy-after
-check_layout
-note step 4 snap
+note step 3 snap
 expect "Snap the parts to the grid"
-shot 04-snap-card
+shot 03-snap-card
 key ctrl+k
 wait 4
 text "Snap to grid"
@@ -45,15 +35,30 @@ wait 6
 key Enter
 wait 6
 wait 12
-shot 04-snap-after
+shot 03-snap-after
 check_layout
+try click_text "Next"
+wait 12
+note step 4 tidy
+expect "Tidy the wires"
+shot 04-tidy-card
+key ctrl+k
+wait 4
+text "Tidy routes"
+wait 6
+key Enter
+wait 6
+wait 12
+shot 04-tidy-after
+check_layout
+try click_text "Next"
+wait 12
 note step 5 habit
 expect "Make it a habit"
 shot 05-habit-card
 wait 12
 shot 05-habit-after
 check_layout
-wait_s 2
 try click_text "Next"
 wait 12
 shot 99-finished

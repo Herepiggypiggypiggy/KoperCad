@@ -1,0 +1,26 @@
+@title Order of switching: the Live card lists what a button press switched, and plays it on the drawing
+@sizes 1366x768 1920x1080
+@area Simulate
+fresh
+wait 30
+click_text "Open example"
+wait 30
+click_text "Open motor starter example"
+wait 10
+try click_text "Open"
+wait 90
+key PageDown
+wait 30
+key shift+l
+wait 30
+hold_text "Hold to press" #2
+wait 30
+release
+wait 30
+click_text "Order of switching"
+wait 30
+expect "Play slowly on the drawing"
+shot 01-list
+click_text "Play slowly on the drawing"
+wait 5
+shot 02-playing

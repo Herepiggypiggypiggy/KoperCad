@@ -169,11 +169,11 @@ text_nl = """
 De resultaatregel zegt dat de functie niet beoordeeld is: geen blok is gekoppeld aan een apparaat met gegevens. Een gewone PLC-ingang is geen veiligheidsingang, dus het logicablok heeft een fail-safe module of een veiligheidsrelais ervoor nodig.
 """
 how = [
-  "Read the result line under the blocks.",
+  "Scroll down in the Safety functions window and read the result line under the blocks.",
   "Read the logic block: its part has no device bound.",
 ]
 how_nl = [
-  "Lees de resultaatregel onder de blokken.",
+  "Schuif omlaag in het venster Safety functions en lees de resultaatregel onder de blokken.",
   "Lees het logicablok: het onderdeel heeft geen gekoppeld apparaat.",
 ]
 manual = "A reading step: the result line is read, nothing is changed."

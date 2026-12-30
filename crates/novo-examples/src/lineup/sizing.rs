@@ -92,10 +92,14 @@ fn build(i: usize) -> Size {
     let flc = FLC_A[i];
     let mpcb_a = *MPCB_A.iter().find(|a| **a >= flc).unwrap_or(&80.0);
     let contactor_a = *CONTACTOR_A.iter().find(|a| **a >= flc).unwrap_or(&80.0);
-    let mm2 = CABLES
+    // The thinner of the two rules is not enough: the section must also carry the rating of the
+    // protection breaker by the table of the design check (a motor protection breaker rated up to
+    // 80 A on 25 mm2 was flagged by the lineup's own check).
+    let by_load = CABLES
         .iter()
         .find(|(_, cap)| *cap >= 1.25 * flc)
         .map_or(25.0, |(m, _)| *m);
+    let mm2 = conductor_mm2(mpcb_a).map_or(by_load, |m| m.max(by_load));
     let mpcb_size = if mpcb_a <= 32.0 {
         (45.0, 97.0, 97.0)
     } else {

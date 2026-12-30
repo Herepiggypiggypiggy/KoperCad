@@ -1,6 +1,7 @@
 # KOP-408 Lifecycle and maintainability. Rules: PIPELINE.md section 10 (W-rules).
-# GAP (verified 2026-12-15): a changed motor current is not compared with the overload relay's
-# setting range by any check; the lesson tells the learner to compare it by hand.
+# This lesson keeps the design checks quiet, so never send the learner to Issues (LW-23): the
+# Calculations window is where the rating fault shows. No check reads the relay's setting range; the
+# learner compares it by hand.
 format = 1
 id = "kop408-retrofit"
 version = 1
@@ -116,10 +117,12 @@ text_nl = """
 Typ in de Inspector, onder Calculation inputs, 6.5 bij Full-load current en druk op Enter. Dat is de plaatwaarde van de nieuwe, sterkere motor.
 """
 how = [
-  "Find Full-load current in the Inspector, click its box and type 6.5.",
+  "If Calculation inputs in the Inspector is folded, click its title to open it.",
+  "Find Full-load current, click its box and type 6.5.",
   "Press Enter to confirm.",
 ]
 how_nl = [
+  "Is Calculation inputs in de Inspector dichtgeklapt, klik dan op de titel.",
   "Zoek Full-load current in de Inspector, klik op het vak en typ 6.5.",
   "Druk op Enter om te bevestigen.",
 ]
@@ -187,10 +190,10 @@ id = "ripple"
 title = "Open the calculations"
 title_nl = "Open de berekeningen"
 text = """
-A bigger motor touches the overload relay, the contactor, the cable and the supply. Open the calculations and compare 6.5 A with the setting range printed on the overload relay -F2 yourself: no check does that comparison for you.
+A bigger motor touches the relay, the contactor, the cable and the supply. Calculations now says under =A1+CAB-F2: "the load draws 6.5 A but the device is rated 5 A" (scroll down in it). Then click -F2, click Inspector to open it and scroll to Relay setting min and max under Calculation inputs. 6.5 A is above that range and no check reads it: order another relay.
 """
 text_nl = """
-Een grotere motor raakt het overstroomrelais, de contactor, de kabel en de voeding. Open de berekeningen en vergelijk 6.5 A zelf met het instelbereik op het overstroomrelais -F2: geen controle doet die vergelijking voor je.
+Een grotere motor raakt relais, contactor, kabel en voeding. In Calculations staat nu onder =A1+CAB-F2: "the load draws 6.5 A but the device is rated 5 A" (scrol daarin omlaag). Klik dan op -F2, klik op Inspector om die te openen en scrol naar Relay setting min en max onder Calculation inputs. 6.5 A ligt erboven en geen controle leest dat: bestel een ander relais.
 """
 how = [
   "Press {key:view.command_palette}, type calculations and press Enter.",
@@ -199,12 +202,13 @@ how_nl = [
   "Druk op {key:view.command_palette}, typ calculations en druk op Enter.",
 ]
 hints = [
-  "The setting range is printed on the relay and listed in its part data in the parts library.",
+  "The range is under Calculation inputs in the Inspector of -F2; scroll the Inspector to see both rows.",
 ]
 hints_nl = [
-  "Het instelbereik staat op het relais en in de onderdeelgegevens in de onderdelenbibliotheek.",
+  "Het bereik staat onder Calculation inputs in de Inspector van -F2; scrol de Inspector om beide regels te zien.",
 ]
 expect = { command = "check.calculations" }
+pause = true
 solve = [ { command = "check.calculations" } ]
 
 [[step]]

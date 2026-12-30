@@ -219,7 +219,18 @@ pub(super) const ENTRIES: &[Aliases] = &[
     nl(
         "project.languages",
         &[],
-        &["rapporttaal", "taal", "vertalingen", "pdf taal"],
+        &[
+            "rapporttaal",
+            "taal",
+            "vertalingen",
+            "pdf taal",
+            "tekening vertalen",
+        ],
+    ),
+    nl(
+        "project.title_block",
+        &[],
+        &["titelblok", "stempel", "tekeningkader", "bedrijfsnaam"],
     ),
     nl("file.save_as", &[], &["opslaan als"]),
     nl("file.close", &[], &["project sluiten", "sluiten"]),

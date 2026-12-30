@@ -1,0 +1,27 @@
+@title The picker's Terminal clicked into a through wire is a feed-through terminal
+@area Schematic
+@sizes 1366x768 1920x1080
+# PW-A-034: one-ended, both halves of the wire ended on the same side and the field cable had nowhere to land.
+click_text "New project"
+wait 20
+double_click 700 250
+wait 5
+move 700 550
+wait 5
+double_click 700 550
+wait 10
+key Escape
+wait 4
+shot wire
+key q
+text "terminal"
+key Return
+wait 4
+click 700 400
+wait 10
+shot placed
+key Escape
+wait 6
+shot terminal-in-wire
+expect_scene "-X1"
+check_layout

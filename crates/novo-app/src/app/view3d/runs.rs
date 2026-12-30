@@ -820,7 +820,7 @@ fn duct_body(ui: &mut egui::Ui, d: &DuctRuns<'_>) -> Asked {
     ui.horizontal(|ui| {
         ui.strong(match d.fill {
             Some(u) => u.place.clone(),
-            None => format!("Duct {}", d.rail),
+            None => "A duct".to_owned(),
         });
         if ui
             .small_button("Unpick")

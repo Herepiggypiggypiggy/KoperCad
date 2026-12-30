@@ -34,7 +34,7 @@ use crate::tx::Tx;
 pub struct Project {
     pub(crate) info: ProjectInfo,
     pub(crate) next_id: u64,
-    pub(crate) revision: u64,
+    pub(crate) revision: EditCount,
     pub(crate) pages: BTreeMap<PageId, Page>,
     pub(crate) devices: BTreeMap<DeviceId, Device>,
     pub(crate) symbols: BTreeMap<SymbolId, SymbolInstance>,
@@ -56,6 +56,22 @@ pub struct Project {
     index: Index,
     netlist_cache: NetlistCache,
     derived_cache: DerivedCache,
+}
+
+/// The low bits of [`Project::revision`] count edits; the bits above say which project it is.
+const EDIT_BITS: u32 = 24;
+
+/// What [`Project::revision`] returns. Every new project (created or loaded) starts on a number
+/// of its own, so a view that kept something for one project's revision can never take another
+/// project for it. A clone keeps the number: it has the same content until it is edited.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct EditCount(u64);
+
+impl Default for EditCount {
+    fn default() -> Self {
+        static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        Self(NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed) << EDIT_BITS)
+    }
 }
 
 /// The page ids in reading order, kept by [`Project::pages_in_order`].
@@ -172,11 +188,11 @@ pub struct PageContents {
     pub wires: Vec<WireId>,
 }
 
-/// A panel: every page with the same location (`+BAY1G1`), whatever page
-/// group (`=20D41`) it is filed under. Those pages are one cabinet layout.
+/// A panel: every page with the same location (`+CAB1`), whatever page
+/// group (`=PUMP1`) it is filed under. Those pages are one cabinet layout.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Panel {
-    /// The location levels only, e.g. `+BAY1G1`.
+    /// The location levels only, e.g. `+CAB1`.
     pub location: DeviceTag,
     /// The page groups holding pages of the panel, in order; the empty
     /// tag stands for pages in no group.
@@ -194,7 +210,7 @@ pub const CONTENTS_GENERATOR: &str = "toc";
 /// set, ahead of the drawn pages.
 pub const FRONT_GENERATOR: &str = "front";
 
-/// The generator id of the contents list of one panel: `toc@+BAY1G1`. The
+/// The generator id of the contents list of one panel: `toc@+CAB1`. The
 /// part after the `@` is the panel's location levels, so the list follows
 /// the panel when it is renamed ([`Tx::rename_level`](crate::Tx::rename_level)).
 pub fn panel_contents_generator(location: &[String]) -> String {
@@ -206,7 +222,7 @@ pub fn panel_contents_generator(location: &[String]) -> String {
 }
 
 /// The panel (location levels only) a generator id lists, for
-/// `toc@+BAY1G1`; `None` for the project's contents list and for any other
+/// `toc@+CAB1`; `None` for the project's contents list and for any other
 /// generator.
 pub fn contents_scope(generator: &str) -> Option<DeviceTag> {
     let scope = generator
@@ -385,7 +401,7 @@ impl Project {
         }
         let value = result?;
         if !ops.is_empty() {
-            self.revision += 1;
+            self.revision.0 += 1;
         }
         Ok((
             value,
@@ -405,7 +421,7 @@ impl Project {
             }
         }
         if !transaction.is_empty() {
-            self.revision += 1;
+            self.revision.0 += 1;
         }
         Ok(())
     }
@@ -1013,10 +1029,18 @@ impl Project {
         &self.info
     }
 
-    /// Increases by one with every committed change (including undo and
-    /// redo). Views cache derived data, such as a [`Netlist`], against it.
+    /// Which project this is and how far it has been edited: increases by one with every
+    /// committed change (including undo and redo), and differs between two projects. Views cache
+    /// derived data, such as a [`Netlist`], against it. Not for showing or saving: see
+    /// [`Project::edit_count`].
     pub fn revision(&self) -> u64 {
-        self.revision
+        self.revision.0
+    }
+
+    /// How many committed changes this project has had since it was created or loaded. The
+    /// number to print or write to a file.
+    pub fn edit_count(&self) -> u64 {
+        self.revision.0 & ((1 << EDIT_BITS) - 1)
     }
 
     /// The id the next new object will get.
@@ -1531,7 +1555,7 @@ impl Project {
             .collect()
     }
 
-    /// The page groups (`=20D41`): the function levels of drawn pages and
+    /// The page groups (`=PUMP1`): the function levels of drawn pages and
     /// of structure nodes, in natural order unless [`PAGE_GROUP_ORDER`]
     /// says otherwise. Pages in no group are not listed.
     pub fn page_groups(&self) -> Vec<DeviceTag> {
@@ -1555,7 +1579,7 @@ impl Project {
     /// The panels (locations) of the project, in natural order. A panel
     /// exists once a page or a structure node has its location, so pages
     /// in different page groups under the same location share one panel:
-    /// `=20D41+BAY1G1` and `=21D21+BAY1G1` are the same cabinet layout.
+    /// `=PUMP1+CAB1` and `=PUMP2+CAB1` are the same cabinet layout.
     pub fn panels(&self) -> Vec<Panel> {
         let mut locations: Vec<DeviceTag> = self
             .pages
@@ -1851,7 +1875,7 @@ impl Project {
         let key = std::any::TypeId::of::<T>();
         let hit = self.derived_cache.0.lock().ok().and_then(|m| {
             m.get(&key)
-                .filter(|(revision, _)| *revision == self.revision)
+                .filter(|(revision, _)| *revision == self.revision.0)
                 .map(|(_, value)| value.clone())
         });
         if let Some(value) = hit.and_then(|v| v.downcast::<T>().ok()) {
@@ -1860,7 +1884,7 @@ impl Project {
         // Built outside the lock: `build` may ask for another derived result.
         let value = std::sync::Arc::new(build(self));
         if let Ok(mut m) = self.derived_cache.0.lock() {
-            m.insert(key, (self.revision, value.clone()));
+            m.insert(key, (self.revision.0, value.clone()));
         }
         value
     }
@@ -1872,7 +1896,7 @@ impl Project {
         let Ok(mut slot) = self.netlist_cache.0.lock() else {
             return std::sync::Arc::new(Netlist::build(self));
         };
-        if let Some(cached) = slot.as_ref().filter(|n| n.revision() == self.revision) {
+        if let Some(cached) = slot.as_ref().filter(|n| n.revision() == self.revision.0) {
             return cached.clone();
         }
         let built = std::sync::Arc::new(Netlist::build(self));

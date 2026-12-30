@@ -24,10 +24,10 @@ id = "intro"
 title = "One project, seven sections"
 title_nl = "Een project, zeven secties"
 text = """
-This project is a whole site: an incoming section and six feeder sections, **+CAB1** to **+CAB7**, with 36 motors on 14 pages. Nobody scrolls through that. You find things by where they belong.
+This project is a whole site: an incoming section and six feeder sections, **+CAB1** to **+CAB7**, with 36 motors on 20 pages. Nobody scrolls through that. You find things by where they belong.
 """
 text_nl = """
-Dit project is een heel terrein: een inkomende sectie en zes groepensecties, **+CAB1** tot **+CAB7**, met 36 motoren op 14 pagina's. Daar scrolt niemand doorheen. Je vindt dingen op de plek waar ze horen.
+Dit project is een heel terrein: een inkomende sectie en zes groepensecties, **+CAB1** tot **+CAB7**, met 36 motoren op 20 pagina's. Daar scrolt niemand doorheen. Je vindt dingen op de plek waar ze horen.
 """
 point = { ui = "outline.toggle" }
 
@@ -42,11 +42,11 @@ text_nl = """
 De Navigator is de inhoudsopgave van de installatie. Hij blijft uit de weg tot je erom vraagt.
 """
 how = [
-  "Click {ui:outline.toggle} in the top bar. If the Navigator is already open on the left, there is nothing to press.",
+  "Click the {ui:outline.toggle} in the top bar. If the Navigator is already open on the left, there is nothing to press.",
   "The Navigator opens on the left, on its Pages tab.",
 ]
 how_nl = [
-  "Klik op {ui:outline.toggle} in de bovenbalk. Staat de Navigator al open aan de linkerkant, dan is er niets om in te drukken.",
+  "Klik op de {ui:outline.toggle} in de bovenbalk. Staat de Navigator al open aan de linkerkant, dan is er niets om in te drukken.",
   "De Navigator opent links, op het tabblad Pages.",
 ]
 point = { ui = "outline.toggle" }
@@ -83,10 +83,10 @@ text_nl = """
 Groepensecties praten niet met elkaar. Een pagina verbindt ze met de inkomende sectie via een 24 V-koppeling. Hij staat bovenin, in +CAB1.
 """
 how = [
-  "Open the Navigator again with {ui:outline.toggle} if it closed. Then click 24 V control link to the feeder sections.",
+  "Open the Navigator again with the {ui:outline.toggle} if it closed. Then click 24 V control link to the feeder sections.",
 ]
 how_nl = [
-  "Open de Navigator opnieuw met {ui:outline.toggle} als hij dicht is. Klik dan op 24 V control link to the feeder sections.",
+  "Open de Navigator opnieuw met de {ui:outline.toggle} als hij dicht is. Klik dan op 24 V control link to the feeder sections.",
 ]
 hints = ["It is the second page of +CAB1, at the top of the list."]
 hints_nl = ["Het is de tweede pagina van +CAB1, bovenaan de lijst."]
@@ -99,18 +99,18 @@ id = "open-pumps"
 title = "Find a page by typing its name"
 title_nl = "Vind een pagina door zijn naam te typen"
 text = """
-In a plant of 14 pages you do not scroll: you type part of the name. The raw water pumps are in section +CAB2.
+In a plant of 20 pages you do not scroll: you type part of the name. The raw water pumps are in section +CAB2.
 """
 text_nl = """
-In een installatie van 14 pagina's scroll je niet: je typt een deel van de naam. De ruwwaterpompen zitten in sectie +CAB2.
+In een installatie van 20 pagina's scroll je niet: je typt een deel van de naam. De ruwwaterpompen zitten in sectie +CAB2.
 """
 how = [
-  "Open the Navigator again with {ui:outline.toggle} if it closed and click the filter field.",
+  "Open the Navigator again with the {ui:outline.toggle} if it closed and click the filter field.",
   "Type **water**. Only the matching pages stay. Click Raw water pumps 1.",
   "The page opens. Its devices carry the section in their tag, such as =SITE+CAB2-K11.",
 ]
 how_nl = [
-  "Open de Navigator opnieuw met {ui:outline.toggle} als hij dicht is en klik op het filterveld.",
+  "Open de Navigator opnieuw met de {ui:outline.toggle} als hij dicht is en klik op het filterveld.",
   "Typ **water**. Alleen de passende pagina's blijven staan. Klik op Raw water pumps 1.",
   "De pagina opent. De apparaten dragen de sectie in hun tag, zoals =SITE+CAB2-K11.",
 ]
@@ -148,18 +148,18 @@ id = "see-section"
 title = "Open the section on its plate"
 title_nl = "Open de sectie op zijn plaat"
 text = """
-The page belongs to a real cabinet. The Cabinet view opens the section of the page you are on.
+The page belongs to a real cabinet. The Cabinet view shows one section at a time, and you choose which one.
 """
 text_nl = """
-De pagina hoort bij een echte kast. De kastweergave opent de sectie van de pagina waar je op staat.
+De pagina hoort bij een echte kast. De kastweergave toont steeds één sectie, en je kiest welke.
 """
 how = [
-  "Click {ui:switcher.cabinet} at the top.",
-  "The plate of +CAB2 opens with its devices placed.",
+  "Click Cabinet at the top.",
+  "If another plate opens, choose **+CAB2** in the list at the top left. Its devices are placed.",
 ]
 how_nl = [
-  "Klik bovenaan op {ui:switcher.cabinet}.",
-  "De plaat van +CAB2 opent met zijn apparaten geplaatst.",
+  "Klik bovenaan op Cabinet.",
+  "Opent er een andere plaat, kies dan **+CAB2** in de lijst linksboven. De apparaten zijn geplaatst.",
 ]
 point = { ui = "switcher.cabinet" }
 expect = { command = "view.cabinet" }
@@ -176,10 +176,10 @@ text_nl = """
 Van weergave wisselen verandert de pagina niet waar je op stond, dus je kunt zo vaak heen en weer als je wilt.
 """
 how = [
-  "Click {ui:switcher.schematic}.",
+  "Click Schematic at the top.",
 ]
 how_nl = [
-  "Klik op {ui:switcher.schematic}.",
+  "Klik bovenaan op Schematic.",
 ]
 point = { ui = "switcher.schematic" }
 expect = { command = "view.schematic" }

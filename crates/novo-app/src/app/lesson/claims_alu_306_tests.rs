@@ -53,7 +53,7 @@ fn the_plc_cabinet_program_is_the_one_the_plc_lessons_read() {
     assert!(
         program.contains("IF reset AND estop_ok AND therm_ok AND air_ok THEN\n    fault := FALSE;")
     );
-    assert!(program.contains("run := (start OR run) AND stop_ok AND NOT fault;"));
+    assert!(program.contains("run := (started.Q OR run) AND stop_ok AND NOT fault;"));
     for out in [
         "conveyor",
         "mixer",
@@ -99,4 +99,54 @@ fn the_cogs_lesson_places_a_relay_tagged_k1_and_the_model_pairs_are_as_quoted() 
     ] {
         assert!(spec.contains(quoted), "the model no longer has {quoted}");
     }
+}
+
+/// Ledger row B7-1000: with the float wire broken the program does not stop the inlet. The no-flow
+/// timer only catches a missing supply, so the tank would overflow.
+#[test]
+fn a_broken_float_wire_keeps_the_inlet_open_and_the_no_flow_timer_does_not_stop_it() {
+    use novo_sim::program::{Program, Suite};
+    let program = Program::parse(include_str!(
+        "../../../../../examples/plc-cabinet/plc/program.st"
+    ))
+    .unwrap();
+    let suite = Suite::parse(
+        r#"
+        TEST "float wire broken, water flows"
+            SET %IX0.1 = TRUE
+            SET %IX0.5 = TRUE
+            SET %IX1.2 = TRUE
+            SET %IX1.3 = TRUE
+            SET %IX1.1 = FALSE
+            SET %IX1.0 = TRUE
+            SET %IX0.0 = TRUE
+            RUN 100 ms
+            SET %IX0.0 = FALSE
+            RUN 60 s
+            EXPECT %QX0.2 = TRUE
+            EXPECT %QX0.5 = FALSE
+        END_TEST
+        TEST "no water arrives: the timer does stop it"
+            SET %IX0.1 = TRUE
+            SET %IX0.5 = TRUE
+            SET %IX1.2 = TRUE
+            SET %IX1.3 = TRUE
+            SET %IX1.1 = FALSE
+            SET %IX1.0 = FALSE
+            SET %IX0.0 = TRUE
+            RUN 100 ms
+            SET %IX0.0 = FALSE
+            RUN 8 s
+            EXPECT %QX0.2 = FALSE
+            EXPECT %QX0.5 = TRUE
+        END_TEST
+        "#,
+    )
+    .unwrap();
+    let report = suite.run(&program);
+    assert!(report.all_passed(), "{}", report.to_text());
+    // The lesson says what the timer really does.
+    let lesson = include_str!("../../../../../assets/lessons/alu-306-failsafe-io/lesson.toml");
+    assert!(lesson.contains("so it catches a missing supply, not an overflow"));
+    assert!(!lesson.contains("a second, independent protection"));
 }

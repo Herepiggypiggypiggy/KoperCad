@@ -279,8 +279,6 @@ impl NovoApp {
         let mut export = None;
         let mut doc_action: Option<usize> = None;
         let mut tab_clicked: Option<&'static str> = None;
-        // Under the top bar: the window opened over the menu and the workspace tabs (R2B43-5).
-        super::panel::keep_below_bar(ctx);
         super::panel::dialog(ctx, "Safety functions", [700.0, 900.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
@@ -298,13 +296,17 @@ in the documentation.",
                      the table of ISO 13849-1; values can differ from SISTEMA. Check functions that \
                      matter with SISTEMA or the standard.",
                 );
+                if win.view == 0 {
+                    functions::result_line(ui, &project, &mut win.bound);
+                }
                 // The banner follows the route of the selected function.
                 let sil = win
                     .bound
                     .list
                     .get(win.bound.selected)
                     .is_some_and(|f| f.sil_route());
-                ui.colored_label(
+                super::dialog_ui::wrapped_line(
+                    ui,
                     crate::theme::ui_palette().warning,
                     if sil {
                         novo_safety::SIL_DISCLAIMER
@@ -353,11 +355,21 @@ in the documentation.",
                 ui.separator();
                 ui.add_space(12.0);
                 let view_before = win.view;
-                let (_, tab_rects) = widgets::segmented_with_rects(
-                    ui,
-                    &mut win.view,
-                    &["Functions and calculator", "Safe distance and stop"],
-                );
+                // Wrapping row: a docked window about 300 px wide is narrower than both tabs
+                // side by side, and a row that runs on makes the whole window scroll sideways.
+                let mut tab_rects = Vec::new();
+                ui.horizontal_wrapped(|ui| {
+                    for (i, label) in ["Functions and calculator", "Safe distance and stop"]
+                        .into_iter()
+                        .enumerate()
+                    {
+                        let response = widgets::segment(ui, label, win.view == i);
+                        tab_rects.push((response.rect, response.clicked()));
+                        if response.clicked() {
+                            win.view = i;
+                        }
+                    }
+                });
                 if win.view != view_before {
                     tab_clicked = Some(["safety.tab.functions", "safety.tab.distance"][win.view.min(1)]);
                 }
@@ -382,6 +394,17 @@ in the documentation.",
                     widgets::section_label(ui, "Calculator (not bound to devices)");
                     body(ui, &mut win, &mut copy);
                 }
+                // A control scrolled out of the pane gets no ring: it was drawn over
+                // whatever lies beside it, such as the lesson card (TW-1). The anchor
+                // stays, so "Do it for me" still reaches the control.
+                let seen = ui.clip_rect();
+                self.learn.scrolled_away = win
+                    .bound
+                    .anchors
+                    .iter()
+                    .map(|(_, rect, _)| *rect)
+                    .filter(|rect| !seen.contains(rect.center()))
+                    .collect();
             });
         for (id, rect, name) in std::mem::take(&mut win.bound.anchors) {
             self.anchor(id, rect, name);
@@ -466,15 +489,20 @@ in the documentation.",
 fn segment<T: Copy + PartialEq>(ui: &mut egui::Ui, value: &mut T, options: &[(T, &str)]) {
     let mut index = options.iter().position(|(v, _)| v == value).unwrap_or(0);
     let labels: Vec<&str> = options.iter().map(|(_, l)| *l).collect();
+    functions::wrap_before(ui, 190.0);
     if widgets::segmented(ui, &mut index, &labels) {
         *value = options[index].0;
     }
 }
 
 fn body(ui: &mut egui::Ui, win: &mut SafetyWindow, copy: &mut Option<String>) {
-    egui::ScrollArea::vertical().show(ui, |ui| {
+    // The bar is drawn beside the content; leaving room for it keeps this area from being a
+    // fraction of a point wider than the pane, which showed a sideways scrollbar for nothing.
+    let room = (ui.available_width() - ui.spacing().scroll.allocated_width() - 2.0).max(100.0);
+    let docked = super::panel::is_docked(ui.ctx(), "Safety functions");
+    let mut content = |ui: &mut egui::Ui| {
         widgets::section_label(ui, "Required performance level (risk graph, annex A)");
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label("Severity");
             segment(
                 ui,
@@ -499,7 +527,7 @@ fn body(ui: &mut egui::Ui, win: &mut SafetyWindow, copy: &mut Option<String>) {
         });
         ui.strong(format!("Required: {}", pl_text(win.required())));
         widgets::section_label(ui, "Duty (for parts given by B10d)");
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label("Days per year");
             ui.add(
                 novo_theme::kit::NumberField::new(&mut win.days)
@@ -512,6 +540,7 @@ fn body(ui: &mut egui::Ui, win: &mut SafetyWindow, copy: &mut Option<String>) {
                     .range(0.1..=24.0)
                     .decimals(4),
             );
+            ui.end_row();
             ui.label("Cycle s");
             ui.add(
                 novo_theme::kit::NumberField::new(&mut win.cycle_s)
@@ -556,14 +585,25 @@ fn body(ui: &mut egui::Ui, win: &mut SafetyWindow, copy: &mut Option<String>) {
         if ui.button("Copy as text").clicked() {
             *copy = Some(win.text());
         }
-    });
+    };
+    // Docked, the pane scrolls the whole window: a scroll area of its own inside it drew its
+    // bar beside the content and made the pane 10 px wider than offered (a sideways bar).
+    if docked {
+        content(ui);
+    } else {
+        egui::ScrollArea::vertical()
+            .max_width(room)
+            .show(ui, content);
+    }
 }
 
 fn parts(ui: &mut egui::Ui, id: (&str, usize), list: &mut Vec<PartInput>, nop: f64) {
     let mut remove = None;
     for (i, p) in list.iter_mut().enumerate() {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.add(egui::TextEdit::singleline(&mut p.name).desired_width(140.0));
+            // A segmented control is a group and does not wrap by itself.
+            functions::wrap_before(ui, 240.0);
             segment(
                 ui,
                 &mut p.basis,
@@ -572,6 +612,9 @@ fn parts(ui: &mut egui::Ui, id: (&str, usize), list: &mut Vec<PartInput>, nop: f
                     (PartBasis::B10d, "B10d (cycles)"),
                 ],
             );
+            // The field is a group of its own that does not wrap by itself: without this it ran
+            // past the pane when the row was nearly full, and the window scrolled sideways.
+            functions::wrap_before(ui, 130.0);
             ui.add(
                 novo_theme::kit::NumberField::new(&mut p.value)
                     .range(0.001..=1.0e9)
@@ -614,9 +657,10 @@ fn subsystem(
         .id_salt(("safety_subsystem", index, open_epoch()))
         .default_open(true)
         .show(ui, |ui| {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label("Name");
                 ui.add(egui::TextEdit::singleline(&mut s.name).desired_width(200.0));
+                functions::wrap_before(ui, 200.0);
                 ui.label("Category");
                 segment(
                     ui,
@@ -633,7 +677,7 @@ fn subsystem(
                     *remove = Some(index);
                 }
             });
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label("DCavg %");
                 ui.add(
                     novo_theme::kit::NumberField::new(&mut s.dc_percent)

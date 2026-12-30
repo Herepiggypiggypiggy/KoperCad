@@ -17,7 +17,8 @@
 use super::TableStatus;
 use super::class_tables::ClassTables;
 use super::crane_config::{
-    Assumptions, CraneInputs, Line, size_crane, spectrum_steps, standard_motor_kw,
+    Assumptions, CraneInputs, Line, size_crane, spectrum_steps, standard_motor_covers,
+    standard_motor_kw,
 };
 use crate::Fidelity;
 use crate::error::{self, InputError};
@@ -309,7 +310,11 @@ pub fn check_duty(
     );
     add(
         "motor.next_size_kw",
-        "Next standard motor above the checked one",
+        if standard_motor_covers(motor_kw * 1.0001 + 0.0001) {
+            "Next standard motor above the checked one"
+        } else {
+            "Next standard motor: none listed is larger, largest shown"
+        },
         standard_motor_kw(motor_kw * 1.0001 + 0.0001),
         "kW",
         Fidelity::Model,
