@@ -3413,8 +3413,11 @@ fn a_cable_tag_on_a_short_upright_wire_stands_level_beside_it() {
     assert!(tag.bounds().max.x < 200.0, "left of the wire: {tag:?}");
 }
 
+/// Line ends, and labels as text, place and height.
+type Drawn = (Vec<(Vec2, Vec2)>, Vec<(String, Vec2, f32)>);
+
 /// The floor plan item of a page that holds only the bath or shower `wet`.
-fn wet_item(wet: &str) -> (Vec<(Vec2, Vec2)>, Vec<(String, Vec2, f32)>) {
+fn wet_item(wet: &str) -> Drawn {
     let mut doc = Document::default();
     let (page, _) = doc.transact("page", |tx| tx.add_page("1")).unwrap();
     for (key, value) in [

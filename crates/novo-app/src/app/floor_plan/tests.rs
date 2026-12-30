@@ -709,7 +709,6 @@ fn the_example_stands_where_it_was_drawn() {
         [(134.0, 74.0), (214.0, 74.0), (214.0, 154.0), (134.0, 154.0)]
     );
     let mut points: Vec<(i64, i64, String)> = plan::points(project, Some(page))
-        .into_iter()
         .map(|s| {
             let at = s.placement.origin;
             let letter = switching::group_of(s).unwrap_or("").to_owned();

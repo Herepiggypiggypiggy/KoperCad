@@ -145,7 +145,10 @@ fn direct_current_is_extra_low_up_to_120_v() {
         assert!(says(&bathroom(dc(121.0), None, rated, None), HIGH));
         assert!(says(&bathroom(dc(220.0), None, rated, None), HIGH));
         // The far side of the breaker counts as much as the line side.
-        assert!(says(&bathroom(dc(121.0), Some(dc(24.0)), rated, None), HIGH));
+        assert!(says(
+            &bathroom(dc(121.0), Some(dc(24.0)), rated, None),
+            HIGH
+        ));
         assert!(says(
             &bathroom(dc(24.0), Some(dc(121.0)), rated, None),
             HIGH
@@ -377,7 +380,7 @@ fn the_baths_of_a_page_are_kept_until_the_last_one_goes() {
 #[test]
 fn rooms_of_one_name_on_two_pages_stay_apart_in_the_materials_list() {
     let mut doc = Document::default();
-    let mut add = |doc: &mut Document, name: &str, rooms: &[plan::rooms::Room]| {
+    let add = |doc: &mut Document, name: &str, rooms: &[plan::rooms::Room]| {
         let (page, _) = page_with(
             doc,
             name,
