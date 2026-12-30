@@ -75,7 +75,7 @@ Hier valt niets te selecteren. De tabel verandert als de tekening verandert, dus
 """
 point = { area = { page = "Table of contents", x = 15, y = 27, w = 390, h = 90 } }
 note = [
-  { area = { page = "Table of contents", x = 336.9, y = 27, w = 66.6, h = 8 }, text = "Drawn or generated", text_nl = "Getekend of gegenereerd" },
+  { area = { page = "Table of contents", x = 282.5, y = 27, w = 35, h = 8 }, text = "Drawn or generated", text_nl = "Getekend of gegenereerd" },
 ]
 
 [[step]]
@@ -152,8 +152,8 @@ Je hebt niets bijgewerkt. De lijst volgt de tekening en loopt dus nooit achter.
 """
 point = { area = { page = "Device list", x = 15, y = 59, w = 390, h = 6 } }
 note = [
-  { area = { page = "Device list", x = 16.5, y = 59, w = 52, h = 6 }, text = "Next free tag", text_nl = "Eerstvolgende vrije tag" },
-  { area = { page = "Device list", x = 351.5, y = 59, w = 52, h = 6 }, text = "Page and column", text_nl = "Pagina en kolom" },
+  { area = { page = "Device list", x = 16, y = 59, w = 35, h = 6 }, text = "Next free tag", text_nl = "Eerstvolgende vrije tag" },
+  { area = { page = "Device list", x = 290.5, y = 59, w = 76, h = 6 }, text = "Page and column", text_nl = "Pagina en kolom" },
 ]
 
 [[step]]

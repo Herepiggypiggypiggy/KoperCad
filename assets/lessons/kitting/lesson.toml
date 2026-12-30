@@ -122,15 +122,17 @@ title = "Tell it what you hold"
 title_nl = "Zeg wat je hebt"
 text = """
 Open {ui:kitting.stock}: the bar lengths you buy, the saw cut, the offcut length you keep, the reel length, the share held back per reel, and the packs. Scroll down to **On hand**: it takes one item per line, such as "rail 1200 x2" or "wire 1.5 BK 37.5 m".
-**Save to project** keeps the settings in the project as one undo step.
+Type one item you hold, then press Save to project: the settings stay in the project as one undo step.
 """
 text_nl = """
 Open {ui:kitting.stock}: de staaflengtes die je koopt, de zaagsnede, de restlengte die je bewaart, de rollengte, het deel dat per rol achterblijft en de verpakkingen. Scroll naar **On hand** onderaan: het neemt één item per regel, zoals "rail 1200 x2" of "wire 1.5 BK 37.5 m".
-**Save to project** bewaart de instellingen in het project als één undo-stap.
+Typ één ding dat je hebt en druk op Save to project: de instellingen blijven in het project als één undo-stap.
 """
 point = { ui = "kitting.stock" }
-expect = { clicked = "kitting.stock" }
-manual = "No script opens a fold of the Kitting tab yet."
+how = ["Open {ui:kitting.stock}.", "Scroll down to **On hand** and type rail 1200 x2.", "Scroll back up and press Save to project."]
+how_nl = ["Open {ui:kitting.stock}.", "Scrol naar **On hand** en typ rail 1200 x2.", "Scrol terug omhoog en druk op Save to project."]
+expect = { signal = "kitting_stock_saved" }
+manual = "typing into the On hand list, which the replay cannot do"
 
 [[step]]
 id = "export"
