@@ -94,6 +94,7 @@ impl Run {
                     .position(|s| !done.contains(&s.id) && !skipped.contains(&s.id))
             })
             .unwrap_or(lesson.steps.len());
+        let (done, skipped, index) = rewind_live(&lesson, done, skipped, index);
         let phase = if index >= lesson.steps.len() {
             Phase::Finished
         } else {
@@ -312,6 +313,33 @@ impl Run {
             self.phase = Phase::Ticked;
         }
     }
+}
+
+/// The live view and its faults are gone when a lesson is opened again, so a step that reads
+/// them goes back to the first step that set them up, to be done again (PC2-182).
+fn rewind_live(
+    lesson: &Lesson,
+    mut done: Vec<String>,
+    mut skipped: Vec<String>,
+    index: usize,
+) -> (Vec<String>, Vec<String>, usize) {
+    let live = |i: usize| {
+        lesson
+            .steps
+            .get(i)
+            .and_then(|s| s.expect.as_ref())
+            .is_some_and(|c| c.reads_live_state())
+    };
+    let Some(first) = (0..index).find(|&i| live(i)).filter(|_| live(index)) else {
+        return (done, skipped, index);
+    };
+    let again: Vec<&str> = lesson.steps[first..]
+        .iter()
+        .map(|s| s.id.as_str())
+        .collect();
+    done.retain(|id| !again.contains(&id.as_str()));
+    skipped.retain(|id| !again.contains(&id.as_str()));
+    (done, skipped, first)
 }
 
 #[cfg(test)]
@@ -559,6 +587,50 @@ expect = { not = { tool = "wire" } }
         run.restart();
         assert!(run.skipped().is_empty());
         assert_eq!(run.progress(), (0, 4));
+    }
+
+    /// PC2-182: after a restart the live view and the planted fault are gone.
+    #[test]
+    fn resume_goes_back_to_where_the_live_view_was_switched_on() {
+        let toml = r#"
+format = 1
+id = "live-resume"
+version = 1
+title = "T"
+summary = "S"
+track = "x"
+
+[[step]]
+id = "on"
+title = "On"
+text = "t"
+expect = { live = true }
+
+[[step]]
+id = "read"
+title = "Read"
+text = "t"
+
+[[step]]
+id = "fault"
+title = "Fault"
+text = "t"
+expect = { all = [ { fault = "-M1" }, { coil_on = "-K1" } ] }
+
+[[step]]
+id = "name"
+title = "Name"
+text = "t"
+"#;
+        let lesson = Arc::new(Lesson::parse(toml).unwrap());
+        let done: Vec<String> = vec!["on".into(), "read".into()];
+        let run = Run::resume(lesson.clone(), &done, &[], Some("fault"));
+        assert_eq!(run.step().unwrap().id, "on");
+        assert!(run.done().is_empty());
+        // A step that does not read the live view stays where it was.
+        let run = Run::resume(lesson, &done, &[], Some("name"));
+        assert_eq!(run.step().unwrap().id, "name");
+        assert_eq!(run.done(), ["on", "read"]);
     }
 
     #[test]

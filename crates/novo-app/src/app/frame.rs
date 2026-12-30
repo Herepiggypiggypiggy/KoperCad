@@ -5,6 +5,10 @@ use super::*;
 impl NovoApp {
     /// Lays out one frame of the whole window.
     pub fn show(&mut self, ui: &mut egui::Ui) {
+        // Before any widget is drawn: the control a lesson step points at comes into view.
+        if let Some(id) = self.learn.scroll_next.take() {
+            crate::app::learn::ui::scroll_into_view(ui.ctx(), id);
+        }
         let ctx = ui.ctx().clone();
         // Escape that puts a drawing tool away (Connect, Place, ...) is the tool's, not the
         // live view's (walk R2B65-2).
@@ -17,8 +21,10 @@ impl NovoApp {
             self.start();
         }
         hold_typing_behind_a_click(&ctx);
+        leave_the_box_before_a_press_elsewhere(&ctx);
         tips::publish_keys(&ctx, &self.wb.keymap);
         self.sync_appearance(&ctx);
+        self.touch_hint(&ctx);
         self.fix_current_page();
         self.tick(&ctx);
         self.settings.last_open = self.backend.file();
@@ -26,6 +32,8 @@ impl NovoApp {
         self.update_title(&ctx);
 
         let mut picked: Vec<Action> = Vec::new();
+        // Esc with the finished lesson's panel up closes the panel and nothing else.
+        self.learn_cheer_escape(&ctx);
         self.escape_popups(&ctx);
         self.space_pan(&ctx);
         self.space_released(&ctx);
@@ -52,16 +60,20 @@ impl NovoApp {
         // it on a tab or a panel the key would be dropped without a word.
         if self.workspace() == workspace::Workspace::Schematic
             && !self.modal_open()
-            && self.wb.pointer.world.is_none()
             && !ctx.text_edit_focused()
             && self.wb.field.focus().is_none()
             && ctx.input(|i| i.key_pressed(egui::Key::Delete))
             && !self.selection().is_empty()
         {
-            self.message(
-                Level::Info,
-                "Delete acts on the drawing: move the pointer over the page, or use Edit > Delete",
-            );
+            if self.wb.pointer.world.is_none() {
+                self.message(
+                    Level::Info,
+                    "Delete acts on the drawing: move the pointer over the page, or use Edit > Delete",
+                );
+            } else if !commands.contains(&"edit.delete") {
+                // The editor reads this key itself, so a lesson waiting for it hears it here.
+                self.learn_command("edit.delete");
+            }
         }
         // Shift+D swings the 3D door; elsewhere it is not a command.
         let in_3d = self.workspace() == workspace::Workspace::View3d;
@@ -120,7 +132,9 @@ impl NovoApp {
                     || matches!(*id, "help.manual" | "help.context")
                     || *id == "view.3d"
                     // Live shows on the plate and the 3D view too.
-                    || (cabinet && *id == "sim.live")
+                    // Live goes to the schematic from anywhere: a lesson step says
+                    // "press Shift+L" whatever workspace the last lesson left (PC2-175).
+                    || *id == "sim.live"
                     || *id == "view.commissioning"
                     || id.starts_with("layout.")
                     || *id == "view.3d_door"
@@ -139,6 +153,8 @@ impl NovoApp {
                     || *id == "view.3d_hints"
                     || matches!(*id, "view.3d_hide" | "view.3d_isolate" | "view.3d_show_all")
                     || id.starts_with("heat.")
+                    // Live goes to the schematic by itself (PC2-175).
+                    || *id == "sim.live"
             });
         }
 
@@ -415,6 +431,7 @@ impl NovoApp {
         self.renumber_dialog(&ctx);
         self.plc_card_dialog(&ctx);
         self.plc_overview_window(&ctx);
+        self.plc_workbench_window(&ctx);
         // While a meter is out a click on a pin is a lead, not the start of a wire.
         if let Some(view) = self.canvas.schematic() {
             view.probing = self.wb.live.on && self.wb.live.measure.on;
@@ -833,6 +850,40 @@ impl NovoApp {
         } else {
             "Saved"
         }
+    }
+}
+
+/// A press outside the box being typed in takes the focus from it before anything is drawn.
+///
+/// A click on the drawing changes the selection as the button goes down, so the panel that
+/// held the box was gone before the box heard it had been left, and what was typed was thrown
+/// away without a word: a wire length typed and then a click on the sheet (CHW-89). With the
+/// focus taken first the box is drawn once more, still on the old selection, and commits.
+/// A press on a popup (a list of suggestions under a box) keeps the focus.
+pub(super) fn leave_the_box_before_a_press_elsewhere(ctx: &egui::Context) {
+    let Some(id) = ctx.memory(|m| m.focused()) else {
+        return;
+    };
+    let pressed = ctx.input(|i| {
+        i.events.iter().find_map(|e| match e {
+            egui::Event::PointerButton {
+                pos, pressed: true, ..
+            } => Some(*pos),
+            _ => None,
+        })
+    });
+    let Some(pos) = pressed else { return };
+    if egui::TextEdit::load_state(ctx, id).is_none() {
+        return;
+    }
+    let inside = ctx
+        .read_response(id)
+        .is_some_and(|r| r.interact_rect.contains(pos));
+    let on_popup = ctx
+        .layer_id_at(pos)
+        .is_some_and(|l| !matches!(l.order, egui::Order::Background | egui::Order::Middle));
+    if !inside && !on_popup {
+        ctx.memory_mut(|m| m.surrender_focus(id));
     }
 }
 

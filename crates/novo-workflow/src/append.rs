@@ -130,6 +130,22 @@ fn carry_cogs(tx: &mut Tx<'_>, source: &Project) -> Result<BTreeMap<String, Stri
     Ok(renamed)
 }
 
+/// The cable entry text with the cables after `cables` under their new tags.
+fn renamed_entry(text: &str, cables: &BTreeMap<String, String>) -> String {
+    let Some((head, tail)) = text.split_once(" cables ") else {
+        return text.to_owned();
+    };
+    let (list, rest) = match tail.split_once(' ') {
+        Some((l, r)) => (l, format!(" {r}")),
+        None => (tail, String::new()),
+    };
+    let list: Vec<&str> = list
+        .split(',')
+        .map(|t| cables.get(t).map_or(t, String::as_str))
+        .collect();
+    format!("{head} cables {}{rest}", list.join(","))
+}
+
 /// Copies the incoming supply's data (`supply.*` project properties: voltage, short-circuit
 /// current) where the target states none. Without a supply voltage nothing in the project
 /// powers up in the live view.
@@ -400,8 +416,10 @@ pub fn append_project(
         out.note(w.id, id);
     }
 
+    let mut cables = BTreeMap::new();
     for c in source.cables() {
         let tag = free_tag(tx.project(), moved(&c.tag, structure), &mut out.renamed);
+        cables.insert(c.tag.to_string(), tag.to_string());
         let part = c.part.map(|p| out.get(p)).transpose()?;
         let mut cores = c.cores.clone();
         for core in &mut cores {
@@ -415,6 +433,22 @@ pub fn append_project(
             ..c.clone()
         })?;
         out.note(c.id, id);
+    }
+
+    // A cable entry names its cables by tag, so the names follow the cables.
+    for s in source.structures() {
+        let id = out.get(s.id)?;
+        tx.update::<Structure>(id, |t| {
+            for (key, value) in &s.properties {
+                if key.starts_with("entry.")
+                    && let Value::Text(text) = value
+                    && t.properties.get(key) == Some(value)
+                {
+                    t.properties
+                        .insert(key.clone(), Value::Text(renamed_entry(text, &cables)));
+                }
+            }
+        })?;
     }
 
     for r in source.all::<Rail>() {

@@ -19,11 +19,16 @@
 pub mod actuator;
 pub mod bench;
 pub mod bottling;
+pub mod carpark;
 pub mod cells;
 pub mod demo;
 pub mod fault;
 pub mod flow;
 pub mod io;
+pub mod lift;
+pub mod mixer;
+pub mod pickplace;
+pub mod pneumatic;
 pub mod process;
 pub mod scene;
 pub mod sensor;

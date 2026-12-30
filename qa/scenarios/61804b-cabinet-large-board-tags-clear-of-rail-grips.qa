@@ -5,7 +5,7 @@
 # PW-B-071: rows of 18 mm breakers, where the first tag of a row was painted under the grip that moves the rail.
 open_starter_example
 wait 20
-install_addon qa/fixtures/addons/building-kit-0.2.0.kcaddon
+install_addon qa/fixtures/addons/building-kit-0.3.0.kcaddon
 key ctrl+k
 wait 6
 text Distribution board wizard
