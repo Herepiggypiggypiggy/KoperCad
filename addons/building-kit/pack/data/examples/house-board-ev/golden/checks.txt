@@ -1,3 +1,4 @@
+Info check.not_checked: 13 devices not checked for cable rating: no installation method on the wires
 Info check.unplaced_device: =HSE+FLD-E1 is not placed on a mounting plate
 Info check.unplaced_device: =HSE+FLD-E10 is not placed on a mounting plate
 Info check.unplaced_device: =HSE+FLD-E11 is not placed on a mounting plate

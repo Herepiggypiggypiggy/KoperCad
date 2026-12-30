@@ -14,8 +14,8 @@ use novo_core::{DeviceId, Netlist, Project, SymbolRole, Value, WireId};
 
 use crate::calc_basis::wire_basis;
 use crate::calc_checks::{
-    LENGTH_M, TRIP_CURVE, TRIP_FACTOR, device_number, device_text, protected_wires, supply_source,
-    wire_length, wire_section,
+    LENGTH_M, SETTING_MAX_A, TRIP_CURVE, TRIP_FACTOR, device_number, device_text, protected_wires,
+    stored_number, supply_source, wire_length, wire_section,
 };
 use crate::checks::{ampacity, protects_against_overload};
 
@@ -109,7 +109,7 @@ pub fn plan_inputs(project: &Project, netlist: &Netlist, ratings: bool) -> Vec<P
         let is_motor_protector = name.starts_with("motor_protection_breaker");
         // An overload relay does not clear short circuits: no breaking capacity or curve for it.
         let is_relay = name.starts_with("overload_relay");
-        let mut rated = device_number(project, device, "rated_current_a").filter(|a| *a > 0.0);
+        let mut rated = stored_number(project, device, "rated_current_a").filter(|a| *a > 0.0);
         if rated.is_none() && ratings {
             // What the device really carries: a stated load or a motor behind it. Other rated
             // devices on the net (an incoming breaker) only say what the wires can see.
@@ -182,6 +182,24 @@ pub fn plan_inputs(project: &Project, netlist: &Netlist, ratings: bool) -> Vec<P
                 Some(c) if own <= c + 1e-9 => a.min(c),
                 _ => a,
             });
+            // A motor protector is rated at the top of its setting range, not at the next standard
+            // size above it: it cannot be set higher. The wires behind it are still sized on the
+            // unclamped pick, so a part that is too small never makes a wire thinner; the starter
+            // check says when the motor does not fit the range.
+            let range_top = is_motor_protector
+                .then(|| device_number(project, device, SETTING_MAX_A))
+                .flatten()
+                .filter(|m| *m > 0.0);
+            let for_wires = pick;
+            let (pick, why) = match (pick, range_top) {
+                (Some(a), Some(top)) if a > top + 1e-9 => (
+                    Some(top),
+                    format!(
+                        "{why}; the part sets up to {top:.1} A only, so its rating is taken as that top of its range (estimate)"
+                    ),
+                ),
+                (pick, _) => (pick, why),
+            };
             if let Some(a) = pick {
                 out.push(Planned {
                     target: Target::Device(device),
@@ -189,7 +207,7 @@ pub fn plan_inputs(project: &Project, netlist: &Netlist, ratings: bool) -> Vec<P
                     value: Value::Float(a),
                     why,
                 });
-                rated = Some(a);
+                rated = for_wires.or(Some(a));
             }
         }
         if let Some(a) = rated {

@@ -29,7 +29,7 @@ impl NovoApp {
         };
         let id = egui::Id::new("feed_potential");
         // What is being typed stays; else the field follows the drawing.
-        let typing = ctx.memory(|m| m.has_focus(id));
+        let typing = crate::app::inspector::still_typing(ctx, id);
         let mut name = ctx
             .data_mut(|d| d.get_temp::<(SymbolId, String)>(id))
             .filter(|(of, _)| typing && *of == symbol)

@@ -532,3 +532,105 @@ fn a_breaker_on_an_extra_low_voltage_potential_is_not_judged() {
     let project = b.doc.project();
     assert!(study(project, &project.netlist()).is_empty());
 }
+
+/// Walk B PW-B-170: the device's own auxiliary contact switches a control
+/// circuit. Its wires are not part of the circuit the device protects.
+#[test]
+fn an_auxiliary_contact_of_the_device_does_not_lengthen_the_loop() {
+    let mut b = board(&[20.0], false);
+    let before = b.circuit().ik_a.unwrap();
+    let q = b.q;
+    b.doc
+        .transact("Aux", |tx| {
+            let page = tx.add_page("2")?;
+            let aux = tx.place_symbol(
+                page,
+                "iec/contacts/normally_closed",
+                Placement::at(Point::new(0.0, 0.0)),
+                pins(&["11", "12"]),
+                SymbolRole::Device {
+                    device: q,
+                    main: false,
+                },
+            )?;
+            let k = tx.add_device(DeviceTag::product("K9"), "")?;
+            let coil = put(tx, page, "iec/coils/coil", 40.0, &["A1", "A2"], &[], k);
+            cable(tx, Endpoint::pin(aux, 1), Endpoint::pin(coil, 0), 500.0)
+        })
+        .unwrap();
+    let after = b.circuit().ik_a.unwrap();
+    assert!(close(before, after, 0.01), "{before} A became {after} A");
+}
+
+/// A catalogue motor breaker states a setting range and no rated current. Its
+/// circuit is judged all the same: leaving it out made the Issues list name
+/// one breaker of three.
+#[test]
+fn a_breaker_that_states_only_a_setting_range_is_still_judged() {
+    let mut b = board(&[20.0], false);
+    let q = b.q;
+    b.doc
+        .transact("Setting range only", |tx| {
+            tx.set_property(q, "rated_current_a", None)?;
+            tx.set_property(q, "setting_min_a", Some(Value::Float(11.0)))?;
+            tx.set_property(q, "setting_max_a", Some(Value::Float(16.0)))
+        })
+        .unwrap();
+    b.info("plant.earthing", Value::Text("IT".into()));
+    b.info("plant.earth_electrode_ohm", 1000.0.into());
+    b.info("plant.it_first_fault_ma", 70.0.into());
+    let c = b.circuit();
+    assert_eq!(c.rated_a, 16.0, "the top of the setting range");
+    assert_eq!(c.status, Status::Fail, "{}", c.text);
+    let found = b.problems(ProblemKind::DisconnectionTime);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    let detail = found[0].detail.as_deref().unwrap_or_default();
+    assert!(detail.contains("top of the setting range"), "{detail}");
+}
+
+/// A device with no rating at all cannot be judged, and says so with what to
+/// fill in: silence reads as a pass.
+#[test]
+fn a_breaker_without_any_rating_is_listed_as_not_checked() {
+    let mut b = board(&[20.0], false);
+    let q = b.q;
+    b.doc
+        .transact("No rating", |tx| {
+            tx.set_property(q, "rated_current_a", None)
+        })
+        .unwrap();
+    let found = b.problems(ProblemKind::NotChecked);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    assert_eq!(found[0].severity, Severity::Info);
+    assert_eq!(
+        found[0].message,
+        "1 device not checked for earth fault, cable rating and selectivity: rated current missing"
+    );
+    let detail = found[0].detail.as_deref().unwrap_or_default();
+    assert!(detail.contains("Enter Rated current"), "{detail}");
+}
+
+/// A circuit the earth fault study cannot judge is listed with its reason.
+#[test]
+fn an_unknown_loop_is_listed_as_not_checked() {
+    let mut b = board(&[20.0], false);
+    assert!(
+        b.problems(ProblemKind::NotChecked)
+            .iter()
+            .all(|p| !p.message.contains("earth fault"))
+    );
+    b.doc
+        .transact("No length", |tx| {
+            let ids: Vec<WireId> = tx.project().wires().map(|w| w.id).collect();
+            for id in ids {
+                tx.set_property(id, "length_m", None)?;
+            }
+            Ok(())
+        })
+        .unwrap();
+    let found = b.problems(ProblemKind::NotChecked);
+    assert!(
+        found.iter().any(|p| p.message.contains("earth fault")),
+        "{found:#?}"
+    );
+}

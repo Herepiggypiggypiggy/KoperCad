@@ -304,20 +304,151 @@ fn factor(c: &Circuit, l: &Layout, mode: Mode) -> Result<(Lu, Vec<Complex>), Err
     Ok((m.factor().ok_or(Error::Singular)?, rhs))
 }
 
+/// A part of a circuit that shares nothing but ground with the rest, so its equations can be
+/// solved on their own.
+struct Part {
+    circuit: Circuit,
+    /// The whole circuit's node of each of this part's nodes (ground first).
+    nodes: Vec<usize>,
+    /// The whole circuit's index of each of this part's elements.
+    elements: Vec<usize>,
+}
+
+/// Splits a circuit into its parts. A node no element touches is in none: nothing drives it, so
+/// it stays at zero. The elements must already have passed [`Layout::new`].
+fn split(c: &Circuit) -> Vec<Part> {
+    fn root(of: &mut [usize], mut n: usize) -> usize {
+        while of[n] != n {
+            of[n] = of[of[n]];
+            n = of[n];
+        }
+        n
+    }
+    let terminals = |e: &Element| -> [usize; 4] {
+        match *e {
+            Element::Resistor { a, b, .. }
+            | Element::Capacitor { a, b, .. }
+            | Element::Inductor { a, b, .. }
+            | Element::Switch { a, b, .. } => [a, b, 0, 0],
+            Element::Voltage { p, n, .. } => [p, n, 0, 0],
+            Element::Current { from, to, .. } => [from, to, 0, 0],
+            Element::IdealTransformer { p1, p2, s1, s2, .. } => [p1, p2, s1, s2],
+            Element::Coupling { l1, l2, .. } => {
+                let end = |i: usize| match c.elements()[i] {
+                    Element::Inductor { a, b, .. } => a.max(b),
+                    _ => 0,
+                };
+                [end(l1), end(l2), 0, 0]
+            }
+        }
+    };
+    let mut of: Vec<usize> = (0..c.node_count()).collect();
+    for e in c.elements() {
+        let mut first = 0;
+        for n in terminals(e).into_iter().filter(|&n| n != 0) {
+            if first == 0 {
+                first = root(&mut of, n);
+            } else {
+                let r = root(&mut of, n);
+                of[r] = first;
+            }
+        }
+    }
+    // Elements by part; those with every terminal on ground keep the key 0.
+    let mut members = std::collections::BTreeMap::<usize, Vec<usize>>::new();
+    for (i, e) in c.elements().iter().enumerate() {
+        let key = terminals(e)
+            .into_iter()
+            .find(|&n| n != 0)
+            .map_or(0, |n| root(&mut of, n));
+        members.entry(key).or_default().push(i);
+    }
+    let mut local = vec![0; c.node_count()];
+    let mut local_element = vec![0; c.elements().len()];
+    members
+        .into_values()
+        .map(|elements| {
+            let mut nodes: Vec<usize> = elements
+                .iter()
+                .flat_map(|&i| terminals(&c.elements()[i]))
+                .filter(|&n| n != 0)
+                .collect();
+            nodes.sort_unstable();
+            nodes.dedup();
+            nodes.insert(0, 0);
+            for (at, &n) in nodes.iter().enumerate() {
+                local[n] = at;
+            }
+            for (at, &i) in elements.iter().enumerate() {
+                local_element[i] = at;
+            }
+            let mut circuit = Circuit::new();
+            for _ in 1..nodes.len() {
+                circuit.node();
+            }
+            for &i in &elements {
+                let mut e = c.elements()[i];
+                match &mut e {
+                    Element::Resistor { a, b, .. }
+                    | Element::Capacitor { a, b, .. }
+                    | Element::Inductor { a, b, .. }
+                    | Element::Switch { a, b, .. } => (*a, *b) = (local[*a], local[*b]),
+                    Element::Voltage { p, n, .. } => (*p, *n) = (local[*p], local[*n]),
+                    Element::Current { from, to, .. } => {
+                        (*from, *to) = (local[*from], local[*to]);
+                    }
+                    Element::IdealTransformer { p1, p2, s1, s2, .. } => {
+                        (*p1, *p2) = (local[*p1], local[*p2]);
+                        (*s1, *s2) = (local[*s1], local[*s2]);
+                    }
+                    Element::Coupling { l1, l2, .. } => {
+                        (*l1, *l2) = (local_element[*l1], local_element[*l2]);
+                    }
+                }
+                circuit.add(e);
+            }
+            Part {
+                circuit,
+                nodes,
+                elements,
+            }
+        })
+        .collect()
+}
+
+/// A DC or AC solve, one part at a time: the matrix is dense, and a large drawing has thousands
+/// of nets that form many small circuits.
+fn solve_steady(c: &Circuit, mode: Mode) -> Result<AcSolution, Error> {
+    // Bad values are reported by their index in the whole circuit.
+    Layout::new(c)?;
+    let mut out = AcSolution {
+        voltages: vec![Complex::ZERO; c.node_count()],
+        currents: vec![Complex::ZERO; c.elements().len()],
+    };
+    for part in split(c) {
+        let l = Layout::new(&part.circuit)?;
+        let (lu, rhs) = factor(&part.circuit, &l, mode)?;
+        let found = unpack(&part.circuit, &l, mode, &lu.solve(&rhs));
+        for (&n, v) in part.nodes.iter().zip(found.voltages).skip(1) {
+            out.voltages[n] = v;
+        }
+        for (&i, current) in part.elements.iter().zip(found.currents) {
+            out.currents[i] = current;
+        }
+    }
+    Ok(out)
+}
+
 /// DC operating point: capacitors open, inductors short, sources at their
 /// DC value (a sine source contributes its offset).
 pub fn solve_dc(c: &Circuit) -> Result<AcSolution, Error> {
-    let l = Layout::new(c)?;
-    let (lu, rhs) = factor(c, &l, Mode::Dc)?;
-    Ok(unpack(c, &l, Mode::Dc, &lu.solve(&rhs)))
+    solve_steady(c, Mode::Dc)
 }
 
 /// AC steady state at `hz`. Sources of other frequencies and DC sources are
 /// zero here (superposition); call again for them.
 pub fn solve_ac(c: &Circuit, hz: f64) -> Result<AcSolution, Error> {
-    let l = Layout::new(c)?;
-    let (lu, rhs) = factor(c, &l, Mode::Ac(hz))?;
-    Ok(unpack(c, &l, Mode::Ac(hz), &lu.solve(&rhs)))
+    solve_steady(c, Mode::Ac(hz))
 }
 
 /// The integration rule.

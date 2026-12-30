@@ -783,8 +783,10 @@ fn solve(
         pulling,
     };
     // A supply named again behind a switch or power supply is no source of its own.
-    let (_, outlets, fed) =
-        crate::settle_supplies(project, netlist, state, &[], &Default::default());
+    let wiring = crate::Wiring::of(project, netlist);
+    let (_, fed) =
+        crate::settle_supplies(project, netlist, state, &[], &Default::default(), &wiring);
+    let outlets = &wiring.outlets;
     // Sources.
     let mut source_elements: Vec<(PotentialId, usize)> = Vec::new();
     let mut ac_present = false;
@@ -1135,15 +1137,18 @@ fn motor_model(b: &mut Builder<'_>, symbol: &SymbolInstance) -> Option<Motor> {
             default
         })
     };
+    let eff_given = number(b.project, symbol, &["efficiency_pct", "efficiency"]).is_some();
+    let pf_given = number(b.project, symbol, &["power_factor", "cos_phi"]).is_some();
     // The Inspector row `efficiency_pct` (percent) is the one a person types; the older key
     // `efficiency` (a fraction) keeps working.
-    let eff = match number(b.project, symbol, &["efficiency_pct"]) {
+    let mut eff = match number(b.project, symbol, &["efficiency_pct"]) {
         Some(p) if p > 0.0 && p <= 100.0 => p / 100.0,
         _ => get(&["efficiency"], eff_t, "efficiency"),
     };
-    let pf = get(&["power_factor", "cos_phi"], pf_t, "power factor");
+    let mut pf = get(&["power_factor", "cos_phi"], pf_t, "power factor");
     let slip = typical_slip(kw);
     let rpm = get(&["rpm", "rated_speed_rpm"], 1500.0 * (1.0 - slip), "speed");
+    let ilr_given = number(b.project, symbol, &["lr_current_ratio", "ilr_ratio"]).is_some();
     let ilr = get(
         &["lr_current_ratio", "ilr_ratio"],
         7.0,
@@ -1151,6 +1156,17 @@ fn motor_model(b: &mut Builder<'_>, symbol: &SymbolInstance) -> Option<Motor> {
     );
     let amps_default = kw * 1000.0 / (3f64.sqrt() * v_ll * eff * pf);
     let amps = get(&["rated_current_a"], amps_default, "rated current");
+    // A nameplate current is data, a typical efficiency or power factor is a guess: where the
+    // two disagree (small motors often draw more than the typical values give), the guess
+    // gives way (PC2-179). Two typed values that disagree with the current are still refused.
+    let shaft_per_va = kw * 1000.0 / (3f64.sqrt() * v_ll * amps);
+    if (shaft_per_va / (eff * pf) - 1.0).abs() > 0.03 {
+        if !pf_given {
+            pf = (shaft_per_va / eff).clamp(0.4, 0.95);
+        } else if !eff_given {
+            eff = (shaft_per_va / pf).clamp(0.3, 0.97);
+        }
+    }
     let connection = match text(b.project, symbol, "connection").as_deref() {
         Some("star" | "y") => Connection::Star,
         _ => Connection::Delta,
@@ -1162,17 +1178,34 @@ fn motor_model(b: &mut Builder<'_>, symbol: &SymbolInstance) -> Option<Motor> {
             format!("typical IE3 values used for: {}", assumed.join(", ")),
         );
     }
-    match Motor::from_nameplate(Nameplate {
-        power_w: kw * 1000.0,
-        v_ll,
-        hz: b.hz,
-        rpm,
-        current: amps,
-        power_factor: pf,
-        efficiency: eff,
-        lr_current_ratio: ilr,
-        connection,
-    }) {
+    // The typical locked-rotor current is a guess too: a small motor with a low power factor
+    // only fits the model with a lower one.
+    let ilr_tries: &[f64] = if ilr_given {
+        &[0.0]
+    } else {
+        &[1.0, 6.0 / 7.0, 5.0 / 7.0]
+    };
+    let fit = |share: f64| {
+        Motor::from_nameplate(Nameplate {
+            power_w: kw * 1000.0,
+            v_ll,
+            hz: b.hz,
+            rpm,
+            current: amps,
+            power_factor: pf,
+            efficiency: eff,
+            lr_current_ratio: if share > 0.0 { ilr * share } else { ilr },
+            connection,
+        })
+    };
+    let mut fitted = fit(ilr_tries[0]);
+    for &share in &ilr_tries[1..] {
+        if fitted.is_ok() {
+            break;
+        }
+        fitted = fit(share);
+    }
+    match fitted {
         Ok(m) => Some(m),
         Err(e) => {
             b.note(
@@ -1339,6 +1372,36 @@ fn is_transformer(symbol: &SymbolInstance) -> bool {
     symbol.symbol.0.contains("/transformers/transformer_")
 }
 
+/// The coil voltage a part states, and whether it is DC: its `coil_voltage` text ("24 V DC"),
+/// else the "coil 24 V DC" in its description.
+fn rated_coil_volts(project: &Project, symbol: &SymbolInstance) -> Option<(f64, bool)> {
+    let device = project.device(symbol.device()?)?;
+    let parse = |text: &str| {
+        let text = text.trim().to_ascii_uppercase();
+        let digits: String = text
+            .chars()
+            .take_while(|c| c.is_ascii_digit() || *c == '.')
+            .collect();
+        let volts: f64 = digits.parse().ok()?;
+        let rest = text[digits.len()..].trim_start().strip_prefix('V')?;
+        Some((volts, rest.trim_start().starts_with("DC")))
+    };
+    let stated = |p: &novo_core::Properties| match p.get("coil_voltage")? {
+        Value::Text(t) => parse(t),
+        _ => None,
+    };
+    stated(&device.properties).or_else(|| {
+        let mut parts = device.parts.iter().filter_map(|p| project.part(*p));
+        parts.find_map(|p| {
+            stated(&p.properties).or_else(|| {
+                let lower = p.description.to_ascii_lowercase();
+                let at = lower.find("coil ")?;
+                parse(&p.description[at + "coil ".len()..])
+            })
+        })
+    })
+}
+
 /// The winding resistance a meter reads between two terminals of a load, ohms, and whether the
 /// number is an estimate. A motor: twice the star-equivalent stator resistance of its nameplate
 /// model. A coil: its `coil_resistance_ohm`, else a fraction of the hot value `V^2 / P` for an AC
@@ -1378,7 +1441,13 @@ pub(crate) fn winding_ohms(
         netlist.net_of(Endpoint::pin(symbol.id, 0))?,
         netlist.net_of(Endpoint::pin(symbol.id, 1))?,
     );
+    // The coil's own rating comes before the supply drawn to it: a coil behind a dead output
+    // has no voltage there, and 230 V would give a 24 V coil kilo-ohms (PC2-197).
+    let rated = is_coil(symbol)
+        .then(|| rated_coil_volts(project, symbol))
+        .flatten();
     let volts = number(project, symbol, &["voltage_v", "coil_voltage_v"])
+        .or_else(|| rated.map(|(v, _)| v))
         .or_else(|| b.nominal(na, nb))
         // No rating and no supply voltage drawn: the mains of the sample projects, said in the reading's note.
         .unwrap_or(230.0);
@@ -1392,7 +1461,7 @@ pub(crate) fn winding_ohms(
         });
     let hot = volts * volts / watts.max(1e-6);
     Some((
-        if is_coil(symbol) && ac_coil(&b, na, nb) {
+        if is_coil(symbol) && !rated.is_some_and(|(_, dc)| dc) && ac_coil(&b, na, nb) {
             hot * 0.1
         } else {
             hot

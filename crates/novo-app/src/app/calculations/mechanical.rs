@@ -111,7 +111,7 @@ impl MechState {
     }
 }
 
-fn verdict_label(v: Verdict) -> (&'static str, egui::Color32) {
+pub(super) fn verdict_label(v: Verdict) -> (&'static str, egui::Color32) {
     let p = crate::theme::ui_palette();
     match v {
         Verdict::Pass => ("Pass", p.success),
@@ -120,7 +120,7 @@ fn verdict_label(v: Verdict) -> (&'static str, egui::Color32) {
     }
 }
 
-fn drag(ui: &mut egui::Ui, value: &mut f64, unit: &str, min: f64, max: f64, speed: f64) {
+pub(super) fn drag(ui: &mut egui::Ui, value: &mut f64, unit: &str, min: f64, max: f64, speed: f64) {
     ui.add(
         novo_theme::kit::NumberField::new(value)
             .unit(unit)
@@ -142,13 +142,13 @@ fn ratio(ui: &mut egui::Ui, value: &mut f64, of: &str) {
     });
 }
 
-fn row(ui: &mut egui::Ui, label: &str, help: &str, add: impl FnOnce(&mut egui::Ui)) {
+pub(super) fn row(ui: &mut egui::Ui, label: &str, help: &str, add: impl FnOnce(&mut egui::Ui)) {
     crate::app::dialog_ui::explained(ui, label, help);
     add(ui);
     ui.end_row();
 }
 
-fn result_line(ui: &mut egui::Ui, v: Verdict, text: String) {
+pub(super) fn result_line(ui: &mut egui::Ui, v: Verdict, text: String) {
     let (label, color) = verdict_label(v);
     ui.horizontal_wrapped(|ui| {
         ui.colored_label(color, label);
@@ -156,7 +156,7 @@ fn result_line(ui: &mut egui::Ui, v: Verdict, text: String) {
     });
 }
 
-fn fmt(value: f64) -> String {
+pub(super) fn fmt(value: f64) -> String {
     if value >= 100.0 {
         format!("{value:.0}")
     } else if value >= 10.0 {

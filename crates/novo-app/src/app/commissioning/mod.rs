@@ -156,12 +156,12 @@ pub(crate) struct CommissioningMode {
 }
 
 impl CommissioningMode {
-    fn new(store: CommissioningStore) -> Self {
+    fn new(store: CommissioningStore, who: String) -> Self {
         CommissioningMode {
             store,
             // Empty until the person types it: the login name of the machine is not theirs to
             // put into an exported test sheet.
-            who: String::new(),
+            who,
             tab: Tab::Checks,
             selected: None,
             value: String::new(),
@@ -405,6 +405,20 @@ impl CommissioningMode {
     }
 }
 
+/// A stored time (`2026-10-16T09:00:00Z`) as the panel shows it. Anything
+/// else is shown as it is.
+fn shown_time(at: &str) -> String {
+    match (
+        at.get(..10),
+        at.get(10..11),
+        at.get(11..16),
+        at.ends_with('Z'),
+    ) {
+        (Some(day), Some("T"), Some(clock), true) => format!("{day} {clock} UTC"),
+        _ => at.to_owned(),
+    }
+}
+
 /// Now as ISO 8601 text, UTC.
 pub(super) fn now() -> String {
     let secs = SystemTime::now()
@@ -640,7 +654,8 @@ impl NovoApp {
                 }
             },
         };
-        self.wb.modes.commissioning = Some(CommissioningMode::new(store));
+        let who = self.settings.commissioning_name.clone();
+        self.wb.modes.commissioning = Some(CommissioningMode::new(store, who));
     }
 
     /// The project's progress as the mode counts it now: only what the
@@ -799,6 +814,9 @@ impl NovoApp {
                     field = action;
                 });
             });
+            if mode.who != self.settings.commissioning_name {
+                self.settings.commissioning_name.clone_from(&mode.who);
+            }
             if large != mode.large {
                 mode.large = large;
                 self.settings.set_touch_layout(large);
@@ -1652,7 +1670,7 @@ fn checks_tab(
                         } else {
                             r.by.as_str()
                         };
-                        ui.weak(format!("{by}, {} {detail}", r.at));
+                        ui.weak(format!("{by}, {} {detail}", shown_time(&r.at)));
                     }
                 }
                 pass_all_open(ui, mode, info.target);
@@ -1893,7 +1911,7 @@ fn walk_card(
     let order = mode.walk_order(project);
     if let Some(at) = order.iter().position(|i| i.target == info.target) {
         ui.label(
-            egui::RichText::new(format!("{} of {}", at + 1, order.len()))
+            egui::RichText::new(format!("{} of {} in walking order", at + 1, order.len()))
                 .small()
                 .color(p.text_tertiary),
         );
@@ -1948,8 +1966,9 @@ fn walk_card(
         end(ui, "FROM", &step.from, &step.ferrule_from);
         end(ui, "TO  ", &step.to, &step.ferrule_to);
         let mut facts = Vec::new();
-        if let Some(mm) = step.length_mm {
-            facts.push(format!("cut length {mm:.0} mm"));
+        if let Some(mm) = step.cut_mm {
+            let tilde = if step.cut_estimated { "~" } else { "" };
+            facts.push(format!("cut length {tilde}{mm:.0} mm"));
         }
         if let Some(s) = step.cross_section_mm2 {
             facts.push(format!("{s} mm\u{b2}"));
@@ -2270,6 +2289,12 @@ fn punch_tab(
                     mode.selected = Some(info.target);
                     *go = place_of(project, info, current);
                 }
+                // What the person typed: engineering reads it here. The row above cuts a long
+                // title off, so it is written out with the text.
+                if !item.note.is_empty() {
+                    ui.add(egui::Label::new(egui::RichText::new(&item.title).weak()).wrap());
+                    ui.add(egui::Label::new(&item.note).wrap());
+                }
                 ui.horizontal_wrapped(|ui| {
                     let moves: &[(&str, PunchState)] = match item.state {
                         PunchState::Open => &[("Fixed", PunchState::Fixed)],
@@ -2325,7 +2350,7 @@ fn punch_tab(
                     signing_area(ui, mode, item.id);
                 }
                 if let Some(sig) = &item.signature {
-                    ui.weak(format!("Signed by {} · {}", sig.name, sig.at));
+                    ui.weak(format!("Signed by {} · {}", sig.name, shown_time(&sig.at)));
                     signature::preview(ui, sig);
                 }
                 if !item.photos.is_empty() {

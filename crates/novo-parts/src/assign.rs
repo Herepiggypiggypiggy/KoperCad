@@ -454,6 +454,12 @@ pub fn missing_parts(project: &Project) -> Vec<AnyId> {
     let mut terminals: Vec<(String, TerminalId)> = project
         .terminals()
         .filter(|t| terminal_part(project, t.id).is_none())
+        // A strip whose cable lands on a device directly (no block holds it) needs no block.
+        .filter(|t| {
+            !project
+                .device(t.strip)
+                .is_some_and(|d| d.properties.contains_key(novo_terminals::DIRECT_CONNECTION))
+        })
         .map(|t| {
             let name = project
                 .terminal_designation(t.id)
@@ -495,6 +501,21 @@ pub fn suggest_for_device<'c>(
         .collect()
 }
 
+/// [`suggest_for_device`] knowing the loads, see [`suggestions_for_device_loaded`].
+pub fn suggest_for_device_loaded<'c>(
+    catalog: &'c Catalog,
+    project: &Project,
+    device: DeviceId,
+    query: &str,
+    limit: usize,
+    loads: &BTreeMap<DeviceId, f64>,
+) -> Vec<&'c CatalogPart> {
+    suggestions_for_device_loaded(catalog, project, device, query, limit, loads)
+        .into_iter()
+        .map(|s| s.part)
+        .collect()
+}
+
 /// [`suggest_for_device`] with the match of each part. Without a query the
 /// parts rank by [`Fit`] (kind of device, coil voltage, rating); a part of a
 /// different kind (a fuse holder for a breaker) stays in the list, last,
@@ -508,14 +529,42 @@ pub fn suggestions_for_device<'c>(
     query: &str,
     limit: usize,
 ) -> Vec<Suggestion<'c>> {
+    suggestions_for_device_loaded(catalog, project, device, query, limit, &BTreeMap::new())
+}
+
+/// [`suggestions_for_device`] knowing the current each device has to carry
+/// (`novo_checks::motor_loads`): a device that states no rating itself is
+/// sized for the motor behind it, so a protector whose setting range misses
+/// that current ranks below the ones that cover it.
+pub fn suggestions_for_device_loaded<'c>(
+    catalog: &'c Catalog,
+    project: &Project,
+    device: DeviceId,
+    query: &str,
+    limit: usize,
+    loads: &BTreeMap<DeviceId, f64>,
+) -> Vec<Suggestion<'c>> {
     let Some(device) = project.device(device) else {
         return Vec::new();
+    };
+    let need = DeviceNeed::of(project, device);
+    let sized;
+    let device = match loads.get(&device.id).filter(|_| {
+        crate::rating::is_rated(need.role) && crate::rating::demand(device, need.role).is_none()
+    }) {
+        Some(&amps) => {
+            let mut copy = device.clone();
+            copy.properties
+                .insert("current_a".into(), novo_core::Value::Float(amps));
+            sized = copy;
+            &sized
+        }
+        None => device,
     };
     let code = match device.kind {
         DeviceKind::TerminalStrip => "X",
         _ => device.tag.letter_code(),
     };
-    let need = DeviceNeed::of(project, device);
     let rate = |part: &'c CatalogPart| Suggestion {
         fit: fit(part, &need, device),
         part,
@@ -535,7 +584,7 @@ pub fn suggestions_for_device<'c>(
     }
     if !searching {
         // Stable: equal matches keep the catalog's order.
-        hits.sort_by_key(|h| std::cmp::Reverse(h.fit.percent));
+        hits.sort_by_key(|h| (std::cmp::Reverse(h.fit.percent), is_high_current(h.part)));
     }
     hits.truncate(limit);
     hits
@@ -560,9 +609,15 @@ pub fn suggest_for_terminal<'c>(
         .filter(|p| is_terminal_block(p))
         .collect();
     // A stable sort keeps the catalog's ranking within each group.
-    blocks.sort_by_key(|p| terminal_kind_of(p) != terminal.kind);
+    blocks.sort_by_key(|p| (terminal_kind_of(p) != terminal.kind, is_high_current(p)));
     blocks.truncate(limit);
     blocks
+}
+
+/// A high-current terminal block: the rare one, so it is offered after the
+/// usual blocks however its type sorts.
+fn is_high_current(part: &CatalogPart) -> bool {
+    part.keywords.iter().any(|k| k == "high current")
 }
 
 /// The project part's catalog entry (by manufacturer and order number).

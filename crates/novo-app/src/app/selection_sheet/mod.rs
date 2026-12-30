@@ -63,7 +63,8 @@ pub(super) fn shown_text<'a>(row: &'a Row, typed: Option<&'a String>) -> &'a str
     }
 }
 
-/// The sheet's rows, drawn. Returns nothing: the user's edits are pushed on
+/// The sheet's rows, drawn. Returns where the "Add" button of "Add a property
+/// to all" is, for lessons to point at. The user's edits are pushed on
 /// `actions` and applied by the caller.
 pub(super) fn sheet_ui(
     ui: &mut egui::Ui,
@@ -71,7 +72,7 @@ pub(super) fn sheet_ui(
     state: &mut SelectionSheet,
     candidates: &[Candidate],
     actions: &mut Vec<SheetAction>,
-) {
+) -> egui::Rect {
     ui.add(
         egui::TextEdit::singleline(&mut state.filter)
             .hint_text("Search fields")
@@ -105,16 +106,17 @@ pub(super) fn sheet_ui(
                 .desired_width(90.0),
         );
         let ready = !state.new_name.trim().is_empty();
-        if ui
+        let add = ui
             .add_enabled(ready, egui::Button::new("Add"))
-            .on_hover_text("Set this property on every selected object")
-            .clicked()
-        {
+            .on_hover_text("Set this property on every selected object");
+        if add.clicked() {
             let name = std::mem::take(&mut state.new_name);
             let value = std::mem::take(&mut state.new_value);
             actions.push(SheetAction::Set(RowKey::Property(name), value));
         }
-    });
+        add.rect
+    })
+    .inner
 }
 
 fn row_ui(
@@ -133,7 +135,16 @@ fn row_ui(
             Some(unit) => format!("{} ({unit})", row.label),
             None => row.label.clone(),
         };
-        ui.add_sized([96.0, 18.0], egui::Label::new(label).truncate());
+        // Wrapped, not cut: two cut labels read the same (PW-C-053).
+        // `add_sized` would justify a wrapped label and space its letters out.
+        ui.allocate_ui_with_layout(
+            egui::vec2(96.0, 18.0),
+            egui::Layout::top_down(egui::Align::Min),
+            |ui| {
+                ui.set_width(96.0);
+                ui.add(egui::Label::new(label).wrap());
+            },
+        );
         if !row.editable {
             let text = match &row.value {
                 RowValue::Same(v) => v.clone(),
@@ -284,6 +295,7 @@ impl NovoApp {
             .and_then(|doc| selection_kinds(&resolve_selection(doc.project(), &self.selection())));
         let mut state = std::mem::take(&mut self.wb.engineering.selection_sheet);
         let mut actions = Vec::new();
+        let mut add = None;
         // The same place as the one-device Inspector, so the card does not
         // jump when the selection grows from one device to several.
         super::panel::Panel::new(
@@ -305,8 +317,11 @@ impl NovoApp {
             if let Some(kinds) = &kinds {
                 ui.weak(kinds);
             }
-            sheet_ui(ui, &sheet, &mut state, &candidates, &mut actions)
+            add = Some(sheet_ui(ui, &sheet, &mut state, &candidates, &mut actions));
         });
+        if let Some(rect) = add {
+            self.anchor("inspector.add_property", rect, "Add");
+        }
         self.wb.engineering.selection_sheet = state;
         self.apply_sheet_actions(actions);
         true
@@ -348,7 +363,7 @@ impl NovoApp {
             .show(ctx, |ui| {
                 ui.label(egui::RichText::new(sheet.title()).strong());
                 ui.weak("Typing a value sets it on every selected object");
-                sheet_ui(ui, &sheet, &mut state, &candidates, &mut actions)
+                sheet_ui(ui, &sheet, &mut state, &candidates, &mut actions);
             });
         state.window = open;
         self.wb.engineering.selection_sheet = state;

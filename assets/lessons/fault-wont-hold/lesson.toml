@@ -106,8 +106,8 @@ options_nl = [
   "Een contact is vastgelast",
 ]
 answer = 1
-why = "The coil pulled in while start was pressed, so the coil and its supply are fine. What failed is the part that should keep it fed after release: the self-holding contact."
-why_nl = "De spoel trok aan zolang start ingedrukt was, dus spoel en voeding zijn in orde. Wat faalt is het deel dat hem na het loslaten moet blijven voeden: het houdcontact."
+why = "The coil pulled in while start was pressed, so the coil and its supply are fine. What failed is whatever should keep it fed after you let go."
+why_nl = "De spoel trok aan zolang start ingedrukt was, dus spoel en voeding zijn in orde. Wat faalt is wat hem na het loslaten moet blijven voeden."
 
 [[step]]
 id = "find"

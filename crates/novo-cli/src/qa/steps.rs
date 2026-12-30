@@ -91,6 +91,24 @@ pub(crate) struct Ctx<'a> {
 }
 
 impl Ctx<'_> {
+    pub(crate) fn expect_lesson_finished(&mut self) {
+        let saw = match self.srv.send(json!({"cmd": "scene"})) {
+            Ok(r) if r["scene"]["lesson"]["finished"] == true => return,
+            Ok(r) => r["scene"]["lesson"]["summary"]
+                .as_str()
+                .unwrap_or("no lesson is open")
+                .to_owned(),
+            Err(e) => e,
+        };
+        self.add(
+            "S3",
+            "expect",
+            format!("the walk did not finish its lesson: {saw}"),
+            "the lesson is on its Done card",
+            saw,
+        );
+    }
+
     pub(crate) fn add(
         &mut self,
         severity: &'static str,
@@ -540,6 +558,24 @@ impl Ctx<'_> {
         self.step(&out)
     }
 
+    /// `click_wire -F1:2 -K1:1 [shift]`: a click on the wire drawn between two pins, in the middle
+    /// of its longest run, as a person picks a wire.
+    fn step_wire(&mut self, words: &[String]) -> Result<(), String> {
+        let (Some(a), Some(b)) = (words.get(1), words.get(2)) else {
+            return Err("click_wire needs the two pins of a wire".into());
+        };
+        let r = self.srv.send(json!({"cmd": "scene"}))?;
+        let [x, y] = wire_click_point(&r["scene"]["page_wires"], a, b)
+            .ok_or_else(|| format!("no wire between {a} and {b} on the open page"))?;
+        let mut out = vec![
+            "click_sheet".to_owned(),
+            format!("{x:.2}"),
+            format!("{y:.2}"),
+        ];
+        out.extend(words.iter().skip(3).cloned());
+        self.step(&out)
+    }
+
     /// `click_pin`, `drag_pin`, `click_device` and `click_tag`: the sheet steps with a name for the point.
     fn step_by_name(&mut self, words: &[String]) -> Result<(), String> {
         let name = words
@@ -637,6 +673,9 @@ impl Ctx<'_> {
             "click_pin" | "drag_pin" | "click_device" | "hold_device" | "click_tag"
         ) {
             return self.step_by_name(words);
+        }
+        if words[0] == "click_wire" {
+            return self.step_wire(words);
         }
         // `click_device3d -U1 [ctrl|shift]`, `drag_device3d -U1 DX DY [STEPS]`: a click or a drag
         // on a device in the 3D view, found by its tag where the view draws it now (the scene
@@ -1975,6 +2014,55 @@ pub(crate) fn pointer_words(words: &[String], args: &mut Value) -> Result<(), St
 /// The words that follow a click verb as modifiers (`right`, `double`, `ctrl`, `shift`).
 fn is_modifier(word: &str) -> bool {
     matches!(word, "right" | "double" | "ctrl" | "shift")
+}
+
+/// Where to click the wire between pins `a` and `b` (in either order): the middle of the longest
+/// straight run of its drawn route. `wires` is the scene dump's `page_wires`.
+fn wire_click_point(wires: &Value, a: &str, b: &str) -> Option<[f64; 2]> {
+    let is = |name: Option<&str>, want: &str| {
+        let (Some((tag, pin)), Some((want_tag, want_pin))) =
+            (name.and_then(|n| n.rsplit_once(':')), want.rsplit_once(':'))
+        else {
+            return false;
+        };
+        pin == want_pin && (tag == want_tag || tag.ends_with(want_tag))
+    };
+    let wire = wires.as_array()?.iter().find(|w| {
+        let (from, to) = (w["pins"][0].as_str(), w["pins"][1].as_str());
+        (is(from, a) && is(to, b)) || (is(from, b) && is(to, a))
+    })?;
+    let points: Vec<[f64; 2]> = wire["points_mm"]
+        .as_array()?
+        .iter()
+        .filter_map(|p| Some([p[0].as_f64()?, p[1].as_f64()?]))
+        .collect();
+    let length = |r: &[[f64; 2]]| (r[0][0] - r[1][0]).hypot(r[0][1] - r[1][1]);
+    points
+        .windows(2)
+        .max_by(|x, y| length(x).total_cmp(&length(y)))
+        .map(|r| [(r[0][0] + r[1][0]) / 2.0, (r[0][1] + r[1][1]) / 2.0])
+}
+
+#[cfg(test)]
+mod wire_tests {
+    use super::wire_click_point;
+    use serde_json::json;
+
+    #[test]
+    fn a_wire_is_clicked_in_the_middle_of_its_longest_run() {
+        let wires = json!([
+            {"pins": ["-F1:2", "-K1:1"], "points_mm": [[10.0, 0.0], [10.0, 8.0], [50.0, 8.0]]},
+        ]);
+        assert_eq!(
+            wire_click_point(&wires, "-F1:2", "-K1:1"),
+            Some([30.0, 8.0])
+        );
+        assert_eq!(
+            wire_click_point(&wires, "-K1:1", "-F1:2"),
+            Some([30.0, 8.0])
+        );
+        assert_eq!(wire_click_point(&wires, "-F1:2", "-K1:3"), None);
+    }
 }
 
 #[cfg(test)]

@@ -21,8 +21,9 @@ Pos.,Qty,Manufacturer,Order number,Type,Description,Length (m),Used by
 19,1,Generic,RELAY-4CO-24VDC,RELAY-4CO-24VDC,"Interface relay 4 changeover, 24 V DC coil",,"=""=CNV+CAB-K17"""
 20,1,Generic,SD-3P-32A,SD-3P-32A,"Switch-disconnector 3 pole, 32 A, lockable handle",,"=""=CNV+CAB-Q0"""
 21,2,Generic,TIMER-ON-24VDC,TIMER-ON-24VDC,"Timing relay, on-delay 0.1 to 30 s, 24 V DC",,"=""=CNV+CAB-K11, =CNV+CAB-K12"""
-22,20,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"'=CNV+CAB-X0:L1, =CNV+CAB-X0:L2, =CNV+CAB-X0:L3, =CNV+CAB-X0:N, =CNV+CAB-X1:1U, =CNV+CAB-X1:1V, =CNV+CAB-X1:1W, =CNV+CAB-X1:2U, =CNV+CAB-X1:2V, =CNV+CAB-X1:2W, =CNV+CAB-X1:3U, =CNV+CAB-X1:3V, =CNV+CAB-X1:3W, =CNV+CAB-X2:B1+, =CNV+CAB-X2:B1S, =CNV+CAB-X2:B2+, =CNV+CAB-X2:B2S, =CNV+CAB-X2:B3+, =CNV+CAB-X2:B3S, =CNV+CAB-X3:FULL"
-23,4,Phoenix Contact,3044089,"UT 2,5-PE","Protective conductor terminal block 2.5 mm², green-yellow",,"=""=CNV+CAB-X0:PE, =CNV+CAB-X1:1PE, =CNV+CAB-X1:2PE, =CNV+CAB-X1:3PE"""
+22,19,Phoenix Contact,3044076,"UT 2,5","Feed-through terminal block 2.5 mm², grey, screw connection",,"'=CNV+CAB-X0:L1, =CNV+CAB-X0:L2, =CNV+CAB-X0:L3, =CNV+CAB-X1:1U, =CNV+CAB-X1:1V, =CNV+CAB-X1:1W, =CNV+CAB-X1:2U, =CNV+CAB-X1:2V, =CNV+CAB-X1:2W, =CNV+CAB-X1:3U, =CNV+CAB-X1:3V, =CNV+CAB-X1:3W, =CNV+CAB-X2:B1+, =CNV+CAB-X2:B1S, =CNV+CAB-X2:B2+, =CNV+CAB-X2:B2S, =CNV+CAB-X2:B3+, =CNV+CAB-X2:B3S, =CNV+CAB-X3:FULL"
+23,1,Phoenix Contact,3044089,"UT 2,5 BU","Feed-through terminal block 2.5 mm², blue, for neutral conductors, screw connection",,"=""=CNV+CAB-X0:N"""
+24,4,Phoenix Contact,3044092,"UT 2,5-PE","Protective conductor terminal block 2.5 mm², green-yellow",,"=""=CNV+CAB-X0:PE, =CNV+CAB-X1:1PE, =CNV+CAB-X1:2PE, =CNV+CAB-X1:3PE"""
 
 Cable entries
 Cabinet,Qty,Article,Description,Source,Used by
