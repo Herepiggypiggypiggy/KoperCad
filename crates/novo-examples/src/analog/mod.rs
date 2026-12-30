@@ -24,7 +24,6 @@ mod temperature;
 
 pub use barrier::{
     Barrier, BarrierLoop, BarrierResult, CABLE_PF_PER_M, CABLE_UH_PER_M, DIODE_RETURN_V, Entity,
-    Z787F_SOURCE, Z787H_SOURCE,
 };
 pub use calibration::{Assessment, Calibration, Expected, POINTS, Reading, Row};
 pub use draw::{AnalogProject, TextPage};

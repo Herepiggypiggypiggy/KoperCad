@@ -2714,8 +2714,8 @@ pub const GENERATORS: &[GeneratorSpec] = &[
             ParamSpec {
                 name: "barrier",
                 kind: ParamKind::Choice {
-                    values: &["z787f", "z787h"],
-                    default: "z787f",
+                    values: &["higher_ohm", "lower_ohm"],
+                    default: "higher_ohm",
                 },
             },
             ParamSpec {

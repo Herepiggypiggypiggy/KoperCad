@@ -1,17 +1,12 @@
 //! A 2-wire transmitter behind a zener barrier: the voltage left at the transmitter and the
 //! comparison of the entity figures of barrier, cable and transmitter.
 //!
-//! The barrier figures are read from the Pepperl+Fuchs data sheets. The entity comparison uses the
-//! figures the user takes from the certificates; it is a calculation aid and not an assessment of
+//! The two barriers are neutral ones with our own estimated figures, not read from a maker. The
+//! entity comparison uses the figures the user takes from the certificates; it is a calculation aid and not an assessment of
 //! an intrinsically safe circuit, and it says what it leaves out.
 
 use super::{Level, ohm_per_km};
 use crate::lineup::LineupError;
-
-pub const Z787F_SOURCE: &str =
-    "https://files.pepperl-fuchs.com/webcat/navi/productInfo/pds/072178_eng.pdf";
-pub const Z787H_SOURCE: &str =
-    "https://files.pepperl-fuchs.com/webcat/navi/productInfo/pds/071940_eng.pdf";
 
 /// Voltage lost in the diode return channel (estimate).
 pub const DIODE_RETURN_V: f64 = 0.9;
@@ -21,10 +16,11 @@ pub const CABLE_UH_PER_M: f64 = 1.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Barrier {
-    Z787F,
-    Z787H,
+    HigherOhm,
+    LowerOhm,
 }
 
+/// Estimated figures, chosen by us. 28 V is the usual class of a 24 V barrier.
 struct BarrierData {
     name: &'static str,
     series_ohm: f64,
@@ -33,37 +29,34 @@ struct BarrierData {
     uo_v: f64,
     io_ma: f64,
     po_mw: f64,
-    source: &'static str,
 }
 
 impl Barrier {
     fn data(self) -> BarrierData {
         match self {
-            Barrier::Z787F => BarrierData {
-                name: "Pepperl+Fuchs Z787.F",
-                series_ohm: 341.0,
-                max_supply_v: 27.0,
+            Barrier::HigherOhm => BarrierData {
+                name: "Zener barrier, higher resistance",
+                series_ohm: 350.0,
+                max_supply_v: 26.0,
                 uo_v: 28.0,
-                io_ma: 93.0,
-                po_mw: 650.0,
-                source: Z787F_SOURCE,
+                io_ma: 100.0,
+                po_mw: 700.0,
             },
-            Barrier::Z787H => BarrierData {
-                name: "Pepperl+Fuchs Z787.H",
-                series_ohm: 250.0,
-                max_supply_v: 27.0,
+            Barrier::LowerOhm => BarrierData {
+                name: "Zener barrier, lower resistance",
+                series_ohm: 260.0,
+                max_supply_v: 26.0,
                 uo_v: 28.0,
-                io_ma: 120.0,
-                po_mw: 830.0,
-                source: Z787H_SOURCE,
+                io_ma: 130.0,
+                po_mw: 910.0,
             },
         }
     }
 
     pub fn from_word(word: &str) -> Option<Barrier> {
         match word {
-            "z787f" => Some(Barrier::Z787F),
-            "z787h" => Some(Barrier::Z787H),
+            "higher_ohm" => Some(Barrier::HigherOhm),
+            "lower_ohm" => Some(Barrier::LowerOhm),
             _ => None,
         }
     }
@@ -153,14 +146,15 @@ impl BarrierLoop {
         let device_v = low - DIODE_RETURN_V - i * total;
         let mut lines = vec![
             format!(
-                "{}: series resistance max {} ohm, diode return {DIODE_RETURN_V} V (estimate)",
+                "{}: series resistance {} ohm (estimate), diode return {DIODE_RETURN_V} V (estimate)",
                 d.name, d.series_ohm
             ),
             format!(
                 "{total:.0} ohm in the loop, {device_v:.2} V left at the transmitter at {:.1} mA",
                 self.loop_max_ma
             ),
-            format!("barrier data sheet: {}", d.source),
+            "barrier figures are estimates: compare them with your barrier's certificate"
+                .to_owned(),
         ];
         let mut checks = vec![(
             if device_v < self.tx_min_v {

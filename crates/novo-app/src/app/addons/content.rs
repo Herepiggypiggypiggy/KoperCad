@@ -1524,7 +1524,7 @@ Create the board with the board wizard of the Building kit first.",
             barrier: get("barrier")
                 .as_str()
                 .and_then(Barrier::from_word)
-                .unwrap_or(Barrier::Z787F),
+                .unwrap_or(Barrier::HigherOhm),
             supply_v: number("supply_v", 24.0),
             tolerance_pct: number("tolerance_pct", 5.0),
             loop_max_ma: number("loop_max_ma", 22.0),

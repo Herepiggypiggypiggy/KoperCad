@@ -1,4 +1,4 @@
-# Instrumentation, lesson 3: HART and a zener barrier. HART limits from the SITRANS P320 data sheet, barrier from Pepperl+Fuchs Z787.F.
+# Instrumentation, lesson 3: HART and a zener barrier. HART limits from the SITRANS P320 data sheet; the barrier is a neutral one with estimated figures.
 # Claims: crates/novo-app/src/app/lesson/claims_instruments_tests.rs
 format = 1
 id = "instr-hart-barrier"
@@ -81,10 +81,10 @@ id = "barrier"
 title = "Behind a barrier"
 title_nl = "Achter een barrière"
 text = """
-Now a Pepperl+Fuchs Z787.F barrier (341 Ω at most) with a 67 Ω card and 100 m of 0.75 mm² cable (about 5 Ω). The supply is 22.8 V and the return channel costs about 0.9 V (estimate). At 22 mA, what is left at the transmitter?
+Now a zener barrier of 350 Ω (estimate) with a 67 Ω card and 100 m of 0.75 mm² cable (about 5 Ω). The supply is 22.8 V and the return channel costs about 0.9 V (estimate). At 22 mA, what is left at the transmitter?
 """
 text_nl = """
-Nu een Pepperl+Fuchs Z787.F-barrière (hoogstens 341 Ω) met een kaart van 67 Ω en 100 m kabel van 0,75 mm² (ongeveer 5 Ω). De voeding is 22,8 V en het retourkanaal kost ongeveer 0,9 V (schatting). Wat blijft bij 22 mA over bij de zender?
+Nu een zenerbarrière van 350 Ω (schatting) met een kaart van 67 Ω en 100 m kabel van 0,75 mm² (ongeveer 5 Ω). De voeding is 22,8 V en het retourkanaal kost ongeveer 0,9 V (schatting). Wat blijft bij 22 mA over bij de zender?
 """
 how = ["Pick the answer."]
 how_nl = ["Kies het antwoord."]
@@ -92,21 +92,21 @@ expect = { predicted = true }
 pause = true
 solve = [ { choose = 2 } ]
 [step.predict]
-options = ["About 20.4 V", "About 16.9 V", "About 12.8 V", "About 7.5 V"]
-options_nl = ["Ongeveer 20,4 V", "Ongeveer 16,9 V", "Ongeveer 12,8 V", "Ongeveer 7,5 V"]
+options = ["About 20.4 V", "About 16.9 V", "About 12.6 V", "About 7.5 V"]
+options_nl = ["Ongeveer 20,4 V", "Ongeveer 16,9 V", "Ongeveer 12,6 V", "Ongeveer 7,5 V"]
 answer = 2
-why = "0.022 A x 413 Ω = 9.1 V, and 22.8 - 0.9 - 9.1 = 12.8 V. A transmitter that needs 12 V only just works."
-why_nl = "0,022 A x 413 Ω = 9,1 V, en 22,8 - 0,9 - 9,1 = 12,8 V. Een zender die 12 V nodig heeft werkt maar net."
+why = "0.022 A x 422 Ω = 9.3 V, and 22.8 - 0.9 - 9.3 = 12.6 V. A transmitter that needs 12 V only just works."
+why_nl = "0,022 A x 422 Ω = 9,3 V, en 22,8 - 0,9 - 9,3 = 12,6 V. Een zender die 12 V nodig heeft werkt maar net."
 
 [[step]]
 id = "entity"
 title = "The other half of the check"
 title_nl = "De andere helft van de controle"
 text = """
-The voltage is only half. The certificates give the barrier's output figures and the transmitter's limits. The barrier's Uo is 28 V. The transmitter's certificate says Ui = 30 V. Is that pair all right?
+The voltage is only half. The certificates give the barrier's output figures and the transmitter's limits. This barrier's Uo is 28 V (estimate). The transmitter's certificate says Ui = 30 V. Is that pair all right?
 """
 text_nl = """
-De spanning is maar de helft. De certificaten geven de uitgangswaarden van de barrière en de grenzen van de zender. De Uo van de barrière is 28 V. Het certificaat van de zender zegt Ui = 30 V. Is dat paar goed?
+De spanning is maar de helft. De certificaten geven de uitgangswaarden van de barrière en de grenzen van de zender. De Uo van deze barrière is 28 V (schatting). Het certificaat van de zender zegt Ui = 30 V. Is dat paar goed?
 """
 how = ["Pick the answer."]
 how_nl = ["Kies het antwoord."]

@@ -5,7 +5,7 @@ use novo_examples::analog::{Barrier, BarrierLoop, Entity, Level};
 fn a_loop() -> BarrierLoop {
     BarrierLoop {
         tag: "PT101".into(),
-        barrier: Barrier::Z787F,
+        barrier: Barrier::HigherOhm,
         supply_v: 24.0,
         tolerance_pct: 5.0,
         loop_max_ma: 22.0,
@@ -27,11 +27,11 @@ fn a_loop() -> BarrierLoop {
     }
 }
 
-/// 341 + 2 x 100 x 0.026 + 67 = 413.2 ohm; 22.8 - 0.9 - 0.022 x 413.2 = 12.8096 V.
+/// 350 + 2 x 100 x 0.026 + 67 = 422.2 ohm; 22.8 - 0.9 - 0.022 x 422.2 = 12.6116 V.
 #[test]
 fn the_voltage_left_and_the_entity_figures() {
     let r = a_loop().evaluate().unwrap();
-    assert!((r.device_v - 12.8096).abs() < 1e-4, "{}", r.device_v);
+    assert!((r.device_v - 12.6116).abs() < 1e-4, "{}", r.device_v);
     assert_eq!(r.worst(), Level::Warn, "{:?}", r.checks);
     let mut l = a_loop();
     l.tx_min_v = 11.0;
@@ -61,6 +61,6 @@ fn a_figure_that_is_not_entered_is_not_called_ok() {
 fn a_supply_that_is_too_high_for_the_barrier_fails() {
     let mut l = a_loop();
     l.tolerance_pct = 15.0;
-    assert!(l.report().unwrap().contains("the barrier takes 27 V"));
+    assert!(l.report().unwrap().contains("the barrier takes 26 V"));
     assert_eq!(l.evaluate().unwrap().worst(), Level::Fail);
 }

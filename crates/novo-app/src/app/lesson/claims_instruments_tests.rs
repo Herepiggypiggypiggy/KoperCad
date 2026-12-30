@@ -88,7 +88,7 @@ fn hart_and_barrier_lesson_quotes_the_loop_figures() {
     says(HART, "5.5 V");
     let barrier = BarrierLoop {
         tag: "B6".into(),
-        barrier: Barrier::Z787F,
+        barrier: Barrier::HigherOhm,
         supply_v: 24.0,
         tolerance_pct: 5.0,
         loop_max_ma: 22.0,
@@ -103,10 +103,10 @@ fn hart_and_barrier_lesson_quotes_the_loop_figures() {
         tx: Entity::default(),
     };
     let r = barrier.evaluate().unwrap();
-    assert!((r.device_v - 12.8).abs() < 0.05, "{}", r.device_v);
-    says(HART, "12.8 V");
-    says(HART, "341 Ω");
-    says(HART, "Uo is 28 V");
+    assert!((r.device_v - 12.6).abs() < 0.05, "{}", r.device_v);
+    says(HART, "12.6 V");
+    says(HART, "350 Ω");
+    says(HART, "Uo is 28 V (estimate)");
 }
 
 const SETPOINTS: &str = include_str!("../../../../../assets/lessons/instr-setpoints/lesson.toml");

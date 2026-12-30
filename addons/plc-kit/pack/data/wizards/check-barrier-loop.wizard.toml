@@ -21,11 +21,11 @@ label = "Barrier"
 kind = "choice"
 param = "barrier"
 section = "Barrier"
-default = "z787f"
-help = "Series resistance and output figures are read from the Pepperl+Fuchs data sheets."
+default = "higher_ohm"
+help = "Estimated figures, not from a maker. Compare them with the certificate of your barrier."
 options = [
-  { value = "z787f", label = "Pepperl+Fuchs Z787.F" },
-  { value = "z787h", label = "Pepperl+Fuchs Z787.H" },
+  { value = "higher_ohm", label = "Higher resistance (estimate)" },
+  { value = "lower_ohm", label = "Lower resistance (estimate)" },
 ]
 
 [[field]]
