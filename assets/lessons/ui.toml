@@ -726,6 +726,10 @@ text_nl = "Je notities"
 text = "Certificates"
 text_nl = "Certificaten"
 
+[certificate_unwritten]
+text = "Some courses still have lessons to be written. They, and their level, give no certificate yet."
+text_nl = "Aan sommige cursussen ontbreken nog lessen. Die, en hun niveau, geven nog geen certificaat."
+
 [certificate_none]
 text = "Complete every lesson of a course yourself, without skipping a step or using Do it for me, to get its certificate."
 text_nl = "Rond elke les van een cursus zelf af, zonder een stap over te slaan of Doe het voor mij te gebruiken, om het certificaat te krijgen."

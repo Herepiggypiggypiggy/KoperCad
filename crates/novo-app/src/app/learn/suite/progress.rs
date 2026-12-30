@@ -115,7 +115,7 @@ impl NovoApp {
 
                 heading(ui, "progress_certificates");
                 // A certificate says "completed all of them", so it counts what is shipped (no
-                // drafts) and only lessons done without a skipped step.
+                // drafts) and only lessons done without a skipped step or "Do it for me".
                 let certificate = |title: String, lessons: Vec<&Entry>| {
                     let all = !lessons.is_empty()
                         && lessons
@@ -149,6 +149,7 @@ impl NovoApp {
                         earned.extend(certificate(title, catalog.level_lessons(programme)));
                     }
                 }
+                let mut unwritten = catalog.programmes.iter().any(|p| !catalog.level_written(p));
                 // The courses of the add-ons stand in no level; the same rule holds for them.
                 for path in self
                     .learn
@@ -166,7 +167,14 @@ impl NovoApp {
                     if catalog.path_written(path) {
                         let lessons = catalog.path_lessons(path, false).collect();
                         earned.extend(certificate(path.title(lang).to_owned(), lessons));
+                    } else {
+                        unwritten = true;
                     }
+                }
+                // Said also beside certificates: someone who did every lesson there is would
+                // otherwise not know why a course or level has none.
+                if unwritten {
+                    ui.weak(self.learn.say("certificate_unwritten"));
                 }
                 if earned.is_empty() {
                     ui.weak(self.learn.say("certificate_none"));
@@ -216,11 +224,14 @@ impl NovoApp {
                             1 => name.clone(),
                             n => format!("{name} \u{d7}{n}"),
                         };
-                        egui::Frame::new()
-                            .stroke(egui::Stroke::new(1.0, m.edge))
-                            .corner_radius(8)
-                            .inner_margin(egui::Margin::symmetric(8, 2))
-                            .show(ui, |ui| ui.label(egui::RichText::new(chip).color(m.text)));
+                        // One widget each, so a chip that does not fit goes to the next line.
+                        ui.add(
+                            egui::Button::new(egui::RichText::new(chip).color(m.text))
+                                .sense(egui::Sense::hover())
+                                .fill(egui::Color32::TRANSPARENT)
+                                .stroke(egui::Stroke::new(1.0, m.edge))
+                                .corner_radius(8),
+                        );
                     }
                 });
 
