@@ -7,8 +7,8 @@ version = 1
 status = "ready"
 title = "Cogs: give a device a behaviour"
 title_nl = "Cogs: geef een apparaat een gedrag"
-summary = "Place a safety relay, give it the built-in cog and read how pins become inputs and outputs of a short program."
-summary_nl = "Plaats een veiligheidsrelais, geef het de ingebouwde cog en lees hoe pennen ingangen en uitgangen van een kort programma worden."
+summary = "Place a safety relay, give it the two-channel example cog and read how pins become inputs and outputs of a short program."
+summary_nl = "Plaats een veiligheidsrelais, geef het de tweekanaals voorbeeldcog en lees hoe pennen ingangen en uitgangen van een kort programma worden."
 track = "terminals"
 paths = [{ id = "alu-306", order = 40 }]
 order = 330

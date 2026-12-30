@@ -61,11 +61,11 @@ text_nl = """
 Om te zien wat een import toevoegt, maak je eerst iets ontbrekend. Een kabel volstaat: de voedingskabel -W0 bovenaan het hoofdstroomschema.
 """
 how = [
-  "Press {key:view.fit} so the whole page is in view.",
+  "Press {key:view.command_palette}, type **fit whole sheet** and press Enter, so the whole page is in view.",
   "Click the grey bar of the supply cable **-W0**, at the top left of page 1.",
 ]
 how_nl = [
-  "Druk op {key:view.fit} zodat de hele pagina in beeld is.",
+  "Druk op {key:view.command_palette}, typ **fit whole sheet** en druk op Enter, zodat de hele pagina in beeld is.",
   "Klik op de grijze balk van de voedingskabel **-W0**, linksboven op pagina 1.",
 ]
 manual = "A click on a cable selects its wire, and the checks only see devices, so this step is read, not checked."

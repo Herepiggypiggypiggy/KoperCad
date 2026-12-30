@@ -40,10 +40,10 @@ id = "page"
 title = "Open the emergency stop page"
 title_nl = "Open de noodstoppagina"
 text = """
-Open page 4, Emergency stop signal and drive command. It holds the stop button -S0, the relay -K9 and the run relay -K10 of the filler pump.
+Open page 4, Emergency stop signal and drive command. It holds the stop button -S0, the relay -K9 and contact 13-14 of the filler pump run relay -K10. Its coil is on page 9.
 """
 text_nl = """
-Open pagina 4, Emergency stop signal and drive command. Daarop staan de stopknop -S0, het relais -K9 en het looprelais -K10 van de vulpomp.
+Open pagina 4, Emergency stop signal and drive command. Daarop staan de stopknop -S0, het relais -K9 en contact 13-14 van looprelais -K10 van de vulpomp. De spoel staat op pagina 9.
 """
 how = [
   "Click Pages in the top bar if the page list is not open.",

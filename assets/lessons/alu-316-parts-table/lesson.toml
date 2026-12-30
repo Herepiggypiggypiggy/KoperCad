@@ -84,12 +84,12 @@ De import vraagt om het bestand en toont dan twee tabs, Columns en Rows. Er word
 how = [
   "Press {key:view.command_palette} and type **import parts from a table**.",
   "Pick {ui:cmd.parts.import_table} and press Enter, then choose **prices.csv**.",
-  "The window may cover this card. Press the button with the arrow at the top right of the window to dock it at the side.",
+  "The window may cover this card. Press the right-hand arrow button at the top right of the window to dock it at the right edge.",
 ]
 how_nl = [
   "Druk op {key:view.command_palette} en typ **import parts from a table**.",
   "Kies {ui:cmd.parts.import_table} en druk op Enter en kies dan **prices.csv**.",
-  "Het venster kan deze kaart bedekken. Druk op de knop met de pijl rechtsboven in het venster om het opzij te zetten.",
+  "Het venster kan deze kaart bedekken. Druk op de rechter pijlknop rechtsboven in het venster om het aan de rechterrand te zetten.",
 ]
 point = { ui = "palette.button" }
 expect = { command = "parts.import_table" }

@@ -111,10 +111,10 @@ id = "last"
 title = "The last step is the wires"
 title_nl = "De laatste stap zijn de draden"
 text = """
-The final step runs the wires, and any part the order does not name appears with it. Use the slider to jump straight to the end and look at the finished cabinet.
+The final step runs the wires, and any part the order does not name appears with it. If you like, drag the slider to the end and look at the finished cabinet.
 """
 text_nl = """
-De laatste stap trekt de draden, en elk onderdeel dat de volgorde niet noemt verschijnt erbij. Gebruik de schuif om direct naar het einde te springen en bekijk de afgebouwde kast.
+De laatste stap trekt de draden, en elk onderdeel dat de volgorde niet noemt verschijnt erbij. Sleep desgewenst de schuif naar het einde en bekijk de afgebouwde kast.
 """
 
 [[step]]

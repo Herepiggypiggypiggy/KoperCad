@@ -158,10 +158,10 @@ id = "repair"
 title = "Repair it"
 title_nl = "Herstel het"
 text = """
-**Goal:** repair the fault. It is hidden, so the Defects card shows no row for it: you repair it by naming the device it sits on.
+**Goal:** repair the fault. It is hidden, so the Defects card shows no row for it: you repair it by naming the device it sits on. On a real machine you would isolate the supply before you replace a fuse.
 """
 text_nl = """
-**Doel:** herstel de fout. Hij is verborgen, dus de Defects-kaart toont er geen rij voor: je herstelt hem door het apparaat te noemen waarop hij zit.
+**Doel:** herstel de fout. Hij is verborgen, dus de Defects-kaart toont er geen rij voor: je herstelt hem door het apparaat te noemen waarop hij zit. Op een echte machine schakel je eerst de voeding veilig uit voordat je een zekering vervangt.
 """
 how = ["Open the Defects card: the Simulate menu, Defects and walk-throughs, or the command search.", "Click the field Faulty device, type the tag of the device and press Repair this device. If the card is cut off at the bottom, drag it free with its float icon first."]
 how_nl = ["Open de Defects-kaart: menu Simulate, Defects and walk-throughs, of de opdrachtzoeker.", "Klik op het veld Faulty device, typ de tag van het apparaat en druk op Repair this device. Is de kaart onderaan afgesneden, sleep hem dan eerst los met zijn zweefpictogram."]

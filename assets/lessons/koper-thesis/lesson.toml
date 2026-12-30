@@ -147,11 +147,11 @@ title = "Write the rationale"
 title_nl = "Schrijf de verantwoording"
 text = """
 Two pages at most, for a reader who was not there. Say what the plant does, which risks you assessed and how, what the required and achieved levels are, which numbers are estimates and how far to trust them, and which compromises you made and why.
-A reader will look for what you did not say as much as for what you did. The program cannot grade this page; keep it with the project.
+A reader will look for what you did not say as much as for what you did. The program cannot grade this page; save it next to the project file.
 """
 text_nl = """
 Hooguit twee pagina's, voor een lezer die er niet bij was. Zeg wat de installatie doet, welke risico's je beoordeelde en hoe, wat het vereiste en bereikte niveau zijn, welke getallen schattingen zijn en hoever je ze vertrouwt, en welke compromissen je sloot en waarom.
-Een lezer zoekt evengoed naar wat je niet zei als naar wat je zei. Het programma kan deze pagina niet beoordelen; bewaar haar bij het project.
+Een lezer zoekt evengoed naar wat je niet zei als naar wat je zei. Het programma kan deze pagina niet beoordelen; bewaar haar naast het projectbestand.
 """
 manual = "reading step: a written rationale is judged by a person, not by the engine"
 
