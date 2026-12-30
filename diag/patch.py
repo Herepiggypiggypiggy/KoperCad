@@ -16,9 +16,13 @@ rep("""  Result := Exec('powershell.exe', Cmd, '', SW_HIDE, ewWaitUntilTerminate
   Log('DIAG close step ok=' + IntToStr(Ord(Result)) + ' code=' + IntToStr(Code));
 """)
 rep("""      Result := True;
-end;""","""    begin
-      Result := True;
-      Log('DIAG locked ' + Name + ' error ' + IntToStr(DLLGetLastError) + ' app=' + IntToStr(Ord(FileExists(Path + '.lockcheck'))));
     end;
+end;""","""      Result := True;
+      Log('DIAG locked ' + Name);
+    end;
+end;""")
+rep("""  Result := AskUserToCloseApp(CloseRunningApp(WizardSilent), WizardSilent);
+end;""","""  if AppIsLocked then Log('DIAG before close: locked') else Log('DIAG before close: free');
+  Result := AskUserToCloseApp(CloseRunningApp(WizardSilent), WizardSilent);
 end;""")
 open(p,'w',encoding='utf-8').write(s)
