@@ -23,6 +23,7 @@ mod macros;
 mod parts;
 mod qa;
 mod testuser;
+mod userdata;
 
 use cli::{Cli, Cmd, Export, Import, Revisions};
 use commands::export::{interchange, pdf, plate, reports};
@@ -104,6 +105,7 @@ fn dispatch(command: Cmd, out: &mut dyn Write) -> Result<i32, Failure> {
         Cmd::Qa(cmd) => qa::run(cmd, out),
         Cmd::AskClaudeEval { options } => Ok(novo_ai::eval_cli::run(&options, out)),
         Cmd::Parts(cmd) => parts::run(cmd, out),
+        Cmd::RemoveUserData(options) => userdata::run(options, out),
         Cmd::Manual { dir, images } => manual::manual(&dir, images.as_deref(), out),
         Cmd::Compare { before, after } => info::compare(before, after, out),
         Cmd::Info { file, json } => info::info(file, json, out),
