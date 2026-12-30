@@ -1,0 +1,72 @@
+name: Publish a release
+
+# Started by hand only (Actions > Publish a release > Run workflow). Makes the
+# DRAFT release of a tag public, with the files that are already in it: what was
+# tested is what people download, nothing is rebuilt.
+#   vX.Y.Z-rcN  a public pre-release. Never "latest", and Help > About > Check
+#               for updates does not offer it.
+#   vX.Y.Z      a normal release. Check for updates offers it to older versions,
+#               and it is "latest" unless a higher version is already out.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag of the draft release to publish, for example v0.2.0-rc1"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-release
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+    # No checkout: this job holds the write token and runs no repository code.
+    steps:
+      - name: Check the draft and its files, then publish it
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?$ ]] || { echo "tag must look like v0.1.0 or v0.1.0-rc1"; exit 1; }
+          repo="repos/$GITHUB_REPOSITORY"
+          # A draft can have lost its tag name ("untagged-..."), so it is found by its title too.
+          found=$(gh api "$repo/releases?per_page=100" \
+            --jq '.[] | select(.tag_name == env.TAG or (.draft and .name == "KoperCAD " + (env.TAG | ltrimstr("v")))) | "\(.id) \(.draft)"')
+          [ -n "$found" ] || { echo "no release for $TAG in the newest 100"; exit 1; }
+          [ "$(echo "$found" | wc -l)" -eq 1 ] || { echo "more than one release for $TAG; delete the extra drafts first"; exit 1; }
+          read -r id draft <<< "$found"
+          [ "$draft" = true ] || { echo "$TAG is already published"; exit 1; }
+          commit=$(gh api "$repo/commits/$TAG" --jq .sha)
+
+          mkdir "$RUNNER_TEMP/files"
+          cd "$RUNNER_TEMP/files"
+          gh api "$repo/releases/$id/assets?per_page=100" --jq '.[] | "\(.id) \(.name)"' > ../assets
+          while read -r asset name; do
+            gh api -H "Accept: application/octet-stream" "$repo/releases/assets/$asset" > "./$name"
+          done < ../assets
+          for need in 'KoperCAD-*-setup.exe' 'KoperCAD-*-portable.zip' SHA256SUMS BUILD_INFO.txt; do
+            compgen -G "$need" > /dev/null || { echo "the draft has no $need; did the build finish?"; exit 1; }
+          done
+          sed -i 's/\r$//' SHA256SUMS BUILD_INFO.txt
+          sha256sum -c SHA256SUMS
+          for name in *; do
+            case "$name" in SHA256SUMS|BUILD_INFO.txt) continue ;; esac
+            awk -v f="$name" '$2 == f { ok = 1 } END { exit !ok }' SHA256SUMS || { echo "$name has no checksum in SHA256SUMS"; exit 1; }
+          done
+          grep -qx "Commit: $commit" BUILD_INFO.txt || { echo "these files were not built from $TAG ($commit)"; exit 1; }
+
+          if [[ "$TAG" == *-rc* ]]; then
+            prerelease=true; latest=false
+          else
+            prerelease=false
+            out=$(gh api "$repo/releases?per_page=100" --jq '.[] | select((.draft or .prerelease) | not) | .tag_name')
+            highest=$(printf '%s\n%s\n' "$out" "$TAG" | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+            latest=false; [ "$highest" != "$TAG" ] || latest=true
+          fi
+          gh api -X PATCH "$repo/releases/$id" -f "tag_name=$TAG" -F draft=false -F "prerelease=$prerelease" -f "make_latest=$latest" \
+            --jq '"published " + .html_url + " (pre-release: " + (.prerelease|tostring) + ")"' | tee -a "$GITHUB_STEP_SUMMARY"

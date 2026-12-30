@@ -2,7 +2,9 @@ name: Tag a release
 
 # Started by hand only (Actions > Tag a release > Run workflow). Creates the
 # tag on a commit of main and starts the Windows installer workflow on that
-# tag, whose release job then makes the release (a draft for -rc tags).
+# tag, whose release job makes a DRAFT release. Publishing is a separate step
+# ("Publish a release"). Everything that would stop the build is checked before
+# the tag is created, and the tag is removed again if the build cannot start.
 # Needed because tags pushed with the workflow token do not start workflows,
 # and some automation sessions cannot push tags.
 on:
@@ -37,9 +39,24 @@ jobs:
           if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then
             echo "tag $TAG already exists"; exit 1
           fi
-      - name: Create the tag
+      - name: Check that this commit can be built as this tag
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$SHA"
-      - name: Build the installer and make the release from the tag
-        run: gh workflow run package-windows.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG"
+          raw() { gh api -H "Accept: application/vnd.github.raw" "repos/$GITHUB_REPOSITORY/contents/$1?ref=$SHA"; }
+          version=$(raw Cargo.toml | sed -n '/^\[workspace\.package\]/,/^\[/s/^version = "\(.*\)"/\1/p')
+          want=${TAG#v}; want=${want%-rc*}
+          [ "$version" = "$want" ] || { echo "the program version at $SHA is '$version', so it cannot be tagged $TAG"; exit 1; }
+          workflow=$(raw .github/workflows/package-windows.yml)
+          grep -q '^  workflow_dispatch:' <<< "$workflow" || { echo "the Windows installer workflow at $SHA cannot be started on a tag"; exit 1; }
+          # Older commits publish a final version as soon as it is built.
+          if [[ "$TAG" != *-rc* ]] && ! grep -q '# release-flow: every tag builds a draft' <<< "$workflow"; then
+            echo "$SHA is from before releases were built as drafts; a final version tagged there would be public at once. Tag a newer commit."; exit 1
+          fi
+      - name: Create the tag and start the installer build
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$SHA" --silent
+          if ! gh workflow run package-windows.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG"; then
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG"
+            echo "the build could not be started; the tag $TAG was removed again"; exit 1
+          fi
