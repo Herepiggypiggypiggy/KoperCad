@@ -240,7 +240,11 @@ pub const TABLE: &[Presentation] = &[
         p(icons::LOCK_SIMPLE),
         "Open read-only",
     ),
-    row("file.recover", p(icons::FIRST_AID_KIT), "Recover project"),
+    row(
+        "file.recover",
+        p(icons::FIRST_AID_KIT),
+        "Recover damaged project",
+    ),
     row("file.example", p(icons::LIGHTBULB), "Open example"),
     row(
         "file.example_starter",

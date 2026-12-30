@@ -631,32 +631,33 @@ pub fn interruption_points_start() -> Project {
         let neutral = bottom(&kit, tx, two, 40.0, 96.0)?;
         wire(tx, (k1, "A2"), (neutral, "1"), &[])?;
 
-        // Page 3: two contacts of -K1, each switching a lamp.
-        for (x, key, contact, lamp_key, lamp) in [
-            (
-                40.0,
-                "iec/contacts/no",
-                "-K1",
-                "iec/signalling/lamp_green",
-                "-H1",
-            ),
-            (
-                72.0,
-                "iec/contacts/nc",
-                "-K1",
-                "iec/signalling/lamp_red",
-                "-H2",
-            ),
+        // Page 3: two contacts of -K1, each switching a lamp, both behind
+        // the lamp circuit's own breaker.
+        let feed = top(&kit, tx, three, 40.0)?;
+        let f2 = kit.at(tx, three, "iec/protection/mcb_1p", "-F2", (40.0, 24.0))?;
+        wire(tx, (feed, "1"), (f2, "1"), &[])?;
+        let fused = tx.add_junction(three, Point::new(40.0, 44.0))?;
+        let below = pin(tx.project(), f2, "2");
+        tx.connect(below, Endpoint::junction(fused))?;
+        for (x, key, lamp_key, lamp) in [
+            (40.0, "iec/contacts/no", "iec/signalling/lamp_green", "-H1"),
+            (72.0, "iec/contacts/nc", "iec/signalling/lamp_red", "-H2"),
         ] {
-            let feed = top(&kit, tx, three, x)?;
-            let c = kit.at(tx, three, key, contact, (x, 28.0))?;
-            let h = kit.at(tx, three, lamp_key, lamp, (x, 60.0))?;
-            let neutral = bottom(&kit, tx, three, x, 92.0)?;
+            let c = kit.at(tx, three, key, "-K1", (x, 48.0))?;
+            let h = kit.at(tx, three, lamp_key, lamp, (x, 80.0))?;
+            let neutral = bottom(&kit, tx, three, x, 108.0)?;
             let (a, b) = {
                 let s = tx.project().symbol(c).expect("contact");
                 (s.pins[0].name.clone(), s.pins[1].name.clone())
             };
-            wire(tx, (feed, "1"), (c, &a), &[])?;
+            let line = pin(tx.project(), c, &a);
+            let id = tx.connect(Endpoint::junction(fused), line)?;
+            if x > 40.0 {
+                tx.update::<Wire>(id, |w| {
+                    w.route = vec![Point::new(x, 44.0)];
+                    w.hand_drawn = true;
+                })?;
+            }
             wire(tx, (c, &b), (h, "X1"), &[])?;
             wire(tx, (h, "X2"), (neutral, "1"), &[])?;
         }
@@ -668,6 +669,7 @@ pub fn interruption_points_start() -> Project {
             ("-K1", "Pump contactor"),
             ("-H1", "Running lamp"),
             ("-H2", "Stopped lamp"),
+            ("-F2", "Lamp circuit breaker"),
         ] {
             describe(tx, t, d)?;
         }
@@ -678,6 +680,7 @@ pub fn interruption_points_start() -> Project {
             ("-K1", "Siemens", "3RT2016-1AP01"),
             ("-H1", "Siemens", "3SU1156-6AA40-1AA0"),
             ("-H2", "Siemens", "3SU1156-6AA20-1AA0"),
+            ("-F2", "Siemens", "5SY6106-7"),
         ] {
             part(tx, t, maker, order)?;
         }
@@ -891,7 +894,12 @@ fn interruption_points_steps_hold_on_the_finished_project() {
     assert!(index.issues().is_empty(), "{:?}", index.issues());
 
     // The pair is one net: no lone interruption point, no open pin.
-    assert!(novo_checks::check(&finished).is_empty());
-    let start_problems = novo_checks::check(&start);
-    assert_eq!(start_problems.len(), 2, "two open pins in the start");
+    let found = |p: &Project| {
+        novo_checks::check(p)
+            .into_iter()
+            .filter(|pr| pr.kind != novo_checks::ProblemKind::NotChecked)
+            .collect::<Vec<_>>()
+    };
+    assert!(found(&finished).is_empty());
+    assert_eq!(found(&start).len(), 2, "two open pins in the start");
 }

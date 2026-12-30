@@ -260,6 +260,9 @@ fn design(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
         if !win.site.instances.is_empty() && ui.button("3D walk").clicked() {
             win.walk = Some(super::walk::Walk::new(&win.site));
         }
+        if ui.button("Machine list").clicked() {
+            win.import = Some(Default::default());
+        }
         if ui.button("Add area").clicked() {
             acts.add_area = true;
         }
@@ -315,6 +318,29 @@ fn preview_banner(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
                 if let Some(into) = &pre.into {
                     ui.colored_label(p.warning, into);
                 }
+                if pre.board_feeders > 0 {
+                    ui.label(format!(
+                        "Including a switchboard with {} drawn: main and control circuits, cables and cabinet.",
+                        count(pre.board_feeders, "motor feeder")
+                    ));
+                    if pre.board_safety {
+                        ui.label("With a safety relay section for the emergency stop (the risk assessment decides the level).");
+                    }
+                }
+                if pre.plc_signals > 0 {
+                    ui.label(format!(
+                        "Including a PLC cabinet with {} wired to their devices.",
+                        count(pre.plc_signals, "signal")
+                    ));
+                }
+                for what in &pre.redrawn {
+                    ui.label(format!(
+                        "{what}: drawn again with the new answers (not changed by hand)."
+                    ));
+                }
+                for n in &pre.notes {
+                    ui.colored_label(p.warning, n);
+                }
                 for c in &pre.conflicts {
                     ui.colored_label(p.warning, c);
                 }
@@ -352,6 +378,9 @@ fn preview_banner(ui: &mut egui::Ui, win: &mut SiteBuilder, acts: &mut Acts) {
                         win.preview = None;
                     }
                 });
+                if let Some(why) = logic::blocked_reason(&win.findings) {
+                    ui.colored_label(p.error, why);
+                }
             });
     }
 }

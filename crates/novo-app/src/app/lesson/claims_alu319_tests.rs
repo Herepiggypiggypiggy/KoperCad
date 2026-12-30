@@ -134,7 +134,7 @@ fn the_cover_pages_lesson_quotes_the_five_sheets_and_the_marking_fields() {
     let rows = register(&doc);
     assert_eq!(rows.len(), 11, "six schematic and five cover pages");
     assert!(
-        rows[0].0.starts_with("10"),
+        rows[0].0.starts_with("00"),
         "the cover pages come first: {rows:?}"
     );
 }

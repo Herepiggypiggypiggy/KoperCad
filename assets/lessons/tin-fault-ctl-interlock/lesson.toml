@@ -1,7 +1,7 @@
 # TIN-211 fault scenario: the fault is planted in the live circuit (`plant`) and found with the Measure tool. Base: the roller door example.
 format = 1
 id = "tin-fault-ctl-interlock"
-version = 1
+version = 2
 status = "early"
 kind = "challenge"
 title = "Fault: the door goes down but not up"
@@ -19,6 +19,7 @@ topics = ["simulation", "live", "troubleshooting", "fault-finding", "measure"]
 needs = ["live-view"]
 next = ["tin-fault-ctl-overload-contact"]
 project = "@example:roller-door"
+hide_live_colours = true
 page = "Control: up, down, stop"
 
 [[step]]

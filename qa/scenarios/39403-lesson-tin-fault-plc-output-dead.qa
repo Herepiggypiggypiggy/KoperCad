@@ -15,6 +15,9 @@ wait 6
 wait 12
 shot 01-live-after
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 2 report
 expect "The report"
 shot 02-report-card
@@ -51,6 +54,9 @@ wait 8
 wait 12
 shot 04-coil-after
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 5 kind
 expect "What kind of fault is it?"
 shot 05-kind-card
@@ -96,6 +102,9 @@ wait 10
 wait 12
 shot 07-repair-after
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 8 off
 expect "Switch the output off"
 shot 08-off-card
@@ -106,6 +115,9 @@ wait 8
 wait 12
 shot 08-off-after
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 9 verify
 expect "Prove the repair"
 shot 09-verify-card
@@ -114,6 +126,9 @@ wait 8
 wait 12
 shot 09-verify-after
 check_layout
+wait_s 2
+try click_text "Next"
+wait 12
 note step 10 done
 expect "Write the fault report"
 shot 10-done-card

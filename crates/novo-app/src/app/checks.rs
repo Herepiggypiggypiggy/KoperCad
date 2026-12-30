@@ -538,6 +538,16 @@ impl NovoApp {
                         0.0,
                         egui::TextFormat::simple(font.clone(), ui.visuals().text_color()),
                     );
+                    // A "not checked" line lists its devices under it.
+                    if p.kind == novo_checks::ProblemKind::NotChecked
+                        && let Some(devices) = p.detail.as_deref().and_then(|d| d.lines().next())
+                    {
+                        text.append(
+                            &format!("\n{devices}"),
+                            0.0,
+                            egui::TextFormat::simple(font.clone(), pal.text_secondary),
+                        );
+                    }
                     // A finding of a selected standard says which one, so an
                     // IEC and an NFPA row for one wire do not read as twins.
                     if let Some(label) = standard_label(p) {
@@ -605,11 +615,13 @@ impl NovoApp {
                             self.wb.queued.push("parts.auto_assign");
                             ui.close();
                         }
-                        if p.kind == novo_checks::ProblemKind::PinNames
-                            && let Some(fix) = self
-                                .backend
-                                .document()
-                                .and_then(|d| novo_checks::pin_fix(d.project(), p))
+                        if matches!(
+                            p.kind,
+                            novo_checks::ProblemKind::PinNames | novo_checks::ProblemKind::Plc
+                        ) && let Some(fix) = self
+                            .backend
+                            .document()
+                            .and_then(|d| novo_checks::pin_fix(d.project(), p))
                             && {
                                 let button = ui.button(fix.label.as_str());
                                 match &fix.note {
@@ -621,6 +633,14 @@ impl NovoApp {
                         {
                             self.fix_pin_names(*i);
                             ui.close();
+                        }
+                        if is_small_block(p) {
+                            let fix = ui.button(LARGER_BLOCKS);
+                            self.learn_row("issues.list", LARGER_BLOCKS, fix.rect);
+                            if fix.clicked() {
+                                self.use_larger_blocks();
+                                ui.close();
+                            }
                         }
                         if p.kind == novo_checks::ProblemKind::PeBlock {
                             let fix = ui.button("Use the PE block 3044092");
@@ -963,6 +983,9 @@ impl NovoApp {
             return;
         };
         match self.execute(fix.command) {
+            Some(Ok(_)) if problem.kind == novo_checks::ProblemKind::Plc => {
+                self.message(Level::Info, "Each channel is on its own terminal");
+            }
             Some(Ok(_)) => self.message(Level::Info, "Renamed to the usual pin names"),
             Some(Err(e)) => self.message(Level::Error, format!("Could not rename: {e}")),
             None => {}
@@ -984,6 +1007,29 @@ impl NovoApp {
                 );
             }
             Err(e) => self.message(Level::Error, format!("Could not change the block: {e}")),
+        }
+    }
+
+    /// "Use larger terminal blocks": every terminal with a block too small for
+    /// its conductor or protective device gets one that holds it, as one undo
+    /// step.
+    pub(super) fn use_larger_blocks(&mut self) {
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        match doc.transact("Use larger terminal blocks", novo_checks::use_larger_blocks) {
+            Ok((0, _)) => self.message(
+                Level::Error,
+                "No block in the catalogue holds that: land the conductor on the device",
+            ),
+            Ok((changed, changes)) => {
+                self.changed_outside_canvas(&changes);
+                self.message(
+                    Level::Info,
+                    format!("{changed} terminals now have a larger block: check the rail has room"),
+                );
+            }
+            Err(e) => self.message(Level::Error, format!("Could not change the blocks: {e}")),
         }
     }
 
@@ -1264,6 +1310,15 @@ fn explain_question(p: &Problem) -> String {
          it names if you are allowed to. This is your reading, not the program's verdict.",
         p.severity, p.message
     )
+}
+
+/// The label of the repair for a block that is too small.
+pub(super) const LARGER_BLOCKS: &str = "Use larger terminal blocks";
+
+/// Whether a row says a terminal block of the catalogue is too small for its
+/// conductor or protective device.
+pub(super) fn is_small_block(p: &novo_checks::Problem) -> bool {
+    p.kind == novo_checks::ProblemKind::WireRange && p.message.contains("use a larger block")
 }
 
 #[cfg(test)]
