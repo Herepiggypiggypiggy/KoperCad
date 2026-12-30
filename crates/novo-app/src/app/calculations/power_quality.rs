@@ -11,8 +11,9 @@ use eframe::egui;
 use novo_checks::calc::mechanical::Verdict;
 use novo_checks::calc::power_quality::{
     Bank, BankKind, BankResult, CtLoop, CtResult, FrontEnd, bank, ct_burden, distortion,
-    supply_ratio,
+    project_drives, supply_ratio,
 };
+use novo_core::Project;
 
 use super::mechanical::{drag, fmt, result_line, row};
 use crate::app::model_labels::{Model, badge};
@@ -237,8 +238,36 @@ fn show(ui: &mut egui::Ui, lines: Vec<(Verdict, String)>) {
     }
 }
 
+/// Fills the drive current from the drives drawn in the project.
+fn from_project(ui: &mut egui::Ui, project: &Project, s: &mut PowerState, voltage: f64) {
+    let found = project_drives(project, voltage);
+    let button = ui.add_enabled(
+        !found.drives.is_empty(),
+        egui::Button::new(format!("Use the project's drives ({})", found.drives.len())),
+    );
+    if button.clicked() {
+        s.drive_a = found.input_a;
+    }
+    for (tag, a, estimated) in &found.drives {
+        let how = if *estimated {
+            " (estimated from its power)"
+        } else {
+            ""
+        };
+        ui.weak(format!("{tag}: {a:.1} A{how}"));
+    }
+    if !found.unknown.is_empty() {
+        ui.weak(format!(
+            "Not counted, no input current or power: {}",
+            found.unknown.join(", ")
+        ));
+    }
+}
+
 pub(in crate::app) fn tab(
     ui: &mut egui::Ui,
+    project: &Project,
+    voltage: f64,
     s: &mut PowerState,
     supply_ka: Option<f64>,
     copy: &mut Option<String>,
@@ -280,6 +309,7 @@ pub(in crate::app) fn tab(
             );
         });
     });
+    from_project(ui, project, s, voltage);
     show(ui, harmonic_lines(s, supply_ka));
     egui::Grid::new("pq_ladder")
         .num_columns(3)

@@ -389,6 +389,8 @@ impl NovoApp {
                         }
                         8 => power_quality::tab(
                             ui,
+                            project,
+                            sheet.voltage_v,
                             &mut win.power,
                             sheet.panel.available_ka,
                             &mut copy,
