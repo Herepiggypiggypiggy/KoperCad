@@ -138,8 +138,19 @@ mod tests {
             Default::default(),
             &novo_checks::calc::tables::TableSet::builtin(),
         );
-        // The example's -F2 has its figures but its breaker no breaking capacity.
-        let f2 = sheet.circuits.iter().find(|c| c.tag.ends_with("-F2"));
-        assert!(!breaking_capacity_judged(f2.expect("the example has -F2")));
+        // A breaker in the example has its figures but no breaking capacity entered. Which tag
+        // that is depends on what the sheet judges (an overload relay has no such row), so it is
+        // found by its row.
+        use novo_checks::calc::Rule;
+        use novo_checks::calc::circuit::Status;
+        let unknown = sheet.circuits.iter().find(|c| {
+            c.report.as_ref().is_some_and(|r| {
+                r.rows
+                    .iter()
+                    .any(|row| row.rule == Rule::BreakingCapacity && row.status == Status::Unknown)
+            })
+        });
+        let unknown = unknown.expect("the example has a breaker with no breaking capacity");
+        assert!(!breaking_capacity_judged(unknown));
     }
 }
