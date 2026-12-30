@@ -188,6 +188,11 @@ pub trait ProjectBackend {
         Vec::new()
     }
 
+    /// Why the last save could not be backed up, if it could not.
+    fn backup_problem(&self) -> Option<String> {
+        None
+    }
+
     /// The project as it was when `revision` was issued, if the file still
     /// keeps it (DESIGN §7).
     fn revision_snapshot(&self, _revision: novo_core::RevisionId) -> Option<Project> {
@@ -340,6 +345,8 @@ pub struct StorageBackend {
     /// The per-user folder backups of saved projects are kept under; `None`
     /// keeps no backups.
     backup_root: Option<PathBuf>,
+    /// Why the last backup was not written.
+    backup_problem: Option<String>,
     /// The open untitled project came from a kept file, so it is kept
     /// again on close even without new changes.
     keep: bool,
@@ -428,10 +435,14 @@ impl StorageBackend {
         let Some(dir) = self.backup_dir_of(path) else {
             return;
         };
-        if let Some(session) = self.session.as_mut()
-            && let Err(e) = session.back_up(&dir, SystemTime::now())
-        {
-            log::warn!("could not back up {}: {e}", path.display());
+        if let Some(session) = self.session.as_mut() {
+            self.backup_problem = session
+                .back_up(&dir, SystemTime::now())
+                .err()
+                .map(|e| e.to_string());
+            if let Some(e) = &self.backup_problem {
+                log::warn!("could not back up {}: {e}", path.display());
+            }
         }
     }
 
@@ -685,6 +696,10 @@ impl ProjectBackend for StorageBackend {
         self.keep = false;
         self.back_up_saved(path);
         Ok(())
+    }
+
+    fn backup_problem(&self) -> Option<String> {
+        self.backup_problem.clone()
     }
 
     fn backups(&self) -> Vec<novo_storage::Backup> {

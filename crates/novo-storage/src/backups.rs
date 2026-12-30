@@ -65,6 +65,29 @@ pub fn list_backups(dir: &Path) -> Vec<Backup> {
     backups
 }
 
+/// Makes `path` by writing a file beside it and renaming that when it is
+/// complete. When anything fails nothing is left at `path`, and a file that was
+/// already there is untouched.
+fn write_whole(path: &Path, write: impl FnOnce(&Path) -> Result<()>) -> Result<()> {
+    let mut part = path.as_os_str().to_owned();
+    part.push(".part");
+    let part = PathBuf::from(part);
+    let _ = std::fs::remove_file(&part);
+    let done = write(&part).and_then(|()| Ok(std::fs::rename(&part, path)?));
+    if done.is_err() {
+        let _ = std::fs::remove_file(&part);
+    }
+    done
+}
+
+/// Copies the file at `from` to `to`, all of it or nothing.
+pub fn copy_whole(from: &Path, to: &Path) -> Result<()> {
+    write_whole(to, |part| {
+        std::fs::copy(from, part)?;
+        Ok(())
+    })
+}
+
 impl Session {
     /// Keeps a copy of the file as it is saved now in `dir`, unless the
     /// newest one is less than [`SPACING`] old. Returns the copy made.
@@ -82,7 +105,9 @@ impl Session {
         }
         std::fs::create_dir_all(dir)?;
         let path = dir.join(format!("{now}.{PROJECT_EXTENSION}"));
-        self.copy_saved_to(&path)?;
+        // Written under another name first: a full disk or a crash must not leave half a
+        // file that is listed as a backup and pushes a good one out.
+        write_whole(&path, |part| self.copy_saved_to(part))?;
         for old in kept.iter().skip(KEEP - 1) {
             let _ = std::fs::remove_file(&old.path);
         }

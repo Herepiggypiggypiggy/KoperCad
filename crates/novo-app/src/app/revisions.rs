@@ -436,9 +436,15 @@ impl NovoApp {
             }
             Ok(done) => {
                 self.changed_outside_canvas(&done.changes);
+                self.job_ok("revision.take_back");
                 self.message(Level::Info, "Taken back; Ctrl+Z undoes it");
             }
-            Err(e) => self.message(Level::Warning, format!("Not taken back: {e}")),
+            Err(e) => self.job_fail(
+                "revision.take_back",
+                "Not taken back",
+                Level::Warning,
+                e.to_string(),
+            ),
         }
     }
 

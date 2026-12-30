@@ -59,7 +59,7 @@ impl NovoApp {
             return;
         };
         let copy = copy_name(&project, backup.made);
-        if let Err(e) = std::fs::copy(&backup.path, &copy) {
+        if let Err(e) = novo_storage::copy_whole(&backup.path, &copy) {
             self.message(
                 Level::Warning,
                 format!("The backup could not be copied: {e}"),
@@ -75,6 +75,7 @@ impl NovoApp {
             return;
         }
         let backups = self.backend.backups();
+        let problem = self.backend.backup_problem();
         let mut open = true;
         let mut pick = None;
         let mut compare = None;
@@ -86,6 +87,12 @@ impl NovoApp {
                      computer only. Opening one makes a new file beside your project; \
                      nothing is overwritten.",
                 );
+                if let Some(problem) = &problem {
+                    ui.colored_label(
+                        ui.visuals().warn_fg_color,
+                        format!("The last save could not be backed up: {problem}"),
+                    );
+                }
                 if backups.is_empty() {
                     ui.weak("No backups yet. Save the project to make the first one.");
                     return;

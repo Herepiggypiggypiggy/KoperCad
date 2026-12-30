@@ -140,6 +140,10 @@ impl NovoApp {
         super::panel::dialog(ctx, "Revision history", [520.0, 440.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
+                crate::app::window_help::add(
+                    ui.ctx(),
+                    "Every issued revision, newest first: who, when, why and what changed. Compare one with the project now, or restore it as one undo step.",
+                );
                 let Some((_, history)) = &win.shown else {
                     return;
                 };

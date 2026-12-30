@@ -458,6 +458,10 @@ impl NovoApp {
         super::panel::dialog(ctx, "Compare revisions", [520.0, 480.0])
             .open(super::panel::esc(ctx, &mut open))
             .show(ctx, |ui| {
+                crate::app::window_help::add(
+                    ui.ctx(),
+                    "Lists what changed between two states of the project: issued revisions, the project as it is now, or another copy of the file.",
+                );
                 ui.horizontal(|ui| {
                     ui.label("From");
                     side_picker(ui, "compare_from", project, &options, &other_name, &mut win.from);
@@ -816,7 +820,7 @@ fn rows_ui(
                     && ui
                         .small_button("Take back")
                         .on_hover_text(
-                            "Puts this one object back as it was in that revision. Ctrl+Z undoes it",
+                            "Puts this one object back as it was in that revision. Undo reverses it",
                         )
                         .clicked()
                 {

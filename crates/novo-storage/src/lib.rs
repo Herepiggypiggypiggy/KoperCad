@@ -44,7 +44,7 @@ pub mod schema;
 mod session;
 
 pub use backups::{
-    Backup, KEEP as KEEP_BACKUPS, SPACING as BACKUP_SPACING, backup_dir, list_backups,
+    Backup, KEEP as KEEP_BACKUPS, SPACING as BACKUP_SPACING, backup_dir, copy_whole, list_backups,
 };
 pub use error::{Result, StorageError};
 pub use file::{
