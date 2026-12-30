@@ -154,25 +154,40 @@ pub(in crate::app) fn place(
             })
         })
         .map(|a| a.id);
-    site.add_instance(NewInstance {
-        name: format!("{} {n}", entry.name),
-        tag_prefix: prefix,
-        area,
-        placement: Placement::at(px, py),
-        wizard: entry
-            .answers
-            .iter()
-            .cloned()
-            .chain(
-                entry
-                    .generator
-                    .iter()
-                    .map(|g| ("generator".to_string(), g.clone())),
-            )
-            .collect(),
-        snapshot: entry.snapshot.clone(),
-    })
-    .map_err(|e| e.to_string())
+    let id = site
+        .add_instance(NewInstance {
+            name: format!("{} {n}", entry.name),
+            tag_prefix: prefix,
+            area,
+            placement: Placement::at(px, py),
+            wizard: entry
+                .answers
+                .iter()
+                .cloned()
+                .chain(
+                    entry
+                        .generator
+                        .iter()
+                        .map(|g| ("generator".to_string(), g.clone())),
+                )
+                .collect(),
+            snapshot: entry.snapshot.clone(),
+        })
+        .map_err(|e| e.to_string())?;
+    let inst = site.instance_mut(id).map_err(|e| e.to_string())?;
+    inst.needs_estop = takes_estop(&inst.snapshot);
+    Ok(id)
+}
+
+/// Whether a new machine asks for an emergency stop: only where its kit can deliver one, which
+/// is a safety port. The core pump, belt and motor stand-ins have none but do move; the core
+/// E-stop is the stop itself. Boards, PLCs and tanks start without the requirement.
+pub(in crate::app) fn takes_estop(snapshot: &novo_site::model::DescriptorSnapshot) -> bool {
+    match snapshot.module_id.as_str() {
+        "core.pump" | "core.belt" | "core.motor-load" => true,
+        "core.e-stop" => false,
+        _ => snapshot.ports.iter().any(|p| p.kind == PortKind::Safety),
+    }
 }
 
 /// Gives machines saved before the module's answers were kept those answers.
@@ -238,6 +253,33 @@ pub(in crate::app) fn link(site: &mut Site, a: PortRef, b: PortRef) -> Result<Li
         (a, b)
     };
     site.add_link(from, to).map_err(|e| e.to_string())
+}
+
+/// A link drawn by hand. One that carries the emergency stop also puts the machine under the
+/// site's stop function, so the check counts it.
+pub(in crate::app) fn link_by_hand(
+    site: &mut Site,
+    ratings: &Ratings,
+    a: PortRef,
+    b: PortRef,
+) -> Result<LinkId, String> {
+    let id = link(site, a.clone(), b.clone())?;
+    novo_site::report::autowire::stop_linked(site, ratings, &a, &b);
+    Ok(id)
+}
+
+/// Removes a link, and with a stop link the machine's place under the stop function.
+pub(in crate::app) fn unlink(
+    site: &mut Site,
+    ratings: &Ratings,
+    id: LinkId,
+) -> novo_site::model::SiteResult<()> {
+    let ends = site.links.get(&id).map(|l| (l.from.clone(), l.to.clone()));
+    site.remove_link(id)?;
+    if let Some((a, b)) = ends {
+        novo_site::report::autowire::stop_unlinked(site, ratings, &a, &b);
+    }
+    Ok(())
 }
 
 /// The edge of a machine a port sits on: 0 left (inputs), 1 right (outputs), 2 bottom.
@@ -877,4 +919,26 @@ pub(in crate::app) fn scope(site: &Site) -> BTreeSet<Owner> {
     let mut s: BTreeSet<Owner> = site.instances.keys().map(|i| Owner::Instance(*i)).collect();
     s.insert(Owner::Site);
     s
+}
+
+/// Why Generate is greyed out: the first error, what to do about a missing emergency stop, and
+/// how many more there are. `None` when nothing blocks it.
+pub(in crate::app) fn blocked_reason(findings: &[Finding]) -> Option<String> {
+    let mut errors = findings
+        .iter()
+        .filter(|f| f.severity == novo_site::model::Severity::Error);
+    let first = errors.next()?;
+    let mut why = format!("Cannot generate yet. {}.", first.message);
+    if first.code == "SAF-03" {
+        why.push_str(
+            " Place an E-stop chain and link it to the machine's stop input, or use Site report > \
+             Wire the gaps, or select the machine and untick \"Emergency stop must \
+             reach this machine\".",
+        );
+    }
+    let more = errors.count();
+    if more > 0 {
+        why.push_str(&format!(" {more} more in Findings."));
+    }
+    Some(why)
 }

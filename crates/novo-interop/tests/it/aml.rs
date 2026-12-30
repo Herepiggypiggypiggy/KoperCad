@@ -146,13 +146,15 @@ fn a_plant_survives_the_round_trip() {
     assert_eq!(plant.cables[0].length_m, Some(12.5));
     assert_eq!(plant.cables[0].cores.len(), 2);
     assert!(plant.cables[0].cores[1].shield);
-    // The one connection is reported, not silently dropped.
+    // The one connection has its drawn pins, so none of its links is lost: the
+    // device-pin link beside each drawn one says the same thing.
+    assert_eq!(plant.nets.len(), 1);
     assert!(
-        plant
+        !plant
             .report
             .lossy
             .iter()
-            .any(|l| l.what == "connection links" && l.count == 2)
+            .any(|l| l.what == "connection links")
     );
 }
 

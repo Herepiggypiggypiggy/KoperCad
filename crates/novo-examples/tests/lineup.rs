@@ -11,6 +11,40 @@ macro_rules! shipped {
     };
 }
 
+/// The incoming-supply problem is marked on the main switch (-Q0), not on the 6 A control supply
+/// breaker (-Q10), in a lineup of sections and in a one-enclosure lineup (PW-B-279).
+#[test]
+fn the_incoming_problem_is_marked_on_the_main_switch() {
+    use novo_core::Value;
+    for rows in [
+        vec![row("Pump", 24, 7.5, "dol")],
+        vec![row("Fan", 3, 2.2, "dol")],
+    ] {
+        let built = lineup::lineup_from_rows(&rows, &supply()).unwrap();
+        let tag = built
+            .config
+            .incoming_pairs()
+            .into_iter()
+            .find_map(|(k, v)| match (k.as_str(), v) {
+                ("incoming.device", Value::Text(t)) => Some(t),
+                _ => None,
+            })
+            .unwrap();
+        let spec = built.lineup.build_spec().unwrap();
+        let device = spec
+            .devices
+            .devices
+            .iter()
+            .find(|d| d.tag.ends_with(&format!("-{tag}")))
+            .unwrap_or_else(|| panic!("no device -{tag}"));
+        assert!(
+            device.description.starts_with("Main switch"),
+            "-{tag} is {}",
+            device.description
+        );
+    }
+}
+
 #[test]
 fn the_hall_preset_reproduces_the_shipped_spec_byte_for_byte() {
     let t = lineup::hall().generate().unwrap();
@@ -309,14 +343,29 @@ fn the_kept_answers_round_trip_and_the_check_says_what_it_estimated() {
     assert!(text.contains("Incoming switch 400 A"), "{text}");
     assert!(text.contains("Section Pumps: 4 feeders, 30.0 kW"), "{text}");
     // The supply of the test fixture is 15 kA: above the 12 kA planning Icw of the 400 A switch,
-    // below the 35 kA of the busbar; both lines say they are planning figures.
+    // so the configurator draws a breaker (36 kA planning Icu); the same lineup on a switch says
+    // it is above the rating. The busbar line is within its 35 kA. All say they are planning figures.
+    assert!(back.incomer_breaker, "{:?}", back);
     assert!(
-        text.contains("15 kA supply against 12 kA (Icw, 1 s) - ABOVE the rating"),
+        text.contains(
+            "Incoming breaker 400 A: 15 kA supply against 36 kA (Icu at 400 V) - within the rating"
+        ),
         "{text}"
     );
     assert!(
-        text.contains("planning figure for a 400 A switch"),
+        text.contains("planning figure for a 400 A molded-case circuit breaker"),
         "{text}"
+    );
+    let mut on_switch = back.clone();
+    on_switch.incomer_breaker = false;
+    let switch_text = on_switch.report(None);
+    assert!(
+        switch_text.contains("15 kA supply against 12 kA (Icw, 1 s) - ABOVE the rating"),
+        "{switch_text}"
+    );
+    assert!(
+        switch_text.contains("planning figure for a 400 A switch"),
+        "{switch_text}"
     );
     assert!(
         text.contains("15 kA supply against 35 kA") && text.contains("within the rating"),
@@ -542,6 +591,7 @@ fn a_lineup_over_its_incoming_switch_or_its_rating_says_so_in_the_issues() {
             short_circuit_ka: ka,
             diversity: 1.0,
             incomer_a: 400.0,
+            incomer_breaker: false,
             busbar_a: None,
             sections: vec![("Main".into(), 10, kw)],
         };
@@ -851,6 +901,32 @@ fn a_configured_soft_starter_feeder_disconnects_in_time() {
     assert!(late.is_empty(), "{late:?}");
 }
 
+#[test]
+fn every_button_lamp_and_stop_of_a_lineup_is_on_the_door() {
+    for l in [lineup::hall(), lineup::process_site(), flat_hall()] {
+        let spec = l.build_spec().unwrap();
+        let mut doc = Document::default();
+        novo_examples::build::build_spec(&mut doc, &spec).unwrap();
+        let mut seen = 0;
+        for d in doc.project().devices() {
+            let tag = d.tag.to_string();
+            let Some((cabinet, code)) = tag.rsplit_once('-') else {
+                continue;
+            };
+            if !cabinet.contains("+CAB") || !(code.starts_with('H') || code.starts_with('S')) {
+                continue;
+            }
+            seen += 1;
+            assert_eq!(
+                d.properties.get("mounting_site").map(|v| v.to_string()),
+                Some("door".to_owned()),
+                "{tag}"
+            );
+        }
+        assert!(seen > 0, "{}", l.id);
+    }
+}
+
 /// Walk A PW-A-092: the three phases of a motor circuit lie in the same ducts,
 /// so they count the same circuits and need the same section for them.
 #[test]
@@ -899,4 +975,87 @@ fn the_three_phases_of_a_feeder_count_the_same_circuits() {
     assert!(first.0 > 1, "the circuits share a duct: {}", first.0);
     assert_eq!(at("-Q11:4"), first);
     assert_eq!(at("-Q11:6"), first);
+}
+
+/// Rebalance writes each feeder's starter back as the document text and the import reads it
+/// again: every starter type survives the round trip, and a caption row under the table is
+/// skipped (PW-B-281, PW-B-282).
+#[test]
+fn every_starter_type_survives_the_rebalance_round_trip() {
+    use novo_examples::lineup::{FeederRow, feeder_rows_from_table, rebalance};
+    use novo_reports::lineup_docs::Starter;
+    let kinds = [
+        ("dol", Starter::DirectOnLine),
+        ("drive", Starter::Drive),
+        ("star-delta", Starter::StarDelta),
+        ("reversing", Starter::Reversing),
+        ("soft", Starter::SoftStarter),
+    ];
+    let row = |name: &str, key: &str, kw: f64, section: &str| FeederRow {
+        name: name.into(),
+        count: 1,
+        power_kw: kw,
+        starter: key.into(),
+        control: "local".into(),
+        length_m: 30.0,
+        heater: false,
+        spare: false,
+        section: section.into(),
+    };
+    let rows: Vec<FeederRow> = kinds
+        .iter()
+        .enumerate()
+        .map(|(i, (key, _))| {
+            row(
+                &format!("F{i}"),
+                key,
+                11.0 + i as f64,
+                if i < 4 { "A" } else { "B" },
+            )
+        })
+        .collect();
+    let result = rebalance(&rows).unwrap();
+    let mut table: Vec<Vec<String>> = vec![
+        ["Section", "Feeder", "Starter", "Motor kW", "Cable m"]
+            .map(String::from)
+            .to_vec(),
+    ];
+    for r in &result.rows {
+        let text = Starter::from_row_key(&r.starter).text();
+        assert_eq!(
+            kinds
+                .iter()
+                .find(|(k, _)| *k == r.starter)
+                .unwrap()
+                .1
+                .text(),
+            text,
+            "{}",
+            r.name
+        );
+        table.push(vec![
+            r.section.clone(),
+            r.name.clone(),
+            text.into(),
+            r.power_kw.to_string(),
+            r.length_m.to_string(),
+        ]);
+    }
+    // The workbook ends with a caption row.
+    table.push(vec![
+        "Feeder schedule".into(),
+        "".into(),
+        "".into(),
+        "".into(),
+        "".into(),
+    ]);
+    let back = feeder_rows_from_table(&table).unwrap();
+    assert_eq!(back.len(), kinds.len());
+    for (key, _) in kinds {
+        assert!(
+            back.iter().any(|r| r.starter == key),
+            "{key} lost: {:?}",
+            back.iter().map(|r| &r.starter).collect::<Vec<_>>()
+        );
+    }
 }

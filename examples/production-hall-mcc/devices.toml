@@ -188,16 +188,22 @@ catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 tag = "=PHM+CAB2-S111"
 description = "Conveyor 1 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB2-S112"
 description = "Conveyor 1 start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB2-H11"
 description = "Conveyor 1 running"
 catalog = ["Generic", "GEN-LAMP-22-G"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB2-Q12"
@@ -218,16 +224,22 @@ catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 tag = "=PHM+CAB2-S121"
 description = "Conveyor 2 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB2-S122"
 description = "Conveyor 2 start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB2-H12"
 description = "Conveyor 2 running"
 catalog = ["Generic", "GEN-LAMP-22-G"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB2-Q13"
@@ -248,16 +260,22 @@ catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 tag = "=PHM+CAB2-S131"
 description = "Conveyor 3 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB2-S132"
 description = "Conveyor 3 start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB2-H13"
 description = "Conveyor 3 running"
 catalog = ["Generic", "GEN-LAMP-22-G"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB2-Q14"
@@ -278,16 +296,22 @@ catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 tag = "=PHM+CAB2-S141"
 description = "Conveyor 4 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB2-S142"
 description = "Conveyor 4 start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB2-H14"
 description = "Conveyor 4 running"
 catalog = ["Generic", "GEN-LAMP-22-G"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB2-Q15"
@@ -308,16 +332,22 @@ catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 tag = "=PHM+CAB2-S151"
 description = "Conveyor 5 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB2-S152"
 description = "Conveyor 5 start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB2-H15"
 description = "Conveyor 5 running"
 catalog = ["Generic", "GEN-LAMP-22-G"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB2-Q16"
@@ -338,16 +368,22 @@ catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 tag = "=PHM+CAB2-S161"
 description = "Conveyor 6 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB2-S162"
 description = "Conveyor 6 start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB2-H16"
 description = "Conveyor 6 running"
 catalog = ["Generic", "GEN-LAMP-22-G"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB2-Q17"
@@ -368,21 +404,29 @@ catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 tag = "=PHM+CAB2-S171"
 description = "Conveyor 7 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB2-S172"
 description = "Conveyor 7 start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB2-H17"
 description = "Conveyor 7 running"
 catalog = ["Generic", "GEN-LAMP-22-G"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB2-S01"
 description = "Emergency stop bay 1"
 article = "ESTOP-22MM-2NC"
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB2-K118"
@@ -403,6 +447,8 @@ article = "RELAY-4CO-24VDC"
 tag = "=PHM+CAB2-S02"
 description = "Emergency stop bay 2"
 article = "ESTOP-22MM-2NC"
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB2-K148"
@@ -423,6 +469,8 @@ article = "RELAY-4CO-24VDC"
 tag = "=PHM+CAB2-S03"
 description = "Emergency stop bay 3"
 article = "ESTOP-22MM-2NC"
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB2-K178"
@@ -453,16 +501,22 @@ catalog = ["Generic", "GEN-MOT-7K5"]
 tag = "=PHM+CAB3-S181"
 description = "Blower 1 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB3-S182"
 description = "Blower 1 start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB3-H18"
 description = "Blower 1 running"
 catalog = ["Generic", "GEN-LAMP-22-G"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB3-Q19"
@@ -488,16 +542,22 @@ catalog = ["Generic", "GEN-MOT-7K5"]
 tag = "=PHM+CAB3-S191"
 description = "Blower 2 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB3-S192"
 description = "Blower 2 start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB3-H19"
 description = "Blower 2 running"
 catalog = ["Generic", "GEN-LAMP-22-G"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB3-Q20"
@@ -523,16 +583,22 @@ catalog = ["Generic", "GEN-MOT-7K5"]
 tag = "=PHM+CAB3-S201"
 description = "Blower 3 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB3-S202"
 description = "Blower 3 start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB3-H20"
 description = "Blower 3 running"
 catalog = ["Generic", "GEN-LAMP-22-G"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB3-Q21"
@@ -558,16 +624,22 @@ catalog = ["Generic", "GEN-MOT-7K5"]
 tag = "=PHM+CAB3-S211"
 description = "Blower 4 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB3-S212"
 description = "Blower 4 start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB3-H21"
 description = "Blower 4 running"
 catalog = ["Generic", "GEN-LAMP-22-G"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB3-Q22"
@@ -590,16 +662,22 @@ catalog = ["Generic", "GEN-MOT-4K0"]
 tag = "=PHM+CAB3-S221"
 description = "Extraction fan 1 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB3-S222"
 description = "Extraction fan 1 start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB3-H22"
 description = "Extraction fan 1 running"
 catalog = ["Generic", "GEN-LAMP-22-G"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB3-Q23"
@@ -622,16 +700,22 @@ catalog = ["Generic", "GEN-MOT-4K0"]
 tag = "=PHM+CAB3-S231"
 description = "Extraction fan 2 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB3-S232"
 description = "Extraction fan 2 start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB3-H23"
 description = "Extraction fan 2 running"
 catalog = ["Generic", "GEN-LAMP-22-G"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB3-Q24"
@@ -654,16 +738,22 @@ catalog = ["Generic", "GEN-MOT-4K0"]
 tag = "=PHM+CAB3-S241"
 description = "Extraction fan 3 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB3-S242"
 description = "Extraction fan 3 start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB3-H24"
 description = "Extraction fan 3 running"
 catalog = ["Generic", "GEN-LAMP-22-G"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB3-Q25"
@@ -686,21 +776,29 @@ catalog = ["Generic", "GEN-MOT-4K0"]
 tag = "=PHM+CAB3-S251"
 description = "Extraction fan 4 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB3-S252"
 description = "Extraction fan 4 start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB3-H25"
 description = "Extraction fan 4 running"
 catalog = ["Generic", "GEN-LAMP-22-G"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB3-S04"
 description = "Emergency stop bay 4"
 article = "ESTOP-22MM-2NC"
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB3-K188"
@@ -721,6 +819,8 @@ article = "RELAY-4CO-24VDC"
 tag = "=PHM+CAB3-S05"
 description = "Emergency stop bay 5"
 article = "ESTOP-22MM-2NC"
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB3-K218"
@@ -741,6 +841,8 @@ article = "RELAY-4CO-24VDC"
 tag = "=PHM+CAB3-S06"
 description = "Emergency stop bay 6"
 article = "ESTOP-22MM-2NC"
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB3-K248"
@@ -776,16 +878,22 @@ catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 tag = "=PHM+CAB4-S261"
 description = "Process pump 1 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB4-S262"
 description = "Process pump 1 start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB4-H26"
 description = "Process pump 1 running"
 catalog = ["Generic", "GEN-LAMP-22-G"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB4-Q27"
@@ -811,16 +919,22 @@ catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 tag = "=PHM+CAB4-S271"
 description = "Process pump 2 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB4-S272"
 description = "Process pump 2 start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB4-H27"
 description = "Process pump 2 running"
 catalog = ["Generic", "GEN-LAMP-22-G"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB4-Q28"
@@ -846,16 +960,22 @@ catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 tag = "=PHM+CAB4-S281"
 description = "Process pump 3 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB4-S282"
 description = "Process pump 3 start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB4-H28"
 description = "Process pump 3 running"
 catalog = ["Generic", "GEN-LAMP-22-G"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB4-Q29"
@@ -881,16 +1001,22 @@ catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 tag = "=PHM+CAB4-S291"
 description = "Process pump 4 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB4-S292"
 description = "Process pump 4 start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB4-H29"
 description = "Process pump 4 running"
 catalog = ["Generic", "GEN-LAMP-22-G"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB4-Q30"
@@ -916,16 +1042,22 @@ catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 tag = "=PHM+CAB4-S301"
 description = "Process pump 5 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB4-S302"
 description = "Process pump 5 start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB4-H30"
 description = "Process pump 5 running"
 catalog = ["Generic", "GEN-LAMP-22-G"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB4-Q31"
@@ -951,21 +1083,29 @@ catalog = ["Siemens", "1LE1003-0EB42-2AA4"]
 tag = "=PHM+CAB4-S311"
 description = "Process pump 6 stop"
 catalog = ["Siemens", "3SU1100-0AB20-1CA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB4-S312"
 description = "Process pump 6 start"
 catalog = ["Siemens", "3SU1100-0AB40-1BA0"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB4-H31"
 description = "Process pump 6 running"
 catalog = ["Generic", "GEN-LAMP-22-G"]
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB4-S07"
 description = "Emergency stop bay 7"
 article = "ESTOP-22MM-2NC"
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB4-K268"
@@ -986,6 +1126,8 @@ article = "RELAY-4CO-24VDC"
 tag = "=PHM+CAB4-S08"
 description = "Emergency stop bay 8"
 article = "ESTOP-22MM-2NC"
+[device.text_props]
+"mounting_site" = "door"
 
 [[device]]
 tag = "=PHM+CAB4-K298"
