@@ -27,6 +27,32 @@
     },
     {
       "t": 0.4,
+      "do": "operate",
+      "device": "=DS+CAB-S60",
+      "operated": true,
+      "note": "reset the emergency stop"
+    },
+    {
+      "t": 0.5,
+      "do": "operate",
+      "device": "=DS+CAB-S60",
+      "operated": false
+    },
+    {
+      "t": 0.6,
+      "do": "operate",
+      "device": "=DS+CAB-S61",
+      "operated": true,
+      "note": "start"
+    },
+    {
+      "t": 0.7,
+      "do": "operate",
+      "device": "=DS+CAB-S61",
+      "operated": false
+    },
+    {
+      "t": 1.4,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -36,14 +62,14 @@
       "note": "no dosing into standing water"
     },
     {
-      "t": 1,
+      "t": 2.0,
       "do": "operate",
       "device": "=DS+FLD-B1",
       "operated": true,
       "note": "water flows"
     },
     {
-      "t": 1.4,
+      "t": 2.4,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -53,7 +79,7 @@
       "note": "pump 1 doses"
     },
     {
-      "t": 1.4,
+      "t": 2.4,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -63,14 +89,14 @@
       "note": "pump 2 stands by"
     },
     {
-      "t": 2,
+      "t": 3.0,
       "do": "operate",
       "device": "=DS+CAB-Q11",
       "operated": true,
       "note": "the breaker of pump 1 trips"
     },
     {
-      "t": 2.4,
+      "t": 3.4,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -80,14 +106,14 @@
       "note": "pump 2 takes over"
     },
     {
-      "t": 3,
+      "t": 4.0,
       "do": "operate",
       "device": "=DS+CAB-Q11",
       "operated": false,
       "note": "breaker 1 on again"
     },
     {
-      "t": 3.4,
+      "t": 4.4,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -97,14 +123,14 @@
       "note": "pump 1 leads again"
     },
     {
-      "t": 4,
+      "t": 5.0,
       "do": "operate",
       "device": "=DS+CAB-S90",
       "operated": true,
       "note": "pump 2 leads"
     },
     {
-      "t": 4.4,
+      "t": 5.4,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -114,7 +140,7 @@
       "note": "pump 2 doses"
     },
     {
-      "t": 4.4,
+      "t": 5.4,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -124,14 +150,14 @@
       "note": "pump 1 stands by"
     },
     {
-      "t": 5,
+      "t": 6.0,
       "do": "operate",
       "device": "=DS+FLD-B3",
       "operated": true,
       "note": "liquid in the bund"
     },
     {
-      "t": 5.4,
+      "t": 6.4,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -141,21 +167,21 @@
       "note": "a leak stops the dosing"
     },
     {
-      "t": 6,
+      "t": 7.0,
       "do": "operate",
       "device": "=DS+FLD-B3",
       "operated": false,
       "note": "bund dry again"
     },
     {
-      "t": 6,
+      "t": 7.0,
       "do": "operate",
       "device": "=DS+FLD-B2",
       "operated": false,
       "note": "the tank is empty"
     },
     {
-      "t": 6.4,
+      "t": 7.4,
       "do": "expect",
       "check": {
         "what": "coil",

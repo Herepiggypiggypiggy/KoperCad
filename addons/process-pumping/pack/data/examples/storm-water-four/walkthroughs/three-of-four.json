@@ -33,26 +33,52 @@
       "note": "selector 4 on automatic"
     },
     {
-      "t": 0.2,
+      "t": 0.4,
+      "do": "operate",
+      "device": "=PS+CAB-S60",
+      "operated": true,
+      "note": "reset the emergency stop"
+    },
+    {
+      "t": 0.5,
+      "do": "operate",
+      "device": "=PS+CAB-S60",
+      "operated": false
+    },
+    {
+      "t": 0.6,
+      "do": "operate",
+      "device": "=PS+CAB-S61",
+      "operated": true,
+      "note": "start"
+    },
+    {
+      "t": 0.7,
+      "do": "operate",
+      "device": "=PS+CAB-S61",
+      "operated": false
+    },
+    {
+      "t": 1.2,
       "do": "operate",
       "device": "=PS+FLD-B1",
       "operated": true
     },
     {
-      "t": 0.2,
+      "t": 1.2,
       "do": "operate",
       "device": "=PS+FLD-B3",
       "operated": true
     },
     {
-      "t": 0.6,
+      "t": 1.6,
       "do": "operate",
       "device": "=PS+FLD-B2",
       "operated": true,
       "note": "start level"
     },
     {
-      "t": 1.0,
+      "t": 2.0,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -62,7 +88,7 @@
       "note": "pump 1 leads"
     },
     {
-      "t": 1.0,
+      "t": 2.0,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -72,14 +98,14 @@
       "note": "the others wait"
     },
     {
-      "t": 1.4,
+      "t": 2.4,
       "do": "operate",
       "device": "=PS+FLD-B4",
       "operated": true,
       "note": "high level"
     },
     {
-      "t": 1.8,
+      "t": 2.8,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -89,7 +115,7 @@
       "note": "all duty pumps run"
     },
     {
-      "t": 1.8,
+      "t": 2.8,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -99,7 +125,7 @@
       "note": "all duty pumps run"
     },
     {
-      "t": 1.8,
+      "t": 2.8,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -109,7 +135,7 @@
       "note": "all duty pumps run"
     },
     {
-      "t": 1.8,
+      "t": 2.8,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -119,14 +145,14 @@
       "note": "the standby waits"
     },
     {
-      "t": 2.2,
+      "t": 3.2,
       "do": "operate",
       "device": "=PS+FLD-B7",
       "operated": true,
       "note": "the winding of pump 2 is too hot"
     },
     {
-      "t": 2.6,
+      "t": 3.6,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -136,7 +162,7 @@
       "note": "pump 2 stops"
     },
     {
-      "t": 2.6,
+      "t": 3.6,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -146,26 +172,26 @@
       "note": "the standby takes its place"
     },
     {
-      "t": 3.0,
+      "t": 4.0,
       "do": "operate",
       "device": "=PS+FLD-B4",
       "operated": false
     },
     {
-      "t": 3.0,
+      "t": 4.0,
       "do": "operate",
       "device": "=PS+FLD-B2",
       "operated": false
     },
     {
-      "t": 3.0,
+      "t": 4.0,
       "do": "operate",
       "device": "=PS+FLD-B3",
       "operated": false,
       "note": "stop level"
     },
     {
-      "t": 3.4,
+      "t": 4.4,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -175,7 +201,7 @@
       "note": "stop level: off"
     },
     {
-      "t": 3.4,
+      "t": 4.4,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -185,7 +211,7 @@
       "note": "stop level: off"
     },
     {
-      "t": 3.4,
+      "t": 4.4,
       "do": "expect",
       "check": {
         "what": "coil",

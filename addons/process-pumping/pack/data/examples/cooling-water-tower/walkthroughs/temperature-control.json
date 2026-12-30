@@ -19,21 +19,47 @@
       "note": "selector 2 on automatic"
     },
     {
-      "t": 0.2,
+      "t": 0.4,
+      "do": "operate",
+      "device": "=PS+CAB-S60",
+      "operated": true,
+      "note": "reset the emergency stop"
+    },
+    {
+      "t": 0.5,
+      "do": "operate",
+      "device": "=PS+CAB-S60",
+      "operated": false
+    },
+    {
+      "t": 0.6,
+      "do": "operate",
+      "device": "=PS+CAB-S61",
+      "operated": true,
+      "note": "start"
+    },
+    {
+      "t": 0.7,
+      "do": "operate",
+      "device": "=PS+CAB-S61",
+      "operated": false
+    },
+    {
+      "t": 1.2,
       "do": "operate",
       "device": "=PS+FLD-B1",
       "operated": true,
       "note": "water in the basin"
     },
     {
-      "t": 0.2,
+      "t": 1.2,
       "do": "operate",
       "device": "=PS+FLD-B3",
       "operated": true,
       "note": "warmer than the stop temperature"
     },
     {
-      "t": 0.6,
+      "t": 1.6,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -43,14 +69,14 @@
       "note": "below the start temperature: nothing runs"
     },
     {
-      "t": 1.0,
+      "t": 2.0,
       "do": "operate",
       "device": "=PS+FLD-B2",
       "operated": true,
       "note": "start temperature"
     },
     {
-      "t": 1.4,
+      "t": 2.4,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -60,7 +86,7 @@
       "note": "pump 1 lifts the water over the tower"
     },
     {
-      "t": 1.4,
+      "t": 2.4,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -70,14 +96,14 @@
       "note": "the standby waits"
     },
     {
-      "t": 1.8,
+      "t": 2.8,
       "do": "operate",
       "device": "=PS+FLD-B2",
       "operated": false,
       "note": "the basin cools"
     },
     {
-      "t": 2.2,
+      "t": 3.2,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -87,14 +113,14 @@
       "note": "the latch holds down to the stop temperature"
     },
     {
-      "t": 2.6,
+      "t": 3.6,
       "do": "operate",
       "device": "=PS+FLD-B3",
       "operated": false,
       "note": "stop temperature"
     },
     {
-      "t": 3.0,
+      "t": 4.0,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -104,20 +130,20 @@
       "note": "off"
     },
     {
-      "t": 3.4,
+      "t": 4.4,
       "do": "operate",
       "device": "=PS+FLD-B3",
       "operated": true
     },
     {
-      "t": 3.8,
+      "t": 4.8,
       "do": "operate",
       "device": "=PS+FLD-B2",
       "operated": true,
       "note": "warm again"
     },
     {
-      "t": 4.2,
+      "t": 5.2,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -127,14 +153,14 @@
       "note": "next start: pump 2 leads"
     },
     {
-      "t": 4.6,
+      "t": 5.6,
       "do": "operate",
       "device": "=PS+FLD-B4",
       "operated": true,
       "note": "high temperature"
     },
     {
-      "t": 5.0,
+      "t": 6.0,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -144,14 +170,14 @@
       "note": "the high temperature relay lights the alarm"
     },
     {
-      "t": 5.4,
+      "t": 6.4,
       "do": "operate",
       "device": "=PS+FLD-B1",
       "operated": false,
       "note": "the basin runs empty"
     },
     {
-      "t": 5.8,
+      "t": 6.8,
       "do": "expect",
       "check": {
         "what": "coil",

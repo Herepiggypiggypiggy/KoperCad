@@ -19,25 +19,51 @@
       "note": "selector 2 on automatic"
     },
     {
-      "t": 0.2,
+      "t": 0.4,
+      "do": "operate",
+      "device": "=PS+CAB-S60",
+      "operated": true,
+      "note": "reset the emergency stop"
+    },
+    {
+      "t": 0.5,
+      "do": "operate",
+      "device": "=PS+CAB-S60",
+      "operated": false
+    },
+    {
+      "t": 0.6,
+      "do": "operate",
+      "device": "=PS+CAB-S61",
+      "operated": true,
+      "note": "start"
+    },
+    {
+      "t": 0.7,
+      "do": "operate",
+      "device": "=PS+CAB-S61",
+      "operated": false
+    },
+    {
+      "t": 1.2,
       "do": "operate",
       "device": "=PS+FLD-B1",
       "operated": true
     },
     {
-      "t": 0.2,
+      "t": 1.2,
       "do": "operate",
       "device": "=PS+FLD-B3",
       "operated": true
     },
     {
-      "t": 0.6,
+      "t": 1.6,
       "do": "operate",
       "device": "=PS+FLD-B2",
       "operated": true
     },
     {
-      "t": 1.0,
+      "t": 2.0,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -47,7 +73,7 @@
       "note": "the winding of pump 1 is cool"
     },
     {
-      "t": 1.0,
+      "t": 2.0,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -57,7 +83,7 @@
       "note": "start level: pump 1 leads"
     },
     {
-      "t": 1.0,
+      "t": 2.0,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -67,14 +93,14 @@
       "note": "pump 2 waits"
     },
     {
-      "t": 1.4,
+      "t": 2.4,
       "do": "operate",
       "device": "=PS+FLD-B6",
       "operated": true,
       "note": "water behind the shaft seal of pump 1"
     },
     {
-      "t": 1.8,
+      "t": 2.8,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -84,7 +110,7 @@
       "note": "the seal relay falls off and lights the lamp"
     },
     {
-      "t": 1.8,
+      "t": 2.8,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -94,14 +120,14 @@
       "note": "the pump goes on"
     },
     {
-      "t": 2.2,
+      "t": 3.2,
       "do": "operate",
       "device": "=PS+FLD-B5",
       "operated": true,
       "note": "the winding of pump 1 is too hot"
     },
     {
-      "t": 2.6,
+      "t": 3.6,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -111,7 +137,7 @@
       "note": "its relay falls off"
     },
     {
-      "t": 2.6,
+      "t": 3.6,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -121,7 +147,7 @@
       "note": "pump 1 stops"
     },
     {
-      "t": 2.6,
+      "t": 3.6,
       "do": "expect",
       "check": {
         "what": "coil",
@@ -131,14 +157,14 @@
       "note": "pump 2 takes over"
     },
     {
-      "t": 3.0,
+      "t": 4.0,
       "do": "operate",
       "device": "=PS+FLD-B1",
       "operated": false,
       "note": "dry run"
     },
     {
-      "t": 3.4,
+      "t": 4.4,
       "do": "expect",
       "check": {
         "what": "coil",

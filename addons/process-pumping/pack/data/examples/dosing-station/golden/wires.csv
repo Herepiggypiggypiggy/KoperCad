@@ -53,7 +53,7 @@ Wire no.,From,To,Potential,Colour,mm²,Cable,Location,Route length mm,Length bas
 64,"=""=DS+CAB-X2:20A""","=""=DS+FLD-B20:+""","=""+24V""",,0.75,"=""=DS-W100 BN""","=""=DS+CAB/4.2""",15000,cable length,,,
 65,"=""=DS+FLD-B20:-""","=""=DS+CAB-X2:20B""",,,0.75,"=""=DS-W100 BU""","=""=DS+CAB/4.2""",15000,cable length,,,
 65,"=""=DS+CAB-X2:20B""","=""=DS+CAB-U11:AI+""",,,0.75,,"=""=DS+CAB/4.3""",796,"routed, no depth",,,
-66,"=""=DS+CAB-U12:AI+""","=""=DS+CAB-U11:AI-""",,,1.5,,"=""=DS+CAB/4.5""",777,routed,1.5 (estimate),ok (estimate),
+66,"=""=DS+CAB-U12:AI+""","=""=DS+CAB-U11:AI-""",,,0.75,,"=""=DS+CAB/4.5""",777,routed,,,
 69,"=""=DS+CAB-S90:14""","=""=DS+CAB-K96:A1""","=""+24V""",,0.75,,"=""=DS+CAB/5.1""",1161,"door, no gap",,,
 72,"=""=DS+CAB-K93:14""","=""=DS+CAB-K96:11""","=""+24V""",,0.75,,"=""=DS+CAB/5.3""",333,routed,,,
 72,"=""=DS+CAB-K96:11""","=""=DS+CAB-Q12:97""","=""+24V""",,0.75,,"=""=DS+CAB/5.3""",1352,routed,,,
