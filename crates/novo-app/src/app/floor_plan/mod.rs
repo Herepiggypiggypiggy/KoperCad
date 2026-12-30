@@ -506,6 +506,12 @@ impl NovoApp {
                         ask = Some(Ask::RemoveWet);
                     }
                 });
+                if wet_count > 0 {
+                    ui.weak(
+                        "Zones are judged up to 2.25 m. Under a shower head fixed higher \
+                         they reach up to the head.",
+                    );
+                }
                 super::dialog_ui::section(ui, "Walls and corners", false);
                 ui.horizontal_wrapped(|ui| {
                     let remove = ui.add_enabled(walls > 0, egui::Button::new("Remove last wall"));

@@ -74,6 +74,14 @@ pub fn to_order(project: &Project, runs: &BTreeMap<DeviceId, Run>) -> Vec<(f64, 
         .collect()
 }
 
+/// Metres of routed cable whose circuit has no size chosen.
+pub fn unsized_m(project: &Project, runs: &BTreeMap<DeviceId, Run>) -> f64 {
+    runs.values()
+        .filter(|r| r.drawn_m > 0.0 && number(project, r.circuit, KEY_SECTION).is_none())
+        .map(|r| r.total_m)
+        .sum()
+}
+
 /// Stores a circuit's cable size on its breaker and on the wires that leave
 /// it, so the wire list and the protection checks see the same cable.
 pub fn set_section(tx: &mut Tx<'_>, device: DeviceId, mm2: Option<f64>) -> Result<()> {

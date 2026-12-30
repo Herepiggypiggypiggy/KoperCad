@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use novo_core::{Project, SymbolInstance};
+use novo_core::{PageId, Project, SymbolInstance};
 use novo_symbols::{Library, Pack};
 
 use super::{cable, points, rooms, route, scale_of, switching};
@@ -45,7 +45,7 @@ fn takes_a_box(point: &SymbolInstance) -> bool {
 /// The materials of every plan page, rooms in drawing order, then the points
 /// outside them, then the cable.
 pub fn list(project: &Project) -> Vec<Line> {
-    let mut order: Vec<String> = Vec::new();
+    let mut order: Vec<(PageId, String)> = Vec::new();
     let mut counts: BTreeMap<(usize, String), usize> = BTreeMap::new();
     for page in project.pages() {
         if scale_of(page).is_none() {
@@ -58,8 +58,9 @@ pub fn list(project: &Project) -> Vec<Line> {
                 .iter()
                 .find(|r| r.contains(at))
                 .map_or(NO_ROOM, |r| r.name.as_str());
-            let index = order.iter().position(|r| r == room).unwrap_or_else(|| {
-                order.push(room.to_owned());
+            let key = (page.id, room.to_owned());
+            let index = order.iter().position(|r| *r == key).unwrap_or_else(|| {
+                order.push(key);
                 order.len() - 1
             });
             // Rows of points outside every room go last.
@@ -75,7 +76,7 @@ pub fn list(project: &Project) -> Vec<Line> {
     let mut out: Vec<Line> = counts
         .into_iter()
         .map(|((index, item), n)| Line {
-            room: order.get(index).map_or(NO_ROOM, String::as_str).to_owned(),
+            room: room_label(project, &order, index),
             item,
             quantity: n as f64,
             unit: "pieces",
@@ -93,5 +94,27 @@ pub fn list(project: &Project) -> Vec<Line> {
                 unit: "m",
             }),
     );
+    let unsized_m = cable::unsized_m(project, &runs);
+    if unsized_m > 0.0 {
+        out.push(Line {
+            room: WHOLE.into(),
+            item: "Cable, size not chosen (estimate)".into(),
+            quantity: unsized_m,
+            unit: "m",
+        });
+    }
     out
+}
+
+/// The room's name, with its page number when another page has a room of the
+/// same name.
+fn room_label(project: &Project, order: &[(PageId, String)], index: usize) -> String {
+    let Some((page, name)) = order.get(index) else {
+        return NO_ROOM.to_owned();
+    };
+    let shared = order.iter().any(|(p, n)| p != page && n == name);
+    match project.page(*page) {
+        Some(p) if shared => format!("{name} (page {})", p.name),
+        _ => name.clone(),
+    }
 }

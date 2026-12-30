@@ -4,6 +4,11 @@ use novo_symbols::title_block::{TITLE_BLOCK_KEY, TitleBlock, fill};
 
 use super::*;
 
+/// The zone sizes drawn round a bath and an open shower, mm in the room. The
+/// check has its own copy in `novo-checks`; a test holds them together.
+pub const WET_ZONE_2_MM: f32 = 600.0;
+pub const WET_OPEN_SHOWER_MM: f32 = 1200.0;
+
 /// The title block template of the project; `None` for the standard block, also when the stored
 /// one cannot be read.
 pub(super) fn title_template(project: &Project) -> Option<TitleBlock> {
@@ -338,12 +343,12 @@ impl PageScene {
                         Vec2::new(low.x, high.y),
                     ];
                     // Zone 2: 0.6 m out, round at the corners.
-                    let outer = rounded(&inner, mm(600.0));
+                    let outer = rounded(&inner, mm(WET_ZONE_2_MM));
                     (vec![inner, outer], (low + high) * 0.5, "bath / shower")
                 }
                 PlanWet::Open { at } => {
                     let at = Vec2::new(at.0 as f32, at.1 as f32);
-                    let r = mm(1200.0);
+                    let r = mm(WET_OPEN_SHOWER_MM);
                     let circle = (0..48)
                         .map(|i| {
                             let t = i as f32 / 48.0 * std::f32::consts::TAU;

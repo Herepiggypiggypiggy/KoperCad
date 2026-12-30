@@ -517,3 +517,92 @@ fn a_measured_length_sets_the_drawing_scale() {
     assert!((after.dx - (14.0 - 0.5 * (14.0 - before.dx))).abs() < 1e-9);
     assert!(d.app.wb.floor_plan_measure.is_none());
 }
+
+#[test]
+fn the_drawn_zones_are_the_checked_zones() {
+    use novo_canvas::model as canvas;
+    use novo_checks::plan::wet;
+    assert_eq!(f64::from(canvas::WET_ZONE_2_MM), wet::ZONE_2_MM);
+    assert_eq!(f64::from(canvas::WET_OPEN_SHOWER_MM), wet::OPEN_SHOWER_MM);
+}
+
+#[test]
+fn a_breaker_without_a_rating_is_not_said_to_have_no_rcd() {
+    use novo_checks::plan::{review, wet};
+    let (_dir, mut d) = drive();
+    d.app.add_example_floor_plan();
+    d.frame();
+    let at = Point::new;
+    d.app.add_tray(&[at(16.0, 100.0), at(50.0, 120.0)]);
+    d.frame();
+    let texts = |d: &Drive| -> Vec<String> {
+        review::notes(d.doc().project())
+            .into_iter()
+            .map(|n| n.text)
+            .filter(|t| t.contains("bathroom"))
+            .collect()
+    };
+    let breaker = plan::circuits(d.doc().project())[0].device;
+    let set = |d: &mut Drive, key: &str, value: Option<Value>| {
+        let command = novo_core::Command::SetProperty {
+            target: breaker.into(),
+            key: key.into(),
+            value,
+        };
+        assert!(matches!(d.app.execute(command), Some(Ok(_))));
+        d.frame();
+    };
+    set(&mut d, "rated_current_a", None);
+    let notes = texts(&d);
+    assert!(
+        notes
+            .iter()
+            .any(|t| t.starts_with("F1: ") && t.contains("could not run")),
+        "{notes:?}"
+    );
+    assert!(
+        !notes
+            .iter()
+            .any(|t| t.starts_with("F1: ") && t.contains("without"))
+    );
+    // An RCBO says its own residual current, rating or not.
+    set(&mut d, "rcd_ma", Some(Value::Float(30.0)));
+    let notes = texts(&d);
+    assert!(!notes.iter().any(|t| t.starts_with("F1: ")), "{notes:?}");
+    assert!(
+        wet::problems(d.doc().project())
+            .iter()
+            .all(|p| !p.0.starts_with("F1: "))
+    );
+}
+
+#[test]
+fn the_materials_list_tells_apart_rooms_and_names_unsized_cable() {
+    use novo_checks::plan::{cable, materials};
+    let (_dir, mut d) = drive();
+    d.app.add_example_floor_plan();
+    d.frame();
+    let project = d.doc().project();
+    let circuits = plan::circuits(project);
+    let rows = materials::list(project);
+    assert!(
+        !rows
+            .iter()
+            .any(|l| l.item.starts_with("Cable, size not chosen"))
+    );
+    for c in &circuits {
+        let command = novo_core::Command::SetProperty {
+            target: c.device.into(),
+            key: cable::KEY_SECTION.into(),
+            value: None,
+        };
+        assert!(matches!(d.app.execute(command), Some(Ok(_))));
+    }
+    d.frame();
+    let rows = materials::list(d.doc().project());
+    let loose = rows
+        .iter()
+        .find(|l| l.item == "Cable, size not chosen (estimate)");
+    assert!(loose.is_some_and(|l| l.quantity > 0.0), "{rows:?}");
+    assert!(!rows.iter().any(|l| l.item.contains("mm²")), "{rows:?}");
+}

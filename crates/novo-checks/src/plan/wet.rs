@@ -3,8 +3,10 @@
 //!
 //! Zone 1 is above the bath or shower tray, or within 1.2 m of the water
 //! outlet of a shower without a tray. Zone 2 is the 0.6 m around a bath or
-//! tray. Both reach 2.25 m high; partitions are not taken into account, so a
-//! plan with screens can be marked stricter than it is.
+//! tray. Both are judged up to 2.25 m high. With a shower head fixed higher
+//! they reach up to the head, which the plan does not know; the panel says so.
+//! Partitions are not taken into account, so a plan with screens can be marked
+//! stricter than it is.
 
 use std::collections::BTreeSet;
 
@@ -13,7 +15,7 @@ use novo_symbols::Pack;
 use serde::{Deserialize, Serialize};
 
 use super::{circuit_of, points, rooms, scale_of, switching};
-use crate::protection::earth_fault;
+use crate::protection::{earth_fault, rcd};
 
 /// Page property holding the baths and showers, as JSON text.
 pub const KEY_WET: &str = "plan.wet";
@@ -113,13 +115,17 @@ pub fn problems(project: &Project) -> Vec<(String, Vec<SymbolId>)> {
             let socket =
                 path.starts_with("installation/socket") || path == "installation/data_outlet";
             let what = match (socket, switching::kind(point), zone) {
+                (true, _, 1) => Some(
+                    "no socket outlet in zone 1, only SELV or PELV up to 25 V AC with its \
+                     source outside the zone (NEN 1010 701.512.102)",
+                ),
                 (true, _, _) => Some(
-                    "no socket outlet in bathroom zones, unless it is a shaver or SELV one \
+                    "no socket outlet in zone 2, unless it is a shaver socket or SELV \
                      (NEN 1010 701.512.102)",
                 ),
                 (_, Some(switching::Kind::Light), 1) => Some(
-                    "in zone 1 only a fixed light made for it, SELV or PELV up to 25 V AC \
-                     (NEN 1010 701.550.101)",
+                    "in zone 1 only a fixed light made for it, IPX4 or better, SELV or PELV \
+                     up to 25 V AC or 60 V DC (NEN 1010 701.550.101, 701.512.2)",
                 ),
                 (_, Some(switching::Kind::Light), _) => {
                     Some("in zone 2 the light needs at least IPX4 (NEN 1010 701.512.2)")
@@ -148,19 +154,27 @@ pub fn problems(project: &Project) -> Vec<(String, Vec<SymbolId>)> {
         if !bathroom_circuits.contains(&circuit.device) {
             continue;
         }
-        let covered = studied
-            .iter()
-            .any(|s| s.device == circuit.device && s.protected_by_rcd(BATHROOM_RCD_MA));
-        if !covered {
-            out.push((
-                format!(
-                    "{}: feeds a bathroom without an RCD of 30 mA or less \
-                     (NEN 1010 701.415.1)",
-                    circuit.tag.trim_start_matches('-')
-                ),
-                circuit.points,
-            ));
-        }
+        let checked = studied.iter().find(|s| s.device == circuit.device);
+        // The study leaves out a breaker with no rating or no wires, so only
+        // the residual current on the breaker itself can be read then.
+        let own = crate::calc_checks::device_number(project, circuit.device, rcd::RCD_MA)
+            .is_some_and(|ma| ma > 0.0 && ma <= BATHROOM_RCD_MA);
+        let text = match checked {
+            Some(c) if c.protected_by_rcd(BATHROOM_RCD_MA) => continue,
+            Some(_) => "feeds a bathroom without an RCD of 30 mA or less",
+            None if own => continue,
+            None => {
+                "feeds a bathroom and the RCD check could not run (it needs a rated current \
+                 and wires on the breaker): check that it has an RCD of 30 mA or less"
+            }
+        };
+        out.push((
+            format!(
+                "{}: {text} (NEN 1010 701.415.1)",
+                circuit.tag.trim_start_matches('-')
+            ),
+            circuit.points,
+        ));
     }
     out
 }
