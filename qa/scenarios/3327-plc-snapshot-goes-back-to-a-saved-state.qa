@@ -19,12 +19,13 @@ click_text "Language"
 wait 10
 click_anchor plc.run
 wait 40
-click_text "Live potentials"
+click_text "Close"
 wait 30
-scroll 1100 600 -300
-wait 10
 click_text "Record and replay"
 wait 20
+scroll 1100 650 -150
+scroll 1700 860 -400
+wait 10
 click_text "Take snapshot"
 wait 20
 click_text "Go back to it"

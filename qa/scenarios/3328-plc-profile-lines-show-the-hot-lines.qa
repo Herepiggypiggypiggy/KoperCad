@@ -19,7 +19,7 @@ click_text "Language"
 wait 10
 click_anchor plc.run
 wait 40
-click_text "Live potentials"
+click_text "Close"
 wait 30
 scroll 1100 600 -300
 wait 10
