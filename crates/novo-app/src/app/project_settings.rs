@@ -9,7 +9,15 @@ use super::NovoApp;
 
 /// What the NFPA symbol set is called where it is offered. We hold no copy of
 /// NFPA 79 or ANSI Y32.2, so it is not presented as either (CHW-202).
-pub(super) const NFPA_LABEL: &str = "NFPA-style (not verified)";
+pub(crate) const NFPA_LABEL: &str = "NFPA-style (not verified)";
+
+/// The same in running text and on buttons.
+fn short_name(pack: Pack) -> &'static str {
+    match pack {
+        Pack::Iec => "IEC",
+        Pack::Nfpa => "NFPA-style",
+    }
+}
 
 impl NovoApp {
     /// The project's drawing standard; IEC when the project does not say.
@@ -407,14 +415,14 @@ fn switch_section(
     let mut pressed = false;
     if !plan.rekey.is_empty() {
         ui.label(format!(
-            "{} placed symbols are drawn in another standard.",
+            "{} placed symbols are drawn in another symbol set.",
             plan.rekey.len()
         ));
         let button = ui
             .button(format!(
                 "Switch {} placed symbols to {}",
                 plan.rekey.len(),
-                plan.pack.id().to_uppercase()
+                short_name(plan.pack)
             ))
             .on_hover_text(format!(
                 "One undo step. Connections and positions stay. Target: {name}."
@@ -440,7 +448,7 @@ fn switch_section(
         } else {
             ("symbols have", "stay")
         };
-        let pack = plan.pack.id().to_uppercase();
+        let pack = short_name(plan.pack);
         let text = if list.is_empty() {
             format!("{n} {noun} no {pack} drawing and {verb} as drawn.")
         } else {

@@ -1070,7 +1070,12 @@ pub(crate) fn detail_pane(
             if let Some(code) = novo_symbols::letter_code(&symbol.function) {
                 detail_line(ui, "Tag", &format!("-{code}1"));
             }
-            detail_line(ui, "Standard", &symbol.standard);
+            let standard = if symbol.standard == novo_symbols::Pack::Nfpa.standard() {
+                crate::app::NFPA_LABEL
+            } else {
+                &symbol.standard
+            };
+            detail_line(ui, "Standard", standard);
             detail_line(ui, "Function", &symbol.function);
             if !symbol.connections.is_empty() {
                 let pins: Vec<&str> = symbol.connections.iter().map(|c| c.id.as_str()).collect();
