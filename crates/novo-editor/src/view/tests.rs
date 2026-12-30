@@ -987,6 +987,79 @@ fn a_drag_that_opens_the_side_panel_drops_the_device_on_release() {
     assert_eq!((at.x, at.y), (100.0, 80.0));
 }
 
+/// However a drag was broken off, the next one connects only its own pins.
+#[test]
+fn a_broken_off_drag_never_joins_the_next_one() {
+    let button = |pos, pressed| egui::Event::PointerButton {
+        pos,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: Modifiers::NONE,
+    };
+    for broken in ["release lost", "window left", "focus lost", "escape"] {
+        let mut h = Harness::new();
+        h.view.editor.auto_connect = false;
+        h.view.editor.begin_place("iec/coils/relay", None);
+        h.click(60.0, 60.0, egui::PointerButton::Primary);
+        h.click(140.0, 120.0, egui::PointerButton::Primary);
+        h.view.editor.leave_tool();
+        let near = |h: &Harness, x, y, n| pin_at(&h.doc, Point::new(x, y), n);
+        let (a, b) = (near(&h, 60.0, 60.0, "A2"), near(&h, 140.0, 120.0, "A1"));
+        let (c, d) = (near(&h, 60.0, 60.0, "A1"), near(&h, 140.0, 120.0, "A2"));
+        let (from, to) = (h.screen(a.x, a.y), h.screen(b.x, b.y));
+        h.frame(vec![egui::Event::PointerMoved(from)]);
+        h.frame(vec![button(from, true)]);
+        for i in 1..=8 {
+            let t = i as f32 / 8.0;
+            h.frame(vec![egui::Event::PointerMoved(from + (to - from) * t)]);
+        }
+        assert!(h.view.editor.dragging(), "{broken}: no drag to break");
+        match broken {
+            // The release never arrives.
+            "release lost" => {}
+            "window left" => {
+                let out = egui::pos2(-50.0, -50.0);
+                h.frame(vec![
+                    egui::Event::PointerMoved(out),
+                    button(out, false),
+                    egui::Event::PointerGone,
+                ]);
+            }
+            "focus lost" => h.frame(vec![egui::Event::WindowFocused(false)]),
+            _ => {
+                h.key(Key::Escape);
+                h.frame(vec![button(to, false)]);
+                // The wire tool stays armed after a cancelled drag.
+                h.key(Key::Escape);
+            }
+        }
+        h.frame(Vec::new());
+        h.drag((c.x, c.y), (d.x, d.y));
+        let project = h.doc.project();
+        let wires: Vec<_> = project
+            .wires()
+            .map(|w| {
+                (
+                    project.endpoint_position(w.from).unwrap(),
+                    project.endpoint_position(w.to).unwrap(),
+                )
+            })
+            .collect();
+        if broken == "release lost" || broken == "focus lost" {
+            // Where no release comes, the toolkit takes the second press for
+            // the first drag still going, so
+            // nothing may be drawn; what must not happen is a joined wire.
+            assert!(
+                wires.is_empty() || wires == vec![(c, d)],
+                "{broken}: {wires:?}"
+            );
+        } else {
+            assert_eq!(wires, vec![(c, d)], "{broken}");
+        }
+        assert!(!h.view.editor.tool_active(), "{broken}");
+    }
+}
+
 #[test]
 fn a_press_just_off_a_pin_starts_a_wire_and_does_not_box_select() {
     let mut h = Harness::new();

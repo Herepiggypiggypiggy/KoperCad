@@ -1201,6 +1201,10 @@ impl SchematicView {
             short.map_or(radius, |length| radius.min(length / 4.0))
         };
         let tolerance = reach(self, out.cursor_raw);
+        // A new press while a drag still runs means its release was lost.
+        if ui.input(|i| i.pointer.primary_pressed()) {
+            self.drop_lost_drag();
+        }
         // A drag from a pin connects (DESIGN.md §4): the pin under the
         // press, not under the pointer once the drag is recognised.
         if response.drag_started_by(egui::PointerButton::Primary)
@@ -1527,6 +1531,10 @@ impl SchematicView {
         }
 
         self.part_drag_step(document, &out, &response, ui);
+        // The button is up and no release was handled: the drag is lost.
+        if !ui.input(|i| i.pointer.primary_down()) {
+            self.drop_lost_drag();
+        }
         let wire_tol = self
             .canvas
             .viewport

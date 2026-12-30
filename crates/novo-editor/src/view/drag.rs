@@ -22,6 +22,20 @@ impl SchematicView {
         self.text_click = None;
     }
 
+    /// A drag whose release never came (the widget lost it, the window lost
+    /// focus) is dropped, so that no later release can finish it: without
+    /// this the next drag's end would be wired to the lost drag's start.
+    pub(super) fn drop_lost_drag(&mut self) {
+        if self.editor.row_active()
+            || self.editor.dragging()
+            || self.drag_move
+            || self.label_drag.is_some()
+            || self.part_drag.is_some()
+        {
+            self.cancel_drags();
+        }
+    }
+
     /// Press on a wire and drag: a corner moves alone, a run moves its two
     /// corners, snapped to the grid; release drops, Esc puts it back.
     pub(super) fn part_drag_step(

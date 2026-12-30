@@ -563,7 +563,10 @@ fn sheet_view(ui: &mut egui::Ui, window: &mut WizardWindow, preview: &Result<Pre
             .show(ui, |ui| parts_list(ui, ws, project, &rows));
     }
     let area = ui.available_rect_before_wrap();
-    let response = ui.allocate_rect(area, egui::Sense::click_and_drag());
+    ui.advance_cursor_after_rect(area);
+    // A fixed identity, so a panel opening or closing does not lose a drag.
+    let id = egui::Id::new("crane_ws_sheet");
+    let response = ui.interact(area, id, egui::Sense::click_and_drag());
     match ws.sheet(project, number) {
         None => {
             ui.put(

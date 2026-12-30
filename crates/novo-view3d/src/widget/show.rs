@@ -13,7 +13,11 @@ impl View3d {
         options: ViewOptions,
     ) -> View3dOutput {
         let size = ui.available_size().max(Vec2::splat(32.0));
-        let (rect, response) = ui.allocate_exact_size(size, Sense::click_and_drag());
+        let (_, rect) = ui.allocate_space(size);
+        // Named after the view, not its place among the widgets: a panel
+        // that opens or closes during a drag must not lose the release.
+        let id = egui::Id::new(("novo_view3d", self.id));
+        let response = ui.interact(rect, id, Sense::click_and_drag());
         let mut out = View3dOutput::new(rect);
         if !is_installed() {
             ui.painter().text(
