@@ -52,8 +52,8 @@ title = "Try it yourself"
 title_nl = "Probeer het zelf"
 text = "**Goal:** see it with your own eyes. Hold Line start, watch the run relay **-K10**, then let go."
 text_nl = "**Doel:** zie het zelf. Houd Line start ingedrukt, kijk naar het looprelais **-K10** en laat dan los."
-how = ["Open page 4 (PageDown).", "In the drawing press the start button -S2 at its contacts 13-14 (second column), keep the mouse button down for a moment, then let go."]
-how_nl = ["Open pagina 4 (PageDown).", "Druk in de tekening op de startknop -S2 bij de contacten 13-14 (tweede kolom), houd de muisknop even ingedrukt en laat los."]
+how = ["The lesson opens on page 4. If you left it, press Go to page 4 in the Live potentials card.", "In the drawing press the start button -S2 at its contacts 13-14 (second column), keep the mouse button down for a moment, then let go."]
+how_nl = ["De les opent op pagina 4. Ging je eraf, druk dan op Go to page 4 in de kaart Live potentials.", "Druk in de tekening op de startknop -S2 bij de contacten 13-14 (tweede kolom), houd de muisknop even ingedrukt en laat los."]
 expect = { coil_on = "-K10" }
 solve = [ { live_pole = { device = "-S2" } } ]
 
