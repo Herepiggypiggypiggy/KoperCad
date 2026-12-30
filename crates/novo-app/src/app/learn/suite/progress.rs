@@ -1,10 +1,7 @@
 //! The progress page: completed lessons per level and per topic, and the
 //! skills of the completed lessons. Read from the progress file only.
 
-use std::collections::BTreeMap;
-
 use eframe::egui;
-use novo_learn::Standing;
 use novo_theme::metals::Metal;
 
 use super::Section;
@@ -64,14 +61,6 @@ impl NovoApp {
                 );
 
                 heading(ui, "progress_levels");
-                // Each lesson counts in one row, so the rows add up to the total above.
-                let mut rest: BTreeMap<&str, bool> = catalog
-                    .visible(drafts)
-                    .map(|e| {
-                        let done = progress.standing(&e.lesson) == Standing::Completed;
-                        (e.lesson.id.as_str(), done)
-                    })
-                    .collect();
                 let row = |ui: &mut egui::Ui, title: &str, lessons: &[bool], date: Option<&str>| {
                     let done = lessons.iter().filter(|d| **d).count();
                     ui.horizontal(|ui| {
@@ -86,34 +75,18 @@ impl NovoApp {
                         }
                     });
                 };
-                for programme in &catalog.programmes {
-                    let courses = programme
-                        .courses
-                        .iter()
-                        .filter_map(|c| c.path.as_deref())
-                        .filter_map(|id| catalog.paths.iter().find(|p| p.id == id))
-                        .flat_map(|p| p.lessons.iter());
-                    let lessons: Vec<bool> = courses
-                        .chain(programme.capstone.iter())
-                        .chain(programme.selfcheck.iter())
-                        .filter_map(|id| rest.remove(id.as_str()))
-                        .collect();
-                    let date = progress.programmes.get(&programme.id);
-                    row(
-                        ui,
-                        programme.title(lang),
-                        &lessons,
-                        date.map(String::as_str),
-                    );
-                }
-                if !rest.is_empty() {
-                    let lessons: Vec<bool> = rest.into_values().collect();
-                    row(
-                        ui,
-                        &self.learn.say("progress_outside_levels"),
-                        &lessons,
-                        None,
-                    );
+                // Each lesson counts in one row, so the rows add up to the total above.
+                for (programme, lessons) in catalog.level_rows(progress, drafts) {
+                    match programme {
+                        Some(p) => {
+                            let date = progress.programmes.get(&p.id);
+                            row(ui, p.title(lang), &lessons, date.map(String::as_str));
+                        }
+                        None => {
+                            let title = self.learn.say("progress_outside_levels");
+                            row(ui, &title, &lessons, None);
+                        }
+                    }
                 }
 
                 heading(ui, "progress_certificates");
