@@ -9,6 +9,7 @@ key enter
 wait 15
 click_text "Copy calculation report"
 wait 5
+expect "Calculations copied as text"
 shot calc-report-copied
 check_layout
 click_text "Power quality"
