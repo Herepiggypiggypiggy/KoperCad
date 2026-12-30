@@ -107,7 +107,7 @@ wires = [
  ["Qm4.6", "rail:MA3", ""],
  ["Qm4.8", "rail:AN", "neutral rail, only with a neutral"],
  ["Xin.PE", "PE", "protective earth"],
- ["PEb.PE", "PE", ""],
+ ["Xin.PE", "PEb.PE", "the incoming earth goes on to the PE bar"],
  {from = "Xin.L1:f", to = "Ef.L1", note = "incoming cable core", cable = "S:Xin"},
  {from = "Xin.L2:f", to = "Ef.L2", note = "", cable = "S:Xin"},
  {from = "Xin.L3:f", to = "Ef.L3", note = "", cable = "S:Xin"},
