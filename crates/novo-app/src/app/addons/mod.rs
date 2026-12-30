@@ -1521,7 +1521,7 @@ fn manager_ui(
                         ui,
                         EmptySize::Panel,
                         icons::ADDON_ICON,
-                        &format!("{name} is not installed"),
+                        &format!("The add-on \"{name}\" is not installed"),
                         "Press Refresh under Available to look for it, or install its .kcaddon file.",
                         |ui| {
                             if widgets::primary_button(ui, "Install from file...").clicked() {

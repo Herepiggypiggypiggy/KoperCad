@@ -503,8 +503,7 @@ impl NovoApp {
         }
         let view = ui.available_rect_before_wrap();
         let cards = self.addon_cards();
-        let card_h = addons::card_height(view.height());
-        let row = addons::band_height(view.height());
+        let usual = addons::card_height(view.height());
         let jump_top = self.learn.addon_jump == Some(0);
         let out = egui::ScrollArea::vertical()
             .id_salt("learn_home")
@@ -525,16 +524,16 @@ impl NovoApp {
                     );
                 }
                 // The first screen: the level tiles and the first row of add-on courses.
-                let area = egui::Rect::from_min_size(
-                    ui.cursor().min,
-                    // Room at the right for the scroll bar, beside the last card.
-                    egui::vec2(ui.available_width() - 16.0, view.height()),
-                );
-                let gap = (area.width() * 0.032).clamp(18.0, 44.0);
-                let tile_w = ((area.width() - 3.0 * gap) / 4.0).clamp(150.0, 330.0);
+                // Room at the right for the scroll bar, beside the last card.
+                let width = ui.available_width() - 16.0;
+                let gap = (width * 0.032).clamp(18.0, 44.0);
+                let tile_w = ((width - 3.0 * gap) / 4.0).clamp(150.0, 330.0);
+                let card_h = self.addon_card_height(ui, &cards, tile_w, usual);
+                let row = addons::band_height(card_h);
+                let (page, tall) = addons::first_screen(view.height(), card_h);
+                let area = egui::Rect::from_min_size(ui.cursor().min, egui::vec2(width, page));
                 let total = 4.0 * tile_w + 3.0 * gap;
                 let left = area.left() + (area.width() - total) / 2.0;
-                let tall = (area.height() - 36.0 - row).clamp(270.0, 560.0);
                 let heights = [0.72, 0.80, 0.90, 1.0].map(|f| tall * f);
                 let mut open: Option<String> = None;
                 for (n, m) in metals::METALS.iter().enumerate() {
@@ -599,7 +598,7 @@ impl NovoApp {
                     }
                 }
                 let grid = egui::pos2(left, area.bottom() - row);
-                self.addon_grid(ui, grid, total, (tile_w, gap, card_h), &cards);
+                self.addon_grid(ui, grid, total, (tile_w, gap, card_h, usual), &cards);
                 ui.allocate_rect(
                     egui::Rect::from_min_size(
                         area.min,
@@ -607,18 +606,19 @@ impl NovoApp {
                     ),
                     egui::Sense::hover(),
                 );
-                open
+                (open, page - row, card_h)
             });
         let shown = out.state.offset.y + out.inner_rect.height();
+        let (open, first_row_top, card_h) = out.inner;
         self.addon_arrow(
             ui,
             out.inner_rect,
             shown,
-            view.height() - row,
+            first_row_top,
             card_h,
             cards.len(),
         );
-        if let Some(id) = out.inner {
+        if let Some(id) = open {
             self.go(Section::Programme(id));
         }
         let _ = start;
@@ -707,11 +707,24 @@ fn paint_tile(
             if on { c } else { c.gamma_multiply(0.22) },
         );
     }
+    // The foot: what is done, and the action. On a narrow tile (a panel docked
+    // beside the page) the count moves above the action instead of running into it.
+    let action_w = painter
+        .layout_no_wrap(action.to_owned(), egui::FontId::proportional(12.5), ink)
+        .size()
+        .x;
+    let count_font = egui::FontId::proportional(12.0);
+    let count_w = painter
+        .layout_no_wrap(counts.to_owned(), count_font.clone(), quiet)
+        .size()
+        .x;
+    let beside = 22.0 + count_w + 8.0 + action_w + 28.0 + 22.0 <= rect.width();
     // The symbol, large.
     // A short tile takes a smaller symbol, so the name stays clear of the foot.
+    let foot_h = if beside { 44.0 } else { 68.0 };
     let size = (rect.width() * 0.46)
-        .min((rect.height() - 150.0) / 1.12)
-        .clamp(56.0, 132.0);
+        .min((rect.height() - 102.0 - foot_h) / 1.12)
+        .clamp(40.0, 132.0);
     let at = rect.left_top() + egui::vec2(20.0, 50.0);
     let font = egui::FontId::proportional(size);
     if m.glows {
@@ -780,16 +793,7 @@ fn paint_tile(
         egui::FontId::proportional(13.0),
         quiet,
     );
-    // The foot: what is done, and the action. On a narrow tile (a panel docked
-    // beside the page) the count moves above the action instead of running into it.
-    let font = egui::FontId::proportional(12.5);
-    let galley = painter.layout_no_wrap(action.to_owned(), font, ink);
-    let count_font = egui::FontId::proportional(12.0);
-    let count_w = painter
-        .layout_no_wrap(counts.to_owned(), count_font.clone(), quiet)
-        .size()
-        .x;
-    let beside = 22.0 + count_w + 8.0 + galley.size().x + 28.0 + 22.0 <= rect.width();
+    let galley = painter.layout_no_wrap(action.to_owned(), egui::FontId::proportional(12.5), ink);
     painter.text(
         egui::pos2(
             rect.left() + 22.0,

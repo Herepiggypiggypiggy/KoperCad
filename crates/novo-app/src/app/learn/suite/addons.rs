@@ -12,15 +12,26 @@ use crate::app::NovoApp;
 /// The kits that have a card whether they are installed or not. Their words are in `ui.toml`
 /// (`addon_name_<id>`), so a card can be drawn with no add-on and no network. An installed
 /// add-on that brings lessons and is not listed here gets a card too.
-const KITS: [&str; 7] = [
-    "crane-kit",
-    "mcc-kit",
-    "plc-kit",
-    "conveyor-kit",
-    "process-pumping",
-    "building-kit",
-    "controllers",
+const KITS: [(&str, &str); 7] = [
+    ("crane-kit", "Crane kit"),
+    ("mcc-kit", "MCC and switchgear kit"),
+    ("plc-kit", "PLC kit"),
+    ("conveyor-kit", "Conveyor and packaging kit"),
+    ("process-pumping", "Process and pumping kit"),
+    ("building-kit", "Building and installation kit"),
+    ("controllers", "Controllers"),
 ];
+
+/// The name of a kit as the Add-ons list shows it.
+fn list_name(id: &str) -> Option<&'static str> {
+    KITS.iter().find(|k| k.0 == id).map(|k| k.1)
+}
+
+/// A card narrower than this puts its drawing above the name instead of beside it.
+const NARROW: f32 = 240.0;
+/// The lowest the tallest level tile gets: the shortest one still holds its symbol, its name
+/// and its two-row foot apart.
+const TILE_MIN: f32 = 320.0;
 
 /// Cards in one row, in the four columns of the level tiles above.
 const PER_ROW: usize = 4;
@@ -36,8 +47,17 @@ pub(super) fn card_height(area_h: f32) -> f32 {
 
 /// What the add-on courses take of the first screen under the level tiles: the heading, one
 /// row and the arrow.
-pub(super) fn band_height(area_h: f32) -> f32 {
-    HEADING_H + card_height(area_h) + ARROW_H + 8.0
+pub(super) fn band_height(card_h: f32) -> f32 {
+    HEADING_H + card_h + ARROW_H + 8.0
+}
+
+/// The first screen of the home page and the height of its tallest level tile. A window too
+/// low for the tiles and a row of cards gets a taller page to scroll, never tiles that start
+/// above it.
+pub(super) fn first_screen(view_h: f32, card_h: f32) -> (f32, f32) {
+    let row = band_height(card_h);
+    let page = view_h.max(36.0 + TILE_MIN + row);
+    (page, (page - 36.0 - row).clamp(TILE_MIN, 560.0))
 }
 
 /// The height all rows take beyond that first one.
@@ -74,7 +94,7 @@ pub(super) struct Card {
 
 impl NovoApp {
     pub(super) fn addon_cards(&self) -> Vec<Card> {
-        let mut ids: Vec<String> = KITS.iter().map(|s| (*s).to_owned()).collect();
+        let mut ids: Vec<String> = KITS.iter().map(|k| k.0.to_owned()).collect();
         for report in &self.learn.pack_reports {
             if !report.lessons.is_empty() && !ids.contains(&report.addon_id) {
                 ids.push(report.addon_id.clone());
@@ -88,7 +108,7 @@ impl NovoApp {
 
     fn addon_card(&self, id: String) -> Card {
         let entry = self.wb.addons.set.get(&id);
-        let name = if KITS.contains(&id.as_str()) {
+        let name = if list_name(&id).is_some() {
             self.learn.say(&format!("addon_name_{id}"))
         } else {
             entry.map_or_else(|| id.clone(), |e| e.display_name().to_owned())
@@ -155,7 +175,7 @@ impl NovoApp {
         ui: &mut egui::Ui,
         top_left: egui::Pos2,
         width: f32,
-        (tile_w, gap, card_h): (f32, f32, f32),
+        (tile_w, gap, card_h, art_h): (f32, f32, f32, f32),
         cards: &[Card],
     ) {
         if cards.is_empty() {
@@ -180,31 +200,39 @@ impl NovoApp {
                     ),
                 egui::vec2(tile_w, card_h),
             );
-            if n % PER_ROW == 0 && jump.is_some_and(|row| row > 0 && row == n / PER_ROW) {
+            if n % PER_ROW == 0 && jump == Some(n / PER_ROW + 1) {
                 let row =
                     egui::Rect::from_min_size(r.min, egui::vec2(width, card_h + ARROW_H + 8.0));
                 ui.scroll_to_rect(row, Some(egui::Align::BOTTOM));
             }
+            let line = self.addon_line(&card.state);
+            let action = self.addon_action(&card.state);
+            // A card with nothing to open is not a button.
+            let opens = action.is_some();
             let resp = ui.interact(
                 r,
                 egui::Id::new(("learn_addon", &card.id)),
-                egui::Sense::click(),
+                if opens {
+                    egui::Sense::click()
+                } else {
+                    egui::Sense::hover()
+                },
             );
-            let line = self.addon_line(&card.state);
             resp.widget_info(|| {
-                egui::WidgetInfo::labeled(
-                    egui::WidgetType::Button,
-                    true,
-                    format!("{}: {line}", card.name),
-                )
+                let kind = if opens {
+                    egui::WidgetType::Button
+                } else {
+                    egui::WidgetType::Label
+                };
+                egui::WidgetInfo::labeled(kind, true, format!("{}: {line}", card.name))
             });
-            let action = self.addon_action(&card.state);
             let kind = self.learn.say("addon_course");
-            paint_card(ui, r, card, &kind, &line, action.as_deref(), resp.hovered());
-            if resp.hovered() {
+            let words = card_words(ui, (tile_w, art_h), card, &kind, &line, action.as_deref());
+            paint_card(ui, r, card, words, opens && resp.hovered());
+            if opens && resp.hovered() {
                 ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
             }
-            if resp.clicked() {
+            if opens && resp.clicked() {
                 log::info!("Learn: add-on card \"{}\" clicked", card.id);
                 clicked = Some(card.clone());
             }
@@ -216,7 +244,7 @@ impl NovoApp {
             }
             Some((State::Preparing(Some(track)), ..)) => self.go(super::Section::Topic(track)),
             Some((State::NotInstalled | State::Off | State::Broken, id, name)) => {
-                self.open_addons_for(&id, &name);
+                self.open_addons_for(&id, list_name(&id).unwrap_or(&name));
             }
             Some((State::Preparing(None), ..)) | None => {}
         }
@@ -254,8 +282,27 @@ impl NovoApp {
                 .stroke(egui::Stroke::new(1.0, m.edge))
                 .corner_radius(egui::CornerRadius::same(13));
         if ui.put(r, button).clicked() {
-            self.learn.addon_jump = Some(next.unwrap_or(0));
+            // 0 is the top of the page, `r + 1` is row `r`.
+            self.learn.addon_jump = Some(next.map_or(0, |r| r + 1));
         }
+    }
+
+    /// The height every card needs so that no words run into each other: the window's usual
+    /// height, or more where a name or a state takes more rows.
+    pub(super) fn addon_card_height(
+        &self,
+        ui: &egui::Ui,
+        cards: &[Card],
+        tile_w: f32,
+        usual: f32,
+    ) -> f32 {
+        let kind = self.learn.say("addon_course");
+        cards.iter().fold(usual, |h, card| {
+            let line = self.addon_line(&card.state);
+            let action = self.addon_action(&card.state);
+            let words = card_words(ui, (tile_w, usual), card, &kind, &line, action.as_deref());
+            h.max(words.needed.ceil())
+        })
     }
 
     fn addon_line(&self, state: &State) -> String {
@@ -284,23 +331,116 @@ impl NovoApp {
     }
 }
 
-/// A card in the manner of the level tiles: the strip along the top, the kit's own drawing
-/// large, the name, and the state with its action at the foot.
-fn paint_card(
+fn card_metal(card: &Card) -> metals::Metal {
+    if matches!(card.state, State::Preparing(_) | State::Course { .. }) {
+        metals::addon(&card.id)
+    } else {
+        metals::absent()
+    }
+}
+
+/// The words of a card laid out for its width, and where they go from the top left corner.
+struct CardWords {
+    art: egui::Rect,
+    name: (egui::Pos2, std::sync::Arc<egui::Galley>),
+    kind: (egui::Pos2, std::sync::Arc<egui::Galley>),
+    line: std::sync::Arc<egui::Galley>,
+    pill: Option<std::sync::Arc<egui::Galley>>,
+    /// The state stands left of the action; otherwise it has its own row above it.
+    beside: bool,
+    /// From the foot of the card to the top of the state and the action.
+    foot_h: f32,
+    /// The lowest card that holds all of it without overlap.
+    needed: f32,
+}
+
+fn card_words(
     ui: &egui::Ui,
-    rect: egui::Rect,
+    (width, art_h): (f32, f32),
     card: &Card,
     kind: &str,
     line: &str,
     action: Option<&str>,
-    hovered: bool,
-) {
+) -> CardWords {
+    let m = card_metal(card);
     let installed = matches!(card.state, State::Preparing(_) | State::Course { .. });
-    let m = if installed {
-        metals::addon(&card.id)
-    } else {
-        metals::absent()
+    let painter = ui.painter();
+    let wrapped = |text: &str, size: f32, color: egui::Color32, width: f32| {
+        let mut job = egui::text::LayoutJob::simple(
+            text.to_owned(),
+            egui::FontId::proportional(size),
+            color,
+            width,
+        );
+        job.wrap.max_rows = 3;
+        painter.layout_job(job)
     };
+    let narrow = width < NARROW;
+    let size = if narrow {
+        40.0
+    } else {
+        (art_h * 0.5).min(width * 0.3).clamp(52.0, 104.0)
+    };
+    let art = egui::Rect::from_min_size(
+        egui::pos2(16.0, if narrow { 18.0 } else { 24.0 }),
+        egui::Vec2::splat(size),
+    );
+    let at = if narrow {
+        egui::pos2(16.0, art.bottom() + 8.0)
+    } else {
+        egui::pos2(art.right() + 14.0, 34.0)
+    };
+    let text_w = width - at.x - 14.0;
+    let name = wrapped(&card.name, if narrow { 17.0 } else { 20.0 }, m.ink, text_w);
+    let kind_at = egui::pos2(at.x, at.y + name.size().y + 4.0);
+    let kind = wrapped(kind, 12.5, m.text, text_w);
+    let content = art.bottom().max(kind_at.y + kind.size().y);
+
+    let color = if installed { m.text } else { m.accent_light };
+    let line_size = if installed { 12.5 } else { 14.0 };
+    let pill = action.map(|a| {
+        painter.layout_no_wrap(
+            a.to_owned(),
+            egui::FontId::proportional(12.5),
+            m.accent_light,
+        )
+    });
+    let one_row = wrapped(line, line_size, color, f32::INFINITY);
+    let beside = pill
+        .as_ref()
+        .is_none_or(|p| 18.0 + one_row.size().x + 10.0 + p.size().x + 28.0 + 16.0 <= width);
+    let line = if beside && pill.is_some() {
+        one_row
+    } else {
+        wrapped(line, line_size, color, width - 34.0)
+    };
+    let foot_h = match (&pill, beside) {
+        (None, _) => 26.0 + line.size().y / 2.0,
+        (Some(_), true) => 40.0,
+        (Some(_), false) => 46.0 + line.size().y,
+    };
+    let bar = if matches!(card.state, State::Course { .. }) {
+        11.0
+    } else {
+        0.0
+    };
+    CardWords {
+        art,
+        name: (at, name),
+        kind: (kind_at, kind),
+        line,
+        pill,
+        beside,
+        foot_h,
+        needed: content + 8.0 + bar + foot_h,
+    }
+}
+
+/// A card in the manner of the level tiles: the strip along the top, the kit's own drawing
+/// large, the name, and the state with its action at the foot.
+fn paint_card(ui: &egui::Ui, rect: egui::Rect, card: &Card, words: CardWords, hovered: bool) {
+    let installed = matches!(card.state, State::Preparing(_) | State::Course { .. });
+    let m = card_metal(card);
     let painter = ui.painter();
     let round = egui::CornerRadius::same(6);
     painter.add(
@@ -315,66 +455,34 @@ fn paint_card(
     painter.rect_filled(rect, round, m.panel);
     let strip = egui::Rect::from_min_size(rect.min, egui::vec2(rect.width(), 6.0));
     gradient_strip(painter, strip, &m);
-    let edge = if hovered && action.is_some() {
+    let edge = if hovered {
         egui::Stroke::new(1.5, m.accent_light)
     } else {
         egui::Stroke::new(1.0, m.edge)
     };
     painter.rect_stroke(rect, round, edge, egui::StrokeKind::Inside);
     let painter = ui.painter_at(rect);
-    // The kit's own drawing on the left, the words beside it.
-    let size = (rect.height() * 0.5)
-        .min(rect.width() * 0.3)
-        .clamp(52.0, 104.0);
-    let art = egui::Rect::from_min_size(
-        rect.left_top() + egui::vec2(16.0, 24.0),
-        egui::Vec2::splat(size),
+    let origin = rect.min.to_vec2();
+    addon_art::paint(
+        &painter,
+        words.art.translate(origin),
+        addon_art::for_addon(&card.id),
+        m.accent,
     );
-    addon_art::paint(&painter, art, addon_art::for_addon(&card.id), m.accent);
-    let left = art.right() + 14.0;
-    let width = rect.right() - left - 14.0;
-    let mut job = egui::text::LayoutJob::simple(
-        card.name.clone(),
-        egui::FontId::proportional(20.0),
-        m.ink,
-        width,
-    );
-    job.wrap.max_rows = 3;
-    let name = painter.layout_job(job);
-    let name_h = name.size().y;
-    let top = rect.top() + 34.0;
-    painter.galley(egui::pos2(left, top), name, m.ink);
-    painter.text(
-        egui::pos2(left, top + name_h + 4.0),
-        egui::Align2::LEFT_TOP,
-        kind,
-        egui::FontId::proportional(12.5),
-        m.text,
-    );
+    painter.galley(words.name.0 + origin, words.name.1, m.ink);
+    painter.galley(words.kind.0 + origin, words.kind.1, m.text);
     // The foot: the state, and the action as the level tiles have it.
     let foot = rect.bottom() - 26.0;
-    let pill = action.map(|a| {
-        let galley = painter.layout_no_wrap(
-            a.to_owned(),
-            egui::FontId::proportional(12.5),
-            m.accent_light,
-        );
-        let r = egui::Rect::from_center_size(
-            egui::pos2(rect.right() - 16.0 - (galley.size().x + 28.0) / 2.0, foot),
-            egui::vec2(galley.size().x + 28.0, 28.0),
-        );
-        (r, galley)
-    });
-    painter.text(
-        egui::pos2(rect.left() + 18.0, foot),
-        egui::Align2::LEFT_CENTER,
-        line,
-        egui::FontId::proportional(if installed { 12.5 } else { 14.0 }),
-        if installed { m.text } else { m.accent_light },
-    );
+    let line_h = words.line.size().y;
+    let line_top = if words.beside || words.pill.is_none() {
+        foot - line_h / 2.0
+    } else {
+        rect.bottom() - 44.0 - line_h
+    };
+    painter.galley(egui::pos2(rect.left() + 18.0, line_top), words.line, m.text);
     if let State::Course { done, total, .. } = card.state {
         let bar = egui::Rect::from_min_size(
-            egui::pos2(rect.left() + 18.0, rect.bottom() - 50.0),
+            egui::pos2(rect.left() + 18.0, rect.bottom() - words.foot_h - 8.0),
             egui::vec2(rect.width() - 34.0, 3.0),
         );
         painter.rect_filled(bar, 1.0, m.edge);
@@ -382,16 +490,16 @@ fn paint_card(
         full.set_width(bar.width() * done as f32 / total.max(1) as f32);
         painter.rect_filled(full, 1.0, m.accent);
     }
-    if let Some((r, galley)) = pill {
+    if let Some(galley) = words.pill {
+        let r = egui::Rect::from_center_size(
+            egui::pos2(rect.right() - 16.0 - (galley.size().x + 28.0) / 2.0, foot),
+            egui::vec2(galley.size().x + 28.0, 28.0),
+        );
         let corner = egui::CornerRadius::same(4);
+        let at = r.center() - galley.size() / 2.0;
         if installed {
             painter.rect_filled(r, corner, m.accent);
-            let word = painter.layout_no_wrap(
-                action.unwrap_or_default().to_owned(),
-                egui::FontId::proportional(12.5),
-                m.on_accent,
-            );
-            painter.galley(r.center() - word.size() / 2.0, word, m.on_accent);
+            painter.galley_with_override_text_color(at, galley, m.on_accent);
         } else {
             painter.rect_stroke(
                 r,
@@ -399,7 +507,7 @@ fn paint_card(
                 egui::Stroke::new(1.0, m.accent),
                 egui::StrokeKind::Inside,
             );
-            painter.galley(r.center() - galley.size() / 2.0, galley, m.accent_light);
+            painter.galley(at, galley, m.accent_light);
         }
     }
 }
@@ -420,6 +528,32 @@ mod tests {
 
     #[test]
     fn the_band_leaves_the_level_tiles_their_room_on_a_laptop() {
-        assert!(600.0 - 36.0 - band_height(600.0) >= 300.0);
+        let (page, tall) = first_screen(600.0, card_height(600.0));
+        assert_eq!(page, 600.0);
+        assert!(tall >= 300.0);
+    }
+
+    #[test]
+    fn a_low_window_gets_a_taller_page_and_keeps_the_tiles_on_it() {
+        for view in [200.0, 340.0, 420.0, 600.0, 900.0] {
+            let card = card_height(view);
+            let (page, tall) = first_screen(view, card);
+            // The tallest tile stands 24 above the band.
+            let top = page - 24.0 - band_height(card) - tall;
+            assert!(top >= 0.0, "{view}: {top}");
+        }
+        assert!(first_screen(340.0, card_height(340.0)).0 > 340.0);
+    }
+
+    #[test]
+    fn the_kit_names_are_the_ones_the_add_ons_list_shows() {
+        for (id, name) in KITS {
+            let path = format!(
+                "{}/../../addons/{id}/pack/manifest.toml",
+                env!("CARGO_MANIFEST_DIR")
+            );
+            let manifest = std::fs::read_to_string(&path).expect(&path);
+            assert!(manifest.contains(&format!("name = \"{name}\"")), "{id}");
+        }
     }
 }

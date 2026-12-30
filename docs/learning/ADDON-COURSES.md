@@ -43,21 +43,11 @@ The card's element, colour and name are in the program (`novo_theme::metals::add
 
 ## Pilot: Process and pumping
 
-The job: **design a duplex pump station, prove it in the live view, and hand it over.**
+PR 4823 brings a path of ten pumping lessons, "Pumps and air". The pilot course is that path,
+with one new lesson in second place:
 
-| # | Lesson | Starts from | The learner does | State |
-| --- | --- | --- | --- | --- |
-| 1 | Float switches run a pump pit | `sump-pit-duplex` | fills and empties the pit, sees which float starts and stops a pump and why the pumps alternate | exists (`pumping-float-control`) |
-| 2 | Configure your own pump station | `@blank` | runs "Configure pump station" (2 pumps, one standby), reads the sizing report and tells formula from estimate, finds the pages and the cabinet | new |
-| 3 | Power path and protection of a pump | the station of lesson 2 or `sump-pit-duplex` | follows supply to motor, reads the breaker and contactor choice, trips the motor breaker live and sees the standby take over | new |
-| 4 | Stop, reset and start | `sump-pit-duplex` | emergency stop, monitored reset, separate start; checks the kit's safety set against the design and lists what is still open | new |
-| 5 | A booster set holds pressure | `booster-set` | works the pressure switches live, reads the vessel volume estimate, sees lead and assist alternate | new |
-| 6 | Pumps on drives | `oil-transfer-vfd` | compares a drive feeder with direct-on-line, finds the start signal and the drive fault | new |
-| 7 | Hand the station over | `sump-pit-duplex` | runs "Pump documents", checks the pump schedule and instrument list against the drawing, runs the design checks | new |
-| 8 | The start order of an air handling unit | `ahu-water-coil` | | exists (`air-handling-start-order`) |
-| 9 | A sand filter washes itself | `treatment-skid` | | exists (`filter-backwash-sequence`) |
-
-Lessons 8 and 9 stay at the end as the air and water part of the same kit. Check each new step
-against what the app really does; where the app cannot do a row (for example a standby takeover
-that the live view does not show), say so in the lesson and report the gap instead of writing
-around it.
+1. `pumping-float-control` (exists): fill and empty the pit, see the floats and the alternation.
+2. `pumping-configure-station` (new): from `@blank`, run "Configure pump station" (a level
+   station, 2 pumps with one standby), read the sizing report, find the power page, the control
+   page and the cabinet, run Check.
+3. `pump-jammed-takeover` (exists), then the rest of the path in its own order.

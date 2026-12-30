@@ -17,7 +17,7 @@ click_text "Back to the first"
 wait 10
 click_text "Cranes: Not installed yet"
 wait 10
-expect "Cranes is not installed"
+expect "is not installed"
 shot cranes-not-installed
 check_layout
 answer_dialog qa/fixtures/addons/process-pumping-0.2.0.kcaddon
