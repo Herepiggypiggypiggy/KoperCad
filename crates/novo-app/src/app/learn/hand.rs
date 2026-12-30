@@ -24,6 +24,9 @@ pub(in crate::app) struct Hand {
     frames: u32,
     stage: Stage,
     settle: u32,
+    /// Clicks still to follow this one: a fuse is pulled by a double-click, a single one only
+    /// picks it.
+    again: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -56,6 +59,7 @@ impl Hand {
             frames: 0,
             stage: Stage::Aim,
             settle: 0,
+            again: false,
         })
     }
 }
@@ -97,6 +101,18 @@ impl NovoApp {
         ctx.memory(|m| m.area_rect(id)).map(|r| r.center())
     }
 
+    /// Whether the live view works this pole only on a double-click.
+    fn hand_needs_two_clicks(&self, op: &SolveOp) -> bool {
+        let SolveOp::LivePole(l) = op else {
+            return false;
+        };
+        let Some(project) = self.document().map(|d| d.project()) else {
+            return false;
+        };
+        self.solve_symbols(&l.live_pole.device)
+            .is_ok_and(|s| s.iter().any(|&s| crate::app::live::is_fuse(project, s)))
+    }
+
     /// The pointer's part of "Do it for me", added to the frame's input.
     pub(in crate::app) fn hand_input(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
         // A button left down when the hand was taken away is let go.
@@ -132,6 +148,7 @@ impl NovoApp {
                         egui::Modifiers::NONE
                     };
                     raw.events.push(egui::Event::PointerMoved(pos));
+                    hand.again = self.hand_needs_two_clicks(op);
                     hand.stage = Stage::Press(pos, modifiers);
                     hand.frames = 0;
                 } else {
@@ -150,14 +167,25 @@ impl NovoApp {
             }
             Stage::Release(pos, modifiers) => {
                 hand.frames += 1;
-                if hand.frames >= HOLD {
+                // Both clicks of a double-click are short, or egui does not pair them.
+                let held = if hand.again || self.hand_needs_two_clicks(op) {
+                    1
+                } else {
+                    HOLD
+                };
+                if hand.frames >= held {
                     raw.events.push(button(pos, false, modifiers));
                     raw.events
                         .push(egui::Event::ModifiersChanged(egui::Modifiers::NONE));
-                    hand.ops.pop_front();
-                    hand.stage = Stage::Aim;
                     hand.frames = 0;
-                    hand.settle = SETTLE;
+                    if hand.again {
+                        hand.again = false;
+                        hand.stage = Stage::Press(pos, modifiers);
+                    } else {
+                        hand.ops.pop_front();
+                        hand.stage = Stage::Aim;
+                        hand.settle = SETTLE;
+                    }
                 }
             }
         }
