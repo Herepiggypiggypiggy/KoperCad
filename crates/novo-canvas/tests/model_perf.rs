@@ -21,17 +21,22 @@ fn time<T>(label: &str, runs: u32, mut f: impl FnMut() -> T) -> Duration {
     per
 }
 
-/// The fastest of the runs, which is what the code costs. The worst one also holds whatever else the machine did
-/// at that moment: on a shared CI runner one edit took 1.2 s that takes under 0.1 s here (main, 30 December 2026).
-/// A slower program makes every run slower, the fastest one too.
-fn best(label: &str, runs: &[Duration]) -> Duration {
-    let fastest = runs.iter().min().copied().unwrap_or_default();
-    let slowest = runs.iter().max().copied().unwrap_or_default();
+const EDITS: usize = 60;
+
+/// The time that a tenth of the runs reach or pass (the 6th slowest of 60). One or two runs that a busy machine
+/// stretched do not count: on a shared CI runner one edit took 1.2 s that takes under 0.1 s here (main, 30
+/// December 2026). A program that is slow on one edit in ten, or on every edit, is over the limit here.
+fn tenth_slowest(label: &str, runs: &[Duration]) -> Duration {
+    let mut sorted = runs.to_vec();
+    sorted.sort_unstable_by(|a, b| b.cmp(a));
+    let judged = sorted[runs.len() / 10 - 1];
     eprintln!(
-        "{label} (of {}): best {fastest:?}, worst {slowest:?}",
-        runs.len()
+        "{label} (of {}): best {:?}, 6th slowest {judged:?}, worst {:?}",
+        runs.len(),
+        sorted[runs.len() - 1],
+        sorted[0]
     );
-    fastest
+    judged
 }
 
 #[test]
@@ -82,7 +87,7 @@ fn big_page_cpu_budget() {
     let mut ps = PageScene::new(doc.project(), page, &PlaceholderArt);
     let mut k = 0.0;
     let mut edits = Vec::new();
-    for _ in 0..20 {
+    for _ in 0..EDITS {
         k += 1.0;
         let (_, changes) = doc
             .transact("move", |tx| {
@@ -93,7 +98,7 @@ fn big_page_cpu_budget() {
         ps.apply(doc.project(), &changes, &PlaceholderArt);
         edits.push(start.elapsed());
     }
-    let edit = best("apply one moved symbol", &edits);
+    let edit = tenth_slowest("apply one moved symbol", &edits);
     // Cross-reference notes are handed over every frame; unchanged notes
     // must cost a comparison.
     let notes: Vec<SymbolNote> = doc
@@ -119,7 +124,7 @@ fn big_page_cpu_budget() {
     });
     // An edit with 10k notes on the page only places the notes near it.
     let mut with_notes_edits = Vec::new();
-    for _ in 0..20 {
+    for _ in 0..EDITS {
         k += 1.0;
         let (_, changes) = doc
             .transact("move", |tx| {
@@ -130,7 +135,7 @@ fn big_page_cpu_budget() {
         ps.apply(doc.project(), &changes, &PlaceholderArt);
         with_notes_edits.push(start.elapsed());
     }
-    let with_notes = best("apply one moved symbol, 10k notes", &with_notes_edits);
+    let with_notes = tenth_slowest("apply one moved symbol, 10k notes", &with_notes_edits);
     let zoom = 1.0;
     let mut j = 0usize;
     let pick = time("pick under the pointer", 200, || {
