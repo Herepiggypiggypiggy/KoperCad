@@ -805,6 +805,19 @@ pub(super) fn pilots_on_the_door(s: &mut Draft) {
     }
 }
 
+/// [`pilots_on_the_door`] for every cabinet of a lineup at once: the tags of its sections carry
+/// `+CAB`, so lamps and switches out in the plant keep their place.
+pub(super) fn every_cabinet_pilot_on_the_door(s: &mut Draft) {
+    for d in &mut s.devices {
+        let Some((cabinet, code)) = d.tag.rsplit_once('-') else {
+            continue;
+        };
+        if cabinet.contains("+CAB") && (code.starts_with('H') || code.starts_with('S')) {
+            d.text_props.push(("mounting_site", "door"));
+        }
+    }
+}
+
 /// A load that is not a motor, on a circuit breaker and a contactor.
 pub(super) struct LoadFeeder {
     pub n: usize,

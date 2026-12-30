@@ -598,3 +598,14 @@ fn a_fault_in_a_running_plant_is_compared_with_a_running_healthy_plant() {
         "{differences:?}"
     );
 }
+
+/// A tripped protective device is reset; only an injected defect is repaired.
+#[test]
+fn the_row_of_a_tripped_device_says_reset() {
+    let tripped = Defect::Tripped {
+        device: "-F2".into(),
+    };
+    assert_eq!(super::button_of(&tripped).0, "Reset");
+    let injected = DefectKind::CoilOpen.build("-K1", "");
+    assert_eq!(super::button_of(&injected).0, "Repair");
+}
