@@ -81,6 +81,10 @@ impl eframe::App for NovoApp {
         self.wb.live.popup_at_start = egui::Popup::is_any_open(ui.ctx());
         // The window's close button asks like File > Quit does.
         let ctx = ui.ctx().clone();
+        if ctx.input(|i| i.viewport().close_requested()) && self.ask_about_recipes_before_closing()
+        {
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+        }
         if !self.quitting
             && ctx.input(|i| i.viewport().close_requested())
             && self.is_open()

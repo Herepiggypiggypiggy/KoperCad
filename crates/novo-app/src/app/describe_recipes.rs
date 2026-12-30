@@ -11,6 +11,10 @@ use super::{Level, NovoApp};
 /// The recipe editor with its working copy of the recipes.
 pub(crate) struct DescribeDialog {
     set: RecipeSet,
+    /// The recipes as they were loaded or last saved.
+    saved: RecipeSet,
+    /// Closing was asked for with edits not saved.
+    asking: bool,
     /// Recipe id being edited.
     kind: String,
     /// Replace descriptions that are already written.
@@ -59,6 +63,8 @@ impl NovoApp {
         }
         let kind = set.recipes.keys().next().cloned().unwrap_or_default();
         self.wb.interop.describe = Some(DescribeDialog {
+            saved: set.clone(),
+            asking: false,
             set,
             kind,
             overwrite: false,
@@ -133,6 +139,7 @@ impl NovoApp {
         };
         let (mut apply_devices, mut apply_parts, mut save, mut close) =
             (false, false, false, false);
+        let (mut discard, mut keep) = (false, false);
         let modal = super::panel::modal_fill(
             ctx,
             "describe_recipes",
@@ -248,6 +255,15 @@ impl NovoApp {
                     &mut dialog.overwrite,
                     "Replace descriptions that are already written",
                 );
+                if dialog.asking {
+                    ui.horizontal(|ui| {
+                        ui.label("Save the changes to the recipes?");
+                        save = novo_theme::widgets::primary_button(ui, "Save and close").clicked();
+                        discard = ui.button("Discard changes").clicked();
+                        keep = ui.button("Keep editing").clicked();
+                    });
+                    return;
+                }
                 ui.horizontal(|ui| {
                     apply_devices =
                         novo_theme::widgets::primary_button(ui, "Describe selected devices")
@@ -262,23 +278,44 @@ impl NovoApp {
                 });
             },
         );
-        if save {
-            self.save_recipes();
-        }
+        let saved = save && self.save_recipes();
         if apply_devices {
             self.apply_descriptions(false);
         }
         if apply_parts {
             self.apply_descriptions(true);
         }
-        if close || modal.should_close() {
+        let leaving = close || modal.should_close();
+        let Some(dialog) = &mut self.wb.interop.describe else {
+            return;
+        };
+        if discard || (saved && dialog.asking) {
+            self.wb.interop.describe = None;
+        } else if keep {
+            dialog.asking = false;
+        } else if leaving && dialog.set != dialog.saved {
+            // A click outside, Esc or Close must not drop what was typed (PW-C-095).
+            dialog.asking = true;
+        } else if leaving {
             self.wb.interop.describe = None;
         }
     }
 
-    fn save_recipes(&mut self) {
-        let Some(dialog) = &self.wb.interop.describe else {
-            return;
+    /// The window's close button while recipes are not saved: the recipe
+    /// window asks first. True when the close has to wait.
+    pub(super) fn ask_about_recipes_before_closing(&mut self) -> bool {
+        match &mut self.wb.interop.describe {
+            Some(dialog) if dialog.set != dialog.saved => {
+                dialog.asking = true;
+                true
+            }
+            _ => false,
+        }
+    }
+
+    fn save_recipes(&mut self) -> bool {
+        let Some(dialog) = &mut self.wb.interop.describe else {
+            return false;
         };
         let Some(path) = recipes_path() else {
             self.job_flag(
@@ -288,20 +325,87 @@ impl NovoApp {
                 "There is no profile folder to save the recipes in.",
                 None,
             );
-            return;
+            return false;
         };
         match dialog.set.save(&path) {
             Ok(()) => {
+                dialog.saved = dialog.set.clone();
                 self.job_ok("describe.save");
                 self.message(Level::Info, "Recipes saved");
+                true
             }
-            Err(e) => self.job_flag(
-                "describe.save",
-                true,
-                "Recipes not saved",
-                format!("Could not save the recipes: {e}"),
-                None,
-            ),
+            Err(e) => {
+                self.job_flag(
+                    "describe.save",
+                    true,
+                    "Recipes not saved",
+                    format!("Could not save the recipes: {e}"),
+                    None,
+                );
+                false
+            }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use eframe::egui;
+
+    use crate::app::gate1_tests::Drive;
+
+    /// Close, and the window's own close button, dropped an edited recipe.
+    #[test]
+    fn closing_with_an_edited_recipe_asks_first() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut d = Drive::new(&dir.path().join("untitled"));
+        d.app.open_describe_recipes();
+        d.ctx.enable_accesskit();
+        for _ in 0..10 {
+            d.frame();
+        }
+        let press = |d: &mut Drive, label: &str| {
+            let app = &mut d.app;
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(1600.0, 900.0),
+                )),
+                ..Default::default()
+            };
+            let mut out = d.ctx.run_ui(input, |ui| app.show(ui));
+            out.textures_delta.clear();
+            let update = out.platform_output.accesskit_update.expect("accesskit");
+            let r = update
+                .nodes
+                .iter()
+                .find(|(_, n)| n.label() == Some(label))
+                .and_then(|(_, n)| n.bounds())
+                .unwrap_or_else(|| panic!("no {label}"));
+            let pos = egui::pos2((r.x0 + r.x1) as f32 / 2.0, (r.y0 + r.y1) as f32 / 2.0);
+            let button = |pressed| egui::Event::PointerButton {
+                pos,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            };
+            d.frame_with(vec![egui::Event::PointerMoved(pos)]);
+            d.frame_with(vec![button(true)]);
+            d.frame_with(vec![button(false)]);
+            for _ in 0..10 {
+                d.frame();
+            }
+        };
+        let open = |d: &Drive| d.app.wb.interop.describe.is_some();
+        assert!(!d.app.ask_about_recipes_before_closing(), "nothing edited");
+        press(&mut d, "Add segment");
+        press(&mut d, "Close");
+        assert!(open(&d), "asked first");
+        press(&mut d, "Keep editing");
+        assert!(open(&d));
+        assert!(d.app.ask_about_recipes_before_closing());
+        d.frame();
+        press(&mut d, "Discard changes");
+        assert!(!open(&d));
     }
 }
