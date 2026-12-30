@@ -212,3 +212,39 @@ fn a_remote_motor_with_no_current_or_power_says_it_cannot_be_sized() {
             .any(|m| m.contains("no current or power"))
     );
 }
+
+/// PW-B-322: the unit comes from the field, and a doubtful value is never silent.
+#[test]
+fn a_doubtful_motor_power_is_named() {
+    let said = |key: &str, value: f64| {
+        let (mut doc, ms) = starter();
+        doc.transact("Power", |tx| {
+            tx.set_property(ms.m1, "power_kw", None)?;
+            tx.set_property(ms.m1, key, Some(value.into()))
+        })
+        .unwrap();
+        plant_msgs(&doc)
+            .into_iter()
+            .filter(|m| m.contains("power"))
+            .collect::<Vec<_>>()
+    };
+    // A very small motor stored in watts is read as watts, with a note to confirm it.
+    let small = said("power_w", 90.0);
+    assert!(
+        small[0].contains("90 W") && small[0].contains("0.09 kW"),
+        "{small:?}"
+    );
+    // Kilowatts typed into the old watts field.
+    assert!(said("power_w", 2.2)[0].contains("2.2 W"));
+    // Watts typed into the kilowatts field.
+    assert!(said("power_kw", 15000.0)[0].contains("check the unit"));
+    assert!(said("power_w", 2_000_000.0)[0].contains("check the unit"));
+    // Ordinary values are quiet, large motors included.
+    for (key, value) in [
+        ("power_w", 15000.0),
+        ("power_kw", 0.09),
+        ("power_kw", 630.0),
+    ] {
+        assert!(said(key, value).is_empty(), "{key} {value}");
+    }
+}

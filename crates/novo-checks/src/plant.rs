@@ -327,6 +327,20 @@ fn supplied_at(
 
 /// The checks of the plant data: networks, parts against their supply,
 /// frequency, hazardous areas, protection class and missing load data.
+/// Why a motor's stated power deserves a second look. `power_w` is the watts field of
+/// earlier versions: below 1 kW it may have been typed as kW. Above 1000 kW the value was
+/// most likely typed in watts.
+fn doubtful_power(props: &novo_core::Properties) -> Option<String> {
+    let kw = novo_util::power::stated_kw(|key| number(props, key))?;
+    let old_watts = number(props, "power_w").filter(|w| *w > 0.0 && *w < 1000.0);
+    if let Some(w) = old_watts {
+        return Some(format!(
+            "power saved as {w} W by an earlier version is read as {kw} kW; check it and type it again in Power (kW)"
+        ));
+    }
+    (kw > 1000.0).then(|| format!("power is {kw} kW; check the unit, Power is in kW"))
+}
+
 pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
     let project = cx.project;
     let props = &project.info().properties;
@@ -483,6 +497,14 @@ pub(crate) fn run(cx: &Context<'_>, netlist: &Netlist, out: &mut Vec<Problem>) {
                     ),
                 ));
             }
+        }
+
+        // A motor power whose unit looks wrong. The unit comes from the field it was
+        // saved in, never from its size.
+        if tag.letter_code().starts_with('M')
+            && let Some(doubt) = doubtful_power(&device.properties)
+        {
+            out.push(problem(Severity::Warning, at(), format!("{tag}: {doubt}")));
         }
 
         // A remote load without its current cannot be sized.
