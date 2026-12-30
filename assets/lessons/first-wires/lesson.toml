@@ -152,11 +152,11 @@ text_nl = """
 Voor langere trajecten klik je langs de draad. Het chipje Shape onderaan het blad toont de modus. In {ui:dock.corners} klik je alleen waar de draad moet afbuigen.
 """
 how = [
-  "Press {key:tool.connect}. The wire tool's icon lights up in the side rail.",
+  "Press {key:tool.connect}. The wire tool's icon lights up in the tool bar along the bottom.",
   "Look at the Shape chip in the bar at the bottom of the sheet. If it says Lines, press {key:wire.mode} once: the chip must say Corners before you go on. If the bar is missing, press {key:edit.escape} and {key:tool.connect} again.",
 ]
 how_nl = [
-  "Druk op {key:tool.connect}. Het draadicoon in de zijbalk licht op.",
+  "Druk op {key:tool.connect}. Het draadicoon in de gereedschapsbalk onderaan licht op.",
   "Kijk naar het chipje Shape in de balk onderaan het blad. Staat daar Lines, druk dan één keer op {key:wire.mode}: het chipje moet Corners zeggen voor je verdergaat. Ontbreekt de balk, druk dan op {key:edit.escape} en nog eens op {key:tool.connect}.",
 ]
 point = { ui = "dock.corners" }
