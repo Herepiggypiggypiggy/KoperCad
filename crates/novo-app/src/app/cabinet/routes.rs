@@ -1299,6 +1299,50 @@ fn rules_section(ui: &mut egui::Ui, rules: &WireRules) -> Option<Ask> {
     ask
 }
 
+/// The wire followed from another view of a split, lit in the accent colour over everything
+/// else. A wire with no run on this plate (it leaves for the field) says so instead.
+pub(in crate::app) fn light(
+    painter: &egui::Painter,
+    rect: egui::Rect,
+    view: &Viewport,
+    overlay: &Overlay,
+    picked: Option<u64>,
+) {
+    let Some(id) = picked else {
+        return;
+    };
+    let accent = crate::theme::ui_palette().accent;
+    let Some(r) = overlay.routes.iter().find(|r| r.wire == id && !r.free_air) else {
+        painter.text(
+            rect.center_top() + egui::vec2(0.0, 6.0),
+            egui::Align2::CENTER_TOP,
+            "The picked wire has no run on this plate",
+            egui::FontId::proportional(tokens::FONT_SMALL),
+            accent,
+        );
+        return;
+    };
+    let points: Vec<egui::Pos2> = r
+        .lane_points
+        .iter()
+        .map(|&(x, y)| {
+            let s = view.world_to_screen(novo_canvas::vec2(x, y));
+            egui::pos2(rect.min.x + s.x, rect.min.y + s.y)
+        })
+        .collect();
+    painter.add(egui::Shape::line(
+        points.clone(),
+        egui::Stroke::new(11.0, accent.gamma_multiply(0.45)),
+    ));
+    painter.add(egui::Shape::line(
+        points.clone(),
+        egui::Stroke::new(4.0, accent),
+    ));
+    for end in [points.first(), points.last()].into_iter().flatten() {
+        painter.circle_filled(*end, 5.0, accent);
+    }
+}
+
 /// Paints the overlay. `rect` is the canvas widget's screen rectangle.
 ///
 /// `picked` is the wire the user clicked: its whole run is drawn full strength and wide, the

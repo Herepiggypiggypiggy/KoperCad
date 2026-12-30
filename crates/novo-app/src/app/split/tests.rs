@@ -253,6 +253,29 @@ fn a_wire_picked_in_the_drawing_is_picked_on_the_plate() {
     assert_eq!(d.app.cabinet.picked_wire, None);
 }
 
+/// A click on a wire picks one run of it and selects nothing: the plate follows that too.
+#[test]
+fn a_wire_clicked_in_the_drawing_is_followed_though_nothing_is_selected() {
+    let (_dir, mut d) = drive();
+    let ctx = d.ctx.clone();
+    d.app.run(&ctx, Action::OpenStarterExample);
+    frames(&mut d);
+    d.app.open_in_split(Workspace::Cabinet, None, Zone::Right);
+    frames(&mut d);
+    let project = d.app.backend.document().unwrap().project();
+    let page = d.app.current_page;
+    let wire = project.wires().find(|w| Some(w.page) == page).unwrap().id;
+    d.app.focus_pane(0);
+    let view = d.app.canvas.schematic().unwrap();
+    view.pick_wire_part(Some(novo_canvas::model::WirePart {
+        wire,
+        kind: novo_canvas::model::WirePartKind::Segment(0),
+    }));
+    frames(&mut d);
+    assert!(d.app.selection().is_empty());
+    assert_eq!(d.app.cabinet.picked_wire, Some(wire.raw()));
+}
+
 /// winit takes the pointer away in the same frame a finger lifts: the view
 /// dragged from the top bar must still land.
 #[test]

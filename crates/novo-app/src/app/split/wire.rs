@@ -22,10 +22,13 @@ pub(super) struct SeenWire {
 
 impl NovoApp {
     fn drawing_wire(&self) -> Option<u64> {
-        self.selection().into_iter().find_map(|id| match id {
-            AnyId::Wire(w) => Some(w.raw()),
-            _ => None,
-        })
+        // A click on a wire picks one run of it and selects nothing.
+        self.selection_or_picked_wire()
+            .into_iter()
+            .find_map(|id| match id {
+                AnyId::Wire(w) => Some(w.raw()),
+                _ => None,
+            })
     }
 
     fn model_wire(&self) -> Option<u64> {
@@ -113,6 +116,7 @@ impl NovoApp {
             self.wb.sheet_windows.sheet = 0;
         }
         if let Some(view) = self.canvas.schematic() {
+            view.pick_wire_part(None);
             view.canvas.selection.clear();
             view.canvas
                 .selection
@@ -122,6 +126,7 @@ impl NovoApp {
             if let Some(ViewState::Schematic { canvas, page: own }) = &mut pane.own
                 && let Some(view) = canvas.schematic()
             {
+                view.pick_wire_part(None);
                 view.canvas.selection.clear();
                 if page.is_none() || *own == page {
                     view.canvas

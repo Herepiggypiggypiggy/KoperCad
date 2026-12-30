@@ -8,10 +8,10 @@ move 700 300
 move 700 100
 mouse_up 700 100
 wait 30
-# Focus the drawing, then click the protective earth wire.
+# Focus the drawing, then click the wire from -F1 to -K1 (a click picks one run; nothing is selected).
 click 800 600
 wait 10
-click 558 520
+click 529 498
 wait 20
 shot wire-on-both
 check_layout

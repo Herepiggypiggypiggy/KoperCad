@@ -2442,6 +2442,15 @@ impl NovoApp {
                         self.cabinet.routes,
                         out.response.hover_pos(),
                     );
+                    if followed && !live {
+                        cabinet_routes::light(
+                            &ui.painter_at(rect),
+                            rect,
+                            &self.cabinet.view.viewport,
+                            overlay,
+                            self.cabinet.picked_wire,
+                        );
+                    }
                     let clicked = ui.input(|i| {
                         i.pointer.primary_clicked()
                             && i.pointer.interact_pos().is_some_and(|p| rect.contains(p))
