@@ -461,6 +461,24 @@ pub(crate) fn items(project: &Project, with_feeds: bool) -> Vec<Item<'_>> {
             parent[a] = b;
         }
     }
+    // The wires as drawn, without the joins by name: a link between two places
+    // that only share a switched name keeps its own number, size and cable.
+    let mut drawn: Vec<usize> = (0..wires.len()).collect();
+    let mut drawn_at: HashMap<Joint<'_>, usize> = HashMap::new();
+    for (i, wire) in wires.iter().enumerate() {
+        for j in wire.ends().into_iter().filter_map(joint) {
+            let other = *drawn_at.entry(j).or_insert(i);
+            let (a, b) = (find(&mut drawn, i), find(&mut drawn, other));
+            drawn[a] = b;
+        }
+    }
+    let drawn: Vec<usize> = (0..wires.len()).map(|i| find(&mut drawn, i)).collect();
+    let is_switch = |pin: PinRef| {
+        project
+            .symbol(pin.symbol)
+            .is_some_and(|s| s.symbol.0.contains("switch_disconnector"))
+    };
+
     let mut components: BTreeMap<usize, Vec<usize>> = BTreeMap::new();
     for i in 0..wires.len() {
         let root = find(&mut parent, i);
@@ -568,13 +586,35 @@ pub(crate) fn items(project: &Project, with_feeds: bool) -> Vec<Item<'_>> {
         let (page, first) = pin_key(pins[0]);
         let mut pairs: Vec<(PinRef, PinRef)> = pins.windows(2).map(|p| (p[0], p[1])).collect();
         pairs.extend(feeds);
+        let nets_of = |pin: PinRef| -> Vec<usize> {
+            members
+                .iter()
+                .filter(|&&i| wires[i].ends().iter().any(|e| e.as_pin() == Some(pin)))
+                .map(|&i| drawn[i])
+                .collect()
+        };
         for (from, to) in pairs {
+            let (mut of_from, of_to) = (nets_of(from), nets_of(to));
+            of_from.retain(|net| of_to.contains(net));
+            // Drawn together: those wires. Joined by name only: the wires at
+            // the far end from the switch, which are sized for what they feed.
+            let nets = if !of_from.is_empty() {
+                of_from
+            } else if is_switch(to) {
+                nets_of(from)
+            } else {
+                of_to
+            };
             connections.push(Reading {
                 reading: (page, first.x, first.y),
                 item: Item {
                     from,
                     to,
-                    wires: members.iter().map(|&i| wires[i]).collect(),
+                    wires: members
+                        .iter()
+                        .filter(|&&i| nets.contains(&drawn[i]))
+                        .map(|&i| wires[i])
+                        .collect(),
                 },
             });
         }

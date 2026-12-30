@@ -215,7 +215,7 @@ fn the_wire_tool_refuses_joining_two_carried_phases_on_the_hoist_page() {
     let clash = clash_between(project, pin(0), pin(4)).expect("L1.1 to L3.1 is refused");
     let mut names = [clash.a.name.clone(), clash.b.name.clone()];
     names.sort();
-    assert_eq!(names, ["L1.IN", "L3.IN"]);
+    assert_eq!(names, ["L1", "L3"]);
 }
 
 /// The control transformer takes its supply from behind the main switch -Q0. A supply arrow drawn
@@ -262,8 +262,19 @@ fn the_control_transformer_is_fed_from_behind_the_main_switch() {
                     !on_arrow,
                     "{id}: {tag} {pin} sits on a supply arrow in front of the main switch"
                 );
+                // Behind the switch the net carries the name of its phase; further on it
+                // only carries what reaches it through a switch.
+                let on_the_switch = net.endpoints.iter().any(|e| {
+                    e.as_pin()
+                        .and_then(|pin| p.pin_designation(pin))
+                        .is_some_and(|d| {
+                            ["-Q0:2", "-Q0:4", "-Q0:6"]
+                                .iter()
+                                .any(|load| d.ends_with(load))
+                        })
+                });
                 assert!(
-                    !net.reachable.is_empty(),
+                    on_the_switch || !net.reachable.is_empty(),
                     "{id}: {tag} {pin} is not fed through any switch"
                 );
             }

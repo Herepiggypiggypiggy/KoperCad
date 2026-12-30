@@ -56,6 +56,7 @@ via = [[72.0, 54.0], [56.0, 54.0]]
 page = "1"
 from = "c1_s47:2"
 to = "c1_jq1"
+potential = "C1.L1"
 mm2 = 6.0
 
 [[wire]]
@@ -68,6 +69,7 @@ mm2 = 10.0
 page = "1"
 from = "c1_s47:4"
 to = "c1_jq2"
+potential = "C1.L2"
 mm2 = 6.0
 
 [[wire]]
@@ -80,6 +82,7 @@ mm2 = 10.0
 page = "1"
 from = "c1_s47:6"
 to = "c1_jt3"
+potential = "C1.L3"
 mm2 = 6.0
 
 [[wire]]
@@ -1766,6 +1769,7 @@ via = [[72.0, 54.0], [56.0, 54.0]]
 page = "8"
 from = "c2_s47:2"
 to = "c2_jq1"
+potential = "C2.L1"
 mm2 = 6.0
 
 [[wire]]
@@ -1778,6 +1782,7 @@ mm2 = 10.0
 page = "8"
 from = "c2_s47:4"
 to = "c2_jq2"
+potential = "C2.L2"
 mm2 = 6.0
 
 [[wire]]
@@ -1790,6 +1795,7 @@ mm2 = 10.0
 page = "8"
 from = "c2_s47:6"
 to = "c2_jt3"
+potential = "C2.L3"
 mm2 = 6.0
 
 [[wire]]

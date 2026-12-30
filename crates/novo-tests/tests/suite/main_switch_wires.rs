@@ -48,7 +48,7 @@ fn groups(project: &Project) -> BTreeMap<String, String> {
 }
 
 /// What goes round the main switch in one project.
-fn bypasses(project: &Project) -> Vec<String> {
+fn bypasses(project: &Project, checked: &mut usize) -> Vec<String> {
     let mut failures = Vec::new();
     let netlist = project.netlist();
     let groups = groups(project);
@@ -81,6 +81,17 @@ fn bypasses(project: &Project) -> Vec<String> {
         let tag = device.tag.to_string();
         for (line, load) in [("1", "2"), ("3", "4"), ("5", "6")] {
             let (line, load) = (format!("{tag}:{line}"), format!("{tag}:{load}"));
+            // A pole that the drawing wires has a row in the list and a name behind it.
+            let wired = netlist.nets().iter().any(|n| {
+                n.endpoints.len() > 1
+                    && n.endpoints.iter().any(|e| {
+                        e.as_pin()
+                            .is_some_and(|p| project.pin_designation(p).as_deref() == Some(&load))
+                    })
+            });
+            if wired && !groups.contains_key(&load) {
+                failures.push(format!("{load} is wired in the drawing and has no row"));
+            }
             if let Some(group) = groups.get(&line) {
                 // Only the incoming strip (and an excepted circuit) may share the supply side.
                 for (pin, _) in groups.iter().filter(|(p, g)| *g == group && **p != line) {
@@ -107,8 +118,13 @@ fn bypasses(project: &Project) -> Vec<String> {
                     .potential(**p)
                     .is_some_and(|p| p.kind == PotentialKind::Line)
             }) else {
+                // A neutral pole has its own name; a pole with none at all is a gap.
+                if wired && out.defined.is_empty() {
+                    failures.push(format!("{load} carries no name of its own"));
+                }
                 continue;
             };
+            *checked += 1;
             let behind: BTreeSet<&String> = switch_loads
                 .iter()
                 .filter_map(|pin| groups.get(pin))
@@ -153,9 +169,10 @@ fn excepted(project: &Project, tag: &str) -> bool {
 #[test]
 fn every_load_of_a_shipped_example_is_wired_through_its_main_switch() {
     let mut failures = Vec::new();
+    let mut checked = 0;
     for example in examples() {
         failures.extend(
-            bypasses(example.project())
+            bypasses(example.project(), &mut checked)
                 .into_iter()
                 .map(|f| format!("{}: {f}", example.id)),
         );
@@ -163,6 +180,47 @@ fn every_load_of_a_shipped_example_is_wired_through_its_main_switch() {
     assert!(
         failures.is_empty(),
         "{} fault(s):\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    // The shipped and kit examples have well over ten three-pole main switches.
+    assert!(checked >= 30, "only {checked} switch poles were checked");
+}
+
+/// A link keeps its own size: two places that only share the name behind the switch do not
+/// lend each other their cross-sections, which the cut list would read. These examples have no
+/// drawn net with two sizes, so no row of theirs may have two.
+#[test]
+fn a_link_behind_the_main_switch_has_one_size() {
+    let one_size = [
+        "hoist-basic",
+        "site-plant",
+        "process-site",
+        "house-board-ev",
+    ];
+    let mut failures = Vec::new();
+    let mut checked = 0;
+    for example in examples().iter().filter(|e| one_size.contains(&e.id)) {
+        checked += 1;
+        for row in WireList
+            .generate(example.project())
+            .sections
+            .iter()
+            .flat_map(|s| &s.rows)
+        {
+            let size = row.cells[5].to_string();
+            if size.contains(", ") {
+                failures.push(format!(
+                    "{}: {} to {} has {size}",
+                    example.id, row.cells[1], row.cells[2]
+                ));
+            }
+        }
+    }
+    assert_eq!(checked, one_size.len(), "an example is gone or renamed");
+    assert!(
+        failures.is_empty(),
+        "{} row(s):\n{}",
         failures.len(),
         failures.join("\n")
     );

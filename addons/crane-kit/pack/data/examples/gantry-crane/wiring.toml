@@ -56,6 +56,7 @@ via = [[72.0, 54.0], [56.0, 54.0]]
 page = "1"
 from = "s47:2"
 to = "jq1"
+potential = "L1"
 mm2 = 6.0
 
 [[wire]]
@@ -68,6 +69,7 @@ mm2 = 35.0
 page = "1"
 from = "s47:4"
 to = "jq2"
+potential = "L2"
 mm2 = 6.0
 
 [[wire]]
@@ -80,6 +82,7 @@ mm2 = 35.0
 page = "1"
 from = "s47:6"
 to = "jt3"
+potential = "L3"
 mm2 = 6.0
 
 [[wire]]
