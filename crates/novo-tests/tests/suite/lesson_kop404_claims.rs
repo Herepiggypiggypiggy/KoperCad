@@ -82,6 +82,19 @@ fn the_site_has_36_motors_in_seven_cabinets_and_the_pages_the_lessons_open() {
     ] {
         assert!(titles.contains(&wanted), "no page titled {wanted}");
     }
+    // The Cabinet workspace and the 3D view open on the cabinet of the open page: for Conveyors 1
+    // (decompose-into-cabinets, steps cabinet and three-d) that is +CAB5, not the incoming +CAB1.
+    let rows = novo_reports::query::run(
+        &project,
+        "SELECT page_group FROM pages WHERE title = 'Conveyors 1'",
+    )
+    .expect("the query runs");
+    assert_eq!(rows.rows.len(), 1);
+    assert!(
+        format!("{:?}", rows.rows[0][0]).contains("CAB5"),
+        "{:?}",
+        rows.rows[0]
+    );
 }
 
 /// kop404-supply-and-space-limits: a factor of 0.4 at the supply gives 220.08 A, about 30 A under 250 A.
