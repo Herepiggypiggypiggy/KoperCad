@@ -9,9 +9,11 @@
 //! of the hoists and of the travel motions. Generic overhead-crane knowledge
 //! only; ratings are left for the project to enter.
 
+use std::collections::BTreeSet;
+
 use novo_core::{
-    ChangeSet, DeviceTag, Document, ModelError, Page, PageKind, Point, Result as ModelResult, Tx,
-    Value,
+    ChangeSet, Device, DeviceTag, Document, ModelError, Page, PageKind, Point,
+    Result as ModelResult, Tx, Value,
 };
 use novo_parts::circuit_library;
 use novo_reports::{GeneratedPageSpec, add_generated_pages, front_keys};
@@ -173,7 +175,11 @@ impl MotorPowers {
             Drive::Frequency => vec![("power".into(), Value::Float(kw))],
             Drive::TwoSpeed => vec![
                 ("power_fast".into(), Value::Float(kw)),
-                ("power_slow".into(), Value::Float(kw * slow_ratio)),
+                // One decimal: a nameplate reads "18.5 / 4.7 kW", not a long fraction.
+                (
+                    "power_slow".into(),
+                    Value::Float(((kw * slow_ratio * 10.0).round() / 10.0).max(0.1)),
+                ),
             ],
         }
     }
@@ -313,6 +319,7 @@ pub fn build_crane_template_sized(
             ));
         }
         connect_supply(tx, supply, main, &motions)?;
+        mount_in_the_field(tx)?;
         // The cover pages open the set (page 00, ahead of the drawing).
         add_generated_pages(
             tx,
@@ -332,6 +339,27 @@ pub fn build_crane_template_sized(
                 p.properties
                     .insert(novo_core::PAGE_ORDER.into(), Value::Int(0));
             })?;
+        }
+        // The limit switches stand on the crane, not on a cabinet plate.
+        let switches: Vec<_> = {
+            let project = tx.project();
+            project
+                .devices()
+                .filter(|d| {
+                    project
+                        .symbols_of_device(d.id)
+                        .iter()
+                        .any(|s| s.symbol.0.contains("/position_"))
+                })
+                .map(|d| d.id)
+                .collect()
+        };
+        for id in switches {
+            tx.set_property(
+                id,
+                novo_layout::site::SITE_KEY,
+                Some(Value::Text("field".into())),
+            )?;
         }
         tx.set_info(|info| {
             info.name = CRANE_TEMPLATE_NAME.into();
@@ -353,8 +381,29 @@ pub fn build_crane_template_sized(
     Ok(changes)
 }
 
+/// Limit switches sit on the machine and push buttons on the pendant, so neither takes room on a
+/// cabinet's mounting plate.
+fn mount_in_the_field(tx: &mut Tx<'_>) -> ModelResult<()> {
+    let project = tx.project();
+    let field: BTreeSet<_> = project
+        .symbols()
+        .filter(|s| {
+            s.symbol.0.starts_with("iec/operators/")
+                || s.symbol.0.starts_with("iec/contacts/position_")
+        })
+        .filter_map(|s| s.device())
+        .collect();
+    for device in field {
+        tx.update::<Device>(device, |d| {
+            d.properties
+                .insert("mounting_site".into(), Value::Text("field".into()));
+        })?;
+    }
+    Ok(())
+}
+
 /// The mains into the crane and the connections between its pages: the transformer on two
-/// phases, the main switch on all three, and behind the main contactor the motion pages. Their
+/// phases behind the main switch, the main switch on all three, and behind the main contactor the motion pages. Their
 /// control is fed through the main contactor's contact, so the emergency stop takes it too.
 fn connect_supply(
     tx: &mut Tx<'_>,
@@ -366,14 +415,16 @@ fn connect_supply(
     const RETURN: &str = "CRANE-0V";
     const RELEASED: &str = "CRANE-48V-MAIN";
     const BEHIND: [&str; 3] = ["CRANE-L1", "CRANE-L2", "CRANE-L3"];
+    const SWITCHED: [&str; 2] = ["CRANE-SW-L1", "CRANE-SW-L3"];
     let mains = Mains::add(tx)?;
     let mut kit = Kit::new(tx, supply);
     let mut sheet = Sheet {
         kit: &mut kit,
         page: supply,
     };
-    sheet.phase(&mains, 0, "", "fuse_2p", "1")?;
-    sheet.phase(&mains, 1, "", "fuse_2p", "3")?;
+    // Behind the main switch: with the switch off the control circuit is dead.
+    sheet.bring_down(SWITCHED[0], "", "fuse_2p", "1")?;
+    sheet.bring_down(SWITCHED[1], "", "fuse_2p", "3")?;
     sheet.take_down(RETURN, "", "transformer_1ph_coil", "L-")?;
     sheet.take_down(CONTROL, "", "mcb_1p", "2")?;
 
@@ -385,6 +436,10 @@ fn connect_supply(
     for (i, (up, down)) in [("1", "2"), ("3", "4"), ("5", "6")].into_iter().enumerate() {
         sheet.phase(&mains, i, "", "main_switch_3p", up)?;
         sheet.take_down(BEHIND[i], "", "main_3p", down)?;
+    }
+    // The transformer's two phases, tapped on the outer poles so the taps clear the other wires.
+    for (name, pin, aside) in [(SWITCHED[0], "2", -8.0), (SWITCHED[1], "6", 8.0)] {
+        sheet.take_aside(name, "", "main_switch_3p", pin, aside)?;
     }
     sheet.bring_down(CONTROL, "", "mcb_1p", "1")?;
     sheet.take_down(RETURN, "", "coils/contactor", "A2")?;
@@ -546,5 +601,61 @@ impl Circuits {
         // The circuit's wires carry numbers from the project's scheme, like wires drawn by hand.
         novo_numbering::number_new_wires(tx)?;
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod title_block {
+    use super::*;
+
+    /// The standard title block of an A3 sheet in mm, left and top edge (140 by 36 inside a 10 mm
+    /// frame margin).
+    const LEFT: f64 = 270.0;
+    const TOP: f64 = 251.0;
+
+    /// Every symbol origin and wire end or bend of every page that lies under the title block.
+    fn under(options: CraneOptions) -> Vec<String> {
+        let mut doc = Document::default();
+        build_crane_template_on(&mut doc, "2026-01-02", options).unwrap();
+        let project = doc.project();
+        let page = |id| project.page(id).map_or(String::new(), |p| p.title.clone());
+        let mut out = Vec::new();
+        for s in project.symbols() {
+            let at = s.placement.origin;
+            if at.x >= LEFT && at.y >= TOP {
+                out.push(format!(
+                    "{}: symbol {} at {},{}",
+                    page(s.page),
+                    s.symbol.0,
+                    at.x,
+                    at.y
+                ));
+            }
+        }
+        for w in project.wires() {
+            let ends = [w.from, w.to].map(|e| project.endpoint_position(e));
+            for at in ends.into_iter().flatten().chain(w.route.iter().copied()) {
+                if at.x >= LEFT && at.y >= TOP {
+                    out.push(format!("{}: wire at {},{}", page(w.page), at.x, at.y));
+                }
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn no_crane_template_page_is_drawn_under_the_title_block() {
+        let mut found = BTreeSet::new();
+        for hoist_drive in [Drive::TwoSpeed, Drive::Frequency] {
+            for travel_drive in [Drive::TwoSpeed, Drive::Frequency] {
+                let options = CraneOptions {
+                    hoist_units: 1,
+                    hoist_drive,
+                    travel_drive,
+                };
+                found.extend(under(options));
+            }
+        }
+        assert_eq!(found, BTreeSet::new());
     }
 }

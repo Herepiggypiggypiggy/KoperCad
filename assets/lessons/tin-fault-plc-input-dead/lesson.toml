@@ -49,7 +49,7 @@ The operator says: the machine sees nothing. The float switch and the pressure s
 text_nl = """
 De bediener zegt: de machine ziet niets. De vlotterschakelaar en de drukschakelaar zijn gesloten, maar de PLC geeft er toch storingen voor. In het schema zit een fout en je hoort niet waar.
 """
-plant = [ { defect = "plc_input_dead", at = "-A2:1" } ]
+plant = [ { defect = "plc_input_dead", at = "-A2" } ]
 
 [[step]]
 id = "look"
@@ -142,7 +142,7 @@ text_nl = """
 how = ["Pick the device you will repair."]
 how_nl = ["Kies het apparaat dat je gaat herstellen."]
 pause = true
-expect = { predicted = true }
+expect = { predicted_right = true }
 solve = [ { choose = 3 } ]
 [step.predict]
 options = ["The float switch -B4", "The 24 V DC power supply -G1", "The terminal strip -X1", "The digital input card -A2"]

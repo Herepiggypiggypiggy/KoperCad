@@ -71,6 +71,13 @@ fn every_channel_is_listed_with_spares_in_address_order() {
     assert!(!di1[col("address")].is_empty());
     let spares = rows.iter().filter(|r| r[col("signal")] == "Spare").count();
     assert_eq!(spares, 15);
+    // The drawn channel carries the tag the PLC export writes; a spare has none.
+    assert!(!di1[col("tag")].is_empty(), "{di1:?}");
+    assert!(
+        rows.iter()
+            .all(|r| (r[col("signal")] == "Spare") == r[col("tag")].is_empty()),
+        "{rows:#?}"
+    );
     // The row of the drawn channel links to its symbol first.
     let row = section
         .rows

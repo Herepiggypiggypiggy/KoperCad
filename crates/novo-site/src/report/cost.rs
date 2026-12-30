@@ -175,19 +175,21 @@ pub fn estimate(site: &Site, schedule: &Schedule) -> Estimate {
                 });
             }
         };
-    let mut machines: BTreeMap<(String, &'static str), f64> = BTreeMap::new();
+    // One line per module type, named by the machines of that type as the user named them.
+    let mut machines: BTreeMap<(String, &'static str), Vec<&str>> = BTreeMap::new();
     for i in site.instances.values() {
         let kind = machine_key(&i.snapshot.module_id);
-        let name = i
-            .snapshot
-            .module_id
-            .rsplit('.')
-            .next()
-            .unwrap_or("machine")
-            .to_string();
-        *machines.entry((name, kind)).or_insert(0.0) += 1.0;
+        machines
+            .entry((i.snapshot.module_id.clone(), kind))
+            .or_default()
+            .push(&i.name);
     }
-    for ((name, key), n) in machines {
+    for ((_, key), names) in machines {
+        let n = names.len() as f64;
+        let mut name = names[..names.len().min(3)].join(", ");
+        if names.len() > 3 {
+            name.push_str(&format!(" and {} more", names.len() - 3));
+        }
         let label = RATES.iter().find(|r| r.key == key).map_or("", |r| r.label);
         push(
             Group::Machines,

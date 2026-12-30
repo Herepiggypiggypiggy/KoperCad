@@ -1,6 +1,6 @@
 format = 1
 id = "filter-backwash-sequence"
-version = 1
+version = 2
 status = "ready"
 title = "A sand filter washes itself"
 title_nl = "Een zandfilter spoelt zichzelf"
@@ -78,6 +78,65 @@ how_nl = [
 point = { at = { device = "-S112" } }
 expect = { all = [ { pole_closed = "-S112" }, { pole_closed = "-S122" }, { pole_closed = "-S132" } ] }
 solve = [ { live_pole = { device = "-S112" } }, { live_pole = { device = "-S122" } }, { live_pole = { device = "-S132" } } ]
+
+[[step]]
+id = "estop-page"
+title = "Go to the emergency stop"
+title_nl = "Ga naar de noodstop"
+text = """
+The pumps and fans never start by themselves after an emergency stop or a power failure. First the stop is reset, then the start is given. Both buttons are on their own page.
+"""
+text_nl = """
+Pompen en ventilatoren starten na een noodstop of een stroomstoring nooit vanzelf. Eerst wordt de noodstop gereset, daarna volgt de start. Beide knoppen staan op een eigen pagina.
+"""
+how = [
+  "Press {key:nav.previous_page} (Page Up). The page **Emergency stop, reset and start** opens.",
+]
+how_nl = [
+  "Druk één keer op {key:nav.previous_page} (Page Up). De pagina **Emergency stop, reset and start** opent.",
+]
+expect = { page = "Emergency stop, reset and start" }
+solve = [ { page = "Emergency stop, reset and start" } ]
+
+[[step]]
+id = "reset-estop"
+title = "Reset the emergency stop"
+title_nl = "Reset de noodstop"
+text = """
+The button **-S60** resets the safety relay. The reset only makes a start possible: nothing runs yet.
+"""
+text_nl = """
+De knop **-S60** reset het veiligheidsrelais. De reset maakt een start alleen mogelijk: er draait nog niets.
+"""
+how = [
+  "Press and hold the mouse button on the round badge of **-S60**, then let go. The relays **-K61** and **-K62** pull in.",
+]
+how_nl = [
+  "Houd de muisknop ingedrukt op de ronde knop van **-S60** en laat los. De relais **-K61** en **-K62** trekken aan.",
+]
+point = { at = { device = "-S60" } }
+expect = { coil_on = "-K61" }
+solve = [ { live_pole = { device = "-S60" } } ]
+
+[[step]]
+id = "start"
+title = "Give the start"
+title_nl = "Geef de start"
+text = """
+The button **-S61** switches the control supply on. After an emergency stop or a power failure it has to be given again.
+"""
+text_nl = """
+De knop **-S61** zet de stuurspanning aan. Na een noodstop of een stroomstoring moet die opnieuw gegeven worden.
+"""
+how = [
+  "Press and hold the mouse button on the round badge of **-S61**, then let go. The relay **-K65** stays on.",
+]
+how_nl = [
+  "Houd de muisknop ingedrukt op de ronde knop van **-S61** en laat los. Het relais **-K65** blijft aan.",
+]
+point = { at = { device = "-S61" } }
+expect = { coil_on = "-K65" }
+solve = [ { live_pole = { device = "-S61" } } ]
 
 [[step]]
 id = "to-signals"

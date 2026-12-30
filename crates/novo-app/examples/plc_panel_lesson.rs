@@ -22,7 +22,7 @@ const PARTS: &[PartSpec] = &[
     (
         "-Q1",
         "Siemens",
-        "5SL6 330-7 (3-pole 30 A)",
+        "5SY6 330-7 (3-pole 30 A)",
         54.0,
         90.0,
         70.0,
@@ -94,7 +94,7 @@ const PARTS: &[PartSpec] = &[
     ),
     (
         "-K1",
-        "Finder",
+        "Generic",
         "Relay 4-pole on 27 mm base",
         27.0,
         80.0,
@@ -103,22 +103,14 @@ const PARTS: &[PartSpec] = &[
     ),
     (
         "-K2",
-        "Finder",
+        "Generic",
         "Relay 4-pole on 27 mm base",
         27.0,
         80.0,
         70.0,
         1.0,
     ),
-    (
-        "-K3",
-        "Siemens",
-        "3RT2026 contactor 11 kW",
-        45.0,
-        85.0,
-        90.0,
-        4.0,
-    ),
+    ("-K3", "Generic", "Contactor 11 kW", 45.0, 85.0, 90.0, 4.0),
     (
         "-X1",
         "Phoenix Contact",

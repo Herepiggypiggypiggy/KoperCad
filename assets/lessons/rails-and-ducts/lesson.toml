@@ -70,8 +70,8 @@ solve = [ { select = "-K1" } ]
 
 [[step]]
 id = "rules-window"
-how = ["Click Rules in the header."]
-how_nl = ["Klik op Rules in de kop."]
+how = ["Click Rules in the header. In a narrow window it is under More."]
+how_nl = ["Klik op Rules in de kop. In een smal venster staat het onder More."]
 title = "Open the place rules"
 title_nl = "Open de plaatsingsregels"
 text = """
@@ -90,11 +90,11 @@ title = "What a rule card says"
 title_nl = "Wat een regelkaart zegt"
 text = """
 A card says which letters it covers, the zone on the plate (top, middle or bottom), whether the kind gets a rail of its own or shares one, and whether it carries power or signals.
-These are practice values, not a standard. A **?** explains each setting and **Save** keeps a change. The panel also has buttons that edit the rules; this lesson does not use them. Close the panel when you are done.
+These are practice values, not a standard. **Save** keeps a change. The panel also has buttons that edit the rules; this lesson does not use them. Close the panel when you are done.
 """
 text_nl = """
 Een kaart zegt welke letters erbij horen, de zone op de plaat (top, middle of bottom), of de soort een eigen rail krijgt of er een deelt en of ze vermogen of signalen voert.
-Dit zijn praktijkwaarden, geen norm. Een **?** legt elke instelling uit en **Save** bewaart een wijziging. Het paneel heeft ook knoppen die de regels wijzigen; deze les gebruikt ze niet. Sluit het paneel als je klaar bent.
+Dit zijn praktijkwaarden, geen norm. **Save** bewaart een wijziging. Het paneel heeft ook knoppen die de regels wijzigen; deze les gebruikt ze niet. Sluit het paneel als je klaar bent.
 """
 point = { ui = "cabinet.rules" }
 
@@ -107,12 +107,12 @@ title_nl = "Hoe vol is de plaat?"
 text = """
 Click an empty spot on the plate to clear the selection, then click **Plate setup**. The inspector now shows the plate: width, height and margin, **Placed** (8) and **Plate used** as a percentage.
 If the plate data was already showing, **Plate setup** closes it: click it again until the inspector shows **Plate used**.
-Rails and ducts take space that devices cannot use, so read the percentage yourself: it counts more than the eight devices.
+It counts only what the devices cover. Rails and ducts take space too, so the plate is fuller than the number says.
 """
 text_nl = """
 Klik op een lege plek op de plaat om de selectie te wissen en klik dan op **Plate setup**. De inspector toont nu de plaat: breedte, hoogte en marge, **Placed** (8) en **Plate used** als percentage.
 Toont de inspector de plaatgegevens al, dan sluit **Plate setup** ze: klik er nog eens op tot de inspector **Plate used** toont.
-Rails en kanalen nemen ruimte in die componenten niet kunnen gebruiken, dus lees het percentage zelf: het telt meer dan de acht componenten.
+Het telt alleen wat de componenten bedekken. Rails en kanalen nemen ook ruimte in, dus de plaat is voller dan het getal zegt.
 """
 point = { ui = "cabinet.plate" }
 expect = { clicked = "cabinet.plate" }
@@ -193,21 +193,37 @@ title_nl = "Open de lijst met rails en kanalen"
 how = ["Press {key:cabinet.rails}, or run Rails and ducts from the command field."]
 how_nl = ["Druk op {key:cabinet.rails} of voer Rails and ducts uit in het opdrachtveld."]
 text = """
-Press {key:cabinet.rails}. The window **Rails and ducts** lists every rail and duct with its position and length, and its buttons **Add DIN rail**, **Add duct** and **Add vertical duct**.
-The vertical duct on the left-hand edge is the trunk that joins the ducts of all rows: Place all adds it. Afterwards, click a row to select that piece on the plate, then drag it by its grip tab or nudge it with the arrow keys; **Turn** swaps along and down, **Delete** removes it.
+Press {key:cabinet.rails}. The window **Rails and ducts** lists every rail and duct with its position and length, and buttons to add rails, ducts and busbars or centre the rails on the devices; this lesson uses **Add DIN rail**, **Add duct** and **Add vertical duct**.
+The vertical duct on the left-hand edge is the trunk that joins the ducts of all rows: Place all adds it.
 """
 text_nl = """
-Druk op {key:cabinet.rails}. Het venster **Rails and ducts** toont elke rail en elk kanaal met positie en lengte, en de knoppen **Add DIN rail**, **Add duct** en **Add vertical duct**.
-Het verticale kanaal langs de linkerrand is de stam die de kanalen van alle rijen verbindt: Place all legt het neer. Klik daarna op een rij om dat stuk op de plaat te selecteren, sleep het dan aan zijn greep of verschuif het met de pijltjestoetsen; **Turn** wisselt langs en omlaag, **Delete** verwijdert het.
+Druk op {key:cabinet.rails}. Het venster **Rails and ducts** toont elke rail en elk kanaal met positie en lengte, en knoppen om rails, kanalen en stroomrails toe te voegen of de rails op de componenten te centreren; deze les gebruikt **Add DIN rail**, **Add duct** en **Add vertical duct**.
+Het verticale kanaal langs de linkerrand is de stam die de kanalen van alle rijen verbindt: Place all legt het neer.
 """
 point = { ui = "cabinet.rails" }
 expect = { command = "cabinet.rails" }
 solve = [ { command = "cabinet.rails" } ]
 
 [[step]]
+id = "pick-row"
+how = ["In the Rails and ducts window, click the name at the start of the first row."]
+how_nl = ["Klik in het venster Rails and ducts op de naam aan het begin van de eerste rij."]
+title = "Pick a piece from the list"
+title_nl = "Kies een stuk uit de lijst"
+text = """
+Click the name in a row. That rail or duct is selected on the plate. You can then drag it by its grip tab or nudge it with the arrow keys; **Turn** swaps along and down, **Delete** removes it.
+"""
+text_nl = """
+Klik op de naam in een rij. Die rail of dat kanaal is dan geselecteerd op de plaat. Sleep hem aan zijn greep of verschuif hem met de pijltjestoetsen; **Turn** wisselt langs en omlaag, **Delete** verwijdert hem.
+"""
+point = { ui = "cabinet.rails.row" }
+expect = { clicked = "cabinet.rails.row" }
+solve = [ { ui_click = "cabinet.rails.row" } ]
+
+[[step]]
 id = "cut-list"
-how = ["Click Cut list in the header.", "The window shows which pieces come out of which 2000 mm bar."]
-how_nl = ["Klik op Cut list in de kop.", "Het venster toont welke stukken uit welke staaf van 2000 mm komen."]
+how = ["Click Cut list in the header. In a narrow window it is under More.", "The window shows which pieces come out of which 2000 mm bar."]
+how_nl = ["Klik op Cut list in de kop. In een smal venster staat het onder More.", "Het venster toont welke stukken uit welke staaf van 2000 mm komen."]
 title = "How many bars to buy"
 title_nl = "Hoeveel staven je moet kopen"
 text = """

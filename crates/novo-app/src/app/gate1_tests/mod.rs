@@ -62,12 +62,13 @@ impl Drive {
 
     /// A frame in a window of this size.
     pub(super) fn frame_sized(&mut self, size: egui::Vec2, events: Vec<egui::Event>) {
-        let input = egui::RawInput {
+        let mut input = egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, size)),
             events,
             ..Default::default()
         };
         let app = &mut self.app;
+        app.hand_input(&self.ctx, &mut input);
         let mut output = self.ctx.run_ui(input, |ui| app.show(ui));
         output.textures_delta.clear();
     }
@@ -349,3 +350,34 @@ mod selection;
 mod settings_parts;
 mod window_flow;
 mod wiring;
+
+impl Drive {
+    /// A plant with a safety relay starts as a person starts it: the emergency stop's reset,
+    /// then Start, each button pressed and let go.
+    pub(super) fn reset_and_start(&mut self) {
+        for code in ["-S60", "-S61"] {
+            let buttons: Vec<_> = {
+                let project = self.app.backend.document().expect("a project").project();
+                project
+                    .symbols()
+                    .filter(|s| {
+                        s.device()
+                            .and_then(|id| project.device(id))
+                            .is_some_and(|x| x.tag.to_string().ends_with(code))
+                    })
+                    .map(|s| s.id)
+                    .collect()
+            };
+            assert!(!buttons.is_empty(), "no {code}");
+            for _ in 0..2 {
+                for &button in &buttons {
+                    let closed = self.app.wb.live.poles.is_closed(button, 0);
+                    self.app.wb.live.poles.set(button, 0, !closed);
+                }
+                let project = self.app.backend.document().expect("a project").project();
+                self.app.wb.live.solved(project, 0.1);
+                self.app.wb.live.solved(project, 0.1);
+            }
+        }
+    }
+}

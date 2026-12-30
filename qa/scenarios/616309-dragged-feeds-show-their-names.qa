@@ -1,7 +1,7 @@
 @title A dragged row of feeds shows their names (SO-24)
 @area Learn
 @sizes 1366x768 1920x1080
-# The row preview and the status bar line "Row ×3 · pitch 8 mm" are in the mid-drag picture (the card repeats that text, so no expect).
+# The row preview and the status bar line "Row ×3, pitch 8 mm" are in the mid-drag picture (the card repeats that text, so no expect).
 # SO-24: the dragged feeds carry the names the drop will give them.
 key ctrl+k
 wait 4

@@ -232,6 +232,35 @@ fn a_stuck_input_reads_on_with_nothing_pressed() {
     assert!(r.coil(), "the channel says start is pressed");
 }
 
+/// Naming only the card (`-A1`) fails every channel of it: a card that lost its supply or its
+/// common takes all its channels with it, as a real one does.
+#[test]
+fn a_fault_on_the_card_takes_every_channel_of_it() {
+    let plant = plant();
+    let mut r = Run::new(&plant, SEAL).with(Defect::PlcOutputStuckOn {
+        at: "-A1".to_owned(),
+    });
+    r.run(0.5);
+    assert!(
+        r.coil(),
+        "the whole output side drives, nobody pressed start"
+    );
+
+    let mut r = Run::new(&plant, SEAL).with(Defect::PlcInputDead {
+        at: "-A1".to_owned(),
+    });
+    r.hold(true, false);
+    r.run(0.5);
+    assert!(!r.coil(), "no input of the card reads anything");
+
+    let mut r = Run::new(&plant, SEAL).with(Defect::PlcOutputDead {
+        at: "-A1".to_owned(),
+    });
+    r.hold(true, false);
+    r.run(0.5);
+    assert!(!r.coil(), "no output of the card drives its pin");
+}
+
 #[test]
 fn a_fault_on_a_pin_that_is_not_a_channel_is_reported() {
     let plant = plant();

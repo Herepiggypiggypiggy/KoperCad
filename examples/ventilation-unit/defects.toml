@@ -17,6 +17,7 @@ mm2 = 0.75
 id = "D2"
 kind = "safety"
 subject = "=VNT+FLD-M12"
+also = ["=VNT+CAB-X1"]
 finding = "The extract fan motor has no protective earth: the PE wire from terminal X1 to the motor is missing"
 [[defect.edit]]
 op = "remove_wire"
@@ -27,6 +28,7 @@ to = "=VNT+FLD-M12:PE"
 id = "D3"
 kind = "emc"
 subject = "=VNT-W11"
+also = ["=VNT+FLD-M11", "=VNT+CAB-X1"]
 finding = "The screen of the supply fan motor cable W11 is not connected at the motor end, so it does not carry the drive's common-mode current back"
 [[defect.edit]]
 op = "remove_wire"

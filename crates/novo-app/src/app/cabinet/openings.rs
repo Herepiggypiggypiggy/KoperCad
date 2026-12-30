@@ -141,6 +141,11 @@ mod tests {
         );
         let all = egui::Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(400.0, 400.0));
         assert_eq!(label_spot(ring, size, &[all]), None);
+        let button = egui::Rect::from_min_size(egui::pos2(90.0, 60.0), egui::vec2(40.0, 39.0));
+        assert_eq!(
+            label_spot(ring, size, &[button]),
+            Some(egui::pos2(95.0, 152.0))
+        );
     }
 
     #[test]

@@ -584,9 +584,11 @@ fn rail_duct_marks(cx: &Cx<'_>, m: &mut Marks, taken: &mut Vec<(f64, f64, f64, f
         layout, u, w, h, t, ..
     } = *cx;
     let glyph = 0.6 * t;
+    let features = cx.features;
     let boxes: Vec<(f64, f64, f64, f64)> = layout
         .on_plate()
         .iter()
+        .filter(|p| !goes_on_door(features, p.id))
         .map(|p| {
             let f = p.footprint();
             (f.x, f.y, f.right(), f.bottom())
@@ -661,6 +663,13 @@ fn rail_duct_marks(cx: &Cx<'_>, m: &mut Marks, taken: &mut Vec<(f64, f64, f64, f
     }
 }
 
+/// Whether the part of this device mounts in the door (`mounting = door_cutout`).
+fn goes_on_door(features: &[DeviceFeatures], id: u64) -> bool {
+    features
+        .iter()
+        .any(|f| f.id == id && f.surface == Surface::Door)
+}
+
 /// Every device outline with its tag.
 fn device_tags(cx: &Cx<'_>, m: &mut Marks, taken: &mut Vec<(f64, f64, f64, f64)>) {
     let Cx {
@@ -687,8 +696,13 @@ fn device_tags(cx: &Cx<'_>, m: &mut Marks, taken: &mut Vec<(f64, f64, f64, f64)>
             .any(|o| b.0 < o.2 + pad && o.0 < b.2 + pad && b.1 < o.3 + pad && o.1 < b.3 + pad)
     };
     // A device on the door or another surface is not on this sheet: its
-    // position is measured on that surface, not on the plate.
-    for p in &layout.on_plate() {
+    // position is measured on that surface, not on the plate. Nor is a part that
+    // mounts in a door cut-out, even while it still stands on a rail.
+    for p in layout
+        .on_plate()
+        .iter()
+        .filter(|p| !goes_on_door(features, p.id))
+    {
         let f = p.footprint();
         m.rect(Layer::Devices, (f.x, f.y), (f.right(), f.bottom()));
         // The short tag (`-F1` of `=A1+CAB-F1`) sits above the outline, so

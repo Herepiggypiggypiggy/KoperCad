@@ -95,8 +95,8 @@ solve = [ { choose = 0 } ]
 options = ["No, it stays off", "Yes, one good channel is enough", "Yes, but a warning shows"]
 options_nl = ["Nee, het blijft uit", "Ja, een goed kanaal is genoeg", "Ja, maar er verschijnt een waarschuwing"]
 answer = 0
-why = "The relay compares both channels. With one open it cannot be sure the stop works, so it stays off. The fault is found at once, not years later."
-why_nl = "Het relais vergelijkt beide kanalen. Met een open kanaal kan het niet zeker zijn dat de stop werkt, dus blijft het uit. De fout wordt meteen gevonden, niet jaren later."
+why = "The relay compares both channels. With one open it cannot be sure the stop works, so it stays off. The fault is found the next time the stop is used, not years later."
+why_nl = "Het relais vergelijkt beide kanalen. Met een open kanaal kan het niet zeker zijn dat de stop werkt, dus blijft het uit. De fout wordt gevonden bij de eerstvolgende keer dat de stop wordt gebruikt, niet jaren later."
 
 [[step]]
 id = "predict-weld"
@@ -179,5 +179,5 @@ text_nl = "Als een relais weigert te starten, is de fout echt. Een draad die het
 id = "done"
 title = "What you can say now"
 title_nl = "Wat je nu kunt zeggen"
-text = "You can say why an emergency stop has two channels: one broken wire or stuck contact is noticed at once, and the relay refuses to start until it is repaired. You also know never to bridge a channel."
-text_nl = "Je kunt zeggen waarom een noodstop twee kanalen heeft: een gebroken draad of vastzittend contact wordt meteen opgemerkt en het relais weigert te starten tot hij is hersteld. Je weet ook dat je nooit een kanaal overbrugt."
+text = "You can say why an emergency stop has two channels: one broken wire or stuck contact shows up the next time the stop is used, and the relay refuses to start until it is repaired. You also know never to bridge a channel."
+text_nl = "Je kunt zeggen waarom een noodstop twee kanalen heeft: een gebroken draad of vastzittend contact wordt bij de eerstvolgende keer dat de stop wordt gebruikt opgemerkt en het relais weigert te starten tot hij is hersteld. Je weet ook dat je nooit een kanaal overbrugt."

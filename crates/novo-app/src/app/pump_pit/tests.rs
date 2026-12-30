@@ -18,6 +18,7 @@ fn station(d: &mut Drive, input: &PumpStationInput) {
 
 /// Puts the switch of every pump on automatic.
 fn automatic(d: &mut Drive, pumps: usize) {
+    d.reset_and_start();
     for n in 1..=pumps {
         let project = d.app.backend.document().unwrap().project();
         let tag = format!("=PS+CAB-S1{n}2");
@@ -57,6 +58,21 @@ fn minutes(d: &mut Drive, minutes: f64) {
         ));
         app.wb.live.solved(project, 0.1);
     }
+}
+
+#[test]
+fn the_window_says_to_reset_and_start_until_the_run_latch_is_in() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut d = Drive::new(&dir.path().join("untitled"));
+    station(&mut d, &PumpStationInput::default());
+    let waits = |d: &Drive| {
+        let project = d.app.backend.document().unwrap().project();
+        crate::app::process_sim::waits_for_start(&d.app.wb.live, project)
+    };
+    d.frame();
+    assert!(waits(&d));
+    d.reset_and_start();
+    assert!(!waits(&d));
 }
 
 #[test]

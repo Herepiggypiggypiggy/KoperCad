@@ -159,7 +159,7 @@ fn records_go_outdated_when_the_function_changes() {
     v.records.push(Record {
         id: "trigger".into(),
         outcome: Outcome::Pass,
-        by: "TV".into(),
+        by: "AB".into(),
         date: "2026-12-09".into(),
         basis: fingerprint(&f),
         ..Record::default()
@@ -205,7 +205,7 @@ fn records_round_trip_through_the_project_and_the_markdown_says_what_it_is() {
         records: vec![Record {
             id: "response".into(),
             outcome: Outcome::Pass,
-            by: "TV".into(),
+            by: "AB".into(),
             date: "2026-12-09".into(),
             measured: "38 ms".into(),
             note: "scope trace 3".into(),
@@ -224,7 +224,7 @@ fn records_round_trip_through_the_project_and_the_markdown_says_what_it_is() {
     let md = to_markdown(&f, &tests, &v, &pre);
     assert!(md.contains("not a validation"), "{md}");
     assert!(
-        md.contains("38 ms") && md.contains("by TV on 2026-12-09"),
+        md.contains("38 ms") && md.contains("by AB on 2026-12-09"),
         "{md}"
     );
     assert!(md.contains("Simulated pre-test:"), "{md}");
