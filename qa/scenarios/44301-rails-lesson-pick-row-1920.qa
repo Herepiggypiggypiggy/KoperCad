@@ -57,7 +57,7 @@ wait 12
 note step 6 slide-along
 expect "Slide a device along its rail"
 shot 06-slide-along-card
-drag 781 440 840 440
+drag 762 440 821 440
 wait 20
 try click_text "Next"
 wait 25
@@ -76,7 +76,7 @@ wait 12
 note step 8 move-off-rail
 expect "Drag a device off its rail"
 shot 08-move-off-rail-card
-drag 781 440 900 735
+drag 762 440 881 735
 wait 20
 try click_text "Next"
 wait 25
