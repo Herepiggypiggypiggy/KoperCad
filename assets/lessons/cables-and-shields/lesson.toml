@@ -27,11 +27,11 @@ id = "intro"
 title = "Cables for the pump station"
 title_nl = "Kabels voor het pompstation"
 text = """
-The pump motor and the level transmitter sit in the field (+FLD); their wires run from the terminal strip in the cabinet (+CAB). No cable exists yet.
+The pump motor and the level transmitter sit in the field (+FLD); their wires run from the terminal strip in the cabinet (+CAB). No cable exists yet. The drawing leaves out the fuse or breaker a real motor circuit needs.
 At the end both have a cable with every {tip:core} assigned, so the cable list, wire list and bill of materials all agree.
 """
 text_nl = """
-De pompmotor en de niveauzender staan in het veld (+FLD); hun draden lopen van de klemmenstrook in de kast (+CAB). Er bestaat nog geen kabel.
+De pompmotor en de niveauzender staan in het veld (+FLD); hun draden lopen van de klemmenstrook in de kast (+CAB). Er bestaat nog geen kabel. De tekening laat de zekering of automaat weg die een echte motorkring nodig heeft.
 Aan het eind hebben beide een kabel met alle {tip:core}-en toegewezen, zodat kabellijst, draadlijst en stuklijst overeenkomen.
 """
 pause = true

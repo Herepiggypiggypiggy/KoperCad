@@ -120,8 +120,8 @@ solve = [ { choose = 2 } ]
 id = "category-3"
 title = "Raise the Sensor to category 3"
 title_nl = "Verhoog de Sensor naar categorie 3"
-text = "Set the Sensor category to 3 and read its header: the claim is limited to SIL 1."
-text_nl = "Zet de categorie van Sensor op 3 en lees zijn kop: de claim is beperkt tot SIL 1."
+text = "Set the Sensor category to 3 and read its header: the claim is limited to SIL 1. Setting it here adds no channel: claim it only if the drawing has two channels that can each stop the machine."
+text_nl = "Zet de categorie van Sensor op 3 en lees zijn kop: de claim is beperkt tot SIL 1. Dit hier instellen maakt geen tweede kanaal: claim het alleen als de tekening twee kanalen heeft die elk de machine kunnen stoppen."
 how = [
   "In the Sensor block, choose {ui:safety.sensor.category.3}.",
 ]

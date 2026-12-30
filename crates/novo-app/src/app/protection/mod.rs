@@ -1183,9 +1183,9 @@ fn limiter_credit(
                             (model::WITHSTAND_I2T, &row.i2t, 90.0, ""),
                         ] {
                             let id = egui::Id::new(("protection_limiter", row.id, key));
-                            let focused = ui.memory(|m| m.has_focus(id));
+                            let typing = crate::app::inspector::still_typing(ui.ctx(), id);
                             let buffer = buffers.entry((row.id, key)).or_default();
-                            if !focused {
+                            if !typing {
                                 buffer.clone_from(shown);
                             }
                             let response = ui

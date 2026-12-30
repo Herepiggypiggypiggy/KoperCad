@@ -171,6 +171,7 @@ fn no_generator_wires_parts_that_overlap() {
         kind,
         count: 10,
         node: String::new(),
+        link: None,
     };
     let station = PlcStation {
         groups: vec![

@@ -182,7 +182,7 @@ pub(in crate::standards) fn ampacity_rule(
         let Some(device) = symbol_device(symbol) else {
             continue;
         };
-        let Some(rated) = project.rated_current_a(device).filter(|a| *a > 0.0) else {
+        let Some(rated) = crate::calc_checks::rating_a(project, device).filter(|a| *a > 0.0) else {
             unrated.push(AnyId::Symbol(symbol.id));
             continue;
         };

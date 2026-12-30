@@ -158,7 +158,10 @@ impl NovoApp {
         // With the meter out a click on a terminal is a lead: a drawer rising over the drawing
         // would hide the next pin to measure.
         let metering = self.wb.live.on && self.wb.live.measure.on;
-        if now.is_empty() || !self.is_open() || metering {
+        // A right-click opens its menu at the terminal: a drawer rising under it would move the
+        // drawing away from the menu (PW-C-067).
+        let menu = self.canvas.schematic_ref().is_some_and(|v| v.menu_open());
+        if now.is_empty() || !self.is_open() || metering || menu {
             return;
         }
         self.wb.drawer = Some(super::workbench::Drawer::Terminals);

@@ -109,7 +109,7 @@ pub(in crate::app) fn header_controls(
         ui_state.name_for = Some(cable);
         ui_state.name.clone_from(&shown);
     }
-    if ui.ctx().memory(|m| m.focused()) != Some(name_id) {
+    if !crate::app::inspector::still_typing(ui.ctx(), name_id) {
         ui_state.name.clone_from(&shown);
     }
     ui.horizontal(|ui| {

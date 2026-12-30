@@ -89,10 +89,10 @@ id = "read"
 title = "Read the required level"
 title_nl = "Lees het vereiste niveau"
 text = """
-Under the blocks the window writes a line that starts with Required and the level. It says PL c for these three answers, and that the function is not rated until every part has a device and data.
+At the top of the window, above the blocks, it writes a line that starts with Required and the level; scroll up if you do not see it. It says PL c for these three answers, and that the function is not rated until every part has a device and data.
 """
 text_nl = """
-Onder de blokken schrijft het venster een regel die begint met Required en het niveau. Er staat PL c bij deze drie antwoorden, en dat de functie niet beoordeeld wordt tot elk onderdeel een apparaat en gegevens heeft.
+Bovenaan het venster, boven de blokken, staat een regel die begint met Required en het niveau; scrol omhoog als je hem niet ziet. Er staat PL c bij deze drie antwoorden, en dat de functie niet beoordeeld wordt tot elk onderdeel een apparaat en gegevens heeft.
 """
 manual = "a reading step"
 
@@ -101,10 +101,10 @@ id = "avoid"
 title = "Make avoiding the hazard hard"
 title_nl = "Maak het vermijden moeilijk"
 text = """
-**Goal:** set Avoidance to P2, scarcely possible: the hazard comes too fast to get away from. The required level rises to d.
+**Goal:** set Avoidance to P2, scarcely possible: the hazard comes too fast to get away from. The required level rises to d (scroll up to the Required line to see it).
 """
 text_nl = """
-**Doel:** zet Avoidance op P2, nauwelijks mogelijk: het gevaar komt te snel om weg te komen. Het vereiste niveau stijgt naar d.
+**Doel:** zet Avoidance op P2, nauwelijks mogelijk: het gevaar komt te snel om weg te komen. Het vereiste niveau stijgt naar d (scrol omhoog naar de Required-regel om het te zien).
 """
 how = ["Press {ui:safety.avoidance.p2}."]
 how_nl = ["Druk op {ui:safety.avoidance.p2}."]
@@ -117,10 +117,10 @@ id = "exposure"
 title = "Make the exposure frequent"
 title_nl = "Maak de blootstelling vaak"
 text = """
-**Goal:** set Exposure to F2, frequent or long. The required level rises to e, the highest.
+**Goal:** set Exposure to F2, frequent or long. The required level rises to e, the highest (the Required line is at the top).
 """
 text_nl = """
-**Doel:** zet Exposure op F2, vaak of lang. Het vereiste niveau stijgt naar e, het hoogste.
+**Doel:** zet Exposure op F2, vaak of lang. Het vereiste niveau stijgt naar e, het hoogste (de Required-regel staat bovenaan).
 """
 how = ["Press {ui:safety.exposure.f2}."]
 how_nl = ["Druk op {ui:safety.exposure.f2}."]
@@ -133,10 +133,10 @@ id = "severity"
 title = "Make the harm slight"
 title_nl = "Maak de schade licht"
 text = """
-**Goal:** set Severity to S1, slight and normally reversible. With F2 and P2 the required level falls to c.
+**Goal:** set Severity to S1, slight and normally reversible. With F2 and P2 the required level falls to c (top line).
 """
 text_nl = """
-**Doel:** zet Severity op S1, licht en normaal omkeerbaar. Met F2 en P2 daalt het vereiste niveau naar c.
+**Doel:** zet Severity op S1, licht en normaal omkeerbaar. Met F2 en P2 daalt het vereiste niveau naar c (bovenste regel).
 """
 how = ["Press {ui:safety.severity.s1}."]
 how_nl = ["Druk op {ui:safety.severity.s1}."]
@@ -149,10 +149,10 @@ id = "avoid-back"
 title = "Make avoiding possible again"
 title_nl = "Maak vermijden weer mogelijk"
 text = """
-**Goal:** set Avoidance back to P1. With S1 and F2 the required level is b.
+**Goal:** set Avoidance back to P1. With S1 and F2 the required level is b (top line).
 """
 text_nl = """
-**Doel:** zet Avoidance terug op P1. Met S1 en F2 is het vereiste niveau b.
+**Doel:** zet Avoidance terug op P1. Met S1 en F2 is het vereiste niveau b (bovenste regel).
 """
 how = ["Press {ui:safety.avoidance.p1}."]
 how_nl = ["Druk op {ui:safety.avoidance.p1}."]
