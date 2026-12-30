@@ -351,6 +351,7 @@ pub const FIXED_CELL_TEXTS: &[&str] = &[
     "Before lifting",
     "weigh it before lifting over people",
     "One person can carry it.",
+    "Weigh it first, then decide how to carry it.",
     "Two people, or a trolley.",
     "Use a lifting device on the enclosure's eye bolts or a pallet truck.",
     "own rule",

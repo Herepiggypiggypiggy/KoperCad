@@ -11,5 +11,6 @@ wait 40
 shot weight-and-lifting
 expect "Mounting plate (steel sheet)"
 expect "Total"
-expect "One person can carry it."
+expect "Weigh it first, then decide how to carry it."
+expect "Before lifting"
 check_layout

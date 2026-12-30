@@ -179,8 +179,12 @@ fn build_items(layout: &CabinetLayout) -> Vec<Item> {
     items
 }
 
-fn lift_advice(kg: f64) -> &'static str {
-    if kg <= ONE_PERSON_KG {
+/// `estimated`: some of the weight is a guess, so no number of people is promised for a load
+/// light enough to carry by hand.
+fn lift_advice(kg: f64, estimated: bool) -> &'static str {
+    if estimated && kg <= TWO_PEOPLE_KG {
+        "Weigh it first, then decide how to carry it."
+    } else if kg <= ONE_PERSON_KG {
         "One person can carry it."
     } else if kg <= TWO_PEOPLE_KG {
         "Two people, or a trolley."
@@ -304,7 +308,7 @@ fn section(cabinet: &Structure, layout: Option<&CabinetLayout>, items: &[Item]) 
     // The heavy end of the range decides how it is carried.
     line(
         "Lifting",
-        lift_advice(total + spread).into(),
+        lift_advice(total + spread, estimated > 0.0).into(),
         None,
         "own rule",
     );
@@ -427,6 +431,14 @@ mod tests {
         let k1 = row(&rows, "+CAB1-K1");
         assert_eq!(k1[3], "estimate");
         assert!(k1[2].parse::<f64>().unwrap() > 0.0);
+    }
+
+    #[test]
+    fn a_guessed_weight_never_says_one_person_can_carry_it() {
+        assert!(lift_advice(5.0, true).starts_with("Weigh it first"));
+        assert!(lift_advice(30.0, true).starts_with("Weigh it first"));
+        assert_eq!(lift_advice(5.0, false), "One person can carry it.");
+        assert!(lift_advice(50.0, true).contains("lifting device"));
     }
 
     #[test]
