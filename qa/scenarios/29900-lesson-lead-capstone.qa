@@ -126,6 +126,7 @@ note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 05-coil-after
 check_layout
 note step 6 hold
@@ -135,6 +136,7 @@ note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 06-hold-after
 check_layout
 note step 7 checks
@@ -180,6 +182,7 @@ note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 10-issue-after
 check_layout
 note step 11 pdf

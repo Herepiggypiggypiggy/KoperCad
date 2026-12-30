@@ -79,6 +79,7 @@ note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 07-drop-after
 check_layout
 note step 8 repair
@@ -88,6 +89,7 @@ note NOT BY REAL INPUT: see the summary of `lesson qa`
 wait_s 1
 try click_text "Do it for me"
 wait 25
+expect_not "I can't do this step for you"
 shot 08-repair-after
 check_layout
 note step 9 keep

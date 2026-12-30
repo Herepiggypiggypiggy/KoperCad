@@ -12,7 +12,16 @@
 //! (`spec::Spec::parse`, `build::build_spec`). Illustrative: sizes and ratings are planning values
 //! (estimate), not a verified design.
 
+pub mod accumulation;
 pub mod belt;
+pub mod cell;
+pub mod energy;
+pub mod merge;
+pub mod overview;
+pub mod plan;
+pub mod sorting;
+pub mod transfer;
+pub mod zones;
 
 use super::field::{self, Pins};
 use super::{
@@ -625,6 +634,7 @@ impl ConveyorLine {
             page,
             strip: x0,
             mm2: incomer.supply_mm2,
+            protection_a: None,
         });
         s.device(
             s.tag("Q0"),

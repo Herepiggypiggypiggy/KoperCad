@@ -2,7 +2,7 @@
 # the result. Sample project: cross-references/finished.json (a working starter).
 format = 1
 id = "predict-the-starter"
-version = 1
+version = 2
 status = "early"
 title = "Predict the starter, then see"
 title_nl = "Voorspel de starter en kijk dan"

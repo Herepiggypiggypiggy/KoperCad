@@ -62,16 +62,16 @@ Jij beoordeelt het risico van deze poort en voert de betrouwbaarheidsgegevens va
 Een poort leest alleen de getallen. Antwoorden die je kiest om hem groen te krijgen halen de poort en zakken voor een review, dus bewaar je redenering voor het technisch dossier.
 """
 how = [
-  "Start from New safety function. Bind the door stop button and the two door contactors by tag.",
+  "Start from New safety function. A new function starts as Emergency stop and its input block is called \"Input (E-stop)\"; the door stop button is not an emergency stop, so choose Protective stop and name the function and that block for the door. Bind the door stop button and the two door contactors by tag.",
   "This circuit has one channel and no logic unit: remove the logic block and set the other two to category 1.",
   "Choose a stop category; the window asks for one.",
-  "These example parts carry no B10d. On a real job you take it from the maker's data sheet; here, pick a value and note that you assumed it. The function can read a lower level than each block, because the blocks in series add up.",
+  "These example parts carry no B10d. On a real job you take it from the maker's data sheet; here, pick a value and note that you assumed it. The function can read a lower level than each block, because the blocks in series add up. If it reads PL b and NOT met, the window does not name the block that holds it back (a Limited by line only appears when the category caps the level): the block with the lowest B10d drags the sum down. Raise its B10d, or lower the load on it: Days per year, Hours per day and Cycle s set how often it operates, and a longer cycle (fewer operations per year) lets the same B10d last longer.",
 ]
 how_nl = [
-  "Begin met New safety function. Koppel de stopknop van de deur en de twee deurcontactors op tag.",
+  "Begin met New safety function. Een nieuwe functie begint als Emergency stop en het ingangsblok heet \"Input (E-stop)\"; de stopknop van de deur is geen noodstop, dus kies Protective stop en geef de functie en dat blok een naam voor de deur. Koppel de stopknop van de deur en de twee deurcontactors op tag.",
   "Dit circuit heeft één kanaal en geen logica: verwijder het logicablok en zet de andere twee op categorie 1.",
   "Kies een stopcategorie; het venster vraagt erom.",
-  "Deze voorbeeldonderdelen hebben geen B10d. In een echte opdracht haal je die uit het gegevensblad van de maker; kies hier een waarde en noteer dat je die hebt aangenomen. De functie kan een lager niveau geven dan elk blok, omdat de blokken in serie optellen.",
+  "Deze voorbeeldonderdelen hebben geen B10d. In een echte opdracht haal je die uit het gegevensblad van de maker; kies hier een waarde en noteer dat je die hebt aangenomen. De functie kan een lager niveau geven dan elk blok, omdat de blokken in serie optellen. Staat er PL b en NOT met, dan noemt het venster het blok dat het tegenhoudt niet (een regel Limited by verschijnt alleen als de categorie het niveau begrenst): het blok met de laagste B10d trekt de som omlaag. Verhoog zijn B10d of verlaag de belasting: Days per year, Hours per day en Cycle s bepalen hoe vaak het schakelt, en een langere cyclus (minder schakelingen per jaar) laat dezelfde B10d langer meegaan.",
 ]
 expect = { gate = "safety" }
 manual = "graded by the engine on the learner's own project"
@@ -104,15 +104,15 @@ how = [
   "Read which input each circuit lacks in the Calculations window; you type them on the drawing, not in that window.",
   "For a length: click the wire, type it in Length m and press Enter.",
   "For breaking capacity: click the protective device, open Calculation inputs in the Inspector and type it in Breaking capacity. A breaker also needs its Trip curve there (the part MCB-2P-C6 has C in its name).",
-  "Watch the window: the gate wants no circuit left unknown and none failing.",
-  "To give all the wires of a page a length at once, go to the page and press {key:edit.select_all}. In the Inspector, under **Add a property to all**, type **length_m** as the name and a length in metres that you can defend as the value, then press the {ui:inspector.add_property}. Do this on each page with power wires.",
+  "Watch the window: the gate wants every circuit to have its inputs, none failing and every breaking capacity judged. A row that only a data sheet figure can decide may stay Unknown.",
+  "To give all the wires of a page a length at once, go to the page and press {key:edit.select_all}. This selects devices and terminals too and the property lands on everything selected; that does no harm, but only on wires does the length count. In the Inspector, under **Add a property to all**, type **length_m** as the name and a length in metres that you can defend as the value, then press the {ui:inspector.add_property}. Do this on each page with power wires.",
 ]
 how_nl = [
   "Lees in het venster Calculations welke waarde elke groep mist; je typt ze op de tekening, niet in dat venster.",
   "Voor een lengte: klik op de draad, typ hem bij Length m en druk op Enter.",
   "Voor het uitschakelvermogen: klik op het beveiligingstoestel, open Calculation inputs in de Inspector en typ het bij Breaking capacity. Een installatieautomaat heeft daar ook zijn Trip curve nodig (het onderdeel MCB-2P-C6 heeft C in de naam).",
-  "Let op het venster: de poort wil dat geen groep onbekend blijft en geen enkele faalt.",
-  "Wil je alle draden van een pagina in een keer een lengte geven, ga dan naar die pagina en druk op {key:edit.select_all}. Typ in de Inspector onder **Add a property to all** als naam **length_m** en als waarde een lengte in meters die je kunt verdedigen, en druk op de {ui:inspector.add_property}. Doe dit op elke pagina met vermogensdraden.",
+  "Let op het venster: de poort wil dat elke groep zijn invoer heeft, geen enkele faalt en elk afschakelvermogen beoordeeld is. Een regel die alleen een cijfer uit het datablad kan beslissen mag Unknown blijven.",
+  "Wil je alle draden van een pagina in een keer een lengte geven, ga dan naar die pagina en druk op {key:edit.select_all}. Dit selecteert ook componenten en klemmen en de eigenschap komt op alles wat geselecteerd is; dat kan geen kwaad, maar alleen op draden telt de lengte. Typ in de Inspector onder **Add a property to all** als naam **length_m** en als waarde een lengte in meters die je kunt verdedigen, en druk op de {ui:inspector.add_property}. Doe dit op elke pagina met vermogensdraden.",
 ]
 expect = { gate = "calcs" }
 manual = "graded by the engine on the learner's own project"

@@ -54,15 +54,17 @@ id = "tick"
 title = "Tick the standard you build to"
 title_nl = "Vink de norm aan waarvoor je bouwt"
 text = """
-Tick IEC 60204-1. Its rules join the Issues list and the count in the top bar, so the findings follow you while you draw.
+Tick IEC 60204-1. Its rules join the Issues list and the top bar count. Expect several to fail on this pump station, such as protective earth terminals not marked PE.
 """
 text_nl = """
-Vink IEC 60204-1 aan. De regels komen in de lijst met problemen en in het getal in de bovenbalk, zodat de bevindingen je volgen terwijl je tekent.
+Vink IEC 60204-1 aan. De regels komen in de lijst met problemen en de bovenbalk. Op dit pompstation falen er enkele, zoals aardklemmen zonder PE-markering.
 """
 how = [
+  "If the Standards check card shows only its title, click the title to open it.",
   "Tick {ui:standards.iec60204} under Check against.",
 ]
 how_nl = [
+  "Toont de kaart Standards check alleen de titel, klik er dan op om hem te openen.",
   "Vink {ui:standards.iec60204} aan onder Check against.",
 ]
 point = { ui = "standards.iec60204" }

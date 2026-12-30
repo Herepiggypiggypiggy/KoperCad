@@ -1,0 +1,9 @@
+format = 1
+
+[template]
+id = "charging-points"
+name = "Charging points"
+description = "Adds vehicle charging points to the open board in place, sharing what the main fuse leaves (static load balancing, estimate)."
+verb = "Charging points"
+wizard = "charging-points"
+keywords = ["charging", "charger", "vehicle", "ev", "wallbox", "load balancing", "board"]

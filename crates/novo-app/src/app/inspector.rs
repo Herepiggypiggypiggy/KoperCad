@@ -50,6 +50,9 @@ pub(super) struct DeviceInfo {
     /// For a PLC card: whether it is marked as a safety card (`plc.safe`). `None` for any
     /// other device.
     pub safe: Option<bool>,
+    /// For a contactor: whether a mechanical interlock is stated on it (`mechanical_interlock`).
+    /// `None` for any other device.
+    pub interlock: Option<bool>,
     /// For a timer with an on-delay contact: what it does with it. `None` for any other device.
     pub timer_mode: Option<novo_sim::TimerMode>,
     /// The calculation inputs ([`DEVICE_INPUTS`]) as the checks read them:
@@ -81,6 +84,24 @@ type InputValue = (String, bool);
 
 /// The numbers a device states for the calculations: property key, label,
 /// unit and what a typical entry looks like. `trip_curve` is a letter.
+/// A calculation note as a person reads it: property keys such as `load_inertia_kgm2` become the
+/// names the Inspector gives those fields (PC2-262).
+pub(super) fn with_field_names(note: &str) -> String {
+    note.split_inclusive(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+        .map(|piece| {
+            let word = piece.trim_end_matches(|c: char| !(c.is_ascii_alphanumeric() || c == '_'));
+            let name = word
+                .contains('_')
+                .then(|| DEVICE_INPUTS.iter().find(|(key, ..)| *key == word))
+                .flatten();
+            match name {
+                Some((_, label, ..)) => format!("{label}{}", &piece[word.len()..]),
+                None => piece.to_owned(),
+            }
+        })
+        .collect()
+}
+
 pub(super) const DEVICE_INPUTS: [(&str, &str, &str, &str); 59] = [
     ("rated_current_a", "Rated current", "A", "16"),
     ("loop_supply_v", "Loop supply voltage", "V", "24"),
@@ -498,6 +519,9 @@ pub(super) struct InspectorState {
     pub(super) device: Option<DeviceId>,
     tag: String,
     description: String,
+    /// What the two boxes above were last filled with: only a box that differs from it was
+    /// typed in, whatever changed the project in the meantime.
+    filled: (String, String),
     delay: String,
     mate: String,
     /// Why the tag just typed was not taken, under the field until the next edit.
@@ -524,6 +548,9 @@ impl InspectorState {
     }
 }
 
+/// The property the source interlock check reads (`novo_checks`, `source_interlock`).
+const INTERLOCK_KEY: &str = "mechanical_interlock";
+
 /// What an inspector click or edit asks for.
 enum InspectorAction {
     Go(Place),
@@ -537,6 +564,8 @@ enum InspectorAction {
     SetMate(String),
     /// A PLC card marked, or unmarked, as a safety card.
     SetSafe(bool),
+    /// States (or withdraws) a mechanical interlock on a contactor.
+    SetInterlock(bool),
     /// The reset arrow of an overridden property: back to the part's value.
     ResetProperty(String),
     Pin(bool),
@@ -699,6 +728,18 @@ pub(super) fn device_info(
             _ => String::new(),
         }),
         safe: (d.kind == DeviceKind::Plc).then(|| novo_plc::card::is_safe(project, d)),
+        interlock: project
+            .symbols()
+            .filter(|s| s.device() == Some(device))
+            .any(|s| s.symbol.0.contains("/contactors/"))
+            .then(|| {
+                d.properties.get(INTERLOCK_KEY).is_some_and(|v| {
+                    !matches!(
+                        value_text(v).trim().to_lowercase().as_str(),
+                        "" | "no" | "false" | "0"
+                    )
+                })
+            }),
         calc_inputs,
         protective: project
             .symbols()
@@ -971,7 +1012,9 @@ impl NovoApp {
         let tag_id = egui::Id::new("inspector_tag");
         let description_id = egui::Id::new("inspector_description");
         let state = &mut self.wb.inspector;
-        if state.device != Some(device) {
+        // Another device: every box is filled afresh, whatever was in it.
+        let fresh = state.device != Some(device);
+        if fresh {
             // Clicking a part opens the Inspector in full, even if it was folded to its header.
             super::panel_dock::set_folded(ctx, "inspector", false);
             *state = InspectorState {
@@ -981,18 +1024,19 @@ impl NovoApp {
                 ..InspectorState::default()
             };
         }
-        let focused = ctx.memory(|m| m.focused());
-        if focused != Some(tag_id) {
+        if fresh || !still_typing(ctx, tag_id) {
             state.tag.clone_from(&info.tag);
+            state.filled.0.clone_from(&info.tag);
         }
-        if focused != Some(description_id) {
+        if fresh || !still_typing(ctx, description_id) {
             state.description.clone_from(&info.description);
+            state.filled.1.clone_from(&info.description);
         }
-        if focused != Some(egui::Id::new("inspector_delay")) {
+        if fresh || !still_typing(ctx, egui::Id::new("inspector_delay")) {
             state.delay = info.delay.map(|d| d.to_string()).unwrap_or_default();
         }
 
-        if focused != Some(egui::Id::new("inspector_mate")) {
+        if fresh || !still_typing(ctx, egui::Id::new("inspector_mate")) {
             state.mate = info.mate.clone().unwrap_or_default();
         }
     }
@@ -1023,6 +1067,7 @@ impl NovoApp {
                 InspectorAction::SetTimerMode(mode) => self.set_timer_mode(device, mode),
                 InspectorAction::SetMate(tag) => self.set_mate(device, &tag),
                 InspectorAction::SetSafe(on) => self.set_safety_card(device, on),
+                InspectorAction::SetInterlock(on) => self.set_interlock(device, on),
                 InspectorAction::ResetProperty(key) => self.reset_property(device, &key),
                 InspectorAction::Pin(on) => self.wb.inspector.pinned = on,
                 InspectorAction::Close => {
@@ -1270,11 +1315,15 @@ to see where it is drawn, its part and its properties.",
         }
     }
 
-    /// Commits the tag and description being edited for `device`, if they
-    /// differ from the model: the fields only differ while they are edited.
+    /// Commits the tag and description typed for `device`, if any. A box that still holds
+    /// what it was filled with is not written back: the value may have been changed
+    /// elsewhere since, as in Edit > Properties of the selection.
     fn commit_inspector_edit(&mut self, device: DeviceId) {
         let InspectorState {
-            tag, description, ..
+            tag,
+            description,
+            filled,
+            ..
         } = std::mem::take(&mut self.wb.inspector);
         let Some(old) = self
             .backend
@@ -1284,13 +1333,13 @@ to see where it is drawn, its part and its properties.",
         else {
             return;
         };
-        if tag != old.0 {
+        if tag != filled.0 && tag != old.0 {
             let result = self.with_editor(|editor, doc| editor.rename(doc, device, &tag));
             if let Some(Err(reason)) = result {
                 self.refuse_titled(Level::Warning, "Could not rename", reason);
             }
         }
-        if description != old.1 {
+        if description != filled.1 && description != old.1 {
             self.describe(device, description);
         }
     }
@@ -1392,6 +1441,23 @@ to see where it is drawn, its part and its properties.",
         match doc.transact(label, |tx| {
             tx.set_property(device, novo_plc::card::SAFE, value)
         }) {
+            Ok(((), changes)) => self.changed_outside_canvas(&changes),
+            Err(e) => self.refuse(Level::Error, format!("Could not change it: {e}")),
+        }
+    }
+
+    /// States a mechanical interlock on a contactor, or takes the statement away, as one undo
+    /// step.
+    pub(super) fn set_interlock(&mut self, device: DeviceId, on: bool) {
+        let Some(doc) = self.backend.document_mut() else {
+            return;
+        };
+        let Some(old) = doc.project().device(device) else {
+            return;
+        };
+        let label = format!("Set the mechanical interlock of {}", old.tag);
+        let value = on.then_some(Value::Bool(true));
+        match doc.transact(label, |tx| tx.set_property(device, INTERLOCK_KEY, value)) {
             Ok(((), changes)) => self.changed_outside_canvas(&changes),
             Err(e) => self.refuse(Level::Error, format!("Could not change it: {e}")),
         }
@@ -1638,6 +1704,19 @@ fn behaviour_fields(
             actions.push(InspectorAction::SetSafe(safe));
         }
     }
+    if let Some(mut stated) = info.interlock {
+        ui.add_space(6.0);
+        if ui
+            .checkbox(&mut stated, "Mechanical interlock")
+            .on_hover_text(
+                "States an interlock the drawing cannot show. The design check then takes your word \
+for it; test the real one on the machine.",
+            )
+            .changed()
+        {
+            actions.push(InspectorAction::SetInterlock(stated));
+        }
+    }
 }
 
 /// The part: one line, name left, the action right, and the picker under it.
@@ -1662,6 +1741,9 @@ fn part_row(
                 super::tips::key_or(ui.ctx(), "view.command_palette", "search")
             ));
             super::field_anchors::note(ui.ctx(), "inspector.part", button.rect);
+            if label == "Change..." {
+                super::field_anchors::note(ui.ctx(), "inspector.part_change", button.rect);
+            }
             if button.clicked() {
                 state.picker.toggle();
             }
@@ -1803,7 +1885,7 @@ fn properties_section(
                         .find(|(k, _)| k == key)
                         .map(|(_, v)| v);
                     ui.horizontal(|ui| {
-                        widgets::field(ui, key, value);
+                        widgets::field(ui, property_name(key), value);
                         if let Some(part_value) = part_value
                             && widgets::icon_button(
                                 ui,
@@ -1819,6 +1901,14 @@ fn properties_section(
             }
         },
     );
+}
+
+/// The name a property is listed under. Internal keys the program writes itself read in words.
+fn property_name(key: &str) -> &str {
+    match key {
+        k if k == novo_workflow::options::CONDITION_KEY => "Only present when",
+        _ => key,
+    }
 }
 
 /// A label in a fixed column, the field filling the rest of the row and an
@@ -2016,6 +2106,14 @@ pub(super) fn lost_focus_once(ui: &egui::Ui, response: &egui::Response) -> bool 
     !repeats_last_loss(last, now)
 }
 
+/// Whether the box `id` still holds what was typed in it: it has the focus, or has only just lost
+/// it. A click in another box moves the focus before this one has handed its text over, so a box
+/// that refills itself from the saved value whenever it is not focused throws the entry away
+/// (CHW-89). Ask this before refilling.
+pub(super) fn still_typing(ctx: &egui::Context, id: egui::Id) -> bool {
+    ctx.memory(|m| m.has_focus(id)) || ctx.read_response(id).is_some_and(|r| r.lost_focus())
+}
+
 /// Enter, or leaving the field after a change, commits it.
 pub(super) fn committed(ui: &egui::Ui, response: &egui::Response) -> bool {
     lost_focus_once(ui, response) && !ui.input(|i| i.key_pressed(egui::Key::Escape))
@@ -2203,9 +2301,10 @@ fn spec_section(
         for k in section.keys {
             let shown = value_of(k.key);
             let id = egui::Id::new(("inspector_mech", k.key));
-            let focused = ui.memory(|m| m.has_focus(id));
-            let mut text = if focused {
-                ui.data(|d| d.get_temp::<String>(id))
+            // Kept per device: what was typed for one is never written to another.
+            let typed = id.with(info.device);
+            let mut text = if still_typing(ui.ctx(), id) {
+                ui.data(|d| d.get_temp::<String>(typed))
                     .unwrap_or_else(|| shown.clone())
             } else {
                 shown.clone()
@@ -2231,10 +2330,10 @@ fn spec_section(
             });
             select_whole_value(ui, &r, &text);
             if r.has_focus() {
-                ui.data_mut(|d| d.insert_temp(id, text.clone()));
+                ui.data_mut(|d| d.insert_temp(typed, text.clone()));
             }
             if lost_focus_once(ui, &r) {
-                ui.data_mut(|d| d.remove::<String>(id));
+                ui.data_mut(|d| d.remove::<String>(typed));
                 if text.trim() != shown.trim() {
                     actions.push(InspectorAction::SetMech(k.key, text.clone()));
                 }
@@ -2287,9 +2386,9 @@ fn operator_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<Insp
         |ui| {
             for (key, label, shown, hint) in rows {
                 let id = egui::Id::new(("inspector_operator", key));
-                let focused = ui.memory(|m| m.has_focus(id));
-                let mut text = if focused {
-                    ui.data(|d| d.get_temp::<String>(id))
+                let typed = id.with(info.device);
+                let mut text = if still_typing(ui.ctx(), id) {
+                    ui.data(|d| d.get_temp::<String>(typed))
                         .unwrap_or_else(|| shown.to_owned())
                 } else {
                     shown.to_owned()
@@ -2309,10 +2408,10 @@ fn operator_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<Insp
                     })
                 });
                 if r.has_focus() {
-                    ui.data_mut(|d| d.insert_temp(id, text.clone()));
+                    ui.data_mut(|d| d.insert_temp(typed, text.clone()));
                 }
                 if lost_focus_once(ui, &r) {
-                    ui.data_mut(|d| d.remove::<String>(id));
+                    ui.data_mut(|d| d.remove::<String>(typed));
                     if text.trim() != shown.trim() {
                         actions.push(InspectorAction::SetOperator(key, text.clone()));
                     }
@@ -2328,6 +2427,14 @@ fn taps_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<Inspecto
     {
         actions.push(InspectorAction::SetTaps(new));
     }
+}
+
+/// The line under Rated current when the value cannot be set on the part.
+fn outside_range(rated: &str, min: Option<&str>, max: Option<&str>) -> Option<String> {
+    let number = |s: &str| s.trim().replace(',', ".").parse::<f64>().ok();
+    let (value, low, high) = (number(rated)?, number(min?)?, number(max?)?);
+    (low <= high && (value < low - 1e-9 || value > high + 1e-9))
+        .then(|| format!("Outside the setting range of {low} to {high} A"))
 }
 
 fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<InspectorAction>) {
@@ -2383,13 +2490,21 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
         |ui| {
             for ((key, label, unit, hint), (shown, from_part)) in rows.iter().copied() {
                 let id = egui::Id::new(("inspector_input", *key));
-                let focused = ui.memory(|m| m.has_focus(id));
-                let mut text = if focused {
-                    ui.data(|d| d.get_temp::<String>(id))
-                        .unwrap_or_else(|| shown.clone())
+                let typed = id.with(info.device);
+                // A refused entry stays in the box to be corrected, not wiped (PC2-297), until
+                // the value behind it changes.
+                let refused_id = egui::Id::new(("inspector_refused", info.device, *key));
+                let mut text = if still_typing(ui.ctx(), id) {
+                    ui.data(|d| d.get_temp::<String>(typed))
                 } else {
-                    shown.clone()
-                };
+                    None
+                }
+                .or_else(|| {
+                    ui.data(|d| d.get_temp::<(String, String)>(refused_id))
+                        .filter(|(model, _)| model == shown)
+                        .map(|(_, typed)| typed)
+                })
+                .unwrap_or_else(|| shown.clone());
                 let r = labelled_edit(ui, label, unit, |ui| {
                     let field = ui.add(
                         egui::TextEdit::singleline(&mut text)
@@ -2417,18 +2532,36 @@ fn calc_inputs_section(ui: &mut egui::Ui, info: &DeviceInfo, actions: &mut Vec<I
                     }
                     select_whole_value(ui, &field, &text);
                     field.on_hover_text(if *from_part {
-                        format!("{key}: from the part. Type to override on this device.")
+                        format!("{label}: from the part. Type to override on this device.")
                     } else {
-                        (*key).to_owned()
+                        (*label).to_owned()
                     })
                 });
                 if r.has_focus() {
-                    ui.data_mut(|d| d.insert_temp(id, text.clone()));
+                    ui.data_mut(|d| d.insert_temp(typed, text.clone()));
                 }
                 if lost_focus_once(ui, &r) {
-                    ui.data_mut(|d| d.remove::<String>(id));
-                    if text.trim() != shown.trim() {
+                    ui.data_mut(|d| d.remove::<String>(typed));
+                    let changed = text.trim() != shown.trim();
+                    if changed {
                         actions.push(InspectorAction::SetInput(key, text.clone()));
+                    }
+                    if changed && parse_device_input(key, &text).is_err() {
+                        ui.data_mut(|d| d.insert_temp(refused_id, (shown.clone(), text.clone())));
+                    } else {
+                        ui.data_mut(|d| d.remove::<(String, String)>(refused_id));
+                    }
+                }
+                if *key == "rated_current_a" {
+                    let shown_of = |wanted: &str| {
+                        rows.iter()
+                            .find(|((k, ..), _)| *k == wanted)
+                            .map(|(_, (v, _))| v.as_str())
+                    };
+                    if let Some(warning) =
+                        outside_range(shown, shown_of("setting_min_a"), shown_of("setting_max_a"))
+                    {
+                        ui.colored_label(ui.visuals().error_fg_color, warning);
                     }
                 }
             }
@@ -2537,6 +2670,7 @@ mod tests {
             timer_mode: None,
             mate: None,
             safe: None,
+            interlock: None,
             calc_inputs: DEVICE_INPUTS
                 .iter()
                 .map(|_| (String::new(), false))
@@ -2622,6 +2756,7 @@ mod tests {
             timer_mode: None,
             mate: None,
             safe: None,
+            interlock: None,
             calc_inputs: DEVICE_INPUTS
                 .iter()
                 .map(|_| (String::new(), false))
@@ -3061,6 +3196,23 @@ mod plant_row_tests {
 }
 
 #[cfg(test)]
+mod field_name_tests {
+    #[test]
+    fn a_note_names_fields_as_the_inspector_does() {
+        assert_eq!(
+            super::with_field_names(
+                "load inertia not stated (load_inertia_kgm2): taken (estimate)"
+            ),
+            "load inertia not stated (Load inertia): taken (estimate)"
+        );
+        assert_eq!(
+            super::with_field_names("some_other_key, ok"),
+            "some_other_key, ok"
+        );
+    }
+}
+
+#[cfg(test)]
 mod floated_card_tests {
     use crate::app::gate1_tests::Drive;
     use novo_core::SymbolRole;
@@ -3100,5 +3252,22 @@ mod floated_card_tests {
             let room = d.app.canvas.schematic().unwrap().canvas.card_room;
             assert_eq!(room == [0.0, 0.0], floated, "floated {floated}: {room:?}");
         }
+    }
+}
+
+#[cfg(test)]
+mod setting_range_tests {
+    use super::outside_range;
+
+    #[test]
+    fn a_setting_outside_the_part_range_is_named() {
+        let range = (Some("3.5"), Some("5"));
+        assert_eq!(
+            outside_range("10", range.0, range.1).as_deref(),
+            Some("Outside the setting range of 3.5 to 5 A")
+        );
+        assert_eq!(outside_range("4,5", range.0, range.1), None);
+        assert_eq!(outside_range("5", range.0, range.1), None);
+        assert_eq!(outside_range("10", None, range.1), None);
     }
 }

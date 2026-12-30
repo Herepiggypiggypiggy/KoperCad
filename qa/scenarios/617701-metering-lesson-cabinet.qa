@@ -1,0 +1,21 @@
+@title The cabinet view of a metering lesson shows no live colours (follow-up to 617700)
+@area Learn
+key ctrl+k
+wait 4
+text "Fault: the relay has not tripped, yet no start"
+wait 6
+key Enter
+wait 40
+key shift+l
+wait 12
+wait_s 2
+try ensure_visible "Next" "Learn"
+wait 4
+try click_text "Next"
+wait 12
+click_text "Cabinet"
+wait 12
+wait 12
+expect "Live colours are off in this lesson"
+shot 01-cabinet-no-colours
+check_layout

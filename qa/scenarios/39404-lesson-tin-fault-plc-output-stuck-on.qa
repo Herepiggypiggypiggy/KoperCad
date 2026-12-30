@@ -111,7 +111,7 @@ check_layout
 try click_text "Next"
 wait 12
 note step 10 done
-expect "Write the fault report"
+expect "The fault report"
 shot 10-done-card
 wait 12
 shot 10-done-after

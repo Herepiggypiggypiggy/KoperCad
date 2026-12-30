@@ -244,3 +244,116 @@ text = "b again"
     );
     assert_eq!(grade(&d, &twice).false_findings, [3]);
 }
+
+/// What a learner can read of a project: every built-in report (as shown in Reports), the
+/// wires and symbols drawn, where devices sit on the plate, the EMC check and the assembly heat calculation's total loss.
+fn visible(p: &Project) -> Vec<String> {
+    let mut seen: Vec<String> = novo_reports::generate_all(p)
+        .iter()
+        .map(|r| {
+            let mut r = (*r).clone();
+            r.revision = 0;
+            format!("{r:?}")
+        })
+        .collect();
+    let mut drawn: Vec<String> = p
+        .wires()
+        .map(|w| format!("wire {:?} {:?}", w.from, w.to))
+        .chain(
+            p.symbols()
+                .map(|s| format!("symbol {:?} {:?}", s.id, s.device())),
+        )
+        .chain(
+            p.all::<novo_core::CabinetPlacement>()
+                .map(|c| format!("placed {:?}", c.device)),
+        )
+        .collect();
+    drawn.sort();
+    seen.extend(drawn);
+    seen.push(format!(
+        "{:?}",
+        novo_emc::project::analyse_project(p).findings
+    ));
+    // The total loss the assembly heat calculation shows.
+    seen.push(format!(
+        "{}",
+        novo_checks::assembly::analysis::device_loss_w(p)
+    ));
+    seen
+}
+
+#[test]
+fn every_planted_defect_shows_in_a_list_on_the_drawing_or_in_a_check() {
+    let mut hidden = Vec::new();
+    for id in IDS {
+        let d = embedded(id).expect("embedded");
+        let base = built(id);
+        let clean = visible(base.project());
+        for x in &d.defects {
+            let mut doc = Document::new(base.project().clone());
+            plant(&mut doc, &only(&d, &x.id)).unwrap_or_else(|e| panic!("{id}: {e}"));
+            // As the app does when it opens the flawed project.
+            crate::calc_inputs::complete(&mut doc).expect("complete");
+            if visible(doc.project()) == clean {
+                hidden.push(format!("{id} {}", x.id));
+            }
+        }
+    }
+    assert!(
+        hidden.is_empty(),
+        "defects a learner cannot see: {hidden:?}"
+    );
+}
+
+/// A thinned cable reads thin in the window, on its cores and on the wires they carry. The app
+/// completes a project as it opens it, which raises a core back to the size of its wire.
+#[test]
+fn a_thinned_cable_reads_thin_on_its_wires() {
+    for id in IDS {
+        let d = embedded(id).expect("embedded");
+        let mut doc = built(id);
+        plant(&mut doc, &d).unwrap_or_else(|e| panic!("{id}: {e}"));
+        crate::calc_inputs::complete(&mut doc).expect("complete");
+        let p = doc.project();
+        for e in d.defects.iter().flat_map(|x| &x.edits) {
+            let Edit::CoreMm2 { cable, mm2 } = e else {
+                continue;
+            };
+            let tag = tag_of(cable).expect("tag");
+            let c = p.cables().find(|c| c.tag == tag).expect("cable");
+            let sizes: Vec<(Option<f64>, Option<f64>)> = c
+                .cores
+                .iter()
+                .filter(|core| !core.shield)
+                .filter_map(|core| Some((core, p.wire(core.wire?)?)))
+                .map(|(core, w)| (core.cross_section_mm2, w.cross_section_mm2))
+                .collect();
+            assert!(!sizes.is_empty(), "{id}: {cable} carries no wire");
+            assert!(
+                sizes.iter().all(|s| *s == (Some(*mm2), Some(*mm2))),
+                "{id}: {cable} thinned to {mm2} but (core, wire) read {sizes:?}"
+            );
+        }
+    }
+}
+
+/// B7-756: the pump station's missing motor earth is a design check finding,
+/// although the motor cable screen still joins the motor to earth.
+#[test]
+fn every_motor_earth_defect_is_a_design_problem() {
+    let lost = |project: &Project| {
+        novo_checks::check(project)
+            .into_iter()
+            .filter(|p| p.message.contains("does not reach protective earth"))
+            .map(|p| p.message)
+            .collect::<Vec<_>>()
+    };
+    let clean = built("pump-station");
+    assert_eq!(lost(clean.project()), Vec::<String>::new());
+    let mut flawed = built("pump-station");
+    let defects = embedded("pump-station").expect("embedded");
+    plant(&mut flawed, &defects).expect("applies");
+    let found = lost(flawed.project());
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].contains("-M1"), "{found:?}");
+}

@@ -16,7 +16,7 @@ minutes = 8
 topics = ["plc", "safety plc", "safe io", "aluminium"]
 needs = ["alu-306-cogs-model"]
 project = "@example:plc-cabinet"
-page = "3"
+page = "2"
 
 [[step]]
 id = "intro"
@@ -24,9 +24,13 @@ title = "Two controllers in one cabinet"
 title_nl = "Twee besturingen in een kast"
 text = """
 A safety controller runs the safety logic with its own certified software, safe inputs and safe outputs. The standard PLC runs the process. They share a bus, but the safety program never depends on the standard one.
+
+The page beside this card is the example PLC page: CPU -A1, cards -A2 to -A4, safety relay -K1. In this lesson you mark card -A2.
 """
 text_nl = """
 Een veiligheidsbesturing draait de veiligheidslogica met eigen gecertificeerde software, veilige ingangen en veilige uitgangen. De standaard PLC draait het proces. Ze delen een bus, maar het veiligheidsprogramma hangt nooit af van het standaardprogramma.
+
+De pagina naast deze kaart is de PLC-pagina van de voorbeeldkast: CPU -A1, kaarten -A2 tot -A4, veiligheidsrelais -K1. In deze les markeer je kaart -A2.
 """
 
 [[step]]
@@ -34,10 +38,10 @@ id = "safe-io"
 title = "Safe channels are marked"
 title_nl = "Veilige kanalen zijn gemarkeerd"
 text = """
-A safe input reads two channels or one with its own test pulse, and a safe output switches itself off if its test fails. The I/O list must show which channels are safe, so nobody wires a standard sensor to a safe input and believes it is safe.
+A safe input reads two channels or one with its own test pulse, and a safe output switches itself off if its test fails. The I/O list must show which channels are safe, so nobody wires a standard sensor to a safe input and believes it is safe. What if someone does?
 """
 text_nl = """
-Een veilige ingang leest twee kanalen of een met een eigen testpuls en een veilige uitgang schakelt zichzelf uit als zijn test faalt. De I/O-lijst moet tonen welke kanalen veilig zijn, zodat niemand een standaardsensor op een veilige ingang zet en denkt dat het veilig is.
+Een veilige ingang leest twee kanalen of een met een eigen testpuls en een veilige uitgang schakelt zichzelf uit als zijn test faalt. De I/O-lijst moet tonen welke kanalen veilig zijn, zodat niemand een standaardsensor op een veilige ingang zet en denkt dat het veilig is. En als iemand dat toch doet?
 """
 how = ["Pick the answer you think is right. The card says why afterwards."]
 how_nl = ["Kies het antwoord dat volgens jou klopt. Daarna zegt de kaart waarom."]
@@ -46,7 +50,7 @@ expect = { predicted = true }
 solve = [ { choose = 1 } ]
 [step.predict]
 options = ["It is fine, since a sensor stays a sensor", "It is unsafe: its fault can go unseen", "The standard PLC takes over the safety job"]
-options_nl = ["Het mag: een sensor is een sensor", "Het is niet veilig: een fout erin kan ongezien blijven", "De standaard PLC neemt de veiligheid over"]
+options_nl = ["Het mag: een sensor is een sensor", "Onveilig: de fout blijft ongezien", "De standaard PLC neemt de veiligheid over"]
 answer = 1
 why = "A safe input only protects what it can test. A single sensor with no test can fail closed and nothing notices."
 why_nl = "Een veilige ingang beschermt alleen wat hij kan testen. Een enkele sensor zonder test kan gesloten blijven hangen en niets merkt het."
@@ -109,10 +113,10 @@ id = "change"
 title = "A change is a validation"
 title_nl = "Een wijziging is een validatie"
 text = """
-Changing the safety program means a new check of the logic, a new test of every function it touches, a new signature of the program and a record of who approved it. Keep the safety program small for that reason.
+Changing the safety program means a new check of the logic, a new test of every function it touches, a new signature of the program and a record of who approved it. Keep the safety program small for that reason. So what must be tested after a change?
 """
 text_nl = """
-Het veiligheidsprogramma wijzigen betekent een nieuwe controle van de logica, een nieuwe test van elke functie die het raakt, een nieuwe handtekening van het programma en een bewijs wie het goedkeurde. Houd het veiligheidsprogramma daarom klein.
+Het veiligheidsprogramma wijzigen betekent een nieuwe controle van de logica, een nieuwe test van elke functie die het raakt, een nieuwe handtekening van het programma en een bewijs wie het goedkeurde. Houd het veiligheidsprogramma daarom klein. Wat moet er dus na een wijziging getest worden?
 """
 how = ["Pick the answer you think is right. The card says why afterwards."]
 how_nl = ["Kies het antwoord dat volgens jou klopt. Daarna zegt de kaart waarom."]
@@ -121,7 +125,7 @@ expect = { predicted = true }
 solve = [ { choose = 2 } ]
 [step.predict]
 options = ["Only the changed line of logic is tested", "Nothing at all, if the change is very small", "Every function it touches is retested"]
-options_nl = ["Alleen de gewijzigde regel wordt getest", "Niets, als het een kleine wijziging is", "Elke functie die het raakt wordt opnieuw getest"]
+options_nl = ["Alleen de gewijzigde regel wordt getest", "Niets, als het een kleine wijziging is", "Elke geraakte functie wordt hertest"]
 answer = 2
 why = "The check follows the effect of the change, not its size, and ends with a new program signature and an approval."
 why_nl = "De controle volgt het effect van de wijziging, niet de omvang, en eindigt met een nieuwe programmahandtekening en een goedkeuring."

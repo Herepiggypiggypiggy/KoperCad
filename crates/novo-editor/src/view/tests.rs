@@ -1738,3 +1738,78 @@ fn a_click_in_the_middle_of_a_short_wire_picks_the_wire_not_a_pin() {
     assert_eq!(h.view.wire_part.map(|p| p.wire), wire, "the wire is picked");
     assert!(h.view.selection().is_empty(), "not the coil beside it");
 }
+
+/// Three wires of their own, side by side; returns them with a point on each.
+fn three_wires(h: &mut Harness) -> [(novo_core::WireId, f64, f64); 3] {
+    let page = h.page;
+    let at = |i: usize| (120.0 + 20.0 * i as f64, 60.0);
+    let (wires, _) = h
+        .doc
+        .transact("Wires", |tx| {
+            let mut wires = Vec::new();
+            for i in 0..3 {
+                let (x, y) = at(i);
+                wires.push(tx.connect_on(
+                    page,
+                    novo_core::Endpoint::Free {
+                        at: Point::new(x, y - 20.0),
+                    },
+                    novo_core::Endpoint::Free {
+                        at: Point::new(x, y + 20.0),
+                    },
+                )?);
+            }
+            Ok(wires)
+        })
+        .unwrap();
+    h.frame(Vec::new());
+    h.frame(Vec::new());
+    std::array::from_fn(|i| (wires[i], at(i).0, at(i).1))
+}
+
+fn click_held(h: &mut Harness, x: f64, y: f64, modifiers: Modifiers) {
+    // Old clicks age out, or two in a row count as a double click.
+    for _ in 0..60 {
+        h.frame(Vec::new());
+    }
+    let pos = h.screen(x, y);
+    let press = |pressed| egui::Event::PointerButton {
+        pos,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers,
+    };
+    h.frame(vec![egui::Event::PointerMoved(pos)]);
+    h.frame(vec![press(true)]);
+    h.frame(vec![press(false)]);
+    h.frame(Vec::new());
+}
+
+fn selected(h: &Harness, wire: novo_core::WireId) -> bool {
+    h.view
+        .canvas
+        .selection
+        .contains(item_id(novo_core::AnyId::Wire(wire)))
+}
+
+/// CHW-181: a modified click on a wire kept only the last wire picked.
+#[test]
+fn ctrl_and_shift_clicks_gather_wires() {
+    for modifiers in [Modifiers::COMMAND, Modifiers::SHIFT] {
+        let mut h = Harness::new();
+        let [a, b, c] = three_wires(&mut h);
+        click_held(&mut h, a.1, a.2, Modifiers::NONE);
+        click_held(&mut h, b.1, b.2, modifiers);
+        click_held(&mut h, c.1, c.2, modifiers);
+        assert!(
+            selected(&h, a.0) && selected(&h, b.0) && selected(&h, c.0),
+            "{modifiers:?}"
+        );
+        // A second modified click takes a wire out again.
+        click_held(&mut h, b.1, b.2, modifiers);
+        assert!(
+            selected(&h, a.0) && !selected(&h, b.0) && selected(&h, c.0),
+            "{modifiers:?}"
+        );
+    }
+}

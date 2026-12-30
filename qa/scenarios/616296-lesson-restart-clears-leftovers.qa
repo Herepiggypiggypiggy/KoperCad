@@ -8,15 +8,18 @@ wait 6
 key Enter
 wait 40
 try click_text "Do it for me"
-wait 25
+wait 150
 try click_text "Next"
 wait 15
 try click_text "Do it for me"
-wait 25
+wait 150
 try click_text "Next"
 wait 15
 try click_text "Do it for me"
-wait 25
+wait 150
+# The button opens Place rules on the way, which folds the Inspector in a small window: close it to read the selection.
+click_text "Rules"
+wait 10
 shot before-restart
 expect "Motor contactor"
 click_text "Restart lesson"

@@ -94,7 +94,8 @@ pub fn build_spec(doc: &mut Document, spec: &Spec) -> Result<Built, BuildError> 
             for page in empty {
                 tx.delete_page(page)?;
             }
-            draw(tx, spec)?;
+            draw(tx, spec, false)?;
+            novo_terminals::face_cabinet(tx)?;
             // Channels that show their address get it now that every card has its start.
             let library = novo_symbols::Library::shared(novo_symbols::Pack::Iec);
             novo_plc::sync_address_texts(tx, library)?;
@@ -196,13 +197,165 @@ pub fn build_spec(doc: &mut Document, spec: &Spec) -> Result<Built, BuildError> 
     })
 }
 
-fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
+/// [`append_spec`] inside a transaction of the caller, which can add its own edits to the same
+/// undo step. `spec` must be valid (`spec_validate::validate`).
+pub fn append_into(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
+    draw(tx, spec, true)?;
+    settle(tx)?;
+    if let Some(mm2) = spec.example.default_mm2 {
+        fill_sections(tx, mm2)?;
+    }
+    // The new circuits' cables need blocks that hold them, before the strips are placed.
+    novo_checks::use_larger_blocks(tx)?;
+    place_new_devices(tx, spec)
+}
+
+/// What [`append_spec`] added.
+#[derive(Debug)]
+pub struct Appended {
+    pub changes: novo_core::ChangeSet,
+    /// The new devices (breakers and loads), to be placed in the cabinet.
+    pub devices: Vec<novo_core::DeviceId>,
+}
+
+/// Draws `spec` into the project that already holds a drawn example, as one undo step: the new
+/// pages, devices, terminals, wires and cables are added to what is there (potentials and terminal
+/// strips are found by name and tag). Nothing existing is deleted or moved. The caller places the
+/// new devices in the cabinet and routes them.
+pub fn append_spec(doc: &mut Document, spec: &Spec) -> Result<Appended, BuildError> {
+    let problems = validate(spec);
+    if !problems.is_empty() {
+        return Err(BuildError::Spec(
+            problems.iter().map(ToString::to_string).collect(),
+        ));
+    }
+    let before: std::collections::BTreeSet<_> = doc.project().devices().map(|d| d.id).collect();
+    let (result, changes) = doc
+        .transact("Add circuit", |tx: &mut Tx<'_>| append_into(tx, spec))
+        .map_err(BuildError::Model)?;
+    let () = result;
+    let devices = doc
+        .project()
+        .devices()
+        .map(|d| d.id)
+        .filter(|id| !before.contains(id))
+        .collect();
+    Ok(Appended { changes, devices })
+}
+
+/// Places the devices that have no place yet in the free room of the plate, below what is there
+/// (the planner of Place all, which keeps every placed device where it is), and checks that every
+/// wire still has a way. When it does not fit the whole transaction is refused with the smallest
+/// stock enclosure that would hold the parts.
+fn place_new_devices(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
+    let wanted = novo_core::DeviceTag::parse(&spec.example.cabinet)?;
+    let Some(cab) = tx
+        .project()
+        .structures()
+        .find(|s| s.tag == wanted)
+        .map(|s| s.id)
+    else {
+        // No cabinet drawn for this project: nothing to place.
+        return Ok(());
+    };
+    // A strip that grew with the new terminals pushes the strips after it along its rail, so they
+    // do not overlap; a rail that is then too short is made longer (PW-B-241). Nothing else moves.
+    shift_strips_after_growth(tx, cab)?;
+    let Some(layout) = load(tx.project(), cab) else {
+        return Ok(());
+    };
+    let rules = novo_layout::rules::RuleSet::standard();
+    let (plan, _) = novo_layout::autoplan::plan(tx.project(), cab, &layout, &rules);
+    if !plan.unplaced.is_empty() {
+        let mut catalog = EnclosureCatalog::new();
+        catalog.add_starter();
+        let request = SizingRequest {
+            free_space: spec.cabinet.free_space,
+            duct_allowance: spec.cabinet.duct_allowance,
+            ambient_max: spec.cabinet.ambient_max_c,
+            inside_max: spec.cabinet.inside_max_c,
+            ..SizingRequest::default()
+        };
+        let rec = recommend(&sizing_devices(tx.project(), cab), &catalog, &request);
+        let reason = match rec.enclosure {
+            Some(size) => format!(
+                "the enclosure has no room left for the new devices. The smallest stock enclosure that holds all parts is {}; draw the board again to get it",
+                size.name
+            ),
+            None => "the enclosure has no room left for the new devices and no stock enclosure holds all parts; use a sub-board".to_owned(),
+        };
+        return Err(novo_core::ModelError::Refused {
+            what: "Circuit".into(),
+            reason,
+        });
+    }
+    novo_layout::model::apply_plan(tx, cab, &plan)?;
+    if !crate::gallery::routes_clean_for(tx.project(), cab) {
+        return Err(novo_core::ModelError::Refused {
+            what: "Circuit".into(),
+            reason: "the wires of the new circuit have no clean way through the enclosure; draw the board again".into(),
+        });
+    }
+    Ok(())
+}
+
+/// Moves terminal strips that now overlap the strip before them on the same rail to its end.
+fn shift_strips_after_growth(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
+    // (placement x, y, rotated, device raw id, width) of every placed strip, per rail.
+    type Placed = (f64, f64, bool, u64, f64);
+    let mut per_rail: BTreeMap<u64, Vec<Placed>> = BTreeMap::new();
+    for p in tx.project().all::<novo_core::CabinetPlacement>() {
+        let (Some(rail), true) = (p.rail, p.structure == cab) else {
+            continue;
+        };
+        let Some(d) = tx.project().get::<novo_core::Device>(p.device) else {
+            continue;
+        };
+        if d.kind != novo_core::DeviceKind::TerminalStrip || p.rotated {
+            continue;
+        }
+        let w = novo_layout::model::device_size(tx.project(), d).width;
+        per_rail
+            .entry(rail.raw())
+            .or_default()
+            .push((p.x, p.y, p.rotated, p.device.raw(), w));
+    }
+    for strips in per_rail.values_mut() {
+        strips.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let mut end = f64::MIN;
+        for (x, y, rotated, device, w) in strips.iter() {
+            if *x < end - 1e-6 {
+                novo_layout::model::place_device(tx, cab, *device, end, *y, *rotated)?;
+                end += w;
+            } else {
+                end = x + w;
+            }
+        }
+    }
+    Ok(())
+}
+
+fn draw(tx: &mut Tx<'_>, spec: &Spec, append: bool) -> ModelResult<()> {
     let ex = &spec.example;
     let cab = format!("{}{}", ex.plant, ex.cabinet);
 
     let mut pots: BTreeMap<&str, PotentialId> = BTreeMap::new();
     for p in &ex.potentials {
-        pots.insert(&p.name, tx.add_potential(p.name.as_str(), kind(p.kind))?);
+        let existing = append
+            .then(|| {
+                tx.project()
+                    .potentials()
+                    .find(|x| x.name == p.name)
+                    .map(|x| x.id)
+            })
+            .flatten();
+        pots.insert(
+            &p.name,
+            match existing {
+                Some(id) => id,
+                None => tx.add_potential(p.name.as_str(), kind(p.kind))?,
+            },
+        );
     }
     let mut pages = BTreeMap::new();
     for p in &ex.pages {
@@ -217,7 +370,22 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
     }
     let mut strips = BTreeMap::new();
     for s in &ex.strips {
-        strips.insert(s.tag.as_str(), tx.add_terminal_strip(tag(&s.tag))?);
+        let existing = append
+            .then(|| {
+                let wanted = tag(&s.tag);
+                tx.project()
+                    .devices()
+                    .find(|d| d.kind == novo_core::DeviceKind::TerminalStrip && d.tag == wanted)
+                    .map(|d| d.id)
+            })
+            .flatten();
+        strips.insert(
+            s.tag.as_str(),
+            match existing {
+                Some(id) => id,
+                None => tx.add_terminal_strip(tag(&s.tag))?,
+            },
+        );
     }
     // PLC cards come first so their channels can be drawn on the pages.
     let mut cards: BTreeMap<&str, novo_core::DeviceId> = BTreeMap::new();
@@ -257,6 +425,9 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         .first()
         .map(|p| pages[p.name.as_str()])
         .expect("validated: at least a page is needed");
+    // Terminals that name their own block: (strip, terminal name, order number).
+    let mut own_blocks: Vec<(novo_core::DeviceId, String, String)> = Vec::new();
+    let mut supply_blocks: Vec<(novo_core::DeviceId, String, String)> = Vec::new();
     let mut kit = Kit::new(tx, first);
     kit.detours = ex.route_detours;
     // `split_fanouts` marks the specs the crane generator writes.
@@ -291,15 +462,22 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                     strip,
                     mm2,
                     location,
+                    protection_a,
                     ..
-                } => b::supply_page(
-                    &mut kit,
-                    &p,
-                    &at(location),
-                    &ex.plant,
-                    strips[strip.as_str()],
-                    *mm2,
-                )?,
+                } => {
+                    let made = b::supply_page(
+                        &mut kit,
+                        &p,
+                        &at(location),
+                        &ex.plant,
+                        strips[strip.as_str()],
+                        *mm2,
+                        *protection_a,
+                    )?;
+                    for (name, order) in made {
+                        supply_blocks.push((strips[strip.as_str()], name, order));
+                    }
+                }
                 Block::Dol {
                     strip,
                     n,
@@ -454,13 +632,19 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
                     name,
                     symbol,
                     at,
+                    part,
                     ..
-                } => Ref::Symbol(kit.term(
-                    strips[strip.as_str()],
-                    name,
-                    &format!("iec/terminals/{symbol}"),
-                    (at[0], at[1]),
-                )),
+                } => {
+                    if let Some(order) = part {
+                        own_blocks.push((strips[strip.as_str()], name.clone(), order.clone()));
+                    }
+                    Ref::Symbol(kit.term(
+                        strips[strip.as_str()],
+                        name,
+                        &format!("iec/terminals/{symbol}"),
+                        (at[0], at[1]),
+                    ))
+                }
                 Element::Text { .. } => unreachable!("a text is drawn above"),
                 Element::Junction { at, .. } => Ref::Junction(kit.junction((at[0], at[1]))),
                 Element::Interruption {
@@ -668,19 +852,48 @@ fn draw(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<()> {
         }
     }
     for s in &ex.strips {
-        style_strip(
-            kit.tx,
-            &mut parts,
-            strips[s.tag.as_str()],
-            s.blocks,
-            s.conductor_mm2,
-        )?;
+        if append {
+            // The strip keeps its parts and grows to hold every terminal it has now.
+            let strip = strips[s.tag.as_str()];
+            let total = kit
+                .tx
+                .project()
+                .terminals()
+                .filter(|t| t.strip == strip)
+                .count();
+            crate::gallery::kit::size_strip(kit.tx, strip, total, 5.2)?;
+        } else {
+            style_strip(
+                kit.tx,
+                &mut parts,
+                strips[s.tag.as_str()],
+                s.blocks,
+                s.conductor_mm2,
+                !s.direct,
+            )?;
+        }
     }
     for block in &spec.drawing.blocks {
         if let Block::Supply { strip, mm2, .. } = block
+            && !append
             && let Some(s) = ex.strips.iter().find(|s| s.tag == *strip)
+            && !s.direct
         {
             size_supply_strip(kit.tx, &mut parts, strips[strip.as_str()], s.blocks, *mm2)?;
+        }
+    }
+    for (strip, name, order) in supply_blocks.iter().chain(&own_blocks) {
+        let part = parts.catalog_part(kit.tx, "Phoenix Contact", order)?;
+        let found = kit
+            .tx
+            .project()
+            .terminals_of_strip(*strip)
+            .into_iter()
+            .find(|t| t.name == *name)
+            .map(|t| t.id);
+        if let Some(id) = found {
+            kit.tx
+                .update::<novo_core::Terminal>(id, |t| t.part = Some(part))?;
         }
     }
     let cables: Vec<_> = kit
@@ -729,7 +942,9 @@ fn size_supply_strip(
         novo_core::TerminalKind::Neutral,
         novo_core::TerminalKind::ProtectiveEarth,
     ] {
-        let order = size.order_number(kind).expect("a plain block");
+        let Some(order) = size.order_number(kind) else {
+            continue;
+        };
         let part = parts.catalog_part(tx, "Phoenix Contact", order)?;
         tx.update::<novo_core::Device>(strip, |d| {
             d.properties.insert(
@@ -880,6 +1095,17 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
     deepen_overfull_ducts(tx)?;
     state_supply(tx, spec)?;
     state_extras(tx, spec)?;
+    // Planning a later section raises wires of an earlier one (more circuits share the ducts), and
+    // a larger terminal block makes its strip longer than the rail it was planned on: that section
+    // is planned again, on the strip as it now is.
+    for i in 0..all.len() {
+        let overflows =
+            load(tx.project(), ids[i]).is_some_and(|l| !l.report().rail_overflows.is_empty());
+        if overflows {
+            clear_entries(tx, ids[i])?;
+            built[i] = finish_section(tx, spec, &all[i], ids[i])?;
+        }
+    }
     // While a section was planned the sections after it were not placed yet, and a duct could be
     // let through up to a small slack over its limit. With every section placed and bolted in their row the limit is exact:
     // a section whose duct is over it goes into the next larger standard box (wider ducts), as many
@@ -908,21 +1134,7 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
             }) else {
                 break;
             };
-            // The entries were placed on the old plate: they are proposed again on the new one.
-            let stale: Vec<String> = tx
-                .project()
-                .get::<novo_core::Structure>(ids[i])
-                .map(|st| {
-                    st.properties
-                        .keys()
-                        .filter(|k| k.starts_with(novo_layout::entries::ENTRY_PREFIX))
-                        .cloned()
-                        .collect()
-                })
-                .unwrap_or_default();
-            for key in stale {
-                tx.set_property(ids[i], &key, None)?;
-            }
+            clear_entries(tx, ids[i])?;
             let previous = built[i].enclosure.clone();
             let mut again = all[i].clone();
             again.size = Some(next.name.as_str());
@@ -948,6 +1160,25 @@ fn finish_derived(tx: &mut Tx<'_>, spec: &Spec) -> ModelResult<Vec<SectionBuilt>
         )?;
     }
     Ok(built)
+}
+
+/// Cable entries sit on the plate they were planned on: a section planned again proposes them anew.
+fn clear_entries(tx: &mut Tx<'_>, cab: novo_core::StructureId) -> ModelResult<()> {
+    let stale: Vec<String> = tx
+        .project()
+        .get::<novo_core::Structure>(cab)
+        .map(|st| {
+            st.properties
+                .keys()
+                .filter(|k| k.starts_with(novo_layout::entries::ENTRY_PREFIX))
+                .cloned()
+                .collect()
+        })
+        .unwrap_or_default();
+    for key in stale {
+        tx.set_property(cab, &key, None)?;
+    }
+    Ok(())
 }
 
 /// The sections are planned one after the other, with a little slack on the duct fill for the
@@ -1024,6 +1255,13 @@ fn finish_section(
             });
         }
     };
+    // The sizing pass that runs on the finished project raises thin conductors behind an
+    // overload device. Raised here first, so the terminal blocks are picked for the wire they
+    // will carry and the rails are planned with their width.
+    let project = tx.project();
+    for (wire, mm2) in novo_checks::sections_for_rating(project, &project.netlist()) {
+        tx.update::<novo_core::Wire>(wire, |w| w.cross_section_mm2 = Some(mm2))?;
+    }
     // The shared fit sizes the cabinet from its parts, places everything and keeps the smallest
     // standard size that routes clean (`gallery::plan_cabinet_with`).
     clear_plan(tx, cab)?;
