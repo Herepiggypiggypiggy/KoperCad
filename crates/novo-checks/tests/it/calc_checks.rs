@@ -643,3 +643,53 @@ fn the_section_a_run_needs_is_found_per_cable_for_cables_in_parallel() {
     .unwrap();
     assert_eq!(needed(&doc), Some(2.5));
 }
+
+#[test]
+fn the_cable_rating_check_judges_each_of_the_cables_in_parallel() {
+    let (mut doc, ms) = starter();
+    let wire = doc
+        .project()
+        .wires_at(Endpoint::pin(ms.f3_sym, 1))
+        .next()
+        .expect("wire on the control breaker's load side");
+    doc.transact("Numbers", |tx| {
+        tx.update::<Potential>(ms.l, |p| p.voltage = Some(400.0))?;
+        tx.update::<Wire>(wire, |w| w.cross_section_mm2 = Some(1.5))?;
+        tx.set_property(wire, "install_method", Some("C".into()))?;
+        tx.set_property(ms.f3, "rated_current_a", Some(32.0.into()))
+    })
+    .unwrap();
+    // One cable: 1.5 mm2, method C, two loaded conductors carry 19.5 A, below 32 A.
+    let one = of_kind(&doc, ProblemKind::CableRating);
+    assert!(one.iter().any(|p| p.message.contains("19.5 A")), "{one:#?}");
+    assert!(
+        one.iter().all(|p| !p.message.contains("in parallel")),
+        "{one:#?}"
+    );
+    // Two cables: each takes 16 A of the 32 A and, lying together (0.8), carries 15.6 A: still short.
+    doc.transact("Two cables", |tx| {
+        tx.set_property(wire, "parallel", Some(Value::Int(2)))
+    })
+    .unwrap();
+    let two = of_kind(&doc, ProblemKind::CableRating);
+    let found = two
+        .iter()
+        .find(|p| p.message.contains("2 cables in parallel"))
+        .unwrap_or_else(|| panic!("{two:#?}"));
+    assert!(found.message.contains("15.6 A"), "{}", found.message);
+    assert!(
+        found.message.contains("1/2 of the current"),
+        "{}",
+        found.message
+    );
+    // Three cables: 10.7 A each against 19.5 x 0.7 = 13.65 A: fine.
+    doc.transact("Three cables", |tx| {
+        tx.set_property(wire, "parallel", Some(Value::Int(3)))
+    })
+    .unwrap();
+    assert!(
+        of_kind(&doc, ProblemKind::CableRating).is_empty(),
+        "{:#?}",
+        of_kind(&doc, ProblemKind::CableRating)
+    );
+}
