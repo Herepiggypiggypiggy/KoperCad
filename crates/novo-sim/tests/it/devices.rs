@@ -450,10 +450,7 @@ fn an_unnamed_converter_output_named_twice_behind_a_block_is_no_short() {
             )?;
             for (pin, p) in [(0u16, l), (1, n)] {
                 let f = feed(tx, page, f64::from(pin) * 8.0, p);
-                tx.connect(
-                    Endpoint::pin(f, 1),
-                    Endpoint::pin(transformer, u16::from(pin)),
-                )?;
+                tx.connect(Endpoint::pin(f, 1), Endpoint::pin(transformer, pin))?;
             }
             let block = put(tx, page, "iec/modules/module_box_3", 40.0, &["1", "2", "3"]);
             tx.update::<novo_core::SymbolInstance>(block, |s| {
@@ -480,4 +477,55 @@ fn an_unnamed_converter_output_named_twice_behind_a_block_is_no_short() {
         matches!(live, novo_sim::Live::Carries(_)),
         "one conductor, got {live:?}"
     );
+}
+
+/// PW-B-318, from review: two supplies joined through two closed contacts are a short circuit,
+/// with nothing between them but the wire.
+#[test]
+fn two_supplies_through_two_closed_contacts_stay_a_short() {
+    use PotentialKind::{DcNegative, DcPositive, Neutral};
+    for (a, b) in [
+        (("L", Line), ("N", Neutral)),
+        (("L1", Line), ("L2", Line)),
+        (("+", DcPositive), ("-", DcNegative)),
+    ] {
+        let mut doc = Document::default();
+        let mut made = Vec::new();
+        doc.transact("Draw", |tx| {
+            made.clear();
+            let page = tx.add_page("1")?;
+            for x in [20.0, 60.0] {
+                let s = put(tx, page, "iec/contacts/no", x, &["1", "2"]);
+                tx.update::<novo_core::SymbolInstance>(s, |s| s.pass_through = vec![vec![0, 1]])?;
+                made.push(s);
+            }
+            for (x, (name, kind), end) in [
+                (0.0, a, Endpoint::pin(made[0], 0)),
+                (100.0, b, Endpoint::pin(made[1], 1)),
+            ] {
+                let p = tx.add_potential(name, kind)?;
+                let f = feed(tx, page, x, p);
+                tx.connect(Endpoint::pin(f, 1), end)?;
+            }
+            tx.connect(Endpoint::pin(made[0], 1), Endpoint::pin(made[1], 0))?;
+            Ok(())
+        })
+        .unwrap();
+        let project = doc.project();
+        let netlist = project.netlist();
+        let none = BTreeSet::new();
+        let mut poles = PoleState::all_open();
+        for &s in &made {
+            poles.set(s, 0, true);
+        }
+        let first = settle(project, &netlist, &poles, &none, &none);
+        let settled = settle(project, &netlist, &poles, &none, &first.energized);
+        let live = settled.solution.of(&netlist, Endpoint::pin(made[1], 0));
+        assert!(
+            matches!(live, novo_sim::Live::Shorted(_)),
+            "{} against {}: {live:?}",
+            a.0,
+            b.0
+        );
+    }
 }

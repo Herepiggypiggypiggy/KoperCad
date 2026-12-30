@@ -85,6 +85,9 @@ impl<'a> Plant<'a> {
     }
 }
 
+/// The shipped examples and templates, and the default crane.
+const DRAWINGS: usize = 38;
+
 /// The first short met while powering `project` up, with what had just been done.
 fn power_up(project: &Project) -> Option<String> {
     let buttons: Vec<SymbolId> = project
@@ -163,7 +166,8 @@ fn every_example_and_the_default_crane_powers_up_without_a_short_circuit() {
             .filter_map(|run| run.join().unwrap())
             .collect()
     });
-    println!("{} drawings powered up", specs.len());
+    // Fewer would mean that the gallery or the kit is no longer read.
+    assert!(specs.len() >= DRAWINGS, "only {} drawings", specs.len());
     assert!(found.is_empty(), "short circuits:\n{}", found.join("\n"));
 }
 

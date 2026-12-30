@@ -9,7 +9,9 @@
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-use novo_core::{AnyId, Endpoint, Net, Netlist, PotentialId, Project, SymbolId, SymbolInstance};
+use novo_core::{
+    AnyId, Endpoint, Net, Netlist, PotentialId, PotentialKind, Project, SymbolId, SymbolInstance,
+};
 
 use crate::{Gate, Live, PoleState, Solution, plc};
 
@@ -70,6 +72,17 @@ pub(crate) struct Outlets {
     upstream: Vec<Vec<(SymbolId, usize, usize)>>,
     /// The names each net is drawn with.
     drawn: Vec<Vec<PotentialId>>,
+    /// What each name says about its conductor.
+    traits: BTreeMap<PotentialId, Traits>,
+    /// The names that are a supply of their own somewhere: never a second name for another.
+    supplies: BTreeSet<PotentialId>,
+}
+
+/// The kind of a potential and, when its name ends in one, its phase number.
+#[derive(Debug, Clone, Copy)]
+struct Traits {
+    kind: PotentialKind,
+    phase: Option<char>,
 }
 
 impl Outlets {
@@ -172,6 +185,9 @@ impl Outlets {
                 .filter(|(o, fed)| o.potential == at && **fed)
             {
                 for origin in self.in_front(outlet, state) {
+                    if matches!(origin, Origin::Name(p) if p != at && !self.may_rename(p, at)) {
+                        continue;
+                    }
                     match origin {
                         Origin::Name(p) if p == at => {}
                         Origin::Name(p) => {
@@ -195,6 +211,24 @@ impl Outlets {
             out.insert(Origin::Name(name));
         }
         out
+    }
+
+    /// Whether `later` can be a second name of the conductor that is called `name` further up.
+    /// A line never turns into a neutral or a plus into a minus, `L1` never into `L2`, and a name
+    /// that is supplied somewhere on its own is not a second name at all: where such names meet,
+    /// it is a short circuit.
+    fn may_rename(&self, name: PotentialId, later: PotentialId) -> bool {
+        if self.supplies.contains(&later) {
+            return false;
+        }
+        let (Some(a), Some(b)) = (self.traits.get(&name), self.traits.get(&later)) else {
+            return true;
+        };
+        // A signal is what a name is before anyone says more about it.
+        let kinds =
+            a.kind == b.kind || a.kind == PotentialKind::Signal || b.kind == PotentialKind::Signal;
+        let phases = a.phase.zip(b.phase).is_none_or(|(a, b)| a == b);
+        kinds && phases
     }
 
     /// The names on the conductor in front of `outlet`, through closed poles; the far end of
@@ -538,7 +572,34 @@ pub(crate) fn find(project: &Project, netlist: &Netlist, gates: &[Gate]) -> Outl
             }
         }
     }
+    let traits = project
+        .potentials()
+        .map(|p| {
+            let phase = p.name.chars().last().filter(char::is_ascii_digit);
+            (
+                p.id,
+                Traits {
+                    kind: p.kind,
+                    phase,
+                },
+            )
+        })
+        .collect();
+    let mut supplies = BTreeSet::new();
+    for (n, net) in nets.iter().enumerate() {
+        for &potential in &net.defined {
+            if !distributed.contains(&(n, potential))
+                && !outlets
+                    .iter()
+                    .any(|o| o.net == n && o.potential == potential)
+            {
+                supplies.insert(potential);
+            }
+        }
+    }
     Outlets {
+        traits,
+        supplies,
         outlets,
         distributed,
         joins,
